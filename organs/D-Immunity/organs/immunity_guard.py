@@ -3,6 +3,7 @@ import os
 import shutil
 import sqlite3
 import sys
+import threading
 import time
 import uuid
 from pathlib import Path
@@ -100,6 +101,10 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 os.makedirs(db_dir, exist_ok=True)
         if self.quarantine_dir:
             os.makedirs(self.quarantine_dir, exist_ok=True)
+
+        # Per-thread connection cache (avoids repeated connect + PRAGMA overhead)
+        self._thread_local = threading.local()
+
         self.initialize()
 
         # 安装审计钩子（全局唯一）
@@ -184,9 +189,18 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         return True
 
     def _get_connection(self) -> sqlite3.Connection:
+        # Return cached connection for this thread if still open
+        cached: sqlite3.Connection | None = getattr(self._thread_local, "conn", None)
+        if cached is not None:
+            try:
+                cached.execute("SELECT 1")
+                return cached
+            except sqlite3.ProgrammingError:
+                self._thread_local.conn = None
+
         should_init = not os.path.exists(self.db_path) or os.path.getsize(self.db_path) == 0
 
-        conn = sqlite3.connect(self.db_path, timeout=30)
+        conn = sqlite3.connect(self.db_path, timeout=30, check_same_thread=False)
         conn.execute("PRAGMA busy_timeout=30000")
         conn.isolation_level = None  # Set to None to execute PRAGMA
         try:
@@ -200,6 +214,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         if should_init:
             self._init_tables(conn)
 
+        self._thread_local.conn = conn
         return conn
 
     def _init_tables(self, conn: sqlite3.Connection) -> None:
@@ -536,10 +551,11 @@ class ImmunityGuard(BaseMembrane, ISecurity):
     def get_violation_score(self, agent_id: str) -> float:
         """查询指定 Agent 的累积违规分数。"""
         with self._get_connection() as conn:
-            rows = conn.execute(
-                "SELECT threat_level FROM audit_logs WHERE agent_id = ?", (agent_id,)
-            ).fetchall()
-            return float(sum(row["threat_level"] ** 2 for row in rows))
+            row = conn.execute(
+                "SELECT COALESCE(SUM(threat_level * threat_level), 0) FROM audit_logs WHERE agent_id = ?",
+                (agent_id,),
+            ).fetchone()
+            return float(row[0])
 
     def generate_threat_report(self) -> str:
         """生成威胁报告，返回 Markdown 格式字符串。"""
