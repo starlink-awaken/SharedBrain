@@ -16,7 +16,7 @@ Membrane:
     desc: 产出物必须 100% 符合此标准细则。
 Class: Gene
 Created: '2026-03-02'
-Updated: '2026-03-02'
+Updated: '2026-03-07'
 Version: 1.0.0
 Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
 Summary: 项目概览文档，提供 SharedBrain 项目文档的导航入口和文档结构说明，包括分层信息架构（00-90系列）和使用指南

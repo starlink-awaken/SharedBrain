@@ -58,15 +58,15 @@ class AuditRecord:
             ``"GENESIS_BLOCK"`` for the first entry.
     """
 
-    row_id: int
-    timestamp: float
-    chain_hash: str
-    actor: str
-    action: str
-    resource: str
-    result: str
-    details: dict | None = field(default=None)
-    prev_hash: str = field(default="GENESIS_BLOCK")
+    row_id: int          # auto-incremented SQLite primary key
+    timestamp: float     # Unix epoch (seconds, fractional)
+    chain_hash: str      # SHA-256 of serialised entry + prev_hash
+    actor: str           # agent/component that performed the action
+    action: str          # operation name (e.g. "write", "SYSTEM_UPGRADE")
+    resource: str        # target resource path or identifier
+    result: str          # outcome ("SUCCESS", "DENIED", etc.)
+    details: dict | None = field(default=None)          # optional free-form metadata
+    prev_hash: str = field(default="GENESIS_BLOCK")     # hash of the preceding record
 
 
 @dataclass
@@ -95,28 +95,36 @@ class AuditLedger(BaseMembrane):
         """Create the ``audit_log`` table if it does not already exist."""
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         try:
-            conn = sqlite3.connect(self.db_path)
-            cursor = conn.cursor()
-            cursor.execute(
+            with sqlite3.connect(self.db_path) as conn:
+                conn.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS audit_log (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        timestamp REAL NOT NULL,
+                        chain_hash TEXT NOT NULL,
+                        actor TEXT NOT NULL,
+                        action TEXT NOT NULL,
+                        resource TEXT NOT NULL,
+                        result TEXT NOT NULL,
+                        details TEXT,
+                        prev_hash TEXT
+                    )
                 """
-                CREATE TABLE IF NOT EXISTS audit_log (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    timestamp REAL NOT NULL,
-                    chain_hash TEXT NOT NULL,
-                    actor TEXT NOT NULL,
-                    action TEXT NOT NULL,
-                    resource TEXT NOT NULL,
-                    result TEXT NOT NULL,
-                    details TEXT,
-                    prev_hash TEXT
                 )
-            """
-            )
-            conn.commit()
-            conn.close()
+                conn.commit()
         except sqlite3.Error as e:
             _log.error("AuditLedger._init_db failed: %s", e)
             raise
+
+    @staticmethod
+    def _serialise_details(details: dict | None) -> str:
+        """Serialise *details* to a JSON string for DB storage.
+
+        Returns:
+            A JSON string representation of *details*, or ``"null"`` when
+            *details* is ``None``.
+        """
+        return json.dumps(details)
 
     def log_action(
         self,
@@ -143,6 +151,7 @@ class AuditLedger(BaseMembrane):
         """
         timestamp = time.time()
         prev_hash = self._get_last_hash()
+        details_json = self._serialise_details(details)  # serialise once, reuse below
 
         entry_data = json.dumps(
             {
@@ -159,37 +168,43 @@ class AuditLedger(BaseMembrane):
         chain_hash = hashlib.sha256(f"{entry_data}:{prev_hash}".encode()).hexdigest()
 
         try:
-            conn = sqlite3.connect(self.db_path)
-            conn.execute(
-                """
-                INSERT INTO audit_log (timestamp, chain_hash, actor, action, resource, result, details, prev_hash)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-                (
-                    timestamp,
-                    chain_hash,
-                    actor,
-                    action,
-                    resource,
-                    result,
-                    json.dumps(details),
-                    prev_hash,
-                ),
-            )
-            conn.commit()
-            conn.close()
+            with sqlite3.connect(self.db_path) as conn:
+                conn.execute(
+                    """
+                    INSERT INTO audit_log (timestamp, chain_hash, actor, action, resource, result, details, prev_hash)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                    (
+                        timestamp,
+                        chain_hash,
+                        actor,
+                        action,
+                        resource,
+                        result,
+                        details_json,
+                        prev_hash,
+                    ),
+                )
+                conn.commit()
         except sqlite3.Error as e:
             _log.error("AuditLedger.log_action failed for actor=%s action=%s: %s", actor, action, e)
             raise
         _log.info("📜 [Audit] Action logged: %s by %s (Chain Integrity: OK)", action, actor)
 
     def _get_last_hash(self) -> str:
-        """Return the ``chain_hash`` of the most-recent record, or ``"GENESIS_BLOCK"``."""
+        """Return the ``chain_hash`` of the most-recent record.
+
+        Returns:
+            The SHA-256 hex digest stored in the last row's ``chain_hash``
+            column, or the sentinel string ``"GENESIS_BLOCK"`` when the table
+            is empty (i.e. the first entry has no predecessor).
+        """
         try:
-            conn = sqlite3.connect(self.db_path)
-            res = conn.execute("SELECT chain_hash FROM audit_log ORDER BY id DESC LIMIT 1").fetchone()
-            conn.close()
-            return res[0] if res else "GENESIS_BLOCK"
+            with sqlite3.connect(self.db_path) as conn:
+                res = conn.execute(
+                    "SELECT chain_hash FROM audit_log ORDER BY id DESC LIMIT 1"
+                ).fetchone()
+                return res[0] if res else "GENESIS_BLOCK"
         except sqlite3.Error as e:
             _log.error("AuditLedger._get_last_hash failed: %s", e)
             return "GENESIS_BLOCK"
@@ -197,38 +212,24 @@ class AuditLedger(BaseMembrane):
     def verify_integrity(self) -> tuple[bool, list[str]]:
         """Replay all audit entries and verify the SHA-256 hash chain.
 
-        Algorithm
-        ---------
-        Starting from the sentinel value ``"GENESIS_BLOCK"`` the method
-        iterates every record in insertion order.  For each record it
-        recomputes the expected ``chain_hash`` as::
-
-            entry_data = json.dumps(
-                {"ts": ..., "actor": ..., "action": ...,
-                 "res": ..., "res_val": ..., "det": ...},
-                sort_keys=True,
-            )
-            expected = sha256(f"{entry_data}:{prev_hash}").hexdigest()
-
-        If ``expected`` differs from the stored ``chain_hash``, the record
-        is flagged as tampered.  The ``prev_hash`` pointer then advances
-        using the *stored* (potentially corrupt) hash so that all subsequent
-        violations are still detected.
+        Iterates records in insertion order, recomputing each ``chain_hash``
+        from the serialised entry data and the preceding record's hash.
+        Advances the chain pointer using the stored hash (even if corrupt) so
+        all subsequent mismatches are still detected.
 
         Returns:
-            ``(True, [])`` when the ledger is intact.
-            ``(False, [description, ...])`` listing every detected mismatch.
+            - ``(True, [])`` — ledger is intact.
+            - ``(False, [description, ...])`` — one entry per detected mismatch.
 
         Raises:
             sqlite3.Error: Propagated on unrecoverable database failure.
         """
         try:
-            conn = sqlite3.connect(self.db_path)
-            rows = conn.execute(
-                "SELECT id, timestamp, actor, action, resource, result, details, prev_hash, chain_hash "
-                "FROM audit_log ORDER BY id ASC"
-            ).fetchall()
-            conn.close()
+            with sqlite3.connect(self.db_path) as conn:
+                rows = conn.execute(
+                    "SELECT id, timestamp, actor, action, resource, result, details, prev_hash, chain_hash "
+                    "FROM audit_log ORDER BY id ASC"
+                ).fetchall()
         except sqlite3.Error as e:
             _log.error("AuditLedger.verify_integrity DB read failed: %s", e)
             raise

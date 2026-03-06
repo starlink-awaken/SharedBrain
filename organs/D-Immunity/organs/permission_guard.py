@@ -151,7 +151,7 @@ class PermissionGuard:
     def check_permission(
         self,
         context: PermissionContext,
-    ) -> tuple[PermissionResult, str | None]:
+    ) -> tuple[PermissionResult, str]:
         """Check whether *context* describes an allowed operation.
 
         Validates role permissions, resource access, and optional EU quota in
@@ -210,7 +210,7 @@ class PermissionGuard:
         # 5. 记录审计日志
         self._log_access_allowed(context)
 
-        return PermissionResult.ALLOWED, None
+        return PermissionResult.ALLOWED, ""
 
     def _get_role_permissions(self, role_id: str) -> dict | None:
         """获取角色权限"""

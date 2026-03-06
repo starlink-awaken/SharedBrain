@@ -42,6 +42,12 @@ from nucleus.Z_Microkernel.mesh.synapse.registry import (
 
 __all__ = ["SynapseRouter", "RoutingStrategy", "CircuitBreaker", "RoutingRule", "get_synapse_router"]
 
+# ---------------------------------------------------------------------------
+# Module-level cost-ordering constants (shared across routing strategies)
+# ---------------------------------------------------------------------------
+_COST_OPTIMIZED_ORDER: dict[str, int] = {"low": 0, "medium": 1, "high": 2}
+_PERFORMANCE_ORDER: dict[str, int] = {"high": 0, "medium": 1, "low": 2}
+
 _log = logging.getLogger(__name__)
 
 
@@ -177,10 +183,10 @@ class SynapseRouter:
     # Thread-local envelope helpers (replaces instance-level _pending_envelope)
     # ------------------------------------------------------------------
 
-    def _set_pending_envelope(self, envelope) -> None:
+    def _set_pending_envelope(self, envelope: "MessageEnvelope | None") -> None:
         self._local.pending_envelope = envelope
 
-    def _get_pending_envelope(self):
+    def _get_pending_envelope(self) -> "MessageEnvelope | None":
         return getattr(self._local, "pending_envelope", None)
 
     def _clear_pending_envelope(self) -> None:
@@ -260,7 +266,13 @@ class SynapseRouter:
             strategy: 可选的覆盖策略
 
         Returns:
-            (success, result) 元组
+            (success, result) 元组，其中 result 包含 ``status``、``synapse_id``
+            等字段；失败时 ``status`` 为 ``"error"`` 并附带 ``error`` 和
+            ``message`` 字段。
+
+        Raises:
+            无 — 所有错误以 ``(False, {"status": "error", ...})`` 形式返回，
+            不向上传播异常；调用方应检查返回的 success 标志。
         """
         # 确定路由规则
         rule = None
@@ -363,13 +375,14 @@ class SynapseRouter:
         self, candidates: list[SynapseRecord], strategy: RoutingStrategy
     ) -> list[SynapseRecord]:
         """按策略排序候选突触"""
+        if not candidates:
+            return candidates
+
         if strategy == RoutingStrategy.COST_OPTIMIZED:
-            cost_order = {"low": 0, "medium": 1, "high": 2}
-            return sorted(candidates, key=lambda c: cost_order.get(c.agent_card.cost_class, 999))
+            return self._sort_by_cost_class(candidates, _COST_OPTIMIZED_ORDER)
 
         elif strategy == RoutingStrategy.PERFORMANCE:
-            cost_order = {"high": 0, "medium": 1, "low": 2}
-            return sorted(candidates, key=lambda c: cost_order.get(c.agent_card.cost_class, 999))
+            return self._sort_by_cost_class(candidates, _PERFORMANCE_ORDER)
 
         elif strategy == RoutingStrategy.ROUND_ROBIN:
             return sorted(candidates, key=lambda c: c.total_tasks)
@@ -395,6 +408,21 @@ class SynapseRouter:
 
         else:
             return candidates
+
+    def _sort_by_cost_class(
+        self, candidates: list[SynapseRecord], order: dict[str, int]
+    ) -> list[SynapseRecord]:
+        """Sort candidates by cost_class using the provided order mapping.
+
+        Args:
+            candidates: List of SynapseRecord to sort (must be non-empty).
+            order:      Mapping of cost_class string → sort priority integer.
+                        Unknown cost classes receive priority 999 (last).
+
+        Returns:
+            New sorted list; the original list is not mutated.
+        """
+        return sorted(candidates, key=lambda c: order.get(c.agent_card.cost_class, 999))
 
     def _dispatch(
         self, record: SynapseRecord, envelope: MessageEnvelope, rule: RoutingRule | None
@@ -431,9 +459,18 @@ class SynapseRouter:
                 _log.warning(f"Synapse {synapse_id} rejected message: {receipt.reason}")
                 return False, {"status": "rejected", "reason": receipt.reason}
 
+        except TimeoutError as e:
+            _log.warning(f"Dispatch timeout to {synapse_id}: {e}")
+            return False, {"status": "error", "error": "TIMEOUT", "message": str(e)}
+        except ConnectionError as e:
+            _log.error(f"Dispatch connection error to {synapse_id}: {e}")
+            return False, {"status": "error", "error": "CONNECTION_ERROR", "message": str(e)}
+        except RuntimeError as e:
+            _log.error(f"Dispatch runtime error to {synapse_id}: {e}")
+            return False, {"status": "error", "error": "RUNTIME_ERROR", "message": str(e)}
         except Exception as e:
-            _log.error(f"Dispatch error to {synapse_id}: {e}")
-            return False, {"status": "error", "error": str(e)}
+            _log.error(f"Dispatch unexpected error to {synapse_id}: {e}")
+            return False, {"status": "error", "error": "UNEXPECTED_ERROR", "message": str(e)}
         finally:
             # 恢复状态
             record.status = SynapseStatus.HEALTHY
