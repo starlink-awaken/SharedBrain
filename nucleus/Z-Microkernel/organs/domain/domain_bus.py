@@ -147,39 +147,127 @@ class IDomainBus(ABC):
 
     @abstractmethod
     async def publish(self, domain: str, event: "Event") -> bool:
-        """发布事件到指定域"""
+        """向指定领域发布一条事件。
+
+        Args:
+            domain: 目标领域名称（例如 ``'memory'``、``'execution'``）。
+            event:  要发布的 :class:`Event` 对象，包含 type、payload、source_domain。
+
+        Returns:
+            bool: 所有订阅者处理成功时返回 ``True``；任意一个处理器抛出异常则返回 ``False``。
+
+        Raises:
+            asyncio.CancelledError: 若 gather() 中某个 handler 协程被取消（已捕获，
+                不向上传播，但会导致返回值为 ``False``）。
+            Exception: 单个 handler 抛出的异常被捕获并记录，不影响其他 handler。
+        """
 
     @abstractmethod
     def subscribe(
         self, domain: str, handler: Callable, event_filter: "EventType | None" = None
     ) -> "Subscription":
-        """订阅指定域事件"""
+        """订阅指定领域的事件。
+
+        Args:
+            domain:       要订阅的领域名称。
+            handler:      事件触发时调用的回调（支持 sync 或 async callable）。
+            event_filter: 可选的事件类型过滤；为 ``None`` 时接收该域所有事件。
+
+        Returns:
+            Subscription: 订阅凭证，可传入 :meth:`unsubscribe` 取消订阅。
+
+        Raises:
+            无 — 实现方不应抛出异常；若 handler 不可调用，记录警告并忽略。
+        """
 
     @abstractmethod
     async def request(
         self, domain: str, action: str, payload: dict[str, Any], timeout: float = 30.0
     ) -> "Response":
-        """请求 - 响应模式"""
+        """向领域发送请求并等待响应（请求-响应模式）。
+
+        Args:
+            domain:  目标领域名称。
+            action:  请求动作字符串（例如 ``'get'``、``'store'``）。
+            payload: 请求载荷字典，由响应方解释。
+            timeout: 等待响应的最大秒数，默认 30.0。
+
+        Returns:
+            Response: 响应对象；超时时返回 ``Response(success=False, status_code=504)``。
+
+        Raises:
+            asyncio.TimeoutError: 在 timeout 内未收到响应时（已内部捕获并转为
+                ``Response(success=False, status_code=504)``，不向上传播）。
+            RuntimeError: 若领域总线未就绪或事件循环不可用。
+        """
 
     @abstractmethod
     def unsubscribe(self, subscription: "Subscription") -> bool:
-        """取消订阅"""
+        """取消订阅
+
+        Args:
+            subscription: 之前由 :meth:`subscribe` 返回的订阅凭证。
+
+        Returns:
+            bool: ``True`` 若成功取消；``False`` 若订阅不存在。
+
+        Raises:
+            无。
+        """
 
     @abstractmethod
     def get_event_history(self, domain: "str | None" = None, limit: int = 100) -> "list[Event]":
-        """获取事件历史"""
+        """获取事件历史
+
+        Args:
+            domain: 可选的域名称过滤；``None`` 返回全域历史。
+            limit:  最大返回条数，默认 100。
+
+        Returns:
+            list[Event]: 最近 ``limit`` 条满足过滤条件的事件（按时间升序）。
+
+        Raises:
+            无。
+        """
 
     @abstractmethod
     def shutdown(self) -> None:
-        """关闭总线"""
+        """关闭总线，释放线程池及所有内部资源。
+
+        Raises:
+            无 — 已运行的任务会等待完成后退出（``wait=True``）。
+        """
 
     @abstractmethod
     async def emit(self, event_type: "EventType", payload: dict[str, Any]) -> dict[str, bool]:
-        """广播事件到所有已注册的域 (全局 emit)"""
+        """广播事件到所有已注册的域 (全局 emit)
+
+        Args:
+            event_type: 要广播的事件类型。
+            payload:    事件载荷字典。
+
+        Returns:
+            dict[str, bool]: ``{domain: success}`` 每个域的发布结果。
+
+        Raises:
+            无 — 单域发布失败时记录日志并在结果中标记 ``False``，不向上传播。
+        """
 
     @abstractmethod
     def consume(self, domain: str, maxsize: int = 0) -> queue_module.Queue:
-        """返回指定域的事件队列 (consumer 模式)"""
+        """返回指定域的事件队列 (consumer 模式)
+
+        Args:
+            domain:  要消费的域名称；使用 ``"*"`` 接收所有域事件。
+            maxsize: Queue 最大容量，``0`` 表示无界（默认）。
+
+        Returns:
+            queue.Queue: 事件队列，元素类型为 :class:`Event`。
+
+        Raises:
+            无 — 调用方需在完成后调用 :meth:`release_consumer` 解绑，否则
+            队列持续积压内存。
+        """
 
     @abstractmethod
     def call(
@@ -189,7 +277,22 @@ class IDomainBus(ABC):
         payload: dict[str, Any],
         timeout: "float | None" = None,
     ) -> Any:
-        """同步 RPC 调用：调用 target 上注册的 method，返回结果"""
+        """同步 RPC 调用：调用 target 上注册的 method，返回结果
+
+        Args:
+            target:  目标名称（通常是域名或服务名）。
+            method:  方法名称。
+            payload: 请求载荷字典。
+            timeout: 超时秒数；``None`` 使用 ``default_timeout``。
+
+        Returns:
+            Any: 处理器返回的结果。
+
+        Raises:
+            KeyError:     目标或方法未注册。
+            TimeoutError: 超时未收到结果。
+            RuntimeError: 处理器执行过程中抛出异常。
+        """
 
 
 class DomainBus(IDomainBus):
@@ -252,8 +355,8 @@ class DomainBus(IDomainBus):
         self._lock = threading.RLock()
         self._executor = ThreadPoolExecutor(max_workers=max_workers)
         self._pending_requests: dict[str, asyncio.Future] = {}
-        self._event_history: deque[Event] = deque(maxlen=self._max_history)
         self._max_history = max_history
+        self._event_history: deque[Event] = deque(maxlen=self._max_history)
         self._default_timeout = default_timeout
         self._running = True
         self._request_futures_lock = threading.RLock()
@@ -328,6 +431,12 @@ class DomainBus(IDomainBus):
 
         Returns:
             bool: 发布是否成功（所有处理器均成功时为 True）
+
+        Raises:
+            asyncio.CancelledError: 若 gather() 中某个 handler 协程被取消（已捕获，
+                不向上传播，但会使返回值为 ``False``）。
+            Exception: 单个 handler 抛出的异常被捕获并通过 logging.error 记录，
+                不影响其余 handler 执行。
         """
         event.target_domain = domain
 
@@ -500,11 +609,9 @@ class DomainBus(IDomainBus):
             return False
 
     def _record_event(self, event: Event) -> None:
-        """记录事件历史"""
+        """记录事件历史（deque 自动维护 maxlen，无需手动切片）。"""
         with self._lock:
             self._event_history.append(event)
-            if len(self._event_history) > self._max_history:
-                self._event_history = self._event_history[-self._max_history :]
 
     def get_event_history(self, domain: str | None = None, limit: int = 100) -> list[Event]:
         """
@@ -518,11 +625,12 @@ class DomainBus(IDomainBus):
             List[Event]: 事件列表
         """
         with self._lock:
+            history = list(self._event_history)
             if domain is None:
-                return self._event_history[-limit:]
+                return history[-limit:]
             return [
                 e
-                for e in self._event_history[-limit:]
+                for e in history
                 if e.target_domain == domain or e.source_domain == domain
             ][-limit:]
 
