@@ -127,6 +127,32 @@ class ArterialOrchestrator(BaseMembrane):
         conn.commit()
         conn.close()
 
+    async def perform_rollback(self, vision_id: str, to_phase: str = "Anchoring"):
+        """
+        执行时间旅行 (Time-Travel) 回溯。
+        当审计不通过或发生严重错误时，将物理工作空间重置到指定阶段的状态。
+        """
+        logger.info(f"⏪ [Orchestrator] Initiating time-travel rollback for {vision_id} to phase: {to_phase}")
+        
+        try:
+            from nucleus.Z_Microkernel.engine.workspace_manager import Manager as ws_manager
+            # 在原型中，我们简单地重置任务工作区
+            # 真实情况下，可能需要关联到特定的 Git Commit 或 Phase Snapshot
+            result = ws_manager.rollback_workspace(task_id=vision_id)
+            
+            if result.get("status") == "success":
+                logger.info(f"✅ [Orchestrator] Workspace for {vision_id} rolled back successfully.")
+                # 重新记录事实图谱：(vision) --[rolled_back_to]--> (to_phase)
+                from organs.D_Memory.organs.fact_graph import Graph
+                Graph.add_fact(vision_id, "rolled_back_to", to_phase, {"timestamp": time.time()})
+                return True
+            else:
+                logger.error(f"❌ [Orchestrator] Rollback failed: {result.get('message')}")
+                return False
+        except Exception as e:
+            logger.error(f"⚠️ [Orchestrator] Error during rollback: {e}")
+            return False
+
     def receive_vision(self, content: str) -> str:
         """接收并存储原始愿景"""
         vision_id = f"VIS-{uuid.uuid4().hex[:8].upper()}"

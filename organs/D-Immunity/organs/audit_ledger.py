@@ -111,9 +111,54 @@ class AuditLedger(BaseMembrane):
         return res[0] if res else "GENESIS_BLOCK"
 
     def verify_integrity(self) -> tuple[bool, list[str]]:
-        """校验账本完整性"""
-        # TODO: 实装全量哈希链校验逻辑
-        return True, []
+        """重放全量审计条目，校验 SHA-256 哈希链完整性。
+
+        Returns:
+            (True, [])  — 账本无篡改
+            (False, [err1, ...])  — 校验失败，errors 列出所有破损位置
+        """
+        conn = sqlite3.connect(self.db_path)
+        rows = conn.execute(
+            "SELECT id, timestamp, actor, action, resource, result, details, prev_hash, chain_hash "
+            "FROM audit_log ORDER BY id ASC"
+        ).fetchall()
+        conn.close()
+
+        errors: list[str] = []
+        prev_hash = "GENESIS_BLOCK"
+
+        for row in rows:
+            row_id, timestamp, actor, action, resource, result, details_raw, stored_prev, stored_hash = row
+
+            # Recompute entry_data the same way log_action does
+            try:
+                details = json.loads(details_raw) if details_raw else None
+            except (TypeError, ValueError):
+                details = details_raw
+
+            entry_data = json.dumps(
+                {
+                    "ts": timestamp,
+                    "actor": actor,
+                    "action": action,
+                    "res": resource,
+                    "res_val": result,
+                    "det": details,
+                },
+                sort_keys=True,
+            )
+
+            expected_hash = hashlib.sha256(f"{entry_data}:{prev_hash}".encode()).hexdigest()
+
+            if stored_hash != expected_hash:
+                errors.append(
+                    f"Row id={row_id}: hash mismatch "
+                    f"(stored={stored_hash[:12]}... expected={expected_hash[:12]}...)"
+                )
+
+            prev_hash = stored_hash  # advance chain using stored value
+
+        return (len(errors) == 0, errors)
 
     def validate_internal_state(self) -> bool:
         return True
