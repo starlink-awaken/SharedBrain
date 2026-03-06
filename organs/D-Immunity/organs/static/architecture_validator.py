@@ -34,18 +34,43 @@ _log = logging.getLogger(__name__)
 
 
 @dataclass
+class ComplianceMetrics:
+    """Aggregated compliance metrics.
+
+    Attributes:
+        timestamp: Unix timestamp when metrics were calculated
+        overall_compliance: Overall compliance percentage (0.0 to 1.0)
+        compliance_by_category: Compliance percentage by category
+        violations_by_severity: Count of violations by threat level (TL1-TL5)
+        total_files_scanned: Total number of files scanned
+        total_violations: Total number of violations detected
+        trend_direction: Compliance trend ("improving", "declining", "stable")
+    """
+
+    timestamp: float
+    overall_compliance: float
+    compliance_by_category: dict[str, float]
+    violations_by_severity: dict[int, int]
+    total_files_scanned: int
+    total_violations: int
+    trend_direction: str
+
+
+@dataclass
 class ValidationResult:
     """Result of architecture validation.
 
     Attributes:
         success: True if no violations found, False otherwise
         violations: List of detected violations
+        metrics: Compliance metrics for this validation
         execution_time: Time taken to execute validation (seconds)
         files_scanned: Number of files scanned
     """
 
     success: bool
     violations: list[ArchitectureViolation]
+    metrics: ComplianceMetrics
     execution_time: float
     files_scanned: int
 

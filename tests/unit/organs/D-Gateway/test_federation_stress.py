@@ -23,11 +23,9 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
 from organs.D_Gateway.organs.federation_router import (
     FederationRouter,
-    NodeRecord,
     _CircuitBreaker,
     _RequestTrace,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -165,32 +163,30 @@ class TestFederationRouterConcurrency(IsolatedAsyncioTestCase):
 
     async def asyncSetUp(self) -> None:
         self.router = FederationRouter(http_client=_AlwaysOKClient())
-        self.router.register_node(NodeRecord(
+        self.router.register_node(
             node_id="node-stress",
             endpoint="http://node-stress:8080",
             capabilities=["route"],
-        ))
+        )
 
     async def test_100_concurrent_health_checks(self):
         """100 simultaneous health probes should all succeed without errors."""
-        async def one_health() -> str:
+        async def one_health() -> bool:
             return await self.router.health_check("node-stress")
 
         results = await asyncio.gather(*[one_health() for _ in range(100)])
         self.assertEqual(len(results), 100)
-        # All results should be a valid status string (no None / exceptions)
         for r in results:
-            self.assertIsInstance(r, str)
+            self.assertIsInstance(r, bool)
 
     async def test_concurrent_sends_no_errors(self):
-        """100 concurrent route_message calls should not raise exceptions."""
+        """100 concurrent route_to_node calls should not raise exceptions."""
         envelope = {"target": "node-stress", "payload": "hello", "type": "msg"}
-
         errors = []
 
         async def one_send() -> None:
             try:
-                await self.router.route_message(envelope)
+                await self.router.route_to_node("node-stress", envelope)
             except Exception as exc:  # noqa: BLE001
                 errors.append(exc)
 
@@ -203,33 +199,20 @@ class TestFederationRouterCircuitBreakerIntegration(IsolatedAsyncioTestCase):
 
     async def asyncSetUp(self) -> None:
         self.router = FederationRouter(http_client=_AlwaysFailClient())
-        self.router.register_node(NodeRecord(
+        self.router.register_node(
             node_id="flaky-node",
             endpoint="http://flaky-node:9999",
             capabilities=["route"],
-        ))
+        )
 
     async def test_circuit_opens_after_repeated_failures(self):
-        """Router should report the circuit as open after enough failures."""
-        # Drive the breaker through its threshold
+        """Router should open circuit after FAILURE_THRESHOLD consecutive failures."""
         for _ in range(_CircuitBreaker.FAILURE_THRESHOLD):
-            try:
-                await self.router.route_message({
-                    "target": "flaky-node",
-                    "payload": "ping",
-                    "type": "msg",
-                })
-            except Exception:  # noqa: BLE001
-                pass
+            await self.router.route_to_node("flaky-node", {"payload": "ping"})
 
-        # The router should now know the circuit is open
-        cb = self.router._circuit_breakers.get("flaky-node")
-        if cb is not None:
-            self.assertFalse(cb.can_execute(), "Circuit breaker should be OPEN")
-        else:
-            # If router doesn't expose _circuit_breakers, check health
-            health = await self.router.health_check("flaky-node")
-            self.assertIn(health, ("open", "error", "unreachable", "fail", "unknown"))
+        cb = self.router._breakers.get("flaky-node")
+        self.assertIsNotNone(cb)
+        self.assertFalse(cb.can_execute(), "Circuit breaker should be OPEN")
 
 
 # ---------------------------------------------------------------------------
