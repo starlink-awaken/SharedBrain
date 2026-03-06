@@ -71,7 +71,7 @@ class ArchetypeExtractor(BaseMembrane):
 
                 # 尝试解析 LLM 返回的 JSON 补丁
                 return json.loads(response["content"])
-            except Exception:
+            except (json.JSONDecodeError, KeyError, ValueError):
                 return {"status": "error", "message": "Invalid patch format from LLM"}
         return {"status": "error", "message": response.get("message")}
 
@@ -126,8 +126,8 @@ class ArchetypeExtractor(BaseMembrane):
                 f.write(archetype_code)
             _log.info("✅ [Genesis] 新基因原型已入库: {target_path}")
             return True
-        except Exception:
-            _log.info("❌ [Genesis] 基因入库失败: {e}")
+        except OSError as e:
+            _log.error("❌ [Genesis] 基因入库失败: %s", e, exc_info=True)
             return False
 
     def validate_internal_state(self) -> bool:

@@ -6,7 +6,6 @@ with no applicable specs, violation tracking, handler registration,
 and trigger condition checking.
 """
 
-import sys
 import threading
 from datetime import datetime
 from pathlib import Path

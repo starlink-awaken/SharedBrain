@@ -64,7 +64,7 @@ try:
     from organs.D_Economy.organs.energy_ledger import EnergyLedger as _EnergyLedger
 
     _ledger: _EnergyLedger | None = _EnergyLedger()
-except Exception as e:
+except (ImportError, OSError, RuntimeError, AttributeError) as e:
     _log.debug("EnergyLedger unavailable: %s", e)
     _ledger = None
 
@@ -73,7 +73,7 @@ try:
     from organs.D_Economy.organs.quality_judge import QualityJudge as _QualityJudge
 
     _judge: _QualityJudge | None = _QualityJudge()
-except Exception as e:
+except (ImportError, OSError, RuntimeError, AttributeError) as e:
     _log.debug("QualityJudge unavailable: %s", e)
     _judge = None
 
@@ -128,7 +128,7 @@ class NectarEngine(
             # Re-score if quality wasn't set
             try:
                 q_raw = _judge.judge(result, eu_budget=12.0)
-            except Exception as e:
+            except (AttributeError, RuntimeError, ValueError) as e:
                 _log.debug("QualityJudge.judge failed: %s", e)
                 q_raw = 0.0
 
@@ -206,9 +206,8 @@ class NectarEngine(
         if _ledger is not None:
             try:
                 self._ledger_deposit(worker_id, nectar)
-            except Exception as exc:
-                if os.environ.get("BOS_DEBUG"):
-                    print(f"⚠️ [NectarEngine] Ledger deposit failed for {worker_id}: {exc}")
+            except (OSError, RuntimeError, AttributeError) as exc:
+                _log.debug("⚠️ [NectarEngine] Ledger deposit failed for %s: %s", worker_id, exc, exc_info=True)
 
     # ── Session metrics ───────────────────────────────────────────────────────
 
@@ -273,9 +272,8 @@ class NectarEngine(
                     )
             finally:
                 conn.close()
-        except Exception as exc:
-            if os.environ.get("BOS_DEBUG"):
-                print(f"⚠️ [NectarEngine] _ledger_deposit error: {exc}")
+        except (OSError, RuntimeError, AttributeError) as exc:
+            _log.debug("⚠️ [NectarEngine] _ledger_deposit error: %s", exc, exc_info=True)
 
     def validate_internal_state(self) -> bool:  # type: ignore[override]
         return self._session_nectar >= 0.0 and self._session_eu >= 0.0

@@ -53,7 +53,7 @@ try:
             _current = os.path.dirname(_current)
     if _project_root and _project_root not in sys.path:
         sys.path.insert(0, _project_root)
-except Exception:
+except OSError:
     pass
 
 _log = logging.getLogger(__name__)
@@ -91,7 +91,7 @@ def _omega_from_file(path: Path) -> float:
             if stripped.startswith("omega_score:"):
                 parts = stripped.split(":", 1)
                 return float(parts[1].strip())
-    except Exception:
+    except (OSError, ValueError):
         pass
     return 0.0
 

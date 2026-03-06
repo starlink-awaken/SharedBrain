@@ -135,7 +135,8 @@ class EnergyLedger(BaseMembrane):
             # 余额不足：返回结构化失败响应，而非向上抛出（让调用方可按 result["success"] 分支处理）
             current = self.get_balance()
             return {"success": False, "message": str(e), "balance": current}
-        except Exception as e:
+        except (OSError, ValueError, RuntimeError) as e:
+            _log.error("deduct_eu failed: %s", e, exc_info=True)
             return {"success": False, "status": "error", "message": str(e)}
 
     def deduct_usage(
@@ -236,8 +237,8 @@ class EnergyLedger(BaseMembrane):
                 )
                 conn.commit()
             return True
-        except Exception as e:
-            print(f"⚠️ [Economy] 杠杆调整失败: {e}")
+        except (OSError, RuntimeError, AttributeError) as e:
+            _log.error("⚠️ [Economy] 杠杆调整失败: %s", e, exc_info=True)
             return False
 
     def get_balance(self) -> float:

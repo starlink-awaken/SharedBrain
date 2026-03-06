@@ -84,7 +84,7 @@ def register_nks_visualizer_routes(app, nks_bridge=None):
                 {"function_name": function_name, "depth": depth, "direction": direction},
             )
             return jsonify(result)
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError) as e:
             return jsonify({"error": str(e)}), 500
 
     @app.route("/api/nks/search")
@@ -114,7 +114,7 @@ def register_nks_visualizer_routes(app, nks_bridge=None):
                 },
             )
             return jsonify(result)
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError) as e:
             return jsonify({"error": str(e)}), 500
 
     @app.route("/api/nks/entity/<entity_id>")
@@ -126,7 +126,7 @@ def register_nks_visualizer_routes(app, nks_bridge=None):
         try:
             result = nks_bridge.execute_tool("nks_get_entity_details", {"entity_id": entity_id})
             return jsonify(result)
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError) as e:
             return jsonify({"error": str(e)}), 500
 
     @app.route("/api/nks/entity/<entity_id>/source")
@@ -138,7 +138,7 @@ def register_nks_visualizer_routes(app, nks_bridge=None):
         try:
             result = nks_bridge.execute_tool("nks_get_entity_source", {"entity_id": entity_id})
             return jsonify(result)
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError) as e:
             return jsonify({"error": str(e)}), 500
 
     @app.route("/api/nks/stats")
@@ -150,7 +150,7 @@ def register_nks_visualizer_routes(app, nks_bridge=None):
         try:
             result = nks_bridge.execute_tool("nks_get_stats", {})
             return jsonify(result)
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError) as e:
             return jsonify({"error": str(e)}), 500
 
 

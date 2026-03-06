@@ -50,7 +50,7 @@ try:
             _current = os.path.dirname(_current)
     if _project_root and _project_root not in sys.path:
         sys.path.insert(0, _project_root)
-except Exception:
+except OSError:
     pass
 
 _log = logging.getLogger(__name__)

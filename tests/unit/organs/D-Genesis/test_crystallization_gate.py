@@ -21,13 +21,28 @@ os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
 # ── Mock ImmunityGuard BEFORE importing crystallization_gate ──────────────────
 # The ImmunityGuard module activates sqlite3 audit hooks that fail in tests
 # because they try to write to a path that does not exist.
+_IMMUNITY_MOCK_KEYS = [
+    "organs.D_Immunity",
+    "organs.D_Immunity.organs",
+    "organs.D_Immunity.organs.immunity_guard",
+]
 _mock_guard_module = MagicMock()
-sys.modules.setdefault("organs.D_Immunity", _mock_guard_module)
-sys.modules.setdefault("organs.D_Immunity.organs", _mock_guard_module)
-sys.modules.setdefault("organs.D_Immunity.organs.immunity_guard", _mock_guard_module)
+# Save any pre-existing real modules so we can restore after import
+_saved_modules = {k: sys.modules[k] for k in _IMMUNITY_MOCK_KEYS if k in sys.modules}
+# Install mocks only for the duration of crystallization_gate import
+for _k in _IMMUNITY_MOCK_KEYS:
+    sys.modules[_k] = _mock_guard_module
 
 import crystallization_gate as _cgate  # noqa: E402
 from crystallization_gate import CrystallizationGate, _build_fingerprint  # noqa: E402
+
+# Restore real D-Immunity modules (or remove mocks) so later tests are unaffected
+for _k in _IMMUNITY_MOCK_KEYS:
+    if _k in _saved_modules:
+        sys.modules[_k] = _saved_modules[_k]
+    else:
+        sys.modules.pop(_k, None)
+del _saved_modules, _mock_guard_module, _IMMUNITY_MOCK_KEYS, _k
 
 from nucleus.interfaces.swarm import (  # noqa: E402
     CrystalProposal,

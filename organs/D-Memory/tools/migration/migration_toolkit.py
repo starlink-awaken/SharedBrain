@@ -59,7 +59,7 @@ class DataExporter:
                     json.dump(data, f, indent=2, default=str)
 
             logger.info(f"Exported {len(data)} rows")
-        except Exception as e:
+        except (OSError, ValueError, TypeError) as e:
             logger.error(f"Export failed: {e}")
 
 
@@ -106,7 +106,7 @@ class DataImporter:
                     count += 1
                 conn.commit()
             logger.info(f"Imported {count} roles")
-        except Exception as e:
+        except (sqlite3.Error, OSError, ValueError) as e:
             logger.error(f"Import failed: {e}")
 
 
@@ -137,5 +137,5 @@ class MigrationValidator:
                         logger.warning(
                             f"MISMATCH: {src_table}({src_count}) -> {tgt_table}({tgt_count})"
                         )
-        except Exception as e:
+        except (sqlite3.Error, OSError, ValueError) as e:
             logger.error(f"Validation failed: {e}")

@@ -129,8 +129,8 @@ class PhagocyteCore:
             # 3. 物理落盘 (模拟，真实落盘应由 Executor 处理)
             _log.info("✅ [Phagocyte] 合成成功并已通过免疫审计: {file_path}")
             return True
-        except (TypeError, ValueError, AttributeError):
-            _log.info("⚠️ [Phagocyte] 合成异常: {e}")
+        except (OSError, TypeError, ValueError, AttributeError) as e:
+            _log.info("⚠️ [Phagocyte] 合成异常: %s", e)
             return False
 
     def digest_target(self, file_path: str) -> str | None:

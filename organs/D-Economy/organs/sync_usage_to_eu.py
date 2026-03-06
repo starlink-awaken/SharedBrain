@@ -82,8 +82,8 @@ class UsageToEUSyncer(BaseMembrane):
                     if data and len(data) > 0:
                         # 简化逻辑：取第一个账号的 Primary 额度
                         usage_map[p] = data[0]["usage"]["primary"]
-        except Exception as e:
-            print(f"⚠️ [Syncer] 物理探测失败: {e}")
+        except (OSError, ValueError, KeyError, json.JSONDecodeError) as e:
+            _log.error("⚠️ [Syncer] 物理探测失败: %s", e, exc_info=True)
         return usage_map
 
     def _calculate_eu_tax(self, provider: str, delta_pct: float) -> float:
@@ -108,7 +108,7 @@ class UsageToEUSyncer(BaseMembrane):
                 operation="METABOLIC_SYNC",
                 ref_id=f"delta_{delta:.2f}%",
             )
-        except Exception as e:
+        except (ImportError, OSError, RuntimeError, AttributeError) as e:
             _log.debug("Failed to sync EU for provider %s: %s", provider, e, exc_info=True)
 
     def validate_internal_state(self) -> bool:

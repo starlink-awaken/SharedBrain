@@ -158,6 +158,10 @@ class HoloMemory(BaseMembrane):
                 "CREATE INDEX IF NOT EXISTS idx_ltm_last_accessed ON ltm_nodes(last_accessed);"
             )
             conn.execute("CREATE INDEX IF NOT EXISTS idx_ltm_sacred        ON ltm_nodes(sacred);")
+            # Schema migration: add vector column if missing (backward compat)
+            existing = {row[1] for row in conn.execute("PRAGMA table_info(ltm_nodes)")}
+            if "vector" not in existing:
+                conn.execute("ALTER TABLE ltm_nodes ADD COLUMN vector BLOB")
             conn.commit()
 
     def _calculate_entropy(self, text: str) -> float:

@@ -171,7 +171,7 @@ class InformationPipeline(BaseMembrane):
                 "energy_cost": energy_cost,
             }
 
-        except (OSError, IOError, TypeError, ValueError) as e:
+        except (OSError, TypeError, ValueError) as e:
             _log.info("❌ [Pipeline] Acquisition failed: {e}")
             return {"status": "error", "message": str(e)}
 

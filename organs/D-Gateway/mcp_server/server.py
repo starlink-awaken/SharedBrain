@@ -125,7 +125,7 @@ def agent_receive(target: str, mark_read: bool = True) -> str:
                     msg_ids,
                 )
             conn.commit()
-        except Exception as e:
+        except (sqlite3.Error, TypeError, ValueError) as e:
             conn.rollback()
             raise e
 
@@ -176,7 +176,7 @@ def agent_ack(
                         global_forge.evaluate_and_update_roster(
                             message_id, source, content_to_eval, consumed_eu
                         )
-                    except Exception:
+                    except (TypeError, ValueError, AttributeError, RuntimeError):
                         pass
 
             new_status = "failed" if failed else "processed"
@@ -194,7 +194,7 @@ def agent_ack(
 
             conn.commit()
             return f"Success: Message '{message_id}' marked as {new_status}."
-        except Exception as e:
+        except (sqlite3.Error, TypeError, ValueError) as e:
             conn.rollback()
             return f"Error: {e}"
 
@@ -272,7 +272,7 @@ def read_memory(uri: str, token: str) -> str:
         return "\n".join(output)
     except PermissionError as e:
         return f"CRITICAL SECURITY ALERT: {e}"
-    except Exception as e:
+    except (TypeError, ValueError, OSError, RuntimeError) as e:
         return f"Error: {e}"
 
 
@@ -292,7 +292,7 @@ def write_memory(uri: str, token: str, content: str) -> str:
             return f"Memory successfully crystallized. ID: {mem_id}"
     except PermissionError as e:
         return f"CRITICAL SECURITY ALERT: {e}"
-    except Exception as e:
+    except (TypeError, ValueError, OSError, RuntimeError) as e:
         return f"Error: {e}"
 
 
@@ -316,7 +316,7 @@ def search_memory(uri: str, token: str, query: str, limit: int = 3) -> str:
         return "\n".join(output)
     except PermissionError as e:
         return f"CRITICAL SECURITY ALERT: {e}"
-    except Exception as e:
+    except (TypeError, ValueError, OSError, RuntimeError) as e:
         return f"Error: {e}"
 
 
@@ -344,7 +344,7 @@ def read_bos_memory(uri: str) -> str:
         if content is None:
             return f"Artifact not found at URI: {uri}"
         return content
-    except Exception as e:
+    except (ImportError, OSError, TypeError, AttributeError) as e:
         return f"Error reading BOS memory: {e}"
 
 
@@ -372,7 +372,7 @@ def write_bos_memory(uri: str, content: str) -> str:
         memory.write(key=uri, value=content, sacred=True)
         memory.consolidate(uri)
         return f"Successfully wrote artifact to {uri}"
-    except Exception as e:
+    except (ImportError, OSError, TypeError, AttributeError) as e:
         return f"Error writing BOS memory: {e}"
 
 

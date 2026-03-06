@@ -97,7 +97,7 @@ class GeneStitcher:
                 # 无 Frontmatter，全量包裹
                 new_fm = f"---\nType: Legacy\nStatus: ACTIVE\nAuthority: 00-soul/01-genome/02-genesis.md\nLayer: {layer}\nConstraint: '[!]'\n---\n"
                 return new_fm + content
-        except Exception:
+        except (OSError, ValueError, AttributeError):
             return None
         return None
 

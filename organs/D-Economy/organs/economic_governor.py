@@ -62,7 +62,7 @@ try:
     from organs.D_Economy.organs.energy_ledger import EnergyLedger as _EnergyLedger
 
     _ledger: _EnergyLedger | None = _EnergyLedger()
-except Exception as e:
+except (ImportError, OSError, RuntimeError, AttributeError) as e:
     _log.debug("EnergyLedger unavailable: %s", e)
     _ledger = None
 
@@ -156,7 +156,7 @@ class EconomicGovernor(BaseMembrane if BaseMembrane is not object else object):
             return 0.0
         try:
             return _ledger.get_balance()
-        except Exception as e:
+        except (AttributeError, RuntimeError) as e:
             _log.debug("get_balance failed: %s", e)
             return 0.0
 
@@ -175,7 +175,7 @@ class EconomicGovernor(BaseMembrane if BaseMembrane is not object else object):
                 return float(row[0]) if row else 0.0
             finally:
                 conn.close()
-        except Exception as e:
+        except (ImportError, OSError, sqlite3.Error, AttributeError) as e:
             _log.debug("get_total_nectar_issued failed: %s", e)
             return 0.0
 
@@ -194,7 +194,7 @@ class EconomicGovernor(BaseMembrane if BaseMembrane is not object else object):
                 return float(row[0]) if row else 0.0
             finally:
                 conn.close()
-        except Exception as e:
+        except (ImportError, OSError, sqlite3.Error, AttributeError) as e:
             _log.debug("get_total_eu_injected failed: %s", e)
             return 0.0
 

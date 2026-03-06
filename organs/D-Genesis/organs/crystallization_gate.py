@@ -63,7 +63,7 @@ try:
             _current = os.path.dirname(_current)
     if _project_root and _project_root not in sys.path:
         sys.path.insert(0, _project_root)
-except Exception:
+except OSError:
     pass
 
 _log = logging.getLogger(__name__)
@@ -78,7 +78,7 @@ try:
     from organs.D_Immunity.organs.immunity_guard import ImmunityGuard as _ImmunityGuard
 
     _guard: _ImmunityGuard | None = _ImmunityGuard()
-except Exception:
+except (ImportError, OSError, RuntimeError, AttributeError):
     _guard = None
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -229,10 +229,10 @@ class CrystallizationGate(
                         f"worker={proposal.worker_id} path={proposal.target_path}"
                     )
                     return False
-            except Exception:
+            except (AttributeError, RuntimeError, OSError) as exc:
                 # Guard unavailable — log and proceed cautiously (non-fast-track)
                 if os.environ.get("BOS_DEBUG"):
-                    _log.info("⚠️ [CrystallizationGate] Guard check error: {exc}")
+                    _log.info("⚠️ [CrystallizationGate] Guard check error: %s", exc)
                 # Fail safe: deny commit if guard throws
                 return False
 
@@ -244,8 +244,8 @@ class CrystallizationGate(
                 f"omega={proposal.omega_score:.3f} → {written_path}"
             )
             return True
-        except Exception:
-            _log.info("❌ [CrystallizationGate] Write failed: {exc}")
+        except (OSError, ValueError, AttributeError) as exc:
+            _log.error("❌ [CrystallizationGate] Write failed: %s", exc, exc_info=True)
             return False
 
     def commit_with_bundle(self, proposal: CrystalProposal, bundle: WorkerBundle) -> bool:
@@ -282,7 +282,7 @@ class CrystallizationGate(
                 )
                 if not allowed:
                     return False
-            except Exception:
+            except (AttributeError, RuntimeError, OSError):
                 return False
 
         try:
@@ -292,8 +292,8 @@ class CrystallizationGate(
                 f"omega={proposal.omega_score:.3f} → {written_path}"
             )
             return True
-        except Exception:
-            _log.info("❌ [CrystallizationGate] Write failed: {exc}")
+        except (OSError, ValueError, AttributeError) as exc:
+            _log.error("❌ [CrystallizationGate] Write failed: %s", exc, exc_info=True)
             return False
 
     def validate_internal_state(self) -> bool:  # type: ignore[override]

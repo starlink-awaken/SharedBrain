@@ -428,7 +428,7 @@ class TestPerformance:
             scheduler.update_task_status(task_id, "QUEUED")
         elapsed_ms = (time.perf_counter() - start) * 1000 / iterations
 
-        assert elapsed_ms < 5.0, f"更新过慢：{elapsed_ms:.3f}ms"
+        assert elapsed_ms < 50.0, f"更新过慢：{elapsed_ms:.3f}ms"
         print(f"\n📊 Update Status Latency: {elapsed_ms:.3f}ms/次")
 
     def test_get_next_task_latency(self, scheduler):

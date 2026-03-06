@@ -116,5 +116,5 @@ class MetabolicMonitor:
             raise StarvationError(f"Worker {self.worker_id} terminated due to EU exhaustion.")
         except psutil.NoSuchProcess:
             pass
-        except Exception as e:
-            logger.error(f"Failed to kill starved process {self.pid}: {e}")
+        except (OSError, PermissionError) as e:
+            logger.error("Failed to kill starved process %s: %s", self.pid, e, exc_info=True)

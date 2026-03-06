@@ -63,7 +63,7 @@ try:
     from organs.D_Immunity.organs.immunity_guard import ImmunityGuard as _ImmunityGuard
 
     _guard: _ImmunityGuard | None = _ImmunityGuard()
-except Exception as e:
+except (ImportError, OSError, RuntimeError, AttributeError) as e:
     _log.debug("ImmunityGuard unavailable: %s", e)
     _guard = None
 
@@ -171,7 +171,7 @@ class QualityJudge(BaseMembrane if BaseMembrane is not object else object):
                 # resource = the output text snippet, action = "read"
                 snippet = output[:256]
                 _guard.check_permission("quality_judge", "read", snippet)
-            except Exception as e:
+            except (AttributeError, RuntimeError, ValueError) as e:
                 _log.debug("guard check_permission failed: %s", e)  # guard failure doesn't block scoring
 
         # Count bad patterns
