@@ -1,11 +1,34 @@
 import json
 import logging
 import sys
+import uuid
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 
-from base_membrane import BaseMembrane
+# Inject nucleus paths so BaseMembrane is resolvable in the full system
+sys.path.insert(
+    0,
+    str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"),
+)
+
+try:
+    from base_membrane import BaseMembrane
+except ModuleNotFoundError:
+    # Graceful fallback for environments without the full nucleus stack (e.g. CI)
+    class BaseMembrane:  # type: ignore[no-redef]
+        """Minimal stub used when the nucleus is not present."""
+
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+            self.organ_id = str(uuid.uuid4())
+            self.status = "INITIALIZING"
+            self.energy_consumed = 0.0
+            self._security_gateway = None
+
+        def initialize(self) -> None:  # noqa: D401
+            self.status = "ACTIVE"
 
 #!/usr/bin/env python3
 """
@@ -113,7 +136,26 @@ class EnhancedDiffReport:
 
 
 class AlignmentEngine(BaseMembrane):
-    """对齐引擎"""
+    """
+    ---
+    Type: Organ
+    Status: Stable
+    Layer: L3-Logos
+    Summary: AlignmentEngine - unified interface for doc-code alignment verification
+    ---
+
+    Scans documentation and source code, computes semantic alignment between
+    documented declarations and actual implementations, and emits an
+    *EnhancedDiffReport* that categorises every mismatch by severity and type.
+
+    Usage::
+
+        engine = AlignmentEngine(root=Path("."))
+        engine.scan()                        # writes doc-ast.json + impl-manifest.json
+        report = engine.analyze()            # returns EnhancedDiffReport
+        engine.generate_report(Path("alignment.md"))
+        passed = engine.verify(threshold=90.0)
+    """
 
     def __init__(self, root: Path = Path(".")):
         super().__init__(metadata_path="organs/D-Logos/organs/alignment_engine.py")
@@ -126,19 +168,57 @@ class AlignmentEngine(BaseMembrane):
         self._impl_scanner = None
         self._diff_analyzer = None
 
+    # ------------------------------------------------------------------
+    # Document access control (Task 4: security stub)
+    # ------------------------------------------------------------------
+
+    def _check_doc_access(
+        self,
+        doc_path: str,
+        requesting_agent: str | None = None,
+    ) -> bool:
+        """Basic access control for document reads.
+
+        Currently allows all access but logs the request for audit purposes.
+        Future: integrate with D-Immunity ``permission_guard``.
+
+        Args:
+            doc_path: Path of the document being accessed.
+            requesting_agent: Optional identifier of the agent requesting access.
+
+        Returns:
+            ``True`` when access is permitted (always, for now).
+        """
+        _log.debug("Document access: agent=%r path=%r", requesting_agent, doc_path)
+        # TODO: integrate with permission_guard.check_permission()
+        # For now, log and allow — establishes audit trail
+        return True
+
     def scan(
         self,
         docs_dir: Path | None = None,
         code_dir: Path | None = None,
         skip_docs: bool = False,
         skip_code: bool = False,
+        requesting_agent: str | None = None,
     ) -> ScanResult:
-        """扫描文档和代码"""
+        """扫描文档和代码
+
+        Args:
+            docs_dir: Override the default ``<root>/docs`` documentation directory.
+            code_dir: Override the default code directory (passed to impl_scanner).
+            skip_docs: Skip document scanning phase.
+            skip_code: Skip implementation scanning phase.
+            requesting_agent: Optional caller identity for access-control auditing.
+        """
         import time
 
         start_time = time.time()
 
         docs_path = docs_dir or self.root / "docs"
+
+        # Access-control audit log before reading any documents
+        self._check_doc_access(str(docs_path), requesting_agent)
 
         doc_ast_path = self.output_dir / "doc-ast.json"
         impl_manifest_path = self.output_dir / "impl-manifest.json"
