@@ -78,9 +78,103 @@ WHITELIST = {
     "@Keeper": ["socket.connect"],
 }
 
+# =============================================================================
+# Module-level path constants（避免硬编码路径散落代码各处）
+# =============================================================================
+_IMMUNITY_DATA_DIR = "organs/D-Immunity/data"
+"""D-Immunity 数据目录相对路径（基于 BOS_ROOT 或 CWD）。"""
+
+_BOS_AUDIT_DB_DEFAULT = f"{_IMMUNITY_DATA_DIR}/audit_log.db"
+"""审计日志 SQLite 数据库默认路径（可被 BOS_AUDIT_DB 环境变量覆盖）。"""
+
+_BOS_QUARANTINE_DIR_DEFAULT = f"{_IMMUNITY_DATA_DIR}/quarantine/"
+"""隔离区目录默认路径（可被 BOS_QUARANTINE_DIR 环境变量覆盖）。"""
+
+_BOS_FROZEN_AGENTS_DB = f"{_IMMUNITY_DATA_DIR}/frozen_agents.db"
+"""冻结 Agent 记录数据库路径（相对于 BOS_ROOT）。"""
+
+_BOS_SAFE_MODE_FLAG = f"{_IMMUNITY_DATA_DIR}/safe_mode.flag"
+"""Safe Mode 状态标志文件路径（相对于 BOS_ROOT），供跨进程感知。"""
+
+# =============================================================================
+# Optional imports — 可选依赖说明（实际导入在调用处延迟执行，避免循环依赖）
+# =============================================================================
+# 以下模块在运行时按需导入（lazy import），原因：
+#
+# 1. BaseMembrane (nucleus.Z-Microkernel.organs.base_membrane)
+#    用途: ImmunityGuard 的基础膜生命周期管理（必须继承）。
+#    降级: ImportError → 安装时立即失败（非可选依赖）。
+#
+# 2. RoleManager (organs.D-Memory.organs.role_manager)
+#    用途: _get_cached_permission() 中查询 Agent 的 RBAC 权限。
+#    降级: ImportError → 返回 None，RBAC 检查跳过（fail-open for RBAC）。
+#
+# 3. PersistenceProvider (nucleus.Z_Microkernel.engine.persistence_provider)
+#    用途: _freeze_agent() 持久化冻结状态到 frozen_agents.db。
+#    降级: ImportError → 冻结状态仅在内存中（重启后丢失），记录警告日志。
+#
+# 4. Coordinator (organs.D_Execution.organs.execution_coordinator)
+#    用途: _trigger_auto_heal() 提交自愈恢复任务。
+#    降级: ImportError → 自愈步骤跳过，冻结状态持续，记录警告日志。
+#
+# 5. AlertManager / ImmunityAlertBridge (.monitoring.alert_manager)
+#    用途: log_threat() 中触发告警通知（DEFECT-M01 修复）。
+#    降级: ImportError → 告警静默跳过，仅写审计日志，记录 debug 日志。
+# =============================================================================
+
 
 class ImmunityGuard(BaseMembrane, ISecurity):
-    """B-OS 免疫层的物理执行器官"""
+    """B-OS 免疫层的物理执行器官
+
+    职责：执行《免疫层沙盒防线与异常调度协议 v1.0》的底层拦截与惩罚机制，
+    包括审计钩子拦截、RBAC 权限检查、威胁响应与隔离。
+
+    威胁等级状态机 (TL State Machine)
+    -----------------------------------
+    系统威胁等级 TL 0-5，由 ``respond_to_threat()`` / ``log_threat()`` 驱动，
+    ``assess_threat_level()`` 基于 5 分钟滑动窗口重新评估，``exit_safe_mode()``
+    仅 @Prime 授权可降至 TL0::
+
+        ┌──────────────────────────────────────────────────────────────────┐
+        │  TL0 (ALLOW)                                                     │
+        │  ● 正常运行；所有操作放行                                         │
+        │    │                                                              │
+        │    │ 敏感模块 import (subprocess/ctypes/os)                       │
+        │    ▼                                                              │
+        │  TL1 (LOG)                                                       │
+        │  ● 记录日志，不拦截                                               │
+        │    │                                                              │
+        │    │ compile() 动态编译事件                                        │
+        │    ▼                                                              │
+        │  TL2 (LOG)                                                       │
+        │  ● 记录日志，不拦截                                               │
+        │    │                                                              │
+        │    │ 向 SACRED 路径写入（无有效修复令牌）                          │
+        │    │ 触发条件: 5分钟内 ≥5 次 TL3 事件 → Safe Mode                 │
+        │    ▼                                                              │
+        │  TL3 (WARN)                                                      │
+        │  ● 记录告警 + 条件拦截；5分钟内 ≥3 次违规触发 Agent 冻结          │
+        │    │                                                              │
+        │    │ 未授权网络连接 (socket.connect, BOS_NETWORK_ALLOWED 未设)    │
+        │    │ 触发条件: 5分钟内 ≥2 次 TL4 事件 → Safe Mode                 │
+        │    ▼                                                              │
+        │  TL4 (BLOCK)                                                     │
+        │  ● 阻断操作；抛出 PermissionError；检查是否触发 Safe Mode          │
+        │    │                                                              │
+        │    │ subprocess/os.system/os.exec* 系统调用（非白名单 Agent）      │
+        │    │ 触发条件: 任意 1 次 TL5 事件 → 立即进入 Safe Mode             │
+        │    ▼                                                              │
+        │  TL5 (KILL)                                                      │
+        │  ● 立即进入 Safe Mode；抛出 PermissionError；写状态文件广播告警    │
+        │                                                                  │
+        │  SAFE MODE 退出: exit_safe_mode(authorized_agent="@Prime")       │
+        │  ← 仅 @Prime 可将系统从 Safe Mode 降回 TL0 ─────────────────────┘
+        └──────────────────────────────────────────────────────────────────┘
+
+    降级行为:
+        - ``assess_threat_level()`` 依据滑动窗口重新评估，可使 TL 降级。
+        - 冻结 Agent 通过 ``_freeze_agent()`` 持久化；重启后需 ``exit_safe_mode()``。
+    """
 
     # 类级别审计钩子状态 + Lock 保证多实例线程安全
     _audit_hook_installed: bool = False
@@ -89,10 +183,10 @@ class ImmunityGuard(BaseMembrane, ISecurity):
     def __init__(self, db_path: str | None = None):
         super().__init__(metadata_path="D-Immunity/organs/immunity_guard.py")
         self.db_path = db_path or os.environ.get(
-            "BOS_AUDIT_DB", "organs/D-Immunity/data/audit_log.db"
+            "BOS_AUDIT_DB", _BOS_AUDIT_DB_DEFAULT
         )
         self.quarantine_dir = os.environ.get(
-            "BOS_QUARANTINE_DIR", "organs/D-Immunity/data/quarantine/"
+            "BOS_QUARANTINE_DIR", _BOS_QUARANTINE_DIR_DEFAULT
         )
 
         # 确保目录存在
@@ -688,7 +782,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 "action": "RESTORED_FROM_ARCHETYPE",
                 "message": f"Restored {filename} from Z-Spore.",
             }
-        except OSError as e:
+        except (OSError, PermissionError) as e:
             return {"success": False, "action": "IO_ERROR", "message": str(e)}
 
     def issue_repair_token(self, agent_id: str, target_path: str, duration: int = 3600) -> str:
@@ -856,11 +950,11 @@ class ImmunityGuard(BaseMembrane, ISecurity):
 
         # 删除状态文件
         state_file = os.path.join(
-            os.environ.get("BOS_ROOT", "."), "organs/D-Immunity/data/safe_mode.flag"
+            os.environ.get("BOS_ROOT", "."), _BOS_SAFE_MODE_FLAG
         )
         try:
             os.remove(state_file)
-        except OSError:
+        except (OSError, PermissionError):
             pass
 
         self.log_threat("SYSTEM", "SAFE_MODE_EXITED", (authorized_agent,), threat_level=0)

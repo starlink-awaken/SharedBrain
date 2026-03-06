@@ -726,23 +726,37 @@ class DomainBus(IDomainBus):
 
     async def emit(self, event_type: EventType, payload: dict[str, Any]) -> dict[str, bool]:
         """
-        广播事件到所有已注册的域 (全局 emit)
+        广播事件到所有已注册的域（全局 emit）
 
-        将同一个事件并发发布到每个已注册的域，同时也会投递给通配符 ``"*"`` 的消费者队列。
+        **emit 与 publish 的语义差异**：
+
+        - ``emit()`` — *同步触发*本地所有已注册域的事件分发，同时写入通配符
+          消费者队列（``domain == _WILDCARD``）。适用于系统级生命周期事件、
+          状态变更通知等需要"广而告之"的场景。调用方无需知晓具体域名。
+        - ``publish()`` — *异步分发*到单一指定域的订阅者，精确投递到目标域。
+          适用于域间定向通讯，调用方明确知道目标域。
+
+        将同一个 :class:`Event` 并发发布到每个已注册的域；若暂无已注册域，
+        则仅向 ``_WILDCARD`` (``"*"``) 消费者队列投递，确保通配符消费者
+        不会漏收。
 
         Args:
-            event_type: 事件类型
-            payload:    事件载荷
+            event_type: 要广播的事件类型
+            payload:    事件载荷字典
 
         Returns:
-            dict[str, bool]: 每个域的发布结果 ``{domain: success}``
+            dict[str, bool]: 每个域的发布结果 ``{domain: success}``；
+            单域发布失败时标记 ``False`` 并记录日志，不中断其余域。
+
+        Raises:
+            无 — 单域发布失败时记录日志并在结果中标记 ``False``，不向上传播。
         """
         with self._lock:
             domains = list(self._registered_domains)
 
         if not domains:
-            _log.debug("emit() called but no domains are registered; will only reach '*' consumers")
-            domains = ["*"]
+            _log.debug("emit() called but no domains are registered; will only reach %r consumers", _WILDCARD)
+            domains = [_WILDCARD]
 
         _log.info("emit() broadcasting %s to %d domain(s)", event_type.value, len(domains))
         results: dict[str, bool] = {}
@@ -756,24 +770,29 @@ class DomainBus(IDomainBus):
             results[domain] = await self.publish(domain, event)
         return results
 
-    def consume(self, domain: str, maxsize: int = 0) -> queue_module.Queue:
+    def consume(self, domain: str, maxsize: int = 0, timeout: float | None = None) -> queue_module.Queue:
         """
-        返回一个绑定到指定域的事件队列 (consumer 模式)
+        返回一个绑定到指定域的事件队列（consumer 模式）
 
         每次向该域 :meth:`publish` 或全局 :meth:`emit` 时，事件都会自动
-        投递到返回的队列中。调用者应在完成后调用 :meth:`release_consumer`
-        解绑，否则队列会持续积压内存。
+        投递到返回的队列中。
 
-        .. warning::
-            **Memory Leak Risk** — The returned :class:`queue.Queue` is held in
-            an internal registry until :meth:`release_consumer` is called.  If
-            you forget to release it, events will keep accumulating indefinitely.
-            Always pair ``consume()`` with ``release_consumer()`` in a
-            ``try/finally`` block.
+        **consume 与 subscribe 的语义差异**：
+
+        - ``consume()`` — 队列消费：消息写入 :class:`queue.Queue`，取出前
+          **消息不会丢失**（有界队列满时写入阻塞）。
+        - ``subscribe()`` — 回调订阅：handler 执行失败或订阅已取消时消息丢失，
+          **消息可能丢失**。
+
+        **自动清理机制**：若传入 ``timeout`` 参数，内部会启动一个守护定时器；
+        超时后自动调用 :meth:`release_consumer` 解绑队列，无需调用方手动清理。
+        若 ``timeout=None``（默认），调用方须在完成后手动调用
+        :meth:`release_consumer` 以防止内存持续积压。
 
         Args:
-            domain:  要消费的域名称；使用 ``"*"`` 接收所有域的事件
+            domain:  要消费的域名称；使用 ``_WILDCARD`` (``"*"``) 接收所有域的事件
             maxsize: Queue 最大容量，0 表示无界（默认）
+            timeout: 自动清理超时（秒）；``None`` 表示永不自动清理
 
         Returns:
             queue.Queue: 事件队列，元素类型为 :class:`Event`
@@ -782,6 +801,20 @@ class DomainBus(IDomainBus):
         with self._consumer_queues_lock:
             self._consumer_queues[domain].append(q)
         _log.info("consume() registered consumer queue for domain '%s'", domain)
+
+        if timeout is not None:
+            def _auto_release() -> None:
+                self.release_consumer(domain, q)
+                _log.debug(
+                    "consume() auto-released queue for domain '%s' after %.1fs timeout",
+                    domain,
+                    timeout,
+                )
+
+            timer = threading.Timer(timeout, _auto_release)
+            timer.daemon = True
+            timer.start()
+
         return q
 
     def release_consumer(self, domain: str, q: queue_module.Queue) -> bool:
@@ -893,19 +926,37 @@ class DomainBus(IDomainBus):
         """检查总线是否运行中"""
         return self._running
 
-    def get_stats(self) -> dict[str, Any]:
+    def get_stats(self) -> dict[str, int]:
         """
-        获取总线统计信息
+        获取总线监控统计信息
+
+        返回用于运行时可观测性的关键计数器，满足治理监控接口规范。
 
         Returns:
-            Dict: 统计信息
+            dict[str, int]: 统计信息字典，包含：
+
+            - ``subscribers``       — 当前活跃订阅者总数（所有域合计）
+            - ``pending_requests``  — 等待响应中的 request/response 请求数
+            - ``history_size``      — 当前事件历史记录条数
+            - ``registered_domains``— 已注册域数量
+            - ``total_subscriptions``— 同 ``subscribers``（向后兼容别名）
+            - ``event_history_size`` — 同 ``history_size``（向后兼容别名）
+            - ``max_history``       — 历史记录上限（构造时指定）
+            - ``max_workers``       — 线程池最大工作线程数
         """
         with self._lock:
+            total_subs = sum(len(subs) for subs in self._subscriptions.values())
+            pending = len(self._pending_requests)
+            history = len(self._event_history)
             return {
+                # --- 治理监控接口规范要求的 3 个核心键 ---
+                "subscribers": total_subs,
+                "pending_requests": pending,
+                "history_size": history,
+                # --- 向后兼容键 ---
                 "registered_domains": len(self._registered_domains),
-                "total_subscriptions": sum(len(subs) for subs in self._subscriptions.values()),
-                "event_history_size": len(self._event_history),
-                "pending_requests": len(self._pending_requests),
+                "total_subscriptions": total_subs,
+                "event_history_size": history,
                 "max_history": self._max_history,
                 "max_workers": self._executor._max_workers,
             }
