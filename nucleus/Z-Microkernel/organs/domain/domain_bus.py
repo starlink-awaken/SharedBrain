@@ -4,11 +4,9 @@ Type: Kernel
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
-Layer: L3
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for domain_bus.py'
-Tags:
-- auto-metadata
+Layer: Z-Microkernel
+Summary: Domain Bus - Inter-Domain Communication Bus (pub/sub + RPC)
+Authority: AGENTS.md
 ---
 """
 
@@ -38,8 +36,7 @@ from .models import DomainMessage, MessageType
 
 _log = logging.getLogger(__name__)
 
-
-logger = logging.getLogger(__name__)
+__all__ = ["EventType", "Event", "Subscription", "Response", "IDomainBus", "DomainBus"]
 
 
 class EventType(Enum):
@@ -120,7 +117,7 @@ class Subscription:
 
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
     domain: str = ""
-    handler: Callable = None
+    handler: Callable[["Event"], Any] = None  # sync or async callable
     event_filter: EventType | None = None
     active: bool = True
 
@@ -261,6 +258,13 @@ class DomainBus(IDomainBus):
         self._running = True
         self._request_futures_lock = threading.RLock()
 
+        # Consumer queues: domain -> list of Queue instances (consume() pattern)
+        self._consumer_queues: dict[str, list[queue_module.Queue]] = defaultdict(list)
+        self._consumer_queues_lock = threading.RLock()
+
+        # RPC handlers: target -> {method: callable}
+        self._rpc_handlers: dict[str, dict[str, Callable]] = defaultdict(dict)
+
         # 注册域的集合
         self._registered_domains: set[str] = set()
 
@@ -273,7 +277,7 @@ class DomainBus(IDomainBus):
         """
         with self._lock:
             self._registered_domains.add(domain)
-            logger.info(f"Registered domain: {domain}")
+            _log.info(f"Registered domain: {domain}")
 
     def unregister_domain(self, domain: str) -> None:
         """
@@ -286,7 +290,7 @@ class DomainBus(IDomainBus):
             self._registered_domains.discard(domain)
             # 清理该域的所有订阅
             self._subscriptions.pop(domain, None)
-            logger.info(f"Unregistered domain: {domain}")
+            _log.info(f"Unregistered domain: {domain}")
 
     def is_domain_registered(self, domain: str) -> bool:
         """
@@ -334,10 +338,14 @@ class DomainBus(IDomainBus):
         handlers = self._get_handlers(domain, event.event_type)
 
         if not handlers:
-            logger.debug("No subscribers for domain %s", domain)
+            _log.debug("No subscribers for domain %s", domain)
             return True
 
-        loop = asyncio.get_event_loop()
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
 
         # Build awaitables: async handlers run on the current event loop
         # directly; sync handlers run in the executor to avoid blocking.
@@ -355,7 +363,7 @@ class DomainBus(IDomainBus):
         success = True
         for result in results:
             if isinstance(result, Exception):
-                logger.error("Handler failed: %s", result)
+                _log.error("Handler failed: %s", result)
                 success = False
 
         return success
@@ -383,7 +391,7 @@ class DomainBus(IDomainBus):
         with self._lock:
             self._subscriptions[domain].append(subscription)
 
-        logger.info(f"Subscribed to domain {domain}")
+        _log.info(f"Subscribed to domain {domain}")
         return subscription
 
     async def request(
@@ -417,7 +425,11 @@ class DomainBus(IDomainBus):
         )
 
         # 创建响应 Future
-        loop = asyncio.get_event_loop()
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
         response_future = loop.create_future()
 
         with self._request_futures_lock:
@@ -459,7 +471,7 @@ class DomainBus(IDomainBus):
                 if sub.id == subscription.id:
                     sub.active = False
                     subscriptions.pop(i)
-                    logger.info(f"Unsubscribed from {subscription.domain}")
+                    _log.info(f"Unsubscribed from {subscription.domain}")
                     return True
         return False
 
@@ -484,7 +496,7 @@ class DomainBus(IDomainBus):
             handler(event)
             return True
         except Exception as e:
-            logger.error("Handler %s failed: %s", getattr(handler, "__name__", handler), e)
+            _log.error("Handler %s failed: %s", getattr(handler, "__name__", handler), e)
             return False
 
     def _record_event(self, event: Event) -> None:
@@ -518,7 +530,7 @@ class DomainBus(IDomainBus):
         """清空事件历史"""
         with self._lock:
             self._event_history.clear()
-            logger.info("Event history cleared")
+            _log.info("Event history cleared")
 
     def handle_response(self, request_id: str, response: Response) -> None:
         """
@@ -555,10 +567,10 @@ class DomainBus(IDomainBus):
             domains = list(self._registered_domains)
 
         if not domains:
-            logger.debug("emit() called but no domains are registered; will only reach '*' consumers")
+            _log.debug("emit() called but no domains are registered; will only reach '*' consumers")
             domains = ["*"]
 
-        logger.info("emit() broadcasting %s to %d domain(s)", event_type.value, len(domains))
+        _log.info("emit() broadcasting %s to %d domain(s)", event_type.value, len(domains))
         results: dict[str, bool] = {}
         for domain in domains:
             event = Event(
@@ -578,6 +590,13 @@ class DomainBus(IDomainBus):
         投递到返回的队列中。调用者应在完成后调用 :meth:`release_consumer`
         解绑，否则队列会持续积压内存。
 
+        .. warning::
+            **Memory Leak Risk** — The returned :class:`queue.Queue` is held in
+            an internal registry until :meth:`release_consumer` is called.  If
+            you forget to release it, events will keep accumulating indefinitely.
+            Always pair ``consume()`` with ``release_consumer()`` in a
+            ``try/finally`` block.
+
         Args:
             domain:  要消费的域名称；使用 ``"*"`` 接收所有域的事件
             maxsize: Queue 最大容量，0 表示无界（默认）
@@ -588,7 +607,7 @@ class DomainBus(IDomainBus):
         q: queue_module.Queue = queue_module.Queue(maxsize=maxsize)
         with self._consumer_queues_lock:
             self._consumer_queues[domain].append(q)
-        logger.info("consume() registered consumer queue for domain '%s'", domain)
+        _log.info("consume() registered consumer queue for domain '%s'", domain)
         return q
 
     def release_consumer(self, domain: str, q: queue_module.Queue) -> bool:
@@ -606,7 +625,7 @@ class DomainBus(IDomainBus):
             queues = self._consumer_queues.get(domain, [])
             try:
                 queues.remove(q)
-                logger.info("release_consumer() unregistered queue for domain '%s'", domain)
+                _log.info("release_consumer() unregistered queue for domain '%s'", domain)
                 return True
             except ValueError:
                 return False
@@ -629,7 +648,7 @@ class DomainBus(IDomainBus):
             )
         with self._lock:
             self._rpc_handlers[target][method] = handler
-        logger.info("register_rpc_handler() registered %s.%s", target, method)
+        _log.info("register_rpc_handler() registered %s.%s", target, method)
 
     def call(
         self,
@@ -666,13 +685,13 @@ class DomainBus(IDomainBus):
         if handler is None:
             raise KeyError(f"No RPC handler registered for {target!r}.{method!r}")
 
-        logger.debug(
+        _log.debug(
             "call() invoking %s.%s with payload keys=%s", target, method, list(payload.keys())
         )
         future = self._executor.submit(handler, payload)
         try:
             result = future.result(timeout=effective_timeout)
-            logger.debug("call() %s.%s returned successfully", target, method)
+            _log.debug("call() %s.%s returned successfully", target, method)
             return result
         except TimeoutError as exc:
             raise TimeoutError(
@@ -687,7 +706,7 @@ class DomainBus(IDomainBus):
         """关闭总线"""
         self._running = False
         self._executor.shutdown(wait=True)
-        logger.info("DomainBus shutdown complete")
+        _log.info("DomainBus shutdown complete")
 
     def is_running(self) -> bool:
         """检查总线是否运行中"""
