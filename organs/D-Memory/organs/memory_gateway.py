@@ -40,6 +40,10 @@ _log = logging.getLogger(__name__)
 
 __all__ = ["MemoryGateway"]
 
+# Token field separator — used when minting and when parsing tokens.
+# Changing this constant invalidates all previously issued tokens.
+_TOKEN_SEP = "."
+
 
 class TokenSession(TypedDict):
     """Type-safe snapshot of an active memory-access token.
@@ -94,6 +98,21 @@ class MemoryGateway:
     All reads and writes to :attr:`active_tokens` are protected by
     :attr:`_tokens_lock` (a :class:`threading.RLock`), making the gateway safe
     for concurrent use across multiple worker threads.
+
+    Key Lifecycle
+    -------------
+    1. **Process-level random generation** — :attr:`_secret_key` is generated
+       once per process via :func:`secrets.token_hex` at instantiation time.
+       It is 32 random hex bytes (256-bit entropy) and is never persisted.
+    2. **Process restart invalidates all tokens** — because the key is
+       ephemeral, any token issued before a restart will fail HMAC verification
+       after the restart.  Callers must re-issue tokens after process restarts.
+    3. **Production rotation strategy** — in long-running deployments consider
+       (a) scheduling periodic process restarts during low-traffic windows, or
+       (b) replacing the singleton :data:`global_memory_gateway` with a new
+       instance and forcing all workers to re-authenticate; tokens carry
+       short :attr:`DEFAULT_TOKEN_EXPIRY` TTLs (1 hour) so natural expiry
+       already limits the blast radius of a compromised token.
     """
 
     DEFAULT_TOKEN_EXPIRY: int = 3600  # seconds
@@ -266,6 +285,9 @@ class MemoryGateway:
 
         Raises:
             PermissionError: If the token is absent, forged, or expired.
+            ValueError: If *token* does not contain the expected
+                ``'<uuid>.<hmac>'`` format (i.e. no ``'.'`` separator
+                is present), preventing silent misuse of malformed tokens.
 
         Examples:
             >>> gw = MemoryGateway()
@@ -283,7 +305,12 @@ class MemoryGateway:
             session = self.active_tokens[token]
 
             # Re-derive the expected HMAC and compare in constant time
-            token_id = token.split(".")[0]
+            parts = token.split(_TOKEN_SEP, 1)
+            if len(parts) != 2:
+                raise ValueError(
+                    f"invalid token format: expected 'uuid{_TOKEN_SEP}sig'"
+                )
+            token_id = parts[0]
             expected_sig = self._sign_token(token_id, session["worker_id"])
             if not hmac.compare_digest(session["hmac_sig"], expected_sig):
                 raise PermissionError("Memory token HMAC verification failed.")
@@ -295,12 +322,15 @@ class MemoryGateway:
             return session
 
     def _init_db(self, path: str) -> None:
-        with sqlite3.connect(path) as conn:
-            conn.execute(
-                "CREATE TABLE IF NOT EXISTS memories"
-                " (id TEXT PRIMARY KEY, content TEXT, timestamp REAL)"
-            )
-            conn.commit()
+        try:
+            with sqlite3.connect(path) as conn:
+                conn.execute(
+                    "CREATE TABLE IF NOT EXISTS memories"
+                    " (id TEXT PRIMARY KEY, content TEXT, timestamp REAL)"
+                )
+                conn.commit()
+        except sqlite3.OperationalError as e:
+            raise RuntimeError(f"MemoryGateway DB init failed: {e}") from e
 
     # --- RPC Methods exposed via MCP Server later ---
 

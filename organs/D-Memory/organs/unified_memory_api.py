@@ -19,7 +19,7 @@ import asyncio
 import logging
 import time
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Protocol, runtime_checkable
 
 from nucleus.Z_Microkernel.organs.async_utils import run_sync
 
@@ -29,6 +29,10 @@ __all__ = ["UnifiedMemoryAPI", "MemoryItem", "QueryResult"]
 
 # Canonical set of supported memory subsystem identifiers.
 MEMORY_TYPES: frozenset[str] = frozenset({"holo", "factgraph", "nks"})
+
+# Maximum length for dedup keys — prevents unbounded memory growth when
+# query results contain very large content strings.
+_DEDUP_KEY_MAX_LEN: int = 120
 
 # ---------------------------------------------------------------------------
 # Data model
@@ -44,8 +48,12 @@ class MemoryItem:
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def dedup_key(self) -> str:
-        """Normalised key for deduplication."""
-        return self.content.strip().lower()[:120]
+        """Normalised key for deduplication.
+
+        Truncates to :data:`_DEDUP_KEY_MAX_LEN` characters to prevent unbounded
+        memory growth when content strings are very large (e.g. full documents).
+        """
+        return self.content.strip().lower()[:_DEDUP_KEY_MAX_LEN]
 
 
 @dataclass
@@ -54,6 +62,36 @@ class QueryResult:
     sources: list[str]
     total: int
     elapsed_ms: float
+
+
+# ---------------------------------------------------------------------------
+# Subsystem interface contract (documentation-only Protocol)
+# ---------------------------------------------------------------------------
+
+
+@runtime_checkable
+class _SubsystemProtocol(Protocol):
+    """Structural interface that every memory subsystem adapter must satisfy.
+
+    This Protocol is used for documentation and optional ``isinstance`` checks
+    only — :class:`UnifiedMemoryAPI` does **not** enforce it at runtime, which
+    allows third-party subsystems that satisfy the duck-typed interface without
+    explicitly subclassing this Protocol.
+
+    Methods
+    -------
+    keyword_search(q: str, limit: int) -> list[dict]
+        Search the subsystem for *q*, returning up to *limit* result dicts.
+        Each dict should contain at least a ``"content"`` key (str) and
+        optionally ``"score"`` (float, 0–1) and ``"metadata"`` (dict).
+
+    query(q: str, limit: int) -> list[dict]
+        Alternative entry-point used by fact-graph style subsystems.
+        Same return contract as :meth:`keyword_search`.
+    """
+
+    def keyword_search(self, q: str, limit: int) -> list[dict]: ...  # noqa: E704
+    def query(self, q: str, limit: int) -> list[dict]: ...  # noqa: E704
 
 
 # ---------------------------------------------------------------------------
@@ -106,6 +144,14 @@ class UnifiedMemoryAPI:
 
         Returns:
             :class:`QueryResult` with merged, deduplicated, score-sorted items.
+
+            **Fault-tolerance guarantee**: if *all* subsystems fail their
+            individual queries, an empty :class:`QueryResult` is returned
+            (``items=[]``) rather than raising an exception.  When only a
+            *subset* of subsystems fail, the results from the successful
+            subsystems are returned and the failed ones are logged and skipped.
+            Callers can inspect :attr:`QueryResult.sources` to determine which
+            subsystems contributed results.
 
         Raises:
             ValueError: If *q* is empty or contains only whitespace.
@@ -183,9 +229,15 @@ class UnifiedMemoryAPI:
         loop = asyncio.get_running_loop()
         try:
             raw = await loop.run_in_executor(None, self._fact.query, q, limit)
-        except TypeError:
-            # Some FactGraph.query() signatures differ
-            raw = await loop.run_in_executor(None, self._fact.query, q)
+        except AttributeError:
+            # FactGraph implementation does not expose a .query() method —
+            # subsystem is unavailable; skip gracefully.
+            _log.warning(
+                "[UnifiedMemory] FactGraph subsystem missing .query() method — skipping"
+            )
+            return []
+        # TypeError means our call signature is wrong; surface it immediately
+        # so the caller can fix the integration rather than silently returning [].
         items = []
         for r in raw or []:
             content = r.get("content") or r.get("fact") or str(r)
@@ -201,16 +253,19 @@ class UnifiedMemoryAPI:
                 raw = [{"content": str(p), "score": 0.6} for p in (path_result.paths or [])[:limit]]
             else:
                 raw = [{"content": str(path_result), "score": 0.5}]
+            if not raw:
+                _log.debug("[UnifiedMemory] NKS query returned empty result set for %r", q)
         except RuntimeError as exc:
-            # Infrastructure/subsystem failure — log at error level
+            # Infrastructure/subsystem failure — unknown error level
             _log.error("[UnifiedMemory] NKS subsystem error: %s", exc)
             raw = []
         except (TypeError, ValueError) as exc:
-            # Bad data or unexpected NKS API shape — log at warning level
-            _log.warning("[UnifiedMemory] NKS query data error: %s", exc)
+            # Bad data or unexpected NKS API shape — unknown exception category
+            _log.error("[UnifiedMemory] NKS query unexpected error: %s", exc)
             raw = []
         except AttributeError as exc:
-            _log.debug("NKS query fallback (missing attribute): %s", exc)
+            # Subsystem completely unavailable (method does not exist)
+            _log.warning("[UnifiedMemory] NKS subsystem unavailable (missing attribute): %s", exc)
             raw = []
         items = []
         for r in raw or []:
