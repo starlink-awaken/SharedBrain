@@ -43,7 +43,60 @@ Summary: 'WorkspaceSandbox: Copy-on-Write 工作空间沙盒，支持 Agent 独�
 
 _log = logging.getLogger(__name__)
 # 导入基础细胞膜协议
-_log = logging.getLogger(__name__)
+
+# =============================================================================
+# Security: Dangerous patterns to detect in input files (sandbox escape guard)
+# =============================================================================
+_DANGEROUS_PATTERNS: list[bytes] = [
+    b"import subprocess",
+    b"import os; os.",
+    b"exec(",
+    b"eval(",
+    b"__import__",
+    b"open('/etc",
+    b"open('/proc",
+    b"socket.connect",
+    b"/bin/sh",
+    b"/bin/bash",
+]
+
+# Maximum file size scanned for dangerous content (1 MB)
+_SCAN_SIZE_LIMIT = 1_048_576
+
+
+def scan_input_file_content(file_path: str) -> tuple[bool, str]:
+    """Scan an input file for dangerous patterns that could enable sandbox escape.
+
+    Only scans text-like files up to ``_SCAN_SIZE_LIMIT`` bytes.  Binary files
+    above the size limit are rejected outright to prevent evasion via large
+    payloads.
+
+    Args:
+        file_path: Absolute path to the file to scan.
+
+    Returns:
+        ``(True, "ok")`` when the file is safe.
+        ``(False, reason)`` when a dangerous pattern is found or the file
+        cannot be read.
+    """
+    try:
+        file_size = os.path.getsize(file_path)
+        if file_size > _SCAN_SIZE_LIMIT:
+            return False, f"input file too large: {file_size} bytes"
+
+        with open(file_path, "rb") as f:
+            content = f.read()
+
+        for pattern in _DANGEROUS_PATTERNS:
+            if pattern in content:
+                _log.warning(
+                    "Dangerous pattern found in input: %r in %s", pattern, file_path
+                )
+                return False, f"dangerous pattern detected: {pattern!r}"
+
+        return True, "ok"
+    except OSError as e:
+        return False, f"cannot read input file: {e}"
 
 
 # 尝试标准导入路径
@@ -247,6 +300,9 @@ class WorkspaceSandbox(BaseMembrane):
         if self.master_path.exists():
             self._setup_cow(self.master_path, self.private_path)
 
+        # 安全扫描：检查私有空间中所有已复制（可写）文件的内容
+        self._scan_private_inputs()
+
         # 记录进入时的文件快照
         self._snapshot = self._take_snapshot(self.private_path)
         self._entered = True
@@ -283,6 +339,43 @@ class WorkspaceSandbox(BaseMembrane):
         self.cleanup()
 
     # ── 内部方法 ─────────────────────────────────────────────────
+
+    def _scan_input_content(self, file_path: str) -> tuple[bool, str]:
+        """Scan input file content for dangerous patterns.
+
+        Delegates to the module-level ``scan_input_file_content`` function.
+        Provided as an instance method so subclasses can override the scan
+        policy without monkey-patching the module.
+
+        Args:
+            file_path: Absolute path to the file to scan.
+
+        Returns:
+            ``(True, "ok")`` when safe; ``(False, reason)`` when rejected.
+        """
+        return scan_input_file_content(file_path)
+
+    def _scan_private_inputs(self) -> None:
+        """Scan all *copied* (writable) files in the private workspace for dangerous content.
+
+        Only real files (not symlinks to the master) are scanned — symlinked
+        read-only master files are not writable by the agent and therefore
+        cannot be used as injection vectors.
+
+        Raises:
+            SandboxSecurityError: If any scanned file contains a dangerous
+                pattern or cannot be read.
+        """
+        if not self.private_path.exists():
+            return
+        for file_path in self.private_path.rglob("*"):
+            # Only scan regular files that are NOT symlinks (i.e., copies we wrote)
+            if file_path.is_file(follow_symlinks=False) and not file_path.is_symlink():
+                is_safe, reason = self._scan_input_content(str(file_path))
+                if not is_safe:
+                    raise SandboxSecurityError(
+                        f"Input content scan rejected {file_path.relative_to(self.private_path)}: {reason}"
+                    )
 
     def _check_quota(self) -> None:
         """检查 Agent 的磁盘配额"""

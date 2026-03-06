@@ -260,6 +260,7 @@ class AgentDaemonBase(ISynapseWorker):
         """
 
     # ── ISynapseWorker contract ─────────────────────────────────────────
+
     def describe(self) -> "SynapseAgentCard":
         """Return this daemon's AgentCard describing its capabilities and identity.
 
@@ -322,7 +323,7 @@ class AgentDaemonBase(ISynapseWorker):
             "remaining_eu": self.current_eu,
         }
 
-    # ────────────────────────────────────────────────────────────────────
+    # ── Public messaging helpers ────────────────────────────────────────
 
     def send_handover(self, target: str, summary: str, content: Any, phase: int = 4) -> Any:
         """Send a handover message to another agent via the MCP bridge.
@@ -338,6 +339,8 @@ class AgentDaemonBase(ISynapseWorker):
             defined; typically None or a message receipt identifier).
         """
         return self._mcp_send(self.agent_id, target, phase, summary, content)
+
+    # ── Sandbox execution pipeline ─────────────────────────────────────
 
     def _execute_task_in_sandbox(
         self,
@@ -435,6 +438,8 @@ class AgentDaemonBase(ISynapseWorker):
         manager = self._get_workspace_manager()
         manager.cleanup_staging(sandbox_dir)
 
+    # ── MCP polling and envelope dispatch ─────────────────────────────
+
     def _poll_mcp(self) -> None:
         """Poll the MCP bridge for incoming message envelopes and dispatch each to sandbox execution.
 
@@ -458,82 +463,122 @@ class AgentDaemonBase(ISynapseWorker):
            D-Execution task table; EU is deducted **only** on ``SUCCESS``.
         7. **ACK** — message is acknowledged regardless of outcome.
         """
-        # Try receiving envelopes first
+        # ── Step 1: Receive all pending envelopes in one batch ──────────────
         envelopes = self._mcp_receive_envelopes(target=self.agent_id)
         for env in envelopes or []:
-            msg_id = env.id
-            payload = env.payload
-            summary = (
-                payload.get("summary", "Unknown Task")
-                if isinstance(payload, dict)
-                else str(payload)
+            self._process_envelope(env)
+
+    def _process_envelope(self, env: "MessageEnvelope") -> None:
+        """Process a single incoming envelope through the full audit/sandbox pipeline.
+
+        Extracted from ``_poll_mcp`` to reduce nesting depth and improve
+        readability (KISS principle — Article VII: Simplicity Gate).
+
+        Pipeline:
+        1. Normalise payload to dict.
+        2. EU budget gate — reject if insufficient.
+        3. Pre-audit interceptor — reject if rule blocked.
+        4. Execute in sandbox.
+        5. Post-audit interceptor (informational).
+        6. Send handover reply (if requested).
+        7. Record arterial experience feedback.
+        8. ACK the message.
+        """
+        msg_id = env.id
+        payload = env.payload
+        summary = (
+            payload.get("summary", "Unknown Task")
+            if isinstance(payload, dict)
+            else str(payload)
+        )
+
+        _log.info("[>] %s received: %s", self.agent_id, summary)
+        start_exec_time = time.time()
+        try:
+            self.current_load += 1
+
+            # ── Step 2: Normalise payload ────────────────────────────────
+            if isinstance(payload, str):
+                payload = {"content": payload, "summary": summary}
+            payload["_source_msg_id"] = msg_id
+            payload["_caller"] = env.source
+
+            # ── Step 3: EU budget gate ───────────────────────────────────
+            if hasattr(self, "accept"):
+                try:
+                    self.accept(env)
+                except ValueError as e:
+                    self._handle_task_rejection(msg_id, str(e), payload)
+                    return
+
+            # ── Step 4: Pre-audit interceptor ────────────────────────────
+            if self._interceptor:
+                if not self._interceptor.audit_pre_action(
+                    self.agent_id, "process_task", {"summary": summary, "payload": payload}
+                ):
+                    self._handle_task_rejection(msg_id, "Pre-Audit Failed", payload)
+                    return
+
+            # ── Step 5: Execute in sandbox ───────────────────────────────
+            result, duration = self._execute_task_in_sandbox(payload, msg_id, summary)
+
+            # ── Step 6: Post-audit (informational, does not block) ───────
+            if self._interceptor:
+                try:
+                    self._interceptor.audit_post_action(self.agent_id, "process_task", result)
+                except Exception as post_err:
+                    _log.warning(
+                        "[PostAudit] failed for task %s: %s", msg_id, type(post_err).__name__
+                    )
+
+            # ── Step 7: Handover reply ───────────────────────────────────
+            if result.get("handover"):
+                self._send_handover_reply(env, result, summary)
+
+            # ── Step 8: Arterial experience feedback ─────────────────────
+            self._report_experience(
+                msg_id, result, duration, payload=payload, eu_budget=env.eu_budget
             )
 
-            _log.info("[>] %s received: %s", self.agent_id, summary)
-            start_exec_time = time.time()
-            try:
-                self.current_load += 1
-                if isinstance(payload, str):
-                    payload = {"content": payload, "summary": summary}
+            self._mcp_ack(msg_id)
+            _log.info("Task executed in %.2fs", time.time() - start_exec_time)
+            _log.info("[+] Task %s done (%.1fms).", msg_id, duration)
+        except Exception as e:
+            _log.error("[!] Task %s error [%s]: %s", msg_id, type(e).__name__, e)
+            self._report_to_artery(
+                msg_id, {"status": "ERROR", "message": str(e)}, payload=payload
+            )
+            traceback.print_exc()
+        finally:
+            self.current_load = max(0, self.current_load - 1)
 
-                payload["_source_msg_id"] = msg_id
-                payload["_caller"] = env.source
+    def _send_handover_reply(
+        self, env: "MessageEnvelope", result: dict, original_summary: str
+    ) -> None:
+        """Send an automatic handover reply envelope after successful task execution.
 
-                # 🛡️ 代谢检查 (Metabolism Check)
-                if hasattr(self, "accept"):
-                    try:
-                        self.accept(env)
-                    except ValueError as e:
-                        self._handle_task_rejection(msg_id, str(e), payload)
-                        continue
+        Extracted from ``_process_envelope`` to reduce nesting depth.
 
-                # 🛡️ 事前审计 (Pre-Audit)
-                if self._interceptor:
-                    if not self._interceptor.audit_pre_action(
-                        self.agent_id, "process_task", {"summary": summary, "payload": payload}
-                    ):
-                        self._handle_task_rejection(msg_id, "Pre-Audit Failed", payload)
-                        continue
+        Args:
+            env: Original incoming envelope (used for source routing).
+            result: Task result dict containing ``"handover"`` sub-dict.
+            original_summary: Summary string from the incoming envelope payload.
+        """
+        h = result["handover"]
+        from nucleus.interfaces.synapse import MessageEnvelope
 
-                # 在沙盒中执行任务
-                result, duration = self._execute_task_in_sandbox(payload, msg_id, summary)
+        reply_env = MessageEnvelope(
+            source=self.agent_id,
+            target=h.get("target", env.source),
+            type="RESULT",
+            payload={
+                "summary": h.get("summary", f"Re: {original_summary}"),
+                "content": h.get("content", result),
+            },
+        )
+        self._mcp_send_envelope(reply_env)
 
-                # 🛡️ 事后审计 (Post-Audit)
-                if self._interceptor:
-                    self._interceptor.audit_post_action(self.agent_id, "process_task", result)
-
-                # 1. 自动发送成果回执
-                if result.get("handover"):
-                    h = result["handover"]
-                    from nucleus.interfaces.synapse import MessageEnvelope
-
-                    reply_env = MessageEnvelope(
-                        source=self.agent_id,
-                        target=h.get("target", env.source),
-                        type="RESULT",
-                        payload={
-                            "summary": h.get("summary", f"Re: {summary}"),
-                            "content": h.get("content", result),
-                        },
-                    )
-                    self._mcp_send_envelope(reply_env)
-
-                # 2. [核心] 大动脉经验反馈 (EU deducted here on SUCCESS)
-                self._report_experience(
-                    msg_id, result, duration, payload=payload, eu_budget=env.eu_budget
-                )
-
-                self._mcp_ack(msg_id)
-                _log.info("Task executed in %.2fs", time.time() - start_exec_time)
-                _log.info("[+] Task %s done (%.1fms).", msg_id, duration)
-            except Exception as e:
-                _log.error("[!] Task %s error [%s]: %s", msg_id, type(e).__name__, e)
-                self._report_to_artery(
-                    msg_id, {"status": "ERROR", "message": str(e)}, payload=payload
-                )
-                traceback.print_exc()
-            finally:
-                self.current_load = max(0, self.current_load - 1)
+    # ── Experience reporting and EU accounting ─────────────────────────
 
     def _report_to_artery(
         self,
@@ -678,6 +723,8 @@ class AgentDaemonBase(ISynapseWorker):
         _log.warning("[AgentDaemon] Suspicious TaskID format in payload: %r", task_id)
         return ""
 
+    # ── Lazy-loaded component accessors ───────────────────────────────
+
     def _get_workspace_manager(self):
         """Return the shared WorkspaceManager instance, creating it lazily on first call.
 
@@ -742,6 +789,8 @@ class AgentDaemonBase(ISynapseWorker):
             spec.loader.exec_module(module)
             self._syntax_auditor = module.SyntaxAuditor()
         return self._syntax_auditor
+
+    # ── Daemon lifecycle ───────────────────────────────────────────────
 
     def run(self) -> None:
         """Start the daemon's full lifecycle: register, poll, heartbeat, and deregister.

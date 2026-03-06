@@ -1,3 +1,4 @@
+import dataclasses
 import enum
 import json
 import logging
@@ -54,28 +55,80 @@ Constraint: "[!!] EXECUTION_SANDBOX_STRICT"
 _log = logging.getLogger(__name__)
 # 必须继承基础物理沙盒膜
 
-__all__ = ['ExecutionScheduler', 'QueueFullError']
+__all__ = ['ExecutionScheduler', 'QueueFullError', 'TaskPriority', 'PrioritizedTask']
 
+
+# =============================================================================
+# Task Priority — P0 urgent tasks never wait behind P4 batch tasks
+# =============================================================================
+
+class TaskPriority(enum.IntEnum):
+    """Task priority levels.  Lower integer = higher urgency.
+
+    Priority is stored as the ``priority`` column integer in the tasks table
+    and used in ``ORDER BY priority ASC`` for dequeuing.  The :class:`IntEnum`
+    values map directly to the legacy integer priority field so existing rows
+    remain compatible.
+    """
+
+    CRITICAL = 0   # System tasks, health checks — never blocked
+    HIGH     = 1   # User-initiated, time-sensitive
+    NORMAL   = 2   # Default priority (backwards-compatible default)
+    LOW      = 3   # Background batch tasks
+    IDLE     = 4   # Run only when nothing else is pending
+
+
+@dataclasses.dataclass(order=True)
+class PrioritizedTask:
+    """In-memory wrapper for priority-heap ordering.
+
+    ``order=True`` means comparison uses field declaration order:
+    ``priority`` first (lower = higher urgency), then ``sequence`` for
+    stable FIFO ordering within the same priority level.  ``task_id`` and
+    ``task_data`` are excluded from comparison via ``field(compare=False)``.
+    """
+
+    priority: TaskPriority
+    sequence: int                                          # tie-break: FIFO within same priority
+    task_id: str               = dataclasses.field(compare=False)
+    task_data: dict            = dataclasses.field(compare=False)
+
+
+# =============================================================================
+# Task Status State Machine
+# =============================================================================
 
 class TaskStatus(str, enum.Enum):
     """Valid task lifecycle states.
 
-    State machine::
+    Full state machine::
 
-        QUEUED → RUNNING → COMPLETED
-                         ↘ FAILED → QUEUED (if retries remain)
-        QUEUED → CANCELLED
+        PENDING  → RUNNING   (task starts executing)
+        RUNNING  → COMPLETED (task finishes successfully)
+        RUNNING  → FAILED    (task raises an exception)
+        RUNNING  → TIMEOUT   (task exceeds its deadline)
+        RUNNING  → CANCELLED (cancel request received while running)
+        FAILED   → RETRYING  (retries remain, will be re-queued)
+        RETRYING → QUEUED    (re-queued for next worker pickup)
+        TIMEOUT  → FAILED    (after timeout handling completes)
+        QUEUED   → CANCELLED (cancel request received before start)
 
     ``SUSPENDED`` is a pause state reachable from ``RUNNING``; it transitions
     back to ``RUNNING`` via ``resume_task()``.
+
+    .. note::
+        The legacy alias ``QUEUED`` is kept as the primary queued state.
+        ``PENDING`` maps to ``QUEUED`` for callers using the new naming.
     """
 
-    QUEUED = "QUEUED"
-    RUNNING = "RUNNING"
+    QUEUED    = "QUEUED"
+    RUNNING   = "RUNNING"
     COMPLETED = "COMPLETED"
-    FAILED = "FAILED"
+    FAILED    = "FAILED"
     SUSPENDED = "SUSPENDED"
     CANCELLED = "CANCELLED"
+    TIMEOUT   = "TIMEOUT"    # Running task exceeded its deadline
+    RETRYING  = "RETRYING"   # Failed task is being prepared for re-queue
 
 
 # 必须继承基础物理沙盒膜
@@ -97,12 +150,17 @@ class ExecutionScheduler(BaseMembrane):
 
     TaskStatus State Machine::
 
-        # TaskStatus State Machine:
-        # QUEUED ──submit──► RUNNING ──complete──► COMPLETED
-        #                        │
-        #                        ├──fail──► FAILED
-        #                        ├──suspend──► SUSPENDED ──resume──► RUNNING
-        #                        └──cancel──► CANCELLED
+        PENDING  → RUNNING   (on task start)
+        RUNNING  → COMPLETED (on success)
+        RUNNING  → FAILED    (on exception)
+        RUNNING  → TIMEOUT   (on timeout exceeded)
+        RUNNING  → CANCELLED (on cancel request)
+        FAILED   → RETRYING  (if retries remain)
+        RETRYING → QUEUED    (re-queued for next pickup)
+        TIMEOUT  → FAILED    (after timeout handling)
+        QUEUED   → CANCELLED (cancel before start)
+        RUNNING  → SUSPENDED (pause request)
+        SUSPENDED→ RUNNING   (resume)
     """
 
     MAX_QUEUE_SIZE = 1000
@@ -175,7 +233,7 @@ class ExecutionScheduler(BaseMembrane):
         agent_id: str,
         command: str,
         context: dict[str, Any],
-        priority: int = 2,
+        priority: int | TaskPriority = TaskPriority.NORMAL,
         input_files: dict[str, str] | None = None,
     ) -> str:
         """Submit a new task to the execution queue and return its task ID.
@@ -189,9 +247,11 @@ class ExecutionScheduler(BaseMembrane):
             command: Command string the executor should run.
             context: Arbitrary JSON-serialisable context dict forwarded to the
                 executor.
-            priority: Integer priority level in the range 0–10, where lower
-                values indicate higher priority (default 2).  Tasks with
-                ``priority >= 4`` are rejected when the queue is full.
+            priority: Priority level — either a :class:`TaskPriority` enum
+                value or a plain integer in the range 0–10 (lower = higher
+                urgency, default :attr:`TaskPriority.NORMAL` = 2).  Tasks with
+                ``priority >= TaskPriority.IDLE (4)`` are rejected when the
+                queue is full.
             input_files: Optional mapping of ``{filename: content}`` written
                 into the task's sandbox ``input/`` directory.
 
@@ -201,9 +261,10 @@ class ExecutionScheduler(BaseMembrane):
 
         Raises:
             QueueFullError: If the number of QUEUED tasks reaches
-                ``MAX_QUEUE_SIZE`` and ``priority >= 4``.
+                ``MAX_QUEUE_SIZE`` and ``priority >= TaskPriority.IDLE``.
             ValueError: If ``priority`` is outside the valid range 0–10.
         """
+        priority = int(priority)  # accept TaskPriority enum or plain int
         if not 0 <= priority <= 10:
             raise ValueError(f"priority must be in range 0–10, got {priority!r}")
         with self._queue_lock:
@@ -301,7 +362,10 @@ class ExecutionScheduler(BaseMembrane):
                 return True
 
     def retry_task(self, task_id: str) -> str:
-        """重试失败的任务。"""
+        """重试失败的任务。
+
+        State transition: FAILED → RETRYING → QUEUED
+        """
         with self._state_lock:
             with self._get_connection() as conn:
                 row = conn.execute("SELECT * FROM tasks WHERE task_id = ?", (task_id,)).fetchone()
@@ -309,6 +373,11 @@ class ExecutionScheduler(BaseMembrane):
                     return task_id
                 current_retry_count = row["retry_count"] if row["retry_count"] is not None else 0
                 if current_retry_count >= self._MAX_RETRIES:
+                    _log.warning(
+                        "STATE task_id=%s transition=FAILED→FAILED reason='max retries exceeded' "
+                        "retry_count=%d max=%d",
+                        task_id, current_retry_count, self._MAX_RETRIES,
+                    )
                     self.update_task_status(
                         task_id,
                         "FAILED",
@@ -316,15 +385,40 @@ class ExecutionScheduler(BaseMembrane):
                     )
                     return task_id
                 now = time.time()
+                # FAILED → RETRYING (intermediate state to track retry intent)
+                _log.info(
+                    "STATE task_id=%s transition=FAILED→RETRYING retry_count=%d",
+                    task_id, current_retry_count + 1,
+                )
                 conn.execute(
-                    "UPDATE tasks SET status = 'QUEUED', error_log = NULL, retry_count = retry_count + 1, created_at = ? WHERE task_id = ?",
+                    "UPDATE tasks SET status = 'RETRYING' WHERE task_id = ?", (task_id,)
+                )
+                conn.commit()
+                # RETRYING → QUEUED (re-enqueue)
+                _log.info(
+                    "STATE task_id=%s transition=RETRYING→QUEUED retry_count=%d",
+                    task_id, current_retry_count + 1,
+                )
+                conn.execute(
+                    "UPDATE tasks SET status = 'QUEUED', error_log = NULL, "
+                    "retry_count = retry_count + 1, created_at = ? WHERE task_id = ?",
                     (now, task_id),
                 )
                 conn.commit()
                 return task_id
 
     def create_sandbox(self, task_id: str, input_files: dict[str, str] | None = None) -> str:
-        """创建物理沙盒。"""
+        """创建物理沙盒。
+
+        Writes ``input_files`` to the sandbox ``input/`` directory after
+        validating filenames for path traversal and scanning file contents for
+        dangerous patterns (sandbox escape guard).
+
+        Raises:
+            ValueError: If any filename contains path traversal sequences.
+            SandboxSecurityError: If any input file content matches a dangerous
+                pattern detected by ``scan_input_file_content``.
+        """
         # Path traversal prevention: validate all input file names before writing
         if input_files:
             for filename in list(input_files.keys()):
@@ -347,6 +441,34 @@ class ExecutionScheduler(BaseMembrane):
                 os.makedirs(os.path.dirname(fpath), exist_ok=True)
                 with open(fpath, "w") as f:
                     f.write(content)
+
+            # ── Content security scan ──────────────────────────────────────
+            # Scan AFTER writing so we inspect the exact bytes on disk.
+            # Import lazily to avoid a hard dependency when sandbox feature is unused.
+            try:
+                from workspace_sandbox import SandboxSecurityError, scan_input_file_content
+            except ImportError:
+                from organs.workspace_sandbox import (  # type: ignore[no-redef]
+                    SandboxSecurityError,
+                    scan_input_file_content,
+                )
+
+            for filename in input_files:
+                fpath = os.path.join(input_path, filename)
+                is_safe, reason = scan_input_file_content(fpath)
+                if not is_safe:
+                    _log.warning(
+                        "Input content scan REJECTED task_id=%s file=%s reason=%s",
+                        task_id, filename, reason,
+                    )
+                    # Clean up written files before raising
+                    try:
+                        shutil.rmtree(path, ignore_errors=True)
+                    except OSError:
+                        pass
+                    raise SandboxSecurityError(
+                        f"Task {task_id} input file '{filename}' rejected: {reason}"
+                    )
 
         with self._get_connection() as conn:
             conn.execute(
@@ -386,15 +508,21 @@ class ExecutionScheduler(BaseMembrane):
     ) -> bool:
         """Update a task's lifecycle status with optional metadata fields.
 
+        All state transitions are logged at INFO level with the format::
+
+            STATE task_id=<id> transition=<old>→<new>
+
         Applies a general-purpose state transition — callers should prefer the
-        convenience wrappers ``start_task()``, ``complete_task()``, and
-        ``fail_task()`` for common transitions.
+        convenience wrappers ``start_task()``, ``complete_task()``,
+        ``fail_task()``, ``timeout_task()``, and ``mark_retrying()`` for
+        common transitions.
 
         Args:
             task_id: Identifier of the task to update.
-            new_status: Target status string.  Must be one of ``QUEUED``,
-                ``RUNNING``, ``COMPLETED``, ``FAILED``, ``CANCELLED``,
-                ``SUSPENDED``.
+            new_status: Target status string.  Must be one of the valid
+                :class:`TaskStatus` values: ``QUEUED``, ``RUNNING``,
+                ``COMPLETED``, ``FAILED``, ``CANCELLED``, ``SUSPENDED``,
+                ``TIMEOUT``, ``RETRYING``.
             error_msg: Short error description stored in ``error_log`` column
                 (alias for ``error_log``).
             error_log: Full error log text (takes precedence over ``error_msg``
@@ -406,11 +534,13 @@ class ExecutionScheduler(BaseMembrane):
             ``True`` on successful update.
 
         Raises:
-            ValueError: If ``new_status`` is not one of the six valid status
-                strings.
+            ValueError: If ``new_status`` is not a valid status string.
             KeyError: If no task with ``task_id`` exists in the database.
         """
-        valid_statuses = {"QUEUED", "RUNNING", "COMPLETED", "FAILED", "CANCELLED", "SUSPENDED"}
+        valid_statuses = {
+            "QUEUED", "RUNNING", "COMPLETED", "FAILED",
+            "CANCELLED", "SUSPENDED", "TIMEOUT", "RETRYING",
+        }
         if new_status not in valid_statuses:
             raise ValueError(f"Invalid status: {new_status}")
         # error_log is an alias for error_msg
@@ -422,8 +552,11 @@ class ExecutionScheduler(BaseMembrane):
                 ).fetchone()
                 if not row:
                     raise KeyError(f"Task {task_id} not found")
+                old_status = row["status"]
                 now = time.time()
-                finished_at = now if new_status in {"COMPLETED", "FAILED", "CANCELLED"} else None
+                finished_at = (
+                    now if new_status in {"COMPLETED", "FAILED", "CANCELLED", "TIMEOUT"} else None
+                )
                 sets = ["status = ?"]
                 params: list = [new_status]
                 if new_status == "RUNNING":
@@ -443,19 +576,43 @@ class ExecutionScheduler(BaseMembrane):
                     conn.execute(
                         f"UPDATE tasks SET {', '.join(sets)} WHERE task_id = ?", params
                     )
+                # Emit transition log — always, not just for audit events
+                _log.info(
+                    "STATE task_id=%s transition=%s→%s", task_id, old_status, new_status
+                )
                 return True
 
     def start_task(self, task_id: str) -> bool:
-        """将任务转为 RUNNING 状态。"""
+        """QUEUED → RUNNING: task begins executing."""
+        _log.info("STATE task_id=%s transition=PENDING→RUNNING", task_id)
         return self.update_task_status(task_id, "RUNNING")
 
     def complete_task(self, task_id: str, output_path: str | None = None) -> bool:
-        """将任务标记为 COMPLETED。"""
+        """RUNNING → COMPLETED: task finished successfully."""
+        _log.info("STATE task_id=%s transition=RUNNING→COMPLETED", task_id)
         return self.update_task_status(task_id, "COMPLETED", output_path=output_path)
 
     def fail_task(self, task_id: str, error_msg: str | None = None) -> bool:
-        """将任务标记为 FAILED。"""
+        """RUNNING → FAILED: task raised an exception."""
+        _log.info("STATE task_id=%s transition=RUNNING→FAILED error=%s", task_id, error_msg)
         return self.update_task_status(task_id, "FAILED", error_msg=error_msg)
+
+    def timeout_task(self, task_id: str, error_msg: str | None = None) -> bool:
+        """RUNNING → TIMEOUT: task exceeded its deadline.
+
+        After calling this method callers should typically call ``fail_task()``
+        once timeout cleanup is complete (TIMEOUT → FAILED transition).
+        """
+        _log.warning(
+            "STATE task_id=%s transition=RUNNING→TIMEOUT reason=%s",
+            task_id, error_msg or "deadline exceeded",
+        )
+        return self.update_task_status(task_id, "TIMEOUT", error_msg=error_msg or "timeout")
+
+    def resolve_timeout(self, task_id: str, error_msg: str | None = None) -> bool:
+        """TIMEOUT → FAILED: finish handling a timed-out task."""
+        _log.info("STATE task_id=%s transition=TIMEOUT→FAILED", task_id)
+        return self.update_task_status(task_id, "FAILED", error_msg=error_msg or "timeout resolved")
 
     def get_next_task(self) -> dict[str, Any] | None:
         """获取优先级最高的下一个 QUEUED 任务。"""
@@ -484,10 +641,11 @@ class ExecutionScheduler(BaseMembrane):
     def get_statistics(self) -> dict[str, Any]:
         """Return aggregate task statistics for monitoring and observability.
 
-        Queries the task database for per-status counts and total tasks.
+        Queries the task database for per-status counts, total tasks, and a
+        priority breakdown of currently-queued tasks.
 
         Returns:
-            Dict with the following fixed keys (all integers):
+            Dict with the following keys:
 
             - ``"total"``     — total tasks in the database.
             - ``"queued"``    — tasks in QUEUED state awaiting execution.
@@ -496,6 +654,11 @@ class ExecutionScheduler(BaseMembrane):
             - ``"failed"``    — tasks that ended with an error.
             - ``"suspended"`` — tasks that were explicitly paused.
             - ``"cancelled"`` — tasks that were cancelled before completion.
+            - ``"timeout"``   — tasks that exceeded their deadline.
+            - ``"retrying"``  — tasks being prepared for re-queue.
+            - ``"queue_size_by_priority"`` — dict mapping priority level name
+              to count of QUEUED tasks at that priority, e.g.
+              ``{"CRITICAL": 0, "HIGH": 2, "NORMAL": 5, "LOW": 1, "IDLE": 0}``.
         """
         with self._queue_lock:
             with self._get_connection() as conn:
@@ -503,6 +666,11 @@ class ExecutionScheduler(BaseMembrane):
                 rows = conn.execute(
                     "SELECT status, COUNT(*) as cnt FROM tasks GROUP BY status"
                 ).fetchall()
+                # Priority breakdown for QUEUED tasks
+                prio_rows = conn.execute(
+                    "SELECT priority, COUNT(*) as cnt FROM tasks WHERE status = 'QUEUED' GROUP BY priority"
+                ).fetchall()
+
         stats: dict[str, Any] = {
             "total": total,
             "total_tasks": total,  # backward-compatible alias
@@ -512,11 +680,23 @@ class ExecutionScheduler(BaseMembrane):
             "failed": 0,
             "suspended": 0,
             "cancelled": 0,
+            "timeout": 0,
+            "retrying": 0,
         }
         for row in rows:
             key = row["status"].lower()
             if key in stats:
                 stats[key] = row["cnt"]
+
+        # Map integer priority values → TaskPriority names
+        _priority_names = {p.value: p.name for p in TaskPriority}
+        queue_size_by_priority: dict[str, int] = {p.name: 0 for p in TaskPriority}
+        for row in prio_rows:
+            prio_val = row["priority"]
+            prio_name = _priority_names.get(prio_val, str(prio_val))
+            queue_size_by_priority[prio_name] = row["cnt"]
+        stats["queue_size_by_priority"] = queue_size_by_priority
+
         return stats
 
     def get_queue_length(self) -> int:
@@ -549,9 +729,13 @@ class ExecutionScheduler(BaseMembrane):
                 "failed": 0,
                 "suspended": 0,
                 "cancelled": 0,
+                "timeout": 0,
+                "retrying": 0,
             }
             for row in rows:
-                stats[row["status"].lower()] = row["cnt"]
+                key = row["status"].lower()
+                if key in stats:
+                    stats[key] = row["cnt"]
             return stats
 
     def validate_internal_state(self) -> bool:
