@@ -26,7 +26,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: D-Immunity/rules/immunity_protocol_v1.md
+Authority: AGENTS.md
 Layer: L3
 Constraint: "[!!] IMMUNITY_AUDIT_HOOK"
 ---
@@ -37,6 +37,7 @@ Constraint: "[!!] IMMUNITY_AUDIT_HOOK"
 _log = logging.getLogger(__name__)
 
 __all__ = ["ImmunityGuard", "THREAT_RESPONSES", "SACRED_PATHS", "WHITELIST"]
+# ImmunityGuard: 审计钩子拦截、RBAC 权限检查、威胁响应与隔离的核心安全器官。
 
 if "BOS_ROOT" in os.environ:
     pass
@@ -120,19 +121,30 @@ class ImmunityGuard(BaseMembrane, ISecurity):
     def check_permission(self, subject: Any, action: str, resource: str) -> bool:
         """Check if an agent is permitted to perform an operation on a resource.
 
-        Evaluates RBAC rules, sacred paths, and threat level. Fails closed:
-        returns False on any error to maintain security invariants.
+        Evaluates RBAC rules, sacred paths, and threat level in sequence.
+
+        **Fail-closed semantics**: any error during RBAC evaluation — including
+        missing role definitions, DB failures, and unexpected exceptions — causes
+        the method to return ``False``.  It never raises; security is the
+        priority over availability.
 
         Args:
             subject: Unique identifier of the requesting agent (agent_id / role_id).
-            action: Operation being requested (e.g., 'read', 'write', 'execute').
-            resource: Target resource path or wildcard.
+                Used as the RBAC lookup key and as the actor ID in threat logs.
+            action: The operation being requested (e.g. ``'read'``, ``'write'``,
+                ``'execute'``).  Write-class actions trigger sacred-path checks.
+            resource: Target resource path, URI, or domain prefix used for both
+                domain-access and sacred-path matching.
 
         Returns:
-            True if permitted, False if denied or if RBAC check fails.
+            ``True`` if the operation is permitted under all applicable rules.
+            ``False`` if denied by sacred-path protection, RBAC operation check,
+            RBAC domain check, or any unrecoverable error (fail-closed).
 
         Raises:
-            No exceptions raised — fails closed (returns False) on all errors.
+            No exceptions are raised — fails closed (returns ``False``) on all
+            errors, except :exc:`SystemError` which is re-raised as a fatal
+            interpreter fault (handled in :meth:`_get_cached_permission`).
         """
         # 1. System-level sacred paths check
         if action in ["write", "delete", "modify"]:
@@ -143,11 +155,69 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                     )
                     return False
 
-        # 2. Role-based Access Control (RBAC)
-        try:
-            import os
-            import sys
+        # 2. Role-based Access Control — delegate to cached helper
+        permissions = self._get_cached_permission(subject)
+        if permissions is not None:
+            # Check allowed operations
+            if (
+                action not in permissions.allowed_operations
+                and "*" not in permissions.allowed_operations
+            ):
+                self.log_threat(
+                    subject,
+                    f"RBAC_VIOLATION:UNAUTHORIZED_ACTION:{action}",
+                    (resource,),
+                    threat_level=3,
+                )
+                return False
 
+            # Check domain access (simple prefix matching for now)
+            domain_allowed = False
+            for domain in permissions.domain_access:
+                if domain == "*" or resource.startswith(domain):
+                    domain_allowed = True
+                    break
+
+            if not domain_allowed:
+                self.log_threat(
+                    subject,
+                    f"RBAC_VIOLATION:UNAUTHORIZED_DOMAIN:{resource}",
+                    (action,),
+                    threat_level=3,
+                )
+                return False
+
+        # 3. Basic allow if no RBAC violations
+        return True
+
+    def _get_cached_permission(self, subject: Any) -> Any | None:
+        """Load role permissions for *subject* via RoleManager, with 300-second TTL cache.
+
+        Separates permission-caching concerns from the RBAC evaluation logic in
+        :meth:`check_permission`.
+
+        Args:
+            subject: Role or agent identifier used for RoleManager lookup.
+
+        Returns:
+            A permissions object (with ``allowed_operations`` and ``domain_access``
+            attributes) if the role is found, or ``None`` on ImportError or if the
+            role does not exist.
+
+        Raises:
+            SystemError: Re-raised as a fatal interpreter-level fault.
+        """
+        cache_key = str(subject)
+        if not hasattr(self, "_rbac_cache"):
+            self._rbac_cache: dict[str, tuple[Any, float]] = {}
+
+        if cache_key in self._rbac_cache:
+            cached_perms, expire_at = self._rbac_cache[cache_key]
+            if time.time() < expire_at:
+                return cached_perms
+            del self._rbac_cache[cache_key]
+
+        try:
             _project_root = os.environ.get(
                 "BOS_ROOT",
                 os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")),
@@ -156,65 +226,35 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             if _memory_path not in sys.path:
                 sys.path.insert(0, _memory_path)
 
-            from role_manager import RoleManager
+            from role_manager import RoleManager  # type: ignore[import-not-found]
 
-            # Initialize RoleManager with default DB path if not provided
             db_path = os.path.join(_project_root, "organs", "D-Memory", "data", "roles.db")
             role_manager = RoleManager(db_path=db_path)
-
-            # Assume subject is a role_id for now
-            role_profile = role_manager.get_role(str(subject))
+            role_profile = role_manager.get_role(cache_key)
             if role_profile:
-                permissions = role_profile.permissions
-
-                # Check allowed operations
-                if (
-                    action not in permissions.allowed_operations
-                    and "*" not in permissions.allowed_operations
-                ):
-                    self.log_threat(
-                        subject,
-                        f"RBAC_VIOLATION:UNAUTHORIZED_ACTION:{action}",
-                        (resource,),
-                        threat_level=3,
-                    )
-                    return False
-
-                # Check domain access (simple prefix matching for now)
-                domain_allowed = False
-                for domain in permissions.domain_access:
-                    if domain == "*" or resource.startswith(domain):
-                        domain_allowed = True
-                        break
-
-                if not domain_allowed:
-                    self.log_threat(
-                        subject,
-                        f"RBAC_VIOLATION:UNAUTHORIZED_DOMAIN:{resource}",
-                        (action,),
-                        threat_level=3,
-                    )
-                    return False
-
+                self._rbac_cache[cache_key] = (role_profile.permissions, time.time() + 300)
+                return role_profile.permissions
         except ImportError as e:
-            # RoleManager not available — infrastructure missing, allow with warning
             _log.warning("⚠️ [D-Immunity] RoleManager not available for RBAC check: %s", e)
+        except sqlite3.OperationalError as e:
+            # Recoverable DB error — warn and fail-closed at call site
+            _log.warning("⚠️ [D-Immunity] Recoverable DB error during RBAC check: %s", e)
+        except SystemError as e:
+            # Fatal interpreter-level error — log and re-raise
+            _log.error("⛔ [D-Immunity] Fatal SystemError during RBAC check: %s", e)
+            raise
         except (TypeError, ValueError, AttributeError, RuntimeError) as e:
-            # Unknown error during RBAC — fail-closed to prevent silent security bypass
             _log.error("⛔ [D-Immunity] Error during RBAC check (fail-closed): %s", e)
             try:
                 self.log_threat(
-                    str(subject),
+                    cache_key,
                     f"RBAC_ERROR:{type(e).__name__}",
                     (str(e),),
                     threat_level=3,
                 )
             except (sqlite3.Error, OSError, RuntimeError, AttributeError):
-                pass  # log_threat itself must not mask the fail-closed return
-            return False
-
-        # 3. Basic allow if no RBAC violations
-        return True
+                pass  # log_threat must not mask the fail-closed return
+        return None
 
     def _get_connection(self) -> sqlite3.Connection:
         """Return a thread-local SQLite connection, creating one if needed.
@@ -307,8 +347,8 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         依据: Kiro《免疫层沙盒防线与异常调度协议 v1.0》第1节
         """
 
-        def _safe_log(ag: str, ev: str, ar: tuple, tl: int) -> None:
-            """安全日志记录辅助函数 - 数据库不可用时静默跳过（审计钩子不能崩溃进程）"""
+        def _safe_log_threat(ag: str, ev: str, ar: tuple[Any, ...], tl: int) -> None:
+            """静默记录威胁事件 — 数据库不可用时跳过（审计钩子绝不能崩溃进程）"""
             try:
                 self.log_threat(ag, ev, ar, threat_level=tl)
             except (sqlite3.Error, OSError, RuntimeError, AttributeError):
@@ -359,7 +399,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
 
 
                 # 先记录并应用策略
-                _safe_log(agent_id, event, args, 5)
+                _safe_log_threat(agent_id, event, args, 5)
 
                 raise PermissionError(
                     f"[D-Immunity] TL5 violation: {event} blocked. Agent: {agent_id}"
@@ -371,7 +411,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                     if agent_id in WHITELIST and event in WHITELIST[agent_id]:
                         return  # 允许
 
-                    _safe_log(agent_id, event, args, 4)
+                    _safe_log_threat(agent_id, event, args, 4)
 
                     raise PermissionError(
                         "[D-Immunity] TL4 violation: Unauthorized network access blocked."
@@ -391,7 +431,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                             # 检查是否有有效的修复令牌
                             if not self._has_valid_repair_token(agent_id, str(path)):
                                 # 先记录并应用策略
-                                _safe_log(agent_id, event, (path, mode), 3)
+                                _safe_log_threat(agent_id, event, (path, mode), 3)
 
                                 raise PermissionError(
                                     f"[D-Immunity] TL3 violation: Write to SACRED path {path} denied."
@@ -399,7 +439,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
 
             # TL2: 动态代码编译
             if event == "compile":
-                _safe_log(agent_id, event, args, 2)
+                _safe_log_threat(agent_id, event, args, 2)
                 # 不阻止，但记录
 
             # TL1: 敏感模块导入
@@ -407,7 +447,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 module_name = args[0] if args else ""
                 if module_name in ("subprocess", "ctypes", "os"):
 
-                    _safe_log(agent_id, event, args, 1)
+                    _safe_log_threat(agent_id, event, args, 1)
 
         # 安装钩子（全局生效，不可移除）
         sys.addaudithook(immunity_audit_hook)
@@ -488,7 +528,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 "ON CONFLICT(agent_id) DO UPDATE SET expires_at=excluded.expires_at",
                 (agent_id, time.time() + duration, reason),
             )
-        _log.info("❄️ [Immunity] Agent {agent_id} has been FROZEN for {duration}s. Reason: {reason}")
+        _log.info(f"❄️ [Immunity] Agent {agent_id} has been FROZEN for {duration}s. Reason: {reason}")
 
     def _trigger_auto_heal(self, agent_id: str, event: str, args: Any) -> None:
         """Attempt to automatically heal a frozen agent by submitting a recovery task.

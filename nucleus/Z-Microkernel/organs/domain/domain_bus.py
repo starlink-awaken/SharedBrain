@@ -26,7 +26,8 @@ import uuid
 from abc import ABC, abstractmethod
 from collections import defaultdict, deque
 from collections.abc import Callable
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FuturesTimeoutError
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
@@ -796,14 +797,21 @@ class DomainBus(IDomainBus):
         _log.debug(
             "call() invoking %s.%s with payload keys=%s", target, method, list(payload.keys())
         )
-        future = self._executor.submit(handler, payload)
+        future: Future = self._executor.submit(handler, payload)
         try:
             result = future.result(timeout=effective_timeout)
             _log.debug("call() %s.%s returned successfully", target, method)
             return result
-        except TimeoutError as exc:
+        except FuturesTimeoutError as exc:
+            # Cancel the pending future to release the executor thread.
+            future.cancel()
             raise TimeoutError(
                 f"RPC call {target!r}.{method!r} timed out after {effective_timeout}s"
+            ) from exc
+        except KeyError as exc:
+            # Handler raised KeyError internally (distinct from "not registered").
+            raise KeyError(
+                f"RPC call {target!r}.{method!r} raised KeyError: {exc}"
             ) from exc
         except Exception as exc:
             raise RuntimeError(
