@@ -72,11 +72,13 @@ SACRED_PATHS = [
     ".agent/workflows/multi_agent_synergy_protocol.md",
 ]
 
-# 白名单 Agent（允许特定高危操作）
-WHITELIST = {
+# 白名单 Agent（允许特定高危操作）— hardcoded defaults, may be overridden by DB
+_DEFAULT_WHITELIST: dict[str, list[str]] = {
     "@Prime": ["subprocess.Popen", "os.system", "socket.connect"],
     "@Keeper": ["socket.connect"],
 }
+# Module-level WHITELIST — populated from DB at runtime; falls back to _DEFAULT_WHITELIST
+WHITELIST: dict[str, list[str]] = dict(_DEFAULT_WHITELIST)
 
 # =============================================================================
 # Module-level path constants（避免硬编码路径散落代码各处）
@@ -95,6 +97,19 @@ _BOS_FROZEN_AGENTS_DB = f"{_IMMUNITY_DATA_DIR}/frozen_agents.db"
 
 _BOS_SAFE_MODE_FLAG = f"{_IMMUNITY_DATA_DIR}/safe_mode.flag"
 """Safe Mode 状态标志文件路径（相对于 BOS_ROOT），供跨进程感知。"""
+
+# =============================================================================
+# BOS_DATA_DIR — configurable persistent data directory
+# Used for: whitelist DB, safe-mode DB, and future persistent state.
+# =============================================================================
+BOS_DATA_DIR: str = os.environ.get("BOS_DATA_DIR", os.path.expanduser("~/.bos/data"))
+"""Root directory for B-OS persistent state (overridable via BOS_DATA_DIR env var)."""
+
+_WHITELIST_DB: str = os.path.join(BOS_DATA_DIR, "whitelist.db")
+"""SQLite DB path for per-agent whitelisted calls (table: agent_whitelist)."""
+
+_SAFE_MODE_DB: str = os.path.join(BOS_DATA_DIR, "safe_mode.db")
+"""SQLite DB path for persisting Safe Mode activation state."""
 
 # =============================================================================
 # Optional imports — 可选依赖说明（实际导入在调用处延迟执行，避免循环依赖）
@@ -121,6 +136,77 @@ _BOS_SAFE_MODE_FLAG = f"{_IMMUNITY_DATA_DIR}/safe_mode.flag"
 #    用途: log_threat() 中触发告警通知（DEFECT-M01 修复）。
 #    降级: ImportError → 告警静默跳过，仅写审计日志，记录 debug 日志。
 # =============================================================================
+
+
+def _is_address_allowed(address: Any, whitelist_str: str) -> bool:
+    """Return ``True`` if *address* matches any entry in *whitelist_str*.
+
+    *whitelist_str* is a comma-separated list of ``host:port`` pairs or CIDR
+    blocks (e.g. ``"10.0.0.0/8,api.example.com:443``).
+
+    * ``host:port`` — exact host + port match; port ``*`` matches any port.
+    * CIDR (e.g. ``192.168.0.0/16``) — IP range match, port unrestricted.
+    * Bare hostname — exact hostname match, port unrestricted.
+    * Unix-socket paths (string address) are always allowed.
+
+    Args:
+        address: The socket address being connected to.  IPv4/IPv6 addresses
+            are represented as ``(host, port)`` tuples; Unix sockets as strings.
+        whitelist_str: Raw ``BOS_NETWORK_WHITELIST`` env-var value.
+
+    Returns:
+        ``True`` if the address is permitted, ``False`` otherwise.
+    """
+    import ipaddress as _ipaddress
+
+    if address is None:
+        return False
+
+    # Unix-domain sockets (string path) — always allow
+    if isinstance(address, str):
+        return True
+
+    # Normalise to (host, port)
+    if isinstance(address, (tuple, list)) and len(address) >= 2:
+        host = str(address[0])
+        try:
+            port = int(address[1])
+        except (TypeError, ValueError):
+            port = -1
+    else:
+        return False
+
+    for entry in whitelist_str.split(","):
+        entry = entry.strip()
+        if not entry:
+            continue
+
+        # CIDR block (contains "/" — must come before host:port split)
+        if "/" in entry:
+            try:
+                network = _ipaddress.ip_network(entry, strict=False)
+                ip_obj = _ipaddress.ip_address(host)
+                if ip_obj in network:
+                    return True
+            except ValueError:
+                pass  # Malformed CIDR — skip
+            continue
+
+        # host:port pair (contains ":")
+        if ":" in entry:
+            parts = entry.rsplit(":", 1)
+            wl_host, wl_port = parts[0].strip(), parts[1].strip()
+            host_match = wl_host == host or wl_host == "*"
+            port_match = wl_port == "*" or wl_port == str(port)
+            if host_match and port_match:
+                return True
+            continue
+
+        # Bare hostname — port unrestricted
+        if entry == host:
+            return True
+
+    return False
 
 
 class ImmunityGuard(BaseMembrane, ISecurity):
@@ -208,6 +294,12 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         except sqlite3.Error as e:
             _log.error("Failed to initialize ImmunityGuard database at %s: %s", self.db_path, e)
             raise
+
+        # Load whitelist from DB (falls back to _DEFAULT_WHITELIST if DB absent)
+        self._whitelist: dict[str, list[str]] = self._load_whitelist_from_db()
+
+        # Restore Safe Mode state persisted from a previous run
+        self._restore_safe_mode_from_db()
 
         # 安装审计钩子（全局唯一，使用 Lock 保证多实例线程安全）
         with ImmunityGuard._lock:
@@ -438,6 +530,146 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             # Tables are initialized in _get_connection if needed
             pass
 
+    # ──────────────────────────────────────────────────────────────────────────
+    # TASK 1: Whitelist DB — load / seed helpers
+    # ──────────────────────────────────────────────────────────────────────────
+
+    @classmethod
+    def _initialize_whitelist_db(cls) -> None:
+        """Seed the whitelist DB with ``_DEFAULT_WHITELIST`` if the file is absent.
+
+        Creates ``{BOS_DATA_DIR}/whitelist.db`` and populates the
+        ``agent_whitelist(agent_id TEXT, allowed_calls TEXT)`` table with the
+        hardcoded defaults so operators have a starting point to edit.
+
+        Safe to call multiple times — uses ``INSERT OR IGNORE`` so existing
+        rows are never overwritten.
+        """
+        db_path = os.environ.get("BOS_DATA_DIR", os.path.expanduser("~/.bos/data"))
+        os.makedirs(db_path, exist_ok=True)
+        db_file = os.path.join(db_path, "whitelist.db")
+        _log.info("[D-Immunity] Seeding whitelist DB at %s", db_file)
+        with sqlite3.connect(db_file) as conn:
+            conn.execute(
+                """CREATE TABLE IF NOT EXISTS agent_whitelist (
+                    agent_id      TEXT PRIMARY KEY,
+                    allowed_calls TEXT NOT NULL
+                )"""
+            )
+            for agent_id, calls in _DEFAULT_WHITELIST.items():
+                conn.execute(
+                    "INSERT OR IGNORE INTO agent_whitelist (agent_id, allowed_calls) VALUES (?, ?)",
+                    (agent_id, ",".join(calls)),
+                )
+            conn.commit()
+        _log.info("[D-Immunity] Whitelist DB seeded with %d entries", len(_DEFAULT_WHITELIST))
+
+    def _load_whitelist_from_db(self) -> dict[str, list[str]]:
+        """Load whitelist from ``{BOS_DATA_DIR}/whitelist.db`` if it exists.
+
+        Falls back to :data:`_DEFAULT_WHITELIST` when the DB file is absent or
+        unreadable.  Also updates the module-level :data:`WHITELIST` dict so
+        that the existing :meth:`_check_whitelist` static method continues to
+        work correctly without modification.
+
+        Returns:
+            Dict mapping agent_id to list of allowed call strings.
+        """
+        global WHITELIST  # noqa: PLW0603
+        db_file = _WHITELIST_DB
+        if not os.path.exists(db_file):
+            _log.debug("[D-Immunity] Whitelist DB not found at %s — using hardcoded defaults", db_file)
+            WHITELIST = dict(_DEFAULT_WHITELIST)
+            return dict(_DEFAULT_WHITELIST)
+        try:
+            with sqlite3.connect(db_file) as conn:
+                rows = conn.execute(
+                    "SELECT agent_id, allowed_calls FROM agent_whitelist"
+                ).fetchall()
+            loaded: dict[str, list[str]] = {
+                row[0]: [c.strip() for c in row[1].split(",") if c.strip()]
+                for row in rows
+            }
+            if not loaded:
+                _log.warning("[D-Immunity] Whitelist DB is empty — falling back to defaults")
+                loaded = dict(_DEFAULT_WHITELIST)
+            else:
+                _log.info("[D-Immunity] Loaded whitelist from DB: %d agents", len(loaded))
+            WHITELIST = loaded  # keep module-level dict in sync
+            return loaded
+        except sqlite3.Error as exc:
+            _log.error("[D-Immunity] Failed to read whitelist DB (%s): %s — using defaults", db_file, exc)
+            WHITELIST = dict(_DEFAULT_WHITELIST)
+            return dict(_DEFAULT_WHITELIST)
+
+    # ──────────────────────────────────────────────────────────────────────────
+    # TASK 2: Safe Mode persistence helpers
+    # ──────────────────────────────────────────────────────────────────────────
+
+    def _restore_safe_mode_from_db(self) -> None:
+        """Restore Safe Mode state from ``{BOS_DATA_DIR}/safe_mode.db`` on startup.
+
+        If the DB records an active Safe Mode from a previous run, re-activates
+        the in-memory flag so the guard resumes enforcement immediately.
+        """
+        if not os.path.exists(_SAFE_MODE_DB):
+            return
+        try:
+            with sqlite3.connect(_SAFE_MODE_DB) as conn:
+                row = conn.execute(
+                    "SELECT active, reason FROM safe_mode_state WHERE active = 1 LIMIT 1"
+                ).fetchone()
+            if row and row[0]:
+                reason = row[1] or "restored from persistent state"
+                ImmunityGuard._safe_mode_active = True
+                ImmunityGuard._current_system_tl = 5
+                _log.warning(
+                    "🚨 [D-Immunity] Safe Mode RESTORED from DB (reason: %s)", reason
+                )
+        except sqlite3.Error as exc:
+            _log.warning("[D-Immunity] Could not read safe_mode.db: %s", exc)
+
+    def _persist_safe_mode(self, active: bool, reason: str = "") -> None:
+        """Write Safe Mode activation state to ``{BOS_DATA_DIR}/safe_mode.db``.
+
+        Args:
+            active: ``True`` to record an active Safe Mode; ``False`` to clear it.
+            reason: Human-readable reason for the state change.
+        """
+        try:
+            os.makedirs(BOS_DATA_DIR, exist_ok=True)
+            with sqlite3.connect(_SAFE_MODE_DB) as conn:
+                conn.execute(
+                    """CREATE TABLE IF NOT EXISTS safe_mode_state (
+                        active       INTEGER NOT NULL,
+                        triggered_at TEXT,
+                        reason       TEXT
+                    )"""
+                )
+                conn.execute("DELETE FROM safe_mode_state")
+                if active:
+                    conn.execute(
+                        "INSERT INTO safe_mode_state (active, triggered_at, reason) VALUES (?, ?, ?)",
+                        (1, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), reason),
+                    )
+                conn.commit()
+            _log.debug("[D-Immunity] Safe Mode state persisted (active=%s)", active)
+        except (sqlite3.Error, OSError) as exc:
+            _log.error("[D-Immunity] Failed to persist Safe Mode state: %s", exc)
+
+    def clear_safe_mode(self) -> None:
+        """Clear Safe Mode both in-memory and in the persistent DB.
+
+        This is the programmatic counterpart to :meth:`exit_safe_mode`.  It
+        does **not** require ``@Prime`` authorisation and is intended for use
+        in tests and administrative tooling where the caller already has
+        trusted access to the ``ImmunityGuard`` instance.
+        """
+        ImmunityGuard._safe_mode_active = False
+        ImmunityGuard._current_system_tl = 0
+        self._persist_safe_mode(active=False)
+        _log.info("✅ [D-Immunity] Safe Mode cleared via clear_safe_mode()")
+
     @staticmethod
     def _check_whitelist(agent_id: str, event: str) -> bool:
         """Return ``True`` if *agent_id* is whitelisted for *event*.
@@ -530,9 +762,24 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                     f"[D-Immunity] TL5 violation: {event} blocked. Agent: {agent_id}"
                 )
 
-            # TL4: 未授权网络连接
+            # TL4: 未授权网络连接 — fine-grained ACL (TASK 3)
             if event == "socket.connect":
-                if not os.environ.get("BOS_NETWORK_ALLOWED"):
+                network_whitelist_raw = os.environ.get("BOS_NETWORK_WHITELIST", "").strip()
+                if network_whitelist_raw:
+                    # Fine-grained ACL: only allow endpoints listed in BOS_NETWORK_WHITELIST
+                    address = args[1] if len(args) > 1 else None
+                    if not _is_address_allowed(address, network_whitelist_raw):
+                        if ImmunityGuard._check_whitelist(agent_id, event):
+                            return  # Whitelisted agent — allow
+
+                        _safe_log_threat(agent_id, event, args, 4)
+
+                        raise PermissionError(
+                            f"[D-Immunity] TL4 violation: Network connection to {address!r} "
+                            "is not in BOS_NETWORK_WHITELIST."
+                        )
+                elif not os.environ.get("BOS_NETWORK_ALLOWED"):
+                    # Fallback: boolean BOS_NETWORK_ALLOWED flag
                     if ImmunityGuard._check_whitelist(agent_id, event):
                         return  # 允许
 
@@ -971,7 +1218,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
 
         ImmunityGuard._safe_mode_active = True
         ImmunityGuard._current_system_tl = 5
-        _log.info("🚨 [D-Immunity] SAFE MODE ACTIVATED: {reason}")
+        _log.info("🚨 [D-Immunity] SAFE MODE ACTIVATED: %s", reason)
 
         # 持久化 Safe Mode 事件到审计日志
         self.log_threat(
@@ -980,6 +1227,9 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             args=(reason,),
             threat_level=5,
         )
+
+        # Persist Safe Mode state to SQLite so it survives process restarts
+        self._persist_safe_mode(active=True, reason=reason)
 
         # 写入 Safe Mode 状态文件，供其他进程感知
         state_file = os.path.join(
@@ -995,12 +1245,15 @@ class ImmunityGuard(BaseMembrane, ISecurity):
     def exit_safe_mode(self, authorized_agent: str = "@Prime") -> bool:
         """退出 Safe Mode（仅 @Prime 授权）。"""
         if authorized_agent != "@Prime":
-            _log.info("⛔ [D-Immunity] Safe Mode exit denied for {authorized_agent}: requires @Prime")
+            _log.info("⛔ [D-Immunity] Safe Mode exit denied for %s: requires @Prime", authorized_agent)
             return False
 
         ImmunityGuard._safe_mode_active = False
         ImmunityGuard._current_system_tl = 0
         _log.info("✅ [D-Immunity] Safe Mode deactivated by @Prime")
+
+        # Clear persistent Safe Mode state from DB
+        self._persist_safe_mode(active=False)
 
         # 删除状态文件
         state_file = os.path.join(
