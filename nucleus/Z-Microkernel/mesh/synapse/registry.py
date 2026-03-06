@@ -286,6 +286,13 @@ class SynapseRegistry:
                 ``worker_id`` 超过 256 个字符。
             sqlite3.Error: 若数据库写入失败（已由 _persist_record 捕获并记录，
                 不向上传播）。
+
+        Note - metadata 字段说明:
+            ``register()`` 自身不写入 ``offline_reason``。该字段仅由
+            :meth:`_load_from_db` 在启动恢复时自动注入，值固定为
+            ``'needs_reregistration'``，标识该记录来自持久化层、尚未绑定活跃
+            Worker 实例。调用方可通过 :meth:`get_offline_workers` 枚举这些记录
+            并通过 :meth:`reregister` 重新激活；激活后该字段会被自动清除。
         """
         # 获取突触描述
         agent_card = synapse.describe()
@@ -304,6 +311,8 @@ class SynapseRegistry:
             raise ValueError("worker_id exceeds 256 chars")
 
         # 生成唯一ID
+        # UUID4 碰撞概率约 1e-18（每 10^13 次注册），对于本系统的预期规模可接受。
+        # 若需更强唯一性保证，可改用 uuid.uuid4().hex（128 bit 全量）而非截断8位。
         synapse_id = worker_id or f"syn_{agent_card.cost_class}_{uuid.uuid4().hex[:8]}"
 
         now = time.time()
@@ -664,8 +673,21 @@ class SynapseRegistry:
         loop = asyncio.get_running_loop()
         return await loop.run_in_executor(None, self.check_all_health)
 
-    def record_task_result(self, synapse_id: str, success: bool) -> None:
-        """记录任务结果"""
+    def record_task_result(
+        self,
+        synapse_id: str,
+        success: bool,
+        task_id: str = "",
+        latency_ms: float = 0.0,
+    ) -> None:
+        """Record the result of a task execution for performance tracking.
+
+        Args:
+            synapse_id:  注册时分配的突触 ID（即 ``worker_id``）。
+            success:     任务是否成功完成。
+            task_id:     可选的任务标识符，用于外部追踪/审计；不写入本地存储。
+            latency_ms:  任务执行耗时（毫秒），预留字段，当前不写入 DB。
+        """
         with self._lock:
             if synapse_id not in self._synapses:
                 return

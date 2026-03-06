@@ -72,6 +72,22 @@ class RoutingStrategy(Enum):
 
 
 # Populate _INFER_RULES now that RoutingStrategy is defined.
+#
+# 设计来源：根据 B-OS 任务类型分析（见 docs/routing-strategy-design.md）将
+# 常见任务关键词映射到最优路由策略，共 12 条规则（3 个策略组）：
+#
+#   COST_OPTIMIZED（3 条）：低复杂度、高频调用任务，选最便宜可用节点
+#     - embed / summarize / quick
+#
+#   PERFORMANCE（7 条）：需要最强算力的任务，优先选高性能节点
+#     - search / query / code / implement / function / symphony / orchestrate
+#
+#   ROUND_ROBIN（2 条）：长连接或流式任务，均匀分摊负载
+#     - stream / watch
+#
+# 匹配规则：遍历列表取 *第一个* 匹配项（大小写不敏感），未命中则由调用方
+# 决策（默认 CAPABILITY_MATCH）。新增规则时请按策略组插入并补充注释。
+#
 # Order matters: first match wins. Keyword is checked case-insensitively.
 _INFER_RULES = [
     ("embed",       RoutingStrategy.COST_OPTIMIZED),   # embedding tasks → cheapest worker
@@ -122,6 +138,11 @@ class CircuitBreaker:
                 if time.time() - self.last_failure_time >= self.recovery_timeout:
                     self.state = CircuitState.HALF_OPEN
                     self.half_open_calls = 0
+                    # [P0 fix] 重置 success_count，防止上一轮 HALF_OPEN 残留计数
+                    # 加速下一轮关闭（场景：HALF_OPEN→success_count=1→failure
+                    # →OPEN→恢复→HALF_OPEN，若不清零则只需 half_open_max_calls-1
+                    # 次成功即可错误关闭熔断器）
+                    self.success_count = 0
                     _log.info("Circuit breaker transitioning to HALF_OPEN")
                     return True
                 return False
