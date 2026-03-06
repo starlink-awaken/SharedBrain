@@ -1,13 +1,10 @@
+import logging
 import os
 import sys
 import time
 from typing import Any
 
 from base_membrane import BaseMembrane
-
-from base_membrane import BaseMembrane
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -97,7 +94,7 @@ class ExecutionCoordinator(BaseMembrane):
                     if ws_res.get("status") == "success":
                         sandbox_dir = ws_res.get("path")
                         params["_sandbox_dir"] = sandbox_dir
-                except Exception as e:
+                except Exception:
                     _log.info("⚠️ [Coordinator] Failed to allocate workspace for {task_id}: {e}")
 
         log_entry = {

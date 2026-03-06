@@ -1,8 +1,7 @@
 import fnmatch
+import logging
 from dataclasses import dataclass, field
 from enum import Enum
-import logging
-
 
 """
 ---
@@ -28,11 +27,6 @@ Tags:
 # =============================================================================
 
 _log = logging.getLogger(__name__)
-
-class Action(Enum):
-    """Operation types"""
-
-
 
 class Action(Enum):
     """Operation types"""

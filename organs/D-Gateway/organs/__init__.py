@@ -30,6 +30,7 @@ D-Gateway provides:
 
 Example usage:
     from organs.D_Gateway.organs import (
+import logging
         OAuth2Server,
         APIGateway,
         WSServer,

@@ -1,9 +1,8 @@
+import logging
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -32,11 +31,6 @@ Tags:
 """
 
 _log = logging.getLogger(__name__)
-
-class TaskType(Enum):
-    """任务类型"""
-
-
 
 class TaskType(Enum):
     """任务类型"""

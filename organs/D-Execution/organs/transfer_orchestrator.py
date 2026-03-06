@@ -1,4 +1,5 @@
 import json
+import logging
 import sys
 import time
 import uuid
@@ -7,8 +8,6 @@ from pathlib import Path
 from typing import Any
 
 from base_membrane import BaseMembrane
-import logging
-
 
 """
 ---

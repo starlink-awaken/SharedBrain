@@ -21,13 +21,12 @@ Constraint: "[!!] EU_LEDGER_ATOMICITY"
 # 🔋 能量账本 (Energy Ledger)
 # 职责: 执行《EU 代谢数学模型 v1.0》的扣税、充值与借贷逻辑。
 
+import logging
 import os
 import sqlite3
-import logging
 
 _log = logging.getLogger(__name__)
 # 必须继承基础物理沙盒膜
-try:
 
 
 # 必须继承基础物理沙盒膜

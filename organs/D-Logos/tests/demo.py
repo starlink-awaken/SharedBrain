@@ -17,10 +17,12 @@ Tags:
 """D-Logos 完整流程演示"""
 
 import importlib.util
+import logging
 import os
 import shutil
 import tempfile
 from pathlib import Path
+
 _log = logging.getLogger(__name__)
 
 # 切换到 organs 目录

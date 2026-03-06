@@ -1,8 +1,9 @@
+import logging
 from typing import Any
+
 _log = logging.getLogger(__name__)
 
 from base_membrane import BaseMembrane
-
 
 """
 ---

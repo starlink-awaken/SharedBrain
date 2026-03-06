@@ -1,10 +1,9 @@
+import logging
 import os
 import subprocess
 import sys
 
 from agent_daemon_base import AgentDaemonBase
-import logging
-
 
 """
 ---
@@ -31,7 +30,7 @@ Tags:
 
 _log = logging.getLogger(__name__)
 def _auto_ignite():
-    root = os.environ.get("BOS_ROOT", os.getcwd())
+    os.environ.get("BOS_ROOT", os.getcwd())
 
 
 def _auto_ignite():
@@ -56,7 +55,7 @@ class OpenCodeWorker(AgentDaemonBase):
         )
 
     def process_task(self, payload):
-        summary = payload.get("summary", "Scanning Task")
+        payload.get("summary", "Scanning Task")
         content = payload.get("content", "")
         _log.info("[{self.agent_id}] 🔍 Deep Scanning: {summary}")
 

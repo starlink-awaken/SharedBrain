@@ -1,9 +1,8 @@
+import logging
 import os
 import sys
 
 from agent_daemon_base import AgentDaemonBase
-import logging
-
 
 """
 ---
@@ -30,7 +29,7 @@ Tags:
 
 _log = logging.getLogger(__name__)
 def _auto_ignite():
-    root = os.environ.get("BOS_ROOT", os.getcwd())
+    os.environ.get("BOS_ROOT", os.getcwd())
 
 
 def _auto_ignite():
@@ -54,7 +53,7 @@ class ClaudeWorker(AgentDaemonBase):
 
     def process_task(self, payload):
         content = payload.get("content", "")
-        summary = payload.get("summary", "Task")
+        payload.get("summary", "Task")
         _log.info("[{self.agent_id}] 🧠 Processing: {summary}")
 
         # 物理兜底逻辑：如果包含路径和内容，直接尝试写入 (绕过 LLM 故障点)

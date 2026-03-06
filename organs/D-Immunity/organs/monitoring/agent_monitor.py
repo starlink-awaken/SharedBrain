@@ -6,7 +6,6 @@ from typing import Any
 
 from .metrics_collector import MetricsCollector
 
-
 """
 ---
 Type: Organ

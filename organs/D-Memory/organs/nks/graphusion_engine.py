@@ -1,9 +1,7 @@
 from __future__ import annotations
 
 import hashlib
-
-import sys
-
+import logging
 import sys
 import time
 from collections.abc import Callable
@@ -13,8 +11,6 @@ from pathlib import Path as P
 from base_membrane import BaseMembrane
 
 from .graph_store import CandidateEntity, CandidateRelation, Entity, GraphStore, Relation
-import logging
-
 
 """
 ---

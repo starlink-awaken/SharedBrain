@@ -1,11 +1,12 @@
+import logging
 import math
 import os
 import sys
 import threading
+
 _log = logging.getLogger(__name__)
 
 from nucleus.interfaces.swarm import INectarEngine, TaskResult
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝

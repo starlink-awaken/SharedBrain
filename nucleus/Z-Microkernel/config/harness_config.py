@@ -28,19 +28,14 @@ Tags:
 # Purpose: Manage harness system configuration with hierarchical override:
 #          Code Defaults < YAML Config File < Environment Variables
 
+import logging
 import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
-
-@dataclass
-class OutputReshaperConfig:
-
-
 
 @dataclass
 class OutputReshaperConfig:

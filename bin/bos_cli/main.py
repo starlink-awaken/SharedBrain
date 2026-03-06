@@ -2,11 +2,13 @@ import argparse
 import json
 import os
 import sys
+
 import yaml
 
+from .api_client import DaemonConnectionError, bos_call, make_request
+
 # Local imports
-from .ui import console, print_info, print_success, print_error, print_warning, create_table
-from .api_client import make_request, bos_call, DaemonConnectionError
+from .ui import console, create_table, print_error, print_info, print_success, print_warning
 
 SESSION_FILE = os.path.join(os.getcwd(), ".bos_session")
 
@@ -15,14 +17,14 @@ def handle_status(args):
         data = make_request("/status")
         # Ensure 'status' or 'components' are in the data. If it's a wrapper, unwrap it.
         # Fallback to printing dict if it's unexpected structure
-        
+
         console.rule("[bold cyan]B-OS System Status")
-        
+
         # Microkernel Info
         mk = data.get("microkernel", {})
         console.print(f"🧠 [bold]Kernel Status:[/] {mk.get('status', 'UNKNOWN')}")
         console.print(f"⏱️  [bold]Uptime:[/] {mk.get('uptime_seconds', 0):.1f}s")
-        
+
         # Components
         comps = data.get("components", {})
         table = create_table("Subsystems", ["Component", "Status", "Details"])
@@ -31,9 +33,9 @@ def handle_status(args):
             status_fmt = f"[green]{status}[/]" if status == "ACTIVE" else f"[red]{status}[/]"
             details = str(v.get("details", ""))
             table.add_row(k, status_fmt, details)
-            
+
         console.print(table)
-        
+
     except DaemonConnectionError as e:
         print_error(str(e))
         print_info("Hint: Run `python3 bin/bos_daemon/main.py` in another terminal.")
@@ -41,7 +43,7 @@ def handle_status(args):
 def handle_possess(args):
     """载入 soul 文件并在守护进程中创建会话。"""
     try:
-        with open(args.soul_path, "r") as f:
+        with open(args.soul_path) as f:
             soul_data = yaml.safe_load(f)
     except Exception as e:
         print_error(f"无法读取 soul 文件: {e}")
@@ -82,7 +84,7 @@ def handle_swarm_radar(args):
             if not workers:
                 print_info("No active workers in the swarm.")
                 return
-                
+
             table = create_table("Active Swarm Workers", ["Worker ID", "State", "EU Budget", "Consumed", "Caps"])
             for w in workers:
                 budget = w.get("eu_budget", 0)
@@ -90,11 +92,11 @@ def handle_swarm_radar(args):
                 pct = (consumed / budget * 100) if budget > 0 else 0
                 state = w.get("state", "UNKNOWN")
                 state_fmt = f"[green]{state}[/]" if state == "ACTIVE" else state
-                
+
                 table.add_row(
-                    w.get("worker_id"), 
-                    state_fmt, 
-                    f"{budget:.1f}", 
+                    w.get("worker_id"),
+                    state_fmt,
+                    f"{budget:.1f}",
                     f"{consumed:.1f} ({pct:.1f}%)",
                     ", ".join(w.get("capabilities", []))
                 )
@@ -106,39 +108,41 @@ def handle_swarm_radar(args):
 
 def handle_swarm_nodes(args):
     try:
-        import httpx
         import asyncio
         import json
+
+        import httpx
         from rich.console import Console
+
         from .ui import create_table, print_error, print_info
-        
+
         async def fetch_nodes():
-            DAEMON_URL = os.environ.get("BOS_DAEMON_URL", "http://127.0.0.1:7420")
+            os.environ.get("BOS_DAEMON_URL", "http://127.0.0.1:7420")
             # We assume gateway runs on port 8080 by default for D-Gateway API
             # Wait, daemon is 7420, gateway is 8080
             GATEWAY_URL = os.environ.get("BOS_GATEWAY_URL", "http://127.0.0.1:8080")
-            url = f"{GATEWAY_URL}/api/v1/swarm/nodes" 
+            url = f"{GATEWAY_URL}/api/v1/swarm/nodes"
             async with httpx.AsyncClient() as client:
                 resp = await client.get(url)
                 return resp.json()
-                
+
         result = asyncio.run(fetch_nodes())
-        
+
         if result.get("success"):
             nodes = result.get("data", {}).get("nodes", [])
             if not nodes:
                 print_info("No remote Swarm nodes discovered yet.")
                 return
-                
+
             table = create_table("Distributed Swarm Nodes (P2P)", ["Node ID", "IP:Port", "Status", "Soul Verified", "Capabilities"])
-            
+
             for n in nodes:
                 node_id = n.get("node_id")
                 ip_port = f"{n.get('ip')}:{n.get('port')}"
                 status = n.get("status")
                 status_fmt = f"[green]{status}[/]" if status == "ALIVE" else f"[red]{status}[/]"
                 verified = "[green]Yes[/]" if n.get("soul_verified") else "[yellow]No[/]"
-                
+
                 try:
                     caps = json.loads(n.get("capabilities", "{}"))
                     caps_str = ", ".join(caps.get("workers", []))
@@ -146,28 +150,29 @@ def handle_swarm_nodes(args):
                         caps_str = str(caps)
                 except Exception:
                     caps_str = str(n.get("capabilities"))
-                    
+
                 table.add_row(node_id, ip_port, status_fmt, verified, caps_str)
-                
+
             Console().print(table)
         else:
             print_error(result.get("message", "Failed to retrieve nodes"))
-            
+
     except Exception as e:
         print_error(str(e))
 
 
 def handle_task_submit(args):
+    import time
+
     import yaml
+    from rich.live import Live
     from rich.prompt import Confirm
     from rich.spinner import Spinner
-    from rich.live import Live
-    import time
-    
+
     intent_data = {}
     if args.file:
         try:
-            with open(args.file, "r") as f:
+            with open(args.file) as f:
                 intent_data = yaml.safe_load(f)
         except Exception as e:
             print_error(f"Failed to read intent file: {e}")
@@ -177,13 +182,13 @@ def handle_task_submit(args):
     else:
         print_error("You must provide either --file or --intent")
         return
-        
+
     console.print(f"📄 [bold cyan]Intent Payload:[/bold cyan]\n{yaml.dump(intent_data, default_flow_style=False)}")
-    
+
     if not Confirm.ask("Do you want to submit this intent to the Swarm?"):
         print_warning("Aborted.")
         return
-        
+
     with Live(Spinner("dots", text="Submitting intent to Z-Microkernel..."), transient=True) as live:
         try:
             result = bos_call("bos://execution/intent/digest", intent_data)
@@ -192,7 +197,7 @@ def handle_task_submit(args):
             live.stop()
             print_error(str(e))
             return
-            
+
     if result.get("status") == "success":
         print_success(f"Intent accepted! Task ID: {result.get('data', {}).get('task_id', 'unknown')}")
     else:
@@ -207,7 +212,7 @@ def handle_task_list(args):
             if not tasks:
                 print_info("No active or recent tasks found.")
                 return
-            
+
             table = create_table("B-OS Swarm Tasks", ["Task ID", "Status", "Phase", "Progress"])
             for t in tasks:
                 status = t.get("status", "UNKNOWN")
@@ -233,14 +238,14 @@ def handle_task_status(args):
             console.print(f"**Intent**: {data.get('intent', 'N/A')}")
             console.print(f"**Phase**: {data.get('phase', 'N/A')}")
             console.print(f"**Worker**: {data.get('assigned_worker', 'Unassigned')}")
-            
+
             # Simple progress bar
             progress = data.get("progress", 0)
             bar_len = 40
             filled = int(bar_len * progress / 100)
             bar = "█" * filled + "░" * (bar_len - filled)
             console.print(f"**Progress**: [{bar}] {progress}%")
-            
+
             if data.get("error"):
                 console.print(f"[red]**Error**:[/] {data.get('error')}")
         else:
@@ -252,40 +257,40 @@ def handle_task_status(args):
 def handle_memory_query(args):
     try:
         from rich.tree import Tree
-        
+
         # Use our FactGraph API
         # By default we can call a BOS URI bos://memory/fact_graph/query
         payload = {"entity": args.entity, "depth": args.depth}
         result = bos_call("bos://memory/fact_graph/query", payload)
-        
+
         if result.get("status") == "success":
             data = result.get("data", {})
             nodes = data.get("nodes", [])
             edges = data.get("edges", [])
-            
+
             if not nodes and not edges:
                 print_info(f"No memories found for entity: {args.entity}")
                 return
-                
+
             console.rule(f"[bold cyan]FactGraph Subgraph: {args.entity}")
-            
+
             # Build a simple tree for visualization
             tree = Tree(f"🧠 [bold yellow]{args.entity}[/]")
-            
+
             # This is a naive rendering: target just nodes connected directly
             added = set()
             for edge in edges:
                 source = edge.get("source")
                 target = edge.get("target")
                 relation = edge.get("relation")
-                
+
                 if source == args.entity and target not in added:
                     tree.add(f"[cyan]{relation}[/] -> [green]{target}[/]")
                     added.add(target)
                 elif target == args.entity and source not in added:
                     tree.add(f"[cyan]<- {relation}[/] [green]{source}[/]")
                     added.add(source)
-                    
+
             console.print(tree)
         else:
             print_error(result.get("message", "Failed to query FactGraph"))
@@ -295,13 +300,14 @@ def handle_memory_query(args):
 
 def handle_dashboard(args):
     try:
-        from rich.live import Live
-        from rich.layout import Layout
-        from rich.panel import Panel
-        from rich.align import Align
-        import time
         import datetime
-        
+        import time
+
+        from rich.align import Align
+        from rich.layout import Layout
+        from rich.live import Live
+        from rich.panel import Panel
+
         def generate_dashboard() -> Layout:
             layout = Layout()
             layout.split(
@@ -312,13 +318,13 @@ def handle_dashboard(args):
                 Layout(name="left", ratio=1),
                 Layout(name="right", ratio=2)
             )
-            
+
             # Fetch data safely
             try:
                 status_data = make_request("/status")
             except Exception:
                 status_data = {"microkernel": {"status": "OFFLINE"}}
-                
+
             try:
                 radar_data = bos_call("bos://execution/swarm/radar").get("data", [])
             except Exception:
@@ -329,7 +335,7 @@ def handle_dashboard(args):
             header_color = "bold green" if sys_status == "ACTIVE" else "bold red"
             header = Panel(Align.center(f"[{header_color}]SharedBrain B-OS Holographic Dashboard[/] | System: {sys_status} | Time: {datetime.datetime.now().strftime('%H:%M:%S')}"))
             layout["header"].update(header)
-            
+
             # Left: Components
             comps = status_data.get("components", {})
             comp_lines = []
@@ -338,7 +344,7 @@ def handle_dashboard(args):
                 c = "green" if s == "ACTIVE" else "yellow"
                 comp_lines.append(f"[{c}]●[/] {k}: {s}")
             layout["left"].update(Panel("\n".join(comp_lines), title="[cyan]Subsystems"))
-            
+
             # Right: Swarm
             swarm_lines = []
             if not radar_data:
@@ -353,16 +359,16 @@ def handle_dashboard(args):
                 bar = "[blue]" + "█" * filled + "[/]" + "[dim]" + "░" * (bar_len - filled) + "[/]"
                 swarm_lines.append(f"🤖 {w.get('worker_id')} [{state}]")
                 swarm_lines.append(f"   EU: {bar} {consumed:.1f}/{budget:.1f}")
-                
+
             layout["right"].update(Panel("\n".join(swarm_lines), title="[magenta]Swarm Radar"))
-            
+
             return layout
-            
+
         with Live(generate_dashboard(), refresh_per_second=1, screen=True) as live:
             while True:
                 time.sleep(1)
                 live.update(generate_dashboard())
-                
+
     except KeyboardInterrupt:
         pass
     except ImportError:
@@ -389,7 +395,7 @@ def main():
     # swarm
     swarm_parser = subparsers.add_parser("swarm", help="Interact with the Distributed Swarm")
     swarm_subparsers = swarm_parser.add_subparsers(dest="swarm_cmd", required=True)
-    
+
     swarm_subparsers.add_parser("radar", help="Show active workers and EU usage (Local)")
     swarm_subparsers.add_parser("nodes", help="List discovered P2P nodes (Global)")
 
@@ -397,13 +403,13 @@ def main():
     # tasks
     task_parser = subparsers.add_parser("task", help="Manage Swarm intents and tasks")
     task_subparsers = task_parser.add_subparsers(dest="task_cmd", required=True)
-    
+
     task_submit = task_subparsers.add_parser("submit", help="Submit a new intent")
     task_submit.add_argument("--file", "-f", help="Path to YAML/JSON intent file")
     task_submit.add_argument("--intent", "-i", help="Direct text intent")
-    
+
     task_subparsers.add_parser("list", help="List all tasks")
-    
+
     task_status = task_subparsers.add_parser("status", help="Get specific task status")
     task_status.add_argument("task_id", help="Task ID")
 
@@ -411,7 +417,7 @@ def main():
     # memory
     memory_parser = subparsers.add_parser("memory", help="Query the global FactGraph and memory stores")
     memory_subparsers = memory_parser.add_subparsers(dest="memory_cmd", required=True)
-    
+
     memory_query = memory_subparsers.add_parser("query", help="Query the FactGraph for an entity")
     memory_query.add_argument("entity", help="The central entity to query")
     memory_query.add_argument("--depth", type=int, default=1, help="Search depth (default 1)")

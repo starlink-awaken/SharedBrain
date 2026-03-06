@@ -123,6 +123,7 @@ class TestNKSTaskPlanner(unittest.TestCase):
     def tearDown(self):
         """Clean up test database."""
         import shutil
+import logging
 
         shutil.rmtree(self.temp_dir, ignore_errors=True)
         reset_global_planner()

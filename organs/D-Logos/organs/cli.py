@@ -1,10 +1,9 @@
 import argparse
 import json
+import logging
 import sys
 import time
 from pathlib import Path
-import logging
-
 
 #!/usr/bin/env python3
 """
@@ -274,7 +273,7 @@ def run_diff(args):
     report = analyzer.analyze(doc_ast, impl_manifest)
     analyzer.export_report(report, output)
 
-    alignment_rate = report.matched_count / max(1, report.total_declarations) * 100
+    report.matched_count / max(1, report.total_declarations) * 100
 
     _log.info("\n✅ 差异分析完成:")
     _log.info("  对齐率：{alignment_rate:.1f}%")
@@ -570,7 +569,7 @@ def fix_type_a(rec: dict) -> bool:
         # 查找声明位置
         lines = content.split("\n")
         if line_num > 0 and line_num <= len(lines):
-            target_line = lines[line_num - 1]
+            lines[line_num - 1]
             _log.info("     当前内容: {target_line.strip()[:80]}")
 
         # 生成更新建议（实际更新需要更复杂的逻辑）
@@ -605,7 +604,7 @@ def fix_type_a(rec: dict) -> bool:
         # 返回 True 表示处理完成（注意：这只是建议记录，实际文档更新需要人工或更复杂的自动化）
         return True
 
-    except Exception as e:
+    except Exception:
         _log.info("  ❌ 修复失败: {e}")
         return False
 
@@ -675,7 +674,7 @@ def fix_type_c(rec: dict) -> bool:
 
         return True
 
-    except Exception as e:
+    except Exception:
         _log.info("  ❌ 修正失败: {e}")
         return False
 
@@ -750,7 +749,7 @@ def run_req(args):
     elif args.req_command == "list":
         _log.info("\n📋 需求列表:")
         for _req_id, req in manager.requirements.items():
-            status_str = f"[{req.status.value.upper()}]"
+            f"[{req.status.value.upper()}]"
             _log.info("  {status_str} {req.id}: {req.title} ({req.type.value})")
         _log.info("\n总计: {len(manager.requirements)} 个需求")
 
@@ -780,7 +779,7 @@ def run_meta_validate(args):
     if args.ground_truth:
         gt_path = Path(args.ground_truth)
         if gt_path.exists():
-            count = engine.load_ground_truth_from_file(gt_path)
+            engine.load_ground_truth_from_file(gt_path)
             _log.info("  已加载 {count} 个基准真值注解")
 
             # 运行基准真值验证

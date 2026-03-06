@@ -1,4 +1,7 @@
 from __future__ import annotations
+
+import logging
+
 _log = logging.getLogger(__name__)
 
 import sys
@@ -9,7 +12,6 @@ from base_membrane import BaseMembrane
 from graph_store import Entity, GraphStore
 from impact_analyzer import ImpactAnalyzer
 from query_engine import GraphQueryEngine
-
 
 """
 ---

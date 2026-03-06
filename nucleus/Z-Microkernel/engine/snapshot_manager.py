@@ -29,6 +29,7 @@ Tags:
 # 📸 B-OS 高性能快照管理器 (Optimized Snapshot Manager v1.0.0)
 # 目的: 提供 O(1) 时间的 reflink 快照、hardlink 增量快照和通用 copy 兜底策略。
 
+import logging
 import os
 import shutil
 import sqlite3
@@ -39,14 +40,8 @@ from datetime import datetime, timedelta
 from enum import Enum
 from pathlib import Path
 from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
-
-class StorageBackend(Enum):
-    """存储后端类型枚举"""
-
-
 
 class StorageBackend(Enum):
     """存储后端类型枚举"""
@@ -1043,7 +1038,7 @@ if __name__ == "__main__":
 
         # 列出快照
         _log.info("\n📋 快照列表:")
-        for snap in manager.list_snapshots():
+        for _snap in manager.list_snapshots():
             _log.info("   - {snap.snapshot_id} ({snap.backend.value}, {snap.size_bytes} bytes)")
 
         # 获取统计

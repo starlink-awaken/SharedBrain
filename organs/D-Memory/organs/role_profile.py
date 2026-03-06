@@ -1,9 +1,8 @@
+import logging
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -28,11 +27,6 @@ Layer: L3
 # 目的: 定义角色类型、人格特征、权限和状态的数据结构
 
 _log = logging.getLogger(__name__)
-
-class RoleType(Enum):
-    """角色类型枚举"""
-
-
 
 class RoleType(Enum):
     """角色类型枚举"""

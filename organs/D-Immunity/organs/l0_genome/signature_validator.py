@@ -2,7 +2,6 @@ import base64
 import hashlib
 import logging
 
-
 """
 ---
 Type: Organ
@@ -30,11 +29,6 @@ Tags:
 """
 
 _log = logging.getLogger(__name__)
-
-class SignatureValidator:
-    """
-
-
 
 class SignatureValidator:
     """

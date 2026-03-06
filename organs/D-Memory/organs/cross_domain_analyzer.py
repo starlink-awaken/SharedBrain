@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import sqlite3
 import sys
@@ -7,10 +8,6 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from base_membrane import BaseMembrane
-
-from base_membrane import BaseMembrane
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝

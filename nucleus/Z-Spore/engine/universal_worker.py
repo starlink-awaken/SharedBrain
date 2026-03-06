@@ -34,6 +34,7 @@ import yaml
 _log = logging.getLogger(__name__)
 # 自动挂载微内核路径
 def _auto_ignite():
+    pass
 
 
 # 自动挂载微内核路径
@@ -48,8 +49,9 @@ def _auto_ignite():
 
 _auto_ignite()
 
-from agent_daemon_base import AgentDaemonBase
 import logging
+
+from agent_daemon_base import AgentDaemonBase
 
 _log = logging.getLogger(__name__)
 
@@ -268,7 +270,7 @@ if __name__ == "__main__":
         _log.info("{'='*60}")
         _log.info("Total Workers: {status['total_workers']}")
         print()
-        for w in status["workers"]:
+        for _w in status["workers"]:
             _log.info("  {w['id']}")
             _log.info("    Persona: {w['persona']}")
             _log.info("    Running: {w['running']}")

@@ -7,7 +7,6 @@ from typing import Any
 
 from role_memory_model import MemoryItem, MemoryType, RoleMemoryContext
 
-
 """
 ---
 Type: Organ

@@ -1,14 +1,16 @@
 import json
+import logging
 import os
 import sqlite3
 import sys
 import time
 from dataclasses import dataclass, field
 from typing import Any
+
 _log = logging.getLogger(__name__)
 
-from base_membrane import BaseMembrane
 
+from base_membrane import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝

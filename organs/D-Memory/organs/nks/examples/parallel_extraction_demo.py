@@ -1,13 +1,12 @@
 from __future__ import annotations
 
+import logging
 import sys
 import tempfile
 import time
 from pathlib import Path
 
 from nks.parallel_extractor import ParallelExtractor
-import logging
-
 
 """
 ---
@@ -118,7 +117,7 @@ def main():
         extractor.reset_stats()
 
         start_time = time.time()
-        seq_result = extractor.extract_batch_sequential(file_paths, show_progress=False)
+        extractor.extract_batch_sequential(file_paths, show_progress=False)
         sequential_time = time.time() - start_time
 
         _log.info("\n   Sequential Results:")
@@ -128,10 +127,10 @@ def main():
         # Performance comparison
         _log.info("\n5. Performance Comparison:")
         if parallel_time < sequential_time:
-            speedup = sequential_time / parallel_time
+            sequential_time / parallel_time
             _log.info("   ✓ Parallel is {speedup:.1f}x faster")
         else:
-            overhead = parallel_time / sequential_time
+            parallel_time / sequential_time
             _log.info("   ℹ Sequential is {overhead:.1f}x faster (small file overhead)")
 
         # Show extracted entity types
@@ -141,13 +140,13 @@ def main():
             etype = entity.properties.get("type", "unknown")
             entity_types[etype] = entity_types.get(etype, 0) + 1
 
-        for etype, count in sorted(entity_types.items()):
+        for etype, _count in sorted(entity_types.items()):
             _log.info("   - {etype}: {count}")
 
         # Show a sample entity
         if result.entities:
             _log.info("\n7. Sample Entity:")
-            sample = result.entities[0]
+            result.entities[0]
             _log.info("   - Name: {sample.name}")
             _log.info("   - ID: {sample.entity_id}")
             _log.info("   - Type: {sample.properties.get('type', 'unknown')}")
@@ -155,7 +154,7 @@ def main():
 
         # Health check
         _log.info("\n8. Health Check:")
-        healthy = extractor.ping()
+        extractor.ping()
         _log.info("   - Status: {'✓ HEALTHY' if healthy else '✗ UNHEALTHY'}")
 
     _log.info("\n" + "=" * 60)

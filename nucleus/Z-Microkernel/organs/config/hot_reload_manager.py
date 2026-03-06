@@ -17,6 +17,7 @@ Tags:
 负责配置变更后的组件重载
 """
 
+import logging
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -27,14 +28,8 @@ from pathlib import Path
 from .config_bus import ConfigBus, Event
 from .config_loader import Config, ConfigLoader, ValidationError
 from .config_watcher import ChangeType, ConfigChangedEvent
-import logging
 
 _log = logging.getLogger(__name__)
-
-class ReloadStatus(Enum):
-    """重载状态"""
-
-
 
 class ReloadStatus(Enum):
     """重载状态"""

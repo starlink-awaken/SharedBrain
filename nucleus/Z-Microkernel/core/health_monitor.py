@@ -27,6 +27,7 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 if "BOS_ROOT" in os.environ:
+    pass
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -40,8 +41,9 @@ else:
 
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
 
-from nucleus.interfaces import IOrgan
 import logging
+
+from nucleus.interfaces import IOrgan
 
 _log = logging.getLogger(__name__)
 
@@ -227,7 +229,7 @@ class HealthMonitor(IOrgan):
                 # Wait for the check interval or until stop event
                 if self.monitor_stop_event.wait(timeout=self.check_interval):
                     break
-            except Exception as e:
+            except Exception:
                 _log.info("[HealthMonitor] Error in monitoring loop: {e}")
                 # Wait a bit before trying again
                 if self.monitor_stop_event.wait(timeout=5):

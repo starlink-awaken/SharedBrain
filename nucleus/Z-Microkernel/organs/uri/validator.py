@@ -14,18 +14,13 @@ Tags:
 
 """URI Schema 验证器"""
 
+import logging
 import re
 from pathlib import Path
 
 import yaml
-import logging
 
 _log = logging.getLogger(__name__)
-
-class SchemaValidator:
-    """
-
-
 
 class SchemaValidator:
     """

@@ -1,8 +1,7 @@
+import logging
 import random
 
 from base_membrane import BaseMembrane
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -31,11 +30,6 @@ _log = logging.getLogger(__name__)
 
 class CodexBarTelemetry(BaseMembrane):
     def __init__(self):
-
-
-
-class CodexBarTelemetry(BaseMembrane):
-    def __init__(self):
         super().__init__(metadata_path="D-Immunity/sensors/codexbar_telemetry.py")
 
     def sense_blood_sugar(self):
@@ -52,7 +46,7 @@ class CodexBarTelemetry(BaseMembrane):
     def sync_to_registry(self, registry_instance):
         """将感知到的水位同步给微内核"""
         blood_sugar = self.sense_blood_sugar()
-        for node_id, quota in blood_sugar.items():
+        for _node_id, _quota in blood_sugar.items():
             # 物理操作：更新注册中心元数据
             # 这里简化为直接打印逻辑
             _log.info("  🔗 [Sync] 节点 {node_id} 剩余额度: {int(quota * 100)}%")

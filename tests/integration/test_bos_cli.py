@@ -1,13 +1,14 @@
-import subprocess
 import os
+import subprocess
 import unittest
+
 
 class TestBOSCli(unittest.TestCase):
     def setUp(self):
         # Point CLI to a dummy port to simulate daemon down
         self.env = os.environ.copy()
         self.env["BOS_DAEMON_URL"] = "http://127.0.0.1:49999"
-        
+
     def run_cli(self, *args):
         # Disable rich colors for easier output testing
         env = self.env.copy()
@@ -25,7 +26,7 @@ class TestBOSCli(unittest.TestCase):
         result = self.run_cli("swarm", "nodes")
         # Depends on error handling, either exit 1 or prints error
         self.assertIn("All connection attempts failed", result.stdout)
-        
+
     def test_help_menu(self):
         result = self.run_cli("--help")
         self.assertEqual(result.returncode, 0)

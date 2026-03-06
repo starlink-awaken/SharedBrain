@@ -35,6 +35,7 @@ Tags:
 
 import hashlib
 import json
+import logging
 import os
 import tempfile
 from dataclasses import dataclass, field
@@ -42,14 +43,8 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin, urlparse
-import logging
 
 _log = logging.getLogger(__name__)
-
-class ValidationStatus(Enum):
-    """Validation result status"""
-
-
 
 class ValidationStatus(Enum):
     """Validation result status"""

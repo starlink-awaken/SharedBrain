@@ -1,9 +1,8 @@
+import logging
 import subprocess
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-import logging
-
 
 """
 ---
@@ -43,11 +42,6 @@ Usage:
 """
 
 _log = logging.getLogger(__name__)
-
-@dataclass
-class VersionCommit:
-
-
 
 @dataclass
 class VersionCommit:

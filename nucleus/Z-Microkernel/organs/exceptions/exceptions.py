@@ -21,18 +21,13 @@ SharedBrain 统一异常体系
 - 资源/操作类错误使用 Error 后缀
 """
 
+import logging
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
-
-class ErrorSeverity(Enum):
-    """错误严重程度"""
-
-
 
 class ErrorSeverity(Enum):
     """错误严重程度"""

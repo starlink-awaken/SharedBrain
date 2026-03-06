@@ -1,9 +1,8 @@
+import logging
 import os
 import sqlite3
 import threading
 import time
-import logging
-
 
 """
 ---
@@ -49,7 +48,7 @@ class MessageJanitor:
         while self.running:
             try:
                 self.cleanup()
-            except Exception as e:
+            except Exception:
                 _log.info("❌ [MessageJanitor] Error during cleanup: {e}")
             time.sleep(self.interval)
 
@@ -96,9 +95,9 @@ class MessageJanitor:
                     f"🧹 [MessageJanitor] Cleaned up {total_deleted} messages (TTL: {ttl_deleted}, Dead: {dead_deleted})."
                 )
 
-        except sqlite3.OperationalError as e:
+        except sqlite3.OperationalError:
             _log.info("⚠️ [MessageJanitor] Database locked or unavailable: {e}")
-        except Exception as e:
+        except Exception:
             _log.info("❌ [MessageJanitor] Unexpected error: {e}")
 
 

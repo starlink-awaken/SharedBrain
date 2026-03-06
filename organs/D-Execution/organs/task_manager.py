@@ -1,15 +1,11 @@
 import json
+import logging
 import os
 import sys
 import time
 
 from env_resolver import Config
-
 from reflection_engine import RE
-
-from reflection_engine import RE
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -123,7 +119,7 @@ class TaskManager:
         MAX_ARCHIVE = 100
         if len(archived_tasks) > MAX_ARCHIVE:
             # 裁剪掉最旧的 50 个任务
-            pruned = archived_tasks[:-50]
+            archived_tasks[:-50]
             archived_tasks[:] = archived_tasks[-50:]
             _log.info("✂️ [Task Manager] 执行上下文裁剪，移除了 {len(pruned)} 个旧任务记录以释放资源。")
 

@@ -1,3 +1,4 @@
+import logging
 import os
 import sys
 from typing import Any
@@ -5,8 +6,6 @@ from typing import Any
 from agent_daemon_base import AgentDaemonBase
 from synapse import AgentCard as SynapseAgentCard
 from synapse import ISynapseWorker, MessageEnvelope, Receipt
-import logging
-
 
 """
 ---
@@ -75,7 +74,7 @@ class HitlWorker(AgentDaemonBase, ISynapseWorker):
             registry = get_synapse_registry()
             self.synapse_id = registry.register(self)
             _log.info("✅ HitlWorker registered with SynapseRegistry: {self.synapse_id}")
-        except Exception as e:
+        except Exception:
             _log.info("⚠️ Failed to register with SynapseRegistry: {e}")
             self.synapse_id = None
 
@@ -87,7 +86,7 @@ class HitlWorker(AgentDaemonBase, ISynapseWorker):
             registry = get_synapse_registry()
             registry.unregister(self.synapse_id)
             _log.info("✅ HitlWorker unregistered from SynapseRegistry")
-        except Exception as e:
+        except Exception:
             _log.info("⚠️ Failed to unregister from SynapseRegistry: {e}")
 
     def process_task(self, task_payload: dict[str, Any]) -> dict[str, Any]:
@@ -96,8 +95,8 @@ class HitlWorker(AgentDaemonBase, ISynapseWorker):
         """
         _log.info("\n🔔 [HITL Alert] {self.agent_id} requires human intervention!")
 
-        prompt = task_payload.get("content", str(task_payload))
-        summary = task_payload.get("summary", "No summary provided")
+        task_payload.get("content", str(task_payload))
+        task_payload.get("summary", "No summary provided")
 
         _log.info("Task Summary: {summary}")
         _log.info("Task Details: {prompt}")

@@ -6,7 +6,6 @@ import time
 
 from base_membrane import BaseMembrane
 
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -83,7 +82,7 @@ class UsageToEUSyncer(BaseMembrane):
                     if data and len(data) > 0:
                         # 简化逻辑：取第一个账号的 Primary 额度
                         usage_map[p] = data[0]["usage"]["primary"]
-        except Exception as e:
+        except Exception:
             _log.info("⚠️ [Syncer] 物理探测失败: {e}")
         return usage_map
 

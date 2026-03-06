@@ -1,7 +1,7 @@
-from base_membrane import BaseMembrane
-from env_resolver import Config
 import logging
 
+from base_membrane import BaseMembrane
+from env_resolver import Config
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -28,11 +28,6 @@ Constraint: "[!!] IMMUNE_REFLECTION"
 # 职责: 任务闭环后的逻辑审计与语义蒸馏。
 
 _log = logging.getLogger(__name__)
-
-class ReflectionEngine(BaseMembrane):
-    def __init__(self):
-
-
 
 class ReflectionEngine(BaseMembrane):
     def __init__(self):

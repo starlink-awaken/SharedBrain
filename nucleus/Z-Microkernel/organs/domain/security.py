@@ -28,7 +28,6 @@ from enum import Enum
 from typing import Any
 
 _log = logging.getLogger(__name__)
-    from cryptography.hazmat.primitives import hashes, serialization  # noqa: F401
 
 try:
     from cryptography.hazmat.primitives import hashes, serialization  # noqa: F401

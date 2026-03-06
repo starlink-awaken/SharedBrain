@@ -1,14 +1,39 @@
 import logging
 
 from .agent_matcher import (
-
+    AgentMatcher,
+    create_agent_profile,
+    create_task_requirement,
+)
 from .models import (
-
+    AgentCapability,
+    AgentProfile,
+    MatchResult,
+    StageHistoryEntry,
+    StageInvariant,
+    StageOutput,
+    StageTransition,
+    SymphonyStage,
+    TaskRequirement,
+    TransitionCondition,
+    TransitionResult,
+    Trigger,
+    TriggerResult,
+    TriggerType,
+)
 from .stage_manager import (
-
+    AnchoringStageHelper,
+    ImplementationStageHelper,
+    PolishingStageHelper,
+    ScaffoldingStageHelper,
+    StageManager,
+)
 from .state_machine import SymphonyStateMachine
 from .trigger_engine import (
-
+    TriggerEngine,
+    create_default_triggers,
+    setup_trigger_engine,
+)
 
 """
 ---
@@ -67,38 +92,6 @@ Symphony Protocol - 多 Agent 协同状态机
 """
 
 _log = logging.getLogger(__name__)
-    AgentMatcher,
-    create_agent_profile,
-    create_task_requirement,
-)
-_log = logging.getLogger(__name__)
-    AgentCapability,
-    AgentProfile,
-    MatchResult,
-    StageHistoryEntry,
-    StageInvariant,
-    StageOutput,
-    StageTransition,
-    SymphonyStage,
-    TaskRequirement,
-    TransitionCondition,
-    TransitionResult,
-    Trigger,
-    TriggerResult,
-    TriggerType,
-)
-_log = logging.getLogger(__name__)
-    AnchoringStageHelper,
-    ImplementationStageHelper,
-    PolishingStageHelper,
-    ScaffoldingStageHelper,
-    StageManager,
-)
-_log = logging.getLogger(__name__)
-    TriggerEngine,
-    create_default_triggers,
-    setup_trigger_engine,
-)
 
 __all__ = [
     # Enums

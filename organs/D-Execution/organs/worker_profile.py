@@ -1,9 +1,8 @@
+import logging
 from enum import Enum
 from typing import Any
 
 from pydantic import BaseModel, Field
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -31,11 +30,6 @@ Source: D-Excretion/data/worker.py (RFC-20260216-DYNAMIC-WORKER)
 # 基于: RFC-20260216-DYNAMIC-WORKER (Board 4/4 票通过)
 
 _log = logging.getLogger(__name__)
-
-class PlatformType(str, Enum):
-    """平台类型"""
-
-
 
 class PlatformType(str, Enum):
     """平台类型"""

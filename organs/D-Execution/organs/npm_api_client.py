@@ -1,14 +1,11 @@
 import json
+import logging
 import sys
 import urllib.error
 import urllib.request
 from typing import Any
 
 from base_membrane import BaseMembrane
-
-from base_membrane import BaseMembrane
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝

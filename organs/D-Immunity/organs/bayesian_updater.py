@@ -1,6 +1,5 @@
-import sqlite3
 import logging
-
+import sqlite3
 
 """
 ---
@@ -17,11 +16,6 @@ Tags:
 """
 
 _log = logging.getLogger(__name__)
-
-class BayesianUpdater:
-    def __init__(self):
-
-
 
 class BayesianUpdater:
     def __init__(self):

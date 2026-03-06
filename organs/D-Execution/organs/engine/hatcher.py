@@ -12,7 +12,6 @@ from typing import Any
 from nucleus.interfaces.swarm import WorkerHandle, WorkerState
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -43,7 +42,6 @@ Tags:
 """
 
 _log = logging.getLogger(__name__)
-try:
 
 # ─── sys.path injection ───────────────────────────────────────────────────────
 try:

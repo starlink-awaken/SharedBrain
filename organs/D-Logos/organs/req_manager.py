@@ -1,11 +1,10 @@
 import json
+import logging
 import re
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-import logging
-
 
 #!/usr/bin/env python3
 """
@@ -34,11 +33,6 @@ Tags:
 """
 
 _log = logging.getLogger(__name__)
-
-class RequirementStatus(Enum):
-    """需求状态"""
-
-
 
 class RequirementStatus(Enum):
     """需求状态"""
@@ -188,7 +182,6 @@ class RequirementManager:
             return None
 
         req = self.requirements[req_id]
-        old_status = req.status
         req.status = new_status
         req.updated_at = datetime.now().timestamp()
 

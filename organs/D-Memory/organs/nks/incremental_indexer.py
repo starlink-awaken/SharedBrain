@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 import os
 import sqlite3
 import sys
@@ -13,8 +14,6 @@ from typing import Any
 from base_membrane import BaseMembrane
 
 from .graph_store import GraphStore
-import logging
-
 
 """
 ---
@@ -176,7 +175,7 @@ class IncrementalIndexer(BaseMembrane):
                 # Read in chunks for large files
                 for chunk in iter(lambda: f.read(8192), b''):
                     sha256_hash.update(chunk)
-        except OSError as e:
+        except OSError:
             if os.environ.get("BOS_DEBUG"):
                 _log.info("⚠️ [IncrementalIndexer] Failed to hash {file_path}: {e}")
             return None

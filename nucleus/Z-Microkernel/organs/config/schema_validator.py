@@ -17,6 +17,7 @@ Tags:
 负责验证 Worker 和 Tool 配置是否符合 Schema 定义
 """
 
+import logging
 import re
 from dataclasses import dataclass, field
 from enum import Enum
@@ -24,14 +25,8 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-import logging
 
 _log = logging.getLogger(__name__)
-
-class ValidationSeverity(Enum):
-    """验证结果严重程度"""
-
-
 
 class ValidationSeverity(Enum):
     """验证结果严重程度"""

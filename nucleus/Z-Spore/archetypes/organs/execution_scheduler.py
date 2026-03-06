@@ -22,6 +22,7 @@ Constraint: "[!!] EXECUTION_SANDBOX_STRICT"
 # 职责: 执行《Agent 进程管理与沙盒执行协议 v1.0》。管理任务并发状态机与沙盒隔离。
 
 import json
+import logging
 import os
 import shutil
 import sqlite3
@@ -29,11 +30,9 @@ import threading
 import time
 import uuid
 from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
 # 必须继承基础物理沙盒膜
-try:
 
 
 # 必须继承基础物理沙盒膜

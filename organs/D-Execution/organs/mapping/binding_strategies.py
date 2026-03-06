@@ -1,8 +1,7 @@
+import logging
 from abc import ABC, abstractmethod
 
 from worker_abstraction import WorkerAbstract, WorkerStatus
-import logging
-
 
 """
 ---
@@ -28,11 +27,6 @@ Tags:
 # =============================================================================
 
 _log = logging.getLogger(__name__)
-
-class BindingStrategy(ABC):
-    """绑定策略抽象基类"""
-
-
 
 class BindingStrategy(ABC):
     """绑定策略抽象基类"""

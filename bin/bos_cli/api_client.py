@@ -1,8 +1,9 @@
+import json
 import os
 import sys
-import json
-import urllib.request
 import urllib.error
+import urllib.request
+
 from .ui import print_error
 
 DAEMON_URL = os.environ.get("BOS_DAEMON_URL", "http://127.0.0.1:7420")
@@ -14,13 +15,13 @@ def make_request(path: str, method: str = "GET", payload: dict = None) -> dict:
     url = f"{DAEMON_URL}{path}"
     data = None
     headers = {"Accept": "application/json"}
-    
+
     if payload is not None:
         data = json.dumps(payload).encode("utf-8")
         headers["Content-Type"] = "application/json"
-        
+
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
-    
+
     try:
         with urllib.request.urlopen(req, timeout=5.0) as response:
             return json.loads(response.read().decode())

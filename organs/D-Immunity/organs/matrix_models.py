@@ -1,9 +1,7 @@
 import logging
-
 from typing import Any
 
 from pydantic import BaseModel, Field
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -27,10 +25,6 @@ Summary: '利维坦矩阵模型 (重构版)：使用 Pydantic 实现具备强类
 ---
 """
 _log = logging.getLogger(__name__)
-class Node(BaseModel):
-    id: str
-
-
 class Node(BaseModel):
     id: str
     layer: str

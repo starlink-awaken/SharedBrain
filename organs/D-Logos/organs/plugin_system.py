@@ -1,4 +1,5 @@
 import json
+import logging
 import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
@@ -6,8 +7,6 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-import logging
-
 
 #!/usr/bin/env python3
 """
@@ -59,11 +58,6 @@ Usage:
 """
 
 _log = logging.getLogger(__name__)
-
-@dataclass
-class PluginMetadata:
-
-
 
 @dataclass
 class PluginMetadata:

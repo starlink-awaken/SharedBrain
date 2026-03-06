@@ -7,7 +7,6 @@ from typing import Any
 
 from worker_abstraction import WorkerAbstract, WorkerCapability, WorkerStatus
 
-
 """
 ---
 Type: Infrastructure
@@ -35,7 +34,6 @@ Tags:
 # =============================================================================
 
 _log = logging.getLogger(__name__)
-try:
 
 # Import base membrane
 try:

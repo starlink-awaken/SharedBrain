@@ -31,6 +31,7 @@ from urllib.parse import urljoin, urlparse
 
 _log = logging.getLogger(__name__)
 if "BOS_ROOT" in os.environ:
+    pass
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -38,8 +39,9 @@ if "BOS_ROOT" in os.environ:
 else:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
 
-from nucleus.interfaces import IOrgan
 import logging
+
+from nucleus.interfaces import IOrgan
 
 _log = logging.getLogger(__name__)
 

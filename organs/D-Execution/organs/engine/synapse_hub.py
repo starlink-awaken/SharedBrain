@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import subprocess
 from pathlib import Path
@@ -6,8 +7,6 @@ from typing import Any
 
 import yaml
 from base_membrane import BaseMembrane
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -33,11 +32,6 @@ Constraint: "[!!] SYNAPSE_HUB_PATH_FIXED"
 # 职责: 动态加载 YAML 映射规范，将 20+ 种异构 CLI 工具转化为标准的 B-OS 接口。
 
 _log = logging.getLogger(__name__)
-
-class SynapseHub(BaseMembrane):
-    def __init__(self, archetype_dir: str = None):
-
-
 
 class SynapseHub(BaseMembrane):
     def __init__(self, archetype_dir: str = None):
@@ -67,7 +61,7 @@ class SynapseHub(BaseMembrane):
                         if tool_id:
                             self.drivers[tool_id] = spec
                             _log.info("✅ [SynapseHub] 已挂载突触驱动: {tool_id}")
-            except Exception as e:
+            except Exception:
                 _log.info("❌ [SynapseHub] 加载原型失败 {f.name}: {e}")
 
     def call(self, tool_id: str, action: str, params: dict[str, Any] = None) -> dict[str, Any]:

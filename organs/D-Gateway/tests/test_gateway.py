@@ -493,6 +493,7 @@ class TestAPIGateway(unittest.TestCase):
     def test_api_request_creation(self):
         """ISC-15: APIRequest dataclass with method, path, headers, query_params"""
         from organs.D_Gateway.organs.api_gateway import APIRequest
+import logging
 
         request = APIRequest(
             method=HTTPMethod.GET,

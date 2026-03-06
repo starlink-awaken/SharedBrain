@@ -1,9 +1,8 @@
+import logging
 import sys
 from enum import Enum
 from pathlib import Path
 from typing import Protocol
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -34,6 +33,7 @@ Tags:
 _log = logging.getLogger(__name__)
 _parent = Path(__file__).parent
 if str(_parent) not in sys.path:
+    pass
 
 
 _parent = Path(__file__).parent

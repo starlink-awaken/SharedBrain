@@ -1,10 +1,9 @@
+import logging
 import os
 import time
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-import logging
-
 
 """
 ---
@@ -23,6 +22,7 @@ Tags:
 _log = logging.getLogger(__name__)
 # Ensure BOS_ROOT is in path
 if "BOS_ROOT" not in os.environ:
+    pass
 
 
 # Ensure BOS_ROOT is in path

@@ -18,6 +18,7 @@ Tags:
 """
 
 import hashlib
+import logging
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -26,14 +27,8 @@ from typing import Any
 import yaml
 
 from .schema_validator import SchemaValidator
-import logging
 
 _log = logging.getLogger(__name__)
-
-@dataclass
-class Config:
-
-
 
 @dataclass
 class Config:
@@ -245,7 +240,7 @@ class ConfigLoader:
                         _log.info("[ConfigLoader] 配置重载验证失败：{path}")
                         # 保留旧配置，记录错误
 
-                except Exception as e:
+                except Exception:
                     _log.info("[ConfigLoader] 配置重载失败：{path}, 错误：{e}")
 
         return reloaded

@@ -1,12 +1,11 @@
 import json
+import logging
 import sys
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 
 from base_membrane import BaseMembrane
-import logging
-
 
 #!/usr/bin/env python3
 """
@@ -22,7 +21,6 @@ Summary: "AlignmentEngine - unified interface for doc-code alignment verificatio
 """
 
 _log = logging.getLogger(__name__)
-sys.path.insert(
 
 # Inject nucleus paths
 sys.path.insert(
@@ -141,7 +139,6 @@ class AlignmentEngine(BaseMembrane):
         start_time = time.time()
 
         docs_path = docs_dir or self.root / "docs"
-        code_path = code_dir or self.root
 
         doc_ast_path = self.output_dir / "doc-ast.json"
         impl_manifest_path = self.output_dir / "impl-manifest.json"

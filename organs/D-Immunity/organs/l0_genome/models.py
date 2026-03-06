@@ -1,3 +1,4 @@
+import logging
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -6,8 +7,6 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-import logging
-
 
 """
 ---
@@ -34,11 +33,6 @@ L0-Genome 规则数据模型
 """
 
 _log = logging.getLogger(__name__)
-
-class RuleLayer(Enum):
-    """规则层级"""
-
-
 
 class RuleLayer(Enum):
     """规则层级"""

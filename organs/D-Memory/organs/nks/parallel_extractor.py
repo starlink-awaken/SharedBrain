@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-import sys
-
+import logging
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -12,8 +11,6 @@ from typing import Any, TypeVar
 
 from base_membrane import BaseMembrane
 from graph_store import CandidateEntity, CandidateRelation
-import logging
-
 
 """
 ---
@@ -215,7 +212,6 @@ def _extract_file_worker(
     except Exception as e:
         return file_path, [], [], f"InitError: {e}"
 
-    try:
         # Import using the nks package (paths should be set up by _init_worker)
 
         # Import extractor class dynamically

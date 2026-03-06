@@ -21,16 +21,11 @@ Constraint: "[!!] COORDINATOR_INTERFACE_ONLY"
 # 🎼 执行协调器接口 (Execution Coordinator Interface)
 # 职责: 负责跨 Agent、跨工具的 Symphony 4-Phase 流程同步与原子性保障。
 
+import logging
 from abc import ABC, abstractmethod
 from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
-
-class IExecutionCoordinator(ABC):
-    @abstractmethod
-
-
 
 class IExecutionCoordinator(ABC):
     @abstractmethod

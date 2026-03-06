@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import sys
 import threading
@@ -10,8 +11,6 @@ from typing import Any
 from agent_daemon_base import AgentDaemonBase
 from synapse import AgentCard as SynapseAgentCard
 from synapse import ISynapseWorker, MessageEnvelope, Receipt
-import logging
-
 
 """
 ---
@@ -103,7 +102,7 @@ class GitHubSensorWorker(AgentDaemonBase, ISynapseWorker):
                 if response.status == 200:
                     data = json.loads(response.read().decode())
                     return data
-        except urllib.error.URLError as e:
+        except urllib.error.URLError:
             _log.info("⚠️ [{self.agent_id}] GitHub API Error: {e}")
         return []
 
@@ -147,7 +146,7 @@ class GitHubSensorWorker(AgentDaemonBase, ISynapseWorker):
                 if len(self._seen_events) > 1000:
                     self._seen_events.clear()
 
-            except Exception as e:
+            except Exception:
                 _log.info("❌ [{self.agent_id}] Sensor error: {e}")
 
             time.sleep(60.0)  # Poll every 60 seconds to avoid rate limits

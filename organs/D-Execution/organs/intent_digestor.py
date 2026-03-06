@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import re
 import sqlite3
@@ -6,8 +7,6 @@ import sys
 
 from base_membrane import BaseMembrane
 from intent_particle import IntentParticle, MetabolicStage, VisionParticle
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -100,7 +99,7 @@ class IntentDigestor(BaseMembrane):
             """
             )
             conn.commit()
-        except Exception as e:
+        except Exception:
             _log.info("⚠️ [Digestor] Failed to init ledger: {e}")
         finally:
             conn.close()
@@ -177,7 +176,7 @@ class IntentDigestor(BaseMembrane):
                     return []
                 elif level == "WARNING":
                     _log.info("⚠️ [Digestor] 能量风险预警 (WARNING): {reason}")
-            except Exception as e:
+            except Exception:
                 _log.info("⚠️ [Digestor] 能量审计跳过 (接驳异常): {e}")
 
         # 2.2 能量再分配 (Phase 3 Evolution)
@@ -272,7 +271,7 @@ class IntentDigestor(BaseMembrane):
 
             return particles
 
-        except Exception as e:
+        except Exception:
             _log.info("⚠️ [Digestor] 响应解析失败: {e}. 响应内容: {response.get('content')[:100]}...")
             return self._static_decomposition(root)
 
@@ -302,7 +301,7 @@ class IntentDigestor(BaseMembrane):
 
             return particles
 
-        except Exception as e:
+        except Exception:
             _log.info("⚠️ [Digestor] MetaEvolveEngine 拆解失败，降级到静态拆解: {e}")
             # Fallback static decomposition
             p_arch = IntentParticle(

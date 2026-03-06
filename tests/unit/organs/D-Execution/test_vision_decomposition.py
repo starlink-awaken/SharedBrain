@@ -1,6 +1,6 @@
-import pytest
-from organs.D_Execution.organs.intent_particle import IntentParticle, MetabolicStage, VisionParticle
+from organs.D_Execution.organs.intent_particle import MetabolicStage, VisionParticle
 from organs.D_Execution.organs.vision_metabolizer import VisionMetabolizer
+
 
 def test_vision_decomposition_to_dag():
     metabolizer = VisionMetabolizer()

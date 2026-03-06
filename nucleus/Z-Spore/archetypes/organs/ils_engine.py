@@ -49,8 +49,6 @@ from ._witness_mixin import WitnessMixin
 from .ils_defaults import DefaultAuthorizer, DefaultEventLogger, DefaultHealthChecker
 from .ils_plugins import AuthorizerPlugin, EventLoggerPlugin, HealthCheckerPlugin
 from .ils_types import (
-
-_log = logging.getLogger(__name__)
     ActionIntent,
     AuthorizationError,
     AuthorizationResult,
@@ -64,6 +62,7 @@ _log = logging.getLogger(__name__)
     ValidationResult,
 )
 
+_log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)
 
 # ============================================================================
@@ -148,7 +147,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
             trap_controller.activate()
         except ImportError:
             pass
-        except Exception as e:
+        except Exception:
             _log.info("WARNING: ProxyTrap activation failed in ILS: {e}")
 
         # RFC-011: Initialize Aesthetic Economy components
@@ -175,7 +174,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
                     db_path=str(self._root_dir / "07-memory/02-state/energy_ledger.db")
                 )
                 self.taste_scanner = TasteScanner()
-            except ImportError as e:
+            except ImportError:
                 _log.info("WARNING: Aesthetic Economy components not loaded: {e}")
 
     def _load_elevations(self) -> dict[str, Any]:
@@ -200,7 +199,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
             if self._layermap_path.exists():
                 with open(self._layermap_path, encoding="utf-8") as f:
                     return yaml.safe_load(f)
-        except Exception as e:
+        except Exception:
             _log.info("ERROR: Failed to load layermap: {e}")
         return {"layer_mapping": {}, "exceptions": {}}
 
@@ -310,7 +309,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
                     "success",
                     {"taste_score": score, "rebate": rebate},
                 )
-            except Exception as e:
+            except Exception:
                 _log.info("WARNING: Aesthetic Hook failed for {target}: {e}")
 
     def verify_action(

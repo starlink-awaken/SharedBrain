@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import subprocess
 import sys
@@ -6,12 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-
 from base_membrane import BaseMembrane
-
-from base_membrane import BaseMembrane
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -95,7 +91,7 @@ class ToolDispatcher(BaseMembrane):
                             self.tools[tool_id] = spec
                             loaded_count += 1
                             _log.info("✅ [ToolDispatcher] Loaded tool: {tool_id}")
-            except Exception as e:
+            except Exception:
                 _log.info("❌ [ToolDispatcher] Failed to load {yaml_file.name}: {e}")
 
         _log.info("[*] ToolDispatcher initialized with {loaded_count} tools")
@@ -197,7 +193,7 @@ class ToolDispatcher(BaseMembrane):
                 from output_reshaper import Reshaper
 
                 response = Reshaper.reshape(response, final_cmd)
-            except ImportError as e:
+            except ImportError:
                 _log.info("⚠️ [ToolDispatcher] OutputReshaper not available: {e}")
 
             return response

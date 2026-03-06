@@ -23,18 +23,13 @@ Source: D-Excretion/data/worker.py (RFC-20260216-DYNAMIC-WORKER)
 # 职责: 定义 Worker 的配置结构和验证规则
 # 基于: RFC-20260216-DYNAMIC-WORKER (Board 4/4 票通过)
 
+import logging
 from enum import Enum
 from typing import Any
 
 from pydantic import BaseModel, Field
-import logging
 
 _log = logging.getLogger(__name__)
-
-class PlatformType(str, Enum):
-    """平台类型"""
-
-
 
 class PlatformType(str, Enum):
     """平台类型"""

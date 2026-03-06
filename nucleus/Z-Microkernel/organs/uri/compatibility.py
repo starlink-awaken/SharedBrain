@@ -17,19 +17,16 @@ Tags:
 为旧版 URI Router 接口提供适配层，确保平滑迁移。
 """
 
+import logging
 import warnings
 from collections.abc import Callable
 from functools import wraps
 
 from .parser import ParsedURI, URIParser
 from .registry import RouteRegistry, Target
-import logging
 
 _log = logging.getLogger(__name__)
 # 兼容性配置
-COMPATIBILITY_CONFIG = {
-
-
 # 兼容性配置
 COMPATIBILITY_CONFIG = {
     "enable_legacy_mode": True,  # 启用旧版接口

@@ -13,17 +13,12 @@ Tags:
 """
 
 # http_rpc_relay.py
+import logging
 from typing import Any
 
 import httpx
-import logging
 
 _log = logging.getLogger(__name__)
-
-class HttpRPCRelay:
-    """
-
-
 
 class HttpRPCRelay:
     """

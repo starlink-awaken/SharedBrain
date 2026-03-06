@@ -1,3 +1,4 @@
+import logging
 import os
 import sys
 import time
@@ -7,8 +8,6 @@ from agent_daemon_base import AgentDaemonBase
 from llm_adapter import get_default_adapter
 from synapse import AgentCard as SynapseAgentCard
 from synapse import ISynapseWorker, MessageEnvelope, Receipt
-import logging
-
 
 """
 ---
@@ -78,7 +77,7 @@ class InternalLlmWorker(AgentDaemonBase, ISynapseWorker):
             registry = get_synapse_registry()
             self.synapse_id = registry.register(self)
             _log.info("✅ InternalLlmWorker registered with SynapseRegistry: {self.synapse_id}")
-        except Exception as e:
+        except Exception:
             _log.info("⚠️ Failed to register with SynapseRegistry: {e}")
             self.synapse_id = None
 
@@ -90,7 +89,7 @@ class InternalLlmWorker(AgentDaemonBase, ISynapseWorker):
             registry = get_synapse_registry()
             registry.unregister(self.synapse_id)
             _log.info("✅ InternalLlmWorker unregistered from SynapseRegistry")
-        except Exception as e:
+        except Exception:
             _log.info("⚠️ Failed to unregister from SynapseRegistry: {e}")
 
     def _execute_task_in_sandbox(self, payload, msg_id, summary):

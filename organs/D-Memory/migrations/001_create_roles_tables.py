@@ -1,6 +1,8 @@
+import logging
 import os
 import sqlite3
 import sys
+
 _log = logging.getLogger(__name__)
 
 

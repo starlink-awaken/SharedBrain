@@ -1,8 +1,7 @@
+import logging
 from dataclasses import dataclass
 
 from organs.semantic_index import SemanticIndex
-import logging
-
 
 """
 ---
@@ -19,11 +18,6 @@ Tags:
 """
 
 _log = logging.getLogger(__name__)
-
-@dataclass
-class RoleMatchResult:
-
-
 
 @dataclass
 class RoleMatchResult:

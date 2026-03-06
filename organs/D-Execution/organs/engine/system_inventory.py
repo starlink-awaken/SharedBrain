@@ -1,4 +1,5 @@
 import logging
+
 _log = logging.getLogger(__name__)
 
 
@@ -37,7 +38,7 @@ class SystemInventory:
         _log.info("\n" + "🛠️" * 20)
         _log.info("🎒 B-OS 物理能力清单 (System Inventory)")
         _log.info("🛠️" * 20)
-        for name, info in self.capabilities.items():
+        for _name, _info in self.capabilities.items():
             _log.info("\n[Capability: {name}]")
             _log.info("  └─ Description: {info['desc']}")
             _log.info("  └─ Interfaces: {', '.join(info['interfaces'])}")

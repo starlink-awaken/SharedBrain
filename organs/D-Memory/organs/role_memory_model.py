@@ -1,9 +1,8 @@
+import logging
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from typing import Any
-import logging
-
 
 """
 ---
@@ -29,11 +28,6 @@ Tags:
 # =============================================================================
 
 _log = logging.getLogger(__name__)
-
-class MemoryType(Enum):
-    """Memory Types based on cognitive science"""
-
-
 
 class MemoryType(Enum):
     """Memory Types based on cognitive science"""

@@ -6,7 +6,6 @@ from collections.abc import Callable
 
 from role_message import RoleMessage
 
-
 """
 ---
 Type: Organ

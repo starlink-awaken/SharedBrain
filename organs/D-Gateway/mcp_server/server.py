@@ -1,11 +1,12 @@
+import logging
 import os
 import sqlite3
 import time
 import uuid
+
 _log = logging.getLogger(__name__)
 
 import random
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝

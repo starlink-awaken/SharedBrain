@@ -1,12 +1,10 @@
 import logging
+import sys as _sys
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
 from typing import Any
-
-import sys as _sys
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝

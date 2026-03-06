@@ -21,13 +21,15 @@ Constraint: "[!!] SYSTEM_BASE_SANDBOXED_WITH_METABOLIC_TAX"
 # 🧱 B-OS 基础细胞膜协议 (Base Membrane Protocol v1.3.0)
 # 目的: 提供物理沙盒拦截、基于威胁等级的访问控制、以及强制性能量代谢（EU 计费）。
 
+from __future__ import annotations
+
+import logging
 import os
 import sqlite3
-import logging
 import sys
 import threading
 import time
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 _log = logging.getLogger(__name__)
 
@@ -190,7 +192,7 @@ def _report_threat(event_type: str, source: str, detail: str, level: int = 1) ->
             (event_type, source, detail, level),
         )
         db.disconnect()
-    except Exception as e:
+    except Exception:
         if os.environ.get("BOS_DEBUG"):
             _log.info("⚠️ [BaseMembrane] Failed to report threat: {e}")
 
@@ -239,14 +241,20 @@ if not hasattr(sys, "_membrane_hook_installed"):
         pass
 
 
-import uuid
-from typing import Any
 import logging
+import uuid
 
 _log = logging.getLogger(__name__)
 
 
 # Membrane 验证系统导入
+# TYPE_CHECKING block for type annotations only (avoids circular import at runtime)
+if TYPE_CHECKING:
+    from ..membrane.audit_logger import AuditLogger
+    from ..membrane.exceptions import MembraneViolationError
+    from ..membrane.membrane_validator import MembraneValidator, Operation
+    from ..membrane.trigger_engine import HookPhase, TriggerEngine
+
 try:
     from ..membrane.audit_logger import AuditLogger
     from ..membrane.exceptions import MembraneViolationError
@@ -328,7 +336,7 @@ class BaseMembrane(IOrgan):
                         ).version,
                         spec_path=spec_path,
                     )
-                except Exception as e:
+                except Exception:
                     _log.info("⚠️ [BaseMembrane] Failed to load spec {spec_path}: {e}")
 
         cls._validator = validator
@@ -391,7 +399,7 @@ class BaseMembrane(IOrgan):
                     root_path = os.environ.get("BOS_ROOT", ".")
                     data_path = Path(root_path) / "organs" / domain_dir / "data"
                     data_path.mkdir(parents=True, exist_ok=True)
-        except Exception as e:
+        except Exception:
             _log.info("⚠️ [BaseMembrane] Failed to create data directory: {e}")
 
     def _safe_add_column(self, conn, table_name: str, column_name: str, column_def: str) -> None:
@@ -413,7 +421,7 @@ class BaseMembrane(IOrgan):
 
             # TODO: 实现服务发现机制来获取 Security Gateway
             pass
-        except Exception as e:
+        except Exception:
             _log.info("⚠️ [BaseMembrane] Failed to connect security gateway: {e}")
 
     def shutdown(self) -> None:
@@ -543,7 +551,7 @@ class BaseMembrane(IOrgan):
 
             Coordinator.call(uri, params)
 
-        except Exception as e:
+        except Exception:
             # 能量上报失败不应中断主业务流程，仅做记录
             if os.environ.get("BOS_DEBUG"):
                 _log.info("⚠️ [BaseMembrane] Failed to report energy: {e}")
@@ -649,6 +657,6 @@ class BaseMembrane(IOrgan):
                 detail=result.message,
                 level=2 if result.severity == "warning" else 3,
             )
-        except Exception as e:
+        except Exception:
             if os.environ.get("BOS_DEBUG"):
                 _log.info("⚠️ [BaseMembrane] Failed to report to immunity: {e}")

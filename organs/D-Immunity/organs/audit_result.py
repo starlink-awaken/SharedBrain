@@ -1,6 +1,5 @@
-from dataclasses import dataclass
 import logging
-
+from dataclasses import dataclass
 
 """
 ---
@@ -26,11 +25,6 @@ Tags:
 # =============================================================================
 
 _log = logging.getLogger(__name__)
-
-@dataclass
-class AuditResult:
-
-
 
 @dataclass
 class AuditResult:

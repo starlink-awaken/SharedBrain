@@ -21,16 +21,11 @@ Constraint: "[!!] ORCHESTRATOR_INTERFACE_ONLY"
 # 🎭 智能体编排器接口 (Agent Orchestrator Interface)
 # 职责: 负责多智能体任务的拆解、指派与生命周期管理。
 
+import logging
 from abc import ABC, abstractmethod
 from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
-
-class IAgentOrchestrator(ABC):
-    @abstractmethod
-
-
 
 class IAgentOrchestrator(ABC):
     @abstractmethod

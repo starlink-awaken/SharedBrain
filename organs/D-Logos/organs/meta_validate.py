@@ -1,11 +1,10 @@
 import json
+import logging
 import time
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 from typing import Any
-import logging
-
 
 #!/usr/bin/env python3
 """
@@ -33,11 +32,6 @@ Tags:
 """
 
 _log = logging.getLogger(__name__)
-
-class ValidationStatus(Enum):
-    """验证状态"""
-
-
 
 class ValidationStatus(Enum):
     """验证状态"""
@@ -732,10 +726,10 @@ class MetaValidateEngine:
         if gt_file.exists():
             try:
                 with open(gt_file, encoding="utf-8") as f:
-                    data = json.load(f)
+                    json.load(f)
                     # 简化加载
                     _log.info("✅ 已加载 {len(data.get('ground_truths', []))} 个基准真值")
-            except Exception as e:
+            except Exception:
                 _log.info("⚠️  加载基准真值失败: {e}")
 
     def load_ground_truth_from_file(self, file_path: Path) -> int:
@@ -784,7 +778,7 @@ class MetaValidateEngine:
             _log.info("✅ 已从 {gt_file.name} 加载 {loaded_count} 个基准真值注解")
             return loaded_count
 
-        except Exception as e:
+        except Exception:
             _log.info("⚠️  加载基准真值失败: {e}")
             return 0
 

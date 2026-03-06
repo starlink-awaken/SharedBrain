@@ -4,7 +4,6 @@ from threading import Lock, Thread
 
 from worker_abstraction import WorkerAbstract, WorkerStatus, WorkerType
 
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================

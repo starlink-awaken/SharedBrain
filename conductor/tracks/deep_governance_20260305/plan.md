@@ -17,7 +17,7 @@
 
 ## Phase 3: 蜂群协同与图谱耦合 (Swarm Symphony & FactGraph Coupling)
 *遵循原则：统一与易扩展。强制通过物理沙盒膜和结构化黑板通信。*
-- [ ] Task: 基于现有的 `Symphony Protocol` (Anchoring, Scaffolding, Implementation, Polishing) 引入 `Master` 角色机制用于流程推进。
+- [~] Task: 基于现有的 `Symphony Protocol` (Anchoring, Scaffolding, Implementation, Polishing) 引入 `Master` 角色机制用于流程推进。
 - [ ] Task: 强化 `D-Memory` 的 `FactGraph`，实现异步通信契约：强制所有 Worker 角色将中间产物、经验和错误写入图谱（取代点对点聊天）。
 - [ ] Task: 升级 `bos://` 路由协议（结合最近完成 of P2P Neural Net），允许通过突触接入的外部 Agent 携带 `Soul` 令牌直接调用 B-OS 的器官。
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: 蜂群协同与图谱耦合' (Protocol in workflow.md)

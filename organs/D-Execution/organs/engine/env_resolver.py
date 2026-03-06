@@ -1,8 +1,7 @@
 import json
+import logging
 import os
 from pathlib import Path
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -28,7 +27,6 @@ Layer: L3
 
 _log = logging.getLogger(__name__)
 # 导入指标系统（可选，不存在时使用空操作替代）
-try:
 
 
 # 导入指标系统（可选，不存在时使用空操作替代）

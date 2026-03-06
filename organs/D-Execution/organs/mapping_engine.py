@@ -7,9 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-
 from base_membrane import BaseMembrane
-
 
 """
 ---

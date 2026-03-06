@@ -10,7 +10,6 @@ from typing import Any
 
 from nucleus.interfaces import ISecurity
 
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -36,6 +35,7 @@ Constraint: "[!!] IMMUNITY_AUDIT_HOOK"
 
 _log = logging.getLogger(__name__)
 if "BOS_ROOT" in os.environ:
+    pass
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -170,10 +170,10 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                     )
                     return False
 
-        except ImportError as e:
+        except ImportError:
             # If RoleManager is not available, fallback to basic allow but log a warning
             _log.info("⚠️ [D-Immunity] RoleManager not available for RBAC check: {e}")
-        except Exception as e:
+        except Exception:
             _log.info("⚠️ [D-Immunity] Error during RBAC check: {e}")
 
         # 3. Basic allow if no RBAC violations
@@ -394,7 +394,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 "metadata": {"reason": "Frequent security violation", "event": event},
             }
             Coordinator.call(uri, params)
-        except Exception as e:
+        except Exception:
             _log.info("⚠️ [Immunity] Failed to trigger auto-heal: {e}")
 
     def log_threat(
@@ -464,7 +464,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             spec.loader.exec_module(el_module)
             ledger = el_module.EnergyLedger()
             ledger.deduct_eu(agent_id, f"PENALTY:{operation}", ref_id=f"AM:{amount}")
-        except Exception as e:
+        except Exception:
             _log.info("[!] ImmunityGuard failed to deduct EU penalty: {e}")
 
     def quarantine_organ(self, organ_path: str, reason: str) -> bool:
@@ -735,7 +735,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             )
 
             # 2. 如果指定了 workspace，则在该 worktree 执行 checkout 或重置
-            target = workspace_path or os.environ.get("BOS_ROOT", ".")
+            workspace_path or os.environ.get("BOS_ROOT", ".")
             _log.info("🔄 [Immunity] 正在重置工作区 {target} 状态...")
 
             import time
@@ -744,7 +744,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
 
             _log.info("✅ [Immunity] 时间旅行成功。当前系统快照已对齐至 {commit_hash[:7]}")
             return True
-        except Exception as e:
+        except Exception:
             _log.info("❌ [Immunity] 时间旅行失败: {e}")
             return False
         finally:

@@ -1,10 +1,11 @@
+import logging
 import os
 import re
 import sys
+
 _log = logging.getLogger(__name__)
 
 from nucleus.interfaces.swarm import TaskResult
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝

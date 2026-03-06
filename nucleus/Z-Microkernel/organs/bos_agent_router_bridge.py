@@ -29,12 +29,12 @@ Tags:
 # 职责: 桥接 MCP BOS Agent Router 服务器，提供 Agent 间消息路由功能及群体网络注册与发现
 
 import json
+import logging
 import os
 import sqlite3
 import time
 import uuid
 from pathlib import Path
-import logging
 
 _log = logging.getLogger(__name__)
 # Use BOS_ROOT environment variable if available, otherwise assume we are in nucleus/Z-Microkernel/organs
@@ -106,7 +106,7 @@ def _ensure_db():
         )
         conn.commit()
         conn.close()
-    except Exception as e:
+    except Exception:
         _log.info("⚠️ [Bridge] Failed to initialize MCP DB at {DB_PATH}: {e}")
 
 
@@ -136,7 +136,7 @@ def agent_receive(target):
 
         conn.commit()
         conn.close()
-    except Exception as e:
+    except Exception:
         _log.info("[Bridge Error] {e}")
 
     return messages
@@ -151,7 +151,7 @@ def agent_ack(msg_id):
         conn.commit()
         conn.close()
         return True
-    except Exception as e:
+    except Exception:
         _log.info("[Bridge Error] {e}")
         return False
 
@@ -180,7 +180,7 @@ def agent_send(source, target, phase, summary, content, constraints=""):
         conn.commit()
         conn.close()
         return msg_id
-    except Exception as e:
+    except Exception:
         _log.info("[Bridge Error] {e}")
         return None
 
@@ -213,7 +213,7 @@ def agent_send_envelope(envelope) -> str:
     except ImportError:
         # 限流器不可用，继续发送
         pass
-    except Exception as e:
+    except Exception:
         # 限流器故障时记录警告但允许发送（fail-open）
         _log.info("⚠️ [Rate Limiter] Error: {e}. Allowing message.")
 
@@ -249,10 +249,10 @@ def agent_send_envelope(envelope) -> str:
         conn.commit()
         conn.close()
         return envelope.id
-    except sqlite3.OperationalError as e:
+    except sqlite3.OperationalError:
         _log.info("⚠️ [Bridge Error] Database locked or unavailable: {e}")
         return None
-    except Exception as e:
+    except Exception:
         _log.info("[Bridge Error] {e}")
         return None
 
@@ -291,7 +291,7 @@ def agent_receive_envelopes(target) -> list:
             cursor.execute("UPDATE messages SET status='read' WHERE id=?", (r[0],))
         conn.commit()
         conn.close()
-    except Exception as e:
+    except Exception:
         _log.info("[Bridge Error] {e}")
     return envelopes
 
@@ -325,7 +325,7 @@ def register_node(node_id, role, node_type="passive"):
         conn.commit()
         conn.close()
         return True
-    except Exception as e:
+    except Exception:
         _log.info("[Registry Error] {e}")
         return False
 
@@ -358,6 +358,6 @@ def get_online_nodes(timeout_seconds=30):
         for r in rows:
             active_nodes.append({"id": r[0], "role": r[1], "type": r[2], "status": r[3]})
         conn.close()
-    except Exception as e:
+    except Exception:
         _log.info("[Registry Error] {e}")
     return active_nodes

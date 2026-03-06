@@ -16,10 +16,12 @@ Tags:
 
 """需求管理器测试"""
 
+import logging
 import sys
 import tempfile
 from pathlib import Path
 from unittest import TestCase
+
 _log = logging.getLogger(__name__)
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))

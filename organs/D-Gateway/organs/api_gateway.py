@@ -1,12 +1,13 @@
 import json
 import logging
+import os
 import re
 import socket
-import os
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
+
 _log = logging.getLogger(__name__)
 
 from aiohttp import web
@@ -14,7 +15,6 @@ from aiohttp import web
 from .auth_models import AuthenticatedUser, AuthenticationError
 from .oauth2_server import OAuth2Server
 from .rate_limiter import RateLimitConfig, RateLimiter
-
 
 # =============================================================================
 # D-Gateway API Gateway
@@ -222,7 +222,7 @@ class APIGateway:
                 description="Soul Handshake for P2P nodes",
             )
         )
-        
+
         self.register_route(
             APIRoute(
                 path="/api/v1/tasks/dispatch",
@@ -472,13 +472,13 @@ class APIGateway:
         auth_header = request.headers.get('Authorization', '')
         if auth_header != f"Bearer {expected_key}":
             return APIResponse.error("Invalid Cluster Key", status_code=401)
-            
+
         try:
             # 在本地实际上应该放入 D-Execution
             # 伪代码：直接模拟执行成功
             payload = request.body
             logger.info(f"📥 Received remote task: {payload.get('intent', 'Unknown')}")
-            
+
             # 返回虚假的成功响应
             return APIResponse.ok({
                 "status": "COMPLETED",
@@ -496,7 +496,7 @@ class APIGateway:
         auth_header = request.headers.get('Authorization', '')
         if auth_header != f"Bearer {expected_key}":
             return APIResponse.error("Invalid Cluster Key", status_code=401)
-            
+
         try:
             # 简化：动态加载 D-Memory 的 fact_graph
             import sys
@@ -504,21 +504,21 @@ class APIGateway:
             memory_path = os.path.join(root, "organs/D-Memory/organs")
             if memory_path not in sys.path:
                 sys.path.insert(0, memory_path)
-                
+
             from fact_graph import FactGraph
             fg = FactGraph()
-            
+
             # 使用查询参数或 body 来做过滤
             entity = request.query_params.get("entity", "")
-            
+
             if entity:
                 results = fg.query_subgraph(entity, max_depth=1)
             else:
                 results = {"nodes": [], "edges": []}
-                
+
             logger.info(f"🧠 [FactGraph Federation] Query from remote for entity: {entity}")
             return APIResponse.ok(results)
-            
+
         except Exception as e:
             return APIResponse.error(str(e), status_code=500)
 
@@ -533,7 +533,7 @@ class APIGateway:
             if kernel_path not in sys.path:
                 sys.path.insert(0, kernel_path)
             from node_registry import Registry
-            
+
             nodes = Registry.get_active_nodes()
             return APIResponse.ok({"nodes": nodes})
         except Exception as e:

@@ -16,8 +16,10 @@ Tags:
 
 """验证 D-Logos 成熟度优化"""
 
+import logging
 import sys
 from pathlib import Path
+
 _log = logging.getLogger(__name__)
 
 # 添加项目根目录

@@ -1,4 +1,5 @@
 import json
+import logging
 import time
 import uuid
 from abc import ABC, abstractmethod
@@ -12,8 +13,6 @@ from typing import Any
 from .alignment_engine import AlignmentEngine
 from .meta_evolve import MetaEvolveEngine
 from .meta_validate import MetaValidateEngine
-import logging
-
 
 """
 ---
@@ -1276,7 +1275,7 @@ class Pipeline:
             _log.info("从检查点恢复: {state.pipeline_id}")
             _log.info("状态: {state.status.value}")
             return state
-        except Exception as e:
+        except Exception:
             _log.info("加载检查点失败: {e}")
             return None
 

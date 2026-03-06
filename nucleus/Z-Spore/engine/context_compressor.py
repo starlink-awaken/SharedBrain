@@ -20,15 +20,10 @@ Summary: '上下文压缩器 (ContextCompressor)：负责将大型全息图谱�
 ---
 """
 import json
-from typing import Any
 import logging
+from typing import Any
 
 _log = logging.getLogger(__name__)
-
-class ContextCompressor:
-    """上下文压缩引擎 - 将全息图谱转化为高密度的智力插管"""
-
-
 
 class ContextCompressor:
     """上下文压缩引擎 - 将全息图谱转化为高密度的智力插管"""
@@ -42,7 +37,7 @@ class ContextCompressor:
             try:
                 with open(graph_path, encoding="utf-8") as f:
                     self.graph = json.load(f)
-            except Exception as e:
+            except Exception:
                 _log.info("⚠️ [Compressor] Failed to load graph: {e}")
                 self.graph = {"nodes": {}, "edges": []}
 

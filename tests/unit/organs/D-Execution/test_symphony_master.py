@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 # --- 🚀 B-OS 环境神经接驳 ---
 BOS_ROOT = Path(os.getcwd())
@@ -59,13 +60,20 @@ class TestSymphonyMaster(unittest.IsolatedAsyncioTestCase):
     async def asyncTearDown(self):
         self.test_dir.cleanup()
 
-    async def test_symphony_master_recruitment(self):
-        """验证在执行 Symphony 时，是否成功招募了 Master 角色"""
+    @patch("nucleus.Z_Microkernel.organs.uri_router.Router.call")
+    async def test_symphony_master_recruitment(self, mock_router_call):
+        """验证在执行 Symphony 时，是否成功招募了 Master 角色并调用了审议接口"""
+        # Mock Master approval
+        mock_router_call.return_value = {"status": "success", "approved": True, "reason": "Looks good"}
+
         vision_id = self.orchestrator.receive_vision("Build AI Kernel")
         await self.orchestrator.execute_symphony(vision_id)
         self.assertEqual(
             self.orchestrator._master_worker, "W-MASTER-001", "Master role should be recruited"
         )
+        # Should be called 4 times (one for each phase)
+        self.assertEqual(mock_router_call.call_count, 4)
+        print("✅ Symphony Master recruited and approval flow verified.")
 
 
 if __name__ == "__main__":

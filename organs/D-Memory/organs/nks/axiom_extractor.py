@@ -1,10 +1,8 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 import re
-
-import sys
-
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path as P
@@ -12,8 +10,6 @@ from pathlib import Path as P
 from base_membrane import BaseMembrane
 
 from .graph_store import CandidateEntity, CandidateRelation
-import logging
-
 
 """
 ---

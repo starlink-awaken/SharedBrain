@@ -7,7 +7,6 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
-
 """
 ---
 Type: Engine Component
@@ -35,8 +34,6 @@ Tags:
 # ─────────────────────────────────────────────────────────────────────────────
 
 _log = logging.getLogger(__name__)
-try:
-
 # ── sys.path bootstrap (mirrors cli_avatar_worker.py pattern) ─────────────────
 try:
     _project_root = os.environ.get("BOS_ROOT")

@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import shutil
 import sqlite3
@@ -6,8 +7,6 @@ import threading
 import time
 import uuid
 from typing import Any
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -34,7 +33,6 @@ Constraint: "[!!] EXECUTION_SANDBOX_STRICT"
 
 _log = logging.getLogger(__name__)
 # 必须继承基础物理沙盒膜
-try:
 
 
 # 必须继承基础物理沙盒膜

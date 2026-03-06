@@ -9,20 +9,15 @@ Summary: "SessionManager handles role possession and context persistence"
 ---
 """
 import json
+import logging
 import os
 import sqlite3
 import uuid
 from typing import Any
 
 from nucleus.interfaces.role import Role
-import logging
 
 _log = logging.getLogger(__name__)
-
-class SessionManager:
-    """
-
-
 
 class SessionManager:
     """

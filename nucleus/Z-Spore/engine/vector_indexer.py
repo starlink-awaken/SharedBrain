@@ -12,19 +12,14 @@ Summary: '向量索引器 (VectorIndexer) v2.0：支持全量 bge-m3 索引与�
 """
 import hashlib
 import json
+import logging
 import math
 import os
 import sqlite3
 
 import requests
-import logging
 
 _log = logging.getLogger(__name__)
-
-class VectorIndexer:
-    def __init__(self, hifi_path: str = "support/docs/full_system.hifi.json"):
-
-
 
 class VectorIndexer:
     def __init__(self, hifi_path: str = "support/docs/full_system.hifi.json"):
@@ -63,7 +58,7 @@ class VectorIndexer:
                 self.ollama_url, json={"model": "bge-m3", "prompt": text}, timeout=10
             )
             return response.json().get("embedding", [])
-        except Exception as e:
+        except Exception:
             _log.info("⚠️ [Indexer] Embedding failed: {e}")
             return []
 

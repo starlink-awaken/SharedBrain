@@ -1,8 +1,7 @@
+import logging
 import re
 
 from base_membrane import BaseMembrane
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -28,11 +27,6 @@ Constraint: "[!!] TELEMETRY_SSOT"
 # 职责: 解析 codexbar CLI 输出，实时更新大模型集群的算力水位。
 
 _log = logging.getLogger(__name__)
-
-class ResourceTelemetry(BaseMembrane):
-    def __init__(self):
-
-
 
 class ResourceTelemetry(BaseMembrane):
     def __init__(self):

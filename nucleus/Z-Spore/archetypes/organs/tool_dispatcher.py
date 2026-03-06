@@ -21,16 +21,11 @@ Constraint: "[!!] DISPATCHER_INTERFACE_ONLY"
 # ⚙️ 工具分发器接口 (Tool Dispatcher Interface)
 # 职责: 负责物理突触工具（Synapses）的精准调用与 EU 计费审计。
 
+import logging
 from abc import ABC, abstractmethod
 from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
-
-class IToolDispatcher(ABC):
-    @abstractmethod
-
-
 
 class IToolDispatcher(ABC):
     @abstractmethod

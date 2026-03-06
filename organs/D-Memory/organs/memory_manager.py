@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import sqlite3
 import sys as _sys
@@ -10,8 +11,6 @@ from pathlib import Path
 from typing import Any
 
 from archetype_loader import ArchetypeLoader, get_archetype_loader
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -47,7 +46,6 @@ Summary: 'MemoryManager: 六层记忆管理系统统一接口（Alpha 阶段实�
 
 _log = logging.getLogger(__name__)
 _sys.path.insert(0, "nucleus/Z-Microkernel/organs")
-try:
 
 
 _sys.path.insert(0, "nucleus/Z-Microkernel/organs")

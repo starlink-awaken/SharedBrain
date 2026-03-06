@@ -1,10 +1,9 @@
+import logging
 import os
 import sys
 from typing import Any
 
 from base_membrane import BaseMembrane
-import logging
-
 
 """
 ---
@@ -20,11 +19,6 @@ Summary: '冲突仲裁器 (ConflictArbitrator)：负责解决多 Agent 协作中
 """
 
 _log = logging.getLogger(__name__)
-
-class ConflictArbitrator(BaseMembrane):
-    """冲突仲裁引擎 - 系统的社会契约与主权决策中心"""
-
-
 
 class ConflictArbitrator(BaseMembrane):
     """冲突仲裁引擎 - 系统的社会契约与主权决策中心"""

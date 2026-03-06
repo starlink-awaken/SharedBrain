@@ -1,12 +1,11 @@
 import ast
 import json
+import logging
 import os
 import shutil
 from collections import OrderedDict
 from pathlib import Path
 from typing import Any
-import logging
-
 
 """
 ---
@@ -24,11 +23,6 @@ Tags:
 
 # structural_merger.py
 _log = logging.getLogger(__name__)
-
-class StructuralMerger:
-    """
-
-
 
 class StructuralMerger:
     """

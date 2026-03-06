@@ -4,7 +4,6 @@ from bayesian_updater import BayesianUpdater
 from crystallization_engine import CrystallizationEngine
 from semantic_matcher import SemanticMatcher
 
-
 """
 ---
 Type: Infrastructure

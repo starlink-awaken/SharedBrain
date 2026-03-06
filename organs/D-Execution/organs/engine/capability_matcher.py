@@ -5,7 +5,6 @@ import re
 import sys
 from typing import Any
 
-
 """
 ---
 Type: Engine Component
@@ -31,7 +30,6 @@ Tags:
 # ─────────────────────────────────────────────────────────────────────────────
 
 _log = logging.getLogger(__name__)
-try:
 
 # ── sys.path bootstrap (mirrors cli_avatar_worker.py pattern) ─────────────────
 try:

@@ -29,6 +29,7 @@ Constraint: "[!!] ADAPTER_SANDBOX_STRICT"
 # 导入基类
 import importlib.util
 import json
+import logging
 import os
 import subprocess
 import threading
@@ -36,12 +37,11 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
 
 def load_module(name: str, path: str):
-    spec = importlib.util.spec_from_file_location(name, path)
+    importlib.util.spec_from_file_location(name, path)
 
 
 

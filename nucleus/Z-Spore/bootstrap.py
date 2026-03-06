@@ -20,15 +20,14 @@ Layer: L3
 # 🚀 B-OS 引导系统 (Bootstrap System)
 # 目的: 实现符号链接的创建、验证和更新，管理系统资产和依赖关系
 
+import logging
 import os
 import sys
 import time
 from pathlib import Path
-import logging
 
 _log = logging.getLogger(__name__)
 # 导入指标系统
-try:
 
 
 # 导入指标系统
@@ -371,7 +370,7 @@ class LinkManager:
         _log.info("  失败:     {self.stats['failed']}")
 
         # 打印缓存统计
-        cache_stats = self.get_cache_stats()
+        self.get_cache_stats()
         _log.info("\n📈 [LinkManager] 缓存统计")
         _log.info("-" * 60)
         _log.info("  缓存大小: {cache_stats['size']} 项")

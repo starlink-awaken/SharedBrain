@@ -1,3 +1,4 @@
-from .provider import IStorageProvider, IRelationalProvider, IKVProvider, IBlobProvider
+from .provider import IBlobProvider, IKVProvider, IRelationalProvider, IStorageProvider
+
 __all__ = ["IStorageProvider", "IRelationalProvider", "IKVProvider", "IBlobProvider"]
 

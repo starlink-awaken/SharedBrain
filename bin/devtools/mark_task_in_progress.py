@@ -1,12 +1,13 @@
 import sys
 
+
 def mark_task(filepath, task_str):
-    with open(filepath, 'r') as f:
+    with open(filepath) as f:
         content = f.read()
-    
+
     # 替换目标任务状态为 [~]
     new_content = content.replace(f"- [ ] Task: {task_str}", f"- [~] Task: {task_str}")
-    
+
     with open(filepath, 'w') as f:
         f.write(new_content)
 

@@ -1,7 +1,7 @@
-from env_resolver import Config
-from primordial_toolkit import Toolkit
 import logging
 
+from env_resolver import Config
+from primordial_toolkit import Toolkit
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -29,11 +29,6 @@ Constraint: "[!!] SEMANTIC_UPGRADE_SSOT"
 # 职责: 语义同化历史资产，强制执行结构化 Frontmatter 细胞膜，确保 SSOT 唯一真值。
 
 _log = logging.getLogger(__name__)
-
-class Phagocyte:
-    def __init__(self, agent_id="@Sage"):
-
-
 
 class Phagocyte:
     def __init__(self, agent_id="@Sage"):

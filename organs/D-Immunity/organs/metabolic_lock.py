@@ -1,6 +1,6 @@
-from base_membrane import BaseMembrane
 import logging
 
+from base_membrane import BaseMembrane
 
 """
 ---
@@ -16,11 +16,6 @@ Summary: '代谢锁 (MetabolicLock)：负责对意图粒子拓扑与能量预算
 """
 
 _log = logging.getLogger(__name__)
-
-class MetabolicLock(BaseMembrane):
-    """代谢锁 - 确保系统调度不进入死循环且不发生能量破产的物理防线"""
-
-
 
 class MetabolicLock(BaseMembrane):
     """代谢锁 - 确保系统调度不进入死循环且不发生能量破产的物理防线"""

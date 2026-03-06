@@ -22,6 +22,7 @@ Tags:
 # =============================================================================
 
 import json
+import logging
 import os
 import sys
 import time
@@ -32,8 +33,6 @@ _log = logging.getLogger(__name__)
 from reflection_engine import RE
 
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
-from reflection_engine import RE
-import logging
 
 _log = logging.getLogger(__name__)
 
@@ -123,7 +122,7 @@ class TaskManager:
         MAX_ARCHIVE = 100
         if len(archived_tasks) > MAX_ARCHIVE:
             # 裁剪掉最旧的 50 个任务
-            pruned = archived_tasks[:-50]
+            archived_tasks[:-50]
             archived_tasks[:] = archived_tasks[-50:]
             _log.info("✂️ [Task Manager] 执行上下文裁剪，移除了 {len(pruned)} 个旧任务记录以释放资源。")
 

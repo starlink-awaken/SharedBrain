@@ -1,6 +1,5 @@
-import os
 import logging
-
+import os
 
 """
 ---
@@ -32,11 +31,6 @@ Compiles multi-dimensional context (Role, Rules, Memory, Project Consensus)
 into a dense, non-redundant payload for spawning external CLIs.
 """
 _log = logging.getLogger(__name__)
-
-class ContextInjector:
-    @staticmethod
-
-
 
 class ContextInjector:
     @staticmethod

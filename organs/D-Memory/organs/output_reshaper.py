@@ -1,4 +1,5 @@
 import concurrent.futures
+import logging
 import os
 import re
 import sys
@@ -10,8 +11,6 @@ from enum import Enum
 from typing import Any
 
 from nucleus.interfaces import IOrgan
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -49,6 +48,7 @@ Tags:
 
 _log = logging.getLogger(__name__)
 if "BOS_ROOT" in os.environ:
+    pass
 
 # Import Interface
 if "BOS_ROOT" in os.environ:

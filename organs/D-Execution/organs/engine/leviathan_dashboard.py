@@ -1,10 +1,9 @@
 import json
+import logging
 import os
 import sqlite3
 import time
 from pathlib import Path
-import logging
-
 
 """
 ---
@@ -92,7 +91,7 @@ class LeviathanDashboard:
                     "SELECT status, count(*) FROM tasks WHERE parent_id = ? GROUP BY status",
                     (v[0],),
                 ).fetchall()
-                stats_str = ", ".join([f"{s[0]}: {s[1]}" for s in task_stats]) or "no tasks"
+                ", ".join([f"{s[0]}: {s[1]}" for s in task_stats]) or "no tasks"
                 _log.info("  🎼 {v[2][:30]:<30} | 状态: {v[1]:<10} | 子任务: [{stats_str}]")
             conn.close()
         except Exception:
@@ -111,7 +110,7 @@ class LeviathanDashboard:
             )
             rows = cursor.fetchall()
             for r in rows:
-                load_bar = "█" * int(min(r[2], 5)) + "░" * int(max(0, 5 - r[2]))
+                "█" * int(min(r[2], 5)) + "░" * int(max(0, 5 - r[2]))
                 _log.info("  ● {r[0]:<18} | 状态: {r[1]:<8} | 负载: [{load_bar}]")
             conn.close()
         except Exception:

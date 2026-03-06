@@ -30,6 +30,7 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 if "BOS_ROOT" in os.environ:
+    pass
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -37,8 +38,9 @@ if "BOS_ROOT" in os.environ:
 else:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
 
-from nucleus.interfaces import IOrgan
 import logging
+
+from nucleus.interfaces import IOrgan
 
 _log = logging.getLogger(__name__)
 
@@ -147,7 +149,7 @@ class RuleInterceptor:
             else:
                 _log.info("  └─ ⚠️ 审计算力异常 ({res['message']})，触发降级放行。")
                 return True
-        except Exception as e:
+        except Exception:
             _log.info("  └─ ⚠️ 审计内部错误 ({e})，降级放行。")
             return True
 

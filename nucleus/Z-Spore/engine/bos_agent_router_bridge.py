@@ -28,11 +28,11 @@ Tags:
 # 职责: 桥接 MCP BOS Agent Router 服务器，提供 Agent 间消息路由功能
 
 import json
+import logging
 import os
 import sqlite3
 import time
 import uuid
-import logging
 
 _log = logging.getLogger(__name__)
 DB_PATH = os.path.expanduser("~/.bos-mcp/messages.db")
@@ -67,7 +67,7 @@ def agent_receive(target):
 
         conn.commit()
         conn.close()
-    except Exception as e:
+    except Exception:
         _log.info("[Bridge Error] {e}")
 
     return messages
@@ -85,7 +85,7 @@ def agent_ack(msg_id):
         conn.commit()
         conn.close()
         return True
-    except Exception as e:
+    except Exception:
         _log.info("[Bridge Error] {e}")
         return False
 
@@ -113,6 +113,6 @@ def agent_send(source, target, phase, summary, content, constraints=""):
         conn.commit()
         conn.close()
         return msg_id
-    except Exception as e:
+    except Exception:
         _log.info("[Bridge Error] {e}")
         return None

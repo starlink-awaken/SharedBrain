@@ -1,3 +1,4 @@
+import logging
 import os
 import sys
 import time
@@ -13,8 +14,6 @@ from model_validator import ModelValidator, ValidationResult
 from output_reshaper import OutputReshaper, ReshapeResult, Strategy
 from snapshot_manager import OptimizedSnapshotManager, SnapshotInfo
 from tool_dispatcher import ToolDispatcher
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝

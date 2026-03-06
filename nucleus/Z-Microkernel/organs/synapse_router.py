@@ -30,7 +30,6 @@ _log = logging.getLogger(__name__)
 import sys
 
 # Import interfaces
-import sys
 import time
 from dataclasses import dataclass, field
 from enum import Enum

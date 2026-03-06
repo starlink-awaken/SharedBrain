@@ -1,6 +1,5 @@
 import os
 import sqlite3
-from io import StringIO
 from unittest.mock import patch
 
 from nucleus.Z_Microkernel.organs.leviathan_dashboard import LeviathanDashboard
@@ -21,7 +20,6 @@ def test_dashboard_render_contains_soul_and_symphony(tmp_path):
             'INSERT INTO sessions (session_id, soul_data) VALUES (\'sess_001\', \'{"identity": {"role_id": "Architect"}}\')'
         )
 
-    import logging
 
     # Mock rendering output
     dash = LeviathanDashboard(root_dir=str(root))

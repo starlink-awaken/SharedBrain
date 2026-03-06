@@ -39,19 +39,14 @@ Usage Example:
     ...     _log.info("Provider is healthy")
 """
 
+import logging
 import time
 import uuid
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
-import logging
 
 _log = logging.getLogger(__name__)
-
-@dataclass
-class LLMResponse:
-
-
 
 @dataclass
 class LLMResponse:

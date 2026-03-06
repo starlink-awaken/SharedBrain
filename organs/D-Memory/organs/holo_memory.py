@@ -1,13 +1,12 @@
 import collections
 import json
+import logging
 import math
 import os
 import sqlite3
 import time
 from dataclasses import dataclass, field
 from typing import Any, NamedTuple
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -33,11 +32,6 @@ Constraint: "[!!] HOLO_MEMORY_DUAL_STORE"
 # 职责: 执行《Holo-Memory Protocol v1.0》的 WM/LTM 分级存储与 GC 遗忘机制。
 
 _log = logging.getLogger(__name__)
-
-class _Tombstone(NamedTuple):
-    key: str
-
-
 
 class _Tombstone(NamedTuple):
     key: str
@@ -430,7 +424,7 @@ class HoloMemory(BaseMembrane):
                     """,
                     (fts_query, limit),
                 ).fetchall()
-            except sqlite3.OperationalError as e:
+            except sqlite3.OperationalError:
                 _log.info("⚠️ [HoloMemory] FTS search error: {e}")
                 return []
 

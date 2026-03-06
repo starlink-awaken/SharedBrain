@@ -20,6 +20,7 @@ Layer: L3
 # 🏥 健康检查系统 (Health Check System)
 # 目的: 提供组件健康状态检查和报告功能，实现系统可观测性
 
+import logging
 import os
 import sqlite3
 import time
@@ -28,14 +29,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
-
-class HealthStatus(Enum):
-    """健康状态枚举"""
-
-
 
 class HealthStatus(Enum):
     """健康状态枚举"""
@@ -420,14 +415,14 @@ def print_health_report(report: HealthReport) -> None:
     _log.info("-" * 80)
 
     for check in report.checks:
-        emoji = status_emoji.get(check.status, "❓")
+        status_emoji.get(check.status, "❓")
         _log.info("\n{emoji} {check.name.upper()}: {check.status.value}")
         _log.info("   消息: {check.message}")
         _log.info("   耗时: {check.duration_ms:.2f} ms")
 
         if check.details:
             _log.info("   详情:")
-            for key, value in check.details.items():
+            for _key, value in check.details.items():
                 if isinstance(value, list):
                     _log.info("     {key}: {', '.join(map(str, value[:3]))}")
                     if len(value) > 3:
@@ -444,3 +439,6 @@ if __name__ == "__main__":
     checker = get_health_checker()
     report = checker.run_all_checks()
     print_health_report(report)
+
+# Backward-compat alias
+get_health_check = get_health_checker

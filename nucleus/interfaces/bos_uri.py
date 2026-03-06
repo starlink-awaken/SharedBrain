@@ -13,17 +13,12 @@ Tags:
 """
 
 # bos_uri.py
+import logging
 import uuid
 
 from pydantic import BaseModel, Field
-import logging
 
 _log = logging.getLogger(__name__)
-
-class BOSUri(BaseModel):
-    """
-
-
 
 class BOSUri(BaseModel):
     """

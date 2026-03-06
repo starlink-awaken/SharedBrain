@@ -15,13 +15,13 @@ Tags:
 """全局错误边界实现"""
 
 import functools
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from threading import local
 from typing import Any, Generic, TypeVar
 
 from .exceptions import ExecutionException, SharedBrainException
-import logging
 
 _log = logging.getLogger(__name__)
 T = TypeVar("T")

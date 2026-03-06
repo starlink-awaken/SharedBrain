@@ -1,10 +1,9 @@
+import logging
 import os
 import re
 from pathlib import Path
 
 from base_membrane import BaseMembrane
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -31,11 +30,6 @@ Summary: '自愈引擎 (ZeroClaw 重构版)：负责自动修复系统中的元�
 # 源自先祖逻辑: MetaSharedBrain/08-infrastructure/03-core/zeroclaw.py
 
 _log = logging.getLogger(__name__)
-
-class SelfHealer(BaseMembrane):
-    def __init__(self):
-
-
 
 class SelfHealer(BaseMembrane):
     def __init__(self):

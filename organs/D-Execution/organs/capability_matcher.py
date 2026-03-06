@@ -1,9 +1,8 @@
 import fnmatch
+import logging
 from typing import Any
 
 from base_membrane import BaseMembrane
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝

@@ -30,6 +30,7 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 if "BOS_ROOT" in os.environ:
+    pass
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -37,8 +38,9 @@ if "BOS_ROOT" in os.environ:
 else:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
 
-from nucleus.interfaces import IOrgan
 import logging
+
+from nucleus.interfaces import IOrgan
 
 _log = logging.getLogger(__name__)
 
@@ -172,7 +174,7 @@ class MetabolicMonitor(IOrgan):
                     if self._stop_flag:
                         break
                     time.sleep(1.0)
-            except Exception as e:
+            except Exception:
                 _log.info("[MetabolicMonitor] Error in monitoring loop: {e}")
                 time.sleep(5)  # Wait a bit before trying again
 

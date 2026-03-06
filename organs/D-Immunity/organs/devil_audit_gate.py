@@ -1,6 +1,5 @@
-from typing import Any
 import logging
-
+from typing import Any
 
 """
 ---
@@ -18,11 +17,6 @@ Tags:
 
 # devil_audit_gate.py
 _log = logging.getLogger(__name__)
-
-class DevilAuditGate:
-    """
-
-
 
 class DevilAuditGate:
     """

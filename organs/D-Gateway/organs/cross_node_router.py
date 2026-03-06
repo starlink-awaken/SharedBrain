@@ -1,9 +1,10 @@
-import os
 import json
 import logging
+import os
+from typing import Any
+
 import httpx
-import uuid
-from typing import Any, Dict, Optional
+
 _log = logging.getLogger(__name__)
 
 
@@ -41,16 +42,16 @@ class CrossNodeRouter:
             except ImportError as e:
                 logger.error(f"Failed to load NodeRegistry: {e}")
 
-    async def dispatch_to_remote(self, task_payload: Dict[str, Any], required_capability: str) -> Optional[Dict[str, Any]]:
+    async def dispatch_to_remote(self, task_payload: dict[str, Any], required_capability: str) -> dict[str, Any] | None:
         """
         寻找具备 required_capability 的活跃远程节点并派发任务
         """
         if not self.registry:
             return None
-            
+
         nodes = self.registry.get_active_nodes()
         target_node = None
-        
+
         for node in nodes:
             try:
                 caps = json.loads(node["capabilities"])
@@ -64,22 +65,22 @@ class CrossNodeRouter:
                     break
             except Exception:
                 continue
-                
+
         if not target_node:
             logger.warning(f"No active node found with capability: {required_capability}")
             return None
-            
+
         ip = target_node["ip"]
         port = target_node["port"]
         url = f"http://{ip}:{port}/api/v1/tasks/dispatch"
-        
+
         logger.info(f"🚀 [CrossNodeRouter] Dispatching task to remote node {target_node['node_id']} via {url}")
-        
+
         # 封装请求并带上本节点的 auth token (这里简化，直接使用 cluster key)
         headers = {
             "Authorization": f"Bearer {os.environ.get('BOS_CLUSTER_KEY', 'DEFAULT_SECRET_KEY')}"
         }
-        
+
         try:
             async with httpx.AsyncClient(timeout=30.0) as client:
                 response = await client.post(url, json=task_payload, headers=headers)
@@ -89,6 +90,6 @@ class CrossNodeRouter:
                     logger.error(f"Remote dispatch failed with {response.status_code}: {response.text}")
         except Exception as e:
             logger.error(f"Error communicating with remote node: {e}")
-            
+
         return None
 

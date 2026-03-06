@@ -1,8 +1,7 @@
 import json
+import logging
 import os
 from pathlib import Path
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -27,11 +26,6 @@ Summary: 'Hifi 图谱查询器：为 Worker 提供无需读取源码即可理解
 """
 
 _log = logging.getLogger(__name__)
-
-class HifiQuery:
-    def __init__(
-
-
 
 class HifiQuery:
     def __init__(

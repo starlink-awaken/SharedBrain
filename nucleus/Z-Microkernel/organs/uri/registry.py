@@ -14,6 +14,7 @@ Tags:
 
 """RouteRegistry - 统一路由注册表"""
 
+import logging
 import re
 from abc import ABC, abstractmethod
 from collections.abc import Callable
@@ -23,14 +24,8 @@ from threading import RLock
 from typing import Optional
 
 from .exceptions import RouteConflictError
-import logging
 
 _log = logging.getLogger(__name__)
-
-@dataclass
-class RouteEntry:
-
-
 
 @dataclass
 class RouteEntry:

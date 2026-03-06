@@ -13,7 +13,7 @@ class EntityNotFoundError(StorageException):
 class TransactionFailedError(StorageException):
     """事务执行失败/回滚异常"""
     pass
-    
+
 class SchemaSyncError(StorageException):
     """结构化数据库 Schema 同步失败异常"""
     pass

@@ -16,11 +16,13 @@ Tags:
 
 """插件系统测试"""
 
+import logging
 import os
 import sys
 import tempfile
 from pathlib import Path
 from unittest import TestCase
+
 _log = logging.getLogger(__name__)
 
 # 设置 PYTHONPATH

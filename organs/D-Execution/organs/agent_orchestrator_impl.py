@@ -1,4 +1,5 @@
 import fnmatch
+import logging
 import pathlib
 import uuid
 from typing import Any
@@ -7,8 +8,6 @@ import yaml
 from agent_orchestrator import AgentOrchestratorInterface
 from base_membrane import BaseMembrane
 from capability_registry import CapabilityRegistry, TaskRequest
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝

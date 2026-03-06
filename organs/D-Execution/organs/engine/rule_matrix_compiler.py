@@ -1,9 +1,8 @@
 import json
+import logging
 import os
 import re
 from pathlib import Path
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -29,11 +28,6 @@ Constraint: "[!!] RULE_MATRIX_COMPILER"
 # 职责: 提取所有宪法与法则文档的元数据，生产动态化规则矩阵。
 
 _log = logging.getLogger(__name__)
-
-class RuleMatrixCompiler:
-    def __init__(self, root_dir=None):
-
-
 
 class RuleMatrixCompiler:
     def __init__(self, root_dir=None):

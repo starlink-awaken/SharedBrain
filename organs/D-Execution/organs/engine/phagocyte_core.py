@@ -1,9 +1,8 @@
+import logging
 import os
 import sys
 
 from energy_ledger import EnergyLedger
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -130,7 +129,7 @@ class PhagocyteCore:
             # 3. 物理落盘 (模拟，真实落盘应由 Executor 处理)
             _log.info("✅ [Phagocyte] 合成成功并已通过免疫审计: {file_path}")
             return True
-        except Exception as e:
+        except Exception:
             _log.info("⚠️ [Phagocyte] 合成异常: {e}")
             return False
 
@@ -148,7 +147,7 @@ class PhagocyteCore:
         if self.digestor:
             intent = f"吞噬并重构单一目标: {file_path}"
             root = self.digestor.ingest(intent)
-            sub_particles = self.digestor.digest(root)
+            self.digestor.digest(root)
 
             _log.info("  ✅ [Phagocyte] 已为 {file_path} 孵化 {len(sub_particles)} 个代谢粒子")
             return root.id

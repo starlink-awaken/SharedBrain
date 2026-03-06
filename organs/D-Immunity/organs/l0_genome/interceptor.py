@@ -5,7 +5,6 @@ from .models import Action, RuleViolation, ValidationResult
 from .rule_engine import RuleEngine
 from .violation_logger import ViolationLogger
 
-
 """
 ---
 Type: Organ

@@ -6,6 +6,7 @@ Version: 1.0.0
 Owner: '@Sisyphus'
 Layer: L4
 Constraint: '[!!] AUTO_ADDED_METADATA'
+import os
 Summary: 'Auto-generated metadata for run_bos.py'
 Tags:
 - auto-metadata

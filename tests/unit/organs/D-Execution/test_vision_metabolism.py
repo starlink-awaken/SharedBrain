@@ -1,5 +1,5 @@
-import pytest
 from organs.D_Execution.organs.intent_particle import IntentParticle, MetabolicStage, VisionParticle
+
 
 def test_vision_particle_creation():
     # Test creating a VISION type particle

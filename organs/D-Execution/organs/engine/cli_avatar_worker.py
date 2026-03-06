@@ -12,7 +12,6 @@ from Z_Microkernel.organs.capability_registry import CapabilityRegistry
 from nucleus.interfaces.synapse import AgentCard as SynapseAgentCard
 from nucleus.interfaces.synapse import ISynapseWorker, MessageEnvelope, Receipt
 
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -41,7 +40,6 @@ Tags:
 """
 
 _log = logging.getLogger(__name__)
-    project_root = os.environ.get("BOS_ROOT")
 
 try:
     project_root = os.environ.get("BOS_ROOT")

@@ -1,9 +1,8 @@
 import json
+import logging
 import subprocess
 
 from base_membrane import BaseMembrane
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -29,11 +28,6 @@ Constraint: "[!!] GITHUB_SYNAPSE_ISOLATION"
 # 职责: 封装 GitHub CLI (gh)，通过 A2A 总线向系统暴露 Git 托管能力。
 
 _log = logging.getLogger(__name__)
-
-class GithubSynapse(BaseMembrane):
-    def __init__(self, binary_path: str = "gh"):
-
-
 
 class GithubSynapse(BaseMembrane):
     def __init__(self, binary_path: str = "gh"):

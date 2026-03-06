@@ -2,10 +2,8 @@ from __future__ import annotations
 
 import contextlib
 import json
+import logging
 import sqlite3
-
-import sys
-
 import sys
 import time
 from collections.abc import Generator
@@ -14,8 +12,6 @@ from pathlib import Path
 from pathlib import Path as P
 
 from base_membrane import BaseMembrane
-import logging
-
 
 """
 ---

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-import sys
-
+import logging
 import sys
 import threading
 import time
@@ -12,8 +11,6 @@ from pathlib import Path as P
 from typing import Any
 
 from base_membrane import BaseMembrane
-import logging
-
 
 """
 ---

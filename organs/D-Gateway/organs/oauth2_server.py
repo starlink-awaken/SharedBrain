@@ -373,6 +373,7 @@ class OAuth2Server:
 
             def _expire():
                 import time
+import logging
 
                 time.sleep(300)  # 5 分钟
                 if code in self._authorization_codes:

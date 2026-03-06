@@ -23,8 +23,10 @@ Tags:
 # =============================================================================
 
 """Module for initializing the metabolic ledger schema."""
+import logging
 import os
 import sqlite3
+
 _log = logging.getLogger(__name__)
 
 

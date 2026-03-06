@@ -1,9 +1,7 @@
 from __future__ import annotations
 
+import logging
 import re
-
-import sys
-
 import sys
 from dataclasses import dataclass, field
 from enum import Enum
@@ -11,8 +9,6 @@ from pathlib import Path
 from pathlib import Path as P
 
 from base_membrane import BaseMembrane
-import logging
-
 
 """
 ---

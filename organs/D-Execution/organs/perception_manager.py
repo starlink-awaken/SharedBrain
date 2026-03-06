@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import sqlite3
 import sys
@@ -7,10 +8,6 @@ from collections.abc import Callable
 from typing import Any
 
 from base_membrane import BaseMembrane
-
-from base_membrane import BaseMembrane
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -180,7 +177,7 @@ class PerceptionManager(BaseMembrane):
                 monitor["observer"].stop()
                 monitor["observer"].join(timeout=5)
                 _log.info("⏸️ [Perception] Stopped watchdog observer: {monitor_id}")
-            except Exception as e:
+            except Exception:
                 _log.info("⚠️ [Perception] Failed to stop observer: {e}")
 
         # 停止监控
@@ -332,7 +329,7 @@ class PerceptionManager(BaseMembrane):
             _log.info("⚠️ [Perception] watchdog not installed, falling back to synchronous monitoring")
             # 回退到同步监控
             return self.monitor_filesystem(path, callback)
-        except Exception as e:
+        except Exception:
             _log.info("❌ [Perception] Async monitoring failed: {e}")
             # 回退到同步监控
             return self.monitor_filesystem(path, callback)
@@ -410,7 +407,7 @@ class PerceptionManager(BaseMembrane):
 
             _log.info("🔍 [Perception] Discovered {len(resources)} {resource_type} resources")
 
-        except Exception as e:
+        except Exception:
             _log.info("❌ [Perception] Resource discovery failed: {e}")
 
         return resources

@@ -1,15 +1,15 @@
 import asyncio
 import json
 import logging
+import os
 import socket
 import threading
 import time
-import os
 from typing import Any
+
 _log = logging.getLogger(__name__)
 
 from .soul_handshake import SoulHandshake
-
 
 """
 ---

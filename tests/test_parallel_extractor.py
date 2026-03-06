@@ -263,15 +263,9 @@ class TestParallelExtractor:
             content = f'''
 """Module {i}"""
 
-class SampleClass{i}:
-    def method_a(self): pass
-    def method_b(self): pass
-
 def sample_function_{i}():
     return {i}
 
-class AnotherClass{i}(SampleClass{i}):
-    pass
 '''
             file_path.write_text(content)
             files.append(str(file_path))

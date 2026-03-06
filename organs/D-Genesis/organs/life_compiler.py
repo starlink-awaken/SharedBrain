@@ -1,7 +1,6 @@
+import logging
 import shutil
 from pathlib import Path
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -35,11 +34,6 @@ Constraint: "[!!] PRIMORDIAL_GENESIS"
 # 升级: 引入蓝图模板机制 (Blueprint-aware)
 
 _log = logging.getLogger(__name__)
-
-class LifeCompiler:
-    def __init__(self, workspace_root, agent_id="@Sage"):
-
-
 
 class LifeCompiler:
     def __init__(self, workspace_root, agent_id="@Sage"):

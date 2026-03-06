@@ -1,9 +1,8 @@
+import logging
 import sqlite3
 
 from base_membrane import BaseMembrane
 from env_resolver import Config
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -28,11 +27,6 @@ Constraint: "[!!] METABOLIC_CORE"
 """
 
 _log = logging.getLogger(__name__)
-
-class EnergyLedger(BaseMembrane):
-    def __init__(self):
-
-
 
 class EnergyLedger(BaseMembrane):
     def __init__(self):

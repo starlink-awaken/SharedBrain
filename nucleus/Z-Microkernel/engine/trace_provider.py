@@ -13,19 +13,14 @@ Tags:
 """
 
 # trace_provider.py
+import logging
 import os
 import threading
 import time
 
 from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
-import logging
 
 _log = logging.getLogger(__name__)
-
-class TraceProvider:
-    """
-
-
 
 class TraceProvider:
     """

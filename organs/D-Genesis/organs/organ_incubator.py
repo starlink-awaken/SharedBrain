@@ -1,9 +1,8 @@
+import logging
 import os
 import sys
 
 from os_proxy.syscall_gateway import SyscallGateway
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝

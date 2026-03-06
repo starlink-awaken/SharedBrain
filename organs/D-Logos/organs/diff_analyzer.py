@@ -1,9 +1,8 @@
 import json
+import logging
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-import logging
-
 
 #!/usr/bin/env python3
 """
@@ -29,11 +28,6 @@ Tags:
 """
 
 _log = logging.getLogger(__name__)
-
-class DiffType(Enum):
-    """差异类型"""
-
-
 
 class DiffType(Enum):
     """差异类型"""

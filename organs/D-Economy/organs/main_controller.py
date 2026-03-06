@@ -2,6 +2,7 @@ import sys, os
 from pathlib import Path
 from base_membrane import BaseMembrane
 from env_resolver import Config
+import logging
 _log = logging.getLogger(__name__)
 
 

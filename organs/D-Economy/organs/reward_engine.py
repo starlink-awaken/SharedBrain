@@ -1,9 +1,11 @@
+import logging
 import sqlite3
+
 _log = logging.getLogger(__name__)
+
 
 from base_membrane import BaseMembrane
 from metabolic_models import Experience
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝

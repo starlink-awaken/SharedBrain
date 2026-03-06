@@ -1,0 +1,56 @@
+import os
+import shutil
+import unittest
+from pathlib import Path
+
+from organs.D_Memory.organs.fact_graph import Graph
+
+
+class TestFactGraphComms(unittest.TestCase):
+    def setUp(self):
+        self.test_root = Path("tmp_graph_comms").absolute()
+        if self.test_root.exists():
+            shutil.rmtree(self.test_root)
+        self.test_root.mkdir()
+        os.environ["BOS_ROOT"] = str(self.test_root)
+        # Ensure new DB for test
+        Graph.db_path = str(self.test_root / "fact_graph.db")
+        Graph._init_db()
+
+    def tearDown(self):
+        if self.test_root.exists():
+            shutil.rmtree(self.test_root)
+
+    def test_async_communication_contract(self):
+        """验证 Worker 是否能通过图谱记录产物、经验和错误"""
+        task_id = "TASK-001"
+        worker_id = "W-CODER-01"
+
+        # 1. 记录产物
+        art_id = Graph.record_artifact(task_id, "main.py", "print('hello')", worker_id)
+        self.assertTrue(art_id.startswith("ART-"))
+
+        # 验证关联
+        res = Graph.query(sub=task_id, pred="produces", obj=art_id)
+        self.assertEqual(len(res), 1)
+
+        # 2. 记录经验
+        exp_id = Graph.record_experience(worker_id, task_id, "Learned to use subprocess", ["success", "optimization"])
+        self.assertTrue(exp_id.startswith("EXP-"))
+
+        # 验证关联
+        res_exp = Graph.query(sub=worker_id, pred="learned", obj=exp_id)
+        self.assertEqual(len(res_exp), 1)
+
+        # 3. 记录错误
+        err_id = Graph.record_error(task_id, "Connection Timeout", worker_id)
+        self.assertTrue(err_id.startswith("ERR-"))
+
+        # 验证关联
+        res_err = Graph.query(sub=task_id, pred="failed_with", obj=err_id)
+        self.assertEqual(len(res_err), 1)
+
+        print("✅ FactGraph async communication contract verified.")
+
+if __name__ == "__main__":
+    unittest.main()

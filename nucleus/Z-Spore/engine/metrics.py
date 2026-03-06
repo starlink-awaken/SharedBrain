@@ -20,18 +20,13 @@ Layer: L3
 # 📊 指标收集系统 (Metrics Collection System)
 # 目的: 提供计数器、仪表和直方图等指标类型，用于系统监控和可观测性
 
+import logging
 import threading
 import time
 from dataclasses import dataclass, field
 from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
-
-@dataclass
-class MetricSnapshot:
-
-
 
 @dataclass
 class MetricSnapshot:
@@ -315,7 +310,7 @@ def print_metrics() -> None:
         # 打印直方图详情
         metric = _global_registry.get_by_name(snapshot.name)
         if isinstance(metric, Histogram):
-            stats = metric.get_stats()
+            metric.get_stats()
             _log.info("  统计:")
             _log.info("    总数: {stats['count']}")
             _log.info("    总和: {stats['sum']:.4f}")

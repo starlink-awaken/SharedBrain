@@ -1,11 +1,10 @@
+import logging
 import os
 import sys
 import time
 from pathlib import Path
 
 from nucleus.interfaces.swarm import CrystalProposal, WorkerBundle
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -39,7 +38,6 @@ Tags:
 """
 
 _log = logging.getLogger(__name__)
-try:
 
 # ── sys.path injection ────────────────────────────────────────────────────────
 try:

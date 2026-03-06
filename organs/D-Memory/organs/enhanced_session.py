@@ -1,3 +1,4 @@
+import logging
 import sys
 import uuid
 from dataclasses import dataclass, field
@@ -5,8 +6,6 @@ from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
 from typing import Any, Protocol
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝

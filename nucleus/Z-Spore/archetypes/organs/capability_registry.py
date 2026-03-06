@@ -24,6 +24,7 @@ Constraint: "[!!] DYNAMIC_CAPABILITY_MESH"
 import collections
 import fnmatch
 import json
+import logging
 import os
 import sqlite3
 import threading
@@ -32,11 +33,9 @@ import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
 # 必须继承基础物理沙盒膜
-try:
 
 
 # 必须继承基础物理沙盒膜

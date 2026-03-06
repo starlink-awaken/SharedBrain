@@ -1,9 +1,8 @@
+import logging
 import os
 import sys
 
 from agent_daemon_base import AgentDaemonBase
-import logging
-
 
 """
 ---
@@ -30,7 +29,7 @@ Tags:
 
 _log = logging.getLogger(__name__)
 def _auto_ignite():
-    root = os.environ.get("BOS_ROOT", os.getcwd())
+    os.environ.get("BOS_ROOT", os.getcwd())
 
 
 def _auto_ignite():

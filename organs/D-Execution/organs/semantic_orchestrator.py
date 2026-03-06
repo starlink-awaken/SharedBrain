@@ -6,7 +6,6 @@ import time
 import uuid
 from typing import Any
 
-
 """
 ---
 Type: Organ
@@ -146,6 +145,7 @@ _DEFAULT_DB_PATH = "organs/D-Execution/data/tasks.db"
 
 
 from organs.D_Execution.organs.intent_particle import IntentParticle, MetabolicStage
+
 
 class SemanticOrchestrator(BaseMembrane):
     """
@@ -348,7 +348,7 @@ class SemanticOrchestrator(BaseMembrane):
                 cap = particle.required_capabilities[0] if particle.required_capabilities else "*"
                 if hasattr(self._matcher, "match_from_registry"):
                     match = self._matcher.match_from_registry(cap)
-            
+
             if match:
                 particle.assigned_role = getattr(match, "role_id", str(match))
                 particle.stage = MetabolicStage.ABSORBED
@@ -358,7 +358,7 @@ class SemanticOrchestrator(BaseMembrane):
                 particle.assigned_role = virtual_role_id
                 particle.stage = MetabolicStage.ABSORBED
                 logger.info(f"[SemanticOrchestrator] Differentiated virtual role: {virtual_role_id}")
-        
+
         return particle
 
     def decompose_vision_compat(self, vision_id: str) -> list[dict[str, Any]]:

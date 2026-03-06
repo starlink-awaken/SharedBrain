@@ -1,11 +1,10 @@
 import ast
+import logging
 import os
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Any
-import logging
-
 
 #!/usr/bin/env python3
 """
@@ -45,11 +44,6 @@ Usage:
 """
 
 _log = logging.getLogger(__name__)
-
-@dataclass
-class ParsedEntity:
-
-
 
 @dataclass
 class ParsedEntity:
@@ -165,7 +159,7 @@ class DocGenerator:
                     try:
                         module = self.parse_file(file_path)
                         modules.append(module)
-                    except Exception as e:
+                    except Exception:
                         # 跳过无法解析的文件
                         _log.info("Warning: Failed to parse {file_path}: {e}")
                         continue

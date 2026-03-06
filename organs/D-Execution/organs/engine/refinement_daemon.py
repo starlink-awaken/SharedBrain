@@ -1,11 +1,10 @@
+import logging
 import os
 import re
 import sys
 from pathlib import Path
 
 from archetype_distiller import Distiller
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝

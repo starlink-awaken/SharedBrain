@@ -6,7 +6,7 @@ def test_session_possession():
     soul_data = {
         "identity": {"name": "Architect", "role_id": "role_arch_001"},
         "characteristics": {"personality": "Strict", "dynamic_traits": {}},
-        "capabilities": ["design"],
+        "capabilities": ["design"]
     }
 
     session_id = manager.create_session(soul_data)
@@ -20,9 +20,7 @@ def test_session_possession():
     updated_role = manager.get_current_role(session_id)
     assert updated_role.soul.characteristics["dynamic_traits"]["focus"] == 0.8
 
-
 def test_session_serialization(tmp_path):
-    # Test that sessions can be persisted to disk (for daemon reboot recovery)
     storage_file = tmp_path / "sessions.db"
     manager = SessionManager(storage_path=str(storage_file))
 

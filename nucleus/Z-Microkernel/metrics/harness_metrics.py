@@ -28,14 +28,13 @@ Tags:
 # 目的: 提供Prometheus格式的系统指标收集，支持延迟、计数器和仪表盘
 
 import functools
+import logging
 import time
 from collections.abc import Callable
 from typing import TypeVar
-import logging
 
 _log = logging.getLogger(__name__)
 # 尝试导入 prometheus_client，如果失败则使用模拟对象
-try:
 
 
 # 尝试导入 prometheus_client，如果失败则使用模拟对象

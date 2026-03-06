@@ -21,6 +21,7 @@ Constraint: "[!!] IMMUNITY_AUDIT_HOOK"
 # 🛡️ 免疫守卫 (Immunity Guard)
 # 职责: 执行《免疫层沙盒防线与异常调度协议 v1.0》的底层拦截与惩罚机制。
 
+import logging
 import os
 import shutil
 import sqlite3
@@ -28,11 +29,9 @@ import sys
 import time
 import uuid
 from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
 # 必须继承基础物理沙盒膜
-try:
 
 
 # 必须继承基础物理沙盒膜
@@ -244,7 +243,7 @@ class ImmunityGuard(BaseMembrane):
             spec.loader.exec_module(el_module)
             ledger = el_module.EnergyLedger()
             ledger.deduct_eu(agent_id, f"PENALTY:{operation}", ref_id=f"AM:{amount}")
-        except Exception as e:
+        except Exception:
             _log.info("[!] ImmunityGuard failed to deduct EU penalty: {e}")
 
     def quarantine_organ(self, organ_path: str, reason: str) -> bool:

@@ -1,13 +1,12 @@
 import ast
 import importlib.util
 import json
+import logging
 import os
 import sys
 from pathlib import Path
 
 import yaml
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -34,7 +33,7 @@ Summary: '语法审计器 - 对Python、JSON、YAML进行静态语法分析，�
 _log = logging.getLogger(__name__)
 
 def _load_base_membrane():
-    root = os.environ.get("BOS_ROOT", os.getcwd())
+    os.environ.get("BOS_ROOT", os.getcwd())
 
 
 

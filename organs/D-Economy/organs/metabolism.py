@@ -1,10 +1,10 @@
 import logging
 import threading
 import time
+
 _log = logging.getLogger(__name__)
 
 import psutil
-
 
 """
 ---

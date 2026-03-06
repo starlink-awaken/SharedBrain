@@ -1,4 +1,7 @@
 from __future__ import annotations
+
+import logging
+
 _log = logging.getLogger(__name__)
 
 import os
@@ -8,7 +11,6 @@ from dataclasses import dataclass
 from typing import Any
 
 from rbac import Decision, is_allowed
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝

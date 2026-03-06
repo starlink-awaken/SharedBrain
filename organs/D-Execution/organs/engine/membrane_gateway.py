@@ -1,7 +1,6 @@
+import logging
 import os
 import sys
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -27,11 +26,6 @@ Constraint: "[!!] OMNI_BUS_ENFORCER"
 # 职责: 物理实现“Omni-Bus”协议，提供基于 bos:// URI 的路由、法律审计、代谢扣费与异步信号广播。
 
 _log = logging.getLogger(__name__)
-
-class MembraneGateway:
-    def __init__(self):
-
-
 
 class MembraneGateway:
     def __init__(self):

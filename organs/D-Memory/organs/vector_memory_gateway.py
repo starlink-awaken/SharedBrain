@@ -5,7 +5,6 @@ import os
 import time
 import uuid
 
-
 """
 ---
 Type: Organ
@@ -26,7 +25,6 @@ Upgrades the cryptographic gateway to use LanceDB for semantic RAG retrieval,
 powered by a lightweight local sentence-transformer.
 """
 _log = logging.getLogger(__name__)
-    import lancedb
 
 try:
     import lancedb

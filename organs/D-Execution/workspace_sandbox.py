@@ -1,5 +1,8 @@
+from __future__ import annotations
+
 import hashlib
 import json
+import logging
 import os
 import shutil
 import time
@@ -7,6 +10,7 @@ import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+
 _log = logging.getLogger(__name__)
 
 
@@ -206,7 +210,7 @@ class WorkspaceSandbox:
 
     # ── 核心接口 ─────────────────────────────────────────────────
 
-    def enter(self) -> "WorkspaceSandbox":
+    def enter(self) -> WorkspaceSandbox:
         """
         创建私有工作空间（Copy-on-Write）。
         - 可写文件：复制到私有空间
@@ -427,7 +431,7 @@ class WorkspaceSandbox:
 
     # ── 上下文管理器 ─────────────────────────────────────────────
 
-    def __enter__(self) -> "WorkspaceSandbox":
+    def __enter__(self) -> WorkspaceSandbox:
         return self.enter()
 
     def __exit__(self, exc_type, exc_val, exc_tb) -> None:

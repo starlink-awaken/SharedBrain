@@ -1,8 +1,10 @@
+import logging
 import time
+
 _log = logging.getLogger(__name__)
 
-from pydantic import BaseModel, Field
 
+from pydantic import BaseModel, Field
 
 # =============================================================================
 # 0. 形式化摘要 ≝

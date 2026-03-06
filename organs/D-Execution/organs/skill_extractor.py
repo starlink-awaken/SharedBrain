@@ -1,9 +1,8 @@
+import logging
 import time
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-import logging
-
 
 """
 ---
@@ -21,11 +20,6 @@ Tags:
 
 # skill_extractor.py
 _log = logging.getLogger(__name__)
-
-class SkillExtractor(BaseMembrane):
-    """
-
-
 
 class SkillExtractor(BaseMembrane):
     """

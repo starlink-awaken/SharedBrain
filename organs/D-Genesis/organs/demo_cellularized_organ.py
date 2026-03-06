@@ -1,7 +1,6 @@
+import logging
 import os
 import sys
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -26,7 +25,6 @@ Layer: L4
 
 # 接入微内核底座
 _log = logging.getLogger(__name__)
-try:
     # 尝试直接导入
 
 

@@ -43,8 +43,6 @@ URI 统一解析器模块
 """
 
 from .compatibility import (
-
-_log = logging.getLogger(__name__)
     COMPATIBILITY_CONFIG,
     LegacyRouterAdapter,
     UnifiedURIRouter,
@@ -53,8 +51,6 @@ _log = logging.getLogger(__name__)
     reset_router,
 )
 from .exceptions import (
-
-_log = logging.getLogger(__name__)
     RouteConflictError,
     RouteNotFoundError,
     URIException,
@@ -67,6 +63,7 @@ from .registry import Conflict, IRouteRegistry, RouteEntry, RouteRegistry, Targe
 from .validator import SchemaValidator
 
 _log = logging.getLogger(__name__)
+
 
 __all__ = [
     # Parser

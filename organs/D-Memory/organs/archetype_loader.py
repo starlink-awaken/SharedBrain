@@ -1,12 +1,11 @@
 import collections
+import logging
 import os
 import re
 from pathlib import Path
 from typing import Any
 
 import yaml
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝

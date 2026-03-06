@@ -1,11 +1,10 @@
+import logging
 import os
 import time
 from pathlib import Path
 
 from base_membrane import BaseMembrane
 from cognitive_gateway import Gateway
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -32,11 +31,6 @@ Summary: '知识提纯器 (重构版)：利用大模型将原始任务日志与�
 # 源自先祖逻辑: MetaSharedBrain/07-memory/05-knowledge/knowledge_distiller.py
 
 _log = logging.getLogger(__name__)
-
-class KnowledgeDistiller(BaseMembrane):
-    def __init__(self):
-
-
 
 class KnowledgeDistiller(BaseMembrane):
     def __init__(self):

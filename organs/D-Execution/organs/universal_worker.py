@@ -1,3 +1,4 @@
+import logging
 import os
 import sys
 import threading
@@ -6,10 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-
 from agent_daemon_base import AgentDaemonBase
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -38,6 +36,7 @@ Constraint: "[!!] CONFIGURATION_DRIVEN"
 _log = logging.getLogger(__name__)
 # 自动挂载微内核路径
 def _auto_ignite():
+    pass
 
 
 # 自动挂载微内核路径
@@ -269,7 +268,7 @@ if __name__ == "__main__":
         _log.info("{'=' * 60}")
         _log.info("Total Workers: {status['total_workers']}")
         print()
-        for w in status["workers"]:
+        for _w in status["workers"]:
             _log.info("  {w['id']}")
             _log.info("    Persona: {w['persona']}")
             _log.info("    Running: {w['running']}")

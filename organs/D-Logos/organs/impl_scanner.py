@@ -1,9 +1,8 @@
 import ast
 import json
+import logging
 from dataclasses import dataclass, field
 from pathlib import Path
-import logging
-
 
 #!/usr/bin/env python3
 """
@@ -32,11 +31,6 @@ Tags:
 """
 
 _log = logging.getLogger(__name__)
-
-@dataclass
-class CodeEntity:
-
-
 
 @dataclass
 class CodeEntity:
@@ -182,7 +176,7 @@ class ImplementationScanner:
         try:
             content = file_path.read_text(encoding="utf-8")
             tree = ast.parse(content, filename=str(file_path))
-        except Exception as e:
+        except Exception:
             _log.info("  ⚠️  解析失败：{file_path} - {e}")
             return entities
 

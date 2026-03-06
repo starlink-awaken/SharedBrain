@@ -1,9 +1,8 @@
+import logging
 import os
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-import logging
-
 
 """
 ---
@@ -19,11 +18,6 @@ Summary: '原型提取器 (ArchetypeExtractor)：负责从多元执行逻辑中�
 """
 
 _log = logging.getLogger(__name__)
-
-class ArchetypeExtractor(BaseMembrane):
-    """原型提取引擎 - 系统的自我抽象与基因沉淀中心"""
-
-
 
 class ArchetypeExtractor(BaseMembrane):
     """原型提取引擎 - 系统的自我抽象与基因沉淀中心"""
@@ -132,7 +126,7 @@ class ArchetypeExtractor(BaseMembrane):
                 f.write(archetype_code)
             _log.info("✅ [Genesis] 新基因原型已入库: {target_path}")
             return True
-        except Exception as e:
+        except Exception:
             _log.info("❌ [Genesis] 基因入库失败: {e}")
             return False
 

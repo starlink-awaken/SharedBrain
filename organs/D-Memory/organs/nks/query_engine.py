@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import sqlite3
 import sys
 import time
@@ -9,10 +10,7 @@ from pathlib import Path as P
 from typing import Any
 
 from base_membrane import BaseMembrane
-
 from graph_store import Entity, GraphStore, Relation
-import logging
-
 
 """
 ---
@@ -30,7 +28,6 @@ Tags:
 ---
 """
 _log = logging.getLogger(__name__)
-    0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
 
 sys.path.insert(
     0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")

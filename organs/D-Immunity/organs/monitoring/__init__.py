@@ -4,7 +4,6 @@ from .alert_manager import AlertManager
 from .metrics_collector import MetricsCollector
 from .report_generator import ReportGenerator
 
-
 """
 ---
 Type: Organ
@@ -25,10 +24,6 @@ B-OS 监控指标系统
 """
 
 _log = logging.getLogger(__name__)
-    "MetricsCollector",
 
 __all__ = [
-    "MetricsCollector",
-    "AlertManager",
-    "ReportGenerator",
 ]

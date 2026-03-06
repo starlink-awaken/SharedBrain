@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import os
 import sys
 from collections import deque
@@ -8,8 +9,6 @@ from pathlib import Path
 from pathlib import Path as P
 
 from base_membrane import BaseMembrane
-import logging
-
 
 """
 ---
@@ -27,7 +26,6 @@ Tags:
 ---
 """
 _log = logging.getLogger(__name__)
-sys.path.insert(
 
 # Inject nucleus paths
 sys.path.insert(

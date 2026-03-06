@@ -1,7 +1,9 @@
-from base_membrane import BaseMembrane
-from intent_particle import IntentParticle, MetabolicStage
+from __future__ import annotations
+
 import logging
 
+from base_membrane import BaseMembrane
+from intent_particle import IntentParticle, MetabolicStage
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -26,11 +28,6 @@ Summary: '代谢监控器 (MetabolicMonitor)：负责追踪意图粒子的生命
 """
 
 _log = logging.getLogger(__name__)
-
-class MetabolicMonitor(BaseMembrane):
-    """代谢监控器 - 系统的生命体征监控与结算中心"""
-
-
 
 class MetabolicMonitor(BaseMembrane):
     """代谢监控器 - 系统的生命体征监控与结算中心"""
@@ -76,7 +73,7 @@ class MetabolicMonitor(BaseMembrane):
                 )
 
             return True
-        except Exception as e:
+        except Exception:
             _log.info("⚠️ [MetabolicMonitor] Settlement failed for {particle.id}: {e}")
             return False
 

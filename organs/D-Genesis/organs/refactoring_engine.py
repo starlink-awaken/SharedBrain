@@ -2,7 +2,6 @@ from typing import Any
 
 from jinja2 import Template
 
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -25,11 +24,9 @@ Summary: '重构引擎 (RefactoringEngine)：负责将遗留资产映射为当�
 ---
 """
 
+import logging
+
 _log = logging.getLogger(__name__)
-class RefactoringEngine:
-    """重构引擎 - 基因重组与架构对齐中心"""
-
-
 class RefactoringEngine:
     """重构引擎 - 基因重组与架构对齐中心"""
 
@@ -57,7 +54,6 @@ Summary: '{{ summary }}'
 ---
 \"\"\"
 from base_membrane import BaseMembrane
-import logging
 
 _log = logging.getLogger(__name__)
 

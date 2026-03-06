@@ -22,6 +22,7 @@ Constraint: "[!!] HRAM_THREE_LAYER_MAPPING"
 # 职责: 执行 HRAM v2.0 协议，实现 [Synapse -> Provider -> Model] 三层映射与动态套利。
 
 import json
+import logging
 import os
 import sqlite3
 import time
@@ -29,14 +30,8 @@ from dataclasses import dataclass
 from typing import Any
 
 from base_membrane import BaseMembrane
-import logging
 
 _log = logging.getLogger(__name__)
-
-@dataclass
-class LLMNode:
-
-
 
 @dataclass
 class LLMNode:

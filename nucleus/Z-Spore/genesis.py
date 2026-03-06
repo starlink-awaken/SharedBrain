@@ -21,6 +21,7 @@ Layer: L4
 # 目的: 实现角色-Worker 解耦系统的启动和初始化，配置角色、Worker、权限和记忆
 
 import json
+import logging
 import os
 import sys
 from datetime import datetime
@@ -51,6 +52,7 @@ sys.path.append(
 )
 
 # Import System Components
+
 from binding_strategies import LongTermBinding
 from message_broker import MessageBroker
 from permission_checker import RolePermissionManager
@@ -60,7 +62,6 @@ from role_permissions import Action, RolePolicy
 from role_worker_mapper import RoleWorkerMapper
 from worker_abstraction import WorkerAbstract, WorkerStatus, WorkerType
 from worker_registry import WorkerRegistry
-import logging
 
 _log = logging.getLogger(__name__)
 
@@ -194,12 +195,12 @@ def bootstrap_myself():
     try:
         session_id = mapper.assume_role(my_role_id, context={"task": "self_verification"})
         _log.info("🎉 SUCCESS! Session Established: {session_id}")
-    except Exception as e:
+    except Exception:
         _log.info("❌ Failed to assume role: {e}")
         return
 
     # 7. Verify State
-    role = role_mgr.get_role(my_role_id)
+    role_mgr.get_role(my_role_id)
     _log.info("\n--- 👤 My Status ---")
     _log.info("Name: {role.name}")
     _log.info("Status: {role.state.status.upper()}")
@@ -212,12 +213,12 @@ def bootstrap_myself():
     _log.info("Working Memory Items: {len(context.working_memory)}")
     _log.info("Episodic Memory Items: {len(context.recent_episodic)}")
     if context.recent_episodic:
-        latest = context.recent_episodic[0]
+        context.recent_episodic[0]
         _log.info("Latest Episode: {latest.content}")
 
     # 9. Verify Permissions
     _log.info("\n--- 🛡️ My Capabilities ---")
-    can_write_code = perm_mgr.check_permission(my_role_id, "write", "filesystem:/src")
+    perm_mgr.check_permission(my_role_id, "write", "filesystem:/src")
     _log.info("Can write code? {'YES' if can_write_code else 'NO'}")
 
     # 10. Release (Sleep)

@@ -32,7 +32,6 @@ _log = logging.getLogger(__name__)
 import sys
 
 # Import interfaces
-import sys
 import time
 import uuid
 from dataclasses import dataclass, field

@@ -1,7 +1,11 @@
 import logging
 
 from .models import (
-
+    AgentCapability,
+    AgentProfile,
+    MatchResult,
+    TaskRequirement,
+)
 
 """
 ---
@@ -24,12 +28,6 @@ Symphony Protocol Agent 匹配器
 """
 
 _log = logging.getLogger(__name__)
-    AgentCapability,
-    AgentProfile,
-    MatchResult,
-    TaskRequirement,
-)
-
 logger = logging.getLogger(__name__)
 
 

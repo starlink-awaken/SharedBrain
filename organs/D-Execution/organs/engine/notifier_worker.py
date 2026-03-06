@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import sys
 import urllib.error
@@ -8,8 +9,6 @@ from typing import Any
 from agent_daemon_base import AgentDaemonBase
 from synapse import AgentCard as SynapseAgentCard
 from synapse import ISynapseWorker, MessageEnvelope, Receipt
-import logging
-
 
 """
 ---

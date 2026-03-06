@@ -13,19 +13,14 @@ Tags:
 """
 
 # distributed_discovery.py
+import logging
 import os
 import socket
 import time
 
 from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
-import logging
 
 _log = logging.getLogger(__name__)
-
-class DistributedDiscovery:
-    """
-
-
 
 class DistributedDiscovery:
     """

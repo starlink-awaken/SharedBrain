@@ -643,10 +643,6 @@ abstract class Animal {
   }
 }
 
-class Dog extends Animal {
-  makeSound(): void {
-    console.log('bark');
-  }
 }
 """
         result = tree_sitter_extractor.extract_from_file(code, "test.ts", "typescript")

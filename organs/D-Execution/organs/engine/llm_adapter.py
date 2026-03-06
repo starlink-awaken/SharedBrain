@@ -1,9 +1,8 @@
 import json
+import logging
 import os
 import urllib.error
 import urllib.request
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝

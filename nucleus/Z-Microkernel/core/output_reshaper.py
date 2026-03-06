@@ -21,6 +21,7 @@ Tags:
 # Purpose: Intelligent compression and truncation of long outputs, optimizing token usage
 
 import concurrent.futures
+import logging
 import os
 import re
 import sys
@@ -33,6 +34,7 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 if "BOS_ROOT" in os.environ:
+    pass
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -41,7 +43,6 @@ else:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
 
 from nucleus.interfaces import IOrgan
-import logging
 
 _log = logging.getLogger(__name__)
 

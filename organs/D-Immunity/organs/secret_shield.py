@@ -1,10 +1,9 @@
+import logging
 import os
 from pathlib import Path
 
 from base_membrane import BaseMembrane
 from cryptography.fernet import Fernet
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -31,11 +30,6 @@ Summary: '机密护盾 (重构版)：使用 Fernet 对系统敏感数据（如 A
 # 源自先祖逻辑: MetaSharedBrain/08-infrastructure/03-core/Security/encryption.py
 
 _log = logging.getLogger(__name__)
-
-class SecretShield(BaseMembrane):
-    def __init__(self, key_path: str = ".secret_key"):
-
-
 
 class SecretShield(BaseMembrane):
     def __init__(self, key_path: str = ".secret_key"):

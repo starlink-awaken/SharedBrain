@@ -1,9 +1,11 @@
 from __future__ import annotations
+
+import logging
+
 _log = logging.getLogger(__name__)
 
 from collections.abc import Iterable, Mapping, MutableMapping
 from dataclasses import dataclass
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝

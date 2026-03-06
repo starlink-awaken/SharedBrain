@@ -1,9 +1,8 @@
 import json
+import logging
 import os
 
 import numpy as np
-import logging
-
 
 """
 ---
@@ -20,11 +19,6 @@ Tags:
 """
 
 _log = logging.getLogger(__name__)
-
-class SemanticIndex:
-    def __init__(self, registry_path=None):
-
-
 
 class SemanticIndex:
     def __init__(self, registry_path=None):

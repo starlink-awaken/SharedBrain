@@ -23,20 +23,15 @@ Membrane 数据模型定义
 - Operation: 操作定义
 """
 
+import logging
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from typing import Any
 
 import yaml
-import logging
 
 _log = logging.getLogger(__name__)
-
-class ConstraintType(Enum):
-    """约束类型"""
-
-
 
 class ConstraintType(Enum):
     """约束类型"""

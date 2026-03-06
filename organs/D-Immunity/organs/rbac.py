@@ -1,9 +1,8 @@
 from __future__ import annotations
 
+import logging
 from collections.abc import Iterable, Mapping, MutableMapping
 from dataclasses import dataclass
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝

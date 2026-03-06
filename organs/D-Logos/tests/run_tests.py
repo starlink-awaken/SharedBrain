@@ -16,9 +16,11 @@ Tags:
 
 """D-Logos 测试运行器"""
 
+import logging
 import sys
 import unittest
 from pathlib import Path
+
 _log = logging.getLogger(__name__)
 
 # 添加项目根目录到路径

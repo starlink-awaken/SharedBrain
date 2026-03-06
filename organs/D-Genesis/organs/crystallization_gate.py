@@ -42,7 +42,6 @@ Tags:
 """
 
 _log = logging.getLogger(__name__)
-try:
 
 # ── sys.path injection ────────────────────────────────────────────────────────
 try:

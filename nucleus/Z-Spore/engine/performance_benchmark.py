@@ -32,11 +32,6 @@ _log = logging.getLogger(__name__)
 
 @dataclass
 class BenchmarkResult:
-
-
-
-@dataclass
-class BenchmarkResult:
     """基准测试结果"""
 
     name: str

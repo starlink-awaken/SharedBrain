@@ -13,19 +13,14 @@ Tags:
 """
 
 # workspace_manager.py
+import logging
 import os
 import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
-
-class WorkspaceManager:
-    """
-
-
 
 class WorkspaceManager:
     """
@@ -112,7 +107,7 @@ class WorkspaceManager:
             try:
                 subprocess.run(cmd, cwd=str(self.root), capture_output=True, check=True)
                 _log.info("🧹 [Workspace] Removed worktree for '{task_id}'")
-            except subprocess.CalledProcessError as e:
+            except subprocess.CalledProcessError:
                 _log.info("⚠️ [Workspace] git worktree remove failed: {e.stderr.strip()}")
                 # 退一步：手动物理删除目录
                 if force:

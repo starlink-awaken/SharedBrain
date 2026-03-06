@@ -11,6 +11,7 @@ from organs.D_Immunity.organs.l0_genome.models import (
 from organs.D_Immunity.organs.l0_genome.rule_engine import RuleEngine
 from organs.D_Immunity.organs.l0_genome.signature_validator import SignatureValidator
 from organs.D_Immunity.organs.l0_genome.violation_logger import ViolationLogger
+import logging
 
 
 """

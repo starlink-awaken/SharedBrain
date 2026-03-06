@@ -16,10 +16,12 @@ Tags:
 
 """D-Logos 测试脚本 - 直接导入模块"""
 
+import logging
 import os
 import shutil
 import tempfile
 from pathlib import Path
+
 _log = logging.getLogger(__name__)
 
 # 切换到 organs 目录

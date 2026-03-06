@@ -10,7 +10,6 @@ from typing import Any
 
 from base_membrane import BaseMembrane
 
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -159,24 +158,69 @@ class ArterialOrchestrator(BaseMembrane):
         logger.warning("⚠️ [Orchestrator] No virtual Master found, using System Proxy.")
         return "W-SYSTEM-PROXY"
 
+    async def _master_approve(self, phase_name: str, vision_id: str) -> bool:
+        """
+        请求 Master 角色对当前阶段的产出进行审美与架构审议。
+        """
+        if self._master_worker == "W-SYSTEM-PROXY":
+            logger.info(f"⚖️ [Orchestrator] System Proxy auto-approving {phase_name}")
+            return True
+
+        logger.info(f"⚖️ [Orchestrator] Requesting Master ({self._master_worker}) approval for {phase_name}...")
+
+        # 构造审议请求
+        payload = {
+            "phase": phase_name,
+            "vision_id": vision_id,
+            "action": "REVIEW_AND_APPROVE"
+        }
+
+        try:
+            # 模拟通过 bos:// 路由调用 Master Worker
+            # 实际上 Master 可能是一个具备 LLM 能力的 Agent
+            from nucleus.Z_Microkernel.organs.uri_router import Router
+            result = await Router.call(f"bos://agent/{self._master_worker}/review", payload)
+
+            if result.get("status") == "success" and result.get("approved"):
+                logger.info(f"✅ [Orchestrator] Master {self._master_worker} approved {phase_name}: {result.get('reason')}")
+                return True
+            else:
+                logger.warning(f"❌ [Orchestrator] Master {self._master_worker} rejected {phase_name}: {result.get('reason')}")
+                return False
+        except Exception as e:
+            logger.error(f"⚠️ [Orchestrator] Error during Master approval: {e}")
+            return True # Fallback to true to avoid deadlocks in this prototype
+
     async def execute_symphony(self, vision_id: str):
         """Execute the full Symphony Protocol workflow controlled by a Master Role."""
-        _log.info("🎵 [Orchestrator] Starting Symphony Protocol for Vision: {vision_id}")
+        _log.info(f"🎵 [Orchestrator] Starting Symphony Protocol for Vision: {vision_id}")
 
         # --- 招募 Master 角色进行全流程推进 (Phase 3 Task 1) ---
         self._master_worker = self._recruit_symphony_master(vision_id)
 
         # Phase 1: Anchoring (Master 介入立项)
         await self._phase_anchoring(vision_id)
+        if not await self._master_approve("Anchoring", vision_id):
+            logger.error("🛑 [Orchestrator] Symphony aborted at Anchoring by Master.")
+            return
 
         # Phase 2: Scaffolding (Master 架构确认)
         await self._phase_scaffolding(vision_id)
+        if not await self._master_approve("Scaffolding", vision_id):
+            logger.error("🛑 [Orchestrator] Symphony aborted at Scaffolding by Master.")
+            return
 
         # Phase 3: Implementation (Master 监控执行)
         await self._phase_implementation(vision_id)
+        if not await self._master_approve("Implementation", vision_id):
+            logger.error("🛑 [Orchestrator] Symphony aborted at Implementation by Master.")
+            return
 
         # Phase 4: Polishing (Master 验收复盘)
         await self._phase_polishing(vision_id)
+        if not await self._master_approve("Polishing", vision_id):
+            logger.error("🛑 [Orchestrator] Symphony aborted at Polishing by Master.")
+            return
 
         # 记录 Master 的终态反馈
         logger.info(f"✅ [Orchestrator] Symphony Protocol finalized by Master: {self._master_worker}")
@@ -212,7 +256,7 @@ class ArterialOrchestrator(BaseMembrane):
                 import json
                 memory.write(key=uri_report, value=json.dumps(review_report), sacred=True)
                 _log.info("📝 [Orchestrator] Final Review report persisted to: {uri_report}")
-            except Exception as e:
+            except Exception:
                 _log.info("⚠️ [Orchestrator] Failed to persist review report: {e}")
 
         _log.info("🏁 [Orchestrator] Symphony Protocol completed for Vision: {vision_id}")
@@ -256,7 +300,7 @@ class ArterialOrchestrator(BaseMembrane):
             memory = HoloMemory()
             memory.write(key=uri, value=scaffold_json, sacred=True)
             memory.consolidate(uri)
-        except Exception as e:
+        except Exception:
             _log.info("⚠️ [Orchestrator] Failed to write scaffold to HoloMemory: {e}")
 
         await asyncio.sleep(0.1)
@@ -371,7 +415,7 @@ class ArterialOrchestrator(BaseMembrane):
 
             req = TaskRequest(task_id=task_id, required_capabilities=[capability], priority=5)
             return self._registry.find_best_agent(req)
-        except Exception as e:
+        except Exception:
             _log.info("Error resolving target: {e}")
             return None
 
@@ -420,7 +464,7 @@ class ArterialOrchestrator(BaseMembrane):
         tasks_to_run = [self._send_single_task(tid, summary, cap) for tid, summary, cap in tasks]
         if tasks_to_run:
             results = await asyncio.gather(*tasks_to_run)
-            success_count = sum(1 for r in results if r)
+            sum(1 for r in results if r)
             _log.info("✅ [Orchestrator] Successfully dispatched {success_count}/{len(tasks)} tasks.")
 
     def get_status(self) -> dict[str, Any]:

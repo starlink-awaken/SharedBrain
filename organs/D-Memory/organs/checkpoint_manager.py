@@ -1,10 +1,8 @@
 import copy
 import json
+import logging
 import sqlite3
 import sys
-
-import sys as _sys
-
 import sys as _sys
 import uuid
 from contextlib import contextmanager
@@ -12,8 +10,6 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Protocol
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝

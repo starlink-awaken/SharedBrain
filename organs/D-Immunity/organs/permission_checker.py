@@ -4,7 +4,6 @@ import sqlite3
 
 from role_permissions import Effect, RolePolicy
 
-
 """
 ---
 Type: Organ

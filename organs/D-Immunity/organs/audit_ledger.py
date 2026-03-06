@@ -1,13 +1,14 @@
+from __future__ import annotations
+
 import hashlib
 import json
+import logging
 import os
 import sqlite3
 import time
 from pathlib import Path
 
 from base_membrane import BaseMembrane
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -34,11 +35,6 @@ Summary: '利维坦审计账本 (重构版)：使用 SHA-256 链式哈希记录�
 # 源自先祖逻辑: MetaSharedBrain/08-infrastructure/03-core/Security/audit.py
 
 _log = logging.getLogger(__name__)
-
-class AuditLedger(BaseMembrane):
-    def __init__(self, db_path: str = "organs/D-Immunity/data/audit.db"):
-
-
 
 class AuditLedger(BaseMembrane):
     def __init__(self, db_path: str = "organs/D-Immunity/data/audit.db"):

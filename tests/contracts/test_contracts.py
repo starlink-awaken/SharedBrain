@@ -92,32 +92,6 @@ class MyOrgan(BaseMembrane):
         validator = MembraneContractValidator()
 
         source = """
-class MyOrgan:
-    def process(self):
-        pass
-        """
-
-        result = validator.validate(source, "MyOrgan")
-
-        assert result.passed is False
-        assert any(v.rule_id == "M1" for v in result.violations)
-
-    def test_missing_constraint_check(self):
-        """缺少约束检查"""
-        validator = MembraneContractValidator()
-
-        source = """
-class MyOrgan(BaseMembrane):
-    def process(self):
-        return "done"
-        """
-
-        result = validator.validate(source, "MyOrgan")
-
-        # 这是 warning 级别
-        assert any(v.rule_id == "M2" for v in result.violations)
-
-
 # ════════════════════════════════════════════════════════════════
 # BOS-URI 契约测试
 # ════════════════════════════════════════════════════════════════

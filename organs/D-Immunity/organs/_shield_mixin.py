@@ -3,10 +3,9 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import logging
 import os
 import secrets
-import logging
-
 
 """
 ---
@@ -23,11 +22,6 @@ Tags:
 """
 
 _log = logging.getLogger(__name__)
-
-class ShieldMixin:
-    """
-
-
 
 class ShieldMixin:
     """

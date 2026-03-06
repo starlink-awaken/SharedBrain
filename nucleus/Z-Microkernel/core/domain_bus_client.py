@@ -30,6 +30,7 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 if "BOS_ROOT" in os.environ:
+    pass
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
@@ -43,8 +44,9 @@ else:
 
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
 
-from nucleus.interfaces import IOrgan
 import logging
+
+from nucleus.interfaces import IOrgan
 
 _log = logging.getLogger(__name__)
 
@@ -191,12 +193,12 @@ class DomainBusClient(IOrgan):
                                     self._handle_received_message(message)
                                 except json.JSONDecodeError:
                                     _log.info("[DomainBusClient] Invalid JSON received: {msg_line}")
-                                except Exception as e:
+                                except Exception:
                                     _log.info("[DomainBusClient] Error processing message: {e}")
             except BlockingIOError:
                 # No data available, continue
                 time.sleep(0.01)
-            except Exception as e:
+            except Exception:
                 if self.running:  # Only print error if not shutting down intentionally
                     _log.info("[DomainBusClient] Error receiving messages: {e}")
                 break
@@ -276,7 +278,7 @@ class DomainBusClient(IOrgan):
 
             self.socket.sendall(message_json.encode("utf-8"))
             return message
-        except Exception as e:
+        except Exception:
             _log.info("[DomainBusClient] Error sending message: {e}")
             return None
 
@@ -343,7 +345,7 @@ class DomainBusClient(IOrgan):
 
             self.socket.sendall(message_json.encode("utf-8"))
             return True
-        except Exception as e:
+        except Exception:
             _log.info("[DomainBusClient] Error sending event: {e}")
             return False
 

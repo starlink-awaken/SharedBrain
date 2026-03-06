@@ -1,4 +1,5 @@
 import json
+import logging
 import re
 import sqlite3
 import sys
@@ -9,8 +10,6 @@ from pathlib import Path
 from typing import Any
 
 from base_membrane import BaseMembrane  # type: ignore[import]
-import logging
-
 
 """
 ---
@@ -36,7 +35,6 @@ Summary: '知识提取器 - 从源域提取可迁移的知识'
 """
 
 _log = logging.getLogger(__name__)
-sys.path.insert(
 
 # 注入路径（保留项目约定）
 sys.path.insert(

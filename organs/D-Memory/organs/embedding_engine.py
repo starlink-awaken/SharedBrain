@@ -1,8 +1,7 @@
+import logging
 import os
 
 import numpy as np
-import logging
-
 
 """
 ---
@@ -19,11 +18,6 @@ Tags:
 """
 
 _log = logging.getLogger(__name__)
-
-class EmbeddingEngine:
-    _instance = None
-
-
 
 class EmbeddingEngine:
     _instance = None

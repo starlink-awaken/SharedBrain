@@ -10,7 +10,6 @@ from binding_strategies import BindingStrategy
 from worker_abstraction import WorkerStatus
 from worker_registry import WorkerRegistry
 
-
 """
 ---
 Type: Organ

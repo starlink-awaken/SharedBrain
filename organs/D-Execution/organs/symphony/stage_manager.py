@@ -4,9 +4,12 @@ from datetime import datetime
 from typing import Any
 
 from .models import (
-
+    StageHistoryEntry,
+    StageOutput,
+    SymphonyStage,
+    TransitionResult,
+)
 from .state_machine import SymphonyStateMachine
-
 
 """
 ---
@@ -29,13 +32,6 @@ Symphony Protocol 阶段管理器
 """
 
 _log = logging.getLogger(__name__)
-    StageHistoryEntry,
-    StageOutput,
-    SymphonyStage,
-    TransitionResult,
-)
-_log = logging.getLogger(__name__)
-
 logger = logging.getLogger(__name__)
 
 
