@@ -82,20 +82,28 @@ class _CircuitBreaker:
     _lock: threading.Lock = field(
         default_factory=threading.Lock, compare=False, repr=False
     )
+    # Allows exactly one probe request when entering HALF-OPEN state.
+    _half_open_allowed: bool = field(default=True, compare=False, repr=False)
 
     def can_execute(self) -> bool:
         """Return True when the breaker allows a request to proceed."""
         with self._lock:
-            # OPEN → check if OPEN_DURATION_S has elapsed (half-open transition)
-            if self.open_until and time.monotonic() < self.open_until:
-                return False  # Still within the OPEN window — reject the call
-            return True
+            if not self.open_until:
+                return True  # CLOSED — normal operation
+            if time.monotonic() < self.open_until:
+                return False  # Still OPEN — reject the call
+            # HALF-OPEN: permit exactly one probe request at a time.
+            if self._half_open_allowed:
+                self._half_open_allowed = False
+                return True
+            return False  # Another probe already in-flight — wait
 
     def record_success(self) -> None:
         with self._lock:
             # Reset to CLOSED state: clear failure count and open sentinel.
             self.failure_count = 0
             self.open_until = 0.0
+            self._half_open_allowed = True
 
     def record_failure(self) -> None:
         with self._lock:
@@ -103,6 +111,7 @@ class _CircuitBreaker:
             # Trip to OPEN once we hit the failure threshold.
             if self.failure_count >= self.FAILURE_THRESHOLD:
                 self.open_until = time.monotonic() + self.OPEN_DURATION_S
+                self._half_open_allowed = True  # Reset probe gate for next HALF-OPEN window
                 _log.warning("Circuit breaker OPEN for %s seconds", self.OPEN_DURATION_S)
 
 
@@ -258,6 +267,7 @@ class FederationRouter:
         return await loop.run_in_executor(None, self._urllib_post, url, payload, method)
 
     def _urllib_post(self, url: str, payload: dict, method: str) -> dict:
+        import urllib.error
         import urllib.request
 
         data = json.dumps(payload).encode() if method == "POST" else None
@@ -269,6 +279,12 @@ class FederationRouter:
         )
         try:
             with urllib.request.urlopen(req, timeout=self._timeout) as resp:
+                if resp.status >= 400:
+                    body = resp.read().decode("utf-8", errors="replace")
+                    raise RuntimeError(f"HTTP {resp.status} from {url}: {body[:200]}")
                 return json.loads(resp.read().decode())
-        except Exception as exc:
+        except urllib.error.HTTPError as exc:
+            body = exc.read().decode("utf-8", errors="replace") if hasattr(exc, "read") else ""
+            raise RuntimeError(f"HTTP {exc.code} from {url}: {body[:200]}") from exc
+        except (urllib.error.URLError, OSError, json.JSONDecodeError) as exc:
             raise RuntimeError(f"HTTP {method} {url} failed: {exc}") from exc

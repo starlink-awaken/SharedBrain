@@ -176,6 +176,26 @@ class MemoryGateway:
             )
         return token
 
+    def _cleanup_expired_tokens(self) -> int:
+        """Remove expired tokens from active_tokens. Thread-safe. Returns count removed.
+
+        Proactively evicts all tokens whose ``expiry`` timestamp is in the past,
+        preventing unbounded growth of :attr:`active_tokens` under long-running
+        workloads that issue many tokens without explicit revocation.
+
+        Called automatically by :meth:`issue_access_pass` on each new token
+        issuance.  May also be invoked independently for maintenance purposes.
+
+        Returns:
+            Number of expired token entries deleted from :attr:`active_tokens`.
+        """
+        now = time.time()
+        with self._tokens_lock:
+            expired = [t for t, s in self.active_tokens.items() if s["expiry"] < now]
+            for t in expired:
+                del self.active_tokens[t]
+        return len(expired)
+
     def issue_access_pass(self, worker_id: str, role: str) -> tuple[str, str]:
         """Mint a cryptographic access pass for a worker.
 
@@ -206,6 +226,7 @@ class MemoryGateway:
             >>> isinstance(token, str) and len(token) > 0
             True
         """
+        self._cleanup_expired_tokens()
         safe_role = self._validate_role_name(role)
         token = self._generate_token(worker_id, safe_role)
         uri = f"bos://memory/{safe_role}"
@@ -235,7 +256,13 @@ class MemoryGateway:
                 :meth:`issue_access_pass`.
 
         Returns:
-            :class:`TokenSession` dict for the validated token.
+            :class:`TokenSession` mapping with the following keys:
+
+            * ``worker_id`` (str) — identifier of the worker the token was issued to.
+            * ``role`` (str) — normalised memory partition name.
+            * ``expiry`` (float) — Unix timestamp after which the token is invalid.
+            * ``db_path`` (str) — absolute path to the backing SQLite database.
+            * ``hmac_sig`` (str) — HMAC-SHA256 hex-digest used for integrity checks.
 
         Raises:
             PermissionError: If the token is absent, forged, or expired.

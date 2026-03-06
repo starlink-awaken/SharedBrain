@@ -238,4 +238,4 @@ class UnifiedMemoryAPI:
             # Keep the higher-scoring item when duplicates collide.
             if key not in seen or item.score > seen[key].score:
                 seen[key] = item
-        return sorted(seen.values(), key=lambda x: x.score, reverse=True)[:cap]
+        return sorted(seen.values(), key=lambda x: x.score or 0.0, reverse=True)[:cap]
