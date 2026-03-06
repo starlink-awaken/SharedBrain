@@ -166,10 +166,10 @@ class PermissionGuard:
 
         # 4. 检查资源配额
         if context.budget_eu:
-            quota_check = self._check_quota(context.role_id, context.budget_eu)
-            if not quota_check:
+            quota_allowed, quota_reason = self._check_quota(context.role_id, context.budget_eu)
+            if not quota_allowed:
                 self._log_quota_exceeded(context)
-                return PermissionResult.QUOTA_EXCEEDED, "EU quota exceeded"
+                return PermissionResult.QUOTA_EXCEEDED, quota_reason or "EU quota exceeded"
 
         # 5. 记录审计日志
         self._log_access_allowed(context)
