@@ -6,12 +6,10 @@ from .models import (
     StageHistoryEntry,
     StageInvariant,
     StageOutput,
-    StageTransition,
     SymphonyStage,
     TransitionCondition,
     TransitionResult,
 )
-
 
 """
 ---

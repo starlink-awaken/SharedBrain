@@ -1,21 +1,18 @@
 """Tests for Z-Spore Archetype proxy implementations (M1-T2a–d)."""
 
-import sys
 import os
+import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../../../.."))
 
-import pytest
 from unittest.mock import MagicMock
-
 
 # ---------------------------------------------------------------------------
 # T2a: ToolDispatcherProxy
 # ---------------------------------------------------------------------------
-
 from nucleus.Z_Spore.archetypes.organs.tool_dispatcher import (
-    ToolDispatcherProxy,
     IToolDispatcher,
+    ToolDispatcherProxy,
 )
 
 
@@ -112,7 +109,7 @@ def test_agent_orchestrator_create_and_track_session():
 # T2c: URIRouterProxy
 # ---------------------------------------------------------------------------
 
-from nucleus.Z_Spore.archetypes.organs.uri_router import URIRouterProxy, IURIRouter
+from nucleus.Z_Spore.archetypes.organs.uri_router import IURIRouter, URIRouterProxy
 
 
 def test_uri_router_proxy_implements_interface():

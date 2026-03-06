@@ -7,7 +7,6 @@ Covers:
   - M2-T4: BaseMembrane _discover_security_gateway
   - M2-T5: MetabolicWatchdog _write_postmortem + _freeze_agent
 """
-import json
 import os
 import sys
 import tempfile
@@ -16,7 +15,6 @@ from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../../.."))
 
-import pytest
 
 
 # =============================================================================
@@ -35,7 +33,6 @@ def _make_ledger(tmp_dir):
 
 def test_audit_ledger_empty_integrity():
     with tempfile.TemporaryDirectory() as tmp:
-        from organs.D_Immunity.organs.audit_ledger import AuditLedger
         ledger = _make_ledger(tmp)
         ok, errs = ledger.verify_integrity()
         assert ok is True
@@ -299,6 +296,7 @@ def test_metabolic_watchdog_write_postmortem():
         db_path = f.name
     try:
         import sqlite3
+
         from nucleus.Z_Microkernel.organs.metabolic_watchdog import MetabolicWatchdog
 
         wd = MetabolicWatchdog.__new__(MetabolicWatchdog)

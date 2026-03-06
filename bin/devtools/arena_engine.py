@@ -9,12 +9,11 @@ Summary: "ArenaEngine - Global review and benchmarking for B-OS agent performanc
 ---
 """
 import os
-import sqlite3
 import time
-import json
 import uuid
 from pathlib import Path
-from typing import Dict, Any
+from typing import Any
+
 
 class ArenaEngine:
     """
@@ -42,31 +41,31 @@ class ArenaEngine:
         from organs.D_Memory.organs.fact_graph import Graph
         return Graph
 
-    def perform_final_review(self, vision_id: str) -> Dict[str, Any]:
+    def perform_final_review(self, vision_id: str) -> dict[str, Any]:
         """
         执行全局审议：扫描 FactGraph 中的执行事实，计算全息评分。
         """
         print(f"🏟️ [Arena] Performing final review for vision: {vision_id}")
-        
+
         graph = self._get_fact_graph()
-        
+
         # 1. 扫描该愿景产生的所有产物
         artifacts = graph.query(sub=vision_id, pred="produces")
-        
+
         # 2. 扫描该愿景相关的所有学习经验
         experiences = []
         tasks = graph.query(sub=vision_id, pred="has_task")
         for t in tasks:
             exps = graph.query(sub=t["obj"], pred="learned")
             experiences.extend(exps)
-            
+
         # 3. 计算全息评分 (Holographic Score)
         art_count = len(artifacts)
         exp_count = len(experiences)
         score = (art_count * 10) + (exp_count * 5) + 50 # 基础分 50
-        
+
         verdict = "PASSED" if score >= 60 else "FAILED"
-        
+
         report = {
             "vision_id": vision_id,
             "verdict": verdict,
@@ -77,7 +76,7 @@ class ArenaEngine:
             },
             "timestamp": time.time()
         }
-        
+
         print(f"⚖️ [Arena] Global Review Result: {verdict} (Score: {score})")
         return report
 
@@ -136,11 +135,9 @@ class ArenaEngine:
 
     def _generate_report(self, task_id: str, model_id: str, case_id: str, success: bool, duration: float):
         """生成评分报告 (保留自原有实现)"""
-        eu_consumed = 0.0
-        trace_count = 0
-        
+
         # ... 数据库查询逻辑 (同 arena_runner) ...
-        print(f"\n📊 --- B-OS ARENA BENCHMARK REPORT ---")
+        print("\n📊 --- B-OS ARENA BENCHMARK REPORT ---")
         print(f"Result    : {'✅ PASS' if success else '❌ FAIL'}")
         print(f"Duration  : {duration:.2f} seconds")
         print("---------------------------------------\n")

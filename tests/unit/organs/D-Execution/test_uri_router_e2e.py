@@ -2,20 +2,19 @@
 End-to-end tests for BosURIRouter and AtomicStateManager SQLite persistence.
 """
 
-import sys
 import os
+import sys
 import tempfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../../.."))
 
-import pytest
 from unittest.mock import MagicMock
-from organs.D_Execution.organs.uri_router import BosURIRouter, IURIRouter
+
 from organs.D_Execution.organs.atomic_state_manager import (
     AtomicStateManager,
     create_atomic_manager,
 )
-
+from organs.D_Execution.organs.uri_router import BosURIRouter, IURIRouter
 
 # ---------------------------------------------------------------------------
 # BosURIRouter tests

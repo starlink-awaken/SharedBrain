@@ -3,7 +3,16 @@ import logging
 from typing import Any
 
 from .models import (
-
+    StageOutput,
+    StageTransition,
+    SymphonyStage,
+    TaskRequirement,
+    TransitionCondition,
+    TransitionResult,
+    Trigger,
+    TriggerResult,
+    TriggerType,
+)
 from .stage_manager import StageManager
 
 
@@ -28,13 +37,6 @@ Symphony Protocol 触发器引擎
 """
 
 _log = logging.getLogger(__name__)
-    SymphonyStage,
-    Trigger,
-    TriggerResult,
-    TriggerType,
-)
-_log = logging.getLogger(__name__)
-
 logger = logging.getLogger(__name__)
 
 

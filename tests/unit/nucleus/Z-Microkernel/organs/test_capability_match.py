@@ -2,15 +2,15 @@
 Tests for CAPABILITY_MATCH routing strategy in SynapseRouter.
 """
 
-import sys
 import os
+import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../../../.."))
 
-import pytest
-from unittest.mock import MagicMock, patch
-from nucleus.Z_Microkernel.organs.synapse_router import SynapseRouter, RoutingStrategy
-from nucleus.interfaces import MessageEnvelope, AgentCard
+from unittest.mock import MagicMock
+
+from nucleus.interfaces import AgentCard, MessageEnvelope
+from nucleus.Z_Microkernel.organs.synapse_router import RoutingStrategy, SynapseRouter
 
 
 def _make_registry():

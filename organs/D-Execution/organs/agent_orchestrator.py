@@ -133,13 +133,13 @@ class ArterialOrchestrator(BaseMembrane):
         当审计不通过或发生严重错误时，将物理工作空间重置到指定阶段的状态。
         """
         logger.info(f"⏪ [Orchestrator] Initiating time-travel rollback for {vision_id} to phase: {to_phase}")
-        
+
         try:
             from nucleus.Z_Microkernel.engine.workspace_manager import Manager as ws_manager
             # 在原型中，我们简单地重置任务工作区
             # 真实情况下，可能需要关联到特定的 Git Commit 或 Phase Snapshot
             result = ws_manager.rollback_workspace(task_id=vision_id)
-            
+
             if result.get("status") == "success":
                 logger.info(f"✅ [Orchestrator] Workspace for {vision_id} rolled back successfully.")
                 # 重新记录事实图谱：(vision) --[rolled_back_to]--> (to_phase)
