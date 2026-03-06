@@ -1,14 +1,18 @@
-
 """
 ---
-Type: Organ
+Type: Package
 Status: ACTIVE
-Version: 1.0.0
-Owner: '@Sisyphus'
+Version: 2.0.0
+Owner: '@Prime'
 Layer: L3
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for __init__.py'
+Constraint: '[!!] REALIZED_SUBSTANCE'
+Summary: 'D-Genesis organs package — exports core lifecycle components.'
 Tags:
-- auto-metadata
+- genesis
+- lifecycle
 ---
 """
+
+from organs.D_Genesis.organs.organ_incubator import OrganDescriptor, OrganIncubator, OrganState
+
+__all__ = ["OrganIncubator", "OrganDescriptor", "OrganState"]
