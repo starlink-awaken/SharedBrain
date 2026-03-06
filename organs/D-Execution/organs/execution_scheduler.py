@@ -1,3 +1,4 @@
+import enum
 import json
 import logging
 import os
@@ -53,6 +54,19 @@ Constraint: "[!!] EXECUTION_SANDBOX_STRICT"
 _log = logging.getLogger(__name__)
 # 必须继承基础物理沙盒膜
 
+__all__ = ['ExecutionScheduler', 'QueueFullError']
+
+
+class TaskStatus(str, enum.Enum):
+    """Valid task lifecycle states."""
+
+    QUEUED = "QUEUED"
+    RUNNING = "RUNNING"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+    SUSPENDED = "SUSPENDED"
+    CANCELLED = "CANCELLED"
+
 
 # 必须继承基础物理沙盒膜
 try:
@@ -65,7 +79,7 @@ except ImportError:
 
 
 class QueueFullError(Exception):
-    pass
+    """Raised when task queue exceeds MAX_QUEUE_SIZE."""
 
 
 class ExecutionScheduler(BaseMembrane):
@@ -168,20 +182,20 @@ class ExecutionScheduler(BaseMembrane):
 
                 return task_id
 
-    def get_task_status(self, task_id: str) -> str:
-        """查询任务状态字符串。返回空字符串如果任务不存在。"""
+    def get_task_status(self, task_id: str) -> str | None:
+        """查询任务状态字符串。返回 None 如果任务不存在。"""
         with self._get_connection() as conn:
             row = conn.execute("SELECT status FROM tasks WHERE task_id = ?", (task_id,)).fetchone()
             if not row:
-                return ""
+                return None
             return row["status"]
 
-    def get_task_info(self, task_id: str) -> dict[str, Any]:
-        """查询任务完整信息（包含所有字段）。"""
+    def get_task_info(self, task_id: str) -> dict[str, Any] | None:
+        """查询任务完整信息（包含所有字段）。返回 None 如果任务不存在。"""
         with self._get_connection() as conn:
             row = conn.execute("SELECT * FROM tasks WHERE task_id = ?", (task_id,)).fetchone()
             if not row:
-                return {}
+                return None
             return dict(row)
 
     def cancel_task(self, task_id: str) -> bool:
@@ -228,14 +242,23 @@ class ExecutionScheduler(BaseMembrane):
 
     def retry_task(self, task_id: str) -> str:
         """重试失败的任务。"""
+        MAX_RETRIES = 3
         with self._state_lock:
             with self._get_connection() as conn:
                 row = conn.execute("SELECT * FROM tasks WHERE task_id = ?", (task_id,)).fetchone()
                 if not row or row["status"] != "FAILED":
                     return task_id
+                current_retry_count = row["retry_count"] if row["retry_count"] is not None else 0
+                if current_retry_count >= MAX_RETRIES:
+                    self.update_task_status(
+                        task_id,
+                        "FAILED",
+                        error_msg=f"Max retries ({MAX_RETRIES}) exceeded",
+                    )
+                    return task_id
                 now = time.time()
                 conn.execute(
-                    "UPDATE tasks SET status = 'QUEUED', retry_count = retry_count + 1, created_at = ? WHERE task_id = ?",
+                    "UPDATE tasks SET status = 'QUEUED', error_log = NULL, retry_count = retry_count + 1, created_at = ? WHERE task_id = ?",
                     (now, task_id),
                 )
                 conn.commit()
@@ -243,6 +266,13 @@ class ExecutionScheduler(BaseMembrane):
 
     def create_sandbox(self, task_id: str, input_files: dict[str, str] | None = None) -> str:
         """创建物理沙盒。"""
+        # Path traversal prevention: validate all input file names before writing
+        if input_files:
+            for filename in list(input_files.keys()):
+                clean = os.path.normpath(filename)
+                if clean.startswith('..') or os.path.isabs(clean) or clean != filename:
+                    raise ValueError(f"Unsafe filename rejected: {filename!r}")
+
         path = os.path.join(self.sandbox_root, task_id)
         input_path = os.path.join(path, "input")
         output_path = os.path.join(path, "output")
@@ -280,7 +310,7 @@ class ExecutionScheduler(BaseMembrane):
         try:
             shutil.rmtree(path)
             return True
-        except sqlite3.Error as e:
+        except (OSError, sqlite3.Error) as e:
             _log.error("%s: %s", type(e).__name__, e)
             return False
 
@@ -396,6 +426,8 @@ class ExecutionScheduler(BaseMembrane):
 
     def validate_internal_state(self) -> bool:
         """校验状态一致性。"""
+        if not os.access(self.sandbox_root, os.W_OK):
+            return False
         with self._get_connection() as conn:
             res = conn.execute("PRAGMA integrity_check").fetchone()[0]
             if res != "ok":

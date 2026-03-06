@@ -24,7 +24,7 @@ Type: Framework
 Status: ACTIVE
 Version: 1.3.0
 Owner: '@Gemini-CLI'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Authority: AGENTS.md
 Layer: L2
 Constraint: "[!!] ARTERIAL_DAEMON_ACTIVE"
 Summary: 'Agent 守护进程基类 v1.3：集成大动脉反馈闭环，自动将执行结果转化为物理经验回报。'
@@ -34,6 +34,8 @@ Summary: 'Agent 守护进程基类 v1.3：集成大动脉反馈闭环，自动�
 # 职责: 提供注册、持活、任务监听、成果自动回执及物理经验反馈。
 
 _log = logging.getLogger(__name__)
+
+__all__ = ['AgentDaemonBase']
 
 try:
     from nucleus.interfaces.synapse import (
@@ -107,19 +109,27 @@ class AgentDaemonBase(ISynapseWorker):
             )
             self.root = os.getcwd()
 
-        from bos_agent_router_bridge import (
-            agent_ack,
-            agent_receive,
-            agent_receive_envelopes,
-            agent_send,
-            agent_send_envelope,
-        )
+        try:
+            from bos_agent_router_bridge import (
+                agent_ack,
+                agent_receive,
+                agent_receive_envelopes,
+                agent_send,
+                agent_send_envelope,
+            )
 
-        self._mcp_receive = agent_receive
-        self._mcp_ack = agent_ack
-        self._mcp_send = agent_send
-        self._mcp_receive_envelopes = agent_receive_envelopes
-        self._mcp_send_envelope = agent_send_envelope
+            self._mcp_receive = agent_receive
+            self._mcp_ack = agent_ack
+            self._mcp_send = agent_send
+            self._mcp_receive_envelopes = agent_receive_envelopes
+            self._mcp_send_envelope = agent_send_envelope
+        except ImportError as e:
+            _log.warning("[AgentDaemon] MCP bridge unavailable: %s — using no-op stubs", e)
+            self._mcp_receive = lambda *a, **kw: []
+            self._mcp_ack = lambda *a, **kw: None
+            self._mcp_send = lambda *a, **kw: None
+            self._mcp_receive_envelopes = lambda *a, **kw: []
+            self._mcp_send_envelope = lambda *a, **kw: None
 
         # 🛡️ 规则拦截器接驳
         try:
@@ -150,7 +160,11 @@ class AgentDaemonBase(ISynapseWorker):
         )
 
     def accept(self, envelope: "MessageEnvelope") -> "Receipt":
-        """Validate EU budget and accept task."""
+        """Validate EU budget and accept the incoming task envelope.
+
+        Contract: Raises ValueError if envelope.eu_budget exceeds current EU.
+        Does NOT deduct EU — deduction happens on task SUCCESS in _report_experience().
+        """
         if Receipt is None:
             return None  # type: ignore[return-value]
         if envelope.eu_budget > self.current_eu:
@@ -177,21 +191,30 @@ class AgentDaemonBase(ISynapseWorker):
         msg_id: str,
         summary: str,
     ) -> tuple[dict[str, Any], float]:
-        """在沙盒中执行任务并返回结果和持续时间（毫秒）"""
+        """Execute task inside an isolated sandbox and return (result, duration_ms).
+
+        Contract:
+        - Creates a workspace sandbox, injects private path into payload.
+        - Runs process_task() inside the sandbox context manager.
+        - On successful exit, audits all modified/added files for syntax and naming.
+        - Cleanup is guaranteed via try/finally regardless of outcome.
+        - Raises RuntimeError on audit failure; re-raises all other exceptions.
+        """
         start_t = time.time()
         # 获取工作空间管理器
         manager = self._get_workspace_manager()
         # 使用 msg_id 作为任务 ID
         task_id = f"task-{msg_id}"
-        # 创建沙盒（默认全部可写）
-        sandbox = manager.create_sandbox(
-            agent_id=self.agent_id,
-            task_id=task_id,
-            writable_patterns=None,  # 全部可写
-        )
 
         diff = None
+        sandbox = None
         try:
+            # 创建沙盒（默认全部可写）
+            sandbox = manager.create_sandbox(
+                agent_id=self.agent_id,
+                task_id=task_id,
+                writable_patterns=None,  # 全部可写
+            )
             with sandbox:
                 # 将沙盒私有路径注入 payload，避免 os.chdir() 的线程不安全问题
                 payload["_sandbox_path"] = str(sandbox.private_path)
@@ -208,8 +231,6 @@ class AgentDaemonBase(ISynapseWorker):
                     file_path = staging_path / rel_path
                     audit_result = auditor.audit(file_path=str(file_path))
                     if not audit_result.is_valid:
-                        # 审计失败，清理 staging 并引发异常
-                        sandbox.cleanup()
                         manager.cleanup_staging(diff.staging_id)
                         raise RuntimeError(
                             f"Syntax audit failed for {rel_path}: {audit_result.error_msg}"
@@ -219,7 +240,6 @@ class AgentDaemonBase(ISynapseWorker):
                     file_path = staging_path / rel_path
                     naming_result = auditor.audit_file_naming(str(file_path))
                     if not naming_result.is_valid:
-                        sandbox.cleanup()
                         manager.cleanup_staging(diff.staging_id)
                         raise RuntimeError(
                             f"File naming audit failed for {rel_path}: {naming_result.error_msg}"
@@ -228,16 +248,27 @@ class AgentDaemonBase(ISynapseWorker):
                 # manager.merge_to_master(diff.staging_id)
             # 返回成功结果
             return result, (time.time() - start_t) * 1000
-        except (TypeError, ValueError, AttributeError) as e:
+        except Exception as e:
             _log.error("%s: %s", type(e).__name__, e)
-            # 异常时清理沙盒
-            if sandbox is not None:
-                sandbox.cleanup()
+            traceback.print_exc()
             if diff is not None and hasattr(diff, "staging_id"):
                 manager.cleanup_staging(diff.staging_id)
-            raise e
+            raise
+        finally:
+            if sandbox is not None:
+                sandbox.cleanup()
 
     def _poll_mcp(self):
+        """Poll the MCP bridge for incoming message envelopes and dispatch each to sandbox execution.
+
+        Contract:
+        - Retrieves envelopes from the MCP bridge for this agent.
+        - Validates EU budget via accept() — rejects task if budget exceeded.
+        - Runs pre-audit (interceptor) before execution.
+        - Executes task in sandbox, then runs post-audit.
+        - Reports experience (and deducts EU on SUCCESS) via _report_experience().
+        - Acknowledges message after handling regardless of outcome.
+        """
         # Try receiving envelopes first
         envelopes = self._mcp_receive_envelopes(target=self.agent_id)
         for env in envelopes or []:
@@ -250,7 +281,7 @@ class AgentDaemonBase(ISynapseWorker):
             )
 
             _log.info(f"[>] {self.agent_id} received: {summary}")
-            time.time()
+            start_exec_time = time.time()
             try:
                 self.current_load += 1
                 if isinstance(payload, str):
@@ -263,10 +294,6 @@ class AgentDaemonBase(ISynapseWorker):
                 if hasattr(self, "accept"):
                     try:
                         self.accept(env)
-                        self.current_eu -= env.eu_budget
-                        _log.info(
-                            f"🔋 [Metabolism] Deducted {env.eu_budget} EU. Remaining: {self.current_eu}"
-                        )
                     except ValueError as e:
                         _log.info(f"🚫 [EU Exhausted] Task {msg_id} rejected: {e}")
                         self._report_experience(msg_id, {"status": "REJECTED", "reason": str(e)}, 0)
@@ -311,12 +338,15 @@ class AgentDaemonBase(ISynapseWorker):
                     )
                     self._mcp_send_envelope(reply_env)
 
-                # 2. [核心] 大动脉经验反馈
-                self._report_experience(msg_id, result, duration, payload=payload)
+                # 2. [核心] 大动脉经验反馈 (EU deducted here on SUCCESS)
+                self._report_experience(
+                    msg_id, result, duration, payload=payload, eu_budget=env.eu_budget
+                )
 
                 self._mcp_ack(msg_id)
+                _log.info("Task executed in %.2fs", time.time() - start_exec_time)
                 _log.info(f"[+] Task {msg_id} done ({duration:.1f}ms).")
-            except (TypeError, ValueError, AttributeError) as e:
+            except Exception as e:
                 _log.info(f"[!] Task {msg_id} error: {e}")
                 self._report_experience(
                     msg_id, {"status": "ERROR", "message": str(e)}, 0, payload=payload
@@ -325,17 +355,37 @@ class AgentDaemonBase(ISynapseWorker):
             finally:
                 self.current_load = max(0, self.current_load - 1)
 
-    def _report_experience(self, task_id: str, result: dict, duration: float, payload: dict = None):
-        """将执行结果物理同步至 D-Execution 任务表与 Reward 引擎"""
+    def _report_experience(
+        self,
+        task_id: str,
+        result: dict,
+        duration: float,
+        payload: dict = None,
+        eu_budget: float = 0.0,
+    ):
+        """Sync execution result to D-Execution task table and deduct EU on success.
+
+        Contract:
+        - Extracts real task ID from payload content (validated against known formats).
+        - Updates task status in tasks.db (SUCCESS or FAILED).
+        - Deducts eu_budget from self.current_eu ONLY when status == SUCCESS.
+        """
         try:
             # 优先使用 payload 中明确标注的业务 TaskID
             real_task_id = task_id
             if payload and "TaskID:" in payload.get("content", ""):
                 import re
 
-                match = re.search(r"TaskID:\s*([a-f0-9\-]+|VIS-[0-9]+)", payload.get("content", ""))
+                match = re.search(r"TaskID:\s*(\S+)", payload.get("content", ""))
                 if match:
-                    real_task_id = match.group(1)
+                    candidate = match.group(1)
+                    if re.match(r'^[a-f0-9\-]{36}$|^VIS-\d+$|^TASK-\d+$', candidate):
+                        real_task_id = candidate
+                    else:
+                        _log.warning(
+                            "[AgentDaemon] Suspicious TaskID format in payload: %r", candidate
+                        )
+                        real_task_id = task_id  # Fall back to original
 
             db_path = os.path.join(self.root, "organs/D-Execution/data/tasks.db")
             if not os.path.exists(db_path):
@@ -343,6 +393,16 @@ class AgentDaemonBase(ISynapseWorker):
 
             conn = sqlite3.connect(db_path)
             status = "SUCCESS" if result.get("status") == "SUCCESS" else "FAILED"
+
+            # Deduct EU only on task SUCCESS
+            if status == "SUCCESS" and eu_budget > 0:
+                self.current_eu -= eu_budget
+                _log.info(
+                    "🔋 [Metabolism] Deducted %.2f EU on SUCCESS. Remaining: %.2f",
+                    eu_budget,
+                    self.current_eu,
+                )
+
             conn.execute(
                 "UPDATE tasks SET status=?, assigned_worker=?, feedback=?, updated_at=? WHERE id=?",
                 (status, self.instance_id, json.dumps(result), time.time(), real_task_id),
