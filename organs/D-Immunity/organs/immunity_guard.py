@@ -118,9 +118,21 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 ImmunityGuard._audit_hook_installed = True
 
     def check_permission(self, subject: Any, action: str, resource: str) -> bool:
-        """
-        Implementation of ISecurity.check_permission.
-        Checks if the subject (e.g., Role ID or Worker ID) has permission to perform action on resource.
+        """Check if an agent is permitted to perform an operation on a resource.
+
+        Evaluates RBAC rules, sacred paths, and threat level. Fails closed:
+        returns False on any error to maintain security invariants.
+
+        Args:
+            subject: Unique identifier of the requesting agent (agent_id / role_id).
+            action: Operation being requested (e.g., 'read', 'write', 'execute').
+            resource: Target resource path or wildcard.
+
+        Returns:
+            True if permitted, False if denied or if RBAC check fails.
+
+        Raises:
+            No exceptions raised — fails closed (returns False) on all errors.
         """
         # 1. System-level sacred paths check
         if action in ["write", "delete", "modify"]:
@@ -205,6 +217,14 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         return True
 
     def _get_connection(self) -> sqlite3.Connection:
+        """Return a thread-local SQLite connection, creating one if needed.
+
+        Connections are cached per-thread using threading.local() to ensure
+        thread safety without connection pool overhead.
+
+        Returns:
+            An open sqlite3.Connection for this thread.
+        """
         # Return cached connection for this thread if still open
         cached: sqlite3.Connection | None = getattr(self._thread_local, "conn", None)
         if cached is not None:
@@ -434,7 +454,16 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             self._freeze_agent(agent_id, reason=f"High violation frequency: {count} events in 5m")
 
     def _freeze_agent(self, agent_id: str, duration: int = 600, reason: str = "") -> None:
-        """冻结 Agent 的执行权限"""
+        """Freeze a misbehaving agent to prevent further damage.
+
+        Attempts to persist freeze state via PersistenceProvider if available.
+        Falls back to logging a warning if PersistenceProvider is not installed.
+
+        Args:
+            agent_id: Identifier of the agent to freeze.
+            duration: Freeze duration in seconds (default 600).
+            reason: Human-readable reason for the freeze.
+        """
         frozen_file = os.path.abspath(
             os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Immunity/data/frozen_agents.db")
         )
@@ -462,14 +491,29 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         _log.info("❄️ [Immunity] Agent {agent_id} has been FROZEN for {duration}s. Reason: {reason}")
 
     def _trigger_auto_heal(self, agent_id: str, event: str, args: Any) -> None:
-        """触发 D-Genesis 的自愈演化回路"""
+        """Attempt to automatically heal a frozen agent by submitting a recovery task.
+
+        Imports the execution coordinator lazily. If unavailable, logs a warning
+        and skips healing (fail-safe — frozen state persists).
+
+        Args:
+            agent_id: Identifier of the frozen agent to heal.
+            event: The security event that triggered the heal attempt.
+            args: Event arguments for diagnostic context.
+        """
         _log.info(
             f"🧬 [Immunity] High-frequency violations detected for {agent_id}. Triggering Auto-Evolution loop..."
         )
         try:
-            # 通过内部总线发起自愈请求
             from organs.D_Execution.organs.execution_coordinator import Coordinator
-
+        except ImportError:
+            _log.warning(
+                "[ImmunityGuard] ExecutionCoordinator unavailable — skipping auto-heal for %s",
+                agent_id,
+            )
+            return
+        try:
+            # 通过内部总线发起自愈请求
             uri = "bos://genesis/archetype/distill"  # 借用蒸馏接口模拟自愈请求
             params = {
                 "component_name": f"auto_fix_{agent_id}_{int(time.time())}",
@@ -477,13 +521,26 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 "metadata": {"reason": "Frequent security violation", "event": event},
             }
             Coordinator.call(uri, params)
-        except (ImportError, TypeError, RuntimeError) as e:
+        except (TypeError, RuntimeError) as e:
             _log.info("⚠️ [Immunity] Failed to trigger auto-heal: %s", e)
 
     def log_threat(
         self, agent_id: str, event: str, args: tuple[Any, ...], threat_level: int
     ) -> None:
-        """记录威胁事件并触发动态策略检查"""
+        """Record a security threat event and trigger automated response if threshold exceeded.
+
+        Persists threat to SQLite audit log, updates in-memory violation window,
+        and triggers freeze/auto-heal procedures at configured thresholds.
+
+        Args:
+            agent_id: Identifier of the agent responsible for the threat.
+            event: Classification of threat (e.g., 'PRIVILEGE_ESCALATION', 'SACRED_VIOLATION').
+            args: Tuple of supplementary event arguments for diagnostic context.
+            threat_level: Numeric severity level (0=ALLOW, 1-2=LOG, 3=WARN, 4=BLOCK, 5=FATAL).
+
+        Returns:
+            None. Side effects: database write, possible freeze/heal trigger.
+        """
         action = "LOGGED"
         if threat_level >= 4:
             action = "PENALTY_REQUIRED"

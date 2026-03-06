@@ -37,6 +37,31 @@ _log = logging.getLogger(__name__)
 
 __all__ = ['AgentDaemonBase']
 
+# ---------------------------------------------------------------------------
+# Module-level sys.path guard — prevents duplicate path pollution on repeated
+# instantiation (Article VIII: Anti-Abstraction Gate).
+# ---------------------------------------------------------------------------
+_BOS_PATHS_ADDED: bool = False
+
+
+def _ensure_bos_paths() -> None:
+    """Append B-OS organ directories to sys.path exactly once per process.
+
+    Uses a module-level boolean guard so that creating multiple AgentDaemonBase
+    instances (e.g., in tests) does not keep growing sys.path with duplicates.
+    """
+    global _BOS_PATHS_ADDED
+    if _BOS_PATHS_ADDED:
+        return
+    _root = os.environ.get("BOS_ROOT", os.getcwd())
+    sys.path.append(os.path.join(_root, "nucleus/Z-Microkernel/organs"))
+    sys.path.append(os.path.join(_root, "nucleus/Z-Microkernel/organs/sovereign_shield"))
+    sys.path.append(os.path.join(_root, "nucleus/Z-Spore/engine"))
+    sys.path.append(os.path.join(_root, "organs/D-Economy/organs"))
+    sys.path.append(os.path.join(_root, "organs/D-Execution"))
+    sys.path.append(os.path.join(_root, "organs/D-Immunity/organs"))
+    _BOS_PATHS_ADDED = True
+
 try:
     from nucleus.interfaces.synapse import (
         AgentCard as SynapseAgentCard,
@@ -95,12 +120,7 @@ class AgentDaemonBase(ISynapseWorker):
 
         # 环境接驳
         self.root = os.environ.get("BOS_ROOT", os.getcwd())
-        sys.path.append(os.path.join(self.root, "nucleus/Z-Microkernel/organs"))
-        sys.path.append(os.path.join(self.root, "nucleus/Z-Microkernel/organs/sovereign_shield"))
-        sys.path.append(os.path.join(self.root, "nucleus/Z-Spore/engine"))
-        sys.path.append(os.path.join(self.root, "organs/D-Economy/organs"))
-        sys.path.append(os.path.join(self.root, "organs/D-Execution"))
-        sys.path.append(os.path.join(self.root, "organs/D-Immunity/organs"))
+        _ensure_bos_paths()
 
         # Validate BOS_ROOT
         if not os.path.isabs(self.root):
@@ -124,7 +144,7 @@ class AgentDaemonBase(ISynapseWorker):
             self._mcp_receive_envelopes = agent_receive_envelopes
             self._mcp_send_envelope = agent_send_envelope
         except ImportError as e:
-            _log.warning("[AgentDaemon] MCP bridge unavailable: %s — using no-op stubs", e)
+            _log.error("[AgentDaemon] MCP bridge unavailable: %s — tasks will be silently dropped", e)
             self._mcp_receive = lambda *a, **kw: []
             self._mcp_ack = lambda *a, **kw: None
             self._mcp_send = lambda *a, **kw: None
@@ -149,7 +169,14 @@ class AgentDaemonBase(ISynapseWorker):
 
     # ── ISynapseWorker contract ─────────────────────────────────────────
     def describe(self) -> "SynapseAgentCard":
-        """Return ISynapseWorker capability card."""
+        """Return this daemon's AgentCard describing its capabilities and identity.
+
+        Part of the ISynapseWorker contract. Called by SynapseRegistry on registration.
+
+        Returns:
+            AgentCard with id, name, capabilities, description, and heartbeat_interval.
+            Returns None if the Synapse interface is unavailable.
+        """
         if SynapseAgentCard is None:
             return None  # type: ignore[return-value]
         return SynapseAgentCard(
@@ -159,11 +186,22 @@ class AgentDaemonBase(ISynapseWorker):
             max_eu_budget=self.current_eu,
         )
 
-    def accept(self, envelope: "MessageEnvelope") -> "Receipt":
-        """Validate EU budget and accept the incoming task envelope.
+    def accept(self, envelope: "MessageEnvelope") -> "Receipt | None":
+        """Accept a task envelope for execution and return a Receipt.
 
-        Contract: Raises ValueError if envelope.eu_budget exceeds current EU.
-        Does NOT deduct EU — deduction happens on task SUCCESS in _report_experience().
+        Validates EU budget before acceptance. If budget insufficient, raises
+        ValueError. Otherwise returns a Receipt acknowledging the envelope.
+
+        Args:
+            envelope: MessageEnvelope containing task payload, eu_budget, and metadata.
+
+        Returns:
+            Receipt with envelope_id on success, or None if the Synapse interface
+            is unavailable (Receipt class not loaded).
+
+        Raises:
+            ValueError: If envelope.eu_budget exceeds self.current_eu.
+            No other exceptions — EU deduction happens on task SUCCESS in _report_experience().
         """
         if Receipt is None:
             return None  # type: ignore[return-value]
@@ -172,7 +210,15 @@ class AgentDaemonBase(ISynapseWorker):
         return Receipt(envelope_id=envelope.id)
 
     def heartbeat(self) -> dict[str, Any]:
-        """Return current agent health status."""
+        """Return current health and load metrics for this daemon.
+
+        Part of the ISynapseWorker contract. Called periodically by SynapseRegistry
+        for health monitoring.
+
+        Returns:
+            Dict with keys: agent_id (str), load (float 0.0-1.0),
+            health (str), remaining_eu (float).
+        """
         return {
             "agent_id": self.agent_id,
             "load": self.current_load,
