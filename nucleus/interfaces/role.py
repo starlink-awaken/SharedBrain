@@ -267,7 +267,7 @@ class Role(IRole):
                     continue
                 if self._matches_resource(perm.resource, resource) and action in perm.actions:
                     return True
-        except Exception as exc:  # pragma: no cover
+        except (TypeError, ValueError, AttributeError) as exc:  # pragma: no cover
             _log.warning("has_permission check failed for resource=%r action=%r: %s", resource, action, exc)
         return False
 
