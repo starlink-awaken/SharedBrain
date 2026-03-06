@@ -40,5 +40,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [~] **Track: 扩充并修复命令行工具 (bos_cli) 的功能完备性 (BOS CLI Enhancement)**
+- [x] **Track: 扩充并修复命令行工具 (bos_cli) 的功能完备性 (BOS CLI Enhancement)**
 *Link: [./tracks/bos_cli_enhancement_20260306/](./tracks/bos_cli_enhancement_20260306/)*
