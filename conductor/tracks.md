@@ -37,8 +37,3 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: 跨机突触联动 (Cross-Node Synapse Link)**
 *Link: [./tracks/cross_node_synapse_link_20260305/](./tracks/cross_node_synapse_link_20260305/)*
-
----
-
-- [x] **Track: 存储统一抽象与分布式架构演进 (Universal Storage DAL & Distributed Evolution)**
-*Link: [./tracks/universal_storage_dal_20260306/](./tracks/universal_storage_dal_20260306/)*
