@@ -14,10 +14,12 @@ options:
 # - Remove obsolete organs/cognitive_gateway.py/
 phases:
   P0:
-    - operation: merge
+    # First, backup the messages.db from nucleus/organs/D-Execution if it exists
+    # Then delete the misplaced nucleus/organs/D-Execution directory
+    - operation: delete
       source: nucleus/organs/D-Execution
-      destination: organs/D-Execution
-      description: "Merge nucleus/organs/D-Execution into organs/D-Execution"
+      destination: null
+      description: "Remove misplaced nucleus/organs/D-Execution (backup messages.db first if needed)"
       create_redirect: true
       deprecation_message: |
         nucleus.organs.D_Execution has moved to organs.D_Execution.
