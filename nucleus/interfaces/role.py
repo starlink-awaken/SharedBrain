@@ -10,17 +10,12 @@ Summary: "Role and Soul Interfaces for B-OS"
 """
 from __future__ import annotations
 
+import logging
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
-
-class IRole(ABC):
-    """Interface for Roles (Soul)"""
-
-
 
 class IRole(ABC):
     """Interface for Roles (Soul)"""

@@ -1,12 +1,11 @@
 import importlib.util
 import json
+import logging
 import os
 import sys
 import time
 import uuid
 from typing import Any
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -21,21 +20,18 @@ import logging
 ---
 Type: Protocol
 Status: ACTIVE
-Version: 1.0.0
+Version: 1.1.0
 Owner: '@Claude-Code'
 Authority: Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 Layer: L2
 Constraint: "[!!] A2A_JSON_RPC_STRICT"
+Summary: "A2A Swarm Protocol with SynapseRouter bridge for unified envelope routing"
 ---
 """
 # 📨 A2A 集群通讯协议 (Agent-to-Agent Swarm Protocol)
 # 职责: 执行《A2A 异步 JSON-RPC 路由协议 v1.0》。管理 Agent 间消息封装、税费代扣与动态路由。
 
 _log = logging.getLogger(__name__)
-# 必须继承基础物理沙盒膜
-try:
-
-
 # 必须继承基础物理沙盒膜
 try:
     from base_membrane import BaseMembrane
@@ -86,7 +82,7 @@ class A2AProtocol(BaseMembrane):
                 from energy_ledger import EnergyLedger
 
                 self._energy_ledger = EnergyLedger()
-            except Exception as e:
+            except Exception:
                 _log.info("[!] A2A failed to load EnergyLedger: {e}")
         return self._energy_ledger
 
@@ -99,7 +95,7 @@ class A2AProtocol(BaseMembrane):
                 from capability_registry import CapabilityRegistry
 
                 self._registry = CapabilityRegistry()
-            except Exception as e:
+            except Exception:
                 _log.info("[!] A2A failed to load CapabilityRegistry: {e}")
         return self._registry
         if not self._energy_ledger:
@@ -111,7 +107,7 @@ class A2AProtocol(BaseMembrane):
                 mod = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(mod)
                 self._energy_ledger = mod.EnergyLedger()
-            except Exception as e:
+            except Exception:
                 _log.info("[!] A2A failed to load EnergyLedger: {e}")
         return self._energy_ledger
 
@@ -125,7 +121,7 @@ class A2AProtocol(BaseMembrane):
                 mod = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(mod)
                 self._registry = mod.CapabilityRegistry()
-            except Exception as e:
+            except Exception:
                 _log.info("[!] A2A failed to load CapabilityRegistry: {e}")
         return self._registry
 
@@ -231,6 +227,7 @@ class A2AProtocol(BaseMembrane):
         """基于 CapabilityRegistry 进行动态路由。
 
         如果 receiver 为 'auto', 则寻找最匹配的 Agent。
+        优先通过 SynapseRouter 路由；降级为 CapabilityRegistry。
         """
         meta = request_frame.get("metadata", {})
         receiver = meta.get("receiver")
@@ -238,16 +235,19 @@ class A2AProtocol(BaseMembrane):
         if receiver and receiver != "auto":
             return receiver  # 点对点直连
 
-        # 动态撮合
+        # 优先走 SynapseRouter（统一 MessageEnvelope 路由层）
+        envelope = self.frame_to_envelope(request_frame)
+        success, result = self._route_via_synapse(envelope)
+        if success:
+            return result if isinstance(result, str) else request_frame.get("id", "routed")
+
+        # 降级: CapabilityRegistry 撮合
         registry = self._get_registry()
         if not registry:
             raise RoutingError("CapabilityRegistry unavailable.")
 
-        # 构造一个伪 TaskRequest 进行撮合
-        # 假设 method 名对应某种 capability
         required = [request_frame.get("method")]
-
-        from capability_registry import TaskRequest
+        from capability_registry import TaskRequest  # noqa: PLC0415
 
         req = TaskRequest(
             task_id=request_frame.get("id", "tmp"), required_capabilities=required, priority=2
@@ -258,6 +258,46 @@ class A2AProtocol(BaseMembrane):
             raise RoutingError(f"No available agents for capability: {required}")
 
         return best_inst
+
+    def frame_to_envelope(self, frame: dict[str, Any]) -> "Any":
+        """将 A2A JSON-RPC 帧转换为 MessageEnvelope（供 SynapseRouter 使用）。
+
+        返回 MessageEnvelope 实例，或在无法导入时返回 None。
+        """
+        try:
+            from nucleus.interfaces.synapse import MessageEnvelope
+        except ImportError:
+            try:
+                from synapse import MessageEnvelope  # type: ignore[no-redef]
+            except ImportError:
+                return None
+
+        meta = frame.get("metadata", {})
+        return MessageEnvelope(
+            id=frame.get("id", str(uuid.uuid4())),
+            source=meta.get("sender", ""),
+            target=meta.get("receiver", ""),
+            type="COMMAND",
+            payload={"method": frame.get("method", ""), "params": frame.get("params", {})},
+            eu_budget=meta.get("eu_budget", 0.0),
+        )
+
+    def _route_via_synapse(self, envelope: "Any") -> tuple[bool, Any]:
+        """尝试通过 SynapseRouter 路由 MessageEnvelope。
+
+        Returns:
+            (success, result): success=True 时 result 为路由结果。
+        """
+        if envelope is None:
+            return False, None
+        try:
+            from synapse_router import get_synapse_router
+
+            router = get_synapse_router()
+            return router.route(envelope)
+        except Exception as exc:  # noqa: BLE001
+            _log.debug("SynapseRouter unavailable, falling back: %s", exc)
+            return False, None
 
     def get_stats(self) -> dict[str, Any]:
         return {

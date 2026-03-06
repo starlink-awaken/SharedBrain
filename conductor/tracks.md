@@ -40,5 +40,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 存储统一抽象与分布式架构演进 (Universal Storage DAL & Distributed Evolution)**
+- [~] **Track: 存储统一抽象与分布式架构演进 (Universal Storage DAL & Distributed Evolution)**
 *Link: [./tracks/universal_storage_dal_20260306/](./tracks/universal_storage_dal_20260306/)*

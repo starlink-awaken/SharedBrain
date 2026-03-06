@@ -17,8 +17,6 @@ from abc import ABC, abstractmethod
 from typing import Any
 
 _log = logging.getLogger(__name__)
-class IOrgan(ABC):
-    """Base interface for all Organs"""
 
 
 class IOrgan(ABC):
@@ -48,15 +46,6 @@ class IWorker(ABC):
         pass
 
 
-from .role import IRole as IRole
-from .role import Role as Role
-from .role import SoulSchema as SoulSchema
-import logging
-
-_log = logging.getLogger(__name__)
-
-
-
 class IMemory(ABC):
     """Interface for Memory Systems"""
 
@@ -75,3 +64,15 @@ class ISecurity(ABC):
     @abstractmethod
     def check_permission(self, subject: Any, action: str, resource: str) -> bool:
         pass
+
+
+# Role interfaces
+from .role import IRole as IRole  # noqa: E402
+from .role import Role as Role  # noqa: E402
+from .role import SoulSchema as SoulSchema  # noqa: E402
+
+# Synapse interfaces — ISynapseWorker, AgentCard, MessageEnvelope, Receipt
+from .synapse import AgentCard as AgentCard  # noqa: E402
+from .synapse import ISynapseWorker as ISynapseWorker  # noqa: E402
+from .synapse import MessageEnvelope as MessageEnvelope  # noqa: E402
+from .synapse import Receipt as Receipt  # noqa: E402

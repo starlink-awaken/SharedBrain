@@ -2,10 +2,10 @@
 
 ## Phase 1: 长期架构推演与核心抽象层设计 (Architecture & DAL Abstraction)
 - [x] Task: 撰写并提交存储架构重构白皮书/RFC，详细推演从单机 SQLite 走向多模态分布式的战略路径及接口设计规范。
-- [ ] Task: 在 `nucleus/Z-Microkernel/interfaces` 中建立统一数据访问接口 (IRelationalProvider, IKVProvider, IBlobProvider)。
-- [ ] Task: 建立抽象模型的防御性测试用例，确保接口对连接池、超时和基础 CRUD 进行了合理的协议约定。
-- [ ] Task: 编写通用的自定义异常类（如 `StorageConnectionError`, `EntityNotFoundError`），切断对特定底层库异常的依赖。
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: 长期架构推演与核心抽象层设计' (Protocol in workflow.md)
+- [~] Task: 在 `nucleus/Z-Microkernel/interfaces` 中建立统一数据访问接口 (IRelationalProvider, IKVProvider, IBlobProvider)。
+- [x] Task: 建立抽象模型的防御性测试用例，确保接口对连接池、超时和基础 CRUD 进行了合理的协议约定。
+- [x] Task: 编写通用的自定义异常类（如 `StorageConnectionError`, `EntityNotFoundError`），切断对特定底层库异常的依赖。
+- [x] Task: Conductor - User Manual Verification 'Phase 1: 长期架构推演与核心抽象层设计' (Protocol in workflow.md)
 
 ## Phase 2: 底层驱动插件开发化 (Storage Plugin Implementations)
 - [ ] Task: 基于原有 `PersistenceProvider` 和 `AsyncDBQueue`，重构并开发符合新接口规范的 `SQLiteRelationalPlugin`，支持自动 Schema 同步与多实例挂载。
