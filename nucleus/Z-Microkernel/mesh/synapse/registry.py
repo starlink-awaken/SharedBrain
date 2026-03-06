@@ -27,10 +27,6 @@ Tags:
 import json
 import logging
 import sqlite3
-
-_log = logging.getLogger(__name__)
-
-# Import interfaces
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -42,9 +38,6 @@ from typing import Any
 from nucleus.interfaces.synapse import AgentCard, ISynapseWorker
 
 _log = logging.getLogger(__name__)
-
-# Configure logging
-logger = logging.getLogger(__name__)
 
 
 class SynapseStatus(Enum):
@@ -61,7 +54,7 @@ class SynapseRecord:
     """突触注册记录"""
 
     synapse_id: str
-    instance: ISynapseWorker
+    instance: ISynapseWorker | None  # None for OFFLINE zombie entries loaded from DB
     agent_card: AgentCard
     registered_at: float
     last_heartbeat: float
@@ -101,7 +94,7 @@ class SynapseRegistry:
         self._ensure_schema()
         self._load_from_db()
 
-        logger.info(f"SynapseRegistry initialized with {len(self._synapses)} synapses")
+        _log.info("SynapseRegistry initialized with %d synapses", len(self._synapses))
 
     def _ensure_schema(self) -> None:
         """确保数据库schema存在"""
@@ -135,7 +128,14 @@ class SynapseRegistry:
             conn.commit()
 
     def _load_from_db(self) -> None:
-        """从数据库加载持久化记录（启动时）"""
+        """从数据库加载持久化记录（启动时）.
+
+        Live worker objects cannot be reconstructed from the database, so every
+        entry is loaded as OFFLINE with ``instance=None`` and flagged with
+        ``offline_reason='needs_reregistration'``.  Callers can enumerate these
+        with :meth:`get_offline_workers` and reactivate them via
+        :meth:`reregister`.
+        """
         try:
             with sqlite3.connect(self.db_path, timeout=10) as conn:
                 conn.row_factory = sqlite3.Row
@@ -145,10 +145,95 @@ class SynapseRegistry:
 
                 for row in rows:
                     synapse_id = row["synapse_id"]
-                    # 标记为需要重新连接 - 实例需要在运行时重新注册
-                    logger.info(f"Found persisted synapse: {synapse_id} (needs re-registration)")
+
+                    try:
+                        capabilities = json.loads(row["capabilities"])
+                    except (json.JSONDecodeError, TypeError):
+                        _log.warning(
+                            "Invalid JSON in capabilities for %s, defaulting to []", synapse_id
+                        )
+                        capabilities = []
+
+                    try:
+                        metadata: dict[str, Any] = (
+                            json.loads(row["metadata"]) if row["metadata"] else {}
+                        )
+                    except (json.JSONDecodeError, TypeError):
+                        _log.warning(
+                            "Invalid JSON in metadata for %s, defaulting to {}", synapse_id
+                        )
+                        metadata = {}
+
+                    agent_card = AgentCard(
+                        capabilities=capabilities,
+                        cost_class=row["cost_class"],
+                        mode=row["mode"],
+                        max_eu_budget=row["max_eu_budget"],
+                    )
+                    record = SynapseRecord(
+                        synapse_id=synapse_id,
+                        instance=None,  # cannot reconstruct live object from DB
+                        agent_card=agent_card,
+                        registered_at=row["registered_at"],
+                        last_heartbeat=row["last_heartbeat"],
+                        status=SynapseStatus.OFFLINE,
+                        total_tasks=row["total_tasks"],
+                        failed_tasks=row["failed_tasks"],
+                        metadata={**metadata, "offline_reason": "needs_reregistration"},
+                    )
+                    self._synapses[synapse_id] = record
+                    _log.info(
+                        "Loaded persisted synapse %s as OFFLINE (needs re-registration)",
+                        synapse_id,
+                    )
         except Exception as e:
-            logger.warning(f"Failed to load persisted synapses: {e}")
+            _log.warning("Failed to load persisted synapses: %s", e)
+
+    def get_offline_workers(self) -> list[SynapseRecord]:
+        """Return persisted but not yet re-registered synapse records.
+
+        These entries are loaded from the database on startup; their
+        ``instance`` attribute is ``None`` until :meth:`reregister` is called.
+
+        Returns:
+            List of OFFLINE SynapseRecord entries that need re-registration.
+        """
+        with self._lock:
+            return [
+                record
+                for record in self._synapses.values()
+                if record.status == SynapseStatus.OFFLINE
+                and record.instance is None
+                and record.metadata.get("offline_reason") == "needs_reregistration"
+            ]
+
+    def reregister(self, worker_id: str, new_instance: ISynapseWorker) -> bool:
+        """Reactivate an OFFLINE worker with a fresh live instance.
+
+        Used after a restart when a worker comes back online — binds it to the
+        previously persisted registration entry and transitions it back to
+        HEALTHY so it appears in :meth:`discover` results.
+
+        Args:
+            worker_id:    Previously registered synapse_id.
+            new_instance: The newly live ISynapseWorker replacing the stale entry.
+
+        Returns:
+            True if the worker was successfully re-activated, False if not found.
+        """
+        with self._lock:
+            record = self._synapses.get(worker_id)
+            if record is None:
+                _log.warning("reregister: unknown worker_id %s", worker_id)
+                return False
+
+            record.instance = new_instance
+            record.status = SynapseStatus.HEALTHY
+            record.last_heartbeat = time.time()
+            record.metadata.pop("offline_reason", None)
+            self._persist_record(record)
+            _log.info("Synapse re-registered: %s", worker_id)
+            return True
 
     def register(self, synapse: ISynapseWorker, endpoint: str = None) -> str:
         """
@@ -186,9 +271,12 @@ class SynapseRegistry:
             # 持久化到数据库
             self._persist_record(record)
 
-        logger.info(
-            f"Synapse registered: {synapse_id} (capabilities={agent_card.capabilities}, "
-            f"cost_class={agent_card.cost_class}, mode={agent_card.mode})"
+        _log.info(
+            "Synapse registered: %s (capabilities=%s, cost_class=%s, mode=%s)",
+            synapse_id,
+            agent_card.capabilities,
+            agent_card.cost_class,
+            agent_card.mode,
         )
         return synapse_id
 
@@ -210,7 +298,7 @@ class SynapseRegistry:
 
             # Skip persistence for in-memory database
             if self.db_path == ":memory:":
-                logger.info(f"Synapse unregistered: {synapse_id}")
+                _log.info("Synapse unregistered: %s", synapse_id)
                 return True
 
             # 更新数据库状态
@@ -221,7 +309,7 @@ class SynapseRegistry:
                 )
                 conn.commit()
 
-        logger.info(f"Synapse unregistered: {synapse_id}")
+        _log.info("Synapse unregistered: %s", synapse_id)
         return True
 
     def quarantine_synapse(self, synapse_id: str) -> bool:
@@ -365,7 +453,7 @@ class SynapseRegistry:
         )
 
         if not candidates:
-            logger.warning(f"No synapse found for task {task_type} with budget {eu_budget}")
+            _log.warning("No synapse found for task %s with budget %s", task_type, eu_budget)
             return None
 
         # 过滤掉当前busy的（如果有其他选择）
@@ -387,9 +475,12 @@ class SynapseRegistry:
             candidates.sort(key=lambda c: c.total_tasks)
 
         selected = candidates[0]
-        logger.info(
-            f"Selected synapse {selected.synapse_id} for task {task_type} "
-            f"(strategy={strategy}, cost_class={selected.agent_card.cost_class})"
+        _log.info(
+            "Selected synapse %s for task %s (strategy=%s, cost_class=%s)",
+            selected.synapse_id,
+            task_type,
+            strategy,
+            selected.agent_card.cost_class,
         )
         return selected
 
@@ -567,7 +658,7 @@ class SynapseRegistry:
                 )
                 conn.commit()
         except Exception as e:
-            logger.error(f"Failed to persist synapse record: {e}")
+            _log.error("Failed to persist synapse record: %s", e)
 
 
 # 全局注册表实例
