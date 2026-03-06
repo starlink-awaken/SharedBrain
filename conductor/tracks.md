@@ -33,3 +33,9 @@ This file tracks all major tracks for the project. Each track has its own detail
 - [x] **Track: 跨机突触联动 (Cross-Node Synapse Link)**
 *Link: [./tracks/cross_node_synapse_link_20260305/](./tracks/cross_node_synapse_link_20260305/)*
 
+---
+
+- [ ] **Track: 测试基建加固与状态隔离 (Test Infrastructure Hardening)**
+*Link: [./tracks/test_infra_hardening_20260306/](./tracks/test_infra_hardening_20260306/)*
+
+
