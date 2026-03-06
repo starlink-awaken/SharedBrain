@@ -1,0 +1,141 @@
+# Architecture Cleanup Configuration
+# Defines operations for P0, P1, and P2 phases
+
+# Global options
+options:
+  create_backups: true
+  run_tests: true
+  update_documentation: true
+  generate_reports: true
+
+# Phase P0: Critical operations
+# - Move D-Execution from nucleus/organs/ to organs/
+# - Clean up organs/organs/ nested directory
+# - Remove obsolete organs/cognitive_gateway.py/
+phases:
+  P0:
+    - operation: merge
+      source: nucleus/organs/D-Execution
+      destination: organs/D-Execution
+      description: "Merge nucleus/organs/D-Execution into organs/D-Execution"
+      create_redirect: true
+      deprecation_message: |
+        nucleus.organs.D_Execution has moved to organs.D_Execution.
+        Update your imports by 2025-Q2.
+        
+        Old: from nucleus.organs.D_Execution import ExecutionCoordinator
+        New: from organs.D_Execution import ExecutionCoordinator
+    
+    - operation: merge
+      source: organs/organs/D-Logos
+      destination: organs/D-Logos
+      description: "Merge nested organs/organs/D-Logos into organs/D-Logos"
+      create_redirect: false
+    
+    - operation: delete
+      source: organs/organs
+      destination: null
+      description: "Remove empty organs/organs/ directory after merge"
+      create_redirect: false
+    
+    - operation: delete
+      source: organs/cognitive_gateway.py
+      destination: null
+      description: "Remove obsolete cognitive_gateway.py directory (contains only empty data/)"
+      create_redirect: false
+
+  # Phase P1: Important operations
+  # - Migrate shared/router/ to mesh/routing/
+  # - Consolidate Z-Microkernel directories
+  P1:
+    - operation: move
+      source: nucleus/Z-Microkernel/shared/router
+      destination: nucleus/Z-Microkernel/mesh/routing
+      description: "Migrate deprecated shared/router to mesh/routing"
+      create_redirect: true
+      deprecation_message: |
+        nucleus.Z_Microkernel.shared.router has moved to nucleus.Z_Microkernel.mesh.routing.
+        Update your imports by 2025-Q2.
+        
+        Old: from nucleus.Z_Microkernel.shared.router import Router
+        New: from nucleus.Z_Microkernel.mesh.routing import Router
+    
+    # Note: Additional P1 operations for Z-Microkernel directory consolidation
+    # will be added after evaluating each directory's content and purpose
+
+  # Phase P2: Nice-to-have operations
+  # - Clean up empty test directories
+  # - Generate test organization report
+  P2:
+    # Empty test directories to remove
+    - operation: delete
+      source: tests/organs/arbitrator.py
+      destination: null
+      description: "Remove empty test directory: arbitrator.py/"
+      create_redirect: false
+    
+    - operation: delete
+      source: tests/organs/capability_matcher.py
+      destination: null
+      description: "Remove empty test directory: capability_matcher.py/"
+      create_redirect: false
+    
+    - operation: delete
+      source: tests/organs/capability_registry.py
+      destination: null
+      description: "Remove empty test directory: capability_registry.py/"
+      create_redirect: false
+    
+    - operation: delete
+      source: tests/organs/cognitive_bus.py
+      destination: null
+      description: "Remove empty test directory: cognitive_bus.py/"
+      create_redirect: false
+    
+    - operation: delete
+      source: tests/organs/cognitive_gateway.py
+      destination: null
+      description: "Remove empty test directory: cognitive_gateway.py/"
+      create_redirect: false
+    
+    - operation: delete
+      source: tests/organs/energy_ledger.py
+      destination: null
+      description: "Remove empty test directory: energy_ledger.py/"
+      create_redirect: false
+    
+    - operation: delete
+      source: tests/organs/execution_coordinator.py
+      destination: null
+      description: "Remove empty test directory: execution_coordinator.py/"
+      create_redirect: false
+    
+    - operation: delete
+      source: tests/organs/health_check.py
+      destination: null
+      description: "Remove empty test directory: health_check.py/"
+      create_redirect: false
+    
+    - operation: delete
+      source: tests/organs/metabolic_lock.py
+      destination: null
+      description: "Remove empty test directory: metabolic_lock.py/"
+      create_redirect: false
+    
+    - operation: delete
+      source: tests/organs/resource_lock.py
+      destination: null
+      description: "Remove empty test directory: resource_lock.py/"
+      create_redirect: false
+    
+    - operation: delete
+      source: tests/organs/synapse_hub.py
+      destination: null
+      description: "Remove empty test directory: synapse_hub.py/"
+      create_redirect: false
+    
+    - operation: delete
+      source: tests/organs/tool_dispatcher.py
+      destination: null
+      description: "Remove empty test directory: tool_dispatcher.py/"
+      create_redirect: false

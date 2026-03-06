@@ -198,27 +198,30 @@ class URIRouter:
                 return handler
 
             # 2. 本地未找到，尝试分布式发现
-            from nucleus.Z_Microkernel.engine.distributed_discovery import Discovery
+            try:
+                from nucleus.Z_Microkernel.mesh.discovery.distributed_discovery import Discovery
 
-            remote_nodes = Discovery.lookup(uri)
-            if remote_nodes:
-                # 简单实现：取负载最低且状态健康的第一个节点
-                node = remote_nodes[0]
-                endpoint = node["endpoint"]
+                remote_nodes = Discovery.lookup(uri)
+                if remote_nodes:
+                    # 简单实现：取负载最低且状态健康的第一个节点
+                    node = remote_nodes[0]
+                    endpoint = node["endpoint"]
 
-                # 定义一个异步 HTTP 代理处理器
-                async def http_proxy_handler(_uri: str, _params: dict = None) -> Any:
-                    from nucleus.Z_Microkernel.engine.http_rpc_relay import HttpRPCRelay
+                    # 定义一个异步 HTTP 代理处理器
+                    async def http_proxy_handler(_uri: str, _params: dict = None) -> Any:
+                        from nucleus.Z_Microkernel.mesh.protocols.http_rpc_relay import HttpRPCRelay
 
-                    return await HttpRPCRelay.call_remote(endpoint, _uri, _params)
+                        return await HttpRPCRelay.call_remote(endpoint, _uri, _params)
 
-                # 记录缓存并返回
-                self._route_cache.put(uri, http_proxy_handler)
-                self._resolve_success.inc()
-                _log.info(
-                    f"📡 [Router] Routed {uri} to remote node (Async): {node['node_id']} ({endpoint}) | Load: {node.get('load_score', 'N/A')}"
-                )
-                return http_proxy_handler
+                    # 记录缓存并返回
+                    self._route_cache.put(uri, http_proxy_handler)
+                    self._resolve_success.inc()
+                    _log.info(
+                        f"📡 [Router] Routed {uri} to remote node (Async): {node['node_id']} ({endpoint}) | Load: {node.get('load_score', 'N/A')}"
+                    )
+                    return http_proxy_handler
+            except ImportError:
+                pass
 
             # 3. 彻底未找到
             raise KeyError(

@@ -5,8 +5,16 @@ import sys
 import time
 from typing import Any
 
-from base_membrane import BaseMembrane
-from synapse_hub import Hub
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+# Hub is in D-Execution
+try:
+    from organs.D_Execution.organs.engine.synapse_hub import Hub
+except ImportError:
+    try:
+        from organs.D_Execution.organs.engine.synapse_hub import Hub
+    except ImportError:
+        Hub = None
 
 """
 ---

@@ -2,16 +2,138 @@
 ---
 Type: Infrastructure
 Status: ACTIVE
-Version: 0.0.0
-Owner: '@Sisyphus'
-Layer: L0-L2
-Constraint: "[!!] AUTO_ADDED_METADATA"
-Summary: 'Auto-added metadata for nucleus/Z-Microkernel/organs/__init__.py'
-Tags:
-- auto-metadata
+Version: 2.0.0
+Owner: '@Architect'
+Layer: Z-Microkernel
+Summary: 'Z-Microkernel Organs - Backward Compatibility Layer'
 ---
+
+Z-Microkernel Organs
+
+This module provides backward compatibility imports for relocated components.
+New code should import from the new locations:
+- nucleus.Z_Microkernel.gateways.*
+- nucleus.Z_Microkernel.mesh.*
+- nucleus.Z_Microkernel.orchestrator.*
+- nucleus.Z_Microkernel.infrastructure.*
+- nucleus.Z_Microkernel.utilities.*
 """
 
-"""
-Z-Microkernel Organs
-"""
+# Backward compatibility imports - Gateway components
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.gateways.cognitive_gateway import CognitiveGateway
+from nucleus.Z_Microkernel.gateways.membrane_gateway import MembraneGateway
+
+# Backward compatibility imports - Mesh components
+from nucleus.Z_Microkernel.mesh.synapse.registry import SynapseRegistry
+from nucleus.Z_Microkernel.mesh.synapse.router import SynapseRouter
+from nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter import LLMSynapseAdapter
+from nucleus.Z_Microkernel.mesh.discovery.node_registry import NodeRegistry
+
+# bos_agent_router_bridge is a module with functions, not a class - import the module itself
+from nucleus.Z_Microkernel.mesh.protocols import bos_agent_router_bridge as BOSAgentRouterBridge
+
+# A2AProtocol is in Z-Spore/D-Execution, import from protocols module which handles it
+try:
+    from nucleus.Z_Microkernel.mesh.protocols import A2AProtocol
+except ImportError:
+    A2AProtocol = None  # type: ignore
+
+# CapabilityRegistry is in Z-Spore, import from discovery module which handles it
+try:
+    from nucleus.Z_Microkernel.mesh.discovery import CapabilityRegistry
+except ImportError:
+    CapabilityRegistry = None  # type: ignore
+
+# CognitiveBus is in D-Execution, import from bus module which handles it
+try:
+    from nucleus.Z_Microkernel.mesh.bus import CognitiveBus
+except ImportError:
+    CognitiveBus = None  # type: ignore
+
+# LLMAdapter is in D-Execution organ (symlink is broken)
+try:
+    from nucleus.Z_Microkernel.mesh.synapse.adapters import LLMAdapter
+except ImportError:
+    LLMAdapter = None  # type: ignore
+
+# SynapseHub is in D-Execution organ, not in Z-Microkernel
+try:
+    from organs.D_Execution.organs.engine.synapse_hub import SynapseHub
+except ImportError:
+    # Fallback for different path formats
+    try:
+        from organs.D_Execution.organs.engine.synapse_hub import SynapseHub
+    except ImportError:
+        SynapseHub = None  # type: ignore
+
+# Backward compatibility imports - Orchestrator components
+from nucleus.Z_Microkernel.orchestrator.agent_daemon_base import AgentDaemonBase
+from nucleus.Z_Microkernel.orchestrator.role_execution_engine import RoleExecutionEngine
+
+# Lifecycle imports - bootloader is a symlink that may be broken
+try:
+    from nucleus.Z_Microkernel.orchestrator.lifecycle import Bootloader
+except ImportError:
+    Bootloader = None  # type: ignore
+
+try:
+    from nucleus.Z_Microkernel.orchestrator.lifecycle import MetabolicWatchdog
+except ImportError:
+    MetabolicWatchdog = None  # type: ignore
+
+# Worker imports - these are symlinks that may be broken
+try:
+    from nucleus.Z_Microkernel.orchestrator.workers import CopilotWorker
+except ImportError:
+    CopilotWorker = None  # type: ignore
+
+try:
+    from nucleus.Z_Microkernel.orchestrator.workers import GeminiWorker
+except ImportError:
+    GeminiWorker = None  # type: ignore
+
+try:
+    from nucleus.Z_Microkernel.orchestrator.workers import OpenCodeWorker
+except ImportError:
+    OpenCodeWorker = None  # type: ignore
+
+try:
+    from nucleus.Z_Microkernel.orchestrator.workers import KiroAdapter
+except ImportError:
+    KiroAdapter = None  # type: ignore
+
+# Backward compatibility imports - Infrastructure components
+try:
+    from nucleus.Z_Microkernel.infrastructure.config import EnvResolver
+except ImportError:
+    EnvResolver = None  # type: ignore
+
+__all__ = [
+    # Gateway components
+    "BaseMembrane",
+    "CognitiveGateway",
+    "MembraneGateway",
+    # Mesh components
+    "SynapseRegistry",
+    "SynapseRouter",
+    "SynapseHub",
+    "LLMAdapter",
+    "LLMSynapseAdapter",
+    "CognitiveBus",
+    "NodeRegistry",
+    "CapabilityRegistry",
+    "A2AProtocol",
+    "BOSAgentRouterBridge",
+    # Orchestrator components
+    "AgentDaemonBase",
+    "RoleExecutionEngine",
+    "CopilotWorker",
+    "GeminiWorker",
+    "OpenCodeWorker",
+    "KiroAdapter",
+    "Bootloader",
+    "MetabolicWatchdog",
+    # Infrastructure components
+    "EnvResolver",
+]

@@ -28,11 +28,11 @@ _log = logging.getLogger(__name__)
 if "BOS_ROOT" in os.environ:
     sys.path.insert(0, os.environ["BOS_ROOT"])
 try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
     # Ensure it works when run from root
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 
 class FactGraph(BaseMembrane):

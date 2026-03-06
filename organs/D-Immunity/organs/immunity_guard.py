@@ -271,6 +271,13 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         依据: Kiro《免疫层沙盒防线与异常调度协议 v1.0》第1节
         """
 
+        def _safe_log(ag: str, ev: str, ar: tuple, tl: int) -> None:
+            """安全日志记录辅助函数 - 数据库不可用时静默跳过（审计钩子不能崩溃进程）"""
+            try:
+                self.log_threat(ag, ev, ar, threat_level=tl)
+            except Exception:
+                pass  # 数据库不可用（如测试清理后）时静默忽略
+
         def immunity_audit_hook(event: str, args: tuple[Any, ...]) -> None:
             """B-OS 免疫层审计钩子"""
             agent_id = os.environ.get("BOS_AGENT_ID", "UNKNOWN")
@@ -281,11 +288,9 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 if agent_id in WHITELIST and event in WHITELIST[agent_id]:
                     return  # 允许
 
-                # 先记录并应用策略（日志失败不应中断策略执行）
-                try:
-                    self.log_threat(agent_id, event, args, threat_level=5)
-                except Exception:
-                    pass  # 非致命：DB 不可用时跳过日志记录，但仍执行策略
+
+                # 先记录并应用策略
+                _safe_log(agent_id, event, args, 5)
 
                 raise PermissionError(
                     f"[D-Immunity] TL5 violation: {event} blocked. Agent: {agent_id}"
@@ -297,10 +302,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                     if agent_id in WHITELIST and event in WHITELIST[agent_id]:
                         return  # 允许
 
-                    try:
-                        self.log_threat(agent_id, event, args, threat_level=4)
-                    except Exception:
-                        pass  # 非致命：DB 不可用时跳过日志记录，但仍执行策略
+                    _safe_log(agent_id, event, args, 4)
 
                     raise PermissionError(
                         "[D-Immunity] TL4 violation: Unauthorized network access blocked."
@@ -319,11 +321,8 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                         if sacred in str(path) and _abs_path.startswith(_project_root):
                             # 检查是否有有效的修复令牌
                             if not self._has_valid_repair_token(agent_id, str(path)):
-                                # 先记录并应用策略（日志失败不应中断策略执行）
-                                try:
-                                    self.log_threat(agent_id, event, (path, mode), threat_level=3)
-                                except Exception:
-                                    pass  # 非致命：DB 不可用时跳过日志记录，但仍执行策略
+                                # 先记录并应用策略
+                                _safe_log(agent_id, event, (path, mode), 3)
 
                                 raise PermissionError(
                                     f"[D-Immunity] TL3 violation: Write to SACRED path {path} denied."
@@ -331,20 +330,15 @@ class ImmunityGuard(BaseMembrane, ISecurity):
 
             # TL2: 动态代码编译
             if event == "compile":
-                try:
-                    self.log_threat(agent_id, event, args, threat_level=2)
-                except Exception:
-                    pass  # 非致命：日志记录失败不应中断编译流程
+                _safe_log(agent_id, event, args, 2)
                 # 不阻止，但记录
 
             # TL1: 敏感模块导入
             if event == "import":
                 module_name = args[0] if args else ""
                 if module_name in ("subprocess", "ctypes", "os"):
-                    try:
-                        self.log_threat(agent_id, event, args, threat_level=1)
-                    except Exception:
-                        pass  # 非致命：日志记录失败不应中断模块导入
+
+                    _safe_log(agent_id, event, args, 1)
 
         # 安装钩子（全局生效，不可移除）
         sys.addaudithook(immunity_audit_hook)

@@ -22,15 +22,20 @@ from resource_lock import ResourceLockRegistry
 
 
 class TestResourceLock(unittest.TestCase):
+    def _cleanup_db_files(self) -> None:
+        """删除 SQLite 主库文件及 WAL/SHM 辅助文件，防止跨测试文件泄漏。"""
+        for suffix in ("", "-wal", "-shm"):
+            path = self.db_path + suffix
+            if os.path.exists(path):
+                os.remove(path)
+
     def setUp(self):
         self.db_path = "/tmp/test_resource_lock.db"
-        if os.path.exists(self.db_path):
-            os.remove(self.db_path)
+        self._cleanup_db_files()
         self.registry = ResourceLockRegistry(db_path=self.db_path)
 
     def tearDown(self):
-        if os.path.exists(self.db_path):
-            os.remove(self.db_path)
+        self._cleanup_db_files()
 
     def test_acquire_lock_success(self):
         """测试正常获取锁"""

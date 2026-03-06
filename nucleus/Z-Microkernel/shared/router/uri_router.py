@@ -232,7 +232,7 @@ class URIRouter:
 
             # 2. Try distributed discovery (if available)
             try:
-                from nucleus.Z_Microkernel.engine.distributed_discovery import (
+                from nucleus.Z_Microkernel.mesh.discovery.distributed_discovery import (
                     Discovery,  # type: ignore
                 )
 
@@ -241,7 +241,7 @@ class URIRouter:
                     node = remote_nodes[0]
 
                     async def http_proxy_handler(_uri: str, _params: dict | None = None):
-                        from nucleus.Z_Microkernel.engine.http_rpc_relay import (
+                        from nucleus.Z_Microkernel.mesh.protocols.http_rpc_relay import (
                             HttpRPCRelay,  # type: ignore
                         )
 

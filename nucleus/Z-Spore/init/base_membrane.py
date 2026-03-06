@@ -45,8 +45,8 @@ _log = logging.getLogger(__name__)
 
 # 导入读写锁
 try:
-    from ..engine.persistence_provider import PersistenceProvider
-    from ..engine.rwlock import RWLock
+    from ..infrastructure.storage.persistence_provider import PersistenceProvider
+    from ..utilities.rwlock import RWLock
 except ImportError:
     # 测试环境的回退：使用普通互斥锁
     import threading
@@ -181,7 +181,7 @@ def _report_threat(event_type: str, source: str, detail: str, level: int = 1) ->
     """物理记录安全威胁"""
     db_path = os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Immunity/data/threats.db")
     try:
-        from nucleus.Z_Microkernel.engine.sqlite_provider import SQLiteRelationalPlugin
+        from nucleus.Z_Microkernel.infrastructure.storage.sqlite_provider import SQLiteRelationalPlugin
         db = SQLiteRelationalPlugin(db_path)
         db.connect()
         db.execute(

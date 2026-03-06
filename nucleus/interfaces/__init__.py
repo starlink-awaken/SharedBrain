@@ -76,3 +76,7 @@ from .synapse import AgentCard as AgentCard  # noqa: E402
 from .synapse import ISynapseWorker as ISynapseWorker  # noqa: E402
 from .synapse import MessageEnvelope as MessageEnvelope  # noqa: E402
 from .synapse import Receipt as Receipt  # noqa: E402
+
+# Storage interfaces — IBlobProvider, IRelationalProvider
+from .storage import IBlobProvider as IBlobProvider  # noqa: E402
+from .storage import IRelationalProvider as IRelationalProvider  # noqa: E402

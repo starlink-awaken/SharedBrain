@@ -2,7 +2,7 @@ import logging
 import os
 from typing import Any
 
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 """
 ---
@@ -54,7 +54,7 @@ class ArchetypeExtractor(BaseMembrane):
         """为报错的代码生成修复补丁"""
         if not gateway:
             try:
-                from nucleus.Z_Microkernel.organs.cognitive_gateway import Gateway
+                from nucleus.Z_Microkernel.gateways.cognitive_gateway import Gateway
 
                 gateway = Gateway
             except ImportError:

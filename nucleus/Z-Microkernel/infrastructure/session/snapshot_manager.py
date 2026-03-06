@@ -1,0 +1,225 @@
+"""
+---
+Type: Core Component
+Status: ACTIVE
+Version: 3.0.0
+Owner: '@Prime'
+Authority: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+Layer: L0
+Constraint: "[!!] INFRASTRUCTURE_SESSION"
+Summary: 'Snapshot Manager - Session state persistence and restoration'
+Tags:
+- snapshot
+- persistence
+- storage
+- session
+---
+"""
+# 📸 SnapshotManager — Session state management
+# Canonical implementation in infrastructure/session layer after architecture consolidation
+
+import logging
+import pickle
+import sqlite3
+from dataclasses import dataclass
+from datetime import datetime
+from enum import Enum
+from pathlib import Path
+from typing import Any
+
+_log = logging.getLogger(__name__)
+
+
+class StorageBackend(Enum):
+    """Storage backend types"""
+    SQLITE = "sqlite"
+    FILE = "file"
+    MEMORY = "memory"
+
+
+@dataclass
+class SnapshotInfo:
+    """Snapshot metadata"""
+    snapshot_id: str
+    timestamp: datetime
+    size_bytes: int
+    backend: StorageBackend
+    metadata: dict[str, Any]
+
+
+class OptimizedSnapshotManager:
+    """
+    Optimized snapshot manager for session state persistence
+    
+    Supports multiple storage backends:
+    - SQLite: Persistent database storage
+    - File: Direct file system storage
+    - Memory: In-memory storage (testing)
+    """
+    
+    def __init__(self, backend: StorageBackend = StorageBackend.SQLITE, storage_path: str | None = None):
+        self.backend = backend
+        self.storage_path = storage_path or ".bos/snapshots"
+        self._memory_store: dict[str, bytes] = {}
+        
+        if backend == StorageBackend.SQLITE:
+            self._init_sqlite()
+        elif backend == StorageBackend.FILE:
+            Path(self.storage_path).mkdir(parents=True, exist_ok=True)
+    
+    def _init_sqlite(self):
+        """Initialize SQLite storage"""
+        Path(self.storage_path).parent.mkdir(parents=True, exist_ok=True)
+        db_path = f"{self.storage_path}.db"
+        
+        conn = sqlite3.connect(db_path)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS snapshots (
+                snapshot_id TEXT PRIMARY KEY,
+                timestamp TEXT NOT NULL,
+                size_bytes INTEGER NOT NULL,
+                data BLOB NOT NULL,
+                metadata TEXT
+            )
+        """)
+        conn.commit()
+        conn.close()
+    
+    def save_snapshot(self, snapshot_id: str, data: Any, metadata: dict[str, Any] | None = None) -> SnapshotInfo:
+        """Save a snapshot"""
+        serialized = pickle.dumps(data)
+        size = len(serialized)
+        timestamp = datetime.now()
+        
+        if self.backend == StorageBackend.SQLITE:
+            db_path = f"{self.storage_path}.db"
+            conn = sqlite3.connect(db_path)
+            conn.execute(
+                "INSERT OR REPLACE INTO snapshots (snapshot_id, timestamp, size_bytes, data, metadata) VALUES (?, ?, ?, ?, ?)",
+                (snapshot_id, timestamp.isoformat(), size, serialized, str(metadata or {}))
+            )
+            conn.commit()
+            conn.close()
+        elif self.backend == StorageBackend.FILE:
+            file_path = Path(self.storage_path) / f"{snapshot_id}.snapshot"
+            file_path.write_bytes(serialized)
+        else:  # MEMORY
+            self._memory_store[snapshot_id] = serialized
+        
+        return SnapshotInfo(
+            snapshot_id=snapshot_id,
+            timestamp=timestamp,
+            size_bytes=size,
+            backend=self.backend,
+            metadata=metadata or {}
+        )
+    
+    def load_snapshot(self, snapshot_id: str) -> Any:
+        """Load a snapshot"""
+        if self.backend == StorageBackend.SQLITE:
+            db_path = f"{self.storage_path}.db"
+            conn = sqlite3.connect(db_path)
+            cursor = conn.execute("SELECT data FROM snapshots WHERE snapshot_id = ?", (snapshot_id,))
+            row = cursor.fetchone()
+            conn.close()
+            
+            if not row:
+                raise KeyError(f"Snapshot {snapshot_id} not found")
+            
+            return pickle.loads(row[0])
+        elif self.backend == StorageBackend.FILE:
+            file_path = Path(self.storage_path) / f"{snapshot_id}.snapshot"
+            if not file_path.exists():
+                raise KeyError(f"Snapshot {snapshot_id} not found")
+            return pickle.loads(file_path.read_bytes())
+        else:  # MEMORY
+            if snapshot_id not in self._memory_store:
+                raise KeyError(f"Snapshot {snapshot_id} not found")
+            return pickle.loads(self._memory_store[snapshot_id])
+    
+    def delete_snapshot(self, snapshot_id: str) -> bool:
+        """Delete a snapshot"""
+        if self.backend == StorageBackend.SQLITE:
+            db_path = f"{self.storage_path}.db"
+            conn = sqlite3.connect(db_path)
+            cursor = conn.execute("DELETE FROM snapshots WHERE snapshot_id = ?", (snapshot_id,))
+            deleted = cursor.rowcount > 0
+            conn.commit()
+            conn.close()
+            return deleted
+        elif self.backend == StorageBackend.FILE:
+            file_path = Path(self.storage_path) / f"{snapshot_id}.snapshot"
+            if file_path.exists():
+                file_path.unlink()
+                return True
+            return False
+        else:  # MEMORY
+            if snapshot_id in self._memory_store:
+                del self._memory_store[snapshot_id]
+                return True
+            return False
+    
+    def list_snapshots(self) -> list[SnapshotInfo]:
+        """List all snapshots"""
+        snapshots = []
+        
+        if self.backend == StorageBackend.SQLITE:
+            db_path = f"{self.storage_path}.db"
+            conn = sqlite3.connect(db_path)
+            cursor = conn.execute("SELECT snapshot_id, timestamp, size_bytes, metadata FROM snapshots")
+            for row in cursor.fetchall():
+                snapshots.append(SnapshotInfo(
+                    snapshot_id=row[0],
+                    timestamp=datetime.fromisoformat(row[1]),
+                    size_bytes=row[2],
+                    backend=self.backend,
+                    metadata=eval(row[3]) if row[3] else {}
+                ))
+            conn.close()
+        elif self.backend == StorageBackend.FILE:
+            for file_path in Path(self.storage_path).glob("*.snapshot"):
+                stat = file_path.stat()
+                snapshots.append(SnapshotInfo(
+                    snapshot_id=file_path.stem,
+                    timestamp=datetime.fromtimestamp(stat.st_mtime),
+                    size_bytes=stat.st_size,
+                    backend=self.backend,
+                    metadata={}
+                ))
+        else:  # MEMORY
+            for snapshot_id, data in self._memory_store.items():
+                snapshots.append(SnapshotInfo(
+                    snapshot_id=snapshot_id,
+                    timestamp=datetime.now(),
+                    size_bytes=len(data),
+                    backend=self.backend,
+                    metadata={}
+                ))
+        
+        return snapshots
+
+
+# Backward-compatibility alias
+SnapshotManager = OptimizedSnapshotManager
+
+# Global singleton
+_global_snapshot_manager: OptimizedSnapshotManager | None = None
+
+
+def get_snapshot_manager(backend: StorageBackend = StorageBackend.SQLITE, storage_path: str | None = None) -> OptimizedSnapshotManager:
+    """Get or create global snapshot manager"""
+    global _global_snapshot_manager
+    
+    if _global_snapshot_manager is None:
+        _global_snapshot_manager = OptimizedSnapshotManager(backend, storage_path)
+    
+    return _global_snapshot_manager
+
+
+__all__ = [
+    "StorageBackend",
+    "SnapshotInfo",
+    "OptimizedSnapshotManager",
+    "SnapshotManager",
+    "get_snapshot_manager",
+]
