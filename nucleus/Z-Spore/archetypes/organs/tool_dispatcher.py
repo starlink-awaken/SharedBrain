@@ -10,12 +10,13 @@
 """
 ---
 Type: Interface
-Status: SCAFFOLD
+Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: D-Execution/rules/tool_invocation.md
+Authority: AGENTS.md
 Layer: L3
 Constraint: "[!!] DISPATCHER_INTERFACE_ONLY"
+Summary: 'IToolDispatcher ABC and proxy for Synapse tool invocation with EU audit logging'
 ---
 """
 # ⚙️ 工具分发器接口 (Tool Dispatcher Interface)
@@ -28,7 +29,12 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
+__all__ = ["IToolDispatcher", "ToolDispatcherProxy"]
+
+
 class IToolDispatcher(ABC):
+    """Abstract base class for Synapse tool invocation and EU audit."""
+
     @abstractmethod
     def invoke_tool(self, tool_id: str, action: str, params: dict[str, Any]) -> dict[str, Any]:
         """物理唤起指定突触并返回执行结果"""

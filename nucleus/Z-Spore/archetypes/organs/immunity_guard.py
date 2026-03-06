@@ -13,9 +13,10 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: D-Immunity/rules/immunity_protocol_v1.md
+Authority: AGENTS.md
 Layer: L3
 Constraint: "[!!] IMMUNITY_AUDIT_HOOK"
+Summary: 'Immunity layer sandbox intercept, threat quarantine, and penalty enforcement'
 ---
 """
 # 🛡️ 免疫守卫 (Immunity Guard)
@@ -31,6 +32,9 @@ import uuid
 from typing import Any
 
 _log = logging.getLogger(__name__)
+
+__all__ = ["ImmunityGuard"]
+
 # 必须继承基础物理沙盒膜
 
 

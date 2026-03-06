@@ -13,9 +13,10 @@ Type: Organ
 Status: ACTIVE
 Version: 1.1.0
 Owner: '@Claude-Code'
-Authority: D-Memory/rules/holo_memory_protocol_v1.md
+Authority: AGENTS.md
 Layer: L3
 Constraint: "[!!] HOLO_MEMORY_DUAL_STORE"
+Summary: 'WM/LTM dual-store memory with Ebbinghaus decay GC and consolidation protocol'
 ---
 """
 # 🧠 多模态记忆聚合与遗忘模型 (Holo-Memory)
@@ -32,6 +33,8 @@ from dataclasses import dataclass, field
 from typing import Any
 
 _log = logging.getLogger(__name__)
+
+__all__ = ["MNode", "HoloMemory"]
 # 必须继承基础物理沙盒膜
 
 

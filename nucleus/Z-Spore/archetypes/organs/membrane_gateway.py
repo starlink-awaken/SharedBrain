@@ -13,9 +13,10 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 2.1.0
 Owner: '@Sage'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
+Authority: AGENTS.md
 Layer: L3
 Constraint: "[!!] OMNI_BUS_ENFORCER"
+Summary: 'Membrane gateway implementing Omni-Bus bos:// routing, metabolic tax, and event pub/sub'
 ---
 """
 # 🕸️ 细胞膜网关 (Membrane Gateway - MG-02.1)
@@ -26,6 +27,9 @@ import os
 import sys
 
 _log = logging.getLogger(__name__)
+
+__all__ = ["MembraneGateway", "Gateway"]
+
 
 class MembraneGateway:
     def __init__(self):

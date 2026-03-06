@@ -13,9 +13,10 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Claude-Code'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Authority: AGENTS.md
 Layer: L2
 Constraint: "[!!] ADAPTER_SANDBOX_STRICT"
+Summary: 'Kiro CLI adapter daemon — wraps kiro-cli subprocess and joins B-OS A2A network'
 ---
 """
 # 🔌 Kiro CLI 适配器守护进程 (Kiro Adapter Daemon)
@@ -39,6 +40,8 @@ from pathlib import Path
 from typing import Any
 
 _log = logging.getLogger(__name__)
+
+__all__ = ["KiroTaskResult", "KiroAdapterDaemon"]
 
 
 def load_module(name: str, path: str):

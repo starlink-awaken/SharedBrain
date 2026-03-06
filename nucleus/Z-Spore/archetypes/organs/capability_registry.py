@@ -13,9 +13,10 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Authority: AGENTS.md
 Layer: L2
 Constraint: "[!!] DYNAMIC_CAPABILITY_MESH"
+Summary: 'B-OS capability registration, heartbeat tracking, task routing, and pub/sub mesh'
 ---
 """
 # 🌐 能力注册中心与任务路由 (Capability Registry & Mesh)
@@ -33,6 +34,8 @@ import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
+
+__all__ = ["AgentCard", "TaskRequest", "QueueFullError", "CapabilityRegistry"]
 
 _log = logging.getLogger(__name__)
 # 必须继承基础物理沙盒膜
@@ -90,6 +93,8 @@ class CapabilityRegistry(BaseMembrane):
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
 
         self._subscriptions: dict[str, list[Callable]] = collections.defaultdict(list)
+        # Maps subscription_id → (event_type, callback) for O(1) unsubscribe
+        self._sub_registry: dict[str, tuple[str, Callable]] = {}
         self._lock = threading.RLock()
         self.initialize()
 
@@ -272,18 +277,44 @@ class CapabilityRegistry(BaseMembrane):
                 pass
 
     def subscribe(self, event_type: str, callback: Callable) -> str:
+        """Register *callback* for *event_type*; returns an opaque subscription ID."""
         sub_id = f"sub_{uuid.uuid4().hex[:8]}"
         with self._lock:
             self._subscriptions[event_type].append(callback)
+            self._sub_registry[sub_id] = (event_type, callback)
         return sub_id
 
     def unsubscribe(self, subscription_id: str) -> bool:
-        # Simplified memory sub cleanup not implemented for brevity
-        return True
+        """Remove a subscription by ID. Returns True if found and removed."""
+        with self._lock:
+            entry = self._sub_registry.pop(subscription_id, None)
+            if entry is None:
+                return False
+            event_type, callback = entry
+            try:
+                self._subscriptions[event_type].remove(callback)
+            except ValueError:
+                pass  # already removed — still report success
+            return True
+
+    @staticmethod
+    def _validate_capability(capability: str) -> None:
+        """Validate a capability pattern to prevent injection and malformed wildcards.
+
+        Raises:
+            ValueError: if *capability* contains characters outside the allowed set
+                        ``[a-z0-9_.*]``.
+        """
+        import re
+        if not re.match(r'^[a-z0-9_.\*]+$', capability):
+            raise ValueError(f"Invalid capability pattern: {capability!r}")
 
     def list_agents(
         self, state: str | None = None, capability: str | None = None
     ) -> list[dict[str, Any]]:
+        """Return a list of registered agents, optionally filtered by *state* and/or *capability*."""
+        if capability is not None:
+            self._validate_capability(capability)
         query = "SELECT * FROM agents"
         params = []
         conditions = []

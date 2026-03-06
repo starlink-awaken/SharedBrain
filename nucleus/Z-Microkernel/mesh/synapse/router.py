@@ -13,7 +13,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Authority: nucleus/interfaces/synapse.py
+Authority: AGENTS.md
 Layer: L2
 Summary: 'Synapse Router - Intelligent task routing to ISynapseWorker instances'
 Tags:
@@ -26,10 +26,6 @@ Tags:
 
 import logging
 import threading
-
-_log = logging.getLogger(__name__)
-
-# Import interfaces
 import time
 from dataclasses import dataclass, field
 from enum import Enum
@@ -44,12 +40,9 @@ from nucleus.Z_Microkernel.mesh.synapse.registry import (
     get_synapse_registry,
 )
 
-_log = logging.getLogger(__name__)
+__all__ = ["SynapseRouter", "RoutingStrategy", "CircuitBreaker", "RoutingRule", "get_synapse_router"]
 
 _log = logging.getLogger(__name__)
-
-# Configure logging
-logger = logging.getLogger(__name__)
 
 
 class RoutingStrategy(Enum):
@@ -95,7 +88,7 @@ class CircuitBreaker:
                 if time.time() - self.last_failure_time >= self.recovery_timeout:
                     self.state = CircuitState.HALF_OPEN
                     self.half_open_calls = 0
-                    logger.info("Circuit breaker transitioning to HALF_OPEN")
+                    _log.info("Circuit breaker transitioning to HALF_OPEN")
                     return True
                 return False
 
@@ -116,7 +109,7 @@ class CircuitBreaker:
                     self.state = CircuitState.CLOSED
                     self.failure_count = 0
                     self.success_count = 0
-                    logger.info("Circuit breaker CLOSED (recovered)")
+                    _log.info("Circuit breaker CLOSED (recovered)")
             else:
                 self.failure_count = 0
 
@@ -128,10 +121,10 @@ class CircuitBreaker:
 
             if self.state == CircuitState.HALF_OPEN:
                 self.state = CircuitState.OPEN
-                logger.warning("Circuit breaker OPEN (recovery failed)")
+                _log.warning("Circuit breaker OPEN (recovery failed)")
             elif self.failure_count >= self.failure_threshold:
                 self.state = CircuitState.OPEN
-                logger.warning(f"Circuit breaker OPEN (failure count: {self.failure_count})")
+                _log.warning(f"Circuit breaker OPEN (failure count: {self.failure_count})")
 
 
 @dataclass
@@ -178,7 +171,7 @@ class SynapseRouter:
         # 默认路由规则
         self._setup_default_rules()
 
-        logger.info("SynapseRouter initialized")
+        _log.info("SynapseRouter initialized")
 
     # ------------------------------------------------------------------
     # Thread-local envelope helpers (replaces instance-level _pending_envelope)
@@ -242,7 +235,7 @@ class SynapseRouter:
         """
         with self._lock:
             self._routing_rules[rule.task_type] = rule
-        logger.debug(f"Registered routing rule for task type: {rule.task_type}")
+        _log.debug(f"Registered routing rule for task type: {rule.task_type}")
 
     def get_rule(self, task_type: str) -> RoutingRule | None:
         """获取路由规则"""
@@ -285,7 +278,7 @@ class SynapseRouter:
         candidates = self._discover_candidates(envelope, rule)
 
         if not candidates:
-            logger.error(f"No synapse found for message {envelope.id}")
+            _log.error(f"No synapse found for message {envelope.id}")
             return False, {
                 "status": "error",
                 "error": "NO_SYNAPSE_AVAILABLE",
@@ -305,7 +298,7 @@ class SynapseRouter:
                 # 检查熔断器
                 cb = self._get_circuit_breaker(record.synapse_id)
                 if not cb.can_execute():
-                    logger.debug(f"Circuit breaker OPEN for {record.synapse_id}, skipping")
+                    _log.debug(f"Circuit breaker OPEN for {record.synapse_id}, skipping")
                     continue
 
                 # 尝试分发
@@ -318,10 +311,10 @@ class SynapseRouter:
                 else:
                     cb.record_failure()
                     self.registry.record_task_result(record.synapse_id, False)
-                    logger.warning(f"Dispatch failed to {record.synapse_id}, trying next")
+                    _log.warning(f"Dispatch failed to {record.synapse_id}, trying next")
 
             if attempt < max_retries:
-                logger.info(f"Retry {attempt + 1}/{max_retries} for message {envelope.id}")
+                _log.info(f"Retry {attempt + 1}/{max_retries} for message {envelope.id}")
                 time.sleep(0.5 * (attempt + 1))  # 指数退避
 
         return False, {
@@ -435,11 +428,11 @@ class SynapseRouter:
                     "estimated_eu": receipt.estimated_eu,
                 }
             else:
-                logger.warning(f"Synapse {synapse_id} rejected message: {receipt.reason}")
+                _log.warning(f"Synapse {synapse_id} rejected message: {receipt.reason}")
                 return False, {"status": "rejected", "reason": receipt.reason}
 
         except Exception as e:
-            logger.error(f"Dispatch error to {synapse_id}: {e}")
+            _log.error(f"Dispatch error to {synapse_id}: {e}")
             return False, {"status": "error", "error": str(e)}
         finally:
             # 恢复状态

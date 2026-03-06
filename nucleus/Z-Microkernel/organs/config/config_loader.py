@@ -5,6 +5,7 @@ Status: ACTIVE
 Version: 2.0.0
 Owner: '@Sisyphus'
 Layer: L3
+Authority: AGENTS.md
 Summary: >
   Centralized environment-variable config loader with schema registry,
   singleton access, type-casting, required-field validation, and an
@@ -47,6 +48,16 @@ from typing import Any
 import yaml
 
 from .schema_validator import SchemaValidator
+
+__all__ = [
+    "ConfigLoader",
+    "ConfigSchema",
+    "ConfigValidationError",
+    "Config",
+    "FileConfigLoader",
+    "ValidationError",
+    "ValidationResult",
+]
 
 _log = logging.getLogger(__name__)
 

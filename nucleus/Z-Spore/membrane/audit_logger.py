@@ -34,9 +34,6 @@ from typing import Any
 _log = logging.getLogger(__name__)
 
 
-logger = logging.getLogger(__name__)
-
-
 class AuditEventType(Enum):
     """审计事件类型"""
 

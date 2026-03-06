@@ -13,9 +13,10 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: D-Execution/rules/agent_process_protocol_v1.md
+Authority: AGENTS.md
 Layer: L3
 Constraint: "[!!] EXECUTION_SANDBOX_STRICT"
+Summary: 'Agent process lifecycle management with concurrency state machine and sandbox isolation'
 ---
 """
 # ⚙️ 执行调度器 (Execution Scheduler)
@@ -32,6 +33,8 @@ import uuid
 from typing import Any
 
 _log = logging.getLogger(__name__)
+
+__all__ = ["QueueFullError", "ExecutionScheduler"]
 # 必须继承基础物理沙盒膜
 
 

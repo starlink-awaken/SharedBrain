@@ -5,6 +5,7 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Architect'
 Layer: Z-Microkernel
+Authority: AGENTS.md
 Summary: "Structured logging with correlation IDs for B-OS request tracing"
 ---
 """
@@ -13,6 +14,8 @@ import contextvars
 import logging
 from collections.abc import Generator
 from contextlib import contextmanager
+
+__all__ = ["log_context", "get_logger", "get_request_id", "get_session_id", "CorrelationFilter"]
 
 _request_id: contextvars.ContextVar[str] = contextvars.ContextVar("request_id", default="")
 _session_id: contextvars.ContextVar[str] = contextvars.ContextVar("session_id", default="")

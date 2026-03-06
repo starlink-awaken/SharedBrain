@@ -10,12 +10,13 @@
 """
 ---
 Type: Interface
-Status: SCAFFOLD
+Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: D-Execution/rules/symphony_protocol.md
+Authority: AGENTS.md
 Layer: L3
 Constraint: "[!!] COORDINATOR_INTERFACE_ONLY"
+Summary: 'IExecutionCoordinator ABC and proxy for Symphony 4-phase flow synchronization'
 ---
 """
 # 🎼 执行协调器接口 (Execution Coordinator Interface)
@@ -28,7 +29,12 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
+__all__ = ["IExecutionCoordinator", "ExecutionCoordinatorProxy"]
+
+
 class IExecutionCoordinator(ABC):
+    """Abstract base class for Symphony 4-phase execution flow coordination."""
+
     @abstractmethod
     def coordinate_phase(self, phase: int, context: dict[str, Any]) -> bool:
         """确保所有参与节点在指定阶段（如 Scaffolding）达成同步"""

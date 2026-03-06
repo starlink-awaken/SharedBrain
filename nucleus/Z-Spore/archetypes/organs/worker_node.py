@@ -4,9 +4,10 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 0.0.0
 Owner: '@Sisyphus'
+Authority: AGENTS.md
 Layer: L0-L2
 Constraint: "[!!] AUTO_ADDED_METADATA"
-Summary: 'Auto-added metadata for nucleus/Z-Spore/archetypes/organs/worker_node.py'
+Summary: 'Minimal worker node stub — differentiated by LifeCompiler for B-OS node registration'
 Tags:
 - auto-metadata
 ---
@@ -22,6 +23,11 @@ Tags:
 # =============================================================================
 
 
+__all__ = ["Worker_node"]
+
+
 # Differentiated by LifeCompiler
 class Worker_node:
+    """Minimal worker node stub — differentiated by LifeCompiler at boot time."""
+
     pass

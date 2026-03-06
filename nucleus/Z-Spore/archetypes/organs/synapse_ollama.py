@@ -13,9 +13,10 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Claude-Code'
-Authority: Z-Core/L2-Law/rules/R2-ACT-SYS-PT01-hram_protocol.md
+Authority: AGENTS.md
 Layer: L4
 Constraint: "[!!] OLLAMA_SYNAPSE_LOCAL_ONLY"
+Summary: 'Ollama synapse driver — integrates local LLM compute into the Leviathan cognitive grid'
 ---
 """
 # 🔌 Ollama 突触驱动 (Ollama Synapse Driver)
@@ -32,6 +33,9 @@ from typing import Any
 from base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
+
+__all__ = ["OllamaSynapse"]
+
 
 class OllamaSynapse(BaseMembrane):
     """B-OS 本地语义算力突触"""

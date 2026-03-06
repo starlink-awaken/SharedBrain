@@ -4,9 +4,10 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 0.0.0
 Owner: '@Sisyphus'
+Authority: AGENTS.md
 Layer: L0-L2
 Constraint: "[!!] AUTO_ADDED_METADATA"
-Summary: 'Auto-added metadata for nucleus/Z-Spore/archetypes/organs/task_manager.py'
+Summary: 'B-OS task carrier and lifecycle manager — create, commit, close and reflect tasks'
 Tags:
 - auto-metadata
 ---
@@ -27,10 +28,12 @@ import os
 import sys
 import time
 
-from env_resolver import Config
+from env_resolver import Config  # type: ignore[import]
+from reflection_engine import RE  # type: ignore[import]
 
 _log = logging.getLogger(__name__)
-from reflection_engine import RE
+
+__all__ = ["TaskManager", "TM"]
 
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 

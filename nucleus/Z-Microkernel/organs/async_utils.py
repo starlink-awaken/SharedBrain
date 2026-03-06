@@ -44,6 +44,8 @@ import logging
 from collections.abc import Callable, Coroutine
 from typing import Any, TypeVar
 
+__all__ = ["run_sync", "run_async", "with_timeout"]
+
 _log = logging.getLogger(__name__)
 
 T = TypeVar("T")
@@ -163,6 +165,8 @@ async def with_timeout(
         # With custom fallback:
         value = await with_timeout(fetch_data(), 3.0, timeout_result={})
     """
+    if timeout_seconds <= 0:
+        raise ValueError(f"timeout_seconds must be > 0, got {timeout_seconds!r}")
     try:
         return await asyncio.wait_for(coro, timeout=timeout_seconds)
     except asyncio.TimeoutError:

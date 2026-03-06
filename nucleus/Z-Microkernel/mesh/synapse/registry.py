@@ -13,7 +13,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Authority: nucleus/interfaces/synapse.py
+Authority: AGENTS.md
 Layer: L2
 Summary: 'Dynamic Synapse Registry - Runtime registration and discovery of ISynapseWorker instances'
 Tags:
@@ -36,6 +36,8 @@ from threading import RLock
 from typing import Any
 
 from nucleus.interfaces.synapse import AgentCard, ISynapseWorker
+
+__all__ = ["SynapseStatus", "SynapseRecord", "SynapseRegistry", "get_synapse_registry"]
 
 _log = logging.getLogger(__name__)
 

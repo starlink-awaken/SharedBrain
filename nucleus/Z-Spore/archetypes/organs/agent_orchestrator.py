@@ -10,12 +10,13 @@
 """
 ---
 Type: Interface
-Status: SCAFFOLD
+Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: D-Execution/rules/agent_lifecycle.md
+Authority: AGENTS.md
 Layer: L3
 Constraint: "[!!] ORCHESTRATOR_INTERFACE_ONLY"
+Summary: 'IAgentOrchestrator ABC and AgentOrchestratorProxy for multi-agent task decomposition'
 ---
 """
 # 🎭 智能体编排器接口 (Agent Orchestrator Interface)
@@ -29,7 +30,12 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
+__all__ = ["IAgentOrchestrator", "AgentOrchestratorProxy"]
+
+
 class IAgentOrchestrator(ABC):
+    """Abstract base class for multi-agent task orchestration."""
+
     @abstractmethod
     def decompose_task(self, requirement: str) -> list[dict[str, Any]]:
         """将宏观意图拆解为可执行的原子任务序列"""

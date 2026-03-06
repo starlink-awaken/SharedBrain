@@ -13,9 +13,10 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-13_omni_bus_axiom.md
+Authority: AGENTS.md
 Layer: L3
 Constraint: "[!!] CAUSALITY_KERNEL_PRIMITIVE"
+Summary: 'Authority chain verification and event ripple emission for B-OS physical writes'
 ---
 """
 # 🌀 因果共振引擎 (Causality Resonance Engine)
@@ -35,6 +36,9 @@ from datetime import datetime
 from pathlib import Path
 
 _log = logging.getLogger(__name__)
+
+__all__ = ["CRE"]
+
 _BOS_ROOT = Path(os.environ.get("BOS_ROOT", Path(__file__).resolve().parent.parent.parent))
 _BOS_ROOT = Path(os.environ.get("BOS_ROOT", Path(__file__).resolve().parent.parent.parent))
 _EVENT_DB_CANDIDATES = [

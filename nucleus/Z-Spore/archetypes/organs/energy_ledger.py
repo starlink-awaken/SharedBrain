@@ -13,9 +13,10 @@ Type: Organ
 Status: ACTIVE
 Version: 1.1.0
 Owner: '@Claude-Code'
-Authority: D-Economy/rules/metabolic_law_v1.md
+Authority: AGENTS.md
 Layer: L3
 Constraint: "[!!] EU_LEDGER_ATOMICITY"
+Summary: 'Atomic EU energy accounting — deduction, credit, emergency loans, and ledger integrity'
 ---
 """
 # 🔋 能量账本 (Energy Ledger)
@@ -26,6 +27,8 @@ import os
 import sqlite3
 
 _log = logging.getLogger(__name__)
+
+__all__ = ["InsufficientEnergyError", "LedgerLockTimeoutError", "EnergyLedger"]
 # 必须继承基础物理沙盒膜
 
 

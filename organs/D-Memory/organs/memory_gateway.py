@@ -1,12 +1,3 @@
-import hashlib
-import hmac
-import logging
-import os
-import sqlite3
-import time
-import uuid
-from typing import TypedDict
-
 """
 ---
 Type: Infrastructure
@@ -33,6 +24,15 @@ D-Memory: Holographic Memory Gateway
 Implements Cryptographic URI Mediation for Memory Access.
 Never exposes raw DB paths to external workers.
 """
+
+import hashlib
+import hmac
+import logging
+import os
+import sqlite3
+import time
+import uuid
+from typing import TypedDict
 
 _log = logging.getLogger(__name__)
 

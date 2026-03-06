@@ -4,9 +4,10 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 0.0.0
 Owner: '@Sisyphus'
+Authority: AGENTS.md
 Layer: L0-L2
 Constraint: "[!!] AUTO_ADDED_METADATA"
-Summary: 'Auto-added metadata for nucleus/Z-Spore/archetypes/organs/ils_engine.py'
+Summary: 'Unified Immune & Law System engine — LAW, SHIELD, and WITNESS pillars'
 Tags:
 - auto-metadata
 ---
@@ -63,7 +64,8 @@ from .ils_types import (
 )
 
 _log = logging.getLogger(__name__)
-logger = logging.getLogger(__name__)
+
+__all__ = ["ImmuneLawSystem"]
 
 # ============================================================================
 # MAIN ILS CLASS

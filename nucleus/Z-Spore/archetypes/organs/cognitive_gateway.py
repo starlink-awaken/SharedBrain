@@ -13,9 +13,10 @@ Type: Organ
 Status: ACTIVE
 Version: 2.2.0
 Owner: '@Gemini-CLI'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-19_cognitive_arbitrage_axiom.md
+Authority: AGENTS.md
 Layer: L3
 Constraint: "[!!] HRAM_THREE_LAYER_MAPPING"
+Summary: 'HRAM v2.0 cognitive gateway — Synapse → Provider → Model three-layer arbitrage'
 ---
 """
 # 🧠 认知网关 (Cognitive Gateway v2.2.0 - Leviathan Edition)
@@ -32,6 +33,8 @@ from typing import Any
 from base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
+
+__all__ = ["LLMNode", "CognitiveGateway", "Gateway"]
 
 @dataclass
 class LLMNode:
