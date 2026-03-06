@@ -35,8 +35,6 @@ Tags:
 # ─────────────────────────────────────────────────────────────────────────────
 
 _log = logging.getLogger(__name__)
-try:
-
 # ── sys.path bootstrap (follows agent_orchestrator.py pattern) ────────────────
 try:
     _project_root = os.environ.get("BOS_ROOT")
@@ -146,6 +144,8 @@ _DEFAULT_DB_PATH = "organs/D-Execution/data/tasks.db"
 # SemanticOrchestrator
 # ─────────────────────────────────────────────────────────────────────────────
 
+
+from organs.D_Execution.organs.intent_particle import IntentParticle, MetabolicStage
 
 class SemanticOrchestrator(BaseMembrane):
     """
@@ -331,6 +331,35 @@ class SemanticOrchestrator(BaseMembrane):
             return []
 
     # ── Legacy compatibility shim ─────────────────────────────────────────────
+
+    def assign_role(self, particle: IntentParticle) -> IntentParticle:
+        """
+        Assign a role to an IntentParticle using CapabilityMatcher.
+        Supports dynamic role 'differentiation' if no match is found.
+        """
+        if self._matcher:
+            match = None
+            try:
+                # Try L2 Organ interface: match(particle)
+                match = self._matcher.match(particle)
+            except TypeError:
+                # Fallback to Engine interface: match(capability, workers)
+                # or match_from_registry(capability)
+                cap = particle.required_capabilities[0] if particle.required_capabilities else "*"
+                if hasattr(self._matcher, "match_from_registry"):
+                    match = self._matcher.match_from_registry(cap)
+            
+            if match:
+                particle.assigned_role = getattr(match, "role_id", str(match))
+                particle.stage = MetabolicStage.ABSORBED
+            else:
+                # Dynamic Differentiation: Create a virtual role for this specific intent
+                virtual_role_id = f"VIRTUAL-{particle.intent[:10].upper()}-{uuid.uuid4().hex[:4].upper()}"
+                particle.assigned_role = virtual_role_id
+                particle.stage = MetabolicStage.ABSORBED
+                logger.info(f"[SemanticOrchestrator] Differentiated virtual role: {virtual_role_id}")
+        
+        return particle
 
     def decompose_vision_compat(self, vision_id: str) -> list[dict[str, Any]]:
         """

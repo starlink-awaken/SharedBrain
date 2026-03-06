@@ -1,10 +1,9 @@
+import logging
 import time
 import uuid
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -33,12 +32,8 @@ _log = logging.getLogger(__name__)
 class MetabolicStage(Enum):
     """意图代谢的生命周期阶段"""
 
-
-
-class MetabolicStage(Enum):
-    """意图代谢的生命周期阶段"""
-
     INGESTED = "ingested"  # 已摄入：原始意图刚进入系统
+    PLANNING = "planning"  # 规划中：正在进行愿景拆解
     DIGESTING = "digesting"  # 消化中：正在进行语义拆解与 DAG 构建
     ABSORBED = "absorbed"  # 已吸收：任务已撮合至具体的 Role/Worker
     METABOLIZING = "metabolizing"  # 代谢中：Worker 正在物理执行
@@ -161,3 +156,5 @@ class VisionParticle(IntentParticle):
         if not self.id.startswith("VISION-"):
             # 覆写默认生成的 INTENT- 前缀
             self.id = self.id.replace("INTENT-", "VISION-")
+        if getattr(self, "root_id", "").startswith("INTENT-"):
+            self.root_id = self.id
