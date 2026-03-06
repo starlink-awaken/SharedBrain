@@ -1,0 +1,111 @@
+"""
+---
+Type: Tests
+Status: Active
+Layer: L5-Economy
+Summary: Edge-case unit tests for NectarEngine.calculate_reward (five-factor formula).
+---
+"""
+
+import os
+import sys
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../..")))
+
+import pytest
+
+
+class TestNectarEngineFiveFactorFormula:
+    """Edge-case tests for the five-factor calculate_reward method."""
+
+    @pytest.fixture
+    def engine(self):
+        from nectar_engine import NectarEngine
+
+        return NectarEngine()
+
+    # -- 1. maximum inputs produce max reward ---------------------------------
+
+    def test_max_inputs_produce_max_base_reward(self, engine):
+        """All factors = 1.0, no bonus → reward == 100.0."""
+        reward = engine.calculate_reward_factors(
+            intent_quality=1.0,
+            experience_coherence=1.0,
+            utility_delivered=1.0,
+            efficiency_ratio=1.0,
+        )
+        assert reward == 100.0
+
+    # -- 2. zero inputs produce zero reward -----------------------------------
+
+    def test_zero_inputs_produce_zero_reward(self, engine):
+        """All factors = 0.0, no bonus → reward == 0.0."""
+        reward = engine.calculate_reward_factors(
+            intent_quality=0.0,
+            experience_coherence=0.0,
+            utility_delivered=0.0,
+            efficiency_ratio=0.0,
+        )
+        assert reward == 0.0
+
+    # -- 3. innovation bonus is capped at 0.5 × SCALE -------------------------
+
+    def test_innovation_bonus_capped(self, engine):
+        """innovation_bonus > 0.5 is clamped to 0.5."""
+        reward_capped = engine.calculate_reward_factors(
+            intent_quality=0.0,
+            experience_coherence=0.0,
+            utility_delivered=0.0,
+            efficiency_ratio=0.0,
+            innovation_bonus=999.0,  # way over the cap
+        )
+        # Max bonus is 0.5 × 100 = 50
+        assert reward_capped == 50.0
+
+    # -- 4. out-of-range inputs raise ValueError ------------------------------
+
+    def test_out_of_range_raises_value_error(self, engine):
+        """Negative factor value raises ValueError."""
+        with pytest.raises(ValueError, match="intent_quality"):
+            engine.calculate_reward_factors(
+                intent_quality=-0.1,
+                experience_coherence=0.5,
+                utility_delivered=0.5,
+                efficiency_ratio=0.5,
+            )
+
+    def test_over_range_raises_value_error(self, engine):
+        """Factor > 1.0 raises ValueError."""
+        with pytest.raises(ValueError, match="efficiency_ratio"):
+            engine.calculate_reward_factors(
+                intent_quality=0.5,
+                experience_coherence=0.5,
+                utility_delivered=0.5,
+                efficiency_ratio=1.5,
+            )
+
+    # -- 5. weighted-sum formula correctness ----------------------------------
+
+    def test_weighted_sum_formula(self, engine):
+        """Verify the formula: (0.5×0.30 + 0.5×0.25 + 0.5×0.30 + 0.5×0.15) × 100."""
+        reward = engine.calculate_reward_factors(
+            intent_quality=0.5,
+            experience_coherence=0.5,
+            utility_delivered=0.5,
+            efficiency_ratio=0.5,
+            innovation_bonus=0.0,
+        )
+        expected = (0.5 * 0.30 + 0.5 * 0.25 + 0.5 * 0.30 + 0.5 * 0.15) * 100.0
+        assert abs(reward - expected) < 1e-6
+
+    # -- 6. result is rounded to two decimal places ---------------------------
+
+    def test_result_rounded_to_2dp(self, engine):
+        """Return value has at most 2 decimal places."""
+        reward = engine.calculate_reward_factors(
+            intent_quality=1 / 3,
+            experience_coherence=1 / 3,
+            utility_delivered=1 / 3,
+            efficiency_ratio=1 / 3,
+        )
+        assert reward == round(reward, 2)

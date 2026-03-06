@@ -80,6 +80,10 @@ class EnergyLedger(BaseMembrane):
         -- 优化性能：复合索引加速按 Agent 统计和按时间排序
         CREATE INDEX IF NOT EXISTS idx_ledger_composite ON eu_ledger(agent_id, id DESC);
         CREATE INDEX IF NOT EXISTS idx_ledger_timestamp ON eu_ledger(timestamp);
+        -- Additional indexes for large-ledger performance (agent balance queries)
+        CREATE INDEX IF NOT EXISTS idx_transactions_agent_id ON eu_ledger(agent_id);
+        CREATE INDEX IF NOT EXISTS idx_transactions_timestamp ON eu_ledger(timestamp);
+        CREATE INDEX IF NOT EXISTS idx_transactions_agent_time ON eu_ledger(agent_id, timestamp);
         """
         PersistenceProvider.initialize_db(self.db_path, schema)
 
@@ -247,6 +251,27 @@ class EnergyLedger(BaseMembrane):
                 "SELECT balance_after FROM eu_ledger ORDER BY id DESC LIMIT 1"
             ).fetchone()
             return row["balance_after"] if row else 0.0
+
+    def get_all_balances(self) -> dict[str, float]:
+        """Return the most-recent balance_after for every agent_id in the ledger.
+
+        Used by EUMonitor to check per-agent EU levels.  The result is a
+        best-effort snapshot — not a strict atomic read across all agents.
+
+        Returns:
+            Mapping of agent_id → latest balance_after value.
+        """
+        with PersistenceProvider.get_connection(self.db_path) as conn:
+            rows = conn.execute(
+                """
+                SELECT agent_id, balance_after
+                FROM eu_ledger
+                WHERE id IN (
+                    SELECT MAX(id) FROM eu_ledger GROUP BY agent_id
+                )
+                """
+            ).fetchall()
+        return {row["agent_id"]: row["balance_after"] for row in rows}
 
 
 # 全局单例

@@ -112,8 +112,72 @@ class NectarEngine(
 
     # ── INectarEngine ─────────────────────────────────────────────────────────
 
+    # ── Five-factor formula (simple weighted sum) ─────────────────────────────
+
+    def calculate_reward_factors(
+        self,
+        intent_quality: float,
+        experience_coherence: float,
+        utility_delivered: float,
+        efficiency_ratio: float,
+        innovation_bonus: float = 0.0,
+    ) -> float:
+        """Calculate Nectar reward using the five-factor weighted-sum formula.
+
+        Formula::
+
+            Nectar = (IQ × W1 + EC × W2 + UD × W3 + ER × W4) × SCALE
+                     + min(innovation_bonus, 0.5) × SCALE
+
+        Weights (from SOUL spec): W1=0.30, W2=0.25, W3=0.30, W4=0.15, Σ=1.0
+        SCALE = 100.0 → max 100 Nectar from base factors + up to 50 bonus.
+
+        Args:
+            intent_quality:         Quality of intent served              [0.0–1.0].
+            experience_coherence:   Consistency of agent behaviour        [0.0–1.0].
+            utility_delivered:      Actual value delivered                [0.0–1.0].
+            efficiency_ratio:       EU used / EU budgeted                 [0.0–1.0].
+            innovation_bonus:       Bonus for novel / creative solutions  [0.0–0.5].
+
+        Returns:
+            Nectar reward rounded to 2 dp.
+
+        Raises:
+            ValueError: If any core factor is outside [0.0, 1.0].
+        """
+        for name, val in (
+            ("intent_quality", intent_quality),
+            ("experience_coherence", experience_coherence),
+            ("utility_delivered", utility_delivered),
+            ("efficiency_ratio", efficiency_ratio),
+        ):
+            if not 0.0 <= val <= 1.0:
+                raise ValueError(f"{name} must be in [0.0, 1.0], got {val}")
+
+        W1, W2, W3, W4 = 0.30, 0.25, 0.30, 0.15  # weights from SOUL spec
+        SCALE = 100.0  # max Nectar per transaction
+
+        base = (
+            intent_quality * W1
+            + experience_coherence * W2
+            + utility_delivered * W3
+            + efficiency_ratio * W4
+        )
+        reward = base * SCALE + min(innovation_bonus, 0.5) * SCALE
+        return round(reward, 2)
+
+    # ── Complex formula (task-result based) ──────────────────────────────────
+
+    def calculate_reward_from_result(self, result: TaskResult, task_budget: float) -> float:
+        """Alias for backward compatibility.
+
+        .. deprecated::
+            Prefer :meth:`calculate_reward` with explicit TaskResult and budget.
+        """
+        return self.calculate_reward(result, task_budget)
+
     def calculate_reward(self, result: TaskResult, task_budget: float) -> float:
-        """Compute Nectar reward for a completed task.
+        """Compute Nectar reward for a completed task using multi-factor model.
 
         Args:
             result:      Completed TaskResult.
