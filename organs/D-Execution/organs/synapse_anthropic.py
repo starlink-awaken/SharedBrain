@@ -37,8 +37,8 @@ _log = logging.getLogger(__name__)
 class AnthropicSynapse(BaseMembrane):
     """B-OS Anthropic 协议语义算力突触"""
 
-    def __init__(self, 
-                 api_key: str = os.environ.get("BOS_ANTHROPIC_KEY", ""), 
+    def __init__(self,
+                 api_key: str = os.environ.get("BOS_ANTHROPIC_KEY", ""),
                  base_url: str = os.environ.get("BOS_ANTHROPIC_URL", "https://api.anthropic.com")):
         super().__init__(metadata_path="organs/D-Execution/organs/synapse_anthropic.py")
         self.api_key = api_key
@@ -106,7 +106,7 @@ class AnthropicSynapse(BaseMembrane):
             for m in model_list:
                 # 基础打分逻辑
                 iq = 9.0 if "opus" in m or "sonnet" in m else 8.0
-                
+
                 card = {
                     "model_id": f"anthropic-{m}",
                     "provider": "longcat" if "longcat" in self.base_url else "anthropic",

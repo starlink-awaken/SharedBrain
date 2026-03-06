@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import sys
 import threading
 import time
@@ -12,10 +13,7 @@ from typing import Any
 
 from base_membrane import BaseMembrane
 from graph_store import Entity, Relation
-
 from query_engine import CallGraphNode, CentralityScore, GraphQueryEngine, PathResult
-import logging
-
 
 """
 ---

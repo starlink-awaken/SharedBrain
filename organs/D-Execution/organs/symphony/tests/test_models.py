@@ -1,7 +1,6 @@
 from datetime import datetime
 
 from organs.D_Execution.organs.symphony.models import (
-    AgentProfile,
     AgentCapability,
     AgentProfile,
     MatchResult,
@@ -15,6 +14,7 @@ from organs.D_Execution.organs.symphony.models import (
     Trigger,
     TriggerType,
 )
+
 """
 ---
 Type: Organ

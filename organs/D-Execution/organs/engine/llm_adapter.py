@@ -48,6 +48,12 @@ class StandardAdapter:
         self.api_key = os.environ.get("BOS_LLM_KEY", _MOCK_KEY_SENTINEL)
         self.base_url = os.environ.get("BOS_LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
         self.model_name = model_name or os.environ.get("BOS_LLM_MODEL", "gpt-4o-mini")
+        
+        # Determine protocol
+        if "anthropic" in self.base_url.lower() or "claude" in self.model_name.lower():
+            self.protocol = "anthropic"
+        else:
+            self.protocol = "openai"
 
     @property
     def is_mock(self) -> bool:
@@ -55,10 +61,13 @@ class StandardAdapter:
 
     def chat(self, prompt: str, context: list | None = None, schema: dict | None = None) -> dict:
         """[原子] 发起模型对话。未配置 BOS_LLM_KEY 时返回 mock 响应。"""
-        _log.info("📡 [LA-01] {self.model_name} — {'MOCK' if self.is_mock else 'LIVE'}")
+        _log.info(f"📡 [LA-01] {self.model_name} ({self.protocol}) — {'MOCK' if self.is_mock else 'LIVE'}")
         if self.is_mock:
             return self._mock_response(prompt)
-        return self._live_call(prompt, context, schema)
+        
+        if self.protocol == "anthropic":
+            return self._anthropic_call(prompt, context)
+        return self._openai_call(prompt, context, schema)
 
     def _mock_response(self, prompt: str) -> dict:
         return {
@@ -71,8 +80,8 @@ class StandardAdapter:
             },
         }
 
-    def _live_call(self, prompt: str, context: list | None, schema: dict | None) -> dict:
-        """向 OpenAI-compatible API 发起真实请求。"""
+    def _openai_call(self, prompt: str, context: list | None, schema: dict | None) -> dict:
+        """向 OpenAI-compatible API 发起请求。"""
         messages = list(context) if context else []
         messages.append({"role": "user", "content": prompt})
 
@@ -100,7 +109,57 @@ class StandardAdapter:
             }
         except urllib.error.HTTPError as e:
             error_body = e.read().decode("utf-8", errors="replace")
-            raise RuntimeError(f"[LA-01] HTTP {e.code}: {error_body}") from e
+            raise RuntimeError(f"[LA-01] OpenAI API Error {e.code}: {error_body}") from e
+
+    def _anthropic_call(self, prompt: str, context: list | None) -> dict:
+        """向 Anthropic-compatible API 发起请求。"""
+        messages = []
+        system_prompt = None
+        
+        if context:
+            for m in context:
+                if m.get("role") == "system":
+                    system_prompt = m.get("content")
+                else:
+                    messages.append(m)
+        
+        messages.append({"role": "user", "content": prompt})
+
+        payload: dict = {
+            "model": self.model_name,
+            "max_tokens": 4096,
+            "messages": messages
+        }
+        if system_prompt:
+            payload["system"] = system_prompt
+
+        data = json.dumps(payload).encode("utf-8")
+        req = urllib.request.Request(
+            f"{self.base_url}/v1/messages",
+            data=data,
+            headers={
+                "Content-Type": "application/json",
+                "x-api-key": self.api_key,
+                "Authorization": f"Bearer {self.api_key}",
+                "anthropic-version": "2023-06-01",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+            
+            content = body["content"][0]["text"]
+            return {
+                "response": content,
+                "model": body.get("model", self.model_name),
+                "usage": {
+                    "prompt_tokens": body.get("usage", {}).get("input_tokens", 0),
+                    "completion_tokens": body.get("usage", {}).get("output_tokens", 0),
+                }
+            }
+        except urllib.error.HTTPError as e:
+            error_body = e.read().decode("utf-8", errors="replace")
+            raise RuntimeError(f"[LA-01] Anthropic API Error {e.code}: {error_body}") from e
 
 
 def get_default_adapter() -> StandardAdapter:

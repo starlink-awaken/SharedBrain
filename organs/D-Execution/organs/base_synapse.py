@@ -1,3 +1,4 @@
+import logging
 import os
 import subprocess
 import sys as _sys
@@ -6,8 +7,6 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
 from base_membrane import BaseMembrane
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝

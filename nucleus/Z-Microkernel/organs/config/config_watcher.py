@@ -17,14 +17,13 @@ Tags:
 负责监听配置文件变更
 """
 
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
 from threading import Event, Thread
-
-import logging
 
 from watchdog.events import (
     FileSystemEvent,
@@ -194,7 +193,7 @@ class ConfigWatcher:
             for callback in self._callbacks:
                 try:
                     callback(event)
-                except Exception as e:
+                except Exception:
                     _log.info("[ConfigWatcher] 回调执行失败：{callback.__name__}, 错误：{e}")
 
         self._handler = ConfigChangeHandler(handle_event)

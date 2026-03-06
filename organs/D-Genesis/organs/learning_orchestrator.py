@@ -1,4 +1,5 @@
 import json
+import logging
 import sys
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -6,8 +7,6 @@ from pathlib import Path
 from typing import Any
 
 from base_membrane import BaseMembrane
-import logging
-
 
 """
 ---

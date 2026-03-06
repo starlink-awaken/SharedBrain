@@ -50,6 +50,7 @@ class RoleWorkerSession:
         state_snapshot: dict | None = None,
         status: str = "active",
         memory_context_loaded: bool = False,
+        memory_context_dump: dict | None = None,
     ):
         self.session_id = session_id
         self.role_id = role_id
@@ -59,6 +60,7 @@ class RoleWorkerSession:
         self.state_snapshot = state_snapshot or {}
         self.status = status
         self.memory_context_loaded = memory_context_loaded
+        self.memory_context_dump = memory_context_dump or {}
 
     def to_dict(self) -> dict:
         """转换为字典格式"""

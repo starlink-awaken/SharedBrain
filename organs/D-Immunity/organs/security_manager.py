@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import os
 import re
 from collections.abc import Mapping
@@ -7,8 +8,6 @@ from dataclasses import dataclass
 from typing import Any
 
 from rbac import Decision, is_allowed
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝

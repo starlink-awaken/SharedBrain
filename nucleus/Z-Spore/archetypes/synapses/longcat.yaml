@@ -1,0 +1,27 @@
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# 内涵: Longcat (Anthropic-Compatible) 配置文件
+# 外延: Anthropic 协议集成、Longcat 平台适配
+# 功能: 配置 Longcat 突触、定义 Messages API 调用、设置鉴权
+# =============================================================================
+
+# 🔌 Longcat 突触驱动 (Longcat Synapse Driver)
+# 职责: 将 Longcat 提供的 Anthropic 协议算力接入 B-OS 认知网格。
+
+---
+tool_id: "synapse-longcat"
+provider: "Longcat-Platform"
+actions:
+  chat:
+    command: |
+      curl -s ${BOS_ANTHROPIC_URL:-https://api.longcat.chat/anthropic}/v1/messages \
+      -H 'Content-Type: application/json' \
+      -H "x-api-key: ${BOS_ANTHROPIC_KEY}" \
+      -H "anthropic-version: 2023-06-01" \
+      -d '{
+        "model": "{{model}}",
+        "max_tokens": 4096,
+        "messages": [{"role": "user", "content": "{{prompt}}"}]
+      }'
+timeout: 60

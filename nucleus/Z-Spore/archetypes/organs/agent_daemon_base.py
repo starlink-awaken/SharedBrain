@@ -23,12 +23,12 @@ Constraint: "[!!] AGENT_DAEMON_AUTONOMY"
 
 import abc
 import importlib.util
+import logging
 import sys
 import threading
 import time
 import traceback
 from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
 
@@ -134,7 +134,7 @@ class AgentDaemonBase(abc.ABC):
                 # 任务完成后发送 ACK
                 self._mcp_ack(msg_id)
                 _log.info("[+] Task {msg_id} processed successfully.")
-            except Exception as e:
+            except Exception:
                 _log.info("[!] Task {msg_id} failed: {e}")
                 traceback.print_exc()
             finally:

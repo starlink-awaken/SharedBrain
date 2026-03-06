@@ -25,10 +25,10 @@ Constraint: "[!!] PRE_POST_AUDIT_HOOKS_V4"
 import functools
 import importlib.util
 import json
+import logging
 import os
 import sys
 from pathlib import Path
-import logging
 
 _log = logging.getLogger(__name__)
 
@@ -159,7 +159,7 @@ class RuleInterceptor:
             else:
                 _log.info("  └─ ⚠️ 审计算力异常 ({res['message']})，触发降级放行。")
                 return True
-        except Exception as e:
+        except Exception:
             _log.info("  └─ ⚠️ 审计内部错误 ({e})，降级放行。")
             return True
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import sys
 import threading
 import time
@@ -7,8 +8,6 @@ from pathlib import Path
 
 import pytest
 from query_cache import CacheEntry, CachingQueryEngine, QueryCache
-import logging
-
 
 """
 ---

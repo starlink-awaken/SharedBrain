@@ -29,17 +29,39 @@
 ### Phase 4: YAML Metadata Fixes
 - [x] Fix YAML metadata in 54+ files (added Owner, Layer, Constraint, Tags)
 
+### Phase 5: Syntax Error Repair (2026-03-06)
+- [x] Repaired 35+ files with @Sisyphus-injected Python SyntaxErrors
+  - Unclosed multi-line `from X import (` blocks
+  - Truncated `sys.path.insert(` calls
+  - Bare Chinese markdown spec text at module level
+  - Injected `import logging` inside method bodies
+  - Duplicate empty function/variable definitions
+  - Invalid method name `def _log.info(self)` → `def log_results(self)`
+- [x] Added `asyncio_mode = "auto"` to pyproject.toml pytest config
+- [x] Removed `--reruns=3` from pyproject.toml (requires missing plugin)
+- [x] **Result**: pytest collection errors 110 → 0, passed 365 → 1254
+
+### Phase 6: Architecture Debt (2026-03-06)
+- [x] Migrate `nucleus/Z-Spore/engine/uri_router.py` to delegate to shared router
+  - Replaced 222-line local implementation with thin delegation wrapper
+  - Removed `sys.path.insert(0, "D-Execution/organs")` hack
+- [x] Deduplicate `IURIRouter` in `Z-Spore/archetypes/organs/uri_router.py`
+  - Now imports from canonical `organs.D_Execution.organs.uri_router`
+  - Falls back to local definition only when D-Execution unavailable
+- [x] Created missing `semantic_search.py` stub in `D-Memory/organs/nks/`
+- [x] Created missing `tree_sitter_extractor.py` stub in `D-Memory/organs/nks/`
+- [x] Fixed `RoleWorkerSession.__init__()` missing `memory_context_dump` field
+- [x] Fixed `test_harness_controller.py` wrong BOS_ROOT path depth
+
 ## Pending (Optional) 🟡
 
-### High Priority
-- [ ] Migrate other files to use shared/router module
-  - `nucleus/Z-Spore/engine/uri_router.py` - still has local implementation
-  - Update imports in consuming modules
-
 ### Medium Priority
-- [ ] Expand `shared/` module with more utilities
-  - `shared/exceptions.py` - migrate from `nucleus/Z-Microkernel/organs/exceptions/`
-  - `shared/validators.py` - common validation utilities
+- [ ] Implement full `semantic_search.py` (currently a stub with zero-vector embeddings)
+  - Wire up to actual embedding model (sentence-transformers or similar)
+  - `EmbeddingManager.embed()` returns `[0.0] * 384` placeholder
+- [ ] Implement full `tree_sitter_extractor.py` (currently a stub)
+  - Install `tree_sitter` + language grammars
+  - `extract_file()` returns empty entities/relations
 
 ### Low Priority
 - [ ] Clarify D-domain boundaries
@@ -55,10 +77,12 @@
 2. **Layered Dependencies**: nucleus/ → organs/ (not vice versa)
 3. **Shared First**: Common utilities go to `shared/`
 
-### Recent Changes (2026-03-08)
-- Created unified router module at `shared/router/`
-- Fixed 35+ exception classes in unified exception system
-- Eliminated ~120 lines of duplicate LRUCache code
+### Recent Changes (2026-03-06)
+- Repaired 35+ syntax errors caused by @Sisyphus governance tool injection
+- Migrated Z-Spore/engine/uri_router.py to delegate to shared/router
+- Deduplicated IURIRouter interface (now imports from D-Execution canonical source)
+- Created semantic_search.py and tree_sitter_extractor.py stubs for NKS
+- pytest collection errors: 110 → 0, passed tests: 365 → 1254
 
 ## Usage
 

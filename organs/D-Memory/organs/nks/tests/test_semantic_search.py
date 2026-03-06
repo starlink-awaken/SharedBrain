@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import sys
 import tempfile
 from pathlib import Path
@@ -7,8 +8,6 @@ from pathlib import Path
 import numpy as np
 import pytest
 from graph_store import Entity, GraphStore, Relation
-import logging
-
 
 """
 ---

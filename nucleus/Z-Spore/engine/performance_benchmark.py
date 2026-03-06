@@ -20,13 +20,13 @@ Layer: L3
 # 🚀 性能基准测试套件 (Performance Benchmark Suite)
 # 目的: 用于测试和监控关键组件的性能，提供性能分析和优化依据
 
+import logging
 import statistics
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import wraps
 from typing import Any
-import logging
 
 _log = logging.getLogger(__name__)
 
@@ -119,7 +119,7 @@ class PerformanceBenchmark:
         _log.info("📊 性能基准测试摘要")
         _log.info("=" * 80)
 
-        for result in self.results:
+        for _result in self.results:
             _log.info("\n测试: {result.name}")
             _log.info("  迭代次数: {result.iterations}")
             _log.info("  总耗时: {result.total_time*1000:.2f} ms")

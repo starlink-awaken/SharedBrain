@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import sqlite3
 import sys
@@ -11,8 +12,6 @@ from pathlib import Path
 from pathlib import Path as P
 
 from base_membrane import BaseMembrane
-import logging
-
 
 """
 ---
@@ -883,7 +882,7 @@ class SmartTestSelector(BaseMembrane):
                     tests.append(test_info)
                     decorators = []
 
-        except Exception as e:
+        except Exception:
             if os.environ.get("BOS_DEBUG"):
                 _log.info("⚠️ [SmartTestSelector] Failed to parse {file_path}: {e}")
 

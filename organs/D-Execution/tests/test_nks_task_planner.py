@@ -30,6 +30,7 @@ from nks_task_planner import (
 )
 from query_engine import GraphQueryEngine
 
+
 class TestNKSTaskPlanner(unittest.TestCase):
     """Test suite for NKSTaskPlanner."""
 

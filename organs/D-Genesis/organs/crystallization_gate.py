@@ -1,4 +1,5 @@
 import hashlib
+import logging
 import os
 import sys
 
@@ -13,8 +14,6 @@ from organs.D_Genesis.organs.performance_scorer import (
     PerformanceScorer,
     Scorer,
 )
-import logging
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -230,7 +229,7 @@ class CrystallizationGate(
                         f"worker={proposal.worker_id} path={proposal.target_path}"
                     )
                     return False
-            except Exception as exc:
+            except Exception:
                 # Guard unavailable — log and proceed cautiously (non-fast-track)
                 if os.environ.get("BOS_DEBUG"):
                     _log.info("⚠️ [CrystallizationGate] Guard check error: {exc}")
@@ -245,7 +244,7 @@ class CrystallizationGate(
                 f"omega={proposal.omega_score:.3f} → {written_path}"
             )
             return True
-        except Exception as exc:
+        except Exception:
             _log.info("❌ [CrystallizationGate] Write failed: {exc}")
             return False
 
@@ -293,7 +292,7 @@ class CrystallizationGate(
                 f"omega={proposal.omega_score:.3f} → {written_path}"
             )
             return True
-        except Exception as exc:
+        except Exception:
             _log.info("❌ [CrystallizationGate] Write failed: {exc}")
             return False
 

@@ -1,4 +1,5 @@
 import json
+import logging
 import sys
 import time
 from collections import defaultdict
@@ -7,10 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-
 from base_membrane import BaseMembrane
-import logging
-
 
 """
 ---

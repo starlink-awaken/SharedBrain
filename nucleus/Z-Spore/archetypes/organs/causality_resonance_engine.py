@@ -27,12 +27,12 @@ Constraint: "[!!] CAUSALITY_KERNEL_PRIMITIVE"
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import sqlite3
 from datetime import datetime
 from pathlib import Path
-import logging
 
 _log = logging.getLogger(__name__)
 _BOS_ROOT = Path(os.environ.get("BOS_ROOT", Path(__file__).resolve().parent.parent.parent))

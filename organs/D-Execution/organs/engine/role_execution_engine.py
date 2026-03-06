@@ -7,10 +7,8 @@ from threading import Lock
 from typing import Any
 
 from synapse import MessageEnvelope
-
 from synapse_registry import SynapseRegistry, get_synapse_registry
 from synapse_router import SynapseRouter, get_synapse_router
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
