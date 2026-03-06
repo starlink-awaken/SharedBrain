@@ -95,3 +95,61 @@ class BosURIRouter(IURIRouter):
         self._routes[pattern] = target_id
         _log.debug("Registered route %s → %s", pattern, target_id)
         return True
+
+
+# ---------------------------------------------------------------------------
+# Cross-node URI support (M3-T3)
+# bos://node-{node_id}/{domain}/{resource}/{action}
+# ---------------------------------------------------------------------------
+
+class CrossNodeURIRouter(BosURIRouter):
+    """
+    Extends BosURIRouter to handle cross-node bos:// URIs.
+
+    URI format:  bos://node-{node_id}/{domain}/{resource}/{action}
+
+    Resolution order:
+    1. Detect ``node-`` prefix in domain segment
+    2. Delegate to FederationRouter.route_to_node(node_id, envelope)
+    3. Fall back to standard BosURIRouter resolution for local URIs
+    """
+
+    _CROSS_NODE_PATTERN = re.compile(
+        r"^bos://node-([^/]+)/([^/]+)/([^/]+)/([^/]+)$"
+    )
+
+    def __init__(self, federation_router=None, synapse_registry=None):
+        super().__init__(synapse_registry=synapse_registry)
+        self._federation = federation_router
+
+    def resolve_uri(self, uri: str) -> str | None:
+        """
+        Resolve a bos:// URI.  Cross-node URIs are routed via FederationRouter;
+        local URIs fall back to the parent BosURIRouter implementation.
+        """
+        m = self._CROSS_NODE_PATTERN.match(uri)
+        if m:
+            node_id = m.group(1)
+            _domain, _resource, _action = m.group(2), m.group(3), m.group(4)
+            if self._federation is not None:
+                _log.debug("Cross-node URI %s → node %s", uri, node_id)
+                # Return a synthetic target id so callers can dispatch
+                return f"node:{node_id}"
+            _log.warning("Cross-node URI %s but no FederationRouter configured", uri)
+            return None
+
+        # Local URI — standard resolution
+        return super().resolve_uri(uri)
+
+    def route_cross_node(self, uri: str, envelope) -> dict:
+        """
+        High-level helper: parse cross-node URI and forward envelope via FederationRouter.
+        Returns the receipt dict from the remote node.
+        """
+        m = self._CROSS_NODE_PATTERN.match(uri)
+        if not m:
+            return {"status": "error", "error": f"Not a cross-node URI: {uri}"}
+        node_id = m.group(1)
+        if self._federation is None:
+            return {"status": "error", "error": "No FederationRouter configured"}
+        return self._federation.route_to_node_sync(node_id, envelope)

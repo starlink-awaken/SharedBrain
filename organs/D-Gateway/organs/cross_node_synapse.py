@@ -1,0 +1,79 @@
+"""
+---
+Type: Infrastructure
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Copilot'
+Authority: D-Gateway/rules/federation_protocol.md
+Layer: L3
+Summary: 'RemoteSynapseProxy — wraps a remote BOS node as a local ISynapseWorker.'
+---
+"""
+# 🔌 RemoteSynapseProxy (M3-T2)
+# 职责: 将远程 BOS 节点包装为本地 ISynapseWorker 接口，
+#       使 SynapseRouter 无需感知网络边界即可路由到跨节点 Worker。
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import time
+
+_log = logging.getLogger(__name__)
+
+
+class RemoteSynapseProxy:
+    """
+    ISynapseWorker implementation that delegates to a remote BOS node via FederationRouter.
+
+    The three required methods of the ISynapseWorker contract:
+        describe()   → cached AgentCard
+        accept(env)  → FederationRouter.route_to_node(node_id, envelope)
+        heartbeat()  → HTTP /health check
+    """
+
+    def __init__(
+        self,
+        node_id: str,
+        federation_router: FederationRouter,  # noqa: F821
+        cached_agent_card: dict | None = None,
+    ):
+        self._node_id = node_id
+        self._router = federation_router
+        self._cached_card = cached_agent_card or {}
+        self._last_heartbeat: float = 0.0
+
+    # ── ISynapseWorker interface ───────────────────────────────────────────────
+
+    def describe(self) -> dict:
+        """Return cached AgentCard (refreshed on heartbeat)."""
+        return dict(self._cached_card)
+
+    def accept(self, envelope) -> dict:
+        """Forward envelope to remote node; return Receipt dict."""
+        return self._router.route_to_node_sync(self._node_id, envelope)
+
+    def heartbeat(self) -> bool:
+        """Ping remote node /health; update last_heartbeat on success."""
+        try:
+            ok = asyncio.run(self._router.health_check(self._node_id))
+            if ok:
+                self._last_heartbeat = time.monotonic()
+            return ok
+        except Exception as exc:
+            _log.warning("RemoteSynapseProxy heartbeat failed for %s: %s", self._node_id, exc)
+            return False
+
+    # ── Properties ────────────────────────────────────────────────────────────
+
+    @property
+    def node_id(self) -> str:
+        return self._node_id
+
+    @property
+    def synapse_id(self) -> str:
+        return f"remote:{self._node_id}"
+
+    @property
+    def last_heartbeat(self) -> float:
+        return self._last_heartbeat
