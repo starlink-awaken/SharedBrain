@@ -37,11 +37,6 @@ nucleus.exceptions - SharedBrain 统一异常体系
     ...     return "success"
 """
 
-import logging
-from typing import Any
-
-_log = logging.getLogger(__name__)
-
 from .error_boundary import (
     ErrorBoundary,
     Result,
