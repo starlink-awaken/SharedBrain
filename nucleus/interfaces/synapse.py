@@ -8,13 +8,14 @@ Authority: AGENTS.md
 ---
 
 MessageEnvelope protocol:
-- eu_budget: EU units authorized for this task (≥0, validated in __post_init__)
-- context_hash: auto-generated SHA-256 of payload if not provided
+- eu_budget: EU units (计算令牌数) authorized for this task (≥0, validated in __post_init__)
+- context_hash: auto-generated SHA-256 of (source + target + type + payload JSON),
+  truncated to 16 hex chars; computed in __post_init__ if not explicitly provided
 - payload: arbitrary JSON-serializable dict
 - TTL is not enforced at interface level; workers must check timestamp
 """
 
-__all__ = ["ISynapseWorker", "AgentCard", "MessageEnvelope", "Receipt"]
+__all__ = ["ISynapseWorker", "AgentCard", "MessageEnvelope", "Receipt", "VALID_TYPES"]
 
 import hashlib
 import json
@@ -23,6 +24,27 @@ import uuid
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any
+
+#: Valid message type identifiers for :attr:`MessageEnvelope.type`.
+#: Uppercase tokens (COMMAND, EVENT, RECEIPT, RESULT, ERROR) are the canonical
+#: Z-Microkernel protocol types; lowercase tokens are convenience aliases used
+#: by higher-layer organs.
+VALID_TYPES: frozenset[str] = frozenset(
+    {
+        # Canonical Synapse protocol types
+        "COMMAND",
+        "EVENT",
+        "RECEIPT",
+        "RESULT",
+        "ERROR",
+        # Higher-layer convenience aliases
+        "task",
+        "query",
+        "response",
+        "broadcast",
+        "heartbeat",
+    }
+)
 
 
 @dataclass
@@ -33,13 +55,22 @@ class AgentCard:
         capabilities: Non-empty list of capability identifiers this worker supports.
         cost_class: Relative cost tier — ``'low'``, ``'medium'``, or ``'high'``.
         mode: Operational mode — ``'active'`` (push-driven) or ``'passive'`` (pull-driven).
-        max_eu_budget: Maximum EU units the worker will accept per envelope.
+        max_eu_budget: Maximum EU units (计算令牌数) the worker will accept per envelope.
     """
 
     capabilities: list[str]
     cost_class: str  # e.g., 'low', 'medium', 'high'
     mode: str  # e.g., 'active', 'passive'
     max_eu_budget: float = 100.0
+
+    def __post_init__(self) -> None:
+        """Validate that capabilities is non-empty.
+
+        Raises:
+            ValueError: If ``capabilities`` is empty or not provided.
+        """
+        if not self.capabilities:
+            raise ValueError("AgentCard.capabilities must not be empty")
 
 
 @dataclass
@@ -71,14 +102,19 @@ class MessageEnvelope:
         source_id: Alias for *source*; provided for caller convenience.
         target: Logical ID or capability of the target worker.
         target_capability: Alias for *target*; provided for caller convenience.
-        type: Message type — one of ``COMMAND``, ``EVENT``, ``RECEIPT``,
-            ``RESULT``, ``ERROR``.
+        type: Message type — must be one of :data:`VALID_TYPES`.  Canonical
+            protocol values are ``COMMAND``, ``EVENT``, ``RECEIPT``, ``RESULT``,
+            ``ERROR``; higher-layer aliases are ``task``, ``query``,
+            ``response``, ``broadcast``, ``heartbeat``.
         payload: Arbitrary JSON-serialisable dict carrying task data.
-        context_hash: Auto-generated SHA-256 (first 16 hex chars) of *payload*;
-            computed in ``__post_init__`` if not supplied explicitly.
-        eu_budget: EU units authorised for this task; must be ``>= 0``.
-        ttl: Time-to-live in seconds; ``0`` means no expiry.  When positive,
-            the value must be ``> 0`` (enforced in ``__post_init__``).
+        context_hash: Auto-generated identifier computed as the SHA-256 of
+            ``source + target + type + JSON(payload)`` (payload keys sorted),
+            truncated to 16 hex chars; computed in ``__post_init__`` if not
+            supplied explicitly.
+        eu_budget: EU units (计算令牌数) authorised for this task; must be
+            ``>= 0``.  Validated in ``__post_init__``.
+        ttl: Time-to-live in seconds; ``0`` means no expiry.  Must be ``>= 0``
+            (enforced in ``__post_init__``).
     """
 
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
@@ -86,28 +122,34 @@ class MessageEnvelope:
     source_id: str = ""
     target: str = ""
     target_capability: str = ""
-    type: str = "COMMAND"  # COMMAND, EVENT, RECEIPT, RESULT, ERROR
+    type: str = "COMMAND"  # See VALID_TYPES for allowed values
     payload: dict[str, Any] = field(default_factory=dict)
     context_hash: str = ""
     eu_budget: float = 0.0
     ttl: int = 0
 
     def __post_init__(self) -> None:
-        """Validate fields and derive *context_hash* from *payload*.
+        """Validate fields and derive *context_hash* from envelope metadata.
 
         Raises:
-            ValueError: If ``eu_budget < 0`` or ``ttl`` is non-zero and ``<= 0``.
+            ValueError: If ``eu_budget < 0``, ``ttl < 0``, or ``type`` is not
+                in :data:`VALID_TYPES`.
         """
         if self.eu_budget < 0:
             raise ValueError(f"eu_budget must be >= 0, got {self.eu_budget}")
-        if self.ttl is not None and self.ttl < 0:
+        if self.ttl < 0:
             raise ValueError(f"ttl must be >= 0, got {self.ttl}")
+        if self.type not in VALID_TYPES:
+            raise ValueError(
+                f"type {self.type!r} is not valid; must be one of {sorted(VALID_TYPES)}"
+            )
         if not self.context_hash:
             try:
                 payload_str = json.dumps(self.payload, sort_keys=True, default=str)
             except (TypeError, ValueError):
                 payload_str = str(self.payload)
-            self.context_hash = hashlib.sha256(payload_str.encode()).hexdigest()[:16]
+            hash_input = f"{self.source}{self.target}{self.type}{payload_str}"
+            self.context_hash = hashlib.sha256(hash_input.encode()).hexdigest()[:16]
 
 
 class ISynapseWorker(ABC):
@@ -139,9 +181,12 @@ class ISynapseWorker(ABC):
     def accept(self, envelope: MessageEnvelope) -> Receipt:
         """Accept a message envelope and execute (or enqueue) the requested task.
 
-        Implementations should validate the EU budget and return a rejected
-        :class:`Receipt` rather than raising exceptions when the budget is
-        exceeded or the payload is malformed.
+        Implementations MUST validate ``envelope.eu_budget >= 0`` before
+        processing (the value is guaranteed non-negative by
+        :meth:`MessageEnvelope.__post_init__`, but downstream workers should
+        re-validate against their own remaining budget before accepting work).
+        Return a rejected :class:`Receipt` rather than raising exceptions when
+        the budget is exceeded or the payload is malformed.
 
         Args:
             envelope: :class:`MessageEnvelope` containing ``id``, ``payload``,

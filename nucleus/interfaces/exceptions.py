@@ -9,9 +9,15 @@ Authority: AGENTS.md
 
 Shared exception hierarchy for the SharedBrain B-OS runtime.
 All domain code should catch BosError rather than bare Exception where possible.
+
+Error codes follow format: DOMAIN_NOUN_VERB, e.g. DB_RECORD_NOT_FOUND.
+Built-in defaults: 'NOT_FOUND' for EntityNotFoundError,
+'TRANSACTION_FAILED' for TransactionFailedError.
 """
 
 __all__ = ["BosError", "EntityNotFoundError", "TransactionFailedError"]
+
+from typing import Any
 
 
 class BosError(Exception):
@@ -27,11 +33,13 @@ class BosError(Exception):
             ``'NOT_FOUND'``).  ``None`` when not applicable.
         context: Optional dict of additional diagnostic key/value pairs
             (e.g. ``{'entity_id': 'abc', 'operation': 'read'}``).
+            A shallow copy is taken to prevent external mutation.
             Defaults to an empty dict when not supplied.
 
     Attributes:
         code (str | None): Machine-readable error code, or ``None``.
-        context (dict): Diagnostic context dict; never ``None``.
+        context (dict[str, Any]): Diagnostic context dict; never ``None``;
+            isolated from the caller's original dict.
 
     Raises:
         No exceptions — constructor is always safe to call.
@@ -45,7 +53,7 @@ class BosError(Exception):
     ) -> None:
         super().__init__(message)
         self.code = code
-        self.context: dict = context or {}
+        self.context: dict[str, Any] = dict(context) if context else {}
 
     def __repr__(self) -> str:
         """Return an unambiguous developer-friendly representation.
@@ -57,6 +65,25 @@ class BosError(Exception):
         """
         return f"{type(self).__name__}(message={str(self)!r}, code={self.code!r})"
 
+    def __eq__(self, other: object) -> bool:
+        """Compare two :class:`BosError` instances by ``code`` and ``message``.
+
+        Two errors are considered equal when they have the same ``code`` and
+        the same string message, regardless of runtime type or ``context``.
+
+        Args:
+            other: Object to compare against.
+
+        Returns:
+            bool: ``True`` if *other* is a :class:`BosError` with matching
+                ``code`` and ``message``; ``False`` otherwise.
+        """
+        return (
+            isinstance(other, BosError)
+            and self.code == other.code
+            and str(self) == str(other)
+        )
+
 
 class EntityNotFoundError(BosError):
     """Raised when a requested entity does not exist in storage.
@@ -66,6 +93,8 @@ class EntityNotFoundError(BosError):
 
     Args:
         entity_type: The type name of the missing entity (e.g. ``'User'``).
+            Defaults to ``'unknown'`` when the caller does not know or cannot
+            determine the entity type.
         entity_id: The identifier that was searched for; optional.
         code: Optional machine-readable error code; defaults to ``'NOT_FOUND'``.
         context: Optional diagnostic context dict passed to :class:`BosError`.
@@ -73,7 +102,7 @@ class EntityNotFoundError(BosError):
 
     def __init__(
         self,
-        entity_type: str = "",
+        entity_type: str = "unknown",
         entity_id: str = "",
         code: str | None = "NOT_FOUND",
         context: dict | None = None,
@@ -96,13 +125,16 @@ class TransactionFailedError(BosError):
     Args:
         message: Human-readable description of the failure.
         operation: Optional name of the operation that failed
-            (e.g. ``'INSERT'``, ``'commit'``).
+            (e.g. ``'INSERT'``, ``'commit'``).  This is a convenience
+            shorthand automatically stored under ``context['operation']``;
+            for full diagnostic context use ``self.context`` directly.
         code: Optional machine-readable error code; defaults to
             ``'TRANSACTION_FAILED'``.
         context: Optional diagnostic context dict passed to :class:`BosError`.
 
     Attributes:
         operation (str | None): The operation that triggered the failure.
+            Also available via ``self.context['operation']`` when set.
     """
 
     def __init__(
