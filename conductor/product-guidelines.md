@@ -19,6 +19,7 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
 ## Architecture and Code Style
 - **Decoupling**: Maintain strict isolation between the `Z-Microkernel` and the `D-Domains`. Domains interact strictly via defined protocols, not direct imports.
 - **Membrane Enforcement**: Every domain boundary must have a `BaseMembrane` to ensure data sanitization and access control.
+- **Asynchronous Coordination**: Swarm members must prioritize asynchronous coordination via the `FactGraph` (D-Memory) over synchronous point-to-point communication. Intermediate artifacts, experiences, and errors should be registered as persistent facts.
 - **Evolutionary Code**: Code is expected to be refined and extracted into `Z-Spore` archetypes over time. Temporary scripts must be clearly marked and scheduled for `D-Excretion`.
 
 ## User Interaction (CLI/Daemon)

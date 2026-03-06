@@ -24,17 +24,18 @@ To cultivate a self-sustaining, autonomous Digital Lifeform OS (B-OS) that opera
 
 ## Key Features & Capabilities
 1. **Z-Microkernel**: The minimalist neural center handling syscalls, cognitive routing, risk isolation, atomic state persistence (WAL), and holographic neural traceability (Full-chain Trace/Span tracking). Featuring **Cognitive Shock** mechanisms to forcefully redirect agent reasoning on violation.
-2. **Intent Metabolism System (IMS)**: The digestive engine that transforms high-level intents into materialized, trackable IntentParticles.
-3. **Cognitive Injection & Compression**: Employs the Semantic Compiler to compress the system's holographic graph into high-density context, reducing hallucination during Worker task initialization.
-4. **Autonomous Phagocytosis**: A self-evolving loop that automatically scans and refactors legacy assets into L3 organs, validated by D-Immunity semantic audits.
+2. **Intent Metabolism System (IMS)**: The digestive engine that transforms high-level visions and intents into materialized, trackable **VisionParticles** and IntentParticles, enabling automated project decomposition from strategy to execution.
+3. **Possession Mode (Soul Injection)**: Allows agents to dynamically assume specific identities, constraints, and contexts by loading structured `soul.yaml` files, managed via a persistent identity registry.
+4. **Cognitive Injection & Compression**: Employs the Semantic Compiler to compress the system's holographic graph into high-density context, reducing hallucination during Worker task initialization.
+5. **Autonomous Phagocytosis**: A self-evolving loop that automatically scans and refactors legacy assets into L3 organs, validated by D-Immunity semantic audits.
 6. **Universal Storage DAL**: An interface layer abstracting physical persistence engines (Relational, KV, Blob), enabling the swarm to seamlessly transition from single-node SQLite files to multi-node distributed clusters.
 7. **Distributed Social Coordination**: A multi-agent governance layer featuring pessimistic semantic locking (BOS-URI Lock), automated structural merging of multi-agent code proposals (AST-level), and holographic distributed discovery for cross-node organ coordination.
 8. **D-Domains (Organs)**:
-   - **D-Execution**: Task orchestration, parallel symphony execution, and intent-to-action mapping. Featuring **Task Workspace Isolation (Git Worktree)**, AST-based structural merging, and **Cognitive Affordance** reshaping for high-fidelity agent-tool interaction.
+   - **D-Execution**: Task orchestration, parallel symphony execution, and intent-to-action mapping. Featuring **Master Role Governance** for multi-stage approval, **Task Workspace Isolation (Git Worktree)**, and AST-based structural merging.
    - **D-Economy**: Resource management with physical grounding (CPU/IO mapping) and metabolic starvation circuit breakers.
    - **D-Immunity**: Semantic auditing and physical boundary enforcement. Featuring dynamic agent freezing and auto-triggering self-heal loops based on violation frequency.
    - **D-Memory**: Multi-tiered knowledge retention including a **Structured Blackboard (Fact Graph)** for deep logical reasoning and semantic indexing.
-   - **D-Genesis**: Archetype extraction and **Autonomous Evolution (Genesis Recursion)** driven by Arena feedback and @Devil auditing.
+   - **D-Genesis**: Archetype extraction and **Autonomous Evolution (Genesis Recursion)**, enabling the solidification of successful project workflows into permanent `Z-Spore` archetypes.
    - **D-Excretion**: Garbage collection and history archiving.
 9. **B-OS Daemon & CLI**: A continuous heartbeat process (`bos_daemon`) serving API requests from a lightweight, rich-text terminal client (`bos_cli`) equipped with live TUI dashboards, task intention spinners, and Swarm P2P node visualizers.
 
