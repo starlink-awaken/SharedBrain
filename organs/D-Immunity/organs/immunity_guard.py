@@ -917,6 +917,8 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         4: 2,  # 2 次 TL4 触发
         3: 5,  # 5 次 TL3 触发
     }
+    # Sliding window event timestamps per threat level (class-level, shared across instances)
+    _tl_event_timestamps: dict[int, list[float]] = {3: [], 4: [], 5: []}
 
     def get_current_threat_level(self) -> int:
         """返回当前系统威胁等级 (0-5)。"""
@@ -1043,6 +1045,45 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         """根据新事件更新系统 TL（只升不降，降级由 assess_threat_level 处理）。"""
         if new_event_tl > ImmunityGuard._current_system_tl:
             ImmunityGuard._current_system_tl = new_event_tl
+
+    def _check_escalation(self) -> None:
+        """Check if cumulative threat events warrant automatic escalation to Safe Mode.
+
+        Called after TL3/TL4 events to evaluate the sliding window threshold.
+        Records the current system threat level timestamp, prunes events outside
+        ``_tl_escalation_window_s``, and enters Safe Mode when any level's count
+        reaches ``_tl_escalation_threshold[tl]``.
+
+        Raises:
+            None — side-effects are handled via :meth:`enter_safe_mode`.
+        """
+        if ImmunityGuard._safe_mode_active:
+            return  # Already in safe mode — idempotent
+
+        now = time.monotonic()
+        window = ImmunityGuard._tl_escalation_window_s
+        current_tl = ImmunityGuard._current_system_tl
+
+        # Record this event in the appropriate bucket
+        if current_tl in ImmunityGuard._tl_event_timestamps:
+            ImmunityGuard._tl_event_timestamps[current_tl].append(now)
+
+        # Prune stale entries and check thresholds for each level
+        for tl, threshold in sorted(ImmunityGuard._tl_escalation_threshold.items(), reverse=True):
+            events = ImmunityGuard._tl_event_timestamps.get(tl, [])
+            recent = [t for t in events if now - t <= window]
+            ImmunityGuard._tl_event_timestamps[tl] = recent
+            if len(recent) >= threshold:
+                _log.warning(
+                    "⚠️ [D-Immunity] Auto-escalation: %d TL%d events in %.0fs → Safe Mode",
+                    len(recent),
+                    tl,
+                    window,
+                )
+                self.enter_safe_mode(
+                    reason=f"Auto-escalation: {len(recent)} TL{tl} events in {window:.0f}s window"
+                )
+                return
 
     # --- 时间旅行与状态回溯 (Phase 4 Task 4) ---
 

@@ -350,7 +350,7 @@ class PermissionGuard:
             return (False, "Quota limit exceeded")
         except (TypeError, AttributeError, ValueError) as e:
             _log.warning("Quota check failed: %s", e)
-            return (True, None)  # 失败时允许
+            return (False, f"quota check failed: {e}")  # Fail-closed: deny on error
 
     def _log_access_allowed(self, context: PermissionContext) -> None:
         """记录允许的访问"""
