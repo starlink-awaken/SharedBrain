@@ -31,6 +31,21 @@ class CorrelationFilter(logging.Filter):
     """
 
     def filter(self, record: logging.LogRecord) -> bool:  # noqa: A003
+        """Inject correlation IDs into *record* and allow it unconditionally.
+
+        Sets ``record.request_id`` and ``record.session_id`` from the current
+        :mod:`contextvars` context.  The method always returns ``True`` so
+        every record is passed through; it never raises.
+
+        Args:
+            record: The log record to annotate.
+
+        Returns:
+            Always ``True`` — this filter never suppresses records.
+
+        Raises:
+            No exceptions raised.
+        """
         record.request_id = _request_id.get("")
         record.session_id = _session_id.get("")
         return True
@@ -61,16 +76,31 @@ def log_context(
         _session_id.reset(sess_token)
 
 
-def get_logger(name: str) -> logging.Logger:
-    """Return a logger with a :class:`CorrelationFilter` attached.
+_installed_loggers: set[str] = set()
 
-    The filter is added only once even if :func:`get_logger` is called
-    multiple times for the same logger name.
+
+def get_logger(name: str) -> logging.Logger:
+    """Return a logger with the CorrelationFilter installed (idempotent).
+
+    Installs :class:`CorrelationFilter` on the named logger if not already
+    present. Subsequent calls with the same *name* are O(1) no-ops because
+    ``_installed_loggers`` caches the result.
+
+    Args:
+        name: Logger name, conventionally ``__name__`` of the calling module.
+
+    Returns:
+        A :class:`logging.Logger` that injects ``request_id`` and
+        ``session_id`` into every :class:`logging.LogRecord`.
+
+    Raises:
+        No exceptions raised.
     """
     logger = logging.getLogger(name)
-    # Avoid duplicate filters when called multiple times for the same logger.
-    if not any(isinstance(f, CorrelationFilter) for f in logger.filters):
-        logger.addFilter(CorrelationFilter())
+    if name not in _installed_loggers:
+        if not any(isinstance(f, CorrelationFilter) for f in logger.filters):
+            logger.addFilter(CorrelationFilter())
+        _installed_loggers.add(name)
     return logger
 
 

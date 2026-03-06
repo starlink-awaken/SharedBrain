@@ -460,7 +460,29 @@ class FileConfigLoader:
         self._validation_cache: dict[str, ValidationResult] = {}
 
     def load_config(self, path: str, config_type: str, force_reload: bool = False) -> Config:
-        """Load and validate a YAML config file, using cache when possible."""
+        """Load and validate a YAML config file, using the cache when possible.
+
+        Resolves *path* relative to ``self.root_dir`` when not absolute, then
+        validates the parsed data against the schema for *config_type*.  The
+        resulting :class:`Config` object is stored in the internal cache so
+        subsequent calls with the same path (and ``force_reload=False``) return
+        immediately without re-reading the file.
+
+        Args:
+            path: Absolute or root-relative path to the YAML configuration file.
+            config_type: Schema key used to look up the validation rules
+                         (e.g. ``"worker"``, ``"organ"``).
+            force_reload: When ``True`` the cache is bypassed and the file is
+                          always re-read and re-validated.
+
+        Returns:
+            A :class:`Config` instance with ``data``, ``checksum``, and
+            ``metadata`` populated.
+
+        Raises:
+            FileNotFoundError: If the resolved file path does not exist.
+            ValidationError: If the file's contents fail schema validation.
+        """
         config_path = Path(path)
         if not config_path.is_absolute():
             config_path = self.root_dir / config_path
@@ -504,7 +526,25 @@ class FileConfigLoader:
         return self._validators[config_type]
 
     def hot_reload(self) -> bool:
-        """Check all cached configs for changes and reload modified ones."""
+        """Check all cached configs for changes and reload modified ones.
+
+        Iterates over every file currently held in the in-memory cache, computes
+        a SHA-256 checksum of the on-disk content, and reloads files whose
+        checksum has changed.  Deleted files are evicted from the cache.
+        Files that fail validation after a change are *not* replaced in the
+        cache — a warning is logged and the stale (last-valid) config is
+        retained.
+
+        Returns:
+            ``True`` if at least one config was reloaded or evicted;
+            ``False`` when nothing has changed.
+
+        Raises:
+            No exceptions raised.  Individual file read or parse errors are
+            caught internally: the error is logged at ``ERROR`` level and the
+            previous cached config is preserved.  If the file has been deleted
+            the cache entry is removed and ``True`` is returned.
+        """
         reloaded = False
         for path, cached_config in list(self._cache.items()):
             if not path.exists():

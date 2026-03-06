@@ -81,25 +81,45 @@ def run_sync(coro: Coroutine[Any, Any, T]) -> T:
 
         result = run_sync(some_async_function(arg1, arg2))
     """
+    if getattr(_run_sync_state, "active", False):
+        _log.warning(
+            "run_sync() called from within an active run_sync() context on "
+            "this thread; consider restructuring to avoid nested calls."
+        )
+
     try:
         loop = asyncio.get_running_loop()
     except RuntimeError:
         loop = None
 
-    if loop is not None and loop.is_running():
-        # We're inside a running event loop — delegate to a worker thread
-        # that will spin up its own loop.
-        future = _DEFAULT_EXECUTOR.submit(_run_in_new_loop, coro)
-        try:
+    _run_sync_state.active = True
+    try:
+        if loop is not None and loop.is_running():
+            # We're inside a running event loop — delegate to a worker thread
+            # that will spin up its own loop.
+            future = _DEFAULT_EXECUTOR.submit(_run_in_new_loop, coro)
             return future.result()
-        except Exception:
-            raise
-    else:
-        return asyncio.run(coro)
+        else:
+            return asyncio.run(coro)
+    finally:
+        _run_sync_state.active = False
 
 
 def _run_in_new_loop(coro: Coroutine[Any, Any, T]) -> T:
-    """Helper: run *coro* in a brand-new event loop (worker-thread use only)."""
+    """Run *coro* to completion in a fresh event loop on the current thread.
+
+    Creates a new event loop, runs the coroutine to completion, then closes
+    the loop unconditionally in a finally block to prevent resource leaks.
+
+    Args:
+        coro: The coroutine to execute.
+
+    Returns:
+        The coroutine's return value.
+
+    Raises:
+        Any exception propagated from the coroutine.
+    """
     new_loop = asyncio.new_event_loop()
     try:
         asyncio.set_event_loop(new_loop)
@@ -154,7 +174,8 @@ async def with_timeout(
 
     Args:
         coro: The coroutine to execute.
-        timeout_seconds: Maximum seconds to wait.
+        timeout_seconds: Maximum seconds to wait.  Must be a finite positive
+                         number; ``float('inf')`` and values ≤ 0 are rejected.
         timeout_result: Value to return on timeout (default ``None``).
                         Ignored if *raise_on_timeout* is True.
         raise_on_timeout: If True, re-raises ``asyncio.TimeoutError`` instead
@@ -164,14 +185,22 @@ async def with_timeout(
         The coroutine result, or *timeout_result* if it timed out and
         *raise_on_timeout* is False.
 
+    Raises:
+        ValueError: If *timeout_seconds* is ≤ 0 or infinite.
+        asyncio.TimeoutError: If the coroutine exceeds *timeout_seconds* and
+                              *raise_on_timeout* is ``True``.  The error
+                              carries the elapsed timeout value as context.
+
     Example::
 
         value = await with_timeout(fetch_data(), timeout_seconds=5.0)
         # With custom fallback:
         value = await with_timeout(fetch_data(), 3.0, timeout_result={})
     """
-    if timeout_seconds <= 0:
-        raise ValueError(f"timeout_seconds must be > 0, got {timeout_seconds!r}")
+    if timeout_seconds <= 0 or math.isinf(timeout_seconds):
+        raise ValueError(
+            f"timeout_seconds must be a finite positive number, got {timeout_seconds!r}"
+        )
     try:
         return await asyncio.wait_for(coro, timeout=timeout_seconds)
     except asyncio.TimeoutError:
