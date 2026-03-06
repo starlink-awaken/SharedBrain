@@ -20,6 +20,7 @@ import json
 import logging
 import threading
 import time
+import uuid
 from dataclasses import dataclass, field
 from typing import Any, Protocol, runtime_checkable
 
@@ -27,7 +28,61 @@ from nucleus.Z_Microkernel.organs.async_utils import run_sync
 
 _log = logging.getLogger(__name__)
 
-__all__ = ["FederationRouter", "NodeRecord"]
+# ---------------------------------------------------------------------------
+# Metrics — fallback to an in-process counter when bos_daemon is unavailable
+# ---------------------------------------------------------------------------
+
+try:
+    from bos_daemon.main import metrics as _metrics  # type: ignore[import]
+except ImportError:
+    from collections import Counter as _CounterFallback
+
+    class _MetricsFallback:  # type: ignore[no-redef]
+        def __init__(self) -> None:
+            self._c: _CounterFallback = _CounterFallback()
+
+        def increment(self, name: str, value: int = 1, labels: dict | None = None) -> None:
+            self._c[name] += value
+
+        def gauge(self, name: str, value: float) -> None:
+            pass
+
+        def snapshot(self) -> dict:
+            return dict(self._c)
+
+    _metrics = _MetricsFallback()
+
+
+# ---------------------------------------------------------------------------
+# Lightweight request trace context
+# ---------------------------------------------------------------------------
+
+
+class _RequestTrace:
+    """Lightweight request trace context for observability."""
+
+    __slots__ = ("trace_id", "start_time", "operation", "labels")
+
+    def __init__(self, operation: str, **labels: Any) -> None:
+        self.trace_id = str(uuid.uuid4())[:8]
+        self.start_time = time.monotonic()
+        self.operation = operation
+        self.labels = labels
+
+    def finish(self, status: str = "ok") -> float:
+        """Log the trace and return elapsed time in milliseconds."""
+        elapsed_ms = round((time.monotonic() - self.start_time) * 1000, 2)
+        _log.info(
+            "[trace:%s] %s status=%s elapsed_ms=%s %s",
+            self.trace_id,
+            self.operation,
+            status,
+            elapsed_ms,
+            " ".join(f"{k}={v}" for k, v in self.labels.items()),
+        )
+        return elapsed_ms
+
+__all__ = ["FederationRouter", "NodeRecord", "_RequestTrace", "_metrics"]
 
 
 @runtime_checkable
@@ -178,12 +233,18 @@ class FederationRouter:
         Returns:
             Receipt dict from remote, or error dict on failure.
         """
+        trace = _RequestTrace("route_to_node", node_id=node_id)
+
         record = self._nodes.get(node_id)
         if record is None:
+            trace.finish("error")
+            _metrics.increment("gateway.errors_total", labels={"type": "unknown_node"})
             return {"status": "error", "error": f"Unknown node: {node_id}"}
 
         cb = self._breakers[node_id]
         if not cb.can_execute():
+            trace.finish("circuit_open")
+            _metrics.increment("gateway.errors_total", labels={"type": "circuit_open"})
             return {"status": "error", "error": f"Circuit breaker OPEN for node {node_id}"}
 
         url = f"{record.endpoint}/synapse/accept"
@@ -191,9 +252,13 @@ class FederationRouter:
             payload = self._serialise(envelope)
             response = await self._post(url, payload)
             cb.record_success()
+            _metrics.increment("gateway.messages_routed")
+            trace.finish("ok")
             return response
         except (OSError, ConnectionError, asyncio.TimeoutError) as exc:
             cb.record_failure()
+            _metrics.increment("gateway.errors_total", labels={"type": "federation"})
+            trace.finish("error")
             _log.warning("Route to node %s failed: %s", node_id, exc)
             return {"status": "error", "error": str(exc)}
 
@@ -210,14 +275,19 @@ class FederationRouter:
 
     async def health_check(self, node_id: str) -> bool:
         """Ping node's /health endpoint. Returns True if 2xx."""
+        trace = _RequestTrace("health_check", node_id=node_id)
         record = self._nodes.get(node_id)
         if record is None:
+            trace.finish("error")
             return False
         url = f"{record.endpoint}/health"
         try:
             resp = await self._post(url, {}, method="GET")
-            return resp.get("status") != "error"
+            ok = resp.get("status") != "error"
+            trace.finish("ok" if ok else "degraded")
+            return ok
         except (OSError, ConnectionError, asyncio.TimeoutError):
+            trace.finish("error")
             return False
 
     # ── Internal HTTP ─────────────────────────────────────────────────────────
