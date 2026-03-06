@@ -9,63 +9,15 @@ from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.interfaces.swarm import (
-
-
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Execution_Organ ≡ Swarm_Lifecycle_Manager
-# 内涵 ≝ {Spawn, Track, Reap, StateTransition}
-# 外延 ≝ {m | m ∈ D-Execution ∧ manages(m, WorkerLifecycle)}
-# 功能 ⊢ {SpawnWorkers, TrackState, ReapWorkers, ThreadSafeStateMachine}
-# =============================================================================
-
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Prime'
-Authority: nucleus/interfaces/swarm.py
-Layer: L3
-Constraint: "[!!] THREAD_SAFE_STATE_MACHINE. ALL MUTATIONS UNDER RLOCK."
-Summary: 'SwarmLifecycleManager — Capability-based Worker spawner and state machine.
-  Integrates SporeRegistry, Hatcher, and SynapseRegistry into a single facade.'
-Tags:
-- swarm
-- lifecycle
-- manager
-- organ
----
-"""
-
-_log = logging.getLogger(__name__)
-
-# ─── sys.path injection ───────────────────────────────────────────────────────
-try:
-    _project_root = os.environ.get("BOS_ROOT")
-    if not _project_root:
-        _current = os.path.dirname(os.path.abspath(__file__))
-        while _current != "/":
-            if os.path.exists(os.path.join(_current, "nucleus")) and os.path.exists(
-                os.path.join(_current, "organs")
-            ):
-                _project_root = _current
-                break
-            _current = os.path.dirname(_current)
-    if _project_root and _project_root not in sys.path:
-        sys.path.insert(0, _project_root)
-except Exception:
-    pass
-
-_log = logging.getLogger(__name__)
     ISwarmLifecycle,
     TaskResult,
     WorkerBundle,
     WorkerHandle,
     WorkerState,
 )
+
 _log = logging.getLogger(__name__)
+
 
 # ─── Lazy imports (avoid hard dependency on optional organs) ──────────────────
 try:

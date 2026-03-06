@@ -15,43 +15,6 @@ from ._witness_mixin import WitnessMixin
 from .ils_defaults import DefaultAuthorizer, DefaultEventLogger, DefaultHealthChecker
 from .ils_plugins import AuthorizerPlugin, EventLoggerPlugin, HealthCheckerPlugin
 from .ils_types import (
-
-
-"""
----
-Type: Infrastructure
-Status: ACTIVE
-Version: 0.0.0
-Owner: '@Sisyphus'
-Layer: L0-L2
-Constraint: "[!!] AUTO_ADDED_METADATA"
-Summary: 'Auto-added metadata for nucleus/Z-Microkernel/organs/ils_engine.py'
-Tags:
-- auto-metadata
----
-"""
-
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Microkernel_Component ≡ System_Bus
-# 内涵 ≝ {Routing, Scheduling, Communication}
-# 外延 ≝ {m | m ∈ Z-Microkernel ∧ orchestrates(m, Communication)}
-# 功能 ⊢ {RouteMessages, ScheduleTasks, ManageBus}
-# =============================================================================
-
-"""
-Unified Immune & Law System (ILS) — Engine (ImmuneLawSystem class)
-
-Single entry point for all security, governance, and protection operations.
-Enforces the three pillars: LAW (Control), SHIELD (Encryption), WITNESS (Audit).
-
-Authority: 04-governance/03-standards/usgs-specification.md
-Layer: L2 (Governance)
-Split-from: ils_core.py lines 288-1344
-"""
-
-_log = logging.getLogger(__name__)
     ActionIntent,
     AuthorizationError,
     AuthorizationResult,

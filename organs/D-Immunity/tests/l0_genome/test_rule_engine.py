@@ -1,32 +1,29 @@
+import logging
 import sys
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
-_log = logging.getLogger(__name__)
 
 import pytest
 
+# 添加项目路径
+sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+
 from organs.D_Immunity.organs.l0_genome.interceptor import RuleInterceptor
 from organs.D_Immunity.organs.l0_genome.models import (
+    Action,
+    ConstraintType,
+    Rule,
+    RuleLayer,
+    RuleViolation,
+    ValidationResult,
+    ViolationSeverity,
+)
 from organs.D_Immunity.organs.l0_genome.rule_engine import RuleEngine
 from organs.D_Immunity.organs.l0_genome.signature_validator import SignatureValidator
 from organs.D_Immunity.organs.l0_genome.violation_logger import ViolationLogger
-import logging
 
-
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L3
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for test_rule_engine.py'
-Tags:
-- auto-metadata
----
-"""
+_log = logging.getLogger(__name__)
 
 """
 L0-Genome 规则引擎单元测试
@@ -40,18 +37,6 @@ L0-Genome 规则引擎单元测试
 性能目标：验证延迟 < 10ms
 覆盖率目标：> 80%
 """
-
-# 添加项目路径
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-
-    Action,
-    ConstraintType,
-    Rule,
-    RuleLayer,
-    RuleViolation,
-    ValidationResult,
-    ViolationSeverity,
-)
 
 class TestAction:
     """Action 数据类测试"""

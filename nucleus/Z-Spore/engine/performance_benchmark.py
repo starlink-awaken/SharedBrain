@@ -43,7 +43,7 @@ class BenchmarkResult:
     std_dev: float
     operations_per_sec: float
 
-    def _log.info(self) -> None:
+    def log_results(self) -> None:
         """打印基准测试结果"""
         _log.info("测试: {self.name}")
         _log.info("  迭代次数: {self.iterations}")

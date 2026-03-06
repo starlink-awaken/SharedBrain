@@ -2,43 +2,19 @@ import asyncio
 import hashlib
 import hmac
 import json
+import logging
 import time
 import unittest
 import unittest.mock
 from datetime import datetime, timedelta
-_log = logging.getLogger(__name__)
 
 from organs.D_Gateway.organs.api_gateway import (
-from organs.D_Gateway.organs.auth_models import (
-from organs.D_Gateway.organs.integrations import (
-from organs.D_Gateway.organs.oauth2_server import OAuth2Server
-from organs.D_Gateway.organs.rate_limiter import RateLimitConfig, RateLimiter, TokenBucket
-from organs.D_Gateway.organs.ws_server import WebSocketEvent, WSServer
-
-
-# =============================================================================
-# D-Gateway Unit Tests
-# =============================================================================
-# Comprehensive unit tests for D-Gateway components
-# =============================================================================
-
-"""
----
-Type: Test
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Prime'
-Summary: 'D-Gateway Unit Tests'
----
-"""
-
     APIGateway,
     APIResponse,
     APIRoute,
     HTTPMethod,
 )
-
-# Import D-Gateway components
+from organs.D_Gateway.organs.auth_models import (
     AuthenticatedUser,
     AuthenticationError,
     AuthorizationError,
@@ -50,10 +26,17 @@ Summary: 'D-Gateway Unit Tests'
     TokenExpiredError,
     TokenRevokedError,
 )
+from organs.D_Gateway.organs.integrations import (
     GitHubWebhookHandler,
     IntegrationHub,
     SlackBotHandler,
 )
+from organs.D_Gateway.organs.oauth2_server import OAuth2Server
+from organs.D_Gateway.organs.rate_limiter import RateLimitConfig, RateLimiter, TokenBucket
+from organs.D_Gateway.organs.ws_server import WebSocketEvent, WSServer
+
+_log = logging.getLogger(__name__)
+
 # =============================================================================
 # Test: Auth Models
 # =============================================================================
@@ -493,7 +476,6 @@ class TestAPIGateway(unittest.TestCase):
     def test_api_request_creation(self):
         """ISC-15: APIRequest dataclass with method, path, headers, query_params"""
         from organs.D_Gateway.organs.api_gateway import APIRequest
-import logging
 
         request = APIRequest(
             method=HTTPMethod.GET,

@@ -3,9 +3,16 @@ import os
 import sys
 
 from nucleus.interfaces.swarm import (
-
+    CrystalProposal,
+    ICrystallizationEngine,
+    WorkerBundle,
+)
 from organs.D_Genesis.organs.archetype_writer import ArchetypeWriter, Writer
 from organs.D_Genesis.organs.performance_scorer import (
+    FAST_TRACK_THRESHOLD,
+    PerformanceScorer,
+    Scorer,
+)
 import logging
 
 
@@ -61,10 +68,6 @@ except Exception:
     pass
 
 _log = logging.getLogger(__name__)
-    CrystalProposal,
-    ICrystallizationEngine,
-    WorkerBundle,
-)
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -78,13 +81,6 @@ try:
     _guard: _ImmunityGuard | None = _ImmunityGuard()
 except Exception:
     _guard = None
-
-_log = logging.getLogger(__name__)
-
-    FAST_TRACK_THRESHOLD,
-    PerformanceScorer,
-    Scorer,
-)
 
 # ─────────────────────────────────────────────────────────────────────────────
 

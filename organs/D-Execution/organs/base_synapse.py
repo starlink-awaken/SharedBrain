@@ -35,10 +35,6 @@ Constraint: "[!!] SYNAPSE_EXECUTION_STRICT"
 _log = logging.getLogger(__name__)
 try:
     from energy_ledger import EnergyLedger, InsufficientEnergyError
-
-
-try:
-    from energy_ledger import EnergyLedger, InsufficientEnergyError
 except ImportError:
     _sys.path.append(
         os.path.join(

@@ -26,8 +26,6 @@ Tags:
 ---
 """
 _log = logging.getLogger(__name__)
-sys.path.insert(
-
 # Add paths for imports
 sys.path.insert(
     0,

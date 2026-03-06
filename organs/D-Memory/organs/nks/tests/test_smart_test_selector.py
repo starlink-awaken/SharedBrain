@@ -6,39 +6,6 @@ from pathlib import Path
 
 import pytest
 from smart_test_selector import (
-
-
-"""
----
-Type: Test
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Builder'
-Layer: L3
-Constraint: "Test SmartTestSelector functionality"
-Summary: "Unit tests for SmartTestSelector"
-Tags:
-- nks
-- testing
-- test-selection
----
-"""
-_log = logging.getLogger(__name__)
-sys.path.insert(
-
-# Inject paths
-sys.path.insert(
-    0,
-    str(
-        Path(__file__).parent.parent.parent.parent.parent.parent.parent
-        / "nucleus"
-        / "Z-Microkernel"
-        / "organs"
-    ),
-)
-sys.path.insert(0, str(Path(__file__).parent.parent))
-
-_log = logging.getLogger(__name__)
     SelectionItem,
     SelectionReport,
     SelectionTestInfo,

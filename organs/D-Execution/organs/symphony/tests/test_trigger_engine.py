@@ -1,43 +1,21 @@
 import asyncio
+import logging
 
 import pytest
 
 from organs.D_Execution.organs.symphony.models import (
-
-from organs.D_Execution.organs.symphony.stage_manager import StageManager
-from organs.D_Execution.organs.symphony.trigger_engine import (
-import logging
-
-
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L3
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for test_trigger_engine.py'
-Tags:
-- auto-metadata
----
-"""
-
-"""
-Symphony Protocol 触发器引擎测试
-"""
-
-_log = logging.getLogger(__name__)
     SymphonyStage,
     Trigger,
     TriggerType,
 )
-_log = logging.getLogger(__name__)
-
+from organs.D_Execution.organs.symphony.stage_manager import StageManager
+from organs.D_Execution.organs.symphony.trigger_engine import (
     TriggerEngine,
     create_default_triggers,
     setup_trigger_engine,
 )
+
+_log = logging.getLogger(__name__)
 
 
 class TestTriggerEngineInitialization:

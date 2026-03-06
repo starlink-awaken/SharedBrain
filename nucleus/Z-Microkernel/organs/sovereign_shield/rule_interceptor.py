@@ -34,11 +34,6 @@ _log = logging.getLogger(__name__)
 
 # --- 🚀 B-OS 神经自动接驳块 (Auto-Ignition) ---
 def _auto_ignite():
-
-
-
-# --- 🚀 B-OS 神经自动接驳块 (Auto-Ignition) ---
-def _auto_ignite():
     root = os.environ.get("BOS_ROOT", os.getcwd())
     # 扫描所有器官路径以支持跨膜代谢
     paths = [

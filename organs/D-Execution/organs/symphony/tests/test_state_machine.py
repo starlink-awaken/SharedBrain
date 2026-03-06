@@ -1,33 +1,11 @@
-from organs.D_Execution.organs.symphony.models import (
-
-from organs.D_Execution.organs.symphony.state_machine import SymphonyStateMachine
 import logging
 
-
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L3
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for test_state_machine.py'
-Tags:
-- auto-metadata
----
-"""
-
-"""
-Symphony Protocol 状态机测试
-"""
-
-_log = logging.getLogger(__name__)
+from organs.D_Execution.organs.symphony.models import (
     SymphonyStage,
 )
-_log = logging.getLogger(__name__)
-    """测试状态机初始化"""
+from organs.D_Execution.organs.symphony.state_machine import SymphonyStateMachine
 
+_log = logging.getLogger(__name__)
 
 
 class TestSymphonyStateMachineInitialization:

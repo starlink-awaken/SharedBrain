@@ -1,27 +1,10 @@
+import logging
 import secrets
 from datetime import datetime, timedelta
-_log = logging.getLogger(__name__)
 
 import jwt
 
 from .auth_models import (
-
-# =============================================================================
-# D-Gateway OAuth2 Server
-# =============================================================================
-# OAuth2/JWT authentication server for D-Gateway
-# =============================================================================
-
-"""
----
-Type: Infrastructure
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Prime'
-Summary: 'D-Gateway OAuth2 Authentication Server'
----
-"""
-
     AuthenticatedUser,
     AuthenticationError,
     AuthorizationError,
@@ -33,6 +16,8 @@ Summary: 'D-Gateway OAuth2 Authentication Server'
     TokenExpiredError,
     TokenRevokedError,
 )
+
+_log = logging.getLogger(__name__)
 
 
 class OAuth2Server:
@@ -373,7 +358,6 @@ class OAuth2Server:
 
             def _expire():
                 import time
-import logging
 
                 time.sleep(300)  # 5 分钟
                 if code in self._authorization_codes:

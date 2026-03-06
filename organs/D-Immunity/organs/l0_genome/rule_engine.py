@@ -7,36 +7,6 @@ from pathlib import Path
 from typing import Any
 
 from .models import (
-
-from .signature_validator import SignatureValidator
-from .violation_logger import ViolationLogger
-
-
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L3
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for rule_engine.py'
-Tags:
-- auto-metadata
----
-"""
-
-"""
-L0-Genome 规则引擎核心实现
-
-职责:
-1. 加载和解析规则定义
-2. 验证操作是否符合规则
-3. 记录违规审计日志
-4. 提供规则查询 API
-"""
-
-_log = logging.getLogger(__name__)
     Action,
     Rule,
     RuleLayer,

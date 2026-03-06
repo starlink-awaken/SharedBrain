@@ -91,11 +91,12 @@ class MyOrgan(BaseMembrane):
         """缺少 BaseMembrane 继承"""
         validator = MembraneContractValidator()
 
-        source = """
-# ════════════════════════════════════════════════════════════════
-# BOS-URI 契约测试
-# ════════════════════════════════════════════════════════════════
+        source = 'class NotBaseMembrane:\n    pass'
 
+        result = validator.validate(source, 'NotBaseMembrane')
+
+        assert result.passed is False
+        assert len(result.violations) > 0
 
 class TestBOSURIContract:
     """BOS-URI 契约测试"""

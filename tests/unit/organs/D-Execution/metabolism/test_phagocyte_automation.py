@@ -56,19 +56,24 @@ class TestPhagocyteAutomation(unittest.TestCase):
 
     def test_scan_missing_dir(self):
         """测试扫描不存在的目录"""
-        with patch("builtins.print") as mock_print:
+        with patch("phagocyte_core._log") as mock_log:
             self.phagocyte.scan_trash("nonexistent_trash")
-            mock_print.assert_any_call("⚠️ [Phagocyte] 目录不存在: nonexistent_trash")
+            # 检查 info 被调用，格式为 "⚠️ [Phagocyte] 目录不存在: nonexistent_trash"
+            calls = [str(c) for c in mock_log.info.call_args_list]
+            found = any("目录不存在" in str(c) for c in calls)
+            self.assertTrue(found, f"Expected log call not found: {calls}")
 
     def test_scan_empty_dir(self):
         """测试扫描空目录"""
         test_trash = "tests/unit/execution/metabolism/empty_trash"
         os.makedirs(test_trash, exist_ok=True)
 
-        with patch("builtins.print") as mock_print:
+        with patch("phagocyte_core._log") as mock_log:
             self.phagocyte.scan_trash(test_trash)
-            # 应该只有开始扫描的日志
-            mock_print.assert_called_with(f"🦠 [Phagocyte] 开始扫描待吞噬目录: {test_trash}")
+            # 检查扫描开始日志
+            calls = [str(c) for c in mock_log.info.call_args_list]
+            found = any("开始扫描" in str(c) for c in calls)
+            self.assertTrue(found, f"Expected log call not found: {calls}")
 
         os.rmdir(test_trash)
 
@@ -79,9 +84,12 @@ class TestPhagocyteAutomation(unittest.TestCase):
         os.makedirs(test_trash, exist_ok=True)
         Path(f"{test_trash}/legacy.py").touch()
 
-        with patch("builtins.print") as mock_print:
+        with patch("phagocyte_core._log") as mock_log:
             self.phagocyte.scan_trash(test_trash)
-            mock_print.assert_any_call("  ⚠️ [Phagocyte] Digestor 不可用，跳过 legacy.py")
+            # 检查 Digestor 不可用日志
+            calls = [str(c) for c in mock_log.info.call_args_list]
+            found = any("Digestor 不可用" in str(c) for c in calls)
+            self.assertTrue(found, f"Expected log call not found: {calls}")
 
         import shutil
 

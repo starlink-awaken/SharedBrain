@@ -61,17 +61,16 @@ class TestDigestorSafety(unittest.TestCase):
                 IntentParticle(id="P1", estimated_eu=60.0)  # 消耗 > 50%
             ]
 
-            # 这里我们通过捕获 print 来验证警告
-            with patch("builtins.print") as mock_print:
+            # 使用 logger mock 而非 print mock
+            with patch("intent_digestor._log") as mock_log:
                 sub_particles = self.digestor.digest(root)
 
                 # 应该允许执行
                 self.assertEqual(len(sub_particles), 1)
-                # 应该打印了 WARNING
-                any_warning = any(
-                    "WARNING" in str(args[0]) for args, _ in mock_print.call_args_list
-                )
-                self.assertTrue(any_warning)
+                # 应该记录了 WARNING
+                calls = [str(c) for c in mock_log.info.call_args_list]
+                any_warning = any("WARNING" in str(c) for c in calls)
+                self.assertTrue(any_warning, f"Expected WARNING in log calls: {calls}")
 
 
 if __name__ == "__main__":

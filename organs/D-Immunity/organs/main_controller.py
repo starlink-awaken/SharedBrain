@@ -36,19 +36,19 @@ Tags:
 
 ## 0. 形式化摘要 ≝
 
-```
-ImmunityController : Organ
-内涵 ≝ {SecurityScan, ThreatDetection, HealOperation, CredentialCheck}
-外延 ≝ {o | o ∈ D-Immunity ∧ protects(o, System)}
-公理 ≝
-    (IM1) ImmunityController ⊑ BaseMembrane
-    (IM2) ∀threat ∈ Threats: detects(threat)
-    (IM3) isolated_events ⊆ DLQ
-    (IM4) ∀operation ∈ SensitiveOps: checks_authority(operation)
-    (IM5) heal_operation ⇒ creates_audit_log
-前置 ⊣ {D-Genesis: BaseMembrane, D-Genesis: Config, D-Genesis: SecurityPolicy}
-功能 ⊢ {ScanThreats, QuarantineEvents, HealSystem}
-```
+# ```
+# ImmunityController : Organ
+# 内涵 ≝ {SecurityScan, ThreatDetection, HealOperation, CredentialCheck}
+# 外延 ≝ {o | o ∈ D-Immunity ∧ protects(o, System)}
+# 公理 ≝
+#     (IM1) ImmunityController ⊑ BaseMembrane
+#     (IM2) ∀threat ∈ Threats: detects(threat)
+#     (IM3) isolated_events ⊆ DLQ
+#     (IM4) ∀operation ∈ SensitiveOps: checks_authority(operation)
+#     (IM5) heal_operation ⇒ creates_audit_log
+# 前置 ⊣ {D-Genesis: BaseMembrane, D-Genesis: Config, D-Genesis: SecurityPolicy}
+# 功能 ⊢ {ScanThreats, QuarantineEvents, HealSystem}
+# ```
 
 # --- 🚀 B-OS 神经自动接驳块 (Auto-Ignition) ---
 _log = logging.getLogger(__name__)

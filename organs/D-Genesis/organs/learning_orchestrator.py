@@ -40,8 +40,6 @@ Tags:
 - meta-learning
 """
 _log = logging.getLogger(__name__)
-sys.path.insert(
-
 # 注入路径
 sys.path.insert(
     0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")

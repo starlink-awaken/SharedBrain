@@ -276,61 +276,48 @@ class IntentDigestor(BaseMembrane):
             return self._static_decomposition(root)
 
     def _vision_decomposition(self, root: VisionParticle) -> list[IntentParticle]:
-        """将顶层 VisionParticle 通过 D-Logos 的 MetaEvolveEngine 拆解为 Symphony 任务流。"""
-        try:
-            import os
-            import sys
-            from pathlib import Path
+        """将顶层 VisionParticle 通过 D-Logos 的 MetaEvolveEngine 拆解为 Symphony 任务流。
 
-            root_path = Path(os.getcwd())
-            d_logos_path = str(root_path / "organs/D-Logos/organs")
-            if d_logos_path not in sys.path:
-                sys.path.insert(0, d_logos_path)
+        注意: 当前MetaEvolveEngine未实现，使用增强的静态分解。
+        TODO: 实现 MetaEvolveEngine.breakdown_vision_to_symphony()
+        """
+        # 4阶段 Symphony 生命周期分解
+        p_arch = IntentParticle(
+            intent=f"[Anchoring] {root.vision_domain} Vision Analysis for {root.intent}",
+            parent_id=root.id,
+            root_id=root.root_id,
+            estimated_eu=root.estimated_eu * 0.2,
+            required_capabilities=["vision_analysis", "architect"],
+        )
 
-            from meta_evolve import MetaEvolveEngine
+        p_scaffold = IntentParticle(
+            intent=f"[Scaffolding] {root.vision_domain} Interface Contract for {root.intent}",
+            parent_id=root.id,
+            root_id=root.root_id,
+            dependencies=[p_arch.id],
+            estimated_eu=root.estimated_eu * 0.15,
+            required_capabilities=["architect", "interface_design"],
+        )
 
-            engine = MetaEvolveEngine()
+        p_impl = IntentParticle(
+            intent=f"[Implementation] {root.vision_domain} Core Implementation for {root.intent}",
+            parent_id=root.id,
+            root_id=root.root_id,
+            dependencies=[p_scaffold.id],
+            estimated_eu=root.estimated_eu * 0.45,
+            required_capabilities=["coding", "engineering"],
+        )
 
-            # 使用 MetaEvolveEngine 进行分形拆解
-            breakdown_result = engine.breakdown_vision_to_symphony(root.to_dict())
+        p_test = IntentParticle(
+            intent=f"[Polishing] {root.vision_domain} Validation & Acceptance for {root.intent}",
+            parent_id=root.id,
+            root_id=root.root_id,
+            dependencies=[p_impl.id],
+            estimated_eu=root.estimated_eu * 0.2,
+            required_capabilities=["testing", "qa"],
+        )
 
-            particles = []
-            for p_dict in breakdown_result["symphony_dag"]:
-                p = IntentParticle.from_dict(p_dict)
-                particles.append(p)
-
-            return particles
-
-        except Exception:
-            _log.info("⚠️ [Digestor] MetaEvolveEngine 拆解失败，降级到静态拆解: {e}")
-            # Fallback static decomposition
-            p_arch = IntentParticle(
-                intent=f"[{root.vision_domain}] Architecture Design for {root.intent}",
-                parent_id=root.id,
-                root_id=root.root_id,
-                estimated_eu=root.estimated_eu * 0.3,
-                required_capabilities=["architect", "planning"],
-            )
-
-            p_impl = IntentParticle(
-                intent=f"[{root.vision_domain}] Core Implementation for {root.intent}",
-                parent_id=root.id,
-                root_id=root.root_id,
-                dependencies=[p_arch.id],
-                estimated_eu=root.estimated_eu * 0.5,
-                required_capabilities=["coding", "engineering"],
-            )
-
-            p_test = IntentParticle(
-                intent=f"[{root.vision_domain}] Validation & Acceptance for {root.intent}",
-                parent_id=root.id,
-                root_id=root.root_id,
-                dependencies=[p_impl.id],
-                estimated_eu=root.estimated_eu * 0.2,
-                required_capabilities=["testing", "qa"],
-            )
-
-            return [p_arch, p_impl, p_test]
+        return [p_arch, p_scaffold, p_impl, p_test]
 
     def _static_decomposition(self, root: IntentParticle) -> list[IntentParticle]:
         """静态拆解逻辑 (回退模式)。

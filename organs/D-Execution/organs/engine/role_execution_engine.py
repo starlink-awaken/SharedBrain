@@ -39,8 +39,6 @@ Tags:
 """
 
 _log = logging.getLogger(__name__)
-sys.path.insert(
-
 # Import interfaces
 sys.path.insert(
     0, str(Path(__file__).parent.parent.parent.parent.parent / "nucleus" / "interfaces")

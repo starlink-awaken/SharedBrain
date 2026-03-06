@@ -34,11 +34,6 @@ _log = logging.getLogger(__name__)
 
 # 导入微内核组件
 def get_registry_class():
-
-
-
-# 导入微内核组件
-def get_registry_class():
     spec = importlib.util.spec_from_file_location(
         "capability_registry", "Z-Microkernel/organs/capability_registry.py"
     )

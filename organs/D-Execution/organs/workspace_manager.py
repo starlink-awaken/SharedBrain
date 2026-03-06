@@ -1,28 +1,12 @@
 import json
+import logging
 import os
 import shutil
-
-import sys
-
 import sys
 import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-
-import logging
-
-from workspace_sandbox import (
-
-
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Execution_Organ ≡ Task_Executor
-# 内涵 ≝ {Execute, Orchestrate, Manage}
-# 外延 ≝ {e | e ∈ D-Execution ∧ executes(e, Tasks)}
-# 功能 ⊢ {ExecuteTasks, ManageWorkspace, OrchestrateAgents}
-# =============================================================================
 
 """
 ---
@@ -30,38 +14,22 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
-Authority: docs/task/20260302-architecture_evolution/IMPLEMENTATION_PLAN.md
 Layer: L3
 Constraint: "[!] FIVE_LAYER_WORKSPACE_PROTOCOL"
 Summary: 'WorkspaceManager: 五层工作空间调度器，管理 Agent 工作空间生命周期和磁盘配额'
 ---
 """
-# 🗂️ 工作空间管理器 (WorkspaceManager)
-# 职责: 调度五层工作空间，管理 Agent 工作空间生命周期、磁盘配额和并发控制
-#
-# 五层架构:
-#   Layer 0: Master Workspace  - 项目根目录（只读，单一真相源）
-#   Layer 1: Agent Private     - /tmp/sharedbrain/workspaces/{agent_id}/{task_id}/
-#   Layer 2: Task Shared       - /tmp/sharedbrain/shared/{task_id}/
-#   Layer 3: Audit Staging     - /tmp/sharedbrain/staging/{staging_id}/
-#   Layer 4: Master Update     - 审计通过后原子性合并
-
-_log = logging.getLogger(__name__)
-# 导入基础细胞膜协议
-_log = logging.getLogger(__name__)
 
 # 尝试标准导入路径
 try:
     from base_membrane import BaseMembrane
 except ImportError:
-    # 回退到硬编码路径
     sys.path.insert(
         0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
     )
     from base_membrane import BaseMembrane
 
-_log = logging.getLogger(__name__)
-
+from workspace_sandbox import (
     _AGENT_DISK_QUOTA_BYTES,
     _BASE_SHARED_DIR,
     _BASE_STAGING_DIR,
@@ -71,6 +39,7 @@ _log = logging.getLogger(__name__)
     _get_dir_size,
 )
 
+_log = logging.getLogger(__name__)
 # 最大并发沙盒数
 _MAX_CONCURRENT_SANDBOXES = int(os.environ.get("BOS_MAX_SANDBOXES", "20"))
 

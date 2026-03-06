@@ -1,30 +1,7 @@
 from datetime import datetime
 
 from organs.D_Execution.organs.symphony.models import (
-import logging
-
-
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L3
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for test_models.py'
-Tags:
-- auto-metadata
----
-"""
-
-"""
-Symphony Protocol 模型测试
-"""
-
-_log = logging.getLogger(__name__)
     AgentProfile,
-
     AgentCapability,
     AgentProfile,
     MatchResult,
@@ -38,6 +15,22 @@ _log = logging.getLogger(__name__)
     Trigger,
     TriggerType,
 )
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Constraint: '[!!] AUTO_ADDED_METADATA'
+Summary: 'Auto-generated metadata for test_models.py'
+Tags:
+- auto-metadata
+---
+"""
+"""
+Symphony Protocol 模型测试
+"""
 
 
 class TestSymphonyStage:

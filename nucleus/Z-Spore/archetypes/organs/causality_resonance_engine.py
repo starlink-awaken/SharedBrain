@@ -36,9 +36,6 @@ import logging
 
 _log = logging.getLogger(__name__)
 _BOS_ROOT = Path(os.environ.get("BOS_ROOT", Path(__file__).resolve().parent.parent.parent))
-_EVENT_DB_CANDIDATES = [
-
-
 _BOS_ROOT = Path(os.environ.get("BOS_ROOT", Path(__file__).resolve().parent.parent.parent))
 _EVENT_DB_CANDIDATES = [
     _BOS_ROOT / "05-Memory" / "02-state" / "event_log.db",

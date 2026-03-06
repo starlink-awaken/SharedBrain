@@ -1,40 +1,19 @@
 import pytest
 
-from organs.D_Execution.organs.symphony.agent_matcher import (
-
-from organs.D_Execution.organs.symphony.models import (
 import logging
 
-
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L3
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for test_agent_matcher.py'
-Tags:
-- auto-metadata
----
-"""
-
-"""
-Symphony Protocol Agent 匹配器测试
-"""
-
-_log = logging.getLogger(__name__)
+from organs.D_Execution.organs.symphony.agent_matcher import (
     AgentMatcher,
     create_agent_profile,
     create_task_requirement,
 )
-_log = logging.getLogger(__name__)
-
+from organs.D_Execution.organs.symphony.models import (
     AgentCapability,
     AgentProfile,
     TaskRequirement,
 )
+
+_log = logging.getLogger(__name__)
 
 
 class TestAgentMatcherInitialization:

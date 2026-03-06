@@ -1,34 +1,12 @@
 from __future__ import annotations
-_log = logging.getLogger(__name__)
 
+import logging
 import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-from graph_store import Entity, GraphStore, Relation
-from impact_analyzer import ImpactAnalyzer, ImpactReport
-from models import AgentProfile
-from nks_task_planner import (
-from query_engine import GraphQueryEngine
-
-
-"""
----
-Type: Test
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Builder'
-Layer: L4
-Summary: "Unit tests for NKSTaskPlanner"
-Tags:
-- test
-- nks
-- task-planning
-- d-execution
----
-"""
 # Setup path - use project root
 ROOT = Path(__file__).parent.parent.parent.parent
 sys.path.insert(0, str(ROOT))
@@ -37,6 +15,12 @@ sys.path.insert(0, str(ROOT / "nucleus" / "Z-Microkernel" / "organs"))
 sys.path.insert(0, str(ROOT / "organs" / "D-Execution" / "organs"))
 sys.path.insert(0, str(ROOT / "organs" / "D-Execution" / "organs" / "symphony"))
 
+_log = logging.getLogger(__name__)
+
+from graph_store import Entity, GraphStore, Relation
+from impact_analyzer import ImpactAnalyzer, ImpactReport
+from models import AgentProfile
+from nks_task_planner import (
     AgentContext,
     ExecutionStrategy,
     NKSTaskPlanner,
@@ -44,6 +28,7 @@ sys.path.insert(0, str(ROOT / "organs" / "D-Execution" / "organs" / "symphony"))
     get_global_planner,
     reset_global_planner,
 )
+from query_engine import GraphQueryEngine
 
 class TestNKSTaskPlanner(unittest.TestCase):
     """Test suite for NKSTaskPlanner."""
@@ -123,7 +108,6 @@ class TestNKSTaskPlanner(unittest.TestCase):
     def tearDown(self):
         """Clean up test database."""
         import shutil
-import logging
 
         shutil.rmtree(self.temp_dir, ignore_errors=True)
         reset_global_planner()

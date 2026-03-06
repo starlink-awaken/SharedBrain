@@ -16,33 +16,6 @@ from __future__ import annotations
 import logging
 
 _log = logging.getLogger(__name__)
-"""
-Type: Infrastructure
-
-
-"""
-Type: Infrastructure
-Status: ACTIVE
-Version: 0.0.0
-Owner: '@Sisyphus'
-Layer: L0-L2
-Constraint: "[!!] AUTO_ADDED_METADATA"
-Summary: 'Auto-added metadata for nucleus/Z-Microkernel/organs/cortex/__init__.py'
-Tags:
-- auto-metadata
-
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Microkernel_Component ≡ System_Bus
-# 内涵 ≝ {Routing, Scheduling, Communication}
-# 外延 ≝ {m | m ∈ Z-Microkernel ∧ orchestrates(m, Communication)}
-# 功能 ⊢ {RouteMessages, ScheduleTasks, ManageBus}
-# =============================================================================
-"""
-
-# duplicated from __future__ import annotations removed
-
 """cortex — B-OS 中枢神经系统 (Central Nervous System)
 
 正式家园: Z-Microkernel/organs/cortex/
