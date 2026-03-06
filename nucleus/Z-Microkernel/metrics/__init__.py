@@ -22,6 +22,7 @@ How to Update Your Code:
 
 import warnings
 
+
 def __getattr__(name: str):
     """Redirect imports to new location with deprecation warning."""
     warnings.warn(
@@ -30,7 +31,7 @@ def __getattr__(name: str):
         DeprecationWarning,
         stacklevel=2
     )
-    
+
     from nucleus.Z_Microkernel.infrastructure import monitoring
     return getattr(monitoring, name)
 

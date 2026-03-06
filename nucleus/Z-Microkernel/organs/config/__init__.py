@@ -20,7 +20,16 @@ import logging
 """
 
 from .config_bus import ConfigBus, Event, Subscription
-from .config_loader import Config, ConfigLoader
+from .config_loader import (
+    BOS_CONFIG_SCHEMA,
+    Config,
+    ConfigLoader,
+    ConfigSchema,
+    ConfigValidationError,
+    FileConfigLoader,
+    ValidationError,
+    ValidationResult,
+)
 from .config_watcher import ChangeType, ConfigChangedEvent, ConfigWatcher
 from .hot_reload_manager import HotReloadManager, ReloadResult, ReloadStatus
 from .schema_validator import SchemaValidator, ValidationError, ValidationResult, ValidationSeverity
@@ -34,8 +43,13 @@ __all__ = [
     "ValidationResult",
     "ValidationError",
     "ValidationSeverity",
-    # 配置加载器
+    # Env-var config loader (new singleton)
     "ConfigLoader",
+    "ConfigSchema",
+    "ConfigValidationError",
+    "BOS_CONFIG_SCHEMA",
+    # File-based config loader (backward compat)
+    "FileConfigLoader",
     "Config",
     # 配置监听器
     "ConfigWatcher",

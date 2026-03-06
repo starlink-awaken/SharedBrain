@@ -71,12 +71,12 @@ from .role import IRole as IRole  # noqa: E402
 from .role import Role as Role  # noqa: E402
 from .role import SoulSchema as SoulSchema  # noqa: E402
 
+# Storage interfaces — IBlobProvider, IRelationalProvider
+from .storage import IBlobProvider as IBlobProvider  # noqa: E402
+from .storage import IRelationalProvider as IRelationalProvider  # noqa: E402
+
 # Synapse interfaces — ISynapseWorker, AgentCard, MessageEnvelope, Receipt
 from .synapse import AgentCard as AgentCard  # noqa: E402
 from .synapse import ISynapseWorker as ISynapseWorker  # noqa: E402
 from .synapse import MessageEnvelope as MessageEnvelope  # noqa: E402
 from .synapse import Receipt as Receipt  # noqa: E402
-
-# Storage interfaces — IBlobProvider, IRelationalProvider
-from .storage import IBlobProvider as IBlobProvider  # noqa: E402
-from .storage import IRelationalProvider as IRelationalProvider  # noqa: E402

@@ -13,11 +13,15 @@ New code should import from: nucleus.Z_Microkernel.mesh.synapse.registry
 """
 
 from nucleus.Z_Microkernel.mesh.synapse.registry import (
+    SynapseRecord,
     SynapseRegistry,
+    SynapseStatus,
     get_synapse_registry,
 )
 
 __all__ = [
+    "SynapseRecord",
     "SynapseRegistry",
+    "SynapseStatus",
     "get_synapse_registry",
 ]

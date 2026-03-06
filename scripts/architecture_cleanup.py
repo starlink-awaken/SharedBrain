@@ -17,13 +17,13 @@ with Microkernel Fractal Axioms.
 Usage:
     # Dry-run mode (no changes, just report)
     python3 scripts/architecture_cleanup.py --dry-run
-    
+
     # Execute P0 operations only
     python3 scripts/architecture_cleanup.py --phase P0
-    
+
     # Execute all phases
     python3 scripts/architecture_cleanup.py --all
-    
+
     # Execute with verbose logging
     python3 scripts/architecture_cleanup.py --all --verbose
 """
@@ -34,7 +34,6 @@ import sys
 from pathlib import Path
 
 from architecture_cleanup.config_loader import ConfigLoader
-from architecture_cleanup.logging_utils import CleanupLogger
 from architecture_cleanup.models import Phase
 from architecture_cleanup.orchestrator import CleanupOrchestrator
 
@@ -44,12 +43,12 @@ _log = logging.getLogger(__name__)
 def setup_logging(verbose: bool = False) -> None:
     """
     Set up logging configuration.
-    
+
     Args:
         verbose: Enable verbose (DEBUG) logging
     """
     level = logging.DEBUG if verbose else logging.INFO
-    
+
     # Configure root logger
     logging.basicConfig(
         level=level,
@@ -67,21 +66,21 @@ def parse_args() -> argparse.Namespace:
 Examples:
   # Dry-run mode (preview changes without executing)
   %(prog)s --dry-run
-  
+
   # Execute P0 operations only
   %(prog)s --phase P0
-  
+
   # Execute all phases (P0 → P1 → P2)
   %(prog)s --all
-  
+
   # Execute with verbose logging
   %(prog)s --all --verbose
-  
+
   # Skip test execution (not recommended)
   %(prog)s --all --skip-tests
         """
     )
-    
+
     # Execution mode
     mode_group = parser.add_mutually_exclusive_group(required=True)
     mode_group.add_argument(
@@ -95,14 +94,14 @@ Examples:
         action='store_true',
         help='Execute all phases (P0 → P1 → P2)'
     )
-    
+
     # Dry-run option (can be combined with --phase or --all)
     parser.add_argument(
         '--dry-run',
         action='store_true',
         help='Preview changes without executing (no filesystem modifications)'
     )
-    
+
     # Options
     parser.add_argument(
         '--config',
@@ -131,57 +130,57 @@ Examples:
         default=Path.cwd(),
         help='Root path of the repository (default: current directory)'
     )
-    
+
     return parser.parse_args()
 
 
 def main() -> int:
     """
     Main entry point for architecture cleanup.
-    
+
     Returns:
         Exit code (0 for success, 1 for failure)
     """
     args = parse_args()
-    
+
     # Set up logging
     setup_logging(args.verbose)
-    
+
     _log.info("=" * 80)
     _log.info("SharedBrain B-OS Architecture Cleanup Tool")
     _log.info("=" * 80)
     _log.info("")
-    
+
     # Load configuration
     try:
         _log.info(f"Loading configuration from: {args.config}")
         config_loader = ConfigLoader(args.config)
         config = config_loader.load()
-        
+
         # Override config with command line arguments
         if args.dry_run:
             config.dry_run = True
             _log.info("DRY-RUN MODE: No filesystem modifications will be made")
-        
+
         if args.skip_tests:
             config.run_tests_after_each_op = False
             _log.warning("Test execution disabled (not recommended)")
-        
+
         if args.no_backup:
             config.create_backups = False
             _log.warning("Git checkpoint creation disabled (not recommended)")
-        
+
     except Exception as e:
         _log.error(f"Failed to load configuration: {e}", exc_info=True)
         return 1
-    
+
     # Initialize orchestrator
     try:
         orchestrator = CleanupOrchestrator(config, args.root)
     except Exception as e:
         _log.error(f"Failed to initialize orchestrator: {e}", exc_info=True)
         return 1
-    
+
     # Execute cleanup
     try:
         if args.all:
@@ -198,11 +197,11 @@ def main() -> int:
         else:
             _log.error("Must specify either --phase or --all")
             return 1
-        
+
         # Print summary report
         _log.info("")
         _log.info(orchestrator.generate_report())
-        
+
         # Print final status
         _log.info("")
         if result.success:
@@ -211,7 +210,7 @@ def main() -> int:
         else:
             _log.error("❌ Cleanup failed")
             return 1
-            
+
     except KeyboardInterrupt:
         _log.warning("Cleanup interrupted by user")
         return 130

@@ -38,7 +38,7 @@ class HttpRPCRelay:
         """
         if not HTTPX_AVAILABLE:
             return {"status": "error", "message": "httpx module not available"}
-            
+
         rpc_url = f"{endpoint.rstrip('/')}/bos/rpc"
         payload = {"uri": uri, "params": params or {}}
 

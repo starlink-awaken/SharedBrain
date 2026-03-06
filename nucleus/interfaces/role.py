@@ -91,6 +91,25 @@ class Role(IRole):
         # In a real implementation, this might link to a permission engine
         return self.soul.characteristics.get("constraints", [])
 
+    def get_permissions(self) -> list[Permission]:
+        """Return structured Permission objects derived from role constraints."""
+        raw = self.soul.characteristics.get("constraints", [])
+        result: list[Permission] = []
+        for item in raw:
+            if isinstance(item, Permission):
+                result.append(item)
+            elif isinstance(item, str):
+                result.append(Permission(name=item))
+            elif isinstance(item, dict):
+                result.append(
+                    Permission(
+                        name=item.get("name", "unknown"),
+                        resource=item.get("resource", "*"),
+                        actions=item.get("actions", ["read"]),
+                    )
+                )
+        return result
+
     @property
     def capabilities(self) -> list[str]:
         return self.soul.capabilities

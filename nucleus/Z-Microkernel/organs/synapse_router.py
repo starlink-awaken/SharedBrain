@@ -13,11 +13,15 @@ New code should import from: nucleus.Z_Microkernel.mesh.synapse.router
 """
 
 from nucleus.Z_Microkernel.mesh.synapse.router import (
+    RoutingRule,
+    RoutingStrategy,
     SynapseRouter,
     get_synapse_router,
 )
 
 __all__ = [
+    "RoutingRule",
+    "RoutingStrategy",
     "SynapseRouter",
     "get_synapse_router",
 ]

@@ -47,7 +47,9 @@ class NodeRegistry(BaseMembrane):
             soul_verified INTEGER DEFAULT 0
         );
         """
-        from nucleus.Z_Microkernel.infrastructure.storage.sqlite_provider import SQLiteRelationalPlugin
+        from nucleus.Z_Microkernel.infrastructure.storage.sqlite_provider import (
+            SQLiteRelationalPlugin,
+        )
         db = SQLiteRelationalPlugin(self.db_path)
         db.connect()
         db.execute(schema)
@@ -59,7 +61,9 @@ class NodeRegistry(BaseMembrane):
         """
         logger.info(f"🌐 [NodeRegistry] Registering node: {node_id} @ {ip}:{port}")
         caps_str = json.dumps(capabilities)
-        from nucleus.Z_Microkernel.infrastructure.storage.sqlite_provider import SQLiteRelationalPlugin
+        from nucleus.Z_Microkernel.infrastructure.storage.sqlite_provider import (
+            SQLiteRelationalPlugin,
+        )
         db = SQLiteRelationalPlugin(self.db_path)
         db.connect()
         db.execute(
@@ -79,7 +83,9 @@ class NodeRegistry(BaseMembrane):
         """
         注销（标记为下线）节点
         """
-        from nucleus.Z_Microkernel.infrastructure.storage.sqlite_provider import SQLiteRelationalPlugin
+        from nucleus.Z_Microkernel.infrastructure.storage.sqlite_provider import (
+            SQLiteRelationalPlugin,
+        )
         db = SQLiteRelationalPlugin(self.db_path)
         db.connect()
         db.execute("UPDATE cluster_nodes SET status='OFFLINE' WHERE node_id=?", (node_id,))
@@ -90,7 +96,9 @@ class NodeRegistry(BaseMembrane):
         获取所有活跃且通过验证的节点
         """
         threshold = time.time() - 60 # 1分钟超时
-        from nucleus.Z_Microkernel.infrastructure.storage.sqlite_provider import SQLiteRelationalPlugin
+        from nucleus.Z_Microkernel.infrastructure.storage.sqlite_provider import (
+            SQLiteRelationalPlugin,
+        )
         db = SQLiteRelationalPlugin(self.db_path)
         db.connect()
         try:

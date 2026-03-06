@@ -31,8 +31,8 @@ except ImportError:
     CognitiveBus = None
 
 # Discovery
-from nucleus.Z_Microkernel.mesh.discovery.node_registry import NodeRegistry
 from nucleus.Z_Microkernel.mesh.discovery import CapabilityRegistry
+from nucleus.Z_Microkernel.mesh.discovery.node_registry import NodeRegistry
 
 # Protocols
 from nucleus.Z_Microkernel.mesh.protocols import A2AProtocol

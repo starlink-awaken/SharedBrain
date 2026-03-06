@@ -30,7 +30,7 @@ warnings.warn(
 )
 
 # Re-export everything from new location
-from nucleus.interfaces.microkernel.storage import *  # noqa: F401, F403
 from nucleus.interfaces.microkernel import storage as provider  # noqa: F401
+from nucleus.interfaces.microkernel.storage import *  # noqa: F401, F403
 
 __all__ = ["IStorageProvider", "IRelationalProvider", "IKVProvider", "IBlobProvider", "provider"]

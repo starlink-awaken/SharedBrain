@@ -39,8 +39,6 @@ else:
 
 import logging
 
-from nucleus.interfaces import IOrgan
-
 _log = logging.getLogger(__name__)
 
 

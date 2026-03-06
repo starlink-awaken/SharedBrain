@@ -290,12 +290,20 @@ class DomainBus(IDomainBus):
         """
         发布事件到指定域
 
+        Async-first dispatch policy:
+        - Async handlers (``async def``) are awaited directly via
+          ``asyncio.gather()``, keeping them on the current event loop.
+        - Sync handlers are offloaded to the thread executor via
+          ``loop.run_in_executor()`` so they never block the event loop.
+        - All handler results are gathered concurrently; any exception is
+          logged and causes the overall return value to be ``False``.
+
         Args:
             domain: 目标域名称
             event: 事件对象
 
         Returns:
-            bool: 发布是否成功
+            bool: 发布是否成功（所有处理器均成功时为 True）
         """
         event.target_domain = domain
 
@@ -306,24 +314,28 @@ class DomainBus(IDomainBus):
         handlers = self._get_handlers(domain, event.event_type)
 
         if not handlers:
-            logger.debug(f"No subscribers for domain {domain}")
+            logger.debug("No subscribers for domain %s", domain)
             return True
 
-        # 异步分发事件
-        futures = []
-        for handler in handlers:
-            future = self._executor.submit(self._invoke_handler, handler, event)
-            futures.append(future)
+        loop = asyncio.get_event_loop()
 
-        # 等待所有处理完成
+        # Build awaitables: async handlers run on the current event loop
+        # directly; sync handlers run in the executor to avoid blocking.
+        awaitables = []
+        for handler in handlers:
+            if inspect.iscoroutinefunction(handler):
+                awaitables.append(handler(event))
+            else:
+                awaitables.append(loop.run_in_executor(self._executor, handler, event))
+
+        # Dispatch all handlers concurrently; capture exceptions so a single
+        # failing handler does not abort remaining ones.
+        results = await asyncio.gather(*awaitables, return_exceptions=True)
+
         success = True
-        for future in futures:
-            try:
-                result = future.result(timeout=5.0)
-                if not result:
-                    success = False
-            except Exception as e:
-                logger.error(f"Handler failed: {e}")
+        for result in results:
+            if isinstance(result, Exception):
+                logger.error("Handler failed: %s", result)
                 success = False
 
         return success
@@ -442,19 +454,17 @@ class DomainBus(IDomainBus):
             ]
 
     def _invoke_handler(self, handler: Callable, event: Event) -> bool:
-        """调用处理器"""
+        """Invoke a *synchronous* handler safely (legacy / subclass hook).
+
+        This method exists so that subclasses that override it still work.
+        The main ``publish()`` path no longer calls this for async handlers —
+        those are dispatched directly via ``asyncio.gather()``.
+        """
         try:
-            if inspect.iscoroutinefunction(handler):
-                loop = asyncio.new_event_loop()
-                try:
-                    loop.run_until_complete(handler(event))
-                finally:
-                    loop.close()
-            else:
-                handler(event)
+            handler(event)
             return True
         except Exception as e:
-            logger.error(f"Handler {handler.__name__} failed: {e}")
+            logger.error("Handler %s failed: %s", getattr(handler, "__name__", handler), e)
             return False
 
     def _record_event(self, event: Event) -> None:

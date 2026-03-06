@@ -25,9 +25,9 @@ except ImportError:
             """Stub for missing A2AProtocol"""
             pass
 
-from nucleus.Z_Microkernel.mesh.protocols.http_rpc_relay import HttpRPCRelay
 # bos_agent_router_bridge is a module with functions, not a class
 from nucleus.Z_Microkernel.mesh.protocols import bos_agent_router_bridge
+from nucleus.Z_Microkernel.mesh.protocols.http_rpc_relay import HttpRPCRelay
 
 # Backward compatibility alias
 HTTPRPCRelay = HttpRPCRelay

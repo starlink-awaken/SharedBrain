@@ -71,26 +71,13 @@ class ValidationResult:
             "warnings": self.warnings,
         }
 
+
+class FileConfigLoader:
     """
-    配置加载器
+    File-based configuration loader (backward compat).
 
-    功能:
-    - 从文件加载配置
-    - 验证配置符合 Schema
-    - 缓存已加载配置
-    - 支持热重载
-    """
-
-
-class ConfigLoader:
-    """
-    配置加载器
-
-    功能:
-    - 从文件加载配置
-    - 验证配置符合 Schema
-    - 缓存已加载配置
-    - 支持热重载
+    Loads, validates, and caches YAML configuration files.
+    New code should use :class:`ConfigLoader` for env-var based config.
     """
 
     def __init__(
@@ -270,8 +257,12 @@ class ConfigLoader:
         ]
 
 
-class ValidationError(Exception):
-    """验证异常"""
+class ValidationError(ConfigValidationError):
+    """
+    File-validation exception (backward compat alias for ConfigValidationError).
+
+    Prefer using :exc:`ConfigValidationError` in new code.
+    """
 
     def __init__(self, message: str, errors: list[str] = None):
         super().__init__(message)

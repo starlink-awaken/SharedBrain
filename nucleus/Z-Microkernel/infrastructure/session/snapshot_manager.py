@@ -50,28 +50,28 @@ class SnapshotInfo:
 class OptimizedSnapshotManager:
     """
     Optimized snapshot manager for session state persistence
-    
+
     Supports multiple storage backends:
     - SQLite: Persistent database storage
     - File: Direct file system storage
     - Memory: In-memory storage (testing)
     """
-    
+
     def __init__(self, backend: StorageBackend = StorageBackend.SQLITE, storage_path: str | None = None):
         self.backend = backend
         self.storage_path = storage_path or ".bos/snapshots"
         self._memory_store: dict[str, bytes] = {}
-        
+
         if backend == StorageBackend.SQLITE:
             self._init_sqlite()
         elif backend == StorageBackend.FILE:
             Path(self.storage_path).mkdir(parents=True, exist_ok=True)
-    
+
     def _init_sqlite(self):
         """Initialize SQLite storage"""
         Path(self.storage_path).parent.mkdir(parents=True, exist_ok=True)
         db_path = f"{self.storage_path}.db"
-        
+
         conn = sqlite3.connect(db_path)
         conn.execute("""
             CREATE TABLE IF NOT EXISTS snapshots (
@@ -84,13 +84,13 @@ class OptimizedSnapshotManager:
         """)
         conn.commit()
         conn.close()
-    
+
     def save_snapshot(self, snapshot_id: str, data: Any, metadata: dict[str, Any] | None = None) -> SnapshotInfo:
         """Save a snapshot"""
         serialized = pickle.dumps(data)
         size = len(serialized)
         timestamp = datetime.now()
-        
+
         if self.backend == StorageBackend.SQLITE:
             db_path = f"{self.storage_path}.db"
             conn = sqlite3.connect(db_path)
@@ -105,7 +105,7 @@ class OptimizedSnapshotManager:
             file_path.write_bytes(serialized)
         else:  # MEMORY
             self._memory_store[snapshot_id] = serialized
-        
+
         return SnapshotInfo(
             snapshot_id=snapshot_id,
             timestamp=timestamp,
@@ -113,7 +113,7 @@ class OptimizedSnapshotManager:
             backend=self.backend,
             metadata=metadata or {}
         )
-    
+
     def load_snapshot(self, snapshot_id: str) -> Any:
         """Load a snapshot"""
         if self.backend == StorageBackend.SQLITE:
@@ -122,10 +122,10 @@ class OptimizedSnapshotManager:
             cursor = conn.execute("SELECT data FROM snapshots WHERE snapshot_id = ?", (snapshot_id,))
             row = cursor.fetchone()
             conn.close()
-            
+
             if not row:
                 raise KeyError(f"Snapshot {snapshot_id} not found")
-            
+
             return pickle.loads(row[0])
         elif self.backend == StorageBackend.FILE:
             file_path = Path(self.storage_path) / f"{snapshot_id}.snapshot"
@@ -136,7 +136,7 @@ class OptimizedSnapshotManager:
             if snapshot_id not in self._memory_store:
                 raise KeyError(f"Snapshot {snapshot_id} not found")
             return pickle.loads(self._memory_store[snapshot_id])
-    
+
     def delete_snapshot(self, snapshot_id: str) -> bool:
         """Delete a snapshot"""
         if self.backend == StorageBackend.SQLITE:
@@ -158,11 +158,11 @@ class OptimizedSnapshotManager:
                 del self._memory_store[snapshot_id]
                 return True
             return False
-    
+
     def list_snapshots(self) -> list[SnapshotInfo]:
         """List all snapshots"""
         snapshots = []
-        
+
         if self.backend == StorageBackend.SQLITE:
             db_path = f"{self.storage_path}.db"
             conn = sqlite3.connect(db_path)
@@ -195,7 +195,7 @@ class OptimizedSnapshotManager:
                     backend=self.backend,
                     metadata={}
                 ))
-        
+
         return snapshots
 
 
@@ -209,10 +209,10 @@ _global_snapshot_manager: OptimizedSnapshotManager | None = None
 def get_snapshot_manager(backend: StorageBackend = StorageBackend.SQLITE, storage_path: str | None = None) -> OptimizedSnapshotManager:
     """Get or create global snapshot manager"""
     global _global_snapshot_manager
-    
+
     if _global_snapshot_manager is None:
         _global_snapshot_manager = OptimizedSnapshotManager(backend, storage_path)
-    
+
     return _global_snapshot_manager
 
 

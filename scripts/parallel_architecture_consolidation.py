@@ -6,14 +6,12 @@
 """
 
 import multiprocessing as mp
-import os
 import shutil
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
-from typing import List, Tuple
 
 # 添加项目根目录到路径
 PROJECT_ROOT = Path(__file__).parent.parent
@@ -41,28 +39,28 @@ class TaskResult:
 
 class ParallelConsolidator:
     """并行架构整合执行器"""
-    
+
     def __init__(self, dry_run: bool = True, workers: int = None):
         self.dry_run = dry_run
         self.project_root = PROJECT_ROOT
         self.workers = workers or max(1, mp.cpu_count() - 1)
-        self.tasks: List[Task] = []
-        self.results: List[TaskResult] = []
-        
+        self.tasks: list[Task] = []
+        self.results: list[TaskResult] = []
+
     def log(self, message: str, level: str = "INFO"):
         """记录操作"""
         prefix = "🔍 [DRY-RUN]" if self.dry_run else "✅ [EXECUTE]"
         timestamp = time.strftime("%H:%M:%S")
         print(f"{prefix} [{timestamp}] [{level}] {message}")
-        
+
     def add_task(self, task: Task):
         """添加任务到队列"""
         self.tasks.append(task)
-        
+
     def execute_task(self, task: Task) -> TaskResult:
         """执行单个任务"""
         start_time = time.time()
-        
+
         try:
             if task.task_type == "DELETE":
                 if self.dry_run:
@@ -79,7 +77,7 @@ class ParallelConsolidator:
                     else:
                         message = f"文件不存在: {task.source.relative_to(self.project_root)}"
                         success = False
-                        
+
             elif task.task_type == "MOVE":
                 if self.dry_run:
                     message = f"[DRY-RUN] 将移动: {task.source.relative_to(self.project_root)} → {task.destination.relative_to(self.project_root)}"
@@ -93,7 +91,7 @@ class ParallelConsolidator:
                     else:
                         message = f"源文件不存在: {task.source.relative_to(self.project_root)}"
                         success = False
-                        
+
             elif task.task_type == "CHECK":
                 exists = task.source.exists()
                 if exists:
@@ -102,15 +100,15 @@ class ParallelConsolidator:
                 else:
                     message = f"检查: {task.source.relative_to(self.project_root)} - 不存在"
                 success = True
-                
+
             else:
                 message = f"未知任务类型: {task.task_type}"
                 success = False
-                
+
         except Exception as e:
             message = f"执行失败: {task.source.relative_to(self.project_root)} - {str(e)}"
             success = False
-            
+
         duration = time.time() - start_time
         return TaskResult(
             task_id=task.task_id,
@@ -118,17 +116,17 @@ class ParallelConsolidator:
             message=message,
             duration=duration
         )
-        
+
     def phase6_prepare_tasks(self):
         """Phase 6: 准备 Z-Microkernel 清理任务"""
         self.log("=== Phase 6: 准备 Z-Microkernel 清理任务 ===", "PHASE")
-        
+
         # 6.1 删除旧目录
         old_dirs = [
             "nucleus/Z-Microkernel/core",
             "nucleus/Z-Microkernel/engine",
         ]
-        
+
         for old_dir in old_dirs:
             dir_path = self.project_root / old_dir
             self.add_task(Task(
@@ -137,7 +135,7 @@ class ParallelConsolidator:
                 source=dir_path,
                 description=f"删除旧目录: {old_dir}"
             ))
-            
+
         # 6.2 检查空目录
         check_dirs = [
             "nucleus/Z-Microkernel/config",
@@ -147,7 +145,7 @@ class ParallelConsolidator:
             "nucleus/Z-Microkernel/interfaces",
             "nucleus/Z-Microkernel/rules",
         ]
-        
+
         for check_dir in check_dirs:
             dir_path = self.project_root / check_dir
             self.add_task(Task(
@@ -156,24 +154,24 @@ class ParallelConsolidator:
                 source=dir_path,
                 description=f"检查目录: {check_dir}"
             ))
-            
+
     def phase7_prepare_tasks(self):
         """Phase 7: 准备 organs 清理任务"""
         self.log("=== Phase 7: 准备 organs 清理任务 ===", "PHASE")
-        
+
         organs_root = self.project_root / "organs"
         if not organs_root.exists():
             self.log("organs 目录不存在", "WARN")
             return
-            
+
         # 7.1 删除空的 .py/ 目录
-        py_dirs = [d for d in organs_root.iterdir() 
+        py_dirs = [d for d in organs_root.iterdir()
                    if d.is_dir() and d.name.endswith(".py")]
-        
+
         for py_dir in py_dirs:
             contents = list(py_dir.iterdir())
             data_dirs = [c for c in contents if c.name == "data"]
-            
+
             if len(contents) == 1 and data_dirs:
                 data_contents = list(data_dirs[0].iterdir())
                 if not data_contents:
@@ -183,11 +181,11 @@ class ParallelConsolidator:
                         source=py_dir,
                         description=f"删除空的 .py/ 目录: {py_dir.name}"
                     ))
-                    
+
     def phase8_prepare_import_updates(self):
         """Phase 8: 准备导入路径更新任务"""
         self.log("=== Phase 8: 准备导入路径更新任务 ===", "PHASE")
-        
+
         # 查找所有需要更新导入的 Python 文件
         d_domains = [
             "organs/D-Economy",
@@ -199,7 +197,7 @@ class ParallelConsolidator:
             "organs/D-Logos",
             "organs/D-Memory",
         ]
-        
+
         for domain in d_domains:
             domain_path = self.project_root / domain
             if domain_path.exists():
@@ -213,23 +211,23 @@ class ParallelConsolidator:
                             source=py_file,
                             description=f"检查导入: {py_file.relative_to(self.project_root)}"
                         ))
-                        
+
     def execute_parallel(self):
         """并行执行所有任务"""
         if not self.tasks:
             self.log("没有任务需要执行", "WARN")
             return
-            
+
         self.log(f"开始并行执行 {len(self.tasks)} 个任务 (使用 {self.workers} 个进程)", "INFO")
         start_time = time.time()
-        
+
         with ProcessPoolExecutor(max_workers=self.workers) as executor:
             # 提交所有任务
             future_to_task = {
-                executor.submit(self.execute_task, task): task 
+                executor.submit(self.execute_task, task): task
                 for task in self.tasks
             }
-            
+
             # 收集结果
             completed = 0
             for future in as_completed(future_to_task):
@@ -238,7 +236,7 @@ class ParallelConsolidator:
                     result = future.result()
                     self.results.append(result)
                     completed += 1
-                    
+
                     # 显示进度
                     progress = (completed / len(self.tasks)) * 100
                     status = "✅" if result.success else "❌"
@@ -246,26 +244,26 @@ class ParallelConsolidator:
                         f"[{completed}/{len(self.tasks)}] ({progress:.1f}%) {status} {result.message}",
                         "PROGRESS"
                     )
-                    
+
                 except Exception as e:
                     self.log(f"任务执行异常: {task.task_id} - {str(e)}", "ERROR")
-                    
+
         total_duration = time.time() - start_time
         self.log(f"并行执行完成，耗时: {total_duration:.2f}秒", "INFO")
-        
+
     def generate_report(self):
         """生成整合报告"""
         self.log("=== 生成整合报告 ===", "PHASE")
-        
+
         report_path = self.project_root / "PARALLEL_CONSOLIDATION_REPORT.md"
-        
+
         # 统计
         total_tasks = len(self.results)
         successful = sum(1 for r in self.results if r.success)
         failed = total_tasks - successful
         total_duration = sum(r.duration for r in self.results)
         avg_duration = total_duration / total_tasks if total_tasks > 0 else 0
-        
+
         report_content = f"""# 并行架构整合执行报告
 
 **执行时间**: {time.strftime("%Y-%m-%d %H:%M:%S")}
@@ -285,17 +283,17 @@ class ParallelConsolidator:
 ### 成功的任务 ({successful})
 
 """
-        
+
         for result in self.results:
             if result.success:
                 report_content += f"- ✅ {result.message} ({result.duration:.3f}s)\n"
-                
+
         if failed > 0:
             report_content += f"\n### 失败的任务 ({failed})\n\n"
             for result in self.results:
                 if not result.success:
                     report_content += f"- ❌ {result.message} ({result.duration:.3f}s)\n"
-                    
+
         report_content += f"""
 ## 性能分析
 
@@ -307,36 +305,36 @@ class ParallelConsolidator:
 
 {'✅ 预览完成，使用 --execute 参数执行实际操作' if self.dry_run else '✅ 执行完成，请验证结果'}
 """
-        
+
         if not self.dry_run:
             with open(report_path, "w", encoding="utf-8") as f:
                 f.write(report_content)
             self.log(f"报告已保存到: {report_path}", "INFO")
         else:
             print("\n" + report_content)
-            
+
     def run(self):
         """执行整合"""
         self.log(f"开始并行架构整合 (使用 {self.workers} 个进程)", "INFO")
-        
+
         # 准备任务
         self.phase6_prepare_tasks()
         self.phase7_prepare_tasks()
         self.phase8_prepare_import_updates()
-        
+
         # 并行执行
         self.execute_parallel()
-        
+
         # 生成报告
         self.generate_report()
-        
+
         self.log("并行架构整合完成", "INFO")
 
 
 def main():
     """主函数"""
     import argparse
-    
+
     parser = argparse.ArgumentParser(description="SharedBrain B-OS 并行架构整合")
     parser.add_argument(
         "--execute",
@@ -349,9 +347,9 @@ def main():
         default=None,
         help="并行进程数（默认为 CPU 核心数 - 1）"
     )
-    
+
     args = parser.parse_args()
-    
+
     consolidator = ParallelConsolidator(
         dry_run=not args.execute,
         workers=args.workers

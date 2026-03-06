@@ -5,8 +5,8 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
-from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import PersistenceProvider
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import PersistenceProvider
 
 # =============================================================================
 # 0. 形式化摘要 ≝

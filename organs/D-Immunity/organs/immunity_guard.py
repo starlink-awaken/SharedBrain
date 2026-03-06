@@ -82,8 +82,9 @@ WHITELIST = {
 class ImmunityGuard(BaseMembrane, ISecurity):
     """B-OS 免疫层的物理执行器官"""
 
-    # 类级别审计钩子状态
+    # 类级别审计钩子状态 + Lock 保证多实例线程安全
     _audit_hook_installed: bool = False
+    _lock: threading.Lock = threading.Lock()
 
     def __init__(self, db_path: str | None = None):
         super().__init__(metadata_path="D-Immunity/organs/immunity_guard.py")
@@ -105,12 +106,17 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         # Per-thread connection cache (avoids repeated connect + PRAGMA overhead)
         self._thread_local = threading.local()
 
-        self.initialize()
+        try:
+            self.initialize()
+        except sqlite3.Error as e:
+            _log.error("Failed to initialize ImmunityGuard database at %s: %s", self.db_path, e)
+            raise
 
-        # 安装审计钩子（全局唯一）
-        if not ImmunityGuard._audit_hook_installed:
-            self._install_audit_hook()
-            ImmunityGuard._audit_hook_installed = True
+        # 安装审计钩子（全局唯一，使用 Lock 保证多实例线程安全）
+        with ImmunityGuard._lock:
+            if not ImmunityGuard._audit_hook_installed:
+                self._install_audit_hook()
+                ImmunityGuard._audit_hook_installed = True
 
     def check_permission(self, subject: Any, action: str, resource: str) -> bool:
         """
@@ -180,10 +186,21 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                     return False
 
         except ImportError as e:
-            # If RoleManager is not available, fallback to basic allow but log a warning
-            _log.info("⚠️ [D-Immunity] RoleManager not available for RBAC check: %s", e)
+            # RoleManager not available — infrastructure missing, allow with warning
+            _log.warning("⚠️ [D-Immunity] RoleManager not available for RBAC check: %s", e)
         except (TypeError, ValueError, AttributeError, RuntimeError) as e:
-            _log.info("⚠️ [D-Immunity] Error during RBAC check: %s", e)
+            # Unknown error during RBAC — fail-closed to prevent silent security bypass
+            _log.error("⛔ [D-Immunity] Error during RBAC check (fail-closed): %s", e)
+            try:
+                self.log_threat(
+                    str(subject),
+                    f"RBAC_ERROR:{type(e).__name__}",
+                    (str(e),),
+                    threat_level=3,
+                )
+            except Exception:
+                pass  # log_threat itself must not mask the fail-closed return
+            return False
 
         # 3. Basic allow if no RBAC violations
         return True

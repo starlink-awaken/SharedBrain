@@ -36,6 +36,23 @@ Summary: '利维坦审计账本 (重构版)：使用 SHA-256 链式哈希记录�
 
 _log = logging.getLogger(__name__)
 
+
+@dataclass
+class VerificationResult:
+    """Result of an audit ledger hash-chain integrity verification.
+
+    Attributes:
+        valid: True when every record's chain_hash matches its recomputed SHA-256.
+        chain_length: Total number of records examined.
+        first_violation_id: Row id of the first hash mismatch, or None if valid.
+        violations: Human-readable description of every detected mismatch.
+    """
+
+    valid: bool
+    chain_length: int
+    first_violation_id: str | None = field(default=None)
+    violations: list[str] = field(default_factory=list)
+
 class AuditLedger(BaseMembrane):
     def __init__(self, db_path: str = "organs/D-Immunity/data/audit.db"):
         super().__init__(metadata_path="organs/D-Immunity/organs/audit_ledger.py")

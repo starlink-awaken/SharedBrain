@@ -181,7 +181,9 @@ def _report_threat(event_type: str, source: str, detail: str, level: int = 1) ->
     """物理记录安全威胁"""
     db_path = os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Immunity/data/threats.db")
     try:
-        from nucleus.Z_Microkernel.infrastructure.storage.sqlite_provider import SQLiteRelationalPlugin
+        from nucleus.Z_Microkernel.infrastructure.storage.sqlite_provider import (
+            SQLiteRelationalPlugin,
+        )
         db = SQLiteRelationalPlugin(db_path)
         db.connect()
         db.execute(

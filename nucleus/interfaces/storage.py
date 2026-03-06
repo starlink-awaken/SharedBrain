@@ -37,11 +37,11 @@ class IBlobProvider(ABC):
     def write_blob(self, path: str, data: bytes) -> str:
         """
         Write blob data to storage.
-        
+
         Args:
             path: Storage path/key for the blob
             data: Binary data to store
-            
+
         Returns:
             URI or identifier for the stored blob
         """
@@ -51,13 +51,13 @@ class IBlobProvider(ABC):
     def read_blob(self, path: str) -> bytes | None:
         """
         Read blob data from storage.
-        
+
         Args:
             path: Storage path/key for the blob
-            
+
         Returns:
             Binary data or None if not found
-            
+
         Raises:
             EntityNotFoundError: If blob doesn't exist
         """
@@ -67,10 +67,10 @@ class IBlobProvider(ABC):
     def delete_blob(self, path: str) -> bool:
         """
         Delete blob from storage.
-        
+
         Args:
             path: Storage path/key for the blob
-            
+
         Returns:
             True if deleted, False if not found
         """
@@ -102,11 +102,11 @@ class IRelationalProvider(ABC):
     def execute(self, sql: str, params: tuple | dict = ()) -> None:
         """
         Execute a SQL statement (INSERT, UPDATE, DELETE, DDL).
-        
+
         Args:
             sql: SQL statement to execute
             params: Parameters for the SQL statement
-            
+
         Raises:
             TransactionFailedError: If execution fails
         """
@@ -116,11 +116,11 @@ class IRelationalProvider(ABC):
     def execute_many(self, sql: str, params_list: list[tuple | dict]) -> None:
         """
         Execute a SQL statement multiple times with different parameters.
-        
+
         Args:
             sql: SQL statement to execute
             params_list: List of parameter sets
-            
+
         Raises:
             TransactionFailedError: If execution fails
         """
@@ -130,14 +130,14 @@ class IRelationalProvider(ABC):
     def query(self, sql: str, params: tuple | dict = ()) -> list[dict[str, Any]]:
         """
         Execute a SELECT query and return all results.
-        
+
         Args:
             sql: SELECT query to execute
             params: Parameters for the query
-            
+
         Returns:
             List of result rows as dictionaries
-            
+
         Raises:
             TransactionFailedError: If query fails
         """
@@ -147,14 +147,14 @@ class IRelationalProvider(ABC):
     def query_one(self, sql: str, params: tuple | dict = ()) -> dict[str, Any] | None:
         """
         Execute a SELECT query and return the first result.
-        
+
         Args:
             sql: SELECT query to execute
             params: Parameters for the query
-            
+
         Returns:
             First result row as dictionary, or None if no results
-            
+
         Raises:
             TransactionFailedError: If query fails
         """
@@ -164,7 +164,7 @@ class IRelationalProvider(ABC):
     def begin_transaction(self) -> Any:
         """
         Begin a database transaction.
-        
+
         Returns:
             Transaction context or connection object
         """

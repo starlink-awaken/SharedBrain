@@ -23,15 +23,15 @@ New code should import from the new locations:
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.gateways.cognitive_gateway import CognitiveGateway
 from nucleus.Z_Microkernel.gateways.membrane_gateway import MembraneGateway
-
-# Backward compatibility imports - Mesh components
-from nucleus.Z_Microkernel.mesh.synapse.registry import SynapseRegistry
-from nucleus.Z_Microkernel.mesh.synapse.router import SynapseRouter
-from nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter import LLMSynapseAdapter
 from nucleus.Z_Microkernel.mesh.discovery.node_registry import NodeRegistry
 
 # bos_agent_router_bridge is a module with functions, not a class - import the module itself
 from nucleus.Z_Microkernel.mesh.protocols import bos_agent_router_bridge as BOSAgentRouterBridge
+from nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter import LLMSynapseAdapter
+
+# Backward compatibility imports - Mesh components
+from nucleus.Z_Microkernel.mesh.synapse.registry import SynapseRegistry
+from nucleus.Z_Microkernel.mesh.synapse.router import SynapseRouter
 
 # A2AProtocol is in Z-Spore/D-Execution, import from protocols module which handles it
 try:

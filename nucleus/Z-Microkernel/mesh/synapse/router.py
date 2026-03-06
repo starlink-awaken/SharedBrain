@@ -28,18 +28,21 @@ import logging
 import threading
 
 _log = logging.getLogger(__name__)
-import sys
 
 # Import interfaces
 import time
 from dataclasses import dataclass, field
 from enum import Enum
-from pathlib import Path
 from threading import Lock
 from typing import Any
 
 from nucleus.interfaces.synapse import MessageEnvelope
-from nucleus.Z_Microkernel.mesh.synapse.registry import SynapseRecord, SynapseRegistry, SynapseStatus, get_synapse_registry
+from nucleus.Z_Microkernel.mesh.synapse.registry import (
+    SynapseRecord,
+    SynapseRegistry,
+    SynapseStatus,
+    get_synapse_registry,
+)
 
 _log = logging.getLogger(__name__)
 

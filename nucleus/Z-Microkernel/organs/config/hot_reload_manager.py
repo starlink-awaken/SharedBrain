@@ -26,7 +26,7 @@ from enum import Enum
 from pathlib import Path
 
 from .config_bus import ConfigBus, Event
-from .config_loader import Config, ConfigLoader, ValidationError
+from .config_loader import Config, FileConfigLoader, ValidationError
 from .config_watcher import ChangeType, ConfigChangedEvent
 
 _log = logging.getLogger(__name__)
@@ -65,7 +65,7 @@ class HotReloadManager:
 
     def __init__(
         self,
-        config_loader: ConfigLoader,
+        config_loader: FileConfigLoader,
         config_bus: ConfigBus,
     ):
         """

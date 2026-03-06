@@ -29,7 +29,6 @@ import logging
 import sqlite3
 
 _log = logging.getLogger(__name__)
-import sys
 
 # Import interfaces
 import time
@@ -245,7 +244,7 @@ class SynapseRegistry:
 
             # Skip persistence for in-memory database
             if self.db_path == ":memory:":
-                logger.warning(f"🛡️ Synapse quarantined: {synapse_id}")
+                _log.warning("🛡️ Synapse quarantined: %s", synapse_id)
                 return True
 
             # 更新数据库状态
@@ -256,7 +255,7 @@ class SynapseRegistry:
                 )
                 conn.commit()
 
-        logger.warning(f"🛡️ Synapse quarantined: {synapse_id}")
+        _log.warning("🛡️ Synapse quarantined: %s", synapse_id)
         return True
 
     def get_synapse(self, synapse_id: str) -> SynapseRecord | None:
@@ -427,9 +426,15 @@ class SynapseRegistry:
         Returns:
             True if healthy
         """
+        # Phase 1: hold lock only to read record + run cheap checks
         with self._lock:
             record = self._synapses.get(synapse_id)
             if not record:
+                return False
+
+            # Zombie entry — no live instance, stays OFFLINE
+            if record.instance is None:
+                record.status = SynapseStatus.OFFLINE
                 return False
 
             # 检查心跳超时
@@ -437,22 +442,29 @@ class SynapseRegistry:
                 record.status = SynapseStatus.OFFLINE
                 return False
 
-            # 调用突触的心跳接口
-            try:
-                heartbeat_result = record.instance.heartbeat()
-                is_healthy = heartbeat_result.get("healthy", True)
+            # Capture reference to avoid lock holding during I/O
+            instance = record.instance
 
-                if not is_healthy:
-                    record.status = SynapseStatus.DEGRADED
-                else:
-                    record.status = SynapseStatus.HEALTHY
+        # Phase 2: call heartbeat *outside* the lock to prevent deadlock
+        # (heartbeat implementations may call update_heartbeat → acquire _lock)
+        try:
+            heartbeat_result = instance.heartbeat()
+            is_healthy = heartbeat_result.get("healthy", True)
+        except Exception as e:
+            _log.error("Health check failed for %s: %s", synapse_id, e)
+            with self._lock:
+                rec = self._synapses.get(synapse_id)
+                if rec:
+                    rec.status = SynapseStatus.OFFLINE
+            return False
 
-                record.last_heartbeat = time.time()
-                return is_healthy
-            except Exception as e:
-                logger.error(f"Health check failed for {synapse_id}: {e}")
-                record.status = SynapseStatus.OFFLINE
-                return False
+        # Phase 3: re-acquire lock to write updated status
+        with self._lock:
+            rec = self._synapses.get(synapse_id)
+            if rec:
+                rec.status = SynapseStatus.HEALTHY if is_healthy else SynapseStatus.DEGRADED
+                rec.last_heartbeat = time.time()
+        return is_healthy
 
     def check_all_health(self) -> dict[str, bool]:
         """检查所有突触健康状态"""

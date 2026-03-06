@@ -22,6 +22,7 @@ How to Update Your Code:
 
 import warnings
 
+
 def __getattr__(name: str):
     """Redirect imports to new location with deprecation warning."""
     if name == "router":
@@ -33,7 +34,7 @@ def __getattr__(name: str):
         )
         from nucleus.Z_Microkernel.mesh import routing
         return routing
-    
+
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 __all__ = []

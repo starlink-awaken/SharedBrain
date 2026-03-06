@@ -247,19 +247,26 @@ class PermissionGuard:
         self,
         role_id: str,
         budget_eu: float,
-    ) -> bool:
-        """检查资源配额"""
+    ) -> tuple[bool, str | None]:
+        """检查资源配额
+
+        Returns:
+            (allowed, reason): allowed=True if quota not exceeded, reason explains denial.
+        """
         if not self.economy_service:
             # 没有经济服务，默认允许
-            return True
+            return (True, None)
 
         try:
-            return self.economy_service.check_quota(role_id, budget_eu)
+            ok = self.economy_service.check_quota(role_id, budget_eu)
+            if ok:
+                return (True, None)
+            return (False, "Quota limit exceeded")
         except (TypeError, AttributeError, ValueError) as e:
-            logger.warning(f"Quota check failed: {e}")
-            return True  # 失败时允许
+            logger.warning("Quota check failed: %s", e)
+            return (True, None)  # 失败时允许
 
-    def _log_access_allowed(self, context: PermissionContext):
+    def _log_access_allowed(self, context: PermissionContext) -> None:
         """记录允许的访问"""
         event = AuditEvent(
             actor_role=context.role_id,
@@ -281,8 +288,16 @@ class PermissionGuard:
         self,
         context: PermissionContext,
         reason: str,
-    ):
-        """记录拒绝的访问"""
+    ) -> None:
+        """记录拒绝的访问，写入内存审计队列、审计账本（如注入）并发出 warning 日志。"""
+        _log.warning(
+            "Access denied: role=%s worker=%s operation=%s resource=%s reason=%s",
+            context.role_id,
+            context.worker_id,
+            context.operation,
+            context.resource,
+            reason,
+        )
         event = AuditEvent(
             actor_role=context.role_id,
             actor_worker=context.worker_id,
@@ -300,8 +315,24 @@ class PermissionGuard:
         if self.audit_logger:
             self.audit_logger.log(event)
 
-    def _log_quota_exceeded(self, context: PermissionContext):
-        """记录配额超出"""
+        if self.audit_ledger:
+            self.audit_ledger.log_action(
+                actor=f"{context.role_id}/{context.worker_id}",
+                action=context.operation,
+                resource=context.resource,
+                result="denied",
+                details={"reason": reason, "task_id": context.task_id},
+            )
+
+    def _log_quota_exceeded(self, context: PermissionContext) -> None:
+        """记录配额超出，写入内存审计队列、审计账本（如注入）并发出 warning 日志。"""
+        _log.warning(
+            "Quota exceeded: role=%s worker=%s operation=%s budget_eu=%s",
+            context.role_id,
+            context.worker_id,
+            context.operation,
+            context.budget_eu,
+        )
         event = AuditEvent(
             actor_role=context.role_id,
             actor_worker=context.worker_id,
@@ -315,6 +346,15 @@ class PermissionGuard:
 
         if self.audit_logger:
             self.audit_logger.log(event)
+
+        if self.audit_ledger:
+            self.audit_ledger.log_action(
+                actor=f"{context.role_id}/{context.worker_id}",
+                action=context.operation,
+                resource=context.resource,
+                result="quota_exceeded",
+                details={"budget_eu": context.budget_eu, "task_id": context.task_id},
+            )
 
     def get_audit_log(
         self,
@@ -336,11 +376,13 @@ class PermissionGuard:
 
 
 def create_permission_guard(
-    role_manager: Any | None = None,
-    economy_service: Any | None = None,
+    role_manager: object | None = None,
+    economy_service: object | None = None,
+    audit_ledger: object | None = None,
 ) -> PermissionGuard:
     """创建权限守卫"""
     return PermissionGuard(
         role_manager=role_manager,
         economy_service=economy_service,
+        audit_ledger=audit_ledger,
     )
