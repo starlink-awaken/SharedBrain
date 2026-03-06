@@ -277,8 +277,10 @@ class SynapseRouter:
                 "message": "No suitable synapse found for this task",
             }
 
-        # 按策略排序
+        # 按策略排序（传入 envelope 供 CAPABILITY_MATCH 使用）
+        self._pending_envelope = envelope
         sorted_candidates = self._sort_by_strategy(candidates, selected_strategy)
+        self._pending_envelope = None
 
         # 尝试路由（带熔断器和重试）
         max_retries = rule.max_retries if rule else 2
@@ -366,6 +368,21 @@ class SynapseRouter:
 
         elif strategy == RoutingStrategy.EU_BUDGET:
             return sorted(candidates, key=lambda c: c.agent_card.max_eu_budget, reverse=True)
+
+        elif strategy == RoutingStrategy.CAPABILITY_MATCH:
+            required = set()
+            if hasattr(self, "_pending_envelope") and self._pending_envelope:
+                required = set(self._pending_envelope.payload.get("required_capabilities", []))
+
+            def _match_score(record: SynapseRecord) -> float:
+                caps = set(record.agent_card.capabilities or [])
+                if not required:
+                    return 0.0
+                return len(caps & required) / len(required)
+
+            scored = sorted(candidates, key=_match_score, reverse=True)
+            # Keep only candidates with >0 match when requirements are specified
+            return [c for c in scored if not required or _match_score(c) > 0] or scored
 
         else:
             return candidates

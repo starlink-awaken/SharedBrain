@@ -373,18 +373,116 @@ class AtomicStateManager:
 
 def create_atomic_manager(
     use_persistent_storage: bool = False,
-) -> AtomicStateManager:
+    db_path: str = ".bos_atomic_states.db",
+) -> "AtomicStateManager":
     """
     创建原子状态管理器
 
     Args:
         use_persistent_storage: 是否使用持久化存储
+        db_path: SQLite 数据库路径（use_persistent_storage=True 时生效）
 
     Returns:
         AtomicStateManager 实例
     """
     if use_persistent_storage:
-        # TODO: 实现持久化存储
-        raise NotImplementedError("Persistent storage not implemented yet")
+        return _SQLiteAtomicStateManager(db_path=db_path)
 
     return AtomicStateManager()
+
+
+class _SQLiteRoleStateStorage:
+    """SQLite 后端的角色状态存储，供 AtomicStateManager 内部使用。"""
+
+    def __init__(self, db_path: str):
+        import sqlite3
+
+        self._db_path = db_path
+        with sqlite3.connect(self._db_path) as conn:
+            conn.execute(
+                """CREATE TABLE IF NOT EXISTS atomic_states (
+                    role_id TEXT PRIMARY KEY,
+                    state_json TEXT NOT NULL,
+                    version INTEGER NOT NULL DEFAULT 0,
+                    updated_at TEXT NOT NULL
+                )"""
+            )
+            conn.commit()
+
+    def get_version(self, role_id: str) -> int:
+        import sqlite3
+
+        with sqlite3.connect(self._db_path) as conn:
+            row = conn.execute(
+                "SELECT version FROM atomic_states WHERE role_id=?", (role_id,)
+            ).fetchone()
+        return row[0] if row else 0
+
+    def save(self, state: dict) -> bool:
+        import json
+        import sqlite3
+        from datetime import datetime, timezone
+
+        role_id = state.get("role_id")
+        if not role_id:
+            return False
+        try:
+            with sqlite3.connect(self._db_path) as conn:
+                conn.execute(
+                    """INSERT INTO atomic_states(role_id, state_json, version, updated_at)
+                       VALUES(?,?,?,?)
+                       ON CONFLICT(role_id) DO UPDATE SET
+                           state_json=excluded.state_json,
+                           version=excluded.version,
+                           updated_at=excluded.updated_at""",
+                    (
+                        role_id,
+                        json.dumps(state, default=str),
+                        state.get("version", 0),
+                        datetime.now(timezone.utc).isoformat(),
+                    ),
+                )
+            return True
+        except Exception:
+            return False
+
+    def atomic_save(self, role_id: str, state: dict, expected_version: int):
+        """乐观锁保存：仅当版本匹配时写入。返回 (success, error_msg)。"""
+        import json
+        import sqlite3
+        from datetime import datetime, timezone
+
+        try:
+            with sqlite3.connect(self._db_path) as conn:
+                current = conn.execute(
+                    "SELECT version FROM atomic_states WHERE role_id=?", (role_id,)
+                ).fetchone()
+                current_version = current[0] if current else 0
+                if current_version != expected_version:
+                    return False, f"Version conflict: expected {expected_version}, got {current_version}"
+                conn.execute(
+                    """INSERT INTO atomic_states(role_id, state_json, version, updated_at)
+                       VALUES(?,?,?,?)
+                       ON CONFLICT(role_id) DO UPDATE SET
+                           state_json=excluded.state_json,
+                           version=excluded.version,
+                           updated_at=excluded.updated_at""",
+                    (
+                        role_id,
+                        json.dumps(state, default=str),
+                        expected_version + 1,
+                        datetime.now(timezone.utc).isoformat(),
+                    ),
+                )
+            return True, None
+        except Exception as exc:
+            return False, str(exc)
+
+
+class _SQLiteAtomicStateManager(AtomicStateManager):
+    """AtomicStateManager with SQLite-backed persistence."""
+
+    def __init__(self, db_path: str = ".bos_atomic_states.db"):
+        storage = _SQLiteRoleStateStorage(db_path)
+        super().__init__(role_state_storage=storage)
+        self._db_path = db_path

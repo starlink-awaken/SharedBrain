@@ -1,4 +1,6 @@
+import fnmatch
 import logging
+import re
 from abc import ABC, abstractmethod
 
 # =============================================================================
@@ -37,3 +39,59 @@ class IURIRouter(ABC):
     def register_route(self, pattern: str, target_id: str) -> bool:
         """动态绑定语义通配符与物理节点"""
         raise NotImplementedError
+
+
+class BosURIRouter(IURIRouter):
+    """
+    bos:// 协议具体路由实现。
+
+    URI 格式：bos://{domain}/{resource}/{action}
+
+    解析步骤：
+    1. 正则解析三段结构
+    2. fnmatch 匹配静态路由表 self._routes
+    3. fallback → SynapseRegistry.discover(required_capabilities=[f"{domain}.{resource}"])
+    """
+
+    _BOS_PATTERN = re.compile(r"^bos://([^/]+)/([^/]+)/([^/]+)$")
+
+    def __init__(self, synapse_registry=None):
+        self._routes: dict[str, str] = {}
+        self._registry = synapse_registry
+
+    def resolve_uri(self, uri: str) -> str | None:
+        """将 bos:// URI 解析为 worker/instance ID。"""
+        m = self._BOS_PATTERN.match(uri)
+        if not m:
+            _log.warning("Invalid bos:// URI: %s", uri)
+            return None
+
+        domain, resource, action = m.group(1), m.group(2), m.group(3)
+        path = f"{domain}/{resource}/{action}"
+
+        # 1. 静态路由表（支持 fnmatch 通配符）
+        for pattern, target_id in self._routes.items():
+            if fnmatch.fnmatch(path, pattern):
+                _log.debug("URI %s matched static route %s → %s", uri, pattern, target_id)
+                return target_id
+
+        # 2. SynapseRegistry fallback
+        if self._registry is not None:
+            capability = f"{domain}.{resource}"
+            try:
+                records = self._registry.discover(required_capabilities=[capability])
+                if records:
+                    target_id = records[0].synapse_id
+                    _log.debug("URI %s resolved via registry → %s", uri, target_id)
+                    return target_id
+            except Exception as exc:
+                _log.warning("Registry lookup failed for %s: %s", uri, exc)
+
+        _log.warning("No route found for URI: %s", uri)
+        return None
+
+    def register_route(self, pattern: str, target_id: str) -> bool:
+        """注册静态路由规则（支持 fnmatch 通配符）。"""
+        self._routes[pattern] = target_id
+        _log.debug("Registered route %s → %s", pattern, target_id)
+        return True
