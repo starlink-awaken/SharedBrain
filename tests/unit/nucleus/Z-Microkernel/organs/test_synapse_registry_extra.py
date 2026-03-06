@@ -17,11 +17,11 @@ import time
 
 import pytest
 
+from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
 from nucleus.Z_Microkernel.mesh.synapse.registry import (
     SynapseRegistry,
     SynapseStatus,
 )
-from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
 
 # ---------------------------------------------------------------------------
 # Helpers

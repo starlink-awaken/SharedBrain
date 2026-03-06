@@ -12,14 +12,12 @@ Tags:
 - excretion
 ---
 """
-import json
 import time
 from pathlib import Path
 
 import pytest
 
 from organs.D_Excretion.organs.archive_manager import ArchiveManager
-
 
 # ---------------------------------------------------------------------------
 # Fixtures

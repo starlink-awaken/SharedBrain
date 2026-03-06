@@ -7,12 +7,10 @@ Summary: Unit tests for nucleus/interfaces/role.py — ActionType, Permission, R
 ---
 """
 import warnings
-from unittest.mock import patch
 
 import pytest
 
 from nucleus.interfaces.role import ActionType, Permission, Role
-
 
 # ---------------------------------------------------------------------------
 # ActionType — all 6 values

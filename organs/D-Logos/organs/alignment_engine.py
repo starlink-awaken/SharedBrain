@@ -192,7 +192,9 @@ class AlignmentEngine(BaseMembrane):
         _log.debug("Document access: agent=%r path=%r", requesting_agent, doc_path)
         # Integrate with D-Immunity permission_guard when available.
         try:
-            from organs.D_Immunity.organs.permission_guard import PermissionGuard  # type: ignore[import]
+            from organs.D_Immunity.organs.permission_guard import (
+                PermissionGuard,  # type: ignore[import]
+            )
             guard = PermissionGuard()
             return guard.check_permission(requesting_agent or "anonymous", "read", doc_path)
         except Exception:

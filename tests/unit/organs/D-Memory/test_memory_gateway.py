@@ -92,6 +92,7 @@ class TestMemoryGateway:
     def test_concurrent_token_creation_does_not_exceed_capacity(self):
         """10 concurrent threads issuing tokens must not push active_tokens over cap."""
         import threading
+
         from memory_gateway import MemoryGateway
 
         gw = MemoryGateway()

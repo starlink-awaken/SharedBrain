@@ -27,7 +27,6 @@ from execution_scheduler import (
     TaskPriority,
 )
 
-
 # ── fixtures ──────────────────────────────────────────────────
 
 @pytest.fixture

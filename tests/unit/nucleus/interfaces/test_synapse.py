@@ -12,7 +12,6 @@ import pytest
 
 from nucleus.interfaces.synapse import MessageEnvelope
 
-
 # ---------------------------------------------------------------------------
 # _created_at — set on instantiation
 # ---------------------------------------------------------------------------
@@ -31,13 +30,13 @@ class TestCreatedAt:
 
     def test_created_at_is_float(self):
         env = MessageEnvelope()
-        assert isinstance(getattr(env, "_created_at"), float)
+        assert isinstance(env._created_at, float)
 
     def test_two_envelopes_have_independent_timestamps(self):
         e1 = MessageEnvelope()
         time.sleep(0.01)
         e2 = MessageEnvelope()
-        assert getattr(e2, "_created_at") >= getattr(e1, "_created_at")
+        assert e2._created_at >= e1._created_at
 
 
 # ---------------------------------------------------------------------------

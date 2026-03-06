@@ -6,14 +6,12 @@ Layer: Z-Microkernel
 Summary: Unit tests for nucleus/interfaces/exceptions.py — BosError.__repr__ with/without context.
 ---
 """
-import pytest
 
 from nucleus.interfaces.exceptions import (
     BosError,
     EntityNotFoundError,
     TransactionFailedError,
 )
-
 
 # ---------------------------------------------------------------------------
 # BosError.__repr__

@@ -7,10 +7,8 @@ SACRED path detection, and configuration error handling.
 Requirements: 20.1, 20.6
 """
 
-import tempfile
 from pathlib import Path
 
-import pytest
 import yaml
 
 from organs.D_Immunity.organs.static.governance_rules import GovernanceRules
@@ -308,7 +306,7 @@ class TestSacredPathDetection:
         """Test SACRED path detection with absolute paths."""
         # Arrange
         rules = GovernanceRules.get_defaults()
-        
+
         # Act & Assert
         # Absolute paths should still work if they contain the SACRED path
         assert rules.is_sacred_path(Path("nucleus/interfaces/file.py"))
@@ -638,7 +636,7 @@ class TestConfigurationIntegrity:
         """Test that threat levels follow expected severity ordering."""
         # Arrange
         rules = GovernanceRules.get_defaults()
-        
+
         # Critical violations should be TL5
         critical = ["NUCLEUS_CONTAMINATION", "CORE_INTERFACE_VIOLATION"]
         for violation in critical:
@@ -685,7 +683,7 @@ class TestConfigurationIntegrity:
         overall = rules.get_compliance_threshold()
         assert 0.0 <= overall <= 1.0
 
-        for category in ["nucleus_purity", "microkernel_structure", 
+        for category in ["nucleus_purity", "microkernel_structure",
                         "test_centralization", "documentation_organization"]:
             threshold = rules.get_compliance_threshold(category)
             assert 0.0 <= threshold <= 1.0, \

@@ -251,8 +251,8 @@ class OAuth2Server:
         self.revoke_token(refresh_token)
 
         # 3. 从访问令牌中提取 audience (client_id)
-        import jwt
-
+        if not _JWT_AVAILABLE:
+            raise AuthenticationError("JWT library not installed", code="server_error")
         try:
             payload = jwt.decode(
                 token.access_token,

@@ -11,7 +11,6 @@ Coverage targets (Wave 1/2):
   - WorkspaceSandbox.enter() auto-invokes content scan on copied files
 """
 
-import os
 import sys
 from pathlib import Path
 
@@ -25,11 +24,10 @@ if str(_ORGAN_PATH) not in sys.path:
 from workspace_sandbox import (
     _DANGEROUS_PATTERNS,
     _SCAN_SIZE_LIMIT,
-    WorkspaceSandbox,
     SandboxSecurityError,
+    WorkspaceSandbox,
     scan_input_file_content,
 )
-
 
 # ─────────────────────────────────────────────────────────────
 # Helpers
@@ -61,7 +59,7 @@ class TestScanInputFileContent:
         assert ok is True
 
     def test_unicode_content_is_safe(self, tmp_path):
-        f = _write_file(tmp_path / "unicode.txt", "日本語テキスト\n안녕하세요\n".encode("utf-8"))
+        f = _write_file(tmp_path / "unicode.txt", "日本語テキスト\n안녕하세요\n".encode())
         ok, _ = scan_input_file_content(f)
         assert ok is True
 
