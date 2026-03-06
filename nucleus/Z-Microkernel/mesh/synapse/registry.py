@@ -192,11 +192,21 @@ class SynapseRegistry:
     def get_offline_workers(self) -> list[SynapseRecord]:
         """Return persisted but not yet re-registered synapse records.
 
-        These entries are loaded from the database on startup; their
-        ``instance`` attribute is ``None`` until :meth:`reregister` is called.
+        Workers become OFFLINE for three reasons:
+        1. **Restart / crash**: the process hosting the worker exited; the registry
+           loaded its DB entry on startup with ``instance=None``.
+        2. **Explicit unregister**: :meth:`unregister` was called (status set to
+           OFFLINE in the DB, entry removed from memory).
+        3. **Heartbeat timeout**: :meth:`check_health` detected a stale heartbeat.
+
+        All entries returned here carry ``metadata["offline_reason"] ==
+        "needs_reregistration"``, set automatically by :meth:`_load_from_db`.
+        Pass each such record's ``synapse_id`` to :meth:`reregister` together
+        with a fresh ``ISynapseWorker`` instance to bring it back HEALTHY.
 
         Returns:
-            List of OFFLINE SynapseRecord entries that need re-registration.
+            List of OFFLINE SynapseRecord entries whose ``instance`` is ``None``
+            and that are awaiting re-registration.
         """
         with self._lock:
             return [
@@ -567,6 +577,20 @@ class SynapseRegistry:
             results[synapse_id] = self.check_health(synapse_id)
 
         return results
+
+    async def health_check_async(self) -> dict[str, Any]:
+        """Async wrapper for check_all_health() to avoid blocking async event loops.
+
+        Runs check_all_health() in a thread-pool executor so that the blocking
+        SQLite I/O and heartbeat calls do not stall the running event loop.
+
+        Returns:
+            Mapping of synapse_id → healthy (bool), same as check_all_health().
+        """
+        import asyncio
+
+        loop = asyncio.get_running_loop()
+        return await loop.run_in_executor(None, self.check_all_health)
 
     def record_task_result(self, synapse_id: str, success: bool) -> None:
         """记录任务结果"""

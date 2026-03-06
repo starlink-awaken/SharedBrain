@@ -2,10 +2,9 @@
 ---
 Type: Interface
 Status: ACTIVE
-Version: 1.1.0
-Owner: '@Architect'
 Layer: Z-Microkernel
-Summary: "Role and Soul Interfaces for B-OS"
+Summary: Role and Soul Interfaces for B-OS
+Authority: AGENTS.md
 ---
 """
 from __future__ import annotations
@@ -14,6 +13,8 @@ import logging
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any
+
+__all__ = ["IRole", "Role", "SoulSchema", "Permission"]
 
 _log = logging.getLogger(__name__)
 
@@ -96,18 +97,17 @@ class Role(IRole):
         raw = self.soul.characteristics.get("constraints", [])
         result: list[Permission] = []
         for item in raw:
-            if isinstance(item, Permission):
-                result.append(item)
-            elif isinstance(item, str):
-                result.append(Permission(name=item))
-            elif isinstance(item, dict):
-                result.append(
-                    Permission(
-                        name=item.get("name", "unknown"),
-                        resource=item.get("resource", "*"),
-                        actions=item.get("actions", ["read"]),
-                    )
-                )
+            try:
+                if isinstance(item, Permission):
+                    result.append(item)
+                elif isinstance(item, str):
+                    result.append(Permission(name=item))
+                elif isinstance(item, dict):
+                    result.append(Permission(**item))
+                else:
+                    _log.warning("Skipping malformed permission item: %r", item)
+            except (TypeError, ValueError) as e:
+                _log.warning("Failed to parse permission %r: %s", item, e)
         return result
 
     @property

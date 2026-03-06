@@ -2,14 +2,26 @@
 ---
 Type: Interface
 Status: ACTIVE
-Version: 1.0.0
-Owner: '@Architect'
 Layer: Z-Microkernel
-Summary: "SharedBrain B-OS Core Interfaces Definition"
+Summary: SharedBrain B-OS Core Interfaces Definition — public interface package
+Authority: AGENTS.md
 ---
+
+Public interface package for SharedBrain B-OS.
+
+This package defines the abstract base classes (ABC) and shared data-types
+for the system's core components.  D-Domains MUST implement these interfaces
+and AVOID direct cross-domain dependencies.
+
+Re-exported symbols
+-------------------
+- IOrgan, IWorker, IMemory, ISecurity  — core ABC contracts
+- IRole, Role, SoulSchema, Permission  — role / soul system
+- BosError, EntityNotFoundError, TransactionFailedError  — exception hierarchy
+- IBlobProvider, IRelationalProvider   — storage abstractions
+- ISynapseWorker, AgentCard, MessageEnvelope, Receipt  — synapse protocol
 """
 # SharedBrain Core Interfaces
-# This package defines the abstract base classes (ABC) for the system's core components.
 # D-Domains MUST implement these interfaces and AVOID direct cross-domain dependencies.
 
 import logging
@@ -84,3 +96,27 @@ from .synapse import AgentCard as AgentCard  # noqa: E402
 from .synapse import ISynapseWorker as ISynapseWorker  # noqa: E402
 from .synapse import MessageEnvelope as MessageEnvelope  # noqa: E402
 from .synapse import Receipt as Receipt  # noqa: E402
+
+__all__ = [
+    # Core ABC contracts
+    "IOrgan",
+    "IWorker",
+    "IMemory",
+    "ISecurity",
+    # Role / soul system
+    "IRole",
+    "Role",
+    "SoulSchema",
+    # Exception hierarchy
+    "BosError",
+    "EntityNotFoundError",
+    "TransactionFailedError",
+    # Storage abstractions
+    "IBlobProvider",
+    "IRelationalProvider",
+    # Synapse protocol
+    "ISynapseWorker",
+    "AgentCard",
+    "MessageEnvelope",
+    "Receipt",
+]

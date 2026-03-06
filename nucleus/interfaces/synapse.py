@@ -2,12 +2,19 @@
 ---
 Type: Interface
 Status: ACTIVE
-Version: 1.0.0
-Owner: '@Architect'
 Layer: Z-Microkernel
-Summary: "SharedBrain B-OS Universal Synapse Architecture Interfaces"
+Summary: Universal Synapse Architecture Interfaces — ISynapseWorker, MessageEnvelope, AgentCard
+Authority: AGENTS.md
 ---
+
+MessageEnvelope protocol:
+- eu_budget: EU units authorized for this task (≥0, validated in __post_init__)
+- context_hash: auto-generated SHA-256 of payload if not provided
+- payload: arbitrary JSON-serializable dict
+- TTL is not enforced at interface level; workers must check timestamp
 """
+
+__all__ = ["ISynapseWorker", "AgentCard", "MessageEnvelope", "Receipt"]
 
 import hashlib
 import json
@@ -78,3 +85,13 @@ class ISynapseWorker(ABC):
     def heartbeat(self) -> dict[str, Any]:
         """Return current status: load, health, remaining EU"""
         pass
+
+    async def execute(self, envelope: "MessageEnvelope") -> "MessageEnvelope":
+        """Execute a task and return the result envelope.
+
+        Alias for accept() with structured result. Default implementation raises
+        NotImplementedError. Override in subclasses that support async execution
+        workflows.  Not declared abstract so existing ISynapseWorker subclasses
+        are not broken by this addition.
+        """
+        raise NotImplementedError(f"{type(self).__name__}.execute() is not implemented")

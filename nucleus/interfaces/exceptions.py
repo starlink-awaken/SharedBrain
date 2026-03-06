@@ -2,16 +2,25 @@
 ---
 Type: Interface
 Status: ACTIVE
-Version: 1.0.0
-Owner: '@Architect'
 Layer: Z-Microkernel
-Summary: "Shared exception types for B-OS interfaces"
+Summary: Shared exception types for B-OS interfaces
+Authority: AGENTS.md
 ---
+
+Shared exception hierarchy for the SharedBrain B-OS runtime.
+All domain code should catch BosError rather than bare Exception where possible.
 """
+
+__all__ = ["BosError", "EntityNotFoundError", "TransactionFailedError"]
 
 
 class BosError(Exception):
-    """Base exception for all B-OS errors."""
+    """Base exception for all B-OS errors.
+
+    Subclass this for any domain-specific error that should be catchable
+    by generic B-OS error handlers.  Prefer specific subclasses over raising
+    BosError directly.
+    """
 
 
 class EntityNotFoundError(BosError):
@@ -31,4 +40,9 @@ class EntityNotFoundError(BosError):
 
 
 class TransactionFailedError(BosError):
-    """Raised when a database transaction or query fails."""
+    """Raised when a database transaction or query fails.
+
+    Raise this from IRelationalProvider implementations when a write operation,
+    multi-statement transaction, or batch query cannot be committed.  Include
+    the underlying database error message in the constructor for diagnostics.
+    """
