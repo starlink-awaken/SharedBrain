@@ -796,6 +796,12 @@ class DomainBus(IDomainBus):
 
         Returns:
             queue.Queue: 事件队列，元素类型为 :class:`Event`
+
+        Note — Queue.task_done() 说明:
+            调用方从本队列 ``get()`` 取出事件后**无需**调用 ``queue.task_done()``。
+            ``task_done()`` / ``Queue.join()`` 的 join 语义仅在需要等待所有已取出
+            消息均被处理完毕时才有意义。本总线不使用 ``Queue.join()``，消费者
+            取出事件后即可自行管理生命周期，无阻塞等待要求。
         """
         q: queue_module.Queue = queue_module.Queue(maxsize=maxsize)
         with self._consumer_queues_lock:
@@ -939,6 +945,7 @@ class DomainBus(IDomainBus):
             - ``pending_requests``  — 等待响应中的 request/response 请求数
             - ``history_size``      — 当前事件历史记录条数
             - ``registered_domains``— 已注册域数量
+            - ``consumer_queues``   — 当前存活的 consume() 队列总数（所有域合计）
             - ``total_subscriptions``— 同 ``subscribers``（向后兼容别名）
             - ``event_history_size`` — 同 ``history_size``（向后兼容别名）
             - ``max_history``       — 历史记录上限（构造时指定）
@@ -948,15 +955,21 @@ class DomainBus(IDomainBus):
             total_subs = sum(len(subs) for subs in self._subscriptions.values())
             pending = len(self._pending_requests)
             history = len(self._event_history)
-            return {
-                # --- 治理监控接口规范要求的 3 个核心键 ---
-                "subscribers": total_subs,
-                "pending_requests": pending,
-                "history_size": history,
-                # --- 向后兼容键 ---
-                "registered_domains": len(self._registered_domains),
-                "total_subscriptions": total_subs,
-                "event_history_size": history,
-                "max_history": self._max_history,
-                "max_workers": self._executor._max_workers,
-            }
+            registered_domains = len(self._registered_domains)
+        with self._consumer_queues_lock:
+            total_consumer_queues = sum(
+                len(qs) for qs in self._consumer_queues.values()
+            )
+        return {
+            # --- 治理监控接口规范要求的 3 个核心键 ---
+            "subscribers": total_subs,
+            "pending_requests": pending,
+            "history_size": history,
+            # --- 向后兼容键 ---
+            "registered_domains": registered_domains,
+            "consumer_queues": total_consumer_queues,
+            "total_subscriptions": total_subs,
+            "event_history_size": history,
+            "max_history": self._max_history,
+            "max_workers": self._executor._max_workers,
+        }
