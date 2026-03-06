@@ -264,6 +264,84 @@ def handle_memory_query(args):
     except Exception as e:
         print_error(str(e))
 
+
+def handle_dashboard(args):
+    try:
+        from rich.live import Live
+        from rich.layout import Layout
+        from rich.panel import Panel
+        from rich.align import Align
+        import time
+        import datetime
+        
+        def generate_dashboard() -> Layout:
+            layout = Layout()
+            layout.split(
+                Layout(name="header", size=3),
+                Layout(name="main")
+            )
+            layout["main"].split_row(
+                Layout(name="left", ratio=1),
+                Layout(name="right", ratio=2)
+            )
+            
+            # Fetch data safely
+            try:
+                status_data = make_request("/status")
+            except Exception:
+                status_data = {"microkernel": {"status": "OFFLINE"}}
+                
+            try:
+                radar_data = bos_call("bos://execution/swarm/radar").get("data", [])
+            except Exception:
+                radar_data = []
+
+            # Header
+            sys_status = status_data.get("microkernel", {}).get("status", "UNKNOWN")
+            header_color = "bold green" if sys_status == "ACTIVE" else "bold red"
+            header = Panel(Align.center(f"[{header_color}]SharedBrain B-OS Holographic Dashboard[/] | System: {sys_status} | Time: {datetime.datetime.now().strftime('%H:%M:%S')}"))
+            layout["header"].update(header)
+            
+            # Left: Components
+            comps = status_data.get("components", {})
+            comp_lines = []
+            for k, v in comps.items():
+                s = v.get("status", "UNKNOWN")
+                c = "green" if s == "ACTIVE" else "yellow"
+                comp_lines.append(f"[{c}]●[/] {k}: {s}")
+            layout["left"].update(Panel("\n".join(comp_lines), title="[cyan]Subsystems"))
+            
+            # Right: Swarm
+            swarm_lines = []
+            if not radar_data:
+                swarm_lines.append("[dim]No active workers...[/]")
+            for w in radar_data:
+                state = w.get("state", "UNKNOWN")
+                budget = w.get("eu_budget", 0)
+                consumed = w.get("eu_consumed", 0)
+                pct = (consumed / budget * 100) if budget > 0 else 0
+                bar_len = 20
+                filled = int(bar_len * pct / 100)
+                bar = "[blue]" + "█" * filled + "[/]" + "[dim]" + "░" * (bar_len - filled) + "[/]"
+                swarm_lines.append(f"🤖 {w.get('worker_id')} [{state}]")
+                swarm_lines.append(f"   EU: {bar} {consumed:.1f}/{budget:.1f}")
+                
+            layout["right"].update(Panel("\n".join(swarm_lines), title="[magenta]Swarm Radar"))
+            
+            return layout
+            
+        with Live(generate_dashboard(), refresh_per_second=1, screen=True) as live:
+            while True:
+                time.sleep(1)
+                live.update(generate_dashboard())
+                
+    except KeyboardInterrupt:
+        pass
+    except ImportError:
+        print_error("Rich library is required for the dashboard. Run: pip install rich")
+    except Exception as e:
+        print_error(f"Dashboard error: {e}")
+
 def main():
     parser = argparse.ArgumentParser(description="SharedBrain B-OS Command Line Interface", formatter_class=argparse.RawTextHelpFormatter)
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -306,6 +384,9 @@ def main():
     memory_query.add_argument("entity", help="The central entity to query")
     memory_query.add_argument("--depth", type=int, default=1, help="Search depth (default 1)")
 
+    # dashboard
+    subparsers.add_parser("dashboard", help="Launch live TUI dashboard")
+
     args = parser.parse_args()
 
     if args.command == "status":
@@ -319,6 +400,8 @@ def main():
             handle_task_list(args)
         elif args.task_cmd == "status":
             handle_task_status(args)
+    elif args.command == "dashboard":
+        handle_dashboard(args)
     elif args.command == "memory":
         if args.memory_cmd == "query":
             handle_memory_query(args)

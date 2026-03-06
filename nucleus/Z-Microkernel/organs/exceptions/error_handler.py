@@ -22,8 +22,6 @@ from collections.abc import Callable
 from datetime import datetime
 
 from .exceptions import (
-
-_log = logging.getLogger(__name__)
     ErrorCategory,
     ErrorSeverity,
     InsufficientEnergyError,

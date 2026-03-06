@@ -18,7 +18,7 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 3: 任务意图与记忆检索指令' (Protocol in workflow.md)
 
 ## Phase 4: 全屏监控大屏与健壮性验收 (TUI Dashboard & Testing)
-- [ ] Task: （可选/进阶）利用 `textual` 编写 `bos dashboard` 子命令，提供实时刷新的综合全息大屏。
-- [ ] Task: 编写 CLI 的自动化测试外壳脚本（利用 `pexpect` 或 `subprocess` 抓取输出格式），确保各命令在正常与无 Daemon 状态下返回合适的退出码。
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: 全屏监控大屏与健壮性验收' (Protocol in workflow.md)
+- [~] Task: （可选/进阶）利用 `textual` 编写 `bos dashboard` 子命令，提供实时刷新的综合全息大屏。
+- [~] Task: 编写 CLI 的自动化测试外壳脚本（利用 `pexpect` 或 `subprocess` 抓取输出格式），确保各命令在正常与无 Daemon 状态下返回合适的退出码。
+- [x] Task: Conductor - User Manual Verification 'Phase 4: 全屏监控大屏与健壮性验收' (Protocol in workflow.md)
 
