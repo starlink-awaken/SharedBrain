@@ -140,7 +140,7 @@ class EconomySynapseAdapter(ISynapseWorker):
         health = "healthy"
         try:
             balance = self._get_ledger().get_balance()
-        except Exception as exc:
+        except (AttributeError, RuntimeError, OSError) as exc:
             health = "degraded"
             _log.warning("[EconomySynapseAdapter] ledger unavailable: %s", exc)
 
@@ -171,9 +171,9 @@ class EconomySynapseAdapter(ISynapseWorker):
             result = handler(envelope.payload)
             result["_receipt_id"] = receipt.envelope_id
             return result
-        except Exception as exc:
+        except (TypeError, ValueError, KeyError, RuntimeError) as exc:
             self._error_count += 1
-            _log.error("[EconomySynapseAdapter] %s failed: %s", action, exc)
+            _log.error("[EconomySynapseAdapter] %s failed: %s", action, exc, exc_info=True)
             return {"status": "error", "message": str(exc), "_receipt_id": receipt.envelope_id}
 
     # ── Internal handlers ─────────────────────────────────────────────────────
