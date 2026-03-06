@@ -1,0 +1,4 @@
+# file: /Users/xiamingxing/Workspace/SharedBrain/nucleus/Z_Microkernel/organs/meta_protocol/__init__.py
+# hypothesis_version: 6.151.9
+
+['2.0.0', '@Architect', 'CognitiveResult', 'MetaProtocolService', 'Z-Microkernel']
