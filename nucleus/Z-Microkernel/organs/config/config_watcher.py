@@ -24,17 +24,15 @@ from enum import Enum
 from pathlib import Path
 from threading import Event, Thread
 
-from watchdog.events import (
+import logging
 
-_log = logging.getLogger(__name__)
+from watchdog.events import (
     FileSystemEvent,
     FileSystemEventHandler,
 )
 from watchdog.observers import Observer
-import logging
 
 _log = logging.getLogger(__name__)
-    """变更类型"""
 
 
 

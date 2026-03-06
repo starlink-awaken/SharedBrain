@@ -7,9 +7,8 @@ from collections.abc import Callable
 from threading import RLock
 from typing import Any
 
-from nucleus.interfaces.swarm import (
-
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.interfaces.swarm import (
 
 
 # =============================================================================

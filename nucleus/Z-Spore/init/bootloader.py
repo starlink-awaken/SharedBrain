@@ -10,7 +10,6 @@
 from env_resolver import Config
 
 _log = logging.getLogger(__name__)
----
 
 """
 ---

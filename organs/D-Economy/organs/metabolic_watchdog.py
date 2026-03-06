@@ -1,6 +1,3 @@
-from nucleus.Z_Microkernel.organs.metabolic_watchdog import (  # noqa: F401
-_log = logging.getLogger(__name__)
-
 """
 ---
 Type: Organ
@@ -9,9 +6,7 @@ Version: 1.0.0
 Owner: '@Sisyphus'
 Layer: L3
 Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for metabolic_watchdog.py'
-Tags:
-- auto-metadata
+Summary: 'Backward-compat re-export shim for MetabolicWatchdog'
 ---
 """
 
@@ -25,6 +20,9 @@ Tags:
 # DO NOT add new logic here — extend nucleus.Z_Microkernel.organs.metabolic_watchdog instead.
 # =============================================================================
 
+import logging
+
+from nucleus.Z_Microkernel.organs.metabolic_watchdog import (  # noqa: F401
     EU_STARVATION_THRESHOLD,
     HEARTBEAT_TIMEOUT_S,
     POLL_INTERVAL_S,
@@ -32,6 +30,8 @@ Tags:
     MetabolicWatchdog,
     _WorkerTrack,
 )
+
+_log = logging.getLogger(__name__)
 
 __all__ = [
     "MetabolicWatchdog",
