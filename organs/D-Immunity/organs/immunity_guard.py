@@ -200,6 +200,9 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         # Per-thread connection cache (avoids repeated connect + PRAGMA overhead)
         self._thread_local = threading.local()
 
+        # 审计事件去重缓存：相同 (agent_id, event) 在 TTL 内不重复写 DB
+        self._audit_cache: dict[str, float] = {}
+
         try:
             self.initialize()
         except sqlite3.Error as e:
@@ -435,6 +438,26 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             # Tables are initialized in _get_connection if needed
             pass
 
+    @staticmethod
+    def _check_whitelist(agent_id: str, event: str) -> bool:
+        """Return ``True`` if *agent_id* is whitelisted for *event*.
+
+        Centralises the whitelist check that was previously duplicated at the
+        TL5 and TL4 branches of the audit hook.
+
+        Args:
+            agent_id: The agent identifier (typically from ``BOS_AGENT_ID``).
+            event: The audit event name being checked.
+
+        Returns:
+            ``True`` when the agent has explicit whitelist permission for the
+            given event, ``False`` otherwise.
+        """
+        return agent_id in WHITELIST and event in WHITELIST[agent_id]
+
+    _AUDIT_CACHE_TTL: float = 5.0
+    """重复审计事件去重 TTL（秒）。相同 (agent_id, event) 在此窗口内只写一次 DB。"""
+
     def _install_audit_hook(self) -> None:
         """
         安装 sys.addaudithook（不可移除）
@@ -442,7 +465,16 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         """
 
         def _safe_log_threat(ag: str, ev: str, ar: tuple[Any, ...], tl: int) -> None:
-            """静默记录威胁事件 — 数据库不可用时跳过（审计钩子绝不能崩溃进程）"""
+            """静默记录威胁事件 — 数据库不可用时跳过；5 秒内相同事件去重。
+
+            Uses an in-memory TTL cache (``_audit_cache``) to avoid hammering
+            the audit DB with identical events within a 5-second window.
+            """
+            cache_key = f"{ag}:{ev}"
+            now = time.time()
+            if now - self._audit_cache.get(cache_key, 0.0) < ImmunityGuard._AUDIT_CACHE_TTL:
+                return  # 5 秒内同一事件已记录，跳过重复 DB 写入
+            self._audit_cache[cache_key] = now
             try:
                 self.log_threat(ag, ev, ar, threat_level=tl)
             except (sqlite3.Error, OSError, RuntimeError, AttributeError):
@@ -487,10 +519,9 @@ class ImmunityGuard(BaseMembrane, ISecurity):
 
             # TL5: 致命系统调用 (subprocess, os.system, exec)
             if event in ("subprocess.Popen", "os.system", "os.exec", "os.execv", "os.execve"):
-                # 检查白名单
-                if agent_id in WHITELIST and event in WHITELIST[agent_id]:
+                # 检查白名单（统一由 _check_whitelist 处理，消除重复逻辑）
+                if ImmunityGuard._check_whitelist(agent_id, event):
                     return  # 允许
-
 
                 # 先记录并应用策略
                 _safe_log_threat(agent_id, event, args, 5)
@@ -502,7 +533,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             # TL4: 未授权网络连接
             if event == "socket.connect":
                 if not os.environ.get("BOS_NETWORK_ALLOWED"):
-                    if agent_id in WHITELIST and event in WHITELIST[agent_id]:
+                    if ImmunityGuard._check_whitelist(agent_id, event):
                         return  # 允许
 
                     _safe_log_threat(agent_id, event, args, 4)
@@ -597,9 +628,15 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             agent_id: Identifier of the agent to freeze.
             duration: Freeze duration in seconds (default 600).
             reason: Human-readable reason for the freeze.
+
+        Raises:
+            OSError: If the directory for the frozen-agents DB cannot be
+                created (propagated from :func:`os.makedirs`).
+            sqlite3.Error: If the PersistenceProvider database operation
+                fails after a successful import.
         """
         frozen_file = os.path.abspath(
-            os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Immunity/data/frozen_agents.db")
+            os.path.join(os.environ.get("BOS_ROOT", "."), _BOS_FROZEN_AGENTS_DB)
         )
         # 确保目录存在
         os.makedirs(os.path.dirname(frozen_file), exist_ok=True)
@@ -765,7 +802,22 @@ class ImmunityGuard(BaseMembrane, ISecurity):
     def attempt_self_heal(
         self, organ_path: str, archetype_base: str = "nucleus/Z-Spore/archetypes"
     ) -> dict[str, Any]:
-        """尝试从 nucleus/Z-Spore/archetypes/ 恢复原型。"""
+        """尝试从 nucleus/Z-Spore/archetypes/ 恢复原型。
+
+        Args:
+            organ_path: Path of the corrupted or missing organ to restore.
+            archetype_base: Directory containing reference archetypes
+                (default ``"nucleus/Z-Spore/archetypes"``).
+
+        Returns:
+            A result dict with keys ``success`` (bool), ``action`` (str), and
+            ``message`` (str).
+
+        Raises:
+            No exceptions are raised — :exc:`OSError` and
+            :exc:`PermissionError` from file operations are caught internally
+            and returned as ``{"success": False, "action": "IO_ERROR", ...}``.
+        """
         filename = os.path.basename(organ_path)
         archetype_path = os.path.join(archetype_base, filename)
         if not os.path.exists(archetype_path):
@@ -929,7 +981,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
 
         # 写入 Safe Mode 状态文件，供其他进程感知
         state_file = os.path.join(
-            os.environ.get("BOS_ROOT", "."), "organs/D-Immunity/data/safe_mode.flag"
+            os.environ.get("BOS_ROOT", "."), _BOS_SAFE_MODE_FLAG
         )
         try:
             os.makedirs(os.path.dirname(state_file), exist_ok=True)
