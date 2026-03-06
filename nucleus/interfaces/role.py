@@ -21,13 +21,26 @@ _log = logging.getLogger(__name__)
 
 @dataclass
 class Permission:
-    """A discrete permission granted to a role."""
+    """A discrete permission granted to a role.
+
+    Attributes:
+        name: Human-readable identifier for this permission (e.g. ``'read_data'``).
+        resource: Target resource path or ``'*'`` to match any resource.
+        actions: List of permitted operation names (e.g. ``['read', 'write']``).
+    """
 
     name: str
     resource: str = "*"
     actions: list[str] = field(default_factory=lambda: ["read"])
 
     def __str__(self) -> str:
+        """Return a compact string representation of this permission.
+
+        Returns:
+            str: Colon-separated string in the form
+                ``'<name>:<resource>:<action1>,<action2>,...'``.
+                Example: ``'read_data:storage/blobs:read'``.
+        """
         return f"{self.name}:{self.resource}:{','.join(self.actions)}"
 
 
@@ -46,21 +59,31 @@ class IRole(ABC):
 
     @abstractmethod
     def get_permissions(self) -> list[Permission]:
-        """返回该角色所持有的所有结构化权限列表。
+        """Return all structured permissions held by this role.
 
         Returns:
-            list[Permission]: 当前角色的权限列表；若角色无任何权限则返回空列表。
+            list[Permission]: All permissions currently assigned to this role.
+                Returns an empty list when the role has no permissions.
 
         Raises:
-            无 — 实现方不应抛出异常；无权限时应返回空列表而非 None。
+            No exceptions — implementations must return an empty list rather
+                than ``None`` or raise when no permissions exist.
         """
 
 
 @dataclass
 class SoulSchema:
-    """
-    Schema for Soul configuration.
+    """Schema for Soul configuration.
+
     Defines the identity, characteristics, and capabilities of a role.
+
+    Attributes:
+        identity: Mapping of identity keys (e.g. ``'role_id'``, ``'name'``).
+        characteristics: Arbitrary role traits; always contains
+            ``'dynamic_traits'`` (dict) and ``'constraints'`` (list) after
+            ``__post_init__``.
+        capabilities: List of capability identifiers this soul supports.
+        version: Soul configuration schema version string (default ``'1.0.0'``).
     """
 
     identity: dict[str, str] = field(default_factory=dict)
@@ -68,8 +91,8 @@ class SoulSchema:
     capabilities: list[str] = field(default_factory=list)
     version: str = "1.0.0"
 
-    def __post_init__(self):
-        # Default structures if missing
+    def __post_init__(self) -> None:
+        """Ensure required characteristic keys are present with default values."""
         if "dynamic_traits" not in self.characteristics:
             self.characteristics["dynamic_traits"] = {}
         if "constraints" not in self.characteristics:
@@ -77,25 +100,24 @@ class SoulSchema:
 
 
 class Role(IRole):
-    """
-    Concrete implementation of Role supporting Soul injection and dynamic features.
-    """
+    """Concrete implementation of Role supporting Soul injection and dynamic features."""
 
     def __init__(self, soul_data: dict[str, Any]) -> None:
-        """从 Soul 配置字典初始化 Role 实例。
+        """Initialise a Role instance from a Soul configuration dictionary.
 
         Args:
-            soul_data: 包含角色配置的字典，支持以下键：
+            soul_data: Dict containing role configuration.  Supported keys:
 
-                - ``identity`` (dict[str, str]): 身份信息，例如
-                  ``{"role_id": "conductor", "name": "Conductor"}``。
-                - ``characteristics`` (dict[str, Any]): 特性配置，
-                  可包含 ``constraints``（权限列表）和
-                  ``dynamic_traits``（运行时可变特性）。
-                - ``capabilities`` (list[str]): 该角色具备的能力标识列表。
-                - ``version`` (str): Soul 配置版本号，默认 ``'1.0.0'``。
+                - ``identity`` (dict[str, str]): Identity fields such as
+                  ``{'role_id': 'conductor', 'name': 'Conductor'}``.
+                - ``characteristics`` (dict[str, Any]): Trait configuration;
+                  may contain ``'constraints'`` (permission list) and
+                  ``'dynamic_traits'`` (mutable runtime traits).
+                - ``capabilities`` (list[str]): Capability identifiers.
+                - ``version`` (str): Soul schema version; defaults to ``'1.0.0'``.
 
-                缺失的键将使用 :class:`SoulSchema` 默认值填充，不会抛出异常。
+                Missing keys are filled with :class:`SoulSchema` defaults
+                and never raise exceptions.
         """
         self.soul = SoulSchema(
             identity=soul_data.get("identity", {}),
@@ -131,30 +153,63 @@ class Role(IRole):
                 _log.warning("Failed to parse permission %r: %s", item, e)
         return result
 
-    def has_permission(self, resource: str, action: str) -> bool:
-        """检查该角色是否具有对指定资源执行指定操作的权限。
+    @staticmethod
+    def _matches_resource(pattern: str, resource: str) -> bool:
+        """Determine whether *pattern* matches *resource*.
 
-        遍历 :meth:`get_permissions` 返回的权限列表，若存在资源匹配
-        （精确匹配或通配符 ``'*'``）且 ``action`` 在该权限的 actions
-        列表中，则返回 ``True``。
+        Supports exact matching and the single wildcard token ``'*'``,
+        which matches any resource string.
 
         Args:
-            resource: 目标资源路径或名称（支持通配符 ``'*'`` 匹配任意资源）。
-            action: 操作名称，例如 ``'read'``、``'write'``、``'execute'``。
+            pattern: The resource pattern stored in a :class:`Permission`;
+                either a literal resource path or ``'*'``.
+            resource: The concrete resource being requested.
 
         Returns:
-            True 若角色持有匹配的 :class:`Permission`；否则 False。
+            bool: ``True`` if *pattern* equals *resource* or *pattern* is
+                ``'*'``; ``False`` otherwise.
         """
-        for perm in self.get_permissions():
-            resource_match = perm.resource in ("*", resource)
-            if resource_match and action in perm.actions:
-                return True
+        return pattern in ("*", resource)
+
+    def has_permission(self, resource: str, action: str) -> bool:
+        """Check whether this role has permission to perform *action* on *resource*.
+
+        Iterates over :meth:`get_permissions` and returns ``True`` as soon as a
+        permission whose resource matches (exact or wildcard ``'*'``) and whose
+        ``actions`` list contains *action* is found.
+
+        Args:
+            resource: Target resource path or name.  A permission with
+                ``resource='*'`` matches any value.
+            action: Operation name to check, e.g. ``'read'``, ``'write'``,
+                ``'execute'``.
+
+        Returns:
+            bool: ``True`` if a matching :class:`Permission` exists;
+                ``False`` otherwise.
+
+        Raises:
+            No exceptions — this method never raises.  If :meth:`get_permissions`
+                raises internally (e.g. due to malformed data), the error is
+                logged and ``False`` is returned.
+        """
+        try:
+            for perm in self.get_permissions():
+                if self._matches_resource(perm.resource, resource) and action in perm.actions:
+                    return True
+        except Exception as exc:  # pragma: no cover
+            _log.warning("has_permission check failed for resource=%r action=%r: %s", resource, action, exc)
         return False
 
     @property
     def capabilities(self) -> list[str]:
         return self.soul.capabilities
 
-    def update_trait(self, key: str, value: Any):
-        """Update a dynamic trait in the role's characteristics."""
+    def update_trait(self, key: str, value: Any) -> None:
+        """Update a dynamic trait in the role's characteristics.
+
+        Args:
+            key: Trait name to set or overwrite.
+            value: New value for the trait.
+        """
         self.soul.characteristics["dynamic_traits"][key] = value

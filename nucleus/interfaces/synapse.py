@@ -27,7 +27,14 @@ from typing import Any
 
 @dataclass
 class AgentCard:
-    """Agent capability card"""
+    """Agent capability card describing worker identity and capabilities.
+
+    Attributes:
+        capabilities: Non-empty list of capability identifiers this worker supports.
+        cost_class: Relative cost tier — ``'low'``, ``'medium'``, or ``'high'``.
+        mode: Operational mode — ``'active'`` (push-driven) or ``'passive'`` (pull-driven).
+        max_eu_budget: Maximum EU units the worker will accept per envelope.
+    """
 
     capabilities: list[str]
     cost_class: str  # e.g., 'low', 'medium', 'high'
@@ -37,7 +44,15 @@ class AgentCard:
 
 @dataclass
 class Receipt:
-    """Receipt for accepting a task"""
+    """Acknowledgement returned by a worker after processing a MessageEnvelope.
+
+    Attributes:
+        envelope_id: ID of the originating :class:`MessageEnvelope`.
+        status: ``'ACCEPTED'`` or ``'REJECTED'``.
+        timestamp: Unix epoch time when the receipt was created.
+        reason: Human-readable rejection reason; empty string when accepted.
+        estimated_eu: Estimated EU units the worker expects to consume.
+    """
 
     envelope_id: str
     status: str = "ACCEPTED"
@@ -48,11 +63,29 @@ class Receipt:
 
 @dataclass
 class MessageEnvelope:
-    """Universal Message Envelope for Synapse Communication"""
+    """Universal Message Envelope for Synapse inter-worker communication.
+
+    Attributes:
+        id: Auto-generated UUID4 unique identifier for this envelope.
+        source: Logical ID of the sending agent or organ.
+        source_id: Alias for *source*; provided for caller convenience.
+        target: Logical ID or capability of the target worker.
+        target_capability: Alias for *target*; provided for caller convenience.
+        type: Message type — one of ``COMMAND``, ``EVENT``, ``RECEIPT``,
+            ``RESULT``, ``ERROR``.
+        payload: Arbitrary JSON-serialisable dict carrying task data.
+        context_hash: Auto-generated SHA-256 (first 16 hex chars) of *payload*;
+            computed in ``__post_init__`` if not supplied explicitly.
+        eu_budget: EU units authorised for this task; must be ``>= 0``.
+        ttl: Time-to-live in seconds; ``0`` means no expiry.  When positive,
+            the value must be ``> 0`` (enforced in ``__post_init__``).
+    """
 
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
     source: str = ""
+    source_id: str = ""
     target: str = ""
+    target_capability: str = ""
     type: str = "COMMAND"  # COMMAND, EVENT, RECEIPT, RESULT, ERROR
     payload: dict[str, Any] = field(default_factory=dict)
     context_hash: str = ""
@@ -60,76 +93,119 @@ class MessageEnvelope:
     ttl: int = 0
 
     def __post_init__(self) -> None:
+        """Validate fields and derive *context_hash* from *payload*.
+
+        Raises:
+            ValueError: If ``eu_budget < 0`` or ``ttl`` is non-zero and ``<= 0``.
+        """
         if self.eu_budget < 0:
             raise ValueError(f"eu_budget must be >= 0, got {self.eu_budget}")
+        if self.ttl is not None and self.ttl < 0:
+            raise ValueError(f"ttl must be >= 0, got {self.ttl}")
         if not self.context_hash:
-            self.context_hash = hashlib.sha256(
-                json.dumps(self.payload, sort_keys=True, default=str).encode()
-            ).hexdigest()[:16]
+            try:
+                payload_str = json.dumps(self.payload, sort_keys=True, default=str)
+            except (TypeError, ValueError):
+                payload_str = str(self.payload)
+            self.context_hash = hashlib.sha256(payload_str.encode()).hexdigest()[:16]
 
 
 class ISynapseWorker(ABC):
-    """Base interface for all Synapse Workers"""
+    """Base interface for all Synapse Workers.
+
+    Implementors must provide :meth:`describe`, :meth:`accept`, and
+    :meth:`heartbeat`.  Optionally override :meth:`execute` for async
+    workflows.
+    """
 
     @abstractmethod
     def describe(self) -> AgentCard:
-        """返回描述该 Worker 身份和能力的 AgentCard。
+        """Return an :class:`AgentCard` describing this worker's identity and capabilities.
 
-        由 SynapseRegistry 在注册时调用，也可随时查询。
-        实现方应返回稳定（幂等）的描述信息，字段不应随状态变化。
+        Called by ``SynapseRegistry`` at registration time and may be queried at
+        any point.  Implementations should return a stable, idempotent description
+        whose fields do not change with runtime state.
 
         Returns:
-            AgentCard: 包含 capabilities、cost_class、mode、max_eu_budget
-                字段的身份描述卡。capabilities 列表不应为空。
+            AgentCard: Identity card containing ``capabilities``, ``cost_class``,
+                ``mode``, and ``max_eu_budget``.  The ``capabilities`` list must
+                not be empty.
+
+        Raises:
+            No exceptions should be raised by this method.
         """
 
     @abstractmethod
     def accept(self, envelope: MessageEnvelope) -> Receipt:
-        """接受一条消息信封并执行（或排队执行）其中的任务。
+        """Accept a message envelope and execute (or enqueue) the requested task.
 
-        实现方应验证 EU 预算，超出则返回拒绝 Receipt。
-        所有错误情况应返回 ``Receipt(status='REJECTED', reason=...)``
-        而非抛出异常，以保证调用方可统一处理结果。
+        Implementations should validate the EU budget and return a rejected
+        :class:`Receipt` rather than raising exceptions when the budget is
+        exceeded or the payload is malformed.
 
         Args:
-            envelope: MessageEnvelope，包含 id、payload、eu_budget、
-                source、target、type 及 context_hash 字段。
-                ``eu_budget`` 必须 >= 0（由 MessageEnvelope.__post_init__ 保证）。
+            envelope: :class:`MessageEnvelope` containing ``id``, ``payload``,
+                ``eu_budget``, ``source``, ``target``, ``type``, and
+                ``context_hash``.  ``eu_budget`` is guaranteed ``>= 0`` by
+                :meth:`MessageEnvelope.__post_init__`.
 
         Returns:
-            Receipt: 若接受，``status='ACCEPTED'`` 并附 ``envelope_id``
-                与 ``estimated_eu``；若拒绝，``status='REJECTED'``
-                并附 ``reason`` 说明拒绝原因。
+            Receipt: ``status='ACCEPTED'`` with ``envelope_id`` and
+                ``estimated_eu`` on success; ``status='REJECTED'`` with a
+                human-readable ``reason`` on failure.
 
         Raises:
-            无 — 所有错误情况通过 Receipt 返回，不抛出异常。
-                若实现方抛出异常，调用方应将其视为不可恢复错误。
+            No exceptions — all error conditions are communicated via the
+                returned :class:`Receipt`.  If an implementation does raise,
+                callers should treat it as an unrecoverable error.
         """
 
     @abstractmethod
     def heartbeat(self) -> dict[str, Any]:
-        """返回当前健康状态和负载指标快照。
+        """Return a snapshot of current health status and load metrics.
 
-        由 SynapseRegistry 定期调用以进行健康监控和负载均衡决策。
-        此方法应是轻量且快速的（< 10ms），不应执行 I/O 操作。
+        Called periodically by ``SynapseRegistry`` for health monitoring and
+        load-balancing decisions.  This method must be lightweight and fast
+        (< 10 ms) and must not perform any I/O.
 
         Returns:
-            dict，至少包含以下键：
+            dict with at least the following keys:
 
             - ``status`` (str): ``'healthy'`` | ``'degraded'`` | ``'overloaded'``
-            - ``current_load`` (float): 0.0–1.0 的归一化负载系数
-            - ``active_tasks`` (int): 当前正在执行的任务数量
+            - ``current_load`` (float): Normalised load factor in ``[0.0, 1.0]``.
+            - ``active_tasks`` (int): Number of tasks currently being executed.
 
-            实现方可附加额外的诊断字段（如 ``remaining_eu``、
-            ``queue_depth``），但上述三个键为必须项。
+            Implementations may include additional diagnostic keys such as
+            ``remaining_eu`` or ``queue_depth``, but the three keys above are
+            mandatory.
+
+        Raises:
+            No exceptions should be raised by this method.
         """
 
     async def execute(self, envelope: "MessageEnvelope") -> "MessageEnvelope":
-        """Execute a task and return the result envelope.
+        """Execute a task asynchronously and return a result envelope.
 
-        Alias for accept() with structured result. Default implementation raises
-        NotImplementedError. Override in subclasses that support async execution
-        workflows.  Not declared abstract so existing ISynapseWorker subclasses
-        are not broken by this addition.
+        Optional async counterpart to :meth:`accept`.  The default
+        implementation raises :exc:`NotImplementedError`.  Override in
+        subclasses that support async execution workflows.
+
+        Not declared ``@abstractmethod`` so that existing :class:`ISynapseWorker`
+        subclasses that only implement the synchronous API are not broken.
+
+        Args:
+            envelope: :class:`MessageEnvelope` carrying the task payload and
+                metadata (``eu_budget``, ``ttl``, etc.).
+
+        Returns:
+            MessageEnvelope: A new envelope with ``type='RESULT'`` (or
+                ``type='ERROR'``) containing the execution outcome in
+                ``payload``.
+
+        Raises:
+            NotImplementedError: Always, unless overridden by a subclass.
         """
-        raise NotImplementedError(f"{type(self).__name__}.execute() is not implemented")
+        raise NotImplementedError(
+            f"{type(self).__name__}.execute() is not implemented. "
+            "Override this method to support async execution workflows."
+        )
