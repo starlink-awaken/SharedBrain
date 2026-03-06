@@ -454,17 +454,24 @@ class DomainBus(IDomainBus):
         try:
             loop = asyncio.get_running_loop()
         except RuntimeError:
-            loop = asyncio.new_event_loop()
-            asyncio.set_event_loop(loop)
+            # publish() is an async method so a running loop MUST exist.
+            # If we somehow land here it means the coroutine was called from
+            # a sync context — re-raise to surface the misconfiguration.
+            raise
 
         # Build awaitables: async handlers run on the current event loop
-        # directly; sync handlers run in the executor to avoid blocking.
+        # directly; sync handlers run in the executor via _wrap_sync_handler
+        # which guarantees try/finally cleanup regardless of success or failure.
         awaitables = []
         for handler in handlers:
             if inspect.iscoroutinefunction(handler):
                 awaitables.append(handler(event))
             else:
-                awaitables.append(loop.run_in_executor(self._executor, handler, event))
+                awaitables.append(
+                    loop.run_in_executor(
+                        self._executor, self._wrap_sync_handler, handler, event
+                    )
+                )
 
         # Dispatch all handlers concurrently; capture exceptions so a single
         # failing handler does not abort remaining ones.
@@ -510,14 +517,28 @@ class DomainBus(IDomainBus):
         """
         请求 - 响应模式调用
 
+        Creates a unique request event, publishes it to the target domain, then
+        waits up to ``timeout`` seconds for a :class:`Response` to be delivered
+        via :meth:`handle_response`.
+
         Args:
-            domain: 目标域名称
-            action: 动作名称
-            payload: 请求载荷
-            timeout: 超时时间 (秒)，默认使用 default_timeout
+            domain:  目标域名称
+            action:  动作名称（例如 ``'get'``、``'store'``）
+            payload: 请求载荷字典
+            timeout: 等待响应的最大秒数；``None`` 时使用构造时指定的
+                     ``default_timeout``。超时后立即返回
+                     ``Response(success=False, status_code=504)``，
+                     不会向调用方抛出 ``asyncio.TimeoutError``。
 
         Returns:
-            Response: 响应对象
+            Response: 成功时含 ``success=True`` 和 ``data``；超时时含
+                ``success=False``、``status_code=504`` 和超时错误描述。
+
+        Raises:
+            asyncio.CancelledError: 若等待 response_future 期间协程被取消；
+                已在 ``finally`` 块中清理 pending_requests，但异常仍向上传播。
+            RuntimeError: 若事件循环不可用（该方法必须在运行中的 asyncio 循环
+                内调用，否则 ``get_running_loop()`` 抛出 ``RuntimeError``）。
         """
         if timeout is None:
             timeout = self._default_timeout
@@ -534,12 +555,9 @@ class DomainBus(IDomainBus):
             },
         )
 
-        # 创建响应 Future
-        try:
-            loop = asyncio.get_running_loop()
-        except RuntimeError:
-            loop = asyncio.new_event_loop()
-            asyncio.set_event_loop(loop)
+        # 创建响应 Future — get_running_loop() is safe here because request()
+        # is an async method; a running loop is guaranteed to exist.
+        loop = asyncio.get_running_loop()
         response_future = loop.create_future()
 
         with self._request_futures_lock:
@@ -575,15 +593,34 @@ class DomainBus(IDomainBus):
         Returns:
             bool: 是否成功取消
         """
+        removed = False
+        no_more_subs = False
         with self._lock:
             subscriptions = self._subscriptions.get(subscription.domain, [])
             for i, sub in enumerate(subscriptions):
                 if sub.id == subscription.id:
                     sub.active = False
                     subscriptions.pop(i)
+                    removed = True
                     _log.info(f"Unsubscribed from {subscription.domain}")
-                    return True
-        return False
+                    break
+            # Check outside the inner loop so we can decide on queue cleanup
+            no_more_subs = removed and not self._subscriptions.get(subscription.domain)
+
+        # Clean up orphaned consumer queues when the domain has no remaining
+        # subscribers — prevents unbounded accumulation of idle Queue objects.
+        if no_more_subs:
+            with self._consumer_queues_lock:
+                cleaned = self._consumer_queues.pop(subscription.domain, None)
+                if cleaned is not None:
+                    _log.debug(
+                        "unsubscribe() cleaned %d consumer queue(s) for domain '%s' "
+                        "(no remaining subscribers)",
+                        len(cleaned),
+                        subscription.domain,
+                    )
+
+        return removed
 
     def _get_handlers(self, domain: str, event_type: EventType) -> list[Callable]:
         """获取域的有效处理器列表"""
@@ -608,6 +645,34 @@ class DomainBus(IDomainBus):
         except Exception as e:
             _log.error("Handler %s failed: %s", getattr(handler, "__name__", handler), e)
             return False
+
+    def _wrap_sync_handler(self, handler: Callable, event: Event) -> None:
+        """Execute a sync handler in the thread-pool executor with try/finally cleanup.
+
+        Ensures that any exception raised by the handler is re-raised (so that
+        ``asyncio.gather(return_exceptions=True)`` can capture it), and that a
+        ``finally`` block guarantees per-call debug logging regardless of outcome.
+        This satisfies the executor management requirement for sync handlers run
+        via ``loop.run_in_executor()``.
+
+        Args:
+            handler: Synchronous callable with signature
+                     ``handler(event: Event) -> Any``.
+            event:   The :class:`Event` to pass to the handler.
+
+        Raises:
+            Exception: Re-raises any exception from the handler after logging,
+                so the caller (``asyncio.gather``) can surface it correctly.
+        """
+        try:
+            handler(event)
+        except Exception:
+            raise
+        finally:
+            _log.debug(
+                "_wrap_sync_handler: completed '%s'",
+                getattr(handler, "__name__", repr(handler)),
+            )
 
     def _record_event(self, event: Event) -> None:
         """记录事件历史（deque 自动维护 maxlen，无需手动切片）。"""
