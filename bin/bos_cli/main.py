@@ -77,21 +77,54 @@ def handle_swarm_radar(args):
         print_error(str(e))
 
 def handle_swarm_nodes(args):
-    # This calls the NodeRegistry we implemented in Epoch Gamma
     try:
-        # Assuming the D-Gateway provides an API or we route through D-Execution
-        # Since we haven't exposed NodeRegistry directly via bos_call yet, let's assume 
-        # there is a system API or we can query it directly if local, but CLI is remote.
-        # Actually, let's use the local API gateway
         import httpx
         import asyncio
+        import json
+        from rich.console import Console
+        from .ui import create_table, print_error, print_info
+        
         async def fetch_nodes():
             DAEMON_URL = os.environ.get("BOS_DAEMON_URL", "http://127.0.0.1:7420")
-            url = f"{DAEMON_URL}/api/v1/swarm/nodes" # We need to add this route or similar
+            # We assume gateway runs on port 8080 by default for D-Gateway API
+            # Wait, daemon is 7420, gateway is 8080
+            GATEWAY_URL = os.environ.get("BOS_GATEWAY_URL", "http://127.0.0.1:8080")
+            url = f"{GATEWAY_URL}/api/v1/swarm/nodes" 
             async with httpx.AsyncClient() as client:
                 resp = await client.get(url)
                 return resp.json()
-        print_warning("P2P Node visualization via CLI requires D-Gateway API mapping (to be implemented).")
+                
+        result = asyncio.run(fetch_nodes())
+        
+        if result.get("success"):
+            nodes = result.get("data", {}).get("nodes", [])
+            if not nodes:
+                print_info("No remote Swarm nodes discovered yet.")
+                return
+                
+            table = create_table("Distributed Swarm Nodes (P2P)", ["Node ID", "IP:Port", "Status", "Soul Verified", "Capabilities"])
+            
+            for n in nodes:
+                node_id = n.get("node_id")
+                ip_port = f"{n.get('ip')}:{n.get('port')}"
+                status = n.get("status")
+                status_fmt = f"[green]{status}[/]" if status == "ALIVE" else f"[red]{status}[/]"
+                verified = "[green]Yes[/]" if n.get("soul_verified") else "[yellow]No[/]"
+                
+                try:
+                    caps = json.loads(n.get("capabilities", "{}"))
+                    caps_str = ", ".join(caps.get("workers", []))
+                    if not caps_str:
+                        caps_str = str(caps)
+                except Exception:
+                    caps_str = str(n.get("capabilities"))
+                    
+                table.add_row(node_id, ip_port, status_fmt, verified, caps_str)
+                
+            Console().print(table)
+        else:
+            print_error(result.get("message", "Failed to retrieve nodes"))
+            
     except Exception as e:
         print_error(str(e))
 

@@ -242,6 +242,15 @@ class APIGateway:
                 description="Federated FactGraph Query"
             )
         )
+        self.register_route(
+            APIRoute(
+                path="/api/v1/swarm/nodes",
+                methods=[HTTPMethod.GET],
+                handler=self.swarm_nodes_handler,
+                auth_required=False,
+                description="Get list of active P2P swarm nodes"
+            )
+        )
 
     def register_route(self, route: APIRoute):
         """
@@ -510,6 +519,23 @@ class APIGateway:
             logger.info(f"🧠 [FactGraph Federation] Query from remote for entity: {entity}")
             return APIResponse.ok(results)
             
+        except Exception as e:
+            return APIResponse.error(str(e), status_code=500)
+
+
+    async def swarm_nodes_handler(self, request: 'APIRequest') -> APIResponse:
+        """返回本地 NodeRegistry 中发现的节点列表"""
+        try:
+            import os
+            import sys
+            root = os.environ.get("BOS_ROOT", os.getcwd())
+            kernel_path = os.path.join(root, "nucleus/Z-Microkernel/organs")
+            if kernel_path not in sys.path:
+                sys.path.insert(0, kernel_path)
+            from node_registry import Registry
+            
+            nodes = Registry.get_active_nodes()
+            return APIResponse.ok({"nodes": nodes})
         except Exception as e:
             return APIResponse.error(str(e), status_code=500)
 

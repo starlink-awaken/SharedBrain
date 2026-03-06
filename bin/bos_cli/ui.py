@@ -15,7 +15,7 @@ custom_theme = Theme({
 console = Console(theme=custom_theme)
 
 def print_error(msg: str):
-    console.print(f"[danger]❌ ERROR:[/danger] {msg}", file=sys.stderr)
+    console.print(f"[danger]❌ ERROR:[/danger] {msg}", )
 
 def print_warning(msg: str):
     console.print(f"[warning]⚠️ WARNING:[/warning] {msg}")
