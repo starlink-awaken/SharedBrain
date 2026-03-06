@@ -14,15 +14,17 @@ Tags:
 
 # persistence_provider.py
 import atexit
+import logging
 import os
 import queue
 import sqlite3
-from .sqlite_provider import SQLiteRelationalPlugin
-from .local_blob_provider import LocalFSBlobPlugin
 import threading
-import logging
+
+from .local_blob_provider import LocalFSBlobPlugin
+from .sqlite_provider import SQLiteRelationalPlugin
 
 _log = logging.getLogger(__name__)
+
 
 class AsyncDBQueue:
     """异步数据库写入队列。用于处理高频的非关键 INSERT 操作，通过批量写入消除 SQLite 锁竞争。"""
@@ -71,7 +73,7 @@ class AsyncDBQueue:
                 for sql, params in batch:
                     conn.execute(sql, params)
             conn.close()
-        except Exception as e:
+        except Exception:
             _log.info("⚠️ [AsyncDBQueue] Failed to flush batch to {self.db_path}: {e}")
 
     def shutdown(self):
@@ -113,7 +115,7 @@ class PersistenceProvider:
         provider = SQLiteRelationalPlugin(db_path, timeout)
         provider.connect()
         return provider
-        
+
     @staticmethod
     def get_blob_provider(base_dir: str) -> LocalFSBlobPlugin:
         """获取通用的 IBlobProvider 实例"""
