@@ -80,3 +80,8 @@ from .synapse import AgentCard as AgentCard  # noqa: E402
 from .synapse import ISynapseWorker as ISynapseWorker  # noqa: E402
 from .synapse import MessageEnvelope as MessageEnvelope  # noqa: E402
 from .synapse import Receipt as Receipt  # noqa: E402
+
+# Exceptions — EntityNotFoundError, TransactionFailedError
+from .exceptions import BosError as BosError  # noqa: E402
+from .exceptions import EntityNotFoundError as EntityNotFoundError  # noqa: E402
+from .exceptions import TransactionFailedError as TransactionFailedError  # noqa: E402
