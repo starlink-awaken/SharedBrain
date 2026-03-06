@@ -107,7 +107,7 @@ class ExecutionScheduler(BaseMembrane):
 
         self.initialize()
 
-    def _get_connection(self):
+    def _get_connection(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.db_path, timeout=30)
         conn.execute("PRAGMA busy_timeout=30000")
         conn.isolation_level = None  # Set to None to execute PRAGMA
@@ -154,7 +154,34 @@ class ExecutionScheduler(BaseMembrane):
         priority: int = 2,
         input_files: dict[str, str] | None = None,
     ) -> str:
-        """提交任务。返回 task_id。"""
+        """Submit a new task to the execution queue and return its task ID.
+
+        Creates a QUEUED task record in the database.  If ``input_files`` are
+        provided, ``create_sandbox()`` is called to materialise them on disk
+        before the task is picked up by a worker.
+
+        Args:
+            agent_id: ID of the agent that owns this task.
+            command: Command string the executor should run.
+            context: Arbitrary JSON-serialisable context dict forwarded to the
+                executor.
+            priority: Integer priority level in the range 0–10, where lower
+                values indicate higher priority (default 2).  Tasks with
+                ``priority >= 4`` are rejected when the queue is full.
+            input_files: Optional mapping of ``{filename: content}`` written
+                into the task's sandbox ``input/`` directory.
+
+        Returns:
+            task_id: Unique task identifier in the format ``"TASK-XXXXXXXX"``
+                (8 uppercase hex characters), e.g. ``"TASK-3FA2C1B0"``.
+
+        Raises:
+            QueueFullError: If the number of QUEUED tasks reaches
+                ``MAX_QUEUE_SIZE`` and ``priority >= 4``.
+            ValueError: If ``priority`` is outside the valid range 0–10.
+        """
+        if not 0 <= priority <= 10:
+            raise ValueError(f"priority must be in range 0–10, got {priority!r}")
         with self._queue_lock:
             with self._get_connection() as conn:
                 # 检查队列是否已满 (QUEUED 状态的任务数)
@@ -168,14 +195,14 @@ class ExecutionScheduler(BaseMembrane):
 
                 task_id = f"TASK-{uuid.uuid4().hex[:8].upper()}"
                 now = time.time()
-                conn.execute(
-                    """
+                with conn:
+                    conn.execute(
+                        """
                 INSERT INTO tasks (task_id, agent_id, command, context, priority, status, created_at)
                 VALUES (?, ?, ?, ?, ?, 'QUEUED', ?)
                 """,
-                    (task_id, agent_id, command, json.dumps(context), priority, now),
-                )
-                conn.commit()
+                        (task_id, agent_id, command, json.dumps(context), priority, now),
+                    )
 
                 if input_files:
                     self.create_sandbox(task_id, input_files)
@@ -322,7 +349,32 @@ class ExecutionScheduler(BaseMembrane):
         error_log: str | None = None,
         output_path: str | None = None,
     ) -> bool:
-        """更新任务状态（通用状态机转换）。"""
+        """Update a task's lifecycle status with optional metadata fields.
+
+        Applies a general-purpose state transition — callers should prefer the
+        convenience wrappers ``start_task()``, ``complete_task()``, and
+        ``fail_task()`` for common transitions.
+
+        Args:
+            task_id: Identifier of the task to update.
+            new_status: Target status string.  Must be one of ``QUEUED``,
+                ``RUNNING``, ``COMPLETED``, ``FAILED``, ``CANCELLED``,
+                ``SUSPENDED``.
+            error_msg: Short error description stored in ``error_log`` column
+                (alias for ``error_log``).
+            error_log: Full error log text (takes precedence over ``error_msg``
+                when both are provided).
+            output_path: Path to the task's output artefact; stored in the
+                ``output_path`` column when provided.
+
+        Returns:
+            ``True`` on successful update.
+
+        Raises:
+            ValueError: If ``new_status`` is not one of the six valid status
+                strings.
+            KeyError: If no task with ``task_id`` exists in the database.
+        """
         valid_statuses = {"QUEUED", "RUNNING", "COMPLETED", "FAILED", "CANCELLED", "SUSPENDED"}
         if new_status not in valid_statuses:
             raise ValueError(f"Invalid status: {new_status}")
@@ -352,8 +404,10 @@ class ExecutionScheduler(BaseMembrane):
                     sets.append("finished_at = ?")
                     params.append(finished_at)
                 params.append(task_id)
-                conn.execute(f"UPDATE tasks SET {', '.join(sets)} WHERE task_id = ?", params)
-                conn.commit()
+                with conn:
+                    conn.execute(
+                        f"UPDATE tasks SET {', '.join(sets)} WHERE task_id = ?", params
+                    )
                 return True
 
     def start_task(self, task_id: str) -> bool:
@@ -407,7 +461,18 @@ class ExecutionScheduler(BaseMembrane):
             return row[0] if row else 0
 
     def get_queue_stats(self) -> dict[str, int]:
-        """返回任务统计。"""
+        """Return per-status task counts for the entire task table.
+
+        Returns:
+            Dict with the following fixed keys (all integers, defaulting to 0):
+
+            - ``"queued"``    — tasks in QUEUED state awaiting execution.
+            - ``"running"``   — tasks currently being executed.
+            - ``"completed"`` — tasks that finished successfully.
+            - ``"failed"``    — tasks that ended with an error.
+            - ``"suspended"`` — tasks that were explicitly paused.
+            - ``"cancelled"`` — tasks that were cancelled before completion.
+        """
         with self._get_connection() as conn:
             rows = conn.execute(
                 "SELECT status, COUNT(*) as cnt FROM tasks GROUP BY status"

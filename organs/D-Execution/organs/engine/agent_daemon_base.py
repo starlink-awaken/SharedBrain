@@ -2,6 +2,7 @@ import abc
 import json
 import logging
 import os
+import re
 import sqlite3
 import sys
 import threading
@@ -36,6 +37,8 @@ Summary: 'Agent 守护进程基类 v1.3：集成大动脉反馈闭环，自动�
 _log = logging.getLogger(__name__)
 
 __all__ = ['AgentDaemonBase']
+# AgentDaemonBase: Abstract base class implementing the Template Method Pattern
+# for B-OS agent daemon processes.  Subclasses MUST override ``process_task()``.
 
 # ---------------------------------------------------------------------------
 # Module-level sys.path guard — prevents duplicate path pollution on repeated
@@ -98,6 +101,35 @@ except ImportError:
 
 
 class AgentDaemonBase(ISynapseWorker):
+    """Abstract base class implementing the **Template Method Pattern** for B-OS agent daemons.
+
+    Architecture — Template Method Pattern
+    ----------------------------------------
+    This class provides the invariant daemon lifecycle (register → poll → heartbeat →
+    deregister) while delegating *task-specific logic* to the single extension point
+    ``process_task()``.  Subclasses **must** override ``process_task()`` and must
+    **not** override ``_poll_mcp()`` directly; doing so would break the EU-budget
+    check, pre/post-audit interceptor, and arterial feedback loop.
+
+    Lifecycle::
+
+        run()
+        ├─ register with CapabilityRegistry + SynapseRegistry
+        └─ loop: heartbeat() → _poll_mcp()
+                               └─ accept(env)           ← EU budget gate
+                               └─ interceptor.pre_audit ← rule gate
+                               └─ _execute_task_in_sandbox()
+                                  └─ process_task()     ← *** SUBCLASS HOOK ***
+                               └─ interceptor.post_audit
+                               └─ _report_experience()  ← arterial feedback
+
+    EU Deduction
+    ------------
+    EU is deducted from ``self.current_eu`` **only** when a task completes with
+    ``status == "SUCCESS"`` inside ``_report_experience()``.  Rejected or failed
+    tasks do NOT consume EU.
+    """
+
     def __init__(
         self,
         agent_id: str,
@@ -106,6 +138,20 @@ class AgentDaemonBase(ISynapseWorker):
         heartbeat_interval: float = 10.0,
         poll_interval: float = 2.0,
     ):
+        """Initialise the agent daemon with identity and timing parameters.
+
+        Sets up MCP bridge bindings (with no-op fallbacks when the bridge is
+        unavailable), rule interceptor, and lazy-init slots for workspace manager
+        and syntax auditor.  Does **not** register with any registry — call
+        ``run()`` to start the full daemon lifecycle.
+
+        Args:
+            agent_id: Unique identifier for this agent (e.g. ``"planner-01"``).
+            persona: Human-readable description used in AgentCard registration.
+            capabilities: List of capability strings advertised to the registry.
+            heartbeat_interval: Seconds between heartbeat registry pings (default 10).
+            poll_interval: Seconds between MCP poll cycles (default 2).
+        """
         self.agent_id = agent_id
         self.persona = persona
         self.capabilities = capabilities
@@ -165,7 +211,28 @@ class AgentDaemonBase(ISynapseWorker):
 
     @abc.abstractmethod
     def process_task(self, task_payload: dict[str, Any]) -> dict[str, Any]:
-        pass
+        """**Template-method hook** — subclasses MUST implement task execution here.
+
+        This is the sole extension point in the Template Method Pattern.  The
+        base class calls this method inside a managed sandbox context (workspace
+        isolation, pre/post-audit, EU accounting) so implementations should focus
+        purely on domain logic and MUST NOT call ``_poll_mcp()`` directly.
+
+        Args:
+            task_payload: Envelope payload dict.  Always contains at least:
+                ``_source_msg_id`` (str), ``_caller`` (str), and
+                ``_sandbox_path`` (str) injected by ``_execute_task_in_sandbox``.
+
+        Returns:
+            Result dict.  Must contain a ``"status"`` key (``"SUCCESS"`` or
+            ``"FAILED"``).  May optionally contain a ``"handover"`` key for
+            automatic reply routing.
+
+        Raises:
+            Any exception — propagated through ``_execute_task_in_sandbox`` and
+            caught by ``_poll_mcp``'s outer error handler, which records a
+            ``FAILED`` experience.
+        """
 
     # ── ISynapseWorker contract ─────────────────────────────────────────
     def describe(self) -> "SynapseAgentCard":
@@ -205,6 +272,10 @@ class AgentDaemonBase(ISynapseWorker):
         """
         if Receipt is None:
             return None  # type: ignore[return-value]
+        if envelope.eu_budget is None:
+            raise ValueError("envelope.eu_budget must not be None")
+        if envelope.eu_budget < 0:
+            raise ValueError("eu_budget must be non-negative")
         if envelope.eu_budget > self.current_eu:
             raise ValueError(f"Insufficient EU. Need {envelope.eu_budget}, have {self.current_eu}")
         return Receipt(envelope_id=envelope.id)
@@ -228,7 +299,19 @@ class AgentDaemonBase(ISynapseWorker):
 
     # ────────────────────────────────────────────────────────────────────
 
-    def send_handover(self, target: str, summary: str, content: Any, phase: int = 4):
+    def send_handover(self, target: str, summary: str, content: Any, phase: int = 4) -> Any:
+        """Send a handover message to another agent via the MCP bridge.
+
+        Args:
+            target: Destination agent ID.
+            summary: Short description of the handover payload.
+            content: Arbitrary content to forward.
+            phase: MCP phase number (default 4 — result handover).
+
+        Returns:
+            Whatever the underlying MCP send function returns (implementation-
+            defined; typically None or a message receipt identifier).
+        """
         return self._mcp_send(self.agent_id, target, phase, summary, content)
 
     def _execute_task_in_sandbox(
@@ -294,8 +377,18 @@ class AgentDaemonBase(ISynapseWorker):
                 # manager.merge_to_master(diff.staging_id)
             # 返回成功结果
             return result, (time.time() - start_t) * 1000
+        except OSError as e:
+            _log.error("Sandbox filesystem error — %s: %s", type(e).__name__, e)
+            if diff is not None and hasattr(diff, "staging_id"):
+                manager.cleanup_staging(diff.staging_id)
+            raise
+        except RuntimeError:
+            # Audit failure — already logged at the raise site above
+            if diff is not None and hasattr(diff, "staging_id"):
+                manager.cleanup_staging(diff.staging_id)
+            raise
         except Exception as e:
-            _log.error("%s: %s", type(e).__name__, e)
+            _log.error("Unexpected sandbox execution error — %s: %s", type(e).__name__, e)
             traceback.print_exc()
             if diff is not None and hasattr(diff, "staging_id"):
                 manager.cleanup_staging(diff.staging_id)
@@ -304,16 +397,28 @@ class AgentDaemonBase(ISynapseWorker):
             if sandbox is not None:
                 sandbox.cleanup()
 
-    def _poll_mcp(self):
+    def _poll_mcp(self) -> None:
         """Poll the MCP bridge for incoming message envelopes and dispatch each to sandbox execution.
 
-        Contract:
-        - Retrieves envelopes from the MCP bridge for this agent.
-        - Validates EU budget via accept() — rejects task if budget exceeded.
-        - Runs pre-audit (interceptor) before execution.
-        - Executes task in sandbox, then runs post-audit.
-        - Reports experience (and deducts EU on SUCCESS) via _report_experience().
-        - Acknowledges message after handling regardless of outcome.
+        Called once per ``poll_interval`` seconds by the ``run()`` loop.  Retrieves
+        all pending envelopes for ``self.agent_id`` in a single batch call; each
+        envelope is processed synchronously before the next poll cycle begins.
+
+        Envelope handling pipeline (per message):
+
+        1. **EU budget gate** — ``accept(env)`` rejects the message if the requested
+           EU exceeds ``self.current_eu``; rejection is recorded via
+           ``_handle_task_rejection`` and the message is ACK-ed to prevent redelivery.
+        2. **Pre-audit** — rule interceptor blocks non-compliant actions before
+           execution; same rejection flow as above.
+        3. **Sandbox execution** — ``_execute_task_in_sandbox()`` runs
+           ``process_task()`` in an isolated workspace.
+        4. **Post-audit** — interceptor inspects the result after execution.
+        5. **Handover** — optional auto-reply envelope if result contains
+           ``"handover"`` key.
+        6. **Experience feedback** — ``_report_experience()`` writes outcome to the
+           D-Execution task table; EU is deducted **only** on ``SUCCESS``.
+        7. **ACK** — message is acknowledged regardless of outcome.
         """
         # Try receiving envelopes first
         envelopes = self._mcp_receive_envelopes(target=self.agent_id)
@@ -326,7 +431,7 @@ class AgentDaemonBase(ISynapseWorker):
                 else str(payload)
             )
 
-            _log.info(f"[>] {self.agent_id} received: {summary}")
+            _log.info("[>] %s received: %s", self.agent_id, summary)
             start_exec_time = time.time()
             try:
                 self.current_load += 1
@@ -341,9 +446,7 @@ class AgentDaemonBase(ISynapseWorker):
                     try:
                         self.accept(env)
                     except ValueError as e:
-                        _log.info(f"🚫 [EU Exhausted] Task {msg_id} rejected: {e}")
-                        self._report_experience(msg_id, {"status": "REJECTED", "reason": str(e)}, 0)
-                        self._mcp_ack(msg_id)
+                        self._handle_task_rejection(msg_id, str(e), payload)
                         continue
 
                 # 🛡️ 事前审计 (Pre-Audit)
@@ -351,14 +454,7 @@ class AgentDaemonBase(ISynapseWorker):
                     if not self._interceptor.audit_pre_action(
                         self.agent_id, "process_task", {"summary": summary, "payload": payload}
                     ):
-                        _log.info(f"🚫 [Shield] Task {msg_id} blocked by pre-audit.")
-                        self._report_experience(
-                            msg_id,
-                            {"status": "BLOCKED", "reason": "Pre-Audit Failed"},
-                            0,
-                            payload=payload,
-                        )
-                        self._mcp_ack(msg_id)
+                        self._handle_task_rejection(msg_id, "Pre-Audit Failed", payload)
                         continue
 
                 # 在沙盒中执行任务
@@ -391,9 +487,9 @@ class AgentDaemonBase(ISynapseWorker):
 
                 self._mcp_ack(msg_id)
                 _log.info("Task executed in %.2fs", time.time() - start_exec_time)
-                _log.info(f"[+] Task {msg_id} done ({duration:.1f}ms).")
+                _log.info("[+] Task %s done (%.1fms).", msg_id, duration)
             except Exception as e:
-                _log.info(f"[!] Task {msg_id} error: {e}")
+                _log.info("[!] Task %s error: %s", msg_id, e)
                 self._report_experience(
                     msg_id, {"status": "ERROR", "message": str(e)}, 0, payload=payload
                 )
@@ -401,37 +497,85 @@ class AgentDaemonBase(ISynapseWorker):
             finally:
                 self.current_load = max(0, self.current_load - 1)
 
+    def _handle_task_rejection(
+        self, msg_id: str, reason: str, payload: "dict | None" = None
+    ) -> None:
+        """Log rejection, record experience, and acknowledge the MCP message.
+
+        Centralises the three-step rejection flow shared by the EU-budget gate
+        and the pre-audit interceptor: log the reason, write the REJECTED
+        experience record, then ACK so the message is not redelivered.
+
+        Args:
+            msg_id: MCP message identifier to acknowledge.
+            reason: Human-readable rejection reason; logged and stored in the
+                experience record.
+            payload: Original task payload forwarded to ``_report_experience``
+                for ``real_task_id`` extraction (may be ``None``).
+        """
+        _log.info("🚫 [Rejected] Task %s: %s", msg_id, reason)
+        self._report_experience(
+            msg_id, {"status": "REJECTED", "reason": reason}, 0, payload=payload
+        )
+        self._mcp_ack(msg_id)
+
     def _report_experience(
         self,
         task_id: str,
         result: dict,
         duration: float,
-        payload: dict = None,
+        payload: dict | None = None,
         eu_budget: float = 0.0,
-    ):
+    ) -> None:
         """Sync execution result to D-Execution task table and deduct EU on success.
 
         Contract:
-        - Extracts real task ID from payload content (validated against known formats).
-        - Updates task status in tasks.db (SUCCESS or FAILED).
-        - Deducts eu_budget from self.current_eu ONLY when status == SUCCESS.
+        - Resolves the real business task ID from ``payload`` using a safe
+          dict-first lookup (``payload["task_id"]`` or ``payload["TaskID"]``),
+          falling back to a bounded ``str.find`` scan of ``payload["content"]``.
+          Regex is applied *only* to a pre-extracted candidate token, never to
+          arbitrary-length user content, preventing ReDoS.
+        - Updates task status in ``tasks.db`` (``SUCCESS`` or ``FAILED``).
+        - Deducts ``eu_budget`` from ``self.current_eu`` **only** when
+          ``result["status"] == "SUCCESS"`` and ``eu_budget > 0``.
+
+        Args:
+            task_id: MCP message ID used as fallback when no business ID is found.
+            result: Execution result dict containing at least a ``"status"`` key.
+            duration: Task wall-clock duration in milliseconds (informational).
+            payload: Original task payload for real_task_id extraction (optional).
+            eu_budget: EU to deduct on SUCCESS (default 0.0 — no deduction).
         """
         try:
-            # 优先使用 payload 中明确标注的业务 TaskID
+            # Safe task-ID resolution: prefer explicit dict key → bounded scan → fallback
             real_task_id = task_id
-            if payload and "TaskID:" in payload.get("content", ""):
-                import re
-
-                match = re.search(r"TaskID:\s*(\S+)", payload.get("content", ""))
-                if match:
-                    candidate = match.group(1)
+            if payload:
+                # 1. Direct dict lookup — no regex, no ReDoS risk
+                _candidate = payload.get("task_id") or payload.get("TaskID")
+                if _candidate:
+                    candidate = str(_candidate).strip()
                     if re.match(r'^[a-f0-9\-]{36}$|^VIS-\d+$|^TASK-\d+$', candidate):
                         real_task_id = candidate
                     else:
                         _log.warning(
                             "[AgentDaemon] Suspicious TaskID format in payload: %r", candidate
                         )
-                        real_task_id = task_id  # Fall back to original
+                elif "TaskID:" in payload.get("content", ""):
+                    # 2. Bounded scan: extract a single whitespace-delimited token
+                    #    after "TaskID:" — avoids open-ended regex on user content
+                    content = payload.get("content", "")
+                    idx = content.find("TaskID:")
+                    if idx != -1:
+                        tail = content[idx + 7:].lstrip()
+                        candidate = tail.split()[0] if tail.split() else ""
+                        if candidate and re.match(
+                            r'^[a-f0-9\-]{36}$|^VIS-\d+$|^TASK-\d+$', candidate
+                        ):
+                            real_task_id = candidate
+                        elif candidate:
+                            _log.warning(
+                                "[AgentDaemon] Suspicious TaskID format in payload: %r", candidate
+                            )
 
             db_path = os.path.join(self.root, "organs/D-Execution/data/tasks.db")
             if not os.path.exists(db_path):
@@ -455,12 +599,27 @@ class AgentDaemonBase(ISynapseWorker):
             )
             conn.commit()
             conn.close()
-            _log.info(f"📊 [Arterial] 任务状态已上链: {real_task_id} -> {status}")
+            _log.info("📊 [Arterial] 任务状态已上链: %s -> %s", real_task_id, status)
         except sqlite3.Error as e:
-            _log.info(f"⚠️ [Arterial] 反馈失败: {e}")
+            _log.info("⚠️ [Arterial] 反馈失败: %s", e)
 
     def _get_workspace_manager(self):
-        """获取工作空间管理器实例（懒加载）"""
+        """Return the shared WorkspaceManager instance, creating it lazily on first call.
+
+        Uses a simple lazy-init pattern: the manager is constructed once and
+        stored in ``self._workspace_manager``; subsequent calls return the cached
+        instance without re-importing or re-constructing.
+
+        The ``master_path`` is set to ``BOS_ROOT`` so that sandbox paths are
+        anchored to the repository root regardless of the working directory.
+
+        Returns:
+            WorkspaceManager instance bound to ``self.root`` as the master path.
+
+        Raises:
+            ImportError: If ``workspace_manager`` module cannot be found on
+                ``sys.path`` (populated by ``_ensure_bos_paths()``).
+        """
         if self._workspace_manager is None:
             from pathlib import Path
 
@@ -471,7 +630,26 @@ class AgentDaemonBase(ISynapseWorker):
         return self._workspace_manager
 
     def _get_syntax_auditor(self):
-        """获取语法审计器实例（懒加载）"""
+        """Return the shared SyntaxAuditor instance, loading it lazily via importlib.
+
+        Uses ``importlib.util.spec_from_file_location`` to load
+        ``D-Immunity/organs/syntax_auditor.py`` at its absolute filesystem path,
+        bypassing the normal import system.  This avoids adding the entire
+        D-Immunity tree to ``sys.path`` permanently and keeps the coupling
+        minimal (Article VIII: Anti-Abstraction Gate).
+
+        The loaded module is registered in ``sys.modules["syntax_auditor"]`` so
+        that subsequent imports within the same process resolve to the cached
+        version without re-reading disk.
+
+        Returns:
+            SyntaxAuditor instance for auditing file syntax and naming conventions.
+
+        Raises:
+            ImportError: If the syntax_auditor module cannot be located or loaded
+                (e.g., D-Immunity organ missing).  **Does not silently degrade** —
+                callers should catch ImportError if graceful fallback is required.
+        """
         if self._syntax_auditor is None:
             import importlib.util
             import sys
@@ -490,7 +668,23 @@ class AgentDaemonBase(ISynapseWorker):
             self._syntax_auditor = module.SyntaxAuditor()
         return self._syntax_auditor
 
-    def run(self):
+    def run(self) -> None:
+        """Start the daemon's full lifecycle: register, poll, heartbeat, and deregister.
+
+        Registers this agent with the CapabilityRegistry (mandatory) and
+        SynapseRegistry (optional — graceful degradation on failure).  Then
+        enters the main event loop: sends a heartbeat every
+        ``heartbeat_interval`` seconds and calls ``_poll_mcp()`` every
+        ``poll_interval`` seconds.
+
+        Blocking: runs until ``self._stop_event`` is set or a
+        ``KeyboardInterrupt`` is received.  Always deregisters from both
+        registries in a ``finally`` block regardless of how the loop exits.
+
+        Raises:
+            ImportError: If ``capability_registry`` module is not importable
+                (hard dependency — daemon cannot start without it).
+        """
         from capability_registry import AgentCard as RegistryCard
         from capability_registry import CapabilityRegistry
 
@@ -508,11 +702,11 @@ class AgentDaemonBase(ISynapseWorker):
             from synapse_registry import get_synapse_registry
 
             self._synapse_id = get_synapse_registry().register(self)
-            _log.info(f"[Synapse] {self.agent_id} registered as synapse: {self._synapse_id}")
+            _log.info("[Synapse] %s registered as synapse: %s", self.agent_id, self._synapse_id)
         except (TypeError, ValueError, AttributeError):
             pass  # SynapseRegistry optional - graceful degradation
         self.running = True
-        _log.info(f"[*] {self.agent_id} [{self.instance_id}] is AWAKE.")
+        _log.info("[*] %s [%s] is AWAKE.", self.agent_id, self.instance_id)
 
         last_hb = 0
         try:
