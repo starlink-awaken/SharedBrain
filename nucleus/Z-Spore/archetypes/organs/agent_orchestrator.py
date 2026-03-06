@@ -33,17 +33,17 @@ class IAgentOrchestrator(ABC):
     @abstractmethod
     def decompose_task(self, requirement: str) -> list[dict[str, Any]]:
         """将宏观意图拆解为可执行的原子任务序列"""
-        raise NotImplementedError
+        ...
 
     @abstractmethod
     def assign_worker(self, task_id: str, capabilities: list[str]) -> str:
         """根据任务需求撮合最佳 Worker 实例"""
-        raise NotImplementedError
+        ...
 
     @abstractmethod
     def track_session(self, session_id: str) -> dict[str, Any]:
         """监控多步协作会话的实时进度"""
-        raise NotImplementedError
+        ...
 
 
 class AgentOrchestratorProxy(IAgentOrchestrator):

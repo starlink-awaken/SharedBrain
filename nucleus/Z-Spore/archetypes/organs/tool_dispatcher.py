@@ -32,12 +32,12 @@ class IToolDispatcher(ABC):
     @abstractmethod
     def invoke_tool(self, tool_id: str, action: str, params: dict[str, Any]) -> dict[str, Any]:
         """物理唤起指定突触并返回执行结果"""
-        raise NotImplementedError
+        ...
 
     @abstractmethod
     def audit_invocation(self, call_id: str) -> dict[str, Any]:
         """追溯特定工具调用的能量消耗与审计日志"""
-        raise NotImplementedError
+        ...
 
 
 class ToolDispatcherProxy(IToolDispatcher):

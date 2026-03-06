@@ -40,12 +40,12 @@ except ImportError:
         @abstractmethod
         def resolve_uri(self, uri: str) -> str | None:
             """将 bos:// 格式的逻辑地址解析为物理 Instance ID 或端点 URL"""
-            raise NotImplementedError
+            ...
 
         @abstractmethod
         def register_route(self, pattern: str, target_id: str) -> bool:
             """动态绑定语义通配符与物理节点"""
-            raise NotImplementedError
+            ...
 
 
 class URIRouterProxy(IURIRouter):

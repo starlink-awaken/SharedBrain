@@ -32,12 +32,12 @@ class IExecutionCoordinator(ABC):
     @abstractmethod
     def coordinate_phase(self, phase: int, context: dict[str, Any]) -> bool:
         """确保所有参与节点在指定阶段（如 Scaffolding）达成同步"""
-        raise NotImplementedError
+        ...
 
     @abstractmethod
     def rollback_execution(self, flow_id: str) -> bool:
         """当执行链条发生 Panic 时执行物理回滚"""
-        raise NotImplementedError
+        ...
 
 
 class ExecutionCoordinatorProxy(IExecutionCoordinator):
