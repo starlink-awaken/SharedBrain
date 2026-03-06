@@ -29,7 +29,9 @@ import hashlib
 import hmac
 import logging
 import os
+import secrets as _secrets
 import sqlite3
+import threading
 import time
 import uuid
 from typing import TypedDict
@@ -40,23 +42,71 @@ __all__ = ["MemoryGateway"]
 
 
 class TokenSession(TypedDict):
-    """Type-safe representation of an active memory token session."""
+    """Type-safe snapshot of an active memory-access token.
 
-    worker_id: str
-    role: str
-    expiry: float
-    db_path: str
+    All fields are populated atomically inside :meth:`MemoryGateway._generate_token`
+    and are considered immutable after creation.
+    """
+
+    worker_id: str   # Unique identifier of the requesting worker agent
+    role: str        # Normalised role name that maps to a memory partition (DB file)
+    expiry: float    # Unix timestamp (seconds) after which the token is no longer valid
+    db_path: str     # Absolute filesystem path to the backing SQLite database
+    hmac_sig: str    # HMAC-SHA256 hex-digest of ``token_id:worker_id``; used to
+                     # prevent token forgery during :meth:`MemoryGateway._verify_token`
 
 
 class MemoryGateway:
+    """Holographic Memory Gateway — cryptographic URI mediator for B-OS memory access.
+
+    This gateway is the **only** component that knows the raw filesystem paths to
+    memory partitions.  Every other system (workers, orchestrators, MCP clients)
+    interacts exclusively through opaque ``bos://memory/<role>`` URIs and
+    short-lived access tokens.
+
+    Token Lifecycle
+    ---------------
+    1. **Creation** — :meth:`issue_access_pass` calls :meth:`_generate_token`,
+       which mints a UUID token, signs it with HMAC-SHA256, stores the session in
+       :attr:`active_tokens`, and returns ``(uri, token)`` to the caller.
+    2. **Validation** — :meth:`_verify_token` checks three things in order:
+
+       * The token exists in :attr:`active_tokens` (not forged / already revoked).
+       * The stored HMAC signature matches a fresh computation over
+         ``token_id:worker_id`` using the instance secret key (integrity check).
+       * The session has not expired (``expiry > time.time()``).
+
+       Expired sessions are evicted lazily on their first failed validation.
+    3. **Expiry / Revocation** — Tokens expire automatically after
+       :attr:`DEFAULT_TOKEN_EXPIRY` seconds (default 3 600 s / 1 hour).
+       Call :meth:`revoke_token` to invalidate a token eagerly.
+
+    HMAC Signing
+    ------------
+    A per-instance secret key (32 random hex bytes, generated via
+    :func:`secrets.token_hex`) is created in :meth:`__init__`.  The secret never
+    leaves the process; it is **not** read from environment variables, so every
+    restart produces a fresh key and invalidates all previously issued tokens
+    (correct behaviour for a transient in-process registry).
+
+    Thread Safety
+    -------------
+    All reads and writes to :attr:`active_tokens` are protected by
+    :attr:`_tokens_lock` (a :class:`threading.RLock`), making the gateway safe
+    for concurrent use across multiple worker threads.
+    """
+
     DEFAULT_TOKEN_EXPIRY: int = 3600  # seconds
 
-    def __init__(self):
-        self.secret_key = os.environ.get("BOS_MEMORY_SECRET", "dev_secret_key_123").encode()
+    def __init__(self) -> None:
+        # Per-instance secret; intentionally NOT read from env so every process
+        # restart invalidates all previously issued tokens.
+        self._secret_key: bytes = _secrets.token_hex(32).encode()
         self.base_dir = os.path.expanduser("~/.bos-mcp/memories")
         os.makedirs(self.base_dir, exist_ok=True)
 
-        # Token registry: token -> TokenSession
+        self._tokens_lock = threading.RLock()
+        # Token registry: token -> TokenSession  (guarded by _tokens_lock)
         self.active_tokens: dict[str, TokenSession] = {}
 
     @staticmethod
@@ -80,42 +130,88 @@ class MemoryGateway:
             )
         return normalized
 
-    def _generate_token(self, worker_id: str, role: str) -> str:
-        """Generates a time-bound HMAC token for memory access."""
-        safe_role = self._validate_role_name(role)
-        payload = f"{worker_id}:{safe_role}:{time.time()}"
-        signature = hmac.new(self.secret_key, payload.encode(), hashlib.sha256).hexdigest()
-        token = f"{payload}:{signature}"
+    def _sign_token(self, token_id: str, worker_id: str) -> str:
+        """Return HMAC-SHA256 hex-digest of ``token_id:worker_id``.
 
-        self.active_tokens[token] = TokenSession(
-            worker_id=worker_id,
-            role=safe_role,
-            expiry=time.time() + self.DEFAULT_TOKEN_EXPIRY,
-            db_path=os.path.join(self.base_dir, f"{safe_role}.db"),
-        )
+        Used both when minting a token (stored in :class:`TokenSession`) and when
+        verifying it (compared via :func:`hmac.compare_digest` to prevent
+        timing-based attacks).
+
+        Args:
+            token_id:  The UUID hex string that identifies the token.
+            worker_id: The worker that was issued the token.
+
+        Returns:
+            64-character lowercase hex string (256-bit HMAC digest).
+        """
+        msg = f"{token_id}:{worker_id}".encode()
+        return hmac.new(self._secret_key, msg, hashlib.sha256).hexdigest()
+
+    def _generate_token(self, worker_id: str, role: str) -> str:
+        """Mint and register a new time-bound access token.
+
+        The token is a random UUID hex string.  Its HMAC-SHA256 signature is
+        stored alongside the session so that :meth:`_verify_token` can detect
+        any tampering without a round-trip to an external authority.
+
+        Args:
+            worker_id: Unique identifier of the requesting worker.
+            role:      Already-validated (normalised) role name.
+
+        Returns:
+            Opaque token string to be passed back to the caller.
+        """
+        safe_role = self._validate_role_name(role)
+        token_id = uuid.uuid4().hex
+        sig = self._sign_token(token_id, worker_id)
+        token = f"{token_id}.{sig}"
+
+        with self._tokens_lock:
+            self.active_tokens[token] = TokenSession(
+                worker_id=worker_id,
+                role=safe_role,
+                expiry=time.time() + self.DEFAULT_TOKEN_EXPIRY,
+                db_path=os.path.join(self.base_dir, f"{safe_role}.db"),
+                hmac_sig=sig,
+            )
         return token
 
     def issue_access_pass(self, worker_id: str, role: str) -> tuple[str, str]:
-        """
-        Called by Orchestrator before spawning a Worker.
+        """Mint a cryptographic access pass for a worker.
+
+        Called by the Orchestrator **before** spawning a Worker.  The returned
+        ``(uri, token)`` pair is the only information the Worker needs; the raw
+        SQLite database path is never exposed outside this class.
 
         Args:
             worker_id: Unique identifier of the worker requesting access.
             role: Role name that determines which memory partition is accessed.
 
         Returns:
-            Tuple of ``(uri, token)`` where the Worker only ever sees these two
-            values — the raw DB path is never exposed.
+            Tuple of ``(uri, token)``:
+
+            * ``uri`` — opaque ``bos://memory/<role>`` address the Worker should
+              pass to :meth:`read_memory` / :meth:`write_memory`.
+            * ``token`` — HMAC-signed access token valid for
+              :attr:`DEFAULT_TOKEN_EXPIRY` seconds.
 
         Raises:
             ValueError: If *role* contains illegal characters.
+
+        Examples:
+            >>> gw = MemoryGateway()
+            >>> uri, token = gw.issue_access_pass("worker-42", "researcher")
+            >>> uri
+            'bos://memory/researcher'
+            >>> isinstance(token, str) and len(token) > 0
+            True
         """
         safe_role = self._validate_role_name(role)
         token = self._generate_token(worker_id, safe_role)
         uri = f"bos://memory/{safe_role}"
 
-        # Ensure the backing DB exists physically for this role
-        db_path = self.active_tokens[token]["db_path"]
+        with self._tokens_lock:
+            db_path = self.active_tokens[token]["db_path"]
         if not os.path.exists(db_path):
             self._init_db(db_path)
 
@@ -123,15 +219,53 @@ class MemoryGateway:
         return uri, token
 
     def _verify_token(self, token: str) -> TokenSession:
-        if token not in self.active_tokens:
-            raise PermissionError("Invalid or forged memory token.")
+        """Validate an access token and return its session data.
 
-        session = self.active_tokens[token]
-        if time.time() > session["expiry"]:
-            del self.active_tokens[token]
-            raise PermissionError("Memory token expired.")
+        Performs three checks (all must pass):
 
-        return session
+        1. **Existence** — the token is present in :attr:`active_tokens`.
+        2. **Integrity** — the stored HMAC signature matches a freshly computed
+           digest over ``token_id:worker_id`` using :meth:`_sign_token`.
+        3. **Expiry** — ``session["expiry"] > time.time()``.
+
+        Expired tokens are evicted from :attr:`active_tokens` on first detection.
+
+        Args:
+            token: Opaque token string previously returned by
+                :meth:`issue_access_pass`.
+
+        Returns:
+            :class:`TokenSession` dict for the validated token.
+
+        Raises:
+            PermissionError: If the token is absent, forged, or expired.
+
+        Examples:
+            >>> gw = MemoryGateway()
+            >>> _, token = gw.issue_access_pass("worker-1", "analyst")
+            >>> session = gw._verify_token(token)
+            >>> session["worker_id"]
+            'worker-1'
+            >>> session["role"]
+            'analyst'
+        """
+        with self._tokens_lock:
+            if token not in self.active_tokens:
+                raise PermissionError("Invalid or forged memory token.")
+
+            session = self.active_tokens[token]
+
+            # Re-derive the expected HMAC and compare in constant time
+            token_id = token.split(".")[0]
+            expected_sig = self._sign_token(token_id, session["worker_id"])
+            if not hmac.compare_digest(session["hmac_sig"], expected_sig):
+                raise PermissionError("Memory token HMAC verification failed.")
+
+            if time.time() > session["expiry"]:
+                del self.active_tokens[token]
+                raise PermissionError("Memory token expired.")
+
+            return session
 
     def _init_db(self, path: str) -> None:
         with sqlite3.connect(path) as conn:
