@@ -47,7 +47,7 @@ def fix_file(path):
                 next_class_m = re.match(r'^class (\w+)', lines[j])
                 if next_class_m and next_class_m.group(1) == class_name:
                     # Check if body is just empty / only a docstring opener
-                    non_empty = [l for l in body_lines if l.strip() and l.strip() not in ('"""', "'''", '"""', "'''")]
+                    non_empty = [line for line in body_lines if line.strip() and line.strip() not in ('"""', "'''", '"""', "'''")]
                     if not non_empty:
                         # Stub detected - skip it, jump to real class
                         changed = True
@@ -104,7 +104,7 @@ if __name__ == '__main__':
                             if j < len(lines):
                                 next_m = re.match(r'^class (\w+)', lines[j])
                                 if next_m and next_m.group(1) == class_name:
-                                    non_empty = [l for l in body_lines if l.strip() and l.strip() not in ('"""', "'''")]
+                                    non_empty = [line for line in body_lines if line.strip() and line.strip() not in ('"""', "'''")]
                                     if not non_empty:
                                         fixed.append((p, idx + 1, class_name))
                                         break

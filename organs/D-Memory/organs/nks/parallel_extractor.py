@@ -274,7 +274,7 @@ def _extract_file_worker(
 
         return file_path, entities_dicts, relations_dicts, None
 
-    except (OSError, TypeError, ValueError, RuntimeError) as e:
+    except RuntimeError as e:
         error_msg = f"{type(e).__name__}: {str(e)}"
         return file_path, [], [], error_msg
 

@@ -16,7 +16,7 @@ def fix_imports(filepath: Path) -> int:
     in_imports = False
     in_docstring = False
 
-    for i, line in enumerate(lines):
+    for _i, line in enumerate(lines):
         # Track docstrings
         if '"""' in line or "'''" in line:
             if in_docstring:

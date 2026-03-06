@@ -335,7 +335,7 @@ def run_fix(args):
         return
 
     _log.info("发现 {len(to_fix)} 个需要修复的项目:")
-    for rec in to_fix:
+    for _rec in to_fix:
         _log.info("  - {rec['declaration_name']}: {rec['action']} ({rec['diff_type']})")
 
     if not auto_confirm and not dry_run:
@@ -604,7 +604,7 @@ def fix_type_a(rec: dict) -> bool:
         # 返回 True 表示处理完成（注意：这只是建议记录，实际文档更新需要人工或更复杂的自动化）
         return True
 
-    except (TypeError, ValueError, AttributeError, RuntimeError, OSError) as e:
+    except (TypeError, ValueError, AttributeError, RuntimeError, OSError):
         _log.info("  ❌ 修复失败: {e}")
         return False
 
@@ -674,7 +674,7 @@ def fix_type_c(rec: dict) -> bool:
 
         return True
 
-    except (TypeError, ValueError, AttributeError, RuntimeError, OSError) as e:
+    except (TypeError, ValueError, AttributeError, RuntimeError, OSError):
         _log.info("  ❌ 修正失败: {e}")
         return False
 

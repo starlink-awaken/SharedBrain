@@ -506,7 +506,7 @@ class CounterfactualTestOperation(ICognitiveOperation):
         # Collect all unique failure modes across scenarios
         failure_mode_map = {}
 
-        for scenario_id, evaluation in scenario_evaluations.items():
+        for _scenario_id, evaluation in scenario_evaluations.items():
             scenario_name = evaluation["scenario_name"]
             for failure_mode in evaluation["failure_modes"]:
                 # Use failure mode as key to deduplicate

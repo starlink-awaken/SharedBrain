@@ -454,7 +454,7 @@ class APIGateway:
             return APIResponse.ok(result, message="Handshake verified")
         except ValueError as e:
             return APIResponse.error(str(e), status_code=401, code="auth_failed")
-        except (TypeError, ValueError, AttributeError, RuntimeError) as e:
+        except (TypeError, AttributeError, RuntimeError) as e:
             _log.exception("soul_handshake handler error: %s", e)
             return APIResponse.error(str(e), status_code=500)
 

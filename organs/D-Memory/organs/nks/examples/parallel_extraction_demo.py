@@ -140,7 +140,7 @@ def main():
             etype = entity.properties.get("type", "unknown")
             entity_types[etype] = entity_types.get(etype, 0) + 1
 
-        for etype, _count in sorted(entity_types.items()):
+        for _etype, _count in sorted(entity_types.items()):
             _log.info("   - {etype}: {count}")
 
         # Show a sample entity
