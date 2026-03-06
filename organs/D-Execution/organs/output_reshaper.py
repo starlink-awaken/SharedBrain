@@ -22,11 +22,11 @@ Tags:
 # output_reshaper.py — thin shim, re-exports full core API + backward-compat Reshaper
 _log = logging.getLogger(__name__)
 _BOS_ROOT = Path(__file__).parent.parent.parent.parent
-_core_file = _BOS_ROOT / "nucleus" / "Z-Microkernel" / "core" / "output_reshaper.py"
+_core_file = _BOS_ROOT / "nucleus" / "Z-Microkernel" / "utilities" / "output_reshaper.py"
 
 
 _BOS_ROOT = Path(__file__).parent.parent.parent.parent
-_core_file = _BOS_ROOT / "nucleus" / "Z-Microkernel" / "core" / "output_reshaper.py"
+_core_file = _BOS_ROOT / "nucleus" / "Z-Microkernel" / "utilities" / "output_reshaper.py"
 
 # Load core module under unique key to bypass stale sys.modules cache
 _CORE_KEY = "_output_reshaper_core"

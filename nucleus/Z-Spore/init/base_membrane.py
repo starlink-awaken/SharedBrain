@@ -573,7 +573,18 @@ class BaseMembrane(IOrgan):
                 "reason": f"Dynamic metabolic tax for {self.organ_name}",
             }
 
-            Coordinator.call(uri, params)
+            import asyncio
+            import inspect
+            result = Coordinator.call(uri, params)
+            if inspect.iscoroutine(result):
+                try:
+                    loop = asyncio.get_event_loop()
+                    if loop.is_running():
+                        loop.create_task(result)
+                    else:
+                        loop.run_until_complete(result)
+                except Exception:
+                    result.close()
 
         except Exception:
             # 能量上报失败不应中断主业务流程，仅做记录
