@@ -12,10 +12,10 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: 系统监控与蜂群管理指令' (Protocol in workflow.md)
 
 ## Phase 3: 任务意图与记忆检索指令 (Tasks & Memory)
-- [ ] Task: 实现 `bos task submit <file|intent>`：接驳任务网关，支持从本地文件读取意图，包含交互式的确认和 Spinner。
-- [ ] Task: 实现 `bos task ls` 与 `bos task status <id>`：格式化输出当前活动任务及其处于 Symphony Protocol 的哪个阶段。
-- [ ] Task: 实现 `bos memory query <entity>`：向事实图谱发送查询，将图谱三元组解析并格式化为易读的层级文本。
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: 任务意图与记忆检索指令' (Protocol in workflow.md)
+- [~] Task: 实现 `bos task submit <file|intent>`：接驳任务网关，支持从本地文件读取意图，包含交互式的确认和 Spinner。
+- [x] Task: 实现 `bos task ls` 与 `bos task status <id>`：格式化输出当前活动任务及其处于 Symphony Protocol 的哪个阶段。
+- [x] Task: 实现 `bos memory query <entity>`：向事实图谱发送查询，将图谱三元组解析并格式化为易读的层级文本。
+- [x] Task: Conductor - User Manual Verification 'Phase 3: 任务意图与记忆检索指令' (Protocol in workflow.md)
 
 ## Phase 4: 全屏监控大屏与健壮性验收 (TUI Dashboard & Testing)
 - [ ] Task: （可选/进阶）利用 `textual` 编写 `bos dashboard` 子命令，提供实时刷新的综合全息大屏。

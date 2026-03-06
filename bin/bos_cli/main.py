@@ -128,6 +128,142 @@ def handle_swarm_nodes(args):
     except Exception as e:
         print_error(str(e))
 
+
+def handle_task_submit(args):
+    import yaml
+    from rich.prompt import Confirm
+    from rich.spinner import Spinner
+    from rich.live import Live
+    import time
+    
+    intent_data = {}
+    if args.file:
+        try:
+            with open(args.file, "r") as f:
+                intent_data = yaml.safe_load(f)
+        except Exception as e:
+            print_error(f"Failed to read intent file: {e}")
+            return
+    elif args.intent:
+        intent_data = {"goal": args.intent}
+    else:
+        print_error("You must provide either --file or --intent")
+        return
+        
+    console.print(f"📄 [bold cyan]Intent Payload:[/bold cyan]\n{yaml.dump(intent_data, default_flow_style=False)}")
+    
+    if not Confirm.ask("Do you want to submit this intent to the Swarm?"):
+        print_warning("Aborted.")
+        return
+        
+    with Live(Spinner("dots", text="Submitting intent to Z-Microkernel..."), transient=True) as live:
+        try:
+            result = bos_call("bos://execution/intent/digest", intent_data)
+            time.sleep(0.5) # UX delay
+        except Exception as e:
+            live.stop()
+            print_error(str(e))
+            return
+            
+    if result.get("status") == "success":
+        print_success(f"Intent accepted! Task ID: {result.get('data', {}).get('task_id', 'unknown')}")
+    else:
+        print_error(result.get("message", "Unknown error occurred"))
+
+def handle_task_list(args):
+    try:
+        # Assuming there is a list endpoint or we route through D-Execution
+        result = bos_call("bos://execution/task/list")
+        if result.get("status") == "success":
+            tasks = result.get("data", [])
+            if not tasks:
+                print_info("No active or recent tasks found.")
+                return
+            
+            table = create_table("B-OS Swarm Tasks", ["Task ID", "Status", "Phase", "Progress"])
+            for t in tasks:
+                status = t.get("status", "UNKNOWN")
+                status_fmt = f"[green]{status}[/]" if status == "COMPLETED" else f"[yellow]{status}[/]"
+                table.add_row(
+                    t.get("task_id", "N/A"),
+                    status_fmt,
+                    t.get("phase", "N/A"),
+                    f"{t.get('progress', 0)}%"
+                )
+            console.print(table)
+        else:
+            print_error(result.get("message", "Failed to list tasks"))
+    except Exception as e:
+        print_error(str(e))
+
+def handle_task_status(args):
+    try:
+        result = bos_call("bos://execution/task/status", {"task_id": args.task_id})
+        if result.get("status") == "success":
+            data = result.get("data", {})
+            console.rule(f"[bold magenta]Task Status: {args.task_id}")
+            console.print(f"**Intent**: {data.get('intent', 'N/A')}")
+            console.print(f"**Phase**: {data.get('phase', 'N/A')}")
+            console.print(f"**Worker**: {data.get('assigned_worker', 'Unassigned')}")
+            
+            # Simple progress bar
+            progress = data.get("progress", 0)
+            bar_len = 40
+            filled = int(bar_len * progress / 100)
+            bar = "█" * filled + "░" * (bar_len - filled)
+            console.print(f"**Progress**: [{bar}] {progress}%")
+            
+            if data.get("error"):
+                console.print(f"[red]**Error**:[/] {data.get('error')}")
+        else:
+            print_error(result.get("message", "Failed to get task status"))
+    except Exception as e:
+        print_error(str(e))
+
+
+def handle_memory_query(args):
+    try:
+        from rich.tree import Tree
+        
+        # Use our FactGraph API
+        # By default we can call a BOS URI bos://memory/fact_graph/query
+        payload = {"entity": args.entity, "depth": args.depth}
+        result = bos_call("bos://memory/fact_graph/query", payload)
+        
+        if result.get("status") == "success":
+            data = result.get("data", {})
+            nodes = data.get("nodes", [])
+            edges = data.get("edges", [])
+            
+            if not nodes and not edges:
+                print_info(f"No memories found for entity: {args.entity}")
+                return
+                
+            console.rule(f"[bold cyan]FactGraph Subgraph: {args.entity}")
+            
+            # Build a simple tree for visualization
+            tree = Tree(f"🧠 [bold yellow]{args.entity}[/]")
+            
+            # This is a naive rendering: target just nodes connected directly
+            added = set()
+            for edge in edges:
+                source = edge.get("source")
+                target = edge.get("target")
+                relation = edge.get("relation")
+                
+                if source == args.entity and target not in added:
+                    tree.add(f"[cyan]{relation}[/] -> [green]{target}[/]")
+                    added.add(target)
+                elif target == args.entity and source not in added:
+                    tree.add(f"[cyan]<- {relation}[/] [green]{source}[/]")
+                    added.add(source)
+                    
+            console.print(tree)
+        else:
+            print_error(result.get("message", "Failed to query FactGraph"))
+    except Exception as e:
+        print_error(str(e))
+
 def main():
     parser = argparse.ArgumentParser(description="SharedBrain B-OS Command Line Interface", formatter_class=argparse.RawTextHelpFormatter)
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -147,12 +283,45 @@ def main():
     swarm_subparsers.add_parser("radar", help="Show active workers and EU usage (Local)")
     swarm_subparsers.add_parser("nodes", help="List discovered P2P nodes (Global)")
 
+
+    # tasks
+    task_parser = subparsers.add_parser("task", help="Manage Swarm intents and tasks")
+    task_subparsers = task_parser.add_subparsers(dest="task_cmd", required=True)
+    
+    task_submit = task_subparsers.add_parser("submit", help="Submit a new intent")
+    task_submit.add_argument("--file", "-f", help="Path to YAML/JSON intent file")
+    task_submit.add_argument("--intent", "-i", help="Direct text intent")
+    
+    task_subparsers.add_parser("list", help="List all tasks")
+    
+    task_status = task_subparsers.add_parser("status", help="Get specific task status")
+    task_status.add_argument("task_id", help="Task ID")
+
+
+    # memory
+    memory_parser = subparsers.add_parser("memory", help="Query the global FactGraph and memory stores")
+    memory_subparsers = memory_parser.add_subparsers(dest="memory_cmd", required=True)
+    
+    memory_query = memory_subparsers.add_parser("query", help="Query the FactGraph for an entity")
+    memory_query.add_argument("entity", help="The central entity to query")
+    memory_query.add_argument("--depth", type=int, default=1, help="Search depth (default 1)")
+
     args = parser.parse_args()
 
     if args.command == "status":
         handle_status(args)
     elif args.command == "call":
         handle_call(args)
+    elif args.command == "task":
+        if args.task_cmd == "submit":
+            handle_task_submit(args)
+        elif args.task_cmd == "list":
+            handle_task_list(args)
+        elif args.task_cmd == "status":
+            handle_task_status(args)
+    elif args.command == "memory":
+        if args.memory_cmd == "query":
+            handle_memory_query(args)
     elif args.command == "swarm":
         if args.swarm_cmd == "radar":
             handle_swarm_radar(args)
