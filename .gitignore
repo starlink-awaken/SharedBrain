@@ -142,3 +142,4 @@ conductor/tracks/
 # Process ID files
 bos_daemon.pid
 workers.pid
+nucleus/Z-Spore/archetypes/history/archetype_vis_*.json
