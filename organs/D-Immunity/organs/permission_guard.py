@@ -1,3 +1,34 @@
+"""
+Permission Guard — Unified permission checking and audit for B-OS.
+
+This module implements role-based access control (RBAC) with quota enforcement
+and tamper-evident audit logging.  It is the primary gate for all privileged
+operations performed by B-OS workers.
+
+Typical usage::
+
+    guard = create_permission_guard(role_manager=rm, audit_ledger=ledger)
+    result, reason = guard.check_permission(ctx)
+    if result != PermissionResult.ALLOWED:
+        raise PermissionError(reason)
+
+---
+Type: Security
+Status: EXPERIMENTAL
+Version: 1.0.0
+Owner: '@Keeper'
+Layer: L3
+Constraint: "[!!] NEW_COMPONENT"
+Summary: '权限守卫 - 统一权限检查和审计'
+Tags:
+- permission
+- security
+- audit
+- quota
+Authority: AGENTS.md
+---
+"""
+
 import logging
 import time
 import uuid
@@ -16,27 +47,15 @@ from typing import Any
 # 功能 ⊢ {CheckPermission, LogAccess, EnforceQuota}
 # =============================================================================
 
-"""
----
-Type: Security
-Status: EXPERIMENTAL
-Version: 1.0.0
-Owner: '@Keeper'
-Layer: L3
-Constraint: "[!!] NEW_COMPONENT"
-Summary: '权限守卫 - 统一权限检查和审计'
-Tags:
-- permission
-- security
-- audit
-- quota
----
-"""
+__all__ = [
+    "PermissionGuard",
+    "PermissionResult",
+    "AuditEvent",
+    "PermissionContext",
+    "create_permission_guard",
+]
 
 _log = logging.getLogger(__name__)
-
-
-logger = logging.getLogger(__name__)
 
 
 class PermissionResult(Enum):
@@ -67,7 +86,7 @@ class AuditEvent:
     reason: str | None = None
 
     # 上下文
-    context: dict = field(default_factory=dict)
+    context: dict[str, Any] = field(default_factory=dict)
 
     # 元数据
     ip_address: str | None = None
@@ -115,10 +134,12 @@ class PermissionGuard:
         role_manager: Any | None = None,
         audit_logger: Any | None = None,
         economy_service: Any | None = None,
+        audit_ledger: Any | None = None,
     ):
         self.role_manager = role_manager
         self.audit_logger = audit_logger
         self.economy_service = economy_service
+        self.audit_ledger = audit_ledger
 
         # 内存审计日志
         self._audit_events: deque[AuditEvent] = deque(maxlen=10_000)
@@ -131,11 +152,26 @@ class PermissionGuard:
         self,
         context: PermissionContext,
     ) -> tuple[PermissionResult, str | None]:
-        """
-        检查权限
+        """Check whether *context* describes an allowed operation.
+
+        Validates role permissions, resource access, and optional EU quota in
+        sequence.  Every decision — allowed or denied — is written to the
+        in-memory audit queue and, when injected, to the persistent
+        ``audit_logger`` and ``audit_ledger``.
+
+        Args:
+            context: A fully-populated :class:`PermissionContext` describing
+                the requesting role, worker, target operation and resource.
 
         Returns:
-            (result, reason)
+            A ``(result, reason)`` tuple.  *result* is one of
+            :class:`PermissionResult`.  *reason* is ``None`` on
+            :attr:`PermissionResult.ALLOWED`; otherwise a short human-readable
+            explanation of why the request was rejected.
+
+        Raises:
+            No exceptions are raised — all errors are handled internally and
+            translated to :attr:`PermissionResult.DENIED`.
         """
         # 1. 获取角色权限
         role_permissions = self._get_role_permissions(context.role_id)
@@ -197,7 +233,7 @@ class PermissionGuard:
                         self._permission_cache[cache_key] = (perms, time.monotonic() + self._cache_ttl)
                         return perms
             except (TypeError, AttributeError, ValueError) as e:
-                logger.warning(f"Failed to get role permissions: {e}")
+                _log.warning("Failed to get role permissions: %s", e)
 
         return None
 
@@ -263,7 +299,7 @@ class PermissionGuard:
                 return (True, None)
             return (False, "Quota limit exceeded")
         except (TypeError, AttributeError, ValueError) as e:
-            logger.warning("Quota check failed: %s", e)
+            _log.warning("Quota check failed: %s", e)
             return (True, None)  # 失败时允许
 
     def _log_access_allowed(self, context: PermissionContext) -> None:

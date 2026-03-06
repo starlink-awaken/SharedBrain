@@ -35,6 +35,9 @@ Constraint: "[!!] IMMUNITY_AUDIT_HOOK"
 # 职责: 执行《免疫层沙盒防线与异常调度协议 v1.0》的底层拦截与惩罚机制。
 
 _log = logging.getLogger(__name__)
+
+__all__ = ["ImmunityGuard", "THREAT_RESPONSES", "SACRED_PATHS", "WHITELIST"]
+
 if "BOS_ROOT" in os.environ:
     pass
 
@@ -43,10 +46,6 @@ if "BOS_ROOT" in os.environ:
     sys.path.insert(0, os.environ["BOS_ROOT"])
 else:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../")))
-
-_log = logging.getLogger(__name__)
-
-logger = logging.getLogger(__name__)
 
 # 必须继承基础物理沙盒膜
 try:
@@ -198,7 +197,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                     (str(e),),
                     threat_level=3,
                 )
-            except Exception:
+            except (sqlite3.Error, OSError, RuntimeError, AttributeError):
                 pass  # log_threat itself must not mask the fail-closed return
             return False
 
@@ -292,11 +291,44 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             """安全日志记录辅助函数 - 数据库不可用时静默跳过（审计钩子不能崩溃进程）"""
             try:
                 self.log_threat(ag, ev, ar, threat_level=tl)
-            except Exception:
+            except (sqlite3.Error, OSError, RuntimeError, AttributeError):
                 pass  # 数据库不可用（如测试清理后）时静默忽略
 
         def immunity_audit_hook(event: str, args: tuple[Any, ...]) -> None:
-            """B-OS 免疫层审计钩子"""
+            """B-OS 免疫层审计钩子 — sys.addaudithook 回调，全局不可移除。
+
+            Security contract
+            -----------------
+            This function is registered via :func:`sys.addaudithook` and is
+            therefore **permanent for the lifetime of the interpreter**.  It
+            must never raise an unhandled exception, never block indefinitely,
+            and never import heavyweight modules at call time — doing so would
+            crash or freeze any Python process running under B-OS.
+
+            Threat-level mapping
+            ~~~~~~~~~~~~~~~~~~~~
+            * **TL5 (KILL)**: ``subprocess.Popen``, ``os.system``, ``os.exec*``
+              — raises :exc:`PermissionError` immediately after logging.
+            * **TL4 (BLOCK)**: ``socket.connect`` when ``BOS_NETWORK_ALLOWED``
+              is unset — raises :exc:`PermissionError`.
+            * **TL3 (WARN)**: writes to SACRED paths without a valid repair
+              token — raises :exc:`PermissionError`.
+            * **TL2 (LOG)**: dynamic ``compile`` events — logged only.
+            * **TL1 (LOG)**: sensitive module imports (``subprocess``,
+              ``ctypes``, ``os``) — logged only.
+
+            Whitelist
+            ~~~~~~~~~
+            Agents listed in :data:`WHITELIST` may perform specific high-risk
+            events without penalty.  The whitelist is keyed on the value of the
+            ``BOS_AGENT_ID`` environment variable.
+
+            Args:
+                event: The audit event name emitted by the CPython runtime
+                    (e.g. ``"subprocess.Popen"``, ``"open"``, ``"import"``).
+                args: Event-specific argument tuple as documented in
+                    :mod:`sys` audit events reference.
+            """
             agent_id = os.environ.get("BOS_AGENT_ID", "UNKNOWN")
 
             # TL5: 致命系统调用 (subprocess, os.system, exec)
@@ -388,7 +420,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             ).fetchone()
             return row[0] if row else 0
 
-    def _apply_dynamic_strategy(self, agent_id: str, last_event: str, last_args: Any):
+    def _apply_dynamic_strategy(self, agent_id: str, last_event: str, last_args: Any) -> None:
         """根据违规频次执行动态惩罚策略"""
         count = self._get_agent_violation_count(agent_id, self._violation_window_s)
 
@@ -401,7 +433,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             # 策略 A: 阻断与冻结
             self._freeze_agent(agent_id, reason=f"High violation frequency: {count} events in 5m")
 
-    def _freeze_agent(self, agent_id: str, duration: int = 600, reason: str = ""):
+    def _freeze_agent(self, agent_id: str, duration: int = 600, reason: str = "") -> None:
         """冻结 Agent 的执行权限"""
         frozen_file = os.path.abspath(
             os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Immunity/data/frozen_agents.db")
@@ -410,7 +442,13 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         os.makedirs(os.path.dirname(frozen_file), exist_ok=True)
 
         # 使用持久化提供者记录冻结状态
-        from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+        try:
+            from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+        except ImportError:
+            _log.warning(
+                "[ImmunityGuard] PersistenceProvider unavailable, freeze state is ephemeral"
+            )
+            return  # Fail gracefully — agent remains unfrozen rather than crashing
 
         schema = "CREATE TABLE IF NOT EXISTS frozen_agents (agent_id TEXT PRIMARY KEY, expires_at REAL, reason TEXT)"
         PersistenceProvider.initialize_db(frozen_file, schema)
@@ -423,7 +461,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             )
         _log.info("❄️ [Immunity] Agent {agent_id} has been FROZEN for {duration}s. Reason: {reason}")
 
-    def _trigger_auto_heal(self, agent_id: str, event: str, args: Any):
+    def _trigger_auto_heal(self, agent_id: str, event: str, args: Any) -> None:
         """触发 D-Genesis 的自愈演化回路"""
         _log.info(
             f"🧬 [Immunity] High-frequency violations detected for {agent_id}. Triggering Auto-Evolution loop..."
@@ -487,9 +525,9 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 action_taken=action,
             )
         except ImportError as e:
-            logger.debug(f"AlertManager 集成不可用：{e}")
+            _log.debug("AlertManager 集成不可用：%s", e)
         except (TypeError, ValueError, AttributeError, RuntimeError) as e:
-            logger.error(f"触发告警失败：{e}")
+            _log.error("触发告警失败：%s", e)
 
     def get_audit_log(self, limit: int = 100) -> list[dict]:
         """获取审计日志"""

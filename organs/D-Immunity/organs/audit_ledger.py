@@ -11,6 +11,9 @@ from pathlib import Path
 
 from base_membrane import BaseMembrane
 
+__all__ = ["AuditLedger", "AuditRecord", "VerificationResult"]
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -33,9 +36,37 @@ Summary: '利维坦审计账本 (重构版)：使用 SHA-256 链式哈希记录�
 ---
 """
 # 📜 利维坦审计账本 (Audit Ledger - AL-01)
-# 源自先祖逻辑: MetaSharedBrain/08-infrastructure/03-core/Security/audit.py
+# Module: organs/D-Immunity/organs/audit_ledger.py
 
 _log = logging.getLogger(__name__)
+
+
+@dataclass
+class AuditRecord:
+    """A single immutable entry in the :class:`AuditLedger` hash chain.
+
+    Attributes:
+        row_id: Auto-incremented SQLite row identifier.
+        timestamp: Unix epoch timestamp of the event.
+        chain_hash: SHA-256 of this record concatenated with the previous hash.
+        actor: Identifier of the agent or system component that performed the action.
+        action: Name of the operation (e.g. ``"write"``, ``"SYSTEM_UPGRADE"``).
+        resource: Target resource path or identifier.
+        result: Outcome string (e.g. ``"SUCCESS"``, ``"DENIED"``).
+        details: Optional free-form metadata dict for the event.
+        prev_hash: Hash of the immediately preceding record, or
+            ``"GENESIS_BLOCK"`` for the first entry.
+    """
+
+    row_id: int
+    timestamp: float
+    chain_hash: str
+    actor: str
+    action: str
+    resource: str
+    result: str
+    details: dict | None = field(default=None)
+    prev_hash: str = field(default="GENESIS_BLOCK")
 
 
 @dataclass
@@ -60,30 +91,56 @@ class AuditLedger(BaseMembrane):
         self.db_path = Path(os.environ.get("BOS_ROOT", os.getcwd())) / db_path
         self._init_db()
 
-    def _init_db(self):
+    def _init_db(self) -> None:
+        """Create the ``audit_log`` table if it does not already exist."""
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        conn = sqlite3.connect(self.db_path)
-        cursor = conn.cursor()
-        cursor.execute(
+        try:
+            conn = sqlite3.connect(self.db_path)
+            cursor = conn.cursor()
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS audit_log (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    timestamp REAL NOT NULL,
+                    chain_hash TEXT NOT NULL,
+                    actor TEXT NOT NULL,
+                    action TEXT NOT NULL,
+                    resource TEXT NOT NULL,
+                    result TEXT NOT NULL,
+                    details TEXT,
+                    prev_hash TEXT
+                )
             """
-            CREATE TABLE IF NOT EXISTS audit_log (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                timestamp REAL NOT NULL,
-                chain_hash TEXT NOT NULL,
-                actor TEXT NOT NULL,
-                action TEXT NOT NULL,
-                resource TEXT NOT NULL,
-                result TEXT NOT NULL,
-                details TEXT,
-                prev_hash TEXT
             )
-        """
-        )
-        conn.commit()
-        conn.close()
+            conn.commit()
+            conn.close()
+        except sqlite3.Error as e:
+            _log.error("AuditLedger._init_db failed: %s", e)
+            raise
 
-    def log_action(self, actor: str, action: str, resource: str, result: str, details: dict = None):
-        """记录动作并更新哈希链"""
+    def log_action(
+        self,
+        actor: str,
+        action: str,
+        resource: str,
+        result: str,
+        details: dict | None = None,
+    ) -> None:
+        """Append a tamper-evident entry to the audit hash chain.
+
+        Computes a SHA-256 hash over the serialised entry data and the
+        previous record's hash, then persists both to SQLite.
+
+        Args:
+            actor: Identifier of the agent performing the operation.
+            action: Name of the operation (e.g. ``"write"``).
+            resource: Target resource path or identifier.
+            result: Outcome string (e.g. ``"SUCCESS"``, ``"DENIED"``).
+            details: Optional dict of additional event metadata.
+
+        Raises:
+            sqlite3.Error: Propagated if the INSERT fails after logging.
+        """
         timestamp = time.time()
         prev_hash = self._get_last_hash()
 
@@ -101,46 +158,80 @@ class AuditLedger(BaseMembrane):
 
         chain_hash = hashlib.sha256(f"{entry_data}:{prev_hash}".encode()).hexdigest()
 
-        conn = sqlite3.connect(self.db_path)
-        conn.execute(
-            """
-            INSERT INTO audit_log (timestamp, chain_hash, actor, action, resource, result, details, prev_hash)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        """,
-            (
-                timestamp,
-                chain_hash,
-                actor,
-                action,
-                resource,
-                result,
-                json.dumps(details),
-                prev_hash,
-            ),
-        )
-        conn.commit()
-        conn.close()
-        _log.info("📜 [Audit] Action logged: {action} by {actor} (Chain Integrity: OK)")
+        try:
+            conn = sqlite3.connect(self.db_path)
+            conn.execute(
+                """
+                INSERT INTO audit_log (timestamp, chain_hash, actor, action, resource, result, details, prev_hash)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+                (
+                    timestamp,
+                    chain_hash,
+                    actor,
+                    action,
+                    resource,
+                    result,
+                    json.dumps(details),
+                    prev_hash,
+                ),
+            )
+            conn.commit()
+            conn.close()
+        except sqlite3.Error as e:
+            _log.error("AuditLedger.log_action failed for actor=%s action=%s: %s", actor, action, e)
+            raise
+        _log.info("📜 [Audit] Action logged: %s by %s (Chain Integrity: OK)", action, actor)
 
     def _get_last_hash(self) -> str:
-        conn = sqlite3.connect(self.db_path)
-        res = conn.execute("SELECT chain_hash FROM audit_log ORDER BY id DESC LIMIT 1").fetchone()
-        conn.close()
-        return res[0] if res else "GENESIS_BLOCK"
+        """Return the ``chain_hash`` of the most-recent record, or ``"GENESIS_BLOCK"``."""
+        try:
+            conn = sqlite3.connect(self.db_path)
+            res = conn.execute("SELECT chain_hash FROM audit_log ORDER BY id DESC LIMIT 1").fetchone()
+            conn.close()
+            return res[0] if res else "GENESIS_BLOCK"
+        except sqlite3.Error as e:
+            _log.error("AuditLedger._get_last_hash failed: %s", e)
+            return "GENESIS_BLOCK"
 
     def verify_integrity(self) -> tuple[bool, list[str]]:
-        """重放全量审计条目，校验 SHA-256 哈希链完整性。
+        """Replay all audit entries and verify the SHA-256 hash chain.
+
+        Algorithm
+        ---------
+        Starting from the sentinel value ``"GENESIS_BLOCK"`` the method
+        iterates every record in insertion order.  For each record it
+        recomputes the expected ``chain_hash`` as::
+
+            entry_data = json.dumps(
+                {"ts": ..., "actor": ..., "action": ...,
+                 "res": ..., "res_val": ..., "det": ...},
+                sort_keys=True,
+            )
+            expected = sha256(f"{entry_data}:{prev_hash}").hexdigest()
+
+        If ``expected`` differs from the stored ``chain_hash``, the record
+        is flagged as tampered.  The ``prev_hash`` pointer then advances
+        using the *stored* (potentially corrupt) hash so that all subsequent
+        violations are still detected.
 
         Returns:
-            (True, [])  — 账本无篡改
-            (False, [err1, ...])  — 校验失败，errors 列出所有破损位置
+            ``(True, [])`` when the ledger is intact.
+            ``(False, [description, ...])`` listing every detected mismatch.
+
+        Raises:
+            sqlite3.Error: Propagated on unrecoverable database failure.
         """
-        conn = sqlite3.connect(self.db_path)
-        rows = conn.execute(
-            "SELECT id, timestamp, actor, action, resource, result, details, prev_hash, chain_hash "
-            "FROM audit_log ORDER BY id ASC"
-        ).fetchall()
-        conn.close()
+        try:
+            conn = sqlite3.connect(self.db_path)
+            rows = conn.execute(
+                "SELECT id, timestamp, actor, action, resource, result, details, prev_hash, chain_hash "
+                "FROM audit_log ORDER BY id ASC"
+            ).fetchall()
+            conn.close()
+        except sqlite3.Error as e:
+            _log.error("AuditLedger.verify_integrity DB read failed: %s", e)
+            raise
 
         errors: list[str] = []
         prev_hash = "GENESIS_BLOCK"
@@ -204,8 +295,7 @@ class AuditLedger(BaseMembrane):
             return False
 
 
-Ledger = AuditLedger()
-
 if __name__ == "__main__":
     # 事前自审：是否遵守了求真务实准则？是的，实装了不可篡改的审计链。
-    Ledger.log_action("Prime", "SYSTEM_UPGRADE", "Z-Spore", "SUCCESS", {"version": "5.3"})
+    _ledger = AuditLedger()
+    _ledger.log_action("Prime", "SYSTEM_UPGRADE", "Z-Spore", "SUCCESS", {"version": "5.3"})
