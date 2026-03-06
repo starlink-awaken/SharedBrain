@@ -22,6 +22,7 @@ Constraint: "[!!] ORCHESTRATOR_INTERFACE_ONLY"
 # 职责: 负责多智能体任务的拆解、指派与生命周期管理。
 
 import logging
+import uuid
 from abc import ABC, abstractmethod
 from typing import Any
 
@@ -42,3 +43,60 @@ class IAgentOrchestrator(ABC):
     def track_session(self, session_id: str) -> dict[str, Any]:
         """监控多步协作会话的实时进度"""
         raise NotImplementedError
+
+
+class AgentOrchestratorProxy(IAgentOrchestrator):
+    """
+    IAgentOrchestrator 的轻量代理实现。
+
+    - decompose_task: 将需求拆成 [{"task_id": ..., "description": ...}] 序列（NLP 拆解）。
+    - assign_worker: 通过 SynapseRegistry capability 匹配最佳 worker。
+    - track_session: 追踪内存中的会话状态。
+    """
+
+    def __init__(self, synapse_registry=None, synapse_router=None):
+        self._registry = synapse_registry
+        self._router = synapse_router
+        self._sessions: dict[str, dict[str, Any]] = {}
+
+    def decompose_task(self, requirement: str) -> list[dict[str, Any]]:
+        """简单分解：按句子拆分，每句一个原子任务。"""
+        sentences = [s.strip() for s in requirement.replace("；", ";").split(";") if s.strip()]
+        if not sentences:
+            sentences = [requirement]
+        tasks = [
+            {"task_id": str(uuid.uuid4()), "description": s, "status": "pending"}
+            for s in sentences
+        ]
+        _log.debug("decompose_task → %d subtasks", len(tasks))
+        return tasks
+
+    def assign_worker(self, task_id: str, capabilities: list[str]) -> str:
+        """通过 SynapseRegistry 发现满足能力要求的 Worker。"""
+        if self._registry is not None:
+            try:
+                records = self._registry.discover(required_capabilities=capabilities)
+                if records:
+                    worker_id = records[0].synapse_id
+                    _log.debug("assign_worker task=%s → %s", task_id, worker_id)
+                    return worker_id
+            except Exception as exc:
+                _log.warning("Registry discovery failed for task %s: %s", task_id, exc)
+        _log.warning("No worker found for task=%s caps=%s", task_id, capabilities)
+        return ""
+
+    def track_session(self, session_id: str) -> dict[str, Any]:
+        """返回会话进度快照；如未找到返回 not_found。"""
+        return self._sessions.get(session_id, {"session_id": session_id, "status": "not_found"})
+
+    def create_session(self, tasks: list[dict[str, Any]]) -> str:
+        """辅助方法：创建新会话并返回 session_id。"""
+        session_id = str(uuid.uuid4())
+        self._sessions[session_id] = {
+            "session_id": session_id,
+            "tasks": tasks,
+            "status": "running",
+            "completed": 0,
+            "total": len(tasks),
+        }
+        return session_id

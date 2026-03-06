@@ -62,7 +62,7 @@ dependencies = [
 bos-mcp = "nucleus.Z-Microkernel.organs.mcp_server.server:run"
 
 [project.optional-dependencies]
-dev = ["pytest>=7.0", "ruff>=0.1.0", "mypy>=1.0"]
+dev = ["pytest>=7.0", "pytest-asyncio>=0.23", "ruff>=0.1.0", "mypy>=1.0"]
 
 [tool.ruff]
 line-length = 100
