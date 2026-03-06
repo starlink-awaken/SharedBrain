@@ -8,10 +8,10 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: 长期架构推演与核心抽象层设计' (Protocol in workflow.md)
 
 ## Phase 2: 底层驱动插件开发化 (Storage Plugin Implementations)
-- [ ] Task: 基于原有 `PersistenceProvider` 和 `AsyncDBQueue`，重构并开发符合新接口规范的 `SQLiteRelationalPlugin`，支持自动 Schema 同步与多实例挂载。
-- [ ] Task: 开发 `LocalFSBlobPlugin` 用于非结构化数据（如产物、日志缓存等）的文件系统统一调度。
+- [x] Task: 基于原有 `PersistenceProvider` 和 `AsyncDBQueue`，重构并开发符合新接口规范的 `SQLiteRelationalPlugin`，支持自动 Schema 同步与多实例挂载。
+- [x] Task: 开发 `LocalFSBlobPlugin` 用于非结构化数据（如产物、日志缓存等）的文件系统统一调度。
 - [ ] Task: 编写上述插件驱动的详细单元测试，覆盖高并发读写、锁等待（WAL 模式）、事务回滚等场景。
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: 底层驱动插件开发化' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: 底层驱动插件开发化' (Protocol in workflow.md)
 
 ## Phase 3: 领域器官系统级重构 (Domain Refactoring & Migration)
 - [ ] Task: 重构微内核神经中枢 (`base_membrane.py`, `distributed_discovery.py`)，移除所有硬编码的物理 DB 路径，统一改为向存储中枢申请 Connection Provider。
