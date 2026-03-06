@@ -100,7 +100,9 @@ class AnthropicSynapse(BaseMembrane):
 
         try:
             import sys
-            sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
+            _gateway_path = os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs")
+            if _gateway_path not in sys.path:
+                sys.path.insert(0, _gateway_path)
             from cognitive_gateway import Gateway
 
             for m in model_list:
@@ -119,7 +121,7 @@ class AnthropicSynapse(BaseMembrane):
                 }
                 Gateway.register_model(card)
         except Exception as e:
-            _log.error(f"[!] AnthropicSynapse failed to sync with Gateway: {e}")
+            _log.error("[!] AnthropicSynapse failed to sync with Gateway: %s", e)
 
     def validate_internal_state(self) -> bool:
         return bool(self.api_key and len(self.api_key) > 10)

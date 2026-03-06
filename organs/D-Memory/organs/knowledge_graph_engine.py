@@ -538,16 +538,77 @@ class KnowledgeGraphEngine(BaseMembrane):
 
     def _log(self, message: str):
         """记录日志"""
-        _log.info("[KnowledgeGraphEngine] {message}")
+        _log.info("[KnowledgeGraphEngine] %s", message)
 
     def ping(self) -> bool:
         """健康检查"""
         return True
 
-    def validate_internal_state(self) -> None:
-        """验证内部状态"""
-        pass
+    def validate_internal_state(self) -> bool:
+        """验证内部状态：检查数据库连接、表结构和基本数据完整性。
 
-        def validate_internal_state(self) -> None:
-            """验证内部状态"""
-            pass
+        Returns:
+            True  — 状态正常
+            False — 检测到问题
+        """
+        import sqlite3
+
+        try:
+            db_path = str(
+                Path(self.metadata_path).parent.parent
+                / "data"
+                / (Path(self.metadata_path).stem + ".db")
+            )
+
+            # 1. 检查数据库文件是否存在或可创建
+            conn = sqlite3.connect(db_path)
+
+            # 2. 必要的表是否存在
+            required_tables = {"kg_entities", "kg_relations"}
+            cursor = conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            )
+            existing_tables = {row[0] for row in cursor.fetchall()}
+            missing = required_tables - existing_tables
+            if missing:
+                _log.warning("[KnowledgeGraphEngine] 缺少必要的表: %s", missing)
+                conn.close()
+                return False
+
+            # 3. 节点/边计数基本一致性校验
+            (db_entity_count,) = conn.execute(
+                "SELECT COUNT(*) FROM kg_entities"
+            ).fetchone()
+            (db_relation_count,) = conn.execute(
+                "SELECT COUNT(*) FROM kg_relations"
+            ).fetchone()
+            conn.close()
+
+            # 内存索引与数据库记录数应相符（允许短暂不一致）
+            mem_entity_count = len(self.entities)
+            mem_relation_count = len(self.relations)
+            if mem_entity_count > db_entity_count:
+                _log.warning(
+                    "[KnowledgeGraphEngine] 内存实体数 (%d) > 数据库记录数 (%d)",
+                    mem_entity_count,
+                    db_entity_count,
+                )
+                return False
+            if mem_relation_count > db_relation_count:
+                _log.warning(
+                    "[KnowledgeGraphEngine] 内存关系数 (%d) > 数据库记录数 (%d)",
+                    mem_relation_count,
+                    db_relation_count,
+                )
+                return False
+
+            _log.info(
+                "[KnowledgeGraphEngine] 内部状态正常 — 实体: %d, 关系: %d",
+                db_entity_count,
+                db_relation_count,
+            )
+            return True
+
+        except Exception as e:
+            _log.error("[KnowledgeGraphEngine] validate_internal_state 失败: %s", e)
+            return False

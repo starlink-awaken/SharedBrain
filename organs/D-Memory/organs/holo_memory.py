@@ -350,7 +350,8 @@ class HoloMemory(BaseMembrane):
             if current_count > 900_000:
                 to_delete_num = int(current_count * 0.1)
                 conn.execute(
-                    f"DELETE FROM ltm_nodes WHERE sacred = 0 ORDER BY last_accessed ASC LIMIT {to_delete_num}"
+                    "DELETE FROM ltm_nodes WHERE sacred = 0 ORDER BY last_accessed ASC LIMIT ?",
+                    (to_delete_num,),
                 )
                 deleted_count += to_delete_num
                 conn.commit()

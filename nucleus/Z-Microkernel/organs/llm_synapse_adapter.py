@@ -16,6 +16,7 @@ Tags: ["llm", "synapse", "adapter", "bridge"]
 from __future__ import annotations
 
 import logging
+import threading
 from typing import Any
 
 _log = logging.getLogger(__name__)
@@ -66,10 +67,19 @@ class LLMSynapseAdapter(ISynapseWorker):
 
         self._adapter = StandardAdapter(model_name=model_name)
         self._eu_remaining = eu_budget
+        self._eu_lock = threading.Lock()
         self._call_count = 0
         self._error_count = 0
 
     # ── ISynapseWorker contract ───────────────────────────────────────────────
+
+    def _deduct_eu(self, cost: float) -> bool:
+        """原子化扣减 EU，返回 True 表示成功，False 表示余额不足。"""
+        with self._eu_lock:
+            if self._eu_remaining < cost:
+                return False
+            self._eu_remaining -= cost
+            return True
 
     def describe(self) -> AgentCard:
         capabilities = (
@@ -117,7 +127,7 @@ class LLMSynapseAdapter(ISynapseWorker):
         try:
             result = self._adapter.chat(prompt=prompt, context=context)
             self._call_count += 1
-            self._eu_remaining -= self.COST_PER_CALL
+            self._deduct_eu(self.COST_PER_CALL)
             return MessageEnvelope(
                 source="llm-synapse",
                 target=envelope.source,

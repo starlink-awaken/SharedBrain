@@ -25,6 +25,7 @@ Tags:
 """
 
 import logging
+import threading
 
 _log = logging.getLogger(__name__)
 import sys
@@ -172,11 +173,27 @@ class SynapseRouter:
         self._routing_rules: dict[str, RoutingRule] = {}
         self._default_strategy = RoutingStrategy.COST_OPTIMIZED
         self._lock = Lock()
+        # Thread-local storage replaces the instance-level _pending_envelope
+        # to ensure safe concurrent routing without race conditions.
+        self._local = threading.local()
 
         # 默认路由规则
         self._setup_default_rules()
 
         logger.info("SynapseRouter initialized")
+
+    # ------------------------------------------------------------------
+    # Thread-local envelope helpers (replaces instance-level _pending_envelope)
+    # ------------------------------------------------------------------
+
+    def _set_pending_envelope(self, envelope) -> None:
+        self._local.pending_envelope = envelope
+
+    def _get_pending_envelope(self):
+        return getattr(self._local, "pending_envelope", None)
+
+    def _clear_pending_envelope(self) -> None:
+        self._local.pending_envelope = None
 
     def _setup_default_rules(self) -> None:
         """设置默认路由规则"""
@@ -278,9 +295,9 @@ class SynapseRouter:
             }
 
         # 按策略排序（传入 envelope 供 CAPABILITY_MATCH 使用）
-        self._pending_envelope = envelope
+        self._set_pending_envelope(envelope)
         sorted_candidates = self._sort_by_strategy(candidates, selected_strategy)
-        self._pending_envelope = None
+        self._clear_pending_envelope()
 
         # 尝试路由（带熔断器和重试）
         max_retries = rule.max_retries if rule else 2
@@ -371,8 +388,9 @@ class SynapseRouter:
 
         elif strategy == RoutingStrategy.CAPABILITY_MATCH:
             required = set()
-            if hasattr(self, "_pending_envelope") and self._pending_envelope:
-                required = set(self._pending_envelope.payload.get("required_capabilities", []))
+            pending = self._get_pending_envelope()
+            if pending:
+                required = set(pending.payload.get("required_capabilities", []))
 
             def _match_score(record: SynapseRecord) -> float:
                 caps = set(record.agent_card.capabilities or [])

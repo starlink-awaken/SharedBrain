@@ -9,6 +9,7 @@
 
 import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -23,8 +24,8 @@ from cognitive_gateway import CognitiveGateway
 
 class TestCognitiveInjection(unittest.TestCase):
     def setUp(self):
-        # 使用内存数据库或临时数据库
-        self.db_path = "tests/unit/Z-Microkernel/organs/test_cognitive.db"
+        # 使用临时数据库文件，避免相对路径目录不存在的问题
+        self.db_path = tempfile.mktemp(suffix=".db", prefix="test_cognitive_")
         if os.path.exists(self.db_path):
             os.remove(self.db_path)
 

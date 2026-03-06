@@ -7,6 +7,7 @@
 # 功能 ⊢ {ValidateLockAcquisition, ValidateLockContention, ValidateLeaseExpiry}
 # =============================================================================
 
+import asyncio
 import os
 import sys
 import time
@@ -33,7 +34,7 @@ class TestResourceLock(unittest.TestCase):
 
     def test_acquire_lock_success(self):
         """测试正常获取锁"""
-        success = self.registry.acquire("bos://execution/orchestrator", "agent-1", lease_seconds=10)
+        success = asyncio.run(self.registry.acquire("bos://execution/orchestrator", "agent-1", lease_seconds=10))
         self.assertTrue(success)
 
         # 验证锁确实在 DB 中
@@ -42,22 +43,22 @@ class TestResourceLock(unittest.TestCase):
 
     def test_acquire_lock_contention(self):
         """测试锁竞争"""
-        self.registry.acquire("bos://memory/LTM", "agent-1", lease_seconds=10)
+        asyncio.run(self.registry.acquire("bos://memory/LTM", "agent-1", lease_seconds=10))
 
         # 另一个 agent 尝试获取同一个资源的锁，应该失败
-        success = self.registry.acquire("bos://memory/LTM", "agent-2", lease_seconds=10)
+        success = asyncio.run(self.registry.acquire("bos://memory/LTM", "agent-2", lease_seconds=10))
         self.assertFalse(success)
 
     def test_acquire_expired_lock(self):
         """测试过期锁的自动回收与重新获取"""
         # 获取一个只有 1 秒的锁
-        self.registry.acquire("bos://economy/ledger", "agent-1", lease_seconds=1)
+        asyncio.run(self.registry.acquire("bos://economy/ledger", "agent-1", lease_seconds=1))
 
         # 等待过期
         time.sleep(1.1)
 
         # 另一个 agent 应该能拿到锁
-        success = self.registry.acquire("bos://economy/ledger", "agent-2", lease_seconds=10)
+        success = asyncio.run(self.registry.acquire("bos://economy/ledger", "agent-2", lease_seconds=10))
         self.assertTrue(success)
 
         lock_info = self.registry.get_lock("bos://economy/ledger")
@@ -66,9 +67,9 @@ class TestResourceLock(unittest.TestCase):
     def test_release_lock(self):
         """测试释放锁"""
         uri = "bos://immunity/guard"
-        self.registry.acquire(uri, "agent-1")
+        asyncio.run(self.registry.acquire(uri, "agent-1"))
 
-        success = self.registry.release(uri, "agent-1")
+        success = asyncio.run(self.registry.release(uri, "agent-1"))
         self.assertTrue(success)
 
         self.assertIsNone(self.registry.get_lock(uri))
@@ -76,9 +77,9 @@ class TestResourceLock(unittest.TestCase):
     def test_release_lock_unauthorized(self):
         """测试释放不属于自己的锁（应该失败）"""
         uri = "bos://genesis/engine"
-        self.registry.acquire(uri, "agent-1")
+        asyncio.run(self.registry.acquire(uri, "agent-1"))
 
-        success = self.registry.release(uri, "agent-2")
+        success = asyncio.run(self.registry.release(uri, "agent-2"))
         self.assertFalse(success)
 
         # 锁应该仍然存在
@@ -87,10 +88,10 @@ class TestResourceLock(unittest.TestCase):
     def test_acquire_reentry_renewal(self):
         """测试锁的重入与续约"""
         uri = "bos://test/reentry"
-        self.registry.acquire(uri, "agent-1", lease_seconds=10)
+        asyncio.run(self.registry.acquire(uri, "agent-1", lease_seconds=10))
 
         # 同一个 agent 再次获取，应该成功且更新过期时间
-        success = self.registry.acquire(uri, "agent-1", lease_seconds=20)
+        success = asyncio.run(self.registry.acquire(uri, "agent-1", lease_seconds=20))
         self.assertTrue(success)
 
         lock_info = self.registry.get_lock(uri)
@@ -107,7 +108,7 @@ class TestResourceLock(unittest.TestCase):
 
     def test_release_nonexistent(self):
         """测试释放不存在资源的锁"""
-        success = self.registry.release("bos://nothing", "any-agent")
+        success = asyncio.run(self.registry.release("bos://nothing", "any-agent"))
         self.assertTrue(success)
 
 

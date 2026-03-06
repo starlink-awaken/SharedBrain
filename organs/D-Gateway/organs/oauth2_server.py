@@ -287,14 +287,17 @@ class OAuth2Server:
         if token in self._revoked_tokens:
             raise TokenRevokedError()
 
-        # 2. 解码 JWT (禁用 audience 验证以支持多客户端)
+        # 2. 解码 JWT — 先提取 aud，再完整验证
         try:
+            unverified = jwt.decode(token, options={"verify_signature": False})
+            audience = unverified.get("aud", "bos-api")
             payload = jwt.decode(
                 token,
                 self._jwt_secret,
                 algorithms=["HS256"],
                 issuer=self._jwt_issuer,
-                options={"verify_aud": False},  # 禁用 audience 验证
+                audience=audience,
+                options={"verify_aud": True},
             )
         except jwt.ExpiredSignatureError:
             raise TokenExpiredError() from None

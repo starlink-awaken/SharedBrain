@@ -84,12 +84,12 @@ class WorkspaceManager:
                 "branch": branch_name,
                 "message": result.stdout.strip(),
             }
-        except subprocess.CalledProcessError as e:
+        except (subprocess.CalledProcessError, PermissionError, OSError) as e:
             return {
                 "status": "error",
                 "path": "",
                 "branch": "",
-                "message": f"Failed to create worktree: {e.stderr.strip()}",
+                "message": f"Failed to create worktree: {e}",
             }
 
     def remove_workspace(self, task_id: str, force: bool = True) -> bool:

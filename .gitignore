@@ -127,6 +127,7 @@ tool_integration_analysis.md
 *.pid
 organs/*/data/*.db
 nucleus/*/data/*.db
+organs/D-Immunity/data/quarantine/*
 
 # Auto-generated .py directories (artifacts from some tools)
 organs/*.py/

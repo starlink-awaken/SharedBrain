@@ -49,12 +49,12 @@ def test_capability_match_sorts_by_intersection_ratio():
         payload={"required_capabilities": required},
     )
 
-    router._pending_envelope = envelope
+    router._set_pending_envelope(envelope)
     result = router._sort_by_strategy(
         [record_none, record_partial, record_full],
         RoutingStrategy.CAPABILITY_MATCH,
     )
-    router._pending_envelope = None
+    router._clear_pending_envelope()
 
     # worker-full has 3/3 = 1.0, worker-partial has 1/3 ≈ 0.33, worker-none filtered out
     assert len(result) >= 2

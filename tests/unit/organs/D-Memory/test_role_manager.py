@@ -30,7 +30,7 @@ class TestRoleManager(unittest.TestCase):
         # Initialize schema
         schema_path = os.path.abspath(
             os.path.join(
-                os.path.dirname(__file__), "../../../organs/D-Memory/data/schema/roles_schema.sql"
+                os.path.dirname(__file__), "../../../../organs/D-Memory/data/schema/roles_schema.sql"
             )
         )
         with open(schema_path) as f:

@@ -383,14 +383,35 @@ class OutputReshaper(IOrgan):
         total_lines = len(lines)
 
         if total_lines <= 10:
-            # Too few lines, return as is
+            # Too few lines — fall back to character-based truncation if text is long enough.
+            # Without this, a 10000-char single-line string would be returned unchanged,
+            # causing `len(result) < len(original)` assertions to fail.
+            MAX_CHARS = 8000  # keep well below any reasonable limit
+            if len(output) <= MAX_CHARS:
+                return ReshapeResult(
+                    compressed_output=output,
+                    strategy_used=Strategy.SMART_TRUNCATE,
+                    confidence=0.9,
+                    original_tokens=original_tokens,
+                    compressed_tokens=original_tokens,
+                    metadata={"reason": "too_few_lines", "total_lines": total_lines},
+                )
+            # Character-based truncation: keep first 60% + last 20% with a separator
+            head_chars = int(MAX_CHARS * 0.6)
+            tail_chars = int(MAX_CHARS * 0.2)
+            truncated = (
+                output[:head_chars]
+                + "\n... [TRUNCATED] ...\n"
+                + output[-tail_chars:]
+            )
+            compressed_tokens = estimate_tokens(truncated)
             return ReshapeResult(
-                compressed_output=output,
+                compressed_output=truncated,
                 strategy_used=Strategy.SMART_TRUNCATE,
-                confidence=0.9,
+                confidence=0.7,
                 original_tokens=original_tokens,
-                compressed_tokens=original_tokens,
-                metadata={"reason": "too_few_lines", "total_lines": total_lines},
+                compressed_tokens=compressed_tokens,
+                metadata={"reason": "too_few_lines_char_truncated", "total_lines": total_lines},
             )
 
         # Calculate number of lines to keep

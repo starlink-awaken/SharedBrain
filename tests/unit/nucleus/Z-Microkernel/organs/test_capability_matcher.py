@@ -7,9 +7,11 @@
 # 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
 # =============================================================================
 
+import importlib.util
 import os
 import sys
 import unittest
+from datetime import datetime
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -19,9 +21,14 @@ sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Memory/organs"))
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
 
-from datetime import datetime
+# Load capability_matcher directly to avoid conflict with engine/capability_matcher.py
+# (engine version has match(required_capability, available_workers) — different API)
+_CM_PATH = BOS_ROOT / "organs/D-Execution/organs/capability_matcher.py"
+_cm_spec = importlib.util.spec_from_file_location("_d_exec_capability_matcher", _CM_PATH)
+_cm_mod = importlib.util.module_from_spec(_cm_spec)
+_cm_spec.loader.exec_module(_cm_mod)
+CapabilityMatcher = _cm_mod.CapabilityMatcher
 
-from capability_matcher import CapabilityMatcher
 from intent_particle import IntentParticle
 from role_profile import Permissions, Personality, RoleProfile, RoleState, RoleType
 

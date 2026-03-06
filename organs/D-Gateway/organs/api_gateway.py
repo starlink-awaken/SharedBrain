@@ -348,8 +348,6 @@ class APIGateway:
                 raise
             except Exception as e:
                 logger.exception(f"Handler exception: {e}")
-                import traceback
-                traceback.print_exc()
                 return APIResponse.error(
                     "Internal Server Error",
                     status_code=500,
@@ -371,8 +369,6 @@ class APIGateway:
                 raise
             except Exception as e:
                 logger.exception(f"Unhandled exception in middleware: {e}")
-                import traceback
-                traceback.print_exc()
                 return APIResponse.error(
                     "Internal Server Error",
                     status_code=500,
@@ -459,8 +455,7 @@ class APIGateway:
         except ValueError as e:
             return APIResponse.error(str(e), status_code=401, code="auth_failed")
         except Exception as e:
-            import traceback
-            traceback.print_exc()
+            _log.exception("soul_handshake handler error: %s", e)
             return APIResponse.error(str(e), status_code=500)
 
 

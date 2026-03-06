@@ -56,7 +56,18 @@ class RemoteSynapseProxy:
     def heartbeat(self) -> bool:
         """Ping remote node /health; update last_heartbeat on success."""
         try:
-            ok = asyncio.run(self._router.health_check(self._node_id))
+            coro = self._router.health_check(self._node_id)
+            try:
+                loop = asyncio.get_running_loop()
+            except RuntimeError:
+                loop = None
+            if loop and loop.is_running():
+                import concurrent.futures
+
+                with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                    ok = pool.submit(asyncio.run, coro).result()
+            else:
+                ok = asyncio.run(coro)
             if ok:
                 self._last_heartbeat = time.monotonic()
             return ok

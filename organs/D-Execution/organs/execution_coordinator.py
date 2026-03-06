@@ -77,7 +77,7 @@ class ExecutionCoordinator(BaseMembrane):
             resource = parsed.resource
             action = parsed.action
         except Exception as e:
-            return {"status": "error", "message": f"URI Parse Error: {str(e)}"}
+            return {"status": "error", "message": f"Invalid URI: {str(e)}"}
 
         start_time = time.time()
 
@@ -176,6 +176,8 @@ class ExecutionCoordinator(BaseMembrane):
     async def _handle_tool_call(
         self, tool_id: str, action: str, params: dict[str, Any]
     ) -> dict[str, Any]:
+        if not action:
+            return {"status": "error", "message": "Tool action is required"}
         return self.tool_dispatcher.call(tool_id, action, params)
 
     async def _handle_execution_call(self, resource: str, params: dict[str, Any]) -> dict[str, Any]:

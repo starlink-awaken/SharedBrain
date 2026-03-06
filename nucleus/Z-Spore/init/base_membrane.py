@@ -487,7 +487,8 @@ class BaseMembrane(IOrgan):
         4. 记录审计日志
         """
         if Operation is None:
-            # Fallback if MembraneValidator is not available
+            # Fallback: MembraneValidator 不可用，但仍须扣代谢税保证能耗上报
+            self._deduct_metabolic_tax(0.1)
             return
 
         # 创建操作对象

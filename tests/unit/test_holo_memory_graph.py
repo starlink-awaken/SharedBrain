@@ -8,6 +8,7 @@ from organs.D_Memory.organs.holo_memory import HoloMemory
 
 class TestHoloMemoryGraph(unittest.TestCase):
     def setUp(self):
+        self._orig_bos_root = os.environ.get("BOS_ROOT")
         self.test_root = Path("tmp_holo_graph_test").absolute()
         if self.test_root.exists():
             shutil.rmtree(self.test_root)
@@ -17,6 +18,11 @@ class TestHoloMemoryGraph(unittest.TestCase):
         self.memory = HoloMemory()
 
     def tearDown(self):
+        # Restore BOS_ROOT to avoid polluting subsequent tests
+        if self._orig_bos_root is None:
+            os.environ.pop("BOS_ROOT", None)
+        else:
+            os.environ["BOS_ROOT"] = self._orig_bos_root
         if self.test_root.exists():
             shutil.rmtree(self.test_root)
 

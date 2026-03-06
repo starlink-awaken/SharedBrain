@@ -161,7 +161,29 @@ class AuditLedger(BaseMembrane):
         return (len(errors) == 0, errors)
 
     def validate_internal_state(self) -> bool:
-        return True
+        """验证内部状态一致性：检查 DB 连接、表存在性、记录数。"""
+        try:
+            conn = sqlite3.connect(self.db_path)
+            try:
+                cursor = conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                )
+                tables = {row[0] for row in cursor.fetchall()}
+                required = {"audit_log"}
+                missing = required - tables
+                if missing:
+                    _log.warning("AuditLedger: missing tables: %s", missing)
+                    return False
+                count = conn.execute(
+                    "SELECT COUNT(*) FROM audit_log"
+                ).fetchone()[0]
+                _log.debug("AuditLedger validate_internal_state: %d records", count)
+                return True
+            finally:
+                conn.close()
+        except Exception as e:
+            _log.error("validate_internal_state failed: %s", e)
+            return False
 
 
 Ledger = AuditLedger()

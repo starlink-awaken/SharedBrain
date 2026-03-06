@@ -1,7 +1,7 @@
 # test_immunity_performance.py
+import os
 import time
 import unittest
-import os
 
 from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
 
@@ -14,7 +14,7 @@ class TestImmunityPerformance(unittest.TestCase):
         self.tmp_db = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
         self.db_path = self.tmp_db.name
         self.tmp_db.close()
-        
+
         self.guard = ImmunityGuard(db_path=self.db_path)
         # 调低自愈阈值
         self.guard._auto_heal_threshold = 10

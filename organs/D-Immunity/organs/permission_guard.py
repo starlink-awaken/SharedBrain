@@ -1,6 +1,7 @@
 import logging
 import time
 import uuid
+from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
@@ -120,7 +121,7 @@ class PermissionGuard:
         self.economy_service = economy_service
 
         # 内存审计日志
-        self._audit_events: list[AuditEvent] = []
+        self._audit_events: deque[AuditEvent] = deque(maxlen=10_000)
 
         # 角色权限缓存
         self._permission_cache: dict[str, tuple[dict, float]] = {}

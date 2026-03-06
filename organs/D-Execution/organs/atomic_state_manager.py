@@ -70,6 +70,12 @@ class OptimisticLockError(Exception):
     pass
 
 
+class VersionConflictError(OptimisticLockError):
+    """版本冲突错误 – 乐观锁检测到并发修改"""
+
+    pass
+
+
 class WorkerLockError(Exception):
     """Worker 锁错误"""
 
@@ -178,7 +184,10 @@ class AtomicStateManager:
                         return True, session_id
 
                     # 检查是否是版本冲突
-                    if "version" in str(error).lower() or "conflict" in str(error).lower():
+                    if isinstance(error, VersionConflictError) or (
+                        isinstance(error, str)
+                        and ("version" in error.lower() or "conflict" in error.lower())
+                    ):
                         # 版本冲突，重试
                         logger.warning(f"Version conflict for role {role_id}, retry {attempt + 1}")
                         time.sleep(self.RETRY_DELAY_BASE * (attempt + 1))
@@ -328,6 +337,23 @@ class AtomicStateManager:
         except Exception as e:
             logger.error(f"Error in release_role_atomic: {e}")
             return False, str(e)
+
+    def check_version_conflict(
+        self, expected_version: int, actual_version: int
+    ) -> bool:
+        """乐观锁版本检查 – 整数版本号比较，而非字符串匹配。
+
+        Returns:
+            True 如果版本匹配（无冲突）
+
+        Raises:
+            VersionConflictError: 版本不一致时抛出
+        """
+        if expected_version != actual_version:
+            raise VersionConflictError(
+                f"Version conflict: expected {expected_version}, got {actual_version}"
+            )
+        return True
 
     def _record_transaction(
         self,

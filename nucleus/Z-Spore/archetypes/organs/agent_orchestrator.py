@@ -22,6 +22,7 @@ Constraint: "[!!] ORCHESTRATOR_INTERFACE_ONLY"
 # 职责: 负责多智能体任务的拆解、指派与生命周期管理。
 
 import logging
+import re
 import uuid
 from abc import ABC, abstractmethod
 from typing import Any
@@ -60,16 +61,36 @@ class AgentOrchestratorProxy(IAgentOrchestrator):
         self._sessions: dict[str, dict[str, Any]] = {}
 
     def decompose_task(self, requirement: str) -> list[dict[str, Any]]:
-        """简单分解：按句子拆分，每句一个原子任务。"""
-        sentences = [s.strip() for s in requirement.replace("；", ";").split(";") if s.strip()]
-        if not sentences:
-            sentences = [requirement]
-        tasks = [
+        """基于规则的任务拆解，替换简单分号切割。"""
+        # 先按分号/句号/换行分割
+        parts = re.split(r'[;。；\n]+', requirement)
+        tasks = [p.strip() for p in parts if p.strip()]
+        # 如果没有分割到多个，尝试按逻辑连接词再切
+        _LOGIC_CONNECTORS = r'然后|接着|之后|并且|同时|and\b|then\b|after\b|also\b'
+        if len(tasks) <= 1:
+            logic_split = re.split(
+                rf'({_LOGIC_CONNECTORS})',
+                requirement,
+                flags=re.IGNORECASE,
+            )
+            tasks = [
+                p.strip()
+                for p in logic_split
+                if p.strip()
+                and not re.fullmatch(
+                    _LOGIC_CONNECTORS,
+                    p.strip(),
+                    re.IGNORECASE,
+                )
+            ]
+        if not tasks:
+            tasks = [requirement]
+        result = [
             {"task_id": str(uuid.uuid4()), "description": s, "status": "pending"}
-            for s in sentences
+            for s in tasks
         ]
-        _log.debug("decompose_task → %d subtasks", len(tasks))
-        return tasks
+        _log.debug("decompose_task → %d subtasks", len(result))
+        return result
 
     def assign_worker(self, task_id: str, capabilities: list[str]) -> str:
         """通过 SynapseRegistry 发现满足能力要求的 Worker。"""

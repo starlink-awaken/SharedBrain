@@ -424,6 +424,43 @@ class HarnessController:
             "config_sections": list(self.config.to_dict().keys()),
         }
 
+    # ========================================================================
+    # 生命周期管理
+    # ========================================================================
+
+    def shutdown(self) -> None:
+        """
+        优雅关闭 Harness 控制器
+
+        释放所有持有的资源：停止后台线程、关闭数据库连接、
+        清空内部状态，并将 status 置为 STOPPED。
+        """
+        if self.status == "STOPPED":
+            return
+
+        self._log_event("harness_shutdown_begin", {"version": self.version})
+
+        # 关闭快照管理器（如果持有连接/线程）
+        try:
+            if hasattr(self.snapshot_manager, "close"):
+                self.snapshot_manager.close()
+        except Exception as exc:  # noqa: BLE001
+            _log.debug("snapshot_manager.close() raised: %s", exc)
+
+        # 关闭输出整形器
+        try:
+            if hasattr(self.output_reshaper, "close"):
+                self.output_reshaper.close()
+        except Exception as exc:  # noqa: BLE001
+            _log.debug("output_reshaper.close() raised: %s", exc)
+
+        # 清空可观测性对象
+        self.metrics = None
+        self.logger = None
+
+        self.status = "STOPPED"
+        _log.debug("HarnessController v%s shut down cleanly.", self.version)
+
 
 # =============================================================================
 # 全局实例 (单例模式)

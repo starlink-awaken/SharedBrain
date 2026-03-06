@@ -2,6 +2,7 @@ import json
 import os
 import sqlite3
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -15,7 +16,7 @@ from vector_indexer import VectorIndexer
 
 class TestVectorSearch(unittest.TestCase):
     def setUp(self):
-        self.test_db = "tests/unit/spore/engine/test_semantic_index.db"
+        self.test_db = tempfile.mktemp(suffix=".db", prefix="test_semantic_index_")
         if os.path.exists(self.test_db):
             os.remove(self.test_db)
 

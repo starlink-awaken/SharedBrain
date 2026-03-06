@@ -1,5 +1,6 @@
 import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -14,7 +15,7 @@ from cognitive_gateway import CognitiveGateway
 
 class TestHybridRetrieval(unittest.TestCase):
     def setUp(self):
-        self.db_path = "tests/unit/Z-Microkernel/organs/test_hybrid.db"
+        self.db_path = tempfile.mktemp(suffix=".db", prefix="test_hybrid_")
         if os.path.exists(self.db_path):
             os.remove(self.db_path)
 

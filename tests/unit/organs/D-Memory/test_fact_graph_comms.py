@@ -8,6 +8,8 @@ from organs.D_Memory.organs.fact_graph import Graph
 
 class TestFactGraphComms(unittest.TestCase):
     def setUp(self):
+        self._orig_bos_root = os.environ.get("BOS_ROOT")
+        self._orig_graph_db = Graph.db_path
         self.test_root = Path("tmp_graph_comms").absolute()
         if self.test_root.exists():
             shutil.rmtree(self.test_root)
@@ -18,6 +20,12 @@ class TestFactGraphComms(unittest.TestCase):
         Graph._init_db()
 
     def tearDown(self):
+        # Restore singleton and environment to avoid polluting other tests
+        Graph.db_path = self._orig_graph_db
+        if self._orig_bos_root is None:
+            os.environ.pop("BOS_ROOT", None)
+        else:
+            os.environ["BOS_ROOT"] = self._orig_bos_root
         if self.test_root.exists():
             shutil.rmtree(self.test_root)
 

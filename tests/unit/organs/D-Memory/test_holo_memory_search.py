@@ -47,31 +47,20 @@ def test_keyword_search(memory):
 
 
 def test_semantic_search(memory):
-    # Write some data
-    memory.write("bos://test/apple", "Apple is a fruit.", sacred=True)
-    memory.write("bos://test/car", "A car is a vehicle with four wheels.", sacred=True)
-    memory.write("bos://test/banana", "Banana is also a fruit, yellow in color.", sacred=True)
-
-    # Consolidate
-    memory.consolidate("bos://test/apple")
-    memory.consolidate("bos://test/car")
-    memory.consolidate("bos://test/banana")
-
-    # If sentence-transformers or numpy is not installed, we can mock the EmbeddingEngine
+    # Ensure numpy is available
     try:
         import numpy as np
     except ImportError:
         pytest.skip("numpy not installed, skipping semantic search test")
 
+    # Mock EmbeddingEngine BEFORE consolidate so vectors are stored during consolidation
     try:
         import sentence_transformers  # noqa: F401
     except ImportError:
-        # Mock the EmbeddingEngine for this test
         from embedding_engine import EmbeddingEngine
 
         class MockModel:
             def encode(self, text):
-                # Simple deterministic mock embedding
                 if "fruit" in text.lower() or "apple" in text.lower() or "banana" in text.lower():
                     return np.array([1.0, 0.0, 0.0], dtype=np.float32)
                 elif "car" in text.lower() or "vehicle" in text.lower():
@@ -79,8 +68,17 @@ def test_semantic_search(memory):
                 else:
                     return np.array([0.0, 0.0, 1.0], dtype=np.float32)
 
-        engine = EmbeddingEngine()
-        engine._model = MockModel()
+        EmbeddingEngine()._model = MockModel()
+
+    # Write some data
+    memory.write("bos://test/apple", "Apple is a fruit.", sacred=True)
+    memory.write("bos://test/car", "A car is a vehicle with four wheels.", sacred=True)
+    memory.write("bos://test/banana", "Banana is also a fruit, yellow in color.", sacred=True)
+
+    # Consolidate — vectors are embedded using the mock engine above
+    memory.consolidate("bos://test/apple")
+    memory.consolidate("bos://test/car")
+    memory.consolidate("bos://test/banana")
 
     # Semantic search for "fruit"
     results = memory.semantic_search("fruit", limit=2)

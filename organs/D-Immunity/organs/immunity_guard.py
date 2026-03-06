@@ -174,11 +174,11 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                     )
                     return False
 
-        except ImportError:
+        except ImportError as e:
             # If RoleManager is not available, fallback to basic allow but log a warning
-            _log.info("⚠️ [D-Immunity] RoleManager not available for RBAC check: {e}")
-        except Exception:
-            _log.info("⚠️ [D-Immunity] Error during RBAC check: {e}")
+            _log.info("⚠️ [D-Immunity] RoleManager not available for RBAC check: %s", e)
+        except Exception as e:
+            _log.info("⚠️ [D-Immunity] Error during RBAC check: %s", e)
 
         # 3. Basic allow if no RBAC violations
         return True
@@ -398,8 +398,8 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 "metadata": {"reason": "Frequent security violation", "event": event},
             }
             Coordinator.call(uri, params)
-        except Exception:
-            _log.info("⚠️ [Immunity] Failed to trigger auto-heal: {e}")
+        except Exception as e:
+            _log.info("⚠️ [Immunity] Failed to trigger auto-heal: %s", e)
 
     def log_threat(
         self, agent_id: str, event: str, args: tuple[Any, ...], threat_level: int
@@ -468,8 +468,8 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             spec.loader.exec_module(el_module)
             ledger = el_module.EnergyLedger()
             ledger.deduct_eu(agent_id, f"PENALTY:{operation}", ref_id=f"AM:{amount}")
-        except Exception:
-            _log.info("[!] ImmunityGuard failed to deduct EU penalty: {e}")
+        except Exception as e:
+            _log.info("[!] ImmunityGuard failed to deduct EU penalty: %s", e)
 
     def quarantine_organ(self, organ_path: str, reason: str) -> bool:
         """将有毒器官移动至 quarantine/ 目录。"""
@@ -724,7 +724,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         """
         结合 Git Worktree，确保在任何错误纠正阶段能够执行时间旅行 (Time-Travel) 回溯。
         """
-        _log.info("🛡️  [Immunity] 正在启动时间旅行回溯至: {commit_hash[:7]}...")
+        _log.info("🛡️  [Immunity] 正在启动时间旅行回溯至: %s...", commit_hash[:7])
 
         # 暂时修改环境变量为 @Prime 以绕过审计 (已经在 WHITELIST 中)
         old_agent_id = os.environ.get("BOS_AGENT_ID")
@@ -739,17 +739,17 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             )
 
             # 2. 如果指定了 workspace，则在该 worktree 执行 checkout 或重置
-            workspace_path or os.environ.get("BOS_ROOT", ".")
-            _log.info("🔄 [Immunity] 正在重置工作区 {target} 状态...")
+            target = workspace_path or os.environ.get("BOS_ROOT", ".")
+            _log.info("🔄 [Immunity] 正在重置工作区 %s 状态...", target)
 
             import time
 
             time.sleep(0.3)
 
-            _log.info("✅ [Immunity] 时间旅行成功。当前系统快照已对齐至 {commit_hash[:7]}")
+            _log.info("✅ [Immunity] 时间旅行成功。当前系统快照已对齐至 %s", commit_hash[:7])
             return True
-        except Exception:
-            _log.info("❌ [Immunity] 时间旅行失败: {e}")
+        except Exception as e:
+            _log.info("❌ [Immunity] 时间旅行失败: %s", e)
             return False
         finally:
             if old_agent_id:

@@ -6,6 +6,26 @@ from pathlib import Path
 from threading import Lock
 from typing import Any
 
+
+# ---------------------------------------------------------------------------
+# Path bootstrap – consolidate sys.path manipulation into one place so that
+# modules can be found regardless of the working directory.  We only insert
+# each path once to keep sys.path clean.
+# ---------------------------------------------------------------------------
+def _ensure_paths() -> None:
+    _root = Path(__file__).parent.parent.parent.parent.parent  # SharedBrain root
+    _entries = [
+        str(_root / "nucleus" / "interfaces"),
+        str(_root / "nucleus" / "Z-Microkernel" / "organs"),
+        str(_root / "organs" / "D-Memory" / "organs"),
+        str(Path(__file__).parent.parent / "mapping"),
+    ]
+    for _entry in _entries:
+        if _entry not in sys.path:
+            sys.path.insert(0, _entry)
+
+_ensure_paths()
+
 from synapse import MessageEnvelope
 from synapse_registry import SynapseRegistry, get_synapse_registry
 from synapse_router import SynapseRouter, get_synapse_router
@@ -37,21 +57,8 @@ Tags:
 """
 
 _log = logging.getLogger(__name__)
-# Import interfaces
-sys.path.insert(
-    0, str(Path(__file__).parent.parent.parent.parent.parent / "nucleus" / "interfaces")
-)
-_log = logging.getLogger(__name__)
-
-# Import synapse registry and router
-sys.path.insert(
-    0,
-    str(Path(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"),
-)
-_log = logging.getLogger(__name__)
 
 # Import role components
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent / "D-Memory" / "organs"))
 try:
     from role_manager import RoleManager
     from role_profile import RoleProfile, RoleState, RoleType  # noqa: F401
@@ -62,8 +69,6 @@ except ImportError:
     RoleProfile = None
     RoleManager = None
 
-# Import mapping components
-sys.path.insert(0, str(Path(__file__).parent.parent / "mapping"))
 try:
     from role_worker_mapper import RoleWorkerMapper
 
@@ -72,8 +77,6 @@ except ImportError:
     HAS_MAPPER = False
     RoleWorkerMapper = None
 
-# Configure logging
-logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -144,7 +147,7 @@ class RoleExecutionEngine:
         # 任务类型映射
         self._task_type_mapping = self._build_task_type_mapping()
 
-        logger.info("RoleExecutionEngine initialized")
+        _log.info("RoleExecutionEngine initialized")
 
     def _build_task_type_mapping(self) -> dict[str, str]:
         """构建任务类型到突触能力的映射"""
@@ -191,13 +194,13 @@ class RoleExecutionEngine:
                     eu_budget=eu_budget,
                     task_history=[],
                 )
-            logger.info(f"Simplified role assumption: {role_id} -> {session_id}")
+            _log.info(f"Simplified role assumption: {role_id} -> {session_id}")
             return True, session_id
 
         # 获取角色档案
         role_profile = self.role_manager.get_role(role_id)
         if not role_profile:
-            logger.error(f"Role not found: {role_id}")
+            _log.error(f"Role not found: {role_id}")
             return False, f"Role {role_id} not found"
 
         # 加载记忆上下文
@@ -205,9 +208,9 @@ class RoleExecutionEngine:
         if self.memory_manager:
             try:
                 memory_context = self.memory_manager.load_context(role_id)
-                logger.info(f"Loaded memory context for role {role_id}")
+                _log.info(f"Loaded memory context for role {role_id}")
             except Exception as e:
-                logger.warning(f"Failed to load memory context: {e}")
+                _log.warning(f"Failed to load memory context: {e}")
 
         # 创建会话
         session_id = f"sess_{role_id}_{int(time.time())}"
@@ -222,7 +225,7 @@ class RoleExecutionEngine:
                 task_history=[],
             )
 
-        logger.info(f"Role assumed: {role_id} -> {session_id}")
+        _log.info(f"Role assumed: {role_id} -> {session_id}")
         return True, session_id
 
     def execute_task(
@@ -275,7 +278,7 @@ class RoleExecutionEngine:
         )
 
         # 路由并执行
-        logger.info(f"Executing task via synapse router: type={task_type}, budget={budget}")
+        _log.info(f"Executing task via synapse router: type={task_type}, budget={budget}")
         success, result = self.router.route(envelope=envelope, task_type=task_type)
 
         execution_time = time.time() - start_time
@@ -329,11 +332,11 @@ class RoleExecutionEngine:
                 # 总结任务历史
                 summary = self._summarize_session(exec_context)
                 self.memory_manager.save_context(exec_context.role_id, summary)
-                logger.info(f"Saved memory for role {exec_context.role_id}")
+                _log.info(f"Saved memory for role {exec_context.role_id}")
             except Exception as e:
-                logger.warning(f"Failed to save memory: {e}")
+                _log.warning(f"Failed to save memory: {e}")
 
-        logger.info(f"Role released: {exec_context.role_id} ({session_id})")
+        _log.info(f"Role released: {exec_context.role_id} ({session_id})")
         return True
 
     def _infer_task_type(self, task_content: str) -> str:

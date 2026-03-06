@@ -149,8 +149,18 @@ class FederationRouter:
             return {"status": "error", "error": str(exc)}
 
     def route_to_node_sync(self, node_id: str, envelope: Any) -> dict[str, Any]:
-        """Synchronous wrapper — runs an event loop for callers without async context."""
-        return asyncio.run(self.route_to_node(node_id, envelope))
+        """Synchronous wrapper — safe to call from both sync and async contexts."""
+        coro = self.route_to_node(node_id, envelope)
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            loop = None
+        if loop and loop.is_running():
+            import concurrent.futures
+
+            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                return pool.submit(asyncio.run, coro).result()
+        return asyncio.run(coro)
 
     # ── Health check ──────────────────────────────────────────────────────────
 

@@ -22,7 +22,10 @@ DEXEC_ENGINE = ROOT / "organs" / "D-Execution" / "organs" / "engine"
 
 try:
     # 尝试从 engine 包导入 (如果 organs/D-Execution/organs 在 sys.path)
+    import engine.cognitive_bus as _cb_mod
     from engine.cognitive_bus import Bus, CognitiveBus
+    # 确保 sys.modules["cognitive_bus"] 可用（供 reload 测试使用）
+    sys.modules.setdefault("cognitive_bus", _cb_mod)
 except ImportError:
     # 兼容性回退
     root_path = Path(__file__).parent.parent.parent.parent

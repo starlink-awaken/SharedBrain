@@ -39,7 +39,7 @@ class MetabolicMode(Enum):
 class InsufficientEnergyError(Exception):
     def __init__(self, current: float, required: float):
         super().__init__(
-            f"EU Exhausted: current {current}, required {required}. Metabolic starvation triggered."
+            f"Insufficient EU: current {current}, required {required}. Metabolic starvation triggered."
         )
 
 
@@ -128,13 +128,15 @@ class EnergyLedger(BaseMembrane):
                         "INSERT INTO eu_ledger (agent_id, operation, amount, balance_after, memo) VALUES (?, ?, ?, ?, ?)",
                         (agent_id, operation, -amount, new_balance, memo),
                     )
-                return {"status": "success", "balance": new_balance, "consumed": amount}
+                return {"success": True, "amount": amount, "balance": new_balance, "consumed": amount}
             finally:
                 conn.close()
-        except InsufficientEnergyError:
-            raise
+        except InsufficientEnergyError as e:
+            # 余额不足：返回结构化失败响应，而非向上抛出（让调用方可按 result["success"] 分支处理）
+            current = self.get_balance()
+            return {"success": False, "message": str(e), "balance": current}
         except Exception as e:
-            return {"status": "error", "message": str(e)}
+            return {"success": False, "status": "error", "message": str(e)}
 
     def deduct_usage(
         self,
@@ -144,10 +146,20 @@ class EnergyLedger(BaseMembrane):
         usage: dict | None = None,
         cost_per_token: float = 0.001,
     ) -> dict[str, Any]:
-        """按 token 用量扣费。usage = {prompt_tokens, completion_tokens}"""
+        """按 token 用量扣费。usage = {prompt_tokens, completion_tokens}
+        若无 token 用量（usage 为空），则退化为固定税率（TAX_RATES 查表）。
+        """
         usage = usage or {}
         total_tokens = usage.get("prompt_tokens", 0) + usage.get("completion_tokens", 0)
-        amount = total_tokens * cost_per_token
+        if total_tokens == 0:
+            # 无 token 数据：使用固定税率表（如 MEMBRANE_CROSS = 0.5）
+            amount = self.TAX_RATES.get(operation, self.TAX_RATE_DEFAULT)
+        else:
+            amount = total_tokens * cost_per_token
+        # 余额不足时直接抛出 InsufficientEnergyError，让调用方感知
+        current = self.get_balance()
+        if self.mode == MetabolicMode.STRICT and current < amount and operation not in self.EMERGENCY_ELIGIBLE_OPS:
+            raise InsufficientEnergyError(current, amount)
         return self._handle_consume(
             {
                 "agent_id": agent_id,
@@ -175,11 +187,13 @@ class EnergyLedger(BaseMembrane):
         )
 
     def credit_eu(self, amount: float, memo: str = "") -> dict[str, Any]:
-        """奖励 EU（负向扣除 = 增加余额）。"""
+        """奖励 EU（正值 = 增加余额；负值 = 扣减余额，可用于强制设定目标余额）。
+        修复：移除 abs()，允许负向 credit 作为余额调整手段。
+        """
         return self._handle_consume(
             {
                 "agent_id": "@System",
-                "amount": -abs(amount),
+                "amount": -amount,  # 正 amount → 增余额；负 amount → 减余额
                 "operation": "NECTAR_REWARD",
                 "reason": memo,
             }
