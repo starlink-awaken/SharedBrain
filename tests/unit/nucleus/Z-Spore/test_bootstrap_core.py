@@ -38,7 +38,8 @@ class TestLinkManager_Init:
     def test_workspace_and_spore_root_stored(self, tmp_path):
         workspace = tmp_path / "ws"
         spore_root = tmp_path / "sr"
-        workspace.mkdir(); spore_root.mkdir()
+        workspace.mkdir()
+        spore_root.mkdir()
         lm = LinkManager(workspace, spore_root)
         assert lm.workspace == workspace
         assert lm.spore_root == spore_root

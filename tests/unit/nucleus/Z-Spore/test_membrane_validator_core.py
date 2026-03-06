@@ -4,9 +4,6 @@ trigger checking, violation recording, and custom handlers (M1-T3).
 import os
 import sys
 from datetime import datetime
-from unittest.mock import MagicMock
-
-import pytest
 
 # ── path bootstrap ────────────────────────────────────────────────────────────
 _BOS_ROOT = os.path.join(os.path.dirname(__file__), "../../../../..")
@@ -20,7 +17,6 @@ from nucleus.Z_Spore.membrane.models import (  # noqa: E402
     Operation,
     ValidationResult,
 )
-
 
 # ── helpers ───────────────────────────────────────────────────────────────────
 
