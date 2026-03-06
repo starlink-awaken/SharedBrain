@@ -31,11 +31,6 @@ sys.path.insert(0, str(ROOT / "nucleus" / "Z-Microkernel" / "organs"))
 sys.path.insert(0, str(ROOT / "nucleus" / "Z-Spore" / "init"))
 
 # Import components under test
-from organs.D_Memory.organs.nks.tree_sitter_extractor import (
-    TreeSitterExtractionResult,
-    TreeSitterExtractor,
-)
-
 from organs.D_Memory.organs.nks.graph_store import Entity, GraphStore, Relation
 from organs.D_Memory.organs.nks.impact_analyzer import ImpactAnalyzer, ImpactReport
 from organs.D_Memory.organs.nks.query_engine import (
@@ -43,6 +38,10 @@ from organs.D_Memory.organs.nks.query_engine import (
     CentralityScore,
     GraphQueryEngine,
     PathResult,
+)
+from organs.D_Memory.organs.nks.tree_sitter_extractor import (
+    TreeSitterExtractionResult,
+    TreeSitterExtractor,
 )
 
 # =============================================================================

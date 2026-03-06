@@ -58,6 +58,9 @@ class CapabilityMatcher(BaseMembrane):
             # 默认匹配开发者角色或通用角色
             return self._find_default_role()
 
+        if self.role_manager is None:
+            return None
+
         roles = self.role_manager.list_roles(status="active")
 
         best_match = None
@@ -104,6 +107,8 @@ class CapabilityMatcher(BaseMembrane):
         Returns:
             默认的开发者角色或第一个活跃角色。
         """
+        if self.role_manager is None:
+            return None
         roles = self.role_manager.list_roles(status="active")
         for r in roles:
             if r.type.value == "developer":

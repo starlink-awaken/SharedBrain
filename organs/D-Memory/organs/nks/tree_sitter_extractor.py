@@ -273,9 +273,21 @@ class TreeSitterExtractor:
 
     def __init__(self, *, languages: list[str] | None = None) -> None:
         self.languages = languages or list(self.SUPPORTED_LANGUAGES.keys())
-        # _parsers: holds tree-sitter parser instances; empty dict in stub mode
         self._parsers: dict = {}
-        _log.debug("TreeSitterExtractor initialised (stub / fallback-regex mode)")
+        for lang in self.languages:
+            if lang in self.SUPPORTED_LANGUAGES:
+                mod_name = self.SUPPORTED_LANGUAGES[lang]["module"]
+                try:
+                    import importlib
+
+                    import tree_sitter
+                    mod = importlib.import_module(mod_name)
+                    lang_obj = tree_sitter.Language(mod.language())
+                    parser = tree_sitter.Parser(lang_obj)
+                    self._parsers[lang] = parser
+                except ImportError as e:
+                    _log.debug(f"Could not load tree-sitter parser for {lang}: {e}")
+        _log.debug(f"TreeSitterExtractor initialised with parsers: {list(self._parsers.keys())}")
 
     # ------------------------------------------------------------------
     # Public API
@@ -331,8 +343,43 @@ class TreeSitterExtractor:
         if use_fallback:
             entities, relations = _extract_regex(source_code, language, file_path)
         else:
-            # Placeholder: real tree-sitter extraction would go here.
-            entities, relations = _extract_regex(source_code, language, file_path)
+            parser = self._parsers.get(language)
+            if not parser:
+                entities, relations = _extract_regex(source_code, language, file_path)
+            else:
+                entities, relations = [], []
+                try:
+                    tree = parser.parse(bytes(source_code, "utf8"))
+                    lang_config = self.SUPPORTED_LANGUAGES.get(language, {})
+                    entity_types = lang_config.get("entity_types", {})
+
+                    def traverse(node):
+                        if node.type in entity_types:
+                            kind = entity_types[node.type]
+                            name_node = None
+                            for child in node.children:
+                                if child.type == "identifier" or child.type == "type_identifier" or child.type == "name":
+                                    name_node = child
+                                    break
+
+                            if name_node:
+                                name = source_code[name_node.start_byte:name_node.end_byte]
+                                eid = uuid.uuid4().hex[:12]
+                                entities.append(
+                                    CandidateEntity(
+                                        entity_id=eid,
+                                        name=name,
+                                        properties={"type": kind},
+                                        source_file=file_path,
+                                    )
+                                )
+                        for child in node.children:
+                            traverse(child)
+
+                    traverse(tree.root_node)
+                except Exception as e:
+                    _log.error(f"Tree-sitter parse error: {e}")
+                    entities, relations = _extract_regex(source_code, language, file_path)
 
         funcs_count = sum(
             1

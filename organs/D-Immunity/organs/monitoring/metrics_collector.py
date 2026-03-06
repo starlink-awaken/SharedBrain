@@ -53,6 +53,9 @@ class MetricsCollector:
             db_path = str(Path(__file__).parent.parent / "data" / "traces.db")
 
         self._db_path = db_path
+        # Ensure the data directory exists before opening the database
+        db_dir = Path(self._db_path).parent
+        db_dir.mkdir(parents=True, exist_ok=True)
         self._init_db()
 
     def _init_db(self) -> None:

@@ -5,46 +5,35 @@ Status: ACTIVE
 Version: 2.0.0
 Owner: '@Architect'
 Layer: Z-Microkernel
-Summary: "Cognitive operations module - Contains base classes and operation implementations"
+Summary: "Cognitive operations package - 7 core thinking primitives"
 ---
 
-Cognitive Operations
-====================
+Cognitive Operations Package
 
-This module contains the seven core cognitive operations (op1-op7) that form
-the foundation of the Meta-Protocol Engine's cognitive enhancement capabilities.
-
-Operations:
-- op1: future_lookback - Evaluate decisions from future perspectives
-- op2: multi_perspective_analysis - Analyze from multiple stakeholder viewpoints
-- op3: counterfactual_test - Test robustness across alternative scenarios
-- op4: close_loop_validation - Compare predictions vs actual results
-- op5: process_audit - Reflect on thinking process quality
-- op6: self_evolution - Propose system optimizations
-- op7: knowledge_first - Retrieve trusted knowledge before generating content
+Contains the 7 core cognitive operations that form the meta-protocol:
+- op1: Future Lookback
+- op2: Multi-Perspective Analysis
+- op3: Counterfactual Test
+- op4: Close Loop Validation
+- op5: Process Audit
+- op6: Self Evolution
+- op7: Knowledge First
 """
 
 from nucleus.Z_Microkernel.organs.meta_protocol.operations.base import (
     Assumption,
     CognitiveResult,
     ICognitiveOperation,
+    OperationContext,
     TransparencyAnnotation,
     UncertaintyInterval,
 )
-from nucleus.Z_Microkernel.organs.meta_protocol.operations.op1_future_lookback import (
-    FutureLookbackOperation,
-)
-from nucleus.Z_Microkernel.organs.meta_protocol.operations.op2_multi_perspective import (
-    MultiPerspectiveOperation,
-)
 
 __all__ = [
-    "ICognitiveOperation",
-    "CognitiveResult",
-    "TransparencyAnnotation",
     "Assumption",
+    "CognitiveResult",
+    "ICognitiveOperation",
+    "OperationContext",
+    "TransparencyAnnotation",
     "UncertaintyInterval",
-    "FutureLookbackOperation",
-    "MultiPerspectiveOperation",
 ]
-

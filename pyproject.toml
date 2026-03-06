@@ -123,7 +123,6 @@ addopts = [
     "-q",
     "--strict-markers",
     "--import-mode=importlib",
-    "--reruns=3",
 ]
 markers = [
     "asyncio: marks tests as asyncio tests",

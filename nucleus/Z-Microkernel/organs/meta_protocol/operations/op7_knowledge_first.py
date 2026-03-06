@@ -1,0 +1,223 @@
+"""
+---
+Type: CognitiveOperation
+Status: ACTIVE
+Version: 2.0.0
+Owner: '@Architect'
+Layer: Z-Microkernel
+Summary: "Knowledge First - retrieve trusted knowledge before generating content"
+---
+
+Knowledge First Operation (op7)
+
+Retrieves knowledge from trusted sources before generating responses to
+ensure grounding in established information.
+"""
+
+import logging
+from datetime import datetime
+from typing import Any
+
+from nucleus.Z_Microkernel.organs.meta_protocol.operations.base import (
+    Assumption,
+    CognitiveResult,
+    ICognitiveOperation,
+    TransparencyAnnotation,
+    UncertaintyInterval,
+)
+
+_log = logging.getLogger(__name__)
+
+
+class KnowledgeFirstOperation(ICognitiveOperation):
+    """Knowledge First cognitive operation.
+
+    Retrieves knowledge from D-Memory before generating responses to ensure
+    content is grounded in trusted information.
+    """
+
+    def __init__(self, config: Any, memory_api: Any = None):
+        """Initialize with config and optional memory API.
+
+        Args:
+            config: Configuration object
+            memory_api: D-Memory UnifiedMemoryAPI instance (optional)
+        """
+        super().__init__(config)
+        self.memory_api = memory_api
+
+    def validate_input(
+        self,
+        query: str,
+        knowledge_sources: list[str] | None,
+        context: dict
+    ) -> bool:
+        """Validate input parameters.
+
+        Args:
+            query: Query string
+            knowledge_sources: Knowledge sources list
+            context: Context dictionary
+
+        Returns:
+            bool: True if inputs are valid
+        """
+        if not query or not isinstance(query, str):
+            _log.error("Invalid query: must be non-empty string")
+            return False
+
+        return True
+
+    def execute(
+        self,
+        query: str,
+        knowledge_sources: list[str] | None,
+        context: dict
+    ) -> CognitiveResult:
+        """Execute knowledge-first retrieval.
+
+        Args:
+            query: Query description
+            knowledge_sources: Knowledge source list (optional)
+            context: Additional context information
+
+        Returns:
+            CognitiveResult with retrieved knowledge and synthesized response
+        """
+        self._start_timer()
+
+        try:
+            if not self.validate_input(query, knowledge_sources, context):
+                raise ValueError("Invalid input parameters")
+
+            _log.info(f"Executing knowledge-first retrieval: query='{query[:50]}...'")
+
+            # Retrieve knowledge from D-Memory
+            retrieved_knowledge = self._retrieve_knowledge(query, knowledge_sources)
+
+            # Synthesize response based on knowledge
+            synthesized_response = self._synthesize_with_knowledge(
+                query, retrieved_knowledge
+            )
+
+            # Track knowledge sources
+            sources_used = [k.get("source", "unknown") for k in retrieved_knowledge]
+
+            # Create assumptions
+            assumptions = [
+                Assumption(
+                    assumption_id="knowledge_first_1",
+                    description="Retrieved knowledge is trustworthy",
+                    validity_condition="Knowledge sources are verified",
+                    impact_if_invalid="Response may contain inaccurate information"
+                ),
+                Assumption(
+                    assumption_id="knowledge_first_2",
+                    description="Knowledge is up-to-date",
+                    validity_condition="Knowledge base is regularly updated",
+                    impact_if_invalid="Response may be outdated"
+                )
+            ]
+
+            # Create uncertainty intervals
+            uncertainty_intervals = {
+                "knowledge_coverage": UncertaintyInterval(
+                    metric_name="knowledge_coverage",
+                    bounds=(0.5, 0.9),
+                    confidence=0.7,
+                    reasoning="Coverage depends on knowledge base completeness"
+                )
+            }
+
+            # Create transparency annotation
+            transparency = TransparencyAnnotation(
+                perspectives_used=["knowledge_base"],
+                assumptions_made=assumptions,
+                uncertainty_intervals=uncertainty_intervals,
+                confidence_level=0.8,
+                timestamp=datetime.now(),
+                knowledge_sources=sources_used
+            )
+
+            return CognitiveResult(
+                success=True,
+                output_data={
+                    "retrieved_knowledge": retrieved_knowledge,
+                    "knowledge_sources": sources_used,
+                    "synthesized_response": synthesized_response,
+                    "retrieval_summary": {
+                        "knowledge_items": len(retrieved_knowledge),
+                        "sources_consulted": len(set(sources_used))
+                    }
+                },
+                transparency=transparency,
+                execution_time_ms=self._calculate_execution_time()
+            )
+
+        except Exception as e:
+            _log.error(f"Knowledge-first retrieval failed: {e}")
+            return self._create_error_result(e)
+
+    def _retrieve_knowledge(
+        self,
+        query: str,
+        knowledge_sources: list[str] | None
+    ) -> list[dict[str, Any]]:
+        """Retrieve knowledge from D-Memory.
+
+        Args:
+            query: Query string
+            knowledge_sources: Optional list of source filters
+
+        Returns:
+            List[Dict]: Retrieved knowledge items
+        """
+        if self.memory_api is None:
+            _log.warning("D-Memory not available, returning empty knowledge")
+            return []
+
+        try:
+            # Use D-Memory hybrid query (KV + vector + graph)
+            filters = {"sources": knowledge_sources} if knowledge_sources else None
+            knowledge = self.memory_api.query(
+                query=query,
+                mode="hybrid",
+                filters=filters
+            )
+
+            return knowledge if knowledge else []
+
+        except Exception as e:
+            _log.warning(f"Knowledge retrieval failed: {e}, returning empty")
+            return []
+
+    def _synthesize_with_knowledge(
+        self,
+        query: str,
+        retrieved_knowledge: list[dict[str, Any]]
+    ) -> str:
+        """Synthesize response based on retrieved knowledge.
+
+        Args:
+            query: Original query
+            retrieved_knowledge: Retrieved knowledge items
+
+        Returns:
+            str: Synthesized response
+        """
+        if not retrieved_knowledge:
+            return f"No knowledge base available. Response generated for query: {query}."
+
+        # Simple synthesis - in production, this would be more sophisticated
+        knowledge_summary = "\n".join([
+            f"- {k.get('content', k.get('description', 'No content'))}"
+            for k in retrieved_knowledge[:5]  # Limit to top 5
+        ])
+
+        response = (
+            f"Based on {len(retrieved_knowledge)} knowledge items:\n"
+            f"{knowledge_summary}\n\n"
+            f"Synthesized response: The query '{query}' is addressed by the above knowledge."
+        )
+
+        return response

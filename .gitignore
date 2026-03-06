@@ -52,6 +52,7 @@ htmlcov/
 *~
 .serena/
 .crush/
+.kiro/
 .claude/
 .sisyphus/
 .agent/

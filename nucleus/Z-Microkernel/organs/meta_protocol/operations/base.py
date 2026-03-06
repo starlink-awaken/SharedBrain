@@ -1,6 +1,6 @@
 """
 ---
-Type: Module
+Type: DataModel
 Status: ACTIVE
 Version: 2.0.0
 Owner: '@Architect'
@@ -8,63 +8,50 @@ Layer: Z-Microkernel
 Summary: "Base classes and data models for cognitive operations"
 ---
 
-Base Cognitive Operation Classes
-=================================
-
-This module defines the abstract base class for cognitive operations and
-the core data models used throughout the Meta-Protocol Engine.
-
-Key Classes:
-- ICognitiveOperation: Abstract base class for all cognitive operations
-- CognitiveResult: Standard result format for operation execution
-- TransparencyAnnotation: Metadata about perspectives, assumptions, and uncertainty
-- Assumption: Explicit assumption tracking for critical decisions
-- UncertaintyInterval: Quantified uncertainty bounds for metrics
+Base classes and data structures for Meta-Protocol cognitive operations.
 """
 
+import logging
+import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
+_log = logging.getLogger(__name__)
+
 
 @dataclass
 class Assumption:
-    """Explicit assumption for critical decisions.
-
-    Assumptions are tracked to enable closed-loop validation when they
-    become invalid or are violated.
+    """Represents an assumption made during cognitive operations.
 
     Attributes:
-        assumption_id: Unique identifier for this assumption
+        assumption_id: Unique identifier for the assumption
         description: Human-readable description of the assumption
-        validity_condition: Condition under which this assumption holds
+        validity_condition: Condition under which the assumption holds
         impact_if_invalid: Description of impact if assumption is violated
-        status: Current status (active, validated, invalidated)
+        status: Current status of the assumption (default: "active")
     """
     assumption_id: str
     description: str
     validity_condition: str
     impact_if_invalid: str
-    status: str = "active"  # active, validated, invalidated
+    status: str = "active"
 
 
 @dataclass
 class UncertaintyInterval:
-    """Quantified uncertainty bounds for a metric.
-
-    Represents the range of possible values for a metric along with
-    confidence level and reasoning.
+    """Represents uncertainty bounds for a metric.
 
     Attributes:
-        metric_name: Name of the metric being quantified
+        metric_name: Name of the metric
         bounds: Tuple of (lower_bound, upper_bound)
         confidence: Confidence level (0.0-1.0)
-        reasoning: Explanation of uncertainty source
+        reasoning: Explanation for the uncertainty interval
     """
     metric_name: str
     bounds: tuple[float, float]
-    confidence: float  # 0.0-1.0
+    confidence: float
     reasoning: str
 
 
@@ -72,38 +59,38 @@ class UncertaintyInterval:
 class TransparencyAnnotation:
     """Transparency metadata for cognitive operation results.
 
-    Provides full transparency about which perspectives were consulted,
-    what assumptions were made, and what uncertainties exist in the result.
+    Provides reflexive information about how a decision was made,
+    including perspectives consulted, assumptions made, and uncertainty.
 
     Attributes:
         perspectives_used: List of perspective IDs consulted
-        assumptions_made: List of explicit Assumption objects
-        uncertainty_intervals: Dict mapping metric names to UncertaintyInterval objects
+        assumptions_made: List of assumptions made during operation
+        uncertainty_intervals: Dict mapping metric names to uncertainty intervals
         confidence_level: Overall confidence in the result (0.0-1.0)
-        timestamp: When this annotation was created (optional, defaults to now)
+        timestamp: When the annotation was created
         knowledge_sources: List of knowledge sources consulted
     """
     perspectives_used: list[str]
     assumptions_made: list[Assumption]
     uncertainty_intervals: dict[str, UncertaintyInterval]
-    confidence_level: float  # 0.0-1.0
+    confidence_level: float
     timestamp: datetime = field(default_factory=datetime.now)
     knowledge_sources: list[str] = field(default_factory=list)
 
 
 @dataclass
 class CognitiveResult:
-    """Standard result format for cognitive operation execution.
+    """Result structure for all cognitive operations.
 
-    All cognitive operations (op1-op7) return results in this format,
-    ensuring consistency and enabling composition of operations.
+    Provides a standardized return format with success status,
+    output data, transparency annotation, and execution metrics.
 
     Attributes:
         success: Whether the operation completed successfully
-        output_data: Operation-specific output data
-        transparency: Transparency annotation with metadata
+        output_data: Dictionary containing operation-specific results
+        transparency: Transparency annotation for the operation
         execution_time_ms: Execution time in milliseconds
-        error: Error message if operation failed
+        error: Optional error message if operation failed
     """
     success: bool
     output_data: dict[str, Any]
@@ -113,30 +100,29 @@ class CognitiveResult:
 
 
 class ICognitiveOperation(ABC):
-    """Abstract base class for all cognitive operations.
+    """Abstract base class for cognitive operations.
 
-    All seven cognitive operations (op1-op7) implement this interface,
-    ensuring consistent behavior and enabling polymorphic usage.
-
-    Subclasses must implement:
-    - execute(): Perform the cognitive operation
-    - validate_input(): Validate input parameters before execution
+    All cognitive operations (op1-op7) must implement this interface
+    to ensure consistent behavior and error handling.
     """
+
+    def __init__(self, config: Any):
+        """Initialize the cognitive operation.
+
+        Args:
+            config: Configuration object containing operation settings
+        """
+        self.config = config
+        self._start_time: float | None = None
 
     @abstractmethod
     def execute(self, *args, **kwargs) -> CognitiveResult:
         """Execute the cognitive operation.
 
-        Args:
-            *args: Positional arguments specific to the operation
-            **kwargs: Keyword arguments specific to the operation
+        This method must be implemented by all concrete operations.
 
         Returns:
-            CognitiveResult containing operation output and metadata
-
-        Raises:
-            ValueError: If input validation fails
-            OperationError: If operation execution fails
+            CognitiveResult: Structured result with transparency annotation
         """
         pass
 
@@ -144,26 +130,74 @@ class ICognitiveOperation(ABC):
     def validate_input(self, *args, **kwargs) -> bool:
         """Validate input parameters before execution.
 
-        Args:
-            *args: Positional arguments to validate
-            **kwargs: Keyword arguments to validate
-
         Returns:
-            True if input is valid
-
-        Raises:
-            ValueError: If input is invalid with specific error message
+            bool: True if inputs are valid, False otherwise
         """
         pass
 
-    def _calculate_execution_time(self, start_time: float, end_time: float) -> float:
+    def _start_timer(self) -> None:
+        """Start execution timer."""
+        self._start_time = time.time()
+
+    def _calculate_execution_time(self, start_time: float | None = None, end_time: float | None = None) -> float:
         """Calculate execution time in milliseconds.
 
+        Can be called with explicit start/end times, or using the internal _start_time timer.
+
         Args:
-            start_time: Start timestamp (from time.time())
-            end_time: End timestamp (from time.time())
+            start_time: Optional start time from time.time()
+            end_time: Optional end time from time.time()
 
         Returns:
-            Execution time in milliseconds
+            float: Execution time in milliseconds
         """
-        return (end_time - start_time) * 1000.0
+        if start_time is not None and end_time is not None:
+            return (end_time - start_time) * 1000.0
+        if self._start_time is None:
+            return 0.0
+        return (time.time() - self._start_time) * 1000.0
+
+    def _create_error_result(self, error: Exception) -> CognitiveResult:
+        """Create a CognitiveResult for an error condition.
+
+        Args:
+            error: The exception that occurred
+
+        Returns:
+            CognitiveResult: Result indicating failure
+        """
+        return CognitiveResult(
+            success=False,
+            output_data={},
+            transparency=TransparencyAnnotation(
+                perspectives_used=[],
+                assumptions_made=[],
+                uncertainty_intervals={},
+                confidence_level=0.0
+            ),
+            execution_time_ms=(time.time() - self._start_time) * 1000.0 if self._start_time else 0.0,
+            error=str(error)
+        )
+
+
+@dataclass
+class OperationContext:
+    """Context information for operation execution.
+
+    Provides shared context that can be passed between operations
+    in a workflow.
+
+    Attributes:
+        audit_id: Unique identifier linking all operations in a flow
+        perspectives: List of perspective IDs to use
+        scenarios: List of scenario IDs to use
+        parent_operation: Name of parent operation if nested
+        execution_depth: Depth of nested operation calls
+        metadata: Additional context-specific metadata
+    """
+    audit_id: str
+    perspectives: list[str]
+    scenarios: list[str]
+    parent_operation: str | None = None
+    execution_depth: int = 0
+    metadata: dict[str, Any] = field(default_factory=dict)
