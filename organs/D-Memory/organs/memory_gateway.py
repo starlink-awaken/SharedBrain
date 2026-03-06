@@ -38,11 +38,19 @@ from typing import TypedDict
 
 _log = logging.getLogger(__name__)
 
-__all__ = ["MemoryGateway"]
+__all__ = ["MemoryGateway", "TokenIssuanceError"]
 
 # Token field separator — used when minting and when parsing tokens.
-# Changing this constant invalidates all previously issued tokens.
-_TOKEN_SEP = "."
+_TOKEN_SEP = "."  # WARNING: changing this invalidates all existing tokens; requires full token rotation
+
+
+class TokenIssuanceError(RuntimeError):
+    """Raised when a new access token cannot be issued.
+
+    Typically wraps an underlying :exc:`RuntimeError` from
+    :meth:`MemoryGateway._init_db` when the backing SQLite database cannot be
+    created (e.g. filesystem permission denied, disk full).
+    """
 
 
 class TokenSession(TypedDict):
@@ -113,6 +121,24 @@ class MemoryGateway:
        instance and forcing all workers to re-authenticate; tokens carry
        short :attr:`DEFAULT_TOKEN_EXPIRY` TTLs (1 hour) so natural expiry
        already limits the blast radius of a compromised token.
+
+    Token Revocation Example
+    ------------------------
+    To eagerly invalidate a token before it expires::
+
+        gw = MemoryGateway()
+        uri, token = gw.issue_access_pass("worker-42", "researcher")
+
+        # … worker finishes its task …
+
+        revoked = gw.revoke_token(token)
+        assert revoked is True  # token was active and is now removed
+
+        # Attempting to use the token after revocation raises PermissionError:
+        try:
+            gw.read_memory(uri, token)
+        except PermissionError:
+            pass  # expected — token no longer valid
     """
 
     DEFAULT_TOKEN_EXPIRY: int = 3600  # seconds
@@ -236,6 +262,10 @@ class MemoryGateway:
 
         Raises:
             ValueError: If *role* contains illegal characters.
+            TokenIssuanceError: If the backing SQLite database cannot be
+                initialised — e.g. filesystem permission denied or disk full.
+                Wraps the underlying :exc:`RuntimeError` from
+                :meth:`_init_db`.
 
         Examples:
             >>> gw = MemoryGateway()
@@ -252,8 +282,16 @@ class MemoryGateway:
 
         with self._tokens_lock:
             db_path = self.active_tokens[token]["db_path"]
+        # SQLite CREATE TABLE IF NOT EXISTS is atomic; concurrent callers are safe.
+        # Even if two threads reach this point simultaneously for the same role,
+        # _init_db uses "CREATE TABLE IF NOT EXISTS" which SQLite executes atomically.
         if not os.path.exists(db_path):
-            self._init_db(db_path)
+            try:
+                self._init_db(db_path)
+            except RuntimeError as exc:
+                raise TokenIssuanceError(
+                    f"Failed to initialise memory DB for role {safe_role!r}: {exc}"
+                ) from exc
 
         _log.info(f"🔑 [D-Memory] Issued cryptographic pass for {worker_id} (Role: {safe_role})")
         return uri, token
@@ -394,6 +432,38 @@ class MemoryGateway:
             )
             conn.commit()
         return mem_id
+
+    def revoke_token(self, token: str) -> bool:
+        """Eagerly invalidate a previously issued access token.
+
+        Removes *token* from :attr:`active_tokens` so that any subsequent call
+        to :meth:`read_memory`, :meth:`write_memory`, or :meth:`_verify_token`
+        with that token immediately raises :exc:`PermissionError`.
+
+        Args:
+            token: The opaque token string previously returned by
+                :meth:`issue_access_pass`.
+
+        Returns:
+            ``True`` if the token was found and successfully removed.
+            ``False`` if the token was not in the active registry (already
+            expired, already revoked, or never issued by this instance).
+
+        Examples:
+            >>> gw = MemoryGateway()
+            >>> uri, token = gw.issue_access_pass("worker-7", "analyst")
+            >>> gw.revoke_token(token)
+            True
+            >>> gw.revoke_token(token)  # second call — already removed
+            False
+        """
+        with self._tokens_lock:
+            if token in self.active_tokens:
+                worker_id = self.active_tokens[token].get("worker_id", "unknown")
+                del self.active_tokens[token]
+                _log.info("[D-Memory] Token revoked (worker=%s)", worker_id)
+                return True
+            return False
 
 
 # Singleton instance to be imported by the MCP server

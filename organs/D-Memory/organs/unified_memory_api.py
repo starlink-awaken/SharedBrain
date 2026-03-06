@@ -113,6 +113,25 @@ class UnifiedMemoryAPI:
         result = await api.query("What is the B-OS architecture?")
 
     All subsystem arguments are optional — missing systems are silently skipped.
+
+    Subsystem Return Format
+    -----------------------
+    Each per-subsystem adapter normalises raw results into :class:`MemoryItem`
+    objects.  The table below shows the raw dict keys expected from each
+    subsystem **before** normalisation:
+
+    ============  ================================  ==========  ===========
+    Subsystem     Content key(s)                    Score key   Notes
+    ============  ================================  ==========  ===========
+    ``holo``      ``"content"`` → ``"title"``       ``"score"`` full dict stored in ``metadata``; default score **0.5**
+    ``factgraph`` ``"content"`` → ``"fact"``         ``"score"`` full dict stored in ``metadata``; default score **0.5**
+    ``nks``       ``str(path)`` (PathResult.paths)   ``"score"`` constructed dict; default score **0.6** for paths, **0.5** for scalar result
+    ============  ================================  ==========  ===========
+
+    When a key is absent the fallback key (``→``) is tried, then ``str(r)``
+    is used as the last resort.  All scores are normalised to the ``[0, 1]``
+    range by convention; values outside that range are accepted but may sort
+    unexpectedly.
     """
 
     DEFAULT_LIMIT = 10
@@ -203,14 +222,24 @@ class UnifiedMemoryAPI:
         q: str,
         memory_types: list[str] | None = None,
         limit: int = DEFAULT_LIMIT,
+        timeout: float = 30.0,
     ) -> QueryResult:
         """Synchronous wrapper for :meth:`query`. Safe to call from any context.
 
         Delegates to :func:`nucleus.Z_Microkernel.organs.async_utils.run_sync`
         which handles nested-loop scenarios (e.g. Jupyter, FastAPI) without
         raising "cannot run a new event loop while another loop is running".
+
+        Args:
+            q:            Natural-language query string.
+            memory_types: Optional subsystem filter (see :meth:`query`).
+            limit:        Maximum items per subsystem before merging.
+            timeout:      Maximum seconds to wait for the async query to
+                          complete.  Defaults to ``30.0``.  Raises
+                          :exc:`asyncio.TimeoutError` if the deadline is
+                          exceeded before all subsystems respond.
         """
-        return run_sync(self.query(q, memory_types, limit))
+        return run_sync(asyncio.wait_for(self.query(q, memory_types, limit), timeout=timeout))
 
     # ── Per-subsystem adapters ────────────────────────────────────────────────
 
@@ -236,8 +265,13 @@ class UnifiedMemoryAPI:
                 "[UnifiedMemory] FactGraph subsystem missing .query() method — skipping"
             )
             return []
-        # TypeError means our call signature is wrong; surface it immediately
-        # so the caller can fix the integration rather than silently returning [].
+        except (TypeError, ValueError) as exc:
+            # Gracefully degrade: return empty list on query failure.
+            # fault-tolerance: all subsystems degrade independently — a bad
+            # call signature or unexpected data shape must not take down the
+            # whole query bus.
+            _log.error("[UnifiedMemory] FactGraph query error: %s", exc)
+            return []
         items = []
         for r in raw or []:
             content = r.get("content") or r.get("fact") or str(r)
@@ -260,7 +294,10 @@ class UnifiedMemoryAPI:
             _log.error("[UnifiedMemory] NKS subsystem error: %s", exc)
             raw = []
         except (TypeError, ValueError) as exc:
-            # Bad data or unexpected NKS API shape — unknown exception category
+            # Gracefully degrade: return empty result on bad data / unexpected
+            # NKS API shape.
+            # fault-tolerance: all subsystems degrade independently — failures
+            # in one subsystem never affect results from the others.
             _log.error("[UnifiedMemory] NKS query unexpected error: %s", exc)
             raw = []
         except AttributeError as exc:
