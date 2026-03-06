@@ -25,6 +25,7 @@ Implements Cryptographic URI Mediation for Memory Access.
 Never exposes raw DB paths to external workers.
 """
 
+import collections
 import hashlib
 import hmac
 import logging
@@ -142,6 +143,7 @@ class MemoryGateway:
     """
 
     DEFAULT_TOKEN_EXPIRY: int = 3600  # seconds
+    _MAX_ACTIVE_TOKENS: int = int(os.environ.get("BOS_MAX_ACTIVE_TOKENS", "10000"))
 
     def __init__(self) -> None:
         # Per-instance secret; intentionally NOT read from env so every process
@@ -152,7 +154,8 @@ class MemoryGateway:
 
         self._tokens_lock = threading.RLock()
         # Token registry: token -> TokenSession  (guarded by _tokens_lock)
-        self.active_tokens: dict[str, TokenSession] = {}
+        # Uses OrderedDict so we can evict the oldest entry when capacity is reached.
+        self.active_tokens: collections.OrderedDict[str, TokenSession] = collections.OrderedDict()
 
     @staticmethod
     def _validate_role_name(role: str) -> str:
@@ -219,6 +222,14 @@ class MemoryGateway:
                 db_path=os.path.join(self.base_dir, f"{safe_role}.db"),
                 hmac_sig=sig,
             )
+            # Enforce capacity limit — evict oldest (LRU-FIFO) entry when over cap.
+            if len(self.active_tokens) > self._MAX_ACTIVE_TOKENS:
+                _log.warning(
+                    "Token capacity limit reached (%d), evicting oldest token",
+                    self._MAX_ACTIVE_TOKENS,
+                )
+                oldest = next(iter(self.active_tokens))
+                del self.active_tokens[oldest]
         return token
 
     def _cleanup_expired_tokens(self) -> int:

@@ -118,3 +118,38 @@ class TestHoloMemory:
         # 验证WM、LTM、Git同步状态
         # 这个测试需要更复杂的setup，暂时跳过具体实现
         pass
+
+    # --- LRU eviction tests ---
+
+    def test_wm_lru_eviction_removes_oldest(self, db_path):
+        """_LRUDict must silently evict the oldest entry when maxsize is exceeded."""
+        from holo_memory import _LRUDict
+
+        lru: _LRUDict = _LRUDict(maxsize=3)
+        lru["first"] = "a"
+        lru["second"] = "b"
+        lru["third"] = "c"
+        # Adding a 4th entry must evict "first"
+        lru["fourth"] = "d"
+        assert "first" not in lru, "Oldest key must be evicted by LRU"
+        assert len(lru) == 3
+
+    def test_wm_respects_max_size(self, db_path):
+        """len(wm) must never exceed _WM_MAX_SIZE."""
+        from holo_memory import HoloMemory
+
+        mem = HoloMemory(db_path)
+        maxsize = mem._wm.maxsize
+        for i in range(maxsize + 50):
+            mem.wm_store(f"overflow_key_{i}", f"value_{i}")
+        assert len(mem._wm) <= maxsize, f"WM grew beyond maxsize ({maxsize})"
+
+    def test_get_stats_returns_dict(self, memory):
+        """get_stats() must return a dict with the required LRU keys."""
+        stats = memory.get_stats()
+        assert isinstance(stats, dict), "get_stats must return a dict"
+        assert "wm_size" in stats
+        assert "wm_max_size" in stats
+        assert "wm_usage_pct" in stats
+        assert stats["wm_max_size"] > 0
+        assert 0.0 <= stats["wm_usage_pct"] <= 100.0

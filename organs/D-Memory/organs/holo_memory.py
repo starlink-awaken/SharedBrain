@@ -4,6 +4,7 @@ import logging
 import math
 import os
 import sqlite3
+import threading
 import time
 from dataclasses import dataclass, field
 from typing import Any, NamedTuple
@@ -80,10 +81,36 @@ class MNode:
         return r_t * self.importance * (1.0 - self.entropy)
 
 
+class _LRUDict(collections.OrderedDict):
+    """OrderedDict with LRU eviction up to maxsize.
+
+    Thread-safety: callers are responsible for external locking when used in
+    multi-threaded contexts.  :class:`HoloMemory` protects all accesses with
+    ``_wm_lock``.
+    """
+
+    def __init__(self, maxsize: int = 1000) -> None:
+        super().__init__()
+        self.maxsize = maxsize
+
+    def __setitem__(self, key, value):
+        super().__setitem__(key, value)
+        self.move_to_end(key)
+        if len(self) > self.maxsize:
+            oldest = next(iter(self))
+            del self[oldest]
+
+    def __getitem__(self, key):
+        value = super().__getitem__(key)
+        self.move_to_end(key)
+        return value
+
+
 class HoloMemory(BaseMembrane):
     """负责管理短时工作记忆 (WM) 与 长时固化记忆 (LTM) 的生命周期。"""
 
-    MAX_WM_SIZE = 1000
+    _WM_MAX_SIZE: int = int(os.environ.get("BOS_WM_MAX_SIZE", "1000"))
+    MAX_WM_SIZE = _WM_MAX_SIZE  # backward-compat alias
     THETA_CONSOLIDATE = 0.4  # WM→LTM 固化的最低权值
     THETA_FORGET = 0.05  # LTM GC 遗忘阈值
     LAMBDA = 0.0001  # Ebbinghaus 遗忘速率（~3h 衰减至 0.7）
@@ -95,8 +122,9 @@ class HoloMemory(BaseMembrane):
         self.db_path = db_path or os.environ.get(
             "BOS_MEMORY_DB", "organs/D-Memory/data/ACT-memory.db"
         )
-        # Working Memory (WM) 存储字典
-        self._wm: dict[str, MNode] = {}
+        # Working Memory (WM) — LRU-evicting dict; bounded by _WM_MAX_SIZE
+        self._wm: _LRUDict = _LRUDict(maxsize=self._WM_MAX_SIZE)
+        self._wm_lock: threading.Lock = threading.Lock()
         # 确保目录存在（仅对文件路径，跳过内存数据库）
         if self.db_path != ":memory:":
             db_dir = os.path.dirname(self.db_path)
@@ -201,9 +229,11 @@ class HoloMemory(BaseMembrane):
             sacred=sacred,
             tags=tags or [],
         )
-        self._wm[key] = node
+        with self._wm_lock:
+            self._wm[key] = node
 
-        # 容量管理
+        # 容量管理 — LRU eviction handles hard cap; _batch_consolidate promotes to LTM
+        # when WM reaches MAX_WM_SIZE (secondary promotion pathway).
         if len(self._wm) >= self.MAX_WM_SIZE:
             self._batch_consolidate()
 
@@ -239,7 +269,8 @@ class HoloMemory(BaseMembrane):
 
     def consolidate(self, key: str) -> bool:
         """固化 WM 节点至 LTM。"""
-        node = self._wm.pop(key, None)
+        with self._wm_lock:
+            node = self._wm.pop(key, None)
         if not node:
             return False
 
@@ -307,8 +338,9 @@ class HoloMemory(BaseMembrane):
     def forget(self, key: str) -> bool:
         """显式遗忘。"""
         found = False
-        if self._wm.pop(key, None):
-            found = True
+        with self._wm_lock:
+            if self._wm.pop(key, None):
+                found = True
 
         with self._get_connection() as conn:
             cursor = conn.execute("DELETE FROM ltm_nodes WHERE key = ?", (key,))
@@ -371,7 +403,15 @@ class HoloMemory(BaseMembrane):
     def get_stats(self) -> dict[str, Any]:
         with self._get_connection() as conn:
             ltm_count = conn.execute("SELECT COUNT(*) FROM ltm_nodes").fetchone()[0]
-        return {"wm_size": len(self._wm), "ltm_size": ltm_count, "max_wm": self.MAX_WM_SIZE}
+        wm_size = len(self._wm)
+        wm_max = self._wm.maxsize
+        return {
+            "wm_size": wm_size,
+            "wm_max_size": wm_max,
+            "wm_usage_pct": round(wm_size / wm_max * 100, 1),
+            "ltm_size": ltm_count,
+            "max_wm": self.MAX_WM_SIZE,  # backward-compat
+        }
 
     def validate_internal_state(self) -> bool:
         with self._get_connection() as conn:
