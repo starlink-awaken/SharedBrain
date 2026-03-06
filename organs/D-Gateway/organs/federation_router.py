@@ -4,7 +4,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Copilot'
-Authority: D-Gateway/rules/federation_protocol.md
+Authority: AGENTS.md
 Layer: L3
 Summary: 'FederationRouter — HTTP-based cross-node message routing with circuit-breaker.'
 ---
@@ -21,9 +21,22 @@ import logging
 import threading
 import time
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Protocol, runtime_checkable
+
+from nucleus.Z_Microkernel.organs.async_utils import run_sync
 
 _log = logging.getLogger(__name__)
+
+__all__ = ["FederationRouter", "NodeRecord"]
+
+
+@runtime_checkable
+class AsyncHTTPClient(Protocol):
+    """Protocol for an injectable async HTTP client (e.g. httpx.AsyncClient)."""
+
+    async def post(self, url: str, json: dict, timeout: float) -> Any: ...  # noqa: D102
+    async def get(self, url: str, timeout: float) -> Any: ...  # noqa: D102
+
 
 # ---------------------------------------------------------------------------
 # Node registry entry
@@ -45,28 +58,49 @@ class NodeRecord:
 
 @dataclass
 class _CircuitBreaker:
+    """Per-node circuit breaker with half-open recovery.
+
+    States:
+        CLOSED    — normal operation; ``can_execute()`` returns True.
+        OPEN      — tripped after FAILURE_THRESHOLD consecutive failures;
+                    blocks execution for OPEN_DURATION_S seconds.
+        HALF-OPEN — after OPEN_DURATION_S has elapsed the next call is
+                    permitted so the breaker can self-heal on success.
+
+    Thread-safety: ``can_execute()``, ``record_success()``, and
+    ``record_failure()`` are all protected by an internal ``threading.Lock``
+    so multiple threads routing to the same node do not race on shared state.
+    """
+
     failure_count: int = 0
     open_until: float = 0.0
+    # Trip after this many consecutive failures (OPEN transition).
     FAILURE_THRESHOLD: int = 5
+    # Hold OPEN for this many seconds before entering HALF-OPEN state.
     OPEN_DURATION_S: float = 30.0
-    # Lock excluded from eq/repr so dataclass comparison stays simple
+    # Lock excluded from eq/repr so dataclass comparison stays simple.
     _lock: threading.Lock = field(
         default_factory=threading.Lock, compare=False, repr=False
     )
 
     def can_execute(self) -> bool:
-        if self.open_until and time.monotonic() < self.open_until:
-            return False
-        return True
+        """Return True when the breaker allows a request to proceed."""
+        with self._lock:
+            # OPEN → check if OPEN_DURATION_S has elapsed (half-open transition)
+            if self.open_until and time.monotonic() < self.open_until:
+                return False  # Still within the OPEN window — reject the call
+            return True
 
     def record_success(self) -> None:
         with self._lock:
+            # Reset to CLOSED state: clear failure count and open sentinel.
             self.failure_count = 0
             self.open_until = 0.0
 
     def record_failure(self) -> None:
         with self._lock:
             self.failure_count += 1
+            # Trip to OPEN once we hit the failure threshold.
             if self.failure_count >= self.FAILURE_THRESHOLD:
                 self.open_until = time.monotonic() + self.OPEN_DURATION_S
                 _log.warning("Circuit breaker OPEN for %s seconds", self.OPEN_DURATION_S)
@@ -87,12 +121,11 @@ class FederationRouter:
         Response: JSON Receipt
     """
 
-    def __init__(self, http_client=None, timeout_s: float = 10.0):
+    def __init__(self, http_client: AsyncHTTPClient | None = None, timeout_s: float = 10.0):
         """
         Args:
-            http_client: Injected async HTTP client (must have .post() coroutine).
-                         Defaults to httpx.AsyncClient() if httpx is available,
-                         or a best-effort stdlib fallback otherwise.
+            http_client: Injected async HTTP client (must satisfy :class:`AsyncHTTPClient`).
+                         Defaults to a best-effort stdlib urllib fallback if omitted.
             timeout_s:   Per-request timeout in seconds.
         """
         self._nodes: dict[str, NodeRecord] = {}
@@ -156,18 +189,13 @@ class FederationRouter:
             return {"status": "error", "error": str(exc)}
 
     def route_to_node_sync(self, node_id: str, envelope: Any) -> dict[str, Any]:
-        """Synchronous wrapper — safe to call from both sync and async contexts."""
-        coro = self.route_to_node(node_id, envelope)
-        try:
-            loop = asyncio.get_running_loop()
-        except RuntimeError:
-            loop = None
-        if loop and loop.is_running():
-            import concurrent.futures
+        """Synchronous wrapper — safe to call from both sync and async contexts.
 
-            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-                return pool.submit(asyncio.run, coro).result()
-        return asyncio.run(coro)
+        Delegates to :func:`nucleus.Z_Microkernel.organs.async_utils.run_sync`
+        which transparently handles nested-loop scenarios (e.g. Jupyter, FastAPI)
+        by spinning the coroutine in a worker thread when a loop is already running.
+        """
+        return run_sync(self.route_to_node(node_id, envelope))
 
     # ── Health check ──────────────────────────────────────────────────────────
 
@@ -187,11 +215,31 @@ class FederationRouter:
 
     @staticmethod
     def _serialise(envelope: Any) -> dict:
+        """Convert *envelope* to a plain JSON-serialisable dict.
+
+        Resolution order:
+        1. Objects exposing ``__dict__`` — public attributes are extracted
+           (keys starting with ``_`` are excluded to avoid leaking private
+           state like ``_lock`` or ``_cache``).
+        2. Plain ``dict`` — returned unchanged.
+        3. Everything else — ``str()`` is attempted so primitives and
+           third-party objects get a best-effort representation.  If even
+           ``str()`` raises, a :class:`ValueError` is raised with context so
+           callers receive a structured error rather than a silent string dump.
+        """
         if hasattr(envelope, "__dict__"):
             return {k: v for k, v in envelope.__dict__.items() if not k.startswith("_")}
         if isinstance(envelope, dict):
             return envelope
-        return {"payload": str(envelope)}
+        try:
+            return {"payload": str(envelope)}
+        except (TypeError, AttributeError) as e:
+            _log.error(
+                "Serialization failed for envelope %s: %s",
+                getattr(envelope, "id", "?"),
+                e,
+            )
+            raise ValueError(f"Cannot serialize envelope: {e}") from e
 
     async def _post(self, url: str, payload: dict, method: str = "POST") -> dict:
         """Perform HTTP request; uses httpx if available, else urllib fallback."""
@@ -206,7 +254,7 @@ class FederationRouter:
             return resp
 
         # stdlib urllib fallback (sync, wrapped in executor)
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
         return await loop.run_in_executor(None, self._urllib_post, url, payload, method)
 
     def _urllib_post(self, url: str, payload: dict, method: str) -> dict:

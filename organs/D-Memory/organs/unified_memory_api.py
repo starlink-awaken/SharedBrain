@@ -4,7 +4,7 @@ Type: Interface
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Copilot'
-Authority: D-Memory/rules/unified_memory.md
+Authority: AGENTS.md
 Layer: L3
 Summary: 'UnifiedMemoryAPI — parallel multi-memory query bus (holo + factgraph + nks).'
 ---
@@ -21,7 +21,14 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
+from nucleus.Z_Microkernel.organs.async_utils import run_sync
+
 _log = logging.getLogger(__name__)
+
+__all__ = ["UnifiedMemoryAPI", "MemoryItem", "QueryResult"]
+
+# Canonical set of supported memory subsystem identifiers.
+MEMORY_TYPES: frozenset[str] = frozenset({"holo", "factgraph", "nks"})
 
 # ---------------------------------------------------------------------------
 # Data model
@@ -93,14 +100,26 @@ class UnifiedMemoryAPI:
 
         Args:
             q:            Natural-language query string.
-            memory_types: Optional filter list (subsets of {"holo", "factgraph", "nks"}).
-                          None = query all available.
+            memory_types: Optional filter list (subsets of ``MEMORY_TYPES``).
+                          ``None`` = query all available subsystems.
             limit:        Maximum items per subsystem before merging.
 
         Returns:
-            QueryResult with merged, deduplicated, score-sorted items.
+            :class:`QueryResult` with merged, deduplicated, score-sorted items.
+
+        Raises:
+            ValueError: If *q* is empty or contains only whitespace.
+
+        Example::
+
+            result = await api.query("what is consciousness", limit=5, memory_types=["holo"])
+            for item in result.items:
+                print(item.content)
         """
-        active = set(memory_types) if memory_types else {"holo", "factgraph", "nks"}
+        if not q or not q.strip():
+            raise ValueError("query must be a non-empty string")
+
+        active = set(memory_types) if memory_types else set(MEMORY_TYPES)
         t0 = time.monotonic()
 
         tasks: dict[str, asyncio.Task] = {}
@@ -139,13 +158,18 @@ class UnifiedMemoryAPI:
         memory_types: list[str] | None = None,
         limit: int = DEFAULT_LIMIT,
     ) -> QueryResult:
-        """Synchronous convenience wrapper."""
-        return asyncio.run(self.query(q, memory_types, limit))
+        """Synchronous wrapper for :meth:`query`. Safe to call from any context.
+
+        Delegates to :func:`nucleus.Z_Microkernel.organs.async_utils.run_sync`
+        which handles nested-loop scenarios (e.g. Jupyter, FastAPI) without
+        raising "cannot run a new event loop while another loop is running".
+        """
+        return run_sync(self.query(q, memory_types, limit))
 
     # ── Per-subsystem adapters ────────────────────────────────────────────────
 
     async def _query_holo(self, q: str, limit: int) -> list[MemoryItem]:
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
         raw = await loop.run_in_executor(
             None, self._holo.keyword_search, q, limit
         )
@@ -156,7 +180,7 @@ class UnifiedMemoryAPI:
         return items
 
     async def _query_factgraph(self, q: str, limit: int) -> list[MemoryItem]:
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
         try:
             raw = await loop.run_in_executor(None, self._fact.query, q, limit)
         except TypeError:
@@ -169,7 +193,7 @@ class UnifiedMemoryAPI:
         return items
 
     async def _query_nks(self, q: str, limit: int) -> list[MemoryItem]:
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
         try:
             # GraphQueryEngine.find_paths returns PathResult objects
             path_result = await loop.run_in_executor(None, self._nks.find_paths, q)
@@ -177,8 +201,16 @@ class UnifiedMemoryAPI:
                 raw = [{"content": str(p), "score": 0.6} for p in (path_result.paths or [])[:limit]]
             else:
                 raw = [{"content": str(path_result), "score": 0.5}]
-        except (TypeError, ValueError, AttributeError, RuntimeError) as exc:
-            _log.debug("NKS query fallback: %s", exc)
+        except RuntimeError as exc:
+            # Infrastructure/subsystem failure — log at error level
+            _log.error("[UnifiedMemory] NKS subsystem error: %s", exc)
+            raw = []
+        except (TypeError, ValueError) as exc:
+            # Bad data or unexpected NKS API shape — log at warning level
+            _log.warning("[UnifiedMemory] NKS query data error: %s", exc)
+            raw = []
+        except AttributeError as exc:
+            _log.debug("NKS query fallback (missing attribute): %s", exc)
             raw = []
         items = []
         for r in raw or []:
@@ -189,10 +221,21 @@ class UnifiedMemoryAPI:
 
     @staticmethod
     def _merge(items: list[MemoryItem], cap: int) -> list[MemoryItem]:
-        """Deduplicate by content key, then sort by score descending."""
+        """Deduplicate by content key, then sort by score descending.
+
+        Deduplication algorithm:
+          1. Each item is keyed by :meth:`MemoryItem.dedup_key` — a normalised,
+             lowercased, 120-char prefix of the content string.
+          2. When two items share the same key the one with the *higher* score
+             wins, ensuring cross-subsystem duplicates always surface the most
+             confident hit.
+          3. After deduplication the surviving items are sorted by ``score``
+             descending and truncated to *cap* entries.
+        """
         seen: dict[str, MemoryItem] = {}
         for item in items:
             key = item.dedup_key()
+            # Keep the higher-scoring item when duplicates collide.
             if key not in seen or item.score > seen[key].score:
                 seen[key] = item
         return sorted(seen.values(), key=lambda x: x.score, reverse=True)[:cap]
