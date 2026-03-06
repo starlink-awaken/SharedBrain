@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from nucleus.Z_Microkernel.organs.config.config_bus import ConfigBus, Event
-from nucleus.Z_Microkernel.organs.config.config_loader import ConfigLoader
+from nucleus.Z_Microkernel.organs.config.config_loader import FileConfigLoader as ConfigLoader
 from nucleus.Z_Microkernel.organs.config.config_loader import (
     ValidationError as ConfigValidationError,
 )
