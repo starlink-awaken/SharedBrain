@@ -23,6 +23,8 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
     *   *Rationale:* Facilitates high-concurrency agent dispatching while maintaining atomic resource integrity and non-blocking I/O.
 *   **Storage Chakras:** SQLite with AsyncDBQueue (Batch Writing)
     *   *Rationale:* Eliminates "database is locked" errors during high-frequency trace and audit logging via background write-ahead queues.
+*   **Universal Storage DAL:** IRelationalProvider, IKVProvider, IBlobProvider interfaces
+    *   *Rationale:* Abstracts physical storage engines (SQLite, LocalFS) to prepare for true distributed storage environments (e.g. TiDB, Redis, S3).
 
 ## Data & Persistence
 *   **Database:** SQLite (>= 3.38)
