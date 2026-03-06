@@ -56,6 +56,8 @@ __all__ = [
     "create_permission_guard",
 ]
 
+# See: nucleus/interfaces/role.py for IRole/Permission contracts
+# See: organs/D-Memory/organs/role_manager.py for RoleManager implementation
 _log = logging.getLogger(__name__)
 
 
