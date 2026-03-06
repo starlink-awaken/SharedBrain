@@ -2,23 +2,43 @@
 ---
 Type: Kernel
 Status: ACTIVE
-Version: 1.0.0
+Version: 2.0.0
 Owner: '@Sisyphus'
 Layer: L3
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for config_loader.py'
+Summary: >
+  Centralized environment-variable config loader with schema registry,
+  singleton access, type-casting, required-field validation, and an
+  env > file > default priority chain.  Backward-compat file-based loader
+  preserved as FileConfigLoader.
 Tags:
-- auto-metadata
+  - config
+  - env-vars
+  - schema
+  - singleton
 ---
 """
 
 """
-配置加载器 v1.0.0
-负责加载、验证和缓存配置
+配置加载器 v2.0.0
+=================
+新增功能:
+  - ConfigLoader 单例 – 支持 env var > 默认值优先链
+  - SchemaRegistry – 注册 key / type / default / required
+  - ConfigValidationError – 启动时缺少必填字段时抛出
+  - BOS_CONFIG_SCHEMA  – 预注册的 15 个核心环境变量
+
+向后兼容保留:
+  - Config            (文件配置对象)
+  - ValidationResult  (文件验证结果包装器)
+  - ValidationError   (文件验证异常, ConfigValidationError 的别名)
+  - FileConfigLoader  (原 ConfigLoader – 基于 YAML 文件)
 """
+
 
 import hashlib
 import logging
+import os
+import threading
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -30,9 +50,344 @@ from .schema_validator import SchemaValidator
 
 _log = logging.getLogger(__name__)
 
+# ---------------------------------------------------------------------------
+# New: env-var based singleton config loader
+# ---------------------------------------------------------------------------
+
+
+class ConfigValidationError(Exception):
+    """Raised when required configuration keys are missing or invalid."""
+
+    def __init__(self, message: str, errors: list[str] | None = None) -> None:
+        super().__init__(message)
+        self.errors: list[str] = errors or []
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"message": str(self), "errors": self.errors}
+
+
+@dataclass
+class ConfigSchema:
+    """Schema definition for a single configuration key."""
+
+    key: str
+    type: type
+    default: Any
+    description: str
+    required: bool = False
+
+
+class ConfigLoader:
+    """
+    Singleton environment-variable configuration loader.
+
+    Priority chain: env vars > defaults registered via schema.
+
+    Usage::
+
+        loader = ConfigLoader.get_instance()
+        root = loader.get("BOS_ROOT", default="/tmp", cast=str)
+        timeout = loader.get("WORKER_TIMEOUT_SECONDS", cast=int)
+    """
+
+    _instance: ConfigLoader | None = None
+    _lock: threading.Lock = threading.Lock()
+
+    def __init__(self) -> None:
+        self._schema: dict[str, ConfigSchema] = {}
+        self._cache: dict[str, Any] = {}
+
+    # ------------------------------------------------------------------
+    # Singleton
+    # ------------------------------------------------------------------
+
+    @classmethod
+    def get_instance(cls) -> ConfigLoader:
+        """Return the process-wide singleton instance (thread-safe)."""
+        if cls._instance is None:
+            with cls._lock:
+                if cls._instance is None:
+                    cls._instance = cls()
+        return cls._instance
+
+    @classmethod
+    def _reset(cls) -> None:
+        """Reset singleton and re-bootstrap BOS schemas – for testing only."""
+        with cls._lock:
+            cls._instance = None
+        # Re-register BOS schemas on the new instance so tests that call
+        # _reset() don't leave the singleton in an un-bootstrapped state.
+        _bootstrap_config_loader()
+
+    # ------------------------------------------------------------------
+    # Schema registry
+    # ------------------------------------------------------------------
+
+    def register_schema(self, schema: ConfigSchema) -> None:
+        """Register a schema definition for a configuration key."""
+        self._schema[schema.key] = schema
+        # Invalidate cache for this key so next .get() re-resolves
+        self._cache.pop(schema.key, None)
+        _log.debug("[ConfigLoader] registered schema for %s", schema.key)
+
+    # ------------------------------------------------------------------
+    # Core getter
+    # ------------------------------------------------------------------
+
+    def get(
+        self,
+        key: str,
+        default: Any = None,
+        required: bool = False,
+        cast: type | None = None,
+    ) -> Any:
+        """
+        Retrieve a configuration value.
+
+        Resolution order:
+        1. Environment variable (``os.environ``)
+        2. Schema default (if a schema was registered for *key*)
+        3. *default* argument
+
+        Args:
+            key:      Environment-variable name / config key.
+            default:  Fallback value when not found anywhere.
+            required: If ``True`` and the key is absent, raise
+                      :exc:`ConfigValidationError`.
+            cast:     Optional callable to cast the raw string value
+                      (e.g. ``int``, ``float``, ``bool``).
+
+        Returns:
+            The resolved (and optionally cast) value.
+
+        Raises:
+            ConfigValidationError: When *required* is ``True`` and the key
+                                   has no value.
+        """
+        if key in self._cache:
+            return self._cache[key]
+
+        # 1. Environment variable
+        raw: str | None = os.environ.get(key)
+
+        # 2. Schema default
+        if raw is None and key in self._schema:
+            schema_default = self._schema[key].default
+            if schema_default is not None:
+                # If cast not explicitly supplied, use schema type
+                effective_cast = cast or self._schema[key].type
+                value = self._apply_cast(schema_default, effective_cast)
+                self._cache[key] = value
+                return value
+            required_by_schema = self._schema[key].required
+        else:
+            required_by_schema = False
+
+        # 3. Call-site default
+        if raw is None:
+            if required or required_by_schema:
+                raise ConfigValidationError(
+                    f"Required configuration key '{key}' is not set.",
+                    errors=[f"Missing required key: {key}"],
+                )
+            value = default
+            self._cache[key] = value
+            return value
+
+        # Cast raw env-var string
+        effective_cast = cast
+        if effective_cast is None and key in self._schema:
+            effective_cast = self._schema[key].type
+        value = self._apply_cast(raw, effective_cast)
+        self._cache[key] = value
+        return value
+
+    # ------------------------------------------------------------------
+    # Validation
+    # ------------------------------------------------------------------
+
+    def validate(self) -> list[str]:
+        """
+        Validate all registered schema keys.
+
+        Returns:
+            A list of validation error strings (empty when all is well).
+        """
+        errors: list[str] = []
+        for key, schema in self._schema.items():
+            if schema.required and os.environ.get(key) is None and schema.default is None:
+                errors.append(f"Required key '{key}' is not set and has no default.")
+        return errors
+
+    # ------------------------------------------------------------------
+    # Bulk access
+    # ------------------------------------------------------------------
+
+    def get_all(self) -> dict[str, Any]:
+        """
+        Return a snapshot of all registered keys resolved to their values.
+
+        Missing optional keys that have no default are excluded.
+        """
+        result: dict[str, Any] = {}
+        for key in self._schema:
+            try:
+                result[key] = self.get(key)
+            except ConfigValidationError:
+                pass  # required but missing – skip in snapshot
+        return result
+
+    # ------------------------------------------------------------------
+    # Helpers
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _apply_cast(value: Any, cast: type | None) -> Any:
+        """Apply *cast* to *value*, handling ``bool`` specially."""
+        if cast is None or value is None:
+            return value
+        if cast is bool:
+            if isinstance(value, bool):
+                return value
+            return str(value).lower() in {"1", "true", "yes", "on"}
+        try:
+            return cast(value)
+        except (ValueError, TypeError) as exc:
+            _log.warning("[ConfigLoader] cast failed for value %r -> %s: %s", value, cast, exc)
+            return value
+
+
+# ---------------------------------------------------------------------------
+# BOS_CONFIG_SCHEMA – pre-registered core environment variables
+# ---------------------------------------------------------------------------
+
+BOS_CONFIG_SCHEMA: list[ConfigSchema] = [
+    ConfigSchema(
+        key="BOS_ROOT",
+        type=str,
+        default=None,
+        description="Project root directory; all relative paths resolve from here.",
+        required=False,
+    ),
+    ConfigSchema(
+        key="BOS_SECURITY_GATEWAY",
+        type=str,
+        default=None,
+        description="Security gateway component ID used by immunity organs.",
+        required=False,
+    ),
+    ConfigSchema(
+        key="BOS_REGISTRY_DB",
+        type=str,
+        default="registry.db",
+        description="Path to the SQLite worker-registry database.",
+        required=False,
+    ),
+    ConfigSchema(
+        key="BOS_ROUTER_DB",
+        type=str,
+        default="messages.db",
+        description="Path to the SQLite synapse-router message database.",
+        required=False,
+    ),
+    ConfigSchema(
+        key="BOS_AGENT_QUOTA_BYTES",
+        type=int,
+        default=10 * 1024 * 1024 * 1024,  # 10 GB
+        description="Maximum workspace quota per agent in bytes.",
+        required=False,
+    ),
+    ConfigSchema(
+        key="BOS_CLUSTER_KEY",
+        type=str,
+        default="DEFAULT_SECRET_KEY",
+        description="Shared secret used to authenticate intra-cluster requests.",
+        required=False,
+    ),
+    ConfigSchema(
+        key="BOS_MEMORY_URI",
+        type=str,
+        default=None,
+        description="URI for the external memory / knowledge service.",
+        required=False,
+    ),
+    ConfigSchema(
+        key="BOS_MEMORY_TOKEN",
+        type=str,
+        default=None,
+        description="Bearer token for authenticating with the memory service.",
+        required=False,
+    ),
+    ConfigSchema(
+        key="BOS_ROLE_NAME",
+        type=str,
+        default=None,
+        description="Default role name assigned to a freshly spawned worker.",
+        required=False,
+    ),
+    ConfigSchema(
+        key="BOS_DEBUG",
+        type=bool,
+        default=False,
+        description="Enable verbose debug logging across all BOS components.",
+        required=False,
+    ),
+    ConfigSchema(
+        key="BOS_WORKSPACE_URI",
+        type=str,
+        default=None,
+        description="URI pointing to the active agent workspace.",
+        required=False,
+    ),
+    ConfigSchema(
+        key="BOS_LOG_LEVEL",
+        type=str,
+        default="INFO",
+        description="Root log level for BOS (DEBUG/INFO/WARNING/ERROR/CRITICAL).",
+        required=False,
+    ),
+    ConfigSchema(
+        key="BOS_WORKSPACE",
+        type=str,
+        default=None,
+        description="Filesystem path to the shared BOS workspace directory.",
+        required=False,
+    ),
+    ConfigSchema(
+        key="EU_BUDGET_DEFAULT",
+        type=float,
+        default=1000.0,
+        description="Default energy-unit budget assigned to new execution plans.",
+        required=False,
+    ),
+    ConfigSchema(
+        key="WORKER_TIMEOUT_SECONDS",
+        type=int,
+        default=30,
+        description="Maximum seconds a worker may run before being timed out.",
+        required=False,
+    ),
+]
+
+
+def _bootstrap_config_loader() -> None:
+    """Register BOS_CONFIG_SCHEMA into the singleton on first import."""
+    loader = ConfigLoader.get_instance()
+    for schema in BOS_CONFIG_SCHEMA:
+        loader.register_schema(schema)
+
+
+_bootstrap_config_loader()
+
+
+# ---------------------------------------------------------------------------
+# Backward-compat: file-based config loader (original implementation)
+# ---------------------------------------------------------------------------
+
+
 @dataclass
 class Config:
-    """配置对象"""
+    """File-based configuration object (backward compat)."""
 
     path: Path
     data: dict
@@ -42,14 +397,14 @@ class Config:
 
     @classmethod
     def from_file(cls, path: Path) -> "Config":
-        """从文件加载配置"""
+        """Load config from a YAML file."""
         content = path.read_text(encoding="utf-8")
         checksum = hashlib.sha256(content.encode("utf-8")).hexdigest()
         data = yaml.safe_load(content)
         return cls(path=path, data=data, checksum=checksum)
 
     def get(self, key: str, default: Any = None) -> Any:
-        """获取配置值"""
+        """Retrieve a value from the loaded file config."""
         return self.data.get(key, default)
 
     def __getitem__(self, key: str) -> Any:
@@ -58,7 +413,7 @@ class Config:
 
 @dataclass
 class ValidationResult:
-    """验证结果包装器"""
+    """File-validation result wrapper (backward compat)."""
 
     valid: bool
     errors: list[str] = field(default_factory=list)
@@ -85,94 +440,46 @@ class FileConfigLoader:
         root_dir: Path | None = None,
         schema_dir: Path | None = None,
     ):
-        """
-        初始化配置加载器
-
-        Args:
-            root_dir: 配置文件根目录
-            schema_dir: Schema 定义文件目录
-        """
         self.root_dir = Path(root_dir) if root_dir else Path.cwd()
         self.schema_dir = Path(schema_dir) if schema_dir else self.root_dir / "schema"
 
-        # 缓存：path -> Config
+        # Caches
         self._cache: dict[Path, Config] = {}
-
-        # 验证器缓存：config_type -> SchemaValidator
         self._validators: dict[str, SchemaValidator] = {}
-
-        # 验证结果缓存
         self._validation_cache: dict[str, ValidationResult] = {}
 
     def load_config(self, path: str, config_type: str, force_reload: bool = False) -> Config:
-        """
-        加载配置
-
-        Args:
-            path: 配置文件路径 (相对或绝对)
-            config_type: 配置类型 ('worker' 或 'tool')
-            force_reload: 是否强制重新加载
-
-        Returns:
-            Config: 配置对象
-
-        Raises:
-            FileNotFoundError: 文件不存在
-            ValidationError: 验证失败
-        """
-        # 解析路径
+        """Load and validate a YAML config file, using cache when possible."""
         config_path = Path(path)
         if not config_path.is_absolute():
             config_path = self.root_dir / config_path
 
-        # 检查缓存
         if not force_reload and config_path in self._cache:
-            cached_config = self._cache[config_path]
-            _log.info("[ConfigLoader] 使用缓存配置：{config_path}")
-            return cached_config
+            _log.info("[FileConfigLoader] using cached config: %s", config_path)
+            return self._cache[config_path]
 
-        # 检查文件是否存在
         if not config_path.exists():
             raise FileNotFoundError(f"Configuration file not found: {config_path}")
 
-        # 加载配置
-        _log.info("[ConfigLoader] 加载配置：{config_path}")
+        _log.info("[FileConfigLoader] loading config: %s", config_path)
         config = Config.from_file(config_path)
 
-        # 验证配置
         validation_result = self.validate_config(config.data, config_type)
         if not validation_result.valid:
             error_msg = "; ".join(validation_result.errors)
-            raise ValidationError(f"配置验证失败：{error_msg}")
+            raise ValidationError(f"Config validation failed: {error_msg}")
 
-        # 添加元数据
         config.metadata["config_type"] = config_type
         config.metadata["validation"] = validation_result.to_dict()
-
-        # 更新缓存
         self._cache[config_path] = config
 
-        _log.info("[ConfigLoader] 配置加载成功：{config_path}")
+        _log.info("[FileConfigLoader] config loaded: %s", config_path)
         return config
 
     def validate_config(self, config: dict, config_type: str) -> ValidationResult:
-        """
-        验证配置
-
-        Args:
-            config: 配置字典
-            config_type: 配置类型
-
-        Returns:
-            ValidationResult: 验证结果
-        """
-        # 获取或创建验证器
+        """Validate *config* dict against the schema for *config_type*."""
         validator = self._get_validator(config_type)
-
-        # 执行验证
         schema_result = validator.validate_config(config, config_type)
-
-        # 包装结果
         return ValidationResult(
             valid=schema_result.valid,
             errors=[str(e) for e in schema_result.errors],
@@ -180,72 +487,54 @@ class FileConfigLoader:
         )
 
     def _get_validator(self, config_type: str) -> SchemaValidator:
-        """获取或创建 Schema 验证器"""
         if config_type not in self._validators:
             schema_path = self.schema_dir / f"{config_type}.yaml"
             self._validators[config_type] = SchemaValidator(schema_path)
         return self._validators[config_type]
 
     def hot_reload(self) -> bool:
-        """
-        热重载配置
-
-        检查所有已加载配置的 checksum，如有变化则重新加载
-
-        Returns:
-            bool: 是否有配置被重新加载
-        """
+        """Check all cached configs for changes and reload modified ones."""
         reloaded = False
-
         for path, cached_config in list(self._cache.items()):
             if not path.exists():
-                _log.info("[ConfigLoader] 配置文件已删除：{path}")
+                _log.info("[FileConfigLoader] config deleted: %s", path)
                 del self._cache[path]
                 reloaded = True
                 continue
 
-            # 检查 checksum
             current_content = path.read_text(encoding="utf-8")
             current_checksum = hashlib.sha256(current_content.encode("utf-8")).hexdigest()
 
             if current_checksum != cached_config.checksum:
-                _log.info("[ConfigLoader] 检测到配置变更：{path}")
-
-                # 重新加载
+                _log.info("[FileConfigLoader] detected change: %s", path)
                 config_type = cached_config.metadata.get("config_type", "worker")
                 try:
                     new_config = Config.from_file(path)
                     validation_result = self.validate_config(new_config.data, config_type)
-
                     if validation_result.valid:
                         new_config.metadata["config_type"] = config_type
                         new_config.metadata["validation"] = validation_result.to_dict()
                         self._cache[path] = new_config
-                        _log.info("[ConfigLoader] 配置重载成功：{path}")
+                        _log.info("[FileConfigLoader] reload success: %s", path)
                         reloaded = True
                     else:
-                        _log.info("[ConfigLoader] 配置重载验证失败：{path}")
-                        # 保留旧配置，记录错误
-
-                except Exception:
-                    _log.info("[ConfigLoader] 配置重载失败：{path}, 错误：{e}")
+                        _log.warning("[FileConfigLoader] reload validation failed: %s", path)
+                except Exception as exc:  # noqa: BLE001
+                    _log.error("[FileConfigLoader] reload error: %s – %s", path, exc)
 
         return reloaded
 
     def get_cached_config(self, path: str) -> Config | None:
-        """获取缓存的配置"""
         config_path = Path(path)
         if not config_path.is_absolute():
             config_path = self.root_dir / config_path
         return self._cache.get(config_path)
 
-    def clear_cache(self):
-        """清空缓存"""
+    def clear_cache(self) -> None:
         self._cache.clear()
-        _log.info("[ConfigLoader] 缓存已清空")
+        _log.info("[FileConfigLoader] cache cleared")
 
     def list_loaded_configs(self) -> list[dict]:
-        """列出所有已加载的配置"""
         return [
             {
                 "path": str(config.path),
@@ -264,9 +553,8 @@ class ValidationError(ConfigValidationError):
     Prefer using :exc:`ConfigValidationError` in new code.
     """
 
-    def __init__(self, message: str, errors: list[str] = None):
-        super().__init__(message)
-        self.errors = errors or []
+    def __init__(self, message: str, errors: list[str] | None = None) -> None:
+        super().__init__(message, errors)
 
     def to_dict(self) -> dict:
         return {

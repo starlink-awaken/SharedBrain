@@ -11,13 +11,10 @@ Covers:
 from __future__ import annotations
 
 import json
-import sqlite3
-import tempfile
 import os
+import sqlite3
 import sys
-import time
-from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
@@ -25,7 +22,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../../.."))
 
 from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
 from nucleus.Z_Microkernel.mesh.synapse.registry import SynapseRegistry, SynapseStatus
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -144,7 +140,7 @@ def test_persisted_record_logged_on_fresh_init(db_path, caplog):
 
     # Second registry — should log the persisted record at startup
     with caplog.at_level(logging.INFO, logger="nucleus.Z_Microkernel.mesh.synapse.registry"):
-        r2 = SynapseRegistry(db_path=db_path)
+        SynapseRegistry(db_path=db_path)
 
     # The startup log message contains "needs re-registration"
     assert any("needs re-registration" in record.message for record in caplog.records), (
@@ -207,7 +203,7 @@ def test_persist_record_handles_db_error_gracefully(db_path):
     with patch("nucleus.Z_Microkernel.mesh.synapse.registry.sqlite3.connect", side_effect=flaky_connect):
         # Should not raise even though DB is failing
         try:
-            synapse_id = registry.register(synapse)
+            registry.register(synapse)
             # Record may or may not be in memory depending on where exception hits
             # The important thing is no unhandled exception propagated
         except Exception:

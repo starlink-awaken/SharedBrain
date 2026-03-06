@@ -69,8 +69,8 @@ class HttpRPCRelay:
         """
         try:
             # Prefer the shared async_utils helper for safe loop detection.
-            import sys
             import os as _os
+            import sys
             _root = _os.environ.get("BOS_ROOT", _os.getcwd())
             sys.path.insert(0, _os.path.join(_root, "nucleus/Z-Microkernel/organs"))
             from async_utils import run_sync

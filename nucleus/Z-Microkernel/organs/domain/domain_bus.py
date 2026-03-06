@@ -22,8 +22,10 @@ messaging pattern for inter-domain communication.
 import asyncio
 import inspect
 import logging
+import queue as queue_module
 import threading
 import uuid
+from abc import ABC, abstractmethod
 from collections import defaultdict
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -531,6 +533,155 @@ class DomainBus(IDomainBus):
                 future = self._pending_requests[request_id]
                 if not future.done():
                     future.set_result(response)
+
+    # ------------------------------------------------------------------
+    # emit / consume / call  (IDomainBus abstract implementations)
+    # ------------------------------------------------------------------
+
+    async def emit(self, event_type: EventType, payload: dict[str, Any]) -> dict[str, bool]:
+        """
+        广播事件到所有已注册的域 (全局 emit)
+
+        将同一个事件并发发布到每个已注册的域，同时也会投递给通配符 ``"*"`` 的消费者队列。
+
+        Args:
+            event_type: 事件类型
+            payload:    事件载荷
+
+        Returns:
+            dict[str, bool]: 每个域的发布结果 ``{domain: success}``
+        """
+        with self._lock:
+            domains = list(self._registered_domains)
+
+        if not domains:
+            logger.debug("emit() called but no domains are registered; will only reach '*' consumers")
+            domains = ["*"]
+
+        logger.info("emit() broadcasting %s to %d domain(s)", event_type.value, len(domains))
+        results: dict[str, bool] = {}
+        for domain in domains:
+            event = Event(
+                source_domain="bus",
+                target_domain=domain,
+                event_type=event_type,
+                payload=payload,
+            )
+            results[domain] = await self.publish(domain, event)
+        return results
+
+    def consume(self, domain: str, maxsize: int = 0) -> queue_module.Queue:
+        """
+        返回一个绑定到指定域的事件队列 (consumer 模式)
+
+        每次向该域 :meth:`publish` 或全局 :meth:`emit` 时，事件都会自动
+        投递到返回的队列中。调用者应在完成后调用 :meth:`release_consumer`
+        解绑，否则队列会持续积压内存。
+
+        Args:
+            domain:  要消费的域名称；使用 ``"*"`` 接收所有域的事件
+            maxsize: Queue 最大容量，0 表示无界（默认）
+
+        Returns:
+            queue.Queue: 事件队列，元素类型为 :class:`Event`
+        """
+        q: queue_module.Queue = queue_module.Queue(maxsize=maxsize)
+        with self._consumer_queues_lock:
+            self._consumer_queues[domain].append(q)
+        logger.info("consume() registered consumer queue for domain '%s'", domain)
+        return q
+
+    def release_consumer(self, domain: str, q: queue_module.Queue) -> bool:
+        """
+        解绑消费者队列
+
+        Args:
+            domain: 域名称
+            q:      之前由 :meth:`consume` 返回的队列
+
+        Returns:
+            bool: 解绑是否成功
+        """
+        with self._consumer_queues_lock:
+            queues = self._consumer_queues.get(domain, [])
+            try:
+                queues.remove(q)
+                logger.info("release_consumer() unregistered queue for domain '%s'", domain)
+                return True
+            except ValueError:
+                return False
+
+    def register_rpc_handler(self, target: str, method: str, handler: Callable) -> None:
+        """
+        注册 :meth:`call` RPC 处理器
+
+        Args:
+            target:  目标名称（通常是域名或服务名）
+            method:  方法名称
+            handler: 可调用对象，签名为 ``handler(payload: dict) -> Any``
+
+        Raises:
+            TypeError: 如果 handler 不可调用
+        """
+        if not callable(handler):
+            raise TypeError(
+                f"RPC handler for {target}.{method} must be callable, got {type(handler)!r}"
+            )
+        with self._lock:
+            self._rpc_handlers[target][method] = handler
+        logger.info("register_rpc_handler() registered %s.%s", target, method)
+
+    def call(
+        self,
+        target: str,
+        method: str,
+        payload: dict[str, Any],
+        timeout: float | None = None,
+    ) -> Any:
+        """
+        同步 RPC 调用
+
+        在线程池中调用通过 :meth:`register_rpc_handler` 注册的处理器并阻塞等待结果。
+
+        Args:
+            target:  目标名称
+            method:  方法名称
+            payload: 请求载荷 (dict)
+            timeout: 超时秒数；``None`` 使用 ``default_timeout``
+
+        Returns:
+            Any: 处理器返回的结果
+
+        Raises:
+            KeyError:        目标或方法未注册
+            TimeoutError:    超时未收到结果
+            RuntimeError:    处理器执行过程中抛出异常
+        """
+        effective_timeout = timeout if timeout is not None else self._default_timeout
+
+        with self._lock:
+            target_handlers = self._rpc_handlers.get(target)
+            handler = target_handlers.get(method) if target_handlers else None
+
+        if handler is None:
+            raise KeyError(f"No RPC handler registered for {target!r}.{method!r}")
+
+        logger.debug(
+            "call() invoking %s.%s with payload keys=%s", target, method, list(payload.keys())
+        )
+        future = self._executor.submit(handler, payload)
+        try:
+            result = future.result(timeout=effective_timeout)
+            logger.debug("call() %s.%s returned successfully", target, method)
+            return result
+        except TimeoutError as exc:
+            raise TimeoutError(
+                f"RPC call {target!r}.{method!r} timed out after {effective_timeout}s"
+            ) from exc
+        except Exception as exc:
+            raise RuntimeError(
+                f"RPC call {target!r}.{method!r} raised an exception: {exc}"
+            ) from exc
 
     def shutdown(self) -> None:
         """关闭总线"""
