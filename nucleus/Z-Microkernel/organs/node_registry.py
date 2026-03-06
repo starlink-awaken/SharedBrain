@@ -12,7 +12,6 @@ Summary: '分布式节点注册表 - 跟踪集群内的活跃 B-OS 节点'
 import json
 import logging
 import os
-import sqlite3
 import time
 from typing import Any
 
@@ -48,9 +47,11 @@ class NodeRegistry(BaseMembrane):
             soul_verified INTEGER DEFAULT 0
         );
         """
-        with sqlite3.connect(self.db_path) as conn:
-            conn.execute(schema)
-            conn.commit()
+        from ..engine.sqlite_provider import SQLiteRelationalPlugin
+        db = SQLiteRelationalPlugin(self.db_path)
+        db.connect()
+        db.execute(schema)
+        db.disconnect()
 
     def register_node(self, node_id: str, ip: str, port: int, capabilities: dict[str, Any], verified: bool = False):
         """
@@ -58,40 +59,44 @@ class NodeRegistry(BaseMembrane):
         """
         logger.info(f"🌐 [NodeRegistry] Registering node: {node_id} @ {ip}:{port}")
         caps_str = json.dumps(capabilities)
-        with sqlite3.connect(self.db_path) as conn:
-            conn.execute(
-                """
-                INSERT INTO cluster_nodes (node_id, ip, port, status, capabilities, last_seen, soul_verified)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(node_id) DO UPDATE SET
-                    ip=excluded.ip, port=excluded.port, status='ALIVE',
-                    capabilities=excluded.capabilities, last_seen=excluded.last_seen,
-                    soul_verified=excluded.soul_verified
-                """,
-                (node_id, ip, port, "ALIVE", caps_str, time.time(), 1 if verified else 0)
-            )
-            conn.commit()
+        from ..engine.sqlite_provider import SQLiteRelationalPlugin
+        db = SQLiteRelationalPlugin(self.db_path)
+        db.connect()
+        db.execute(
+            """
+            INSERT INTO cluster_nodes (node_id, ip, port, status, capabilities, last_seen, soul_verified)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(node_id) DO UPDATE SET
+                ip=excluded.ip, port=excluded.port, status='ALIVE',
+                capabilities=excluded.capabilities, last_seen=excluded.last_seen,
+                soul_verified=excluded.soul_verified
+            """,
+            (node_id, ip, port, "ALIVE", caps_str, time.time(), 1 if verified else 0)
+        )
+        db.disconnect()
 
     def unregister_node(self, node_id: str):
         """
         注销（标记为下线）节点
         """
-        with sqlite3.connect(self.db_path) as conn:
-            conn.execute("UPDATE cluster_nodes SET status='OFFLINE' WHERE node_id=?", (node_id,))
-            conn.commit()
+        from ..engine.sqlite_provider import SQLiteRelationalPlugin
+        db = SQLiteRelationalPlugin(self.db_path)
+        db.connect()
+        db.execute("UPDATE cluster_nodes SET status='OFFLINE' WHERE node_id=?", (node_id,))
+        db.disconnect()
 
     def get_active_nodes(self) -> list[dict[str, Any]]:
         """
         获取所有活跃且通过验证的节点
         """
         threshold = time.time() - 60 # 1分钟超时
-        with sqlite3.connect(self.db_path) as conn:
-            conn.row_factory = sqlite3.Row
-            rows = conn.execute(
-                "SELECT * FROM cluster_nodes WHERE status='ALIVE' AND last_seen > ? AND soul_verified=1",
-                (threshold,)
-            ).fetchall()
-            return [dict(r) for r in rows]
+        from ..engine.sqlite_provider import SQLiteRelationalPlugin
+        db = SQLiteRelationalPlugin(self.db_path)
+        db.connect()
+        try:
+            return db.query("SELECT * FROM cluster_nodes WHERE status='ALIVE' AND last_seen > ? AND soul_verified=1", (threshold,))
+        finally:
+            db.disconnect()
 
     def validate_internal_state(self) -> bool:
         return os.path.exists(self.db_path)

@@ -179,13 +179,17 @@ def _report_threat(event_type: str, source: str, detail: str, level: int = 1) ->
     """物理记录安全威胁"""
     db_path = os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Immunity/data/threats.db")
     try:
-        conn = PersistenceProvider.get_connection(db_path)
-        with conn:
-            conn.execute(
-                "INSERT INTO security_events (event_type, source_node, detail, threat_level) VALUES (?, ?, ?, ?)",
-                (event_type, source, detail, level),
-            )
-        conn.close()
+        from nucleus.Z_Microkernel.engine.sqlite_provider import SQLiteRelationalPlugin
+        db = SQLiteRelationalPlugin(db_path)
+        db.connect()
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS security_events (event_type TEXT, source_node TEXT, detail TEXT, threat_level INTEGER)"
+        )
+        db.execute(
+            "INSERT INTO security_events (event_type, source_node, detail, threat_level) VALUES (?, ?, ?, ?)",
+            (event_type, source, detail, level),
+        )
+        db.disconnect()
     except Exception as e:
         if os.environ.get("BOS_DEBUG"):
             _log.info("⚠️ [BaseMembrane] Failed to report threat: {e}")

@@ -17,6 +17,8 @@ import atexit
 import os
 import queue
 import sqlite3
+from .sqlite_provider import SQLiteRelationalPlugin
+from .local_blob_provider import LocalFSBlobPlugin
 import threading
 import logging
 
@@ -100,20 +102,24 @@ class PersistenceProvider:
 
     @staticmethod
     def get_connection(db_path: str, timeout: float = 10.0) -> sqlite3.Connection:
-        """获取启用了 WAL 模式和性能优化的数据库连接"""
-        # 确保父目录存在
-        os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
+        """[DEPRECATED] 获取底层连接。建议直接使用 get_relational_provider()。"""
+        provider = SQLiteRelationalPlugin(db_path, timeout)
+        provider.connect()
+        return provider._get_conn()
 
-        conn = sqlite3.connect(db_path, timeout=timeout)
-        conn.row_factory = sqlite3.Row
-
-        # 并发与性能优化 PRAGMAs
-        conn.execute("PRAGMA journal_mode=WAL")
-        conn.execute("PRAGMA synchronous=NORMAL")
-        conn.execute("PRAGMA cache_size=-64000")  # 64MB 缓存
-        conn.execute("PRAGMA mmap_size=268435456")  # 256MB 内存映射
-
-        return conn
+    @staticmethod
+    def get_relational_provider(db_path: str, timeout: float = 10.0) -> SQLiteRelationalPlugin:
+        """获取通用的 IRelationalProvider 实例"""
+        provider = SQLiteRelationalPlugin(db_path, timeout)
+        provider.connect()
+        return provider
+        
+    @staticmethod
+    def get_blob_provider(base_dir: str) -> LocalFSBlobPlugin:
+        """获取通用的 IBlobProvider 实例"""
+        provider = LocalFSBlobPlugin(base_dir)
+        provider.connect()
+        return provider
 
     @staticmethod
     def get_async_queue(db_path: str) -> AsyncDBQueue:

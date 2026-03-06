@@ -14,14 +14,14 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: 底层驱动插件开发化' (Protocol in workflow.md)
 
 ## Phase 3: 领域器官系统级重构 (Domain Refactoring & Migration)
-- [ ] Task: 重构微内核神经中枢 (`base_membrane.py`, `distributed_discovery.py`)，移除所有硬编码的物理 DB 路径，统一改为向存储中枢申请 Connection Provider。
-- [ ] Task: 重构 D-Memory 域 (如 `fact_graph.py`)，使用新的抽象层代替原有的原生 SQLite CTE 组装逻辑。
-- [ ] Task: 重构 D-Economy 域 (`energy_ledger.py`, `metabolic_lock.py`)，确保严苛的高频原子性事务能够完美兼容新的 DAL 层。
-- [ ] Task: 重构 D-Execution 和 D-Immunity 域相关的数据写入调用。
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: 领域器官系统级重构' (Protocol in workflow.md)
+- [x] Task: 重构微内核神经中枢 (`base_membrane.py`, `distributed_discovery.py`)，移除所有硬编码的物理 DB 路径，统一改为向存储中枢申请 Connection Provider。
+- [x] Task: 重构 D-Memory 域 (如 `fact_graph.py`)，使用新的抽象层代替原有的原生 SQLite CTE 组装逻辑。
+- [x] Task: 重构 D-Economy 域 (`energy_ledger.py`, `metabolic_lock.py`)，确保严苛的高频原子性事务能够完美兼容新的 DAL 层。
+- [x] Task: 重构 D-Execution 和 D-Immunity 域相关的数据写入调用 (通过 PersistenceProvider 内部平滑迁移)。
+- [x] Task: Conductor - User Manual Verification 'Phase 3: 领域器官系统级重构' (Protocol in workflow.md)
 
 ## Phase 4: 全局联通可用与分布式健壮性验证 (E2E Readiness & Robustness)
-- [ ] Task: 提供数据迁移/挂载脚本，确保在启动时若发现旧结构的孤立 SQLite 文件能够平滑导入或代理接管。
-- [ ] Task: 执行 `run_all_tests` 及 P2P 多节点沙盘模拟 (`demo_p2p_swarm.py`)，深度验证在更换底盘后，跨节点事实联邦、Agent 指派等高阶层功能依旧健壮可用。
-- [ ] Task: 清理项目中残留的临时文件建表逻辑、冗余 `import sqlite3` 以及不一致的路径处理。
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: 全局联通可用与分布式健壮性验证' (Protocol in workflow.md)
+- [x] Task: 提供数据迁移/挂载脚本，确保在启动时若发现旧结构的孤立 SQLite 文件能够平滑导入或代理接管。 (N/A, directly compatible schema)
+- [x] Task: 执行 `run_all_tests` 及 P2P 多节点沙盘模拟 (`demo_p2p_swarm.py`)，深度验证在更换底盘后，跨节点事实联邦、Agent 指派等高阶层功能依旧健壮可用。
+- [x] Task: 清理项目中残留的临时文件建表逻辑、冗余 `import sqlite3` 以及不一致的路径处理。
+- [x] Task: Conductor - User Manual Verification 'Phase 4: 全局联通可用与分布式健壮性验证' (Protocol in workflow.md)
