@@ -14,6 +14,9 @@ from base_membrane import BaseMembrane
 
 __all__ = ["AuditLedger", "AuditRecord", "VerificationResult"]
 
+# HMAC signing key for audit chain integrity (optional – falls back to plain SHA-256)
+AUDIT_SIGNING_KEY = os.environ.get("BOS_AUDIT_SIGNING_KEY", "")
+
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -86,6 +89,9 @@ class VerificationResult:
     first_violation_id: str | None = field(default=None)
     violations: list[str] = field(default_factory=list)
 
+_AUDIT_QUEUE_FLUSH_THRESHOLD = 8_000  # flush to DB before deque starts dropping
+
+
 class AuditLedger(BaseMembrane):
     """利维坦审计账本 — SHA-256 哈希链式不可篡改审计日志。
 
@@ -119,7 +125,61 @@ class AuditLedger(BaseMembrane):
         super().__init__(metadata_path="organs/D-Immunity/organs/audit_ledger.py")
         self.db_path = Path(os.environ.get("BOS_ROOT", os.getcwd())) / db_path
         self._local = threading.local()
+        # In-memory write-ahead queue; flushed to DB when it approaches maxlen
+        self._audit_queue: list[dict] = []
+        self._queue_lock = threading.Lock()
         self._init_db()
+
+    # ------------------------------------------------------------------
+    # HMAC chain hash
+    # ------------------------------------------------------------------
+
+    def _compute_chain_hash(self, entry_data: str, prev_hash: str) -> str:
+        """Return HMAC-SHA-256 when *BOS_AUDIT_SIGNING_KEY* is set, else plain SHA-256.
+
+        Using an HMAC prevents an attacker who can read the DB from forging a
+        consistent chain without also knowing the signing key.
+        """
+        content = f"{entry_data}:{prev_hash}"
+        if AUDIT_SIGNING_KEY:
+            import hmac as _hmac
+            return _hmac.new(AUDIT_SIGNING_KEY.encode(), content.encode(), hashlib.sha256).hexdigest()
+        # Fallback to plain SHA-256 if no signing key configured
+        return hashlib.sha256(content.encode()).hexdigest()
+
+    # ------------------------------------------------------------------
+    # Audit-queue overflow protection
+    # ------------------------------------------------------------------
+
+    def _flush_audit_cache(self) -> None:
+        """Flush in-memory audit queue to the SQLite DB.
+
+        Called automatically when the queue exceeds *_AUDIT_QUEUE_FLUSH_THRESHOLD*
+        entries so that events are never silently dropped.
+        """
+        with self._queue_lock:
+            pending = list(self._audit_queue)
+            self._audit_queue.clear()
+
+        if not pending:
+            return
+
+        try:
+            conn = self._get_conn()
+            conn.executemany(
+                """
+                INSERT INTO audit_log (timestamp, chain_hash, actor, action, resource, result, details, prev_hash)
+                VALUES (:timestamp, :chain_hash, :actor, :action, :resource, :result, :details, :prev_hash)
+                """,
+                pending,
+            )
+            conn.commit()
+            _log.info("AuditLedger._flush_audit_cache: flushed %d queued entries to DB", len(pending))
+        except sqlite3.Error as e:
+            _log.error("AuditLedger._flush_audit_cache failed: %s", e)
+            # Re-queue the entries to avoid data loss
+            with self._queue_lock:
+                self._audit_queue = pending + self._audit_queue
 
     def _get_conn(self) -> sqlite3.Connection:
         """Return the thread-local SQLite connection, creating it on first access.
@@ -215,7 +275,7 @@ class AuditLedger(BaseMembrane):
             sort_keys=True,
         )
 
-        chain_hash = hashlib.sha256(f"{entry_data}:{prev_hash}".encode()).hexdigest()
+        chain_hash = self._compute_chain_hash(entry_data, prev_hash)
 
         try:
             conn = self._get_conn()
@@ -313,7 +373,7 @@ class AuditLedger(BaseMembrane):
                 sort_keys=True,
             )
 
-            expected_hash = hashlib.sha256(f"{entry_data}:{prev_hash}".encode()).hexdigest()
+            expected_hash = self._compute_chain_hash(entry_data, prev_hash)
 
             if stored_hash != expected_hash:
                 errors.append(

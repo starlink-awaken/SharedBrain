@@ -68,6 +68,41 @@ __all__ = [
 _log = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
+# Optional Fernet encryption support for sensitive config values
+# ---------------------------------------------------------------------------
+
+_FERNET_KEY = os.environ.get("BOS_FERNET_KEY", "")  # Optional: base64 Fernet key
+
+#: Sensitive keys whose values should be auto-decrypted when BOS_FERNET_KEY is set
+_ENCRYPTED_KEYS: frozenset[str] = frozenset({"BOS_CLUSTER_KEY", "BOS_BEARER_TOKEN", "BOS_MEMORY_TOKEN"})
+
+
+def _decrypt_if_encrypted(value: str) -> str:
+    """Decrypt a value if BOS_FERNET_KEY is set and value looks encrypted (starts with 'gAAAAA').
+
+    The ``cryptography`` package is optional.  If it is not installed a warning
+    is emitted and the raw (encrypted) string is returned unchanged so that the
+    system can still boot without the extra dependency.
+    """
+    if not _FERNET_KEY or not value.startswith("gAAAAA"):
+        return value
+    try:
+        try:
+            from cryptography.fernet import Fernet
+        except ImportError:
+            _log.warning(
+                "BOS_FERNET_KEY is set but the 'cryptography' package is not installed; "
+                "skipping decryption of sensitive config value"
+            )
+            return value
+        f = Fernet(_FERNET_KEY.encode())
+        return f.decrypt(value.encode()).decode()
+    except Exception:
+        _log.warning("Failed to decrypt config value, using as-is")
+        return value
+
+
+# ---------------------------------------------------------------------------
 # New: env-var based singleton config loader
 # ---------------------------------------------------------------------------
 
@@ -194,6 +229,10 @@ class ConfigLoader:
 
         # 1. Environment variable
         raw: str | None = os.environ.get(key)
+
+        # 1a. Optional Fernet decryption for sensitive keys
+        if raw is not None and key in _ENCRYPTED_KEYS:
+            raw = _decrypt_if_encrypted(raw)
 
         # 2. Schema default
         if raw is None and key in self._schema:

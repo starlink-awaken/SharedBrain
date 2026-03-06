@@ -61,6 +61,33 @@ __all__ = [
 _log = logging.getLogger(__name__)
 
 
+# ---------------------------------------------------------------------------
+# Path traversal protection
+# ---------------------------------------------------------------------------
+
+
+def _normalize_resource_path(resource: str) -> str | None:
+    """Normalize resource path and reject traversal attempts.
+
+    Returns None if path is malicious/invalid.
+    """
+    if not isinstance(resource, str) or not resource:
+        return None
+    # Reject null bytes
+    if "\x00" in resource:
+        return None
+    # For BOS URI scheme, validate format
+    if resource.startswith("bos://"):
+        return resource  # URI format, allow as-is
+    # For filesystem-like paths, check for traversal
+    import posixpath
+    normalized = posixpath.normpath(resource)
+    if ".." in normalized.split("/"):
+        _log.warning("Rejected path traversal attempt: %r", resource)
+        return None
+    return resource
+
+
 class PermissionResult(Enum):
     """权限检查结果"""
 
@@ -197,6 +224,24 @@ class PermissionGuard:
             No exceptions are raised — all errors are handled internally and
             translated to :attr:`PermissionResult.DENIED`.
         """
+        # 0a. Input type validation
+        if not isinstance(context.resource, str) or not isinstance(context.operation, str):
+            _log.warning(
+                "check_permission: invalid types resource=%r action=%r",
+                type(context.resource),
+                type(context.operation),
+            )
+            return PermissionResult.DENIED, "invalid input types"
+
+        # 0b. Path traversal protection
+        safe_resource = _normalize_resource_path(context.resource)
+        if safe_resource is None:
+            _log.warning(
+                "check_permission: rejected invalid resource path: %r",
+                context.resource,
+            )
+            return PermissionResult.DENIED, "invalid resource path"
+
         # 1. 获取角色权限
         role_permissions = self._get_role_permissions(context.role_id)
 
