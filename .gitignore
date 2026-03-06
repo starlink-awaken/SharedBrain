@@ -132,3 +132,12 @@ nucleus/*/data/*.db
 organs/*.py/
 .aider*
 organs/D-Immunity/data/secure/.secret_key
+
+# Session planning & tracking directories
+MEMORY/
+Plans/
+conductor/tracks/
+
+# Process ID files
+bos_daemon.pid
+workers.pid
