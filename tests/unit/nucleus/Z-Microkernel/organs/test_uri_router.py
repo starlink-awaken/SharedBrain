@@ -26,6 +26,7 @@ Unit Tests for URIRouter
 
 测试 URI 路由器的核心功能
 """
+import asyncio
 import sys
 import unittest
 
@@ -84,21 +85,21 @@ class TestURIRouter(unittest.TestCase):
     def test_resolve_invalid_scheme(self):
         """测试解析无效的 URI scheme"""
         with self.assertRaises(ValueError):
-            self.router.resolve("http://invalid/uri")
+            asyncio.run(self.router.resolve("http://invalid/uri"))
 
     def test_resolve_invalid_format(self):
         """测试解析无效的 URI 格式"""
         with self.assertRaises(ValueError):
-            self.router.resolve("bos://invalid")
+            asyncio.run(self.router.resolve("bos://invalid"))
 
     def test_resolve_unknown_domain(self):
         """测试解析未知的 domain"""
         with self.assertRaises(KeyError):
-            self.router.resolve("bos://unknown/resource")
+            asyncio.run(self.router.resolve("bos://unknown/resource"))
 
     def test_call_execution_status(self):
         """测试调用 execution status"""
-        result = self.router.call("bos://execution/status")
+        result = asyncio.run(self.router.call("bos://execution/status"))
         self.assertIsInstance(result, dict)
         # 可能成功或失败，取决于 organs 是否正确加载
         self.assertIn("status", result)

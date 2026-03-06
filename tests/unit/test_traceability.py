@@ -49,10 +49,10 @@ except (ImportError, AttributeError):
         pytest.skip("Cannot load execution coordinator")
 
 
-class TestNeuralTraceability(unittest.TestCase):
+class TestNeuralTraceability(unittest.IsolatedAsyncioTestCase):
     """全链路神经追踪测试"""
 
-    def setUp(self):
+    async def asyncSetUp(self):
         self.db_path = ROOT / "organs" / "D-Memory" / "data" / "traces_test.db"
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         if self.db_path.exists():
@@ -62,14 +62,14 @@ class TestNeuralTraceability(unittest.TestCase):
         Tracer.db_path = str(self.db_path.absolute())
         Tracer._init_db()
 
-    def test_trace_propagation(self):
+    async def test_trace_propagation(self):
         # 1. 模拟根请求
         root_uri = BOSUri.parse("bos://execution/status")
         trace_id = root_uri.trace_id
         root_span = root_uri.span_id
 
         # 2. 执行调用，触发 Tracer
-        Coordinator.call(str(root_uri))
+        await Coordinator.call(str(root_uri))
 
         # 3. 模拟子请求（比如由执行器发起的经济系统查询）
         child_uri = root_uri.spawn_child("economy", "ledger", "consume")
@@ -78,7 +78,7 @@ class TestNeuralTraceability(unittest.TestCase):
 
         # 注入 parent_span_id
         params = {"amount": 0.5, "reason": "test_trace", "_parent_span_id": root_span}
-        Coordinator.call(str(child_uri), params)
+        await Coordinator.call(str(child_uri), params)
 
         # 4. 验证数据库中是否落盘
         import sqlite3

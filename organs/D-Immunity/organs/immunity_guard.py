@@ -94,8 +94,12 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         )
 
         # 确保目录存在
-        os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
-        os.makedirs(self.quarantine_dir, exist_ok=True)
+        if self.db_path != ":memory:":
+            db_dir = os.path.dirname(self.db_path)
+            if db_dir:
+                os.makedirs(db_dir, exist_ok=True)
+        if self.quarantine_dir:
+            os.makedirs(self.quarantine_dir, exist_ok=True)
         self.initialize()
 
         # 安装审计钩子（全局唯一）

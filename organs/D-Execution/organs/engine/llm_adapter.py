@@ -48,7 +48,7 @@ class StandardAdapter:
         self.api_key = os.environ.get("BOS_LLM_KEY", _MOCK_KEY_SENTINEL)
         self.base_url = os.environ.get("BOS_LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
         self.model_name = model_name or os.environ.get("BOS_LLM_MODEL", "gpt-4o-mini")
-        
+
         # Determine protocol
         if "anthropic" in self.base_url.lower() or "claude" in self.model_name.lower():
             self.protocol = "anthropic"
@@ -64,7 +64,7 @@ class StandardAdapter:
         _log.info(f"📡 [LA-01] {self.model_name} ({self.protocol}) — {'MOCK' if self.is_mock else 'LIVE'}")
         if self.is_mock:
             return self._mock_response(prompt)
-        
+
         if self.protocol == "anthropic":
             return self._anthropic_call(prompt, context)
         return self._openai_call(prompt, context, schema)
@@ -115,14 +115,14 @@ class StandardAdapter:
         """向 Anthropic-compatible API 发起请求。"""
         messages = []
         system_prompt = None
-        
+
         if context:
             for m in context:
                 if m.get("role") == "system":
                     system_prompt = m.get("content")
                 else:
                     messages.append(m)
-        
+
         messages.append({"role": "user", "content": prompt})
 
         payload: dict = {
@@ -147,7 +147,7 @@ class StandardAdapter:
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:
                 body = json.loads(resp.read().decode("utf-8"))
-            
+
             content = body["content"][0]["text"]
             return {
                 "response": content,
