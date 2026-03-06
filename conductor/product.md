@@ -36,7 +36,7 @@ To cultivate a self-sustaining, autonomous Digital Lifeform OS (B-OS) that opera
    - **D-Memory**: Multi-tiered knowledge retention including a **Structured Blackboard (Fact Graph)** for deep logical reasoning and semantic indexing.
    - **D-Genesis**: Archetype extraction and **Autonomous Evolution (Genesis Recursion)** driven by Arena feedback and @Devil auditing.
    - **D-Excretion**: Garbage collection and history archiving.
-9. **B-OS Daemon & CLI**: A continuous heartbeat process (`bos_daemon`) serving API requests from a lightweight terminal client (`bos_cli`).
+9. **B-OS Daemon & CLI**: A continuous heartbeat process (`bos_daemon`) serving API requests from a lightweight, rich-text terminal client (`bos_cli`) equipped with live TUI dashboards, task intention spinners, and Swarm P2P node visualizers.
 
 ## Additional Systems
 - **B-OS Arena**: A dedicated evaluation harness for benchmarking agent intelligence density. It supports **Static Corpus** testing and **Git Replay** of historical bugs, providing quantitative scores based on EU efficiency and Trace hop counts.
