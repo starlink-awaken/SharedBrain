@@ -101,7 +101,12 @@ class SynapseRegistry:
         Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
 
         self._ensure_schema()
-        self._load_from_db()
+        try:
+            self._load_from_db()
+            self._db_available = True
+        except RuntimeError:
+            _log.warning("Registry DB unavailable at startup; starting with empty in-memory registry")
+            self._db_available = False
 
         _log.info("SynapseRegistry initialized with %d synapses", len(self._synapses))
 
@@ -109,6 +114,9 @@ class SynapseRegistry:
         """确保数据库schema存在"""
         with sqlite3.connect(self.db_path, timeout=10) as conn:
             conn.execute("PRAGMA journal_mode=WAL")
+            # Schema version 1: initial synapse registry layout.
+            # Increment this value (and add migration logic) when the schema changes.
+            conn.execute("PRAGMA user_version = 1")
             conn.row_factory = sqlite3.Row
 
             conn.execute(
@@ -201,6 +209,7 @@ class SynapseRegistry:
                     )
         except Exception as e:
             _log.warning("Failed to load persisted synapses: %s", e)
+            raise RuntimeError(f"Failed to load registry from DB: {e}") from e
 
     def get_offline_workers(self) -> list[SynapseRecord]:
         """Return persisted but not yet re-registered synapse records.
@@ -258,20 +267,23 @@ class SynapseRegistry:
             _log.info("Synapse re-registered: %s", worker_id)
             return True
 
-    def register(self, synapse: ISynapseWorker, endpoint: str = None) -> str:
+    def register(self, synapse: ISynapseWorker, endpoint: str = None, worker_id: str | None = None) -> str:
         """
         注册突触实例
 
         Args:
-            synapse:  ISynapseWorker实现实例
-            endpoint: 可选的端点地址（用于外部突触）
+            synapse:   ISynapseWorker实现实例
+            endpoint:  可选的端点地址（用于外部突触）
+            worker_id: 可选的自定义突触 ID；若不提供则自动生成。
+                       长度不得超过 256 个字符。
 
         Returns:
             synapse_id: 分配的突触ID
 
         Raises:
             ValueError: 若 ``agent_card.cost_class`` 为空字符串，或
-                ``agent_card.capabilities`` 不是 ``list`` 类型。
+                ``agent_card.capabilities`` 不是 ``list`` 类型，或
+                ``worker_id`` 超过 256 个字符。
             sqlite3.Error: 若数据库写入失败（已由 _persist_record 捕获并记录，
                 不向上传播）。
         """
@@ -288,9 +300,11 @@ class SynapseRegistry:
                 f"AgentCard.capabilities must be a list, got "
                 f"{type(agent_card.capabilities)!r}"
             )
+        if worker_id is not None and len(worker_id) > 256:
+            raise ValueError("worker_id exceeds 256 chars")
 
         # 生成唯一ID
-        synapse_id = f"syn_{agent_card.cost_class}_{uuid.uuid4().hex[:8]}"
+        synapse_id = worker_id or f"syn_{agent_card.cost_class}_{uuid.uuid4().hex[:8]}"
 
         now = time.time()
 
@@ -436,12 +450,17 @@ class SynapseRegistry:
             匹配的突触记录列表（按插入顺序，未排序）。
 
         Raises:
-            无 — 若 required_capabilities 为空，返回所有满足 only_healthy 等条件的
-            Worker。内部不抛异常；若无匹配结果则返回空列表。
+            ValueError: 若 ``required_capabilities`` 列表中包含空字符串
+                （``""``），因为空能力标识符无法匹配任何已注册的 Worker。
+            无其他异常 — 若 required_capabilities 为 None 或空列表，返回所有
+            满足 only_healthy 等条件的 Worker。内部不抛其他异常；若无匹配
+            结果则返回空列表。
 
         Notes:
             O(n) 遍历所有注册的 Worker。能力匹配区分大小写。
         """
+        if required_capabilities and "" in required_capabilities:
+            raise ValueError("capability is empty string")
         with self._lock:
             results = []
 
@@ -635,6 +654,10 @@ class SynapseRegistry:
             RuntimeError: If called outside of a running asyncio event loop
                 (i.e., ``asyncio.get_running_loop()`` raises ``RuntimeError``).
                 This method must be awaited from within an active event loop.
+            RuntimeError: If a specific worker_id is not registered in the
+                registry at the time of the health check invocation (surfaced
+                from the underlying ``check_health`` call when no record is
+                found for a given synapse_id).
         """
         import asyncio
 

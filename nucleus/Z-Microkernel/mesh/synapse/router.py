@@ -51,6 +51,16 @@ _PERFORMANCE_ORDER: dict[str, int] = {"high": 0, "medium": 1, "low": 2}
 _log = logging.getLogger(__name__)
 
 
+# ---------------------------------------------------------------------------
+# Capability-pattern inference rules: first match wins.
+# Defined after RoutingStrategy enum — populated at end of class definitions.
+# Each entry is (keyword, strategy); keyword matched case-insensitively
+# against envelope.payload["capabilities"] items and payload["content"].
+# ---------------------------------------------------------------------------
+# NOTE: forward-reference — populated after RoutingStrategy is defined below.
+_INFER_RULES: "list[tuple[str, RoutingStrategy]]" = []  # filled after RoutingStrategy
+
+
 class RoutingStrategy(Enum):
     """路由策略"""
 
@@ -59,6 +69,24 @@ class RoutingStrategy(Enum):
     ROUND_ROBIN = "round_robin"  # 轮询
     CAPABILITY_MATCH = "capability"  # 能力匹配度优先
     EU_BUDGET = "eu_budget"  # EU预算匹配
+
+
+# Populate _INFER_RULES now that RoutingStrategy is defined.
+# Order matters: first match wins. Keyword is checked case-insensitively.
+_INFER_RULES = [
+    ("embed",       RoutingStrategy.COST_OPTIMIZED),   # embedding tasks → cheapest worker
+    ("summarize",   RoutingStrategy.COST_OPTIMIZED),   # summarise text → cost-sensitive
+    ("quick",       RoutingStrategy.COST_OPTIMIZED),   # quick queries → cost-optimised
+    ("search",      RoutingStrategy.PERFORMANCE),      # search → fastest response
+    ("query",       RoutingStrategy.PERFORMANCE),      # DB/knowledge queries → performance
+    ("code",        RoutingStrategy.PERFORMANCE),      # code generation → best model
+    ("implement",   RoutingStrategy.PERFORMANCE),      # implementation tasks → performance
+    ("function",    RoutingStrategy.PERFORMANCE),      # function writing → performance
+    ("symphony",    RoutingStrategy.PERFORMANCE),      # orchestration → performance
+    ("orchestrate", RoutingStrategy.PERFORMANCE),      # multi-agent coordination
+    ("stream",      RoutingStrategy.ROUND_ROBIN),      # streaming → distribute load evenly
+    ("watch",       RoutingStrategy.ROUND_ROBIN),      # watch/subscribe → round-robin
+]
 
 
 class CircuitState(Enum):
@@ -184,9 +212,23 @@ class SynapseRouter:
     # ------------------------------------------------------------------
 
     def _set_pending_envelope(self, envelope: "MessageEnvelope | None") -> None:
+        """Store *envelope* in thread-local storage for use by :meth:`_sort_by_strategy`.
+
+        Args:
+            envelope: The MessageEnvelope currently being routed, or ``None`` to clear.
+
+        Returns:
+            None
+        """
         self._local.pending_envelope = envelope
 
     def _get_pending_envelope(self) -> "MessageEnvelope | None":
+        """Retrieve the envelope stored by :meth:`_set_pending_envelope` for this thread.
+
+        Returns:
+            The pending :class:`~nucleus.interfaces.synapse.MessageEnvelope` for the
+            current thread, or ``None`` if none has been set.
+        """
         return getattr(self._local, "pending_envelope", None)
 
     def _clear_pending_envelope(self) -> None:
@@ -254,6 +296,7 @@ class SynapseRouter:
             self._circuit_breakers[synapse_id] = CircuitBreaker()
         return self._circuit_breakers[synapse_id]
 
+    # API-STABLE: do not change signature without version bump
     def route(
         self, envelope: MessageEnvelope, task_type: str = None, strategy: RoutingStrategy = None
     ) -> tuple[bool, dict[str, Any]]:
@@ -271,8 +314,15 @@ class SynapseRouter:
             ``message`` 字段。
 
         Raises:
-            无 — 所有错误以 ``(False, {"status": "error", ...})`` 形式返回，
-            不向上传播异常；调用方应检查返回的 success 标志。
+            RuntimeError: 若注册表中无任何 Worker 满足该 capability 需求
+                （即 ``_discover_candidates`` 返回空列表）。调用方若需要
+                容错行为应在外层捕获此异常。
+            TimeoutError: 若所有候选 Worker 均在分发阶段超时，内部
+                ``_dispatch`` 会将超时记录为失败并触发熔断器；当全部重试
+                次数耗尽后以 ``(False, {"status": "error", "error":
+                "DISPATCH_FAILED", ...})`` 返回，不直接抛出
+                ``TimeoutError``；单次 Worker 调用超时由 ``_dispatch``
+                捕获并计入失败计数。
         """
         # 确定路由规则
         rule = None
@@ -290,12 +340,7 @@ class SynapseRouter:
         candidates = self._discover_candidates(envelope, rule)
 
         if not candidates:
-            _log.error(f"No synapse found for message {envelope.id}")
-            return False, {
-                "status": "error",
-                "error": "NO_SYNAPSE_AVAILABLE",
-                "message": "No suitable synapse found for this task",
-            }
+            raise RuntimeError("no workers available for capability")
 
         # 按策略排序（传入 envelope 供 CAPABILITY_MATCH 使用）
         self._set_pending_envelope(envelope)
@@ -336,19 +381,42 @@ class SynapseRouter:
         }
 
     def _infer_rule(self, envelope: MessageEnvelope) -> RoutingRule | None:
-        """基于消息内容推断路由规则"""
+        """基于 capability 模式推断路由规则。
+
+        按模块级常量 ``_INFER_RULES`` 的顺序遍历，将每条规则的关键词与
+        ``envelope.payload`` 中的 ``capabilities`` 列表和 ``content``
+        字符串进行大小写不敏感匹配，第一次命中即返回对应策略的临时
+        :class:`RoutingRule`。全部未匹配时退回默认策略。
+
+        Args:
+            envelope: 消息信封
+
+        Returns:
+            推断出的 :class:`RoutingRule`（``task_type="inferred"``），
+            或基于默认策略构造的 RoutingRule。
+        """
         payload = envelope.payload
+        capabilities: list[str] = payload.get("capabilities", []) or []
         content = str(payload.get("content", "")).lower()
+        # Merge capability tokens and content into a single search string
+        cap_text = " ".join(c.lower() for c in capabilities)
+        search_text = f"{cap_text} {content}"
 
-        # 简单启发式规则
-        if "quick" in content or "summarize" in content or len(content) < 100:
-            return self._routing_rules.get("llm_quick_query")
-        elif "code" in content or "implement" in content or "function" in content:
-            return self._routing_rules.get("code_generation")
-        elif "symphony" in content or "orchestrate" in content:
-            return self._routing_rules.get("symphony_orchestration")
+        for keyword, strategy in _INFER_RULES:
+            if keyword in search_text:
+                return RoutingRule(
+                    task_type="inferred",
+                    required_capabilities=[],
+                    min_eu_budget=0,
+                    preferred_strategy=strategy,
+                )
 
-        # 默认规则
+        # Fallback: match against registered task_type names in content
+        for task_type, rule in self._routing_rules.items():
+            if task_type in content:
+                return rule
+
+        # Ultimate default
         return RoutingRule(
             task_type="default",
             required_capabilities=[],
@@ -490,8 +558,13 @@ class SynapseRouter:
             若无匹配突触则返回空字典。
 
         Raises:
-            无 — 单个突触分发失败时记录日志并在对应 result 中标记错误，
-            不向上传播；调用方应检查各条目的 ``status`` 字段。
+            RuntimeError: 若底层 Worker 实现抛出未被 ``_dispatch`` 捕获的
+                ``RuntimeError``（极罕见）。正常情况下 ``_dispatch`` 会将所有
+                异常转换为 ``(False, {"status": "error", ...})`` 条目，不向上
+                传播；调用方应检查各条目的 ``status`` 字段。
+            TimeoutError: 若 Worker 在 ``_dispatch`` 调用期间触发超时异常且
+                未被内部 except 子句覆盖（当前实现已捕获 ``TimeoutError``
+                并作为失败条目记录，不传播）。
         """
         candidates = self.registry.discover(
             required_capabilities=required_capabilities, only_healthy=True
