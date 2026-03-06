@@ -150,6 +150,26 @@ class MessageEnvelope:
                 payload_str = str(self.payload)
             hash_input = f"{self.source}{self.target}{self.type}{payload_str}"
             self.context_hash = hashlib.sha256(hash_input.encode()).hexdigest()[:16]
+        # Record creation timestamp for TTL expiry checks (not a dataclass field).
+        object.__setattr__(self, "_created_at", time.time())
+
+    @property
+    def is_expired(self) -> bool:
+        """Return ``True`` if this envelope's TTL has elapsed since creation.
+
+        - ``ttl <= 0`` means no expiry; always returns ``False``.
+        - If the creation timestamp is unavailable for any reason, conservatively
+          returns ``False`` (never wrongly discard a message).
+
+        Returns:
+            bool: ``True`` when ``(now - created_at) > ttl``; ``False`` otherwise.
+        """
+        if self.ttl <= 0:
+            return False
+        created: float | None = getattr(self, "_created_at", None)
+        if created is None:
+            return False
+        return (time.time() - created) > self.ttl
 
 
 class ISynapseWorker(ABC):

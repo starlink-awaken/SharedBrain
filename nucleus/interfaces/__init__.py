@@ -35,6 +35,7 @@ from typing import Any
 from .exceptions import BosError as BosError
 from .exceptions import EntityNotFoundError as EntityNotFoundError
 from .exceptions import TransactionFailedError as TransactionFailedError
+from .role import ActionType as ActionType
 from .role import IRole as IRole
 from .role import Permission as Permission
 from .role import Role as Role
@@ -225,6 +226,7 @@ __all__ = [
     "IMemory",
     "ISecurity",
     # Role / soul system
+    "ActionType",
     "IRole",
     "Role",
     "SoulSchema",

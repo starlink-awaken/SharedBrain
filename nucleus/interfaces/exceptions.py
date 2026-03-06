@@ -60,10 +60,13 @@ class BosError(Exception):
 
         Returns:
             str: String in the form
-                ``'ClassName(message=<msg>, code=<code>)'``.
-                Example: ``"BosError(message='disk full', code='E500')"``
+                ``'ClassName(message=<msg>, code=<code>)'`` or
+                ``'ClassName(message=<msg>, code=<code>, context=<ctx>)'``
+                when non-empty context is present.
+                Example: ``"BosError(message='disk full', code='E500', context={'path': '/tmp'})"``
         """
-        return f"{type(self).__name__}(message={str(self)!r}, code={self.code!r})"
+        ctx_str = f", context={self.context!r}" if self.context else ""
+        return f"{type(self).__name__}(message={str(self)!r}, code={self.code!r}{ctx_str})"
 
     def __eq__(self, other: object) -> bool:
         """Compare two :class:`BosError` instances by ``code`` and ``message``.

@@ -13,9 +13,25 @@ import logging
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
+from enum import Enum
 from typing import Any
 
-__all__ = ["IRole", "Role", "SoulSchema", "Permission"]
+__all__ = ["ActionType", "IRole", "Role", "SoulSchema", "Permission"]
+
+
+class ActionType(str, Enum):
+    """Standard action types for B-OS permissions.
+
+    Using ``str`` as a mixin means ``ActionType.READ == 'read'`` is ``True``,
+    preserving full backward-compatibility with existing ``list[str]`` code.
+    """
+
+    READ = "read"
+    WRITE = "write"
+    EXECUTE = "execute"
+    DELETE = "delete"
+    ADMIN = "admin"
+    WILDCARD = "*"
 
 _log = logging.getLogger(__name__)
 
@@ -35,7 +51,7 @@ class Permission:
 
     name: str
     resource: str = "*"
-    actions: list[str] = field(default_factory=lambda: ["read"])
+    actions: list[str] = field(default_factory=lambda: [ActionType.READ])
     expires_at: float | None = None
 
     def __str__(self) -> str:
@@ -134,6 +150,7 @@ class Role(IRole):
             capabilities=soul_data.get("capabilities", []),
             version=soul_data.get("version", "1.0.0"),
         )
+        self._perm_cache: list[Permission] | None = None
 
     @property
     def role_id(self) -> str:
@@ -144,23 +161,29 @@ class Role(IRole):
         # In a real implementation, this might link to a permission engine
         return self.soul.characteristics.get("constraints", [])
 
-    def get_permissions(self, *, strict: bool = False) -> list[Permission]:
+    def get_permissions(self, **kwargs: Any) -> list[Permission]:
         """Return structured Permission objects derived from role constraints.
 
-        Args:
-            strict: When ``True``, malformed permission dicts that raise
-                :class:`TypeError` or :class:`ValueError` are re-raised as
-                :class:`ValueError` (configuration error semantics).  When
-                ``False`` (default), such items are skipped with a warning
-                (format-compatibility semantics).
+        Results are cached after the first call.  Call
+        :meth:`invalidate_permissions_cache` when ``soul.characteristics``
+        changes to force a re-parse on the next call.
+
+        .. deprecated:: *strict* kwarg
+            The ``strict`` keyword argument is no longer supported and is
+            silently ignored.  Malformed permission entries are always skipped
+            with a warning log (the former ``strict=False`` behaviour).
 
         Returns:
             list[Permission]: Parsed permissions; empty list when none exist.
-
-        Raises:
-            ValueError: If *strict* is ``True`` and a permission entry cannot
-                be parsed due to missing or invalid keys.
         """
+        if kwargs.get("strict"):
+            _log.warning(
+                "get_permissions(strict=True) is deprecated and has no effect; "
+                "malformed entries are always skipped with a warning."
+            )
+        if self._perm_cache is not None:
+            return self._perm_cache
+
         raw = self.soul.characteristics.get("constraints", [])
         result: list[Permission] = []
         for item in raw:
@@ -173,13 +196,19 @@ class Role(IRole):
                     result.append(Permission(**item))
                 else:
                     _log.warning("Skipping malformed permission item: %r", item)
-            except (TypeError, ValueError) as e:
-                if strict:
-                    raise ValueError(
-                        f"Invalid permission configuration {item!r}: {e}"
-                    ) from e
-                _log.warning("Failed to parse permission %r: %s", item, e)
-        return result
+            except (TypeError, ValueError, KeyError) as e:
+                _log.warning("Skipping malformed permission %r: %s", item, e)
+        self._perm_cache = result
+        return self._perm_cache
+
+    def invalidate_permissions_cache(self) -> None:
+        """Invalidate the cached permissions list.
+
+        Call this whenever ``soul.characteristics`` (specifically the
+        ``'constraints'`` key) is mutated so that the next call to
+        :meth:`get_permissions` re-parses the updated data.
+        """
+        self._perm_cache = None
 
     @staticmethod
     def _matches_resource(pattern: str, resource: str) -> bool:
