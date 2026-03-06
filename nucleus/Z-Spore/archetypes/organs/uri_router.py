@@ -13,7 +13,7 @@ Type: Interface
 Status: ACTIVE
 Version: 2.0.0
 Owner: '@Gemini-CLI'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
+Authority: AGENTS.md
 Layer: L3
 Constraint: "[!!] URI_ROUTER_INTERFACE_ONLY"
 Summary: 'IURIRouter re-exported from D-Execution canonical location'
@@ -30,6 +30,8 @@ import logging
 
 _log = logging.getLogger(__name__)
 
+__all__ = ["IURIRouter", "URIRouterProxy"]
+
 try:
     from organs.D_Execution.organs.uri_router import IURIRouter  # canonical
 except ImportError:
@@ -37,6 +39,13 @@ except ImportError:
     from abc import ABC, abstractmethod
 
     class IURIRouter(ABC):  # type: ignore[no-redef]
+        """Fallback ABC when nucleus.interfaces / D-Execution are not yet available.
+
+        Defines the minimal contract for bos:// URI routing:
+        - ``resolve_uri`` maps a logical bos:// address to a physical instance ID or URL.
+        - ``register_route`` dynamically binds a semantic wildcard to a physical node.
+        """
+
         @abstractmethod
         def resolve_uri(self, uri: str) -> str | None:
             """将 bos:// 格式的逻辑地址解析为物理 Instance ID 或端点 URL"""

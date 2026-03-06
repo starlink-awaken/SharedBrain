@@ -13,18 +13,17 @@ Type: Framework
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Claude-Code'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Authority: AGENTS.md
 Layer: L2
 Constraint: "[!!] AGENT_DAEMON_AUTONOMY"
+Summary: 'Base class for all B-OS Agent daemons — registration, heartbeat, and task polling'
 ---
 """
 # 🤖 Agent 守护进程基类 (Agent Daemon Base)
 # 职责: 为所有接入 B-OS 的 Agent 提供统一的注册、持活与任务监听框架。
 
 import abc
-import importlib.util
 import logging
-import sys
 import threading
 import time
 import traceback
@@ -32,20 +31,34 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
-# 导入微内核组件
-def get_registry_class():
-    spec = importlib.util.spec_from_file_location(
-        "capability_registry", "Z-Microkernel/organs/capability_registry.py"
-    )
-    cr_module = importlib.util.module_from_spec(spec)
-    sys.modules["capability_registry"] = cr_module
-    spec.loader.exec_module(cr_module)
-    return cr_module
+__all__ = ["AgentDaemonBase"]
+
+# ---------------------------------------------------------------------------
+# Lazy singleton: avoids path-dependent importlib hacks at module import time.
+# ---------------------------------------------------------------------------
+_registry_instance = None
 
 
-cr_mod = get_registry_class()
-CapabilityRegistry = cr_mod.CapabilityRegistry
-AgentCard = cr_mod.AgentCard
+def _get_registry():
+    """Return the shared CapabilityRegistry singleton, created lazily."""
+    global _registry_instance
+    if _registry_instance is None:
+        try:
+            from nucleus.Z_Microkernel.mesh.synapse.registry import (
+                SynapseRegistry,  # type: ignore[import]
+            )
+            _registry_instance = SynapseRegistry.get_instance()
+        except ImportError:
+            import os
+            import sys as _sys
+            _organs_path = os.path.join(
+                os.environ.get("BOS_ROOT", "."), "nucleus/Z-Microkernel/organs"
+            )
+            if _organs_path not in _sys.path:
+                _sys.path.append(_organs_path)
+            from capability_registry import CapabilityRegistry as _CR  # type: ignore[import]
+            _registry_instance = _CR()
+    return _registry_instance
 
 
 class AgentDaemonBase(abc.ABC):
@@ -69,7 +82,7 @@ class AgentDaemonBase(abc.ABC):
         self.poll_interval = poll_interval
 
         self.instance_id: str | None = None
-        self.registry = CapabilityRegistry()
+        self.registry = _get_registry()
         self.running = False
         self._stop_event = threading.Event()
 
@@ -94,8 +107,14 @@ class AgentDaemonBase(abc.ABC):
         """具体的任务处理逻辑，由子类实现。"""
         pass
 
-    def _register_self(self):
+    def _register_self(self) -> None:
         """向能力注册中心登记。"""
+        try:
+            from nucleus.Z_Microkernel.mesh.synapse.registry import (
+                AgentCard,  # type: ignore[import]
+            )
+        except ImportError:
+            from capability_registry import AgentCard  # type: ignore[import]
         card = AgentCard(
             agent_id=self.agent_id,
             agent_instance_id=None,  # 由注册中心分配
@@ -106,13 +125,13 @@ class AgentDaemonBase(abc.ABC):
         self.instance_id = self.registry.register(card)
         _log.info(f"[*] {self.agent_id} registered. Instance ID: {self.instance_id}")
 
-    def _send_heartbeat(self):
+    def _send_heartbeat(self) -> None:
         """发送心跳与当前负载。"""
         if self.instance_id:
             payload = {"current_load": self.current_load, "timestamp": time.time()}
             self.registry.heartbeat(self.instance_id, payload)
 
-    def _poll_mcp(self):
+    def _poll_mcp(self) -> None:
         """轮询 MCP 收件箱。"""
         # 使用 agent_id 还是 instance_id 作为收件人？
         # 根据 Symphony 协议，目前 agent_id 是主要路由键。
@@ -140,7 +159,7 @@ class AgentDaemonBase(abc.ABC):
             finally:
                 self.current_load = max(0, self.current_load - 1)
 
-    def run(self):
+    def run(self) -> None:
         """主循环框架。"""
         self.running = True
         self._register_self()
@@ -169,7 +188,7 @@ class AgentDaemonBase(abc.ABC):
         finally:
             self.stop()
 
-    def stop(self):
+    def stop(self) -> None:
         """优雅退出。"""
         _log.info(f"[*] Stopping {self.agent_id} daemon...")
         self._stop_event.set()
