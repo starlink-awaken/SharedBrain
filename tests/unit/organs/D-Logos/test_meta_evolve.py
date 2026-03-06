@@ -327,7 +327,7 @@ class TestMetaEvolveEdgeCases(TestCase):
         )
         pred = engine.predict_impact(semantics)
         self.assertEqual(len(pred.affected_doc_sections), 50)
-        self.assertFalse(pred.review_required)   # MAJOR but not breaking
+        self.assertTrue(pred.review_required)    # MAJOR level always requires review
 
     def test_learn_update_pattern_accumulates(self):
         """learn_update_pattern stores distinct patterns for distinct change types."""

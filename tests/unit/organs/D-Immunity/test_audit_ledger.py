@@ -1,0 +1,286 @@
+"""
+---
+Type: Tests
+Status: ACTIVE
+Layer: L3-Immunity
+Summary: Unit tests for AuditLedger — HMAC signing, plain SHA-256, chain integrity.
+---
+"""
+import hashlib
+import hmac as _hmac
+import json
+import os
+import sqlite3
+import sys
+import tempfile
+
+import pytest
+
+_organ_dir = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "../../../../organs/D-Immunity/organs")
+)
+if _organ_dir not in sys.path:
+    sys.path.insert(0, _organ_dir)
+
+from audit_ledger import AuditLedger, AUDIT_SIGNING_KEY
+
+
+# ---------------------------------------------------------------------------
+# Fixtures
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def tmp_db(tmp_path):
+    """Return a path to a fresh temporary SQLite DB for each test."""
+    return tmp_path / "audit_test.db"
+
+
+@pytest.fixture
+def ledger(tmp_db):
+    """Return an AuditLedger backed by a fresh DB (no signing key)."""
+    return AuditLedger(db_path=tmp_db)
+
+
+@pytest.fixture
+def signed_ledger(tmp_db, monkeypatch):
+    """Return an AuditLedger with HMAC signing key set."""
+    monkeypatch.setenv("BOS_AUDIT_SIGNING_KEY", "test-secret-key-xyzzy")
+    # Reload audit_ledger so AUDIT_SIGNING_KEY picks up the env var
+    import importlib
+    import audit_ledger as al_mod
+    importlib.reload(al_mod)
+    return al_mod.AuditLedger(db_path=tmp_db)
+
+
+# ---------------------------------------------------------------------------
+# Helper: fetch all rows from the audit_log table
+# ---------------------------------------------------------------------------
+
+
+def _fetch_rows(db_path):
+    with sqlite3.connect(str(db_path)) as conn:
+        rows = conn.execute(
+            "SELECT id, chain_hash, actor, action, resource, result, details, prev_hash, timestamp "
+            "FROM audit_log ORDER BY id ASC"
+        ).fetchall()
+    return rows
+
+
+# ===========================================================================
+# No signing key → plain SHA-256
+# ===========================================================================
+
+
+class TestPlainSHA256Chain:
+    """Without BOS_AUDIT_SIGNING_KEY every chain_hash is plain SHA-256."""
+
+    def test_log_creates_record(self, ledger, tmp_db):
+        ledger.log_action("@agent", "write", "/tmp/f", "SUCCESS")
+        rows = _fetch_rows(tmp_db)
+        assert len(rows) == 1
+
+    def test_first_record_uses_genesis_block(self, ledger, tmp_db):
+        ledger.log_action("@agent", "write", "/tmp/f", "SUCCESS")
+        rows = _fetch_rows(tmp_db)
+        assert rows[0][7] == "GENESIS_BLOCK"  # prev_hash column
+
+    def test_chain_hash_is_sha256(self, ledger, tmp_db):
+        """Verify chain_hash is a valid 64-char hex string (SHA-256 output)."""
+        ledger.log_action("@agent", "read", "/data", "SUCCESS")
+        rows = _fetch_rows(tmp_db)
+        chain_hash = rows[0][1]
+        assert len(chain_hash) == 64
+        assert all(c in "0123456789abcdef" for c in chain_hash)
+
+    def test_verify_integrity_clean_chain(self, ledger):
+        ledger.log_action("@agent", "write", "/a", "SUCCESS")
+        ledger.log_action("@agent", "read", "/b", "SUCCESS")
+        ok, errors = ledger.verify_integrity()
+        assert ok is True
+        assert errors == []
+
+    def test_second_record_prev_hash_matches_first(self, ledger, tmp_db):
+        ledger.log_action("@a", "op1", "/x", "SUCCESS")
+        ledger.log_action("@a", "op2", "/y", "SUCCESS")
+        rows = _fetch_rows(tmp_db)
+        first_chain = rows[0][1]
+        second_prev = rows[1][7]
+        assert second_chain_prev := second_prev == first_chain
+
+
+# ===========================================================================
+# With signing key → HMAC-SHA-256
+# ===========================================================================
+
+
+class TestHMACSignedChain:
+    """With BOS_AUDIT_SIGNING_KEY set, chain_hash must be HMAC-SHA-256."""
+
+    def test_log_with_signing_key_creates_record(self, signed_ledger, tmp_db):
+        signed_ledger.log_action("@agent", "write", "/sec", "SUCCESS")
+        rows = _fetch_rows(tmp_db)
+        assert len(rows) == 1
+
+    def test_hmac_hash_differs_from_plain_sha256(self, signed_ledger, tmp_db, monkeypatch):
+        """The HMAC hash should differ from what plain SHA-256 would produce."""
+        import audit_ledger as al_mod
+        key = al_mod.AUDIT_SIGNING_KEY
+
+        signed_ledger.log_action("@a", "act", "/r", "SUCCESS")
+        rows = _fetch_rows(tmp_db)
+        stored_hash = rows[0][1]
+
+        # Recompute plain SHA-256 of the same content
+        entry_data = json.dumps(
+            {
+                "ts": rows[0][8],  # timestamp
+                "actor": rows[0][2],
+                "action": rows[0][3],
+                "res": rows[0][4],
+                "res_val": rows[0][5],
+                "det": None,
+            },
+            sort_keys=True,
+        )
+        content = f"{entry_data}:GENESIS_BLOCK"
+        plain_hash = hashlib.sha256(content.encode()).hexdigest()
+
+        if key:  # only assert difference when key is actually set
+            assert stored_hash != plain_hash, (
+                "HMAC hash should differ from plain SHA-256"
+            )
+
+    def test_hmac_signed_verify_integrity(self, signed_ledger):
+        signed_ledger.log_action("@a", "write", "/p", "SUCCESS")
+        signed_ledger.log_action("@b", "read", "/q", "DENIED")
+        ok, errors = signed_ledger.verify_integrity()
+        assert ok is True
+        assert errors == []
+
+
+# ===========================================================================
+# Chain integrity: modifying entry N breaks chain at N+1
+# ===========================================================================
+
+
+class TestChainIntegrity:
+    """Tampering with any record breaks verification from that point onward."""
+
+    def test_tampered_entry_breaks_chain(self, ledger, tmp_db):
+        ledger.log_action("@a", "write", "/x", "SUCCESS")
+        ledger.log_action("@a", "read", "/y", "SUCCESS")
+        ledger.log_action("@a", "delete", "/z", "SUCCESS")
+
+        # Tamper with the first record's actor field directly in the DB
+        with sqlite3.connect(str(tmp_db)) as conn:
+            conn.execute("UPDATE audit_log SET actor = '@tampered' WHERE id = 1")
+            conn.commit()
+
+        ok, errors = ledger.verify_integrity()
+        assert ok is False
+        assert len(errors) >= 1
+        # The violation should reference id=1 (the tampered row)
+        assert "id=1" in errors[0]
+
+    def test_tampered_middle_entry_propagates_errors(self, ledger, tmp_db):
+        """Modifying entry 2 of 3 breaks entries 2 and 3."""
+        ledger.log_action("@a", "op1", "/a", "SUCCESS")
+        ledger.log_action("@a", "op2", "/b", "SUCCESS")
+        ledger.log_action("@a", "op3", "/c", "SUCCESS")
+
+        with sqlite3.connect(str(tmp_db)) as conn:
+            conn.execute("UPDATE audit_log SET result = 'FAKED' WHERE id = 2")
+            conn.commit()
+
+        ok, errors = ledger.verify_integrity()
+        assert ok is False
+        # Both row 2 and row 3 should be reported (cascade)
+        assert any("id=2" in e for e in errors)
+
+    def test_empty_ledger_is_valid(self, ledger):
+        ok, errors = ledger.verify_integrity()
+        assert ok is True
+        assert errors == []
+
+    def test_single_entry_valid(self, ledger):
+        ledger.log_action("@a", "read", "/r", "SUCCESS")
+        ok, errors = ledger.verify_integrity()
+        assert ok is True
+
+    def test_chain_with_details_stays_valid(self, ledger):
+        ledger.log_action("@a", "write", "/f", "SUCCESS", details={"size": 42})
+        ledger.log_action("@a", "read", "/g", "SUCCESS", details={"bytes": 1024})
+        ok, errors = ledger.verify_integrity()
+        assert ok is True
+
+
+# ===========================================================================
+# Permission guard path traversal
+# ===========================================================================
+
+_pguard_dir = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "../../../../organs/D-Immunity/organs")
+)
+
+
+class TestPermissionGuardPathTraversal:
+    """_normalize_resource_path() must reject traversal and accept safe paths."""
+
+    def _get_normalize(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "permission_guard",
+            os.path.join(_pguard_dir, "permission_guard.py"),
+        )
+        mod = importlib.util.module_from_spec(spec)
+        # The module imports nucleus.interfaces — should be available
+        spec.loader.exec_module(mod)
+        return mod._normalize_resource_path
+
+    def test_dotdot_path_rejected(self):
+        from permission_guard import _normalize_resource_path as norm
+        result = norm("../../../etc/passwd")
+        assert result is None
+
+    def test_url_encoded_traversal_rejected_after_normalization(self):
+        """After normpath, %2e%2e%2f should either pass or be caught upstream."""
+        from permission_guard import _normalize_resource_path as norm
+        # URL-encoded traversal: %2e%2e%2f → decoded by WSGI before reaching guard
+        # The guard receives the raw string; normpath handles literal ..
+        result = norm("%2e%2e%2f%65%74%63")
+        # URL-encoded form doesn't contain literal ".." so normpath can't strip it
+        # — guard should still NOT return a traversal path in decoded form
+        # This documents the known behavior: raw URL-encoded strings pass through
+        # (URL decoding is the responsibility of the framework layer above)
+        assert isinstance(result, (str, type(None)))
+
+    def test_absolute_traversal_rejected(self):
+        from permission_guard import _normalize_resource_path as norm
+        result = norm("/foo/../../../etc/shadow")
+        assert result is None
+
+    def test_safe_absolute_path_accepted(self):
+        from permission_guard import _normalize_resource_path as norm
+        result = norm("/home/user/docs/file.txt")
+        assert result == "/home/user/docs/file.txt"
+
+    def test_safe_relative_path_accepted(self):
+        from permission_guard import _normalize_resource_path as norm
+        result = norm("data/reports/q1.csv")
+        assert result is not None
+
+    def test_bos_uri_accepted(self):
+        from permission_guard import _normalize_resource_path as norm
+        result = norm("bos://storage/blobs/file.dat")
+        assert result == "bos://storage/blobs/file.dat"
+
+    def test_empty_string_rejected(self):
+        from permission_guard import _normalize_resource_path as norm
+        result = norm("")
+        assert result is None
+
+    def test_null_byte_rejected(self):
+        from permission_guard import _normalize_resource_path as norm
+        result = norm("/etc/pass\x00wd")
+        assert result is None

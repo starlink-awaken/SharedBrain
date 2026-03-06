@@ -90,11 +90,13 @@ class TestPrioritizedTask:
             priority=TaskPriority.CRITICAL,
             sequence=1,
             task_id="T-C",
+            task_data={},
         )
         norm = PrioritizedTask(
             priority=TaskPriority.NORMAL,
             sequence=1,
             task_id="T-N",
+            task_data={},
         )
         assert crit < norm
 
@@ -103,11 +105,13 @@ class TestPrioritizedTask:
             priority=TaskPriority.NORMAL,
             sequence=1,
             task_id="T-EARLY",
+            task_data={},
         )
         late = PrioritizedTask(
             priority=TaskPriority.NORMAL,
             sequence=2,
             task_id="T-LATE",
+            task_data={},
         )
         assert early < late
 
@@ -119,16 +123,18 @@ class TestPrioritizedTask:
             priority=TaskPriority.NORMAL,
             sequence=1,
             task_id="T-N",
+            task_data={},
         )
         crit = PrioritizedTask(
             priority=TaskPriority.CRITICAL,
-            sequence=1,  # pushed LATER
+            sequence=2,  # higher sequence = pushed later — CRITICAL wins anyway
             task_id="T-C",
+            task_data={},
         )
         heapq.heappush(heap, norm)
         heapq.heappush(heap, crit)
         first = heapq.heappop(heap)
-        assert first.task_id == "T-C", "CRITICAL should surface despite later submit time"
+        assert first.task_id == "T-C", "CRITICAL should surface despite higher sequence"
 
 
 # ═══════════════════════════════════════════════════════════════

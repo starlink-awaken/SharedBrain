@@ -196,30 +196,36 @@ class TestRestoreSafeModeFromDb:
 class TestClearSafeMode:
     """clear_safe_mode() resets both in-memory flag and persistent DB."""
 
-    @pytest.fixture(autouse=True)
-    def reset_class_state(self):
-        """Ensure class-level flags start clean for every test."""
-        ImmunityGuard._safe_mode_active = False
-        ImmunityGuard._current_system_tl = 0
-        yield
-        ImmunityGuard._safe_mode_active = False
-        ImmunityGuard._current_system_tl = 0
+    def test_clear_safe_mode_resets_class_flag(self, tmp_db, tmp_path, monkeypatch):
+        """clear_safe_mode() sets _safe_mode_active = False on the guard's class."""
+        import immunity_guard as ig_mod
 
-    def test_clear_safe_mode_resets_class_flag(self, guard):
-        # Activate safe mode first via the guard's own class
-        type(guard)._safe_mode_active = True
-        type(guard)._current_system_tl = 5
+        data_dir = str(tmp_path / "clear_bos")
+        monkeypatch.setenv("BOS_DATA_DIR", data_dir)
+        # Patch the module-level path so _restore_safe_mode_from_db finds nothing
+        monkeypatch.setattr(ig_mod, "_SAFE_MODE_DB", str(tmp_path / "nonexistent.db"))
+
+        guard = ig_mod.ImmunityGuard(tmp_db)
+        # Manually activate safe mode
+        ig_mod.ImmunityGuard._safe_mode_active = True
+        ig_mod.ImmunityGuard._current_system_tl = 5
 
         guard.clear_safe_mode()
 
-        assert type(guard)._safe_mode_active is False
-        assert type(guard)._current_system_tl == 0
+        assert ig_mod.ImmunityGuard._safe_mode_active is False
+        assert ig_mod.ImmunityGuard._current_system_tl == 0
 
-    def test_clear_safe_mode_is_idempotent(self, guard):
+    def test_clear_safe_mode_is_idempotent(self, tmp_db, tmp_path, monkeypatch):
         """Calling clear twice should not raise."""
+        import immunity_guard as ig_mod
+
+        monkeypatch.setenv("BOS_DATA_DIR", str(tmp_path / "idem_bos"))
+        monkeypatch.setattr(ig_mod, "_SAFE_MODE_DB", str(tmp_path / "nonexistent.db"))
+
+        guard = ig_mod.ImmunityGuard(tmp_db)
         guard.clear_safe_mode()
         guard.clear_safe_mode()
-        assert type(guard)._safe_mode_active is False
+        assert ig_mod.ImmunityGuard._safe_mode_active is False
 
 
 # ===========================================================================
