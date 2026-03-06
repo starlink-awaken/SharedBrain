@@ -166,7 +166,7 @@ class TestRetryLifecycle:
         scheduler.timeout_task(tid, error_msg="took too long")
         assert scheduler.get_task_status(tid) == "TIMEOUT"
 
-        scheduler.finish_timeout(tid)
+        scheduler.resolve_timeout(tid)
         assert scheduler.get_task_status(tid) == "FAILED"
 
         # Retry: FAILED → RETRYING → QUEUED

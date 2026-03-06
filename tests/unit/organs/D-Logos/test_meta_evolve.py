@@ -26,11 +26,16 @@ _log = logging.getLogger(__name__)
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
 from organs.D_Logos.organs.meta_evolve import (
+    ChangeSemantics,
     ChangeSemanticsAnalyzer,
     ChangeType,
+    CodeChange,
+    DocumentUpdate,
     ImpactLevel,
     MetaEvolveEngine,
+    UpdateSuggestion,
     UpdateSuggestionGenerator,
+    UpdateType,
 )
 
 
@@ -262,3 +267,151 @@ if __name__ == "__main__":
     import unittest
 
     unittest.main()
+
+
+# ---------------------------------------------------------------------------
+# Additional coverage: edge cases, pattern learning, auto_update, AST diffs
+# ---------------------------------------------------------------------------
+
+class TestMetaEvolveEdgeCases(TestCase):
+    """Edge case coverage for MetaEvolveEngine — predict_impact, learn, auto_update."""
+
+    def test_predict_impact_empty_changes(self):
+        """predict_impact handles ChangeSemantics with no affected entities."""
+        engine = MetaEvolveEngine()
+        semantics = ChangeSemantics(
+            change_type=ChangeType.REFACTOR,
+            impact_level=ImpactLevel.PATCH,
+            confidence=0.7,
+            changes=[],
+            affected_entities=[],
+            description="trivial refactor",
+        )
+        pred = engine.predict_impact(semantics)
+        self.assertEqual(pred.estimated_effort, "low")
+        self.assertEqual(pred.priority, "low")
+        self.assertFalse(pred.review_required)
+        self.assertIsInstance(pred.affected_doc_sections, list)
+
+    def test_predict_impact_breaking_change(self):
+        """predict_impact marks breaking changes as critical review-required."""
+        engine = MetaEvolveEngine()
+        semantics = ChangeSemantics(
+            change_type=ChangeType.API_REMOVE,
+            impact_level=ImpactLevel.BREAKING,
+            confidence=0.95,
+            changes=[],
+            affected_entities=["module:foo", "class:Bar"],
+            description="removed public API",
+            breaking=True,
+        )
+        pred = engine.predict_impact(semantics)
+        self.assertEqual(pred.priority, "critical")
+        self.assertEqual(pred.estimated_effort, "high")
+        self.assertTrue(pred.review_required)
+        # Affected doc sections derived from entity names
+        self.assertIn("foo", pred.affected_doc_sections)
+        self.assertIn("Bar", pred.affected_doc_sections)
+
+    def test_predict_impact_large_change(self):
+        """predict_impact handles many affected entities without error."""
+        engine = MetaEvolveEngine()
+        entities = [f"fn:func_{i}" for i in range(50)]
+        semantics = ChangeSemantics(
+            change_type=ChangeType.API_SIGNATURE_CHANGE,
+            impact_level=ImpactLevel.MAJOR,
+            confidence=0.8,
+            changes=[],
+            affected_entities=entities,
+            description="mass rename",
+        )
+        pred = engine.predict_impact(semantics)
+        self.assertEqual(len(pred.affected_doc_sections), 50)
+        self.assertFalse(pred.review_required)   # MAJOR but not breaking
+
+    def test_learn_update_pattern_accumulates(self):
+        """learn_update_pattern stores distinct patterns for distinct change types."""
+        engine = MetaEvolveEngine()
+        code_change1 = CodeChange(before="def old(): pass", after="def new(): pass")
+        code_change2 = CodeChange(before="", after="def brand_new(): pass")
+
+        doc_update1 = DocumentUpdate(doc_path="docs/api.md", update_type=UpdateType.UPDATE_SECTION)
+        doc_update2 = DocumentUpdate(doc_path="docs/api.md", update_type=UpdateType.ADD_SECTION)
+
+        pat1 = engine.learn_update_pattern(code_change1, doc_update1)
+        pat2 = engine.learn_update_pattern(code_change2, doc_update2)
+
+        self.assertIsNotNone(pat1)
+        self.assertIsNotNone(pat2)
+        # Each returned pattern is an UpdatePattern with expected fields
+        self.assertIsInstance(pat1.change_type, ChangeType)
+        self.assertIsInstance(pat1.update_type, UpdateType)
+        self.assertGreater(pat1.confidence, 0.0)
+
+    def test_auto_update_all_approved(self):
+        """auto_update applies all suggestions when callback always returns True."""
+        engine = MetaEvolveEngine()
+        suggestions = [
+            UpdateSuggestion(description=f"Update section {i}", auto_applicable=True)
+            for i in range(3)
+        ]
+        result = engine.auto_update(suggestions, approve_callback=lambda s: True)
+        self.assertTrue(result.success)
+        self.assertEqual(len(result.applied), 3)
+        self.assertEqual(len(result.rejected), 0)
+        self.assertEqual(len(result.pending), 0)
+
+    def test_auto_update_all_rejected(self):
+        """auto_update rejects all suggestions when callback always returns False."""
+        engine = MetaEvolveEngine()
+        suggestions = [UpdateSuggestion(description=f"item {i}") for i in range(2)]
+        result = engine.auto_update(suggestions, approve_callback=lambda s: False)
+        self.assertTrue(result.success)
+        self.assertEqual(len(result.applied), 0)
+        self.assertEqual(len(result.rejected), 2)
+
+    def test_auto_update_callback_raises_leaves_pending(self):
+        """Suggestions where callback raises are left as pending."""
+        engine = MetaEvolveEngine()
+        suggestions = [UpdateSuggestion(description="tricky")]
+
+        def bad_callback(s):
+            raise RuntimeError("cannot decide")
+
+        result = engine.auto_update(suggestions, approve_callback=bad_callback)
+        self.assertTrue(result.success)
+        self.assertEqual(len(result.pending), 1)
+        self.assertEqual(len(result.applied), 0)
+
+
+class TestChangeSemanticsAnalyzerAST(TestCase):
+    """Test ChangeSemanticsAnalyzer with realistic Python AST diffs."""
+
+    def setUp(self):
+        from organs.D_Logos.organs.meta_evolve import ChangeSemanticsAnalyzer
+        self.analyzer = ChangeSemanticsAnalyzer()
+
+    def test_api_add_detected(self):
+        """Detect API_ADD when a new public function appears."""
+        before = "x = 1\n"
+        after = "x = 1\n\ndef compute(a, b):\n    return a + b\n"
+        sem = self.analyzer.analyze(before, after, "utils.py")
+        self.assertIsNotNone(sem.change_type)
+        self.assertGreater(sem.confidence, 0.0)
+
+    def test_api_remove_detected(self):
+        """Detect API_REMOVE when a public function disappears."""
+        before = "def old_api():\n    pass\n\ndef keep():\n    pass\n"
+        after = "def keep():\n    pass\n"
+        sem = self.analyzer.analyze(before, after, "api.py")
+        self.assertIn(sem.change_type, (
+            ChangeType.API_REMOVE, ChangeType.API_RENAME, ChangeType.REFACTOR
+        ))
+        self.assertIsNotNone(sem.impact_level)
+
+    def test_identical_code_is_patch(self):
+        """Identical before/after should produce PATCH-level impact."""
+        src = "def foo():\n    return 42\n"
+        sem = self.analyzer.analyze(src, src, "same.py")
+        self.assertEqual(sem.impact_level, ImpactLevel.PATCH)
+

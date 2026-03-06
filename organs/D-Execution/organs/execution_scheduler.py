@@ -189,7 +189,7 @@ class ExecutionScheduler(BaseMembrane):
         os.makedirs(self.sandbox_root, exist_ok=True)
 
         # 并发控制锁
-        self._state_lock = threading.Lock()
+        self._state_lock = threading.RLock()
         self._queue_lock = threading.Lock()
 
         self.initialize()

@@ -34,6 +34,7 @@ sys.path.insert(0, str(BOS_ROOT))
 # Use the symlink-based package paths
 # Handle NodeRegistry
 sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
+sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/mesh/discovery"))
 
 
 class TestP2PHandshake(unittest.IsolatedAsyncioTestCase):

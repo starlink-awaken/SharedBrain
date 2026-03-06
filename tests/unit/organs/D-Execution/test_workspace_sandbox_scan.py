@@ -196,9 +196,9 @@ class TestSandboxEnterAutoScan:
     def _make_sandbox(self, master_dir, sandbox_root):
         return WorkspaceSandbox(
             agent_id="agent-test",
-            workspace_id="ws-001",
-            base_workspace_dir=master_dir.parent,
-            base_private_dir=sandbox_root / "private",
+            task_id="task-001",
+            master_path=master_dir,
+            base_workspace_dir=sandbox_root / "private",
             base_staging_dir=sandbox_root / "staging",
         )
 
