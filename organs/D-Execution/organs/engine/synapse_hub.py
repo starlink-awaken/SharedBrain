@@ -61,7 +61,7 @@ class SynapseHub(BaseMembrane):
                         if tool_id:
                             self.drivers[tool_id] = spec
                             _log.info("✅ [SynapseHub] 已挂载突触驱动: {tool_id}")
-            except Exception:
+            except (yaml.YAMLError, OSError):
                 _log.info("❌ [SynapseHub] 加载原型失败 {f.name}: {e}")
 
     def call(self, tool_id: str, action: str, params: dict[str, Any] = None) -> dict[str, Any]:
@@ -104,13 +104,15 @@ class SynapseHub(BaseMembrane):
                 response["usage"] = parsed_data["usage"]
 
             return response
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             return {"status": "error", "message": str(e)}
 
     def _parse_output(self, stdout: str) -> Any:
         try:
             return json.loads(stdout)
-        except Exception:
+        except (json.JSONDecodeError, OSError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             return stdout.strip()
 
     def validate_internal_state(self) -> bool:

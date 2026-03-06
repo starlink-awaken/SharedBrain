@@ -440,5 +440,5 @@ class PolicyEngine(BaseMembrane):
         """Health check for PolicyEngine."""
         try:
             return len(self.rules) > 0 or len(self.roles) > 0
-        except Exception:
+        except (TypeError, ValueError, AttributeError):
             return False

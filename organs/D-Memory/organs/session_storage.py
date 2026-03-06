@@ -402,7 +402,7 @@ class SessionStorage:
             for row in rows:
                 try:
                     results.append(self._row_to_session(row))
-                except Exception as e:
+                except (TypeError, ValueError, KeyError, AttributeError) as e:
                     logger.error(f"Failed to parse session row: {e}")
                     continue
 

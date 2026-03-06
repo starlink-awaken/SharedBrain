@@ -74,7 +74,7 @@ class RoleMemoryManager:
                     "CREATE INDEX IF NOT EXISTS idx_mem_updated ON role_memories(updated_at)"
                 )
                 conn.commit()
-            except Exception as e:
+            except sqlite3.Error as e:
                 logger.error(f"Failed to init memory db: {e}")
 
     def load_context(self, role_id: str, limit: int = 10) -> RoleMemoryContext:

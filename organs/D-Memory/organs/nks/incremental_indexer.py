@@ -372,7 +372,7 @@ class IncrementalIndexer(BaseMembrane):
                 # Deduct metabolic tax per file processed
                 self._deduct_metabolic_tax(amount=0.1)
 
-            except Exception as e:
+            except (OSError, TypeError, ValueError) as e:
                 error_msg = f"Error indexing {file_path}: {str(e)}"
                 result.errors.append(error_msg)
                 if os.environ.get("BOS_DEBUG"):
@@ -602,5 +602,5 @@ class IncrementalIndexer(BaseMembrane):
             # Check database connection
             self.get_index_stats()
             return True
-        except Exception:
+        except (TypeError, ValueError, AttributeError, RuntimeError):
             return False

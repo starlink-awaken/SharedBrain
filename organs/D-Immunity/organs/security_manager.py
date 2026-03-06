@@ -81,7 +81,7 @@ class SecurityManager:
         if self._loader is not None and hasattr(self._loader, "get_agent"):
             try:
                 data = self._loader.get_agent(agent_id)
-            except Exception:
+            except (AttributeError, KeyError, TypeError):
                 data = None
             if isinstance(data, dict):
                 for k in ("rbac_role",):

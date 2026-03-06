@@ -88,7 +88,7 @@ try:
     shutil.rmtree(temp_dir)
     print("  ✅ 需求管理器测试通过!")
 
-except Exception as e:
+except (ImportError, AssertionError, AttributeError, RuntimeError) as e:
     print(f"  ❌ 需求管理器测试失败: {e}")
     import traceback
 
@@ -169,7 +169,7 @@ try:
 
     print("  ✅ 元验证引擎测试通过!")
 
-except Exception as e:
+except (ImportError, AssertionError, AttributeError, RuntimeError) as e:
     print(f"  ❌ 元验证引擎测试失败: {e}")
     import traceback
 
@@ -259,7 +259,7 @@ try:
 
     print("  ✅ 元演化引擎测试通过!")
 
-except Exception as e:
+except (ImportError, AssertionError, AttributeError, RuntimeError) as e:
     print(f"  ❌ 元演化引擎测试失败: {e}")
     import traceback
 
@@ -290,7 +290,7 @@ try:
 
     print("  ✅ CLI 模块测试通过!")
 
-except Exception as e:
+except (ImportError, AssertionError, AttributeError, RuntimeError) as e:
     print(f"  ❌ CLI 模块测试失败: {e}")
     import traceback
 

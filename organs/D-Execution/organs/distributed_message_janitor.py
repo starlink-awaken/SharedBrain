@@ -108,7 +108,7 @@ class DistributedMessageJanitor:
                     (self.LEADER_LOCK_ID,),
                 )
                 conn.commit()
-        except Exception as e:
+        except sqlite3.Error as e:
             logger.error(f"Error ensuring coordination table: {e}")
 
     def _try_acquire_leadership(self) -> bool:
@@ -173,7 +173,7 @@ class DistributedMessageJanitor:
         except sqlite3.OperationalError as e:
             logger.warning(f"Database lock during leadership acquisition: {e}")
             return False
-        except Exception as e:
+        except sqlite3.Error as e:
             logger.error(f"Error acquiring leadership: {e}")
             return False
 
@@ -205,7 +205,7 @@ class DistributedMessageJanitor:
                     logger.warning(f"👋 [{self._instance_id}] Leadership renewal failed")
                     return False
 
-        except Exception as e:
+        except sqlite3.Error as e:
             logger.error(f"Error renewing leadership: {e}")
             return False
 
@@ -228,7 +228,7 @@ class DistributedMessageJanitor:
 
                 self._is_leader = False
                 logger.info(f"🚪 [{self._instance_id}] Released Leadership")
-        except Exception as e:
+        except sqlite3.Error as e:
             logger.error(f"Error releasing leadership: {e}")
 
     def start(self):
@@ -279,7 +279,7 @@ class DistributedMessageJanitor:
                     self._try_acquire_leadership()
                     last_heartbeat = now
 
-            except Exception as e:
+            except (asyncio.TimeoutError, asyncio.CancelledError) as e:
                 logger.error(f"Error in janitor loop: {e}")
                 self.stats["errors"] += 1
 
@@ -345,7 +345,7 @@ class DistributedMessageJanitor:
 
         except sqlite3.OperationalError as e:
             logger.warning(f"Database locked during cleanup: {e}")
-        except Exception as e:
+        except sqlite3.Error as e:
             logger.error(f"Error during cleanup: {e}")
             self.stats["errors"] += 1
 

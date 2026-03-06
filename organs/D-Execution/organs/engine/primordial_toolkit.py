@@ -59,7 +59,7 @@ class PrimordialSoil:
                 from cognitive_bus import Bus
 
                 self._bus = Bus
-            except Exception:
+            except (TypeError, ValueError, AttributeError):
                 _log.debug("CognitiveBus not available; proceeding without it", exc_info=True)
 
     # --- 1. 元数据与 Frontmatter (SSOT) ---
@@ -71,7 +71,7 @@ class PrimordialSoil:
             content = full_path.read_text(encoding="utf-8")
             fm_match = re.search(r"^---\s*\n(.*?)\n---\s*\n", content, re.DOTALL)
             return yaml.safe_load(fm_match.group(1)) or {}
-        except Exception:
+        except (yaml.YAMLError, OSError):
             _log.debug("Failed to parse frontmatter for %s", rel_path, exc_info=True)
         return {}
 

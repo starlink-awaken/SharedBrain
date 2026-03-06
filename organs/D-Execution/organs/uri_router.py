@@ -84,7 +84,7 @@ class BosURIRouter(IURIRouter):
                     target_id = records[0].synapse_id
                     _log.debug("URI %s resolved via registry → %s", uri, target_id)
                     return target_id
-            except Exception as exc:
+            except (TypeError, ValueError, AttributeError) as exc:
                 _log.warning("Registry lookup failed for %s: %s", uri, exc)
 
         _log.warning("No route found for URI: %s", uri)

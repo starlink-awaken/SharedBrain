@@ -67,7 +67,8 @@ except ImportError:
         )
 
         _HAS_REWARD_ENGINES = True
-    except Exception:
+    except (TypeError, ValueError, AttributeError) as e:
+        _log.error("%s: %s", type(e).__name__, e)
         _HAS_REWARD_ENGINES = False
 
 try:
@@ -140,7 +141,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         if _HAS_SYNAPSE_REGISTRY:
             try:
                 self._synapse_registry = get_synapse_registry()
-            except Exception as exc:
+            except (TypeError, ValueError, AttributeError) as exc:
                 logger.warning(f"[SwarmLifecycleManager] SynapseRegistry unavailable: {exc}")
 
         # MetabolicWatchdog integration (optional)
@@ -151,7 +152,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
                 self._watchdog.set_state_callback(self.update_state)
                 self._watchdog.start()
                 logger.info("[SwarmLifecycleManager] MetabolicWatchdog started.")
-            except Exception as exc:
+            except (TypeError, ValueError, AttributeError) as exc:
                 logger.warning(f"[SwarmLifecycleManager] MetabolicWatchdog unavailable: {exc}")
                 self._watchdog = None
 
@@ -163,7 +164,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
                 self._nectar_engine = NectarEngine()
                 self._crystal_gate = CrystallizationGate()
                 logger.info("[SwarmLifecycleManager] NectarEngine + CrystallizationGate ready.")
-            except Exception as exc:
+            except (TypeError, ValueError, AttributeError) as exc:
                 logger.warning(f"[SwarmLifecycleManager] Reward engines unavailable: {exc}")
                 self._nectar_engine = None
                 self._crystal_gate = None
@@ -187,7 +188,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
                     result_callback=self._safe_record_task_result
                 )
                 self._result_collector.start()
-            except Exception as exc:
+            except (TypeError, ValueError, AttributeError) as exc:
                 logger.warning(
                     "[SwarmLifecycleManager] SwarmResultCollector failed to start: %s", exc
                 )
@@ -205,13 +206,13 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         for wid in active_ids:
             try:
                 self.reap_by_id(wid, reason="SwarmLifecycleManager.shutdown")
-            except Exception as exc:
+            except (TypeError, ValueError, AttributeError) as exc:
                 logger.warning(f"[SwarmLifecycleManager] Shutdown reap error for {wid}: {exc}")
         # Stop the watchdog daemon thread
         if self._watchdog is not None:
             try:
                 self._watchdog.shutdown()
-            except Exception as exc:
+            except (TypeError, ValueError, AttributeError) as exc:
                 logger.debug(f"[SwarmLifecycleManager] Watchdog shutdown error: {exc}")
         super().shutdown()
 
@@ -301,7 +302,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         if self._watchdog is not None:
             try:
                 self._watchdog.unwatch(worker_id)
-            except Exception as exc:
+            except (TypeError, ValueError, AttributeError) as exc:
                 logger.debug(f"[SwarmLifecycleManager] Watchdog.unwatch skipped: {exc}")
 
         # Terminate the subprocess
@@ -311,7 +312,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             logger.debug(
                 f"[SwarmLifecycleManager] Hatcher doesn't own '{worker_id}' — may be internal_thread"
             )
-        except Exception as exc:
+        except (TypeError, ValueError, AttributeError) as exc:
             logger.warning(f"[SwarmLifecycleManager] Terminate error for '{worker_id}': {exc}")
 
         # Transition state
@@ -340,7 +341,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
                         f"[SwarmLifecycleManager] 💰 Nectar {total_nectar:.1f} EU "
                         f"distributed to '{worker_id}'"
                     )
-            except Exception as exc:
+            except (TypeError, ValueError, AttributeError) as exc:
                 logger.warning(f"[SwarmLifecycleManager] Nectar calculation skipped: {exc}")
 
         # Evaluate worker bundle for crystallization
@@ -355,7 +356,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
                             f"[SwarmLifecycleManager] 💎 Worker '{worker_id}' "
                             f"crystallized (Ω={omega:.3f})"
                         )
-            except Exception as exc:
+            except (TypeError, ValueError, AttributeError) as exc:
                 logger.warning(f"[SwarmLifecycleManager] Crystallization skipped: {exc}")
 
         logger.info(
@@ -503,7 +504,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
 
         try:
             handle = self._hatcher.hatch(spore_config, task_prompt, eu_budget)
-        except Exception as exc:
+        except (TypeError, ValueError, AttributeError) as exc:
             # Remove failed placeholder and propagate
             with self._lock:
                 self._workers.pop(placeholder_id, None)
@@ -519,7 +520,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         if self._watchdog is not None:
             try:
                 self._watchdog.watch(handle)
-            except Exception as exc:
+            except (TypeError, ValueError, AttributeError) as exc:
                 logger.warning(
                     f"[SwarmLifecycleManager] Watchdog.watch failed for "
                     f"'{handle.worker_id}': {exc}"
@@ -565,7 +566,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         for cb in callbacks:
             try:
                 cb(worker_id, old_state, new_state)
-            except Exception as exc:
+            except (TypeError, ValueError, AttributeError) as exc:
                 logger.warning(f"[SwarmLifecycleManager] State-change callback error: {exc}")
 
     def _synapse_unregister(self, worker_id: str) -> None:
@@ -576,7 +577,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             # SynapseRegistry stores synapse_id on the worker (if it implements ISynapseWorker)
             # For raw WorkerHandles, we use worker_id as a best-effort lookup
             self._synapse_registry.unregister(worker_id)
-        except Exception as exc:
+        except (TypeError, ValueError, AttributeError) as exc:
             logger.debug(
                 f"[SwarmLifecycleManager] SynapseRegistry unregister skipped for "
                 f"'{worker_id}': {exc}"

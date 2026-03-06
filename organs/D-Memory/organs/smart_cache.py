@@ -169,13 +169,13 @@ class SmartCacheManager(BaseMembrane):
                         )
                         self._cache[entry.key] = entry
                         self._total_size += entry.size_bytes
-                    except Exception:
+                    except (TypeError, ValueError, KeyError):
                         _log.info("⚠️ [Cache] Failed to load entry {row['key']}: {e}")
 
             _log.info(
                 f"📦 [Cache] Loaded {len(self._cache)} entries ({self._total_size / 1024 / 1024:.2f}MB)"
             )
-        except Exception:
+        except sqlite3.Error:
             _log.info("⚠️ [Cache] Failed to load cache: {e}")
 
     def get(self, key: str) -> Any | None:
@@ -218,7 +218,7 @@ class SmartCacheManager(BaseMembrane):
         # 序列化值
         try:
             serialized = json.dumps(value)
-        except Exception:
+        except (TypeError, ValueError):
             _log.info("❌ [Cache] Failed to serialize value for key '{key}': {e}")
             return False
 
@@ -333,7 +333,7 @@ class SmartCacheManager(BaseMembrane):
                     ),
                 )
                 conn.commit()
-        except Exception:
+        except sqlite3.Error:
             _log.info("⚠️ [Cache] Failed to save entry {entry.key}: {e}")
 
     def _update_entry(self, entry: CacheEntry) -> None:
@@ -349,7 +349,7 @@ class SmartCacheManager(BaseMembrane):
                     (entry.last_accessed, entry.access_count, entry.hit_count, entry.key),
                 )
                 conn.commit()
-        except Exception:
+        except sqlite3.Error:
             _log.info("⚠️ [Cache] Failed to update entry {entry.key}: {e}")
 
     def get_statistics(self) -> dict[str, Any]:

@@ -57,7 +57,7 @@ try:
     )
 
     print("   ✅ 所有模块导入成功")
-except Exception as e:
+except (ImportError, AssertionError, AttributeError, RuntimeError) as e:
     print(f"   ❌ 导入失败: {e}")
     import traceback
 
@@ -98,7 +98,7 @@ try:
 
     shutil.rmtree(temp_dir)
 
-except Exception as e:
+except (ImportError, AssertionError, AttributeError, RuntimeError) as e:
     print(f"   ❌ RequirementManager 验证失败: {e}")
     import traceback
 
@@ -128,7 +128,7 @@ try:
     print(f"   ✅ 置信度: {confidence.score:.3f}")
     print("   ✅ MetaValidateEngine 验证通过")
 
-except Exception as e:
+except (ImportError, AssertionError, AttributeError, RuntimeError) as e:
     print(f"   ❌ MetaValidateEngine 验证失败: {e}")
     import traceback
 
@@ -159,7 +159,7 @@ try:
     print(f"   ✅ 置信度: {semantics.confidence:.2f}")
     print("   ✅ MetaEvolveEngine 验证通过")
 
-except Exception as e:
+except (ImportError, AssertionError, AttributeError, RuntimeError) as e:
     print(f"   ❌ MetaEvolveEngine 验证失败: {e}")
     import traceback
 
@@ -174,7 +174,7 @@ try:
     print("   ✅ fix_type_c 函数存在")
     print("   ✅ CLI 修复函数验证通过")
 
-except Exception as e:
+except (ImportError, AssertionError, AttributeError, RuntimeError) as e:
     print(f"   ❌ CLI 修复函数验证失败: {e}")
     import traceback
 
@@ -195,7 +195,7 @@ try:
     else:
         print("   ⚠️  TECH_RESERVES 可能需要更新")
 
-except Exception as e:
+except (ImportError, AssertionError, AttributeError, RuntimeError) as e:
     print(f"   ❌ 文档验证失败: {e}")
 
 # 总结

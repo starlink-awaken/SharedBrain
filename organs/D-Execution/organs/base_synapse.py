@@ -83,7 +83,8 @@ class SynapseDriver(BaseMembrane, ABC):
             ledger.deduct_eu(self._agent_id, "SYNAPSE_EXECUTE", ref_id=f"{self.tool_id}:{command}")
         except InsufficientEnergyError as e:
             return SynapseResult(False, "", f"[EU Exhausted] {e}", -402, 0.0, 0.0)
-        except Exception as e:
+        except (asyncio.TimeoutError, asyncio.CancelledError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             return SynapseResult(False, "", f"[Ledger Error] {e}", -1, 0.0, 0.0)
 
         try:
@@ -108,7 +109,8 @@ class SynapseDriver(BaseMembrane, ABC):
                 duration_ms=duration,
             )
 
-        except Exception as e:
+        except (asyncio.TimeoutError, asyncio.CancelledError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             return SynapseResult(False, "", str(e), -1, self.eu_per_call, 0.0)
 
     def _build_env(self) -> dict[str, str]:

@@ -92,7 +92,8 @@ class NPMAPIClient(BaseMembrane):
                 error_data = {}
             return {"status": "error", "message": error_data.get("message", str(e)), "code": e.code}
 
-        except Exception as e:
+        except (json.JSONDecodeError, OSError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             return {"status": "error", "message": str(e)}
 
     def get_package(self, package_name: str, version: str = "latest") -> dict[str, Any]:
@@ -212,7 +213,8 @@ class NPMAPIClient(BaseMembrane):
             error_data = json.loads(e.read().decode("utf-8")) if e.code >= 400 else {}
             return {"status": "error", "message": error_data.get("message", str(e)), "code": e.code}
 
-        except Exception as e:
+        except (json.JSONDecodeError, OSError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             return {"status": "error", "message": str(e)}
 
     def get_package_stats(self, package_name: str) -> dict[str, Any]:

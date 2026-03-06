@@ -143,7 +143,7 @@ class FederationRouter:
             response = await self._post(url, payload)
             cb.record_success()
             return response
-        except Exception as exc:
+        except (OSError, ConnectionError, asyncio.TimeoutError) as exc:
             cb.record_failure()
             _log.warning("Route to node %s failed: %s", node_id, exc)
             return {"status": "error", "error": str(exc)}
@@ -173,7 +173,7 @@ class FederationRouter:
         try:
             resp = await self._post(url, {}, method="GET")
             return resp.get("status") != "error"
-        except Exception:
+        except (OSError, ConnectionError, asyncio.TimeoutError):
             return False
 
     # ── Internal HTTP ─────────────────────────────────────────────────────────

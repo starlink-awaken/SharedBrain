@@ -218,7 +218,7 @@ class SQLiteSessionStorageAdapter:
             rws = EnhancedSessionAdapter.to_role_worker_session(session)
             self._storage.create(rws)
             return True
-        except Exception:
+        except (TypeError, ValueError, AttributeError, RuntimeError):
             return False
 
     def get(self, session_id: str) -> EnhancedSession | None:
@@ -230,7 +230,7 @@ class SQLiteSessionStorageAdapter:
 
             task_context = self._get_task_context(session_id)
             return EnhancedSessionAdapter.to_enhanced_session(rws, task_context)
-        except Exception:
+        except (TypeError, ValueError, AttributeError, RuntimeError):
             return None
 
     def update(self, session: EnhancedSession) -> bool:
@@ -240,14 +240,14 @@ class SQLiteSessionStorageAdapter:
         try:
             rws = EnhancedSessionAdapter.to_role_worker_session(session)
             return self._storage.update(rws)
-        except Exception:
+        except (TypeError, ValueError, AttributeError, RuntimeError):
             return False
 
     def delete(self, session_id: str) -> bool:
         """删除会话"""
         try:
             return self._storage.delete(session_id)
-        except Exception:
+        except (TypeError, ValueError, AttributeError, RuntimeError):
             return False
 
     def get_by_role(self, role_id: str) -> list[EnhancedSession]:
@@ -255,7 +255,7 @@ class SQLiteSessionStorageAdapter:
         try:
             sessions = self._storage.list_sessions(role_id=role_id)
             return EnhancedSessionAdapter.to_enhanced_sessions(sessions)
-        except Exception:
+        except (TypeError, ValueError, AttributeError, RuntimeError):
             return []
 
     def get_by_worker(self, worker_id: str) -> list[EnhancedSession]:
@@ -263,7 +263,7 @@ class SQLiteSessionStorageAdapter:
         try:
             sessions = self._storage.list_sessions(worker_id=worker_id)
             return EnhancedSessionAdapter.to_enhanced_sessions(sessions)
-        except Exception:
+        except (TypeError, ValueError, AttributeError, RuntimeError):
             return []
 
     def get_active_sessions(self) -> list[EnhancedSession]:
@@ -271,7 +271,7 @@ class SQLiteSessionStorageAdapter:
         try:
             sessions = self._storage.list_sessions(status="active")
             return EnhancedSessionAdapter.to_enhanced_sessions(sessions)
-        except Exception:
+        except (TypeError, ValueError, AttributeError, RuntimeError):
             return []
 
     def _get_task_context(self, session_id: str) -> dict | None:

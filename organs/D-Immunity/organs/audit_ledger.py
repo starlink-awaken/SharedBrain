@@ -181,7 +181,7 @@ class AuditLedger(BaseMembrane):
                 return True
             finally:
                 conn.close()
-        except Exception as e:
+        except sqlite3.Error as e:
             _log.error("validate_internal_state failed: %s", e)
             return False
 

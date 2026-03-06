@@ -652,7 +652,7 @@ class ImpactAnalyzer(BaseMembrane):
         """Health check for ImpactAnalyzer."""
         try:
             return self.graph_store.ping()
-        except Exception:
+        except (TypeError, ValueError, AttributeError, RuntimeError):
             return False
 
     def _handle_analyze(self, params: dict) -> dict:

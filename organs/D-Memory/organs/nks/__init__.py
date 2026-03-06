@@ -1,4 +1,3 @@
-import logging
 
 from .agent_file_system import AgentFileSystem, FileNode, OperationLog, Snapshot
 from .axiom_extractor import AxiomExtractionResult, AxiomExtractor

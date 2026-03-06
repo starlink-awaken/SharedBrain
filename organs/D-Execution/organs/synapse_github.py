@@ -57,7 +57,8 @@ class GithubSynapse(BaseMembrane):
             if result.returncode == 0:
                 return {"status": "success", "data": json.loads(result.stdout)}
             return {"status": "error", "message": result.stderr}
-        except Exception as e:
+        except (json.JSONDecodeError, OSError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             return {"status": "error", "message": str(e)}
 
     def list_prs(self, repo: str, limit: int = 10) -> dict:
@@ -84,7 +85,8 @@ class GithubSynapse(BaseMembrane):
             if result.returncode == 0:
                 return {"status": "success", "data": json.loads(result.stdout)}
             return {"status": "error", "message": result.stderr}
-        except Exception as e:
+        except (json.JSONDecodeError, OSError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             return {"status": "error", "message": str(e)}
 
     def validate_internal_state(self) -> bool:
@@ -92,7 +94,8 @@ class GithubSynapse(BaseMembrane):
         try:
             subprocess.run([self.binary, "--version"], capture_output=True)
             return True
-        except Exception:
+        except (subprocess.CalledProcessError, OSError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             return False
 
 

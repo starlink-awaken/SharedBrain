@@ -26,10 +26,10 @@ try:
         CandidateEntity,
         CandidateRelation,
     )
-except Exception:
+except ImportError:
     try:
         from graph_store import CandidateEntity, CandidateRelation  # type: ignore
-    except Exception:
+    except ImportError:
 
         @dataclass
         class CandidateEntity:  # type: ignore[no-redef]

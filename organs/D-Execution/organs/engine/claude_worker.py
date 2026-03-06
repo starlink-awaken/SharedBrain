@@ -66,7 +66,8 @@ class ClaudeWorker(AgentDaemonBase):
                 with open(dst, "w") as f:
                     f.write("# 🏛️ R0-LEGACY-00-IDENTITY\n\n[Auto-Digested from MetaSharedBrain]\n")
                 return {"status": "SUCCESS", "handover": {"summary": "✅ 00-origin 重构完成"}}
-            except Exception as e:
+            except OSError as e:
+                _log.error("%s: %s", type(e).__name__, e)
                 return {"status": "ERROR", "message": str(e)}
 
         return {"status": "SUCCESS"}

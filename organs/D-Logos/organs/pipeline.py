@@ -317,7 +317,7 @@ class ScanStep(PipelineStep):
             result.items_processed = scan_result.doc_count + scan_result.code_entity_count
             progress.completed = result.items_processed
 
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError, OSError) as e:
             result.status = StepStatus.FAILED
             result.error = str(e)
             progress.failed += 1
@@ -379,7 +379,7 @@ class BatchScanStep(PipelineStep):
 
             context["batch_results"] = results
 
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError, OSError) as e:
             result.status = StepStatus.FAILED
             result.error = str(e)
 
@@ -400,7 +400,7 @@ class BatchScanStep(PipelineStep):
                 try:
                     scanned_item = future.result()
                     results.append(scanned_item)
-                except Exception as e:
+                except (TypeError, ValueError, AttributeError, RuntimeError, OSError) as e:
                     if self.isolate_failures:
                         item.status = StepStatus.FAILED
                         item.error = str(e)
@@ -417,7 +417,7 @@ class BatchScanStep(PipelineStep):
             try:
                 scanned_item = self._scan_single(item)
                 results.append(scanned_item)
-            except Exception as e:
+            except (TypeError, ValueError, AttributeError, RuntimeError, OSError) as e:
                 if self.isolate_failures:
                     item.status = StepStatus.FAILED
                     item.error = str(e)
@@ -498,7 +498,7 @@ class AlignStep(PipelineStep):
             }
             result.items_processed = report.total_declarations
 
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError, OSError) as e:
             result.status = StepStatus.FAILED
             result.error = str(e)
 
@@ -571,7 +571,7 @@ class BatchAlignStep(PipelineStep):
             context["batch_alignment_results"] = results
             context["average_alignment_rate"] = avg_rate
 
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError, OSError) as e:
             result.status = StepStatus.FAILED
             result.error = str(e)
 
@@ -594,7 +594,7 @@ class BatchAlignStep(PipelineStep):
                 try:
                     aligned_item = future.result()
                     results.append(aligned_item)
-                except Exception as e:
+                except (TypeError, ValueError, AttributeError, RuntimeError, OSError) as e:
                     if self.isolate_failures:
                         item.status = StepStatus.FAILED
                         item.error = str(e)
@@ -611,7 +611,7 @@ class BatchAlignStep(PipelineStep):
             try:
                 aligned_item = self._align_single(item)
                 results.append(aligned_item)
-            except Exception as e:
+            except (TypeError, ValueError, AttributeError, RuntimeError, OSError) as e:
                 if self.isolate_failures:
                     item.status = StepStatus.FAILED
                     item.error = str(e)
@@ -682,7 +682,7 @@ class ValidateStep(PipelineStep):
             }
             result.items_processed = 1
 
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError, OSError) as e:
             result.status = StepStatus.FAILED
             result.error = str(e)
 
@@ -749,7 +749,7 @@ class BatchValidateStep(PipelineStep):
 
             context["batch_validation_results"] = results
 
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError, OSError) as e:
             result.status = StepStatus.FAILED
             result.error = str(e)
 
@@ -772,7 +772,7 @@ class BatchValidateStep(PipelineStep):
                 try:
                     validated_item = future.result()
                     results.append(validated_item)
-                except Exception as e:
+                except (TypeError, ValueError, AttributeError, RuntimeError, OSError) as e:
                     if self.isolate_failures:
                         item.status = StepStatus.FAILED
                         item.error = str(e)
@@ -789,7 +789,7 @@ class BatchValidateStep(PipelineStep):
             try:
                 validated_item = self._validate_single(item)
                 results.append(validated_item)
-            except Exception as e:
+            except (TypeError, ValueError, AttributeError, RuntimeError, OSError) as e:
                 if self.isolate_failures:
                     item.status = StepStatus.FAILED
                     item.error = str(e)
@@ -859,7 +859,7 @@ class EvolveStep(PipelineStep):
             }
             result.items_processed = len(suggestions)
 
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError, OSError) as e:
             result.status = StepStatus.FAILED
             result.error = str(e)
 
@@ -922,7 +922,7 @@ class BatchEvolveStep(PipelineStep):
 
             context["batch_evolve_results"] = results
 
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError, OSError) as e:
             result.status = StepStatus.FAILED
             result.error = str(e)
 
@@ -945,7 +945,7 @@ class BatchEvolveStep(PipelineStep):
                 try:
                     evolved_item = future.result()
                     results.append(evolved_item)
-                except Exception as e:
+                except (TypeError, ValueError, AttributeError, RuntimeError, OSError) as e:
                     if self.isolate_failures:
                         item.status = StepStatus.FAILED
                         item.error = str(e)
@@ -962,7 +962,7 @@ class BatchEvolveStep(PipelineStep):
             try:
                 evolved_item = self._evolve_single(item)
                 results.append(evolved_item)
-            except Exception as e:
+            except (TypeError, ValueError, AttributeError, RuntimeError, OSError) as e:
                 if self.isolate_failures:
                     item.status = StepStatus.FAILED
                     item.error = str(e)
@@ -1129,7 +1129,7 @@ class Pipeline:
                 if self.enable_checkpoint and self._state.checkpoint_path:
                     self._state.checkpoint_path.unlink(missing_ok=True)
 
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError, OSError) as e:
             self._state.status = PipelineStatus.FAILED
             self._state.metadata["error"] = str(e)
             _log.info("管道执行出错: {e}")
@@ -1275,7 +1275,7 @@ class Pipeline:
             _log.info("从检查点恢复: {state.pipeline_id}")
             _log.info("状态: {state.status.value}")
             return state
-        except Exception:
+        except (json.JSONDecodeError, OSError, ValueError):
             _log.info("加载检查点失败: {e}")
             return None
 

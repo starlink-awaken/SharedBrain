@@ -97,7 +97,7 @@ class SyntaxAuditor(BaseMembrane):
         except SyntaxError as e:
             error_msg = f"Python语法错误: {e.msg}"
             return AuditResult(is_valid=False, error_msg=error_msg, layer=self.layer)
-        except Exception as e:
+        except (ValueError, UnicodeDecodeError) as e:
             error_msg = f"Python解析异常: {e}"
             return AuditResult(is_valid=False, error_msg=error_msg, layer=self.layer)
 
@@ -197,7 +197,7 @@ class SyntaxAuditor(BaseMembrane):
                         error_msg=f"不支持的文件扩展名: {os.path.splitext(file_path)[1].lower()}",
                         layer=self.layer,
                     )
-            except Exception as e:
+            except OSError as e:
                 return AuditResult(
                     is_valid=False, error_msg=f"无法读取文件 {file_path}: {e}", layer=self.layer
                 )
@@ -279,7 +279,7 @@ class SyntaxAuditor(BaseMembrane):
                 return AuditResult(
                     is_valid=False, error_msg=f"不支持的语言: {language}", layer=self.layer
                 )
-        except Exception as e:
+        except (SyntaxError, json.JSONDecodeError, yaml.YAMLError, ValueError) as e:
             return AuditResult(
                 is_valid=False, error_msg=f"{language}语法错误: {e}", layer=self.layer
             )

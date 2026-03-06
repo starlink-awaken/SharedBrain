@@ -118,7 +118,7 @@ class ComputeHarvester:
                             "specialties": '["local", "privacy"]',
                         }
                     )
-        except Exception:
+        except (subprocess.CalledProcessError, OSError):
             _log.debug("Failed to harvest Ollama nodes", exc_info=True)
         return nodes
 
@@ -143,7 +143,7 @@ class ComputeHarvester:
                     }
                 )
             conn.close()
-        except Exception:
+        except sqlite3.Error:
             _log.debug("Failed to harvest CC-Switch nodes", exc_info=True)
         return nodes
 
@@ -167,7 +167,7 @@ class ComputeHarvester:
                             "specialties": '["account-pool"]',
                         }
                     )
-        except Exception:
+        except (json.JSONDecodeError, OSError):
             _log.debug("Failed to harvest Antigravity nodes", exc_info=True)
         return nodes
 

@@ -1,5 +1,3 @@
-import logging
-
 from .alignment_engine import (
     AlignmentCategory,
     AlignmentEngine,

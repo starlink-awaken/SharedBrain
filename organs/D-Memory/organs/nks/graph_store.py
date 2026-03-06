@@ -592,5 +592,5 @@ class GraphStore(BaseMembrane):
         try:
             self.get_graph_stats()
             return True
-        except Exception:
+        except (TypeError, ValueError, AttributeError, RuntimeError):
             return False

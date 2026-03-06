@@ -793,7 +793,7 @@ class SmartTestSelector(BaseMembrane):
                 lines = len(file_path.read_text().splitlines())
                 # Rough estimate: 0.01s per line
                 return max(lines * 0.01, 1.0)
-        except Exception:
+        except (OSError, TypeError, ValueError):
             pass
 
         return 5.0  # Default 5 seconds
@@ -882,7 +882,7 @@ class SmartTestSelector(BaseMembrane):
                     tests.append(test_info)
                     decorators = []
 
-        except Exception:
+        except (SyntaxError, TypeError, ValueError):
             if os.environ.get("BOS_DEBUG"):
                 _log.info("⚠️ [SmartTestSelector] Failed to parse {file_path}: {e}")
 
@@ -1080,7 +1080,7 @@ class SmartTestSelector(BaseMembrane):
                 conn.execute("SELECT 1").fetchone()
 
             return True
-        except Exception:
+        except (sqlite3.Error, OSError, TypeError):
             return False
 
     def _handle_select(self, params: dict) -> dict:

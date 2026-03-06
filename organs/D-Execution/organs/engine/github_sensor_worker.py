@@ -146,7 +146,7 @@ class GitHubSensorWorker(AgentDaemonBase, ISynapseWorker):
                 if len(self._seen_events) > 1000:
                     self._seen_events.clear()
 
-            except Exception:
+            except (TypeError, ValueError, AttributeError):
                 _log.info("❌ [{self.agent_id}] Sensor error: {e}")
 
             time.sleep(60.0)  # Poll every 60 seconds to avoid rate limits

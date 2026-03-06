@@ -240,7 +240,8 @@ class TransferOrchestrator(BaseMembrane):
 
             return result
 
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             task.status = "failed"
             task.error = str(e)
             task.updated_at = time.time()

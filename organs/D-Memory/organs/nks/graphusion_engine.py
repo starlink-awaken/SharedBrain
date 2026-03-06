@@ -479,5 +479,5 @@ class GraphusionEngine(BaseMembrane):
         """Health check for GraphusionEngine."""
         try:
             return self.graph_store.ping()
-        except Exception:
+        except (TypeError, ValueError, AttributeError, RuntimeError):
             return False

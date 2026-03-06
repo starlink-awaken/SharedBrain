@@ -110,7 +110,7 @@ class SwarmResultCollector:
                     for msg in messages:
                         try:
                             self._handle_message(msg)
-                        except Exception as exc:
+                        except (TypeError, ValueError, AttributeError) as exc:
                             logger.warning(
                                 "[SwarmResultCollector] Error handling message %s: %s",
                                 msg.get("id", "?"),
@@ -120,9 +120,9 @@ class SwarmResultCollector:
                             # Always ack so stale messages don't clog the inbox
                             try:
                                 agent_ack(msg["id"])
-                            except Exception:
+                            except (TypeError, ValueError, AttributeError):
                                 pass
-            except Exception as exc:
+            except (TypeError, ValueError, AttributeError) as exc:
                 logger.debug("[SwarmResultCollector] Poll error: %s", exc)
             time.sleep(_POLL_INTERVAL_S)
 
@@ -182,7 +182,7 @@ class SwarmResultCollector:
 
         try:
             self._callback(result)
-        except Exception as exc:
+        except (TypeError, ValueError, AttributeError) as exc:
             # Non-fatal: the callback may raise WorkerNotFoundError for CLI
             # workers that were not hatched through SwarmLifecycleManager.
             logger.warning(

@@ -380,7 +380,7 @@ class MetaValidateEngine:
                 if passed:
                     passed_tests += 1
                 details.append({"test": test_case["name"], "passed": passed})
-            except Exception as e:
+            except (TypeError, ValueError, AttributeError, RuntimeError) as e:
                 details.append({"test": test_case["name"], "passed": False, "error": str(e)})
 
         failed_tests = total_tests - passed_tests
@@ -729,7 +729,7 @@ class MetaValidateEngine:
                     json.load(f)
                     # 简化加载
                     _log.info("✅ 已加载 {len(data.get('ground_truths', []))} 个基准真值")
-            except Exception:
+            except (json.JSONDecodeError, OSError, ValueError):
                 _log.info("⚠️  加载基准真值失败: {e}")
 
     def load_ground_truth_from_file(self, file_path: Path) -> int:
@@ -778,7 +778,7 @@ class MetaValidateEngine:
             _log.info("✅ 已从 {gt_file.name} 加载 {loaded_count} 个基准真值注解")
             return loaded_count
 
-        except Exception:
+        except (json.JSONDecodeError, OSError, ValueError):
             _log.info("⚠️  加载基准真值失败: {e}")
             return 0
 

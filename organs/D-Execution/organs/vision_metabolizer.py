@@ -64,7 +64,7 @@ class VisionMetabolizer:
                         required_capabilities=[env.capability_hint] if getattr(env, "capability_hint", None) else []
                     )
                     tasks.append(task)
-            except Exception as e:
+            except (TypeError, ValueError, AttributeError) as e:
                 _log.error(f"VisionParser failed: {e}")
 
         # [Evolution] Integrate with D-Logos for alignment and refined decomposition

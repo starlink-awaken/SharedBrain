@@ -109,7 +109,7 @@ class _ConnectionPool:
             for conn in self._pool:
                 try:
                     conn.close()
-                except Exception:
+                except (OSError, AttributeError):
                     pass
             self._pool.clear()
 

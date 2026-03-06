@@ -196,7 +196,7 @@ class PermissionGuard:
                     if isinstance(perms, dict):
                         self._permission_cache[cache_key] = (perms, time.monotonic() + self._cache_ttl)
                         return perms
-            except Exception as e:
+            except (TypeError, AttributeError, ValueError) as e:
                 logger.warning(f"Failed to get role permissions: {e}")
 
         return None
@@ -255,7 +255,7 @@ class PermissionGuard:
 
         try:
             return self.economy_service.check_quota(role_id, budget_eu)
-        except Exception as e:
+        except (TypeError, AttributeError, ValueError) as e:
             logger.warning(f"Quota check failed: {e}")
             return True  # 失败时允许
 

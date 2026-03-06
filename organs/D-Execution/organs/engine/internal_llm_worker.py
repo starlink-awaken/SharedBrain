@@ -77,7 +77,7 @@ class InternalLlmWorker(AgentDaemonBase, ISynapseWorker):
             registry = get_synapse_registry()
             self.synapse_id = registry.register(self)
             _log.info("✅ InternalLlmWorker registered with SynapseRegistry: {self.synapse_id}")
-        except Exception:
+        except (TypeError, ValueError, AttributeError):
             _log.info("⚠️ Failed to register with SynapseRegistry: {e}")
             self.synapse_id = None
 
@@ -89,7 +89,7 @@ class InternalLlmWorker(AgentDaemonBase, ISynapseWorker):
             registry = get_synapse_registry()
             registry.unregister(self.synapse_id)
             _log.info("✅ InternalLlmWorker unregistered from SynapseRegistry")
-        except Exception:
+        except (TypeError, ValueError, AttributeError):
             _log.info("⚠️ Failed to unregister from SynapseRegistry: {e}")
 
     def _execute_task_in_sandbox(self, payload, msg_id, summary):
@@ -143,7 +143,7 @@ class InternalLlmWorker(AgentDaemonBase, ISynapseWorker):
                 "eu_consumed": 10.0,
                 "handover": {"content": response, "summary": "LLM Task Completed"},
             }
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
             _log.info("❌ [{self.agent_id}] Error calling LLM: {e}")
             return {"status": "ERROR", "error": str(e), "worker_type": "InternalLlmWorker"}
 

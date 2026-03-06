@@ -48,7 +48,7 @@ class MessageJanitor:
         while self.running:
             try:
                 self.cleanup()
-            except Exception:
+            except (asyncio.TimeoutError, asyncio.CancelledError):
                 _log.info("❌ [MessageJanitor] Error during cleanup: {e}")
             time.sleep(self.interval)
 
@@ -97,7 +97,7 @@ class MessageJanitor:
 
         except sqlite3.OperationalError:
             _log.info("⚠️ [MessageJanitor] Database locked or unavailable: {e}")
-        except Exception:
+        except sqlite3.Error:
             _log.info("❌ [MessageJanitor] Unexpected error: {e}")
 
 

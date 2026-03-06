@@ -58,7 +58,7 @@ class RolePermissionManager:
             """
             )
             conn.commit()
-        except Exception as e:
+        except sqlite3.Error as e:
             logger.error(f"Failed to init permissions db: {e}")
         finally:
             conn.close()

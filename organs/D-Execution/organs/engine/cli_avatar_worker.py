@@ -56,7 +56,8 @@ try:
 
     if project_root and project_root not in sys.path:
         sys.path.insert(0, project_root)
-except Exception:
+except OSError as e:
+    _log.error("%s: %s", type(e).__name__, e)
     pass
 
 
@@ -153,7 +154,7 @@ class CliAvatarWorker(ISynapseWorker):
             registry = get_synapse_registry()
             self.synapse_id = registry.register(self)
             logger.info(f"✅ CliAvatarWorker registered with SynapseRegistry: {self.synapse_id}")
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
             logger.warning(f"⚠️ Failed to register with SynapseRegistry: {e}")
             self.synapse_id = None
 
@@ -165,7 +166,7 @@ class CliAvatarWorker(ISynapseWorker):
             registry = get_synapse_registry()
             registry.unregister(self.synapse_id)
             logger.info("✅ CliAvatarWorker unregistered from SynapseRegistry")
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
             logger.warning(f"⚠️ Failed to unregister from SynapseRegistry: {e}")
 
     def stop(self):
@@ -198,7 +199,7 @@ class CliAvatarWorker(ISynapseWorker):
                         self._current_load -= 1
 
                 await asyncio.sleep(3)
-            except Exception as e:
+            except (asyncio.TimeoutError, asyncio.CancelledError) as e:
                 logger.error(f"[{self.worker_id}] Error in polling loop: {e}")
                 await asyncio.sleep(3)
 
@@ -317,12 +318,12 @@ class CliAvatarWorker(ISynapseWorker):
                     summary=f"TaskResult from {self.worker_id}",
                     content=_task_result_payload,
                 )
-            except Exception as _rc_exc:
+            except (TypeError, ValueError, AttributeError) as _rc_exc:
                 logger.debug(
                     f"[{self.worker_id}] SwarmResultCollector notify failed (non-fatal): {_rc_exc}"
                 )
 
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
             logger.error(f"[{self.worker_id}] Failed to spawn CLI: {e}")
             agent_send(
                 source=self.worker_id,

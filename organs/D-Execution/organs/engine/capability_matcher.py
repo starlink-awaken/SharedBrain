@@ -51,7 +51,8 @@ try:
     _mk_organs = os.path.join(_project_root or ".", "nucleus", "Z-Microkernel", "organs")
     if os.path.isdir(_mk_organs) and _mk_organs not in sys.path:
         sys.path.insert(0, _mk_organs)
-except Exception:
+except OSError as e:
+    _log.error("%s: %s", type(e).__name__, e)
     _project_root = None
 
 # ── Swarm interface imports ────────────────────────────────────────────────────
@@ -176,7 +177,7 @@ class CapabilityMatcher:
         if self._registry is None:
             try:
                 self._registry = get_synapse_registry()  # type: ignore[misc]
-            except Exception as exc:
+            except (TypeError, ValueError, AttributeError) as exc:
                 logger.warning(f"[CapabilityMatcher] Cannot reach SynapseRegistry: {exc}")
         return self._registry
 
@@ -312,6 +313,6 @@ class CapabilityMatcher:
 
             return self.match(required_capability, workers)
 
-        except Exception as exc:
+        except (TypeError, ValueError, AttributeError) as exc:
             logger.error(f"[CapabilityMatcher] Registry discovery failed: {exc}", exc_info=True)
             return None

@@ -161,7 +161,7 @@ class NKSMonitor(BaseMembrane):
         for handler in self._alert_handlers:
             try:
                 handler(alert)
-            except Exception as e:
+            except (TypeError, ValueError, AttributeError, RuntimeError) as e:
                 if hasattr(self, "logger"):
                     self.logger.error(f"Alert handler failed: {e}")
 
@@ -186,7 +186,7 @@ class NKSMonitor(BaseMembrane):
                 error_count=0,
                 details=stats,
             )
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError) as e:
             health["graph_store"] = ComponentHealth(
                 component="graph_store",
                 status="unhealthy",
@@ -209,7 +209,7 @@ class NKSMonitor(BaseMembrane):
                 error_count=0,
                 details={},
             )
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError) as e:
             health["query_engine"] = ComponentHealth(
                 component="query_engine",
                 status="unhealthy",
@@ -253,7 +253,7 @@ class NKSMonitor(BaseMembrane):
                 entity_count = stats.get("entity_count", 0)
                 relation_count = stats.get("relation_count", 0)
                 candidate_count = stats.get("candidate_entity_count", 0)
-            except Exception:
+            except (TypeError, ValueError, AttributeError, RuntimeError):
                 entity_count = relation_count = candidate_count = 0
 
             # Performance metrics (last hour)
@@ -288,7 +288,7 @@ class NKSMonitor(BaseMembrane):
                     process = psutil.Process()
                     memory_mb = process.memory_info().rss / 1024 / 1024
                     cpu_percent = process.cpu_percent(interval=0.1)
-                except Exception:
+                except (TypeError, ValueError, AttributeError, OSError):
                     pass
 
             metrics = NKSMetrics(
@@ -545,7 +545,7 @@ class NKSMonitor(BaseMembrane):
                 for alert in alerts:
                     self.logger.warning(f"Alert [{alert.level}]: {alert.message}")
 
-            except Exception as e:
+            except (TypeError, ValueError, AttributeError, RuntimeError) as e:
                 self.logger.error(f"Monitoring error: {e}")
 
             # Sleep until next check
@@ -562,7 +562,7 @@ class NKSMonitor(BaseMembrane):
                 health.get("overall", ComponentHealth("overall", "unhealthy", 0, 0, 0)).status
                 == "healthy"
             )
-        except Exception:
+        except (TypeError, ValueError, AttributeError, RuntimeError):
             return False
 
 

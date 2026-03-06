@@ -63,7 +63,7 @@ class CrossNodeRouter:
                 if required_capability in all_caps:
                     target_node = node
                     break
-            except Exception:
+            except (json.JSONDecodeError, TypeError, KeyError):
                 continue
 
         if not target_node:
@@ -88,7 +88,7 @@ class CrossNodeRouter:
                     return response.json().get("data")
                 else:
                     logger.error(f"Remote dispatch failed with {response.status_code}: {response.text}")
-        except Exception as e:
+        except (httpx.HTTPError, OSError, ConnectionError) as e:
             logger.error(f"Error communicating with remote node: {e}")
 
         return None

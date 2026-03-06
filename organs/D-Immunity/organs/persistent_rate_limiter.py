@@ -303,7 +303,7 @@ class PersistentRateLimiter:
                     stats["source_recent"] = source_recent
 
                 return stats
-        except Exception as e:
+        except sqlite3.Error as e:
             logger.error(f"Error getting rate limiter stats: {e}")
             return {"error": str(e)}
 

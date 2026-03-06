@@ -600,7 +600,7 @@ class MappingEngine(BaseMembrane):
                         np.linalg.norm(vec_s) * np.linalg.norm(vec_t)
                     )
                     return float(similarity)
-            except Exception:
+            except (TypeError, ValueError, AttributeError):
                 _log.debug("Vector similarity computation failed; using fallback", exc_info=True)
 
             # Fallback to string matching

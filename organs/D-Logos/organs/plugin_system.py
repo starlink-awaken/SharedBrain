@@ -129,7 +129,7 @@ class DocPlugin(ABC):
 
         try:
             return self._process(content)
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError) as e:
             return {"error": str(e), "success": False}
 
     @abstractmethod

@@ -257,7 +257,7 @@ class OAuth2Server:
                 options={"verify_aud": False, "verify_exp": False},
             )
             client_id = payload.get("aud")
-        except Exception:
+        except (ValueError, KeyError, AttributeError):
             client_id = None
 
         if not client_id:

@@ -72,8 +72,8 @@ class RewardEngine(BaseMembrane):
             )
             conn.commit()
             conn.close()
-        except Exception:
-            pass
+        except sqlite3.Error as e:
+            _log.debug("reputation update failed for %s: %s", instance_id, e)
 
     def validate_internal_state(self) -> bool:
         return True

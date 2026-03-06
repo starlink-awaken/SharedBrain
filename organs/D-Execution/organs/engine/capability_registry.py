@@ -271,7 +271,7 @@ class CapabilityRegistry(BaseMembrane):
         for cb in callbacks:
             try:
                 cb(data)
-            except Exception:
+            except sqlite3.Error:
                 _log.debug("Event callback raised an exception", exc_info=True)
 
     def subscribe(self, event_type: str, callback: Callable) -> str:

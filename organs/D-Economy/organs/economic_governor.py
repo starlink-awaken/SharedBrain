@@ -49,7 +49,7 @@ try:
             _current = os.path.dirname(_current)
     if _project_root and _project_root not in sys.path:
         sys.path.insert(0, _project_root)
-except Exception:
+except OSError:
     pass
 
 try:
@@ -62,7 +62,8 @@ try:
     from organs.D_Economy.organs.energy_ledger import EnergyLedger as _EnergyLedger
 
     _ledger: _EnergyLedger | None = _EnergyLedger()
-except Exception:
+except Exception as e:
+    _log.debug("EnergyLedger unavailable: %s", e)
     _ledger = None
 
 
@@ -155,7 +156,8 @@ class EconomicGovernor(BaseMembrane if BaseMembrane is not object else object):
             return 0.0
         try:
             return _ledger.get_balance()
-        except Exception:
+        except Exception as e:
+            _log.debug("get_balance failed: %s", e)
             return 0.0
 
     def _get_total_nectar_issued(self) -> float:
@@ -173,7 +175,8 @@ class EconomicGovernor(BaseMembrane if BaseMembrane is not object else object):
                 return float(row[0]) if row else 0.0
             finally:
                 conn.close()
-        except Exception:
+        except Exception as e:
+            _log.debug("get_total_nectar_issued failed: %s", e)
             return 0.0
 
     def _get_total_eu_injected(self) -> float:
@@ -191,7 +194,8 @@ class EconomicGovernor(BaseMembrane if BaseMembrane is not object else object):
                 return float(row[0]) if row else 0.0
             finally:
                 conn.close()
-        except Exception:
+        except Exception as e:
+            _log.debug("get_total_eu_injected failed: %s", e)
             return 0.0
 
     def _warn(self, nectar: float, eu: float, ratio: float) -> None:

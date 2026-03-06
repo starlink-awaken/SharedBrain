@@ -65,7 +65,8 @@ try:
     )
     if os.path.isdir(_engine_dir) and _engine_dir not in sys.path:
         sys.path.insert(0, _engine_dir)
-except Exception:
+except (TypeError, ValueError, AttributeError) as e:
+    _log.error("%s: %s", type(e).__name__, e)
     _project_root = None
 
 # ── BaseMembrane ──────────────────────────────────────────────────────────────
@@ -196,13 +197,14 @@ class SemanticOrchestrator(BaseMembrane):
                 self._matcher = CapabilityMatcher(role_mgr)
             else:
                 self._matcher = CapabilityMatcher(None)
-        except Exception:
+        except sqlite3.Error as e:
+            _log.error("%s: %s", type(e).__name__, e)
             self._matcher = CapabilityMatcher(None)  # Fallback
 
         # Ensure DB schema exists (idempotent)
         try:
             self._ensure_schema()
-        except Exception as exc:
+        except sqlite3.Error as exc:
             logger.warning(f"[SemanticOrchestrator] DB schema setup failed: {exc}")
 
     # ── Schema ────────────────────────────────────────────────────────────────
@@ -211,7 +213,8 @@ class SemanticOrchestrator(BaseMembrane):
         """Create visions/tasks tables if absent (mirrors ArterialOrchestrator)."""
         try:
             os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
-        except Exception:
+        except sqlite3.Error as e:
+            _log.error("%s: %s", type(e).__name__, e)
             pass
 
         conn = sqlite3.connect(self.db_path)
@@ -274,7 +277,7 @@ class SemanticOrchestrator(BaseMembrane):
                     envelope.context["assigned_worker_capabilities"] = worker.capabilities
                 else:
                     envelope.context["assigned_worker"] = None
-            except Exception as exc:
+            except (TypeError, ValueError, AttributeError) as exc:
                 logger.warning(
                     f"[SemanticOrchestrator] Worker assignment failed for "
                     f"'{envelope.capability_hint}': {exc}"
@@ -320,13 +323,13 @@ class SemanticOrchestrator(BaseMembrane):
                         logger.warning(
                             f"[SemanticOrchestrator] No suitable worker for {p.id} ({caps_hint})"
                         )
-                except Exception as e:
+                except (TypeError, ValueError, AttributeError) as e:
                     logger.error(
                         f"[SemanticOrchestrator] Capability matching failed for {p.id}: {e}"
                     )
 
             return sub_particles
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
             logger.error(f"[SemanticOrchestrator] Failed to decompose vision particle: {e}")
             return []
 
@@ -403,7 +406,7 @@ class SemanticOrchestrator(BaseMembrane):
             row = conn.execute("SELECT content FROM visions WHERE id = ?", (vision_id,)).fetchone()
             conn.close()
             vision_text = row[0] if row else None
-        except Exception as exc:
+        except sqlite3.Error as exc:
             logger.error(f"[SemanticOrchestrator] Cannot read vision {vision_id}: {exc}")
 
         if not vision_text:
@@ -464,7 +467,7 @@ class SemanticOrchestrator(BaseMembrane):
             conn.execute("UPDATE visions SET status = 'DECOMPOSED' WHERE id = ?", (vision_id,))
             conn.commit()
             conn.close()
-        except Exception as exc:
+        except sqlite3.Error as exc:
             logger.error(f"[SemanticOrchestrator] Failed to persist tasks for {vision_id}: {exc}")
 
         logger.info(

@@ -871,7 +871,7 @@ class GraphQueryEngine(BaseMembrane):
         try:
             stats = self._store.get_graph_stats()
             return stats is not None
-        except Exception:
+        except (TypeError, ValueError, AttributeError, RuntimeError):
             return False
 
     def get_stats(

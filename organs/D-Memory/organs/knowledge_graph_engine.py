@@ -609,6 +609,6 @@ class KnowledgeGraphEngine(BaseMembrane):
             )
             return True
 
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError) as e:
             _log.error("[KnowledgeGraphEngine] validate_internal_state 失败: %s", e)
             return False

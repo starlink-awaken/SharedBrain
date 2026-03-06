@@ -52,7 +52,7 @@ class MembraneGateway:
                 from energy_ledger import Ledger
 
                 self._ledger = Ledger
-            except Exception:
+            except (TypeError, ValueError, AttributeError):
                 _log.info("⚠️ [Gateway] 警告: 无法连接 EnergyLedger，代谢税暂缓征收。")
         return self._ledger
 

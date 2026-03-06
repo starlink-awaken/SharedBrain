@@ -223,7 +223,7 @@ class NKSMCPBridge(BaseMembrane):
             result = handler(parameters)
             self._deduct_metabolic_tax(amount=0.5)
             return result
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError) as e:
             self._deduct_metabolic_tax(amount=0.1)
             return {
                 "status": "error",
@@ -366,7 +366,7 @@ class NKSMCPBridge(BaseMembrane):
                 all_dependency_chains.extend(report.dependency_chains)
                 max_risk_score = max(max_risk_score, report.risk_score)
 
-            except Exception:
+            except (OSError, TypeError, ValueError, AttributeError):
                 # Log but continue with other files
                 continue
 
@@ -582,7 +582,7 @@ class NKSMCPBridge(BaseMembrane):
             engine_ok = self._query_engine.ping() if self._query_engine else False
             analyzer_ok = self._impact_analyzer.ping() if self._impact_analyzer else False
             return store_ok and engine_ok and analyzer_ok
-        except Exception:
+        except (OSError, ConnectionError, AttributeError):
             return False
 
     def _handle_mcp_list_tools(self, params: dict[str, Any]) -> dict[str, Any]:

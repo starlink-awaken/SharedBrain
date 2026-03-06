@@ -55,7 +55,7 @@ class VectorMemoryGateway:
 
         try:
             os.makedirs(self.base_dir, exist_ok=True)
-        except Exception as e:
+        except OSError as e:
             logger.error(f"Failed to create vector memory directory at {self.base_dir}: {e}")
 
         self.active_tokens = {}
@@ -183,7 +183,7 @@ class VectorMemoryGateway:
                     }
                 )
             return formatted
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError) as e:
             logger.error(f"Search failed: {e}")
             return []
 

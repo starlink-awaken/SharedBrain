@@ -177,7 +177,7 @@ class UnifiedMemoryAPI:
                 raw = [{"content": str(p), "score": 0.6} for p in (path_result.paths or [])[:limit]]
             else:
                 raw = [{"content": str(path_result), "score": 0.5}]
-        except Exception as exc:
+        except (TypeError, ValueError, AttributeError, RuntimeError) as exc:
             _log.debug("NKS query fallback: %s", exc)
             raw = []
         items = []

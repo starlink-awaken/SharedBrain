@@ -128,7 +128,7 @@ class SemanticCompilerV3:
                 auth_path = auth_match.group(1).strip()
                 self.graph["edges"].append({"from": auth_path, "to": rel_path, "type": "GOVERNS"})
 
-        except Exception:
+        except (TypeError, ValueError, AttributeError):
             _log.debug("Failed to compile semantic graph for file", exc_info=True)
 
     def _generate_formal_abstract(self, path: str, content: str) -> str:

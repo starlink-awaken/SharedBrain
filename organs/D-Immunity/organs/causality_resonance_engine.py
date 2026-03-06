@@ -54,7 +54,7 @@ def _find_event_db() -> Path | None:
     try:
         first.parent.mkdir(parents=True, exist_ok=True)
         return first
-    except Exception:
+    except OSError:
         return None
 
 
@@ -73,8 +73,8 @@ def _ensure_event_table(db_path: Path) -> None:
             """
             )
             conn.commit()
-    except Exception:
-        pass
+    except sqlite3.Error as e:
+        _log.debug("_ensure_event_table failed: %s", e)
 
 
 class _CausalityResonanceEngine:
@@ -114,7 +114,7 @@ class _CausalityResonanceEngine:
 
         try:
             content = path.read_text(encoding="utf-8", errors="replace")
-        except Exception as e:
+        except OSError as e:
             return False, f"IO_ERROR: cannot read {file_path}: {e}"
 
         match = _FRONTMATTER_RE.match(content)
@@ -168,7 +168,7 @@ class _CausalityResonanceEngine:
                     (datetime.utcnow().isoformat(), "CRE_RIPPLE", source_path, payload),
                 )
                 conn.commit()
-        except Exception:
+        except sqlite3.Error:
             pass  # 事件日志失败不阻断主流程
 
 

@@ -261,7 +261,8 @@ class ExecutionScheduler(BaseMembrane):
         try:
             shutil.rmtree(path)
             return True
-        except Exception:
+        except sqlite3.Error as e:
+            _log.error("%s: %s", type(e).__name__, e)
             return False
 
     def update_task_status(

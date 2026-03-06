@@ -119,7 +119,8 @@ class NotifierWorker(AgentDaemonBase, ISynapseWorker):
         except urllib.error.URLError as e:
             _log.info("❌ [{self.agent_id}] Error sending notification: {e}")
             return {"status": "ERROR", "error": str(e), "worker_type": "NotifierWorker"}
-        except Exception as e:
+        except (OSError, ValueError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             return {
                 "status": "ERROR",
                 "error": f"Unexpected error: {str(e)}",

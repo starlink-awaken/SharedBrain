@@ -57,7 +57,7 @@ class SoulHandshake:
                         logger.warning(f"❌ [SoulHandshake] Handshake rejected by {remote_ip}: {data.get('message')}")
                 else:
                     logger.warning(f"⚠️ [SoulHandshake] Handshake failed with status {response.status_code}")
-        except Exception as e:
+        except (httpx.HTTPError, OSError, ConnectionError) as e:
             logger.debug(f"Handshake initiation error: {e}")
 
         return None

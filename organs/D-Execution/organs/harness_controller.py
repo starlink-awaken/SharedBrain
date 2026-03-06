@@ -166,7 +166,7 @@ class HarnessController:
                 return response.text
 
             return llm_call
-        except Exception as e:
+        except (asyncio.TimeoutError, asyncio.CancelledError) as e:
             self._log_event("llm_provider_init_failed", {"error": str(e)})
             return None
 
@@ -217,7 +217,7 @@ class HarnessController:
         # 2. 调用工具
         try:
             result = self.tool_dispatcher.call(tool_id, action, params)
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
             result = {
                 "status": "error",
                 "message": str(e),
@@ -444,14 +444,14 @@ class HarnessController:
         try:
             if hasattr(self.snapshot_manager, "close"):
                 self.snapshot_manager.close()
-        except Exception as exc:  # noqa: BLE001
+        except (OSError, RuntimeError, AttributeError) as exc:
             _log.debug("snapshot_manager.close() raised: %s", exc)
 
         # 关闭输出整形器
         try:
             if hasattr(self.output_reshaper, "close"):
                 self.output_reshaper.close()
-        except Exception as exc:  # noqa: BLE001
+        except (OSError, RuntimeError, AttributeError) as exc:
             _log.debug("output_reshaper.close() raised: %s", exc)
 
         # 清空可观测性对象

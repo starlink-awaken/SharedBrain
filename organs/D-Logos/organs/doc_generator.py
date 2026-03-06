@@ -159,7 +159,7 @@ class DocGenerator:
                     try:
                         module = self.parse_file(file_path)
                         modules.append(module)
-                    except Exception:
+                    except (SyntaxError, OSError, ValueError):
                         # 跳过无法解析的文件
                         _log.info("Warning: Failed to parse {file_path}: {e}")
                         continue
@@ -262,7 +262,7 @@ class DocGenerator:
 
         try:
             return ast.unparse(node)
-        except Exception:
+        except (ValueError, AttributeError):
             return None
 
     def _get_return_annotation(self, node: Any) -> str | None:

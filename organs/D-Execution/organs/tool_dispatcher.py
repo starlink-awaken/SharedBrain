@@ -91,7 +91,7 @@ class ToolDispatcher(BaseMembrane):
                             self.tools[tool_id] = spec
                             loaded_count += 1
                             _log.info("✅ [ToolDispatcher] Loaded tool: {tool_id}")
-            except Exception:
+            except (yaml.YAMLError, OSError):
                 _log.info("❌ [ToolDispatcher] Failed to load {yaml_file.name}: {e}")
 
         _log.info("[*] ToolDispatcher initialized with {loaded_count} tools")
@@ -163,7 +163,8 @@ class ToolDispatcher(BaseMembrane):
                 try:
                     os.nice(10)  # 降低优先级
                     # 若需极致安全，可使用 resource 模块限制内存 (需注意跨平台兼容性)
-                except Exception:
+                except (TypeError, ValueError, AttributeError) as e:
+                    _log.error("%s: %s", type(e).__name__, e)
                     pass
 
             result = subprocess.run(
@@ -207,7 +208,8 @@ class ToolDispatcher(BaseMembrane):
                 "exit_code": 124,
                 "affordance": "The command took too long and was killed. Consider simplifying the command, processing smaller batches, or increasing the timeout if this is a known long-running task.",
             }
-        except Exception as e:
+        except (subprocess.CalledProcessError, OSError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             return {
                 "status": "error",
                 "message": str(e),
@@ -221,7 +223,8 @@ class ToolDispatcher(BaseMembrane):
         """尝试解析 JSON 输出，否则返回原始文本"""
         try:
             return json.loads(stdout)
-        except Exception:
+        except (json.JSONDecodeError, OSError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             return stdout.strip()
 
     def list_tools(self) -> list[str]:

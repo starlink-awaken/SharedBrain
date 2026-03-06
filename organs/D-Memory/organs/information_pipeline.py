@@ -171,7 +171,7 @@ class InformationPipeline(BaseMembrane):
                 "energy_cost": energy_cost,
             }
 
-        except Exception as e:
+        except (OSError, IOError, TypeError, ValueError) as e:
             _log.info("❌ [Pipeline] Acquisition failed: {e}")
             return {"status": "error", "message": str(e)}
 
@@ -274,7 +274,7 @@ class InformationPipeline(BaseMembrane):
 
             return {"status": "success", "delivered": delivered, "failed": failed}
 
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError) as e:
             _log.info("❌ [Pipeline] Distribution failed: {e}")
             return {"status": "error", "message": str(e)}
 

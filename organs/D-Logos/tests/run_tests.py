@@ -107,7 +107,7 @@ def run_smoke_test():
         print("\n✅ 冒烟测试通过!")
         return 0
 
-    except Exception as e:
+    except (ImportError, AssertionError, AttributeError, RuntimeError) as e:
         print(f"\n❌ 冒烟测试失败: {e}")
         import traceback
 

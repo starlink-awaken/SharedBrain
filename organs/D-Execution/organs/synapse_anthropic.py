@@ -60,7 +60,8 @@ class AnthropicSynapse(BaseMembrane):
         except urllib.error.HTTPError as e:
             error_body = e.read().decode("utf-8", errors="replace")
             return {"status": "error", "message": f"HTTP {e.code}: {error_body}"}
-        except Exception as e:
+        except (json.JSONDecodeError, OSError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             return {"status": "error", "message": str(e)}
 
     def generate(self, model: str, prompt: str, system: str | None = None, max_tokens: int = 4096) -> dict[str, Any]:
@@ -120,7 +121,7 @@ class AnthropicSynapse(BaseMembrane):
                     "specialties": ["reasoning", "coding", "agentic"],
                 }
                 Gateway.register_model(card)
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
             _log.error("[!] AnthropicSynapse failed to sync with Gateway: %s", e)
 
     def validate_internal_state(self) -> bool:

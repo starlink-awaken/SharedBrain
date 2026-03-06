@@ -159,7 +159,8 @@ class SignatureValidator:
             return True
         except self._InvalidSignature:
             return False
-        except Exception:
+        except (OSError, ValueError, TypeError) as e:
+            _log.debug("signature verification error: %s", e)
             return False
 
     def sign_yaml_file(self, yaml_path: str, signature_path: str):

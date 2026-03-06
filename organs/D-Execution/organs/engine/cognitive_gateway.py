@@ -154,7 +154,8 @@ class CognitiveGateway(BaseMembrane):
             else:
                 self._circuit_breakers[tool_id] = time.time()
                 return {"status": "error", "message": f"Synapse {tool_id} execution failed."}
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             self._circuit_breakers[tool_id] = time.time()
             return {"status": "error", "message": str(e)}
 
@@ -179,7 +180,7 @@ class CognitiveGateway(BaseMembrane):
                 topo_ctx = self._compressor.compress(seed_node_ids, depth=1)
                 all_contexts.append(topo_ctx)
                 _log.info("💉 [Hybrid] 注入拓扑上下文 (Seeds: {len(seed_node_ids)})")
-            except Exception:
+            except (TypeError, ValueError, AttributeError):
                 _log.info("⚠️ [Hybrid] 拓扑压缩失败: {e}")
 
         # 2. 语义向量搜索 (L1 Context)
@@ -194,7 +195,7 @@ class CognitiveGateway(BaseMembrane):
                         vector_ctx = self._compressor.compress(semantic_seeds, depth=0)
                         all_contexts.append(vector_ctx)
                         _log.info("💉 [Hybrid] 注入语义上下文 (Top-K: {len(semantic_seeds)})")
-            except Exception:
+            except (TypeError, ValueError, AttributeError):
                 _log.info("⚠️ [Hybrid] 向量检索失败: {e}")
 
         if not all_contexts:
@@ -314,7 +315,7 @@ class CognitiveGateway(BaseMembrane):
                     return f"Document: {ref}\n\n{summary}"
 
             return None
-        except Exception:
+        except OSError:
             _log.info("⚠️ [External] 文档检索失败: {e}")
             return None
 
@@ -368,7 +369,7 @@ class CognitiveGateway(BaseMembrane):
                 return "PyPI API: 检测到 Python 包相关请求（需要实现真实 API 调用）"
 
             return None
-        except Exception:
+        except (TypeError, ValueError, AttributeError):
             _log.info("⚠️ [External] API 调用失败: {e}")
             return None
 

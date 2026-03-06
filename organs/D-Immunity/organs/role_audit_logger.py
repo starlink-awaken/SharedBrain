@@ -71,7 +71,7 @@ class RoleAuditLogger:
             conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_role ON role_audit_log(role_id)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_time ON role_audit_log(timestamp)")
             conn.commit()
-        except Exception as e:
+        except sqlite3.Error as e:
             logger.error(f"Failed to init audit db: {e}")
         finally:
             conn.close()
@@ -107,7 +107,7 @@ class RoleAuditLogger:
                     ),
                 )
                 conn.commit()
-        except Exception as e:
+        except sqlite3.Error as e:
             # Fallback to file log if DB fails
             logger.error(f"Failed to write audit log: {e}")
             logger.info(f"AUDIT FALLBACK: {role_id} {action} {resource} {result} {context}")

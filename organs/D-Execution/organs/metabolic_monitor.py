@@ -73,7 +73,7 @@ class MetabolicMonitor(BaseMembrane):
                 )
 
             return True
-        except Exception:
+        except (TypeError, ValueError, AttributeError):
             _log.info("⚠️ [MetabolicMonitor] Settlement failed for {particle.id}: {e}")
             return False
 

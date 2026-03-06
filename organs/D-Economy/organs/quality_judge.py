@@ -50,7 +50,7 @@ try:
             _current = os.path.dirname(_current)
     if _project_root and _project_root not in sys.path:
         sys.path.insert(0, _project_root)
-except Exception:
+except OSError:
     pass
 
 try:
@@ -63,7 +63,8 @@ try:
     from organs.D_Immunity.organs.immunity_guard import ImmunityGuard as _ImmunityGuard
 
     _guard: _ImmunityGuard | None = _ImmunityGuard()
-except Exception:
+except Exception as e:
+    _log.debug("ImmunityGuard unavailable: %s", e)
     _guard = None
 
 # ── Bad-pattern catalogue used in Layer-1 ────────────────────────────────────
@@ -170,8 +171,8 @@ class QualityJudge(BaseMembrane if BaseMembrane is not object else object):
                 # resource = the output text snippet, action = "read"
                 snippet = output[:256]
                 _guard.check_permission("quality_judge", "read", snippet)
-            except Exception:
-                pass  # guard failure doesn't block scoring
+            except Exception as e:
+                _log.debug("guard check_permission failed: %s", e)  # guard failure doesn't block scoring
 
         # Count bad patterns
         hits = sum(1 for p in _BAD_PATTERNS if p.search(output))

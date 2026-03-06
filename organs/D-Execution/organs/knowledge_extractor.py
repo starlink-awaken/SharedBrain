@@ -195,7 +195,8 @@ class KnowledgeExtractor(BaseMembrane):
         # 保存到数据库
         try:
             self._save_extraction(extraction_id, source_domain, entities, relations, patterns)
-        except Exception:
+        except (TypeError, ValueError, AttributeError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             # 保守策略：不要因为数据库问题中断主流程
             pass
 
@@ -267,7 +268,8 @@ class KnowledgeExtractor(BaseMembrane):
                                     ],
                                 }
                             )
-            except Exception:
+            except (TypeError, ValueError, AttributeError) as e:
+                _log.error("%s: %s", type(e).__name__, e)
                 # 算力突触不可用时静默跳过，走 Fallback
                 pass
         except ImportError:

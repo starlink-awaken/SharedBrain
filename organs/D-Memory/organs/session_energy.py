@@ -166,7 +166,7 @@ class SessionEnergyTracker:
                 )
                 ledger_balance_after = self.ledger.get_balance()
                 actual_cost = ledger_balance_before - ledger_balance_after
-            except Exception as e:
+            except (TypeError, ValueError, AttributeError, RuntimeError) as e:
                 logger.warning(f"Ledger deduction failed: {e}, using local cost")
                 actual_cost = cost
 

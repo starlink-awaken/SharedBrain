@@ -53,7 +53,8 @@ try:
     _mk_organs = os.path.join(_project_root or ".", "nucleus", "Z-Microkernel", "organs")
     if os.path.isdir(_mk_organs) and _mk_organs not in sys.path:
         sys.path.insert(0, _mk_organs)
-except Exception:
+except OSError as e:
+    _log.error("%s: %s", type(e).__name__, e)
     _project_root = None
 
 # ── Optional CognitiveBus import ──────────────────────────────────────────────
@@ -243,7 +244,7 @@ class VisionParser:
             try:
                 self._bus = CognitiveBus(mode="Self")
                 logger.debug("[VisionParser] CognitiveBus (Self) instantiated")
-            except Exception as exc:
+            except (TypeError, ValueError, AttributeError) as exc:
                 logger.warning(f"[VisionParser] CognitiveBus init failed: {exc}")
 
     # ── LLM path ──────────────────────────────────────────────────────────────
@@ -278,7 +279,7 @@ class VisionParser:
                 logger.info(f"[VisionParser] LLM produced {len(parsed)} tasks")
                 return parsed
 
-        except Exception as exc:
+        except (json.JSONDecodeError, OSError) as exc:
             logger.warning(f"[VisionParser] LLM parse failed — using rule-based fallback: {exc}")
 
         return None

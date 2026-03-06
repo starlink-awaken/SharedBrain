@@ -209,7 +209,7 @@ class RoleExecutionEngine:
             try:
                 memory_context = self.memory_manager.load_context(role_id)
                 _log.info(f"Loaded memory context for role {role_id}")
-            except Exception as e:
+            except (TypeError, ValueError, AttributeError) as e:
                 _log.warning(f"Failed to load memory context: {e}")
 
         # 创建会话
@@ -333,7 +333,7 @@ class RoleExecutionEngine:
                 summary = self._summarize_session(exec_context)
                 self.memory_manager.save_context(exec_context.role_id, summary)
                 _log.info(f"Saved memory for role {exec_context.role_id}")
-            except Exception as e:
+            except (TypeError, ValueError, AttributeError) as e:
                 _log.warning(f"Failed to save memory: {e}")
 
         _log.info(f"Role released: {exec_context.role_id} ({session_id})")

@@ -74,7 +74,7 @@ class HitlWorker(AgentDaemonBase, ISynapseWorker):
             registry = get_synapse_registry()
             self.synapse_id = registry.register(self)
             _log.info("✅ HitlWorker registered with SynapseRegistry: {self.synapse_id}")
-        except Exception:
+        except (TypeError, ValueError, AttributeError):
             _log.info("⚠️ Failed to register with SynapseRegistry: {e}")
             self.synapse_id = None
 
@@ -86,7 +86,7 @@ class HitlWorker(AgentDaemonBase, ISynapseWorker):
             registry = get_synapse_registry()
             registry.unregister(self.synapse_id)
             _log.info("✅ HitlWorker unregistered from SynapseRegistry")
-        except Exception:
+        except (TypeError, ValueError, AttributeError):
             _log.info("⚠️ Failed to unregister from SynapseRegistry: {e}")
 
     def process_task(self, task_payload: dict[str, Any]) -> dict[str, Any]:
@@ -120,7 +120,7 @@ class HitlWorker(AgentDaemonBase, ISynapseWorker):
                 "worker_type": "HitlWorker",
                 "handover": {"content": user_input, "summary": "Human Input Provided"},
             }
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
             _log.info("❌ [{self.agent_id}] Error getting human input: {e}")
             return {"status": "ERROR", "error": str(e), "worker_type": "HitlWorker"}
 

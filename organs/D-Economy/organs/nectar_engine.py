@@ -51,7 +51,7 @@ try:
             _current = os.path.dirname(_current)
     if _project_root and _project_root not in sys.path:
         sys.path.insert(0, _project_root)
-except Exception:
+except OSError:
     pass
 
 try:
@@ -64,7 +64,8 @@ try:
     from organs.D_Economy.organs.energy_ledger import EnergyLedger as _EnergyLedger
 
     _ledger: _EnergyLedger | None = _EnergyLedger()
-except Exception:
+except Exception as e:
+    _log.debug("EnergyLedger unavailable: %s", e)
     _ledger = None
 
 # ── QualityJudge (optional) ───────────────────────────────────────────────────
@@ -72,7 +73,8 @@ try:
     from organs.D_Economy.organs.quality_judge import QualityJudge as _QualityJudge
 
     _judge: _QualityJudge | None = _QualityJudge()
-except Exception:
+except Exception as e:
+    _log.debug("QualityJudge unavailable: %s", e)
     _judge = None
 
 
@@ -126,7 +128,8 @@ class NectarEngine(
             # Re-score if quality wasn't set
             try:
                 q_raw = _judge.judge(result, eu_budget=12.0)
-            except Exception:
+            except Exception as e:
+                _log.debug("QualityJudge.judge failed: %s", e)
                 q_raw = 0.0
 
         # Zero-reward guards

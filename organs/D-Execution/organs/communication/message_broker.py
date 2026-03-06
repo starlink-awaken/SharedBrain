@@ -66,7 +66,7 @@ class MessageBroker:
         for listener in self._global_listeners:
             try:
                 listener(message)
-            except Exception:
+            except (TypeError, ValueError, AttributeError):
                 _log.debug("Global listener raised an exception", exc_info=True)
 
         if message.target_role_id:

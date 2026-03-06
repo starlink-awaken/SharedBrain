@@ -88,7 +88,7 @@ class P2PDiscovery:
                 msg = json.dumps(payload).encode("utf-8")
                 sock.sendto(msg, ("<broadcast>", self.broadcast_port))
                 sock.sendto(msg, ("127.255.255.255", self.broadcast_port))  # for local testing
-            except Exception as e:
+            except OSError as e:
                 logger.debug(f"Broadcast error: {e}")
 
             time.sleep(self.interval)
@@ -103,7 +103,7 @@ class P2PDiscovery:
 
         try:
             sock.bind(("", self.broadcast_port))
-        except Exception as e:
+        except OSError as e:
             logger.error(f"P2P listen bind failed: {e}")
             return
 
@@ -118,16 +118,16 @@ class P2PDiscovery:
                     remote_node_id = msg.get("node_id")
                     if remote_node_id and remote_node_id != self.node_id:
                         import threading
-                        def run_handshake():
+                        def run_handshake(node_id=remote_node_id, address=addr, message=msg):
                             loop = asyncio.new_event_loop()
-                            loop.run_until_complete(self._handle_new_node(remote_node_id, addr[0], msg.get("service_port")))
+                            loop.run_until_complete(self._handle_new_node(node_id, address[0], message.get("service_port")))
                             loop.close()
                         threading.Thread(target=run_handshake, daemon=True).start()
             except TimeoutError:
                 pass
             except json.JSONDecodeError:
                 pass
-            except Exception as e:
+            except (OSError, UnicodeDecodeError) as e:
                 logger.debug(f"Listen error: {e}")
 
         sock.close()
@@ -168,7 +168,7 @@ class P2PDiscovery:
                 from node_registry import Registry
 
                 Registry.register_node(node_id, ip, port, result.get("capabilities"), verified=True)
-            except Exception as e:
+            except (ImportError, TypeError, AttributeError, RuntimeError) as e:
                 logger.error(f"Failed to register node in Kernel: {e}")
 
     def get_discovered_nodes(self) -> dict[str, dict]:

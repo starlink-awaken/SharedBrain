@@ -324,7 +324,7 @@ class TestQueryCache:
             try:
                 for i in range(50):
                     cache.set(f"thread_{thread_id}_key_{i}", {"data": i})
-            except Exception as e:
+            except (sqlite3.Error, TypeError, ValueError, RuntimeError) as e:
                 errors.append(e)
 
         def reader(thread_id: int):
@@ -332,7 +332,7 @@ class TestQueryCache:
                 for i in range(50):
                     cache.get(f"thread_{thread_id}_key_{i}")
                     cache.get(f"thread_{(thread_id + 1) % 4}_key_{i}")
-            except Exception as e:
+            except (sqlite3.Error, TypeError, ValueError, RuntimeError) as e:
                 errors.append(e)
 
         threads: list[threading.Thread] = []

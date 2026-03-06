@@ -199,7 +199,7 @@ class AtomicStateManager:
                 finally:
                     role_lock.release()
 
-            except Exception as e:
+            except (TypeError, ValueError, AttributeError) as e:
                 logger.error(f"Unexpected error in assume_role_atomic: {e}")
                 return False, str(e)
 
@@ -334,7 +334,7 @@ class AtomicStateManager:
             finally:
                 role_lock.release()
 
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
             logger.error(f"Error in release_role_atomic: {e}")
             return False, str(e)
 
@@ -469,7 +469,8 @@ class _SQLiteRoleStateStorage:
                     ),
                 )
             return True
-        except Exception:
+        except sqlite3.Error as e:
+            _log.error("%s: %s", type(e).__name__, e)
             return False
 
     def atomic_save(self, role_id: str, state: dict, expected_version: int):
@@ -501,7 +502,8 @@ class _SQLiteRoleStateStorage:
                     ),
                 )
             return True, None
-        except Exception as exc:
+        except sqlite3.Error as exc:
+            _log.error("%s: %s", type(exc).__name__, exc)
             return False, str(exc)
 
 

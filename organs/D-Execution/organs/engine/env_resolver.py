@@ -128,7 +128,8 @@ class EnvResolver:
 
                 with open(yaml_path, encoding="utf-8") as f:
                     self.config = yaml.safe_load(f)
-            except Exception:
+            except (yaml.YAMLError, OSError) as e:
+                _log.error("%s: %s", type(e).__name__, e)
                 # YAML 解析失败，尝试 JSON 或回退到空配置
                 if json_path.exists():
                     with open(json_path, encoding="utf-8") as f:
@@ -197,7 +198,7 @@ class EnvResolver:
 
             return result
 
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
             # 记录失败
             self._resolve_duration.observe((time.perf_counter() - start_time) * 1000)
             raise e

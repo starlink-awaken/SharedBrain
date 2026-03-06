@@ -174,7 +174,8 @@ class WorkspaceSandbox(BaseMembrane):
         try:
             ...
             diff = sandbox.exit()
-        except Exception:
+        except (TypeError, ValueError, AttributeError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             sandbox.cleanup()
     """
 

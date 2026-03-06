@@ -573,5 +573,5 @@ class AgentFileSystem(BaseMembrane):
             with self._get_connection() as conn:
                 conn.execute("SELECT 1").fetchone()
             return True
-        except Exception:
+        except (sqlite3.Error, OSError):
             return False

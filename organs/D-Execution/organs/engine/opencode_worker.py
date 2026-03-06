@@ -99,7 +99,8 @@ class OpenCodeWorker(AgentDaemonBase):
                     "phase": 4,
                 },
             }
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             return {"status": "ERROR", "message": str(e)}
 
 

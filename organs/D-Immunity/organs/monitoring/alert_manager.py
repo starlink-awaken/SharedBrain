@@ -141,7 +141,7 @@ class AlertManager:
         for callback in callbacks:
             try:
                 callback(alert)
-            except Exception as e:
+            except (TypeError, ValueError, RuntimeError) as e:
                 logger.error(f"告警通知失败：{e}")
 
     def _record_history(self, alert: Alert, context: dict[str, Any]) -> None:
@@ -463,7 +463,7 @@ class ImmunityAlertBridge:
                 {"agent_id": threat.agent_id},
             )
 
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
             logger.debug(f"记录威胁指标失败：{e}")
 
     def get_agent_threat_summary(self, agent_id: str) -> dict[str, Any]:

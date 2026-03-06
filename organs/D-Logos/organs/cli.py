@@ -583,7 +583,7 @@ def fix_type_a(rec: dict) -> bool:
         if history_file.exists():
             try:
                 history = json.loads(history_file.read_text(encoding="utf-8"))
-            except Exception:
+            except (json.JSONDecodeError, ValueError):
                 pass
 
         history.append(
@@ -604,7 +604,7 @@ def fix_type_a(rec: dict) -> bool:
         # 返回 True 表示处理完成（注意：这只是建议记录，实际文档更新需要人工或更复杂的自动化）
         return True
 
-    except Exception:
+    except (TypeError, ValueError, AttributeError, RuntimeError, OSError) as e:
         _log.info("  ❌ 修复失败: {e}")
         return False
 
@@ -652,7 +652,7 @@ def fix_type_c(rec: dict) -> bool:
         if corrections_file.exists():
             try:
                 corrections = json.loads(corrections_file.read_text(encoding="utf-8"))
-            except Exception:
+            except (json.JSONDecodeError, ValueError):
                 pass
 
         corrections.append(
@@ -674,7 +674,7 @@ def fix_type_c(rec: dict) -> bool:
 
         return True
 
-    except Exception:
+    except (TypeError, ValueError, AttributeError, RuntimeError, OSError) as e:
         _log.info("  ❌ 修正失败: {e}")
         return False
 

@@ -229,7 +229,8 @@ class AgentDaemonBase(ISynapseWorker):
                 # manager.merge_to_master(diff.staging_id)
             # 返回成功结果
             return result, (time.time() - start_t) * 1000
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             # 异常时清理沙盒
             if sandbox is not None:
                 sandbox.cleanup()
@@ -316,7 +317,7 @@ class AgentDaemonBase(ISynapseWorker):
 
                 self._mcp_ack(msg_id)
                 _log.info("[+] Task {msg_id} done ({duration:.1f}ms).")
-            except Exception as e:
+            except (TypeError, ValueError, AttributeError) as e:
                 _log.info("[!] Task {msg_id} error: {e}")
                 self._report_experience(
                     msg_id, {"status": "ERROR", "message": str(e)}, 0, payload=payload
@@ -350,7 +351,7 @@ class AgentDaemonBase(ISynapseWorker):
             conn.commit()
             conn.close()
             _log.info("📊 [Arterial] 任务状态已上链: {real_task_id} -> {status}")
-        except Exception:
+        except sqlite3.Error:
             _log.info("⚠️ [Arterial] 反馈失败: {e}")
 
     def _get_workspace_manager(self):
@@ -403,7 +404,7 @@ class AgentDaemonBase(ISynapseWorker):
 
             self._synapse_id = get_synapse_registry().register(self)
             _log.info(f"[Synapse] {self.agent_id} registered as synapse: {self._synapse_id}")
-        except Exception:
+        except (TypeError, ValueError, AttributeError):
             pass  # SynapseRegistry optional - graceful degradation
         self.running = True
         _log.info("[*] {self.agent_id} [{self.instance_id}] is AWAKE.")
@@ -425,7 +426,8 @@ class AgentDaemonBase(ISynapseWorker):
                     from synapse_registry import get_synapse_registry
 
                     get_synapse_registry().deregister(self._synapse_id)
-                except Exception:
+                except (TypeError, ValueError, AttributeError) as e:
+                    _log.error("%s: %s", type(e).__name__, e)
                     pass
 
 

@@ -112,8 +112,8 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
             trap_controller.activate()
         except ImportError:
             pass
-        except Exception:
-            _log.info("WARNING: ProxyTrap activation failed in ILS: {e}")
+        except (RuntimeError, OSError) as e:
+            _log.warning("ProxyTrap activation failed in ILS: %s", e)
 
         # RFC-011: Initialize Aesthetic Economy components
         self.ledger = None
@@ -148,14 +148,16 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
         try:
             with open(self._elevation_path) as f:
                 return json.load(f)
-        except Exception:
+        except sqlite3.Error as e:
+            logger.error("%s: %s", type(e).__name__, e)
             return {}
 
     def _save_elevations(self, data: dict[str, Any]):
         try:
             with open(self._elevation_path, "w") as f:
                 json.dump(data, f, indent=2)
-        except Exception:
+        except (json.JSONDecodeError, OSError) as e:
+            logger.error("%s: %s", type(e).__name__, e)
             pass
 
     def _load_layermap(self) -> dict[str, Any]:
@@ -164,7 +166,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
             if self._layermap_path.exists():
                 with open(self._layermap_path, encoding="utf-8") as f:
                     return yaml.safe_load(f)
-        except Exception:
+        except (yaml.YAMLError, OSError):
             _log.info("ERROR: Failed to load layermap: {e}")
         return {"layer_mapping": {}, "exceptions": {}}
 
@@ -231,7 +233,8 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
 
             return result
 
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
+            logger.error("%s: %s", type(e).__name__, e)
             self._log_event(
                 EventType.AUTHORIZATION,
                 actor,
@@ -274,7 +277,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
                     "success",
                     {"taste_score": score, "rebate": rebate},
                 )
-            except Exception:
+            except (TypeError, ValueError, AttributeError):
                 _log.info("WARNING: Aesthetic Hook failed for {target}: {e}")
 
     def verify_action(
@@ -829,7 +832,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
                     "warning",
                     {"s5_precedent_warnings": warnings},
                 )
-        except Exception as exc:
+        except (TypeError, ValueError, AttributeError) as exc:
             logger.debug("S5 precedent check skipped: %s", exc)
 
     def _get_remediation_for_risk(

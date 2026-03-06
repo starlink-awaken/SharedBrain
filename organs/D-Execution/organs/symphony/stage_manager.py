@@ -197,7 +197,7 @@ class StageManager:
         for callback in self._callbacks.get(event, []):
             try:
                 callback(*args)
-            except Exception as e:
+            except (TypeError, ValueError, AttributeError) as e:
                 logger.error(f"回调执行失败 [{event}]: {e}")
 
     def get_status(self) -> dict[str, Any]:

@@ -520,7 +520,7 @@ class TestConvenienceFunctions:
                 engine = create_semantic_search_engine(db_path=str(db_path))
                 assert engine is not None
                 assert hasattr(engine, "search")
-        except Exception as e:
+        except (ImportError, TypeError, ValueError, RuntimeError) as e:
             pytest.skip(f"Factory function test skipped: {e}")
 
 

@@ -57,7 +57,7 @@ try:
             _current = os.path.dirname(_current)
     if _project_root and _project_root not in sys.path:
         sys.path.insert(0, _project_root)
-except Exception:
+except OSError:
     pass
 
 _log = logging.getLogger(__name__)
@@ -113,7 +113,7 @@ class Hatcher(BaseMembrane):
             for handle in list(self._handles.values()):
                 try:
                     self._terminate_process(handle, reason="Hatcher.shutdown")
-                except Exception as exc:
+                except (TypeError, ValueError, AttributeError) as exc:
                     logger.warning(
                         f"[Hatcher] Shutdown cleanup error for {handle.worker_id}: {exc}"
                     )
@@ -244,7 +244,7 @@ class Hatcher(BaseMembrane):
                 },
             )
             logger.info(f"[Hatcher] Pre-deducted {eu_budget} EU for worker '{worker_id}'")
-        except Exception as exc:
+        except (TypeError, ValueError, AttributeError) as exc:
             logger.warning(f"[Hatcher] EU pre-deduction skipped (non-fatal): {exc}")
 
         # ── Launch process ────────────────────────────────────────────────────

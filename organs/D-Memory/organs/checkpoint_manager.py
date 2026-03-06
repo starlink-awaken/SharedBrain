@@ -260,7 +260,7 @@ class SQLiteCheckpointStorage:
                 )
                 conn.commit()
             return True
-        except Exception:
+        except sqlite3.Error:
             return False
 
     def get(self, checkpoint_id: str) -> SessionCheckpoint | None:
@@ -276,7 +276,7 @@ class SQLiteCheckpointStorage:
                 if not row:
                     return None
                 return self._row_to_checkpoint(row)
-        except Exception:
+        except sqlite3.Error:
             return None
 
     def get_latest(self, session_id: str) -> SessionCheckpoint | None:
@@ -297,7 +297,7 @@ class SQLiteCheckpointStorage:
                 if not row:
                     return None
                 return self._row_to_checkpoint(row)
-        except Exception:
+        except sqlite3.Error:
             return None
 
     def list(self, session_id: str) -> list[SessionCheckpoint]:
@@ -315,7 +315,7 @@ class SQLiteCheckpointStorage:
                 )
                 rows = cursor.fetchall()
                 return [self._row_to_checkpoint(row) for row in rows]
-        except Exception:
+        except sqlite3.Error:
             return []
 
     def delete(self, checkpoint_id: str) -> bool:
@@ -328,7 +328,7 @@ class SQLiteCheckpointStorage:
                 )
                 conn.commit()
             return True
-        except Exception:
+        except sqlite3.Error:
             return False
 
     def _row_to_checkpoint(self, row) -> SessionCheckpoint:

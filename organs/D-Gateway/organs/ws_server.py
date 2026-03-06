@@ -339,7 +339,7 @@ class WSServer:
         if connection:
             try:
                 await connection.websocket.close(code, reason)
-            except Exception as e:
+            except (OSError, RuntimeError) as e:
                 logger.warning(f"Error closing connection {connection_id}: {e}")
 
     def _extract_auth_token(self, websocket: WebSocketServerProtocol) -> str | None:
@@ -356,7 +356,7 @@ class WSServer:
             await websocket.send(event.to_json())
         except websockets.exceptions.ConnectionClosed:
             pass
-        except Exception as e:
+        except (OSError, RuntimeError) as e:
             logger.warning(f"Error sending message: {e}")
 
     # ========== 公共 API ==========
@@ -390,7 +390,7 @@ class WSServer:
                 await connection.websocket.send(message)
             except websockets.exceptions.ConnectionClosed:
                 disconnected.append(connection_id)
-            except Exception as e:
+            except (OSError, RuntimeError) as e:
                 logger.warning(f"Error broadcasting to {connection_id}: {e}")
 
         # 清理断开的连接
@@ -419,7 +419,7 @@ class WSServer:
                     await connection.websocket.send(message)
                 except websockets.exceptions.ConnectionClosed:
                     disconnected.append(connection_id)
-                except Exception as e:
+                except (OSError, RuntimeError) as e:
                     logger.warning(f"Error sending to user {user_id} conn {connection_id}: {e}")
 
         # 清理断开的连接
@@ -448,7 +448,7 @@ class WSServer:
                     await connection.websocket.send(message)
                 except websockets.exceptions.ConnectionClosed:
                     disconnected.append(connection_id)
-                except Exception as e:
+                except (OSError, RuntimeError) as e:
                     logger.warning(f"Error sending to channel {channel} conn {connection_id}: {e}")
 
         # 清理断开的连接

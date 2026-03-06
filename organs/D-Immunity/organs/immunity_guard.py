@@ -177,7 +177,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         except ImportError as e:
             # If RoleManager is not available, fallback to basic allow but log a warning
             _log.info("⚠️ [D-Immunity] RoleManager not available for RBAC check: %s", e)
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError) as e:
             _log.info("⚠️ [D-Immunity] Error during RBAC check: %s", e)
 
         # 3. Basic allow if no RBAC violations
@@ -398,7 +398,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 "metadata": {"reason": "Frequent security violation", "event": event},
             }
             Coordinator.call(uri, params)
-        except Exception as e:
+        except (ImportError, TypeError, RuntimeError) as e:
             _log.info("⚠️ [Immunity] Failed to trigger auto-heal: %s", e)
 
     def log_threat(
@@ -444,7 +444,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             )
         except ImportError as e:
             logger.debug(f"AlertManager 集成不可用：{e}")
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError) as e:
             logger.error(f"触发告警失败：{e}")
 
     def get_audit_log(self, limit: int = 100) -> list[dict]:
@@ -468,7 +468,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             spec.loader.exec_module(el_module)
             ledger = el_module.EnergyLedger()
             ledger.deduct_eu(agent_id, f"PENALTY:{operation}", ref_id=f"AM:{amount}")
-        except Exception as e:
+        except (ImportError, OSError, AttributeError) as e:
             _log.info("[!] ImmunityGuard failed to deduct EU penalty: %s", e)
 
     def quarantine_organ(self, organ_path: str, reason: str) -> bool:
@@ -486,7 +486,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 )
                 conn.commit()
             return True
-        except Exception:
+        except (OSError, sqlite3.Error):
             return False
 
     def attempt_self_heal(
@@ -509,7 +509,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 "action": "RESTORED_FROM_ARCHETYPE",
                 "message": f"Restored {filename} from Z-Spore.",
             }
-        except Exception as e:
+        except OSError as e:
             return {"success": False, "action": "IO_ERROR", "message": str(e)}
 
     def issue_repair_token(self, agent_id: str, target_path: str, duration: int = 3600) -> str:
@@ -748,7 +748,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
 
             _log.info("✅ [Immunity] 时间旅行成功。当前系统快照已对齐至 %s", commit_hash[:7])
             return True
-        except Exception as e:
+        except (subprocess.CalledProcessError, OSError, ValueError) as e:
             _log.info("❌ [Immunity] 时间旅行失败: %s", e)
             return False
         finally:

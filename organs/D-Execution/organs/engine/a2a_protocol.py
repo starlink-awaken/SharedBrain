@@ -82,7 +82,7 @@ class A2AProtocol(BaseMembrane):
                 from energy_ledger import EnergyLedger
 
                 self._energy_ledger = EnergyLedger()
-            except Exception:
+            except (TypeError, ValueError, AttributeError):
                 _log.info("[!] A2A failed to load EnergyLedger: {e}")
         return self._energy_ledger
 
@@ -95,7 +95,7 @@ class A2AProtocol(BaseMembrane):
                 from capability_registry import CapabilityRegistry
 
                 self._registry = CapabilityRegistry()
-            except Exception:
+            except (TypeError, ValueError, AttributeError):
                 _log.info("[!] A2A failed to load CapabilityRegistry: {e}")
         return self._registry
         if not self._energy_ledger:
@@ -107,7 +107,7 @@ class A2AProtocol(BaseMembrane):
                 mod = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(mod)
                 self._energy_ledger = mod.EnergyLedger()
-            except Exception:
+            except (TypeError, ValueError, AttributeError):
                 _log.info("[!] A2A failed to load EnergyLedger: {e}")
         return self._energy_ledger
 
@@ -121,7 +121,7 @@ class A2AProtocol(BaseMembrane):
                 mod = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(mod)
                 self._registry = mod.CapabilityRegistry()
-            except Exception:
+            except (TypeError, ValueError, AttributeError):
                 _log.info("[!] A2A failed to load CapabilityRegistry: {e}")
         return self._registry
 
@@ -139,7 +139,8 @@ class A2AProtocol(BaseMembrane):
             # A2A 操作标准税
             ledger.deduct_eu(agent_id, f"A2A_{operation}", ref_id=f"MSG_{int(time.time())}")
             return True
-        except Exception:
+        except (TypeError, ValueError, AttributeError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             return False
 
     def send_request(
@@ -219,7 +220,7 @@ class A2AProtocol(BaseMembrane):
                 raise A2AProtocolError("Invalid JSON-RPC version.")
 
             return frame
-        except Exception as e:
+        except (json.JSONDecodeError, OSError) as e:
             self._error_count += 1
             raise A2AProtocolError(f"Message corruption: {e}") from e
 
@@ -295,7 +296,7 @@ class A2AProtocol(BaseMembrane):
 
             router = get_synapse_router()
             return router.route(envelope)
-        except Exception as exc:  # noqa: BLE001
+        except (ImportError, AttributeError, RuntimeError) as exc:
             _log.debug("SynapseRouter unavailable, falling back: %s", exc)
             return False, None
 

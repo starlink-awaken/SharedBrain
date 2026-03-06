@@ -119,7 +119,7 @@ class SensorWorker(AgentDaemonBase, ISynapseWorker):
                             self._mcp_send_envelope(envelope)
                             self._processed_files.add(filename)
 
-            except Exception:
+            except (TypeError, ValueError, AttributeError):
                 _log.info("❌ [{self.agent_id}] Sensor error: {e}")
 
             time.sleep(2.0)
@@ -132,7 +132,7 @@ class SensorWorker(AgentDaemonBase, ISynapseWorker):
             registry = get_synapse_registry()
             self.synapse_id = registry.register(self)
             _log.info("✅ SensorWorker registered with SynapseRegistry: {self.synapse_id}")
-        except Exception:
+        except (TypeError, ValueError, AttributeError):
             _log.info("⚠️ Failed to register with SynapseRegistry: {e}")
             self.synapse_id = None
 
@@ -144,7 +144,7 @@ class SensorWorker(AgentDaemonBase, ISynapseWorker):
             registry = get_synapse_registry()
             registry.unregister(self.synapse_id)
             _log.info("✅ SensorWorker unregistered from SynapseRegistry")
-        except Exception:
+        except (TypeError, ValueError, AttributeError):
             _log.info("⚠️ Failed to unregister from SynapseRegistry: {e}")
 
     def run(self):

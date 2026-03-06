@@ -326,7 +326,7 @@ class APIGateway:
                     try:
                         text = await request.text()
                         body = {"raw": text}
-                    except Exception:
+                    except (OSError, UnicodeDecodeError):
                         body = {}
 
             # 6. 创建 API 请求对象
@@ -454,7 +454,7 @@ class APIGateway:
             return APIResponse.ok(result, message="Handshake verified")
         except ValueError as e:
             return APIResponse.error(str(e), status_code=401, code="auth_failed")
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError, RuntimeError) as e:
             _log.exception("soul_handshake handler error: %s", e)
             return APIResponse.error(str(e), status_code=500)
 
@@ -480,7 +480,7 @@ class APIGateway:
                 "result": "Remote execution simulated successfully",
                 "task_id": payload.get("task_id", "unknown")
             })
-        except Exception as e:
+        except (TypeError, KeyError, AttributeError) as e:
             return APIResponse.error(str(e), status_code=500)
 
 
@@ -514,7 +514,7 @@ class APIGateway:
             logger.info(f"🧠 [FactGraph Federation] Query from remote for entity: {entity}")
             return APIResponse.ok(results)
 
-        except Exception as e:
+        except (ImportError, TypeError, ValueError, AttributeError, RuntimeError) as e:
             return APIResponse.error(str(e), status_code=500)
 
 
@@ -531,7 +531,7 @@ class APIGateway:
 
             nodes = Registry.get_active_nodes()
             return APIResponse.ok({"nodes": nodes})
-        except Exception as e:
+        except (ImportError, TypeError, AttributeError, RuntimeError) as e:
             return APIResponse.error(str(e), status_code=500)
 
     async def start(self, host: str = "0.0.0.0", port: int = 8080):

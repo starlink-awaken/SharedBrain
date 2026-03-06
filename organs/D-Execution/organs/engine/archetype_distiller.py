@@ -50,7 +50,8 @@ class ArchetypeDistiller:
         if fm_match:
             try:
                 meta = yaml.safe_load(fm_match.group(1)) or {}
-            except Exception:
+            except (yaml.YAMLError, OSError) as e:
+                _log.error("%s: %s", type(e).__name__, e)
                 meta = {}
             template_meta = {
                 "Type": "Template",
@@ -76,7 +77,7 @@ class ArchetypeDistiller:
         target_p.write_text(distilled_content, encoding="utf-8")
         try:
             _log.info("✅ [Distiller] 萃取完成: {target_p.relative_to(self.root)}")
-        except Exception:
+        except (yaml.YAMLError, OSError):
             _log.info("✅ [Distiller] 萃取完成 (跨域): {target_p}")
         return True
 

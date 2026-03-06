@@ -123,7 +123,8 @@ class GitHubAPIClient(BaseMembrane):
                 "rate_limit_remaining": self.rate_limit_remaining,
             }
 
-        except Exception as e:
+        except (json.JSONDecodeError, OSError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             return {
                 "status": "error",
                 "message": str(e),

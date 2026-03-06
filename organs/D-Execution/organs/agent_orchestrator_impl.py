@@ -61,7 +61,8 @@ def _load_archetypes() -> dict:
                     worker_id = doc.get("id")
                     if worker_id:
                         archetypes[worker_id] = doc
-        except Exception:
+        except (yaml.YAMLError, OSError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             pass
     return archetypes
 
@@ -165,5 +166,6 @@ class AgentOrchestrator(BaseMembrane, AgentOrchestratorInterface):
 
 try:
     Orchestrator = AgentOrchestrator()
-except Exception:
+except (TypeError, ValueError, AttributeError) as e:
+    _log.error("%s: %s", type(e).__name__, e)
     Orchestrator = None  # type: ignore[assignment]

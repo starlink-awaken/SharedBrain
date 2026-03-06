@@ -4,10 +4,6 @@ import os
 
 _log = logging.getLogger(__name__)
 
-def main():
-    pass
-
-
 
 def main():
     output_file = "nucleus/Z-Spore/dna/materials/materials_semantic_registry.json"

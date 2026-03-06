@@ -80,7 +80,7 @@ class MutationValidator:
             else:
                 _log.info("  ❌ [Failure] 突变导致发育畸形:\n{result.stderr}")
                 return False, result.stderr
-        except Exception as e:
+        except (subprocess.CalledProcessError, OSError) as e:
             return False, str(e)
 
 

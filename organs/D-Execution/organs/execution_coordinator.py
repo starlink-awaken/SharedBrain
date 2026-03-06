@@ -76,7 +76,8 @@ class ExecutionCoordinator(BaseMembrane):
             domain = parsed.domain
             resource = parsed.resource
             action = parsed.action
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             return {"status": "error", "message": f"Invalid URI: {str(e)}"}
 
         start_time = time.time()
@@ -94,7 +95,7 @@ class ExecutionCoordinator(BaseMembrane):
                     if ws_res.get("status") == "success":
                         sandbox_dir = ws_res.get("path")
                         params["_sandbox_dir"] = sandbox_dir
-                except Exception:
+                except (TypeError, ValueError, AttributeError):
                     _log.info("⚠️ [Coordinator] Failed to allocate workspace for {task_id}: {e}")
 
         log_entry = {
@@ -125,7 +126,8 @@ class ExecutionCoordinator(BaseMembrane):
 
             log_entry["result"] = result
             log_entry["status"] = result.get("status", "unknown")
-        except Exception as e:
+        except (asyncio.TimeoutError, asyncio.CancelledError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             result = {"status": "error", "message": str(e)}
             log_entry["result"] = result
             log_entry["status"] = "error"
@@ -146,7 +148,7 @@ class ExecutionCoordinator(BaseMembrane):
                 agent_id=os.environ.get("BOS_AGENT_ID", "UNKNOWN"),
                 metadata={"action": action},
             )
-        except Exception:
+        except (TypeError, ValueError, AttributeError):
             pass
 
         self.execution_log.append(log_entry)
@@ -205,7 +207,8 @@ class ExecutionCoordinator(BaseMembrane):
             if resource == "ledger":
                 return Ledger.call(action, params)
             return {"status": "error", "message": f"Unknown economy resource: {resource}"}
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             return {"status": "error", "message": f"Economy bridge error: {str(e)}"}
 
     async def agent_call_tool(
@@ -229,7 +232,8 @@ class ExecutionCoordinator(BaseMembrane):
                     ws_res = ws_manager.get_or_create_workspace(task_id)
                     if ws_res.get("status") == "success":
                         params["_sandbox_dir"] = ws_res.get("path")
-                except Exception:
+                except (TypeError, ValueError, AttributeError) as e:
+                    _log.error("%s: %s", type(e).__name__, e)
                     pass
 
         log_entry = {

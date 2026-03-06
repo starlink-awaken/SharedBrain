@@ -99,7 +99,7 @@ class RuleEngine:
 
                 logger.debug(f"加载规则：{rule.name} ({rule.id})")
 
-            except Exception as e:
+            except (OSError, ValueError, TypeError, AttributeError) as e:
                 logger.error(f"加载规则失败 {rule_file}: {e}")
 
         return loaded_rules
@@ -136,7 +136,7 @@ class RuleEngine:
                 result = self._evaluate_condition(condition, eval_context)
                 return result
 
-            except Exception as e:
+            except (TypeError, ValueError, AttributeError) as e:
                 logger.error(f"评估条件失败 {rule.id}: {e}")
                 return False
 
@@ -181,7 +181,7 @@ class RuleEngine:
             # 默认返回 False (无匹配条件)
             return False
 
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
             logger.error(f"评估条件出错：{e}")
             return False
 
@@ -233,7 +233,7 @@ class RuleEngine:
                             extra={"violation": violation},
                         )
 
-                except Exception as e:
+                except (TypeError, ValueError, AttributeError, RuntimeError) as e:
                     logger.error(f"验证规则 {rule_id} 失败：{e}")
 
         return result

@@ -1,5 +1,3 @@
-import os
-
 """
 ---
 Type: Organ

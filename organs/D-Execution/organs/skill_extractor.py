@@ -63,7 +63,8 @@ class SkillExtractor(BaseMembrane):
                 "message": "Skill feedback loop triggered",
                 "genesis_receipt": receipt,
             }
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             return {"status": "error", "message": f"Feedback loop failure: {str(e)}"}
 
 

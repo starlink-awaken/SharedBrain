@@ -53,7 +53,7 @@ class LeviathanDashboard:
             if res:
                 _log.info(f"  🔋 当前余额: {res[0]:,.2f} EU")
             conn.close()
-        except Exception:
+        except sqlite3.Error:
             _log.info("  🔋 余额数据不可用")
 
     def _show_soul_sessions(self):
@@ -72,7 +72,7 @@ class LeviathanDashboard:
                 role_id = soul.get("identity", {}).get("role_id", "unknown")
                 _log.info(f"  ✨ {role_id:<18} | 会话: {r[0][:8]}... | 更新: {r[2]}")
             conn.close()
-        except Exception:
+        except sqlite3.Error:
             _log.info("  (读取会话失败)")
 
     def _show_symphony_progress(self):
@@ -94,7 +94,7 @@ class LeviathanDashboard:
                 ", ".join([f"{s[0]}: {s[1]}" for s in task_stats]) or "no tasks"
                 _log.info("  🎼 {v[2][:30]:<30} | 状态: {v[1]:<10} | 子任务: [{stats_str}]")
             conn.close()
-        except Exception:
+        except sqlite3.Error:
             _log.info("  (读取进度失败)")
 
     def _show_agents(self):
@@ -113,7 +113,7 @@ class LeviathanDashboard:
                 "█" * int(min(r[2], 5)) + "░" * int(max(0, 5 - r[2]))
                 _log.info("  ● {r[0]:<18} | 状态: {r[1]:<8} | 负载: [{load_bar}]")
             conn.close()
-        except Exception:
+        except sqlite3.Error:
             _log.info("  (读取节点失败)")
 
     def _show_llm_pools(self):
@@ -135,7 +135,7 @@ class LeviathanDashboard:
                     f"  ◈ {r[0]:<25} | Provider: {r[2]:<12} | IQ: {r[1]:<4} | 额度: {quota_pct:>3}% | {tag}"
                 )
             conn.close()
-        except Exception:
+        except sqlite3.Error:
             _log.info("  (读取算力池失败)")
 
 

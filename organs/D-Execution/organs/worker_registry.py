@@ -65,7 +65,7 @@ class WorkerRegistry:
         while not self._stop_monitor:
             try:
                 self.health_check_all()
-            except Exception as e:
+            except (asyncio.TimeoutError, asyncio.CancelledError) as e:
                 logger.error(f"Error in health monitor: {e}")
             time.sleep(self._health_check_interval)
 
@@ -79,7 +79,7 @@ class WorkerRegistry:
             try:
                 if not worker.initialize():
                     raise RuntimeError(f"Failed to initialize worker {worker.worker_id}")
-            except Exception as e:
+            except (TypeError, ValueError, AttributeError) as e:
                 logger.error(f"Initialization failed for {worker.worker_id}: {e}")
                 return False
 
@@ -96,7 +96,7 @@ class WorkerRegistry:
             worker = self._workers[worker_id]
             try:
                 worker.shutdown()
-            except Exception as e:
+            except (TypeError, ValueError, AttributeError) as e:
                 logger.error(f"Shutdown error for {worker_id}: {e}")
 
             del self._workers[worker_id]
@@ -185,7 +185,7 @@ class WorkerRegistry:
                     worker.get_metrics()
                     worker.last_heartbeat = time.time()
 
-            except Exception as e:
+            except (TypeError, ValueError, AttributeError) as e:
                 logger.error(f"Health check exception for {worker_id}: {e}")
                 results[worker_id] = False
                 worker.status = WorkerStatus.OFFLINE

@@ -40,10 +40,6 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
-def load_module(name: str, path: str):
-    importlib.util.spec_from_file_location(name, path)
-
-
 
 def load_module(name: str, path: str):
     spec = importlib.util.spec_from_file_location(name, path)

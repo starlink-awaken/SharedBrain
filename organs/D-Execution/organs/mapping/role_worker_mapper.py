@@ -194,7 +194,7 @@ class RoleWorkerMapper:
                     # Push to worker logic here (omitted for now)
                     logger.info(f"Loaded memory context for role {role_id}")
                     memory_loaded = True
-                except Exception as e:
+                except (TypeError, ValueError, AttributeError) as e:
                     logger.error(f"Failed to load memory context: {e}")
 
             # 5. Create session
@@ -217,7 +217,7 @@ class RoleWorkerMapper:
                 # Persist to storage
                 try:
                     self.session_storage.create(session)
-                except Exception as e:
+                except (TypeError, ValueError, AttributeError) as e:
                     logger.error(f"Failed to persist session: {e}")
             else:
                 # Fallback to in-memory
@@ -256,7 +256,7 @@ class RoleWorkerMapper:
                         }
                     },
                 )
-            except Exception as e:
+            except (TypeError, ValueError, AttributeError) as e:
                 logger.error(f"Failed to update role state: {e}")
 
             logger.info(
@@ -288,7 +288,7 @@ class RoleWorkerMapper:
                     try:
                         self.memory_manager.clear_working_memory(session.role_id)
                         logger.info(f"Cleared working memory for role {session.role_id}")
-                    except Exception as e:
+                    except (TypeError, ValueError, AttributeError) as e:
                         logger.error(f"Failed to clear working memory: {e}")
 
                 # 5. Update role state
@@ -309,7 +309,7 @@ class RoleWorkerMapper:
                                 }
                             },
                         )
-                except Exception as e:
+                except (TypeError, ValueError, AttributeError) as e:
                     logger.error(f"Failed to update role state on release: {e}")
 
                 # 6. End session in storage
@@ -323,7 +323,7 @@ class RoleWorkerMapper:
                 del self._sessions[session_id]
                 logger.info(f"Session {session_id} released")
                 return True
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
             logger.error(f"Error releasing role session {session_id}: {e}")
             # Ensure session is cleaned up even on error
             self._sessions.pop(session_id, None)

@@ -196,7 +196,7 @@ class DocStatementExtractor:
                 try:
                     frontmatter_str = match.group(1)
                     return yaml.safe_load(frontmatter_str) or {}
-                except Exception:
+                except (yaml.YAMLError, ValueError):
                     pass
         return {}
 
@@ -358,7 +358,7 @@ class DocStatementExtractor:
                         raw_content=yaml_content,
                     )
                     declarations.append(decl)
-            except Exception:
+            except (yaml.YAMLError, KeyError, TypeError, ValueError):
                 pass
 
         return declarations

@@ -119,7 +119,7 @@ class RoleStorage:
                         "CREATE INDEX IF NOT EXISTS idx_audit_timestamp ON role_audit_log(timestamp)"
                     )
                     conn.commit()
-                except Exception as e:
+                except sqlite3.Error as e:
                     logger.error(f"Failed to init role db: {e}")
 
     @contextmanager
@@ -227,7 +227,7 @@ class RoleStorage:
                 data["metadata"] = json.loads(data["metadata"]) if data["metadata"] else {}
 
                 return RoleProfile.from_dict(data)
-            except Exception as e:
+            except (json.JSONDecodeError, ValueError, KeyError) as e:
                 logger.error(f"Failed to parse role data for {role_id}: {e}")
                 return None
 
@@ -381,7 +381,7 @@ class RoleStorage:
                     data["state"] = json.loads(data["state"])
                     data["metadata"] = json.loads(data["metadata"]) if data["metadata"] else {}
                     results.append(RoleProfile.from_dict(data))
-                except Exception:
+                except (json.JSONDecodeError, ValueError, KeyError):
                     continue
 
             return results

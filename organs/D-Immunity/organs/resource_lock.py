@@ -114,8 +114,8 @@ class ResourceLockRegistry(BaseMembrane):
 
                     conn.commit()
                     return True
-                except Exception:
-                    _log.info("⚠️ [ResourceLock] Acquisition error: {e}")
+                except sqlite3.Error as e:
+                    _log.warning("ResourceLock acquisition error for %s: %s", uri, e)
                     return False
 
     async def release(self, uri: str, agent_id: str) -> bool:
@@ -139,8 +139,8 @@ class ResourceLockRegistry(BaseMembrane):
                         conn.commit()
                         return True
                     return False
-                except Exception:
-                    _log.info("⚠️ [ResourceLock] Release error: {e}")
+                except sqlite3.Error as e:
+                    _log.warning("ResourceLock release error for %s: %s", uri, e)
                     return False
 
     def get_lock(self, uri: str) -> dict[str, Any] | None:
@@ -152,8 +152,8 @@ class ResourceLockRegistry(BaseMembrane):
                 row = cursor.fetchone()
                 if row and row["expires_at"] > now:
                     return dict(row)
-        except Exception:
-            pass
+        except sqlite3.Error as e:
+            _log.debug("ResourceLock get_lock failed for %s: %s", uri, e)
         return None
 
     def validate_internal_state(self) -> bool:
@@ -162,5 +162,5 @@ class ResourceLockRegistry(BaseMembrane):
             with self._get_connection() as conn:
                 conn.execute("SELECT 1 FROM resource_locks LIMIT 1")
             return True
-        except Exception:
+        except sqlite3.Error:
             return False

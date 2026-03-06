@@ -584,7 +584,7 @@ class QueryCache(BaseMembrane):
         try:
             stats = self.get_stats()
             return stats is not None
-        except Exception:
+        except (TypeError, ValueError, AttributeError, RuntimeError):
             return False
 
     def generate_cache_key(

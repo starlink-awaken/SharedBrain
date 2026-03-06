@@ -85,7 +85,8 @@ class ArterialOrchestrator(BaseMembrane):
         try:
             from semantic_orchestrator import SemanticOrchestrator
             self._semantic_orchestrator = SemanticOrchestrator()
-        except Exception:
+        except (TypeError, ValueError, AttributeError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             pass
 
         # 初始化 Arena 引擎 (Phase 4 Task 1)
@@ -96,7 +97,7 @@ class ArterialOrchestrator(BaseMembrane):
                 sys.path.insert(0, arena_path)
             from arena_engine import ArenaEngine
             self._arena = ArenaEngine(agent_id="Orchestrator-Master")
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
             logger.warning(f"⚠️ [Orchestrator] ArenaEngine 初始化失败: {e}")
 
         # 注入 AutonomousEvolver — 用于知识固化 (Phase 4 Task 2)
@@ -107,7 +108,7 @@ class ArterialOrchestrator(BaseMembrane):
                 sys.path.insert(0, genesis_path)
             from autonomous_evolver import Evolver
             self._evolver = Evolver
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
             logger.warning(f"⚠️ [Orchestrator] AutonomousEvolver 注入失败: {e}")
 
     def _ensure_schema(self) -> None:
@@ -149,7 +150,7 @@ class ArterialOrchestrator(BaseMembrane):
             else:
                 logger.error(f"❌ [Orchestrator] Rollback failed: {result.get('message')}")
                 return False
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
             logger.error(f"⚠️ [Orchestrator] Error during rollback: {e}")
             return False
 
@@ -177,7 +178,7 @@ class ArterialOrchestrator(BaseMembrane):
                 if master:
                     logger.info(f"🎭 [Orchestrator] Recruited Symphony Master: {master.worker_id} for {vision_id}")
                     return master.worker_id
-            except Exception as e:
+            except (TypeError, ValueError, AttributeError) as e:
                 logger.error(f"⚠️ [Orchestrator] Failed to recruit Master: {e}")
 
         # Fallback to local system proxy
@@ -213,7 +214,7 @@ class ArterialOrchestrator(BaseMembrane):
             else:
                 logger.warning(f"❌ [Orchestrator] Master {self._master_worker} rejected {phase_name}: {result.get('reason')}")
                 return False
-        except Exception as e:
+        except (asyncio.TimeoutError, asyncio.CancelledError) as e:
             logger.error(f"⚠️ [Orchestrator] Error during Master approval: {e}")
             return True # Fallback to true to avoid deadlocks in this prototype
 
@@ -271,7 +272,7 @@ class ArterialOrchestrator(BaseMembrane):
                 if self._master_worker:
                     delta = 0.1 if review_report.get("verdict") == "PASSED" else -0.05
                     Ledger.adjust_worker_leverage(self._master_worker, delta)
-            except Exception as e:
+            except (TypeError, ValueError, AttributeError) as e:
                 logger.warning(f"⚠️ [Orchestrator] 经济杠杆调整失败: {e}")
 
             # 将审议结果存入黑板 (D-Memory)
@@ -282,7 +283,7 @@ class ArterialOrchestrator(BaseMembrane):
                 import json
                 memory.write(key=uri_report, value=json.dumps(review_report), sacred=True)
                 _log.info("📝 [Orchestrator] Final Review report persisted to: {uri_report}")
-            except Exception:
+            except (json.JSONDecodeError, OSError):
                 _log.info("⚠️ [Orchestrator] Failed to persist review report: {e}")
 
         _log.info("🏁 [Orchestrator] Symphony Protocol completed for Vision: {vision_id}")
@@ -326,7 +327,7 @@ class ArterialOrchestrator(BaseMembrane):
             memory = HoloMemory()
             memory.write(key=uri, value=scaffold_json, sacred=True)
             memory.consolidate(uri)
-        except Exception:
+        except OSError:
             _log.info("⚠️ [Orchestrator] Failed to write scaffold to HoloMemory: {e}")
 
         await asyncio.sleep(0.1)
@@ -374,7 +375,7 @@ class ArterialOrchestrator(BaseMembrane):
                 if tasks:
                     logger.info(f"[Orchestrator] SemanticOrchestrator decomposed {len(tasks)} tasks for vision {vision_id}")
                     return tasks
-            except Exception as exc:
+            except sqlite3.Error as exc:
                 logger.warning(f"[Orchestrator] SemanticOrchestrator failed, falling back: {exc}")
         # Original legacy decompose logic follows...
         # [PATCH-01] True Semantic Vision Parser (keyword-semantic matcher)
@@ -441,7 +442,7 @@ class ArterialOrchestrator(BaseMembrane):
 
             req = TaskRequest(task_id=task_id, required_capabilities=[capability], priority=5)
             return self._registry.find_best_agent(req)
-        except Exception:
+        except sqlite3.Error:
             _log.info("Error resolving target: {e}")
             return None
 

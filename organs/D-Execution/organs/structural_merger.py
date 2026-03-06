@@ -79,7 +79,8 @@ class StructuralMerger:
                     dst.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(src, dst)
                     results["merged"].append(rel_path_str)
-                except Exception as e:
+                except OSError as e:
+                    _log.error("%s: %s", type(e).__name__, e)
                     results["conflicts"].append({"path": rel_path_str, "error": str(e)})
 
         return {"status": "success", "data": results}
@@ -118,7 +119,8 @@ class StructuralMerger:
 
             merged_code = ast.unparse(base_tree)
             return {"success": True, "content": merged_code}
-        except Exception as e:
+        except (TypeError, ValueError, AttributeError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
             return {"success": False, "reason": f"AST Merge Error: {str(e)}"}
 
     def _node_id(self, node: ast.AST) -> str:

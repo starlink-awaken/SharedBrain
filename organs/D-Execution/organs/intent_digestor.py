@@ -99,7 +99,7 @@ class IntentDigestor(BaseMembrane):
             """
             )
             conn.commit()
-        except Exception:
+        except sqlite3.Error:
             _log.info("⚠️ [Digestor] Failed to init ledger: {e}")
         finally:
             conn.close()
@@ -176,7 +176,7 @@ class IntentDigestor(BaseMembrane):
                     return []
                 elif level == "WARNING":
                     _log.info("⚠️ [Digestor] 能量风险预警 (WARNING): {reason}")
-            except Exception:
+            except (TypeError, ValueError, AttributeError):
                 _log.info("⚠️ [Digestor] 能量审计跳过 (接驳异常): {e}")
 
         # 2.2 能量再分配 (Phase 3 Evolution)
@@ -271,7 +271,7 @@ class IntentDigestor(BaseMembrane):
 
             return particles
 
-        except Exception:
+        except (TypeError, ValueError, AttributeError):
             _log.info("⚠️ [Digestor] 响应解析失败: {e}. 响应内容: {response.get('content')[:100]}...")
             return self._static_decomposition(root)
 
@@ -464,7 +464,8 @@ class IntentDigestor(BaseMembrane):
             conn.execute("SELECT 1 FROM metabolic_particles LIMIT 1")
             conn.close()
             return True
-        except Exception:
+        except sqlite3.Error as e:
+            _log.error("%s: %s", type(e).__name__, e)
             return False
 
 

@@ -209,7 +209,7 @@ def _extract_file_worker(
 
     try:
         _init_worker()
-    except Exception as e:
+    except (OSError, ImportError, TypeError, ValueError) as e:
         return file_path, [], [], f"InitError: {e}"
 
         # Import using the nks package (paths should be set up by _init_worker)
@@ -274,7 +274,7 @@ def _extract_file_worker(
 
         return file_path, entities_dicts, relations_dicts, None
 
-    except Exception as e:
+    except (OSError, TypeError, ValueError, RuntimeError) as e:
         error_msg = f"{type(e).__name__}: {str(e)}"
         return file_path, [], [], error_msg
 
@@ -446,7 +446,7 @@ class ParallelExtractor(BaseMembrane):
                         result.successful += 1
                         self._files_processed += 1
 
-                except Exception as e:
+                except (OSError, TypeError, ValueError, RuntimeError) as e:
                     error_msg = f"{type(e).__name__}: {str(e)}"
                     result.failed.append((file_path, error_msg))
                     self._files_failed += 1
@@ -542,7 +542,7 @@ class ParallelExtractor(BaseMembrane):
 
             return entities, relations, None
 
-        except Exception as e:
+        except (OSError, TypeError, ValueError, RuntimeError) as e:
             error_msg = f"{type(e).__name__}: {str(e)}"
             return [], [], error_msg
 
@@ -575,5 +575,5 @@ class ParallelExtractor(BaseMembrane):
             with ProcessPoolExecutor(max_workers=1, initializer=_init_worker) as executor:
                 future = executor.submit(_ping_test_func)
                 return future.result(timeout=5)
-        except Exception:
+        except (OSError, TypeError, ValueError, RuntimeError):
             return False

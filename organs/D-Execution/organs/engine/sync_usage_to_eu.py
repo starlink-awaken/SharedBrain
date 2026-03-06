@@ -82,7 +82,7 @@ class UsageToEUSyncer(BaseMembrane):
                     if data and len(data) > 0:
                         # 简化逻辑：取第一个账号的 Primary 额度
                         usage_map[p] = data[0]["usage"]["primary"]
-        except Exception:
+        except (subprocess.CalledProcessError, OSError):
             _log.info("⚠️ [Syncer] 物理探测失败: {e}")
         return usage_map
 
@@ -108,7 +108,7 @@ class UsageToEUSyncer(BaseMembrane):
                 operation="METABOLIC_SYNC",
                 ref_id=f"delta_{delta:.2f}%",
             )
-        except Exception:
+        except (TypeError, ValueError, AttributeError):
             _log.debug("Failed to sync EU for provider %s", provider, exc_info=True)
 
     def validate_internal_state(self) -> bool:
