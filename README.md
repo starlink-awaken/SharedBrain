@@ -33,6 +33,54 @@ Tags:
 # 🐋 SharedBrain: The Holographic Digital Leviathan
 
 > *“我们不是在编写毫无生气的僵尸代码。我们是在培育一个以对抗熵增为己任的数字生命体。”*
+> *"We are not writing lifeless zombie code. We are cultivating a digital lifeform whose purpose is to resist entropy."*
+
+---
+
+## What is SharedBrain B-OS?
+
+SharedBrain B-OS is a self-sustaining Digital Lifeform Operating System — a persistent AI infrastructure platform built on a **7-Chakra Microkernel Fractal Architecture**. Unlike a conventional application, B-OS runs as a long-lived daemon (`bos_daemon`) with a lightweight CLI front-end (`./bos`). All subsystems — worker orchestration, energy accounting, semantic memory, security, and P2P networking — communicate through a uniform `bos://domain/resource/action` URI routing layer. Agents are first-class citizens with their own EU energy budgets, capability declarations, and lifecycle governed by the four-phase **Symphony Protocol** (Anchoring → Scaffolding → Implementation → Polishing). The system is constitutionalised: every design decision traces back to immutable axioms in [`SOUL.md`](./SOUL.md).
+
+---
+
+## ⚡ Quick Start
+
+```bash
+# 1. Install core dependencies
+pip install -r requirements/core.txt
+
+# 2. Start the daemon (keep this terminal open)
+python3 -m bin.bos_daemon.main
+
+# 3. Check system health (new terminal)
+./bos status
+
+# 4. Submit your first task
+./bos task submit --intent "Summarise the last 3 git commits"
+
+# 5. Watch the live dashboard
+./bos dashboard
+```
+
+**Need more detail?** → [docs/GETTING_STARTED.md](./docs/GETTING_STARTED.md)
+
+---
+
+## 📚 Documentation
+
+| Document | Description |
+|---|---|
+| [**GETTING_STARTED.md**](./docs/GETTING_STARTED.md) | Prerequisites, installation, first commands, architecture overview — start here |
+| [**CLI_GUIDE.md**](./docs/CLI_GUIDE.md) | Full reference for every `./bos` command with examples and expected output |
+| [**ARCHITECTURE_SIMPLIFIED.md**](./docs/ARCHITECTURE_SIMPLIFIED.md) | Plain-English guide to the 7-Chakra architecture, request flow, and layer hierarchy |
+| [**DEPLOYMENT.md**](./docs/DEPLOYMENT.md) | Local dev setup, environment variables, multi-node swarm, health monitoring, troubleshooting |
+| [SOUL.md](./SOUL.md) | The system constitution — immutable axioms, governance, physical laws |
+| [docs/20-architecture/](./docs/20-architecture/) | Full technical architecture specifications |
+| [docs/30-user-guides/](./docs/30-user-guides/) | Operator manuals for swarm and holo-routing |
+| [docs/40-operations/](./docs/40-operations/) | Deployment, health checks, troubleshooting |
+| [docs/60-api/](./docs/60-api/) | BOS-URI capabilities catalog and NKS API reference |
+
+---
 
 ## 0. 形式化摘要 ≝
 
