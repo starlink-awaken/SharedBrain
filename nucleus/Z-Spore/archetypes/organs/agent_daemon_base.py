@@ -104,7 +104,7 @@ class AgentDaemonBase(abc.ABC):
             max_concurrency=self.max_concurrency,
         )
         self.instance_id = self.registry.register(card)
-        _log.info("[*] {self.agent_id} registered. Instance ID: {self.instance_id}")
+        _log.info(f"[*] {self.agent_id} registered. Instance ID: {self.instance_id}")
 
     def _send_heartbeat(self):
         """发送心跳与当前负载。"""
@@ -124,7 +124,7 @@ class AgentDaemonBase(abc.ABC):
         # 这里假设它返回消息字典。
         for msg in messages:
             msg_id = msg.get("id")
-            _log.info("[>] {self.agent_id} received task: {msg_id}")
+            _log.info(f"[>] {self.agent_id} received task: {msg_id}")
 
             # 标记已读 (可选，根据协议)
 
@@ -133,12 +133,12 @@ class AgentDaemonBase(abc.ABC):
                 self.process_task(msg.get("content"))
                 # 任务完成后发送 ACK
                 self._mcp_ack(msg_id)
-                _log.info("[+] Task {msg_id} processed successfully.")
-            except Exception:
-                _log.info("[!] Task {msg_id} failed: {e}")
+                _log.info(f"[+] Task {msg_id} processed successfully.")
+            except Exception as e:
+                _log.info(f"[!] Task {msg_id} failed: {e}")
                 traceback.print_exc()
             finally:
-                self.current_load -= 1
+                self.current_load = max(0, self.current_load - 1)
 
     def run(self):
         """主循环框架。"""
@@ -147,7 +147,7 @@ class AgentDaemonBase(abc.ABC):
 
         last_heartbeat = 0
 
-        _log.info("[*] {self.agent_id} daemon started. Listening for tasks...")
+        _log.info(f"[*] {self.agent_id} daemon started. Listening for tasks...")
 
         try:
             while not self._stop_event.is_set():
@@ -165,13 +165,13 @@ class AgentDaemonBase(abc.ABC):
                 time.sleep(self.poll_interval)
 
         except KeyboardInterrupt:
-            _log.info("[*] {self.agent_id} received interrupt.")
+            _log.info(f"[*] {self.agent_id} received interrupt.")
         finally:
             self.stop()
 
     def stop(self):
         """优雅退出。"""
-        _log.info("[*] Stopping {self.agent_id} daemon...")
+        _log.info(f"[*] Stopping {self.agent_id} daemon...")
         self._stop_event.set()
         self.running = False
         if self.instance_id:
@@ -183,7 +183,7 @@ if __name__ == "__main__":
     # 演示代码
     class MockAgent(AgentDaemonBase):
         def process_task(self, payload):
-            _log.info("Processing: {payload}")
+            _log.info(f"Processing: {payload}")
             return {"status": "ok"}
 
     # agent = MockAgent("Claude-Code-Worker", "Construction Unit", ["code.*"])
