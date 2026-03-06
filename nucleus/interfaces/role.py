@@ -17,6 +17,19 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
+
+@dataclass
+class Permission:
+    """A discrete permission granted to a role."""
+
+    name: str
+    resource: str = "*"
+    actions: list[str] = field(default_factory=lambda: ["read"])
+
+    def __str__(self) -> str:
+        return f"{self.name}:{self.resource}:{','.join(self.actions)}"
+
+
 class IRole(ABC):
     """Interface for Roles (Soul)"""
 
@@ -28,6 +41,11 @@ class IRole(ABC):
     @property
     @abstractmethod
     def permissions(self) -> Any:
+        pass
+
+    @abstractmethod
+    def get_permissions(self) -> list[Permission]:
+        """Return structured permissions for this role."""
         pass
 
 

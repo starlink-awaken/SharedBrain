@@ -9,14 +9,13 @@ Summary: "SharedBrain B-OS Universal Synapse Architecture Interfaces"
 ---
 """
 
-import logging
+import hashlib
+import json
 import time
 import uuid
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any
-
-_log = logging.getLogger(__name__)
 
 
 @dataclass
@@ -52,6 +51,14 @@ class MessageEnvelope:
     context_hash: str = ""
     eu_budget: float = 0.0
     ttl: int = 0
+
+    def __post_init__(self) -> None:
+        if self.eu_budget < 0:
+            raise ValueError(f"eu_budget must be >= 0, got {self.eu_budget}")
+        if not self.context_hash:
+            self.context_hash = hashlib.sha256(
+                json.dumps(self.payload, sort_keys=True, default=str).encode()
+            ).hexdigest()[:16]
 
 
 class ISynapseWorker(ABC):
