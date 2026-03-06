@@ -29,8 +29,12 @@ warnings.warn(
     stacklevel=2
 )
 
-# Re-export everything from new location
-from nucleus.interfaces.microkernel import storage as provider  # noqa: F401
-from nucleus.interfaces.microkernel.storage import *  # noqa: F401, F403
+# Re-export everything from canonical location
+from nucleus.interfaces import storage as provider  # noqa: F401
+from nucleus.interfaces.storage import IBlobProvider, IRelationalProvider  # noqa: F401
+
+# IStorageProvider and IKVProvider are aliases kept for backward-compat callers
+IStorageProvider = IBlobProvider
+IKVProvider = IRelationalProvider
 
 __all__ = ["IStorageProvider", "IRelationalProvider", "IKVProvider", "IBlobProvider", "provider"]

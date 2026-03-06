@@ -41,6 +41,8 @@ import asyncio
 import concurrent.futures
 import functools
 import logging
+import math
+import threading
 from collections.abc import Callable, Coroutine
 from typing import Any, TypeVar
 
@@ -55,6 +57,9 @@ _DEFAULT_EXECUTOR = concurrent.futures.ThreadPoolExecutor(
     max_workers=8,
     thread_name_prefix="bos-async-bridge",
 )
+
+# Thread-local flag used to detect nested run_sync() calls on the same thread.
+_run_sync_state = threading.local()
 
 
 def run_sync(coro: Coroutine[Any, Any, T]) -> T:
