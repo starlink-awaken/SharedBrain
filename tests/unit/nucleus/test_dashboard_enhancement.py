@@ -21,12 +21,16 @@ def test_dashboard_render_contains_soul_and_symphony(tmp_path):
             'INSERT INTO sessions (session_id, soul_data) VALUES (\'sess_001\', \'{"identity": {"role_id": "Architect"}}\')'
         )
 
+    import logging
+
     # Mock rendering output
     dash = LeviathanDashboard(root_dir=str(root))
 
-    with patch("sys.stdout", new=StringIO()) as fake_out:
+    with patch('nucleus.Z_Microkernel.organs.leviathan_dashboard._log.info') as mock_log:
         dash.render()
-        output = fake_out.getvalue()
+
+        # Join all call args
+        output = "\n".join([args[0][0] for args in mock_log.call_args_list])
 
         # Verify new sections are present
         assert "[活跃灵魂 (Active Soul Sessions)]" in output

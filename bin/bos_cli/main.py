@@ -38,6 +38,34 @@ def handle_status(args):
         print_error(str(e))
         print_info("Hint: Run `python3 bin/bos_daemon/main.py` in another terminal.")
 
+def handle_possess(args):
+    """载入 soul 文件并在守护进程中创建会话。"""
+    try:
+        with open(args.soul_path, "r") as f:
+            soul_data = yaml.safe_load(f)
+    except Exception as e:
+        print_error(f"无法读取 soul 文件: {e}")
+        return
+
+    try:
+        result = make_request("/bos/session/create", method="POST", payload={"soul_data": soul_data})
+        if result.get("status") == "success":
+            session_id = result.get("session_id")
+            role_id = soul_data.get("identity", {}).get("role_id", "unknown")
+
+            # 保存本地会话上下文
+            with open(SESSION_FILE, "w") as f:
+                json.dump({"session_id": session_id, "role_id": role_id}, f)
+
+            print_success(f"🎭 [Possession] 成功附身角色: {role_id}")
+            print_info(f"🔑 会话 ID: {session_id}")
+        else:
+            print_error(f"Daemon 错误: {result.get('message')}")
+    except DaemonConnectionError as e:
+        print_error(str(e))
+    except Exception as e:
+        print_error(f"操作失败: {e}")
+
 def handle_call(args):
     try:
         payload = json.loads(args.payload) if args.payload else {}
@@ -349,6 +377,10 @@ def main():
     # status
     subparsers.add_parser("status", help="Get holistic B-OS health status")
 
+    # possess
+    possess_parser = subparsers.add_parser("possess", help="Possess a role by loading a soul file")
+    possess_parser.add_argument("soul_path", help="Path to the soul.yaml file")
+
     # call
     call_parser = subparsers.add_parser("call", help="Make a direct call to a BOS URI")
     call_parser.add_argument("uri", help="The URI to call (e.g., bos://economy/ledger/balance)")
@@ -391,6 +423,8 @@ def main():
 
     if args.command == "status":
         handle_status(args)
+    elif args.command == "possess":
+        handle_possess(args)
     elif args.command == "call":
         handle_call(args)
     elif args.command == "task":

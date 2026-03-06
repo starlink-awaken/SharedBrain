@@ -21,10 +21,6 @@ Layer: L4
 
 _log = logging.getLogger(__name__)
 
-class LeviathanDashboard:
-    def __init__(self, root_dir=None):
-
-
 
 class LeviathanDashboard:
     def __init__(self, root_dir=None):
@@ -45,7 +41,7 @@ class LeviathanDashboard:
         self._show_agents()
         self._show_llm_pools()
         _log.info("\n" + "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-        _log.info("心跳时间: {time.ctime()} | 系统健康度: 100%")
+        _log.info(f"心跳时间: {time.ctime()} | 系统健康度: 100%")
 
     def _show_economy(self):
         _log.info("\n[能量代谢 (Metabolic Economy)]")
@@ -56,7 +52,7 @@ class LeviathanDashboard:
             conn = sqlite3.connect(self.economy_db)
             res = conn.execute("SELECT balance FROM wallets WHERE agent_id='SYSTEM'").fetchone()
             if res:
-                _log.info("  🔋 当前余额: {res[0]:,.2f} EU")
+                _log.info(f"  🔋 当前余额: {res[0]:,.2f} EU")
             conn.close()
         except Exception:
             _log.info("  🔋 余额数据不可用")
@@ -75,7 +71,7 @@ class LeviathanDashboard:
             for r in rows:
                 soul = json.loads(r[1])
                 role_id = soul.get("identity", {}).get("role_id", "unknown")
-                _log.info("  ✨ {role_id:<18} | 会话: {r[0][:8]}... | 更新: {r[2]}")
+                _log.info(f"  ✨ {role_id:<18} | 会话: {r[0][:8]}... | 更新: {r[2]}")
             conn.close()
         except Exception:
             _log.info("  (读取会话失败)")
