@@ -1,5 +1,4 @@
 # test_traceability.py
-import importlib.util
 import os
 import sys
 import unittest
@@ -11,43 +10,19 @@ import pytest
 ROOT = Path(__file__).parent.parent.parent  # From tests/unit/ -> tests/ -> project root
 os.environ["BOS_ROOT"] = str(ROOT)
 
-# Setup paths and load modules directly
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-# Load bos_uri
-bos_uri_path = ROOT / "nucleus/interfaces/bos_uri.py"
-spec = importlib.util.spec_from_file_location("bos_uri", str(bos_uri_path))
-bos_uri = importlib.util.module_from_spec(spec)
-sys.modules["bos_uri"] = bos_uri
-spec.loader.exec_module(bos_uri)
-BOSUri = bos_uri.BOSUri
+from nucleus.interfaces.bos_uri import BOSUri
+from nucleus.Z_Microkernel.engine.trace_provider import Tracer
 
-# Load trace_provider
-trace_provider_path = ROOT / "nucleus/Z-Microkernel/engine/trace_provider.py"
-spec = importlib.util.spec_from_file_location("trace_provider", str(trace_provider_path))
-trace_provider = importlib.util.module_from_spec(spec)
-sys.modules["trace_provider"] = trace_provider
-spec.loader.exec_module(trace_provider)
-Tracer = trace_provider.Tracer
-
-# Load execution_coordinator
 try:
-    coordinator_path = ROOT / "organs/D-Execution/organs/execution_coordinator.py"
-    spec = importlib.util.spec_from_file_location("execution_coordinator", str(coordinator_path))
-    coordinator = importlib.util.module_from_spec(spec)
-    sys.modules["execution_coordinator"] = coordinator
-    spec.loader.exec_module(coordinator)
-    Coordinator = coordinator.Coordinator
+    from organs.D_Execution.organs.execution_coordinator import Coordinator
 except (ImportError, AttributeError):
     try:
-        coordinator_path = ROOT / "organs/D-Execution/organs/coordinator.py"
-        spec = importlib.util.spec_from_file_location("coordinator", str(coordinator_path))
-        coordinator = importlib.util.module_from_spec(spec)
-        sys.modules["coordinator"] = coordinator
-        spec.loader.exec_module(coordinator)
-        Coordinator = coordinator.Coordinator
-    except Exception:
+        from organs.D_Execution.organs.coordinator import Coordinator
+    except ImportError:
         pytest.skip("Cannot load execution coordinator")
-
 
 class TestNeuralTraceability(unittest.IsolatedAsyncioTestCase):
     """全链路神经追踪测试"""
@@ -69,16 +44,30 @@ class TestNeuralTraceability(unittest.IsolatedAsyncioTestCase):
         root_span = root_uri.span_id
 
         # 2. 执行调用，触发 Tracer
-        await Coordinator.call(str(root_uri))
+        res1 = await Coordinator.call(str(root_uri))
+        print(f"DEBUG: Call 1 Result: {res1}")
 
-        # 3. 模拟子请求（比如由执行器发起的经济系统查询）
+        # 3. 模拟子请求
         child_uri = root_uri.spawn_child("economy", "ledger", "consume")
         self.assertEqual(child_uri.trace_id, trace_id)
         self.assertNotEqual(child_uri.span_id, root_span)
 
         # 注入 parent_span_id
         params = {"amount": 0.5, "reason": "test_trace", "_parent_span_id": root_span}
-        await Coordinator.call(str(child_uri), params)
+        res2 = await Coordinator.call(str(child_uri), params)
+        print(f"DEBUG: Call 2 Result: {res2}")
+
+        # 强制刷入异步数据库队列
+        print(f"DEBUG: Flushing DB Queue at {Tracer.db_path}")
+        from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+        queue = PersistenceProvider.get_async_queue(Tracer.db_path)
+        queue.shutdown()
+
+        # 验证数据库文件大小
+        if os.path.exists(Tracer.db_path):
+            print(f"DEBUG: DB File Size: {os.path.getsize(Tracer.db_path)} bytes")
+        else:
+            print("DEBUG: DB File does not exist!")
 
         # 4. 验证数据库中是否落盘
         import sqlite3

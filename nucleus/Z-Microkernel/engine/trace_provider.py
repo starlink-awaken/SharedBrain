@@ -71,6 +71,7 @@ class TraceProvider:
         metadata: dict | None = None,
     ):
         """记录一个调用跨度"""
+        print(f"DEBUG Tracer: {self.mode}, {self.db_path}")
         if self.mode == "memory":
             record = {
                 "trace_id": trace_id,

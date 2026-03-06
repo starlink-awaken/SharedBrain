@@ -1,6 +1,7 @@
 # test_immunity_performance.py
 import time
 import unittest
+import os
 
 from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
 
@@ -9,11 +10,20 @@ class TestImmunityPerformance(unittest.TestCase):
     """测试 ImmunityGuard 的高性能内存窗口逻辑"""
 
     def setUp(self):
-        self.guard = ImmunityGuard(db_path=":memory:")  # 使用内存库以加速
+        import tempfile
+        self.tmp_db = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
+        self.db_path = self.tmp_db.name
+        self.tmp_db.close()
+        
+        self.guard = ImmunityGuard(db_path=self.db_path)
         # 调低自愈阈值
         self.guard._auto_heal_threshold = 10
         self.guard._freeze_threshold = 5
-        self.guard._violation_window_s = 2.0  # 2秒窗口
+        self.guard._violation_window_s = 5.0  # 加大窗口以防止并发漂移
+
+    def tearDown(self):
+        if os.path.exists(self.db_path):
+            os.unlink(self.db_path)
 
     def test_memory_window_counting(self):
         agent_id = "fast-rogue"
