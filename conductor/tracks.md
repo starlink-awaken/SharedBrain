@@ -30,11 +30,6 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [x] **Track: 深度项目治理与蜂群演进 (Deep Governance & Swarm Evolution)**
-*Link: [./tracks/deep_governance_20260305/](./tracks/deep_governance_20260305/)*
-
----
-
 - [x] **Track: 跨机突触联动 (Cross-Node Synapse Link)**
 *Link: [./tracks/cross_node_synapse_link_20260305/](./tracks/cross_node_synapse_link_20260305/)*
 
