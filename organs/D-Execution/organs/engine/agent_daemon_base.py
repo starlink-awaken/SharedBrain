@@ -43,6 +43,7 @@ __all__ = ['AgentDaemonBase']
 # ---------------------------------------------------------------------------
 # Module-level sys.path guard — prevents duplicate path pollution on repeated
 # instantiation (Article VIII: Anti-Abstraction Gate).
+# Uses module-level bool; safe for single-import scenarios (CPython GIL ensures atomic bool read/write)
 # ---------------------------------------------------------------------------
 _BOS_PATHS_ADDED: bool = False
 
@@ -404,22 +405,35 @@ class AgentDaemonBase(ISynapseWorker):
         except OSError as e:
             _log.error("Sandbox filesystem error — %s: %s", type(e).__name__, e)
             if diff is not None and hasattr(diff, "staging_id"):
-                manager.cleanup_staging(diff.staging_id)
+                self._cleanup_sandbox(diff.staging_id)
             raise
         except RuntimeError:
             # Audit failure — already logged at the raise site above
             if diff is not None and hasattr(diff, "staging_id"):
-                manager.cleanup_staging(diff.staging_id)
+                self._cleanup_sandbox(diff.staging_id)
             raise
         except Exception as e:
             _log.error("Unexpected sandbox execution error — %s: %s", type(e).__name__, e)
             traceback.print_exc()
             if diff is not None and hasattr(diff, "staging_id"):
-                manager.cleanup_staging(diff.staging_id)
+                self._cleanup_sandbox(diff.staging_id)
             raise
         finally:
             if sandbox is not None:
                 sandbox.cleanup()
+
+    def _cleanup_sandbox(self, sandbox_dir: str) -> None:
+        """Clean up a sandbox staging directory.
+
+        Delegates to the WorkspaceManager's cleanup_staging method.  Extracted
+        from ``_execute_task_in_sandbox`` to eliminate three identical guard
+        patterns across the OSError / RuntimeError / Exception except blocks.
+
+        Args:
+            sandbox_dir: The staging ID (directory path) returned by the sandbox diff.
+        """
+        manager = self._get_workspace_manager()
+        manager.cleanup_staging(sandbox_dir)
 
     def _poll_mcp(self) -> None:
         """Poll the MCP bridge for incoming message envelopes and dispatch each to sandbox execution.
@@ -603,12 +617,9 @@ class AgentDaemonBase(ISynapseWorker):
                 _candidate = payload.get("task_id") or payload.get("TaskID")
                 if _candidate:
                     candidate = str(_candidate).strip()
-                    if re.match(r'^[a-f0-9\-]{36}$|^VIS-\d+$|^TASK-\d+$', candidate):
-                        real_task_id = candidate
-                    else:
-                        _log.warning(
-                            "[AgentDaemon] Suspicious TaskID format in payload: %r", candidate
-                        )
+                    validated = self._validate_task_id(candidate)
+                    if validated:
+                        real_task_id = validated
                 elif "TaskID:" in payload.get("content", ""):
                     # 2. Bounded scan: extract a single whitespace-delimited token
                     #    after "TaskID:" — avoids open-ended regex on user content
@@ -617,14 +628,10 @@ class AgentDaemonBase(ISynapseWorker):
                     if idx != -1:
                         tail = content[idx + 7:].lstrip()
                         candidate = tail.split()[0] if tail.split() else ""
-                        if candidate and re.match(
-                            r'^[a-f0-9\-]{36}$|^VIS-\d+$|^TASK-\d+$', candidate
-                        ):
-                            real_task_id = candidate
-                        elif candidate:
-                            _log.warning(
-                                "[AgentDaemon] Suspicious TaskID format in payload: %r", candidate
-                            )
+                        if candidate:
+                            validated = self._validate_task_id(candidate)
+                            if validated:
+                                real_task_id = validated
 
             db_path = os.path.join(self.root, "organs/D-Execution/data/tasks.db")
             if not os.path.exists(db_path):
@@ -651,6 +658,25 @@ class AgentDaemonBase(ISynapseWorker):
             _log.info("📊 [Arterial] 任务状态已上链: %s -> %s", real_task_id, status)
         except sqlite3.Error as e:
             _log.info("⚠️ [Arterial] 反馈失败: %s", e)
+
+    def _validate_task_id(self, task_id: str) -> str:
+        """Validate a task ID candidate against known formats and return it if valid.
+
+        Applies a pre-compiled regex only to the pre-extracted candidate token,
+        never to arbitrary-length user content (prevents ReDoS).  Logs a warning
+        and returns an empty string when the candidate does not match any known
+        format.
+
+        Args:
+            task_id: Pre-extracted candidate string (already stripped/split by caller).
+
+        Returns:
+            The validated ``task_id`` unchanged, or ``""`` on validation failure.
+        """
+        if re.match(r'^[a-f0-9\-]{36}$|^VIS-\d+$|^TASK-\d+$', task_id):
+            return task_id
+        _log.warning("[AgentDaemon] Suspicious TaskID format in payload: %r", task_id)
+        return ""
 
     def _get_workspace_manager(self):
         """Return the shared WorkspaceManager instance, creating it lazily on first call.
@@ -743,6 +769,13 @@ class AgentDaemonBase(ISynapseWorker):
         logged (``[PostAudit] failed for task <id>: <type>``), and execution
         continues normally.  The task result and EU deduction are **not**
         rolled back; the audit is informational only.
+
+        **MCP bridge restart recovery** — when ``self._mcp_bridge_available``
+        is ``False`` (bridge unavailable at init time), the daemon continues
+        operating with no-op stubs.  On each polling cycle ``_poll_mcp()``
+        returns an empty list; the daemon will re-attempt MCP initialisation
+        on the next instantiation.  Running daemons do **not** auto-reconnect
+        mid-lifecycle — restart the daemon process to restore bridge connectivity.
 
         Raises:
             ImportError: If ``capability_registry`` module is not importable

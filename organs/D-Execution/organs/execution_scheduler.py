@@ -93,10 +93,21 @@ class QueueFullError(Exception):
 
 
 class ExecutionScheduler(BaseMembrane):
-    """管理系统内所有异步子任务与 Agent 执行状态的调度核心"""
+    """管理系统内所有异步子任务与 Agent 执行状态的调度核心
+
+    TaskStatus State Machine::
+
+        # TaskStatus State Machine:
+        # QUEUED ──submit──► RUNNING ──complete──► COMPLETED
+        #                        │
+        #                        ├──fail──► FAILED
+        #                        ├──suspend──► SUSPENDED ──resume──► RUNNING
+        #                        └──cancel──► CANCELLED
+    """
 
     MAX_QUEUE_SIZE = 1000
     MAX_RUNNING_TASKS = 50
+    _MAX_RETRIES: int = 3
 
     def __init__(self, db_path: str = None, sandbox_root: str = None):
         super().__init__(metadata_path="D-Execution/organs/execution_scheduler.py")
@@ -204,6 +215,10 @@ class ExecutionScheduler(BaseMembrane):
                 count = count_row[0] if count_row else 0
                 if count >= self.MAX_QUEUE_SIZE:
                     if priority < 4:
+                        _log.warning(
+                            "Task queue is full (%d/%d); rejecting task for agent_id=%s priority=%s",
+                            count, self.MAX_QUEUE_SIZE, agent_id, priority,
+                        )
                         raise QueueFullError("The QUEUED tasks limit has been reached.")
 
                 task_id = f"TASK-{uuid.uuid4().hex[:8].upper()}"
@@ -287,18 +302,17 @@ class ExecutionScheduler(BaseMembrane):
 
     def retry_task(self, task_id: str) -> str:
         """重试失败的任务。"""
-        MAX_RETRIES = 3
         with self._state_lock:
             with self._get_connection() as conn:
                 row = conn.execute("SELECT * FROM tasks WHERE task_id = ?", (task_id,)).fetchone()
                 if not row or row["status"] != "FAILED":
                     return task_id
                 current_retry_count = row["retry_count"] if row["retry_count"] is not None else 0
-                if current_retry_count >= MAX_RETRIES:
+                if current_retry_count >= self._MAX_RETRIES:
                     self.update_task_status(
                         task_id,
                         "FAILED",
-                        error_msg=f"Max retries ({MAX_RETRIES}) exceeded",
+                        error_msg=f"Max retries ({self._MAX_RETRIES}) exceeded",
                     )
                     return task_id
                 now = time.time()
@@ -350,7 +364,7 @@ class ExecutionScheduler(BaseMembrane):
         if not os.path.exists(path):
             return False
         if archive:
-            # TODO: Future archive integration
+            # Archive feature reserved for v2; current implementation deletes without archiving
             pass
         try:
             shutil.rmtree(path)
@@ -483,11 +497,12 @@ class ExecutionScheduler(BaseMembrane):
             - ``"suspended"`` — tasks that were explicitly paused.
             - ``"cancelled"`` — tasks that were cancelled before completion.
         """
-        with self._get_connection() as conn:
-            total = conn.execute("SELECT COUNT(*) FROM tasks").fetchone()[0]
-            rows = conn.execute(
-                "SELECT status, COUNT(*) as cnt FROM tasks GROUP BY status"
-            ).fetchall()
+        with self._queue_lock:
+            with self._get_connection() as conn:
+                total = conn.execute("SELECT COUNT(*) FROM tasks").fetchone()[0]
+                rows = conn.execute(
+                    "SELECT status, COUNT(*) as cnt FROM tasks GROUP BY status"
+                ).fetchall()
         stats: dict[str, Any] = {
             "total": total,
             "total_tasks": total,  # backward-compatible alias
