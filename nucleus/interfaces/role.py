@@ -10,6 +10,7 @@ Authority: AGENTS.md
 from __future__ import annotations
 
 import logging
+import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any
@@ -27,11 +28,15 @@ class Permission:
         name: Human-readable identifier for this permission (e.g. ``'read_data'``).
         resource: Target resource path or ``'*'`` to match any resource.
         actions: List of permitted operation names (e.g. ``['read', 'write']``).
+        expires_at: Optional UNIX timestamp (seconds since epoch) after which this
+            permission is no longer valid.  ``None`` means the permission never
+            expires.  Use ``time.time()`` to obtain the current timestamp.
     """
 
     name: str
     resource: str = "*"
     actions: list[str] = field(default_factory=lambda: ["read"])
+    expires_at: float | None = None
 
     def __str__(self) -> str:
         """Return a compact string representation of this permission.
@@ -84,12 +89,16 @@ class SoulSchema:
             ``__post_init__``.
         capabilities: List of capability identifiers this soul supports.
         version: Soul configuration schema version string (default ``'1.0.0'``).
+        schema_version: Integer schema revision used for future migrations
+            (default ``1``).  Increment when the serialised format changes in a
+            backwards-incompatible way.
     """
 
     identity: dict[str, str] = field(default_factory=dict)
     characteristics: dict[str, Any] = field(default_factory=dict)
     capabilities: list[str] = field(default_factory=list)
     version: str = "1.0.0"
+    schema_version: int = 1
 
     def __post_init__(self) -> None:
         """Ensure required characteristic keys are present with default values."""
@@ -135,8 +144,23 @@ class Role(IRole):
         # In a real implementation, this might link to a permission engine
         return self.soul.characteristics.get("constraints", [])
 
-    def get_permissions(self) -> list[Permission]:
-        """Return structured Permission objects derived from role constraints."""
+    def get_permissions(self, *, strict: bool = False) -> list[Permission]:
+        """Return structured Permission objects derived from role constraints.
+
+        Args:
+            strict: When ``True``, malformed permission dicts that raise
+                :class:`TypeError` or :class:`ValueError` are re-raised as
+                :class:`ValueError` (configuration error semantics).  When
+                ``False`` (default), such items are skipped with a warning
+                (format-compatibility semantics).
+
+        Returns:
+            list[Permission]: Parsed permissions; empty list when none exist.
+
+        Raises:
+            ValueError: If *strict* is ``True`` and a permission entry cannot
+                be parsed due to missing or invalid keys.
+        """
         raw = self.soul.characteristics.get("constraints", [])
         result: list[Permission] = []
         for item in raw:
@@ -150,6 +174,10 @@ class Role(IRole):
                 else:
                     _log.warning("Skipping malformed permission item: %r", item)
             except (TypeError, ValueError) as e:
+                if strict:
+                    raise ValueError(
+                        f"Invalid permission configuration {item!r}: {e}"
+                    ) from e
                 _log.warning("Failed to parse permission %r: %s", item, e)
         return result
 
@@ -157,36 +185,75 @@ class Role(IRole):
     def _matches_resource(pattern: str, resource: str) -> bool:
         """Determine whether *pattern* matches *resource*.
 
-        Supports exact matching and the single wildcard token ``'*'``,
-        which matches any resource string.
+        Supports the following matching modes:
+
+        - **Exact match**: ``pattern == resource``.
+        - **Full wildcard** ``'*'`` or ``'**'``: matches *any* resource string.
+        - **Single-segment wildcard** ``'prefix/*'``: matches any resource
+          whose prefix equals *prefix* and whose suffix contains no ``'/'``
+          (i.e. exactly one more path segment).
+        - **Multi-segment wildcard** ``'prefix/**'``: matches any resource
+          whose path starts with ``'prefix/'`` (any number of additional
+          segments).
 
         Args:
             pattern: The resource pattern stored in a :class:`Permission`;
-                either a literal resource path or ``'*'``.
+                either a literal path, ``'*'``, ``'**'``, or a path ending
+                with ``'/*'`` or ``'/**'``.
             resource: The concrete resource being requested.
 
         Returns:
-            bool: ``True`` if *pattern* equals *resource* or *pattern* is
-                ``'*'``; ``False`` otherwise.
+            bool: ``True`` if *pattern* matches *resource*; ``False``
+                otherwise, including when either argument is not a string.
         """
-        return pattern in ("*", resource)
+        if not isinstance(resource, str) or not isinstance(pattern, str):
+            return False
+        if pattern in ("*", "**"):
+            return True
+        if pattern == resource:
+            return True
+        # Multi-segment wildcard: "storage/**" matches "storage/blobs/file"
+        if pattern.endswith("/**"):
+            prefix = pattern[:-3]
+            return resource == prefix or resource.startswith(prefix + "/")
+        # Single-segment wildcard: "storage/*" matches "storage/blobs" but not "storage/blobs/x"
+        if pattern.endswith("/*"):
+            prefix = pattern[:-2]
+            if resource.startswith(prefix + "/"):
+                tail = resource[len(prefix) + 1 :]
+                return "/" not in tail
+        return False
 
     def has_permission(self, resource: str, action: str) -> bool:
         """Check whether this role has permission to perform *action* on *resource*.
 
         Iterates over :meth:`get_permissions` and returns ``True`` as soon as a
-        permission whose resource matches (exact or wildcard ``'*'``) and whose
-        ``actions`` list contains *action* is found.
+        non-expired permission whose resource matches and whose ``actions`` list
+        contains *action* is found.
+
+        **Wildcard semantics for** :attr:`Permission.resource`:
+
+        - ``"*"`` or ``"**"`` — matches *any* resource (full wildcard).
+        - ``"prefix/*"`` — matches exactly one additional path segment after
+          ``prefix/`` (e.g. ``"storage/*"`` matches ``"storage/blobs"`` but
+          **not** ``"storage/blobs/file"``).
+        - ``"prefix/**"`` — matches *any* number of additional segments after
+          ``prefix/`` (e.g. ``"storage/**"`` matches both ``"storage/blobs"``
+          and ``"storage/blobs/file"``).
+        - Exact string — matches only that literal resource path.
+
+        **Expiry**: A :class:`Permission` whose ``expires_at`` field is set and
+        whose expiry timestamp is in the past (``time.time() > expires_at``) is
+        silently skipped and never grants access.
 
         Args:
-            resource: Target resource path or name.  A permission with
-                ``resource='*'`` matches any value.
+            resource: Target resource path or name.
             action: Operation name to check, e.g. ``'read'``, ``'write'``,
                 ``'execute'``.
 
         Returns:
-            bool: ``True`` if a matching :class:`Permission` exists;
-                ``False`` otherwise.
+            bool: ``True`` if a matching, non-expired :class:`Permission`
+                exists; ``False`` otherwise.
 
         Raises:
             No exceptions — this method never raises.  If :meth:`get_permissions`
@@ -194,7 +261,10 @@ class Role(IRole):
                 logged and ``False`` is returned.
         """
         try:
+            now = time.time()
             for perm in self.get_permissions():
+                if perm.expires_at is not None and now > perm.expires_at:
+                    continue
                 if self._matches_resource(perm.resource, resource) and action in perm.actions:
                     return True
         except Exception as exc:  # pragma: no cover

@@ -28,6 +28,24 @@ import logging
 from abc import ABC, abstractmethod
 from typing import Any
 
+# Sub-package re-exports — these imports are intentionally placed before the
+# ABC class definitions to comply with PEP 8 / E402 import ordering.  No
+# circular-dependency risk exists: none of the sub-packages import from this
+# __init__ module.
+from .exceptions import BosError as BosError
+from .exceptions import EntityNotFoundError as EntityNotFoundError
+from .exceptions import TransactionFailedError as TransactionFailedError
+from .role import IRole as IRole
+from .role import Permission as Permission
+from .role import Role as Role
+from .role import SoulSchema as SoulSchema
+from .storage import IBlobProvider as IBlobProvider
+from .storage import IRelationalProvider as IRelationalProvider
+from .synapse import AgentCard as AgentCard
+from .synapse import ISynapseWorker as ISynapseWorker
+from .synapse import MessageEnvelope as MessageEnvelope
+from .synapse import Receipt as Receipt
+
 _log = logging.getLogger(__name__)
 
 
@@ -130,8 +148,17 @@ class IMemory(ABC):
         Args:
             query: Key, search string, or semantic query used to locate the
                 desired entry.  Interpretation is implementation-specific.
-            context: Optional hint dict to narrow the search (e.g.
-                ``{'namespace': 'session', 'top_k': 5}``).
+            context: Optional hint dict to narrow the search.  Recognised keys
+                (implementations MAY honour additional keys):
+
+                - ``'ttl'`` (``int``): Maximum age in seconds; entries older
+                  than this value should be excluded from results.
+                - ``'tags'`` (``list[str]``): Filter results to entries tagged
+                  with *all* listed values.
+                - ``'namespace'`` (``str``): Logical partition to search within
+                  (e.g. ``'session'``, ``'global'``).
+                - ``'top_k'`` (``int``): Return at most this many results for
+                  semantic / vector queries.
 
         Returns:
             dict | list | str | bytes | None: The stored value, or ``None``
@@ -142,19 +169,41 @@ class IMemory(ABC):
             Exception: Implementation-specific errors on storage failures.
         """
 
+    @abstractmethod
+    def delete(self, key: str, context: dict | None = None) -> bool:
+        """Remove the entry identified by *key* from the memory store.
+
+        Args:
+            key: The storage key previously used in :meth:`store`.
+            context: Optional metadata dict to scope the deletion (e.g.
+                ``{'namespace': 'session'}``).  Semantics are
+                implementation-defined; unrecognised keys MUST be ignored.
+
+        Returns:
+            bool: ``True`` if the entry existed and was removed; ``False``
+                if no entry with *key* was found (idempotent — does not
+                raise on missing keys).
+
+        Raises:
+            Exception: Implementation-specific errors on unrecoverable
+                storage failures (e.g. permission denied, I/O error).
+        """
+
 
 # ISecurity — permission-check contract for the B-OS immunity / access-control layer.
 class ISecurity(ABC):
     """Abstract interface for security and immunity checks in B-OS."""
 
     @abstractmethod
-    def check_permission(self, subject: Any, action: str, resource: str) -> bool:
+    def check_permission(self, subject: str | int, action: str, resource: str) -> bool:
         """Determine whether *subject* is allowed to perform *action* on *resource*.
 
         Args:
-            subject: The entity (user, role, organ, worker) requesting access.
-                May be a string identifier, a :class:`~nucleus.interfaces.Role`
-                instance, or any domain-specific principal object.
+            subject: The entity requesting access.  MUST be either a ``str``
+                identifier (e.g. role name, user ID string, organ name) or an
+                ``int`` numeric ID.  For richer principal objects use a
+                string-keyed identifier extracted from the object before
+                calling this method.
             action: The operation being requested (e.g. ``'read'``,
                 ``'write'``, ``'execute'``).
             resource: The target resource path or name (e.g.
@@ -168,26 +217,6 @@ class ISecurity(ABC):
                 errors rather than propagating them to callers.
         """
 
-
-# Role interfaces
-# Exceptions — EntityNotFoundError, TransactionFailedError
-from .exceptions import BosError as BosError  # noqa: E402
-from .exceptions import EntityNotFoundError as EntityNotFoundError  # noqa: E402
-from .exceptions import TransactionFailedError as TransactionFailedError  # noqa: E402
-from .role import IRole as IRole  # noqa: E402
-from .role import Permission as Permission  # noqa: E402
-from .role import Role as Role  # noqa: E402
-from .role import SoulSchema as SoulSchema  # noqa: E402
-
-# Storage interfaces — IBlobProvider, IRelationalProvider
-from .storage import IBlobProvider as IBlobProvider  # noqa: E402
-from .storage import IRelationalProvider as IRelationalProvider  # noqa: E402
-
-# Synapse interfaces — ISynapseWorker, AgentCard, MessageEnvelope, Receipt
-from .synapse import AgentCard as AgentCard  # noqa: E402
-from .synapse import ISynapseWorker as ISynapseWorker  # noqa: E402
-from .synapse import MessageEnvelope as MessageEnvelope  # noqa: E402
-from .synapse import Receipt as Receipt  # noqa: E402
 
 __all__ = [
     # Core ABC contracts
