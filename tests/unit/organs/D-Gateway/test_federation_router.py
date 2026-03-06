@@ -258,8 +258,26 @@ class TestSerialise:
         assert "_private" not in result
 
     def test_serialise_other_falls_back_to_str(self):
+        # Primitives are now wrapped as {"value": <original>} (typed, not stringified).
         result = FederationRouter._serialise(42)
-        assert result == {"payload": "42"}
+        assert result == {"value": 42}
+
+    def test_serialise_primitive_str(self):
+        assert FederationRouter._serialise("hello") == {"value": "hello"}
+
+    def test_serialise_unknown_type_raises(self):
+        import pytest
+
+        class _Opaque:
+            pass  # no __dict__-equivalent relevant here
+
+        # The _Opaque class *has* __dict__, so it will take the __dict__ branch.
+        # Use a truly opaque object via __slots__ to exercise the TypeError branch.
+        class _Slotted:
+            __slots__ = ()
+
+        with pytest.raises(TypeError, match="cannot serialise"):
+            FederationRouter._serialise(_Slotted())
 
 
 # ---------------------------------------------------------------------------

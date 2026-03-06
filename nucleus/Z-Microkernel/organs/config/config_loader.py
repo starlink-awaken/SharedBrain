@@ -33,6 +33,12 @@ Tags:
   - ValidationResult  (文件验证结果包装器)
   - ValidationError   (文件验证异常, ConfigValidationError 的别名)
   - FileConfigLoader  (原 ConfigLoader – 基于 YAML 文件)
+
+迁移说明 (v1 → v2):
+  v1 使用 FileConfigLoader(root_dir=...) 从 YAML 文件读取配置。
+  v2 引入 ConfigLoader 单例，优先从环境变量读取，其次使用注册的 schema 默认值。
+  迁移步骤：将 loader.get("KEY") 调用替换为 ConfigLoader.get_instance().get("KEY")，
+  并通过 register_schema() 或 BOS_CONFIG_SCHEMA 注册字段类型与默认值。
 """
 
 
@@ -155,10 +161,17 @@ class ConfigLoader:
         """
         Retrieve a configuration value.
 
-        Resolution order:
-        1. Environment variable (``os.environ``)
-        2. Schema default (if a schema was registered for *key*)
-        3. *default* argument
+        Priority chain::
+
+            env_var > explicit_override > schema_default > None
+
+        More precisely:
+
+        1. Environment variable (``os.environ``) — always wins.
+        2. Schema default (if a schema was registered for *key*) — used when
+           the env var is absent.
+        3. *default* argument (``explicit_override``) — final fallback.
+        4. ``None`` — returned when nothing else matches.
 
         Args:
             key:      Environment-variable name / config key.
@@ -254,13 +267,18 @@ class ConfigLoader:
 
     @staticmethod
     def _apply_cast(value: Any, cast: type | None) -> Any:
-        """Apply *cast* to *value*, handling ``bool`` specially."""
+        """Apply *cast* to *value*, handling ``bool`` specially.
+
+        Supported truthy strings for ``bool`` cast:
+            ``"true"``, ``"1"``, ``"yes"``, ``"on"`` (case-insensitive).
+        All other strings resolve to ``False``.
+        """
         if cast is None or value is None:
             return value
         if cast is bool:
             if isinstance(value, bool):
                 return value
-            return str(value).lower() in {"1", "true", "yes", "on"}
+            return str(value).lower() in ("true", "1", "yes", "on")
         try:
             return cast(value)
         except (ValueError, TypeError) as exc:
@@ -311,8 +329,11 @@ BOS_CONFIG_SCHEMA: list[ConfigSchema] = [
     ConfigSchema(
         key="BOS_CLUSTER_KEY",
         type=str,
-        default="DEFAULT_SECRET_KEY",
-        description="Shared secret used to authenticate intra-cluster requests.",
+        default="",  # MUST be overridden in production via BOS_CLUSTER_KEY env var.
+        description=(
+            "Shared secret used to authenticate intra-cluster requests. "
+            "MUST be overridden in production."
+        ),
         required=False,
     ),
     ConfigSchema(

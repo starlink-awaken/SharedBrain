@@ -231,24 +231,19 @@ class FederationRouter:
            (keys starting with ``_`` are excluded to avoid leaking private
            state like ``_lock`` or ``_cache``).
         2. Plain ``dict`` — returned unchanged.
-        3. Everything else — ``str()`` is attempted so primitives and
-           third-party objects get a best-effort representation.  If even
-           ``str()`` raises, a :class:`ValueError` is raised with context so
-           callers receive a structured error rather than a silent string dump.
+        3. Primitive scalars (``str``, ``int``, ``float``, ``bool``) and
+           ``list`` — wrapped as ``{"value": data}`` so the caller always
+           receives a dict.
+        4. Everything else — raises :exc:`TypeError` with the type name so
+           callers receive a structured, actionable error message.
         """
         if hasattr(envelope, "__dict__"):
             return {k: v for k, v in envelope.__dict__.items() if not k.startswith("_")}
         if isinstance(envelope, dict):
             return envelope
-        try:
-            return {"payload": str(envelope)}
-        except (TypeError, AttributeError) as e:
-            _log.error(
-                "Serialization failed for envelope %s: %s",
-                getattr(envelope, "id", "?"),
-                e,
-            )
-            raise ValueError(f"Cannot serialize envelope: {e}") from e
+        if isinstance(envelope, (str, int, float, bool, list)):
+            return {"value": envelope}
+        raise TypeError(f"cannot serialise {type(envelope).__name__}")
 
     async def _post(self, url: str, payload: dict, method: str = "POST") -> dict:
         """Perform HTTP request; uses httpx if available, else urllib fallback."""
@@ -262,9 +257,12 @@ class FederationRouter:
                 return resp.json()
             return resp
 
-        # stdlib urllib fallback (sync, wrapped in executor)
+        # stdlib urllib fallback (sync, wrapped in a short-lived executor)
+        from concurrent.futures import ThreadPoolExecutor
+
         loop = asyncio.get_running_loop()
-        return await loop.run_in_executor(None, self._urllib_post, url, payload, method)
+        with ThreadPoolExecutor(max_workers=1, thread_name_prefix="bos-fed-urllib") as executor:
+            return await loop.run_in_executor(executor, self._urllib_post, url, payload, method)
 
     def _urllib_post(self, url: str, payload: dict, method: str) -> dict:
         import urllib.error
