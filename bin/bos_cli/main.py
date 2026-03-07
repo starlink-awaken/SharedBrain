@@ -477,8 +477,9 @@ def handle_unpossess(args):
         #  session_id from the file to provide a proper lifecycle record.)
         pm._session = None  # ensure clean state
         # Synthesise a minimal PossessionSession for exit bookkeeping
-        from nucleus.interfaces.possession import PossessionSession, PossessionState
         import time as _time
+
+        from nucleus.interfaces.possession import PossessionSession, PossessionState
 
         pm._session = PossessionSession(
             session_id=session_id,
@@ -802,12 +803,14 @@ def handle_dashboard(args):  # noqa: C901
 
     # Lazy-import the visualizer (graceful if organ not on path)
     try:
-        import sys as _sys
         import pathlib as _pl
+        import sys as _sys
         _organ_root = str(_pl.Path(__file__).parents[2])
         if _organ_root not in _sys.path:
             _sys.path.insert(0, _organ_root)
-        from organs.D_Economy.organs.eu_visualizer import EUVisualizer as _EUViz  # type: ignore[import]
+        from organs.D_Economy.organs.eu_visualizer import (
+            EUVisualizer as _EUViz,  # type: ignore[import]
+        )
         _viz = _EUViz()
     except Exception:
         _viz = None  # type: ignore[assignment]

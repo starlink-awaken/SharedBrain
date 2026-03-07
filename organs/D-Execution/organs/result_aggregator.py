@@ -34,10 +34,10 @@ _log = logging.getLogger(__name__)
 
 # Lazy import so rich is optional at module load time
 try:
+    from rich import box as _rich_box
     from rich.panel import Panel as _RichPanel
     from rich.table import Table as _RichTable
     from rich.text import Text as _RichText
-    from rich import box as _rich_box
 
     _RICH_AVAILABLE = True
 except ImportError:  # pragma: no cover
@@ -170,26 +170,22 @@ class ResultAggregator:
         lines: list[str] = []
 
         # ── Header ────────────────────────────────────────────────────
-        lines.append(f"# Swarm Execution Report")
+        lines.append("# Swarm Execution Report")
         if report.task_id:
             lines.append(f"\n**Task ID:** `{report.task_id}`")
         lines.append("")
 
         # ── Success / failure badges ──────────────────────────────────
-        success_badge = "![success](https://img.shields.io/badge/success-{}-brightgreen)".format(
-            report.successful
-        )
-        failure_badge = "![failed](https://img.shields.io/badge/failed-{}-red)".format(
-            report.failed
-        )
+        success_badge = f"![success](https://img.shields.io/badge/success-{report.successful}-brightgreen)"
+        failure_badge = f"![failed](https://img.shields.io/badge/failed-{report.failed}-red)"
         rate_pct = f"{report.success_rate * 100:.1f}%"
         lines.append(f"{success_badge}  {failure_badge}")
         lines.append("")
         lines.append(
-            f"| Workers | Successful | Failed | Success Rate |"
+            "| Workers | Successful | Failed | Success Rate |"
         )
         lines.append(
-            f"|---------|------------|--------|--------------|"
+            "|---------|------------|--------|--------------|"
         )
         lines.append(
             f"| {report.total_workers} | {report.successful} | {report.failed} | {rate_pct} |"
@@ -274,7 +270,7 @@ class ResultAggregator:
 
     # ------------------------------------------------------------------
 
-    def to_rich_panel(self, report: AggregatedReport) -> "Panel":
+    def to_rich_panel(self, report: AggregatedReport) -> Panel:
         """Build a :class:`rich.panel.Panel` suitable for terminal display.
 
         Falls back to a plain-text string wrapper when ``rich`` is not

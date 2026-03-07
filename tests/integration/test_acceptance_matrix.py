@@ -23,6 +23,7 @@ _ROOT = Path(__file__).parents[2]
 sys.path.insert(0, str(_ROOT))
 
 from tests.integration.conftest_wave3 import inject_base_membrane_stub  # noqa: E402
+
 inject_base_membrane_stub()
 
 # ---------------------------------------------------------------------------
@@ -36,6 +37,14 @@ import urllib.request
 
 import pytest
 
+from nucleus.interfaces.swarm import TaskResult
+from nucleus.interfaces.worker_context import (
+    WorkerContext,
+    read_worker_context,
+    write_worker_context,
+)
+from organs.D_Execution.organs.engine.result_bus import ResultBus
+
 # ---------------------------------------------------------------------------
 # Organ imports
 # ---------------------------------------------------------------------------
@@ -44,17 +53,9 @@ from organs.D_Execution.organs.intent_classifier import (
     IntentClassifier,
 )
 from organs.D_Execution.organs.result_aggregator import ResultAggregator
-from organs.D_Execution.organs.engine.result_bus import ResultBus
-from organs.D_Gateway.organs.mcp_server import MCPClient, MCPServerManager
 from organs.D_Gateway.organs.holo_memory_injector import HoloMemoryInjector
 from organs.D_Gateway.organs.knowledge_injector import KnowledgeInjector
-from nucleus.interfaces.worker_context import (
-    WorkerContext,
-    read_worker_context,
-    write_worker_context,
-)
-from nucleus.interfaces.swarm import TaskResult
-
+from organs.D_Gateway.organs.mcp_server import MCPClient, MCPServerManager
 
 # ===========================================================================
 # AC1 — Role browser: scan roles/ and return at least 1 role

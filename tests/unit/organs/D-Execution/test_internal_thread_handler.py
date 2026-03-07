@@ -44,14 +44,14 @@ from nucleus.interfaces.swarm import TaskResult, WorkerHandle, WorkerState
 
 try:
     from organs.D_Execution.organs.engine.hatcher import (
-        Hatcher,
         _INTERNAL_THREAD_EXECUTORS,
+        Hatcher,
         register_internal_executor,
     )
 except ImportError:
     from hatcher import (  # type: ignore[no-redef]
-        Hatcher,
         _INTERNAL_THREAD_EXECUTORS,
+        Hatcher,
         register_internal_executor,
     )
 

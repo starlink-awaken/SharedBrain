@@ -472,7 +472,11 @@ class TestWorkerContextWithNewFields:
         assert data["knowledge_context"][0]["concept"] == "retry"
 
     def test_read_worker_context_populates_memory_context(self, tmp_path):
-        from nucleus.interfaces.worker_context import WorkerContext, read_worker_context, write_worker_context
+        from nucleus.interfaces.worker_context import (
+            WorkerContext,
+            read_worker_context,
+            write_worker_context,
+        )
 
         ctx = WorkerContext(
             worker_id="w1",
@@ -488,7 +492,11 @@ class TestWorkerContextWithNewFields:
         assert loaded.memory_context == [{"key": "m", "value": "v"}]
 
     def test_read_worker_context_populates_knowledge_context(self, tmp_path):
-        from nucleus.interfaces.worker_context import WorkerContext, read_worker_context, write_worker_context
+        from nucleus.interfaces.worker_context import (
+            WorkerContext,
+            read_worker_context,
+            write_worker_context,
+        )
 
         ctx = WorkerContext(
             worker_id="w1",

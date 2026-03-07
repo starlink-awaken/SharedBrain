@@ -27,7 +27,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Gateway ∧ injects(e, Knowledge)}
 # 功能 ⊢ {StaticKnowledge, NKSKnowledge, Inject, Serialize}
 # =============================================================================
-
 import json
 import logging
 from dataclasses import asdict, dataclass, field

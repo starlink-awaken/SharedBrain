@@ -28,8 +28,8 @@ Coverage:
 - Integration with intent_data dict (CLI layer simulation)
 """
 
-import sys
 import os
+import sys
 
 import pytest
 
@@ -46,7 +46,6 @@ from intent_classifier import (
     ComplexityLevel,
     IntentClassifier,
 )
-
 
 # ---------------------------------------------------------------------------
 # Fixtures

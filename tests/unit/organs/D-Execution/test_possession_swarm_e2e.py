@@ -43,15 +43,16 @@ sys.path.insert(0, "organs/D-Execution/organs/engine")
 # ---------------------------------------------------------------------------
 # Core interface imports
 # ---------------------------------------------------------------------------
+import organs.D_Gateway.organs.possession_manager as _pm_mod
+from nucleus.interfaces.possession import (
+    PossessionSession,
+    PossessionState,
+)
 from nucleus.interfaces.swarm import (
     TaskResult,
     WorkerBundle,
     WorkerHandle,
     WorkerState,
-)
-from nucleus.interfaces.possession import (
-    PossessionSession,
-    PossessionState,
 )
 
 # ---------------------------------------------------------------------------
@@ -62,7 +63,6 @@ from organs.D_Gateway.organs.possession_manager import (
     PossessionManager,
     register_soul_context_callback,
 )
-import organs.D_Gateway.organs.possession_manager as _pm_mod
 
 # ---------------------------------------------------------------------------
 # Component imports — swarm layer
@@ -80,11 +80,11 @@ except ImportError:
 
 try:
     from organs.D_Execution.organs.engine.hatcher import (
-        HatchError,
         Hatcher,
+        HatchError,
     )
 except ImportError:
-    from hatcher import HatchError, Hatcher  # type: ignore[no-redef]
+    from hatcher import Hatcher, HatchError  # type: ignore[no-redef]
 
 try:
     from organs.D_Execution.organs.engine.result_bus import ResultBus

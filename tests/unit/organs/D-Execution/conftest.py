@@ -7,9 +7,9 @@ nucleus/Z_Microkernel/organs/__init__.py before test modules are collected.
 """
 from __future__ import annotations
 
+import os
 import sys
 import types
-import os
 from pathlib import Path
 
 # ---------------------------------------------------------------------------

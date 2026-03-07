@@ -14,11 +14,12 @@ Tests the full SharedBrain Wave 1+2 pipeline end-to-end:
 """
 from __future__ import annotations
 
+import os
+
 # ---------------------------------------------------------------------------
 # Stub injection MUST run before any organ imports
 # ---------------------------------------------------------------------------
 import sys
-import os
 from pathlib import Path
 
 _ROOT = Path(__file__).parents[2]
@@ -26,6 +27,7 @@ sys.path.insert(0, str(_ROOT))
 
 # Apply BaseMembrane stub to break circular import chain
 from tests.integration.conftest_wave3 import inject_base_membrane_stub  # noqa: E402
+
 inject_base_membrane_stub()
 
 # ---------------------------------------------------------------------------
@@ -40,6 +42,14 @@ import uuid
 
 import pytest
 
+from nucleus.interfaces.swarm import TaskResult
+from nucleus.interfaces.worker_context import (
+    WorkerContext,
+    read_worker_context,
+    write_worker_context,
+)
+from organs.D_Execution.organs.engine.result_bus import ResultBus
+
 # ---------------------------------------------------------------------------
 # Organ imports (safe after stub injection)
 # ---------------------------------------------------------------------------
@@ -49,17 +59,9 @@ from organs.D_Execution.organs.intent_classifier import (
     IntentClassifier,
 )
 from organs.D_Execution.organs.result_aggregator import AggregatedReport, ResultAggregator
-from organs.D_Execution.organs.engine.result_bus import ResultBus
-from organs.D_Gateway.organs.mcp_server import MCPClient, MCPServerManager
 from organs.D_Gateway.organs.holo_memory_injector import HoloMemoryInjector
 from organs.D_Gateway.organs.knowledge_injector import KnowledgeInjector
-from nucleus.interfaces.worker_context import (
-    WorkerContext,
-    read_worker_context,
-    write_worker_context,
-)
-from nucleus.interfaces.swarm import TaskResult
-
+from organs.D_Gateway.organs.mcp_server import MCPClient, MCPServerManager
 
 # ===========================================================================
 # Fixtures
@@ -339,7 +341,7 @@ def test_result_aggregator_with_real_results():
 
     # Failed workers listed in report
     for i in range(2):
-        assert f"worker-fail-{i}" in md or f"TimeoutError" in md, (
+        assert f"worker-fail-{i}" in md or "TimeoutError" in md, (
             f"Failed worker info not in markdown: worker-fail-{i}"
         )
 

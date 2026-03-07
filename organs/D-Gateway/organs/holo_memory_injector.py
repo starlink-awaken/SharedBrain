@@ -26,7 +26,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Gateway ∧ injects(e, Memory)}
 # 功能 ⊢ {Store, Retrieve, Inject, Serialize}
 # =============================================================================
-
 import json
 import logging
 import os

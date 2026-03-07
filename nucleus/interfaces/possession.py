@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 """
 ---
 Type: Interface
@@ -17,11 +18,11 @@ Authority: nucleus/Z-Microkernel/AGENTS.md
 # 功能 ⊢ {Enter_Possession, Exit_Possession, Evict_Possession, Heartbeat}
 # =============================================================================
 
+import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
-import time
 
 __all__ = [
     "PossessionState",

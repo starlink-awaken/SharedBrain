@@ -549,7 +549,9 @@ class ArterialOrchestrator(BaseMembrane):
                             SwarmLifecycleManager,
                         )
                     except ImportError:
-                        from swarm_lifecycle_manager import SwarmLifecycleManager  # type: ignore[no-redef]
+                        from swarm_lifecycle_manager import (
+                            SwarmLifecycleManager,  # type: ignore[no-redef]
+                        )
                     self._swarm_manager = SwarmLifecycleManager()
                     logger.info("[Orchestrator] SwarmLifecycleManager initialised.")
                 except Exception as exc:

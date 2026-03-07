@@ -44,12 +44,12 @@ from nucleus.interfaces.swarm import WorkerHandle, WorkerState
 
 try:
     from organs.D_Execution.organs.engine.hatcher import (
+        Hatcher,
         HatchError,
         HatchTimeoutError,
-        Hatcher,
     )
 except ImportError:
-    from hatcher import HatchError, HatchTimeoutError, Hatcher  # type: ignore[no-redef]
+    from hatcher import Hatcher, HatchError, HatchTimeoutError  # type: ignore[no-redef]
 
 # ---------------------------------------------------------------------------
 # Helpers

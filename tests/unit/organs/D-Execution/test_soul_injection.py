@@ -44,12 +44,12 @@ from nucleus.interfaces.swarm import WorkerHandle, WorkerState
 
 try:
     from organs.D_Execution.organs.engine.hatcher import (
+        Hatcher,
         HatchError,
         HatchTimeoutError,
-        Hatcher,
     )
 except ImportError:
-    from hatcher import HatchError, HatchTimeoutError, Hatcher  # type: ignore[no-redef]
+    from hatcher import Hatcher, HatchError, HatchTimeoutError  # type: ignore[no-redef]
 
 try:
     from organs.D_Execution.organs.swarm_lifecycle_manager import (
@@ -61,8 +61,8 @@ except ImportError:
 try:
     from organs.D_Gateway.organs.possession_manager import (
         PossessionManager,
-        register_soul_context_callback,
         _soul_context_callbacks,
+        register_soul_context_callback,
     )
     _HAS_POSSESSION_MANAGER = True
 except ImportError:
@@ -442,7 +442,7 @@ class TestSwarmManagerSoulContext:
 class TestPossessionManagerSoulCallbacks:
     """Verify that enter/exit/evict possession fires soul-context callbacks."""
 
-    def _fresh_possession_manager(self) -> "PossessionManager":  # type: ignore[name-defined]
+    def _fresh_possession_manager(self) -> PossessionManager:  # type: ignore[name-defined]
         return PossessionManager()
 
     def test_soul_context_clear_on_exit_possession(self) -> None:
@@ -452,8 +452,10 @@ class TestPossessionManagerSoulCallbacks:
         # Register a fresh callback — we must import register_soul_context_callback
         # and the module-level list directly to isolate this test.
         from organs.D_Gateway.organs.possession_manager import (
-            register_soul_context_callback as _reg,
             _soul_context_callbacks,
+        )
+        from organs.D_Gateway.organs.possession_manager import (
+            register_soul_context_callback as _reg,
         )
 
         # Snapshot the current callback count to clean up after the test
@@ -481,10 +483,10 @@ class TestPossessionManagerSoulCallbacks:
         """enter_possession() must invoke callbacks with the role_context dict."""
         received: list[dict | None] = []
 
+        import organs.D_Gateway.organs.possession_manager as _pm_mod
         from organs.D_Gateway.organs.possession_manager import (
             register_soul_context_callback as _reg,
         )
-        import organs.D_Gateway.organs.possession_manager as _pm_mod
 
         _reg(received.append)
 

@@ -26,8 +26,12 @@ import pytest
 ROOT = Path(__file__).parents[5]
 sys.path.insert(0, str(ROOT))
 
+from nucleus.interfaces.worker_context import (  # noqa: E402
+    WorkerContext,
+    read_worker_context,
+    write_worker_context,
+)
 from organs.D_Gateway.organs.mcp_server import MCPClient, MCPServerManager  # noqa: E402
-from nucleus.interfaces.worker_context import WorkerContext, read_worker_context, write_worker_context  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Fixtures
