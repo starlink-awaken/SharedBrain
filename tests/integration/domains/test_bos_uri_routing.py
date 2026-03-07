@@ -30,6 +30,8 @@ BOS-URI 路由集成测试 (P5③)
 import sys
 from pathlib import Path
 
+import pytest
+
 BOS_ROOT = Path(__file__).parent.parent.parent.parent
 # Z-Microkernel must come FIRST — it contains the concrete URIRouter class.
 # D-Execution only has IURIRouter (abstract interface).

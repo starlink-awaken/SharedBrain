@@ -44,6 +44,14 @@ from .plugin import (
 from .federation import handle_federation_ping, handle_federation_status, handle_federation_connect, handle_federation_disconnect, register_federation_parser
 from .migrate import handle_migrate, register_migrate_parser
 from .roles import handle_roles_info, handle_roles_list, register_roles_parser
+from .tenant import (
+    handle_tenant_create,
+    handle_tenant_info,
+    handle_tenant_list,
+    handle_tenant_reset,
+    handle_tenant_set_quota,
+    register_tenant_parser,
+)
 from .ui import console, create_table, print_error, print_info, print_success, print_warning
 
 __version__ = "1.2.0"

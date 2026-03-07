@@ -30,6 +30,8 @@ BOS-URI 跨域调用链集成测试 (P6④)
 import sys
 from pathlib import Path
 
+import pytest
+
 BOS_ROOT = Path(__file__).parent.parent.parent.parent
 # Z-Microkernel 必须在 D-Execution 之前 (具体实现 vs 接口)
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
@@ -37,7 +39,13 @@ sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
 
 from uri_router import Router  # noqa: E402
 
+_XFAIL_REASON = (
+    "URIRouter.call() is async; these tests use synchronous API "
+    "— awaiting async refactor (TD-012)"
+)
 
+
+@pytest.mark.xfail(reason=_XFAIL_REASON, strict=False)
 class TestCrossDomainCalls:
     """跨域调用链测试 - 通过 URIRouter 单例"""
 

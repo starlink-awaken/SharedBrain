@@ -417,3 +417,30 @@ python3 -m mypy nucleus/ organs/ --ignore-missing-imports --no-error-summary
 
 新增/删除顶层目录时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
 验证：`python3 organs/D-Logos/organs/context_compiler.py --validate AGENTS.md`
+
+---
+
+## B-OS Test & Import Conventions (from Phase 2/3 retrospectives)
+
+### P-2-01: Test File Naming in tests/unit/
+Root-level test files in `tests/unit/` **must** use milestone prefixes to avoid
+collision with subdirectory test files:
+- ❌ `tests/unit/test_federation_router.py` (collides with `organs/D-Gateway/test_federation_router.py`)
+- ✅ `tests/unit/test_m4_federation_router.py`
+- ✅ `tests/unit/test_m5_plugin_system.py`
+Pattern: `test_m<milestone>_<feature>.py`
+
+### P-2-02: Importing organ modules
+Always import organs using the underscore alias from repo root:
+- ❌ `sys.path.insert(0, "organs/D-Gateway")` + `from organs.node_identity import ...`
+- ✅ `from organs.D_Gateway.organs.node_identity import ...`
+The `D_Gateway` (underscore) symlink points to `D-Gateway` (hyphen) directory.
+
+### P-3-01: Read API signatures before writing integration tests
+Before writing any integration test that uses a class or function, check its
+actual `__init__` parameter names and whether methods are classmethods or
+module-level functions. (e.g., `SynapseLink(local_identity=...)` not `node_identity=`)
+
+### P-3-02: Integration test file naming
+New test files in `tests/integration/` must use `test_m<milestone>_` prefix
+when they might share a basename with existing files.
