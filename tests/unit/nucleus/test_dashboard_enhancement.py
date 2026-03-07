@@ -1,6 +1,7 @@
 import os
 import sqlite3
 from unittest.mock import patch
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from nucleus.Z_Microkernel.organs.leviathan_dashboard import LeviathanDashboard
 
@@ -10,11 +11,11 @@ def test_dashboard_render_contains_soul_and_symphony(tmp_path):
     root = tmp_path
     os.environ["BOS_ROOT"] = str(root)
 
-    session_db = root / "nucleus/Z-Microkernel/data/sessions.db"
+    session_db = root / str(ProjectPaths.get_core_db_path("sessions.db"))
     session_db.parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(session_db) as conn:
         conn.execute(
-            "CREATE TABLE sessions (session_id TEXT, soul_data TEXT, created_at DATETIME, updated_at DATETIME)"
+            "CREATE TABLE IF NOT EXISTS sessions (session_id TEXT, soul_data TEXT, created_at DATETIME, updated_at DATETIME)"
         )
         conn.execute(
             'INSERT INTO sessions (session_id, soul_data) VALUES (\'sess_001\', \'{"identity": {"role_id": "Architect"}}\')'

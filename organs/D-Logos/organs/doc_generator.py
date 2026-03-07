@@ -1,8 +1,10 @@
 import ast
+import hashlib
 import logging
 import os
+import re
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -278,13 +280,14 @@ class DocGenerator:
         Returns:
             str: Markdown 格式的 API 参考文档
         """
+        today = date.today().isoformat()
         lines = [
             "---",
-            "Type: Generated",
+            "Type: Reference",
             "Status: DRAFT",
-            "Version: 1.0.0",
-            "Layer: D-Logos",
-            "Purpose: API 参考文档（自动生成）",
+            "Layer: L3",
+            "Summary: Auto-generated API reference document",
+            f"Updated: {today}",
             "---",
             "",
             "# API Reference - API 参考文档",
@@ -412,13 +415,14 @@ class DocGenerator:
         Returns:
             str: Markdown 格式的代码结构文档
         """
+        today = date.today().isoformat()
         lines = [
             "---",
-            "Type: Generated",
+            "Type: Reference",
             "Status: DRAFT",
-            "Version: 1.0.0",
-            "Layer: D-Logos",
-            "Purpose: 代码结构文档（自动生成）",
+            "Layer: L3",
+            "Summary: Auto-generated code structure document",
+            f"Updated: {today}",
             "---",
             "",
             "# Code Structure - 代码结构",
@@ -560,6 +564,83 @@ class DocGenerator:
             return self.generate_code_structure(modules)
         else:
             raise ValueError(f"Unknown template: {template}")
+
+    # ------------------------------------------------------------------
+    # Doc Governance: Mechanism 4 — Updated auto-bump
+    # ------------------------------------------------------------------
+
+    # Regex matching the Updated: frontmatter line (used for hashing & bumping)
+    _UPDATED_RE = re.compile(r"^(Updated:\s*)(.+)$", re.MULTILINE)
+    # Strip Updated line before hashing to avoid false-positive stale signals
+    _UPDATED_STRIP_RE = re.compile(r"^Updated:.*$", re.MULTILINE)
+
+    def bump_updated(self, doc_path: Path) -> bool:
+        """Update the ``Updated:`` frontmatter field to today's ISO date if content changed.
+
+        The check is hash-based: the SHA-256 of the file content (with the
+        ``Updated:`` line stripped) is compared against the previous value
+        stored in a sidecar ``.hash`` file next to the document.  If the hash
+        differs the ``Updated`` field is rewritten in-place and the sidecar is
+        updated.
+
+        Returns:
+            ``True`` when the file was modified (Updated bumped).
+            ``False`` when the content is unchanged or the file does not exist.
+        """
+        doc_path = Path(doc_path)
+        if not doc_path.exists():
+            return False
+
+        content = doc_path.read_text(encoding="utf-8")
+        normalised = self._UPDATED_STRIP_RE.sub("Updated: <stripped>", content)
+        current_hash = hashlib.sha256(normalised.encode("utf-8")).hexdigest()
+
+        # Sidecar hash file lives alongside the doc as .{stem}.hash
+        hash_file = doc_path.parent / f".{doc_path.stem}.hash"
+        if hash_file.exists():
+            previous_hash = hash_file.read_text(encoding="utf-8").strip()
+            if previous_hash == current_hash:
+                return False  # Nothing changed
+
+        # Content changed (or first run) — bump Updated
+        today_str = date.today().isoformat()
+
+        if self._UPDATED_RE.search(content):
+            new_content = self._UPDATED_RE.sub(rf"\g<1>{today_str}", content, count=1)
+        else:
+            # Inject Updated after the closing --- of frontmatter if possible
+            lines = content.splitlines(keepends=True)
+            inserted = False
+            new_lines = []
+            in_fm = False
+            fm_close_idx = None
+            for i, line in enumerate(lines):
+                stripped = line.strip()
+                if i == 0 and stripped == "---":
+                    in_fm = True
+                    new_lines.append(line)
+                    continue
+                if in_fm and stripped == "---":
+                    # Insert before closing delimiter
+                    new_lines.append(f"Updated: {today_str}\n")
+                    new_lines.append(line)
+                    in_fm = False
+                    inserted = True
+                    fm_close_idx = i
+                    continue
+                new_lines.append(line)
+            if not inserted:
+                new_lines.append(f"\nUpdated: {today_str}\n")
+            new_content = "".join(new_lines)
+
+        doc_path.write_text(new_content, encoding="utf-8")
+        hash_file.write_text(current_hash, encoding="utf-8")
+        _log.debug("Bumped Updated for %s → %s", doc_path.name, today_str)
+        return True
+
+    # ------------------------------------------------------------------
+    # End Mechanism 4
+    # ------------------------------------------------------------------
 
 
 # 便捷函数

@@ -790,3 +790,138 @@ class BatchEvolveStep(PipelineStep):
 
         item.status = StepStatus.COMPLETED
         return item
+
+
+# ============================================================
+# Doc Governance: Mechanism 2 — CI Gate Steps
+# ============================================================
+
+import re as _re
+
+
+class RootNamespaceStep(PipelineStep):
+    """Gate: no UPPER_CASE.md files at docs/ root (except README.md).
+
+    Flags any file at the top level of ``docs_root`` whose name matches
+    ``[A-Z_]{2,}\\.md`` (legacy ALL-CAPS naming) — which is prohibited by
+    the SharedBrain naming convention standard.
+    """
+
+    # Pattern for legacy UPPER_CASE filenames (2+ chars of A-Z / _)
+    _UPPER_PATTERN = _re.compile(r"^[A-Z_]{2,}\.md$")
+
+    def __init__(self, docs_root: Path | None = None):
+        super().__init__("root_namespace")
+        self.docs_root = docs_root
+
+    def run(self, docs_root: Path) -> list[dict]:
+        """Return a list of issue dicts for each offending file."""
+        issues = []
+        for md_file in sorted(docs_root.glob("*.md")):
+            if md_file.name == "README.md":
+                continue
+            if self._UPPER_PATTERN.match(md_file.name):
+                issues.append(
+                    {
+                        "rule": "root_namespace",
+                        "severity": "medium",
+                        "path": str(md_file),
+                        "message": (
+                            f"UPPER_CASE filename '{md_file.name}' at docs root is prohibited. "
+                            "Rename to lowercase kebab-case."
+                        ),
+                    }
+                )
+        return issues
+
+    def execute(self, context: dict, progress: ProgressInfo) -> StepResult:
+        start_time = time.time()
+        result = StepResult(
+            step_name=self.name,
+            status=StepStatus.RUNNING,
+            start_time=start_time,
+        )
+        try:
+            docs_root = self.docs_root or context.get("docs_root") or context.get("root", Path(".")) / "docs"
+            docs_root = Path(docs_root)
+            if docs_root.exists():
+                issues = self.run(docs_root)
+            else:
+                issues = []
+            result.status = StepStatus.COMPLETED
+            result.output = {"issues": issues, "issue_count": len(issues)}
+            context["root_namespace_issues"] = issues
+        except (OSError, ValueError) as e:
+            result.status = StepStatus.FAILED
+            result.error = str(e)
+        result.end_time = time.time()
+        result.duration = result.end_time - result.start_time
+        self._result = result
+        return result
+
+
+class SectionIndexStep(PipelineStep):
+    """Gate: every docs/{NN}-*/ directory must contain README.md.
+
+    Numbered section directories are structural entry points — they *require*
+    an index file so that navigation is never broken.
+    """
+
+    _NUMBERED_DIR = _re.compile(r"^\d{2}-")
+
+    def __init__(self, docs_root: Path | None = None):
+        super().__init__("section_index")
+        self.docs_root = docs_root
+
+    def run(self, docs_root: Path) -> list[dict]:
+        """Return a list of issue dicts for numbered dirs missing README.md."""
+        issues = []
+        for child in sorted(docs_root.iterdir()):
+            if not child.is_dir():
+                continue
+            if not self._NUMBERED_DIR.match(child.name):
+                continue
+            readme = child / "README.md"
+            if not readme.exists():
+                issues.append(
+                    {
+                        "rule": "section_index",
+                        "severity": "medium",
+                        "path": str(child),
+                        "message": (
+                            f"Numbered section directory '{child.name}' is missing README.md. "
+                            "Add a README.md index file."
+                        ),
+                    }
+                )
+        return issues
+
+    def execute(self, context: dict, progress: ProgressInfo) -> StepResult:
+        start_time = time.time()
+        result = StepResult(
+            step_name=self.name,
+            status=StepStatus.RUNNING,
+            start_time=start_time,
+        )
+        try:
+            docs_root = self.docs_root or context.get("docs_root") or context.get("root", Path(".")) / "docs"
+            docs_root = Path(docs_root)
+            if docs_root.exists():
+                issues = self.run(docs_root)
+            else:
+                issues = []
+            result.status = StepStatus.COMPLETED
+            result.output = {"issues": issues, "issue_count": len(issues)}
+            context["section_index_issues"] = issues
+        except (OSError, ValueError) as e:
+            result.status = StepStatus.FAILED
+            result.error = str(e)
+        result.end_time = time.time()
+        result.duration = result.end_time - result.start_time
+        self._result = result
+        return result
+
+
+# ============================================================
+# End Mechanism 2
+# ============================================================

@@ -50,9 +50,36 @@ from .pipeline_steps import (
     BatchValidateStep,
     EvolveStep,
     PipelineStep,
+    RootNamespaceStep,
     ScanStep,
+    SectionIndexStep,
     ValidateStep,
 )
+
+# ============================================================
+# Doc Governance: Mechanism 5 — Layer Authority Table
+# ============================================================
+
+# LAYER_AUTHORITY: Section conflict-resolution precedence.
+# When the alignment engine detects conflicting information between sections,
+# the section with the LOWER weight number is authoritative (1 = highest authority).
+# This is a DOCUMENTED DECISION — enforcement will be automated in Phase 2
+# after conflict data has been collected.
+LAYER_AUTHORITY: dict[str, int] = {
+    "20-architecture": 1,   # Highest authority: canonical design truth
+    "60-api": 2,            # API contracts
+    "10-strategy": 3,       # Strategic direction
+    "25-implementation": 4, # Implementation details
+    "30-user-guides": 5,    # User-facing docs
+    "40-operations": 6,     # Operations
+    "50-reference": 7,      # Reference material
+    "00-overview": 8,       # Entry-point docs
+    "90-internal": 9,       # Internal only
+}
+
+# ============================================================
+# End Mechanism 5
+# ============================================================
 
 _log = logging.getLogger(__name__)
 
@@ -396,9 +423,23 @@ def create_full_pipeline(
     evolve_auto_apply: bool = False,
     parallel: bool = True,
     max_workers: int = 4,
+    enable_doc_governance: bool = True,
 ) -> Pipeline:
-    """创建完整管道（扫描→对齐→验证→演化）"""
+    """创建完整管道（扫描→对齐→验证→演化）
+
+    When ``enable_doc_governance=True`` (default), two doc-governance CI gate
+    steps are prepended: :class:`RootNamespaceStep` and :class:`SectionIndexStep`.
+    These gates are non-blocking (failures are recorded but do not halt the
+    pipeline) and follow the SharedBrain naming-convention standard.
+    """
     pipeline = Pipeline(root, max_workers=max_workers)
+
+    # Mechanism 2: Doc governance CI gates (prepended before scan)
+    if enable_doc_governance:
+        docs_root = Path(docs_dir) if docs_dir else Path(root) / "docs"
+        pipeline.add_step(RootNamespaceStep(docs_root=docs_root))
+        pipeline.add_step(SectionIndexStep(docs_root=docs_root))
+
     pipeline.add_step(
         ScanStep(
             docs_dir=Path(docs_dir) if docs_dir else None,
