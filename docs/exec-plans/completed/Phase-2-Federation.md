@@ -1,13 +1,16 @@
 ---
 Type: ExecutionPlan
-Status: IN_PROGRESS
+Status: COMPLETED
 Phase: 2
 Milestones: M4, M5
 Owner: '@Forge'
 Reviewers: '@Prime, @Nyx, @Guardian'
 Created: 2026-03-07
-Version: 1.0.0
-Summary: Phase 2 分布式联邦 + 插件生态 — 多节点P2P协作与可扩展插件平台 (2026 Q3)
+Completed: 2026-03-07
+Version: 1.1.0
+Summary: "Phase 2 DONE — 4332 tests, 4 workstreams, M4 P2P Federation + M5 Plugin Ecosystem delivered"
+GateReview: PASSED
+TestCount: 4332
 ---
 
 # Phase 2: 分布式联邦与插件生态 (Federation & Plugin Ecosystem)
@@ -171,19 +174,44 @@ Phase 2 Gate Review:
 
 ## 阶段复盘 (Phase Retrospective)
 
-*待 Phase 2 完成后填写*
+*Gate Review 通过: 2026-03-07 | 4332 passed, 9 skipped, 2 pre-existing failures*
 
 ### What Went Well
-> —
+
+1. **4 workstream 完全并行** — WS-I/J/K/L 四个 agent 同时推进，总交付时间 ~8 分钟而非串行的 ~32 分钟
+2. **跨 workstream 零冲突** — 各 agent 精确划分了文件所有权，无一合并冲突
+3. **101 新增测试** (4332 - 4231)，分布均匀：WS-I 25个、WS-J 35个、WS-K 26个、WS-L 14个
+4. **现有代码优雅融合** — 所有 agent 先读取现有文件（`federation_router.py`、`bos_uri.py`、`soul_handshake.py`）再决策，避免重复实现
+5. **零 ruff 错误** — 所有新文件通过 `ruff check`
+6. **设计决策落地**: AP 模型（last-write-wins）、Ed25519 with fallback、`cryptography` 可选依赖
 
 ### What Needs Improvement
-> —
+
+1. **测试文件命名规范缺失** — `test_federation_router.py` 与 `organs/D-Gateway/test_federation_router.py` 重名，需要 Gate Review 手动修复。需在 AGENTS.md 中明确：根目录测试文件须加前缀（如 `test_m4_*`、`test_m5_*`）
+2. **sys.path 污染模式** — `test_synapse_link.py` 添加了错误的 `GATEWAY_ORGANS.parent` 路径，需在 AGENTS.md 中明确正确 import 模式：`from organs.D_Gateway.organs.* import ...`
+3. **WS-K 文件分布在多个 commit** — Plugin 文件被 WS-I 和 WS-L 的 agent 顺带提交，无独立 WS-K commit
 
 ### Learnings → Principles
-> —
+
+| # | 原则 | 背景 |
+|---|------|------|
+| P-2-01 | 根目录 `tests/unit/test_*.py` 须加里程碑前缀 (`test_m4_*`) 避免与子目录重名 | `test_federation_router.py` 冲突 |
+| P-2-02 | 从项目根导入 organ 模块：`from organs.D_Gateway.organs.X import ...`，禁止 `sys.path.insert` hack | `test_synapse_link.py` 污染问题 |
+| P-2-03 | 每个 Workstream agent 应有独立 commit；若 agent 报告"已存在"则需调查是否意外共享 | WS-K 文件分布异常 |
+| P-2-04 | 可选依赖（cryptography、PyYAML）必须有 fallback 实现 | `os.urandom(32)` 替代 Ed25519 |
 
 ### Tech Debt 新增项
-> —
+
+| ID | 描述 | 优先级 | 负责 Workstream |
+|----|------|--------|----------------|
+| TD-008 | SynapseLink 握手未集成 SOVEREIGN_KEY 验证 (当前无鉴权) | P1 | Phase 3 WS-M 或独立任务 |
+| TD-009 | `/synapse/hello` 端点未注册到 `mcp_server.py` dispatcher | P1 | Phase 3 |
+| TD-010 | PluginSandbox 的 `memory_limit_mb` 仅为注释，未实际限制 | P2 | Phase 4 |
+| TD-011 | FederationLedger SQLite 路径 `data/db/core/federation.db` 目录需预创建 | P2 | Phase 3 启动时修复 |
 
 ### Phase 3 校准建议
-> —
+
+1. **Phase 3 重点**: 将所有 Phase 2 组件端对端打通（Synapse Link → MCP → CLI → 实际跨节点请求）
+2. **TD-008/TD-009 优先** — Synapse Link 的鉴权和 MCP 注册是安全基线
+3. **Phase 3 分 3 个 Milestone**: M6（联邦端到端集成）、M7（插件市场原型）、M8（性能与可观测性）
+4. **测试策略升级**: 引入 integration test 目录（`tests/integration/`），Phase 2 大量代码仍缺乏跨模块集成测试
