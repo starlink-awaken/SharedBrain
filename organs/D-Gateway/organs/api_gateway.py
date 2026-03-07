@@ -53,9 +53,9 @@ logging.basicConfig(
 from aiohttp import web
 
 from .auth_models import AuthenticatedUser, AuthenticationError
+from .interfaces import IOAuth2Server, IRateLimiter  # Protocol checks
 from .oauth2_server import OAuth2Server
 from .rate_limiter import RateLimitConfig, RateLimiter
-from .interfaces import IOAuth2Server, IRateLimiter  # Protocol checks
 
 # =============================================================================
 # Constants
@@ -774,6 +774,7 @@ class APIGateway:
         """
         import asyncio as _asyncio
         import signal as _signal
+
         from aiohttp import web
 
         runner = web.AppRunner(self._app)

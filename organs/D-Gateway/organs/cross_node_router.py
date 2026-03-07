@@ -41,7 +41,7 @@ async def _retry_with_backoff(fn, max_retries: int = 3, base_delay: float = 0.1)
     for attempt in range(max_retries):
         try:
             return await fn()
-        except (ConnectionError, TimeoutError) as exc:
+        except (ConnectionError, TimeoutError):
             if attempt == max_retries - 1:
                 raise
             await asyncio.sleep(base_delay * (2 ** attempt))
