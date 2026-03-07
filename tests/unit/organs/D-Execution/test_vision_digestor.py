@@ -48,6 +48,9 @@ class TestVisionDigestor(unittest.TestCase):
         conn.close()
 
         self.digestor = IntentDigestor(db_path=self.db_path)
+        # Disable MetabolicLock for unit tests — lock validation requires live economy/energy
+        # context that's not available in isolated unit tests.
+        self.digestor.lock = None
 
     def tearDown(self):
         self.test_dir.cleanup()

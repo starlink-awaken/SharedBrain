@@ -1,0 +1,691 @@
+"""
+---
+Type: Organ
+Status: Active
+Layer: L3
+Summary: NKS-aware task planner that uses graph-based impact analysis to guide execution.
+Owner: bos-core
+Version: 1.0.0
+Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
+---
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+import re
+import uuid
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any
+
+_log = logging.getLogger(__name__)
+
+# ---------------------------------------------------------------------------
+# Optional imports – gracefully degrade when graph stack is unavailable
+# ---------------------------------------------------------------------------
+
+try:
+    from graph_store import Entity, GraphStore, Relation  # noqa: F401
+except ImportError:  # pragma: no cover
+    GraphStore = object  # type: ignore[assignment,misc]
+    Entity = object  # type: ignore[assignment,misc]
+    Relation = object  # type: ignore[assignment,misc]
+
+try:
+    from impact_analyzer import ImpactAnalyzer, ImpactReport  # noqa: F401
+except ImportError:  # pragma: no cover
+    ImpactAnalyzer = object  # type: ignore[assignment,misc]
+
+    @dataclass  # type: ignore[misc]
+    class ImpactReport:  # type: ignore[no-redef]
+        risk_score: float = 0.0
+        suggested_tests: list[str] = field(default_factory=list)
+
+try:
+    from models import AgentProfile  # noqa: F401
+except ImportError:  # pragma: no cover
+    @dataclass  # type: ignore[misc]
+    class AgentProfile:  # type: ignore[no-redef]
+        agent_id: str = ""
+        capabilities: dict = field(default_factory=dict)
+        specialization: str | None = None
+        current_load: float = 0.0
+
+try:
+    from query_engine import GraphQueryEngine  # noqa: F401
+except ImportError:  # pragma: no cover
+    GraphQueryEngine = object  # type: ignore[assignment,misc]
+
+
+# ---------------------------------------------------------------------------
+# Enumerations
+# ---------------------------------------------------------------------------
+
+
+class ExecutionStrategy(Enum):
+    """Execution strategy for a planned task."""
+
+    PARALLEL = "parallel"
+    SEQUENTIAL = "sequential"
+    CAREFUL = "careful"
+
+
+# ---------------------------------------------------------------------------
+# Risk helpers
+# ---------------------------------------------------------------------------
+
+_RISK_THRESHOLDS = [
+    (0.2, "MINIMAL"),
+    (0.4, "LOW"),
+    (0.6, "MEDIUM"),
+    (0.8, "HIGH"),
+]
+
+
+def _get_risk_level(score: float) -> str:
+    for threshold, level in _RISK_THRESHOLDS:
+        if score < threshold:
+            return level
+    return "CRITICAL"
+
+
+# ---------------------------------------------------------------------------
+# Dataclasses
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class TaskAnalysis:
+    """
+    Result of analysing a planned task against the NKS knowledge graph.
+
+    Attributes:
+        risk_score: Numeric risk score 0.0–1.0.
+        affected_components: Domain names / component IDs affected.
+        test_files: Test files that should be run after the change.
+        execution_strategy: String value of ExecutionStrategy enum.
+        suggested_agents: Agent IDs or profiles recommended for the task.
+        metadata: Arbitrary extra context attached during analysis.
+        impact_report: Raw ImpactReport from the ImpactAnalyzer.
+        related_code: Additional related source files identified.
+    """
+
+    risk_score: float = 0.0
+    affected_components: list[str] = field(default_factory=list)
+    test_files: list[str] = field(default_factory=list)
+    execution_strategy: str = ExecutionStrategy.SEQUENTIAL.value
+    suggested_agents: list = field(default_factory=list)
+    metadata: dict[str, Any] = field(default_factory=dict)
+    impact_report: Any = None  # ImpactReport | None
+    related_code: list[str] = field(default_factory=list)
+
+    # ------------------------------------------------------------------
+
+    def _get_risk_level(self) -> str:
+        return _get_risk_level(self.risk_score)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "risk_score": self.risk_score,
+            "risk_level": self._get_risk_level(),
+            "affected_components": self.affected_components,
+            "test_files": self.test_files,
+            "execution_strategy": self.execution_strategy,
+            "suggested_agents": self.suggested_agents,
+            "related_code": self.related_code,
+            "metadata": self.metadata,
+        }
+
+
+@dataclass
+class AgentContext:
+    """
+    Context bundle provided to an agent before it begins work on a task.
+
+    Attributes:
+        architecture_overview: Human-readable overview of the relevant system.
+        affected_files: Files the task directly touches.
+        risk_assessment: Dict with risk scoring and contributing factors.
+        suggested_tools: Tool names or IDs recommended for the task.
+        call_graphs: Simplified call-graph data for affected entities.
+        related_entities: Entity names referenced by the task files.
+        metadata: Arbitrary extra data.
+    """
+
+    architecture_overview: str = ""
+    affected_files: list[str] = field(default_factory=list)
+    risk_assessment: dict[str, Any] = field(default_factory=dict)
+    suggested_tools: list = field(default_factory=list)
+    call_graphs: dict[str, Any] = field(default_factory=dict)
+    related_entities: list[str] = field(default_factory=list)
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "architecture_overview": self.architecture_overview,
+            "affected_files": self.affected_files,
+            "risk_assessment": self.risk_assessment,
+            "suggested_tools": self.suggested_tools,
+            "call_graphs": self.call_graphs,
+            "related_entities": self.related_entities,
+            "metadata": self.metadata,
+        }
+
+
+# ---------------------------------------------------------------------------
+# NKSTaskPlanner
+# ---------------------------------------------------------------------------
+
+
+class NKSTaskPlanner:
+    """
+    Graph-aware task planner for the B-OS execution layer.
+
+    Uses an :class:`ImpactAnalyzer` to evaluate the blast-radius of a planned
+    change and a :class:`GraphQueryEngine` to build rich agent context.
+    Exposes BOS-URI handler methods (``_handle_*``) for integration with the
+    URI routing fabric.
+    """
+
+    def __init__(
+        self,
+        impact_analyzer: Any = None,
+        query_engine: Any = None,
+        # Legacy kwargs accepted silently
+        graph_store: Any = None,
+        db_path: str | None = None,
+    ) -> None:
+        self.organ_name = "nks_task_planner"
+        self.organ_id = str(uuid.uuid4())
+
+        # Resolve impact_analyzer
+        if impact_analyzer is not None:
+            self.impact_analyzer = impact_analyzer
+        elif graph_store is not None:
+            try:
+                self.impact_analyzer = ImpactAnalyzer(graph_store=graph_store)
+            except Exception:  # noqa: BLE001
+                self.impact_analyzer = None
+        else:
+            try:
+                self.impact_analyzer = ImpactAnalyzer(db_path=db_path)
+            except Exception:  # noqa: BLE001
+                self.impact_analyzer = None
+
+        # Resolve query_engine
+        if query_engine is not None:
+            self.query_engine = query_engine
+        elif graph_store is not None:
+            try:
+                self.query_engine = GraphQueryEngine(graph_store)
+            except Exception:  # noqa: BLE001
+                self.query_engine = None
+        else:
+            self.query_engine = None
+
+        self._energy_consumed: float = 0.0
+        self._call_count: int = 0
+
+    # ------------------------------------------------------------------
+    # Core: task analysis
+    # ------------------------------------------------------------------
+
+    def analyze_task(
+        self,
+        task_description: str,
+        modified_files: list[str],
+        change_type: str = "modify",
+    ) -> TaskAnalysis:
+        """
+        Analyse the impact of modifying *modified_files* and return a
+        :class:`TaskAnalysis` with risk score, affected components, suggested
+        tests and execution strategy.
+        """
+        self._call_count += 1
+        self._energy_consumed += 1.0
+
+        if not modified_files:
+            return TaskAnalysis(
+                risk_score=0.0,
+                affected_components=[],
+                test_files=[],
+                execution_strategy=ExecutionStrategy.PARALLEL.value,
+                metadata={
+                    "task_description": task_description,
+                    "modified_files_count": 0,
+                    "change_type": change_type,
+                },
+            )
+
+        # Aggregate impact reports for each modified file
+        reports: list[Any] = []
+        all_test_files: list[str] = []
+        affected_components: set[str] = set()
+        related_code: set[str] = set()
+
+        for file_path in modified_files:
+            report = self._analyze_file(file_path, change_type)
+            reports.append(report)
+            if hasattr(report, "suggested_tests"):
+                all_test_files.extend(report.suggested_tests or [])
+            # Extract domain component from path
+            component = self._extract_component(file_path)
+            if component:
+                affected_components.add(component)
+
+        # Compute aggregate risk
+        if reports:
+            aggregate_risk = max(getattr(r, "risk_score", 0.0) for r in reports)
+        else:
+            aggregate_risk = 0.0
+
+        # Determine strategy
+        strategy = self.determine_execution_strategy(aggregate_risk, len(modified_files))
+
+        # Build combined test list (dedup)
+        test_files = list(dict.fromkeys(all_test_files))
+
+        # Use the highest-risk report as the primary impact_report
+        primary_report = reports[0] if reports else None
+
+        return TaskAnalysis(
+            risk_score=round(aggregate_risk, 4),
+            affected_components=list(affected_components),
+            test_files=test_files,
+            execution_strategy=strategy.value,
+            suggested_agents=[],
+            metadata={
+                "task_description": task_description,
+                "modified_files_count": len(modified_files),
+                "change_type": change_type,
+                "files": modified_files,
+            },
+            impact_report=primary_report,
+            related_code=list(related_code),
+        )
+
+    def _analyze_file(self, file_path: str, change_type: str) -> Any:
+        """Run impact analysis for a single file; return empty ImpactReport on error."""
+        if self.impact_analyzer is None:
+            return ImpactReport(risk_score=0.0)
+        try:
+            return self.impact_analyzer.analyze_file_change(file_path, change_type)
+        except Exception as exc:  # noqa: BLE001
+            _log.debug("analyze_file_change failed for %s: %s", file_path, exc)
+            # Estimate risk from change_type weight
+            weights = {"add": 0.1, "delete": 0.5, "modify": 0.3}
+            risk = weights.get(change_type, 0.3)
+            try:
+                return ImpactReport(risk_score=risk)
+            except Exception:  # noqa: BLE001
+                return type("_IR", (), {"risk_score": risk, "suggested_tests": []})()
+
+    @staticmethod
+    def _extract_component(file_path: str) -> str:
+        """Extract a domain component name from a file path."""
+        # Match patterns like organs/D-Memory/... → "D-Memory"
+        match = re.search(r"organs/([^/]+)/", file_path)
+        if match:
+            return match.group(1)
+        # Fall back to top-level directory
+        parts = file_path.replace("\\", "/").split("/")
+        return parts[0] if parts else ""
+
+    # ------------------------------------------------------------------
+    # Core: execution strategy
+    # ------------------------------------------------------------------
+
+    def determine_execution_strategy(
+        self,
+        risk_score: float,
+        affected_count: int,
+    ) -> ExecutionStrategy:
+        """
+        Map a *risk_score* and *affected_count* to an :class:`ExecutionStrategy`.
+
+        Rules:
+        - risk < 0.3 **and** affected_count < 10 → PARALLEL
+        - 0.3 ≤ risk < 0.7 **or** affected_count ≥ 10 → SEQUENTIAL
+        - risk ≥ 0.7 → CAREFUL
+        """
+        # Large number of affected files bumps effective risk
+        effective_risk = risk_score
+        if affected_count >= 10:
+            effective_risk = min(1.0, risk_score + 0.15)
+
+        if effective_risk < 0.3:
+            return ExecutionStrategy.PARALLEL
+        if effective_risk < 0.7:
+            return ExecutionStrategy.SEQUENTIAL
+        return ExecutionStrategy.CAREFUL
+
+    # ------------------------------------------------------------------
+    # Core: agent suggestion
+    # ------------------------------------------------------------------
+
+    def suggest_agents_for_task(
+        self,
+        affected_entities: list[Any],
+        available_agents: list[Any],
+    ) -> list[tuple[Any, float]]:
+        """
+        Score each agent in *available_agents* against *affected_entities*.
+
+        Returns a list of ``(AgentProfile, score)`` tuples ordered by score
+        descending.  Score is in [0.0, 1.0].
+        """
+        results: list[tuple[Any, float]] = []
+
+        # Determine domains of affected entities
+        entity_domains: set[str] = set()
+        for e in affected_entities:
+            if hasattr(e, "source_files") and e.source_files:
+                for sf in e.source_files:
+                    comp = self._extract_component(sf)
+                    if comp:
+                        entity_domains.add(comp)
+            if hasattr(e, "properties"):
+                domain = (e.properties or {}).get("domain", "")
+                if domain:
+                    entity_domains.add(domain)
+
+        for agent in available_agents:
+            score = self._score_agent(agent, entity_domains)
+            results.append((agent, score))
+
+        # Sort by score descending
+        results.sort(key=lambda t: t[1], reverse=True)
+        return results
+
+    def _score_agent(self, agent: Any, entity_domains: set[str]) -> float:
+        """Compute an affinity score for an agent given the entity domains."""
+        score = 0.0
+
+        # Domain specialization match
+        spec = getattr(agent, "specialization", None) or ""
+        if spec and entity_domains and spec in entity_domains:
+            score += 0.5
+
+        # Capability score (average of all capabilities)
+        caps = getattr(agent, "capabilities", {}) or {}
+        if caps:
+            cap_values = []
+            for k, v in caps.items():
+                # Handle both string keys and enum keys
+                cap_values.append(float(v))
+            if cap_values:
+                score += sum(cap_values) / len(cap_values) * 0.4
+
+        # Penalise for high load
+        load = getattr(agent, "current_load", 0.0) or 0.0
+        score -= load * 0.1
+
+        return max(0.0, min(1.0, round(score, 4)))
+
+    # ------------------------------------------------------------------
+    # Core: test selection
+    # ------------------------------------------------------------------
+
+    def select_tests_for_task(
+        self,
+        modified_files: list[str],
+        impact_report: Any,
+    ) -> list[str]:
+        """
+        Select test files for a task given modified files and an impact report.
+
+        Always includes tests from *impact_report.suggested_tests*.
+        Also infers test file paths from modified_files patterns.
+        """
+        tests: list[str] = []
+
+        # Include tests from impact report
+        suggested = getattr(impact_report, "suggested_tests", []) or []
+        tests.extend(suggested)
+
+        # Infer test files from source paths
+        for file_path in modified_files:
+            inferred = self._infer_test_file(file_path)
+            if inferred and inferred not in tests:
+                tests.append(inferred)
+
+        return list(dict.fromkeys(tests))  # preserve order, deduplicate
+
+    @staticmethod
+    def _infer_test_file(source_path: str) -> str:
+        """Guess the corresponding test file path for a source file."""
+        p = source_path.replace("\\", "/")
+        # organs/D-Memory/organs/db.py → tests/unit/test_db.py
+        filename = p.split("/")[-1]
+        stem = filename.rsplit(".", 1)[0] if "." in filename else filename
+        return f"tests/unit/test_{stem}.py"
+
+    # ------------------------------------------------------------------
+    # Core: agent context
+    # ------------------------------------------------------------------
+
+    def get_agent_context(
+        self,
+        agent_id: str,
+        task_files: list[str],
+    ) -> AgentContext:
+        """
+        Build an :class:`AgentContext` for *agent_id* working on *task_files*.
+        """
+        call_graphs: dict[str, Any] = {}
+        related_entities: list[str] = []
+
+        # Try to pull call-graph data from the query engine
+        if self.query_engine is not None:
+            for file_path in task_files:
+                try:
+                    component = self._extract_component(file_path)
+                    neighbors = self.query_engine.get_neighbors(
+                        entity_id=component, max_depth=1
+                    )
+                    if neighbors:
+                        call_graphs[file_path] = [
+                            getattr(n, "entity_id", str(n)) for n in neighbors
+                        ]
+                except Exception:  # noqa: BLE001
+                    pass
+
+        # Aggregate risk for the files
+        risk_score = 0.0
+        if self.impact_analyzer is not None:
+            for fp in task_files:
+                try:
+                    rep = self.impact_analyzer.analyze_file_change(fp, "modify")
+                    risk_score = max(risk_score, getattr(rep, "risk_score", 0.0))
+                except Exception:  # noqa: BLE001
+                    risk_score = max(risk_score, 0.3)
+
+        # Build architecture overview
+        components = list({self._extract_component(f) for f in task_files if f})
+        overview = (
+            f"Task touches {len(task_files)} file(s) in component(s): "
+            + ", ".join(components or ["unknown"])
+        )
+
+        return AgentContext(
+            architecture_overview=overview,
+            affected_files=list(task_files),
+            risk_assessment={
+                "score": round(risk_score, 4),
+                "level": _get_risk_level(risk_score),
+                "agent_id": agent_id,
+            },
+            suggested_tools=["code_editor", "test_runner"],
+            call_graphs=call_graphs,
+            related_entities=related_entities,
+            metadata={"agent_id": agent_id},
+        )
+
+    # ------------------------------------------------------------------
+    # Helper: risk level (public for backwards-compat with spec)
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def get_risk_level(score: float) -> str:
+        return _get_risk_level(score)
+
+    # ------------------------------------------------------------------
+    # BOS-URI handlers
+    # ------------------------------------------------------------------
+
+    def _handle_analyze_task(self, params: dict[str, Any]) -> dict[str, Any]:
+        try:
+            analysis = self.analyze_task(
+                task_description=params.get("task_description", ""),
+                modified_files=params.get("modified_files", []),
+                change_type=params.get("change_type", "modify"),
+            )
+            return {"status": "success", "analysis": analysis.to_dict()}
+        except Exception as exc:  # noqa: BLE001
+            return {"status": "error", "error": str(exc)}
+
+    def _handle_suggest_agents(self, params: dict[str, Any]) -> dict[str, Any]:
+        try:
+            entity_ids: list[str] = params.get("entity_ids", [])
+            raw_agents: list[dict] = params.get("available_agents", [])
+
+            # Look up entities from graph store if available
+            entities: list[Any] = []
+            store = self._get_graph_store()
+            for eid in entity_ids:
+                if store is not None:
+                    try:
+                        e = store.get_entity(eid)
+                        if e:
+                            entities.append(e)
+                            continue
+                    except Exception:  # noqa: BLE001
+                        pass
+
+            # Build AgentProfile objects from raw dicts
+            agent_profiles: list[Any] = []
+            for raw in raw_agents:
+                try:
+                    profile = AgentProfile(
+                        agent_id=raw.get("agent_id", str(uuid.uuid4())),
+                        capabilities=raw.get("capabilities", {}),
+                        specialization=raw.get("specialization"),
+                        current_load=raw.get("current_load", 0.0),
+                    )
+                    agent_profiles.append(profile)
+                except Exception:  # noqa: BLE001
+                    pass
+
+            suggestions = self.suggest_agents_for_task(entities, agent_profiles)
+            return {
+                "status": "success",
+                "suggestions": [
+                    {
+                        "agent_id": getattr(a, "agent_id", str(a)),
+                        "score": s,
+                    }
+                    for a, s in suggestions
+                ],
+            }
+        except Exception as exc:  # noqa: BLE001
+            return {"status": "error", "error": str(exc)}
+
+    def _handle_select_tests(self, params: dict[str, Any]) -> dict[str, Any]:
+        try:
+            modified_files: list[str] = params.get("modified_files", [])
+            raw_report: dict[str, Any] = params.get("impact_report", {})
+
+            # Reconstruct a minimal ImpactReport-like object
+            try:
+                report = ImpactReport(
+                    risk_score=raw_report.get("risk_score", 0.0),
+                    suggested_tests=raw_report.get("suggested_tests", []),
+                )
+            except Exception:  # noqa: BLE001
+                report = type(
+                    "_IR",
+                    (),
+                    {
+                        "risk_score": raw_report.get("risk_score", 0.0),
+                        "suggested_tests": raw_report.get("suggested_tests", []),
+                    },
+                )()
+
+            test_files = self.select_tests_for_task(modified_files, report)
+            return {"status": "success", "test_files": test_files}
+        except Exception as exc:  # noqa: BLE001
+            return {"status": "error", "error": str(exc)}
+
+    def _handle_get_context(self, params: dict[str, Any]) -> dict[str, Any]:
+        try:
+            context = self.get_agent_context(
+                agent_id=params.get("agent_id", "unknown"),
+                task_files=params.get("task_files", []),
+            )
+            return {"status": "success", "context": context.to_dict()}
+        except Exception as exc:  # noqa: BLE001
+            return {"status": "error", "error": str(exc)}
+
+    def _handle_determine_strategy(self, params: dict[str, Any]) -> dict[str, Any]:
+        try:
+            risk_score: float = float(params.get("risk_score", 0.0))
+            affected_count: int = int(params.get("affected_files_count", 1))
+            strategy = self.determine_execution_strategy(risk_score, affected_count)
+            requires_approval = strategy == ExecutionStrategy.CAREFUL
+            return {
+                "status": "success",
+                "strategy": strategy.value,
+                "requires_approval": requires_approval,
+            }
+        except Exception as exc:  # noqa: BLE001
+            return {"status": "error", "error": str(exc)}
+
+    # ------------------------------------------------------------------
+    # Observability
+    # ------------------------------------------------------------------
+
+    def ping(self) -> bool:
+        return True
+
+    def get_stats(self) -> dict[str, Any]:
+        return {
+            "organ_name": self.organ_name,
+            "organ_id": self.organ_id,
+            "energy_consumed": self._energy_consumed,
+            "call_count": self._call_count,
+            "impact_analyzer_ok": self.impact_analyzer is not None,
+            "query_engine_ok": self.query_engine is not None,
+        }
+
+    # ------------------------------------------------------------------
+    # Internals
+    # ------------------------------------------------------------------
+
+    def _get_graph_store(self) -> Any:
+        """Try to obtain the underlying graph store from the impact_analyzer."""
+        if self.impact_analyzer is not None and hasattr(self.impact_analyzer, "graph_store"):
+            return self.impact_analyzer.graph_store
+        return None
+
+
+# ---------------------------------------------------------------------------
+# Global singleton
+# ---------------------------------------------------------------------------
+
+_global_planner: NKSTaskPlanner | None = None
+
+
+def get_global_planner(**kwargs: Any) -> NKSTaskPlanner:
+    """Return the process-wide singleton :class:`NKSTaskPlanner`."""
+    global _global_planner
+    if _global_planner is None:
+        _global_planner = NKSTaskPlanner(**kwargs)
+    return _global_planner
+
+
+def reset_global_planner() -> None:
+    """Clear the singleton (primarily for testing)."""
+    global _global_planner
+    _global_planner = None

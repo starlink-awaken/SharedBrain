@@ -79,13 +79,19 @@ class ArchetypeExtractor(BaseMembrane):
         """从多个代码样本中蒸馏原型。
 
         Args:
-            sample_codes: 原始代码样本列表。
+            sample_codes: 原始代码样本列表。不能为空。
             component_name: 组件名称。
             gateway: 可选的认知网关实例。
 
         Returns:
             蒸馏出的原型代码。
+
+        Raises:
+            ValueError: 如果 sample_codes 为空。
         """
+        if not sample_codes:
+            raise ValueError(f"sample_codes cannot be empty for component '{component_name}'")
+
         if not gateway:
             try:
                 from cognitive_gateway import Gateway

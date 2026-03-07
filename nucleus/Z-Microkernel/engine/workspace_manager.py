@@ -3,46 +3,141 @@
 Type: Engine
 Status: Active
 Layer: L2
-Summary: Workspace manager providing task workspace creation and lifecycle management
+Summary: Workspace manager providing git-worktree-backed task workspace creation and lifecycle.
 Owner: bos-core
-Version: 1.0.0
+Version: 1.1.0
 ---
-Stub workspace_manager — minimal WorkspaceManager and Manager facade."""
+WorkspaceManager creates isolated git worktrees for each task, enabling parallel
+work without cross-contamination. Falls back gracefully when git is unavailable.
+"""
 import logging
 import os
+import shutil
+import subprocess
 import tempfile
 
 _log = logging.getLogger(__name__)
 
+_DEFAULT_WORKSPACES_DIR = ".runtime/workspaces"
+
 
 class WorkspaceManager:
-    """Minimal workspace manager stub."""
+    """Git-worktree-backed task workspace lifecycle manager.
 
-    def get_or_create_workspace(self, task_id: str) -> dict:
-        path = os.path.join(tempfile.gettempdir(), "bos_workspaces", str(task_id))
-        os.makedirs(path, exist_ok=True)
+    Creates isolated workspaces under ``<root_dir>/.runtime/workspaces/<task_id>``
+    using ``git worktree add``. If git operations fail the methods return
+    ``{"status": "error", "message": ...}`` so callers can skip gracefully.
+
+    Args:
+        root_dir: Path to the git repository root. Defaults to cwd.
+    """
+
+    def __init__(self, root_dir: str | None = None) -> None:
+        self.root_dir = root_dir or os.getcwd()
+        self.workspaces_dir = os.path.join(self.root_dir, _DEFAULT_WORKSPACES_DIR)
+
+    def _workspace_path(self, task_id: str) -> str:
+        return os.path.join(self.workspaces_dir, task_id)
+
+    def _run(self, args: list[str], cwd: str | None = None) -> tuple[int, str]:
+        """Run a subprocess command, return (returncode, combined output)."""
+        try:
+            result = subprocess.run(
+                args,
+                cwd=cwd or self.root_dir,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            return result.returncode, result.stdout + result.stderr
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return 1, str(exc)
+
+    def create_workspace(self, task_id: str) -> dict:
+        """Create an isolated workspace for a task using git worktree.
+
+        Returns:
+            ``{"status": "success", "path": <path>}`` or
+            ``{"status": "error", "message": <reason>}``
+        """
+        path = self._workspace_path(task_id)
+        os.makedirs(self.workspaces_dir, exist_ok=True)
+
+        # Remove stale worktree if present
+        if os.path.exists(path):
+            self._run(["git", "worktree", "remove", "--force", path])
+            if os.path.exists(path):
+                shutil.rmtree(path, ignore_errors=True)
+
+        rc, out = self._run(["git", "worktree", "add", "--detach", path, "HEAD"])
+        if rc != 0:
+            return {"status": "error", "message": f"git worktree add failed: {out.strip()}"}
+
         return {"status": "success", "path": path}
 
     def rollback_workspace(self, task_id: str) -> dict:
-        _log.debug("[WorkspaceManager stub] rollback_workspace task_id=%s", task_id)
-        return {"status": "success", "path": f"/tmp/bos_workspaces/{task_id}"}
+        """Rollback workspace to HEAD by removing and recreating the worktree.
 
-    def cleanup_workspace(self, task_id: str) -> dict:
-        return {"status": "success"}
+        Returns:
+            ``{"status": "success", "path": <path>}`` or
+            ``{"status": "error", "message": <reason>}``
+        """
+        path = self._workspace_path(task_id)
+        # Remove old worktree
+        self._run(["git", "worktree", "remove", "--force", path])
+        if os.path.exists(path):
+            shutil.rmtree(path, ignore_errors=True)
 
+        # Recreate from HEAD
+        rc, out = self._run(["git", "worktree", "add", "--detach", path, "HEAD"])
+        if rc != 0:
+            return {"status": "error", "message": f"git worktree add failed: {out.strip()}"}
 
-# Module-level singleton so `Manager.get_or_create_workspace(...)` works
-class _ManagerFacade:
-    _instance = WorkspaceManager()
+        return {"status": "success", "path": path}
+
+    def remove_workspace(self, task_id: str) -> bool:
+        """Remove a task workspace entirely.
+
+        Returns:
+            True if the workspace no longer exists after the call.
+        """
+        path = self._workspace_path(task_id)
+        self._run(["git", "worktree", "remove", "--force", path])
+        if os.path.exists(path):
+            shutil.rmtree(path, ignore_errors=True)
+        self._run(["git", "worktree", "prune"])
+        return not os.path.exists(path)
 
     def get_or_create_workspace(self, task_id: str) -> dict:
-        return self._instance.get_or_create_workspace(task_id)
-
-    def rollback_workspace(self, task_id: str) -> dict:
-        return self._instance.rollback_workspace(task_id)
+        """Get existing workspace or create a new one."""
+        path = self._workspace_path(task_id)
+        if os.path.isdir(path):
+            return {"status": "success", "path": path}
+        return self.create_workspace(task_id)
 
     def cleanup_workspace(self, task_id: str) -> dict:
-        return self._instance.cleanup_workspace(task_id)
+        """Alias for remove_workspace returning a status dict."""
+        success = self.remove_workspace(task_id)
+        return {"status": "success" if success else "error"}
+
+
+# Module-level singleton for backward compat (no root_dir needed here)
+class _ManagerFacade:
+    _instance: WorkspaceManager | None = None
+
+    def _get(self) -> WorkspaceManager:
+        if self._instance is None:
+            self._instance = WorkspaceManager()
+        return self._instance
+
+    def get_or_create_workspace(self, task_id: str) -> dict:
+        return self._get().get_or_create_workspace(task_id)
+
+    def rollback_workspace(self, task_id: str) -> dict:
+        return self._get().rollback_workspace(task_id)
+
+    def cleanup_workspace(self, task_id: str) -> dict:
+        return self._get().cleanup_workspace(task_id)
 
 
 Manager = _ManagerFacade()

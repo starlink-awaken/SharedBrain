@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 # Setup path - use project root
-ROOT = Path(__file__).parent.parent.parent.parent
+ROOT = Path(__file__).parent.parent.parent.parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "organs" / "D-Memory" / "organs" / "nks"))
 sys.path.insert(0, str(ROOT / "nucleus" / "Z-Microkernel" / "organs"))

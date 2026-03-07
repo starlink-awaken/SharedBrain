@@ -26,8 +26,10 @@ class TestDynamicDigestion(unittest.TestCase):
         if os.path.exists(self.test_db):
             os.remove(self.test_db)
         self.digestor = IntentDigestor(db_path=self.test_db)
+        # Disable MetabolicLock for unit tests
+        self.digestor.lock = None
 
-    @patch("cognitive_gateway.CognitiveGateway.call")
+    @patch("cognitive_gateway.Gateway.call")
     def test_dynamic_decomposition(self, mock_gateway_call):
         """测试动态 LLM 拆解逻辑"""
         # 1. 模拟 LLM 返回的结构化 DAG

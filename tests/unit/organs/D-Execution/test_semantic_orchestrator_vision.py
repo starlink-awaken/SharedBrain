@@ -3,6 +3,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 # --- 🚀 B-OS 环境神经接驳 ---
@@ -47,6 +48,11 @@ class TestSemanticOrchestratorVision(unittest.TestCase):
         conn.close()
 
         self.orchestrator = SemanticOrchestrator(db_path=self.db_path)
+        # Disable MetabolicLock for unit tests — lock validation requires live economy context.
+        if hasattr(self.orchestrator, 'lock'):
+            self.orchestrator.lock = None
+        if hasattr(self.orchestrator, 'digestor') and hasattr(self.orchestrator.digestor, 'lock'):
+            self.orchestrator.digestor.lock = None
 
         # mock CapabilityMatcher to return a dummy worker
         class MockWorker:
@@ -85,7 +91,9 @@ class TestSemanticOrchestratorVision(unittest.TestCase):
         conn.commit()
         conn.close()
 
-        particles = self.orchestrator.decompose_vision_particle(vp)
+        # Patch MetabolicLock to None so the internal IntentDigestor skips lock validation
+        with unittest.mock.patch("intent_digestor.MetabolicLock", None):
+            particles = self.orchestrator.decompose_vision_particle(vp)
 
         self.assertTrue(len(particles) > 0, "Should decompose to symphony tasks")
 
