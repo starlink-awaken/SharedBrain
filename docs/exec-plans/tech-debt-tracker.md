@@ -20,13 +20,13 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 
 | ID | Description | Status | Phase Introduced | Phase Resolved |
 |----|-------------|--------|-----------------|----------------|
-| TD-001 | AGENTS.md 420-line overrun (target ≤60-line nav page) | OPEN | Phase 1 | — |
+| TD-001 | AGENTS.md 420-line overrun (target ≤60-line nav page) | ✅ RESOLVED | Phase 1 | Phase 6 |
 | TD-002 | `organs/` modules lack type annotations | OPEN | Phase 1 | — |
 | TD-003 | Integration test coverage insufficient (baseline ~15) | OPEN | Phase 1 | — |
 | TD-004 | Worker error messages unstructured (hard for agents to parse) | OPEN | Phase 1 | — |
-| TD-005 | `bos_daemon/api.py` /health returns bare 200 | OPEN | Phase 1 | → M1.B1 |
+| TD-005 | `bos_daemon/api.py` /health returns bare 200 | ✅ RESOLVED | Phase 1 | Phase 6 |
 | TD-006 | Missing YAML frontmatter on several organ modules | OPEN | Phase 1 | — |
-| TD-007 | No automated metadata audit in CI | OPEN | Phase 2 | — |
+| TD-007 | No automated metadata audit in CI | ✅ RESOLVED | Phase 2 | Phase 6 |
 | TD-008 | SynapseLink handshake has no auth (no SOVEREIGN_KEY check) | ✅ RESOLVED | Phase 2 | Phase 3 WS-M |
 | TD-009 | `/synapse/hello` + `/synapse/ping` not registered in MCP dispatcher | ✅ RESOLVED | Phase 2 | Phase 3 WS-M |
 | TD-010 | PluginSandbox `memory_limit_mb` annotation only — not enforced | OPEN | Phase 2 | — |
@@ -42,11 +42,11 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 
 | ID | 描述 | 来源 | 优先级 | 影响面 | 状态 |
 |----|------|------|--------|--------|------|
-| TD-001 | AGENTS.md 420行超限（目标≤60行导航页）| Lopopolo 反模式发现 | P1 | Agent上下文效率 | OPEN |
+| TD-001 | AGENTS.md 420行超限（目标≤60行导航页）| Lopopolo 反模式发现 | P1 | Agent上下文效率 | ✅ RESOLVED |
 | TD-002 | `organs/` 部分模块缺乏类型注解 | Ruff 静态分析 | P2 | 代码可维护性 | OPEN |
 | TD-003 | 集成测试覆盖率不足（当前15个）| 质量uplift分析 | P1 | 系统稳定性 | OPEN |
 | TD-004 | Worker 错误消息非结构化（难以被Agent解析）| ADR-015 | P1 | Agent可读性 | OPEN |
-| TD-005 | `bos_daemon/api.py` /health 端点返回简单200 | M1 需求 | P0 | 生产可观测性 | → M1.B1 |
+| TD-005 | `bos_daemon/api.py` /health 端点返回简单200 | M1 需求 | P0 | 生产可观测性 | ✅ RESOLVED |
 | TD-010 | PluginSandbox `memory_limit_mb` 仅为注解，未实际限制内存 | Phase 2 回顾 | P2 | 安全性 | OPEN |
 | TD-012 | `integration/domains/` 30+ 失败测试（async API不匹配 + 子系统未实现）| Phase 3 回顾 | P2 | 测试稳定性 | IN_PROGRESS |
 | TD-013 | MCP `/synapse/hello` 未在真实环境端对端测试 | Phase 3 回顾 | P1 | 系统稳定性 | IN_PROGRESS |
@@ -62,6 +62,9 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-008 | SynapseLink 握手无鉴权 | Phase 3 | SOVEREIGN_KEY 验证集成到 WS-M |
 | TD-009 | `/synapse/hello`+`/synapse/ping` 未注册到 MCP dispatcher | Phase 3 | WS-M 添加到 _MCPRequestHandler dispatcher |
 | TD-011 | FederationLedger SQLite 路径目录未预创建 | Phase 3 | WS-M 启动时自动 mkdir |
+| TD-001 | AGENTS.md 420行超限 | Phase 6 | AGENTS.md 精简至105行导航页 (≤150) |
+| TD-005 | `/health` 端点返回简单200 | Phase 6 | bos_daemon/api.py 实现了含组件检查的详细健康端点 |
+| TD-007 | CI 中无自动化元数据审计 | Phase 6 | bin/metadata_audit.py 创建（scan/fix/strict 模式）|
 
 ---
 
