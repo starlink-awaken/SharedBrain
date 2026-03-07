@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""
+Cleanup Temporary Files
+
+Removes temporary files older than specified age.
+"""
+import os
+import time
+from pathlib import Path
+from datetime import datetime, timedelta
+
+
+# Project root
+ROOT = Path(__file__).parent.parent.parent.parent
+
+# Cleanup rules
+CLEANUP_RULES = {
+    # Temporary files - 1 day
+    '.runtime/tmp': {'max_age_days': 1, 'patterns': ['*']},
+    
+    # Runtime cache - 7 days
+    '.runtime/cache': {'max_age_days': 7, 'patterns': ['*']},
+    
+    # Old workspaces - 7 days
+    '.runtime/workspaces': {'max_age_days': 7, 'patterns': ['*']},
+    
+    # Python cache - immediate
+    '.': {'max_age_days': 0, 'patterns': ['**/__pycache__']},
+    
+    # Pytest cache - 7 days
+    '.': {'max_age_days': 7, 'patterns': ['**/.pytest_cache']},
+}
+
+
+def cleanup_directory(base_path: Path, max_age_days: int, patterns: list, dry_run: bool = False):
+    """Clean up files in a directory based on age."""
+    if not base_path.exists():
+        return 0, 0
+    
+    cutoff_time = time.time() - (max_age_days * 86400)
+    removed_count = 0
+    removed_size = 0
+    
+    for pattern in patterns:
+        for item in base_path.glob(pattern):
+            try:
+                # Check age
+                mtime = item.stat().st_mtime
+                if mtime < cutoff_time:
+                    size = get_size(item)
+                    
+                    if dry_run:
+                        print(f"[DRY RUN] Would remove: {item.relative_to(ROOT)} ({format_size(size)})")
+                    else:
+                        if item.is_dir():
+                            import shutil
+                            shutil.rmtree(item)
+                        else:
+                            item.unlink()
+                        print(f"✓ Removed: {item.relative_to(ROOT)} ({format_size(size)})")
+                    
+                    removed_count += 1
+                    removed_size += size
+            
+            except Exception as e:
+                print(f"✗ Error removing {item}: {e}")
+    
+    return removed_count, removed_size
+
+
+def get_size(path: Path) -> int:
+    """Get size of file or directory."""
+    if path.is_file():
+        return path.stat().st_size
+    elif path.is_dir():
+        total = 0
+        for item in path.rglob('*'):
+            if item.is_file():
+                try:
+                    total += item.stat().st_size
+                except:
+                    pass
+        return total
+    return 0
+
+
+def format_size(size: int) -> str:
+    """Format size in human-readable format."""
+    for unit in ['B', 'KB', 'MB', 'GB']:
+        if size < 1024:
+            return f"{size:.1f} {unit}"
+        size /= 1024
+    return f"{size:.1f} TB"
+
+
+def main():
+    """Main cleanup function."""
+    import argparse
+    
+    parser = argparse.ArgumentParser(description="Clean up temporary files")
+    parser.add_argument("--dry-run", action="store_true", help="Show what would be removed")
+    args = parser.parse_args()
+    
+    print("=" * 80)
+    print("Temporary Files Cleanup")
+    print("=" * 80)
+    
+    if args.dry_run:
+        print("\n🔍 DRY RUN MODE - No files will be removed\n")
+    
+    total_count = 0
+    total_size = 0
+    
+    for rel_path, rules in CLEANUP_RULES.items():
+        base_path = ROOT / rel_path
+        max_age = rules['max_age_days']
+        patterns = rules['patterns']
+        
+        print(f"\n📁 Cleaning {rel_path}/ (max age: {max_age} days)")
+        count, size = cleanup_directory(base_path, max_age, patterns, args.dry_run)
+        
+        if count > 0:
+            print(f"   Removed: {count} items ({format_size(size)})")
+        else:
+            print(f"   Nothing to clean")
+        
+        total_count += count
+        total_size += size
+    
+    print("\n" + "=" * 80)
+    print(f"Total removed: {total_count} items ({format_size(total_size)})")
+    print("=" * 80)
+    
+    if not args.dry_run and total_count > 0:
+        print(f"\n✅ Cleanup complete!")
+
+
+if __name__ == "__main__":
+    main()

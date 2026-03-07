@@ -1,232 +1,168 @@
 ---
 Type: Documentation
 Status: ACTIVE
-Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for README.md'
+Version: 2.0.0
+Owner: '@Builder'
+Layer: L0
+Summary: 'Reference guide for bin/ — entry points, devtools, ops scripts, and examples.'
 Tags:
-- auto-metadata
+- bin
+- devtools
+- cli
+- ops
 ---
 
-# B-OS Binaries
+# B-OS `bin/` — Scripts & Tools Reference
 
-This directory contains executable scripts and tools for the SharedBrain B-OS system.
+`bin/` contains every executable script, tool, and helper used to **run**, **develop**, and **operate** the SharedBrain B-OS system.
+
+---
 
 ## Directory Structure
 
 ```
 bin/
-├── bos                    # Main CLI entry point (wrapper script)
-├── bos_cli/               # B-OS Command Line Interface
-├── bos_daemon/            # B-OS Daemon (FastAPI server)
-├── ops/                   # Operational scripts
-│   ├── bos_monitor.py      # B-OS monitoring tool
-│   ├── bos_shell.py       # Unified shell interface
-│   ├── run_bos.py         # B-OS runtime
-│   ├── start_passive_workers.py  # Start passive worker nodes
-│   └── scale_swarm.sh     # Swarm scaling script
-├── devtools/              # Development tools
-│   ├── authority_audit.py  # Authority chain audit tool
-│   ├── workspace_mapper.py # Workspace mapping tool
-│   ├── total_phagocytosis.py # Phagocytosis tool
+├── bos                        # CLI entry point (bash wrapper → bos_cli)
+├── bos-dev                    # Unified developer entry point
+├── bos_cli/                   # B-OS CLI client
+│   ├── main.py                # Command implementations
+│   ├── api_client.py          # HTTP client for daemon API
+│   └── ui.py                  # TUI helper utilities
+├── bos_daemon/                # Thin shim → delegates to root bos_daemon/ package
+│   ├── main.py                # Re-exports FastAPI app from bos_daemon.api
+│   └── swarm_standby.py       # Re-exports swarm starter from bos_daemon.swarm
+├── devtools/                  # Developer tools
+│   ├── governance/            # Architecture compliance & ADR management
+│   ├── hooks/                 # Pre-commit hooks
+│   ├── cleanup/               # Operational cleanup utilities
+│   ├── docs_alignment/        # Docs-code alignment scanner
+│   ├── architecture_cleanup/  # Phased architecture cleanup orchestrator
+│   ├── validation/            # File structure validation
+│   ├── cron/                  # Scheduled maintenance jobs
+│   ├── health_dashboard.py    # Live TUI health monitor (bos-dev health)
+│   ├── smart_test_runner.py   # Intelligent test selector (NKS-powered)
+│   ├── benchmark_nks.py       # NKS graph performance benchmarks
+│   ├── nks_dashboard.py       # NKS knowledge graph TUI
+│   ├── workspace_mapper.py    # Multi-project workspace cognitive map
+│   ├── arena_engine.py        # Agent performance evaluation engine
+│   ├── scan_hardcoded_paths.py # Hardcoded path AST scanner
+│   ├── rule_models.py         # Rule data models (library)
+│   ├── rule_validator.py      # L2-Law rule compliance validator
+│   ├── compile_rules.py       # Rule matrix compiler
+│   ├── architecture_review.py # Architecture quality scanner
+│   ├── impact_tracker.py      # Change impact analysis
+│   ├── mcp_avatar_swarm_tools.py # Swarm discovery & orchestration
 │   ├── register_cognitive_nodes.py # Cognitive node registration
-│   ├── scan_hardcoded_paths.py # Hardcoded path scanner
-│   ├── scan_organs_metadata.py # Scan and fix organs YAML metadata
-│   ├── fix_organs_metadata.py # Batch fix organs YAML metadata
-│   ├── fix_zcore_metadata.py # Batch fix Z-Core YAML metadata
-│   ├── mcp_avatar_swarm_tools.py # MCP Avatar Swarm tools
-│   ├── health_dashboard.py # System health dashboard
-│   ├── impact_tracker.py # Impact tracking and diffusion analysis
-│   ├── architecture_review.py # Architecture quality analysis
-│   └── hooks/            # Pre-commit hooks
-│       ├── yaml_metadata_hook.py # YAML metadata validation
-│       ├── hardcoded_path_hook.py # Hardcoded path detection
-│       └── code_quality_hook.py # Code quality checks
-└── examples/              # Example scripts and demos
-    ├── run_swarm_demo.py  # Swarm demo
-    ├── run_active_avatar_demo.py  # Active avatar demo
-    └── multi_authority_example.py # Multi-authority example
+│   ├── sync_ssot.py           # SSOT integrity sync
+│   ├── doc_state_updater.py   # Doc state management
+│   └── ... (see devtools catalog for full list)
+├── examples/                  # Reference demos and usage examples
+└── ops/                       # Operational scripts
+    ├── deployments/           # Docker/K8s deployment configs
+    ├── bos_monitor.py         # CLI monitoring & diagnostics
+    ├── run_bos.py             # System ignition script
+    ├── start_passive_workers.py # Passive worker spawner
+    ├── scale_swarm.sh         # Swarm scaling
+    ├── generate-test-report.sh # CI test report generator
+    └── run-tests.sh           # Test execution script
 ```
 
-## Usage
+---
 
-### CLI Entry Point
+## Quick Start
+
+The three main entry points for daily use:
+
+### 1. `bos` — CLI client
 
 ```bash
-# Use the main CLI wrapper
-./bos <command>
-
-# Or run the module directly
-python -m bin.bos_cli.main <command>
+# Interact with a running B-OS daemon
+./bin/bos status
+./bin/bos call <uri> [payload]
+./bin/bos --help
 ```
 
-### Operational Scripts
+### 2. `bos-dev` — Developer tasks
 
 ```bash
-# Start B-OS Daemon
-python3 bin/bos_daemon/main.py
+# All common dev tasks via one command
+bin/bos-dev lint              # ruff check + auto-fix
+bin/bos-dev test              # pytest tests/unit/
+bin/bos-dev check             # governance + architecture review
+bin/bos-dev health            # live TUI health dashboard
+bin/bos-dev audit             # authority-chain audit
+bin/bos-dev scan              # scan for hardcoded paths
+bin/bos-dev validate          # validate L2-Law rules
+bin/bos-dev catalog           # open the devtools catalog
+bin/bos-dev --help            # full usage
+```
 
-# Monitor B-OS
+### 3. `ops/bos_monitor.py` — Monitoring
+
+```bash
+# Monitor a running B-OS system
 python3 bin/ops/bos_monitor.py
-
-# Use unified shell
-python3 bin/ops/bos_shell.py
-
-# Run B-OS
-python3 bin/ops/run_bos.py
-
-# Start passive workers
-python3 bin/ops/start_passive_workers.py
-
-# Scale swarm
-bash bin/ops/scale_swarm.sh
+python3 bin/ops/bos_monitor.py --help
 ```
 
-### Development Tools
+---
 
-```bash
-# Run authority audit
-python3 bin/devtools/authority_audit.py
+## Developer Tools Reference
 
-# Scan for hardcoded paths
-python3 bin/devtools/scan_hardcoded_paths.py
+Full catalog: [`docs/50-reference/52-devtools-catalog.md`](../docs/50-reference/52-devtools-catalog.md)
 
-# Map workspace
-python3 bin/devtools/workspace_mapper.py
+| Tool | Command | Category |
+|------|---------|----------|
+| `health_dashboard.py` | `bin/bos-dev health` | Analysis |
+| `smart_test_runner.py` | `python bin/devtools/smart_test_runner.py` | Testing |
+| `benchmark_nks.py` | `python bin/devtools/benchmark_nks.py` | Testing |
+| `nks_dashboard.py` | `python bin/devtools/nks_dashboard.py` | Analysis |
+| `workspace_mapper.py` | `python bin/devtools/workspace_mapper.py` | Analysis |
+| `arena_engine.py` | `python bin/devtools/arena_engine.py` | Testing |
+| `architecture_review.py` | `bin/bos-dev check` | Architecture |
+| `governance/governance.py` | `bin/bos-dev check` | Architecture |
+| `governance/adr_manager.py` | `python bin/devtools/governance/adr_manager.py` | Architecture |
+| `compile_rules.py` | `python bin/devtools/compile_rules.py` | Architecture |
+| `rule_validator.py` | `bin/bos-dev validate` | Architecture |
+| `authority_audit.py` | `bin/bos-dev audit` | Architecture |
+| `scan_hardcoded_paths.py` | `bin/bos-dev scan` | Code Quality |
+| `convert_print_to_log.py` | `python bin/devtools/convert_print_to_log.py` | Code Quality |
+| `repair_metadata_wrappers.py` | `python bin/devtools/repair_metadata_wrappers.py` | Code Quality |
+| `sync_ssot.py` | `python bin/devtools/sync_ssot.py` | Code Quality |
+| `impact_tracker.py` | `python bin/devtools/impact_tracker.py` | Analysis |
+| `mcp_avatar_swarm_tools.py` | `python bin/devtools/mcp_avatar_swarm_tools.py` | Ops |
+| `register_cognitive_nodes.py` | `python bin/devtools/register_cognitive_nodes.py` | Setup |
+| `doc_state_updater.py` | `python bin/devtools/doc_state_updater.py` | Docs |
+| `docs_alignment/cli.py` | `python bin/devtools/docs_alignment/cli.py` | Docs |
+| `hooks/yaml_metadata_hook.py` | *(pre-commit)* | Hooks |
+| `hooks/hardcoded_path_hook.py` | *(pre-commit)* | Hooks |
+| `hooks/code_quality_hook.py` | *(pre-commit)* | Hooks |
+| `ops/run_bos.py` | `python bin/ops/run_bos.py` | Ops |
+| `ops/start_passive_workers.py` | `python bin/ops/start_passive_workers.py` | Ops |
+| `ops/scale_swarm.sh` | `bash bin/ops/scale_swarm.sh` | Ops |
 
-# Run total phagocytosis
-python3 bin/devtools/total_phagocytosis.py
-
-# Register cognitive nodes
-python3 bin/devtools/register_cognitive_nodes.py
-
-# Scan organs metadata for issues
-python3 bin/devtools/scan_organs_metadata.py
-
-# Fix organs YAML metadata
-python3 bin/devtools/fix_organs_metadata.py
-
-# Fix Z-Core YAML metadata
-python3 bin/devtools/fix_zcore_metadata.py
-
-# Show system health dashboard
-python3 bin/devtools/health_dashboard.py
-
-# Track impact of file changes
-python3 bin/devtools/impact_tracker.py <file_path> [--max-depth N]
-
-# Review architecture quality
-python3 bin/devtools/architecture_review.py [--format json]
-
-# Install pre-commit hooks
-pip install pre-commit
-pre-commit install
-
-# Run pre-commit hooks manually
-pre-commit run --all-files
-```
-
-### Examples
-
-```bash
-# Run swarm demo
-python3 bin/examples/run_swarm_demo.py
-
-# Run active avatar demo
-python3 bin/examples/run_active_avatar_demo.py
-
-# Run multi-authority example
-python3 bin/examples/multi_authority_example.py
-```
-
-## Categories
-
-### `/bin` (Root)
-Main entry points and core executables:
-- **bos**: Main CLI wrapper script
-- **bos_cli/**: Command Line Interface implementation
-- **bos_daemon/**: B-OS Daemon (FastAPI server)
-
-### `/bin/ops`
-Operational scripts used for daily system operation and monitoring.
-
-### `/bin/devtools`
-Development tools used by developers for system maintenance, debugging, and auditing.
-
-### `/bin/examples`
-Example scripts demonstrating B-OS capabilities and usage patterns.
-
-## Quick Reference
-
-| Script | Purpose | Category |
-|--------|---------|----------|
-| `bin/bos` | Main CLI entry | Core |
-| `bin/bos_daemon/main.py` | B-OS Daemon | Core |
-| `bin/ops/bos_monitor.py` | Monitoring | Ops |
-| `bin/ops/bos_shell.py` | Unified shell | Ops |
-| `bin/ops/start_passive_workers.py` | Worker management | Ops |
-| `bin/devtools/authority_audit.py` | Authority audit | Devtools |
-| `bin/devtools/scan_hardcoded_paths.py` | Path scanning | Devtools |
-| `bin/devtools/scan_organs_metadata.py` | YAML metadata scan | Devtools |
-| `bin/devtools/fix_organs_metadata.py` | Fix organs YAML metadata | Devtools |
-| `bin/devtools/fix_zcore_metadata.py` | Fix Z-Core YAML metadata | Devtools |
-| `bin/devtools/health_dashboard.py` | Health monitoring | Devtools |
-| `bin/devtools/impact_tracker.py` | Impact tracking | Devtools |
-| `bin/devtools/architecture_review.py` | Architecture review | Devtools |
-| `bin/examples/run_swarm_demo.py` | Swarm demo | Examples |
+---
 
 ## Environment Variables
 
-Most scripts expect the following environment variables:
-
 ```bash
-# SharedBrain root directory (required)
+# B-OS daemon host/port (api_client.py respects both)
+export BOS_API_PORT=7420                          # port only (default: 7420)
+export BOS_DAEMON_URL=http://127.0.0.1:7420       # full URL override
+
+# Repo root (auto-set by bos-dev; required by many scripts)
 export BOS_ROOT=/path/to/SharedBrain
 
-# Optional: BOS Daemon URL
-export BOS_DAEMON_URL=http://127.0.0.1:7420
+# Enable verbose debug output in bos_cli
+export BOS_DEBUG=1
 ```
 
-## Dependencies
-
-Scripts in `bin/` may require:
-- Python 3.14+
-- Dependencies installed via `pip install -e .`
-- Proper PYTHONPATH configuration
-
-## Testing
-
-To test scripts after reorganization:
-
-```bash
-# Run daemon health check
-python3 -m pytest tests/integration/D-Domains/test_pulsar_daemon_health.py
-
-# Test authority audit
-python3 bin/devtools/authority_audit.py --format tree
-```
-
-## Migration Notes
-
-This directory was reorganized on March 3, 2026:
-
-- Development tools moved from `bin/` → `bin/devtools/`
-- Operational scripts moved from `bin/` → `bin/ops/`
-- Demo scripts moved from `bin/` → `bin/examples/`
-- Documentation moved from `bin/README_AUTHORITY_AUDIT.md` → `docs/README_AUTHORITY_AUDIT.md`
-- Tools subdirectory merged into `bin/devtools/`
-- `tools/` directory (metadata fix tools) moved to `bin/devtools/`
-
-All script references have been updated in:
-- Test files
-- Documentation
-- Other scripts
+---
 
 ## See Also
 
-- **docs/**: Documentation
-- **support/**: Support tools and data
-- **organs/**: B-OS organ implementations
-- **nucleus/**: B-OS core systems
+- [`docs/50-reference/52-devtools-catalog.md`](../docs/50-reference/52-devtools-catalog.md) — full devtools catalog
+- [`docs/`](../docs/) — system documentation
+- [`nucleus/`](../nucleus/) — B-OS core
+- [`organs/`](../organs/) — B-OS organ implementations
+

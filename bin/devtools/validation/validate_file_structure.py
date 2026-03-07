@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+"""
+Validate File Structure
+
+Validates that the file management architecture is correctly implemented.
+"""
+from pathlib import Path
+import sys
+
+# Project root
+ROOT = Path(__file__).parent.parent.parent.parent
+sys.path.insert(0, str(ROOT))
+
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+
+
+class FileStructureValidator:
+    """Validate file structure implementation."""
+    
+    def __init__(self):
+        self.errors = []
+        self.warnings = []
+        self.passed = []
+    
+    def validate_directory_structure(self):
+        """Validate that all required directories exist."""
+        print("\n📁 Validating Directory Structure...")
+        
+        required_dirs = [
+            ProjectPaths.DATA_ROOT,
+            ProjectPaths.DB_ROOT,
+            ProjectPaths.DB_CORE,
+            ProjectPaths.DB_ORGANS,
+            ProjectPaths.CONFIG_ROOT,
+            ProjectPaths.LOGS_ROOT,
+            ProjectPaths.APP_LOGS,
+            ProjectPaths.RUNTIME_ROOT,
+            ProjectPaths.PIDS,
+            ProjectPaths.LOCKS,
+            ProjectPaths.TMP,
+        ]
+        
+        for directory in required_dirs:
+            if directory.exists():
+                self.passed.append(f"✓ Directory exists: {directory.relative_to(ROOT)}")
+            else:
+                self.errors.append(f"✗ Missing directory: {directory.relative_to(ROOT)}")
+    
+    def validate_database_migration(self):
+        """Validate that databases are in correct locations."""
+        print("\n💾 Validating Database Migration...")
+        
+        # Check core databases
+        core_dbs = ['sessions.db', 'registry.db', 'synapse_registry.db', 
+                   'cognitive.db', 'discovery.db']
+        
+        for db_name in core_dbs:
+            db_path = ProjectPaths.get_core_db_path(db_name)
+            if db_path.exists():
+                self.passed.append(f"✓ Core database found: {db_name}")
+            else:
+                self.warnings.append(f"⚠ Core database not found: {db_name}")
+        
+        # Check organ databases
+        organ_dbs = {
+            'economy': ['metabolic.db'],
+            'immunity': ['audit_log.db', 'violations.db', 'traces.db'],
+            'memory': ['nks_graph.db', 'roles.db', 'fact_graph.db'],
+            'execution': ['tasks.db', 'mapping_engine.db'],
+        }
+        
+        for organ, dbs in organ_dbs.items():
+            for db_name in dbs:
+                db_path = ProjectPaths.get_db_path(organ, db_name)
+                if db_path.exists():
+                    self.passed.append(f"✓ Organ database found: {organ}/{db_name}")
+                else:
+                    self.warnings.append(f"⚠ Organ database not found: {organ}/{db_name}")
+    
+    def validate_no_old_databases(self):
+        """Validate that old database locations are empty."""
+        print("\n🔍 Checking for Old Database Locations...")
+        
+        old_locations = [
+            ROOT / 'nucleus/Z-Microkernel/data',
+            ROOT / 'organs/D-Economy/data',
+            ROOT / 'organs/D-Immunity/data',
+            ROOT / 'organs/D-Memory/data',
+            ROOT / 'organs/D-Execution/data',
+        ]
+        
+        for location in old_locations:
+            if location.exists():
+                db_files = list(location.glob('*.db'))
+                if db_files:
+                    self.warnings.append(f"⚠ Old databases still exist in: {location.relative_to(ROOT)}")
+                    for db_file in db_files[:3]:
+                        self.warnings.append(f"  - {db_file.name}")
+                else:
+                    self.passed.append(f"✓ Old location clean: {location.relative_to(ROOT)}")
+    
+    def validate_gitignore(self):
+        """Validate .gitignore rules."""
+        print("\n📝 Validating .gitignore Rules...")
+        
+        gitignore_path = ROOT / '.gitignore'
+        if not gitignore_path.exists():
+            self.errors.append("✗ .gitignore file not found")
+            return
+        
+        content = gitignore_path.read_text()
+        
+        required_rules = [
+            '/data/db/',
+            '/logs/',
+            '/.runtime/',
+        ]
+        
+        for rule in required_rules:
+            if rule in content:
+                self.passed.append(f"✓ .gitignore rule exists: {rule}")
+            else:
+                self.errors.append(f"✗ Missing .gitignore rule: {rule}")
+    
+    def validate_paths_module(self):
+        """Validate ProjectPaths module."""
+        print("\n🔧 Validating ProjectPaths Module...")
+        
+        # Test path methods
+        try:
+            # Test core database path
+            core_path = ProjectPaths.get_core_db_path("test.db")
+            if 'data/db/core' in str(core_path):
+                self.passed.append("✓ get_core_db_path() works correctly")
+            else:
+                self.errors.append("✗ get_core_db_path() returns incorrect path")
+            
+            # Test organ database path
+            organ_path = ProjectPaths.get_db_path("test_organ", "test.db")
+            if 'data/db/organs/test_organ' in str(organ_path):
+                self.passed.append("✓ get_db_path() works correctly")
+            else:
+                self.errors.append("✗ get_db_path() returns incorrect path")
+            
+            # Test log path
+            log_path = ProjectPaths.get_log_path("app", "test.log")
+            if 'logs/app' in str(log_path):
+                self.passed.append("✓ get_log_path() works correctly")
+            else:
+                self.errors.append("✗ get_log_path() returns incorrect path")
+        
+        except Exception as e:
+            self.errors.append(f"✗ ProjectPaths module error: {e}")
+    
+    def validate_hooks(self):
+        """Validate pre-commit hooks."""
+        print("\n🪝 Validating Pre-commit Hooks...")
+        
+        hooks_dir = ROOT / 'bin/devtools/hooks'
+        required_hooks = [
+            'check_no_db.sh',
+            'check_no_logs.sh',
+            'check_no_temp.sh',
+            'check_no_wal_shm.sh',
+            'validate_config.py',
+            'check_hardcoded_paths.py',
+        ]
+        
+        for hook in required_hooks:
+            hook_path = hooks_dir / hook
+            if hook_path.exists():
+                if hook_path.stat().st_mode & 0o111:  # Check executable
+                    self.passed.append(f"✓ Hook exists and executable: {hook}")
+                else:
+                    self.warnings.append(f"⚠ Hook not executable: {hook}")
+            else:
+                self.errors.append(f"✗ Hook missing: {hook}")
+        
+        # Check pre-commit config
+        precommit_config = ROOT / '.pre-commit-config.yaml'
+        if precommit_config.exists():
+            self.passed.append("✓ .pre-commit-config.yaml exists")
+        else:
+            self.errors.append("✗ .pre-commit-config.yaml missing")
+    
+    def validate_cleanup_scripts(self):
+        """Validate cleanup scripts."""
+        print("\n🧹 Validating Cleanup Scripts...")
+        
+        cleanup_dir = ROOT / 'bin/devtools/cleanup'
+        required_scripts = [
+            'cleanup_temp.py',
+            'rotate_logs.py',
+            'generate_report.py',
+        ]
+        
+        for script in required_scripts:
+            script_path = cleanup_dir / script
+            if script_path.exists():
+                if script_path.stat().st_mode & 0o111:
+                    self.passed.append(f"✓ Cleanup script exists and executable: {script}")
+                else:
+                    self.warnings.append(f"⚠ Cleanup script not executable: {script}")
+            else:
+                self.errors.append(f"✗ Cleanup script missing: {script}")
+    
+    def print_summary(self):
+        """Print validation summary."""
+        print("\n" + "=" * 80)
+        print("Validation Summary")
+        print("=" * 80)
+        
+        print(f"\n✅ Passed: {len(self.passed)}")
+        print(f"⚠️  Warnings: {len(self.warnings)}")
+        print(f"❌ Errors: {len(self.errors)}")
+        
+        if self.warnings:
+            print("\n⚠️  Warnings:")
+            for warning in self.warnings[:10]:
+                print(f"  {warning}")
+            if len(self.warnings) > 10:
+                print(f"  ... and {len(self.warnings) - 10} more")
+        
+        if self.errors:
+            print("\n❌ Errors:")
+            for error in self.errors:
+                print(f"  {error}")
+        
+        print("\n" + "=" * 80)
+        
+        if self.errors:
+            print("❌ Validation FAILED - Please fix errors above")
+            return False
+        elif self.warnings:
+            print("⚠️  Validation PASSED with warnings")
+            return True
+        else:
+            print("✅ Validation PASSED - All checks successful!")
+            return True
+    
+    def run_all_validations(self):
+        """Run all validation checks."""
+        print("=" * 80)
+        print("File Structure Validation")
+        print("=" * 80)
+        
+        self.validate_directory_structure()
+        self.validate_database_migration()
+        self.validate_no_old_databases()
+        self.validate_gitignore()
+        self.validate_paths_module()
+        self.validate_hooks()
+        self.validate_cleanup_scripts()
+        
+        return self.print_summary()
+
+
+def main():
+    """Main validation function."""
+    validator = FileStructureValidator()
+    success = validator.run_all_validations()
+    sys.exit(0 if success else 1)
+
+
+if __name__ == "__main__":
+    main()

@@ -33,7 +33,7 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 BOS_ROOT = SCRIPT_DIR.parent  # SharedBrain/
 DEVTOOLS = BOS_ROOT / "bin" / "devtools"
-CATALOG = BOS_ROOT / "docs" / "DEVTOOLS_CATALOG.md"
+CATALOG = BOS_ROOT / "docs" / "50-reference" / "52-devtools-catalog.md"
 
 # Ensure BOS_ROOT is in the environment for sub-scripts
 os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
@@ -103,9 +103,9 @@ def cmd_health(_args: argparse.Namespace) -> int:
 
 def cmd_audit(args: argparse.Namespace) -> int:
     """Run full authority-chain audit."""
-    script = DEVTOOLS / "authority_audit.py"
+    script = DEVTOOLS / "governance" / "auditors" / "authority_auditor.py"
     if not script.exists():
-        print(f"❌  authority_audit.py not found at {script}")
+        print(f"❌  authority_auditor.py not found at {script}")
         return 1
     return python(script, args.extra)
 
@@ -167,7 +167,7 @@ Commands at a glance:
   audit     Full authority-chain audit
   scan      Scan codebase for hardcoded absolute paths
   validate  Validate rules against compiled constraint set
-  catalog   Show / open docs/DEVTOOLS_CATALOG.md
+  catalog   Show / open docs/50-reference/52-devtools-catalog.md
 
 Examples:
   bin/bos-dev lint

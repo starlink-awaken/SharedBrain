@@ -18,7 +18,7 @@ def test_dashboard_render_contains_soul_and_symphony(tmp_path):
             "CREATE TABLE IF NOT EXISTS sessions (session_id TEXT, soul_data TEXT, created_at DATETIME, updated_at DATETIME)"
         )
         conn.execute(
-            'INSERT INTO sessions (session_id, soul_data) VALUES (\'sess_001\', \'{"identity": {"role_id": "Architect"}}\')'
+            'INSERT OR IGNORE INTO sessions (session_id, soul_data) VALUES (\'sess_001\', \'{"identity": {"role_id": "Architect"}}\')'
         )
 
 

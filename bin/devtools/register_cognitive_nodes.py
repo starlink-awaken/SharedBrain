@@ -21,10 +21,11 @@ import os
 import sqlite3
 import time
 from pathlib import Path
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # 环境定位
 BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
-DB_PATH = Path(BOS_ROOT) / "nucleus/Z-Microkernel/data/cognitive.db"
+DB_PATH = Path(BOS_ROOT) / str(ProjectPaths.get_core_db_path("cognitive.db"))
 
 
 def register_nodes():

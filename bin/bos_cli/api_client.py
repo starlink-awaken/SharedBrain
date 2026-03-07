@@ -20,7 +20,8 @@ import urllib.request
 
 from .ui import print_error
 
-DAEMON_URL = os.environ.get("BOS_DAEMON_URL", "http://127.0.0.1:7420")
+_BOS_API_PORT = int(os.environ.get("BOS_API_PORT", "7420"))
+DAEMON_URL = os.environ.get("BOS_DAEMON_URL", f"http://127.0.0.1:{_BOS_API_PORT}")
 
 class DaemonConnectionError(Exception):
     pass

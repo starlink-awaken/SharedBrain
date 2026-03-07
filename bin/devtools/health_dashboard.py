@@ -17,6 +17,7 @@ Tags:
 # ---------------------------------------------------------------------------
 import argparse as _argparse
 import sys as _sys
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 if "--help" in _sys.argv or "-h" in _sys.argv:
     _p = _argparse.ArgumentParser(
@@ -28,10 +29,10 @@ if "--help" in _sys.argv or "-h" in _sys.argv:
         epilog="""
 Requires: textual, plotext, psutil  (pip install textual plotext psutil)
 
-The dashboard reads from three SQLite databases relative to $BOS_ROOT:
-  - organs/D-Economy/data/ACT-metabolic.db   (EU balance & metabolism)
-  - organs/D-Immunity/data/audit_log.db       (immune / threat events)
-  - organs/D-Memory/data/traces.db            (neural trace stream)
+The dashboard reads from three SQLite databases (using ProjectPaths):
+  - data/db/organs/economy/metabolic.db      (EU balance & metabolism)
+  - data/db/organs/immunity/audit_log.db     (immune / threat events)
+  - data/db/organs/memory/traces.db          (neural trace stream)
 
 Examples:
   python bin/devtools/health_dashboard.py
@@ -167,7 +168,7 @@ class BOSDashboard(App):
 
         # 1. 刷新 EU 与 绘图
         try:
-            db_path = os.path.join(root, "organs/D-Economy/data/ACT-metabolic.db")
+            db_path = os.path.join(root, str(ProjectPaths.get_db_path("economy", "metabolic.db")))
             if os.path.exists(db_path):
                 conn = sqlite3.connect(db_path)
                 row = conn.execute(
@@ -183,7 +184,7 @@ class BOSDashboard(App):
 
         # 2. 刷新免疫日志 (增量)
         try:
-            db_path = os.path.join(root, "organs/D-Immunity/data/audit_log.db")
+            db_path = os.path.join(root, str(ProjectPaths.get_db_path("immunity", "audit_log.db")))
             if os.path.exists(db_path):
                 conn = sqlite3.connect(db_path)
                 rows = conn.execute(
@@ -202,7 +203,7 @@ class BOSDashboard(App):
 
         # 3. 刷新 Trace 流 (增量)
         try:
-            db_path = os.path.join(root, "organs/D-Memory/data/traces.db")
+            db_path = os.path.join(root, str(ProjectPaths.get_db_path("memory", "traces.db")))
             if os.path.exists(db_path):
                 conn = sqlite3.connect(db_path)
                 rows = conn.execute(
