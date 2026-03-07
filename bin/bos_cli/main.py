@@ -33,8 +33,16 @@ from .api_client import DaemonConnectionError, bos_call, make_request
 
 # Local imports
 from .ask import handle_ask, register_ask_parser
-from .federation import handle_federation_ping, handle_federation_status, register_federation_parser
+from .plugin import (
+    handle_plugin_info,
+    handle_plugin_install,
+    handle_plugin_list,
+    handle_plugin_remove,
+    register_plugin_parser,
+)
+from .federation import handle_federation_ping, handle_federation_status, handle_federation_connect, handle_federation_disconnect, register_federation_parser
 from .migrate import handle_migrate, register_migrate_parser
+from .roles import handle_roles_info, handle_roles_list, register_roles_parser
 from .ui import console, create_table, print_error, print_info, print_success, print_warning
 
 __version__ = "1.2.0"
@@ -1397,6 +1405,12 @@ def main():
     # federation — P2P node management
     register_federation_parser(subparsers)
 
+    # plugin — SynapsePlugin management
+    register_plugin_parser(subparsers)
+
+    # roles — agent role registry
+    register_roles_parser(subparsers)
+
     args = parser.parse_args()
 
     if args.command == "status":
@@ -1442,6 +1456,24 @@ def main():
             handle_federation_status(args)
         elif args.federation_cmd == "ping":
             handle_federation_ping(args)
+        elif args.federation_cmd == "connect":
+            handle_federation_connect(args)
+        elif args.federation_cmd == "disconnect":
+            handle_federation_disconnect(args)
+    elif args.command == "plugin":
+        if args.plugin_cmd == "list":
+            handle_plugin_list(args)
+        elif args.plugin_cmd == "install":
+            handle_plugin_install(args)
+        elif args.plugin_cmd == "remove":
+            handle_plugin_remove(args)
+        elif args.plugin_cmd == "info":
+            handle_plugin_info(args)
+    elif args.command == "roles":
+        if args.roles_cmd == "list":
+            handle_roles_list(args)
+        elif args.roles_cmd == "info":
+            handle_roles_info(args)
 
 if __name__ == "__main__":
     try:

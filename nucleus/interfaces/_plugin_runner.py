@@ -1,0 +1,99 @@
+"""
+---
+Type: Internal
+Status: ACTIVE
+Version: 1.0.0
+Owner: "@Builder"
+Layer: nucleus/interfaces
+Summary: Plugin subprocess runner — entry point spawned by PluginSandbox for isolated execute() calls.
+Tags:
+  - plugin
+  - runner
+  - subprocess
+  - m5
+Authority: nucleus/Z-Core/L2-Law/plugin-spec.md
+---
+
+Usage (internal — do not invoke directly):
+    python3 -m nucleus.interfaces._plugin_runner <plugin_name> <task_file>
+
+Stdout: JSON result dict  { success, output, error, eu_consumed }
+Exit code: 0 always (errors are encoded in the result dict).
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import sys
+from pathlib import Path
+
+
+async def main(plugin_name: str, task_file: str) -> None:
+    """Load plugin, execute task, print JSON result to stdout."""
+    result: dict
+
+    # --- Load task from file ---
+    try:
+        task_path = Path(task_file)
+        task: dict = json.loads(task_path.read_text())
+    except Exception as exc:  # noqa: BLE001
+        _print_error(f"failed to read task file {task_file!r}: {exc}")
+        return
+
+    # --- Load plugin via PluginLoader ---
+    try:
+        from nucleus.interfaces.plugin_loader import PluginLoader
+
+        loader = PluginLoader()
+        plugin = loader.load(plugin_name)
+    except ImportError as exc:
+        _print_error(f"ImportError: {exc}")
+        return
+    except FileNotFoundError as exc:
+        _print_error(f"plugin not found: {exc}")
+        return
+    except Exception as exc:  # noqa: BLE001
+        _print_error(f"loader error: {exc}")
+        return
+
+    # --- Init plugin ---
+    try:
+        await plugin.init({})
+    except Exception as exc:  # noqa: BLE001
+        _print_error(f"init() failed: {exc}")
+        return
+
+    # --- Execute task ---
+    try:
+        result = await plugin.execute(task)
+    except Exception as exc:  # noqa: BLE001
+        _print_error(f"execute() raised: {exc}")
+        return
+
+    # --- Emit result ---
+    try:
+        print(json.dumps(result))
+    except (TypeError, ValueError) as exc:
+        _print_error(f"result not JSON-serializable: {exc}")
+
+
+def _print_error(error: str) -> None:
+    """Print a canonical failure result dict to stdout."""
+    print(
+        json.dumps(
+            {
+                "success": False,
+                "output": None,
+                "error": error,
+                "eu_consumed": 0.0,
+            }
+        )
+    )
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 3:  # noqa: PLR2004
+        _print_error("usage: _plugin_runner <plugin_name> <task_file>")
+        sys.exit(0)
+
+    asyncio.run(main(sys.argv[1], sys.argv[2]))

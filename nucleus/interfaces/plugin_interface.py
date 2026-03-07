@@ -98,7 +98,7 @@ class SynapsePlugin(ABC):
     # Optional hooks
     # ------------------------------------------------------------------
 
-    async def cleanup(self) -> None:
+    async def cleanup(self) -> None:  # noqa: B027
         """Optional cleanup called on unload.  Default is a no-op."""
 
     # ------------------------------------------------------------------

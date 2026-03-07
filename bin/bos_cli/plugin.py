@@ -1,0 +1,175 @@
+"""
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.0.0
+Owner: "@Builder"
+Layer: L0
+Summary: bos plugin subcommands — install, list, remove, info.
+Tags:
+  - cli
+  - plugin
+  - extensibility
+  - m5
+Authority: nucleus/Z-Core/L2-Law/plugin-spec.md
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Plugin ≡ Module
+# 内涵 ≝ {handle_plugin_list, handle_plugin_install,
+#          handle_plugin_remove, handle_plugin_info, register_plugin_parser}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Plugin)}
+# 功能 ⊢ {List_Plugins, Install_Plugin, Remove_Plugin, Show_Info}
+# =============================================================================
+from __future__ import annotations
+
+import shutil
+import sys
+from pathlib import Path
+
+from .ui import console, create_table, print_error, print_info, print_success, print_warning
+
+_PLUGIN_HOME = Path.home() / ".sharedbrain" / "plugins"
+
+
+# ---------------------------------------------------------------------------
+# Handlers
+# ---------------------------------------------------------------------------
+
+
+def handle_plugin_list(args) -> None:  # noqa: ANN001
+    """List installed plugins with name / version / description."""
+    from nucleus.interfaces.plugin_loader import PluginLoader
+
+    loader = PluginLoader()
+    names = loader.discover()
+
+    if not names:
+        print_info("No plugins installed.")
+        return
+
+    table = create_table("Installed Plugins", ["Name", "Version", "Description"])
+
+    for name in names:
+        try:
+            plugin = loader.load(name)
+            meta = plugin.metadata
+            table.add_row(meta.name, meta.version, meta.description)
+        except Exception as exc:  # noqa: BLE001
+            table.add_row(name, "[red]error[/]", str(exc))
+
+    console.print(table)
+
+
+def handle_plugin_install(args) -> None:  # noqa: ANN001
+    """Install plugin from a local path: ``bos plugin install <source>``."""
+    source = Path(args.source).expanduser().resolve()
+
+    if not source.is_dir():
+        print_error(f"Source path does not exist or is not a directory: {source}")
+        sys.exit(1)
+
+    yaml_path = source / "plugin.yaml"
+    if not yaml_path.is_file():
+        print_error(f"No plugin.yaml found in {source}")
+        sys.exit(1)
+
+    import yaml  # type: ignore[import-untyped]
+
+    with yaml_path.open() as fh:
+        raw: dict = yaml.safe_load(fh) or {}
+
+    plugin_name: str = raw.get("name", "")
+    if not plugin_name:
+        print_error("plugin.yaml must contain a 'name' field.")
+        sys.exit(1)
+
+    dest = _PLUGIN_HOME / plugin_name
+    _PLUGIN_HOME.mkdir(parents=True, exist_ok=True)
+
+    if dest.exists():
+        print_warning(f"Plugin {plugin_name!r} already installed at {dest}. Overwriting…")
+        shutil.rmtree(dest)
+
+    shutil.copytree(source, dest)
+    print_success(f"Plugin {plugin_name!r} installed to {dest}")
+
+
+def handle_plugin_remove(args) -> None:  # noqa: ANN001
+    """Remove plugin: ``bos plugin remove <name>``."""
+    name: str = args.name
+    dest = _PLUGIN_HOME / name
+
+    if not dest.is_dir():
+        print_error(f"Plugin {name!r} is not installed at {dest}")
+        sys.exit(1)
+
+    shutil.rmtree(dest)
+    print_success(f"Plugin {name!r} removed.")
+
+
+def handle_plugin_info(args) -> None:  # noqa: ANN001
+    """Show plugin details: ``bos plugin info <name>``."""
+    from nucleus.interfaces.plugin_loader import PluginLoader
+
+    loader = PluginLoader()
+    try:
+        plugin = loader.load(args.name)
+    except FileNotFoundError:
+        print_error(f"Plugin {args.name!r} not found.")
+        sys.exit(1)
+    except Exception as exc:  # noqa: BLE001
+        print_error(f"Failed to load plugin {args.name!r}: {exc}")
+        sys.exit(1)
+
+    meta = plugin.metadata
+    console.rule(f"[bold cyan]Plugin: {meta.name}")
+    console.print(f"[bold]Version:[/]      {meta.version}")
+    console.print(f"[bold]Description:[/]  {meta.description}")
+    console.print(f"[bold]Author:[/]       {meta.author or '(unknown)'}")
+    console.print(f"[bold]Capabilities:[/] {', '.join(meta.capabilities) or '(none)'}")
+    console.print(f"[bold]EU/call:[/]      {meta.eu_cost_per_call}")
+    console.print(f"[bold]Network:[/]      {'yes' if meta.requires_network else 'no'}")
+
+
+# ---------------------------------------------------------------------------
+# Parser registration
+# ---------------------------------------------------------------------------
+
+
+def register_plugin_parser(subparsers) -> None:  # noqa: ANN001
+    """Register the ``plugin`` subcommand and its sub-subcommands."""
+    plugin_parser = subparsers.add_parser(
+        "plugin",
+        help="Manage SynapsePlugins — install, list, remove, info",
+    )
+    plugin_subparsers = plugin_parser.add_subparsers(
+        dest="plugin_cmd",
+        required=True,
+    )
+
+    # list
+    plugin_subparsers.add_parser("list", help="List installed plugins")
+
+    # install
+    install_p = plugin_subparsers.add_parser(
+        "install",
+        help="Install a plugin from a local path",
+    )
+    install_p.add_argument("source", help="Path to plugin directory")
+
+    # remove
+    remove_p = plugin_subparsers.add_parser(
+        "remove",
+        help="Remove an installed plugin by name",
+    )
+    remove_p.add_argument("name", help="Plugin name (kebab-case)")
+
+    # info
+    info_p = plugin_subparsers.add_parser(
+        "info",
+        help="Show detailed info for an installed plugin",
+    )
+    info_p.add_argument("name", help="Plugin name (kebab-case)")

@@ -219,6 +219,133 @@ def _resolve_target(target: str) -> tuple[str, int]:
     return "", 0
 
 
+def _save_federation_config(cfg: dict) -> None:
+    """Write the updated federation config back to disk."""
+    try:
+        import yaml  # type: ignore[import]
+
+        _FEDERATION_CONFIG.parent.mkdir(parents=True, exist_ok=True)
+        _FEDERATION_CONFIG.write_text(
+            yaml.dump(cfg, default_flow_style=False, allow_unicode=True),
+            encoding="utf-8",
+        )
+    except Exception as exc:  # noqa: BLE001
+        print_error(f"Failed to save federation.yaml: {exc}")
+        raise
+
+
+def handle_federation_connect(args: object) -> None:
+    """Add a new peer node: ``bos federation connect <host> <port> [--name NAME]``.
+
+    Steps
+    -----
+    1. Attempt a handshake ``POST /synapse/ping`` to get the remote node identity.
+    2. Add the peer entry to ``config/federation.yaml``.
+    3. Print success with the resolved ``node_id``.
+    """
+    host: str = getattr(args, "host", "")
+    port: int = int(getattr(args, "port", 0))
+    display_name: str | None = getattr(args, "name", None)
+
+    if not host or not port:
+        print_error("Usage: bos federation connect <host> <port> [--name NAME]")
+        sys.exit(2)
+
+    console.print(f"Connecting to [cyan]{host}:{port}[/cyan] …")
+
+    # Step 1: handshake
+    remote_node_id: str | None = None
+    remote_display: str | None = display_name
+    try:
+        import urllib.request
+
+        identity = _load_local_identity() or {}
+        local_node_id = identity.get("node_id", "cli")
+        payload = json.dumps({"node_id": local_node_id}).encode()
+        req = urllib.request.Request(
+            f"http://{host}:{port}/synapse/ping",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            data = json.loads(resp.read().decode())
+        remote_node_id = data.get("node_id") or data.get("id")
+        if not remote_display:
+            remote_display = data.get("display_name") or data.get("name") or f"{host}:{port}"
+        print_success(f"Handshake successful — remote node_id: {remote_node_id}")
+    except Exception as exc:  # noqa: BLE001
+        print_warning(f"Handshake failed ({exc}) — adding peer without confirmed identity.")
+        import uuid
+
+        remote_node_id = remote_node_id or f"unknown-{uuid.uuid4().hex[:8]}"
+        remote_display = remote_display or f"{host}:{port}"
+
+    # Step 2: persist to config/federation.yaml
+    cfg = _load_federation_config()
+    fed: dict = cfg.setdefault("federation", {})
+    peers: list = fed.setdefault("peers", []) or []
+
+    # De-duplicate by node_id or host+port
+    peers = [
+        p for p in peers
+        if p.get("node_id") != remote_node_id
+        and not (p.get("host") == host and p.get("port") == port)
+    ]
+    peers.append(
+        {
+            "node_id": remote_node_id,
+            "host": host,
+            "port": port,
+            "display_name": remote_display,
+        }
+    )
+    fed["peers"] = peers
+    cfg["federation"] = fed
+
+    try:
+        _save_federation_config(cfg)
+    except Exception:  # noqa: BLE001
+        sys.exit(1)
+
+    # Step 3: success
+    print_success(
+        f"Peer added — node_id: [bold]{remote_node_id}[/bold]  "
+        f"({remote_display}) at {host}:{port}"
+    )
+    console.print(f"📋 Config saved to [dim]{_FEDERATION_CONFIG}[/dim]")
+
+
+def handle_federation_disconnect(args: object) -> None:
+    """Remove a peer node: ``bos federation disconnect <node-id>``.
+
+    Removes the matching peer entry from ``config/federation.yaml``.
+    """
+    node_id: str = getattr(args, "node_id", "")
+    if not node_id:
+        print_error("Usage: bos federation disconnect <node-id>")
+        sys.exit(2)
+
+    cfg = _load_federation_config()
+    fed: dict = cfg.get("federation", {})
+    peers: list = fed.get("peers", []) or []
+
+    updated = [p for p in peers if p.get("node_id") != node_id]
+    if len(updated) == len(peers):
+        print_warning(f"Node '{node_id}' not found in federation.yaml — nothing removed.")
+        sys.exit(1)
+
+    fed["peers"] = updated
+    cfg["federation"] = fed
+    try:
+        _save_federation_config(cfg)
+    except Exception:  # noqa: BLE001
+        sys.exit(1)
+
+    print_success(f"Peer [bold]{node_id}[/bold] removed from federation.")
+    console.print(f"📋 Config saved to [dim]{_FEDERATION_CONFIG}[/dim]")
+
+
 # ---------------------------------------------------------------------------
 # Parser registration
 # ---------------------------------------------------------------------------
@@ -241,3 +368,13 @@ def register_federation_parser(subparsers: object) -> None:
         "target",
         help="Remote node address as host:port or UUIDv4 node_id (resolved from federation.yaml)",
     )
+
+    # connect
+    connect_parser = fed_subparsers.add_parser("connect", help="Add a new peer node to the federation")
+    connect_parser.add_argument("host", help="Remote node host (e.g. 192.168.1.10)")
+    connect_parser.add_argument("port", type=int, help="Remote node port (e.g. 8080)")
+    connect_parser.add_argument("--name", dest="name", default=None, help="Optional display name for the peer")
+
+    # disconnect
+    disconnect_parser = fed_subparsers.add_parser("disconnect", help="Remove a peer node from the federation")
+    disconnect_parser.add_argument("node_id", help="node_id of the peer to remove")
