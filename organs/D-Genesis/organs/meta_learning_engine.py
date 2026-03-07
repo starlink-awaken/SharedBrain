@@ -634,6 +634,16 @@ class MetaLearningEngine(BaseMembrane):
         """记录日志"""
         _log.info("[MetaLearningEngine] {message}")
 
+    def health_check(self) -> dict:
+        """Return operational health metrics for this organ."""
+        stats = self.get_statistics()
+        return {
+            "organ": "MetaLearningEngine",
+            "status": "ok",
+            "total_policies": stats.get("total_policies", 0),
+            "total_tasks": stats.get("total_tasks", 0),
+        }
+
     def ping(self) -> bool:
         """健康检查"""
         return True

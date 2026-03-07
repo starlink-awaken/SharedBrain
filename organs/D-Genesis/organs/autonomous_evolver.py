@@ -1,3 +1,14 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Layer: L3
+Constraint: "[!!] AUTONOMOUS_EVOLVER"
+Summary: 'AutonomousEvolver — self-evolving loop: Arena errors → LLM patch → Devil audit → hot-load.'
+---
+"""
 import logging
 import os
 import time
@@ -5,25 +16,7 @@ from typing import Any
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L3
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for autonomous_evolver.py'
-Tags:
-- auto-metadata
----
-"""
-
 _log = logging.getLogger(__name__)
-# Ensure BOS_ROOT is in path
-if "BOS_ROOT" not in os.environ:
-    pass
-
 
 # Ensure BOS_ROOT is in path
 if "BOS_ROOT" not in os.environ:
@@ -141,6 +134,14 @@ class AutonomousEvolver(BaseMembrane):
 
     def validate_internal_state(self) -> bool:
         return True
+
+    def health_check(self) -> dict:
+        """Return operational status of this organ."""
+        return {
+            "organ": "AutonomousEvolver",
+            "status": "ok",
+            "bos_root": os.environ.get("BOS_ROOT", "unset"),
+        }
 
 
 Evolver = AutonomousEvolver()

@@ -1,28 +1,18 @@
-import logging
-import os
-
 """
 ---
 Type: Organ
 Status: ACTIVE
-Version: 0.0.0
-Owner: '@Sisyphus'
+Version: 1.0.0
+Owner: '@Prime'
 Layer: L3
-Constraint: "[!!] AUTO_ADDED_METADATA"
-Summary: 'Auto-added metadata for organs/D-Genesis/organs/assembler.py'
-Tags:
-- auto-metadata
+Constraint: "[!!] ROLE_ASSEMBLER"
+Summary: 'D-Genesis Assembler — constructs RoleProfiles from Orthogonal Material Library components.'
 ---
 """
+import logging
+import os
 
-"""
-D-Genesis: The Assembler
-Dynamically constructs RoleProfiles by pulling components from the Orthogonal Material Library.
-"""
 _log = logging.getLogger(__name__)
-
-
-logger = logging.getLogger("bos.genesis.assembler")
 
 
 class ConflictMatrixException(Exception):
@@ -65,7 +55,7 @@ class RoleAssembler:
         Builds a full Role Profile out of scattered atomic material IDs.
         Enforces Conflict Matrix validation to prevent 'Schizophrenic' Agents.
         """
-        logger.info(f"🧬 [Assembler] Stitching DNA for new Role: {role_name} from {component_ids}")
+        _log.info(f"🧬 [Assembler] Stitching DNA for new Role: {role_name} from {component_ids}")
 
         assembled_profile = {
             "name": role_name,
@@ -115,7 +105,7 @@ class RoleAssembler:
                     found = True
 
             if not found:
-                logger.error(
+                _log.error(
                     f"🛑 [Assembler FATAL] Required component '{cid}' not found in material library!"
                 )
                 raise ValueError(f"GenesisAssemblyError: Missing required genetic material {cid}")
@@ -130,7 +120,7 @@ class RoleAssembler:
                 current_ids = {m["id"] for m in all_materials}
                 intersection = conflicts.intersection(current_ids)
                 if intersection:
-                    logger.error(
+                    _log.error(
                         f"🛑 [Assembler FATAL] Trait Conflict detected! {mat['id']} cannot coexist with {intersection}"
                     )
                     raise ConflictMatrixException(
@@ -161,6 +151,14 @@ class RoleAssembler:
                 prompt += f"- {k['name']} -> {k['pointer']}\n"
 
         return prompt
+
+    def health_check(self) -> dict:
+        """Return operational status of this organ."""
+        return {
+            "organ": "RoleAssembler",
+            "status": "ok",
+            "materials_dir_exists": os.path.isdir(self.materials_dir),
+        }
 
 
 # Singleton instance

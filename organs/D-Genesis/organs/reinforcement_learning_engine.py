@@ -26,7 +26,6 @@ Tags:
 - q-learning
 """
 
-_log = logging.getLogger(__name__)
 # 注入路径
 sys.path.insert(
     0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
@@ -669,6 +668,16 @@ class ReinforcementLearningEngine(BaseMembrane):
     def _log(self, message: str):
         """记录日志"""
         _log.info("[ReinforcementLearningEngine] {message}")
+
+    def health_check(self) -> dict:
+        """Return operational health metrics for this organ."""
+        stats = self.get_statistics()
+        return {
+            "organ": "RLEngine",
+            "status": "ok",
+            "total_tasks": stats.get("total_tasks", 0),
+            "buffer_size": stats.get("buffer_size", 0),
+        }
 
     def ping(self) -> bool:
         """健康检查"""

@@ -168,6 +168,16 @@ class AlignmentEngine(BaseMembrane):
         self._impl_scanner = None
         self._diff_analyzer = None
 
+    def health_check(self) -> dict:
+        """Return operational health metrics."""
+        return {
+            "status": "healthy",
+            "organ": "AlignmentEngine",
+            "root": str(self.root),
+            "doc_extractor_ready": self._doc_extractor is not None,
+            "impl_scanner_ready": self._impl_scanner is not None,
+        }
+
     # ------------------------------------------------------------------
     # Document access control (Task 4: security stub)
     # ------------------------------------------------------------------

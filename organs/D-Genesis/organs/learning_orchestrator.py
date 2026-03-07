@@ -24,7 +24,6 @@ Tags:
 - rl
 - meta-learning
 """
-_log = logging.getLogger(__name__)
 # 注入路径
 sys.path.insert(
     0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
@@ -507,6 +506,17 @@ class LearningOrchestrator(BaseMembrane):
     def _log(self, message: str):
         """记录日志"""
         _log.info("[LearningOrchestrator] {message}")
+
+    def health_check(self) -> dict:
+        """Return operational health metrics for this organ."""
+        stats = self.get_statistics()
+        return {
+            "organ": "LearningOrchestrator",
+            "status": "ok",
+            "total_tasks": stats.get("total_tasks", 0),
+            "completed_tasks": stats.get("completed_tasks", 0),
+            "active_sessions": stats.get("active_sessions", 0),
+        }
 
     def ping(self) -> bool:
         """健康检查"""

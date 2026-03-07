@@ -408,6 +408,16 @@ class ExplorationEngine(BaseMembrane):
         """记录日志"""
         _log.info("[ExplorationEngine] {message}")
 
+    def health_check(self) -> dict:
+        """Return operational health metrics for this organ."""
+        stats = self.get_all_stats()
+        return {
+            "organ": "ExplorationEngine",
+            "status": "ok",
+            "arm_count": len(stats),
+            "strategy": getattr(self, "strategy", "ucb"),
+        }
+
     def ping(self) -> bool:
         """健康检查"""
         return True

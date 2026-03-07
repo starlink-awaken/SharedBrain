@@ -1,22 +1,22 @@
-import argparse
-import logging
-from datetime import datetime
-from pathlib import Path
-
 #!/usr/bin/env python3
 """
 ---
 Type: Organ
 Status: ACTIVE
-Version: 0.0.0
-Owner: '@Sisyphus'
+Version: 1.0.0
+Owner: '@Prime'
 Layer: L3
-Constraint: "[!!] AUTO_ADDED_METADATA"
-Summary: 'Auto-added metadata for organs/D-Genesis/organs/doc_evolution_helper.py'
-Tags:
-- auto-metadata
+Constraint: "[!!] DOC_EVOLUTION_HELPER"
+Summary: 'DocEvolutionHelper — creates structured Markdown documents within the B-OS layer hierarchy.'
 ---
 """
+import argparse
+import logging
+from datetime import datetime
+from pathlib import Path
+
+_log = logging.getLogger(__name__)
+ROOT = Path(__file__).resolve().parent.parent.parent
 
 
 # =============================================================================
@@ -27,13 +27,6 @@ Tags:
 # 外延 ≝ {g | g ∈ D-Genesis ∧ evolves(g, System)}
 # 功能 ⊢ {EvolveSystem, CreateComponents, TransformStructure}
 # =============================================================================
-
-_log = logging.getLogger(__name__)
-ROOT = Path(__file__).resolve().parent.parent.parent
-
-
-
-ROOT = Path(__file__).resolve().parent.parent.parent
 
 TYPES = {
     "protocol": {"layer": "L2", "dir": "02-Law/02-protocols"},

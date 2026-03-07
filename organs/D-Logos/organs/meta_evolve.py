@@ -635,6 +635,14 @@ class MetaEvolveEngine(BaseMembrane):
         self._generator = UpdateSuggestionGenerator()
         self._learner = UpdatePatternLearner()
 
+    def health_check(self) -> dict:
+        """Return operational health metrics."""
+        return {
+            "status": "healthy",
+            "organ": "MetaEvolveEngine",
+            "plugins_loaded": len(self._learner.get_patterns()) if hasattr(self._learner, 'get_patterns') else 0,
+        }
+
     # ------------------------------------------------------------------
     # Primary public API
     # ------------------------------------------------------------------
