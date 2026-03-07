@@ -104,7 +104,7 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 **时间窗口**: 2026-04-01 → 2026-06-30  
 **测试目标**: 5000+ 单元测试 / 30+ 集成测试
 
-### 里程碑 M6: 生产就绪基础设施
+### 里程碑 M1: 生产就绪基础设施
 
 **目标**: 消除"只能在开发者机器上运行"的根本障碍，实现标准化可重现部署。
 
@@ -134,7 +134,7 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 
 ---
 
-### 里程碑 M7: LLM 集成增强
+### 里程碑 M2: LLM 集成增强
 
 **目标**: 将 IntentClassifier 从规则引擎升级为 LLM 驱动的语义理解系统，实现自然语言直接驱动 B-OS。
 
@@ -146,7 +146,7 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 5. **意图缓存层** — 相同语义意图（语义相似度 > 0.95）复用分类结果，TTL=1 小时
 6. **Prompt 模板系统** — `nucleus/Z-Spore/` 中定义标准化 Prompt 模板，支持版本管理
 
-**依赖关系**: 依赖 M6（稳定运行环境）
+**依赖关系**: 依赖 M1（稳定运行环境）
 
 **成功指标（可量化）**：
 - [ ] IntentClassifier 自然语言分类准确率 > 92%（基于测试集）
@@ -163,7 +163,7 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 
 ---
 
-### 里程碑 M8: 可观测性升级
+### 里程碑 M3: 可观测性升级
 
 **目标**: 从"猜测系统状态"升级为"一眼看清系统全貌"。
 
@@ -176,7 +176,7 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 6. **蜂群拓扑可视化** — Worker 节点拓扑图（Terminal ASCII art + Web SVG）
 7. **告警通知集成** — 支持 Webhook（Slack/Discord）、邮件通知（可选）
 
-**依赖关系**: 依赖 M6（健康检查端点基础）
+**依赖关系**: 依赖 M1（健康检查端点基础）
 
 **成功指标（可量化）**：
 - [ ] Web Dashboard 加载时间 < 1s（本地部署）
@@ -198,7 +198,7 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 **时间窗口**: 2026-07-01 → 2026-09-30  
 **Epoch 目标**: Beta → Gamma 升级
 
-### 里程碑 M9: 多节点 P2P 联邦
+### 里程碑 M4: 多节点 P2P 联邦
 
 **目标**: 打破单机限制，实现多个 B-OS 节点的任务路由与记忆同步，开启分布式意识形态。
 
@@ -211,7 +211,7 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 6. **跨节点蜂群协调** — Swarm 调度器扩展，支持将 COMPLEX 任务路由到算力更强的节点
 7. **联邦身份验证** — SOVEREIGN_KEY 互验证 + 节点公钥证书体系
 
-**依赖关系**: 依赖 M6（稳定单节点基础）、M8（监控跨节点状态）
+**依赖关系**: 依赖 M1（稳定单节点基础）、M3（监控跨节点状态）
 
 **成功指标（可量化）**：
 - [ ] 2 节点联邦下任务路由成功率 > 95%
@@ -229,7 +229,7 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 
 ---
 
-### 里程碑 M10: 插件生态
+### 里程碑 M5: 插件生态
 
 **目标**: 将 B-OS 从封闭系统转变为可扩展平台，吸引外部开发者贡献 Worker 插件。
 
@@ -242,7 +242,7 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 6. **插件市场 UI** — Web Dashboard 集成插件浏览与一键安装
 7. **贡献者工具包** — `docs/30-development/plugin-development.md` + 插件模板 `cookiecutter`
 
-**依赖关系**: 依赖 M6（稳定部署）、M8（插件监控）、M7（LLM 增强 Worker）
+**依赖关系**: 依赖 M1（稳定部署）、M3（插件监控）、M2（LLM 增强 Worker）
 
 **成功指标（可量化）**：
 - [ ] 插件安装流程：`./bos plugin install <name>` 30 秒内完成
@@ -262,7 +262,7 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 
 **季度主题**: *"让 B-OS 成为企业级 AI 操作系统"*
 
-### 里程碑 M11: 企业级功能（2026 Q4）
+### 里程碑 M6: 企业级功能（2026 Q4）
 
 **目标**: 满足企业客户的合规、权限、审计要求，开启商业化路径。
 
@@ -275,7 +275,7 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 6. **SLA 合同体系** — 正式 SLA 文档，99.5% 月可用率承诺，违约补偿条款
 7. **企业支持通道** — 专属 Slack 频道 + 4h 响应 SLA
 
-**依赖关系**: 依赖 M9（多节点基础）、M6（生产部署）
+**依赖关系**: 依赖 M4（多节点基础）、M1（生产部署）
 
 **成功指标（可量化）**：
 - [ ] 多租户隔离：租户 A 的数据对租户 B 不可见（渗透测试验证）
@@ -291,7 +291,7 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 
 ---
 
-### 里程碑 M12: 自主进化能力（2026 Q4 - 2027 Q1）
+### 里程碑 M7: 自主进化能力（2026 Q4 - 2027 Q1）
 
 **目标**: 实现 SOUL.md 愿景的核心承诺——系统能够自主学习、自动优化、自愈演进。
 
@@ -304,7 +304,7 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 6. **进化报告** — 定期自动生成系统进化报告（性能改进 / 新提炼 Archetype / 学习收益）
 7. **Arena 评估框架完善** — `tests/architecture/` B-OS Arena，静态语料库测试 + 历史 Bug 回放
 
-**依赖关系**: 依赖 M7（LLM 集成）、M9（联邦数据）、M11（审计基础）
+**依赖关系**: 依赖 M2（LLM 集成）、M4（联邦数据）、M6（审计基础）
 
 **成功指标（可量化）**：
 - [ ] 系统在 30 天运行后，任务成功率相比初始提升 > 10%（通过 Arena 基准对比）
@@ -321,7 +321,7 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 
 ---
 
-### 里程碑 M13: 生态规模化（2027 Q1-Q2）
+### 里程碑 M8: 生态规模化（2027 Q1-Q2）
 
 **目标**: 构建自持续的插件生态与开发者社区，实现平台网络效应。
 
@@ -343,50 +343,50 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 
 ## 5. 每个里程碑的详细任务分解
 
-### M6 生产就绪基础设施 — 任务清单
+### M1 生产就绪基础设施 — 任务清单
 
 | # | 任务 | 文件路径 | 工时估计 | 优先级 |
 |---|------|---------|---------|--------|
-| M6.1 | 创建 Dockerfile（多阶段构建）| `deployment/Dockerfile` | 1 天 | P0 |
-| M6.2 | 创建 docker-compose.yml | `deployment/docker-compose.yml` | 0.5 天 | P0 |
-| M6.3 | 编写 systemd service 文件 | `deployment/sharedbrain-bos.service` | 0.5 天 | P0 |
-| M6.4 | 编写 launchd plist 文件 | `deployment/com.sharedbrain.bos.plist` | 0.5 天 | P1 |
-| M6.5 | 增强 `/health` 端点（返回组件状态）| `bos_daemon/api.py` | 2 天 | P0 |
-| M6.6 | 备份脚本 backup.sh | `bin/ops/backup.sh` | 1 天 | P0 |
-| M6.7 | 恢复脚本 restore.sh | `bin/ops/restore.sh` | 1 天 | P1 |
-| M6.8 | 完善 .env.template | `config/templates/.env.template` | 0.5 天 | P0 |
-| M6.9 | DB 迁移工具 `bos migrate` | `bin/bos_cli/migrate.py` | 3 天 | P1 |
-| M6.10 | 容器化集成测试 | `tests/integration/test_docker.py` | 2 天 | P1 |
-| M6.11 | 部署文档 | `docs/40-operations/deployment-guide.md` | 1 天 | P1 |
+| M1.1 | 创建 Dockerfile（多阶段构建）| `deployment/Dockerfile` | 1 天 | P0 |
+| M1.2 | 创建 docker-compose.yml | `deployment/docker-compose.yml` | 0.5 天 | P0 |
+| M1.3 | 编写 systemd service 文件 | `deployment/sharedbrain-bos.service` | 0.5 天 | P0 |
+| M1.4 | 编写 launchd plist 文件 | `deployment/com.sharedbrain.bos.plist` | 0.5 天 | P1 |
+| M1.5 | 增强 `/health` 端点（返回组件状态）| `bos_daemon/api.py` | 2 天 | P0 |
+| M1.6 | 备份脚本 backup.sh | `bin/ops/backup.sh` | 1 天 | P0 |
+| M1.7 | 恢复脚本 restore.sh | `bin/ops/restore.sh` | 1 天 | P1 |
+| M1.8 | 完善 .env.template | `config/templates/.env.template` | 0.5 天 | P0 |
+| M1.9 | DB 迁移工具 `bos migrate` | `bin/bos_cli/migrate.py` | 3 天 | P1 |
+| M1.10 | 容器化集成测试 | `tests/integration/test_docker.py` | 2 天 | P1 |
+| M1.11 | 部署文档 | `docs/40-operations/deployment-guide.md` | 1 天 | P1 |
 
-### M7 LLM 集成增强 — 任务清单
-
-| # | 任务 | 文件路径 | 工时估计 | 优先级 |
-|---|------|---------|---------|--------|
-| M7.1 | IntentClassifier LLM 路径实现 | `nucleus/Z-Microkernel/` | 3 天 | P0 |
-| M7.2 | Ollama 后端适配器 | `organs/D-Execution/` | 2 天 | P0 |
-| M7.3 | `./bos ask` 命令实现 | `bin/bos_cli/ask.py` | 2 天 | P0 |
-| M7.4 | 自然语言 → BOS-URI 转换器 | `organs/D-Gateway/` | 3 天 | P0 |
-| M7.5 | Worker 结果摘要 LLM 模块 | `organs/D-Execution/` | 2 天 | P1 |
-| M7.6 | 意图分类缓存层 | `nucleus/Z-Microkernel/` | 1 天 | P1 |
-| M7.7 | LLM 调用失败 Fallback 机制 | `organs/D-Execution/` | 1.5 天 | P0 |
-| M7.8 | Prompt 模板版本化系统 | `nucleus/Z-Spore/dna/` | 2 天 | P1 |
-| M7.9 | LLM 集成测试套件 | `tests/integration/test_llm.py` | 2 天 | P0 |
-| M7.10 | EU 成本追踪（LLM 调用）| `organs/D-Economy/` | 1 天 | P1 |
-
-### M8 可观测性升级 — 任务清单
+### M2 LLM 集成增强 — 任务清单
 
 | # | 任务 | 文件路径 | 工时估计 | 优先级 |
 |---|------|---------|---------|--------|
-| M8.1 | Rich TUI 重构 Dashboard | `bin/bos_cli/dashboard.py` | 3 天 | P0 |
-| M8.2 | 结构化 JSON Lines 日志系统 | `nucleus/Z-Microkernel/logging.py` | 2 天 | P0 |
-| M8.3 | FastAPI Web Server 基础 | `organs/D-Dashboard/server.py`（新建）| 2 天 | P1 |
-| M8.4 | htmx 实时任务流页面 | `organs/D-Dashboard/templates/` | 2 天 | P1 |
-| M8.5 | WebSocket 任务状态推送 | `organs/D-Dashboard/ws.py` | 1.5 天 | P1 |
-| M8.6 | Prometheus `/metrics` 端点 | `bos_daemon/api.py` | 1 天 | P1 |
-| M8.7 | EU 趋势 ASCII 图表 | `bin/bos_cli/charts.py` | 1 天 | P2 |
-| M8.8 | Webhook 告警集成 | `nucleus/Z-Microkernel/alerting.py` | 1.5 天 | P2 |
-| M8.9 | Dashboard 测试 | `tests/e2e/test_dashboard.py` | 1.5 天 | P1 |
+| M2.1 | IntentClassifier LLM 路径实现 | `nucleus/Z-Microkernel/` | 3 天 | P0 |
+| M2.2 | Ollama 后端适配器 | `organs/D-Execution/` | 2 天 | P0 |
+| M2.3 | `./bos ask` 命令实现 | `bin/bos_cli/ask.py` | 2 天 | P0 |
+| M2.4 | 自然语言 → BOS-URI 转换器 | `organs/D-Gateway/` | 3 天 | P0 |
+| M2.5 | Worker 结果摘要 LLM 模块 | `organs/D-Execution/` | 2 天 | P1 |
+| M2.6 | 意图分类缓存层 | `nucleus/Z-Microkernel/` | 1 天 | P1 |
+| M2.7 | LLM 调用失败 Fallback 机制 | `organs/D-Execution/` | 1.5 天 | P0 |
+| M2.8 | Prompt 模板版本化系统 | `nucleus/Z-Spore/dna/` | 2 天 | P1 |
+| M2.9 | LLM 集成测试套件 | `tests/integration/test_llm.py` | 2 天 | P0 |
+| M2.10 | EU 成本追踪（LLM 调用）| `organs/D-Economy/` | 1 天 | P1 |
+
+### M3 可观测性升级 — 任务清单
+
+| # | 任务 | 文件路径 | 工时估计 | 优先级 |
+|---|------|---------|---------|--------|
+| M3.1 | Rich TUI 重构 Dashboard | `bin/bos_cli/dashboard.py` | 3 天 | P0 |
+| M3.2 | 结构化 JSON Lines 日志系统 | `nucleus/Z-Microkernel/logging.py` | 2 天 | P0 |
+| M3.3 | FastAPI Web Server 基础 | `organs/D-Dashboard/server.py`（新建）| 2 天 | P1 |
+| M3.4 | htmx 实时任务流页面 | `organs/D-Dashboard/templates/` | 2 天 | P1 |
+| M3.5 | WebSocket 任务状态推送 | `organs/D-Dashboard/ws.py` | 1.5 天 | P1 |
+| M3.6 | Prometheus `/metrics` 端点 | `bos_daemon/api.py` | 1 天 | P1 |
+| M3.7 | EU 趋势 ASCII 图表 | `bin/bos_cli/charts.py` | 1 天 | P2 |
+| M3.8 | Webhook 告警集成 | `nucleus/Z-Microkernel/alerting.py` | 1.5 天 | P2 |
+| M3.9 | Dashboard 测试 | `tests/e2e/test_dashboard.py` | 1.5 天 | P1 |
 
 ---
 
@@ -396,31 +396,31 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 
 | 功能 | 用户价值 (1-10) | 技术复杂度 (1-10) | 战略重要性 (1-10) | 优先级 | 里程碑 |
 |------|:-----------:|:----------:|:----------:|:------:|:------:|
-| Docker 化部署 | 9 | 3 | 10 | 🔴 P0 | M6 |
-| 健康检查端点 | 8 | 2 | 9 | 🔴 P0 | M6 |
-| 备份自动化 | 8 | 3 | 9 | 🔴 P0 | M6 |
-| `./bos ask` 自然语言命令 | 10 | 6 | 10 | 🔴 P0 | M7 |
-| IntentClassifier LLM 增强 | 8 | 7 | 9 | 🔴 P0 | M7 |
-| Rich TUI Dashboard | 7 | 4 | 7 | 🟠 P1 | M8 |
-| 结构化日志系统 | 7 | 3 | 8 | 🟠 P1 | M8 |
-| Web Dashboard (FastAPI+htmx) | 7 | 5 | 7 | 🟠 P1 | M8 |
-| DB 迁移工具 | 6 | 4 | 8 | 🟠 P1 | M6 |
-| Prometheus 指标 | 6 | 2 | 7 | 🟠 P1 | M8 |
-| Webhook 告警 | 6 | 3 | 7 | 🟡 P2 | M8 |
-| 多节点联邦路由 | 9 | 9 | 10 | 🟠 P1 | M9 |
-| 联邦记忆同步 | 8 | 9 | 9 | 🟠 P1 | M9 |
-| Worker 结果智能摘要 | 7 | 5 | 7 | 🟡 P2 | M7 |
-| 插件标准规范 | 9 | 6 | 10 | 🟠 P1 | M10 |
-| 插件 CLI 工具 | 8 | 4 | 9 | 🟠 P1 | M10 |
-| 官方插件包 (5个) | 8 | 6 | 8 | 🟡 P2 | M10 |
-| RBAC 权限系统 | 7 | 7 | 8 | 🟡 P2 | M11 |
-| 多租户支持 | 6 | 8 | 7 | 🟡 P2 | M11 |
-| Active-Zero 学习闭环 | 9 | 10 | 10 | 🟢 P3 | M12 |
-| 自动 Archetype 提炼 | 8 | 9 | 9 | 🟢 P3 | M12 |
-| MEMRL 强化学习 | 7 | 10 | 9 | 🟢 P3 | M12 |
-| GeneStitcher 基因缝合 | 6 | 9 | 8 | 🟢 P3 | M12 |
-| SSO 集成 | 5 | 6 | 6 | 🟢 P3 | M11 |
-| 高可用 Active-Passive | 7 | 8 | 7 | 🟢 P3 | M11 |
+| Docker 化部署 | 9 | 3 | 10 | 🔴 P0 | M1 |
+| 健康检查端点 | 8 | 2 | 9 | 🔴 P0 | M1 |
+| 备份自动化 | 8 | 3 | 9 | 🔴 P0 | M1 |
+| `./bos ask` 自然语言命令 | 10 | 6 | 10 | 🔴 P0 | M2 |
+| IntentClassifier LLM 增强 | 8 | 7 | 9 | 🔴 P0 | M2 |
+| Rich TUI Dashboard | 7 | 4 | 7 | 🟠 P1 | M3 |
+| 结构化日志系统 | 7 | 3 | 8 | 🟠 P1 | M3 |
+| Web Dashboard (FastAPI+htmx) | 7 | 5 | 7 | 🟠 P1 | M3 |
+| DB 迁移工具 | 6 | 4 | 8 | 🟠 P1 | M1 |
+| Prometheus 指标 | 6 | 2 | 7 | 🟠 P1 | M3 |
+| Webhook 告警 | 6 | 3 | 7 | 🟡 P2 | M3 |
+| 多节点联邦路由 | 9 | 9 | 10 | 🟠 P1 | M4 |
+| 联邦记忆同步 | 8 | 9 | 9 | 🟠 P1 | M4 |
+| Worker 结果智能摘要 | 7 | 5 | 7 | 🟡 P2 | M2 |
+| 插件标准规范 | 9 | 6 | 10 | 🟠 P1 | M5 |
+| 插件 CLI 工具 | 8 | 4 | 9 | 🟠 P1 | M5 |
+| 官方插件包 (5个) | 8 | 6 | 8 | 🟡 P2 | M5 |
+| RBAC 权限系统 | 7 | 7 | 8 | 🟡 P2 | M6 |
+| 多租户支持 | 6 | 8 | 7 | 🟡 P2 | M6 |
+| Active-Zero 学习闭环 | 9 | 10 | 10 | 🟢 P3 | M7 |
+| 自动 Archetype 提炼 | 8 | 9 | 9 | 🟢 P3 | M7 |
+| MEMRL 强化学习 | 7 | 10 | 9 | 🟢 P3 | M7 |
+| GeneStitcher 基因缝合 | 6 | 9 | 8 | 🟢 P3 | M7 |
+| SSO 集成 | 5 | 6 | 6 | 🟢 P3 | M6 |
+| 高可用 Active-Passive | 7 | 8 | 7 | 🟢 P3 | M6 |
 
 ---
 
@@ -503,7 +503,7 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 | 月活跃任务数 (MAT) | 内部测试 | > 200/月 | > 1000/月 | > 5000/月 |
 | 任务完成率 | > 85% | > 90% | > 93% | > 95% |
 | 蜂群平均利用率 | 未测量 | > 40% | > 60% | > 70% |
-| 自然语言任务成功率 | N/A (规则引擎) | > 90% (M7 后) | > 93% | > 95% |
+| 自然语言任务成功率 | N/A (规则引擎) | > 90% (M2 后) | > 93% | > 95% |
 | EU 净值增长率 | N/A | 正值 | > +10%/月 | > +20%/月 |
 
 ### 8.3 生态指标（社区与平台）
@@ -520,7 +520,7 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 
 ### 8.4 指标监控机制
 
-- **每日自动收集**: 技术指标通过 Prometheus + `/metrics` 端点（M8 后）
+- **每日自动收集**: 技术指标通过 Prometheus + `/metrics` 端点（M3 后）
 - **每周人工审查**: 产品指标汇总（`./bos report weekly`，计划命令）
 - **每月战略审查**: 生态指标 + 路线图进度 Review，调整优先级
 
@@ -532,12 +532,12 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 
 | 风险 | 概率 | 影响 | 综合评分 | 应急预案 |
 |------|------|------|---------|---------|
-| LLM API 成本不可控（M7） | 中 | 高 | 🔴 9 | EU 成本追踪 + 每月预算上限 + Ollama 本地 fallback |
-| 分布式一致性 Bug（M9） | 高 | 高 | 🔴 9 | 首期限最终一致性、充分的混沌测试（`tests/chaos/`）|
-| 自主进化产生不安全 Archetype（M12） | 中 | 极高 | 🔴 10 | 强制 RFC 门控 + `@Devil` 审计角色必须 review |
-| 插件生态安全漏洞（M10） | 中 | 高 | 🔴 9 | 沙箱隔离 + D-Immunity 强制审计 + 插件签名验证 |
+| LLM API 成本不可控（M2） | 中 | 高 | 🔴 9 | EU 成本追踪 + 每月预算上限 + Ollama 本地 fallback |
+| 分布式一致性 Bug（M4） | 高 | 高 | 🔴 9 | 首期限最终一致性、充分的混沌测试（`tests/chaos/`）|
+| 自主进化产生不安全 Archetype（M7） | 中 | 极高 | 🔴 10 | 强制 RFC 门控 + `@Devil` 审计角色必须 review |
+| 插件生态安全漏洞（M5） | 中 | 高 | 🔴 9 | 沙箱隔离 + D-Immunity 强制审计 + 插件签名验证 |
 | 关键贡献者流失 | 低 | 极高 | 🟡 7 | 文档化 AGENTS.md、录制架构视频教程、扩大核心团队 |
-| SQLite 在高并发下的性能瓶颈 | 中 | 中 | 🟡 6 | M6 WAL 优化 + 监控 DB 锁竞争 + 提前规划 PostgreSQL 迁移 |
+| SQLite 在高并发下的性能瓶颈 | 中 | 中 | 🟡 6 | M1 WAL 优化 + 监控 DB 锁竞争 + 提前规划 PostgreSQL 迁移 |
 | LangChain/CrewAI 推出竞争性功能 | 高 | 中 | 🟠 6 | 加速差异化功能（EU 系统、BOS-URI、自主进化）发布 |
 | Python 3.10+ 依赖兼容性 | 低 | 低 | 🟢 2 | pyproject.toml 固定最低版本，CI 多版本矩阵测试 |
 | SOVEREIGN_KEY 泄露 | 低 | 极高 | 🟠 7 | 密钥轮换机制 + 审计链异常检测 + 立即失效机制 |
@@ -555,7 +555,7 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 
 **预案 B — 分布式脑裂**:
 ```
-触发: 多节点联邦检测到网络分区 (M9 后)
+触发: 多节点联邦检测到网络分区 (M4 后)
 响应: 各节点独立运行（优先可用性）
       分区恢复后：基于时间戳的冲突解决（Last Write Wins）
       重要数据冲突提交人工仲裁队列
@@ -587,14 +587,14 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 ```
 2026 Q1 (Jan-Mar)    2026 Q2 (Apr-Jun)    2026 Q3 (Jul-Sep)    2026 Q4 (Oct-Dec)
 ──────────────────   ──────────────────   ──────────────────   ──────────────────
-✅ M1-M5 完成         🚧 M6 生产基础设施    🚧 M9 多节点联邦      🚧 M11 企业级功能
-  v5.4.1 Beta         🚧 M7 LLM 集成增强   🚧 M10 插件生态       🚧 M12 自主进化
-  4056+ 测试          🚧 M8 可观测性升级   Epoch Beta→Gamma      Epoch Gamma
+✅ Foundation Phase (Phase 1-5 完成)         🚧 M1 生产基础设施    🚧 M4 多节点联邦      🚧 M6 企业级功能
+  v5.4.1 Beta         🚧 M2 LLM 集成增强   🚧 M5 插件生态       🚧 M7 自主进化
+  4056+ 测试          🚧 M3 可观测性升级   Epoch Beta→Gamma      Epoch Gamma
                       v5.5.0 目标          v6.0.0 目标           v7.0.0 目标
 
 2027 Q1 (Jan-Mar)    2027 Q2 (Apr-Jun)
 ──────────────────   ──────────────────
-🚧 M13 生态规模化     🏁 Production Ready
+🚧 M8 生态规模化     🏁 Production Ready
   插件市场 v2.0        SaaS 托管版
   开发者 SDK           Epoch Production
   跨框架适配器
@@ -604,12 +604,12 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 
 | 版本 | 里程碑 | Epoch | 预计时间 |
 |------|--------|-------|---------|
-| v5.4.1 | 当前（M1-M5 完成）| Beta | 2026-03-07 ✅ |
-| v5.5.0 | M6 + M7 | Beta | 2026-06-30 |
-| v5.6.0 | M8 | Beta | 2026-07-31 |
-| v6.0.0 | M9 + M10 | **Gamma** | 2026-09-30 |
-| v7.0.0 | M11 + M12 | Gamma | 2026-12-31 |
-| v8.0.0 | M13 | **Production** | 2027-Q2 |
+| v5.4.1 | 当前（Foundation Phase (Phase 1-5 完成)）| Beta | 2026-03-07 ✅ |
+| v5.5.0 | M1 + M2 | Beta | 2026-06-30 |
+| v5.6.0 | M3 | Beta | 2026-07-31 |
+| v6.0.0 | M4 + M5 | **Gamma** | 2026-09-30 |
+| v7.0.0 | M6 + M7 | Gamma | 2026-12-31 |
+| v8.0.0 | M8 | **Production** | 2027-Q2 |
 
 ### C. 关键技术债务清单
 
@@ -617,11 +617,11 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 
 | 债务项 | 位置 | 严重性 | 计划解决时间 |
 |--------|------|-------|------------|
-| `/tmp/` 路径用于持久化数据 | `config/` 默认值 | 🔴 高 | M6（立即）|
-| 缺少 DB 迁移版本管理 | 所有 D-Domain DB | 🔴 高 | M6 |
-| IntentClassifier 仅规则引擎 | `nucleus/Z-Microkernel/` | 🟠 中 | M7 |
-| 日志无结构化格式 | 全系统 | 🟠 中 | M8 |
-| 无正式 SLA 定义 | 运营文档 | 🟡 低 | M6 完成后 |
+| `/tmp/` 路径用于持久化数据 | `config/` 默认值 | 🔴 高 | M1（立即）|
+| 缺少 DB 迁移版本管理 | 所有 D-Domain DB | 🔴 高 | M1 |
+| IntentClassifier 仅规则引擎 | `nucleus/Z-Microkernel/` | 🟠 中 | M2 |
+| 日志无结构化格式 | 全系统 | 🟠 中 | M3 |
+| 无正式 SLA 定义 | 运营文档 | 🟡 低 | M1 完成后 |
 | `tests/unit/D-Genesis/` 收集错误 | `tests/unit/` | 🟠 中 | 立即修复 |
 
 ---

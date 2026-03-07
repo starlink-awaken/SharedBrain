@@ -21,7 +21,7 @@ Summary: SharedBrain B-OS 技术蓝图 — 当前架构分析与演进路径
 
 ### 1.1 设计哲学与核心原则
 
-SharedBrain B-OS 不是一个传统的多智能体框架，而是一个**数字生命体操作系统**。其核心哲学来自生物学隐喻：每个运算单元都是有生命的，资源消耗类比新陈代谢，安全隔离类比免疫系统，知识流通类比神经突触。这一哲学直接决定了所有技术选型。
+SharedBrain B-OS 不是一个传统的多智能体框架，而是一个**自持续数字生命操作系统**。其核心哲学来自生物学隐喻：每个运算单元都是有生命的，资源消耗类比新陈代谢，安全隔离类比免疫系统，知识流通类比神经突触。这一哲学直接决定了所有技术选型。
 
 **四大设计原则**（均已实施，来源：`docs/20-architecture/21-b-os-architecture.md`）：
 
@@ -84,6 +84,30 @@ SharedBrain B-OS 不是一个传统的多智能体框架，而是一个**数字�
 ### 1.3 关键数据流图
 
 以下为从 `bos possess` 到最终结果聚合的完整数据流：
+
+**Phase 5 核心管线（高层视图）**：
+
+```mermaid
+flowchart LR
+    A["🎯 possess\nbos CLI"] --> B["🔍 classify\nIntentClassifier"]
+    B --> C["💉 memory_inject\nKI + HMI → WorkerContext"]
+    C --> D["🐝 swarm_spawn\nHatcher"]
+    D --> E["📡 MCP connect\nWorker→Server :7433"]
+    E --> F["⚙️ execute\nWorker Process"]
+    F --> G["📨 result_bus\nResultBus.publish"]
+    G --> H["📊 aggregate\nResultAggregator"]
+    H --> I["🍯 reward\nNectarEngine"]
+
+    style A fill:#e8f4fd,stroke:#2980b9
+    style D fill:#fef9e7,stroke:#f39c12
+    style E fill:#fce4ec,stroke:#e91e63
+    style H fill:#e8f5e9,stroke:#27ae60
+    style I fill:#fff3e0,stroke:#e67e22
+```
+
+> 注：`memory_inject` 步骤由 `PossessionManager` 在 spawn 前完成，注入结果序列化到 `WorkerContext` 文件；Worker 启动后通过 MCP `get_task_info` 读取，实现从"准备阶段"到"执行阶段"的无缝桥接。
+
+**详细时序图**：
 
 ```mermaid
 sequenceDiagram
@@ -159,6 +183,18 @@ sequenceDiagram
 | **认证/授权层** | 无 | 0% | **完全缺失**，当前无 Auth 层 |
 | **流式结果协议** | 无 | 0% | **完全缺失**，结果为批量模式 |
 
+### 2.1.1 架构质量指标评估
+
+| 质量维度 | 当前分数 | 目标分数 | 主要缺口 |
+|---------|:-------:|:-------:|---------|
+| **耦合度 (Coupling)** | 7/10 | 9/10 | Synapse Link Stub 导致跨节点耦合未解耦；`sys.path` 手动管理引入隐性耦合；D-Gateway 承载职责过多（MCP + KI + HMI + URI路由）|
+| **内聚性 (Cohesion)** | 8/10 | 9/10 | 七大 Organ 边界整体清晰；D-Genesis 进化逻辑部分分散于 `archetypes/`，需收敛 |
+| **测试覆盖率 (Test Coverage)** | 6/10 | 9/10 | `tests/property/` 依赖缺失（hypothesis 未安装）；`tests/e2e/` 需真实 daemon；benchmark 无 CI 自动基准对比；SwarmLifecycleManager 内存态缺乏崩溃恢复测试 |
+| **文档覆盖率 (Doc Coverage)** | 7/10 | 9/10 | 核心 Organ 有架构文档；`D-Genesis`、`D-Excretion` API 文档稀薄；无面向 Worker 开发者的 SDK 参考文档 |
+| **安全姿态 (Security Posture)** | 4/10 | 8/10 | MCP :7433 完全无认证（最高危缺口）；无进程级 Worker 沙箱隔离；WorkerContext 明文存储敏感上下文；SOUL.md 无密码学签名验证 |
+
+> 分数说明：1-10 分，10 = 满分理想状态。综合架构质量当前评分 **6.4/10**（五维均值），目标 **8.8/10**（Epoch Gamma 升级条件）。
+
 ### 2.2 关键依赖关系图
 
 ```mermaid
@@ -230,6 +266,12 @@ graph TD
 - ⚠️ 单节点 HTTP 服务器，无法水平扩展
 - ⚠️ 无认证层，端口暴露于 localhost 所有进程
 
+**替代方案未选择原因**：
+- *Unix Domain Socket*：性能更高（RTT < 0.1ms），但 Windows 完全不支持，且 Claude Code CLI 等外部 Worker 无法原生连接 UDS，破坏跨平台 Worker 集成目标
+- *gRPC*：引入 `grpcio` 重量级依赖（约 15MB），新 Worker 需先生成 stub 代码，对轻量脚本型 Worker 的集成摩擦不可接受
+- *共享内存 / mmap 文件*：多进程并发写入需要额外锁协议，且无跨语言序列化标准；调试时无法用 `curl` 直接验证
+- *消息队列（Redis / RabbitMQ）*：引入必须预先运行的外部服务，违反"零外部进程依赖"的部署原则，增加单节点运维复杂度
+
 ---
 
 ### ADR-002：启发式意图分类（vs LLM-based）
@@ -246,6 +288,11 @@ graph TD
 - ⚠️ 对复杂中文/混合语意指令精度约 72%
 - ⚠️ 词汇驱动，无法理解语义层面的复杂度（如"帮我改个字"实则涉及大重构）
 - 🔮 LLM 增强路径已预留，可按需激活
+
+**替代方案未选择原因**：
+- *全量 LLM 分类*：每次分类消耗 EU（500ms+ 延迟 + API 调用成本），高频任务提交场景下成本不可接受，且引入外部依赖使离线运行不可用
+- *本地 ML 分类器（sklearn/ONNX）*：训练数据不足（缺少标注任务历史），部署引入模型文件（50MB+），且推理精度在小样本场景下未必优于精心调校的规则引擎
+- *固定 Complexity → swarm_size 映射表*：过于僵化，无法适配用户自定义角色的独特任务语义，且配置表维护成本随角色增加而线性增长
 
 ---
 
@@ -264,6 +311,11 @@ graph TD
 - ⚠️ 无流式消费，聚合只能在所有 Worker 完成后进行
 - ⚠️ 单节点——跨机器 Worker 的结果无法汇聚
 
+**替代方案未选择原因**：
+- *SQLite 持久化队列*：增加每次 publish 的 I/O 延迟（5-10ms），当前批量聚合模式下进程内存完全足够，过早持久化为过度设计
+- *Redis Pub/Sub*：引入外部服务依赖，与单节点零依赖目标矛盾；Redis 宕机会导致结果完全丢失，可靠性不优于内存 Singleton
+- *asyncio Queue*：整个框架选择 `threading` 多线程模型而非 asyncio 协程；混用 asyncio Queue 与 threading 会引入事件循环生命周期冲突和死锁风险
+
 ---
 
 ### ADR-004：File-backed WorkerContext (.bos_worker_*.json)
@@ -280,6 +332,12 @@ graph TD
 - ✅ 便于调试——可直接 `cat` 查看 Worker 接收到的完整上下文
 - ⚠️ 文件 I/O 安全依赖操作系统文件权限，非沙箱环境存在读取风险
 - ⚠️ 临时文件清理依赖 D-Excretion GC，如 GC 失效则积累 `.bos_worker_*.json` 文件
+
+**替代方案未选择原因**：
+- *环境变量传参*：Linux 环境变量总长度上限约 131,072 字节，完整 `memory_slices` + `knowledge_context` 轻易超限；且不同 OS 限制不一致
+- *stdin pipe*：CLI 子进程（尤其是 Claude Code）已使用 stdin 进行交互，无法同时用于上下文传输；内部线程 Worker 同样无 stdin 通道
+- *命令行参数*：单参数长度上限约 4KB（ARG_MAX），不支持复杂嵌套 JSON 结构；日志中可见，存在安全泄露风险
+- *gRPC / RPC 推送*：需要 Worker 先建立 RPC 连接再拉取上下文，增加 Worker 启动依赖和握手延迟
 
 ---
 
@@ -298,6 +356,12 @@ graph TD
 - ⚠️ 无进程级隔离（沙箱是线程级），恶意 Worker 子进程可绕过
 - ⚠️ RWLock 在高并发写压力下可能产生写饥饿
 
+**替代方案未选择原因**：
+- *asyncio Lock*：整个框架基于 `threading` 多线程模型；asyncio Lock 仅在协程上下文中有效，混用会引发 `RuntimeError: no running event loop` 和死锁
+- *全局 GIL 依赖*：Python GIL 仅保护字节码级别的原子性，不保证复合操作（read-modify-write）的正确性；对跨模块共享对象不可靠
+- *无锁设计（CAS / Optimistic Concurrency）*：Python 无原生 CAS 指令，基于 `ctypes` 的模拟实现在高竞争场景下性能反而不如 RWLock；且语义复杂度更高
+- *每次操作深拷贝*：避免锁的方式是隔离数据副本，但 `memory_slices` 等大对象深拷贝内存开销不可接受
+
 ---
 
 ### ADR-006：BOS-URI 路由作为统一 Dispatch 机制
@@ -315,6 +379,11 @@ graph TD
 - ⚠️ 当前路由表是静态注册，动态注册能力有限
 - ⚠️ 跨节点路由（远端 URI）仍为 Stub，未实现
 
+**替代方案未选择原因**：
+- *直接 import 调用（tight coupling）*：Caller 与 Organ 实现强绑定，Organ 重构或迁移时需同步修改所有 Caller，无法支持跨节点路由扩展
+- *事件总线（EventBus + 回调注册）*：调试困难（调用链不可视化），不支持请求-响应模式（只有 fire-and-forget），难以审计跨域调用
+- *内部 REST API（FastAPI 路由）*：将进程内调用变为 HTTP 往返（额外 2-5ms RTT），对高频内部调用过重；且与外部 Daemon API（7420 端口）产生职责混淆
+
 ---
 
 ### ADR-007：Energy Unit (EU) 作为统一资源计量货币
@@ -330,6 +399,11 @@ graph TD
 - ✅ SQLite 提供轻量持久化，零外部依赖
 - ⚠️ EU-to-token 折算系数目前为固定值，未接入实时定价
 - ⚠️ 不同 LLM provider 的 token 成本差异未反映于 EU 汇率
+
+**替代方案未选择原因**：
+- *直接按资源类型分别计量*：异质资源（CPU 秒、LLM token、外部 API 调用）无法相互比较，无法实现统一 budget 上限约束；Nectar 奖励也无法跨资源类型平衡
+- *Token 作为唯一货币*：完全无法量化 CPU 时间、本地磁盘 I/O、内部线程 Worker 等非 LLM 操作的成本，导致无 LLM 路径的任务"免费"执行、突破实际资源限制
+- *美元成本计量*：LLM Provider 频繁调整定价导致预算基准不稳定；本地 Ollama 推理无美元成本，无法统一量化；跨货币汇率带来额外换算复杂度
 
 ---
 
@@ -348,6 +422,11 @@ graph TD
 - ⚠️ 因子权重目前固定，无法根据任务类型自适应调整
 - ⚠️ Q（质量分）目前仅来自 L1/L2 层评估，L3 LLM 评分未接入
 
+**替代方案未选择原因**：
+- *单一质量分（Q only）*：无法区分"高质量但极低效率消耗"与"高效但中等质量"的差异价值，Worker 可通过暴力消耗 EU 刷高 Base 奖励
+- *纯线性奖励（Base × Q）*：缺少对时效性（T）和资源效率（U）的激励，导致 Worker 在非关键路径上无节制消耗预算
+- *纯 LLM 判断奖励*：每次奖励计算需 LLM API 调用，引入循环依赖（Worker 产出→LLM 评估→EU 消耗→EU 余额影响奖励），且 LLM 宕机时奖励系统完全瘫痪
+
 ---
 
 ### ADR-009：Package Discovery 仅限 lib/ 目录 (RFC-014)
@@ -362,6 +441,11 @@ graph TD
 - ✅ 避免 namespace 冲突，目录结构保持灵活
 - ⚠️ `sys.path` 手动管理增加了新贡献者的认知负担
 - ⚠️ IDE 静态分析（MyPy、Pylance）可能无法正确解析非 lib/ 模块的类型
+
+**替代方案未选择原因**：
+- *全量 package discovery（扫描所有目录）*：`organs/` 与 `nucleus/` 下存在同名子模块（如多处均有 `organs/` 子包），自动扫描导致 namespace 冲突，import 结果不确定
+- *绝对路径 import（安装为 pip 包）*：要求仓库必须先 `pip install -e .` 才能运行，破坏 `python script.py` 直接运行的开发体验，增加新贡献者的入门摩擦
+- *PYTHONPATH 全量注入*：将整个仓库根目录加入 PYTHONPATH 会污染全局命名空间，不同项目间的同名模块会产生隐蔽 import 冲突
 
 ---
 
@@ -379,6 +463,11 @@ graph TD
 - ⚠️ 宪法权威目前依赖约定（文件路径），无密码学签名验证
 - ⚠️ @Prime 覆盖权限目前无多签机制，单点权威存在风险
 
+**替代方案未选择原因**：
+- *代码内嵌常量（hardcoded axioms）*：违反 Soft Coding Axiom；公理分散在多处难以统一审查和修改；无法在不修改代码的前提下调整边界约束
+- *数据库存储宪法*：SQLite/JSON 数据库可被代码直接修改，缺乏不可变的物理保障；文件系统 `chmod 444` 权限比 DB 行级权限更直观、更难绕过
+- *分布式共识存储（etcd / Raft）*：当前单节点阶段引入分布式共识是严重过度设计；且增加网络依赖，破坏离线/断网运行能力
+
 ---
 
 ### ADR-011：MessageEnvelope 作为跨系统标准消息格式
@@ -395,6 +484,11 @@ graph TD
 - ✅ `ttl` 支持消息过期自动清理
 - ⚠️ MessageEnvelope 在 MCP 协议层的映射尚未完整规范化
 
+**替代方案未选择原因**：
+- *各 Worker 类型独立消息格式*：碎片化 API 无法统一处理，跨 Worker 类型的消息路由需大量 `isinstance` / switch-case 判断，未来新增 Worker 类型的集成成本高
+- *Protobuf / Avro 序列化*：引入 schema 编译步骤（`.proto` → Python 代码），对轻量 Python 脚本型 Worker 不友好；schema 版本管理增加协议演化复杂度
+- *原始 dict 直接传递*：缺少 `id`（幂等去重）、`ttl`（消息过期）、`context_hash`（完整性校验）等关键元数据字段，无法实现可靠消息语义
+
 ---
 
 ## 4. 技术演进蓝图
@@ -402,6 +496,25 @@ graph TD
 ### 4.1 近期（Next 3 months）— 稳定化与完善
 
 **目标状态**：系统可在生产环境单节点可靠运行，核心功能无重大已知缺陷，测试覆盖率 ≥ 85%。
+
+**桥接路径（从当前状态到目标状态）**：
+
+```
+当前状态                          桥接步骤                            目标状态
+───────────────────────────       ──────────────────────────────       ──────────────────────────────
+SwarmLifecycleManager             Step 1: 新增 SwarmPersistenceAdapter  重启后蜂群状态 100% 恢复
+（纯内存 dict，重启即失）    →    接口层（无破坏性变更）          →   （SQLite WAL 持久化）
+                                  Step 2: 迁移 swarm_states → SQLite
+
+MCP :7433（无认证，完全暴露）→    Step 1: 新增 BearerTokenMiddleware    MCP 未授权访问 100% 阻断
+                                  Step 2: 生成 BOS_MCP_AUTH_TOKEN       （过渡期支持无 token 降级）
+                                  Step 3: Worker SDK 注入 token
+
+LLM 接入（空钩子，未激活）   →    Step 1: QualityJudge L3 首先接入     LLM 增强分类 + 质量评分
+                                  Step 2: IntentClassifier 增强模式     （fallback to heuristics 保留）
+```
+
+> **Phase 5 Pipeline 当前状态**：`possess → classify → memory_inject → swarm_spawn → MCP → execute → result_bus → aggregate` 全链路**已完成** ✅，近期目标是强化各节点的鲁棒性（持久化、认证、LLM 增强），而非改变管线拓扑结构。
 
 #### 技术任务
 
@@ -427,6 +540,27 @@ graph TD
 ### 4.2 中期（3-9 months）— 核心能力扩展
 
 **目标状态**：系统支持流式结果协议、多模型 Worker、完整的经济系统，以及完善的角色持久化生命周期。
+
+**桥接路径（从当前批量模式到流式 + 完整经济系统）**：
+
+```
+当前状态                          桥接步骤                              目标状态
+───────────────────────────       ──────────────────────────────────    ──────────────────────────────
+ResultBus（同步 dict 批量收集）→  Step 1: 新增 StreamingResultBus       首条结果到 CLI 延迟 < 1s
++ ResultAggregator（全等待）       Step 2: MCP /mcp/stream SSE 端点      （增量聚合，非全批等待）
+                                  Step 3: CLI bos results --stream
+                                  桥接关键：STREAMING_MODE feature flag，
+                                  渐进迁移，批量模式继续可用
+
+EnergyLedger（固定 EU 系数）  →   Step 1: EU 系数表移至                 多 Provider 实时定价
+                                  config/economy/provider_rates.yaml   （OpenAI / Anthropic / Ollama）
+                                  Step 2: 接入 OpenAI Token Usage API
+                                  Step 3: 多 Provider 适配器接口
+
+HoloMemory（token-overlap     →   Step 1: 条件导入 LanceDB（已有框架）  向量检索召回率 > 80%
+ fallback，O(N×M) 性能）          Step 2: ANN 索引构建工具命令          （完全替代 token-overlap）
+                                  Step 3: FactGraph 持久化图谱           跨角色知识共享
+```
 
 #### 技术任务
 
@@ -462,6 +596,32 @@ graph TD
 ### 4.3 远期（9-18 months）— 分布式联邦化
 
 **目标状态**：B-OS 支持多节点 P2P 联邦，蜂群可跨机器分布式调度，实现真正的"数字生命体网络"。
+
+**桥接路径（从单节点 Stub 到真实 P2P 联邦）**：
+
+```
+当前状态                          桥接步骤（分阶段，不可跳跃）           目标状态
+───────────────────────────       ──────────────────────────────────    ──────────────────────────────
+Synapse Link（完全 Stub）     →   阶段 A: 主从拓扑（1 Primary +         全 P2P Mesh 联邦
+                                    N Secondary，静态注册表）           （Gossip 节点发现 + 动态路由）
+                                  阶段 B: mDNS 本地网络自动发现
+                                  阶段 C: Gossip Protocol 状态同步
+                                  阶段 D: 全 Mesh P2P 路由
+                                  桥接关键：BOS_CLUSTER_KEY 已预置，
+                                  URI scheme bos://remote-node/ 已预留
+
+单节点 MCPServerManager       →   阶段 A: MCPClusterProxy（轮询代理）   集群化 MCP
+（无集群能力）                     阶段 B: Leader/Follower 选举          跨节点 ResultBus 汇聚
+                                  阶段 C: 分布式消息队列 ResultBus
+                                  桥接关键：现有 JSON-RPC 2.0 协议
+                                  在客户端层透明，无需 Worker 改动
+
+约定式身份认证                →   阶段 A: SOUL.md Ed25519 签名验证      零信任密码学身份体系
+（SOVEREIGN_KEY 明文约定）         阶段 B: @Prime M-of-N 多签机制        Worker X.509/DID 证书
+                                  阶段 C: Worker 身份证书颁发
+```
+
+> ⚠️ **关键约束**：P2P 联邦必须严格按阶段推进，禁止跳跃。网络分区、拜占庭容错、时钟同步均需专项设计。建议每完成一个阶段后，进行至少 30 天的稳定性验证再推进下一阶段。
 
 #### 技术任务
 
@@ -727,6 +887,83 @@ L3 - Post-reflection（事后记录）
 1. **分布式能力**：Temporal.io 的分布式状态机远优于当前 Stub 状态的 Synapse Link
 2. **生态成熟度**：LangChain 拥有数千 Integration，B-OS 目前仅 Claude Code + 内部线程
 3. **文档与 DX**：成熟框架有完整的 Getting Started 教程，B-OS 的学习曲线显著更陡
+
+---
+
+## 11. 设计原则违反检测
+
+> **用途**：架构守卫执行检查清单。在每次 MINOR 版本升级前运行，确保四大核心设计原则未被技术债务侵蚀。参考权威来源：`docs/20-architecture/21-b-os-architecture.md`
+
+### 11.1 原则概述与自动化检测命令
+
+| 设计原则 | 核心要求 | 快速检测命令 |
+|---------|---------|------------|
+| **Soft Coding Axiom** | 零硬编码路径，所有路径通过 `EnvResolver` 解析 | `grep -rn '"/opt\|"/tmp\|"/var\|os\.path\.abspath' organs/ nucleus/ --include="*.py" \| grep -v test \| grep -v env_resolver` |
+| **SSOT** | 唯一真相源存于 `nucleus/Z-Spore/`，消费者通过符号链接访问 | `find organs/ -name "*.py" -newer nucleus/Z-Spore/init/env_resolver.py \| head -20` |
+| **Thread-Safe State** | 所有共享可变状态通过 `_SandboxManager` + `RWLock` 保护 | `grep -rn "^[a-z_]\+ = \[\|^[a-z_]\+ = {" organs/ nucleus/ --include="*.py" \| grep -v "test_\|#\|TYPE_CHECKING"` |
+| **Materialization Axiom** | 所有操作必须产生可观测输出，禁止副作用黑洞 | `grep -rn "def \(execute\|process\|handle\|run\)(" organs/*/organs/*.py \| grep -v test` 后检查是否有 `return None` 无日志路径 |
+
+### 11.2 各模块当前合规状态矩阵
+
+| 模块 | Soft Coding | SSOT | Thread-Safe | Materialization | 综合状态 |
+|------|:-----------:|:----:|:-----------:|:---------------:|:-------:|
+| **Z-Spore / EnvResolver** | ✅ | ✅ 源头 | ✅ 无共享状态 | ✅ resolver 有返回值 | 🟢 健康 |
+| **BaseMembrane** | ✅ | ✅ | ✅ RWLock 完整实现 | ✅ 审计日志写出 | 🟢 健康 |
+| **IntentClassifier** | ✅ 关键词表可配置 | ✅ | ⚠️ 词汇表 dict 无锁（只读可接受） | ✅ 返回 ComplexityLevel | 🟡 轻微 |
+| **Hatcher** | ⚠️ 部分路径含 `os.path.join` | ✅ | ✅ 每次 hatch 独立实例 | ✅ 返回 WorkerHandle | 🟡 轻微 |
+| **SwarmLifecycleManager** | ✅ | ✅ | ⚠️ `swarm_states` dict 仅简单 Lock（非 RWLock） | ❌ 重启后状态消失无持久化输出 | 🔴 **违反** |
+| **ResultBus** | ✅ | ✅ 单例 | ✅ `threading.Lock` 保护 | ✅ publish() 写入可查询列表 | 🟢 健康 |
+| **ResultAggregator** | ✅ | ✅ | ✅ Bus 消费后批量聚合 | ✅ AggregatedReport + Markdown | 🟢 健康 |
+| **MCPServerManager** | ⚠️ 端口 7433 有硬编码默认值（有 `BOS_MCP_PORT` 可覆盖） | ✅ | ✅ ThreadingMixIn 处理并发 | ⚠️ 认证失败无结构化事件流 | 🟡 轻微 |
+| **NectarEngine** | ✅ 公式系数可配置 | ✅ | ✅ 无状态纯函数 | ✅ 返回 nectar_amount | 🟢 健康 |
+| **EnergyLedger** | ✅ DB 路径通过 `BOS_ECONOMY_DB` | ✅ SQLite 为 SSOT | ⚠️ 部分写操作未包裹 WAL 事务 | ✅ SQLite 持久化 | 🟡 轻微 |
+| **HoloMemory / HoloMemoryInjector** | ✅ | ✅ | ⚠️ LanceDB 线程安全性未验证 | ⚠️ fallback 模式无 Materialization 日志 | 🟡 轻微 |
+| **D-Immunity / Sandbox** | ✅ 审计 DB 路径配置化 | ✅ | ✅ 继承 BaseMembrane | ✅ 审计哈希链 | 🟢 健康 |
+| **D-Genesis** | ✅ | ⚠️ 进化逻辑部分分散于 `archetypes/` | ✅ | ⚠️ 自动进化结果无结构化日志 | 🟡 轻微 |
+| **D-Excretion** | ✅ 路径配置化 | ✅ | ✅ 归档操作原子化 | ❌ GC 执行结果无结构化输出记录 | 🔴 **部分违反** |
+| **KnowledgeInjector** | ✅ NKS 路径配置化 | ✅ | ✅ 只读操作 | ⚠️ 注入失败路径无可观测错误事件 | 🟡 轻微 |
+
+**图例**：✅ 完全合规 · ⚠️ 轻微警告（不影响当前稳定性）· ❌ 违反（需修复）· 🟢 整体健康 · 🟡 轻微偏差 · 🔴 需要整改
+
+### 11.3 违反项整改优先队列
+
+| 优先级 | 模块 | 违反原则 | 具体表现 | 整改方案 |
+|:------:|------|---------|---------|---------|
+| **P0** | SwarmLifecycleManager | Materialization Axiom | 蜂群状态仅驻留内存，daemon 重启后完全丢失，无任何持久化输出 | SQLite WAL 持久化（已列入 §4.1 P0 任务） |
+| **P1** | D-Excretion | Materialization Axiom | GC 执行结果无结构化事件日志，清理了哪些数据完全不可追溯 | GC 执行写入 `logs/gc_events.jsonl`（结构化 JSON Lines）|
+| **P2** | Hatcher | Soft Coding Axiom | 残余 `os.path.join` 调用未经 `EnvResolver.resolve()` | 系统性替换，增加 `tests/architecture/` 检测守卫 |
+| **P2** | MCPServerManager | Materialization Axiom | 认证失败事件未写入 D-Immunity 审计链，安全事件不可追溯 | 认证失败时调用 `D-Immunity.log_security_event()` |
+| **P2** | EnergyLedger | Thread-Safe State | 复合写操作（read-modify-write EU 余额）未包裹在 SQLite 事务中 | 所有余额更新使用 `BEGIN EXCLUSIVE` 事务 |
+| **P3** | D-Genesis | SSOT | 进化逻辑分散于 `D-Genesis/` 和 `nucleus/Z-Spore/archetypes/` | 将进化执行逻辑收敛至 `D-Genesis` Organ，archetypes 仅作数据层 |
+
+### 11.4 架构守卫自动化测试
+
+```bash
+# 运行架构不变量测试套件（包含原则合规检测）
+pytest tests/architecture/ -v --tb=short
+
+# 专项：Soft Coding Axiom 检测（硬编码绝对路径扫描）
+grep -rn '"/opt\|"/tmp\|"/var\|"/home\|os\.path\.abspath("/' \
+  organs/ nucleus/ --include="*.py" \
+  | grep -v "test_\|#.*" | grep -v "env_resolver\|EnvResolver"
+
+# 专项：Materialization Axiom 检测（业务函数无返回值路径）
+python3 -c "
+import ast, glob, sys
+violations = []
+for f in glob.glob('organs/**/*.py', recursive=True):
+    try:
+        tree = ast.parse(open(f).read())
+        for node in ast.walk(tree):
+            if isinstance(node, ast.FunctionDef) and node.name in ('execute','process','handle','dispatch','run_task'):
+                returns = [n for n in ast.walk(node) if isinstance(n, ast.Return) and n.value]
+                if not returns:
+                    violations.append(f'{f}:{node.lineno} {node.name}() has no return value')
+    except: pass
+for v in violations: print(v)
+sys.exit(1 if violations else 0)
+"
+```
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 Type: Document
 Status: ACTIVE
-Layer: L4
+Layer: L3
 Authority: nucleus/Z-Core/L2-Law/
 Owner: '@Prime'
 Created: 2026-03-07
@@ -225,6 +225,116 @@ WantedBy=multi-user.target
 - `RunAtLoad: true` — 登录时自动启动
 - `StandardOutPath/StandardErrorPath` → `~/Library/Logs/SharedBrain/`
 
+**完整生产级 systemd 服务文件**（`deployment/sharedbrain-bos.service`）：
+
+```ini
+[Unit]
+Description=SharedBrain B-OS Digital Life Operating System
+Documentation=https://github.com/sharedbrain/sharedbrain
+After=network-online.target
+Wants=network-online.target
+# 依赖可选外部服务（如 Redis，当前未使用，预留联邦化阶段）
+# Wants=redis.service
+# After=redis.service
+
+[Service]
+Type=simple
+User=sharedbrain
+Group=sharedbrain
+WorkingDirectory=/opt/sharedbrain
+
+# 环境变量文件（敏感信息，永不提交至 Git）
+EnvironmentFile=/etc/sharedbrain/environment
+
+# 核心环境变量（非敏感默认值，可在 EnvironmentFile 中覆盖）
+Environment=BOS_MCP_PORT=7433
+Environment=BOS_DAEMON_PORT=7420
+Environment=BOS_HEALTH_PORT=8080
+Environment=BOS_MAX_SANDBOXES=20
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+
+# 服务启动命令（使用 bos daemon start --foreground 保持前台运行）
+ExecStart=/opt/sharedbrain/bin/bos daemon start --foreground
+ExecReload=/bin/kill -HUP $MAINPID
+ExecStop=/opt/sharedbrain/bin/bos daemon stop
+
+# 重启策略（崩溃后 10s 自动重启，最多连续 5 次，超限后等待 5 分钟）
+Restart=on-failure
+RestartSec=10
+StartLimitInterval=300
+StartLimitBurst=5
+
+# 超时配置
+TimeoutStartSec=60
+TimeoutStopSec=30
+
+# 资源限制（对应 BOS_MAX_SANDBOXES=20, BOS_AGENT_QUOTA_BYTES=1GB）
+MemoryMax=4G
+MemorySwapMax=0
+CPUQuota=200%
+LimitNOFILE=65536
+
+# 安全加固（D-Immunity 要求：最小权限原则）
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/sharedbrain/data /opt/sharedbrain/logs /opt/sharedbrain/backups
+ProtectHome=true
+
+# 日志重定向到 journald（通过 journalctl -u sharedbrain-bos 查看）
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sharedbrain-bos
+
+[Install]
+WantedBy=multi-user.target
+```
+
+**配套 `/etc/sharedbrain/environment` 文件模板**（需手动填写，权限 `0600`）：
+
+```bash
+# SharedBrain B-OS 环境变量（生产环境）
+# 权限：chmod 600 /etc/sharedbrain/environment; chown sharedbrain:sharedbrain /etc/sharedbrain/environment
+
+SHAREDBRAIN_SOVEREIGN_KEY=your-sovereign-key-here
+BOS_LLM_KEY=sk-your-llm-api-key-here
+BOS_LLM_BASE_URL=https://api.openai.com/v1
+BOS_LLM_MODEL=gpt-4o-mini
+
+# 数据目录（生产环境使用持久化路径，非 /tmp）
+BOS_MEMORY_DIR=/opt/sharedbrain/data/memory
+BOS_WORKSPACE_DIR=/opt/sharedbrain/data/workspaces
+BOS_SHARED_DIR=/opt/sharedbrain/data/shared
+BOS_MEMORY_DB=/opt/sharedbrain/data/holo_memory.db
+BOS_ECONOMY_DB=/opt/sharedbrain/data/economy.db
+BOS_AUDIT_DB=/opt/sharedbrain/data/ACT-audit.db
+BOS_TASK_DB=/opt/sharedbrain/data/tasks.db
+```
+
+**部署命令**：
+
+```bash
+# 创建系统用户
+sudo useradd -r -s /bin/false -d /opt/sharedbrain sharedbrain
+
+# 安装服务文件
+sudo cp deployment/sharedbrain-bos.service /etc/systemd/system/
+sudo mkdir -p /etc/sharedbrain
+sudo cp config/templates/.env.template /etc/sharedbrain/environment
+sudo chmod 600 /etc/sharedbrain/environment
+sudo chown sharedbrain:sharedbrain /etc/sharedbrain/environment
+
+# 填写敏感变量后启用服务
+sudo systemctl daemon-reload
+sudo systemctl enable sharedbrain-bos
+sudo systemctl start sharedbrain-bos
+
+# 验证服务状态
+sudo systemctl status sharedbrain-bos
+sudo journalctl -u sharedbrain-bos -f  # 实时日志跟踪
+```
+
 ---
 
 ## 3. 监控与可观测性
@@ -337,6 +447,174 @@ ALERT_RULES = [
 - 端口：8080（`BOS_HEALTH_PORT` 扩展用途）
 - 功能：任务历史可视化、EU 消耗趋势图、Worker 拓扑图
 
+### 3.5 如何实现 — 具体监控实现规范
+
+#### 3.5.1 `bos health-check` 脚本规范
+
+**实现路径**：`bin/ops/health_check.sh`（计划创建），或内嵌于 `./bos daemon status --json`
+
+**检查项目规范**：
+
+```bash
+#!/usr/bin/env bash
+# bos health-check — 生命体征综合检查脚本
+# 输出格式: JSON Lines（每项检查一行），退出码 0=全部正常，1=存在 FAIL
+set -euo pipefail
+
+BOS_DAEMON_URL="${BOS_DAEMON_URL:-http://127.0.0.1:7420}"
+BOS_MCP_PORT="${BOS_MCP_PORT:-7433}"
+EXIT_CODE=0
+
+check() {
+  local name="$1" status="$2" value="$3" threshold="$4" message="$5"
+  printf '{"check":"%s","status":"%s","value":%s,"threshold":"%s","message":"%s","ts":"%s"}\n' \
+    "${name}" "${status}" "${value}" "${threshold}" "${message}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  [ "${status}" = "FAIL" ] && EXIT_CODE=1
+}
+
+# 1. Daemon HTTP 存活探针
+http_code=$(curl -s -o /dev/null -w "%{http_code}" \
+  "${BOS_DAEMON_URL}/health" --max-time 5 2>/dev/null || echo "000")
+[ "${http_code}" = "200" ] \
+  && check "daemon.alive"       "PASS" "1"             "1"    "Daemon 响应正常 (HTTP ${http_code})" \
+  || check "daemon.alive"       "FAIL" "0"             "1"    "Daemon 无响应 (HTTP ${http_code})"
+
+# 2. MCP Server 端口探针
+nc -z 127.0.0.1 "${BOS_MCP_PORT}" 2>/dev/null \
+  && check "mcp.port_open"      "PASS" "1"             "1"    "MCP :${BOS_MCP_PORT} 可连接" \
+  || check "mcp.port_open"      "FAIL" "0"             "1"    "MCP :${BOS_MCP_PORT} 不可达"
+
+# 3. EU 余额检查（通过 Daemon API）
+eu_balance=$(curl -s "${BOS_DAEMON_URL}/api/v1/economy/balance" 2>/dev/null \
+  | python3 -c "import sys,json; print(json.load(sys.stdin).get('balance',0))" 2>/dev/null || echo "0")
+eu_threshold="${BOS_EU_LOW_THRESHOLD:-100}"
+[ "${eu_balance}" -ge "${eu_threshold}" ] \
+  && check "economy.eu_balance" "PASS" "${eu_balance}" "${eu_threshold}" "EU 余额充足" \
+  || check "economy.eu_balance" "WARN" "${eu_balance}" "${eu_threshold}" "EU 余额低于阈值 ${eu_threshold}"
+
+# 4. HoloMemory 数据库完整性
+mem_db="${BOS_MEMORY_DB:-/tmp/sharedbrain/memory/holo_memory.db}"
+if [ -f "${mem_db}" ]; then
+  integrity=$(sqlite3 "${mem_db}" "PRAGMA integrity_check;" 2>/dev/null || echo "error")
+  [ "${integrity}" = "ok" ] \
+    && check "memory.db_integrity" "PASS" "1" "ok" "HoloMemory DB 完整" \
+    || check "memory.db_integrity" "FAIL" "0" "ok" "HoloMemory DB 异常: ${integrity}"
+else
+  check "memory.db_integrity" "WARN" "0" "exists" "HoloMemory DB 不存在（首次启动？）"
+fi
+
+# 5. 活跃 Worker 计数
+worker_count=$(curl -s "${BOS_DAEMON_URL}/api/v1/swarm/status" 2>/dev/null \
+  | python3 -c "import sys,json; print(json.load(sys.stdin).get('active_workers',0))" 2>/dev/null || echo "0")
+check "swarm.active_workers"  "INFO" "${worker_count}" "≥0"   "${worker_count} 个活跃 Worker"
+
+exit ${EXIT_CODE}
+```
+
+**预期输出示例**（全部健康）：
+
+```json
+{"check":"daemon.alive","status":"PASS","value":1,"threshold":"1","message":"Daemon 响应正常 (HTTP 200)","ts":"2026-03-07T10:30:00Z"}
+{"check":"mcp.port_open","status":"PASS","value":1,"threshold":"1","message":"MCP :7433 可连接","ts":"2026-03-07T10:30:00Z"}
+{"check":"economy.eu_balance","status":"PASS","value":843,"threshold":"100","message":"EU 余额充足","ts":"2026-03-07T10:30:00Z"}
+{"check":"memory.db_integrity","status":"PASS","value":1,"threshold":"ok","message":"HoloMemory DB 完整","ts":"2026-03-07T10:30:00Z"}
+{"check":"swarm.active_workers","status":"INFO","value":3,"threshold":"≥0","message":"3 个活跃 Worker","ts":"2026-03-07T10:30:00Z"}
+```
+
+**退出码语义**：`0` = 全部 PASS/INFO/WARN，`1` = 至少一项 FAIL（适合 systemd `ExecStartPost` 验证和 CI 健康门控）
+
+#### 3.5.2 结构化指标格式（`metrics.json` Schema）
+
+B-OS 导出的结构化指标采用以下 Schema，路径：`data/metrics/metrics.json`，由 `MetabolicWatchdog` 定期写入（推荐频率：每 60 秒）：
+
+```json
+{
+  "$schema": "bos://schemas/metrics/v1",
+  "generated_at": "2026-03-07T10:30:00.000Z",
+  "version": "5.4.1",
+  "identity": {
+    "sovereign_key_hash": "sha256:abcd1234****",
+    "epoch": "Beta",
+    "phase": "Immune & Dreaming",
+    "default_role": "@Prime"
+  },
+  "system": {
+    "daemon_alive": true,
+    "daemon_uptime_seconds": 302662,
+    "mcp_port_open": true,
+    "mcp_port": 7433,
+    "daemon_port": 7420
+  },
+  "economy": {
+    "eu_balance": 843,
+    "eu_initial_budget": 1000,
+    "eu_consumed_today": 157,
+    "eu_consumed_session": 312,
+    "nectar_earned_today": 23,
+    "nectar_earned_session": 47,
+    "eu_low_threshold": 100
+  },
+  "execution": {
+    "active_workers": 3,
+    "max_workers": 8,
+    "swarm_state": "IDLE",
+    "tasks_completed_today": 47,
+    "tasks_failed_today": 3,
+    "task_success_rate": 0.940,
+    "intent_classifier_mode": "heuristic"
+  },
+  "memory": {
+    "holo_memory_slices": 247,
+    "knowledge_nodes": 58,
+    "db_size_mb": 124.3,
+    "db_integrity": "ok",
+    "vector_index_ready": false,
+    "retrieval_mode": "token_overlap_fallback"
+  },
+  "health": {
+    "overall_score": 0.96,
+    "checks_passed": 5,
+    "checks_total": 5,
+    "last_anomaly_ts": null,
+    "immunity_quarantine_count": 0
+  }
+}
+```
+
+**Schema 维护规则**：字段只增不删，新版本通过 `$schema` 版本号区分。消费方（Dashboard、MetabolicWatchdog）需容错处理未知字段。
+
+#### 3.5.3 Daemon 健康端点参考
+
+**已实现**（`bos_daemon/main.py`，端口 7420）：
+
+| 端点 | 方法 | 响应示例 | 说明 |
+|------|:----:|---------|------|
+| `/health` | GET | `{"status":"ok","version":"5.4.1","uptime":302662}` | 基础存活探针，systemd `ExecStartPost` 验证用 |
+| `/api/v1/swarm/status` | GET | `{"active_workers":3,"max_workers":8,"state":"IDLE"}` | 蜂群状态 |
+| `/api/v1/tasks/` | GET | JSON task list（分页） | 任务历史 |
+| `/api/v1/results/` | GET | JSON result list | 结果列表 |
+| `/api/v1/economy/balance` | GET | `{"balance":843,"consumed_today":157}` | EU 余额（计划实现）|
+
+**快速验证命令**：
+
+```bash
+# 基础存活检查
+curl -s http://127.0.0.1:7420/health | python3 -m json.tool
+
+# 组合全量健康检查（退出码反映整体健康）
+./bin/ops/health_check.sh \
+  && echo "✅ All systems nominal" \
+  || echo "❌ Health check FAILED — check output above"
+
+# 持续监控（每 30 秒刷新）
+watch -n 30 './bin/ops/health_check.sh 2>&1 | python3 -c "
+import sys, json
+for line in sys.stdin:
+    d = json.loads(line)
+    icon = {\"PASS\": \"✅\", \"FAIL\": \"❌\", \"WARN\": \"⚠️\", \"INFO\": \"ℹ️\"}.get(d[\"status\"], \"?\")
+    print(f\"{icon} {d[\"check\"]}: {d[\"message\"]}\")"'
+```
+
 ---
 
 ## 4. 备份与恢复
@@ -440,6 +718,143 @@ echo "[BACKUP] Completed: ${BACKUP_PATH}"
 6. 执行启动序列（见 2.1 节）
 7. 运行集成测试: pytest tests/integration/ -m "not requires_daemon"
 8. 预计恢复时间: < 4 小时
+```
+
+### 4.4 可执行运行手册 (Runbooks)
+
+> 以下运行手册提供精确的逐步命令序列，可直接在终端执行。每步均包含预期输出和异常处理提示。
+
+#### 🔵 日常备份运行手册 (Daily Backup)
+
+```bash
+# ═══════════════════════════════════════════════════════════
+# SharedBrain B-OS — 日常备份运行手册
+# 推荐执行时间: 每日 03:00（低峰期）
+# 预计耗时: 2-5 分钟
+# ═══════════════════════════════════════════════════════════
+
+# Step 1: 确认系统处于 ACTIVE 状态
+./bos daemon status
+# 预期输出: BOS Daemon: ACTIVE (uptime: Xd Xh Xm)
+# 若为 STOPPED → 先执行: ./bos daemon start && sleep 30
+
+# Step 2: 确认 MCP Server 运行
+./bos mcp status
+# 预期输出: MCP Server: RUNNING on :7433
+# 若未运行 → 执行: ./bos mcp start && sleep 5
+
+# Step 3: 设置备份环境变量
+export BOS_ROOT="${BOS_ROOT:-$(pwd)}"
+export BACKUP_DATE="$(date +%Y%m%d_%H%M%S)"
+export BACKUP_PATH="${BOS_ROOT}/backups/${BACKUP_DATE}"
+mkdir -p "${BACKUP_PATH}/dbs"
+echo "📁 备份路径: ${BACKUP_PATH}"
+
+# Step 4: SQLite 热备份（VACUUM INTO，无需停止服务）
+for DB_VAR in BOS_MEMORY_DB BOS_ECONOMY_DB BOS_COGNITIVE_DB BOS_AUDIT_DB BOS_TASK_DB; do
+  DB_PATH="$(./bos config get "${DB_VAR}" 2>/dev/null || echo "")"
+  if [ -n "${DB_PATH}" ] && [ -f "${DB_PATH}" ]; then
+    DB_NAME="$(basename "${DB_PATH}" .db)"
+    sqlite3 "${DB_PATH}" "VACUUM INTO '${BACKUP_PATH}/dbs/${DB_NAME}.db'"
+    echo "  ✅ ${DB_VAR}: $(du -sh "${BACKUP_PATH}/dbs/${DB_NAME}.db" | cut -f1)"
+  else
+    echo "  ⚠️  ${DB_VAR}: 路径未配置或文件不存在，跳过"
+  fi
+done
+
+# Step 5: Git 快照（角色定义 + 配置模板）
+git -C "${BOS_ROOT}" add data/ roles/ config/ 2>/dev/null || true
+git -C "${BOS_ROOT}" diff --cached --stat
+git -C "${BOS_ROOT}" commit \
+  -m "chore: daily backup ${BACKUP_DATE}" \
+  --allow-empty \
+  --no-verify
+echo "  ✅ Git snapshot committed"
+
+# Step 6: 生成并验证校验和清单
+find "${BACKUP_PATH}" -type f -exec sha256sum {} \; \
+  > "${BACKUP_PATH}/checksums.sha256"
+cd "${BACKUP_PATH}" && sha256sum --check checksums.sha256 --quiet
+echo "  ✅ 校验和验证通过 ($(wc -l < checksums.sha256) 个文件)"
+
+# Step 7: 清理超过 30 天的本地备份
+find "${BOS_ROOT}/backups" -maxdepth 1 -type d -mtime +30 -exec rm -rf {} \; 2>/dev/null || true
+echo "  ✅ 超期备份已清理"
+
+# Step 8: 记录备份完成事件
+echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) BACKUP_OK path=${BACKUP_PATH}" \
+  >> "${BOS_ROOT}/logs/backup.log"
+echo "🎉 备份完成: ${BACKUP_PATH}"
+```
+
+#### 🟡 紧急恢复运行手册 (Emergency Recovery)
+
+**适用场景**：SQLite 数据库损坏 · Daemon 持续崩溃无法启动 · 数据误删除 · 需要回滚至特定时间点
+
+```bash
+# ═══════════════════════════════════════════════════════════
+# SharedBrain B-OS — 紧急恢复运行手册
+# ⚠️  执行前：确认已通知相关方，记录故障开始时间
+# ═══════════════════════════════════════════════════════════
+
+# Step 1: 立即停止服务（防止继续向损坏数据写入）
+./bos daemon stop  2>/dev/null || true
+./bos mcp stop     2>/dev/null || true
+echo "⛔ 服务已停止 ($(date -u +%Y-%m-%dT%H:%M:%SZ))"
+
+# Step 2: 评估损坏范围（记录输出到日志）
+export BOS_ROOT="${BOS_ROOT:-$(pwd)}"
+for DB_VAR in BOS_MEMORY_DB BOS_ECONOMY_DB BOS_AUDIT_DB; do
+  DB_PATH="$(./bos config get "${DB_VAR}" 2>/dev/null || echo "")"
+  if [ -n "${DB_PATH}" ] && [ -f "${DB_PATH}" ]; then
+    RESULT="$(sqlite3 "${DB_PATH}" 'PRAGMA integrity_check;' 2>&1)"
+    echo "  DB [${DB_VAR}]: ${RESULT}"
+    [ "${RESULT}" != "ok" ] && echo "    ❌ 损坏确认: ${DB_PATH}"
+  fi
+done | tee -a "${BOS_ROOT}/logs/recovery.log"
+
+# Step 3: 列出可用备份，选择最近的完整备份
+echo ""
+echo "📋 可用备份列表 (最近 10 个):"
+ls -lt "${BOS_ROOT}/backups/" | grep "^d" | head -10
+
+# 手动设置要恢复的备份路径（替换 <YYYYMMDD_HHMMSS>）
+export RESTORE_BACKUP="${BOS_ROOT}/backups/<YYYYMMDD_HHMMSS>"
+echo "📂 选择恢复: ${RESTORE_BACKUP}"
+
+# Step 4: 验证备份完整性（必须通过才能继续）
+cd "${RESTORE_BACKUP}"
+sha256sum --check checksums.sha256 --quiet \
+  && echo "  ✅ 备份完整性验证通过" \
+  || { echo "  ❌ 备份已损坏！请选择更早的备份"; exit 1; }
+cd "${BOS_ROOT}"
+
+# Step 5: 恢复数据库（按重要性顺序）
+cp "${RESTORE_BACKUP}/dbs/holo_memory.db"   "${BOS_MEMORY_DB}"   && echo "  ✅ HoloMemory DB 已恢复"
+cp "${RESTORE_BACKUP}/dbs/energy_ledger.db" "${BOS_ECONOMY_DB}"  && echo "  ✅ Economy DB 已恢复"
+cp "${RESTORE_BACKUP}/dbs/ACT-audit.db"     "${BOS_AUDIT_DB}"    && echo "  ✅ Audit DB 已恢复"
+
+# Step 6: 验证恢复数据库完整性
+for DB_PATH in "${BOS_MEMORY_DB}" "${BOS_ECONOMY_DB}" "${BOS_AUDIT_DB}"; do
+  RESULT="$(sqlite3 "${DB_PATH}" 'PRAGMA integrity_check;')"
+  [ "${RESULT}" = "ok" ] \
+    && echo "  ✅ $(basename ${DB_PATH}): ok" \
+    || echo "  ❌ $(basename ${DB_PATH}): STILL CORRUPT — 需要更早的备份"
+done
+
+# Step 7: 重启服务并验证
+./bos daemon start
+sleep 15
+./bos daemon status  # 预期: ACTIVE
+./bos mcp start
+sleep 5
+./bos mcp status     # 预期: RUNNING on :7433
+./bos swarm radar    # 检查蜂群状态
+
+# Step 8: 记录恢复事件（审计要求）
+echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) RECOVERY_OK backup=$(basename ${RESTORE_BACKUP})" \
+  >> "${BOS_ROOT}/logs/recovery.log"
+echo "🎉 恢复完成 — 请执行 15 分钟观察期确认系统稳定"
 ```
 
 ---
@@ -770,6 +1185,99 @@ docs/
 - 完善 `docs/00-overview/03-contributing.md` 贡献指南
 - 建立 `Good First Issue` 标签系统
 - 首批 20 名贡献者获得 "B-OS Pioneer" 徽章
+
+### 9.4 生命体征仪表盘设计 (Vital Signs Dashboard)
+
+> **目标**：2026 Q2 Rich TUI 升级（§3.4）的核心交付物。将 B-OS 的"数字生命体"隐喻可视化为可读的生命体征面板，让运营者一眼掌握整体健康状态。实现位置：`bin/bos_cli/commands/dashboard.py`（扩展现有 `./bos dashboard` 命令）。
+
+#### 终端布局设计
+
+```
+┌─ 🧠 SharedBrain B-OS Vital Signs ─────────────────────────────────────────┐
+│  Identity:  @Prime [ACTIVE]              Epoch: Beta v5.4.1                │
+│  EU Balance: ████████░░  843/1000        Nectar: +23 today                 │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  Active Workers: 3/8   ███░░░░░          Swarm: IDLE                       │
+│  Memory: 247 slices                      Knowledge: 58 nodes                │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  MCP Server:  ● RUNNING :7433            Daemon:  ● RUNNING :7420          │
+│  Uptime: 3d 14h 22m                      Health:  ██████████ 100%          │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  Recent Activity:                                                            │
+│  10:29 ✅ task-a3f2 [developer]  → AggregatedReport (47s, +8 nectar)       │
+│  10:15 ✅ task-b1e4 [researcher] → 3 workers, quality=0.92 (+12 nectar)    │
+│  09:58 ⚠️  task-c0d3 [developer]  → timeout after 120s (eu_consumed=45)    │
+│  09:31 ✅ task-d8a1 [architect]  → COMPLEX class, 5 workers (+19 nectar)   │
+└─────────────────────────────────────────────────────────────────────────────┘
+  [R]efresh  [T]asks  [S]warm  [E]conomy  [L]ogs  [H]ealth-check  [Q]uit
+```
+
+#### 指标数据源映射
+
+| 面板区域 | 指标名称 | 数据来源 | 更新频率 |
+|---------|---------|---------|:-------:|
+| `Identity: @Prime [ACTIVE]` | 主权角色 + 系统状态 | `BOS_DEFAULT_ROLE` 环境变量 + `GET /health` | 每 30s |
+| `Epoch: Beta v5.4.1` | 版本 + Epoch 信息 | `version.json` (`version`, `epoch`, `phase`) | 启动时加载 |
+| `EU Balance: ████ 843/1000` | EU 余额 / 初始预算 进度条 | `EnergyLedger.get_balance()` → `BOS_ECONOMY_DB` | 每 60s |
+| `Nectar: +23 today` | 今日获得 Nectar 总量 | `NectarEngine.daily_total()` → `BOS_ECONOMY_DB` | 每 60s |
+| `Active Workers: 3/8` | 活跃 Worker / 最大配额 进度条 | `SwarmLifecycleManager.active_count()` + `BOS_MAX_SANDBOXES` | 每 10s |
+| `Swarm: IDLE/BUSY/SWARMING` | 蜂群当前运行状态 | `SwarmLifecycleManager.state` → `GET /api/v1/swarm/status` | 每 10s |
+| `Memory: 247 slices` | HoloMemory 记忆片段总数 | `HoloMemory.slice_count()` → `BOS_MEMORY_DB` | 每 120s |
+| `Knowledge: 58 nodes` | NKS 知识图谱节点数 | `NKS.node_count()` → FactGraph SQLite | 每 120s |
+| `MCP Server: ● RUNNING` | MCP 服务状态（绿/红点） | TCP 端口探针 `nc -z 127.0.0.1 7433` | 每 15s |
+| `Daemon: ● RUNNING` | Daemon 服务状态 | `GET http://127.0.0.1:7420/health` | 每 15s |
+| `Uptime: 3d 14h 22m` | Daemon 运行时长 | `/health` 端点 `uptime` 字段（秒数换算）| 每 60s |
+| `Health: ██████████ 100%` | 综合健康分（通过检查数/总检查数）| `bin/ops/health_check.sh`（§3.5.1）| 每 30s |
+| Recent Activity 列表 | 最近 4 条任务执行记录 | `ResultAggregator` 任务历史 → `BOS_TASK_DB` | 每 10s |
+
+#### 实现技术规范
+
+**依赖**：`rich >= 13.0`（已在可选依赖列表中，通过 `pip install rich` 安装）
+
+**核心实现框架**：
+
+```python
+# bin/bos_cli/commands/dashboard.py — 核心结构示意
+from rich.console import Console
+from rich.layout import Layout
+from rich.live import Live
+from rich.panel import Panel
+from rich.progress import BarColumn, Progress, TextColumn
+from rich.table import Table
+
+REFRESH_INTERVAL = 5.0  # 秒
+
+def build_layout(metrics: dict) -> Layout:
+    layout = Layout()
+    layout.split_column(
+        Layout(name="header", size=4),   # Identity + EU Balance
+        Layout(name="workers", size=3),  # Active Workers + Swarm State
+        Layout(name="services", size=3), # MCP + Daemon + Uptime + Health
+        Layout(name="activity"),         # Recent Activity（自适应高度）
+        Layout(name="footer", size=1),   # 快捷键提示
+    )
+    return layout
+
+KEY_BINDINGS = {
+    "r": "refresh_now",       # 立即强制刷新所有指标
+    "t": "show_tasks_panel",  # 展开完整任务历史（分页）
+    "s": "show_swarm_panel",  # 展开蜂群 Worker 拓扑图
+    "e": "show_economy_panel",# 展开 EU 消耗 ASCII 折线图（24h 趋势）
+    "l": "show_logs_panel",   # 展开实时日志尾随（WARN 及以上）
+    "h": "run_health_check",  # 立即执行完整 health-check 并显示结果
+    "q": "quit_dashboard",    # 退出，回到普通终端
+}
+```
+
+**颜色语义规范**：
+
+| 颜色 | `rich` 样式 | 使用场景 |
+|:----:|------------|---------|
+| 🟢 绿 | `bold green` | ACTIVE、RUNNING、PASS、健康值 ≥ 90% |
+| 🟡 黄 | `bold yellow` | WARN、EU 余额 < 20%、Worker 占用 > 80% |
+| 🔴 红 | `bold red` | FAIL、STOPPED、ERROR、服务不可达 |
+| 🔵 蓝 | `bold blue` | INFO、IDLE、等待、中性状态 |
+| ⚪ 暗 | `dim` | 时间戳、次要信息、已完成任务 |
 
 ---
 
