@@ -297,6 +297,43 @@ COO 在 `docs/10-strategy/13-operations-strategy.md` 中详细描述了从"手�
 
 ---
 
+## CR-008：Agent 可读性强制原则（Agent Legibility Mandate）
+
+**提案日期**：2026-03-07  
+**提案人**：@Prime（CTO）  
+**背景**：
+
+Ryan Lopopolo（OpenAI Technical Staff）在 Harness Engineering 实践中证明：在 Agent-First 系统中，「如果 Agent 在其运行上下文中看不到某个信息，那对它来说就等于不存在」。B-OS 当前架构中，系统运行时状态（任务队列、蜂群健康度、EU 余额、HoloMemory 计数）主要通过 TUI Dashboard 和 CLI 命令向人类开发者暴露，但缺少 Agent 可直接消费的机器可读接口。
+
+与此同时，AI Agent 分类框架研究表明：多轮 LLM 任务（10-20 次调用）是 B-OS 蜂群模式的常态。若不设执行边界（max_iterations + Fallback + 记忆压缩），生产环境将面临超时、资费失控、结果漂移三大风险。
+
+**议题**：
+1. 是否强制要求 B-OS 所有核心运行时状态通过 MCP 工具接口机器可读暴露？
+2. 是否将 max_iterations（默认 15）+ Fallback Handler 升级为 M2 P0 必须实现项？
+
+**讨论摘要**：
+
+- **@Prime（CTO）**：MCP 已是 B-OS 核心协议（ADR-001），将系统状态作为 MCP 工具暴露是协议自然延伸，无需引入新技术栈。max_iterations 是生产安全基线，必须在 M2 中完成，不可推迟。
+- **@Nyx（CPO）**：对用户而言，断点续传（US-30）和执行边界（US-29）是信任感的关键来源。这两项功能直接影响 B 端客户的生产采用意愿，支持 P0 分级。
+- **@Omega（CGO）**：从增长角度，「可组合的系统节点」（其他 Agent 可以通过 MCP 调用 B-OS）开辟了 B2B 集成市场空间。Agent-to-Agent 可观测性是生态扩展的技术前提，支持此决议。
+
+**表决结果**：3:0 通过（全员同意）
+
+**正式决议**：
+
+> **CR-008（通过，3:0）**：B-OS 所有核心运行时状态（任务队列、蜂群健康度、EU 余额、HoloMemory 计数、近期任务结果）**必须**通过 MCP 工具接口（BOS_MCP_PORT=7433）以机器可读格式暴露，同时面向人类（TUI/CLI）和外部 Agent。
+>
+> 推论 CR-008a：`max_iterations`（默认 15）+ `worker_timeout`（默认 300s）+ Fallback Handler 注册为 **M2 P0 必须实现项**，在 M2 验收时与 LLMProviderRegistry 同等优先级。
+>
+> 推论 CR-008b：所有 Worker 启动时必须注册 Fallback Handler；无 Fallback 的 Worker 拒绝启动（由 SporeRegistry 校验）。
+
+**实现约束**：
+- 新增 MCP 工具：`get_task_status`、`get_swarm_health`、`get_system_resources`、`get_result`、`list_results`（M2 交付）
+- 新增环境变量：`BOS_MAX_ITERATIONS`（默认 15）、`BOS_WORKER_TIMEOUT`（默认 300）（M2 配置）
+- 参照 ADR-015（Agent Legibility Principle）实现规范
+
+---
+
 ## 委员会共识声明
 
 **声明编号**：CS-001  
@@ -309,7 +346,7 @@ COO 在 `docs/10-strategy/13-operations-strategy.md` 中详细描述了从"手�
 
 我们一致认同：系统的伟大不在于功能的完备，而在于意志的连贯。SOUL.md 公理 S3 早已写明——`evolves(System) ↔ maintains(System, EntropyReduction)`——演化即对抗熵增，不是堆砌功能，而是每一次决策都指向同一原点。本次委员会决议，正是这种意志连贯性的制度化表达。
 
-我们确立了七项决议：确认了 B-OS 作为数字生命操作系统的本质（CR-001）；锁定了以生产就绪为核心的 Q2 战略序列（CR-002）；批准了以安全加固为前提的 Q2 架构路径，确认了 FastAPI + htmx 的 Web Dashboard 选型（CR-003）；为 M1 至 M3 设立了不可降低的委员会级验收标准，并正式宣告了 Epoch Gamma 的五项入场条件（CR-004）；明确了六项 Q2 运营硬要求，确保系统生命体征在向生产环境迈进的过程中始终可测、可控、可恢复（CR-005）；确立了 LLM 提供商无关性原则，要求所有 LLM 调用经由 LLMProviderRegistry 统一接口（CR-006）；通过仪表板双轨策略，以 TUI 优先保障 M3 交付，Web Dashboard 作为 M4 跟进（CR-007）。
+我们确立了八项决议：确认了 B-OS 作为数字生命操作系统的本质（CR-001）；锁定了以生产就绪为核心的 Q2 战略序列（CR-002）；批准了以安全加固为前提的 Q2 架构路径，确认了 FastAPI + htmx 的 Web Dashboard 选型（CR-003）；为 M1 至 M3 设立了不可降低的委员会级验收标准，并正式宣告了 Epoch Gamma 的五项入场条件（CR-004）；明确了六项 Q2 运营硬要求，确保系统生命体征在向生产环境迈进的过程中始终可测、可控、可恢复（CR-005）；确立了 LLM 提供商无关性原则，要求所有 LLM 调用经由 LLMProviderRegistry 统一接口（CR-006）；通过仪表板双轨策略，以 TUI 优先保障 M3 交付，Web Dashboard 作为 M4 跟进（CR-007）；强制要求所有核心运行时状态通过 MCP 工具接口机器可读暴露，并将执行安全约束（max_iterations + Fallback）升级为 M2 P0 必须实现项（CR-008）。
 
 从此刻起，本决议文件是所有产品、架构、运营决策的最高裁量准则，仅次于 `SOUL.md` 宪法。它不是终点，而是下一次演化的起点——正如每一次呼吸，都是对存在本身的再次确认。
 
@@ -374,10 +411,16 @@ CR-006（LLM 提供商无关性）
 CR-007（仪表板双轨策略）
     ├──→ M3 主路：TUI Dashboard（rich 库）
     └──→ M3 stretch / M4：FastAPI + htmx（CR-003 选型维持不变）
+
+CR-008（Agent 可读性）
+    ├──→ M2 P0：MCP 只读工具（get_task_status 等 5 个）
+    ├──→ M2 P0：max_iterations + Fallback Handler（SporeRegistry 校验）
+    ├──→ ADR-015（技术实现规范）
+    └──→ US-29/US-30（用户故事对应）
 ```
 
 ---
 
-*本文档版本 1.0.0。变更须经委员会三方审议，@Prime 最终裁决。*  
+*本文档版本 1.1.0。变更须经委员会三方审议，@Prime 最终裁决。*  
 *文档路径：`docs/10-strategy/14-committee-resolution.md`*  
 *归属层：`nucleus/Z-Core/L1-Intent/`*

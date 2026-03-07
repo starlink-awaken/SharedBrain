@@ -565,6 +565,45 @@ graph TD
 
 ---
 
+### ADR-015：Agent 可读性原则（Agent Legibility Principle）
+
+**背景**：B-OS 作为多 Agent 协作操作系统，其核心组件（任务队列、蜂群 Worker 健康度、HoloMemory 注入计数、EU 余额、蜂群 Nectar 得分）的运行时状态，目前主要面向人类开发者（通过日志或 CLI 命令）可见。然而，在 Agent-First 架构中，Agent 本身也需要感知系统状态以做出自主决策。Ryan Lopopolo（OpenAI）的 Harness Engineering 实践表明：「如果 Agent 在其运行上下文中看不到某个信息，那对它来说就等于不存在」。单纯的人类可观测性不等于 Agent 可观测性。
+
+**决策**：所有 B-OS 核心运行时状态**必须**通过 MCP 工具接口（JSON-RPC 2.0，BOS_MCP_PORT=7433）暴露，使任意外部 Agent（Claude Code、AutoGPT、自托管 LLM 等）可直接查询，而不仅仅依赖人类操作的 CLI 或日志文件。具体要求：
+- **任务状态可查**：MCP 工具 `get_task_status` 返回结构化 JSON（worker_id, status, progress, eta）
+- **蜂群健康可查**：MCP 工具 `get_swarm_health` 返回活跃 worker 数量、成功率、平均 latency
+- **资源状态可查**：MCP 工具 `get_system_resources` 返回 EU 余额、内存池使用量、活跃连接数
+- **结果可查**：MCP 工具 `get_result` / `list_results` 返回完整 TaskResult 对象
+
+此外，引入**上下文窗口安全约束**作为 B-OS 所有 Swarm Worker 的工程规范：
+- `max_iterations` 默认 15，超限自动降级（触发 Fallback Worker）
+- 每 5 轮自动触发记忆压缩（Memory Summarization），历史轮次替换为摘要
+- 工具调用链深度超过 8 层时触发 Self-Reflection 自我评估步骤
+- 所有 Worker 部署 Fallback 机制：执行超时（默认 300s）→ 保存中间结果 → 优雅退出
+
+**实现位置**：
+- MCP 工具注册：`organs/D-Gateway/organs/mcp_server.py`（新增 4 个只读查询工具）
+- 上下文安全约束：`nucleus/interfaces/worker_context.py`（新增 `max_iterations`、`memory_compression_interval` 字段）
+- Swarm Worker 遵从：`organs/D-Execution/organs/engine/swarm_lifecycle_manager.py`（循环中检测 iteration count）
+
+**状态**：ACCEPTED（M2/M3 实现）
+
+**后果**：
+- ✅ 外部 Agent 可通过 MCP 协议实现 Agent-to-Agent 状态感知，无需人类中转
+- ✅ `max_iterations` 防护避免无限循环导致的超时/超额计费/结果漂移
+- ✅ 记忆压缩策略将长任务 Token 消耗控制在可预测范围
+- ✅ Self-Reflection 关卡显著降低多轮推理中的错误累积概率
+- ✅ B-OS 成为可被其他 Agent 感知和协作的「可组合系统节点」
+- ⚠️ MCP 工具暴露敏感运行时数据，需与 ADR-001 的 Bearer Token 认证联动，防止未授权读取
+- ⚠️ 记忆压缩算法质量直接影响压缩后摘要的信息保真度，需持续评估
+
+**替代方案未选择原因**：
+- *仅通过日志暴露状态*：日志是为人类阅读设计的非结构化文本，Agent 无法可靠地从日志流中解析结构化状态；且日志流量大，Agent 消耗过多 Token 在日志过滤上
+- *人类专属 CLI/TUI*：TUI Dashboard（ADR-014）优秀地满足了人类开发者的可观测性需求，但无法被自动化 Agent 程序消费；两者各有分工，不互斥
+- *全量状态广播（WebSocket Push）*：实时广播会在无 Agent 订阅时浪费资源；MCP 按需查询模型在典型工作负载下更高效
+
+---
+
 ## 4. 技术演进蓝图
 
 ### 4.1 近期（Next 3 months）— 稳定化与完善

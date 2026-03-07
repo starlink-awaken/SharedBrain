@@ -155,6 +155,32 @@ SharedBrain B-OS 是一个自持续数字生命操作系统，旨在解决 AI �
 - **AC2**：累计 10 次任务后计算移动平均质量分，与基准分（首 10 次均值）对比
 - **AC3**：进化阈值超过 20% 时 DomainBus 发布 `ROLE_EVOLVED` 事件，CLI 在下次交互时展示"🌱 角色 {role_name} 已进化"提示
 
+**US-29：执行边界保护**
+> 作为 **系统管理员**，我希望系统对所有 Swarm Worker 设置执行边界（最大迭代轮次、超时、工具调用深度），**以便** 防止 Agent 失控循环导致资源耗尽或意外行为，确保生产环境的可预测性和成本控制。
+
+| 字段 | 内容 |
+|------|------|
+| 优先级 | P0（M2 必须实现）|
+| 验收标准 | 1. Worker 超过 `max_iterations`（默认 15）时优雅停止并保存中间结果 |
+| | 2. 单次任务超过超时阈值（默认 300s）时触发 Fallback Handler |
+| | 3. 工具调用链深度 > 8 层时自动插入 Self-Reflection 评估步骤 |
+| | 4. 所有边界触发事件写入结构化审计日志 |
+| 约束 | C09：`max_iterations` 必须可通过 `BOS_MAX_ITERATIONS` 环境变量覆盖 |
+| 关联 | ADR-015（Agent Legibility Principle），US-20（蜂群任务派发）|
+
+**US-30：Agent 自主恢复与断点续传**
+> 作为 **终端用户**，我希望当 B-OS Agent 在执行过程中遇到错误或中断时，能够从最近的检查点自动恢复，**以便** 我不需要从头重新提交任务，并且长时间任务的执行进度不会因偶发失败而全部丢失。
+
+| 字段 | 内容 |
+|------|------|
+| 优先级 | P1（M2 可选，M3 必须）|
+| 验收标准 | 1. Worker 意外终止时，已完成子任务的中间结果持久化到 ResultBus |
+| | 2. `bos results resume <task_id>` 命令支持从上次进度继续执行 |
+| | 3. 恢复执行时跳过已完成步骤，不重复调用外部 API |
+| | 4. 断点续传成功率 ≥ 95%（在测试环境中验证）|
+| 约束 | C10：检查点存储不超过 48h，超期自动清理 |
+| 关联 | ADR-004（WorkerContext File-backed），US-29（执行边界保护）|
+
 ---
 
 ## 3. 功能需求规格
@@ -720,6 +746,33 @@ class PermissionGuard:
 - **C07 — 角色描述格式**：RoleDefinition MUST contain: `name`, `mission`, `expertise[]`, `deliverables[]`, `success_metrics[]`, `communication_style`。任何缺失必填字段的角色文件将触发加载失败，并向调用方返回包含具体缺失字段名称的错误信息（不允许静默忽略）。
 
 - **C08 — 人格一致性**：一旦角色激活（`ROLE_ACTIVATED` 事件发布后），该会话内的所有 HoloMemory 注入必须包含该角色的 `role_slice`，确保人格连贯性（persona consistency）。角色切换只能通过显式 `unpossess` + `possess` 流程完成，中途不允许静默替换 `role_slice`。
+
+### §6.5 Agent 执行安全规范（Agent Execution Safety Constraints）
+
+受 Ryan Lopopolo（OpenAI Harness Engineering）实践启发，B-OS 生产部署须遵守以下工程规范：
+
+| 约束项 | 规范值 | 违反后果 |
+|--------|--------|---------|
+| `max_iterations` | 默认 15，最大 50 | 超限触发 Fallback，写审计日志 |
+| `tool_depth_limit` | 默认 8 层 | 超限插入 Self-Reflection 步骤 |
+| `worker_timeout` | 默认 300s，最大 3600s | 超时保存中间结果，优雅退出 |
+| `memory_compression_interval` | 每 5 轮压缩一次 | — |
+| `context_window_budget` | 预留 20% 给工具返回结果 | 超限触发滑动窗口截断 |
+| `fallback_required` | 所有 Worker 必须注册 Fallback | 无 Fallback Worker 拒绝启动 |
+
+**工程原则**：
+- 等待（blocking）常常比修复（fix）更昂贵：在 Agent 高吞吐场景，快速失败 + 断点续传 > 长时阻塞等待
+- Agent 不能看见的状态等于不存在：所有约束触发事件必须通过 MCP 工具可查
+- 黄金原则必须可机械执行：上述规范通过 `BOS_*` 环境变量配置，由 Worker 启动时校验
+
+**成本控制估算**（基于 Agent 分类框架）：
+
+| 任务复杂度 | 典型 LLM 调用次数 | B-OS 预期 Token 成本 |
+|------------|-------------------|----------------------|
+| 简单（单步）| 1-3 次 | < 5K tokens |
+| 中等（多步）| 4-8 次 | 5-30K tokens |
+| 复杂（多工具）| 10-20 次 | 30-100K tokens |
+| 自主型（长程）| 20-50 次（max_iter 限制）| 100-500K tokens |
 
 > **关于熵增、记录与数字生命的生存**：
 >

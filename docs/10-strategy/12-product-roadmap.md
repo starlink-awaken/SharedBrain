@@ -310,6 +310,14 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 9. **TaskResult 质量信号收集（M7.X）** — 成功率 / 延迟 / 用户反馈三维评分，驱动 ExperienceBuffer (state, action, reward, next_state) 元组存储
 10. **提示级优化闭环（M7.X）** — Phase 1：无需权重更新的 prompt 进化，通过奖励信号自动筛选高分 Prompt 模板版本
 11. **自愈 Worker 机制（M7.X）** — Worker 崩溃后自动重启，从 HoloMemory checkpoint 恢复上下文，Swarm Overwatch 进程负责全局监控与异常检测
+12. **垃圾回收 Agent（M7.GC）**（Engineering GC Agent）— 后台定期扫描代码库漂移，自动生成质量评分报告，对可修复漂移自动提交修复 PR
+
+- **M7.GC** 垃圾回收 Agent（Engineering GC Agent）
+  - 后台定期（每 24h）扫描代码库，检测与文档/规范不一致的漂移
+  - 自动生成质量评分报告（基于 SOUL.md §§ 质量标准）
+  - 对可自动修复的漂移自动提交修复 PR（人类 1 分钟内可审合并）
+  - 将技术债从「集中爆发式修复」转为「持续小额偿还」
+  - 实现位置：`organs/D-Monitoring/organs/gc_agent.py`
 
 **依赖关系**: 依赖 M2（LLM 集成）、M4（联邦数据）、M6（审计基础）
 
@@ -366,6 +374,15 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 | M1.10 | 容器化集成测试 | `tests/integration/test_docker.py` | 2 天 | P1 |
 | M1.11 | 部署文档 | `docs/40-operations/deployment-guide.md` | 1 天 | P1 |
 
+- **M1.14** 结构化日志 Agent 可读性（Structured Logging for Agent Consumption）
+  - 所有核心组件日志统一输出为 JSON 格式，携带 `intent_id`、`task_id`、`worker_id`、`component` 字段
+  - 支持 LogQL/PromQL 查询（配合 M3 可观测性栈）
+  - 基于 `logging_config.py` 的现有 ContextFilter 扩展实现
+- **M1.15** `docs/exec-plans/` 版本化执行计划目录
+  - 创建 `docs/exec-plans/active/`、`docs/exec-plans/completed/`、`docs/exec-plans/tech-debt-tracker.md`
+  - 格式：每个活跃里程碑对应一份 `.md` 执行计划（含进度追踪、阻塞项、决策日志）
+  - 参照 Ryan Lopopolo 实践：计划文件同时面向人类审阅和 Agent 解析
+
 ### M2 LLM 集成增强 — 任务清单
 
 | # | 任务 | 文件路径 | 工时估计 | 优先级 |
@@ -383,6 +400,16 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 | M2.11 | 实现 LLMProviderRegistry（支持 Ollama/OpenAI/Anthropic/Google 四提供商统一接口）| `organs/D-Execution/llm_registry.py`（新建）| 3 天 | P0 |
 | M2.12 | Streaming 响应支持（所有 LLM 调用统一使用流式输出）| `organs/D-Execution/` | 2 天 | P1 |
 | M2.13 | 提供商 A/B 测试框架（可运行时切换，质量对比）| `organs/D-Execution/llm_ab.py`（新建）| 2 天 | P2 |
+
+- **M2.14** SwarmWorker 上下文窗口安全约束
+  - `max_iterations` 硬上限（默认 15），超限触发 Fallback Worker
+  - 每 5 轮自动记忆压缩（Memory Summarization）：历史轮次压缩为摘要
+  - 工具调用链深度 > 8 层时触发 Self-Reflection 自我评估步骤
+  - 执行超时（默认 300s）→ 保存中间结果 → 优雅退出
+- **M2.15** OODA 执行循环显式化
+  - SwarmLifecycleManager 循环中明确标注 Observe/Orient/Decide/Act 四阶段
+  - 每阶段写入结构化审计日志，支持循环追踪和调试
+  - 循环状态通过 MCP 工具 `get_task_status` 实时可查
 
 ### M3 可观测性升级 — 任务清单
 
