@@ -1,10 +1,19 @@
-"""persistence_provider — stub for async SQLite write queue used by Tracer."""
+"""
+---
+Type: Provider
+Status: Active
+Layer: L2
+Summary: Stub async SQLite write queue provider used by the distributed Tracer engine
+Owner: bos-core
+Version: 1.0.0
+---
+persistence_provider — stub for async SQLite write queue used by Tracer."""
 from __future__ import annotations
 
 import contextlib
 import logging
 import sqlite3
-from typing import Generator
+from collections.abc import Generator
 
 _log = logging.getLogger(__name__)
 

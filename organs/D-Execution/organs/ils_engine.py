@@ -1,3 +1,13 @@
+"""
+---
+Type: Organ
+Status: Active
+Layer: L3
+Summary: Instrument Layer Server engine managing task lifecycle and execution orchestration
+Owner: bos-core
+Version: 1.0.0
+---
+"""
 import fnmatch
 import json
 import logging

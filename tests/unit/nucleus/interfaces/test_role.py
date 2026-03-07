@@ -180,7 +180,7 @@ class TestStrictKwargDeprecation:
 
     def test_strict_true_emits_deprecation_warning(self):
         role = Role({"identity": {"role_id": "strict_role"}, "characteristics": {}})
-        with warnings.catch_warnings(record=True) as caught:
+        with warnings.catch_warnings(record=True):
             warnings.simplefilter("always")
             role.get_permissions(strict=True)
         # The method uses _log.warning, not warnings.warn, so we check it

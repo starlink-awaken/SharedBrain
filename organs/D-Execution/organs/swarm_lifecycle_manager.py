@@ -1,3 +1,13 @@
+"""
+---
+Type: Organ
+Status: Active
+Layer: L3
+Summary: Swarm lifecycle manager for agent worker spawn, monitor, and teardown
+Owner: bos-core
+Version: 1.0.0
+---
+"""
 import logging
 import time
 import uuid

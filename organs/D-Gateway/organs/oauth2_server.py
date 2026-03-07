@@ -1,5 +1,16 @@
+"""
+---
+Type: Organ
+Status: Active
+Layer: L3
+Summary: OAuth2 token issuance server with JWT signing and thread-safe token lifecycle management.
+Owner: bos-core
+Version: 1.0.1
+---
+"""
 import logging
 import secrets
+import threading
 from datetime import datetime, timedelta
 
 try:
@@ -60,10 +71,12 @@ class OAuth2Server:
         self._jwt_issuer = jwt_issuer
         self._access_token_lifetime = access_token_lifetime
         self._refresh_token_lifetime = refresh_token_lifetime
+        self._lock = threading.RLock()
         self._clients: dict[str, OAuth2Client] = {}
         self._tokens: dict[str, OAuth2Token] = {}
         self._revoked_tokens: set[str] = set()
         self._authorization_codes: dict[str, dict] = {}
+        self._issue_count: int = 0
 
     def register_client(self, client: OAuth2Client):
         """
@@ -72,7 +85,8 @@ class OAuth2Server:
         Args:
             client: OAuth2 客户端对象
         """
-        self._clients[client.client_id] = client
+        with self._lock:
+            self._clients[client.client_id] = client
 
     def get_client(self, client_id: str) -> OAuth2Client | None:
         """
@@ -84,7 +98,8 @@ class OAuth2Server:
         Returns:
             OAuth2 客户端对象，不存在返回 None
         """
-        return self._clients.get(client_id)
+        with self._lock:
+            return self._clients.get(client_id)
 
     def list_clients(self) -> list[dict]:
         """
@@ -93,7 +108,8 @@ class OAuth2Server:
         Returns:
             客户端信息列表
         """
-        return [client.to_dict() for client in self._clients.values()]
+        with self._lock:
+            return [client.to_dict() for client in self._clients.values()]
 
     def issue_token(
         self,
@@ -161,23 +177,24 @@ class OAuth2Server:
         if not code:
             raise AuthorizationError("Authorization code required", code="invalid_request")
 
-        # 验证授权码
-        code_data = self._authorization_codes.get(code)
-        if not code_data:
-            raise AuthorizationError("Invalid authorization code", code="invalid_grant")
+        with self._lock:
+            # 验证授权码
+            code_data = self._authorization_codes.get(code)
+            if not code_data:
+                raise AuthorizationError("Invalid authorization code", code="invalid_grant")
 
-        if code_data["client_id"] != client.client_id:
-            raise AuthorizationError("Authorization code client mismatch", code="invalid_grant")
+            if code_data["client_id"] != client.client_id:
+                raise AuthorizationError("Authorization code client mismatch", code="invalid_grant")
 
-        if code_data.get("expired", False):
-            raise AuthorizationError("Authorization code expired", code="invalid_grant")
+            if code_data.get("expired", False):
+                raise AuthorizationError("Authorization code expired", code="invalid_grant")
 
-        # 使用授权码中的用户和范围
-        user = code_data.get("user")
-        scope = code_data.get("scope", scope)
+            # 使用授权码中的用户和范围
+            user = code_data.get("user")
+            scope = code_data.get("scope", scope)
 
-        # 删除已使用的授权码 (一次性使用)
-        del self._authorization_codes[code]
+            # 删除已使用的授权码 (一次性使用)
+            del self._authorization_codes[code]
 
         return self._create_token(client, scope, user)
 

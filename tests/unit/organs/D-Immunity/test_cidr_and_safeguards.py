@@ -10,7 +10,6 @@ import os
 import sqlite3
 import sys
 import tempfile
-from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -23,10 +22,8 @@ if _organ_dir not in sys.path:
 
 from immunity_guard import (
     ImmunityGuard,
-    _DEFAULT_WHITELIST,
     _is_address_allowed,
 )
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -166,13 +163,14 @@ class TestRestoreSafeModeFromDb:
 
         # Reload the module-level constant so guard picks up new BOS_DATA_DIR
         import importlib
+
         import immunity_guard as ig_mod
         importlib.reload(ig_mod)
 
         # Reset class-level state from previous tests
         ig_mod.ImmunityGuard._safe_mode_active = False
 
-        guard = ig_mod.ImmunityGuard(tmp_db)
+        ig_mod.ImmunityGuard(tmp_db)
         assert ig_mod.ImmunityGuard._safe_mode_active is True
 
     def test_safe_mode_not_restored_when_db_absent(self, tmp_db, tmp_path, monkeypatch):
@@ -180,6 +178,7 @@ class TestRestoreSafeModeFromDb:
         monkeypatch.setenv("BOS_DATA_DIR", fresh_dir)
 
         import importlib
+
         import immunity_guard as ig_mod
         importlib.reload(ig_mod)
         ig_mod.ImmunityGuard._safe_mode_active = False
@@ -241,6 +240,7 @@ class TestLoadWhitelistFromDb:
         monkeypatch.setenv("BOS_DATA_DIR", fresh_dir)
 
         import importlib
+
         import immunity_guard as ig_mod
         importlib.reload(ig_mod)
 
@@ -264,6 +264,7 @@ class TestLoadWhitelistFromDb:
             conn.commit()
 
         import importlib
+
         import immunity_guard as ig_mod
         importlib.reload(ig_mod)
 

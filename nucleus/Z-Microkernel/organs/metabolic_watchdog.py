@@ -1,4 +1,13 @@
-"""Stub MetabolicWatchdog — minimal implementation for tests."""
+"""
+---
+Type: Monitor
+Status: Active
+Layer: L2
+Summary: Metabolic watchdog monitoring agent health and freezing misbehaving agents
+Owner: bos-core
+Version: 1.0.0
+---
+Stub MetabolicWatchdog — minimal implementation for tests."""
 import json
 import logging
 import sqlite3

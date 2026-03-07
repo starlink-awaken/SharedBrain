@@ -1,11 +1,13 @@
 """
 ---
+Type: Monitor
+Status: Active
+Layer: L3
+Summary: Compliance monitoring and trend analysis for architecture governance
+Owner: bos-core
+Version: 1.0.0
 module: compliance_monitor
 organ: D-Immunity
-layer: static
-description: Compliance monitoring and reporting for architecture governance
-version: 1.0
-status: active
 ---
 
 Compliance Monitor Component

@@ -66,7 +66,7 @@ class TestMultiPriorityScheduling:
         )
 
     def test_critical_task_inserted_last_still_runs_first(self, scheduler):
-        normal_ids = [
+        [
             scheduler.submit_task("w", f"n{i}", {}, priority=TaskPriority.NORMAL)
             for i in range(3)
         ]

@@ -7,12 +7,10 @@ Summary: Unit tests for AuditLedger — HMAC signing, plain SHA-256, chain integ
 ---
 """
 import hashlib
-import hmac as _hmac
 import json
 import os
 import sqlite3
 import sys
-import tempfile
 
 import pytest
 
@@ -22,8 +20,7 @@ _organ_dir = os.path.abspath(
 if _organ_dir not in sys.path:
     sys.path.insert(0, _organ_dir)
 
-from audit_ledger import AuditLedger, AUDIT_SIGNING_KEY
-
+from audit_ledger import AuditLedger
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -48,6 +45,7 @@ def signed_ledger(tmp_db, monkeypatch):
     monkeypatch.setenv("BOS_AUDIT_SIGNING_KEY", "test-secret-key-xyzzy")
     # Reload audit_ledger so AUDIT_SIGNING_KEY picks up the env var
     import importlib
+
     import audit_ledger as al_mod
     importlib.reload(al_mod)
     return al_mod.AuditLedger(db_path=tmp_db)
@@ -257,7 +255,7 @@ class TestPermissionGuardPathTraversal:
 
     def test_absolute_traversal_with_prefix_resolves_cleanly(self):
         """An absolute path whose traversal resolves to a valid path is NOT blocked.
-        
+
         normpath('/foo/../../../etc/shadow') → '/etc/shadow' (no '..' remaining),
         so the guard returns the original unmodified string. URL-decoding and
         chroot enforcement are responsibilities of layers above the guard.

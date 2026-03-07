@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import pytest
 
-from nucleus.Z_Microkernel.organs.domain.domain_bus import DomainBus, Event, EventType
+from nucleus.Z_Microkernel.organs.domain.domain_bus import DomainBus
 
 # ---------------------------------------------------------------------------
 # Fixtures

@@ -1,11 +1,13 @@
 """
 ---
+Type: Guard
+Status: Active
+Layer: L3
+Summary: Core validation engine checking code structure against microkernel fractal axioms
+Owner: bos-core
+Version: 1.0.0
 module: architecture_validator
 organ: D-Immunity
-layer: static
-description: Core validation engine for architecture governance
-version: 1.0
-status: active
 ---
 
 Architecture Validator Component

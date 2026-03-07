@@ -1,3 +1,13 @@
+"""
+---
+Type: Engine
+Status: Beta
+Layer: L2
+Summary: Semantic augmentation utility generating materials semantic registry from DNA specs
+Owner: bos-core
+Version: 1.0.0
+---
+"""
 import json
 import logging
 import os

@@ -1,4 +1,13 @@
-"""LLMSynapseAdapter — stub ISynapseWorker implementation for LLM backends."""
+"""
+---
+Type: Adapter
+Status: Active
+Layer: L2
+Summary: LLM synapse adapter providing stub ISynapseWorker implementation for LLM backends
+Owner: bos-core
+Version: 1.0.0
+---
+LLMSynapseAdapter — stub ISynapseWorker implementation for LLM backends."""
 from __future__ import annotations
 
 import sys

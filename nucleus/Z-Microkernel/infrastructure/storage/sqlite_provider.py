@@ -1,3 +1,13 @@
+"""
+---
+Type: Provider
+Status: Active
+Layer: L2
+Summary: SQLite-backed relational storage provider implementing IRelationalProvider
+Owner: bos-core
+Version: 1.0.0
+---
+"""
 import logging
 import os
 import sqlite3

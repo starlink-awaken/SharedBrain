@@ -1,4 +1,13 @@
-"""Stub workspace_manager — minimal WorkspaceManager and Manager facade."""
+"""
+---
+Type: Engine
+Status: Active
+Layer: L2
+Summary: Workspace manager providing task workspace creation and lifecycle management
+Owner: bos-core
+Version: 1.0.0
+---
+Stub workspace_manager — minimal WorkspaceManager and Manager facade."""
 import logging
 import os
 import tempfile

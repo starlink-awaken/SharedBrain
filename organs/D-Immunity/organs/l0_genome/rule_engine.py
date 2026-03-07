@@ -1,3 +1,13 @@
+"""
+---
+Type: Organ
+Status: Active
+Layer: L3
+Summary: Rule engine evaluating governance rules against actions to detect violations
+Owner: bos-core
+Version: 1.0.0
+---
+"""
 import logging
 import re
 import threading

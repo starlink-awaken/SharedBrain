@@ -1,129 +1,198 @@
+"""
+---
+Type: Organ
+Status: Active
+Layer: D-Excretion
+Owner: '@Sisyphus'
+Constraint: '[!!] RESOURCE_CLEANUP'
+Summary: GarbageCollector — thread-safe expired item collection with scheduling
+Tags:
+- gc
+- cleanup
+- excretion
+---
+"""
 import logging
 import os
-import shutil
 import sqlite3
-import tarfile
+import threading
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 _log = logging.getLogger(__name__)
 
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+class GarbageCollector:
+    """Thread-safe garbage collector for the D-Excretion domain.
 
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L3
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for garbage_collector.py'
-Tags:
-- auto-metadata
----
-"""
-
-# garbage_collector.py
-
-class GarbageCollector(BaseMembrane):
-    """
-    B-OS 排泄域核心器官：负责数据老化、空间回收与物理清理。
-    依据: R2-HER-EXC-08-digital-oblivion-axiom.md
+    Scans registered domains for expired items, removes them, and tracks
+    collection statistics.  A background scheduler can be activated with
+    :meth:`schedule_collection`.
     """
 
-    def __init__(self):
-        super().__init__(metadata_path="organs/D-Excretion/organs/garbage_collector.py")
-        self.root = Path(os.environ.get("BOS_ROOT", "."))
+    def __init__(self, root: Path | None = None) -> None:
+        self.root = Path(root or os.environ.get("BOS_ROOT", "."))
         self.archive_dir = self.root / "organs/D-Excretion/data/archives"
         self.archive_dir.mkdir(parents=True, exist_ok=True)
 
-    def run_gc_cycle(self, trace_retention_days: int = 30) -> dict[str, Any]:
-        """运行一次完整的垃圾回收周期"""
-        print("🧹 [Excretion] Starting GC cycle...")
-        results = {"traces_purged": 0, "trash_archived": 0, "space_recovered_kb": 0}
+        self._lock = threading.Lock()
+        self._stats: dict[str, Any] = {
+            "collected_total": 0,
+            "last_run": None,
+            "next_run": None,
+        }
+        self._scheduler_thread: threading.Thread | None = None
+        self._stop_event = threading.Event()
 
-        # 1. 清理旧 Trace
-        results["traces_purged"] = self._purge_old_traces(trace_retention_days)
+    # ------------------------------------------------------------------
+    # Internal helpers
+    # ------------------------------------------------------------------
 
-        # 2. 压缩 Trash
-        results["trash_archived"] = self._archive_trash()
+    def _get_db_paths(self, domains: list[str]) -> list[Path]:
+        """Map domain names to candidate SQLite database paths."""
+        db_map = {
+            "D-Memory": self.root / "organs/D-Memory/data/traces.db",
+            "D-Economy": self.root / "organs/D-Economy/data/ACT-metabolic.db",
+            "D-Immunity": self.root / "organs/D-Immunity/data/audit_log.db",
+            "D-Excretion": self.root / "organs/D-Excretion/data/archives.db",
+        }
+        return [db_map[d] for d in domains if d in db_map and db_map[d].exists()]
 
-        # 3. 数据库 Vacuum
-        self._vacuum_databases()
+    # ------------------------------------------------------------------
+    # Public API
+    # ------------------------------------------------------------------
 
-        print(f"✅ [Excretion] GC cycle complete: {results}")
-        return results
+    def scan_expired_items(self, domains: list[str]) -> list[dict]:
+        """Scan *domains* for expired / stale items.
 
-    def _purge_old_traces(self, days: int) -> int:
-        """从 traces.db 中物理抹除过期记录"""
-        db_path = self.root / "organs/D-Memory/data/traces.db"
-        if not db_path.exists():
-            return 0
+        Returns a list of item descriptors::
 
-        cutoff = time.time() - (days * 86400)
-        try:
-            conn = sqlite3.connect(str(db_path))
-            cursor = conn.execute("DELETE FROM neural_traces WHERE timestamp < ?", (cutoff,))
-            count = cursor.rowcount
-            conn.commit()
-            conn.close()
-            return count
-        except Exception as e:
-            print(f"⚠️ [Excretion] Failed to purge traces: {e}")
-            return 0
+            [{"id": str, "domain": str, "path": str, "reason": str}, ...]
+        """
+        expired: list[dict] = []
 
-    def _archive_trash(self) -> int:
-        """将 .trash 目录打包并清空"""
-        trash_dir = self.root / ".trash"
-        if not trash_dir.exists() or not any(trash_dir.iterdir()):
-            return 0
-
-        timestamp = int(time.time())
-        archive_name = f"trash_oblivion_{timestamp}.tar.gz"
-        archive_path = self.archive_dir / archive_name
-
-        count = 0
-        try:
-            with tarfile.open(archive_path, "w:gz") as tar:
-                for item in trash_dir.iterdir():
-                    tar.add(item, arcname=item.name)
-                    count += 1
-
-            # 清理原目录 (保留目录本身)
-            for item in trash_dir.iterdir():
-                if item.is_dir():
-                    shutil.rmtree(item)
-                else:
-                    item.unlink()
-
-            return count
-        except Exception as e:
-            print(f"⚠️ [Excretion] Failed to archive trash: {e}")
-            return 0
-
-    def _vacuum_databases(self):
-        """执行 VACUUM 回收磁盘空间"""
-        db_paths = [
-            self.root / "organs/D-Memory/data/traces.db",
-            self.root / "organs/D-Immunity/data/audit_log.db",
-            self.root / "organs/D-Economy/data/ACT-metabolic.db",
-        ]
-        for path in db_paths:
-            if path.exists():
+        for domain in domains:
+            db_path = self._get_db_paths([domain])
+            for path in db_path:
                 try:
                     conn = sqlite3.connect(str(path))
-                    conn.execute("VACUUM")
+                    conn.row_factory = sqlite3.Row
+                    # Look for common TTL / expiry columns
+                    tables = conn.execute(
+                        "SELECT name FROM sqlite_master WHERE type='table'"
+                    ).fetchall()
+                    for tbl in tables:
+                        tbl_name = tbl["name"]
+                        cols = [
+                            c["name"]
+                            for c in conn.execute(
+                                f"PRAGMA table_info({tbl_name})"
+                            ).fetchall()
+                        ]
+                        if "expires_at" in cols:
+                            rows = conn.execute(
+                                f"SELECT rowid FROM {tbl_name} WHERE expires_at < ?",
+                                (time.time(),),
+                            ).fetchall()
+                            for r in rows:
+                                expired.append(
+                                    {
+                                        "id": f"{domain}:{tbl_name}:{r['rowid']}",
+                                        "domain": domain,
+                                        "path": str(path),
+                                        "reason": "ttl_expired",
+                                    }
+                                )
                     conn.close()
-                except Exception:
-                    pass
+                except Exception as exc:
+                    _log.warning("scan_expired_items error in %s: %s", path, exc)
+
+        return expired
+
+    def collect(self, item_ids: list[str]) -> int:
+        """Remove items identified by *item_ids*.
+
+        Each id has the form ``"domain:table:rowid"`` as produced by
+        :meth:`scan_expired_items`.  Returns the number of items removed.
+        """
+        removed = 0
+        for item_id in item_ids:
+            try:
+                domain, table, rowid = item_id.split(":", 2)
+                db_paths = self._get_db_paths([domain])
+                for db_path in db_paths:
+                    conn = sqlite3.connect(str(db_path))
+                    cursor = conn.execute(
+                        f"DELETE FROM {table} WHERE rowid = ?", (int(rowid),)
+                    )
+                    conn.commit()
+                    conn.close()
+                    removed += cursor.rowcount
+            except Exception as exc:
+                _log.warning("collect error for item %s: %s", item_id, exc)
+
+        with self._lock:
+            self._stats["collected_total"] += removed
+            self._stats["last_run"] = datetime.now(timezone.utc).isoformat()
+
+        return removed
+
+    def schedule_collection(self, interval_seconds: int = 3600) -> None:
+        """Start a background thread that runs :meth:`scan_expired_items` and
+        :meth:`collect` for all known domains every *interval_seconds* seconds.
+
+        Calling this method again replaces the existing schedule.
+        """
+        self._stop_event.set()  # stop existing scheduler if any
+        if self._scheduler_thread and self._scheduler_thread.is_alive():
+            self._scheduler_thread.join(timeout=5)
+
+        self._stop_event.clear()
+
+        all_domains = ["D-Memory", "D-Economy", "D-Immunity", "D-Excretion"]
+
+        def _worker() -> None:
+            while not self._stop_event.wait(timeout=interval_seconds):
+                try:
+                    expired = self.scan_expired_items(all_domains)
+                    if expired:
+                        ids = [item["id"] for item in expired]
+                        self.collect(ids)
+                    with self._lock:
+                        next_ts = time.time() + interval_seconds
+                        self._stats["next_run"] = datetime.fromtimestamp(
+                            next_ts, tz=timezone.utc
+                        ).isoformat()
+                except Exception as exc:
+                    _log.error("Scheduled GC cycle failed: %s", exc)
+
+        with self._lock:
+            next_ts = time.time() + interval_seconds
+            self._stats["next_run"] = datetime.fromtimestamp(
+                next_ts, tz=timezone.utc
+            ).isoformat()
+
+        self._scheduler_thread = threading.Thread(
+            target=_worker, daemon=True, name="GarbageCollector-scheduler"
+        )
+        self._scheduler_thread.start()
+        _log.info("GC scheduler started (interval=%ds)", interval_seconds)
+
+    def get_collection_stats(self) -> dict:
+        """Return current collection statistics.
+
+        Returns::
+
+            {
+                "collected_total": int,
+                "last_run": str | None,   # ISO-8601 UTC
+                "next_run": str | None,
+            }
+        """
+        with self._lock:
+            return dict(self._stats)
 
     def validate_internal_state(self) -> bool:
         return self.archive_dir.exists()
-
-
-if __name__ == "__main__":
-    collector = GarbageCollector()
-    collector.run_gc_cycle(trace_retention_days=0)  # 强制清理所有

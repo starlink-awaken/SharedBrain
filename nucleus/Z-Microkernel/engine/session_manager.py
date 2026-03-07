@@ -1,11 +1,12 @@
 """
 ---
+Type: Engine
+Status: Active
+Layer: L2
+Summary: Session manager tracking soul sessions with in-memory and SQLite-backed persistence
+Owner: bos-core
+Version: 1.0.0
 module: session_manager
-layer: nucleus.Z_Microkernel.engine
-status: stub
-description: >
-  Minimal functional stub for SessionManager — tracks soul sessions with
-  in-memory and optional SQLite-backed persistence.
 ---
 """
 from __future__ import annotations
@@ -22,7 +23,7 @@ _log = logging.getLogger(__name__)
 class RoleSnapshot:
     """Lightweight snapshot of a session's current role/soul state."""
 
-    def __init__(self, role_id: str, soul: "_SoulData") -> None:
+    def __init__(self, role_id: str, soul: _SoulData) -> None:
         self.role_id = role_id
         self.soul = soul
 

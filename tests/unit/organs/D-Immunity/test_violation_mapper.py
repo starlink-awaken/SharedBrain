@@ -10,8 +10,6 @@ Requirements: 20.1, 20.6
 from pathlib import Path
 from time import time
 
-import pytest
-
 from organs.D_Immunity.organs.static.governance_rules import GovernanceRules
 from organs.D_Immunity.organs.static.violation_mapper import (
     ArchitectureViolation,

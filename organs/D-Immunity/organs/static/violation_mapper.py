@@ -1,11 +1,13 @@
 """
 ---
+Type: Guard
+Status: Active
+Layer: L3
+Summary: Maps architecture violations to immunity threat levels for ImmunityGuard
+Owner: bos-core
+Version: 1.0.0
 module: violation_mapper
 organ: D-Immunity
-layer: static
-description: Maps architecture violations to immunity threat levels
-version: 1.0
-status: active
 ---
 
 Violation Mapper Component

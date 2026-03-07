@@ -4,18 +4,19 @@
 Type: Tool
 Status: Active
 Layer: Governance
-Summary: Architecture compliance validator for SharedBrain B-OS
+Summary: Architecture compliance validator CLI for SharedBrain B-OS
 ---
 
 Architecture Compliance Validator
 
 Validates project structure against Microkernel Fractal Axioms and
-governance rules. Generates compliance reports and identifies violations.
+governance rules using the D-Immunity static analysis module.
 
 Usage:
-    python3 scripts/governance/architecture_validator.py
-    python3 scripts/governance/architecture_validator.py --report
-    python3 scripts/governance/architecture_validator.py --component nucleus
+    python3 bin/devtools/governance/architecture_validator.py
+    python3 bin/devtools/governance/architecture_validator.py --report
+    python3 bin/devtools/governance/architecture_validator.py --json output.json
+    python3 bin/devtools/governance/architecture_validator.py --file path/to/file.py
 """
 
 from __future__ import annotations
@@ -24,452 +25,205 @@ import argparse
 import json
 import logging
 import sys
-from dataclasses import dataclass, field
 from pathlib import Path
+
+# Import D-Immunity components
+from organs.D_Immunity.organs.static import (
+    ArchitectureValidator,
+)
 
 _log = logging.getLogger(__name__)
 
-# Allowed directories in Z-Microkernel
-MICROKERNEL_CORE_DIRS = {
-    "gateways",
-    "infrastructure",
-    "mesh",
-    "orchestrator",
-    "organs",
-    "syscall",
-    "utilities",
-    "data",  # Allowed for runtime data
-    "__pycache__",  # Python cache
-}
 
-# Allowed files in root directory
-ROOT_ALLOWED_FILES = {
-    # Configuration
-    "pyproject.toml",
-    ".gitignore",
-    ".editorconfig",
-    ".python-version",
-    ".pre-commit-config.yaml",
-    ".geminiignore",
-    # Documentation
-    "README.md",
-    "AGENTS.md",
-    "LICENSE",
-    "ROADMAP.md",
-    "PROJECT_OVERVIEW.md",
-    "SOUL.md",
-    "ARCHITECTURE_TODO.md",
-    "ARCHITECTURE_CLEANUP_SUMMARY.md",
-    "ARCHITECTURE_CONSOLIDATION_COMPLETE.md",
-    "ARCHITECTURE_CONSOLIDATION_PLAN.md",
-    "ARCHITECTURE_CONSOLIDATION_SUMMARY.md",
-    "CONSOLIDATION_REPORT.md",
-    "FINAL_CONSOLIDATION_SUMMARY.md",
-    "IMPORT_FIX_SUMMARY.md",
-    # Project metadata
-    "version.json",
-    "requirements.txt",
-    # Entry points
-    "bos_cli",
-    # Temporary (should be cleaned)
-    ".DS_Store",
-    ".coverage",
-    "bos_daemon.pid",
-    "workers.pid",
-    # Scripts (should move to scripts/)
-    "mark_task_in_progress.py",
-    "run_tasks.sh",
-    "setup_longcat.sh",
-}
+def print_report(result, detailed: bool = False):
+    """Print compliance report to console.
 
-# Allowed hidden directories in root
-ROOT_ALLOWED_HIDDEN_DIRS = {
-    ".git",
-    ".github",
-    ".githooks",
-    ".kiro",
-    ".venv",
-    ".agent",
-    ".claude",
-    ".gemini",
-    ".serena",
-    ".sisyphus",
-    ".omc",
-    ".crush",
-    ".runtime",
-    # Cache directories
-    ".pytest_cache",
-    ".mypy_cache",
-    ".ruff_cache",
-    ".hypothesis",
-    ".benchmarks",
-    "__pycache__",
-}
+    Args:
+        result: ValidationResult from ArchitectureValidator
+        detailed: Whether to print detailed violation information
+    """
+    print("\n" + "=" * 80)
+    print("ARCHITECTURE COMPLIANCE REPORT")
+    print("=" * 80)
+    print(f"\nCompliance: {result.metrics.overall_compliance:.1%}")
+    print(f"Total Violations: {result.metrics.total_violations}")
+    print(f"Files Scanned: {result.metrics.total_files_scanned}")
+    print(f"Execution Time: {result.execution_time:.2f}s")
+    print(f"Trend: {result.metrics.trend_direction.title()}")
 
+    if not result.violations:
+        print("\n✅ No violations found! Architecture is compliant.")
+        return
 
-@dataclass
-class Violation:
-    """Architecture compliance violation."""
+    # Group by threat level
+    by_threat_level = {}
+    for v in result.violations:
+        by_threat_level.setdefault(v.threat_level, []).append(v)
 
-    severity: str  # critical, high, medium, low
-    category: str
-    path: str
-    message: str
-    fix: str = ""
+    # Print summary by threat level
+    print("\nViolations by Threat Level:")
+    print("-" * 80)
+    for tl in range(5, 0, -1):
+        count = result.metrics.violations_by_severity.get(tl, 0)
+        if count > 0:
+            print(f"  TL{tl}: {count} violations")
 
-
-@dataclass
-class ComplianceReport:
-    """Architecture compliance report."""
-
-    violations: list[Violation] = field(default_factory=list)
-    metrics: dict = field(default_factory=dict)
-    compliance_percentage: float = 0.0
-
-    def add_violation(self, violation: Violation):
-        """Add a violation to the report."""
-        self.violations.append(violation)
-
-    def calculate_compliance(self):
-        """Calculate overall compliance percentage."""
-        if not self.metrics:
-            return
-
-        total_checks = sum(self.metrics.values())
-        violations_count = len(self.violations)
-
-        if total_checks == 0:
-            self.compliance_percentage = 100.0
-        else:
-            self.compliance_percentage = max(
-                0.0,
-                ((total_checks - violations_count) / total_checks) * 100
-            )
-
-
-class ArchitectureValidator:
-    """Validates architecture compliance."""
-
-    def __init__(self, root_path: Path):
-        self.root = root_path
-        self.report = ComplianceReport()
-
-    def validate_all(self) -> ComplianceReport:
-        """Run all validation checks."""
-        _log.info("Running architecture compliance validation...")
-
-        self.validate_nucleus_purity()
-        self.validate_microkernel_structure()
-        self.validate_organs_organization()
-        self.validate_test_centralization()
-        self.validate_root_directory()
-        self.validate_documentation_organization()
-
-        self.report.calculate_compliance()
-        return self.report
-
-    def validate_nucleus_purity(self):
-        """Validate R0-ACT-SYS-AX01: Nucleus Purity."""
-        _log.info("Validating nucleus purity...")
-
-        nucleus = self.root / "nucleus"
-        if not nucleus.exists():
-            return
-
-        checks = 0
-
-        # Check for organs in nucleus (except Z-Microkernel/organs)
-        for item in nucleus.iterdir():
-            if item.name.startswith("D-"):
-                checks += 1
-                self.report.add_violation(Violation(
-                    severity="critical",
-                    category="nucleus_purity",
-                    path=str(item.relative_to(self.root)),
-                    message=f"Domain organ '{item.name}' found in nucleus",
-                    fix=f"mv {item} organs/{item.name}"
-                ))
-
-        # Check nucleus/organs (should not exist, only Z-Microkernel/organs)
-        nucleus_organs = nucleus / "organs"
-        if nucleus_organs.exists() and nucleus_organs.is_dir():
-            checks += 1
-            self.report.add_violation(Violation(
-                severity="critical",
-                category="nucleus_purity",
-                path=str(nucleus_organs.relative_to(self.root)),
-                message="nucleus/organs/ directory exists (should be organs/ at root)",
-                fix="Move organs to root level: mv nucleus/organs/* organs/"
-            ))
-
-        self.report.metrics["nucleus_purity"] = max(checks, 1)
-
-    def validate_microkernel_structure(self):
-        """Validate R0-ACT-SYS-AX02: Microkernel Structure."""
-        _log.info("Validating microkernel structure...")
-
-        microkernel = self.root / "nucleus" / "Z-Microkernel"
-        if not microkernel.exists():
-            return
-
-        checks = 0
-
-        # Check for non-core directories
-        for item in microkernel.iterdir():
-            if not item.is_dir():
-                continue
-
-            if item.name not in MICROKERNEL_CORE_DIRS:
-                checks += 1
-                self.report.add_violation(Violation(
-                    severity="high",
-                    category="microkernel_structure",
-                    path=str(item.relative_to(self.root)),
-                    message=f"Non-core directory '{item.name}' in Z-Microkernel",
-                    fix="Move to appropriate location or remove"
-                ))
-
-        self.report.metrics["microkernel_structure"] = max(checks, 1)
-
-    def validate_organs_organization(self):
-        """Validate R0-ACT-SYS-AX03: Organs Organization."""
-        _log.info("Validating organs organization...")
-
-        organs_dir = self.root / "organs"
-        if not organs_dir.exists():
-            return
-
-        checks = 0
-
-        # Check for nested organs/organs structure
-        nested_organs = organs_dir / "organs"
-        if nested_organs.exists():
-            checks += 1
-            self.report.add_violation(Violation(
-                severity="critical",
-                category="organs_organization",
-                path=str(nested_organs.relative_to(self.root)),
-                message="Nested organs/organs/ structure found",
-                fix="Merge into parent: mv organs/organs/* organs/ && rmdir organs/organs"
-            ))
-
-        # Check organ naming convention
-        for item in organs_dir.iterdir():
-            if not item.is_dir():
-                continue
-
-            if not item.name.startswith("D-") and item.name not in ["__pycache__", "organs"]:
-                checks += 1
-                self.report.add_violation(Violation(
-                    severity="medium",
-                    category="organs_organization",
-                    path=str(item.relative_to(self.root)),
-                    message=f"Organ '{item.name}' doesn't follow D-* naming convention",
-                    fix=f"Rename to D-{item.name} or move if not an organ"
-                ))
-
-        self.report.metrics["organs_organization"] = max(checks, 1)
-
-    def validate_test_centralization(self):
-        """Validate test centralization policy."""
-        _log.info("Validating test centralization...")
-
-        checks = 0
-
-        # Check for co-located tests in organs
-        organs_dir = self.root / "organs"
-        if organs_dir.exists():
-            for organ in organs_dir.glob("D-*/tests"):
-                if organ.exists():
-                    checks += 1
-                    self.report.add_violation(Violation(
-                        severity="critical",
-                        category="test_centralization",
-                        path=str(organ.relative_to(self.root)),
-                        message=f"Co-located tests found in {organ.parent.name}",
-                        fix=f"mv {organ}/*.py tests/unit/organs/{organ.parent.name}/ && rm -rf {organ}"
-                    ))
-
-        # Check for co-located tests in nucleus
-        nucleus_dir = self.root / "nucleus"
-        if nucleus_dir.exists():
-            for test_dir in nucleus_dir.rglob("tests"):
-                if test_dir.is_dir() and test_dir.name == "tests":
-                    checks += 1
-                    self.report.add_violation(Violation(
-                        severity="critical",
-                        category="test_centralization",
-                        path=str(test_dir.relative_to(self.root)),
-                        message="Co-located tests found in nucleus",
-                        fix="Move to tests/unit/nucleus/"
-                    ))
-
-        self.report.metrics["test_centralization"] = max(checks, 1)
-
-    def validate_root_directory(self):
-        """Validate root directory cleanliness."""
-        _log.info("Validating root directory...")
-
-        checks = 0
-
-        for item in self.root.iterdir():
-            # Skip allowed hidden directories
-            if item.name.startswith(".") and item.is_dir():
-                if item.name not in ROOT_ALLOWED_HIDDEN_DIRS:
-                    checks += 1
-                    self.report.add_violation(Violation(
-                        severity="medium",
-                        category="root_directory",
-                        path=item.name,
-                        message=f"Unexpected hidden directory: {item.name}",
-                        fix="Review and move to appropriate location or add to allowed list"
-                    ))
-                continue
-
-            # Skip allowed directories
-            if item.is_dir() and item.name in ["nucleus", "organs", "tests", "docs", "demos", "scripts", "bin", "conductor", "requirements"]:
-                continue
-
-            # Check files
-            if item.is_file() and item.name not in ROOT_ALLOWED_FILES:
-                checks += 1
-                severity = "high" if item.suffix == ".py" else "medium"
-                self.report.add_violation(Violation(
-                    severity=severity,
-                    category="root_directory",
-                    path=item.name,
-                    message=f"Unexpected file in root: {item.name}",
-                    fix="Move to appropriate directory (scripts/, docs/, etc.)"
-                ))
-
-        self.report.metrics["root_directory"] = max(checks, 1)
-
-    def validate_documentation_organization(self):
-        """Validate documentation organization."""
-        _log.info("Validating documentation organization...")
-
-        checks = 0
-
-        # Check for markdown files in wrong locations
-        for md_file in self.root.rglob("*.md"):
-            # Skip allowed locations
-            if any(parent.name in ["docs", ".github", ".kiro", "tests"] for parent in md_file.parents):
-                continue
-
-            # Skip root-level allowed docs
-            if md_file.parent == self.root and md_file.name in ROOT_ALLOWED_FILES:
-                continue
-
-            # Skip module-level README files
-            if md_file.name == "README.md" and md_file.parent.name.startswith("D-"):
-                continue
-
-            checks += 1
-            self.report.add_violation(Violation(
-                severity="low",
-                category="documentation_organization",
-                path=str(md_file.relative_to(self.root)),
-                message="Documentation file in unexpected location",
-                fix="Move to docs/ directory"
-            ))
-
-        self.report.metrics["documentation_organization"] = max(checks, 1)
-
-    def print_report(self):
-        """Print compliance report."""
-        print("\n" + "=" * 80)
-        print("ARCHITECTURE COMPLIANCE REPORT")
-        print("=" * 80)
-        print(f"\nCompliance: {self.report.compliance_percentage:.1f}%")
-        print(f"Total Violations: {len(self.report.violations)}")
-
-        if not self.report.violations:
-            print("\n✅ No violations found! Architecture is compliant.")
-            return
-
-        # Group by severity
-        by_severity = {}
-        for v in self.report.violations:
-            by_severity.setdefault(v.severity, []).append(v)
-
-        for severity in ["critical", "high", "medium", "low"]:
-            violations = by_severity.get(severity, [])
+    if detailed:
+        # Print detailed violations
+        for tl in range(5, 0, -1):
+            violations = by_threat_level.get(tl, [])
             if not violations:
                 continue
 
-            print(f"\n{severity.upper()} ({len(violations)}):")
+            print(f"\nTHREAT LEVEL {tl} ({len(violations)}):")
             print("-" * 80)
 
             for v in violations:
-                print(f"\n  Category: {v.category}")
-                print(f"  Path: {v.path}")
-                print(f"  Issue: {v.message}")
-                if v.fix:
-                    print(f"  Fix: {v.fix}")
+                print(f"\n  ID: {v.violation_id}")
+                print(f"  Type: {v.violation_type}")
+                print(f"  Category: {v.category}")
+                print(f"  File: {v.file_path}")
+                print(f"  Description: {v.description}")
+                if v.justification:
+                    print(f"  Justification: {v.justification}")
+                if v.fix_instructions:
+                    print(f"  Fix: {v.fix_instructions}")
 
-        print("\n" + "=" * 80)
+    print("\n" + "=" * 80)
 
-    def export_json(self, output_path: Path):
-        """Export report as JSON."""
-        data = {
-            "compliance_percentage": self.report.compliance_percentage,
-            "total_violations": len(self.report.violations),
-            "metrics": self.report.metrics,
-            "violations": [
-                {
-                    "severity": v.severity,
-                    "category": v.category,
-                    "path": v.path,
-                    "message": v.message,
-                    "fix": v.fix,
-                }
-                for v in self.report.violations
-            ],
-        }
 
-        with open(output_path, "w") as f:
-            json.dump(data, f, indent=2)
+def export_json(result, output_path: Path):
+    """Export report as JSON.
 
-        _log.info(f"Report exported to {output_path}")
+    Args:
+        result: ValidationResult from ArchitectureValidator
+        output_path: Path to write JSON file
+    """
+    data = {
+        "compliance_percentage": result.metrics.overall_compliance,
+        "total_violations": result.metrics.total_violations,
+        "total_files_scanned": result.metrics.total_files_scanned,
+        "execution_time": result.execution_time,
+        "trend": result.metrics.trend_direction,
+        "violations_by_severity": result.metrics.violations_by_severity,
+        "compliance_by_category": result.metrics.compliance_by_category,
+        "violations": [
+            {
+                "id": v.violation_id,
+                "type": v.violation_type,
+                "threat_level": v.threat_level,
+                "category": v.category,
+                "file_path": str(v.file_path),
+                "description": v.description,
+                "justification": v.justification,
+                "fix_instructions": v.fix_instructions,
+                "timestamp": v.timestamp,
+            }
+            for v in result.violations
+        ],
+    }
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(data, indent=2))
+    _log.info(f"Report exported to {output_path}")
 
 
 def main():
     """Main entry point."""
-    parser = argparse.ArgumentParser(description="Architecture compliance validator")
-    parser.add_argument("--component", help="Validate specific component")
-    parser.add_argument("--report", action="store_true", help="Generate detailed report")
-    parser.add_argument("--json", help="Export report as JSON")
-    parser.add_argument("--verbose", action="store_true", help="Verbose output")
+    parser = argparse.ArgumentParser(
+        description="Architecture compliance validator using D-Immunity"
+    )
+    parser.add_argument(
+        "--file",
+        help="Validate specific file instead of entire project",
+    )
+    parser.add_argument(
+        "--report",
+        action="store_true",
+        help="Generate detailed report with all violations",
+    )
+    parser.add_argument(
+        "--json",
+        help="Export report as JSON to specified path",
+    )
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Verbose output with debug logging",
+    )
 
     args = parser.parse_args()
 
     # Setup logging
     logging.basicConfig(
-        level=logging.INFO if args.verbose else logging.WARNING,
-        format="[%(levelname)s] %(message)s"
+        level=logging.DEBUG if args.verbose else logging.INFO,
+        format="[%(levelname)s] %(message)s",
     )
 
-    # Find project root
+    # Find project root (3 levels up from bin/devtools/governance/)
     root = Path(__file__).parent.parent.parent
 
+    # Initialize validator
+    _log.info("Initializing ArchitectureValidator...")
+    validator = ArchitectureValidator(root_path=root, immunity_guard=None)
+
     # Run validation
-    validator = ArchitectureValidator(root)
-    report = validator.validate_all()
+    if args.file:
+        # Validate single file
+        file_path = Path(args.file)
+        if not file_path.exists():
+            _log.error(f"File not found: {file_path}")
+            sys.exit(1)
+
+        _log.info(f"Validating file: {file_path}")
+        violations = validator.validate_file(file_path)
+
+        # Create a minimal result for single file
+        from organs.D_Immunity.organs.static.architecture_validator import (
+            ComplianceMetrics,
+            ValidationResult,
+        )
+
+        metrics = ComplianceMetrics(
+            timestamp=0,
+            overall_compliance=1.0 if len(violations) == 0 else 0.0,
+            compliance_by_category={},
+            violations_by_severity={v.threat_level: 1 for v in violations},
+            total_files_scanned=1,
+            total_violations=len(violations),
+            trend_direction="stable",
+        )
+
+        result = ValidationResult(
+            success=len(violations) == 0,
+            violations=violations,
+            metrics=metrics,
+            execution_time=0.0,
+            files_scanned=1,
+        )
+    else:
+        # Validate entire project
+        _log.info("Running full project validation...")
+        result = validator.validate_all()
 
     # Print report
     if args.report or args.verbose:
-        validator.print_report()
+        print_report(result, detailed=True)
     else:
-        print(f"Compliance: {report.compliance_percentage:.1f}%")
-        print(f"Violations: {len(report.violations)}")
+        print_report(result, detailed=False)
 
     # Export JSON
     if args.json:
-        validator.export_json(Path(args.json))
+        export_json(result, Path(args.json))
 
-    # Exit with error if critical violations
-    critical_violations = [v for v in report.violations if v.severity == "critical"]
+    # Exit with error if critical violations (TL4 or TL5)
+    critical_violations = [
+        v for v in result.violations if v.threat_level >= 4
+    ]
     if critical_violations:
+        _log.error(
+            f"Found {len(critical_violations)} critical violations (TL4+)"
+        )
         sys.exit(1)
 
     sys.exit(0)

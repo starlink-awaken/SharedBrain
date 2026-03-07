@@ -1,11 +1,13 @@
 """
 ---
+Type: Guard
+Status: Active
+Layer: L3
+Summary: Codified architecture governance rules with threat level mappings
+Owner: bos-core
+Version: 1.0.0
 module: governance_rules
 organ: D-Immunity
-layer: static
-description: Codified architecture governance rules with threat level mappings
-version: 1.0
-status: active
 ---
 
 Governance Rules Component

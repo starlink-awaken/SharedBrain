@@ -1,3 +1,15 @@
+"""
+---
+Type: Protocol
+Status: Active
+Layer: L2
+Summary: Storage abstraction layer exception hierarchy for connection and transaction errors
+Owner: bos-core
+Version: 1.0.0
+---
+"""
+
+
 class StorageException(Exception):
     """通用存储抽象层根异常"""
     pass

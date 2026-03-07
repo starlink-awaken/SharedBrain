@@ -1,4 +1,13 @@
-"""trace_provider — distributed Tracer with optional SQLite persistence."""
+"""
+---
+Type: Provider
+Status: Active
+Layer: L2
+Summary: Distributed tracer with optional SQLite persistence for neural trace recording
+Owner: bos-core
+Version: 1.0.0
+---
+trace_provider — distributed Tracer with optional SQLite persistence."""
 from __future__ import annotations
 
 import json
@@ -87,7 +96,7 @@ class Tracer:
                 _log.warning("[Tracer] SQLite write failed: %s", exc)
 
     @classmethod
-    def start_span(cls, name: str | None = None, **kwargs: Any) -> "_NoopSpan":
+    def start_span(cls, name: str | None = None, **kwargs: Any) -> _NoopSpan:
         return _NoopSpan()
 
     @classmethod
@@ -96,7 +105,7 @@ class Tracer:
 
 
 class _NoopSpan:
-    def __enter__(self) -> "_NoopSpan":
+    def __enter__(self) -> _NoopSpan:
         return self
 
     def __exit__(self, *args: Any) -> None:

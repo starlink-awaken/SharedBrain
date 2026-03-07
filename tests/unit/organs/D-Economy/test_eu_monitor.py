@@ -198,7 +198,7 @@ class TestEUMonitorExtended:
 
     def test_metabolic_degradation_alert_fires_on_low_balance(self):
         """When balance < threshold, alert_type indicates the problem."""
-        from eu_monitor import EUMonitor, EUAlert
+        from eu_monitor import EUMonitor
 
         ledger = _FakeLedger({"@Degraded": 10.0})
         m = EUMonitor(ledger)
@@ -231,7 +231,7 @@ class TestEUMonitorExtended:
 
     def test_multiple_callbacks_all_receive_alert(self):
         """Every registered callback is invoked with the same EUAlert instance."""
-        from eu_monitor import EUMonitor, EUAlert
+        from eu_monitor import EUAlert, EUMonitor
 
         ledger = _FakeLedger({"@Poor": 5.0})
         m = EUMonitor(ledger)
@@ -277,8 +277,6 @@ class TestEUMonitorExtended:
 
     def test_stop_terminates_daemon_thread(self):
         """stop() sets _running=False; the daemon thread exits after the next sleep."""
-        import time
-        import threading
         from eu_monitor import EUMonitor
 
         # Use a very short interval to keep the test fast
