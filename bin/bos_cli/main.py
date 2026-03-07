@@ -900,58 +900,200 @@ def handle_results_list(args):
 
 
 def handle_results_show(args):
-    """Show full output and metadata for a specific task_id."""
-    from rich.panel import Panel
-
+    """Show aggregated report for a specific task_id using ResultAggregator."""
     task_id = args.task_id
-    results = []
+    raw_results = []
 
     # Primary: try daemon BOS URI
     try:
         resp = bos_call("bos://execution/results/list")
         if resp.get("status") == "success":
-            results = resp.get("data", [])
+            raw_results = resp.get("data", [])
     except Exception:
         pass
 
     # Fallback: ResultBus
-    if not results:
+    if not raw_results:
         try:
             from organs.D_Execution.organs.engine.result_bus import ResultBus  # type: ignore
 
             rb = ResultBus()
-            results = rb.list_results() if hasattr(rb, "list_results") else []
+            raw_results = rb.list_results() if hasattr(rb, "list_results") else []
         except Exception:
             pass
 
-    matches = [r for r in results if r.get("task_id") == task_id]
+    matches = [r for r in raw_results if r.get("task_id") == task_id]
 
     if not matches:
         print_error(f"No results found for task_id: {task_id}")
         print_info("Use 'bos results list' to see available results.")
         return
 
-    for r in matches:
-        output_text = r.get("output", r.get("result", r.get("data", "(no output)")))
-        if isinstance(output_text, dict):
-            output_text = json.dumps(output_text, indent=2)
-        else:
-            output_text = str(output_text)
+    # ── Convert dict records → TaskResult-compatible objects ─────────────────
+    # ResultAggregator only uses duck-typed attribute access, so a simple
+    # namespace is sufficient when the full nucleus.interfaces.swarm import
+    # is unavailable in the CLI context.
+    try:
+        from nucleus.interfaces.swarm import TaskResult as _TaskResult  # type: ignore
 
-        console.print(Panel(output_text, title=f"📋 Result: {task_id}", border_style="cyan"))
+        def _to_task_result(d: dict):
+            return _TaskResult(
+                task_id=d.get("task_id", ""),
+                worker_id=d.get("worker_id", ""),
+                success=bool(d.get("success", d.get("status") == "success")),
+                output=str(d.get("output", d.get("result", d.get("data", "")))),
+                eu_consumed=float(d.get("eu_consumed", 0.0)),
+                duration_s=float(d.get("duration_s", d.get("duration", 0.0))),
+                quality_score=float(d.get("quality_score", d.get("quality", 0.0))),
+                error=str(d.get("error", "")),
+            )
+    except ImportError:
+        import types
 
-        # Metadata summary
-        success = r.get("success", r.get("status") == "success")
-        quality = r.get("quality_score", r.get("quality", "—"))
-        duration = r.get("duration_s", r.get("duration", "—"))
-        eu = r.get("eu_consumed", "—")
+        def _to_task_result(d: dict):  # type: ignore[misc]
+            ns = types.SimpleNamespace(
+                task_id=d.get("task_id", ""),
+                worker_id=d.get("worker_id", ""),
+                success=bool(d.get("success", d.get("status") == "success")),
+                output=str(d.get("output", d.get("result", d.get("data", "")))),
+                eu_consumed=float(d.get("eu_consumed", 0.0)),
+                duration_s=float(d.get("duration_s", d.get("duration", 0.0))),
+                quality_score=float(d.get("quality_score", d.get("quality", 0.0))),
+                error=str(d.get("error", "")),
+            )
+            return ns
 
-        console.print(
-            f"  [bold]Success:[/] {'[green]✓[/]' if success else '[red]✗[/]'}   "
-            f"[bold]Quality:[/] {quality}   "
-            f"[bold]Duration:[/] {duration}s   "
-            f"[bold]EU Consumed:[/] {eu}"
+    task_results = [_to_task_result(r) for r in matches]
+
+    # ── Aggregate and render via ResultAggregator ─────────────────────────────
+    try:
+        import os as _os
+        import sys as _sys
+        _organ_path = _os.path.join(
+            _os.path.dirname(__file__), "../../organs/D-Execution/organs"
         )
+        if _organ_path not in _sys.path:
+            _sys.path.insert(0, _organ_path)
+        from result_aggregator import ResultAggregator
+
+        aggregator = ResultAggregator()
+        report = aggregator.aggregate(task_results, task_id=task_id)
+        panel = aggregator.to_rich_panel(report)
+        console.print(panel)
+        # Also print markdown for copy-pasteable output when verbose
+        if getattr(args, "verbose", False):
+            console.print("\n" + report.markdown_report)
+    except Exception as _exc:
+        # Graceful fallback — show raw Panel
+        from rich.panel import Panel
+
+        console.print(f"[yellow]⚠ ResultAggregator unavailable ({_exc}), showing raw output[/]")
+        for r in matches:
+            output_text = r.get("output", r.get("result", r.get("data", "(no output)")))
+            if isinstance(output_text, dict):
+                output_text = json.dumps(output_text, indent=2)
+            else:
+                output_text = str(output_text)
+            console.print(Panel(output_text, title=f"📋 Result: {task_id}", border_style="cyan"))
+
+
+# =============================================================================
+# A4 — bos mcp start / stop / status
+# =============================================================================
+
+def handle_mcp(args):
+    """Handle 'bos mcp start|stop|status' subcommands."""
+    import signal
+    import urllib.request
+
+    bos_root = os.environ.get("BOS_ROOT", os.getcwd())
+    pid_file = os.path.join(bos_root, ".bos_mcp.pid")
+    port = int(os.environ.get("BOS_MCP_PORT", "7433"))
+
+    if args.mcp_cmd == "start":
+        # Check if already running
+        if os.path.exists(pid_file):
+            try:
+                with open(pid_file) as f:
+                    existing_pid = int(f.read().strip())
+                os.kill(existing_pid, 0)  # Raises if not alive
+                print_warning(f"MCP server already running (PID {existing_pid}) on port {port}")
+                return
+            except (ProcessLookupError, ValueError):
+                os.remove(pid_file)  # Stale PID file
+
+        import subprocess
+        cmd = [
+            sys.executable, "-c",
+            f"import sys, os, threading\n"
+            f"sys.path.insert(0, {repr(bos_root)})\n"
+            f"os.environ['BOS_ROOT'] = {repr(bos_root)}\n"
+            f"from organs.D_Gateway.organs.mcp_server import MCPServerManager\n"
+            f"mgr = MCPServerManager()\n"
+            f"mgr.start(port={port})\n"
+            f"with open({repr(pid_file)}, 'w') as _f: _f.write(str(os.getpid()))\n"
+            f"threading.Event().wait()\n",
+        ]
+        import time as _time
+        proc = subprocess.Popen(
+            cmd,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        _time.sleep(0.8)
+        with open(pid_file, "w") as f:
+            f.write(str(proc.pid))
+        print_success(f"MCP server started on http://localhost:{port}/mcp (PID {proc.pid})")
+
+    elif args.mcp_cmd == "stop":
+        if not os.path.exists(pid_file):
+            print_warning("MCP server is not running (no PID file found)")
+            return
+        try:
+            with open(pid_file) as f:
+                pid = int(f.read().strip())
+            os.kill(pid, signal.SIGTERM)
+            os.remove(pid_file)
+            print_success(f"MCP server (PID {pid}) stopped")
+        except ProcessLookupError:
+            os.remove(pid_file)
+            print_warning("MCP server process not found — cleaned up stale PID file")
+        except Exception as e:
+            print_error(f"Failed to stop MCP server: {e}")
+
+    elif args.mcp_cmd == "status":
+        running = False
+        pid = None
+        uptime = None
+
+        if os.path.exists(pid_file):
+            try:
+                with open(pid_file) as f:
+                    pid = int(f.read().strip())
+                os.kill(pid, 0)
+                running = True
+            except (ProcessLookupError, ValueError):
+                pass
+
+        try:
+            with urllib.request.urlopen(
+                f"http://localhost:{port}/health", timeout=2.0
+            ) as resp:
+                data = json.loads(resp.read())
+                uptime = data.get("uptime")
+                running = True
+        except Exception:
+            pass
+
+        if running:
+            pid_str = f" (PID {pid})" if pid else ""
+            uptime_str = f", uptime {uptime:.1f}s" if uptime is not None else ""
+            print_success(f"MCP server is RUNNING on http://localhost:{port}/mcp{pid_str}{uptime_str}")
+        else:
+            print_warning(f"MCP server is NOT running on port {port}")
+    else:
+        print_error(f"Unknown mcp subcommand: {args.mcp_cmd}")
 
 
 def main():
@@ -1050,6 +1192,13 @@ def main():
     results_show = results_subparsers.add_parser("show", help="Show full output for a task")
     results_show.add_argument("task_id", help="Task ID to inspect")
 
+    # mcp
+    mcp_parser = subparsers.add_parser("mcp", help="Manage the cross-process MCP server")
+    mcp_subparsers = mcp_parser.add_subparsers(dest="mcp_cmd", required=True)
+    mcp_subparsers.add_parser("start", help="Start MCP server in the background")
+    mcp_subparsers.add_parser("stop", help="Stop the running MCP server")
+    mcp_subparsers.add_parser("status", help="Show MCP server status (port / uptime)")
+
     args = parser.parse_args()
 
     if args.command == "status":
@@ -1084,6 +1233,8 @@ def main():
             handle_results_list(args)
         elif args.results_cmd == "show":
             handle_results_show(args)
+    elif args.command == "mcp":
+        handle_mcp(args)
 
 if __name__ == "__main__":
     try:

@@ -1,0 +1,461 @@
+"""
+---
+Type: Test
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+Summary: Unit tests for CLI UX improvements — role browser, capability guidance, bos results.
+---
+"""
+# =============================================================================
+# Tests for:
+#   A1 — bos possess --list  (role browser)
+#   A2 — post-possession capability guidance panel
+#   A3 — bos results list / bos results show
+# =============================================================================
+
+import json
+import os
+import sys
+from io import StringIO
+from unittest.mock import MagicMock, call, patch
+
+import pytest
+import yaml
+
+# ---------------------------------------------------------------------------
+# Helpers to import the module under test
+# ---------------------------------------------------------------------------
+from bin.bos_cli.main import (
+    _cap_to_commands,
+    _parse_role_meta,
+    _print_capability_guidance,
+    _scan_role_files,
+    handle_results_list,
+    handle_results_show,
+    main,
+)
+
+
+# ===========================================================================
+# A1 — _scan_role_files
+# ===========================================================================
+
+
+class TestScanRoleFiles:
+    def test_returns_empty_list_when_no_dirs_exist(self, tmp_path):
+        result = _scan_role_files(str(tmp_path))
+        assert result == []
+
+    def test_finds_yaml_in_roles_dir(self, tmp_path):
+        roles_dir = tmp_path / "roles"
+        roles_dir.mkdir()
+        (roles_dir / "analyst.yaml").write_text("identity:\n  role_id: analyst\n")
+        result = _scan_role_files(str(tmp_path))
+        assert any("analyst.yaml" in p for p in result)
+
+    def test_finds_yml_extension(self, tmp_path):
+        roles_dir = tmp_path / "roles"
+        roles_dir.mkdir()
+        (roles_dir / "trader.yml").write_text("identity:\n  role_id: trader\n")
+        result = _scan_role_files(str(tmp_path))
+        assert any("trader.yml" in p for p in result)
+
+    def test_finds_files_in_config_roles(self, tmp_path):
+        config_roles = tmp_path / "config" / "roles"
+        config_roles.mkdir(parents=True)
+        (config_roles / "researcher.yaml").write_text("identity:\n  role_id: researcher\n")
+        result = _scan_role_files(str(tmp_path))
+        assert any("researcher.yaml" in p for p in result)
+
+    def test_finds_files_in_data_roles(self, tmp_path):
+        data_roles = tmp_path / "data" / "roles"
+        data_roles.mkdir(parents=True)
+        (data_roles / "builder.yaml").write_text("identity:\n  role_id: builder\n")
+        result = _scan_role_files(str(tmp_path))
+        assert any("builder.yaml" in p for p in result)
+
+    def test_deduplicates_results(self, tmp_path):
+        roles_dir = tmp_path / "roles"
+        roles_dir.mkdir()
+        (roles_dir / "solo.yaml").write_text("identity:\n  role_id: solo\n")
+        result = _scan_role_files(str(tmp_path))
+        # Paths should appear only once
+        normalized = [os.path.normpath(p) for p in result]
+        assert len(normalized) == len(set(normalized))
+
+    def test_scans_subdirectories_recursively(self, tmp_path):
+        subdir = tmp_path / "roles" / "sub"
+        subdir.mkdir(parents=True)
+        (subdir / "nested.yaml").write_text("identity:\n  role_id: nested\n")
+        result = _scan_role_files(str(tmp_path))
+        assert any("nested.yaml" in p for p in result)
+
+
+# ===========================================================================
+# A1 — _parse_role_meta
+# ===========================================================================
+
+
+class TestParseRoleMeta:
+    def test_extracts_role_id(self, tmp_path):
+        f = tmp_path / "analyst.yaml"
+        f.write_text("identity:\n  role_id: analyst_001\ncapabilities: []\nconstraints: []\n")
+        meta = _parse_role_meta(str(f))
+        assert meta["role_id"] == "analyst_001"
+
+    def test_extracts_persona(self, tmp_path):
+        f = tmp_path / "trader.yaml"
+        f.write_text("identity:\n  role_id: trader\n  persona: Market Trader\n")
+        meta = _parse_role_meta(str(f))
+        assert meta["persona"] == "Market Trader"
+
+    def test_extracts_capabilities_list(self, tmp_path):
+        f = tmp_path / "cap.yaml"
+        f.write_text("identity:\n  role_id: cap\ncapabilities:\n  - market_data\n  - analysis\n")
+        meta = _parse_role_meta(str(f))
+        assert "market_data" in meta["capabilities"]
+        assert "analysis" in meta["capabilities"]
+
+    def test_extracts_capabilities_dict(self, tmp_path):
+        f = tmp_path / "cap_dict.yaml"
+        f.write_text("identity:\n  role_id: capd\ncapabilities:\n  market_data: true\n  analysis: true\n")
+        meta = _parse_role_meta(str(f))
+        assert "market_data" in meta["capabilities"]
+
+    def test_extracts_constraints(self, tmp_path):
+        f = tmp_path / "con.yaml"
+        f.write_text("identity:\n  role_id: con\nconstraints:\n  - no_external_calls\n")
+        meta = _parse_role_meta(str(f))
+        assert "no_external_calls" in meta["constraints"]
+
+    def test_extracts_ttl(self, tmp_path):
+        f = tmp_path / "ttl.yaml"
+        f.write_text("identity:\n  role_id: ttl\n  ttl: 3600\n")
+        meta = _parse_role_meta(str(f))
+        assert meta["ttl"] == "3600"
+
+    def test_defaults_on_missing_identity(self, tmp_path):
+        f = tmp_path / "bare.yaml"
+        f.write_text("some_key: some_value\n")
+        meta = _parse_role_meta(str(f))
+        assert meta["role_id"] == "bare"  # falls back to filename stem
+        assert meta["capabilities"] == []
+
+    def test_graceful_on_invalid_yaml(self, tmp_path):
+        f = tmp_path / "bad.yaml"
+        f.write_text(": [invalid: yaml:\n")
+        meta = _parse_role_meta(str(f))
+        assert isinstance(meta, dict)
+        assert "role_id" in meta
+
+    def test_path_preserved_in_result(self, tmp_path):
+        f = tmp_path / "path_check.yaml"
+        f.write_text("identity:\n  role_id: pc\n")
+        meta = _parse_role_meta(str(f))
+        assert meta["path"] == str(f)
+
+
+# ===========================================================================
+# A2 — _cap_to_commands
+# ===========================================================================
+
+
+class TestCapToCommands:
+    def test_always_includes_base_commands(self):
+        cmds = _cap_to_commands([], "any_role")
+        assert any("task submit" in c for c in cmds)
+        assert any("swarm radar" in c for c in cmds)
+        assert any("unpossess" in c for c in cmds)
+
+    def test_market_data_adds_market_command(self):
+        cmds = _cap_to_commands(["market_data", "analysis"], "trader")
+        assert any("market" in c.lower() for c in cmds)
+
+    def test_memory_capability_adds_memory_command(self):
+        cmds = _cap_to_commands(["memory", "recall"], "archivist")
+        assert any("memory" in c for c in cmds)
+
+    def test_swarm_capability_adds_swarm_command(self):
+        cmds = _cap_to_commands(["swarm", "execute"], "executor")
+        assert any("swarm" in c.lower() or "task submit" in c for c in cmds)
+
+    def test_returns_at_most_four_commands(self):
+        cmds = _cap_to_commands(["market_data", "memory", "swarm", "code"], "multi")
+        assert len(cmds) <= 4
+
+    def test_code_capability_adds_code_command(self):
+        cmds = _cap_to_commands(["code", "develop"], "developer")
+        assert any("code" in c.lower() or "write" in c.lower() for c in cmds)
+
+
+# ===========================================================================
+# A2 — _print_capability_guidance
+# ===========================================================================
+
+
+class TestPrintCapabilityGuidance:
+    def test_prints_panel_without_error(self, capsys):
+        with patch("bin.bos_cli.main.console") as mock_console:
+            mock_console.print = MagicMock()
+            _print_capability_guidance(
+                role_id="analyst_001",
+                caps=["market_data", "analysis"],
+                constraints=["no_external_calls"],
+                session_id="abcdef123456789",
+                ttl="3600",
+            )
+            mock_console.print.assert_called_once()
+
+    def test_panel_title_contains_role_id(self):
+        panels_printed = []
+        with patch("bin.bos_cli.main.console") as mock_console:
+            mock_console.print = lambda obj, **kw: panels_printed.append(obj)
+            _print_capability_guidance(
+                role_id="my_special_role",
+                caps=[],
+                constraints=[],
+                session_id="sess123",
+            )
+        # The panel title should mention the role_id
+        assert any("my_special_role" in str(getattr(p, "title", p)) for p in panels_printed)
+
+    def test_session_id_truncated_to_12_chars(self):
+        panels_printed = []
+        with patch("bin.bos_cli.main.console") as mock_console:
+            mock_console.print = lambda obj, **kw: panels_printed.append(obj)
+            _print_capability_guidance(
+                role_id="r",
+                caps=[],
+                constraints=[],
+                session_id="ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+            )
+        # Panel renderable should contain the first 12 chars of session_id
+        def _render_str(obj):
+            return str(getattr(obj, "renderable", obj))
+        combined = " ".join(_render_str(p) for p in panels_printed)
+        assert "ABCDEFGHIJKL" in combined
+
+    def test_handles_empty_caps_and_constraints(self):
+        """Should not raise when caps/constraints are empty."""
+        with patch("bin.bos_cli.main.console") as mock_console:
+            mock_console.print = MagicMock()
+            _print_capability_guidance("r", [], [], "sess")  # no exception
+
+
+# ===========================================================================
+# A1 — bos possess --list integration
+# ===========================================================================
+
+
+class TestPossessListFlag:
+    def test_list_flag_shows_no_files_message(self, tmp_path):
+        """When no role files exist, print helpful message."""
+        messages = []
+        with (
+            patch("bin.bos_cli.main.console") as mock_console,
+            patch("bin.bos_cli.main.print_info", side_effect=messages.append),
+            patch.dict(os.environ, {"BOS_ROOT": str(tmp_path)}),
+            patch("sys.argv", ["bos", "possess", "--list"]),
+        ):
+            mock_console.print = MagicMock()
+            main()
+        assert any("No soul files found" in m for m in messages)
+
+    def test_list_flag_scans_roles_dir(self, tmp_path):
+        """When role files exist, _interactive_role_select is called."""
+        roles_dir = tmp_path / "roles"
+        roles_dir.mkdir()
+        soul_file = roles_dir / "analyst.yaml"
+        soul_file.write_text("identity:\n  role_id: analyst_001\n")
+
+        with (
+            patch("bin.bos_cli.main._interactive_role_select", return_value=None) as mock_sel,
+            patch.dict(os.environ, {"BOS_ROOT": str(tmp_path)}),
+            patch("sys.argv", ["bos", "possess", "--list"]),
+        ):
+            main()
+        mock_sel.assert_called_once()
+        # The list passed to the selector should contain our file
+        args_passed = mock_sel.call_args[0][0]
+        assert any("analyst.yaml" in p for p in args_passed)
+
+
+# ===========================================================================
+# A3 — handle_results_list
+# ===========================================================================
+
+
+class TestHandleResultsList:
+    def _make_args(self):
+        args = MagicMock()
+        return args
+
+    def test_shows_no_results_message_when_empty(self):
+        messages = []
+        with (
+            patch("bin.bos_cli.main.bos_call", side_effect=Exception("unreachable")),
+            patch("bin.bos_cli.main.print_info", side_effect=messages.append),
+        ):
+            handle_results_list(self._make_args())
+        assert any("No results yet" in m for m in messages)
+
+    def test_displays_table_with_results(self):
+        fake_results = [
+            {
+                "task_id": "task-001",
+                "worker_id": "worker-A",
+                "success": True,
+                "quality_score": 0.95,
+                "eu_consumed": "2024-01-01",
+            }
+        ]
+        tables_printed = []
+        with (
+            patch(
+                "bin.bos_cli.main.bos_call",
+                return_value={"status": "success", "data": fake_results},
+            ),
+            patch("bin.bos_cli.main.console") as mock_console,
+        ):
+            mock_console.print = lambda obj, **kw: tables_printed.append(obj)
+            handle_results_list(self._make_args())
+        assert len(tables_printed) == 1
+
+    def test_falls_back_to_result_bus_on_daemon_failure(self):
+        """When bos_call raises, attempts ResultBus fallback."""
+        fake_rb = MagicMock()
+        fake_rb.list_results.return_value = []
+        with (
+            patch("bin.bos_cli.main.bos_call", side_effect=Exception("offline")),
+            patch.dict(
+                sys.modules,
+                {
+                    "organs.D_Execution.organs.engine.result_bus": MagicMock(
+                        ResultBus=MagicMock(return_value=fake_rb)
+                    )
+                },
+            ),
+            patch("bin.bos_cli.main.print_info"),
+        ):
+            handle_results_list(self._make_args())
+        fake_rb.list_results.assert_called_once()
+
+    def test_handles_result_without_quality_score(self):
+        """Results missing quality_score should not raise."""
+        fake_results = [
+            {"task_id": "task-002", "worker_id": "worker-B", "success": False}
+        ]
+        with (
+            patch(
+                "bin.bos_cli.main.bos_call",
+                return_value={"status": "success", "data": fake_results},
+            ),
+            patch("bin.bos_cli.main.console") as mock_console,
+        ):
+            mock_console.print = MagicMock()
+            handle_results_list(self._make_args())  # no exception
+
+
+# ===========================================================================
+# A3 — handle_results_show
+# ===========================================================================
+
+
+class TestHandleResultsShow:
+    def _make_args(self, task_id="task-999"):
+        args = MagicMock()
+        args.task_id = task_id
+        return args
+
+    def test_shows_error_when_task_not_found(self):
+        errors = []
+        with (
+            patch("bin.bos_cli.main.bos_call", side_effect=Exception("offline")),
+            patch("bin.bos_cli.main.print_error", side_effect=errors.append),
+            patch("bin.bos_cli.main.print_info"),
+        ):
+            handle_results_show(self._make_args("nonexistent-task"))
+        assert any("nonexistent-task" in e for e in errors)
+
+    def test_displays_panel_for_matching_task(self):
+        fake_results = [
+            {
+                "task_id": "task-001",
+                "worker_id": "worker-A",
+                "success": True,
+                "quality_score": 0.9,
+                "output": "Task completed successfully",
+                "duration_s": 1.5,
+                "eu_consumed": 0.3,
+            }
+        ]
+        panels = []
+        with (
+            patch(
+                "bin.bos_cli.main.bos_call",
+                return_value={"status": "success", "data": fake_results},
+            ),
+            patch("bin.bos_cli.main.console") as mock_console,
+        ):
+            mock_console.print = lambda obj, **kw: panels.append(obj)
+            handle_results_show(self._make_args("task-001"))
+        assert len(panels) == 2  # panel + metadata line
+
+    def test_filters_by_task_id(self):
+        fake_results = [
+            {"task_id": "task-001", "output": "First"},
+            {"task_id": "task-002", "output": "Second"},
+        ]
+        panels = []
+        with (
+            patch(
+                "bin.bos_cli.main.bos_call",
+                return_value={"status": "success", "data": fake_results},
+            ),
+            patch("bin.bos_cli.main.console") as mock_console,
+        ):
+            mock_console.print = lambda obj, **kw: panels.append(obj)
+            handle_results_show(self._make_args("task-001"))
+        # Panel renderable should contain "First" but not "Second"
+        def _render_str(obj):
+            return str(getattr(obj, "renderable", obj))
+        combined = " ".join(_render_str(p) for p in panels)
+        assert "First" in combined
+        assert "Second" not in combined
+
+    def test_handles_dict_output_as_json(self):
+        """dict output should be serialised as JSON, not crash."""
+        fake_results = [
+            {
+                "task_id": "task-dict",
+                "output": {"key": "value", "nested": [1, 2, 3]},
+                "success": True,
+            }
+        ]
+        with (
+            patch(
+                "bin.bos_cli.main.bos_call",
+                return_value={"status": "success", "data": fake_results},
+            ),
+            patch("bin.bos_cli.main.console") as mock_console,
+        ):
+            mock_console.print = MagicMock()
+            handle_results_show(self._make_args("task-dict"))  # no exception
+
+    def test_results_show_via_cli_dispatch(self, tmp_path):
+        """End-to-end: bos results show <task_id> dispatches correctly."""
+        fake_results = [
+            {"task_id": "t-999", "output": "done", "success": True}
+        ]
+        with (
+            patch(
+                "bin.bos_cli.main.bos_call",
+                return_value={"status": "success", "data": fake_results},
+            ),
+            patch("bin.bos_cli.main.console") as mock_console,
+            patch("sys.argv", ["bos", "results", "show", "t-999"]),
+        ):
+            mock_console.print = MagicMock()
+            main()  # no SystemExit expected
