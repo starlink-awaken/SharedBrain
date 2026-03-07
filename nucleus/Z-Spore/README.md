@@ -6,9 +6,9 @@ Authority: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 Layer: L-2
 Class: Subsystem
 Owner: '@Prime'
-Version: 5.0.0
+Version: 5.1.0
 Created: '2026-03-01'
-Updated: '2026-03-01'
+Updated: '2026-03-07'
 Upstream: SELF
 Membrane:
   Protocol: Seed_Protocol_v2
@@ -59,9 +59,24 @@ Constraint: "[!!]" (Sacred_Protection + Mutation_Protocol)
 
 1.  **`dna/` (公理层)**: 20+ 核心基因，定义了系统的存在论与运行规则。
 2.  **`archetypes/` (原型层)**: 100+ 文明蓝图，沉淀了跨生命周期的最佳实践（Genes, Cells, Organs, Subsystems, Life, Consciousness）。
-3.  **`engine/` (动力层)**: 核心 Python 器官，通过**混合链接 (Hybrid Linkage)** 机制驱动全系统运行。
-4.  **`init/` (底座层)**: 包含 `BaseMembrane`（带物理沙盒）与引导程序。
-5.  **`bootstrap.py` (萌发点)**: 系统创世的唯一物理入口。
+3.  **`engine/` (动力层)**: 34 个核心 Python 模块，通过**混合链接 (Hybrid Linkage)** 机制驱动全系统运行。
+4.  **`init/` (底座层)**: 包含 `BaseMembrane`（带物理沙盒）、`Bootloader` 与系统创世脚本 `genesis.py`。
+5.  **`membrane/` (膜层)**: 膜协议实现（`MembraneValidator`, `TriggerEngine`, `AuditLogger`）。
+6.  **`bootstrap.py` (萌发点)**: 系统创世的唯一物理入口。
+7.  **`gene_stitcher.py` (基因缝合器)**: MEMRL Q 策略 → RFC 自治进化管道桥接器。
+
+## 🗂️ Engine 模块分类 (Engine Module Classification)
+
+`engine/` 目录下 34 个模块按职责分为 6 类（子目录为架构标注，文件当前在 `engine/` 根层以保持导入兼容性）：
+
+| 子目录 | 职责 | 模块 |
+|--------|------|------|
+| `core/` | 核心基础设施 | `agent_daemon_base`, `cognitive_bus`, `cognitive_gateway`, `membrane_gateway` |
+| `workers/` | 具体工作节点 | `universal_worker`, `copilot_worker`, `gemini_worker`, `opencode_worker`, `kiro_adapter` |
+| `adapters/` | 外部系统适配器 | `llm_adapter`, `synapse_hub`, `bos_agent_router_bridge`, `a2a_protocol` |
+| `telemetry/` | 可观测性 | `health_check`, `metrics`, `resource_telemetry`, `performance_benchmark`, `leviathan_dashboard` |
+| `services/` | 业务逻辑服务 | `task_manager`, `ils_engine`, `uri_router`, `capability_registry`, `archetype_distiller`, `causality_resonance_engine`, `primordial_toolkit`, `refinement_daemon` |
+| `utils/` | 工具函数 | `rwlock`, `env_resolver`, `context_compressor`, `compute_harvester`, `vector_indexer`, `sync_usage_to_eu`, `worker_profile`, `mutation_validator` |
 
 ## 🛠️ 核心机制 (Key Mechanisms)
 
