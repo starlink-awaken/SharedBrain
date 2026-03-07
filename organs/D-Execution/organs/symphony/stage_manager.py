@@ -1,3 +1,28 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 2.0.0
+Owner: '@Kiro'
+Authority: organs/D-Execution/AGENTS.md
+Layer: L3-Execution
+Created: 2026-03-01
+Updated: 2026-03-07
+Constraint: '[!!] SYMPHONY_PROTOCOL_COMPLIANCE'
+Summary: Symphony Protocol 阶段管理器 — 四阶段状态管理、转换逻辑、历史追踪
+Tags:
+  - symphony
+  - stage-manager
+  - state-machine
+  - orchestration
+  - phase-management
+---
+
+Symphony Protocol 阶段管理器
+
+实现四阶段状态管理、阶段转换逻辑和状态查询 API。
+"""
+
 import logging
 from collections.abc import Callable
 from datetime import datetime
@@ -10,26 +35,6 @@ from .models import (
     TransitionResult,
 )
 from .state_machine import SymphonyStateMachine
-
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L3
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for stage_manager.py'
-Tags:
-- auto-metadata
----
-"""
-
-"""
-Symphony Protocol 阶段管理器
-
-实现四阶段状态管理、阶段转换逻辑和状态查询 API。
-"""
 
 _log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)

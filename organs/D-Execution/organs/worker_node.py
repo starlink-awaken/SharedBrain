@@ -1,4 +1,3 @@
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -12,14 +11,29 @@
 ---
 Type: Infrastructure
 Status: ACTIVE
-Version: 1.0.0
-Owner: '@Sage'
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
-Layer: L3
+Version: 2.0.0
+Owner: '@Kiro'
+Authority: nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+Layer: L3-Execution
+Created: 2026-02-18
+Updated: 2026-03-07
+Constraint: "[!!] STATE_MACHINE_COMPLIANCE | [!!] SWARM_LIFECYCLE_INTEGRATION"
+Summary: Worker 节点 — 状态机管理（IDLE/BUSY/DRAINING/DEAD）、任务执行、生命周期控制、Swarm 集成
+Tags:
+  - infrastructure
+  - worker-node
+  - state-machine
+  - task-execution
+  - lifecycle
+  - swarm
 ---
+
+🧑‍💻 Worker 节点 (Worker Node)
+
+目的: Worker 节点的完整实现，支持状态管理、任务执行和 Swarm 生命周期集成
+状态: IDLE → BUSY → DRAINING → DEAD
+集成: SwarmLifecycleManager (可选)
 """
-# 🧑‍💻 Worker 节点 (Worker Node)
-# 目的: Worker 节点的占位定义，由 LifeCompiler 差异化实现
 
 import json
 import logging

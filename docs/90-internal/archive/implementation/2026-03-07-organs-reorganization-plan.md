@@ -1,3 +1,21 @@
+---
+Type: Documentation
+Status: ARCHIVED
+Layer: L4-Operations
+Version: 1.0.0
+Owner: '@Kiro'
+Authority: AGENTS.md
+Created: 2026-03-07
+Updated: 2026-03-07
+Summary: Organs directory reorganization plan — Phase 1 cleanup completed, standardization phases pending
+Tags:
+  - documentation
+  - archive
+  - reorganization
+  - cleanup
+  - implementation-plan
+---
+
 # Organs Directory Reorganization Plan
 
 > **状态**: Phase 1 已完成 (2026-03-07)  

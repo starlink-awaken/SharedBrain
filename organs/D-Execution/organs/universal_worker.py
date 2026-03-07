@@ -1,16 +1,3 @@
-import io
-import logging
-import os
-import subprocess
-import sys
-import threading
-import time
-from pathlib import Path
-from typing import Any
-
-import yaml
-from agent_daemon_base import AgentDaemonBase
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -24,16 +11,41 @@ from agent_daemon_base import AgentDaemonBase
 ---
 Type: Framework
 Status: ACTIVE
-Version: 2.0.0
+Version: 3.0.0
 Owner: '@Kiro'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
-Layer: L2
-Constraint: "[!!] CONFIGURATION_DRIVEN"
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3-Execution
+Created: 2026-02-18
+Updated: 2026-03-07
+Constraint: "[!!] CONFIGURATION_DRIVEN | [!!] EXECUTION_HANDLERS"
+Summary: 通用 Worker 引擎 — 配置驱动的动态 worker 管理，支持 direct_exec、subprocess、python、MCP 执行模式
+Tags:
+  - framework
+  - universal-worker
+  - execution-engine
+  - configuration-driven
+  - multi-handler
 ---
+
+🌐 通用 Worker 引擎 (Universal Worker Engine)
+
+职责: 基于配置文件动态创建和管理 worker 实例
+集成: worker_profile.py + agent_daemon_base.py
+执行模式: direct_exec (shell) | subprocess (args) | python (exec) | mcp_bridge
 """
-# 🌐 通用 Worker 引擎 (Universal Worker Engine)
-# 职责: 基于配置文件动态创建和管理 worker 实例
-# 集成: worker_profile.py + agent_daemon_base.py
+
+import io
+import logging
+import os
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+from typing import Any
+
+import yaml
+from agent_daemon_base import AgentDaemonBase
 
 _log = logging.getLogger(__name__)
 # 自动挂载微内核路径
