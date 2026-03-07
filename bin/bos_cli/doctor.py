@@ -1,0 +1,43 @@
+"""bos doctor — System diagnostics command."""
+from __future__ import annotations
+
+import argparse
+
+
+def register_doctor_parser(subparsers: argparse._SubParsersAction) -> None:  # type: ignore[type-arg]
+    p = subparsers.add_parser("doctor", help="Run system diagnostics and health checks")
+    p.add_argument("--json", action="store_true", help="Output results as JSON")
+    p.add_argument("--fail-fast", action="store_true", help="Exit 1 if any check fails")
+
+
+def handle_doctor(args: argparse.Namespace) -> None:
+    from nucleus.interfaces.diagnostics import get_system_doctor
+    import json as _json
+
+    doctor = get_system_doctor()
+    report = doctor.run()
+
+    if getattr(args, "json", False):
+        output = {
+            "timestamp": report.timestamp,
+            "overall": report.overall_status.value,
+            "passed": report.passed,
+            "warned": report.warned,
+            "failed": report.failed,
+            "checks": [
+                {
+                    "name": r.name,
+                    "status": r.status.value,
+                    "message": r.message,
+                    "duration_ms": r.duration_ms,
+                    "fix_hint": r.fix_hint,
+                }
+                for r in report.results
+            ],
+        }
+        print(_json.dumps(output, indent=2))
+    else:
+        print(report.summary())
+
+    if getattr(args, "fail_fast", False) and report.failed > 0:
+        raise SystemExit(1)

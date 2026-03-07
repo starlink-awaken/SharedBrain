@@ -33,6 +33,7 @@ from .api_client import DaemonConnectionError, bos_call, make_request
 
 # Local imports
 from .ask import handle_ask, register_ask_parser
+from .doctor import handle_doctor, register_doctor_parser
 from .plugin import (
     handle_plugin_info,
     handle_plugin_install,
@@ -1489,6 +1490,9 @@ def main():
     # tenant — enterprise EU multi-tenant quota management
     register_tenant_parser(subparsers)
 
+    # doctor — system diagnostics and health checks
+    register_doctor_parser(subparsers)
+
     args = parser.parse_args()
 
     if args.command == "status":
@@ -1567,6 +1571,8 @@ def main():
             handle_tenant_reset(args)
         elif args.tenant_cmd == "set-quota":
             handle_tenant_set_quota(args)
+    elif args.command == "doctor":
+        handle_doctor(args)
 
 if __name__ == "__main__":
     try:
