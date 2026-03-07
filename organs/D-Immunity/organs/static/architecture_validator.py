@@ -247,13 +247,42 @@ class ArchitectureValidator:
         if not nucleus_path.exists():
             return violations
 
-        # Scan nucleus directory for organ directories
+        # Check for nucleus/organs/ directory (not allowed)
+        nucleus_organs_path = nucleus_path / "organs"
+        if nucleus_organs_path.exists() and nucleus_organs_path.is_dir():
+            # Check if there are any organ directories inside nucleus/organs/
+            for organ_dir in nucleus_organs_path.iterdir():
+                if organ_dir.is_dir() and not organ_dir.name.startswith("__"):
+                    violation = self.violation_mapper.map_violation(
+                        file_path=organ_dir,
+                        violation_type="NUCLEUS_CONTAMINATION",
+                        description=f"Organ directory found in nucleus/organs/: {organ_dir.relative_to(self.root_path)}",
+                    )
+                    violations.append(violation)
+
+        # Scan nucleus directory for other organ directories
+        # Track seen directories to avoid processing symlinks multiple times
+        seen_dirs = set()
+
         for item in nucleus_path.iterdir():
             if not item.is_dir():
                 continue
 
+            # Resolve symlinks to get the real path
+            real_item = item.resolve()
+
+            # Skip if we've already processed this directory (handles symlinks)
+            if real_item in seen_dirs:
+                continue
+            seen_dirs.add(real_item)
+
             # Skip Z-Microkernel as it's allowed to have organs/
-            if item.name == "Z-Microkernel":
+            # Check both the symlink name and the real directory name
+            if item.name == "Z-Microkernel" or real_item.name == "Z-Microkernel":
+                continue
+
+            # Skip the organs/ directory itself (already checked above)
+            if item.name == "organs":
                 continue
 
             # Check if this directory contains an organs/ subdirectory
@@ -486,6 +515,16 @@ class ArchitectureValidator:
             if "test" in py_file.name or "__pycache__" in str(py_file):
                 continue
 
+            # Skip files in bin/devtools/ - these are tools, not redirects
+            try:
+                rel_path = py_file.relative_to(self.root_path)
+                parts = rel_path.parts
+                if "bin" in parts or "devtools" in parts or "scripts" in parts:
+                    continue
+            except ValueError:
+                # File is outside project root, skip it
+                continue
+
             try:
                 content = py_file.read_text()
 
@@ -496,9 +535,9 @@ class ArchitectureValidator:
                     # Validate that it has proper deprecation warning
                     if "warnings.warn" not in content and "DeprecationWarning" not in content:
                         violation = self.violation_mapper.map_violation(
-                            file_path=py_file,
+                            file_path=rel_path,
                             violation_type="MISSING_BACKWARD_COMPAT",
-                            description=f"Redirect module missing deprecation warning: {py_file.relative_to(self.root_path)}",
+                            description=f"Redirect module missing deprecation warning: {rel_path}",
                         )
                         violations.append(violation)
 
@@ -651,13 +690,52 @@ class ArchitectureValidator:
         """Check if file is a test file.
 
         Args:
-            file_path: Path to check
+            file_path: Path to check (can be absolute or relative)
 
         Returns:
             True if file is a test
         """
         name = file_path.name
-        return name.startswith("test_") or name.endswith("_test.py")
+
+        # Check if filename matches test patterns
+        if not (name.startswith("test_") or name.endswith("_test.py")):
+            return False
+
+        # Convert to relative path if absolute
+        if file_path.is_absolute():
+            try:
+                rel_path = file_path.relative_to(self.root_path)
+            except ValueError:
+                # File is outside project root
+                rel_path = file_path
+        else:
+            rel_path = file_path
+
+        # Additional check: if file is in bin/devtools/, it's likely a tool, not a test
+        # Tools may have "test" in their name (e.g., test_runner.py, test_server.py)
+        parts = rel_path.parts
+        if "bin" in parts or "devtools" in parts or "scripts" in parts:
+            # Check if it's actually a test by looking for common test patterns
+            try:
+                content = file_path.read_text() if file_path.is_absolute() else (self.root_path / file_path).read_text()
+                # Real test files typically import pytest or unittest at the top level
+                # Check for actual import statements (not in comments/docstrings)
+                lines = content.split('\n')
+                for line in lines:
+                    stripped = line.strip()
+                    # Skip comments and docstrings
+                    if stripped.startswith('#') or stripped.startswith('"""') or stripped.startswith("'''"):
+                        continue
+                    # Check for actual import statements
+                    if stripped.startswith('import pytest') or stripped.startswith('import unittest') or stripped.startswith('from pytest'):
+                        return True
+                # If it has "test" in name but no test imports, it's likely a tool
+                return False
+            except (OSError, UnicodeDecodeError):
+                # If we can't read the file, fall back to name-based detection
+                pass
+
+        return True
 
     def _is_colocated_test(self, file_path: Path) -> bool:
         """Check if test file is co-located with module code.
