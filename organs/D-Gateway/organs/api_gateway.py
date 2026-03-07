@@ -27,6 +27,7 @@ Authentication flows through two paths:
 Path parameters are validated against the allowlist pattern
 ``^[A-Za-z0-9_\\-./]+$`` via ``_sanitize_path_param()`` before use.
 """
+import asyncio
 import hmac
 import json
 import logging
@@ -358,6 +359,9 @@ class APIGateway:
         # Used to compute p50 / p95 latency percentiles in health_check().
         self._latency_window: deque[float] = deque(maxlen=1000)
         self._shutting_down: bool = False
+        # Bulkhead: cap concurrent in-flight requests to prevent thread exhaustion.
+        self._max_concurrent: int = 200
+        self._semaphore = asyncio.Semaphore(self._max_concurrent)
         self._setup_middleware()
         # 注册核心系统路由
         self.register_route(
@@ -455,9 +459,11 @@ class APIGateway:
                 if not allowed:
                     self._inc("requests_rate_limited")
                     self._record_latency((_time_module.monotonic() - _t0) * 1000)
-                    return APIResponse.error(
+                    resp = APIResponse.error(
                         "Too Many Requests", status_code=429, code="rate_limit_exceeded"
                     ).to_aiohttp_response()
+                    resp.headers["Retry-After"] = "60"
+                    return resp
 
             # 2. 认证检查
             if route.auth_required:

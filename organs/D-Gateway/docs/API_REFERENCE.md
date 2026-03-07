@@ -685,3 +685,64 @@ curl http://localhost:9001/metrics | grep -E 'auth|error'
 - `_revoked_tokens` set grows per token revocation. Fix: tokens expire naturally — add TTL-based cleanup.
 - WebSocket connections not properly disconnected. Check: `GET /health` → `components.ws_server.active_connections`
 
+
+---
+
+## Security Hardening Guide
+
+### Secret Rotation Procedure
+
+**BOS_CLUSTER_KEY rotation** (zero-downtime):
+1. Generate new key: `python3 -c "import secrets; print(secrets.token_urlsafe(64))"`
+2. Update secret on secondary nodes first, then primary (10-min rolling window)
+3. Restart each gateway node after key update (key read once at startup)
+4. Verify with: `curl -H "Authorization: Bearer <new-key>" http://localhost:9000/api/v1/handshake`
+
+**SECRET_KEY (JWT signing key) rotation**:
+1. Generate new key: `python3 -c "import secrets; print(secrets.token_hex(32))"`
+2. Update env var and restart — all existing JWTs issued with old key will fail validation
+3. Force re-authentication for all clients after rotation
+4. Coordinate with OAuth2 clients to obtain new tokens before rotation
+
+**Client Secret rotation** (per OAuth2 client):
+1. Register new client with rotated secret: `POST /api/v1/oauth2/clients`
+2. Migrate clients to new credentials
+3. Revoke old tokens: `POST /api/v1/oauth2/revoke`
+
+---
+
+## Connection Pool Tuning
+
+### httpx Connection Pool
+
+Configure in `cross_node_router.py` for cross-node dispatch:
+```python
+import httpx
+_HTTP_CLIENT = httpx.AsyncClient(
+    limits=httpx.Limits(
+        max_connections=100,           # Total pool size
+        max_keepalive_connections=20,  # Persistent connections
+        keepalive_expiry=30,           # Seconds before idle close
+    ),
+    timeout=httpx.Timeout(
+        connect=5.0,    # Connection establishment
+        read=30.0,      # Response read (_DISPATCH_TIMEOUT_SECONDS)
+        write=10.0,     # Request write
+        pool=5.0,       # Pool acquisition wait
+    ),
+)
+```
+
+### Concurrent Request Limits (Bulkhead)
+
+The gateway enforces a max of **200 concurrent in-flight requests** via `asyncio.Semaphore`.  
+If your deployment handles >200 RPS with p99 latency >1s, increase `_max_concurrent` in `APIGateway.__init__`.
+
+### Worker Formula
+
+```
+workers = min(32, cpu_count + 4)   # aiohttp recommendation
+```
+
+For CPU-bound OAuth2 validation: scale out horizontally rather than adding workers.
+
