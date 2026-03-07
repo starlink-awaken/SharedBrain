@@ -72,6 +72,41 @@ except ImportError:
     TaskResult = None  # type: ignore[assignment,misc]
 
 # ---------------------------------------------------------------------------
+# Lazy import for SynapseLink — TD-009
+# ---------------------------------------------------------------------------
+try:
+    from .node_identity import NodeIdentity, NodeIdentityManager
+    from .synapse_link import SynapseLink, synapse_hello_handler, synapse_ping_handler
+    _HAS_SYNAPSE = True
+except ImportError:
+    _HAS_SYNAPSE = False
+    SynapseLink = None  # type: ignore[assignment,misc]
+    NodeIdentityManager = None  # type: ignore[assignment,misc]
+    NodeIdentity = None  # type: ignore[assignment,misc]
+    synapse_hello_handler = None  # type: ignore[assignment]
+    synapse_ping_handler = None  # type: ignore[assignment]
+
+# Module-level SynapseLink instance (lazy-created on first use)
+_synapse_link: "SynapseLink | None" = None
+
+
+def _get_synapse_link() -> "SynapseLink | None":
+    """Return (or lazily create) the module-level SynapseLink instance."""
+    global _synapse_link  # noqa: PLW0603
+    if _synapse_link is not None:
+        return _synapse_link
+    if not _HAS_SYNAPSE or SynapseLink is None or NodeIdentityManager is None:
+        return None
+    try:
+        manager = NodeIdentityManager()
+        identity = manager.load_or_create()
+        _synapse_link = SynapseLink(identity)
+    except Exception as exc:  # noqa: BLE001
+        _log.warning("[MCPServer] Could not create SynapseLink: %s", exc)
+        return None
+    return _synapse_link
+
+# ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
 
@@ -168,6 +203,9 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
             "get_swarm_health": self._tool_get_swarm_health,
             "get_system_resources": self._tool_get_system_resources,
             "get_metrics_snapshot": self._tool_get_metrics_snapshot,
+            # TD-009: Synapse Link endpoints
+            "synapse/hello": self._tool_synapse_hello,
+            "synapse/ping": self._tool_synapse_ping,
         }
 
         handler = dispatcher.get(method)
@@ -404,6 +442,31 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
             "tasks_total": tasks_total,
             "tasks_success_rate": round(success_rate, 4),
             "p99_latency_ms": round(p99_latency_ms, 3),
+        }
+
+    # ------------------------------------------------------------------ Synapse Link Tools (TD-009)
+
+    def _tool_synapse_hello(self, params: dict) -> dict:
+        """Handle synapse/hello — mutual identity exchange for Synapse Link protocol."""
+        link = _get_synapse_link()
+        if link is None:
+            return {"error": "SynapseLink not available"}
+        return synapse_hello_handler(link, params)  # type: ignore[arg-type]
+
+    def _tool_synapse_ping(self, params: dict) -> dict:
+        """Handle synapse/ping — heartbeat acknowledgement."""
+        link = _get_synapse_link()
+        if link is None:
+            return {"pong": True, "node_id": "unknown", "timestamp": time.time()}
+        remote_id = params.get("node_id", "unknown")
+        node = link.get_node(remote_id)
+        if node is not None:
+            from datetime import UTC, datetime
+            node.last_seen = datetime.now(UTC)
+        return {
+            "pong": True,
+            "node_id": link._identity.node_id,
+            "timestamp": time.time(),
         }
 
     # ------------------------------------------------------------------ Helpers

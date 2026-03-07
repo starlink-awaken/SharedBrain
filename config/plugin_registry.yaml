@@ -1,0 +1,35 @@
+# SharedBrain B-OS Plugin Registry
+# Official curated plugin index
+version: "1.0"
+updated: "2026-03-07"
+
+plugins:
+  - name: web-search
+    description: "Web search capability via DuckDuckGo-style API"
+    version: "1.0.0"
+    author: "SharedBrain Team"
+    source: "plugins/examples/web_search"
+    capabilities: ["web_search"]
+    requires_network: true
+    eu_cost_per_call: 0.5
+    tags: ["search", "web", "research"]
+
+  - name: file-reader
+    description: "Read and analyze local files"
+    version: "1.0.0"
+    author: "SharedBrain Team"
+    source: "plugins/examples/file_reader"
+    capabilities: ["file_read", "analyze"]
+    requires_network: false
+    eu_cost_per_call: 0.1
+    tags: ["files", "analysis"]
+
+  - name: calculator
+    description: "Mathematical calculations and unit conversions"
+    version: "1.0.0"
+    author: "SharedBrain Team"
+    source: "plugins/examples/calculator"
+    capabilities: ["math", "calculate"]
+    requires_network: false
+    eu_cost_per_call: 0.05
+    tags: ["math", "utility"]

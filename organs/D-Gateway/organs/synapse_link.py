@@ -21,8 +21,11 @@ Authority: organs/D-Gateway/AGENTS.md
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import hmac
 import json
 import logging
+import os
 import time
 import urllib.error
 import urllib.request
@@ -35,6 +38,41 @@ from .node_identity import NodeIdentity
 _log = logging.getLogger(__name__)
 
 __all__ = ["NodeStatus", "RemoteNode", "SynapseLink"]
+
+# ---------------------------------------------------------------------------
+# HMAC-SHA256 authentication helpers (TD-008)
+# ---------------------------------------------------------------------------
+
+_SOVEREIGN_KEY_ENV = "SHAREDBRAIN_SOVEREIGN_KEY"
+_SIGNATURE_WINDOW_S = 30  # seconds; reject messages older than this
+
+
+def _compute_handshake_signature(node_id: str, timestamp: float, sovereign_key: str) -> str:
+    """Compute HMAC-SHA256 signature for a handshake message.
+
+    The signed message is ``"{node_id}:{timestamp:.3f}"``.
+    """
+    msg = f"{node_id}:{timestamp:.3f}".encode()
+    key = sovereign_key.encode()
+    return hmac.new(key, msg, hashlib.sha256).hexdigest()
+
+
+def _verify_handshake_signature(
+    node_id: str,
+    timestamp: float,
+    signature: str,
+    sovereign_key: str,
+) -> bool:
+    """Verify handshake HMAC-SHA256 signature.
+
+    Returns ``False`` if the signature is invalid **or** the timestamp is
+    more than ``_SIGNATURE_WINDOW_S`` seconds old (replay protection).
+    """
+    if abs(time.time() - timestamp) > _SIGNATURE_WINDOW_S:
+        return False
+    expected = _compute_handshake_signature(node_id, timestamp, sovereign_key)
+    return hmac.compare_digest(expected, signature)
+
 
 # ---------------------------------------------------------------------------
 # Node status enum
@@ -147,6 +185,12 @@ class SynapseLink:
             "public_key": self._identity.public_key,
             "display_name": self._identity.display_name,
         }
+        # TD-008: include HMAC signature when SOVEREIGN_KEY is configured
+        sovereign_key = os.environ.get(_SOVEREIGN_KEY_ENV, "")
+        if sovereign_key:
+            ts = time.time()
+            payload["timestamp"] = ts
+            payload["signature"] = _compute_handshake_signature(self._identity.node_id, ts, sovereign_key)
         url = f"{node.endpoint}/synapse/hello"
         try:
             t0 = time.monotonic()
@@ -255,6 +299,17 @@ class SynapseLink:
             dict with our ``node_id``, ``public_key``, and ``display_name``.
         """
         remote_id = payload.get("node_id", "")
+        # TD-008: verify HMAC signature when SOVEREIGN_KEY is configured (opt-in)
+        sovereign_key = os.environ.get(_SOVEREIGN_KEY_ENV, "")
+        if sovereign_key:
+            sig = payload.get("signature", "")
+            ts = float(payload.get("timestamp", 0.0))
+            if not _verify_handshake_signature(remote_id, ts, sig, sovereign_key):
+                _log.warning("SynapseLink: rejected hello from %s — invalid or expired signature", remote_id)
+                return {
+                    "error": "invalid_signature",
+                    "node_id": self._identity.node_id,
+                }
         if remote_id and remote_id not in self._nodes:
             # Auto-register the caller — host/port unknown at this layer,
             # populated by higher-level HTTP handler if desired.

@@ -1,0 +1,9 @@
+name: calculator
+version: 1.0.0
+description: "Mathematical calculations and unit conversions"
+author: "SharedBrain Team"
+capabilities:
+  - math
+  - calculate
+eu_cost_per_call: 0.05
+requires_network: false
