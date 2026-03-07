@@ -43,6 +43,7 @@ from .pipeline_models import (
     StepStatus,
 )
 from .pipeline_steps import (
+    AgentContextStep,
     AlignStep,
     BatchAlignStep,
     BatchEvolveStep,
@@ -439,6 +440,7 @@ def create_full_pipeline(
         docs_root = Path(docs_dir) if docs_dir else Path(root) / "docs"
         pipeline.add_step(RootNamespaceStep(docs_root=docs_root))
         pipeline.add_step(SectionIndexStep(docs_root=docs_root))
+        pipeline.add_step(AgentContextStep(root=Path(root)))
 
     pipeline.add_step(
         ScanStep(
