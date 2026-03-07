@@ -192,6 +192,17 @@ class ExecutionScheduler(BaseMembrane):
         self._state_lock = threading.RLock()
         self._queue_lock = threading.Lock()
 
+        # Throughput / latency metrics (in-process counters for observability)
+        self._metrics: dict[str, float] = {
+            "tasks_queued": 0,
+            "tasks_completed": 0,
+            "tasks_failed": 0,
+            "avg_latency_ms": 0.0,
+        }
+        self._metrics_lock = threading.Lock()
+        # Running sum for incremental avg_latency_ms calculation
+        self._total_latency_ms: float = 0.0
+
         self.initialize()
 
     def _get_connection(self) -> sqlite3.Connection:
@@ -307,6 +318,9 @@ class ExecutionScheduler(BaseMembrane):
 
                 if input_files:
                     self.create_sandbox(task_id, input_files)
+
+                with self._metrics_lock:
+                    self._metrics["tasks_queued"] += 1
 
                 return task_id
 
@@ -598,12 +612,21 @@ class ExecutionScheduler(BaseMembrane):
     def complete_task(self, task_id: str, output_path: str | None = None) -> bool:
         """RUNNING → COMPLETED: task finished successfully."""
         _log.info("STATE task_id=%s transition=RUNNING→COMPLETED", task_id)
-        return self.update_task_status(task_id, "COMPLETED", output_path=output_path)
+        result = self.update_task_status(task_id, "COMPLETED", output_path=output_path)
+        if result:
+            with self._metrics_lock:
+                self._metrics["tasks_completed"] += 1
+            self._update_avg_latency(task_id)
+        return result
 
     def fail_task(self, task_id: str, error_msg: str | None = None) -> bool:
         """RUNNING → FAILED: task raised an exception."""
         _log.info("STATE task_id=%s transition=RUNNING→FAILED error=%s", task_id, error_msg)
-        return self.update_task_status(task_id, "FAILED", error_msg=error_msg)
+        result = self.update_task_status(task_id, "FAILED", error_msg=error_msg)
+        if result:
+            with self._metrics_lock:
+                self._metrics["tasks_failed"] += 1
+        return result
 
     def timeout_task(self, task_id: str, error_msg: str | None = None) -> bool:
         """RUNNING → TIMEOUT: task exceeded its deadline.
@@ -746,6 +769,33 @@ class ExecutionScheduler(BaseMembrane):
                     stats[key] = row["cnt"]
             return stats
 
+    def _update_avg_latency(self, task_id: str) -> None:
+        """Update rolling avg_latency_ms using the task's started_at / finished_at."""
+        try:
+            info = self.get_task_info(task_id)
+            if info and info.get("started_at") and info.get("finished_at"):
+                latency_ms = (info["finished_at"] - info["started_at"]) * 1000.0
+                with self._metrics_lock:
+                    n = self._metrics["tasks_completed"]  # already incremented
+                    self._total_latency_ms += latency_ms
+                    self._metrics["avg_latency_ms"] = (
+                        self._total_latency_ms / n if n > 0 else 0.0
+                    )
+        except Exception:  # noqa: BLE001
+            pass
+
+    def get_metrics(self) -> dict[str, float]:
+        """Return current in-process throughput / latency metrics.
+
+        Returns a snapshot of ``_metrics``:
+        - ``tasks_queued``    — total tasks submitted since process start.
+        - ``tasks_completed`` — total tasks completed successfully.
+        - ``tasks_failed``    — total tasks that ended with FAILED status.
+        - ``avg_latency_ms``  — rolling average task execution latency (ms).
+        """
+        with self._metrics_lock:
+            return dict(self._metrics)
+
     def validate_internal_state(self) -> bool:
         """校验状态一致性。"""
         if not os.access(self.sandbox_root, os.W_OK):
@@ -771,8 +821,9 @@ class ExecutionScheduler(BaseMembrane):
                 - failed_tasks: 失败任务数
                 - completed_tasks: 已完成任务数
                 - queue_size_by_priority: 各优先级排队任务分布
+                - metrics: in-process throughput/latency counters
         """
-        stats = self.get_stats()
+        stats = self.get_statistics()
         queue_depth: int = stats.get("queued", 0)
         running: int = stats.get("running", 0)
         failed: int = stats.get("failed", 0)
@@ -790,6 +841,7 @@ class ExecutionScheduler(BaseMembrane):
             "failed_tasks": failed,
             "completed_tasks": completed,
             "queue_size_by_priority": stats.get("queue_size_by_priority", {}),
+            "metrics": self.get_metrics(),
         }
 
 

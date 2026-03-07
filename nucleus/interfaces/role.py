@@ -1,10 +1,12 @@
 """
 ---
-Type: Interface
-Status: ACTIVE
-Layer: Z-Microkernel
+Type: interface
+Status: active
+Layer: nucleus/interfaces
 Summary: Role and Soul Interfaces for B-OS
-Authority: AGENTS.md
+Owner: SharedBrain
+Version: 1.0.0
+Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
 ---
 """
 from __future__ import annotations

@@ -18,10 +18,27 @@ import sys
 from pathlib import Path as P
 from typing import Any
 
-from base_membrane import BaseMembrane
-from graph_store import Entity, GraphStore
-from impact_analyzer import ImpactAnalyzer
-from query_engine import GraphQueryEngine
+try:
+    from base_membrane import BaseMembrane
+    from graph_store import Entity, GraphStore
+    from impact_analyzer import ImpactAnalyzer
+    from query_engine import GraphQueryEngine
+    _NKS_DEPS_AVAILABLE = True
+except ImportError:  # pragma: no cover
+    _NKS_DEPS_AVAILABLE = False
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
+    class Entity:  # type: ignore[no-redef]
+        """Stub Entity for when NKS deps are unavailable."""
+
+    class GraphStore:  # type: ignore[no-redef]
+        """Stub GraphStore for when NKS deps are unavailable."""
+
+    class ImpactAnalyzer:  # type: ignore[no-redef]
+        """Stub ImpactAnalyzer for when NKS deps are unavailable."""
+
+    class GraphQueryEngine:  # type: ignore[no-redef]
+        """Stub GraphQueryEngine for when NKS deps are unavailable."""
 
 """
 ---

@@ -1,0 +1,35 @@
+"""
+---
+Type: organ
+Status: active
+Layer: D-Immunity
+Summary: Custom exception classes for the D-Immunity organ's threat and RBAC enforcement.
+Owner: SharedBrain
+Version: 1.0.0
+Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
+---
+"""
+
+
+class ThreatLevelExceededError(PermissionError):
+    """Raised when threat level exceeds allowed threshold."""
+
+    def __init__(self, current_level: int, max_level: int):
+        self.current_level = current_level
+        self.max_level = max_level
+        super().__init__(f"Threat level {current_level} exceeds max {max_level}")
+
+
+class QuarantineFailedError(RuntimeError):
+    """Raised when quarantine operation fails."""
+
+    def __init__(self, agent_id: str, reason: str):
+        self.agent_id = agent_id
+        super().__init__(f"Quarantine of {agent_id} failed: {reason}")
+
+
+class RBACViolationError(PermissionError):
+    """Raised when RBAC check fails."""
+
+    def __init__(self, agent_id: str, required_role: str):
+        super().__init__(f"Agent {agent_id} lacks required role: {required_role}")

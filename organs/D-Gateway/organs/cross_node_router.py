@@ -16,20 +16,11 @@ from typing import Any
 import httpx
 
 _log = logging.getLogger(__name__)
-
-
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Architect'
-Layer: L3
-Constraint: '[!!] CROSS_NODE_ROUTING'
-Summary: '跨节点任务路由 - 基于 CapabilityRegistry 进行远端派发'
----
-"""
 logger = logging.getLogger("bos.cross_node_router")
+
+# Constants
+_DEFAULT_CLUSTER_KEY = "DEFAULT_SECRET_KEY"
+_DISPATCH_TIMEOUT_SECONDS = 30.0
 
 class CrossNodeRouter:
     """

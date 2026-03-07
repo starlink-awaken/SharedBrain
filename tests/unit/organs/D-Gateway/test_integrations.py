@@ -1,0 +1,392 @@
+"""
+Unit tests for integrations.py — GitHub webhook handler, Slack bot handler,
+and IntegrationHub.  All external network I/O is mocked.
+"""
+import asyncio
+import hashlib
+import hmac
+import json
+import time
+from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
+
+from organs.D_Gateway.organs.integrations import (
+    GitHubWebhookHandler,
+    IntegrationHub,
+    SlackBotHandler,
+)
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+SECRET = b"webhook-secret-key"
+SLACK_TOKEN = "xoxb-test-token"
+SLACK_SIGNING = "slack-signing-secret"
+
+
+def _gh_signature(payload: bytes, secret: bytes = SECRET, event_type: str = "push") -> str:
+    sig_basestring = f"{event_type}.{payload.decode()}"
+    return "sha256=" + hmac.new(secret, sig_basestring.encode(), hashlib.sha256).hexdigest()
+
+
+def _slack_signature(body: bytes, secret: str = SLACK_SIGNING, ts: str = None) -> str:
+    if ts is None:
+        ts = str(int(time.time()))
+    sig_basestring = f"v0:{ts}:{body.decode()}"
+    return "v0=" + hmac.new(secret.encode(), sig_basestring.encode(), hashlib.sha256).hexdigest()
+
+
+# ---------------------------------------------------------------------------
+# GitHubWebhookHandler — signature verification
+# ---------------------------------------------------------------------------
+
+
+class TestGitHubSignatureVerification:
+    def test_valid_signature_accepted(self):
+        handler = GitHubWebhookHandler(secret=SECRET.decode())
+        payload = b'{"action": "push"}'
+        sig = _gh_signature(payload)
+        assert handler.verify_signature(payload, sig, "push") is True
+
+    def test_tampered_payload_rejected(self):
+        handler = GitHubWebhookHandler(secret=SECRET.decode())
+        payload = b'{"action": "push"}'
+        sig = _gh_signature(payload)
+        assert handler.verify_signature(b'{"action": "delete"}', sig, "push") is False
+
+    def test_missing_sha256_prefix_rejected(self):
+        handler = GitHubWebhookHandler(secret=SECRET.decode())
+        assert handler.verify_signature(b"data", "abc123", "push") is False
+
+    def test_empty_signature_rejected(self):
+        handler = GitHubWebhookHandler(secret=SECRET.decode())
+        assert handler.verify_signature(b"data", "", "push") is False
+
+    def test_wrong_secret_rejected(self):
+        handler = GitHubWebhookHandler(secret="wrong-secret")
+        payload = b'{"x": 1}'
+        sig = _gh_signature(payload)  # signed with SECRET
+        assert handler.verify_signature(payload, sig, "push") is False
+
+
+# ---------------------------------------------------------------------------
+# GitHubWebhookHandler — event handling
+# ---------------------------------------------------------------------------
+
+
+class TestGitHubWebhookEvents:
+    @pytest.mark.asyncio
+    async def test_push_event_processed(self):
+        handler = GitHubWebhookHandler(secret=SECRET.decode())
+        payload = {
+            "repository": {"full_name": "org/repo"},
+            "ref": "refs/heads/main",
+            "commits": [{"id": "abc1234"}, {"id": "def5678"}],
+            "pusher": {"name": "alice"},
+        }
+        result = await handler.handle_webhook("push", payload)
+        assert result["status"] == "processed"
+        assert result["result"]["branch"] == "main"
+        assert result["result"]["commits_count"] == 2
+
+    @pytest.mark.asyncio
+    async def test_pull_request_event(self):
+        handler = GitHubWebhookHandler(secret=SECRET.decode())
+        payload = {
+            "action": "opened",
+            "number": 42,
+            "repository": {"full_name": "org/repo"},
+            "pull_request": {
+                "title": "Fix bug",
+                "user": {"login": "bob"},
+            },
+        }
+        result = await handler.handle_webhook("pull_request", payload)
+        assert result["status"] == "processed"
+        assert result["result"]["pr_number"] == 42
+
+    @pytest.mark.asyncio
+    async def test_issues_event(self):
+        handler = GitHubWebhookHandler(secret=SECRET.decode())
+        payload = {
+            "action": "opened",
+            "issue": {"number": 7, "title": "Bug", "user": {"login": "carol"}},
+            "repository": {"full_name": "org/repo"},
+        }
+        result = await handler.handle_webhook("issues", payload)
+        assert result["status"] == "processed"
+
+    @pytest.mark.asyncio
+    async def test_issue_comment_event(self):
+        handler = GitHubWebhookHandler(secret=SECRET.decode())
+        payload = {
+            "action": "created",
+            "issue": {"number": 5},
+            "comment": {"body": "@sharedbrain help", "user": {"login": "dan"}},
+            "repository": {"full_name": "org/repo"},
+        }
+        result = await handler.handle_webhook("issue_comment", payload)
+        assert result["status"] == "processed"
+
+    @pytest.mark.asyncio
+    async def test_workflow_run_event(self):
+        handler = GitHubWebhookHandler(secret=SECRET.decode())
+        payload = {
+            "action": "completed",
+            "workflow_run": {
+                "name": "CI",
+                "status": "completed",
+                "conclusion": "success",
+                "html_url": "https://github.com/...",
+            },
+        }
+        result = await handler.handle_webhook("workflow_run", payload)
+        assert result["status"] == "processed"
+
+    @pytest.mark.asyncio
+    async def test_unknown_event_ignored(self):
+        handler = GitHubWebhookHandler(secret=SECRET.decode())
+        result = await handler.handle_webhook("deploy", {})
+        assert result["status"] == "ignored"
+
+    @pytest.mark.asyncio
+    async def test_invalid_signature_rejected(self):
+        handler = GitHubWebhookHandler(secret=SECRET.decode())
+        raw = b'{"action":"push"}'
+        result = await handler.handle_webhook(
+            "push", json.loads(raw), signature="sha256=bad", raw_body=raw
+        )
+        assert result["status"] == "rejected"
+
+    @pytest.mark.asyncio
+    async def test_custom_handler_registered(self):
+        handler = GitHubWebhookHandler(secret=SECRET.decode())
+        custom = AsyncMock(return_value={"custom": True})
+        handler.register_handler("release", custom)
+        result = await handler.handle_webhook("release", {"tag": "v1.0"})
+        assert result["status"] == "processed"
+        custom.assert_awaited_once()
+
+    @pytest.mark.asyncio
+    async def test_handler_exception_returns_error(self):
+        handler = GitHubWebhookHandler(secret=SECRET.decode())
+        bad_handler = AsyncMock(side_effect=ValueError("boom"))
+        handler.register_handler("push", bad_handler)
+        result = await handler.handle_webhook("push", {})
+        assert result["status"] == "error"
+
+    @pytest.mark.asyncio
+    async def test_sharedbrain_command_in_issue_comment(self):
+        """Issue comment containing @sharedbrain triggers command handling."""
+        handler = GitHubWebhookHandler(secret=SECRET.decode())
+        payload = {
+            "action": "created",
+            "issue": {"number": 1},
+            "comment": {"body": "@sharedbrain help", "user": {"login": "alice"}},
+            "repository": {"full_name": "org/repo"},
+        }
+        result = await handler.handle_webhook("issue_comment", payload)
+        assert result["status"] == "processed"
+
+
+# ---------------------------------------------------------------------------
+# GitHubWebhookHandler — _get_help_message
+# ---------------------------------------------------------------------------
+
+
+class TestGitHubHelpMessage:
+    def test_get_help_message_returns_string(self):
+        handler = GitHubWebhookHandler(secret=SECRET.decode())
+        msg = handler._get_help_message()
+        assert isinstance(msg, str)
+        assert len(msg) > 0
+
+
+# ---------------------------------------------------------------------------
+# SlackBotHandler — signature verification
+# ---------------------------------------------------------------------------
+
+
+class TestSlackSignatureVerification:
+    def test_valid_signature_accepted(self):
+        handler = SlackBotHandler(bot_token=SLACK_TOKEN, signing_secret=SLACK_SIGNING)
+        body = b"payload=test"
+        ts = str(int(time.time()))
+        sig = _slack_signature(body, SLACK_SIGNING, ts)
+        assert handler.verify_signature(ts, sig, body) is True
+
+    def test_tampered_body_rejected(self):
+        handler = SlackBotHandler(bot_token=SLACK_TOKEN, signing_secret=SLACK_SIGNING)
+        body = b"payload=test"
+        ts = str(int(time.time()))
+        sig = _slack_signature(body, SLACK_SIGNING, ts)
+        assert handler.verify_signature(ts, sig, b"payload=tampered") is False
+
+    def test_stale_timestamp_rejected(self):
+        handler = SlackBotHandler(bot_token=SLACK_TOKEN, signing_secret=SLACK_SIGNING)
+        stale_ts = str(int(time.time()) - 400)  # >300s old
+        body = b"payload=x"
+        sig = _slack_signature(body, SLACK_SIGNING, stale_ts)
+        assert handler.verify_signature(stale_ts, sig, body) is False
+
+    def test_bad_signature_format_rejected(self):
+        handler = SlackBotHandler(bot_token=SLACK_TOKEN, signing_secret=SLACK_SIGNING)
+        ts = str(int(time.time()))
+        assert handler.verify_signature(ts, "not-v0=sig", b"data") is False
+
+
+# ---------------------------------------------------------------------------
+# SlackBotHandler — event handling
+# ---------------------------------------------------------------------------
+
+
+class TestSlackEventHandling:
+    @pytest.mark.asyncio
+    async def test_url_verification(self):
+        handler = SlackBotHandler(bot_token=SLACK_TOKEN, signing_secret=SLACK_SIGNING)
+        event = {"type": "url_verification", "challenge": "abc123"}
+        body = json.dumps(event).encode()
+        result = await handler.handle_event(event, raw_body=body)
+        assert result.get("challenge") == "abc123"
+
+    @pytest.mark.asyncio
+    async def test_app_mention_event(self):
+        handler = SlackBotHandler(bot_token=SLACK_TOKEN, signing_secret=SLACK_SIGNING)
+        event = {
+            "type": "event_callback",
+            "event": {
+                "type": "app_mention",
+                "text": "<@BOT> help",
+                "channel": "C123",
+                "user": "U456",
+                "ts": "1234567890.123",
+            },
+        }
+        result = await handler.handle_event(event)
+        assert result.get("status") in ("ok", "processed", "handled") or result is not None
+
+    @pytest.mark.asyncio
+    async def test_message_event(self):
+        handler = SlackBotHandler(bot_token=SLACK_TOKEN, signing_secret=SLACK_SIGNING)
+        event = {
+            "type": "event_callback",
+            "event": {
+                "type": "message",
+                "text": "hello",
+                "channel": "C123",
+                "user": "U456",
+            },
+        }
+        result = await handler.handle_event(event)
+        # Just verify no exception
+        assert result is not None
+
+    @pytest.mark.asyncio
+    async def test_unknown_event_type(self):
+        handler = SlackBotHandler(bot_token=SLACK_TOKEN, signing_secret=SLACK_SIGNING)
+        event = {"type": "unknown_type"}
+        result = await handler.handle_event(event)
+        assert result is not None
+
+    def test_register_event_handler(self):
+        handler = SlackBotHandler(bot_token=SLACK_TOKEN, signing_secret=SLACK_SIGNING)
+        cb = MagicMock()
+        handler.register_event_handler("custom_event", cb)
+        assert "custom_event" in handler._event_handlers
+
+    def test_register_slash_command(self):
+        handler = SlackBotHandler(bot_token=SLACK_TOKEN, signing_secret=SLACK_SIGNING)
+        cb = MagicMock()
+        handler.register_slash_command("/deploy", cb)
+        assert "/deploy" in handler._slash_commands
+
+
+# ---------------------------------------------------------------------------
+# SlackBotHandler — interactive payloads
+# ---------------------------------------------------------------------------
+
+
+class TestSlackInteractive:
+    @pytest.mark.asyncio
+    async def test_block_actions_payload(self):
+        handler = SlackBotHandler(bot_token=SLACK_TOKEN, signing_secret=SLACK_SIGNING)
+        payload = {
+            "type": "block_actions",
+            "actions": [{"action_id": "btn_click", "value": "yes"}],
+            "container": {},
+            "message": {},
+        }
+        result = await handler.handle_interactive(payload)
+        assert result is not None
+
+    @pytest.mark.asyncio
+    async def test_view_submission_payload(self):
+        handler = SlackBotHandler(bot_token=SLACK_TOKEN, signing_secret=SLACK_SIGNING)
+        payload = {
+            "type": "view_submission",
+            "view": {"callback_id": "my_modal", "state": {"values": {}}},
+        }
+        result = await handler.handle_interactive(payload)
+        assert result is not None
+
+    @pytest.mark.asyncio
+    async def test_unknown_interactive_type(self):
+        handler = SlackBotHandler(bot_token=SLACK_TOKEN, signing_secret=SLACK_SIGNING)
+        result = await handler.handle_interactive({"type": "unknown"})
+        assert result is not None
+
+
+# ---------------------------------------------------------------------------
+# IntegrationHub
+# ---------------------------------------------------------------------------
+
+
+class TestIntegrationHub:
+    def test_register_and_get_integration(self):
+        hub = IntegrationHub()
+        mock_handler = MagicMock()
+        hub.register_integration("github", mock_handler)
+        assert hub.get_integration("github") is mock_handler
+
+    def test_list_integrations(self):
+        hub = IntegrationHub()
+        hub.register_integration("github", MagicMock())
+        hub.register_integration("slack", MagicMock())
+        names = hub.list_integrations()
+        assert "github" in names
+        assert "slack" in names
+
+    def test_get_unknown_integration_returns_none(self):
+        hub = IntegrationHub()
+        assert hub.get_integration("nonexistent") is None
+
+    @pytest.mark.asyncio
+    async def test_process_event_routes_to_handler(self):
+        hub = IntegrationHub()
+        # IntegrationHub routes via handle_webhook/handle_event attributes;
+        # wrap in a stub that has handle_webhook
+        mock_result = {"ok": True}
+        mock_handler = MagicMock()
+        mock_handler.handle_webhook = AsyncMock(return_value=mock_result)
+        hub.register_integration("github", mock_handler)
+        result = await hub.process_event("github", "push", {"ref": "main"})
+        mock_handler.handle_webhook.assert_awaited_once()
+        assert result is not None
+
+    @pytest.mark.asyncio
+    async def test_process_event_unknown_integration(self):
+        hub = IntegrationHub()
+        result = await hub.process_event("unknown", "push", {})
+        # Should return an error dict, not raise
+        assert result is not None
+
+    @pytest.mark.asyncio
+    async def test_process_event_handler_exception_handled(self):
+        hub = IntegrationHub()
+        bad_handler = AsyncMock(side_effect=RuntimeError("oops"))
+        hub.register_integration("buggy", bad_handler)
+        result = await hub.process_event("buggy", "push", {})
+        assert result is not None

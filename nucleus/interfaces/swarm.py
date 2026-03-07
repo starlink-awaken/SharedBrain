@@ -1,17 +1,12 @@
 """
 ---
-Type: Interface
-Status: ACTIVE
+Type: interface
+Status: active
+Layer: nucleus/interfaces
+Summary: Holo-Swarm Architecture Interfaces — Worker lifecycle, metabolic monitoring, crystallization, and nectar reward contracts
+Owner: SharedBrain
 Version: 1.0.0
-Owner: '@Architect'
-Layer: Z-Microkernel
-Summary: "SharedBrain B-OS Holo-Swarm Architecture Interfaces — Worker lifecycle, metabolic
-  monitoring, crystallization, and nectar reward contracts."
-Tags:
-- swarm
-- worker
-- lifecycle
-- interface
+Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
 ---
 """
 # ─────────────────────────────────────────────────────────────────────────────

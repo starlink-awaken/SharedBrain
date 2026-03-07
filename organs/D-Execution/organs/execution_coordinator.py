@@ -71,6 +71,36 @@ class ExecutionCoordinator(BaseMembrane):
 
         _log.info("[*] ExecutionCoordinator (Async) initialized")
 
+    def check_threat_level(self, threat_level: int) -> dict[str, str | bool]:
+        """Evaluate system threat level and apply protective response.
+
+        If ``threat_level >= 3``, the coordinator logs a warning and signals
+        that new task acceptance should be paused (callers are responsible for
+        honouring the ``pause_new_tasks`` flag).
+
+        Args:
+            threat_level: Integer severity 0–5 (0 = no threat, 5 = critical).
+
+        Returns:
+            dict with:
+                - ``threat_level``: the supplied value.
+                - ``pause_new_tasks``: ``True`` when threat_level >= 3.
+                - ``action``: human-readable description of the response taken.
+        """
+        THREAT_PAUSE_THRESHOLD = 3
+        pause = threat_level >= THREAT_PAUSE_THRESHOLD
+        if pause:
+            _log.warning(
+                "[ExecutionCoordinator] threat_level=%d >= %d — pausing new task acceptance",
+                threat_level,
+                THREAT_PAUSE_THRESHOLD,
+            )
+        return {
+            "threat_level": threat_level,
+            "pause_new_tasks": pause,
+            "action": "pause_new_tasks" if pause else "none",
+        }
+
     async def call(self, uri: str, params: dict[str, Any] = None) -> Any:
         """(Async) 通过 BOS-URI 调用资源"""
         # 执行代谢检查

@@ -1,3 +1,14 @@
+"""
+---
+Type: test
+Status: active
+Layer: D-Execution
+Summary: Unit tests for Symphony TriggerEngine async dispatch
+Owner: SharedBrain
+Version: 1.0.0
+Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
+---
+"""
 import asyncio
 import logging
 

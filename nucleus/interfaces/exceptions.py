@@ -1,10 +1,12 @@
 """
 ---
-Type: Interface
-Status: ACTIVE
-Layer: Z-Microkernel
+Type: interface
+Status: active
+Layer: nucleus/interfaces
 Summary: Shared exception types for B-OS interfaces
-Authority: AGENTS.md
+Owner: SharedBrain
+Version: 1.0.0
+Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
 ---
 
 Shared exception hierarchy for the SharedBrain B-OS runtime.
@@ -15,7 +17,13 @@ Built-in defaults: 'NOT_FOUND' for EntityNotFoundError,
 'TRANSACTION_FAILED' for TransactionFailedError.
 """
 
-__all__ = ["BosError", "EntityNotFoundError", "TransactionFailedError"]
+__all__ = [
+    "BosError",
+    "EntityNotFoundError",
+    "TransactionFailedError",
+    "ContractViolationError",
+    "PermissionDeniedError",
+]
 
 from typing import Any
 
@@ -152,3 +160,43 @@ class TransactionFailedError(BosError):
         if operation:
             ctx.setdefault("operation", operation)
         super().__init__(message, code=code, context=ctx)
+
+
+class ContractViolationError(TypeError):
+    """Raised when a class fails to implement a required interface contract.
+
+    Args:
+        cls_name: Name of the class that violates the contract.
+        missing_methods: List of method names the class did not implement.
+
+    Attributes:
+        cls_name (str): The violating class name.
+        missing_methods (list): Methods that were not implemented.
+
+    Raises:
+        No exceptions — constructor is always safe to call.
+    """
+
+    def __init__(self, cls_name: str, missing_methods: list) -> None:
+        self.cls_name = cls_name
+        self.missing_methods = missing_methods
+        super().__init__(
+            f"{cls_name} violates interface contract. Missing: {missing_methods}"
+        )
+
+
+class PermissionDeniedError(PermissionError):
+    """Raised when an operation is denied due to insufficient permissions.
+
+    Args:
+        agent_id: Identifier of the agent whose request was denied.
+        operation: The operation that was not allowed.
+
+    Raises:
+        No exceptions — constructor is always safe to call.
+    """
+
+    def __init__(self, agent_id: str, operation: str) -> None:
+        self.agent_id = agent_id
+        self.operation = operation
+        super().__init__(f"Agent '{agent_id}' denied permission for: {operation}")

@@ -17,37 +17,18 @@ from datetime import datetime
 from typing import Any
 
 _log = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
 
 from .auth_models import AuthenticatedUser, AuthenticationError
 from .oauth2_server import OAuth2Server
-
-# =============================================================================
-# D-Gateway WebSocket Server
-# =============================================================================
-# WebSocket server for real-time event pushing
-# =============================================================================
-
-"""
----
-Type: Infrastructure
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Prime'
-Summary: 'D-Gateway WebSocket Event Server'
----
-"""
 
 try:
     import websockets
     from websockets.server import WebSocketServerProtocol
 
     WEBSOCKETS_AVAILABLE = True
-except ImportError:
+except ImportError:  # pragma: no cover
     WEBSOCKETS_AVAILABLE = False
-    logger = logging.getLogger(__name__)
-    logger.warning("websockets library not installed. WebSocket features disabled.")
-
-logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -155,11 +136,11 @@ class WSServer:
         self._running = False
         self._server = None
 
-    async def start(self):
+    async def start(self):  # pragma: no cover
         """
-        启动 WebSocket 服务器
+        Start the WebSocket server.
 
-        使用 websockets.serve 启动服务器，运行直到停止
+        Uses ``websockets.serve`` to start the server; runs until stopped.
         """
         if not WEBSOCKETS_AVAILABLE:
             logger.error("websockets library not installed. Cannot start WebSocket server.")
@@ -181,8 +162,8 @@ class WSServer:
         # 运行直到停止
         await self._server.wait_closed()
 
-    async def stop(self):
-        """停止 WebSocket 服务器"""
+    async def stop(self):  # pragma: no cover
+        """Stop the WebSocket server and close all connections."""
         self._running = False
 
         # 关闭所有连接
@@ -478,15 +459,21 @@ class WSServer:
             logger.info(f"Connection {connection_id} subscribed to channel {channel}")
 
     def _unsubscribe_from_channel(self, connection_id: int, channel: str):
-        """取消频道订阅"""
+        """Unsubscribe *connection_id* from *channel*.
+
+        Works even when the connection has already been removed from
+        ``_connections`` (e.g. during cleanup).
+        """
+        # Update connection's own channel set only if it's still registered.
         connection = self._connections.get(connection_id)
         if connection:
             connection.channels.discard(channel)
 
-            if channel in self._channel_subscribers:
-                self._channel_subscribers[channel].discard(connection_id)
-                if not self._channel_subscribers[channel]:
-                    del self._channel_subscribers[channel]
+        # Always clean the subscriber index regardless.
+        if channel in self._channel_subscribers:
+            self._channel_subscribers[channel].discard(connection_id)
+            if not self._channel_subscribers[channel]:
+                del self._channel_subscribers[channel]
 
     def register_handler(self, event_type: str, handler: Callable):
         """

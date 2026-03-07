@@ -8,14 +8,13 @@ from typing import Any
 """
 ---
 Type: Organ
-Status: ACTIVE
+Status: active
 Version: 0.0.0
 Owner: '@Sisyphus'
 Layer: L3
-Constraint: "[!!] AUTO_ADDED_METADATA"
-Summary: 'Auto-added metadata for organs/D-Immunity/organs/role_audit_logger.py'
+Summary: Role-based audit logging for the D-Immunity organ.
 Tags:
-- auto-metadata
+- immunity
 ---
 """
 

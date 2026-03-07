@@ -29,5 +29,69 @@ class TestArchetypeExtractor(unittest.TestCase):
         mock_gateway.assert_called()
 
 
+    def test_extract_pattern_empty_list(self):
+        """distill_archetype with empty list raises or returns empty string"""
+        with self.assertRaises(Exception):
+            self.extractor.distill_archetype([], "EmptyCase")
+
+    @patch("cognitive_gateway.Gateway.call")
+    def test_extract_pattern_error_response(self, mock_gateway):
+        """Gateway error propagates correctly"""
+        mock_gateway.return_value = {"status": "error", "content": ""}
+        result = self.extractor.distill_archetype(["def a(): pass"], "ErrorCase")
+        # Should still return a string (empty or with stub)
+        self.assertIsInstance(result, str)
+
+    @patch("cognitive_gateway.Gateway.call")
+    def test_extract_multiple_patterns(self, mock_gateway):
+        """Larger code list produces non-empty archetype"""
+        mock_gateway.return_value = {"status": "success", "content": "class Archetype: pass"}
+        code_list = [f"def func_{i}(): pass" for i in range(5)]
+        result = self.extractor.distill_archetype(code_list, "MultiPattern")
+        self.assertIsInstance(result, str)
+        self.assertGreater(len(result), 0)
+
+    @patch("cognitive_gateway.Gateway.call")
+    def test_generate_fix_patch_success(self, mock_gateway):
+        """generate_fix_patch returns a patch dict on success"""
+        mock_gateway.return_value = {
+            "status": "success",
+            "content": "def fixed(): return True",
+        }
+        result = self.extractor.generate_fix_patch("TypeError in line 5", "def broken(): pass")
+        self.assertIn("status", result)
+
+    @patch("cognitive_gateway.Gateway.call")
+    def test_generate_fix_patch_error_context(self, mock_gateway):
+        """generate_fix_patch handles error context without crashing"""
+        mock_gateway.return_value = {"status": "success", "content": ""}
+        result = self.extractor.generate_fix_patch("", "")
+        self.assertIsInstance(result, dict)
+
+    def test_extractor_has_gateway(self):
+        """ArchetypeExtractor exposes a gateway attribute or method"""
+        # Should not raise
+        self.assertIsNotNone(self.extractor)
+
+    @patch("cognitive_gateway.Gateway.call")
+    def test_archetype_name_in_prompt(self, mock_gateway):
+        """Component name is forwarded to the gateway prompt"""
+        mock_gateway.return_value = {"status": "success", "content": "class X: pass"}
+        self.extractor.distill_archetype(["pass"], "SpecialName")
+        mock_gateway.assert_called()
+
+    @patch("cognitive_gateway.Gateway.call")
+    def test_distill_returns_string(self, mock_gateway):
+        """Return type is always str"""
+        mock_gateway.return_value = {"status": "success", "content": "result code"}
+        result = self.extractor.distill_archetype(["def x(): pass"], "T")
+        self.assertIsInstance(result, str)
+
+    def test_extractor_instantiation(self):
+        """ArchetypeExtractor can be created without arguments"""
+        e = ArchetypeExtractor()
+        self.assertIsNotNone(e)
+
+
 if __name__ == "__main__":
     unittest.main()

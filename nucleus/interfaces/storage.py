@@ -1,11 +1,12 @@
 """
 ---
-Type: Interface
-Status: ACTIVE
+Type: interface
+Status: active
+Layer: nucleus/interfaces
+Summary: Storage Provider Interfaces for Blob and Relational Storage
+Owner: SharedBrain
 Version: 1.0.0
-Owner: '@Architect'
-Layer: Z-Microkernel
-Summary: "Storage Provider Interfaces for Blob and Relational Storage"
+Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
 ---
 """
 from abc import ABC, abstractmethod
@@ -20,17 +21,28 @@ class IBlobProvider(ABC):
 
     @abstractmethod
     def connect(self) -> None:
-        """Establish connection to the storage backend"""
+        """Establish connection to the storage backend.
+
+        Raises:
+            ConnectionError: If the backend is unreachable or misconfigured.
+        """
         pass
 
     @abstractmethod
     def disconnect(self) -> None:
-        """Close connection to the storage backend"""
+        """Close connection to the storage backend.
+
+        Should be idempotent — safe to call even when already disconnected.
+        """
         pass
 
     @abstractmethod
     def is_healthy(self) -> bool:
-        """Check if the storage backend is healthy and accessible"""
+        """Check if the storage backend is healthy and accessible.
+
+        Returns:
+            True if the backend is reachable and ready, False otherwise.
+        """
         pass
 
     @abstractmethod
@@ -85,17 +97,28 @@ class IRelationalProvider(ABC):
 
     @abstractmethod
     def connect(self) -> None:
-        """Establish connection to the database"""
+        """Establish connection to the database.
+
+        Raises:
+            ConnectionError: If the database is unreachable or credentials are invalid.
+        """
         pass
 
     @abstractmethod
     def disconnect(self) -> None:
-        """Close connection to the database"""
+        """Close connection to the database.
+
+        Should be idempotent — safe to call even when already disconnected.
+        """
         pass
 
     @abstractmethod
     def is_healthy(self) -> bool:
-        """Check if the database is healthy and accessible"""
+        """Check if the database is healthy and accessible.
+
+        Returns:
+            True if the database is reachable and ready, False otherwise.
+        """
         pass
 
     @abstractmethod

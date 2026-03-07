@@ -19,6 +19,7 @@ from enum import Enum
 from typing import Any
 
 _log = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
 
 from aiohttp import web
 
@@ -27,22 +28,20 @@ from .oauth2_server import OAuth2Server
 from .rate_limiter import RateLimitConfig, RateLimiter
 
 # =============================================================================
-# D-Gateway API Gateway
-# =============================================================================
-# RESTful API Gateway with authentication, rate limiting, and CORS
+# Constants
 # =============================================================================
 
-"""
----
-Type: Infrastructure
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Prime'
-Summary: 'D-Gateway RESTful API Gateway'
----
-"""
+#: Default listen host for the API gateway.
+DEFAULT_HOST: str = "0.0.0.0"
 
-logger = logging.getLogger(__name__)
+#: Default listen port for the API gateway.
+DEFAULT_PORT: int = 8080
+
+#: Cluster key env-var name used for node-to-node auth.
+ENV_CLUSTER_KEY: str = "BOS_CLUSTER_KEY"
+
+#: Fallback cluster key when env-var is not set.
+_DEFAULT_CLUSTER_KEY: str = "DEFAULT_SECRET_KEY"
 
 
 class HTTPMethod(Enum):
@@ -221,6 +220,17 @@ class APIGateway:
         self._cors_origins = cors_origins or ["*"]
         self._enable_trailing_slash = enable_trailing_slash
         self._app = web.Application()
+        # Observability counters — structured metrics for monitoring
+        self.metrics: dict[str, int] = {
+            "requests_total": 0,
+            "requests_ok": 0,
+            "requests_error": 0,
+            "requests_rate_limited": 0,
+            "requests_unauthorized": 0,
+            "requests_forbidden": 0,
+            "auth_token_validated": 0,
+            "auth_token_invalid": 0,
+        }
         self._setup_middleware()
         # 注册核心系统路由
         self.register_route(
@@ -279,6 +289,7 @@ class APIGateway:
         """创建 aiohttp 处理器"""
 
         async def handler(request: web.Request) -> web.Response:
+            self.metrics["requests_total"] += 1
             # 1. 限流检查
             if route.rate_limit:
                 client_ip = request.remote or "unknown"
@@ -287,6 +298,7 @@ class APIGateway:
                 )
 
                 if not allowed:
+                    self.metrics["requests_rate_limited"] += 1
                     return APIResponse.error(
                         "Too Many Requests", status_code=429, code="rate_limit_exceeded"
                     ).to_aiohttp_response()
@@ -295,6 +307,7 @@ class APIGateway:
             if route.auth_required:
                 token = self._extract_token(request)
                 if not token:
+                    self.metrics["requests_unauthorized"] += 1
                     return APIResponse.error(
                         "Unauthorized",
                         status_code=401,
@@ -305,9 +318,11 @@ class APIGateway:
                 try:
                     user = self._oauth2_server.validate_token(token)
                     request["user"] = user
+                    self.metrics["auth_token_validated"] += 1
 
                     # 3. 范围检查
                     if route.scopes and not route.scopes.issubset(user.scopes):
+                        self.metrics["requests_forbidden"] += 1
                         return APIResponse.error(
                             "Forbidden",
                             status_code=403,
@@ -316,6 +331,8 @@ class APIGateway:
                         ).to_aiohttp_response()
 
                 except AuthenticationError as e:
+                    self.metrics["auth_token_invalid"] += 1
+                    self.metrics["requests_unauthorized"] += 1
                     return APIResponse.error(
                         "Unauthorized",
                         status_code=401,
@@ -346,6 +363,7 @@ class APIGateway:
             # 7. 调用路由处理器
             try:
                 result = await route.handler(api_request)
+                self.metrics["requests_ok"] += 1
 
                 # 如果是 APIResponse，直接转换
                 if isinstance(result, APIResponse):
@@ -357,6 +375,7 @@ class APIGateway:
             except web.HTTPException:
                 raise
             except Exception as e:
+                self.metrics["requests_error"] += 1
                 logger.exception(f"Handler exception: {e}")
                 return APIResponse.error(
                     "Internal Server Error",
@@ -544,13 +563,13 @@ class APIGateway:
         except (ImportError, TypeError, AttributeError, RuntimeError) as e:
             return APIResponse.error(str(e), status_code=500)
 
-    async def start(self, host: str = "0.0.0.0", port: int = 8080):
+    async def start(self, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT):  # pragma: no cover
         """
-        启动 API 网关
+        Start the API gateway HTTP server.
 
         Args:
-            host: 监听地址
-            port: 监听端口
+            host: Listen host (default ``0.0.0.0``).
+            port: Listen port (default ``8080``).
         """
         from aiohttp import web
 
@@ -558,15 +577,52 @@ class APIGateway:
         await runner.setup()
         site = web.TCPSite(runner, host, port)
         await site.start()
-        logger.info(f"API Gateway started on http://{host}:{port}")
+        logger.info("API Gateway started on http://%s:%s", host, port)
 
-    async def stop(self):
-        """停止 API 网关"""
+    async def stop(self):  # pragma: no cover
+        """Stop the API gateway."""
         await self._app.shutdown()
 
     def get_app(self) -> web.Application:
-        """获取底层 aiohttp 应用"""
+        """Return the underlying aiohttp Application."""
         return self._app
+
+    def health_check(self) -> dict:
+        """Return a structured health status for all gateway components.
+
+        Checks OAuth2 server, rate limiter, and route registration, returning
+        a dict with ``status`` (``"ok"`` or ``"degraded"``) and per-component
+        details so monitoring systems can alert on partial failures.
+
+        Returns:
+            Dict with keys: ``status``, ``routes``, ``metrics``, ``components``.
+        """
+        components: dict[str, str] = {}
+
+        # OAuth2 server liveness
+        try:
+            _ = self._oauth2_server.list_clients()
+            components["oauth2_server"] = "ok"
+        except Exception as exc:  # pragma: no cover
+            _log.warning("health_check: oauth2_server error: %s", exc)
+            components["oauth2_server"] = f"error: {exc}"
+
+        # Rate-limiter liveness (simple attribute check)
+        try:
+            _ = self._rate_limiter._buckets  # noqa: SLF001 — internal check
+            components["rate_limiter"] = "ok"
+        except Exception as exc:  # pragma: no cover
+            components["rate_limiter"] = f"error: {exc}"
+
+        overall = "ok" if all(v == "ok" for v in components.values()) else "degraded"
+        _log.debug("health_check: status=%s components=%s", overall, components)
+
+        return {
+            "status": overall,
+            "routes": len(self._routes),
+            "metrics": dict(self.metrics),
+            "components": components,
+        }
 
     def get_openapi_spec(self) -> dict:
         """

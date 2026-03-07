@@ -4,14 +4,13 @@ from dataclasses import dataclass
 """
 ---
 Type: Organ
-Status: ACTIVE
+Status: stable
 Version: 0.0.0
 Owner: '@Sisyphus'
 Layer: L3
-Constraint: "[!!] AUTO_ADDED_METADATA"
-Summary: 'Auto-added metadata for organs/D-Immunity/organs/audit_result.py'
+Summary: Audit result data structures for the D-Immunity organ.
 Tags:
-- auto-metadata
+- immunity
 ---
 """
 

@@ -15,22 +15,17 @@ from dataclasses import dataclass, field
 
 _log = logging.getLogger(__name__)
 
+# =============================================================================
+# Constants
+# =============================================================================
+# Default limits and configuration values
+# =============================================================================
 
-# =============================================================================
-# D-Gateway Rate Limiter
-# =============================================================================
-# Token bucket rate limiter for API gateway
-# =============================================================================
+#: Default per-minute request limit when no explicit config is provided.
+DEFAULT_REQUESTS_PER_MINUTE: int = 100
 
-"""
----
-Type: Infrastructure
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Prime'
-Summary: 'D-Gateway Token Bucket Rate Limiter'
----
-"""
+#: Bucket idle TTL before cleanup (seconds).
+BUCKET_IDLE_TTL_SECONDS: float = 3600.0
 
 
 @dataclass
@@ -64,7 +59,7 @@ class RateLimitConfig:
         elif self.requests_per_hour:
             return (self.requests_per_hour, "hour")
         else:
-            return (100, "minute")  # 默认限制
+            return (DEFAULT_REQUESTS_PER_MINUTE, "minute")  # default
 
 
 @dataclass
@@ -188,7 +183,7 @@ class RateLimiter:
             keys_to_delete = []
             for key, bucket in self._buckets.items():
                 # 如果超过 1 小时未使用，删除桶
-                if now - bucket.last_refill > 3600:
+                if now - bucket.last_refill > BUCKET_IDLE_TTL_SECONDS:
                     keys_to_delete.append(key)
 
             for key in keys_to_delete:

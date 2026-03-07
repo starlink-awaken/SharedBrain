@@ -1,3 +1,14 @@
+"""
+---
+Type: test
+Status: active
+Layer: D-Execution
+Summary: Unit tests for Symphony StateMachine transitions
+Owner: SharedBrain
+Version: 1.0.0
+Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
+---
+"""
 import logging
 
 from organs.D_Execution.organs.symphony.models import (

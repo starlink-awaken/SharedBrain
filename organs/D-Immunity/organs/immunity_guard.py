@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from nucleus.interfaces import ISecurity
+from immunity_exceptions import QuarantineFailedError, RBACViolationError, ThreatLevelExceededError
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -305,6 +306,10 @@ class ImmunityGuard(BaseMembrane, ISecurity):
 
         # 审计事件去重缓存：相同 (agent_id, event) 在 TTL 内不重复写 DB
         self._audit_cache: dict[str, float] = {}
+        # TTL expiry tracking: stores insertion timestamp for 5-min expiry and leak prevention
+        self._audit_cache_ts: dict[str, float] = {}
+        # Access counter for periodic cleanup (purge every 100th access)
+        self._audit_access_count: int = 0
 
         try:
             self.initialize()
@@ -718,12 +723,31 @@ class ImmunityGuard(BaseMembrane, ISecurity):
 
             Uses an in-memory TTL cache (``_audit_cache``) to avoid hammering
             the audit DB with identical events within a 5-second window.
+            Entries older than 5 minutes (300 s) are expired to prevent
+            unbounded memory growth; a periodic cleanup purges stale entries
+            (> 600 s) on every 100th access.
             """
             cache_key = f"{ag}:{ev}"
             now = time.time()
+
+            # Increment access counter; purge stale entries every 100 accesses
+            self._audit_access_count += 1
+            if self._audit_access_count % 100 == 0:
+                stale = [k for k, ts in list(self._audit_cache_ts.items()) if now - ts > 600]
+                for k in stale:
+                    self._audit_cache.pop(k, None)
+                    self._audit_cache_ts.pop(k, None)
+
+            # Check 5-minute TTL expiry: if entry is older than 300 s treat as miss
+            entry_ts = self._audit_cache_ts.get(cache_key)
+            if entry_ts is not None and now - entry_ts > 300:
+                self._audit_cache.pop(cache_key, None)
+                self._audit_cache_ts.pop(cache_key, None)
+
             if now - self._audit_cache.get(cache_key, 0.0) < ImmunityGuard._AUDIT_CACHE_TTL:
                 return  # 5 秒内同一事件已记录，跳过重复 DB 写入
             self._audit_cache[cache_key] = now
+            self._audit_cache_ts.setdefault(cache_key, now)  # only set on first insertion
             try:
                 self.log_threat(ag, ev, ar, threat_level=tl)
             except (sqlite3.Error, OSError, RuntimeError, AttributeError):
@@ -1220,15 +1244,11 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         # ── TL5: Fatal — quarantine + enter Safe Mode ─────────────────────────
         if threat_level >= 5:
             self.enter_safe_mode(reason=f"TL5 event: {event} by {agent_id}")
-            raise PermissionError(
-                f"[D-Immunity] TL5 KILL: {event} by {agent_id} — system entered Safe Mode."
-            )
+            raise ThreatLevelExceededError(threat_level, 4)
         # ── TL4: Critical — block operation, check escalation window ──────────
         elif threat_level >= 4:
             self._check_escalation()
-            raise PermissionError(
-                f"[D-Immunity] TL4 BLOCK: {event} by {agent_id} — operation denied."
-            )
+            raise ThreatLevelExceededError(threat_level, 3)
         # ── TL3: Warning — conditional intercept, check escalation window ─────
         elif threat_level >= 3:
             self._check_escalation()

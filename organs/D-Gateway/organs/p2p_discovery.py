@@ -18,21 +18,12 @@ import time
 from typing import Any
 
 _log = logging.getLogger(__name__)
+logger = logging.getLogger("bos.p2p_discovery")
 
 from .soul_handshake import SoulHandshake
 
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Architect'
-Layer: L3
-Constraint: '[!!] P2P_DISCOVERY'
-Summary: 'P2P 节点发现引擎 - 基于 UDP 广播'
----
-"""
-logger = logging.getLogger("bos.p2p_discovery")
+# Constants
+_NODE_EXPIRY_SECONDS: float = 10.0  # remove nodes not seen for this long
 
 
 class P2PDiscovery:
@@ -82,8 +73,8 @@ class P2PDiscovery:
 
         logger.info(f"🛑 [P2PDiscovery] Node {self.node_id} stopped.")
 
-    def _broadcast_loop(self):
-        """定期发送 UDP 广播"""
+    def _broadcast_loop(self):  # pragma: no cover
+        """Send periodic UDP broadcast announce packets."""
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
 
@@ -105,8 +96,8 @@ class P2PDiscovery:
 
         sock.close()
 
-    def _listen_loop(self):
-        """监听其他节点的广播"""
+    def _listen_loop(self):  # pragma: no cover
+        """Listen for broadcast announcements from peer nodes."""
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         # 允许多个实例绑定同一端口 (以便在同一台机器上测试)
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
@@ -189,7 +180,7 @@ class P2PDiscovery:
             # 清理超过 10 秒没有心跳的节点
             to_remove = []
             for node_id, info in self.discovered_nodes.items():
-                if now - info["last_seen"] > 10.0:
+                if now - info["last_seen"] > _NODE_EXPIRY_SECONDS:
                     to_remove.append(node_id)
                 else:
                     active[node_id] = info

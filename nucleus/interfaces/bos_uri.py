@@ -1,14 +1,12 @@
 """
 ---
-Type: Component
-Status: ACTIVE
+Type: interface
+Status: active
+Layer: nucleus/interfaces
+Summary: BOS URI model and parser for the bos://domain/resource/action scheme
+Owner: SharedBrain
 Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for bos_uri.py'
-Tags:
-- auto-metadata
+Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
 ---
 """
 

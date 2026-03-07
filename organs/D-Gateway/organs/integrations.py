@@ -16,6 +16,7 @@ from collections.abc import Callable
 from typing import Any
 
 _log = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
 
 
 # =============================================================================
@@ -24,24 +25,12 @@ _log = logging.getLogger(__name__)
 # GitHub Webhook and Slack Bot integrations
 # =============================================================================
 
-"""
----
-Type: Infrastructure
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Prime'
-Summary: 'D-Gateway External Service Integrations'
----
-"""
-
 try:
     import aiohttp
 
     AIOHTTP_AVAILABLE = True
-except ImportError:
+except ImportError:  # pragma: no cover
     AIOHTTP_AVAILABLE = False
-
-logger = logging.getLogger(__name__)
 
 
 # =============================================================================
