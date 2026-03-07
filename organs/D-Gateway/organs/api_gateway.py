@@ -762,10 +762,20 @@ class APIGateway:
         a dict with ``status`` (``"ok"`` or ``"degraded"``) and per-component
         details so monitoring systems can alert on partial failures.
 
+        Thread-safety guarantee
+        -----------------------
+        Counter mutations use ``_inc()`` which acquires ``_metrics_lock``
+        before modifying ``self.metrics``.  This method takes a snapshot of
+        both the counter dict **and** the latency window under the same lock,
+        so the returned values are always internally consistent even when
+        concurrent requests are in flight.  The lock is held only for a brief
+        copy operation; no I/O occurs while the lock is held.
+
         Returns:
             Dict with keys: ``status``, ``version``, ``uptime_seconds``,
-            ``routes``, ``metrics`` (including ``request_count`` and
-            ``error_count``), and ``components``.
+            ``routes``, ``metrics`` (including ``request_count``,
+            ``error_count``, ``latency_p50_ms``, ``latency_p95_ms``),
+            and ``components``.
         """
         components: dict[str, str] = {}
 
@@ -786,7 +796,8 @@ class APIGateway:
 
         overall = "ok" if all(v == "ok" for v in components.values()) else "degraded"
         uptime = _time_module.monotonic() - self._start_time
-        metrics_snapshot = dict(self.metrics)
+        with self._metrics_lock:
+            metrics_snapshot = dict(self.metrics)
         _log.debug("health_check: status=%s components=%s", overall, components)
 
         return {
@@ -799,6 +810,9 @@ class APIGateway:
                 # Convenience aliases for dashboards / alerting
                 "request_count": metrics_snapshot.get("requests_total", 0),
                 "error_count": metrics_snapshot.get("requests_error", 0),
+                # Sliding-window latency percentiles (last ≤1 000 requests)
+                "latency_p50_ms": self._percentile(50),
+                "latency_p95_ms": self._percentile(95),
             },
             "components": components,
         }

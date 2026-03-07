@@ -340,3 +340,100 @@ Set log level via standard Python `logging` configuration or the `LOG_LEVEL` env
 ---
 
 *Auto-generated from source: `organs/D-Gateway/organs/api_gateway.py` v1.0.0*
+
+---
+
+## Performance Tuning
+
+This section documents recommended settings for production deployments.
+
+### Worker Count
+
+Run the gateway behind a process supervisor (e.g. Gunicorn + `aiohttp.GunicornWebWorker`)
+and set the worker count with the formula:
+
+```
+workers = min(32, os_cpu_count + 4)
+```
+
+This follows the same heuristic used by Gunicorn's `--workers` default and keeps
+the process pool from over-subscribing the host CPU on containers with capped
+CPU shares.
+
+### SQLite WAL Mode (MCP Queue)
+
+The NKS-MCP bridge uses SQLite as a durable message queue.  The schema is
+created with **WAL (Write-Ahead Log)** mode enabled:
+
+```sql
+PRAGMA journal_mode = WAL;
+PRAGMA synchronous = NORMAL;
+```
+
+WAL mode allows one writer and multiple concurrent readers without blocking.
+This is critical when the gateway fan-outs tasks to multiple organ readers
+simultaneously.  Do **not** change `journal_mode` to `DELETE` in production —
+it reintroduces the reader/writer lock contention that WAL eliminates.
+
+### Rate Limiter Defaults
+
+The token-bucket rate limiter is configured per-route via `RateLimitConfig`:
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `max_requests` | 100 | Bucket capacity (burst ceiling) |
+| `window_seconds` | 60 | Refill window in seconds |
+| `refill_rate` | `max_requests / window_seconds` | Tokens added per second |
+
+For high-traffic public endpoints, tune `max_requests` upward in proportion
+to expected peak RPS.  For internal node-to-node routes (cluster key auth),
+rate limiting is typically disabled entirely.
+
+### Memory Footprint per Connection
+
+| Component | Per-connection overhead |
+|-----------|------------------------|
+| aiohttp request object | ~4 KB |
+| JWT validation cache entry | ~256 B |
+| Rate-limiter bucket | ~64 B |
+| Sliding latency window (1 000 samples) | ~8 KB (shared, not per-connection) |
+
+Total steady-state overhead per concurrent request is approximately **4–6 KB**.
+At 1 000 concurrent connections this amounts to roughly **5 MB** of working set,
+well within the default container memory limit of 512 MB.
+
+### Latency Percentiles
+
+`APIGateway.health_check()` exposes `latency_p50_ms` and `latency_p95_ms`
+computed from a sliding window of the **last 1 000 requests**.  Use these
+values to drive SLO alerting:
+
+- p50 > 50 ms → investigate upstream organ latency
+- p95 > 200 ms → scale worker count or add caching layer
+
+### Connection Pool (httpx)
+
+`CrossNodeRouter` uses `httpx.AsyncClient` with a default connection pool of
+100 keep-alive connections and a 30 s request timeout.  For clusters with >50
+peer nodes, increase the pool size:
+
+```python
+limits = httpx.Limits(max_connections=200, max_keepalive_connections=50)
+async with httpx.AsyncClient(timeout=30.0, limits=limits) as client:
+    ...
+```
+
+### Retry Policy
+
+`CrossNodeRouter.dispatch_to_remote` wraps outbound HTTP calls in
+`_retry_with_backoff(max_retries=3, base_delay=0.1)`.  Back-off schedule:
+
+| Attempt | Delay before retry |
+|---------|--------------------|
+| 1 → 2 | 100 ms |
+| 2 → 3 | 200 ms |
+| 3 (final) | raises exception |
+
+Only `ConnectionError` and `TimeoutError` are retried; HTTP 4xx/5xx responses
+from the remote node are **not** retried (they indicate application-level
+errors, not transient network failures).
