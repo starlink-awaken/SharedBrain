@@ -149,6 +149,6 @@ def test_devtools_dir_exists() -> None:
     assert DEVTOOLS_DIR.exists(), f"Expected devtools dir at {DEVTOOLS_DIR}"
 
 def test_devtools_dir_has_python_scripts() -> None:
-    """bin/devtools/ contains at least 10 Python scripts."""
-    scripts = list(DEVTOOLS_DIR.glob("*.py"))
+    """bin/devtools/ contains at least 10 Python scripts (recursive — scripts live in subdirs)."""
+    scripts = [p for p in DEVTOOLS_DIR.rglob("*.py") if p.name != "__init__.py"]
     assert len(scripts) >= 10, f"Expected ≥10 scripts in devtools, found {len(scripts)}"

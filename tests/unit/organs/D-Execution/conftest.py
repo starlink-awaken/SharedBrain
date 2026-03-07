@@ -1,0 +1,187 @@
+"""
+Conftest for D-Execution swarm unit tests.
+
+Injects lightweight stubs for nucleus.Z_Microkernel.gateways.base_membrane
+to break the circular import cycle that exists between base_membrane.py and
+nucleus/Z_Microkernel/organs/__init__.py before test modules are collected.
+"""
+from __future__ import annotations
+
+import sys
+import types
+import os
+from pathlib import Path
+
+# ---------------------------------------------------------------------------
+# Minimal BaseMembrane stub — avoids circular import cycle
+# ---------------------------------------------------------------------------
+
+class _BaseMembrane:
+    """
+    Lightweight stub for BaseMembrane used only in unit tests.
+    Provides the minimal interface that Hatcher, SporeRegistry, and
+    SwarmLifecycleManager rely on:  __init__(metadata_path), initialize(),
+    shutdown(), and call() dispatch.
+    """
+
+    def __init__(self, metadata_path: str = "unknown") -> None:
+        self.metadata_path = metadata_path
+        self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+
+    def initialize(self) -> None:  # noqa: D102
+        pass
+
+    def shutdown(self) -> None:  # noqa: D102
+        pass
+
+    def call(self, action: str, params: dict | None = None) -> dict:
+        handler = getattr(self, f"_handle_{action}", None)
+        if handler is None:
+            raise NotImplementedError(f"No handler for action '{action}'")
+        return handler(params or {})
+
+
+# ---------------------------------------------------------------------------
+# _ProjectPaths stub (used by base_membrane.py at import time)
+# ---------------------------------------------------------------------------
+
+class _ProjectPaths:
+    """Stub for nucleus.Z_Microkernel.organs.paths.ProjectPaths."""
+    _root: Path = Path(os.environ.get("BOS_ROOT", "."))
+
+    @classmethod
+    def get_root(cls) -> Path:
+        return cls._root
+
+    @classmethod
+    def get_db_path(cls, organ_name: str = "", db_name: str = "main.db") -> Path:
+        return cls._root / "data" / organ_name / db_name
+
+    @classmethod
+    def get_core_db_path(cls, db_name: str = "main.db") -> Path:
+        return cls._root / "data" / db_name
+
+    @classmethod
+    def get_log_path(cls, log_type: str = "", log_name: str = "out.log") -> Path:
+        return cls._root / "logs" / log_type / log_name
+
+    @classmethod
+    def get_config_path(cls, config_name: str = "", env: str | None = None) -> Path:
+        return cls._root / "config" / config_name
+
+    @classmethod
+    def get_pid_path(cls, process_name: str = "") -> Path:
+        return cls._root / "run" / f"{process_name}.pid"
+
+    @classmethod
+    def get_lock_path(cls, lock_name: str = "") -> Path:
+        return cls._root / "run" / f"{lock_name}.lock"
+
+    @classmethod
+    def get_tmp_path(cls, tmp_name: str = "") -> Path:
+        return cls._root / "tmp" / tmp_name
+
+
+# ---------------------------------------------------------------------------
+# IOrgan stub (needed by nucleus.interfaces)
+# ---------------------------------------------------------------------------
+
+class _IOrgan:
+    """Minimal IOrgan abstract base stub."""
+
+
+# ---------------------------------------------------------------------------
+# Inject stubs into sys.modules BEFORE any test module imports the organs
+# ---------------------------------------------------------------------------
+
+def _inject_stubs() -> None:
+    """
+    Pre-register stub modules to break the circular import:
+
+        base_membrane.py  →  nucleus.Z_Microkernel.organs.paths
+            ↑                         ↓
+        nucleus.Z_Microkernel.organs.__init__  (imports BaseMembrane)
+
+    By registering `nucleus.Z_Microkernel.gateways.base_membrane` in
+    sys.modules with our stub BEFORE the real module executes, any
+    subsequent ``from nucleus.Z_Microkernel.gateways.base_membrane import
+    BaseMembrane`` will pull from our stub and skip the circular chain.
+    """
+
+    _PROJECT_ROOT = Path(__file__).parents[4]  # tests/unit/organs/D-Execution → project root
+
+    # ── 1. nucleus.Z_Microkernel (top-level namespace) ─────────────────────
+    if "nucleus.Z_Microkernel" not in sys.modules:
+        pkg = types.ModuleType("nucleus.Z_Microkernel")
+        pkg.__path__ = [str(_PROJECT_ROOT / "nucleus" / "Z_Microkernel")]
+        pkg.__package__ = "nucleus.Z_Microkernel"
+        sys.modules["nucleus.Z_Microkernel"] = pkg
+
+    # ── 2. nucleus.Z_Microkernel.gateways namespace ─────────────────────────
+    if "nucleus.Z_Microkernel.gateways" not in sys.modules:
+        gw = types.ModuleType("nucleus.Z_Microkernel.gateways")
+        gw.__path__ = [str(_PROJECT_ROOT / "nucleus" / "Z_Microkernel" / "gateways")]
+        gw.__package__ = "nucleus.Z_Microkernel.gateways"
+        gw.BaseMembrane = _BaseMembrane
+        sys.modules["nucleus.Z_Microkernel.gateways"] = gw
+
+    # ── 3. nucleus.Z_Microkernel.gateways.base_membrane ────────────────────
+    if "nucleus.Z_Microkernel.gateways.base_membrane" not in sys.modules:
+        bm = types.ModuleType("nucleus.Z_Microkernel.gateways.base_membrane")
+        bm.BaseMembrane = _BaseMembrane
+        sys.modules["nucleus.Z_Microkernel.gateways.base_membrane"] = bm
+
+    # ── 4. nucleus.Z_Microkernel.organs namespace ────────────────────────────
+    if "nucleus.Z_Microkernel.organs" not in sys.modules:
+        organs = types.ModuleType("nucleus.Z_Microkernel.organs")
+        organs.__path__ = [str(_PROJECT_ROOT / "nucleus" / "Z_Microkernel" / "organs")]
+        organs.__package__ = "nucleus.Z_Microkernel.organs"
+        organs.BaseMembrane = _BaseMembrane
+        sys.modules["nucleus.Z_Microkernel.organs"] = organs
+
+    # ── 5. nucleus.Z_Microkernel.organs.paths ───────────────────────────────
+    if "nucleus.Z_Microkernel.organs.paths" not in sys.modules:
+        paths_mod = types.ModuleType("nucleus.Z_Microkernel.organs.paths")
+        paths_mod.ProjectPaths = _ProjectPaths
+        sys.modules["nucleus.Z_Microkernel.organs.paths"] = paths_mod
+
+    # ── 6. nucleus.interfaces — must be a real package (nucleus/interfaces/ exists) ─
+    # We do NOT stub this one; the real package is at nucleus/interfaces/
+    # and the swarm.py module there provides WorkerHandle, WorkerState, etc.
+    # Just ensure nucleus.interfaces has __path__ so submodule imports work.
+    if "nucleus.interfaces" not in sys.modules:
+        ni = types.ModuleType("nucleus.interfaces")
+        ni.__path__ = [str(_PROJECT_ROOT / "nucleus" / "interfaces")]
+        ni.__package__ = "nucleus.interfaces"
+        ni.IOrgan = _IOrgan
+        sys.modules["nucleus.interfaces"] = ni
+
+    # ── 7. Optional organs the managers try to lazy-import ──────────────────
+    # SynapseRegistry — expose get_synapse_registry so other test suites
+    # (e.g. D-Immunity) don't fail when this stub bleeds into their collection.
+    if "nucleus.Z_Microkernel.organs.synapse_registry" not in sys.modules:
+        sr_stub = types.ModuleType("nucleus.Z_Microkernel.organs.synapse_registry")
+        sr_stub.get_synapse_registry = lambda: None  # type: ignore[attr-defined]
+        sr_stub.SynapseRegistry = None  # type: ignore[attr-defined]
+        sr_stub.SynapseRecord = None  # type: ignore[attr-defined]
+        sr_stub.SynapseStatus = None  # type: ignore[attr-defined]
+        sys.modules["nucleus.Z_Microkernel.organs.synapse_registry"] = sr_stub
+
+    if "nucleus.Z_Microkernel.organs.metabolic_watchdog" not in sys.modules:
+        # Import the real module so D-Immunity tests still work correctly.
+        # Swarm managers use try/except for this optional dep, so they tolerate
+        # the real module even if MetabolicWatchdog isn't fully initialised.
+        try:
+            import importlib
+            importlib.import_module("nucleus.Z_Microkernel.organs.metabolic_watchdog")
+        except Exception:
+            mw_stub = types.ModuleType("nucleus.Z_Microkernel.organs.metabolic_watchdog")
+            sys.modules["nucleus.Z_Microkernel.organs.metabolic_watchdog"] = mw_stub
+
+    # ── 8. Ensure project root is on sys.path ────────────────────────────────
+    root_str = str(_PROJECT_ROOT)
+    if root_str not in sys.path:
+        sys.path.insert(0, root_str)
+
+
+_inject_stubs()

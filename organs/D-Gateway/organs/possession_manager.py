@@ -1,0 +1,312 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: organs/D-Gateway/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Possession Manager ≡ Module
+# 内涵 ≝ {PossessionManager, PossessionSession, PossessionError}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, PossessionManager)}
+# 功能 ⊢ {Enter_Possession, Exit_Possession, Evict_Possession, Heartbeat}
+# =============================================================================
+
+"""
+---
+Type: organ
+Status: active
+Layer: D-Gateway
+Summary: Thread-safe agent possession lifecycle manager for B-OS role sessions.
+Owner: SharedBrain
+Version: 1.0.0
+Authority: organs/D-Gateway/AGENTS.md
+---
+
+Possession Lifecycle
+--------------------
+Each node enforces a single-possession invariant: at most one
+``PossessionSession`` may be POSSESSED at any time.
+
+State Machine::
+
+    IDLE  ──enter_possession()──►  POSSESSED
+                                       │
+                             ┌─────────┴──────────┐
+                    exit_possession()    evict_possession()
+                             │                    │
+                             ▼                    ▼
+                            IDLE              EVICTED
+
+TTL Expiry (passive)::
+
+    POSSESSED ──[TTL exceeded, next method call]──► EXPIRED
+
+Environment Variables
+---------------------
+On ``enter_possession``:
+    BOS_ROLE_ID      — role identifier string
+    BOS_ROLE_CONTEXT — JSON-serialised role_context() dict
+
+On ``exit_possession`` / ``evict_possession``:
+    Both variables are removed from ``os.environ``.
+
+Thread Safety
+-------------
+All public methods acquire ``_lock`` (``threading.RLock``) before
+reading or mutating internal state.  The RLock allows re-entrant
+acquisition from the same thread without deadlock.
+"""
+
+import json
+import logging
+import os
+import threading
+import time
+import uuid
+from typing import Any
+
+from nucleus.interfaces.possession import (
+    IPossessionManager,
+    PossessionSession,
+    PossessionState,
+)
+
+__all__ = [
+    "PossessionManager",
+    "PossessionError",
+    "PossessionSession",  # re-exported for test convenience
+]
+
+_log = logging.getLogger(__name__)
+
+
+# ---------------------------------------------------------------------------
+# Custom exception
+# ---------------------------------------------------------------------------
+
+class PossessionError(Exception):
+    """Raised for invalid possession lifecycle operations.
+
+    Examples
+    --------
+    * Attempting to enter possession while a session is already active
+      (double-possession guard).
+    * Calling ``exit_possession`` / ``evict_possession`` / ``heartbeat``
+      with a ``session_id`` that does not match the current session.
+    * Passing ``soul_data`` that is missing the required ``"identity"`` key.
+    """
+
+
+# ---------------------------------------------------------------------------
+# Manager implementation
+# ---------------------------------------------------------------------------
+
+class PossessionManager(IPossessionManager):
+    """Concrete, thread-safe implementation of :class:`IPossessionManager`.
+
+    Enforces the single-possession invariant, manages environment variables
+    for role context injection, and passively expires sessions that exceed
+    their TTL.
+
+    Usage::
+
+        pm = PossessionManager()
+        session = pm.enter_possession(soul_data)
+        # … work under possession …
+        pm.exit_possession(session.session_id)
+    """
+
+    def __init__(self) -> None:
+        self._lock: threading.RLock = threading.RLock()
+        self._session: PossessionSession | None = None
+
+    # ------------------------------------------------------------------
+    # Internal helpers
+    # ------------------------------------------------------------------
+
+    def _check_and_expire(self) -> None:
+        """Auto-expire the current session if its TTL has been exceeded.
+
+        Must be called while holding ``_lock``.
+        """
+        if self._session is not None and self._session.is_expired:
+            _log.warning(
+                "PossessionManager: session %s exceeded TTL (%.1f s) — auto-expiring.",
+                self._session.session_id,
+                self._session.ttl_seconds,
+            )
+            self._session.state = PossessionState.EXPIRED
+            self._clear_env()
+            self._session = None
+
+    @staticmethod
+    def _set_env(session: PossessionSession) -> None:
+        """Inject role context into the process environment."""
+        os.environ["BOS_ROLE_ID"] = session.role_id
+        os.environ["BOS_ROLE_CONTEXT"] = json.dumps(session.role_context())
+
+    @staticmethod
+    def _clear_env() -> None:
+        """Remove B-OS role context variables from the process environment."""
+        os.environ.pop("BOS_ROLE_ID", None)
+        os.environ.pop("BOS_ROLE_CONTEXT", None)
+
+    # ------------------------------------------------------------------
+    # IPossessionManager implementation
+    # ------------------------------------------------------------------
+
+    def enter_possession(self, soul_data: dict[str, Any]) -> PossessionSession:
+        """Begin a new possession session.
+
+        Args:
+            soul_data: Validated soul payload.  Must be a ``dict`` containing
+                an ``"identity"`` key.
+
+        Returns:
+            A :class:`PossessionSession` in ``POSSESSED`` state.
+
+        Raises:
+            PossessionError: If ``soul_data`` is invalid, or a session is
+                already active (double-possession blocked).
+        """
+        # --- validation (before lock to keep the critical section short) ---
+        if not isinstance(soul_data, dict):
+            raise PossessionError(
+                f"soul_data must be a dict, got {type(soul_data).__name__!r}"
+            )
+        if "identity" not in soul_data:
+            raise PossessionError(
+                "soul_data is missing required 'identity' key"
+            )
+
+        with self._lock:
+            self._check_and_expire()
+            if self._session is not None:
+                raise PossessionError(
+                    f"Double-possession blocked: session {self._session.session_id!r} "
+                    "is already active.  Call exit_possession() first."
+                )
+
+            role_id: str = soul_data.get("identity", {}).get("role_id", "unknown")
+            session_id: str = str(uuid.uuid4())
+            session = PossessionSession(
+                session_id=session_id,
+                role_id=role_id,
+                soul_data=soul_data,
+                state=PossessionState.POSSESSED,
+                started_at=time.time(),
+                last_heartbeat=time.time(),
+            )
+            self._session = session
+            self._set_env(session)
+
+            _log.info(
+                "PossessionManager: entered possession — session=%s role=%s",
+                session_id,
+                role_id,
+            )
+            return session
+
+    def exit_possession(self, session_id: str) -> None:
+        """Gracefully terminate the active possession session.
+
+        Transitions state to IDLE (manager holds no active session) and
+        removes role context environment variables.
+
+        Args:
+            session_id: Must match the ID of the currently active session.
+
+        Raises:
+            PossessionError: If *session_id* does not match.
+        """
+        with self._lock:
+            self._check_and_expire()
+            if self._session is None or self._session.session_id != session_id:
+                raise PossessionError(
+                    f"exit_possession: no active session matching id={session_id!r}"
+                )
+
+            _log.info(
+                "PossessionManager: exiting possession — session=%s role=%s",
+                self._session.session_id,
+                self._session.role_id,
+            )
+            self._session.state = PossessionState.IDLE
+            self._session = None
+            self._clear_env()
+
+    def evict_possession(self, session_id: str, reason: str) -> None:
+        """Force-terminate a possession session regardless of its state.
+
+        The session's state is set to ``EVICTED`` and both environment
+        variables are cleared.  Unlike :meth:`exit_possession`, eviction
+        always records *reason* in the log.
+
+        Args:
+            session_id: The session to evict.
+            reason:     Reason string recorded in the audit log.
+
+        Raises:
+            PossessionError: If *session_id* does not match any known session.
+        """
+        with self._lock:
+            # Do NOT call _check_and_expire here — we want to evict even
+            # sessions that happen to be expired but are still referenced.
+            if self._session is None or self._session.session_id != session_id:
+                raise PossessionError(
+                    f"evict_possession: no session matching id={session_id!r} — reason={reason!r}"
+                )
+
+            _log.warning(
+                "PossessionManager: EVICTING session=%s role=%s reason=%r",
+                self._session.session_id,
+                self._session.role_id,
+                reason,
+            )
+            self._session.state = PossessionState.EVICTED
+            self._session = None
+            self._clear_env()
+
+    def get_current_session(self) -> PossessionSession | None:
+        """Return the currently active session, or ``None``.
+
+        If the session has exceeded its TTL it is auto-expired and ``None``
+        is returned.
+        """
+        with self._lock:
+            self._check_and_expire()
+            return self._session
+
+    def heartbeat(self, session_id: str) -> None:
+        """Refresh the ``last_heartbeat`` for the active session.
+
+        Args:
+            session_id: Must match the currently active session.
+
+        Raises:
+            PossessionError: If *session_id* does not match.
+        """
+        with self._lock:
+            self._check_and_expire()
+            if self._session is None or self._session.session_id != session_id:
+                raise PossessionError(
+                    f"heartbeat: no active session matching id={session_id!r}"
+                )
+            self._session.last_heartbeat = time.time()
+            _log.debug(
+                "PossessionManager: heartbeat — session=%s ts=%.3f",
+                session_id,
+                self._session.last_heartbeat,
+            )
+
+    def is_possessed(self) -> bool:
+        """Return ``True`` if a non-expired active session exists."""
+        with self._lock:
+            self._check_and_expire()
+            return self._session is not None and self._session.is_active

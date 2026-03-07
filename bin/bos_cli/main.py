@@ -137,27 +137,115 @@ def handle_possess(args):
         print_error("Soul file missing required 'identity' key.")
         sys.exit(EXIT_USAGE)
 
+    # --- Local in-process possession (always runs, even without daemon) ---
+    try:
+        from organs.D_Gateway.organs.possession_manager import (
+            PossessionError,
+            PossessionManager,
+        )
+
+        pm = PossessionManager()
+        local_session = pm.enter_possession(soul_data)
+        role_ctx = local_session.role_context()
+        caps = role_ctx.get("capabilities", [])
+        constraints = role_ctx.get("constraints", [])
+        print_info(
+            f"🧠 Role context: {len(caps)} capability(-ies), {len(constraints)} constraint(s)"
+        )
+    except PossessionError as e:
+        print_error(f"Local possession failed: {e}")
+        sys.exit(EXIT_ERROR)
+    except ImportError:
+        # PossessionManager not available; degrade gracefully
+        local_session = None
+        print_warning("PossessionManager unavailable — running in stub mode.")
+
+    # --- Remote pathway: notify daemon (best-effort) ---
+    session_id: str | None = local_session.session_id if local_session else None
+    role_id: str = soul_data.get("identity", {}).get("role_id", "unknown")
+
     try:
         result = make_request("/bos/session/create", method="POST", payload={"soul_data": soul_data})
         if result.get("status") == "success":
-            session_id = result.get("session_id")
-            role_id = soul_data.get("identity", {}).get("role_id", "unknown")
-
-            # 保存本地会话上下文
-            with open(SESSION_FILE, "w") as f:
-                json.dump({"session_id": session_id, "role_id": role_id}, f)
-
-            print_success(f"🎭 [Possession] 成功附身角色: {role_id}")
-            print_info(f"🔑 会话 ID: {session_id}")
-        else:
-            print_error(f"Daemon 错误: {result.get('message')}")
-            sys.exit(EXIT_ERROR)
-    except DaemonConnectionError as e:
-        print_error(str(e))
-        sys.exit(EXIT_ERROR)
+            # Prefer the daemon-assigned session_id for the SESSION_FILE so that
+            # remote components share the same ID.
+            session_id = result.get("session_id", session_id)
+    except DaemonConnectionError:
+        print_warning("Daemon unreachable — using local session ID only.")
     except Exception as e:
-        print_error(f"操作失败: {e}")
+        print_warning(f"Daemon call failed (non-fatal): {e}")
+
+    if session_id is None:
+        print_error("Could not obtain a session ID (daemon + local both failed).")
         sys.exit(EXIT_ERROR)
+
+    # 保存本地会话上下文
+    with open(SESSION_FILE, "w") as f:
+        json.dump({"session_id": session_id, "role_id": role_id}, f)
+
+    print_success(f"🎭 [Possession] 成功附身角色: {role_id}")
+    print_info(f"🔑 会话 ID: {session_id}")
+
+
+def handle_unpossess(args):
+    """退出当前角色附身会话。"""
+    if not os.path.isfile(SESSION_FILE):
+        print_error("No active possession session found.")
+        print_info("Use 'bos possess <soul.yaml>' to start a session.")
+        sys.exit(EXIT_USAGE)
+
+    try:
+        with open(SESSION_FILE) as f:
+            session_data = json.load(f)
+    except Exception as e:
+        print_error(f"Failed to read session file: {e}")
+        sys.exit(EXIT_ERROR)
+
+    session_id = session_data.get("session_id")
+    role_id = session_data.get("role_id", "unknown")
+
+    if not session_id:
+        print_error("Session file is corrupt — no session_id found.")
+        sys.exit(EXIT_ERROR)
+
+    # --- Local exit ---
+    try:
+        from organs.D_Gateway.organs.possession_manager import (
+            PossessionError,
+            PossessionManager,
+        )
+
+        pm = PossessionManager()
+        # Re-enter the same session so exit_possession works correctly.
+        # (The manager is stateless across CLI invocations; we use the
+        #  session_id from the file to provide a proper lifecycle record.)
+        pm._session = None  # ensure clean state
+        # Synthesise a minimal PossessionSession for exit bookkeeping
+        from nucleus.interfaces.possession import PossessionSession, PossessionState
+        import time as _time
+
+        pm._session = PossessionSession(
+            session_id=session_id,
+            role_id=role_id,
+            soul_data={"identity": {"role_id": role_id}},
+            state=PossessionState.POSSESSED,
+            started_at=_time.time(),
+            last_heartbeat=_time.time(),
+        )
+        pm.exit_possession(session_id)
+        print_success(f"🎭 [Unpossess] 已退出角色: {role_id}")
+    except PossessionError as e:
+        print_error(f"Local unpossess failed: {e}")
+    except ImportError:
+        print_warning("PossessionManager unavailable — clearing session file only.")
+
+    # Remove session file regardless of whether local exit succeeded
+    try:
+        os.remove(SESSION_FILE)
+    except FileNotFoundError:
+        pass
+
+    print_info(f"🔑 Session {session_id} cleared.")
 
 def handle_call(args):
     payload = {}
@@ -491,6 +579,7 @@ def main():
             "  bos status\n"
             "  bos health\n"
             "  bos possess roles/my_soul.yaml\n"
+            "  bos unpossess\n"
             "  bos call bos://economy/ledger/balance\n"
             "  bos swarm radar\n"
             "  bos task submit --intent 'summarise docs'\n"
@@ -513,6 +602,9 @@ def main():
     # possess
     possess_parser = subparsers.add_parser("possess", help="Possess a role by loading a soul file")
     possess_parser.add_argument("soul_path", help="Path to the soul.yaml file")
+
+    # unpossess
+    subparsers.add_parser("unpossess", help="Exit the current possession session and clear role context")
 
     # call
     call_parser = subparsers.add_parser("call", help="Make a direct call to a BOS URI")
@@ -560,6 +652,8 @@ def main():
         handle_health(args)
     elif args.command == "possess":
         handle_possess(args)
+    elif args.command == "unpossess":
+        handle_unpossess(args)
     elif args.command == "call":
         handle_call(args)
     elif args.command == "task":
