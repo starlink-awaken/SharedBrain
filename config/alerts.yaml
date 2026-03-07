@@ -1,0 +1,34 @@
+# SharedBrain B-OS Alert Rules
+# Evaluated every 60 seconds by AlertManager
+# Format: condition is a simple comparison expression evaluated against a metrics dict.
+
+alerts:
+  - name: eu_balance_low
+    condition: "eu_balance < 100"
+    severity: warning
+    message: "EU balance critically low: {eu_balance} EU remaining"
+    cooldown_seconds: 300
+
+  - name: eu_balance_critical
+    condition: "eu_balance < 20"
+    severity: critical
+    message: "EU balance CRITICAL: {eu_balance} EU — system may halt soon"
+    cooldown_seconds: 600
+
+  - name: worker_crash
+    condition: "worker_error_rate > 0.5"
+    severity: critical
+    message: "Worker crash rate elevated: {worker_error_rate:.1%} of workers failing"
+    cooldown_seconds: 120
+
+  - name: high_latency
+    condition: "p99_latency_ms > 2000"
+    severity: warning
+    message: "API P99 latency high: {p99_latency_ms:.0f}ms (threshold: 2000ms)"
+    cooldown_seconds: 300
+
+  - name: daemon_offline
+    condition: "daemon_healthy == 0"
+    severity: critical
+    message: "B-OS Daemon is offline"
+    cooldown_seconds: 60

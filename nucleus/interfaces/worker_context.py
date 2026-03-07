@@ -25,11 +25,11 @@ from __future__ import annotations
 # 0. 形式化摘要 ≝
 # =============================================================================
 # WorkerContext ≡ Module
-# 内涵 ≝ {WorkerContext, read_worker_context, write_worker_context}
+# 内涵 ≝ {WorkerContext, read_worker_context, write_worker_context,
+#          WorkerExecutionBounds, MaxIterationsExceeded, enforce_bounds}
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, WorkerContext)}
-# 功能 ⊢ {Read_Context, Write_Context, Validate_Context}
+# 功能 ⊢ {Read_Context, Write_Context, Validate_Context, Enforce_Bounds}
 # =============================================================================
-
 import json
 import os
 from dataclasses import asdict, dataclass, field
@@ -169,7 +169,7 @@ class WorkerIdentity:
     context_file: str = ""
 
     @classmethod
-    def from_env(cls) -> "WorkerIdentity":
+    def from_env(cls) -> WorkerIdentity:
         """Construct a :class:`WorkerIdentity` from the current process environment.
 
         Reads the standard BOS env vars injected by :meth:`Hatcher._inject_identity`.
@@ -190,4 +190,49 @@ class WorkerIdentity:
             soul_path=os.environ.get("BOS_SOUL_PATH", ""),
             mcp_endpoint=os.environ.get("BOS_MCP_ENDPOINT", ""),
             context_file=os.environ.get("BOS_CONTEXT_FILE", ""),
+        )
+
+
+# ---------------------------------------------------------------------------
+# ADR-015: Worker Execution Safety Bounds
+# ---------------------------------------------------------------------------
+
+
+class MaxIterationsExceeded(RuntimeError):
+    """Raised when a worker exceeds its configured iteration ceiling (ADR-015)."""
+
+
+@dataclass
+class WorkerExecutionBounds:
+    """Safety bounds for worker execution loops.
+
+    Enforces ADR-015: every worker must declare an iteration ceiling and
+    activate a mandatory fallback if that ceiling is exceeded (US-29).
+
+    Attributes:
+        max_iterations:     Maximum number of execution iterations allowed.
+                            Defaults to 15 per ADR-015.
+        worker_timeout_sec: Wall-clock timeout in seconds for the full run.
+        fallback_on_exceed: When *True* (default) the runtime must trigger a
+                            safe fallback rather than crashing on excess.
+    """
+
+    max_iterations: int = 15  # ADR-015 default
+    worker_timeout_sec: int = 300
+    fallback_on_exceed: bool = True  # US-29: mandatory fallback
+
+
+def enforce_bounds(iteration: int, bounds: WorkerExecutionBounds) -> None:
+    """Raise :class:`MaxIterationsExceeded` if *iteration* exceeds the limit.
+
+    Args:
+        iteration: Current (1-based) iteration counter.
+        bounds:    :class:`WorkerExecutionBounds` to check against.
+
+    Raises:
+        MaxIterationsExceeded: When ``iteration > bounds.max_iterations``.
+    """
+    if iteration > bounds.max_iterations:
+        raise MaxIterationsExceeded(
+            f"Worker exceeded maximum iterations: {iteration} > {bounds.max_iterations}"
         )

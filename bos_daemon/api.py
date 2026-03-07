@@ -44,9 +44,11 @@ from pathlib import Path
 from typing import Any
 
 import psutil
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
+
+from bos_daemon.metrics import get_metrics_collector
 
 # ---------------------------------------------------------------------------
 # Ensure the repository root is on sys.path so nucleus sub-packages resolve
@@ -160,6 +162,33 @@ async def _lifespan(application: FastAPI):  # noqa: ARG001
 # ---------------------------------------------------------------------------
 
 app = FastAPI(title="SharedBrain B-OS Daemon", lifespan=_lifespan)
+
+# ---------------------------------------------------------------------------
+# Prometheus metrics middleware
+# ---------------------------------------------------------------------------
+
+@app.middleware("http")
+async def _metrics_middleware(request: Request, call_next):  # type: ignore[no-untyped-def]
+    """Track per-route request counts and latency in the MetricsCollector."""
+    collector = get_metrics_collector()
+    start = time.perf_counter()
+    response = await call_next(request)
+    duration = time.perf_counter() - start
+
+    method = request.method
+    path = request.url.path
+    status_code = str(response.status_code)
+
+    collector.inc(
+        "bos_http_requests_total",
+        labels={"method": method, "path": path, "status_code": status_code},
+    )
+    collector.observe(
+        "bos_http_request_duration_seconds",
+        duration,
+        labels={"method": method, "path": path},
+    )
+    return response
 
 # ---------------------------------------------------------------------------
 # Request / response models
@@ -312,9 +341,30 @@ async def health_simple() -> dict[str, str]:
 
 @app.get("/metrics", response_class=PlainTextResponse)
 async def metrics_endpoint() -> str:
-    """Prometheus 指标端点（M3 实现，当前返回占位）。"""
-    # TODO M3: 实现完整 Prometheus 指标
-    return "# B-OS Metrics (M3 placeholder)\n"
+    """Prometheus metrics endpoint (M3/WS-H — full implementation)."""
+    collector = get_metrics_collector()
+
+    # --- Update daemon-level gauges before rendering ---
+    uptime = time.monotonic() - _STARTUP_TIME
+    collector.set("bos_daemon_uptime_seconds", uptime)
+
+    # Workers from Discovery
+    workers_info = _check_workers()
+    active = workers_info.get("active_count", 0)
+    collector.set("bos_workers_active", float(active))
+
+    # EU balance — read from environment or default sentinel
+    try:
+        eu_balance = float(os.environ.get("BOS_EU_BALANCE", "0"))
+    except ValueError:
+        eu_balance = 0.0
+    collector.set("bos_eu_balance", eu_balance)
+
+    text = collector.render_prometheus()
+    return PlainTextResponse(
+        text,
+        media_type="text/plain; version=0.0.4; charset=utf-8",
+    )
 
 
 # ---------------------------------------------------------------------------

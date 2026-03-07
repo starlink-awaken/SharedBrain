@@ -32,6 +32,7 @@ import yaml
 from .api_client import DaemonConnectionError, bos_call, make_request
 
 # Local imports
+from .ask import handle_ask, register_ask_parser
 from .migrate import handle_migrate, register_migrate_parser
 from .ui import console, create_table, print_error, print_info, print_success, print_warning
 
@@ -771,81 +772,264 @@ def handle_memory_query(args):
         print_error(str(e))
 
 
-def handle_dashboard(args):
+def handle_dashboard(args):  # noqa: C901
+    """Launch 4-panel Rich TUI dashboard (2 fps, q/Ctrl-C to exit)."""
     try:
         import datetime
         import time
 
-        from rich.align import Align
         from rich.layout import Layout
         from rich.live import Live
         from rich.panel import Panel
-
-        def generate_dashboard() -> Layout:
-            layout = Layout()
-            layout.split(
-                Layout(name="header", size=3),
-                Layout(name="main")
-            )
-            layout["main"].split_row(
-                Layout(name="left", ratio=1),
-                Layout(name="right", ratio=2)
-            )
-
-            # Fetch data safely
-            try:
-                status_data = make_request("/status")
-            except Exception:
-                status_data = {"microkernel": {"status": "OFFLINE"}}
-
-            try:
-                radar_data = bos_call("bos://execution/swarm/radar").get("data", [])
-            except Exception:
-                radar_data = []
-
-            # Header
-            sys_status = status_data.get("microkernel", {}).get("status", "UNKNOWN")
-            header_color = "bold green" if sys_status == "ACTIVE" else "bold red"
-            header = Panel(Align.center(f"[{header_color}]SharedBrain B-OS Holographic Dashboard[/] | System: {sys_status} | Time: {datetime.datetime.now().strftime('%H:%M:%S')}"))
-            layout["header"].update(header)
-
-            # Left: Components
-            comps = status_data.get("components", {})
-            comp_lines = []
-            for k, v in comps.items():
-                s = v.get("status", "UNKNOWN")
-                c = "green" if s == "ACTIVE" else "yellow"
-                comp_lines.append(f"[{c}]●[/] {k}: {s}")
-            layout["left"].update(Panel("\n".join(comp_lines), title="[cyan]Subsystems"))
-
-            # Right: Swarm
-            swarm_lines = []
-            if not radar_data:
-                swarm_lines.append("[dim]No active workers...[/]")
-            for w in radar_data:
-                state = w.get("state", "UNKNOWN")
-                budget = w.get("eu_budget", 0)
-                consumed = w.get("eu_consumed", 0)
-                pct = (consumed / budget * 100) if budget > 0 else 0
-                bar_len = 20
-                filled = int(bar_len * pct / 100)
-                bar = "[blue]" + "█" * filled + "[/]" + "[dim]" + "░" * (bar_len - filled) + "[/]"
-                swarm_lines.append(f"🤖 {w.get('worker_id')} [{state}]")
-                swarm_lines.append(f"   EU: {bar} {consumed:.1f}/{budget:.1f}")
-
-            layout["right"].update(Panel("\n".join(swarm_lines), title="[magenta]Swarm Radar"))
-
-            return layout
-
-        with Live(generate_dashboard(), refresh_per_second=1, screen=True) as live:
-            while True:
-                time.sleep(1)
-                live.update(generate_dashboard())
-
-    except KeyboardInterrupt:
-        pass
+        from rich.table import Table
+        from rich.text import Text
     except ImportError:
-        print_error("Rich library is required for the dashboard. Run: pip install rich")
+        print_error("Rich library required: pip install rich")
+        return
+
+    # Load version once
+    _version = "unknown"
+    try:
+        import pathlib
+        _vpath = pathlib.Path(__file__).parents[2] / "version.json"
+        with _vpath.open() as _f:
+            _version = json.load(_f).get("version", "unknown")
+    except Exception:
+        pass
+
+    # EU balance history for sparkline (ring-buffer, 60 samples)
+    _eu_history: list[float] = []
+
+    # Lazy-import the visualizer (graceful if organ not on path)
+    try:
+        import sys as _sys
+        import pathlib as _pl
+        _organ_root = str(_pl.Path(__file__).parents[2])
+        if _organ_root not in _sys.path:
+            _sys.path.insert(0, _organ_root)
+        from organs.D_Economy.organs.eu_visualizer import EUVisualizer as _EUViz  # type: ignore[import]
+        _viz = _EUViz()
+    except Exception:
+        _viz = None  # type: ignore[assignment]
+
+    # ------------------------------------------------------------------
+    # Panel builders
+    # ------------------------------------------------------------------
+
+    def _panel_vitals(status_data: dict) -> Panel:
+        mk = status_data.get("microkernel", {})
+        sys_status = mk.get("status", "OFFLINE")
+        comps = status_data.get("components", {})
+
+        daemon_ok = sys_status not in ("OFFLINE", "UNKNOWN")
+        daemon_color = "green" if daemon_ok else "red"
+        daemon_dot = "●" if daemon_ok else "○"
+
+        lines: list[str] = [
+            f"[{daemon_color}]{daemon_dot}[/] Daemon:  [{daemon_color}]{sys_status}[/{daemon_color}]",
+        ]
+
+        for name, info in comps.items():
+            s = info.get("status", "UNKNOWN") if isinstance(info, dict) else str(info)
+            c = "green" if s in ("ACTIVE", "healthy", "ok") else "yellow"
+            lines.append(f"[{c}]●[/] {name[:12]:<12} [{c}]{s}[/{c}]")
+
+        uptime = status_data.get("uptime_seconds")
+        if uptime is not None:
+            hrs, rem = divmod(int(uptime), 3600)
+            mins = rem // 60
+            lines.append("")
+            lines.append(f"[dim]Uptime: {hrs}h {mins:02d}m[/]")
+
+        return Panel(
+            "\n".join(lines),
+            title="[bold cyan]SYSTEM VITALS[/]",
+            border_style="cyan",
+        )
+
+    def _panel_workers(radar_data: list) -> Panel:
+        if not radar_data:
+            return Panel(
+                "[dim]Workers: N/A (daemon offline)[/]",
+                title="[bold magenta]ACTIVE WORKERS[/]",
+                border_style="magenta",
+            )
+
+        tbl = Table.grid(padding=(0, 1))
+        tbl.add_column(width=12)  # id
+        tbl.add_column(width=10)  # role
+        tbl.add_column(width=12)  # bar
+        tbl.add_column(width=5)   # pct
+
+        for w in radar_data[:8]:  # cap at 8 rows
+            wid = str(w.get("worker_id", "?"))[:12]
+            role = str(w.get("role", w.get("type", "worker")))[:10]
+            budget = float(w.get("eu_budget", 100) or 100)
+            consumed = float(w.get("eu_consumed", 0) or 0)
+            pct = min(consumed / budget, 1.0) if budget > 0 else 0.0
+
+            bar_len = 10
+            filled = round(bar_len * pct)
+            bar = "[blue]" + "█" * filled + "[/]" + "[dim]" + "░" * (bar_len - filled) + "[/]"
+
+            state = w.get("state", "")
+            state_color = "green" if state in ("ACTIVE", "running") else "yellow"
+
+            tbl.add_row(
+                f"[{state_color}]{wid}[/]",
+                f"[dim]{role}[/]",
+                bar,
+                f"[bold]{pct * 100:.0f}%[/]",
+            )
+
+        count = len(radar_data)
+        return Panel(
+            tbl,
+            title=f"[bold magenta]ACTIVE WORKERS[/] [dim]({count})[/]",
+            border_style="magenta",
+        )
+
+    def _panel_eu(eu_data: dict, history: list[float]) -> Panel:
+        balance = float(eu_data.get("balance", eu_data.get("total_eu", 0)) or 0)
+        spent = float(eu_data.get("spent", eu_data.get("eu_spent", 0)) or 0)
+        max_bal = float(eu_data.get("max_balance", 1000.0) or 1000.0)
+
+        if _viz is not None:
+            bal_str = _viz.format_balance(balance, max_balance=max_bal)
+            spark = _viz.sparkline(history, width=20) if history else "  (no data)"
+            rate = _viz.rate_of_change(history, window=5) if len(history) >= 2 else 0.0
+        else:
+            pct = balance / max_bal if max_bal > 0 else 0
+            color = "green" if pct > 0.5 else "yellow" if pct > 0.2 else "red"
+            bal_str = f"[{color}]{balance:.1f} EU[/{color}]"
+            spark = "  (visualizer unavailable)"
+            rate = 0.0
+
+        rate_color = "green" if rate >= 0 else "red"
+        lines = [
+            f"Balance: {bal_str}",
+            f"Spent:   [dim]{spent:.1f} EU[/]",
+            "",
+            f"[bold]{spark}[/]  trend",
+            "",
+            f"Rate: [{rate_color}]{rate:+.2f} EU/min[/{rate_color}]",
+        ]
+
+        return Panel(
+            "\n".join(lines),
+            title="[bold yellow]EU BALANCE & TREND[/]",
+            border_style="yellow",
+        )
+
+    def _panel_logs(log_data: list) -> Panel:
+        if not log_data:
+            log_data = [{"timestamp": "—", "level": "INFO", "message": "(no recent logs)"}]
+
+        lines: list[str] = []
+        for entry in log_data[-8:]:
+            ts = str(entry.get("timestamp", entry.get("ts", "?")))[-8:]
+            lvl = str(entry.get("level", "INFO")).upper()[:4]
+            msg = str(entry.get("message", entry.get("msg", "")))[:50]
+            lvl_color = {"WARN": "yellow", "ERROR": "red", "CRIT": "bold red"}.get(lvl, "dim")
+            lines.append(f"[dim]{ts}[/] [{lvl_color}]{lvl}[/{lvl_color}] {msg}")
+
+        return Panel(
+            "\n".join(lines),
+            title="[bold white]RECENT LOGS[/]",
+            border_style="white",
+        )
+
+    # ------------------------------------------------------------------
+    # Layout assembler
+    # ------------------------------------------------------------------
+
+    def _build_layout() -> Layout:  # noqa: C901
+        nonlocal _eu_history
+
+        # ── Fetch data (all failures are safe) ─────────────────────────
+        try:
+            status_data: dict = make_request("/status")
+        except Exception:
+            status_data = {"microkernel": {"status": "OFFLINE"}, "components": {}}
+
+        try:
+            radar_raw = bos_call("bos://execution/swarm/radar")
+            radar_data: list = radar_raw.get("data", radar_raw.get("workers", []))
+            if not isinstance(radar_data, list):
+                radar_data = []
+        except Exception:
+            radar_data = []
+
+        try:
+            eu_raw = make_request("/economy/balance")
+            eu_data: dict = eu_raw if isinstance(eu_raw, dict) else {}
+        except Exception:
+            eu_data = {}
+
+        try:
+            logs_raw = make_request("/logs/recent")
+            log_entries: list = logs_raw if isinstance(logs_raw, list) else logs_raw.get("logs", [])
+        except Exception:
+            log_entries = []
+
+        # Update EU history ring-buffer
+        balance = float(eu_data.get("balance", eu_data.get("total_eu", 0)) or 0)
+        if balance > 0 or _eu_history:
+            _eu_history.append(balance)
+            if len(_eu_history) > 60:
+                _eu_history = _eu_history[-60:]
+
+        # ── Header ─────────────────────────────────────────────────────
+        now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        sys_status = status_data.get("microkernel", {}).get("status", "OFFLINE")
+        hdr_color = "bold green" if sys_status not in ("OFFLINE", "UNKNOWN") else "bold red"
+        header_text = Text.assemble(
+            ("🧠 SharedBrain B-OS  ", "bold white"),
+            (f"v{_version}", "dim"),
+            ("    ", ""),
+            (now, "dim cyan"),
+            ("    ", ""),
+            ("[q: quit]", "dim"),
+        )
+
+        # ── Layout assembly ────────────────────────────────────────────
+        layout = Layout()
+        layout.split(
+            Layout(name="header", size=3),
+            Layout(name="body"),
+        )
+        layout["body"].split_row(
+            Layout(name="left", ratio=1),
+            Layout(name="right", ratio=2),
+        )
+        layout["left"].split(
+            Layout(name="vitals", ratio=1),
+            Layout(name="eu", ratio=1),
+        )
+        layout["right"].split(
+            Layout(name="workers", ratio=1),
+            Layout(name="logs", ratio=1),
+        )
+
+        layout["header"].update(
+            Panel(header_text, style=hdr_color, border_style="bright_black")
+        )
+        layout["vitals"].update(_panel_vitals(status_data))
+        layout["workers"].update(_panel_workers(radar_data))
+        layout["eu"].update(_panel_eu(eu_data, _eu_history))
+        layout["logs"].update(_panel_logs(log_entries))
+
+        return layout
+
+    # ── Main live loop ──────────────────────────────────────────────────
+    try:
+        with Live(_build_layout(), refresh_per_second=2, screen=True) as live:
+            try:
+                while True:
+                    time.sleep(0.5)
+                    live.update(_build_layout())
+            except KeyboardInterrupt:
+                pass
     except Exception as e:
         print_error(f"Dashboard error: {e}")
 
@@ -1203,6 +1387,9 @@ def main():
     # migrate
     register_migrate_parser(subparsers)
 
+    # ask — natural language interface
+    register_ask_parser(subparsers)
+
     args = parser.parse_args()
 
     if args.command == "status":
@@ -1241,6 +1428,8 @@ def main():
         handle_mcp(args)
     elif args.command == "migrate":
         handle_migrate(args)
+    elif args.command == "ask":
+        handle_ask(args)
 
 if __name__ == "__main__":
     try:

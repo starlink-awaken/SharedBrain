@@ -1,0 +1,201 @@
+"""
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.0.0
+Owner: "@Builder"
+Layer: L0
+Summary: "bos ask — natural language interface to B-OS (NL → BOS-URI routing)."
+Tags:
+  - cli
+  - ask
+  - nlp
+  - routing
+Authority: bin/bos_cli/AGENTS.md
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Ask ≡ Module
+# 内涵 ≝ {NLRouter, handle_ask, register_ask_parser}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Ask)}
+# 功能 ⊢ {Route_NL, Handle_Ask, Register_Parser}
+# =============================================================================
+from __future__ import annotations
+
+import json
+import re
+import sys
+
+from .api_client import DaemonConnectionError, make_request
+from .ui import console, print_error, print_info
+
+# ---------------------------------------------------------------------------
+# Natural-language router
+# ---------------------------------------------------------------------------
+
+
+class NLRouter:
+    """Map natural-language queries to ``(method, path)`` pairs.
+
+    The routing table uses regex patterns (case-insensitive).  The *first*
+    match wins.  Unknown queries fall back to ``GET /status``.
+
+    Example::
+
+        router = NLRouter()
+        method, uri = router.route("show system health")
+        assert (method, uri) == ("GET", "/health")
+    """
+
+    # (pattern, method, path) — first match wins
+    ROUTING_TABLE: list[tuple[str, str, str]] = [
+        (r"(health|status|how\s+is|running|is\s+.*up)", "GET", "/status"),
+        (r"(balance|eu\b|energy\s+unit|economy)", "GET", "/economy/balance"),
+        (r"(worker|swarm|agent|radar)", "GET", "/swarm/radar"),
+        (r"(task|submit|run|execute|analyze|analyse)", "POST", "/tasks/submit"),
+        (r"(memory|remember|fact|knowledge)", "GET", "/memory/query"),
+        (r"(log|recent|history|what\s+happened)", "GET", "/logs/recent"),
+    ]
+
+    _COMPILED: list[tuple[re.Pattern[str], str, str]] | None = None
+
+    def __init__(self) -> None:
+        if NLRouter._COMPILED is None:
+            NLRouter._COMPILED = [
+                (re.compile(pat, re.IGNORECASE), method, path)
+                for pat, method, path in self.ROUTING_TABLE
+            ]
+
+    # ------------------------------------------------------------------
+    def route(self, text: str) -> tuple[str, str]:
+        """Return ``(method, path)`` for *text*.
+
+        Args:
+            text: Raw natural-language query.
+
+        Returns:
+            Tuple of HTTP method and path, e.g. ``("GET", "/health")``.
+            Falls back to ``("GET", "/status")`` if no pattern matches.
+        """
+        assert self._COMPILED is not None
+        for compiled_pat, method, path in self._COMPILED:
+            if compiled_pat.search(text):
+                return method, path
+        return "GET", "/status"
+
+
+# ---------------------------------------------------------------------------
+# CLI handler
+# ---------------------------------------------------------------------------
+
+
+def handle_ask(args: object) -> None:
+    """Handle ``bos ask "<natural language query>" [--json]``.
+
+    Workflow:
+    1. Classify intent complexity.
+    2. Route to the appropriate BOS endpoint via :class:`NLRouter`.
+    3. Display the result with rich formatting or raw JSON.
+
+    Args:
+        args: Parsed argument namespace.  Expected attributes:
+              ``query`` (str), ``json`` (bool).
+    """
+    query: str = getattr(args, "query", "")
+    as_json: bool = getattr(args, "json", False)
+
+    if not query:
+        print_error("No query provided. Usage: bos ask \"What is my EU balance?\"")
+        sys.exit(1)
+
+    # --- classify intent ------------------------------------------------
+    try:
+        from nucleus.interfaces.intent_classifier import IntentClassifier
+
+        classifier = IntentClassifier()
+        result = classifier.classify(query)
+        complexity_label = result.complexity.value
+    except Exception:
+        complexity_label = "unknown"
+
+    # --- route to endpoint ----------------------------------------------
+    router = NLRouter()
+    method, path = router.route(query)
+
+    if not as_json:
+        console.print(
+            f"[dim]🔍 Query:[/] [cyan]{query}[/]  "
+            f"[dim]complexity=[/][yellow]{complexity_label}[/]  "
+            f"[dim]→[/] [green]{method} {path}[/]"
+        )
+
+    # --- call daemon ----------------------------------------------------
+    try:
+        if method == "GET":
+            data = make_request(path)
+        else:
+            # For POST routes derive a minimal payload from the query text
+            payload: dict = {"intent": query}
+            data = make_request(path, method="POST", payload=payload)
+    except DaemonConnectionError as exc:
+        print_error(str(exc))
+        print_info("Hint: Start the daemon with `python3 bin/bos_daemon/main.py`")
+        sys.exit(1)
+    except Exception as exc:
+        print_error(f"Request failed: {exc}")
+        sys.exit(1)
+
+    # --- display result -------------------------------------------------
+    if as_json:
+        print(json.dumps(data, indent=2, default=str))
+    else:
+        _render_response(query, method, path, data)
+
+
+def _render_response(query: str, method: str, path: str, data: object) -> None:
+    """Render a human-friendly response in the terminal."""
+    console.rule(f"[bold cyan]B-OS Response[/] — [dim]{method} {path}[/]")
+
+    if isinstance(data, dict):
+        for key, value in data.items():
+            if isinstance(value, (dict, list)):
+                console.print(f"  [bold]{key}:[/]")
+                console.print_json(json.dumps(value, default=str))
+            else:
+                console.print(f"  [bold]{key}:[/] {value}")
+    elif isinstance(data, list):
+        console.print_json(json.dumps(data, default=str))
+    else:
+        console.print(str(data))
+
+    console.print()
+
+
+# ---------------------------------------------------------------------------
+# Parser registration
+# ---------------------------------------------------------------------------
+
+
+def register_ask_parser(subparsers: object) -> None:
+    """Register the ``ask`` sub-command with *subparsers*.
+
+    Args:
+        subparsers: :class:`argparse._SubParsersAction` from the main parser.
+    """
+    ask_parser = subparsers.add_parser(
+        "ask",
+        help="Natural language interface to B-OS",
+    )
+    ask_parser.add_argument(
+        "query",
+        help='Natural-language query (e.g. "What is my EU balance?")',
+    )
+    ask_parser.add_argument(
+        "--json",
+        dest="json",
+        action="store_true",
+        default=False,
+        help="Output raw JSON instead of formatted display",
+    )

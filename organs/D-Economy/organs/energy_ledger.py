@@ -275,6 +275,118 @@ class EnergyLedger(BaseMembrane):
             ).fetchall()
         return {row["agent_id"]: row["balance_after"] for row in rows}
 
+    # ------------------------------------------------------------------
+    # F4: LLM EU Cost Tracking  (WS-F addition)
+    # ------------------------------------------------------------------
+
+    def record_llm_cost(
+        self,
+        provider: str,
+        model: str,
+        tokens_used: int,
+        cost_eu: float,
+        *,
+        agent_id: str = "@LLM",
+    ) -> dict[str, Any]:
+        """Create an EU debit entry for an LLM call.
+
+        Args:
+            provider:   LLM provider name, e.g. ``"anthropic"``, ``"openai"``.
+            model:      Model identifier, e.g. ``"claude-3-5-sonnet"``.
+            tokens_used: Total tokens consumed (prompt + completion).
+            cost_eu:    EU cost to debit.
+            agent_id:   Agent that triggered the call (default ``@LLM``).
+
+        Returns:
+            Result dict from the ledger consume operation, or an error dict
+            when the DB is unavailable.
+        """
+        memo = f"llm_call provider={provider} model={model} tokens={tokens_used}"
+        try:
+            return self._handle_consume(
+                {
+                    "agent_id": agent_id,
+                    "amount": cost_eu,
+                    "operation": "llm_call",
+                    "reason": memo,
+                }
+            )
+        except (OSError, RuntimeError, AttributeError) as exc:
+            _log.warning("record_llm_cost: DB unavailable, skipping: %s", exc)
+            return {"success": False, "status": "db_unavailable", "message": str(exc)}
+
+    def get_llm_cost_summary(self, since_hours: int = 24) -> dict[str, Any]:
+        """Return aggregated LLM EU cost totals by provider for the last *since_hours*.
+
+        Args:
+            since_hours: Look-back window in hours (default 24).
+
+        Returns:
+            Dict with ``total_eu``, ``total_tokens``, ``calls`` (int), and
+            ``by_provider`` (mapping of provider name → sub-totals dict).
+            Returns an error dict when the DB is unavailable.
+        """
+        import time
+
+        cutoff = time.time() - since_hours * 3600
+
+        query = """
+            SELECT memo, amount
+            FROM eu_ledger
+            WHERE operation = 'llm_call'
+              AND timestamp >= ?
+        """
+        try:
+            with PersistenceProvider.get_connection(self.db_path) as conn:
+                rows = conn.execute(query, (cutoff,)).fetchall()
+        except (OSError, RuntimeError, AttributeError) as exc:
+            _log.warning("get_llm_cost_summary: DB unavailable: %s", exc)
+            return {"success": False, "status": "db_unavailable", "message": str(exc)}
+
+        total_eu = 0.0
+        total_tokens = 0
+        calls = 0
+        by_provider: dict[str, dict[str, Any]] = {}
+
+        for row in rows:
+            memo: str = row["memo"] or ""
+            eu_amount = abs(float(row["amount"]))  # stored as negative debit
+
+            # Parse provider from memo: "llm_call provider=X model=Y tokens=Z"
+            provider = _parse_memo_field(memo, "provider") or "unknown"
+            tokens_str = _parse_memo_field(memo, "tokens") or "0"
+            try:
+                tokens = int(tokens_str)
+            except ValueError:
+                tokens = 0
+
+            total_eu += eu_amount
+            total_tokens += tokens
+            calls += 1
+
+            if provider not in by_provider:
+                by_provider[provider] = {"eu": 0.0, "tokens": 0, "calls": 0}
+            by_provider[provider]["eu"] += eu_amount
+            by_provider[provider]["tokens"] += tokens
+            by_provider[provider]["calls"] += 1
+
+        return {
+            "success": True,
+            "since_hours": since_hours,
+            "total_eu": total_eu,
+            "total_tokens": total_tokens,
+            "calls": calls,
+            "by_provider": by_provider,
+        }
+
+
+def _parse_memo_field(memo: str, field_name: str) -> str | None:
+    """Extract a ``key=value`` field from a memo string."""
+    import re
+
+    match = re.search(rf"{re.escape(field_name)}=(\S+)", memo)
+    return match.group(1) if match else None
+
 
 # 全局单例
 Ledger = EnergyLedger()

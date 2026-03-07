@@ -197,12 +197,13 @@ WS-H             [████████████]
 |-----------|------|--------|--------|--------|
 | A: 容器化 | ✅ DONE | 5 | 5 | 无 |
 | B: 健康检查 | ✅ DONE | 4 | 4 | 无 |
-| C: 运维工具 | 🔵 IN_PROGRESS | — | 4 | 无 |
-| D: 迁移+日志 | 🔵 IN_PROGRESS | 3 | 4 | 无 |
-| E: LLM核心 | ⏸ BLOCKED | — | 6 | 等待M1 |
-| F: LLM增强 | ⏸ BLOCKED | — | 6 | 等待M1 |
-| G: 仪表板 | ⏸ BLOCKED | — | 4 | 等待M1 |
-| H: 指标告警 | ⏸ BLOCKED | — | 5 | 等待M1 |
+| C: 运维工具 | ✅ DONE | 4 | 4 | 无 |
+| D: 迁移+日志 | ✅ DONE | 4 | 4 | 无 |
+| **M1 Gate** | ✅ **PASSED** | 4088 tests pass | — | — |
+| E: LLM核心 | 🔵 IN_PROGRESS | — | 6 | 无 |
+| F: LLM增强 | 🔵 IN_PROGRESS | — | 6 | 无 |
+| G: 仪表板 | 🔵 IN_PROGRESS | — | 4 | 无 |
+| H: 指标告警 | 🔵 IN_PROGRESS | — | 5 | 无 |
 
 ---
 
