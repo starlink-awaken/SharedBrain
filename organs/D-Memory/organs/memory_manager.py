@@ -406,6 +406,87 @@ class MemoryManager(_BaseMembrane):
         """BaseMembrane 协议：验证内部状态"""
         pass
 
+    def describe(self) -> dict:
+        """Return capability descriptor for this MemoryManager instance.
+
+        Returns:
+            dict with name, version, capabilities, agent_id, and bos_uri.
+        """
+        return {
+            "name": "MemoryManager",
+            "version": "1.0.0",
+            "capabilities": [
+                "memory.read_genetic",
+                "memory.read_transient",
+                "memory.write_transient",
+                "memory.read_private",
+                "memory.write_private",
+                "memory.read_shared",
+                "memory.write_shared",
+                "memory.read_consensus",
+                "memory.write_consensus",
+                "memory.read_collective",
+                "memory.read_unified",
+            ],
+            "agent_id": self.agent_id,
+            "bos_uri": f"bos://d-memory/manager/{self.agent_id}",
+        }
+
+    def heartbeat(self) -> dict:
+        """Return liveness status for this MemoryManager instance.
+
+        Returns:
+            dict with status, ts, agent_id, task_id, and transient_key_count.
+        """
+        with self._transient_lock:
+            transient_count = len(self._transient)
+        return {
+            "status": "alive",
+            "ts": time.time(),
+            "agent_id": self.agent_id,
+            "task_id": self.task_id,
+            "transient_key_count": transient_count,
+        }
+
+    def health_check(self) -> dict:
+        """Return detailed health metrics for this MemoryManager.
+
+        Probes all active memory layers and reports their availability.
+
+        Returns:
+            dict with status, version, layers, and component health details.
+        """
+        with self._transient_lock:
+            transient_count = len(self._transient)
+
+        private_ok = True
+        shared_ok = True
+        try:
+            with self._private_pool.get() as conn:
+                conn.execute("SELECT 1 FROM private_memory LIMIT 1")
+        except Exception:
+            private_ok = False
+
+        try:
+            with self._shared_pool.get() as conn:
+                conn.execute("SELECT 1 FROM shared_memory LIMIT 1")
+        except Exception:
+            shared_ok = False
+
+        all_ok = private_ok and shared_ok
+        return {
+            "status": "healthy" if all_ok else "degraded",
+            "version": "1.0.0",
+            "agent_id": self.agent_id,
+            "task_id": self.task_id,
+            "layers": {
+                "L1_transient": {"available": True, "key_count": transient_count},
+                "L2_private": {"available": private_ok},
+                "L3_shared": {"available": shared_ok},
+                "L4_consensus": {"available": self._consensus_dir.exists()},
+            },
+        }
+
     def close(self) -> None:
         """关闭所有连接池，释放资源"""
         self._private_pool.close_all()

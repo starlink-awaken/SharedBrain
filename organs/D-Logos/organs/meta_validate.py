@@ -172,7 +172,56 @@ class MetaValidateEngine:
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.ground_truths: dict[str, GroundTruth] = {}
         self.validation_history: list[ValidationVerification] = []
+        self._metrics: dict = {
+            "verifications_run": 0,
+            "errors": 0,
+            "last_op_ts": 0.0,
+        }
         self._load_ground_truths()
+
+    def describe(self) -> dict:
+        """Return capability descriptor for MetaValidateEngine.
+
+        Returns:
+            dict with name, version, capabilities, and bos_uri.
+        """
+        return {
+            "name": "MetaValidateEngine",
+            "version": "1.0.0",
+            "capabilities": [
+                "meta_validate.verify_alignment",
+                "meta_validate.run_self_tests",
+                "meta_validate.add_ground_truth",
+            ],
+            "bos_uri": "bos://d-logos/meta-validate",
+        }
+
+    def heartbeat(self) -> dict:
+        """Return liveness heartbeat for MetaValidateEngine.
+
+        Returns:
+            dict with status, ts, and metrics.
+        """
+        return {
+            "status": "alive",
+            "ts": time.time(),
+            "metrics": self._metrics,
+        }
+
+    def health_check(self) -> dict:
+        """Return health metrics for MetaValidateEngine.
+
+        Returns:
+            dict with status, version, ground_truth_count, validation_history_count.
+        """
+        return {
+            "status": "healthy",
+            "version": "1.0.0",
+            "organ": "MetaValidateEngine",
+            "ground_truth_count": len(self.ground_truths),
+            "validation_history_count": len(self.validation_history),
+            "metrics": self._metrics,
+        }
 
     def verify_alignment_result(
         self,

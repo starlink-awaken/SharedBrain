@@ -476,6 +476,54 @@ class MemoryGateway:
                 return True
             return False
 
+    # ── ISynapseWorker-compatible contract methods ────────────────────────────
+
+    def describe(self) -> dict:
+        """Return capability descriptor for the MemoryGateway organ.
+
+        Returns:
+            dict with name, version, capabilities, and bos_uri keys.
+        """
+        return {
+            "name": "MemoryGateway",
+            "version": "0.0.1",
+            "capabilities": [
+                "memory.read",
+                "memory.write",
+                "token.issue",
+                "token.revoke",
+            ],
+            "bos_uri": "bos://d-memory/gateway",
+        }
+
+    def heartbeat(self) -> dict:
+        """Return liveness status for the MemoryGateway.
+
+        Returns:
+            dict with status, ts, and active_token_count.
+        """
+        return {
+            "status": "alive",
+            "ts": time.time(),
+            "active_token_count": len(self.active_tokens),
+        }
+
+    def health_check(self) -> dict:
+        """Return detailed health metrics for the MemoryGateway.
+
+        Returns:
+            dict with status, version, active_token_count, base_dir, and writable.
+        """
+        writable = os.access(self.base_dir, os.W_OK)
+        return {
+            "status": "healthy" if writable else "degraded",
+            "version": "0.0.1",
+            "active_token_count": len(self.active_tokens),
+            "max_token_capacity": self._MAX_ACTIVE_TOKENS,
+            "base_dir": self.base_dir,
+            "writable": writable,
+        }
+
 
 # Singleton instance to be imported by the MCP server
 global_memory_gateway = MemoryGateway()

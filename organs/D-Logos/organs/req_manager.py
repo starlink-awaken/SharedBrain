@@ -103,6 +103,59 @@ class RequirementManager:
         self.requirements: dict[str, Requirement] = {}
         self.requirements_dir = root / "data" / "requirements"
         self.requirements_dir.mkdir(parents=True, exist_ok=True)
+        self._metrics: dict = {
+            "requirements_created": 0,
+            "requirements_updated": 0,
+            "errors": 0,
+        }
+
+    def health_check(self) -> dict:
+        """Return health metrics for RequirementManager.
+
+        Returns:
+            dict with status, version, requirement_count, and storage path.
+        """
+        return {
+            "status": "healthy",
+            "version": "1.0.0",
+            "organ": "RequirementManager",
+            "requirement_count": len(self.requirements),
+            "requirements_dir": str(self.requirements_dir),
+            "requirements_dir_exists": self.requirements_dir.exists(),
+            "metrics": self._metrics,
+        }
+
+    def describe(self) -> dict:
+        """Return capability descriptor for RequirementManager.
+
+        Returns:
+            dict with name, version, capabilities, and bos_uri.
+        """
+        return {
+            "name": "RequirementManager",
+            "version": "1.0.0",
+            "capabilities": [
+                "req.create",
+                "req.update",
+                "req.link_to_code",
+                "req.impact_analysis",
+                "req.export_json",
+            ],
+            "bos_uri": "bos://d-logos/req-manager",
+        }
+
+    def heartbeat(self) -> dict:
+        """Return liveness heartbeat for RequirementManager.
+
+        Returns:
+            dict with status, ts, and requirement_count.
+        """
+        return {
+            "status": "alive",
+            "ts": __import__("time").time(),
+            "requirement_count": len(self.requirements),
+            "metrics": self._metrics,
+        }
 
     def create_requirement(
         self,
