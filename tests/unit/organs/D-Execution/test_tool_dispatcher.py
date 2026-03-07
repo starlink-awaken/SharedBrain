@@ -106,6 +106,72 @@ class TestToolDispatcher(unittest.TestCase):
         """测试内部状态验证"""
         self.assertTrue(self.dispatcher.validate_internal_state())
 
+    # ── Security Tests ─────────────────────────────────────────────────────────
+
+    def test_shell_injection_semicolon_blocked(self):
+        """参数含分号 (;) 应被拒绝 — 防止命令链注入"""
+        tools = self.dispatcher.list_tools()
+        if not tools:
+            self.skipTest("No tools loaded")
+        tool_id = tools[0]
+        actions = self.dispatcher.get_tool_info(tool_id).get("actions", {})
+        if not actions:
+            self.skipTest("No actions available")
+        action = next(iter(actions))
+        result = self.dispatcher.call(tool_id, action, {"query": "legit; rm -rf /"})
+        self.assertEqual(result["status"], "error")
+        self.assertIn("unsafe", result["message"].lower())
+
+    def test_shell_injection_pipe_blocked(self):
+        """参数含管道符 (|) 应被拒绝 — 防止管道注入"""
+        tools = self.dispatcher.list_tools()
+        if not tools:
+            self.skipTest("No tools loaded")
+        tool_id = tools[0]
+        actions = self.dispatcher.get_tool_info(tool_id).get("actions", {})
+        if not actions:
+            self.skipTest("No actions available")
+        action = next(iter(actions))
+        result = self.dispatcher.call(tool_id, action, {"query": "data | cat /etc/passwd"})
+        self.assertEqual(result["status"], "error")
+        self.assertIn("unsafe", result["message"].lower())
+
+    def test_shell_injection_backtick_blocked(self):
+        """参数含反引号 (`) 应被拒绝 — 防止命令替换注入"""
+        tools = self.dispatcher.list_tools()
+        if not tools:
+            self.skipTest("No tools loaded")
+        tool_id = tools[0]
+        actions = self.dispatcher.get_tool_info(tool_id).get("actions", {})
+        if not actions:
+            self.skipTest("No actions available")
+        action = next(iter(actions))
+        result = self.dispatcher.call(tool_id, action, {"query": "`whoami`"})
+        self.assertEqual(result["status"], "error")
+        self.assertIn("unsafe", result["message"].lower())
+
+    def test_validate_params_clean_value_ok(self):
+        """纯净参数值不应触发安全校验"""
+        error = self.dispatcher._validate_params({"name": "my-project", "limit": "10"})
+        self.assertIsNone(error)
+
+    def test_validate_params_detects_metachar(self):
+        """含 shell metacharacter 的参数应返回错误消息"""
+        error = self.dispatcher._validate_params({"query": "foo; bar"})
+        self.assertIsNotNone(error)
+        self.assertIn("'query'", error)
+
+    def test_param_with_spaces_passes_validation(self):
+        """含空格的参数值不含 metacharacters，应通过校验"""
+        error = self.dispatcher._validate_params({"title": "fix the bug"})
+        self.assertIsNone(error, "Spaces alone should not be rejected")
+
+    def test_internal_params_not_validated(self):
+        """以 _ 开头的内部参数（如 _sandbox_dir）不进入安全校验"""
+        # _validate_params 接收过滤后的 user_params (已去除 _ 前缀)
+        error = self.dispatcher._validate_params({"name": "safe-name"})
+        self.assertIsNone(error)
+
 
 if __name__ == "__main__":
     unittest.main()

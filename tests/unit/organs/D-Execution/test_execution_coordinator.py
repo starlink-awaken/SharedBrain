@@ -124,6 +124,60 @@ class TestExecutionCoordinator(unittest.TestCase):
         """测试内部状态验证"""
         self.assertTrue(self.coordinator.validate_internal_state())
 
+    # ── Dispatch Table Tests ───────────────────────────────────────────────────
+
+    @pytest.mark.asyncio
+    async def test_unknown_domain_returns_error(self):
+        """dispatch table 对未知域应返回 error，不抛出异常"""
+        result = await self.coordinator.call("bos://nonexistent_domain/resource/action")
+        self.assertEqual(result["status"], "error")
+        self.assertIn("Unknown domain", result["message"])
+
+    def test_dispatch_table_covers_all_domains(self):
+        """_DOMAIN_HANDLERS 应包含所有预期域"""
+        domains = self.coordinator._DOMAIN_HANDLERS
+        for expected in ("agent", "tool", "execution", "economy", "genesis"):
+            self.assertIn(expected, domains, f"Domain '{expected}' missing from dispatch table")
+
+    # ── Health Check Tests ─────────────────────────────────────────────────────
+
+    def test_health_check_returns_dict(self):
+        """health_check() 应返回字典"""
+        result = self.coordinator.health_check()
+        self.assertIsInstance(result, dict)
+
+    def test_health_check_structure(self):
+        """health_check() 返回值包含所有必要字段"""
+        result = self.coordinator.health_check()
+        for key in ("status", "tools_registered", "execution_log_size", "registered_domains"):
+            self.assertIn(key, result, f"health_check missing key: '{key}'")
+
+    def test_health_check_status_value(self):
+        """health_check() status 字段应为 'healthy' 或 'degraded'"""
+        result = self.coordinator.health_check()
+        self.assertIn(result["status"], ("healthy", "degraded"))
+
+    def test_health_check_registered_domains(self):
+        """health_check() registered_domains 应包含核心域"""
+        result = self.coordinator.health_check()
+        domains = result["registered_domains"]
+        self.assertIsInstance(domains, list)
+        self.assertIn("agent", domains)
+        self.assertIn("tool", domains)
+        self.assertIn("execution", domains)
+
+    def test_health_check_queue_depth_type(self):
+        """health_check() tools_registered 应为非负整数"""
+        result = self.coordinator.health_check()
+        self.assertIsInstance(result["tools_registered"], int)
+        self.assertGreaterEqual(result["tools_registered"], 0)
+
+    def test_health_check_log_size_reflects_state(self):
+        """execution_log_size 应与 get_execution_log 一致"""
+        self.coordinator.clear_log()
+        result = self.coordinator.health_check()
+        self.assertEqual(result["execution_log_size"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -235,31 +235,28 @@ class TestRevokeToken:
 
 class TestCleanupExpiredTokens:
     def test_cleanup_expired_tokens(self, server, client):
-        """cleanup_expired_tokens must remove expired refresh tokens and return count."""
+        """cleanup_expired_tokens must remove expired tokens and return count."""
         short_server = OAuth2Server(
             jwt_secret="test-secret-key-that-is-long-enough-for-sha256-minimum",
             jwt_issuer="test-issuer",
-            access_token_lifetime=1,
-            refresh_token_lifetime=1,  # 1-second refresh tokens
+            access_token_lifetime=1,   # is_expired uses access_token_lifetime via expires_in
+            refresh_token_lifetime=86400,
         )
         short_server.register_client(client)
 
         # Issue 3 tokens
-        tokens = []
         for _ in range(3):
-            t = short_server.issue_token(
+            short_server.issue_token(
                 client_id=client.client_id,
                 client_secret="correct-secret",
                 grant_type=GrantType.CLIENT_CREDENTIALS,
             )
-            tokens.append(t)
 
-        # Force-expire the token objects by patching is_expired
+        # Verify 3 tokens stored
         with short_server._lock:
-            for stored in short_server._tokens.values():
-                stored.__class__.is_expired.fget  # noqa: just checking attribute exists
+            assert len(short_server._tokens) == 3
 
-        # Wait for real expiry
+        # Wait for access_token_lifetime expiry (is_expired checks issued_at + expires_in)
         time.sleep(2)
 
         removed = short_server.cleanup_expired_tokens()

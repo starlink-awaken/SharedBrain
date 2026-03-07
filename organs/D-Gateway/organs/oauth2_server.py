@@ -233,9 +233,13 @@ class OAuth2Server:
         # 生成刷新令牌
         refresh_token = secrets.token_urlsafe(64)
 
-        # 创建令牌对象
+        # 创建令牌对象（expires_in 表示 access token 有效期，用于 OAuth2 响应）
         token = OAuth2Token(
-            access_token=access_token, refresh_token=refresh_token, scope=scope, issued_at=now
+            access_token=access_token,
+            refresh_token=refresh_token,
+            scope=scope,
+            issued_at=now,
+            expires_in=self._access_token_lifetime,
         )
 
         # 存储刷新令牌映射（线程安全）

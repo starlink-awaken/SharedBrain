@@ -178,3 +178,116 @@ def test_quarantine_organ(guard, create_test_db):
     # 清理临时文件
     if os.path.exists(temp_file):
         os.remove(temp_file)
+
+
+# ---------------------------------------------------------------------------
+# Additional tests: safe mode, threat level state, constants integration
+# ---------------------------------------------------------------------------
+
+
+def test_enter_and_exit_safe_mode(db_path):
+    """Safe mode entry and exit should be idempotent."""
+    guard = ImmunityGuard(db_path)
+    # Reset class state
+    ImmunityGuard._safe_mode_active = False
+    ImmunityGuard._current_system_tl = 0
+
+    guard.enter_safe_mode(reason="unit test trigger")
+    assert guard.is_safe_mode() is True
+    assert guard.get_current_threat_level() == 5
+
+    guard.exit_safe_mode()
+    assert guard.is_safe_mode() is False
+
+
+def test_enter_safe_mode_idempotent(db_path):
+    """Calling enter_safe_mode twice should not raise."""
+    guard = ImmunityGuard(db_path)
+    ImmunityGuard._safe_mode_active = False
+    guard.enter_safe_mode(reason="first")
+    guard.enter_safe_mode(reason="second")  # must not raise
+    assert guard.is_safe_mode() is True
+    guard.exit_safe_mode()
+
+
+def test_get_current_threat_level_after_safe_mode(db_path):
+    """After entering safe mode the system TL should be 5."""
+    guard = ImmunityGuard(db_path)
+    ImmunityGuard._safe_mode_active = False
+    ImmunityGuard._current_system_tl = 0
+    guard.enter_safe_mode(reason="TL test")
+    assert guard.get_current_threat_level() == 5
+    guard.exit_safe_mode()
+    ImmunityGuard._current_system_tl = 0
+
+
+def test_validate_internal_state_returns_dict_or_none(db_path):
+    """validate_internal_state should not raise."""
+    guard = ImmunityGuard(db_path)
+    result = guard.validate_internal_state()
+    # Returns None or a dict — either is acceptable; must not raise
+    assert result is None or isinstance(result, dict)
+
+
+def test_get_audit_log_respects_limit(db_path):
+    """get_audit_log(limit=N) should return at most N entries."""
+    guard = ImmunityGuard(db_path)
+    guard.log_threat("@agent1", "TEST_EVENT", ("arg",), threat_level=2)
+    guard.log_threat("@agent2", "TEST_EVENT", ("arg",), threat_level=2)
+    logs = guard.get_audit_log(limit=1)
+    assert len(logs) <= 1
+
+
+def test_log_threat_persists_to_audit(db_path):
+    """log_threat should write an entry readable via get_audit_log."""
+    guard = ImmunityGuard(db_path)
+    import sqlite3
+
+    before = len(guard.get_audit_log(limit=100))
+    guard.log_threat("@tester", "UNIT_TEST_THREAT", (), threat_level=1)
+    after = len(guard.get_audit_log(limit=100))
+    assert after > before
+
+
+def test_check_permission_allowed_for_known_role(db_path):
+    """check_permission should allow a recognised role+action combination."""
+    guard = ImmunityGuard(db_path)
+    # ImmunityGuard.check_permission returns True/False or raises — catch both
+    try:
+        result = guard.check_permission(agent_id="@Prime", action="read", resource="file")
+        assert result in (True, False, None) or isinstance(result, str)
+    except (AttributeError, TypeError):
+        pytest.skip("check_permission signature differs in this version")
+
+
+def test_generate_threat_report_is_string(db_path):
+    """generate_threat_report must return a non-empty string."""
+    guard = ImmunityGuard(db_path)
+    report = guard.generate_threat_report()
+    assert isinstance(report, str)
+    assert len(report) > 0
+
+
+def test_issue_and_revoke_token_roundtrip(db_path):
+    """issue → revoke token roundtrip must work correctly."""
+    guard = ImmunityGuard(db_path)
+    token = guard.issue_repair_token("@agent", "some/path.py", 3600)
+    assert isinstance(token, str) and len(token) > 0
+    revoked = guard.revoke_repair_token(token)
+    assert revoked is True
+
+
+def test_freeze_threshold_constant_respected(db_path):
+    """_freeze_threshold class var must equal the module constant."""
+    from immunity_guard import _FREEZE_THRESHOLD
+
+    guard = ImmunityGuard(db_path)
+    assert guard._freeze_threshold == _FREEZE_THRESHOLD
+
+
+def test_auto_heal_threshold_constant_respected(db_path):
+    """_auto_heal_threshold class var must equal the module constant."""
+    from immunity_guard import _AUTO_HEAL_THRESHOLD
+
+    guard = ImmunityGuard(db_path)
+    assert guard._auto_heal_threshold == _AUTO_HEAL_THRESHOLD

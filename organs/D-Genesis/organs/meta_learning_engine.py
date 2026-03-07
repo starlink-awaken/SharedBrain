@@ -13,20 +13,6 @@ from base_membrane import BaseMembrane
 ---
 Type: Organ
 Status: ACTIVE
-Version: 0.0.0
-Owner: '@Sisyphus'
-Layer: L3
-Constraint: "[!!] AUTO_ADDED_METADATA"
-Summary: 'Auto-added metadata for organs/D-Genesis/organs/meta_learning_engine.py'
-Tags:
-- auto-metadata
----
-"""
-
-"""
----
-Type: Organ
-Status: ACTIVE
 Version: 1.0.0
 Owner: '@Builder'
 Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
@@ -39,7 +25,6 @@ Tags:
 - maml
 - few-shot
 """
-_log = logging.getLogger(__name__)
 # 注入路径
 sys.path.insert(
     0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")

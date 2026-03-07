@@ -20,6 +20,71 @@ Tags:
 
 ---
 
+## 🚀 Quick Start
+
+```python
+from organs.D_Memory.organs.holo_memory import HoloMemory
+from organs.D_Memory.organs.unified_memory_api import UnifiedMemoryAPI
+
+# Initialise with a persistent SQLite store
+holo = HoloMemory(db_path="data/memory.db")
+
+# Working-memory round-trip
+holo.wm_store("agent_goal", "build a better world", importance=0.8)
+value = holo.wm_retrieve("agent_goal")   # → "build a better world"
+
+# Consolidate hot entries to long-term memory
+holo.consolidate("agent_goal")
+
+# Keyword search across LTM
+results = holo.keyword_search("better world", limit=5)
+
+# Health snapshot
+print(holo.health_check())
+# {'status': 'healthy', 'working_memory_used': 0, 'working_memory_capacity': 1000, ...}
+
+# Unified parallel query (holo + factgraph + nks)
+api = UnifiedMemoryAPI(holo_memory=holo)
+result = api.query_sync("What is the B-OS architecture?", limit=10)
+for item in result.items:
+    print(item.content)
+```
+
+### BOS-URI Access Patterns
+
+```
+# Read from working memory
+bos://memory/wm/read?key=agent_goal
+
+# Write to working memory
+bos://memory/wm/write
+
+# Consolidate to long-term memory
+bos://memory/ltm/consolidate?key=agent_goal
+
+# Run garbage collection
+bos://memory/gc/run
+
+# Read across all layers (priority-based)
+bos://memory/read?key=agent_config
+
+# Cleanup task-scoped memory
+bos://memory/cleanup_task?agent_id=agent-001&task_id=task-001
+```
+
+---
+
+## Module Architecture
+
+| Component | File | Responsibility |
+|-----------|------|----------------|
+| `HoloMemory` | `organs/holo_memory.py` | WM/LTM dual-store, GC, forgetting curve |
+| `UnifiedMemoryAPI` | `organs/unified_memory_api.py` | Parallel query bus across all subsystems |
+| `MemoryManager` | `organs/memory_manager.py` | Six-layer lifecycle management |
+| `FactGraph` | `organs/fact_graph.py` | Structured knowledge graph (triples) |
+
+---
+
 ## 0. 形式化摘要 ≝
 
 ```logic

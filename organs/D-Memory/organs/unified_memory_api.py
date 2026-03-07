@@ -241,7 +241,27 @@ class UnifiedMemoryAPI:
         """
         return run_sync(asyncio.wait_for(self.query(q, memory_types, limit), timeout=timeout))
 
-    # ── Per-subsystem adapters ────────────────────────────────────────────────
+    def health_check(self) -> dict:
+        """Return operational health metrics for this unified memory bus.
+
+        Delegates to the underlying HoloMemory instance when available;
+        otherwise returns a minimal status dict reflecting subsystem
+        availability without raising.
+        """
+        status: dict = {
+            "status": "healthy",
+            "holo_available": self._holo is not None,
+            "factgraph_available": self._fact is not None,
+            "nks_available": self._nks is not None,
+        }
+        if self._holo is not None and hasattr(self._holo, "health_check"):
+            try:
+                holo_health = self._holo.health_check()
+                status.update(holo_health)
+            except Exception as exc:  # noqa: BLE001
+                _log.warning("[UnifiedMemory] health_check: holo subsystem error: %s", exc)
+                status["status"] = "degraded"
+        return status
 
     async def _query_holo(self, q: str, limit: int) -> list[MemoryItem]:
         loop = asyncio.get_running_loop()

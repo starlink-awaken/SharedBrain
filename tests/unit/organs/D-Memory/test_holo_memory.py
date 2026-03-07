@@ -261,3 +261,123 @@ class TestHoloMemory:
             mem.wm_store(f"key_{i}", f"value_{i}")
         elapsed = time.time() - start
         assert elapsed < 2.0, f"1000 wm_store ops took {elapsed:.3f}s (>2000ms)"
+
+
+# =============================================================================
+# Health-check tests
+# =============================================================================
+
+
+class TestHoloMemoryHealthCheck:
+    """Tests for HoloMemory.health_check()."""
+
+    @pytest.fixture
+    def holo(self):
+        import os
+        import tempfile
+
+        fd, db_file = tempfile.mkstemp(suffix=".db")
+        os.close(fd)
+        from holo_memory import HoloMemory
+
+        return HoloMemory(db_file)
+
+    def test_health_check_returns_dict(self, holo):
+        result = holo.health_check()
+        assert isinstance(result, dict)
+
+    def test_health_check_status_healthy(self, holo):
+        result = holo.health_check()
+        assert result["status"] == "healthy"
+
+    def test_health_check_has_required_keys(self, holo):
+        result = holo.health_check()
+        required = {"status", "working_memory_used", "working_memory_capacity", "ltm_available"}
+        assert required.issubset(result.keys())
+
+    def test_health_check_wm_used_increments(self, holo):
+        holo.wm_store("hc_key", "hc_val")
+        result = holo.health_check()
+        assert result["working_memory_used"] >= 1
+
+    def test_health_check_ltm_available_after_write(self, holo):
+        holo.wm_store("ltm_test", "val")
+        holo.consolidate("ltm_test")
+        result = holo.health_check()
+        assert result["ltm_available"] is True
+
+
+# =============================================================================
+# LRU eviction tests
+# =============================================================================
+
+
+class TestHoloMemoryLRUEviction:
+    """LRU eviction behaviour using _LRUDict directly and HoloMemory.wm_store."""
+
+    def test_lru_eviction_when_full(self):
+        """Inserting a 4th item into a maxsize=3 _LRUDict must evict the LRU entry."""
+        from holo_memory import _LRUDict
+
+        lru: _LRUDict = _LRUDict(maxsize=3)
+        lru["k1"] = "v1"
+        lru["k2"] = "v2"
+        lru["k3"] = "v3"
+        lru["k4"] = "v4"  # should evict k1 (LRU)
+        assert "k1" not in lru, "Oldest (LRU) key must be evicted"
+        assert len(lru) <= 3
+
+    def test_lru_capacity_respected(self):
+        """wm_store must never let _wm exceed its declared maxsize."""
+        import os
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            from holo_memory import HoloMemory
+
+            holo = HoloMemory(os.path.join(tmp, "test_cap.db"))
+            cap = holo._wm.maxsize
+            for i in range(cap + 20):
+                holo.wm_store(f"key{i}", f"val{i}")
+            result = holo.health_check()
+            assert result["working_memory_used"] <= cap
+
+
+# =============================================================================
+# Thread-safety tests
+# =============================================================================
+
+
+class TestHoloMemoryConcurrency:
+    """Concurrent write safety for HoloMemory."""
+
+    @pytest.fixture
+    def holo(self):
+        import os
+        import tempfile
+
+        fd, db_file = tempfile.mkstemp(suffix=".db")
+        os.close(fd)
+        from holo_memory import HoloMemory
+
+        return HoloMemory(db_file)
+
+    def test_thread_safe_concurrent_writes(self, holo):
+        import threading
+
+        errors: list = []
+
+        def writer(n: int) -> None:
+            try:
+                for i in range(5):
+                    holo.wm_store(f"thread{n}_key{i}", f"val_{n}_{i}")
+            except Exception as exc:  # noqa: BLE001
+                errors.append(exc)
+
+        threads = [threading.Thread(target=writer, args=(i,)) for i in range(3)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(timeout=10)
+
+        assert len(errors) == 0, f"Thread safety errors: {errors}"

@@ -24,11 +24,8 @@ _microkernel_dir = os.path.abspath(
 if _microkernel_dir not in sys.path:
     sys.path.insert(0, _microkernel_dir)
 
-import pytest
 
-import immunity_guard as ig
 from immunity_guard import (
-    ImmunityGuard,
     _AUTO_HEAL_THRESHOLD,
     _FREEZE_THRESHOLD,
     _TL3_ESCALATION_COUNT,
@@ -37,8 +34,8 @@ from immunity_guard import (
     _TL_DYNAMIC,
     _TL_FATAL,
     _TL_WARN,
+    ImmunityGuard,
 )
-
 
 # ---------------------------------------------------------------------------
 # Module-level constant value tests
@@ -159,8 +156,7 @@ def test_sacred_paths_non_empty():
 
 
 def test_whitelist_has_prime_agent():
-    """@Prime must be in the default whitelist."""
-    from immunity_guard import WHITELIST, _DEFAULT_WHITELIST
+    """@Prime must be in the *default* whitelist (WHITELIST may be runtime-modified)."""
+    from immunity_guard import _DEFAULT_WHITELIST
 
     assert "@Prime" in _DEFAULT_WHITELIST
-    assert "@Prime" in WHITELIST
