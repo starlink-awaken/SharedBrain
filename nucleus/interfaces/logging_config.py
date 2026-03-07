@@ -89,6 +89,8 @@ class BOSJsonFormatter(logging.Formatter):
             "levelname", "levelno", "lineno", "module", "msecs", "message",
             "pathname", "process", "processName", "relativeCreated",
             "stack_info", "thread", "threadName", "exc_info", "exc_text",
+            # Python 3.12+ asyncio task name
+            "taskName",
             # injected by BOSContextFilter
             "intent_id", "task_id", "worker_id", "session_id",
             # injected by BOSJsonFormatter itself

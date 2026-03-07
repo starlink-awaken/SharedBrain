@@ -32,6 +32,7 @@ import yaml
 from .api_client import DaemonConnectionError, bos_call, make_request
 
 # Local imports
+from .migrate import handle_migrate, register_migrate_parser
 from .ui import console, create_table, print_error, print_info, print_success, print_warning
 
 __version__ = "1.2.0"
@@ -1199,6 +1200,9 @@ def main():
     mcp_subparsers.add_parser("stop", help="Stop the running MCP server")
     mcp_subparsers.add_parser("status", help="Show MCP server status (port / uptime)")
 
+    # migrate
+    register_migrate_parser(subparsers)
+
     args = parser.parse_args()
 
     if args.command == "status":
@@ -1235,6 +1239,8 @@ def main():
             handle_results_show(args)
     elif args.command == "mcp":
         handle_mcp(args)
+    elif args.command == "migrate":
+        handle_migrate(args)
 
 if __name__ == "__main__":
     try:
