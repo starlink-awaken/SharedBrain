@@ -57,6 +57,7 @@ docs/exec-plans/
 | [Phase-2-Federation](completed/Phase-2-Federation.md) | M4+M5 | Q3 2026 | ✅ DONE | 100% — 4332 tests |
 | Phase-3-Integration | M6+M7+M8 | Q4 2026+ | ✅ DONE | 100% — 4395 tests |
 | [Phase-4-Autonomy](completed/Phase-4-Autonomy.md) | M9+M10+M11 | 2026-03-07 | ✅ DONE | 100% — 4506 tests |
+| [Phase-5-Hardening](completed/Phase-5-Hardening.md) | M12 | 2026-03-07 | ✅ DONE | 100% — 4619 tests |
 
 ---
 
