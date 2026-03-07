@@ -49,7 +49,7 @@ class QLearningAgent:
         self.epsilon_min = epsilon_min
         self.epsilon_decay = epsilon_decay
         self._q: dict[tuple, dict[str, float]] = defaultdict(
-            lambda: {a: 0.0 for a in self.actions}
+            lambda: dict.fromkeys(self.actions, 0.0)
         )
         self._steps = 0
         self._lock = threading.Lock()
