@@ -1,0 +1,3 @@
+{"timestamp": "2026-03-07T14:30:39.390Z", "level": "INFO", "message": "hello", "component": "test", "logger": "bos.test", "intent_id": "", "task_id": "abc", "worker_id": "wk-007", "session_id": "sess-xyz", "extra": {"taskName": null}}
+{"timestamp": "2026-03-07T14:30:39.391Z", "level": "WARNING", "message": "context test", "component": "test", "logger": "bos.test", "intent_id": "", "task_id": "abc", "worker_id": "wk-007", "session_id": "sess-xyz", "extra": {"taskName": null, "custom_field": "my_value"}}
+{"timestamp": "2026-03-07T14:30:39.391Z", "level": "ERROR", "message": "outside context", "component": "test", "logger": "bos.test", "intent_id": "", "task_id": "", "worker_id": "", "session_id": "", "extra": {"taskName": null}}

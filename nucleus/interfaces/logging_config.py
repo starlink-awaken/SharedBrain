@@ -25,12 +25,12 @@ import logging
 import logging.handlers
 import os
 import sys
-import traceback
+from collections.abc import Generator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Generator
+from typing import Any
 
 # ---------------------------------------------------------------------------
 # ContextVar definitions — thread/coroutine safe context storage
