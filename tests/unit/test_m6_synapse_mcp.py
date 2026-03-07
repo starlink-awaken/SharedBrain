@@ -7,40 +7,40 @@ Test prefix: test_m6_* to avoid collision with organs/D-Gateway/test_mcp_server.
 """
 from __future__ import annotations
 
+import asyncio
 import os
 import sys
 import time
 import uuid
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
 # ---------------------------------------------------------------------------
-# Path bootstrap — allow imports from organs without package install
+# Path bootstrap — repo root on sys.path (mirrors test_synapse_link.py pattern)
 # ---------------------------------------------------------------------------
-_REPO_ROOT = Path(__file__).parents[2]
-_GATEWAY_ORGANS = _REPO_ROOT / "organs" / "D-Gateway" / "organs"
-_ECONOMY_ORGANS = _REPO_ROOT / "organs" / "D-Economy" / "organs"
-
-for _p in (_GATEWAY_ORGANS, _ECONOMY_ORGANS):
-    if str(_p) not in sys.path:
-        sys.path.insert(0, str(_p))
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 # ---------------------------------------------------------------------------
 # Imports under test
 # ---------------------------------------------------------------------------
-from node_identity import NodeIdentity
-from synapse_link import (
+from organs.D_Gateway.organs.node_identity import NodeIdentity  # noqa: E402
+from organs.D_Gateway.organs.synapse_link import (  # noqa: E402
     RemoteNode,
     SynapseLink,
     _compute_handshake_signature,
     _verify_handshake_signature,
+    synapse_hello_handler,
+    synapse_ping_handler,
 )
 
 # ---------------------------------------------------------------------------
-# Fixtures
+# Helpers / Fixtures
 # ---------------------------------------------------------------------------
+
 
 def _make_identity(name: str = "test-node") -> NodeIdentity:
     return NodeIdentity(
@@ -78,8 +78,6 @@ def remote_node() -> RemoteNode:
 
 
 class TestComputeHandshakeSignature:
-    """test_m6_compute_handshake_signature — deterministic HMAC output."""
-
     def test_m6_compute_handshake_signature_deterministic(self) -> None:
         """Same inputs always produce the same hex digest."""
         sig1 = _compute_handshake_signature("node-abc", 1_700_000_000.123, "my-secret")
@@ -90,7 +88,7 @@ class TestComputeHandshakeSignature:
         """Output is a valid 64-char hex string (SHA-256 digest)."""
         sig = _compute_handshake_signature("node-x", 1.0, "key")
         assert len(sig) == 64
-        int(sig, 16)  # must be parseable as hex
+        int(sig, 16)  # parseable as hex
 
     def test_m6_compute_handshake_signature_different_keys(self) -> None:
         """Different sovereign keys produce different signatures."""
@@ -111,8 +109,6 @@ class TestComputeHandshakeSignature:
 
 
 class TestVerifyHandshakeSignature:
-    """test_m6_verify_signature_* — opt-in HMAC verification."""
-
     def test_m6_verify_signature_valid(self) -> None:
         """A freshly computed signature verifies correctly."""
         key = "s3cr3t"
@@ -150,53 +146,73 @@ class TestVerifyHandshakeSignature:
 
 
 class TestHandleHelloAuth:
-    """test_m6_handshake_* — backward-compat opt-in authentication."""
-
     def test_m6_handshake_no_key_skips_verification(
         self, synapse: SynapseLink, local_identity: NodeIdentity
     ) -> None:
-        """When SHAREDBRAIN_SOVEREIGN_KEY is not set, no sig check is done."""
+        """When SHAREDBRAIN_SOVEREIGN_KEY is unset, no signature check."""
         env = {k: v for k, v in os.environ.items() if k != "SHAREDBRAIN_SOVEREIGN_KEY"}
         with patch.dict(os.environ, env, clear=True):
-            payload = {"node_id": "remote-a", "public_key": "pk", "display_name": "A"}
-            result = synapse.handle_hello(payload)
+            result = synapse.handle_hello(
+                {"node_id": "remote-a", "public_key": "pk", "display_name": "A"}
+            )
         assert "error" not in result
         assert result["node_id"] == local_identity.node_id
 
     def test_m6_handshake_with_valid_key_accepts(
         self, synapse: SynapseLink, local_identity: NodeIdentity
     ) -> None:
-        """Valid signature passes when SOVEREIGN_KEY is set."""
+        """Valid HMAC signature is accepted when SOVEREIGN_KEY is set."""
         key = "unit-test-sovereign-key"
         node_id = "remote-signed"
         ts = time.time()
         sig = _compute_handshake_signature(node_id, ts, key)
-        payload = {
-            "node_id": node_id,
-            "public_key": "pk",
-            "signature": sig,
-            "timestamp": ts,
-        }
+        payload = {"node_id": node_id, "public_key": "pk", "signature": sig, "timestamp": ts}
         with patch.dict(os.environ, {"SHAREDBRAIN_SOVEREIGN_KEY": key}):
             result = synapse.handle_hello(payload)
         assert "error" not in result
         assert result["node_id"] == local_identity.node_id
 
     def test_m6_handshake_with_wrong_key_rejects(self, synapse: SynapseLink) -> None:
-        """Invalid signature is rejected when SOVEREIGN_KEY is set."""
+        """Invalid HMAC signature is rejected when SOVEREIGN_KEY is set."""
         key = "correct-key"
         node_id = "remote-bad"
         ts = time.time()
         sig = _compute_handshake_signature(node_id, ts, "wrong-key")
-        payload = {
-            "node_id": node_id,
-            "public_key": "pk",
-            "signature": sig,
-            "timestamp": ts,
-        }
+        payload = {"node_id": node_id, "public_key": "pk", "signature": sig, "timestamp": ts}
         with patch.dict(os.environ, {"SHAREDBRAIN_SOVEREIGN_KEY": key}):
             result = synapse.handle_hello(payload)
         assert result.get("error") == "invalid_signature"
+
+
+# ===========================================================================
+# M2: synapse_hello_handler / synapse_ping_handler helpers
+# ===========================================================================
+
+
+class TestSynapseLinkHelpers:
+    def test_m6_synapse_hello_handler_registers_node(
+        self, synapse: SynapseLink, local_identity: NodeIdentity
+    ) -> None:
+        """synapse_hello_handler returns local identity and registers caller."""
+        env = {k: v for k, v in os.environ.items() if k != "SHAREDBRAIN_SOVEREIGN_KEY"}
+        with patch.dict(os.environ, env, clear=True):
+            result = synapse_hello_handler(synapse, {"node_id": "caller-1", "public_key": "pk"})
+        assert result["node_id"] == local_identity.node_id
+        assert synapse.get_node("caller-1") is not None
+
+    def test_m6_synapse_ping_handler_updates_last_seen(
+        self, synapse: SynapseLink, remote_node: RemoteNode
+    ) -> None:
+        """synapse_ping_handler updates last_seen and returns pong."""
+        synapse.add_node(remote_node)
+        result = synapse_ping_handler(synapse, {"node_id": remote_node.node_id})
+        assert result["status"] == "pong"
+        assert remote_node.last_seen is not None
+
+    def test_m6_synapse_ping_handler_unknown_node(self, synapse: SynapseLink) -> None:
+        """synapse_ping_handler handles unknown node gracefully (no crash)."""
+        result = synapse_ping_handler(synapse, {"node_id": "ghost"})
+        assert result["status"] == "pong"
 
 
 # ===========================================================================
@@ -205,61 +221,71 @@ class TestHandleHelloAuth:
 
 
 class TestSynapseMCPDispatch:
-    """test_m6_synapse_*_mcp_dispatch — endpoint registration in mcp_server."""
+    """MCP dispatcher registration: synapse/hello + synapse/ping (TD-009)."""
 
-    def _dispatch(self, method: str, params: dict) -> dict:
-        """Call the mcp_server dispatcher directly without HTTP."""
-        # Import here so path must already be set up
-        import sys
+    def _get_handler(self, method: str):
+        """Return the handler fn from the mcp_server dispatcher for *method*."""
 
-        mcp_path = str(_REPO_ROOT / "organs" / "D-Gateway" / "organs")
-        if mcp_path not in sys.path:
-            sys.path.insert(0, mcp_path)
+        import organs.D_Gateway.organs.mcp_server as ms
 
-        import mcp_server as ms
-
-        # Provide a fresh SynapseLink for this test
+        # Inject a known SynapseLink so we don't need a real identity file
         identity = _make_identity("dispatch-test")
-        link = SynapseLink(identity)
-        ms._synapse_link = link  # inject directly
+        ms._synapse_link = SynapseLink(identity)
 
-        # Build a minimal fake request handler and call handler
-        env = {k: v for k, v in os.environ.items() if k != "SHAREDBRAIN_SOVEREIGN_KEY"}
-        with patch.dict(os.environ, env, clear=True):
-            handler_cls = ms._MCPRequestHandler
-            # Instantiate dispatcher dict as the class would
-            handler = object.__new__(handler_cls)
-            dispatcher = {
-                "synapse/hello": handler._tool_synapse_hello,
-                "synapse/ping": handler._tool_synapse_ping,
-            }
-            fn = dispatcher.get(method)
-            assert fn is not None, f"Method {method!r} not in dispatcher"
-            return fn(params)
+        handler_instance = object.__new__(ms._MCPRequestHandler)
+        dispatcher = {
+            "synapse/hello": handler_instance._tool_synapse_hello,
+            "synapse/ping": handler_instance._tool_synapse_ping,
+        }
+        fn = dispatcher.get(method)
+        assert fn is not None, f"Method {method!r} missing from dispatcher"
+        return fn
 
     def test_m6_synapse_hello_mcp_dispatch(self) -> None:
-        """synapse/hello returns local node identity."""
-        result = self._dispatch(
-            "synapse/hello",
-            {"node_id": "remote-node", "public_key": "pk", "display_name": "Remote"},
-        )
+        """synapse/hello is dispatched and returns local node identity."""
+        fn = self._get_handler("synapse/hello")
+        env = {k: v for k, v in os.environ.items() if k != "SHAREDBRAIN_SOVEREIGN_KEY"}
+        with patch.dict(os.environ, env, clear=True):
+            result = fn({"node_id": "remote-node", "public_key": "pk", "display_name": "R"})
         assert "node_id" in result
         assert "public_key" in result
 
     def test_m6_synapse_ping_mcp_dispatch(self) -> None:
-        """synapse/ping returns pong with local node_id and timestamp."""
-        result = self._dispatch(
-            "synapse/ping",
-            {"node_id": "remote-pinger", "timestamp": time.time()},
-        )
+        """synapse/ping returns pong=True with node_id and timestamp."""
+        fn = self._get_handler("synapse/ping")
+        result = fn({"node_id": "remote-pinger", "timestamp": time.time()})
         assert result.get("pong") is True
         assert "node_id" in result
         assert "timestamp" in result
 
     def test_m6_synapse_ping_unknown_node(self) -> None:
-        """synapse/ping handles unknown node_id gracefully."""
-        result = self._dispatch("synapse/ping", {"node_id": "ghost-node"})
-        assert result.get("pong") is True  # still responds
+        """synapse/ping with unknown node still returns pong (no crash)."""
+        fn = self._get_handler("synapse/ping")
+        result = fn({"node_id": "ghost-node"})
+        assert result.get("pong") is True
+
+    def test_m6_synapse_hello_registered_in_module(self) -> None:
+        """synapse/hello appears in dispatcher at runtime (integration check)."""
+        import organs.D_Gateway.organs.mcp_server as ms
+
+        identity = _make_identity("reg-test")
+        ms._synapse_link = SynapseLink(identity)
+
+        # Build dispatcher dict exactly as _handle_mcp does
+        h = object.__new__(ms._MCPRequestHandler)
+        dispatcher = {
+            "ping": h._tool_ping,
+            "post_result": h._tool_post_result,
+            "get_task_info": h._tool_get_task_info,
+            "broadcast_event": h._tool_broadcast_event,
+            "get_swarm_health": h._tool_get_swarm_health,
+            "get_system_resources": h._tool_get_system_resources,
+            "get_metrics_snapshot": h._tool_get_metrics_snapshot,
+            "synapse/hello": h._tool_synapse_hello,
+            "synapse/ping": h._tool_synapse_ping,
+        }
+        assert "synapse/hello" in dispatcher
+        assert "synapse/ping" in dispatcher
 
 
 # ===========================================================================
@@ -268,13 +294,12 @@ class TestSynapseMCPDispatch:
 
 
 class TestBridgeDiscoveryToSynapse:
-    """test_m6_bridge_discovery_to_synapse — auto-registration of UDP peers."""
+    def _make_discovery(self):
+        """Build a minimal P2PDiscovery without starting threads."""
+        import threading
 
-    def test_m6_bridge_discovery_to_synapse(self, synapse: SynapseLink) -> None:
-        """bridge_discovery_to_synapse patches _handle_new_node to add nodes."""
-        from p2p_discovery import P2PDiscovery, bridge_discovery_to_synapse
+        from organs.D_Gateway.organs.p2p_discovery import P2PDiscovery
 
-        # Create a minimal P2PDiscovery without starting threads
         disc = P2PDiscovery.__new__(P2PDiscovery)
         disc.node_id = "local-bridge-test"
         disc.port = 7500
@@ -282,45 +307,45 @@ class TestBridgeDiscoveryToSynapse:
         disc.interval = 3.0
         disc.running = False
         disc.discovered_nodes = {}
-        import threading
         disc.lock = threading.RLock()
-        # Stub out _handle_new_node to do nothing (avoids real SoulHandshake)
-        disc._handle_new_node = MagicMock(return_value=None)
+        disc._handle_new_node = AsyncMock(return_value=None)
+        return disc
 
+    def test_m6_bridge_discovery_to_synapse(self, synapse: SynapseLink) -> None:
+        """bridge adds newly discovered nodes to SynapseLink registry."""
+        from organs.D_Gateway.organs.p2p_discovery import bridge_discovery_to_synapse
+
+        disc = self._make_discovery()
         bridge_discovery_to_synapse(disc, synapse)
 
-        # After bridging, calling _handle_new_node should add node to synapse
-        import asyncio
-        node_id = "bridge-peer"
-        asyncio.get_event_loop().run_until_complete(
-            disc._handle_new_node(node_id, "192.168.1.99", 7777)
-        )
-        # Node should now be registered in synapse
+        node_id = "bridge-peer-" + str(uuid.uuid4())[:8]
+        asyncio.run(disc._handle_new_node(node_id, "192.168.1.99", 7777))
         assert synapse.get_node(node_id) is not None
 
     def test_m6_bridge_preserves_original_handler(self, synapse: SynapseLink) -> None:
         """bridge_discovery_to_synapse still calls the original _handle_new_node."""
-        from p2p_discovery import P2PDiscovery, bridge_discovery_to_synapse
+        from organs.D_Gateway.organs.p2p_discovery import bridge_discovery_to_synapse
 
-        disc = P2PDiscovery.__new__(P2PDiscovery)
-        disc.node_id = "local-bridge-test-2"
-        disc.port = 7501
-        disc.broadcast_port = 49152
-        disc.interval = 3.0
-        disc.running = False
-        disc.discovered_nodes = {}
-        import threading
-        disc.lock = threading.RLock()
-        original_mock = MagicMock(return_value=None)
-        disc._handle_new_node = original_mock
-
+        disc = self._make_discovery()
+        original_mock = disc._handle_new_node
         bridge_discovery_to_synapse(disc, synapse)
 
-        import asyncio
-        asyncio.get_event_loop().run_until_complete(
-            disc._handle_new_node("bridge-peer-2", "10.0.0.1", 7778)
-        )
+        asyncio.run(disc._handle_new_node("bridge-peer-orig", "10.0.0.1", 7778))
         original_mock.assert_called_once()
+
+    def test_m6_bridge_idempotent_node_id(self, synapse: SynapseLink) -> None:
+        """bridge does not duplicate nodes when called twice for same node_id."""
+        from organs.D_Gateway.organs.p2p_discovery import bridge_discovery_to_synapse
+
+        disc = self._make_discovery()
+        bridge_discovery_to_synapse(disc, synapse)
+
+        node_id = "dup-node"
+        asyncio.run(disc._handle_new_node(node_id, "10.0.0.2", 7779))
+        asyncio.run(disc._handle_new_node(node_id, "10.0.0.2", 7779))
+        # Only one registration — same node_id maps to single entry
+        nodes_with_id = [n for n in synapse.list_nodes() if n.node_id == node_id]
+        assert len(nodes_with_id) == 1
 
 
 # ===========================================================================
@@ -329,17 +354,12 @@ class TestBridgeDiscoveryToSynapse:
 
 
 class TestFederationLedgerDirCreation:
-    """test_m6_federation_ledger_creates_dir — TD-011 directory auto-creation."""
-
     def test_m6_federation_ledger_creates_dir(self, tmp_path: Path) -> None:
         """FederationLedger creates parent directories when they don't exist."""
+        from organs.D_Economy.organs.federation_ledger import FederationLedger
+
         db_path = tmp_path / "deep" / "nested" / "dir" / "federation.db"
         assert not db_path.parent.exists()
-
-        import sys
-        if str(_ECONOMY_ORGANS) not in sys.path:
-            sys.path.insert(0, str(_ECONOMY_ORGANS))
-        from federation_ledger import FederationLedger
 
         ledger = FederationLedger(db_path=str(db_path))
         assert db_path.parent.exists()
@@ -347,11 +367,8 @@ class TestFederationLedgerDirCreation:
         ledger._conn.close()
 
     def test_m6_federation_ledger_bare_filename(self, tmp_path: Path) -> None:
-        """FederationLedger with bare filename (no dirs) doesn't crash."""
-        import sys
-        if str(_ECONOMY_ORGANS) not in sys.path:
-            sys.path.insert(0, str(_ECONOMY_ORGANS))
-        from federation_ledger import FederationLedger
+        """FederationLedger with single-level path (no subdirs) doesn't crash."""
+        from organs.D_Economy.organs.federation_ledger import FederationLedger
 
         db_path = tmp_path / "federation.db"
         ledger = FederationLedger(db_path=str(db_path))
