@@ -9,6 +9,7 @@ import threading
 import time
 import uuid
 from collections.abc import Callable
+from pathlib import Path
 from threading import RLock
 from typing import Any
 
@@ -271,10 +272,14 @@ class Hatcher(BaseMembrane):
             return self._hatch_internal_thread(
                 spore_config, task_prompt, eu_budget, soul_context=soul_context
             )
+        elif handler_type == "agent_cli":
+            return self._hatch_agent_cli(
+                spore_config, task_prompt, eu_budget, soul_context=soul_context
+            )
         else:
             raise ValueError(
                 f"[Hatcher] Unsupported handler_type='{handler_type}' for spore '{spore_id}'. "
-                f"Supported types: 'cli_subprocess', 'internal_thread'."
+                f"Supported types: 'cli_subprocess', 'internal_thread', 'agent_cli'."
             )
 
     def terminate(self, worker_id: str, reason: str = "explicit_terminate") -> None:
@@ -370,9 +375,45 @@ class Hatcher(BaseMembrane):
                 f"[Hatcher] Injecting soul context role_id={soul_context.get('role_id')!r} "
                 f"into worker env."
             )
+        # ── HoloMemory injection ──────────────────────────────────────────────
+        try:
+            from organs.D_Gateway.organs.holo_memory_injector import HoloMemoryInjector
+
+            role_id = soul_context.get("role_id", "") if soul_context else ""
+            task_intent = task_prompt[:200] if task_prompt else ""
+            _mem_injector = HoloMemoryInjector()
+            _mem_slices = _mem_injector.retrieve_for_role(
+                role_id=role_id, task_intent=task_intent
+            )
+            if _mem_slices:
+                env["BOS_MEMORY_CONTEXT"] = _mem_injector.serialize_for_env(_mem_slices)
+                logger.debug(
+                    "[Hatcher] Injected %d memory slice(s) into worker env.", len(_mem_slices)
+                )
+        except Exception as _exc:  # noqa: BLE001
+            logger.debug("[Hatcher] HoloMemory injection skipped (non-fatal): %s", _exc)
+
+        # ── Knowledge graph injection ─────────────────────────────────────────
+        try:
+            from organs.D_Gateway.organs.knowledge_injector import KnowledgeInjector
+
+            role_id = soul_context.get("role_id", "") if soul_context else ""
+            _know_injector = KnowledgeInjector()
+            _know_slices = _know_injector.get_static_knowledge(role_id)
+            if _know_slices:
+                env["BOS_KNOWLEDGE_CONTEXT"] = _know_injector.serialize_for_env(_know_slices)
+                logger.debug(
+                    "[Hatcher] Injected %d knowledge slice(s) into worker env.", len(_know_slices)
+                )
+        except Exception as _exc:  # noqa: BLE001
+            logger.debug("[Hatcher] Knowledge injection skipped (non-fatal): %s", _exc)
+
         capabilities: list[str] = spore_config.get("capabilities", [])
         worker_id = f"worker_{spore_config.get('id', 'unknown')}_{uuid.uuid4().hex[:8]}"
         spore_id = spore_config.get("id", "unknown")
+
+        # ── Standard identity injection ───────────────────────────────────────
+        self._inject_identity(worker_id=worker_id, spore_config=spore_config, env=env)
 
         logger.info(f"[Hatcher] Spawning worker={worker_id} cmd={cmd[0]!r} …")
 
@@ -499,6 +540,13 @@ class Hatcher(BaseMembrane):
         capabilities: list[str] = spore_config.get("capabilities", [])
         worker_id = f"worker_{spore_id}_{uuid.uuid4().hex[:8]}"
 
+        # ── Standard identity injection (into os.environ for thread visibility) ──
+        _thread_env: dict[str, str] = {}
+        self._inject_identity(worker_id=worker_id, spore_config=spore_config, env=_thread_env)
+        # Internal threads share the parent process env; set vars for any thread-local reads
+        for _k, _v in _thread_env.items():
+            os.environ.setdefault(_k, _v)
+
         result_bus = ResultBus.get_instance()
         cancel_event = threading.Event()
 
@@ -540,6 +588,248 @@ class Hatcher(BaseMembrane):
         logger.info(
             f"[Hatcher] ✅ Internal thread worker '{worker_id}' hatched "
             f"(thread_ident={thread.ident}, eu_budget={eu_budget})"
+        )
+        return handle
+
+    # ─── Identity injection (all three handler types) ─────────────────────────
+
+    def _inject_identity(
+        self,
+        worker_id: str,
+        spore_config: dict[str, Any],
+        env: dict[str, str],
+        context_file: str = "",
+        mcp_endpoint: str = "",
+    ) -> None:
+        """Inject standard BOS identity env vars into *env* (mutates in place).
+
+        Called by all three handler types so that every spawned worker—regardless
+        of how it is launched—exposes a uniform identity surface readable via
+        :meth:`WorkerIdentity.from_env`.
+
+        Injected for **all** handler types:
+            ``BOS_WORKER_ID``, ``BOS_ROLE_ID``, ``BOS_TASK_ID``,
+            ``BOS_SESSION_ID``, ``BOS_SOUL_PATH``
+
+        Injected for ``agent_cli`` only (when *context_file* / *mcp_endpoint*
+        are non-empty):
+            ``BOS_MCP_ENDPOINT``, ``BOS_CONTEXT_FILE``
+
+        Args:
+            worker_id:     Unique worker identifier for this worker.
+            spore_config:  Spore dict (sourced for role_id, task_id, session_id).
+            env:           Mutable env dict to update.
+            context_file:  Path to the ``.bos_worker_*.json`` file (agent_cli only).
+            mcp_endpoint:  MCP server URL (agent_cli only).
+        """
+        role_id = spore_config.get("role_id", spore_config.get("id", "unknown"))
+        task_id = spore_config.get("task_id", f"task-{worker_id[:8]}")
+        session_id = spore_config.get(
+            "session_id", os.environ.get("BOS_SESSION_ID", "")
+        )
+        # Resolve SOUL.md path from project root
+        soul_path = str(Path(_project_root) / "SOUL.md") if _project_root else "SOUL.md"
+
+        env["BOS_WORKER_ID"] = worker_id
+        env["BOS_ROLE_ID"] = role_id
+        env["BOS_TASK_ID"] = task_id
+        env["BOS_SESSION_ID"] = session_id
+        env["BOS_SOUL_PATH"] = soul_path
+
+        if mcp_endpoint:
+            env["BOS_MCP_ENDPOINT"] = mcp_endpoint
+        if context_file:
+            env["BOS_CONTEXT_FILE"] = context_file
+
+    # ─── agent_cli handler ────────────────────────────────────────────────────
+
+    def _hatch_agent_cli(
+        self,
+        spore_config: dict[str, Any],
+        task_prompt: str,
+        eu_budget: float,
+        soul_context: dict | None = None,
+    ) -> WorkerHandle:
+        """Spawn an external agent CLI process using the Bootstrap Protocol.
+
+        External Agent Bootstrap Protocol
+        ----------------------------------
+        This handler implements the contract by which an external agent
+        (e.g. a Claude Code session, a custom CLI tool) discovers its
+        SharedBrain identity and task assignment **without** any in-process
+        coupling.
+
+        **Bootstrap sequence (Hatcher side)**:
+
+        1. Generate a unique *worker_id*.
+        2. Build a :class:`~nucleus.interfaces.worker_context.WorkerContext` that
+           carries the worker's identity, MCP endpoint, SOUL.md path, and the
+           full spore dict as ``task_payload``.
+        3. Serialise the context to ``/tmp/.bos_worker_{worker_id}.json`` via
+           :func:`~nucleus.interfaces.worker_context.write_worker_context`.
+        4. Inject standard identity env vars (``BOS_WORKER_ID``, ``BOS_ROLE_ID``,
+           ``BOS_TASK_ID``, ``BOS_SESSION_ID``, ``BOS_SOUL_PATH``) **plus**
+           ``BOS_MCP_ENDPOINT`` and ``BOS_CONTEXT_FILE`` into the subprocess
+           environment.
+        5. Spawn ``spore_config["command"]`` as a **non-blocking**
+           :class:`subprocess.Popen` (returns immediately — the external agent
+           runs independently).
+        6. Return a :class:`~nucleus.interfaces.swarm.WorkerHandle` whose
+           ``context_file`` attribute carries the path for callers that need it.
+
+        **Bootstrap sequence (agent side)**::
+
+            import json, os
+            ctx = json.load(open(os.environ["BOS_CONTEXT_FILE"]))
+            # Available keys:
+            # ctx["worker_id"], ctx["role_id"], ctx["task_id"],
+            # ctx["mcp_endpoint"], ctx["soul_md_path"], ctx["task_payload"]
+
+        **Posting results back**::
+
+            from organs.D_Gateway.organs.mcp_server import MCPClient
+            MCPClient(ctx["mcp_endpoint"]).post_result(
+                ctx["task_id"], ctx["worker_id"], success=True, output="..."
+            )
+
+        **Context file persistence**: The file at ``BOS_CONTEXT_FILE`` is written
+        before the subprocess starts and is **not** cleaned up by the Hatcher.
+        The external agent (or its orchestrator) is responsible for removal.
+
+        Args:
+            spore_config:  Spore dict.  Must have a ``"command"`` key whose value
+                           is either a string (parsed with :func:`shlex.split`) or
+                           a list of strings.
+            task_prompt:   Raw task description; appended to the command if the
+                           template contains ``{TASK_PROMPT}``, otherwise passed
+                           via the context file's ``task_payload``.
+            eu_budget:     EU budget ceiling for this worker.
+            soul_context:  Optional soul role context forwarded as soul env vars.
+
+        Returns:
+            A :class:`~nucleus.interfaces.swarm.WorkerHandle` with ``state=ACTIVE``,
+            ``pid`` of the spawned process, and ``context_file`` set to the
+            absolute path of the written context file.
+
+        Raises:
+            ValueError:  ``spore_config`` is missing the ``"command"`` key.
+            HatchError:  The subprocess could not be spawned.
+        """
+        # Lazy import to avoid circular deps at module load time
+        try:
+            from nucleus.interfaces.worker_context import WorkerContext, write_worker_context
+        except ImportError:
+            from worker_context import WorkerContext, write_worker_context  # type: ignore[no-redef]
+
+        spore_id = spore_config.get("id", "unknown")
+        capabilities: list[str] = spore_config.get("capabilities", [])
+        worker_id = f"worker_{spore_id}_{uuid.uuid4().hex[:8]}"
+
+        # ── Resolve MCP endpoint ──────────────────────────────────────────────
+        mcp_endpoint = os.environ.get("BOS_MCP_ENDPOINT", "http://localhost:7433/mcp")
+        try:
+            from organs.D_Gateway.organs.mcp_server import MCPServerManager
+            _mgr = MCPServerManager.__new__(MCPServerManager)
+            # Only call get_endpoint if the manager exposes it without requiring start()
+            if hasattr(_mgr, "get_endpoint") and hasattr(_mgr, "actual_port"):
+                _mgr.actual_port = int(os.environ.get("BOS_MCP_PORT", "7433"))
+                mcp_endpoint = _mgr.get_endpoint()
+        except Exception:  # noqa: BLE001
+            pass  # Fall back to env var / default
+
+        # ── Build context file path ───────────────────────────────────────────
+        context_file = f"/tmp/.bos_worker_{worker_id}.json"
+
+        # ── Resolve SOUL.md path ──────────────────────────────────────────────
+        soul_md_path = str(Path(_project_root) / "SOUL.md") if _project_root else "SOUL.md"
+
+        # ── Write WorkerContext to temp file ──────────────────────────────────
+        ctx = WorkerContext(
+            worker_id=worker_id,
+            role_id=spore_config.get("role_id", spore_id),
+            task_id=spore_config.get("task_id", f"task-{worker_id[:8]}"),
+            mcp_endpoint=mcp_endpoint,
+            soul_md_path=soul_md_path,
+            task_payload=dict(spore_config),  # full spore dict as payload
+        )
+        write_worker_context(ctx, context_file)
+        logger.info(
+            f"[Hatcher] agent_cli context written to '{context_file}' "
+            f"worker_id='{worker_id}'"
+        )
+
+        # ── Build env ─────────────────────────────────────────────────────────
+        env_whitelist: list[str] = spore_config.get("env_whitelist", [])
+        env = self._build_env(env_whitelist)
+
+        # Standard identity injection (includes MCP + context file)
+        self._inject_identity(
+            worker_id=worker_id,
+            spore_config=spore_config,
+            env=env,
+            context_file=context_file,
+            mcp_endpoint=mcp_endpoint,
+        )
+
+        # ── Soul role context injection (optional) ────────────────────────────
+        if soul_context:
+            env.update({
+                "BOS_SOUL_ROLE_ID": str(soul_context.get("role_id", "")),
+                "BOS_SOUL_PERSONA": str(soul_context.get("persona", "")),
+                "BOS_SOUL_CAPABILITIES": json.dumps(soul_context.get("capabilities", [])),
+                "BOS_SOUL_CONSTRAINTS": json.dumps(soul_context.get("constraints", [])),
+                "BOS_SOUL_CONTEXT": json.dumps(soul_context),
+            })
+
+        # ── Resolve command ───────────────────────────────────────────────────
+        raw_cmd = spore_config.get("command", "")
+        if not raw_cmd:
+            raise ValueError(
+                f"[Hatcher] agent_cli spore '{spore_id}' is missing the 'command' key."
+            )
+        if isinstance(raw_cmd, str):
+            # Support {TASK_PROMPT} in agent_cli command strings
+            cmd = self._build_command(raw_cmd, task_prompt)
+        else:
+            cmd = list(raw_cmd)
+
+        # ── Spawn non-blocking subprocess ─────────────────────────────────────
+        try:
+            process = subprocess.Popen(
+                cmd,
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                # No shell=True — security invariant
+            )
+        except (FileNotFoundError, PermissionError) as exc:
+            logger.error(f"[Hatcher] Failed to spawn agent_cli '{cmd[0]}': {exc}")
+            raise HatchError(
+                f"[Hatcher] Could not spawn agent_cli '{cmd[0]}' for spore "
+                f"'{spore_id}': {exc}"
+            ) from exc
+
+        now = time.time()
+        handle = WorkerHandle(
+            worker_id=worker_id,
+            spore_id=spore_id,
+            pid=process.pid,
+            state=WorkerState.ACTIVE,
+            eu_budget=eu_budget,
+            eu_consumed=0.0,
+            started_at=now,
+            last_heartbeat=now,
+            capabilities=capabilities,
+            process=process,
+            context_file=context_file,
+        )
+
+        with self._lock:
+            self._handles[worker_id] = handle
+
+        logger.info(
+            f"[Hatcher] ✅ agent_cli worker '{worker_id}' hatched "
+            f"(pid={process.pid}, eu_budget={eu_budget}, context_file='{context_file}')"
         )
         return handle
 

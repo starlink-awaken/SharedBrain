@@ -31,6 +31,7 @@ from __future__ import annotations
 # =============================================================================
 
 import json
+import os
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -59,6 +60,12 @@ class WorkerContext:
     mcp_endpoint: str
     soul_md_path: str
     task_payload: dict[str, Any] = field(default_factory=dict)
+
+    # Injected memory slices — populated by HoloMemoryInjector at spawn time
+    memory_context: list = field(default_factory=list)
+
+    # Injected knowledge graph slices — populated by KnowledgeInjector at spawn time
+    knowledge_context: list = field(default_factory=list)
 
     # Schema version for forward-compat
     _schema_version: str = field(default="1.0", init=False, repr=False)
@@ -126,4 +133,61 @@ def read_worker_context(path: str) -> WorkerContext:
         mcp_endpoint=data["mcp_endpoint"],
         soul_md_path=data["soul_md_path"],
         task_payload=data.get("task_payload", {}),
+        memory_context=data.get("memory_context", []),
+        knowledge_context=data.get("knowledge_context", []),
     )
+
+
+# ---------------------------------------------------------------------------
+# WorkerIdentity — lightweight env-var-based identity carrier
+# ---------------------------------------------------------------------------
+
+@dataclass
+class WorkerIdentity:
+    """Standardised identity for any SharedBrain SwarmWorker handler type.
+
+    Populated from env vars at process startup so that all three handler types
+    (``cli_subprocess``, ``internal_thread``, ``agent_cli``) share a uniform
+    identity surface.
+
+    Attributes:
+        worker_id:    Unique worker identifier (e.g. ``"worker_analyst_a1b2c3d4"``).
+        role_id:      Spore / role template ID (e.g. ``"analyst"``).
+        task_id:      The specific task this worker is executing.
+        session_id:   Orchestration session identifier.
+        soul_path:    Absolute path to the SOUL.md governing this worker.
+        mcp_endpoint: Full URL of the BOS MCP Server (``agent_cli`` only).
+        context_file: Path to the ``.bos_worker_*.json`` context file (``agent_cli`` only).
+    """
+
+    worker_id: str
+    role_id: str
+    task_id: str
+    session_id: str
+    soul_path: str
+    mcp_endpoint: str = ""
+    context_file: str = ""
+
+    @classmethod
+    def from_env(cls) -> "WorkerIdentity":
+        """Construct a :class:`WorkerIdentity` from the current process environment.
+
+        Reads the standard BOS env vars injected by :meth:`Hatcher._inject_identity`.
+
+        Returns:
+            Populated :class:`WorkerIdentity`.
+
+        Example::
+
+            identity = WorkerIdentity.from_env()
+            print(identity.worker_id)
+        """
+        return cls(
+            worker_id=os.environ.get("BOS_WORKER_ID", ""),
+            role_id=os.environ.get("BOS_ROLE_ID", ""),
+            task_id=os.environ.get("BOS_TASK_ID", ""),
+            session_id=os.environ.get("BOS_SESSION_ID", ""),
+            soul_path=os.environ.get("BOS_SOUL_PATH", ""),
+            mcp_endpoint=os.environ.get("BOS_MCP_ENDPOINT", ""),
+            context_file=os.environ.get("BOS_CONTEXT_FILE", ""),
+        )

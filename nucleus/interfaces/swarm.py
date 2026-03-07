@@ -67,6 +67,7 @@ class WorkerHandle:
     last_heartbeat: float = field(default_factory=time.time)
     capabilities: list[str] = field(default_factory=list)
     process: Any = field(default=None, repr=False)  # subprocess.Popen — excluded from repr
+    context_file: str = ""  # Path to .bos_worker_*.json (agent_cli workers only)
 
     @property
     def eu_remaining(self) -> float:
