@@ -111,9 +111,250 @@ def handle_health(args):
         console.print(f"[info]BOS_ROOT:[/] {bos_root}")
         console.print(f"[info]CLI version:[/] {__version__}")
 
+# =============================================================================
+# A1 / A2 helpers — Role Browser & Capability Guidance
+# =============================================================================
+
+def _scan_role_files(bos_root: str) -> list:
+    """Scan standard role directories for *.yaml / *.yml files."""
+    import glob as _glob
+
+    candidates = [
+        os.path.join(bos_root, "roles"),
+        os.path.join(bos_root, "config", "roles"),
+        os.path.join(bos_root, "data", "roles"),
+    ]
+    found = []
+    for directory in candidates:
+        if os.path.isdir(directory):
+            for ext in ("*.yaml", "*.yml"):
+                found.extend(_glob.glob(os.path.join(directory, "**", ext), recursive=True))
+                found.extend(_glob.glob(os.path.join(directory, ext)))
+    # Deduplicate preserving insertion order
+    seen: set = set()
+    unique = []
+    for f in found:
+        norm = os.path.normpath(f)
+        if norm not in seen:
+            seen.add(norm)
+            unique.append(norm)
+    return unique
+
+
+def _parse_role_meta(path: str) -> dict:
+    """Parse a role YAML file and extract display metadata."""
+    try:
+        with open(path) as fh:
+            data = yaml.safe_load(fh) or {}
+    except Exception:
+        return {
+            "role_id": os.path.basename(path),
+            "persona": "?",
+            "capabilities": [],
+            "constraints": [],
+            "ttl": "?",
+            "path": path,
+        }
+
+    if not isinstance(data, dict):
+        data = {}
+
+    identity = data.get("identity", {}) if isinstance(data.get("identity"), dict) else {}
+    role_id = identity.get("role_id", os.path.splitext(os.path.basename(path))[0])
+    persona = identity.get("persona", identity.get("name", "—"))
+    ttl = str(identity.get("ttl", data.get("ttl", "∞")))
+
+    raw_caps = data.get("capabilities", [])
+    if isinstance(raw_caps, dict):
+        caps: list = list(raw_caps.keys())
+    elif isinstance(raw_caps, list):
+        caps = raw_caps
+    else:
+        caps = []
+
+    raw_cons = data.get("constraints", [])
+    if isinstance(raw_cons, dict):
+        constraints: list = list(raw_cons.keys())
+    elif isinstance(raw_cons, list):
+        constraints = raw_cons
+    else:
+        constraints = []
+
+    return {
+        "role_id": role_id,
+        "persona": persona,
+        "capabilities": [str(c) for c in caps],
+        "constraints": [str(c) for c in constraints],
+        "ttl": ttl,
+        "path": path,
+    }
+
+
+def _interactive_role_select(role_files: list) -> str | None:
+    """Display a table of roles and return the path of the selected role (or None)."""
+    metas = [_parse_role_meta(p) for p in role_files]
+
+    # Always render the table first
+    table = create_table(
+        "Available Roles",
+        ["#", "Role ID", "Persona", "Capabilities", "Constraints", "TTL"],
+    )
+    for i, m in enumerate(metas, start=1):
+        caps_str = ", ".join(m["capabilities"][:3]) + ("…" if len(m["capabilities"]) > 3 else "")
+        cons_str = ", ".join(m["constraints"][:2]) + ("…" if len(m["constraints"]) > 2 else "")
+        table.add_row(
+            str(i),
+            m["role_id"],
+            m["persona"],
+            caps_str or "—",
+            cons_str or "—",
+            m["ttl"],
+        )
+    console.print(table)
+
+    choices = [f"{m['role_id']}  ({m['persona']})" for m in metas]
+    selected_path = None
+
+    # Try InquirerPy (arrow-key selection)
+    try:
+        from InquirerPy import inquirer  # type: ignore
+
+        answer = inquirer.select(
+            message="Select a role to possess:",
+            choices=choices,
+        ).execute()
+        selected_path = role_files[choices.index(answer)]
+        return selected_path
+    except ImportError:
+        pass
+
+    # Try questionary (arrow-key selection)
+    try:
+        import questionary  # type: ignore
+
+        answer = questionary.select(
+            "Select a role to possess:",
+            choices=choices,
+        ).ask()
+        if answer:
+            selected_path = role_files[choices.index(answer)]
+        return selected_path
+    except ImportError:
+        pass
+
+    # Fallback: simple numbered prompt
+    console.print("[cyan]Enter the number of the role to possess (or 'q' to quit):[/] ", end="")
+    try:
+        raw = input().strip()
+    except (EOFError, KeyboardInterrupt):
+        return None
+    if raw.lower() in ("q", "quit", ""):
+        return None
+    try:
+        idx = int(raw) - 1
+        if 0 <= idx < len(role_files):
+            selected_path = role_files[idx]
+        else:
+            print_error(f"Invalid selection: {raw}")
+    except ValueError:
+        print_error(f"Invalid input: {raw}")
+
+    return selected_path
+
+
+def _cap_to_commands(caps: list, role_id: str) -> list:
+    """Map role capabilities to contextual suggested bos commands."""
+    commands = [
+        'bos task submit --intent "..."',
+        "bos swarm radar",
+        "bos unpossess",
+    ]
+    cap_lower = " ".join(caps).lower()
+    if any(k in cap_lower for k in ("market_data", "market", "analysis", "analyze")):
+        commands.insert(1, 'bos task submit --intent "analyze market trends..."')
+    elif any(k in cap_lower for k in ("memory", "recall", "fact")):
+        commands.insert(1, f"bos memory query {role_id}")
+    elif any(k in cap_lower for k in ("swarm", "worker", "execute")):
+        commands.insert(1, 'bos task submit --intent "execute swarm task..."')
+    elif any(k in cap_lower for k in ("code", "develop", "build")):
+        commands.insert(1, 'bos task submit --intent "write code for..."')
+    return commands[:4]
+
+
+def _print_capability_guidance(
+    role_id: str,
+    caps: list,
+    constraints: list,
+    session_id: str,
+    ttl: str | None = None,
+) -> None:
+    """Print a structured capability guidance panel after successful possession."""
+    from rich.panel import Panel
+
+    lines = []
+
+    # Section 1: Capabilities
+    lines.append("[bold cyan]Capabilities:[/]")
+    if caps:
+        for cap in caps:
+            lines.append(f"  • {cap}")
+    else:
+        lines.append("  [dim](none defined)[/]")
+    lines.append("")
+
+    # Section 2: Constraints
+    lines.append("[bold yellow]Constraints:[/]")
+    if constraints:
+        for con in constraints:
+            lines.append(f"  [red]⚠ {con}[/]")
+    else:
+        lines.append("  [dim](none)[/]")
+    lines.append("")
+
+    # Section 3: Available Operations
+    lines.append("[bold green]Available Operations:[/]")
+    commands = _cap_to_commands(caps, role_id)
+    for cmd in commands:
+        lines.append(f"  [green]$[/] [bold]{cmd}[/]")
+    lines.append("")
+
+    # Section 4: Session
+    short_id = (session_id or "")[:12]
+    ttl_display = ttl or "∞"
+    lines.append("[bold magenta]Session:[/]")
+    lines.append(f"  ID: [cyan]{short_id}…[/]")
+    lines.append(f"  TTL: {ttl_display}")
+
+    console.print(
+        Panel("\n".join(lines), title=f"🧠 Role Active: {role_id}", border_style="cyan")
+    )
+
+
 def handle_possess(args):
     """载入 soul 文件并在守护进程中创建会话。"""
+
+    # --- A1: --list mode (interactive role browser) ---
+    if getattr(args, "list", False):
+        bos_root = os.environ.get("BOS_ROOT", os.getcwd())
+        role_files = _scan_role_files(bos_root)
+        if not role_files:
+            print_info(
+                "No soul files found. Create one in roles/ — see docs/30-user-guides/"
+            )
+            return
+        selected = _interactive_role_select(role_files)
+        if selected is None:
+            print_info("No role selected.")
+            return
+        # Mutate args to continue with the selected path
+        args.soul_path = selected
+
     # Validate file existence before attempting to open
+    if not args.soul_path:
+        print_error("You must provide a soul file path or use --list to browse roles.")
+        print_info("Usage: bos possess <path/to/soul.yaml>  |  bos possess --list")
+        sys.exit(EXIT_USAGE)
+
     if not os.path.isfile(args.soul_path):
         print_error(f"Soul file not found: {args.soul_path}")
         print_info("Usage: bos possess <path/to/soul.yaml>")
@@ -138,6 +379,14 @@ def handle_possess(args):
         sys.exit(EXIT_USAGE)
 
     # --- Local in-process possession (always runs, even without daemon) ---
+    soul_caps: list = soul_data.get("capabilities", [])
+    if isinstance(soul_caps, dict):
+        soul_caps = list(soul_caps.keys())
+    soul_constraints: list = soul_data.get("constraints", [])
+    if isinstance(soul_constraints, dict):
+        soul_constraints = list(soul_constraints.keys())
+    soul_ttl: str | None = str(soul_data.get("identity", {}).get("ttl", soul_data.get("ttl", ""))) or None
+
     try:
         from organs.D_Gateway.organs.possession_manager import (
             PossessionError,
@@ -147,8 +396,8 @@ def handle_possess(args):
         pm = PossessionManager()
         local_session = pm.enter_possession(soul_data)
         role_ctx = local_session.role_context()
-        caps = role_ctx.get("capabilities", [])
-        constraints = role_ctx.get("constraints", [])
+        caps = role_ctx.get("capabilities", soul_caps)
+        constraints = role_ctx.get("constraints", soul_constraints)
         print_info(
             f"🧠 Role context: {len(caps)} capability(-ies), {len(constraints)} constraint(s)"
         )
@@ -158,6 +407,8 @@ def handle_possess(args):
     except ImportError:
         # PossessionManager not available; degrade gracefully
         local_session = None
+        caps = soul_caps
+        constraints = soul_constraints
         print_warning("PossessionManager unavailable — running in stub mode.")
 
     # --- Remote pathway: notify daemon (best-effort) ---
@@ -185,6 +436,9 @@ def handle_possess(args):
 
     print_success(f"🎭 [Possession] 成功附身角色: {role_id}")
     print_info(f"🔑 会话 ID: {session_id}")
+
+    # --- A2: Post-possession capability guidance ---
+    _print_capability_guidance(role_id, caps, constraints, session_id, soul_ttl)
 
 
 def handle_unpossess(args):
@@ -372,6 +626,34 @@ def handle_task_submit(args):
     else:
         print_error("You must provide either --file or --intent")
         return
+
+    # ── IntentClassifier: determine complexity before submission ───────────
+    intent_text = intent_data.get("goal", "") or ""
+    try:
+        import os as _os
+        import sys as _sys
+        _organ_path = _os.path.join(_os.path.dirname(__file__), "../../organs/D-Execution/organs")
+        if _organ_path not in _sys.path:
+            _sys.path.insert(0, _organ_path)
+        from intent_classifier import IntentClassifier
+        _clf = IntentClassifier()
+        _result = _clf.classify(intent_text)
+        _swarm_flag = "triggering swarm mode" if _result.level.value != "SIMPLE" else "direct execution"
+        console.print(
+            f"🔍 [bold]Intent complexity:[/bold] {_result.level.value} "
+            f"(confidence: {_result.confidence:.2f}) — "
+            f"{_swarm_flag} with {_result.suggested_swarm_size} worker(s)"
+        )
+        intent_data["_classification"] = {
+            "level": _result.level.value,
+            "confidence": _result.confidence,
+            "rationale": _result.rationale,
+            "suggested_swarm_size": _result.suggested_swarm_size,
+            "suggested_roles": _result.suggested_roles,
+        }
+    except Exception as _clf_err:  # noqa: BLE001 — classifier is non-critical
+        print_warning(f"IntentClassifier unavailable (non-fatal): {_clf_err}")
+    # ──────────────────────────────────────────────────────────────────────
 
     console.print(f"📄 [bold cyan]Intent Payload:[/bold cyan]\n{yaml.dump(intent_data, default_flow_style=False)}")
 
@@ -566,6 +848,112 @@ def handle_dashboard(args):
     except Exception as e:
         print_error(f"Dashboard error: {e}")
 
+
+# =============================================================================
+# A3 — bos results list / bos results show
+# =============================================================================
+
+def handle_results_list(args):
+    """Show a table of all execution results."""
+    from rich.panel import Panel
+
+    results = []
+
+    # Primary: try daemon BOS URI
+    try:
+        resp = bos_call("bos://execution/results/list")
+        if resp.get("status") == "success":
+            results = resp.get("data", [])
+    except Exception:
+        pass
+
+    # Fallback: import ResultBus directly
+    if not results:
+        try:
+            from organs.D_Execution.organs.engine.result_bus import ResultBus  # type: ignore
+
+            rb = ResultBus()
+            results = rb.list_results() if hasattr(rb, "list_results") else []
+        except Exception:
+            pass
+
+    if not results:
+        print_info("No results yet. Submit a task with: bos task submit --intent '...'")
+        return
+
+    table = create_table(
+        "Execution Results",
+        ["Task ID", "Worker ID", "Success", "Quality Score", "Timestamp"],
+    )
+    for r in results:
+        task_id = r.get("task_id", "—")
+        worker_id = r.get("worker_id", "—")
+        success = r.get("success", r.get("status") == "success")
+        success_fmt = "[green]✓[/]" if success else "[red]✗[/]"
+        quality = r.get("quality_score", r.get("quality", "—"))
+        quality_str = f"{quality:.2f}" if isinstance(quality, (int, float)) else str(quality)
+        # Use eu_consumed as timestamp proxy when created_at absent
+        ts = r.get("timestamp", r.get("created_at", r.get("eu_consumed", "—")))
+        table.add_row(task_id, worker_id, success_fmt, quality_str, str(ts))
+
+    console.print(table)
+
+
+def handle_results_show(args):
+    """Show full output and metadata for a specific task_id."""
+    from rich.panel import Panel
+
+    task_id = args.task_id
+    results = []
+
+    # Primary: try daemon BOS URI
+    try:
+        resp = bos_call("bos://execution/results/list")
+        if resp.get("status") == "success":
+            results = resp.get("data", [])
+    except Exception:
+        pass
+
+    # Fallback: ResultBus
+    if not results:
+        try:
+            from organs.D_Execution.organs.engine.result_bus import ResultBus  # type: ignore
+
+            rb = ResultBus()
+            results = rb.list_results() if hasattr(rb, "list_results") else []
+        except Exception:
+            pass
+
+    matches = [r for r in results if r.get("task_id") == task_id]
+
+    if not matches:
+        print_error(f"No results found for task_id: {task_id}")
+        print_info("Use 'bos results list' to see available results.")
+        return
+
+    for r in matches:
+        output_text = r.get("output", r.get("result", r.get("data", "(no output)")))
+        if isinstance(output_text, dict):
+            output_text = json.dumps(output_text, indent=2)
+        else:
+            output_text = str(output_text)
+
+        console.print(Panel(output_text, title=f"📋 Result: {task_id}", border_style="cyan"))
+
+        # Metadata summary
+        success = r.get("success", r.get("status") == "success")
+        quality = r.get("quality_score", r.get("quality", "—"))
+        duration = r.get("duration_s", r.get("duration", "—"))
+        eu = r.get("eu_consumed", "—")
+
+        console.print(
+            f"  [bold]Success:[/] {'[green]✓[/]' if success else '[red]✗[/]'}   "
+            f"[bold]Quality:[/] {quality}   "
+            f"[bold]Duration:[/] {duration}s   "
+            f"[bold]EU Consumed:[/] {eu}"
+        )
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="SharedBrain B-OS Command Line Interface",
@@ -601,7 +989,16 @@ def main():
 
     # possess
     possess_parser = subparsers.add_parser("possess", help="Possess a role by loading a soul file")
-    possess_parser.add_argument("soul_path", help="Path to the soul.yaml file")
+    possess_parser.add_argument(
+        "soul_path",
+        nargs="?",
+        help="Path to the soul.yaml file (omit to use --list browser)",
+    )
+    possess_parser.add_argument(
+        "--list",
+        action="store_true",
+        help="Browse available roles interactively from the roles/ directory",
+    )
 
     # unpossess
     subparsers.add_parser("unpossess", help="Exit the current possession session and clear role context")
@@ -644,6 +1041,15 @@ def main():
     # dashboard
     subparsers.add_parser("dashboard", help="Launch live TUI dashboard")
 
+    # results
+    results_parser = subparsers.add_parser("results", help="View swarm execution results")
+    results_subparsers = results_parser.add_subparsers(dest="results_cmd", required=True)
+
+    results_subparsers.add_parser("list", help="List all execution results")
+
+    results_show = results_subparsers.add_parser("show", help="Show full output for a task")
+    results_show.add_argument("task_id", help="Task ID to inspect")
+
     args = parser.parse_args()
 
     if args.command == "status":
@@ -673,6 +1079,11 @@ def main():
             handle_swarm_radar(args)
         elif args.swarm_cmd == "nodes":
             handle_swarm_nodes(args)
+    elif args.command == "results":
+        if args.results_cmd == "list":
+            handle_results_list(args)
+        elif args.results_cmd == "show":
+            handle_results_show(args)
 
 if __name__ == "__main__":
     try:
