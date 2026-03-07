@@ -134,7 +134,7 @@ class BOSUri(BaseModel):
     span_id: str = Field(default_factory=lambda: uuid.uuid4().hex[:16], description="当前跨度 ID")
 
     @classmethod
-    def parse(cls, uri_str: str) -> "BOSUri":
+    def parse(cls, uri_str: str) -> BOSUri:
         """解析 URI 字符串为 BOSUri 对象"""
         if not uri_str.startswith("bos://"):
             raise ValueError(f"Invalid scheme. Expected 'bos://', got '{uri_str}'")
@@ -171,7 +171,7 @@ class BOSUri(BaseModel):
             span_id=span_id,
         )
 
-    def spawn_child(self, new_domain: str, new_resource: str, new_action: str = None) -> "BOSUri":
+    def spawn_child(self, new_domain: str, new_resource: str, new_action: str = None) -> BOSUri:
         """生成子调用的 URI，继承 trace_id，生成新的 span_id"""
         return BOSUri(
             domain=new_domain,

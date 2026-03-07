@@ -128,7 +128,7 @@ class TestSynapsePluginABC:
     def test_execute_returns_correct_result_schema(self):
         MockPlugin = _make_mock_plugin_class()
         plugin = MockPlugin()
-        result = asyncio.get_event_loop().run_until_complete(
+        result = asyncio.run(
             plugin.execute({"task_id": "t1", "action": "ping", "payload": {"k": "v"}})
         )
         assert "success" in result
@@ -142,7 +142,7 @@ class TestSynapsePluginABC:
         MockPlugin = _make_mock_plugin_class()
         plugin = MockPlugin()
         # Should not raise
-        asyncio.get_event_loop().run_until_complete(plugin.cleanup())
+        asyncio.run(plugin.cleanup())
 
     def test_subclass_missing_execute_raises(self):
         from nucleus.interfaces.plugin_interface import PluginMetadata, SynapsePlugin
@@ -314,7 +314,7 @@ class TestPluginSandbox:
             ):
                 return await sandbox.run("slow-plugin", {"task_id": "t1"})
 
-        result = asyncio.get_event_loop().run_until_complete(_run())
+        result = asyncio.run(_run())
         assert result["success"] is False
         assert "timeout" in result["error"]
 

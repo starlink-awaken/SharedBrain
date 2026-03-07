@@ -104,7 +104,8 @@ __all__ = [
 # ---------------------------------------------------------------------------
 
 try:
-    from nucleus.interfaces.bos_uri import ParsedBOSURI, parse_bos_uri as _parse_bos_uri  # noqa: F401
+    from nucleus.interfaces.bos_uri import ParsedBOSURI  # noqa: F401
+    from nucleus.interfaces.bos_uri import parse_bos_uri as _parse_bos_uri
 except ImportError:  # pragma: no cover
     ParsedBOSURI = None  # type: ignore[misc,assignment]
     _parse_bos_uri = None  # type: ignore[assignment]
@@ -456,7 +457,7 @@ class FederationRouter:
 
     # ── J2: BOS-URI Routing Decision ─────────────────────────────────────────
 
-    def route(self, uri: Any, synapse_link: Any | None = None) -> "RoutingDecision":
+    def route(self, uri: Any, synapse_link: Any | None = None) -> RoutingDecision:
         """Decide whether to execute *uri* locally or forward to a remote node.
 
         Parameters
@@ -496,7 +497,6 @@ class FederationRouter:
         cb = self._breakers.get(node_id)
         node_online = True
         if cb is not None:
-            import threading as _threading
             with cb._lock:
                 if cb.open_until and time.monotonic() < cb.open_until:
                     node_online = False
@@ -522,7 +522,7 @@ class FederationRouter:
             estimated_latency_ms=remote_node.latency_ms,
         )
 
-    async def execute_remote(self, node: "RemoteNode", uri: Any, payload: dict) -> dict:
+    async def execute_remote(self, node: RemoteNode, uri: Any, payload: dict) -> dict:
         """Forward *payload* to a remote node via ``POST /synapse/execute``.
 
         Retries once on transient failure (timeout=5s per attempt).
@@ -570,9 +570,11 @@ class FederationRouter:
                 loop = asyncio.get_running_loop()
                 from concurrent.futures import ThreadPoolExecutor
 
-                def _do_post() -> dict:
-                    with urllib.request.urlopen(req, timeout=5) as r:
-                        return json.loads(r.read().decode())
+                captured_req = req  # capture for closure
+
+                def _do_post(r=captured_req) -> dict:  # noqa: B008
+                    with urllib.request.urlopen(r, timeout=5) as resp:
+                        return json.loads(resp.read().decode())
 
                 with ThreadPoolExecutor(max_workers=1) as exe:
                     return await loop.run_in_executor(exe, _do_post)
