@@ -66,6 +66,12 @@ REQUIRED_AGENTS_DIRS = [
     "docs/50-reference",
     "docs/90-internal",
     "tests/unit",
+    # Deep implementation layers (L3)
+    "organs/D-Execution/organs",
+    "organs/D-Memory/organs",
+    "nucleus/Z-Core/L0-Genome",
+    "nucleus/Z-Core/L1-Intent",
+    "nucleus/Z-Core/L2-Law",
 ]
 
 
