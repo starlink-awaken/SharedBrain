@@ -238,8 +238,16 @@ class OAuth2Server:
             access_token=access_token, refresh_token=refresh_token, scope=scope, issued_at=now
         )
 
-        # 存储刷新令牌映射
-        self._tokens[refresh_token] = token
+        # 存储刷新令牌映射（线程安全）
+        with self._lock:
+            self._tokens[refresh_token] = token
+            self._issue_count += 1
+            should_cleanup = (self._issue_count % 1000) == 0
+
+        # 每 1000 次签发清理一次过期令牌，防止内存无界增长
+        if should_cleanup:
+            cleaned = self.cleanup_expired_tokens()
+            _log.info("Periodic token cleanup: removed %d expired tokens", cleaned)
 
         return token
 
@@ -303,10 +311,18 @@ class OAuth2Server:
             认证用户信息
 
         Raises:
-            AuthenticationError: 令牌无效或过期
+            TokenRevokedError: 令牌已被吊销
+            TokenExpiredError: 令牌已过期
+            InvalidTokenError: 令牌签名无效或格式错误
         """
-        # 1. 检查是否被吊销
-        if token in self._revoked_tokens:
+        if not _JWT_AVAILABLE:
+            raise InvalidTokenError("JWT library not installed")
+
+        # 1. 检查是否被吊销（线程安全读）
+        with self._lock:
+            revoked = token in self._revoked_tokens
+
+        if revoked:
             raise TokenRevokedError()
 
         # 2. 解码 JWT — 先提取 aud，再完整验证
@@ -335,6 +351,41 @@ class OAuth2Server:
             scopes=set(payload.get("scope", "").split()) if payload.get("scope") else set(),
         )
 
+    def validate_token_safe(self, token: str) -> AuthenticatedUser | None:
+        """
+        验证访问令牌（不抛出异常版本）
+
+        Args:
+            token: JWT 访问令牌
+
+        Returns:
+            认证用户信息，失败时返回 None
+        """
+        try:
+            return self.validate_token(token)
+        except (TokenRevokedError, TokenExpiredError, InvalidTokenError, AuthenticationError):
+            return None
+
+    def cleanup_expired_tokens(self) -> int:
+        """
+        清理过期的刷新令牌，防止内存无界增长。
+
+        Returns:
+            清理的过期令牌数量
+        """
+        with self._lock:
+            expired_keys = [
+                key for key, token in self._tokens.items()
+                if token.is_expired
+            ]
+            for key in expired_keys:
+                del self._tokens[key]
+            # 同时清理已吊销集合中不再存在于 _tokens 里的条目
+            self._revoked_tokens -= self._revoked_tokens - set(self._tokens.keys())
+        if expired_keys:
+            _log.debug("cleanup_expired_tokens: removed %d entries", len(expired_keys))
+        return len(expired_keys)
+
     def revoke_token(self, token: str):
         """
         吊销令牌
@@ -342,9 +393,10 @@ class OAuth2Server:
         Args:
             token: 要吊销的令牌
         """
-        self._revoked_tokens.add(token)
-        if token in self._tokens:
-            del self._tokens[token]
+        with self._lock:
+            self._revoked_tokens.add(token)
+            if token in self._tokens:
+                del self._tokens[token]
 
     def generate_authorization_code(
         self,
@@ -368,7 +420,7 @@ class OAuth2Server:
         code = secrets.token_urlsafe(64)
 
         # 存储授权码信息 (5 分钟有效期)
-        self._authorization_codes[code] = {
+        code_entry = {
             "client_id": client_id,
             "user": user,
             "scope": scope,
@@ -376,22 +428,20 @@ class OAuth2Server:
             "created_at": datetime.now(),
             "expired": False,
         }
+        with self._lock:
+            self._authorization_codes[code] = code_entry
 
         # 5 分钟后过期
-        def expire_code():
-            import threading
-
-            def _expire():
-                import time
-
-                time.sleep(300)  # 5 分钟
+        def _expire():
+            import time as _time
+            _time.sleep(300)  # 5 分钟
+            with self._lock:
                 if code in self._authorization_codes:
                     self._authorization_codes[code]["expired"] = True
 
-            thread = threading.Thread(target=_expire, daemon=True)
-            thread.start()
-
-        expire_code()
+        import threading as _threading
+        thread = _threading.Thread(target=_expire, daemon=True)
+        thread.start()
 
         return code
 
