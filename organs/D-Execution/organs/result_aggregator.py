@@ -202,6 +202,13 @@ class ResultAggregator:
                 lines.append(f"- {clean}")
             lines.append("")
 
+        # ── Combined Output ───────────────────────────────────────────
+        if report.combined_output and report.combined_output.strip():
+            lines.append("## Worker Output")
+            lines.append("")
+            lines.append(report.combined_output.strip())
+            lines.append("")
+
         # ── Failed Workers ────────────────────────────────────────────
         if report.errors:
             lines.append("## Failed Workers")

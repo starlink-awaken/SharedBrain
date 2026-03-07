@@ -53,8 +53,8 @@ docs/exec-plans/
 
 | 计划 | 里程碑 | 时间窗口 | 状态 | 进度 |
 |------|--------|---------|------|------|
-| [Phase-1-Foundation](active/Phase-1-Foundation.md) | M1+M2+M3 | Q2 2026 | 🔵 IN_PROGRESS | 0% |
-| [Phase-2-Federation](active/Phase-2-Federation.md) | M4+M5 | Q3 2026 | ⚪ PENDING | — |
+| [Phase-1-Foundation](completed/Phase-1-Foundation.md) | M1+M2+M3 | Q2 2026 | ✅ DONE | 100% — 4231 tests |
+| [Phase-2-Federation](active/Phase-2-Federation.md) | M4+M5 | Q3 2026 | 🔵 IN_PROGRESS | WS-I/J/K/L 运行中 |
 | [Phase-3-Enterprise](active/Phase-3-Enterprise.md) | M6+M7+M8 | Q4 2026+ | ⚪ PENDING | — |
 
 ---
