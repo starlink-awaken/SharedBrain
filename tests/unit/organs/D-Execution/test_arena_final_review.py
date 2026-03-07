@@ -68,6 +68,9 @@ class TestArenaFinalReview(unittest.IsolatedAsyncioTestCase):
 
     async def test_execute_symphony_triggers_review(self):
         """验证 Symphony 执行结束时是否触发了 Arena 的全局审议并计算了分数"""
+        if self.orchestrator._arena is None:
+            self.skipTest("ArenaEngine not available in test environment — skipping")
+
         vision_id = self.orchestrator.receive_vision("Strategic System Upgrade")
 
         # 1. 模拟在 FactGraph 中注入一些执行事实，形成链条

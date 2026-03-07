@@ -3,6 +3,7 @@ import logging
 import os
 import sqlite3
 import sys
+import threading
 import time
 import uuid
 from abc import ABC, abstractmethod
@@ -40,6 +41,17 @@ _log = logging.getLogger(__name__)
 
 
 logger = logging.getLogger("bos.arterial_orchestrator")
+
+
+# ─── Custom Exceptions ────────────────────────────────────────────────────────
+
+class SwarmDispatchError(RuntimeError):
+    """Raised when :meth:`ArterialOrchestrator.dispatch_to_swarm` cannot
+    reach or initialise the :class:`SwarmLifecycleManager`.
+
+    Callers should treat this as a temporary infrastructure failure and
+    may retry with exponential back-off.
+    """
 
 
 # --- AgentOrchestratorInterface (契约接口) ---
@@ -84,10 +96,14 @@ class ArterialOrchestrator(BaseMembrane):
         self._arena = None
         self._evolver = None
 
+        # --- Swarm dispatch bridge (Phase 2A+B) ---
+        self._swarm_manager = None  # lazy-initialised SwarmLifecycleManager
+        self._swarm_lock = threading.Lock()  # guards _swarm_manager init
+
         try:
             from semantic_orchestrator import SemanticOrchestrator
             self._semantic_orchestrator = SemanticOrchestrator()
-        except (TypeError, ValueError, AttributeError) as e:
+        except (ImportError, ModuleNotFoundError, TypeError, ValueError, AttributeError) as e:
             _log.error("%s: %s", type(e).__name__, e)
             pass
 
@@ -99,7 +115,7 @@ class ArterialOrchestrator(BaseMembrane):
                 sys.path.insert(0, arena_path)
             from arena_engine import ArenaEngine
             self._arena = ArenaEngine(agent_id="Orchestrator-Master")
-        except (TypeError, ValueError, AttributeError) as e:
+        except (ImportError, ModuleNotFoundError, TypeError, ValueError, AttributeError) as e:
             logger.warning(f"⚠️ [Orchestrator] ArenaEngine 初始化失败: {e}")
 
         # 注入 AutonomousEvolver — 用于知识固化 (Phase 4 Task 2)
@@ -110,7 +126,7 @@ class ArterialOrchestrator(BaseMembrane):
                 sys.path.insert(0, genesis_path)
             from autonomous_evolver import Evolver
             self._evolver = Evolver
-        except (TypeError, ValueError, AttributeError) as e:
+        except (ImportError, ModuleNotFoundError, TypeError, ValueError, AttributeError) as e:
             logger.warning(f"⚠️ [Orchestrator] AutonomousEvolver 注入失败: {e}")
 
     def _ensure_schema(self) -> None:
@@ -152,7 +168,7 @@ class ArterialOrchestrator(BaseMembrane):
             else:
                 logger.error(f"❌ [Orchestrator] Rollback failed: {result.get('message')}")
                 return False
-        except (TypeError, ValueError, AttributeError) as e:
+        except (ImportError, ModuleNotFoundError, TypeError, ValueError, AttributeError) as e:
             logger.error(f"⚠️ [Orchestrator] Error during rollback: {e}")
             return False
 
@@ -180,7 +196,7 @@ class ArterialOrchestrator(BaseMembrane):
                 if master:
                     logger.info(f"🎭 [Orchestrator] Recruited Symphony Master: {master.worker_id} for {vision_id}")
                     return master.worker_id
-            except (TypeError, ValueError, AttributeError) as e:
+            except (ImportError, ModuleNotFoundError, TypeError, ValueError, AttributeError) as e:
                 logger.error(f"⚠️ [Orchestrator] Failed to recruit Master: {e}")
 
         # Fallback to local system proxy
@@ -274,7 +290,7 @@ class ArterialOrchestrator(BaseMembrane):
                 if self._master_worker:
                     delta = 0.1 if review_report.get("verdict") == "PASSED" else -0.05
                     Ledger.adjust_worker_leverage(self._master_worker, delta)
-            except (TypeError, ValueError, AttributeError) as e:
+            except (ImportError, ModuleNotFoundError, TypeError, ValueError, AttributeError) as e:
                 logger.warning(f"⚠️ [Orchestrator] 经济杠杆调整失败: {e}")
 
             # 将审议结果存入黑板 (D-Memory)
@@ -513,6 +529,182 @@ class ArterialOrchestrator(BaseMembrane):
 
     def validate_internal_state(self) -> bool:
         return True
+
+    # ─── Swarm dispatch bridge (Phase 2A+B) ──────────────────────────────────
+
+    def _get_swarm_manager(self):
+        """Lazily initialise and return the SwarmLifecycleManager singleton.
+
+        Thread-safe: uses ``_swarm_lock`` so only one manager is ever created.
+
+        Raises:
+            SwarmDispatchError: If the SwarmLifecycleManager cannot be imported
+                                or instantiated.
+        """
+        with self._swarm_lock:
+            if self._swarm_manager is None:
+                try:
+                    try:
+                        from organs.D_Execution.organs.swarm_lifecycle_manager import (
+                            SwarmLifecycleManager,
+                        )
+                    except ImportError:
+                        from swarm_lifecycle_manager import SwarmLifecycleManager  # type: ignore[no-redef]
+                    self._swarm_manager = SwarmLifecycleManager()
+                    logger.info("[Orchestrator] SwarmLifecycleManager initialised.")
+                except Exception as exc:
+                    raise SwarmDispatchError(
+                        f"[Orchestrator] SwarmLifecycleManager unavailable: {exc}"
+                    ) from exc
+        return self._swarm_manager
+
+    def dispatch_to_swarm(
+        self,
+        task_prompt: str,
+        capability: str = "*",
+        eu_budget: float = 1.0,
+    ):
+        """Dispatch a task to the swarm by spawning a worker via SwarmLifecycleManager.
+
+        This is the primary bridge from the ArterialOrchestrator to the Swarm layer.
+        A matching spore is looked up by *capability* and hatched with the given
+        *task_prompt* and *eu_budget*.
+
+        Args:
+            task_prompt: Description of the work to be performed.
+            capability:  Dot-separated capability string, e.g.
+                         ``"code.generation.python"``.  Use ``"*"`` as a
+                         wildcard to accept any spore.
+            eu_budget:   Maximum EU the worker may consume.
+
+        Returns:
+            A live :class:`~nucleus.interfaces.swarm.WorkerHandle`.
+
+        Raises:
+            SwarmDispatchError: If the swarm layer is unavailable or the
+                                worker could not be spawned.
+        """
+        try:
+            swarm = self._get_swarm_manager()
+        except SwarmDispatchError:
+            raise
+
+        try:
+            # SwarmLifecycleManager.spawn(capability, eu_budget, task_prompt)
+            handle = swarm.spawn(capability, eu_budget, task_prompt)
+            logger.info(
+                "[Orchestrator] Dispatched to swarm: worker='%s' capability='%s'",
+                handle.worker_id,
+                capability,
+            )
+            return handle
+        except Exception as exc:
+            raise SwarmDispatchError(
+                f"[Orchestrator] Swarm dispatch failed (capability='{capability}'): {exc}"
+            ) from exc
+
+    def get_swarm_results(self, worker_id: str):
+        """Return the WorkerBundle for a completed worker, or None if still active.
+
+        Checks the worker's current state.  If it is REAPED or CRYSTALLIZING
+        (i.e. a terminal or near-terminal state), a :class:`WorkerBundle` is
+        constructed from the accumulated task results stored on the handle.
+
+        Args:
+            worker_id: The worker to query.
+
+        Returns:
+            :class:`~nucleus.interfaces.swarm.WorkerBundle` if the worker has
+            finished, ``None`` if the worker is still active.
+        """
+        if self._swarm_manager is None:
+            return None
+        try:
+            from nucleus.interfaces.swarm import WorkerBundle, WorkerState
+
+            handle = self._swarm_manager.get_handle(worker_id)
+            if handle.state in (WorkerState.REAPED, WorkerState.CRYSTALLIZING):
+                task_results = list(getattr(handle, "_task_results", []))
+                total_eu = sum(r.eu_consumed for r in task_results)
+                return WorkerBundle(
+                    handle=handle,
+                    task_results=task_results,
+                    total_eu_consumed=total_eu,
+                    total_tasks=len(task_results),
+                    successful_tasks=sum(1 for r in task_results if r.success),
+                )
+            return None
+        except Exception:
+            return None
+
+    def wait_for_swarm(self, worker_id: str, timeout_s: float = 30.0):
+        """Block until the worker completes (or timeout), then return its bundle.
+
+        Polls :meth:`get_swarm_results` every 0.5 s and also drains the
+        :class:`ResultBus` on each iteration to collect in-flight results that
+        arrived after the worker was reaped but before
+        :meth:`get_swarm_results` was called.
+
+        Args:
+            worker_id: The worker to wait on.
+            timeout_s: Maximum seconds to wait before raising :exc:`TimeoutError`.
+
+        Returns:
+            :class:`~nucleus.interfaces.swarm.WorkerBundle` once complete.
+
+        Raises:
+            TimeoutError: If the worker did not reach a terminal state within
+                          *timeout_s* seconds.
+        """
+        # Resolve ResultBus once (optional — gracefully absent)
+        _ResultBus = None
+        try:
+            try:
+                from organs.D_Execution.organs.engine.result_bus import ResultBus as _ResultBus
+            except ImportError:
+                from engine.result_bus import ResultBus as _ResultBus  # type: ignore[no-redef]
+        except Exception:
+            _ResultBus = None
+
+        deadline = time.monotonic() + timeout_s
+        accumulated_extra: list = []
+
+        while time.monotonic() < deadline:
+            # Drain any results that arrived via the ResultBus
+            if _ResultBus is not None:
+                try:
+                    bus_results = _ResultBus.get_instance().drain_results(worker_id)
+                    accumulated_extra.extend(bus_results)
+                except Exception:
+                    pass
+
+            bundle = self.get_swarm_results(worker_id)
+            if bundle is not None:
+                # Merge bus-drained results that are not already in the bundle
+                if accumulated_extra:
+                    existing_ids = {r.task_id for r in bundle.task_results}
+                    for r in accumulated_extra:
+                        if r.task_id not in existing_ids:
+                            bundle.task_results.append(r)
+                            bundle.total_tasks += 1
+                            bundle.total_eu_consumed += r.eu_consumed
+                            if r.success:
+                                bundle.successful_tasks += 1
+                logger.info(
+                    "[Orchestrator] Worker '%s' completed: tasks=%d eu=%.2f",
+                    worker_id,
+                    bundle.total_tasks,
+                    bundle.total_eu_consumed,
+                )
+                return bundle
+
+            time.sleep(0.5)
+
+        raise TimeoutError(
+            f"[Orchestrator] Swarm worker '{worker_id}' did not complete "
+            f"within {timeout_s:.1f}s."
+        )
+
 
 
 Orchestrator = ArterialOrchestrator()

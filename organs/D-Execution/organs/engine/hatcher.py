@@ -1,3 +1,4 @@
+import json
 import logging
 import os
 import shlex
@@ -126,14 +127,21 @@ class Hatcher(BaseMembrane):
         spore_config: dict[str, Any],
         task_prompt: str,
         eu_budget: float,
+        soul_context: dict | None = None,
     ) -> WorkerHandle:
         """Spawn a new Worker subprocess from a spore template.
 
         Args:
-            spore_config: Spore dict loaded by SporeRegistry (must have
-                          ``cli_command_template`` for ``handler_type=cli_subprocess``).
-            task_prompt:  Raw task description injected as the final CLI argument.
-            eu_budget:    EU budget ceiling for this worker.
+            spore_config:  Spore dict loaded by SporeRegistry (must have
+                           ``cli_command_template`` for ``handler_type=cli_subprocess``).
+            task_prompt:   Raw task description injected as the final CLI argument.
+            eu_budget:     EU budget ceiling for this worker.
+            soul_context:  Optional soul role context dict (from
+                           ``PossessionSession.role_context()``).  When provided
+                           the following env vars are injected into the subprocess:
+                           ``BOS_SOUL_ROLE_ID``, ``BOS_SOUL_PERSONA``,
+                           ``BOS_SOUL_CAPABILITIES``, ``BOS_SOUL_CONSTRAINTS``,
+                           ``BOS_SOUL_CONTEXT``.
 
         Returns:
             A :class:`WorkerHandle` with ``state=ACTIVE`` and a live ``.process``.
@@ -152,7 +160,9 @@ class Hatcher(BaseMembrane):
         )
 
         if handler_type == "cli_subprocess":
-            return self._hatch_cli_subprocess(spore_config, task_prompt, eu_budget, hatch_timeout)
+            return self._hatch_cli_subprocess(
+                spore_config, task_prompt, eu_budget, hatch_timeout, soul_context=soul_context
+            )
         else:
             raise ValueError(
                 f"[Hatcher] Unsupported handler_type='{handler_type}' for spore '{spore_id}'. "
@@ -214,6 +224,7 @@ class Hatcher(BaseMembrane):
         task_prompt: str,
         eu_budget: float,
         hatch_timeout: float,
+        soul_context: dict | None = None,
     ) -> WorkerHandle:
         """Core subprocess launch logic for cli_subprocess handler type."""
         template = spore_config.get("cli_command_template", "")
@@ -225,6 +236,21 @@ class Hatcher(BaseMembrane):
         cmd = self._build_command(template, task_prompt)
         env_whitelist: list[str] = spore_config.get("env_whitelist", [])
         env = self._build_env(env_whitelist)
+
+        # ── Soul role context injection ───────────────────────────────────────
+        if soul_context:
+            soul_env: dict[str, str] = {
+                "BOS_SOUL_ROLE_ID": str(soul_context.get("role_id", "")),
+                "BOS_SOUL_PERSONA": str(soul_context.get("persona", "")),
+                "BOS_SOUL_CAPABILITIES": json.dumps(soul_context.get("capabilities", [])),
+                "BOS_SOUL_CONSTRAINTS": json.dumps(soul_context.get("constraints", [])),
+                "BOS_SOUL_CONTEXT": json.dumps(soul_context),
+            }
+            env = {**env, **soul_env}
+            logger.info(
+                f"[Hatcher] Injecting soul context role_id={soul_context.get('role_id')!r} "
+                f"into worker env."
+            )
         capabilities: list[str] = spore_config.get("capabilities", [])
         worker_id = f"worker_{spore_config.get('id', 'unknown')}_{uuid.uuid4().hex[:8]}"
         spore_id = spore_config.get("id", "unknown")
@@ -361,8 +387,9 @@ class Hatcher(BaseMembrane):
         spore_config = params.get("spore_config", {})
         task_prompt = params.get("task_prompt", "")
         eu_budget = float(params.get("eu_budget", 1000.0))
+        soul_context = params.get("soul_context", None)
         try:
-            handle = self.hatch(spore_config, task_prompt, eu_budget)
+            handle = self.hatch(spore_config, task_prompt, eu_budget, soul_context=soul_context)
             return {
                 "status": "ok",
                 "worker_id": handle.worker_id,

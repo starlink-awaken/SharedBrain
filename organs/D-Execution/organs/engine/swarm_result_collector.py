@@ -199,3 +199,18 @@ class SwarmResultCollector:
                 result.worker_id,
                 exc,
             )
+
+        # Also post to ResultBus for in-process routing to possessing agent context.
+        # Wrapped in a broad try/except so a missing ResultBus never breaks the collector.
+        try:
+            try:
+                from organs.D_Execution.organs.engine.result_bus import ResultBus
+            except ImportError:
+                from engine.result_bus import ResultBus  # type: ignore[no-redef]
+            ResultBus.get_instance().post_result(result)
+        except Exception as _rb_exc:  # noqa: BLE001
+            logger.debug(
+                "[SwarmResultCollector] ResultBus post skipped for '%s': %s",
+                result.worker_id,
+                _rb_exc,
+            )

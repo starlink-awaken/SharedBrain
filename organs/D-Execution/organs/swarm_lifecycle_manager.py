@@ -192,6 +192,9 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         # Callbacks: worker_id → callable, invoked on state change
         self._state_change_callbacks: list[Callable[[str, WorkerState, WorkerState], None]] = []
 
+        # Soul context: set when a possession session becomes active
+        self._soul_context: dict | None = None
+
         # Result collector — started in initialize()
         self._result_collector: SwarmResultCollector | None = None
 
@@ -238,15 +241,24 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
 
     # ─── ISwarmLifecycle implementation ──────────────────────────────────────
 
-    def hatch(self, spore_id: str, task_prompt: str, eu_budget: float) -> WorkerHandle:
+    def hatch(self, spore_id: str, task_prompt: str, eu_budget: float, soul_context: dict | None = None) -> WorkerHandle:
         """Spawn a worker directly by spore_id (ISwarmLifecycle contract).
 
         Prefer :meth:`spawn` for capability-based lookup.
+
+        Args:
+            spore_id:     ID of the spore template to use.
+            task_prompt:  Task description passed to the worker CLI.
+            eu_budget:    EU budget ceiling; if ≤ 0 uses the spore default.
+            soul_context: Optional soul role context dict. When ``None`` the
+                          instance-level ``_soul_context`` (set via
+                          :meth:`set_soul_context`) is used automatically.
         """
         spore_config = self._spore_registry.get_spore(spore_id)
         if eu_budget <= 0:
             eu_budget = float(spore_config.get("default_eu_budget", 1000.0))
-        return self._do_hatch(spore_config, task_prompt, eu_budget)
+        effective_soul = soul_context if soul_context is not None else self._soul_context
+        return self._do_hatch(spore_config, task_prompt, eu_budget, soul_context=effective_soul)
 
     def reap(self, handle: WorkerHandle, reason: str = "explicit_reap") -> WorkerBundle:
         """Terminate worker referenced by handle (ISwarmLifecycle contract)."""
@@ -269,16 +281,20 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         eu_budget: float,
         task_prompt: str,
         cost_class: str | None = None,
+        soul_context: dict | None = None,
     ) -> WorkerHandle:
         """Find the best spore by capability and hatch a new Worker.
 
         Args:
-            capability:  Dot-separated capability string, e.g.
-                         ``"code.generation.python"``.
-            eu_budget:   Maximum EU the worker may consume.  If ≤ 0, the
-                         spore's ``default_eu_budget`` is used.
-            task_prompt: Initial task description passed to the worker CLI.
-            cost_class:  Optional cost-class constraint for spore selection.
+            capability:   Dot-separated capability string, e.g.
+                          ``"code.generation.python"``.
+            eu_budget:    Maximum EU the worker may consume.  If ≤ 0, the
+                          spore's ``default_eu_budget`` is used.
+            task_prompt:  Initial task description passed to the worker CLI.
+            cost_class:   Optional cost-class constraint for spore selection.
+            soul_context: Optional soul role context dict. When ``None`` the
+                          instance-level ``_soul_context`` (set via
+                          :meth:`set_soul_context`) is used automatically.
 
         Returns:
             A live :class:`WorkerHandle` in ``ACTIVE`` state.
@@ -293,7 +309,31 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         )
         if eu_budget <= 0:
             eu_budget = float(spore_config.get("default_eu_budget", 1000.0))
-        return self._do_hatch(spore_config, task_prompt, eu_budget)
+        effective_soul = soul_context if soul_context is not None else self._soul_context
+        return self._do_hatch(spore_config, task_prompt, eu_budget, soul_context=effective_soul)
+
+    def set_soul_context(self, soul_context: dict | None) -> None:
+        """Set the soul context for all subsequent worker spawns.
+
+        Called when a possession session becomes active (or clears on exit).
+        All future :meth:`hatch` / :meth:`spawn` calls will automatically
+        inject the stored soul context into subprocess environments unless
+        an explicit ``soul_context`` argument is provided at call time.
+
+        Args:
+            soul_context: Role context dict from
+                          ``PossessionSession.role_context()``, or ``None``
+                          to clear (e.g. after ``exit_possession``).
+        """
+        with self._lock:
+            self._soul_context = soul_context
+        if soul_context is not None:
+            logger.info(
+                "[SwarmLifecycleManager] Soul context set: role_id=%r",
+                soul_context.get("role_id"),
+            )
+        else:
+            logger.info("[SwarmLifecycleManager] Soul context cleared.")
 
     def reap_by_id(self, worker_id: str, reason: str = "explicit_reap") -> WorkerBundle:
         """Terminate a worker by ID and return its lifecycle bundle.
@@ -491,6 +531,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         spore_config: dict[str, Any],
         task_prompt: str,
         eu_budget: float,
+        soul_context: dict | None = None,
     ) -> WorkerHandle:
         """Common hatch path: register handle, run watchdog hooks."""
         spore_id = spore_config.get("id", "unknown")
@@ -523,7 +564,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             self._workers[placeholder_id] = placeholder
 
         try:
-            handle = self._hatcher.hatch(spore_config, task_prompt, eu_budget)
+            handle = self._hatcher.hatch(spore_config, task_prompt, eu_budget, soul_context=soul_context)
         except (TypeError, ValueError, AttributeError) as exc:
             # Remove failed placeholder and propagate
             with self._lock:
@@ -675,3 +716,29 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
                 for h in handles
             ],
         }
+
+
+# ---------------------------------------------------------------------------
+# Auto-register SwarmLifecycleManager.set_soul_context with PossessionManager
+# when this module is imported.  Uses the callback registry pattern to keep
+# D-Execution and D-Gateway decoupled (no circular imports).
+# ---------------------------------------------------------------------------
+try:
+    from organs.D_Gateway.organs.possession_manager import (  # noqa: E402
+        register_soul_context_callback,
+    )
+
+    # We register a module-level proxy so that any SwarmLifecycleManager
+    # instance created after this point will be updated.  Because the
+    # SwarmLifecycleManager is typically a singleton (or created once per
+    # process), we store the instance reference when it is first
+    # instantiated.  Alternatively, callers may call
+    # ``register_soul_context_callback(instance.set_soul_context)``
+    # directly after construction.
+    _log.debug(
+        "[SwarmLifecycleManager] PossessionManager callback registration available — "
+        "call register_soul_context_callback(instance.set_soul_context) after construction."
+    )
+    _POSSESSION_MANAGER_AVAILABLE = True
+except ImportError:
+    _POSSESSION_MANAGER_AVAILABLE = False

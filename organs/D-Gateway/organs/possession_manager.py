@@ -69,7 +69,7 @@ import os
 import threading
 import time
 import uuid
-from typing import Any
+from typing import Any, Callable
 
 from nucleus.interfaces.possession import (
     IPossessionManager,
@@ -81,9 +81,42 @@ __all__ = [
     "PossessionManager",
     "PossessionError",
     "PossessionSession",  # re-exported for test convenience
+    "register_soul_context_callback",
 ]
 
 _log = logging.getLogger(__name__)
+
+# ---------------------------------------------------------------------------
+# Soul-context callback registry
+# ---------------------------------------------------------------------------
+# Decoupled from D-Execution: SwarmLifecycleManager registers its
+# ``set_soul_context`` on startup; PossessionManager calls it on
+# enter/exit/evict without importing D-Execution directly.
+# ---------------------------------------------------------------------------
+_soul_context_callbacks: list[Callable[[dict | None], None]] = []
+_soul_context_callbacks_lock = threading.Lock()
+
+
+def register_soul_context_callback(fn: Callable[[dict | None], None]) -> None:
+    """Register a callable that receives the soul context dict on possession changes.
+
+    Args:
+        fn: Called with the full ``role_context()`` dict on ``enter_possession``,
+            or ``None`` on ``exit_possession`` / ``evict_possession``.
+    """
+    with _soul_context_callbacks_lock:
+        _soul_context_callbacks.append(fn)
+
+
+def _notify_soul_context(soul_context: dict | None) -> None:
+    """Invoke all registered soul-context callbacks (best-effort)."""
+    with _soul_context_callbacks_lock:
+        callbacks = list(_soul_context_callbacks)
+    for fn in callbacks:
+        try:
+            fn(soul_context)
+        except Exception as exc:  # noqa: BLE001
+            _log.warning("PossessionManager: soul_context callback %r raised: %s", fn, exc)
 
 
 # ---------------------------------------------------------------------------
@@ -211,7 +244,11 @@ class PossessionManager(IPossessionManager):
                 session_id,
                 role_id,
             )
-            return session
+
+        # Notify soul-context callbacks outside the lock (non-fatal)
+        _notify_soul_context(session.role_context())
+
+        return session
 
     def exit_possession(self, session_id: str) -> None:
         """Gracefully terminate the active possession session.
@@ -240,6 +277,9 @@ class PossessionManager(IPossessionManager):
             self._session.state = PossessionState.IDLE
             self._session = None
             self._clear_env()
+
+        # Notify soul-context callbacks outside the lock (non-fatal)
+        _notify_soul_context(None)
 
     def evict_possession(self, session_id: str, reason: str) -> None:
         """Force-terminate a possession session regardless of its state.
@@ -272,6 +312,9 @@ class PossessionManager(IPossessionManager):
             self._session.state = PossessionState.EVICTED
             self._session = None
             self._clear_env()
+
+        # Notify soul-context callbacks outside the lock (non-fatal)
+        _notify_soul_context(None)
 
     def get_current_session(self) -> PossessionSession | None:
         """Return the currently active session, or ``None``.
