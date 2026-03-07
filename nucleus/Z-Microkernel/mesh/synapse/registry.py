@@ -97,6 +97,17 @@ class SynapseRegistry:
         self._lock = RLock()
         self.db_path = db_path or str(Path(__file__).parent.parent / "data" / "synapse_registry.db")
 
+        # ── Observability: operation counters and last-activity timestamp ──
+        self._metrics: dict[str, Any] = {
+            "operations": 0,
+            "errors": 0,
+            "last_ts": 0.0,
+            "registers": 0,
+            "unregisters": 0,
+            "discovers": 0,
+            "task_selections": 0,
+        }
+
         # 确保数据目录存在
         Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
 
@@ -341,6 +352,10 @@ class SynapseRegistry:
             agent_card.cost_class,
             agent_card.mode,
         )
+        with self._lock:
+            self._metrics["operations"] += 1
+            self._metrics["registers"] += 1
+            self._metrics["last_ts"] = time.time()
         return synapse_id
 
     def unregister(self, synapse_id: str) -> bool:
@@ -358,6 +373,9 @@ class SynapseRegistry:
                 return False
 
             del self._synapses[synapse_id]
+            self._metrics["operations"] += 1
+            self._metrics["unregisters"] += 1
+            self._metrics["last_ts"] = time.time()
 
             # Skip persistence for in-memory database
             if self.db_path == ":memory:":
@@ -777,6 +795,88 @@ class SynapseRegistry:
                 conn.commit()
         except Exception as e:
             _log.error("Failed to persist synapse record: %s", e)
+
+    # ── Observability: health_check / describe / heartbeat ─────────────────────
+
+    def health_check(self) -> dict[str, Any]:
+        """Return a synchronous health snapshot of this registry.
+
+        Returns a dict with:
+            - ``status``: ``"healthy"`` | ``"degraded"``
+            - ``total_synapses``: total registered synapses (all statuses)
+            - ``healthy_count``: synapses with HEALTHY status
+            - ``db_available``: whether the persistence layer is reachable
+            - ``metrics``: operation counters (operations, errors, registers, …)
+            - ``bos_uri``: canonical BOS-URI for routing
+        """
+        with self._lock:
+            total = len(self._synapses)
+            healthy = sum(
+                1 for r in self._synapses.values() if r.status == SynapseStatus.HEALTHY
+            )
+            metrics_snapshot = dict(self._metrics)
+
+        db_ok = self._db_available
+        overall = "healthy" if db_ok else "degraded"
+        return {
+            "status": overall,
+            "total_synapses": total,
+            "healthy_count": healthy,
+            "offline_count": total - healthy,
+            "db_available": db_ok,
+            "metrics": metrics_snapshot,
+            "bos_uri": "bos://Z-Microkernel/synapse/registry",
+        }
+
+    def describe(self) -> dict[str, Any]:
+        """Return capability and identity descriptor for this registry.
+
+        Follows the B-OS organ describe() contract used by the microkernel
+        for service-mesh self-discovery.
+
+        Returns:
+            dict with name, version, capabilities, bos_uri, and current status.
+        """
+        with self._lock:
+            total = len(self._synapses)
+
+        return {
+            "name": "SynapseRegistry",
+            "version": "1.0.0",
+            "layer": "Z-Microkernel",
+            "bos_uri": "bos://Z-Microkernel/synapse/registry",
+            "capabilities": [
+                "synapse.register",
+                "synapse.unregister",
+                "synapse.discover",
+                "synapse.select_for_task",
+                "synapse.health_check",
+                "synapse.heartbeat",
+            ],
+            "total_synapses": total,
+            "status": "healthy" if self._db_available else "degraded",
+        }
+
+    def heartbeat_registry(self) -> dict[str, Any]:
+        """Lightweight liveness probe for the registry itself.
+
+        Distinct from :meth:`check_health` (which probes each worker). This
+        method confirms the registry process is alive and exposes core counters
+        for external monitors.
+
+        Returns:
+            dict with ``alive``, ``total_synapses``, and ``metrics``.
+        """
+        with self._lock:
+            total = len(self._synapses)
+            metrics_snapshot = dict(self._metrics)
+
+        return {
+            "alive": True,
+            "total_synapses": total,
+            "metrics": metrics_snapshot,
+            "bos_uri": "bos://Z-Microkernel/synapse/registry",
+        }
 
 
 # 全局注册表实例

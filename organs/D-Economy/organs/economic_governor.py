@@ -1,7 +1,9 @@
 import logging
 import os
+import sqlite3
 import sys
 import threading
+import time
 
 _log = logging.getLogger(__name__)
 
@@ -89,6 +91,15 @@ class EconomicGovernor(BaseMembrane if BaseMembrane is not object else object):
         self._lock = threading.Lock()
         self._warnings_issued: int = 0
 
+        # ── Observability: operation counters ────────────────────────────────
+        self._metrics: dict = {
+            "operations": 0,
+            "errors": 0,
+            "last_ts": 0.0,
+            "conservation_checks": 0,
+            "conservation_breaches": 0,
+        }
+
     # ── Public API ────────────────────────────────────────────────────────────
 
     def check_conservation(self, session_nectar: float, session_eu: float) -> bool:
@@ -112,7 +123,13 @@ class EconomicGovernor(BaseMembrane if BaseMembrane is not object else object):
         if not ok:
             with self._lock:
                 self._warnings_issued += 1
+                self._metrics["conservation_breaches"] += 1
             self._warn(session_nectar, session_eu, ratio)
+
+        with self._lock:
+            self._metrics["conservation_checks"] += 1
+            self._metrics["operations"] += 1
+            self._metrics["last_ts"] = time.time()
 
         return ok
 
@@ -209,6 +226,135 @@ class EconomicGovernor(BaseMembrane if BaseMembrane is not object else object):
 
     def validate_internal_state(self) -> bool:  # type: ignore[override]
         return True
+
+    # ── Observability: health_check / describe / heartbeat / accept ───────────
+
+    def health_check(self) -> dict:
+        """Return a synchronous health snapshot of the governor.
+
+        Returns a dict with:
+            - ``status``: ``"healthy"`` | ``"degraded"``
+            - ``warnings_issued``: conservation warnings raised this session
+            - ``ledger_available``: whether the EnergyLedger is reachable
+            - ``metrics``: operation counters
+            - ``bos_uri``: canonical BOS-URI for routing
+        """
+        ledger_ok = _ledger is not None
+        balance: float = 0.0
+        if ledger_ok:
+            try:
+                balance = _ledger.get_balance()  # type: ignore[union-attr]
+            except Exception as exc:
+                _log.debug("health_check: ledger.get_balance failed: %s", exc)
+                ledger_ok = False
+
+        with self._lock:
+            warnings = self._warnings_issued
+            metrics_snapshot = dict(self._metrics)
+
+        return {
+            "status": "healthy" if ledger_ok else "degraded",
+            "ledger_available": ledger_ok,
+            "ledger_balance": balance,
+            "warnings_issued": warnings,
+            "conservation_ratio_max": CONSERVATION_RATIO_MAX,
+            "metrics": metrics_snapshot,
+            "bos_uri": "bos://D-Economy/governor",
+        }
+
+    def describe(self) -> dict:
+        """Return capability and identity descriptor for this governor.
+
+        Follows the B-OS organ describe() contract used by the microkernel
+        for service-mesh self-discovery.
+        """
+        return {
+            "name": "EconomicGovernor",
+            "version": "1.0.0",
+            "layer": "D-Economy",
+            "bos_uri": "bos://D-Economy/governor",
+            "capabilities": [
+                "economy.conservation.check",
+                "economy.balance.get",
+                "economy.health_check",
+            ],
+            "constraint": "M0_CONSERVATION_AXIOM",
+            "conservation_ratio_max": CONSERVATION_RATIO_MAX,
+        }
+
+    def heartbeat(self) -> dict:
+        """Lightweight liveness probe for the governor.
+
+        Returns:
+            dict with ``alive``, ``warnings_issued``, and ``metrics``.
+        """
+        with self._lock:
+            warnings = self._warnings_issued
+            metrics_snapshot = dict(self._metrics)
+
+        return {
+            "alive": True,
+            "domain": "D-Economy",
+            "warnings_issued": warnings,
+            "metrics": metrics_snapshot,
+            "bos_uri": "bos://D-Economy/governor",
+        }
+
+    def accept(self, particle: dict) -> dict:
+        """Accept and route a particle (command) to the appropriate handler.
+
+        Supported actions (``particle["action"]``):
+            - ``"economy.conservation.check"`` — calls :meth:`check_conservation`
+            - ``"economy.balance.get"``        — calls :meth:`get_system_balance`
+            - ``"economy.health_check"``       — calls :meth:`health_check`
+
+        Args:
+            particle: dict with at minimum ``{"action": "<action_str>"}``
+
+        Returns:
+            dict result with ``status`` and action-specific fields.
+
+        Raises:
+            ValueError: if ``particle["action"]`` is unsupported or particle
+                is not a dict.
+        """
+        if not isinstance(particle, dict):
+            raise ValueError(f"EconomicGovernor.accept: particle must be a dict, got {type(particle)}")
+
+        action = particle.get("action", "")
+        with self._lock:
+            self._metrics["operations"] += 1
+            self._metrics["last_ts"] = time.time()
+
+        try:
+            if action == "economy.conservation.check":
+                nectar = float(particle.get("session_nectar", 0.0))
+                eu = float(particle.get("session_eu", 0.0))
+                ok = self.check_conservation(nectar, eu)
+                return {"status": "ok", "conserved": ok, "action": action}
+
+            elif action == "economy.balance.get":
+                balance = self.get_system_balance()
+                return {"status": "ok", "action": action, **balance}
+
+            elif action == "economy.health_check":
+                result = self.health_check()
+                return {"status": "ok", "action": action, "health": result}
+
+            else:
+                raise ValueError(
+                    f"EconomicGovernor: unknown action '{action}'. "
+                    f"Supported: economy.conservation.check, economy.balance.get, economy.health_check"
+                )
+        except ValueError:
+            with self._lock:
+                self._metrics["errors"] += 1
+            raise
+        except Exception as exc:
+            with self._lock:
+                self._metrics["errors"] += 1
+            _log.error("[EconomicGovernor.accept] %s failed: %s", action, exc, exc_info=True)
+            return {"status": "error", "message": str(exc), "action": action}
 
 
 # Global singleton
