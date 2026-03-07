@@ -5,6 +5,7 @@ import sys
 import time
 import uuid
 from typing import Any
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 """
 ---
@@ -137,7 +138,7 @@ __all__ = [
 logger = logging.getLogger("bos.semantic_orchestrator")
 
 # ── Default task DB path (mirrors ArterialOrchestrator) ───────────────────────
-_DEFAULT_DB_PATH = "organs/D-Execution/data/tasks.db"
+_DEFAULT_DB_PATH = str(ProjectPaths.get_db_path("execution", "tasks.db"))
 
 
 # ─────────────────────────────────────────────────────────────────────────────

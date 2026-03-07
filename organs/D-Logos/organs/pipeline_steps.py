@@ -925,3 +925,66 @@ class SectionIndexStep(PipelineStep):
 # ============================================================
 # End Mechanism 2
 # ============================================================
+
+
+# ============================================================
+# Doc Governance: Mechanism 3 — AGENTS.md Context Validation
+# ============================================================
+
+
+class AgentContextStep(PipelineStep):
+    """Pipeline step: validate AGENTS.md presence in required directories.
+
+    During the seeding phase issues are reported as warnings so that
+    the pipeline does not block while the AGENTS.md network is being
+    bootstrapped across the repo.
+    """
+
+    def __init__(self, root: Path | None = None) -> None:
+        super().__init__("agent_context")
+        self.root = root or Path(__file__).parent.parent.parent.parent
+
+    def run(self, root: Path) -> list[dict]:
+        """Return issue dicts for required directories that lack AGENTS.md."""
+        from .context_compiler import find_missing_contexts
+
+        missing = find_missing_contexts(root)
+        issues = []
+        for path in missing:
+            rel = str(path.relative_to(root))
+            issues.append(
+                {
+                    "rule": "AGENTS_MD_REQUIRED",
+                    "severity": "warning",  # warning — seeding phase
+                    "path": rel,
+                    "message": f"Missing AGENTS.md in required directory: {rel}",
+                }
+            )
+        return issues
+
+    def execute(self, context: dict, progress: ProgressInfo) -> StepResult:
+        start_time = time.time()
+        result = StepResult(
+            step_name=self.name,
+            status=StepStatus.RUNNING,
+            start_time=start_time,
+        )
+        try:
+            root = self.root or context.get("root", Path("."))
+            root = Path(root)
+            issues = self.run(root)
+            result.status = StepStatus.COMPLETED
+            result.output = {"issues": issues, "issue_count": len(issues)}
+            context["agent_context_issues"] = issues
+        except (OSError, ValueError) as e:
+            result.status = StepStatus.FAILED
+            result.error = str(e)
+        result.end_time = time.time()
+        result.duration = result.end_time - result.start_time
+        self._result = result
+        return result
+
+
+# ============================================================
+# End Mechanism 3
+# ============================================================

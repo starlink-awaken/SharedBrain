@@ -5,6 +5,7 @@ import sqlite3
 import sys
 import uuid
 from typing import Any
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 """
 ---
@@ -44,7 +45,7 @@ class FactGraph(BaseMembrane):
     def __init__(self, db_path: str = None):
         super().__init__(metadata_path="organs/D-Memory/organs/fact_graph.py")
         root = os.environ.get("BOS_ROOT", os.getcwd())
-        self.db_path = db_path or os.path.join(root, "organs/D-Memory/data/fact_graph.db")
+        self.db_path = db_path or os.path.join(root, str(ProjectPaths.get_db_path("memory", "fact_graph.db")))
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         self._init_db()
 

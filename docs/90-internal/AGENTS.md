@@ -1,0 +1,114 @@
+---
+Type: ModuleNavigator
+Layer: L2
+Domain: docs
+Module: 90-internal
+Status: ACTIVE
+Updated: 2026-03-07
+Authority: 3
+Compiled-From: [docs/README.md, docs/90-internal/README.md]
+---
+
+# 🔒 docs/90-internal/ — Internal Governance Navigator
+
+## 🗺️ 位置与职责
+
+> `docs/90-internal/` 存放内部治理制品：架构决策记录（ADR）、技术债登记册、
+> 存档文档、计划与报告。**本目录仅供核心团队使用，不对外公开。**
+
+**访问原则**：除非明确被要求，AI Agent 应跳过此目录。
+
+## 📁 路由表
+
+| 路径 | 职责 | 何时进入 |
+|------|------|---------|
+| `governance/` | 治理制品根目录 | 所有 ADR / 债务登记工作 |
+| `governance/adr/` | 架构决策记录（ADR）| 记录 / 查阅架构决策 |
+| `governance/debt/` | 技术债登记册 | 登记 / 追踪技术债 |
+| `governance/reports/` | 治理报告 | 查阅治理报告 |
+| `governance/README.md` | 治理目录索引 | 治理工作入口 |
+| `plans/` | 内部计划文档 | 查阅内部规划 |
+| `reports/` | 内部报告 | 查阅历史报告 |
+| `archive/` | 已废弃文档存档 | 查阅历史快照（只读） |
+| `ORGANIZATION_GUIDE.md` | 组织结构指南 | 了解内部组织方式 |
+| `README.md` | 本目录索引 | 第一入口 |
+
+## ✍️ 操作规范
+
+### 命名规范
+
+#### ADR（架构决策记录）
+```
+governance/adr/ADR-{NNN}-{kebab-case-title}.md
+```
+示例：`ADR-001-adopt-microkernel-architecture.md`
+
+ADR 必须包含以下四个章节：
+```markdown
+## Status
+[Proposed | Accepted | Deprecated | Superseded by ADR-NNN]
+
+## Context
+[为什么需要做这个决策？背景是什么？]
+
+## Decision
+[我们决定做什么？]
+
+## Consequences
+[这个决策带来什么影响？正面 + 负面 + 中性]
+```
+
+#### 技术债登记
+```
+governance/debt/{kebab-case-description}.md
+```
+或追加至 `governance/debt/01-test-fixes-needed.md`（现有主债务文件）
+
+#### 存档文档
+- 移入 `archive/` 时保留原文件名，添加注释说明废弃原因
+- 存档文档视为**只读**历史快照
+
+### 约束
+
+- **不对外公开**：本目录内容不得引用至外部文档（`docs/` 其他目录 / `README.md`）
+- **ADR 不可修改已接受的决策**：只能新增 ADR 废弃旧的（`Superseded by ADR-NNN`）
+- **debt 登记只增不删**：技术债解决后标记为 `RESOLVED`，不删除记录
+- **governance/adr/ 目前仅含 README.md**：添加第一个 ADR 时从 `ADR-001` 开始编号
+
+## 🔗 依赖关系
+
+- **引用自**：`docs/README.md`（90-internal 条目，标注"内部团队专用"）
+- **无外部依赖**：本目录不被任何测试或 CI 步骤直接检查
+- **关联**：`docs/20-architecture/` ← ADR 决策影响架构文档
+
+## ✅ 验证与测试
+
+```bash
+# 检查 ADR 命名格式
+ls docs/90-internal/governance/adr/
+
+# 验证 ADR 包含必要章节
+grep -l "## Status\|## Context\|## Decision\|## Consequences" \
+  docs/90-internal/governance/adr/*.md 2>/dev/null
+
+# 检查债务登记册
+cat docs/90-internal/governance/debt/01-test-fixes-needed.md
+```
+
+**注意**：本目录无自动化测试覆盖，依赖人工审查。
+
+## 📚 文档位置
+
+- **治理根目录**：`docs/90-internal/governance/README.md`
+- **ADR 目录**：`docs/90-internal/governance/adr/`（当前仅含 README）
+- **债务登记**：`docs/90-internal/governance/debt/01-test-fixes-needed.md`
+- **父级索引**：`docs/README.md`（90-internal 条目）
+- **ADR 参考模板**：见本文件 ✍️ 操作规范 → ADR 章节
+
+## 🔄 如何更新本文件
+
+当以下情况发生时更新本文件：
+1. `governance/` 下新增子目录（更新路由表）
+2. ADR 编号规则或模板章节变更
+3. 技术债登记规范调整
+4. 存档策略变化

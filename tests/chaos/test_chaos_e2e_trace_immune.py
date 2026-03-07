@@ -4,6 +4,7 @@ import shutil
 import sqlite3
 import unittest
 from pathlib import Path
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from nucleus.Z_Microkernel.engine.trace_provider import Tracer
 from organs.D_Execution.organs.execution_coordinator import Coordinator
@@ -30,12 +31,12 @@ class TestChaosE2E(unittest.TestCase):
         os.environ["BOS_AGENT_ID"] = "agent-chaos-test"
 
         # 初始化 Trace DB
-        self.trace_db = self.test_root / "organs/D-Memory/data/traces.db"
+        self.trace_db = self.test_root / str(ProjectPaths.get_db_path("memory", "traces.db"))
         Tracer.db_path = str(self.trace_db)
         Tracer._init_db()
 
         # 初始化 Immunity Guard
-        self.audit_db = self.test_root / "organs/D-Immunity/data/audit_log.db"
+        self.audit_db = self.test_root / str(ProjectPaths.get_db_path("immunity", "audit_log.db"))
         self.guard = ImmunityGuard(db_path=str(self.audit_db))
         self.guard._freeze_threshold = 2  # 调低阈值以便测试
 

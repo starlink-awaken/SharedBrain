@@ -15,6 +15,7 @@ Tags:
 import os
 import sys
 from pathlib import Path
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # --- 🚀 B-OS 神经接驳 ---
 BOS_ROOT = Path(os.getcwd())
@@ -58,7 +59,7 @@ def run_demo():
 
     # --- Step 3: 撮合 (Matching) ---
     print("🤝 [Phase 3: 撮合] 根据碎片能力标签，召唤对应数字身份...")
-    role_db = BOS_ROOT / "organs/D-Memory/data/role_profiles.db"
+    role_db = BOS_ROOT / str(ProjectPaths.get_db_path("memory", "role_profiles.db"))
     rm = RoleManager(db_path=str(role_db))
     matcher = CapabilityMatcher(rm)
 

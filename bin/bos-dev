@@ -128,6 +128,20 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return python(script, args.extra)
 
 
+def cmd_contexts(args: argparse.Namespace) -> int:
+    """Validate and manage AGENTS.md directory context files."""
+    compiler = BOS_ROOT / "organs" / "D_Logos" / "organs" / "context_compiler.py"
+    if not compiler.exists():
+        print(f"❌  context_compiler.py not found at {compiler}")
+        return 1
+    if args.validate:
+        return python(compiler, ["--validate", args.validate])
+    if args.find_missing:
+        return python(compiler, ["--find-missing"])
+    # default: --check-all
+    return python(compiler, ["--check-all"])
+
+
 def cmd_catalog(_args: argparse.Namespace) -> int:
     """Print the path to the devtools catalog (and open it if possible)."""
     if CATALOG.exists():
@@ -167,6 +181,7 @@ Commands at a glance:
   audit     Full authority-chain audit
   scan      Scan codebase for hardcoded absolute paths
   validate  Validate rules against compiled constraint set
+  contexts  Validate/audit AGENTS.md directory context files
   catalog   Show / open docs/50-reference/52-devtools-catalog.md
 
 Examples:
@@ -229,6 +244,13 @@ Examples:
     # catalog
     p_catalog = subparsers.add_parser("catalog", help="Show devtools catalog")
     p_catalog.set_defaults(func=cmd_catalog)
+
+    # contexts
+    p_ctx = subparsers.add_parser("contexts", help="Validate AGENTS.md context files")
+    p_ctx.add_argument("--validate", metavar="PATH", help="Validate a single directory's AGENTS.md")
+    p_ctx.add_argument("--find-missing", action="store_true", help="List dirs missing AGENTS.md")
+    p_ctx.add_argument("--check-all", action="store_true", help="Validate all AGENTS.md files (default)")
+    p_ctx.set_defaults(func=cmd_contexts)
 
     return parser
 

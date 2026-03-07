@@ -5,6 +5,7 @@ import sqlite3
 import time
 import unittest
 from pathlib import Path
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from organs.D_Excretion.organs.garbage_collector import GarbageCollector
 
@@ -20,7 +21,7 @@ class TestDigitalOblivion(unittest.TestCase):
         os.environ["BOS_ROOT"] = str(self.test_root)
 
         # 1. 模拟 traces.db
-        self.trace_db = self.test_root / "organs/D-Memory/data/traces.db"
+        self.trace_db = self.test_root / str(ProjectPaths.get_db_path("memory", "traces.db"))
         self.trace_db.parent.mkdir(parents=True)
         conn = sqlite3.connect(str(self.trace_db))
         conn.execute(

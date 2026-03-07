@@ -36,6 +36,7 @@ import threading
 import time
 from collections.abc import Callable
 from typing import Any
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)
 
@@ -452,7 +453,7 @@ class MetabolicWatchdog(BaseMembrane, IMetabolicMonitor):
 
         try:
             root = os.environ.get("BOS_ROOT", ".")
-            db_path = os.path.join(root, "nucleus/Z-Microkernel/data/postmortem.db")
+            db_path = os.path.join(root, str(ProjectPaths.get_core_db_path("postmortem.db")))
             os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
             with sqlite3.connect(db_path) as conn:
                 conn.execute(

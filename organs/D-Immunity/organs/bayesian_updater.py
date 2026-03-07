@@ -1,5 +1,6 @@
 import logging
 import sqlite3
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 """
 ---
@@ -20,7 +21,7 @@ _log = logging.getLogger(__name__)
 class BayesianUpdater:
     def __init__(self):
         self.weights = {}
-        self.perf_db = "nucleus/Z-Microkernel/data/performance.db"
+        self.perf_db = str(ProjectPaths.get_core_db_path("performance.db"))
         self._init_db()
         _log.info("BayesianUpdater initialized")
 

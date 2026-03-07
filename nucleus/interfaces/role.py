@@ -170,19 +170,9 @@ class Role(IRole):
         :meth:`invalidate_permissions_cache` when ``soul.characteristics``
         changes to force a re-parse on the next call.
 
-        .. deprecated:: *strict* kwarg
-            The ``strict`` keyword argument is no longer supported and is
-            silently ignored.  Malformed permission entries are always skipped
-            with a warning log (the former ``strict=False`` behaviour).
-
         Returns:
             list[Permission]: Parsed permissions; empty list when none exist.
         """
-        if kwargs.get("strict"):
-            _log.warning(
-                "get_permissions(strict=True) is deprecated and has no effect; "
-                "malformed entries are always skipped with a warning."
-            )
         if self._perm_cache is not None:
             return self._perm_cache
 

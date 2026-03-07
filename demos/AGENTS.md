@@ -1,0 +1,135 @@
+---
+Type: DomainNavigator
+Layer: L1
+Domain: demos
+Status: ACTIVE
+Updated: 2026-03-07
+Authority: 3
+Compiled-From: [demos/README.md]
+---
+
+# 🚀 demos/ — Demonstrations Domain Navigator
+
+## 🗺️ 位置与职责
+
+> `demos/` 包含 SharedBrain B-OS 能力的可运行演示程序，按场景类别编号组织（01–14）。
+> 每个演示是独立的可执行脚本，覆盖从快速入门到企业级解决方案的完整场景谱系。
+> **版本**: 1.1.0 | **状态**: Production Ready
+
+## 📁 路由表
+
+| 路径 | 职责 | 何时进入 |
+|------|------|---------|
+| `01-quickstart/` | 系统启动、基础 CLI、第一个任务 | 新用户入门 / 验证环境 |
+| `02-core-scenarios/` | Agent 生命周期、核心场景集 | 核心功能演示 |
+| `03-advanced/` | 高级功能集 | 复杂功能演示 |
+| `04-integration/` | 集成场景集 | 跨系统集成演示 |
+| `05-benchmark/` | 性能基准演示 | 性能特性展示 |
+| `06-business-scenarios/` | 业务场景（真实实现）| 商业化场景演示 |
+| `07-industry-solutions/` | 行业解决方案集 | 垂直行业演示 |
+| `08-troubleshooting/` | 故障排查场景集 | 调试 / 问题诊断演示 |
+| `09-integrations/` | 外部集成方案集 | 第三方集成演示 |
+| `10-enterprise-solutions/` | 企业解决方案集 | 大型企业场景 |
+| `11-startup-solutions/` | 初创企业解决方案集 | 轻量级场景 |
+| `12-research-solutions/` | 研究解决方案集 | 学术 / 研究场景 |
+| `13-government-solutions/` | 政府解决方案集 | 政务场景 |
+| `14-education-solutions/` | 教育解决方案集 | 教育场景 |
+| `examples/` | 复杂示例资源（被 demos 引用）| 查阅示例数据 / 复杂配置 |
+| `uri_router/` | URI 路由演示 | URI 路由系统演示 |
+| `tests/` | Demo 专项测试 | 验证 demo 脚本可运行 |
+| `RUN_ALL.sh` | 一键运行所有 Demo | CI 验证 / 全量演示 |
+| `README.md` | Demo 体系说明 | Demo 总览与导航 |
+
+## ✍️ 操作规范
+
+### 命名规范
+
+```
+demos/{NN}-{category}/demo_{NN}_{description}.py
+```
+
+| 要素 | 规则 | 示例 |
+|------|------|------|
+| 目录 | `{NN}-{kebab-category}/`（两位数字前缀）| `01-quickstart/` |
+| 单文件 demo | `demo_{NN}_{kebab_description}.py` | `demo_01_system_boot.py` |
+| 场景集 demo | `demo_{NN}_{MM}_{category}.py` | `demo_11_14_core_scenarios.py` |
+| 真实实现 | `demo_{NN}_{MM}_{category}_real.py` | `demo_50_54_business_real.py` |
+
+### Demo 设计原则
+
+**独立性原则**（Article VII - Simplicity Gate）：
+- ✅ 每个 demo 必须是**独立可运行**的脚本（无外部状态依赖）
+- ✅ Demo 使用 `#!/usr/bin/env python3` shebang，直接 `python3 demo_XX.py` 运行
+- ✅ 复杂 demo 从 `examples/` 读取资源，不硬编码大型数据
+- ❌ Demo 之间**不得有隐式依赖**（运行顺序不影响结果）
+- ❌ Demo 不修改生产配置或数据库
+
+### 新增 Demo 流程
+
+1. **选择正确分类目录**（参考路由表）
+2. **遵循命名规范**
+3. **添加文件头注释**：
+   ```python
+   #!/usr/bin/env python3
+   """
+   Demo {NN}: {Title}
+   
+   展示: {一句话说明展示什么能力}
+   运行: python3 demos/{NN}-{category}/demo_{NN}_{desc}.py
+   前置条件: {B-OS 已启动 / 无前置条件}
+   """
+   ```
+4. **在目录 README.md 中登记**
+5. **验证独立运行**：`python3 demos/{path}/demo_XX.py`
+6. **更新本文件路由表**（如新增分类目录）
+
+### 约束
+
+- Demo 仅用于**演示和验证**，不承担生产逻辑
+- 大型示例资源（数据文件、配置）放 `examples/`，不放 demo 脚本内
+- `RUN_ALL.sh` 中所有 demo 必须在干净环境中 exit 0
+- Demo 测试放 `demos/tests/`，不放 `tests/unit/`（性质不同）
+
+## 🔗 依赖关系
+
+- **依赖**：`nucleus/`, `organs/`（被 demo 脚本导入）
+- **依赖**：`demos/examples/`（复杂示例数据）
+- **依赖**：`config/env/`（运行时配置，需预先准备）
+- **关联**：`docs/30-user-guides/`（用户操作手册与 demo 互相参照）
+- **关联**：`bin/`（demo 可能调用 CLI 工具）
+
+## ✅ 验证与测试
+
+```bash
+# 运行快速入门 demo（验证环境）
+python3 demos/01-quickstart/demo_01_system_boot.py
+
+# 运行所有 demo（CI 验证）
+bash demos/RUN_ALL.sh
+
+# 运行 demo 专项测试
+python3 -m pytest demos/tests/ -v \
+  --override-ini="addopts=" --timeout=120
+
+# 检查所有 demo 脚本语法
+python3 -m py_compile demos/**/*.py && echo "All demos: syntax OK"
+
+# 列出所有可运行 demo
+find demos/ -name "demo_*.py" | sort
+```
+
+## 📚 文档位置
+
+- **Demo 体系总览**：`demos/README.md`
+- **用户操作手册**：`docs/30-user-guides/`
+- **系统快速入门**：`docs/00-overview/02-quick-start.md`
+- **B-OS 架构**：`docs/20-architecture/21-b-os-architecture.md`
+
+## 🔄 如何更新本文件
+
+当以下情况发生时更新本文件：
+1. 新增演示分类目录（`15-*` 等）—— 更新路由表
+2. `examples/` 或 `uri_router/` 结构变化
+3. Demo 命名规范调整
+4. `RUN_ALL.sh` 执行策略变化
+5. Demo 版本号升级（当前 1.1.0）

@@ -9,6 +9,7 @@ import threading
 import time
 import traceback
 from typing import Any
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -678,7 +679,7 @@ class AgentDaemonBase(ISynapseWorker):
                             if validated:
                                 real_task_id = validated
 
-            db_path = os.path.join(self.root, "organs/D-Execution/data/tasks.db")
+            db_path = os.path.join(self.root, str(ProjectPaths.get_db_path("execution", "tasks.db")))
             if not os.path.exists(db_path):
                 return
 

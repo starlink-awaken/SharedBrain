@@ -4,6 +4,7 @@ import sqlite3
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from .models import RuleViolation, ViolationSeverity
 
@@ -50,7 +51,7 @@ class ViolationLogger:
     保留期：365 天 (可配置)
     """
 
-    def __init__(self, db_path: str = "organs/D-Immunity/data/violations.db"):
+    def __init__(self, db_path: str = str(ProjectPaths.get_db_path("immunity", "violations.db"))):
         self._db_path = Path(db_path)
         self._db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_database()

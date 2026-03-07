@@ -17,6 +17,7 @@ import logging
 import os
 import socket
 import time
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import PersistenceProvider
 
@@ -28,7 +29,7 @@ class DistributedDiscovery:
     模拟分布式节点下的服务发现与路由同步。
     """
 
-    REGISTRY_DB = "nucleus/Z-Microkernel/data/discovery.db"
+    REGISTRY_DB = str(ProjectPaths.get_core_db_path("discovery.db"))
 
     def __init__(self, node_id: str | None = None):
         self.node_id = node_id or socket.gethostname()

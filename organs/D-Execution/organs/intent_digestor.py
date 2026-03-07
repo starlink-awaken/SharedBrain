@@ -4,6 +4,7 @@ import os
 import re
 import sqlite3
 import sys
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from base_membrane import BaseMembrane
 from intent_particle import IntentParticle, MetabolicStage, VisionParticle
@@ -52,7 +53,7 @@ except ImportError:
 class IntentDigestor(BaseMembrane):
     """意图消化器 - 系统之胃"""
 
-    def __init__(self, db_path: str = "organs/D-Execution/data/tasks.db"):
+    def __init__(self, db_path: str = str(ProjectPaths.get_db_path("execution", "tasks.db"))):
         super().__init__(metadata_path="organs/D-Execution/organs/intent_digestor.py")
         self.db_path = db_path
         self.gateway = Gateway

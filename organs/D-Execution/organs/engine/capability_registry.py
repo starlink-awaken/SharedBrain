@@ -30,6 +30,7 @@ import sqlite3
 import threading
 import time
 import uuid
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)
 from collections.abc import Callable
@@ -80,7 +81,7 @@ class CapabilityRegistry(BaseMembrane):
     def __init__(self, db_path: str = None):
         super().__init__(metadata_path="Z-Microkernel/organs/capability_registry.py")
         self.db_path = db_path or os.environ.get(
-            "BOS_REGISTRY_DB", "nucleus/Z-Microkernel/data/registry.db"
+            "BOS_REGISTRY_DB", str(ProjectPaths.get_core_db_path("registry.db"))
         )
         db_dir = os.path.dirname(self.db_path)
         if db_dir:

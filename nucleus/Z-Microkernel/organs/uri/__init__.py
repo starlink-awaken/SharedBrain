@@ -43,10 +43,7 @@ URI 统一解析器模块
 """
 
 from .compatibility import (
-    COMPATIBILITY_CONFIG,
-    LegacyRouterAdapter,
     UnifiedURIRouter,
-    deprecated,
     get_router,
     reset_router,
 )
@@ -82,12 +79,9 @@ __all__ = [
     # Validator
     "SchemaValidator",
     # Compatibility
-    "LegacyRouterAdapter",
     "UnifiedURIRouter",
     "get_router",
     "reset_router",
-    "deprecated",
-    "COMPATIBILITY_CONFIG",
     # Exceptions
     "URIException",
     "URIFormatError",

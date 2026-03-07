@@ -1,5 +1,4 @@
 import enum
-import hashlib
 import json
 import logging
 import re
@@ -180,6 +179,7 @@ class DocType(enum.Enum):
     INTERNAL = "Internal"
     INDEX = "Index"
     LAW = "Law"
+    CONTEXT = "context"  # AGENTS.md directory self-management files
 
 
 class ValidationIssueSeverity(Enum):

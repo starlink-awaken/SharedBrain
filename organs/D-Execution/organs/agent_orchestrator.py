@@ -7,6 +7,7 @@ import time
 import uuid
 from abc import ABC, abstractmethod
 from typing import Any
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from base_membrane import BaseMembrane
 
@@ -67,7 +68,7 @@ except ImportError as _cap_err:
 
 
 class ArterialOrchestrator(BaseMembrane):
-    db_path: str = "organs/D-Execution/data/tasks.db"
+    db_path: str = str(ProjectPaths.get_db_path("execution", "tasks.db"))
 
     def __init__(self):
         super().__init__(metadata_path="organs/D-Execution/organs/agent_orchestrator.py")

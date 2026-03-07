@@ -4,6 +4,7 @@ import os
 import sqlite3
 import time
 from pathlib import Path
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 """
 ---
@@ -24,11 +25,11 @@ _log = logging.getLogger(__name__)
 class LeviathanDashboard:
     def __init__(self, root_dir=None):
         self.root = Path(root_dir or os.environ.get("BOS_ROOT", os.getcwd()))
-        self.registry_db = self.root / "nucleus/Z-Microkernel/data/registry.db"
-        self.cognitive_db = self.root / "nucleus/Z-Microkernel/data/cognitive.db"
-        self.session_db = self.root / "nucleus/Z-Microkernel/data/sessions.db"
-        self.economy_db = self.root / "organs/D-Economy/data/ACT-metabolic.db"
-        self.execution_db = self.root / "organs/D-Execution/data/tasks.db"
+        self.registry_db = self.root / str(ProjectPaths.get_core_db_path("registry.db"))
+        self.cognitive_db = self.root / str(ProjectPaths.get_core_db_path("cognitive.db"))
+        self.session_db = self.root / str(ProjectPaths.get_core_db_path("sessions.db"))
+        self.economy_db = self.root / str(ProjectPaths.get_db_path("economy", "metabolic.db"))
+        self.execution_db = self.root / str(ProjectPaths.get_db_path("execution", "tasks.db"))
 
     def render(self):
         _log.info("\n" + "🐋" * 20)

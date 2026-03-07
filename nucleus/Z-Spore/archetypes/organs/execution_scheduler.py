@@ -31,6 +31,7 @@ import threading
 import time
 import uuid
 from typing import Any
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)
 
@@ -61,7 +62,7 @@ class ExecutionScheduler(BaseMembrane):
     def __init__(self, db_path: str = None, sandbox_root: str = None):
         super().__init__(metadata_path="D-Execution/organs/execution_scheduler.py")
         self.db_path = db_path or os.environ.get(
-            "BOS_TASK_DB", "organs/D-Execution/data/task_state.db"
+            "BOS_TASK_DB", str(ProjectPaths.get_db_path("execution", "task_state.db"))
         )
         self.sandbox_root = sandbox_root or os.environ.get(
             "BOS_SANDBOX_DIR", "organs/D-Execution/data/sandboxes/"

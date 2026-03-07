@@ -25,6 +25,7 @@ Summary: 'Atomic EU energy accounting — deduction, credit, emergency loans, an
 import logging
 import os
 import sqlite3
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)
 
@@ -91,7 +92,7 @@ class EnergyLedger(BaseMembrane):
 
     def __init__(self, db_path: str = None):
         self.db_path = db_path or os.environ.get(
-            "BOS_ECONOMY_DB", "organs/D-Economy/data/ACT-metabolic.db"
+            "BOS_ECONOMY_DB", str(ProjectPaths.get_db_path("economy", "metabolic.db"))
         )
         # BaseMembrane.__init__ 接收 metadata_path
         super().__init__(metadata_path="D-Economy/organs/energy_ledger.py")

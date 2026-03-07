@@ -1,6 +1,7 @@
 # test_metabolic_starvation.py
 import os
 import unittest
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from organs.D_Economy.organs.energy_ledger import EnergyLedger, MetabolicMode
 
@@ -8,7 +9,7 @@ from organs.D_Economy.organs.energy_ledger import EnergyLedger, MetabolicMode
 class TestMetabolicStarvation(unittest.TestCase):
     """代谢熔断测试：验证 EU 耗尽时的系统行为"""
 
-    DB_PATH = "organs/D-Economy/data/starvation_test.db"
+    DB_PATH = str(ProjectPaths.get_db_path("economy", "starvation_test.db"))
 
     def setUp(self):
         from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider

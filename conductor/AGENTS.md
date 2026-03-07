@@ -1,0 +1,108 @@
+---
+Type: DomainNavigator
+Layer: L1
+Domain: conductor
+Status: ACTIVE
+Updated: 2026-03-07
+Authority: 4
+Compiled-From: []
+---
+
+# 🎼 conductor — 编排状态与产品指南层
+
+## 🗺️ 位置与职责
+
+> `conductor/` 是 B-OS 的**编排配置与产品决策文档**层，存储工作流定义、技术选型、产品指南和工作轨道。它主要由 Markdown 文件组成（非 Python 代码），为所有开发工作提供权威的方向性文档。
+
+## 📁 路由表
+
+| 路径 | 职责 | 何时进入 |
+|------|------|---------|
+| `index.md` | 编排索引——所有编排文档的入口导航 | 了解 conductor 整体结构时 |
+| `product.md` | 产品指南核心——产品目标、原则和边界 | 需要产品决策依据时 |
+| `product-guidelines.md` | 扩展产品指南——详细产品规范和用户需求 | 深入了解产品要求时 |
+| `tech-stack.md` | 技术选型决策——语言、框架、工具链选择及理由 | 技术选型决策时的权威参考 |
+| `workflow.md` | 工作流定义——开发、测试、部署的标准工作流程 | 了解标准工作流程时 |
+| `tracks.md` | 工作轨道总览——所有活跃工作轨道的索引 | 了解当前工作方向和优先级时 |
+| `tracks/` | 单独轨道定义目录——每个工作轨道的详细规范 | 查看或定义具体工作轨道时 |
+| `arena/` | Arena 编排——agent 竞技场和性能评估配置 | 配置或查看 agent 评估环境时 |
+| `code_styleguides/` | 代码风格指南（`python.md` 等） | 查阅语言特定编码规范时 |
+| `setup_state.json` | 系统设置状态持久化 | 读取或更新系统初始化状态时 |
+
+## ✍️ 操作规范
+
+### 命名规范
+
+- 顶层文档：`kebab-case.md`（如 `tech-stack.md`、`product-guidelines.md`）
+- 轨道定义：`tracks/{descriptive-name-YYYYMMDD}/`（如 `test_infra_hardening_20260306/`）
+- 风格指南：`code_styleguides/{language}.md`（如 `python.md`）
+- 状态文件：`*.json`（结构化 JSON，有对应 schema 时）
+
+### 约束
+
+- **这里是文档/配置层，不是代码层**：不在 `conductor/` 放 Python 业务逻辑
+- `tech-stack.md` 是技术选型的**单一权威来源（SSOT）**：工具链变更必须先在此更新
+- `product.md` / `product-guidelines.md` 的变更需要产品决策者审批
+- 工作轨道目录名称包含日期（`YYYYMMDD`），确保历史可追溯
+- `setup_state.json` 由系统自动写入，不得手动编辑
+
+### 工作轨道（tracks）结构
+
+```
+tracks/
+└── {track_name}_{YYYYMMDD}/
+    ├── README.md     ← 轨道目标和当前状态
+    ├── tasks.md      ← 具体任务列表
+    └── notes.md      ← 实施笔记（可选）
+```
+
+新建轨道时：
+1. 在 `tracks/` 下创建 `{name}_{YYYYMMDD}/` 目录
+2. 在 `tracks.md` 中添加索引条目
+3. 创建 `README.md` 描述目标和验收标准
+
+### Arena 配置
+
+`arena/arena.py` 是 arena 编排逻辑入口，`arena/__init__.py` 暴露配置接口。修改 agent 评估环境时，同步更新 `bin/devtools/arena_engine.py`。
+
+## 🔗 依赖关系
+
+- **依赖于**: 无（纯文档/配置层）
+- **被依赖于**: 所有开发工作（技术决策参考），`bin/devtools/`（遵循风格指南），`nucleus/`（遵循架构原则），CI/CD（workflow 定义参考）
+- **对外接口**:
+  - Markdown 文档（人类可读）
+  - `setup_state.json`（机器可读状态）
+  - `arena/arena.py`（编程接口）
+
+## ✅ 验证与测试
+
+```bash
+# 验证 conductor 文档结构
+python3 -m pytest tests/unit/conductor/ -q --override-ini="addopts=" --timeout=60 2>/dev/null || echo "No unit tests for conductor"
+
+# 验证 setup_state.json 格式
+python3 -c "import json; json.load(open('conductor/setup_state.json')); print('✅ setup_state.json valid')"
+
+# 检查 tracks 目录命名规范
+ls conductor/tracks/ | grep -E '^[a-z_]+_[0-9]{8}$' && echo "✅ Track naming OK" || echo "⚠️  Check track names"
+
+# 验证 arena 模块可导入
+python3 -c "import sys; sys.path.insert(0, '.'); from conductor.arena import arena; print('✅ arena OK')"
+```
+
+## 📚 文档位置
+
+- `conductor/index.md` — 编排文档索引（本域入口）
+- `conductor/tech-stack.md` — **技术选型权威文档**
+- `conductor/product.md` — **产品决策权威文档**
+- `conductor/workflow.md` — 标准工作流程
+- `docs/` — 系统文档（更广泛的参考）
+
+## 🔄 如何更新本文件
+
+当以下情况发生时更新本文件：
+1. `conductor/` 下新增顶层文件或目录
+2. 工作轨道目录命名规范变更
+3. Arena 编排接口变化
+4. `setup_state.json` schema 变更
+5. 新增代码风格指南语言

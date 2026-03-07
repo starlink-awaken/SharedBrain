@@ -22,6 +22,7 @@ Summary: |
 """
 import logging
 import sqlite3
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)
 
@@ -57,7 +58,7 @@ Summary: '奖惩引擎 v2.0：基于 MEMRL 模型的价值反馈处理，实现�
 class RewardEngine(BaseMembrane):
     def __init__(self):
         super().__init__(metadata_path="organs/D-Economy/organs/reward_engine.py")
-        self.registry_db = "nucleus/Z-Microkernel/data/registry.db"
+        self.registry_db = str(ProjectPaths.get_core_db_path("registry.db"))
 
     def process_experience(self, exp: Experience):
         """[核心] 处理一个物理经验，并转化为系统激励"""

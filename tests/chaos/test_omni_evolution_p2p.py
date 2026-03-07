@@ -4,6 +4,7 @@ import shutil
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from nucleus.Z_Microkernel.engine.distributed_discovery import Discovery
 from organs.D_Genesis.organs.autonomous_evolver import Evolver
@@ -25,7 +26,7 @@ class TestOmniEvolutionP2P(unittest.TestCase):
         os.environ["BOS_ROOT"] = str(self.test_root)
 
         # 强制 Discovery 使用新的 DB
-        Discovery.db_path = str(self.test_root / "nucleus/Z-Microkernel/data/discovery.db")
+        Discovery.db_path = str(self.test_root / str(ProjectPaths.get_core_db_path("discovery.db")))
         Discovery._init_db()
 
     def tearDown(self):

@@ -1,6 +1,7 @@
 import logging
 import os
 from pathlib import Path
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 """
 ---
@@ -66,13 +67,13 @@ class BosConfig:
 
     # ── Data files (relative to ROOT) ─────────────────────────────────────
     HIFI_PATH: str = os.environ.get("BOS_HIFI_PATH", "support/docs/full_system.hifi.json")
-    MEMORY_DB: str = os.environ.get("BOS_MEMORY_DB", "organs/D-Memory/data/ACT-memory.db")
-    ECONOMY_DB: str = os.environ.get("BOS_ECONOMY_DB", "organs/D-Economy/data/ACT-metabolic.db")
+    MEMORY_DB: str = os.environ.get("BOS_MEMORY_DB", str(ProjectPaths.get_db_path("memory", "memory.db")))
+    ECONOMY_DB: str = os.environ.get("BOS_ECONOMY_DB", str(ProjectPaths.get_db_path("economy", "metabolic.db")))
     COGNITIVE_DB: str = os.environ.get(
-        "BOS_COGNITIVE_DB", "nucleus/Z-Microkernel/data/cognitive.db"
+        "BOS_COGNITIVE_DB", str(ProjectPaths.get_core_db_path("cognitive.db"))
     )
     AUDIT_DB: str = os.environ.get("BOS_AUDIT_DB", "organs/D-Immunity/data/ACT-audit.db")
-    TASK_DB: str = os.environ.get("BOS_TASK_DB", "organs/D-Execution/data/task_state.db")
+    TASK_DB: str = os.environ.get("BOS_TASK_DB", str(ProjectPaths.get_db_path("execution", "task_state.db")))
 
     # ── Runtime directories (absolute, default under /tmp) ────────────────
     MEMORY_DIR: Path = Path(os.environ.get("BOS_MEMORY_DIR", "/tmp/sharedbrain/memory"))

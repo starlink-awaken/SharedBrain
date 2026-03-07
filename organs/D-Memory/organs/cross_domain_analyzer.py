@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -86,7 +87,7 @@ class CrossDomainAnalyzer(BaseMembrane):
         """
         super().__init__(metadata_path="Z-Microkernel/organs/cross_domain_analyzer.py")
         self.db_path = db_path or os.environ.get(
-            "BOS_MICROKERNEL_DB", "nucleus/Z-Microkernel/data/microkernel.db"
+            "BOS_MICROKERNEL_DB", str(ProjectPaths.get_core_db_path("microkernel.db"))
         )
         self._relations: dict[str, DomainRelation] = {}
         self._flows: list[InformationFlow] = []

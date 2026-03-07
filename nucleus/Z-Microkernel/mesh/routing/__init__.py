@@ -24,7 +24,7 @@ Tags:
 ---
 
 Usage:
-    from nucleus.Z_Microkernel.shared.router import URIRouter, Router
+    from nucleus.Z_Microkernel.mesh.routing import URIRouter, Router
 
     # Use singleton
     handler = Router.resolve("bos://execution/coordinator")

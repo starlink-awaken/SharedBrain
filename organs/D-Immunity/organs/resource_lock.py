@@ -7,6 +7,7 @@ import time
 from typing import Any
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 """
 ---
@@ -28,7 +29,7 @@ class ResourceLockRegistry(BaseMembrane):
 
     def __init__(self, db_path: str = None):
         root = os.environ.get("BOS_ROOT", os.getcwd())
-        self.db_path = db_path or os.path.join(root, "nucleus/Z-Microkernel/data/resource_locks.db")
+        self.db_path = db_path or os.path.join(root, str(ProjectPaths.get_core_db_path("resource_locks.db")))
         super().__init__(metadata_path="nucleus/Z-Microkernel/organs/resource_lock.py")
 
         # 内存级协程锁 (Fast Path)

@@ -5,6 +5,7 @@ import shutil
 import sqlite3
 import time
 from pathlib import Path
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
 from nucleus.Z_Microkernel.organs.uri_router import Router
@@ -80,7 +81,7 @@ class OmniStressTester:
         await asyncio.sleep(3.0)
 
         # 统计 Trace 数
-        trace_db = self.test_root / "organs/D-Memory/data/traces.db"
+        trace_db = self.test_root / str(ProjectPaths.get_db_path("memory", "traces.db"))
         conn = sqlite3.connect(str(trace_db))
         count = conn.execute("SELECT COUNT(*) FROM neural_traces").fetchone()[0]
         conn.close()

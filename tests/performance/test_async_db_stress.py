@@ -6,6 +6,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
 from nucleus.Z_Microkernel.engine.trace_provider import TraceProvider
@@ -21,7 +22,7 @@ class TestAsyncDBStress(unittest.TestCase):
         self.test_root.mkdir()
         os.environ["BOS_ROOT"] = str(self.test_root)
 
-        self.db_path = self.test_root / "organs/D-Memory/data/traces.db"
+        self.db_path = self.test_root / str(ProjectPaths.get_db_path("memory", "traces.db"))
         self.tracer = TraceProvider(mode="sqlite")
 
     def tearDown(self):

@@ -10,6 +10,7 @@
 import os
 import sys
 from pathlib import Path
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # --- 🚀 B-OS 环境神经接驳 ---
 BOS_ROOT = Path(__file__).parent.parent.parent.parent.resolve()
@@ -46,7 +47,7 @@ def test_metabolism_smoke():
     # 3. 物理账本校验
     import sqlite3
 
-    db_path = BOS_ROOT / "organs/D-Execution/data/tasks.db"
+    db_path = BOS_ROOT / str(ProjectPaths.get_db_path("execution", "tasks.db"))
     assert db_path.exists(), f"Task DB not found: {db_path}"
     conn = sqlite3.connect(str(db_path))
     rows = conn.execute(

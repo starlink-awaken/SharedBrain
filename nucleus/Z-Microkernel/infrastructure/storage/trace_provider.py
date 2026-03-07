@@ -17,6 +17,7 @@ import logging
 import os
 import threading
 import time
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import PersistenceProvider
 
@@ -28,7 +29,7 @@ class TraceProvider:
     支持 InMemory (高速缓冲) 与 SQLite (持久化) 分层存储。
     """
 
-    DB_PATH = "organs/D-Memory/data/traces.db"
+    DB_PATH = str(ProjectPaths.get_db_path("memory", "traces.db"))
 
     def __init__(self, mode: str = "sqlite"):
         self.mode = mode

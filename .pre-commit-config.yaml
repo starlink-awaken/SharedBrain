@@ -1,74 +1,85 @@
-# SharedBrain B-OS Pre-commit Configuration
-# Automatically checks code quality before each commit
+# Pre-commit hooks for SharedBrain B-OS
+# Install: pip install pre-commit && pre-commit install
+# Run manually: pre-commit run --all-files
 
 repos:
-  # Local hooks using project tools
+  # Local hooks for file management governance
   - repo: local
     hooks:
-      # YAML Metadata Check
-      - id: yaml-metadata-check
-        name: YAML Metadata Check
-        entry: python3 bin/devtools/hooks/yaml_metadata_hook.py
-        language: system
-        types: [markdown]
-        pass_filenames: false
-        always_run: true
+      # Prevent committing database files
+      - id: no-database-files
+        name: Prevent database files in commits
+        entry: bin/devtools/hooks/check_no_db.sh
+        language: script
+        files: '\.(db|sqlite|sqlite3)$'
+        exclude: '^(data/db/|\.kiro/)'
+        
+      # Prevent committing log files
+      - id: no-log-files
+        name: Prevent log files in commits
+        entry: bin/devtools/hooks/check_no_logs.sh
+        language: script
+        files: '\.log$'
+        exclude: '^logs/'
+        
+      # Prevent committing temporary files
+      - id: no-temp-files
+        name: Prevent temporary files in commits
+        entry: bin/devtools/hooks/check_no_temp.sh
+        language: script
+        files: '\.(tmp|temp|bak|swp|swo|pid)$'
+        
+      # Prevent committing WAL/SHM files
+      - id: no-wal-shm-files
+        name: Prevent SQLite WAL/SHM files in commits
+        entry: bin/devtools/hooks/check_no_wal_shm.sh
+        language: script
+        files: '\.(db-wal|db-shm|db-journal)$'
+        
+      # Validate configuration files
+      - id: validate-config
+        name: Validate configuration files
+        entry: bin/devtools/hooks/validate_config.py
+        language: python
+        files: '\.(yaml|yml|json|toml)$'
+        exclude: '^(node_modules/|\.venv/)'
+        
+      # Check for hardcoded paths
+      - id: check-hardcoded-paths
+        name: Check for hardcoded database paths
+        entry: bin/devtools/hooks/check_hardcoded_paths.py
+        language: python
+        files: '\.py$'
+        exclude: '^(bin/devtools/migration/|nucleus/Z-Microkernel/organs/paths\.py)'
 
-      # Hardcoded Path Check
-      - id: hardcoded-path-check
-        name: Hardcoded Path Check
-        entry: python3 bin/devtools/hooks/hardcoded_path_hook.py
-        language: system
-        types: [python]
-        pass_filenames: false
-        always_run: true
+  # Python code quality
+  - repo: https://github.com/psf/black
+    rev: 24.1.1
+    hooks:
+      - id: black
+        language_version: python3
+        exclude: '^(\.venv/|node_modules/)'
 
-      # Code Quality Check (warnings only)
-      - id: code-quality-check
-        name: Code Quality Check
-        entry: python3 bin/devtools/hooks/code_quality_hook.py
-        language: system
-        types: [python]
-        pass_filenames: false
-        always_run: true
+  # Python import sorting
+  - repo: https://github.com/pycqa/isort
+    rev: 5.13.2
+    hooks:
+      - id: isort
+        args: ["--profile", "black"]
+        exclude: '^(\.venv/|node_modules/)'
 
-  # Standard pre-commit hooks
+  # General file checks
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.5.0
     hooks:
-      # Check for large files
-      - id: check-added-large-files
-        args: ['--maxkb=1000']
-
-      # Check for merge conflict markers
-      - id: check-merge-conflict
-
-      # Check for symlinks
-      - id: check-symlinks
-
-      # Detect private keys
-      - id: detect-private-key
-
-      # End of file fixer
-      - id: end-of-file-fixer
-
-      # Trailing whitespace fixer
       - id: trailing-whitespace
-
-      # Fix YAML files
-      - id: fix-byte-order-marker
-
-      # Mixed line ending
-      - id: mixed-line-ending
-        args: ['--fix=lf']
-
-  # Python hooks
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.1.9
-    hooks:
-      # Run ruff linter
-      - id: ruff
-        args: [--fix, --exit-non-zero-on-fix]
-
-      # Run ruff formatter
-      - id: ruff-format
+        exclude: '^(\.md|\.txt)$'
+      - id: end-of-file-fixer
+        exclude: '^(\.md|\.txt)$'
+      - id: check-yaml
+        exclude: '^(\.github/|\.kiro/)'
+      - id: check-json
+      - id: check-added-large-files
+        args: ['--maxkb=10240']  # 10MB limit
+      - id: check-merge-conflict
+      - id: detect-private-key

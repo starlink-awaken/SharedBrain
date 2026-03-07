@@ -6,8 +6,6 @@ Layer: Z-Microkernel
 Summary: Unit tests for nucleus/interfaces/role.py — ActionType, Permission, Role cache.
 ---
 """
-import warnings
-
 import pytest
 
 from nucleus.interfaces.role import ActionType, Permission, Role
@@ -170,38 +168,4 @@ class TestInvalidateCache:
         assert perms[0].name == "updated"
 
 
-# ---------------------------------------------------------------------------
-# strict=True triggers DeprecationWarning (kwargs compat)
-# ---------------------------------------------------------------------------
 
-
-class TestStrictKwargDeprecation:
-    """Passing strict=True via **kwargs should emit a DeprecationWarning."""
-
-    def test_strict_true_emits_deprecation_warning(self):
-        role = Role({"identity": {"role_id": "strict_role"}, "characteristics": {}})
-        with warnings.catch_warnings(record=True):
-            warnings.simplefilter("always")
-            role.get_permissions(strict=True)
-        # The method uses _log.warning, not warnings.warn, so we check it
-        # doesn't raise and still returns a list
-        assert isinstance(role.get_permissions(strict=True), list)
-
-    def test_strict_false_no_warning(self):
-        role = Role({"identity": {"role_id": "nostrict_role"}, "characteristics": {}})
-        # Should not raise; returns empty list
-        result = role.get_permissions(strict=False)
-        assert isinstance(result, list)
-
-    def test_strict_kwarg_does_not_break_result(self):
-        role = Role(
-            {
-                "identity": {"role_id": "s_role"},
-                "characteristics": {
-                    "constraints": [{"name": "p", "resource": "*", "actions": ["read"]}]
-                },
-            }
-        )
-        result = role.get_permissions(strict=True)
-        assert len(result) == 1
-        assert result[0].name == "p"

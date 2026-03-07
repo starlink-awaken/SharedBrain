@@ -8,6 +8,7 @@ import threading
 import time
 from dataclasses import dataclass, field
 from typing import Any, NamedTuple
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -120,7 +121,7 @@ class HoloMemory(BaseMembrane):
         # BaseMembrane 继承
         super().__init__(metadata_path="D-Memory/organs/holo_memory.py")
         self.db_path = db_path or os.environ.get(
-            "BOS_MEMORY_DB", "organs/D-Memory/data/ACT-memory.db"
+            "BOS_MEMORY_DB", str(ProjectPaths.get_db_path("memory", "memory.db"))
         )
         # Working Memory (WM) — LRU-evicting dict; bounded by _WM_MAX_SIZE
         self._wm: _LRUDict = _LRUDict(maxsize=self._WM_MAX_SIZE)

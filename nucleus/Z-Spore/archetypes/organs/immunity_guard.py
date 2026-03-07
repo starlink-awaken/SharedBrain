@@ -30,6 +30,7 @@ import sys
 import time
 import uuid
 from typing import Any
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)
 
@@ -80,7 +81,7 @@ class ImmunityGuard(BaseMembrane):
     def __init__(self, db_path: str | None = None):
         super().__init__(metadata_path="D-Immunity/organs/immunity_guard.py")
         self.db_path = db_path or os.environ.get(
-            "BOS_AUDIT_DB", "organs/D-Immunity/data/audit_log.db"
+            "BOS_AUDIT_DB", str(ProjectPaths.get_db_path("immunity", "audit_log.db"))
         )
         self.quarantine_dir = os.environ.get(
             "BOS_QUARANTINE_DIR", "organs/D-Immunity/data/quarantine/"

@@ -14,6 +14,7 @@ import os
 import sqlite3
 import uuid
 from typing import Any
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from nucleus.interfaces.role import Role
 
@@ -29,7 +30,7 @@ class SessionManager:
         if storage_path is None:
             # Default to a shared location in the workspace
             root = os.environ.get("BOS_ROOT", ".")
-            storage_path = os.path.join(root, "nucleus/Z-Microkernel/data/sessions.db")
+            storage_path = os.path.join(root, str(ProjectPaths.get_core_db_path("sessions.db")))
 
         self.storage_path = storage_path
         self._init_db()

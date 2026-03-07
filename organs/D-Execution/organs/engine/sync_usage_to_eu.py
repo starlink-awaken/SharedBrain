@@ -3,6 +3,7 @@ import logging
 import os
 import subprocess
 import time
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from base_membrane import BaseMembrane
 
@@ -36,7 +37,7 @@ class UsageToEUSyncer(BaseMembrane):
     def __init__(self):
         super().__init__(metadata_path="D-Economy/organs/sync_usage_to_eu.py")
         self.cognitive_db = os.environ.get(
-            "BOS_COGNITIVE_DB", "nucleus/Z-Microkernel/data/cognitive.db"
+            "BOS_COGNITIVE_DB", str(ProjectPaths.get_core_db_path("cognitive.db"))
         )
         self.last_sync_data = {}  # 记录上次的 Used %
 

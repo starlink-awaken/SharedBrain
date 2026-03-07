@@ -4,6 +4,7 @@ import sqlite3
 import sys
 from threading import RLock
 from typing import Any
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from worker_abstraction import WorkerAbstract, WorkerCapability, WorkerStatus
 
@@ -62,7 +63,7 @@ class WorkerRegistry(BaseMembrane):
 
     def __init__(self, registry_db_path: str = None):
         super().__init__(metadata_path="D-Execution/organs/mapping/worker_registry.py")
-        self.db_path = registry_db_path or "nucleus/Z-Microkernel/data/registry.db"
+        self.db_path = registry_db_path or str(ProjectPaths.get_core_db_path("registry.db"))
         self._lock = RLock()
         self._ensure_schema()
 

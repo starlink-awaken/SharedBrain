@@ -1,6 +1,7 @@
 import logging
 import os
 import sqlite3
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -26,11 +27,11 @@ Constraint: "[!!] ARTERIAL_DB_INIT"
 # 职责: 为任务全生命周期提供物理存储，支持“愿景到反馈”的完整追溯。
 
 _log = logging.getLogger(__name__)
-DB_PATH = "organs/D-Execution/data/tasks.db"
+DB_PATH = str(ProjectPaths.get_db_path("execution", "tasks.db"))
 
 
 
-DB_PATH = "organs/D-Execution/data/tasks.db"
+DB_PATH = str(ProjectPaths.get_db_path("execution", "tasks.db"))
 
 
 def init_db():

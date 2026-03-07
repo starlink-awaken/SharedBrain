@@ -14,6 +14,7 @@ import logging
 import os
 import time
 from typing import Any
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
@@ -31,7 +32,7 @@ class NodeRegistry(BaseMembrane):
     def __init__(self, db_path: str = None):
         super().__init__(metadata_path="nucleus/Z-Microkernel/organs/node_registry.py")
         root = os.environ.get("BOS_ROOT", os.getcwd())
-        self.db_path = db_path or os.path.join(root, "nucleus/Z-Microkernel/data/discovery.db")
+        self.db_path = db_path or os.path.join(root, str(ProjectPaths.get_core_db_path("discovery.db")))
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         self._init_db()
 

@@ -20,6 +20,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)
 
@@ -53,9 +54,9 @@ class GarbageCollector:
     def _get_db_paths(self, domains: list[str]) -> list[Path]:
         """Map domain names to candidate SQLite database paths."""
         db_map = {
-            "D-Memory": self.root / "organs/D-Memory/data/traces.db",
-            "D-Economy": self.root / "organs/D-Economy/data/ACT-metabolic.db",
-            "D-Immunity": self.root / "organs/D-Immunity/data/audit_log.db",
+            "D-Memory": self.root / str(ProjectPaths.get_db_path("memory", "traces.db")),
+            "D-Economy": self.root / str(ProjectPaths.get_db_path("economy", "metabolic.db")),
+            "D-Immunity": self.root / str(ProjectPaths.get_db_path("immunity", "audit_log.db")),
             "D-Excretion": self.root / "organs/D-Excretion/data/archives.db",
         }
         return [db_map[d] for d in domains if d in db_map and db_map[d].exists()]

@@ -3,6 +3,7 @@ import logging
 import os
 import sqlite3
 import subprocess
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -31,7 +32,7 @@ _log = logging.getLogger(__name__)
 
 
 class ComputeHarvester:
-    def __init__(self, cognitive_db="nucleus/Z-Microkernel/data/cognitive.db"):
+    def __init__(self, cognitive_db=str(ProjectPaths.get_core_db_path("cognitive.db"))):
         self.cognitive_db = cognitive_db
         self.cc_switch_db = os.environ.get("BOS_CC_SWITCH_DB", "/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedConf/CC_Switch/cc-switch.db")
         self.antigravity_cfg = os.environ.get("BOS_ANTIGRAVITY_CFG", "/Users/xiamingxing/.antigravity_tools/accounts.json")

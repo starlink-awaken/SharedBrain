@@ -4,6 +4,7 @@ import sqlite3
 import sys
 import time
 from typing import Any
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
@@ -49,7 +50,7 @@ class CognitiveGateway(BaseMembrane):
     def __init__(self, db_path: str = None):
         super().__init__(metadata_path="nucleus/Z-Microkernel/organs/cognitive_gateway.py")
         self.db_path = db_path or os.environ.get(
-            "BOS_COGNITIVE_DB", "nucleus/Z-Microkernel/data/cognitive.db"
+            "BOS_COGNITIVE_DB", str(ProjectPaths.get_core_db_path("cognitive.db"))
         )
         self._circuit_breakers = {}  # tool_id -> last_fail_time
 

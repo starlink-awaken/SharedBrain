@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 from organs.D_Immunity.organs.resource_lock import ResourceLockRegistry
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 
 class TestAsyncLockStress(unittest.TestCase):
@@ -19,7 +20,7 @@ class TestAsyncLockStress(unittest.TestCase):
         os.environ["BOS_ROOT"] = str(self.test_root)
 
         # 确保数据库路径正确
-        self.db_path = self.test_root / "nucleus/Z-Microkernel/data/resource_locks.db"
+        self.db_path = self.test_root / str(ProjectPaths.get_core_db_path("resource_locks.db"))
         self.registry = ResourceLockRegistry(db_path=str(self.db_path))
 
     def tearDown(self):
