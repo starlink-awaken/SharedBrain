@@ -39,7 +39,7 @@ class MetabolicMode(Enum):
 
 
 class InsufficientEnergyError(Exception):
-    def __init__(self, current: float, required: float):
+    def __init__(self, current: float, required: float) -> None:
         super().__init__(
             f"Insufficient EU: current {current}, required {required}. Metabolic starvation triggered."
         )
@@ -54,7 +54,7 @@ class EnergyLedger(BaseMembrane):
         ["EVOLUTION_COMMIT", "GENESIS_REBOOT", "IMMUNITY_AUDIT", "CORE_BOOT"]
     )
 
-    def __init__(self, db_path: str = None):
+    def __init__(self, db_path: str | None = None) -> None:
         self.db_path = db_path or os.environ.get(
             "BOS_ECONOMY_DB", str(ProjectPaths.get_db_path("economy", "metabolic.db"))
         )
@@ -62,7 +62,7 @@ class EnergyLedger(BaseMembrane):
         self.mode = MetabolicMode(os.environ.get("BOS_METABOLIC_MODE", "strict").lower())
         self.initialize()
 
-    def _get_connection(self):
+    def _get_connection(self) -> Any:
         return PersistenceProvider.get_connection(self.db_path)
 
     def initialize(self, initial_balance: float = 100_000.0) -> None:

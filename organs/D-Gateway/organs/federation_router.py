@@ -237,7 +237,7 @@ class FederationRouter:
         Response: JSON Receipt
     """
 
-    def __init__(self, http_client: AsyncHTTPClient | None = None, timeout_s: float = 10.0):
+    def __init__(self, http_client: AsyncHTTPClient | None = None, timeout_s: float = 10.0) -> None:
         """
         Args:
             http_client: Injected async HTTP client (must satisfy :class:`AsyncHTTPClient`).
@@ -572,7 +572,7 @@ class FederationRouter:
 
                 captured_req = req  # capture for closure
 
-                def _do_post(r=captured_req) -> dict:  # noqa: B008
+                def _do_post(r: urllib.request.Request = captured_req) -> dict:  # noqa: B008
                     with urllib.request.urlopen(r, timeout=5) as resp:
                         return json.loads(resp.read().decode())
 

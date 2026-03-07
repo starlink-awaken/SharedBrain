@@ -100,8 +100,10 @@ def handle_health(args):  # noqa: C901
     count, SLO latency summary, and alerting status.
     """
     import importlib
+    import time
     import urllib.request
 
+    t0 = time.monotonic()
     issues = []
 
     required_modules = ["yaml", "rich", "httpx"]
@@ -127,6 +129,22 @@ def handle_health(args):  # noqa: C901
         daemon_ok = False
 
     console.rule("[bold cyan]B-OS CLI Health Check")
+
+    # Record the elapsed health-check latency into the SLO dashboard so that
+    # --verbose can surface real P50/P95/P99 values (TD-015).
+    _elapsed_ms = (time.monotonic() - t0) * 1000
+    try:
+        import sys as _sys
+
+        _bos_root_slo = os.environ.get("BOS_ROOT", os.getcwd())
+        if _bos_root_slo not in _sys.path:
+            _sys.path.insert(0, _bos_root_slo)
+        from organs.D_Monitoring.slo_dashboard import get_slo_dashboard as _get_slo  # type: ignore[import]
+
+        _get_slo().record("bos_health", _elapsed_ms)
+    except Exception:  # noqa: BLE001
+        pass
+
     if issues:
         for issue in issues:
             print_error(issue)
@@ -171,6 +189,11 @@ def handle_health(args):  # noqa: C901
             _sys.path.insert(0, _bos_root)
         from organs.D_Monitoring.slo_dashboard import get_slo_dashboard  # type: ignore[import]
         dashboard = get_slo_dashboard()
+        # Show bos_health window with real percentiles
+        _win = dashboard.get_window("bos_health")
+        if _win and _win.count > 0:
+            console.print("\n[bold]SLO Health-Check Latency:[/]")
+            console.print(f"  P50: {_win.p50:.1f} ms  |  P95: {_win.p95:.1f} ms  |  P99: {_win.p99:.1f} ms  |  N={_win.count}")
         summary = dashboard.summary()
         if summary:
             console.print("\n[bold]SLO Latency Summary:[/]")

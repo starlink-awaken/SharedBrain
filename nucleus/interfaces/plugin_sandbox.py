@@ -28,11 +28,34 @@ import asyncio
 import json
 import logging
 import os
+import platform
 import sys
 import tempfile
 from dataclasses import dataclass
 
 logger = logging.getLogger(__name__)
+
+
+# ---------------------------------------------------------------------------
+# Memory-limit helper (called as subprocess preexec_fn on Linux)
+# ---------------------------------------------------------------------------
+
+
+def _set_memory_limit(memory_mb: int) -> None:  # pragma: no cover
+    """Called in the subprocess (preexec_fn) to set memory limit.
+
+    Only enforced on Linux via ``resource.RLIMIT_AS``.  On other platforms the
+    call is a no-op so the sandbox degrades gracefully.
+    """
+    if platform.system() != "Linux":
+        return
+    import resource
+
+    limit_bytes = memory_mb * 1024 * 1024
+    try:
+        resource.setrlimit(resource.RLIMIT_AS, (limit_bytes, limit_bytes))
+    except (OSError, ValueError):
+        pass  # best-effort
 
 
 @dataclass
@@ -51,7 +74,7 @@ class SandboxConfig:
     timeout_seconds: float = 30.0
     max_eu_cost: float = 10.0
     allow_network: bool = True
-    memory_limit_mb: int = 256  # informational, best-effort
+    memory_limit_mb: int = 256  # enforced via RLIMIT_AS on Linux; best-effort elsewhere
 
 
 class PluginSandbox:
@@ -61,13 +84,25 @@ class PluginSandbox:
     ``python3 -m nucleus.interfaces._plugin_runner <plugin_name> <task_file>``.
     Task data is passed via a temporary JSON file; results are read from stdout.
 
+    Memory limit enforced via resource.RLIMIT_AS on Linux; best-effort on other platforms.
+
     Args:
         config: Sandbox resource limits.  Uses :class:`SandboxConfig` defaults
             if not provided.
+        timeout_s: Wall-clock timeout in seconds.  When provided overrides
+            ``config.timeout_seconds``.  Defaults to ``30.0``.
     """
 
-    def __init__(self, config: SandboxConfig | None = None) -> None:
+    def __init__(
+        self,
+        config: SandboxConfig | None = None,
+        *,
+        timeout_s: float = 30.0,
+    ) -> None:
         self.config = config or SandboxConfig()
+        self.timeout_s: float = timeout_s
+        # Keep config in sync so _execute_subprocess uses the right value.
+        self.config.timeout_seconds = timeout_s
 
     # ------------------------------------------------------------------
     # Public API
@@ -118,12 +153,22 @@ class PluginSandbox:
         if not self.config.allow_network:
             env["BOS_PLUGIN_NO_NETWORK"] = "1"
 
+        # On Linux, enforce memory limit in the child process via RLIMIT_AS.
+        _preexec_kwargs: dict = {}
+        if platform.system() == "Linux":
+            import functools
+
+            _preexec_kwargs["preexec_fn"] = functools.partial(
+                _set_memory_limit, self.config.memory_limit_mb
+            )
+
         try:
             proc = await asyncio.create_subprocess_exec(
                 *cmd,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
                 env=env,
+                **_preexec_kwargs,
             )
         except Exception as exc:  # noqa: BLE001
             logger.error("Failed to spawn plugin runner for %r: %s", plugin_name, exc)
