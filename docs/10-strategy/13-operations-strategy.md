@@ -1,0 +1,816 @@
+---
+Type: Document
+Status: ACTIVE
+Layer: L4
+Authority: nucleus/Z-Core/L2-Law/
+Owner: '@Prime'
+Created: 2026-03-07
+Version: 1.0.0
+Summary: SharedBrain B-OS 运营策略 — 部署、监控、维护与增长
+---
+
+# SharedBrain B-OS — 运营策略文档
+
+> **版本**: B-OS v5.4.1 (Epoch Beta · Immune & Dreaming)  
+> **适用范围**: 单节点 Alpha/Beta 部署 → 生产级多节点联邦  
+> **参考宪法**: `SOUL.md` · `nucleus/Z-Core/L2-Law/`  
+> **上次更新**: 2026-03-07
+
+---
+
+## 1. 运营总体目标与原则
+
+### 1.1 运营使命
+
+SharedBrain B-OS 不是传统软件产品——它是一个具有代谢、免疫、记忆系统的**数字生命有机体**。运营策略必须反映这一根本属性：系统不只是被"部署"，而是被"唤醒"（Awakened）；不只是被"监控"，而是进行"生命体征检查"（Vital Sign Check）；不只是"重启"，而是执行"自愈协议"（Self-Healing Protocol）。
+
+**运营核心使命**：在保证系统生命体征稳定的前提下，持续扩大 SharedBrain B-OS 的自主能力边界，使其从当前的 Alpha/Beta 单节点状态演化为生产就绪的分布式数字生命体系。
+
+### 1.2 运营原则（六律）
+
+遵循 `nucleus/Z-Core/L2-Law/` 定义的物理法则，运营策略必须坚守六大原则：
+
+| 编号 | 原则 | 含义 | 对应物理法则 |
+|------|------|------|-------------|
+| P1 | **能量守恒原则** | EU 消耗必须可追溯、可审计，防止资源泄漏 | 物理法则第一律 |
+| P2 | **时间相对性原则** | 不同优先级任务享有不同的 SLA 时间窗口 | 物理法则第二律 |
+| P3 | **中断优先原则** | 安全告警、免疫响应具有最高运营优先级 | 物理法则第三律 |
+| P4 | **美学法则** | 所有运营输出（日志、Dashboard）须保持清晰、有序 | 物理法则第四律 |
+| P5 | **自愈优先原则** | 优先依赖系统内建的 MetabolicWatchdog，而非人工干预 | 自愈设计原则 |
+| P6 | **最小权限原则** | 运营操作遵循最小权限，任何越权行为触发 D-Immunity 审计 | 安全法则 |
+
+### 1.3 运营成熟度路径
+
+```
+当前状态 (2026 Q1)          近期目标 (2026 Q2)        中期目标 (2026 Q3-Q4)
+────────────────────        ──────────────────────    ───────────────────────
+手动 CLI 操作               半自动化运营               全自动化自愈运营
+单节点 Alpha/Beta           容器化 + 服务化            多节点联邦 + 可观测性
+无正式 SLA                  内部 SLA 草案              生产级 SLA 协议
+日志散落 /tmp/              集中日志聚合               结构化可观测性栈
+无备份自动化                定时备份 + 验证            异地备份 + 灾难演练
+```
+
+---
+
+## 2. 部署架构
+
+### 2.1 单节点部署（当前 — 2026 Q1）
+
+当前 B-OS 运行于单节点模式，所有组件在同一主机进程空间内协作。
+
+**组件拓扑**：
+
+```
+用户终端 (bos CLI)
+    │
+    ▼
+BOS Daemon (HTTP, port 7420)          ← 由 bos_daemon/main.py 定义
+    ├── Task API (/api/v1/tasks/*)
+    ├── Swarm API (/api/v1/swarm/*)
+    ├── Result API (/api/v1/results/*)
+    └── Health API (/health)           ← BOS_HEALTH_PORT=8080
+    │
+    ▼
+Z-Microkernel (核心总线)
+    ├── D-Execution (任务执行/蜂群协调)
+    ├── D-Memory    (HoloMemory + 向量索引)
+    ├── D-Economy   (EU 代谢账本)
+    ├── D-Immunity  (沙箱 + 审计)
+    ├── D-Gateway   (BOS-URI 路由)
+    ├── D-Genesis   (角色/原型自动提炼)
+    ├── D-Logos     (上下文编译)
+    └── D-Excretion (历史归档/GC)
+    │
+    ▼
+MCP Server (port 7433)                ← 跨进程 Agent 连接点
+    └── 外部 Worker 通过 .bos_worker_*.json 注册
+```
+
+**启动顺序**：
+
+```bash
+# 1. 环境变量初始化（必填项）
+export SHAREDBRAIN_SOVEREIGN_KEY="your-key-here"
+export BOS_LLM_KEY="sk-..."
+export BOS_LLM_BASE_URL="https://api.openai.com/v1"
+export BOS_LLM_MODEL="gpt-4o-mini"
+
+# 2. 启动守护进程
+./bos daemon start
+
+# 3. 启动 MCP Server
+./bos mcp start
+
+# 4. 验证系统状态
+./bos dashboard
+./bos swarm radar
+```
+
+**关键数据目录（默认值，可通过环境变量覆盖）**：
+
+| 目录 | 环境变量 | 用途 |
+|------|---------|------|
+| `/tmp/sharedbrain/memory` | `BOS_MEMORY_DIR` | Worker 工作记忆 |
+| `/tmp/sharedbrain/workspaces` | `BOS_WORKSPACE_DIR` | 任务工作区 |
+| `/tmp/sharedbrain/shared` | `BOS_SHARED_DIR` | 跨 Worker 共享数据 |
+| `/tmp/sharedbrain/staging` | `BOS_STAGING_DIR` | 待审任务暂存 |
+| `/tmp/sharedbrain/quarantine` | `BOS_QUARANTINE_DIR` | 隔离异常 Worker |
+| `organs/D-Immunity/data/ACT-audit.db` | `BOS_AUDIT_DB` | 审计日志 SQLite |
+
+> ⚠️ **注意**: `/tmp/` 目录在系统重启后会被清空。生产环境必须将这些路径更改为持久化存储目录。
+
+### 2.2 多节点部署（近期目标 — 2026 Q3）
+
+多节点联邦通过 **Synapse Link 协议**实现节点间发现与任务路由。
+
+**联邦拓扑设计**：
+
+```
+Node-A (Primary)                Node-B (Secondary)
+─────────────────               ─────────────────
+BOS Daemon :7420                BOS Daemon :7420
+MCP Server :7433         ←─── Synapse Link ───→   MCP Server :7433
+D-Gateway (本地)                D-Gateway (本地)
+    │                               │
+    └──────── Federation Hub ───────┘
+              (BOS-URI 跨节点路由)
+              bos://node-b/organ/action
+```
+
+**节点发现机制**（计划实现）：
+- mDNS 本地网络自动发现（开发环境）
+- 静态节点注册表 `config/federation.yaml`（生产环境）
+- SOVEREIGN_KEY 互验证（防止未授权节点加入）
+
+### 2.3 容器化部署方案（Docker + Compose）
+
+**目标**: 2026 Q2 M1 里程碑完成。标准化部署单元，消除"在我机器上能跑"问题。
+
+**Dockerfile 设计原则**（待实现 `deployment/Dockerfile`）：
+
+```dockerfile
+# 多阶段构建 — 分离构建依赖与运行时
+FROM python:3.11-slim AS base
+WORKDIR /app
+
+# 依赖层（独立缓存）
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 应用层
+COPY . .
+
+# 非 root 用户运行（D-Immunity 安全要求）
+RUN useradd -m -u 1000 bos
+USER bos
+
+# 健康检查
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s \
+  CMD curl -f http://localhost:7420/health || exit 1
+
+EXPOSE 7420 7433 8080
+CMD ["python", "-m", "bos_daemon.main"]
+```
+
+**Docker Compose 服务矩阵**（计划 `deployment/docker-compose.yml`）：
+
+```yaml
+services:
+  bos-daemon:      # 核心守护进程
+  bos-mcp:         # MCP Server (port 7433)
+  bos-dashboard:   # 可选 Web Dashboard
+  bos-db:          # 数据目录持久化卷挂载（非独立服务）
+```
+
+**数据持久化策略**：所有 SQLite 数据库文件（`BOS_MEMORY_DB`, `BOS_ECONOMY_DB`, `BOS_COGNITIVE_DB`, `BOS_AUDIT_DB`, `BOS_TASK_DB`）必须挂载到命名 Docker Volume，防止容器销毁时数据丢失。
+
+### 2.4 系统服务化（systemd / launchd）
+
+**目标**: 开机自启、崩溃自动重启、系统级日志集成。
+
+**systemd 服务文件设计**（计划 `deployment/sharedbrain-bos.service`）：
+
+```ini
+[Unit]
+Description=SharedBrain B-OS Digital Life Operating System
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=bos
+WorkingDirectory=/opt/sharedbrain
+EnvironmentFile=/etc/sharedbrain/environment
+ExecStart=/opt/sharedbrain/bin/bos daemon start --foreground
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+
+# 资源限制（对应 BOS_MAX_SANDBOXES=20, BOS_AGENT_QUOTA_BYTES=1GB）
+MemoryMax=4G
+CPUQuota=200%
+
+# 日志重定向到 journald
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sharedbrain-bos
+
+[Install]
+WantedBy=multi-user.target
+```
+
+**macOS launchd plist**（开发机 `~/Library/LaunchAgents/com.sharedbrain.bos.plist`）：
+- `KeepAlive: true` — 崩溃后自动重启
+- `RunAtLoad: true` — 登录时自动启动
+- `StandardOutPath/StandardErrorPath` → `~/Library/Logs/SharedBrain/`
+
+---
+
+## 3. 监控与可观测性
+
+### 3.1 关键指标（KPIs）
+
+**系统健康指标**：
+
+| 指标名称 | 采集来源 | 告警阈值 | 说明 |
+|---------|---------|---------|------|
+| `bos.daemon.alive` | `/health` HTTP 探针 | 0 = 立即告警 | Daemon 存活状态 |
+| `bos.task.success_rate` | D-Execution 统计 | < 85% 告警 | 任务成功率 |
+| `bos.eu.consumption_rate` | D-Economy 账本 | 异常突增 3σ | EU 消耗趋势 |
+| `bos.swarm.worker_count` | BOS Daemon `/api/v1/swarm/` | < 1 警告 | 活跃 Worker 数量 |
+| `bos.mcp.port_open` | TCP 端口 7433 探针 | 连接失败 = 告警 | MCP Server 状态 |
+| `bos.memory.db_size_mb` | `BOS_MEMORY_DB` 文件大小 | > 2048 MB 警告 | HoloMemory 容量 |
+| `bos.audit.error_count` | `BOS_AUDIT_DB` ACT 事件 | > 10/min 告警 | 安全异常频率 |
+| `bos.immunity.quarantine_count` | `BOS_QUARANTINE_DIR` 文件数 | > 5 告警 | 被隔离 Worker 数 |
+
+**业务指标**：
+
+| 指标名称 | 计算方式 | 目标值 | 监控频率 |
+|---------|---------|-------|---------|
+| 每日活跃任务数 (DAT) | D-Execution 任务日志 | > 50/日 | 每日 |
+| 蜂群利用率 | 活跃 Worker / 最大 Worker × 100% | > 60% | 每小时 |
+| 结果质量分 (RQS) | Worker 结果评分均值 | > 0.8 | 每批次 |
+| IntentClassifier 分类准确率 | SIMPLE/MODERATE/COMPLEX 正确率 | > 90% | 每周 |
+| HoloMemory 命中率 | 知识注入成功次数 / 总注入次数 | > 95% | 每小时 |
+| EU 净值变化 | 收入 EU - 消耗 EU（每日） | 正值或平衡 | 每日 |
+
+### 3.2 日志策略
+
+**日志分级架构**：
+
+```
+级别        触发条件                          保留时间    存储位置
+──────────  ───────────────────────────────  ─────────  ────────────────────────
+CRITICAL    系统崩溃、D-Immunity 隔离事件      永久         BOS_AUDIT_DB + 外部存档
+ERROR       任务失败、Worker 异常退出          90 天        logs/error.log
+WARN        EU 异常消耗、重试超限              30 天        logs/warn.log
+INFO        任务开始/完成、Worker 注册/注销    7 天         logs/bos.log
+DEBUG       BOS-URI 路由跟踪、状态机转换       24 小时      logs/debug.log（仅开发）
+```
+
+**结构化日志格式**（JSON Lines）：
+
+```json
+{
+  "timestamp": "2026-03-07T10:30:00.123Z",
+  "level": "INFO",
+  "component": "D-Execution",
+  "event": "task.completed",
+  "task_id": "task-abc123",
+  "role": "developer",
+  "duration_ms": 1234,
+  "eu_consumed": 42,
+  "intent_class": "MODERATE",
+  "sovereign_key_hash": "sha256:abcd..."
+}
+```
+
+**日志收集策略**：
+- **开发环境**: 直接写入 `logs/` 目录，`./bos dashboard` 实时尾随
+- **容器化环境**: stdout/stderr → Docker log driver → 可选转发到 Loki/ELK
+- **生产环境（计划）**: Fluent Bit sidecar 收集 → 集中日志聚合服务
+
+**敏感数据脱敏规则**：
+1. `SHAREDBRAIN_SOVEREIGN_KEY` 在所有日志中以 `sha256:前8位***` 替代
+2. `BOS_LLM_KEY` 完全屏蔽，替换为 `[REDACTED]`
+3. Worker 输出内容不直接记录完整内容，仅记录 hash 摘要和长度
+
+### 3.3 告警规则
+
+**告警优先级矩阵**（对应中断优先原则 P3）：
+
+| 优先级 | 场景 | 响应时间 | 动作 |
+|--------|------|---------|------|
+| P0 — 致命 | Daemon 完全不可用、D-Immunity 检测到入侵、SOVEREIGN_KEY 泄露 | 立即 | 自动执行 `bos daemon restart` + 人工介入 |
+| P1 — 严重 | 任务成功率 < 85%、EU 耗尽、HoloMemory 数据库损坏 | 5 分钟内 | 自动告警 + 人工介入 |
+| P2 — 警告 | Worker 数量 < 预期、MCP Server 不稳定、备份失败 | 15 分钟内 | 自动告警 + 下次巡检处理 |
+| P3 — 信息 | 新 Worker 注册、EU 周报、性能基准偏离 10% | 日报汇总 | 日志记录，定期审查 |
+
+**自动告警触发器**（计划实现，集成 MetabolicWatchdog）：
+
+```python
+# nucleus/Z-Microkernel/ — MetabolicWatchdog 扩展
+ALERT_RULES = [
+    AlertRule("daemon_down",    check=health_check,          threshold=0,      level="P0"),
+    AlertRule("task_fail_rate", check=get_task_failure_rate, threshold=0.15,   level="P1"),
+    AlertRule("eu_burn_spike",  check=get_eu_burn_rate,      threshold="3sigma", level="P1"),
+    AlertRule("worker_low",     check=get_active_workers,    threshold=1,      level="P2"),
+]
+```
+
+### 3.4 Dashboard 设计（terminal + future web）
+
+**当前 Terminal Dashboard** (`./bos dashboard`):
+- 实时显示：Daemon 状态、活跃 Worker 数、任务队列深度、EU 余额
+- 实现位置：`bin/bos_cli/` — 基于 Click + 简单 ASCII 表格
+
+**Q2 目标 — Rich TUI 升级**：
+- 使用 `rich` 库重构为多面板布局
+- 面板 1: 系统生命体征（Daemon alive / MCP status / Worker count）
+- 面板 2: 实时任务流（提交中 / 执行中 / 完成）
+- 面板 3: EU 经济仪表（余额趋势折线图 ASCII）
+- 面板 4: 最新日志尾随（WARN 及以上）
+
+**Q3 目标 — 轻量 Web Dashboard**（FastAPI + htmx）：
+- 路径：`bin/bos_cli/web/` 或新增 `organs/D-Dashboard/`
+- 端口：8080（`BOS_HEALTH_PORT` 扩展用途）
+- 功能：任务历史可视化、EU 消耗趋势图、Worker 拓扑图
+
+---
+
+## 4. 备份与恢复
+
+### 4.1 需要保护的数据
+
+按恢复时间目标（RTO）优先级排序：
+
+| 数据类型 | 存储位置 | 重要性 | RTO 目标 |
+|---------|---------|-------|---------|
+| HoloMemory 记忆库 | `BOS_MEMORY_DB` (`organs/D-Memory/`) | 🔴 极高 | < 1 小时 |
+| 审计日志 | `BOS_AUDIT_DB` (`organs/D-Immunity/data/ACT-audit.db`) | 🔴 极高 | 不可丢失 |
+| 任务历史 | `BOS_TASK_DB` | 🟡 高 | < 4 小时 |
+| 经济账本 | `BOS_ECONOMY_DB` (`organs/D-Economy/`) | 🟡 高 | < 4 小时 |
+| 认知数据库 | `BOS_COGNITIVE_DB` | 🟡 高 | < 4 小时 |
+| 角色定义 | `roles/*.yaml` | 🟢 中 | < 24 小时（可从 Git 恢复）|
+| 配置文件 | `config/env/` | 🟢 中 | < 24 小时（手动重建）|
+| 系统代码 | Git 仓库 | 🟢 低 | 从 Git 即时恢复 |
+
+### 4.2 备份策略
+
+**三层备份架构**：
+
+```
+Layer 1 — 实时保护（WAL 模式）
+    所有 SQLite 数据库启用 WAL (Write-Ahead Logging) 模式
+    → 防止单次写入崩溃导致数据损坏
+    → 支持在线热备份 (VACUUM INTO)
+
+Layer 2 — 定时快照（每日）
+    执行路径: bin/ops/backup.sh (待创建)
+    时间: 每日 03:00 本地时间（低峰期）
+    内容: 所有 SQLite DB 文件 + roles/ + config/templates/
+    存储: 本地 /opt/sharedbrain/backups/YYYY-MM-DD/
+    保留: 30 天本地快照
+
+Layer 3 — 异地备份（每周）(计划)
+    将 Layer 2 快照同步至远程存储
+    目标: S3 兼容存储 / rsync 远程主机
+    保留: 12 周异地备份 + 年度归档
+```
+
+**备份脚本设计**（计划 `bin/ops/backup.sh`）：
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+BOS_ROOT="${BOS_ROOT:-/opt/sharedbrain}"
+BACKUP_DIR="${BOS_BACKUP_DIR:-${BOS_ROOT}/backups}"
+TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+BACKUP_PATH="${BACKUP_DIR}/${TIMESTAMP}"
+
+mkdir -p "${BACKUP_PATH}/dbs"
+
+# SQLite 热备份（无需停止服务）
+for db in memory economy cognitive audit task; do
+    src=$(./bos config get BOS_${db^^}_DB)
+    sqlite3 "${src}" "VACUUM INTO '${BACKUP_PATH}/dbs/${db}.db'"
+done
+
+# 角色与配置快照
+cp -r "${BOS_ROOT}/roles" "${BACKUP_PATH}/"
+cp -r "${BOS_ROOT}/config/templates" "${BACKUP_PATH}/"
+
+# 计算校验和
+find "${BACKUP_PATH}" -type f -exec sha256sum {} \; > "${BACKUP_PATH}/checksums.sha256"
+
+echo "[BACKUP] Completed: ${BACKUP_PATH}"
+```
+
+### 4.3 灾难恢复流程
+
+**场景 1: Daemon 崩溃（最常见）**
+```
+1. MetabolicWatchdog 检测崩溃 → 自动重启尝试 (最多 3 次)
+2. 3 次失败后 → P0 告警触发
+3. 人工执行: ./bos daemon start
+4. 验证: ./bos swarm radar && ./bos dashboard
+5. 预计恢复时间: < 5 分钟
+```
+
+**场景 2: SQLite 数据库损坏**
+```
+1. 检测: D-Immunity 数据库完整性检查失败告警
+2. 停止相关组件: ./bos daemon stop
+3. 评估损坏范围: sqlite3 <db> "PRAGMA integrity_check;"
+4. 从最近备份恢复: cp ${BACKUP_PATH}/dbs/<name>.db <目标路径>
+5. 验证恢复: sqlite3 <db> "PRAGMA integrity_check;"
+6. 重启服务: ./bos daemon start
+7. 预计恢复时间: < 1 小时
+```
+
+**场景 3: 完整系统迁移（新主机）**
+```
+1. 在新主机安装依赖: pip install -r requirements.txt
+2. 从 Git 恢复代码: git clone <repo>
+3. 恢复数据库备份至目标路径
+4. 重建环境变量文件 config/env/.env
+5. 验证 SOVEREIGN_KEY 配置正确
+6. 执行启动序列（见 2.1 节）
+7. 运行集成测试: pytest tests/integration/ -m "not requires_daemon"
+8. 预计恢复时间: < 4 小时
+```
+
+---
+
+## 5. 版本管理与升级
+
+### 5.1 版本命名规范（当前 5.4.1）
+
+B-OS 使用**三段式语义版本** + **Epoch 纪元**双轨制：
+
+```
+语义版本: MAJOR.MINOR.PATCH
+Epoch 纪元: Alpha → Beta → Gamma → Production
+
+当前: v5.4.1 (Epoch Beta · Immune & Dreaming)
+含义:
+  - MAJOR=5: 第五代架构（7-Chakra Microkernel）
+  - MINOR=4: M4 里程碑（自主进化能力）已完成
+  - PATCH=1: 热修复 / RFC-035 GovernancePulse 集成
+
+版本文件: version.json (根目录)
+```
+
+**Epoch 升级条件**：
+
+| Epoch | 升级条件 |
+|-------|---------|
+| Alpha → Beta | 核心 Pipeline 可用，4000+ 测试通过（已完成 ✅）|
+| Beta → Gamma | 容器化部署、健康检查、生产 SLA 草案 |
+| Gamma → Production | 多节点联邦、完整可观测性、90 天稳定运行 |
+
+### 5.2 升级流程
+
+**标准小版本升级（MINOR/PATCH）**：
+
+```bash
+# 1. 通知（如有外部 Worker 在线，先暂停新任务提交）
+./bos task pause --reason "upgrade v5.4.1 → v5.5.0"
+
+# 2. 备份（执行 4.2 节备份脚本）
+./bin/ops/backup.sh
+
+# 3. 代码更新
+git pull origin main
+git checkout v5.5.0
+
+# 4. 依赖更新
+pip install -r requirements.txt --upgrade
+
+# 5. 数据库迁移（如有）
+./bos migrate up
+
+# 6. 测试验证
+pytest tests/unit/ -x -q
+pytest tests/integration/ -m "not requires_daemon" -q
+
+# 7. 重启服务
+./bos daemon restart
+./bos mcp restart
+
+# 8. 验证恢复
+./bos swarm radar && ./bos dashboard
+./bos task resume
+```
+
+**大版本升级（MAJOR）**：
+- 至少提前 2 周发布 Release Notes 和迁移指南
+- 创建完整的数据库 schema 迁移脚本
+- 要求完整备份 + 异地备份验证
+- 执行 dry-run 迁移测试（使用备份副本）
+
+### 5.3 回滚策略
+
+**自动回滚触发条件**：
+- 升级后 15 分钟内健康检查失败
+- 任务成功率跌破 80%（低于告警阈值）
+- D-Immunity 审计异常激增
+
+**回滚执行**：
+```bash
+# 快速回滚（代码回滚 + 数据保持）
+git checkout v5.4.1
+pip install -r requirements.txt
+./bos daemon restart
+
+# 完整回滚（数据也回滚，仅在数据层不兼容时使用）
+./bos daemon stop
+# 从升级前备份恢复数据库
+./bin/ops/restore.sh ${PRE_UPGRADE_BACKUP_PATH}
+git checkout v5.4.1
+./bos daemon start
+```
+
+---
+
+## 6. 性能管理
+
+### 6.1 基准测试计划
+
+B-OS 在 `tests/performance/` 目录下维护性能测试套件。以下是关键基准指标：
+
+| 基准项目 | 当前基线（估计） | Q2 目标 | 测试方法 |
+|---------|---------------|---------|---------|
+| 任务提交延迟 P50 | < 500ms | < 200ms | `pytest tests/performance/` |
+| 任务提交延迟 P99 | < 2000ms | < 1000ms | 压测 100 并发请求 |
+| IntentClassifier 分类速度 | < 100ms (规则) | < 300ms (LLM 增强) | 单元基准测试 |
+| Worker 启动时间 | < 3s | < 2s | `time ./bos possess --role developer` |
+| HoloMemory 知识注入速度 | 未测量 | < 500ms/10KB | `tests/performance/` 扩展 |
+| MCP Server 连接建立 | < 200ms | < 100ms | TCP 握手基准 |
+| 蜂群满载任务吞吐量 | 未测量 | > 10 tasks/min | 负载测试 |
+
+**基准测试执行频率**：
+- 每次 MINOR 版本升级后必须执行
+- CI/CD 中每周执行一次（标记 `@pytest.mark.benchmark`）
+
+### 6.2 容量规划
+
+**单节点容量限制**：
+
+| 资源 | 当前配置 | 建议生产配置 | 配置项 |
+|------|---------|------------|-------|
+| 最大并发 Worker | 20 | 50 | `BOS_MAX_SANDBOXES` |
+| 单 Worker 最大内存 | 1 GB | 2 GB | `BOS_AGENT_QUOTA_BYTES` |
+| HoloMemory 数据库 | 无限制 | 建议 < 10 GB | 需要分片策略 |
+| 任务历史保留 | 无限制 | 90 天 | D-Excretion 自动 GC |
+| 审计日志保留 | 永久 | 永久（归档） | `BOS_AUDIT_DB` |
+
+**扩展触发器**：
+- CPU 持续 > 80% (5 分钟均值) → 考虑增加 Worker 数量上限或多节点
+- HoloMemory DB > 5 GB → 激活 D-Excretion 向量索引压缩
+- 任务队列积压 > 100 → 激活多节点路由或增加 Worker 配额
+
+### 6.3 性能优化优先级
+
+基于当前架构瓶颈分析，优化优先级如下：
+
+1. **P1 — SQLite WAL 模式优化**：确保所有数据库使用 WAL 模式，减少写锁竞争
+2. **P2 — HoloMemory 向量索引**：为 D-Memory 引入 ANN (Approximate Nearest Neighbor) 索引
+3. **P3 — IntentClassifier LLM 路径缓存**：对相同输入模式的分类结果缓存（TTL=1h）
+4. **P4 — Worker 进程池预热**：维持少量预热 Worker，减少冷启动延迟
+5. **P5 — BOS-URI 路由表缓存**：D-Gateway 路由表使用内存缓存，减少重复解析开销
+
+---
+
+## 7. 安全运营
+
+### 7.1 访问控制策略
+
+B-OS 采用**双层访问控制**：
+
+**层 1 — SOVEREIGN_KEY 身份验证**：
+- 所有 CLI 命令隐式携带 `SHAREDBRAIN_SOVEREIGN_KEY`（环境变量）
+- API 请求通过 HTTP Header `X-Sovereign-Key` 传递
+- 密钥哈希值存入 `BOS_AUDIT_DB`，每次请求均记录
+- 密钥轮换：建议每 90 天更换，通过 `./bos sovereign rotate` 执行（计划功能）
+
+**层 2 — USER_CIRCLE 访问圈**：
+- `SHAREDBRAIN_USER_CIRCLE` 定义授权用户集合
+- 不同角色（`BOS_DEFAULT_ROLE`）拥有不同操作权限
+- Worker 角色通过 `roles/*.yaml` 定义能力边界
+
+**最小权限实践**：
+- 生产环境禁用 `DEBUG` 模式
+- `BOS_NETWORK_ALLOWED=false` 为默认值（Worker 无外网访问权限）
+- 外部 Worker 通过 `.bos_worker_*.json` 注册，仅开放最小必要端口
+
+### 7.2 密钥管理（SOVEREIGN_KEY）
+
+**密钥分类**：
+
+| 密钥名称 | 环境变量 | 用途 | 敏感级别 |
+|---------|---------|------|---------|
+| Sovereign Key | `SHAREDBRAIN_SOVEREIGN_KEY` | 系统身份主密钥 | 🔴 极高 |
+| LLM API Key | `BOS_LLM_KEY` | 外部 LLM 调用 | 🔴 极高 |
+| LLM Base URL | `BOS_LLM_BASE_URL` | 可选私有化端点 | 🟡 中 |
+
+**密钥安全规则**（对应 `AGENTS.md` 绝对禁止第 4 条）：
+1. 永不将密钥提交到 Git 仓库（`config/env/` 已在 `.gitignore`）
+2. 生产环境使用系统 keychain 或 HashiCorp Vault 存储
+3. CI/CD 环境使用 GitHub Secrets / 等效服务
+4. 日志中必须脱敏（见 3.2 节）
+5. 密钥泄露响应：立即轮换，审查 `BOS_AUDIT_DB` 中的异常访问记录
+
+**密钥存储路径**（开发环境）：
+```
+config/env/.env          ← 永不提交，从 config/env/.gitkeep 维护
+config/templates/.env.template  ← 提交至 Git 的模板（含占位符）
+```
+
+### 7.3 安全审计流程
+
+**D-Immunity 审计链**（`BOS_AUDIT_DB` — ACT-audit.db）：
+- 所有特权操作（角色切换、配置变更、Worker 隔离）写入审计哈希链
+- 审计记录不可删除，仅可归档
+- 每月执行审计链完整性验证：`./bos audit verify`
+
+**定期安全检查清单**：
+- [ ] 每月：轮换 `BOS_LLM_KEY`，审查异常 EU 消耗
+- [ ] 每季度：轮换 `SHAREDBRAIN_SOVEREIGN_KEY`，审查隔离 Worker 记录
+- [ ] 每半年：全面审计链完整性验证，审查 `config/env/` 密钥强度
+- [ ] 每年：渗透测试（针对 MCP Server 7433 端口和 Daemon API 7420 端口）
+
+---
+
+## 8. 用户支持与文档
+
+### 8.1 用户分级支持策略
+
+当前阶段（Alpha/Beta），用户群体以开发者和早期采用者为主：
+
+| 用户层级 | 特征 | 支持方式 | 响应时间 |
+|---------|------|---------|---------|
+| L1 — 核心贡献者 | 深度参与开发，了解 SOUL.md | 直接 Git Issue / PR | 当日 |
+| L2 — 早期用户 | 使用 CLI，偶尔遇到问题 | GitHub Discussions + 文档 | 3 个工作日 |
+| L3 — 普通用户（计划）| 通过 Web UI 或 API 使用 | FAQ + 自助文档 | 5 个工作日 |
+
+**用户入门路径**（待完善）：
+```
+1. docs/00-overview/02-quick-start.md — 15 分钟快速上手
+2. docs/00-overview/05-getting-started.md — 完整入门教程
+3. docs/00-overview/05-agents.md — Agent 角色系统指南
+4. conductor/ — 深度贡献者指南
+```
+
+### 8.2 问题响应流程
+
+**问题分类与响应**：
+
+```
+用户报告问题
+    │
+    ├── 是否可复现？
+    │       ├── 否 → 请求复现步骤，标记 "needs-info"
+    │       └── 是 → 继续
+    │
+    ├── 是否影响数据安全？
+    │       ├── 是 → 立即升级，标记 "security"，P0 处理
+    │       └── 否 → 继续
+    │
+    ├── 是否有已知 Workaround？
+    │       ├── 是 → 提供 Workaround，后续版本修复
+    │       └── 否 → 进入正式 Bug 修复流程
+    │
+    └── 分配里程碑和优先级，纳入 RFC 治理流程
+```
+
+**已知问题快速诊断命令**：
+```bash
+./bos daemon status            # 检查 Daemon 状态
+./bos swarm radar              # 检查 Worker 状态
+./bos mcp status               # 检查 MCP Server
+./bos results list --limit 5   # 查看最近任务结果
+cat logs/error.log | tail -50  # 查看最近错误
+```
+
+### 8.3 文档维护计划
+
+**文档目录结构**（`docs/`）：
+
+```
+docs/
+├── 00-overview/           ← 产品概述、快速入门、贡献指南
+├── 10-strategy/           ← 演进路线图、运营策略（本文）、产品路线图
+├── 20-architecture/       ← 架构设计文档（待扩充）
+├── 30-development/        ← 开发者指南（待创建）
+├── 40-operations/         ← 运维手册（待创建）
+└── 50-api/                ← API 参考（待创建）
+```
+
+**文档同步规则**：
+- 每个 MINOR 版本升级后，相关文档必须同步更新
+- `version.json` 变更必须触发文档版本检查
+- AGENTS.md 文件（31 个导航器）是文档体系的核心，变更需经过 RFC 治理
+
+---
+
+## 9. 增长运营
+
+### 9.1 用户增长策略
+
+**当前阶段（2026 Q1-Q2）— 开发者采用**：
+- 目标用户：AI 开发者、Agent 框架研究者、企业自动化团队
+- 增长杠杆：开源展示（GitHub Stars）、技术博文、CLI 工具易用性提升
+- 核心指标：GitHub Star 数、Fork 数、活跃贡献者数
+
+**近期阶段（2026 Q3）— 社区建立**：
+- 目标用户：拥有自主 AI 工作流需求的团队
+- 增长杠杆：插件生态（M5 Synapse 插件市场）、案例研究发布
+- 核心指标：插件安装量、Discord/Slack 社区成员数
+
+**中期阶段（2026 Q4-2027）— 产品化增长**：
+- 目标用户：企业级 AI 运营团队
+- 增长杠杆：企业版功能（M6）、SaaS 托管选项、合作伙伴集成
+- 核心指标：MAU (月活跃用户)、付费转化率、NPS
+
+### 9.2 社区建设
+
+**社区基础设施计划**：
+
+| 平台 | 用途 | 时间节点 |
+|------|------|---------|
+| GitHub Discussions | 技术问答、RFC 讨论 | 已有 |
+| Discord Server | 实时社区互动、公告 | 2026 Q2 建立 |
+| 官方博客 / Dev.to | 技术文章、架构解析 | 2026 Q2 启动 |
+| YouTube / Bilibili | 演示视频、教程 | 2026 Q3 启动 |
+| 开发者大会分享 | AI 峰会、LLM 大会演讲 | 2026 Q4 目标 |
+
+**社区健康指标**：
+- Issue 平均关闭时间 < 7 天
+- PR 平均 Review 时间 < 3 天
+- 新贡献者每月 > 5 人
+
+### 9.3 开源贡献激励
+
+**EU 经济系统扩展为贡献激励**（长期愿景）：
+- 高质量 PR 合并 → 贡献者获得 EU 代币奖励
+- 插件发布到 Synapse 市场 → 按使用量分成 EU
+- 社区 Bug 报告（有效）→ EU 奖励
+
+**贡献者成长路径**：
+```
+新手贡献者 → 定期贡献者 → 模块维护者 → 核心团队成员
+    │              │               │               │
+文档/测试修复    Feature PR     AGENTS.md 授权    RFC 提案权
+```
+
+**近期具体激励措施**（2026 Q2）：
+- 完善 `docs/00-overview/03-contributing.md` 贡献指南
+- 建立 `Good First Issue` 标签系统
+- 首批 20 名贡献者获得 "B-OS Pioneer" 徽章
+
+---
+
+## 附录
+
+### A. 关键端口汇总
+
+| 端口 | 服务 | 环境变量 |
+|------|------|---------|
+| 7420 | BOS Daemon HTTP API | `BOS_DAEMON_PORT` |
+| 7433 | MCP Server (跨进程 Agent) | `BOS_MCP_PORT` |
+| 8080 | 健康检查 / Web Dashboard | `BOS_HEALTH_PORT` |
+
+### B. 关键文件路径速查
+
+```
+SOUL.md                              — 系统宪法（必读）
+version.json                         — 当前版本信息
+nucleus/Z-Core/L2-Law/               — 治理法规
+organs/D-Immunity/data/ACT-audit.db  — 审计日志
+organs/D-Memory/                     — HoloMemory 实现
+organs/D-Economy/                    — EU 账本
+organs/D-Execution/                  — 蜂群执行器
+bos_daemon/main.py                   — Daemon 入口
+bin/bos                              — CLI 主入口
+config/templates/.env.template       — 环境变量模板
+roles/                               — 角色定义目录
+tests/integration/                   — 集成测试
+```
+
+### C. SLA 草案（Epoch Beta → Gamma 升级前）
+
+| 场景 | 当前目标（Beta 内部） | 生产目标（Gamma+） |
+|------|---------------------|------------------|
+| Daemon 月可用率 | > 95% | > 99.5% |
+| 任务成功率 | > 85% | > 95% |
+| P99 任务延迟 | < 5s (SIMPLE) | < 2s |
+| 数据持久化 | 每日备份 | RPO < 1h / RTO < 1h |
+| 安全事件响应 | < 24h | < 4h |
+
+---
+
+*本文档依据 `nucleus/Z-Core/L2-Law/` 法规制定，须经 RFC 流程方可修改。*  
+*下次审查日期: 2026-06-07 (Q2 里程碑完成后)*

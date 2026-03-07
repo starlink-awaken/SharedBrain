@@ -39,8 +39,10 @@ docs/
 
 ## 快速导航
 
-- **新成员**: [产品概述](01-product-overview.md) → [快速开始](02-quick-start.md)
-- **开发者**: [Agent 架构](05-agents.md) → [路线图](06-roadmap.md)
+- **新成员**: [产品概述](01-product-overview.md) → [快速开始](02-quick-start.md) → [产品愿景](07-product-vision.md)
+- **开发者**: [Agent 架构](05-agents.md) → [路线图](06-roadmap.md) → [产品路线图](../10-strategy/12-product-roadmap.md)
+- **产品/PM**: [产品愿景](07-product-vision.md) → [PRD](../10-strategy/11-product-requirements.md) → [路线图](../10-strategy/12-product-roadmap.md)
+- **运维**: [运营策略](../10-strategy/13-operations-strategy.md) → [技术蓝图](../20-architecture/38-technical-blueprint.md)
 - **贡献者**: [贡献指南](03-contributing.md) → [行为准则](04-code-of-conduct.md)
 
 ---

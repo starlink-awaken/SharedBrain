@@ -37,6 +37,9 @@ Constraint: "[!]" (Single_Source_Of_Truth)
 | File | Type | Purpose | Status |
 |------|------|---------|--------|
 | [10-evolution-roadmap-2026.md](10-evolution-roadmap-2026.md) | State | Active B-OS evolution milestones (M1–M4) | ✅ ACTIVE |
+| [11-product-requirements.md](11-product-requirements.md) | PRD | 产品需求文档 — 25条用户故事 + 完整功能规格 | ✅ ACTIVE |
+| [12-product-roadmap.md](12-product-roadmap.md) | Roadmap | 产品路线图 2026-2027 — M6-M13里程碑 + 优先级矩阵 | ✅ ACTIVE |
+| [13-operations-strategy.md](13-operations-strategy.md) | Ops | 运营策略 — 部署/监控/备份/安全/增长 | ✅ ACTIVE |
 
 ## 📦 Archived Strategy Papers
 
