@@ -9,34 +9,6 @@ Version: 1.1.0
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Soul Handshake ≡ Module
-# 内涵 ≝ {Soul, Handshake}
-# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, SoulHandshake)}
-# 功能 ⊢ {Soul_Handshake, Init_Soul, Validate_Handshake}
-# =============================================================================
-
-import logging
-import os
-import threading
-import time
-from typing import Any
-
-import httpx
-
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 1.1.0
-Owner: '@Architect'
-Layer: L3
-Constraint: '[!!] SOUL_HANDSHAKE'
-Summary: 'Soul Handshake 协议实现 - 处理节点间认证与元数据交换 + P2P集群联邦'
----
-"""
 _log = logging.getLogger(__name__)
 logger = logging.getLogger("bos.soul_handshake")
 

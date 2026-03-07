@@ -12,37 +12,6 @@ Tags:
 Authority: organs/D-Immunity/AGENTS.md
 ---
 """
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Health Check ≡ Module
-# 内涵 ≝ {Health, Check}
-# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, HealthCheck)}
-# 功能 ⊢ {Health_Check, Init_Health, Validate_Check}
-# =============================================================================
-
-
-import importlib.util
-import logging
-import os
-import threading
-import time
-from dataclasses import dataclass, field
-from enum import Enum
-from typing import Any
-
-r"""
----
-Type: Organ
-Status: BETA
-Version: 1.0.0
-Owner: '@Architect'
-Layer: L2
-Constraint: "[!!] OBSERVABILITY_FIRST"
-Summary: '健康检查器 (HealthCheck)：提供系统健康状态、组件状态和指标摘要的统一端点。'
----
-"""
-
 _log = logging.getLogger(__name__)
 # 动态导入模块 - 处理带连字符的目录名
 _current_dir = os.path.dirname(os.path.abspath(__file__))

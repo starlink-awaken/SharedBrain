@@ -9,41 +9,6 @@ Version: 1.0.0
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Auth Models ≡ Module
-# 内涵 ≝ {Auth, Models}
-# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, AuthModels)}
-# 功能 ⊢ {Auth_Models, Init_Auth, Validate_Models}
-# =============================================================================
-
-import logging
-import secrets
-from dataclasses import dataclass, field
-from datetime import datetime, timedelta
-from enum import Enum
-
-_log = logging.getLogger(__name__)
-
-
-# =============================================================================
-# D-Gateway Authentication Models
-# =============================================================================
-# OAuth2/JWT authentication data models for D-Gateway
-# =============================================================================
-
-"""
----
-Type: Infrastructure
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Prime'
-Summary: 'D-Gateway OAuth2/JWT Authentication Models'
----
-"""
-
-
 class TokenType(Enum):
     """令牌类型"""
 

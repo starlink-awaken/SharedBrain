@@ -1,36 +1,6 @@
 """
 ---
 Type: Organ
-Status: Active
-Layer: D-Execution
-Summary: Copy-on-Write workspace sandboxing with input content security scanning and disk quota enforcement
-Authority: organs/D-Execution/AGENTS.md
----
-"""
-import hashlib
-import json
-import logging
-import os
-import shutil
-import sys
-import time
-import uuid
-from dataclasses import dataclass, field
-from pathlib import Path
-from typing import Any
-
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Execution_Organ ≡ Task_Executor
-# 内涵 ≝ {Execute, Orchestrate, Manage}
-# 外延 ≝ {e | e ∈ D-Execution ∧ executes(e, Tasks)}
-# 功能 ⊢ {ExecuteTasks, ManageWorkspace, OrchestrateAgents}
-# =============================================================================
-
-"""
----
-Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'

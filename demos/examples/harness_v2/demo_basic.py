@@ -1,29 +1,16 @@
 #!/usr/bin/env python3
 """
 ---
-Type: Module
-Status: ACTIVE
-Version: 1.0.0
-Authority: demos/AGENTS.md
-Layer: L3
----
-"""
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Demo Basic ≡ Module
-# 内涵 ≝ {Demo, Basic}
-# 外延 ≝ {e | e ∈ Demos ∧ implements(e, DemoBasic)}
-# 功能 ⊢ {Demo_Basic, Init_Demo, Validate_Basic}
-# =============================================================================
-
-"""
----
 Type: Example
 Status: ACTIVE
 Version: 2.0.0
+Authority: demos/AGENTS.md
+Layer: L4-Operations
 Summary: Harness V2 基础使用示例
-Tags: [example, harness, demo]
+Tags:
+  - example
+  - harness
+  - demo
 ---
 
 Harness V2 基础功能演示

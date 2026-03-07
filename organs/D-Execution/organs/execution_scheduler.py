@@ -7,40 +7,6 @@ Summary: Task scheduler with priority queue, state machine, and execution lifecy
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
-import dataclasses
-import enum
-import json
-import logging
-import os
-import shutil
-import sqlite3
-import threading
-import time
-import uuid
-from typing import Any
-
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
-
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Execution_Organ ≡ Task_Executor
-# 内涵 ≝ {Execute, Orchestrate, Manage}
-# 外延 ≝ {e | e ∈ D-Execution ∧ executes(e, Tasks)}
-# 功能 ⊢ {ExecuteTasks, ManageWorkspace, OrchestrateAgents}
-# =============================================================================
-
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Gemini-CLI'
-Authority: organs/D-Execution/rules/agent_process_protocol_v1.md
-Layer: L3
-Constraint: "[!!] EXECUTION_SANDBOX_STRICT"
----
-"""
 # ⚙️ 执行调度器 (Execution Scheduler)
 # 职责: 执行《Agent 进程管理与沙盒执行协议 v1.0》。管理任务并发状态机与沙盒隔离。
 

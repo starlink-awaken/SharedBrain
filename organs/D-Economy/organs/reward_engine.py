@@ -2,49 +2,6 @@
 ---
 Type: Organ
 Status: ACTIVE
-Layer: L5-Economy
-Summary: |
-  Reward & Reputation Engine — MEMRL-based utility feedback.
-
-  **When to use this vs NectarEngine:**
-  - Use ``RewardEngine`` when you need to apply Experience-based feedback to
-    *worker reputation* (adjusting node weights in the registry DB).
-  - Use ``NectarEngine`` when you need to *calculate and distribute* a Nectar
-    reward amount using the five-factor formula (quality × complexity × time ×
-    uniqueness × budget cap).
-
-  The two engines are complementary:
-    1. Call ``NectarEngine.calculate_nectar()`` to get the reward quantum.
-    2. Call ``RewardEngine.process_experience()`` to record the outcome and
-       update reputation.  Neither delegates to the other; callers choose the
-       appropriate engine for their use-case.
-Authority: organs/D-Economy/AGENTS.md
----
-"""
-import logging
-import sqlite3
-
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
-
-_log = logging.getLogger(__name__)
-
-
-from base_membrane import BaseMembrane
-from metabolic_models import Experience
-
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Economy_Organ ≡ Resource_Manager
-# 内涵 ≝ {EU_Management, Nectar_Rewarding, Quota_Allocation}
-# 外延 ≝ {e | e ∈ D-Economy ∧ manages(e, Resources)}
-# 功能 ⊢ {ManageEU, TrackNectar, AllocateQuota}
-# =============================================================================
-
-"""
----
-Type: Organ
-Status: ACTIVE
 Version: 2.0.0
 Owner: '@Gemini-CLI'
 Authority: organs/D-Economy/rules/metabolic_law_v1.md
