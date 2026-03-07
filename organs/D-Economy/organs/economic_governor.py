@@ -23,7 +23,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Engineer'
-Authority: D-Economy/rules/metabolic_law_v1.md
+Authority: organs/D-Economy/rules/metabolic_law_v1.md
 Layer: L3
 Constraint: "[!!] M0_CONSERVATION_AXIOM"
 Summary: 'Economic Governor — Monitors M0 (total EU in circulation).

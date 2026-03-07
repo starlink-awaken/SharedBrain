@@ -30,7 +30,7 @@ Type: Organ
 Status: ACTIVE
 Version: 3.0.0
 Owner: '@Kiro'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
 Layer: L2
 Constraint: "[!!] EXECUTION_COORDINATOR_ASYNC"
 ---

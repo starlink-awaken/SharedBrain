@@ -13,7 +13,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Authority: Z-Spore/dna/R0-ACT-SYS-ST01-04_membrane_specification.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-ST01-04_membrane_specification.md
 Layer: L3
 Constraint: "[!!] STRUCTURED_LOGGING_COMPONENT"
 Summary: "结构化日志记录器，输出JSON格式，支持Harness系统事件追踪"

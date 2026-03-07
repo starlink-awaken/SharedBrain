@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -29,11 +30,8 @@ injected dependencies, ensure concrete implementations satisfy their
 declared Protocols, and verify the version-header middleware.
 """
 
-import asyncio
-import json
 import os
-from typing import Any
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -177,7 +175,6 @@ async def test_version_header_present_in_api_response():
     from aiohttp.test_utils import TestClient, TestServer
 
     from organs.D_Gateway.organs.api_gateway import APIGateway, APIResponse, APIRoute, HTTPMethod
-    from organs.D_Gateway.organs.rate_limiter import RateLimitConfig
 
     gw = APIGateway(
         oauth2_server=_make_oauth2(),

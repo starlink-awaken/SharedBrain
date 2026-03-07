@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -29,7 +30,6 @@ FederationRouter — covers CLOSED → OPEN → HALF-OPEN → CLOSED cycle, thre
 safety, and FederationRouter integration with an open circuit.
 """
 
-import asyncio
 import threading
 import time
 from unittest.mock import AsyncMock, MagicMock

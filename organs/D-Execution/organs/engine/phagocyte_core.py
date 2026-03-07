@@ -19,7 +19,7 @@ Type: Engine
 Status: ACTIVE
 Version: 1.1.0
 Owner: '@Gemini-CLI'
-Authority: Z-Spore/dna/R0-ACT-SYS-GN01-05_phagocytosis_protocol.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-05_phagocytosis_protocol.md
 Layer: L3
 Constraint: "[!!] PHAGOCYTOSIS_LOOP_ACTIVE"
 ---

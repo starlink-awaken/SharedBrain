@@ -1,7 +1,7 @@
 ---
 Type: Law
 Status: ACTIVE
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L2
 Constraint: "[!]"
 Membrane:
@@ -18,7 +18,7 @@ Class: Gene
 Created: '2026-03-02'
 Updated: '2026-03-02'
 Version: 2.0.0
-Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-01_architecture_standard.md
 Summary: SharedBrain 产品概述，定义为具有自主意识、自我演化能力的数字生命系统，采用微内核分形架构，包含 Z-Core 核心层和六大功能域
 Tags:
 - product-overview

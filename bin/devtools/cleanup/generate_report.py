@@ -4,7 +4,7 @@
 Type: Module
 Status: ACTIVE
 Version: 1.0.0
-Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
@@ -22,10 +22,8 @@ Generate Cleanup Report
 
 Generates a report of disk usage and cleanup statistics.
 """
-import os
-from pathlib import Path
 from datetime import datetime
-
+from pathlib import Path
 
 # Project root
 ROOT = Path(__file__).parent.parent.parent.parent
@@ -39,9 +37,9 @@ def get_directory_size(path: Path) -> int:
             if item.is_file():
                 try:
                     total += item.stat().st_size
-                except:
+                except Exception:
                     pass
-    except:
+    except Exception:
         pass
     return total
 
@@ -59,7 +57,7 @@ def count_files(path: Path, pattern: str = '*') -> int:
     """Count files in directory."""
     try:
         return len(list(path.glob(pattern)))
-    except:
+    except Exception:
         return 0
 
 
@@ -69,11 +67,11 @@ def main():
     print("Cleanup Report")
     print(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print("=" * 80)
-    
+
     # Disk usage by category
     print("\n📊 Disk Usage by Category:")
     print("-" * 80)
-    
+
     categories = {
         'Data (databases)': ROOT / 'data',
         'Logs': ROOT / 'logs',
@@ -82,7 +80,7 @@ def main():
         'Tests': ROOT / 'tests',
         'Docs': ROOT / 'docs',
     }
-    
+
     total_size = 0
     for name, path in categories.items():
         if path.exists():
@@ -91,14 +89,14 @@ def main():
             print(f"  {name:25s}: {format_size(size):>12s}")
         else:
             print(f"  {name:25s}: {'N/A':>12s}")
-    
+
     print("-" * 80)
     print(f"  {'Total':25s}: {format_size(total_size):>12s}")
-    
+
     # File counts
     print("\n📁 File Counts:")
     print("-" * 80)
-    
+
     file_counts = {
         'Database files': (ROOT / 'data/db', '**/*.db'),
         'Log files': (ROOT / 'logs', '**/*.log'),
@@ -106,69 +104,69 @@ def main():
         'Temporary files': (ROOT / '.runtime/tmp', '*'),
         'Cache files': (ROOT / '.runtime/cache', '*'),
     }
-    
+
     for name, (path, pattern) in file_counts.items():
         if path.exists():
             count = count_files(path, pattern)
             print(f"  {name:25s}: {count:>6d}")
         else:
             print(f"  {name:25s}: {'N/A':>6s}")
-    
+
     # Database sizes
     print("\n💾 Database Sizes:")
     print("-" * 80)
-    
+
     db_root = ROOT / 'data/db'
     if db_root.exists():
         # Core databases
         core_db = db_root / 'core'
         if core_db.exists():
-            print(f"  Core databases:")
+            print("  Core databases:")
             for db_file in sorted(core_db.glob('*.db')):
                 size = db_file.stat().st_size
                 print(f"    {db_file.name:30s}: {format_size(size):>12s}")
-        
+
         # Organ databases
         organs_db = db_root / 'organs'
         if organs_db.exists():
-            print(f"\n  Organ databases:")
+            print("\n  Organ databases:")
             for organ_dir in sorted(organs_db.iterdir()):
                 if organ_dir.is_dir():
                     organ_size = get_directory_size(organ_dir)
                     db_count = len(list(organ_dir.glob('*.db')))
                     print(f"    {organ_dir.name:30s}: {format_size(organ_size):>12s} ({db_count} files)")
-    
+
     # Recommendations
     print("\n💡 Recommendations:")
     print("-" * 80)
-    
+
     recommendations = []
-    
+
     # Check for large logs
     logs_size = get_directory_size(ROOT / 'logs') if (ROOT / 'logs').exists() else 0
     if logs_size > 100 * 1024 * 1024:  # > 100MB
         recommendations.append(f"  ⚠️  Logs directory is large ({format_size(logs_size)}). Consider archiving old logs.")
-    
+
     # Check for old temporary files
     tmp_path = ROOT / '.runtime/tmp'
     if tmp_path.exists():
         tmp_count = count_files(tmp_path)
         if tmp_count > 100:
             recommendations.append(f"  ⚠️  Many temporary files ({tmp_count}). Run cleanup_temp.py.")
-    
+
     # Check for large databases
     if db_root.exists():
         for db_file in db_root.rglob('*.db'):
             size = db_file.stat().st_size
             if size > 100 * 1024 * 1024:  # > 100MB
                 recommendations.append(f"  ℹ️  Large database: {db_file.relative_to(ROOT)} ({format_size(size)})")
-    
+
     if recommendations:
         for rec in recommendations:
             print(rec)
     else:
         print("  ✅ No issues found. System is well-maintained.")
-    
+
     print("\n" + "=" * 80)
 
 

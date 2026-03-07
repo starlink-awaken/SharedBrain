@@ -11,7 +11,7 @@ Type: Organ
 Status: ALPHA
 Version: 1.0.0
 Owner: '@Architect'
-Authority: D-Economy/rules/metabolic_law_v1.md
+Authority: organs/D-Economy/rules/metabolic_law_v1.md
 Layer: L3
 Constraint: "[!!] ENERGY_CONSERVATION_AXIOM"
 Summary: '能量分配器 (EnergyDistributor)：负责在意图粒子 DAG 中分配与重新平衡 EU 预算。'

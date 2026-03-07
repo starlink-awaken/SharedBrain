@@ -6,7 +6,7 @@ Version: 1.1.0
 Owner: '@Architect'
 Layer: L4
 Summary: "ArenaEngine - Global review and benchmarking for B-OS agent performance"
-Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
 # =============================================================================

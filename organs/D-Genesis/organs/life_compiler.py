@@ -17,7 +17,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 3.1.0
 Owner: '@Prime'
-Authority: Z-Spore/dna/R0-ACT-SYS-GN01-01_differentiation_protocol.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 Layer: L3
 Constraint: "[!!] PRIMORDIAL_GENESIS"
 ## 🧬 细胞膜 (Membrane)
@@ -64,7 +64,7 @@ class LifeCompiler:
             content = """---
 Type: Vision
 Status: ACTIVE
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
+Authority: nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
 ---
 # 🌟 原初愿景 (Bootstrap Vision)
 核心使命：减小 @Prime 的熵，实现 100% 闭环自治。

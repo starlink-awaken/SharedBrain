@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -49,7 +50,7 @@ Verifies:
 
 import pytest
 
-from conductor.arena.arena import Arena, BenchmarkResult, Scenario, ScenarioResult
+from conductor.arena.arena import BenchmarkResult, ScenarioResult
 from organs.D_Execution.organs.symphony.stage_manager import PolishingStageHelper, StageManager
 
 # ---------------------------------------------------------------------------
@@ -106,14 +107,12 @@ class TestBenchmarkResultOverallScore:
 
 class TestBenchmarkResultSummaryDict:
     def test_returns_expected_keys(self):
-        import time
         br = BenchmarkResult()
         br.finished_at = br.started_at + 1.0
         sd = br.summary_dict()
         assert set(sd.keys()) == {"total_scenarios", "passed", "failed", "overall_score", "duration_s"}
 
     def test_correct_counts(self):
-        import time
         br = BenchmarkResult()
         br.scenarios.append(_make_scenario_result(True, 1.0))
         br.scenarios.append(_make_scenario_result(False, 0.0))

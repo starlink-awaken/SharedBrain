@@ -24,7 +24,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: D-Execution/rules/agent_lifecycle.md
+Authority: organs/D-Execution/rules/agent_lifecycle.md
 Layer: L3
 Constraint: "[!!] REALIZED_ORCHESTRATOR"
 ---

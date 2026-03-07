@@ -13,7 +13,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.3.0
 Owner: '@Prime'
-Authority: Z-Spore/dna/R0-ACT-SYS-ST01-04_membrane_specification.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-ST01-04_membrane_specification.md
 Layer: L3
 Constraint: "[!!] SYSTEM_BASE_SANDBOXED_WITH_METABOLIC_TAX"
 ---

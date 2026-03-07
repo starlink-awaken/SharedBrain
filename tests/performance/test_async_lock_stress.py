@@ -23,8 +23,8 @@ import shutil
 import unittest
 from pathlib import Path
 
-from organs.D_Immunity.organs.resource_lock import ResourceLockRegistry
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from organs.D_Immunity.organs.resource_lock import ResourceLockRegistry
 
 
 class TestAsyncLockStress(unittest.TestCase):

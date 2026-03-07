@@ -4,7 +4,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Architect'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-09_cognitive_cpu_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-09_cognitive_cpu_axiom.md
 Layer: L2
 Constraint: "[!!] LLM_SYNAPSE_BRIDGE"
 Summary: 'Adapter wrapping StandardAdapter (LLM) as ISynapseWorker for unified Synapse routing.'

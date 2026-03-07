@@ -22,7 +22,7 @@ Type: Protocol
 Status: ACTIVE
 Version: 1.1.0
 Owner: '@Claude-Code'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 Layer: L2
 Constraint: "[!!] A2A_JSON_RPC_STRICT"
 Summary: "A2A Swarm Protocol with SynapseRouter bridge for unified envelope routing"

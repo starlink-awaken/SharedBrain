@@ -18,7 +18,7 @@ Type: Engine
 Status: ACTIVE
 Version: 1.1.0
 Owner: '@Gemini-CLI'
-Authority: D-Immunity/rules/system_integrity.md
+Authority: organs/D-Immunity/rules/system_integrity.md
 Layer: L3
 Constraint: "[!!] ZERO_DEP_MATRIX_ENGINE"
 Summary: '利维坦矩阵引擎 (零依赖版)：使用原生 Python 实现图拓扑分析，负责相干性计算与架构审计。'

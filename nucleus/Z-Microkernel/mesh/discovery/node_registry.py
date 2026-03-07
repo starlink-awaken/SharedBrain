@@ -24,9 +24,9 @@ import logging
 import os
 import time
 from typing import Any
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)
 

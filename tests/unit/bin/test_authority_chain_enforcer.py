@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -40,7 +41,6 @@ import pytest
 # Import the module under test
 # ---------------------------------------------------------------------------
 from bin.devtools.governance.authority_chain_enforcer import (
-    AUTHORITY_MAP,
     DEFAULT_AUTHORITY,
     audit,
     fix_md_file,
@@ -100,7 +100,7 @@ class TestResolveAuthority:
 
     def test_bin_directory(self):
         val = resolve_authority("bin/devtools/some_tool.py")
-        assert "R0-ACT-SYS-ST01-03_document_standard.md" in val
+        assert "R0-ACT-SYS-ST01-01_architecture_standard.md" in val
 
     def test_tests_directory(self):
         val = resolve_authority("tests/unit/test_something.py")
@@ -130,7 +130,7 @@ class TestResolveAuthority:
 
     def test_normalises_leading_dot_slash(self):
         val = resolve_authority("./bin/tools/x.py")
-        assert "R0-ACT-SYS-ST01-03_document_standard.md" in val
+        assert "R0-ACT-SYS-ST01-01_architecture_standard.md" in val
 
     def test_docs_directory(self):
         val = resolve_authority("docs/architecture.md")
@@ -402,7 +402,7 @@ class TestShowChain:
             textwrap.dedent("""\
                 \"\"\"
                 ---
-                Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
+                Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
                 ---
                 \"\"\"
                 pass
@@ -410,7 +410,7 @@ class TestShowChain:
         )
         chain = show_chain("bin/devtools/tool.py", tmp_root)
         assert "bin/devtools/tool.py" in chain
-        assert any("R0-ACT-SYS-ST01-03" in link for link in chain)
+        assert any("R0-ACT-SYS-ST01-01" in link for link in chain)
 
     def test_chain_guards_against_cycles(self, tmp_root: Path):
         """Chain detection should not loop forever if there's a cycle."""
@@ -474,7 +474,7 @@ class TestAudit:
                 ---
                 Type: Module
                 Status: ACTIVE
-                Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
+                Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
                 ---
                 \"\"\"
                 # 0. 形式化摘要 ≝
@@ -500,7 +500,7 @@ class TestValidateFile:
                 ---
                 Type: Module
                 Status: ACTIVE
-                Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
+                Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
                 ---
                 \"\"\"
                 # 0. 形式化摘要 ≝

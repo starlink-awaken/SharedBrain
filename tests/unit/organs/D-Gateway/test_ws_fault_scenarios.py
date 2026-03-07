@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -31,7 +32,7 @@ messages, closed-connection sends, broadcast scale, and connection cleanup.
 import asyncio
 import json
 from datetime import datetime
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
@@ -289,7 +290,7 @@ async def test_broadcast_cleans_up_disconnected():
 def test_cleanup_removes_connection_from_registry():
     """_cleanup_connection fully removes the connection from all registries."""
     server = _make_server()
-    conn = _add_connection(server, conn_id=99, user_id="user99")
+    _add_connection(server, conn_id=99, user_id="user99")
     server._subscribe_to_channel(99, "chan_a")
     server._subscribe_to_channel(99, "chan_b")
 

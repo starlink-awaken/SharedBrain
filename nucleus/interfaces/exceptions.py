@@ -1,29 +1,11 @@
 """
 ---
-Type: Module
+Type: Interface
 Status: ACTIVE
+Layer: Z-Microkernel
 Version: 1.0.0
-Authority: nucleus/Z-Microkernel/AGENTS.md
-Layer: L3
----
-"""
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Exceptions ≡ Module
-# 内涵 ≝ {Exceptions}
-# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Exceptions)}
-# 功能 ⊢ {Init_Exceptions, Execute_Exceptions, Validate_Exceptions}
-# =============================================================================
-
-"""
----
-Type: interface
-Status: active
-Layer: nucleus/interfaces
 Summary: Shared exception types for B-OS interfaces
-Owner: SharedBrain
-Version: 1.0.0
+Owner: '@Kiro'
 Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
 ---
 

@@ -32,7 +32,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Architect'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-13_holographic_bus_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-13_holographic_bus_axiom.md
 Layer: D-Memory
 Constraint: "[!!] INFORMATION_PIPELINE_QUALITY"
 Summary: '信息流管道 - 管理信息获取、过滤和分发的全生命周期'

@@ -1,7 +1,7 @@
 ---
 Type: Standard
 Status: ACTIVE
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
 Layer: L0
 Constraint: '[!!] EXTENSION_STANDARD'
 Summary: '扩展标准 - 定义 B-OS 系统扩展的接口规范和协议'

@@ -3,7 +3,7 @@ Type: Portal
 Status: ACTIVE
 Version: 5.0.0
 Owner: '@Prime'
-Authority: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
+Authority: nucleus/Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
 Layer: L2
 Constraint: '[!!] MANDATORY'
 Protection: SACRED

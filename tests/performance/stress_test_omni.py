@@ -23,9 +23,9 @@ import shutil
 import sqlite3
 import time
 from pathlib import Path
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from nucleus.Z_Microkernel.organs.uri_router import Router
 
 

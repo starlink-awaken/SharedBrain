@@ -23,7 +23,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: Z-Core/L2-Law/rules/R2-ACT-SYS-PT01-hram_protocol.md
+Authority: nucleus/Z-Core/L2-Law/rules/R2-ACT-SYS-PT01-hram_protocol.md
 Layer: L4
 Constraint: "[!!] ANTHROPIC_PROTOCOL_ENFORCEMENT"
 Summary: "Anthropic 协议突触驱动，支持 Longcat 等 Anthropic 兼容供应商。"

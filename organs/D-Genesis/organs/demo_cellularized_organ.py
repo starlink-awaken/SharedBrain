@@ -17,7 +17,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sage'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-08_membrane_protocol.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-08_membrane_protocol.md
 Layer: L4
 ---
 """

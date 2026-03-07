@@ -20,7 +20,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sage'
-Authority: Z-Spore/dna/R0-ACT-SYS-PT01-mutation_protocol.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-PT01-mutation_protocol.md
 Layer: L3
 Constraint: "[!!] MUTATION_SAFEGUARD"
 ---

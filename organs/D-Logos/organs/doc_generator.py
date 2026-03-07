@@ -623,7 +623,6 @@ class DocGenerator:
             inserted = False
             new_lines = []
             in_fm = False
-            fm_close_idx = None
             for i, line in enumerate(lines):
                 stripped = line.strip()
                 if i == 0 and stripped == "---":
@@ -636,7 +635,6 @@ class DocGenerator:
                     new_lines.append(line)
                     in_fm = False
                     inserted = True
-                    fm_close_idx = i
                     continue
                 new_lines.append(line)
             if not inserted:

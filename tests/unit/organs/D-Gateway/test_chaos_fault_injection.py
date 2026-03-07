@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -29,14 +30,12 @@ all-nodes-open federation, retry exhaustion, gateway error handling,
 and health-check degraded conditions.
 """
 
-import asyncio
 import time
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
 from organs.D_Gateway.organs.auth_models import (
-    AuthenticatedUser,
     TokenExpiredError,
     TokenRevokedError,
 )

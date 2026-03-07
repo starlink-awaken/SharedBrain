@@ -33,7 +33,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Architect'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 Layer: D-Memory
 Constraint: "[!!] SMART_CACHE_ADAPTIVE"
 Summary: '智能缓存管理器 - 基于使用频率和数据大小的自适应缓存'

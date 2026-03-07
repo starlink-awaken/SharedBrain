@@ -43,16 +43,16 @@ Unit tests for SoulHandshake P2P federation extensions:
   - SoulHandshake.get_cluster_status()
   - SoulHandshake.sync_state() (HTTP mocked)
 """
+import os
+import sys
 import time
 import unittest.mock as mock
 
 import pytest
 
-import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "organs", "D-Gateway", "organs"))
 
 from soul_handshake import ClusterRegistry, SoulHandshake
-
 
 # ---------------------------------------------------------------------------
 # ClusterRegistry tests

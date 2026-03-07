@@ -20,7 +20,7 @@ Type: Organ
 Status: ACTIVE
 Version: 3.0.0
 Owner: '@Gemini-CLI'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 Layer: L3
 Constraint: "[!!] GRAPH_SEMANTIC_COMPILER"
 ---

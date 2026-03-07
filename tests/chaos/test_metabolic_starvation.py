@@ -19,8 +19,8 @@ Layer: L3
 # test_metabolic_starvation.py
 import os
 import unittest
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from organs.D_Economy.organs.energy_ledger import EnergyLedger, MetabolicMode
 
 

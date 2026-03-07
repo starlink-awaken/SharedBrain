@@ -33,7 +33,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Architect'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
 Layer: D-Execution
 Constraint: "[!!] PERCEPTION_MANAGER_REALTIME"
 Summary: '感知管理器 - 管理环境感知、资源发现和事件触发'

@@ -13,7 +13,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sage'
-Authority: Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
 Layer: L4
 ---
 """

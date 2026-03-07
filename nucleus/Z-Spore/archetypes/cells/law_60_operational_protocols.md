@@ -8,7 +8,7 @@ Updated: '2026-03-01'
 Protection: SACRED
 Layer: L2
 Constraint: REQUIRED
-Authority: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
+Authority: nucleus/Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
 Membrane:
   Protocol: Constitutional_Contract_v1
   Interfaces:

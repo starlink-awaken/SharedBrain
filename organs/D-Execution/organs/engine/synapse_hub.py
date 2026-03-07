@@ -23,7 +23,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.2.0
 Owner: '@Gemini-CLI'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
 Layer: L3
 Constraint: "[!!] SYNAPSE_HUB_PATH_FIXED"
 ---

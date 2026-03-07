@@ -7,9 +7,10 @@ import time
 import uuid
 from abc import ABC, abstractmethod
 from typing import Any
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from base_membrane import BaseMembrane
+
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -26,7 +27,7 @@ Type: Organ
 Status: ACTIVE
 Version: 4.2.0
 Owner: '@Gemini-CLI'
-Authority: D-Execution/rules/agent_lifecycle.md
+Authority: organs/D-Execution/rules/agent_lifecycle.md
 Layer: L3
 Constraint: "[!!] REAL_ARTERIAL_ORCHESTRATOR"
 Summary: '智能体编排器 v4.2 (Surgery 2)：消除硬编码路由，接入 CapabilityRegistry 实现动态能力撮合与负载均衡指派。'

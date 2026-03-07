@@ -1,7 +1,7 @@
 ---
 Type: Legacy
 Status: ACTIVE
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
+Authority: nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
 Layer: L0
 Constraint: '[!]'
 Membrane:
@@ -19,7 +19,7 @@ Created: '2026-03-01'
 Updated: '2026-03-01'
 Version: 1.0.0
 Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
-Summary: 关于 R0-ACT-SYS-ST01-03_document_standard.md 的定义，主要涵盖 ---。
+Summary: 关于 R0-ACT-SYS-ST01-01_architecture_standard.md 的定义，主要涵盖 ---。
 Tags:
 - gene
 - system-core

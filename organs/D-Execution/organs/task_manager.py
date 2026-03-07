@@ -22,7 +22,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sage'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
 Layer: L4
 ---
 """

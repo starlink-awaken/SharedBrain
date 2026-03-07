@@ -24,10 +24,10 @@ import threading
 import time
 import unittest
 from pathlib import Path
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
 from nucleus.Z_Microkernel.engine.trace_provider import TraceProvider
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 
 class TestAsyncDBStress(unittest.TestCase):

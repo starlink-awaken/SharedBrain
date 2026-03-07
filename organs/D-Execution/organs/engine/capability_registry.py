@@ -13,7 +13,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 Layer: L2
 Constraint: "[!!] DYNAMIC_CAPABILITY_MESH"
 ---
@@ -30,6 +30,7 @@ import sqlite3
 import threading
 import time
 import uuid
+
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)

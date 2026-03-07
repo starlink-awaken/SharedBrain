@@ -53,7 +53,7 @@ import os
 import time
 import unittest
 from pathlib import Path
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import MagicMock
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -272,6 +272,7 @@ class TestVerifySecretConstantTime(unittest.TestCase):
     def test_verify_secret_uses_compare_digest(self):
         """Ensure implementation uses secrets.compare_digest, not plain ==."""
         import inspect
+
         from organs.D_Gateway.organs.auth_models import OAuth2Client
         src = inspect.getsource(OAuth2Client.verify_secret)
         self.assertIn("compare_digest", src, "verify_secret must use secrets.compare_digest")

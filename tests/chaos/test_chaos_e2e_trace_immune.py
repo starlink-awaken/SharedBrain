@@ -22,9 +22,9 @@ import shutil
 import sqlite3
 import unittest
 from pathlib import Path
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from nucleus.Z_Microkernel.engine.trace_provider import Tracer
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from organs.D_Execution.organs.execution_coordinator import Coordinator
 from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
 

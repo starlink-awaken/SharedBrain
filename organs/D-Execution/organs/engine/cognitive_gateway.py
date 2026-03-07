@@ -4,9 +4,9 @@ import sqlite3
 import sys
 import time
 from typing import Any
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # Hub is in D-Execution
 try:
@@ -23,7 +23,7 @@ Type: Organ
 Status: ACTIVE
 Version: 4.0.0
 Owner: '@Architect'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-19_cognitive_arbitrage_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-19_cognitive_arbitrage_axiom.md
 Layer: L3
 Constraint: "[!!] HYBRID_COGNITIVE_RETRIEVAL"
 Summary: '认知网关 (Cognitive Gateway) v4.0：支持混合检索（物理拓扑 + 语义向量），实现高精度智力插管。'

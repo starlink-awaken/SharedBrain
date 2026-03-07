@@ -20,7 +20,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 3.4.1
 Owner: '@Sage'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-16_archetype_library_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-16_archetype_library_axiom.md
 Layer: L3
 Constraint: "[!!] ARCHETYPE_AWARE_COMPILER"
 ---

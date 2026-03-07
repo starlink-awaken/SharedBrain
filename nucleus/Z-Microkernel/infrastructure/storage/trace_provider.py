@@ -27,9 +27,9 @@ import logging
 import os
 import threading
 import time
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import PersistenceProvider
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)
 

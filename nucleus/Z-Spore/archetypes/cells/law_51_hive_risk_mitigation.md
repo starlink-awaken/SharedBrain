@@ -5,7 +5,7 @@ Version: 1.0
 Owner: '@Devil'
 Created: 2026-02-23
 Layer: L2
-Authority: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
+Authority: nucleus/Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
 Protection: SACRED
 Membrane:
   Protocol: Constitutional_Contract_v1

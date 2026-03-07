@@ -9,7 +9,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 Constraint: "[!!] WORKER_ABSTRACTION_V1"
 Summary: 'Worker 抽象定义，统一 Worker 接口和状态管理'

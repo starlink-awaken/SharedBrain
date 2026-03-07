@@ -20,7 +20,7 @@ Membrane:
     action: InquisitionEngine.check_authority
     desc: 敏感操作必须匹配宪法授权。
 
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 ---
 
 # ⚖️ 人格相干性基本法 (Personality Coherence Law)

@@ -1,7 +1,7 @@
 ---
 Type: Law
 Status: ACTIVE
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L2
 Constraint: "[!]"
 Membrane:
@@ -18,7 +18,7 @@ Class: Gene
 Created: '2026-03-02'
 Updated: '2026-03-02'
 Version: 1.0.0
-Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-01_architecture_standard.md
 Summary: B-OS 引导系统使用指南，说明如何管理和维护符号链接映射
 Tags:
 - bootstrap

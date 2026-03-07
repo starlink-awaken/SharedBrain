@@ -2,7 +2,7 @@
 Type: Portal
 Status: ACTIVE
 Protection: SACRED
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 Layer: L-2
 Class: Subsystem
 Owner: '@Prime'

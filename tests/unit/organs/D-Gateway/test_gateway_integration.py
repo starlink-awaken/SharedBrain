@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -27,7 +28,6 @@ Covers:
 """
 
 import asyncio
-import os
 import time
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -44,13 +44,12 @@ from organs.D_Gateway.organs.auth_models import (
     AuthenticatedUser,
     AuthenticationError,
 )
-from organs.D_Gateway.organs.cross_node_router import CrossNodeRouter, _retry_with_backoff
-from organs.D_Gateway.organs.federation_router import FederationRouter, NodeRecord, _CircuitBreaker
+from organs.D_Gateway.organs.cross_node_router import _retry_with_backoff
+from organs.D_Gateway.organs.federation_router import FederationRouter, _CircuitBreaker
 from organs.D_Gateway.organs.oauth2_server import OAuth2Server
 from organs.D_Gateway.organs.rate_limiter import RateLimitConfig, RateLimiter
 from organs.D_Gateway.organs.ws_server import (
     WebSocketConnection,
-    WebSocketEvent,
     WSServer,
 )
 

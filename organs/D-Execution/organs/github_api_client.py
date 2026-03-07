@@ -31,7 +31,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Architect'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
 Layer: D-Execution
 Constraint: "[!!] GITHUB_API_RATE_LIMIT"
 Summary: 'GitHub API 客户端 - 集成 GitHub API，支持仓库信息、Issues、PRs 获取'

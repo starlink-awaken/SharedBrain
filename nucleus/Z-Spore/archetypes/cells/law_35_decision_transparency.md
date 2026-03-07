@@ -2,7 +2,7 @@
 Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Codex'
-Authority: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
+Authority: nucleus/Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
 Created: '2026-02-16'
 Updated: '2026-03-01'
 Layer: L2

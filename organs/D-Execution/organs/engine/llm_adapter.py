@@ -19,7 +19,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.1.0
 Owner: '@Sage'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-09_cognitive_cpu_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-09_cognitive_cpu_axiom.md
 Class: Organ
 Created: '2026-03-01'
 Updated: '2026-03-01'

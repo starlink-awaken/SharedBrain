@@ -3,7 +3,7 @@ Type: Law
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Authority: Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
 Layer: L2
 Constraint: '[!!] SEALED'
 Protection: SACRED

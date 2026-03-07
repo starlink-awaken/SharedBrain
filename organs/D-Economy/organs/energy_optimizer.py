@@ -36,7 +36,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Architect'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 Layer: D-Economy
 Constraint: "[!!] ENERGY_OPTIMIZATION_ANALYTICS"
 Summary: '能量优化器 - 分析能量消耗并生成优化建议'

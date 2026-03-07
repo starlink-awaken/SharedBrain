@@ -10,7 +10,7 @@ Layer: L4-Governance
 Summary: >
   Authority Chain Enforcer — audits and fixes Authority metadata fields across
   all .py and .md files in SharedBrain B-OS, enforcing the canonical governance
-  chain defined in R0-ACT-SYS-ST01-03_document_standard.md
+  chain defined in R0-ACT-SYS-ST01-01_architecture_standard.md
 Tags:
   - governance
   - authority
@@ -30,7 +30,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ bin/devtools/governance ∧ enforces(e, AuthorityChain)}
 # 功能 ⊢ {ResolveAuthority, AuditFiles, FixFiles, TraceChain, ValidateCompliance}
 # =============================================================================
-
 import argparse
 import json
 import re
@@ -69,7 +68,7 @@ AUTHORITY_MAP: dict[str, str] = {
     "organs": "nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md",
     "bos_daemon": "bos_daemon/AGENTS.md",
     "conductor": "conductor/AGENTS.md",
-    "bin": "nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md",
+    "bin": "nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md",
     "tests": "nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md",
     "config": "config/AGENTS.md",
     "demos": "demos/AGENTS.md",

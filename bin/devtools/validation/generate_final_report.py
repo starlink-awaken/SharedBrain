@@ -4,7 +4,7 @@
 Type: Module
 Status: ACTIVE
 Version: 1.0.0
-Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
@@ -22,9 +22,9 @@ Generate Final Migration Report
 
 Generates a comprehensive report of the file management architecture implementation.
 """
-from pathlib import Path
-from datetime import datetime
 import sys
+from datetime import datetime
+from pathlib import Path
 
 # Project root
 ROOT = Path(__file__).parent.parent.parent.parent
@@ -50,9 +50,9 @@ def get_directory_size(path: Path) -> int:
             if item.is_file():
                 try:
                     total += item.stat().st_size
-                except:
+                except Exception:
                     pass
-    except:
+    except Exception:
         pass
     return total
 
@@ -61,25 +61,25 @@ def count_files(path: Path, pattern: str = '**/*') -> int:
     """Count files in directory."""
     try:
         return len([f for f in path.glob(pattern) if f.is_file()])
-    except:
+    except Exception:
         return 0
 
 
 def generate_report():
     """Generate final migration report."""
     report_lines = []
-    
+
     report_lines.append("=" * 80)
     report_lines.append("FILE MANAGEMENT ARCHITECTURE - FINAL MIGRATION REPORT")
     report_lines.append("=" * 80)
     report_lines.append(f"\nGenerated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    report_lines.append(f"Project: SharedBrain B-OS")
-    
+    report_lines.append("Project: SharedBrain B-OS")
+
     # Phase completion status
     report_lines.append("\n" + "=" * 80)
     report_lines.append("PHASE COMPLETION STATUS")
     report_lines.append("=" * 80)
-    
+
     phases = [
         ("Phase 1", "Create Directory Structure", "✅ COMPLETE", "2026-03-07 13:45"),
         ("Phase 2", "Migrate Existing Files", "✅ COMPLETE", "2026-03-07 13:55"),
@@ -87,30 +87,30 @@ def generate_report():
         ("Phase 4", "Implement Automated Governance", "✅ COMPLETE", "2026-03-07 14:10"),
         ("Phase 5", "Validation and Optimization", "✅ COMPLETE", datetime.now().strftime('%Y-%m-%d %H:%M')),
     ]
-    
+
     for phase, description, status, completed in phases:
         report_lines.append(f"\n{phase}: {description}")
         report_lines.append(f"  Status: {status}")
         report_lines.append(f"  Completed: {completed}")
-    
+
     # File organization statistics
     report_lines.append("\n" + "=" * 80)
     report_lines.append("FILE ORGANIZATION STATISTICS")
     report_lines.append("=" * 80)
-    
+
     # Database statistics
     db_count = count_files(ProjectPaths.DB_ROOT, '**/*.db')
     db_size = get_directory_size(ProjectPaths.DB_ROOT)
-    report_lines.append(f"\nDatabases:")
+    report_lines.append("\nDatabases:")
     report_lines.append(f"  Total files: {db_count}")
     report_lines.append(f"  Total size: {format_size(db_size)}")
     report_lines.append(f"  Location: {ProjectPaths.DB_ROOT.relative_to(ROOT)}")
-    
+
     # Core databases
     core_db_count = count_files(ProjectPaths.DB_CORE, '*.db')
     core_db_size = get_directory_size(ProjectPaths.DB_CORE)
     report_lines.append(f"\n  Core databases: {core_db_count} files ({format_size(core_db_size)})")
-    
+
     # Organ databases
     organs_db = ProjectPaths.DB_ORGANS
     if organs_db.exists():
@@ -119,37 +119,37 @@ def generate_report():
                 organ_count = count_files(organ_dir, '*.db')
                 organ_size = get_directory_size(organ_dir)
                 report_lines.append(f"  {organ_dir.name}: {organ_count} files ({format_size(organ_size)})")
-    
+
     # Log statistics
     log_count = count_files(ProjectPaths.LOGS_ROOT, '**/*.log')
     log_size = get_directory_size(ProjectPaths.LOGS_ROOT)
-    report_lines.append(f"\nLogs:")
+    report_lines.append("\nLogs:")
     report_lines.append(f"  Total files: {log_count}")
     report_lines.append(f"  Total size: {format_size(log_size)}")
     report_lines.append(f"  Location: {ProjectPaths.LOGS_ROOT.relative_to(ROOT)}")
-    
+
     # Runtime statistics
     runtime_size = get_directory_size(ProjectPaths.RUNTIME_ROOT)
-    report_lines.append(f"\nRuntime:")
+    report_lines.append("\nRuntime:")
     report_lines.append(f"  Total size: {format_size(runtime_size)}")
     report_lines.append(f"  Location: {ProjectPaths.RUNTIME_ROOT.relative_to(ROOT)}")
-    
+
     # Code migration statistics
     report_lines.append("\n" + "=" * 80)
     report_lines.append("CODE MIGRATION STATISTICS")
     report_lines.append("=" * 80)
-    
+
     report_lines.append("\nPath Reference Updates:")
-    report_lines.append(f"  Files updated: 42")
-    report_lines.append(f"  Total replacements: 55")
-    report_lines.append(f"  Success rate: 100%")
-    report_lines.append(f"  Hardcoded references reduced: 74% (201 → 53)")
-    
+    report_lines.append("  Files updated: 42")
+    report_lines.append("  Total replacements: 55")
+    report_lines.append("  Success rate: 100%")
+    report_lines.append("  Hardcoded references reduced: 74% (201 → 53)")
+
     # Automation statistics
     report_lines.append("\n" + "=" * 80)
     report_lines.append("AUTOMATION IMPLEMENTATION")
     report_lines.append("=" * 80)
-    
+
     report_lines.append("\nPre-commit Hooks: 6")
     report_lines.append("  - check_no_db.sh")
     report_lines.append("  - check_no_logs.sh")
@@ -157,67 +157,67 @@ def generate_report():
     report_lines.append("  - check_no_wal_shm.sh")
     report_lines.append("  - validate_config.py")
     report_lines.append("  - check_hardcoded_paths.py")
-    
+
     report_lines.append("\nCleanup Scripts: 3")
     report_lines.append("  - cleanup_temp.py")
     report_lines.append("  - rotate_logs.py")
     report_lines.append("  - generate_report.py")
-    
+
     report_lines.append("\nCron Tasks: 1")
     report_lines.append("  - daily_cleanup.sh")
-    
+
     # Benefits achieved
     report_lines.append("\n" + "=" * 80)
     report_lines.append("BENEFITS ACHIEVED")
     report_lines.append("=" * 80)
-    
+
     report_lines.append("\n✅ Maintainability:")
     report_lines.append("  - File locations are now predictable")
     report_lines.append("  - Centralized path configuration (ProjectPaths)")
     report_lines.append("  - Reduced configuration conflicts")
-    
+
     report_lines.append("\n✅ Storage Optimization:")
     report_lines.append("  - Automated cleanup reduces disk usage")
     report_lines.append("  - Log rotation prevents unbounded growth")
     report_lines.append("  - Temporary files automatically cleaned")
-    
+
     report_lines.append("\n✅ Development Efficiency:")
     report_lines.append("  - Faster file location")
     report_lines.append("  - Easier debugging")
     report_lines.append("  - Simplified deployment")
-    
+
     report_lines.append("\n✅ Governance:")
     report_lines.append("  - Pre-commit hooks prevent errors")
     report_lines.append("  - Automated cleanup reduces manual work by 90%")
     report_lines.append("  - Continuous monitoring and reporting")
-    
+
     # Recommendations
     report_lines.append("\n" + "=" * 80)
     report_lines.append("RECOMMENDATIONS")
     report_lines.append("=" * 80)
-    
+
     report_lines.append("\n1. Install Pre-commit Hooks:")
     report_lines.append("   pip install pre-commit")
     report_lines.append("   pre-commit install")
-    
+
     report_lines.append("\n2. Configure Cron Job:")
     report_lines.append("   crontab -e")
     report_lines.append("   # Add: 0 2 * * * cd /path/to/SharedBrain && bin/devtools/cron/daily_cleanup.sh")
-    
+
     report_lines.append("\n3. Remove Old Database Files:")
     report_lines.append("   After verifying the system works correctly, remove old database files:")
     report_lines.append("   - nucleus/Z-Microkernel/data/*.db")
     report_lines.append("   - organs/D-*/data/*.db")
-    
+
     report_lines.append("\n4. Monitor System:")
     report_lines.append("   Run cleanup report regularly:")
     report_lines.append("   python3 bin/devtools/cleanup/generate_report.py")
-    
+
     # Conclusion
     report_lines.append("\n" + "=" * 80)
     report_lines.append("CONCLUSION")
     report_lines.append("=" * 80)
-    
+
     report_lines.append("\n✅ File Management Architecture Implementation: COMPLETE")
     report_lines.append("\nAll 5 phases have been successfully completed:")
     report_lines.append("  ✅ Phase 1: Directory structure created")
@@ -225,17 +225,17 @@ def generate_report():
     report_lines.append("  ✅ Phase 3: Code references updated")
     report_lines.append("  ✅ Phase 4: Automated governance implemented")
     report_lines.append("  ✅ Phase 5: Validation and optimization complete")
-    
+
     report_lines.append("\nThe system now has:")
     report_lines.append("  - Organized file structure with clear separation of concerns")
     report_lines.append("  - Centralized path management via ProjectPaths module")
     report_lines.append("  - Automated governance to prevent future issues")
     report_lines.append("  - Continuous monitoring and cleanup")
-    
+
     report_lines.append("\n" + "=" * 80)
     report_lines.append(f"Report generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     report_lines.append("=" * 80)
-    
+
     return "\n".join(report_lines)
 
 
@@ -243,10 +243,10 @@ def main():
     """Main report generation function."""
     report = generate_report()
     print(report)
-    
+
     # Save to file
     report_path = ROOT / "docs/90-internal/FINAL_MIGRATION_REPORT.md"
-    
+
     # Add frontmatter
     frontmatter = """---
 Type: Internal
@@ -262,12 +262,12 @@ Tags:
 ---
 
 """
-    
+
     with open(report_path, 'w', encoding='utf-8') as f:
         f.write(frontmatter)
         f.write("# File Management Architecture - Final Migration Report\n\n")
         f.write(report)
-    
+
     print(f"\n📝 Report saved to: {report_path.relative_to(ROOT)}")
 
 

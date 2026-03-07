@@ -3,6 +3,7 @@ import logging
 import os
 import sqlite3
 import subprocess
+
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # =============================================================================
@@ -20,7 +21,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-19_cognitive_arbitrage_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-19_cognitive_arbitrage_axiom.md
 Layer: L3
 Constraint: "[!!] COMPUTE_ASSET_HARVESTER"
 ---

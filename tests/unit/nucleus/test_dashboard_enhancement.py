@@ -19,9 +19,9 @@ Layer: L3
 import os
 import sqlite3
 from unittest.mock import patch
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from nucleus.Z_Microkernel.organs.leviathan_dashboard import LeviathanDashboard
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 
 def test_dashboard_render_contains_soul_and_symphony(tmp_path):

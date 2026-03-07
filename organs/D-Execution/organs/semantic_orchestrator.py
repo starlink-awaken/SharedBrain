@@ -5,6 +5,7 @@ import sys
 import time
 import uuid
 from typing import Any
+
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 """
@@ -13,7 +14,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Engineer'
-Authority: D-Execution/rules/agent_lifecycle.md
+Authority: organs/D-Execution/rules/agent_lifecycle.md
 Layer: L3
 Constraint: "[!!] BACKWARD_COMPATIBLE_SEMANTIC_ORCHESTRATOR"
 Summary: >

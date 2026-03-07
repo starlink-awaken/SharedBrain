@@ -13,7 +13,7 @@ Type: Engine
 Status: ALPHA
 Version: 1.0.0
 Owner: '@Architect'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 Layer: L3
 Constraint: "[!!] CONTEXT_COMPRESSION_STRICT"
 Summary: '上下文压缩器 (ContextCompressor)：负责将大型全息图谱压缩为极简的语义上下文。'

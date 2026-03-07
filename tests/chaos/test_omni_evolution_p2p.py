@@ -22,9 +22,9 @@ import shutil
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from nucleus.Z_Microkernel.engine.distributed_discovery import Discovery
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from organs.D_Genesis.organs.autonomous_evolver import Evolver
 
 

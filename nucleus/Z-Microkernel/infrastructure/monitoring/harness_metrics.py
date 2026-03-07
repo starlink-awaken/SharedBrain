@@ -13,7 +13,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Authority: Z-Spore/dna/R0-ACT-SYS-ST01-04_membrane_specification.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-ST01-04_membrane_specification.md
 Layer: L3
 Constraint: "[!!] METRICS_COMPONENT_FOR_OBSERVABILITY"
 Summary: "Prometheus指标收集器，用于Harness系统的可观测性"

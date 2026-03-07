@@ -4,9 +4,10 @@ import sqlite3
 import sys
 from threading import RLock
 from typing import Any
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from worker_abstraction import WorkerAbstract, WorkerCapability, WorkerStatus
+
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 """
 ---
@@ -14,7 +15,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 Constraint: "[!!] WORKER_REGISTRY_V1"
 Summary: 'Worker 注册表，作为 CapabilityRegistry 的适配层，提供 Worker 接口'

@@ -4,7 +4,7 @@ Type: Adapter
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Engineer'
-Authority: D-Economy/rules/metabolic_law_v1.md
+Authority: organs/D-Economy/rules/metabolic_law_v1.md
 Layer: L3
 Constraint: "[!!] ISYNAPSE_WORKER_ADAPTER"
 Summary: 'EconomySynapseAdapter — bridges EnergyLedger into the unified Synapse bus as ISynapseWorker.'

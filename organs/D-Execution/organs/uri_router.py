@@ -18,7 +18,7 @@ Type: Interface
 Status: SCAFFOLD
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
 Layer: L3
 Constraint: "[!!] URI_ROUTER_INTERFACE_ONLY"
 ---

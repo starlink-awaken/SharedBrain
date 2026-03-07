@@ -17,7 +17,7 @@ Type: Organ
 Status: ALPHA
 Version: 1.0.0
 Owner: '@Architect'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-06_genesis_toolkit_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-06_genesis_toolkit_axiom.md
 Layer: L3
 Constraint: "[!!] REFACTORING_STRICT_TEMPLATES"
 Summary: '重构引擎 (RefactoringEngine)：负责将遗留资产映射为当前的 L3 架构模式。'

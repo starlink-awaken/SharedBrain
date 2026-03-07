@@ -70,13 +70,11 @@ from organs.D_Logos.organs.alignment_engine import (
 )
 from organs.D_Logos.organs.doc_generator import DocGenerator
 from organs.D_Logos.organs.meta_validate import (
-    DocType,
     DocTypeValidator,
     ValidationIssueSeverity,
 )
 from organs.D_Logos.organs.pipeline import LAYER_AUTHORITY
 from organs.D_Logos.organs.pipeline_steps import RootNamespaceStep, SectionIndexStep
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -334,7 +332,7 @@ class TestIndexAuditor(TestCase):
             doc.parent.mkdir()
             doc.write_text("# Design")
             index = docs_root / "README.md"
-            index.write_text(f"[Design](20-architecture/01-design.md)\n")
+            index.write_text("[Design](20-architecture/01-design.md)\n")
             auditor = IndexAuditor()
             issues = auditor.audit(docs_root, index)
         # Should have no GHOST issues; may still have ORPHAN for sub-files
@@ -477,7 +475,7 @@ class TestBumpUpdated(TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             doc = Path(tmp) / "no-updated.md"
             doc.write_text("---\nType: State\nStatus: ACTIVE\nLayer: L3\nSummary: x\n---\n# Hello\n")
-            result = self.generator.bump_updated(doc)
+            self.generator.bump_updated(doc)
             new_content = doc.read_text()
         today = date.today().isoformat()
         self.assertIn(f"Updated: {today}", new_content)

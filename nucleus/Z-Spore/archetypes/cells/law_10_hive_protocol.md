@@ -1,7 +1,7 @@
 ---
 Type: Protocol
 Status: ACTIVE
-Authority: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
+Authority: nucleus/Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
 Protection: SACRED
 Layer: L2
 Constraint: '[!]'
@@ -667,6 +667,6 @@ Hive/Inbox/Sage.md
 _"无状态的个体，有状态的系统。消息总线是连接两者的桥梁。"_
 _"Stateless agents, stateful system. The message bus bridges the gap."_
 
-_Authority: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
+_Authority: nucleus/Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
 _Enforced by: @Keeper → Pre-Genesis: @Sage_
 _Supervised by: @Keeper + @Prime_

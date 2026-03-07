@@ -18,7 +18,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.0.1
 Owner: '@Sage'
-Authority: Z-Spore/dna/R0-ACT-SYS-ST01-05_llm_interface_standard.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-ST01-05_llm_interface_standard.md
 Layer: L3
 ---
 """

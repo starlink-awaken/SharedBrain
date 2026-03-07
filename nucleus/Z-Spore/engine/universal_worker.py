@@ -13,7 +13,7 @@ Type: Framework
 Status: ACTIVE
 Version: 2.0.0
 Owner: '@Kiro'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 Layer: L2
 Constraint: "[!!] CONFIGURATION_DRIVEN"
 ---

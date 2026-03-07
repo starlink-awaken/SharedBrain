@@ -31,7 +31,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Architect'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
 Layer: D-Execution
 Constraint: "[!!] NPM_API_RATE_LIMIT"
 Summary: 'NPM API 客户端 - 集成 NPM API，支持包信息、版本、依赖获取'

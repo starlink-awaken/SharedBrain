@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -33,6 +34,7 @@ perform fast structural checks at construction time.
 """
 
 from typing import Protocol, runtime_checkable
+
 
 @runtime_checkable
 class IOAuth2Server(Protocol):

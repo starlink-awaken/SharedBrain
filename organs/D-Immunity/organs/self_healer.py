@@ -20,7 +20,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: D-Immunity/rules/system_integrity.md
+Authority: organs/D-Immunity/rules/system_integrity.md
 Layer: L3
 Constraint: "[!!] SELF_HEALING_ACTIVE"
 Summary: '自愈引擎 (ZeroClaw 重构版)：负责自动修复系统中的元数据缺失与文档格式偏移。'
@@ -51,7 +51,7 @@ class SelfHealer(BaseMembrane):
             content = content.replace("Status: ACTIVE", "Status: ACTIVE\nVersion: 1.0.0")
 
         if "Authority:" not in content and "Owner:" in content:
-            content = content.replace("Owner:", "Authority: Z-Core/L2-Law/rules/\nOwner:")
+            content = content.replace("Owner:", "Authority: nucleus/Z-Core/L2-Law/rules/\nOwner:")
 
         # 2. 修复 Markdown 格式偏移
         content = re.sub(r"\*\*([a-zA-Z]+)\*\*:\s*", r"\1: ", content)

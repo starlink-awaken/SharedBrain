@@ -1,28 +1,11 @@
 """
 ---
-Type: Module
-Status: ACTIVE
-Version: 1.0.0
-Authority: nucleus/Z-Microkernel/AGENTS.md
-Layer: L3
----
-"""
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-#   Init   ≡ Module
-# 内涵 ≝ {, , Init, , }
-# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Init)}
-# 功能 ⊢ {Init_  Init  , Execute_  Init  , Validate_  Init  }
-# =============================================================================
-
-"""
----
 Type: Interface
 Status: ACTIVE
 Layer: Z-Microkernel
+Version: 1.0.0
 Summary: SharedBrain B-OS Core Interfaces Definition — public interface package
-Authority: AGENTS.md
+Authority: nucleus/Z-Microkernel/AGENTS.md
 ---
 
 Public interface package for SharedBrain B-OS.

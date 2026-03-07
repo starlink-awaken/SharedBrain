@@ -19,7 +19,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sage'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-16_archetype_library_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-16_archetype_library_axiom.md
 Layer: L3
 Constraint: "[!!] RULE_MATRIX_COMPILER"
 ---

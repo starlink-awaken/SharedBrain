@@ -23,8 +23,8 @@ import sqlite3
 import time
 import unittest
 from pathlib import Path
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from organs.D_Excretion.organs.garbage_collector import GarbageCollector
 
 

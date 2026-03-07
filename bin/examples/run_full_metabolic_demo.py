@@ -9,7 +9,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for run_full_metabolic_demo.py'
 Tags:
 - auto-metadata
-Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
 # =============================================================================
@@ -25,6 +25,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 import os
 import sys
 from pathlib import Path
+
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # --- 🚀 B-OS 神经接驳 ---

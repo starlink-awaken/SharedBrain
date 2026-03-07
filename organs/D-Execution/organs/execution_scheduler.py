@@ -18,6 +18,7 @@ import threading
 import time
 import uuid
 from typing import Any
+
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # =============================================================================
@@ -35,7 +36,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: D-Execution/rules/agent_process_protocol_v1.md
+Authority: organs/D-Execution/rules/agent_process_protocol_v1.md
 Layer: L3
 Constraint: "[!!] EXECUTION_SANDBOX_STRICT"
 ---

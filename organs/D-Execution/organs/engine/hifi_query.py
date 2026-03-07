@@ -18,7 +18,7 @@ Type: Engine
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 Layer: L3
 Constraint: "[!!] HIFI_QUERY_ACTIVE"
 Summary: 'Hifi 图谱查询器：为 Worker 提供无需读取源码即可理解系统结构与逻辑的接口。'

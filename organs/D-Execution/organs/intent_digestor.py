@@ -4,10 +4,11 @@ import os
 import re
 import sqlite3
 import sys
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from base_membrane import BaseMembrane
 from intent_particle import IntentParticle, MetabolicStage, VisionParticle
+
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # =============================================================================
 # 0. 形式化摘要 ≝

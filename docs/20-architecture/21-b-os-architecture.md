@@ -1,7 +1,7 @@
 ---
 Type: Law
 Status: ACTIVE
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L2
 Constraint: "[!]"
 Membrane:
@@ -18,7 +18,7 @@ Class: Gene
 Created: '2026-03-02'
 Updated: '2026-03-02'
 Version: 2.0.0
-Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
+Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-01_architecture_standard.md
 Summary: B-OS 系统架构文档，描述软编码、单数据源、线程安全和实体化原则
 Tags:
 - architecture

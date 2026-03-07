@@ -24,7 +24,6 @@ Tests universal correctness properties using Hypothesis.
 Feature: architecture-governance-immunity-integration
 """
 
-import json
 import tempfile
 from pathlib import Path
 from time import time
@@ -47,7 +46,6 @@ from organs.D_Immunity.organs.static.architecture_validator import (
 from organs.D_Immunity.organs.static.compliance_monitor import ComplianceMonitor
 from organs.D_Immunity.organs.static.governance_rules import GovernanceRules
 from organs.D_Immunity.organs.static.violation_mapper import (
-    ArchitectureViolation,
     ViolationMapper,
 )
 
@@ -90,11 +88,11 @@ def architecture_violation_strategy(draw):
     """Generate valid ArchitectureViolation instances."""
     rules = GovernanceRules.get_defaults()
     mapper = ViolationMapper(rules)
-    
+
     violation_type = draw(violation_type_strategy())
     file_path = draw(file_path_strategy())
     description = draw(st.text(min_size=10, max_size=200))
-    
+
     return mapper.map_violation(
         file_path=file_path,
         violation_type=violation_type,
@@ -106,10 +104,10 @@ def architecture_violation_strategy(draw):
 class TestProperty1ValidationCompleteness:
     """
     # Feature: architecture-governance-immunity-integration, Property 1: Validation completeness
-    
+
     For any codebase, validate_all() detects all violations that individual
     validation methods detect.
-    
+
     **Validates: Requirements 1.1, 1.4-1.9**
     """
 
@@ -120,13 +118,13 @@ class TestProperty1ValidationCompleteness:
         # Create a temporary test directory
         with tempfile.TemporaryDirectory() as tmpdir:
             root_path = Path(tmpdir)
-            
+
             # Create mock immunity guard
             mock_immunity = MagicMock()
-            
+
             # Initialize validator
             validator = ArchitectureValidator(root_path, mock_immunity)
-            
+
             # Run individual validation methods
             individual_violations = []
             individual_violations.extend(validator.validate_axiom_r0_act_sys_ax01())
@@ -136,15 +134,15 @@ class TestProperty1ValidationCompleteness:
             individual_violations.extend(validator.validate_root_cleanliness())
             individual_violations.extend(validator.validate_documentation_organization())
             individual_violations.extend(validator.validate_redirect_modules())
-            
+
             # Run validate_all
             result = validator.validate_all()
-            
+
             # Assert: validate_all finds at least as many violations
             assert len(result.violations) >= len(individual_violations), \
                 f"validate_all() found {len(result.violations)} violations, " \
                 f"but individual methods found {len(individual_violations)}"
-            
+
             # Assert: result is a ValidationResult
             assert isinstance(result, ValidationResult)
             assert hasattr(result, 'success')
@@ -156,9 +154,9 @@ class TestProperty1ValidationCompleteness:
 class TestProperty2ThreatLevelConsistency:
     """
     # Feature: architecture-governance-immunity-integration, Property 2: Threat level consistency
-    
+
     For any violation type, assigned threat level is consistent across instances.
-    
+
     **Validates: Requirements 2.1-2.6**
     """
 
@@ -167,16 +165,16 @@ class TestProperty2ThreatLevelConsistency:
     def test_threat_level_mapping_is_consistent(self, violation_type):
         """For any violation type, threat level assignment is consistent."""
         rules = GovernanceRules.get_defaults()
-        
+
         # Get threat level multiple times
         tl1 = rules.get_threat_level(violation_type)
         tl2 = rules.get_threat_level(violation_type)
         tl3 = rules.get_threat_level(violation_type)
-        
+
         # Assert: consistent across calls
         assert tl1 == tl2 == tl3, \
             f"Threat level for {violation_type} is inconsistent: {tl1}, {tl2}, {tl3}"
-        
+
         # Assert: valid range
         assert 1 <= tl1 <= 5, \
             f"Threat level {tl1} for {violation_type} is outside valid range [1, 5]"
@@ -192,20 +190,20 @@ class TestProperty2ThreatLevelConsistency:
         """ViolationMapper should produce consistent threat levels for same violation type."""
         rules = GovernanceRules.get_defaults()
         mapper = ViolationMapper(rules)
-        
+
         # Create multiple violations of same type
         violation1 = mapper.map_violation(
             file_path=file_path,
             violation_type=violation_type,
             description="Test violation 1"
         )
-        
+
         violation2 = mapper.map_violation(
             file_path=file_path,
             violation_type=violation_type,
             description="Test violation 2"
         )
-        
+
         # Assert: same threat level
         assert violation1.threat_level == violation2.threat_level, \
             f"Inconsistent threat levels for {violation_type}: " \
@@ -216,9 +214,9 @@ class TestProperty2ThreatLevelConsistency:
 class TestProperty3AuditLedgerRoundTrip:
     """
     # Feature: architecture-governance-immunity-integration, Property 3: Audit ledger round-trip
-    
+
     For any violation logged, querying returns equivalent data.
-    
+
     **Validates: Requirements 3.1, 3.2, 3.3-3.6, 3.8**
     """
 
@@ -235,7 +233,7 @@ class TestProperty3AuditLedgerRoundTrip:
         # Create mock audit ledger
         mock_ledger = Mock()
         logged_violations = []
-        
+
         def mock_log_architecture_violation(file_path, violation_type, threat_level, details=None):
             logged_violations.append({
                 'file_path': file_path,
@@ -243,9 +241,9 @@ class TestProperty3AuditLedgerRoundTrip:
                 'threat_level': threat_level,
                 'details': details or {}
             })
-        
+
         mock_ledger.log_architecture_violation = mock_log_architecture_violation
-        
+
         # Log violation
         mock_ledger.log_architecture_violation(
             file_path=file_path,
@@ -253,11 +251,11 @@ class TestProperty3AuditLedgerRoundTrip:
             threat_level=threat_level,
             details={'test': 'data'}
         )
-        
+
         # Assert: data was logged
         assert len(logged_violations) >= 1
         last_violation = logged_violations[-1]
-        
+
         # Assert: data preserved
         assert last_violation['file_path'] == file_path
         assert last_violation['violation_type'] == violation_type
@@ -268,9 +266,9 @@ class TestProperty3AuditLedgerRoundTrip:
 class TestProperty4PreCommitBlocking:
     """
     # Feature: architecture-governance-immunity-integration, Property 4: Pre-commit blocking
-    
+
     For any commit with TL4+ violations, hook blocks commit with non-zero exit.
-    
+
     **Validates: Requirements 4.2, 4.3**
     """
 
@@ -280,10 +278,10 @@ class TestProperty4PreCommitBlocking:
         """TL4 and TL5 violations should result in blocking behavior."""
         # This property validates the threat level classification
         # In a real pre-commit hook, TL4+ would cause non-zero exit
-        
+
         rules = GovernanceRules.get_defaults()
         response_config = rules.get_automated_response(threat_level)
-        
+
         # Assert: TL4+ should have "block" action
         assert response_config.get('action') == 'block', \
             f"TL{threat_level} should have 'block' action, got {response_config.get('action')}"
@@ -294,7 +292,7 @@ class TestProperty4PreCommitBlocking:
         """TL1-TL3 violations should not result in blocking behavior."""
         rules = GovernanceRules.get_defaults()
         response_config = rules.get_automated_response(threat_level)
-        
+
         # Assert: TL1-TL3 should not have "block" action
         assert response_config.get('action') != 'block', \
             f"TL{threat_level} should not have 'block' action, got {response_config.get('action')}"
@@ -304,9 +302,9 @@ class TestProperty4PreCommitBlocking:
 class TestProperty5RedirectRoundTrip:
     """
     # Feature: architecture-governance-immunity-integration, Property 5: Redirect round-trip
-    
+
     For any redirect, old import path loads same module as new path.
-    
+
     **Validates: Requirements 16.1-16.7**
     """
 
@@ -316,7 +314,7 @@ class TestProperty5RedirectRoundTrip:
         """Redirect modules without deprecation warnings should be detected."""
         with tempfile.TemporaryDirectory() as tmpdir:
             root_path = Path(tmpdir)
-            
+
             # Create a file that looks like a redirect but missing warning
             redirect_file = root_path / f"{module_name}.py"
             redirect_file.write_text("""
@@ -324,10 +322,10 @@ class TestProperty5RedirectRoundTrip:
 import something
 # Missing: warnings.warn or DeprecationWarning
 """)
-            
+
             validator = ArchitectureValidator(root_path, None)
             violations = validator.validate_redirect_modules()
-            
+
             # If the file was detected as a potential redirect, it should have a violation
             # (This is a simplified test; real validation is more complex)
             assert isinstance(violations, list)
@@ -337,9 +335,9 @@ import something
 class TestProperty6ComplianceBounds:
     """
     # Feature: architecture-governance-immunity-integration, Property 6: Compliance bounds
-    
+
     For any violation set, compliance percentage is in [0.0, 1.0].
-    
+
     **Validates: Requirements 6.1, 6.2**
     """
 
@@ -352,21 +350,21 @@ class TestProperty6ComplianceBounds:
         """For any violation set, compliance is in [0, 1]."""
         mock_ledger = Mock()
         monitor = ComplianceMonitor(mock_ledger)
-        
+
         # Calculate compliance
         compliance = monitor.calculate_compliance_percentage(
             total_violations=total_violations,
             total_checkable_items=total_files
         )
-        
+
         # Assert: valid percentage
         assert 0.0 <= compliance <= 1.0, \
             f"Compliance {compliance} is outside valid range [0.0, 1.0]"
-        
+
         # Assert: more violations = lower compliance
         if total_violations == 0:
             assert compliance == 1.0, "Zero violations should give 100% compliance"
-        
+
         if total_violations >= total_files:
             assert compliance == 0.0, "Violations >= files should give 0% compliance"
 
@@ -377,14 +375,14 @@ class TestProperty6ComplianceBounds:
         with tempfile.TemporaryDirectory() as tmpdir:
             root_path = Path(tmpdir)
             validator = ArchitectureValidator(root_path, None)
-            
+
             # Calculate metrics
             metrics = validator._calculate_compliance_metrics(violations, max(len(violations), 1))
-            
+
             # Assert: overall compliance in valid range
             assert 0.0 <= metrics.overall_compliance <= 1.0, \
                 f"Overall compliance {metrics.overall_compliance} is outside [0.0, 1.0]"
-            
+
             # Assert: category compliance in valid range
             for category, compliance in metrics.compliance_by_category.items():
                 assert 0.0 <= compliance <= 1.0, \
@@ -395,9 +393,9 @@ class TestProperty6ComplianceBounds:
 class TestProperty7MigrationIdempotence:
     """
     # Feature: architecture-governance-immunity-integration, Property 7: Migration idempotence
-    
+
     For any violation, applying fix twice has same effect as once.
-    
+
     **Validates: Requirements 8.2, 8.8**
     """
 
@@ -407,20 +405,20 @@ class TestProperty7MigrationIdempotence:
         """Mapping the same violation data multiple times produces consistent results."""
         rules = GovernanceRules.get_defaults()
         mapper = ViolationMapper(rules)
-        
+
         # Map same violation data twice
         violation1 = mapper.map_violation(
             file_path=violation.file_path,
             violation_type=violation.violation_type,
             description=violation.description
         )
-        
+
         violation2 = mapper.map_violation(
             file_path=violation.file_path,
             violation_type=violation.violation_type,
             description=violation.description
         )
-        
+
         # Assert: same threat level and category
         assert violation1.threat_level == violation2.threat_level
         assert violation1.category == violation2.category
@@ -431,9 +429,9 @@ class TestProperty7MigrationIdempotence:
 class TestProperty8SACREDPathProtection:
     """
     # Feature: architecture-governance-immunity-integration, Property 8: SACRED path protection
-    
+
     For any SACRED path modification, requires token and logs at TL4+.
-    
+
     **Validates: Requirements 11.1-11.5**
     """
 
@@ -446,11 +444,11 @@ class TestProperty8SACREDPathProtection:
     def test_sacred_paths_are_recognized(self, sacred_path):
         """SACRED paths should be recognized by governance rules."""
         rules = GovernanceRules.get_defaults()
-        
+
         # Test with exact path
         assert rules.is_sacred_path(Path(sacred_path)), \
             f"Path {sacred_path} should be recognized as SACRED"
-        
+
         # Test with file inside SACRED path
         file_in_sacred = Path(sacred_path) / "some_file.py"
         assert rules.is_sacred_path(file_in_sacred), \
@@ -464,9 +462,9 @@ class TestProperty8SACREDPathProtection:
         sacred_prefixes = ["nucleus/interfaces/", "nucleus/Z-Microkernel/organs/", ".agent/workflows/"]
         if any(random_path.startswith(prefix) for prefix in sacred_prefixes):
             return
-        
+
         rules = GovernanceRules.get_defaults()
-        
+
         # Most random paths should not be SACRED
         # (This is a weak test but validates the negative case)
         result = rules.is_sacred_path(Path(random_path))
@@ -477,9 +475,9 @@ class TestProperty8SACREDPathProtection:
 class TestProperty9PerformanceBounds:
     """
     # Feature: architecture-governance-immunity-integration, Property 9: Performance bounds
-    
+
     For any validation operation, execution time is within configured limits.
-    
+
     **Validates: Requirements 1.10, 4.8, 14.1-14.6**
     """
 
@@ -489,22 +487,22 @@ class TestProperty9PerformanceBounds:
         """Validation should complete within configured time limits."""
         with tempfile.TemporaryDirectory() as tmpdir:
             root_path = Path(tmpdir)
-            
+
             # Create some test files
             for i in range(min(num_files, 20)):  # Limit to 20 for test speed
                 test_file = root_path / f"test_{i}.py"
                 test_file.write_text("# Test file\n")
-            
+
             validator = ArchitectureValidator(root_path, None)
-            
+
             # Measure validation time
             start_time = time()
             result = validator.validate_all()
             execution_time = time() - start_time
-            
+
             # Assert: execution time is recorded
             assert result.execution_time > 0
-            
+
             # Assert: execution time is reasonable (< 30 seconds for small test)
             assert execution_time < 30.0, \
                 f"Validation took {execution_time}s, expected < 30s"
@@ -514,12 +512,12 @@ class TestProperty9PerformanceBounds:
     def test_performance_limits_are_configured(self, operation):
         """Performance limits should be configured for all operation types."""
         rules = GovernanceRules.get_defaults()
-        
+
         limit = rules.get_performance_limit(operation)
-        
+
         # Assert: limit is positive
         assert limit > 0, f"Performance limit for {operation} should be positive"
-        
+
         # Assert: limit is reasonable (between 1 and 300 seconds)
         assert 1 <= limit <= 300, \
             f"Performance limit {limit} for {operation} is outside reasonable range"
@@ -529,10 +527,10 @@ class TestProperty9PerformanceBounds:
 class TestProperty10ImmunityConsistency:
     """
     # Feature: architecture-governance-immunity-integration, Property 10: Immunity consistency
-    
+
     For any architecture violation, respond_to_threat() produces same response
     as runtime violation of same TL.
-    
+
     **Validates: Requirements 2.7, 17.1-17.7**
     """
 
@@ -547,10 +545,10 @@ class TestProperty10ImmunityConsistency:
         """ViolationMapper should format violations correctly for ImmunityGuard."""
         rules = GovernanceRules.get_defaults()
         mapper = ViolationMapper(rules)
-        
+
         # Format violation for immunity
         agent_id, event, args, tl = mapper.format_for_immunity(violation)
-        
+
         # Assert: correct format
         assert agent_id == "ARCHITECTURE_VALIDATOR"
         assert event == violation.violation_type
@@ -564,15 +562,15 @@ class TestProperty10ImmunityConsistency:
     def test_automated_response_consistency_across_threat_levels(self, threat_level):
         """Automated responses should be consistent for same threat level."""
         rules = GovernanceRules.get_defaults()
-        
+
         # Get response config multiple times
         response1 = rules.get_automated_response(threat_level)
         response2 = rules.get_automated_response(threat_level)
-        
+
         # Assert: consistent
         assert response1 == response2, \
             f"Inconsistent automated response for TL{threat_level}"
-        
+
         # Assert: response has required fields
         assert 'action' in response1, "Response should have 'action' field"
         assert isinstance(response1['action'], str), "Action should be a string"

@@ -170,4 +170,4 @@ docs/
 
 **Audience**: All contributors
 **Maintainer**: Architecture team
-**Governing standard**: `nucleus/Z-Core/L2-Law/rules/R0-ACT-SYS-ST01-03_document_standard.md`
+**Governing standard**: `nucleus/Z-Core/L2-Law/rules/R0-ACT-SYS-ST01-01_architecture_standard.md`

@@ -4,7 +4,7 @@ Type: Organ
 Status: ACTIVE
 Version: 2.0.0
 Owner: '@Architect'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-16_archetype_library_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-16_archetype_library_axiom.md
 Layer: L3
 Constraint: "[!!] ARCHETYPE_EXTRACTION_AUTHENTIC"
 Summary: 'ArchetypeExtractor — distils reusable Z-Spore gene archetypes from

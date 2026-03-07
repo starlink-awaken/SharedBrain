@@ -25,6 +25,7 @@ Summary: 'Atomic EU energy accounting — deduction, credit, emergency loans, an
 import logging
 import os
 import sqlite3
+
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)

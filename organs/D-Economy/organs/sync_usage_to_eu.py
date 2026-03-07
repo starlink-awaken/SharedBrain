@@ -3,9 +3,10 @@ import logging
 import os
 import subprocess
 import time
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from base_membrane import BaseMembrane
+
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -22,7 +23,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: D-Economy/rules/metabolic_law_v1.md
+Authority: organs/D-Economy/rules/metabolic_law_v1.md
 Layer: L3
 Constraint: "[!!] EU_USAGE_SYNC_ACTIVE"
 ---

@@ -60,7 +60,6 @@ sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
 
 from semantic_orchestrator import SemanticOrchestrator, TaskEnvelope  # noqa: E402
 
-
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
 def _make_envelope(
@@ -174,7 +173,7 @@ class TestBuildDependencyGraph(unittest.TestCase):
         e1 = _make_envelope("T-200", description="Build the API endpoint")
         e2 = _make_envelope(
             "T-201",
-            description=f"Deploy service requires T-200",
+            description="Deploy service requires T-200",
         )
 
         graph = self.orch.build_dependency_graph([e1, e2])

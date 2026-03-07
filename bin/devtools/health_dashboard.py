@@ -9,7 +9,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for health_dashboard.py'
 Tags:
 - auto-metadata
-Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
 # =============================================================================
@@ -27,6 +27,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 # ---------------------------------------------------------------------------
 import argparse as _argparse
 import sys as _sys
+
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 if "--help" in _sys.argv or "-h" in _sys.argv:

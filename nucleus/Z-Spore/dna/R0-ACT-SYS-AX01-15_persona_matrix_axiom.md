@@ -2,7 +2,7 @@
 Type: Axiom
 Owner: @System
 Status: ACTIVE
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 Protection: SACRED
 Class: Gene
 Version: 1.0.0

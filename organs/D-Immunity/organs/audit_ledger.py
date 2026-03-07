@@ -33,7 +33,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: D-Immunity/rules/system_integrity.md
+Authority: organs/D-Immunity/rules/system_integrity.md
 Layer: L3
 Constraint: "[!!] TAMPER_EVIDENT_AUDIT"
 Summary: '利维坦审计账本 (重构版)：使用 SHA-256 链式哈希记录全系统动作，确保审计痕迹不可篡改。'

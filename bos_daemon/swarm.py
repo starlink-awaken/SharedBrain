@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -30,7 +31,6 @@ that lack the full nucleus/organs tree.
 """
 
 import logging
-import os
 import sys
 import threading
 import time

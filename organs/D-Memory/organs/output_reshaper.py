@@ -27,7 +27,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Builder'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 Layer: L3
 Constraint: "[!!] TOKEN_AWARE_OUTPUT_RESHAPING_WITH_LLM_FALLBACK"
 Summary: "输出重塑器 - 智能压缩和截断长输出，优化token使用"

@@ -4,7 +4,7 @@ Type: Core Component
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 Layer: L0
 Constraint: "[!!] SYSTEM_HEALTH_MONITORING_AND_ALERTING"
 Summary: 'HealthMonitor — The health monitoring system of the microkernel'

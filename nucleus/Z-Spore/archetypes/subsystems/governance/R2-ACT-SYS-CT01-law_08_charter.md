@@ -2,7 +2,7 @@
 Status: ACTIVE
 Version: 1.0
 Owner: '@Worker-Sec'
-Authority: Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
+Authority: nucleus/Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-int_01_vision_statement.md
 Updated: '2026-03-01'
 Human-Centric: 系统为用户服务，而非用户为系统打工。
 Proposal: 用户提出议题。

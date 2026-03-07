@@ -22,7 +22,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Engineer'
-Authority: D-Economy/rules/metabolic_law_v1.md
+Authority: organs/D-Economy/rules/metabolic_law_v1.md
 Layer: L3
 Constraint: "[!!] THREE_LAYER_QUALITY_PYRAMID"
 Summary: 'Quality Judge — Three-layer pyramid: ImmunityGuard syntax audit (0 EU),

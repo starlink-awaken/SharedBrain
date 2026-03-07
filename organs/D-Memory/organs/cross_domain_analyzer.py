@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from base_membrane import BaseMembrane
+
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # =============================================================================
@@ -34,7 +35,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Architect'
-Authority: Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 Layer: Z-Microkernel
 Constraint: "[!!] CROSS_DOMAIN_CORRELATION"
 Summary: '跨域关联分析器 - 分析和关联不同域之间的信息'
