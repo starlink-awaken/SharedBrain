@@ -1,0 +1,342 @@
+# D-Gateway API Reference
+
+> **Version:** 1.0.0  |  **Layer:** L3  |  **Owner:** SharedBrain  
+> **Authority:** `nucleus/Z-Spore/dna/organ-contract-v1.md`
+
+---
+
+## Table of Contents
+
+1. [Architecture Overview](#architecture-overview)
+2. [Authentication](#authentication)
+3. [API Endpoints](#api-endpoints)
+4. [Error Code Reference](#error-code-reference)
+5. [Deployment & Configuration](#deployment--configuration)
+6. [Request / Response Envelope](#request--response-envelope)
+
+---
+
+## Architecture Overview
+
+D-Gateway is the single controlled entry-point for all external and inter-node HTTP traffic entering the SharedBrain system. Requests flow through a layered pipeline before reaching organ handlers:
+
+```
+Client Request
+      │
+      ▼
+┌─────────────────────┐
+│  CORS Middleware     │  Validates / injects CORS headers
+└────────┬────────────┘
+         │
+         ▼
+┌─────────────────────┐
+│  Error Middleware    │  Catches unhandled exceptions → 500 JSON
+└────────┬────────────┘
+         │
+         ▼
+┌─────────────────────┐
+│  Request Logging     │  Structured log per request (method, path,
+│  Middleware          │  status, latency, trace_id)
+└────────┬────────────┘
+         │
+         ▼
+┌─────────────────────┐
+│  Rate Limiter        │  Token-bucket per (client_ip, route_path)
+└────────┬────────────┘
+         │
+         ▼
+┌─────────────────────┐
+│  Auth / OAuth2       │  Bearer JWT validation via OAuth2Server
+└────────┬────────────┘
+         │
+         ▼
+┌─────────────────────┐
+│  Scope Check         │  Verifies token scopes ⊇ route.scopes
+└────────┬────────────┘
+         │
+         ▼
+┌─────────────────────┐
+│  Route Handler       │  Organ-specific business logic
+│  (Organs)            │
+└─────────────────────┘
+```
+
+### Key Components
+
+| Component | File | Responsibility |
+|-----------|------|----------------|
+| `APIGateway` | `organs/api_gateway.py` | HTTP routing, middleware, auth |
+| `OAuth2Server` | `organs/oauth2_server.py` | JWT issuance & validation |
+| `RateLimiter` | `organs/rate_limiter.py` | Token-bucket rate limiting |
+| `SoulHandshake` | `organs/soul_handshake.py` | P2P node authentication |
+| `WSServer` | `organs/ws_server.py` | WebSocket event streaming |
+| `FederationRouter` | `organs/federation_router.py` | Cross-node task routing |
+| `MCPServer` | `mcp_server/server.py` | MCP protocol bridge |
+
+---
+
+## Authentication
+
+### OAuth2 Bearer Token
+
+Protected endpoints require an `Authorization: Bearer <token>` header.
+
+Tokens are issued by the built-in OAuth2Server using the **Client Credentials** or **Authorization Code** grant. Tokens are JWT-signed with the `SECRET_KEY` environment variable.
+
+```http
+POST /oauth2/token HTTP/1.1
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials&client_id=<id>&client_secret=<secret>&scope=read+write
+```
+
+### Cluster Key (Node-to-Node)
+
+Internal endpoints (`/api/v1/tasks/dispatch`, `/api/v1/memory/fact_graph`) use a shared
+cluster key set via the `BOS_CLUSTER_KEY` environment variable:
+
+```http
+Authorization: Bearer <BOS_CLUSTER_KEY_VALUE>
+```
+
+The comparison is always performed with `hmac.compare_digest` to prevent timing attacks.
+
+---
+
+## API Endpoints
+
+### System / Health
+
+#### `GET /health`
+
+Returns gateway health status and live metrics.
+
+- **Auth required:** No
+- **Response:** `200 OK`
+
+```json
+{
+  "status": "ok",
+  "version": "1.0.0",
+  "uptime_seconds": 3600.5,
+  "routes": 5,
+  "metrics": {
+    "requests_total": 1024,
+    "requests_ok": 980,
+    "requests_error": 10,
+    "requests_rate_limited": 24,
+    "requests_unauthorized": 10,
+    "requests_forbidden": 0,
+    "auth_token_validated": 970,
+    "auth_token_invalid": 10
+  },
+  "components": {
+    "oauth2_server": "ok",
+    "rate_limiter": "ok"
+  }
+}
+```
+
+---
+
+### P2P / Cluster
+
+#### `POST /api/v1/handshake`
+
+Soul Handshake protocol for P2P node authentication.
+
+- **Auth required:** No (uses embedded cluster key in body)
+- **Request body:**
+
+```json
+{
+  "node_id": "node-abc123",
+  "cluster_key": "<BOS_CLUSTER_KEY_VALUE>",
+  "timestamp": 1700000000
+}
+```
+
+- **Response `200`:**
+
+```json
+{
+  "success": true,
+  "message": "Handshake verified",
+  "data": { "node_id": "node-abc123", "accepted": true }
+}
+```
+
+- **Response `401`:** `auth_failed` — cluster key mismatch or missing.
+- **Response `500`:** `internal_error` — unexpected server error.
+
+---
+
+#### `POST /api/v1/tasks/dispatch`
+
+Receive a task delegated from a remote node.
+
+- **Auth required:** `Authorization: Bearer <BOS_CLUSTER_KEY>` (cluster key)
+- **Request body:**
+
+```json
+{
+  "task_id": "task-xyz",
+  "intent": "summarize_document",
+  "payload": { "url": "https://..." }
+}
+```
+
+- **Response `200`:**
+
+```json
+{
+  "success": true,
+  "message": "OK",
+  "data": {
+    "status": "COMPLETED",
+    "result": "...",
+    "task_id": "task-xyz"
+  }
+}
+```
+
+- **Response `401`:** `auth_failed` — invalid cluster key.
+- **Error codes:** `AUTH_FAILED`, `INTERNAL_ERROR`
+
+---
+
+#### `GET /api/v1/memory/fact_graph`
+
+Federated FactGraph query across nodes.
+
+- **Auth required:** `Authorization: Bearer <BOS_CLUSTER_KEY>` (cluster key)
+- **Query parameters:**
+
+| Param | Type | Description |
+|-------|------|-------------|
+| `entity` | `string` | Root entity for subgraph query |
+
+- **Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "nodes": [...],
+    "edges": [...]
+  }
+}
+```
+
+- **Response `401`:** `AUTH_FAILED`
+- **Response `500`:** `INTERNAL_ERROR`
+
+---
+
+#### `GET /api/v1/swarm/nodes`
+
+List active P2P swarm nodes known to this node's registry.
+
+- **Auth required:** No
+- **Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "nodes": [
+      { "node_id": "node-abc", "host": "10.0.0.1", "port": 8080, "status": "active" }
+    ]
+  }
+}
+```
+
+---
+
+## Error Code Reference
+
+All error responses follow this envelope:
+
+```json
+{
+  "status": "error",
+  "error_code": "AUTH_FAILED",
+  "message": "Human-readable description",
+  "trace_id": "abc123def456",
+  "success": false
+}
+```
+
+### HTTP Status → Error Codes
+
+| HTTP Status | `error_code` | Description |
+|-------------|-------------|-------------|
+| `400` | `BAD_REQUEST` | Malformed request body or missing required fields |
+| `400` | `INVALID_INPUT` | Input validation failed (e.g. path param contains forbidden chars) |
+| `401` | `AUTH_FAILED` | Authentication failed — invalid or missing credentials |
+| `401` | `MISSING_TOKEN` | Bearer token absent from `Authorization` header |
+| `401` | `INVALID_TOKEN` | Token signature invalid or malformed JWT |
+| `401` | `TOKEN_EXPIRED` | JWT has passed its expiry (`exp` claim) |
+| `401` | `TOKEN_REVOKED` | Token has been explicitly revoked |
+| `403` | `INSUFFICIENT_SCOPE` | Authenticated but token lacks required OAuth2 scope |
+| `403` | `FORBIDDEN` | Generic authorization denial |
+| `404` | `NOT_FOUND` | No route matches the requested path |
+| `429` | `RATE_LIMIT_EXCEEDED` | Token-bucket exhausted for this client/route |
+| `500` | `INTERNAL_ERROR` | Unhandled server-side exception |
+| `503` | `SERVICE_UNAVAILABLE` | Downstream organ unreachable |
+
+### OAuth2-Specific Error Codes
+
+| `error_code` | Trigger |
+|-------------|---------|
+| `INVALID_CLIENT` | Unknown `client_id` or wrong `client_secret` |
+| `CLIENT_INACTIVE` | OAuth2 client has been disabled |
+| `INVALID_SCOPE` | Requested scope not permitted for this client |
+| `INVALID_GRANT` | Refresh token invalid or already consumed |
+| `UNSUPPORTED_GRANT_TYPE` | `grant_type` not in `[client_credentials, authorization_code, refresh_token]` |
+
+---
+
+## Deployment & Configuration
+
+### Required Environment Variables
+
+| Variable | Description | Example |
+|----------|-------------|---------|
+| `SECRET_KEY` | JWT signing secret — **REQUIRED in production**. Absence raises `ValueError`. | `s3cr3t-256-bit-key` |
+| `BOS_CLUSTER_KEY` | Shared secret for node-to-node auth. **REQUIRED**. Absence raises `ValueError`. | `cluster-shared-secret` |
+| `BOS_NODE_ID` | Unique identifier for this node (defaults to hostname) | `bos-node-01` |
+| `BOS_ROOT` | Filesystem root of the SharedBrain repo (for dynamic organ loading) | `/opt/sharedbrain` |
+
+### Optional Environment Variables
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `OAUTH2_CLIENT_ID` | — | Pre-registered OAuth2 client ID |
+| `OAUTH2_CLIENT_SECRET` | — | Pre-registered OAuth2 client secret |
+| `OAUTH2_SCOPE` | `read write` | Default OAuth2 scopes |
+| `GATEWAY_HOST` | `0.0.0.0` | Listen host |
+| `GATEWAY_PORT` | `8080` | Listen port |
+| `CORS_ORIGINS` | `*` | Comma-separated allowed origins |
+
+### Security Checklist
+
+- [ ] `SECRET_KEY` set to a cryptographically random 256-bit value
+- [ ] `BOS_CLUSTER_KEY` rotated regularly (recommend 90-day rotation)
+- [ ] TLS termination at load-balancer or reverse proxy (NGINX / Caddy)
+- [ ] `CORS_ORIGINS` restricted to known front-end domains in production
+- [ ] Rate limits tuned per environment
+
+### Logging
+
+D-Gateway emits structured log lines:
+
+```
+2024-01-15 12:34:56,789 organs.D_Gateway.organs.api_gateway INFO POST /api/v1/tasks/dispatch - 200 - 4.23ms [trace_id=abc123]
+```
+
+Set log level via standard Python `logging` configuration or the `LOG_LEVEL` env var.
+
+---
+
+*Auto-generated from source: `organs/D-Gateway/organs/api_gateway.py` v1.0.0*

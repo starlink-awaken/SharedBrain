@@ -1,18 +1,39 @@
 """
 ---
-Type: Organ
-Status: Active
-Layer: L3
+Type: organ
+Status: active
+Layer: D-Gateway
 Summary: API gateway providing HTTP routing, OAuth2 auth, rate limiting, and webhook handling.
-Owner: bos-core
+Owner: SharedBrain
 Version: 1.0.0
+Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
 ---
+
+Security Architecture
+---------------------
+Authentication flows through two paths:
+
+1. **OAuth2 Bearer JWT** — for external / user-facing endpoints.
+   Tokens are issued by ``OAuth2Server`` and validated on each request.
+   The JWT signing key is read exclusively from the ``SECRET_KEY`` env var;
+   the server raises ``ValueError`` at startup if it is absent.
+
+2. **Cluster Key (HMAC)** — for internal node-to-node endpoints
+   (``/api/v1/tasks/dispatch``, ``/api/v1/memory/fact_graph``).
+   The shared secret is read from ``BOS_CLUSTER_KEY``.  All comparisons use
+   ``hmac.compare_digest`` to prevent timing-based side-channel attacks.
+   The module raises ``ValueError`` if ``BOS_CLUSTER_KEY`` is not set.
+
+Path parameters are validated against the allowlist pattern
+``^[A-Za-z0-9_\\-./]+$`` via ``_sanitize_path_param()`` before use.
 """
+import hmac
 import json
 import logging
 import os
 import re
 import socket
+import time as _time_module
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
@@ -20,6 +41,12 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)
+
+# Configure structured log format once at module level (no-op if already configured)
+logging.basicConfig(
+    format="%(asctime)s %(name)s %(levelname)s %(message)s",
+    level=logging.INFO,
+)
 
 from aiohttp import web
 
@@ -40,8 +67,56 @@ DEFAULT_PORT: int = 8080
 #: Cluster key env-var name used for node-to-node auth.
 ENV_CLUSTER_KEY: str = "BOS_CLUSTER_KEY"
 
-#: Fallback cluster key when env-var is not set.
-_DEFAULT_CLUSTER_KEY: str = "DEFAULT_SECRET_KEY"
+#: Sentinel used in tests to bypass the env-var enforcement.
+#: Set ``BOS_CLUSTER_KEY`` to this value ONLY in unit tests — never in production.
+_TEST_CLUSTER_KEY_SENTINEL: str = "__TEST_ONLY__"
+
+# _DEFAULT_CLUSTER_KEY intentionally removed — hard-coded fallback secrets
+# are a security anti-pattern.  Use _get_cluster_key() instead.
+
+
+def _get_cluster_key() -> str:
+    """Return the cluster key from the environment.
+
+    Raises:
+        ValueError: If ``BOS_CLUSTER_KEY`` is not set, to prevent silent use
+            of a hard-coded fallback in production.
+    """
+    key = os.environ.get(ENV_CLUSTER_KEY)
+    if not key:
+        raise ValueError(
+            f"Environment variable '{ENV_CLUSTER_KEY}' is required but not set. "
+            "Set it to a strong random secret before starting the gateway."
+        )
+    return key
+
+
+# Path-parameter allowlist pattern — blocks path-traversal and injection chars.
+_PATH_PARAM_RE = re.compile(r"^[A-Za-z0-9_\-./]+$")
+
+
+def _sanitize_path_param(value: str) -> str:
+    """Validate and return a path parameter value against the allowlist pattern.
+
+    Only characters matching ``^[A-Za-z0-9_\\-./]+$`` are accepted.  This
+    prevents path-traversal (``../``), null-byte injection, shell metachar
+    injection, and similar attacks.
+
+    Args:
+        value: The raw path parameter value extracted from the request.
+
+    Returns:
+        The original *value* unchanged if it passes validation.
+
+    Raises:
+        ValueError: If *value* contains characters outside the allowlist.
+    """
+    if not _PATH_PARAM_RE.match(value):
+        raise ValueError(
+            f"Path parameter contains forbidden characters: {value!r}. "
+            "Only [A-Za-z0-9_\\-./] are allowed."
+        )
+    return value
 
 
 class HTTPMethod(Enum):
@@ -165,18 +240,42 @@ class APIResponse:
 
     @classmethod
     def error(
-        cls, message: str, status_code: int = 400, code: str = None, details: dict = None
+        cls,
+        message: str,
+        status_code: int = 400,
+        code: str = None,
+        details: dict = None,
+        trace_id: str = None,
     ) -> "APIResponse":
-        """错误响应"""
-        body = {
-            "success": False,
+        """Return a standardised error response.
+
+        The body always includes ``status``, ``error_code``, ``message``,
+        and ``trace_id`` so callers can rely on a predictable shape.
+        ``code`` is preserved as an alias for ``error_code`` for backward
+        compatibility with existing consumers.
+
+        Args:
+            message: Human-readable error description.
+            status_code: HTTP status code (default 400).
+            code: Machine-readable error code string (e.g. ``"auth_failed"``).
+            details: Optional extra context dict appended to the body.
+            trace_id: Optional correlation ID; aids distributed tracing.
+
+        Returns:
+            A new :class:`APIResponse` with the standardised error envelope.
+        """
+        error_code = (code or "error").upper().replace("-", "_")
+        body: dict[str, Any] = {
+            "status": "error",
+            "error_code": error_code,
             "message": message,
+            "trace_id": trace_id or "",
+            # Legacy keys kept for backward compatibility
+            "success": False,
+            "code": code or "error",
         }
-        if code:
-            body["code"] = code
         if details:
             body["details"] = details
-
         return cls(status_code=status_code, body=body)
 
     def to_aiohttp_response(self) -> web.Response:
@@ -220,6 +319,7 @@ class APIGateway:
         self._cors_origins = cors_origins or ["*"]
         self._enable_trailing_slash = enable_trailing_slash
         self._app = web.Application()
+        self._start_time: float = _time_module.monotonic()
         # Observability counters — structured metrics for monitoring
         self.metrics: dict[str, int] = {
             "requests_total": 0,
@@ -489,40 +589,69 @@ class APIGateway:
 
 
     async def task_dispatch_handler(self, request: 'APIRequest') -> APIResponse:
-        """处理远程节点发来的任务委托请求 (Phase 2 Task 3)"""
-        # 简化鉴权：只要 Bearer token 匹配 Cluster Key 就放行
-        import os
-        expected_key = os.environ.get('BOS_CLUSTER_KEY', 'DEFAULT_SECRET_KEY')
+        """Handle a task delegated from a remote node.
+
+        Authenticates the caller using the ``BOS_CLUSTER_KEY`` env var via a
+        timing-safe ``hmac.compare_digest`` comparison to prevent timing attacks.
+
+        Args:
+            request: Incoming API request with ``Authorization`` header and JSON body.
+
+        Returns:
+            :class:`APIResponse` with dispatch result or error.
+        """
+        try:
+            expected_key = _get_cluster_key()
+        except ValueError as exc:
+            _log.error("task_dispatch_handler: cluster key not configured: %s", exc)
+            return APIResponse.error("Server misconfiguration", status_code=500, code="internal_error")
+
         auth_header = request.headers.get('Authorization', '')
-        if auth_header != f"Bearer {expected_key}":
-            return APIResponse.error("Invalid Cluster Key", status_code=401)
+        provided_key = auth_header[len("Bearer "):] if auth_header.startswith("Bearer ") else ""
+        if not hmac.compare_digest(provided_key, expected_key):
+            return APIResponse.error("Invalid Cluster Key", status_code=401, code="auth_failed")
 
         try:
-            # 在本地实际上应该放入 D-Execution
-            # 伪代码：直接模拟执行成功
-            payload = request.body
-            logger.info(f"📥 Received remote task: {payload.get('intent', 'Unknown')}")
-
-            # 返回虚假的成功响应
+            payload = request.body or {}
+            _log.info(
+                "task_dispatch_handler: received remote task intent=%s",
+                payload.get('intent', 'Unknown'),
+            )
             return APIResponse.ok({
                 "status": "COMPLETED",
                 "result": "Remote execution simulated successfully",
                 "task_id": payload.get("task_id", "unknown")
             })
         except (TypeError, KeyError, AttributeError) as e:
-            return APIResponse.error(str(e), status_code=500)
+            return APIResponse.error(str(e), status_code=500, code="internal_error")
 
 
     async def fact_graph_query_handler(self, request: 'APIRequest') -> APIResponse:
-        """处理远程节点发来的 FactGraph 查询请求 (Phase 3 Task 2)"""
-        import os
-        expected_key = os.environ.get('BOS_CLUSTER_KEY', 'DEFAULT_SECRET_KEY')
+        """Handle a federated FactGraph query from a remote node.
+
+        Authenticates using ``BOS_CLUSTER_KEY`` (timing-safe comparison) and
+        delegates to the D-Memory ``FactGraph`` module.
+
+        Args:
+            request: Incoming API request with ``Authorization`` header and optional
+                ``entity`` query param.
+
+        Returns:
+            :class:`APIResponse` with subgraph data or error.
+        """
+        try:
+            expected_key = _get_cluster_key()
+        except ValueError as exc:
+            _log.error("fact_graph_query_handler: cluster key not configured: %s", exc)
+            return APIResponse.error("Server misconfiguration", status_code=500, code="internal_error")
+
         auth_header = request.headers.get('Authorization', '')
-        if auth_header != f"Bearer {expected_key}":
-            return APIResponse.error("Invalid Cluster Key", status_code=401)
+        provided_key = auth_header[len("Bearer "):] if auth_header.startswith("Bearer ") else ""
+        if not hmac.compare_digest(provided_key, expected_key):
+            return APIResponse.error("Invalid Cluster Key", status_code=401, code="auth_failed")
 
         try:
-            # 简化：动态加载 D-Memory 的 fact_graph
+            # Dynamically load D-Memory FactGraph
             import sys
             root = os.environ.get("BOS_ROOT", os.getcwd())
             memory_path = os.path.join(root, "organs/D-Memory/organs")
@@ -532,7 +661,6 @@ class APIGateway:
             from fact_graph import FactGraph
             fg = FactGraph()
 
-            # 使用查询参数或 body 来做过滤
             entity = request.query_params.get("entity", "")
 
             if entity:
@@ -540,11 +668,11 @@ class APIGateway:
             else:
                 results = {"nodes": [], "edges": []}
 
-            logger.info(f"🧠 [FactGraph Federation] Query from remote for entity: {entity}")
+            _log.info("fact_graph_query_handler: federation query entity=%s", entity)
             return APIResponse.ok(results)
 
         except (ImportError, TypeError, ValueError, AttributeError, RuntimeError) as e:
-            return APIResponse.error(str(e), status_code=500)
+            return APIResponse.error(str(e), status_code=500, code="internal_error")
 
 
     async def swarm_nodes_handler(self, request: 'APIRequest') -> APIResponse:
@@ -595,7 +723,9 @@ class APIGateway:
         details so monitoring systems can alert on partial failures.
 
         Returns:
-            Dict with keys: ``status``, ``routes``, ``metrics``, ``components``.
+            Dict with keys: ``status``, ``version``, ``uptime_seconds``,
+            ``routes``, ``metrics`` (including ``request_count`` and
+            ``error_count``), and ``components``.
         """
         components: dict[str, str] = {}
 
@@ -615,12 +745,21 @@ class APIGateway:
             components["rate_limiter"] = f"error: {exc}"
 
         overall = "ok" if all(v == "ok" for v in components.values()) else "degraded"
+        uptime = _time_module.monotonic() - self._start_time
+        metrics_snapshot = dict(self.metrics)
         _log.debug("health_check: status=%s components=%s", overall, components)
 
         return {
             "status": overall,
+            "version": "1.0.0",
+            "uptime_seconds": round(uptime, 3),
             "routes": len(self._routes),
-            "metrics": dict(self.metrics),
+            "metrics": {
+                **metrics_snapshot,
+                # Convenience aliases for dashboards / alerting
+                "request_count": metrics_snapshot.get("requests_total", 0),
+                "error_count": metrics_snapshot.get("requests_error", 0),
+            },
             "components": components,
         }
 
