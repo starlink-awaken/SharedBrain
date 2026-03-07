@@ -26,8 +26,7 @@ import pytest
 # ---------------------------------------------------------------------------
 # ResultSummarizer
 # ---------------------------------------------------------------------------
-
-from organs.D_Execution.organs.result_summarizer import ResultSummarizer, SummaryReport
+from organs.D_Execution.organs.result_summarizer import ResultSummarizer
 
 
 class TestResultSummarizer:
@@ -131,7 +130,7 @@ class TestResultSummarizer:
 # IntentCache
 # ---------------------------------------------------------------------------
 
-from nucleus.interfaces.intent_cache import CacheEntry, IntentCache
+from nucleus.interfaces.intent_cache import IntentCache
 
 
 class TestIntentCache:
@@ -429,7 +428,6 @@ class TestOODAAuditLog:
 # EnergyLedger LLM cost tracking
 # ---------------------------------------------------------------------------
 
-from unittest.mock import MagicMock, patch
 
 
 class TestEnergyLedgerLLMCost:

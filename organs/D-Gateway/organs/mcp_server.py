@@ -49,6 +49,18 @@ import urllib.request
 _log = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
+# Optional psutil — degrade gracefully
+# ---------------------------------------------------------------------------
+
+try:
+    import psutil as _psutil  # noqa: F401
+
+    _HAS_PSUTIL = True
+except ImportError:
+    _psutil = None  # type: ignore[assignment]
+    _HAS_PSUTIL = False
+
+# ---------------------------------------------------------------------------
 # Lazy import for ResultBus / TaskResult — avoid circular imports
 # ---------------------------------------------------------------------------
 try:
@@ -153,6 +165,10 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
             "post_result": self._tool_post_result,
             "get_task_info": self._tool_get_task_info,
             "broadcast_event": self._tool_broadcast_event,
+            # ADR-015: monitoring tools
+            "get_swarm_health": self._tool_get_swarm_health,
+            "get_system_resources": self._tool_get_system_resources,
+            "get_metrics_snapshot": self._tool_get_metrics_snapshot,
         }
 
         handler = dispatcher.get(method)
