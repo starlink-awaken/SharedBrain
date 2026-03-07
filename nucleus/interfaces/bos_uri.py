@@ -3,9 +3,9 @@
 Type: interface
 Status: active
 Layer: nucleus/interfaces
-Summary: BOS URI model and parser for the bos://domain/resource/action scheme
+Summary: BOS URI model and parser — supports bos://[node-id/]domain/resource/action scheme
 Owner: SharedBrain
-Version: 1.0.0
+Version: 2.0.0
 Authority: nucleus/Z-Microkernel/AGENTS.md
 ---
 """
@@ -20,12 +20,102 @@ Authority: nucleus/Z-Microkernel/AGENTS.md
 
 
 # bos_uri.py
+from __future__ import annotations
+
 import logging
 import uuid
+from dataclasses import dataclass, field
 
 from pydantic import BaseModel, Field
 
 _log = logging.getLogger(__name__)
+
+
+# ---------------------------------------------------------------------------
+# J1: Extended BOS-URI with optional node-id for cross-node routing
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class ParsedBOSURI:
+    """Parsed representation of bos://[node-id/]domain/resource[/action][?params]."""
+
+    node_id: str | None  # None = local routing
+    domain: str  # e.g. "execution"
+    resource: str  # e.g. "tasks"
+    action: str  # e.g. "submit" (defaults to "default")
+    params: dict[str, str] = field(default_factory=dict)
+    raw: str = ""
+
+
+def parse_bos_uri(uri: str) -> ParsedBOSURI:
+    """Parse bos://[node-id/]domain/resource[/action][?params].
+
+    Node-id detection: if the first path segment does NOT contain a dot or
+    colon (i.e. looks like a domain name / IP that would need a separator),
+    it is ambiguous. We identify a node-id segment when the URI contains ≥ 4
+    path segments (node_id/domain/resource/action) OR when the first segment
+    is explicitly a UUID / node identifier (contains hyphens of UUID form).
+    For simplicity the heuristic is: 4+ segments → first is node_id; 3
+    segments → domain/resource/action; 2 segments → domain/resource.
+
+    Parameters
+    ----------
+    uri:
+        The raw BOS URI string.
+
+    Returns
+    -------
+    ParsedBOSURI
+        Parsed components. ``node_id`` is ``None`` for local URIs.
+    """
+    if not uri.startswith("bos://"):
+        raise ValueError(f"Invalid BOS URI scheme — expected bos://, got: {uri!r}")
+
+    raw = uri
+    path_part = uri[len("bos://"):]
+
+    # Split off query string
+    params: dict[str, str] = {}
+    if "?" in path_part:
+        path_part, query_part = path_part.split("?", 1)
+        for pair in query_part.split("&"):
+            if "=" in pair:
+                k, v = pair.split("=", 1)
+                params[k.strip()] = v.strip()
+
+    segments = [s for s in path_part.strip("/").split("/") if s]
+
+    if len(segments) < 2:  # noqa: PLR2004
+        raise ValueError(
+            f"BOS URI requires at least domain/resource — got: {uri!r}"
+        )
+
+    # Detect node-id: 4+ segments ⟹ node_id present; also detect UUID-style
+    # first segment (contains 2+ hyphens).
+    def _looks_like_node_id(segment: str) -> bool:
+        return segment.count("-") >= 2 or segment.startswith("node-")  # noqa: PLR2004
+
+    node_id: str | None = None
+    if len(segments) >= 4:  # noqa: PLR2004
+        node_id = segments[0]
+        segments = segments[1:]
+    elif len(segments) == 3 and _looks_like_node_id(segments[0]):  # noqa: PLR2004
+        node_id = segments[0]
+        segments = segments[1:]
+
+    domain = segments[0]
+    resource = segments[1] if len(segments) > 1 else ""
+    action = segments[2] if len(segments) > 2 else "default"  # noqa: PLR2004
+
+    return ParsedBOSURI(
+        node_id=node_id,
+        domain=domain,
+        resource=resource,
+        action=action,
+        params=params,
+        raw=raw,
+    )
 
 class BOSUri(BaseModel):
     """

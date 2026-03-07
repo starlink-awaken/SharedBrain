@@ -2,11 +2,11 @@
 ---
 Type: Infrastructure
 Status: ACTIVE
-Version: 1.0.0
+Version: 2.0.0
 Owner: '@Copilot'
 Authority: AGENTS.md
 Layer: L3
-Summary: 'FederationRouter — HTTP-based cross-node message routing with circuit-breaker.'
+Summary: 'FederationRouter — HTTP-based cross-node message routing with circuit-breaker and BOS-URI routing decisions.'
 ---
 """
 # =============================================================================
@@ -90,7 +90,24 @@ class _RequestTrace:
         )
         return elapsed_ms
 
-__all__ = ["FederationRouter", "NodeRecord", "_RequestTrace", "_metrics"]
+__all__ = [
+    "FederationRouter",
+    "NodeRecord",
+    "RemoteNode",
+    "RoutingDecision",
+    "_RequestTrace",
+    "_metrics",
+]
+
+# ---------------------------------------------------------------------------
+# J1: try-import ParsedBOSURI — optional cross-node URI support
+# ---------------------------------------------------------------------------
+
+try:
+    from nucleus.interfaces.bos_uri import ParsedBOSURI, parse_bos_uri as _parse_bos_uri  # noqa: F401
+except ImportError:  # pragma: no cover
+    ParsedBOSURI = None  # type: ignore[misc,assignment]
+    _parse_bos_uri = None  # type: ignore[assignment]
 
 
 @runtime_checkable
@@ -112,6 +129,32 @@ class NodeRecord:
     endpoint: str  # e.g. "http://host:8080"
     capabilities: list[str] = field(default_factory=list)
     registered_at: float = field(default_factory=time.time)
+
+
+# ---------------------------------------------------------------------------
+# J2: RemoteNode + RoutingDecision — BOS-URI routing decision layer
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class RemoteNode:
+    """Lightweight descriptor for a remote federation peer."""
+
+    node_id: str
+    endpoint: str  # e.g. "http://peer-host:8080"
+    online: bool = True
+    capabilities: list[str] = field(default_factory=list)
+    latency_ms: float = 50.0  # estimated round-trip latency
+
+
+@dataclass
+class RoutingDecision:
+    """Result of FederationRouter.route()."""
+
+    local: bool  # True = execute locally
+    target_node: RemoteNode | None  # None when local
+    reason: str  # "local_preferred" | "remote_capable" | "local_fallback"
+    estimated_latency_ms: float
 
 
 # ---------------------------------------------------------------------------
@@ -410,3 +453,133 @@ class FederationRouter:
             raise RuntimeError(f"HTTP {exc.code} from {url}: {body[:200]}") from exc
         except (urllib.error.URLError, OSError) as exc:
             raise RuntimeError(f"HTTP {method} {url} failed: {exc}") from exc
+
+    # ── J2: BOS-URI Routing Decision ─────────────────────────────────────────
+
+    def route(self, uri: Any, synapse_link: Any | None = None) -> "RoutingDecision":
+        """Decide whether to execute *uri* locally or forward to a remote node.
+
+        Parameters
+        ----------
+        uri:
+            A ``ParsedBOSURI`` instance (from ``nucleus.interfaces.bos_uri``).
+        synapse_link:
+            Optional SynapseLink / registry for discovering online remote nodes.
+
+        Returns
+        -------
+        RoutingDecision
+            ``local=True`` when node_id is absent or the target is offline.
+        """
+        # No node_id → local execution always
+        node_id = getattr(uri, "node_id", None)
+        if node_id is None:
+            return RoutingDecision(
+                local=True,
+                target_node=None,
+                reason="local_preferred",
+                estimated_latency_ms=0.0,
+            )
+
+        # Look up the node in our registry
+        node_record = self._nodes.get(node_id)
+        if node_record is None:
+            # Unknown node → fall back to local
+            return RoutingDecision(
+                local=True,
+                target_node=None,
+                reason="local_fallback",
+                estimated_latency_ms=0.0,
+            )
+
+        # Check circuit-breaker state — treat OPEN as "offline"
+        cb = self._breakers.get(node_id)
+        node_online = True
+        if cb is not None:
+            import threading as _threading
+            with cb._lock:
+                if cb.open_until and time.monotonic() < cb.open_until:
+                    node_online = False
+
+        if not node_online:
+            return RoutingDecision(
+                local=True,
+                target_node=None,
+                reason="local_fallback",
+                estimated_latency_ms=0.0,
+            )
+
+        remote_node = RemoteNode(
+            node_id=node_record.node_id,
+            endpoint=node_record.endpoint,
+            online=True,
+            capabilities=node_record.capabilities,
+        )
+        return RoutingDecision(
+            local=False,
+            target_node=remote_node,
+            reason="remote_capable",
+            estimated_latency_ms=remote_node.latency_ms,
+        )
+
+    async def execute_remote(self, node: "RemoteNode", uri: Any, payload: dict) -> dict:
+        """Forward *payload* to a remote node via ``POST /synapse/execute``.
+
+        Retries once on transient failure (timeout=5s per attempt).
+
+        Parameters
+        ----------
+        node:
+            Target ``RemoteNode`` descriptor.
+        uri:
+            ``ParsedBOSURI`` supplying domain/resource/action routing context.
+        payload:
+            Arbitrary dict to forward as JSON body.
+
+        Returns
+        -------
+        dict
+            JSON response from the remote node, or an error dict.
+        """
+        url = f"{node.endpoint.rstrip('/')}/synapse/execute"
+        body: dict = {
+            "domain": getattr(uri, "domain", ""),
+            "resource": getattr(uri, "resource", ""),
+            "action": getattr(uri, "action", "default"),
+            "params": getattr(uri, "params", {}),
+            "payload": payload,
+        }
+
+        for attempt in range(2):  # try once, retry once
+            try:
+                if self._http is not None:
+                    resp = await self._http.post(url, json=body, timeout=5.0)
+                    if hasattr(resp, "json"):
+                        return resp.json()
+                    return resp
+                # urllib fallback
+                import urllib.request
+
+                data = json.dumps(body).encode()
+                req = urllib.request.Request(
+                    url,
+                    data=data,
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                loop = asyncio.get_running_loop()
+                from concurrent.futures import ThreadPoolExecutor
+
+                def _do_post() -> dict:
+                    with urllib.request.urlopen(req, timeout=5) as r:
+                        return json.loads(r.read().decode())
+
+                with ThreadPoolExecutor(max_workers=1) as exe:
+                    return await loop.run_in_executor(exe, _do_post)
+            except (OSError, ConnectionError, asyncio.TimeoutError, RuntimeError) as exc:
+                if attempt == 0:
+                    _log.warning("execute_remote attempt 1 failed for %s: %s — retrying", node.node_id, exc)
+                    continue
+                _log.error("execute_remote both attempts failed for %s: %s", node.node_id, exc)
+                return {"status": "error", "error": str(exc), "node_id": node.node_id}
+        return {"status": "error", "error": "max retries exceeded", "node_id": node.node_id}

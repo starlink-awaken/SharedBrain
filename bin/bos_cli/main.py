@@ -33,6 +33,7 @@ from .api_client import DaemonConnectionError, bos_call, make_request
 
 # Local imports
 from .ask import handle_ask, register_ask_parser
+from .federation import handle_federation_ping, handle_federation_status, register_federation_parser
 from .migrate import handle_migrate, register_migrate_parser
 from .ui import console, create_table, print_error, print_info, print_success, print_warning
 
@@ -1393,6 +1394,9 @@ def main():
     # ask — natural language interface
     register_ask_parser(subparsers)
 
+    # federation — P2P node management
+    register_federation_parser(subparsers)
+
     args = parser.parse_args()
 
     if args.command == "status":
@@ -1433,6 +1437,11 @@ def main():
         handle_migrate(args)
     elif args.command == "ask":
         handle_ask(args)
+    elif args.command == "federation":
+        if args.federation_cmd == "status":
+            handle_federation_status(args)
+        elif args.federation_cmd == "ping":
+            handle_federation_ping(args)
 
 if __name__ == "__main__":
     try:
