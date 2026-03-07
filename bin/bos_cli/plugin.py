@@ -194,6 +194,48 @@ def handle_plugin_info(args) -> None:  # noqa: ANN001
     console.print(f"[bold]Network:[/]      {'yes' if meta.requires_network else 'no'}")
 
 
+def handle_plugin_publish(args) -> None:  # noqa: ANN001
+    """Package plugin directory into a ``.bosplug`` ZIP archive.
+
+    Usage: ``bos plugin publish <plugin_dir> [--out <path>]``
+    """
+    import zipfile
+    from pathlib import Path as _Path
+
+    import yaml  # type: ignore[import-untyped]
+
+    src = _Path(args.plugin_dir).resolve()
+    if not src.exists():
+        print_error(f"Directory not found: {args.plugin_dir}")
+        sys.exit(1)
+
+    manifest_path = src / "plugin.yaml"
+    if not manifest_path.is_file():
+        print_error("plugin.yaml not found in plugin directory")
+        sys.exit(1)
+
+    # Read and validate manifest
+    try:
+        with manifest_path.open() as fh:
+            manifest: dict = yaml.safe_load(fh) or {}
+    except Exception as exc:  # noqa: BLE001
+        print_error(f"Failed to parse plugin.yaml: {exc}")
+        sys.exit(1)
+
+    name: str = manifest.get("name") or src.name
+    version: str = manifest.get("version") or "0.0.1"
+
+    output_path = _Path(args.out) if args.out else _Path(f"{name}-{version}.bosplug")
+
+    with zipfile.ZipFile(output_path, "w", zipfile.ZIP_DEFLATED) as zf:
+        for file in sorted(src.rglob("*")):
+            if file.is_file() and not file.name.startswith("."):
+                zf.write(file, file.relative_to(src))
+
+    size = output_path.stat().st_size
+    print_success(f"Published: {output_path}  ({size} bytes)")
+
+
 # ---------------------------------------------------------------------------
 # Parser registration
 # ---------------------------------------------------------------------------
@@ -249,4 +291,17 @@ def register_plugin_parser(subparsers) -> None:  # noqa: ANN001
         "--tag",
         default=None,
         help="Filter results to plugins with this tag",
+    )
+
+    # publish
+    publish_p = plugin_subparsers.add_parser(
+        "publish",
+        help="Package a plugin directory into a .bosplug ZIP archive",
+    )
+    publish_p.add_argument("plugin_dir", help="Path to plugin directory")
+    publish_p.add_argument(
+        "--out",
+        default=None,
+        metavar="PATH",
+        help="Output .bosplug file path (default: <name>-<version>.bosplug)",
     )

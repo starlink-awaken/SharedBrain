@@ -37,6 +37,7 @@ from .plugin import (
     handle_plugin_info,
     handle_plugin_install,
     handle_plugin_list,
+    handle_plugin_publish,
     handle_plugin_remove,
     handle_plugin_search,
     register_plugin_parser,
@@ -1548,6 +1549,8 @@ def main():
             handle_plugin_info(args)
         elif args.plugin_cmd == "search":
             handle_plugin_search(args)
+        elif args.plugin_cmd == "publish":
+            handle_plugin_publish(args)
     elif args.command == "roles":
         if args.roles_cmd == "list":
             handle_roles_list(args)
