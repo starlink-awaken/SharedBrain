@@ -83,6 +83,20 @@ class BenchmarkResult:
             return 0.0
         return sum(s.intelligence_density for s in self.scenarios) / len(self.scenarios)
 
+    def overall_score(self) -> float:
+        """Mean intelligence_density across all scenario results (alias for overall_density)."""
+        return self.overall_density()
+
+    def summary_dict(self) -> dict:
+        """Return a compact summary dict suitable for context storage."""
+        return {
+            "total_scenarios": len(self.scenarios),
+            "passed": sum(1 for s in self.scenarios if s.success),
+            "failed": sum(1 for s in self.scenarios if not s.success),
+            "overall_score": round(self.overall_score(), 4),
+            "duration_s": round(self.finished_at - self.started_at, 3),
+        }
+
     def summary(self) -> dict:
         return {
             "overall_intelligence_density": round(self.overall_density(), 4),

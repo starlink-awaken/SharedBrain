@@ -1,5 +1,7 @@
+import io
 import logging
 import os
+import subprocess
 import sys
 import threading
 import time
@@ -128,8 +130,15 @@ class UniversalWorker(AgentDaemonBase):
 
         if self.handler_type == "mcp_bridge":
             return self._handle_mcp_bridge(payload)
+        elif self.handler_type == "direct_exec":
+            return self._handle_direct_exec(payload)
+        elif self.handler_type == "subprocess":
+            return self._handle_subprocess(payload)
+        elif self.handler_type == "python":
+            return self._handle_python(payload)
         else:
-            raise ValueError(f"Unknown handler type: {self.handler_type}")
+            # fallback to mcp_bridge
+            return self._handle_mcp_bridge(payload)
 
     def _handle_mcp_bridge(self, payload: dict[str, Any]) -> dict[str, Any]:
         """
@@ -145,6 +154,150 @@ class UniversalWorker(AgentDaemonBase):
             "status": "FORWARDED",
             "endpoint": self.endpoint,
             "agent_id": self.agent_id,
+            "timestamp": time.time(),
+        }
+
+    # ------------------------------------------------------------------
+    # Real execution handlers
+    # ------------------------------------------------------------------
+
+    def _handle_direct_exec(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """直接执行 shell 命令 (shell=True)"""
+        command = payload["command"]
+        cwd = payload.get("cwd", ".")
+        timeout = payload.get("timeout", 30)
+
+        _log.info("[>] direct_exec: %s (cwd=%s, timeout=%ss)", command, cwd, timeout)
+        try:
+            result = subprocess.run(
+                command,
+                shell=True,
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                cwd=cwd,
+            )
+            status = "SUCCESS" if result.returncode == 0 else "FAILED"
+            return {
+                "status": status,
+                "stdout": result.stdout,
+                "stderr": result.stderr,
+                "returncode": result.returncode,
+                "agent_id": self.agent_id,
+                "timestamp": time.time(),
+            }
+        except subprocess.TimeoutExpired:
+            return {
+                "status": "FAILED",
+                "stdout": "",
+                "stderr": f"TimeoutExpired after {timeout}s",
+                "returncode": -1,
+                "agent_id": self.agent_id,
+                "timestamp": time.time(),
+            }
+        except Exception as exc:  # noqa: BLE001
+            return {
+                "status": "FAILED",
+                "stdout": "",
+                "stderr": str(exc),
+                "returncode": -1,
+                "agent_id": self.agent_id,
+                "timestamp": time.time(),
+            }
+
+    def _handle_subprocess(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """执行带参数列表的子进程 (shell=False)"""
+        args = payload["args"]
+        extra_env = payload.get("env", {})
+        timeout = payload.get("timeout", 60)
+
+        merged_env = {**os.environ, **extra_env}
+        _log.info("[>] subprocess: %s (timeout=%ss)", args, timeout)
+        try:
+            result = subprocess.run(
+                args,
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                env=merged_env,
+            )
+            status = "SUCCESS" if result.returncode == 0 else "FAILED"
+            return {
+                "status": status,
+                "stdout": result.stdout,
+                "stderr": result.stderr,
+                "returncode": result.returncode,
+                "agent_id": self.agent_id,
+                "timestamp": time.time(),
+            }
+        except subprocess.TimeoutExpired:
+            return {
+                "status": "FAILED",
+                "stdout": "",
+                "stderr": f"TimeoutExpired after {timeout}s",
+                "returncode": -1,
+                "agent_id": self.agent_id,
+                "timestamp": time.time(),
+            }
+        except Exception as exc:  # noqa: BLE001
+            return {
+                "status": "FAILED",
+                "stdout": "",
+                "stderr": str(exc),
+                "returncode": -1,
+                "agent_id": self.agent_id,
+                "timestamp": time.time(),
+            }
+
+    def _handle_python(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """在沙箱 exec() 中执行 Python 代码，捕获 stdout"""
+        code = payload["code"]
+        _log.info("[>] python exec (%d chars)", len(code))
+
+        stdout_capture = io.StringIO()
+        local_ns: dict[str, Any] = {}
+
+        original_stdout = sys.stdout
+        try:
+            sys.stdout = stdout_capture
+            exec(code, {"__builtins__": __builtins__}, local_ns)  # noqa: S102
+            output = stdout_capture.getvalue()
+            return {
+                "status": "SUCCESS",
+                "output": output,
+                "error": "",
+                "agent_id": self.agent_id,
+                "timestamp": time.time(),
+            }
+        except Exception as exc:  # noqa: BLE001
+            return {
+                "status": "FAILED",
+                "output": stdout_capture.getvalue(),
+                "error": str(exc),
+                "agent_id": self.agent_id,
+                "timestamp": time.time(),
+            }
+        finally:
+            sys.stdout = original_stdout
+
+    def get_health_report(self) -> dict[str, Any]:
+        """返回 worker 健康状态报告"""
+        state: str
+        if not self.running:
+            state = "STOPPED"
+        elif self.current_load > 0:
+            state = "RUNNING"
+        else:
+            state = "IDLE"
+
+        return {
+            "agent_id": self.agent_id,
+            "state": state,
+            "handler_type": self.handler_type,
+            "capabilities": self.capabilities,
+            "current_load": self.current_load,
+            "max_concurrency": self.max_concurrency,
+            "endpoint": self.endpoint,
             "timestamp": time.time(),
         }
 

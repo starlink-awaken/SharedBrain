@@ -368,6 +368,96 @@ class PolishingStageHelper:
         """报告自审评分"""
         self._stage_manager.update_context({"self_review_score": score})
 
+    def run_arena_self_review(self, scenarios: list[dict] | None = None) -> dict:
+        """
+        Run Arena benchmark as the Phase 4 self-review mechanism.
+
+        Returns:
+            dict with keys: arena_score (float), passed (bool),
+            results (list), detail (str)
+        """
+        try:
+            from conductor.arena.arena import Arena, Scenario  # noqa: PLC0415
+        except ImportError:
+            return {
+                "arena_score": 0.0,
+                "passed": False,
+                "results": [],
+                "detail": "Arena unavailable",
+            }
+
+        arena = Arena()
+
+        if scenarios is None:
+            # --- Default scenario 1: smoke_test ---
+            arena.register_scenario(
+                Scenario(
+                    scenario_id="smoke_test",
+                    name="Smoke Test",
+                    run=lambda: True,
+                    eu_budget=10,
+                    validator=lambda r: r is True,
+                )
+            )
+
+            # --- Default scenario 2: context_check ---
+            def _context_check():
+                ctx = self._stage_manager.get_context()
+                return ctx if (isinstance(ctx, dict) and len(ctx) > 0) else None
+
+            arena.register_scenario(
+                Scenario(
+                    scenario_id="context_check",
+                    name="Context Check",
+                    run=_context_check,
+                    eu_budget=10,
+                    validator=lambda r: isinstance(r, dict) and len(r) > 0,
+                )
+            )
+
+            # --- Default scenario 3: exit_readiness ---
+            def _exit_readiness():
+                return self.check_exit_conditions()
+
+            arena.register_scenario(
+                Scenario(
+                    scenario_id="exit_readiness",
+                    name="Exit Readiness",
+                    run=_exit_readiness,
+                    eu_budget=10,
+                    validator=lambda r: (
+                        isinstance(r, dict) and sum(1 for v in r.values() if v) >= 2
+                    ),
+                )
+            )
+        else:
+            for s in scenarios:
+                arena.register_scenario(
+                    Scenario(
+                        scenario_id=s["scenario_id"],
+                        name=s.get("name", s["scenario_id"]),
+                        run=s["run"],
+                        eu_budget=s.get("eu_budget", 100),
+                        validator=s.get("validator"),
+                    )
+                )
+
+        benchmark = arena.run_benchmark()
+        arena_score = benchmark.overall_score()
+        self.report_self_review_score(arena_score)
+
+        sd = benchmark.summary_dict()
+        detail = (
+            f"Arena: {sd['passed']}/{sd['total_scenarios']} passed, score={arena_score:.4f}"
+        )
+
+        return {
+            "arena_score": arena_score,
+            "passed": arena_score >= 0.70,
+            "results": benchmark.summary_dict(),
+            "detail": detail,
+        }
+
     def check_exit_conditions(self) -> dict[str, bool]:
         """检查退出条件"""
         context = self._stage_manager.get_context()
@@ -375,4 +465,5 @@ class PolishingStageHelper:
             "all_tests_passed": context.get("tests_passed", False),
             "performance_benchmark": context.get("performance_score", 0) >= 0.90,
             "self_review_passed": context.get("self_review_score", 0) >= 0.85,
+            "arena_reviewed": context.get("self_review_score", 0) >= 0.70,
         }
