@@ -193,17 +193,18 @@ WS-H             [████████████]
 
 ## 进度追踪
 
-| Workstream | 状态 | 已完成 | 总任务 | 阻塞项 |
-|-----------|------|--------|--------|--------|
-| A: 容器化 | ✅ DONE | 5 | 5 | 无 |
-| B: 健康检查 | ✅ DONE | 4 | 4 | 无 |
-| C: 运维工具 | ✅ DONE | 4 | 4 | 无 |
-| D: 迁移+日志 | ✅ DONE | 4 | 4 | 无 |
-| **M1 Gate** | ✅ **PASSED** | 4088 tests pass | — | — |
-| E: LLM核心 | 🔵 IN_PROGRESS | — | 6 | 无 |
-| F: LLM增强 | 🔵 IN_PROGRESS | — | 6 | 无 |
-| G: 仪表板 | 🔵 IN_PROGRESS | — | 4 | 无 |
-| H: 指标告警 | 🔵 IN_PROGRESS | — | 5 | 无 |
+| Workstream | 状态 | 已完成 | 总任务 | 测试 |
+|-----------|------|--------|--------|------|
+| A: 容器化 | ✅ DONE | 5 | 5 | 集成测试覆盖 |
+| B: 健康检查 | ✅ DONE | 4 | 4 | 9 tests |
+| C: 运维工具 | ✅ DONE | 4 | 4 | 脚本验收 |
+| D: 迁移+日志 | ✅ DONE | 4 | 4 | 23 tests |
+| **M1 Gate** | ✅ **PASSED** | 4088 pass | — | 2026-03-07 |
+| E: LLM核心 | ✅ DONE | 6 | 6 | 52 tests |
+| F: LLM增强 | ✅ DONE | 6 | 6 | 44 tests |
+| G: 仪表板 | ✅ DONE | 4 | 4 | 17 tests |
+| H: 指标告警 | ✅ DONE | 5 | 5 | 30 tests |
+| **Phase 1 Gate** | ✅ **PASSED** | 4231 pass | — | 2026-03-07 |
 
 ---
 
@@ -214,6 +215,8 @@ WS-H             [████████████]
 | 2026-03-07 | M2+M3并行启动（M1完成后）| @Prime | 最大化时间效率，M3不依赖M2 |
 | 2026-03-07 | M1.14结构化日志列为P0 | @Prime | ADR-015 Agent可读性依赖结构化日志 |
 | 2026-03-07 | WS-A/B/C/D完全并行 | @Forge | 四个Workstream无任何依赖关系 |
+| 2026-03-07 | LLM纯httpx实现 (零SDK) | @Prime | 避免沉重依赖，raw HTTP更易Agent理解 |
+| 2026-03-07 | Phase 1 Gate通过，TD-006/007登记 | @Guardian | 预存缺陷不阻塞，但需Phase2 W1修复 |
 
 ---
 
@@ -241,22 +244,42 @@ Phase 1 最终 Gate Review:
 
 ## 阶段复盘 (Phase Retrospective)
 
-*待 Phase 1 完成后填写*
+**完成时间**: 2026-03-07  
+**总测试数**: 4231 passed (+143 from Phase 1)  
+**新代码行**: ~3500 lines (8 WS × avg ~440 lines)  
+**Gate Review 结论**: ✅ PASSED，3 预存缺陷未新增
 
 ### What Went Well
-> —
+
+1. **4+4 完全并行执行** — M1 的 A/B/C/D 和 M2+M3 的 E/F/G/H 均全并行，无串行等待
+2. **零 SDK 依赖** — LLMProviderRegistry 纯 httpx 实现，避免引入沉重的 openai/anthropic SDK
+3. **ADR-015 落地彻底** — MCP 新增 3 个监控工具（get_swarm_health/get_system_resources/get_metrics_snapshot）
+4. **结构化日志复用** — M1.14 的 BOSJsonFormatter 被 M3 直接复用，设计前置正确
+5. **Agent 自律性高** — 每个 WS Agent 独立运行 ruff --fix + pytest，无需人工干预
 
 ### What Needs Improvement
-> —
+
+1. **result_aggregator.py 旧 bug** — `test_filters_by_task_id` 预存失败：报告未包含 worker 原始 output 字段（TD-006 登记）
+2. **Z-Microkernel 符号链接** — E902 io-error 11 处（预存），影响 ruff 报告整洁度
+3. **bos ask 端点依赖** — NLRouter 路由目标 (`/economy/balance`, `/logs/recent`) 尚未在 daemon 实现完整
 
 ### Learnings → Principles
-> —
+
+1. **"地图优于手册"** — AGENTS.md 保持导航职责，深层知识放 docs/，Agent 按需展开
+2. **约束先于实现** — 先建 ruff/lint 规则、先建 max_iterations 边界，再扩功能
+3. **测试即文档** — 52+44+17+30=143 新测试是最好的行为规格说明书
+4. **并行需要清晰边界** — WS-E 与 WS-F 无交叉，并行无冲突；有依赖时必须串行
 
 ### Tech Debt 新增项
-> —
+
+- **TD-006**: `result_aggregator.py` markdown 报告未包含 worker 原始 output → `test_filters_by_task_id` 失败
+- **TD-007**: `/economy/balance`, `/logs/recent`, `/tasks/submit` 等 `bos ask` 目标端点尚未在 daemon 实现
 
 ### Phase 2 校准建议
-> —
+
+- M4 P2P Federation 可提前启动 WS-I (Synapse Link 握手协议)
+- AlertManager 需接入 daemon 心跳循环才能触发 Webhook（Phase 2 优先）
+- TD-006 建议在 Phase 2 Week 1 内修复（影响用户体验）
 
 ---
 
