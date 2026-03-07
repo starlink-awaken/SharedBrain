@@ -55,6 +55,13 @@ class OAuth2Client:
     """
     OAuth2 客户端定义
 
+    Security contract
+    -----------------
+    ``verify_secret`` uses :func:`secrets.compare_digest` for **constant-time**
+    comparison.  This prevents timing-based side-channel attacks that could
+    allow an attacker to brute-force the client secret by measuring response
+    latency.  Do NOT replace this with a plain ``==`` comparison.
+
     Attributes:
         client_id: 客户端 ID
         client_secret: 客户端密钥 (哈希存储)
@@ -75,8 +82,23 @@ class OAuth2Client:
     created_at: datetime = field(default_factory=datetime.now)
 
     def verify_secret(self, secret: str) -> bool:
-        """验证客户端密钥"""
-        # Simple string comparison (in production, use hashed secrets)
+        """Verify a client secret in constant time.
+
+        Security contract
+        -----------------
+        Uses :func:`secrets.compare_digest` so that comparison time is
+        **independent of where the strings first differ**.  This eliminates the
+        timing side-channel that a plain ``==`` comparison would expose,
+        preventing attackers from enumerating valid secrets character-by-character.
+
+        Args:
+            secret: The plaintext secret provided by the caller.
+
+        Returns:
+            ``True`` if *secret* matches the stored client secret, ``False`` otherwise.
+        """
+        # secrets.compare_digest provides timing-safe comparison — do NOT change
+        # this to a plain equality check.
         return secrets.compare_digest(self.client_secret, secret)
 
     def to_dict(self) -> dict:

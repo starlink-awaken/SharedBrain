@@ -437,3 +437,184 @@ async with httpx.AsyncClient(timeout=30.0, limits=limits) as client:
 Only `ConnectionError` and `TimeoutError` are retried; HTTP 4xx/5xx responses
 from the remote node are **not** retried (they indicate application-level
 errors, not transient network failures).
+
+---
+
+## Authentication Flow
+
+### Overview
+
+D-Gateway uses two parallel authentication paths:
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│                    D-Gateway Authentication Flow                      │
+└──────────────────────────────────────────────────────────────────────┘
+
+External / User-Facing Endpoints
+─────────────────────────────────
+  Client                 Gateway                OAuth2Server
+    │                       │                       │
+    │  POST /oauth2/token    │                       │
+    │  (client_id+secret)   │                       │
+    │──────────────────────>│                       │
+    │                       │  issue_token()        │
+    │                       │──────────────────────>│
+    │                       │   rate-limit check    │
+    │                       │   verify_secret()     │
+    │                       │   (constant-time)     │
+    │                       │<──────────────────────│
+    │   JWT Bearer Token     │                       │
+    │<──────────────────────│                       │
+    │                       │                       │
+    │  GET /api/v1/...       │                       │
+    │  Authorization: Bearer <jwt>                  │
+    │──────────────────────>│                       │
+    │                       │  validate_token()     │
+    │                       │  (jwt.decode)         │
+    │                       │  scope check          │
+    │                       │                       │
+    │   200 OK / 401/403    │                       │
+    │<──────────────────────│                       │
+
+Internal Node-to-Node Endpoints
+────────────────────────────────
+  Node A                 Gateway (Node B)
+    │                       │
+    │  POST /api/v1/tasks/dispatch
+    │  Authorization: Bearer <BOS_CLUSTER_KEY>
+    │──────────────────────>│
+    │                       │  hmac.compare_digest()
+    │                       │  (constant-time, prevents timing attacks)
+    │                       │
+    │   200 OK / 401        │
+    │<──────────────────────│
+```
+
+### JWT Token Lifecycle
+
+1. Client calls `POST /oauth2/token` with `client_id` + `client_secret`.
+2. OAuth2Server validates credentials using `secrets.compare_digest` (timing-safe).
+3. If ≥5 failures occur within 60 s, `429 rate_limit_exceeded` is returned.
+4. On success, a signed JWT is issued with configurable expiry (default: 3600 s).
+5. Client includes the token as `Authorization: Bearer <jwt>` on subsequent requests.
+6. Gateway validates the JWT signature and expiry on every protected request.
+7. Expired tokens return `401 token_expired`. Revoked tokens return `401 token_revoked`.
+
+---
+
+## Troubleshooting Guide
+
+### `401 Unauthorized`
+
+| Cause | Resolution |
+|-------|------------|
+| Token expired | Re-authenticate to get a new token. Check `exp` claim in JWT payload. |
+| `SECRET_KEY` mismatch | Ensure `SECRET_KEY` env var is identical on all gateway instances. |
+| Missing `Authorization` header | Add `Authorization: Bearer <token>` to every protected request. |
+| Token revoked | The token was explicitly revoked. Re-authenticate. |
+| Cluster key wrong | Verify `BOS_CLUSTER_KEY` env var matches on sender and receiver nodes. |
+
+### `429 Too Many Requests` (Auth Rate Limit)
+
+The OAuth2 endpoint enforces a **5 failures / 60 seconds** sliding window per `client_id`.
+
+**Recommended strategy**: Exponential backoff with jitter.
+
+```python
+import time, random
+
+def issue_token_with_retry(client_id, secret, max_attempts=5):
+    for attempt in range(max_attempts):
+        resp = requests.post("/oauth2/token", data={...})
+        if resp.status_code != 429:
+            return resp
+        wait = (2 ** attempt) + random.uniform(0, 1)
+        time.sleep(wait)
+    raise RuntimeError("Rate limit exceeded after retries")
+```
+
+### `503 Service Unavailable`
+
+The circuit breaker for a downstream federation node has tripped.
+
+1. Check `/health` endpoint — look for `"degraded"` component status.
+2. Inspect gateway logs for `CircuitBreaker` entries with the affected node URL.
+3. The circuit will auto-recover after the configured cool-down window.
+4. To force reset, restart the gateway (circuit state is in-memory).
+
+### `500 Internal Server Error`
+
+1. Extract the `trace_id` from the response body (if present).
+2. Search gateway logs for that `trace_id` — the stack trace will be adjacent.
+3. Common causes:
+   - `BOS_CLUSTER_KEY` rotation mid-flight (re-deploy all nodes simultaneously).
+   - Downstream organ unreachable (check network connectivity).
+   - Out-of-memory (increase container memory limit).
+
+---
+
+## Deployment Checklist
+
+### Required Environment Variables
+
+| Variable | Description | Example |
+|----------|-------------|---------|
+| `BOS_CLUSTER_KEY` | Shared secret for node-to-node auth | `$(openssl rand -hex 32)` |
+| `SECRET_KEY` | JWT signing secret | `$(openssl rand -hex 32)` |
+| `BOS_GATEWAY_HOST` | Listen address | `0.0.0.0` |
+| `BOS_GATEWAY_PORT` | Listen port | `9000` |
+
+### Optional Environment Variables
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `BOS_METRICS_PORT` | `9001` | Prometheus scrape port |
+| `BOS_LOG_LEVEL` | `INFO` | Log verbosity (`DEBUG`/`INFO`/`WARNING`/`ERROR`) |
+| `BOS_NODE_ID` | hostname | Unique identifier for this gateway instance |
+
+### Health & Observability Endpoints
+
+| Endpoint | Method | Auth | Description |
+|----------|--------|------|-------------|
+| `/health` | `GET` | None | Returns `{"status": "ok"}` or `{"status": "degraded"}` (HTTP 200 / 503) |
+| `/metrics` | `GET` | None | Prometheus text exposition format |
+
+**Example health check:**
+```bash
+curl -sf http://localhost:9000/health | python3 -m json.tool
+```
+
+**Example metrics scrape:**
+```bash
+curl -s http://localhost:9000/metrics
+# bos_gateway_requests_total 1234
+# bos_gateway_errors_total 5
+# bos_gateway_uptime_seconds 3600.0
+```
+
+### Log Level Guidance
+
+| Level | When to Use |
+|-------|-------------|
+| `DEBUG` | Local development only — logs JWT claims, route matches, rate-limit state. |
+| `INFO` | Production default — logs request method, path, status, and latency. |
+| `WARNING` | Reduced noise environments — only errors and degraded states. |
+| `ERROR` | Minimal logging — only unhandled exceptions. |
+
+### Docker Compose Quick-Start
+
+```bash
+# Generate secrets (run once, store securely)
+export BOS_CLUSTER_KEY=$(openssl rand -hex 32)
+export SECRET_KEY=$(openssl rand -hex 32)
+
+# Start the gateway
+cd organs/D-Gateway/deploy
+docker compose up -d
+
+# Verify health
+curl -sf http://localhost:9000/health
+```
+
+See `organs/D-Gateway/deploy/docker-compose.yml` for the full service definition.

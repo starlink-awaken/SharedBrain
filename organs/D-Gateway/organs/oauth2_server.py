@@ -77,6 +77,9 @@ class OAuth2Server:
         self._revoked_tokens: set[str] = set()
         self._authorization_codes: dict[str, dict] = {}
         self._issue_count: int = 0
+        # Tracks timestamps of recent authentication failures per client_id.
+        # Used by _check_auth_rate_limit to enforce brute-force protection.
+        self._auth_failures: dict[str, list[float]] = {}
 
     def register_client(self, client: OAuth2Client):
         """
@@ -111,6 +114,40 @@ class OAuth2Server:
         with self._lock:
             return [client.to_dict() for client in self._clients.values()]
 
+    def _check_auth_rate_limit(self, client_id: str) -> None:
+        """Raise AuthenticationError if too many recent failures for client_id.
+
+        Implements a sliding-window brute-force protection: if a client_id
+        accumulates ≥5 failed authentication attempts within the last 60
+        seconds, further attempts are rejected with ``rate_limit_exceeded``
+        until the oldest failure ages out of the window.
+
+        This check intentionally runs *before* credential verification so that
+        an attacker cannot enumerate valid client secrets via timing differences
+        once the rate limit kicks in.
+
+        Args:
+            client_id: The OAuth2 client identifier being authenticated.
+
+        Raises:
+            AuthenticationError: With code ``rate_limit_exceeded`` when the
+                failure threshold is exceeded.
+        """
+        import time as _time
+        now = _time.monotonic()
+        window = 60.0   # sliding window in seconds
+        max_failures = 5
+        attempts = self._auth_failures.get(client_id, [])
+        recent = [t for t in attempts if now - t < window]
+        if len(recent) >= max_failures:
+            # Persist the pruned list so old entries don't accumulate
+            self._auth_failures[client_id] = recent
+            raise AuthenticationError(
+                f"Too many authentication failures for client '{client_id}'",
+                code="rate_limit_exceeded",
+            )
+        self._auth_failures[client_id] = recent
+
     def issue_token(
         self,
         client_id: str,
@@ -135,15 +172,23 @@ class OAuth2Server:
             OAuth2 令牌
 
         Raises:
-            AuthenticationError: 客户端认证失败
+            AuthenticationError: 客户端认证失败 (including rate_limit_exceeded)
             AuthorizationError: 授权类型不允许
         """
+        import time as _time
+        # 0. Rate-limit check — runs BEFORE credential verification to prevent
+        #    brute-force enumeration of valid client secrets.
+        self._check_auth_rate_limit(client_id)
+
         # 1. 验证客户端
         client = self.get_client(client_id)
         if not client:
+            # Record failure so repeated probing is rate-limited
+            self._auth_failures.setdefault(client_id, []).append(_time.monotonic())
             raise AuthenticationError("Invalid client_id", code="invalid_client")
 
         if not client.verify_secret(client_secret):
+            self._auth_failures.setdefault(client_id, []).append(_time.monotonic())
             raise AuthenticationError("Invalid client_secret", code="invalid_client")
 
         if not client.active:

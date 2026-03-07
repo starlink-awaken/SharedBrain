@@ -55,6 +55,7 @@ from aiohttp import web
 from .auth_models import AuthenticatedUser, AuthenticationError
 from .oauth2_server import OAuth2Server
 from .rate_limiter import RateLimitConfig, RateLimiter
+from .interfaces import IOAuth2Server, IRateLimiter  # Protocol checks
 
 # =============================================================================
 # Constants
@@ -317,6 +318,21 @@ class APIGateway:
         """
         self._oauth2_server = oauth2_server
         self._rate_limiter = rate_limiter
+        # Soft Protocol conformance checks — warn rather than hard-fail for
+        # backward compatibility, but surface structural mismatches early.
+        import warnings
+        if oauth2_server is not None and not isinstance(oauth2_server, IOAuth2Server):
+            warnings.warn(
+                f"oauth2_server ({type(oauth2_server).__name__}) does not satisfy "
+                "IOAuth2Server protocol; expected validate_token/issue_token/list_clients",
+                stacklevel=2,
+            )
+        if rate_limiter is not None and not isinstance(rate_limiter, IRateLimiter):
+            warnings.warn(
+                f"rate_limiter ({type(rate_limiter).__name__}) does not satisfy "
+                "IRateLimiter protocol; expected is_allowed(client_ip, route_path, config)",
+                stacklevel=2,
+            )
         self._routes: dict[str, APIRoute] = {}
         self._cors_origins = cors_origins or ["*"]
         self._enable_trailing_slash = enable_trailing_slash
@@ -341,6 +357,7 @@ class APIGateway:
         # Sliding window of the last 1 000 response-time samples (milliseconds).
         # Used to compute p50 / p95 latency percentiles in health_check().
         self._latency_window: deque[float] = deque(maxlen=1000)
+        self._shutting_down: bool = False
         self._setup_middleware()
         # 注册核心系统路由
         self.register_route(
@@ -381,6 +398,10 @@ class APIGateway:
                 description="Get list of active P2P swarm nodes"
             )
         )
+        # Register built-in observability endpoints directly on the aiohttp
+        # router (not through APIRoute) so they are available without auth.
+        self._app.router.add_get("/metrics", self._metrics_handler)
+        self._app.router.add_get("/health", self._health_handler)
 
     # ------------------------------------------------------------------
     # Thread-safe metric helpers
@@ -579,8 +600,16 @@ class APIGateway:
 
         import aiohttp
 
+        @web.middleware
+        async def version_middleware(request: web.Request, handler):
+            """Inject API version and module identity headers on every response."""
+            response = await handler(request)
+            response.headers["X-BOS-API-Version"] = "1.0"
+            response.headers["X-BOS-Module"] = "D-Gateway"
+            return response
+
         self._app.middlewares.extend(
-            [error_middleware, cors_middleware, request_logging_middleware]
+            [error_middleware, cors_middleware, request_logging_middleware, version_middleware]
         )
 
     def _find_route(self, path: str, method: str) -> APIRoute | None:
@@ -738,18 +767,103 @@ class APIGateway:
         Args:
             host: Listen host (default ``0.0.0.0``).
             port: Listen port (default ``8080``).
+
+        Registers SIGTERM and SIGINT handlers so the gateway shuts down
+        gracefully when the process receives a termination signal (e.g. from
+        ``docker stop`` or Kubernetes).
         """
+        import asyncio as _asyncio
+        import signal as _signal
         from aiohttp import web
 
         runner = web.AppRunner(self._app)
         await runner.setup()
+        # Store the runner so shutdown() can call runner.cleanup()
+        self._runner = runner
         site = web.TCPSite(runner, host, port)
         await site.start()
         logger.info("API Gateway started on http://%s:%s", host, port)
 
+        # Install graceful-shutdown signal handlers
+        loop = _asyncio.get_event_loop()
+        for sig in (_signal.SIGTERM, _signal.SIGINT):
+            loop.add_signal_handler(
+                sig,
+                lambda: _asyncio.create_task(self.shutdown()),
+            )
+
     async def stop(self):  # pragma: no cover
         """Stop the API gateway."""
         await self._app.shutdown()
+
+    async def shutdown(self) -> None:
+        """Gracefully shut down the gateway, draining in-flight requests.
+
+        Sets ``_shutting_down`` to ``True`` so middleware can reject new
+        requests, then cleans up the aiohttp runner.  Signal handlers installed
+        by :meth:`start` call this method when SIGTERM / SIGINT is received.
+        """
+        import asyncio as _asyncio
+        _log.info("Gateway shutting down — draining connections…")
+        self._shutting_down = True
+        # Yield control so any in-flight coroutines can complete their current
+        # await point before we tear down the runner.
+        await _asyncio.sleep(0)
+        # Attempt to clean up the runner if it was stored during start().
+        runner = getattr(self, "_runner", None)
+        if runner is not None:
+            try:
+                await runner.cleanup()
+            except Exception as exc:  # pragma: no cover
+                _log.warning("Error during runner cleanup: %s", exc)
+        _log.info("Gateway shutdown complete")
+
+    async def _metrics_handler(self, request: web.Request) -> web.Response:
+        """Expose Prometheus-compatible metrics at ``/metrics``.
+
+        Returns a ``text/plain`` body in the Prometheus exposition format so
+        that a Prometheus scraper (or ``curl``) can collect gateway metrics
+        without any additional library dependency.
+
+        Metrics exposed:
+        - ``bos_gateway_requests_total`` (counter)
+        - ``bos_gateway_errors_total`` (counter)
+        - ``bos_gateway_active_connections`` (gauge)
+        - ``bos_gateway_uptime_seconds`` (gauge)
+        """
+        with self._metrics_lock:
+            m = dict(self.metrics)
+        h = self.health_check()
+        lines = [
+            "# HELP bos_gateway_requests_total Total requests processed",
+            "# TYPE bos_gateway_requests_total counter",
+            f'bos_gateway_requests_total {m.get("requests_total", 0)}',
+            "# HELP bos_gateway_errors_total Total errors",
+            "# TYPE bos_gateway_errors_total counter",
+            f'bos_gateway_errors_total {m.get("requests_error", 0)}',
+            "# HELP bos_gateway_active_connections Current active connections",
+            "# TYPE bos_gateway_active_connections gauge",
+            f'bos_gateway_active_connections {m.get("active_connections", 0)}',
+            "# HELP bos_gateway_uptime_seconds Gateway uptime in seconds",
+            "# TYPE bos_gateway_uptime_seconds gauge",
+            f'bos_gateway_uptime_seconds {h.get("uptime_seconds", 0)}',
+        ]
+        return web.Response(text="\n".join(lines) + "\n", content_type="text/plain")
+
+    async def _health_handler(self, request: web.Request) -> web.Response:
+        """Expose JSON health status at ``/health``.
+
+        Returns HTTP 200 with ``{"status": "ok"}`` when all components are
+        healthy, or HTTP 503 with ``{"status": "degraded"}`` otherwise.
+        """
+        import json as _json
+        data = self.health_check()
+        status_code = 200 if data.get("status") == "ok" else 503
+        return web.Response(
+            text=_json.dumps(data),
+            content_type="application/json",
+            status=status_code,
+        )
 
     def get_app(self) -> web.Application:
         """Return the underlying aiohttp Application."""

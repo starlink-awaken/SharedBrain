@@ -20,7 +20,6 @@ _log = logging.getLogger(__name__)
 logger = logging.getLogger("bos.cross_node_router")
 
 # Constants
-_DEFAULT_CLUSTER_KEY = "DEFAULT_SECRET_KEY"
 _DISPATCH_TIMEOUT_SECONDS = 30.0
 
 
@@ -103,9 +102,16 @@ class CrossNodeRouter:
 
         logger.info(f"🚀 [CrossNodeRouter] Dispatching task to remote node {target_node['node_id']} via {url}")
 
-        # 封装请求并带上本节点的 auth token (这里简化，直接使用 cluster key)
+        # Fetch cluster key — raise immediately if not configured (never fall back
+        # to a hard-coded secret, as that would silently expose auth credentials).
+        _cluster_key = os.environ.get("BOS_CLUSTER_KEY")
+        if not _cluster_key:
+            raise ValueError(
+                "BOS_CLUSTER_KEY env var required for cross-node routing. "
+                "Set it to a strong random secret before starting the gateway."
+            )
         headers = {
-            "Authorization": f"Bearer {os.environ.get('BOS_CLUSTER_KEY', 'DEFAULT_SECRET_KEY')}"
+            "Authorization": f"Bearer {_cluster_key}"
         }
 
         async def _do_dispatch():
