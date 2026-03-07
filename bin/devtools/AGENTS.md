@@ -1,137 +1,410 @@
 ---
-Type: ModuleNavigator
-Layer: L2
-Domain: bin
-Module: devtools
+Type: LeafNavigator
+Layer: L4-Operations
+Domain: devtools
 Status: ACTIVE
 Updated: 2026-03-07
-Authority: 4
+Authority: AGENTS.md
 Compiled-From: []
-Keywords: [devtools, tools, catalog, governance, quality, architecture, testing, registration]
+Keywords: [devtools, tools, automation, governance, testing, monitoring]
 ---
 
-# 🛠️ bin/devtools — 开发与治理工具集
+# 🛠️ DevTools — 开发工具集导航
 
 ## ⚡ 快查
 
-- 注册新工具到目录 → `52-devtools-catalog.md` + `bos-dev` 子命令
-- 质量检查工具 → `quality/`
-- 架构分析工具 → `architecture/`
-- 测试辅助工具 → `testing/`
-- 治理/合规工具 → `governance/`
+> 需要什么工具？从这里开始：
+
+- 架构清理/审查 → `architecture/`
+- 元数据审计/验证 → `audit/`
+- 代码清理/迁移 → `cleanup/`
+- 治理/合规检查 → `governance/`
+- 监控/仪表板 → `monitoring/`
+- 测试工具 → `testing/`
+- 规则编译/验证 → `rules/`
+- NKS 工具 → `nks/`
+- 工作空间管理 → `workspace/`
+- 文档对齐检查 → `docs_alignment/`
+- 自动化任务 → `automation/`
 
 ## 🗺️ 位置与职责
 
-> `bin/devtools/` 是所有**开发工具、治理检查器、测试辅助工具和代码质量扫描器**的集合。这里的每个工具都是独立可执行的 Python 脚本，通过 `bin/bos-dev` 统一分发，或直接通过 `python3 bin/devtools/<tool>.py` 调用。
+> DevTools 是 SharedBrain B-OS 的开发工具集，提供架构治理、代码质量、元数据管理、监控测试等全方位开发支持工具。
 
-## 📁 路由表
+---
 
-| 路径 | 职责 | 何时进入 |
-|------|------|---------|
-| `governance/` | 架构合规性、ADR 管理、技术债追踪、审计 → 见 `governance/AGENTS.md` | 治理检查、合规验证、ADR 操作时 |
-| `validation/` | 文件结构验证脚本 | 验证目录/文件结构合规性时 |
-| `hooks/` | Git pre-commit hooks（YAML metadata、硬编码路径、代码质量） | 修改提交检查逻辑时 |
-| `cleanup/` | 运维清理工具 | 清理过期文件或状态时 |
-| `docs_alignment/` | 文档与代码对齐扫描器 | 检查文档是否与代码同步时 |
-| `architecture_cleanup/` | 分阶段架构清理编排器 | 执行架构迁移计划时 |
-| `cron/` | 定时维护任务 | 查看或修改计划任务时 |
-| `health_dashboard.py` | 实时 TUI 健康监控（`bos-dev health`） | 查看系统运行状态时 |
-| `smart_test_runner.py` | NKS 驱动的智能测试选择器 | 智能运行受影响测试时 |
-| `benchmark_nks.py` | NKS 知识图谱性能基准 | 评估 NKS 图谱性能时 |
-| `nks_dashboard.py` | NKS 知识图谱 TUI | 可视化 NKS 状态时 |
-| `workspace_mapper.py` | 多项目工作空间认知地图 | 分析工作空间结构时 |
-| `arena_engine.py` | Agent 性能评估引擎 | 评估 agent 表现时 |
-| `scan_hardcoded_paths.py` | 硬编码路径 AST 扫描器（`bos-dev scan`） | 检查硬编码路径违规时 |
-| `rule_models.py` | 规则数据模型库（被其他工具导入） | 修改规则数据结构时 |
-| `rule_validator.py` | L2-Law 规则合规验证（`bos-dev validate`） | 验证规则合规性时 |
-| `compile_rules.py` | 规则矩阵编译器 | 重新编译 L2-Law 规则时 |
-| `architecture_review.py` | 架构质量扫描器（`bos-dev check`） | 检查架构合规时 |
-| `impact_tracker.py` | 变更影响分析 | 评估代码变更波及范围时 |
-| `sync_ssot.py` | SSOT 完整性同步 | 同步单一数据源时 |
-| `mcp_avatar_swarm_tools.py` | Swarm 发现与编排工具 | 管理 avatar swarm 时 |
-| `register_cognitive_nodes.py` | 认知节点注册 | 注册新认知节点时 |
-| `doc_state_updater.py` | 文档状态管理 | 批量更新文档状态字段时 |
-| `architecture_consolidation.py` | 架构整合工具 | 合并/整理架构层时 |
-| `architecture_cleanup.py` | 架构清理（顶层入口） | 触发架构清理流程时 |
+## 📁 目录结构与职责
 
-## ✍️ 操作规范
+### 1. architecture/ — 架构工具
+**职责**: 架构清理、整合、审查工具
 
-### 命名规范
+**何时使用**:
+- 需要清理废弃的架构组件
+- 整合重复的架构模块
+- 生成架构审查报告
+- 验证架构合规性
 
-- 所有工具脚本：`{verb}_{noun}.py`（如 `scan_hardcoded_paths.py`、`compile_rules.py`）
-- 管理器类脚本：`{noun}_manager.py`（如在 governance/ 中）
-- 仪表板类脚本：`{noun}_dashboard.py`（如 `health_dashboard.py`）
-- 子目录：全小写 `snake_case`（如 `governance/`、`validation/`）
+**主要工具**:
+- `architecture_cleanup.py` — 架构清理主入口
+- `architecture_consolidation.py` — 架构整合工具
+- `architecture_review.py` — 架构审查工具
+- `cleanup_package/` — 架构清理 Python 包（完整模块）
 
-### 约束
+**使用示例**:
+```bash
+# 运行架构清理
+python3 bin/devtools/architecture/architecture_cleanup.py --dry-run
 
-- 每个工具必须是**独立可执行**的（有 `if __name__ == "__main__": main()` 入口）
-- 工具必须支持 `--help` 参数
-- 新工具添加后必须在 `bin/bos-dev` 中注册分发条目
-- 新工具必须更新 `docs/50-reference/52-devtools-catalog.md`
-- 工具输出到 stdout（结果）或 stderr（错误/日志），不得静默失败
-- `rule_models.py` 是纯库模块，不得作为脚本执行
-
-### 新增工具流程
-
-1. 在 `bin/devtools/` 创建 `{verb}_{noun}.py`，遵循下方模板
-2. 在 `bin/bos-dev` 的分发表中添加条目
-3. 在 `docs/50-reference/52-devtools-catalog.md` 注册
-4. 添加对应测试（如适用）
-
-```python
-"""[工具描述].
-
-Usage:
-    python3 bin/devtools/{filename}.py [--check] [--fix]
-"""
-import argparse
-from pathlib import Path
-
-ROOT = Path(__file__).parent.parent.parent  # SharedBrain root
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description="[description]")
-    parser.add_argument("--fix", action="store_true", help="自动修复问题")
-    args = parser.parse_args()
-    # implementation
-
-
-if __name__ == "__main__":
-    main()
+# 生成架构审查报告
+python3 bin/devtools/architecture/architecture_review.py --output report.md
 ```
+
+---
+
+### 2. audit/ — 审计工具
+**职责**: 元数据审计、文件结构验证
+
+**何时使用**:
+- 定期检查元数据完整性
+- 验证文件结构合规性
+- 生成审计报告
+
+**主要工具**:
+- `metadata_audit.py` — 元数据审计工具
+
+**使用示例**:
+```bash
+# 快速审计
+python3 bin/devtools/audit/metadata_audit.py
+
+# 详细报告
+python3 bin/devtools/audit/metadata_audit.py --report detailed --output audit.md
+```
+
+---
+
+### 3. cleanup/ — 清理工具
+**职责**: 代码清理、临时文件清理、数据库迁移
+
+**何时使用**:
+- 清理废弃文件和兼容层
+- 清理临时文件和日志
+- 完成数据库迁移
+- 修复重复元数据
+- 移除无效目录
+
+**主要工具**:
+- `cleanup_compatibility_layers.py` — 清理兼容层
+- `cleanup_deprecated_files.py` — 清理废弃文件
+- `cleanup_temp.py` — 清理临时文件
+- `complete_database_migration.py` — 完成数据库迁移
+- `fix_duplicate_metadata.py` — 修复重复元数据
+- `remove_invalid_organ_directories.py` — 移除无效 Organ 目录
+- `rotate_logs.py` — 日志轮转
+- `cleanup_config.yaml` — 清理配置文件
+
+**使用示例**:
+```bash
+# 修复重复元数据
+python3 bin/devtools/cleanup/fix_duplicate_metadata.py --dry-run
+
+# 清理临时文件
+python3 bin/devtools/cleanup/cleanup_temp.py
+
+# 日志轮转
+python3 bin/devtools/cleanup/rotate_logs.py --days 30
+```
+
+---
+
+### 4. governance/ — 治理工具
+**职责**: 架构合规、元数据治理、ADR 管理、Git hooks
+
+**何时使用**:
+- 检查架构合规性
+- 管理 ADR 决策记录
+- 执行 Authority 链验证
+- 扫描硬编码路径
+- 检查命名规范
+- 同步 SSOT
+- 配置 Git hooks
+
+**主要工具**:
+- `adr_manager.py` — ADR 管理器
+- `architecture_compliance.py` — 架构合规检查
+- `architecture_validator.py` — 架构验证器
+- `authority_chain_enforcer.py` — Authority 链执行器
+- `compliance_dashboard.py` — 合规仪表板
+- `debt_prioritizer.py` — 技术债优先级排序
+- `doc_state_updater.py` — 文档状态更新器
+- `fix_hardcoded_paths.py` — 硬编码路径修复
+- `fix_metadata_comprehensive.py` — 综合元数据修复
+- `governance.py` — 治理主模块
+- `migration_assistant.py` — 迁移助手
+- `orchestrator.py` — 治理编排器
+- `pre_commit_hook.py` — Pre-commit Hook
+- `scan_hardcoded_paths.py` — 硬编码路径扫描
+- `scan_naming_conventions.py` — 命名规范扫描
+- `sync_ssot.py` — SSOT 同步工具
+
+**子目录**:
+- `templates/` — 元数据模板生成器
+- `hooks/` — Git hooks 集合
+- `auditors/` — 审计器模块
+- `dashboard/` — 仪表板模块
+- `fixers/` — 修复器模块
+- `scanners/` — 扫描器模块
+
+**使用示例**:
+```bash
+# 生成元数据模板
+python3 bin/devtools/governance/templates/generate_metadata.py \
+  --file test_new.py --output
+
+# 扫描硬编码路径
+python3 bin/devtools/governance/scan_hardcoded_paths.py
+
+# 检查架构合规性
+python3 bin/devtools/governance/architecture_compliance.py --report
+```
+
+**详细文档**: 参见 `governance/AGENTS.md`
+
+---
+
+### 5. monitoring/ — 监控工具
+**职责**: 系统健康监控、NKS 监控、影响追踪
+
+**何时使用**:
+- 查看系统健康状态
+- 监控 NKS 性能
+- 追踪变更影响
+
+**主要工具**:
+- `health_dashboard.py` — 健康监控仪表板（TUI）
+- `nks_dashboard.py` — NKS 仪表板
+- `impact_tracker.py` — 影响追踪器
+
+**使用示例**:
+```bash
+# 启动健康仪表板
+python3 bin/devtools/monitoring/health_dashboard.py
+
+# 查看 NKS 状态
+python3 bin/devtools/monitoring/nks_dashboard.py
+```
+
+---
+
+### 6. testing/ — 测试工具
+**职责**: 智能测试运行、Arena 测试引擎
+
+**何时使用**:
+- 运行智能测试选择
+- 执行 Arena 对抗测试
+- 基于变更运行相关测试
+
+**主要工具**:
+- `smart_test_runner.py` — 智能测试运行器（基于 NKS）
+- `arena_engine.py` — Arena 测试引擎
+
+**使用示例**:
+```bash
+# 智能测试运行
+python3 bin/devtools/testing/smart_test_runner.py --changed-files
+
+# Arena 测试
+python3 bin/devtools/testing/arena_engine.py --config arena.yaml
+```
+
+---
+
+### 7. rules/ — 规则工具
+**职责**: 规则编译、验证、数据模型
+
+**何时使用**:
+- 编译 L2-Law 规则文件
+- 验证规则一致性
+- 生成规则矩阵
+
+**主要工具**:
+- `compile_rules.py` — 规则编译器
+- `rule_models.py` — 规则数据模型
+- `rule_validator.py` — 规则验证器
+
+**使用示例**:
+```bash
+# 编译规则
+python3 bin/devtools/rules/compile_rules.py \
+  --input nucleus/Z-Core/L2-Law/ \
+  --output rule_matrix.json
+
+# 验证规则
+python3 bin/devtools/rules/rule_validator.py --check-all
+```
+
+---
+
+### 8. nks/ — NKS 工具
+**职责**: NKS 性能测试、MCP Avatar Swarm 管理
+
+**何时使用**:
+- 测试 NKS 性能
+- 管理 MCP Avatar Swarm
+- 基准测试
+
+**主要工具**:
+- `benchmark_nks.py` — NKS 性能基准测试
+- `mcp_avatar_swarm_tools.py` — MCP Avatar Swarm 工具
+
+**使用示例**:
+```bash
+# NKS 基准测试
+python3 bin/devtools/nks/benchmark_nks.py --iterations 1000
+
+# Swarm 管理
+python3 bin/devtools/nks/mcp_avatar_swarm_tools.py --status
+```
+
+---
+
+### 9. workspace/ — 工作空间工具
+**职责**: 工作空间映射、认知节点注册
+
+**何时使用**:
+- 扫描和映射工作空间
+- 注册认知节点
+- 建立项目认知图谱
+
+**主要工具**:
+- `workspace_mapper.py` — 工作空间映射器
+- `register_cognitive_nodes.py` — 认知节点注册器
+
+**使用示例**:
+```bash
+# 映射工作空间
+python3 bin/devtools/workspace/workspace_mapper.py \
+  --root ~/Workspace --output workspace_map.json
+
+# 注册认知节点
+python3 bin/devtools/workspace/register_cognitive_nodes.py
+```
+
+---
+
+### 10. docs_alignment/ — 文档对齐工具
+**职责**: 检查文档与实现的一致性
+
+**何时使用**:
+- 验证文档与代码同步
+- 生成文档差异报告
+- 提取文档和实现信息
+
+**主要工具**:
+- `cli.py` — 命令行接口
+- `diff_analyzer.py` — 差异分析器
+- `doc_extractor.py` — 文档提取器
+- `impl_scanner.py` — 实现扫描器
+
+**使用示例**:
+```bash
+# 检查文档对齐
+python3 bin/devtools/docs_alignment/cli.py check --module organs/D-Execution
+```
+
+**详细文档**: 参见 `docs_alignment/README.md`
+
+---
+
+### 11. automation/ — 自动化任务
+**职责**: 定时任务、自动化脚本
+
+**何时使用**:
+- 配置定时清理任务
+- 设置自动化工作流
+
+**主要工具**:
+- `cron/daily_cleanup.sh` — 每日清理任务
+
+**使用示例**:
+```bash
+# 配置 cron 任务
+crontab -e
+# 添加: 0 2 * * * /path/to/bin/devtools/automation/cron/daily_cleanup.sh
+```
+
+---
 
 ## 🔗 依赖关系
 
-- **依赖于**: `nucleus/`（部分工具），`bos_daemon/main.py`（metrics），`BOS_ROOT` 环境变量
-- **被依赖于**: `bin/bos-dev`（主分发器），CI/CD pipeline，git pre-commit hooks
-- **对外接口**:
-  - `bin/bos-dev <command>` — 统一调用入口
-  - `python3 bin/devtools/<tool>.py [args]` — 直接调用
+**依赖于**:
+- Python 3.13
+- 核心模块: `nucleus/`, `organs/`
+- 配置文件: `config/`
+
+**被依赖于**:
+- 开发者日常工作流
+- CI/CD 流水线
+- Git hooks
+- 定时任务
+
+**对外接口**:
+- CLI 命令行工具
+- Python 模块导入
+- Shell 脚本
+
+---
 
 ## ✅ 验证与测试
 
 ```bash
-# devtools 单元测试
-python3 -m pytest tests/unit/bin/devtools/ -q --override-ini="addopts=" --timeout=60
+# 验证工具可用性
+python3 -c "import sys; sys.path.insert(0, 'bin/devtools'); import governance"
 
-# governance 工具测试
-python3 -m pytest bin/devtools/governance/tests/ -q --override-ini="addopts=" --timeout=60
+# 运行治理工具测试
+python3 -m pytest bin/devtools/governance/tests/ -v
 
-# 快速冒烟测试
-python3 bin/devtools/scan_hardcoded_paths.py --help
-python3 bin/devtools/rule_validator.py --help
-python3 bin/devtools/architecture_review.py --help
+# 检查所有工具的元数据
+python3 bin/devtools/audit/metadata_audit.py --directory bin/devtools
 ```
 
-## 📚 文档位置
+---
 
-- `docs/50-reference/52-devtools-catalog.md` — 完整工具目录
-- `bin/README.md` — bin/ 整体参考
-- `bin/devtools/governance/AGENTS.md` — 治理工具详细导航
+## 📚 相关文档
+
+| 类型 | 路径 |
+|------|------|
+| 使用指南 | `bin/devtools/README.md` |
+| 治理工具详细文档 | `bin/devtools/governance/AGENTS.md` |
+| 文档对齐工具 | `bin/devtools/docs_alignment/README.md` |
+| 全局导航 | `AGENTS.md` |
+| 元数据标准 | `nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md` |
+
+---
 
 ## 🔄 如何更新本文件
 
-新增工具后在 `52-devtools-catalog.md` 和本文件**路由表**各补一行；更新 `Updated:` 字段。
-验证：`python3 organs/D-Logos/organs/context_compiler.py --validate bin/devtools/AGENTS.md`
+新增/删除工具目录时同步**目录结构与职责**章节；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+
+---
+
+## 🎯 常见任务快速索引
+
+| 任务 | 工具 | 命令 |
+|------|------|------|
+| 补充元数据 | governance/templates | `python3 bin/devtools/governance/templates/generate_metadata.py --file <file> --output` |
+| 审计元数据 | audit | `python3 bin/devtools/audit/metadata_audit.py` |
+| 修复重复元数据 | cleanup | `python3 bin/devtools/cleanup/fix_duplicate_metadata.py --dry-run` |
+| 架构清理 | architecture | `python3 bin/devtools/architecture/architecture_cleanup.py --dry-run` |
+| 扫描硬编码路径 | governance | `python3 bin/devtools/governance/scan_hardcoded_paths.py` |
+| 健康监控 | monitoring | `python3 bin/devtools/monitoring/health_dashboard.py` |
+| 智能测试 | testing | `python3 bin/devtools/testing/smart_test_runner.py` |
+| 编译规则 | rules | `python3 bin/devtools/rules/compile_rules.py` |
+| 工作空间映射 | workspace | `python3 bin/devtools/workspace/workspace_mapper.py` |
+| 文档对齐检查 | docs_alignment | `python3 bin/devtools/docs_alignment/cli.py check` |
+
+---
+
+**维护者**: @Kiro  
+**最后更新**: 2026-03-07  
+**版本**: 2.0.0
