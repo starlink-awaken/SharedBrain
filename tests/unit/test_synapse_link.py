@@ -27,12 +27,8 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-GATEWAY_ORGANS = _REPO_ROOT / "organs" / "D-Gateway" / "organs"
-if str(GATEWAY_ORGANS.parent) not in sys.path:
-    sys.path.insert(0, str(GATEWAY_ORGANS.parent))
-
-from organs.node_identity import NodeIdentity, NodeIdentityManager  # noqa: E402
-from organs.synapse_link import NodeStatus, RemoteNode, SynapseLink  # noqa: E402
+from organs.D_Gateway.organs.node_identity import NodeIdentity, NodeIdentityManager  # noqa: E402
+from organs.D_Gateway.organs.synapse_link import NodeStatus, RemoteNode, SynapseLink  # noqa: E402
 
 # ===========================================================================
 # T01 – T05  NodeIdentityManager
