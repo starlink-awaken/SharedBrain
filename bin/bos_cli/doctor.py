@@ -11,8 +11,9 @@ def register_doctor_parser(subparsers: argparse._SubParsersAction) -> None:  # t
 
 
 def handle_doctor(args: argparse.Namespace) -> None:
-    from nucleus.interfaces.diagnostics import get_system_doctor
     import json as _json
+
+    from nucleus.interfaces.diagnostics import get_system_doctor
 
     doctor = get_system_doctor()
     report = doctor.run()
