@@ -28,7 +28,7 @@ tests/
 │   └── D-Excretion/         # 排泄域单元测试
 │
 ├── integration/             # 集成测试 (15%)
-│   ├── D-Domains/           # 跨域集成测试
+│   ├── domains/             # 跨域集成测试
 │   └── Z-Core/              # 核心层集成测试
 │
 ├── system/                  # 系统级测试 (5%)
@@ -78,10 +78,10 @@ python3 -m pytest tests/unit/Z-Microkernel/ -v
 **示例**:
 ```bash
 # 运行跨域集成测试
-python3 -m pytest tests/integration/D-Domains/ -v
+python3 -m pytest tests/integration/domains/ -v
 
 # 运行 BOS-URI 路由测试
-python3 -m pytest tests/integration/D-Domains/test_bos_uri_routing.py -v
+python3 -m pytest tests/integration/domains/test_bos_uri_routing.py -v
 ```
 
 ### 系统级测试 (System Tests)

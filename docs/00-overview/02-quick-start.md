@@ -1,387 +1,547 @@
----
-Type: Law
-Status: ACTIVE
-Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
-Layer: L2
-Constraint: "[!]"
-Membrane:
-  Protocol: Standard_Contract_v1
-  Interfaces:
-  - name: lint
-    hook: Z-Spore/engine/primordial_toolkit.py
-    desc: 根据此标准执行格式化或规范检查。
-  Constraints:
-  - trigger: POST_WRITE
-    action: audit_compliance
-    desc: 产出物必须 100% 符合此标准细则。
-Class: Gene
-Created: '2026-03-02'
-Updated: '2026-03-02'
-Version: 2.0.0
-Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
-Summary: SharedBrain 快速开始指南，提供15分钟上手教程，包含系统要求、安装步骤、第一次使用和常用操作说明
-Tags:
-- quick-start
-- tutorial
-- installation
-- getting-started
-- soul-handshake
+# B-OS Quickstart
+
+> Get up and running with SharedBrain B-OS in 5 minutes.
+
+**Prerequisites:** Python 3.11+, the repo cloned and dependencies installed.
+
+```bash
+cd /Volumes/Model/Workspace/SharedBrain
+pip install -r requirements.txt   # or: pip install -e .
+```
+
 ---
 
-# SharedBrain 快速开始指南
+## What You'll Build
 
-> **版本**: 2.0.0 | **更新日期**: 2026-03-02 | **预计时间**: 15 分钟
+| Task | Time | What You Learn |
+|------|------|----------------|
+| [Task 1](#task-1--hello-world-through-the-synapse-mesh) | ~2 min | Envelopes, registry, router, receipts |
+| [Task 2](#task-2--create-a-simple-organ) | ~2 min | Organ structure, HoloMemory, OrganIncubator |
+| [Task 3](#task-3--query-d-memory-with-the-unified-api) | ~1 min | MemoryGateway, token-based access, semantic search |
 
-## 0. 形式化摘要 (Formalism Summary) ≝
+---
 
-```logic
-QuickStartWorkflow ≜ Sequence(
-  prerequisites: {python: "3.9+", memory: "4GB+"},
-  steps: [
-    clone_repository,
-    install_dependencies,
-    bootstrap_system,
-    run_bos,
-    verify_status
-  ],
-  first_use: SoulHandshake(
-    stages: [
-      identify_agent,
-      check_economy,
-      discover_resources,
-      verify_boundaries,
-      get_system_status,
-      declare_awakening
-    ]
-  )
+## Task 1 — Hello World Through the Synapse Mesh
+
+Send a `task` envelope through the routing mesh and receive a `RESULT` back.
+
+### What happens under the hood
+
+1. You implement `ISynapseWorker` — the mesh contract.
+2. Register the worker with `SynapseRegistry`.
+3. Build a `MessageEnvelope` addressed to the worker.
+4. Let `SynapseRouter` select and dispatch to it.
+5. The worker's `execute()` returns a result envelope.
+
+### Complete code — run this as `quickstart_task1.py`
+
+```python
+#!/usr/bin/env python3
+"""
+Task 1: Hello World through the Synapse mesh.
+Run with: python quickstart_task1.py
+"""
+import asyncio
+import time
+import uuid
+
+from nucleus.interfaces.synapse import (
+    ISynapseWorker, AgentCard, Receipt, MessageEnvelope, VALID_TYPES
 )
+from nucleus.Z_Microkernel.mesh.synapse.registry import get_synapse_registry
+from nucleus.Z_Microkernel.mesh.synapse.router import SynapseRouter, RoutingStrategy
+
+
+# ── 1. Implement a minimal worker ──────────────────────────────────────────
+
+class HelloWorker(ISynapseWorker):
+    """A worker that echoes a greeting back to the sender."""
+
+    def describe(self) -> AgentCard:
+        return AgentCard(
+            capabilities=["greet"],
+            cost_class="cheap",
+            mode="async",
+            max_eu_budget=10.0,
+        )
+
+    def accept(self, envelope: MessageEnvelope) -> Receipt:
+        capable = "greet" in envelope.payload.get("task", "")
+        return Receipt(
+            envelope_id=envelope.id,
+            status="ACCEPTED" if capable else "REJECTED",
+            timestamp=time.time(),
+            reason="" if capable else "Not a greet task",
+            estimated_eu=1.0,
+        )
+
+    def heartbeat(self) -> dict:
+        return {"status": "healthy", "load": 0.0}
+
+    async def execute(self, envelope: MessageEnvelope) -> MessageEnvelope:
+        name = envelope.payload.get("name", "World")
+        return MessageEnvelope(
+            id=str(uuid.uuid4()),
+            source=envelope.target,
+            target=envelope.source,
+            type="RESULT",
+            payload={"greeting": f"Hello, {name}! — from HelloWorker"},
+            context_hash=envelope.context_hash,
+            eu_budget=0.0,
+        )
+
+
+# ── 2. Register the worker ─────────────────────────────────────────────────
+
+registry = get_synapse_registry()
+worker = HelloWorker()
+synapse_id = registry.register(worker, worker_id="hello-worker-01")
+print(f"✅ Worker registered: {synapse_id}")
+
+
+# ── 3. Build an envelope ───────────────────────────────────────────────────
+
+envelope = MessageEnvelope(
+    id=str(uuid.uuid4()),
+    source="bos://quickstart/sender/run",
+    target="bos://workers/hello-worker/run",
+    type="task",
+    payload={"task": "greet", "name": "B-OS Developer"},
+    context_hash="sha256:quickstart",
+    eu_budget=5.0,
+    ttl=60,
+)
+print(f"📨 Envelope {envelope.id[:8]}… built")
+
+
+# ── 4. Route the envelope ──────────────────────────────────────────────────
+
+router = SynapseRouter(registry=registry)
+success, result = router.route(
+    envelope,
+    task_type="greet",
+    strategy=RoutingStrategy.COST_OPTIMIZED,
+)
+
+if success:
+    print(f"🎉 Result: {result}")
+else:
+    print(f"❌ Routing failed: {result}")
+
+
+# ── 5. Direct async dispatch (alternative) ────────────────────────────────
+
+async def direct_dispatch():
+    receipt = worker.accept(envelope)
+    print(f"\n📋 Receipt status : {receipt.status}")
+    print(f"   Estimated EU   : {receipt.estimated_eu}")
+
+    if receipt.status == "ACCEPTED":
+        result_env = await worker.execute(envelope)
+        print(f"   Response type  : {result_env.type}")
+        print(f"   Greeting       : {result_env.payload['greeting']}")
+
+asyncio.run(direct_dispatch())
+
+
+# ── 6. Clean up ────────────────────────────────────────────────────────────
+
+registry.unregister(synapse_id)
+print("\n🧹 Worker deregistered — done!")
 ```
 
-## 1. 约束矩阵 (AI-Friendly Constraint Matrix)
-
-| 标识     | 描述                                             | 级别      |
-| :------- | :----------------------------------------------- | :-------- |
-| **[!!]** | **完整性约束**: 安装步骤必须可复现且无遗漏。     | MANDATORY |
-| **[!]**  | **灵魂握手**: 所有 Agent 必须完成6阶段觉醒流程。 | MANDATORY |
-| **[!]**  | **能量合规**: 所有操作必须遵守 EU 经济系统约束。 | MANDATORY |
-
-## 前置要求
-
-### 系统要求
-- **操作系统**: Linux / macOS / Windows (WSL2)
-- **Python**: 3.9+
-- **内存**: 最低 4GB，推荐 8GB+
-- **磁盘**: 最低 2GB 可用空间
-
-### 必需工具
-- Git
-- Python 3.9+
-- pip (Python 包管理器)
-
-### 可选工具
-- Docker (用于容器化部署)
-- Ollama (用于本地 LLM)
-
-## 安装步骤
-
-### 1. 克隆仓库
-
-```bash
-git clone <repository-url> SharedBrain
-cd SharedBrain
-```
-
-### 2. 环境准备
-
-```bash
-# 安装核心依赖
-pip install -r requirements/core.txt
-
-# 安装开发工具（可选）
-pip install -r requirements/dev.txt
-
-# 验证安装
-python3 --version
-```
-
-### 3. 系统自举
-
-```bash
-# 运行自举脚本
-python3 nucleus/Z-Spore/bootstrap.py
-```
-
-自举过程会：
-- 初始化核心配置
-- 创建必要的目录结构
-- 加载原型库
-- 验证系统完整性
-
-### 4. 启动系统
-
-```bash
-# 全域点火
-python3 bin/run_bos.py
-```
-
-### 5. 验证运行
-
-```bash
-# 检查系统状态
-python3 -c "import organs.D_Execution as exec; print(exec.get_status())"
-```
-
-## 第一次使用
-
-### 灵魂握手 (Soul Handshake)
-
-系统启动后，任何 Agent 都需要完成灵魂握手协议：
-
-```python
-# 示例：Agent 启动序列
-from organs.D_Execution import Agent
-
-# 1. 身份觉醒
-agent = Agent(worker_id="@Worker-Demo")
-agent.identify()
-
-# 2. 经济对齐
-balance = agent.check_eu_balance()
-print(f"当前 EU 余额: {balance}")
-
-# 3. 环境感知
-resources = agent.discover_resources()
-print(f"可用资源: {resources}")
-
-# 4. 物理防线确认
-agent.verify_boundaries()
-
-# 5. 系统全景预览
-status = agent.get_system_status()
-print(f"系统状态: {status}")
-
-# 6. 觉醒声明
-agent.declare_awakening()
-```
-
-### 执行第一个任务
-
-```python
-# 使用 BOS-URI 调用系统功能
-from organs.D_Execution import bos_call
-
-# 查询系统状态
-result = bos_call("bos://execution/status")
-print(result)
-
-# 执行简单任务
-task_result = bos_call("bos://agent/worker-demo/execute", {
-    "task": "hello_world",
-    "params": {}
-})
-print(task_result)
-```
-
-## 核心概念速览
-
-### BOS-URI 路由
-统一的资源访问协议：
+### Expected output
 
 ```
-bos://domain/resource/action
+✅ Worker registered: hello-worker-01
+📨 Envelope a1b2c3d4… built
+🎉 Result: {'greeting': 'Hello, B-OS Developer! — from HelloWorker', ...}
+
+📋 Receipt status : ACCEPTED
+   Estimated EU   : 1.0
+   Response type  : RESULT
+   Greeting       : Hello, B-OS Developer! — from HelloWorker
+
+🧹 Worker deregistered — done!
 ```
-
-示例：
-- `bos://execution/status` - 查询执行域状态
-- `bos://agent/worker-id/execute` - 调用 Agent 执行任务
-- `bos://tool/gh/run` - 调用 GitHub CLI 工具
-- `bos://memory/search` - 搜索记忆库
-
-### EU 能量系统
-所有操作都消耗能量单位 (EU)：
-
-```python
-# 查看 EU 余额
-from organs.D_Economy import get_balance
-balance = get_balance("@Worker-Demo")
-
-# 执行操作会消耗 EU
-# 高质量产出会获得 Nectar 奖励
-```
-
-### Symphony Protocol
-多 Agent 协同的 4 阶段流程：
-
-1. **Anchoring (锚定)**: 理解任务和目标
-2. **Scaffolding (脚手架)**: 规划和分解
-3. **Implementation (实现)**: 执行和协同
-4. **Polishing (打磨)**: 优化和交付
-
-## 常用操作
-
-### 查看系统状态
-
-```bash
-# 使用 CLI
-python3 -m organs.D_Execution status
-
-# 或使用 Dashboard
-python3 nucleus/Z-Microkernel/organs/leviathan_dashboard.py
-```
-
-### 查看可用 Workers
-
-```bash
-# 列出所有 Worker
-python3 -m organs.D_Execution list-workers
-
-# 查看 Worker 详情
-python3 -m organs.D_Execution worker-info @Worker-CLI
-```
-
-### 查看可用 Tools
-
-```bash
-# 列出所有 Tool
-python3 -m organs.D_Execution list-tools
-
-# 查看 Tool 详情
-python3 -m organs.D_Execution tool-info gh
-```
-
-### 执行任务
-
-```bash
-# 通过 CLI 执行任务
-python3 -m organs.D_Execution execute \
-  --worker @Worker-CLI \
-  --task "analyze_code" \
-  --params '{"file": "main.py"}'
-```
-
-### 查看记忆
-
-```bash
-# 搜索记忆库
-python3 -m organs.D_Memory search "architecture"
-
-# 查看最近记忆
-python3 -m organs.D_Memory recent --limit 10
-```
-
-### 查看 EU 余额
-
-```bash
-# 查看账户余额
-python3 -m organs.D_Economy balance @Worker-Demo
-
-# 查看交易历史
-python3 -m organs.D_Economy transactions @Worker-Demo
-```
-
-## 配置文件
-
-### 核心配置
-位于 `nucleus/Z-Core/ACT-env.yaml`：
-
-```yaml
-# 系统级配置
-system:
-  name: SharedBrain
-  version: 2.0.0
-  epoch: BETA
-
-# 资源配额
-resources:
-  max_workers: 20
-  max_memory_mb: 4096
-  max_cpu_percent: 80
-
-# 经济系统
-economy:
-  initial_eu: 1000
-  nectar_multiplier: 1.5
-```
-
-### Worker 配置
-位于 `nucleus/Z-Spore/archetypes/workers/`：
-
-```yaml
-# cli_agents.yaml 示例
-workers:
-  - id: "@Worker-CLI"
-    type: "cli_agent"
-    capabilities:
-      - "code_analysis"
-      - "file_operations"
-    eu_cost_per_task: 10
-```
-
-### Tool 配置
-位于 `nucleus/Z-Spore/archetypes/synapses/`：
-
-```yaml
-# core_tools.yaml 示例
-tools:
-  - id: "docker"
-    command: "docker"
-    capabilities:
-      - "container_management"
-    eu_cost_per_call: 5
-```
-
-## 故障排查
-
-### 系统无法启动
-```bash
-# 检查 Python 版本
-python3 --version  # 应该 >= 3.9
-
-# 检查依赖
-pip list | grep -E "pyyaml|requests"
-
-# 重新自举
-python3 nucleus/Z-Spore/bootstrap.py --force
-```
-
-### EU 余额不足
-```bash
-# 充值 EU（开发模式）
-python3 -m organs.D_Economy recharge @Worker-Demo 1000
-```
-
-### Worker 无响应
-```bash
-# 重启 Worker
-python3 -m organs.D_Execution restart-worker @Worker-CLI
-
-# 查看 Worker 日志
-python3 -m organs.D_Execution logs @Worker-CLI
-```
-
-## 下一步
-
-### 深入学习
-- [核心概念](./03-核心概念.md) - 理解关键术语和概念
-- [系统架构](./20-系统架构.md) - 了解整体架构设计
-- [用户指南](./30-用户指南.md) - 详细的使用说明
-
-### 开发扩展
-- [开发者指南](./40-开发者指南.md) - 参与开发
-- [扩展开发](./41-扩展开发.md) - 开发新功能
-- [API 参考](./24-API参考.md) - 接口文档
-
-### 运维部署
-- [部署指南](./50-部署指南.md) - 生产环境部署
-- [运维手册](./51-运维手册.md) - 日常运维操作
-
-## 获取帮助
-
-- **文档**: [文档导航](./00-文档导航.md)
-- **FAQ**: [常见问题](./61-FAQ.md)
-- **社区**: 加入 SharedBrain 社区
-- **支持**: 联系 @Prime
 
 ---
 
-**恭喜！** 你已经完成了 SharedBrain 的快速开始。现在可以开始探索这个数字生命系统了。
+## Task 2 — Create a Simple Organ
+
+Build a tiny `NotepadOrgan` — an organ that stores and retrieves short text notes — and
+wire it up through `OrganIncubator`.
+
+### What happens under the hood
+
+1. Write a class with `write_note()` and `read_note()` methods.
+2. Register the class with `OrganIncubator`.
+3. `incubate()` instantiates and starts it, tracking state as `RUNNING`.
+4. Use the live instance just like any Python object.
+5. Call `health_check()` and `dispose()` for lifecycle management.
+
+### Complete code — run this as `quickstart_task2.py`
+
+```python
+#!/usr/bin/env python3
+"""
+Task 2: Create a simple organ and manage it with OrganIncubator.
+Run with: python quickstart_task2.py
+"""
+import sqlite3
+import uuid
+from pathlib import Path
+
+from organs.D_Genesis.organs.organ_incubator import OrganIncubator, OrganState
+
+
+# ── 1. Define the organ class ──────────────────────────────────────────────
+
+class NotepadOrgan:
+    """
+    A minimal organ that persists short text notes to SQLite.
+    """
+
+    def __init__(self, db_path: str | None = None):
+        path = db_path or str(Path.home() / ".bos" / "notepad.db")
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        self._conn = sqlite3.connect(path, check_same_thread=False)
+        self._conn.execute("""
+            CREATE TABLE IF NOT EXISTS notes (
+                id    TEXT PRIMARY KEY,
+                title TEXT NOT NULL,
+                body  TEXT NOT NULL
+            )
+        """)
+        self._conn.commit()
+        print(f"   NotepadOrgan initialised at {path}")
+
+    def write_note(self, title: str, body: str) -> str:
+        """Store a note; returns its generated ID."""
+        note_id = str(uuid.uuid4())[:8]
+        self._conn.execute(
+            "INSERT INTO notes (id, title, body) VALUES (?,?,?)",
+            (note_id, title, body),
+        )
+        self._conn.commit()
+        return note_id
+
+    def read_note(self, note_id: str) -> dict | None:
+        """Return a note by ID, or None if not found."""
+        row = self._conn.execute(
+            "SELECT id, title, body FROM notes WHERE id = ?",
+            (note_id,),
+        ).fetchone()
+        return {"id": row[0], "title": row[1], "body": row[2]} if row else None
+
+    def list_notes(self) -> list[dict]:
+        """Return all notes."""
+        rows = self._conn.execute(
+            "SELECT id, title, body FROM notes ORDER BY rowid DESC"
+        ).fetchall()
+        return [{"id": r[0], "title": r[1], "body": r[2]} for r in rows]
+
+
+# ── 2. Register and incubate ───────────────────────────────────────────────
+
+incubator = OrganIncubator()
+
+incubator.register(
+    organ_id="notepad",
+    organ_class=NotepadOrgan,
+    metadata={
+        "description": "Lightweight note storage organ",
+        "version": "1.0.0",
+    },
+)
+print("✅ NotepadOrgan class registered")
+
+# Incubate (instantiates the class and marks it RUNNING)
+notepad: NotepadOrgan = incubator.incubate("notepad")
+state = incubator.get_status("notepad")
+print(f"🏃 Organ state: {state}")   # OrganState.RUNNING
+
+
+# ── 3. Use the live organ instance ─────────────────────────────────────────
+
+note_id_1 = notepad.write_note(
+    title="B-OS First Impressions",
+    body="The Synapse mesh makes routing elegant. Love the EU budget concept.",
+)
+note_id_2 = notepad.write_note(
+    title="TODO",
+    body="Implement the D-Logging organ next.",
+)
+print(f"\n📝 Wrote note 1: {note_id_1}")
+print(f"📝 Wrote note 2: {note_id_2}")
+
+# Read back
+note = notepad.read_note(note_id_1)
+print(f"\n📖 Read back note 1:")
+print(f"   Title : {note['title']}")
+print(f"   Body  : {note['body']}")
+
+# List all
+all_notes = notepad.list_notes()
+print(f"\n📚 Total notes stored: {len(all_notes)}")
+for n in all_notes:
+    print(f"   [{n['id']}] {n['title']}")
+
+
+# ── 4. Health check ────────────────────────────────────────────────────────
+
+health = incubator.health_check("notepad")
+print(f"\n🩺 Health check: {health}")
+
+# List all organs managed by this incubator
+for organ_info in incubator.list_organs():
+    print(f"   Organ: {organ_info['organ_id']} — {organ_info.get('state', 'unknown')}")
+
+
+# ── 5. Dispose ─────────────────────────────────────────────────────────────
+
+incubator.dispose("notepad")
+final_state = incubator.get_status("notepad")
+print(f"\n🧹 Disposed. Final state: {final_state}")   # OrganState.DISPOSED
+```
+
+### Expected output
+
+```
+   NotepadOrgan initialised at ~/.bos/notepad.db
+✅ NotepadOrgan class registered
+🏃 Organ state: OrganState.RUNNING
+
+📝 Wrote note 1: a1b2c3d4
+📝 Wrote note 2: e5f6a7b8
+
+📖 Read back note 1:
+   Title : B-OS First Impressions
+   Body  : The Synapse mesh makes routing elegant. Love the EU budget concept.
+
+📚 Total notes stored: 2
+   [e5f6a7b8] TODO
+   [a1b2c3d4] B-OS First Impressions
+
+🩺 Health check: {'organ_id': 'notepad', 'state': 'RUNNING', ...}
+   Organ: notepad — RUNNING
+
+🧹 Disposed. Final state: OrganState.DISPOSED
+```
+
+---
+
+## Task 3 — Query D-Memory with the Unified API
+
+Use `HoloMemory` directly for low-latency reads/writes, then use `MemoryGateway` for
+token-controlled access — the pattern external agents must follow.
+
+### What happens under the hood
+
+1. `HoloMemory.write()` stores to Working Memory (hot tier, TTL-based).
+2. `HoloMemory.consolidate()` promotes an entry to Long-Term Memory (persistent).
+3. `keyword_search()` and `semantic_search()` query across both tiers.
+4. `MemoryGateway.issue_access_pass()` mints a bearer token.
+5. External reads/writes flow through the gateway, not directly to HoloMemory.
+
+### Complete code — run this as `quickstart_task3.py`
+
+```python
+#!/usr/bin/env python3
+"""
+Task 3: Query D-Memory with the unified API.
+Run with: python quickstart_task3.py
+"""
+from organs.D_Memory.organs.holo_memory import HoloMemory
+from organs.D_Memory.organs.memory_gateway import MemoryGateway
+
+
+# ── 1. Direct HoloMemory access ────────────────────────────────────────────
+
+mem = HoloMemory()
+
+# Write some working-memory entries
+mem.write(
+    key="project:bos:status",
+    value="Active development — microkernel mesh stable",
+    importance=0.9,
+    ttl=7200.0,
+    tags=["project", "status"],
+)
+mem.write(
+    key="project:bos:next_milestone",
+    value="Complete D-Logging organ and integration tests",
+    importance=0.8,
+    ttl=3600.0,
+    tags=["project", "milestone"],
+)
+mem.write(
+    key="agent:planner:last_decision",
+    value="Prioritise D-Immunity audit enhancements",
+    importance=0.7,
+    ttl=1800.0,
+)
+print("✅ Three WM entries written")
+
+# Read back WM-first
+status = mem.read("project:bos:status")
+print(f"\n📖 project:bos:status  → {status}")
+
+milestone = mem.read("project:bos:next_milestone")
+print(f"📖 next_milestone      → {milestone}")
+
+# Keyword search
+print("\n🔍 Keyword search: 'project milestone'")
+kw_results = mem.keyword_search("project milestone", limit=5)
+for r in kw_results:
+    print(f"   [{r.get('key')}] score={r.get('score', 'n/a')}")
+
+# Semantic search (requires embedding model configured)
+print("\n🧠 Semantic search: 'what is the current project status?'")
+sem_results = mem.semantic_search("what is the current project status?", limit=3)
+if sem_results:
+    for r in sem_results:
+        print(f"   [{r.get('key')}] similarity={r.get('score', 'n/a'):.3f}")
+else:
+    print("   (No embedding model configured — semantic search skipped)")
+
+# Consolidate important entry to LTM
+consolidated = mem.consolidate("project:bos:status")
+print(f"\n💾 Consolidated to LTM: {consolidated}")
+
+# Extract facts from raw text
+fact_count = mem.extract_and_store_facts(
+    source_text=(
+        "The B-OS platform reached version 5.4 on 2025-01-15. "
+        "The Synapse mesh supports ten message types and four routing strategies."
+    ),
+    source_uri="bos://docs/quickstart/facts",
+)
+print(f"🧩 Facts extracted and stored: {fact_count}")
+
+# Memory statistics
+stats = mem.get_stats()
+print(f"\n📊 Memory stats: {stats}")
+
+
+# ── 2. Token-gated access via MemoryGateway ────────────────────────────────
+
+print("\n" + "─" * 60)
+print("MemoryGateway — token-controlled access")
+print("─" * 60)
+
+gateway = MemoryGateway()
+
+# Issue access token to an external agent
+token_id, token = gateway.issue_access_pass(
+    worker_id="agent:external-planner-01",
+    role="read_write",
+)
+print(f"\n🎫 Token issued:  id={token_id[:8]}…  token={token[:16]}…")
+
+# Write through gateway
+written_key = gateway.write_memory(
+    uri="bos://organs/D-Memory/holo_memory/write",
+    token=token,
+    content="External planner noted: increase EU budget ceiling for batch jobs.",
+)
+print(f"📝 Wrote via gateway: key={written_key}")
+
+# Read through gateway
+records = gateway.read_memory(
+    uri="bos://organs/D-Memory/holo_memory/read",
+    token=token,
+    limit=3,
+)
+print(f"📚 Read via gateway: {len(records)} records returned")
+for rec in records:
+    print(f"   {rec.get('key', rec)}")
+
+# Revoke token when done
+revoked = gateway.revoke_token(token)
+print(f"\n🔒 Token revoked: {revoked}")
+
+# Attempt to use revoked token — should fail
+try:
+    gateway.read_memory(
+        uri="bos://organs/D-Memory/holo_memory/read",
+        token=token,
+        limit=1,
+    )
+    print("⚠️  Read succeeded after revoke — check gateway implementation")
+except Exception as e:
+    print(f"✅ Revoked token correctly rejected: {type(e).__name__}")
+
+
+# ── 3. Garbage collection ─────────────────────────────────────────────────
+
+gc_stats = mem.run_gc()
+print(f"\n🗑️  GC run: {gc_stats}")
+
+print("\n🎉 Task 3 complete — D-Memory API mastered!")
+```
+
+### Expected output
+
+```
+✅ Three WM entries written
+
+📖 project:bos:status  → Active development — microkernel mesh stable
+📖 next_milestone      → Complete D-Logging organ and integration tests
+
+🔍 Keyword search: 'project milestone'
+   [project:bos:next_milestone] score=0.92
+   [project:bos:status] score=0.87
+
+🧠 Semantic search: 'what is the current project status?'
+   [project:bos:status] similarity=0.941
+   [project:bos:next_milestone] similarity=0.812
+
+💾 Consolidated to LTM: True
+🧩 Facts extracted and stored: 2
+
+📊 Memory stats: {'wm_count': 3, 'ltm_count': 1, ...}
+
+────────────────────────────────────────────────────────────
+MemoryGateway — token-controlled access
+────────────────────────────────────────────────────────────
+
+🎫 Token issued:  id=a1b2c3d4…  token=eyJhbGciOiJIUz…
+📝 Wrote via gateway: key=agent:external-planner-01:note
+📚 Read via gateway: 3 records returned
+   project:bos:status
+   project:bos:next_milestone
+   agent:external-planner-01:note
+
+🔒 Token revoked: True
+✅ Revoked token correctly rejected: PermissionError
+
+🗑️  GC run: {'expired_removed': 0, 'tombstones_cleared': 0}
+
+🎉 Task 3 complete — D-Memory API mastered!
+```
+
+---
+
+## What's Next?
+
+| Goal | Where to look |
+|------|--------------|
+| Full API reference | [`docs/API_REFERENCE.md`](API_REFERENCE.md) |
+| In-depth developer guide | [`docs/DEVELOPER_GUIDE.md`](DEVELOPER_GUIDE.md) |
+| Architecture diagrams | [`docs/20-architecture/`](20-architecture/) |
+| CLI tool reference | [`docs/CLI_GUIDE.md`](CLI_GUIDE.md) |
+| Contributing guidelines | [`CONTRIBUTING.md`](../CONTRIBUTING.md) |
+| System soul / mission | [`SOUL.md`](../SOUL.md) |
+
+### Suggested Exploration Order
+
+1. **Read** `SOUL.md` — understand what B-OS is trying to become.
+2. **Study** `docs/20-architecture/` — see how the Seven Chakras fit together.
+3. **Implement** a real organ that solves a problem you have.
+4. **Write tests first** — TDD is non-negotiable in B-OS.
+5. **Submit a PR** — see `CONTRIBUTING.md` for standards.
+
+---
+
+*Happy building. The mesh is waiting for your workers.*

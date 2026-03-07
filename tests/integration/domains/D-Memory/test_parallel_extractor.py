@@ -20,8 +20,8 @@ import sys
 import time
 from pathlib import Path
 
-# Setup paths
-ROOT = Path(__file__).parent.parent
+# Setup paths — file lives at tests/unit/organs/D-Memory/, repo root is 4 levels up
+ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "nucleus" / "Z-Microkernel" / "organs"))
 sys.path.insert(0, str(ROOT / "nucleus" / "Z-Spore" / "init"))
 sys.path.insert(0, str(ROOT / "organs" / "D-Memory" / "organs" / "nks"))

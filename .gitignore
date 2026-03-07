@@ -143,3 +143,40 @@ conductor/tracks/
 bos_daemon.pid
 workers.pid
 nucleus/Z-Spore/archetypes/history/archetype_vis_*.json
+
+# ============================================
+# File Management Architecture (2026-03-07)
+# ============================================
+
+# Data files (centralized in data/)
+/data/db/*.db
+/data/db/*.sqlite*
+/data/db/**/*.db
+/data/db/**/*.sqlite*
+/data/user/*
+/data/cache/*
+!/data/db/.gitkeep
+!/data/user/.gitkeep
+!/data/cache/.gitkeep
+
+# Log files (centralized in logs/)
+/logs/**/*.log
+/logs/**/*.log.*
+/logs/archive/*
+!/logs/**/.gitkeep
+
+# Runtime files (centralized in .runtime/)
+/.runtime/pids/*
+/.runtime/locks/*
+/.runtime/tmp/*
+/.runtime/cache/*
+/.runtime/workspaces/*
+!/.runtime/**/.gitkeep
+
+# Configuration files (environment-specific)
+/config/env/*.yaml
+/config/env/*.yml
+/config/env/*.json
+/config/env/*.toml
+!/config/env/*.example
+!/config/env/.gitkeep

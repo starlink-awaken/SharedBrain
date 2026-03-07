@@ -209,10 +209,6 @@ def _extract_file_worker(
 
     try:
         _init_worker()
-    except (OSError, ImportError, TypeError, ValueError) as e:
-        return file_path, [], [], f"InitError: {e}"
-
-        # Import using the nks package (paths should be set up by _init_worker)
 
         # Import extractor class dynamically
         if extractor_class_name == "TreeSitterExtractor":
@@ -234,7 +230,6 @@ def _extract_file_worker(
             with open(file_path, encoding="utf-8", errors="ignore") as f:
                 content = f.read()
         except UnicodeDecodeError:
-            # Try with different encoding
             with open(file_path, encoding="latin-1", errors="ignore") as f:
                 content = f.read()
 
@@ -274,6 +269,8 @@ def _extract_file_worker(
 
         return file_path, entities_dicts, relations_dicts, None
 
+    except (OSError, ImportError, TypeError, ValueError) as e:
+        return file_path, [], [], f"InitError: {e}"
     except RuntimeError as e:
         error_msg = f"{type(e).__name__}: {str(e)}"
         return file_path, [], [], error_msg

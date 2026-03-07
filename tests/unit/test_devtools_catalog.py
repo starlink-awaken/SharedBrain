@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).parents[2]
-CATALOG_PATH = REPO_ROOT / "docs" / "DEVTOOLS_CATALOG.md"
+CATALOG_PATH = REPO_ROOT / "docs" / "50-reference" / "52-devtools-catalog.md"
 DEVTOOLS_DIR = REPO_ROOT / "bin" / "devtools"
 PYTHON = sys.executable
 

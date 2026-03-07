@@ -1,33 +1,61 @@
 ---
-Type: Documentation
+Type: Index
 Status: ACTIVE
-Version: 1.0.0
-Owner: '@Sisyphus'
 Layer: L1
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for README.md'
+Class: Gene
+Created: '2026-03-02'
+Updated: '2026-03-07'
+Summary: Strategy section index — active roadmap and forward-looking vision for SharedBrain B-OS
 Tags:
-- auto-metadata
+  - strategy
+  - roadmap
+  - vision
+  - index
 ---
 
-# 愿景文档
+# 🎯 Strategy
 
-本目录包含 SharedBrain 项目的长期愿景和方向文档。
+## 0. 形式化摘要 ≝
 
-## 文档列表
+```logic
+Strategy(SharedBrain) :
+    Define(Active)   : [10-evolution-roadmap-2026]  -- living milestone plan
+    Define(Archive)  : [90-internal/archive/strategy/] -- historical strategy papers
+□ (Strategy_Complete ↔ Active_Roadmap_Exists ∧ Archive_Preserved)
+Constraint: "[!]" (Single_Source_Of_Truth)
+```
 
-（愿景文档将在此列出）
+## 🤖 AI Semantic Context
 
-## 文档格式
+> This section contains **forward-looking, decision-level** documents.
+> Read `10-evolution-roadmap-2026.md` for current milestones and priorities.
+> Historical strategy papers (dated YYYYMMDD-*) are archived in `90-internal/archive/strategy/`.
 
-愿景文档应包含：
+## 📂 Active Documents
 
-1. **愿景陈述**：简洁的愿景描述
-2. **核心价值**：项目的核心价值主张
-3. **长期目标**：3-5 年的目标
-4. **指导原则**：决策的指导原则
-5. **成功标准**：如何衡量成功
+| File | Type | Purpose | Status |
+|------|------|---------|--------|
+| [10-evolution-roadmap-2026.md](10-evolution-roadmap-2026.md) | State | Active B-OS evolution milestones (M1–M4) | ✅ ACTIVE |
+
+## 📦 Archived Strategy Papers
+
+Historical and dated strategy papers have been moved to preserve lineage without polluting active navigation:
+
+| File | Topic | Archive Path |
+|------|-------|-------------|
+| 20260301-leviathan-omni-evolution.md | Omni-Evolution master plan (Grand Arterial Loop, Total Phagocytosis) | `90-internal/archive/strategy/` |
+| 20260302-formal-semantic-compiler.md | Formal semantic compiler (.hifi format) design | `90-internal/archive/strategy/` |
+| 20260302-intent-metabolism-system.md | IMS architecture proposal (pre-implementation) | `90-internal/archive/strategy/` |
+
+> **Note:** The IMS architecture was subsequently implemented; see `docs/20-architecture/22-intent-metabolism-system.md` for the current authoritative design.
+
+## 📋 Document Standards for This Section
+
+- **State docs** (active roadmaps): numbered prefix `NN-topic.md`, no date — versioned via git
+- **Process docs** (strategy sessions, proposals): dated prefix `YYYYMMDD-topic.md` → archive after superseded
+- All documents must include frontmatter with `Type`, `Status`, `Layer`, and `Summary`
 
 ---
 
-**维护者**：产品团队
+**Audience**: Decision-makers, product owners, principal engineers
+**Maintainer**: Architecture team

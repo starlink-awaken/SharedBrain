@@ -130,7 +130,7 @@ tests/
 │           └── data/
 │
 ├── integration/                   # 集成测试 (111+ 测试)
-│   ├── D-Domains/               # 跨域集成测试
+│   ├── domains/                 # 跨域集成测试
 │   │   ├── test_bos_uri_routing.py
 │   │   ├── test_cross_domain_uri_calls.py
 │   │   ├── test_end_to_end.py
@@ -288,7 +288,7 @@ python3 -m pytest tests/unit/organs/D-Memory/nks/integration/ -v
 python3 -m pytest tests/integration/ -v
 
 # 运行跨域集成测试
-python3 -m pytest tests/integration/D-Domains/ -v
+python3 -m pytest tests/integration/domains/ -v
 
 # 运行工作流测试
 python3 -m pytest tests/integration/workflows/ -v

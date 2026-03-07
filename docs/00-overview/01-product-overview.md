@@ -240,3 +240,93 @@ bos://domain/resource/action
 ---
 
 **下一步**: 阅读 [快速开始](./02-快速开始.md) 开始使用 SharedBrain
+
+---
+
+## 里程碑完成状态 (Milestone Status)
+
+> 版本: 6.0.0 | 测试基线: 1254 passed / 105 failed（较上版本 +193 通过）
+
+| 里程碑 | 描述 | 关键产物 | 新增测试 | 状态 |
+|--------|------|------|----------|------|
+| **Phase 0-M2** | 基础设施、执行管道、安全可靠性加固 | AuditLedger, BaseMembrane, SynapseRouter | +49 | ✅ 完成 |
+| **M3-M4** | 分布式联邦、治理管道、MEMRL 自治演化 | RFCPipeline, MEMRL, FederationRouter | +60 | ✅ 完成 |
+| **M5 自主演化** | 全域自主演化与知识图谱强化 (20260305) | FactGraph (CTE), AutonomousEvolver, P2P Neural Net | +25 | ✅ 完成 |
+| **HCI 突破** | 深度项目治理与蜂群演进 (20260306) | Soul Injection (附身模式), Vision Metabolism, Longcat 并网 | +12 | ✅ 完成 |
+
+---
+
+## M5 & HCI 核心功能增补
+
+### M5 自主演化 (AutonomousEvolution)
+
+- **P2P Neural Net**: 分布式节点发现与能力广播
+  - `DistributedDiscovery`: 基于 HTTP 心跳与 Load Score (CPU/MEM) 的动态路由
+  - `URIRouter`: 负载均衡分发，自动选择最优物理路径执行 `bos://` 请求
+- **Structured Blackboard (Fact Graph)**: 基于 SQLite JSON1 + Recursive CTE 的结构化事实图谱，支持多层关系深度逻辑推理
+- **Genesis Recursion (演化递归)**:
+  - `AutonomousEvolver`: Arena 失败 → LLM 补丁 → @Devil 审计 → 动态热加载自动进化循环
+  - 知识固化: 将成功的临时任务流自动转化为 `Z-Spore` Archetype
+
+### HCI 突破 (Deep Governance)
+
+- **Vision Metabolism (愿景代谢)**:
+  - `VisionMetabolizer`: 将宏大愿景分形拆解为 `Symphony` 任务 DAG
+  - `IntentParticle`: 增加 `VISION` 类型与 `PLANNING` 生命周期阶段
+- **D-Logos (对齐治理域)** (全新器官):
+  - `MetaEvolve`: 从代码变更语义自动推断并同步更新系统文档
+  - `AlignmentEngine`: 确保愿景、规格与实现之间的三位一体强对齐
+- **LLMSynapseAdapter**: 重构为多协议驱动，支持 OpenAI 与 Anthropic (Longcat) 协议透明切换
+
+---
+
+## 核心流程图
+
+### 全域自主演化流程 (Omni-Evolution Loop)
+
+```
+[系统异常/Arena失败]
+        │
+        ▼
+[D-Genesis: AutonomousEvolver] ──→ 提取错误上下文 ──→ 呼叫认知算力 (Longcat/Ollama)
+        │
+        ▼
+[@Devil: Risk Audit] ──→ 计算 ACL 深度 TL ──→ (TL < 3? 自动合并 : 提交 Staging)
+        │
+        ▼
+[D-Execution: StructuralMerger] ──→ 执行 AST 级别代码缝合
+        │
+        ▼
+[D-Logos: MetaEvolve] ──→ 同步更新相关文档 ──→ 记录事实到 FactGraph
+```
+
+### 深度治理与蜂群协作流程 (Deep Governance)
+
+```
+[用户: /possess soul.yaml] ──→ [Agent 获得特定人格与角色]
+        │
+        ▼
+[用户: 提交宏大愿景指令] ──→ [IMS: Vision Metabolism] ──→ [生成任务 DAG]
+        │
+        ▼
+[SemanticOrchestrator] ──→ [动态分化虚拟角色 (Virtual Roles)] ──→ [分配执行结]
+        │
+        ▼
+[Symphony Protocol] ──→ [Master 节点全程审批] ──→ [异步 FactGraph 通信]
+        │
+        ▼
+[Arena Review] ──→ [全息评分] ──→ [经济奖励 & 基因固化]
+```
+
+---
+
+## 技术栈 (Technology Stack)
+
+| 类别 | 技术 | 备注 |
+|------|------|------|
+| **Core** | Python ≥ 3.10 | 异步 IO (`asyncio`) |
+| **Persistence** | SQLite (WAL) | 包含 JSON1 与 Recursive CTE 支持 |
+| **P2P** | HTTP Relay + Discovery | 负载均衡路由与能力广播 |
+| **LLM** | Longcat (Anthropic-Compat) | 默认认知 CPU，支持 Claude-3.5 系列 |
+| **VCS** | Git Worktree | 用于物理任务沙盒隔离与回滚 |
+| **Logic** | NetworkX + Tree-sitter | 知识图谱分析与 AST 代码演化 |

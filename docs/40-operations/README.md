@@ -1,124 +1,59 @@
 ---
-Type: Documentation
+Type: Index
 Status: ACTIVE
-Version: 1.0.0
-Owner: '@Sisyphus'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for README.md'
-Tags:
-- auto-metadata
+Summary: Operations section index — bootstrap, deployment prerequisites, deployment guide, health checks, and troubleshooting for SharedBrain B-OS
+Updated: '2026-03-07'
 ---
 
-# 运维层文档
+# 运维层文档 (Operations)
 
-本目录包含系统部署、监控和维护的运维文档。
+本层包含系统部署、运行维护和故障排查的全套运维文档。
 
-## 目录结构
+**目标受众**: 运维工程师、SRE、系统管理员
 
-```
-40-operations/
-├── deployment/           # 部署指南
-├── monitoring/           # 监控配置
-└── troubleshooting/      # 故障排查
-```
+## 本节文档
 
-## 文档类型
+| 文件 | 描述 |
+|------|------|
+| [41-bootstrap-usage.md](41-bootstrap-usage.md) | Bootstrap 使用指南——系统初始化与自举流程 |
+| [40-prerequisites.md](40-prerequisites.md) | 部署前置条件——环境要求、依赖安装、系统检查 |
+| [45-detailed-deployment.md](45-detailed-deployment.md) | 详细部署流程——分步骤部署说明与配置 |
+| [46-health-check-guide.md](46-health-check-guide.md) | 健康检查指南——服务健康验证、状态监控 |
+| [50-deployment-guide.md](50-deployment-guide.md) | 部署指南——完整部署流程（推荐入口） |
+| [60-troubleshooting-guide.md](60-troubleshooting-guide.md) | 故障排查指南——常见问题、诊断流程、应急响应 |
+| [build-tools/makefile](build-tools/makefile) | Makefile——构建自动化工具配置 |
 
-### 部署指南 (deployment/)
-系统部署和配置的详细说明。
+## 推荐使用顺序
 
-**内容**：
-- 环境准备
-- 部署步骤
-- 配置说明
-- 版本升级
-- 回滚方案
+**首次部署**:
+1. [40-prerequisites.md](40-prerequisites.md) — 确认环境满足要求
+2. [50-deployment-guide.md](50-deployment-guide.md) — 执行标准部署
+3. [46-health-check-guide.md](46-health-check-guide.md) — 验证部署成功
 
-**示例**：
-- `50-deployment-guide.md` - 部署指南
-- `environment-setup.md` - 环境配置
-- `upgrade-procedure.md` - 升级流程
+**深度部署 / 定制**:
+1. [45-detailed-deployment.md](45-detailed-deployment.md) — 分步骤详细配置
 
-### 监控配置 (monitoring/)
-系统监控和告警的配置文档。
+**系统自举**:
+1. [41-bootstrap-usage.md](41-bootstrap-usage.md)
 
-**内容**：
-- 监控指标
-- 告警规则
-- 仪表板配置
-- 日志收集
-- 性能基线
-
-**示例**：
-- `metrics-definition.md` - 指标定义
-- `alert-rules.md` - 告警规则
-- `dashboard-setup.md` - 仪表板配置
-
-### 故障排查 (troubleshooting/)
-常见问题和故障排查指南。
-
-**内容**：
-- 常见问题 FAQ
-- 故障排查流程
-- 应急响应手册
-- 问题案例库
-
-**示例**：
-- `common-issues.md` - 常见问题
-- `incident-response.md` - 应急响应
-- `performance-tuning.md` - 性能调优
-
-## 文档命名规范
-
-- 部署文档：`{number}-{topic}.md`（如 `50-deployment-guide.md`）
-- 监控文档：`{topic}.md`（如 `metrics-definition.md`）
-- 故障排查：`{topic}.md`（如 `common-issues.md`）
+**故障排查**:
+1. [60-troubleshooting-guide.md](60-troubleshooting-guide.md)
 
 ## 运维原则
 
-1. **自动化优先**：能自动化的绝不手动
-2. **可观测性**：系统状态可见、可追踪
-3. **故障预防**：主动监控，提前发现问题
-4. **快速恢复**：故障发生时快速定位和恢复
-5. **持续改进**：从故障中学习，优化系统
-
-## 运维检查清单
-
-### 日常检查
-- [ ] 系统健康状态
-- [ ] 资源使用情况
-- [ ] 错误日志
-- [ ] 性能指标
-
-### 周度检查
-- [ ] 备份验证
-- [ ] 安全更新
-- [ ] 容量规划
-- [ ] 告警规则审查
-
-### 月度检查
-- [ ] 性能趋势分析
-- [ ] 成本优化
-- [ ] 文档更新
-- [ ] 应急演练
-
-## 应急联系人
-
-| 角色 | 职责 | 联系方式 |
-|------|------|----------|
-| 系统管理员 | 系统维护 | - |
-| 数据库管理员 | 数据库运维 | - |
-| 网络工程师 | 网络问题 | - |
-| 安全工程师 | 安全事件 | - |
+1. **自动化优先**: 能自动化的绝不手动
+2. **可观测性**: 系统状态可见、可追踪
+3. **故障预防**: 主动监控，提前发现问题
+4. **快速恢复**: 故障发生时快速定位和恢复
+5. **持续改进**: 从故障中学习，优化系统
 
 ## 相关文档
 
-- [架构文档](../20-architecture/) - 了解系统架构
-- [技术参考](../50-reference/technical/) - 技术细节
-- [实施项目](../30-implementation/) - 部署的项目
+- [架构文档](../20-architecture/) — 了解系统架构
+- [用户指南](../30-user-guides/) — 操作手册
+- [API 参考](../60-api/) — BOS capabilities 和 NKS API
 
 ---
 
-**维护者**：运维团队、SRE
-**更新频率**：持续更新
+**维护者**: 运维团队、SRE | **更新频率**: 持续更新
