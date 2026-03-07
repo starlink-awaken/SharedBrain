@@ -258,18 +258,32 @@ class TestHatchErrors:
             with pytest.raises(HatchError):
                 hatcher.hatch(_spore(template="nonexistent_binary '{TASK_PROMPT}'"), "task", eu_budget=50.0)
 
-
 # ===========================================================================
-# 5. internal_thread handler_type raises ValueError
+# 5. internal_thread handler_type now implemented — verify it does NOT raise
 # ===========================================================================
 
 class TestUnsupportedHandlerType:
-    """Tests that unsupported handler types raise ValueError."""
+    """Tests for handler_type dispatch."""
 
     def test_internal_thread_handler_raises_value_error(self, hatcher):
-        """hatch() with handler_type='internal_thread' raises ValueError (not implemented)."""
+        """hatch() with handler_type='internal_thread' now succeeds (Phase 3A implemented).
+
+        The old behaviour (raising ValueError) is superseded.  This test is
+        retained under the original name to preserve test-suite stability and
+        documents the Phase 3A contract: internal_thread must NOT raise.
+        """
+        from result_bus import ResultBus  # noqa: PLC0415
+        ResultBus.reset_instance()
         spore = _spore(handler_type="internal_thread")
-        with pytest.raises(ValueError, match="internal_thread"):
+        # Should not raise — internal_thread is now a supported handler_type
+        handle = hatcher.hatch(spore, "task", eu_budget=50.0)
+        assert handle.state.value == "ACTIVE"
+        ResultBus.reset_instance()
+
+    def test_truly_unsupported_handler_type_raises_value_error(self, hatcher):
+        """hatch() with a genuinely unsupported handler_type raises ValueError."""
+        spore = _spore(handler_type="telepathy_subprocess")
+        with pytest.raises(ValueError, match="telepathy_subprocess"):
             hatcher.hatch(spore, "task", eu_budget=50.0)
 
 

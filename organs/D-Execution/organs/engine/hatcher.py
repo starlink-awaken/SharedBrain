@@ -5,12 +5,14 @@ import shlex
 import signal
 import subprocess
 import sys
+import threading
 import time
 import uuid
+from collections.abc import Callable
 from threading import RLock
 from typing import Any
 
-from nucleus.interfaces.swarm import WorkerHandle, WorkerState
+from nucleus.interfaces.swarm import TaskResult, WorkerHandle, WorkerState
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 # =============================================================================
@@ -70,6 +72,105 @@ logger = logging.getLogger(__name__)
 _DEFAULT_HATCH_TIMEOUT_S: float = 30.0
 _PROCESS_POLL_INTERVAL_S: float = 0.25  # How often to check if process started
 
+# ─── Internal-thread executor registry ───────────────────────────────────────
+# Maps spore_id (or prefix) → callable(task_prompt, soul_context) → (output, quality)
+_INTERNAL_THREAD_EXECUTORS: dict[str, Callable[[str, dict | None], tuple[str, float]]] = {}
+
+
+def register_internal_executor(spore_prefix: str, executor: Callable) -> None:
+    """Register a callable as the executor for internal-thread spores matching *spore_prefix*.
+
+    The executor signature is::
+
+        def executor(task_prompt: str, soul_context: dict | None) -> tuple[str, float]:
+            ...  # returns (output_text, quality_score)
+
+    Args:
+        spore_prefix: Spore ID (or prefix) to match at execution time.
+        executor:     Callable invoked inside the thread with
+                      (task_prompt, soul_context).
+    """
+    _INTERNAL_THREAD_EXECUTORS[spore_prefix] = executor
+    logger.debug("[Hatcher] Registered internal executor for spore prefix '%s'.", spore_prefix)
+
+
+# ─── Module-level thread worker function ─────────────────────────────────────
+
+def _thread_worker(
+    worker_id: str,
+    spore_id: str,
+    task_prompt: str,
+    soul_context: dict | None,
+    eu_budget: float,
+    result_bus: Any,
+    cancel_event: threading.Event,
+) -> None:
+    """Thread target for in-process swarm workers.
+
+    Looks up a registered executor by *spore_id* (full match, then 8-char
+    prefix fallback).  Falls back to a deterministic echo task when no
+    executor is registered — which is useful for testing and lightweight work.
+
+    Posts a :class:`~nucleus.interfaces.swarm.TaskResult` to *result_bus*
+    unconditionally on completion (success or failure).
+    """
+    import time as _time  # local alias to avoid shadowing module-level name
+
+    start = _time.time()
+
+    # ── Early-out on cancellation ─────────────────────────────────────────
+    if cancel_event.is_set():
+        result = TaskResult(
+            task_id=f"T-{worker_id[:8]}",
+            worker_id=worker_id,
+            success=False,
+            output="",
+            eu_consumed=0.0,
+            duration_s=0.0,
+            quality_score=0.0,
+            error="Task cancelled before execution",
+        )
+        result_bus.post_result(result)
+        return
+
+    try:
+        # Executor lookup: full spore_id first, then 8-char prefix, then worker_id prefix
+        executor = (
+            _INTERNAL_THREAD_EXECUTORS.get(spore_id)
+            or _INTERNAL_THREAD_EXECUTORS.get(spore_id[:8])
+            or _INTERNAL_THREAD_EXECUTORS.get(worker_id[:8])
+        )
+        if executor is None:
+            # Default: echo task (useful for testing and lightweight work)
+            output = f"[internal-thread] Task completed: {task_prompt[:100]}"
+            quality = 0.8
+        else:
+            output, quality = executor(task_prompt, soul_context)
+
+        result = TaskResult(
+            task_id=f"T-{worker_id[:8]}",
+            worker_id=worker_id,
+            success=True,
+            output=output,
+            eu_consumed=min(0.1, eu_budget),
+            duration_s=_time.time() - start,
+            quality_score=quality,
+            error="",
+        )
+    except Exception as exc:  # noqa: BLE001
+        result = TaskResult(
+            task_id=f"T-{worker_id[:8]}",
+            worker_id=worker_id,
+            success=False,
+            output="",
+            eu_consumed=0.0,
+            duration_s=_time.time() - start,
+            quality_score=0.0,
+            error=str(exc),
+        )
+
+    result_bus.post_result(result)
+
 
 class HatchTimeoutError(TimeoutError):
     """Raised when a worker process does not start within the hatch timeout."""
@@ -100,6 +201,9 @@ class Hatcher(BaseMembrane):
         self._lock = RLock()
         # worker_id → WorkerHandle for all hatched workers this instance manages
         self._handles: dict[str, WorkerHandle] = {}
+        # Internal-thread tracking (separate from subprocess handles)
+        self._threads: dict[str, threading.Thread] = {}
+        self._cancel_events: dict[str, threading.Event] = {}
         self.initialize()
 
     # ─── IOrgan ───────────────────────────────────────────────────────────────
@@ -163,14 +267,23 @@ class Hatcher(BaseMembrane):
             return self._hatch_cli_subprocess(
                 spore_config, task_prompt, eu_budget, hatch_timeout, soul_context=soul_context
             )
+        elif handler_type == "internal_thread":
+            return self._hatch_internal_thread(
+                spore_config, task_prompt, eu_budget, soul_context=soul_context
+            )
         else:
             raise ValueError(
                 f"[Hatcher] Unsupported handler_type='{handler_type}' for spore '{spore_id}'. "
-                f"Only 'cli_subprocess' is currently implemented."
+                f"Supported types: 'cli_subprocess', 'internal_thread'."
             )
 
     def terminate(self, worker_id: str, reason: str = "explicit_terminate") -> None:
-        """Gracefully terminate a managed worker (SIGTERM → 5s → SIGKILL).
+        """Gracefully terminate a managed worker.
+
+        For *cli_subprocess* workers: SIGTERM → 5s grace → SIGKILL.
+        For *internal_thread* workers: sets the cancellation Event and joins
+        the thread with a 5-second timeout (Python threads cannot be forcibly
+        killed, so the timeout is best-effort).
 
         Args:
             worker_id: ID of the worker to terminate.
@@ -181,9 +294,15 @@ class Hatcher(BaseMembrane):
         """
         with self._lock:
             handle = self._handles.get(worker_id)
+            is_thread = worker_id in self._threads
+
         if handle is None:
             raise KeyError(f"[Hatcher] Unknown worker_id='{worker_id}'")
-        self._terminate_process(handle, reason=reason)
+
+        if is_thread:
+            self._terminate_thread(worker_id, reason=reason)
+        else:
+            self._terminate_process(handle, reason=reason)
 
     # ─── Internal helpers ─────────────────────────────────────────────────────
 
@@ -341,6 +460,127 @@ class Hatcher(BaseMembrane):
             f"(pid={process.pid}, eu_budget={eu_budget})"
         )
         return handle
+
+    def _hatch_internal_thread(
+        self,
+        spore_config: dict[str, Any],
+        task_prompt: str,
+        eu_budget: float,
+        soul_context: dict | None = None,
+    ) -> WorkerHandle:
+        """Spawn a swarm worker as an in-process daemon thread.
+
+        The thread function:
+
+        1. Accepts *task_prompt* and *soul_context* as inputs.
+        2. Calls the registered executor (if any) **or** runs a default echo task.
+        3. Posts a :class:`~nucleus.interfaces.swarm.TaskResult` to the
+           process-wide :class:`ResultBus` on completion.
+        4. Handles exceptions gracefully — posts a failed TaskResult instead of
+           propagating, so the thread never crashes silently.
+
+        Args:
+            spore_config: Spore dict (must have ``handler_type: internal_thread``).
+            task_prompt:  Raw task description forwarded to the executor.
+            eu_budget:    EU budget ceiling; capped to 0.1 EU per task.
+            soul_context: Optional soul role context forwarded to the executor.
+
+        Returns:
+            A :class:`WorkerHandle` with ``state=ACTIVE``, ``pid=thread.ident``,
+            and ``process=None``.
+        """
+        # Lazy import to avoid circular dep at module load time
+        try:
+            from organs.D_Execution.organs.engine.result_bus import ResultBus
+        except ImportError:
+            from engine.result_bus import ResultBus  # type: ignore[no-redef]
+
+        spore_id = spore_config.get("id", "unknown")
+        capabilities: list[str] = spore_config.get("capabilities", [])
+        worker_id = f"worker_{spore_id}_{uuid.uuid4().hex[:8]}"
+
+        result_bus = ResultBus.get_instance()
+        cancel_event = threading.Event()
+
+        thread = threading.Thread(
+            target=_thread_worker,
+            kwargs={
+                "worker_id": worker_id,
+                "spore_id": spore_id,
+                "task_prompt": task_prompt,
+                "soul_context": soul_context,
+                "eu_budget": eu_budget,
+                "result_bus": result_bus,
+                "cancel_event": cancel_event,
+            },
+            daemon=True,
+            name=f"swarm-{worker_id[:28]}",
+        )
+        thread.start()
+
+        now = time.time()
+        handle = WorkerHandle(
+            worker_id=worker_id,
+            spore_id=spore_id,
+            pid=thread.ident or 0,  # thread.ident is set after start()
+            state=WorkerState.ACTIVE,
+            eu_budget=eu_budget,
+            eu_consumed=0.0,
+            started_at=now,
+            last_heartbeat=now,
+            capabilities=capabilities,
+            process=None,  # no subprocess for internal threads
+        )
+
+        with self._lock:
+            self._handles[worker_id] = handle
+            self._threads[worker_id] = thread
+            self._cancel_events[worker_id] = cancel_event
+
+        logger.info(
+            f"[Hatcher] ✅ Internal thread worker '{worker_id}' hatched "
+            f"(thread_ident={thread.ident}, eu_budget={eu_budget})"
+        )
+        return handle
+
+    def _terminate_thread(self, worker_id: str, reason: str) -> None:
+        """Signal a thread worker to stop via its cancellation Event.
+
+        Sets the cancellation :class:`threading.Event` so the thread can exit
+        gracefully, then joins with a 5-second timeout.  Because Python threads
+        cannot be forcibly killed, callers should treat this as best-effort.
+
+        Args:
+            worker_id: ID of the internal-thread worker to terminate.
+            reason:    Human-readable reason for logging.
+        """
+        with self._lock:
+            cancel_event = self._cancel_events.get(worker_id)
+            thread = self._threads.get(worker_id)
+
+        if cancel_event is not None:
+            cancel_event.set()
+            logger.info(
+                f"[Hatcher] Cancel event set for thread worker "
+                f"'{worker_id}' reason='{reason}'"
+            )
+
+        if thread is not None and thread.is_alive():
+            thread.join(timeout=5.0)
+            if thread.is_alive():
+                logger.warning(
+                    f"[Hatcher] Thread worker '{worker_id}' still alive "
+                    f"after 5s join — cannot forcibly terminate."
+                )
+
+        with self._lock:
+            self._threads.pop(worker_id, None)
+            self._cancel_events.pop(worker_id, None)
+            handle = self._handles.get(worker_id)
+            if handle is not None:
+                handle.state = WorkerState.REAPED
+
+        logger.info(f"[Hatcher] Thread worker '{worker_id}' terminated (reason='{reason}').")
 
     def _terminate_process(self, handle: WorkerHandle, reason: str) -> None:
         """SIGTERM → 5s grace period → SIGKILL sequence."""

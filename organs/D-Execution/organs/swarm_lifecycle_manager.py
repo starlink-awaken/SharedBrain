@@ -195,6 +195,9 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         # Soul context: set when a possession session becomes active
         self._soul_context: dict | None = None
 
+        # Track internal-thread worker IDs for list_active_threads()
+        self._thread_worker_ids: set[str] = set()
+
         # Result collector — started in initialize()
         self._result_collector: SwarmResultCollector | None = None
 
@@ -271,6 +274,24 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
                 h
                 for h in self._workers.values()
                 if h.state in (WorkerState.ACTIVE, WorkerState.STARVING)
+            ]
+
+    def list_active_threads(self) -> list[WorkerHandle]:
+        """Return WorkerHandles for all active internal-thread workers.
+
+        Filters the worker registry to those spawned via ``handler_type:
+        internal_thread`` that are currently in ACTIVE or STARVING state.
+
+        Returns:
+            List of :class:`~nucleus.interfaces.swarm.WorkerHandle` objects
+            (may be empty if no thread workers are active).
+        """
+        with self._lock:
+            return [
+                h
+                for worker_id, h in self._workers.items()
+                if worker_id in self._thread_worker_ids
+                and h.state in (WorkerState.ACTIVE, WorkerState.STARVING)
             ]
 
     # ─── Extended public API ──────────────────────────────────────────────────
@@ -576,6 +597,9 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         with self._lock:
             self._workers.pop(placeholder_id, None)
             self._workers[handle.worker_id] = handle
+            # Track internal-thread workers for list_active_threads()
+            if spore_config.get("handler_type") == "internal_thread":
+                self._thread_worker_ids.add(handle.worker_id)
 
         # Wire watchdog monitoring for this worker
         if self._watchdog is not None:
