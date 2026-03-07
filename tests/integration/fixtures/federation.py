@@ -62,12 +62,19 @@ async def simulate_handshake(pair: MockNodePair) -> tuple[bool, bool]:
         node was auto-registered in the peer's registry.
     """
     # Import here to avoid module-level import issues in test collection.
+    import tempfile  # noqa: PLC0415
+
+    from organs.D_Gateway.organs.node_identity import NodeIdentityManager  # noqa: PLC0415
     from organs.D_Gateway.organs.synapse_link import SynapseLink  # noqa: PLC0415
 
-    # Create two isolated SynapseLink instances (no identity needed for
-    # handle_hello — it only reads payload fields).
-    link_a = SynapseLink(local_identity=None)  # type: ignore[arg-type]
-    link_b = SynapseLink(local_identity=None)  # type: ignore[arg-type]
+    # Create real (but temporary) node identities so handle_hello can return
+    # our own node_id/public_key in the response.
+    with tempfile.TemporaryDirectory() as td:
+        id_a = NodeIdentityManager(identity_path=f"{td}/id_a.json").load_or_create()
+        id_b = NodeIdentityManager(identity_path=f"{td}/id_b.json").load_or_create()
+
+    link_a = SynapseLink(local_identity=id_a)
+    link_b = SynapseLink(local_identity=id_b)
 
     # Node B sends hello to A
     hello_from_b = {
