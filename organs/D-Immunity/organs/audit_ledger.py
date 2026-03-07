@@ -301,6 +301,54 @@ class AuditLedger(BaseMembrane):
             raise
         _log.info("📜 [Audit] Action logged: %s by %s (Chain Integrity: OK)", action, actor)
 
+    def log_architecture_violation(
+        self,
+        violation_id: str,
+        violation_type: str,
+        file_path: str,
+        threat_level: int,
+        category: str,
+        description: str,
+        justification: str | None = None,
+        fix_instructions: str | None = None,
+    ) -> None:
+        """Log an architecture violation to the audit ledger.
+
+        This is a specialized version of log_action() for architecture violations,
+        maintaining backward compatibility while adding violation-specific metadata.
+
+        Args:
+            violation_id: Unique identifier for the violation
+            violation_type: Type of violation (e.g., "NUCLEUS_CONTAMINATION")
+            file_path: Path to the file with the violation
+            threat_level: Threat level (1-5)
+            category: Violation category (e.g., "nucleus_purity")
+            description: Human-readable description
+            justification: Optional justification for the threat level
+            fix_instructions: Optional instructions for fixing the violation
+
+        Raises:
+            sqlite3.Error: Propagated if the INSERT fails after logging.
+        """
+        details = {
+            "violation_id": violation_id,
+            "violation_type": violation_type,
+            "threat_level": threat_level,
+            "category": category,
+            "description": description,
+            "justification": justification,
+            "fix_instructions": fix_instructions,
+            "violation_source": "static",  # Mark as static analysis violation
+        }
+
+        self.log_action(
+            actor="ArchitectureValidator",
+            action="ARCHITECTURE_VIOLATION",
+            resource=file_path,
+            result="DETECTED",
+            details=details,
+        )
+
     def _get_last_hash(self) -> str:
         """Return the ``chain_hash`` of the most-recent record.
 
@@ -406,6 +454,263 @@ class AuditLedger(BaseMembrane):
         except sqlite3.Error as e:
             _log.error("validate_internal_state failed: %s", e)
             return False
+
+    def query_by_violation_type(self, violation_source: str = "static") -> list[dict]:
+        """Query architecture violations by source type (static or runtime).
+
+        Args:
+            violation_source: "static" for static analysis violations,
+                            "runtime" for runtime violations
+
+        Returns:
+            List of violation records matching the source type
+        """
+        try:
+            conn = self._get_conn()
+            rows = conn.execute(
+                """
+                SELECT id, timestamp, actor, action, resource, result, details, prev_hash, chain_hash
+                FROM audit_log
+                WHERE action = 'ARCHITECTURE_VIOLATION'
+                ORDER BY timestamp DESC
+                """
+            ).fetchall()
+
+            violations = []
+            for row in rows:
+                row_id, timestamp, actor, action, resource, result, details_raw, prev_hash, chain_hash = row
+                try:
+                    details = json.loads(details_raw) if details_raw else {}
+                except (TypeError, ValueError):
+                    details = {}
+
+                # Filter by violation_source
+                if details.get("violation_source") == violation_source:
+                    violations.append({
+                        "id": row_id,
+                        "timestamp": timestamp,
+                        "actor": actor,
+                        "action": action,
+                        "resource": resource,
+                        "result": result,
+                        "details": details,
+                        "prev_hash": prev_hash,
+                        "chain_hash": chain_hash,
+                    })
+
+            return violations
+        except sqlite3.Error as e:
+            _log.error("query_by_violation_type failed: %s", e)
+            return []
+
+    def query_by_threat_level(self, min_level: int = 1, max_level: int = 5) -> list[dict]:
+        """Query architecture violations by threat level range.
+
+        Args:
+            min_level: Minimum threat level (1-5)
+            max_level: Maximum threat level (1-5)
+
+        Returns:
+            List of violation records within the threat level range
+        """
+        try:
+            conn = self._get_conn()
+            rows = conn.execute(
+                """
+                SELECT id, timestamp, actor, action, resource, result, details, prev_hash, chain_hash
+                FROM audit_log
+                WHERE action = 'ARCHITECTURE_VIOLATION'
+                ORDER BY timestamp DESC
+                """
+            ).fetchall()
+
+            violations = []
+            for row in rows:
+                row_id, timestamp, actor, action, resource, result, details_raw, prev_hash, chain_hash = row
+                try:
+                    details = json.loads(details_raw) if details_raw else {}
+                except (TypeError, ValueError):
+                    details = {}
+
+                # Filter by threat level
+                threat_level = details.get("threat_level", 0)
+                if min_level <= threat_level <= max_level:
+                    violations.append({
+                        "id": row_id,
+                        "timestamp": timestamp,
+                        "actor": actor,
+                        "action": action,
+                        "resource": resource,
+                        "result": result,
+                        "details": details,
+                        "prev_hash": prev_hash,
+                        "chain_hash": chain_hash,
+                    })
+
+            return violations
+        except sqlite3.Error as e:
+            _log.error("query_by_threat_level failed: %s", e)
+            return []
+
+    def query_by_time_range(self, start_time: float, end_time: float) -> list[dict]:
+        """Query architecture violations within a time range.
+
+        Args:
+            start_time: Start timestamp (Unix epoch)
+            end_time: End timestamp (Unix epoch)
+
+        Returns:
+            List of violation records within the time range
+        """
+        try:
+            conn = self._get_conn()
+            rows = conn.execute(
+                """
+                SELECT id, timestamp, actor, action, resource, result, details, prev_hash, chain_hash
+                FROM audit_log
+                WHERE action = 'ARCHITECTURE_VIOLATION'
+                  AND timestamp >= ?
+                  AND timestamp <= ?
+                ORDER BY timestamp DESC
+                """,
+                (start_time, end_time),
+            ).fetchall()
+
+            violations = []
+            for row in rows:
+                row_id, timestamp, actor, action, resource, result, details_raw, prev_hash, chain_hash = row
+                try:
+                    details = json.loads(details_raw) if details_raw else {}
+                except (TypeError, ValueError):
+                    details = {}
+
+                violations.append({
+                    "id": row_id,
+                    "timestamp": timestamp,
+                    "actor": actor,
+                    "action": action,
+                    "resource": resource,
+                    "result": result,
+                    "details": details,
+                    "prev_hash": prev_hash,
+                    "chain_hash": chain_hash,
+                })
+
+            return violations
+        except sqlite3.Error as e:
+            _log.error("query_by_time_range failed: %s", e)
+            return []
+
+    def query_by_file_path(self, file_path: str) -> list[dict]:
+        """Query architecture violations for a specific file path.
+
+        Args:
+            file_path: File path to query violations for
+
+        Returns:
+            List of violation records for the specified file
+        """
+        try:
+            conn = self._get_conn()
+            rows = conn.execute(
+                """
+                SELECT id, timestamp, actor, action, resource, result, details, prev_hash, chain_hash
+                FROM audit_log
+                WHERE action = 'ARCHITECTURE_VIOLATION'
+                  AND resource = ?
+                ORDER BY timestamp DESC
+                """,
+                (file_path,),
+            ).fetchall()
+
+            violations = []
+            for row in rows:
+                row_id, timestamp, actor, action, resource, result, details_raw, prev_hash, chain_hash = row
+                try:
+                    details = json.loads(details_raw) if details_raw else {}
+                except (TypeError, ValueError):
+                    details = {}
+
+                violations.append({
+                    "id": row_id,
+                    "timestamp": timestamp,
+                    "actor": actor,
+                    "action": action,
+                    "resource": resource,
+                    "result": result,
+                    "details": details,
+                    "prev_hash": prev_hash,
+                    "chain_hash": chain_hash,
+                })
+
+            return violations
+        except sqlite3.Error as e:
+            _log.error("query_by_file_path failed: %s", e)
+            return []
+
+    def export_to_json(self, output_path: str | Path, filter_action: str | None = None) -> None:
+        """Export audit log to JSON file.
+
+        Args:
+            output_path: Path to write JSON file
+            filter_action: Optional action filter (e.g., "ARCHITECTURE_VIOLATION")
+
+        Raises:
+            sqlite3.Error: Propagated on database failure
+            IOError: Propagated on file write failure
+        """
+        try:
+            conn = self._get_conn()
+            if filter_action:
+                rows = conn.execute(
+                    """
+                    SELECT id, timestamp, actor, action, resource, result, details, prev_hash, chain_hash
+                    FROM audit_log
+                    WHERE action = ?
+                    ORDER BY timestamp DESC
+                    """,
+                    (filter_action,),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    """
+                    SELECT id, timestamp, actor, action, resource, result, details, prev_hash, chain_hash
+                    FROM audit_log
+                    ORDER BY timestamp DESC
+                    """
+                ).fetchall()
+
+            records = []
+            for row in rows:
+                row_id, timestamp, actor, action, resource, result, details_raw, prev_hash, chain_hash = row
+                try:
+                    details = json.loads(details_raw) if details_raw else {}
+                except (TypeError, ValueError):
+                    details = {}
+
+                records.append({
+                    "id": row_id,
+                    "timestamp": timestamp,
+                    "actor": actor,
+                    "action": action,
+                    "resource": resource,
+                    "result": result,
+                    "details": details,
+                    "prev_hash": prev_hash,
+                    "chain_hash": chain_hash,
+                })
+
+            output_path = Path(output_path)
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            output_path.write_text(json.dumps(records, indent=2))
+            _log.info("Exported %d records to %s", len(records), output_path)
+
+        except sqlite3.Error as e:
+            _log.error("export_to_json database query failed: %s", e)
+            raise
+        except OSError as e:
+            _log.error("export_to_json file write failed: %s", e)
+            raise
 
 
 if __name__ == "__main__":

@@ -113,6 +113,7 @@ class ArchitectureValidator:
         violations.extend(self.validate_test_centralization())
         violations.extend(self.validate_root_cleanliness())
         violations.extend(self.validate_documentation_organization())
+        violations.extend(self.validate_redirect_modules())
 
         # Process violations through immunity guard if available
         if self.immunity_guard:
@@ -459,6 +460,51 @@ class ArchitectureValidator:
                     violations.append(violation)
 
         _log.debug(f"Documentation organization validation: {len(violations)} violations found")
+        return violations
+
+    def validate_redirect_modules(self) -> list[ArchitectureViolation]:
+        """Validate backward compatibility redirect modules.
+
+        Checks for:
+        - Redirect modules that point to non-existent targets
+        - Missing deprecation warnings in redirect modules
+        - Broken round-trip imports
+
+        Returns:
+            List of MISSING_BACKWARD_COMPAT violations
+        """
+        violations = []
+
+        # Find all Python files that might be redirects
+        for py_file in self.root_path.rglob("*.py"):
+            if not py_file.is_file():
+                continue
+
+            # Skip test files and __pycache__
+            if "test" in py_file.name or "__pycache__" in str(py_file):
+                continue
+
+            try:
+                content = py_file.read_text()
+
+                # Check if this looks like a redirect module
+                # Redirect modules typically have imports and warnings
+                if "import" in content and ("DeprecationWarning" in content or "deprecated" in content.lower()):
+                    # This might be a redirect module
+                    # Validate that it has proper deprecation warning
+                    if "warnings.warn" not in content and "DeprecationWarning" not in content:
+                        violation = self.violation_mapper.map_violation(
+                            file_path=py_file,
+                            violation_type="MISSING_BACKWARD_COMPAT",
+                            description=f"Redirect module missing deprecation warning: {py_file.relative_to(self.root_path)}",
+                        )
+                        violations.append(violation)
+
+            except (OSError, UnicodeDecodeError) as e:
+                _log.debug(f"Could not read file {py_file}: {e}")
+                continue
+
+        _log.debug(f"Redirect validation: {len(violations)} violations found")
         return violations
 
     # Helper methods

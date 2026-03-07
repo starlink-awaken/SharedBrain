@@ -12,55 +12,25 @@ Tags:
 - excretion
 ---
 """
+import hashlib
 import json
 import logging
 import sqlite3
 import time
-from dataclasses import dataclass, field
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
 _log = logging.getLogger(__name__)
 
-DEFAULT_DB_PATH = Path.home() / ".bos" / "data" / "patterns.db"
-
-
-@dataclass
-class Pattern:
-    """Represents a distilled pattern extracted from archived records."""
-
-    key: str
-    frequency: int
-    examples: list[Any] = field(default_factory=list)
-    first_seen: float = field(default_factory=time.time)
-    last_seen: float = field(default_factory=time.time)
-
-    def to_dict(self) -> dict:
-        return {
-            "key": self.key,
-            "frequency": self.frequency,
-            "examples": self.examples,
-            "first_seen": self.first_seen,
-            "last_seen": self.last_seen,
-        }
-
-    @classmethod
-    def from_dict(cls, d: dict) -> "Pattern":
-        return cls(
-            key=d["key"],
-            frequency=d["frequency"],
-            examples=d.get("examples", []),
-            first_seen=d.get("first_seen", 0.0),
-            last_seen=d.get("last_seen", 0.0),
-        )
+DEFAULT_DB_PATH = Path.home() / ".bos" / "data" / "knowledge_patterns.db"
 
 
 class KnowledgeDistiller:
-    """Extract recurring patterns from a list of records and store them durably.
+    """Extract recurring patterns from records and store them durably in SQLite.
 
-    The distiller scans records for repeated string tokens (or any hashable
-    ``str`` values within the record payload), tracks their frequency, and
-    keeps up to ``max_examples`` representative samples per pattern.
+    Provides frequency-analysis distillation, pattern persistence, recall by
+    key prefix, and TTL-based pruning.
     """
 
     MAX_EXAMPLES: int = 5
@@ -84,24 +54,29 @@ class KnowledgeDistiller:
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS patterns (
-                    key        TEXT PRIMARY KEY,
-                    frequency  INTEGER NOT NULL DEFAULT 1,
-                    examples   TEXT NOT NULL DEFAULT '[]',
-                    first_seen REAL  NOT NULL,
-                    last_seen  REAL  NOT NULL
+                    id         TEXT PRIMARY KEY,
+                    pattern_key TEXT NOT NULL,
+                    data        TEXT NOT NULL DEFAULT '{}',
+                    metadata    TEXT NOT NULL DEFAULT '{}',
+                    created_at  REAL NOT NULL,
+                    updated_at  REAL NOT NULL
                 )
                 """
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_pattern_key ON patterns(pattern_key)"
             )
             conn.commit()
 
     @staticmethod
     def _extract_tokens(record: Any) -> list[str]:
-        """Pull flat string tokens from *record* for frequency counting."""
+        """Recursively pull flat string tokens from *record*."""
         tokens: list[str] = []
         if isinstance(record, str):
             tokens.append(record)
         elif isinstance(record, dict):
-            for v in record.values():
+            for k, v in record.items():
+                tokens.append(str(k))
                 tokens.extend(KnowledgeDistiller._extract_tokens(v))
         elif isinstance(record, (list, tuple)):
             for item in record:
@@ -112,100 +87,121 @@ class KnowledgeDistiller:
     # Public API
     # ------------------------------------------------------------------
 
-    def distill(self, records: list[Any]) -> list[Pattern]:
-        """Analyse *records* and return the list of discovered :class:`Pattern` s.
+    def distill(self, records: list[dict]) -> dict:
+        """Analyse *records* via frequency analysis.
 
-        Patterns are ranked by frequency (descending).
+        Returns::
+
+            {
+                "top_patterns": [{"token": str, "count": int}, ...],
+                "frequency_map": {token: count, ...},
+                "confidence": float,   # 0.0–1.0, fraction of tokens seen >1 time
+            }
         """
-        freq: dict[str, int] = {}
-        examples: dict[str, list[Any]] = {}
+        if not records:
+            return {"top_patterns": [], "frequency_map": {}, "confidence": 0.0}
 
+        all_tokens: list[str] = []
         for rec in records:
-            tokens = self._extract_tokens(rec)
-            seen = set(tokens)
-            for token in seen:
-                freq[token] = freq.get(token, 0) + 1
-                ex_list = examples.setdefault(token, [])
-                if len(ex_list) < self.MAX_EXAMPLES and rec not in ex_list:
-                    ex_list.append(rec)
+            all_tokens.extend(self._extract_tokens(rec))
 
-        now = time.time()
-        return sorted(
-            [
-                Pattern(
-                    key=k,
-                    frequency=v,
-                    examples=examples.get(k, []),
-                    first_seen=now,
-                    last_seen=now,
-                )
-                for k, v in freq.items()
-                if v > 1  # only recurring patterns
-            ],
-            key=lambda p: p.frequency,
-            reverse=True,
-        )
+        counter = Counter(all_tokens)
+        freq_map: dict[str, int] = dict(counter)
 
-    def store_pattern(self, pattern: Pattern) -> None:
-        """Upsert *pattern* into the durable pattern store."""
+        # confidence = fraction of unique tokens that appear more than once
+        recurring = sum(1 for v in freq_map.values() if v > 1)
+        total_unique = len(freq_map) or 1
+        confidence = round(recurring / total_unique, 4)
+
+        top = [
+            {"token": tok, "count": cnt}
+            for tok, cnt in counter.most_common(20)
+        ]
+
+        return {
+            "top_patterns": top,
+            "frequency_map": freq_map,
+            "confidence": confidence,
+        }
+
+    def store_pattern(
+        self,
+        pattern_key: str,
+        data: dict,
+        metadata: dict | None = None,
+    ) -> str:
+        """Persist a pattern under *pattern_key*.
+
+        Returns the generated record ``id`` (sha256-based).
+        """
         now = time.time()
+        metadata = metadata or {}
+        raw = f"{pattern_key}:{json.dumps(data, sort_keys=True)}:{now}"
+        record_id = hashlib.sha256(raw.encode()).hexdigest()[:16]
+
         with self._connect() as conn:
-            existing = conn.execute(
-                "SELECT frequency, examples, first_seen FROM patterns WHERE key = ?",
-                (pattern.key,),
-            ).fetchone()
-
-            if existing:
-                new_freq = existing["frequency"] + pattern.frequency
-                ex = json.loads(existing["examples"])
-                for sample in pattern.examples:
-                    if sample not in ex and len(ex) < self.MAX_EXAMPLES:
-                        ex.append(sample)
-                conn.execute(
-                    """
-                    UPDATE patterns
-                    SET frequency = ?, examples = ?, last_seen = ?
-                    WHERE key = ?
-                    """,
-                    (new_freq, json.dumps(ex), now, pattern.key),
-                )
-            else:
-                conn.execute(
-                    """
-                    INSERT INTO patterns (key, frequency, examples, first_seen, last_seen)
-                    VALUES (?, ?, ?, ?, ?)
-                    """,
-                    (
-                        pattern.key,
-                        pattern.frequency,
-                        json.dumps(pattern.examples[: self.MAX_EXAMPLES]),
-                        pattern.first_seen,
-                        now,
-                    ),
-                )
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO patterns
+                    (id, pattern_key, data, metadata, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    record_id,
+                    pattern_key,
+                    json.dumps(data),
+                    json.dumps(metadata),
+                    now,
+                    now,
+                ),
+            )
             conn.commit()
-        _log.debug("Stored pattern key=%r freq=%d", pattern.key, pattern.frequency)
+        _log.debug("Stored pattern key=%r id=%s", pattern_key, record_id)
+        return record_id
 
-    def recall_patterns(self, query: str) -> list[Pattern]:
-        """Return stored patterns whose key contains *query* (case-insensitive)."""
-        like = f"%{query.lower()}%"
+    def recall_patterns(self, pattern_key: str, limit: int = 10) -> list[dict]:
+        """Return stored patterns whose key starts with *pattern_key*.
+
+        Each item::
+
+            {"id": str, "pattern_key": str, "data": dict,
+             "metadata": dict, "created_at": float, "updated_at": float}
+        """
+        like = f"{pattern_key}%"
         with self._connect() as conn:
             rows = conn.execute(
                 """
-                SELECT key, frequency, examples, first_seen, last_seen
+                SELECT id, pattern_key, data, metadata, created_at, updated_at
                 FROM patterns
-                WHERE LOWER(key) LIKE ?
-                ORDER BY frequency DESC
+                WHERE pattern_key LIKE ?
+                ORDER BY updated_at DESC
+                LIMIT ?
                 """,
-                (like,),
+                (like, limit),
             ).fetchall()
         return [
-            Pattern(
-                key=r["key"],
-                frequency=r["frequency"],
-                examples=json.loads(r["examples"]),
-                first_seen=r["first_seen"],
-                last_seen=r["last_seen"],
-            )
+            {
+                "id": r["id"],
+                "pattern_key": r["pattern_key"],
+                "data": json.loads(r["data"]),
+                "metadata": json.loads(r["metadata"]),
+                "created_at": r["created_at"],
+                "updated_at": r["updated_at"],
+            }
             for r in rows
         ]
+
+    def prune_old_patterns(self, max_age_days: int = 30) -> int:
+        """Delete patterns older than *max_age_days* days.
+
+        Returns the number of deleted records.
+        """
+        cutoff = time.time() - (max_age_days * 86_400)
+        with self._connect() as conn:
+            cursor = conn.execute(
+                "DELETE FROM patterns WHERE created_at < ?", (cutoff,)
+            )
+            conn.commit()
+            deleted = cursor.rowcount
+        _log.info("Pruned %d patterns older than %d days", deleted, max_age_days)
+        return deleted
