@@ -263,6 +263,150 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
 
         return {"event_id": event_id, "timestamp": timestamp}
 
+    # ------------------------------------------------------------------ ADR-015 Monitoring Tools
+
+    def _tool_get_swarm_health(self, params: dict) -> dict:  # noqa: ARG002
+        """Return overall swarm health (ADR-015)."""
+        uptime = time.time() - self.__class__._start_time
+
+        # Read EU balance from environment
+        try:
+            eu_balance = float(os.environ.get("BOS_EU_BALANCE", "0"))
+        except ValueError:
+            eu_balance = 0.0
+
+        # Try to read worker registry
+        workers: list[dict] = []
+        registry_path = Path(self.__class__.DATA_DIR) / "worker_registry.json"
+        if registry_path.exists():
+            try:
+                with self.__class__._file_lock:
+                    registry: dict = json.loads(registry_path.read_text())
+                for wid, info in registry.items():
+                    workers.append(
+                        {
+                            "id": wid,
+                            "role": info.get("role", "unknown"),
+                            "status": info.get("status", "unknown"),
+                            "eu_usage": float(info.get("eu_usage", 0.0)),
+                        }
+                    )
+            except Exception as exc:  # noqa: BLE001
+                _log.warning("[MCPServer] worker registry read failed: %s", exc)
+
+        worker_count = len(workers)
+        active = sum(1 for w in workers if w.get("status") == "active")
+
+        if worker_count == 0:
+            overall = "degraded"
+        elif active == worker_count:
+            overall = "healthy"
+        elif active > 0:
+            overall = "degraded"
+        else:
+            overall = "unhealthy"
+
+        return {
+            "overall": overall,
+            "worker_count": worker_count,
+            "workers": workers,
+            "eu_balance": eu_balance,
+            "mcp_server_uptime": round(uptime, 3),
+        }
+
+    def _tool_get_system_resources(self, params: dict) -> dict:  # noqa: ARG002
+        """Return system resource usage (ADR-015). Uses psutil if available."""
+        uptime = time.time() - self.__class__._start_time
+
+        if _HAS_PSUTIL and _psutil is not None:
+            try:
+                cpu = _psutil.cpu_percent(interval=None)
+                vm = _psutil.virtual_memory()
+                disk = _psutil.disk_usage("/")
+                return {
+                    "cpu_percent": round(cpu, 2),
+                    "memory_used_mb": round(vm.used / 1_048_576, 2),
+                    "memory_total_mb": round(vm.total / 1_048_576, 2),
+                    "disk_used_gb": round(disk.used / 1_073_741_824, 2),
+                    "uptime_seconds": round(uptime, 3),
+                }
+            except Exception as exc:  # noqa: BLE001
+                _log.warning("[MCPServer] psutil read failed: %s", exc)
+
+        # Graceful fallback — zeros
+        return {
+            "cpu_percent": 0.0,
+            "memory_used_mb": 0.0,
+            "memory_total_mb": 0.0,
+            "disk_used_gb": 0.0,
+            "uptime_seconds": round(uptime, 3),
+        }
+
+    def _tool_get_metrics_snapshot(self, params: dict) -> dict:  # noqa: ARG002
+        """Return key metrics as JSON snapshot (ADR-015)."""
+        # Try to read from the daemon metrics collector via HTTP
+        # If daemon not running, fall back to env/defaults
+        try:
+            eu_balance = float(os.environ.get("BOS_EU_BALANCE", "0"))
+        except ValueError:
+            eu_balance = 0.0
+
+        # Attempt to retrieve live metrics from daemon /metrics endpoint
+        daemon_port = int(os.environ.get("BOS_API_PORT", "7420"))
+        tasks_total: float = 0.0
+        tasks_success: float = 0.0
+        active_workers: float = 0.0
+        p99_latency_ms: float = 0.0
+
+        try:
+            req = urllib.request.Request(
+                f"http://localhost:{daemon_port}/metrics",
+                headers={"Accept": "text/plain"},
+            )
+            with urllib.request.urlopen(req, timeout=2) as resp:
+                text = resp.read().decode("utf-8")
+            # Parse relevant lines
+            for line in text.splitlines():
+                if line.startswith("#") or not line.strip():
+                    continue
+                if line.startswith("bos_tasks_total"):
+                    try:
+                        tasks_total += float(line.split()[-1])
+                    except ValueError:
+                        pass
+                    if 'status="success"' in line:
+                        try:
+                            tasks_success = float(line.split()[-1])
+                        except ValueError:
+                            pass
+                elif line.startswith("bos_workers_active "):
+                    try:
+                        active_workers = float(line.split()[-1])
+                    except ValueError:
+                        pass
+                elif line.startswith("bos_eu_balance "):
+                    try:
+                        eu_balance = float(line.split()[-1])
+                    except ValueError:
+                        pass
+                elif 'quantile="0.99"' in line and "bos_http_request_duration_seconds" in line:
+                    try:
+                        p99_latency_ms = float(line.split()[-1]) * 1000
+                    except ValueError:
+                        pass
+        except Exception:  # noqa: BLE001
+            pass  # daemon may not be running
+
+        success_rate = (tasks_success / tasks_total) if tasks_total > 0 else 0.0
+
+        return {
+            "eu_balance": eu_balance,
+            "active_workers": active_workers,
+            "tasks_total": tasks_total,
+            "tasks_success_rate": round(success_rate, 4),
+            "p99_latency_ms": round(p99_latency_ms, 3),
+        }
+
     # ------------------------------------------------------------------ Helpers
 
     def _send_rpc_result(self, rpc_id: Any, result: Any) -> None:

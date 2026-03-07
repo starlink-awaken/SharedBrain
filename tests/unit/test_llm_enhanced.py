@@ -401,7 +401,7 @@ class TestOODAAuditLog:
             log.record(self._entry("t-flush", OODAPhase.DECIDE, data={"key": "val"}))
             log.flush()
             with open(path, encoding="utf-8") as fh:
-                lines = [l for l in fh.readlines() if l.strip()]
+                lines = [ln for ln in fh.readlines() if ln.strip()]
             assert len(lines) == 1
             parsed = json.loads(lines[0])
             assert parsed["phase"] == "decide"
