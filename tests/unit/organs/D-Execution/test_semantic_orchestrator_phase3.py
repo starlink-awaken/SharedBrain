@@ -1,4 +1,23 @@
 """
+---
+Type: Test
+Status: ACTIVE
+Layer: L3-Execution
+Version: 1.0.0
+Owner: '@Kiro'
+Authority: organs/D-Execution/AGENTS.md
+Created: 2026-03-07
+Updated: 2026-03-07
+Summary: Phase 3 multi-agent conflict resolution tests for SemanticOrchestrator — parallel tasks, dependency graph, conflict resolution
+Tags:
+  - test
+  - semantic-orchestrator
+  - phase3
+  - multi-agent
+  - conflict-resolution
+  - swarm
+---
+
 Phase 3 multi-agent conflict resolution tests for SemanticOrchestrator.
 
 Covers:

@@ -1,4 +1,22 @@
 """
+---
+Type: Test
+Status: ACTIVE
+Layer: L3-Execution
+Version: 1.0.0
+Owner: '@Kiro'
+Authority: organs/D-Execution/AGENTS.md
+Created: 2026-03-07
+Updated: 2026-03-07
+Summary: Unit tests for UniversalWorker enhanced execution handlers — direct_exec, subprocess, python, health reporting
+Tags:
+  - test
+  - universal-worker
+  - execution-handlers
+  - health-monitoring
+  - mcp-bridge
+---
+
 Unit tests for UniversalWorker enhanced execution handlers.
 
 Tests cover:
@@ -47,15 +65,22 @@ def _make_agent_daemon_stub():
 
 
 # Inject stubs before importing the module under test
+# Inject stubs *only* for the duration of the module import, then restore.
+_orig_adb = sys.modules.get("agent_daemon_base")
 _stub_module = types.ModuleType("agent_daemon_base")
 _stub_module.AgentDaemonBase = _make_agent_daemon_stub()
-sys.modules.setdefault("agent_daemon_base", _stub_module)
+sys.modules["agent_daemon_base"] = _stub_module
 
-# Provide a yaml stub so the import doesn't fail on missing PyYAML
-if "yaml" not in sys.modules:
+# Provide a yaml stub if PyYAML is not installed (only if truly absent).
+_orig_yaml = sys.modules.get("yaml")
+_yaml_stub_injected = False
+if _orig_yaml is None:
     _yaml_stub = types.ModuleType("yaml")
     _yaml_stub.safe_load = lambda f: {}
+    _yaml_stub.safe_dump = lambda obj, **kw: ""
+    _yaml_stub.YAMLError = Exception
     sys.modules["yaml"] = _yaml_stub
+    _yaml_stub_injected = True
 
 # Now import the module
 import importlib
@@ -70,6 +95,15 @@ _spec = importlib.util.spec_from_file_location("universal_worker", _src)
 _mod = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_mod)
 UniversalWorker = _mod.UniversalWorker
+
+# Restore sys.modules so we don't pollute other tests
+if _orig_adb is None:
+    sys.modules.pop("agent_daemon_base", None)
+else:
+    sys.modules["agent_daemon_base"] = _orig_adb
+
+if _yaml_stub_injected:
+    sys.modules.pop("yaml", None)
 
 
 # ---------------------------------------------------------------------------

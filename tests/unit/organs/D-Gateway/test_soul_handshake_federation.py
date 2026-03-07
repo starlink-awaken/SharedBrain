@@ -1,4 +1,23 @@
 """
+---
+Type: Test
+Status: ACTIVE
+Layer: L3-Gateway
+Version: 1.0.0
+Owner: '@Kiro'
+Authority: organs/D-Gateway/AGENTS.md
+Created: 2026-03-07
+Updated: 2026-03-07
+Summary: Unit tests for SoulHandshake P2P federation — ClusterRegistry, node lifecycle, task routing, cluster status
+Tags:
+  - test
+  - soul-handshake
+  - p2p
+  - federation
+  - cluster
+  - distributed
+---
+
 Unit tests for SoulHandshake P2P federation extensions:
   - ClusterRegistry (register, TTL expiry, heartbeat, deregister, size)
   - SoulHandshake.leave_cluster()

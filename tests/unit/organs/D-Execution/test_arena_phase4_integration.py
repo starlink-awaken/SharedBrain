@@ -1,4 +1,23 @@
 """
+---
+Type: Test
+Status: ACTIVE
+Layer: L3-Execution
+Version: 1.0.0
+Owner: '@Kiro'
+Authority: organs/D-Execution/AGENTS.md
+Created: 2026-03-07
+Updated: 2026-03-07
+Summary: Arena × Symphony Phase 4 (Polishing) integration tests — self-review, exit conditions, benchmark scoring
+Tags:
+  - test
+  - arena
+  - symphony
+  - phase4
+  - polishing
+  - integration
+---
+
 Unit tests: Arena × Symphony Phase 4 (Polishing) integration.
 
 Verifies:

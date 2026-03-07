@@ -8,6 +8,24 @@
 # =============================================================================
 
 """
+---
+Type: Test
+Status: ACTIVE
+Layer: L3-Execution
+Version: 1.0.0
+Owner: '@Kiro'
+Authority: organs/D-Execution/AGENTS.md
+Created: 2026-03-07
+Updated: 2026-03-07
+Summary: Unit tests for CrystallizationEngine — task crystallization, state persistence, quality metrics
+Tags:
+  - test
+  - crystallization
+  - execution
+  - state-management
+  - quality
+---
+
 Unit tests for CrystallizationEngine — organs/D-Execution/organs/crystallization_engine.py
 """
 import json

@@ -8,6 +8,24 @@
 # =============================================================================
 
 """
+---
+Type: Test
+Status: ACTIVE
+Layer: L3-Execution
+Version: 1.0.0
+Owner: '@Kiro'
+Authority: organs/D-Execution/AGENTS.md
+Created: 2026-03-07
+Updated: 2026-03-07
+Summary: Unit tests for WorkerNode — initialization, state management, task execution, lifecycle control
+Tags:
+  - test
+  - worker-node
+  - state-machine
+  - lifecycle
+  - execution
+---
+
 Unit tests for WorkerNode — organs/D-Execution/organs/worker_node.py
 """
 import json
