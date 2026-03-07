@@ -13,7 +13,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.1.0
 Owner: '@Prime'
-Authority: nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-XX01-05_autopoietic_loop.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-01_prime_axiom.md
 Layer: L3
 Constraint: "[!!] FULL_LIFECYCLE"
 ---

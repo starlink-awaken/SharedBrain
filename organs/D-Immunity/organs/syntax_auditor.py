@@ -23,7 +23,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Authority: organs/D-Immunity/rules/system_integrity.md
+Authority: organs/D-Immunity/AGENTS.md
 Layer: L3
 Constraint: "[!!] STATIC_SYNTAX_AUDIT_ONLY"
 Summary: '语法审计器 - 对Python、JSON、YAML进行静态语法分析，不执行任何代码。'

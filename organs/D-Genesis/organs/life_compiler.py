@@ -64,7 +64,7 @@ class LifeCompiler:
             content = """---
 Type: Vision
 Status: ACTIVE
-Authority: nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-01_prime_axiom.md
 ---
 # 🌟 原初愿景 (Bootstrap Vision)
 核心使命：减小 @Prime 的熵，实现 100% 闭环自治。

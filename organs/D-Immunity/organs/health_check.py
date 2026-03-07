@@ -12,6 +12,15 @@ Tags:
 Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+import importlib.util
+import logging
+import os
+import threading
+import time
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any
+
 _log = logging.getLogger(__name__)
 # 动态导入模块 - 处理带连字符的目录名
 _current_dir = os.path.dirname(os.path.abspath(__file__))

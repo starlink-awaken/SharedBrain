@@ -20,7 +20,7 @@ Type: Organ
 Status: BETA
 Version: 1.0.0
 Owner: '@Architect'
-Authority: organs/D-Economy/rules/metabolic_law_v1.md
+Authority: organs/D-Execution/AGENTS.md
 Layer: L3
 Constraint: "[!!] METABOLIC_MONITOR_SETTLEMENT"
 Summary: '代谢监控器 (MetabolicMonitor)：负责追踪意图粒子的生命周期，并触发能量结算。'

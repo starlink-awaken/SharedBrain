@@ -20,7 +20,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: organs/D-Immunity/rules/system_integrity.md
+Authority: organs/D-Immunity/AGENTS.md
 Layer: L3
 Constraint: "[!!] FERNET_SECRET_SHIELD"
 Summary: '机密护盾 (重构版)：使用 Fernet 对系统敏感数据（如 API Key、Token）进行对称加密存储。'

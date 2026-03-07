@@ -20,7 +20,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Authority: 00-Soul/02-morphogenesis/02-differentiation-protocol.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 Layer: L3
 Constraint: "[!!] REALIZED_SUBSTANCE"
 ---

@@ -7,7 +7,7 @@ Summary: 关于 R0-ACT-SYS-ST01-01_architecture_standard.md 的逻辑定义。
 Tags:
 - gene
 - differentiated
-Authority: nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-01_prime_axiom.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-01_prime_axiom.md
 
 ---
 

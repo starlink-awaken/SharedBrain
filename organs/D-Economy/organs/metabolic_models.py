@@ -21,7 +21,7 @@ Type: Model
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: organs/D-Economy/rules/metabolic_law_v1.md
+Authority: organs/D-Economy/AGENTS.md
 Layer: L3
 Constraint: "[!!] MEMRL_MODELS_ACTIVE"
 Summary: 'MEMRL 代谢模型：基于 Intent-Experience-Utility (IEU) 三元组的价值评估模型。'

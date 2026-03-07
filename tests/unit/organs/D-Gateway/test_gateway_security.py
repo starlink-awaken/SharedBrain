@@ -6,7 +6,7 @@ Layer: D-Gateway
 Summary: Security, observability, and error-handling tests for api_gateway.py (Wave 8).
 Owner: SharedBrain
 Version: 1.0.0
-Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 # =============================================================================

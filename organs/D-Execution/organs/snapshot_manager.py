@@ -6,7 +6,7 @@ Layer: L3
 Summary: Filesystem-based snapshot manager for workspace state capture and rollback.
 Owner: bos-core
 Version: 1.0.0
-Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
 # =============================================================================

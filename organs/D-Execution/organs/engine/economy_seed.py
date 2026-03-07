@@ -19,8 +19,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Authority:
-  Primary: Z-Spore/dna/R0-ACT-SYS-AX01-13_omni_bus_axiom.md
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-13_omni_bus_axiom.md
 Layer: L4
 Constraint: "[!!] METABOLIC_CORE"
 ---

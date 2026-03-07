@@ -4,7 +4,7 @@ Status: ACTIVE
 Layer: L4-Operations
 Version: 1.0.0
 Owner: '@Kiro'
-Authority: nucleus/Z-Microkernel/gateways/AGENTS.md
+Authority: nucleus/Z-Microkernel/AGENTS.md
 Created: 2026-03-07
 Updated: 2026-03-07
 Summary: 修复总结（中文）— BaseMembrane 路径验证增强，26个错误目录清理，测试验证通过

@@ -6,7 +6,7 @@ Version: 1.0.0
 Owner: '@Sisyphus'
 Layer: L3
 Summary: 'D-Logos Pipeline step implementations - scan, align, validate, evolve'
-Authority: nucleus/Z-Spore/dna/logos-law-v1.md
+Authority: organs/D-Logos/AGENTS.md
 Tags:
 - pipeline
 - steps

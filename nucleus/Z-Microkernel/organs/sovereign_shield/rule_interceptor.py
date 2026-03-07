@@ -13,7 +13,7 @@ Type: Interceptor
 Status: ACTIVE
 Version: 1.1.2
 Owner: '@Keeper'
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-XX01-03_immune_shield.md
+Authority: nucleus/Z-Microkernel/AGENTS.md
 Layer: L3
 Constraint: "[!!] PRE_POST_AUDIT_HOOKS_V4"
 ---

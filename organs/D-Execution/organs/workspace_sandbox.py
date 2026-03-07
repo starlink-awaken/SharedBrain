@@ -4,12 +4,24 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
-Authority: docs/task/20260302-architecture_evolution/IMPLEMENTATION_PLAN.md
+Authority: organs/D-Execution/AGENTS.md
 Layer: L3
 Constraint: "[!] COPY_ON_WRITE_SANDBOX_PROTOCOL"
 Summary: 'WorkspaceSandbox: Copy-on-Write 工作空间沙盒，支持 Agent 独立工作空间隔离'
 ---
 """
+import hashlib
+import json
+import logging
+import os
+import shutil
+import sys
+import time
+import uuid
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
 # 🏗️ 工作空间沙盒 (WorkspaceSandbox)
 # 职责: 为每个 Agent/Task 创建隔离的 Copy-on-Write 工作空间
 #

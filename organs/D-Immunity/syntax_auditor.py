@@ -25,7 +25,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
-Authority: docs/task/20260302-architecture_evolution/IMPLEMENTATION_PLAN.md
+Authority: organs/D-Immunity/AGENTS.md
 Layer: L3
 Constraint: "[!] SYNTAX_AUDIT_FAST_FAIL"
 Summary: 'SyntaxAuditor: 快速语法检查器，支持 Python/JavaScript/TypeScript/JSON/YAML'

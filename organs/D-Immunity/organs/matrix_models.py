@@ -18,7 +18,7 @@ Type: Model
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: organs/D-Immunity/rules/system_integrity.md
+Authority: organs/D-Immunity/AGENTS.md
 Layer: L3
 Constraint: "[!!] PYDANTIC_MATRIX_MODELS"
 Summary: '利维坦矩阵模型 (重构版)：使用 Pydantic 实现具备强类型校验的系统节点与关系描述。'

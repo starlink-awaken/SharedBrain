@@ -21,7 +21,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: D-Memory/rules/knowledge_lifecycle.md
+Authority: organs/D-Memory/AGENTS.md
 Layer: L3
 Constraint: "[!!] LLM_DRIVEN_DISTILLATION"
 Summary: '知识提纯器 (重构版)：利用大模型将原始任务日志与系统快照提炼为长期记忆与进化报告。'

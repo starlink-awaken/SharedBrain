@@ -6,7 +6,7 @@ Layer: nucleus/interfaces
 Summary: Role and Soul Interfaces for B-OS
 Owner: SharedBrain
 Version: 1.0.0
-Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
+Authority: nucleus/Z-Microkernel/AGENTS.md
 ---
 """
 # =============================================================================

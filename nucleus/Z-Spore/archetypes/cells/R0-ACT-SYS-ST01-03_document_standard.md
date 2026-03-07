@@ -1,7 +1,7 @@
 ---
 Type: Legacy
 Status: ACTIVE
-Authority: nucleus/Z-Core/L0-Genome/rules/R0-ACT-SYS-GN01-02_genesis.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-02_genesis.md
 Layer: L0
 Constraint: '[!]'
 Membrane:

@@ -4,7 +4,7 @@ Status: ACTIVE
 Layer: L4-Operations
 Version: 1.0.0
 Owner: '@Kiro'
-Authority: nucleus/Z-Microkernel/gateways/AGENTS.md
+Authority: nucleus/Z-Microkernel/AGENTS.md
 Created: 2026-03-07
 Updated: 2026-03-07
 Summary: 根本原因深度分析 — BaseMembrane._ensure_data_directory() 路径解析错误导致 organs/*.py/ 目录创建

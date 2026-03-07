@@ -26,7 +26,7 @@ Type: Organ
 Status: Active
 Version: 1.1.0
 Owner: '@Claude-Code'
-Authority: nucleus/Z-Spore/dna/memory-law-v1.md
+Authority: organs/D-Memory/AGENTS.md
 Layer: L3
 Constraint: "[!!] HOLO_MEMORY_DUAL_STORE"
 ---

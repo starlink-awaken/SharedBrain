@@ -6,7 +6,7 @@ Layer: D-Immunity
 Summary: Custom exception classes for the D-Immunity organ's threat and RBAC enforcement.
 Owner: SharedBrain
 Version: 1.0.0
-Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
+Authority: organs/D-Immunity/AGENTS.md
 ---
 """
 # =============================================================================

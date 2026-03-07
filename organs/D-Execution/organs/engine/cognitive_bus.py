@@ -20,9 +20,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.3.0
 Owner: '@Sage'
-Authority:
-  Primary: Z-Spore/dna/R0-ACT-SYS-AX01-09_cognitive_cpu_axiom.md
-  Secondary: [Z-Spore/dna/R0-ACT-SYS-ST01-05_llm_interface_standard.md]
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-09_cognitive_cpu_axiom.md
 Layer: L3
 Constraint: "[!!] COGNITIVE_CENTER"
 ---

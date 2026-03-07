@@ -1,7 +1,7 @@
 ---
 Type: Implementation
 Status: Production
-Authority: R0-ACT-SYS-AX01-07_soft_coding_axiom.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
 Layer: 30
 Constraint: [!!] Project_Tracking
 ---

@@ -4,7 +4,7 @@ Type: Organ
 Status: ACTIVE
 Version: 2.0.0
 Owner: '@Gemini-CLI'
-Authority: organs/D-Economy/rules/metabolic_law_v1.md
+Authority: organs/D-Economy/AGENTS.md
 Layer: L3
 Constraint: "[!!] MODEL_DRIVEN_REWARD"
 Summary: '奖惩引擎 v2.0：基于 MEMRL 模型的价值反馈处理，实现任务执行质量与节点信誉的深度闭环。'

@@ -36,7 +36,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
-Authority: docs/task/20260302-architecture_evolution/IMPLEMENTATION_PLAN.md
+Authority: organs/D-Execution/AGENTS.md
 Layer: L3
 Constraint: "[!] FIVE_LAYER_WORKSPACE_PROTOCOL"
 Summary: 'WorkspaceManager: 五层工作空间调度器，管理 Agent 工作空间生命周期和磁盘配额'

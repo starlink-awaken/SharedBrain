@@ -4,7 +4,7 @@ Type: Organ
 Status: Active
 Layer: D-Excretion
 Owner: '@Prime'
-Authority: 02-Law/03-standards/05-deep-digestion-standard.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 Constraint: '[!!] REALIZED_SUBSTANCE'
 Summary: LysosomeProtocol — data digestion, toxin neutralization, capacity reclaim
 Tags:

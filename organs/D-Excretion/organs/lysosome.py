@@ -22,7 +22,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Authority: 02-Law/03-standards/05-deep-digestion-standard.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 Layer: L3
 Constraint: "[!!] REALIZED_SUBSTANCE"
 ---

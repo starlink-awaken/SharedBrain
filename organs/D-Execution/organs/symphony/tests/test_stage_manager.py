@@ -6,7 +6,7 @@ Layer: D-Execution
 Summary: Unit tests for Symphony StageManager helpers
 Owner: SharedBrain
 Version: 1.0.0
-Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
 # =============================================================================

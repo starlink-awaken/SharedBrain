@@ -21,7 +21,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Engineer'
-Authority: organs/D-Genesis/rules/crystallization_protocol_v1.md
+Authority: organs/D-Genesis/AGENTS.md
 Layer: L3
 Constraint: "[!!] ARCHETYPE_IDEMPOTENCY"
 Summary: 'Archetype Writer — Idempotent YAML writer for crystallized archetypes.

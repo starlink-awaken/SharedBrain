@@ -13,7 +13,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Keeper'
-Authority: nucleus/Z-Core/L2-Law/rules/R0-ACT-SYS-ST01-05_security_policy.md
+Authority: nucleus/Z-Microkernel/AGENTS.md
 Layer: L1
 Constraint: "[!!] SUPPLY_CHAIN_SECURITY: Prevent model tampering and supply chain attacks"
 Summary: "Model signature validator for supply chain attack prevention"

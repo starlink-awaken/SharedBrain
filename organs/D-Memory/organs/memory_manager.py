@@ -27,7 +27,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
-Authority: docs/task/20260302-architecture_evolution/IMPLEMENTATION_PLAN.md
+Authority: organs/D-Memory/AGENTS.md
 Layer: L3
 Constraint: "[!] SIX_LAYER_MEMORY_PROTOCOL"
 Summary: 'MemoryManager: 六层记忆管理系统统一接口（Alpha 阶段实现）'

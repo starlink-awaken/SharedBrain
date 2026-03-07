@@ -23,7 +23,7 @@ Type: Organ
 Status: ACTIVE
 Version: 4.0.0
 Owner: '@Architect'
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-19_cognitive_arbitrage_axiom.md
+Authority: organs/D-Execution/AGENTS.md
 Layer: L3
 Constraint: "[!!] HYBRID_COGNITIVE_RETRIEVAL"
 Summary: '认知网关 (Cognitive Gateway) v4.0：支持混合检索（物理拓扑 + 语义向量），实现高精度智力插管。'

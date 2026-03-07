@@ -13,7 +13,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Builder'
-Authority: nucleus/Z-Core/L2-Law/rules/R0-ACT-SYS-ST01-04_configuration_management.md
+Authority: nucleus/Z-Microkernel/AGENTS.md
 Layer: L2
 Constraint: "[!!] 12-FACTOR_CONFIG: Environment variables override file config"
 Summary: "Harness configuration manager with 12-Factor app compliance"

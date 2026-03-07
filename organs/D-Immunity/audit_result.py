@@ -21,7 +21,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
-Authority: docs/task/20260302-architecture_evolution/IMPLEMENTATION_PLAN.md
+Authority: organs/D-Immunity/AGENTS.md
 Layer: L3
 Summary: 'AuditResult: 审计结果数据结构，供三层审计器共用'
 ---

@@ -18,9 +18,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.3.0
 Owner: '@Sage'
-Authority:
-  Primary: Z-Spore/dna/R0-ACT-SYS-GN01-05_phagocytosis_protocol.md
-  Secondary: [Z-Spore/dna/R0-ACT-SYS-AX01-09_cognitive_cpu_axiom.md]
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-05_phagocytosis_protocol.md
 Layer: L3
 Constraint: "[!!] SEMANTIC_UPGRADE_SSOT"
 ---

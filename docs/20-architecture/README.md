@@ -1,7 +1,7 @@
 ---
 Type: Architecture
 Status: Active
-Authority: R0-ACT-SYS-AX01-07_soft_coding_axiom.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
 Layer: 20
 Constraint: "[!!] System_View_Complete"
 Summary: Active architecture state documents for SharedBrain

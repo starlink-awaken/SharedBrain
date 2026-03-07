@@ -22,7 +22,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
-Authority: docs/task/20260302-architecture_evolution/IMPLEMENTATION_PLAN.md
+Authority: organs/D-Memory/AGENTS.md
 Layer: L0
 Constraint: "[!!] READ_ONLY_GENETIC_MEMORY"
 Summary: 'ArchetypeLoader: 读取 Z-Spore 原型库，提供 Layer 0 基因记忆访问接口（带 LRU 缓存）'

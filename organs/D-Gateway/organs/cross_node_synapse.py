@@ -4,7 +4,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Copilot'
-Authority: D-Gateway/rules/federation_protocol.md
+Authority: organs/D-Gateway/AGENTS.md
 Layer: L3
 Summary: 'RemoteSynapseProxy — wraps a remote BOS node as a local ISynapseWorker.'
 ---

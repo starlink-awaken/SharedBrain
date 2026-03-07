@@ -23,7 +23,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Claude-Code'
-Authority: nucleus/Z-Core/L2-Law/rules/R2-ACT-SYS-PT01-hram_protocol.md
+Authority: organs/D-Execution/AGENTS.md
 Layer: L4
 Constraint: "[!!] OLLAMA_SYNAPSE_LOCAL_ONLY"
 ---

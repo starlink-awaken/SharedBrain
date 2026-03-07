@@ -21,9 +21,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.9.5
 Owner: '@Sage'
-Authority:
-  Primary: Z-Spore/dna/R0-ACT-SYS-AX01-08_membrane_protocol.md
-  Secondary: [Z-Spore/dna/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md]
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-08_membrane_protocol.md
 Class: Organ
 Created: '2026-03-01'
 Updated: '2026-03-01'

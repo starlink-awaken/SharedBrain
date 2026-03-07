@@ -30,7 +30,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 2.0.0
 Owner: '@Builder'
-Authority: nucleus/Z-Core/L2-Law/rules/R0-ACT-SYS-ST01-04_membrane_specification.md
+Authority: organs/D-Execution/AGENTS.md
 Layer: L3
 Constraint: "[!!] HARNESS_V2_INTEGRATION: Unified interface for all harness components"
 Summary: "Harness V2 控制器 - 集成所有Harness组件的统一接口"

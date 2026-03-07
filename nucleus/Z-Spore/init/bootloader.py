@@ -17,7 +17,7 @@ Type: Bootloader
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sage'
-Authority: Z-Core/00-genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 Layer: L3
 ---
 """

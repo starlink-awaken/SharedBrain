@@ -3,9 +3,7 @@
 ---
 Type: Domain
 Status: Production
-Authority:
-  - primary: R0-ACT-SYS-ST01-04_membrane_specification.md
-  - secondary: R0-ACT-SYS-AX01-08_membrane_protocol.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-04_membrane_specification.md
 Layer: D
 Constraint: [!!] ZeroTrust_Enforcement
 ---

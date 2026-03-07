@@ -6,7 +6,7 @@ Layer: Z-Microkernel
 Version: 1.0.0
 Summary: Shared exception types for B-OS interfaces
 Owner: '@Kiro'
-Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
+Authority: nucleus/Z-Microkernel/AGENTS.md
 ---
 
 Shared exception hierarchy for the SharedBrain B-OS runtime.

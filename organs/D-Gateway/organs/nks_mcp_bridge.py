@@ -13,9 +13,22 @@ Tags:
 - gateway
 ---
 """
+import sys
+from pathlib import Path as P
+from typing import Any
+
 # Inject paths
 sys.path.insert(0, str(P(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
 sys.path.insert(0, str(P(__file__).parent.parent.parent.parent / "organs" / "D-Memory" / "organs" / "nks"))
+
+try:
+    from base_membrane import BaseMembrane
+except ImportError:
+    class BaseMembrane:  # type: ignore[no-redef]
+        """Stub for environments without base_membrane installed."""
+
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            pass
 
 
 class NKSMCPBridge(BaseMembrane):

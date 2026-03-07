@@ -18,8 +18,7 @@ Type: Organ
 Status: ACTIVE
 Version: 2.0.0
 Owner: '@Sage'
-Authority:
-  Primary: Z-Core/L0-Genome/rules/R0-ACT-SYS-AX01-08_membrane_protocol.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-08_membrane_protocol.md
 Layer: L4
 Constraint: "[!!] IMMUNE_REFLECTION"
 ---

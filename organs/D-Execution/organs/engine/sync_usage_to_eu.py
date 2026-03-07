@@ -23,7 +23,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: organs/D-Economy/rules/metabolic_law_v1.md
+Authority: organs/D-Execution/AGENTS.md
 Layer: L3
 Constraint: "[!!] EU_USAGE_SYNC_ACTIVE"
 ---

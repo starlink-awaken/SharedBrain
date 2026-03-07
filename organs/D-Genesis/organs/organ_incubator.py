@@ -4,7 +4,7 @@ Type: Organ
 Status: ACTIVE
 Version: 2.0.0
 Owner: '@Prime'
-Authority: 00-Soul/01-genome/02-genesis.md
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-02_genesis.md
 Layer: L3
 Constraint: "[!!] REALIZED_SUBSTANCE"
 Summary: 'OrganIncubator — organ lifecycle manager for the B-OS Genesis domain.'

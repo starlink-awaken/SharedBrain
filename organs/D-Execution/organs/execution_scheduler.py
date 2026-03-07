@@ -7,6 +7,20 @@ Summary: Task scheduler with priority queue, state machine, and execution lifecy
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
+import dataclasses
+import enum
+import json
+import logging
+import os
+import shutil
+import sqlite3
+import threading
+import time
+import uuid
+from typing import Any
+
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+
 # ⚙️ 执行调度器 (Execution Scheduler)
 # 职责: 执行《Agent 进程管理与沙盒执行协议 v1.0》。管理任务并发状态机与沙盒隔离。
 

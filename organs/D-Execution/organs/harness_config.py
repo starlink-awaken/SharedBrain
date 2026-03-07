@@ -6,7 +6,7 @@ Layer: L3
 Summary: Harness configuration loader with dot-path access and 12-Factor compliance.
 Owner: bos-core
 Version: 1.0.0
-Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
 # =============================================================================

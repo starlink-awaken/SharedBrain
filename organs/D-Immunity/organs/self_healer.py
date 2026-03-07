@@ -20,7 +20,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Gemini-CLI'
-Authority: organs/D-Immunity/rules/system_integrity.md
+Authority: organs/D-Immunity/AGENTS.md
 Layer: L3
 Constraint: "[!!] SELF_HEALING_ACTIVE"
 Summary: '自愈引擎 (ZeroClaw 重构版)：负责自动修复系统中的元数据缺失与文档格式偏移。'

@@ -6,7 +6,7 @@ Layer: nucleus/interfaces
 Summary: BOS URI model and parser for the bos://domain/resource/action scheme
 Owner: SharedBrain
 Version: 1.0.0
-Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
+Authority: nucleus/Z-Microkernel/AGENTS.md
 ---
 """
 # =============================================================================

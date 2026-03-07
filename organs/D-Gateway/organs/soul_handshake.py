@@ -9,6 +9,17 @@ Version: 1.1.0
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+import logging
+import os
+import threading
+import time
+from typing import Any
+
+try:
+    import httpx
+except ImportError:
+    httpx = None  # type: ignore[assignment]
+
 _log = logging.getLogger(__name__)
 logger = logging.getLogger("bos.soul_handshake")
 

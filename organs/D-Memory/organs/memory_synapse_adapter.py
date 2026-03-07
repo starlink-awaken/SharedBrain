@@ -4,7 +4,7 @@ Type: Adapter
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Engineer'
-Authority: D-Memory/rules/holo_memory_protocol_v1.md
+Authority: organs/D-Memory/AGENTS.md
 Layer: L3
 Constraint: "[!!] ISYNAPSE_WORKER_ADAPTER"
 Summary: 'MemorySynapseAdapter — bridges HoloMemory into the unified Synapse bus as ISynapseWorker.'
