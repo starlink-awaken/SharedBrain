@@ -1,0 +1,109 @@
+---
+# D-Gateway Kubernetes deployment manifest
+# Usage: kubectl apply -f organs/D-Gateway/deploy/k8s.yml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bos-gateway
+  labels:
+    app: bos-gateway
+    module: D-Gateway
+    layer: L2-Gateway
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: bos-gateway
+  template:
+    metadata:
+      labels:
+        app: bos-gateway
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9001"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: bos-gateway
+          image: sharedbrain/bos-gateway:latest
+          ports:
+            - name: api
+              containerPort: 9000
+            - name: metrics
+              containerPort: 9001
+          env:
+            - name: BOS_CLUSTER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: bos-secrets
+                  key: cluster-key
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: bos-secrets
+                  key: jwt-secret
+            - name: BOS_GATEWAY_HOST
+              value: "0.0.0.0"
+            - name: BOS_GATEWAY_PORT
+              value: "9000"
+            - name: BOS_METRICS_PORT
+              value: "9001"
+            - name: BOS_LOG_LEVEL
+              value: "INFO"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: api
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: api
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 2
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          volumeMounts:
+            - name: gateway-data
+              mountPath: /data
+      volumes:
+        - name: gateway-data
+          emptyDir: {}
+      terminationGracePeriodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bos-gateway
+  labels:
+    app: bos-gateway
+spec:
+  selector:
+    app: bos-gateway
+  ports:
+    - name: api
+      port: 9000
+      targetPort: api
+    - name: metrics
+      port: 9001
+      targetPort: metrics
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: bos-secrets
+type: Opaque
+stringData:
+  cluster-key: ""   # Set via: kubectl create secret generic bos-secrets --from-literal=cluster-key=<key>
+  jwt-secret: ""    # Set via: kubectl create secret generic bos-secrets --from-literal=jwt-secret=<secret>

@@ -618,3 +618,70 @@ curl -sf http://localhost:9000/health
 ```
 
 See `organs/D-Gateway/deploy/docker-compose.yml` for the full service definition.
+
+---
+
+## Incident Response Runbook
+
+### Circuit Breaker Trips (503 Upstream Unavailable)
+
+**Symptoms**: `{"error_code": "UPSTREAM_UNAVAILABLE"}` from federation endpoints; circuit breaker `OPEN`.
+
+**Diagnosis**:
+```bash
+curl http://localhost:9000/health | jq '.components'
+# Look for: "federation_router": {"status": "degraded", "open_circuits": ["node-1"]}
+```
+
+**Resolution**:
+1. Identify the failing node: `GET /health` → `components.federation_router.open_circuits`
+2. Check downstream node: `curl http://<node-endpoint>/health`
+3. Circuit auto-recovers after 30s (HALF-OPEN probe). To force-close: restart gateway.
+4. If recurring: check network stability between nodes; increase `failure_threshold` in `FederationRouter`.
+
+---
+
+### High Latency (p95 > 500ms)
+
+**Symptoms**: Slow API responses; `latency_p95_ms` in `/health` exceeds SLO.
+
+**Diagnosis**:
+```bash
+curl http://localhost:9001/metrics | grep latency
+# bos_gateway_latency_p95_ms <value>
+```
+
+**Resolution**:
+1. Check OAuth2 token validation time — if >100ms, cache validation results in memory
+2. Check federation dispatch latency — reduce `_DISPATCH_TIMEOUT_SECONDS` if upstream is fast
+3. Scale horizontally: `docker-compose up --scale bos-gateway=3`
+4. Connection pool tuning: set `httpx.AsyncClient(limits=httpx.Limits(max_connections=100, max_keepalive_connections=20))`
+
+---
+
+### Authentication Failures Spike (401/403)
+
+**Symptoms**: High rate of 401 responses; auth rate limit triggers (429).
+
+**Diagnosis**:
+```bash
+curl http://localhost:9001/metrics | grep -E 'auth|error'
+```
+
+**Resolution**:
+1. Check `SECRET_KEY` env var matches token issuer — mismatched keys cause all JWT validations to fail
+2. If `BOS_CLUSTER_KEY` rotated: update all nodes simultaneously to prevent split-brain auth failures
+3. Rate limit triggered (429): wait 60s window reset; increase `max_failures` in `OAuth2Server._check_auth_rate_limit` if legitimate traffic is being blocked
+4. Revoked tokens: check `OAuth2Server._revoked_tokens` set; restart clears revocations (no persistence)
+
+---
+
+### Memory Growth
+
+**Symptoms**: Gateway process memory grows unboundedly.
+
+**Root cause candidates**:
+- `_auth_failures` dict grows with unique client IDs (no eviction). Fix: add periodic cleanup every N requests.
+- `_revoked_tokens` set grows per token revocation. Fix: tokens expire naturally — add TTL-based cleanup.
+- WebSocket connections not properly disconnected. Check: `GET /health` → `components.ws_server.active_connections`
+
