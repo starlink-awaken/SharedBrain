@@ -241,6 +241,9 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 5. **插件安全沙箱** — D-Immunity 扩展，插件在受限沙箱中运行，审计 EU 消耗
 6. **插件市场 UI** — Web Dashboard 集成插件浏览与一键安装
 7. **贡献者工具包** — `docs/30-development/plugin-development.md` + 插件模板 `cookiecutter`
+8. **Agent 角色描述文件格式规范（M5.X）** — Markdown 格式，含专长/交付物/成功指标/个性；规范路径：`nucleus/Z-Core/L2-Law/agent-role-spec.md`
+9. **角色库发现机制（M5.X）** — `~/.sharedbrain/roles/` 目录扫描，运行时动态加载角色定义，支持热插拔；参考 agency-agents agent-as-file 模式
+10. **三个官方内置角色（M5.X）** — 工程师 / 产品经理 / 研究员，随发行包内置于 `roles/` 目录
 
 **依赖关系**: 依赖 M1（稳定部署）、M3（插件监控）、M2（LLM 增强 Worker）
 
@@ -303,6 +306,10 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 5. **GeneStitcher 基因缝合** — 优秀 Worker 策略的跨角色基因迁移（`nucleus/Z-Spore/dna/`）
 6. **进化报告** — 定期自动生成系统进化报告（性能改进 / 新提炼 Archetype / 学习收益）
 7. **Arena 评估框架完善** — `tests/architecture/` B-OS Arena，静态语料库测试 + 历史 Bug 回放
+8. **SwarmRLAdapter 设计与实现（M7.X）** — RewardCollector + ExperienceBuffer + EvolutionSignal 三组件架构；奖励函数签名：`reward_fn(rollout: RolloutResult) -> float`，集成至 `organs/D-Execution/swarm_rl/`
+9. **TaskResult 质量信号收集（M7.X）** — 成功率 / 延迟 / 用户反馈三维评分，驱动 ExperienceBuffer (state, action, reward, next_state) 元组存储
+10. **提示级优化闭环（M7.X）** — Phase 1：无需权重更新的 prompt 进化，通过奖励信号自动筛选高分 Prompt 模板版本
+11. **自愈 Worker 机制（M7.X）** — Worker 崩溃后自动重启，从 HoloMemory checkpoint 恢复上下文，Swarm Overwatch 进程负责全局监控与异常检测
 
 **依赖关系**: 依赖 M2（LLM 集成）、M4（联邦数据）、M6（审计基础）
 
@@ -373,6 +380,9 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 | M2.8 | Prompt 模板版本化系统 | `nucleus/Z-Spore/dna/` | 2 天 | P1 |
 | M2.9 | LLM 集成测试套件 | `tests/integration/test_llm.py` | 2 天 | P0 |
 | M2.10 | EU 成本追踪（LLM 调用）| `organs/D-Economy/` | 1 天 | P1 |
+| M2.11 | 实现 LLMProviderRegistry（支持 Ollama/OpenAI/Anthropic/Google 四提供商统一接口）| `organs/D-Execution/llm_registry.py`（新建）| 3 天 | P0 |
+| M2.12 | Streaming 响应支持（所有 LLM 调用统一使用流式输出）| `organs/D-Execution/` | 2 天 | P1 |
+| M2.13 | 提供商 A/B 测试框架（可运行时切换，质量对比）| `organs/D-Execution/llm_ab.py`（新建）| 2 天 | P2 |
 
 ### M3 可观测性升级 — 任务清单
 
@@ -623,6 +633,7 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 | 日志无结构化格式 | 全系统 | 🟠 中 | M3 |
 | 无正式 SLA 定义 | 运营文档 | 🟡 低 | M1 完成后 |
 | `tests/unit/D-Genesis/` 收集错误 | `tests/unit/` | 🟠 中 | 立即修复 |
+| Context Merging 优化（并发 Swarm Worker 通过共享 HoloMemory 注入跨 Worker 传递上下文，减少重复 Token 消耗）| `organs/D-Execution/`, `nucleus/Z-Spore/` | 🟡 低 | M7 |
 
 ---
 

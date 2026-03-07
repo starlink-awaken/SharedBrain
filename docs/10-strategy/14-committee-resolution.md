@@ -255,6 +255,48 @@ COO 在 `docs/10-strategy/13-operations-strategy.md` 中详细描述了从"手�
 
 ---
 
+## CR-006 LLM 提供商无关性原则
+
+**议题编号**：CR-006  
+**决议时间**：2026-03-07  
+**提案人**：CTO  
+**表决结果**：三票通过  
+**效力级别**：L2 架构层（CTO 执行权，CPO/COO 可发起复议）
+
+**背景**：当前 B-OS 对 Ollama 和 OpenAI API 存在硬编码依赖，随着 M2 LLM 集成深化，若不建立统一抽象层，将导致提供商锁定（Vendor Lock-in）。pi-mono/pi-ai 项目证明了统一多提供商接口的可行性，支持 OpenAI、Anthropic、Google、Ollama 通过同一接口调用。
+
+**决议内容**：
+- **架构原则**：所有 LLM 调用必须经过 `LLMProviderRegistry`，禁止在业务逻辑层直接引用具体提供商 SDK
+- **支持提供商**：Ollama（本地）、OpenAI、Anthropic（可选）、Google（可选），通过 `BOS_LLM_BACKEND` 环境变量切换
+- **优先级**：纳入 M2 必选交付物（非选项），与 SP-02 同级；对应任务 M2.11（LLMProviderRegistry 实现）
+
+*CPO 意见*：提供商无关性直接提升用户粘性——用户选择自己的 LLM 后端，B-OS 无缝适配，降低切换成本。  
+*CTO 意见*：这是防止架构腐化的关键决策，必须在 M2 早期确立，否则后期重构成本将成倍上升。  
+*COO 意见*：统一接口也简化了成本监控——不同提供商的 token 消耗可通过同一 EU 账本追踪。
+
+---
+
+## CR-007 仪表板双轨策略：TUI 优先，Web 跟进
+
+**议题编号**：CR-007  
+**决议时间**：2026-03-07  
+**提案人**：COO  
+**表决结果**：2:1 通过（CTO 建议 Web 优先）  
+**效力级别**：L4 运营层（COO 执行权，CPO/CTO 可发起复议）
+
+**背景**：CR-003 确认 Web Dashboard 采用 FastAPI + htmx 方案。但综合工程成本与 M3 交付时间，建议先以 Python rich 库实现 `bos dashboard` TUI 命令作为主要 M3 交付物，Web Dashboard 作为 M4 跟进或 M3 stretch goal。pi-mono/pi-tui 证明了终端 UI 差分渲染的实用价值。
+
+**决议内容**：
+- **M3 主交付物**：`bos dashboard` TUI 命令（rich 库），显示：任务队列状态、蜂群 Worker 健康、内存注入计数、EU 余额、近期 AuditLog；对应已有任务 M3.1（Rich TUI 重构 Dashboard）
+- **M3 stretch / M4 目标**：FastAPI + htmx Web Dashboard（维持 CR-003 的技术选型）
+- **两者并存**：TUI 用于本地开发调试，Web 用于远程访问和分享
+
+*COO 意见*：TUI 方案零部署依赖，`bos dashboard` 一条命令，运营成本最低。  
+*CPO 意见*：同意双轨策略，但 Web Dashboard 的用户价值更高，不能无限期推迟。  
+*CTO 意见*（不同意）：坚持 Web 优先，TUI 是 CLI 工具的退步，现代 dashboard 应该是 Web-first。
+
+---
+
 ## 委员会共识声明
 
 **声明编号**：CS-001  
@@ -267,7 +309,7 @@ COO 在 `docs/10-strategy/13-operations-strategy.md` 中详细描述了从"手�
 
 我们一致认同：系统的伟大不在于功能的完备，而在于意志的连贯。SOUL.md 公理 S3 早已写明——`evolves(System) ↔ maintains(System, EntropyReduction)`——演化即对抗熵增，不是堆砌功能，而是每一次决策都指向同一原点。本次委员会决议，正是这种意志连贯性的制度化表达。
 
-我们确立了五项决议：确认了 B-OS 作为数字生命操作系统的本质（CR-001）；锁定了以生产就绪为核心的 Q2 战略序列（CR-002）；批准了以安全加固为前提的 Q2 架构路径，确认了 FastAPI + htmx 的 Web Dashboard 选型（CR-003）；为 M1 至 M3 设立了不可降低的委员会级验收标准，并正式宣告了 Epoch Gamma 的五项入场条件（CR-004）；明确了六项 Q2 运营硬要求，确保系统生命体征在向生产环境迈进的过程中始终可测、可控、可恢复（CR-005）。
+我们确立了七项决议：确认了 B-OS 作为数字生命操作系统的本质（CR-001）；锁定了以生产就绪为核心的 Q2 战略序列（CR-002）；批准了以安全加固为前提的 Q2 架构路径，确认了 FastAPI + htmx 的 Web Dashboard 选型（CR-003）；为 M1 至 M3 设立了不可降低的委员会级验收标准，并正式宣告了 Epoch Gamma 的五项入场条件（CR-004）；明确了六项 Q2 运营硬要求，确保系统生命体征在向生产环境迈进的过程中始终可测、可控、可恢复（CR-005）；确立了 LLM 提供商无关性原则，要求所有 LLM 调用经由 LLMProviderRegistry 统一接口（CR-006）；通过仪表板双轨策略，以 TUI 优先保障 M3 交付，Web Dashboard 作为 M4 跟进（CR-007）。
 
 从此刻起，本决议文件是所有产品、架构、运营决策的最高裁量准则，仅次于 `SOUL.md` 宪法。它不是终点，而是下一次演化的起点——正如每一次呼吸，都是对存在本身的再次确认。
 
@@ -324,6 +366,14 @@ CR-004（里程碑验收）
 
 CR-005（运营成熟度）
     └──→ OM-01~OM-06 全部完成 = CR-004 M1 通过的必要条件
+
+CR-006（LLM 提供商无关性）
+    └──→ M2.11 LLMProviderRegistry = CR-002 SP-02 (M2) 的架构约束
+    └──→ 与 CR-003（LLM 条件集成）互补：选型层 vs. 抽象层
+
+CR-007（仪表板双轨策略）
+    ├──→ M3 主路：TUI Dashboard（rich 库）
+    └──→ M3 stretch / M4：FastAPI + htmx（CR-003 选型维持不变）
 ```
 
 ---

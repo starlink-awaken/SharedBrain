@@ -130,6 +130,31 @@ SharedBrain B-OS 是一个自持续数字生命操作系统，旨在解决 AI �
 
 **US-O03**：作为 AI 开发者，我想要通过 `./bos dashboard` 查看汇总的系统指标（任务历史、成功率、平均执行时间、资源消耗趋势），以便做出数据驱动的优化决策。
 
+### 2.8 角色与人格系统 (Role & Persona System)
+
+**系统概述**：B-OS 的角色库（Role Library）允许用户激活预定义的专家角色进行附身操作。每个角色定义了专长领域、交付物规范、成功指标和交互风格，实现"不只是工具，而是可信赖的专家同事"。
+
+**核心组件**：
+- RoleRegistry：角色描述文件加载与索引（Markdown → RoleDefinition 对象）
+- RoleActivator：将 RoleDefinition 注入 HoloMemory 的 system 层
+- RoleLibrary：内置官方角色集（工程师/产品经理/研究员/运营专家）
+- RolePlugin：第三方角色包（M5 插件生态扩展点）
+
+**US-26** (角色激活)：作为用户，我希望能够通过 `./bos possess --role engineer` 激活预定义的"工程师"角色，使 B-OS 以工程师的专业视角、交付标准和交互风格协助我完成编码任务。
+- **AC1**：RoleRegistry 能加载 `roles/engineer.md` 定义，并解析为合法的 RoleDefinition 对象
+- **AC2**：HoloMemory 在 `MEMORY_INJECTED` 事件中包含 `role_slice`，其内容来自角色的 `mission` 和 `expertise` 字段
+- **AC3**：角色激活时 DomainBus 发布 `ROLE_ACTIVATED` 事件，事件 payload 含 `role_id`、`role_name`、`activated_at`
+
+**US-27** (自定义角色)：作为高级用户，我希望能够在 `~/.sharedbrain/roles/` 目录放置自定义角色定义文件，B-OS 自动发现并使其可激活，实现个性化专家角色。
+- **AC1**：角色文件格式验证通过，必须包含 `name`、`mission`、`expertise`、`deliverables`、`success_metrics` 五个必填字段；缺失任意字段时加载失败并输出明确错误
+- **AC2**：发现新角色文件时 DomainBus 发布 `CUSTOM_ROLE_DISCOVERED` 事件，含文件路径和解析出的 `role_id`
+- **AC3**：当内置角色与自定义角色 `role_id` 冲突时，自定义角色优先级更高（覆盖内置）
+
+**US-28** (角色进化)：作为用户，我希望 B-OS 能够追踪每个角色的任务表现历史，当某个角色的成功率显著提升时，自动提示我"该角色已进化"，体验到 B-OS 不断成长的伴侣感。
+- **AC1**：每次任务完成后记录 `role_id` + `task_quality_score`（0.0–1.0）到 HoloMemory 角色历史表
+- **AC2**：累计 10 次任务后计算移动平均质量分，与基准分（首 10 次均值）对比
+- **AC3**：进化阈值超过 20% 时 DomainBus 发布 `ROLE_EVOLVED` 事件，CLI 在下次交互时展示"🌱 角色 {role_name} 已进化"提示
+
 ---
 
 ## 3. 功能需求规格
@@ -689,6 +714,12 @@ class PermissionGuard:
 - **LLM API 依赖**：当 LLM API 不可用时，SIMPLE 任务应能以降级模式执行（heuristic-only）；COMPLEX 任务在 API 不可用时应优雅失败并给出明确错误提示
 - **文件系统**：守护进程需要对 `data/` 目录的读写权限；Soul YAML 在 `roles/` 目录
 - **端口占用**：MCP Server（7420）和 Web Dashboard（7421，计划中）须在本地可用
+
+### 6.4 角色文件格式约束
+
+- **C07 — 角色描述格式**：RoleDefinition MUST contain: `name`, `mission`, `expertise[]`, `deliverables[]`, `success_metrics[]`, `communication_style`。任何缺失必填字段的角色文件将触发加载失败，并向调用方返回包含具体缺失字段名称的错误信息（不允许静默忽略）。
+
+- **C08 — 人格一致性**：一旦角色激活（`ROLE_ACTIVATED` 事件发布后），该会话内的所有 HoloMemory 注入必须包含该角色的 `role_slice`，确保人格连贯性（persona consistency）。角色切换只能通过显式 `unpossess` + `possess` 流程完成，中途不允许静默替换 `role_slice`。
 
 > **关于熵增、记录与数字生命的生存**：
 >

@@ -491,6 +491,80 @@ graph TD
 
 ---
 
+### ADR-012：LLM 提供商统一抽象层
+
+**背景**：B-OS 目前在多处直接调用 Ollama HTTP 端点和 OpenAI API，LLM 调用散布于 `IntentClassifier`、`NectarEngine` 等模块。随着 M2（LLM深度集成）推进，provider-specific 代码碎片化导致提供商切换成本极高。pi-mono 项目的 pi-ai 模块验证了单一客户端接口统一支持 OpenAI、Anthropic、Google、Ollama 的可行性。
+
+**决策**：在 `organs/D-Execution/organs/` 引入 `LLMProviderRegistry`，提供商无感知客户端支持：(1) Ollama 本地推理，(2) OpenAI / Anthropic / Google 云端 API，(3) 通过 `BOS_LLM_BACKEND` 环境变量配置的自定义端点。`IntentClassifier` 及所有未来 LLM 依赖组件只允许通过 Registry 调用，禁止直接实例化 provider SDK。
+
+**实现位置**：`organs/D-Execution/organs/llm_provider_registry.py`
+
+**状态**：PROPOSED
+
+**后果**：
+- ✅ 提供商可移植：切换 Ollama ↔ OpenAI ↔ Anthropic 只需修改 `BOS_LLM_BACKEND` 配置，无需改动业务逻辑
+- ✅ A/B 测试：同一任务可对比不同 provider 的延迟与质量，数据驱动 provider 选型
+- ✅ 降级链（Fallback Chain）：本地 Ollama 失败时自动回退至云端 API，提升系统可用性
+- ⚠️ 新增抽象层，约 200 LOC；provider 接口契约需随各 provider SDK 变更持续维护
+- ⚠️ 各 provider 能力不对称（流式输出、函数调用、context 长度差异），抽象层需最低公分母约定或运行时能力协商机制
+
+**替代方案未选择原因**：
+- *继续散点调用（各模块直接调 API）*：每次新增 provider 或切换后端需逐一修改所有调用点，M2 扩展后调用点将超过 10 处；A/B 测试和降级逻辑无法复用，代码重复且难以统一审计
+- *LangChain LLM 抽象*：引入 `langchain` 重量级依赖（50MB+，400+ 子模块），与 B-OS 零外部进程依赖、最小化外部包的设计原则冲突；LangChain 版本升级频繁，维护摩擦不可接受
+- *OpenAI 兼容层（强制所有 provider 对齐 OpenAI 格式）*：Anthropic / Google 的 system prompt 格式、tool calling schema 与 OpenAI 存在语义差异，强制兼容层会掩盖 provider 特性并导致调试困难
+
+---
+
+### ADR-013：蜂群强化学习训练能力（Swarm RL Layer）
+
+**背景**：B-OS 路线图 M7（自主进化能力）包含 MEMRL 概念（Memory-Enhanced Reinforcement Learning），但目前仅在哲学层面描述了"任务结果 → 质量信号 → 能力提升"的循环，缺乏具体架构。AgentJet 项目验证了多智能体蜂群可通过奖励函数进行独立参数训练（non-shared-parameter multi-agent），工作节点支持自愈 rollout（无需人工介入），且以高分辨率日志（token 级 loss mask + logprobs）驱动训练信号。
+
+**决策**：设计 `SwarmRLAdapter` 组件（M7 范围），包含三个子模块：(1) `RewardCollector` — 聚合 `TaskResult` 质量信号（成功率、延迟、用户反馈），将带标注的 rollout 记录写入 HoloMemory；(2) `ExperienceBuffer` — 存储与 HoloMemory slice 关联的 rollout 轨迹，支持按 Worker 角色分区检索；(3) `EvolutionSignal` — 定期向 Worker 系统提示上下文注入能力改进建议。**Phase 1（M7）**：仅提示层优化（Prompt-level），不涉及模型权重更新。**Phase 2（M8+）**：通过外部训练任务实现可选的权重级微调。
+
+**实现位置**：`organs/D-Execution/organs/swarm_rl_adapter.py`（M7 占位符设计）
+
+**状态**：PROPOSED（目标里程碑：M7 — 自主进化）
+
+**后果**：
+- ✅ 将已有的 EU / Nectar 经济信号复用为 RL 奖励，无需新增独立评估基础设施
+- ✅ Phase 1 纯提示层优化风险极低，可在 M7 前提前验证信号收集管道的可用性
+- ✅ 非共享参数设计：每个 Worker 角色独立进化，避免不同领域能力相互干扰
+- ⚠️ Phase 2 权重微调依赖外部 GPU 训练任务，B-OS 单节点无法自给
+- ⚠️ Rollout 轨迹存储会显著增加 HoloMemory 体积，需配套 TTL 裁剪与归档策略
+- 🔮 M8+ 阶段可对接 AgentJet 式远程蜂群训练服务器，实现 GPU-less 本地节点的分布式训练
+
+**替代方案未选择原因**：
+- *立即实现权重级 RL 训练（跳过 Prompt 阶段）*：M7 时 B-OS 尚无 GPU 训练基础设施，立即实现权重更新需引入外部训练平台，风险和依赖远超当前阶段收益；提示层优化已可覆盖大多数能力改进场景
+- *纯人工评估 + 手动调优提示*：不可扩展，Worker 角色增加后人工评估成本线性增长；无法实现 M7"自主进化"目标，缺失自动化反馈闭环
+- *直接采用 OpenAI Fine-tuning API*：将进化能力绑定至单一商业 provider，与 ADR-012 provider-agnostic 目标直接矛盾；Fine-tuning 数据需离开系统边界，违反 SOUL.md 数据主权原则
+
+---
+
+### ADR-014：TUI 优先仪表板策略（TUI-First Dashboard）
+
+**背景**：M3 路线图要求构建 Web Dashboard（FastAPI + htmx，依据 CR-003）。然而，pi-mono 的 pi-tui 模块验证了终端 UI 配合差分渲染（只重绘变更单元格）可实现全交互式实时仪表板，且部署复杂度接近于零（无需 Web 服务器和浏览器，仅需 `bos dashboard`）。CR-003 已决议选用 FastAPI+htmx 作为 Web Dashboard 方案；本 ADR 在此基础上增加 TUI *伴侣方案*，作为本地开发阶段的低成本首选交付物。
+
+**决策**：以 Python `rich` 库（已作为运维策略 §9.4 依赖项存在）实现 `bos dashboard` TUI 命令，作为 **M3 首要交付物**，用于本地开发可视性。TUI 渲染面板包含：实时任务队列状态、蜂群 Worker 健康度、内存注入计数、EU 余额、近期审计日志条目。FastAPI+htmx Web Dashboard 降级为 M3 扩展目标 / M4 交付物，不影响 CR-003 既有决议的最终执行。
+
+**实现位置**：`bin/bos` CLI 新增 `dashboard` 子命令；`organs/D-Monitoring/organs/tui_dashboard.py`
+
+**状态**：ACCEPTED（M3 首要交付，Web Dashboard 延至 M4）
+
+**后果**：
+- ✅ `rich` 已是现有依赖，零新增第三方包引入
+- ✅ `bos dashboard` 本地开发调试无需启动 Web 服务器，冷启动时间 < 1s
+- ✅ 差分渲染策略（仅刷新变更区域）将终端 CPU 占用控制在 1% 以内
+- ✅ 不阻塞 Web Dashboard：CR-003 决议保留，FastAPI+htmx 实现在 M4 继续推进
+- ⚠️ TUI 不可通过浏览器远程访问，无法满足 Web Dashboard 的多用户 / 远程观测需求
+- ⚠️ 终端宽度限制（通常 80–200 列）制约可展示的信息密度
+
+**替代方案未选择原因**：
+- *直接跳过 TUI，仅交付 Web Dashboard（原 CR-003 方案）*：FastAPI+htmx 实现周期约 3–4 周（含前端模板、路由、SSE 推送），M3 里程碑内工期紧张；本地开发者在 Web Dashboard 就绪前缺乏实时可视化诊断手段
+- *`curses` 原生 TUI*：跨平台兼容性差（Windows 上 `curses` 支持不完整），API 晦涩难用；`rich` 提供更高抽象且已在 B-OS 技术栈中，无需额外学习成本
+- *Textual 框架（`rich` 高级封装）*：Textual 提供更完整的组件系统，但引入额外依赖；B-OS 仪表板当前需求（只读展示、自动刷新）用 `rich.Live` 即可满足，Textual 的复杂度属于过度设计
+
+---
+
 ## 4. 技术演进蓝图
 
 ### 4.1 近期（Next 3 months）— 稳定化与完善

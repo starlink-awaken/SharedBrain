@@ -337,6 +337,40 @@ sudo journalctl -u sharedbrain-bos -f  # 实时日志跟踪
 
 ---
 
+### 2.5 GPU/vLLM 部署扩展
+
+当 Ollama 本地推理无法满足性能需求时（通常 >50 并发蜂群 Worker 或模型参数 >70B），B-OS 支持对接远程 vLLM 服务器：
+
+**配置方式**（在 `/etc/sharedbrain/environment` 或 `.env` 中设置）：
+
+```bash
+BOS_LLM_BACKEND=vllm
+BOS_LLM_ENDPOINT=http://gpu-server:8000/v1
+BOS_LLM_MODEL=Qwen2.5-72B-Instruct
+```
+
+**GPU Pod 管理**（参考 pi-pods 模式，封装为 `bos llm pods` 子命令）：
+
+| 命令 | 说明 |
+|------|------|
+| `bos llm pods list` | 列出可用 GPU Pod 及其状态（在线/离线/负载率） |
+| `bos llm pods connect {pod_id}` | 将 B-OS 当前 LLM 后端切换至指定 GPU Pod 的 vLLM 端点 |
+| `bos llm pods benchmark` | 对当前连接的 LLM 端点运行延迟基准测试（p50/p95 latency + tokens/sec） |
+
+**成本控制**：
+- vLLM 推理成本通过 EU 账本追踪（与 OpenAI API 同一账本，按 token 折算 EU）
+- 设置 `BOS_LLM_DAILY_TOKEN_LIMIT` 防止意外高消费；超限后自动降级至本地 Ollama 或触发 P1 告警
+
+**适用场景**：
+
+| 里程碑 | 应用场景 |
+|--------|---------|
+| M4 多节点联邦 | 各联邦节点共享同一 vLLM 集群，降低各节点本地 GPU 依赖 |
+| M6 企业级 | K8s 部署的 vLLM 服务池，支持自动扩缩容 |
+| M7 自主进化 | RL 训练阶段需要高吞吐量推理（rollout generation），单节点 Ollama 无法满足 |
+
+---
+
 ## 3. 监控与可观测性
 
 ### 3.1 关键指标（KPIs）
@@ -353,6 +387,15 @@ sudo journalctl -u sharedbrain-bos -f  # 实时日志跟踪
 | `bos.memory.db_size_mb` | `BOS_MEMORY_DB` 文件大小 | > 2048 MB 警告 | HoloMemory 容量 |
 | `bos.audit.error_count` | `BOS_AUDIT_DB` ACT 事件 | > 10/min 告警 | 安全异常频率 |
 | `bos.immunity.quarantine_count` | `BOS_QUARANTINE_DIR` 文件数 | > 5 告警 | 被隔离 Worker 数 |
+
+**角色与 LLM 后端指标**：
+
+| 指标名称 | 类型 | 说明 |
+|---------|------|------|
+| `role_task_success_rate{role_id}` | Prometheus gauge | 各角色的任务成功率；低于 0.7 触发 P2 告警 |
+| `role_evolution_score{role_id}` | Prometheus gauge | 角色进化分（移动均值 vs 基准均值），超过 0.2 触发 `ROLE_EVOLVED` 事件 |
+| `llm_provider_latency_p50{provider}` | Prometheus histogram | 各 LLM 后端（openai/anthropic/ollama/vllm）p50 请求延迟 |
+| `llm_token_cost_daily{provider}` | Prometheus counter | 各 LLM 后端每日 token 消耗折算 EU 成本；超过 `BOS_LLM_DAILY_TOKEN_LIMIT` 触发 P1 告警 |
 
 **业务指标**：
 
@@ -1056,6 +1099,43 @@ config/templates/.env.template  ← 提交至 Git 的模板（含占位符）
 - [ ] 每季度：轮换 `SHAREDBRAIN_SOVEREIGN_KEY`，审查隔离 Worker 记录
 - [ ] 每半年：全面审计链完整性验证，审查 `config/env/` 密钥强度
 - [ ] 每年：渗透测试（针对 MCP Server 7433 端口和 Daemon API 7420 端口）
+
+### 7.4 外部触发器与委派模式
+
+B-OS 的 MCP Server（端口 7433）天然支持"外部系统 → Agent 委派"模式，类似 pi-mono 的 pi-mom（Slack → CodingAgent）。所有外部触发器共享同一 JSON-RPC 2.0 入口，通过 Bearer Token 鉴权后统一进入任务队列。
+
+**支持的外部触发源**：
+
+| 触发源 | 集成方式 | 状态 |
+|--------|---------|------|
+| CLI (`bos ask`) | 本地进程直连 Daemon | ✅ 已实现 |
+| MCP Client | JSON-RPC 2.0 over HTTP | ✅ 已实现 |
+| Slack Bot | Incoming Webhook → MCP | 📋 M4 计划 |
+| GitHub Actions | Repository Event → MCP | 📋 M5 计划 |
+| Web UI | HTTP REST → MCP | 📋 M3 计划 |
+| Email Trigger | IMAP Polling → MCP | 📋 M6 企业级 |
+
+**安全原则**：
+
+所有外部触发器必须携带有效的 Bearer Token（即 `SHAREDBRAIN_SOVEREIGN_KEY` 哈希派生的访问令牌），通过 MCP 鉴权层验证后才能提交任务。未经鉴权的请求一律返回 `401 Unauthorized` 并写入 AuditLedger（对应技术债务 SP-04 的偿还路径）。
+
+```
+外部触发器鉴权流程：
+  External Source
+       │
+       ▼
+  MCP Server :7433
+  POST /rpc — Bearer {token}
+       │
+       ├── 鉴权失败 ──→ 401 + AuditLedger SECURITY_VIOLATION 事件
+       │
+       └── 鉴权成功 ──→ TaskOrchestrator → Worker 执行 → 结果回调
+```
+
+**实现约束**：
+- 每个外部集成必须使用独立派生令牌（不共享主 SOVEREIGN_KEY）
+- 令牌具有可选有效期（`BOS_EXTERNAL_TOKEN_TTL`，默认 24h）
+- 触发任务自动标记来源 `source: {integration_name}`，写入 AuditLedger
 
 ---
 
