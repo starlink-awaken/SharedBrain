@@ -6,7 +6,7 @@ Class: Subsystem
 Owner: '@Prime'
 Created: '2026-02-18'
 Updated: 2026-03-07
-Version: 2.1.0
+Version: 2.2.0
 Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 Upstream: nucleus/Z-Spore/
 Membrane:
@@ -60,6 +60,9 @@ python3 -m bin.bos_daemon.main
 
 # 5. Watch the live dashboard
 ./bos dashboard
+
+# 6. Orient any AI agent instantly (before making changes)
+python3 bin/bos-dev contexts --check-all   # validates all 31 AGENTS.md navigator files
 ```
 
 **Need more detail?** → [docs/GETTING_STARTED.md](./docs/GETTING_STARTED.md)
@@ -75,10 +78,50 @@ python3 -m bin.bos_daemon.main
 | [**ARCHITECTURE_SIMPLIFIED.md**](./docs/ARCHITECTURE_SIMPLIFIED.md) | Plain-English guide to the 7-Chakra architecture, request flow, and layer hierarchy |
 | [**DEPLOYMENT.md**](./docs/DEPLOYMENT.md) | Local dev setup, environment variables, multi-node swarm, health monitoring, troubleshooting |
 | [SOUL.md](./SOUL.md) | The system constitution — immutable axioms, governance, physical laws |
+| [**AGENTS.md**](./AGENTS.md) | 🧭 **Agent entry point** — global routing table, directory index, Agent必读协议 |
 | [docs/20-architecture/](./docs/20-architecture/) | Full technical architecture specifications |
 | [docs/30-user-guides/](./docs/30-user-guides/) | Operator manuals for swarm and holo-routing |
 | [docs/40-operations/](./docs/40-operations/) | Deployment, health checks, troubleshooting |
 | [docs/60-api/](./docs/60-api/) | BOS-URI capabilities catalog and NKS API reference |
+
+---
+
+## 🧭 D-Context: 目录自管理导航体系 (AGENTS.md System)
+
+每个关键目录都携带一个 `AGENTS.md` 文件 — AI Agent 的**即时导航员**。无需阅读全部规范文档，Agent 进入任何目录即可获知：
+
+- 📍 **当前位置**：在整体架构中的层级与职责
+- 🗺️ **路由表**：按任务类型/文件名/子目录定向
+- ✍️ **操作规范**：命名规则、文件模板、禁止事项
+- 🔗 **依赖关系**：上游/下游模块清单
+- ✅ **验证命令**：lint、test、AGENTS.md 自校验
+
+**覆盖层级 (31 个目录)**：
+
+```
+L0: AGENTS.md (全局入口)
+L1: nucleus/, organs/, bin/, bos_daemon/, conductor/, docs/, tests/, config/, demos/
+L2: Z-Microkernel/, Z-Core/, Z-Spore/, D-Gateway/, D-Memory/, D-Logos/, D-Execution/,
+    D-Immunity/, D-Genesis/, D-Economy/, D-Excretion/, bin/devtools/, docs/50-reference/,
+    docs/90-internal/, tests/unit/
+L3: D-Execution/organs/, D-Memory/organs/,
+    Z-Core/L0-Genome/, Z-Core/L1-Intent/, Z-Core/L2-Law/, bin/devtools/governance/
+```
+
+**验证与治理**：
+
+```bash
+# 检查所有 31 个 AGENTS.md 文件的 schema 合规性
+python3 bin/bos-dev contexts --check-all
+
+# 查找缺失的 AGENTS.md
+python3 bin/bos-dev contexts --find-missing
+
+# 验证单个文件
+python3 bin/bos-dev contexts --validate path/to/AGENTS.md
+```
+
+AGENTS.md 的合规性由 `D-Logos` 的 `AgentContextStep` 在 CI 流水线中自动校验。
 
 ---
 
