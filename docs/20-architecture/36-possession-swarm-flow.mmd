@@ -1,0 +1,46 @@
+sequenceDiagram
+    autonumber
+    actor User as 用户 / bos CLI
+    participant PM  as PossessionManager<br/>(D-Gateway)
+    participant CB  as Soul Context<br/>Callback Chain
+    participant SLM as SwarmLifecycleManager<br/>(D-Execution)
+    participant H   as Hatcher<br/>(D-Execution)
+    participant W   as internal_thread Worker
+    participant RB  as ResultBus<br/>(singleton)
+    participant ORC as AgentOrchestrator
+
+    Note over User,ORC: ── Phase 1: 注册监听 ──────────────────────────────
+    SLM->>CB: register_soul_context_callback(on_soul_change)
+
+    Note over User,ORC: ── Phase 2: 附身进入 ──────────────────────────────
+    User->>PM: enter_possession(soul_data)
+    activate PM
+    PM->>PM: validate soul_data
+    PM->>PM: 创建 PossessionSession (UUID + TTL)
+    PM-->>PM: os.environ[BOS_ROLE_ID] = role_id
+    PM-->>PM: os.environ[BOS_ROLE_CONTEXT] = json(ctx)
+    PM->>CB: _notify_soul_context(session.role_context())
+    CB->>SLM: on_soul_change(ctx) → set_soul_context(ctx)
+    PM-->>User: PossessionSession
+    deactivate PM
+
+    Note over User,ORC: ── Phase 3: 蜂群任务派发 ─────────────────────────
+    User->>ORC: dispatch_to_swarm(task_payload)
+    ORC->>SLM: spawn(spore, soul_context)
+    SLM->>H: hatch(spore, worker_id, soul_context)
+    H->>H: _hatch_internal_thread(spore_id, worker_id)
+    H->>W: Thread(target=executor)
+    activate W
+    Note right of W: 读取 BOS_ROLE_ID<br/>BOS_ROLE_CONTEXT<br/>执行角色感知任务
+    W->>RB: post_result(TaskResult)
+    deactivate W
+    RB->>ORC: subscriber callback 触发
+
+    Note over User,ORC: ── Phase 4: 解除附身 ─────────────────────────────
+    User->>PM: exit_possession(session_id)
+    activate PM
+    PM-->>PM: unset BOS_ROLE_ID, BOS_ROLE_CONTEXT
+    PM->>CB: _notify_soul_context(None)
+    CB->>SLM: on_soul_change(None) → set_soul_context(None)
+    PM-->>User: ✅ 解除成功
+    deactivate PM

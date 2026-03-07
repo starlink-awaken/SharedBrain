@@ -1,0 +1,56 @@
+flowchart TB
+    subgraph CLI["🖥️  CLI Layer  ·  bin/bos_cli/main.py"]
+        direction LR
+        CMD_P["bos possess\nenter_possession(soul_data)"]
+        CMD_U["bos unpossess\nexit_possession(session_id)"]
+    end
+
+    subgraph NUCLEUS["🧬  nucleus/interfaces/possession.py"]
+        direction LR
+        IF_STATE["PossessionState\nenum: INIT · POSSESSED · RELEASED · EVICTED"]
+        IF_SESSION["PossessionSession\nsession_id · role_id · soul_data · ttl"]
+        IF_ABC["IPossessionManager\n(ABC)"]
+    end
+
+    subgraph GATEWAY["🚪  D-Gateway Organ"]
+        PM["PossessionManager\n─────────────────\nenter_possession(soul_data)\nexit_possession(session_id)\nevict_possession()\nheartbeat() / is_possessed()\n─────────────────\n🔒 threading.RLock\n⏱️  TTL auto-expiry"]
+        CB["Soul Context Callback Chain\n─────────────────────────\nregister_soul_context_callback(fn)\n_soul_context_callbacks: list\n→ decouples D-Gateway ↔ D-Execution"]
+    end
+
+    subgraph EXECUTION["⚙️  D-Execution Organ"]
+        direction TB
+        subgraph MGR["Manager Layer"]
+            ORC["AgentOrchestrator\ndispatch_to_swarm()\nget_swarm_results()\nwait_for_swarm()"]
+            SLM["SwarmLifecycleManager\nset_soul_context(dict)\nspawn() / hatch()\nlist_active_threads()"]
+        end
+        subgraph ENG["Engine Layer"]
+            H["Hatcher\nhatch(spore, soul_context)\n_hatch_internal_thread()\n_INTERNAL_THREAD_EXECUTORS\n_terminate_thread()"]
+            RB["ResultBus  ★ singleton\npost_result(TaskResult)\nsubscribe(worker_id, cb)\ndrain_results()"]
+            SRC["SwarmResultCollector\n→ posts to ResultBus"]
+        end
+        W["🐝 internal_thread Worker\nreads BOS_ROLE_ID + BOS_ROLE_CONTEXT\nexecutes role-aware task\n→ ResultBus.post_result()"]
+    end
+
+    CMD_P -->|"soul_data"| PM
+    CMD_U -->|"session_id"| PM
+    PM -.->|implements| IF_ABC
+    PM -->|"_notify_soul_context(ctx/None)"| CB
+    CB -->|"callback fires"| SLM
+    PM -->|"BOS_ROLE_ID\nBOS_ROLE_CONTEXT\n(env vars)"| H
+    ORC --> SLM
+    SLM -->|"soul_context forwarding"| H
+    H -->|"Thread(executor)"| W
+    W -->|"post_result()"| RB
+    SRC --> RB
+    RB -->|"subscriber callback"| ORC
+
+    style CLI fill:#1e3a5f,stroke:#4fc3f7,color:#e3f2fd
+    style NUCLEUS fill:#1a237e,stroke:#7986cb,color:#e8eaf6
+    style GATEWAY fill:#1b5e20,stroke:#66bb6a,color:#e8f5e9
+    style EXECUTION fill:#4a148c,stroke:#ce93d8,color:#f3e5f5
+    style MGR fill:#6a1b9a,stroke:#ba68c8,color:#f3e5f5
+    style ENG fill:#6a1b9a,stroke:#ba68c8,color:#f3e5f5
+    style PM fill:#2e7d32,stroke:#81c784,color:#fff
+    style CB fill:#1b5e20,stroke:#a5d6a7,color:#c8e6c9
+    style RB fill:#0d47a1,stroke:#64b5f6,color:#e3f2fd
+    style W fill:#e65100,stroke:#ffb74d,color:#fff1e0
