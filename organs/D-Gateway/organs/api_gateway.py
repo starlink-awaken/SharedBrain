@@ -75,6 +75,15 @@ ENV_CLUSTER_KEY: str = "BOS_CLUSTER_KEY"
 #: Set ``BOS_CLUSTER_KEY`` to this value ONLY in unit tests — never in production.
 _TEST_CLUSTER_KEY_SENTINEL: str = "__TEST_ONLY__"
 
+#: Maximum concurrent in-flight requests (bulkhead limit).
+MAX_CONCURRENT_REQUESTS: int = 200
+
+#: Sliding window size for latency percentile tracking.
+LATENCY_WINDOW_SIZE: int = 1000
+
+#: Default Retry-After seconds for 429 rate-limit responses.
+RATE_LIMIT_RETRY_AFTER: int = 60
+
 # _DEFAULT_CLUSTER_KEY intentionally removed — hard-coded fallback secrets
 # are a security anti-pattern.  Use _get_cluster_key() instead.
 
@@ -357,10 +366,10 @@ class APIGateway:
         }
         # Sliding window of the last 1 000 response-time samples (milliseconds).
         # Used to compute p50 / p95 latency percentiles in health_check().
-        self._latency_window: deque[float] = deque(maxlen=1000)
+        self._latency_window: deque[float] = deque(maxlen=LATENCY_WINDOW_SIZE)
         self._shutting_down: bool = False
         # Bulkhead: cap concurrent in-flight requests to prevent thread exhaustion.
-        self._max_concurrent: int = 200
+        self._max_concurrent: int = MAX_CONCURRENT_REQUESTS
         self._semaphore = asyncio.Semaphore(self._max_concurrent)
         self._setup_middleware()
         # 注册核心系统路由
@@ -462,7 +471,7 @@ class APIGateway:
                     resp = APIResponse.error(
                         "Too Many Requests", status_code=429, code="rate_limit_exceeded"
                     ).to_aiohttp_response()
-                    resp.headers["Retry-After"] = "60"
+                    resp.headers["Retry-After"] = str(RATE_LIMIT_RETRY_AFTER)
                     return resp
 
             # 2. 认证检查
