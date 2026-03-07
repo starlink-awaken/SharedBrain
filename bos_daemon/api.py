@@ -32,14 +32,20 @@ not present.
 """
 
 import asyncio
+import json
 import os
+import socket
+import sqlite3
 import sys
+import time
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import psutil
 from fastapi import FastAPI
+from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
 
 # ---------------------------------------------------------------------------
@@ -89,6 +95,26 @@ _session_manager: Any = _SessionManager() if _session_manager_available else Non
 # Port configuration
 # ---------------------------------------------------------------------------
 BOS_API_PORT: int = int(os.environ.get("BOS_API_PORT", "7420"))
+BOS_MCP_PORT: int = int(os.environ.get("BOS_MCP_PORT", "7433"))
+
+# ---------------------------------------------------------------------------
+# Version & startup tracking
+# ---------------------------------------------------------------------------
+_STARTUP_TIME: float = time.monotonic()
+
+def _load_version() -> str:
+    """Read version string from version.json at repo root."""
+    try:
+        version_file = _REPO_ROOT / "version.json"
+        data = json.loads(version_file.read_text())
+        return data.get("version", "unknown")
+    except Exception:  # noqa: BLE001
+        return "unknown"
+
+_VERSION: str = _load_version()
+
+# Primary Discovery DB used by the daemon heartbeat
+_DISCOVERY_DB: Path = Path(os.environ.get("BOS_DISCOVERY_DB", str(_REPO_ROOT / "data" / "discovery.db")))
 
 # ---------------------------------------------------------------------------
 # Lifespan
@@ -184,6 +210,112 @@ async def get_session(session_id: str) -> dict[str, Any]:
     if role:
         return {"status": "success", "soul": role.soul.__dict__}
     return {"status": "error", "message": "Session not found"}
+
+# ---------------------------------------------------------------------------
+# Health-check helpers
+# ---------------------------------------------------------------------------
+
+def _check_mcp_server(port: int = BOS_MCP_PORT) -> dict[str, Any]:
+    """TCP-probe the MCP server. Returns status healthy or unavailable."""
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=1.0):
+            return {"status": "healthy", "port": port}
+    except (ConnectionRefusedError, OSError, TimeoutError):
+        return {"status": "unavailable", "port": port}
+
+
+def _check_database(db_path: Path = _DISCOVERY_DB) -> dict[str, Any]:
+    """Verify SQLite DB existence and run PRAGMA integrity_check."""
+    result: dict[str, Any] = {"path": str(db_path)}
+    if not db_path.exists():
+        result["status"] = "error"
+        result["detail"] = "file not found"
+        return result
+    try:
+        result["size_bytes"] = db_path.stat().st_size
+        con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, timeout=2.0)
+        with con:
+            rows = con.execute("PRAGMA integrity_check").fetchall()
+        con.close()
+        ok = len(rows) == 1 and rows[0][0].lower() == "ok"
+        result["status"] = "healthy" if ok else "error"
+        if not ok:
+            result["detail"] = str(rows[:3])
+    except Exception as exc:  # noqa: BLE001
+        result["status"] = "error"
+        result["detail"] = str(exc)
+    return result
+
+
+def _check_workers() -> dict[str, Any]:
+    """Return active worker count from Discovery, or count=0/unknown on failure."""
+    try:
+        if _discovery_available and _Discovery is not None:
+            snapshot = _Discovery.list_all()
+            # snapshot keys are node URIs; count unique non-daemon entries
+            count = len(snapshot) if isinstance(snapshot, dict) else 0
+            return {"status": "healthy", "active_count": count}
+    except Exception:  # noqa: BLE001
+        pass
+    return {"status": "unknown", "active_count": 0}
+
+
+def _overall_status(components: dict[str, dict[str, Any]]) -> str:
+    """Derive overall health from component statuses."""
+    statuses = {v.get("status") for v in components.values()}
+    if "error" in statuses:
+        return "unhealthy"
+    if "unavailable" in statuses or "unknown" in statuses:
+        return "degraded"
+    return "healthy"
+
+
+# ---------------------------------------------------------------------------
+# Health endpoints
+# ---------------------------------------------------------------------------
+
+@app.get("/health")
+async def health_endpoint() -> dict[str, Any]:
+    """Detailed health-check endpoint (P0)."""
+    import platform
+
+    uptime = int(time.monotonic() - _STARTUP_TIME)
+
+    components: dict[str, Any] = {
+        "daemon": {"status": "healthy", "uptime_seconds": uptime},
+        "mcp_server": _check_mcp_server(),
+        "database": _check_database(),
+        "workers": _check_workers(),
+    }
+
+    return {
+        "status": _overall_status(components),
+        "version": _VERSION,
+        "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "components": components,
+        "metadata": {
+            "python_version": sys.version.split()[0],
+            "host": platform.node(),
+        },
+    }
+
+
+@app.get("/health/simple")
+async def health_simple() -> dict[str, str]:
+    """Lightweight liveness probe — suitable for Docker HEALTHCHECK (< 50 ms)."""
+    return {"status": "ok"}
+
+
+# ---------------------------------------------------------------------------
+# Metrics placeholder (M3)
+# ---------------------------------------------------------------------------
+
+@app.get("/metrics", response_class=PlainTextResponse)
+async def metrics_endpoint() -> str:
+    """Prometheus 指标端点（M3 实现，当前返回占位）。"""
+    # TODO M3: 实现完整 Prometheus 指标
+    return "# B-OS Metrics (M3 placeholder)\n"
+
 
 # ---------------------------------------------------------------------------
 # Entry-point (development only — use uvicorn in production)

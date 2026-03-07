@@ -1,0 +1,80 @@
+version: "3.9"
+
+# =============================================================================
+# SharedBrain B-OS — Docker Compose
+# =============================================================================
+
+services:
+
+  # ── Primary daemon ──────────────────────────────────────────────────────────
+  bos-daemon:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+    image: sharedbrain-bos:latest
+    container_name: bos-daemon
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    ports:
+      - "7420:7420"   # FastAPI RPC API
+      - "7433:7433"   # MCP Server
+      - "8080:8080"   # Health / metrics
+    volumes:
+      - bos_data:/app/data      # SQLite databases
+      - bos_logs:/app/logs      # Application logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - bos_net
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+  # ── Background worker (optional, scale ≥ 2) ─────────────────────────────────
+  # Scale with: docker-compose up -d --scale bos-worker=2
+  bos-worker:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+    image: sharedbrain-bos:latest
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    environment:
+      - BOS_ROLE=worker
+      - BOS_HEALTH_PORT=8081   # avoid conflict with primary daemon
+    volumes:
+      - bos_data:/app/data
+      - bos_logs:/app/logs
+    networks:
+      - bos_net
+    deploy:
+      replicas: 2
+    depends_on:
+      bos-daemon:
+        condition: service_healthy
+    command: ["python", "bos_daemon/swarm.py"]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "3"
+
+# ── Named volumes ──────────────────────────────────────────────────────────────
+volumes:
+  bos_data:
+    driver: local
+  bos_logs:
+    driver: local
+
+# ── Network ────────────────────────────────────────────────────────────────────
+networks:
+  bos_net:
+    driver: bridge
