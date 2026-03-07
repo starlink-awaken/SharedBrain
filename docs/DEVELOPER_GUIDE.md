@@ -6,6 +6,7 @@
 
 ## Table of Contents
 
+0. [Installation & Setup](#installation--setup)
 1. [Architecture Overview](#architecture-overview)
 2. [Creating a New Organ](#creating-a-new-organ)
 3. [Implementing ISynapseWorker](#implementing-isynapseworker)
@@ -16,6 +17,64 @@
 8. [Configuration](#configuration)
 9. [Common Patterns](#common-patterns)
 10. [Troubleshooting](#troubleshooting)
+11. [Contributing](#contributing)
+
+---
+
+## Installation & Setup
+
+### Prerequisites
+
+| Requirement | Version |
+|---|---|
+| Python | 3.11 or higher |
+| pip | 23+ |
+| Git | any recent version |
+
+### Step 1 — Clone the repository
+
+```bash
+git clone <repo-url> SharedBrain
+cd SharedBrain
+```
+
+### Step 2 — Install dependencies
+
+```bash
+# Install all runtime + dev dependencies
+pip install -r requirements.txt
+
+# Or install as an editable package (recommended for development)
+pip install -e .
+```
+
+### Step 3 — Verify the install
+
+```bash
+# Run the offline health check — no daemon needed
+python3 -m bin.bos_cli.main health
+
+# Should print: ✅ SUCCESS: All CLI dependencies satisfied
+```
+
+### Step 4 — Run the test suite
+
+```bash
+# Unit + integration tests
+python3 -m pytest tests/unit/ tests/integration/ -v --override-ini="addopts="
+
+# Full suite including organ tests
+python3 -m pytest tests/ organs/*/tests/ -v --override-ini="addopts="
+```
+
+### Environment Variables
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `BOS_ROOT` | current directory | Root of the SharedBrain checkout |
+| `BOS_DAEMON_URL` | `http://127.0.0.1:7420` | B-OS daemon address |
+| `BOS_GATEWAY_URL` | `http://127.0.0.1:8080` | D-Gateway address |
+| `BOS_DEBUG` | unset | Print full tracebacks on CLI errors |
 
 ---
 
@@ -126,7 +185,7 @@ Run the tests — they should **fail** (Red phase):
 
 ```bash
 cd /Volumes/Model/Workspace/SharedBrain
-python -m pytest organs/D-Logging/tests/test_log_collector.py -v
+python3 -m pytest organs/D-Logging/tests/test_log_collector.py -v
 # FAILED — expected, tests written before implementation
 ```
 
@@ -196,7 +255,7 @@ class LogCollector:
 Run tests again — they should **pass** (Green phase):
 
 ```bash
-python -m pytest organs/D-Logging/tests/test_log_collector.py -v
+python3 -m pytest organs/D-Logging/tests/test_log_collector.py -v
 # PASSED
 ```
 
@@ -587,13 +646,19 @@ class TestExecute:
 ```bash
 # Run all tests
 cd /Volumes/Model/Workspace/SharedBrain
-python -m pytest tests/ organs/*/tests/ -v
+python3 -m pytest tests/ organs/*/tests/ -v --override-ini="addopts="
 
 # Run with coverage
-python -m pytest tests/ organs/*/tests/ --cov=organs --cov=nucleus -v
+python3 -m pytest tests/ organs/*/tests/ --cov=organs --cov=nucleus -v --override-ini="addopts="
 
 # Run a single organ's tests
-python -m pytest organs/D-Logging/tests/ -v
+python3 -m pytest organs/D-Logging/tests/ -v --override-ini="addopts="
+
+# Run only unit tests (fast, no daemon)
+python3 -m pytest tests/unit/ -v --override-ini="addopts="
+
+# Run only integration tests
+python3 -m pytest tests/integration/ -v --override-ini="addopts="
 ```
 
 ---
@@ -966,3 +1031,52 @@ print(report.get("state"))
 ---
 
 *For architectural questions, consult `docs/20-architecture/` and `SOUL.md`.*
+
+---
+
+## Contributing
+
+We welcome contributions of all kinds — new organs, bug fixes, test coverage improvements,
+and documentation updates.
+
+### Workflow
+
+1. **Fork & branch** — branch name should follow `feat/<ticket>-short-description`
+2. **TDD first** — write failing tests before implementing
+3. **Governance frontmatter** — every new `.py` file must include YAML frontmatter (Type,
+   Status, Version, Owner, Summary)
+4. **Run the full suite** before opening a PR:
+   ```bash
+   python3 -m pytest tests/ organs/*/tests/ -v --override-ini="addopts="
+   ```
+5. **Open a PR** — title format: `feat(MODULE): description` or `fix(MODULE): description`
+
+### Code Style
+
+- PEP 8 with 4-space indentation
+- Type hints on all public functions
+- Docstrings on all public classes and methods
+- No `print()` in library code — use structured logging or the `ui` helpers
+
+### Governance Frontmatter Template
+
+Every `.py` file in this repo must begin with:
+
+```python
+"""
+---
+Type: Tool | Infrastructure | Organ | Interface | Test
+Status: ACTIVE | DRAFT | DEPRECATED
+Version: 1.0.0
+Owner: "@YourHandle"
+Layer: L0-L7
+Summary: One sentence describing this module.
+---
+"""
+```
+
+### See also
+
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — full contributor guidelines, PR checklist, and governance rules
+- [`docs/20-architecture/`](20-architecture/) — architectural decision records
+- [`SOUL.md`](../SOUL.md) — guiding principles and vision

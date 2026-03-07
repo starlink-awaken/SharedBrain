@@ -1,3 +1,17 @@
+"""
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.1.0
+Owner: "@Builder"
+Layer: L0
+Summary: Rich-based terminal UI helpers for the B-OS CLI (console, tables, status messages).
+Tags:
+  - cli
+  - ui
+  - rich
+---
+"""
 from rich.console import Console
 from rich.table import Table
 from rich.theme import Theme

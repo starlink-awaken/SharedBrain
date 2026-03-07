@@ -1,3 +1,17 @@
+"""
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.1.0
+Owner: "@Builder"
+Layer: L0
+Summary: HTTP client for communicating with the B-OS daemon REST API.
+Tags:
+  - cli
+  - http-client
+  - daemon
+---
+"""
 import json
 import os
 import sys

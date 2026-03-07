@@ -31,8 +31,12 @@ which layer a class belongs to.
    - [D-Gateway: FederationRouter](#d-gateway-federationrouter)
    - [D-Genesis: OrganIncubator](#d-genesis-organincubator)
    - [D-Excretion: ArchiveManager](#d-excretion-archivemanager)
-4. [Factory Functions](#factory-functions)
-5. [Constants & Enumerations](#constants--enumerations)
+4. [CLI Toolchain (`bin/bos_cli/`)](#cli-toolchain)
+   - [bos-cli Commands](#bos-cli-commands)
+   - [Exit Codes](#exit-codes)
+   - [Environment Variables](#environment-variables)
+5. [Factory Functions](#factory-functions)
+6. [Constants & Enumerations](#constants--enumerations)
 
 ---
 
@@ -1126,6 +1130,159 @@ print(f"Purged {deleted} expired records")
 for record in mgr.list_archives():
     print(record["key"], record["stored_at"])
 ```
+
+---
+
+## CLI Toolchain
+
+**Module path:** `bin/bos_cli/`  
+**Entry point:** `python3 -m bin.bos_cli.main` (or `./bos` from repo root)
+
+The `bos-cli` is the primary human-facing interface to the B-OS platform. It communicates
+with the B-OS daemon over HTTP and renders output using Rich terminal UI.
+
+---
+
+### `bos-cli` Commands
+
+#### `status`
+
+Fetch holistic system status from the running daemon.
+
+```bash
+bos status
+```
+
+Prints: Kernel status, uptime, and per-subsystem component table.
+
+#### `health`
+
+**Offline** health check — verifies Python dependencies and repo structure without
+requiring the daemon.
+
+```bash
+bos health
+```
+
+Prints: dependency check results, `BOS_ROOT` validation, daemon reachability (non-fatal),
+and CLI version.
+
+#### `possess <soul_path>`
+
+Load a soul YAML file and create a session in the daemon.
+
+```bash
+bos possess roles/my_soul.yaml
+```
+
+**Validation:**
+- File must exist (exit 2 if missing)
+- File must be valid YAML (exit 1 if malformed)
+- Document must be a mapping with an `identity` key (exit 2 if absent)
+
+**Soul file format:**
+
+```yaml
+identity:
+  name: MyRole
+  role_id: role_001
+capabilities:
+  - task_execution
+  - memory_read
+```
+
+#### `call <uri> [--payload <json>]`
+
+Make a direct BOS-URI call to any registered worker.
+
+```bash
+bos call bos://economy/ledger/balance
+bos call bos://memory/fact_graph/query --payload '{"entity": "Alice", "depth": 2}'
+```
+
+`--payload` must be valid JSON (exit 2 if malformed).
+
+#### `swarm radar`
+
+Display active local workers and their EU budget usage.
+
+```bash
+bos swarm radar
+```
+
+#### `swarm nodes`
+
+List all discovered P2P nodes via the D-Gateway federation API.
+
+```bash
+bos swarm nodes
+```
+
+#### `task submit [--intent <text>] [--file <yaml>]`
+
+Submit a new intent to the Swarm for execution.
+
+```bash
+bos task submit --intent "Summarise all recent logs"
+bos task submit --file intents/analyse_memory.yaml
+```
+
+#### `task list`
+
+List all active and recent tasks.
+
+```bash
+bos task list
+```
+
+#### `task status <task_id>`
+
+Get the execution status of a specific task.
+
+```bash
+bos task status abc-123-def
+```
+
+#### `memory query <entity> [--depth <n>]`
+
+Query the FactGraph for an entity and its related nodes.
+
+```bash
+bos memory query Alice
+bos memory query Alice --depth 3
+```
+
+#### `dashboard`
+
+Launch the interactive live TUI dashboard (refreshes every second).
+
+```bash
+bos dashboard
+```
+
+Press `Ctrl+C` to exit.
+
+---
+
+### Exit Codes
+
+| Code | Meaning |
+|------|---------|
+| `0` | Success |
+| `1` | Runtime or daemon error |
+| `2` | Usage / argument error (bad input) |
+| `130` | Interrupted by `Ctrl+C` |
+
+---
+
+### Environment Variables
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `BOS_DAEMON_URL` | `http://127.0.0.1:7420` | Daemon base URL |
+| `BOS_GATEWAY_URL` | `http://127.0.0.1:8080` | D-Gateway base URL |
+| `BOS_DEBUG` | unset | Print full tracebacks on CLI errors |
+| `TERM` | terminal | Set to `dumb` to disable Rich colours (useful in CI) |
 
 ---
 

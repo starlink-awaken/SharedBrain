@@ -1,3 +1,17 @@
+"""
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.2.0
+Owner: "@Builder"
+Layer: L0
+Summary: SharedBrain B-OS unified command-line interface (CLI).
+Tags:
+  - cli
+  - toolchain
+  - observability
+---
+"""
 import argparse
 import json
 import os
@@ -10,7 +24,13 @@ from .api_client import DaemonConnectionError, bos_call, make_request
 # Local imports
 from .ui import console, create_table, print_error, print_info, print_success, print_warning
 
+__version__ = "1.2.0"
 SESSION_FILE = os.path.join(os.getcwd(), ".bos_session")
+
+# Exit codes (POSIX convention)
+EXIT_OK = 0
+EXIT_ERROR = 1
+EXIT_USAGE = 2
 
 def handle_status(args):
     try:
@@ -40,14 +60,72 @@ def handle_status(args):
         print_error(str(e))
         print_info("Hint: Run `python3 bin/bos_daemon/main.py` in another terminal.")
 
+
+def handle_health(args):
+    """Offline health check — verifies CLI dependencies and config (no daemon required)."""
+    import importlib
+    issues = []
+
+    required_modules = ["yaml", "rich", "httpx"]
+    for mod in required_modules:
+        try:
+            importlib.import_module(mod)
+        except ImportError:
+            issues.append(f"Missing dependency: {mod}")
+
+    # Check BOS_ROOT
+    bos_root = os.environ.get("BOS_ROOT", os.getcwd())
+    if not os.path.isdir(os.path.join(bos_root, "nucleus")):
+        issues.append(f"nucleus/ directory not found under BOS_ROOT={bos_root}")
+    if not os.path.isdir(os.path.join(bos_root, "organs")):
+        issues.append(f"organs/ directory not found under BOS_ROOT={bos_root}")
+
+    # Check daemon URL reachability (non-fatal)
+    daemon_url = os.environ.get("BOS_DAEMON_URL", "http://127.0.0.1:7420")
+    try:
+        import urllib.request
+        with urllib.request.urlopen(f"{daemon_url}/health", timeout=1.0):
+            daemon_ok = True
+    except Exception:
+        daemon_ok = False
+
+    console.rule("[bold cyan]B-OS CLI Health Check")
+    if issues:
+        for issue in issues:
+            print_error(issue)
+        console.print(f"\n[yellow]Daemon reachable:[/] {'[green]YES[/]' if daemon_ok else '[yellow]NO (offline mode)[/]'}")
+        sys.exit(EXIT_ERROR)
+    else:
+        print_success("All CLI dependencies satisfied")
+        console.print(f"[info]Daemon reachable:[/] {'[green]YES[/]' if daemon_ok else '[yellow]NO (offline mode)[/]'}")
+        console.print(f"[info]BOS_ROOT:[/] {bos_root}")
+        console.print(f"[info]CLI version:[/] {__version__}")
+
 def handle_possess(args):
     """载入 soul 文件并在守护进程中创建会话。"""
+    # Validate file existence before attempting to open
+    if not os.path.isfile(args.soul_path):
+        print_error(f"Soul file not found: {args.soul_path}")
+        print_info("Usage: bos possess <path/to/soul.yaml>")
+        sys.exit(EXIT_USAGE)
+
     try:
         with open(args.soul_path) as f:
             soul_data = yaml.safe_load(f)
+    except yaml.YAMLError as e:
+        print_error(f"Invalid YAML in soul file: {e}")
+        sys.exit(EXIT_ERROR)
     except Exception as e:
         print_error(f"无法读取 soul 文件: {e}")
-        return
+        sys.exit(EXIT_ERROR)
+
+    # Validate required soul structure
+    if not isinstance(soul_data, dict):
+        print_error("Soul file must be a YAML mapping (dictionary).")
+        sys.exit(EXIT_USAGE)
+    if "identity" not in soul_data:
+        print_error("Soul file missing required 'identity' key.")
+        sys.exit(EXIT_USAGE)
 
     try:
         result = make_request("/bos/session/create", method="POST", payload={"soul_data": soul_data})
@@ -63,18 +141,32 @@ def handle_possess(args):
             print_info(f"🔑 会话 ID: {session_id}")
         else:
             print_error(f"Daemon 错误: {result.get('message')}")
+            sys.exit(EXIT_ERROR)
     except DaemonConnectionError as e:
         print_error(str(e))
+        sys.exit(EXIT_ERROR)
     except Exception as e:
         print_error(f"操作失败: {e}")
+        sys.exit(EXIT_ERROR)
 
 def handle_call(args):
+    payload = {}
+    if args.payload:
+        try:
+            payload = json.loads(args.payload)
+        except json.JSONDecodeError as e:
+            print_error(f"Invalid JSON payload: {e}")
+            print_info("Usage: bos call <uri> --payload '{\"key\": \"value\"}'")
+            sys.exit(EXIT_USAGE)
     try:
-        payload = json.loads(args.payload) if args.payload else {}
         result = bos_call(args.uri, payload)
         console.print_json(data=result)
+    except DaemonConnectionError as e:
+        print_error(str(e))
+        sys.exit(EXIT_ERROR)
     except Exception as e:
         print_error(str(e))
+        sys.exit(EXIT_ERROR)
 
 def handle_swarm_radar(args):
     try:
@@ -377,11 +469,36 @@ def handle_dashboard(args):
         print_error(f"Dashboard error: {e}")
 
 def main():
-    parser = argparse.ArgumentParser(description="SharedBrain B-OS Command Line Interface", formatter_class=argparse.RawTextHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description="SharedBrain B-OS Command Line Interface",
+        formatter_class=argparse.RawTextHelpFormatter,
+        epilog=(
+            "Exit codes:\n"
+            "  0  success\n"
+            "  1  runtime / daemon error\n"
+            "  2  usage / argument error\n\n"
+            "Examples:\n"
+            "  bos status\n"
+            "  bos health\n"
+            "  bos possess roles/my_soul.yaml\n"
+            "  bos call bos://economy/ledger/balance\n"
+            "  bos swarm radar\n"
+            "  bos task submit --intent 'summarise docs'\n"
+        ),
+    )
+    parser.add_argument(
+        "--version", "-V",
+        action="version",
+        version=f"bos-cli {__version__}",
+        help="Show CLI version and exit",
+    )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     # status
     subparsers.add_parser("status", help="Get holistic B-OS health status")
+
+    # health (offline)
+    subparsers.add_parser("health", help="Offline health check — verify CLI deps and config (no daemon required)")
 
     # possess
     possess_parser = subparsers.add_parser("possess", help="Possess a role by loading a soul file")
@@ -390,7 +507,7 @@ def main():
     # call
     call_parser = subparsers.add_parser("call", help="Make a direct call to a BOS URI")
     call_parser.add_argument("uri", help="The URI to call (e.g., bos://economy/ledger/balance)")
-    call_parser.add_argument("--payload", help="JSON payload string")
+    call_parser.add_argument("--payload", help="JSON payload string (must be valid JSON)")
 
     # swarm
     swarm_parser = subparsers.add_parser("swarm", help="Interact with the Distributed Swarm")
@@ -429,6 +546,8 @@ def main():
 
     if args.command == "status":
         handle_status(args)
+    elif args.command == "health":
+        handle_health(args)
     elif args.command == "possess":
         handle_possess(args)
     elif args.command == "call":
@@ -438,7 +557,7 @@ def main():
             handle_task_submit(args)
         elif args.task_cmd == "list":
             handle_task_list(args)
-        elif args.task_cmd == "status":
+        elif args.command == "task" and args.task_cmd == "status":
             handle_task_status(args)
     elif args.command == "dashboard":
         handle_dashboard(args)
