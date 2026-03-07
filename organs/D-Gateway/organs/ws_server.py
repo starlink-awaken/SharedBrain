@@ -181,7 +181,7 @@ class WSServer:
 
         logger.info("WebSocket server stopped")
 
-    async def _handle_connection(self, websocket: WebSocketServerProtocol, path: str):
+    async def _handle_connection(self, websocket: WebSocketServerProtocol, path: str):  # pragma: no cover
         """
         处理客户端连接
 

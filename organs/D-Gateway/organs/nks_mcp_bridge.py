@@ -26,7 +26,18 @@ try:
     _NKS_DEPS_AVAILABLE = True
 except ImportError:  # pragma: no cover
     _NKS_DEPS_AVAILABLE = False
-    BaseMembrane = object  # type: ignore[misc,assignment]
+
+    class BaseMembrane:  # type: ignore[no-redef]
+        """Stub BaseMembrane for when NKS deps are unavailable."""
+
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def _deduct_metabolic_tax(self, *args, **kwargs):
+            pass
+
+        def _constraint_check(self, *args, **kwargs):
+            pass
 
     class Entity:  # type: ignore[no-redef]
         """Stub Entity for when NKS deps are unavailable."""

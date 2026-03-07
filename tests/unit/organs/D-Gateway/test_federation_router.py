@@ -321,3 +321,65 @@ class TestConcurrentRouting:
         tasks = [router.route_to_node(f"node-{i}", {"id": f"e-{i}"}) for i in range(5)]
         results = await asyncio.gather(*tasks)
         assert all(r["status"] == "accepted" for r in results)
+
+
+# ---------------------------------------------------------------------------
+# 7. router_health_check method
+# ---------------------------------------------------------------------------
+
+
+class TestRouterHealthCheck:
+    def test_health_check_healthy_no_nodes(self):
+        """Empty router returns healthy status."""
+        router = FederationRouter()
+        result = router.router_health_check()
+        assert result["status"] == "healthy"
+        assert result["nodes_registered"] == 0
+        assert result["circuit_breakers"] == {}
+        assert result["redis_available"] is None
+
+    def test_health_check_healthy_with_closed_breaker(self):
+        """Router with a closed circuit breaker returns healthy."""
+        router = FederationRouter()
+        router.register_node("node-a", "http://host:8080")
+        result = router.router_health_check()
+        assert result["status"] == "healthy"
+        assert result["circuit_breakers"]["node-a"] == "closed"
+
+    def test_health_check_degraded_when_breaker_open(self):
+        """Router with an open circuit breaker returns degraded."""
+        router = FederationRouter()
+        router.register_node("node-b", "http://host:8080")
+        # Trip the breaker
+        cb = router._breakers["node-b"]
+        cb.open_until = time.monotonic() + 30.0
+        result = router.router_health_check()
+        assert result["status"] == "degraded"
+        assert result["circuit_breakers"]["node-b"] == "open"
+
+    def test_health_check_half_open_state(self):
+        """Breaker whose open_until has passed shows as half-open."""
+        router = FederationRouter()
+        router.register_node("node-c", "http://host:8080")
+        cb = router._breakers["node-c"]
+        cb.open_until = time.monotonic() - 1.0  # already expired
+        result = router.router_health_check()
+        assert result["circuit_breakers"]["node-c"] == "half-open"
+
+    def test_health_check_redis_available_true(self):
+        """When message_queue.is_available is True, redis_available is True."""
+        router = FederationRouter()
+        mq = MagicMock()
+        mq.is_available = True
+        router._message_queue = mq
+        result = router.router_health_check()
+        assert result["redis_available"] is True
+
+    def test_health_check_redis_available_false(self):
+        """When message_queue.is_available is False, redis_available is False."""
+        router = FederationRouter()
+        mq = MagicMock()
+        mq.is_available = False
+        router._message_queue = mq
+        result = router.router_health_check()
+        assert result["redis_available"] is False

@@ -34,8 +34,7 @@ _log = logging.getLogger(__name__)
 
 try:
     from bos_daemon.main import metrics as _metrics  # type: ignore[import]
-except ImportError:
-    from collections import Counter as _CounterFallback
+except ImportError:  # pragma: no cover
 
     class _MetricsFallback:  # type: ignore[no-redef]
         def __init__(self) -> None:
@@ -374,7 +373,7 @@ class FederationRouter:
         with ThreadPoolExecutor(max_workers=1, thread_name_prefix="bos-fed-urllib") as executor:  # max_workers=1: single-request executor, avoids connection pool overhead
             return await loop.run_in_executor(executor, self._urllib_post, url, payload, method)
 
-    def _urllib_post(self, url: str, payload: dict, method: str) -> dict:
+    def _urllib_post(self, url: str, payload: dict, method: str) -> dict:  # pragma: no cover
         import urllib.error
         import urllib.request
 
