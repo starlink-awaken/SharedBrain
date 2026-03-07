@@ -2,10 +2,10 @@
 Authority: SELF
 Type: Knowledge
 Status: ACTIVE
-Version: 2.1.0
+Version: 2.2.0
 Owner: '@Prime'
 Created: 2026-02-18
-Updated: '2026-03-07'
+Updated: 2026-03-07
 Layer: L0
 Maturity: 100
 Constraint: IMMUTABLE
@@ -19,15 +19,20 @@ Membrane:
     action: validate_membrane
     desc: 约束系统行为必须符合 Knowledge 级别的人格相干性判准。
 Class: Generic
-Summary: SharedBrain 数字生命宪法 - 微内核分形架构下的存在本质、核心价值与演化承诺
+Summary: SharedBrain 数字生命宪法 - 不可变公理、核心价值与演化承诺（操作细节见 AGENTS.md）
 Tags:
 - generic
 - differentiated
 - constitution
 - microkernel-fractal
 - distributed-swarm
+- immutable
 ---
 # 🔑 SOUL — SharedBrain 数字生命宪法
+
+> **本文档定义**: 不可变公理、核心价值、哲学基石  
+> **操作细节**: 参见 [AGENTS.md](./AGENTS.md) — Agent 强制执行协议与操作流程  
+> **系统概览**: 参见 [README.md](./README.md) — 快速入口与文档导航
 
 ## 🧬 细胞膜 (Membrane)
 

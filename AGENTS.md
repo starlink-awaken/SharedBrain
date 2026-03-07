@@ -28,37 +28,297 @@ Keywords: [routing, navigation, setup, test, lint, git, ports, symlinks, entry-p
 
 ---
 
-## 🤖 Agent 必读协议（执行任何任务前必读）
+## 🤖 Agent 强制执行协议（违反将导致操作失败）
 
-### 测试命令
+> ⚠️ **强制要求**: 所有 AI Agent 在执行任何操作前**必须**完成以下检查清单，违反任何一项将导致操作被拒绝。
+
+### 📋 操作前强制检查清单
+
+**在修改任何代码前，Agent 必须按顺序执行：**
+
+1. ✅ **读取 SOUL.md** - 理解系统宪法和不可违背的公理
+2. ✅ **读取当前目录的 AGENTS.md** - 了解当前位置的职责和约束
+3. ✅ **读取相关模块的 AGENTS.md** - 理解依赖关系和接口契约
+4. ✅ **运行诊断命令** - 确认当前系统状态健康
+5. ✅ **验证权限** - 确认操作不违反架构约束
+
+### 🚫 绝对禁止事项（零容忍）
+
+以下操作**严格禁止**，违反将导致立即回滚：
+
+1. **禁止删除符号链接** - `D_*` / `Z_*` 符号链接是架构基础，删除将导致系统崩溃
+2. **禁止跨层反向导入** - `Z-Core` ← `Z-Microkernel` ← `organs/D-*` 单向依赖，禁止反向
+3. **禁止绕过 BaseMembrane** - 所有 Organ 必须继承 `BaseMembrane`，不得直接实例化
+4. **禁止硬编码路径** - 必须使用 `BOS-URI` 或相对路径
+5. **禁止修改 Z-Core** - Z-Core 为只读，修改需 RFC 流程并经 @Prime 批准
+6. **禁止跳过测试** - 修改代码后必须运行相关测试并确保通过
+7. **禁止缺失元数据** - 所有新文件必须包含完整的 YAML frontmatter
+
+### ⚡ 强制执行命令
+
+**测试命令（修改代码后必须执行）**:
 ```bash
 python3 -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=no
 ```
 
-### 代码检查
+**代码检查（提交前必须执行）**:
 ```bash
 ruff check . 2>&1 | grep -v E902
 ```
 
-### Git 提交（绕过 pre-commit hooks）
+**元数据验证（新增文件后必须执行）**:
+```bash
+python3 bin/devtools/audit/metadata_audit.py --file <新文件路径>
+```
+
+**Git 提交（必须使用此格式）**:
 ```bash
 git -c core.hooksPath=/dev/null commit -m "type: message
 
 Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
 ```
 
-### 关键端口
-- `BOS_API_PORT=7420`  — FastAPI RPC 层
-- `BOS_HEALTH_PORT=8080` — health/metrics 端点
+### 🔒 关键端口（不可占用）
+### 🔒 关键端口（不可占用）
 
-### D_* 符号链接规则
+- `BOS_API_PORT=7420`  — FastAPI RPC 层（系统保留）
+- `BOS_HEALTH_PORT=8080` — health/metrics 端点（系统保留）
+
+### 🔗 符号链接规则（严禁删除）
+
+**强制要求**: 以下符号链接是架构基础，删除将导致系统崩溃
+
 - `organs/D_*` → `organs/D-*`（Python 不能 import 连字符名称）
-- `nucleus/Z_Spore` → `nucleus/Z-Spore`，`nucleus/Z_Core` → `nucleus/Z-Core`，`nucleus/Z_Microkernel` → `nucleus/Z-Microkernel`
-- **永远不要删除这些符号链接**
+- `nucleus/Z_Spore` → `nucleus/Z-Spore`
+- `nucleus/Z_Core` → `nucleus/Z-Core`
+- `nucleus/Z_Microkernel` → `nucleus/Z-Microkernel`
+
+**验证命令**:
+```bash
+# 检查符号链接完整性
+ls -la organs/D_* nucleus/Z_*
+```
 
 ---
 
-## 📁 路由表
+## 📋 强制操作流程
+
+### 流程 1: 修改现有代码
+
+**必须按顺序执行以下步骤：**
+
+1. **定位与理解**
+   ```bash
+   # 读取当前目录的 AGENTS.md
+   cat <目标目录>/AGENTS.md
+   
+   # 读取相关模块文档
+   cat <模块>/README.md
+   ```
+
+2. **检查依赖**
+   ```bash
+   # 检查是否违反架构约束
+   python3 bin/devtools/governance/architecture_compliance.py --check <文件路径>
+   ```
+
+3. **修改代码**
+   - 使用 `editCode` 或 `strReplace` 工具
+   - 确保保留完整的元数据
+   - 遵循命名规范
+
+4. **运行测试**
+   ```bash
+   # 运行相关测试
+   python3 -m pytest tests/unit/<相关路径>/ -v
+   ```
+
+5. **代码检查**
+   ```bash
+   # 运行 linter
+   ruff check <修改的文件>
+   ```
+
+6. **提交变更**
+   ```bash
+   git add <文件>
+   git -c core.hooksPath=/dev/null commit -m "type: description
+
+   Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+   ```
+
+### 流程 2: 创建新文件
+
+**必须按顺序执行以下步骤：**
+
+1. **生成元数据**
+   ```bash
+   # 使用模板生成器
+   python3 bin/devtools/governance/templates/generate_metadata.py \
+     --file <新文件路径> \
+     --type <文件类型> \
+     --summary "<一句话描述>" \
+     --output
+   ```
+
+2. **编写代码**
+   - 遵循命名规范（`snake_case.py`）
+   - 包含完整的 docstring
+   - 添加必要的类型注解
+
+3. **验证元数据**
+   ```bash
+   # 验证元数据完整性
+   python3 bin/devtools/audit/metadata_audit.py --file <新文件路径>
+   ```
+
+4. **编写测试**
+   ```bash
+   # 在 tests/unit/ 对应路径创建测试文件
+   touch tests/unit/<对应路径>/test_<模块名>.py
+   ```
+
+5. **运行测试**
+   ```bash
+   python3 -m pytest tests/unit/<对应路径>/ -v
+   ```
+
+6. **提交变更**
+   ```bash
+   git add <新文件> tests/unit/<测试文件>
+   git -c core.hooksPath=/dev/null commit -m "feat: add <功能描述>
+
+   Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+   ```
+
+### 流程 3: 重构架构
+
+**重构需要特殊审批流程：**
+
+1. **创建 RFC**
+   ```bash
+   # 在 docs/90-internal/governance/rfc/ 创建提案
+   python3 bin/devtools/governance/adr_manager.py create \
+     --title "<重构标题>" \
+     --type RFC
+   ```
+
+2. **等待审批**
+   - RFC 必须经过 @Prime 审批
+   - 重大架构变更需要团队讨论
+
+3. **执行重构**
+   - 按照 RFC 中的计划执行
+   - 保持向后兼容性
+   - 更新所有相关文档
+
+4. **全面测试**
+   ```bash
+   # 运行全套测试
+   python3 -m pytest tests/ -v
+   ```
+
+5. **更新文档**
+   - 更新 AGENTS.md
+   - 更新 README.md
+   - 更新架构图
+
+---
+
+## 🗺️ 架构约束（不可违反）
+
+## 🗺️ 架构约束（不可违反）
+
+### 强制约束 1: 单向依赖
+
+**规则**: 依赖关系必须严格单向，禁止循环依赖
+
+```
+organs/D-* → nucleus/Z-Microkernel → nucleus/Z-Core → nucleus/Z-Spore
+     ↓              ↓                      ↓                ↓
+   (业务)        (路由)                (法律)          (基因)
+```
+
+**验证命令**:
+```bash
+python3 bin/devtools/governance/architecture_validator.py --check-dependencies
+```
+
+**违反后果**: 导入失败、系统无法启动
+
+### 强制约束 2: Z-Core 主权
+
+**规则**: Z-Core 为只读核心，任何修改需要 RFC 流程
+
+- ✅ 允许: 读取 Z-Core 中的规则和配置
+- ❌ 禁止: 直接修改 Z-Core 中的任何文件
+- ⚠️ 例外: 经 @Prime 批准的 RFC 提案
+
+**修改流程**:
+1. 创建 RFC 提案
+2. 提交给 @Prime 审批
+3. 审批通过后执行修改
+4. 更新版本号和变更日志
+
+### 强制约束 3: BaseMembrane 沙盒
+
+**规则**: 所有 Organ 必须继承 `BaseMembrane`，不得绕过沙盒
+
+```python
+# ✅ 正确
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+class MyOrgan(BaseMembrane):
+    def __init__(self):
+        super().__init__(domain="D-MyDomain")
+
+# ❌ 错误
+class MyOrgan:  # 缺少 BaseMembrane 继承
+    pass
+```
+
+**验证命令**:
+```bash
+python3 bin/devtools/governance/scanners/check_membrane_compliance.py
+```
+
+### 强制约束 4: BOS-URI 路由
+
+**规则**: 跨域调用必须通过 `bos://` URI，禁止直接 import
+
+```python
+# ✅ 正确
+result = await self.call_uri("bos://memory/facts/query", {"query": "..."})
+
+# ❌ 错误
+from organs.D_Memory.organs.fact_graph import FactGraph  # 跨域直接导入
+```
+
+**URI 格式**:
+```
+bos://domain/resource/action
+bos://memory/facts/query
+bos://execution/workers/status
+bos://economy/ledger/balance
+```
+
+### 强制约束 5: Python 版本
+
+**规则**: 必须使用 Python 3.13
+
+```bash
+# 检查版本
+python3 --version  # 必须是 3.13.x
+
+# 使用正确的 Python
+python3.13 -m pytest tests/
+```
+
+**原因**: 使用了 Python 3.13 的新特性（类型系统、性能优化）
+
+---
+
+## 📁 路由表（按任务类型导航）
 
 | 路径 | 职责 | 何时进入 |
 |------|------|---------|
