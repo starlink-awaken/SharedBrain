@@ -705,6 +705,79 @@ class ArterialOrchestrator(BaseMembrane):
             f"within {timeout_s:.1f}s."
         )
 
+    # ─── ResultAggregator integration ─────────────────────────────────────────
+
+    def aggregate_results(self, worker_ids: list[str], task_id: str = ""):
+        """Collect and aggregate results for *worker_ids* using :class:`ResultAggregator`.
+
+        Drains the :class:`ResultBus` for each worker ID, merges with any
+        results already stored on the worker handles, and returns a structured
+        :class:`~result_aggregator.AggregatedReport`.
+
+        This is the **primary result-retrieval API** for post-swarm analysis.
+
+        Args:
+            worker_ids: List of worker IDs whose results to aggregate.
+            task_id:    Optional task identifier for the report.  When empty
+                        the ID is derived from the first available result.
+
+        Returns:
+            An :class:`~result_aggregator.AggregatedReport` instance.
+        """
+        # Lazy import to avoid circular dependency at module load time
+        try:
+            try:
+                from organs.D_Execution.organs.result_aggregator import ResultAggregator
+            except ImportError:
+                from result_aggregator import ResultAggregator  # type: ignore[no-redef]
+        except ImportError as exc:
+            logger.error("[Orchestrator] ResultAggregator not available: %s", exc)
+            raise
+
+        # Lazy ResultBus import (mirrors wait_for_swarm pattern)
+        _ResultBus = None
+        try:
+            try:
+                from organs.D_Execution.organs.engine.result_bus import ResultBus as _ResultBus
+            except ImportError:
+                from engine.result_bus import ResultBus as _ResultBus  # type: ignore[no-redef]
+        except Exception:
+            _ResultBus = None
+
+        all_results: list = []
+        for wid in worker_ids:
+            # 1. Drain any in-flight results from the bus
+            if _ResultBus is not None:
+                try:
+                    bus_results = _ResultBus.get_instance().drain_results(wid)
+                    all_results.extend(bus_results)
+                except Exception:
+                    pass
+
+            # 2. Collect results already recorded on the worker handle
+            if self._swarm_manager is not None:
+                try:
+                    handle = self._swarm_manager.get_handle(wid)
+                    handle_results = list(getattr(handle, "_task_results", []))
+                    existing_ids = {getattr(r, "task_id", None) for r in all_results}
+                    for r in handle_results:
+                        if getattr(r, "task_id", None) not in existing_ids:
+                            all_results.append(r)
+                except Exception:
+                    pass
+
+        aggregator = ResultAggregator()
+        report = aggregator.aggregate(all_results, task_id=task_id)
+        logger.info(
+            "[Orchestrator] Aggregated %d results for %d workers — "
+            "success=%.1f%% eu=%.2f",
+            len(all_results),
+            len(worker_ids),
+            report.success_rate * 100,
+            report.eu_consumed,
+        )
+        return report
+
 
 
 Orchestrator = ArterialOrchestrator()

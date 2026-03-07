@@ -1,0 +1,520 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Builder'
+Layer: L3
+Constraint: "Must provide cross-process JSON-RPC 2.0 communication hub"
+Summary: "BOS MCP Server — cross-process communication hub for SharedBrain swarm workers."
+Tags:
+  - mcp
+  - gateway
+  - rpc
+  - swarm
+---
+
+BOS MCP Server - Cross-process communication hub for SharedBrain swarm workers.
+
+Exposes 4 tools via JSON-RPC 2.0 over HTTP:
+1. post_result    — Worker posts TaskResult back to orchestrator
+2. get_task_info  — Worker queries its task assignment
+3. broadcast_event — Any agent broadcasts an event to all subscribers
+4. ping           — Health check
+"""
+from __future__ import annotations
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# MCPServer ≡ Module
+# 内涵 ≝ {MCPServer, MCPClient, MCPServerManager}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, MCPServer)}
+# 功能 ⊢ {Post_Result, Get_Task_Info, Broadcast_Event, Ping}
+# =============================================================================
+
+import json
+import logging
+import os
+import threading
+import time
+import uuid
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from socketserver import ThreadingMixIn
+from typing import Any
+import urllib.error
+import urllib.request
+
+_log = logging.getLogger(__name__)
+
+# ---------------------------------------------------------------------------
+# Lazy import for ResultBus / TaskResult — avoid circular imports
+# ---------------------------------------------------------------------------
+try:
+    from organs.D_Execution.organs.engine.result_bus import ResultBus  # noqa: F401
+    from nucleus.interfaces.swarm import TaskResult  # noqa: F401
+    _HAS_RESULT_BUS = True
+except ImportError:
+    _HAS_RESULT_BUS = False
+    ResultBus = None  # type: ignore[assignment,misc]
+    TaskResult = None  # type: ignore[assignment,misc]
+
+# ---------------------------------------------------------------------------
+# Constants
+# ---------------------------------------------------------------------------
+
+DEFAULT_PORT = int(os.environ.get("BOS_MCP_PORT", "7433"))
+_DEFAULT_DATA_DIR = str(Path(__file__).parents[3] / "data" / "bos_mcp")
+
+# JSON-RPC error codes
+_PARSE_ERROR = -32700
+_INVALID_REQUEST = -32600
+_METHOD_NOT_FOUND = -32601
+_INVALID_PARAMS = -32602
+_INTERNAL_ERROR = -32603
+
+
+# ===========================================================================
+# HTTP handler
+# ===========================================================================
+
+class _MCPRequestHandler(BaseHTTPRequestHandler):
+    """HTTP request handler for the BOS MCP JSON-RPC endpoint."""
+
+    # Class-level data directory — tests monkeypatch this
+    DATA_DIR: str = _DEFAULT_DATA_DIR
+
+    # Shared start time (set by MCPServerManager)
+    _start_time: float = 0.0
+
+    # Lock for file I/O
+    _file_lock: threading.Lock = threading.Lock()
+
+    # ------------------------------------------------------------------ HTTP
+
+    def do_POST(self) -> None:  # noqa: N802
+        if self.path == "/mcp":
+            self._handle_mcp()
+        else:
+            self._send_json({"error": "Not Found"}, status=404)
+
+    def do_GET(self) -> None:  # noqa: N802
+        if self.path == "/health":
+            uptime = time.time() - self.__class__._start_time
+            self._send_json({"status": "ok", "uptime": round(uptime, 3)})
+        elif self.path == "/mcp":
+            # /mcp only accepts POST
+            self._send_405()
+        else:
+            self._send_json({"error": "Not Found"}, status=404)
+
+    def _send_405(self) -> None:
+        self.send_response(405)
+        self.send_header("Allow", "POST")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    # Catch any method that isn't GET/POST
+    def do_PUT(self) -> None:  # noqa: N802
+        self._send_405()
+
+    def do_DELETE(self) -> None:  # noqa: N802
+        self._send_405()
+
+    def do_PATCH(self) -> None:  # noqa: N802
+        self._send_405()
+
+    # ------------------------------------------------------------------ MCP
+
+    def _handle_mcp(self) -> None:
+        length = int(self.headers.get("Content-Length", 0))
+        body = self.rfile.read(length)
+
+        # Parse JSON
+        try:
+            rpc = json.loads(body)
+        except (json.JSONDecodeError, ValueError):
+            self._send_rpc_error(None, _PARSE_ERROR, "Parse error")
+            return
+
+        # Validate basic JSON-RPC structure
+        rpc_id = rpc.get("id")
+        method = rpc.get("method")
+        if not method:
+            self._send_rpc_error(rpc_id, _INVALID_REQUEST, "Missing 'method' field")
+            return
+
+        params = rpc.get("params") or {}
+
+        # Dispatch
+        dispatcher = {
+            "ping": self._tool_ping,
+            "post_result": self._tool_post_result,
+            "get_task_info": self._tool_get_task_info,
+            "broadcast_event": self._tool_broadcast_event,
+        }
+
+        handler = dispatcher.get(method)
+        if handler is None:
+            self._send_rpc_error(rpc_id, _METHOD_NOT_FOUND, f"Method '{method}' not found")
+            return
+
+        try:
+            result = handler(params)
+            self._send_rpc_result(rpc_id, result)
+        except _ParamError as exc:
+            self._send_rpc_error(rpc_id, _INVALID_PARAMS, str(exc))
+        except Exception as exc:  # noqa: BLE001
+            _log.exception("[MCPServer] Internal error in method '%s': %s", method, exc)
+            self._send_rpc_error(rpc_id, _INTERNAL_ERROR, str(exc))
+
+    # ------------------------------------------------------------------ Tools
+
+    def _tool_ping(self, params: dict) -> dict:
+        return {"pong": True, "worker_id": "server"}
+
+    def _tool_post_result(self, params: dict) -> dict:
+        task_id = _require(params, "task_id")
+        worker_id = _require(params, "worker_id")
+        success = params.get("success", False)
+        output = params.get("output", "")
+        quality_score = float(params.get("quality_score", 0.0))
+        eu_consumed = float(params.get("eu_consumed", 0.0))
+        duration_s = float(params.get("duration_s", 0.0))
+        error = params.get("error", "")
+
+        # Post to ResultBus if available
+        if _HAS_RESULT_BUS and TaskResult is not None and ResultBus is not None:
+            result = TaskResult(
+                task_id=task_id,
+                worker_id=worker_id,
+                success=bool(success),
+                output=str(output),
+                quality_score=quality_score,
+                eu_consumed=eu_consumed,
+                duration_s=duration_s,
+                error=str(error),
+            )
+            try:
+                ResultBus.get_instance().post_result(result)
+            except Exception as exc:  # noqa: BLE001
+                _log.warning("[MCPServer] ResultBus post failed: %s", exc)
+
+        return {"accepted": True, "task_id": task_id}
+
+    def _tool_get_task_info(self, params: dict) -> dict:
+        worker_id = _require(params, "worker_id")
+        registry_path = Path(self.__class__.DATA_DIR) / "worker_registry.json"
+
+        if not registry_path.exists():
+            return {"error": f"Worker '{worker_id}' not found — registry missing"}
+
+        with self.__class__._file_lock:
+            try:
+                registry: dict = json.loads(registry_path.read_text())
+            except (json.JSONDecodeError, OSError) as exc:
+                return {"error": f"Registry read error: {exc}"}
+
+        if worker_id not in registry:
+            return {"error": f"Worker '{worker_id}' not found"}
+
+        return registry[worker_id]
+
+    def _tool_broadcast_event(self, params: dict) -> dict:
+        event_type = _require(params, "event_type")
+        source_worker_id = _require(params, "source_worker_id")
+        payload = params.get("payload", {})
+
+        event_id = str(uuid.uuid4())
+        timestamp = time.time()
+
+        record = {
+            "event_id": event_id,
+            "timestamp": timestamp,
+            "event_type": event_type,
+            "source_worker_id": source_worker_id,
+            "payload": payload,
+        }
+
+        data_dir = Path(self.__class__.DATA_DIR)
+        data_dir.mkdir(parents=True, exist_ok=True)
+        events_file = data_dir / "events.jsonl"
+
+        with self.__class__._file_lock:
+            with events_file.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(record) + "\n")
+
+        return {"event_id": event_id, "timestamp": timestamp}
+
+    # ------------------------------------------------------------------ Helpers
+
+    def _send_rpc_result(self, rpc_id: Any, result: Any) -> None:
+        self._send_json({"jsonrpc": "2.0", "id": rpc_id, "result": result})
+
+    def _send_rpc_error(self, rpc_id: Any, code: int, message: str) -> None:
+        self._send_json(
+            {"jsonrpc": "2.0", "id": rpc_id, "error": {"code": code, "message": message}}
+        )
+
+    def _send_json(self, data: Any, status: int = 200) -> None:
+        body = json.dumps(data).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, fmt: str, *args: Any) -> None:  # noqa: N802
+        """Suppress default HTTP access logging (use our logger instead)."""
+        _log.debug("[MCPServer] %s", fmt % args)
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+class _ParamError(ValueError):
+    """Raised when a required JSON-RPC param is missing."""
+
+
+def _require(params: dict, key: str) -> Any:
+    if key not in params:
+        raise _ParamError(f"Missing required parameter: '{key}'")
+    return params[key]
+
+
+# ---------------------------------------------------------------------------
+# Threading HTTP server
+# ---------------------------------------------------------------------------
+
+class _ThreadingHTTPServer(ThreadingMixIn, HTTPServer):
+    """ThreadingHTTPServer — one thread per connection."""
+    daemon_threads = True
+
+
+# ===========================================================================
+# MCPServerManager
+# ===========================================================================
+
+class MCPServerManager:
+    """Manages the lifecycle of the BOS MCP HTTP server.
+
+    Usage::
+
+        mgr = MCPServerManager()
+        mgr.start(port=7433)
+        # ... use mgr.get_endpoint() ...
+        mgr.stop()
+
+    Context manager::
+
+        with MCPServerManager() as mgr:
+            endpoint = mgr.get_endpoint()
+    """
+
+    def __init__(self) -> None:
+        self._server: _ThreadingHTTPServer | None = None
+        self._thread: threading.Thread | None = None
+        self._running = False
+        self.actual_port: int = 0
+        # Expose handler class so tests can monkeypatch DATA_DIR
+        self._handler_class = _MCPRequestHandler
+
+    # ------------------------------------------------------------------ Public
+
+    def start(self, port: int = DEFAULT_PORT) -> None:
+        """Start the MCP server in a background daemon thread.
+
+        Blocks until the server is ready to accept connections.
+
+        Args:
+            port: TCP port to bind. Use 0 for an OS-assigned free port.
+        """
+        if self._running:
+            return
+
+        _MCPRequestHandler._start_time = time.time()
+
+        self._server = _ThreadingHTTPServer(("localhost", port), _MCPRequestHandler)
+        self.actual_port = self._server.server_address[1]
+
+        # Ensure the data directory exists
+        Path(_MCPRequestHandler.DATA_DIR).mkdir(parents=True, exist_ok=True)
+
+        self._thread = threading.Thread(
+            target=self._server.serve_forever, daemon=True, name="bos-mcp-server"
+        )
+        self._thread.start()
+        self._running = True
+        _log.info("[MCPServerManager] Listening on http://localhost:%d/mcp", self.actual_port)
+
+    def stop(self) -> None:
+        """Gracefully shut down the server."""
+        if not self._running:
+            return
+        self._running = False
+        if self._server:
+            self._server.shutdown()
+            self._server = None
+        if self._thread:
+            self._thread.join(timeout=5)
+            self._thread = None
+        _log.info("[MCPServerManager] Stopped.")
+
+    def is_running(self) -> bool:
+        """Return True if the server is accepting connections."""
+        return self._running
+
+    def get_endpoint(self) -> str:
+        """Return the full JSON-RPC endpoint URL."""
+        return f"http://localhost:{self.actual_port}/mcp"
+
+    # ------------------------------------------------------------------ Context manager
+
+    def __enter__(self) -> MCPServerManager:
+        self.start()
+        return self
+
+    def __exit__(self, *_: Any) -> None:
+        self.stop()
+
+
+# ===========================================================================
+# MCPClient
+# ===========================================================================
+
+class MCPClient:
+    """Lightweight JSON-RPC client for the BOS MCP Server.
+
+    Uses only Python stdlib (urllib.request) — no external dependencies.
+
+    Usage::
+
+        client = MCPClient()   # connects to default localhost:7433
+        client.ping()          # -> True
+        client.post_result("task-1", "worker-1", True, "done")
+    """
+
+    def __init__(self, endpoint: str = f"http://localhost:{DEFAULT_PORT}/mcp") -> None:
+        self.endpoint = endpoint
+        self._id_counter = 0
+        self._lock = threading.Lock()
+
+    # ------------------------------------------------------------------ Public
+
+    def ping(self) -> bool:
+        """Return True if the server responds with pong."""
+        result = self._call("ping", {})
+        return bool(result.get("pong", False))
+
+    def post_result(
+        self,
+        task_id: str,
+        worker_id: str,
+        success: bool,
+        output: str,
+        *,
+        quality_score: float = 0.0,
+        eu_consumed: float = 0.0,
+        duration_s: float = 0.0,
+        error: str = "",
+    ) -> dict:
+        """Post a TaskResult to the orchestrator via the MCP server.
+
+        Returns:
+            dict with keys ``accepted`` (bool) and ``task_id`` (str).
+        """
+        return self._call(
+            "post_result",
+            {
+                "task_id": task_id,
+                "worker_id": worker_id,
+                "success": success,
+                "output": output,
+                "quality_score": quality_score,
+                "eu_consumed": eu_consumed,
+                "duration_s": duration_s,
+                "error": error,
+            },
+        )
+
+    def get_task_info(self, worker_id: str) -> dict:
+        """Query the task assignment for a given worker.
+
+        Returns:
+            Task payload dict, or a dict with an ``error`` key if not found.
+        """
+        return self._call("get_task_info", {"worker_id": worker_id})
+
+    def broadcast_event(
+        self, event_type: str, source_worker_id: str, payload: dict
+    ) -> dict:
+        """Broadcast an event to all subscribers.
+
+        Returns:
+            dict with keys ``event_id`` (str) and ``timestamp`` (float).
+        """
+        return self._call(
+            "broadcast_event",
+            {
+                "event_type": event_type,
+                "source_worker_id": source_worker_id,
+                "payload": payload,
+            },
+        )
+
+    # ------------------------------------------------------------------ Internal
+
+    def _call(self, method: str, params: dict) -> dict:
+        with self._lock:
+            self._id_counter += 1
+            rpc_id = self._id_counter
+
+        payload = json.dumps(
+            {"jsonrpc": "2.0", "id": rpc_id, "method": method, "params": params}
+        ).encode("utf-8")
+
+        req = urllib.request.Request(
+            self.endpoint,
+            data=payload,
+            headers={"Content-Type": "application/json"},
+        )
+
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                body = json.loads(resp.read())
+        except urllib.error.HTTPError as exc:
+            body = json.loads(exc.read())
+
+        if "error" in body:
+            raise MCPCallError(body["error"]["message"], code=body["error"]["code"])
+
+        return body.get("result", {})
+
+
+class MCPCallError(RuntimeError):
+    """Raised by MCPClient when the server returns a JSON-RPC error."""
+
+    def __init__(self, message: str, code: int = 0) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+# ===========================================================================
+# __main__ — run standalone for manual testing
+# ===========================================================================
+
+if __name__ == "__main__":
+    import sys
+
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_PORT
+    logging.basicConfig(level=logging.INFO)
+    mgr = MCPServerManager()
+    mgr.start(port=port)
+    print(f"BOS MCP Server running at {mgr.get_endpoint()}")
+    try:
+        threading.Event().wait()
+    except KeyboardInterrupt:
+        mgr.stop()
+        print("Stopped.")
