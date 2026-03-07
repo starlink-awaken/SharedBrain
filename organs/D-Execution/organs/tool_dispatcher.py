@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -43,7 +44,9 @@ Tool Dispatcher - 工具调度器 (重构自 SynapseHub)
 
 _log = logging.getLogger(__name__)
 sys.path.insert(0, "nucleus/Z-Microkernel/organs")
-_log = logging.getLogger(__name__)
+
+# Shell metacharacters that indicate injection attempts
+_SHELL_METACHARACTERS: frozenset[str] = frozenset(";|&><$`\\!()")
 
 
 
@@ -144,10 +147,21 @@ class ToolDispatcher(BaseMembrane):
                 "exit_code": 1,
             }
 
-        # 参数替换
+        # 参数校验：拒绝含 shell metacharacters 的用户参数（命令注入防护）
+        user_params = {k: v for k, v in (params or {}).items() if not k.startswith("_")}
+        validation_error = self._validate_params(user_params)
+        if validation_error:
+            _log.warning("[ToolDispatcher] Rejected unsafe params: %s", validation_error)
+            return {"status": "error", "message": validation_error, "exit_code": 1}
+
+        # 参数替换（使用 shlex.quote 防止命令注入）
         final_cmd = cmd_template
         for key, value in (params or {}).items():
-            final_cmd = final_cmd.replace(f"{{{{{key}}}}}", str(value))
+            if key.startswith("_"):
+                # 内部参数（如 _sandbox_dir）：不替换进命令模板
+                continue
+            safe_val = shlex.quote(str(value))
+            final_cmd = final_cmd.replace(f"{{{{{key}}}}}", safe_val)
 
         _log.info("⚙️ [ToolDispatcher] Executing (Restricted): {final_cmd}")
 
@@ -218,6 +232,25 @@ class ToolDispatcher(BaseMembrane):
                 "stderr": "",
                 "affordance": "Check system environment or syntax.",
             }
+
+    def _validate_params(self, params: dict[str, Any]) -> str | None:
+        """验证参数，拒绝含 shell metacharacters 的值（防止命令注入）。
+
+        Args:
+            params: 用户提供的参数字典（不含 _ 前缀的内部参数）
+
+        Returns:
+            错误消息字符串，若无问题则返回 None
+        """
+        for key, value in params.items():
+            str_val = str(value)
+            found = _SHELL_METACHARACTERS & set(str_val)
+            if found:
+                return (
+                    f"Parameter '{key}' contains unsafe shell characters: "
+                    f"{sorted(found)!r}. Potential injection attempt blocked."
+                )
+        return None
 
     def _parse_output(self, stdout: str) -> Any:
         """尝试解析 JSON 输出，否则返回原始文本"""

@@ -21,10 +21,10 @@ from typing import Any, NamedTuple
 """
 ---
 Type: Organ
-Status: ACTIVE
+Status: Active
 Version: 1.1.0
 Owner: '@Claude-Code'
-Authority: D-Memory/rules/holo_memory_protocol_v1.md
+Authority: nucleus/Z-Spore/dna/memory-law-v1.md
 Layer: L3
 Constraint: "[!!] HOLO_MEMORY_DUAL_STORE"
 ---
@@ -598,6 +598,33 @@ class HoloMemory(BaseMembrane):
             if row:
                 return _Tombstone(key=row["key"], reason=row["reason"])
         return None
+
+
+    def health_check(self) -> dict:
+        """Return operational health metrics for this memory organ."""
+        wm_size = len(self._wm)
+        wm_capacity = self._wm.maxsize if hasattr(self._wm, 'maxsize') else 1000
+        ltm_available = False
+        ltm_node_count = 0
+        tombstone_count = 0
+        try:
+            with self._get_connection() as conn:
+                row = conn.execute("SELECT COUNT(*) FROM ltm_nodes").fetchone()
+                ltm_node_count = row[0] if row else 0
+                ts_row = conn.execute("SELECT COUNT(*) FROM ltm_tombstones").fetchone()
+                tombstone_count = ts_row[0] if ts_row else 0
+                ltm_available = True
+        except Exception:
+            ltm_available = False
+        return {
+            "status": "healthy",
+            "working_memory_used": wm_size,
+            "working_memory_capacity": wm_capacity,
+            "working_memory_utilization": round(wm_size / wm_capacity, 3) if wm_capacity else 0,
+            "ltm_available": ltm_available,
+            "ltm_node_count": ltm_node_count,
+            "tombstone_count": tombstone_count,
+        }
 
 
 if __name__ == "__main__":

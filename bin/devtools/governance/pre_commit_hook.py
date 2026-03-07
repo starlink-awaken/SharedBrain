@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""
+---
+Type: Hook
+Status: Active
+Layer: Governance
+Summary: Pre-commit hook for architecture validation
+---
+
+Pre-Commit Hook
+
+Git pre-commit hook that validates staged files against architecture rules.
+Blocks commits with critical violations (TL4+) and warns on medium violations (TL3).
+
+Installation:
+    ln -s ../../bin/devtools/governance/pre_commit_hook.py .git/hooks/pre-commit
+    chmod +x .git/hooks/pre-commit
+
+Usage:
+    Runs automatically on git commit
+    Bypass with: git commit --no-verify
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+from organs.D_Immunity.organs import AuditLedger
+from organs.D_Immunity.organs.static import ArchitectureValidator
+
+
+def get_staged_files() -> list[Path]:
+    """Get list of staged Python files.
+
+    Returns:
+        List of Path objects for staged .py files
+    """
+    try:
+        result = subprocess.run(
+            ["git", "diff", "--cached", "--name-only", "--diff-filter=ACM"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+
+        files = []
+        for line in result.stdout.strip().split("\n"):
+            if line and line.endswith(".py"):
+                files.append(Path(line))
+
+        return files
+
+    except subprocess.CalledProcessError:
+        return []
+
+
+def main():
+    """Main entry point."""
+    # Find project root
+    root = Path.cwd()
+
+    # Get staged files
+    staged_files = get_staged_files()
+
+    if not staged_files:
+        # No Python files staged, allow commit
+        sys.exit(0)
+
+    print(f"🔍 Validating {len(staged_files)} staged Python files...")
+
+    # Initialize validator
+    try:
+        audit_ledger = AuditLedger()
+        validator = ArchitectureValidator(root_path=root, immunity_guard=None)
+    except Exception as e:
+        print(f"⚠️  Warning: Failed to initialize validator: {e}")
+        print("⚠️  Allowing commit (fail-open)")
+        sys.exit(0)
+
+    # Validate staged files
+    all_violations = []
+    for file_path in staged_files:
+        try:
+            violations = validator.validate_file(file_path)
+            all_violations.extend(violations)
+        except Exception as e:
+            print(f"⚠️  Warning: Failed to validate {file_path}: {e}")
+
+    if not all_violations:
+        print("✅ No violations found. Commit allowed.")
+        sys.exit(0)
+
+    # Group violations by threat level
+    by_threat_level = {}
+    for v in all_violations:
+        by_threat_level.setdefault(v.threat_level, []).append(v)
+
+    # Check for critical violations (TL5)
+    if 5 in by_threat_level:
+        print(f"\n❌ COMMIT BLOCKED: {len(by_threat_level[5])} critical violations (TL5)")
+        for v in by_threat_level[5]:
+            print(f"   - {v.file_path}: {v.description}")
+            if v.fix_instructions:
+                print(f"     Fix: {v.fix_instructions}")
+
+        # Log bypass attempt
+        audit_ledger.log_action(
+            actor="pre-commit-hook",
+            action="COMMIT_BLOCKED",
+            resource="staged_files",
+            result="TL5_VIOLATIONS",
+            details={"violation_count": len(by_threat_level[5])},
+        )
+
+        sys.exit(1)
+
+    # Check for high violations (TL4)
+    if 4 in by_threat_level:
+        print(f"\n❌ COMMIT BLOCKED: {len(by_threat_level[4])} high violations (TL4)")
+        for v in by_threat_level[4]:
+            print(f"   - {v.file_path}: {v.description}")
+            if v.fix_instructions:
+                print(f"     Fix: {v.fix_instructions}")
+
+        # Log bypass attempt
+        audit_ledger.log_action(
+            actor="pre-commit-hook",
+            action="COMMIT_BLOCKED",
+            resource="staged_files",
+            result="TL4_VIOLATIONS",
+            details={"violation_count": len(by_threat_level[4])},
+        )
+
+        sys.exit(1)
+
+    # Warn on medium violations (TL3)
+    if 3 in by_threat_level:
+        print(f"\n⚠️  WARNING: {len(by_threat_level[3])} medium violations (TL3)")
+        for v in by_threat_level[3]:
+            print(f"   - {v.file_path}: {v.description}")
+
+        response = input("\nProceed with commit? [y/N]: ")
+        if response.lower() != "y":
+            print("Commit cancelled.")
+            sys.exit(1)
+
+    # Info on low violations (TL1-2)
+    low_count = len(by_threat_level.get(2, [])) + len(by_threat_level.get(1, []))
+    if low_count > 0:
+        print(f"\nℹ️  Info: {low_count} low-priority violations (TL1-2)")
+        print("   Consider fixing these when convenient.")
+
+    print("\n✅ Commit allowed.")
+    sys.exit(0)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as e:
+        print(f"⚠️  Warning: Pre-commit hook failed: {e}")
+        print("⚠️  Allowing commit (fail-open)")
+        sys.exit(0)

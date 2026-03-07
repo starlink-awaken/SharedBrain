@@ -1,3 +1,13 @@
+"""
+---
+Type: Organ
+Status: Active
+Layer: L3
+Summary: Integration hub for GitHub webhooks, Slack bots and other third-party service adapters.
+Owner: bos-core
+Version: 1.0.0
+---
+"""
 import hashlib
 import hmac
 import logging

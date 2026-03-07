@@ -31,12 +31,19 @@ Execution Coordinator - 执行协调器 (异步增强版)
 
 _log = logging.getLogger(__name__)
 sys.path.insert(0, "nucleus/Z-Microkernel/organs")
-_log = logging.getLogger(__name__)
-
 
 
 class ExecutionCoordinator(BaseMembrane):
     """执行协调器 - 协调 Agent 和 Tool 之间的交互 (Async)"""
+
+    # Dispatch table: domain → handler method name (KISS: replaces if-elif chain)
+    _DOMAIN_HANDLERS: dict[str, str] = {
+        "agent": "_handle_agent_call",
+        "tool": "_handle_tool_call",
+        "execution": "_handle_execution_call",
+        "economy": "_handle_economy_call",
+        "genesis": "_handle_genesis_call",
+    }
 
     def __init__(self, agent_orchestrator=None, tool_dispatcher=None):
         super().__init__(metadata_path="D-Execution/organs/execution_coordinator.py")
@@ -109,20 +116,12 @@ class ExecutionCoordinator(BaseMembrane):
         }
 
         try:
-            if domain == "agent":
-                result = await self._handle_agent_call(resource, action, params)
-            elif domain == "tool":
-                result = await self._handle_tool_call(resource, action, params)
-            elif domain == "execution":
-                result = await self._handle_execution_call(resource, params)
-            elif domain == "economy":
-                result = await self._handle_economy_call(resource, action, params)
-            elif domain == "genesis":
-                from organs.D_Genesis.organs.evolution_forge import global_forge
-
-                result = global_forge._handle_archetype_distill(params or {})
-            else:
+            handler_name = self._DOMAIN_HANDLERS.get(domain)
+            if handler_name is None:
                 result = {"status": "error", "message": f"Unknown domain: {domain}"}
+            else:
+                handler = getattr(self, handler_name)
+                result = await handler(resource, action, params)
 
             log_entry["result"] = result
             log_entry["status"] = result.get("status", "unknown")
@@ -182,7 +181,9 @@ class ExecutionCoordinator(BaseMembrane):
             return {"status": "error", "message": "Tool action is required"}
         return self.tool_dispatcher.call(tool_id, action, params)
 
-    async def _handle_execution_call(self, resource: str, params: dict[str, Any]) -> dict[str, Any]:
+    async def _handle_execution_call(
+        self, resource: str, action: str, params: dict[str, Any] | None
+    ) -> dict[str, Any]:
         if resource == "status":
             agent_status = self.agent_orchestrator.get_status()
             tool_list = self.tool_dispatcher.list_tools()
@@ -195,10 +196,12 @@ class ExecutionCoordinator(BaseMembrane):
         elif resource == "log":
             limit = params.get("limit", 100) if params else 100
             return {"status": "success", "logs": self.execution_log[-limit:]}
+        elif resource == "health":
+            return self.health_check()
         return {"status": "error", "message": f"Unknown execution resource: {resource}"}
 
     async def _handle_economy_call(
-        self, resource: str, action: str, params: dict[str, Any]
+        self, resource: str, action: str, params: dict[str, Any] | None
     ) -> dict[str, Any]:
         try:
             sys.path.insert(0, "organs/D-Economy/organs")
@@ -210,6 +213,18 @@ class ExecutionCoordinator(BaseMembrane):
         except (TypeError, ValueError, AttributeError) as e:
             _log.error("%s: %s", type(e).__name__, e)
             return {"status": "error", "message": f"Economy bridge error: {str(e)}"}
+
+    async def _handle_genesis_call(
+        self, resource: str, action: str, params: dict[str, Any] | None
+    ) -> dict[str, Any]:
+        """Bridge to D-Genesis evolution forge."""
+        try:
+            from organs.D_Genesis.organs.evolution_forge import global_forge
+
+            return global_forge._handle_archetype_distill(params or {})
+        except (ImportError, AttributeError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
+            return {"status": "error", "message": f"Genesis bridge error: {str(e)}"}
 
     async def agent_call_tool(
         self, agent_id: str, tool_id: str, action: str, params: dict[str, Any] = None
@@ -255,6 +270,27 @@ class ExecutionCoordinator(BaseMembrane):
 
     def clear_log(self) -> None:
         self.execution_log = []
+
+    def health_check(self) -> dict[str, str | int | list[str]]:
+        """返回协调器的健康状态快照，用于运维监控。
+
+        Returns:
+            dict 包含:
+                - status: "healthy" | "degraded"
+                - tools_registered: 已注册的工具数量
+                - execution_log_size: 执行日志条目数
+                - registered_domains: 支持的域列表
+        """
+        tool_count = len(self.tool_dispatcher.list_tools()) if self.tool_dispatcher else 0
+        agent_ok = self.agent_orchestrator is not None
+        tool_ok = self.tool_dispatcher is not None
+        overall = "healthy" if (agent_ok and tool_ok) else "degraded"
+        return {
+            "status": overall,
+            "tools_registered": tool_count,
+            "execution_log_size": len(self.execution_log),
+            "registered_domains": list(self._DOMAIN_HANDLERS.keys()),
+        }
 
     def validate_internal_state(self) -> bool:
         return self.agent_orchestrator is not None and self.tool_dispatcher is not None

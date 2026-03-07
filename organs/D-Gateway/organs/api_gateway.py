@@ -1,3 +1,13 @@
+"""
+---
+Type: Organ
+Status: Active
+Layer: L3
+Summary: API gateway providing HTTP routing, OAuth2 auth, rate limiting, and webhook handling.
+Owner: bos-core
+Version: 1.0.0
+---
+"""
 import json
 import logging
 import os

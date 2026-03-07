@@ -1,3 +1,13 @@
+"""
+---
+Type: Organ
+Status: Active
+Layer: L3
+Summary: P2P node discovery for federated BOS network topology management.
+Owner: bos-core
+Version: 1.0.0
+---
+"""
 import asyncio
 import json
 import logging

@@ -1,3 +1,13 @@
+"""
+---
+Type: Organ
+Status: Active
+Layer: L3
+Summary: Soul handshake protocol for secure node identity verification in BOS federation.
+Owner: bos-core
+Version: 1.0.0
+---
+"""
 import logging
 import os
 import time

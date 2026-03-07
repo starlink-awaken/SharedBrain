@@ -23,7 +23,7 @@ import argparse
 import logging
 from pathlib import Path
 
-from flask import Flask, jsonify, render_template_string, request
+from flask import Flask, jsonify, render_template_string
 
 # Import D-Immunity components
 from organs.D_Immunity.organs import AuditLedger
@@ -210,11 +210,11 @@ DASHBOARD_TEMPLATE = """
                 const data = await response.json();
 
                 // Update metrics
-                document.getElementById('compliance-badge').textContent = 
+                document.getElementById('compliance-badge').textContent =
                     (data.overall_compliance * 100).toFixed(1) + '% Compliant';
                 document.getElementById('total-violations').textContent = data.total_violations;
                 document.getElementById('files-scanned').textContent = data.total_files_scanned;
-                document.getElementById('critical-violations').textContent = 
+                document.getElementById('critical-violations').textContent =
                     (data.violations_by_severity[5] || 0) + (data.violations_by_severity[4] || 0);
                 document.getElementById('trend').textContent = data.trend_direction;
 
@@ -248,7 +248,7 @@ DASHBOARD_TEMPLATE = """
                 const categoryCtx = document.getElementById('category-chart').getContext('2d');
                 const categories = Object.keys(data.compliance_by_category);
                 const compliance = Object.values(data.compliance_by_category);
-                
+
                 new Chart(categoryCtx, {
                     type: 'bar',
                     data: {

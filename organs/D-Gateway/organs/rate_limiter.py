@@ -1,3 +1,13 @@
+"""
+---
+Type: Organ
+Status: Active
+Layer: L3
+Summary: Token-bucket rate limiter for API gateway request throttling.
+Owner: bos-core
+Version: 1.0.0
+---
+"""
 import logging
 import threading
 import time

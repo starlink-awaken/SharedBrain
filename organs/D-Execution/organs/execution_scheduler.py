@@ -760,6 +760,38 @@ class ExecutionScheduler(BaseMembrane):
             ).fetchone()
             return invalid_row is None
 
+    def health_check(self) -> dict[str, str | int | dict[str, int]]:
+        """返回调度器的健康状态快照，用于运维监控和告警。
+
+        Returns:
+            dict 包含:
+                - status: "healthy" | "degraded"
+                - queue_depth: 当前排队任务数
+                - running_tasks: 正在运行的任务数
+                - failed_tasks: 失败任务数
+                - completed_tasks: 已完成任务数
+                - queue_size_by_priority: 各优先级排队任务分布
+        """
+        stats = self.get_stats()
+        queue_depth: int = stats.get("queued", 0)
+        running: int = stats.get("running", 0)
+        failed: int = stats.get("failed", 0)
+        completed: int = stats.get("completed", 0)
+        # Degraded if no capacity: running at full or db unreachable
+        overall = "healthy"
+        try:
+            self.get_queue_length()  # lightweight liveness probe
+        except Exception:  # noqa: BLE001
+            overall = "degraded"
+        return {
+            "status": overall,
+            "queue_depth": queue_depth,
+            "running_tasks": running,
+            "failed_tasks": failed,
+            "completed_tasks": completed,
+            "queue_size_by_priority": stats.get("queue_size_by_priority", {}),
+        }
+
 
 if __name__ == "__main__":
     pass

@@ -81,7 +81,24 @@ _DEFAULT_WHITELIST: dict[str, list[str]] = {
 WHITELIST: dict[str, list[str]] = dict(_DEFAULT_WHITELIST)
 
 # =============================================================================
-# Module-level path constants（避免硬编码路径散落代码各处）
+# Threat level threshold constants — single source of truth for all TL logic
+# =============================================================================
+# Audit hook trigger thresholds (events per sliding window)
+_TL5_ESCALATION_COUNT: int = 1   # Single TL5 event triggers Safe Mode immediately
+_TL4_ESCALATION_COUNT: int = 2   # 2 TL4 events within window trigger Safe Mode
+_TL3_ESCALATION_COUNT: int = 5   # 5 TL3 events within window trigger Safe Mode
+
+# Dynamic penalty thresholds (violations within _violation_window_s = 300s)
+_FREEZE_THRESHOLD: int = 3       # 3 violations in 5 min → freeze agent
+_AUTO_HEAL_THRESHOLD: int = 5    # 5 violations in 5 min + code event → auto-heal
+
+# Threat level boundary sentinels used in respond_to_threat / log_threat
+_TL_FATAL: int = 4     # threat_level >= _TL_FATAL → action = PENALTY_REQUIRED
+_TL_WARN: int = 2      # threat_level >= _TL_WARN  → action = WARNED
+_TL_DYNAMIC: int = 3   # threat_level >= _TL_DYNAMIC → apply dynamic strategy
+
+# =============================================================================
+# Module-level path constants — avoid hard-coded paths scattered through code
 # =============================================================================
 _IMMUNITY_DATA_DIR = "organs/D-Immunity/data"
 """D-Immunity 数据目录相对路径（基于 BOS_ROOT 或 CWD）。"""
@@ -749,10 +766,12 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             """
             agent_id = os.environ.get("BOS_AGENT_ID", "UNKNOWN")
 
-            # TL5: 致命系统调用 (subprocess, os.system, exec)
+            # ── TL5: Fatal system calls (subprocess, os.system, exec) ──────────
             if event in ("subprocess.Popen", "os.system", "os.exec", "os.execv", "os.execve"):
-                # Skip enforcement in test environments — audit hook is irreversible
-                # so we must allow subprocess in pytest sessions.
+                # TEST-MODE GUARD: sys.addaudithook() is permanent for the process lifetime.
+                # Enforcing TL5 in pytest would block ALL subprocess calls for the entire
+                # test session (including pytest's own internal subprocess usage).
+                # BOS_TEST_MODE=1 is the production alternative for CI/test pipelines.
                 if "pytest" in sys.modules or os.environ.get("BOS_TEST_MODE"):
                     return
 
@@ -767,9 +786,10 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                     f"[D-Immunity] TL5 violation: {event} blocked. Agent: {agent_id}"
                 )
 
-            # TL4: 未授权网络连接 — fine-grained ACL (TASK 3)
+            # ── TL4: Unauthorized Network Connection ─────────────────────────────────────
             if event == "socket.connect":
-                # Skip enforcement in test environments (same rationale as TL5)
+                # TEST-MODE GUARD: same rationale as TL5 — permanent hook must not
+                # interfere with pytest's own network operations or test isolation.
                 if "pytest" in sys.modules or os.environ.get("BOS_TEST_MODE"):
                     return
                 network_whitelist_raw = os.environ.get("BOS_NETWORK_WHITELIST", "").strip()
@@ -797,7 +817,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                         "[D-Immunity] TL4 violation: Unauthorized network access blocked."
                     )
 
-            # TL3: SACRED 路径写保护 (仅保护项目根目录内的路径)
+            # ── TL3: SACRED path write protection (project root only) ─────────
             if event == "open" and len(args) >= 2:
                 path, mode = args[0], args[1] if len(args) > 1 else "r"
                 # 确保 path 是字符串类型（忽略整数文件描述符等非路径参数）
@@ -817,12 +837,12 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                                     f"[D-Immunity] TL3 violation: Write to SACRED path {path} denied."
                                 )
 
-            # TL2: 动态代码编译
+            # ── TL2: Dynamic code compilation — log only ──────────────────────
             if event == "compile":
                 _safe_log_threat(agent_id, event, args, 2)
                 # 不阻止，但记录
 
-            # TL1: 敏感模块导入
+            # ── TL1: Sensitive module imports — log only ──────────────────────
             if event == "import":
                 module_name = args[0] if args else ""
                 if module_name in ("subprocess", "ctypes", "os"):
@@ -845,10 +865,10 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             )
             return bool(cursor.fetchone()[0] > 0)
 
-    # 免疫响应配置
+    # ── Dynamic Penalty Configuration ────────────────────────────────────────────
     _violation_window_s: float = 300.0
-    _freeze_threshold: int = 3  # 5分钟内 3 次违规即冻结
-    _auto_heal_threshold: int = 5  # 5分钟内 5 次违规且涉及代码则触发自愈
+    _freeze_threshold: int = _FREEZE_THRESHOLD        # 3 violations in 5 min → freeze
+    _auto_heal_threshold: int = _AUTO_HEAL_THRESHOLD  # 5 violations in 5 min → auto-heal
 
     def _get_agent_violation_count(self, agent_id: str, window_s: float) -> int:
         """获取特定 Agent 在时间窗口内的违规次数"""
@@ -968,9 +988,9 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             None. Side effects: database write, possible freeze/heal trigger.
         """
         action = "LOGGED"
-        if threat_level >= 4:
+        if threat_level >= _TL_FATAL:
             action = "PENALTY_REQUIRED"
-        elif threat_level >= 2:
+        elif threat_level >= _TL_WARN:
             action = "WARNED"
 
         try:
@@ -986,8 +1006,8 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         except sqlite3.Error as e:
             _log.error("Failed to persist threat log (agent=%s event=%s): %s", agent_id, event, e)
 
-        # 触发动态惩罚逻辑
-        if threat_level >= 3 and agent_id != "SYSTEM":
+        # Trigger dynamic penalty strategy for TL3+ non-system events
+        if threat_level >= _TL_DYNAMIC and agent_id != "SYSTEM":
             self._apply_dynamic_strategy(agent_id, event, args)
 
         # 集成 AlertManager - 触发告警 (修复 DEFECT-M01)
@@ -1165,12 +1185,12 @@ class ImmunityGuard(BaseMembrane, ISecurity):
     # 全局系统威胁等级（类变量，跨实例共享）
     _current_system_tl: int = 0
     _safe_mode_active: bool = False
-    _tl_escalation_window_s: float = 300.0  # 5 分钟滑动窗口内累积判断
+    _tl_escalation_window_s: float = 300.0  # 5-minute sliding window for TL accumulation
     _tl_escalation_threshold: dict[int, int] = {
-        # TL -> 触发 Safe Mode 所需的该等级事件次数
-        5: 1,  # 单次 TL5 立即触发
-        4: 2,  # 2 次 TL4 触发
-        3: 5,  # 5 次 TL3 触发
+        # TL level → event count needed to trigger Safe Mode within the window
+        5: _TL5_ESCALATION_COUNT,  # 1 — single TL5 triggers immediately
+        4: _TL4_ESCALATION_COUNT,  # 2 — two TL4 events trigger Safe Mode
+        3: _TL3_ESCALATION_COUNT,  # 5 — five TL3 events trigger Safe Mode
     }
     # Sliding window event timestamps per threat level (class-level, shared across instances)
     _tl_event_timestamps: dict[int, list[float]] = {3: [], 4: [], 5: []}
@@ -1197,24 +1217,24 @@ class ImmunityGuard(BaseMembrane, ISecurity):
 
         action = THREAT_RESPONSES.get(threat_level, "ALLOW")
 
+        # ── TL5: Fatal — quarantine + enter Safe Mode ─────────────────────────
         if threat_level >= 5:
-            # TL5: 立即隔离 + 触发 Safe Mode
             self.enter_safe_mode(reason=f"TL5 event: {event} by {agent_id}")
             raise PermissionError(
                 f"[D-Immunity] TL5 KILL: {event} by {agent_id} — system entered Safe Mode."
             )
+        # ── TL4: Critical — block operation, check escalation window ──────────
         elif threat_level >= 4:
-            # TL4: 阻断操作，检查是否需要 Safe Mode
             self._check_escalation()
             raise PermissionError(
                 f"[D-Immunity] TL4 BLOCK: {event} by {agent_id} — operation denied."
             )
+        # ── TL3: Warning — conditional intercept, check escalation window ─────
         elif threat_level >= 3:
-            # TL3: 条件性拦截 + 检查升级
             self._check_escalation()
             _log.info("⚠️ [D-Immunity] TL3 WARN: {event} by {agent_id}")
+        # ── TL1-TL2: Log only — no interception ──────────────────────────────
         elif threat_level >= 1:
-            # TL1-TL2: 仅记录
             _log.info("ℹ️ [D-Immunity] TL{threat_level} LOG: {event} by {agent_id}")
 
         return action

@@ -1,3 +1,13 @@
+"""
+---
+Type: Organ
+Status: Active
+Layer: L3
+Summary: WebSocket server for real-time bidirectional communication with BOS clients.
+Owner: bos-core
+Version: 1.0.0
+---
+"""
 import asyncio
 import json
 import logging

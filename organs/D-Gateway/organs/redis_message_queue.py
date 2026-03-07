@@ -49,23 +49,40 @@ class RedisMessageQueue:
     # ── Internal ──────────────────────────────────────────────────────────────
 
     def _connect(self) -> None:
-        """Attempt to connect to Redis. Fails silently if unavailable."""
+        """Attempt to connect to Redis with exponential backoff retry (3 attempts)."""
         if not REDIS_URL:
             _log.debug("BOS_REDIS_URL not set; Redis queue disabled")
             return
         try:
             import redis  # type: ignore[import]
-
-            self._redis = redis.from_url(REDIS_URL, decode_responses=True)
-            self._redis.ping()
-            self._available = True
-            _log.info("Redis message queue connected: %s", REDIS_URL)
         except ImportError:
             _log.warning("redis package not installed; falling back to SQLite queue")
-        except Exception as exc:
-            _log.warning(
-                "Redis connection failed (%s); falling back to SQLite queue", exc
-            )
+            return
+
+        last_exc: Exception | None = None
+        for attempt in range(3):
+            try:
+                self._redis = redis.from_url(REDIS_URL, decode_responses=True)
+                self._redis.ping()
+                self._available = True
+                _log.info("Redis message queue connected: %s", REDIS_URL)
+                return
+            except Exception as exc:
+                last_exc = exc
+                wait = 2 ** attempt  # 1s, 2s, 4s
+                _log.warning(
+                    "Redis connection attempt %d/3 failed (%s); retrying in %ds",
+                    attempt + 1,
+                    exc,
+                    wait,
+                )
+                import time
+                time.sleep(wait)
+
+        _log.warning(
+            "Redis unavailable after 3 attempts (%s); using SQLite fallback", last_exc
+        )
+        self._redis = None
 
     # ── Public interface ──────────────────────────────────────────────────────
 

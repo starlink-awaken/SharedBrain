@@ -1,3 +1,13 @@
+"""
+---
+Type: Organ
+Status: Active
+Layer: L3
+Summary: Cross-node router for distributing messages across registered BOS nodes.
+Owner: bos-core
+Version: 1.0.0
+---
+"""
 import json
 import logging
 import os

@@ -1,3 +1,13 @@
+"""
+---
+Type: Organ
+Status: Active
+Layer: L3
+Summary: NKS-MCP bridge adapter for Neural Knowledge System to Model Context Protocol translation.
+Owner: bos-core
+Version: 1.0.0
+---
+"""
 from __future__ import annotations
 
 import logging

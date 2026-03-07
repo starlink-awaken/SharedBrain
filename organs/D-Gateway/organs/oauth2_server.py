@@ -264,8 +264,10 @@ class OAuth2Server:
         Raises:
             AuthenticationError: 刷新令牌无效或已过期
         """
-        # 1. 验证刷新令牌
-        token = self._tokens.get(refresh_token)
+        # 1. 验证刷新令牌（线程安全读）
+        with self._lock:
+            token = self._tokens.get(refresh_token)
+
         if not token:
             raise AuthenticationError("Invalid refresh token", code="invalid_grant")
 

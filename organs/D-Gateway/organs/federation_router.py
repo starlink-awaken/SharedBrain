@@ -273,6 +273,41 @@ class FederationRouter:
 
     # ── Health check ──────────────────────────────────────────────────────────
 
+    def router_health_check(self) -> dict:
+        """Return a snapshot of this router's health for observability / monitoring.
+
+        Returns a dict with:
+        - ``status``: ``"healthy"`` or ``"degraded"`` (if any circuit breaker is OPEN).
+        - ``nodes_registered``: number of currently registered remote nodes.
+        - ``circuit_breakers``: mapping of node_id → breaker state string
+          (``"closed"``, ``"open"``, or ``"half-open"``).
+        - ``redis_available``: ``True``/``False`` if a message queue is attached,
+          ``None`` otherwise.
+        """
+        breaker_states: dict[str, str] = {}
+        for node_id, cb in self._breakers.items():
+            with cb._lock:
+                if not cb.open_until:
+                    state = "closed"
+                elif time.monotonic() < cb.open_until:
+                    state = "open"
+                else:
+                    state = "half-open"
+            breaker_states[node_id] = state
+
+        redis_available: bool | None = None
+        mq = getattr(self, "_message_queue", None)
+        if mq is not None:
+            redis_available = bool(getattr(mq, "is_available", False))
+
+        degraded = any(s == "open" for s in breaker_states.values())
+        return {
+            "status": "degraded" if degraded else "healthy",
+            "nodes_registered": len(self._nodes),
+            "circuit_breakers": breaker_states,
+            "redis_available": redis_available,
+        }
+
     async def health_check(self, node_id: str) -> bool:
         """Ping node's /health endpoint. Returns True if 2xx."""
         trace = _RequestTrace("health_check", node_id=node_id)

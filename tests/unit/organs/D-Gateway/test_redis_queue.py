@@ -196,3 +196,48 @@ class TestMetricsIncrementOnRoute:
         mock_metrics.increment.assert_any_call(
             "gateway.errors_total", labels={"type": "unknown_node"}
         )
+
+
+# ===========================================================================
+# Redis fallback: connection failure scenario
+# ===========================================================================
+
+
+class TestRedisConnectionFallback:
+    """Redis URL set but server unreachable → graceful fallback with warning log."""
+
+    def test_fallback_when_redis_unreachable(self, monkeypatch, caplog):
+        """When Redis is configured but unreachable, queue must set is_available=False
+        and emit a warning log mentioning 'fallback'."""
+        import logging
+
+        monkeypatch.setenv("BOS_REDIS_URL", "redis://127.0.0.1:19999/0")  # no server here
+
+        # Patch time.sleep to skip retry delays
+        with patch("time.sleep", return_value=None):
+            RMQ = _import_redis_queue()
+            with caplog.at_level(logging.WARNING):
+                q = RMQ("fallback-test")
+
+        assert q.is_available is False
+        # At least one warning about fallback
+        warnings = [r.message for r in caplog.records if r.levelno >= logging.WARNING]
+        assert any("fallback" in w.lower() or "unavailable" in w.lower() for w in warnings), (
+            f"Expected fallback warning, got: {warnings}"
+        )
+
+    def test_fallback_enqueue_returns_false(self, monkeypatch):
+        """With unreachable Redis, enqueue must return False without raising."""
+        monkeypatch.setenv("BOS_REDIS_URL", "redis://127.0.0.1:19999/0")
+        with patch("time.sleep", return_value=None):
+            RMQ = _import_redis_queue()
+            q = RMQ("fallback-test")
+        assert q.enqueue({"msg": "x"}) is False
+
+    def test_fallback_dequeue_returns_none(self, monkeypatch):
+        """With unreachable Redis, dequeue must return None without raising."""
+        monkeypatch.setenv("BOS_REDIS_URL", "redis://127.0.0.1:19999/0")
+        with patch("time.sleep", return_value=None):
+            RMQ = _import_redis_queue()
+            q = RMQ("fallback-test")
+        assert q.dequeue(timeout=0.01) is None
