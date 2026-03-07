@@ -287,12 +287,18 @@ class TestTermination:
         hatcher = Hatcher()
         spore = _internal_spore()
 
-        # Use a slow executor so the thread is still alive when we terminate
+        # Use a slow executor so the thread is still alive when we terminate.
+        # We use an Event-based wait instead of time.sleep(30) so that:
+        #  1. The test teardown can unblock the thread immediately (no 30 s leak).
+        #  2. Hatcher._terminate_thread()'s 5 s join can time out, but the thread
+        #     exits as soon as unblock_sleep is set at the end of the test.
         start_gate = threading.Event()
+        unblock_sleep = threading.Event()  # unblocked in test teardown
 
         def slow_executor(prompt: str, ctx) -> tuple[str, float]:
             start_gate.set()
-            time.sleep(30)  # will be interrupted by join timeout
+            # Wait until the test signals us (or 30 s safety net).
+            unblock_sleep.wait(timeout=30)
             return "done", 0.5
 
         register_internal_executor("internal-llm-swarm", slow_executor)
@@ -305,10 +311,17 @@ class TestTermination:
         assert cancel_event is not None, "Cancel event not found in Hatcher"
         assert not cancel_event.is_set(), "Cancel event already set before terminate"
 
-        hatcher.terminate(handle.worker_id, reason="test_cancel")
+        try:
+            hatcher.terminate(handle.worker_id, reason="test_cancel")
 
-        assert cancel_event.is_set(), "Cancel event was not set after terminate()"
-        assert handle.worker_id not in hatcher._threads
+            assert cancel_event.is_set(), "Cancel event was not set after terminate()"
+            assert handle.worker_id not in hatcher._threads
+        finally:
+            # Unblock the executor thread so it exits cleanly.  Without this
+            # the daemon thread would sleep for up to 30 s after the test,
+            # consuming a thread slot and potentially starving other resources
+            # (e.g. watchdog Observer threads) in the same pytest process.
+            unblock_sleep.set()
 
     def test_terminate_unknown_thread_raises_key_error(self):
         """Terminating a non-existent worker_id raises KeyError."""

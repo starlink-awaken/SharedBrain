@@ -327,10 +327,21 @@ class TestConfigWatcher:
         watcher.on_change(lambda e: events_received.append(e))
         watcher.start()
 
+        # Brief pause so the watchdog Observer thread has time to initialise
+        # its FSEvents / kqueue runloop before we write the file.  Without
+        # this, a fast write can race the observer startup and the event is
+        # silently dropped.
+        time.sleep(0.05)
+
         try:
             # 创建文件
             config_file.write_text("test: value")
-            time.sleep(0.3)  # 等待防抖
+
+            # Poll for events instead of a fixed sleep so the test passes
+            # under system load (FSEvents coalescing latency varies).
+            deadline = time.monotonic() + 2.0
+            while not events_received and time.monotonic() < deadline:
+                time.sleep(0.05)
 
             assert len(events_received) > 0
             # 可能是 CREATED 或 MODIFIED，取决于文件系统
@@ -354,10 +365,17 @@ class TestConfigWatcher:
         watcher.on_change(lambda e: events_received.append(e))
         watcher.start()
 
+        # Let the observer initialise before writing the file.
+        time.sleep(0.05)
+
         try:
             # 修改文件
             config_file.write_text("test: value2")
-            time.sleep(0.3)
+
+            # Poll for events to be robust under system load.
+            deadline = time.monotonic() + 2.0
+            while not events_received and time.monotonic() < deadline:
+                time.sleep(0.05)
 
             assert len(events_received) > 0
             assert any(e.change_type == ChangeType.MODIFIED for e in events_received)
@@ -378,9 +396,16 @@ class TestConfigWatcher:
         watcher.on_change(lambda e: callback2_events.append(e))
         watcher.start()
 
+        # Let the observer initialise before writing the file.
+        time.sleep(0.05)
+
         try:
             config_file.write_text("test: value")
-            time.sleep(0.3)
+
+            # Poll for events to be robust under system load.
+            deadline = time.monotonic() + 2.0
+            while not (callback1_events and callback2_events) and time.monotonic() < deadline:
+                time.sleep(0.05)
 
             assert len(callback1_events) > 0
             assert len(callback2_events) > 0
