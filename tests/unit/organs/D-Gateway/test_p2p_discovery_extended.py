@@ -2,14 +2,12 @@
 Extended unit tests for P2PDiscovery — covers node management, get_discovered_nodes,
 stop logic, and the _handle_new_node coroutine.
 """
-import asyncio
 import time
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from organs.D_Gateway.organs.p2p_discovery import P2PDiscovery, _NODE_EXPIRY_SECONDS
-
+from organs.D_Gateway.organs.p2p_discovery import _NODE_EXPIRY_SECONDS, P2PDiscovery
 
 # ---------------------------------------------------------------------------
 # Helpers

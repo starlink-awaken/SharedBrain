@@ -6,10 +6,7 @@ import json
 import sys
 from unittest.mock import MagicMock, patch
 
-import pytest
-
-from organs.D_Gateway.organs.redis_message_queue import RedisMessageQueue, REDIS_QUEUE_PREFIX
-
+from organs.D_Gateway.organs.redis_message_queue import REDIS_QUEUE_PREFIX, RedisMessageQueue
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -153,9 +150,6 @@ class TestRedisConnect:
         mod.REDIS_URL = "redis://localhost:9999/0"  # unlikely to be running
 
         # Mock time.sleep so we don't wait
-        import time
-        original_sleep = time.sleep
-
         mock_redis_module = MagicMock()
         mock_client = MagicMock()
         mock_client.ping.side_effect = ConnectionRefusedError("refused")

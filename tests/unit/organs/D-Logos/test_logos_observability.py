@@ -23,11 +23,9 @@ and Integration for key D-Logos organs.
 """
 from __future__ import annotations
 
-import sys
 import os
+import sys
 import time
-from pathlib import Path
-from unittest.mock import MagicMock
 
 import pytest
 
@@ -210,12 +208,10 @@ class TestMetaEvolveEngineContract:
         assert isinstance(result["plugins_loaded"], int)
 
     def test_analyze_code_changes_returns_change_semantics(self, engine):
-        from organs.D_Logos.organs.meta_evolve import ChangeSemantics
         result = engine.analyze_code_changes("def foo(): pass", "def foo(x): pass", "test.py")
         assert result is not None
 
     def test_generate_update_suggestions_returns_list(self, engine):
-        from organs.D_Logos.organs.meta_evolve import ChangeSemantics
         semantics = engine.analyze_code_changes("def foo(): pass", "def bar(): pass", "f.py")
         suggestions = engine.generate_update_suggestions(semantics, "## Old doc")
         assert isinstance(suggestions, list)
@@ -236,7 +232,7 @@ class TestPipelineAdditionalObservability:
 
     def test_health_check_after_add_multiple_steps(self, tmp_path):
         from organs.D_Logos.organs.pipeline import Pipeline
-        from organs.D_Logos.organs.pipeline_steps import ScanStep, AlignStep
+        from organs.D_Logos.organs.pipeline_steps import AlignStep, ScanStep
         p = Pipeline(root=tmp_path)
         p.add_step(ScanStep())
         p.add_step(AlignStep())
@@ -245,7 +241,7 @@ class TestPipelineAdditionalObservability:
 
     def test_remove_step_updates_health_check(self, tmp_path):
         from organs.D_Logos.organs.pipeline import Pipeline
-        from organs.D_Logos.organs.pipeline_steps import ScanStep, AlignStep
+        from organs.D_Logos.organs.pipeline_steps import AlignStep, ScanStep
         p = Pipeline(root=tmp_path)
         p.add_step(ScanStep())
         p.add_step(AlignStep())

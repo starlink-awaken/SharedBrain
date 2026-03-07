@@ -33,7 +33,9 @@ import logging
 import os
 import re
 import socket
+import threading
 import time as _time_module
+from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
@@ -320,7 +322,12 @@ class APIGateway:
         self._enable_trailing_slash = enable_trailing_slash
         self._app = web.Application()
         self._start_time: float = _time_module.monotonic()
-        # Observability counters — structured metrics for monitoring
+        # Observability counters — structured metrics for monitoring.
+        # Thread-safety: all mutations go through _inc() which acquires
+        # _metrics_lock before modifying the dict.  Reads (e.g. health_check)
+        # take a snapshot under the same lock so callers always see a
+        # consistent, point-in-time view of the counters.
+        self._metrics_lock = threading.Lock()
         self.metrics: dict[str, int] = {
             "requests_total": 0,
             "requests_ok": 0,
@@ -331,6 +338,9 @@ class APIGateway:
             "auth_token_validated": 0,
             "auth_token_invalid": 0,
         }
+        # Sliding window of the last 1 000 response-time samples (milliseconds).
+        # Used to compute p50 / p95 latency percentiles in health_check().
+        self._latency_window: deque[float] = deque(maxlen=1000)
         self._setup_middleware()
         # 注册核心系统路由
         self.register_route(
@@ -372,6 +382,29 @@ class APIGateway:
             )
         )
 
+    # ------------------------------------------------------------------
+    # Thread-safe metric helpers
+    # ------------------------------------------------------------------
+
+    def _inc(self, key: str, amount: int = 1) -> None:
+        """Increment a metrics counter atomically under _metrics_lock."""
+        with self._metrics_lock:
+            self.metrics[key] = self.metrics.get(key, 0) + amount
+
+    def _record_latency(self, latency_ms: float) -> None:
+        """Append a response-time sample (ms) to the sliding window."""
+        with self._metrics_lock:
+            self._latency_window.append(latency_ms)
+
+    def _percentile(self, p: float) -> float:
+        """Return the p-th percentile (0–100) of the latency window, or 0.0."""
+        with self._metrics_lock:
+            samples = sorted(self._latency_window)
+        if not samples:
+            return 0.0
+        idx = max(0, int(len(samples) * p / 100) - 1)
+        return round(samples[idx], 3)
+
     def register_route(self, route: APIRoute):
         """
         注册 API 路由
@@ -389,7 +422,8 @@ class APIGateway:
         """创建 aiohttp 处理器"""
 
         async def handler(request: web.Request) -> web.Response:
-            self.metrics["requests_total"] += 1
+            _t0 = _time_module.monotonic()
+            self._inc("requests_total")
             # 1. 限流检查
             if route.rate_limit:
                 client_ip = request.remote or "unknown"
@@ -398,7 +432,8 @@ class APIGateway:
                 )
 
                 if not allowed:
-                    self.metrics["requests_rate_limited"] += 1
+                    self._inc("requests_rate_limited")
+                    self._record_latency((_time_module.monotonic() - _t0) * 1000)
                     return APIResponse.error(
                         "Too Many Requests", status_code=429, code="rate_limit_exceeded"
                     ).to_aiohttp_response()
@@ -407,7 +442,8 @@ class APIGateway:
             if route.auth_required:
                 token = self._extract_token(request)
                 if not token:
-                    self.metrics["requests_unauthorized"] += 1
+                    self._inc("requests_unauthorized")
+                    self._record_latency((_time_module.monotonic() - _t0) * 1000)
                     return APIResponse.error(
                         "Unauthorized",
                         status_code=401,
@@ -418,11 +454,12 @@ class APIGateway:
                 try:
                     user = self._oauth2_server.validate_token(token)
                     request["user"] = user
-                    self.metrics["auth_token_validated"] += 1
+                    self._inc("auth_token_validated")
 
                     # 3. 范围检查
                     if route.scopes and not route.scopes.issubset(user.scopes):
-                        self.metrics["requests_forbidden"] += 1
+                        self._inc("requests_forbidden")
+                        self._record_latency((_time_module.monotonic() - _t0) * 1000)
                         return APIResponse.error(
                             "Forbidden",
                             status_code=403,
@@ -431,8 +468,9 @@ class APIGateway:
                         ).to_aiohttp_response()
 
                 except AuthenticationError as e:
-                    self.metrics["auth_token_invalid"] += 1
-                    self.metrics["requests_unauthorized"] += 1
+                    self._inc("auth_token_invalid")
+                    self._inc("requests_unauthorized")
+                    self._record_latency((_time_module.monotonic() - _t0) * 1000)
                     return APIResponse.error(
                         "Unauthorized",
                         status_code=401,
@@ -463,7 +501,8 @@ class APIGateway:
             # 7. 调用路由处理器
             try:
                 result = await route.handler(api_request)
-                self.metrics["requests_ok"] += 1
+                self._inc("requests_ok")
+                self._record_latency((_time_module.monotonic() - _t0) * 1000)
 
                 # 如果是 APIResponse，直接转换
                 if isinstance(result, APIResponse):
@@ -475,7 +514,8 @@ class APIGateway:
             except web.HTTPException:
                 raise
             except Exception as e:
-                self.metrics["requests_error"] += 1
+                self._inc("requests_error")
+                self._record_latency((_time_module.monotonic() - _t0) * 1000)
                 logger.exception(f"Handler exception: {e}")
                 return APIResponse.error(
                     "Internal Server Error",

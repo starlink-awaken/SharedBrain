@@ -32,12 +32,14 @@ import uuid
 from collections.abc import Callable
 from pathlib import Path
 
+# Re-export models for backwards compatibility
 from .pipeline_models import (
     BatchItem,
     BatchResult,
     PipelineState,
     PipelineStatus,
     ProgressInfo,
+    StepResult,  # noqa: F401
     StepStatus,
 )
 from .pipeline_steps import (
@@ -51,9 +53,6 @@ from .pipeline_steps import (
     ScanStep,
     ValidateStep,
 )
-
-# Re-export models for backwards compatibility
-from .pipeline_models import StepResult  # noqa: F401
 
 _log = logging.getLogger(__name__)
 
@@ -348,7 +347,7 @@ class Pipeline:
             _log.info("从检查点恢复: {state.pipeline_id}")
             _log.info("状态: {state.status.value}")
             return state
-        except (Exception,):
+        except Exception:
             _log.info("加载检查点失败")
             return None
 

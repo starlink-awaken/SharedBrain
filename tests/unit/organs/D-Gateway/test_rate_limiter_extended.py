@@ -3,19 +3,15 @@ Extended unit tests for RateLimiter and RateLimitConfig.
 Covers bucket creation, token consumption, wait times, cleanup, reset.
 """
 import time
-from unittest.mock import patch
-
-import pytest
 
 from organs.D_Gateway.organs.rate_limiter import (
-    DEFAULT_REQUESTS_PER_MINUTE,
     BUCKET_IDLE_TTL_SECONDS,
+    DEFAULT_REQUESTS_PER_MINUTE,
     RateLimitConfig,
     RateLimiter,
     TokenBucket,
     get_rate_limiter,
 )
-
 
 # ---------------------------------------------------------------------------
 # RateLimitConfig

@@ -33,7 +33,6 @@ sys.path.insert(0, str(_BOS_ROOT / "organs/D-Genesis/organs"))
 
 from archetype_extractor import ArchetypeExtractor
 
-
 # =============================================================================
 # Helpers
 # =============================================================================

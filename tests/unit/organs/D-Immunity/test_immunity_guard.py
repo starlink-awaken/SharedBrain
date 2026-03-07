@@ -241,7 +241,6 @@ def test_get_audit_log_respects_limit(db_path):
 def test_log_threat_persists_to_audit(db_path):
     """log_threat should write an entry readable via get_audit_log."""
     guard = ImmunityGuard(db_path)
-    import sqlite3
 
     before = len(guard.get_audit_log(limit=100))
     guard.log_threat("@tester", "UNIT_TEST_THREAT", (), threat_level=1)

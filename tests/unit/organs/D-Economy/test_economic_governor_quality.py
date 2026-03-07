@@ -23,7 +23,7 @@ import sys
 import threading
 import time
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
@@ -33,7 +33,6 @@ sys.path.insert(0, str(BOS_ROOT))
 sys.path.insert(0, str(BOS_ROOT / "organs" / "D-Economy" / "organs"))
 
 from economic_governor import CONSERVATION_RATIO_MAX, EconomicGovernor
-
 
 # ---------------------------------------------------------------------------
 # Helpers

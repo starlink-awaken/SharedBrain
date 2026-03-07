@@ -2,25 +2,20 @@
 Additional unit tests for api_gateway.py — covering metrics, health_check,
 route registration, handler dispatch, CORS, token extraction, and OpenAPI spec.
 """
-import asyncio
-import json
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from aiohttp.test_utils import TestClient, TestServer
 
 from organs.D_Gateway.organs.api_gateway import (
     APIGateway,
-    APIRequest,
     APIResponse,
     APIRoute,
     HTTPMethod,
-    get_api_gateway,
 )
 from organs.D_Gateway.organs.auth_models import AuthenticatedUser, AuthenticationError
 from organs.D_Gateway.organs.oauth2_server import OAuth2Server
 from organs.D_Gateway.organs.rate_limiter import RateLimitConfig, RateLimiter
-
 
 # ---------------------------------------------------------------------------
 # Helpers

@@ -14,7 +14,6 @@ import logging
 import os
 import shutil
 import subprocess
-import tempfile
 
 _log = logging.getLogger(__name__)
 

@@ -18,16 +18,14 @@ Tags:
 """
 from __future__ import annotations
 
-import time
 import threading
+import time
 
 import pytest
 
 from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
 from nucleus.Z_Microkernel.mesh.synapse.registry import (
     SynapseRegistry,
-    SynapseStatus,
-    get_synapse_registry,
 )
 
 # ---------------------------------------------------------------------------

@@ -10,8 +10,6 @@ import os
 import sys
 import threading
 import time
-from datetime import datetime, timedelta
-from unittest.mock import patch
 
 import pytest
 
@@ -29,7 +27,6 @@ from organs.D_Gateway.organs.auth_models import (
     TokenRevokedError,
 )
 from organs.D_Gateway.organs.oauth2_server import OAuth2Server
-
 
 # ---------------------------------------------------------------------------
 # Fixtures

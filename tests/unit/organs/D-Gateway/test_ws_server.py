@@ -2,21 +2,18 @@
 Unit tests for WSServer — mock-based coverage for connection management,
 message handling, broadcast, channel subscription, and statistics.
 """
-import asyncio
 import json
-from datetime import datetime
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from organs.D_Gateway.organs.auth_models import AuthenticatedUser, AuthenticationError
+from organs.D_Gateway.organs.auth_models import AuthenticatedUser
 from organs.D_Gateway.organs.oauth2_server import OAuth2Server
 from organs.D_Gateway.organs.ws_server import (
-    WSServer,
     WebSocketConnection,
     WebSocketEvent,
+    WSServer,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -96,7 +93,8 @@ class TestWebSocketConnection:
         user = AuthenticatedUser("u1", "u1", "", [], set())
         conn = WebSocketConnection(connection_id=1, websocket=ws, user=user)
         old_time = conn.last_activity
-        import time; time.sleep(0.01)
+        import time
+        time.sleep(0.01)
         conn.update_activity()
         assert conn.last_activity >= old_time
 

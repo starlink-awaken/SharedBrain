@@ -18,12 +18,10 @@ import inspect
 import pytest
 
 from nucleus.interfaces.exceptions import (
-    BosError,
     ContractViolationError,
     PermissionDeniedError,
 )
 from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
-
 
 # ---------------------------------------------------------------------------
 # Helpers — minimal concrete implementation of ISynapseWorker
@@ -55,7 +53,7 @@ class TestIOrganContractRequiresDescribe:
     def test_iorgan_contract_requires_describe(self):
         """ISynapseWorker defines an abstract describe() method."""
         assert hasattr(ISynapseWorker, "describe")
-        method = getattr(ISynapseWorker, "describe")
+        method = ISynapseWorker.describe
         assert callable(method)
         # abstractmethod flag is set
         assert getattr(method, "__isabstractmethod__", False), (
@@ -69,7 +67,7 @@ class TestIOrganContractRequiresAccept:
     def test_iorgan_contract_requires_accept(self):
         """ISynapseWorker defines an abstract accept() method."""
         assert hasattr(ISynapseWorker, "accept")
-        method = getattr(ISynapseWorker, "accept")
+        method = ISynapseWorker.accept
         assert callable(method)
         assert getattr(method, "__isabstractmethod__", False), (
             "accept() must be declared @abstractmethod on ISynapseWorker"
@@ -82,7 +80,7 @@ class TestIOrganContractRequiresHeartbeat:
     def test_iorgan_contract_requires_heartbeat(self):
         """ISynapseWorker defines an abstract heartbeat() method."""
         assert hasattr(ISynapseWorker, "heartbeat")
-        method = getattr(ISynapseWorker, "heartbeat")
+        method = ISynapseWorker.heartbeat
         assert callable(method)
         assert getattr(method, "__isabstractmethod__", False), (
             "heartbeat() must be declared @abstractmethod on ISynapseWorker"
@@ -254,7 +252,7 @@ class TestBosUriFormatValidation:
         """BOSUri rejects URIs with a non-bos scheme."""
         from nucleus.interfaces.bos_uri import BOSUri
 
-        with pytest.raises(Exception):
+        with pytest.raises((ValueError, TypeError)):
             BOSUri.parse("http://economy/token/transfer")
 
 

@@ -8,7 +8,6 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-
 # ---------------------------------------------------------------------------
 # Module-level setup: stub out the optional httpx import
 # ---------------------------------------------------------------------------
@@ -29,7 +28,6 @@ def _patch_httpx(monkeypatch):
 
 
 from organs.D_Gateway.organs.cross_node_router import CrossNodeRouter  # noqa: E402
-
 
 # ---------------------------------------------------------------------------
 # Helpers

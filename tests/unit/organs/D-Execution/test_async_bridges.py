@@ -16,12 +16,8 @@ Tests for the async/sync bridge patterns in D-Execution:
 """
 import asyncio
 import threading
-import time
-from typing import Any
-from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -29,7 +25,7 @@ import pytest
 
 def _make_scheduler(tmp_path):
     """Return a fresh ExecutionScheduler backed by a temp DB."""
-    import sys, os
+    import sys
     sys.path.insert(0, "organs/D-Execution/organs")
     sys.path.insert(0, "nucleus/Z-Microkernel/organs")
     from execution_scheduler import ExecutionScheduler

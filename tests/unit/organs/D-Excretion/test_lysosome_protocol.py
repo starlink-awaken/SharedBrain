@@ -18,7 +18,6 @@ import pytest
 
 from organs.D_Excretion.organs.lysosome_protocol import LysosomeProtocol
 
-
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------

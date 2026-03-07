@@ -2,10 +2,7 @@
 Unit tests for NKSMCPBridge — covers importable stubs, tool definitions,
 execute_tool dispatch, and error handling.
 """
-from unittest.mock import MagicMock, patch
-
-import pytest
-
+from unittest.mock import MagicMock
 
 # ---------------------------------------------------------------------------
 # Ensure the module can be imported even without base_membrane installed.
@@ -123,7 +120,7 @@ class TestNKSMCPBridgeWithStubs:
         function_entity = self._make_entity()
         graph_store.find_entity_by_name.return_value = function_entity
         query_engine.get_call_graph.return_value = {}
-        result = bridge._handle_get_call_graph({"function_name": "foo", "direction": "upstream"})
+        bridge._handle_get_call_graph({"function_name": "foo", "direction": "upstream"})
         call_kwargs = query_engine.get_call_graph.call_args[1]
         assert call_kwargs["direction"] == "incoming"
 
@@ -133,7 +130,7 @@ class TestNKSMCPBridgeWithStubs:
         function_entity = self._make_entity()
         graph_store.find_entity_by_name.return_value = function_entity
         query_engine.get_call_graph.return_value = {}
-        result = bridge._handle_get_call_graph({"function_name": "foo", "direction": "downstream"})
+        bridge._handle_get_call_graph({"function_name": "foo", "direction": "downstream"})
         call_kwargs = query_engine.get_call_graph.call_args[1]
         assert call_kwargs["direction"] == "outgoing"
 

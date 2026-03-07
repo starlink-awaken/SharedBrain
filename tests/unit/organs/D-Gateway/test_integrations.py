@@ -2,7 +2,6 @@
 Unit tests for integrations.py — GitHub webhook handler, Slack bot handler,
 and IntegrationHub.  All external network I/O is mocked.
 """
-import asyncio
 import hashlib
 import hmac
 import json
@@ -16,7 +15,6 @@ from organs.D_Gateway.organs.integrations import (
     IntegrationHub,
     SlackBotHandler,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -435,7 +433,7 @@ class TestSlackBotAPICalls:
     """Tests for SlackBotHandler.send_message and send_ephemeral with mocked aiohttp."""
 
     def _make_slack_handler(self):
-        from organs.D_Gateway.organs.integrations import SlackBotHandler, AIOHTTP_AVAILABLE
+        from organs.D_Gateway.organs.integrations import AIOHTTP_AVAILABLE, SlackBotHandler
         return SlackBotHandler(
             bot_token="xoxb-test-token",
             signing_secret="test-secret",

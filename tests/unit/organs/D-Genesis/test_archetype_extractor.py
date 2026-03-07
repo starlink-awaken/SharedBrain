@@ -31,7 +31,7 @@ class TestArchetypeExtractor(unittest.TestCase):
 
     def test_extract_pattern_empty_list(self):
         """distill_archetype with empty list raises or returns empty string"""
-        with self.assertRaises(Exception):
+        with self.assertRaises((ValueError, TypeError)):
             self.extractor.distill_archetype([], "EmptyCase")
 
     @patch("cognitive_gateway.Gateway.call")

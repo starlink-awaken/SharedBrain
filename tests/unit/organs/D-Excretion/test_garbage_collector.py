@@ -20,7 +20,6 @@ import pytest
 
 from organs.D_Excretion.organs.garbage_collector import GarbageCollector
 
-
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------

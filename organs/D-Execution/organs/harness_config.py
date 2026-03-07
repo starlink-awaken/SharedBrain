@@ -69,7 +69,7 @@ class HarnessConfig:
     # ------------------------------------------------------------------
 
     @classmethod
-    def load(cls, config_path: str) -> "HarnessConfig":
+    def load(cls, config_path: str) -> HarnessConfig:
         """Load config from a JSON or YAML file; fall back to defaults if not found."""
         if not config_path:
             return cls()

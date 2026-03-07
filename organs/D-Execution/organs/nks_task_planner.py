@@ -13,7 +13,6 @@ Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
 from __future__ import annotations
 
 import logging
-import os
 import re
 import uuid
 from dataclasses import dataclass, field
@@ -412,7 +411,7 @@ class NKSTaskPlanner:
         caps = getattr(agent, "capabilities", {}) or {}
         if caps:
             cap_values = []
-            for k, v in caps.items():
+            for _k, v in caps.items():
                 # Handle both string keys and enum keys
                 cap_values.append(float(v))
             if cap_values:

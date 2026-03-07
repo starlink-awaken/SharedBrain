@@ -9,8 +9,9 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+from immunity_exceptions import ThreatLevelExceededError
+
 from nucleus.interfaces import ISecurity
-from immunity_exceptions import QuarantineFailedError, RBACViolationError, ThreatLevelExceededError
 
 # =============================================================================
 # 0. 形式化摘要 ≝

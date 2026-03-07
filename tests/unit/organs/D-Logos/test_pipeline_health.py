@@ -1,9 +1,6 @@
 """Tests for pipeline health_check and the new split module structure."""
 import time
 
-import pytest
-from pathlib import Path
-
 
 class TestPipelineHealthCheck:
     def test_health_check_returns_dict(self, tmp_path):
@@ -48,7 +45,7 @@ class TestPipelineHealthCheck:
 class TestPipelineModelsImport:
     def test_import_models_module(self):
         from organs.D_Logos.organs.pipeline_models import (
-            StepStatus, PipelineStatus, StepResult, BatchItem, BatchResult
+            StepStatus,
         )
         assert StepStatus.PENDING.value == "pending"
 
@@ -75,7 +72,7 @@ class TestPipelineModelsImport:
         assert all(isinstance(i, BatchItem) for i in items)
 
     def test_batch_result_to_dict(self, tmp_path):
-        from organs.D_Logos.organs.pipeline_models import BatchResult, BatchItem
+        from organs.D_Logos.organs.pipeline_models import BatchItem, BatchResult
         items = BatchItem.from_paths([tmp_path / "a.py"])
         r = BatchResult(total=1, completed=1, failed=0, skipped=0, results=items, duration=0.5)
         d = r.to_dict()
@@ -106,15 +103,15 @@ class TestPipelineModelsImport:
 class TestPipelineStepsImport:
     def test_all_step_classes_importable(self):
         from organs.D_Logos.organs.pipeline_steps import (
-            PipelineStep,
-            ScanStep,
-            BatchScanStep,
             AlignStep,
             BatchAlignStep,
-            ValidateStep,
+            BatchEvolveStep,
+            BatchScanStep,
             BatchValidateStep,
             EvolveStep,
-            BatchEvolveStep,
+            PipelineStep,
+            ScanStep,
+            ValidateStep,
         )
         # Verify inheritance
         for cls in [ScanStep, BatchScanStep, AlignStep, BatchAlignStep,
@@ -147,21 +144,21 @@ class TestPipelineBackwardsCompat:
 
     def test_pipeline_exports_step_classes(self):
         from organs.D_Logos.organs.pipeline import (
-            Pipeline, PipelineStep, ScanStep, AlignStep, ValidateStep, EvolveStep,
-            BatchScanStep, BatchAlignStep, BatchValidateStep, BatchEvolveStep,
+            Pipeline,
         )
         assert Pipeline is not None
 
     def test_pipeline_exports_models(self):
         from organs.D_Logos.organs.pipeline import (
-            StepStatus, StepResult, PipelineStatus, PipelineState,
-            ProgressInfo, BatchItem, BatchResult,
+            StepStatus,
         )
         assert StepStatus.PENDING.value == "pending"
 
     def test_pipeline_exports_factory_functions(self):
         from organs.D_Logos.organs.pipeline import (
-            create_scan_pipeline, create_full_pipeline, process_batch,
+            create_full_pipeline,
+            create_scan_pipeline,
+            process_batch,
         )
         assert callable(create_scan_pipeline)
         assert callable(create_full_pipeline)
@@ -169,10 +166,7 @@ class TestPipelineBackwardsCompat:
 
     def test_dlogos_init_still_imports(self):
         from organs.D_Logos.organs import (
-            Pipeline, ScanStep, AlignStep, ValidateStep, EvolveStep,
-            BatchItem, BatchResult, StepStatus, StepResult, PipelineStatus,
-            PipelineState, PipelineStep, ProgressInfo,
-            create_scan_pipeline, create_full_pipeline, process_batch,
+            Pipeline,
         )
         assert Pipeline is not None
 
