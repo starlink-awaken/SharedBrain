@@ -30,7 +30,6 @@ import time
 from collections import defaultdict
 from threading import Lock
 
-
 # ---------------------------------------------------------------------------
 # Metric metadata registry: name -> (type, help_text)
 # ---------------------------------------------------------------------------

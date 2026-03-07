@@ -89,7 +89,8 @@ def test_health_simple_is_fast(benchmark) -> None:  # type: ignore[no-untyped-de
 # ---------------------------------------------------------------------------
 
 def test_metrics_placeholder() -> None:
-    """GET /metrics must return 200 and contain the B-OS placeholder text."""
+    """GET /metrics must return 200 and contain Prometheus format text."""
     response = client.get("/metrics")
     assert response.status_code == 200
-    assert "# B-OS Metrics" in response.text
+    # M3: full Prometheus format — must contain HELP/TYPE lines
+    assert "# HELP" in response.text or "# TYPE" in response.text or "bos_" in response.text

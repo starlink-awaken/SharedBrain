@@ -32,19 +32,18 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, MCPServer)}
 # 功能 ⊢ {Post_Result, Get_Task_Info, Broadcast_Event, Ping}
 # =============================================================================
-
 import json
 import logging
 import os
 import threading
 import time
+import urllib.error
+import urllib.request
 import uuid
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from socketserver import ThreadingMixIn
 from typing import Any
-import urllib.error
-import urllib.request
 
 _log = logging.getLogger(__name__)
 
@@ -64,8 +63,8 @@ except ImportError:
 # Lazy import for ResultBus / TaskResult — avoid circular imports
 # ---------------------------------------------------------------------------
 try:
-    from organs.D_Execution.organs.engine.result_bus import ResultBus  # noqa: F401
     from nucleus.interfaces.swarm import TaskResult  # noqa: F401
+    from organs.D_Execution.organs.engine.result_bus import ResultBus  # noqa: F401
     _HAS_RESULT_BUS = True
 except ImportError:
     _HAS_RESULT_BUS = False

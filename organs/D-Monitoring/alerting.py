@@ -329,7 +329,7 @@ class AlertManager:
                 continue
             # Format message with metric values where possible
             try:
-                msg = rule.message.format(**{k: v for k, v in metrics.items()})
+                msg = rule.message.format(**dict(metrics.items()))
             except (KeyError, ValueError):
                 msg = rule.message
 
