@@ -14,8 +14,6 @@ Tests the full SharedBrain Wave 1+2 pipeline end-to-end:
 """
 from __future__ import annotations
 
-import os
-
 # ---------------------------------------------------------------------------
 # Stub injection MUST run before any organ imports
 # ---------------------------------------------------------------------------
@@ -35,8 +33,6 @@ inject_base_membrane_stub()
 # ---------------------------------------------------------------------------
 import json
 import subprocess
-import tempfile
-import threading
 import time
 import uuid
 
@@ -45,7 +41,6 @@ import pytest
 from nucleus.interfaces.swarm import TaskResult
 from nucleus.interfaces.worker_context import (
     WorkerContext,
-    read_worker_context,
     write_worker_context,
 )
 from organs.D_Execution.organs.engine.result_bus import ResultBus

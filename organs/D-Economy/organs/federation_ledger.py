@@ -21,11 +21,11 @@ Summary: 'Cross-node EU accounting — tracks EU transfers between federation no
 from __future__ import annotations
 
 import logging
-import os
 import sqlite3
 import time
 import uuid
 from dataclasses import dataclass
+from pathlib import Path
 
 _log = logging.getLogger(__name__)
 
@@ -85,7 +85,8 @@ class FederationLedger:
 
     def __init__(self, db_path: str = "data/db/core/federation.db") -> None:
         self.db_path = db_path
-        os.makedirs(os.path.dirname(db_path), exist_ok=True)
+        self._db_path = Path(db_path)
+        self._db_path.parent.mkdir(parents=True, exist_ok=True)
         self._conn: sqlite3.Connection = sqlite3.connect(db_path, check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         self._conn.execute("PRAGMA journal_mode=WAL;")

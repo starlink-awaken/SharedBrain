@@ -153,6 +153,43 @@ class PluginLoader:
         """Return names of all currently loaded plugins."""
         return list(self._loaded.keys())
 
+    def get_version(self, name: str) -> str | None:
+        """Return the version string of a loaded plugin, or ``None`` if not loaded.
+
+        Args:
+            name: Plugin name (kebab-case).
+        """
+        plugin = self._loaded.get(name)
+        return plugin.metadata.version if plugin else None
+
+    def check_update_available(
+        self, name: str, registry: list[dict]
+    ) -> tuple[bool, str]:
+        """Check whether a newer version is available for a loaded plugin.
+
+        Compares the loaded plugin's version against the registry entry using
+        simple string inequality (semver-aware comparison is intentionally left
+        for a future enhancement).
+
+        Args:
+            name: Plugin name (kebab-case).
+            registry: List of registry entry dicts (each with ``name`` and
+                ``version`` keys), typically loaded from
+                ``config/plugin_registry.yaml``.
+
+        Returns:
+            A ``(update_available, latest_version)`` tuple.  When the plugin is
+            not loaded or not found in the registry, returns ``(False, "")``.
+        """
+        current = self.get_version(name)
+        if not current:
+            return False, ""
+        for entry in registry:
+            if entry.get("name") == name:
+                latest = entry.get("version", "0.0.0")
+                return latest != current, str(latest)
+        return False, ""
+
     # ------------------------------------------------------------------
     # Internal helpers
     # ------------------------------------------------------------------

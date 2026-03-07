@@ -38,6 +38,7 @@ from .plugin import (
     handle_plugin_install,
     handle_plugin_list,
     handle_plugin_remove,
+    handle_plugin_search,
     register_plugin_parser,
 )
 from .federation import handle_federation_ping, handle_federation_status, handle_federation_connect, handle_federation_disconnect, register_federation_parser
@@ -82,9 +83,15 @@ def handle_status(args):
         print_info("Hint: Run `python3 bin/bos_daemon/main.py` in another terminal.")
 
 
-def handle_health(args):
-    """Offline health check — verifies CLI dependencies and config (no daemon required)."""
+def handle_health(args):  # noqa: C901
+    """Offline health check — verifies CLI dependencies and config (no daemon required).
+
+    With ``--verbose``: also shows daemon vitals, EU balance, active worker
+    count, SLO latency summary, and alerting status.
+    """
     import importlib
+    import urllib.request
+
     issues = []
 
     required_modules = ["yaml", "rich", "httpx"]
@@ -104,7 +111,6 @@ def handle_health(args):
     # Check daemon URL reachability (non-fatal)
     daemon_url = os.environ.get("BOS_DAEMON_URL", "http://127.0.0.1:7420")
     try:
-        import urllib.request
         with urllib.request.urlopen(f"{daemon_url}/health", timeout=1.0):
             daemon_ok = True
     except Exception:
@@ -121,6 +127,56 @@ def handle_health(args):
         console.print(f"[info]Daemon reachable:[/] {'[green]YES[/]' if daemon_ok else '[yellow]NO (offline mode)[/]'}")
         console.print(f"[info]BOS_ROOT:[/] {bos_root}")
         console.print(f"[info]CLI version:[/] {__version__}")
+
+    # ------------------------------------------------------------------
+    # --verbose: extended daemon vitals + SLO + alerts
+    # ------------------------------------------------------------------
+    verbose = getattr(args, "verbose", False)
+    if not verbose:
+        return
+
+    console.rule("[bold cyan]Verbose Health Details")
+
+    # Daemon vitals via /status endpoint
+    if daemon_ok:
+        try:
+            status_data: dict = make_request("/status")
+            mk = status_data.get("microkernel", {})
+            eu_balance: float = mk.get("eu_balance", 0.0)
+            workers_active: int = int(mk.get("workers_active", 0))
+            uptime_s: float = mk.get("uptime_seconds", 0.0)
+            console.print(f"[info]Uptime:[/]          {uptime_s:.1f}s")
+            console.print(f"[info]EU balance:[/]      {eu_balance:.4f} EU")
+            console.print(f"[info]Active workers:[/]  {workers_active}")
+        except Exception as exc:  # noqa: BLE001
+            print_warning(f"Could not fetch daemon vitals: {exc}")
+    else:
+        print_warning("Daemon offline — skipping vitals, EU balance, and worker count")
+
+    # SLO dashboard summary (in-process singleton)
+    try:
+        import sys as _sys
+        _bos_root = os.environ.get("BOS_ROOT", os.getcwd())
+        if _bos_root not in _sys.path:
+            _sys.path.insert(0, _bos_root)
+        from organs.D_Monitoring.slo_dashboard import get_slo_dashboard  # type: ignore[import]
+        dashboard = get_slo_dashboard()
+        summary = dashboard.summary()
+        if summary:
+            console.print("\n[bold]SLO Latency Summary:[/]")
+            console.print(dashboard.render_panel())
+        else:
+            console.print("[info]SLO:[/] no latency data recorded yet")
+    except Exception as exc:  # noqa: BLE001
+        console.print(f"[info]SLO:[/] unavailable ({exc})")
+
+    # Alert status via alerting module
+    try:
+        from organs.D_Monitoring.alerting import AlertManager  # type: ignore[import]
+        console.print("[info]Alert system:[/] module loaded ✓")
+        _ = AlertManager  # confirms importability
+    except Exception as exc:  # noqa: BLE001
+        console.print(f"[info]Alert system:[/] unavailable ({exc})")
 
 # =============================================================================
 # A1 / A2 helpers — Role Browser & Capability Guidance
@@ -1323,8 +1379,18 @@ def main():
     # status
     subparsers.add_parser("status", help="Get holistic B-OS health status")
 
-    # health (offline)
-    subparsers.add_parser("health", help="Offline health check — verify CLI deps and config (no daemon required)")
+    # health (offline + optional verbose daemon vitals)
+    health_parser = subparsers.add_parser(
+        "health",
+        help="Offline health check — verify CLI deps and config (no daemon required)",
+    )
+    health_parser.add_argument(
+        "--verbose",
+        "-v",
+        action="store_true",
+        default=False,
+        help="Show extended info: EU balance, active workers, SLO latency, alert status",
+    )
 
     # possess
     possess_parser = subparsers.add_parser("possess", help="Possess a role by loading a soul file")
@@ -1469,6 +1535,8 @@ def main():
             handle_plugin_remove(args)
         elif args.plugin_cmd == "info":
             handle_plugin_info(args)
+        elif args.plugin_cmd == "search":
+            handle_plugin_search(args)
     elif args.command == "roles":
         if args.roles_cmd == "list":
             handle_roles_list(args)

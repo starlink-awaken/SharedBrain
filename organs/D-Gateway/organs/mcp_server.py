@@ -87,10 +87,10 @@ except ImportError:
     synapse_ping_handler = None  # type: ignore[assignment]
 
 # Module-level SynapseLink instance (lazy-created on first use)
-_synapse_link: "SynapseLink | None" = None
+_synapse_link: SynapseLink | None = None
 
 
-def _get_synapse_link() -> "SynapseLink | None":
+def _get_synapse_link() -> SynapseLink | None:
     """Return (or lazily create) the module-level SynapseLink instance."""
     global _synapse_link  # noqa: PLW0603
     if _synapse_link is not None:

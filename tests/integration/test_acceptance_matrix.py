@@ -31,8 +31,6 @@ inject_base_membrane_stub()
 # ---------------------------------------------------------------------------
 import json
 import subprocess
-import tempfile
-import time
 import urllib.request
 
 import pytest
@@ -54,8 +52,7 @@ from organs.D_Execution.organs.intent_classifier import (
 )
 from organs.D_Execution.organs.result_aggregator import ResultAggregator
 from organs.D_Gateway.organs.holo_memory_injector import HoloMemoryInjector
-from organs.D_Gateway.organs.knowledge_injector import KnowledgeInjector
-from organs.D_Gateway.organs.mcp_server import MCPClient, MCPServerManager
+from organs.D_Gateway.organs.mcp_server import MCPServerManager
 
 # ===========================================================================
 # AC1 — Role browser: scan roles/ and return at least 1 role

@@ -110,6 +110,66 @@ def handle_plugin_remove(args) -> None:  # noqa: ANN001
     print_success(f"Plugin {name!r} removed.")
 
 
+def handle_plugin_search(args) -> None:  # noqa: ANN001
+    """Search the plugin registry: ``bos plugin search <query> [--tag TAG]``."""
+    from pathlib import Path
+
+    import yaml
+
+    registry_path = Path(__file__).resolve().parents[2] / "config" / "plugin_registry.yaml"
+    if not registry_path.is_file():
+        print_error(f"Plugin registry not found at {registry_path}")
+        sys.exit(1)
+
+    with registry_path.open() as fh:
+        raw: dict = yaml.safe_load(fh) or {}
+
+    plugins: list[dict] = raw.get("plugins", [])
+
+    query: str = getattr(args, "query", "").lower().strip()
+    tag_filter: str = getattr(args, "tag", None)
+    if tag_filter:
+        tag_filter = tag_filter.lower().strip()
+
+    results: list[dict] = []
+    for entry in plugins:
+        # Tag filter (applied first, before query matching)
+        if tag_filter:
+            entry_tags = [t.lower() for t in entry.get("tags", [])]
+            if tag_filter not in entry_tags:
+                continue
+
+        # Query match: name, description, or tags
+        if query:
+            name_match = query in entry.get("name", "").lower()
+            desc_match = query in entry.get("description", "").lower()
+            tag_match = any(query in t.lower() for t in entry.get("tags", []))
+            if not (name_match or desc_match or tag_match):
+                continue
+
+        results.append(entry)
+
+    if not results:
+        print_info("No plugins found matching your query.")
+        return
+
+    table = create_table(
+        f"Plugin Registry — {len(results)} result(s)",
+        ["Name", "Version", "Description", "Capabilities", "EU/call"],
+    )
+    for entry in results:
+        caps = ", ".join(entry.get("capabilities", []))
+        table.add_row(
+            entry.get("name", ""),
+            entry.get("version", ""),
+            entry.get("description", ""),
+            caps,
+            str(entry.get("eu_cost_per_call", "")),
+        )
+
+    console.print(table)
+
+
 def handle_plugin_info(args) -> None:  # noqa: ANN001
     """Show plugin details: ``bos plugin info <name>``."""
     from nucleus.interfaces.plugin_loader import PluginLoader
@@ -173,3 +233,20 @@ def register_plugin_parser(subparsers) -> None:  # noqa: ANN001
         help="Show detailed info for an installed plugin",
     )
     info_p.add_argument("name", help="Plugin name (kebab-case)")
+
+    # search
+    search_p = plugin_subparsers.add_parser(
+        "search",
+        help="Search the plugin registry by name, description, or tag",
+    )
+    search_p.add_argument(
+        "query",
+        nargs="?",
+        default="",
+        help="Search query (matches name, description, or tags)",
+    )
+    search_p.add_argument(
+        "--tag",
+        default=None,
+        help="Filter results to plugins with this tag",
+    )

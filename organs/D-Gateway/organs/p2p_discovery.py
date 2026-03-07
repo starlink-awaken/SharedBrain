@@ -199,3 +199,43 @@ class P2PDiscovery:
                 del self.discovered_nodes[node_id]
 
         return active
+
+
+# ---------------------------------------------------------------------------
+# P2PDiscovery → SynapseLink bridge (M3)
+# ---------------------------------------------------------------------------
+
+def bridge_discovery_to_synapse(discovery: "P2PDiscovery", synapse: "Any") -> None:
+    """Register a callback so UDP-discovered nodes are auto-added to SynapseLink.
+
+    Patches ``discovery._handle_new_node`` to also call
+    ``synapse.add_node()`` for each newly discovered peer.
+
+    Args:
+        discovery: A running :class:`P2PDiscovery` instance.
+        synapse:   A :class:`~organs.synapse_link.SynapseLink` instance whose
+                   ``add_node()`` method will be called for each new peer.
+    """
+    _original_handle = discovery._handle_new_node
+
+    async def _bridged_handle(node_id: str, ip: str, port: int) -> None:
+        await _original_handle(node_id, ip, port)
+        # Import here to avoid circular imports at module load time
+        try:
+            from .synapse_link import NodeStatus, RemoteNode
+            node = synapse.get_node(node_id)
+            if node is None:
+                node = RemoteNode(
+                    node_id=node_id,
+                    host=ip,
+                    port=port,
+                    public_key="",
+                    display_name="",
+                    status=NodeStatus.UNKNOWN,
+                )
+                synapse.add_node(node)
+                logger.info("bridge_discovery_to_synapse: registered %s (%s:%d)", node_id, ip, port)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("bridge_discovery_to_synapse: could not add node %s: %s", node_id, exc)
+
+    discovery._handle_new_node = _bridged_handle  # type: ignore[method-assign]
