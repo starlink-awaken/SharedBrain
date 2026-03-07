@@ -80,7 +80,7 @@ DEFAULT_AUTHORITY = (
 )
 
 # Directories/patterns to always skip
-SKIP_DIRS = {"__pycache__", ".git", ".runtime", "migrations"}
+SKIP_DIRS = {"__pycache__", ".git", ".runtime", "migrations", ".agent"}
 SKIP_FILES = {"AGENTS.md"}
 
 # Formal summary marker patterns
