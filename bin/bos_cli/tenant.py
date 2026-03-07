@@ -33,7 +33,13 @@ if str(_project_root) not in sys.path:
 # Optional rich console (graceful fallback)
 # ---------------------------------------------------------------------------
 try:
-    from .ui import console, create_table, print_error, print_info, print_success  # type: ignore[import]
+    from .ui import (  # type: ignore[import]
+        console,
+        create_table,
+        print_error,
+        print_info,
+        print_success,
+    )
 
     _RICH = True
 except ImportError:
@@ -59,7 +65,6 @@ except ImportError:
 # TenantManager import
 # ---------------------------------------------------------------------------
 from nucleus.interfaces.tenant import (  # noqa: E402
-    QuotaExceededError,
     TenantManager,
 )
 

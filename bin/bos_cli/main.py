@@ -1485,6 +1485,9 @@ def main():
     # roles — agent role registry
     register_roles_parser(subparsers)
 
+    # tenant — enterprise EU multi-tenant quota management
+    register_tenant_parser(subparsers)
+
     args = parser.parse_args()
 
     if args.command == "status":
@@ -1550,6 +1553,17 @@ def main():
             handle_roles_list(args)
         elif args.roles_cmd == "info":
             handle_roles_info(args)
+    elif args.command == "tenant":
+        if args.tenant_cmd == "list":
+            handle_tenant_list(args)
+        elif args.tenant_cmd == "create":
+            handle_tenant_create(args)
+        elif args.tenant_cmd == "info":
+            handle_tenant_info(args)
+        elif args.tenant_cmd == "reset":
+            handle_tenant_reset(args)
+        elif args.tenant_cmd == "set-quota":
+            handle_tenant_set_quota(args)
 
 if __name__ == "__main__":
     try:
