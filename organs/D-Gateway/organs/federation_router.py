@@ -572,7 +572,7 @@ class FederationRouter:
 
                 captured_req = req  # capture for closure
 
-                def _do_post(r: urllib.request.Request = captured_req) -> dict:  # noqa: B008
+                def _do_post(r: Any = captured_req) -> dict:  # noqa: B008
                     with urllib.request.urlopen(r, timeout=5) as resp:
                         return json.loads(resp.read().decode())
 
