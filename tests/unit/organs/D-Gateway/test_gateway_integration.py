@@ -1,3 +1,22 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Gateway Integration ≡ Test
+# 内涵 ≝ {Test, Gateway, Integration}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestGatewayIntegration)}
+# 功能 ⊢ {Test_Gateway, Gateway_Integration, Integration_Init}
+# =============================================================================
+
 """
 End-to-end integration tests for M9-Gateway (Wave 9).
 
@@ -6,7 +25,6 @@ Covers:
   * Fix 4  — 3 retry-with-backoff tests
   * Fix 5  — 3 reliability tests (circuit breaker + timeout propagation)
 """
-from __future__ import annotations
 
 import asyncio
 import os
@@ -40,7 +58,6 @@ from organs.D_Gateway.organs.ws_server import (
 # Shared helpers
 # ---------------------------------------------------------------------------
 
-
 def _make_oauth2(
     valid_user: AuthenticatedUser | None = None,
     raise_error: bool = False,
@@ -56,13 +73,11 @@ def _make_oauth2(
     srv.list_clients.return_value = []
     return srv
 
-
 def _make_rl(allowed: bool = True) -> MagicMock:
     rl = MagicMock(spec=RateLimiter)
     rl.is_allowed.return_value = allowed
     rl._buckets = {}
     return rl
-
 
 def _make_gateway(oauth2=None, rate_limiter=None, **kw) -> APIGateway:
     return APIGateway(
@@ -71,16 +86,13 @@ def _make_gateway(oauth2=None, rate_limiter=None, **kw) -> APIGateway:
         cors_origins=kw.get("cors_origins", ["*"]),
     )
 
-
 def _rl_config() -> RateLimitConfig:
     """Return a RateLimitConfig with a per-minute limit."""
     return RateLimitConfig(requests_per_minute=100, burst=10)
 
-
 # ---------------------------------------------------------------------------
 # Fix 3 — 10 End-to-End Integration Tests
 # ---------------------------------------------------------------------------
-
 
 class TestFullRequestFlow:
     """
@@ -116,7 +128,6 @@ class TestFullRequestFlow:
         finally:
             await client.close()
 
-
 class TestOAuth2TokenChain:
     """Integration-2: OAuth2 token → API call → response chain."""
 
@@ -150,7 +161,6 @@ class TestOAuth2TokenChain:
         finally:
             await client.close()
 
-
 class TestRateLimitExceededChain:
     """Integration-3: Rate limit exceeded → 429 response chain."""
 
@@ -181,7 +191,6 @@ class TestRateLimitExceededChain:
             assert body.get("code") == "rate_limit_exceeded" or body.get("error_code") == "RATE_LIMIT_EXCEEDED"
         finally:
             await client.close()
-
 
 class TestFederationRouterFailover:
     """Integration-4: Federation router failover — primary down → fallback."""
@@ -222,7 +231,6 @@ class TestFederationRouterFailover:
         # n2 has a closed circuit — should allow execution
         assert router._breakers["n2"].can_execute() is True
 
-
 class TestHealthCheckKeys:
     """Integration-5: health_check() returns all expected top-level keys."""
 
@@ -248,7 +256,6 @@ class TestHealthCheckKeys:
         result = gw.health_check()
         assert "oauth2_server" in result["components"]
         assert "rate_limiter" in result["components"]
-
 
 class TestMetricsIncrementLifecycle:
     """Integration-6: metrics increment correctly across full request lifecycle."""
@@ -328,7 +335,6 @@ class TestMetricsIncrementLifecycle:
         assert gw._percentile(95) > 0.0
         assert gw._percentile(50) > 0.0
 
-
 class TestClusterKeyMissing:
     """Integration-7: Missing BOS_CLUSTER_KEY raises ValueError at startup."""
 
@@ -337,7 +343,6 @@ class TestClusterKeyMissing:
         from organs.D_Gateway.organs.api_gateway import _get_cluster_key
         with pytest.raises(ValueError, match="BOS_CLUSTER_KEY"):
             _get_cluster_key()
-
 
 class TestSanitizePathParam:
     """Integration-8: sanitize_path_param blocks injection characters."""
@@ -360,7 +365,6 @@ class TestSanitizePathParam:
     def test_shell_metachar_blocked(self):
         with pytest.raises(ValueError):
             _sanitize_path_param("$(rm -rf /)")
-
 
 class TestStandardizedErrorFormat:
     """Integration-9: All error paths return standardized error envelope."""
@@ -438,7 +442,6 @@ class TestStandardizedErrorFormat:
         finally:
             await client.close()
 
-
 class TestWebSocketLifecycle:
     """Integration-10: WebSocket connection lifecycle (connect → message → disconnect)."""
 
@@ -474,11 +477,9 @@ class TestWebSocketLifecycle:
         stats = server.get_stats()
         assert stats["total_connections"] >= 1
 
-
 # ---------------------------------------------------------------------------
 # Fix 4 — 4 Retry Logic Tests
 # ---------------------------------------------------------------------------
-
 
 class TestRetryWithBackoff:
     """Tests for the _retry_with_backoff() helper in cross_node_router."""
@@ -552,11 +553,9 @@ class TestRetryWithBackoff:
         assert abs(delays[0] - 0.1) < 1e-9   # attempt 0: 0.1 * 2^0
         assert abs(delays[1] - 0.2) < 1e-9   # attempt 1: 0.1 * 2^1
 
-
 # ---------------------------------------------------------------------------
 # Fix 5 — 3 Reliability Tests (circuit breaker + timeout propagation)
 # ---------------------------------------------------------------------------
-
 
 class TestCircuitBreakerReliability:
     """Circuit breaker opens after N failures and closes after recovery timeout."""
@@ -608,7 +607,6 @@ class TestCircuitBreakerReliability:
         assert cb.failure_count == 0
         assert cb.open_until == 0.0
         assert cb.can_execute() is True
-
 
 class TestRequestTimeoutPropagation:
     """Request timeout errors are surfaced cleanly through the routing layer."""

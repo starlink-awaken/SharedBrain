@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 测试修复清单
 
 ## 需要修复的问题

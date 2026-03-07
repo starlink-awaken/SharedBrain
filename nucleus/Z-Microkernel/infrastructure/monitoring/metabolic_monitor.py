@@ -15,6 +15,15 @@ Tags:
 - scaling
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Metabolic Monitor ≡ Monitor
+# 内涵 ≝ {Metabolic, Monitor}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, MetabolicMonitor)}
+# 功能 ⊢ {Metabolic_Monitor, Init_Metabolic, Validate_Monitor}
+# =============================================================================
+
 
 # 📈 MetabolicMonitor - The metabolic monitoring system
 # Purpose: Monitor resource consumption and metabolic rates in the microkernel

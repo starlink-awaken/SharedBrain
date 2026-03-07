@@ -30,6 +30,7 @@ Tags:
 - strategy
 - symphony
 - scoring
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
 

@@ -9,8 +9,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for http_rpc_relay.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Http Rpc Relay ≡ Module
+# 内涵 ≝ {Http, Rpc, Relay}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, HttpRpcRelay)}
+# 功能 ⊢ {Http_Rpc, Rpc_Relay, Relay_Init}
+# =============================================================================
+
 
 # http_rpc_relay.py
 import logging

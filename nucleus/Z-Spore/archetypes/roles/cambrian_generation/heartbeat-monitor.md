@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for heartbeat-monitor.md'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # 💓 HeartbeatMonitor: The Pulse of the Living System

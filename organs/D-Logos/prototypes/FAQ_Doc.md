@@ -9,6 +9,7 @@ Tags:
 - faq
 - help
 - prototype
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # FAQ_Doc - 常见问题文档原型

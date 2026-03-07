@@ -15,6 +15,7 @@ Constraint: "[!!] AUTO_ADDED_METADATA"
 Summary: 'Auto-added metadata for organs/D-Immunity/organs/permission_checker.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Immunity/AGENTS.md
 ---
 """
 

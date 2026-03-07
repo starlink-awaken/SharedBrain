@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # 实施计划 (Implementation Plan): 存储统一抽象与分布式架构演进
 
 ## Phase 1: 长期架构推演与核心抽象层设计 (Architecture & DAL Abstraction)

@@ -17,6 +17,15 @@ Tags:
 - synapse
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Archetype Extractor ≡ Module
+# 内涵 ≝ {Archetype, Extractor}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, ArchetypeExtractor)}
+# 功能 ⊢ {Archetype_Extractor, Init_Archetype, Validate_Extractor}
+# =============================================================================
+
 
 import json
 import logging

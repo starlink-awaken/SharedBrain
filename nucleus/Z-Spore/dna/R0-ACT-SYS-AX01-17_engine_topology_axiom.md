@@ -9,6 +9,7 @@ Summary: '核心引擎拓扑公理 - 定义系统运行所需的最小引擎组�
 Tags:
 - axiom
 - principle
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # 🧬 17-核心引擎拓扑公理 (Core Engine Topology Axiom)

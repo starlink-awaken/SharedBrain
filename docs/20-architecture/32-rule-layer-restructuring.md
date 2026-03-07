@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for Rule_Layer_Restructuring.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # Rule Layer Restructuring & Distillation

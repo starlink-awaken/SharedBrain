@@ -26,6 +26,7 @@ Tags:
 - cache
 - coordination
 - event-stream
+Authority: organs/D-Immunity/AGENTS.md
 ---
 """
 

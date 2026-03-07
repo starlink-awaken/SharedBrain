@@ -7,8 +7,18 @@ Owner: '@Copilot'
 Layer: Z-Microkernel
 Summary: Extra reliability tests for SynapseRegistry — concurrency, heartbeat,
          quarantine lifecycle, capability lookup, persistence, and duplicate registration
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Synapse Registry Extra ≡ Test
+# 内涵 ≝ {Test, Synapse, Registry, Extra}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestSynapseRegistryExtra)}
+# 功能 ⊢ {Test_Synapse, Synapse_Registry, Registry_Init}
+# =============================================================================
+
 from __future__ import annotations
 
 import sqlite3

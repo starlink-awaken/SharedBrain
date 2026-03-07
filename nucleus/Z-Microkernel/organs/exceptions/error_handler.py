@@ -9,8 +9,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for error_handler.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Error Handler ≡ Handler
+# 内涵 ≝ {Error, Handler}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, ErrorHandler)}
+# 功能 ⊢ {Error_Handler, Init_Error, Validate_Handler}
+# =============================================================================
+
 
 """错误处理器核心实现"""
 

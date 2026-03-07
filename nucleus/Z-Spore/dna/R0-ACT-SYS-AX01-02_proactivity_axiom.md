@@ -9,6 +9,7 @@ Summary: '主动性公理 - 系统完成任务后必须主动建议后续演化�
 Tags:
 - axiom
 - principle
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # 🧭 主动性公理 (The Proactivity Axiom)

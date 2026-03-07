@@ -22,8 +22,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for knowledge_extractor.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Knowledge Extractor ≡ Module
+# 内涵 ≝ {Knowledge, Extractor}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, KnowledgeExtractor)}
+# 功能 ⊢ {Knowledge_Extractor, Init_Knowledge, Validate_Extractor}
+# =============================================================================
+
 
 """
 Type: Organ

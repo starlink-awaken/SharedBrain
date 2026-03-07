@@ -4,6 +4,7 @@ Status: ACTIVE
 Version: 2.0.0
 Owner: '@Sisyphus'
 Layer: L4
+Authority: docs/AGENTS.md
 ---
 
 # 进行中的项目

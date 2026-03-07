@@ -9,6 +9,15 @@ Version: 1.0.0
 Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Storage ≡ Module
+# 内涵 ≝ {Storage}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Storage)}
+# 功能 ⊢ {Init_Storage, Execute_Storage, Validate_Storage}
+# =============================================================================
+
 from abc import ABC, abstractmethod
 from typing import Any
 

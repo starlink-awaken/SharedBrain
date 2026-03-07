@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Rule Validator ≡ Test
+# 内涵 ≝ {Test, Rule, Validator}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestRuleValidator)}
+# 功能 ⊢ {Test_Rule, Rule_Validator, Validator_Init}
+# =============================================================================
+
+"""
 单元测试：RuleValidator
 
 针对 bin/devtools/rule_validator.py 中的 RuleValidator 类进行单元测试。

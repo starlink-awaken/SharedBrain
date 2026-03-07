@@ -1,4 +1,23 @@
+from __future__ import annotations
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Pre Commit Hook ≡ Module
+# 内涵 ≝ {Pre, Commit, Hook}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, PreCommitHook)}
+# 功能 ⊢ {Pre_Commit, Commit_Hook, Hook_Init}
+# =============================================================================
+
 """
 ---
 Type: Hook
@@ -21,15 +40,12 @@ Usage:
     Bypass with: git commit --no-verify
 """
 
-from __future__ import annotations
-
 import subprocess
 import sys
 from pathlib import Path
 
 from organs.D_Immunity.organs import AuditLedger
 from organs.D_Immunity.organs.static import ArchitectureValidator
-
 
 def get_staged_files() -> list[Path]:
     """Get list of staged Python files.
@@ -54,7 +70,6 @@ def get_staged_files() -> list[Path]:
 
     except subprocess.CalledProcessError:
         return []
-
 
 def main():
     """Main entry point."""
@@ -154,7 +169,6 @@ def main():
 
     print("\n✅ Commit allowed.")
     sys.exit(0)
-
 
 if __name__ == "__main__":
     try:

@@ -16,8 +16,18 @@ Constraint: "[!!] AUTO_ADDED_METADATA"
 Summary: 'Auto-added metadata for organs/D-Memory/organs/vector_memory_gateway.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Vector Memory Gateway ≡ Module
+# 内涵 ≝ {Vector, Memory, Gateway}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, VectorMemoryGateway)}
+# 功能 ⊢ {Vector_Memory, Memory_Gateway, Gateway_Init}
+# =============================================================================
+
 
 """
 D-Memory: Holographic Vector Memory Gateway

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 架构整合执行报告
 
 **执行时间**: 2026-03-06T20:51:02.170026

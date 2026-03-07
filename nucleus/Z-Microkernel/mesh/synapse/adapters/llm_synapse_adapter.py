@@ -11,6 +11,15 @@ Summary: 'Adapter wrapping StandardAdapter (LLM) as ISynapseWorker for unified S
 Tags: ["llm", "synapse", "adapter", "bridge"]
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Llm Synapse Adapter ≡ Module
+# 内涵 ≝ {Llm, Synapse, Adapter}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, LlmSynapseAdapter)}
+# 功能 ⊢ {Llm_Synapse, Synapse_Adapter, Adapter_Init}
+# =============================================================================
+
 # 🔌 LLM Synapse Adapter — bridges LLM capability into the Synapse bus
 
 from __future__ import annotations

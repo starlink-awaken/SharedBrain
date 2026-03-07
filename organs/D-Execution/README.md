@@ -9,6 +9,7 @@ Summary: '执行器官 - 负责任务编排、智能体生命周期和工具调�
 Tags:
 - execution
 - orchestration
+Authority: organs/D-Execution/AGENTS.md
 ---
 
 # D-Execution - 执行域

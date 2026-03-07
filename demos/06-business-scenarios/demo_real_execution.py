@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Demo Real Execution ≡ Module
+# 内涵 ≝ {Demo, Real, Execution}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, DemoRealExecution)}
+# 功能 ⊢ {Demo_Real, Real_Execution, Execution_Init}
+# =============================================================================
+
 import asyncio
 import os
 import sys

@@ -1,4 +1,23 @@
+from __future__ import annotations
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Migration Assistant ≡ Module
+# 内涵 ≝ {Migration, Assistant}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, MigrationAssistant)}
+# 功能 ⊢ {Migration_Assistant, Init_Migration, Validate_Assistant}
+# =============================================================================
+
 """
 ---
 Type: Tool
@@ -18,8 +37,6 @@ Usage:
     python3 bin/devtools/governance/migration_assistant.py --fix-all --dry-run
 """
 
-from __future__ import annotations
-
 import argparse
 import logging
 import shutil
@@ -29,7 +46,6 @@ from pathlib import Path
 from organs.D_Immunity.organs.static import ArchitectureValidator
 
 _log = logging.getLogger(__name__)
-
 
 class MigrationAssistant:
     """Automated migration assistant for fixing architecture violations."""
@@ -201,7 +217,6 @@ class MigrationAssistant:
 
         return stats
 
-
 def main():
     """Main entry point."""
     parser = argparse.ArgumentParser(description="Migration assistant for architecture fixes")
@@ -257,7 +272,6 @@ def main():
         return
 
     parser.print_help()
-
 
 if __name__ == "__main__":
     main()

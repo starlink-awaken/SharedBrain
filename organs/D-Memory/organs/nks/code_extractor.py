@@ -24,8 +24,18 @@ Tags:
 - nks
 - extractor
 - python-code
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Code Extractor ≡ Module
+# 内涵 ≝ {Code, Extractor}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, CodeExtractor)}
+# 功能 ⊢ {Code_Extractor, Init_Code, Validate_Extractor}
+# =============================================================================
+
 _log = logging.getLogger(__name__)
 # Inject nucleus paths
 _log = logging.getLogger(__name__)

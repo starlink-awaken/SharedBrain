@@ -24,8 +24,18 @@ Tags:
 - nks
 - extractor
 - markdown
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Doc Extractor ≡ Module
+# 内涵 ≝ {Doc, Extractor}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, DocExtractor)}
+# 功能 ⊢ {Doc_Extractor, Init_Doc, Validate_Extractor}
+# =============================================================================
+
 _log = logging.getLogger(__name__)
 # Inject nucleus paths
 _log = logging.getLogger(__name__)

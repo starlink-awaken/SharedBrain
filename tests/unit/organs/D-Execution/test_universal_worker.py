@@ -1,3 +1,22 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Universal Worker ≡ Test
+# 内涵 ≝ {Test, Universal, Worker}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestUniversalWorker)}
+# 功能 ⊢ {Test_Universal, Universal_Worker, Worker_Init}
+# =============================================================================
+
 """
 ---
 Type: Test
@@ -27,8 +46,6 @@ Tests cover:
   - mcp_bridge still works (regression)
 """
 
-from __future__ import annotations
-
 import sys
 import time
 import types
@@ -39,7 +56,6 @@ import pytest
 # ---------------------------------------------------------------------------
 # Minimal stubs so we can import universal_worker without the full B-OS stack
 # ---------------------------------------------------------------------------
-
 
 def _make_agent_daemon_stub():
     """Return a lightweight AgentDaemonBase stub."""
@@ -62,7 +78,6 @@ def _make_agent_daemon_stub():
             self.running = False
 
     return AgentDaemonBase
-
 
 # Inject stubs before importing the module under test
 # Inject stubs *only* for the duration of the module import, then restore.
@@ -105,7 +120,6 @@ else:
 if _yaml_stub_injected:
     sys.modules.pop("yaml", None)
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -121,11 +135,9 @@ def _make_worker(handler_type: str = "mcp_bridge") -> UniversalWorker:
     }
     return UniversalWorker(config)
 
-
 # ---------------------------------------------------------------------------
 # mcp_bridge handler (regression)
 # ---------------------------------------------------------------------------
-
 
 class TestMcpBridgeHandler:
     def test_returns_forwarded_status(self):
@@ -141,11 +153,9 @@ class TestMcpBridgeHandler:
         result = worker.process_task({})
         assert result["status"] == "FORWARDED"
 
-
 # ---------------------------------------------------------------------------
 # direct_exec handler
 # ---------------------------------------------------------------------------
-
 
 class TestDirectExecHandler:
     def test_successful_command(self):
@@ -187,11 +197,9 @@ class TestDirectExecHandler:
         result = worker.process_task({"command": "echo error_msg >&2; exit 1"})
         assert "error_msg" in result["stderr"]
 
-
 # ---------------------------------------------------------------------------
 # subprocess handler
 # ---------------------------------------------------------------------------
-
 
 class TestSubprocessHandler:
     def test_successful_args(self):
@@ -226,11 +234,9 @@ class TestSubprocessHandler:
         result = worker.process_task({"args": ["true"]})
         assert result["status"] == "SUCCESS"
 
-
 # ---------------------------------------------------------------------------
 # python handler
 # ---------------------------------------------------------------------------
-
 
 class TestPythonHandler:
     def test_successful_code(self):
@@ -273,11 +279,9 @@ class TestPythonHandler:
         assert result["agent_id"] == "test-worker"
         assert isinstance(result["timestamp"], float)
 
-
 # ---------------------------------------------------------------------------
 # get_health_report
 # ---------------------------------------------------------------------------
-
 
 class TestGetHealthReport:
     def test_idle_state(self):

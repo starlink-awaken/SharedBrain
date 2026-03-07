@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Membrane Validator Core ≡ Test
+# 内涵 ≝ {Test, Membrane, Validator, Core}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestMembraneValidatorCore)}
+# 功能 ⊢ {Test_Membrane, Membrane_Validator, Validator_Init}
+# =============================================================================
+
 """Tests for MembraneValidator — spec loading, operation validation,
 trigger checking, violation recording, and custom handlers (M1-T3).
 """

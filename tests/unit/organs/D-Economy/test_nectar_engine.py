@@ -4,8 +4,18 @@ Type: Tests
 Status: Active
 Layer: L5-Economy
 Summary: Edge-case unit tests for NectarEngine.calculate_reward (five-factor formula).
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Nectar Engine ≡ Test
+# 内涵 ≝ {Test, Nectar, Engine}
+# 外延 ≝ {e | e ∈ D-Economy ∧ implements(e, TestNectarEngine)}
+# 功能 ⊢ {Test_Nectar, Nectar_Engine, Engine_Init}
+# =============================================================================
+
 
 import os
 import sys

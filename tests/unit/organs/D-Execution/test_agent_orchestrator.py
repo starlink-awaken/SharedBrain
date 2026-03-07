@@ -9,6 +9,7 @@ Constraint: "[!!] AUTO_ADDED_METADATA"
 Summary: 'Auto-added metadata for organs/D-Execution/tests/unit/test_agent_orchestrator.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 

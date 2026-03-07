@@ -1,4 +1,22 @@
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Metabolic Model ≡ Test
+# 内涵 ≝ {Test, Metabolic, Model}
+# 外延 ≝ {e | e ∈ D-Economy ∧ implements(e, TestMetabolicModel)}
+# 功能 ⊢ {Test_Metabolic, Metabolic_Model, Model_Init}
+# =============================================================================
+
+"""
 Unit tests for D-Economy metabolic models:
   - metabolic_models.py  : Intent, Experience, UtilityLedger (Pydantic)
   - nectar_engine.py     : NectarEngine five-factor reward formula

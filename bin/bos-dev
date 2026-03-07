@@ -142,6 +142,26 @@ def cmd_contexts(args: argparse.Namespace) -> int:
     return python(compiler, ["--check-all"])
 
 
+def cmd_authority(args: argparse.Namespace) -> int:
+    """Authority chain audit/fix."""
+    enforcer = DEVTOOLS / "governance" / "authority_chain_enforcer.py"
+    if not enforcer.exists():
+        print(f"❌  authority_chain_enforcer.py not found at {enforcer}")
+        return 1
+    action = getattr(args, "action", "audit")
+    extra: list[str] = [action]
+    if getattr(args, "dry_run", False):
+        extra.append("--dry-run")
+    if getattr(args, "path", None):
+        extra += ["--path", str(args.path)]
+    if getattr(args, "format", None):
+        extra += ["--format", args.format]
+    if getattr(args, "domain", None):
+        extra += ["--domain", args.domain]
+    return python(enforcer, extra)
+
+
+
 def cmd_catalog(_args: argparse.Namespace) -> int:
     """Print the path to the devtools catalog (and open it if possible)."""
     if CATALOG.exists():
@@ -182,6 +202,7 @@ Commands at a glance:
   scan      Scan codebase for hardcoded absolute paths
   validate  Validate rules against compiled constraint set
   contexts  Validate/audit AGENTS.md directory context files
+  authority  Authority chain audit / fix / report
   catalog   Show / open docs/50-reference/52-devtools-catalog.md
 
 Examples:
@@ -195,6 +216,12 @@ Examples:
   bin/bos-dev audit
   bin/bos-dev scan -- --path nucleus/
   bin/bos-dev validate
+  bin/bos-dev authority audit
+  bin/bos-dev authority audit --format json
+  bin/bos-dev authority audit --domain organs/D-Execution
+  bin/bos-dev authority fix --dry-run
+  bin/bos-dev authority fix
+  bin/bos-dev authority report
   bin/bos-dev catalog
 """,
     )
@@ -240,6 +267,43 @@ Examples:
     p_validate = subparsers.add_parser("validate", help="Validate rules")
     p_validate.add_argument("extra", nargs="*", help="Extra args forwarded to rule_validator.py")
     p_validate.set_defaults(func=cmd_validate)
+
+    # authority
+    p_authority = subparsers.add_parser(
+        "authority",
+        help="Authority chain audit / fix / report",
+    )
+    p_authority.add_argument(
+        "action",
+        choices=["audit", "fix", "report"],
+        help="Sub-action to perform",
+    )
+    p_authority.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="(fix) Show what would change without modifying files",
+    )
+    p_authority.add_argument(
+        "--path",
+        type=Path,
+        metavar="PATH",
+        default=None,
+        help="(fix) Restrict to a specific file or directory",
+    )
+    p_authority.add_argument(
+        "--format",
+        choices=["text", "json"],
+        default=None,
+        metavar="FMT",
+        help="(audit) Output format: text or json",
+    )
+    p_authority.add_argument(
+        "--domain",
+        metavar="DOMAIN",
+        default=None,
+        help="(audit) Filter results to a specific domain prefix",
+    )
+    p_authority.set_defaults(func=cmd_authority)
 
     # catalog
     p_catalog = subparsers.add_parser("catalog", help="Show devtools catalog")

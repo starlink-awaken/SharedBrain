@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # AGENTS.md — SharedBrain B-OS Agent Architecture
 
 > Authoritative reference for AI coding agents, contributors, and automated tooling

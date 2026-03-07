@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: demos/AGENTS.md
+---
 # 🏢 业务场景 Demo
 
 > **运行时间**: 10-30 分钟

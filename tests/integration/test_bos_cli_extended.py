@@ -1,3 +1,22 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Bos Cli Extended ≡ Test
+# 内涵 ≝ {Test, Bos, Cli, Extended}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestBosCliExtended)}
+# 功能 ⊢ {Test_Bos, Bos_Cli, Cli_Init}
+# =============================================================================
+
 """
 Integration tests for the B-OS CLI (bin/bos_cli/main.py).
 
@@ -9,7 +28,6 @@ Run with:
     python3 -m pytest tests/integration/test_bos_cli_extended.py -v \\
         --timeout=30 --override-ini="addopts="
 """
-from __future__ import annotations
 
 import os
 import subprocess
@@ -35,7 +53,6 @@ class CLITestBase(unittest.TestCase):
         cmd = ["python3", "-m", "bin.bos_cli.main"] + list(args)
         return subprocess.run(cmd, env=self.env, capture_output=True, text=True)
 
-
 # ---------------------------------------------------------------------------
 # --version flag
 # ---------------------------------------------------------------------------
@@ -53,7 +70,6 @@ class TestVersionFlag(CLITestBase):
         result = self.run_cli("--version")
         combined = result.stdout + result.stderr
         self.assertIn("bos-cli", combined)
-
 
 # ---------------------------------------------------------------------------
 # --help
@@ -90,7 +106,6 @@ class TestHelpFlags(CLITestBase):
         self.assertEqual(result.returncode, 0)
         self.assertIn("query", result.stdout)
 
-
 # ---------------------------------------------------------------------------
 # health subcommand (offline — no daemon)
 # ---------------------------------------------------------------------------
@@ -113,7 +128,6 @@ class TestHealthSubcommand(CLITestBase):
         combined = result.stdout + result.stderr
         # Should mention daemon reachability
         self.assertIn("Daemon", combined)
-
 
 # ---------------------------------------------------------------------------
 # possess — input validation
@@ -165,7 +179,6 @@ class TestPossessValidation(CLITestBase):
         finally:
             os.unlink(tmp_path)
 
-
 # ---------------------------------------------------------------------------
 # call — JSON payload validation
 # ---------------------------------------------------------------------------
@@ -187,7 +200,6 @@ class TestCallValidation(CLITestBase):
         result = self.run_cli("call", "bos://economy/ledger/balance")
         self.assertEqual(result.returncode, 1)
 
-
 # ---------------------------------------------------------------------------
 # status — daemon down
 # ---------------------------------------------------------------------------
@@ -201,7 +213,6 @@ class TestStatusDaemonDown(CLITestBase):
         result = self.run_cli("status")
         # Must not produce an unhandled Python traceback
         self.assertNotIn("Traceback (most recent call last)", result.stderr)
-
 
 if __name__ == "__main__":
     unittest.main()

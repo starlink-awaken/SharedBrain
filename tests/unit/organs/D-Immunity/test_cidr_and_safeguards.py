@@ -4,8 +4,18 @@ Type: Tests
 Status: ACTIVE
 Layer: L3-Immunity
 Summary: Tests for ImmunityGuard CIDR ACL, safe-mode persistence, and whitelist loading.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Cidr And Safeguards ≡ Test
+# 内涵 ≝ {Test, Cidr, And, Safeguards}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, TestCidrAndSafeguards)}
+# 功能 ⊢ {Test_Cidr, Cidr_And, And_Init}
+# =============================================================================
+
 import os
 import sqlite3
 import sys

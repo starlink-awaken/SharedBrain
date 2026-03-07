@@ -10,6 +10,7 @@ Tags:
 - intent
 - strategy
 - vision
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-LG01-01_meta_rules.md
 ---
 
 # 📜 集成主权演化战略 (The Sovereign Evolution Manifesto)

@@ -10,8 +10,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for rule_validator.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Rule Validator ≡ Validator
+# 内涵 ≝ {Rule, Validator}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, RuleValidator)}
+# 功能 ⊢ {Rule_Validator, Init_Rule, Validate_Validator}
+# =============================================================================
+
 
 """
 规则验证工具 (Rule Validator Enhanced)

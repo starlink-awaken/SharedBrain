@@ -9,8 +9,18 @@ Constraint: "[!!] AUTO_ADDED_METADATA"
 Summary: 'Auto-added metadata for nucleus/Z-Microkernel/shared/sqlite_utils.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Sqlite Utils ≡ Module
+# 内涵 ≝ {Sqlite, Utils}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, SqliteUtils)}
+# 功能 ⊢ {Sqlite_Utils, Init_Sqlite, Validate_Utils}
+# =============================================================================
+
 
 """
 SQLite utilities - Shared connection creation and management.

@@ -9,6 +9,15 @@ Version: 1.0.0
 Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Llm Provider ≡ Module
+# 内涵 ≝ {Llm, Provider}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, LlmProvider)}
+# 功能 ⊢ {Llm_Provider, Init_Llm, Validate_Provider}
+# =============================================================================
+
 
 from __future__ import annotations
 

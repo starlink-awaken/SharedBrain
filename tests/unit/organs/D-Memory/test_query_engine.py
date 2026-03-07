@@ -10,8 +10,18 @@ Tags:
 - test
 - nks
 - query-engine
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Query Engine ≡ Test
+# 内涵 ≝ {Test, Query, Engine}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestQueryEngine)}
+# 功能 ⊢ {Test_Query, Query_Engine, Engine_Init}
+# =============================================================================
+
 from __future__ import annotations
 
 import os

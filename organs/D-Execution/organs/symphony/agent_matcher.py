@@ -18,8 +18,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for agent_matcher.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Agent Matcher ≡ Agent
+# 内涵 ≝ {Agent, Matcher}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, AgentMatcher)}
+# 功能 ⊢ {Agent_Matcher, Init_Agent, Validate_Matcher}
+# =============================================================================
+
 
 """
 Symphony Protocol Agent 匹配器

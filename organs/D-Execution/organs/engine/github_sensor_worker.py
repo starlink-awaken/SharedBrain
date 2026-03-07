@@ -20,8 +20,18 @@ Version: 1.0.0
 Owner: '@Architect'
 Layer: L3
 Summary: "GitHub Monitor Sensor Worker for Event-driven scenarios"
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Github Sensor Worker ≡ Worker
+# 内涵 ≝ {Github, Sensor, Worker}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, GithubSensorWorker)}
+# 功能 ⊢ {Github_Sensor, Sensor_Worker, Worker_Init}
+# =============================================================================
+
 
 _log = logging.getLogger(__name__)
 BOS_ROOT = os.environ.get("BOS_ROOT")

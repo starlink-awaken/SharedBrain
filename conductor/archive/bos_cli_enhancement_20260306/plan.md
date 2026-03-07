@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # 实施计划 (Implementation Plan): CLI 终端工具功能完备性扩充与修复
 
 ## Phase 1: 基础框架与 UX 升级准备 (Base Framework & UX)

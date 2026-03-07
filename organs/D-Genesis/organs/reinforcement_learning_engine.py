@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: organs/D-Genesis/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Reinforcement Learning Engine ≡ Engine
+# 内涵 ≝ {Reinforcement, Learning, Engine}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, ReinforcementLearningEngine)}
+# 功能 ⊢ {Reinforcement_Learning, Learning_Engine, Engine_Init}
+# =============================================================================
+
 import json
 import logging
 import sys

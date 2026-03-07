@@ -9,6 +9,7 @@ Tags:
 - deployment
 - ops
 - prototype
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # DeploymentDoc - 部署文档原型

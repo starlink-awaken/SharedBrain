@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 20260303-namespace-design.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # SharedBrain B-OS Namespace Design (PEP 420)

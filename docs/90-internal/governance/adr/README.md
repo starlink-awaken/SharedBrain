@@ -3,6 +3,7 @@ Type: Index
 Status: ACTIVE
 Layer: L4
 Summary: Architecture Decision Records — log of significant architectural choices and their rationale.
+Authority: docs/AGENTS.md
 ---
 
 # Architecture Decision Records (ADR)

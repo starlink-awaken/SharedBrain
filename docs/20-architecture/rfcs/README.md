@@ -3,6 +3,7 @@ Type: Architecture
 Status: Active
 Layer: 20
 Summary: Index of Architecture Request-for-Comments (RFC) documents
+Authority: docs/AGENTS.md
 ---
 
 # Architecture RFCs

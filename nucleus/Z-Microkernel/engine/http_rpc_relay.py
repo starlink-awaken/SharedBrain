@@ -1,5 +1,23 @@
 """
 ---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Http Rpc Relay ≡ Module
+# 内涵 ≝ {Http, Rpc, Relay}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, HttpRpcRelay)}
+# 功能 ⊢ {Http_Rpc, Rpc_Relay, Relay_Init}
+# =============================================================================
+
+"""
+---
 Type: Engine
 Status: Active
 Layer: L2

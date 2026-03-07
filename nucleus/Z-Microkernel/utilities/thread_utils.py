@@ -9,8 +9,18 @@ Constraint: "[!!] AUTO_ADDED_METADATA"
 Summary: 'Auto-added metadata for nucleus/Z-Microkernel/shared/thread_utils.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Thread Utils ≡ Module
+# 内涵 ≝ {Thread, Utils}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, ThreadUtils)}
+# 功能 ⊢ {Thread_Utils, Init_Thread, Validate_Utils}
+# =============================================================================
+
 
 """
 Thread safety utilities - Mixins for thread-safe operations.

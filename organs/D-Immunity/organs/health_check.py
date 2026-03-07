@@ -9,8 +9,18 @@ Constraint: "[!!] AUTO_ADDED_METADATA"
 Summary: 'Auto-added metadata for organs/D-Immunity/organs/health_check.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Health Check ≡ Module
+# 内涵 ≝ {Health, Check}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, HealthCheck)}
+# 功能 ⊢ {Health_Check, Init_Health, Validate_Check}
+# =============================================================================
+
 
 import importlib.util
 import logging

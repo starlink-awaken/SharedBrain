@@ -4,6 +4,7 @@ Type: Organ
 Status: Active
 Layer: D-Execution
 Summary: Copy-on-Write workspace sandboxing with input content security scanning and disk quota enforcement
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
 import hashlib

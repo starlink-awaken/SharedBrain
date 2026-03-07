@@ -15,6 +15,15 @@ Tags:
 - holographic
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Uri Router ≡ Router
+# 内涵 ≝ {Uri, Router}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, UriRouter)}
+# 功能 ⊢ {Uri_Router, Init_Uri, Validate_Router}
+# =============================================================================
+
 
 # URIRouter - The URI routing system
 # Purpose: Implement holographic topology routing with performance monitoring

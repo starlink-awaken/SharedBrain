@@ -10,8 +10,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for test_code_quality_scanner.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Code Quality Scanner ≡ Test
+# 内涵 ≝ {Test, Code, Quality, Scanner}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, TestCodeQualityScanner)}
+# 功能 ⊢ {Test_Code, Code_Quality, Quality_Init}
+# =============================================================================
+
 
 """
 Test script for code_quality_scanner.py

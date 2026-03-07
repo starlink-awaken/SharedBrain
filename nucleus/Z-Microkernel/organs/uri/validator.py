@@ -9,8 +9,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for validator.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Validator ≡ Validator
+# 内涵 ≝ {Validator}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Validator)}
+# 功能 ⊢ {Init_Validator, Execute_Validator, Validate_Validator}
+# =============================================================================
+
 
 """URI Schema 验证器"""
 

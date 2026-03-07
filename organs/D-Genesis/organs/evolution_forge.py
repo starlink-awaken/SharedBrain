@@ -25,6 +25,7 @@ Owner: '@Sisyphus'
 Layer: L3
 Constraint: "[!!] SYMPHONY_FEEDBACK_LOOP_ENABLED"
 Summary: 'D-Genesis: Evolution Forge. Implements ROI scoring and Skill Distillation.'
+Authority: organs/D-Genesis/AGENTS.md
 ---
 """
 

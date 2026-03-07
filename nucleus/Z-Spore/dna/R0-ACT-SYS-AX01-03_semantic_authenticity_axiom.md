@@ -9,6 +9,7 @@ Summary: '绝对语义真实公理 - 禁止形式主义和走过场，所有理�
 Tags:
 - axiom
 - principle
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # 👁️ 绝对语义真实公理 (Semantic Authenticity Axiom)

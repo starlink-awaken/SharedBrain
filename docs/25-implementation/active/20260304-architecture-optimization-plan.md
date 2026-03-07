@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 20260304-architecture-optimization-plan.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # SharedBrain 全面深度架构优化方案

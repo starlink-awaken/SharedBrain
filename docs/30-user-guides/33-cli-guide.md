@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # CLI Command Reference
 
 > **Binary**: `./bos` (root) or `python3 -m bin.bos_cli.main`  

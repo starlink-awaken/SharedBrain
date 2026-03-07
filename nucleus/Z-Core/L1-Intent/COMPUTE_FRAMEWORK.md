@@ -10,6 +10,7 @@ Tags:
 - intent
 - strategy
 - vision
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-LG01-01_meta_rules.md
 ---
 
 # 🕸️ B-OS 全域算力框架 (HRAM v2.2)

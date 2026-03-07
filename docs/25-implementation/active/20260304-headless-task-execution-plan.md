@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 20260304-headless-task-execution-plan.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # Plan: Implement Headless Task Execution for Multiple AI Coding Tools

@@ -1,3 +1,22 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Config Loader ≡ Test
+# 内涵 ≝ {Test, Config, Loader}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestConfigLoader)}
+# 功能 ⊢ {Test_Config, Config_Loader, Loader_Init}
+# =============================================================================
+
 """
 Unit tests for ConfigLoader (env-var singleton) in
 nucleus.Z-Microkernel.organs.config.config_loader.
@@ -16,8 +35,6 @@ Coverage targets
 10. Cache invalidation – register_schema() clears stale cached value.
 """
 
-from __future__ import annotations
-
 import os
 from unittest.mock import patch
 
@@ -34,18 +51,15 @@ from nucleus.Z_Microkernel.organs.config.config_loader import (
 # Helpers
 # ---------------------------------------------------------------------------
 
-
 def fresh_loader() -> ConfigLoader:
     """Return a brand-new ConfigLoader (bypassing singleton for isolation)."""
     loader = ConfigLoader.__new__(ConfigLoader)
     ConfigLoader.__init__(loader)
     return loader
 
-
 # ---------------------------------------------------------------------------
 # Test 1 – Singleton pattern
 # ---------------------------------------------------------------------------
-
 
 class TestSingleton:
     def test_same_instance_returned(self) -> None:
@@ -62,11 +76,9 @@ class TestSingleton:
         b = ConfigLoader.get_instance()
         assert a is not b, "_reset() should allow a new singleton to be created"
 
-
 # ---------------------------------------------------------------------------
 # Test 2 – Env-var override
 # ---------------------------------------------------------------------------
-
 
 class TestEnvVarOverride:
     def test_env_var_wins_over_schema_default(self) -> None:
@@ -91,11 +103,9 @@ class TestEnvVarOverride:
             result = loader.get("UNREGISTERED_VAR")
         assert result == "hello"
 
-
 # ---------------------------------------------------------------------------
 # Test 3 – Required field (call-site)
 # ---------------------------------------------------------------------------
-
 
 class TestRequiredField:
     def test_required_kwarg_raises_when_missing(self) -> None:
@@ -126,11 +136,9 @@ class TestRequiredField:
             errors = loader.validate()
         assert any("REQUIRED_SCHEMA_KEY" in e for e in errors)
 
-
 # ---------------------------------------------------------------------------
 # Test 4 – Type casting
 # ---------------------------------------------------------------------------
-
 
 class TestTypeCasting:
     def test_int_cast(self) -> None:
@@ -165,11 +173,9 @@ class TestTypeCasting:
         assert result == 7
         assert isinstance(result, int)
 
-
 # ---------------------------------------------------------------------------
 # Test 5 – Default fallback
 # ---------------------------------------------------------------------------
-
 
 class TestDefaultFallback:
     def test_schema_default_returned_when_env_absent(self) -> None:
@@ -196,11 +202,9 @@ class TestDefaultFallback:
             result = loader.get("NO_SCHEMA_KEY", default="my_default")
         assert result == "my_default"
 
-
 # ---------------------------------------------------------------------------
 # Test 6 – validate()
 # ---------------------------------------------------------------------------
-
 
 class TestValidate:
     def test_validate_empty_loader_returns_no_errors(self) -> None:
@@ -237,11 +241,9 @@ class TestValidate:
             errors = loader.validate()
         assert len(errors) == 3
 
-
 # ---------------------------------------------------------------------------
 # Test 7 – get_all()
 # ---------------------------------------------------------------------------
-
 
 class TestGetAll:
     def test_get_all_returns_registered_keys(self) -> None:
@@ -278,11 +280,9 @@ class TestGetAll:
             snapshot = loader.get_all()
         assert "REQUIRED_ABSENT" not in snapshot
 
-
 # ---------------------------------------------------------------------------
 # Test 8 – Bool cast edge-cases
 # ---------------------------------------------------------------------------
-
 
 class TestBoolCast:
     @pytest.mark.parametrize("raw,expected", [
@@ -303,11 +303,9 @@ class TestBoolCast:
             result = loader.get("BOOL_KEY", cast=bool)
         assert result is expected, f"Expected {expected!r} for raw={raw!r}"
 
-
 # ---------------------------------------------------------------------------
 # Test 9 – Cache invalidation on re-register
 # ---------------------------------------------------------------------------
-
 
 class TestCacheInvalidation:
     def test_register_schema_clears_cached_value(self) -> None:
@@ -330,11 +328,9 @@ class TestCacheInvalidation:
         assert first == "v1"
         assert second == "v2"
 
-
 # ---------------------------------------------------------------------------
 # Test 10 – BOS_CONFIG_SCHEMA bootstrap
 # ---------------------------------------------------------------------------
-
 
 class TestBootstrap:
     def test_bos_config_schema_has_expected_keys(self) -> None:

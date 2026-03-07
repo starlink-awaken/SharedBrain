@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Rotate Logs ≡ Module
+# 内涵 ≝ {Rotate, Logs}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, RotateLogs)}
+# 功能 ⊢ {Rotate_Logs, Init_Rotate, Validate_Logs}
+# =============================================================================
+
+"""
 Log Rotation Script
 
 Rotates log files based on size and age.

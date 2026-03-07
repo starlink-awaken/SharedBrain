@@ -9,8 +9,18 @@ Constraint: "[!!] AUTO_ADDED_METADATA"
 Summary: 'Auto-added metadata for nucleus/Z-Microkernel/shared/logging_utils.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Logging Utils ≡ Module
+# 内涵 ≝ {Logging, Utils}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, LoggingUtils)}
+# 功能 ⊢ {Logging_Utils, Init_Logging, Validate_Utils}
+# =============================================================================
+
 
 """
 Logging utilities - Standardized logger setup.

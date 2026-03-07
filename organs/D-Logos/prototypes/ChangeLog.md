@@ -12,6 +12,7 @@ Tags:
 Owner: '@Prime'
 Constraint: '[!!] GOVERNANCE'
 Summary: 'Changelog prototype template for versioned releases'
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # ChangeLog - 变更日志原型

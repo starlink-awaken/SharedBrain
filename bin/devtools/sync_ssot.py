@@ -10,8 +10,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for sync_ssot.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Sync Ssot ≡ Module
+# 内涵 ≝ {Sync, Ssot}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, SyncSsot)}
+# 功能 ⊢ {Sync_Ssot, Init_Sync, Validate_Ssot}
+# =============================================================================
+
 
 """
 SSOT 单向同步工具

@@ -2,6 +2,7 @@
 Type: Technical-Reserve
 Status: Active
 Layer: 25
+Authority: docs/AGENTS.md
 ---
 
 # 技术储备归档

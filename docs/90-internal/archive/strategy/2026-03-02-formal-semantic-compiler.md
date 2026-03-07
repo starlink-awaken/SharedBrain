@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 20260302-formal-semantic-compiler.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # 📑 形式化语义编译器 (Formal Semantic Compiler) 实现计划

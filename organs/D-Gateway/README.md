@@ -10,6 +10,7 @@ Tags:
 - api
 - federation
 - oauth2
+Authority: organs/D-Gateway/AGENTS.md
 ---
 
 # D-Gateway — API 网关联邦域

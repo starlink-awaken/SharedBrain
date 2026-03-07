@@ -13,6 +13,7 @@ Tags:
 - hygiene
 - protocol
 - standard
+Authority: organs/D-Genesis/AGENTS.md
 ---
 
 # 🧹 SharedBrain System Hygiene Standard (AMP v1.2)

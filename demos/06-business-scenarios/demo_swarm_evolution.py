@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Demo Swarm Evolution ≡ Module
+# 内涵 ≝ {Demo, Swarm, Evolution}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, DemoSwarmEvolution)}
+# 功能 ⊢ {Demo_Swarm, Swarm_Evolution, Evolution_Init}
+# =============================================================================
+
 import asyncio
 import os
 import sys

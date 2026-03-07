@@ -18,8 +18,18 @@ Version: 1.0.0
 Owner: '@Architect'
 Layer: L3
 Summary: "Notifier Worker for Passive/Output scenarios (e.g., Slack, Discord)"
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Notifier Worker ≡ Worker
+# 内涵 ≝ {Notifier, Worker}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, NotifierWorker)}
+# 功能 ⊢ {Notifier_Worker, Init_Notifier, Validate_Worker}
+# =============================================================================
+
 
 _log = logging.getLogger(__name__)
 BOS_ROOT = os.environ.get("BOS_ROOT")

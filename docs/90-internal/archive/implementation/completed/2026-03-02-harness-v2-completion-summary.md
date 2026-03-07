@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Harness V2 并行执行完成总结
 
 **执行日期**: 2026-03-04  

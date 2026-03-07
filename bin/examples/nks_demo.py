@@ -10,8 +10,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for nks_demo.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Nks Demo ≡ Module
+# 内涵 ≝ {Nks, Demo}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, NksDemo)}
+# 功能 ⊢ {Nks_Demo, Init_Nks, Validate_Demo}
+# =============================================================================
+
 
 from __future__ import annotations
 

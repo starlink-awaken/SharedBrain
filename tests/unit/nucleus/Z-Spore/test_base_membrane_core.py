@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Base Membrane Core ≡ Test
+# 内涵 ≝ {Test, Base, Membrane, Core}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestBaseMembraneCore)}
+# 功能 ⊢ {Test_Base, Base_Membrane, Membrane_Init}
+# =============================================================================
+
 """Tests for BaseMembrane — init, EU budget tracking, constraint checking,
 metabolic tax deduction, and URI routing foundations (M1-T3).
 """

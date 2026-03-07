@@ -12,6 +12,7 @@ Tags:
 Owner: '@Prime'
 Constraint: '[!!] GOVERNANCE'
 Summary: 'Architecture Decision Record prototype template'
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # ADR_Doc - 架构决策记录原型

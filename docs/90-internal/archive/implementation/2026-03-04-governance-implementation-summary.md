@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 20260304-o11-governance-implementation-summary.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # O11 架构治理实施总结

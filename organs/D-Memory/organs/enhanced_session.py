@@ -30,6 +30,7 @@ Tags:
 - context
 - checkpoint
 - failover
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
 

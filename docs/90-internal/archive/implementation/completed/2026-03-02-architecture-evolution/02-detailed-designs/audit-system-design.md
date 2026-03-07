@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for audit-system-design.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # 审计机制详细设计

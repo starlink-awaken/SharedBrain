@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Metabolic Lock ≡ Test
+# 内涵 ≝ {Test, Metabolic, Lock}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestMetabolicLock)}
+# 功能 ⊢ {Test_Metabolic, Metabolic_Lock, Lock_Init}
+# =============================================================================
+
 import os
 import sys
 import unittest

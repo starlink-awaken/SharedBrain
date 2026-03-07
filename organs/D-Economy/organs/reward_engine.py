@@ -18,6 +18,7 @@ Summary: |
     2. Call ``RewardEngine.process_experience()`` to record the outcome and
        update reputation.  Neither delegates to the other; callers choose the
        appropriate engine for their use-case.
+Authority: organs/D-Economy/AGENTS.md
 ---
 """
 import logging

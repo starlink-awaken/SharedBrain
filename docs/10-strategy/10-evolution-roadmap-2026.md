@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for Evolution_Roadmap_2026.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # SharedBrain B-OS：战略演进路线图 (2026)

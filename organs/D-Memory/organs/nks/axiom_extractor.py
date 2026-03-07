@@ -25,8 +25,18 @@ Tags:
 - extractor
 - axiom
 - rules
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Axiom Extractor ≡ Module
+# 内涵 ≝ {Axiom, Extractor}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, AxiomExtractor)}
+# 功能 ⊢ {Axiom_Extractor, Init_Axiom, Validate_Extractor}
+# =============================================================================
+
 _log = logging.getLogger(__name__)
 # Inject nucleus paths
 _log = logging.getLogger(__name__)

@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 23-cognitive-injection-pipeline.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # 💉 认知注入与上下文压缩流程 (Cognitive Injection)

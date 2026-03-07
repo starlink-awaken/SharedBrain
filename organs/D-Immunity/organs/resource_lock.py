@@ -21,6 +21,15 @@ Constraint: "[!!] PESSIMISTIC_SEMANTIC_LOCK"
 Summary: '资源锁注册表 (ResourceLockRegistry)：负责管理基于 BOS-URI 的语义锁，确保并发修改的一致性。'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Resource Lock ≡ Module
+# 内涵 ≝ {Resource, Lock}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, ResourceLock)}
+# 功能 ⊢ {Resource_Lock, Init_Resource, Validate_Lock}
+# =============================================================================
+
 
 _log = logging.getLogger(__name__)
 

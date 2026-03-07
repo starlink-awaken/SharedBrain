@@ -16,8 +16,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for interceptor.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Interceptor ≡ Module
+# 内涵 ≝ {Interceptor}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, Interceptor)}
+# 功能 ⊢ {Init_Interceptor, Execute_Interceptor, Validate_Interceptor}
+# =============================================================================
+
 
 """
 L0-Genome 规则拦截器

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Root Files & Documentation Reorganization Plan
 
 ## 1. Root Scripts to Move

@@ -4,8 +4,18 @@ Type: Module
 Status: ACTIVE
 Layer: L4
 Summary: 'Semantic search engine with sentence-transformers and cosine similarity.'
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Semantic Search ≡ Module
+# 内涵 ≝ {Semantic, Search}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, SemanticSearch)}
+# 功能 ⊢ {Semantic_Search, Init_Semantic, Validate_Search}
+# =============================================================================
+
 from __future__ import annotations
 
 import hashlib

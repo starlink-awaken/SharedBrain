@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for design.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # Phase 6: 迁移与优化 - 设计文档

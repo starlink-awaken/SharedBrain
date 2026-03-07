@@ -9,6 +9,7 @@ Summary: 基因组 文档：PH01 01 worldview
 Tags:
 - genome
 - ontology
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # 🌌 世界观 (Worldview)

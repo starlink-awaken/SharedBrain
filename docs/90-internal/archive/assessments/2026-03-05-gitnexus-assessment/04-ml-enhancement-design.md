@@ -4,6 +4,7 @@ Status: DRAFT
 Version: 1.0.0
 Owner: '@Builder'
 Date: 2026-03-05
+Authority: docs/AGENTS.md
 ---
 
 # NKS ML 增强设计方案

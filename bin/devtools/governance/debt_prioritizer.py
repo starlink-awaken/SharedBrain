@@ -10,8 +10,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for debt_prioritizer.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Debt Prioritizer ≡ Module
+# 内涵 ≝ {Debt, Prioritizer}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, DebtPrioritizer)}
+# 功能 ⊢ {Debt_Prioritizer, Init_Debt, Validate_Prioritizer}
+# =============================================================================
+
 
 """
 技术债务优先级评估工具

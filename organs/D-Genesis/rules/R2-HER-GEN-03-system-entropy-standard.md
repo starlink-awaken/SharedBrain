@@ -13,6 +13,7 @@ Tags:
 - hygiene
 - protocol
 - standard
+Authority: organs/D-Genesis/AGENTS.md
 ---
 
 # 🌀 系统熵值与负熵稳态标准 (System Entropy & Negentropy Standard)

@@ -1,5 +1,23 @@
 """
 ---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: organs/D-Execution/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Stage Manager ≡ Manager
+# 内涵 ≝ {Stage, Manager}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, StageManager)}
+# 功能 ⊢ {Stage_Manager, Init_Stage, Validate_Manager}
+# =============================================================================
+
+"""
+---
 Type: Organ
 Status: ACTIVE
 Version: 2.0.0

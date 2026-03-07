@@ -26,8 +26,18 @@ Tags:
 - nks
 - structure-graph
 - knowledge-graph
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Graph Store ≡ Module
+# 内涵 ≝ {Graph, Store}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, GraphStore)}
+# 功能 ⊢ {Graph_Store, Init_Graph, Validate_Store}
+# =============================================================================
+
 _log = logging.getLogger(__name__)
 # Inject nucleus paths
 _log = logging.getLogger(__name__)

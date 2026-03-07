@@ -17,6 +17,7 @@ Constraint: "[!!] AUTO_ADDED_METADATA"
 Summary: 'Auto-added metadata for organs/D-Economy/organs/metabolism.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Economy/AGENTS.md
 ---
 """
 

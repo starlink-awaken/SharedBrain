@@ -10,8 +10,18 @@ Tags:
 - archive
 - excretion
 - cleanup
+Authority: organs/D-Excretion/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Archive Manager ≡ Manager
+# 内涵 ≝ {Archive, Manager}
+# 外延 ≝ {e | e ∈ D-Excretion ∧ implements(e, ArchiveManager)}
+# 功能 ⊢ {Archive_Manager, Init_Archive, Validate_Manager}
+# =============================================================================
+
 import json
 import logging
 import sqlite3

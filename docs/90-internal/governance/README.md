@@ -3,6 +3,7 @@ Type: Index
 Status: ACTIVE
 Layer: L4
 Summary: Governance directory — ADRs, technical debt register, and governance implementation reports.
+Authority: docs/AGENTS.md
 ---
 
 # Governance

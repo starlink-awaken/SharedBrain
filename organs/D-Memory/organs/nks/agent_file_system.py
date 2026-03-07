@@ -27,8 +27,18 @@ Tags:
 - nks
 - memory-fabric
 - acsd
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Agent File System ≡ Agent
+# 内涵 ≝ {Agent, File, System}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, AgentFileSystem)}
+# 功能 ⊢ {Agent_File, File_System, System_Init}
+# =============================================================================
+
 _log = logging.getLogger(__name__)
 # Inject nucleus paths
 _log = logging.getLogger(__name__)

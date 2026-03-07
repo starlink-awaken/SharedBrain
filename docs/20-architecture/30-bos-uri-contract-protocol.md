@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for BOS-URI_Contract_Protocol.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # BOS-URI Contract Protocol (v1.0)

@@ -12,6 +12,15 @@ Tags:
 - models
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Pipeline Models ≡ Pipeline
+# 内涵 ≝ {Pipeline, Models}
+# 外延 ≝ {e | e ∈ D-Logos ∧ implements(e, PipelineModels)}
+# 功能 ⊢ {Pipeline_Models, Init_Pipeline, Validate_Models}
+# =============================================================================
+
 
 import json
 import uuid

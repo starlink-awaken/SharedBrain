@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Docs Reorganization Plan (Z-Spore/Z-Core Architecture Alignment)
 
 ## Analysis

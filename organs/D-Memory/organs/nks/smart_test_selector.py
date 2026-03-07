@@ -27,8 +27,18 @@ Tags:
 - test-selection
 - impact-analysis
 - test-optimization
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Smart Test Selector ≡ Test
+# 内涵 ≝ {Smart, Test, Selector}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, SmartTestSelector)}
+# 功能 ⊢ {Smart_Test, Test_Selector, Selector_Init}
+# =============================================================================
+
 _log = logging.getLogger(__name__)
 # Inject nucleus paths
 sys.path.insert(

@@ -1,4 +1,22 @@
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Membrane Validator Extended ≡ Test
+# 内涵 ≝ {Test, Membrane, Validator, Extended}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestMembraneValidatorExtended)}
+# 功能 ⊢ {Test_Membrane, Membrane_Validator, Validator_Init}
+# =============================================================================
+
+"""
 Extended unit tests for nucleus/Z-Spore/membrane/membrane_validator.py
 
 Covers: MembraneValidator init, loading specs from dict, validate_operation

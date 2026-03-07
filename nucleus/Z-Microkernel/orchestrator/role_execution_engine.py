@@ -12,8 +12,18 @@ Tags:
 - synapse
 - execution
 - bridge
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Role Execution Engine ≡ Engine
+# 内涵 ≝ {Role, Execution, Engine}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, RoleExecutionEngine)}
+# 功能 ⊢ {Role_Execution, Execution_Engine, Engine_Init}
+# =============================================================================
+
 # 🎭 Role Execution Engine
 # 职责: 连接 IRole 系统到 SynapseRouter 执行层。
 # 提供 Role→Synapse 路由桥梁、上下文合成、会话管理和 EU 追踪。

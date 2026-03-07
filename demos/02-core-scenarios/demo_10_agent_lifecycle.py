@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Demo 10 Agent Lifecycle ≡ Agent
+# 内涵 ≝ {Demo, 10, Agent, Lifecycle}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, Demo10AgentLifecycle)}
+# 功能 ⊢ {Demo_10, 10_Agent, Agent_Init}
+# =============================================================================
+
+"""
 Demo 10: Agent 生命周期演示
 
 描述：演示 Agent 的完整生命周期（创建→注册→执行→监控→注销）

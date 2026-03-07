@@ -1,3 +1,22 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Gene Stitcher ≡ Module
+# 内涵 ≝ {Gene, Stitcher}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, GeneStitcher)}
+# 功能 ⊢ {Gene_Stitcher, Init_Gene, Validate_Stitcher}
+# =============================================================================
+
 """
 ---
 Type: Module
@@ -13,7 +32,6 @@ configuration proposals, and submits them as RFCs.
 
 Only ENFORCED RFCs are applied (safety invariant: changes go through voting).
 """
-from __future__ import annotations
 
 import json
 import logging
@@ -27,7 +45,6 @@ _log = logging.getLogger(__name__)
 
 _Q_VALUE_THRESHOLD = 0.5   # only propose strategies with Q > threshold
 _TOP_K = 10                 # how many strategies to scan per cycle
-
 
 class GeneStitcher:
     """

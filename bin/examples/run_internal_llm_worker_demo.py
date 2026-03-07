@@ -6,8 +6,18 @@ Version: 1.0.0
 Owner: '@Architect'
 Layer: L3
 Summary: "Demo script to test the InternalLlmWorker"
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Run Internal Llm Worker Demo ≡ Worker
+# 内涵 ≝ {Run, Internal, Llm, Worker, Demo}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, RunInternalLlmWorkerDemo)}
+# 功能 ⊢ {Run_Internal, Internal_Llm, Llm_Init}
+# =============================================================================
+
 
 import os
 import sys

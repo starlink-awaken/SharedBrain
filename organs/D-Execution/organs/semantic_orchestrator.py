@@ -29,6 +29,15 @@ Tags:
   - backward-compat
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Semantic Orchestrator ≡ Orchestrator
+# 内涵 ≝ {Semantic, Orchestrator}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, SemanticOrchestrator)}
+# 功能 ⊢ {Semantic_Orchestrator, Init_Semantic, Validate_Orchestrator}
+# =============================================================================
+
 # ─────────────────────────────────────────────────────────────────────────────
 # organs/D-Execution/organs/semantic_orchestrator.py
 # SemanticOrchestrator — semantic decompose_vision() with worker assignment

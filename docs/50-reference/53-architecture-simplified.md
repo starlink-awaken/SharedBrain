@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Architecture Guide (Plain English)
 
 > **Audience**: New developers who need to understand *why* the system is structured the way

@@ -11,6 +11,7 @@ Tags:
 - update-pattern
 - design
 - d-logos
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # 更新模式学习器设计

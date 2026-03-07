@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for data-models.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # 数据模型技术规格

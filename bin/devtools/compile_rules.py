@@ -1,5 +1,23 @@
 """
 ---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Compile Rules ≡ Module
+# 内涵 ≝ {Compile, Rules}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, CompileRules)}
+# 功能 ⊢ {Compile_Rules, Init_Compile, Validate_Rules}
+# =============================================================================
+
+"""
+---
 Type: Tool
 Status: ACTIVE
 Version: 1.0.0

@@ -6,8 +6,18 @@ Status: ACTIVE
 Layer: L3
 Summary: Unit tests for the 5 doc-governance mechanisms added to D-Logos organs
 Updated: 2026-03-07
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Doc Governance ≡ Test
+# 内涵 ≝ {Test, Doc, Governance}
+# 外延 ≝ {e | e ∈ D-Logos ∧ implements(e, TestDocGovernance)}
+# 功能 ⊢ {Test_Doc, Doc_Governance, Governance_Init}
+# =============================================================================
+
 
 """Tests for doc-governance mechanisms (Mechanisms 1–5).
 

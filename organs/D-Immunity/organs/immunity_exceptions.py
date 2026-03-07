@@ -9,6 +9,15 @@ Version: 1.0.0
 Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Immunity Exceptions ≡ Module
+# 内涵 ≝ {Immunity, Exceptions}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, ImmunityExceptions)}
+# 功能 ⊢ {Immunity_Exceptions, Init_Immunity, Validate_Exceptions}
+# =============================================================================
+
 
 
 class ThreatLevelExceededError(PermissionError):

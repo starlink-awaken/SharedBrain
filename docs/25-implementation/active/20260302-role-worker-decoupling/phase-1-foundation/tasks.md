@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for tasks.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # Phase 1: 基础设施 - 任务清单

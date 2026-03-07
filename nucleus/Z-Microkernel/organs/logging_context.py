@@ -9,6 +9,15 @@ Authority: AGENTS.md
 Summary: "Structured logging with correlation IDs for B-OS request tracing"
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Logging Context ≡ Module
+# 内涵 ≝ {Logging, Context}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, LoggingContext)}
+# 功能 ⊢ {Logging_Context, Init_Logging, Validate_Context}
+# =============================================================================
+
 
 import contextvars
 import logging

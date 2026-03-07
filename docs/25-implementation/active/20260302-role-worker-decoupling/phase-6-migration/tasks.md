@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for tasks.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # Phase 6: 迁移与优化 - 任务清单

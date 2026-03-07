@@ -4,6 +4,7 @@ Status: COMPLETE
 Version: 3.1.0
 Owner: '@Builder'
 Date: 2026-03-05
+Authority: docs/AGENTS.md
 ---
 
 # NKS 优化实施报告

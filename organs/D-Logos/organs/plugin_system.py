@@ -20,8 +20,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for plugin_system.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Logos/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Plugin System ≡ Module
+# 内涵 ≝ {Plugin, System}
+# 外延 ≝ {e | e ∈ D-Logos ∧ implements(e, PluginSystem)}
+# 功能 ⊢ {Plugin_System, Init_Plugin, Validate_System}
+# =============================================================================
+
 
 """插件系统 (Plugin System)
 

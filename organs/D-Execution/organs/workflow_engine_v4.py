@@ -15,8 +15,18 @@ Constraint: "[!!] AUTO_ADDED_METADATA"
 Summary: 'Auto-added metadata for nucleus/Z-Microkernel/organs/workflow_engine_v4.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Workflow Engine V4 ≡ Engine
+# 内涵 ≝ {Workflow, Engine, V4}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, WorkflowEngineV4)}
+# 功能 ⊢ {Workflow_Engine, Engine_V4, V4_Init}
+# =============================================================================
+
 
 _log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)

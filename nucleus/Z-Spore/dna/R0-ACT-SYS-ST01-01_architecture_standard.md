@@ -9,6 +9,7 @@ Summary: 基因组 文档：ST01 01 architecture standard
 Tags:
 - genome
 - ontology
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # 🏛️ 系统架构标准 (Architecture Standard)

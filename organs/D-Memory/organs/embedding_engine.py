@@ -14,8 +14,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for embedding_engine.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Embedding Engine ≡ Engine
+# 内涵 ≝ {Embedding, Engine}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, EmbeddingEngine)}
+# 功能 ⊢ {Embedding_Engine, Init_Embedding, Validate_Engine}
+# =============================================================================
+
 
 _log = logging.getLogger(__name__)
 

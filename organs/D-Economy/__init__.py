@@ -4,6 +4,7 @@ Type: Domain Init
 Status: Stable
 Layer: L5-Economy
 Summary: D-Economy public API — exports core economic organs for use by other domains.
+Authority: organs/D-Economy/AGENTS.md
 ---
 """
 

@@ -15,8 +15,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for report_generator.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Report Generator ≡ Generator
+# 内涵 ≝ {Report, Generator}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, ReportGenerator)}
+# 功能 ⊢ {Report_Generator, Init_Report, Validate_Generator}
+# =============================================================================
+
 
 """
 报告生成器

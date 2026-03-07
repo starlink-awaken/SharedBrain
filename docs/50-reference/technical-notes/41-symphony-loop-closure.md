@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 41-symphony-loop-closure.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # Symphony Loop Closure: Structural Merger & @Devil Integration

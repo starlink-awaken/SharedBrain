@@ -9,6 +9,15 @@ Version: 1.0.0
 Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Swarm ≡ Module
+# 内涵 ≝ {Swarm}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Swarm)}
+# 功能 ⊢ {Init_Swarm, Execute_Swarm, Validate_Swarm}
+# =============================================================================
+
 # ─────────────────────────────────────────────────────────────────────────────
 # nucleus/interfaces/swarm.py
 # Pure interface definitions (ABC + dataclasses). NO implementation here.

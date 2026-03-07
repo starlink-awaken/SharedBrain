@@ -15,6 +15,15 @@ Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Session Storage ≡ Module
+# 内涵 ≝ {Session, Storage}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, SessionStorage)}
+# 功能 ⊢ {Session_Storage, Init_Session, Validate_Storage}
+# =============================================================================
+
 # 🗄️ 会话存储 (Session Storage)
 # 目的: 实现 Role-Worker 会话的 SQLite 持久化存储引擎
 

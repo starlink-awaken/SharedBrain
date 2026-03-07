@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 34-unified-implementation-summary.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # 共享大脑系统：统一AI编码工具链与突触架构实施方案

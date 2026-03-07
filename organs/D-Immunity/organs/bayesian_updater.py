@@ -13,8 +13,18 @@ Constraint: "[!!] AUTO_ADDED_METADATA"
 Summary: 'Auto-added metadata for nucleus/Z-Microkernel/organs/bayesian_updater.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Bayesian Updater ≡ Module
+# 内涵 ≝ {Bayesian, Updater}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, BayesianUpdater)}
+# 功能 ⊢ {Bayesian_Updater, Init_Bayesian, Validate_Updater}
+# =============================================================================
+
 
 _log = logging.getLogger(__name__)
 

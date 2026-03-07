@@ -12,8 +12,18 @@ Tags:
 - abstraction
 - ollama
 - openai
+Authority: nucleus/Z-Microkernel/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Llm Provider ≡ Module
+# 内涵 ≝ {Llm, Provider}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, LlmProvider)}
+# 功能 ⊢ {Llm_Provider, Init_Llm, Validate_Provider}
+# =============================================================================
+
 
 """
 LLM Provider Abstraction Layer for SharedBrain B-OS

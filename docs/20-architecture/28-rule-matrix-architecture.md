@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 28-rule-matrix-architecture.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # 📜 动态规则矩阵与全息拦截器架构战略 (Rule Matrix & Interceptor Architecture)

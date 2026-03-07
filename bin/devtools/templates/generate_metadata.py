@@ -1,6 +1,24 @@
 #!/usr/bin/env python3
 """
 ---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Generate Metadata ≡ Module
+# 内涵 ≝ {Generate, Metadata}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, GenerateMetadata)}
+# 功能 ⊢ {Generate_Metadata, Init_Generate, Validate_Metadata}
+# =============================================================================
+
+"""
+---
 Type: Tool
 Status: ACTIVE
 Version: 1.0.0

@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: organs/D-Genesis/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Exploration Engine ≡ Engine
+# 内涵 ≝ {Exploration, Engine}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, ExplorationEngine)}
+# 功能 ⊢ {Exploration_Engine, Init_Exploration, Validate_Engine}
+# =============================================================================
+
 import logging
 import sys
 import time

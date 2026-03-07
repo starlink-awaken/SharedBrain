@@ -9,6 +9,7 @@ Tags:
 - troubleshooting
 - ops
 - prototype
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # TroubleshootingDoc - 故障排查文档原型

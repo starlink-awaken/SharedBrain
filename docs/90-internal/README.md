@@ -12,6 +12,7 @@ Tags:
   - archive
   - adr
   - index
+Authority: docs/AGENTS.md
 ---
 
 # 🔒 Internal

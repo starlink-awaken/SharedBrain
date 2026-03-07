@@ -1,3 +1,22 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: conductor/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Arena ≡ Module
+# 内涵 ≝ {Arena}
+# 外延 ≝ {e | e ∈ Conductor ∧ implements(e, Arena)}
+# 功能 ⊢ {Init_Arena, Execute_Arena, Validate_Arena}
+# =============================================================================
+
 """
 ---
 Type: Module
@@ -27,7 +46,6 @@ Usage::
     results = arena.run_benchmark()
     print(results.summary())
 """
-from __future__ import annotations
 
 import logging
 import time
@@ -37,7 +55,6 @@ from dataclasses import dataclass, field
 from typing import Any
 
 _log = logging.getLogger(__name__)
-
 
 @dataclass
 class Scenario:
@@ -49,7 +66,6 @@ class Scenario:
     validator: Callable[[Any], bool] | None = None  # optional correctness check
     eu_budget: float = 100.0                        # expected EU budget for efficiency scoring
     autonomy_weight: float = 1.0                    # multiplier for autonomy score
-
 
 @dataclass
 class ScenarioResult:
@@ -70,7 +86,6 @@ class ScenarioResult:
             self.accuracy * self.efficiency * self.economy * self.autonomy
         )
         return self
-
 
 @dataclass
 class BenchmarkResult:
@@ -119,7 +134,6 @@ class BenchmarkResult:
                 for s in self.scenarios
             ],
         }
-
 
 class Arena:
     """Evaluation harness for benchmarking SharedBrain B-OS."""
@@ -233,7 +247,6 @@ class Arena:
         sr.autonomy = min(1.0, scenario.autonomy_weight)
         sr.compute_density()
         return sr
-
 
 # ---------------------------------------------------------------------------
 # Built-in standard scenarios (stubs — override run= with real implementations)

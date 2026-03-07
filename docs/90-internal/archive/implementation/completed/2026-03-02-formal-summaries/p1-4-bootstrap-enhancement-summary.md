@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for p1-4-bootstrap-enhancement-summary.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # P1.4 增强 bootstrap.py 的符号链接验证和恢复 - 实施总结

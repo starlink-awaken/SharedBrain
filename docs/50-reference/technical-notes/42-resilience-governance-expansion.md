@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 42-resilience-governance-expansion.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # Resilience & Governance Expansion: WAL and RBAC v2.0

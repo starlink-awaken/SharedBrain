@@ -10,8 +10,18 @@ Tags:
   - cli
   - ui
   - rich
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Ui ≡ Module
+# 内涵 ≝ {Ui}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Ui)}
+# 功能 ⊢ {Init_Ui, Execute_Ui, Validate_Ui}
+# =============================================================================
+
 from rich.console import Console
 from rich.table import Table
 from rich.theme import Theme

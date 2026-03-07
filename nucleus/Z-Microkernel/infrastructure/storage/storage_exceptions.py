@@ -6,8 +6,18 @@ Layer: L2
 Summary: Storage abstraction layer exception hierarchy for connection and transaction errors
 Owner: bos-core
 Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Storage Exceptions ≡ Module
+# 内涵 ≝ {Storage, Exceptions}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, StorageExceptions)}
+# 功能 ⊢ {Storage_Exceptions, Init_Storage, Validate_Exceptions}
+# =============================================================================
+
 
 
 class StorageException(Exception):

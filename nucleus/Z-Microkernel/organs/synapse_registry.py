@@ -1,5 +1,23 @@
 """
 ---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Synapse Registry ≡ Module
+# 内涵 ≝ {Synapse, Registry}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, SynapseRegistry)}
+# 功能 ⊢ {Synapse_Registry, Init_Synapse, Validate_Registry}
+# =============================================================================
+
+"""
+---
 Type: Backward Compatibility Shim
 Status: ACTIVE
 Version: 2.0.0

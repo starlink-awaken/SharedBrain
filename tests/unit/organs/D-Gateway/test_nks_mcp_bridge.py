@@ -1,4 +1,22 @@
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Nks Mcp Bridge ≡ Test
+# 内涵 ≝ {Test, Nks, Mcp, Bridge}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestNksMcpBridge)}
+# 功能 ⊢ {Test_Nks, Nks_Mcp, Mcp_Init}
+# =============================================================================
+
+"""
 Unit tests for NKSMCPBridge — covers importable stubs, tool definitions,
 execute_tool dispatch, and error handling.
 """

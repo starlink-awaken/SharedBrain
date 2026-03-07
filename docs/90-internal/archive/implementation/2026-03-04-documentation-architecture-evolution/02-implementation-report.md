@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for O2-implementation-report.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # O2 实施报告：L0-Genome 规则执行引擎

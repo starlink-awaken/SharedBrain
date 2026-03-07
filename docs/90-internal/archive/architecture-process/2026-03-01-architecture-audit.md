@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Tests 目录架构审计报告
 
 **日期**: 2026-03-07  

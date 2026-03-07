@@ -15,8 +15,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for skill_extractor.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Skill Extractor ≡ Module
+# 内涵 ≝ {Skill, Extractor}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, SkillExtractor)}
+# 功能 ⊢ {Skill_Extractor, Init_Skill, Validate_Extractor}
+# =============================================================================
+
 
 # skill_extractor.py
 _log = logging.getLogger(__name__)

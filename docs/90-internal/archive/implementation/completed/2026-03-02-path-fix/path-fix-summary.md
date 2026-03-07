@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for path-fix-summary.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # 路径修复总结

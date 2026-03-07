@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Demo 03 First Task ≡ Module
+# 内涵 ≝ {Demo, 03, First, Task}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, Demo03FirstTask)}
+# 功能 ⊢ {Demo_03, 03_First, First_Init}
+# =============================================================================
+
+"""
 Demo 03: 第一个任务执行演示
 
 描述：演示 SharedBrain B-OS 的完整任务执行流程

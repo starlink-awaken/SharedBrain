@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 20260304-universal-synapse-architecture-integration.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # Universal Synapse Architecture 完整实现整合报告

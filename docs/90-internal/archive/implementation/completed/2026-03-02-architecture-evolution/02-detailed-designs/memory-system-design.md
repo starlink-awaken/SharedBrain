@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for memory-system-design.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # 记忆管理系统详细设计

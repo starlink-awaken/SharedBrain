@@ -9,8 +9,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for parser.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Parser ≡ Parser
+# 内涵 ≝ {Parser}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Parser)}
+# 功能 ⊢ {Init_Parser, Execute_Parser, Validate_Parser}
+# =============================================================================
+
 
 """
 URIParser - 统一 URI 解析器

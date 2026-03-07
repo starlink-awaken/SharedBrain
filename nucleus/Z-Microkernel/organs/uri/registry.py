@@ -9,8 +9,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for registry.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Registry ≡ Module
+# 内涵 ≝ {Registry}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Registry)}
+# 功能 ⊢ {Init_Registry, Execute_Registry, Validate_Registry}
+# =============================================================================
+
 
 """RouteRegistry - 统一路由注册表"""
 

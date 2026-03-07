@@ -8,6 +8,7 @@ Owner: '@Prime'
 Layer: L3
 Constraint: "[!!] DOC_EVOLUTION_HELPER"
 Summary: 'DocEvolutionHelper — creates structured Markdown documents within the B-OS layer hierarchy.'
+Authority: organs/D-Genesis/AGENTS.md
 ---
 """
 import argparse

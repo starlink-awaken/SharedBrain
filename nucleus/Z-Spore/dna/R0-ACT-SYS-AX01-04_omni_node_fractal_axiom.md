@@ -9,6 +9,7 @@ Summary: '全息分形节点公理 - 万物皆节点，每个文件都是有机�
 Tags:
 - axiom
 - principle
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # 🌌全息分形节点公理 (Omni-Node Fractal Axiom)

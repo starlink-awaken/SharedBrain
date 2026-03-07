@@ -12,6 +12,7 @@ Tags:
 Owner: '@Prime'
 Constraint: '[!!] GOVERNANCE'
 Summary: 'Code structure documentation prototype template'
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # CodeStructure - 代码结构原型

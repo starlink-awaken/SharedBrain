@@ -6,8 +6,18 @@ Layer: L3
 Summary: NKS-MCP bridge adapter for Neural Knowledge System to Model Context Protocol translation.
 Owner: bos-core
 Version: 1.0.0
+Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Nks Mcp Bridge ≡ Module
+# 内涵 ≝ {Nks, Mcp, Bridge}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, NksMcpBridge)}
+# 功能 ⊢ {Nks_Mcp, Mcp_Bridge, Bridge_Init}
+# =============================================================================
+
 from __future__ import annotations
 
 import logging

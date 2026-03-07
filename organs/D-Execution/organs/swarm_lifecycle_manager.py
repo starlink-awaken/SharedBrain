@@ -6,8 +6,18 @@ Layer: L3
 Summary: Swarm lifecycle manager for agent worker spawn, monitor, and teardown
 Owner: bos-core
 Version: 1.0.0
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Swarm Lifecycle Manager ≡ Manager
+# 内涵 ≝ {Swarm, Lifecycle, Manager}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, SwarmLifecycleManager)}
+# 功能 ⊢ {Swarm_Lifecycle, Lifecycle_Manager, Manager_Init}
+# =============================================================================
+
 import logging
 import time
 import uuid

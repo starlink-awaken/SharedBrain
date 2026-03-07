@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # 实施计划 (Implementation Plan): 全域自主演化与知识图谱强化
 
 ## Phase 1: 记忆深度层 - 结构化事实图谱 (Structured Blackboard) [checkpoint: 7d009e0]

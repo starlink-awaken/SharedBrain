@@ -9,6 +9,7 @@ Summary: '全息元数据标准公理 - 规定节点元数据必须包含分类/
 Tags:
 - axiom
 - principle
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # 🧬 08-全息元数据标准公理 (Holographic Metadata Axiom)

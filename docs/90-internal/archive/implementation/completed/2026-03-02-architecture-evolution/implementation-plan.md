@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for implementation-plan.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # SharedBrain IMS 实施计划

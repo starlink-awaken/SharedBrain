@@ -9,6 +9,15 @@ Version: 1.0.0
 Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Role ≡ Module
+# 内涵 ≝ {Role}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Role)}
+# 功能 ⊢ {Init_Role, Execute_Role, Validate_Role}
+# =============================================================================
+
 from __future__ import annotations
 
 import logging

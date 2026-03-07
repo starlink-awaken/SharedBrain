@@ -9,6 +9,7 @@ Summary: '全息总线与层级调控公理 - 定义 L3 微内核总线作为唯
 Tags:
 - axiom
 - principle
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # 🌀 13-全息总线与层级调控公理 (Omni-Bus & Hierarchical Regulation Axiom)

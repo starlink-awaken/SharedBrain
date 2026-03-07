@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 20260304-functional-gaps-governance.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # SharedBrain B-OS 核心功能断层治理与迭代专项方案

@@ -12,8 +12,18 @@ Version: 1.0.0
 Owner: '@SecurityLead'
 Layer: Z-Microkernel
 Summary: "Message Janitor for TTL enforcement and dead letter cleanup"
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Message Janitor ≡ Module
+# 内涵 ≝ {Message, Janitor}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, MessageJanitor)}
+# 功能 ⊢ {Message_Janitor, Init_Message, Validate_Janitor}
+# =============================================================================
+
 
 _log = logging.getLogger(__name__)
 BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())

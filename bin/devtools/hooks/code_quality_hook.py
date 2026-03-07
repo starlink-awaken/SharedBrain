@@ -10,8 +10,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for code_quality_hook.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Code Quality Hook ≡ Module
+# 内涵 ≝ {Code, Quality, Hook}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, CodeQualityHook)}
+# 功能 ⊢ {Code_Quality, Quality_Hook, Hook_Init}
+# =============================================================================
+
 
 """
 Pre-commit hook for basic code quality checks.

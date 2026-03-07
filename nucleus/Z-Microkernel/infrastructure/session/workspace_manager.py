@@ -9,8 +9,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for workspace_manager.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Workspace Manager ≡ Manager
+# 内涵 ≝ {Workspace, Manager}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, WorkspaceManager)}
+# 功能 ⊢ {Workspace_Manager, Init_Workspace, Validate_Manager}
+# =============================================================================
+
 
 # workspace_manager.py
 import logging

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # 规格说明 (Specification): Harness V2 - 深度确定性与认知护栏
 
 ## 1. 概述 (Overview)

@@ -14,6 +14,7 @@ Constraint: "[!!] AUTO_ADDED_METADATA"
 Summary: 'Auto-added metadata for organs/D-Execution/organs/mapping/binding_strategies.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
 

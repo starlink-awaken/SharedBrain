@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Role State Persistence ≡ Test
+# 内涵 ≝ {Test, Role, State, Persistence}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestRoleStatePersistence)}
+# 功能 ⊢ {Test_Role, Role_State, State_Init}
+# =============================================================================
+
 # test_role_state_persistence.py
 import os
 import unittest

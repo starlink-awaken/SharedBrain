@@ -5,8 +5,18 @@ Status: ACTIVE
 Layer: L3-Immunity
 Summary: Unit tests for the rbac module — Decision dataclass, is_allowed(),
          default_policy(), ensure_policy_shape().
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Rbac Module ≡ Test
+# 内涵 ≝ {Test, Rbac, Module}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, TestRbacModule)}
+# 功能 ⊢ {Test_Rbac, Rbac_Module, Module_Init}
+# =============================================================================
+
 import os
 import sys
 

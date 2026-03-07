@@ -4,6 +4,7 @@ Status: COMPLETED
 Author: Sisyphus (@Prime Avatar)
 Date: 2026-03-03
 Summary: 'Holo-Swarm 3.0: 架构演进与全息数字生命体的落地实现'
+Authority: docs/AGENTS.md
 ---
 
 # Holo-Swarm 3.0 全息群体智能架构方案

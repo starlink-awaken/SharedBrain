@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 40-prerequisites.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # 环境要求和前置条件

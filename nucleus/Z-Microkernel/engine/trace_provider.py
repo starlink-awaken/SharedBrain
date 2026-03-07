@@ -1,3 +1,22 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Trace Provider ≡ Module
+# 内涵 ≝ {Trace, Provider}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, TraceProvider)}
+# 功能 ⊢ {Trace_Provider, Init_Trace, Validate_Provider}
+# =============================================================================
+
 """
 ---
 Type: Provider
@@ -8,7 +27,6 @@ Owner: bos-core
 Version: 1.0.0
 ---
 trace_provider — distributed Tracer with optional SQLite persistence."""
-from __future__ import annotations
 
 import json
 import logging
@@ -31,7 +49,6 @@ CREATE TABLE IF NOT EXISTS neural_traces (
     timestamp   REAL NOT NULL
 )
 """
-
 
 class Tracer:
     """Distributed tracer with optional SQLite persistence.
@@ -102,7 +119,6 @@ class Tracer:
     @classmethod
     def end_span(cls, span: Any = None, **kwargs: Any) -> None:
         pass
-
 
 class _NoopSpan:
     def __enter__(self) -> _NoopSpan:

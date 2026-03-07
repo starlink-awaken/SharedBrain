@@ -12,6 +12,7 @@ Tags:
 - interface
 - protocol
 - standard
+Authority: organs/D-Genesis/AGENTS.md
 ---
 
 > Meta-Mechanism Reference: 05-Memory/05-knowledge/distilled/active/rfc-discussion-to-protocol-mechanism-20260216.md

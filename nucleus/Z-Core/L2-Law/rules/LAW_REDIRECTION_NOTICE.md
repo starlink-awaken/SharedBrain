@@ -10,6 +10,7 @@ Tags:
 - governance
 - law
 - rule
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-LG01-01_meta_rules.md
 ---
 
 # Law Redirection Notice (Evolutionary Node)

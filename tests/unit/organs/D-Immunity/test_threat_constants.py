@@ -5,8 +5,18 @@ Status: ACTIVE
 Layer: L3-Immunity
 Summary: Tests for named threat constants and ImmunityGuard threshold configuration.
          Validates the KISS improvement: single source of truth for all TL magic numbers.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Threat Constants ≡ Test
+# 内涵 ≝ {Test, Threat, Constants}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, TestThreatConstants)}
+# 功能 ⊢ {Test_Threat, Threat_Constants, Constants_Init}
+# =============================================================================
+
 import os
 import sys
 

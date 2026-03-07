@@ -15,8 +15,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for version_control.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Logos/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Version Control ≡ Module
+# 内涵 ≝ {Version, Control}
+# 外延 ≝ {e | e ∈ D-Logos ∧ implements(e, VersionControl)}
+# 功能 ⊢ {Version_Control, Init_Version, Validate_Control}
+# =============================================================================
+
 
 """Git Version Control for D-Logos
 

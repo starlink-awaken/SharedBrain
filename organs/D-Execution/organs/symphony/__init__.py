@@ -46,8 +46,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for __init__.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+#   Init   ≡ Module
+# 内涵 ≝ {, , Init, , }
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, Init)}
+# 功能 ⊢ {Init_  Init  , Execute_  Init  , Validate_  Init  }
+# =============================================================================
+
 """
 Symphony Protocol - 多 Agent 协同状态机
 

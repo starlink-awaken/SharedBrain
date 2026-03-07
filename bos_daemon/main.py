@@ -1,3 +1,22 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: bos_daemon/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Main ≡ Module
+# 内涵 ≝ {Main}
+# 外延 ≝ {e | e ∈ Bos_daemon ∧ implements(e, Main)}
+# 功能 ⊢ {Init_Main, Execute_Main, Validate_Main}
+# =============================================================================
+
 """B-OS Daemon main entry-point.
 
 Runs the core daemon loop and exposes lightweight HTTP health/metrics endpoints
@@ -8,8 +27,6 @@ Architecture decision: we use Python's built-in http.server wrapped in a daemon
 thread so we add zero new runtime dependencies.  FastAPI/uvicorn is already a
 project dependency but would be over-kill for a three-route health server.
 """
-
-from __future__ import annotations
 
 import json
 import logging
@@ -55,7 +72,6 @@ _startup_time: float = time.time()
 # ---------------------------------------------------------------------------
 # In-process metrics registry
 # ---------------------------------------------------------------------------
-
 
 class _Metrics:
     """Simple thread-safe in-process metrics counter.
@@ -119,7 +135,6 @@ class _Metrics:
                     lines.append(f"bos_gauge{{name=\"{name}\"}} {val}")
         return "\n".join(lines) + "\n"
 
-
 # Module-level singleton — import and use anywhere:
 #   from bos_daemon.main import metrics
 #   metrics.increment("requests_total")
@@ -130,21 +145,17 @@ metrics = _Metrics()
 # ---------------------------------------------------------------------------
 _health_checks: dict[str, bool] = {}
 
-
 def _check_registry_ready() -> bool:
     """Return True when the synapse registry subsystem is available."""
     return _health_checks.get("synapse_registry", True)
-
 
 def _check_config_loaded() -> bool:
     """Return True when daemon configuration has been loaded."""
     return _health_checks.get("config_loaded", True)
 
-
 # ---------------------------------------------------------------------------
 # HTTP health server
 # ---------------------------------------------------------------------------
-
 
 class _HealthHandler(BaseHTTPRequestHandler):
     """Minimal HTTP handler for /health, /ready, and /metrics endpoints."""
@@ -202,7 +213,6 @@ class _HealthHandler(BaseHTTPRequestHandler):
         else:
             self._send_json(404, {"error": "not found", "path": self.path})
 
-
 def _start_health_server(port: int) -> threading.Thread | None:
     """Start the HTTP health server in a background daemon thread.
 
@@ -229,11 +239,9 @@ def _start_health_server(port: int) -> threading.Thread | None:
     _log.info("Prometheus metrics available at http://0.0.0.0:%d/metrics", port)
     return thread
 
-
 # ---------------------------------------------------------------------------
 # Core daemon loop
 # ---------------------------------------------------------------------------
-
 
 class BosDaemon:
     """Main B-OS daemon.
@@ -294,11 +302,9 @@ class BosDaemon:
         self._running = False
         _log.info("B-OS Daemon stopped.")
 
-
 # ---------------------------------------------------------------------------
 # Entry-point
 # ---------------------------------------------------------------------------
-
 
 def main() -> None:
     """CLI entry-point: ``python -m bos_daemon.main``."""
@@ -310,7 +316,6 @@ def main() -> None:
     finally:
         daemon.stop()
     sys.exit(0)
-
 
 if __name__ == "__main__":
     main()

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # 规格说明 (Specification): 测试基建加固与状态隔离 (Test Infrastructure Hardening)
 
 ## 1. 概述 (Overview)

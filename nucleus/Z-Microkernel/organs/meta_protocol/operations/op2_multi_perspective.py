@@ -1,5 +1,23 @@
 """
 ---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Op2 Multi Perspective ≡ Module
+# 内涵 ≝ {Op2, Multi, Perspective}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Op2MultiPerspective)}
+# 功能 ⊢ {Op2_Multi, Multi_Perspective, Perspective_Init}
+# =============================================================================
+
+"""
+---
 Type: CognitiveOperation
 Status: ACTIVE
 Version: 2.0.0

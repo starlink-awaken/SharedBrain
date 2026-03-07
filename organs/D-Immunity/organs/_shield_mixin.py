@@ -18,8 +18,18 @@ Constraint: "[!!] AUTO_ADDED_METADATA"
 Summary: "Auto-added metadata for nucleus/Z-Microkernel/organs/_shield_mixin.py"
 Tags:
 - auto-metadata
+Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+#  Shield Mixin ≡ Module
+# 内涵 ≝ {, Shield, Mixin}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, ShieldMixin)}
+# 功能 ⊢ {Shield_Mixin, Init_Shield, Validate_Mixin}
+# =============================================================================
+
 
 _log = logging.getLogger(__name__)
 

@@ -23,8 +23,18 @@ Tags:
 - nks
 - impact-analysis
 - risk-assessment
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Impact Analyzer ≡ Module
+# 内涵 ≝ {Impact, Analyzer}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, ImpactAnalyzer)}
+# 功能 ⊢ {Impact_Analyzer, Init_Impact, Validate_Analyzer}
+# =============================================================================
+
 _log = logging.getLogger(__name__)
 
 # Inject nucleus paths

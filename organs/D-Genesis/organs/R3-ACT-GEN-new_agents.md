@@ -12,6 +12,7 @@ Tags:
 - evolution
 - genesis
 - orchestration
+Authority: organs/D-Genesis/AGENTS.md
 ---
 
 # 🎭 04-Action 角色矩阵 (Agent Matrix)

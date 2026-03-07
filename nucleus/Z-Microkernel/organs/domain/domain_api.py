@@ -9,8 +9,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for domain_api.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Domain Api ≡ API
+# 内涵 ≝ {Domain, Api}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, DomainApi)}
+# 功能 ⊢ {Domain_Api, Init_Domain, Validate_Api}
+# =============================================================================
+
 
 """
 Domain API Gateway

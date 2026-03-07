@@ -15,6 +15,15 @@ Tags:
 - loader
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Config Loader ≡ Loader
+# 内涵 ≝ {Config, Loader}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, ConfigLoader)}
+# 功能 ⊢ {Config_Loader, Init_Config, Validate_Loader}
+# =============================================================================
+
 
 # ⚙️ ConfigLoader - The configuration loading system
 # Purpose: Manage microkernel configuration with 12-Factor app compliance

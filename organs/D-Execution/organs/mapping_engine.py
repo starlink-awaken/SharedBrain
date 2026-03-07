@@ -20,8 +20,18 @@ Constraint: "[!!] AUTO_ADDED_METADATA"
 Summary: 'Auto-added metadata for organs/D-Execution/organs/mapping_engine.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Mapping Engine ≡ Engine
+# 内涵 ≝ {Mapping, Engine}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, MappingEngine)}
+# 功能 ⊢ {Mapping_Engine, Init_Mapping, Validate_Engine}
+# =============================================================================
+
 
 """
 ---

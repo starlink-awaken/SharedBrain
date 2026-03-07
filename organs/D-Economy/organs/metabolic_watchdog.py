@@ -7,8 +7,18 @@ Owner: '@Sisyphus'
 Layer: L3
 Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Backward-compat re-export shim for MetabolicWatchdog'
+Authority: organs/D-Economy/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Metabolic Watchdog ≡ Module
+# 内涵 ≝ {Metabolic, Watchdog}
+# 外延 ≝ {e | e ∈ D-Economy ∧ implements(e, MetabolicWatchdog)}
+# 功能 ⊢ {Metabolic_Watchdog, Init_Metabolic, Validate_Watchdog}
+# =============================================================================
+
 
 # =============================================================================
 # Backward-compat re-export shim

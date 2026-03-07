@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Doc State Updater ≡ Module
+# 内涵 ≝ {Doc, State, Updater}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, DocStateUpdater)}
+# 功能 ⊢ {Doc_State, State_Updater, Updater_Init}
+# =============================================================================
+
+"""
 State Document Updater - Manual Trigger
 
 This script helps identify and update state documents that may be out of sync.

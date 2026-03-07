@@ -25,8 +25,18 @@ Tags:
 - nks
 - query-engine
 - graph-traversal
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Query Engine ≡ Engine
+# 内涵 ≝ {Query, Engine}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, QueryEngine)}
+# 功能 ⊢ {Query_Engine, Init_Query, Validate_Engine}
+# =============================================================================
+
 _log = logging.getLogger(__name__)
 
 sys.path.insert(

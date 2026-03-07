@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for technical-spec.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # Role-Worker 协作机制增强技术方案

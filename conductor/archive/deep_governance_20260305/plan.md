@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # 实施计划 (Implementation Plan): 深度项目治理与蜂群演进
 
 ## Phase 1: 灵魂注入与态势感知 (Possession & Holographic Dashboard)

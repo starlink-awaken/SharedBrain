@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: demos/AGENTS.md
+---
 # 🚀 SharedBrain B-OS Demo 体系
 
 > **版本**: 1.1.0

@@ -16,8 +16,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for output_reshaper.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Output Reshaper ≡ Module
+# 内涵 ≝ {Output, Reshaper}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, OutputReshaper)}
+# 功能 ⊢ {Output_Reshaper, Init_Output, Validate_Reshaper}
+# =============================================================================
+
 
 # output_reshaper.py — thin shim, re-exports full core API + backward-compat Reshaper
 _log = logging.getLogger(__name__)

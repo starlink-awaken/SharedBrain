@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: 跨机突触联动 (Cross-Node Synapse Link)
 
 ## 1. 概述 (Overview)

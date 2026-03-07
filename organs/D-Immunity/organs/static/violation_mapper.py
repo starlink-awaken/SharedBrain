@@ -1,5 +1,23 @@
 """
 ---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: organs/D-Immunity/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Violation Mapper ≡ Module
+# 内涵 ≝ {Violation, Mapper}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, ViolationMapper)}
+# 功能 ⊢ {Violation_Mapper, Init_Violation, Validate_Mapper}
+# =============================================================================
+
+"""
+---
 Type: Guard
 Status: Active
 Layer: L3

@@ -1,5 +1,23 @@
 """
 ---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Distributed Discovery ≡ Module
+# 内涵 ≝ {Distributed, Discovery}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, DistributedDiscovery)}
+# 功能 ⊢ {Distributed_Discovery, Init_Distributed, Validate_Discovery}
+# =============================================================================
+
+"""
+---
 Type: Engine
 Status: Active
 Layer: L2

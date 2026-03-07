@@ -26,8 +26,18 @@ Tags:
 - monitoring
 - metrics
 - health-check
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Monitor ≡ Monitor
+# 内涵 ≝ {Monitor}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, Monitor)}
+# 功能 ⊢ {Init_Monitor, Execute_Monitor, Validate_Monitor}
+# =============================================================================
+
 _log = logging.getLogger(__name__)
 # Inject nucleus paths
 _log = logging.getLogger(__name__)

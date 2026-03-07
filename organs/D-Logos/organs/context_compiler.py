@@ -1,3 +1,22 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: organs/D-Logos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Context Compiler ≡ Compiler
+# 内涵 ≝ {Context, Compiler}
+# 外延 ≝ {e | e ∈ D-Logos ∧ implements(e, ContextCompiler)}
+# 功能 ⊢ {Context_Compiler, Init_Context, Validate_Compiler}
+# =============================================================================
+
 """Context compiler — validates and compiles AGENTS.md files.
 
 AGENTS.md files form the directory self-management system:
@@ -8,7 +27,6 @@ Usage:
     python3 -m organs.D_Logos.organs.context_compiler --find-missing
     python3 -m organs.D_Logos.organs.context_compiler --check-all
 """
-from __future__ import annotations
 
 import hashlib
 import re
@@ -74,11 +92,9 @@ REQUIRED_AGENTS_DIRS = [
     "nucleus/Z-Core/L2-Law",
 ]
 
-
 # ---------------------------------------------------------------------------
 # Data classes
 # ---------------------------------------------------------------------------
-
 
 @dataclass
 class ValidationIssue:
@@ -88,7 +104,6 @@ class ValidationIssue:
     severity: str  # "error" | "warning"
     message: str
 
-
 @dataclass
 class AgentContextFile:
     """Parsed representation of an AGENTS.md file."""
@@ -97,7 +112,6 @@ class AgentContextFile:
     frontmatter: dict
     sections: list[str]
     content_hash: str
-
 
 @dataclass
 class ValidationResult:
@@ -117,11 +131,9 @@ class ValidationResult:
     def warning_count(self) -> int:
         return sum(1 for i in self.issues if i.severity == "warning")
 
-
 # ---------------------------------------------------------------------------
 # Parser
 # ---------------------------------------------------------------------------
-
 
 def parse_agents_file(path: Path) -> AgentContextFile | None:
     """Parse an AGENTS.md file into structured data.
@@ -155,11 +167,9 @@ def parse_agents_file(path: Path) -> AgentContextFile | None:
         content_hash=content_hash,
     )
 
-
 # ---------------------------------------------------------------------------
 # Validator
 # ---------------------------------------------------------------------------
-
 
 def validate_agents_file(path: Path) -> ValidationResult:
     """Validate a single AGENTS.md file against the schema.
@@ -219,11 +229,9 @@ def validate_agents_file(path: Path) -> ValidationResult:
 
     return result
 
-
 # ---------------------------------------------------------------------------
 # Directory helpers
 # ---------------------------------------------------------------------------
-
 
 def find_missing_contexts(root: Path) -> list[Path]:
     """Return a list of directories that should have AGENTS.md but don't.
@@ -237,7 +245,6 @@ def find_missing_contexts(root: Path) -> list[Path]:
         if dir_path.is_dir() and not agents_path.exists():
             missing.append(dir_path)
     return missing
-
 
 def check_all_contexts(root: Path) -> dict[Path, ValidationResult]:
     """Validate every AGENTS.md found recursively under *root*.
@@ -255,11 +262,9 @@ def check_all_contexts(root: Path) -> dict[Path, ValidationResult]:
         results[agents_file] = validate_agents_file(agents_file)
     return results
 
-
 # ---------------------------------------------------------------------------
 # CLI entry point
 # ---------------------------------------------------------------------------
-
 
 def main() -> None:
     import argparse
@@ -330,7 +335,6 @@ def main() -> None:
 
     else:
         parser.print_help()
-
 
 if __name__ == "__main__":
     main()

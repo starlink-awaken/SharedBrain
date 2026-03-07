@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 20260304-synapse-architecture-implementation.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # 突触架构实现摘要

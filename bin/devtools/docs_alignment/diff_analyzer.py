@@ -10,8 +10,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for diff_analyzer.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Diff Analyzer ≡ Module
+# 内涵 ≝ {Diff, Analyzer}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, DiffAnalyzer)}
+# 功能 ⊢ {Diff_Analyzer, Init_Diff, Validate_Analyzer}
+# =============================================================================
+
 
 """差异分析器 (DiffAnalyzer)
 

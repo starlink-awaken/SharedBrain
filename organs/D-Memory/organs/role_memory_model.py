@@ -15,6 +15,7 @@ Constraint: "[!!] AUTO_ADDED_METADATA"
 Summary: 'Auto-added metadata for organs/D-Memory/organs/role_memory_model.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
 

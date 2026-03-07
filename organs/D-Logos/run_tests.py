@@ -11,8 +11,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for run_tests.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Logos/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Run Tests ≡ Test
+# 内涵 ≝ {Run, Tests}
+# 外延 ≝ {e | e ∈ D-Logos ∧ implements(e, RunTests)}
+# 功能 ⊢ {Run_Tests, Init_Run, Validate_Tests}
+# =============================================================================
+
 
 """D-Logos 测试脚本 - 直接导入模块"""
 

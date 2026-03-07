@@ -11,6 +11,7 @@ Tags:
 - change-semantics
 - design
 - d-logos
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # 变更语义分析器设计

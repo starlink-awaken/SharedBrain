@@ -1,3 +1,22 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Main ≡ Module
+# 内涵 ≝ {Main}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Main)}
+# 功能 ⊢ {Init_Main, Execute_Main, Validate_Main}
+# =============================================================================
+
 """Thin shim — delegates to the canonical bos_daemon.api package.
 
 The full FastAPI application now lives at ``bos_daemon/api.py``.
@@ -6,7 +25,6 @@ This file is kept for backward compatibility so existing imports of the form
 """
 
 # ruff: noqa: F401
-from __future__ import annotations
 
 import sys
 from pathlib import Path

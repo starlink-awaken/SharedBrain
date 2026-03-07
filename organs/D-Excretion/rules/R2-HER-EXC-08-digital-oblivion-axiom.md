@@ -11,6 +11,7 @@ Tags:
 - axiom
 - excretion
 - oblivion
+Authority: organs/D-Excretion/AGENTS.md
 ---
 
 # 🥀 数字遗忘与裁剪公理 (Digital Oblivion Axiom)

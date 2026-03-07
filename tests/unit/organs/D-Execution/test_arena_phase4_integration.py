@@ -1,3 +1,22 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Arena Phase4 Integration ≡ Test
+# 内涵 ≝ {Test, Arena, Phase4, Integration}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestArenaPhase4Integration)}
+# 功能 ⊢ {Test_Arena, Arena_Phase4, Phase4_Init}
+# =============================================================================
+
 """
 ---
 Type: Test
@@ -27,13 +46,11 @@ Verifies:
 - BenchmarkResult.overall_score() computes correctly
 - BenchmarkResult.summary_dict() returns the correct shape
 """
-from __future__ import annotations
 
 import pytest
 
 from conductor.arena.arena import Arena, BenchmarkResult, Scenario, ScenarioResult
 from organs.D_Execution.organs.symphony.stage_manager import PolishingStageHelper, StageManager
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -42,7 +59,6 @@ from organs.D_Execution.organs.symphony.stage_manager import PolishingStageHelpe
 def _make_polishing_helper(context: dict | None = None) -> PolishingStageHelper:
     sm = StageManager(initial_context=context or {})
     return PolishingStageHelper(sm)
-
 
 def _make_scenario_result(success: bool, density: float) -> ScenarioResult:
     sr = ScenarioResult(
@@ -58,7 +74,6 @@ def _make_scenario_result(success: bool, density: float) -> ScenarioResult:
     sr.autonomy = 1.0
     sr.intelligence_density = density
     return sr
-
 
 # ---------------------------------------------------------------------------
 # BenchmarkResult.overall_score()
@@ -84,7 +99,6 @@ class TestBenchmarkResultOverallScore:
         br = BenchmarkResult()
         br.scenarios.append(_make_scenario_result(True, 0.75))
         assert br.overall_score() == br.overall_density()
-
 
 # ---------------------------------------------------------------------------
 # BenchmarkResult.summary_dict()
@@ -118,7 +132,6 @@ class TestBenchmarkResultSummaryDict:
         sd = br.summary_dict()
         # Should be rounded to 4 dp
         assert len(str(sd["overall_score"]).split(".")[-1]) <= 4
-
 
 # ---------------------------------------------------------------------------
 # PolishingStageHelper.run_arena_self_review()
@@ -177,7 +190,6 @@ class TestRunArenaSelfReview:
         result = helper.run_arena_self_review()
         assert isinstance(result["detail"], str)
         assert len(result["detail"]) > 0
-
 
 # ---------------------------------------------------------------------------
 # PolishingStageHelper.check_exit_conditions() — arena_reviewed key

@@ -12,6 +12,15 @@ Tags:
 - steps
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Pipeline Steps ≡ Pipeline
+# 内涵 ≝ {Pipeline, Steps}
+# 外延 ≝ {e | e ∈ D-Logos ∧ implements(e, PipelineSteps)}
+# 功能 ⊢ {Pipeline_Steps, Init_Pipeline, Validate_Steps}
+# =============================================================================
+
 
 import time
 from abc import ABC, abstractmethod

@@ -12,6 +12,7 @@ Tags:
 - policy
 - retention
 - trash
+Authority: organs/D-Excretion/AGENTS.md
 ---
 ## 0. 形式化摘要 ≝
 

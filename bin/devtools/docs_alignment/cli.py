@@ -10,8 +10,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for cli.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Cli ≡ CLI
+# 内涵 ≝ {Cli}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Cli)}
+# 功能 ⊢ {Init_Cli, Execute_Cli, Validate_Cli}
+# =============================================================================
+
 
 """文档对齐 CLI 工具 - O6 战役
 

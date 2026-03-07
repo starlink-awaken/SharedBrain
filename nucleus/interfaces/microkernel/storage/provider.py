@@ -6,8 +6,18 @@ Layer: L0
 Summary: Root storage provider interface defining connection lifecycle and health management
 Owner: bos-core
 Version: 1.0.0
+Authority: nucleus/Z-Microkernel/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Provider ≡ Module
+# 内涵 ≝ {Provider}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Provider)}
+# 功能 ⊢ {Init_Provider, Execute_Provider, Validate_Provider}
+# =============================================================================
+
 from abc import ABC, abstractmethod
 from typing import Any
 

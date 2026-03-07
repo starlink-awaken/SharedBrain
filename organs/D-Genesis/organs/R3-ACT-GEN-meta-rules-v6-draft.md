@@ -11,6 +11,7 @@ Tags:
 - genesis
 - meta
 - rules
+Authority: organs/D-Genesis/AGENTS.md
 ---
 
 # ⚖️ 元规则 (META RULES)

@@ -14,8 +14,18 @@ Constraint: "[!!] AUTO_ADDED_METADATA"
 Summary: 'Auto-added metadata for nucleus/Z-Microkernel/organs/semantic_matcher.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Semantic Matcher ≡ Module
+# 内涵 ≝ {Semantic, Matcher}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, SemanticMatcher)}
+# 功能 ⊢ {Semantic_Matcher, Init_Semantic, Validate_Matcher}
+# =============================================================================
+
 
 _log = logging.getLogger(__name__)
 

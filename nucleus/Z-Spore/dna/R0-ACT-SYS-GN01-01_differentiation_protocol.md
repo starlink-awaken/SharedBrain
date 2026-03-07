@@ -9,6 +9,7 @@ Summary: '遗传分化协议 - 定义从原型到实体的分化流程，包含�
 Tags:
 - protocol
 - standard
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # 🧬 遗传分化协议 (The Differentiation Protocol) v6.0

@@ -10,6 +10,7 @@ Tags:
   - genesis
   - domain
   - lifecycle
+Authority: organs/D-Genesis/AGENTS.md
 ---
 
 # D-Genesis — 创世引导域 (Genesis Bootstrap Domain)

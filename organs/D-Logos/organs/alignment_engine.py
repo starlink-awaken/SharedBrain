@@ -40,8 +40,18 @@ Owner: '@Architect'
 Layer: L3
 Constraint: "Strict alignment between documentation and implementation"
 Summary: "AlignmentEngine - unified interface for doc-code alignment verification"
+Authority: organs/D-Logos/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Alignment Engine ≡ Engine
+# 内涵 ≝ {Alignment, Engine}
+# 外延 ≝ {e | e ∈ D-Logos ∧ implements(e, AlignmentEngine)}
+# 功能 ⊢ {Alignment_Engine, Init_Alignment, Validate_Engine}
+# =============================================================================
+
 
 _log = logging.getLogger(__name__)
 

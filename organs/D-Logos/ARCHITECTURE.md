@@ -10,6 +10,7 @@ Tags:
 - documentation
 - genome
 - alignment
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # D-Logos 架构设计文档

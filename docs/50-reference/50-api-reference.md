@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain B-OS API Reference
 
 > Version 5.4 | Layers: Z-Microkernel → Domain Organs

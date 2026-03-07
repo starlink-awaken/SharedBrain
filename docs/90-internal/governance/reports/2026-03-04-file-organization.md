@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 文件组织整理报告
 
 **日期**: 2026-03-07  

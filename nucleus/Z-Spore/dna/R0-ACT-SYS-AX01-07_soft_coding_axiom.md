@@ -9,6 +9,7 @@ Summary: '软编码与环境抽象公理 - 禁止硬编码路径，强制使用�
 Tags:
 - axiom
 - principle
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # 🌐 软编码与物理环境抽象公理 (Soft-Coding & Environment Abstraction Axiom)

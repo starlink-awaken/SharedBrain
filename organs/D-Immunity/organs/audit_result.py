@@ -11,6 +11,7 @@ Layer: L3
 Summary: Audit result data structures for the D-Immunity organ.
 Tags:
 - immunity
+Authority: organs/D-Immunity/AGENTS.md
 ---
 """
 

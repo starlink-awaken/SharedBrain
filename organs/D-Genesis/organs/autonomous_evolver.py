@@ -7,8 +7,18 @@ Owner: '@Prime'
 Layer: L3
 Constraint: "[!!] AUTONOMOUS_EVOLVER"
 Summary: 'AutonomousEvolver — self-evolving loop: Arena errors → LLM patch → Devil audit → hot-load.'
+Authority: organs/D-Genesis/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Autonomous Evolver ≡ Module
+# 内涵 ≝ {Autonomous, Evolver}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, AutonomousEvolver)}
+# 功能 ⊢ {Autonomous_Evolver, Init_Autonomous, Validate_Evolver}
+# =============================================================================
+
 import logging
 import os
 import time

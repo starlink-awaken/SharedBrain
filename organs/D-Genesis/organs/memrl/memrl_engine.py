@@ -1,3 +1,22 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: organs/D-Genesis/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Memrl Engine ≡ Engine
+# 内涵 ≝ {Memrl, Engine}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, MemrlEngine)}
+# 功能 ⊢ {Memrl_Engine, Init_Memrl, Validate_Engine}
+# =============================================================================
+
 """
 ---
 Type: Module
@@ -17,7 +36,6 @@ Usage::
     engine.learn()
     action = engine.select_action("task_complex")
 """
-from __future__ import annotations
 
 import logging
 import random
@@ -38,7 +56,6 @@ DEFAULT_GAMMA = 0.9       # discount factor
 DEFAULT_EPSILON = 0.1     # exploration rate
 REPLAY_BUFFER_MAXLEN = 10_000
 
-
 @dataclass
 class Transition:
     state: str
@@ -46,7 +63,6 @@ class Transition:
     reward: float
     next_state: str
     done: bool = False
-
 
 class MEMRLEngine:
     """Tabular Q-Learning with experience replay and SQLite persistence."""

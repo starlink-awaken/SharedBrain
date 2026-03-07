@@ -14,8 +14,18 @@ Tags:
 - fastapi
 - websocket
 - realtime
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Server ≡ Server
+# 内涵 ≝ {Server}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Server)}
+# 功能 ⊢ {Init_Server, Execute_Server, Validate_Server}
+# =============================================================================
+
 
 from __future__ import annotations
 

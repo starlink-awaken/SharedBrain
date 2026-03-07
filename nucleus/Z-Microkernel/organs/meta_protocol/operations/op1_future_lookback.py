@@ -1,5 +1,23 @@
 """
 ---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Op1 Future Lookback ≡ Module
+# 内涵 ≝ {Op1, Future, Lookback}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Op1FutureLookback)}
+# 功能 ⊢ {Op1_Future, Future_Lookback, Lookback_Init}
+# =============================================================================
+
+"""
+---
 Type: CognitiveOperation
 Status: ACTIVE
 Version: 2.0.0

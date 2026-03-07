@@ -11,6 +11,7 @@ Tags:
 - genesis
 - mapping
 - physiological
+Authority: organs/D-Genesis/AGENTS.md
 ---
 
 # B-OS Physiological Systems Mapping

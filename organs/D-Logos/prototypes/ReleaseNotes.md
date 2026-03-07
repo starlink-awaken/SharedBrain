@@ -9,6 +9,7 @@ Tags:
 - release
 - changelog
 - prototype
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # ReleaseNotes - 发布说明原型

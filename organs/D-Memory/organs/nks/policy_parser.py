@@ -24,8 +24,18 @@ Tags:
 - policy-engine
 - rbac
 - access-control
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Policy Parser ≡ Parser
+# 内涵 ≝ {Policy, Parser}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, PolicyParser)}
+# 功能 ⊢ {Policy_Parser, Init_Policy, Validate_Parser}
+# =============================================================================
+
 _log = logging.getLogger(__name__)
 # Inject nucleus paths
 _log = logging.getLogger(__name__)

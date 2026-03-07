@@ -7,8 +7,18 @@ Summary: Session manager tracking soul sessions with in-memory and SQLite-backed
 Owner: bos-core
 Version: 1.0.0
 module: session_manager
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Session Manager ≡ Manager
+# 内涵 ≝ {Session, Manager}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, SessionManager)}
+# 功能 ⊢ {Session_Manager, Init_Session, Validate_Manager}
+# =============================================================================
+
 from __future__ import annotations
 
 import json

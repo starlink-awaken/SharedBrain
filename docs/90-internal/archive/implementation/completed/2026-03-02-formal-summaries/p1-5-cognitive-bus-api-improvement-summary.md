@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for p1-5-cognitive-bus-api-improvement-summary.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # Cognitive Bus API Improvement Summary

@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 03-memory-push-service.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # MemoryPushService 方案

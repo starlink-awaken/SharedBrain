@@ -9,6 +9,7 @@ Tags:
 - agent-index
 - error-codes
 - quick-reference
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # ErrorCodes - 错误码原型

@@ -1,4 +1,22 @@
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Properties Core ≡ Test
+# 内涵 ≝ {Test, Properties, Core}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestPropertiesCore)}
+# 功能 ⊢ {Test_Properties, Properties_Core, Core_Init}
+# =============================================================================
+
+"""
 Property-based tests for Meta-Protocol core data models.
 
 Feature: meta-protocol-engine

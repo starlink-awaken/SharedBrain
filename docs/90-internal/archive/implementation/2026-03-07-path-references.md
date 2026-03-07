@@ -9,6 +9,7 @@ Tags:
   - migration
   - path-references
   - phase-3
+Authority: docs/AGENTS.md
 ---
 
 # Path References To Update

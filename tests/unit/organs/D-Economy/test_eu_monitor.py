@@ -4,8 +4,18 @@ Type: Tests
 Status: Active
 Layer: L5-Economy
 Summary: Unit tests for EUMonitor — threshold detection, callbacks, start/stop.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Eu Monitor ≡ Test
+# 内涵 ≝ {Test, Eu, Monitor}
+# 外延 ≝ {e | e ∈ D-Economy ∧ implements(e, TestEuMonitor)}
+# 功能 ⊢ {Test_Eu, Eu_Monitor, Monitor_Init}
+# =============================================================================
+
 
 import os
 import sys

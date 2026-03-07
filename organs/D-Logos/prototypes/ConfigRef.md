@@ -9,6 +9,7 @@ Tags:
 - agent-index
 - config-reference
 - quick-reference
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # ConfigRef - 配置参考原型

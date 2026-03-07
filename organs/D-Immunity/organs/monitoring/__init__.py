@@ -17,8 +17,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for __init__.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+#   Init   ≡ Module
+# 内涵 ≝ {, , Init, , }
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, Init)}
+# 功能 ⊢ {Init_  Init  , Execute_  Init  , Validate_  Init  }
+# =============================================================================
+
 """
 B-OS 监控指标系统
 

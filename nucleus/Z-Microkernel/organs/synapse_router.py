@@ -1,5 +1,23 @@
 """
 ---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Synapse Router ≡ Router
+# 内涵 ≝ {Synapse, Router}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, SynapseRouter)}
+# 功能 ⊢ {Synapse_Router, Init_Synapse, Validate_Router}
+# =============================================================================
+
+"""
+---
 Type: Backward Compatibility Shim
 Status: ACTIVE
 Version: 2.0.0

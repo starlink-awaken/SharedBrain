@@ -17,8 +17,18 @@ Version: 1.0.0
 Owner: '@Architect'
 Layer: L3
 Summary: "Internal LLM Worker implementing Universal Synapse Architecture"
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Internal Llm Worker ≡ Worker
+# 内涵 ≝ {Internal, Llm, Worker}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, InternalLlmWorker)}
+# 功能 ⊢ {Internal_Llm, Llm_Worker, Worker_Init}
+# =============================================================================
+
 
 _log = logging.getLogger(__name__)
 BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())

@@ -26,6 +26,7 @@ Tags:
 - runtime
 - state
 - failover
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
 

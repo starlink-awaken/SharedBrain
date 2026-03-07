@@ -13,8 +13,18 @@ Tags:
 - scanner
 - impact
 - reference
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Impact Scanner ≡ Scanner
+# 内涵 ≝ {Impact, Scanner}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, ImpactScanner)}
+# 功能 ⊢ {Impact_Scanner, Init_Impact, Validate_Scanner}
+# =============================================================================
+
 
 from __future__ import annotations
 

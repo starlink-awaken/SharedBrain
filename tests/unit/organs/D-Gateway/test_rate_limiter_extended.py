@@ -1,4 +1,22 @@
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Rate Limiter Extended ≡ Test
+# 内涵 ≝ {Test, Rate, Limiter, Extended}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestRateLimiterExtended)}
+# 功能 ⊢ {Test_Rate, Rate_Limiter, Limiter_Init}
+# =============================================================================
+
+"""
 Extended unit tests for RateLimiter and RateLimitConfig.
 Covers bucket creation, token consumption, wait times, cleanup, reset.
 """

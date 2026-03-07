@@ -6,8 +6,18 @@ Version: 1.0.0
 Owner: '@Architect'
 Layer: L3
 Summary: "End-to-End Swarm Demo: Scraper -> LLM -> HITL -> Notifier"
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Run E2e Synapse Swarm ≡ Module
+# 内涵 ≝ {Run, E2e, Synapse, Swarm}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, RunE2eSynapseSwarm)}
+# 功能 ⊢ {Run_E2e, E2e_Synapse, Synapse_Init}
+# =============================================================================
+
 
 import builtins
 import os

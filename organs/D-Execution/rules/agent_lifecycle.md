@@ -11,6 +11,7 @@ Tags:
 - execution
 - lifecycle
 - orchestration
+Authority: organs/D-Execution/AGENTS.md
 ---
 
 # 🔄 Agent 生命周期管理规范

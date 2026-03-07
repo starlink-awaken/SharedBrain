@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 30-strategic-assessment.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # Strategic Architecture Assessment: SharedBrain B-OS

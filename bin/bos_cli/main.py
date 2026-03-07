@@ -10,8 +10,18 @@ Tags:
   - cli
   - toolchain
   - observability
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Main ≡ Module
+# 内涵 ≝ {Main}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Main)}
+# 功能 ⊢ {Init_Main, Execute_Main, Validate_Main}
+# =============================================================================
+
 import argparse
 import json
 import os

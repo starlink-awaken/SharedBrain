@@ -16,6 +16,15 @@ Tags:
 - truncation
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Output Reshaper ≡ Module
+# 内涵 ≝ {Output, Reshaper}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, OutputReshaper)}
+# 功能 ⊢ {Output_Reshaper, Init_Output, Validate_Reshaper}
+# =============================================================================
+
 
 # 🔄 OutputReshaper - The output reshaping system
 # Purpose: Intelligent compression and truncation of long outputs, optimizing token usage

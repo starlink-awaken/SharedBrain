@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 02-session-persistence.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # 会话持久化到 SQLite 方案

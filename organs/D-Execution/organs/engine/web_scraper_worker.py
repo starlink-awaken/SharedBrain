@@ -17,8 +17,18 @@ Version: 1.0.0
 Owner: '@Architect'
 Layer: L3
 Summary: "Web Scraper Worker for active execution scenarios"
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Web Scraper Worker ≡ Worker
+# 内涵 ≝ {Web, Scraper, Worker}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, WebScraperWorker)}
+# 功能 ⊢ {Web_Scraper, Scraper_Worker, Worker_Init}
+# =============================================================================
+
 
 _log = logging.getLogger(__name__)
 BOS_ROOT = os.environ.get("BOS_ROOT")

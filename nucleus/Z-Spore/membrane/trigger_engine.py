@@ -9,8 +9,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for trigger_engine.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Trigger Engine ≡ Engine
+# 内涵 ≝ {Trigger, Engine}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, TriggerEngine)}
+# 功能 ⊢ {Trigger_Engine, Init_Trigger, Validate_Engine}
+# =============================================================================
+
 
 """
 TriggerEngine 触发器引擎实现

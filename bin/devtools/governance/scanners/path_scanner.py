@@ -13,8 +13,18 @@ Tags:
 - scanner
 - path
 - security
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Path Scanner ≡ Scanner
+# 内涵 ≝ {Path, Scanner}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, PathScanner)}
+# 功能 ⊢ {Path_Scanner, Init_Path, Validate_Scanner}
+# =============================================================================
+
 
 from __future__ import annotations
 

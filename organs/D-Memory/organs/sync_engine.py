@@ -20,8 +20,18 @@ Constraint: "[!!] AUTO_ADDED_METADATA"
 Summary: 'Auto-added metadata for organs/D-Memory/organs/sync_engine.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Sync Engine ≡ Engine
+# 内涵 ≝ {Sync, Engine}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, SyncEngine)}
+# 功能 ⊢ {Sync_Engine, Init_Sync, Validate_Engine}
+# =============================================================================
+
 
 """
 ---

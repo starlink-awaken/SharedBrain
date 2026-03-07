@@ -9,8 +9,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for health_dashboard.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Health Dashboard ≡ Dashboard
+# 内涵 ≝ {Health, Dashboard}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, HealthDashboard)}
+# 功能 ⊢ {Health_Dashboard, Init_Health, Validate_Dashboard}
+# =============================================================================
+
 
 # ---------------------------------------------------------------------------
 # Early --help handling (before heavy TUI imports so it works without deps)

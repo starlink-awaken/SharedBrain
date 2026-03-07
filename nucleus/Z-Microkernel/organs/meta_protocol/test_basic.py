@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Basic ≡ Test
+# 内涵 ≝ {Test, Basic}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, TestBasic)}
+# 功能 ⊢ {Test_Basic, Init_Test, Validate_Basic}
+# =============================================================================
+
+"""
 Basic verification script for Meta-Protocol Engine.
 
 Run this to verify the core implementation works.

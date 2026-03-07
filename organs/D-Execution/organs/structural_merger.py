@@ -18,8 +18,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for structural_merger.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Structural Merger ≡ Module
+# 内涵 ≝ {Structural, Merger}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, StructuralMerger)}
+# 功能 ⊢ {Structural_Merger, Init_Structural, Validate_Merger}
+# =============================================================================
+
 
 # structural_merger.py
 _log = logging.getLogger(__name__)

@@ -1,5 +1,23 @@
 """
 ---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Service ≡ Service
+# 内涵 ≝ {Service}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Service)}
+# 功能 ⊢ {Init_Service, Execute_Service, Validate_Service}
+# =============================================================================
+
+"""
+---
 Type: Service
 Status: ACTIVE
 Version: 2.0.0

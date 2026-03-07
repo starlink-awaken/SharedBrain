@@ -13,6 +13,15 @@ Tags:
 - excretion
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Lysosome Protocol ≡ Module
+# 内涵 ≝ {Lysosome, Protocol}
+# 外延 ≝ {e | e ∈ D-Excretion ∧ implements(e, LysosomeProtocol)}
+# 功能 ⊢ {Lysosome_Protocol, Init_Lysosome, Validate_Protocol}
+# =============================================================================
+
 import hashlib
 import json
 import logging

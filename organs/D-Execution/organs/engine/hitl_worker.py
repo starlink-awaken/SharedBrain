@@ -15,8 +15,18 @@ Version: 1.0.0
 Owner: '@Architect'
 Layer: L3
 Summary: "Human-In-The-Loop (HITL) Worker implementing Universal Synapse Architecture"
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Hitl Worker ≡ Worker
+# 内涵 ≝ {Hitl, Worker}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, HitlWorker)}
+# 功能 ⊢ {Hitl_Worker, Init_Hitl, Validate_Worker}
+# =============================================================================
+
 
 _log = logging.getLogger(__name__)
 BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())

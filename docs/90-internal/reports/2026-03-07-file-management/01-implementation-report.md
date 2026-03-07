@@ -10,6 +10,7 @@ Tags:
   - migration
   - file-management
   - completed
+Authority: docs/AGENTS.md
 ---
 
 # File Management Architecture Implementation Report

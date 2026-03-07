@@ -12,8 +12,18 @@ Tags:
 - governance
 - fixer
 - metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Metadata Fixer ≡ Module
+# 内涵 ≝ {Metadata, Fixer}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, MetadataFixer)}
+# 功能 ⊢ {Metadata_Fixer, Init_Metadata, Validate_Fixer}
+# =============================================================================
+
 
 from __future__ import annotations
 

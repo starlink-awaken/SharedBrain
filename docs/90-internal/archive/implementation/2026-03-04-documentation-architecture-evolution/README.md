@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for README.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # 文档体系化建设：问题诊断与解决方案

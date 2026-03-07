@@ -28,6 +28,15 @@ Tags:
   - task-envelope
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Vision Parser ≡ Parser
+# 内涵 ≝ {Vision, Parser}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, VisionParser)}
+# 功能 ⊢ {Vision_Parser, Init_Vision, Validate_Parser}
+# =============================================================================
+
 # ─────────────────────────────────────────────────────────────────────────────
 # organs/D-Execution/organs/engine/vision_parser.py
 # VisionParser: Vision text → list[TaskEnvelope]

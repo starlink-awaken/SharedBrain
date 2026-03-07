@@ -10,8 +10,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for governance.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Governance ≡ Module
+# 内涵 ≝ {Governance}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Governance)}
+# 功能 ⊢ {Init_Governance, Execute_Governance, Validate_Governance}
+# =============================================================================
+
 
 """
 架构治理主入口

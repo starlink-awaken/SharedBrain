@@ -9,6 +9,15 @@ Version: 1.0.0
 Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Nks Task Planner ≡ Module
+# 内涵 ≝ {Nks, Task, Planner}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, NksTaskPlanner)}
+# 功能 ⊢ {Nks_Task, Task_Planner, Planner_Init}
+# =============================================================================
+
 
 from __future__ import annotations
 

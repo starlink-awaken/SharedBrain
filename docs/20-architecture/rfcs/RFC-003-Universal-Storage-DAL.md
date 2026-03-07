@@ -5,6 +5,7 @@ Type: Architecture
 Layer: L2
 Owner: @Architect
 Created: 2026-03-06
+Authority: docs/AGENTS.md
 ---
 
 # 1. 摘要 (Summary)

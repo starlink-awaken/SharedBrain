@@ -1,4 +1,22 @@
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Capability Match ≡ Test
+# 内涵 ≝ {Test, Capability, Match}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestCapabilityMatch)}
+# 功能 ⊢ {Test_Capability, Capability_Match, Match_Init}
+# =============================================================================
+
+"""
 Tests for CAPABILITY_MATCH routing strategy in SynapseRouter.
 """
 

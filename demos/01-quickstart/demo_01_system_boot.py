@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Demo 01 System Boot ≡ Module
+# 内涵 ≝ {Demo, 01, System, Boot}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, Demo01SystemBoot)}
+# 功能 ⊢ {Demo_01, 01_System, System_Init}
+# =============================================================================
+
+"""
 Demo 01: 系统启动演示
 
 描述：演示 SharedBrain B-OS 的基础启动流程

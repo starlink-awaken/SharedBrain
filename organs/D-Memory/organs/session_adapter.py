@@ -26,6 +26,7 @@ Tags:
 - adapter
 - session
 - conversion
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
 

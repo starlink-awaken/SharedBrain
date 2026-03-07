@@ -7,8 +7,18 @@ Owner: '@Copilot'
 Layer: Z-Microkernel
 Summary: DomainBus hardening tests — malformed BOS-URI targets, unknown domains,
          invalid methods, and input edge cases for call()
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Domain Bus Hardening ≡ Test
+# 内涵 ≝ {Test, Domain, Bus, Hardening}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestDomainBusHardening)}
+# 功能 ⊢ {Test_Domain, Domain_Bus, Bus_Init}
+# =============================================================================
+
 from __future__ import annotations
 
 import pytest

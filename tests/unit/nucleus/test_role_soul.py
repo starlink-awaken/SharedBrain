@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Role Soul ≡ Test
+# 内涵 ≝ {Test, Role, Soul}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestRoleSoul)}
+# 功能 ⊢ {Test_Role, Role_Soul, Soul_Init}
+# =============================================================================
+
 from nucleus.interfaces.role import Role, SoulSchema
 
 

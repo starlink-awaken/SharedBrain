@@ -10,6 +10,7 @@ Tags:
   - deprecated
   - refactoring
   - completed
+Authority: docs/AGENTS.md
 ---
 
 # Deprecated Files Cleanup Report

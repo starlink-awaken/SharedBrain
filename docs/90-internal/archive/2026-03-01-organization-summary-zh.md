@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Tests 目录整理总结
 
 ## 完成状态：✅ 全部完成

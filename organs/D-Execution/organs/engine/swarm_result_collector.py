@@ -15,6 +15,15 @@ Layer: L3
 Summary: 'SwarmResultCollector — Polls message bus for TaskResult messages from workers and feeds them into SwarmLifecycleManager.'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Swarm Result Collector ≡ Module
+# 内涵 ≝ {Swarm, Result, Collector}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, SwarmResultCollector)}
+# 功能 ⊢ {Swarm_Result, Result_Collector, Collector_Init}
+# =============================================================================
+
 
 _log = logging.getLogger(__name__)
 

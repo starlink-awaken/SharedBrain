@@ -1,3 +1,22 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-LG01-01_meta_rules.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Rfc Pipeline ≡ Pipeline
+# 内涵 ≝ {Rfc, Pipeline}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, RfcPipeline)}
+# 功能 ⊢ {Rfc_Pipeline, Init_Rfc, Validate_Pipeline}
+# =============================================================================
+
 """
 ---
 Type: Module
@@ -18,7 +37,6 @@ Usage::
     pipe.enforce(rfc_id)                # fails if no quorum
     trail = pipe.audit_trail(rfc_id)
 """
-from __future__ import annotations
 
 import json
 import logging
@@ -32,14 +50,12 @@ from pathlib import Path
 
 _log = logging.getLogger(__name__)
 
-
 class RFCState(str, Enum):
     DRAFT = "DRAFT"
     VOTING = "VOTING"
     ENFORCED = "ENFORCED"
     REJECTED = "REJECTED"
     REVOKED = "REVOKED"
-
 
 @dataclass
 class RFC:
@@ -64,10 +80,8 @@ class RFC:
             return False
         return s["yes"] / s["total"] >= self.quorum_threshold
 
-
 class RFCPipelineError(Exception):
     pass
-
 
 class RFCPipeline:
     """Thread-safe RFC lifecycle manager backed by SQLite."""

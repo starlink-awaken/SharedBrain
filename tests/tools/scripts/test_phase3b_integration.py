@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Phase3b Integration ≡ Test
+# 内涵 ≝ {Test, Phase3b, Integration}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestPhase3bIntegration)}
+# 功能 ⊢ {Test_Phase3b, Phase3b_Integration, Integration_Init}
+# =============================================================================
+
+"""
 Phase 3b: 核心功能集成测试
 
 测试范围：

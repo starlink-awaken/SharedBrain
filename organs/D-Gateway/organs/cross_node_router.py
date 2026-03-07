@@ -6,8 +6,18 @@ Layer: L3
 Summary: Cross-node router for distributing messages across registered BOS nodes.
 Owner: bos-core
 Version: 1.0.0
+Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Cross Node Router ≡ Router
+# 内涵 ≝ {Cross, Node, Router}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, CrossNodeRouter)}
+# 功能 ⊢ {Cross_Node, Node_Router, Router_Init}
+# =============================================================================
+
 import asyncio
 import json
 import logging

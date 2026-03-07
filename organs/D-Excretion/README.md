@@ -9,6 +9,7 @@ Summary: '排泄器官 - 负责系统的清理、归档和熵减操作'
 Tags:
 - archive
 - excretion
+Authority: organs/D-Excretion/AGENTS.md
 ---
 
 # D-Excretion - 排泄域

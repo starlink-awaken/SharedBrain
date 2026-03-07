@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for Microkernel_Decoupling_Design.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # Microkernel & Domain Decoupling Design

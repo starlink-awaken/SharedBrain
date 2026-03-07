@@ -37,6 +37,7 @@ Tags:
 - documentation
 - genome
 - membrane
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # 🧬 D-Logos 细胞膜：文档基因组完整性契约 (Document Genome Integrity Contract)

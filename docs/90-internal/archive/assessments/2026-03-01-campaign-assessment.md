@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 31-campaign-assessment.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # Campaign Architecture Assessment: SharedBrain B-OS

@@ -1,5 +1,23 @@
 """
 ---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Op7 Knowledge First ≡ Module
+# 内涵 ≝ {Op7, Knowledge, First}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Op7KnowledgeFirst)}
+# 功能 ⊢ {Op7_Knowledge, Knowledge_First, First_Init}
+# =============================================================================
+
+"""
+---
 Type: CognitiveOperation
 Status: ACTIVE
 Version: 2.0.0

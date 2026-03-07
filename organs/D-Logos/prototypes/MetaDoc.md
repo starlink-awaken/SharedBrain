@@ -10,6 +10,7 @@ Tags:
 - meta-doc
 - bootstrap
 - self-description
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # MetaDoc - 元文档原型

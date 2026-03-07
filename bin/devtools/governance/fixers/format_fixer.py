@@ -13,8 +13,18 @@ Tags:
 - fixer
 - format
 - black
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Format Fixer ≡ Module
+# 内涵 ≝ {Format, Fixer}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, FormatFixer)}
+# 功能 ⊢ {Format_Fixer, Init_Format, Validate_Fixer}
+# =============================================================================
+
 
 from __future__ import annotations
 

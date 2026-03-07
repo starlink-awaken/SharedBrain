@@ -17,8 +17,18 @@ Owner: '@Sisyphus'
 Layer: L3
 Constraint: "[!] FIVE_LAYER_WORKSPACE_PROTOCOL"
 Summary: 'WorkspaceManager: 五层工作空间调度器，管理 Agent 工作空间生命周期和磁盘配额'
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Workspace Manager ≡ Manager
+# 内涵 ≝ {Workspace, Manager}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, WorkspaceManager)}
+# 功能 ⊢ {Workspace_Manager, Init_Workspace, Validate_Manager}
+# =============================================================================
+
 
 # 尝试标准导入路径
 try:

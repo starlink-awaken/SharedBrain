@@ -22,8 +22,18 @@ Tags:
 - test
 - nks
 - semantic-search
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Semantic Search ≡ Test
+# 内涵 ≝ {Test, Semantic, Search}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestSemanticSearch)}
+# 功能 ⊢ {Test_Semantic, Semantic_Search, Search_Init}
+# =============================================================================
+
 _log = logging.getLogger(__name__)
 # Setup paths
 sys.path.insert(

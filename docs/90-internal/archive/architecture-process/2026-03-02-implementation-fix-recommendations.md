@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for Implementation_Fix_Recommendations.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # Implementation Fix Recommendations (Technical Deep-Dive)

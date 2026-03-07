@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 04-d-economy-integration.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # D-Economy 集成方案

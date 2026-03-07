@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 06-checkpoint-manager.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # CheckpointManager 详细实施设计

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: 存储统一抽象与分布式架构演进 (Universal Storage DAL & Distributed Evolution)
 
 ## 1. 概述 (Overview)

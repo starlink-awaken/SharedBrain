@@ -13,6 +13,7 @@ Tags:
 - protocol
 - standard
 - symphony
+Authority: organs/D-Execution/AGENTS.md
 ---
 
 # 🎵 Symphony 协议 v2.0 (D-Execution 版本)

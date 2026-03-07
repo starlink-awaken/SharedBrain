@@ -1,10 +1,28 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Redis Queue ≡ Test
+# 内涵 ≝ {Test, Redis, Queue}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestRedisQueue)}
+# 功能 ⊢ {Test_Redis, Redis_Queue, Queue_Init}
+# =============================================================================
+
 """
 Tests for RedisMessageQueue, _RequestTrace, and metrics integration in D-Gateway.
 
 TDD-compliant: all tests are written before (or alongside) the implementation
 as per the Nine Articles, Article III.
 """
-from __future__ import annotations
 
 import os
 import sys
@@ -22,11 +40,9 @@ if _WORKSPACE not in sys.path:
 # Delay actual imports until after env manipulation so env patching works
 # correctly in each test.
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-
 
 def _import_redis_queue():
     """Fresh import of RedisMessageQueue so env vars take effect."""
@@ -38,7 +54,6 @@ def _import_redis_queue():
 
     return RedisMessageQueue
 
-
 def _import_federation_router():
     """Fresh import of federation_router module."""
     for key in list(sys.modules.keys()):
@@ -48,11 +63,9 @@ def _import_federation_router():
 
     return mod
 
-
 # ===========================================================================
 # Task 4 — RedisMessageQueue
 # ===========================================================================
-
 
 class TestRedisQueueUnavailableWithoutUrl:
     """BOS_REDIS_URL not set → queue reports unavailable, no crash."""
@@ -87,11 +100,9 @@ class TestRedisQueueUnavailableWithoutUrl:
         q = RMQ("test-queue")
         assert q.queue_length() == -1
 
-
 # ===========================================================================
 # Task 2 — _RequestTrace
 # ===========================================================================
-
 
 class TestRequestTrace:
     """_RequestTrace logs elapsed time on finish()."""
@@ -135,11 +146,9 @@ class TestRequestTrace:
         assert isinstance(elapsed, float)
         assert elapsed >= 0.0
 
-
 # ===========================================================================
 # Task 3 — Metrics integration
 # ===========================================================================
-
 
 class TestMetricsIncrementOnRoute:
     """_metrics.increment is called in routing paths."""
@@ -197,11 +206,9 @@ class TestMetricsIncrementOnRoute:
             "gateway.errors_total", labels={"type": "unknown_node"}
         )
 
-
 # ===========================================================================
 # Redis fallback: connection failure scenario
 # ===========================================================================
-
 
 class TestRedisConnectionFallback:
     """Redis URL set but server unreachable → graceful fallback with warning log."""

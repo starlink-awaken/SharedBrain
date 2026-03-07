@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Stress Test Omni ≡ Test
+# 内涵 ≝ {Stress, Test, Omni}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, StressTestOmni)}
+# 功能 ⊢ {Stress_Test, Test_Omni, Omni_Init}
+# =============================================================================
+
 # stress_test_omni.py
 import asyncio
 import os

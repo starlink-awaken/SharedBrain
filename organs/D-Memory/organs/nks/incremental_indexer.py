@@ -29,8 +29,18 @@ Tags:
 - incremental-indexing
 - file-signatures
 - change-detection
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Incremental Indexer ≡ Module
+# 内涵 ≝ {Incremental, Indexer}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, IncrementalIndexer)}
+# 功能 ⊢ {Incremental_Indexer, Init_Incremental, Validate_Indexer}
+# =============================================================================
+
 _log = logging.getLogger(__name__)
 sys.path.insert(0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
 

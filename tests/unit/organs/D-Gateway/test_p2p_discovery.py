@@ -9,8 +9,18 @@ Constraint: "[!!] AUTO_ADDED_METADATA"
 Summary: 'Auto-added metadata for organs/D-Gateway/tests/test_p2p_discovery.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test P2p Discovery ≡ Test
+# 内涵 ≝ {Test, P2p, Discovery}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestP2pDiscovery)}
+# 功能 ⊢ {Test_P2p, P2p_Discovery, Discovery_Init}
+# =============================================================================
+
 
 import logging
 import os

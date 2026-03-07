@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for README.md'
 Tags:
 - auto-metadata
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # 文档对齐工具 - O6 战役

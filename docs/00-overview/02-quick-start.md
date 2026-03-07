@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # B-OS Quickstart
 
 > Get up and running with SharedBrain B-OS in 5 minutes.

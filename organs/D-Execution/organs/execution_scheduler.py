@@ -4,6 +4,7 @@ Type: Organ
 Status: Active
 Layer: D-Execution
 Summary: Task scheduler with priority queue, state machine, and execution lifecycle management
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
 import dataclasses

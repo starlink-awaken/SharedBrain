@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Uri Locking ≡ Test
+# 内涵 ≝ {Test, Uri, Locking}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestUriLocking)}
+# 功能 ⊢ {Test_Uri, Uri_Locking, Locking_Init}
+# =============================================================================
+
 import asyncio
 import os
 import sys

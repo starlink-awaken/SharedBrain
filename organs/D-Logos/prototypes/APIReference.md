@@ -12,6 +12,7 @@ Tags:
 Owner: '@Prime'
 Constraint: '[!!] GOVERNANCE'
 Summary: 'API reference prototype for AI agent interfaces'
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # APIReference - API 参考原型

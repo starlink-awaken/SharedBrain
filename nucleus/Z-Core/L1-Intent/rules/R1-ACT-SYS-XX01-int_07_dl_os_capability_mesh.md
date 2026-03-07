@@ -10,6 +10,7 @@ Tags:
 - intent
 - strategy
 - vision
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-LG01-01_meta_rules.md
 ---
 
 # 🌐 数字生命操作系统 (DL-OS) 与生态能力网格 (Capability Mesh) 架构设计

@@ -10,6 +10,7 @@ Tags:
 - intent
 - strategy
 - vision
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-LG01-01_meta_rules.md
 ---
 
 # 👁️ 数字本我：愿景、使命与演化方向

@@ -1,4 +1,22 @@
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Demo Uri Router Metrics ≡ Router
+# 内涵 ≝ {Demo, Uri, Router, Metrics}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, DemoUriRouterMetrics)}
+# 功能 ⊢ {Demo_Uri, Uri_Router, Router_Init}
+# =============================================================================
+
 """Test script for URIRouter metrics integration"""
 
 import sys

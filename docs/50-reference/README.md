@@ -11,6 +11,7 @@ Tags:
   - standards
   - whitepapers
   - index
+Authority: docs/AGENTS.md
 ---
 
 # 📚 Reference

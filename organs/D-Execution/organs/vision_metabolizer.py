@@ -9,6 +9,15 @@ Layer: L3
 Summary: "VisionMetabolizer - Transforms high-level visions into IntentParticle DAGs"
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Vision Metabolizer ≡ Module
+# 内涵 ≝ {Vision, Metabolizer}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, VisionMetabolizer)}
+# 功能 ⊢ {Vision_Metabolizer, Init_Vision, Validate_Metabolizer}
+# =============================================================================
+
 import logging
 import os
 import sys

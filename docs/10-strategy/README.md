@@ -11,6 +11,7 @@ Tags:
   - roadmap
   - vision
   - index
+Authority: docs/AGENTS.md
 ---
 
 # 🎯 Strategy

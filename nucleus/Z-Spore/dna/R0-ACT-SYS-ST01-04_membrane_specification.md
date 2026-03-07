@@ -9,6 +9,7 @@ Summary: 基因组 文档：ST01 04 membrane specification
 Tags:
 - genome
 - ontology
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # 📐 04-物理细胞膜执行标准 (Physical Membrane Specification)

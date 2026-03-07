@@ -11,6 +11,7 @@ Tags:
 - filesystem
 - genesis
 - semantic
+Authority: organs/D-Genesis/AGENTS.md
 ---
 
 ## 0. 形式化摘要 ≝

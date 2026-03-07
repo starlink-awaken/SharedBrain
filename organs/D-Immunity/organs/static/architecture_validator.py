@@ -1,5 +1,23 @@
 """
 ---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: organs/D-Immunity/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Architecture Validator ≡ Validator
+# 内涵 ≝ {Architecture, Validator}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, ArchitectureValidator)}
+# 功能 ⊢ {Architecture_Validator, Init_Architecture, Validate_Validator}
+# =============================================================================
+
+"""
+---
 Type: Guard
 Status: Active
 Layer: L3

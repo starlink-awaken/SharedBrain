@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Demo 02 Basic Cli ≡ CLI
+# 内涵 ≝ {Demo, 02, Basic, Cli}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, Demo02BasicCli)}
+# 功能 ⊢ {Demo_02, 02_Basic, Basic_Init}
+# =============================================================================
+
+"""
 Demo 02: 基础 CLI 操作演示
 
 描述：演示 SharedBrain B-OS 的基础 CLI 操作

@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 46-health-check-guide.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # 健康检查验证指南

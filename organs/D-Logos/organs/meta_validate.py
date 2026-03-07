@@ -20,8 +20,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for meta_validate.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Logos/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Meta Validate ≡ Module
+# 内涵 ≝ {Meta, Validate}
+# 外延 ≝ {e | e ∈ D-Logos ∧ implements(e, MetaValidate)}
+# 功能 ⊢ {Meta_Validate, Init_Meta, Validate_Validate}
+# =============================================================================
+
 
 """Meta-Validate - 元验证引擎
 

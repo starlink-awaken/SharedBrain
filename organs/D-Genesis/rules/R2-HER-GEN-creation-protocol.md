@@ -12,6 +12,7 @@ Tags:
 - genesis
 - protocol
 - standard
+Authority: organs/D-Genesis/AGENTS.md
 ---
 
 

@@ -30,6 +30,7 @@ Summary: 'Auto-distilled logic for main_controller.py via Shadow Reasoning.'
 Tags:
 - organ
 - differentiated
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
 

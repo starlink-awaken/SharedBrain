@@ -10,8 +10,18 @@ Tags:
 - async
 - utilities
 - bridge
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Async Utils ≡ Module
+# 内涵 ≝ {Async, Utils}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, AsyncUtils)}
+# 功能 ⊢ {Async_Utils, Init_Async, Validate_Utils}
+# =============================================================================
+
 
 # =============================================================================
 # ASYNC GOVERNANCE POLICY (SharedBrain B-OS)

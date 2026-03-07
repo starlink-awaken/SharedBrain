@@ -9,6 +9,7 @@ Tags:
 - agent-index
 - task-recipes
 - how-to
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # TaskRecipes - 任务食谱原型

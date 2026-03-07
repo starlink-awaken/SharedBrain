@@ -9,6 +9,7 @@ Tags:
   - migration
   - completion
   - final-report
+Authority: docs/AGENTS.md
 ---
 
 # File Management Architecture - Final Migration Report

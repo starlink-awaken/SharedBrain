@@ -15,6 +15,7 @@ Layer: L3
 Summary: Role-based audit logging for the D-Immunity organ.
 Tags:
 - immunity
+Authority: organs/D-Immunity/AGENTS.md
 ---
 """
 

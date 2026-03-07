@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain B-OS Developer Guide
 
 > For engineers extending, deploying, or maintaining the B-OS platform.

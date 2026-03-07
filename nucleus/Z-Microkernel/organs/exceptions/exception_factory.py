@@ -9,8 +9,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for exception_factory.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Exception Factory ≡ Module
+# 内涵 ≝ {Exception, Factory}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, ExceptionFactory)}
+# 功能 ⊢ {Exception_Factory, Init_Exception, Validate_Factory}
+# =============================================================================
+
 
 """异常工厂 - 简化异常创建"""
 

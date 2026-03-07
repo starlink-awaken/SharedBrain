@@ -1,5 +1,23 @@
 """
 ---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: organs/D-Gateway/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Api Gateway ≡ API
+# 内涵 ≝ {Api, Gateway}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, ApiGateway)}
+# 功能 ⊢ {Api_Gateway, Init_Api, Validate_Gateway}
+# =============================================================================
+
+"""
+---
 Type: organ
 Status: active
 Layer: D-Gateway

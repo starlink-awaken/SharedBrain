@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for worktree-analysis.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # Git Worktree 混合策略分析

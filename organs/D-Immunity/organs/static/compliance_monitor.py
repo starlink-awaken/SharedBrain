@@ -1,5 +1,23 @@
 """
 ---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: organs/D-Immunity/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Compliance Monitor ≡ Monitor
+# 内涵 ≝ {Compliance, Monitor}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, ComplianceMonitor)}
+# 功能 ⊢ {Compliance_Monitor, Init_Compliance, Validate_Monitor}
+# =============================================================================
+
+"""
+---
 Type: Monitor
 Status: Active
 Layer: L3

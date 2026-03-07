@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for tasks.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # Role-Worker 协作机制增强 - 任务清单

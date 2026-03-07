@@ -12,6 +12,7 @@ Tags:
   - conventions
   - frontmatter
   - reference
+Authority: docs/AGENTS.md
 ---
 
 # 📐 Naming Conventions

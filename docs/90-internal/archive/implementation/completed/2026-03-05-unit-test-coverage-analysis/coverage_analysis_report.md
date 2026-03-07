@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 单元测试覆盖率分析报告
 
 **分析日期**: 2026-03-05

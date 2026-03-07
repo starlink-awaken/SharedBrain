@@ -18,8 +18,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for fact_graph.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Fact Graph ≡ Module
+# 内涵 ≝ {Fact, Graph}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, FactGraph)}
+# 功能 ⊢ {Fact_Graph, Init_Fact, Validate_Graph}
+# =============================================================================
+
 
 _log = logging.getLogger(__name__)
 # Handle BaseMembrane import correctly

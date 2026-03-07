@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # 实施计划 (Implementation Plan): 测试基建加固与状态隔离
 
 ## Phase 1: 顶层测试沙盒构建 (Global Test Sandbox)

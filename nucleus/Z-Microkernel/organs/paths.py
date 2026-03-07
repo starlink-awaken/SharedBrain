@@ -1,4 +1,22 @@
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Paths ≡ Module
+# 内涵 ≝ {Paths}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Paths)}
+# 功能 ⊢ {Init_Paths, Execute_Paths, Validate_Paths}
+# =============================================================================
+
+"""
 Unified Path Configuration Module
 
 This module provides a single source of truth for all file paths in SharedBrain B-OS.

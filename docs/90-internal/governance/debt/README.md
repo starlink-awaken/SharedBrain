@@ -3,6 +3,7 @@ Type: Index
 Status: ACTIVE
 Layer: L4
 Summary: Technical debt register — tracked items of known technical debt with priority and resolution path.
+Authority: docs/AGENTS.md
 ---
 
 # Technical Debt Register

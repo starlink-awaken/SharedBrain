@@ -6,8 +6,18 @@ Version: 1.0.4
 Owner: '@Sisyphus'
 Layer: L3
 Summary: "Start passive workers for Swarm Mode demo with local DBs and DELETE journal mode"
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Start Passive Workers ≡ Worker
+# 内涵 ≝ {Start, Passive, Workers}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, StartPassiveWorkers)}
+# 功能 ⊢ {Start_Passive, Passive_Workers, Workers_Init}
+# =============================================================================
+
 import os
 import sys
 import threading

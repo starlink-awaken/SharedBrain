@@ -9,6 +9,15 @@ Version: 1.0.0
 Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Harness Metrics ≡ Module
+# 内涵 ≝ {Harness, Metrics}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, HarnessMetrics)}
+# 功能 ⊢ {Harness_Metrics, Init_Harness, Validate_Metrics}
+# =============================================================================
+
 
 from __future__ import annotations
 

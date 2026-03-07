@@ -1,5 +1,23 @@
 """
 ---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: organs/D-Immunity/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Governance Rules ≡ Module
+# 内涵 ≝ {Governance, Rules}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, GovernanceRules)}
+# 功能 ⊢ {Governance_Rules, Init_Governance, Validate_Rules}
+# =============================================================================
+
+"""
+---
 Type: Guard
 Status: Active
 Layer: L3

@@ -6,8 +6,18 @@ Layer: L2
 Summary: Local filesystem blob storage provider implementing IBlobProvider interface
 Owner: bos-core
 Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Local Blob Provider ≡ Module
+# 内涵 ≝ {Local, Blob, Provider}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, LocalBlobProvider)}
+# 功能 ⊢ {Local_Blob, Blob_Provider, Provider_Init}
+# =============================================================================
+
 import logging
 import os
 

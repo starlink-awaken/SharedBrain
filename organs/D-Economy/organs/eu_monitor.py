@@ -4,6 +4,7 @@ Type: Organ
 Status: Stable
 Layer: L5-Economy
 Summary: Real-time EU balance monitoring with configurable alert thresholds.
+Authority: organs/D-Economy/AGENTS.md
 ---
 """
 

@@ -6,8 +6,18 @@ Layer: L3
 Summary: Instrument Layer Server engine managing task lifecycle and execution orchestration
 Owner: bos-core
 Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Ils Engine ≡ Engine
+# 内涵 ≝ {Ils, Engine}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, IlsEngine)}
+# 功能 ⊢ {Ils_Engine, Init_Ils, Validate_Engine}
+# =============================================================================
+
 import fnmatch
 import json
 import logging

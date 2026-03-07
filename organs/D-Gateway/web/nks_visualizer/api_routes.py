@@ -19,8 +19,18 @@ Tags:
 - visualization
 - api
 - gateway
+Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Api Routes ≡ API
+# 内涵 ≝ {Api, Routes}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, ApiRoutes)}
+# 功能 ⊢ {Api_Routes, Init_Api, Validate_Routes}
+# =============================================================================
+
 
 """
 NKS Visualizer API Routes

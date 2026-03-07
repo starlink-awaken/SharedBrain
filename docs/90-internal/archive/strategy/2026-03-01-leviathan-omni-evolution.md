@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 20260301-leviathan-omni-evolution.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # 🐋 利维坦全域演化战役 (Omni-Evolution Master Plan)

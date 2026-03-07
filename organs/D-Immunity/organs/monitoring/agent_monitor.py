@@ -17,8 +17,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for agent_monitor.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Agent Monitor ≡ Monitor
+# 内涵 ≝ {Agent, Monitor}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, AgentMonitor)}
+# 功能 ⊢ {Agent_Monitor, Init_Agent, Validate_Monitor}
+# =============================================================================
+
 
 """
 Agent 监控器

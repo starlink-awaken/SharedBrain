@@ -10,8 +10,18 @@ Tags:
   - cli
   - http-client
   - daemon
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Api Client ≡ Client
+# 内涵 ≝ {Api, Client}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, ApiClient)}
+# 功能 ⊢ {Api_Client, Init_Api, Validate_Client}
+# =============================================================================
+
 import json
 import os
 import sys

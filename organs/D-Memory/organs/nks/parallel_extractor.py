@@ -26,8 +26,18 @@ Tags:
 - parallel-processing
 - batch-extraction
 - multiprocessing
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Parallel Extractor ≡ Module
+# 内涵 ≝ {Parallel, Extractor}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, ParallelExtractor)}
+# 功能 ⊢ {Parallel_Extractor, Init_Parallel, Validate_Extractor}
+# =============================================================================
+
 _log = logging.getLogger(__name__)
 # Inject nucleus paths
 _log = logging.getLogger(__name__)

@@ -17,6 +17,15 @@ Constraint: "[!!] ENERGY_CONSERVATION_AXIOM"
 Summary: '能量分配器 (EnergyDistributor)：负责在意图粒子 DAG 中分配与重新平衡 EU 预算。'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Energy Distributor ≡ Module
+# 内涵 ≝ {Energy, Distributor}
+# 外延 ≝ {e | e ∈ D-Economy ∧ implements(e, EnergyDistributor)}
+# 功能 ⊢ {Energy_Distributor, Init_Energy, Validate_Distributor}
+# =============================================================================
+
 
 
 class EnergyDistributor(BaseMembrane):

@@ -3,6 +3,7 @@ Type: Index
 Status: ACTIVE
 Layer: L2
 Summary: Standards index — canonical rules for naming, formatting, and document structure in SharedBrain.
+Authority: docs/AGENTS.md
 ---
 
 # Standards

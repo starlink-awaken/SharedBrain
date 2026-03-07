@@ -9,6 +9,7 @@ Tags:
   - completion
   - notification
   - chinese
+Authority: docs/AGENTS.md
 ---
 
 # 🎉 文件管理架构实施项目完成通知

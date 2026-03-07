@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: config/AGENTS.md
+---
 # Configuration Directory
 
 This directory contains all configuration files for SharedBrain B-OS.

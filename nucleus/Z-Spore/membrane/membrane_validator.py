@@ -9,8 +9,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for membrane_validator.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Membrane Validator ≡ Validator
+# 内涵 ≝ {Membrane, Validator}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, MembraneValidator)}
+# 功能 ⊢ {Membrane_Validator, Init_Membrane, Validate_Validator}
+# =============================================================================
+
 
 """
 Membrane 验证器核心实现

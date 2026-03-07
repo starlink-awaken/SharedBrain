@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 33-unified-architecture-design.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # 共享大脑系统：统一工具链与突触架构设计方案

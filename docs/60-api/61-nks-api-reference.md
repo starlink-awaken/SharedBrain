@@ -10,6 +10,7 @@ Tags:
 - nks
 - reference
 - documentation
+Authority: docs/AGENTS.md
 ---
 
 # Enhanced NKS API Reference

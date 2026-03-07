@@ -9,8 +9,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for structure_scanner.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Structure Scanner ≡ Scanner
+# 内涵 ≝ {Structure, Scanner}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, StructureScanner)}
+# 功能 ⊢ {Structure_Scanner, Init_Structure, Validate_Scanner}
+# =============================================================================
+
 
 """
 Structure Scanner

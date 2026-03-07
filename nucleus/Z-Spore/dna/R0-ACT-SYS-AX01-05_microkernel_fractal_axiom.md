@@ -9,6 +9,7 @@ Summary: '微内核分形架构公理 - 定义 Z-Core/Z-Microkernel/D-Domains �
 Tags:
 - axiom
 - principle
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # 🌌 微内核分形架构公理 (Microkernel Fractal Axiom)

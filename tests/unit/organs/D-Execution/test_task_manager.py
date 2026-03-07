@@ -1,4 +1,22 @@
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Task Manager ≡ Test
+# 内涵 ≝ {Test, Task, Manager}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestTaskManager)}
+# 功能 ⊢ {Test_Task, Task_Manager, Manager_Init}
+# =============================================================================
+
+"""
 Task Manager 完整单元测试
 
 测试范围:

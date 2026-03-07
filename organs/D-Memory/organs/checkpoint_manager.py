@@ -33,6 +33,7 @@ Tags:
 - checkpoint
 - persistence
 - recovery
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
 

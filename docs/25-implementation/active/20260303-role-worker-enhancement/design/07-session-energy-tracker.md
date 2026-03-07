@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 07-session-energy-tracker.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # SessionEnergyTracker 详细实施设计

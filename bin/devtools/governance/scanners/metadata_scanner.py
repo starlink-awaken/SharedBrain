@@ -12,8 +12,18 @@ Tags:
 - governance
 - scanner
 - metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Metadata Scanner ≡ Scanner
+# 内涵 ≝ {Metadata, Scanner}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, MetadataScanner)}
+# 功能 ⊢ {Metadata_Scanner, Init_Metadata, Validate_Scanner}
+# =============================================================================
+
 
 from __future__ import annotations
 

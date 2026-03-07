@@ -9,6 +9,7 @@ Summary: '全息拓扑路由与寻址公理 - 定义 BOS-URI 统一资源标识�
 Tags:
 - axiom
 - principle
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # 🌐 14-全息拓扑路由与寻址公理 (Holographic Routing & Addressing Axiom)

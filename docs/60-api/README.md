@@ -4,6 +4,7 @@ Status: ACTIVE
 Layer: L4
 Summary: API documentation section index — BOS capabilities catalog and NKS neural knowledge store API reference
 Updated: '2026-03-07'
+Authority: docs/AGENTS.md
 ---
 
 # API 文档 (API Reference)

@@ -7,6 +7,7 @@ Layer: L0
 Constraint: [!!] Genome 层文档定义系统基本假设，修改需要架构评审
 Summary: 规定了 B-OS 核心基因（DNA）修改的法定流程，确保演化的安全性与主权可控。
 Tags: ["gene", "evolution", "protocol"]
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # 🧬 05-基因突变协议 (The Mutation Protocol)

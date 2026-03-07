@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Phase 4 Remediation - COMPLETE ✅
 
 **Date**: 2026-03-07  

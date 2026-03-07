@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 20260304-uri-router-enhancement.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # URIRouter Enhancement

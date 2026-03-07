@@ -11,6 +11,7 @@ Tags:
 - meta-evolve
 - design
 - d-logos
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # Meta-Evolve - 元演化引擎设计

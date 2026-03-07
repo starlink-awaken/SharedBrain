@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 60-troubleshooting-guide.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # 故障排查指南

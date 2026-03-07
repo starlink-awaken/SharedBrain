@@ -4,6 +4,7 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Builder'
 Date: 2026-03-05
+Authority: docs/AGENTS.md
 ---
 
 # B-OS NKS vs GitNexus 差距分析报告

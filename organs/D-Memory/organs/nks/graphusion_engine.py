@@ -25,8 +25,18 @@ Tags:
 - nks
 - knowledge-fusion
 - entity-merging
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Graphusion Engine ≡ Engine
+# 内涵 ≝ {Graphusion, Engine}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, GraphusionEngine)}
+# 功能 ⊢ {Graphusion_Engine, Init_Graphusion, Validate_Engine}
+# =============================================================================
+
 _log = logging.getLogger(__name__)
 # Inject nucleus paths
 _log = logging.getLogger(__name__)

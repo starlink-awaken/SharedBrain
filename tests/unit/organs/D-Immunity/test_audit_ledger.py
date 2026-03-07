@@ -4,8 +4,18 @@ Type: Tests
 Status: ACTIVE
 Layer: L3-Immunity
 Summary: Unit tests for AuditLedger — HMAC signing, plain SHA-256, chain integrity.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Audit Ledger ≡ Test
+# 内涵 ≝ {Test, Audit, Ledger}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, TestAuditLedger)}
+# 功能 ⊢ {Test_Audit, Audit_Ledger, Ledger_Init}
+# =============================================================================
+
 import hashlib
 import json
 import os

@@ -1,4 +1,23 @@
+from __future__ import annotations
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: organs/D-Logos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Meta Evolve ≡ Module
+# 内涵 ≝ {Meta, Evolve}
+# 外延 ≝ {e | e ∈ D-Logos ∧ implements(e, MetaEvolve)}
+# 功能 ⊢ {Meta_Evolve, Init_Meta, Validate_Evolve}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -33,8 +52,6 @@ MetaEvolveEngine.predict_impact(semantics) → ImpactPrediction
 MetaEvolveEngine.learn_update_pattern(code_change, doc_update) → UpdatePattern
 MetaEvolveEngine.auto_update(suggestions, approve_callback) → UpdateResult
 """
-
-from __future__ import annotations
 
 import ast
 import difflib
@@ -71,14 +88,11 @@ except ModuleNotFoundError:
         def initialize(self) -> None:  # noqa: D401
             self.status = "ACTIVE"
 
-
 _log = logging.getLogger(__name__)
-
 
 # ---------------------------------------------------------------------------
 # Enumerations
 # ---------------------------------------------------------------------------
-
 
 class ChangeType(Enum):
     """Semantic type of a code change."""
@@ -100,7 +114,6 @@ class ChangeType(Enum):
     PERFORMANCE = "performance"
     DOC_UPDATE = "doc_update"
 
-
 class ImpactLevel(Enum):
     """Documentation impact level."""
 
@@ -108,7 +121,6 @@ class ImpactLevel(Enum):
     MAJOR = "major"         # New API / default behaviour changed
     MINOR = "minor"         # Optional param added / minor behaviour tweak
     PATCH = "patch"         # Bug-fix / doc-only change
-
 
 class UpdateType(Enum):
     """Type of documentation update required."""
@@ -122,11 +134,9 @@ class UpdateType(Enum):
     ADD_DEPRECATED_NOTE = "add_deprecated_note"
     NO_UPDATE_NEEDED = "no_update_needed"
 
-
 # ---------------------------------------------------------------------------
 # Data-classes
 # ---------------------------------------------------------------------------
-
 
 @dataclass
 class ChangeSemantics:
@@ -141,7 +151,6 @@ class ChangeSemantics:
     filepath: str = ""
     breaking: bool = False
 
-
 @dataclass
 class UpdateSuggestion:
     """A single document-update recommendation."""
@@ -155,7 +164,6 @@ class UpdateSuggestion:
     auto_applicable: bool = False
     rationale: str = ""
 
-
 @dataclass
 class UpdatePattern:
     """A learned mapping from ChangeType → UpdateType."""
@@ -167,7 +175,6 @@ class UpdatePattern:
     occurrences: int = 1
     last_seen: float = field(default_factory=time.time)
 
-
 @dataclass
 class ImpactPrediction:
     """Predicted downstream impact of a change."""
@@ -177,7 +184,6 @@ class ImpactPrediction:
     affected_doc_sections: list[str] = field(default_factory=list)
     review_required: bool = False
     notes: str = ""
-
 
 @dataclass
 class CodeChange:
@@ -189,7 +195,6 @@ class CodeChange:
     commit_sha: str = ""
     author: str = ""
     timestamp: float = field(default_factory=time.time)
-
 
 @dataclass
 class DocumentUpdate:
@@ -203,7 +208,6 @@ class DocumentUpdate:
     applied_at: float = field(default_factory=time.time)
     author: str = ""
 
-
 @dataclass
 class UpdateResult:
     """Aggregate result after running auto_update."""
@@ -214,11 +218,9 @@ class UpdateResult:
     success: bool = True
     message: str = ""
 
-
 # ---------------------------------------------------------------------------
 # ChangeSemanticsAnalyzer
 # ---------------------------------------------------------------------------
-
 
 class ChangeSemanticsAnalyzer:
     """
@@ -468,11 +470,9 @@ class ChangeSemanticsAnalyzer:
         entity_str = ", ".join(names[:3]) + ("…" if len(names) > 3 else "")
         return f"{change_type.value}: {entity_str}" if entity_str else change_type.value
 
-
 # ---------------------------------------------------------------------------
 # UpdateSuggestionGenerator
 # ---------------------------------------------------------------------------
-
 
 class UpdateSuggestionGenerator:
     """
@@ -560,11 +560,9 @@ class UpdateSuggestionGenerator:
             return f"Update parameters section for `{name}`."
         return ""
 
-
 # ---------------------------------------------------------------------------
 # UpdatePatternLearner
 # ---------------------------------------------------------------------------
-
 
 class UpdatePatternLearner:
     """
@@ -609,11 +607,9 @@ class UpdatePatternLearner:
     def patterns(self) -> list[UpdatePattern]:
         return list(self._patterns)
 
-
 # ---------------------------------------------------------------------------
 # MetaEvolveEngine  (top-level façade)
 # ---------------------------------------------------------------------------
-
 
 class MetaEvolveEngine(BaseMembrane):
     """

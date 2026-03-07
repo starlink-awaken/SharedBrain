@@ -10,8 +10,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for test_all_scanners.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test All Scanners ≡ Test
+# 内涵 ≝ {Test, All, Scanners}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, TestAllScanners)}
+# 功能 ⊢ {Test_All, All_Scanners, Scanners_Init}
+# =============================================================================
+
 
 """
 Test script for all governance scanners with orchestrator.

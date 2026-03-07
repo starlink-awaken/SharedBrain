@@ -16,8 +16,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for metrics_collector.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Metrics Collector ≡ Module
+# 内涵 ≝ {Metrics, Collector}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, MetricsCollector)}
+# 功能 ⊢ {Metrics_Collector, Init_Metrics, Validate_Collector}
+# =============================================================================
+
 
 """
 指标采集器

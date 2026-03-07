@@ -3,6 +3,7 @@ Type: Internal
 Status: PROPOSAL
 Created: '2026-03-07'
 Summary: 文件管理架构方案 - 中文总结版
+Authority: docs/AGENTS.md
 ---
 
 # 文件管理架构方案（中文总结）

@@ -9,6 +9,7 @@ Tags:
   - cleanup
   - completion
   - migration
+Authority: docs/AGENTS.md
 ---
 
 # 清理完成报告

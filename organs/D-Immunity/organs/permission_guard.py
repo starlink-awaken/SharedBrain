@@ -1,4 +1,13 @@
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: organs/D-Immunity/AGENTS.md
+Layer: L3
+---
+"""
+"""
 Permission Guard — Unified permission checking and audit for B-OS.
 
 This module implements role-based access control (RBAC) with quota enforcement

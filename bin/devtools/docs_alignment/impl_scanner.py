@@ -10,8 +10,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for impl_scanner.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Impl Scanner ≡ Scanner
+# 内涵 ≝ {Impl, Scanner}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, ImplScanner)}
+# 功能 ⊢ {Impl_Scanner, Init_Impl, Validate_Scanner}
+# =============================================================================
+
 
 """代码实现扫描器 (ImplementationScanner)
 

@@ -15,8 +15,18 @@ Constraint: "[!!] AUTO_ADDED_METADATA"
 Summary: 'Auto-added metadata for nucleus/Z-Microkernel/organs/crystallization_engine.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Crystallization Engine ≡ Engine
+# 内涵 ≝ {Crystallization, Engine}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, CrystallizationEngine)}
+# 功能 ⊢ {Crystallization_Engine, Init_Crystallization, Validate_Engine}
+# =============================================================================
+
 
 _log = logging.getLogger(__name__)
 

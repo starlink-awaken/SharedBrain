@@ -1,3 +1,22 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: organs/D-Gateway/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Interfaces ≡ Module
+# 内涵 ≝ {Interfaces}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, Interfaces)}
+# 功能 ⊢ {Init_Interfaces, Execute_Interfaces, Validate_Interfaces}
+# =============================================================================
+
 """
 ---
 module: D-Gateway
@@ -12,10 +31,8 @@ components without forcing concrete inheritance.  All Protocols are
 ``@runtime_checkable`` so ``isinstance()`` guards in __init__ methods can
 perform fast structural checks at construction time.
 """
-from __future__ import annotations
 
 from typing import Protocol, runtime_checkable
-
 
 @runtime_checkable
 class IOAuth2Server(Protocol):
@@ -51,7 +68,6 @@ class IOAuth2Server(Protocol):
         """Return a list of registered OAuth2 client info dicts."""
         ...
 
-
 @runtime_checkable
 class IRateLimiter(Protocol):
     """Protocol for request rate limiting.
@@ -73,7 +89,6 @@ class IRateLimiter(Protocol):
             with HTTP 429.
         """
         ...
-
 
 @runtime_checkable
 class IFederationRouter(Protocol):
@@ -117,6 +132,5 @@ class IFederationRouter(Protocol):
             ``True`` if the node was found and removed, ``False`` otherwise.
         """
         ...
-
 
 __all__ = ["IOAuth2Server", "IRateLimiter", "IFederationRouter"]

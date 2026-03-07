@@ -9,6 +9,15 @@ Version: 1.0.0
 Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test State Machine ≡ Test
+# 内涵 ≝ {Test, State, Machine}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestStateMachine)}
+# 功能 ⊢ {Test_State, State_Machine, Machine_Init}
+# =============================================================================
+
 import logging
 
 from organs.D_Execution.organs.symphony.models import (

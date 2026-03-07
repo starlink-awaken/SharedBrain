@@ -9,6 +9,15 @@ Layer: L3
 Summary: 'FederationRouter — HTTP-based cross-node message routing with circuit-breaker.'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Federation Router ≡ Router
+# 内涵 ≝ {Federation, Router}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, FederationRouter)}
+# 功能 ⊢ {Federation_Router, Init_Federation, Validate_Router}
+# =============================================================================
+
 # 🌐 Federation Router (M3-T1)
 # 职责: 将 MessageEnvelope 跨网络转发到远程 BOS 节点；
 #       带 5-fail → 30s OPEN 熔断器保护。

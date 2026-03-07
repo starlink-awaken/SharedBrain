@@ -14,8 +14,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for conftest.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Conftest ≡ Test
+# 内涵 ≝ {Conftest}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, Conftest)}
+# 功能 ⊢ {Init_Conftest, Execute_Conftest, Validate_Conftest}
+# =============================================================================
+
 
 """
 pytest 配置文件

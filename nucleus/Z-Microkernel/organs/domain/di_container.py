@@ -9,8 +9,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for di_container.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Di Container ≡ Module
+# 内涵 ≝ {Di, Container}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, DiContainer)}
+# 功能 ⊢ {Di_Container, Init_Di, Validate_Container}
+# =============================================================================
+
 
 """
 Dependency Injection Container

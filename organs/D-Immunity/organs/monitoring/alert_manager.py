@@ -16,8 +16,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for alert_manager.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Alert Manager ≡ Manager
+# 内涵 ≝ {Alert, Manager}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, AlertManager)}
+# 功能 ⊢ {Alert_Manager, Init_Alert, Validate_Manager}
+# =============================================================================
+
 
 """
 告警管理器

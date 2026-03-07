@@ -9,6 +9,7 @@ Summary: 基因组 文档：GN01 02 genesis
 Tags:
 - creation
 - genesis
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # 🧬 创世分化协议 (Genesis Protocol)

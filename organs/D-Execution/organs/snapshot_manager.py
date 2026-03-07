@@ -9,6 +9,15 @@ Version: 1.0.0
 Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Snapshot Manager ≡ Manager
+# 内涵 ≝ {Snapshot, Manager}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, SnapshotManager)}
+# 功能 ⊢ {Snapshot_Manager, Init_Snapshot, Validate_Manager}
+# =============================================================================
+
 
 from __future__ import annotations
 

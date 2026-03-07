@@ -11,6 +11,7 @@ Tags:
 - self-verification
 - design
 - d-logos
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # 自验证闭环设计

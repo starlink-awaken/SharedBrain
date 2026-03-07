@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 32-operator-manual.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # 📖 SharedBrain 操作员手册 (Operator Manual)

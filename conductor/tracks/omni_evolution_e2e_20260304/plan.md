@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # 实施计划 (Implementation Plan): SharedBrain B-OS 全域演进端到端实装
 
 ## Phase 1: 法律蒸馏工程 (Law Distillation)

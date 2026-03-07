@@ -11,6 +11,7 @@ Tags:
   - navigation
   - master
   - documentation
+Authority: docs/AGENTS.md
 ---
 
 # 📚 SharedBrain B-OS Documentation

@@ -4,8 +4,18 @@ Type: Tests
 Status: ACTIVE
 Layer: Z-Microkernel
 Summary: Contract tests for ISynapseWorker ABC — describe/accept/heartbeat methods.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Isynapse Contract ≡ Test
+# 内涵 ≝ {Test, Isynapse, Contract}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestIsynapseContract)}
+# 功能 ⊢ {Test_Isynapse, Isynapse_Contract, Contract_Init}
+# =============================================================================
+
 from typing import Any
 
 import pytest

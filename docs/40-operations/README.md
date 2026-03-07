@@ -4,6 +4,7 @@ Status: ACTIVE
 Layer: L4
 Summary: Operations section index — bootstrap, deployment prerequisites, deployment guide, health checks, and troubleshooting for SharedBrain B-OS
 Updated: '2026-03-07'
+Authority: docs/AGENTS.md
 ---
 
 # 运维层文档 (Operations)

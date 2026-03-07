@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Holo Memory Graph ≡ Test
+# 内涵 ≝ {Test, Holo, Memory, Graph}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestHoloMemoryGraph)}
+# 功能 ⊢ {Test_Holo, Holo_Memory, Memory_Init}
+# =============================================================================
+
 import os
 import shutil
 import unittest

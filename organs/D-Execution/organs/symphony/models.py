@@ -16,8 +16,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for models.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Models ≡ Module
+# 内涵 ≝ {Models}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, Models)}
+# 功能 ⊢ {Init_Models, Execute_Models, Validate_Models}
+# =============================================================================
+
 
 """
 Symphony Protocol 数据模型定义

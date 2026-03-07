@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Check Hardcoded Paths ≡ Module
+# 内涵 ≝ {Check, Hardcoded, Paths}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, CheckHardcodedPaths)}
+# 功能 ⊢ {Check_Hardcoded, Hardcoded_Paths, Paths_Init}
+# =============================================================================
+
+"""
 Pre-commit hook: Check for hardcoded database paths
 """
 import sys

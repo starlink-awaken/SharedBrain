@@ -10,6 +10,7 @@ Tags:
 - architecture
 - functional-map
 - decomposition
+Authority: docs/AGENTS.md
 ---
 
 # 🗺️ SharedBrain B-OS Functional Architecture Breakdown

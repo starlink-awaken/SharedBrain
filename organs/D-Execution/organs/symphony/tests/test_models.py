@@ -26,8 +26,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for test_models.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Models ≡ Test
+# 内涵 ≝ {Test, Models}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestModels)}
+# 功能 ⊢ {Test_Models, Init_Test, Validate_Models}
+# =============================================================================
+
 """
 Symphony Protocol 模型测试
 """

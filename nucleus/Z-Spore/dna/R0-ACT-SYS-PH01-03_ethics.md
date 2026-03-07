@@ -9,6 +9,7 @@ Summary: 基因组 文档：PH01 03 ethics
 Tags:
 - ethics
 - morality
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # ⚖️ 伦理协议 (Ethics Protocol)

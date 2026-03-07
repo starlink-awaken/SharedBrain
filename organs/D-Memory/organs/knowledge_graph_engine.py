@@ -21,8 +21,18 @@ Constraint: "[!!] AUTO_ADDED_METADATA"
 Summary: 'Auto-added metadata for organs/D-Memory/organs/knowledge_graph_engine.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Knowledge Graph Engine ≡ Engine
+# 内涵 ≝ {Knowledge, Graph, Engine}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, KnowledgeGraphEngine)}
+# 功能 ⊢ {Knowledge_Graph, Graph_Engine, Engine_Init}
+# =============================================================================
+
 
 """
 ---

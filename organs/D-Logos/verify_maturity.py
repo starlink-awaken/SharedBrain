@@ -11,8 +11,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for verify_maturity.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Logos/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Verify Maturity ≡ Module
+# 内涵 ≝ {Verify, Maturity}
+# 外延 ≝ {e | e ∈ D-Logos ∧ implements(e, VerifyMaturity)}
+# 功能 ⊢ {Verify_Maturity, Init_Verify, Validate_Maturity}
+# =============================================================================
+
 
 """验证 D-Logos 成熟度优化"""
 

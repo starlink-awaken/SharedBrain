@@ -6,8 +6,18 @@ Layer: L3
 Summary: Rule engine evaluating governance rules against actions to detect violations
 Owner: bos-core
 Version: 1.0.0
+Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Rule Engine ≡ Engine
+# 内涵 ≝ {Rule, Engine}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, RuleEngine)}
+# 功能 ⊢ {Rule_Engine, Init_Rule, Validate_Engine}
+# =============================================================================
+
 import logging
 import re
 import threading

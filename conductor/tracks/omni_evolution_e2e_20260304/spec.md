@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # 规格说明 (Specification): SharedBrain B-OS 全域演进端到端实装
 
 ## 1. 概述 (Overview)

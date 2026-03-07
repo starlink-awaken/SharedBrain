@@ -11,6 +11,7 @@ Tags:
   - file-management
   - chinese
   - completed
+Authority: docs/AGENTS.md
 ---
 
 # 文件管理架构实施总结

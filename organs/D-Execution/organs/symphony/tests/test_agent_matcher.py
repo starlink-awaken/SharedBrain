@@ -9,6 +9,15 @@ Version: 1.0.0
 Authority: nucleus/Z-Spore/dna/organ-contract-v1.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Agent Matcher ≡ Test
+# 内涵 ≝ {Test, Agent, Matcher}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestAgentMatcher)}
+# 功能 ⊢ {Test_Agent, Agent_Matcher, Matcher_Init}
+# =============================================================================
+
 import logging
 
 import pytest

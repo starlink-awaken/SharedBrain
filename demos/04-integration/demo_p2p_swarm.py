@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Demo P2p Swarm ≡ Module
+# 内涵 ≝ {Demo, P2p, Swarm}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, DemoP2pSwarm)}
+# 功能 ⊢ {Demo_P2p, P2p_Swarm, Swarm_Init}
+# =============================================================================
+
 
 import sys
 from unittest.mock import MagicMock

@@ -10,6 +10,7 @@ Tags:
 - intent
 - strategy
 - vision
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-LG01-01_meta_rules.md
 ---
 
 # 🐝 SharedBrain V5.0：蜂巢主权生态总纲 (The Hive Sovereignty)

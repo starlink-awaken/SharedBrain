@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # B-OS Async Governance Policy
 
 > **Status:** ACTIVE · **Version:** 1.0.0 · **Owner:** @Architect

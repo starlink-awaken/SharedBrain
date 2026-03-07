@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 🛠️ SharedBrain B-OS Devtools Catalog
 
 > **Navigation guide for `bin/devtools/`** — organized by category.

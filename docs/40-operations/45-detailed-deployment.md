@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 45-detailed-deployment.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # 详细部署步骤

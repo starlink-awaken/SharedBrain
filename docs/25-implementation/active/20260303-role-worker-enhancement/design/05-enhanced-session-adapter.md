@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 05-enhanced-session-adapter.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # EnhancedSessionAdapter 详细实施设计

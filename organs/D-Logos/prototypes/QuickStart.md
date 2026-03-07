@@ -9,6 +9,7 @@ Tags:
 - agent-index
 - quick-start
 - onboarding
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # QuickStart - 快速开始原型

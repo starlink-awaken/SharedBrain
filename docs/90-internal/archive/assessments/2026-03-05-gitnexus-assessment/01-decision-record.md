@@ -4,6 +4,7 @@ Status: FINAL
 Version: 1.0.0
 Owner: '@Builder'
 Date: 2026-03-05
+Authority: docs/AGENTS.md
 ---
 
 # GitNexus 接入决策记录

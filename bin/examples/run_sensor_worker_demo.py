@@ -6,8 +6,18 @@ Version: 1.0.0
 Owner: '@Architect'
 Layer: L3
 Summary: "Demo script to test the SensorWorker"
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Run Sensor Worker Demo ≡ Worker
+# 内涵 ≝ {Run, Sensor, Worker, Demo}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, RunSensorWorkerDemo)}
+# 功能 ⊢ {Run_Sensor, Sensor_Worker, Worker_Init}
+# =============================================================================
+
 
 import os
 import sys

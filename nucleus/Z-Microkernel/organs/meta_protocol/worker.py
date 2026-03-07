@@ -1,5 +1,23 @@
 """
 ---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Worker ≡ Worker
+# 内涵 ≝ {Worker}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Worker)}
+# 功能 ⊢ {Init_Worker, Execute_Worker, Validate_Worker}
+# =============================================================================
+
+"""
+---
 Type: Worker
 Status: OPTIONAL
 Version: 2.0.0

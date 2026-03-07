@@ -9,6 +9,15 @@ Layer: L3
 Summary: 'UnifiedMemoryAPI — parallel multi-memory query bus (holo + factgraph + nks).'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Unified Memory Api ≡ API
+# 内涵 ≝ {Unified, Memory, Api}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, UnifiedMemoryApi)}
+# 功能 ⊢ {Unified_Memory, Memory_Api, Api_Init}
+# =============================================================================
+
 # 🧠 Unified Memory API (M3-T4)
 # 职责: 提供统一的跨记忆查询接口，并行查询 HoloMemory / FactGraph / NKS，
 #       合并、去重、排序结果，向调用方隐藏底层记忆子系统差异。

@@ -10,6 +10,7 @@ Tags:
   - deprecated
   - compatibility
   - completed
+Authority: docs/AGENTS.md
 ---
 
 # Code Cleanup Project

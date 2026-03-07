@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # 规格说明 (Specification): 全域自主演化与知识图谱强化
 
 ## 1. 概述 (Overview)

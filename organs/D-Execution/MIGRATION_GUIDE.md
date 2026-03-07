@@ -9,6 +9,7 @@ Summary: 执行域 知识文档：MIGRATION GUIDE
 Tags:
 - execution
 - orchestration
+Authority: organs/D-Execution/AGENTS.md
 ---
 
 # D-Execution 迁移指南

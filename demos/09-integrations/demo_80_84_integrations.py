@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Demo 80 84 Integrations ≡ Module
+# 内涵 ≝ {Demo, 80, 84, Integrations}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, Demo8084Integrations)}
+# 功能 ⊢ {Demo_80, 80_84, 84_Init}
+# =============================================================================
+
+"""
 Demo 80-84: 工具集成演示
 
 描述：演示与外部工具的集成（CLI/GitHub/Docker/LLM/监控）

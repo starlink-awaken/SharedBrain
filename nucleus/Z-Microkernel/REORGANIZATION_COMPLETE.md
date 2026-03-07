@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+---
 # Z-Microkernel 重组完成报告
 
 ## ✅ 重组状态: Phase 1-5 完成 (90%)

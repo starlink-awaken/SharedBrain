@@ -9,8 +9,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for schema_validator.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Schema Validator ≡ Validator
+# 内涵 ≝ {Schema, Validator}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, SchemaValidator)}
+# 功能 ⊢ {Schema_Validator, Init_Schema, Validate_Validator}
+# =============================================================================
+
 
 """
 配置 Schema 验证器 v1.0.0

@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 25-architecture-verification.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # 架构验证报告: 动态突触发现与角色执行

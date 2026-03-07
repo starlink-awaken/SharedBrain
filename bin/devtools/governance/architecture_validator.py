@@ -1,4 +1,23 @@
+from __future__ import annotations
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Architecture Validator ≡ Validator
+# 内涵 ≝ {Architecture, Validator}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, ArchitectureValidator)}
+# 功能 ⊢ {Architecture_Validator, Init_Architecture, Validate_Validator}
+# =============================================================================
+
 """
 ---
 Type: Tool
@@ -19,8 +38,6 @@ Usage:
     python3 bin/devtools/governance/architecture_validator.py --file path/to/file.py
 """
 
-from __future__ import annotations
-
 import argparse
 import json
 import logging
@@ -33,7 +50,6 @@ from organs.D_Immunity.organs.static import (
 )
 
 _log = logging.getLogger(__name__)
-
 
 def print_report(result, detailed: bool = False):
     """Print compliance report to console.
@@ -91,7 +107,6 @@ def print_report(result, detailed: bool = False):
 
     print("\n" + "=" * 80)
 
-
 def export_json(result, output_path: Path):
     """Export report as JSON.
 
@@ -126,7 +141,6 @@ def export_json(result, output_path: Path):
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(data, indent=2))
     _log.info(f"Report exported to {output_path}")
-
 
 def main():
     """Main entry point."""
@@ -227,7 +241,6 @@ def main():
         sys.exit(1)
 
     sys.exit(0)
-
 
 if __name__ == "__main__":
     main()

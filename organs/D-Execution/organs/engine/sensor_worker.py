@@ -17,8 +17,18 @@ Version: 1.0.0
 Owner: '@Architect'
 Layer: L3
 Summary: "Sensor Adapter Worker implementing Universal Synapse Architecture"
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Sensor Worker ≡ Worker
+# 内涵 ≝ {Sensor, Worker}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, SensorWorker)}
+# 功能 ⊢ {Sensor_Worker, Init_Sensor, Validate_Worker}
+# =============================================================================
+
 
 _log = logging.getLogger(__name__)
 BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())

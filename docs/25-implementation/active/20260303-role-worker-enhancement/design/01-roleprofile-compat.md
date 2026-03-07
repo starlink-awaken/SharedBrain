@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 01-roleprofile-compat.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # RoleProfile 兼容修改方案

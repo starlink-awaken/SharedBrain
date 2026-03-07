@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 40-ssot-governance-strategy.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # SSOT Governance Strategy: Z-Spore vs Z-Core

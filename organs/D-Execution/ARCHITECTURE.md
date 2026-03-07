@@ -9,6 +9,7 @@ Summary: 执行域 知识文档：ARCHITECTURE
 Tags:
 - execution
 - orchestration
+Authority: organs/D-Execution/AGENTS.md
 ---
 
 # D-Execution 架构设计文档

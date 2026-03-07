@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 32-tactical-assessment.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # Tactical Architecture Assessment: SharedBrain B-OS

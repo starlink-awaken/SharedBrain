@@ -20,8 +20,18 @@ Constraint: "[!!] AUTO_ADDED_METADATA"
 Summary: 'Auto-added metadata for organs/D-Execution/organs/transfer_orchestrator.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Transfer Orchestrator ≡ Orchestrator
+# 内涵 ≝ {Transfer, Orchestrator}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TransferOrchestrator)}
+# 功能 ⊢ {Transfer_Orchestrator, Init_Transfer, Validate_Orchestrator}
+# =============================================================================
+
 
 _log = logging.getLogger(__name__)
 _BOS_ROOT = Path(__file__).resolve().parent.parent.parent.parent

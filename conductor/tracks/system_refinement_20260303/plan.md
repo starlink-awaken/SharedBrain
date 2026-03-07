@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: System Refinement
 
 ## Phase 1: Data Persistence and Schema Standardization [checkpoint: 1b26df0]

@@ -10,8 +10,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for rule_models.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Rule Models ≡ Module
+# 内涵 ≝ {Rule, Models}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, RuleModels)}
+# 功能 ⊢ {Rule_Models, Init_Rule, Validate_Models}
+# =============================================================================
+
 
 """
 规则元数据 Pydantic 模型

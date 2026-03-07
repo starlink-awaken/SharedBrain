@@ -15,6 +15,7 @@ Version: 1.0.1
 Owner: '@Sage'
 Summary: 全域工作空间映射器 - 扫描 ~/Workspace 下的所有项目，建立认知图谱。
 Constraint: READ_ONLY_SOURCE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
 

@@ -7,6 +7,7 @@ progress: 18/18
 mode: interactive
 started: '2026-03-05T16:45:00+08:00'
 updated: '2026-03-05T17:10:00+08:00'
+Authority: docs/AGENTS.md
 ---
 
 ## Context

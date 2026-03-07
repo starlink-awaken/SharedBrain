@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for api-specs.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # Role Manager API 规格

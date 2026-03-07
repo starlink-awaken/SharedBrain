@@ -9,6 +9,7 @@ Tags:
   - reports
   - index
   - internal
+Authority: docs/AGENTS.md
 ---
 
 # Internal Reports

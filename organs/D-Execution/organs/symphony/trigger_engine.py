@@ -21,8 +21,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for trigger_engine.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Trigger Engine ≡ Engine
+# 内涵 ≝ {Trigger, Engine}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TriggerEngine)}
+# 功能 ⊢ {Trigger_Engine, Init_Trigger, Validate_Engine}
+# =============================================================================
+
 
 """
 Symphony Protocol 触发器引擎

@@ -15,6 +15,15 @@ Tags:
 - domain
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Domain Bus Client ≡ Client
+# 内涵 ≝ {Domain, Bus, Client}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, DomainBusClient)}
+# 功能 ⊢ {Domain_Bus, Bus_Client, Client_Init}
+# =============================================================================
+
 
 # 🚌 DomainBusClient - The domain communication bus client
 # Purpose: Facilitate cross-domain communication in the microkernel

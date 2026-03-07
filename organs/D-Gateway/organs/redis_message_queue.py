@@ -5,8 +5,18 @@ Status: Experimental
 Layer: L4-Gateway
 Summary: Redis-backed message queue adapter for high-concurrency federation messaging.
          Drop-in replacement for SQLite-backed queue when Redis is available.
+Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Redis Message Queue ≡ Module
+# 内涵 ≝ {Redis, Message, Queue}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, RedisMessageQueue)}
+# 功能 ⊢ {Redis_Message, Message_Queue, Queue_Init}
+# =============================================================================
+
 from __future__ import annotations
 
 import json

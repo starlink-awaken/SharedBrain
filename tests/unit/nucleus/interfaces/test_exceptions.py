@@ -4,8 +4,18 @@ Type: Tests
 Status: ACTIVE
 Layer: Z-Microkernel
 Summary: Unit tests for nucleus/interfaces/exceptions.py — BosError.__repr__ with/without context.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Exceptions ≡ Test
+# 内涵 ≝ {Test, Exceptions}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestExceptions)}
+# 功能 ⊢ {Test_Exceptions, Init_Test, Validate_Exceptions}
+# =============================================================================
+
 
 from nucleus.interfaces.exceptions import (
     BosError,

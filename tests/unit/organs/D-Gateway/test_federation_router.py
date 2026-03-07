@@ -1,3 +1,22 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Federation Router ≡ Test
+# 内涵 ≝ {Test, Federation, Router}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestFederationRouter)}
+# 功能 ⊢ {Test_Federation, Federation_Router, Router_Init}
+# =============================================================================
+
 """
 Comprehensive tests for FederationRouter — HTTP-based cross-node routing with circuit breaker.
 
@@ -9,7 +28,6 @@ Covers:
   - Health check endpoint behaviour
   - Serialisation helper
 """
-from __future__ import annotations
 
 import asyncio
 import os
@@ -30,7 +48,6 @@ from organs.D_Gateway.organs.federation_router import (
 # Helpers
 # ---------------------------------------------------------------------------
 
-
 def _make_mock_http(status: str = "ok", json_return: dict | None = None):
     """Return an async HTTP client double."""
     response_data = json_return or {"status": status}
@@ -43,11 +60,9 @@ def _make_mock_http(status: str = "ok", json_return: dict | None = None):
     client.get = AsyncMock(return_value=mock_resp)
     return client
 
-
 # ---------------------------------------------------------------------------
 # 1. Node registration and discovery
 # ---------------------------------------------------------------------------
-
 
 class TestNodeRegistration:
     def test_register_single_node(self):
@@ -93,11 +108,9 @@ class TestNodeRegistration:
         router.register_node("node-A", "http://a:8080/")
         assert router.list_nodes()[0].endpoint == "http://a:8080"
 
-
 # ---------------------------------------------------------------------------
 # 2. Circuit-breaker unit tests (_CircuitBreaker)
 # ---------------------------------------------------------------------------
-
 
 class TestCircuitBreaker:
     def test_new_breaker_can_execute(self):
@@ -140,11 +153,9 @@ class TestCircuitBreaker:
             cb.record_failure()
         assert cb.can_execute() is True
 
-
 # ---------------------------------------------------------------------------
 # 3. Routing tests
 # ---------------------------------------------------------------------------
-
 
 class TestRouting:
     @pytest.mark.asyncio
@@ -205,11 +216,9 @@ class TestRouting:
         await router.route_to_node("node-A", {})
         assert router._breakers["node-A"].failure_count == 0
 
-
 # ---------------------------------------------------------------------------
 # 4. Health-check
 # ---------------------------------------------------------------------------
-
 
 class TestHealthCheck:
     @pytest.mark.asyncio
@@ -233,11 +242,9 @@ class TestHealthCheck:
         router.register_node("node-A", "http://a:8080")
         assert await router.health_check("node-A") is False
 
-
 # ---------------------------------------------------------------------------
 # 5. Serialisation helper
 # ---------------------------------------------------------------------------
-
 
 class TestSerialise:
     def test_serialise_dict_passthrough(self):
@@ -279,11 +286,9 @@ class TestSerialise:
         with pytest.raises(TypeError, match="cannot serialise"):
             FederationRouter._serialise(_Slotted())
 
-
 # ---------------------------------------------------------------------------
 # 6. Concurrent routing thread safety
 # ---------------------------------------------------------------------------
-
 
 class TestConcurrentRouting:
     def test_concurrent_register_unregister_no_race(self):
@@ -322,11 +327,9 @@ class TestConcurrentRouting:
         results = await asyncio.gather(*tasks)
         assert all(r["status"] == "accepted" for r in results)
 
-
 # ---------------------------------------------------------------------------
 # 7. router_health_check method
 # ---------------------------------------------------------------------------
-
 
 class TestRouterHealthCheck:
     def test_health_check_healthy_no_nodes(self):

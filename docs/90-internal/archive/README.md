@@ -3,6 +3,7 @@ Type: Index
 Status: ACTIVE
 Layer: L4
 Summary: Archive of historical planning documents, reorganization plans, and completed analysis that is no longer actively referenced.
+Authority: docs/AGENTS.md
 ---
 
 # Archive

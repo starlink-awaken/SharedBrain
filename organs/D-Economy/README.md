@@ -9,6 +9,7 @@ Summary: '能量经济系统 - 负责 B-OS 的能量账本、代谢追踪和资�
 Tags:
 - economy
 - metabolism
+Authority: organs/D-Economy/AGENTS.md
 ---
 
 # D-Economy - 能量代谢域

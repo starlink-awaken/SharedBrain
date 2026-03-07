@@ -3,6 +3,7 @@ Type: Reference
 Status: Active
 Layer: 50
 Summary: Technical notes covering cross-cutting governance and integration strategies
+Authority: docs/AGENTS.md
 ---
 
 # Technical Notes

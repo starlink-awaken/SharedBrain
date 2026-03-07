@@ -21,8 +21,18 @@ Tags:
 - nks
 - example
 - parallel-processing
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Parallel Extraction Demo ≡ Module
+# 内涵 ≝ {Parallel, Extraction, Demo}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, ParallelExtractionDemo)}
+# 功能 ⊢ {Parallel_Extraction, Extraction_Demo, Demo_Init}
+# =============================================================================
+
 _log = logging.getLogger(__name__)
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 

@@ -1,4 +1,22 @@
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Workspace Sandbox Scan ≡ Test
+# 内涵 ≝ {Test, Workspace, Sandbox, Scan}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestWorkspaceSandboxScan)}
+# 功能 ⊢ {Test_Workspace, Workspace_Sandbox, Sandbox_Init}
+# =============================================================================
+
+"""
 Tests for workspace_sandbox.scan_input_file_content() and _DANGEROUS_PATTERNS.
 
 Coverage targets (Wave 1/2):

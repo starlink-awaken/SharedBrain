@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for p1-2-base-membrane-refactor-summary.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # P1.2 改进 base_membrane.py 的沙盒状态管理 - 实施总结

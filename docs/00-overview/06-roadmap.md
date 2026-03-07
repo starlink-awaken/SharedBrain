@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain B-OS 实施路线图
 
 > 版本：v1.0 | 制定日期：2026-03-06

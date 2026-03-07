@@ -12,8 +12,18 @@ Tags:
 - governance
 - auditor
 - logging
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Action Auditor ≡ Auditor
+# 内涵 ≝ {Action, Auditor}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, ActionAuditor)}
+# 功能 ⊢ {Action_Auditor, Init_Action, Validate_Auditor}
+# =============================================================================
+
 
 from __future__ import annotations
 

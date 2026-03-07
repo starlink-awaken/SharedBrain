@@ -13,8 +13,18 @@ Tags:
 - fixer
 - code-quality
 - ruff
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Code Quality Fixer ≡ Module
+# 内涵 ≝ {Code, Quality, Fixer}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, CodeQualityFixer)}
+# 功能 ⊢ {Code_Quality, Quality_Fixer, Fixer_Init}
+# =============================================================================
+
 
 from __future__ import annotations
 

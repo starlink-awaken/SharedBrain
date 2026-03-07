@@ -1,4 +1,22 @@
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Uri Router And Ils ≡ Test
+# 内涵 ≝ {Test, Uri, Router, And, Ils}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestUriRouterAndIls)}
+# 功能 ⊢ {Test_Uri, Uri_Router, Router_Init}
+# =============================================================================
+
+"""
 Unit tests for nucleus/Z-Spore/engine/uri_router.py, rwlock.py, and metrics.py
 
 Covers: URIRouter import/proxy, Router singleton, RWLock read/write semantics,

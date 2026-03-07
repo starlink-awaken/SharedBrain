@@ -1,9 +1,27 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Context Compiler ≡ Test
+# 内涵 ≝ {Test, Context, Compiler}
+# 外延 ≝ {e | e ∈ D-Logos ∧ implements(e, TestContextCompiler)}
+# 功能 ⊢ {Test_Context, Context_Compiler, Compiler_Init}
+# =============================================================================
+
 """Tests for the context_compiler module.
 
 Validates parsing, schema enforcement, and missing-context detection
 for AGENTS.md files.
 """
-from __future__ import annotations
 
 import sys
 from pathlib import Path
@@ -81,11 +99,9 @@ python3 -m pytest tests/unit/test/ -q
 手动维护。
 """
 
-
 # ===========================================================================
 # validate_agents_file
 # ===========================================================================
-
 
 class TestValidateAgentsFile:
     def test_valid_file_passes(self, tmp_path: Path) -> None:
@@ -156,11 +172,9 @@ Updated: 2026-03-07
         ]
         assert len(missing_section_errors) == len(REQUIRED_SECTIONS)
 
-
 # ===========================================================================
 # parse_agents_file
 # ===========================================================================
-
 
 class TestParseAgentsFile:
     def test_returns_none_for_missing_file(self, tmp_path: Path) -> None:
@@ -199,11 +213,9 @@ class TestParseAgentsFile:
         assert ctx1 is not None and ctx2 is not None
         assert ctx1.content_hash != ctx2.content_hash
 
-
 # ===========================================================================
 # find_missing_contexts
 # ===========================================================================
-
 
 class TestFindMissingContexts:
     def test_empty_root_reports_existing_dirs_only(self, tmp_path: Path) -> None:
@@ -250,11 +262,9 @@ class TestFindMissingContexts:
         for p in missing:
             assert p.is_dir(), f"Non-existent path reported as missing: {p}"
 
-
 # ===========================================================================
 # ValidationResult helpers
 # ===========================================================================
-
 
 class TestValidationResult:
     def test_is_valid_when_no_issues(self) -> None:

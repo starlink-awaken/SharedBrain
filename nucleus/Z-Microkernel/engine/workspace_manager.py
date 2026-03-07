@@ -1,5 +1,23 @@
 """
 ---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Workspace Manager ≡ Manager
+# 内涵 ≝ {Workspace, Manager}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, WorkspaceManager)}
+# 功能 ⊢ {Workspace_Manager, Init_Workspace, Validate_Manager}
+# =============================================================================
+
+"""
+---
 Type: Engine
 Status: Active
 Layer: L2

@@ -9,6 +9,7 @@ Summary: '@Prime 最高权力公理 - 定义造物主的绝对权威与物化公
 Tags:
 - axiom
 - principle
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # 🏛️ @Prime 公理声明 (PRIME AXIOM)

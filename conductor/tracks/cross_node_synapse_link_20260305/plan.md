@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # 实施计划 (Implementation Plan): 跨机突触联动 (Cross-Node Synapse Link)
 
 ## Phase 1: 分布式发现与握手 (P2P Discovery & Handshake)

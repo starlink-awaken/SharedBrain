@@ -10,6 +10,7 @@ Tags:
   - file-management
   - governance
   - automation
+Authority: docs/AGENTS.md
 ---
 
 # File Management Architecture

@@ -10,8 +10,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for yaml_metadata_hook.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Yaml Metadata Hook ≡ Module
+# 内涵 ≝ {Yaml, Metadata, Hook}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, YamlMetadataHook)}
+# 功能 ⊢ {Yaml_Metadata, Metadata_Hook, Hook_Init}
+# =============================================================================
+
 
 """
 Pre-commit hook for YAML metadata validation.

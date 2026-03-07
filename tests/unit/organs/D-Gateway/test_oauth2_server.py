@@ -1,10 +1,28 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Oauth2 Server ≡ Test
+# 内涵 ≝ {Test, Oauth2, Server}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestOauth2Server)}
+# 功能 ⊢ {Test_Oauth2, Oauth2_Server, Server_Init}
+# =============================================================================
+
 """
 Tests for OAuth2Server — token lifecycle, thread safety, and cleanup.
 
 TDD-compliant per Nine Articles, Article III.
 Covers: issuance, validation, expiry, revocation, cleanup, thread safety.
 """
-from __future__ import annotations
 
 import os
 import sys
@@ -32,7 +50,6 @@ from organs.D_Gateway.organs.oauth2_server import OAuth2Server
 # Fixtures
 # ---------------------------------------------------------------------------
 
-
 @pytest.fixture()
 def server() -> OAuth2Server:
     """OAuth2Server with deterministic JWT secret for reproducible tests."""
@@ -42,7 +59,6 @@ def server() -> OAuth2Server:
         access_token_lifetime=3600,
         refresh_token_lifetime=86400,
     )
-
 
 @pytest.fixture()
 def client(server: OAuth2Server) -> OAuth2Client:
@@ -56,7 +72,6 @@ def client(server: OAuth2Server) -> OAuth2Client:
     server.register_client(c)
     return c
 
-
 @pytest.fixture()
 def token(server: OAuth2Server, client: OAuth2Client):
     """Issued OAuth2Token via client_credentials."""
@@ -67,11 +82,9 @@ def token(server: OAuth2Server, client: OAuth2Client):
         scope="read",
     )
 
-
 # ===========================================================================
 # 1. Token issuance
 # ===========================================================================
-
 
 class TestIssueToken:
     def test_issue_token_returns_jwt(self, server, client):
@@ -117,11 +130,9 @@ class TestIssueToken:
                 grant_type=GrantType.CLIENT_CREDENTIALS,
             )
 
-
 # ===========================================================================
 # 2. Token validation
 # ===========================================================================
-
 
 class TestValidateToken:
     def test_validate_valid_token(self, server, client, token):
@@ -199,11 +210,9 @@ class TestValidateToken:
         tampered = ".".join(parts)
         assert server.validate_token_safe(tampered) is None
 
-
 # ===========================================================================
 # 3. Revocation
 # ===========================================================================
-
 
 class TestRevokeToken:
     def test_revoke_token(self, server, client, token):
@@ -224,11 +233,9 @@ class TestRevokeToken:
         with server._lock:
             assert refresh not in server._tokens
 
-
 # ===========================================================================
 # 4. Cleanup
 # ===========================================================================
-
 
 class TestCleanupExpiredTokens:
     def test_cleanup_expired_tokens(self, server, client):
@@ -266,11 +273,9 @@ class TestCleanupExpiredTokens:
         removed = server.cleanup_expired_tokens()
         assert removed == 0
 
-
 # ===========================================================================
 # 5. Thread safety
 # ===========================================================================
-
 
 class TestThreadSafety:
     def test_thread_safety_concurrent_issuance(self, server, client):

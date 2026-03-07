@@ -18,8 +18,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for req_manager.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Logos/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Req Manager ≡ Manager
+# 内涵 ≝ {Req, Manager}
+# 外延 ≝ {e | e ∈ D-Logos ∧ implements(e, ReqManager)}
+# 功能 ⊢ {Req_Manager, Init_Req, Validate_Manager}
+# =============================================================================
+
 
 """需求管理器 (RequirementManager)
 

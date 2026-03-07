@@ -30,6 +30,7 @@ Tags:
 - transaction
 - rollback
 - state
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
 

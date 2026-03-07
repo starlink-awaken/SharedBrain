@@ -9,6 +9,7 @@ Summary: '记忆器官 - 负责角色记忆、知识存储和向量检索'
 Tags:
 - memory
 - storage
+Authority: organs/D-Memory/AGENTS.md
 ---
 
 # D-Memory - 记忆域

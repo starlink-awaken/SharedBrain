@@ -6,8 +6,18 @@ Layer: L3
 Summary: WebSocket server for real-time bidirectional communication with BOS clients.
 Owner: bos-core
 Version: 1.0.0
+Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Ws Server ≡ Server
+# 内涵 ≝ {Ws, Server}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, WsServer)}
+# 功能 ⊢ {Ws_Server, Init_Ws, Validate_Server}
+# =============================================================================
+
 import asyncio
 import json
 import logging

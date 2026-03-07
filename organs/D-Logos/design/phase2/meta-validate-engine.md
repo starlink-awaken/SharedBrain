@@ -11,6 +11,7 @@ Tags:
 - meta-validate
 - design
 - d-logos
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # Meta-Validate - 元验证引擎设计

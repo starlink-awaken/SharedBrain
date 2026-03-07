@@ -1,4 +1,22 @@
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Api Gateway Extended ≡ Test
+# 内涵 ≝ {Test, Api, Gateway, Extended}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestApiGatewayExtended)}
+# 功能 ⊢ {Test_Api, Api_Gateway, Gateway_Init}
+# =============================================================================
+
+"""
 Additional unit tests for api_gateway.py — covering metrics, health_check,
 route registration, handler dispatch, CORS, token extraction, and OpenAPI spec.
 """

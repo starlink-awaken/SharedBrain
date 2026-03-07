@@ -5,6 +5,7 @@ Version: 1.0.0
 Owner: '@PrincipalArchitect'
 Layer: Z-Core
 Summary: "SharedBrain B-OS Universal Synapse Architecture Evolution Whitepaper"
+Authority: docs/AGENTS.md
 ---
 
 # SharedBrain B-OS: Universal Synapse Architecture Evolution Whitepaper

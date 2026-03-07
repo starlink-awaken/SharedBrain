@@ -14,8 +14,18 @@ Tags:
 - nks
 - performance
 - testing
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Benchmark Nks ≡ Module
+# 内涵 ≝ {Benchmark, Nks}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, BenchmarkNks)}
+# 功能 ⊢ {Benchmark_Nks, Init_Benchmark, Validate_Nks}
+# =============================================================================
+
 """
 NKS Benchmark Tool - Measure and validate Enhanced NKS performance on real B-OS codebase.
 

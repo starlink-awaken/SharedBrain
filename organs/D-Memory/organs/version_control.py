@@ -9,8 +9,18 @@ Constraint: "[!!] AUTO_ADDED_METADATA"
 Summary: 'Auto-added metadata for organs/D-Memory/organs/version_control.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Version Control ≡ Module
+# 内涵 ≝ {Version, Control}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, VersionControl)}
+# 功能 ⊢ {Version_Control, Init_Version, Validate_Control}
+# =============================================================================
+
 
 from __future__ import annotations
 

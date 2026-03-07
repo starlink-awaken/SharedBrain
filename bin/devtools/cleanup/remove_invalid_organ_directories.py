@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Remove Invalid Organ Directories ≡ Module
+# 内涵 ≝ {Remove, Invalid, Organ, Directories}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, RemoveInvalidOrganDirectories)}
+# 功能 ⊢ {Remove_Invalid, Invalid_Organ, Organ_Init}
+# =============================================================================
+
+"""
 清理错误创建的 organs/*.py/ 目录
 
 问题根源：

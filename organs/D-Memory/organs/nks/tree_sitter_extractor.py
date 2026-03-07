@@ -4,8 +4,18 @@ Type: Module
 Status: STUB
 Layer: L4
 Summary: 'Tree-sitter based AST code extractor stub — full implementation pending.'
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Tree Sitter Extractor ≡ Module
+# 内涵 ≝ {Tree, Sitter, Extractor}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TreeSitterExtractor)}
+# 功能 ⊢ {Tree_Sitter, Sitter_Extractor, Extractor_Init}
+# =============================================================================
+
 from __future__ import annotations
 
 import logging

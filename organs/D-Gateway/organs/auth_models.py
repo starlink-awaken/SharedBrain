@@ -6,8 +6,18 @@ Layer: L3
 Summary: Authentication and authorization models for OAuth2/JWT-based access control.
 Owner: bos-core
 Version: 1.0.0
+Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Auth Models ≡ Module
+# 内涵 ≝ {Auth, Models}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, AuthModels)}
+# 功能 ⊢ {Auth_Models, Init_Auth, Validate_Models}
+# =============================================================================
+
 import logging
 import secrets
 from dataclasses import dataclass, field

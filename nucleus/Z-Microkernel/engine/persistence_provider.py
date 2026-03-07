@@ -1,3 +1,22 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Persistence Provider ≡ Module
+# 内涵 ≝ {Persistence, Provider}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, PersistenceProvider)}
+# 功能 ⊢ {Persistence_Provider, Init_Persistence, Validate_Provider}
+# =============================================================================
+
 """
 ---
 Type: Provider
@@ -8,7 +27,6 @@ Owner: bos-core
 Version: 1.0.0
 ---
 persistence_provider — stub for async SQLite write queue used by Tracer."""
-from __future__ import annotations
 
 import contextlib
 import logging
@@ -16,7 +34,6 @@ import sqlite3
 from collections.abc import Generator
 
 _log = logging.getLogger(__name__)
-
 
 class _NoopQueue:
     """A no-op async queue — writes are synchronous in the stub Tracer."""
@@ -31,9 +48,7 @@ class _NoopQueue:
     def join(self) -> None:
         pass
 
-
 _queues: dict[str, _NoopQueue] = {}
-
 
 class PersistenceProvider:
     """Minimal stub persistence provider."""

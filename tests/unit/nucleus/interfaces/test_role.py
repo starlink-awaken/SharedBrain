@@ -4,8 +4,18 @@ Type: Tests
 Status: ACTIVE
 Layer: Z-Microkernel
 Summary: Unit tests for nucleus/interfaces/role.py — ActionType, Permission, Role cache.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Role ≡ Test
+# 内涵 ≝ {Test, Role}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestRole)}
+# 功能 ⊢ {Test_Role, Init_Test, Validate_Role}
+# =============================================================================
+
 import pytest
 
 from nucleus.interfaces.role import ActionType, Permission, Role

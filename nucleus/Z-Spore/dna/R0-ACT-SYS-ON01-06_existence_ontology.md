@@ -9,6 +9,7 @@ Summary: 基因组 文档：ON01 06 existence ontology
 Tags:
 - genome
 - ontology
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # 🕸️ 06-存在论与拓扑关系公理 (Existence Ontology & Topological Relations Axiom)

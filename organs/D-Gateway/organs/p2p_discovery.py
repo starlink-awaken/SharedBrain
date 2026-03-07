@@ -6,8 +6,18 @@ Layer: L3
 Summary: P2P node discovery for federated BOS network topology management.
 Owner: bos-core
 Version: 1.0.0
+Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# P2p Discovery ≡ Module
+# 内涵 ≝ {P2p, Discovery}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, P2pDiscovery)}
+# 功能 ⊢ {P2p_Discovery, Init_P2p, Validate_Discovery}
+# =============================================================================
+
 import asyncio
 import json
 import logging

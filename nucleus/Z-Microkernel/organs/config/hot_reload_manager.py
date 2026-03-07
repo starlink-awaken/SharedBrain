@@ -9,8 +9,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for hot_reload_manager.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Hot Reload Manager ≡ Manager
+# 内涵 ≝ {Hot, Reload, Manager}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, HotReloadManager)}
+# 功能 ⊢ {Hot_Reload, Reload_Manager, Manager_Init}
+# =============================================================================
+
 
 """
 热重载管理器 v1.0.0

@@ -1,3 +1,22 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: bos_daemon/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Api ≡ API
+# 内涵 ≝ {Api}
+# 外延 ≝ {e | e ∈ Bos_daemon ∧ implements(e, Api)}
+# 功能 ⊢ {Init_Api, Execute_Api, Validate_Api}
+# =============================================================================
+
 """B-OS Daemon FastAPI application layer.
 
 Exposes the RPC and session-management HTTP endpoints used by the B-OS CLI and
@@ -10,8 +29,6 @@ guarded with ``try/except`` so the module can be imported — and its
 TestClient exercised — even in environments where the full nucleus tree is
 not present.
 """
-
-from __future__ import annotations
 
 import asyncio
 import os
@@ -72,11 +89,9 @@ _session_manager: Any = _SessionManager() if _session_manager_available else Non
 # ---------------------------------------------------------------------------
 BOS_API_PORT: int = int(os.environ.get("BOS_API_PORT", "7420"))
 
-
 # ---------------------------------------------------------------------------
 # Lifespan
 # ---------------------------------------------------------------------------
-
 
 async def heartbeat_loop() -> None:
     """Periodically register this node with the local Discovery DB."""
@@ -99,7 +114,6 @@ async def heartbeat_loop() -> None:
             print(f"⚠️ [Daemon Heartbeat] {exc}")
         await asyncio.sleep(15)
 
-
 @asynccontextmanager
 async def _lifespan(application: FastAPI):  # noqa: ARG001
     """FastAPI lifespan context — starts the heartbeat task on startup."""
@@ -114,32 +128,26 @@ async def _lifespan(application: FastAPI):  # noqa: ARG001
         except asyncio.CancelledError:
             pass
 
-
 # ---------------------------------------------------------------------------
 # Application
 # ---------------------------------------------------------------------------
 
 app = FastAPI(title="SharedBrain B-OS Daemon", lifespan=_lifespan)
 
-
 # ---------------------------------------------------------------------------
 # Request / response models
 # ---------------------------------------------------------------------------
-
 
 class RpcRequest(BaseModel):
     uri: str
     params: dict[str, Any] = {}
 
-
 class SessionCreateRequest(BaseModel):
     soul_data: dict[str, Any]
-
 
 # ---------------------------------------------------------------------------
 # Endpoints
 # ---------------------------------------------------------------------------
-
 
 @app.post("/bos/rpc")
 async def rpc_endpoint(req: RpcRequest) -> dict[str, Any]:
@@ -152,7 +160,6 @@ async def rpc_endpoint(req: RpcRequest) -> dict[str, Any]:
         return result  # type: ignore[return-value]
     except Exception as exc:  # noqa: BLE001
         return {"status": "error", "message": str(exc)}
-
 
 @app.post("/bos/session/create")
 async def create_session(req: SessionCreateRequest) -> dict[str, Any]:
@@ -167,7 +174,6 @@ async def create_session(req: SessionCreateRequest) -> dict[str, Any]:
     except Exception as exc:  # noqa: BLE001
         return {"status": "error", "message": str(exc)}
 
-
 @app.get("/bos/session/{session_id}")
 async def get_session(session_id: str) -> dict[str, Any]:
     """Return information about an existing agent session."""
@@ -177,7 +183,6 @@ async def get_session(session_id: str) -> dict[str, Any]:
     if role:
         return {"status": "success", "soul": role.soul.__dict__}
     return {"status": "error", "message": "Session not found"}
-
 
 # ---------------------------------------------------------------------------
 # Entry-point (development only — use uvicorn in production)

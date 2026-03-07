@@ -4,6 +4,7 @@ Status: ACTIVE
 Layer: L4
 Summary: Project overview section index — product introduction, quick start, contributing, agent architecture, and roadmap
 Updated: '2026-03-07'
+Authority: docs/AGENTS.md
 ---
 
 # 项目概览 (Project Overview)

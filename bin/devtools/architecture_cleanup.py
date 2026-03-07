@@ -1,6 +1,24 @@
 #!/usr/bin/env python3
 """
 ---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Architecture Cleanup ≡ Module
+# 内涵 ≝ {Architecture, Cleanup}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, ArchitectureCleanup)}
+# 功能 ⊢ {Architecture_Cleanup, Init_Architecture, Validate_Cleanup}
+# =============================================================================
+
+"""
+---
 Type: Script
 Status: Active
 Version: 1.0.0

@@ -14,6 +14,15 @@ Constraint: "[!!] METABOLIC_DAG_SAFETY"
 Summary: '代谢锁 (MetabolicLock)：负责对意图粒子拓扑与能量预算进行安全审计，拦截死锁与破产。'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Metabolic Lock ≡ Module
+# 内涵 ≝ {Metabolic, Lock}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, MetabolicLock)}
+# 功能 ⊢ {Metabolic_Lock, Init_Metabolic, Validate_Lock}
+# =============================================================================
+
 
 _log = logging.getLogger(__name__)
 

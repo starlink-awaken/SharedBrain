@@ -15,6 +15,15 @@ Tags:
 - collection
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Metrics Collector ≡ Module
+# 内涵 ≝ {Metrics, Collector}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, MetricsCollector)}
+# 功能 ⊢ {Metrics_Collector, Init_Metrics, Validate_Collector}
+# =============================================================================
+
 
 # 📊 MetricsCollector - The metrics collection system
 # Purpose: Collect and expose Prometheus metrics for the microkernel

@@ -10,6 +10,7 @@ Tags:
   - guide
   - standards
   - conventions
+Authority: docs/AGENTS.md
 ---
 
 # 90-internal 文档组织规范

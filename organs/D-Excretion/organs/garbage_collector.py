@@ -10,8 +10,18 @@ Tags:
 - gc
 - cleanup
 - excretion
+Authority: organs/D-Excretion/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Garbage Collector ≡ Module
+# 内涵 ≝ {Garbage, Collector}
+# 外延 ≝ {e | e ∈ D-Excretion ∧ implements(e, GarbageCollector)}
+# 功能 ⊢ {Garbage_Collector, Init_Garbage, Validate_Collector}
+# =============================================================================
+
 import logging
 import os
 import sqlite3

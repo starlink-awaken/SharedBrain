@@ -1,4 +1,22 @@
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Violation Mapper ≡ Test
+# 内涵 ≝ {Test, Violation, Mapper}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, TestViolationMapper)}
+# 功能 ⊢ {Test_Violation, Violation_Mapper, Mapper_Init}
+# =============================================================================
+
+"""
 Unit tests for ViolationMapper component.
 
 Tests violation to threat level mapping, immunity format conversion,

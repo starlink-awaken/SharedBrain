@@ -11,6 +11,7 @@ Tags:
 - invocation
 - orchestration
 - tool
+Authority: organs/D-Execution/AGENTS.md
 ---
 
 # 🔧 工具调用规范

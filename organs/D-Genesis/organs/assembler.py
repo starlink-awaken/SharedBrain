@@ -7,8 +7,18 @@ Owner: '@Prime'
 Layer: L3
 Constraint: "[!!] ROLE_ASSEMBLER"
 Summary: 'D-Genesis Assembler — constructs RoleProfiles from Orthogonal Material Library components.'
+Authority: organs/D-Genesis/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Assembler ≡ Module
+# 内涵 ≝ {Assembler}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, Assembler)}
+# 功能 ⊢ {Init_Assembler, Execute_Assembler, Validate_Assembler}
+# =============================================================================
+
 import logging
 import os
 

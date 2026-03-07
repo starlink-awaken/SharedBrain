@@ -9,6 +9,7 @@ Summary: '高保真细胞膜公理 - 细胞膜必须是可计算契约，包含�
 Tags:
 - protocol
 - standard
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # 🧬 07-高保真细胞膜：可计算契约公理 (High-Fidelity Membrane Axiom)

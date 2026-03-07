@@ -1,4 +1,23 @@
+from __future__ import annotations
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Compliance Dashboard ≡ Dashboard
+# 内涵 ≝ {Compliance, Dashboard}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, ComplianceDashboard)}
+# 功能 ⊢ {Compliance_Dashboard, Init_Compliance, Validate_Dashboard}
+# =============================================================================
+
 """
 ---
 Type: Tool
@@ -16,8 +35,6 @@ Usage:
     python3 bin/devtools/governance/compliance_dashboard.py
     python3 bin/devtools/governance/compliance_dashboard.py --port 8080
 """
-
-from __future__ import annotations
 
 import argparse
 import logging
@@ -40,7 +57,6 @@ app = Flask(__name__)
 validator = None
 monitor = None
 audit_ledger = None
-
 
 # HTML template for dashboard
 DASHBOARD_TEMPLATE = """
@@ -307,12 +323,10 @@ DASHBOARD_TEMPLATE = """
 </html>
 """
 
-
 @app.route("/")
 def index():
     """Render dashboard homepage."""
     return render_template_string(DASHBOARD_TEMPLATE)
-
 
 @app.route("/api/metrics")
 def get_metrics():
@@ -332,7 +346,6 @@ def get_metrics():
     except Exception as e:
         _log.error(f"Failed to get metrics: {e}")
         return jsonify({"error": str(e)}), 500
-
 
 @app.route("/api/violations")
 def get_violations():
@@ -357,7 +370,6 @@ def get_violations():
         _log.error(f"Failed to get violations: {e}")
         return jsonify({"error": str(e)}), 500
 
-
 @app.route("/api/scan")
 def run_scan():
     """Trigger a full compliance scan."""
@@ -373,7 +385,6 @@ def run_scan():
     except Exception as e:
         _log.error(f"Failed to run scan: {e}")
         return jsonify({"error": str(e)}), 500
-
 
 @app.route("/api/export/<format>")
 def export_report(format):
@@ -425,7 +436,6 @@ def export_report(format):
         _log.error(f"Failed to export report: {e}")
         return jsonify({"error": str(e)}), 500
 
-
 def main():
     """Main entry point."""
     parser = argparse.ArgumentParser(description="Compliance dashboard web server")
@@ -454,7 +464,6 @@ def main():
     # Run server
     _log.info(f"Starting dashboard server on http://{args.host}:{args.port}")
     app.run(host=args.host, port=args.port, debug=args.debug)
-
 
 if __name__ == "__main__":
     main()

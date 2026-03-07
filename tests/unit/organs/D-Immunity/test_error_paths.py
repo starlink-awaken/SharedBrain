@@ -1,3 +1,22 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Error Paths ≡ Test
+# 内涵 ≝ {Test, Error, Paths}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, TestErrorPaths)}
+# 功能 ⊢ {Test_Error, Error_Paths, Paths_Init}
+# =============================================================================
+
 """
 ---
 Type: Test
@@ -18,7 +37,6 @@ Covers:
 - SecurityManager.check_permission error-path handling
 - PermissionChecker / RolePermissionManager graceful fallback
 """
-from __future__ import annotations
 
 import sys
 from pathlib import Path
@@ -34,20 +52,16 @@ for _p in [str(IMMUNITY_ORGANS), str(MICROKERNEL_ORGANS)]:
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-
 # ── Fixtures ──────────────────────────────────────────────────────────────────
-
 
 @pytest.fixture()
 def tmp_db(tmp_path):
     """Return path string for a fresh temporary SQLite database."""
     return str(tmp_path / "test_immunity.db")
 
-
 # =============================================================================
 # Part A: AuditLedger error paths
 # =============================================================================
-
 
 class TestAuditLedgerErrorPaths:
     """Edge cases for organs/D-Immunity/organs/audit_ledger.py."""
@@ -107,11 +121,9 @@ class TestAuditLedgerErrorPaths:
         except Exception as exc:
             pytest.fail(f"log_action raised unexpectedly: {exc}")
 
-
 # =============================================================================
 # Part B: RBAC error paths
 # =============================================================================
-
 
 class TestRBACErrorPaths:
     """Edge cases for organs/D-Immunity/organs/rbac.py."""
@@ -176,11 +188,9 @@ class TestRBACErrorPaths:
         assert "reviewer" in policy
         assert "executor" in policy
 
-
 # =============================================================================
 # Part C: ImmunityGuard error paths
 # =============================================================================
-
 
 class TestImmunityGuardErrorPaths:
     """Error-path tests for organs/D-Immunity/organs/immunity_guard.py."""
@@ -237,11 +247,9 @@ class TestImmunityGuardErrorPaths:
         except Exception as exc:
             pytest.fail(f"check_permission raised on empty inputs: {exc}")
 
-
 # =============================================================================
 # Part D: SecurityManager error paths
 # =============================================================================
-
 
 class TestSecurityManagerErrorPaths:
     """Edge cases for organs/D-Immunity/organs/security_manager.py."""
@@ -292,11 +300,9 @@ class TestSecurityManagerErrorPaths:
         filtered = mgr.filter_sensitive_info(original)
         assert "sk-abc123" not in str(filtered)
 
-
 # =============================================================================
 # Part E: RolePermissionManager error paths
 # =============================================================================
-
 
 class TestRolePermissionManagerErrorPaths:
     """Edge cases for organs/D-Immunity/organs/permission_checker.py."""

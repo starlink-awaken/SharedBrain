@@ -24,6 +24,15 @@ Tags:
   - p2
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Capability Matcher ≡ Module
+# 内涵 ≝ {Capability, Matcher}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, CapabilityMatcher)}
+# 功能 ⊢ {Capability_Matcher, Init_Capability, Validate_Matcher}
+# =============================================================================
+
 # ─────────────────────────────────────────────────────────────────────────────
 # organs/D-Execution/organs/engine/capability_matcher.py
 # Three-tier capability matching: Glob → Jaccard → Nearest-Neighbour

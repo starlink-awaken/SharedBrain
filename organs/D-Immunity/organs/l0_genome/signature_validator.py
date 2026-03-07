@@ -13,8 +13,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for signature_validator.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Signature Validator ≡ Validator
+# 内涵 ≝ {Signature, Validator}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, SignatureValidator)}
+# 功能 ⊢ {Signature_Validator, Init_Signature, Validate_Validator}
+# =============================================================================
+
 
 """
 数字签名验证器

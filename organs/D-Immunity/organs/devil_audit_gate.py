@@ -11,8 +11,18 @@ Layer: L3
 Summary: Devil audit gate for ruthless architecture review and compliance checking.
 Tags:
 - immunity
+Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Devil Audit Gate ≡ Module
+# 内涵 ≝ {Devil, Audit, Gate}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, DevilAuditGate)}
+# 功能 ⊢ {Devil_Audit, Audit_Gate, Gate_Init}
+# =============================================================================
+
 
 # devil_audit_gate.py
 _log = logging.getLogger(__name__)

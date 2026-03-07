@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Contributing to SharedBrain B-OS
 
 Welcome. This guide covers how to contribute code, scripts, organs, and documentation to the SharedBrain B-OS project.

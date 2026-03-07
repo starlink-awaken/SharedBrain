@@ -4,6 +4,7 @@ Status: ACTIVE
 Layer: L4
 Summary: User guides section index — operational manuals for Masters, Architects, and Operators working with SharedBrain B-OS
 Updated: '2026-03-07'
+Authority: docs/AGENTS.md
 ---
 
 # 用户指南 (User Guides)

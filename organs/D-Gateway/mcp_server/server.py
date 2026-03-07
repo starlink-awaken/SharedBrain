@@ -24,6 +24,7 @@ Status: ACTIVE
 Version: 2.0.0
 Owner: '@Prime'
 Summary: 'B-OS Built-in MCP Server (FastMCP)'
+Authority: organs/D-Gateway/AGENTS.md
 ---
 """
 

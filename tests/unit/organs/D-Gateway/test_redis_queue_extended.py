@@ -1,4 +1,22 @@
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Redis Queue Extended ≡ Test
+# 内涵 ≝ {Test, Redis, Queue, Extended}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestRedisQueueExtended)}
+# 功能 ⊢ {Test_Redis, Redis_Queue, Queue_Init}
+# =============================================================================
+
+"""
 Extended unit tests for RedisMessageQueue — covers is_available, enqueue,
 dequeue, queue_length with mocked Redis client.
 """

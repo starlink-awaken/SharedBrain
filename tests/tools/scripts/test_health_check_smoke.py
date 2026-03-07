@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Health Check Smoke ≡ Test
+# 内涵 ≝ {Test, Health, Check, Smoke}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestHealthCheckSmoke)}
+# 功能 ⊢ {Test_Health, Health_Check, Check_Init}
+# =============================================================================
+
+"""
 Health Check 冒烟测试
 验证 Phase 2 健康检查和 metrics 集成是否正常工作
 """

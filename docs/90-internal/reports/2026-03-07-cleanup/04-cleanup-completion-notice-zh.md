@@ -9,6 +9,7 @@ Tags:
   - cleanup
   - completion
   - chinese
+Authority: docs/AGENTS.md
 ---
 
 # 清理工作完成通知

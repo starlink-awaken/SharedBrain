@@ -19,8 +19,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for violation_logger.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Violation Logger ≡ Module
+# 内涵 ≝ {Violation, Logger}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, ViolationLogger)}
+# 功能 ⊢ {Violation_Logger, Init_Violation, Validate_Logger}
+# =============================================================================
+
 
 """
 违规审计日志记录器

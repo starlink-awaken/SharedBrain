@@ -9,6 +9,15 @@ Summary: Domain Bus - Inter-Domain Communication Bus (pub/sub + RPC)
 Authority: AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Domain Bus ≡ Module
+# 内涵 ≝ {Domain, Bus}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, DomainBus)}
+# 功能 ⊢ {Domain_Bus, Init_Domain, Validate_Bus}
+# =============================================================================
+
 
 """
 Domain Bus - Inter-Domain Communication Bus

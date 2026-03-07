@@ -12,6 +12,7 @@ Tags:
 Owner: '@Prime'
 Constraint: '[!!] GOVERNANCE'
 Summary: 'Architecture documentation prototype template'
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # ArchitectureDoc - 架构设计文档原型

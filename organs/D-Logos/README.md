@@ -12,6 +12,7 @@ Tags:
 - alignment
 - meta-validate
 - meta-evolve
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # D-Logos - 逻各斯域

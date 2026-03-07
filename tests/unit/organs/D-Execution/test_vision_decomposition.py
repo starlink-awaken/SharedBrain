@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Vision Decomposition ≡ Test
+# 内涵 ≝ {Test, Vision, Decomposition}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestVisionDecomposition)}
+# 功能 ⊢ {Test_Vision, Vision_Decomposition, Decomposition_Init}
+# =============================================================================
+
 from organs.D_Execution.organs.intent_particle import MetabolicStage, VisionParticle
 from organs.D_Execution.organs.vision_metabolizer import VisionMetabolizer
 

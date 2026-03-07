@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Architecture Governance Implementation - COMPLETE ✅
 
 **Date**: 2026-03-07  

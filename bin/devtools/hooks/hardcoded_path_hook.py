@@ -10,8 +10,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for hardcoded_path_hook.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Hardcoded Path Hook ≡ Module
+# 内涵 ≝ {Hardcoded, Path, Hook}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, HardcodedPathHook)}
+# 功能 ⊢ {Hardcoded_Path, Path_Hook, Hook_Init}
+# =============================================================================
+
 
 """
 Pre-commit hook for hardcoded path detection.

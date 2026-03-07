@@ -9,8 +9,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for compatibility.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Compatibility ≡ Module
+# 内涵 ≝ {Compatibility}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Compatibility)}
+# 功能 ⊢ {Init_Compatibility, Execute_Compatibility, Validate_Compatibility}
+# =============================================================================
+
 
 """统一 URI 路由器
 

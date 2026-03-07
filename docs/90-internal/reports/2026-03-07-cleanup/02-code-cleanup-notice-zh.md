@@ -10,6 +10,7 @@ Tags:
   - deprecated
   - completion
   - chinese
+Authority: docs/AGENTS.md
 ---
 
 # 🎉 Deprecated 代码清理完成通知

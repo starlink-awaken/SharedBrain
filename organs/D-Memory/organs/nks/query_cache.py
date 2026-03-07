@@ -29,8 +29,18 @@ Tags:
 - cache
 - query-optimization
 - performance
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Query Cache ≡ Module
+# 内涵 ≝ {Query, Cache}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, QueryCache)}
+# 功能 ⊢ {Query_Cache, Init_Query, Validate_Cache}
+# =============================================================================
+
 _log = logging.getLogger(__name__)
 # Inject nucleus paths
 sys.path.insert(

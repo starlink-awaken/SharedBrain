@@ -15,8 +15,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for doc_extractor.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Logos/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Doc Extractor ≡ Module
+# 内涵 ≝ {Doc, Extractor}
+# 外延 ≝ {e | e ∈ D-Logos ∧ implements(e, DocExtractor)}
+# 功能 ⊢ {Doc_Extractor, Init_Doc, Validate_Extractor}
+# =============================================================================
+
 
 """文档声明提取器 (DocStatementExtractor)
 

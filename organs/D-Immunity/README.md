@@ -9,6 +9,7 @@ Summary: '免疫系统 - 负责安全、审计、隔离和语法验证'
 Tags:
 - immunity
 - security
+Authority: organs/D-Immunity/AGENTS.md
 ---
 
 # D-Immunity - 免疫域

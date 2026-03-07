@@ -1,3 +1,22 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Llm Synapse Adapter ≡ Module
+# 内涵 ≝ {Llm, Synapse, Adapter}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, LlmSynapseAdapter)}
+# 功能 ⊢ {Llm_Synapse, Synapse_Adapter, Adapter_Init}
+# =============================================================================
+
 """
 ---
 Type: Adapter
@@ -8,7 +27,6 @@ Owner: bos-core
 Version: 1.0.0
 ---
 LLMSynapseAdapter — stub ISynapseWorker implementation for LLM backends."""
-from __future__ import annotations
 
 import sys
 import time
@@ -23,7 +41,6 @@ try:
     from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
 except ImportError:
     from synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt  # type: ignore
-
 
 class LLMSynapseAdapter(ISynapseWorker):
     """Minimal LLM synapse adapter satisfying ISynapseWorker contract."""
@@ -74,7 +91,6 @@ class LLMSynapseAdapter(ISynapseWorker):
             payload={"response": f"[LLM stub] echo: {prompt}"},
             eu_budget=0.0,
         )
-
 
 def create_llm_synapse(eu_budget: float = 100.0, model: str = "stub") -> LLMSynapseAdapter:
     """Factory helper for LLMSynapseAdapter."""

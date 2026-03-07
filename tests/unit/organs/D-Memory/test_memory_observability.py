@@ -1,3 +1,22 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Memory Observability ≡ Test
+# 内涵 ≝ {Test, Memory, Observability}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestMemoryObservability)}
+# 功能 ⊢ {Test_Memory, Memory_Observability, Observability_Init}
+# =============================================================================
+
 """
 ---
 Type: Test
@@ -19,7 +38,6 @@ D-Memory Quality Uplift Tests
 Covers quality dimensions: Observability, Contract Adherence, Error Handling,
 Security, Performance, and Integration for the key D-Memory organs.
 """
-from __future__ import annotations
 
 import os
 import sys
@@ -30,7 +48,6 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../.."))
 sys.path.insert(0, "organs/D-Memory/organs")
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 1. MemoryGateway — health_check / describe / heartbeat
@@ -113,7 +130,6 @@ class TestMemoryGatewayObservability:
         caps = set(desc["capabilities"])
         assert "memory.read" in caps
         assert "memory.write" in caps
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 2. MemoryManager — health_check / describe / heartbeat
@@ -219,7 +235,6 @@ class TestMemoryManagerObservability:
             t.join(timeout=5)
         assert not errors, f"Thread-safety errors: {errors}"
 
-
 # ─────────────────────────────────────────────────────────────────────────────
 # 3. HoloMemory — health_check coverage
 # ─────────────────────────────────────────────────────────────────────────────
@@ -264,7 +279,6 @@ class TestHoloMemoryHealthCheck:
         result = mem.health_check()
         assert isinstance(result["tombstone_count"], int)
         assert result["tombstone_count"] >= 0
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 4. MemoryGateway — error handling

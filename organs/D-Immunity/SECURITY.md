@@ -9,6 +9,7 @@ Summary: '安全规范 - 定义 B-OS 的安全策略和协议'
 Tags:
 - immunity
 - security
+Authority: organs/D-Immunity/AGENTS.md
 ---
 
 # Alpha Security (A4)

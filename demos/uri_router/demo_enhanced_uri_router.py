@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Demo Enhanced Uri Router ≡ Router
+# 内涵 ≝ {Demo, Enhanced, Uri, Router}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, DemoEnhancedUriRouter)}
+# 功能 ⊢ {Demo_Enhanced, Enhanced_Uri, Uri_Init}
+# =============================================================================
+
+"""
 Test script to validate the enhanced URIRouter functionality
 """
 

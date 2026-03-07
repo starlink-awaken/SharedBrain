@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Metabolic Starvation ≡ Test
+# 内涵 ≝ {Test, Metabolic, Starvation}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestMetabolicStarvation)}
+# 功能 ⊢ {Test_Metabolic, Metabolic_Starvation, Starvation_Init}
+# =============================================================================
+
 # test_metabolic_starvation.py
 import os
 import unittest

@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Bootstrap Core ≡ Test
+# 内涵 ≝ {Test, Bootstrap, Core}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestBootstrapCore)}
+# 功能 ⊢ {Test_Bootstrap, Bootstrap_Core, Core_Init}
+# =============================================================================
+
 """Tests for Z-Spore Bootstrap — LinkManager verification cache,
 symlink creation/update, batch operations, and genesis_reboot (M1-T3).
 """

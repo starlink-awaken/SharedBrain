@@ -1,5 +1,23 @@
 """
 ---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: organs/D-Execution/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Harness Logger ≡ Module
+# 内涵 ≝ {Harness, Logger}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, HarnessLogger)}
+# 功能 ⊢ {Harness_Logger, Init_Harness, Validate_Logger}
+# =============================================================================
+
+"""
+---
 Type: Engine
 Status: Active
 Layer: L2

@@ -6,8 +6,18 @@ Layer: L3
 Summary: OAuth2 token issuance server with JWT signing and thread-safe token lifecycle management.
 Owner: bos-core
 Version: 1.0.1
+Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Oauth2 Server ≡ Server
+# 内涵 ≝ {Oauth2, Server}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, Oauth2Server)}
+# 功能 ⊢ {Oauth2_Server, Init_Oauth2, Validate_Server}
+# =============================================================================
+
 import logging
 import secrets
 import threading

@@ -6,8 +6,18 @@ Layer: L3
 Summary: Token-bucket rate limiter for API gateway request throttling.
 Owner: bos-core
 Version: 1.0.0
+Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Rate Limiter ≡ Module
+# 内涵 ≝ {Rate, Limiter}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, RateLimiter)}
+# 功能 ⊢ {Rate_Limiter, Init_Rate, Validate_Limiter}
+# =============================================================================
+
 import logging
 import threading
 import time

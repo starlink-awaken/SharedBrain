@@ -28,6 +28,7 @@ Tags:
 - energy
 - tracking
 - economy
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
 

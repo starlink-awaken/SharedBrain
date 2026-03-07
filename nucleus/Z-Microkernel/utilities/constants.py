@@ -9,8 +9,18 @@ Constraint: "[!!] AUTO_ADDED_METADATA"
 Summary: 'Auto-added metadata for nucleus/Z-Microkernel/shared/constants.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Constants ≡ Module
+# 内涵 ≝ {Constants}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Constants)}
+# 功能 ⊢ {Init_Constants, Execute_Constants, Validate_Constants}
+# =============================================================================
+
 
 """
 Shared constants and enums for the B-OS system.

@@ -27,6 +27,7 @@ Tags:
 - leader-election
 - cleanup
 - coordination
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
 

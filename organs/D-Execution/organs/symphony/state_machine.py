@@ -22,8 +22,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for state_machine.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# State Machine ≡ Module
+# 内涵 ≝ {State, Machine}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, StateMachine)}
+# 功能 ⊢ {State_Machine, Init_State, Validate_Machine}
+# =============================================================================
+
 
 """
 Symphony Protocol 形式化状态机

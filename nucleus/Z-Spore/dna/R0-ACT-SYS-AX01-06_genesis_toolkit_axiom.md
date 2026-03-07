@@ -11,6 +11,7 @@ Tags:
 - creation
 - genesis
 - principle
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # 🌱 原初生命工具箱公理 (Primordial Genesis Toolkit Axiom)

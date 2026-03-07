@@ -4,6 +4,7 @@ Status: COMPLETE
 Version: 2.0.0
 Owner: '@Builder'
 Date: 2026-03-05
+Authority: docs/AGENTS.md
 ---
 
 # Enhanced NKS Phase 2 实施报告

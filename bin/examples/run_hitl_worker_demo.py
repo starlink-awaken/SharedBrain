@@ -6,8 +6,18 @@ Version: 1.0.0
 Owner: '@Architect'
 Layer: L3
 Summary: "Demo script to test the HitlWorker"
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Run Hitl Worker Demo ≡ Worker
+# 内涵 ≝ {Run, Hitl, Worker, Demo}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, RunHitlWorkerDemo)}
+# 功能 ⊢ {Run_Hitl, Hitl_Worker, Worker_Init}
+# =============================================================================
+
 
 import os
 import sys

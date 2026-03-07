@@ -16,6 +16,15 @@ Authority: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-03_document_standard.md
 Layer: L4
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Leviathan Dashboard ≡ Dashboard
+# 内涵 ≝ {Leviathan, Dashboard}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, LeviathanDashboard)}
+# 功能 ⊢ {Leviathan_Dashboard, Init_Leviathan, Validate_Dashboard}
+# =============================================================================
+
 # 🐋 利维坦仪表板 (Leviathan Dashboard)
 # 目的: 实时显示 B-OS 系统状态、能量代谢、代理、会话和交响乐进度
 

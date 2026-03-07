@@ -19,8 +19,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for models.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Models ≡ Module
+# 内涵 ≝ {Models}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, Models)}
+# 功能 ⊢ {Init_Models, Execute_Models, Validate_Models}
+# =============================================================================
+
 
 """
 L0-Genome 规则数据模型

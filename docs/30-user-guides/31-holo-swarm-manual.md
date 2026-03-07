@@ -3,6 +3,7 @@ Type: User Manual
 Status: ACTIVE
 Version: 1.0.0
 Target Audience: Masters, Architects, Avatars
+Authority: docs/AGENTS.md
 ---
 
 # B-OS 群体智能网络 (Holo-Swarm) 操作手册

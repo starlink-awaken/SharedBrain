@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for USAGE_EXAMPLES.md'
 Tags:
 - auto-metadata
+Authority: organs/D-Logos/AGENTS.md
 ---
 
 # D-Logos 使用示例

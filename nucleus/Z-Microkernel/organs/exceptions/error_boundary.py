@@ -9,8 +9,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for error_boundary.py'
 Tags:
 - auto-metadata
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Error Boundary ≡ Module
+# 内涵 ≝ {Error, Boundary}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, ErrorBoundary)}
+# 功能 ⊢ {Error_Boundary, Init_Error, Validate_Boundary}
+# =============================================================================
+
 
 """全局错误边界实现"""
 

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # 规格说明 (Specification): 深度项目治理与蜂群演进 (Deep Governance & Swarm Evolution)
 
 ## 1. 概述 (Overview)

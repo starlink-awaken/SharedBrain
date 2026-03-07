@@ -1,3 +1,12 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: organs/D-Memory/AGENTS.md
+Layer: L3
+---
+"""
 import json
 import logging
 import os

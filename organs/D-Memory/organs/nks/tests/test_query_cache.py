@@ -22,8 +22,18 @@ Tags:
 - test
 - cache
 - nks
+Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Query Cache ≡ Test
+# 内涵 ≝ {Test, Query, Cache}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestQueryCache)}
+# 功能 ⊢ {Test_Query, Query_Cache, Cache_Init}
+# =============================================================================
+
 _log = logging.getLogger(__name__)
 # Add paths for imports
 sys.path.insert(

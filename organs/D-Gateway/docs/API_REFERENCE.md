@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: organs/D-Gateway/AGENTS.md
+---
 # D-Gateway API Reference
 
 > **Version:** 1.0.0  |  **Layer:** L3  |  **Owner:** SharedBrain  

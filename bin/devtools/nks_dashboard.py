@@ -16,8 +16,18 @@ Tags:
 - tui
 - visualization
 - rich
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Nks Dashboard ≡ Dashboard
+# 内涵 ≝ {Nks, Dashboard}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, NksDashboard)}
+# 功能 ⊢ {Nks_Dashboard, Init_Nks, Validate_Dashboard}
+# =============================================================================
+
 """
 B-OS NKS Dashboard - Terminal User Interface for Knowledge Graph Visualization.
 

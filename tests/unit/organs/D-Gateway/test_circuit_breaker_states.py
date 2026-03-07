@@ -1,3 +1,22 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Circuit Breaker States ≡ Test
+# 内涵 ≝ {Test, Circuit, Breaker, States}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestCircuitBreakerStates)}
+# 功能 ⊢ {Test_Circuit, Circuit_Breaker, Breaker_Init}
+# =============================================================================
+
 """
 ---
 module: D-Gateway
@@ -9,7 +28,6 @@ Comprehensive state-transition tests for the _CircuitBreaker class used by
 FederationRouter — covers CLOSED → OPEN → HALF-OPEN → CLOSED cycle, thread
 safety, and FederationRouter integration with an open circuit.
 """
-from __future__ import annotations
 
 import asyncio
 import threading
@@ -23,11 +41,9 @@ from organs.D_Gateway.organs.federation_router import (
     _CircuitBreaker,
 )
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-
 
 def _make_mock_http(status: str = "ok", json_return: dict | None = None):
     response_data = json_return or {"status": status}
@@ -38,34 +54,28 @@ def _make_mock_http(status: str = "ok", json_return: dict | None = None):
     client.get = AsyncMock(return_value=mock_resp)
     return client
 
-
 def _open_breaker(cb: _CircuitBreaker, *, threshold: int | None = None) -> None:
     """Trip the circuit breaker by recording enough failures."""
     n = threshold if threshold is not None else cb.FAILURE_THRESHOLD
     for _ in range(n):
         cb.record_failure()
 
-
 # ---------------------------------------------------------------------------
 # 1. Initial state — CLOSED
 # ---------------------------------------------------------------------------
-
 
 def test_circuit_breaker_starts_closed():
     """A new _CircuitBreaker starts in CLOSED state: can_execute() is True."""
     cb = _CircuitBreaker()
     assert cb.can_execute() is True
 
-
 def test_circuit_breaker_starts_with_zero_failures():
     cb = _CircuitBreaker()
     assert cb.failure_count == 0
 
-
 # ---------------------------------------------------------------------------
 # 2. CLOSED → OPEN transition
 # ---------------------------------------------------------------------------
-
 
 def test_circuit_breaker_opens_after_threshold_failures():
     """After FAILURE_THRESHOLD failures, can_execute() returns False (OPEN)."""
@@ -78,7 +88,6 @@ def test_circuit_breaker_opens_after_threshold_failures():
     cb.record_failure()  # hits threshold
     assert cb.can_execute() is False  # Now OPEN
 
-
 def test_circuit_breaker_open_blocks_all_calls():
     """While OPEN, every call to can_execute() returns False."""
     cb = _CircuitBreaker()
@@ -86,14 +95,12 @@ def test_circuit_breaker_open_blocks_all_calls():
     for _ in range(10):
         assert cb.can_execute() is False
 
-
 def test_record_failure_increments_failure_count():
     cb = _CircuitBreaker()
     cb.record_failure()
     assert cb.failure_count == 1
     cb.record_failure()
     assert cb.failure_count == 2
-
 
 def test_record_failure_sets_open_until_when_threshold_reached():
     cb = _CircuitBreaker()
@@ -103,11 +110,9 @@ def test_record_failure_sets_open_until_when_threshold_reached():
     assert cb.open_until > before
     assert cb.open_until >= before + cb.OPEN_DURATION_S - 0.1
 
-
 # ---------------------------------------------------------------------------
 # 3. OPEN → HALF-OPEN transition
 # ---------------------------------------------------------------------------
-
 
 def test_circuit_breaker_enters_half_open_after_timeout():
     """After open_until expires, the next can_execute() returns True (HALF-OPEN probe)."""
@@ -116,7 +121,6 @@ def test_circuit_breaker_enters_half_open_after_timeout():
     # Simulate time passing beyond the open window
     cb.open_until = time.monotonic() - 1.0  # already expired
     assert cb.can_execute() is True  # HALF-OPEN probe allowed
-
 
 def test_circuit_breaker_half_open_only_one_probe():
     """Only one probe is allowed in HALF-OPEN; subsequent calls return False."""
@@ -129,11 +133,9 @@ def test_circuit_breaker_half_open_only_one_probe():
     assert first is True
     assert second is False
 
-
 # ---------------------------------------------------------------------------
 # 4. HALF-OPEN → CLOSED (success)
 # ---------------------------------------------------------------------------
-
 
 def test_circuit_breaker_half_open_success_closes():
     """A successful call in HALF-OPEN resets the breaker to CLOSED."""
@@ -147,7 +149,6 @@ def test_circuit_breaker_half_open_success_closes():
     assert cb.open_until == 0.0
     assert cb.can_execute() is True  # CLOSED again
 
-
 def test_record_success_resets_failure_count():
     cb = _CircuitBreaker()
     cb.record_failure()
@@ -155,11 +156,9 @@ def test_record_success_resets_failure_count():
     cb.record_success()
     assert cb.failure_count == 0
 
-
 # ---------------------------------------------------------------------------
 # 5. HALF-OPEN → OPEN (failure)
 # ---------------------------------------------------------------------------
-
 
 def test_circuit_breaker_half_open_failure_reopens():
     """A failed probe in HALF-OPEN trips the breaker back to OPEN."""
@@ -173,11 +172,9 @@ def test_circuit_breaker_half_open_failure_reopens():
     # open_until re-set in the future
     assert cb.open_until > time.monotonic() - 0.1
 
-
 # ---------------------------------------------------------------------------
 # 6. Thread safety
 # ---------------------------------------------------------------------------
-
 
 def test_circuit_breaker_concurrent_failures_no_corruption():
     """Multiple threads recording failures concurrently do not corrupt state."""
@@ -196,11 +193,9 @@ def test_circuit_breaker_concurrent_failures_no_corruption():
     # After 1000 total failures, circuit must be OPEN
     assert cb.can_execute() is False
 
-
 # ---------------------------------------------------------------------------
 # 7. FederationRouter integration
 # ---------------------------------------------------------------------------
-
 
 @pytest.mark.asyncio
 async def test_federation_router_open_circuit_returns_error_immediately():
@@ -220,7 +215,6 @@ async def test_federation_router_open_circuit_returns_error_immediately():
     # HTTP client was NOT called
     http.post.assert_not_called()
 
-
 @pytest.mark.asyncio
 async def test_federation_router_unknown_node_returns_error():
     """route_to_node with unknown node_id returns error dict."""
@@ -228,7 +222,6 @@ async def test_federation_router_unknown_node_returns_error():
     result = await router.route_to_node("ghost_node", {"payload": "data"})
     assert result["status"] == "error"
     assert "ghost_node" in result["error"]
-
 
 @pytest.mark.asyncio
 async def test_federation_router_multiple_nodes_independent_circuits():
@@ -248,7 +241,6 @@ async def test_federation_router_multiple_nodes_independent_circuits():
     assert result_a["status"] == "error"  # blocked
     assert result_b["status"] == "ok"     # allowed
 
-
 @pytest.mark.asyncio
 async def test_federation_router_records_failure_on_connection_error():
     """ConnectionError during routing increments the breaker failure count."""
@@ -260,7 +252,6 @@ async def test_federation_router_records_failure_on_connection_error():
 
     await router.route_to_node("nodeX", {})
     assert cb.failure_count == 1
-
 
 @pytest.mark.asyncio
 async def test_federation_router_records_success_resets_breaker():

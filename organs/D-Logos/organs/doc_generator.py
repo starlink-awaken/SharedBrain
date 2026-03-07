@@ -20,8 +20,18 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for doc_generator.py'
 Tags:
 - auto-metadata
+Authority: organs/D-Logos/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Doc Generator ≡ Generator
+# 内涵 ≝ {Doc, Generator}
+# 外延 ≝ {e | e ∈ D-Logos ∧ implements(e, DocGenerator)}
+# 功能 ⊢ {Doc_Generator, Init_Doc, Validate_Generator}
+# =============================================================================
+
 
 """文档生成器 (DocGenerator)
 

@@ -13,8 +13,18 @@ Tags:
 - scanner
 - entropy
 - architecture
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Entropy Scanner ≡ Scanner
+# 内涵 ≝ {Entropy, Scanner}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, EntropyScanner)}
+# 功能 ⊢ {Entropy_Scanner, Init_Entropy, Validate_Scanner}
+# =============================================================================
+
 
 from __future__ import annotations
 

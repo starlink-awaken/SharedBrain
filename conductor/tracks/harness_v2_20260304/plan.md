@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # 实施计划 (Implementation Plan): Harness V2 - 深度确定性与认知护栏
 
 ## Phase 1: 认知护栏 - 结构化环境启示 (Cognitive Affordances) [checkpoint: 16c5922]

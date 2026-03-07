@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: CLI 终端工具功能完备性扩充与修复 (BOS CLI Enhancement)
 
 ## 1. 概述 (Overview)

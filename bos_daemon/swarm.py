@@ -1,3 +1,22 @@
+from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: bos_daemon/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Swarm ≡ Module
+# 内涵 ≝ {Swarm}
+# 外延 ≝ {e | e ∈ Bos_daemon ∧ implements(e, Swarm)}
+# 功能 ⊢ {Init_Swarm, Execute_Swarm, Validate_Swarm}
+# =============================================================================
+
 """B-OS Daemon swarm worker bootstrap.
 
 Provides ``start_swarm_standby_workers()`` which initialises the hybrid
@@ -9,8 +28,6 @@ All swarm-specific dependencies (``bos_agent_router_bridge``,
 resolved at *call time* so the module may be safely imported in environments
 that lack the full nucleus/organs tree.
 """
-
-from __future__ import annotations
 
 import logging
 import os
@@ -27,11 +44,9 @@ logger = logging.getLogger("bos_daemon.swarm")
 _swarm_manager = None
 _cli_workers: list = []
 
-
 def get_lifecycle_manager():
     """Return the daemon-level ``SwarmLifecycleManager`` singleton, or ``None``."""
     return _swarm_manager
-
 
 def start_swarm_standby_workers() -> None:
     """Initialise and start the default swarm standby workforce.

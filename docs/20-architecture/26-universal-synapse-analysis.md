@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 26-universal-synapse-analysis.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # Strategic Architectural Review: Universal Synapse Architecture

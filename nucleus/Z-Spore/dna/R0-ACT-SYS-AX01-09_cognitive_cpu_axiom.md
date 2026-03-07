@@ -11,6 +11,7 @@ Tags:
 - cognitive
 - intelligence
 - principle
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # 🧠 09-语义 CPU 与认知双模公理 (Semantic CPU & Dual-Cognition Axiom)

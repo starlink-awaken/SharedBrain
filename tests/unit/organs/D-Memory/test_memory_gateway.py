@@ -6,8 +6,18 @@ Version: 0.1.0
 Owner: '@Copilot'
 Layer: D-Memory
 Summary: Unit tests for MemoryGateway — token management and capacity limits
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Memory Gateway ≡ Test
+# 内涵 ≝ {Test, Memory, Gateway}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestMemoryGateway)}
+# 功能 ⊢ {Test_Memory, Memory_Gateway, Gateway_Init}
+# =============================================================================
+
 import sys
 
 sys.path.insert(0, "organs/D-Memory/organs")

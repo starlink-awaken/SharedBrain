@@ -6,8 +6,18 @@ Layer: L3
 Summary: Integration hub for GitHub webhooks, Slack bots and other third-party service adapters.
 Owner: bos-core
 Version: 1.0.0
+Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Integrations ≡ Module
+# 内涵 ≝ {Integrations}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, Integrations)}
+# 功能 ⊢ {Init_Integrations, Execute_Integrations, Validate_Integrations}
+# =============================================================================
+
 import hashlib
 import hmac
 import logging

@@ -1,4 +1,22 @@
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Annotate Transparency ≡ Test
+# 内涵 ≝ {Test, Annotate, Transparency}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestAnnotateTransparency)}
+# 功能 ⊢ {Test_Annotate, Annotate_Transparency, Transparency_Init}
+# =============================================================================
+
+"""
 Tests for MetaProtocolService.annotate_transparency() method.
 
 This test file verifies that the annotate_transparency() method:

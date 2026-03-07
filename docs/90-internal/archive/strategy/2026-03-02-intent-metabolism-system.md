@@ -8,6 +8,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for 20260302-intent-metabolism-system.md'
 Tags:
 - auto-metadata
+Authority: docs/AGENTS.md
 ---
 
 # Intent Metabolism System (IMS) 架构设计

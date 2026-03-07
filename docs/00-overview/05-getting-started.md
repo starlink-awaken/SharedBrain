@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Getting Started with SharedBrain B-OS
 
 > **Time to first command**: ~15 minutes  

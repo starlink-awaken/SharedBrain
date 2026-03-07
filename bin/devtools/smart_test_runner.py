@@ -12,8 +12,18 @@ Tags:
 - testing
 - nks
 - devtools
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-03_document_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Smart Test Runner ≡ Test
+# 内涵 ≝ {Smart, Test, Runner}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, SmartTestRunner)}
+# 功能 ⊢ {Smart_Test, Test_Runner, Runner_Init}
+# =============================================================================
+
 
 """
 Smart Test Runner - CLI tool for intelligent test selection

@@ -1,4 +1,22 @@
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Exception Hierarchy ≡ Test
+# 内涵 ≝ {Test, Exception, Hierarchy}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestExceptionHierarchy)}
+# 功能 ⊢ {Test_Exception, Exception_Hierarchy, Hierarchy_Init}
+# =============================================================================
+
+"""
 测试 O10 异常层次结构
 
 测试所有异常类的继承关系、上下文携带和序列化功能。

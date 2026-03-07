@@ -9,6 +9,7 @@ Summary: '原型规范 - 定义 Worker、Synapse 和 Cell 原型的标准规范�
 Tags:
 - genome
 - ontology
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # 📐 06-全息原型物理规范 (Archetype Physical Specification)

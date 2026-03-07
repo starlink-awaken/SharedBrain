@@ -9,6 +9,7 @@ Summary: 基因组 文档：ST01 05 llm interface standard
 Tags:
 - genome
 - ontology
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 
 # 📐 05-语义 CPU 交互标准 (S-CPU Interface Specification)

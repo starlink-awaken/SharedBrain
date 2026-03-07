@@ -29,6 +29,15 @@ Constraint: "[!!] HYBRID_COGNITIVE_RETRIEVAL"
 Summary: '认知网关 (Cognitive Gateway) v4.0：支持混合检索（物理拓扑 + 语义向量），实现高精度智力插管。'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Cognitive Gateway ≡ Module
+# 内涵 ≝ {Cognitive, Gateway}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, CognitiveGateway)}
+# 功能 ⊢ {Cognitive_Gateway, Init_Cognitive, Validate_Gateway}
+# =============================================================================
+
 
 _log = logging.getLogger(__name__)
 # 注入 Spore 引擎组件 (Surgery 3 & 6: Cognitive Injection)
