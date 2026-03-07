@@ -7,9 +7,18 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 2
 Compiled-From: []
+Keywords: [Z-Spore, DNA, archetypes, bootstrap, engine, Worker, Tool, Cell, Organ]
 ---
 
 # 🌌 Z-Spore — 生命起源种子 (The Omega Seed)
+
+## ⚡ 快查
+
+- 查看/修改系统公理 DNA → `dna/`
+- 新增/修改 Worker 原型 → `archetypes/workers/`
+- 新增/修改 Tool 原型 → `archetypes/synapses/`
+- 修改系统引导引擎 → `engine/`
+- ⚠️ DNA 文件命名严格遵循 `R0-ACT-SYS-{分类}{序号}-{版本}_{描述}.md`
 
 ## 🗺️ 位置与职责
 
@@ -125,7 +134,5 @@ python3 -m pytest tests/ -q --override-ini="addopts=" --timeout=60 -k "genesis"
 
 ## 🔄 如何更新本文件
 
-手动维护（seed 阶段）。更新步骤：
-1. 修改内容，更新 `Updated:` 字段
-2. 运行: `python3 organs/D-Logos/organs/context_compiler.py --validate nucleus/Z-Spore/`
-3. 提交变更
+新增 DNA 文件/原型类型时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate nucleus/Z-Spore/AGENTS.md`

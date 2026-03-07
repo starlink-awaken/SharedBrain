@@ -7,6 +7,7 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 3
 Compiled-From: []
+Keywords: [intent, rules, compute-framework, hive-wisdom, Authority-3, RFC]
 ---
 
 # nucleus/Z-Core/L1-Intent — 意图层（意志规则层）
@@ -15,6 +16,13 @@ Compiled-From: []
 > **Authority = 3**：修改需要高级 RFC 审批，不可随意变更核心规则。
 
 ---
+
+## ⚡ 快查
+
+- 查阅认知计算框架 → `COMPUTE_FRAMEWORK.md`
+- 查阅蜂巢智慧协议 → `HIVE_WISDOM.md`
+- 查阅/新增意图规则 → `rules/`（新增需 RFC 审批）
+- ⚠️ 此层修改影响所有 Agent 的意图解析行为
 
 ## 🗺️ 位置与职责
 
@@ -104,6 +112,5 @@ python3 organs/D-Logos/organs/context_compiler.py --validate nucleus/Z-Core/L1-I
 
 ## 🔄 如何更新本文件
 
-1. `rules/` 有新增 → 更新路由表
-2. 更新 `Updated:` 字段
-3. 运行：`python3 organs/D-Logos/organs/context_compiler.py --validate nucleus/Z-Core/L1-Intent/AGENTS.md`
+新增 RFC 批准的规则文件时更新**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate nucleus/Z-Core/L1-Intent/AGENTS.md`

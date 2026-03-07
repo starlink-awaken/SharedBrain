@@ -6,9 +6,18 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 4
 Compiled-From: []
+Keywords: [daemon, FastAPI, RPC, health, ports, API, server, HTTP, websocket]
 ---
 
 # 🔧 bos_daemon — Importable Daemon Package
+
+## ⚡ 快查
+
+- 修改 API 路由/端点 → `server.py` 或 `routers/`
+- 修改 daemon 启动/生命周期 → `main.py`
+- 修改健康检查端点 → `health.py`
+- 修改 RPC 调用处理 → `handlers/`
+- 端口：API=7420，Health=8080
 
 ## 🗺️ 位置与职责
 
@@ -94,8 +103,5 @@ python3 -c "from bos_daemon import BosDaemon, metrics; print('OK')"
 
 ## 🔄 如何更新本文件
 
-当以下情况发生时更新本文件：
-1. 新增模块到 `bos_daemon/`
-2. 端口或环境变量变更
-3. `__init__.py` 导出发生变化
-4. 健康端点路由新增或移除
+新增端点/模块时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate bos_daemon/AGENTS.md`

@@ -7,9 +7,17 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 3
 Compiled-From: [tests/README.md, tests/conftest.py]
+Keywords: [unit-tests, pytest, mirror, test-file, naming, coverage]
 ---
 
 # 🔬 tests/unit/ — Unit Test Navigator
+
+## ⚡ 快查
+
+- 为 `organs/D-Foo/organs/bar.py` 写测试 → `tests/unit/organs/D-Foo/test_bar.py`
+- 为 `nucleus/Z-Bar/organs/baz.py` 写测试 → `tests/unit/nucleus/Z-Bar/test_baz.py`
+- 运行当前目录测试 → `python3 -m pytest tests/unit/ --override-ini="addopts=" -q`
+- conftest fixtures → `tests/conftest.py`（根级）或就近 conftest.py
 
 ## 🗺️ 位置与职责
 
@@ -141,9 +149,5 @@ python3 -m pytest tests/unit/ --collect-only \
 
 ## 🔄 如何更新本文件
 
-当以下情况发生时更新本文件：
-1. 新增顶层测试文件（更新路由表）
-2. 新增或移除域目录（`organs/D-*/`）
-3. 测试命名约定变更
-4. `test_devtools_catalog.py` 守护逻辑变更
-5. D-Gateway 测试数量发生重大变化（更新 517 数字）
+新增测试子目录时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate tests/unit/AGENTS.md`

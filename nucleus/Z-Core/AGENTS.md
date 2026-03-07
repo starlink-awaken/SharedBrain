@@ -7,9 +7,17 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 1
 Compiled-From: []
+Keywords: [Z-Core, L0-Genome, L1-Intent, L2-Law, axiom, law, intent, governance]
 ---
 
 # 📜 Z-Core — 系统绝对法律与基因层
+
+## ⚡ 快查
+
+- 查阅/修改最高公理 → `L0-Genome/`（Authority=4，需 RFC）
+- 查阅/修改意图规则 → `L1-Intent/`（Authority=3，需 RFC）
+- 提交/查看治理规则 → `L2-Law/`（rfc_pipeline.py）
+- ⚠️ 此目录所有变更需经 RFC 流程审批
 
 ## 🗺️ 位置与职责
 
@@ -120,8 +128,5 @@ python3 nucleus/Z-Core/L2-Law/rfc_pipeline.py --check
 
 ## 🔄 如何更新本文件
 
-手动维护（seed 阶段）。更新步骤：
-1. 修改内容，更新 `Updated:` 字段
-2. 运行: `python3 organs/D-Logos/organs/context_compiler.py --validate nucleus/Z-Core/`
-3. **注意**: 本文件本身无需 RFC；仅 `L2-Law/rules/` 内容修改需走 RFC 流程
-4. 提交变更
+新增 L-layer 时同步**路由表**；任何变更需附 RFC 编号；更新 `Updated:` 字段。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate nucleus/Z-Core/AGENTS.md`

@@ -7,6 +7,7 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 4
 Compiled-From: []
+Keywords: [axiom, constitution, genome, immutable, readonly, RFC, R0-ACT-SYS, Authority-4]
 ---
 
 # nucleus/Z-Core/L0-Genome — 基因组（宪法公理层）
@@ -15,6 +16,13 @@ Compiled-From: []
 > ⚠️ **Authority = 4（最高）**：此层文件的修改需要系统级 RFC 审批，不可随意编辑。
 
 ---
+
+## ⚡ 快查
+
+- 查阅第一公理 → `R0-ACT-SYS-AX01-01_prime_axiom.md`
+- 查阅命名规范 → `R0-ACT-SYS-ST01-07_naming_convention.md`
+- 查阅架构标准 → `R0-ACT-SYS-ST01-01_architecture_standard.md`
+- ⛔ 此层文件不可直接修改，必须走 RFC 流程（见 `L2-Law/rfc_pipeline.py`）
 
 ## 🗺️ 位置与职责
 
@@ -161,8 +169,5 @@ python3 organs/D-Logos/organs/context_compiler.py --validate nucleus/Z-Core/L0-G
 
 ## 🔄 如何更新本文件
 
-> ⚠️ 本 AGENTS.md 本身修改无需 RFC，但不得修改目录树结构描述与写入约束规则。
-
-1. 新增 RFC 批准的文件 → 在**关键文件快速索引**中补充说明
-2. 更新 `Updated:` 字段（`YYYY-MM-DD`）
-3. 运行验证：`python3 organs/D-Logos/organs/context_compiler.py --validate nucleus/Z-Core/L0-Genome/AGENTS.md`
+RFC 批准的新公理文件 → 在**关键文件快速索引**中补充；更新 `Updated:` 字段。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate nucleus/Z-Core/L0-Genome/AGENTS.md`

@@ -7,9 +7,18 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 3
 Compiled-From: []
+Keywords: [memory, knowledge, NKS, role, session, vector, embedding, unified-memory-api]
 ---
 
 # 🧠 D-Memory — 知识存储与检索域
+
+## ⚡ 快查
+
+- 统一记忆操作入口 → `organs/unified_memory_api.py`
+- 向量语义检索 → `organs/vector_memory_gateway.py`
+- 角色记忆管理 → `organs/role_memory_manager.py`
+- 会话存储 → `organs/session_storage.py`
+- 知识图谱 → `organs/knowledge_graph_engine.py`
 
 ## 🗺️ 位置与职责
 
@@ -133,7 +142,5 @@ python3 -m pytest tests/unit/organs/D-Memory/test_role_manager.py \
 
 ## 🔄 如何更新本文件
 
-1. 新增存储后端时，在路由表 `organs/adapters/` 行添加描述，并在约束中说明使用规则
-2. NKS 新增子模块时，在 NKS 速查表中登记
-3. 执行 `bump_updated()` 更新 frontmatter `Updated` 字段
-4. 若统一接口变更，同步更新 `organs/unified_memory_api.py` 的接口定义
+新增记忆子系统时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate organs/D-Memory/AGENTS.md`

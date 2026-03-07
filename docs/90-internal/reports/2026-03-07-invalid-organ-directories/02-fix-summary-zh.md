@@ -103,3 +103,19 @@ organs/D-Memory/data/
 📝 **建议**
 - 后续可以统一修改历史遗留的不规范 `metadata_path`
 - 添加 CI 检查防止新的错误目录被创建
+
+
+## 相关文档处理
+
+### 归档的规划文档
+
+**文件**: `organs/REORGANIZATION_PLAN.md`  
+**新位置**: `docs/90-internal/archive/implementation/2026-03-07-organs-reorganization-plan.md`
+
+这个文件是一个历史规划文档，其中 Phase 1（清理 artifact 目录）的工作已经在本次修复中完成。文档已移至归档位置并更新了完成状态。
+
+**Phase 1 完成状态**:
+- ✅ 删除了 26 个 orphaned artifact 目录
+- ✅ 修复了根本原因
+- ⚠️ D_* 符号链接保留（架构约束要求）
+- ⏸️ Phase 2 和 Phase 3 待后续实施

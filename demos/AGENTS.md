@@ -6,9 +6,17 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 3
 Compiled-From: [demos/README.md]
+Keywords: [demos, examples, scenarios, showcase, prototype, tutorial]
 ---
 
 # 🚀 demos/ — Demonstrations Domain Navigator
+
+## ⚡ 快查
+
+- 添加新 demo 场景 → 对应分类子目录（见路由表）
+- demo 文件命名 → `{序号}-{场景描述}.py` 或 `.md`
+- 完整可运行示例 → 每个 demo 必须独立可执行
+- 文档示例 → `docs/` 更合适（非可运行代码）
 
 ## 🗺️ 位置与职责
 
@@ -127,9 +135,5 @@ find demos/ -name "demo_*.py" | sort
 
 ## 🔄 如何更新本文件
 
-当以下情况发生时更新本文件：
-1. 新增演示分类目录（`15-*` 等）—— 更新路由表
-2. `examples/` 或 `uri_router/` 结构变化
-3. Demo 命名规范调整
-4. `RUN_ALL.sh` 执行策略变化
-5. Demo 版本号升级（当前 1.1.0）
+新增 demo 分类时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate demos/AGENTS.md`

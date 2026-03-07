@@ -6,9 +6,17 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 4
 Compiled-From: []
+Keywords: [conductor, symphony, orchestration, multi-agent, phase, track, SSOT]
 ---
 
 # 🎼 conductor — 编排状态与产品指南层
+
+## ⚡ 快查
+
+- 修改 Symphony Phase 流程 → `phases/` 或 `symphony/`
+- 修改 Agent 编排协议 → `orchestrator.py`
+- 修改 track 命名/SSOT 文档 → `docs/` 或本目录 README
+- 新增 Phase → 遵循 `{phase_number}-{name}.py` 命名规则
 
 ## 🗺️ 位置与职责
 
@@ -100,9 +108,5 @@ python3 -c "import sys; sys.path.insert(0, '.'); from conductor.arena import are
 
 ## 🔄 如何更新本文件
 
-当以下情况发生时更新本文件：
-1. `conductor/` 下新增顶层文件或目录
-2. 工作轨道目录命名规范变更
-3. Arena 编排接口变化
-4. `setup_state.json` schema 变更
-5. 新增代码风格指南语言
+新增 Phase/track 时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate conductor/AGENTS.md`

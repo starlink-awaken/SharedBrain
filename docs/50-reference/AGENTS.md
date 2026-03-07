@@ -7,9 +7,17 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 3
 Compiled-From: [docs/README.md, docs/50-reference/README.md]
+Keywords: [reference, catalog, API, devtools, index, 50-reference]
 ---
 
 # 📖 docs/50-reference/ — Reference Documentation Navigator
+
+## ⚡ 快查
+
+- 查看所有开发工具列表 → `52-devtools-catalog.md`
+- 新增工具到目录 → 在 `52-devtools-catalog.md` 对应分类下追加
+- BOS-URI 能力目录 → `50-reference/` 下 URI 相关文件
+- ⚠️ 修改 `52-devtools-catalog.md` 后需更新测试快照
 
 ## 🗺️ 位置与职责
 
@@ -104,8 +112,5 @@ grep "^## " docs/50-reference/52-devtools-catalog.md
 
 ## 🔄 如何更新本文件
 
-当以下情况发生时更新本文件：
-1. 新增参考文档文件（更新路由表）
-2. 受保护章节的测试逻辑变更（更新 ⚠️ 关键约束说明）
-3. `standards/` 目录新增规范文件
-4. 白皮书分类或命名规则变化
+新增参考文档时同步**路由表**；`52-devtools-catalog.md` 变更需同步更新测试快照。更新 `Updated:` 字段。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate docs/50-reference/AGENTS.md`

@@ -6,9 +6,22 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 2
 Compiled-From: []
+Keywords: [organs, D-domain, execution, memory, logos, gateway, immunity, genesis, economy, excretion]
 ---
 
 # 🫀 Organs — B-OS 功能器官层
+
+## ⚡ 快查
+
+- 任务执行/Agent 编排 → `D-Execution/`
+- 记忆/知识图谱/语义索引 → `D-Memory/`
+- 文档治理/CI 流水线 → `D-Logos/`
+- 对外 API/P2P 网关 → `D-Gateway/`
+- 安全审计/RBAC → `D-Immunity/`
+- EU 账本/Nectar 奖励 → `D-Economy/`
+- 系统自举/原型萃取 → `D-Genesis/`
+- 历史归档/垃圾回收 → `D-Excretion/`
+- ⚠️ import 时用 `D_Execution`（下划线）
 
 ## 🗺️ 位置与职责
 
@@ -111,7 +124,5 @@ ls -la /Volumes/Model/Workspace/SharedBrain/organs/D_* | grep "^l"
 
 ## 🔄 如何更新本文件
 
-1. 新增器官域时，在路由表和符号链接映射中添加新条目
-2. 修改域职责时，更新路由表中对应行的描述
-3. 执行 `bump_updated()` 更新 frontmatter 中的 `Updated` 字段
-4. 确保 `Compiled-From` 中列出所有被聚合的子域 AGENTS.md
+新增 D-* 器官时同步**路由表**和符号链接规则；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate organs/AGENTS.md`

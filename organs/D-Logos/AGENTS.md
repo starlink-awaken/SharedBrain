@@ -7,9 +7,18 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 3
 Compiled-From: []
+Keywords: [governance, pipeline, documentation, validation, RFC, meta-validate, section-index, context-compiler, AgentContextStep]
 ---
 
 # 📜 D-Logos — 文档治理与内容智能域
+
+## ⚡ 快查
+
+- 文档治理流水线 → `organs/pipeline.py` + `pipeline_steps.py`
+- AGENTS.md 合规验证 → `organs/context_compiler.py --check-all`
+- 文档 schema 校验 → `organs/meta_validate.py`
+- 新增 pipeline step → 继承 `PipelineStep(ABC)`，加入 `create_full_pipeline()`
+- 查阅治理规则 → `nucleus/Z-Core/L2-Law/rules/`
 
 ## 🗺️ 位置与职责
 
@@ -178,8 +187,5 @@ python3 -m pytest tests/unit/organs/D-Logos/test_plugin_system.py \
 
 ## 🔄 如何更新本文件
 
-1. 新增 DocType 成员时，在"治理机制 1"的类型表和 `SECTION_TYPE_MAP` 中同步更新
-2. 新增管道步骤时，在"治理机制 3"的步骤表中登记
-3. 调整 LAYER_AUTHORITY 权重时，在"治理机制 5"的速查表中更新，并记录决策理由
-4. `context_compiler.py` 创建后，将其从"即将到来"章节移入路由表
-5. 执行 `bump_updated()` 更新 frontmatter `Updated` 字段
+新增 pipeline step 或治理机制时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate organs/D-Logos/AGENTS.md`

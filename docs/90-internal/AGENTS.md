@@ -7,9 +7,17 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 3
 Compiled-From: [docs/README.md, docs/90-internal/README.md]
+Keywords: [internal, ADR, architecture-decision, debt, retrospective, 90-internal]
 ---
 
 # 🔒 docs/90-internal/ — Internal Governance Navigator
+
+## ⚡ 快查
+
+- 新增架构决策记录 → `ADR-{序号}-{描述}.md`（见命名规范）
+- 记录技术债务 → `tech-debt-register.md` 或对应文件
+- 复盘/回顾文档 → `retrospectives/`
+- ⚠️ ADR 一旦状态为 Accepted 不可删除，只能 Supersede
 
 ## 🗺️ 位置与职责
 
@@ -107,8 +115,5 @@ cat docs/90-internal/governance/debt/01-test-fixes-needed.md
 
 ## 🔄 如何更新本文件
 
-当以下情况发生时更新本文件：
-1. `governance/` 下新增子目录（更新路由表）
-2. ADR 编号规则或模板章节变更
-3. 技术债登记规范调整
-4. 存档策略变化
+新增 ADR/文档类型时同步**路由表**和命名规范；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate docs/90-internal/AGENTS.md`

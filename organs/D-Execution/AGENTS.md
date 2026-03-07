@@ -7,9 +7,18 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 3
 Compiled-From: []
+Keywords: [execution, orchestration, worker, symphony, task, scheduling, intent, agent, BOS-URI]
 ---
 
 # ⚙️ D-Execution — 任务执行与 Agent 编排域
+
+## ⚡ 快查
+
+- 核心实现文件 → `organs/`（见 `organs/AGENTS.md`）
+- 架构/接口文档 → `ARCHITECTURE.md`, `README.md`
+- 修改 Symphony Protocol → `conductor/` 或 `organs/symphony/`
+- Worker 原型定义 → `nucleus/Z-Spore/archetypes/workers/`
+- 端口：API=7420，Health=8080
 
 ## 🗺️ 位置与职责
 
@@ -169,8 +178,5 @@ python3 -m pytest tests/unit/organs/D-Execution/metabolism/ \
 
 ## 🔄 如何更新本文件
 
-1. 新增 LLM 突触时，在路由表中添加 `organs/synapse_<provider>.py` 行
-2. 新增工作节点类型时，在路由表中登记，并在约束中说明注册要求
-3. 状态机新增状态时，更新"原子状态机转换规则"示意图
-4. 执行 `bump_updated()` 更新 frontmatter `Updated` 字段
-5. 新增测试文件分组时，在验证章节对应命令中添加
+新增子系统/接口时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate organs/D-Execution/AGENTS.md`

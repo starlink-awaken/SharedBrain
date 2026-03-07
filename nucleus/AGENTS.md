@@ -6,9 +6,18 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 1
 Compiled-From: []
+Keywords: [nucleus, Z-Core, Z-Spore, Z-Microkernel, import-order, LAYER_AUTHORITY, symlinks]
 ---
 
 # ⚛️ nucleus/ — 微内核三核心域
+
+## ⚡ 快查
+
+- 修改微内核调度/总线 → `Z-Microkernel/`
+- 修改公理/法规/意图规则 → `Z-Core/`
+- 修改 DNA/原型库/引导流程 → `Z-Spore/`
+- 修改跨层接口契约 → `interfaces/`
+- ⚠️ 导入时用 `Z_Microkernel`（下划线），不是 `Z-Microkernel`
 
 ## 🗺️ 位置与职责
 
@@ -108,7 +117,5 @@ python3 -m pytest tests/contracts/ -q --override-ini="addopts=" --timeout=60 -k 
 
 ## 🔄 如何更新本文件
 
-手动维护（seed 阶段）。更新步骤：
-1. 修改内容，更新 `Updated:` 字段
-2. 运行: `python3 organs/D-Logos/organs/context_compiler.py --validate nucleus/`
-3. 提交变更
+新增子模块时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate nucleus/AGENTS.md`

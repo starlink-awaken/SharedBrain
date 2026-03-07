@@ -6,9 +6,17 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 3
 Compiled-From: [tests/README.md, tests/conftest.py, pyproject.toml]
+Keywords: [tests, pytest, unit, integration, e2e, coverage, conftest]
 ---
 
 # 🧪 tests/ — Test Suite Domain Navigator
+
+## ⚡ 快查
+
+- 运行所有单元测试 → `python3 -m pytest tests/unit/ -q --override-ini="addopts="`
+- 运行单个测试文件 → `python3 -m pytest tests/unit/path/to/test_xxx.py -v`
+- 新增单元测试 → `tests/unit/`（镜像源码目录结构）
+- 集成测试 → `tests/integration/`
 
 ## 🗺️ 位置与职责
 
@@ -123,9 +131,5 @@ python3 -m pytest tests/unit/test_devtools_catalog.py \
 
 ## 🔄 如何更新本文件
 
-当以下情况发生时更新本文件：
-1. 新增测试类型目录（更新路由表）
-2. `pyproject.toml` addopts 配置变更（更新关键命令说明）
-3. conftest.py 全局 fixture 行为变更
-4. 测试命名规范调整
-5. 测试套件规模显著增长（更新 3372+ 数字）
+新增测试类型/目录时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate tests/AGENTS.md`

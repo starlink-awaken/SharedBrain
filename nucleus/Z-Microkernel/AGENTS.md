@@ -7,9 +7,18 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 3
 Compiled-From: []
+Keywords: [microkernel, syscall, cognitive-bus, task-orchestrator, routing, dispatch]
 ---
 
 # ⚙️ Z-Microkernel — 微内核运行时引擎
+
+## ⚡ 快查
+
+- 修改任务调度/分发 → `organs/task_orchestrator.py` 或 `organs/dispatcher.py`
+- 修改认知总线 → `organs/cognitive_bus.py`
+- 修改跨域路由 → `organs/uri_router.py`
+- 修改 syscall 网关 → `organs/syscall_gateway.py`
+- ⚠️ 此层改动影响全系统，需要充分测试
 
 ## 🗺️ 位置与职责
 
@@ -103,7 +112,5 @@ python3 -m pytest tests/ -q --override-ini="addopts=" --timeout=60 -k "routing o
 
 ## 🔄 如何更新本文件
 
-手动维护（seed 阶段）。更新步骤：
-1. 修改内容，更新 `Updated:` 字段
-2. 运行: `python3 organs/D-Logos/organs/context_compiler.py --validate nucleus/Z-Microkernel/`
-3. 提交变更
+新增系统调用/路由能力时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate nucleus/Z-Microkernel/AGENTS.md`

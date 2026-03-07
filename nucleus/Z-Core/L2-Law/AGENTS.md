@@ -7,6 +7,7 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 3
 Compiled-From: []
+Keywords: [law, RFC, governance, rfc-pipeline, rules, Authority-3, compliance]
 ---
 
 # nucleus/Z-Core/L2-Law — 法规层（治理规则层）
@@ -15,6 +16,13 @@ Compiled-From: []
 > **Authority = 3**：此层是系统的「立法机构」，规则文件需要 RFC 流程批准。
 
 ---
+
+## ⚡ 快查
+
+- 提交规则变更 RFC → `python3 nucleus/Z-Core/L2-Law/rfc_pipeline.py submit`
+- 查看待审 RFC → `python3 nucleus/Z-Core/L2-Law/rfc_pipeline.py list --status pending`
+- 查阅当前治理规则 → `rules/`
+- 查阅规则迁移历史 → `rules/LAW_REDIRECTION_NOTICE.md`
 
 ## 🗺️ 位置与职责
 
@@ -153,7 +161,5 @@ python3 organs/D-Logos/organs/context_compiler.py --validate nucleus/Z-Core/L2-L
 
 ## 🔄 如何更新本文件
 
-1. 新增 RFC 批准的规则文件 → 在 **路由表** 补充说明
-2. `rfc_pipeline.py` 新增子命令 → 更新使用示例
-3. 更新 `Updated:` 字段（`YYYY-MM-DD`）
-4. 运行验证：`python3 organs/D-Logos/organs/context_compiler.py --validate nucleus/Z-Core/L2-Law/AGENTS.md`
+新增 RFC 批准的规则文件时更新**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate nucleus/Z-Core/L2-Law/AGENTS.md`

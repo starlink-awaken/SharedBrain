@@ -7,6 +7,7 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 2
 Compiled-From: []
+Keywords: [execution-impl, worker-node, workflow-engine, synapse, ILS, harness, semantic, capability]
 ---
 
 # D-Execution/organs — 执行引擎实现层
@@ -15,6 +16,15 @@ Compiled-From: []
 > Agent 在此处完成 **任务执行、智能体编排、状态机、工作节点** 等核心功能的读写。
 
 ---
+
+## ⚡ 快查
+
+- 改 LLM 接入层 → `synapse_anthropic.py` / `synapse_ollama.py`
+- 改工作节点逻辑 → `worker_node.py` + `worker_abstraction.py`
+- 改工作流引擎 → `engine/workflow_engine_v4.py`
+- 改任务调度 → `execution_scheduler.py`
+- 改 Agent 编排 → `agent_orchestrator.py` / `agent_orchestrator_impl.py`
+- 新增文件 → 先读 **操作规范** 节的命名规则
 
 ## 🗺️ 位置与职责
 
@@ -198,8 +208,5 @@ tests/unit/organs/D-Execution/
 
 ## 🔄 如何更新本文件
 
-1. 新增文件后，在 **路由表** 中补充对应行
-2. 新增子目录后，更新 **子目录路由表** 和顶部目录树
-3. 修改命名规则后，同步 **文件命名规则** 节
-4. 更新 `Updated:` frontmatter 字段（格式 `YYYY-MM-DD`）
-5. 运行验证：`python3 organs/D-Logos/organs/context_compiler.py --validate organs/D-Execution/organs/AGENTS.md`
+新增文件时在**路由表**补充对应行；新增子目录时更新目录树；更新 `Updated:` 字段。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate organs/D-Execution/organs/AGENTS.md`

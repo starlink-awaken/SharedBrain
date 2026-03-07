@@ -7,9 +7,17 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 3
 Compiled-From: [README.md]
+Keywords: [genesis, bootstrap, evolution, organ-lifecycle, archetype, differentiation, spawn]
 ---
 
 # 🌱 D-Genesis — 创世引导域 (Organ Lifecycle & Evolution)
+
+## ⚡ 快查
+
+- 孵化新器官 → `organs/differentiator.py` 或 `organs/genesis_engine.py`
+- 原型萃取/演化 → `organs/archetype_extractor.py`
+- 系统自举流程 → `organs/bootstrap/`
+- 查看器官生命周期 → `ARCHITECTURE.md`
 
 ## 🗺️ 位置与职责
 
@@ -157,11 +165,5 @@ python3 -m pytest tests/unit/organs/D-Genesis/ -q --override-ini="addopts=" --ti
 
 ## 🔄 如何更新本文件
 
-当以下情况发生时更新本文件：
-1. 新增生命周期管理模块到 `organs/D-Genesis/`
-2. 器官状态机新增状态或转换路径
-3. 进化流程（evolution pipeline）重构
-4. 与 `nucleus/Z-Spore/` 的接口协议变更
-5. BOS-URI 路径发生变更
-
-更新后同步修改 `Updated` 字段（YAML 前置）和相关路由表行。
+新增演化机制时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate organs/D-Genesis/AGENTS.md`

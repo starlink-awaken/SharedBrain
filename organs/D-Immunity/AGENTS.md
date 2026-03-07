@@ -7,9 +7,17 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 3
 Compiled-From: [README.md, SECURITY.md]
+Keywords: [immunity, security, RBAC, audit, sandbox, BaseMembrane, ZeroTrust, isolation]
 ---
 
 # 🛡️ D-Immunity — 免疫安全域 (Zero-Trust Security & Audit)
+
+## ⚡ 快查
+
+- 修改 RBAC 规则 → `organs/rbac/` 或 `organs/policy/`
+- 修改沙盒拦截逻辑 → `organs/membrane/` 或 `organs/base_membrane.py`
+- 修改审计日志 → `organs/audit/`
+- 查阅 ZeroTrust 配置 → `organs/zero_trust.py` 或 `config/`
 
 ## 🗺️ 位置与职责
 
@@ -157,11 +165,5 @@ python3 -m pytest tests/unit/organs/D-Immunity/ -q --override-ini="addopts=" --t
 
 ## 🔄 如何更新本文件
 
-当以下情况发生时更新本文件：
-1. 新增安全模块到 `organs/D-Immunity/` 或子目录
-2. 威胁等级定义（TL0–TL5）发生变更
-3. SACRED 路径列表变更
-4. RBAC 权限模型重构
-5. 对外接口（BOS-URI）发生变更
-
-更新后同步修改 `Updated` 字段（YAML 前置）和相关路由表行。
+新增安全机制时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate organs/D-Immunity/AGENTS.md`

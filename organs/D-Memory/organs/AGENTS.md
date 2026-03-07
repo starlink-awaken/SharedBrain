@@ -7,6 +7,7 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 2
 Compiled-From: []
+Keywords: [memory-impl, unified-api, role-memory, session, vector, knowledge-graph, NKS, embedding]
 ---
 
 # D-Memory/organs — 记忆引擎实现层
@@ -15,6 +16,15 @@ Compiled-From: []
 > Agent 在此处完成 **语义记忆、角色管理、知识图谱、会话存储、向量检索** 等记忆功能的读写。
 
 ---
+
+## ⚡ 快查
+
+- 所有外部调用入口 → `unified_memory_api.py`
+- 向量语义检索 → `vector_memory_gateway.py`
+- 角色记忆 → `role_memory_manager.py` + `role_memory_model.py`
+- 会话存储 → `session_storage.py`
+- 知识图谱 → `knowledge_graph_engine.py` + `fact_graph.py`
+- 嵌入向量生成 → `embedding_engine.py`
 
 ## 🗺️ 位置与职责
 
@@ -195,8 +205,5 @@ tests/unit/organs/D-Memory/
 
 ## 🔄 如何更新本文件
 
-1. 新增文件 → 在 **路由表** 补充一行
-2. 新增子目录 → 更新目录树和**子目录路由表**
-3. 更改 API 约定 → 同步 **禁止事项** 和 **依赖关系**
-4. 更新 `Updated:` 字段（`YYYY-MM-DD`）
-5. 运行验证：`python3 organs/D-Logos/organs/context_compiler.py --validate organs/D-Memory/organs/AGENTS.md`
+新增文件/子目录时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate organs/D-Memory/organs/AGENTS.md`

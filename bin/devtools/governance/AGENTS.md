@@ -7,9 +7,17 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 4
 Compiled-From: []
+Keywords: [governance, validate, check, compliance, frontmatter, naming, scripts]
 ---
 
 # ⚖️ bin/devtools/governance — 治理与合规工具集
+
+## ⚡ 快查
+
+- 新增治理检查脚本 → 命名为 `validate_*.py` 或 `check_*.py`
+- 合规性验证 → `governance_check.py` / `governance-check.py`
+- AGENTS.md 验证 → `context_compiler.py --validate`
+- 文件模板 → 见本文件 **操作规范** 节
 
 ## 🗺️ 位置与职责
 
@@ -192,9 +200,5 @@ python3 bin/devtools/governance/auditors/authority_auditor.py --help
 
 ## 🔄 如何更新本文件
 
-当以下情况发生时更新本文件：
-1. 新增审计器、扫描器、修复器或治理工具
-2. `auditors/`、`scanners/`、`fixers/` 目录结构变更
-3. 输出位置（audit log 路径）变化
-4. `bos-dev` 治理相关命令变更
-5. 新增子目录
+新增治理脚本时同步**路由表**和文件模板；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate bin/devtools/governance/AGENTS.md`

@@ -6,9 +6,21 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 1
 Compiled-From: []
+Keywords: [routing, navigation, setup, test, lint, git, ports, symlinks, entry-point]
 ---
 
 # 🐋 SharedBrain B-OS — Global Agent Entry Point
+
+## ⚡ 快查
+
+> 不知道去哪里？从这里开始：
+
+- 修改核心路由/法律规则 → `nucleus/`
+- 实现业务功能/添加 Worker → `organs/`
+- 修改 API 路由/daemon 生命周期 → `bos_daemon/`
+- 修改 CLI 命令/开发工具 → `bin/`
+- 编写/运行测试 → `tests/`
+- 找不到目录？读各目录下的 `AGENTS.md`
 
 ## 🗺️ 位置与职责
 
@@ -132,7 +144,5 @@ python3 -m mypy nucleus/ organs/ --ignore-missing-imports --no-error-summary
 
 ## 🔄 如何更新本文件
 
-手动维护（seed 阶段）。更新步骤：
-1. 修改内容，更新 `Updated:` 字段
-2. 运行: `python3 organs/D-Logos/organs/context_compiler.py --validate .`
-3. 提交变更
+新增/删除顶层目录时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate AGENTS.md`

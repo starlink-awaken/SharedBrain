@@ -7,9 +7,18 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 4
 Compiled-From: []
+Keywords: [devtools, tools, catalog, governance, quality, architecture, testing, registration]
 ---
 
 # 🛠️ bin/devtools — 开发与治理工具集
+
+## ⚡ 快查
+
+- 注册新工具到目录 → `52-devtools-catalog.md` + `bos-dev` 子命令
+- 质量检查工具 → `quality/`
+- 架构分析工具 → `architecture/`
+- 测试辅助工具 → `testing/`
+- 治理/合规工具 → `governance/`
 
 ## 🗺️ 位置与职责
 
@@ -124,8 +133,5 @@ python3 bin/devtools/architecture_review.py --help
 
 ## 🔄 如何更新本文件
 
-当以下情况发生时更新本文件：
-1. `bin/devtools/` 下新增或移除工具
-2. 新增子目录
-3. 工具命名规范变更
-4. bos-dev 分发命令集变化
+新增工具后在 `52-devtools-catalog.md` 和本文件**路由表**各补一行；更新 `Updated:` 字段。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate bin/devtools/AGENTS.md`

@@ -6,9 +6,17 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 3
 Compiled-From: [config/README.md]
+Keywords: [config, environment, env, settings, secrets, feature-flags, deployment]
 ---
 
 # ⚙️ config/ — Configuration Domain Navigator
+
+## ⚡ 快查
+
+- 读取环境变量 → `.env`（不提交 secrets，用 `.env.example` 为模板）
+- 修改部署配置 → `deployment/` 或 `*.yaml`
+- 修改 Feature Flag → `features.yaml` 或对应配置文件
+- ⚠️ secrets 不可提交 git，必须在 `.gitignore` 中排除
 
 ## 🗺️ 位置与职责
 
@@ -110,8 +118,5 @@ ls config/schemas/
 
 ## 🔄 如何更新本文件
 
-当以下情况发生时更新本文件：
-1. `config/` 下新增子目录（更新路由表）
-2. 配置文件命名规则变更
-3. 安全策略调整（如改用 Vault / Secret Manager）
-4. Schema 验证工具或流程变更
+新增配置项时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate config/AGENTS.md`

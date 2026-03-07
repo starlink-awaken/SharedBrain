@@ -6,9 +6,18 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 4
 Compiled-From: []
+Keywords: [bin, CLI, bos, bos-dev, devtools, entry-point, scripts, tools]
 ---
 
 # 🚀 bin — 可执行入口点与开发者工具层
+
+## ⚡ 快查
+
+- 运行系统 → `./bos` 或 `./bos_cli`
+- 开发工具/质量检查 → `bos-dev`（或 `python3 bin/bos-dev`）
+- 新增 CLI 命令 → `bos_cli/commands/` 或 `bos_cli/`
+- 新增开发工具 → `bin/devtools/`（见 devtools/AGENTS.md）
+- 运维脚本 → `ops/`
 
 ## 🗺️ 位置与职责
 
@@ -98,8 +107,5 @@ python3 -c "import bin.bos_daemon.main" 2>/dev/null || python3 bin/bos_daemon/ma
 
 ## 🔄 如何更新本文件
 
-当以下情况发生时更新本文件：
-1. `bin/` 下新增顶层目录或可执行文件
-2. `bos-dev` 命令集发生变化
-3. 新增环境变量
-4. `bos_daemon/` shim 结构变更
+新增工具/命令时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate bin/AGENTS.md`

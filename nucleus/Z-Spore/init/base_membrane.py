@@ -22,7 +22,6 @@ Constraint: "[!!] SYSTEM_BASE_SANDBOXED_WITH_METABOLIC_TAX"
 # 目的: 提供物理沙盒拦截、基于威胁等级的访问控制、以及强制性能量代谢（EU 计费）。
 
 from __future__ import annotations
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 import logging
 import os
@@ -31,6 +30,8 @@ import sys
 import threading
 import time
 from typing import TYPE_CHECKING, Any
+
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)
 
@@ -380,11 +381,11 @@ class BaseMembrane(IOrgan):
 
     def _ensure_data_directory(self) -> None:
         """确保器官的 data/ 目录存在
-        
+
         只处理符合标准格式的路径：
         - organs/D-Domain/organs/file.py -> organs/D-Domain/data/
         - D-Domain/organs/file.py -> organs/D-Domain/data/
-        
+
         忽略不符合规范的路径，避免创建错误的目录结构。
         """
         if self.metadata_path == "unknown" or "organs/" not in self.metadata_path:
@@ -395,29 +396,29 @@ class BaseMembrane(IOrgan):
         try:
             # 路径推导: organs/D-Domain/organs/file.py -> organs/D-Domain/data/
             parts = self.metadata_path.split("/")
-            
+
             # 必须包含 "organs" 且至少有 3 个部分
             if "organs" not in parts or len(parts) < 3:
                 return
-            
+
             # 找到第一个 "organs" 的位置
             first_organs_idx = parts.index("organs")
-            
+
             # 检查是否符合标准格式：organs/D-Domain/organs/file.py
             # Domain 目录必须以 D- 开头
             if first_organs_idx + 1 < len(parts):
                 domain_dir = parts[first_organs_idx + 1]
-                
+
                 # 只处理 D-Domain 格式的目录（D-Execution, D-Economy, etc.）
                 # 忽略 .py 文件名或其他非 Domain 目录
                 if not domain_dir.startswith("D-") or domain_dir.endswith(".py"):
                     return
-                
+
                 # 确保路径中有第二个 "organs" 目录（标准格式）
                 # organs/D-Domain/organs/file.py
                 if "organs" not in parts[first_organs_idx + 2:]:
                     return
-                
+
                 root_path = os.environ.get("BOS_ROOT", ".")
                 data_path = Path(root_path) / "organs" / domain_dir / "data"
                 data_path.mkdir(parents=True, exist_ok=True)

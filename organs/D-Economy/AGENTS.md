@@ -7,9 +7,17 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 3
 Compiled-From: [README.md]
+Keywords: [economy, EU, energy, ledger, Nectar, reward, billing, budget]
 ---
 
 # 💰 D-Economy — 能量代谢域 (EU Ledger & Resource Metabolism)
+
+## ⚡ 快查
+
+- 查询 EU 余额 → `organs/ledger.py` 或 `bos://economy/ledger/balance`
+- 计费/扣费逻辑 → `organs/billing.py` 或 `organs/eu_accounting.py`
+- Nectar 奖励规则 → `organs/nectar_engine.py`
+- 预算配额检查 → `organs/quota_manager.py`
 
 ## 🗺️ 位置与职责
 
@@ -150,11 +158,5 @@ python3 -m pytest tests/unit/organs/D-Economy/ -q --override-ini="addopts=" --ti
 
 ## 🔄 如何更新本文件
 
-当以下情况发生时更新本文件：
-1. 新增经济模块到 `organs/D-Economy/`
-2. `data/eu_cost_table.json` 操作成本结构变更
-3. 代谢降级阈值或应急借贷政策调整
-4. 能量守恒验证逻辑变更
-5. BOS-URI 路径或对外接口发生变更
-
-更新后同步修改 `Updated` 字段（YAML 前置）和相关路由表行。
+新增计费/奖励机制时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate organs/D-Economy/AGENTS.md`

@@ -7,9 +7,18 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 3
 Compiled-From: []
+Keywords: [gateway, API, REST, FastAPI, auth, P2P, network, BOS_API_PORT, 7420]
 ---
 
 # 🚪 D-Gateway — API 网关联邦域
+
+## ⚡ 快查
+
+- 新增 REST 端点 → `organs/routers/` 或 `organs/api/`
+- 修改认证逻辑 → `organs/auth/`
+- 修改 P2P 发现 → `organs/discovery/` 或 `organs/synapse_link.py`
+- 端口配置：API=7420，Health=8080
+- BOS-URI 网关路由 → `organs/uri_gateway.py`
 
 ## 🗺️ 位置与职责
 
@@ -105,7 +114,5 @@ python3 -m pytest tests/unit/organs/D-Gateway/test_gateway_security.py \
 
 ## 🔄 如何更新本文件
 
-1. 新增端点时，在 API 端点速查表中添加条目
-2. 新增模块时，在路由表中添加对应行
-3. 执行 `bump_updated()` 更新 frontmatter `Updated` 字段
-4. 若接口约定变更，同步更新 `organs/interfaces.py` 中的 Protocol ABC
+新增端点/协议时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate organs/D-Gateway/AGENTS.md`

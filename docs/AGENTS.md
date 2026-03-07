@@ -6,9 +6,19 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 3
 Compiled-From: [docs/README.md]
+Keywords: [docs, documentation, architecture, guide, reference, ADR, internal, sections]
 ---
 
 # 📚 docs/ — Documentation Domain Navigator
+
+## ⚡ 快查
+
+- 架构设计文档 → `docs/20-architecture/`
+- 用户操作手册 → `docs/30-user-guides/`
+- 运维/部署文档 → `docs/40-operations/`
+- API/URI 参考 → `docs/60-api/`
+- 架构决策记录 (ADR) → `docs/90-internal/`
+- devtools 工具目录 → `docs/50-reference/52-devtools-catalog.md`
 
 ## 🗺️ 位置与职责
 
@@ -106,11 +116,5 @@ grep -r "^Updated:" docs/20-architecture/ docs/60-api/
 
 ## 🔄 如何更新本文件
 
-当以下情况发生时更新本文件：
-1. 新增文档分区（编号目录）
-2. 文档类型定义变更
-3. SectionIndexStep 强制规则变更
-4. Authority 层级结构调整
-5. 新增跨目录的文档约束
-
-更新后执行 `bump_updated()` 更新 frontmatter `Updated` 字段。
+新增文档目录时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate docs/AGENTS.md`

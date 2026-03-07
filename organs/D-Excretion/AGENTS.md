@@ -7,9 +7,17 @@ Status: ACTIVE
 Updated: 2026-03-07
 Authority: 3
 Compiled-From: [README.md]
+Keywords: [excretion, cleanup, archive, garbage-collection, lysosome, retention, purge]
 ---
 
 # 🧹 D-Excretion — 排泄域 (Archive, GC & Knowledge Distillation)
+
+## ⚡ 快查
+
+- 触发清理任务 → `organs/lysosome.py` 或 `bos://excretion/cleanup`
+- 修改保留策略（7d规则等） → `organs/retention_policy.py`
+- 归档历史数据 → `organs/archiver.py`
+- 查看清理日志 → `logs/` 或 D-Memory 审计链
 
 ## 🗺️ 位置与职责
 
@@ -145,11 +153,5 @@ python3 -m pytest tests/unit/organs/D-Excretion/ -q --override-ini="addopts=" --
 
 ## 🔄 如何更新本文件
 
-当以下情况发生时更新本文件：
-1. 新增清理或蒸馏模块到 `organs/D-Excretion/`
-2. 归档保留策略（7 天）或 GC 目标目录发生变更
-3. 知识蒸馏价值阈值算法重构
-4. 溶酶体降解协议（`lysosome_protocol.py`）更新
-5. BOS-URI 路径或对外接口发生变更
-
-更新后同步修改 `Updated` 字段（YAML 前置）和相关路由表行。
+新增清理策略时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate organs/D-Excretion/AGENTS.md`
