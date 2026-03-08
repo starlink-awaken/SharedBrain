@@ -83,6 +83,7 @@ class SystemDoctor:
         self.register("python_version", self._check_python_version)
         self.register("config_dir", self._check_config_dir)
         self.register("data_dir", self._check_data_dir)
+        self.register("roles_path", self._check_roles_path)
         self.register("plugin_interface", self._check_plugin_interface)
         self.register("tenant_interface", self._check_tenant_interface)
         self.register("rbac_interface", self._check_rbac_interface)
@@ -229,6 +230,31 @@ class SystemDoctor:
             "organs.D_Execution.organs.rl_optimizer",
             "rl_optimizer",
             "Check organs/D-Execution/organs/rl_optimizer.py exists",
+        )
+
+    def _check_roles_path(self) -> CheckResult:
+        """Verify config/roles/ exists and contains at least one role definition."""
+        roles_dir = Path("config") / "roles"
+        if not roles_dir.exists():
+            return CheckResult(
+                "roles_path",
+                CheckStatus.FAIL,
+                "config/roles/ directory missing",
+                fix_hint="Roles were migrated from roles/ to config/roles/ in P9. "
+                "Run from repository root or check P9 migration.",
+            )
+        role_files = list(roles_dir.glob("*.yaml")) + list(roles_dir.glob("*.md"))
+        if not role_files:
+            return CheckResult(
+                "roles_path",
+                CheckStatus.WARN,
+                "config/roles/ is empty — no role definitions found",
+                fix_hint="Add .yaml or .md role files to config/roles/",
+            )
+        return CheckResult(
+            "roles_path",
+            CheckStatus.PASS,
+            f"config/roles/ present with {len(role_files)} role(s)",
         )
 
 

@@ -62,7 +62,7 @@ except ImportError as _exc:  # pragma: no cover
 def handle_roles_list(args) -> None:  # noqa: ANN001
     """List all available roles in a table: role_id / persona / capabilities."""
     # Build registry pointing at the correct built-in dir
-    built_in_dir = _project_root / "roles"
+    built_in_dir = _project_root / "config" / "roles"
     registry = RoleRegistry(built_in_dir=built_in_dir)
     registry.load()
     roles = registry.list_all()
@@ -97,7 +97,7 @@ def handle_roles_list(args) -> None:  # noqa: ANN001
 
 def handle_roles_info(args) -> None:  # noqa: ANN001
     """Show full role details: ``bos roles info <role_id>``."""
-    built_in_dir = _project_root / "roles"
+    built_in_dir = _project_root / "config" / "roles"
     registry = RoleRegistry(built_in_dir=built_in_dir)
     registry.load()
 
