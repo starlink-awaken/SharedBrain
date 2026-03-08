@@ -18,7 +18,8 @@ Keywords: [harvest, scheduler, knowledge, freshness, sqlite, governance]
 # HarvestScheduler ≡ Organ
 # 内涵 ≝ {source_type, source_id, content_hash, freshness_score, tags, summary}
 # 外延 ≝ {h | h ∈ D-Governance ∧ knowledge_item(h)}
-# 功能 ⊢ {HarvestADRs, HarvestRetrospectives, GetFresh, GetStale, UpdateScores, Search}
+# 功能 ⊢ {HarvestADRs, HarvestRetrospectives, GetFresh, GetStale, UpdateScores,
+#          Search, Schedule, GetScheduledTasks, RunDueTasks, DisableTask, EnableTask}
 # =============================================================================
 
 import hashlib
@@ -28,7 +29,7 @@ import sqlite3
 import threading
 import uuid
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 _log = logging.getLogger(__name__)
@@ -175,6 +176,26 @@ class HarvestScheduler:
             )
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_harvest_extracted_at ON harvest_entries(extracted_at)"
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS scheduled_harvests (
+                    id              TEXT PRIMARY KEY,
+                    name            TEXT NOT NULL,
+                    target          TEXT NOT NULL,
+                    interval_hours  REAL NOT NULL,
+                    last_run_at     TEXT,
+                    next_run_at     TEXT NOT NULL,
+                    enabled         INTEGER NOT NULL DEFAULT 1,
+                    created_at      TEXT NOT NULL
+                )
+                """
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_sched_next_run ON scheduled_harvests(next_run_at)"
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_sched_enabled ON scheduled_harvests(enabled)"
             )
             conn.commit()
 
@@ -395,3 +416,187 @@ class HarvestScheduler:
                 (like, like, like),
             ).fetchall()
         return [self._row_to_entry(r) for r in rows]
+
+    # ------------------------------------------------------------------
+    # Scheduling methods
+    # ------------------------------------------------------------------
+
+    def schedule(self, name: str, target: str, interval_hours: float) -> dict:
+        """Register a recurring harvest task.
+
+        Args:
+            name: Human-readable name, e.g. "Daily ADR harvest"
+            target: "adrs", "retrospectives", or a domain string
+            interval_hours: How often to run (e.g. 24.0 for daily)
+
+        Returns:
+            dict with {id, name, target, interval_hours, next_run_at}
+        """
+        task_id = uuid.uuid4().hex
+        now = self._now()
+        next_run_at = (
+            datetime.now(timezone.utc) + timedelta(hours=interval_hours)
+        ).isoformat()
+
+        with self._lock, self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO scheduled_harvests
+                    (id, name, target, interval_hours, last_run_at, next_run_at, enabled, created_at)
+                VALUES (?, ?, ?, ?, NULL, ?, 1, ?)
+                """,
+                (task_id, name, target, interval_hours, next_run_at, now),
+            )
+            conn.commit()
+
+        _log.debug("[HarvestScheduler] scheduled task '%s' id=%s next=%s", name, task_id, next_run_at)
+        return {
+            "id": task_id,
+            "name": name,
+            "target": target,
+            "interval_hours": interval_hours,
+            "next_run_at": next_run_at,
+        }
+
+    def get_scheduled_tasks(self) -> list[dict]:
+        """Return all scheduled harvest tasks with their status.
+
+        Returns:
+            list of dicts {id, name, target, interval_hours, last_run_at,
+            next_run_at, enabled, overdue} where overdue=True if next_run_at
+            is in the past.
+        """
+        now = self._now()
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM scheduled_harvests ORDER BY next_run_at ASC"
+            ).fetchall()
+
+        result = []
+        for row in rows:
+            result.append(
+                {
+                    "id": row["id"],
+                    "name": row["name"],
+                    "target": row["target"],
+                    "interval_hours": row["interval_hours"],
+                    "last_run_at": row["last_run_at"],
+                    "next_run_at": row["next_run_at"],
+                    "enabled": bool(row["enabled"]),
+                    "overdue": row["next_run_at"] <= now,
+                }
+            )
+        return result
+
+    def run_due_tasks(self) -> list[dict]:
+        """Execute all tasks whose next_run_at is now or past.
+
+        For each due task:
+        - Runs harvest_adrs() or harvest_retrospectives() based on target
+        - Updates last_run_at and next_run_at
+
+        Returns:
+            list of {task_id, name, entries_harvested, ran_at}
+        """
+        now = self._now()
+        with self._connect() as conn:
+            due_rows = conn.execute(
+                """
+                SELECT * FROM scheduled_harvests
+                WHERE enabled = 1
+                  AND next_run_at <= ?
+                ORDER BY next_run_at ASC
+                """,
+                (now,),
+            ).fetchall()
+
+        results = []
+        for row in due_rows:
+            task_id = row["id"]
+            name = row["name"]
+            target = row["target"]
+            interval_hours = row["interval_hours"]
+
+            # Execute the appropriate harvest
+            try:
+                if target == "adrs":
+                    entries = self.harvest_adrs()
+                elif target == "retrospectives":
+                    entries = self.harvest_retrospectives()
+                else:
+                    # Unknown domain — attempt adrs as safe default, log warning
+                    _log.warning(
+                        "[HarvestScheduler] run_due_tasks: unknown target '%s' for task '%s', skipping harvest",
+                        target,
+                        name,
+                    )
+                    entries = []
+            except Exception as exc:  # noqa: BLE001
+                _log.warning("[HarvestScheduler] run_due_tasks: task '%s' raised %s", name, exc)
+                entries = []
+
+            ran_at = self._now()
+            new_next_run_at = (
+                datetime.now(timezone.utc) + timedelta(hours=interval_hours)
+            ).isoformat()
+
+            with self._lock, self._connect() as conn:
+                conn.execute(
+                    """
+                    UPDATE scheduled_harvests
+                       SET last_run_at = ?,
+                           next_run_at = ?
+                     WHERE id = ?
+                    """,
+                    (ran_at, new_next_run_at, task_id),
+                )
+                conn.commit()
+
+            results.append(
+                {
+                    "task_id": task_id,
+                    "name": name,
+                    "entries_harvested": len(entries),
+                    "ran_at": ran_at,
+                }
+            )
+            _log.debug(
+                "[HarvestScheduler] ran task '%s' (%s new entries), next=%s",
+                name,
+                len(entries),
+                new_next_run_at,
+            )
+
+        return results
+
+    def disable_task(self, task_id: str) -> bool:
+        """Disable a scheduled task.
+
+        Returns:
+            True if the task was found and updated, False otherwise.
+        """
+        with self._lock, self._connect() as conn:
+            cursor = conn.execute(
+                "UPDATE scheduled_harvests SET enabled = 0 WHERE id = ?",
+                (task_id,),
+            )
+            conn.commit()
+        found = cursor.rowcount > 0
+        _log.debug("[HarvestScheduler] disable_task id=%s found=%s", task_id, found)
+        return found
+
+    def enable_task(self, task_id: str) -> bool:
+        """Enable a scheduled task.
+
+        Returns:
+            True if the task was found and updated, False otherwise.
+        """
+        with self._lock, self._connect() as conn:
+            cursor = conn.execute(
+                "UPDATE scheduled_harvests SET enabled = 1 WHERE id = ?",
+                (task_id,),
+            )
+            conn.commit()
+        found = cursor.rowcount > 0
+        _log.debug("[HarvestScheduler] enable_task id=%s found=%s", task_id, found)
+        return found
