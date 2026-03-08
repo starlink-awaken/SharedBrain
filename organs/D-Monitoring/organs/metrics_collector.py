@@ -143,6 +143,35 @@ class MetricsCollector:
                 (endpoint, latency_ms, 1 if success else 0, domain, now_wall),
             )
 
+    def record(self, endpoint: str, latency_ms: float, success: bool = True) -> None:
+        """Convenience wrapper: record a single observation without building a TraceContext.
+
+        Creates a minimal synthetic TraceContext with one finished span and delegates
+        to ``collect()``.
+
+        Args:
+            endpoint:   Route identifier, e.g. ``"/api/health"`` or ``"bos://D-X/action"``.
+            latency_ms: Total request latency in milliseconds (≥ 0).
+            success:    Whether the request succeeded (default True).
+        """
+        import uuid  # already available in stdlib — fine as no-op
+        from nucleus.interfaces.trace_context import TraceContext, TraceSpan  # noqa: PLC0415
+
+        trace = TraceContext(trace_id=str(uuid.uuid4()), root_span=endpoint)
+        now = time.monotonic()
+        span = TraceSpan(
+            span_id=str(uuid.uuid4())[:8],
+            name=endpoint,
+            started_at=now - latency_ms / 1000.0,
+            ended_at=now,
+            tags={
+                "endpoint": endpoint,
+                "success": str(success).lower(),
+            },
+        )
+        trace.spans.append(span)
+        self.collect(trace)
+
     def get_stats(
         self,
         endpoint: str,

@@ -235,3 +235,41 @@ class TestGetStats:
         nested_path = tmp_path / "a" / "b" / "c" / "metrics.db"
         MetricsCollector(db_path=str(nested_path))
         assert nested_path.exists()
+
+
+# ---------------------------------------------------------------------------
+# record() convenience wrapper
+# ---------------------------------------------------------------------------
+
+class TestRecord:
+    def test_metrics_collector_record_convenience(self, collector):
+        """record() stores a row that get_stats() can retrieve."""
+        collector.record("/api/test", 150.0, True)
+        stats = collector.get_stats("/api/test")
+        assert stats is not None
+        assert stats.endpoint == "/api/test"
+        assert stats.sample_count == 1
+        assert abs(stats.p50_ms - 150.0) < 10.0  # ±10ms tolerance
+
+    def test_metrics_collector_record_failure(self, collector):
+        """record() with success=False → success_rate should be 0.0."""
+        collector.record("/api/x", 3500.0, False)
+        stats = collector.get_stats("/api/x")
+        assert stats is not None
+        assert stats.success_rate == 0.0
+        assert stats.p95_ms >= 3000.0
+
+    def test_record_multiple_observations(self, collector):
+        """record() multiple times accumulates samples correctly."""
+        for i in range(5):
+            collector.record("/api/multi", float(100 + i * 10), True)
+        stats = collector.get_stats("/api/multi")
+        assert stats is not None
+        assert stats.sample_count == 5
+
+    def test_record_default_success_is_true(self, collector):
+        """record() default success=True → success_rate of 1.0."""
+        collector.record("/api/default", 200.0)
+        stats = collector.get_stats("/api/default")
+        assert stats is not None
+        assert stats.success_rate == 1.0

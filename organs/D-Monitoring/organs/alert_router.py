@@ -217,6 +217,42 @@ class AlertRouter:
 
         return alerts
 
+    def evaluate_batch(
+        self,
+        metric_stats_list: list[MetricStats],
+        slo_status_map: dict[str, SLOStatus],
+    ) -> list[Alert]:
+        """Evaluate a batch of endpoints and return all alerts.
+
+        For each MetricStats in *metric_stats_list*, looks up the corresponding
+        SLOStatus by ``metric_stats.endpoint`` in *slo_status_map*.  If no SLO
+        record exists for an endpoint, a synthetic "unknown" SLOStatus is used
+        (all checks pass — no false positives).
+
+        Args:
+            metric_stats_list: One MetricStats per endpoint to evaluate.
+            slo_status_map:    Dict mapping endpoint → SLOStatus (from SLORecorder.get_slo_status()).
+
+        Returns:
+            Flat list of Alert objects across all endpoints.
+        """
+        all_alerts: list[Alert] = []
+        for stats in metric_stats_list:
+            slo = slo_status_map.get(stats.endpoint)
+            if slo is None:
+                # No SLO data → synthesize a passing status so latency alerts still fire
+                slo = SLOStatus(
+                    endpoint=stats.endpoint,
+                    p95_ms=stats.p95_ms,
+                    availability=stats.success_rate,
+                    sample_count=stats.sample_count,
+                    p95_ok=True,
+                    availability_ok=True,
+                    slo_ok=True,
+                )
+            all_alerts.extend(self.evaluate(stats, slo))
+        return all_alerts
+
     def route(self, alert: Alert) -> str:
         """Map an alert level to the responsible recipient role.
 

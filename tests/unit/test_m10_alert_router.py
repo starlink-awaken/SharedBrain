@@ -222,3 +222,59 @@ class TestRoute:
         )
         recipient = router.route(alert)
         assert recipient == "@Prime"
+
+
+# ---------------------------------------------------------------------------
+# evaluate_batch()
+# ---------------------------------------------------------------------------
+
+class TestEvaluateBatch:
+    def test_alert_router_evaluate_batch_multiple_endpoints(self, router):
+        """evaluate_batch() returns alerts for the breaching endpoint only."""
+        from organs.D_Monitoring.organs.alert_router import AlertLevel
+
+        healthy = _make_metric_stats(endpoint="/api/ok", p95_ms=100.0, success_rate=1.0)
+        breaching = _make_metric_stats(endpoint="/api/slow", p95_ms=1500.0, success_rate=0.99)
+
+        slo_map = {
+            "/api/ok": _make_slo_status(endpoint="/api/ok", slo_ok=True),
+            "/api/slow": _make_slo_status(endpoint="/api/slow", slo_ok=False, p95_ok=False),
+        }
+
+        alerts = router.evaluate_batch([healthy, breaching], slo_map)
+        endpoints_with_alerts = {a.endpoint for a in alerts}
+        assert "/api/slow" in endpoints_with_alerts
+        assert "/api/ok" not in endpoints_with_alerts
+        assert any(a.level >= AlertLevel.CRITICAL for a in alerts if a.endpoint == "/api/slow")
+
+    def test_alert_router_evaluate_batch_missing_slo(self, router):
+        """Endpoint not in slo_map still fires latency alert if p95 is high."""
+        from organs.D_Monitoring.organs.alert_router import AlertLevel
+
+        stats = _make_metric_stats(endpoint="/api/unknown", p95_ms=2000.0, success_rate=1.0)
+        # slo_map does NOT contain "/api/unknown"
+        alerts = router.evaluate_batch([stats], slo_status_map={})
+        assert len(alerts) >= 1
+        assert all(a.endpoint == "/api/unknown" for a in alerts)
+        assert any(a.level >= AlertLevel.CRITICAL for a in alerts)
+
+    def test_evaluate_batch_empty_list(self, router):
+        """evaluate_batch() on empty list returns empty list."""
+        alerts = router.evaluate_batch([], slo_status_map={})
+        assert alerts == []
+
+    def test_evaluate_batch_returns_flat_list(self, router):
+        """evaluate_batch() flattens alerts from multiple endpoints."""
+        stats_list = [
+            _make_metric_stats(endpoint=f"/api/ep{i}", p95_ms=1500.0, success_rate=1.0)
+            for i in range(3)
+        ]
+        slo_map = {
+            f"/api/ep{i}": _make_slo_status(endpoint=f"/api/ep{i}", slo_ok=False, p95_ok=False)
+            for i in range(3)
+        }
+        alerts = router.evaluate_batch(stats_list, slo_map)
+        # Each of 3 breaching endpoints should produce at least 1 alert
+        assert len(alerts) >= 3
+        triggered_endpoints = {a.endpoint for a in alerts}
+        assert triggered_endpoints == {f"/api/ep{i}" for i in range(3)}
