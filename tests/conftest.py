@@ -2,16 +2,17 @@
 ---
 Type: Module
 Status: ACTIVE
-Version: 1.1.0
+Version: 1.3.0
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 Layer: L3
-Summary: 'Global pytest configuration and fixtures for test isolation.'
+Summary: 'Global pytest configuration and fixtures for test isolation, singleton reset, and queue management.'
 ---
 """
 
 import os
 import sys
 import shutil
+import importlib
 from pathlib import Path
 import pytest
 
@@ -61,6 +62,31 @@ def bos_sandbox(global_test_root, monkeypatch):
     yield sandbox_dir
 
 @pytest.fixture(autouse=True)
-def _restore_singletons():
-    """重置单例状态的占位符 (Phase 2 实现)"""
+def _restore_singletons(monkeypatch):
+    """强制重置单例状态"""
+    # 1. SynapseRegistry 重置
+    reg_mod = sys.modules.get("nucleus.Z_Microkernel.mesh.synapse.registry")
+    if reg_mod:
+        reg_mod._global_registry = None
+        
+    # 2. FactGraph 重置
+    graph_mod = sys.modules.get("fact_graph")
+    if graph_mod:
+        if hasattr(graph_mod, "Graph"):
+            from fact_graph import FactGraph
+            graph_mod.Graph = FactGraph()
+            
+    # 3. ExecutionCoordinator 重置
+    coord_mod = sys.modules.get("execution_coordinator")
+    if coord_mod:
+        if hasattr(coord_mod, "Coordinator"):
+            from execution_coordinator import ExecutionCoordinator
+            coord_mod.Coordinator = ExecutionCoordinator()
+            
+    # 4. PersistenceProvider 队列重置
+    pp_mod = sys.modules.get("nucleus.Z_Microkernel.infrastructure.storage.persistence_provider")
+    if pp_mod:
+        if hasattr(pp_mod, "PersistenceProvider"):
+            pp_mod.PersistenceProvider.reset_queues()
+            
     yield

@@ -142,6 +142,18 @@ class PersistenceProvider:
                 PersistenceProvider._async_queues[abs_path] = AsyncDBQueue(abs_path)
             return PersistenceProvider._async_queues[abs_path]
 
+
+    @staticmethod
+    def reset_queues():
+        """关闭所有异步队列并清空注册表（用于测试隔离）"""
+        with PersistenceProvider._queue_lock:
+            for queue in PersistenceProvider._async_queues.values():
+                try:
+                    queue.shutdown()
+                except Exception:
+                    pass
+            PersistenceProvider._async_queues.clear()
+
     @staticmethod
     def initialize_db(db_path: str, schema_sql: str) -> None:
         """初始化数据库架构"""

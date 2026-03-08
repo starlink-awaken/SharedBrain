@@ -25,6 +25,7 @@ Tags:
 """
 
 import json
+import os
 import logging
 import sqlite3
 import time
@@ -95,7 +96,8 @@ class SynapseRegistry:
         """
         self._synapses: dict[str, SynapseRecord] = {}  # 内存中的突触实例
         self._lock = RLock()
-        self.db_path = db_path or str(Path(__file__).parent.parent / "data" / "synapse_registry.db")
+        bos_root = os.environ.get("BOS_ROOT", str(Path(__file__).parent.parent.parent.parent.parent))
+        self.db_path = db_path or str(Path(bos_root) / "nucleus" / "Z-Microkernel" / "data" / "synapse_registry.db")
 
         # ── Observability: operation counters and last-activity timestamp ──
         self._metrics: dict[str, Any] = {
