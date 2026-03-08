@@ -1,16 +1,17 @@
-"""conductor — B-OS Orchestration Engine.
+"""conductor -- B-OS Orchestration Engine.
 
 Exports:
   Committee, CommitteeRole, CommitteeFactory, DecisionAuthority
   PhasePlan, WorkstreamSpec, GateCriteria, PhaseStatus, WorkstreamStatus
   CycleRunner, GateReviewResult, get_cycle_runner
-  ThinkingPath, ThinkingStep, ThinkingPathLibrary, ReasoningMode
-  PhaseHandoffProtocol, GateReviewProtocol, RetrospectiveProtocol,
-  WorkstreamHandshakeProtocol, PrincipleExtractionProtocol
+  ThinkingPath, ThinkingPathLibrary, ThinkingStep, ReasoningMode
+  ChecklistItem, GateReviewProtocol, RetrospectiveProtocol,
+  PrincipleExtractionProtocol, PhaseHandoffProtocol, WorkstreamHandshakeProtocol
 """
 from __future__ import annotations
 
 from conductor.collaboration_protocol import (
+    ChecklistItem,
     GateReviewProtocol,
     PhaseHandoffProtocol,
     PrincipleExtractionProtocol,
@@ -66,6 +67,7 @@ __all__ = [
     "ThinkingPathLibrary",
     "ThinkingStep",
     # collaboration_protocol
+    "ChecklistItem",
     "GateReviewProtocol",
     "PhaseHandoffProtocol",
     "PrincipleExtractionProtocol",
