@@ -205,6 +205,34 @@ def _count_tests() -> int:
         return 5330
 
 
+def _probe_evolution() -> dict[str, object]:
+    """Try to collect evolution metrics from EvolutionMetrics."""
+    try:
+        from organs.D_Governance.organs.evolution_metrics import (  # type: ignore[import]
+            EvolutionMetrics,
+        )
+
+        em = EvolutionMetrics()
+        latest = em.get_latest()
+        if latest is None:
+            # Take a fresh snapshot on first call
+            try:
+                latest = em.take_snapshot()
+            except Exception:  # noqa: BLE001
+                pass
+        if latest is not None:
+            return {
+                "available": True,
+                "archetypes": latest.archetype_count,
+                "adrs": latest.adr_count,
+                "success_rate_pct": round(latest.success_rate * 100, 1),
+                "knowledge_entries": latest.knowledge_entries,
+            }
+        return {"available": False, "archetypes": 0, "adrs": 0, "success_rate_pct": 0.0, "knowledge_entries": 0}
+    except Exception:  # noqa: BLE001
+        return {"available": False, "archetypes": 0, "adrs": 0, "success_rate_pct": 0.0, "knowledge_entries": 0}
+
+
 # ---------------------------------------------------------------------------
 # Main collector
 # ---------------------------------------------------------------------------
@@ -216,6 +244,7 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
     alerts = _probe_alerts()
     workers = _probe_workers()
     gate = _probe_last_gate_review()
+    evolution = _probe_evolution()
     test_count = _count_tests()
 
     active_domains = len(_DOMAIN_MATURITY)
@@ -255,6 +284,13 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
             "subsystem_available": metrics.get("available", False),
         },
         "last_gate_review": gate.get("last_file"),
+        "evolution": {
+            "available": evolution.get("available", False),
+            "archetypes": evolution.get("archetypes", 0),
+            "adrs": evolution.get("adrs", 0),
+            "success_rate_pct": evolution.get("success_rate_pct", 0.0),
+            "knowledge_entries": evolution.get("knowledge_entries", 0),
+        },
     }
 
     if verbose:
@@ -263,6 +299,7 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
             "alerts": alerts,
             "workers": workers,
             "gate_review": gate,
+            "evolution": evolution,
         }
 
     return status
@@ -324,6 +361,16 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
         print(f"Last Gate Review:  {last_gate}")
     else:
         print("Last Gate Review:  (none recorded)")
+
+    # Evolution metrics line
+    evo_data = data.get("evolution", {})
+    if isinstance(evo_data, dict) and evo_data.get("available"):
+        archetypes = evo_data.get("archetypes", 0)
+        adrs = evo_data.get("adrs", 0)
+        success_pct = evo_data.get("success_rate_pct", 0.0)
+        print(f"Evolution:         {archetypes} archetypes, {adrs} ADRs, {success_pct:.1f}% success rate")
+    else:
+        print("Evolution:         (subsystem offline)")
 
     if verbose:
         probes = data.get("probes", {})

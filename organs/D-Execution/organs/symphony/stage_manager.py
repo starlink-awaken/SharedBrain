@@ -83,6 +83,13 @@ class StageManager:
             "on_transition": [],
             "on_complete": [],
         }
+        # Non-invasive ThinkingBridge — lazy import, never raises
+        self._thinking_bridge = None
+        try:
+            from .thinking_bridge import SymphonyThinkingBridge  # noqa: PLC0415
+            self._thinking_bridge = SymphonyThinkingBridge
+        except ImportError:
+            pass
 
     def start(self, task: dict[str, Any]) -> TransitionResult:
         """
@@ -134,6 +141,19 @@ class StageManager:
             self._notify_callbacks("on_exit", current)
             self._notify_callbacks("on_enter", stage)
             self._notify_callbacks("on_transition", current, stage)
+
+            # Non-invasive ThinkingBridge: annotate latest stage history entry
+            try:
+                if self._thinking_bridge is not None:
+                    path = self._thinking_bridge.get_thinking_path(stage.name)
+                    if path is not None:
+                        history = self._state_machine.get_stage_history()
+                        # Also annotate the current (in-progress) entry via state machine
+                        if self._state_machine._current_stage_entry is not None:  # noqa: SLF001
+                            note = f"thinking:{path.name}|mode:{path.mode.value if path.mode else 'none'}"
+                            self._state_machine._current_stage_entry.notes = note  # noqa: SLF001
+            except Exception:  # noqa: BLE001
+                pass  # never break stage transitions
 
             # 检查是否完成
             if stage == SymphonyStage.COMPLETE:

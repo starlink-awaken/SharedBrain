@@ -5,6 +5,7 @@ from .adr_storage import ADRRecord, SQLiteADRStorage  # noqa: F401
 from .collab_protocol import *  # noqa: F401, F403
 from .committee import *  # noqa: F401, F403
 from .cycle_runner import *  # noqa: F401, F403
+from .evolution_metrics import EvolutionMetrics, EvolutionSnapshot  # noqa: F401
 from .execution_strategy import *  # noqa: F401, F403
 from .phase_manager import *  # noqa: F401, F403
 from .thinking_paths import *  # noqa: F401, F403
