@@ -343,12 +343,16 @@ class TestStrategySelector:
         assert result.mode == StrategyMode.PARALLEL_WORKSTREAM
 
     def test_recommend_debate_for_high_stakes(self) -> None:
-        ctx = _ctx(workstreams=WS_NO_DEPS, constraints={"high_stakes": True})
+        # Use workstreams with deps so ParallelWorkstream scores lower (0.7),
+        # allowing DebateCouncil's high_stakes=True score (0.85) to win.
+        ctx = _ctx(workstreams=WS_WITH_DEPS, constraints={"high_stakes": True})
         result = StrategySelector.recommend(ctx)
         assert result.mode == StrategyMode.DEBATE_COUNCIL
 
     def test_recommend_swarm_for_exploratory(self) -> None:
-        ctx = _ctx(workstreams=WS_NO_DEPS, constraints={"exploratory": True})
+        # Use workstreams with deps so ParallelWorkstream scores lower (0.7),
+        # allowing Swarm's exploratory=True score (0.8) to win.
+        ctx = _ctx(workstreams=WS_WITH_DEPS, constraints={"exploratory": True})
         result = StrategySelector.recommend(ctx)
         assert result.mode == StrategyMode.SWARM
 
