@@ -68,8 +68,19 @@ class CycleRunner:
         base_dir: str | Path = ".",
         test_command: list[str] | None = None,
         ruff_command: list[str] | None = None,
+        cognitive_loop: Any = None,
     ) -> None:
         self.base_dir = Path(base_dir)
+        # Optional CognitiveLoop integration (AOP hook — never breaks if absent)
+        if cognitive_loop is not None:
+            self._cognitive_loop = cognitive_loop
+        else:
+            try:
+                from organs.D_Governance.organs.cognitive_loop import CognitiveLoop as _CL
+
+                self._cognitive_loop = _CL()
+            except Exception:  # noqa: BLE001
+                self._cognitive_loop = None
         self.test_command = test_command or [
             "python3",
             "-m",
@@ -189,7 +200,7 @@ class CycleRunner:
             plan.status = PhaseStatus.DONE
             plan.completed_at = time.time()
 
-        return GateReviewResult(
+        result = GateReviewResult(
             phase_number=plan.phase_number,
             passed=passed,
             tests_passed=tests_passed,
@@ -198,6 +209,21 @@ class CycleRunner:
             test_delta=tests_passed - plan.baseline_tests,
             details=details,
         )
+
+        # AOP hook: record iteration in CognitiveLoop if available
+        try:
+            if self._cognitive_loop is not None:
+                self._cognitive_loop.run_iteration({
+                    "problem_type": "architecture",
+                    "phase": plan.phase_number,
+                    "gate_passed": passed,
+                    "tests_passed": tests_passed,
+                    "tests_failed": tests_failed,
+                })
+        except Exception:  # noqa: BLE001
+            pass  # Never break gate review due to cognitive loop errors
+
+        return result
 
     def extract_principles(self, plan: PhasePlan, principles: list[str]) -> None:
         plan.principles_extracted = principles
