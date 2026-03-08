@@ -22,9 +22,23 @@ Constraint: "[!!] URI_ROUTER_HOLOGRAPHIC"
 import logging
 import sys
 import time
+import time as _time
 import uuid
 from collections.abc import Callable
 from typing import Any
+
+# ── SLO recording (TD-015) ────────────────────────────────────────────────────
+
+def _get_slo_recorder() -> Any:
+    """Lazy singleton factory — avoids circular imports at module load time."""
+    try:
+        from organs.D_Monitoring.organs.slo_recorder import SLORecorder
+        return SLORecorder()
+    except ImportError:
+        return None
+
+
+_slo_recorder: Any = None
 
 _log = logging.getLogger(__name__)
 
@@ -342,6 +356,13 @@ class URIRouter:
         Returns:
             result: 调用结果
         """
+        # --- AOP: SLO timing start (TD-015) ---
+        global _slo_recorder
+        if _slo_recorder is None:
+            _slo_recorder = _get_slo_recorder()
+        _slo_start = _time.monotonic()
+        # --- end SLO start ---
+
         # --- AOP: D-Monitoring trace start ---
         _trace = None
         if _trace_integrator is not None:
@@ -400,6 +421,15 @@ class URIRouter:
                 return {"status": "error", "message": f"Failed to resolve URI: {str(e)}"}
 
         finally:
+            # --- AOP: SLO recording (TD-015) ---
+            if _slo_recorder is not None:
+                try:
+                    _elapsed_ms = (_time.monotonic() - _slo_start) * 1000
+                    _slo_recorder.record(uri, _elapsed_ms, _error is None)
+                except Exception:  # noqa: BLE001
+                    pass  # Never let monitoring break routing
+            # --- end SLO recording ---
+
             # --- AOP: D-Monitoring trace end ---
             if _trace_integrator is not None and _trace is not None:
                 try:
