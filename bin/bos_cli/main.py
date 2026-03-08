@@ -46,6 +46,8 @@ from .plugin import (
 from .federation import handle_federation_ping, handle_federation_status, handle_federation_connect, handle_federation_disconnect, register_federation_parser
 from .migrate import handle_migrate, register_migrate_parser
 from .roles import handle_roles_info, handle_roles_list, register_roles_parser
+from .committee import handle_committee, register_committee_parser
+from .workflow_cmd import handle_workflow, register_workflow_parser
 from .tenant import (
     handle_tenant_create,
     handle_tenant_info,
@@ -1510,6 +1512,12 @@ def main():
     # roles — agent role registry
     register_roles_parser(subparsers)
 
+    # committee — governance committees
+    register_committee_parser(subparsers)
+
+    # workflow — execution strategies and thinking paths
+    register_workflow_parser(subparsers)
+
     # tenant — enterprise EU multi-tenant quota management
     register_tenant_parser(subparsers)
 
@@ -1583,6 +1591,10 @@ def main():
             handle_roles_list(args)
         elif args.roles_cmd == "info":
             handle_roles_info(args)
+    elif args.command == "committee":
+        handle_committee(args)
+    elif args.command == "workflow":
+        handle_workflow(args)
     elif args.command == "tenant":
         if args.tenant_cmd == "list":
             handle_tenant_list(args)

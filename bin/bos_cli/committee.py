@@ -1,0 +1,248 @@
+"""bos committee — Committee management CLI for B-OS governance.
+
+Commands
+--------
+bos committee list-domains      list available domain presets
+bos committee create <domain>   create a committee for a domain
+bos committee info <domain>     show roles and responsibilities
+bos committee deliberate        run a deliberation template
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Committee_CLI ≡ Module
+# 内涵 ≝ {handle_committee, register_committee_parser}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Committee_CLI)}
+# 功能 ⊢ {List_Domains, Create_Committee, Show_Info, Deliberate}
+# =============================================================================
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+# ---------------------------------------------------------------------------
+# Ensure project root is importable
+# ---------------------------------------------------------------------------
+_project_root = Path(__file__).resolve().parents[2]
+if str(_project_root) not in sys.path:
+    sys.path.insert(0, str(_project_root))
+
+# ---------------------------------------------------------------------------
+# Optional rich console (graceful fallback)
+# ---------------------------------------------------------------------------
+try:
+    from .ui import console, print_error, print_info, print_success  # type: ignore[import]
+
+    _RICH = True
+except ImportError:
+    import types
+
+    console = types.SimpleNamespace(print=print, rule=lambda *a, **kw: None)  # type: ignore[assignment]
+    _RICH = False
+
+    def print_error(msg: str) -> None:  # type: ignore[misc]
+        print(f"[ERROR] {msg}", file=sys.stderr)
+
+    def print_info(msg: str) -> None:  # type: ignore[misc]
+        print(f"[INFO] {msg}")
+
+    def print_success(msg: str) -> None:  # type: ignore[misc]
+        print(f"[OK] {msg}")
+
+
+# ---------------------------------------------------------------------------
+# Domain presets
+# ---------------------------------------------------------------------------
+
+_DOMAIN_PRESETS: dict[str, dict[str, object]] = {
+    "platform": {
+        "description": "Infrastructure, DevOps, and platform reliability",
+        "roles": ["CTO", "TECH_LEAD", "PLATFORM", "QA_LEAD", "DEVIL_ADVOCATE"],
+        "quorum": 3,
+    },
+    "product": {
+        "description": "Product vision, roadmap, and user stories",
+        "roles": ["CPO", "CTO", "TECH_LEAD", "QA_LEAD", "SYNTHESIZER"],
+        "quorum": 3,
+    },
+    "security": {
+        "description": "Security review, RBAC, and audit",
+        "roles": ["CTO", "SECURITY", "TECH_LEAD", "QA_LEAD"],
+        "quorum": 2,
+    },
+    "data": {
+        "description": "Data models, schemas, and storage strategy",
+        "roles": ["DATA_ARCHITECT", "CTO", "TECH_LEAD", "RESEARCHER"],
+        "quorum": 2,
+    },
+    "ml-ops": {
+        "description": "ML pipeline, model deployment, and experimentation",
+        "roles": ["RESEARCHER", "DATA_ARCHITECT", "TECH_LEAD", "PLATFORM"],
+        "quorum": 2,
+    },
+    "growth": {
+        "description": "Growth, ecosystem, and external integrations",
+        "roles": ["CGO", "CPO", "TECH_LEAD", "FACILITATOR"],
+        "quorum": 2,
+    },
+}
+
+_DELIBERATION_TEMPLATE = """\
+=== Committee Deliberation Template ===
+
+Topic: {topic}
+Domain: {domain}
+Quorum: {quorum}
+
+Agenda:
+  1. Problem statement (5 min)
+  2. Context review — relevant ADRs / RFCs (10 min)
+  3. Options analysis (15 min)
+  4. Risk / trade-off discussion (10 min)
+  5. Consensus check (5 min)
+  6. Decision + action items capture (5 min)
+
+Roles present: {roles}
+
+---
+Decision record will be written as an ADR.
+"""
+
+
+# ---------------------------------------------------------------------------
+# Handlers
+# ---------------------------------------------------------------------------
+
+
+def handle_committee_list_domains() -> None:
+    """List available domain presets."""
+    if _RICH:
+        console.rule("[bold cyan]Available Committee Domains")
+    else:
+        print("\n=== Available Committee Domains ===")
+    for domain, info in _DOMAIN_PRESETS.items():
+        print(f"  {domain:<12}  {info['description']}")
+    print()
+
+
+def handle_committee_create(domain: str) -> None:
+    """Create a committee for the given domain."""
+    preset = _DOMAIN_PRESETS.get(domain)
+    if preset is None:
+        print_error(f"Unknown domain: '{domain}'. Run 'bos committee list-domains' to see options.")
+        sys.exit(1)
+    print_success(f"Committee created for domain: {domain}")
+    print(f"  Description : {preset['description']}")
+    print(f"  Roles       : {', '.join(str(r) for r in preset['roles'])}")  # type: ignore[arg-type]
+    print(f"  Quorum      : {preset['quorum']}")
+
+
+def handle_committee_info(domain: str) -> None:
+    """Show roles and responsibilities for a domain preset."""
+    preset = _DOMAIN_PRESETS.get(domain)
+    if preset is None:
+        print_error(f"Unknown domain: '{domain}'. Run 'bos committee list-domains' to see options.")
+        sys.exit(1)
+    try:
+        from nucleus.governance.committee import CommitteeFactory  # type: ignore[import]
+
+        committee = CommitteeFactory.for_domain(domain, goal=str(preset["description"]))
+        print(f"\n=== {domain.upper()} Committee ===")
+        print(f"Description: {preset['description']}")
+        print(f"Quorum     : {preset['quorum']}")
+        print("\nRoles:")
+        for role in committee.roles:
+            resps = ", ".join(role.responsibilities[:2]) if role.responsibilities else "—"
+            print(f"  [{role.role_type.value:<18}] {role.name:<20}  {resps}")
+    except ImportError:
+        # Fallback: static display when nucleus not importable
+        print(f"\n=== {domain.upper()} Committee ===")
+        print(f"Description: {preset['description']}")
+        print(f"Quorum     : {preset['quorum']}")
+        print(f"Roles      : {', '.join(str(r) for r in preset['roles'])}")  # type: ignore[arg-type]
+
+
+def handle_committee_deliberate(domain: str, topic: str) -> None:
+    """Print a deliberation template for the given domain and topic."""
+    preset = _DOMAIN_PRESETS.get(domain, {"roles": ["CTO", "TECH_LEAD"], "quorum": 2})
+    roles_str = ", ".join(str(r) for r in preset["roles"])  # type: ignore[arg-type]
+    print(
+        _DELIBERATION_TEMPLATE.format(
+            topic=topic,
+            domain=domain,
+            quorum=preset["quorum"],
+            roles=roles_str,
+        )
+    )
+
+
+def handle_committee(args) -> None:  # noqa: ANN001
+    """Dispatch committee subcommand."""
+    cmd = args.committee_cmd
+
+    if cmd == "list-domains":
+        handle_committee_list_domains()
+    elif cmd == "create":
+        handle_committee_create(args.domain)
+    elif cmd == "info":
+        handle_committee_info(args.domain)
+    elif cmd == "deliberate":
+        topic = getattr(args, "topic", "General deliberation")
+        domain = getattr(args, "domain", "platform")
+        handle_committee_deliberate(domain, topic)
+    else:
+        print_error(f"Unknown committee subcommand: {cmd}")
+        sys.exit(1)
+
+
+# ---------------------------------------------------------------------------
+# Parser registration
+# ---------------------------------------------------------------------------
+
+
+def register_committee_parser(subparsers) -> None:  # noqa: ANN001
+    """Register 'bos committee' subcommand with its sub-subcommands."""
+    committee_parser = subparsers.add_parser(
+        "committee",
+        help="Committee governance — create, inspect, and run deliberations",
+    )
+    committee_subparsers = committee_parser.add_subparsers(
+        dest="committee_cmd",
+        required=True,
+    )
+
+    # list-domains
+    committee_subparsers.add_parser(
+        "list-domains",
+        help="List available domain presets",
+    )
+
+    # create <domain>
+    create_p = committee_subparsers.add_parser(
+        "create",
+        help="Create a committee for a domain",
+    )
+    create_p.add_argument("domain", help="Domain preset name (see list-domains)")
+
+    # info <domain>
+    info_p = committee_subparsers.add_parser(
+        "info",
+        help="Show roles and responsibilities for a domain committee",
+    )
+    info_p.add_argument("domain", help="Domain preset name")
+
+    # deliberate
+    deliberate_p = committee_subparsers.add_parser(
+        "deliberate",
+        help="Run a deliberation template",
+    )
+    deliberate_p.add_argument(
+        "--domain",
+        default="platform",
+        help="Domain preset (default: platform)",
+    )
+    deliberate_p.add_argument(
+        "--topic",
+        default="General deliberation",
+        help="Topic for this deliberation",
+    )
