@@ -226,9 +226,9 @@ class SystemDoctor:
 
     def _check_rl_optimizer(self) -> CheckResult:
         return self._try_import(
-            "nucleus.M4.rl_optimizer",
+            "organs.D_Execution.organs.rl_optimizer",
             "rl_optimizer",
-            "Check nucleus/M4/rl_optimizer.py exists",
+            "Check organs/D-Execution/organs/rl_optimizer.py exists",
         )
 
 

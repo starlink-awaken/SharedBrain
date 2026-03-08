@@ -199,7 +199,7 @@ def test_registry_load_empty_when_dirs_missing(tmp_path: Path) -> None:
 
 def test_registry_loads_three_builtin_roles() -> None:
     """Load the real roles/ directory and confirm all 3 built-ins are present."""
-    real_roles_dir = _project_root / "roles"
+    real_roles_dir = _project_root / "config" / "roles"
     r = RoleRegistry(built_in_dir=real_roles_dir, user_dir=Path("/nonexistent_xyz_user"))
     r.load()
     ids = {role.role_id for role in r.list_all()}
@@ -358,7 +358,7 @@ def test_engineer_role_capabilities(registry: RoleRegistry) -> None:
 
 def test_all_builtin_roles_have_eu_budget() -> None:
     """All 3 built-in roles define a non-zero eu_budget."""
-    real_roles_dir = _project_root / "roles"
+    real_roles_dir = _project_root / "config" / "roles"
     r = RoleRegistry(built_in_dir=real_roles_dir, user_dir=Path("/nonexistent_xyz_user"))
     r.load()
     for role_id in ("engineer", "product_manager", "researcher"):
