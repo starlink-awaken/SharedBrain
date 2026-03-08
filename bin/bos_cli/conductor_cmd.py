@@ -251,6 +251,59 @@ def _handle_gate_review(args: argparse.Namespace) -> None:
     output_json: bool = getattr(args, "json", False)
     base_dir = Path(getattr(args, "base_dir", str(_project_root)))
     min_tests: int = getattr(args, "min_tests", 0)
+
+    # ---------------------------------------------------------------------------
+    # Prefer GateReviewer (Phase 10C) for automated checks
+    # ---------------------------------------------------------------------------
+    effective_phase = phase_num if phase_num is not None else 10
+
+    try:
+        import sys as _sys
+
+        if str(_project_root) not in _sys.path:
+            _sys.path.insert(0, str(_project_root))
+
+        from bin.devtools.gate_review import GateReviewer  # type: ignore[import]
+
+        reviewer = GateReviewer(phase=effective_phase, base_dir=base_dir)
+        results = reviewer.run_all()
+        overall_passed = all(r.passed for r in results)
+
+        gate_data: dict[str, object] = {
+            "phase": effective_phase,
+            "passed": overall_passed,
+            "status": "PASS" if overall_passed else "FAIL",
+            "checks": [
+                {"name": r.name, "passed": r.passed, "message": r.message}
+                for r in results
+            ],
+        }
+
+        if output_json:
+            print(json.dumps(gate_data, indent=2))
+            return
+
+        console.rule(f"[bold]Gate Review — Phase {effective_phase}")
+        for r in results:
+            icon = "✅" if r.passed else "❌"
+            print(f"  {icon}  [{r.name}]  {r.message}")
+            if verbose and r.details:
+                for line in r.details.splitlines()[:3]:
+                    print(f"       {line}")
+        print()
+
+        if overall_passed:
+            print_success(f"Phase {effective_phase} gate review PASSED")
+        else:
+            print_error(f"Phase {effective_phase} gate review FAILED")
+        return
+
+    except ImportError:
+        pass  # fall through to legacy CycleRunner path
+
+    # ---------------------------------------------------------------------------
+    # Legacy fallback: CycleRunner-based gate review
+    # ---------------------------------------------------------------------------
     min_delta: int = getattr(args, "min_delta", 0)
 
     try:
@@ -263,7 +316,6 @@ def _handle_gate_review(args: argparse.Namespace) -> None:
         print_error(f"GateReview unavailable: {exc}")
         sys.exit(1)
 
-    effective_phase = phase_num if phase_num is not None else 10
     runner = CycleRunner(base_dir=base_dir)
 
     plan = PhasePlan(
@@ -280,7 +332,7 @@ def _handle_gate_review(args: argparse.Namespace) -> None:
     result = runner.run_gate_review(plan)
     status_label = "✅ PASS" if result.passed else "❌ FAIL"
 
-    gate_data: dict[str, object] = {
+    legacy_gate_data: dict[str, object] = {
         "phase": effective_phase,
         "passed": result.passed,
         "status": "PASS" if result.passed else "FAIL",
@@ -296,7 +348,7 @@ def _handle_gate_review(args: argparse.Namespace) -> None:
     }
 
     if output_json:
-        print(json.dumps(gate_data, indent=2))
+        print(json.dumps(legacy_gate_data, indent=2))
         return
 
     console.rule(f"[bold]Gate Review — Phase {effective_phase}")

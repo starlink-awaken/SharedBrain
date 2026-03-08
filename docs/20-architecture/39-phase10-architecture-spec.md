@@ -56,15 +56,27 @@ Tags:
 | `role_runtime_state_sqlite.py` | `organs/D-Memory/organs/` | 4 个 NotImplementedError 填充 | 角色状态无法持久化 |
 | `structured_error.py` | `nucleus/interfaces/` | BosError + ErrorCatalog 合约 | TD-004 |
 
-### Phase 10B（闭环联通）
+### Phase 10B（闭环联通）✅ COMPLETED
 
-| 模块 | 位置 | 说明 | 解决问题 |
-|------|------|------|---------|
-| `cognitive_loop.py` | `organs/D_Governance/organs/` | 认知闭环协调器 | F-03 认知断裂 |
-| `retrospective.py` | `organs/D_Governance/organs/` | 复盘引擎 | 经验无系统化提取 |
-| `audit_query.py` | `organs/D-Immunity/organs/` | 结构化审计查询 API | 审计仅写不查 |
-| `harvest_scheduler.py` | `organs/D-Memory/organs/` | 知识收割调度器 | 知识老化无感知 |
-| `status.py` | `bin/bos_cli/` | `bos status` 全局仪表盘 | 系统状态不可见 |
+| 模块 | 位置 | 说明 | 解决问题 | 状态 |
+|------|------|------|---------|------|
+| `cognitive_loop.py` | `organs/D_Governance/organs/` | 认知闭环协调器 (OBSERVE→THINK→ACT→LEARN 4-phase) | F-03 认知断裂 | ✅ |
+| `retrospective.py` | `organs/D_Governance/organs/` | RetrospectiveEngine 复盘引擎 (lesson capture) | 经验无系统化提取 | ✅ |
+| `audit_query.py` | `organs/D-Immunity/organs/` | AuditQueryEngine 结构化审计查询 API (cross-domain event audit) | 审计仅写不查 | ✅ |
+| `harvest_scheduler.py` | `organs/D-Memory/organs/` | HarvestScheduler + KnowledgeFreshness (knowledge decay model) | 知识老化无感知 | ✅ |
+| `event_store.py` | `nucleus/Z-Microkernel/` | EventStore (CognitiveBus persistence, SQLite append-only) | 事件无持久化 | ✅ |
+| `conductor_cmd.py` | `bin/bos_cli/` | bos conductor CLI (phase-plan/cycle-run/gate-review subcommands) | Conductor 未接入 CLI | ✅ |
+| `status.py` | `bin/bos_cli/` | bos status dashboard (offline health, domain maturity) | 系统状态不可见 | ✅ |
+
+### Phase 10C（CI 门禁 + 进化指标）
+
+| 模块 | 位置 | 说明 | 解决问题 | 状态 |
+|------|------|------|---------|------|
+| `gate_review.py` | `bin/devtools/` | GateReviewer (test count/ruff/metadata/symlinks) CI gate runner | 门禁非自动化 | ✅ |
+| `ci_gate.sh` | `bin/devtools/` | p10a-ci-gate bash script (pre-commit gate) | 无预提交门控 | ✅ |
+| `thinking_bridge.py` | `organs/D_Governance/organs/` | ThinkingBridge (connect ThinkingPath to real task execution) | 17模式未绑定任务 | 🔄 |
+| `evolution_metrics.py` | `organs/D_Monitoring/organs/` | EvolutionMetrics (track system maturity over time) | 演化无量化指标 | 🔄 |
+| `rl_dashboard.py` | `organs/D_Monitoring/organs/` | RLDashboard (real Q-table + training data integration) | RL 仪表盘为 stub | 🔄 |
 
 ---
 
@@ -204,6 +216,64 @@ class BosError:
 
 **决策**：CognitiveLoop 位于 D-Governance 域  
 **理由**：认知闭环本质是治理流程（感知→思考→决策→执行→复盘），D-Governance 是治理域的自然归属；通过 BOS-URI 调用其他域，遵守跨域通信约束
+
+---
+
+## 成熟度矩阵更新（Phase 10A/10B 成就）
+
+### 域评分更新（2026-03-08 基线 → Phase 10B 完成后）
+
+| 域 | Phase 10 基线 | Phase 10A | Phase 10B | 变化驱动 |
+|----|-------------|-----------|-----------|---------|
+| D-Execution | 78 | 80 | 82 | RoleRuntimeState SQLite 实现 |
+| D-Memory | 72 | 74 | 76 | HarvestScheduler + KnowledgeFreshness |
+| D-Gateway | 70 | 70 | 70 | 稳定，无变化 |
+| D-Immunity | 68 | 70 | 74 | AuditQueryEngine 跨域审计 |
+| D-Economy | 65 | 65 | 65 | 稳定 |
+| D-Genesis | 60 | 60 | 60 | 稳定 |
+| D-Logos | 62 | 62 | 62 | 稳定 |
+| D-Excretion | 40 | 40 | 40 | 稳定 |
+| D-Governance | 30 | 42 | 62 | CognitiveLoop + RetrospectiveEngine + Conductor CLI |
+| D-Monitoring | 12 | 55 | 60 | 完整观测管道 + EventStore |
+
+### 维度评分更新
+
+| # | 维度 | 10 基线 | 10A | 10B | 关键提升 |
+|---|------|---------|-----|-----|---------|
+| 1 | 系统功能/架构 | 72 | 75 | 78 | 跨域连接加强 |
+| 2 | 感知/思考/决策 | 45 | 50 | 65 | CognitiveLoop 4-phase |
+| 3 | 立项/审议/提案 | 40 | 44 | 52 | RetrospectiveEngine lesson capture |
+| 4 | 任务编排/调度 | 70 | 72 | 74 | Conductor CLI 接入 |
+| 5 | 突触发现/注册/执行 | 75 | 75 | 75 | 稳定 |
+| 6 | 愿望/目标/项目管理 | 35 | 50 | 60 | phase-plan/cycle-run 端到端 |
+| 7 | 角色/身份/能力 | 55 | 62 | 64 | RoleRuntimeState 持久化 |
+| 8 | 通信/广播/事件 | 60 | 65 | 72 | EventStore CognitiveBus 持久化 |
+| 9 | 记忆/知识收割/检索 | 65 | 68 | 72 | HarvestScheduler 定期收割 |
+| 10 | 分化/进化/演化 | 50 | 50 | 52 | 稳定 |
+| 11 | 可观测/日志/监控 | 20 | 62 | 66 | 完整 SLO 管道 + TraceIntegrator |
+| 12 | 规范/审计/门禁 | 55 | 58 | 68 | AuditQueryEngine + GateReviewer CI |
+
+---
+
+## Phase 10C 目标（CI 门禁 + 进化指标）
+
+### 新增组件
+
+| 组件 | 目标 | 关联 ADR |
+|------|------|---------|
+| GateReviewer | 自动化 CI 门禁：测试数/ruff/元数据/符号链接 | P10-ADR 体系 |
+| ci_gate.sh | 预提交 bash 门控脚本 | — |
+| ThinkingBridge | ThinkingPath 17模式绑定到真实任务 | P10-ADR-001 |
+| EvolutionMetrics | 系统成熟度随时间量化 | — |
+| RLDashboard | 真实 Q-table + 训练数据集成 | — |
+
+### 10C 成功标准
+
+- CI gate script 无错运行（`bash bin/devtools/ci_gate.sh`）
+- GateReviewer 产出 PASS/FAIL 摘要（`GateReviewer(10).summary_text()`）
+- ≥15 新测试通过（`tests/unit/test_m10c_gate_reviewer.py`）
+- 4 个 Phase 10 ADR 归档（`docs/90-internal/governance/adr/P10-ADR-00[1-4]-*.md`）
+- Ruff 0 错误，测试总数 ≥5529
 
 ---
 

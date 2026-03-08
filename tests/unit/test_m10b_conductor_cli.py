@@ -252,8 +252,9 @@ class TestHandleGateReview:
         out = capsys.readouterr().out
         data = json.loads(out)
         assert "passed" in data
-        assert "tests_passed" in data
         assert "status" in data
+        # New GateReviewer format uses "checks" list; legacy format uses "tests_passed"
+        assert "checks" in data or "tests_passed" in data
 
     def test_gate_review_verbose_adds_criteria(self, capsys: pytest.CaptureFixture) -> None:
         args = _make_args(conductor_cmd="gate-review", verbose=True)

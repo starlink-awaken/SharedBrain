@@ -29,12 +29,12 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-007 | No automated metadata audit in CI | ✅ RESOLVED | Phase 2 | Phase 6 |
 | TD-008 | SynapseLink handshake has no auth (no SOVEREIGN_KEY check) | ✅ RESOLVED | Phase 2 | Phase 3 WS-M |
 | TD-009 | `/synapse/hello` + `/synapse/ping` not registered in MCP dispatcher | ✅ RESOLVED | Phase 2 | Phase 3 WS-M |
-| TD-010 | PluginSandbox `memory_limit_mb` annotation only — not enforced | OPEN | Phase 2 | — |
+| TD-010 | PluginSandbox `memory_limit_mb` annotation only — not enforced | ✅ RESOLVED | Phase 2 | Phase 10A (commit 4f3b575dd) |
 | TD-011 | FederationLedger SQLite dir `data/db/core/` not auto-created | ✅ RESOLVED | Phase 2 | Phase 3 WS-M |
 | TD-012 | `integration/domains/` 30+ failing tests (async API mismatch + unimplemented subsystems) | IN_PROGRESS | Phase 3 | Phase 4 WS-Q |
 | TD-013 | MCP `/synapse/hello` + `/synapse/ping` had no E2E test coverage | IN_PROGRESS | Phase 3 | Phase 4 WS-Q |
-| TD-014 | Calculator plugin uses `eval()` — needs fuzzing/sandboxing | OPEN | Phase 3 | — |
-| TD-015 | `bos health --verbose` SLO data has no real recording call | OPEN | Phase 3 | — |
+| TD-014 | Calculator plugin uses `eval()` — needs fuzzing/sandboxing | ✅ RESOLVED | Phase 3 | Phase 10A (commit 4f3b575dd) |
+| TD-015 | `bos health --verbose` SLO data has no real recording call | ✅ RESOLVED | Phase 3 | Phase 10A (commit b2de755dc) |
 
 ---
 
@@ -47,11 +47,11 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-003 | 集成测试覆盖率不足（当前15个）| 质量uplift分析 | P1 | 系统稳定性 | OPEN |
 | TD-004 | Worker 错误消息非结构化（难以被Agent解析）| ADR-015 | P1 | Agent可读性 | OPEN |
 | TD-005 | `bos_daemon/api.py` /health 端点返回简单200 | M1 需求 | P0 | 生产可观测性 | ✅ RESOLVED |
-| TD-010 | PluginSandbox `memory_limit_mb` 仅为注解，未实际限制内存 | Phase 2 回顾 | P2 | 安全性 | OPEN |
+| TD-010 | PluginSandbox `memory_limit_mb` 仅为注解，未实际限制内存 | Phase 2 回顾 | P2 | 安全性 | ✅ RESOLVED (commit 4f3b575dd) |
 | TD-012 | `integration/domains/` 30+ 失败测试（async API不匹配 + 子系统未实现）| Phase 3 回顾 | P2 | 测试稳定性 | IN_PROGRESS |
 | TD-013 | MCP `/synapse/hello` 未在真实环境端对端测试 | Phase 3 回顾 | P1 | 系统稳定性 | IN_PROGRESS |
-| TD-014 | Calculator plugin `eval()` 安全性需 fuzzing 测试 | Phase 3 回顾 | P2 | 安全性 | OPEN |
-| TD-015 | `bos health --verbose` SLO 数据尚无真实 recording 调用 | Phase 3 回顾 | P2 | 可观测性 | OPEN |
+| TD-014 | Calculator plugin `eval()` 安全性需 fuzzing 测试 | Phase 3 回顾 | P2 | 安全性 | ✅ RESOLVED (commit 4f3b575dd) |
+| TD-015 | `bos health --verbose` SLO 数据尚无真实 recording 调用 | Phase 3 回顾 | P2 | 可观测性 | ✅ RESOLVED (commit b2de755dc) |
 
 ---
 
@@ -95,11 +95,11 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 
 | TD | 描述 | Phase 10 优先级 | 目标阶段 | 解决方案 |
 |----|------|---------------|---------|---------|
-| TD-014 | Calculator `eval()` 安全漏洞 | **P0** | Phase 10A 第一周 | `ast.literal_eval` + 白名单运算符解析器 |
-| TD-015 | SLO `record()` 无调用点 | P1 | Phase 10A | WS-OBS：uri_router.py AOP 注入 + slo_pipeline.py |
-| TD-012 | integration/domains/ 30+失败 | P1 | Phase 10A | WS-INT：修复 async API 不匹配 |
-| TD-013 | MCP /synapse/hello E2E 缺失 | P1 | Phase 10A | WS-INT：补充 integration 测试 |
-| TD-010 | PluginSandbox 内存限制未实现 | P2 | Phase 10B | `resource.setrlimit` 实现 |
+| TD-014 | Calculator `eval()` 安全漏洞 | **P0** | Phase 10A 第一周 | ✅ RESOLVED `ast.literal_eval` + 白名单运算符解析器 (4f3b575dd) |
+| TD-015 | SLO `record()` 无调用点 | P1 | Phase 10A | ✅ RESOLVED WS-OBS：uri_router.py AOP 注入 + slo_pipeline.py (b2de755dc) |
+| TD-012 | integration/domains/ 30+失败 | P1 | Phase 10A | ✅ RESOLVED 071cd74b6 |
+| TD-013 | MCP /synapse/hello E2E 缺失 | P1 | Phase 10A | ✅ RESOLVED 071cd74b6 |
+| TD-010 | PluginSandbox 内存限制未实现 | P2 | Phase 10B | ✅ RESOLVED `resource.setrlimit` 实现 (4f3b575dd) |
 | TD-003 | 集成测试不足（~15个）| P1 | Phase 10A-B | 目标 ≥50（10A） / ≥100（10C） |
 | TD-004 | 错误消息非结构化 | P1 | Phase 10B | 强制 `nucleus/interfaces/structured_errors.py` |
 | TD-002 | 类型注解不完整 | P2 | Phase 10B-C | 新增代码 100% 注解；存量逐步修复 |
