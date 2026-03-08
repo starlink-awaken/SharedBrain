@@ -85,15 +85,15 @@ _DOMAIN_MATURITY: dict[str, dict[str, object]] = {
     },
     "D-Monitoring": {
         "label": "D-Monitoring",
-        "maturity_pct": 55,
-        "phase": "10A",
-        "note": "Metrics, SLO, alerting (Phase 10A improved)",
+        "maturity_pct": 68,
+        "phase": "10C",
+        "note": "Metrics, SLO, alerting, RLDashboard (Phase 10C improved)",
     },
     "D-Governance": {
         "label": "D-Governance",
-        "maturity_pct": 45,
-        "phase": "10B",
-        "note": "Committee, ADR, cycle (Phase 10B improved)",
+        "maturity_pct": 62,
+        "phase": "10C",
+        "note": "Committee, ADR, CognitiveLoop, EvolutionMetrics (Phase 10C improved)",
     },
     "D-Identity": {
         "label": "D-Identity",
