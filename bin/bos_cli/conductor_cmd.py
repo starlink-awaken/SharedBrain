@@ -1,57 +1,341 @@
-"""bos conductor — CLI subcommand for cycle and gate-review operations."""
 from __future__ import annotations
 
+"""
+---
+Type: Tool
+Status: ACTIVE
+Version: 2.0.0
+Owner: "@Builder"
+Layer: L0
+Summary: bos conductor — CLI subcommand for phase plans, cycle runs, and gate-review (Phase 10B).
+Tags:
+  - cli
+  - conductor
+  - orchestration
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Conductor_CLI ≡ Module
+# 内涵 ≝ {handle_conductor, register_conductor_parser}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Conductor_CLI)}
+# 功能 ⊢ {Phase_Plan, Cycle_Run, Gate_Review}
+# =============================================================================
+"""bos conductor — CLI subcommand for cycle and gate-review operations."""
+
 import argparse
+import json
+import sys
 from pathlib import Path
 
+# ---------------------------------------------------------------------------
+# Ensure project root is importable
+# ---------------------------------------------------------------------------
+_project_root = Path(__file__).resolve().parents[2]
+if str(_project_root) not in sys.path:
+    sys.path.insert(0, str(_project_root))
 
-def register_conductor_parser(subparsers: argparse._SubParsersAction) -> None:  # type: ignore[type-arg]
-    parser = subparsers.add_parser(
-        "conductor",
-        help="B-OS orchestration: cycle management and gate reviews",
-        description="Manage B-OS execution cycles and phase gate reviews.",
-    )
-    sub = parser.add_subparsers(dest="conductor_cmd", help="conductor subcommand")
+# ---------------------------------------------------------------------------
+# Optional rich console (graceful fallback)
+# ---------------------------------------------------------------------------
+try:
+    from .ui import console, print_error, print_info, print_success  # type: ignore[import]
 
-    # bos conductor cycle
-    cycle_p = sub.add_parser("cycle", help="Create and manage execution cycles")
-    cycle_p.add_argument("--phase", type=int, required=True, help="Phase number")
-    cycle_p.add_argument("--title", required=True, help="Phase title")
-    cycle_p.add_argument("--milestones", nargs="+", default=[], help="Milestone IDs")
-    cycle_p.add_argument("--purpose", default="", help="Phase purpose")
+    _RICH = True
+except ImportError:
+    import types
 
-    # bos conductor gate-review
-    gate_p = sub.add_parser("gate-review", help="Run automated gate review")
-    gate_p.add_argument("--phase", type=int, required=True, help="Phase number")
-    gate_p.add_argument("--base-dir", default=".", help="Project base directory")
-    gate_p.add_argument(
-        "--min-tests", type=int, default=0, help="Minimum tests required"
-    )
-    gate_p.add_argument(
-        "--min-delta", type=int, default=0, help="Minimum new tests required"
-    )
+    console = types.SimpleNamespace(print=print, rule=lambda *a, **kw: None)  # type: ignore[assignment]
+    _RICH = False
 
-    parser.set_defaults(func=handle_conductor)
+    def print_error(msg: str) -> None:  # type: ignore[misc]
+        print(f"[ERROR] {msg}", file=sys.stderr)
+
+    def print_info(msg: str) -> None:  # type: ignore[misc]
+        print(f"[INFO] {msg}")
+
+    def print_success(msg: str) -> None:  # type: ignore[misc]
+        print(f"[OK] {msg}")
 
 
-def handle_conductor(args: argparse.Namespace) -> None:
-    """Dispatch conductor subcommands."""
-    cmd = getattr(args, "conductor_cmd", None)
+# ---------------------------------------------------------------------------
+# Phase-plan handler
+# ---------------------------------------------------------------------------
 
-    if cmd == "cycle":
-        _handle_cycle(args)
-    elif cmd == "gate-review":
-        _handle_gate_review(args)
+
+def _handle_phase_plan(args: argparse.Namespace) -> None:
+    """Show current phase or create a new phase plan."""
+    phase_num: int | None = getattr(args, "phase", None)
+    title: str | None = getattr(args, "title", None)
+    output_json: bool = getattr(args, "json", False)
+
+    try:
+        from organs.D_Governance.organs.phase_manager import (  # type: ignore[import]
+            PhaseManager,
+            PhaseStatus,
+            ProjectPhase,
+        )
+    except ImportError as exc:  # pragma: no cover
+        print_error(f"PhaseManager unavailable: {exc}")
+        sys.exit(1)
+
+    mgr = PhaseManager(project_name="SharedBrain")
+    mgr.build_from_history()
+
+    if phase_num is not None and title:
+        # Create new phase
+        phase_id = f"phase-{phase_num}"
+        existing = mgr.get_phase(phase_id)
+        if existing:
+            print_info(f"Phase {phase_num} already exists: {existing.name}")
+        else:
+            new_phase = ProjectPhase(phase_id=phase_id, name=title)
+            mgr.add_phase(new_phase)
+            print_success(f"Created Phase {phase_num}: {title}")
+
+        phase_info: dict[str, object] = {
+            "phase_id": phase_id,
+            "name": title,
+            "status": PhaseStatus.PENDING.value,
+            "message": "created",
+        }
+    elif phase_num is not None:
+        # Show specific phase
+        phase_id = f"phase-{phase_num}"
+        phase = mgr.get_phase(phase_id)
+        if phase is None:
+            print_error(f"Phase {phase_num} not found. Use --title to create it.")
+            sys.exit(1)
+        phase_info = {
+            "phase_id": phase.phase_id,
+            "name": phase.name,
+            "status": phase.status.value,
+            "tests_added": phase.tests_added,
+            "duration_s": phase.duration_s,
+        }
     else:
-        print("Usage: bos conductor {cycle,gate-review} [options]")
-        print("Run 'bos conductor --help' for more information.")
+        # Show current / active phase
+        active = mgr.get_active_phase()
+        if active is None:
+            active = mgr.get_next_phase()
+        if active is None:
+            roadmap = mgr.get_roadmap()
+            phase_info = {"roadmap": roadmap, "message": "No active phase"}
+        else:
+            phase_info = {
+                "phase_id": active.phase_id,
+                "name": active.name,
+                "status": active.status.value,
+                "tests_added": active.tests_added,
+                "duration_s": active.duration_s,
+            }
+
+    if output_json:
+        print(json.dumps(phase_info, indent=2))
+    else:
+        if "roadmap" in phase_info:
+            console.rule("[bold cyan]Phase Roadmap")
+            roadmap_data = phase_info["roadmap"]
+            if isinstance(roadmap_data, list):
+                for entry in roadmap_data:
+                    print(
+                        f"  {entry.get('phase_id', ''):<12}  "
+                        f"[{entry.get('status', ''):<10}]  "
+                        f"{entry.get('name', '')}"
+                    )
+        else:
+            console.rule("[bold cyan]Phase Plan")
+            for k, v in phase_info.items():
+                print(f"  {k:<16} {v}")
+
+
+# ---------------------------------------------------------------------------
+# Cycle-run handler
+# ---------------------------------------------------------------------------
+
+
+def _handle_cycle_run(args: argparse.Namespace) -> None:
+    """Trigger a CycleRunner.run_iteration or show dry-run plan."""
+    dry_run: bool = getattr(args, "dry_run", False)
+    context_pairs: list[str] = getattr(args, "context", []) or []
+    output_json: bool = getattr(args, "json", False)
+
+    # Build context dict from KEY=VALUE pairs
+    context: dict[str, str] = {}
+    for pair in context_pairs:
+        if "=" in pair:
+            k, _, v = pair.partition("=")
+            context[k.strip()] = v.strip()
+        else:
+            print_error(f"Invalid context format: '{pair}'. Use KEY=VALUE.")
+            sys.exit(1)
+
+    if dry_run:
+        plan_info: dict[str, object] = {
+            "dry_run": True,
+            "would_run": "CycleRunner.run_iteration",
+            "context": context,
+            "description": "Dry run: no iteration executed. Would call CycleRunner with provided context.",
+        }
+        if output_json:
+            print(json.dumps(plan_info, indent=2))
+        else:
+            console.rule("[bold yellow]Cycle Run — DRY RUN")
+            print("  Would trigger: CycleRunner.run_iteration(context)")
+            if context:
+                print("  Context:")
+                for k, v in context.items():
+                    print(f"    {k} = {v}")
+            else:
+                print("  Context: (empty)")
+            print_info("Use without --dry-run to execute.")
+        return
+
+    # Real run
+    try:
+        from organs.D_Governance.organs.cycle_runner import CycleRunner  # type: ignore[import]
+    except ImportError as exc:
+        print_error(f"CycleRunner unavailable: {exc}")
+        sys.exit(1)
+
+    import time
+    import uuid
+
+    runner = CycleRunner(base_dir=_project_root)
+    iteration_id = str(uuid.uuid4())[:8]
+    phase_num = int(context.get("phase", "10"))
+    title = context.get("title", f"Cycle-{iteration_id}")
+
+    plan = runner.create_plan(
+        phase=phase_num,
+        title=title,
+        milestones=[],
+        purpose=context.get("purpose", "CLI-triggered cycle"),
+    )
+
+    result_info: dict[str, object] = {
+        "iteration_id": iteration_id,
+        "phase": phase_num,
+        "title": title,
+        "context": context,
+        "plan_status": plan.status.value,
+        "timestamp": time.time(),
+    }
+
+    if output_json:
+        print(json.dumps(result_info, indent=2))
+    else:
+        console.rule("[bold cyan]Cycle Run — Result")
+        print(f"  Iteration ID : {iteration_id}")
+        print(f"  Phase        : {phase_num}")
+        print(f"  Title        : {title}")
+        print(f"  Plan Status  : {plan.status.value}")
+        if context:
+            print("  Context:")
+            for k, v in context.items():
+                print(f"    {k} = {v}")
+        print_success("Cycle iteration created successfully.")
+
+
+# ---------------------------------------------------------------------------
+# Gate-review handler (--phase optional, --verbose)
+# ---------------------------------------------------------------------------
+
+
+def _handle_gate_review(args: argparse.Namespace) -> None:
+    """Run or show GateReview for a given phase."""
+    phase_num: int | None = getattr(args, "phase", None)
+    verbose: bool = getattr(args, "verbose", False)
+    output_json: bool = getattr(args, "json", False)
+    base_dir = Path(getattr(args, "base_dir", str(_project_root)))
+    min_tests: int = getattr(args, "min_tests", 0)
+    min_delta: int = getattr(args, "min_delta", 0)
+
+    try:
+        from organs.D_Governance.organs.cycle_runner import CycleRunner  # type: ignore[import]
+        from organs.D_Governance.organs.phase_manager import (  # type: ignore[import]
+            GateCriteria,
+            PhasePlan,
+        )
+    except ImportError as exc:
+        print_error(f"GateReview unavailable: {exc}")
+        sys.exit(1)
+
+    effective_phase = phase_num if phase_num is not None else 10
+    runner = CycleRunner(base_dir=base_dir)
+
+    plan = PhasePlan(
+        phase_number=effective_phase,
+        title=f"Phase {effective_phase}",
+        milestones=[],
+        purpose="CLI gate review",
+        gate_criteria=GateCriteria(
+            min_tests_passed=min_tests,
+            min_test_delta=min_delta,
+        ),
+    )
+
+    result = runner.run_gate_review(plan)
+    status_label = "✅ PASS" if result.passed else "❌ FAIL"
+
+    gate_data: dict[str, object] = {
+        "phase": effective_phase,
+        "passed": result.passed,
+        "status": "PASS" if result.passed else "FAIL",
+        "tests_passed": result.tests_passed,
+        "tests_failed": result.tests_failed,
+        "ruff_errors": result.ruff_errors,
+        "test_delta": result.test_delta,
+        "details": result.details if verbose else [],
+        "criteria": {
+            "min_tests_passed": min_tests,
+            "min_test_delta": min_delta,
+        },
+    }
+
+    if output_json:
+        print(json.dumps(gate_data, indent=2))
+        return
+
+    console.rule(f"[bold]Gate Review — Phase {effective_phase}")
+    print(f"  Status       : {status_label}")
+    print(f"  Tests Passed : {result.tests_passed}")
+    print(f"  Tests Failed : {result.tests_failed}")
+    print(f"  Ruff Errors  : {result.ruff_errors}")
+    print(f"  Test Delta   : +{result.test_delta}")
+    print()
+
+    if verbose:
+        print("  Gate Criteria:")
+        print(f"    min_tests_passed = {min_tests}")
+        print(f"    min_test_delta   = {min_delta}")
+        print()
+        if result.details:
+            print("  Details:")
+            for detail in result.details:
+                print(f"    • {detail}")
+        print()
+
+    if result.passed:
+        print_success(f"Phase {effective_phase} gate review PASSED")
+    else:
+        print_error(f"Phase {effective_phase} gate review FAILED")
+
+
+# ---------------------------------------------------------------------------
+# Legacy cycle handler (backward compat with Phase 10A)
+# ---------------------------------------------------------------------------
 
 
 def _handle_cycle(args: argparse.Namespace) -> None:
-    from organs.D_Governance.organs.cycle_runner import CycleRunner
-    from organs.D_Governance.organs.phase_manager import GateCriteria
+    """Legacy cycle subcommand — creates a phase plan (backward compat)."""
+    from organs.D_Governance.organs.cycle_runner import CycleRunner  # type: ignore[import]
+    from organs.D_Governance.organs.phase_manager import GateCriteria  # type: ignore[import]
 
-    runner = CycleRunner(base_dir=args.base_dir if hasattr(args, "base_dir") else ".")
+    base_dir = getattr(args, "base_dir", str(_project_root))
+    runner = CycleRunner(base_dir=base_dir)
     plan = runner.create_plan(
         phase=args.phase,
         title=args.title,
@@ -64,21 +348,141 @@ def _handle_cycle(args: argparse.Namespace) -> None:
     print(f"   Status: {plan.status.value}")
 
 
-def _handle_gate_review(args: argparse.Namespace) -> None:
-    from organs.D_Governance.organs.cycle_runner import CycleRunner
-    from organs.D_Governance.organs.phase_manager import GateCriteria, PhasePlan
+# ---------------------------------------------------------------------------
+# Main dispatcher
+# ---------------------------------------------------------------------------
 
-    base_dir = Path(getattr(args, "base_dir", "."))
-    runner = CycleRunner(base_dir=base_dir)
-    plan = PhasePlan(
-        phase_number=args.phase,
-        title=f"Phase {args.phase}",
-        milestones=[],
-        purpose="",
-        gate_criteria=GateCriteria(
-            min_tests_passed=args.min_tests,
-            min_test_delta=args.min_delta,
-        ),
+
+def handle_conductor(args: argparse.Namespace) -> None:
+    """Dispatch conductor subcommands."""
+    cmd = getattr(args, "conductor_cmd", None)
+
+    if cmd == "phase-plan":
+        _handle_phase_plan(args)
+    elif cmd == "cycle-run":
+        _handle_cycle_run(args)
+    elif cmd == "gate-review":
+        _handle_gate_review(args)
+    elif cmd == "cycle":
+        _handle_cycle(args)
+    else:
+        print("Usage: bos conductor {phase-plan,cycle-run,gate-review} [options]")
+        print("Run 'bos conductor --help' for more information.")
+
+
+# ---------------------------------------------------------------------------
+# Parser registration
+# ---------------------------------------------------------------------------
+
+
+def register_conductor_parser(subparsers: argparse._SubParsersAction) -> None:  # type: ignore[type-arg]
+    """Register 'bos conductor' and its subcommands."""
+    parser = subparsers.add_parser(
+        "conductor",
+        help="B-OS orchestration: phase plans, cycle runs, and gate reviews",
+        description="Manage B-OS execution cycles and phase gate reviews.",
     )
-    result = runner.run_gate_review(plan)
-    print(result.summary())
+    sub = parser.add_subparsers(dest="conductor_cmd", help="conductor subcommand")
+
+    # ── phase-plan ──────────────────────────────────────────────────────────
+    phase_plan_p = sub.add_parser(
+        "phase-plan",
+        help="Show current phase or create a new phase plan",
+    )
+    phase_plan_p.add_argument(
+        "--phase",
+        type=int,
+        default=None,
+        help="Phase number (omit to show current phase)",
+    )
+    phase_plan_p.add_argument(
+        "--title",
+        default=None,
+        help="Phase title (required when creating a new phase)",
+    )
+    phase_plan_p.add_argument(
+        "--json",
+        action="store_true",
+        default=False,
+        help="Output as JSON",
+    )
+
+    # ── cycle-run ────────────────────────────────────────────────────────────
+    cycle_run_p = sub.add_parser(
+        "cycle-run",
+        help="Trigger a cycle iteration (or show dry-run plan)",
+    )
+    cycle_run_p.add_argument(
+        "--dry-run",
+        action="store_true",
+        default=False,
+        dest="dry_run",
+        help="Show what would happen without executing",
+    )
+    cycle_run_p.add_argument(
+        "--context",
+        nargs="*",
+        default=[],
+        metavar="KEY=VALUE",
+        help="Context key=value pairs (e.g. phase=10 title=MyPhase)",
+    )
+    cycle_run_p.add_argument(
+        "--json",
+        action="store_true",
+        default=False,
+        help="Output as JSON",
+    )
+
+    # ── gate-review ──────────────────────────────────────────────────────────
+    gate_p = sub.add_parser(
+        "gate-review",
+        help="Run automated gate review for a phase",
+    )
+    gate_p.add_argument(
+        "--phase",
+        type=int,
+        default=None,
+        help="Phase number (default: current/10)",
+    )
+    gate_p.add_argument(
+        "--verbose",
+        action="store_true",
+        default=False,
+        help="Show detailed gate criteria",
+    )
+    gate_p.add_argument(
+        "--base-dir",
+        default=str(_project_root),
+        help="Project base directory",
+    )
+    gate_p.add_argument(
+        "--min-tests",
+        type=int,
+        default=0,
+        help="Minimum tests required",
+    )
+    gate_p.add_argument(
+        "--min-delta",
+        type=int,
+        default=0,
+        help="Minimum new tests required",
+    )
+    gate_p.add_argument(
+        "--json",
+        action="store_true",
+        default=False,
+        help="Output as JSON",
+    )
+
+    # ── cycle (legacy, backward compat) ─────────────────────────────────────
+    cycle_p = sub.add_parser(
+        "cycle",
+        help="[Legacy] Create a phase plan (use phase-plan instead)",
+    )
+    cycle_p.add_argument("--phase", type=int, required=True, help="Phase number")
+    cycle_p.add_argument("--title", required=True, help="Phase title")
+    cycle_p.add_argument("--milestones", nargs="+", default=[], help="Milestone IDs")
+    cycle_p.add_argument("--purpose", default="", help="Phase purpose")
+    cycle_p.add_argument("--base-dir", default=str(_project_root), help="Project base directory")
+
+    parser.set_defaults(func=handle_conductor)

@@ -54,6 +54,7 @@ from .plugin import (
     register_plugin_parser,
 )
 from .roles import handle_roles_info, handle_roles_list, register_roles_parser
+from .status import handle_bos_status  # Phase 10B global health dashboard
 from .tenant import (
     handle_tenant_create,
     handle_tenant_info,
@@ -1420,8 +1421,23 @@ def main():
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    # status
-    subparsers.add_parser("status", help="Get holistic B-OS health status")
+    # status — Phase 10B global health dashboard (offline, no daemon required)
+    status_p = subparsers.add_parser(
+        "status",
+        help="Global B-OS health dashboard (offline, no daemon required)",
+    )
+    status_p.add_argument(
+        "--json",
+        action="store_true",
+        default=False,
+        help="Output as machine-readable JSON",
+    )
+    status_p.add_argument(
+        "--verbose",
+        action="store_true",
+        default=False,
+        help="Show detailed per-domain info and subsystem probes",
+    )
 
     # health (offline + optional verbose daemon vitals)
     health_parser = subparsers.add_parser(
@@ -1539,7 +1555,7 @@ def main():
     args = parser.parse_args()
 
     if args.command == "status":
-        handle_status(args)
+        handle_bos_status(args)
     elif args.command == "health":
         handle_health(args)
     elif args.command == "possess":
