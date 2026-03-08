@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import json
 import logging
 import os
@@ -71,6 +73,9 @@ class IntentDigestor(BaseMembrane):
             self.energy_distributor = EnergyDistributor()
         except ImportError:
             self.energy_distributor = None
+
+        # 可注入的能量账本 (供测试或外部注入；None 表示使用默认 EnergyLedger)
+        self.energy_ledger: object | None = None
 
         self._init_metabolic_ledger()
 
@@ -161,14 +166,17 @@ class IntentDigestor(BaseMembrane):
 
             # 2.1.2 能量审计 (使用拆解出的原始预算进行初步审计)
             try:
-                # 动态获取当前系统余额
-                root = os.environ.get("BOS_ROOT", os.getcwd())
-                economy_path = os.path.join(root, "organs/D-Economy/organs")
-                if economy_path not in sys.path:
-                    sys.path.append(economy_path)
-                from energy_ledger import EnergyLedger
+                # 优先使用注入的账本（便于测试），否则动态实例化默认账本
+                if self.energy_ledger is not None:
+                    ledger = self.energy_ledger
+                else:
+                    root = os.environ.get("BOS_ROOT", os.getcwd())
+                    economy_path = os.path.join(root, "organs/D-Economy/organs")
+                    if economy_path not in sys.path:
+                        sys.path.append(economy_path)
+                    from energy_ledger import EnergyLedger
 
-                ledger = EnergyLedger()
+                    ledger = EnergyLedger()
                 balance = ledger.get_balance()
 
                 is_ok, level, reason = self.lock.validate_energy_budget(sub_particles, balance)

@@ -98,10 +98,10 @@ class TestBaseMembraneIntegration:
         """测试带验证的约束检查"""
         BaseMembrane = initialized_membrane_system
 
-        # 创建测试器官 (使用合法的 PascalCase 路径)
+        # 创建测试器官 (使用合法的 PascalCase 路径，不含 .py 后缀)
         class TestOrgan(BaseMembrane):
             def __init__(self):
-                super().__init__("organs/D_Execution/TestOrgan.py")
+                super().__init__("organs/D_Execution/TestOrgan")
 
         organ = TestOrgan()
 
@@ -183,7 +183,7 @@ class TestBaseMembraneIntegration:
 
         class TestOrgan(BaseMembrane):
             def __init__(self):
-                super().__init__("organs/D_Execution/TestOrgan.py")
+                super().__init__("organs/D_Execution/TestOrgan")
 
         organ = TestOrgan()
 

@@ -413,7 +413,7 @@ class Hatcher(BaseMembrane):
         spore_id = spore_config.get("id", "unknown")
 
         # ── Standard identity injection ───────────────────────────────────────
-        self._inject_identity(worker_id=worker_id, spore_config=spore_config, env=env)
+        self._inject_identity(worker_id=worker_id, spore_config=spore_config, env=env, soul_context=soul_context)
 
         logger.info(f"[Hatcher] Spawning worker={worker_id} cmd={cmd[0]!r} …")
 
@@ -542,7 +542,7 @@ class Hatcher(BaseMembrane):
 
         # ── Standard identity injection (into os.environ for thread visibility) ──
         _thread_env: dict[str, str] = {}
-        self._inject_identity(worker_id=worker_id, spore_config=spore_config, env=_thread_env)
+        self._inject_identity(worker_id=worker_id, spore_config=spore_config, env=_thread_env, soul_context=soul_context)
         # Internal threads share the parent process env; set vars for any thread-local reads
         for _k, _v in _thread_env.items():
             os.environ.setdefault(_k, _v)
@@ -600,6 +600,7 @@ class Hatcher(BaseMembrane):
         env: dict[str, str],
         context_file: str = "",
         mcp_endpoint: str = "",
+        soul_context: dict | None = None,
     ) -> None:
         """Inject standard BOS identity env vars into *env* (mutates in place).
 
@@ -609,7 +610,10 @@ class Hatcher(BaseMembrane):
 
         Injected for **all** handler types:
             ``BOS_WORKER_ID``, ``BOS_ROLE_ID``, ``BOS_TASK_ID``,
-            ``BOS_SESSION_ID``, ``BOS_SOUL_PATH``
+            ``BOS_SESSION_ID``
+
+        Injected only when *soul_context* is not ``None``:
+            ``BOS_SOUL_PATH``
 
         Injected for ``agent_cli`` only (when *context_file* / *mcp_endpoint*
         are non-empty):
@@ -621,20 +625,29 @@ class Hatcher(BaseMembrane):
             env:           Mutable env dict to update.
             context_file:  Path to the ``.bos_worker_*.json`` file (agent_cli only).
             mcp_endpoint:  MCP server URL (agent_cli only).
+            soul_context:  Optional soul role context dict; when provided,
+                           ``BOS_SOUL_PATH`` is injected so the worker can
+                           locate the project SOUL.md.
         """
         role_id = spore_config.get("role_id", spore_config.get("id", "unknown"))
         task_id = spore_config.get("task_id", f"task-{worker_id[:8]}")
         session_id = spore_config.get(
             "session_id", os.environ.get("BOS_SESSION_ID", "")
         )
-        # Resolve SOUL.md path from project root
-        soul_path = str(Path(_project_root) / "SOUL.md") if _project_root else "SOUL.md"
 
         env["BOS_WORKER_ID"] = worker_id
         env["BOS_ROLE_ID"] = role_id
         env["BOS_TASK_ID"] = task_id
         env["BOS_SESSION_ID"] = session_id
-        env["BOS_SOUL_PATH"] = soul_path
+
+        # BOS_SOUL_PATH is only meaningful (and expected) when a soul context is
+        # active.  Omitting it when soul_context is None keeps the worker env
+        # free of BOS_SOUL_* keys — matching the invariant tested by
+        # test_hatch_no_soul_context_no_soul_vars and
+        # test_eviction_during_active_swarm_clears_soul.
+        if soul_context is not None:
+            soul_path = str(Path(_project_root) / "SOUL.md") if _project_root else "SOUL.md"
+            env["BOS_SOUL_PATH"] = soul_path
 
         if mcp_endpoint:
             env["BOS_MCP_ENDPOINT"] = mcp_endpoint
@@ -769,6 +782,7 @@ class Hatcher(BaseMembrane):
             env=env,
             context_file=context_file,
             mcp_endpoint=mcp_endpoint,
+            soul_context=soul_context,
         )
 
         # ── Soul role context injection (optional) ────────────────────────────

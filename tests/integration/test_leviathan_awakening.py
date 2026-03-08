@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -48,6 +50,15 @@ from phagocyte_core import PhagocyteCore
 
 
 class TestLeviathanAwakening(unittest.TestCase):
+    def setUp(self):
+        """注入 mock 账本，避免空 DB 返回余额 0.0 导致能量审计 FATAL。"""
+        self._mock_ledger = MagicMock()
+        self._mock_ledger.get_balance.return_value = 1000.0
+        Digestor.energy_ledger = self._mock_ledger
+
+    def tearDown(self):
+        Digestor.energy_ledger = None
+
     def test_full_metabolic_cycle(self):
         """测试全生命周期：摄入 -> 消化 -> 撮合 -> 结算 -> 吞噬"""
         print("\n🧪 [Integration] 启动利维坦全循环集成测试...")

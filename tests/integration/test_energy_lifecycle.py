@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -45,6 +47,8 @@ class TestEnergyLifecycle(unittest.TestCase):
         self.mock_ledger.get_balance.return_value = 1000.0
         self.distributor = EnergyDistributor(ledger=self.mock_ledger)
         self.digestor.energy_distributor = self.distributor
+        # 注入 mock 账本，让能量审计使用充足余额而非空 DB 返回的 0.0
+        self.digestor.energy_ledger = self.mock_ledger
 
     def test_digestion_with_pooling(self):
         """测试使用 POOLING 策略进行消化"""

@@ -524,7 +524,8 @@ def handle_possess(args):
             # remote components share the same ID.
             session_id = result.get("session_id", session_id)
     except DaemonConnectionError:
-        print_warning("Daemon unreachable — using local session ID only.")
+        print_error("Daemon unreachable — possession requires the daemon to be running.")
+        sys.exit(EXIT_ERROR)
     except Exception as e:
         print_warning(f"Daemon call failed (non-fatal): {e}")
 

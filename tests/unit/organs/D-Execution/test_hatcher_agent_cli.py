@@ -242,7 +242,7 @@ class TestInjectIdentity:
 
     def test_injects_soul_path(self, hatcher):
         env: dict = {}
-        hatcher._inject_identity("w-1", {"id": "s"}, env)
+        hatcher._inject_identity("w-1", {"id": "s"}, env, soul_context={"role_id": "test-role"})
         assert "BOS_SOUL_PATH" in env
         assert env["BOS_SOUL_PATH"].endswith("SOUL.md")
 
