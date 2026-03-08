@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 import pytest
 
-from nucleus.governance.execution_strategy import (
+from organs.D_Governance.organs.execution_strategy import (
     AgileSprintStrategy,
     DebateCouncilStrategy,
     ExecutionStrategy,

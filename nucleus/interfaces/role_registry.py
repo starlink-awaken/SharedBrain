@@ -38,7 +38,7 @@ _log = logging.getLogger(__name__)
 # Path constants (relative to CWD / project root)
 # ---------------------------------------------------------------------------
 
-BUILT_IN_ROLES_DIR = Path("roles")
+BUILT_IN_ROLES_DIR = Path("config/roles")
 USER_ROLES_DIR = Path.home() / ".sharedbrain" / "roles"
 
 

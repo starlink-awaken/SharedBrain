@@ -18,9 +18,9 @@ Layer: L3
 
 import unittest
 
-from nucleus.Z_Microkernel.engine.storage_exceptions import StorageException
+from nucleus.Z_Microkernel.infrastructure.storage.storage_exceptions import StorageException
 
-from nucleus.interfaces.microkernel.storage import (
+from nucleus.Z_Microkernel.organs.microkernel.storage import (
     IBlobProvider,
     IKVProvider,
     IRelationalProvider,
@@ -42,7 +42,7 @@ class TestStorageInterfaces(unittest.TestCase):
 
     def test_exceptions_hierarchy(self):
         """测试异常层次结构"""
-        from nucleus.Z_Microkernel.engine.storage_exceptions import (
+        from nucleus.Z_Microkernel.infrastructure.storage.storage_exceptions import (
             EntityNotFoundError,
             StorageConnectionError,
         )

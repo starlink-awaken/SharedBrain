@@ -43,7 +43,7 @@ logger = logging.getLogger(__name__)
 #: Both paths are used; missing directories are silently skipped.
 PLUGIN_DIRS: list[Path] = [
     Path.home() / ".sharedbrain" / "plugins",
-    Path("plugins"),  # project-local plugins
+    Path("config/plugins"),  # project-local plugins
 ]
 
 

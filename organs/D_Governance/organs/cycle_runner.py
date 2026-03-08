@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from nucleus.workflow.phase_manager import (
+from .phase_manager import (
     GateCriteria,
     PhasePlan,
     PhaseStatus,

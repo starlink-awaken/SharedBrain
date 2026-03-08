@@ -1,7 +1,7 @@
 """Tests for dynamic committee system (Phase 7 WS-A)."""
 from __future__ import annotations
 
-from nucleus.governance.committee import (
+from organs.D_Governance.organs.committee import (
     Committee,
     CommitteeFactory,
     CommitteeRole,

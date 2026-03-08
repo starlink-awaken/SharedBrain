@@ -31,6 +31,9 @@ sys.path.insert(0, str(PROJECT_ROOT / "nucleus/Z-Microkernel/organs"))
 sys.path.insert(0, str(PROJECT_ROOT / "nucleus/Z-Spore/init"))
 sys.path.insert(0, str(PROJECT_ROOT / "nucleus/Z-Spore/engine"))
 
+# Add config/ to sys.path so plugins.examples.* can still be imported
+sys.path.insert(0, str(PROJECT_ROOT / "config"))
+
 # Add specific domain organ paths if needed (legacy tests rely on this)
 # But ideally tests should use absolute imports: `from organs.D_Execution.organs...`
 # For now, let's add them to be safe

@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from nucleus.M4.rl_optimizer import QLearningAgent
+    from organs.D_Execution.organs.rl_optimizer import QLearningAgent
 
 
 class RLDashboard:

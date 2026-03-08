@@ -18,7 +18,7 @@ _root = Path(__file__).resolve().parents[2]
 if str(_root) not in sys.path:
     sys.path.insert(0, str(_root))
 
-from nucleus.governance.collab_protocol import (
+from organs.D_Governance.organs.collab_protocol import (
     ADRRecord,
     CollabArtifact,
     CollabProtocolRegistry,

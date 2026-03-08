@@ -61,7 +61,7 @@ from organs.D_Gateway.organs.mcp_server import MCPServerManager
 
 def test_ac1_role_browser_finds_roles():
     """AC1: roles/ directory exists and analyst.yaml is present."""
-    roles_dir = _ROOT / "roles"
+    roles_dir = _ROOT / "config" / "roles"
     assert roles_dir.is_dir(), f"roles/ directory not found at {roles_dir}"
 
     yaml_files = list(roles_dir.glob("*.yaml"))

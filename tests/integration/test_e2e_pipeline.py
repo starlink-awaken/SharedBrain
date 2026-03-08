@@ -440,7 +440,7 @@ def test_knowledge_injector_static_roles():
 def test_full_pipeline_possess_classify_swarm_aggregate(tmp_path):
     """T7: Crown jewel — full Wave 3 pipeline without circular-import issues."""
     # ── Step 1: Load analyst.yaml and build mock soul_data ─────────────────
-    analyst_yaml = _ROOT / "roles" / "analyst.yaml"
+    analyst_yaml = _ROOT / "config" / "roles" / "analyst.yaml"
     assert analyst_yaml.exists(), f"roles/analyst.yaml not found at {analyst_yaml}"
 
     # Parse YAML without PyYAML (simple key: value parser is fine for this file)

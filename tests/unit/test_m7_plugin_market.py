@@ -17,7 +17,7 @@ import yaml
 # ---------------------------------------------------------------------------
 
 REGISTRY_PATH = Path(__file__).resolve().parents[2] / "config" / "plugin_registry.yaml"
-CALCULATOR_DIR = Path(__file__).resolve().parents[2] / "plugins" / "examples" / "calculator"
+CALCULATOR_DIR = Path(__file__).resolve().parents[2] / "config" / "plugins" / "examples" / "calculator"
 
 
 def _load_registry() -> dict:

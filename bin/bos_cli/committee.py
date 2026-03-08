@@ -144,7 +144,7 @@ def handle_committee_info(domain: str) -> None:
         print_error(f"Unknown domain: '{domain}'. Run 'bos committee list-domains' to see options.")
         sys.exit(1)
     try:
-        from nucleus.governance.committee import CommitteeFactory  # type: ignore[import]
+        from organs.D_Governance.organs.committee import CommitteeFactory  # type: ignore[import]
 
         committee = CommitteeFactory.for_domain(domain, goal=str(preset["description"]))
         print(f"\n=== {domain.upper()} Committee ===")

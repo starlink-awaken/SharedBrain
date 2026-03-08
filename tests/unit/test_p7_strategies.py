@@ -5,12 +5,12 @@ and nucleus/governance/thinking_paths.py.
 """
 from __future__ import annotations
 
-from nucleus.governance.execution_strategy import (
+from organs.D_Governance.organs.execution_strategy import (
     ExecutionStrategyLibrary,
     OrgForm,
     StrategyType,
 )
-from nucleus.governance.thinking_paths import (
+from organs.D_Governance.organs.thinking_paths import (
     ThinkingMode,
     ThinkingPathLibrary,
 )

@@ -3,13 +3,13 @@ from __future__ import annotations
 
 import time
 
-from nucleus.workflow.phase_manager import (
+from organs.D_Governance.organs.phase_manager import (
     Milestone,
     PhaseManager,
     PhaseStatus,
     ProjectPhase,
 )
-from nucleus.workflow.workflow_engine import (
+from organs.D_Governance.organs.workflow_engine import (
     GateReview,
     PhaseContext,
     Retrospective,

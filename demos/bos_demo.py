@@ -23,6 +23,11 @@ REPO_ROOT = Path(__file__).parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+# Add config/ to sys.path so plugins.examples.* can still be imported
+_config_path = str(REPO_ROOT / "config")
+if _config_path not in sys.path:
+    sys.path.insert(0, _config_path)
+
 
 def demo_plugin_system() -> None:
     """Demonstrate Plugin System (M5+M11): calculator and file-reader plugins."""
@@ -68,7 +73,7 @@ def demo_federation() -> None:
 def demo_rl_router() -> None:
     """Demonstrate RL Autonomous Router (M10): Q-learning agent training."""
     print("\n=== DEMO: RL Autonomous Router (M10) ===")
-    from nucleus.M4.rl_optimizer import QLearningAgent
+    from organs.D_Execution.organs.rl_optimizer import QLearningAgent
 
     # Train a simple agent — reward node_a consistently
     agent = QLearningAgent(actions=["node_a", "node_b", "local"])

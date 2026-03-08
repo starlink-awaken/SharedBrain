@@ -48,8 +48,8 @@ def handle_conductor(args: argparse.Namespace) -> None:
 
 
 def _handle_cycle(args: argparse.Namespace) -> None:
-    from nucleus.workflow.cycle_runner import CycleRunner
-    from nucleus.workflow.phase_manager import GateCriteria
+    from organs.D_Governance.organs.cycle_runner import CycleRunner
+    from organs.D_Governance.organs.phase_manager import GateCriteria
 
     runner = CycleRunner(base_dir=args.base_dir if hasattr(args, "base_dir") else ".")
     plan = runner.create_plan(
@@ -65,8 +65,8 @@ def _handle_cycle(args: argparse.Namespace) -> None:
 
 
 def _handle_gate_review(args: argparse.Namespace) -> None:
-    from nucleus.workflow.cycle_runner import CycleRunner
-    from nucleus.workflow.phase_manager import GateCriteria, PhasePlan
+    from organs.D_Governance.organs.cycle_runner import CycleRunner
+    from organs.D_Governance.organs.phase_manager import GateCriteria, PhasePlan
 
     base_dir = Path(getattr(args, "base_dir", "."))
     runner = CycleRunner(base_dir=base_dir)

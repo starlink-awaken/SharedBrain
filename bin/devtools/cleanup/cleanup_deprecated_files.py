@@ -102,13 +102,13 @@ IMPORT_MAPPINGS = {
 
     # Interfaces
     r"from nucleus\.Z_Microkernel\.interfaces\.storage import":
-        "from nucleus.interfaces.microkernel.storage import",
+        "from nucleus.Z_Microkernel.organs.microkernel.storage import",
     r"from nucleus\.Z-Microkernel\.interfaces\.storage import":
-        "from nucleus.interfaces.microkernel.storage import",
+        "from nucleus.Z_Microkernel.organs.microkernel.storage import",
     r"from nucleus\.Z_Microkernel\.interfaces import":
-        "from nucleus.interfaces.microkernel import",
+        "from nucleus.Z_Microkernel.organs.microkernel import",
     r"from nucleus\.Z-Microkernel\.interfaces import":
-        "from nucleus.interfaces.microkernel import",
+        "from nucleus.Z_Microkernel.organs.microkernel import",
 }
 
 

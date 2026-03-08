@@ -9,12 +9,12 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
-from nucleus.governance.committee import CommitteeFactory, DecisionAuthority
-from nucleus.workflow.cycle_runner import CycleRunner
-from nucleus.governance.execution_strategy import StrategyContext, StrategyMode, StrategySelector, WaterfallStrategy
-from nucleus.workflow.phase_manager import GateCriteria, PhasePlan, WorkstreamSpec, WorkstreamStatus
-from nucleus.governance.thinking_paths import ThinkingPathLibrary
-from nucleus.governance.collab_protocol import (
+from organs.D_Governance.organs.committee import CommitteeFactory, DecisionAuthority
+from organs.D_Governance.organs.cycle_runner import CycleRunner
+from organs.D_Governance.organs.execution_strategy import StrategyContext, StrategyMode, StrategySelector, WaterfallStrategy
+from organs.D_Governance.organs.phase_manager import GateCriteria, PhasePlan, WorkstreamSpec, WorkstreamStatus
+from organs.D_Governance.organs.thinking_paths import ThinkingPathLibrary
+from organs.D_Governance.organs.collab_protocol import (
     PhaseGateReview as GateReviewProtocol,
     PhaseHandoffProtocol,
     PrincipleExtractionProtocol,
@@ -217,7 +217,7 @@ class TestCycleRunnerIntegration:
         assert "Things went well." in plan.retrospective
 
     def test_archive_creates_file(self, tmp_path):
-        from nucleus.workflow.cycle_runner import GateReviewResult
+        from organs.D_Governance.organs.cycle_runner import GateReviewResult
 
         runner = CycleRunner(base_dir=tmp_path)
         plan = runner.create_plan(phase=99, title="Archive Test", milestones=["M"])
@@ -469,7 +469,7 @@ class TestFullPipeline:
         assert len(plan.principles_extracted) == 2
 
         # 5. Archive
-        from nucleus.workflow.cycle_runner import GateReviewResult
+        from organs.D_Governance.organs.cycle_runner import GateReviewResult
 
         result = GateReviewResult(
             phase_number=8,

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import pytest
 
-from nucleus.governance.collab_protocol import (
+from organs.D_Governance.organs.collab_protocol import (
     ChecklistItem,
     PhaseGateReview as GateReviewProtocol,
     PhaseHandoffProtocol,
@@ -21,7 +21,7 @@ from nucleus.governance.collab_protocol import (
     PhaseRetrospective as RetrospectiveProtocol,
     WorkstreamHandshakeProtocol,
 )
-from nucleus.governance.thinking_paths import (
+from organs.D_Governance.organs.thinking_paths import (
     ReasoningMode,
     ThinkingPath,
     ThinkingPathLibrary,
