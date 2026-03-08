@@ -1,21 +1,41 @@
-"""Execution strategy library for B-OS workflows.
+"""Execution strategy library for B-OS workflows (canonical — nucleus/governance).
 
-Different scenarios need different execution strategies:
-- ParallelWorkstream: our default (4 agents in parallel) — best for independent features
-- Agile/Sprint: time-boxed iterations — best for uncertain requirements
-- Kanban: continuous flow — best for maintenance/bug-fix work
-- Waterfall: strict sequential — best for regulated/compliance work
-- Swarm: all hands on one problem — best for critical blockers
-- Adaptive: switches strategy based on progress — best for long projects
+This is the Single Source of Truth (SSOT) for all execution strategy concepts.
+conductor/execution_strategy.py is a thin re-export facade.
+
+Two complementary strategy models are unified here:
+  - ExecutionPlan / ExecutionStrategyLibrary: high-level named-strategy descriptions
+    (ParallelWorkstream, Agile, Kanban, Waterfall, Swarm, Adaptive)
+  - ExecutionStrategy (ABC) / StrategySelector: scoring-based concrete strategies
+    (ParallelWorkstreamStrategy, WaterfallStrategy, …, HarnessEvaluationStrategy)
 """
 from __future__ import annotations
 
+import time
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
+# ─────────────────────────────────────────────────────────────────
+# Enums
+# ─────────────────────────────────────────────────────────────────
+
+
+class StrategyMode(str, Enum):
+    """Concrete execution modes (conductor-style, 6 values)."""
+
+    PARALLEL_WORKSTREAM = "parallel_workstream"  # N agents, each gets a WS spec
+    WATERFALL = "waterfall"  # sequential phases with gates
+    AGILE_SPRINT = "agile_sprint"  # 2-week sprint backlog+velocity
+    SWARM = "swarm"  # unbounded parallel + synthesis
+    DEBATE_COUNCIL = "debate_council"  # multi-perspective deliberation
+    HARNESS_EVAL = "harness_eval"  # arena-based scoring
+
 
 class StrategyType(str, Enum):
+    """Named strategy types (nucleus-style, 6 values)."""
+
     PARALLEL_WORKSTREAM = "parallel_workstream"  # Default B-OS strategy
     AGILE_SPRINT = "agile_sprint"
     KANBAN = "kanban"
@@ -35,25 +55,63 @@ class OrgForm(str, Enum):
     TIGER_TEAM = "tiger_team"  # Temporary focused strike team
 
 
+# ─────────────────────────────────────────────────────────────────
+# Conductor-style dataclasses
+# ─────────────────────────────────────────────────────────────────
+
+
+@dataclass
+class StrategyContext:
+    """Shared context passed into every concrete strategy execution."""
+
+    phase_number: int
+    title: str
+    workstreams: list[dict]  # type: ignore[type-arg]
+    committee_roles: list[str]
+    baseline_tests: int = 0
+    constraints: dict = field(default_factory=dict)  # type: ignore[type-arg]
+    metadata: dict = field(default_factory=dict)  # type: ignore[type-arg]
+
+
+@dataclass
+class StrategyResult:
+    mode: StrategyMode
+    phase_number: int
+    workstreams_dispatched: int
+    workstreams_completed: int
+    elapsed_s: float
+    notes: list[str] = field(default_factory=list)
+    artifacts: list[str] = field(default_factory=list)
+
+
+# ─────────────────────────────────────────────────────────────────
+# Nucleus-style config / plan dataclasses
+# ─────────────────────────────────────────────────────────────────
+
+
 @dataclass
 class ExecutionConfig:
-    """Configuration for an execution strategy."""
+    """Configuration for a named execution strategy."""
 
     strategy_type: StrategyType
     org_form: OrgForm = OrgForm.FLAT
-    max_parallel: int = 4  # max concurrent workstreams/agents
-    sprint_duration_days: int = 14  # for Agile
-    wip_limit: int = 3  # for Kanban
+    max_parallel: int = 4
+    sprint_duration_days: int = 14
+    wip_limit: int = 3
     gate_review_required: bool = True
     retrospective_required: bool = True
-    min_tests_delta: int = 10  # min new tests per phase
+    min_tests_delta: int = 10
     max_ruff_errors: int = 0
     metadata: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
-class ExecutionStrategy:
-    """Encodes an execution strategy with its phases, rules, and org form."""
+class ExecutionPlan:
+    """Encodes a named execution strategy with its phases, rules, and org form.
+
+    (Previously called ``ExecutionStrategy`` in nucleus — renamed to avoid
+    collision with the ABC of the same name imported from conductor.)
+    """
 
     strategy_type: StrategyType
     name: str
@@ -77,13 +135,238 @@ class ExecutionStrategy:
         )
 
 
+# ─────────────────────────────────────────────────────────────────
+# Conductor-style ABC + concrete strategy classes
+# ─────────────────────────────────────────────────────────────────
+
+
+class ExecutionStrategy(ABC):
+    """Abstract base for all scoring-based execution strategies."""
+
+    mode: StrategyMode
+
+    @abstractmethod
+    def plan(self, ctx: StrategyContext) -> list[dict]:  # type: ignore[type-arg]
+        """Return ordered list of execution units."""
+
+    @abstractmethod
+    def describe(self) -> str:
+        """Human-readable description of this strategy."""
+
+    def recommend_for(self, ctx: StrategyContext) -> float:
+        """Return 0–1 confidence this strategy fits the context."""
+        return 0.5
+
+    def execute_dry_run(self, ctx: StrategyContext) -> StrategyResult:
+        t0 = time.monotonic()
+        units = self.plan(ctx)
+        return StrategyResult(
+            mode=self.mode,
+            phase_number=ctx.phase_number,
+            workstreams_dispatched=len(units),
+            workstreams_completed=0,
+            elapsed_s=time.monotonic() - t0,
+            notes=[f"Dry-run: {len(units)} units planned"],
+        )
+
+
+class ParallelWorkstreamStrategy(ExecutionStrategy):
+    """Dispatch all workstreams simultaneously — max parallelism."""
+
+    mode = StrategyMode.PARALLEL_WORKSTREAM
+
+    def __init__(self, max_parallel: int = 8) -> None:
+        self.max_parallel = max_parallel
+
+    def plan(self, ctx: StrategyContext) -> list[dict]:  # type: ignore[type-arg]
+        return [{"batch": i // self.max_parallel, **ws} for i, ws in enumerate(ctx.workstreams)]
+
+    def recommend_for(self, ctx: StrategyContext) -> float:
+        ws = ctx.workstreams
+        deps = sum(len(w.get("depends_on", [])) for w in ws)
+        return 0.9 if deps == 0 else max(0.3, 0.9 - deps * 0.1)
+
+    def describe(self) -> str:
+        return (
+            "Parallel Workstream: all workstreams dispatched simultaneously. "
+            f"Max {self.max_parallel} agents at once. "
+            "Best for independent work with no sequential dependencies."
+        )
+
+
+class WaterfallStrategy(ExecutionStrategy):
+    """Sequential phases with hard gate between each stage."""
+
+    mode = StrategyMode.WATERFALL
+
+    def plan(self, ctx: StrategyContext) -> list[dict]:  # type: ignore[type-arg]
+        stages: list[list[dict]] = []  # type: ignore[type-arg]
+        remaining = list(ctx.workstreams)
+        done_ids: set[str] = set()
+        while remaining:
+            batch = [
+                ws for ws in remaining if all(d in done_ids for d in ws.get("depends_on", []))
+            ]
+            if not batch:
+                batch = remaining[:1]
+            stages.append(batch)
+            done_ids.update(ws.get("id", "") for ws in batch)
+            remaining = [ws for ws in remaining if ws not in batch]
+        result = []
+        for i, stage in enumerate(stages):
+            for ws in stage:
+                result.append({"stage": i, "gate_before_next": True, **ws})
+        return result
+
+    def recommend_for(self, ctx: StrategyContext) -> float:
+        deps = sum(len(w.get("depends_on", [])) for w in ctx.workstreams)
+        return min(0.9, 0.3 + deps * 0.15)
+
+    def describe(self) -> str:
+        return (
+            "Waterfall: sequential stages with hard gate review between each. "
+            "Stage N+1 only starts after Stage N passes gate. "
+            "Best for work with strict ordering or compliance requirements."
+        )
+
+
+class AgileSprintStrategy(ExecutionStrategy):
+    """Time-boxed sprint with backlog prioritization and velocity tracking."""
+
+    mode = StrategyMode.AGILE_SPRINT
+
+    def __init__(self, sprint_capacity: int = 3) -> None:
+        self.sprint_capacity = sprint_capacity
+
+    def plan(self, ctx: StrategyContext) -> list[dict]:  # type: ignore[type-arg]
+        backlog = sorted(ctx.workstreams, key=lambda w: w.get("priority", 5))
+        sprints = []
+        for i in range(0, len(backlog), self.sprint_capacity):
+            sprint_items = backlog[i : i + self.sprint_capacity]
+            sprints.extend(
+                {"sprint": i // self.sprint_capacity + 1, **ws} for ws in sprint_items
+            )
+        return sprints
+
+    def recommend_for(self, ctx: StrategyContext) -> float:
+        return 0.7 if len(ctx.workstreams) > 6 else 0.4
+
+    def describe(self) -> str:
+        return (
+            f"Agile Sprint: {self.sprint_capacity} workstreams per sprint. "
+            "Backlog prioritized by priority field. "
+            "Sprint retrospective between each. Best for large backlogs."
+        )
+
+
+class SwarmStrategy(ExecutionStrategy):
+    """Unbounded parallel exploration — all agents fire, coordinator synthesizes."""
+
+    mode = StrategyMode.SWARM
+
+    def plan(self, ctx: StrategyContext) -> list[dict]:  # type: ignore[type-arg]
+        return [
+            {"swarm_index": i, "coordinator": i == 0, **ws}
+            for i, ws in enumerate(ctx.workstreams)
+        ]
+
+    def recommend_for(self, ctx: StrategyContext) -> float:
+        return 0.8 if ctx.constraints.get("exploratory", False) else 0.2
+
+    def describe(self) -> str:
+        return (
+            "Swarm: all agents dispatched simultaneously with no capacity limit. "
+            "First agent becomes coordinator and synthesizes results. "
+            "Best for exploration, research, open-ended design phases."
+        )
+
+
+class DebateCouncilStrategy(ExecutionStrategy):
+    """Multi-perspective deliberation round before any implementation."""
+
+    mode = StrategyMode.DEBATE_COUNCIL
+
+    def __init__(self, rounds: int = 3) -> None:
+        self.rounds = rounds
+
+    def plan(self, ctx: StrategyContext) -> list[dict]:  # type: ignore[type-arg]
+        result = []
+        for round_n in range(1, self.rounds + 1):
+            for i, role in enumerate(ctx.committee_roles):
+                result.append({"type": "debate", "round": round_n, "role": role, "ws_index": i})
+        return result
+
+    def recommend_for(self, ctx: StrategyContext) -> float:
+        return 0.85 if ctx.constraints.get("high_stakes", False) else 0.15
+
+    def describe(self) -> str:
+        return (
+            f"Debate Council: {self.rounds} rounds of multi-perspective deliberation. "
+            "Each role advocates, challenges, then synthesizes. "
+            "Best for high-stakes architecture decisions."
+        )
+
+
+class HarnessEvaluationStrategy(ExecutionStrategy):
+    """Arena-based strategy — evaluate multiple candidate implementations."""
+
+    mode = StrategyMode.HARNESS_EVAL
+
+    def plan(self, ctx: StrategyContext) -> list[dict]:  # type: ignore[type-arg]
+        return [{"harness": True, "eval_index": i, **ws} for i, ws in enumerate(ctx.workstreams)]
+
+    def recommend_for(self, ctx: StrategyContext) -> float:
+        return 0.75 if ctx.constraints.get("eval_mode", False) else 0.1
+
+    def describe(self) -> str:
+        return (
+            "Harness Evaluation: each workstream treated as a candidate. "
+            "Results scored by Arena before selection. "
+            "Best for choosing between competing implementations."
+        )
+
+
+class StrategySelector:
+    """Recommends the best concrete strategy for a given StrategyContext."""
+
+    ALL_STRATEGIES: list[ExecutionStrategy] = [
+        ParallelWorkstreamStrategy(),
+        WaterfallStrategy(),
+        AgileSprintStrategy(),
+        SwarmStrategy(),
+        DebateCouncilStrategy(),
+        HarnessEvaluationStrategy(),
+    ]
+
+    @classmethod
+    def recommend(cls, ctx: StrategyContext) -> ExecutionStrategy:
+        scored = [(s.recommend_for(ctx), s) for s in cls.ALL_STRATEGIES]
+        return max(scored, key=lambda x: x[0])[1]
+
+    @classmethod
+    def get(cls, mode: StrategyMode) -> ExecutionStrategy:
+        for s in cls.ALL_STRATEGIES:
+            if s.mode == mode:
+                return s
+        raise ValueError(f"Strategy {mode!r} not found")
+
+    @classmethod
+    def all_modes(cls) -> list[StrategyMode]:
+        return [s.mode for s in cls.ALL_STRATEGIES]
+
+
+# ─────────────────────────────────────────────────────────────────
+# Nucleus-style named-strategy library (returns ExecutionPlan objects)
+# ─────────────────────────────────────────────────────────────────
+
+
 class ExecutionStrategyLibrary:
-    """Registry of available execution strategies."""
+    """Registry of named execution strategies (returns ExecutionPlan objects)."""
 
     @staticmethod
-    def parallel_workstream() -> ExecutionStrategy:
+    def parallel_workstream() -> ExecutionPlan:
         """The default B-OS strategy — proven across Phases 1-6."""
-        return ExecutionStrategy(
+        return ExecutionPlan(
             strategy_type=StrategyType.PARALLEL_WORKSTREAM,
             name="Parallel Workstream",
             description="4路并行工作流，每路独立Agent负责，Gate Review汇总",
@@ -106,8 +389,8 @@ class ExecutionStrategyLibrary:
         )
 
     @staticmethod
-    def agile_sprint(sprint_days: int = 7) -> ExecutionStrategy:
-        return ExecutionStrategy(
+    def agile_sprint(sprint_days: int = 7) -> ExecutionPlan:
+        return ExecutionPlan(
             strategy_type=StrategyType.AGILE_SPRINT,
             name=f"Agile Sprint ({sprint_days}d)",
             description="时间盒迭代，每Sprint交付可用增量",
@@ -130,8 +413,8 @@ class ExecutionStrategyLibrary:
         )
 
     @staticmethod
-    def kanban() -> ExecutionStrategy:
-        return ExecutionStrategy(
+    def kanban() -> ExecutionPlan:
+        return ExecutionPlan(
             strategy_type=StrategyType.KANBAN,
             name="Kanban Flow",
             description="持续流动，WIP限制，拉动式执行",
@@ -155,8 +438,8 @@ class ExecutionStrategyLibrary:
         )
 
     @staticmethod
-    def waterfall() -> ExecutionStrategy:
-        return ExecutionStrategy(
+    def waterfall() -> ExecutionPlan:
+        return ExecutionPlan(
             strategy_type=StrategyType.WATERFALL,
             name="Waterfall Sequential",
             description="严格顺序执行，每阶段完成后才进入下一阶段",
@@ -179,8 +462,8 @@ class ExecutionStrategyLibrary:
         )
 
     @staticmethod
-    def swarm(target: str = "") -> ExecutionStrategy:
-        return ExecutionStrategy(
+    def swarm(target: str = "") -> ExecutionPlan:
+        return ExecutionPlan(
             strategy_type=StrategyType.SWARM,
             name="Swarm Attack",
             description="所有资源聚焦单一目标，快速突破关键阻塞",
@@ -204,8 +487,8 @@ class ExecutionStrategyLibrary:
         )
 
     @staticmethod
-    def adaptive() -> ExecutionStrategy:
-        return ExecutionStrategy(
+    def adaptive() -> ExecutionPlan:
+        return ExecutionPlan(
             strategy_type=StrategyType.ADAPTIVE,
             name="Adaptive Strategy",
             description="根据项目进展动态切换执行策略",
@@ -227,7 +510,7 @@ class ExecutionStrategyLibrary:
         )
 
     @classmethod
-    def all_strategies(cls) -> list[ExecutionStrategy]:
+    def all_strategies(cls) -> list[ExecutionPlan]:
         return [
             cls.parallel_workstream(),
             cls.agile_sprint(),
@@ -238,7 +521,7 @@ class ExecutionStrategyLibrary:
         ]
 
     @classmethod
-    def recommend(cls, constraints: dict[str, Any]) -> ExecutionStrategy:
+    def recommend(cls, constraints: dict[str, Any]) -> ExecutionPlan:
         """Recommend a strategy based on project constraints."""
         parallel = constraints.get("parallel_ok", True)
         uncertain = constraints.get("uncertain_requirements", False)
@@ -262,7 +545,7 @@ class ExecutionStrategyLibrary:
         return cls.agile_sprint()
 
     @classmethod
-    def from_name(cls, name: str) -> ExecutionStrategy | None:
+    def from_name(cls, name: str) -> ExecutionPlan | None:
         mapping = {
             "parallel_workstream": cls.parallel_workstream,
             "agile_sprint": cls.agile_sprint,
@@ -273,3 +556,27 @@ class ExecutionStrategyLibrary:
         }
         factory = mapping.get(name)
         return factory() if factory else None
+
+
+__all__ = [
+    # Enums
+    "OrgForm",
+    "StrategyMode",
+    "StrategyType",
+    # Dataclasses — context / result
+    "ExecutionConfig",
+    "ExecutionPlan",
+    "StrategyContext",
+    "StrategyResult",
+    # ABC + concrete strategy classes
+    "AgileSprintStrategy",
+    "DebateCouncilStrategy",
+    "ExecutionStrategy",
+    "HarnessEvaluationStrategy",
+    "ParallelWorkstreamStrategy",
+    "StrategySelector",
+    "SwarmStrategy",
+    "WaterfallStrategy",
+    # Library
+    "ExecutionStrategyLibrary",
+]
