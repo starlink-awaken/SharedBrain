@@ -2,24 +2,17 @@
 ---
 Type: Module
 Status: ACTIVE
-Version: 1.0.0
+Version: 1.1.0
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 Layer: L3
+Summary: 'Global pytest configuration and fixtures for test isolation.'
 ---
 """
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Conftest ≡ Test
-# 内涵 ≝ {Conftest}
-# 外延 ≝ {e | e ∈ Tests ∧ implements(e, Conftest)}
-# 功能 ⊢ {Init_Conftest, Execute_Conftest, Validate_Conftest}
-# =============================================================================
 
 import os
 import sys
+import shutil
 from pathlib import Path
-
 import pytest
 
 # Add project root to sys.path
@@ -31,60 +24,43 @@ sys.path.insert(0, str(PROJECT_ROOT / "nucleus/Z-Microkernel/organs"))
 sys.path.insert(0, str(PROJECT_ROOT / "nucleus/Z-Spore/init"))
 sys.path.insert(0, str(PROJECT_ROOT / "nucleus/Z-Spore/engine"))
 
-# Add config/ to sys.path so plugins.examples.* can still be imported
+# Add config/ to sys.path
 sys.path.insert(0, str(PROJECT_ROOT / "config"))
 
-# Add specific domain organ paths if needed (legacy tests rely on this)
-# But ideally tests should use absolute imports: `from organs.D_Execution.organs...`
-# For now, let's add them to be safe
 for domain in ["D-Economy", "D-Execution", "D-Genesis", "D-Immunity", "D-Memory", "D-Excretion"]:
     sys.path.insert(0, str(PROJECT_ROOT / "organs" / domain / "organs"))
 
+@pytest.fixture(scope="session", autouse=True)
+def global_test_root(tmp_path_factory):
+    """创建全局会话级的虚拟根目录"""
+    root = tmp_path_factory.mktemp("bos_root")
+    return root
 
 @pytest.fixture(autouse=True)
-def _restore_bos_root_and_graph_singleton():
-    """Restore BOS_ROOT env var, FactGraph singleton, and EmbeddingEngine singleton after every test.
+def bos_sandbox(global_test_root, monkeypatch):
+    """为每个测试用例注入独立的隔离沙盒环境"""
+    # 为每个测试用例创建其独立的运行子目录
+    test_name = os.environ.get("PYTEST_CURRENT_TEST", "test").split(":")[-1].split(" ")[0]
+    sandbox_dir = global_test_root / test_name
+    sandbox_dir.mkdir(parents=True, exist_ok=True)
+    
+    # 注入环境变量
+    monkeypatch.setenv("BOS_ROOT", str(sandbox_dir))
+    
+    # 创建标准子目录结构
+    required_dirs = [
+        "nucleus/Z-Microkernel/data",
+        "organs/D-Memory/data",
+        "organs/D-Economy/data",
+        "organs/D-Execution/data",
+        "logs"
+    ]
+    for d in required_dirs:
+        (sandbox_dir / d).mkdir(parents=True, exist_ok=True)
+        
+    yield sandbox_dir
 
-    Many tests mutate os.environ["BOS_ROOT"], the module-level ``Graph``
-    singleton in ``fact_graph.py``, and the ``EmbeddingEngine`` singleton's
-    ``_model`` without restoring them in their tearDown, which poisons
-    subsequent tests.  This fixture saves and restores all three automatically.
-    """
-    # Save original BOS_ROOT
-    orig_bos_root = os.environ.get("BOS_ROOT")
-
-    # Save original Graph.db_path if the module is already loaded
-    graph_module = sys.modules.get("fact_graph")
-    orig_graph_db = getattr(graph_module, "Graph", None)
-    orig_graph_db_path = getattr(orig_graph_db, "db_path", None) if orig_graph_db is not None else None
-
-    # Save original EmbeddingEngine._model if the module is already loaded
-    emb_module = sys.modules.get("embedding_engine")
-    emb_class = getattr(emb_module, "EmbeddingEngine", None) if emb_module is not None else None
-    emb_instance = getattr(emb_class, "_instance", None) if emb_class is not None else None
-    orig_emb_model = getattr(emb_instance, "_model", None) if emb_instance is not None else None
-
+@pytest.fixture(autouse=True)
+def _restore_singletons():
+    """重置单例状态的占位符 (Phase 2 实现)"""
     yield
-
-    # Restore BOS_ROOT
-    if orig_bos_root is None:
-        os.environ.pop("BOS_ROOT", None)
-    else:
-        os.environ["BOS_ROOT"] = orig_bos_root
-
-    # Restore Graph.db_path if the singleton was loaded
-    graph_module = sys.modules.get("fact_graph")
-    if graph_module is not None:
-        graph_obj = getattr(graph_module, "Graph", None)
-        if graph_obj is not None and orig_graph_db_path is not None:
-            graph_obj.db_path = orig_graph_db_path
-
-    # Restore EmbeddingEngine._model if it was mutated
-    emb_module = sys.modules.get("embedding_engine")
-    if emb_module is not None:
-        emb_cls = getattr(emb_module, "EmbeddingEngine", None)
-        if emb_cls is not None:
-            inst = getattr(emb_cls, "_instance", None)
-            if inst is not None:
-                inst._model = orig_emb_model
-
