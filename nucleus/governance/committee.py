@@ -1,7 +1,9 @@
 """Dynamic committee system for B-OS project governance.
 
 A Committee is a collection of Roles that can deliberate, vote, and drive
-project execution from requirements to delivery.
+project execution from requirements to delivery.  This module is the ONE
+canonical source of truth for all Committee-related Python code; the
+conductor layer re-exports from here for backward compatibility.
 
 Usage:
     # Create a standard product+execution committee
@@ -12,6 +14,9 @@ Usage:
 
     # Run a deliberation
     result = committee.deliberate("Should we use async or sync workers?")
+
+    # Create from a built-in template (conductor-compatible API)
+    committee = CommitteeFactory.from_template("product")
 """
 from __future__ import annotations
 
@@ -19,7 +24,12 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from enum import Enum
+from pathlib import Path
 from typing import Any
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Enums
+# ─────────────────────────────────────────────────────────────────────────────
 
 
 class RoleType(str, Enum):
@@ -41,21 +51,65 @@ class RoleType(str, Enum):
     SYNTHESIZER = "synthesizer"  # Integrate perspectives, find consensus
 
 
+class DecisionAuthority(str, Enum):
+    """Voting/authority model for a committee role (conductor-compatible)."""
+
+    UNILATERAL = "unilateral"  # single role decides
+    CONSENSUS = "consensus"  # all roles must agree
+    MAJORITY = "majority"  # >50% agree
+    ADVISORY = "advisory"  # role advises, no veto
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CommitteeRole  (merged nucleus rich model + conductor flat model)
+# ─────────────────────────────────────────────────────────────────────────────
+
+
 @dataclass
 class CommitteeRole:
-    role_type: RoleType
-    name: str
+    """A role within a committee.
+
+    Supports both the nucleus rich model (role_type / decision_weight /
+    veto_domains) and the conductor flat model (archetype / authority /
+    decision_domains / outputs_per_phase / agent_prompt_hint).
+    """
+
+    name: str  # e.g. "@Prime"
+    # ── nucleus fields ──────────────────────────────────────────────────────
+    role_type: RoleType | None = None
+    decision_weight: float = 1.0  # voting weight
+    veto_domains: list[str] = field(default_factory=list)
+    # ── conductor fields ─────────────────────────────────────────────────────
+    archetype: str = ""  # e.g. "CTO", "CPO", "QA"
+    authority: DecisionAuthority = DecisionAuthority.ADVISORY
+    decision_domains: list[str] = field(default_factory=list)
+    outputs_per_phase: list[str] = field(default_factory=list)
+    agent_prompt_hint: str = ""
+    # ── shared fields ────────────────────────────────────────────────────────
     responsibilities: list[str] = field(default_factory=list)
-    decision_weight: float = 1.0  # voting weight (CTO might have 1.5 on arch decisions)
-    veto_domains: list[str] = field(default_factory=list)  # domains where this role can veto
     metadata: dict[str, Any] = field(default_factory=dict)
+
+    # ── conductor-compatible serialisation ───────────────────────────────────
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "archetype": self.archetype,
+            "responsibilities": self.responsibilities,
+            "decision_domains": self.decision_domains,
+            "authority": self.authority.value,
+            "outputs_per_phase": self.outputs_per_phase,
+        }
+
+    # ── nucleus named constructors ────────────────────────────────────────────
 
     @classmethod
     def prime(cls) -> CommitteeRole:
         """@Prime — CTO / 架构总监"""
         return cls(
-            role_type=RoleType.CTO,
             name="@Prime",
+            role_type=RoleType.CTO,
+            archetype="CTO",
             responsibilities=[
                 "技术架构最终裁决 (ADR审批)",
                 "代码质量标准 (Ruff/分层/测试)",
@@ -70,8 +124,9 @@ class CommitteeRole:
     def nyx(cls) -> CommitteeRole:
         """@Nyx — CPO / 产品总监"""
         return cls(
-            role_type=RoleType.CPO,
             name="@Nyx",
+            role_type=RoleType.CPO,
+            archetype="CPO",
             responsibilities=[
                 "用户故事优先级排序",
                 "验收标准确认",
@@ -86,8 +141,9 @@ class CommitteeRole:
     def omega(cls) -> CommitteeRole:
         """@Omega — CGO / 增长总监"""
         return cls(
-            role_type=RoleType.CGO,
             name="@Omega",
+            role_type=RoleType.CGO,
+            archetype="CGO",
             responsibilities=[
                 "外部生态整合 (MCP/CrewAI/LangChain)",
                 "第三方插件市场规划",
@@ -101,8 +157,9 @@ class CommitteeRole:
     def guardian(cls) -> CommitteeRole:
         """@Guardian — QA / 质量守护者"""
         return cls(
-            role_type=RoleType.QA_LEAD,
             name="@Guardian",
+            role_type=RoleType.QA_LEAD,
+            archetype="QA",
             responsibilities=[
                 "测试覆盖率标准 (>80%)",
                 "Gate Review最终通过权",
@@ -117,8 +174,9 @@ class CommitteeRole:
     def forge(cls) -> CommitteeRole:
         """@Forge — Tech Lead / 执行负责人"""
         return cls(
-            role_type=RoleType.TECH_LEAD,
             name="@Forge",
+            role_type=RoleType.TECH_LEAD,
+            archetype="TechLead",
             responsibilities=[
                 "Workstream任务分配",
                 "并行执行协调",
@@ -128,6 +186,11 @@ class CommitteeRole:
             decision_weight=1.0,
             veto_domains=["execution_plan", "workstream_assignment"],
         )
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Deliberation support (nucleus)
+# ─────────────────────────────────────────────────────────────────────────────
 
 
 @dataclass
@@ -159,26 +222,83 @@ class CommitteeCharter:
     version: str = "1.0"
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# Committee  (merged nucleus charter model + conductor dataclass model)
+# ─────────────────────────────────────────────────────────────────────────────
+
+
 class Committee:
     """A Committee drives project governance from requirements to delivery.
 
-    Encodes the Product+Execution Committee pattern used in B-OS Phases 1-6.
+    Supports two construction styles:
+
+        # nucleus style (via CommitteeCharter)
+        Committee(charter)
+
+        # conductor style (flat kwargs)
+        Committee(name="...", purpose="...", roles=[...])
     """
 
-    def __init__(self, charter: CommitteeCharter) -> None:
+    def __init__(
+        self,
+        charter: CommitteeCharter | None = None,
+        *,
+        name: str = "",
+        purpose: str = "",
+        domain: str = "general",
+        roles: list[CommitteeRole] | None = None,
+        metadata: dict[str, Any] | None = None,
+    ) -> None:
+        if charter is None:
+            charter = CommitteeCharter(
+                name=name,
+                purpose=purpose,
+                domain=domain,
+                roles=list(roles or []),
+            )
         self.charter = charter
+        self.metadata: dict[str, Any] = metadata or {}
         self._deliberations: list[DeliberationResult] = []
         self._committee_id = str(uuid.uuid4())[:8]
+
+    # ── convenience properties (conductor-compatible) ─────────────────────────
+
+    @property
+    def name(self) -> str:
+        return self.charter.name
+
+    @property
+    def purpose(self) -> str:
+        return self.charter.purpose
 
     @property
     def roles(self) -> list[CommitteeRole]:
         return self.charter.roles
 
-    def get_role(self, role_type: RoleType) -> CommitteeRole | None:
-        return next((r for r in self.roles if r.role_type == role_type), None)
+    # ── role lookup ───────────────────────────────────────────────────────────
+
+    def get_role(self, identifier: RoleType | str) -> CommitteeRole | None:
+        """Look up a role by RoleType (nucleus) or by name string (conductor)."""
+        if isinstance(identifier, RoleType):
+            return next((r for r in self.roles if r.role_type == identifier), None)
+        return next((r for r in self.roles if r.name == identifier), None)
+
+    def get_by_archetype(self, archetype: str) -> list[CommitteeRole]:
+        """Return all roles matching the given archetype string (conductor)."""
+        return [r for r in self.roles if r.archetype == archetype]
+
+    def decision_makers(self) -> list[CommitteeRole]:
+        """Roles with non-advisory authority (conductor)."""
+        return [r for r in self.roles if r.authority != DecisionAuthority.ADVISORY]
+
+    def role_names(self) -> list[str]:
+        """Ordered list of role name strings (conductor)."""
+        return [r.name for r in self.roles]
 
     def add_role(self, role: CommitteeRole) -> None:
         self.charter.roles.append(role)
+
+    # ── deliberation (nucleus) ────────────────────────────────────────────────
 
     def deliberate(
         self,
@@ -215,7 +335,10 @@ class Committee:
             for r in self._deliberations
         ]
 
+    # ── rendering ─────────────────────────────────────────────────────────────
+
     def summary(self) -> str:
+        """Nucleus-style text summary."""
         lines = [
             f"Committee: {self.charter.name}",
             f"Purpose: {self.charter.purpose}",
@@ -225,6 +348,26 @@ class Committee:
             f"Deliberations: {len(self._deliberations)}",
         ]
         return "\n".join(lines)
+
+    def to_markdown(self) -> str:
+        """Conductor-style Markdown rendering."""
+        lines = [f"# {self.charter.name}", f"> {self.charter.purpose}", ""]
+        for role in self.roles:
+            lines += [
+                f"## {role.name} — {role.archetype}",
+                "",
+                "**Responsibilities:**",
+                *[f"- {r}" for r in role.responsibilities],
+                "",
+                f"**Authority:** {role.authority.value}",
+                "",
+                "**Decision Domains:**",
+                *[f"- {d}" for d in role.decision_domains],
+                "",
+            ]
+        return "\n".join(lines)
+
+    # ── constructors ──────────────────────────────────────────────────────────
 
     @classmethod
     def create_standard(cls, project_name: str, purpose: str = "") -> Committee:
@@ -244,8 +387,144 @@ class Committee:
         return cls(charter)
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# Built-in committee template functions (conductor-compatible module-level API)
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+def make_product_committee() -> Committee:
+    """Standard 3-role product committee for requirement review."""
+    return Committee(
+        name="Product Committee",
+        purpose="Requirement review, feature scope, user story prioritization",
+        roles=[
+            CommitteeRole(
+                name="@CPO",
+                archetype="CPO",
+                responsibilities=[
+                    "Feature scope definition",
+                    "User story prioritization",
+                    "Acceptance criteria",
+                ],
+                decision_domains=["feature_scope", "user_stories", "ux_consistency"],
+                authority=DecisionAuthority.UNILATERAL,
+                outputs_per_phase=["Product spec", "Acceptance criteria per workstream"],
+                agent_prompt_hint="You are the Chief Product Officer. Focus on user value, scope, and acceptance criteria.",
+            ),
+            CommitteeRole(
+                name="@CGO",
+                archetype="CGO",
+                responsibilities=[
+                    "Ecosystem integrations",
+                    "Growth metrics",
+                    "External compatibility",
+                ],
+                decision_domains=["ecosystem", "integrations", "external_api"],
+                authority=DecisionAuthority.ADVISORY,
+                outputs_per_phase=["Ecosystem requirements", "Integration spec"],
+                agent_prompt_hint="You are the Chief Growth Officer. Focus on ecosystem fit and external integration.",
+            ),
+            CommitteeRole(
+                name="@QA",
+                archetype="QA",
+                responsibilities=["Test strategy", "Coverage standards", "Quality gates"],
+                decision_domains=["test_strategy", "quality_gates", "coverage"],
+                authority=DecisionAuthority.UNILATERAL,
+                outputs_per_phase=["Test plan per workstream", "Gate review criteria"],
+                agent_prompt_hint="You are the QA Champion. Define test strategy and quality gates.",
+            ),
+        ],
+    )
+
+
+def make_execution_committee() -> Committee:
+    """Standard 3-role execution committee for implementation oversight."""
+    return Committee(
+        name="Execution Committee",
+        purpose="Workstream decomposition, technical architecture, delivery oversight",
+        roles=[
+            CommitteeRole(
+                name="@CTO",
+                archetype="CTO",
+                responsibilities=[
+                    "Technical architecture",
+                    "ADR approvals",
+                    "Tech debt prioritization",
+                ],
+                decision_domains=["architecture", "tech_stack", "code_quality"],
+                authority=DecisionAuthority.UNILATERAL,
+                outputs_per_phase=["Architecture review", "ADR updates"],
+                agent_prompt_hint="You are the CTO. Focus on architecture, code quality, and technical correctness.",
+            ),
+            CommitteeRole(
+                name="@Lead",
+                archetype="TechLead",
+                responsibilities=[
+                    "Workstream decomposition",
+                    "Agent task specs",
+                    "Day-to-day delivery",
+                ],
+                decision_domains=["workstream_split", "task_specs", "agent_dispatch"],
+                authority=DecisionAuthority.UNILATERAL,
+                outputs_per_phase=["Workstream specs", "Execution plan"],
+                agent_prompt_hint="You are the Lead Engineer. Break work into parallel workstreams and write detailed task specs.",
+            ),
+            CommitteeRole(
+                name="@QA",
+                archetype="QA",
+                responsibilities=["Gate review execution", "Regression prevention"],
+                decision_domains=["gate_pass", "test_baseline"],
+                authority=DecisionAuthority.UNILATERAL,
+                outputs_per_phase=["Gate review report", "Test delta"],
+                agent_prompt_hint="You are the QA Guardian. Run gate reviews and ensure no regressions.",
+            ),
+        ],
+    )
+
+
+def make_advisory_committee(domain: str = "general") -> Committee:
+    """Advisory committee for strategic review — pure advisory, no blockers."""
+    return Committee(
+        name=f"Advisory Committee ({domain})",
+        purpose=f"Strategic advisors for {domain} decisions — advisory only",
+        roles=[
+            CommitteeRole(
+                name="@Advisor-Security",
+                archetype="SecurityAdvisor",
+                responsibilities=["Security review", "Threat modeling"],
+                decision_domains=["security"],
+                authority=DecisionAuthority.ADVISORY,
+                agent_prompt_hint="You are the Security Advisor. Identify security risks and suggest mitigations.",
+            ),
+            CommitteeRole(
+                name="@Advisor-Perf",
+                archetype="PerformanceAdvisor",
+                responsibilities=["Performance review", "Scalability concerns"],
+                decision_domains=["performance"],
+                authority=DecisionAuthority.ADVISORY,
+                agent_prompt_hint="You are the Performance Advisor. Identify bottlenecks and suggest optimizations.",
+            ),
+        ],
+    )
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CommitteeFactory  (merged nucleus domain presets + conductor templates)
+# ─────────────────────────────────────────────────────────────────────────────
+
+
 class CommitteeFactory:
-    """Factory for generating domain-specific committees dynamically."""
+    """Factory for generating domain-specific committees dynamically.
+
+    Supports two creation patterns:
+        # nucleus-style: domain-optimised committees
+        CommitteeFactory.for_domain("security_review", goal="Audit auth layer")
+
+        # conductor-style: named templates
+        CommitteeFactory.from_template("product")
+    """
+
+    # ── nucleus domain presets ────────────────────────────────────────────────
 
     DOMAIN_PRESETS: dict[str, list[RoleType]] = {
         "software_development": [
@@ -335,6 +614,16 @@ class CommitteeFactory:
         },
     }
 
+    # ── conductor template registry ───────────────────────────────────────────
+
+    TEMPLATES: dict[str, Any] = {
+        "product": make_product_committee,
+        "execution": make_execution_committee,
+        "advisory": make_advisory_committee,
+    }
+
+    # ── nucleus domain API ────────────────────────────────────────────────────
+
     @classmethod
     def for_domain(
         cls,
@@ -342,14 +631,13 @@ class CommitteeFactory:
         goal: str = "",
         custom_roles: list[RoleType] | None = None,
     ) -> Committee:
-        """Generate a committee optimized for the given domain."""
+        """Generate a committee optimised for the given domain."""
         role_types = custom_roles or list(
             cls.DOMAIN_PRESETS.get(domain, cls.DOMAIN_PRESETS["software_development"])
         )
 
         roles: list[CommitteeRole] = []
         for rt in role_types:
-            # Use existing named roles for standard types
             if rt == RoleType.CTO:
                 roles.append(CommitteeRole.prime())
             elif rt == RoleType.CPO:
@@ -364,8 +652,8 @@ class CommitteeFactory:
                 defaults = cls.ROLE_DEFAULTS.get(rt, {})
                 roles.append(
                     CommitteeRole(
-                        role_type=rt,
                         name=defaults.get("name", f"@{rt.value.title()}"),
+                        role_type=rt,
                         responsibilities=list(defaults.get("responsibilities", [])),
                         veto_domains=list(defaults.get("veto_domains", [])),
                     )
@@ -395,3 +683,75 @@ class CommitteeFactory:
     @classmethod
     def list_domains(cls) -> list[str]:
         return list(cls.DOMAIN_PRESETS.keys())
+
+    # ── conductor template API ────────────────────────────────────────────────
+
+    @classmethod
+    def from_template(cls, template_name: str, **kwargs: Any) -> Committee:
+        """Create a committee from a named template."""
+        fn = cls.TEMPLATES.get(template_name)
+        if not fn:
+            raise ValueError(
+                f"Unknown template: {template_name!r}. Available: {list(cls.TEMPLATES)}"
+            )
+        return fn(**kwargs)
+
+    @classmethod
+    def register_template(cls, name: str, factory_fn: Any) -> None:
+        """Register a custom template factory function."""
+        cls.TEMPLATES[name] = factory_fn
+
+    @classmethod
+    def from_role_files(cls, role_dir: str | Path, name: str, purpose: str) -> Committee:
+        """Build a committee from role YAML/MD files in a directory."""
+        from nucleus.interfaces.role_registry import get_role_registry  # noqa: PLC0415
+
+        registry = get_role_registry()
+        roles_data = registry.list_roles()
+        roles: list[CommitteeRole] = []
+        for role_name in roles_data:
+            role_info = registry.get_role(role_name)
+            if role_info:
+                roles.append(
+                    CommitteeRole(
+                        name=f"@{role_info.get('name', role_name)}",
+                        archetype=role_info.get(
+                            "archetype", role_info.get("type", "Contributor")
+                        ),
+                        responsibilities=role_info.get("responsibilities", []),
+                        decision_domains=role_info.get("domains", []),
+                        authority=DecisionAuthority.ADVISORY,
+                    )
+                )
+        return Committee(name=name, purpose=purpose, roles=roles)
+
+    @classmethod
+    def full_committee(cls) -> Committee:
+        """Merge product + execution committees for joint sessions."""
+        product = cls.from_template("product")
+        execution = cls.from_template("execution")
+        all_roles = product.roles + [
+            r for r in execution.roles if r.name not in product.role_names()
+        ]
+        return Committee(
+            name="Full Project Committee",
+            purpose="Joint product + execution oversight for major decisions",
+            roles=all_roles,
+        )
+
+    # ── named template class methods (convenience) ────────────────────────────
+
+    @classmethod
+    def product_committee(cls) -> Committee:
+        """Standard 3-role product committee."""
+        return make_product_committee()
+
+    @classmethod
+    def execution_committee(cls) -> Committee:
+        """Standard 3-role execution committee."""
+        return make_execution_committee()
+
+    @classmethod
+    def advisory_committee(cls, domain: str = "general") -> Committee:
+        """Advisory committee for strategic review."""
+        return make_advisory_committee(domain)
