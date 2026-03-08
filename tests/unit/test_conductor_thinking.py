@@ -182,14 +182,19 @@ class TestThinkingPathLibrary:
         assert "Creative Divergence" in names
 
     def test_register_custom(self) -> None:
-        custom = ThinkingPath(
-            name="Custom Test Path",
-            description="Test-only path",
-            best_for=["unit testing"],
-            steps=[ThinkingStep(ReasoningMode.OBSERVE, "Observe.")],
-        )
-        ThinkingPathLibrary.register(custom)
-        assert ThinkingPathLibrary.get("Custom Test Path").name == "Custom Test Path"
+        saved = dict(ThinkingPathLibrary._PATHS)
+        try:
+            custom = ThinkingPath(
+                name="Custom Test Path",
+                description="Test-only path",
+                best_for=["unit testing"],
+                steps=[ThinkingStep(ReasoningMode.OBSERVE, "Observe.")],
+            )
+            ThinkingPathLibrary.register(custom)
+            assert ThinkingPathLibrary.get("Custom Test Path").name == "Custom Test Path"
+        finally:
+            ThinkingPathLibrary._PATHS.clear()
+            ThinkingPathLibrary._PATHS.update(saved)
 
     def test_for_context_returns_relevant(self) -> None:
         results = ThinkingPathLibrary.for_context("brainstorming")
