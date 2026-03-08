@@ -16,6 +16,7 @@ Layer: L3
 # 功能 ⊢ {Test_Symphony, Symphony_Gamma, Gamma_Init}
 # =============================================================================
 
+import asyncio
 import os
 import sys
 import unittest
@@ -81,13 +82,13 @@ class TestSymphonyGammaFull(unittest.TestCase):
         # 1. 资源锁定校验 (Resource Isolation)
         uri = "bos://tool/genesis/perform_surgery"
         print(f"🔒 [Step 1] Agent-1 尝试锁定核心器官: {uri}")
-        success = self.lock_registry.acquire(uri, "agent-1")
+        success = asyncio.run(self.lock_registry.acquire(uri, "agent-1"))
         self.assertTrue(success)
 
         print("🚫 [Step 2] Agent-2 尝试调用已锁定的器官...")
         mock_dispatcher = MagicMock()
         self.coordinator.tool_dispatcher = mock_dispatcher
-        res = self.coordinator.agent_call_tool("agent-2", "genesis", "perform_surgery", {})
+        res = asyncio.run(self.coordinator.agent_call_tool("agent-2", "genesis", "perform_surgery", {}))
         self.assertEqual(res["status"], "error")
         self.assertIn("locked", res["message"])
         mock_dispatcher.call.assert_not_called()
@@ -157,8 +158,6 @@ class TestSymphonyGammaFull(unittest.TestCase):
             patch("bos_agent_router_bridge.agent_send_envelope") as mock_send,
             patch.object(self.orchestrator, "_resolve_target", return_value="worker-swarm"),
         ):
-            import asyncio
-
             asyncio.run(self.orchestrator.dispatch_tasks(vision_id))
             # 验证分发次数
             self.assertTrue(mock_send.call_count >= 2)

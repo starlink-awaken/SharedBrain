@@ -38,18 +38,36 @@ New code should import from the new locations:
 """
 
 # Backward compatibility imports - Gateway components
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-from nucleus.Z_Microkernel.gateways.cognitive_gateway import CognitiveGateway
-from nucleus.Z_Microkernel.gateways.membrane_gateway import MembraneGateway
-from nucleus.Z_Microkernel.mesh.discovery.node_registry import NodeRegistry
+# Wrapped in try/except to break the circular import:
+#   organs/__init__ -> gateways/base_membrane -> organs/paths -> organs/__init__
+try:
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.gateways.cognitive_gateway import CognitiveGateway
+    from nucleus.Z_Microkernel.gateways.membrane_gateway import MembraneGateway
+except ImportError:
+    BaseMembrane = None  # type: ignore
+    CognitiveGateway = None  # type: ignore
+    MembraneGateway = None  # type: ignore
+try:
+    from nucleus.Z_Microkernel.mesh.discovery.node_registry import NodeRegistry
+except ImportError:
+    NodeRegistry = None  # type: ignore
 
 # bos_agent_router_bridge is a module with functions, not a class - import the module itself
-from nucleus.Z_Microkernel.mesh.protocols import bos_agent_router_bridge as BOSAgentRouterBridge
-from nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter import LLMSynapseAdapter
+try:
+    from nucleus.Z_Microkernel.mesh.protocols import bos_agent_router_bridge as BOSAgentRouterBridge
+    from nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter import LLMSynapseAdapter
+except ImportError:
+    BOSAgentRouterBridge = None  # type: ignore
+    LLMSynapseAdapter = None  # type: ignore
 
 # Backward compatibility imports - Mesh components
-from nucleus.Z_Microkernel.mesh.synapse.registry import SynapseRegistry
-from nucleus.Z_Microkernel.mesh.synapse.router import SynapseRouter
+try:
+    from nucleus.Z_Microkernel.mesh.synapse.registry import SynapseRegistry
+    from nucleus.Z_Microkernel.mesh.synapse.router import SynapseRouter
+except ImportError:
+    SynapseRegistry = None  # type: ignore
+    SynapseRouter = None  # type: ignore
 
 # A2AProtocol is in Z-Spore/D-Execution, import from protocols module which handles it
 try:

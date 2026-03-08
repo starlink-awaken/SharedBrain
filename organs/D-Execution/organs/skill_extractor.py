@@ -1,3 +1,6 @@
+from __future__ import annotations
+
+import asyncio
 import logging
 import time
 from typing import Any
@@ -65,8 +68,8 @@ class SkillExtractor(BaseMembrane):
                 "metadata": {"source_task": task_id, "extracted_at": time.time()},
             }
 
-            # 执行跨域调用
-            receipt = Coordinator.call(genesis_uri, genesis_params)
+            # 执行跨域调用 (Coordinator.call is async – run it synchronously)
+            receipt = asyncio.run(Coordinator.call(genesis_uri, genesis_params))
 
             return {
                 "status": "success",
