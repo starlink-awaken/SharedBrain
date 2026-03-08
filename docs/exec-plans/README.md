@@ -59,6 +59,15 @@ docs/exec-plans/
 | [Phase-4-Autonomy](completed/Phase-4-Autonomy.md) | M9+M10+M11 | 2026-03-07 | ✅ DONE | 100% — 4506 tests |
 | [Phase-5-Hardening](completed/Phase-5-Hardening.md) | M12 | 2026-03-07 | ✅ DONE | 100% — 4619 tests |
 | [Phase-6-Completion](completed/Phase-6-Completion.md) | M13 | 2026-03-07 | ✅ DONE | 100% — 4667 tests |
+| [Phase-10-Consolidation](Phase-10-Consolidation.md) | Synaptic Consolidation | 2026-06-10 | 🔄 ACTIVE | Technical plan |
+
+## P10 产品运营计划索引 (Product Operations)
+
+| 文档 | 覆盖范围 | 状态 |
+|------|---------|------|
+| [p10-product-ops-plan.md](p10-product-ops-plan.md) | 运营计划 · 激活流程 · 文档/示例/演示 · Wow指标 | 🔄 ACTIVE |
+| [p10-feedback-instrumentation.md](p10-feedback-instrumentation.md) | 用户反馈回路 · 遥测仪器 · 指标接线 | 🔄 ACTIVE |
+| [p10-release-cadence.md](p10-release-cadence.md) | 发布仪式 · 迭代节奏 · 产品/执行委员会日程 | 🔄 ACTIVE |
 
 ---
 
