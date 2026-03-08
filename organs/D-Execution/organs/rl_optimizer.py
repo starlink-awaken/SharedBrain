@@ -86,6 +86,46 @@ class QLearningAgent:
             q_vals = self._q[state]
             return max(q_vals, key=q_vals.__getitem__)
 
+    @classmethod
+    def with_history_tracking(
+        cls,
+        db_path: str | None = None,
+        **kwargs,
+    ) -> tuple[QLearningAgent, object]:
+        """Create an agent + history tracker, monkey-patching learn() to auto-record.
+
+        Args:
+            db_path: Optional path for the SQLite history database.
+            **kwargs: Forwarded to :class:`QLearningAgent.__init__`.
+
+        Returns:
+            (agent, history) tuple where history is a RLTrainingHistory instance.
+        """
+        # Lazy import to avoid circular dependency at module load time.
+        from organs.D_Monitoring.rl_dashboard import RLTrainingHistory  # noqa: PLC0415
+
+        agent = cls(**kwargs)
+        history = RLTrainingHistory(db_path=db_path)
+        _original_learn = agent.learn
+
+        def _instrumented_learn(
+            state: tuple, action: str, reward: float, next_state: tuple
+        ) -> None:
+            _original_learn(state, action, reward, next_state)
+            # After learn(), capture updated Q-value and epsilon
+            q_value = agent._q[state][action]
+            history.record_step(
+                step=agent._steps,
+                state=str(state),
+                action=action,
+                reward=reward,
+                q_value=round(q_value, 6),
+                epsilon=agent.epsilon,
+            )
+
+        agent.learn = _instrumented_learn  # type: ignore[method-assign]
+        return agent, history
+
     def stats(self) -> dict:
         with self._lock:
             return {

@@ -7,6 +7,8 @@ Summary: Task scheduler with priority queue, state machine, and execution lifecy
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
+from __future__ import annotations
+
 import dataclasses
 import enum
 import json
@@ -167,7 +169,7 @@ class ExecutionScheduler(BaseMembrane):
     MAX_RUNNING_TASKS = 50
     _MAX_RETRIES: int = 3
 
-    def __init__(self, db_path: str = None, sandbox_root: str = None):
+    def __init__(self, db_path: str | None = None, sandbox_root: str | None = None) -> None:
         super().__init__(metadata_path="D-Execution/organs/execution_scheduler.py")
         self.db_path = db_path or os.environ.get(
             "BOS_TASK_DB", str(ProjectPaths.get_db_path("execution", "task_state.db"))

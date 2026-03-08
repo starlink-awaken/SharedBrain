@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import fnmatch
 import logging
 from typing import Any
@@ -40,7 +42,7 @@ _log = logging.getLogger(__name__)
 class CapabilityMatcher(BaseMembrane):
     """能力撮合器 - 智力资源的精准匹配引擎"""
 
-    def __init__(self, role_manager):
+    def __init__(self, role_manager: Any) -> None:
         super().__init__(metadata_path="nucleus/Z-Microkernel/organs/capability_matcher.py")
         self.role_manager = role_manager
 
@@ -101,7 +103,7 @@ class CapabilityMatcher(BaseMembrane):
         # 额外加分：如果 expertise 包含更具体的匹配
         return 1.0
 
-    def _find_default_role(self):
+    def _find_default_role(self) -> Any | None:
         """寻找默认兜底角色。
 
         Returns:

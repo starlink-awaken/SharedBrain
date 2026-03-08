@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import logging
 import time
 from threading import Lock, Thread
@@ -36,14 +38,14 @@ logger = logging.getLogger(__name__)
 class WorkerRegistry:
     """Worker 注册表"""
 
-    def __init__(self, health_check_interval: int = 30):
+    def __init__(self, health_check_interval: int = 30) -> None:
         self._workers: dict[str, WorkerAbstract] = {}
         self._lock = Lock()
         self._health_check_interval = health_check_interval
         self._stop_monitor = False
         self._monitor_thread = None
 
-    def start_monitor(self):
+    def start_monitor(self) -> None:
         """Start the health check monitor thread"""
         if self._monitor_thread and self._monitor_thread.is_alive():
             return
@@ -53,14 +55,14 @@ class WorkerRegistry:
         self._monitor_thread.start()
         logger.info("Worker health monitor started")
 
-    def stop_monitor(self):
+    def stop_monitor(self) -> None:
         """Stop the health check monitor thread"""
         self._stop_monitor = True
         if self._monitor_thread:
             self._monitor_thread.join(timeout=1.0)
             logger.info("Worker health monitor stopped")
 
-    def _monitor_loop(self):
+    def _monitor_loop(self) -> None:
         """Background loop for health checks"""
         while not self._stop_monitor:
             try:

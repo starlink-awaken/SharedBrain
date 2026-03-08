@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import asyncio
 import logging
 import os
@@ -90,7 +92,7 @@ except ImportError as _cap_err:
 class ArterialOrchestrator(BaseMembrane):
     db_path: str = str(ProjectPaths.get_db_path("execution", "tasks.db"))
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/agent_orchestrator.py")
         self.hifi_path = os.environ.get("BOS_HIFI_PATH", "support/docs/full_system.hifi.json")
         # 微内核能力注册表 —— 动态路由的唯一真值源 (Surgery 2)

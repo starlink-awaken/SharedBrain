@@ -4,9 +4,9 @@ Type: Organ
 Layer: L4
 Domain: D-Monitoring
 Status: ACTIVE
-Updated: 2026-03-08
+Updated: 2026-03-15
 Authority: 5
-Keywords: [monitoring, metrics, slo, alerting, tracing]
+Keywords: [monitoring, metrics, slo, alerting, tracing, rl, dashboard]
 ---
 
 D-Monitoring organs — observability pipeline public API.
@@ -16,6 +16,7 @@ Exports the four core monitoring organs:
 - SLORecorder: SLO recording and compliance evaluation (fixes TD-015)
 - AlertRouter: 4-level alerting with 5-minute suppression
 - TraceIntegrator: AOP bridge between uri_router and the monitoring pipeline
+- RLDashboard / RLTrainingHistory / TrainingStep: RL training history (M10C-2)
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ from organs.D_Monitoring.organs.alert_router import Alert, AlertLevel, AlertRout
 from organs.D_Monitoring.organs.metrics_collector import MetricsCollector, MetricStats
 from organs.D_Monitoring.organs.slo_recorder import SLORecorder, SLOStatus
 from organs.D_Monitoring.organs.trace_integrator import TraceIntegrator
+from organs.D_Monitoring.rl_dashboard import RLDashboard, RLTrainingHistory, TrainingStep
 
 __all__ = [
     # MetricsCollector
@@ -38,4 +40,8 @@ __all__ = [
     "AlertLevel",
     # TraceIntegrator
     "TraceIntegrator",
+    # RL Dashboard (M10C-2)
+    "RLDashboard",
+    "RLTrainingHistory",
+    "TrainingStep",
 ]
