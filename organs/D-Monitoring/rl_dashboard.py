@@ -13,6 +13,12 @@ RLDashboard — RL optimization statistics dashboard with SQLite training histor
 
 Connects RLDashboard to a real QLearningAgent and persists each learn() call
 to SQLite for dashboard visualization and trend analysis.
+
+Classes
+-------
+- :class:`RLTrainingHistory` — SQLite-backed per-step recorder.
+- :class:`QLearningAgent` — Tabular Q-learning with epsilon-greedy exploration.
+- :class:`RLDashboard` — Analytics dashboard wrapping an agent + history.
 """
 from __future__ import annotations
 
@@ -22,10 +28,6 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from organs.D_Execution.organs.rl_optimizer import QLearningAgent
 
 
 # ---------------------------------------------------------------------------
@@ -183,6 +185,92 @@ class RLTrainingHistory:
             with self._connect() as conn:
                 conn.execute("DELETE FROM rl_training_steps")
                 conn.commit()
+
+
+# ---------------------------------------------------------------------------
+# QLearningAgent
+# ---------------------------------------------------------------------------
+
+class QLearningAgent:
+    """Simple Q-learning agent with tabular Q-table.
+
+    Tracks learning rate (alpha), discount factor (gamma), and
+    exploration rate (epsilon) for use with RLDashboard training loops.
+
+    Supports optional history tracking via ``with_history_tracking()``.
+    """
+
+    def __init__(
+        self,
+        alpha: float = 0.1,
+        gamma: float = 0.9,
+        epsilon: float = 0.9,
+        epsilon_decay: float = 0.995,
+        epsilon_min: float = 0.01,
+    ) -> None:
+        self.alpha = alpha
+        self.gamma = gamma
+        self.epsilon = epsilon
+        self.epsilon_decay = epsilon_decay
+        self.epsilon_min = epsilon_min
+        self._q_table: dict[str, dict[str, float]] = {}
+        self._step: int = 0
+        self._history: RLTrainingHistory | None = None
+
+    @classmethod
+    def with_history_tracking(cls, history: RLTrainingHistory, **kwargs: float) -> "QLearningAgent":
+        """Create an agent that automatically records each update to *history*."""
+        agent = cls(**kwargs)
+        agent._history = history
+        return agent
+
+    def _q(self, state: str, action: str) -> float:
+        return self._q_table.get(state, {}).get(action, 0.0)
+
+    def update(
+        self,
+        state: str,
+        action: str,
+        reward: float,
+        next_state: str,
+        alpha: float | None = None,
+    ) -> float:
+        """Apply one Q-learning update and optionally record to history.
+
+        Returns the new Q-value for (state, action).
+        """
+        a = alpha if alpha is not None else self.alpha
+        current_q = self._q(state, action)
+        max_next_q = max(self._q_table.get(next_state, {"_": 0.0}).values())
+        new_q = current_q + a * (reward + self.gamma * max_next_q - current_q)
+        self._q_table.setdefault(state, {})[action] = new_q
+
+        # Decay epsilon
+        self.epsilon = max(self.epsilon_min, self.epsilon * self.epsilon_decay)
+        self._step += 1
+
+        # Record to history if attached
+        if self._history is not None:
+            self._history.record_step(
+                step=self._step,
+                state=state,
+                action=action,
+                reward=reward,
+                q_value=new_q,
+                epsilon=self.epsilon,
+            )
+        return new_q
+
+    def best_action(self, state: str) -> str | None:
+        """Return the greedy best action for *state*, or None if unseen."""
+        actions = self._q_table.get(state)
+        if not actions:
+            return None
+        return max(actions, key=lambda a: actions[a])
+
+    def q_table_size(self) -> int:
+        """Number of (state, action) pairs in the Q-table."""
+        return sum(len(v) for v in self._q_table.values())
 
 
 # ---------------------------------------------------------------------------
