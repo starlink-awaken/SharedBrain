@@ -1,41 +1,48 @@
-"""
----
-Type: Module
-Status: ACTIVE
-Version: 1.0.0
-Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
-Layer: L3
----
-"""
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Test Vision Decomposition ≡ Test
-# 内涵 ≝ {Test, Vision, Decomposition}
-# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestVisionDecomposition)}
-# 功能 ⊢ {Test_Vision, Vision_Decomposition, Decomposition_Init}
-# =============================================================================
+import pytest
+import os
+import sys
+from unittest.mock import MagicMock
 
-from organs.D_Execution.organs.intent_particle import MetabolicStage, VisionParticle
-from organs.D_Execution.organs.vision_metabolizer import VisionMetabolizer
+# Ensure imports work
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../"))
+sys.path.insert(0, os.path.join(PROJECT_ROOT, "organs/D-Execution/organs"))
+sys.path.insert(0, os.path.join(PROJECT_ROOT, "organs/D-Logos/organs"))
 
+from intent_particle import VisionParticle, MetabolicStage
+from intent_digestor import IntentDigestor
 
-def test_vision_decomposition_to_dag():
-    metabolizer = VisionMetabolizer()
+def test_vision_decomposition_via_meta_engine(bos_sandbox):
+    """验证 VisionParticle 能被正确拆解为 4 阶段 Symphony 任务"""
+    digestor = IntentDigestor()
+    
     vision = VisionParticle(
-        intent="实现一个具有 Web 界面的天气查询工具",
-        stage=MetabolicStage.INGESTED
+        intent="实现一个全新的分布式缓存器官",
+        vision_domain="Infra",
+        estimated_eu=10.0
     )
+    
+    sub_particles = digestor.digest(vision)
+    
+    # 验证数量
+    assert len(sub_particles) == 4
+    
+    # 验证意图前缀 (Symphony 阶段)
+    intents = [p.intent for p in sub_particles]
+    assert any("[Anchoring]" in i for i in intents)
+    assert any("[Scaffolding]" in i for i in intents)
+    assert any("[Implementation]" in i for i in intents)
+    assert any("[Polishing]" in i for i in intents)
+    
+    # 验证依赖关系 (DAG)
+    # Scaffolding 应该依赖 Anchoring
+    p_arch = next(p for p in sub_particles if "[Anchoring]" in p.intent)
+    p_scaf = next(p for p in sub_particles if "[Scaffolding]" in p.intent)
+    assert p_arch.id in p_scaf.dependencies
+    
+    # 验证根 ID 继承
+    for p in sub_particles:
+        assert p.root_id == vision.id
+        assert p.parent_id == vision.id
 
-    # Decompose vision into sub-tasks (IntentParticles)
-    tasks = metabolizer.decompose(vision)
-
-    assert len(tasks) > 0
-    # Should contain core phases of Symphony
-    task_intents = [t.intent.lower() for t in tasks]
-    assert any("architecture" in ti or "架构" in ti or "system" in ti for ti in task_intents)
-
-    # Verify root_id linkage
-    for t in tasks:
-        assert t.root_id == vision.id
-        assert t.parent_id == vision.id
+if __name__ == "__main__":
+    pytest.main([__file__])

@@ -385,3 +385,26 @@ class RoleStorage:
                     continue
 
             return results
+
+    def search(self, name_query: str, limit: int = 100) -> list[RoleProfile]:
+        """基于名称模糊搜索角色"""
+        query = "SELECT * FROM role_profiles WHERE name LIKE ? AND status != 'deleted' ORDER BY last_active DESC LIMIT ?"
+        params = [f"%{name_query}%", limit]
+        
+        with self._get_conn() as conn:
+            cursor = conn.cursor()
+            cursor.execute(query, params)
+            rows = cursor.fetchall()
+            
+            results = []
+            for row in rows:
+                try:
+                    data = dict(row)
+                    data["personality"] = json.loads(data["personality"])
+                    data["permissions"] = json.loads(data["permissions"])
+                    data["state"] = json.loads(data["state"])
+                    data["metadata"] = json.loads(data["metadata"]) if data["metadata"] else {}
+                    results.append(RoleProfile.from_dict(data))
+                except Exception:
+                    continue
+            return results

@@ -10,6 +10,17 @@ import sys
 from base_membrane import BaseMembrane
 from intent_particle import IntentParticle, MetabolicStage, VisionParticle
 
+try:
+    root = os.environ.get("BOS_ROOT", os.getcwd())
+    logos_path = os.path.join(root, "organs/D-Logos/organs")
+    if logos_path not in sys.path:
+        sys.path.append(logos_path)
+    from meta_evolve import MetaEvolveEngine
+    _MetaEngineClass = MetaEvolveEngine
+except ImportError:
+    _MetaEngineClass = None
+
+
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # =============================================================================
@@ -286,48 +297,38 @@ class IntentDigestor(BaseMembrane):
             return self._static_decomposition(root)
 
     def _vision_decomposition(self, root: VisionParticle) -> list[IntentParticle]:
-        """将顶层 VisionParticle 通过 D-Logos 的 MetaEvolveEngine 拆解为 Symphony 任务流。
-
-        注意: 当前MetaEvolveEngine未实现，使用增强的静态分解。
-        TODO: 实现 MetaEvolveEngine.breakdown_vision_to_symphony()
-        """
-        # 4阶段 Symphony 生命周期分解
-        p_arch = IntentParticle(
-            intent=f"[Anchoring] {root.vision_domain} Vision Analysis for {root.intent}",
-            parent_id=root.id,
-            root_id=root.root_id,
-            estimated_eu=root.estimated_eu * 0.2,
-            required_capabilities=["vision_analysis", "architect"],
-        )
-
-        p_scaffold = IntentParticle(
-            intent=f"[Scaffolding] {root.vision_domain} Interface Contract for {root.intent}",
-            parent_id=root.id,
-            root_id=root.root_id,
-            dependencies=[p_arch.id],
-            estimated_eu=root.estimated_eu * 0.15,
-            required_capabilities=["architect", "interface_design"],
-        )
-
-        p_impl = IntentParticle(
-            intent=f"[Implementation] {root.vision_domain} Core Implementation for {root.intent}",
-            parent_id=root.id,
-            root_id=root.root_id,
-            dependencies=[p_scaffold.id],
-            estimated_eu=root.estimated_eu * 0.45,
-            required_capabilities=["coding", "engineering"],
-        )
-
-        p_test = IntentParticle(
-            intent=f"[Polishing] {root.vision_domain} Validation & Acceptance for {root.intent}",
-            parent_id=root.id,
-            root_id=root.root_id,
-            dependencies=[p_impl.id],
-            estimated_eu=root.estimated_eu * 0.2,
-            required_capabilities=["testing", "qa"],
-        )
-
-        return [p_arch, p_scaffold, p_impl, p_test]
+        """将顶层 VisionParticle 通过 D-Logos 的 MetaEvolveEngine 拆解为 Symphony 任务流。"""
+        if not _MetaEngineClass:
+            _log.info("⚠️ [Digestor] MetaEvolveEngine 不可用，使用默认静态分解")
+            return self._static_decomposition(root)
+            
+        try:
+            engine = _MetaEngineClass()
+            plan = engine.breakdown_vision_to_symphony(root.intent, domain=root.vision_domain)
+            
+            particles = []
+            # 1. 映射为对象
+            for item in plan:
+                p = IntentParticle(
+                    parent_id=root.id,
+                    root_id=root.root_id,
+                    intent=item["intent"],
+                    required_capabilities=item["caps"],
+                    estimated_eu=root.estimated_eu * (item["eu"] / 4.5), # 归一化权重
+                    symphony_phase=item["phase"]
+                )
+                particles.append(p)
+                
+            # 2. 建立依赖关系
+            for i, item in enumerate(plan):
+                for dep_idx in item.get("deps", []):
+                    if dep_idx < len(particles):
+                        particles[i].dependencies.append(particles[dep_idx].id)
+                        
+            return particles
+        except Exception as e:
+            _log.error(f"❌ [Digestor] Vision 拆解失败: {e}")
+            return self._static_decomposition(root)
 
     def _static_decomposition(self, root: IntentParticle) -> list[IntentParticle]:
         """静态拆解逻辑 (回退模式)。

@@ -225,11 +225,6 @@ class RoleManager:
         """
         return self.storage.list_roles(role_type, status, limit, offset)
 
-    def search_roles(self, query: str) -> list[RoleProfile]:
-        """
-        Search roles by name (simple substring).
-        """
-        # This is inefficient for large datasets, but fine for Phase 1
-        # TODO: Implement full-text search or better indexing
-        all_roles = self.storage.list_roles(limit=1000)
-        return [r for r in all_roles if query.lower() in r.name.lower()]
+    def search_roles(self, query: str, limit: int = 100) -> list[RoleProfile]:
+        """基于名称模糊搜索角色 (使用存储层索引优化)"""
+        return self.storage.search(query, limit=limit)

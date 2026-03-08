@@ -1,3 +1,4 @@
+import ast
 import logging
 import os
 import sqlite3
@@ -342,21 +343,67 @@ class CognitiveGateway(BaseMembrane):
         import re
 
         # 匹配类名或函数名
-        pattern = r"\b(?:class|def|function)\s+([A-Z][a-zA-Z0-9_]*)\b"
+        pattern = r"\b(?:class|def|function)\s+([a-zA-Z0-9_]+)\b"
         matches = re.findall(pattern, prompt)
         return matches
 
     def _retrieve_from_code(self, prompt: str) -> str | None:
-        """从代码库中检索相关信息。
+        """从代码库中检索相关信息。"""
+        symbols = self._extract_code_references(prompt)
+        print(f"DEBUG symbols found: {symbols}")
+        if not symbols:
+            return None
+            
+        results = []
+        # 扫描核心目录
+        search_paths = [
+            os.path.join(os.environ.get("BOS_ROOT", BOS_ROOT), "nucleus"),
+            os.path.join(os.environ.get("BOS_ROOT", BOS_ROOT), "organs")
+        ]
+        
+        for symbol in symbols:
+            found_snippet = self._find_symbol_in_paths(symbol, search_paths)
+            if found_snippet:
+                results.append(found_snippet)
+                
+        return "\n\n".join(results) if results else None
 
-        Args:
-            prompt: 原始提示词。
+    def _find_symbol_in_paths(self, symbol: str, paths: list[str]) -> str | None:
+        for root_path in paths:
+            if not os.path.exists(root_path):
+                continue
+            for root, _, files in os.walk(root_path):
+                for file in files:
+                    if file.endswith(".py"):
+                        path = os.path.join(root, file)
+                        try:
+                            with open(path, "r", encoding="utf-8") as f:
+                                code = f.read()
+                            if symbol in code:
+                                print(f"DEBUG symbol {symbol} found in {path}")
+                                snippet = self._extract_symbol_snippet(code, symbol, path)
+                                if snippet:
+                                    return snippet
+                        except Exception:
+                            continue
+        return None
 
-        Returns:
-            代码片段上下文或 None。
-        """
-        # [Optimization] 移除昂贵的 os.walk 全量扫描，改由 VectorIndexer 或专门的符号索引处理
-        # TODO(Architect): 实现基于 AST 符号表的轻量级代码检索
+    def _extract_symbol_snippet(self, code: str, symbol: str, filepath: str) -> str | None:
+        try:
+            tree = ast.parse(code)
+            for node in ast.walk(tree):
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    if node.name == symbol:
+                        # 获取代码行
+                        lines = code.splitlines()
+                        # 简单获取前 20 行作为上下文
+                        start = node.lineno - 1
+                        end = min(len(lines), start + 20)
+                        snippet = "\n".join(lines[start:end])
+                        rel_path = os.path.relpath(filepath, os.environ.get("BOS_ROOT", BOS_ROOT))
+                        return f"Code Symbol: {symbol} (in {rel_path})\n```python\n{snippet}\n```"
+        except Exception:
+            pass
         return None
 
     def _extract_api_references(self, prompt: str) -> dict | None:
