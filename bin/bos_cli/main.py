@@ -33,7 +33,17 @@ from .api_client import DaemonConnectionError, bos_call, make_request
 
 # Local imports
 from .ask import handle_ask, register_ask_parser
+from .committee import handle_committee, register_committee_parser
+from .conductor_cmd import handle_conductor, register_conductor_parser
 from .doctor import handle_doctor, register_doctor_parser
+from .federation import (
+    handle_federation_connect,
+    handle_federation_disconnect,
+    handle_federation_ping,
+    handle_federation_status,
+    register_federation_parser,
+)
+from .migrate import handle_migrate, register_migrate_parser
 from .plugin import (
     handle_plugin_info,
     handle_plugin_install,
@@ -43,12 +53,7 @@ from .plugin import (
     handle_plugin_search,
     register_plugin_parser,
 )
-from .federation import handle_federation_ping, handle_federation_status, handle_federation_connect, handle_federation_disconnect, register_federation_parser
-from .migrate import handle_migrate, register_migrate_parser
 from .roles import handle_roles_info, handle_roles_list, register_roles_parser
-from .committee import handle_committee, register_committee_parser
-from .conductor_cmd import handle_conductor, register_conductor_parser
-from .workflow_cmd import handle_workflow, register_workflow_parser
 from .tenant import (
     handle_tenant_create,
     handle_tenant_info,
@@ -58,6 +63,7 @@ from .tenant import (
     register_tenant_parser,
 )
 from .ui import console, create_table, print_error, print_info, print_success, print_warning
+from .workflow_cmd import handle_workflow, register_workflow_parser
 
 __version__ = "1.2.0"
 SESSION_FILE = os.path.join(os.getcwd(), ".bos_session")
@@ -142,7 +148,9 @@ def handle_health(args):  # noqa: C901
         _bos_root_slo = os.environ.get("BOS_ROOT", os.getcwd())
         if _bos_root_slo not in _sys.path:
             _sys.path.insert(0, _bos_root_slo)
-        from organs.D_Monitoring.slo_dashboard import get_slo_dashboard as _get_slo  # type: ignore[import]
+        from organs.D_Monitoring.slo_dashboard import (
+            get_slo_dashboard as _get_slo,  # type: ignore[import]
+        )
 
         _get_slo().record("bos_health", _elapsed_ms)
     except Exception:  # noqa: BLE001
@@ -1145,7 +1153,6 @@ def handle_dashboard(args):  # noqa: C901
 
 def handle_results_list(args):
     """Show a table of all execution results."""
-    from rich.panel import Panel
 
     results = []
 
