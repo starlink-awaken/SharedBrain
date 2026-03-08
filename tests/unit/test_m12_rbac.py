@@ -100,11 +100,15 @@ class TestRBACManager:
         assert p.principal_id == "u1"
         assert p.tenant_id == "tenant-a"
 
-    def test_register_duplicate_raises(self):
+    def test_register_duplicate_upserts(self):
+        """register_principal is now idempotent — duplicate calls update, not raise."""
         mgr = fresh_rbac()
-        mgr.register_principal("u1", "tenant-a")
-        with pytest.raises(ValueError, match="already exists"):
-            mgr.register_principal("u1", "tenant-b")
+        mgr.register_principal("u1", "tenant-a", roles=["viewer"])
+        # Second call must NOT raise; it upserts tenant and roles
+        p2 = mgr.register_principal("u1", "tenant-b", roles=["operator"])
+        assert p2.tenant_id == "tenant-b"
+        assert "operator" in p2.roles
+        assert "viewer" not in p2.roles
 
     def test_add_role_grants_permissions(self):
         mgr = fresh_rbac()
@@ -199,6 +203,37 @@ class TestRBACManager:
         assert mgr.check_permission("multi", Permission.EU_DEDUCT)
         # neither role has FEDERATION_CONNECT
         assert not mgr.check_permission("multi", Permission.FEDERATION_CONNECT)
+
+    # ------------------------------------------------------------------
+    # Upsert-specific tests (Fix 1)
+    # ------------------------------------------------------------------
+
+    def test_rbac_register_principal_upsert(self):
+        """Calling register_principal twice with the same ID updates roles; no exception."""
+        mgr = fresh_rbac()
+        p1 = mgr.register_principal("user:alice", "tenant-x", roles=["viewer"])
+        assert p1.tenant_id == "tenant-x"
+        assert "viewer" in p1.roles
+
+        # Second call — upsert
+        p2 = mgr.register_principal("user:alice", "tenant-y", roles=["operator"])
+        assert p2 is p1, "upsert must return the same Principal object"
+        assert p2.tenant_id == "tenant-y"
+        assert "operator" in p2.roles
+        assert "viewer" not in p2.roles, "roles should be replaced, not merged"
+
+        # Singleton in the manager
+        listed = mgr.list_principals()
+        assert len(listed) == 1
+
+    def test_rbac_register_principal_new(self):
+        """Normal (first-time) registration still works correctly."""
+        mgr = fresh_rbac()
+        p = mgr.register_principal("user:bob", "tenant-z", roles=["plugin_dev"])
+        assert p.principal_id == "user:bob"
+        assert p.tenant_id == "tenant-z"
+        assert "plugin_dev" in p.roles
+        assert mgr.check_permission("user:bob", Permission.PLUGIN_INSTALL)
 
 
 # ===========================================================================

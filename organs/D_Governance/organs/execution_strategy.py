@@ -72,6 +72,18 @@ class StrategyContext:
     constraints: dict = field(default_factory=dict)  # type: ignore[type-arg]
     metadata: dict = field(default_factory=dict)  # type: ignore[type-arg]
 
+    def __post_init__(self) -> None:
+        # Auto-coerce list[str] → list[dict[str, str]]
+        coerced = []
+        for ws in self.workstreams:
+            if isinstance(ws, str):
+                coerced.append({"name": ws})
+            elif isinstance(ws, dict):
+                coerced.append(ws)
+            else:
+                coerced.append({"name": str(ws)})
+        self.workstreams = coerced
+
 
 @dataclass
 class StrategyResult:

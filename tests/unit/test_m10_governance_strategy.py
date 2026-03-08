@@ -118,3 +118,48 @@ class TestCollabProtocolRegistry:
         accepted = reg.list_adrs(status="accepted")
         assert len(all_adrs) == 1
         assert len(accepted) == 1
+
+
+# ===========================================================================
+# StrategyContext coercion tests (Fix 2)
+# ===========================================================================
+
+
+class TestStrategyContextCoercion:
+    """StrategyContext.__post_init__ auto-coerces workstreams list[str] → list[dict]."""
+
+    def _ctx(self, workstreams: list) -> StrategyContext:
+        return StrategyContext(
+            phase_number=1,
+            title="Coercion Test",
+            workstreams=workstreams,
+            committee_roles=["@Prime"],
+        )
+
+    def test_strategy_context_coerce_str_list(self) -> None:
+        """list[str] workstreams are coerced to list[dict] with 'name' key."""
+        ctx = self._ctx(["tracing", "metrics"])
+        assert ctx.workstreams == [{"name": "tracing"}, {"name": "metrics"}]
+
+    def test_strategy_context_dict_list_unchanged(self) -> None:
+        """list[dict] workstreams pass through unchanged."""
+        ws = [{"name": "observability", "priority": 1}]
+        ctx = self._ctx(ws)
+        assert ctx.workstreams == [{"name": "observability", "priority": 1}]
+
+    def test_strategy_selector_recommend_with_str_workstreams(self) -> None:
+        """Full round-trip: str workstreams → recommend → no AttributeError."""
+        ctx = StrategyContext(
+            phase_number=3,
+            title="Str Workstream Round-Trip",
+            workstreams=["auth", "billing", "notifications"],
+            committee_roles=["@Lead"],
+        )
+        # All strategies iterate workstreams as dicts; this must not raise
+        strategy = StrategySelector.recommend(ctx)
+        assert isinstance(strategy, ExecutionStrategy)
+        plan = strategy.plan(ctx)
+        assert isinstance(plan, list)
+        # Each plan entry is a dict; name key was coerced from str
+        for entry in plan:
+            assert isinstance(entry, dict)

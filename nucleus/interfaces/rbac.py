@@ -104,9 +104,27 @@ class RBACManager:
         tenant_id: str,
         roles: list[str] | None = None,
     ) -> Principal:
+        """Register a principal, or update its tenant/roles if it already exists (upsert).
+
+        This is idempotent — calling register_principal() twice with the same
+        principal_id updates the tenant and replaces the roles set.
+
+        Args:
+            principal_id: Unique identifier for the principal (e.g. "user:alice").
+            tenant_id:    Tenant scope for this principal.
+            roles:        Initial set of role names. Replaces existing roles on upsert.
+
+        Returns:
+            The created or updated Principal object.
+        """
         with self._lock:
             if principal_id in self._principals:
-                raise ValueError(f"Principal {principal_id!r} already exists")
+                # Upsert: update tenant and roles
+                existing = self._principals[principal_id]
+                existing.tenant_id = tenant_id
+                if roles is not None:
+                    existing.roles = set(roles)
+                return existing
             principal = Principal(
                 principal_id=principal_id,
                 tenant_id=tenant_id,
