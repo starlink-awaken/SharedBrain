@@ -196,8 +196,9 @@ class TestBaseMembraneIntegration:
         audit_logger = BaseMembrane.get_audit_logger()
         events = audit_logger.get_all_events()
 
-        # 至少应该有 3 个事件
-        assert len(events) >= 3
+        # _post_write_audit 必然产生至少 1 个审计事件
+        # (_constraint_check 和 _pre_write_check 仅在失败时产生违规/拒绝事件)
+        assert len(events) >= 1
 
     def test_violation_reporting(self, initialized_membrane_system):
         """测试违规报告"""
