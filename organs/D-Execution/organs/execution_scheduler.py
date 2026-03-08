@@ -136,6 +136,15 @@ class QueueFullError(Exception):
     """Raised when task queue exceeds MAX_QUEUE_SIZE."""
 
 
+# Structured error support (TD-004) — import best-effort to keep scheduler
+# self-contained in environments where nucleus path isn't configured yet.
+try:
+    from nucleus.interfaces.structured_error import ErrorCatalog as _ErrorCatalog
+    _STRUCTURED_ERRORS_AVAILABLE = True
+except ImportError:  # pragma: no cover
+    _STRUCTURED_ERRORS_AVAILABLE = False
+
+
 class ExecutionScheduler(BaseMembrane):
     """管理系统内所有异步子任务与 Agent 执行状态的调度核心
 
@@ -282,6 +291,10 @@ class ExecutionScheduler(BaseMembrane):
                             "Task queue is full (%d/%d); rejecting task for agent_id=%s priority=%s",
                             count, self.MAX_QUEUE_SIZE, agent_id, priority,
                         )
+                        if _STRUCTURED_ERRORS_AVAILABLE:
+                            raise _ErrorCatalog.task_queue_full(
+                                limit=self.MAX_QUEUE_SIZE
+                            )
                         raise QueueFullError("The QUEUED tasks limit has been reached.")
 
                 task_id = f"TASK-{uuid.uuid4().hex[:8].upper()}"

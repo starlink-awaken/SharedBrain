@@ -45,6 +45,12 @@ else:
     # Fallback to relative path
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../../")))
 
+try:
+    from nucleus.interfaces.structured_error import ErrorCatalog as _ErrorCatalog
+    _STRUCTURED_ERRORS_AVAILABLE = True
+except ImportError:  # pragma: no cover
+    _STRUCTURED_ERRORS_AVAILABLE = False
+
 
 _log = logging.getLogger(__name__)
 
@@ -153,6 +159,10 @@ class RoleWorkerMapper:
             # 1. Get role profile
             role_profile = self.role_manager.get_role(role_id)
             if not role_profile:
+                if _STRUCTURED_ERRORS_AVAILABLE:
+                    raise _ErrorCatalog.worker_not_found(
+                        role_id, reason="role profile not found"
+                    )
                 raise RoleNotFoundError(f"Role {role_id} not found")
 
             # 2. Find available workers based on role permissions
@@ -179,11 +189,19 @@ class RoleWorkerMapper:
                 matched_workers = available_workers
 
             if not matched_workers:
+                if _STRUCTURED_ERRORS_AVAILABLE:
+                    raise _ErrorCatalog.worker_not_found(
+                        role_id, reason="no available workers matching role requirements"
+                    )
                 raise NoAvailableWorkerError("No available workers matching role requirements")
 
             # 3. Select worker
             worker = self.strategy.select_worker(role_profile, available_workers)
             if not worker:
+                if _STRUCTURED_ERRORS_AVAILABLE:
+                    raise _ErrorCatalog.worker_not_found(
+                        role_id, reason="strategy.select_worker returned None"
+                    )
                 raise NoAvailableWorkerError("Failed to select worker")
 
             # 4. Load memory context

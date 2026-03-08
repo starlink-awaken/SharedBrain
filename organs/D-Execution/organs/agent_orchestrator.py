@@ -42,6 +42,13 @@ _log = logging.getLogger(__name__)
 
 logger = logging.getLogger("bos.arterial_orchestrator")
 
+# Structured error support (TD-004) — best-effort import.
+try:
+    from nucleus.interfaces.structured_error import ErrorCatalog as _ErrorCatalog
+    _STRUCTURED_ERRORS_AVAILABLE = True
+except ImportError:  # pragma: no cover
+    _STRUCTURED_ERRORS_AVAILABLE = False
+
 
 # ─── Custom Exceptions ────────────────────────────────────────────────────────
 
@@ -702,6 +709,8 @@ class ArterialOrchestrator(BaseMembrane):
 
             time.sleep(0.5)
 
+        if _STRUCTURED_ERRORS_AVAILABLE:
+            raise _ErrorCatalog.task_timeout(worker_id, timeout_s=timeout_s)
         raise TimeoutError(
             f"[Orchestrator] Swarm worker '{worker_id}' did not complete "
             f"within {timeout_s:.1f}s."

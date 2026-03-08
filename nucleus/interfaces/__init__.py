@@ -19,6 +19,7 @@ Re-exported symbols
 - IOrgan, IWorker, IMemory, ISecurity  — core ABC contracts
 - IRole, Role, SoulSchema, Permission  — role / soul system
 - BosError, EntityNotFoundError, TransactionFailedError  — exception hierarchy
+- ErrorDomain, ErrorSeverity, ErrorCatalog — structured error system (TD-004)
 - IBlobProvider, IRelationalProvider   — storage abstractions
 - ISynapseWorker, AgentCard, MessageEnvelope, Receipt  — synapse protocol
 """
@@ -43,6 +44,9 @@ from .role import Role as Role
 from .role import SoulSchema as SoulSchema
 from .storage import IBlobProvider as IBlobProvider
 from .storage import IRelationalProvider as IRelationalProvider
+from .structured_error import ErrorCatalog as ErrorCatalog
+from .structured_error import ErrorDomain as ErrorDomain
+from .structured_error import ErrorSeverity as ErrorSeverity
 from .synapse import AgentCard as AgentCard
 from .synapse import ISynapseWorker as ISynapseWorker
 from .synapse import MessageEnvelope as MessageEnvelope
@@ -236,6 +240,10 @@ __all__ = [
     "BosError",
     "EntityNotFoundError",
     "TransactionFailedError",
+    # Structured error system (TD-004)
+    "ErrorCatalog",
+    "ErrorDomain",
+    "ErrorSeverity",
     # Storage abstractions
     "IBlobProvider",
     "IRelationalProvider",

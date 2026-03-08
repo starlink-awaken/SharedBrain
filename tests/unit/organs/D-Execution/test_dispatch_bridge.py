@@ -339,7 +339,9 @@ class TestWaitForSwarm:
         assert bundle.total_tasks == 1
 
     def test_wait_for_swarm_raises_timeout(self):
-        """Raises TimeoutError when the worker never reaches a terminal state."""
+        """Raises BosError(E1001) when the worker never reaches a terminal state."""
+        from nucleus.interfaces.structured_error import BosError as StructuredBosError
+
         orch = _make_orchestrator()
         handle = _make_worker_handle(WorkerState.ACTIVE)
 
@@ -347,8 +349,9 @@ class TestWaitForSwarm:
         mock_swarm.get_handle.return_value = handle
         orch._swarm_manager = mock_swarm
 
-        with pytest.raises(TimeoutError, match="did not complete"):
+        with pytest.raises(StructuredBosError) as exc_info:
             orch.wait_for_swarm(handle.worker_id, timeout_s=0.2)
+        assert exc_info.value.code == "E1001"
 
     def test_wait_for_swarm_merges_result_bus_results(self):
         """Extra results arriving via ResultBus are merged into the returned bundle."""
