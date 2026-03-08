@@ -38,17 +38,22 @@ _log = logging.getLogger(__name__)
 ADR_DRAFT = "DRAFT"
 ADR_REVIEW = "REVIEW"
 ADR_DECIDED = "DECIDED"
+ADR_ACCEPTED = "ACCEPTED"  # Alias for DECIDED — same semantic, alternate vocabulary
 ADR_SUPERSEDED = "SUPERSEDED"
 
 _VALID_STATUSES: frozenset[str] = frozenset(
-    {ADR_DRAFT, ADR_REVIEW, ADR_DECIDED, ADR_SUPERSEDED}
+    {ADR_DRAFT, ADR_REVIEW, ADR_DECIDED, ADR_ACCEPTED, ADR_SUPERSEDED}
 )
 
-# Allowed forward/backward transitions
+# Allowed forward/backward transitions.
+# ACCEPTED is treated as an alias for DECIDED (both have identical transition rules).
+# DECIDED/ACCEPTED → REVIEW is a "re-evaluation" path: a previously decided ADR
+# may need to go back for re-review when new information changes the context.
 _TRANSITIONS: dict[str, frozenset[str]] = {
     ADR_DRAFT: frozenset({ADR_REVIEW}),
-    ADR_REVIEW: frozenset({ADR_DECIDED, ADR_DRAFT}),
-    ADR_DECIDED: frozenset({ADR_SUPERSEDED}),
+    ADR_REVIEW: frozenset({ADR_DECIDED, ADR_ACCEPTED, ADR_DRAFT}),
+    ADR_DECIDED: frozenset({ADR_SUPERSEDED, ADR_REVIEW}),   # re-evaluation path
+    ADR_ACCEPTED: frozenset({ADR_SUPERSEDED, ADR_REVIEW}),  # same as DECIDED
     ADR_SUPERSEDED: frozenset(),
 }
 
@@ -280,11 +285,18 @@ class SQLiteADRStorage:
     def transition(self, adr_id: str, new_status: str) -> bool:
         """Advance the ADR to *new_status* if the transition is allowed.
 
+        *new_status* is normalised to upper-case before validation so that
+        callers may pass ``"accepted"``, ``"Decided"``, etc.
+
         Valid transitions::
 
             DRAFT → REVIEW → DECIDED → SUPERSEDED
-            REVIEW → DRAFT   (send back for rework)
+            DRAFT → REVIEW → ACCEPTED → SUPERSEDED  (ACCEPTED is an alias for DECIDED)
+            REVIEW → DRAFT          (send back for rework)
+            DECIDED → REVIEW        (re-evaluation when new information emerges)
+            ACCEPTED → REVIEW       (re-evaluation — same as DECIDED)
         """
+        new_status = new_status.upper()
         if new_status not in _VALID_STATUSES:
             _log.warning("[SQLiteADRStorage] Unknown status: %s", new_status)
             return False

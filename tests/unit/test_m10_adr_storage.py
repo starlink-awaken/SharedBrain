@@ -20,6 +20,7 @@ Keywords: [adr, sqlite, governance, unit-test]
 import pytest
 
 from organs.D_Governance.organs.adr_storage import (
+    ADR_ACCEPTED,
     ADR_DECIDED,
     ADR_DRAFT,
     ADR_REVIEW,
@@ -178,6 +179,48 @@ class TestTransition:
 
     def test_transition_missing_adr_returns_false(self, storage: SQLiteADRStorage) -> None:
         assert storage.transition("ADR-GHOST", ADR_REVIEW) is False
+
+    # ------------------------------------------------------------------
+    # ACCEPTED alias + case-insensitive + re-evaluation reverse path
+    # ------------------------------------------------------------------
+
+    def test_m_review_to_accepted(self, storage: SQLiteADRStorage) -> None:
+        """REVIEW → ACCEPTED succeeds; ACCEPTED is a valid alias for DECIDED."""
+        adr = storage.create(title="T", context="C")
+        storage.transition(adr.id, ADR_REVIEW)
+        assert storage.transition(adr.id, ADR_ACCEPTED) is True
+        assert storage.get(adr.id).status == ADR_ACCEPTED  # type: ignore[union-attr]
+
+    def test_m_transition_case_insensitive(self, storage: SQLiteADRStorage) -> None:
+        """transition() accepts lowercase / mixed-case status strings."""
+        adr = storage.create(title="T", context="C")
+        storage.transition(adr.id, ADR_REVIEW)
+        assert storage.transition(adr.id, "accepted") is True
+        assert storage.get(adr.id).status == ADR_ACCEPTED  # type: ignore[union-attr]
+
+    def test_m_decided_to_review_re_evaluation(self, storage: SQLiteADRStorage) -> None:
+        """DECIDED → REVIEW (re-evaluation path) is allowed."""
+        adr = storage.create(title="T", context="C")
+        storage.transition(adr.id, ADR_REVIEW)
+        storage.transition(adr.id, ADR_DECIDED)
+        assert storage.transition(adr.id, ADR_REVIEW) is True
+        assert storage.get(adr.id).status == ADR_REVIEW  # type: ignore[union-attr]
+
+    def test_m_accepted_to_review_re_evaluation(self, storage: SQLiteADRStorage) -> None:
+        """ACCEPTED → REVIEW (re-evaluation path) is allowed, same as DECIDED."""
+        adr = storage.create(title="T", context="C")
+        storage.transition(adr.id, ADR_REVIEW)
+        storage.transition(adr.id, ADR_ACCEPTED)
+        assert storage.transition(adr.id, ADR_REVIEW) is True
+        assert storage.get(adr.id).status == ADR_REVIEW  # type: ignore[union-attr]
+
+    def test_m_accepted_to_superseded(self, storage: SQLiteADRStorage) -> None:
+        """ACCEPTED → SUPERSEDED is allowed."""
+        adr = storage.create(title="T", context="C")
+        storage.transition(adr.id, ADR_REVIEW)
+        storage.transition(adr.id, ADR_ACCEPTED)
+        assert storage.transition(adr.id, ADR_SUPERSEDED) is True
+        assert storage.get(adr.id).status == ADR_SUPERSEDED  # type: ignore[union-attr]
 
 
 # ---------------------------------------------------------------------------
