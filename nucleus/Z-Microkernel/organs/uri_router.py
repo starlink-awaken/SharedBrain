@@ -22,6 +22,7 @@ Constraint: "[!!] URI_ROUTER_HOLOGRAPHIC"
 import logging
 import sys
 import time
+import uuid
 from collections.abc import Callable
 from typing import Any
 
@@ -30,6 +31,15 @@ _log = logging.getLogger(__name__)
 # Import from mesh routing module
 from nucleus.interfaces.bos_uri import BOSUri
 from nucleus.Z_Microkernel.mesh.routing import LRUCache
+
+# --- D-Monitoring AOP integration (non-invasive) ---
+try:
+    from organs.D_Monitoring.organs.trace_integrator import TraceIntegrator as _TraceIntegrator
+    _trace_integrator: _TraceIntegrator | None = _TraceIntegrator()
+except Exception as _exc:  # noqa: BLE001
+    _log.debug("[URIRouter] TraceIntegrator not available: %s", _exc)
+    _trace_integrator = None
+# --- end D-Monitoring AOP ---
 
 try:
     from metrics import counter, gauge, histogram
@@ -332,49 +342,71 @@ class URIRouter:
         Returns:
             result: 调用结果
         """
-        if _token:
-            _log.info(
-                f"🔐 [Router] Authenticating external agent request with token: {_token[:8]}..."
-            )
-            if params is None:
-                params = {}
-            params["_auth_soul"] = "verified"
-
-        # 特殊处理: 如果是 execution coordinator，直接调用
-        if (
-            uri.startswith("bos://execution/")
-            or uri.startswith("bos://agent/")
-            or uri.startswith("bos://tool/")
-        ):
+        # --- AOP: D-Monitoring trace start ---
+        _trace = None
+        if _trace_integrator is not None:
             try:
-                # 尝试从已注册的路由中直接获取，而不是硬编码导入
-                if uri.startswith("bos://execution/"):
-                    handler = await self.resolve("bos://execution/coordinator")
-                    return await handler(uri, params)
+                _trace = _trace_integrator.on_request_start(str(uuid.uuid4()), uri)
+            except Exception:  # noqa: BLE001
+                pass
+        _error: str | None = None
+        # --- end AOP start ---
 
-                from execution_coordinator import Coordinator
-
-                return await Coordinator.call(uri, params)
-            except Exception as e:
-                return {"status": "error", "message": f"Router.call execution error: {str(e)}"}
-
-        # 否则解析并调用
         try:
-            handler = await self.resolve(uri)
-            import inspect
+            if _token:
+                _log.info(
+                    f"🔐 [Router] Authenticating external agent request with token: {_token[:8]}..."
+                )
+                if params is None:
+                    params = {}
+                params["_auth_soul"] = "verified"
 
-            if inspect.iscoroutinefunction(handler):
-                if params:
-                    return await handler(uri, params)
+            # 特殊处理: 如果是 execution coordinator，直接调用
+            if (
+                uri.startswith("bos://execution/")
+                or uri.startswith("bos://agent/")
+                or uri.startswith("bos://tool/")
+            ):
+                try:
+                    # 尝试从已注册的路由中直接获取，而不是硬编码导入
+                    if uri.startswith("bos://execution/"):
+                        handler = await self.resolve("bos://execution/coordinator")
+                        return await handler(uri, params)
+
+                    from execution_coordinator import Coordinator
+
+                    return await Coordinator.call(uri, params)
+                except Exception as e:
+                    _error = str(e)
+                    return {"status": "error", "message": f"Router.call execution error: {str(e)}"}
+
+            # 否则解析并调用
+            try:
+                handler = await self.resolve(uri)
+                import inspect
+
+                if inspect.iscoroutinefunction(handler):
+                    if params:
+                        return await handler(uri, params)
+                    else:
+                        return await handler(uri)
                 else:
-                    return await handler(uri)
-            else:
-                if params:
-                    return handler(uri, params)
-                else:
-                    return handler(uri)
-        except Exception as e:
-            return {"status": "error", "message": f"Failed to resolve URI: {str(e)}"}
+                    if params:
+                        return handler(uri, params)
+                    else:
+                        return handler(uri)
+            except Exception as e:
+                _error = str(e)
+                return {"status": "error", "message": f"Failed to resolve URI: {str(e)}"}
+
+        finally:
+            # --- AOP: D-Monitoring trace end ---
+            if _trace_integrator is not None and _trace is not None:
+                try:
+                    _trace_integrator.on_request_end(_trace, _error is None, _error)
+                except Exception:  # noqa: BLE001
+                    pass
+            # --- end AOP end ---
 
     def get_metrics(self) -> dict[str, Any]:
         """

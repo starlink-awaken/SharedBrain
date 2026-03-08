@@ -1,0 +1,184 @@
+"""
+---
+Type: Organ
+Layer: L4
+Domain: D-Monitoring
+Status: ACTIVE
+Updated: 2026-03-08
+Authority: 5
+Keywords: [metrics, collection, tracing, p95, slo]
+---
+
+MetricsCollector — collects TraceContext data, aggregates P50/P95/P99
+with 5-minute rolling windows, and persists to SQLite.
+"""
+
+from __future__ import annotations
+
+import math
+import sqlite3
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+from nucleus.interfaces.trace_context import TraceContext
+
+
+@dataclass
+class MetricStats:
+    """Aggregated metric statistics for a given endpoint and time window."""
+
+    endpoint: str
+    p50_ms: float
+    p95_ms: float
+    p99_ms: float
+    success_rate: float
+    sample_count: int
+    window_start: float
+
+
+def _percentile(sorted_values: list[float], p: float) -> float:
+    """Compute the p-th percentile from a pre-sorted list."""
+    if not sorted_values:
+        return 0.0
+    n = len(sorted_values)
+    idx = int(math.ceil(p / 100.0 * n)) - 1
+    return sorted_values[max(0, min(idx, n - 1))]
+
+
+_DDL = """
+CREATE TABLE IF NOT EXISTS metrics (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    endpoint    TEXT    NOT NULL,
+    latency_ms  REAL    NOT NULL,
+    success     INTEGER NOT NULL,
+    domain      TEXT,
+    recorded_at REAL    NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_metrics_endpoint_time
+    ON metrics (endpoint, recorded_at);
+"""
+
+
+class MetricsCollector:
+    """Collects TraceContext observations and persists them to SQLite.
+
+    Provides P50/P95/P99 aggregation over a configurable rolling window.
+
+    Args:
+        db_path: Path to the SQLite database file. The parent directory is
+            created automatically if it does not exist.
+    """
+
+    def __init__(
+        self,
+        db_path: str = "data/db/organs/monitoring/metrics.db",
+    ) -> None:
+        self._db_path = db_path
+        _db_file = Path(db_path)
+        _db_file.parent.mkdir(parents=True, exist_ok=True)
+        self._init_db()
+
+    # ------------------------------------------------------------------
+    # DB bootstrap
+    # ------------------------------------------------------------------
+
+    def _init_db(self) -> None:
+        with sqlite3.connect(self._db_path) as conn:
+            conn.executescript(_DDL)
+
+    def _conn(self) -> sqlite3.Connection:
+        return sqlite3.connect(self._db_path)
+
+    # ------------------------------------------------------------------
+    # Public API
+    # ------------------------------------------------------------------
+
+    def collect(self, trace: TraceContext) -> None:
+        """Extract metrics from a TraceContext and persist to SQLite.
+
+        The total request latency is derived from the first span's duration.
+        Traces with no finished spans are silently ignored.
+
+        Args:
+            trace: A finished (or partially finished) TraceContext.
+        """
+        if not trace.spans:
+            return
+
+        # Use root span duration as the authoritative latency.
+        # Fall back to the first span with an ended_at.
+        latency_ms: float | None = None
+        endpoint = trace.root_span
+        domain: str | None = None
+        success = True
+
+        for span in trace.spans:
+            if span.ended_at is None:
+                continue
+            if latency_ms is None:
+                latency_ms = span.duration_ms
+            # Extract tags
+            if "endpoint" in span.tags:
+                endpoint = span.tags["endpoint"]
+            if "domain" in span.tags:
+                domain = span.tags["domain"]
+            if span.tags.get("success", "true").lower() == "false":
+                success = False
+
+        if latency_ms is None:
+            # No finished spans — compute elapsed from started_at
+            now = time.monotonic()
+            latency_ms = (now - trace.spans[0].started_at) * 1000.0
+            # Mark spans finished
+            for span in trace.spans:
+                if span.ended_at is None:
+                    span.ended_at = now
+
+        now_wall = time.time()
+        with self._conn() as conn:
+            conn.execute(
+                "INSERT INTO metrics (endpoint, latency_ms, success, domain, recorded_at) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (endpoint, latency_ms, 1 if success else 0, domain, now_wall),
+            )
+
+    def get_stats(
+        self,
+        endpoint: str,
+        window_minutes: int = 5,
+    ) -> MetricStats | None:
+        """Return aggregated P50/P95/P99 stats for *endpoint* in a time window.
+
+        Args:
+            endpoint:       The endpoint path to query.
+            window_minutes: Rolling window size in minutes (default: 5).
+
+        Returns:
+            :class:`MetricStats` if samples exist, else ``None``.
+        """
+        window_start = time.time() - window_minutes * 60
+        with self._conn() as conn:
+            rows = conn.execute(
+                "SELECT latency_ms, success FROM metrics "
+                "WHERE endpoint = ? AND recorded_at >= ? "
+                "ORDER BY latency_ms",
+                (endpoint, window_start),
+            ).fetchall()
+
+        if not rows:
+            return None
+
+        latencies = sorted(r[0] for r in rows)
+        success_count = sum(1 for r in rows if r[1] == 1)
+        n = len(rows)
+
+        return MetricStats(
+            endpoint=endpoint,
+            p50_ms=_percentile(latencies, 50),
+            p95_ms=_percentile(latencies, 95),
+            p99_ms=_percentile(latencies, 99),
+            success_rate=success_count / n if n > 0 else 0.0,
+            sample_count=n,
+            window_start=window_start,
+        )
