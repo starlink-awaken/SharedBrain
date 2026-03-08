@@ -9,43 +9,23 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
-# Handle both possible module locations
-try:
-    from conductor.committee import CommitteeFactory, DecisionAuthority
-    from conductor.cycle_runner import CycleRunner
-    from conductor.execution_strategy import StrategyContext, StrategyMode, StrategySelector
-    from conductor.phase_plan import GateCriteria, PhasePlan, WorkstreamSpec, WorkstreamStatus
+from nucleus.governance.committee import CommitteeFactory, DecisionAuthority
+from nucleus.workflow.cycle_runner import CycleRunner
+from nucleus.governance.execution_strategy import StrategyContext, StrategyMode, StrategySelector, WaterfallStrategy
+from nucleus.workflow.phase_manager import GateCriteria, PhasePlan, WorkstreamSpec, WorkstreamStatus
+from nucleus.governance.thinking_paths import ThinkingPathLibrary
+from nucleus.governance.collab_protocol import (
+    PhaseGateReview as GateReviewProtocol,
+    PhaseHandoffProtocol,
+    PrincipleExtractionProtocol,
+    PhaseRetrospective as RetrospectiveProtocol,
+    WorkstreamHandshakeProtocol,
+)
 
-    HAS_CONDUCTOR = True
-except ImportError:
-    HAS_CONDUCTOR = False
-
-try:
-    from conductor.execution_strategy import WaterfallStrategy
-
-    HAS_WATERFALL = True
-except ImportError:
-    HAS_WATERFALL = False
-
-try:
-    from conductor.thinking_paths import ThinkingPathLibrary
-
-    HAS_THINKING = True
-except ImportError:
-    HAS_THINKING = False
-
-try:
-    from conductor.collaboration_protocol import (
-        GateReviewProtocol,
-        PhaseHandoffProtocol,
-        PrincipleExtractionProtocol,
-        RetrospectiveProtocol,
-        WorkstreamHandshakeProtocol,
-    )
-
-    HAS_PROTOCOL = True
-except ImportError:
-    HAS_PROTOCOL = False
+HAS_CONDUCTOR = True
+HAS_WATERFALL = True
+HAS_THINKING = True
+HAS_PROTOCOL = True
 
 import pytest
 
@@ -237,7 +217,7 @@ class TestCycleRunnerIntegration:
         assert "Things went well." in plan.retrospective
 
     def test_archive_creates_file(self, tmp_path):
-        from conductor.cycle_runner import GateReviewResult
+        from nucleus.workflow.cycle_runner import GateReviewResult
 
         runner = CycleRunner(base_dir=tmp_path)
         plan = runner.create_plan(phase=99, title="Archive Test", milestones=["M"])
@@ -489,7 +469,7 @@ class TestFullPipeline:
         assert len(plan.principles_extracted) == 2
 
         # 5. Archive
-        from conductor.cycle_runner import GateReviewResult
+        from nucleus.workflow.cycle_runner import GateReviewResult
 
         result = GateReviewResult(
             phase_number=8,

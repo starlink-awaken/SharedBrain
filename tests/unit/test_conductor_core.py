@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from conductor.committee import (
+from nucleus.governance.committee import (
     Committee,
     CommitteeFactory,
     CommitteeRole,
@@ -17,8 +17,8 @@ from conductor.committee import (
     make_execution_committee,
     make_product_committee,
 )
-from conductor.cycle_runner import CycleRunner, GateReviewResult, get_cycle_runner
-from conductor.phase_plan import (
+from nucleus.workflow.cycle_runner import CycleRunner, GateReviewResult, get_cycle_runner
+from nucleus.workflow.phase_manager import (
     GateCriteria,
     PhasePlan,
     PhaseStatus,
@@ -482,7 +482,7 @@ class TestCycleRunner:
         assert "5 failed" in summary
 
     def test_get_cycle_runner_singleton(self) -> None:
-        import conductor.cycle_runner as _cr
+        import nucleus.workflow.cycle_runner as _cr
 
         # Reset singleton to test fresh creation
         _cr._runner = None

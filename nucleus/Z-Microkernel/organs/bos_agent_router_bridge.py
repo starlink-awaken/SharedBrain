@@ -11,6 +11,7 @@ Canonical source: nucleus/Z-Microkernel/mesh/protocols/bos_agent_router_bridge.p
 
 # NOTE: do NOT import from nucleus.Z_Microkernel.organs here – that would
 # re-trigger organs/__init__.py and recreate the circular import.
+from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import *  # noqa: F401, F403
 from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import (  # noqa: F401
     agent_ack,
     agent_receive,
@@ -21,4 +22,3 @@ from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import (  # no
     heartbeat,
     register_node,
 )
-from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import *  # noqa: F401, F403

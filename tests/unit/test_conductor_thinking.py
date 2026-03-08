@@ -13,15 +13,15 @@ from __future__ import annotations
 
 import pytest
 
-from conductor.collaboration_protocol import (
+from nucleus.governance.collab_protocol import (
     ChecklistItem,
-    GateReviewProtocol,
+    PhaseGateReview as GateReviewProtocol,
     PhaseHandoffProtocol,
     PrincipleExtractionProtocol,
-    RetrospectiveProtocol,
+    PhaseRetrospective as RetrospectiveProtocol,
     WorkstreamHandshakeProtocol,
 )
-from conductor.thinking_paths import (
+from nucleus.governance.thinking_paths import (
     ReasoningMode,
     ThinkingPath,
     ThinkingPathLibrary,

@@ -1,5 +1,8 @@
 """CycleRunner — orchestrates a full B-OS execution cycle.
 
+Canonical source (moved from conductor/cycle_runner.py).
+conductor/cycle_runner.py is a thin re-export facade.
+
 Composes Committee + ExecutionStrategy + GateReview into one coherent pipeline:
   plan() → dispatch() → gate_review() → retrospective() → archive()
 """
@@ -12,7 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from conductor.phase_plan import (
+from nucleus.workflow.phase_manager import (
     GateCriteria,
     PhasePlan,
     PhaseStatus,
