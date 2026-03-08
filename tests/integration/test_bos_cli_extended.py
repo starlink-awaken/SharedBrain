@@ -208,7 +208,8 @@ class TestCallValidation(CLITestBase):
 class TestStatusDaemonDown(CLITestBase):
     def test_status_prints_connection_error(self):
         result = self.run_cli("status")
-        self.assertIn("Could not connect", result.stdout)
+        # Phase 10B: bos status is now an offline dashboard — shows health without daemon
+        self.assertIn("B-OS System Status", result.stdout)
 
     def test_status_daemon_down_no_crash(self):
         result = self.run_cli("status")

@@ -37,8 +37,8 @@ class TestBOSCli(unittest.TestCase):
 
     def test_status_daemon_down(self):
         result = self.run_cli("status")
-        # self.assertNotEqual(result.returncode, 0) # handled internally without exit 1 currently
-        self.assertIn("Could not connect", result.stdout)
+        # Phase 10B: bos status is now an offline dashboard (no daemon required)
+        self.assertIn("B-OS System Status", result.stdout)
 
     def test_swarm_nodes_daemon_down(self):
         result = self.run_cli("swarm", "nodes")
