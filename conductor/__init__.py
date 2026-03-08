@@ -4,9 +4,19 @@ Exports:
   Committee, CommitteeRole, CommitteeFactory, DecisionAuthority
   PhasePlan, WorkstreamSpec, GateCriteria, PhaseStatus, WorkstreamStatus
   CycleRunner, GateReviewResult, get_cycle_runner
+  ThinkingPath, ThinkingStep, ThinkingPathLibrary, ReasoningMode
+  PhaseHandoffProtocol, GateReviewProtocol, RetrospectiveProtocol,
+  WorkstreamHandshakeProtocol, PrincipleExtractionProtocol
 """
 from __future__ import annotations
 
+from conductor.collaboration_protocol import (
+    GateReviewProtocol,
+    PhaseHandoffProtocol,
+    PrincipleExtractionProtocol,
+    RetrospectiveProtocol,
+    WorkstreamHandshakeProtocol,
+)
 from conductor.committee import (
     Committee,
     CommitteeFactory,
@@ -23,6 +33,12 @@ from conductor.phase_plan import (
     PhaseStatus,
     WorkstreamSpec,
     WorkstreamStatus,
+)
+from conductor.thinking_paths import (
+    ReasoningMode,
+    ThinkingPath,
+    ThinkingPathLibrary,
+    ThinkingStep,
 )
 
 __all__ = [
@@ -44,4 +60,15 @@ __all__ = [
     "CycleRunner",
     "GateReviewResult",
     "get_cycle_runner",
+    # thinking_paths
+    "ReasoningMode",
+    "ThinkingPath",
+    "ThinkingPathLibrary",
+    "ThinkingStep",
+    # collaboration_protocol
+    "GateReviewProtocol",
+    "PhaseHandoffProtocol",
+    "PrincipleExtractionProtocol",
+    "RetrospectiveProtocol",
+    "WorkstreamHandshakeProtocol",
 ]
