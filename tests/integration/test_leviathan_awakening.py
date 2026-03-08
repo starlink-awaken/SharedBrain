@@ -42,6 +42,17 @@ for _p in _DEP_PATHS:
     if _s not in sys.path:
         sys.path.append(_s)
 
+# Guarantee the particle-based CapabilityMatcher is loaded from organs/D-Execution/organs/,
+# not from engine/ which has a different match(required_capability, available_workers) signature.
+# Another test in the full suite may have already cached engine/capability_matcher under this name.
+import importlib.util as _ilu
+
+_cm_path = BOS_ROOT / "organs/D-Execution/organs/capability_matcher.py"
+_cm_spec = _ilu.spec_from_file_location("capability_matcher", _cm_path)
+_cm_mod = _ilu.module_from_spec(_cm_spec)
+sys.modules["capability_matcher"] = _cm_mod
+_cm_spec.loader.exec_module(_cm_mod)  # type: ignore[union-attr]
+
 from capability_matcher import CapabilityMatcher
 from intent_digestor import Digestor
 from intent_particle import MetabolicStage
