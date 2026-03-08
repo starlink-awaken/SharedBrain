@@ -190,8 +190,99 @@ def handle_committee(args) -> None:  # noqa: ANN001
         topic = getattr(args, "topic", "General deliberation")
         domain = getattr(args, "domain", "platform")
         handle_committee_deliberate(domain, topic)
+    elif cmd == "adr":
+        handle_committee_adr(args)
     else:
         print_error(f"Unknown committee subcommand: {cmd}")
+        sys.exit(1)
+
+
+# ---------------------------------------------------------------------------
+# ADR subcommand handlers
+# ---------------------------------------------------------------------------
+
+
+def _get_adr_storage():  # type: ignore[return]
+    """Return a SQLiteADRStorage instance (lazy import)."""
+    from organs.D_Governance.organs.adr_storage import SQLiteADRStorage
+
+    return SQLiteADRStorage()
+
+
+def handle_committee_adr(args) -> None:  # noqa: ANN001
+    """Dispatch 'bos committee adr' sub-subcommands."""
+    adr_cmd = getattr(args, "adr_cmd", None)
+
+    if adr_cmd == "list":
+        _adr_list(status=getattr(args, "status", None))
+    elif adr_cmd == "show":
+        _adr_show(args.id)
+    elif adr_cmd == "create":
+        _adr_create(title=args.title, context=args.context, author=getattr(args, "author", "@Prime"))
+    elif adr_cmd == "decide":
+        _adr_decide(
+            adr_id=args.id,
+            decision=getattr(args, "decision", ""),
+            consequences=getattr(args, "consequences", ""),
+        )
+    else:
+        print("Usage: bos committee adr {list,show,create,decide} [options]")
+        print("Run 'bos committee adr --help' for more information.")
+
+
+def _adr_list(status: str | None = None) -> None:
+    storage = _get_adr_storage()
+    adrs = storage.list(status=status)
+    if not adrs:
+        print_info("No ADRs found.")
+        return
+    label = f" [{status}]" if status else ""
+    console.print(f"\n=== Architecture Decision Records{label} ===\n")
+    for adr in adrs:
+        print(f"  {adr.id}  [{adr.status}]  {adr.title}  (author: {adr.author})")
+    print()
+
+
+def _adr_show(adr_id: str) -> None:
+    storage = _get_adr_storage()
+    adr = storage.get(adr_id)
+    if adr is None:
+        print_error(f"ADR '{adr_id}' not found.")
+        sys.exit(1)
+    print(f"\n{'='*60}")
+    print(f"ID:           {adr.id}")
+    print(f"Title:        {adr.title}")
+    print(f"Status:       {adr.status}")
+    print(f"Author:       {adr.author}")
+    print(f"Created:      {adr.created_at}")
+    print(f"Updated:      {adr.updated_at}")
+    print(f"\nContext:\n  {adr.context or '(none)'}")
+    print(f"\nDecision:\n  {adr.decision or '(pending)'}")
+    print(f"\nConsequences:\n  {adr.consequences or '(pending)'}")
+    print(f"{'='*60}\n")
+
+
+def _adr_create(title: str, context: str, author: str = "@Prime") -> None:
+    storage = _get_adr_storage()
+    adr = storage.create(title=title, context=context, author=author)
+    print_success(f"Created {adr.id}: {adr.title} [DRAFT]")
+
+
+def _adr_decide(adr_id: str, decision: str, consequences: str) -> None:
+    storage = _get_adr_storage()
+    adr = storage.get(adr_id)
+    if adr is None:
+        print_error(f"ADR '{adr_id}' not found.")
+        sys.exit(1)
+    storage.update(adr_id, decision=decision, consequences=consequences)
+    # Advance to REVIEW if still DRAFT, then DECIDED
+    if adr.status == "DRAFT":
+        storage.transition(adr_id, "REVIEW")
+    ok = storage.transition(adr_id, "DECIDED")
+    if ok:
+        print_success(f"{adr_id} → DECIDED")
+    else:
+        print_error(f"Could not transition {adr_id} to DECIDED (current status: {adr.status})")
         sys.exit(1)
 
 
@@ -246,3 +337,35 @@ def register_committee_parser(subparsers) -> None:  # noqa: ANN001
         default="General deliberation",
         help="Topic for this deliberation",
     )
+
+    # adr
+    adr_p = committee_subparsers.add_parser(
+        "adr",
+        help="Manage Architecture Decision Records",
+    )
+    adr_sub = adr_p.add_subparsers(dest="adr_cmd", required=False)
+
+    # bos committee adr list [--status ...]
+    adr_list_p = adr_sub.add_parser("list", help="List all ADRs")
+    adr_list_p.add_argument(
+        "--status",
+        choices=["DRAFT", "REVIEW", "DECIDED", "SUPERSEDED"],
+        default=None,
+        help="Filter by status",
+    )
+
+    # bos committee adr show <id>
+    adr_show_p = adr_sub.add_parser("show", help="Show a specific ADR")
+    adr_show_p.add_argument("id", help="ADR ID (e.g. ADR-A1B2C3D4)")
+
+    # bos committee adr create --title "..." --context "..."
+    adr_create_p = adr_sub.add_parser("create", help="Create a new ADR")
+    adr_create_p.add_argument("--title", required=True, help="Short descriptive title")
+    adr_create_p.add_argument("--context", required=True, help="Problem context / motivation")
+    adr_create_p.add_argument("--author", default="@Prime", help="Author (default: @Prime)")
+
+    # bos committee adr decide <id> --decision "..." --consequences "..."
+    adr_decide_p = adr_sub.add_parser("decide", help="Record decision and advance to DECIDED")
+    adr_decide_p.add_argument("id", help="ADR ID")
+    adr_decide_p.add_argument("--decision", required=True, help="Decision text")
+    adr_decide_p.add_argument("--consequences", default="", help="Consequences / trade-offs")
