@@ -2,8 +2,8 @@
 
 ## Phase 1: 顶层测试沙盒与状态隔离 (Test Isolation Sandbox)
 - [x] Task: 在 `tests/conftest.py` 中创建全局 `autouse=True` 的 Fixture，动态生成并注入虚拟 `BOS_ROOT` 及标准目录结构。 f175243
-- [ ] Task: 实现 `reset_bos_singletons` 机制，强制重置 `SynapseRegistry`、`ExecutionCoordinator` 等核心组件的内存变量。
-- [ ] Task: 修复 `AsyncDBQueue` 的测试生命周期管理，确保每个测试结束时执行 `shutdown()`。
+- [~] Task: 实现 `reset_bos_singletons` 机制，强制重置 `SynapseRegistry`、`ExecutionCoordinator` 等核心组件的内存变量。
+- [x] Task: 修复 `AsyncDBQueue` 的测试生命周期管理，确保每个测试结束时执行 `shutdown()`。 ad3dd09
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: 顶层测试沙盒与状态隔离' (Protocol in workflow.md)
 
 ## Phase 2: 核心功能“最后一公里”实装 (Functional Closure)
