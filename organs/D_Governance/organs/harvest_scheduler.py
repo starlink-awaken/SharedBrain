@@ -1,0 +1,397 @@
+from __future__ import annotations
+
+"""
+---
+Type: Organ
+Layer: L4
+Domain: D-Governance
+Status: ACTIVE
+Updated: 2026-03-08
+Authority: 4
+Keywords: [harvest, scheduler, knowledge, freshness, sqlite, governance]
+---
+"""
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# HarvestScheduler ≡ Organ
+# 内涵 ≝ {source_type, source_id, content_hash, freshness_score, tags, summary}
+# 外延 ≝ {h | h ∈ D-Governance ∧ knowledge_item(h)}
+# 功能 ⊢ {HarvestADRs, HarvestRetrospectives, GetFresh, GetStale, UpdateScores, Search}
+# =============================================================================
+
+import hashlib
+import json
+import logging
+import sqlite3
+import threading
+import uuid
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+
+_log = logging.getLogger(__name__)
+
+
+# ---------------------------------------------------------------------------
+# HarvestEntry dataclass
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class HarvestEntry:
+    """Represents a harvested knowledge item from a B-OS organ."""
+
+    id: str
+    source_type: str      # "adr", "retrospective", "committee_decision", "metric"
+    source_id: str        # ID of the original source record
+    content_hash: str     # SHA-256 of content for deduplication
+    extracted_at: str     # ISO-8601 UTC
+    freshness_score: float  # 0.0-1.0, decays over time
+    tags: list[str]
+    summary: str
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "source_type": self.source_type,
+            "source_id": self.source_id,
+            "content_hash": self.content_hash,
+            "extracted_at": self.extracted_at,
+            "freshness_score": self.freshness_score,
+            "tags": self.tags,
+            "summary": self.summary,
+        }
+
+
+# ---------------------------------------------------------------------------
+# KnowledgeFreshness
+# ---------------------------------------------------------------------------
+
+
+class KnowledgeFreshness:
+    """Computes freshness score for knowledge items.
+
+    Score = base_score * decay_factor ^ days_since_creation
+    decay_factor = 0.95 by default (5% decay per day)
+    Result is clamped to [0.0, 1.0].
+    """
+
+    def compute(
+        self,
+        created_at: str,
+        base_score: float = 1.0,
+        decay_factor: float = 0.95,
+    ) -> float:
+        """Compute freshness for an item created at *created_at* (ISO-8601).
+
+        Parameters
+        ----------
+        created_at:   ISO-8601 timestamp of when the knowledge was created
+        base_score:   starting score before decay (default 1.0)
+        decay_factor: per-day decay multiplier (default 0.95)
+
+        Returns
+        -------
+        float in [0.0, 1.0]
+        """
+        try:
+            created_dt = datetime.fromisoformat(created_at)
+            # Ensure timezone-aware comparison
+            if created_dt.tzinfo is None:
+                created_dt = created_dt.replace(tzinfo=timezone.utc)
+            now = datetime.now(timezone.utc)
+            days = max(0.0, (now - created_dt).total_seconds() / 86400.0)
+            score = base_score * (decay_factor ** days)
+            return float(min(1.0, max(0.0, score)))
+        except (ValueError, OSError) as exc:
+            _log.warning("[KnowledgeFreshness] could not parse timestamp '%s': %s", created_at, exc)
+            return 0.0
+
+
+# ---------------------------------------------------------------------------
+# HarvestScheduler
+# ---------------------------------------------------------------------------
+
+
+class HarvestScheduler:
+    """Harvests and indexes knowledge from B-OS organs.
+
+    Polls ADR storage, retrospective entries, and committee decisions.
+    Deduplicates via content hash (SHA-256).
+
+    SQLite at ``data/db/organs/governance/harvest.db``.
+    Thread-safe; per-instance Lock.
+    """
+
+    _DEFAULT_DB: str = "data/db/organs/governance/harvest.db"
+    _DEFAULT_ADR_DB: str = "data/db/governance/adrs.db"
+    _DEFAULT_RETRO_DB: str = "data/db/organs/governance/retrospective.db"
+    _lock: threading.Lock
+
+    def __init__(self, db_path: str | None = None) -> None:
+        import os
+
+        root = os.environ.get("BOS_ROOT", ".")
+        resolved = db_path or self._DEFAULT_DB
+        self._db_path = str(Path(root) / resolved)
+        Path(self._db_path).parent.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.Lock()
+        self._freshness = KnowledgeFreshness()
+        self._init_db()
+        _log.debug("[HarvestScheduler] db=%s", self._db_path)
+
+    # ------------------------------------------------------------------
+    # Internal helpers
+    # ------------------------------------------------------------------
+
+    def _connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self._db_path, check_same_thread=False)
+        conn.row_factory = sqlite3.Row
+        return conn
+
+    def _init_db(self) -> None:
+        with self._lock, self._connect() as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS harvest_entries (
+                    id              TEXT PRIMARY KEY,
+                    source_type     TEXT NOT NULL,
+                    source_id       TEXT NOT NULL,
+                    content_hash    TEXT NOT NULL UNIQUE,
+                    extracted_at    TEXT NOT NULL,
+                    freshness_score REAL NOT NULL DEFAULT 1.0,
+                    tags            TEXT NOT NULL DEFAULT '[]',
+                    summary         TEXT NOT NULL DEFAULT ''
+                )
+                """
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_harvest_source_type  ON harvest_entries(source_type)"
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_harvest_freshness    ON harvest_entries(freshness_score)"
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_harvest_extracted_at ON harvest_entries(extracted_at)"
+            )
+            conn.commit()
+
+    @staticmethod
+    def _now() -> str:
+        return datetime.now(timezone.utc).isoformat()
+
+    @staticmethod
+    def _hash(content: str) -> str:
+        return hashlib.sha256(content.encode()).hexdigest()
+
+    def _row_to_entry(self, row: sqlite3.Row) -> HarvestEntry:
+        return HarvestEntry(
+            id=row["id"],
+            source_type=row["source_type"],
+            source_id=row["source_id"],
+            content_hash=row["content_hash"],
+            extracted_at=row["extracted_at"],
+            freshness_score=row["freshness_score"],
+            tags=json.loads(row["tags"]),
+            summary=row["summary"],
+        )
+
+    def _upsert_entry(
+        self,
+        source_type: str,
+        source_id: str,
+        content: str,
+        tags: list[str],
+        summary: str,
+    ) -> HarvestEntry | None:
+        """Insert entry if not already present (dedup by content_hash).
+
+        Returns the new HarvestEntry, or None if it was already known.
+        """
+        content_hash = self._hash(content)
+        now = self._now()
+        initial_score = self._freshness.compute(now)
+
+        entry = HarvestEntry(
+            id=str(uuid.uuid4()),
+            source_type=source_type,
+            source_id=source_id,
+            content_hash=content_hash,
+            extracted_at=now,
+            freshness_score=initial_score,
+            tags=tags,
+            summary=summary,
+        )
+        with self._lock, self._connect() as conn:
+            try:
+                conn.execute(
+                    """
+                    INSERT INTO harvest_entries
+                        (id, source_type, source_id, content_hash, extracted_at, freshness_score, tags, summary)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        entry.id,
+                        entry.source_type,
+                        entry.source_id,
+                        entry.content_hash,
+                        entry.extracted_at,
+                        entry.freshness_score,
+                        json.dumps(entry.tags),
+                        entry.summary,
+                    ),
+                )
+                conn.commit()
+                return entry
+            except sqlite3.IntegrityError:
+                # Duplicate content_hash — already indexed
+                return None
+
+    # ------------------------------------------------------------------
+    # Harvest methods
+    # ------------------------------------------------------------------
+
+    def harvest_adrs(self, limit: int = 50) -> list[HarvestEntry]:
+        """Harvest ADR records from SQLiteADRStorage and index new ones.
+
+        Returns the list of *newly* ingested entries (skips duplicates).
+        """
+
+        new_entries: list[HarvestEntry] = []
+        try:
+            from organs.D_Governance.organs.adr_storage import SQLiteADRStorage as _SQLiteADRStorage
+
+            storage = _SQLiteADRStorage()
+            adrs = storage.list()[:limit]
+        except Exception as exc:  # noqa: BLE001
+            _log.warning("[HarvestScheduler] ADR storage unavailable: %s", exc)
+            return new_entries
+
+        for adr in adrs:
+            content = f"{adr.title}|{adr.context}|{adr.decision}|{adr.consequences}"
+            tags = ["adr", adr.status.lower(), adr.author]
+            summary = f"[ADR] {adr.title} ({adr.status})"
+            entry = self._upsert_entry("adr", adr.id, content, tags, summary)
+            if entry is not None:
+                new_entries.append(entry)
+
+        _log.debug("[HarvestScheduler] harvest_adrs: %d new entries", len(new_entries))
+        return new_entries
+
+    def harvest_retrospectives(self, limit: int = 50) -> list[HarvestEntry]:
+        """Harvest retrospective entries from the retrospective SQLite DB.
+
+        Falls back gracefully if the DB or table does not exist yet.
+        Returns newly ingested entries.
+        """
+        import os
+
+        new_entries: list[HarvestEntry] = []
+        root = os.environ.get("BOS_ROOT", ".")
+        retro_db = str(Path(root) / self._DEFAULT_RETRO_DB)
+
+        if not Path(retro_db).exists():
+            _log.debug("[HarvestScheduler] retrospective DB not found at %s", retro_db)
+            return new_entries
+
+        try:
+            conn = sqlite3.connect(retro_db, check_same_thread=False)
+            conn.row_factory = sqlite3.Row
+            rows = conn.execute(
+                "SELECT * FROM retrospectives ORDER BY created_at DESC LIMIT ?", (limit,)
+            ).fetchall()
+            conn.close()
+        except Exception as exc:  # noqa: BLE001
+            _log.warning("[HarvestScheduler] retrospective DB error: %s", exc)
+            return new_entries
+
+        for row in rows:
+            source_id = str(row["id"]) if "id" in row.keys() else str(uuid.uuid4())
+            content = " ".join(
+                str(row[k]) for k in row.keys() if k not in ("id", "created_at", "updated_at")
+            )
+            tags = ["retrospective"]
+            summary = f"[Retro] {str(row[0])[:80]}"
+            entry = self._upsert_entry("retrospective", source_id, content, tags, summary)
+            if entry is not None:
+                new_entries.append(entry)
+
+        return new_entries
+
+    # ------------------------------------------------------------------
+    # Query methods
+    # ------------------------------------------------------------------
+
+    def get_fresh_knowledge(
+        self, min_score: float = 0.5, limit: int = 20
+    ) -> list[HarvestEntry]:
+        """Return entries with freshness_score >= *min_score*, newest first."""
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM harvest_entries
+                WHERE freshness_score >= ?
+                ORDER BY freshness_score DESC, extracted_at DESC
+                LIMIT ?
+                """,
+                (min_score, limit),
+            ).fetchall()
+        return [self._row_to_entry(r) for r in rows]
+
+    def get_stale_knowledge(self, max_score: float = 0.3) -> list[HarvestEntry]:
+        """Return entries with freshness_score <= *max_score*, stalest first."""
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM harvest_entries
+                WHERE freshness_score <= ?
+                ORDER BY freshness_score ASC
+                """,
+                (max_score,),
+            ).fetchall()
+        return [self._row_to_entry(r) for r in rows]
+
+    def update_freshness_scores(self) -> int:
+        """Recompute freshness for all entries based on their extracted_at timestamp.
+
+        Returns the number of updated rows.
+        """
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT id, extracted_at FROM harvest_entries"
+            ).fetchall()
+
+        updated = 0
+        for row in rows:
+            new_score = self._freshness.compute(row["extracted_at"])
+            with self._lock, self._connect() as conn:
+                conn.execute(
+                    "UPDATE harvest_entries SET freshness_score = ? WHERE id = ?",
+                    (new_score, row["id"]),
+                )
+                conn.commit()
+            updated += 1
+
+        _log.debug("[HarvestScheduler] updated %d freshness scores", updated)
+        return updated
+
+    def search(self, query: str) -> list[HarvestEntry]:
+        """Full-text search across summary and tags (LIKE fallback).
+
+        Returns matching entries ordered by freshness descending.
+        """
+        like = f"%{query}%"
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM harvest_entries
+                WHERE summary LIKE ?
+                   OR tags    LIKE ?
+                   OR source_type LIKE ?
+                ORDER BY freshness_score DESC
+                """,
+                (like, like, like),
+            ).fetchall()
+        return [self._row_to_entry(r) for r in rows]
