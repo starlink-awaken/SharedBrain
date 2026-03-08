@@ -243,7 +243,7 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 7. **贡献者工具包** — `docs/30-development/plugin-development.md` + 插件模板 `cookiecutter`
 8. **Agent 角色描述文件格式规范（M5.X）** — Markdown 格式，含专长/交付物/成功指标/个性；规范路径：`nucleus/Z-Core/L2-Law/agent-role-spec.md`
 9. **角色库发现机制（M5.X）** — `~/.sharedbrain/roles/` 目录扫描，运行时动态加载角色定义，支持热插拔；参考 agency-agents agent-as-file 模式
-10. **三个官方内置角色（M5.X）** — 工程师 / 产品经理 / 研究员，随发行包内置于 `roles/` 目录
+10. **三个官方内置角色（M5.X）** — 工程师 / 产品经理 / 研究员，随发行包内置于 `config/roles/` 目录
 
 **依赖关系**: 依赖 M1（稳定部署）、M3（插件监控）、M2（LLM 增强 Worker）
 

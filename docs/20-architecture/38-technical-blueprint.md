@@ -1116,7 +1116,9 @@ SharedBrain/
 │   ├── 20-architecture/        # 本文档所在目录
 │   ├── 50-reference/           # 简化架构指南
 │   └── 90-internal/governance/ # ADRs, RFCs
-├── roles/                      # 角色定义 YAML 文件
+├── config/                     # 配置文件 + 角色定义 + 插件示例
+│   ├── roles/                  # 角色定义 YAML 文件（原 roles/ 根目录，P9 迁入）
+│   └── plugins/                # 插件示例（原 plugins/ 根目录，P9 迁入）
 ├── data/                       # 运行时数据 (bos_mcp/, holo_memory/, ...)
 ├── SOUL.md                     # 宪法文件（不可修改）
 ├── version.json                # v5.4.1 Beta

@@ -141,7 +141,7 @@ SharedBrain B-OS 是一个自持续数字生命操作系统，旨在解决 AI �
 - RolePlugin：第三方角色包（M5 插件生态扩展点）
 
 **US-26** (角色激活)：作为用户，我希望能够通过 `./bos possess --role engineer` 激活预定义的"工程师"角色，使 B-OS 以工程师的专业视角、交付标准和交互风格协助我完成编码任务。
-- **AC1**：RoleRegistry 能加载 `roles/engineer.md` 定义，并解析为合法的 RoleDefinition 对象
+- **AC1**：RoleRegistry 能加载 `config/roles/engineer.md` 定义，并解析为合法的 RoleDefinition 对象
 - **AC2**：HoloMemory 在 `MEMORY_INJECTED` 事件中包含 `role_slice`，其内容来自角色的 `mission` 和 `expertise` 字段
 - **AC3**：角色激活时 DomainBus 发布 `ROLE_ACTIVATED` 事件，事件 payload 含 `role_id`、`role_name`、`activated_at`
 
@@ -242,10 +242,10 @@ SharedBrain B-OS 是一个自持续数字生命操作系统，旨在解决 AI �
 
 #### 3.1.1 Soul YAML 格式规范
 
-每个角色定义为一个 YAML 文件（路径：`roles/{role-name}/soul.yaml`），包含以下必填字段：
+每个角色定义为一个 YAML 文件（路径：`config/roles/{role-name}/soul.yaml`），包含以下必填字段：
 
 ```yaml
-# roles/Architect/soul.yaml
+# config/roles/Architect/soul.yaml
 id: "@Architect"
 version: "1.0.0"
 description: "系统架构决策角色，专注于技术架构设计与评审"
@@ -738,7 +738,7 @@ class PermissionGuard:
 ### 6.3 外部约束
 
 - **LLM API 依赖**：当 LLM API 不可用时，SIMPLE 任务应能以降级模式执行（heuristic-only）；COMPLEX 任务在 API 不可用时应优雅失败并给出明确错误提示
-- **文件系统**：守护进程需要对 `data/` 目录的读写权限；Soul YAML 在 `roles/` 目录
+- **文件系统**：守护进程需要对 `data/` 目录的读写权限；Soul YAML 在 `config/roles/` 目录
 - **端口占用**：MCP Server（7420）和 Web Dashboard（7421，计划中）须在本地可用
 
 ### 6.4 角色文件格式约束

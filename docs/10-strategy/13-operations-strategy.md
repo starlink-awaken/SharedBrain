@@ -690,7 +690,7 @@ Layer 1 — 实时保护（WAL 模式）
 Layer 2 — 定时快照（每日）
     执行路径: bin/ops/backup.sh (待创建)
     时间: 每日 03:00 本地时间（低峰期）
-    内容: 所有 SQLite DB 文件 + roles/ + config/templates/
+    内容: 所有 SQLite DB 文件 + config/roles/ + config/templates/
     存储: 本地 /opt/sharedbrain/backups/YYYY-MM-DD/
     保留: 30 天本地快照
 
@@ -806,7 +806,7 @@ for DB_VAR in BOS_MEMORY_DB BOS_ECONOMY_DB BOS_COGNITIVE_DB BOS_AUDIT_DB BOS_TAS
 done
 
 # Step 5: Git 快照（角色定义 + 配置模板）
-git -C "${BOS_ROOT}" add data/ roles/ config/ 2>/dev/null || true
+git -C "${BOS_ROOT}" add data/ config/roles/ config/ 2>/dev/null || true
 git -C "${BOS_ROOT}" diff --cached --stat
 git -C "${BOS_ROOT}" commit \
   -m "chore: daily backup ${BACKUP_DATE}" \
@@ -1384,7 +1384,7 @@ organs/D-Execution/                  — 蜂群执行器
 bos_daemon/main.py                   — Daemon 入口
 bin/bos                              — CLI 主入口
 config/templates/.env.template       — 环境变量模板
-roles/                               — 角色定义目录
+config/roles/                        — 角色定义目录（原 roles/ 根目录，P9 迁入）
 tests/integration/                   — 集成测试
 ```
 

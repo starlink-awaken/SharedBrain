@@ -38,7 +38,7 @@ Keywords: [microkernel, syscall, cognitive-bus, task-orchestrator, routing, disp
 | `infrastructure/` | 底层基础设施支撑 | 修改底层 I/O、连接池、基础设施组件 |
 | `utilities/` | 通用工具函数 | 添加内核级工具函数 |
 | `data/` | 运行时内核数据（临时状态、缓冲区）| 调试内核数据状态 |
-| `organs/` | Z-Microkernel 内部器官（极少修改）| 查看内核内部辅助器官 |
+| `organs/` | Z-Microkernel 内部器官，含 `microkernel/` 子包（存储 ABC `IStorageProvider`、LLM provider ABC，P9 迁入自 `nucleus/interfaces/microkernel/`）| 查看/修改内核级存储或 LLM 抽象接口 |
 
 ---
 

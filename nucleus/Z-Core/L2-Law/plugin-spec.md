@@ -102,8 +102,8 @@ All fields except `author`, `capabilities`, and `requires_network` are **require
     └── ...               # additional modules
 ```
 
-Alternatively, plugins can reside in `plugins/` at the project root for local
-development.
+Alternatively, plugins can reside in `config/plugins/` at the project root for local
+development (previously `plugins/` at project root; moved to `config/plugins/` in P9 reorganization).
 
 ---
 

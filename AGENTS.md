@@ -18,9 +18,12 @@ Keywords: [routing, navigation, setup, test, lint, git, ports, symlinks, entry-p
 |------|-------|
 | Core routing / law rules | `nucleus/` |
 | Business logic / add Worker | `organs/` |
+| **Governance / committee / workflow** | **`organs/D-Governance/`** ← P9 新增 |
 | API routes / daemon lifecycle | `bos_daemon/` |
 | CLI commands / dev tools | `bin/` |
 | Write / run tests | `tests/` |
+| **Role definitions** | **`config/roles/`** ← P9 迁入（原 `roles/`） |
+| **Plugin implementations** | **`config/plugins/`** ← P9 迁入（原 `plugins/`） |
 | Architecture deep-dive | `docs/20-architecture/` |
 | System constitution | `SOUL.md` |
 
@@ -86,6 +89,12 @@ Direct cross-domain import is forbidden.
 **P-5-02** Plugin sandbox: memory_limit_mb is annotation-only (TD-010); do not assume enforcement.
 
 **P-5-03** `data/db/core/` is auto-created on first FederationLedger init (TD-011 resolved).
+
+**P-9-01** Governance/workflow code → `organs.D_Governance.organs.*` (not `nucleus.governance.*` or `nucleus.workflow.*`; those dirs removed in P9).
+
+**P-9-02** Built-in roles → `config/roles/<role>.md`; built-in plugins → `config/plugins/examples/`; old root `roles/` and `plugins/` dirs deleted in P9.
+
+**P-9-03** No new root-level code modules. New functionality goes into `nucleus/` (kernel tier) or `organs/D-*/` (domain tier). `conductor/` is documentation-only (pure Markdown).
 
 ## 📚 Canonical docs
 

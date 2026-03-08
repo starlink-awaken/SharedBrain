@@ -3,10 +3,10 @@ Type: DomainNavigator
 Layer: L1
 Domain: organs
 Status: ACTIVE
-Updated: 2026-03-07
+Updated: 2026-03-08
 Authority: 2
 Compiled-From: []
-Keywords: [organs, D-domain, execution, memory, logos, gateway, immunity, genesis, economy, excretion]
+Keywords: [organs, D-domain, execution, memory, logos, gateway, immunity, genesis, economy, excretion, governance]
 ---
 
 # 🫀 Organs — B-OS 功能器官层
@@ -21,7 +21,8 @@ Keywords: [organs, D-domain, execution, memory, logos, gateway, immunity, genesi
 - EU 账本/Nectar 奖励 → `D-Economy/`
 - 系统自举/原型萃取 → `D-Genesis/`
 - 历史归档/垃圾回收 → `D-Excretion/`
-- ⚠️ import 时用 `D_Execution`（下划线）
+- **委员会/策略/工作流（元治理）→ `D-Governance/`** ← P9 新增
+- ⚠️ import 时用 `D_Execution`、`D_Governance`（下划线）
 
 ## 🗺️ 位置与职责
 
@@ -41,6 +42,7 @@ Keywords: [organs, D-domain, execution, memory, logos, gateway, immunity, genesi
 | `D-Genesis/` | 系统启动、初始化流程 | 修改启动序列、初始化逻辑 |
 | `D-Economy/` | 资源管理、代谢调度 | 修改资源预算、能量分配、代谢锁 |
 | `D-Excretion/` | 日志、清理、输出管理 | 修改日志管道、输出清洗、清理任务 |
+| `D-Governance/` | 元治理能力域：委员会、执行策略、思考路径、协作协议、工作流 | 修改开发周期治理、委员会决策、阶段计划、协作机制 |
 | `D-Test/` | 测试专用域 | 查看测试工具、测试夹具 |
 | `cognitive_bus.py` | 跨域认知消息总线 | 修改域间消息路由 |
 | `cognitive_gateway.py` | 认知网关协调器 | 修改域间协调逻辑 |
@@ -61,6 +63,7 @@ Keywords: [organs, D-domain, execution, memory, logos, gateway, immunity, genesi
 | `D_Genesis` | → `D-Genesis/` |
 | `D_Economy` | → `D-Economy/` |
 | `D_Excretion` | → `D-Excretion/` |
+| `D_Governance` | → `D-Governance/` ← P9 新增 |
 
 ## ✍️ 操作规范
 

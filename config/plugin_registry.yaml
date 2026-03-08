@@ -8,7 +8,7 @@ plugins:
     description: "Web search capability via DuckDuckGo-style API"
     version: "1.0.0"
     author: "SharedBrain Team"
-    source: "plugins/examples/web_search"
+    source: "config/plugins/examples/web_search"
     capabilities: ["web_search"]
     requires_network: true
     eu_cost_per_call: 0.5
@@ -21,7 +21,7 @@ plugins:
     version: "0.1.0"
     description: "Read and search local files safely"
     author: "B-OS Core Team"
-    source: "plugins/examples/file_reader"
+    source: "config/plugins/examples/file_reader"
     capabilities: ["read_file", "search_files"]
     requires_network: false
     eu_cost_per_call: 0.5
@@ -34,7 +34,7 @@ plugins:
     description: "Mathematical calculations and unit conversions"
     version: "1.0.0"
     author: "SharedBrain Team"
-    source: "plugins/examples/calculator"
+    source: "config/plugins/examples/calculator"
     capabilities: ["math", "calculate"]
     requires_network: false
     eu_cost_per_call: 0.05

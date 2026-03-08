@@ -3,7 +3,7 @@ Type: DomainNavigator
 Layer: L1
 Domain: nucleus
 Status: ACTIVE
-Updated: 2026-03-07
+Updated: 2026-03-08
 Authority: 1
 Compiled-From: []
 Keywords: [nucleus, Z-Core, Z-Spore, Z-Microkernel, import-order, LAYER_AUTHORITY, symlinks]
@@ -33,7 +33,6 @@ Keywords: [nucleus, Z-Core, Z-Spore, Z-Microkernel, import-order, LAYER_AUTHORIT
 | `Z-Core/` | 绝对法律层：L0 公理、L1 意图、L2 宪法规则 | 查阅系统规则、提交 RFC 修改治理文档（⚠️ 需 @Prime 审批） |
 | `Z-Spore/` | 生命起源种子：DNA、原型库、引导程序、基因引擎 | 添加 Archetype、修改 bootstrap 序列、演化 DNA 规则 |
 | `interfaces/` | 跨层接口定义：BOS-URI schema、角色定义、异常、存储、Synapse 协议 | 修改公共接口规范、添加新的跨域协议类型 |
-| `organs/` | nucleus 级别的内部 organ（极少使用）| 查看 nucleus 内部辅助器官 |
 | `ASYNC_POLICY.md` | 异步编程规范（协程、锁、事件循环策略）| 编写异步代码前必读 |
 
 ### 符号链接（Python-importable 别名）
@@ -61,7 +60,9 @@ Z-Spore (Authority=2, SACRED)
     ↓ 实现启动与原型
 Z-Microkernel (Authority=3, KERNEL)
     ↓ 运行时路由与调度
-organs/D-* (Authority=4, DOMAIN)
+interfaces/ (Authority=3.5, SHARED CONTRACTS)
+    ↓ 全层公共协议/ABCs
+organs/D-* (Authority=5, DOMAIN)
 ```
 
 ### 导入方向规则（硬约束）

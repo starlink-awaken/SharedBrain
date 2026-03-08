@@ -66,7 +66,7 @@ eu_budget: 100.0
 
 ## Location
 
-- **Built-in roles**: `roles/<role-id>.md` (relative to project root)
+- **Built-in roles**: `config/roles/<role-id>.md` (relative to project root; previously `roles/<role-id>.md`, moved in P9 reorganization)
 - **User roles**: `~/.sharedbrain/roles/<role-id>.md`
 
 User roles **override** built-in roles sharing the same `role_id`.
@@ -96,7 +96,7 @@ Common capability identifiers (not exhaustive):
 
 ## Loading Rules
 
-1. The `RoleRegistry` scans `roles/` (built-ins) first.
+1. The `RoleRegistry` scans `config/roles/` (built-ins) first.
 2. Then scans `~/.sharedbrain/roles/` (user overrides).
 3. Files that fail YAML parsing are silently skipped.
 4. The registry is a process-level singleton; call `reload()` for hot-reload.
