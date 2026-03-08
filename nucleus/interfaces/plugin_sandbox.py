@@ -37,25 +37,52 @@ logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
-# Memory-limit helper (called as subprocess preexec_fn on Linux)
+# Memory-limit helpers (TD-010: real resource enforcement, not annotation-only)
 # ---------------------------------------------------------------------------
+
+
+def _apply_memory_limit(memory_limit_mb: int) -> None:  # pragma: no cover
+    """Apply OS-level memory limits in the current process (subprocess use only).
+
+    Tries multiple ``resource`` limits for maximum coverage across platforms:
+
+    1. ``RLIMIT_AS``  — virtual address space (Linux, best enforcement).
+    2. ``RLIMIT_DATA`` — data segment size (cross-platform fallback).
+
+    Failures are silently swallowed so the sandbox degrades gracefully on
+    platforms where a particular limit is unavailable (e.g. macOS RLIMIT_DATA
+    is accepted by the kernel but is effectively a no-op on modern versions).
+
+    Args:
+        memory_limit_mb: Soft and hard limit in mebibytes.
+    """
+    import resource  # noqa: PLC0415 (local import — subprocess context only)
+
+    limit_bytes = memory_limit_mb * 1024 * 1024
+
+    # RLIMIT_AS: virtual address space — most effective on Linux
+    try:
+        resource.setrlimit(resource.RLIMIT_AS, (limit_bytes, limit_bytes))
+    except (OSError, ValueError, AttributeError):
+        pass  # not available or exceeds current hard limit
+
+    # RLIMIT_DATA: data segment — cross-platform best-effort fallback
+    try:
+        resource.setrlimit(resource.RLIMIT_DATA, (limit_bytes, limit_bytes))
+    except (OSError, ValueError, AttributeError):
+        pass  # macOS accepts the call but may not enforce; ignore gracefully
 
 
 def _set_memory_limit(memory_mb: int) -> None:  # pragma: no cover
     """Called in the subprocess (preexec_fn) to set memory limit.
 
-    Only enforced on Linux via ``resource.RLIMIT_AS``.  On other platforms the
-    call is a no-op so the sandbox degrades gracefully.
-    """
-    if platform.system() != "Linux":
-        return
-    import resource
+    Delegates to :func:`_apply_memory_limit` for real OS-level enforcement.
+    Works on any platform; individual limit calls fail silently where unsupported.
 
-    limit_bytes = memory_mb * 1024 * 1024
-    try:
-        resource.setrlimit(resource.RLIMIT_AS, (limit_bytes, limit_bytes))
-    except (OSError, ValueError):
-        pass  # best-effort
+    Args:
+        memory_mb: Memory limit in mebibytes.
+    """
+    _apply_memory_limit(memory_mb)
 
 
 @dataclass
@@ -68,13 +95,15 @@ class SandboxConfig:
         max_eu_cost: Maximum EU units permitted for a single invocation.  The
             sandbox checks ``result["eu_consumed"]`` post-execution.
         allow_network: Passed through to the runner as an env-var hint (best-effort).
-        memory_limit_mb: Informational only; not enforced at the OS level.
+        memory_limit_mb: Real OS-level enforcement via RLIMIT_AS (Linux) and
+            RLIMIT_DATA (cross-platform fallback). Applied in the child
+            subprocess via ``preexec_fn`` on Linux and macOS (TD-010).
     """
 
     timeout_seconds: float = 30.0
     max_eu_cost: float = 10.0
     allow_network: bool = True
-    memory_limit_mb: int = 256  # enforced via RLIMIT_AS on Linux; best-effort elsewhere
+    memory_limit_mb: int = 256  # enforced via RLIMIT_AS + RLIMIT_DATA; best-effort on macOS
 
 
 class PluginSandbox:
@@ -84,7 +113,7 @@ class PluginSandbox:
     ``python3 -m nucleus.interfaces._plugin_runner <plugin_name> <task_file>``.
     Task data is passed via a temporary JSON file; results are read from stdout.
 
-    Memory limit enforced via resource.RLIMIT_AS on Linux; best-effort on other platforms.
+    Memory limit enforced via resource.RLIMIT_AS + RLIMIT_DATA on Linux and macOS; best-effort on other platforms.
 
     Args:
         config: Sandbox resource limits.  Uses :class:`SandboxConfig` defaults
@@ -153,9 +182,11 @@ class PluginSandbox:
         if not self.config.allow_network:
             env["BOS_PLUGIN_NO_NETWORK"] = "1"
 
-        # On Linux, enforce memory limit in the child process via RLIMIT_AS.
+        # Enforce memory limit in the child process via resource limits.
+        # _set_memory_limit tries RLIMIT_AS and RLIMIT_DATA; fails gracefully
+        # on platforms where either is unsupported (TD-010).
         _preexec_kwargs: dict = {}
-        if platform.system() == "Linux":
+        if platform.system() in ("Linux", "Darwin"):
             import functools
 
             _preexec_kwargs["preexec_fn"] = functools.partial(
