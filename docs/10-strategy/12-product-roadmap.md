@@ -641,12 +641,15 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 
 | 版本 | 里程碑 | Epoch | 预计时间 |
 |------|--------|-------|---------|
-| v5.4.1 | 当前（Foundation Phase (Phase 1-5 完成)）| Beta | 2026-03-07 ✅ |
-| v5.5.0 | M1 + M2 | Beta | 2026-06-30 |
-| v5.6.0 | M3 | Beta | 2026-07-31 |
-| v6.0.0 | M4 + M5 | **Gamma** | 2026-09-30 |
-| v7.0.0 | M6 + M7 | Gamma | 2026-12-31 |
-| v8.0.0 | M8 | **Production** | 2027-Q2 |
+| v5.4.1 | Phase 1-9 完成（Foundation + Consolidation）| Beta | 2026-03-08 ✅ |
+| v5.5.0 | Phase 10A（安全基线 + 可观测性 + 治理持久化）| Beta | 2026-04-30 |
+| v5.6.0 | Phase 10B（Possession 2.0 + 感知决策桥 + 项目闭环）| Beta | 2026-06-30 |
+| v6.0.0 | Phase 10C + M1 分布式基础 | **Gamma** | 2026-09-30 |
+| v7.0.0 | M2 + M3 企业级功能 | Gamma | 2026-12-31 |
+| v8.0.0 | M4 自主演化 | **Production** | 2027-Q2 |
+
+> **Phase 10 里程碑明细**（见 `docs/exec-plans/Phase-10-Consolidation.md`）：
+> M10-1 安全基线 · M10-2 可观测性 · M10-3 治理持久化 · M10-4 Possession 2.0 · M10-5 感知决策管道 · M10-6 项目管理闭环 · M10-7 演化引擎 · M10-8 成熟度 ≥75
 
 ### C. 关键技术债务清单
 

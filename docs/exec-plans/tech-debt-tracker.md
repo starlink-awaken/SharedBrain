@@ -89,4 +89,19 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 
 ---
 
-*本文档由 @Prime 维护，每阶段复盘时更新。Phase 4 WS-Q 更新：TD-012/013 标记 IN_PROGRESS，TD-008/009/011 归档为 RESOLVED。*
+---
+
+## Phase 10 偿还计划（2026-03-08 产品委员会决议）
+
+| TD | 描述 | Phase 10 优先级 | 目标阶段 | 解决方案 |
+|----|------|---------------|---------|---------|
+| TD-014 | Calculator `eval()` 安全漏洞 | **P0** | Phase 10A 第一周 | `ast.literal_eval` + 白名单运算符解析器 |
+| TD-015 | SLO `record()` 无调用点 | P1 | Phase 10A | WS-OBS：uri_router.py AOP 注入 + slo_pipeline.py |
+| TD-012 | integration/domains/ 30+失败 | P1 | Phase 10A | WS-INT：修复 async API 不匹配 |
+| TD-013 | MCP /synapse/hello E2E 缺失 | P1 | Phase 10A | WS-INT：补充 integration 测试 |
+| TD-010 | PluginSandbox 内存限制未实现 | P2 | Phase 10B | `resource.setrlimit` 实现 |
+| TD-003 | 集成测试不足（~15个）| P1 | Phase 10A-B | 目标 ≥50（10A） / ≥100（10C） |
+| TD-004 | 错误消息非结构化 | P1 | Phase 10B | 强制 `nucleus/interfaces/structured_errors.py` |
+| TD-002 | 类型注解不完整 | P2 | Phase 10B-C | 新增代码 100% 注解；存量逐步修复 |
+
+*本文档由 @Prime 维护，每阶段复盘时更新。Phase 10 偿还计划：2026-03-08 产品委员会确认。*

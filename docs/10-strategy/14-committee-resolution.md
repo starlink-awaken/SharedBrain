@@ -424,3 +424,52 @@ CR-008（Agent 可读性）
 *本文档版本 1.1.0。变更须经委员会三方审议，@Prime 最终裁决。*  
 *文档路径：`docs/10-strategy/14-committee-resolution.md`*  
 *归属层：`nucleus/Z-Core/L1-Intent/`*
+
+---
+
+## Phase 10 委员会决议（2026-03-08）
+
+### 召集背景
+
+**召集日期**：2026-03-08  
+**召集依据**：Phase 9 架构整合完成（5258 tests passing），系统进入新发展阶段  
+**会议性质**：B-OS Epoch Beta 阶段深度审查暨 Phase 10 方向确认会议  
+**系统成熟度**：62.2 / 100（12 维度加权平均）
+
+### 核心判断
+
+产品委员会一致认定：
+
+> **B-OS 当前处于"功能完整但流程不闭合"的关键节点。** 系统拥有优秀的基础设施（DomainBus、ThinkingPathLibrary、SynapseRegistry、CycleRunner 等），但这些组件各自孤立工作。Phase 10 的唯一核心任务是"接线"——建立端对端协调层，将组件连接成完整业务流程。
+
+### Phase 10 委员会决议（CR-P10 系列）
+
+| ID | 决议 | 权重 | 投票 |
+|----|------|------|------|
+| CR-P10-01 | Phase 10 定位为"集成阶段"（Consolidation），禁止新增大型基础设施或新域 | 战略 | 全票 |
+| CR-P10-02 | TD-014（Calculator eval() 安全漏洞）定级 P0，Phase 10A 第一周必须修复 | 安全 | 全票 |
+| CR-P10-03 | 每个新 PR 必须包含 ≥1 个集成测试，集成测试数量目标：≥50 | 质量 | 全票 |
+| CR-P10-04 | ArchitectureValidator 接入 CI 作为 Phase 10A 硬性门禁 | 治理 | 全票 |
+| CR-P10-05 | ADR 持久化（SQLiteADRStorage）是治理基础，Phase 10A 必须完成 | 治理 | 全票 |
+| CR-P10-06 | Possession 2.0（完整生命周期协调）是 Phase 10B 核心交付，不可延期 | 产品 | 全票 |
+| CR-P10-07 | BOS-URI 覆盖率审计工具化，目标 Phase 10B 达到 40%+ | 架构 | 多数 |
+| CR-P10-08 | Arena 演化闭环延至 Phase 10C 验证，不强求 10A/B | 产品 | 多数 |
+
+### 三大 P0 缺口确认
+
+| # | 缺口 | 症状 | 解决方案 |
+|---|------|------|---------|
+| G-P10-01 | 感知→思考→决策管道断路 | ThinkingPathLibrary/Committee/Synapse 三层孤立，无调用方 | Phase 10B: `PerceptionDecisionBridge` |
+| G-P10-02 | Possession 生命周期残缺 | 激活时无自动记忆注入/EU监控/邮箱注册 | Phase 10B: `PossessionOrchestrator` |
+| G-P10-03 | 项目管理三要素未闭环 | CycleRunner/WorkflowEngine/EnergyLedger 存在但无串联 | Phase 10B: `ProjectLoopOrchestrator` |
+
+### 成熟度目标
+
+| 维度 | 当前 | 10A目标 | 10C目标 |
+|------|------|---------|---------|
+| 综合分数 | 62.2 | 68 | 78 |
+| P0 安全漏洞 | 1 | 0 | 0 |
+| 集成测试数 | ~15 | 50+ | 100+ |
+| SLO 每日记录 | 0 | >100 | >1000 |
+
+*全文见 `docs/exec-plans/Phase-10-Consolidation.md` · 架构方案见 `docs/20-architecture/39-phase10-architecture-spec.md`*
