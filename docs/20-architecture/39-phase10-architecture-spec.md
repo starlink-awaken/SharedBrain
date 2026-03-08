@@ -6,286 +6,235 @@ Authority: docs/AGENTS.md
 Created: 2026-03-08
 Version: 1.0.0
 Phase: 10
-Summary: Phase 10 架构方案 — 新增协调层组件：Possession 2.0、感知决策桥、项目管理闭环、ADR持久化、SLO管道
+Summary: Phase 10 架构方案 — 补全 D-Monitoring、打通认知闭环、修复 NotImplementedError、引入结构化错误体系
 Tags:
   - phase-10
   - architecture
-  - integration-patterns
-  - new-modules
+  - observability
+  - cognitive-loop
+  - structured-errors
 ---
 
-# Phase 10 架构方案：流程闭环协调层
+# Phase 10 架构方案：Synaptic Consolidation
 
-> Phase 10 不增加新域，而是在现有域之上增加**协调层（Orchestration Tier）**组件，将已有的基础设施连接成完整的业务流程。
-
----
-
-## 架构原则（Phase 10 限定）
-
-1. **Zero New Domains** — 所有新文件进入现有域（D-Governance、D-Memory、D-Monitoring、Z-Microkernel）
-2. **BOS-URI First** — 跨域调用强制使用 `bos://domain/resource/action`，不再扩散直接 import
-3. **Coordination over Construction** — 协调层连接现有基础设施，不重写已有组件
-4. **Testability Gate** — 每个新组件需 ≥1 个集成测试（`tests/integration/`）
+> Phase 10 不引入新域或新架构层。演进方向：**横向连接加强**——通过 CognitiveBus/BOS-URI 打通 D-Monitoring、D-Governance 与其他域的横切关注点连接。
 
 ---
 
-## 新增组件一览
+## 演进方向
 
 ```
-nucleus/
-└── Z-Microkernel/
-    └── orchestrator/
-        └── possession_orchestrator.py  ← WS-POSS (Phase 10B)
-
-organs/
-├── D-Governance/
-│   └── organs/
-│       ├── adr_storage.py              ← WS-GOV  (Phase 10A)
-│       ├── perception_decision_bridge.py ← WS-BRIDGE (Phase 10B)
-│       └── project_loop_orchestrator.py  ← WS-LOOP  (Phase 10B)
-├── D-Memory/
-│   └── organs/
-│       └── harvest_scheduler.py        ← WS-HARVEST (Phase 10B)
-└── D-Monitoring/
-    └── organs/
-        └── slo_pipeline.py             ← WS-OBS  (Phase 10A)
-
-bin/
-└── devtools/
-    ├── ci_gate.sh                      ← WS-CI   (Phase 10A)
-    └── bos_uri_auditor.py              ← WS-BOS  (Phase 10A)
+演进前：                        演进后：
+┌─────────┐  ┌──────────┐     ┌─────────┐  ┌──────────┐
+│D-Exec   │  │D-Memory  │     │D-Exec   │←→│D-Memory  │
+└────┬────┘  └────┬─────┘     └────┬────┘  └────┬─────┘
+     │            │                 │            │
+     ↓            ↓                 ↓            ↓
+┌────────────────────────┐    ┌──────────────────────────────┐
+│    Z-Microkernel       │    │    Z-Microkernel             │
+│  (CognitiveBus, URI)   │    │  + EventStore + TraceLink    │
+└────────────────────────┘    └──────┬───────────────────────┘
+                                     │
+                              ┌──────↓──────┐  ┌────────────┐
+                              │D-Monitoring  │←→│D-Governance│
+                              │(实时可观测)   │  │(决策审计)   │
+                              └─────────────┘  └────────────┘
 ```
 
 ---
 
-## 组件详细设计
+## 新增模块一览
 
-### 1. `adr_storage.py` — ADR SQLite 持久化（Phase 10A）
+### Phase 10A（基座固化）
 
-**位置**：`organs/D-Governance/organs/adr_storage.py`  
-**Authority**：4（D-Governance 域）  
-**解决问题**：现有 `ADRRecord` 完全内存存储，重启后丢失历史决策记录
+| 模块 | 位置 | 说明 | 解决问题 |
+|------|------|------|---------|
+| `metrics_collector.py` | `organs/D-Monitoring/organs/` | 实时指标采集聚合 | D-Monitoring 12% 空壳 |
+| `alert_router.py` | `organs/D-Monitoring/organs/` | 告警分级路由到角色 | 告警无路由 |
+| `slo_recorder.py` | `organs/D-Monitoring/organs/` | SLO 真实 recording | TD-015 |
+| `trace_integrator.py` | `organs/D-Monitoring/organs/` | TraceContext → Monitoring 桥接 | 全链路追踪断裂 |
+| `role_runtime_state_sqlite.py` | `organs/D-Memory/organs/` | 4 个 NotImplementedError 填充 | 角色状态无法持久化 |
+| `structured_error.py` | `nucleus/interfaces/` | BosError + ErrorCatalog 合约 | TD-004 |
+
+### Phase 10B（闭环联通）
+
+| 模块 | 位置 | 说明 | 解决问题 |
+|------|------|------|---------|
+| `cognitive_loop.py` | `organs/D_Governance/organs/` | 认知闭环协调器 | F-03 认知断裂 |
+| `retrospective.py` | `organs/D_Governance/organs/` | 复盘引擎 | 经验无系统化提取 |
+| `audit_query.py` | `organs/D-Immunity/organs/` | 结构化审计查询 API | 审计仅写不查 |
+| `harvest_scheduler.py` | `organs/D-Memory/organs/` | 知识收割调度器 | 知识老化无感知 |
+| `status.py` | `bin/bos_cli/` | `bos status` 全局仪表盘 | 系统状态不可见 |
+
+---
+
+## 关键组件详细设计
+
+### 1. D-Monitoring 核心管道
+
+```
+TraceContext (每次请求)
+  → MetricsCollector.collect()       # 从 TraceContext 提取延迟/错误率
+    → SLORecorder.record()           # TD-015 修复：真实 recording
+      → AlertRouter.evaluate()       # 阈值评估
+        → RoleNotifier.notify(role)  # 路由到对应角色
+```
+
+**数据库**：`data/db/organs/monitoring/metrics.db` (SQLite WAL)
+
+**指标聚合**：P50/P95/P99 延迟，可用率，错误率（5分钟窗口）
+
+**告警级别**：INFO → WARNING → CRITICAL → EMERGENCY  
+**路由规则**：按域路由（执行域错误 → @Operator，安全告警 → @SecurityOfficer）  
+**抑制策略**：相同告警 5 分钟内不重复
+
+---
+
+### 2. 认知闭环（CognitiveLoop）
+
+**位置**：`organs/D_Governance/organs/cognitive_loop.py`  
+**归属依据**（ADR-P10-005）：认知闭环本质是治理流程，D-Governance 是自然归属
 
 ```python
-class SQLiteADRStorage:
-    """ADR 的 SQLite 持久化后端，实现 IADRStorage 接口"""
-    
-    CREATE_SQL = """
-    CREATE TABLE IF NOT EXISTS adrs (
-        id TEXT PRIMARY KEY,
-        title TEXT NOT NULL,
-        status TEXT NOT NULL,  -- DRAFT|REVIEW|DECIDED|SUPERSEDED
-        context TEXT,
-        decision TEXT,
-        consequences TEXT,
-        author TEXT,
-        created_at TEXT,
-        updated_at TEXT
-    )"""
-    
-    def create(self, adr: ADRRecord) -> str: ...
-    def get(self, adr_id: str) -> ADRRecord | None: ...
-    def list(self, status: str | None = None) -> list[ADRRecord]: ...
-    def transition(self, adr_id: str, new_status: str) -> bool: ...
-```
-
-**数据库路径**：`data/db/governance/adrs.db`  
-**CLI**：`bos committee adr list|show|create|transition`
-
----
-
-### 2. `slo_pipeline.py` — SLO 数据通道（Phase 10A）
-
-**位置**：`organs/D-Monitoring/organs/slo_pipeline.py`  
-**解决问题**：`SLODashboard.record()` 已存在但无调用点（TD-015）
-
-**注入点**（AOP 方式，不修改 SLODashboard 内部）：
-```python
-# nucleus/Z-Microkernel/organs/uri_router.py
-# 在 route() 方法的 finally 块中增加：
-await SLOPipeline.instance().record(
-    endpoint=uri,
-    latency_ms=elapsed,
-    success=not error,
-)
-```
-
-**快照调度**：`SLOSnapshotJob` 每 5 分钟将内存指标持久化到 `data/db/monitoring/slo.db`
-
-```python
-@dataclass
-class SLOSnapshot:
-    timestamp: str
-    endpoint: str
-    p50_ms: float
-    p95_ms: float
-    p99_ms: float
-    success_rate: float
-    sample_count: int
-```
-
----
-
-### 3. `possession_orchestrator.py` — Possession 2.0（Phase 10B）
-
-**位置**：`nucleus/Z-Microkernel/orchestrator/possession_orchestrator.py`  
-**Authority**：3（Z-Microkernel 运行时层）  
-**解决问题**：附身激活时缺乏自动生命周期管理（记忆注入、EU 监控、邮箱注册）
-
-**激活序列**：
-```
-bos possess --role <role_id>
-  │
-  ├─① RoleRegistry.get_role(role_id)          # 验证角色存在
-  ├─② D-Memory.HoloMemory.recall(role_id)     # 加载角色记忆切片
-  │    └── 近30天相关记忆 top-20 chunk
-  ├─③ D-Economy.EnergyLedger.start_session()  # 启动EU监控
-  ├─④ D-Execution.MessageBroker.register()    # 注册角色邮箱
-  ├─⑤ DomainBus.emit(ROLE_ACTIVATED, {...})   # 广播激活事件
-  └─⑥ return PossessionSession(
-          role_id, memory_slice, eu_balance,
-          mailbox_id, capabilities, constraints
-       )
-```
-
-**去激活序列**（`bos unpossess`）：
-```
-  ├─① DomainBus.emit(ROLE_DEACTIVATED, {...})
-  ├─② D-Memory.HoloMemory.flush_session()     # 收割本次对话记忆
-  ├─③ D-Economy.EnergyLedger.end_session()    # 结算EU余额
-  └─④ D-Execution.MessageBroker.deregister()  # 清理邮箱
-```
-
----
-
-### 4. `perception_decision_bridge.py` — 感知-决策协调器（Phase 10B）
-
-**位置**：`organs/D-Governance/organs/perception_decision_bridge.py`  
-**解决问题**：ThinkingPathLibrary + Committee + Synapse 三层孤立，无协调层
-
-**接口**：
-```python
-class PerceptionDecisionBridge:
-    async def process(
+class CognitiveLoop:
+    async def run(
         self,
         intent: str,
         context: dict | None = None,
-        thinking_mode: ThinkingMode | None = None,
-        require_committee: bool = False,
-    ) -> DecisionResult:
-        # 1. 感知层：路由到合适的 Synapse（通过 SynapseRouter）
-        # 2. 思考层：ThinkingPathLibrary.recommend(intent) → 选择路径
-        # 3. 决策层：Committee.deliberate(thinking_result) → 共识
-        # 4. 输出：DecisionResult(decision, reasoning, confidence, adr_draft)
-        ...
-
-@dataclass
-class DecisionResult:
-    decision: str
-    reasoning: list[str]
-    confidence: float
-    thinking_mode_used: ThinkingMode
-    synapse_used: str | None
-    adr_draft: ADRRecord | None  # 若影响架构，自动生成ADR草案
+    ) -> CognitiveCycleResult:
+        # 1. Perception: SynapseHub 感知
+        # 2. Cognition: ThinkingPath 思维模式选择（17 种）
+        # 3. Deliberation: Committee 审议
+        # 4. Decision: ADR 自动生成 + 持久化
+        # 5. Execution: Symphony 编排
+        # 6. Retrospective: 经验提取 → HoloMemory
 ```
 
 ---
 
-### 5. `project_loop_orchestrator.py` — 项目管理闭环（Phase 10B）
+### 3. 角色运行时状态持久化
 
-**位置**：`organs/D-Governance/organs/project_loop_orchestrator.py`  
-**解决问题**：CycleRunner + WorkflowEngine + EnergyLedger 存在但无串联层
-
-**完整闭环**：
-```
-bos conductor cycle --phase 10 --title "Consolidation"
-  │
-  ├─① WorkflowEngine.start_phase(title)
-  ├─② PhaseManager.track_milestones()
-  ├─③ [工作进行中 ...]
-  ├─④ GateReview / DevilAuditGate.evaluate()
-  │    ├── 通过 → ⑤
-  │    └── 失败 → 记录 ADR + 回到 ③
-  ├─⑤ CycleRunner.retrospective()             # 生成复盘报告
-  ├─⑥ EnergyLedger.distribute_rewards()       # 奖励贡献角色
-  └─⑦ DomainBus.emit(PHASE_COMPLETE, {...})
-```
-
----
-
-### 6. `harvest_scheduler.py` — 知识收割调度器（Phase 10B）
-
-**位置**：`organs/D-Memory/organs/harvest_scheduler.py`
+**当前问题**：`RoleRuntimeStateStorage` 接口有 4 个 `NotImplementedError`
 
 ```python
-class HarvestScheduler:
-    """定时触发知识收割管道"""
-    
-    SCHEDULE = "0 2 * * *"  # 每天凌晨2点
-    
-    async def run_harvest_cycle(self) -> HarvestReport:
-        # 1. NKSCodeExtractor.extract_from_git_diff()  # 近24h提交
-        # 2. KnowledgeDistiller.distill()              # 提取关键洞察
-        # 3. FactGraph.merge_batch()                    # 写入知识图谱
-        # 4. HoloMemory.consolidate()                   # 合并短期→长期记忆
-        # 5. emit(HARVEST_COMPLETE, report)
-        ...
+class SQLiteRoleRuntimeStateStorage(RoleRuntimeStateStorage):
+    """实现 save_state / load_state / delete_state / list_states"""
+    DB_PATH = "data/db/organs/memory/role_state.db"
 ```
+
+---
+
+### 4. 结构化错误体系
+
+**错误码格式**（ADR-P10-003）：`E{domain_code}{sequence}`
+
+| domain_code | 域 | 示例 |
+|-------------|---|------|
+| 1 | Execution | E1001=TaskTimeout |
+| 2 | Memory | E2001=MemoryNotFound |
+| 3 | Gateway | E3001=GatewayUnreachable |
+| 4 | Immunity | E4001=PermissionDenied |
+| 0 | Kernel | E0001=URIRouterError |
+
+```python
+@dataclass
+class BosError:
+    code: str          # E1001
+    domain: str        # D-Execution
+    severity: str      # ERROR | WARNING | CRITICAL
+    message: str       # Human-readable
+    context: dict      # Structured context
+    trace_id: str      # Link to TraceContext
+    suggestion: str    # Remediation hint
+```
+
+---
+
+### 5. CognitiveBus EventStore（ADR-P10-002）
+
+**位置**：改造 `nucleus/Z-Microkernel/organs/domain/domain_bus.py`
+
+**决策**：append-only SQLite 表，WAL 模式，`data/db/core/event_store.db`
+
+**性能约束**：异步写入 + 100 events/batch，预计 < 100K 事件/天
+
+**Retention**：由 D-Excretion Lysosome 协议管理（清理规则可配置）
+
+---
+
+## 改造模块
+
+| 模块 | 改造内容 |
+|------|----------|
+| `organs/D-Monitoring/slo_dashboard.py` | 接入真实 MetricsCollector 数据 |
+| `organs/D-Monitoring/alerting.py` | 重构为完整 AlertingSystem，增加路由逻辑 |
+| `organs/D-Monitoring/rl_dashboard.py` | 接入真实 Q-table 和训练数据 |
+| `organs/D_Governance/organs/committee.py` | 增加自动 ADR 生成逻辑 |
+| `organs/D_Governance/organs/cycle_runner.py` | 与 CognitiveLoop 集成 |
+| `bin/bos_cli/main.py` | 注册 `bos status` + 激活 conductor 子命令 |
+| `nucleus/Z-Microkernel/organs/domain/domain_bus.py` | 增加 EventStore |
+| `config/plugins/examples/calculator/` | eval() → ast 安全解析器（TD-014 P0）|
 
 ---
 
 ## 架构决策记录（ADR）
 
-### ADR-P10-001：协调层物理位置约束
+### ADR-P10-001: D-Monitoring 推拉混合模式
 
-**决策**：Possession 相关协调层放入 `Z-Microkernel/orchestrator/`（因其是运行时核心功能），治理/决策协调层放入 `D-Governance/organs/`
+**决策**：MetricsCollector pull 定期采集 + CognitiveBus event push 接收异常事件  
+**理由**：纯 pull 高负载时延迟；纯 push 组件故障时丢失事件；混合模式兼具可靠性和实时性
 
-**理由**：Possession 生命周期需要直接访问所有运行时服务（DomainBus/MessageBroker），适合 Z-Microkernel Authority=3。感知-决策-项目循环是业务逻辑，适合 D-Governance Authority=5
+### ADR-P10-002: EventStore 基于 SQLite append-only
 
-### ADR-P10-002：SLO 注入点采用 AOP 模式
+**决策**：CognitiveBus 事件持久化到 `data/db/core/event_store.db`  
+**理由**：与系统已有 SQLite 使用保持一致（SynapseRegistry/RFC Pipeline/FederationLedger）；事件量 < 100K/天，SQLite 完全胜任  
+**约束**：Retention 由 D-Excretion Lysosome 协议管理
 
-**决策**：不修改 `SLODashboard` 内部，而是在 `uri_router.py` 的 finally 块注入 `SLOPipeline.record()`
+### ADR-P10-003: 结构化错误域前缀编码
 
-**理由**：最小化对已有组件的侵入；uri_router 是所有跨域调用的必经路径，是最合适的 AOP 切入点
+**决策**：错误码格式 `E{domain_code}{sequence}`（见上表）  
+**理由**：按域编码使错误来源一目了然，便于 AlertRouter 路由和 Agent 解析
 
-### ADR-P10-003：BOS-URI 分阶段覆盖，不强制一次性迁移
+### ADR-P10-004: 不新增 L4 业务域
 
-**决策**：Phase 10A 审计 + 工具化，Phase 10B 核心路径覆盖，Phase 10C 全量覆盖
+**决策**：Phase 10 不创建新的 D-* 域，10 个域封顶  
+**理由**：10 个域已覆盖数字生命体核心能力空间；新增域增加管理复杂度，当前优先深化而非拓宽
 
-**理由**：快速迁移所有 233+ callers 存在过大风险；审计工具先行，按优先级逐步迁移
+### ADR-P10-005: 认知闭环在 D-Governance 层编排
 
----
-
-## 依赖关系
-
-```
-Phase 10A（必须先完成）
-├── adr_storage.py     [无外部依赖，独立可交付]
-├── slo_pipeline.py    [依赖 Z-Microkernel/uri_router.py — 最小改动]
-└── ci_gate.sh         [依赖 bin/metadata_audit.py + D-Immunity/ArchitectureValidator]
-
-Phase 10B（依赖 10A）
-├── possession_orchestrator.py  [依赖 D-Memory/HoloMemory + D-Economy/EnergyLedger + DomainBus]
-├── perception_decision_bridge.py [依赖 D-Governance/committee + thinking_paths + SynapseRouter]
-├── project_loop_orchestrator.py  [依赖 workflow_engine + cycle_runner + EnergyLedger]
-└── harvest_scheduler.py          [依赖 D-Memory/NKS + FactGraph + HoloMemory]
-
-Phase 10C
-└── Arena 演化闭环 [依赖 possession_orchestrator + project_loop_orchestrator]
-```
+**决策**：CognitiveLoop 位于 D-Governance 域  
+**理由**：认知闭环本质是治理流程（感知→思考→决策→执行→复盘），D-Governance 是治理域的自然归属；通过 BOS-URI 调用其他域，遵守跨域通信约束
 
 ---
 
 ## 测试策略
 
-| 组件 | 单元测试位置 | 集成测试位置 |
-|------|-------------|-------------|
-| adr_storage | tests/unit/test_m10_adr_storage.py | tests/integration/test_governance_persistence.py |
-| slo_pipeline | tests/unit/test_m10_slo_pipeline.py | tests/integration/test_slo_recording.py |
-| possession_orchestrator | tests/unit/test_m10_possession_v2.py | tests/integration/test_possession_lifecycle.py |
-| perception_decision_bridge | tests/unit/test_m10_decision_bridge.py | tests/integration/test_perception_decision_flow.py |
-| project_loop_orchestrator | tests/unit/test_m10_project_loop.py | tests/integration/test_project_cycle.py |
-| harvest_scheduler | tests/unit/test_m10_harvest_scheduler.py | tests/integration/test_knowledge_harvest.py |
+| 组件 | 单元测试 | 集成测试 |
+|------|---------|---------|
+| metrics_collector | `tests/unit/test_m10_metrics_collector.py` | `tests/integration/test_monitoring_pipeline.py` |
+| slo_recorder | `tests/unit/test_m10_slo_recorder.py` | `tests/integration/test_slo_recording.py` |
+| cognitive_loop | `tests/unit/test_m10_cognitive_loop.py` | `tests/integration/test_cognitive_loop_e2e.py` |
+| role_runtime_state_sqlite | `tests/unit/test_m10_role_runtime_state.py` | `tests/integration/test_role_state_persistence.py` |
+| structured_error | `tests/unit/test_m10_structured_error.py` | — |
+| audit_query | `tests/unit/test_m10_audit_query.py` | `tests/integration/test_audit_trail.py` |
+
+**门禁标准**（每个门禁）：
+```bash
+python3 -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=no
+ruff check . 2>&1 | grep -v E902
+python3 bin/metadata_audit.py --strict
+```
+
+---
+
+## Phase 10 代码增量预估
+
+| 阶段 | 新增文件 | 新增 LOC | 新增测试 | 修改文件 |
+|------|---------|---------|---------|---------|
+| 10A | 6 | ~2,500 | ~40 | 5 |
+| 10B | 5 | ~2,000 | ~35 | 6 |
+| 10C | 2 | ~800 | ~20 | 8 |
+| **合计** | **13** | **~5,300** | **~95** | **19** |
 
 ---
 

@@ -434,42 +434,44 @@ CR-008（Agent 可读性）
 **召集日期**：2026-03-08  
 **召集依据**：Phase 9 架构整合完成（5258 tests passing），系统进入新发展阶段  
 **会议性质**：B-OS Epoch Beta 阶段深度审查暨 Phase 10 方向确认会议  
-**系统成熟度**：62.2 / 100（12 维度加权平均）
+**系统综合成熟度**：54.8 / 100（12 维度加权平均）  
+**委员会成员**：@Prime、@Architect、@Engineer、@Product、@Researcher、@SecurityOfficer、@DataScientist（7名）
 
 ### 核心判断
 
-产品委员会一致认定：
+> **Phase 10 — Synaptic Consolidation（突触固化）**  
+> 将 SharedBrain B-OS 从"器官集合"进化为"有意识的有机体"。  
+> 关键问题不是功能缺失，而是**D-Monitoring 几乎为空壳（12%）、认知闭环断裂（感知→思考→决策→执行→复盘无端对端连接）**。
 
-> **B-OS 当前处于"功能完整但流程不闭合"的关键节点。** 系统拥有优秀的基础设施（DomainBus、ThinkingPathLibrary、SynapseRegistry、CycleRunner 等），但这些组件各自孤立工作。Phase 10 的唯一核心任务是"接线"——建立端对端协调层，将组件连接成完整业务流程。
+### Phase 10 委员会决议（D-P10 系列）
 
-### Phase 10 委员会决议（CR-P10 系列）
+| 编号 | 决议 | 投票结果 |
+|------|------|----------|
+| D-P10-001 | Phase 10 主题定为"Synaptic Consolidation（突触固化）" | 7/7 一致通过 |
+| D-P10-002 | D-Monitoring 补全为 P0 最高优先级（从 12% → 60%+）| 7/7 一致通过 |
+| D-P10-003 | TD-014（eval 漏洞）必须在 10A 开始 72h 内修复 | 7/7 一致通过 |
+| D-P10-004 | 不新增 L4 业务域（10 个域封顶，当前优先深化）| 6/7 通过 |
+| D-P10-005 | 认知闭环（CognitiveLoop）归属 D-Governance 域 | 5/7 通过 |
+| D-P10-006 | 引入结构化错误体系（BosError + ErrorCatalog）| 7/7 一致通过 |
+| D-P10-007 | CognitiveBus 增加 EventStore（SQLite append-only）| 6/7 通过 |
+| D-P10-008 | Conductor CLI 接入为 P1 优先级（10B 完成）| 7/7 一致通过 |
 
-| ID | 决议 | 权重 | 投票 |
-|----|------|------|------|
-| CR-P10-01 | Phase 10 定位为"集成阶段"（Consolidation），禁止新增大型基础设施或新域 | 战略 | 全票 |
-| CR-P10-02 | TD-014（Calculator eval() 安全漏洞）定级 P0，Phase 10A 第一周必须修复 | 安全 | 全票 |
-| CR-P10-03 | 每个新 PR 必须包含 ≥1 个集成测试，集成测试数量目标：≥50 | 质量 | 全票 |
-| CR-P10-04 | ArchitectureValidator 接入 CI 作为 Phase 10A 硬性门禁 | 治理 | 全票 |
-| CR-P10-05 | ADR 持久化（SQLiteADRStorage）是治理基础，Phase 10A 必须完成 | 治理 | 全票 |
-| CR-P10-06 | Possession 2.0（完整生命周期协调）是 Phase 10B 核心交付，不可延期 | 产品 | 全票 |
-| CR-P10-07 | BOS-URI 覆盖率审计工具化，目标 Phase 10B 达到 40%+ | 架构 | 多数 |
-| CR-P10-08 | Arena 演化闭环延至 Phase 10C 验证，不强求 10A/B | 产品 | 多数 |
+### 三大 P0 问题确认
 
-### 三大 P0 缺口确认
+| # | 问题 | 成熟度 | 10A 目标 |
+|---|------|-------|---------|
+| G-P10-01 | D-Monitoring 空壳（636 LOC, 0 tests） | 12% | 50%+ |
+| G-P10-02 | TD-014 Calculator eval() 安全漏洞 | OPEN P0 | RESOLVED |
+| G-P10-03 | 认知闭环断裂：感知→思考→决策→执行→复盘无连接 | — | 10B E2E 演示 |
 
-| # | 缺口 | 症状 | 解决方案 |
-|---|------|------|---------|
-| G-P10-01 | 感知→思考→决策管道断路 | ThinkingPathLibrary/Committee/Synapse 三层孤立，无调用方 | Phase 10B: `PerceptionDecisionBridge` |
-| G-P10-02 | Possession 生命周期残缺 | 激活时无自动记忆注入/EU监控/邮箱注册 | Phase 10B: `PossessionOrchestrator` |
-| G-P10-03 | 项目管理三要素未闭环 | CycleRunner/WorkflowEngine/EnergyLedger 存在但无串联 | Phase 10B: `ProjectLoopOrchestrator` |
+### 成熟度基线与目标
 
-### 成熟度目标
-
-| 维度 | 当前 | 10A目标 | 10C目标 |
-|------|------|---------|---------|
-| 综合分数 | 62.2 | 68 | 78 |
-| P0 安全漏洞 | 1 | 0 | 0 |
-| 集成测试数 | ~15 | 50+ | 100+ |
-| SLO 每日记录 | 0 | >100 | >1000 |
+| 指标 | 基线(P9) | 10A 目标 | 10B 目标 | 10C 目标 |
+|------|---------|---------|---------|---------|
+| 单元测试通过数 | 5258 | 5300 | 5400 | 5500+ |
+| D-Monitoring 成熟度 | 12% | 50% | 60% | 65%+ |
+| D-Governance 测试数 | 0 | 10 | 25 | 30+ |
+| 活跃技术债务 | 8 | 6 | 4 | ≤3 |
+| NotImplementedError 数 | ~7 | 3 | 1 | 0 |
 
 *全文见 `docs/exec-plans/Phase-10-Consolidation.md` · 架构方案见 `docs/20-architecture/39-phase10-architecture-spec.md`*
