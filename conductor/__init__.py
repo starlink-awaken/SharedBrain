@@ -1,0 +1,47 @@
+"""conductor — B-OS Orchestration Engine.
+
+Exports:
+  Committee, CommitteeRole, CommitteeFactory, DecisionAuthority
+  PhasePlan, WorkstreamSpec, GateCriteria, PhaseStatus, WorkstreamStatus
+  CycleRunner, GateReviewResult, get_cycle_runner
+"""
+from __future__ import annotations
+
+from conductor.committee import (
+    Committee,
+    CommitteeFactory,
+    CommitteeRole,
+    DecisionAuthority,
+    make_advisory_committee,
+    make_execution_committee,
+    make_product_committee,
+)
+from conductor.cycle_runner import CycleRunner, GateReviewResult, get_cycle_runner
+from conductor.phase_plan import (
+    GateCriteria,
+    PhasePlan,
+    PhaseStatus,
+    WorkstreamSpec,
+    WorkstreamStatus,
+)
+
+__all__ = [
+    # committee
+    "Committee",
+    "CommitteeFactory",
+    "CommitteeRole",
+    "DecisionAuthority",
+    "make_advisory_committee",
+    "make_execution_committee",
+    "make_product_committee",
+    # phase_plan
+    "GateCriteria",
+    "PhasePlan",
+    "PhaseStatus",
+    "WorkstreamSpec",
+    "WorkstreamStatus",
+    # cycle_runner
+    "CycleRunner",
+    "GateReviewResult",
+    "get_cycle_runner",
+]
