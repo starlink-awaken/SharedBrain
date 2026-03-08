@@ -12,7 +12,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from conductor.committee import Committee, CommitteeFactory
 from conductor.phase_plan import (
     GateCriteria,
     PhasePlan,
