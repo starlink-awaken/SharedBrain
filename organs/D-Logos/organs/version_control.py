@@ -4,6 +4,40 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+import sys
+import uuid
+
+# Inject nucleus paths so BaseMembrane is resolvable in the full system
+sys.path.insert(
+    0,
+    str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"),
+)
+
+try:
+    from base_membrane import BaseMembrane
+except (ModuleNotFoundError, ImportError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        """Minimal stub used when the nucleus is not present."""
+
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+            self.organ_id = str(uuid.uuid4())
+            self.status = "INITIALIZING"
+            self.energy_consumed = 0.0
+            self._security_gateway = None
+
+        def initialize(self) -> None:
+            self.status = "ACTIVE"
+
+        def shutdown(self) -> None:
+            self.status = "SHUTDOWN"
+
+        def call(self, action: str, params=None):
+            return {"status": "ok", "action": action}
+
+
+
 """
 ---
 Type: Organ
@@ -76,13 +110,14 @@ class ChangeSummary:
     deleted_files: list[str]
 
 
-class GitVC:
+class GitVC(BaseMembrane):
     """基于git的轻量级版本控制器
 
     使用subprocess调用git命令，为D-Logos管理的文档提供版本控制能力。
     """
 
     def __init__(self, repo_path: str = "."):
+        super().__init__(metadata_path="organs/D-Logos/organs/version_control.py")
         """初始化版本控制器
 
         Args:

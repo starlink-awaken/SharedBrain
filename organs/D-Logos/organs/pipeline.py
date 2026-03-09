@@ -66,6 +66,40 @@ from .pipeline_steps import (
     ValidateStep,
 )
 
+import sys
+import uuid
+
+# Inject nucleus paths so BaseMembrane is resolvable in the full system
+sys.path.insert(
+    0,
+    str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"),
+)
+
+try:
+    from base_membrane import BaseMembrane
+except (ModuleNotFoundError, ImportError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        """Minimal stub used when the nucleus is not present."""
+
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+            self.organ_id = str(uuid.uuid4())
+            self.status = "INITIALIZING"
+            self.energy_consumed = 0.0
+            self._security_gateway = None
+
+        def initialize(self) -> None:
+            self.status = "ACTIVE"
+
+        def shutdown(self) -> None:
+            self.status = "SHUTDOWN"
+
+        def call(self, action: str, params=None):
+            return {"status": "ok", "action": action}
+
+
+
 # ============================================================
 # Doc Governance: Mechanism 5 — Layer Authority Table
 # ============================================================
@@ -99,7 +133,7 @@ _log = logging.getLogger(__name__)
 # ============================================================
 
 
-class Pipeline:
+class Pipeline(BaseMembrane):
     """D-Logos 批量处理管道
 
     支持链式调用、并行处理、失败隔离、进度追踪和断点续传。
@@ -127,6 +161,7 @@ class Pipeline:
         enable_checkpoint: bool = True,
         max_workers: int = 4,
     ):
+        super().__init__(metadata_path="organs/D-Logos/organs/pipeline.py")
         self.root = Path(root)
         self.checkpoint_dir = (
             Path(checkpoint_dir) if checkpoint_dir else self.root / ".dlogos" / "checkpoints"

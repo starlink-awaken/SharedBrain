@@ -25,7 +25,38 @@ Tags:
 import hashlib
 import json
 import logging
+import sys
+import uuid
+from pathlib import Path
 from typing import Any
+
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ModuleNotFoundError, ImportError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        """Minimal stub used when the nucleus is not present."""
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+            self.organ_id = str(uuid.uuid4())
+            self.status = "INITIALIZING"
+            self.energy_consumed = 0.0
+            self._security_gateway = None
+
+        def initialize(self) -> None:
+            self.status = "ACTIVE"
+
+        def shutdown(self) -> None:
+            self.status = "SHUTDOWN"
+
+        def call(self, action: str, params=None):
+            return {"status": "ok", "action": action}
+
+
 
 _log = logging.getLogger(__name__)
 
@@ -41,7 +72,7 @@ _TOXIC_KEYS: frozenset[str] = frozenset(
 _CAPACITY_REGISTRY: dict[str, int] = {}  # in-process registry for tests
 
 
-class LysosomeProtocol:
+class LysosomeProtocol(BaseMembrane):
     """B-OS溶酶体协议：数据消化、毒素中和与容量回收。
 
     Mirrors the biological lysosome — breaks down macromolecules, neutralises
@@ -49,6 +80,7 @@ class LysosomeProtocol:
     """
 
     def __init__(self, capacity_registry: dict[str, int] | None = None) -> None:
+        super().__init__(metadata_path="organs/D-Excretion/organs/lysosome_protocol.py")
         self._registry = capacity_registry if capacity_registry is not None else _CAPACITY_REGISTRY
 
     # ------------------------------------------------------------------

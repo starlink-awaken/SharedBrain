@@ -8,6 +8,40 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
+import sys
+import uuid
+
+# Inject nucleus paths so BaseMembrane is resolvable in the full system
+sys.path.insert(
+    0,
+    str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"),
+)
+
+try:
+    from base_membrane import BaseMembrane
+except (ModuleNotFoundError, ImportError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        """Minimal stub used when the nucleus is not present."""
+
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+            self.organ_id = str(uuid.uuid4())
+            self.status = "INITIALIZING"
+            self.energy_consumed = 0.0
+            self._security_gateway = None
+
+        def initialize(self) -> None:
+            self.status = "ACTIVE"
+
+        def shutdown(self) -> None:
+            self.status = "SHUTDOWN"
+
+        def call(self, action: str, params=None):
+            return {"status": "ok", "action": action}
+
+
+
 #!/usr/bin/env python3
 """
 ---
@@ -84,13 +118,14 @@ class ParsedModule:
     functions: list[ParsedEntity] = field(default_factory=list)
 
 
-class DocGenerator:
+class DocGenerator(BaseMembrane):
     """文档生成器
 
     基于 Python AST 生成文档模板。
     """
 
     def __init__(self, root_dir: Path | None = None):
+        super().__init__(metadata_path="organs/D-Logos/organs/doc_generator.py")
         """初始化文档生成器
 
         Args:

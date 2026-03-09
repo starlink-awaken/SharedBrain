@@ -4,6 +4,40 @@ import logging
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import sys
+import uuid
+
+# Inject nucleus paths so BaseMembrane is resolvable in the full system
+sys.path.insert(
+    0,
+    str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"),
+)
+
+try:
+    from base_membrane import BaseMembrane
+except (ModuleNotFoundError, ImportError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        """Minimal stub used when the nucleus is not present."""
+
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+            self.organ_id = str(uuid.uuid4())
+            self.status = "INITIALIZING"
+            self.energy_consumed = 0.0
+            self._security_gateway = None
+
+        def initialize(self) -> None:
+            self.status = "ACTIVE"
+
+        def shutdown(self) -> None:
+            self.status = "SHUTDOWN"
+
+        def call(self, action: str, params=None):
+            return {"status": "ok", "action": action}
+
+
+
 #!/usr/bin/env python3
 """
 ---
@@ -89,10 +123,11 @@ class ImplementationManifest:
     imports_map: dict[str, list[str]]  # module -> imports
 
 
-class ImplementationScanner:
+class ImplementationScanner(BaseMembrane):
     """代码实现扫描器"""
 
     def __init__(self, root: Path):
+        super().__init__(metadata_path="organs/D-Logos/organs/impl_scanner.py")
         self.root = root
         self.entities: list[CodeEntity] = []
         self.manifest: ImplementationManifest | None = None

@@ -4,6 +4,37 @@ import os
 import shutil
 from pathlib import Path
 
+import sys
+import uuid
+
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ModuleNotFoundError, ImportError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        """Minimal stub used when the nucleus is not present."""
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+            self.organ_id = str(uuid.uuid4())
+            self.status = "INITIALIZING"
+            self.energy_consumed = 0.0
+            self._security_gateway = None
+
+        def initialize(self) -> None:
+            self.status = "ACTIVE"
+
+        def shutdown(self) -> None:
+            self.status = "SHUTDOWN"
+
+        def call(self, action: str, params=None):
+            return {"status": "ok", "action": action}
+
+
+
 _log = logging.getLogger(__name__)
 
 
@@ -29,10 +60,11 @@ Constraint: "[!!] REALIZED_SUBSTANCE"
 """
 
 
-class Lysosome:
+class Lysosome(BaseMembrane):
     """[!!] B-OS 溶酶体：负责遗产文件的物理吞噬、消化跟踪与凋亡处理"""
 
     def __init__(self, root=None):
+        super().__init__(metadata_path="organs/D-Excretion/organs/lysosome.py")
         self.root = Path(root or os.environ.get("BOS_ROOT", os.getcwd()))
         self.excrete_dir = self.root / "06-Excrete/02-archive/digested_legacy"
         self.excrete_dir.mkdir(parents=True, exist_ok=True)
@@ -41,6 +73,7 @@ class Lysosome:
 
     def _init_state(self):
         if not self.state_file.exists():
+            self.state_file.parent.mkdir(parents=True, exist_ok=True)
             with open(self.state_file, "w", encoding="utf-8") as f:
                 json.dump({"digested": [], "syntheses": []}, f, indent=4)
 

@@ -6,6 +6,40 @@ from datetime import datetime
 from enum import Enum
 from pathlib import Path
 
+import sys
+import uuid
+
+# Inject nucleus paths so BaseMembrane is resolvable in the full system
+sys.path.insert(
+    0,
+    str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"),
+)
+
+try:
+    from base_membrane import BaseMembrane
+except (ModuleNotFoundError, ImportError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        """Minimal stub used when the nucleus is not present."""
+
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+            self.organ_id = str(uuid.uuid4())
+            self.status = "INITIALIZING"
+            self.energy_consumed = 0.0
+            self._security_gateway = None
+
+        def initialize(self) -> None:
+            self.status = "ACTIVE"
+
+        def shutdown(self) -> None:
+            self.status = "SHUTDOWN"
+
+        def call(self, action: str, params=None):
+            return {"status": "ok", "action": action}
+
+
+
 #!/usr/bin/env python3
 """
 ---
@@ -105,10 +139,11 @@ class TraceabilityMatrix:
     coverage: float  # 需求覆盖率
 
 
-class RequirementManager:
+class RequirementManager(BaseMembrane):
     """需求管理器"""
 
     def __init__(self, root: Path):
+        super().__init__(metadata_path="organs/D-Logos/organs/req_manager.py")
         self.root = root
         self.requirements: dict[str, Requirement] = {}
         self.requirements_dir = root / "data" / "requirements"

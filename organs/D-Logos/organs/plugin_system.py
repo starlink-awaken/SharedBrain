@@ -8,6 +8,40 @@ from typing import Any
 
 import yaml
 
+import sys
+import uuid
+
+# Inject nucleus paths so BaseMembrane is resolvable in the full system
+sys.path.insert(
+    0,
+    str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"),
+)
+
+try:
+    from base_membrane import BaseMembrane
+except (ModuleNotFoundError, ImportError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        """Minimal stub used when the nucleus is not present."""
+
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+            self.organ_id = str(uuid.uuid4())
+            self.status = "INITIALIZING"
+            self.energy_consumed = 0.0
+            self._security_gateway = None
+
+        def initialize(self) -> None:
+            self.status = "ACTIVE"
+
+        def shutdown(self) -> None:
+            self.status = "SHUTDOWN"
+
+        def call(self, action: str, params=None):
+            return {"status": "ok", "action": action}
+
+
+
 #!/usr/bin/env python3
 """
 ---
@@ -411,13 +445,14 @@ class JsonProcessor(DocPlugin):
             }
 
 
-class PluginRegistry:
+class PluginRegistry(BaseMembrane):
     """插件注册表
 
     负责插件的注册、注销、获取和列表操作。
     """
 
     def __init__(self):
+        super().__init__(metadata_path="organs/D-Logos/organs/plugin_system.py")
         self._plugins: dict[str, DocPlugin] = {}
 
     def register(self, plugin: DocPlugin) -> None:
@@ -551,13 +586,14 @@ class PluginPipeline:
         return iter(self._plugins)
 
 
-class PluginManager:
+class PluginManager(BaseMembrane):
     """插件管理器
 
     统一管理所有插件，提供便捷的接口。
     """
 
     def __init__(self):
+        super().__init__(metadata_path="organs/D-Logos/organs/plugin_system.py")
         self.registry = PluginRegistry()
         self._init_builtin_plugins()
 

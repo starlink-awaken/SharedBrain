@@ -8,6 +8,40 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
+import sys
+import uuid
+
+# Inject nucleus paths so BaseMembrane is resolvable in the full system
+sys.path.insert(
+    0,
+    str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"),
+)
+
+try:
+    from base_membrane import BaseMembrane
+except (ModuleNotFoundError, ImportError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        """Minimal stub used when the nucleus is not present."""
+
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+            self.organ_id = str(uuid.uuid4())
+            self.status = "INITIALIZING"
+            self.energy_consumed = 0.0
+            self._security_gateway = None
+
+        def initialize(self) -> None:
+            self.status = "ACTIVE"
+
+        def shutdown(self) -> None:
+            self.status = "SHUTDOWN"
+
+        def call(self, action: str, params=None):
+            return {"status": "ok", "action": action}
+
+
+
 #!/usr/bin/env python3
 """
 ---
@@ -211,11 +245,16 @@ class ValidationIssue:
     field_name: str | None = None  # For frontmatter issues, the offending field
 
 
-class DocTypeValidator:
+class DocTypeValidator(BaseMembrane):
     """Validates doc type / filename / frontmatter contracts from the 4-type taxonomy.
 
     Implements the governance rules from docs/50-reference/standards/01-naming-convention.md.
     """
+
+    def __init__(self) -> None:
+        super().__init__(metadata_path="organs/D-Logos/organs/meta_validate.py")
+        super().initialize()
+
 
     REQUIRED_FRONTMATTER: list[str] = ["Type", "Status", "Layer", "Summary", "Updated"]
     VALID_STATUSES: set[str] = {"ACTIVE", "DRAFT", "DEPRECATED", "ARCHIVED"}
@@ -414,10 +453,11 @@ class DocTypeValidator:
 # ============================================================
 
 
-class MetaValidateEngine:
+class MetaValidateEngine(BaseMembrane):
     """元验证引擎"""
 
     def __init__(self, root: Path = Path(".")):
+        super().__init__(metadata_path="organs/D-Logos/organs/meta_validate.py")
         self.root = root
         self.data_dir = root / "organs" / "D-Logos" / "data"
         self.data_dir.mkdir(parents=True, exist_ok=True)

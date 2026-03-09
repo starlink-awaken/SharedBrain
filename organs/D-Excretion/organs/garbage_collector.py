@@ -34,10 +34,41 @@ from typing import Any
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
+import sys
+import uuid
+
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ModuleNotFoundError, ImportError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        """Minimal stub used when the nucleus is not present."""
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+            self.organ_id = str(uuid.uuid4())
+            self.status = "INITIALIZING"
+            self.energy_consumed = 0.0
+            self._security_gateway = None
+
+        def initialize(self) -> None:
+            self.status = "ACTIVE"
+
+        def shutdown(self) -> None:
+            self.status = "SHUTDOWN"
+
+        def call(self, action: str, params=None):
+            return {"status": "ok", "action": action}
+
+
+
 _log = logging.getLogger(__name__)
 
 
-class GarbageCollector:
+class GarbageCollector(BaseMembrane):
     """Thread-safe garbage collector for the D-Excretion domain.
 
     Scans registered domains for expired items, removes them, and tracks
@@ -46,6 +77,7 @@ class GarbageCollector:
     """
 
     def __init__(self, root: Path | None = None) -> None:
+        super().__init__(metadata_path="organs/D-Excretion/organs/garbage_collector.py")
         self.root = Path(root or os.environ.get("BOS_ROOT", "."))
         self.archive_dir = self.root / "organs/D-Excretion/data/archives"
         self.archive_dir.mkdir(parents=True, exist_ok=True)

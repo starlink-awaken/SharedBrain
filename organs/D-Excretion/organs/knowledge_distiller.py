@@ -31,12 +31,43 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+import sys
+import uuid
+
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ModuleNotFoundError, ImportError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        """Minimal stub used when the nucleus is not present."""
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+            self.organ_id = str(uuid.uuid4())
+            self.status = "INITIALIZING"
+            self.energy_consumed = 0.0
+            self._security_gateway = None
+
+        def initialize(self) -> None:
+            self.status = "ACTIVE"
+
+        def shutdown(self) -> None:
+            self.status = "SHUTDOWN"
+
+        def call(self, action: str, params=None):
+            return {"status": "ok", "action": action}
+
+
+
 _log = logging.getLogger(__name__)
 
 DEFAULT_DB_PATH = Path.home() / ".bos" / "data" / "knowledge_patterns.db"
 
 
-class KnowledgeDistiller:
+class KnowledgeDistiller(BaseMembrane):
     """Extract recurring patterns from records and store them durably in SQLite.
 
     Provides frequency-analysis distillation, pattern persistence, recall by
@@ -46,6 +77,7 @@ class KnowledgeDistiller:
     MAX_EXAMPLES: int = 5
 
     def __init__(self, db_path: Path | None = None) -> None:
+        super().__init__(metadata_path="organs/D-Excretion/organs/knowledge_distiller.py")
         self.db_path = Path(db_path) if db_path else DEFAULT_DB_PATH
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_db()
