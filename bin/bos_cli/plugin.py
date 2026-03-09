@@ -26,8 +26,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, Plugin)}
 # 功能 ⊢ {List_Plugins, Install_Plugin, Remove_Plugin, Show_Info}
 # =============================================================================
-
-
 import shutil
 import sys
 from pathlib import Path

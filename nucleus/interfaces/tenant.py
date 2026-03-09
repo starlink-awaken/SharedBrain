@@ -8,7 +8,6 @@ Layer: L3
 
 from __future__ import annotations
 
-
 """Multi-tenant EU quota management for SharedBrain B-OS."""
 # =============================================================================
 # 0. 形式化摘要 ≝

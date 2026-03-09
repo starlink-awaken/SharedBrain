@@ -52,7 +52,9 @@ try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane  # type: ignore[import]
 except ImportError:
     try:
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # type: ignore[import]
+        from nucleus.Z_Microkernel.gateways.base_membrane import (
+            BaseMembrane,  # type: ignore[import]
+        )
     except ImportError:
 
         class BaseMembrane:  # type: ignore[no-redef]

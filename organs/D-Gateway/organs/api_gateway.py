@@ -651,7 +651,7 @@ class APIGateway(BaseMembrane):
             start_time = aiohttp.web.time.time() if hasattr(aiohttp.web, "time") else time.time()
 
             # Distributed tracing: continue an upstream trace or start a new one.
-            trace_ctx: "TraceContext | None" = None
+            trace_ctx: TraceContext | None = None
             _trace_owned = False
             if _TRACING_AVAILABLE:
                 raw_trace_header = request.headers.get("X-Trace-ID")

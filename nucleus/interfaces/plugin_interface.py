@@ -25,8 +25,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, SynapsePlugin)}
 # 功能 ⊢ {Define_Contract, Enforce_ABC, Carry_Metadata}
 # =============================================================================
-
-
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 

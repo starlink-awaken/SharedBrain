@@ -21,7 +21,6 @@ Authority: organs/D-Immunity/AGENTS.md
 
 import os
 import sys
-import tempfile
 
 import pytest
 

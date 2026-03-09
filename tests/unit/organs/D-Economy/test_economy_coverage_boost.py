@@ -21,8 +21,6 @@ from __future__ import annotations
 # 外延 ≝ {t | t ∈ Tests ∧ covers(t, D-Economy)}
 # 功能 ⊢ {Lifecycle, Methods, EdgeCases}
 # =============================================================================
-
-
 import os
 import sys
 import time
@@ -56,7 +54,7 @@ def _import_federation_ledger():
 
 
 def _import_metabolic_models():
-    from organs.D_Economy.organs.metabolic_models import Intent, Experience, UtilityLedger
+    from organs.D_Economy.organs.metabolic_models import Experience, Intent, UtilityLedger
     return Intent, Experience, UtilityLedger
 
 

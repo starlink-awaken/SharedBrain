@@ -20,8 +20,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, Federation)}
 # 功能 ⊢ {Show_Status, Ping_Node, Register_Parser}
 # =============================================================================
-
-
 import asyncio
 import json
 import os

@@ -227,7 +227,9 @@ class URIRouter:
         async def _memory_workspace_handler(uri: str, params: dict | None = None) -> Any:
             """Stub for bos://memory/workspace/* (holographic blackboard)."""
             try:
-                import importlib, os as _os, sys as _sys
+                import importlib
+                import os as _os
+                import sys as _sys
                 _project_root = _os.path.abspath(".")
                 _mem_path = _os.path.join(_project_root, "organs", "D-Memory", "organs")
                 if _mem_path not in _sys.path:
@@ -253,7 +255,9 @@ class URIRouter:
         async def _economy_ledger_handler(uri: str, params: dict | None = None) -> Any:
             """Lazy handler — routes to D-Economy/EnergyLedger."""
             try:
-                import importlib, os as _os, sys as _sys
+                import importlib
+                import os as _os
+                import sys as _sys
                 _econ_path = _os.path.join(_os.path.abspath("."), "organs", "D-Economy", "organs")
                 if _econ_path not in _sys.path:
                     _sys.path.insert(0, _econ_path)

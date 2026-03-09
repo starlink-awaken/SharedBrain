@@ -13,8 +13,6 @@ Summary: BaseMembrane compliance tests for D-Logos organ service classes
 # BaseMembrane, exposing the required organ_id / organ_name / status interface.
 # =============================================================================
 
-import sys
-from pathlib import Path
 import pytest
 
 # ---------------------------------------------------------------------------
@@ -244,6 +242,7 @@ class TestUUIDUniqueness:
 
     def test_organ_ids_are_valid_uuid_format(self):
         import uuid
+
         from organs.D_Logos.organs.diff_analyzer import DiffAnalyzer
         obj = DiffAnalyzer()
         # Should not raise
@@ -256,27 +255,23 @@ class TestUUIDUniqueness:
 
 class TestBasemembraneInheritance:
     def test_req_manager_is_basemembrane(self, req_manager):
-        from organs.D_Logos.organs.req_manager import RequirementManager
         from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+        from organs.D_Logos.organs.req_manager import RequirementManager
         assert isinstance(req_manager, BaseMembrane)
         assert issubclass(RequirementManager, BaseMembrane)
 
     def test_doc_extractor_is_basemembrane(self, doc_extractor):
-        from organs.D_Logos.organs.doc_extractor import DocStatementExtractor
         from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
         assert isinstance(doc_extractor, BaseMembrane)
 
     def test_diff_analyzer_is_basemembrane(self, diff_analyzer):
-        from organs.D_Logos.organs.diff_analyzer import DiffAnalyzer
         from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
         assert isinstance(diff_analyzer, BaseMembrane)
 
     def test_doc_generator_is_basemembrane(self, doc_generator):
-        from organs.D_Logos.organs.doc_generator import DocGenerator
         from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
         assert isinstance(doc_generator, BaseMembrane)
 
     def test_impl_scanner_is_basemembrane(self, impl_scanner):
-        from organs.D_Logos.organs.impl_scanner import ImplementationScanner
         from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
         assert isinstance(impl_scanner, BaseMembrane)

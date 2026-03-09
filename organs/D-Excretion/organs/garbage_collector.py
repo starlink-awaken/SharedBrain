@@ -28,24 +28,18 @@ import os
 import sqlite3
 import threading
 import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
-import sys
-import uuid
-
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
-        def __init__(self, metadata_path: str = "unknown"):
-            self.metadata_path = metadata_path
-            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
-
         def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")

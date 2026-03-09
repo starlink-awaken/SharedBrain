@@ -20,8 +20,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, HarnessMetrics)}
 # 功能 ⊢ {Harness_Metrics, Init_Harness, Validate_Metrics}
 # =============================================================================
-
-
 import logging
 import time
 from collections import defaultdict

@@ -21,8 +21,6 @@ from __future__ import annotations
 # SynapseLink in realistic multi-node simulation scenarios — without any
 # real network I/O.
 # =============================================================================
-
-
 import asyncio
 import time
 from dataclasses import dataclass

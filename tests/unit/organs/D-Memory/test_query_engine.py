@@ -24,8 +24,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestQueryEngine)}
 # 功能 ⊢ {Test_Query, Query_Engine, Engine_Init}
 # =============================================================================
-
-
 import os
 import sys
 import tempfile

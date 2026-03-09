@@ -29,8 +29,6 @@ from __future__ import annotations
 #   6. daemon_preflight reads BOS_API_PORT env var
 #   7. daemon_preflight handles connection refused within timeout
 # =============================================================================
-
-
 import urllib.error
 from unittest.mock import MagicMock, patch
 

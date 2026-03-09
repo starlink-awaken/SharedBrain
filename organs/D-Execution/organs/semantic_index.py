@@ -3,6 +3,7 @@ import logging
 import os
 
 import numpy as np
+
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:  # pragma: no cover

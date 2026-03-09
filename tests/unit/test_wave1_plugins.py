@@ -30,8 +30,6 @@ from __future__ import annotations
 #   7. _all_plugins merges loader + YAML sources (no duplicates)
 #   8. handle_plugin_list is OFFLINE_CAPABLE (works without daemon)
 # =============================================================================
-
-
 import argparse
 from unittest.mock import patch
 

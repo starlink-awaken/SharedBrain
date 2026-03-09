@@ -8,7 +8,6 @@ Layer: L3
 
 from __future__ import annotations
 
-
 """Append-only audit log for SharedBrain B-OS."""
 # =============================================================================
 # 0. 形式化摘要 ≝

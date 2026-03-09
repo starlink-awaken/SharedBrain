@@ -23,7 +23,7 @@ Authority: organs/D-Genesis/AGENTS.md
 # =============================================================================
 
 
-from organs.D_Genesis.organs.organ_incubator import OrganDescriptor, OrganIncubator, OrganState
 from organs.D_Genesis.organs.evolution_scheduler import EvolutionScheduler, EvolutionTrigger
+from organs.D_Genesis.organs.organ_incubator import OrganDescriptor, OrganIncubator, OrganState
 
 __all__ = ["OrganIncubator", "OrganDescriptor", "OrganState", "EvolutionScheduler", "EvolutionTrigger"]

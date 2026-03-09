@@ -20,12 +20,9 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, UnifiedMemoryApi)}
 # 功能 ⊢ {Unified_Memory, Memory_Api, Api_Init}
 # =============================================================================
-
 # 🧠 Unified Memory API (M3-T4)
 # 职责: 提供统一的跨记忆查询接口，并行查询 HoloMemory / FactGraph / NKS，
 #       合并、去重、排序结果，向调用方隐藏底层记忆子系统差异。
-
-
 import asyncio
 import logging
 import time
@@ -38,7 +35,9 @@ try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:
     try:
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # type: ignore[no-redef]
+        from nucleus.Z_Microkernel.gateways.base_membrane import (
+            BaseMembrane,  # type: ignore[no-redef]
+        )
     except ImportError:
         class BaseMembrane:  # type: ignore[no-redef]
             """Fallback stub when nucleus is not importable."""

@@ -25,8 +25,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, Ask)}
 # 功能 ⊢ {Route_NL, Handle_Ask, Register_Parser}
 # =============================================================================
-
-
 import json
 import re
 import sys

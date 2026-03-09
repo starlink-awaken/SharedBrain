@@ -20,8 +20,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, SynapseLink)}
 # 功能 ⊢ {Handshake, Heartbeat, Peer_Registry}
 # =============================================================================
-
-
 import asyncio
 import hashlib
 import hmac

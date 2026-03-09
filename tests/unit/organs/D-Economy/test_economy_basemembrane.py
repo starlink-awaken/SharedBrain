@@ -140,21 +140,24 @@ class TestFederationLedgerBaseMembrane:
 
 class TestMetabolicMonitorBaseMembrane:
     def test_is_instance_of_base_membrane(self):
-        from metabolism import MetabolicMonitor
         import os
+
+        from metabolism import MetabolicMonitor
         obj = MetabolicMonitor(pid=os.getpid(), worker_id="test", budget_eu=60.0)
         assert isinstance(obj, BaseMembrane), "MetabolicMonitor must inherit BaseMembrane"
 
     def test_has_metadata_path(self):
-        from metabolism import MetabolicMonitor
         import os
+
+        from metabolism import MetabolicMonitor
         obj = MetabolicMonitor(pid=os.getpid(), worker_id="test", budget_eu=60.0)
         assert hasattr(obj, "metadata_path")
         assert "metabolism" in obj.metadata_path
 
     def test_has_organ_name(self):
-        from metabolism import MetabolicMonitor
         import os
+
+        from metabolism import MetabolicMonitor
         obj = MetabolicMonitor(pid=os.getpid(), worker_id="test", budget_eu=60.0)
         assert hasattr(obj, "organ_name")
         assert obj.organ_name == "metabolism"

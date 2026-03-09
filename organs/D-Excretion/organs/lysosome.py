@@ -10,20 +10,15 @@ import json
 import logging
 import os
 import shutil
-from pathlib import Path
-
 import sys
 import uuid
+from pathlib import Path
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
-        def __init__(self, metadata_path: str = "unknown"):
-            self.metadata_path = metadata_path
-            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
-
         def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")

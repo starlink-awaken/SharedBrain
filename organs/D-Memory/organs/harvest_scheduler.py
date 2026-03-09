@@ -27,7 +27,6 @@ from __future__ import annotations
 # 外延 ≝ {s | s ∈ D-Memory ∧ schedules(s, MemoryHarvest)}
 # 功能 ⊢ {Start, Stop, ScheduleHarvest, TriggerHarvest, GetStatus}
 # =============================================================================
-
 # 🌾 记忆收割调度器 (Memory Harvest Scheduler)
 # 职责: 管理周期性记忆整合任务，将短期记忆巩固至长期存储
 # 架构:
@@ -35,20 +34,21 @@ from __future__ import annotations
 #   Harvest Cycle   — 可配置的周期性触发
 #   Manual Trigger  — 支持即时手动触发
 #   Status Report   — 提供运行状态查询接口
-
-
 import logging
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Callable
+from typing import Any
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:
     try:
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # type: ignore[no-redef]
+        from nucleus.Z_Microkernel.gateways.base_membrane import (
+            BaseMembrane,  # type: ignore[no-redef]
+        )
     except ImportError:
         class BaseMembrane:  # type: ignore[no-redef]
             """Fallback stub when nucleus is not importable."""

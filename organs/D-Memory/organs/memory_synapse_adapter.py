@@ -22,10 +22,7 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, MemorySynapseAdapter)}
 # 功能 ⊢ {Memory_Synapse, Synapse_Adapter, Adapter_Init}
 # =============================================================================
-
 # 🧠 D-Memory Synapse Adapter — bridges HoloMemory into the Synapse bus.
-
-
 import logging
 from typing import Any
 

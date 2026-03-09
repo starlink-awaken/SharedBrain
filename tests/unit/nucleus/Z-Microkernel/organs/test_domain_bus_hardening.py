@@ -21,8 +21,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestDomainBusHardening)}
 # 功能 ⊢ {Test_Domain, Domain_Bus, Bus_Init}
 # =============================================================================
-
-
 import pytest
 
 from nucleus.Z_Microkernel.organs.domain.domain_bus import DomainBus

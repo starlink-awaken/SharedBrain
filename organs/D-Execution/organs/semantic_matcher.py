@@ -2,6 +2,7 @@ import logging
 from dataclasses import dataclass
 
 from organs.semantic_index import SemanticIndex
+
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:  # pragma: no cover

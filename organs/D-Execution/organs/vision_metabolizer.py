@@ -30,6 +30,7 @@ if _project_root not in sys.path:
     sys.path.insert(0, _project_root)
 
 from organs.D_Execution.organs.intent_particle import IntentParticle, MetabolicStage
+
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:  # pragma: no cover

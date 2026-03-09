@@ -28,13 +28,11 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Economy ∧ bridges(e, D-Genesis, D-Economy)}
 # 功能 ⊢ {RegisterSource, DistributeReward, GetHistory}
 # =============================================================================
-
-
 import logging
 import time
 from collections import defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable
 
 _log = logging.getLogger(__name__)
 

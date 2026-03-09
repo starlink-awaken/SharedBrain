@@ -12,7 +12,6 @@ Authority: organs/D-Execution/AGENTS.md
 
 from __future__ import annotations
 
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,8 +20,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, SnapshotManager)}
 # 功能 ⊢ {Snapshot_Manager, Init_Snapshot, Validate_Manager}
 # =============================================================================
-
-
 import json
 import logging
 import shutil
@@ -32,6 +29,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 from typing import Any
+
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:  # pragma: no cover

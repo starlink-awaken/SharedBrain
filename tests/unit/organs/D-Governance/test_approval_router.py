@@ -15,8 +15,6 @@ from __future__ import annotations
 # Tests for organs/D_Governance/organs/approval_router.py
 # Target: 25+ tests covering submit, route, decide, list, history
 # =============================================================================
-
-
 import sys
 import tempfile
 import time
@@ -39,9 +37,7 @@ from organs.D_Governance.organs.approval_router import (
     STATUS_ROUTED,
     ApprovalRequest,
     ApprovalRouter,
-    Decision,
 )
-
 
 # ---------------------------------------------------------------------------
 # Fixtures

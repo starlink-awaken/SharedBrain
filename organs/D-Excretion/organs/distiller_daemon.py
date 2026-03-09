@@ -15,19 +15,15 @@ from pathlib import Path
 _log = logging.getLogger(__name__)
 
 
-from energy_ledger import Ledger
-
 import uuid
+
+from energy_ledger import Ledger
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
-        def __init__(self, metadata_path: str = "unknown"):
-            self.metadata_path = metadata_path
-            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
-
         def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")

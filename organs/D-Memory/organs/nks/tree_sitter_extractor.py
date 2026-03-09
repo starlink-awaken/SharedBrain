@@ -18,8 +18,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TreeSitterExtractor)}
 # 功能 ⊢ {Tree_Sitter, Sitter_Extractor, Extractor_Init}
 # =============================================================================
-
-
 import logging
 import re
 import uuid

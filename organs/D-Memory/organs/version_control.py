@@ -23,8 +23,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, VersionControl)}
 # 功能 ⊢ {Version_Control, Init_Version, Validate_Control}
 # =============================================================================
-
-
 import json
 import logging
 import sqlite3

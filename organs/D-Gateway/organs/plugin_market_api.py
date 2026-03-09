@@ -25,8 +25,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Organs ∧ uses(e, PluginMarketAPI)}
 # 功能 ⊢ {List_Plugins, Get_Plugin, Install_Plugin, Search_Plugins}
 # =============================================================================
-
-
 import time
 from dataclasses import dataclass, field
 from pathlib import Path

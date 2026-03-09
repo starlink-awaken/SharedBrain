@@ -20,11 +20,7 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, BosUri)}
 # 功能 ⊢ {Bos_Uri, Init_Bos, Validate_Uri}
 # =============================================================================
-
-
 # bos_uri.py
-
-
 import logging
 import uuid
 from dataclasses import dataclass, field

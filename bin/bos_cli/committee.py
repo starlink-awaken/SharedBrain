@@ -18,8 +18,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, Committee_CLI)}
 # 功能 ⊢ {List_Domains, Create_Committee, Show_Info, Deliberate}
 # =============================================================================
-
-
 import sys
 from pathlib import Path
 

@@ -27,14 +27,13 @@ Tests cover:
 import asyncio
 import time
 import uuid
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import pytest
 
 # ---------------------------------------------------------------------------
 # Fixtures & helpers
 # ---------------------------------------------------------------------------
-
 from nucleus.interfaces.trace_context import (
     TraceContext,
     TraceSpan,
@@ -417,7 +416,7 @@ def test_trace_ids_consistent_in_chain():
 
 
 def test_workflow_engine_accepts_trace_ctx():
-    from organs.D_Governance.organs.workflow_engine import WorkflowEngine, WorkflowPhase
+    from organs.D_Governance.organs.workflow_engine import WorkflowEngine
 
     clear_trace()
     ctx = _fresh_trace("workflow-test")

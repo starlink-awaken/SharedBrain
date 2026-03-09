@@ -31,8 +31,6 @@ from __future__ import annotations
 # 7. _check_daemon_port_config returns FAIL for invalid port
 # 8. _check_daemon_port_config uses env var when set
 # =============================================================================
-
-
 import sys
 from pathlib import Path
 

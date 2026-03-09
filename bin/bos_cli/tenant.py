@@ -20,8 +20,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, Tenant_CLI)}
 # 功能 ⊢ {List_Tenants, Create_Tenant, Show_Info, Reset_Quota, Set_Quota}
 # =============================================================================
-
-
 import sys
 from pathlib import Path
 

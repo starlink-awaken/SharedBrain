@@ -18,8 +18,6 @@ from __future__ import annotations
 # Contracts for NodeIdentity, NodeRecord, RemoteNode, RoutingDecision,
 # _CircuitBreaker, ClusterRegistry, ParsedBOSURI, NodeIdentityManager.
 # =============================================================================
-
-
 import time
 import uuid
 

@@ -8,7 +8,6 @@ Layer: L3
 
 from __future__ import annotations
 
-
 """Reinforcement learning optimizer for task routing in SharedBrain B-OS."""
 
 
@@ -17,6 +16,7 @@ import threading
 import time
 from collections import defaultdict
 from dataclasses import dataclass, field
+
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:  # pragma: no cover

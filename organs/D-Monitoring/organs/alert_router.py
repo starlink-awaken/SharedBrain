@@ -150,7 +150,7 @@ class AlertRouter(BaseMembrane):
         self,
         metric_stats: MetricStats,
         slo_status: SLOStatus,
-        trace_ctx: "TraceContext | None" = None,
+        trace_ctx: TraceContext | None = None,
     ) -> list[Alert]:
         """Evaluate metrics and SLO status, return alerts (respecting suppression).
 

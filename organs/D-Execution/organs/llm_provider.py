@@ -12,7 +12,6 @@ Authority: organs/D-Execution/AGENTS.md
 
 from __future__ import annotations
 
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,8 +20,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, LlmProvider)}
 # 功能 ⊢ {Llm_Provider, Init_Llm, Validate_Provider}
 # =============================================================================
-
-
 import logging
 import uuid
 from dataclasses import dataclass, field

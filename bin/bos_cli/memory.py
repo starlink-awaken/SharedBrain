@@ -27,8 +27,6 @@ from __future__ import annotations
 # tiers by default. Private (hot/working-memory) is NEVER exposed without
 # the explicit --include-private flag. This is a Guardian security condition.
 # =============================================================================
-
-
 import argparse
 import json
 import sqlite3

@@ -20,8 +20,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, ModelValidator)}
 # 功能 ⊢ {Model_Validator, Init_Model, Validate_Validator}
 # =============================================================================
-
-
 import hashlib
 import logging
 import time
@@ -29,6 +27,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 from typing import Any
+
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:  # pragma: no cover

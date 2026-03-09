@@ -20,14 +20,13 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, NksTaskPlanner)}
 # 功能 ⊢ {Nks_Task, Task_Planner, Planner_Init}
 # =============================================================================
-
-
 import logging
 import re
 import uuid
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
+
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:  # pragma: no cover

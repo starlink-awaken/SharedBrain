@@ -31,7 +31,6 @@ This scheduler:
 
 from __future__ import annotations
 
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -40,8 +39,6 @@ from __future__ import annotations
 # 外延 ≝ {s | s ∈ Z-Microkernel ∧ implements(s, RuleS)}
 # 功能 ⊢ {Reflect, GatherStats, StoreInsights, ScheduleCycle}
 # =============================================================================
-
-
 import json
 import logging
 import sqlite3

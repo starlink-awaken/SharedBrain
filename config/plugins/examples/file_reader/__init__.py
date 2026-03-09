@@ -24,8 +24,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Plugins ∧ implements(e, SynapsePlugin)}
 # 功能 ⊢ {Read_File, Search_Files}
 # =============================================================================
-
-
 from pathlib import Path
 
 from nucleus.interfaces.plugin_interface import PluginMetadata, SynapsePlugin

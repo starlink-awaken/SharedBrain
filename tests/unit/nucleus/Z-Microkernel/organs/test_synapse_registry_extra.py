@@ -21,8 +21,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestSynapseRegistryExtra)}
 # 功能 ⊢ {Test_Synapse, Synapse_Registry, Registry_Init}
 # =============================================================================
-
-
 import sqlite3
 import threading
 import time

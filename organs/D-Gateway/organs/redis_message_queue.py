@@ -19,8 +19,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, RedisMessageQueue)}
 # 功能 ⊢ {Redis_Message, Message_Queue, Queue_Init}
 # =============================================================================
-
-
 import json
 import logging
 import os

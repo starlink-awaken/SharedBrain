@@ -20,8 +20,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Role)}
 # 功能 ⊢ {Init_Role, Execute_Role, Validate_Role}
 # =============================================================================
-
-
 import logging
 import time
 from abc import ABC, abstractmethod

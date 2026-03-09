@@ -23,10 +23,6 @@ from __future__ import annotations
 # BaseMembrane, set correct domain metadata, and retain existing functionality.
 # =============================================================================
 
-
-import pytest
-from unittest.mock import MagicMock, patch
-
 # ---------------------------------------------------------------------------
 # BaseMembrane (real or stub — conftest adds nucleus to sys.path)
 # ---------------------------------------------------------------------------
@@ -402,7 +398,7 @@ class TestExistingFunctionality:
     """Smoke-test key functionality to ensure nothing was broken."""
 
     def test_rate_limiter_basic_check(self):
-        from organs.D_Gateway.organs.rate_limiter import RateLimiter, RateLimitConfig
+        from organs.D_Gateway.organs.rate_limiter import RateLimitConfig, RateLimiter
         limiter = RateLimiter()
         cfg = RateLimitConfig(requests_per_second=10.0)
         result = limiter.is_allowed("127.0.0.1", "/health", cfg)
@@ -444,6 +440,7 @@ class TestExistingFunctionality:
 
     def test_plugin_market_api_list_empty(self, tmp_path):
         import json
+
         from organs.D_Gateway.organs.plugin_market_api import PluginMarketAPI
         registry = tmp_path / "plugins.json"
         registry.write_text(json.dumps([]))

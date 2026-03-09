@@ -18,9 +18,7 @@ Authority: organs/D-Genesis/AGENTS.md
 import os
 import sys
 import time
-from unittest.mock import MagicMock, patch
-
-import pytest
+from unittest.mock import MagicMock
 
 # ── Path setup ────────────────────────────────────────────────────────────────
 _BOS_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../.."))
@@ -29,8 +27,8 @@ sys.path.insert(0, os.path.join(_BOS_ROOT, "nucleus/Z-Microkernel/organs"))
 sys.path.insert(0, os.path.join(_BOS_ROOT, "organs/D-Genesis/organs"))
 
 from evolution_scheduler import EvolutionScheduler, EvolutionTrigger  # noqa: E402
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # noqa: E402
 
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # noqa: E402
 
 # =============================================================================
 # Suite: Basic lifecycle & BaseMembrane compliance

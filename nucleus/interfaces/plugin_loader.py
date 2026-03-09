@@ -25,8 +25,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Nucleus ∧ uses(e, PluginLoader)}
 # 功能 ⊢ {Discover_Plugins, Load_Plugin, Unload_Plugin, List_Plugins}
 # =============================================================================
-
-
 import importlib.util
 import logging
 import sys

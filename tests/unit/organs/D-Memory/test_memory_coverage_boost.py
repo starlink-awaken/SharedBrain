@@ -24,17 +24,13 @@ from __future__ import annotations
 #   F) BaseMembrane inheritance verification (all swept classes)
 #   G) HarvestStatus / HarvestResult data classes
 # =============================================================================
-
-
 import os
 import sys
 import tempfile
-import threading
 import time
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
-from unittest.mock import MagicMock, patch
 
 # ---------------------------------------------------------------------------
 # Path bootstrap (mirrors existing tests in this directory)
@@ -223,7 +219,13 @@ class TestRoleCacheBasic(unittest.TestCase):
     def setUp(self):
         try:
             from organs.D_Memory.organs.role_cache import RoleCache
-            from organs.D_Memory.organs.role_profile import RoleProfile, RoleType, Personality, Permissions, RoleState
+            from organs.D_Memory.organs.role_profile import (
+                Permissions,
+                Personality,
+                RoleProfile,
+                RoleState,
+                RoleType,
+            )
         except ImportError as exc:
             self.skipTest(f"RoleCache unavailable: {exc}")
 
@@ -359,7 +361,7 @@ class TestSessionStorageCRUD(unittest.TestCase):
         self.storage = SessionStorage(self.db)
         self.RoleWorkerSession = RoleWorkerSession
 
-    def _make_session(self, sid: str = "s1") -> "RoleWorkerSession":
+    def _make_session(self, sid: str = "s1") -> RoleWorkerSession:
         now = datetime.now(tz=timezone.utc)
         return self.RoleWorkerSession(
             session_id=sid,

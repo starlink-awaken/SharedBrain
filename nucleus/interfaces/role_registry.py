@@ -25,8 +25,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, RoleRegistry)}
 # 功能 ⊢ {Discover_Roles, Load_Roles, Override_User_Roles, Hot_Reload}
 # =============================================================================
-
-
 import logging
 import re
 from dataclasses import dataclass, field

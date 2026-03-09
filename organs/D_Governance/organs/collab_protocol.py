@@ -8,7 +8,6 @@ Layer: L3
 
 from __future__ import annotations
 
-
 """Collaboration protocol standards — canonical source (nucleus/governance).
 
 conductor/collaboration_protocol.py is a thin re-export facade.

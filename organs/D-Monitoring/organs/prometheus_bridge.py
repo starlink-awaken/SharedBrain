@@ -29,7 +29,6 @@ from __future__ import annotations
 import threading
 import time
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -43,7 +42,7 @@ except ImportError:  # pragma: no cover
 class _MetricSample:
     """A single label-set sample for a metric."""
 
-    labels: Dict[str, str]
+    labels: dict[str, str]
     value: float
     timestamp: float = field(default_factory=time.time)
 
@@ -55,10 +54,10 @@ class _MetricDescriptor:
     name: str
     help_text: str
     metric_type: str  # "gauge" | "counter"
-    label_names: List[str]
-    samples: Dict[str, _MetricSample] = field(default_factory=dict)
+    label_names: list[str]
+    samples: dict[str, _MetricSample] = field(default_factory=dict)
 
-    def _label_key(self, label_values: Dict[str, str]) -> str:
+    def _label_key(self, label_values: dict[str, str]) -> str:
         return ",".join(f"{k}={v}" for k, v in sorted(label_values.items()))
 
 
@@ -80,7 +79,7 @@ class PrometheusBridge(BaseMembrane):
     def __init__(self, namespace: str = "") -> None:
         super().__init__(metadata_path="organs/D-Monitoring/organs/prometheus_bridge.py")
         self._namespace = namespace
-        self._metrics: Dict[str, _MetricDescriptor] = {}
+        self._metrics: dict[str, _MetricDescriptor] = {}
         self._lock = threading.Lock()
 
     # ------------------------------------------------------------------
@@ -107,7 +106,7 @@ class PrometheusBridge(BaseMembrane):
         self,
         name: str,
         help_text: str,
-        label_names: Optional[List[str]] = None,
+        label_names: list[str] | None = None,
     ) -> None:
         """Register a Gauge metric.
 
@@ -137,7 +136,7 @@ class PrometheusBridge(BaseMembrane):
         self,
         name: str,
         help_text: str,
-        label_names: Optional[List[str]] = None,
+        label_names: list[str] | None = None,
     ) -> None:
         """Register a Counter metric.
 
@@ -171,7 +170,7 @@ class PrometheusBridge(BaseMembrane):
         self,
         name: str,
         value: float,
-        labels: Optional[Dict[str, str]] = None,
+        labels: dict[str, str] | None = None,
     ) -> None:
         """Set a gauge to a specific value.
 
@@ -196,7 +195,7 @@ class PrometheusBridge(BaseMembrane):
         self,
         name: str,
         amount: float = 1.0,
-        labels: Optional[Dict[str, str]] = None,
+        labels: dict[str, str] | None = None,
     ) -> None:
         """Increment a counter by *amount*.
 
@@ -236,7 +235,7 @@ class PrometheusBridge(BaseMembrane):
         Returns:
             Multi-line string in Prometheus text format (version 0.0.4).
         """
-        lines: List[str] = []
+        lines: list[str] = []
         with self._lock:
             metrics_snapshot = dict(self._metrics)
 
@@ -263,7 +262,7 @@ class PrometheusBridge(BaseMembrane):
     # Convenience: list registered metrics
     # ------------------------------------------------------------------
 
-    def list_metrics(self) -> List[str]:
+    def list_metrics(self) -> list[str]:
         """Return sorted list of all registered metric full names."""
         with self._lock:
             return sorted(self._metrics.keys())

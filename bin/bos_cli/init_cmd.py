@@ -16,7 +16,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 
 from __future__ import annotations
 
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -24,8 +23,6 @@ from __future__ import annotations
 # 功能 ⊢ {Handle_Init, Detect_Context, Print_Banner, Write_Marker}
 # Target: first "wow" moment ≤60 seconds
 # =============================================================================
-
-
 import json
 import time
 from pathlib import Path

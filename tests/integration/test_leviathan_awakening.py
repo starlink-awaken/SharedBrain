@@ -52,11 +52,11 @@ _cm_mod = _ilu.module_from_spec(_cm_spec)
 sys.modules["role_matcher"] = _cm_mod
 _cm_spec.loader.exec_module(_cm_mod)  # type: ignore[union-attr]
 
-from role_matcher import CapabilityMatcher
 from intent_digestor import Digestor
 from intent_particle import MetabolicStage
 from metabolic_monitor import MetabolicMonitor
 from phagocyte_core import PhagocyteCore
+from role_matcher import CapabilityMatcher
 
 
 class TestLeviathanAwakening(unittest.TestCase):

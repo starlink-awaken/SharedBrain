@@ -26,21 +26,21 @@ sys.path.insert(0, os.path.join(_BOS_ROOT, "nucleus/Z-Microkernel/organs"))
 sys.path.insert(0, os.path.join(_BOS_ROOT, "organs/D-Genesis/organs"))
 sys.path.insert(0, os.path.join(_BOS_ROOT, "organs/D-Genesis/organs/memrl"))
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # noqa: E402
-
 # ── Existing classes (already had BaseMembrane) ───────────────────────────────
 from autonomous_evolver import AutonomousEvolver  # noqa: E402
-from reinforcement_learning_engine import ReinforcementLearningEngine  # noqa: E402
-from meta_learning_engine import MetaLearningEngine  # noqa: E402
 from evolution_forge import EvolutionForge  # noqa: E402
-from exploration_engine import ExplorationEngine  # noqa: E402
-from learning_orchestrator import LearningOrchestrator  # noqa: E402
 
 # ── New EvolutionScheduler ────────────────────────────────────────────────────
 from evolution_scheduler import EvolutionScheduler  # noqa: E402
+from exploration_engine import ExplorationEngine  # noqa: E402
+from learning_orchestrator import LearningOrchestrator  # noqa: E402
+from meta_learning_engine import MetaLearningEngine  # noqa: E402
 
 # ── Newly converted classes ───────────────────────────────────────────────────
 from organ_incubator import OrganIncubator  # noqa: E402
+from reinforcement_learning_engine import ReinforcementLearningEngine  # noqa: E402
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # noqa: E402
 
 # Note: Some newly-converted classes (GeneStitcher, Phagocyte, LifeCompiler,
 # RoleAssembler, PrimordialSoil) use local sys-path dependencies that are not

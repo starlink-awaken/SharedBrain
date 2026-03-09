@@ -13,7 +13,6 @@ Summary: BaseMembrane compliance tests for D-Excretion organ service classes
 # BaseMembrane, AND that core D-Excretion functionality is intact.
 # =============================================================================
 
-from pathlib import Path
 
 import pytest
 
@@ -296,13 +295,13 @@ class TestExcretionBasemembraneInheritance:
         assert issubclass(GarbageCollector, BaseMembrane)
 
     def test_lysosome_protocol_is_basemembrane(self, lysosome_protocol):
-        from lysosome_protocol import BaseMembrane, LysosomeProtocol
+        from lysosome_protocol import BaseMembrane
         assert isinstance(lysosome_protocol, BaseMembrane)
 
     def test_archive_manager_is_basemembrane(self, archive_manager):
-        from archive_manager import BaseMembrane, ArchiveManager
+        from archive_manager import BaseMembrane
         assert isinstance(archive_manager, BaseMembrane)
 
     def test_lysosome_is_basemembrane(self, lysosome):
-        from lysosome import BaseMembrane, Lysosome
+        from lysosome import BaseMembrane
         assert isinstance(lysosome, BaseMembrane)

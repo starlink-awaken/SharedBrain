@@ -20,12 +20,9 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, CrossNodeSynapse)}
 # 功能 ⊢ {Cross_Node, Node_Synapse, Synapse_Init}
 # =============================================================================
-
 # 🔌 RemoteSynapseProxy (M3-T2)
 # 职责: 将远程 BOS 节点包装为本地 ISynapseWorker 接口，
 #       使 SynapseRouter 无需感知网络边界即可路由到跨节点 Worker。
-
-
 import asyncio
 import logging
 import time

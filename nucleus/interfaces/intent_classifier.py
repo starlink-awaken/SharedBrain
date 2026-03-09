@@ -25,8 +25,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, IntentClassifier)}
 # 功能 ⊢ {Classify_Intent, Detect_Complexity, Route_LLM}
 # =============================================================================
-
-
 import re
 from dataclasses import dataclass, field
 from enum import Enum

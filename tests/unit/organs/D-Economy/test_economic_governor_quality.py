@@ -28,8 +28,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Economy ∧ implements(e, TestEconomicGovernorQuality)}
 # 功能 ⊢ {Test_Economic, Economic_Governor, Governor_Init}
 # =============================================================================
-
-
 import os
 import sys
 import threading

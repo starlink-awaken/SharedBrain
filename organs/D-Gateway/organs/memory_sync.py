@@ -20,8 +20,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, MemorySync)}
 # 功能 ⊢ {Sync_Memory, Merge_Remote, Resolve_Conflicts}
 # =============================================================================
-
-
 import json
 import logging
 import os

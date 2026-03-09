@@ -24,8 +24,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, Roles)}
 # 功能 ⊢ {List_Roles, Show_Role_Info, Register_Parser}
 # =============================================================================
-
-
 import sys
 from pathlib import Path
 

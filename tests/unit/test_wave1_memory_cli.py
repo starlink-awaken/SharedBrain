@@ -31,8 +31,6 @@ from __future__ import annotations
 # 7. JSON output mode works for tiers
 # 8. Empty DB returns graceful "no results" for query
 # =============================================================================
-
-
 import argparse
 import json
 import sqlite3

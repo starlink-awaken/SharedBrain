@@ -24,8 +24,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, AsyncUtils)}
 # 功能 ⊢ {Async_Utils, Init_Async, Validate_Utils}
 # =============================================================================
-
-
 # =============================================================================
 # ASYNC GOVERNANCE POLICY (SharedBrain B-OS)
 # =============================================================================
@@ -47,8 +45,6 @@ from __future__ import annotations
 # Rule 6 – `asyncio.run()` is only legal at the very top-level entry-point
 #           of a process (e.g. `if __name__ == "__main__"`).
 # =============================================================================
-
-
 import asyncio
 import atexit
 import concurrent.futures

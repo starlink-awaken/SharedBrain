@@ -22,10 +22,7 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, LlmSynapseAdapter)}
 # 功能 ⊢ {Llm_Synapse, Synapse_Adapter, Adapter_Init}
 # =============================================================================
-
 # 🔌 LLM Synapse Adapter — bridges LLM capability into the Synapse bus
-
-
 import logging
 import threading
 from typing import Any

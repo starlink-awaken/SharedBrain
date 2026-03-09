@@ -20,8 +20,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Economy ∧ implements(e, FederationLedger)}
 # 功能 ⊢ {Record_Transfer, Get_Balance, Get_Transfers}
 # =============================================================================
-
-
 import logging
 import sqlite3
 import time

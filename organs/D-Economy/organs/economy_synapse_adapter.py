@@ -22,10 +22,7 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Economy ∧ implements(e, EconomySynapseAdapter)}
 # 功能 ⊢ {Economy_Synapse, Synapse_Adapter, Adapter_Init}
 # =============================================================================
-
 # 💰 D-Economy Synapse Adapter — bridges EnergyLedger into the Synapse bus.
-
-
 import logging
 from typing import Any
 

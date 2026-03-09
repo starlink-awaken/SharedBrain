@@ -21,8 +21,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, SessionManager)}
 # 功能 ⊢ {Session_Manager, Init_Session, Validate_Manager}
 # =============================================================================
-
-
 import json
 import logging
 import sqlite3

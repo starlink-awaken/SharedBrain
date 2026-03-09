@@ -20,8 +20,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Tests ∧ validates(e, FederationRouter)}
 # 功能 ⊢ {Test_BOS_URI, Test_Router, Test_Memory_Sync, Test_Ledger}
 # =============================================================================
-
-
 import sqlite3
 import time
 from unittest.mock import AsyncMock, MagicMock

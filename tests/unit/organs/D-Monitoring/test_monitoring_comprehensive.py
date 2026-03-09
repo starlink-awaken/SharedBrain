@@ -29,12 +29,9 @@ import time
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-import pytest
-
 # ---------------------------------------------------------------------------
 # SLORecorder
 # ---------------------------------------------------------------------------
-
 from organs.D_Monitoring.organs.slo_recorder import SLORecorder, SLOStatus
 
 
@@ -239,7 +236,7 @@ class TestMetricsCollectorRecord:
 # AlertRouter
 # ---------------------------------------------------------------------------
 
-from organs.D_Monitoring.organs.alert_router import AlertRouter, Alert, AlertLevel
+from organs.D_Monitoring.organs.alert_router import Alert, AlertLevel, AlertRouter
 
 
 def _make_stats(

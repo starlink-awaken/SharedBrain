@@ -25,8 +25,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestParallelExtractor)}
 # 功能 ⊢ {Test_Parallel, Parallel_Extractor, Extractor_Init}
 # =============================================================================
-
-
 import os
 import sys
 import time

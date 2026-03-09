@@ -22,8 +22,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Execution ∧ extends(e, BosPlugin)}
 # 功能 ⊢ {Define_Contract, Lifecycle_Management, Health_Reporting}
 # =============================================================================
-
-
 import logging
 from enum import Enum
 from typing import Any

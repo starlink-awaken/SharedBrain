@@ -18,8 +18,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestNksTaskPlanner)}
 # 功能 ⊢ {Test_Nks, Nks_Task, Task_Init}
 # =============================================================================
-
-
 import logging
 import os
 import sys

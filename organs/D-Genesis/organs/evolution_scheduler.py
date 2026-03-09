@@ -18,12 +18,10 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, EvolutionScheduler)}
 # 功能 ⊢ {Schedule_Evolution, Trigger_Training, Distill_Archetypes}
 # =============================================================================
-
-
 import logging
 import threading
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 try:

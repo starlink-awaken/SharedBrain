@@ -26,8 +26,6 @@ from __future__ import annotations
 # 2. doctor_roles_check — SystemDoctor._check_roles_path returns PASS
 # 3. axiom_footer  — _daily_axiom() returns a non-empty SOUL.md axiom
 # =============================================================================
-
-
 import sys
 from pathlib import Path
 

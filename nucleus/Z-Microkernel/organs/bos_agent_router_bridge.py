@@ -8,7 +8,6 @@ Layer: L3
 
 from __future__ import annotations
 
-
 """
 Re-export shim so that both of these import paths resolve to the same module:
 

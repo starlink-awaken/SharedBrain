@@ -20,8 +20,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, NodeIdentity)}
 # 功能 ⊢ {Load_Or_Create, Generate_Identity, Persist_Identity}
 # =============================================================================
-
-
 import base64
 import json
 import logging

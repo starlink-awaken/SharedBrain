@@ -186,7 +186,7 @@ class WorkflowEngine:
         self,
         name: str,
         description: str = "",
-        trace_ctx: "TraceContext | None" = None,
+        trace_ctx: TraceContext | None = None,
     ) -> None:
         self.name = name
         self.description = description
@@ -203,7 +203,7 @@ class WorkflowEngine:
     def phase(
         self,
         phase: WorkflowPhase,
-        trace_ctx: "TraceContext | None" = None,
+        trace_ctx: TraceContext | None = None,
     ) -> Generator[PhaseContext, None, None]:
         """Context manager to run a workflow phase.
 

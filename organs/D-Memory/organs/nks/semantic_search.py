@@ -18,8 +18,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, SemanticSearch)}
 # 功能 ⊢ {Semantic_Search, Init_Semantic, Validate_Search}
 # =============================================================================
-
-
 import hashlib
 import logging
 import sqlite3
