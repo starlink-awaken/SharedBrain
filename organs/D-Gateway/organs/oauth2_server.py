@@ -30,6 +30,13 @@ except ImportError:  # pragma: no cover — optional dependency
     jwt = None  # type: ignore[assignment]
     _JWT_AVAILABLE = False
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
 from .auth_models import (
     AuthenticatedUser,
     AuthenticationError,
@@ -46,7 +53,7 @@ from .auth_models import (
 _log = logging.getLogger(__name__)
 
 
-class OAuth2Server:
+class OAuth2Server(BaseMembrane):
     """
     OAuth2 认证服务器
 
@@ -77,6 +84,7 @@ class OAuth2Server:
             access_token_lifetime: Access Token 有效期 (秒)
             refresh_token_lifetime: Refresh Token 有效期 (秒)
         """
+        super().__init__(metadata_path="organs/D-Gateway/organs/oauth2_server.py")
         self._jwt_secret = jwt_secret or secrets.token_urlsafe(64)
         self._jwt_issuer = jwt_issuer
         self._access_token_lifetime = access_token_lifetime

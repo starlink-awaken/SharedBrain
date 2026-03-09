@@ -34,6 +34,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol, runtime_checkable
 
 from nucleus.Z_Microkernel.organs.async_utils import run_sync
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 
@@ -234,7 +235,7 @@ class _CircuitBreaker:
 # ---------------------------------------------------------------------------
 
 
-class FederationRouter:
+class FederationRouter(BaseMembrane):
     """
     Route MessageEnvelopes to remote BOS nodes via HTTP POST.
 
@@ -251,6 +252,7 @@ class FederationRouter:
                          Defaults to a best-effort stdlib urllib fallback if omitted.
             timeout_s:   Per-request timeout in seconds.
         """
+        super().__init__(metadata_path="organs/D-Gateway/organs/federation_router.py")
         self._nodes: dict[str, NodeRecord] = {}
         self._breakers: dict[str, _CircuitBreaker] = {}
         self._http = http_client

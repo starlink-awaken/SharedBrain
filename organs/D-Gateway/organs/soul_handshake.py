@@ -20,6 +20,13 @@ try:
 except ImportError:
     httpx = None  # type: ignore[assignment]
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
 _log = logging.getLogger(__name__)
 logger = logging.getLogger("bos.soul_handshake")
 
@@ -71,13 +78,14 @@ class ClusterRegistry:
         return len(self.get_alive_nodes())
 
 
-class SoulHandshake:
+class SoulHandshake(BaseMembrane):
     """
     Soul Handshake 协议 (Phase 1 Task 2)
     负责分布式节点间的信任建立与状态对齐。
     """
 
     def __init__(self, node_id: str, cluster_key: str = None):
+        super().__init__(metadata_path="organs/D-Gateway/organs/soul_handshake.py")
         self.node_id = node_id
         # 从环境变量或参数获取集群密钥
         self.cluster_key = cluster_key or os.environ.get("BOS_CLUSTER_KEY", "DEFAULT_SECRET_KEY")

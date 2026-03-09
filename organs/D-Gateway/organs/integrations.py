@@ -42,13 +42,20 @@ try:
 except ImportError:  # pragma: no cover
     AIOHTTP_AVAILABLE = False
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
 
 # =============================================================================
 # GitHub Webhook Handler
 # =============================================================================
 
 
-class GitHubWebhookHandler:
+class GitHubWebhookHandler(BaseMembrane):
     """
     GitHub Webhook 处理器
 
@@ -72,6 +79,7 @@ class GitHubWebhookHandler:
         Args:
             secret: GitHub Webhook 密钥
         """
+        super().__init__(metadata_path="organs/D-Gateway/organs/integrations.py")
         self._secret = secret.encode()
         self._event_handlers: dict[str, Callable] = {}
         self._register_default_handlers()
@@ -304,7 +312,7 @@ class GitHubWebhookHandler:
 # =============================================================================
 
 
-class SlackBotHandler:
+class SlackBotHandler(BaseMembrane):
     """
     Slack Bot 处理器
 
@@ -329,6 +337,7 @@ class SlackBotHandler:
             bot_token: Slack Bot Token (xoxb-...)
             signing_secret: Slack 签名密钥
         """
+        super().__init__(metadata_path="organs/D-Gateway/organs/integrations.py")
         self._bot_token = bot_token
         self._signing_secret = signing_secret
         self._base_url = "https://slack.com/api"
@@ -550,7 +559,7 @@ class SlackBotHandler:
 # =============================================================================
 
 
-class IntegrationHub:
+class IntegrationHub(BaseMembrane):
     """
     外部服务集成中心
 
@@ -562,6 +571,7 @@ class IntegrationHub:
 
     def __init__(self):
         """初始化集成中心"""
+        super().__init__(metadata_path="organs/D-Gateway/organs/integrations.py")
         self._integrations: dict[str, Any] = {}
 
     def register_integration(self, name: str, handler: Any):

@@ -40,6 +40,13 @@ try:
 except ImportError:  # pragma: no cover
     WEBSOCKETS_AVAILABLE = False
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
 
 @dataclass
 class WebSocketConnection:
@@ -98,7 +105,7 @@ class WebSocketEvent:
         return json.dumps(self.to_dict())
 
 
-class WSServer:
+class WSServer(BaseMembrane):
     """
     WebSocket 服务器
 
@@ -128,6 +135,7 @@ class WSServer:
             ping_interval: 心跳间隔 (秒)
             ping_timeout: 心跳超时 (秒)
         """
+        super().__init__(metadata_path="organs/D-Gateway/organs/ws_server.py")
         self._oauth2_server = oauth2_server
         self._host = host
         self._port = port

@@ -76,6 +76,13 @@ from .interfaces import IOAuth2Server, IRateLimiter  # Protocol checks
 from .oauth2_server import OAuth2Server
 from .rate_limiter import RateLimitConfig, RateLimiter
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
 # =============================================================================
 # Constants
 # =============================================================================
@@ -314,7 +321,7 @@ class APIResponse:
         return web.json_response(self.body, status=self.status_code, headers=self.headers)
 
 
-class APIGateway:
+class APIGateway(BaseMembrane):
     """
     RESTful API 网关
 
@@ -344,6 +351,7 @@ class APIGateway:
             cors_origins: 允许的 CORS 源列表
             enable_trailing_slash: 是否启用尾随斜杠重定向
         """
+        super().__init__(metadata_path="organs/D-Gateway/organs/api_gateway.py")
         self._oauth2_server = oauth2_server
         self._rate_limiter = rate_limiter
         # Soft Protocol conformance checks — warn rather than hard-fail for

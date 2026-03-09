@@ -32,6 +32,13 @@ import logging
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
 logger = logging.getLogger(__name__)
 
 _MAX_ENV_BYTES = 4096
@@ -160,7 +167,7 @@ _STATIC_KNOWLEDGE: dict[str, list[dict[str, Any]]] = {
 }
 
 
-class KnowledgeInjector:
+class KnowledgeInjector(BaseMembrane):
     """Injects role-relevant knowledge graph context into worker spawn payloads.
 
     Falls back gracefully when NKS is unavailable — static knowledge is always
@@ -180,6 +187,7 @@ class KnowledgeInjector:
                         ``get_nks_knowledge`` will attempt live graph queries.
                         If ``None``, all queries fall back to static knowledge.
         """
+        super().__init__(metadata_path="organs/D-Gateway/organs/knowledge_injector.py")
         self._nks_bridge = nks_bridge
 
     # ------------------------------------------------------------------

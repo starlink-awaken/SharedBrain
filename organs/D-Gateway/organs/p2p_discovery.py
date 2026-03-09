@@ -32,16 +32,24 @@ logger = logging.getLogger("bos.p2p_discovery")
 
 from .soul_handshake import SoulHandshake
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
 # Constants
 _NODE_EXPIRY_SECONDS: float = 10.0  # remove nodes not seen for this long
 
 
-class P2PDiscovery:
+class P2PDiscovery(BaseMembrane):
     """
     基于 UDP 广播的 P2P 节点发现机制 (Phase 1 Task 1)
     """
 
     def __init__(self, node_id: str, port: int, broadcast_port: int = 49152, interval: float = 3.0):
+        super().__init__(metadata_path="organs/D-Gateway/organs/p2p_discovery.py")
         self.node_id = node_id
         self.port = port
         self.broadcast_port = broadcast_port

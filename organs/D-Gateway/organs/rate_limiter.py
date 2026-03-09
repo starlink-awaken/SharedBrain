@@ -23,6 +23,13 @@ import threading
 import time
 from dataclasses import dataclass, field
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
 _log = logging.getLogger(__name__)
 
 # =============================================================================
@@ -147,7 +154,7 @@ class TokenBucket:
             return tokens_needed / self.refill_rate
 
 
-class RateLimiter:
+class RateLimiter(BaseMembrane):
     """
     限流器
 
@@ -165,6 +172,7 @@ class RateLimiter:
         Args:
             cleanup_interval: 清理过期桶的间隔 (秒)
         """
+        super().__init__(metadata_path="organs/D-Gateway/organs/rate_limiter.py")
         self._buckets: dict[str, TokenBucket] = {}
         self._lock = threading.Lock()
         self._cleanup_interval = cleanup_interval

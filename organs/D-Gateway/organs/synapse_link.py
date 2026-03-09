@@ -35,6 +35,13 @@ from enum import Enum
 
 from .node_identity import NodeIdentity
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
 _log = logging.getLogger(__name__)
 
 __all__ = ["NodeStatus", "RemoteNode", "SynapseLink"]
@@ -116,7 +123,7 @@ class RemoteNode:
 # ---------------------------------------------------------------------------
 
 
-class SynapseLink:
+class SynapseLink(BaseMembrane):
     """Manages connections to remote B-OS nodes.
 
     Responsibilities:
@@ -135,6 +142,7 @@ class SynapseLink:
         handshake_timeout: float = 5.0,
         offline_threshold: int = 3,
     ) -> None:
+        super().__init__(metadata_path="organs/D-Gateway/organs/synapse_link.py")
         self._identity = local_identity
         self._heartbeat_interval = heartbeat_interval
         self._handshake_timeout = handshake_timeout

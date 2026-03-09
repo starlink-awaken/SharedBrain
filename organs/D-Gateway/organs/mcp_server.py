@@ -71,6 +71,13 @@ except ImportError:
     ResultBus = None  # type: ignore[assignment,misc]
     TaskResult = None  # type: ignore[assignment,misc]
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
 # ---------------------------------------------------------------------------
 # Lazy import for SynapseLink — TD-009
 # ---------------------------------------------------------------------------
@@ -519,7 +526,7 @@ class _ThreadingHTTPServer(ThreadingMixIn, HTTPServer):
 # MCPServerManager
 # ===========================================================================
 
-class MCPServerManager:
+class MCPServerManager(BaseMembrane):
     """Manages the lifecycle of the BOS MCP HTTP server.
 
     Usage::
@@ -536,6 +543,7 @@ class MCPServerManager:
     """
 
     def __init__(self) -> None:
+        super().__init__(metadata_path="organs/D-Gateway/organs/mcp_server.py")
         self._server: _ThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
         self._running = False
@@ -606,7 +614,7 @@ class MCPServerManager:
 # MCPClient
 # ===========================================================================
 
-class MCPClient:
+class MCPClient(BaseMembrane):
     """Lightweight JSON-RPC client for the BOS MCP Server.
 
     Uses only Python stdlib (urllib.request) — no external dependencies.
@@ -619,6 +627,7 @@ class MCPClient:
     """
 
     def __init__(self, endpoint: str = f"http://localhost:{DEFAULT_PORT}/mcp") -> None:
+        super().__init__(metadata_path="organs/D-Gateway/organs/mcp_server.py")
         self.endpoint = endpoint
         self._id_counter = 0
         self._lock = threading.Lock()

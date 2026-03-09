@@ -28,10 +28,17 @@ import asyncio
 import logging
 import time
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
 _log = logging.getLogger(__name__)
 
 
-class RemoteSynapseProxy:
+class RemoteSynapseProxy(BaseMembrane):
     """
     ISynapseWorker implementation that delegates to a remote BOS node via FederationRouter.
 
@@ -47,6 +54,7 @@ class RemoteSynapseProxy:
         federation_router: FederationRouter,  # noqa: F821
         cached_agent_card: dict | None = None,
     ):
+        super().__init__(metadata_path="organs/D-Gateway/organs/cross_node_synapse.py")
         self._node_id = node_id
         self._router = federation_router
         self._cached_card = cached_agent_card or {}

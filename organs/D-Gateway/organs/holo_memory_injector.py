@@ -33,6 +33,13 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
 logger = logging.getLogger(__name__)
 
 _MAX_ENV_BYTES = 4096
@@ -57,7 +64,7 @@ class MemorySlice:
     created_at: float = field(default_factory=time.time)
 
 
-class HoloMemoryInjector:
+class HoloMemoryInjector(BaseMembrane):
     """Selects and injects relevant memories into worker spawn contexts.
 
     Supports two storage backends:
@@ -82,6 +89,7 @@ class HoloMemoryInjector:
                          to ``data/holo_memory/`` relative to the project root.
                          Pass an explicit ``None`` to force in-memory mode.
         """
+        super().__init__(metadata_path="organs/D-Gateway/organs/holo_memory_injector.py")
         self._in_memory: dict[str, dict[str, Any]] = {}
         self._file_backed = False
 

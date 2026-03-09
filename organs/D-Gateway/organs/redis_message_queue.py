@@ -24,6 +24,13 @@ import logging
 import os
 from typing import Any
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
 _log = logging.getLogger(__name__)
 
 # Redis connection settings
@@ -33,7 +40,7 @@ REDIS_QUEUE_PREFIX = os.environ.get("BOS_REDIS_QUEUE_PREFIX", "bos:gateway:")
 __all__ = ["RedisMessageQueue"]
 
 
-class RedisMessageQueue:
+class RedisMessageQueue(BaseMembrane):
     """Redis-backed message queue for D-Gateway.
 
     Provides the same interface as the SQLite queue but with Redis backing
@@ -51,6 +58,7 @@ class RedisMessageQueue:
     """
 
     def __init__(self, queue_name: str) -> None:
+        super().__init__(metadata_path="organs/D-Gateway/organs/redis_message_queue.py")
         self._queue_name = queue_name
         self._redis: Any = None
         self._available = False

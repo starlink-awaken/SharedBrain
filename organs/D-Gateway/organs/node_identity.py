@@ -30,6 +30,13 @@ from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
 _log = logging.getLogger(__name__)
 
 __all__ = ["NodeIdentity", "NodeIdentityManager"]
@@ -115,7 +122,7 @@ class NodeIdentity:
 # ---------------------------------------------------------------------------
 
 
-class NodeIdentityManager:
+class NodeIdentityManager(BaseMembrane):
     """Manages persistent node identity stored at *identity_path*.
 
     On first call to :meth:`load_or_create` a fresh UUIDv4 + key pair is
@@ -130,6 +137,7 @@ class NodeIdentityManager:
     DEFAULT_PATH: str = "config/node_identity.json"
 
     def __init__(self, identity_path: str | None = None) -> None:
+        super().__init__(metadata_path="organs/D-Gateway/organs/node_identity.py")
         self._path = Path(identity_path or self.DEFAULT_PATH)
         self._identity: NodeIdentity | None = None
 

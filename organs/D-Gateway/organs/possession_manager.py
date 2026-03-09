@@ -78,6 +78,7 @@ from nucleus.interfaces.possession import (
     PossessionSession,
     PossessionState,
 )
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 __all__ = [
     "PossessionManager",
@@ -142,7 +143,7 @@ class PossessionError(Exception):
 # Manager implementation
 # ---------------------------------------------------------------------------
 
-class PossessionManager(IPossessionManager):
+class PossessionManager(BaseMembrane, IPossessionManager):
     """Concrete, thread-safe implementation of :class:`IPossessionManager`.
 
     Enforces the single-possession invariant, manages environment variables
@@ -158,6 +159,7 @@ class PossessionManager(IPossessionManager):
     """
 
     def __init__(self) -> None:
+        super().__init__(metadata_path="organs/D-Gateway/organs/possession_manager.py")
         self._lock: threading.RLock = threading.RLock()
         self._session: PossessionSession | None = None
 

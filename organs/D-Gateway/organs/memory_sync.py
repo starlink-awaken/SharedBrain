@@ -27,6 +27,13 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
 _log = logging.getLogger(__name__)
 
 __all__ = ["MemoryEntry", "MemorySyncManager"]
@@ -43,7 +50,7 @@ class MemoryEntry:
     version: int = 1
 
 
-class MemorySyncManager:
+class MemorySyncManager(BaseMembrane):
     """Manages incremental sync of HoloMemory across federation nodes.
 
     Storage: each entry is persisted as a JSON file under *storage_path*
@@ -55,6 +62,7 @@ class MemorySyncManager:
     """
 
     def __init__(self, local_node_id: str, storage_path: str = "data/holo_memory/") -> None:
+        super().__init__(metadata_path="organs/D-Gateway/organs/memory_sync.py")
         self.local_node_id = local_node_id
         self.storage_path = storage_path
         os.makedirs(storage_path, exist_ok=True)

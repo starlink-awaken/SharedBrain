@@ -30,6 +30,13 @@ from pathlib import Path
 
 import yaml  # type: ignore[import-untyped]
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
 PLUGIN_REGISTRY_PATH = Path("config/plugin_registry.yaml")
 
 
@@ -47,10 +54,11 @@ class MarketPlugin:
     rating: float = 0.0
 
 
-class PluginMarketAPI:
+class PluginMarketAPI(BaseMembrane):
     """In-memory plugin marketplace API backed by the plugin registry YAML."""
 
     def __init__(self, registry_path: str | Path = PLUGIN_REGISTRY_PATH) -> None:
+        super().__init__(metadata_path="organs/D-Gateway/organs/plugin_market_api.py")
         self._registry_path = Path(registry_path)
         self._plugins: dict[str, MarketPlugin] = {}
         self._load_registry()
