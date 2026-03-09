@@ -48,6 +48,14 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import Any
 
+try:
+    from base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    except ImportError:
+        BaseMembrane = object  # type: ignore[misc,assignment]
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -157,7 +165,7 @@ class PermissionContext:
     budget_eu: float | None = None
 
 
-class PermissionGuard:
+class PermissionGuard(BaseMembrane):
     """权限守卫 — 统一权限检查和审计。
 
     职责：
@@ -196,6 +204,7 @@ class PermissionGuard:
         economy_service: Any | None = None,
         audit_ledger: Any | None = None,
     ):
+        super().__init__(metadata_path="organs/D-Immunity/organs/permission_guard.py")
         self.role_manager = role_manager
         self.audit_logger = audit_logger
         self.economy_service = economy_service

@@ -25,11 +25,22 @@ Tags:
 
 from __future__ import annotations
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    except ImportError:
+        BaseMembrane = object  # type: ignore[misc,assignment]
 
-class EUVisualizer:
+
+class EUVisualizer(BaseMembrane):
     """ASCII sparkline and trend charts for EU balance visualization."""
 
     SPARK_CHARS = " ▁▂▃▄▅▆▇█"
+
+    def __init__(self) -> None:
+        super().__init__(metadata_path="D-Economy/organs/eu_visualizer.py")
 
     # ------------------------------------------------------------------
     # Public API

@@ -9,6 +9,14 @@ from typing import Any
 
 from rbac import Decision, is_allowed
 
+try:
+    from base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    except ImportError:
+        BaseMembrane = object  # type: ignore[misc,assignment]
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -51,7 +59,7 @@ class PermissionContext:
     role: str
 
 
-class SecurityManager:
+class SecurityManager(BaseMembrane):
     def __init__(
         self,
         archetype_loader: Any = None,
@@ -59,6 +67,7 @@ class SecurityManager:
         default_role: str | None = None,
         policy: Mapping[str, Mapping[str, Any]] | None = None,
     ):
+        super().__init__(metadata_path="organs/D-Immunity/organs/security_manager.py")
         self._loader = archetype_loader
         self._role_overrides = dict(role_overrides or {})
         self._default_role = _norm(default_role or os.environ.get("BOS_DEFAULT_ROLE", "developer"))

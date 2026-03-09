@@ -5,6 +5,14 @@ from datetime import datetime
 from enum import Enum
 from typing import Any
 
+try:
+    from base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    except ImportError:
+        BaseMembrane = object  # type: ignore[misc,assignment]
+
 """
 ---
 Type: Organ
@@ -41,12 +49,13 @@ class AuditResult(Enum):
     DENIED = "denied"
 
 
-class RoleAuditLogger:
+class RoleAuditLogger(BaseMembrane):
     """
     Logs security and operational events for roles.
     """
 
     def __init__(self, db_path: str):
+        super().__init__(metadata_path="organs/D-Immunity/organs/role_audit_logger.py")
         self.db_path = db_path
         self._init_db()
 

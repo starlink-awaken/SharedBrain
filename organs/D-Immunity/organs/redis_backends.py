@@ -3,6 +3,14 @@ import logging
 import time
 from typing import Any
 
+try:
+    from base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    except ImportError:
+        BaseMembrane = object  # type: ignore[misc,assignment]
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -45,7 +53,7 @@ except ImportError:
     logger.warning("Redis not installed. Using SQLite fallback.")
 
 
-class RedisRateLimiter:
+class RedisRateLimiter(BaseMembrane):
     """
     基于Redis的分布式速率限制器
 
@@ -71,6 +79,7 @@ class RedisRateLimiter:
             requests_per_window: 窗口期内最大请求数
             window_seconds: 窗口大小（秒）
         """
+        super().__init__(metadata_path="organs/D-Immunity/organs/redis_backends.py")
         if not REDIS_AVAILABLE:
             raise ImportError("Redis not installed. Install with: pip install redis")
 
@@ -200,7 +209,7 @@ class RedisRateLimiter:
         return stats
 
 
-class RedisJanitorCoordination:
+class RedisJanitorCoordination(BaseMembrane):
     """
     基于Redis的看门人协调 - Leader选举
 
@@ -208,6 +217,7 @@ class RedisJanitorCoordination:
     """
 
     def __init__(self, redis_url: str = "redis://localhost:6379/0"):
+        super().__init__(metadata_path="organs/D-Immunity/organs/redis_backends.py")
         if not REDIS_AVAILABLE:
             raise ImportError("Redis not installed")
 
@@ -265,7 +275,7 @@ class RedisJanitorCoordination:
             logger.info(f"🚪 [{instance_id}] Released Leader lock")
 
 
-class RedisEventBus:
+class RedisEventBus(BaseMembrane):
     """
     基于Redis Streams的事件总线
 
@@ -273,6 +283,7 @@ class RedisEventBus:
     """
 
     def __init__(self, redis_url: str = "redis://localhost:6379/0"):
+        super().__init__(metadata_path="organs/D-Immunity/organs/redis_backends.py")
         if not REDIS_AVAILABLE:
             raise ImportError("Redis not installed")
 

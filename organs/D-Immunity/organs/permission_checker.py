@@ -4,6 +4,14 @@ import sqlite3
 
 from role_permissions import Effect, RolePolicy
 
+try:
+    from base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    except ImportError:
+        BaseMembrane = object  # type: ignore[misc,assignment]
+
 """
 ---
 Type: Organ
@@ -35,12 +43,13 @@ logger = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)
 
 
-class RolePermissionManager:
+class RolePermissionManager(BaseMembrane):
     """
     Manages loading and checking permissions for roles.
     """
 
     def __init__(self, db_path: str):
+        super().__init__(metadata_path="organs/D-Immunity/organs/permission_checker.py")
         self.db_path = db_path
         self._init_db()
         self._cache: dict[str, RolePolicy] = {}

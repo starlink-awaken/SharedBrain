@@ -3,6 +3,14 @@ import sqlite3
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
+try:
+    from base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    except ImportError:
+        BaseMembrane = object  # type: ignore[misc,assignment]
+
 """
 ---
 Type: Infrastructure
@@ -29,8 +37,9 @@ Authority: organs/D-Immunity/AGENTS.md
 
 _log = logging.getLogger(__name__)
 
-class BayesianUpdater:
+class BayesianUpdater(BaseMembrane):
     def __init__(self):
+        super().__init__(metadata_path="organs/D-Immunity/organs/bayesian_updater.py")
         self.weights = {}
         self.perf_db = str(ProjectPaths.get_core_db_path("performance.db"))
         self._init_db()

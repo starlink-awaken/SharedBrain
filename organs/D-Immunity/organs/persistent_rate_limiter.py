@@ -5,6 +5,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from threading import Lock
 
+try:
+    from base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    except ImportError:
+        BaseMembrane = object  # type: ignore[misc,assignment]
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -46,7 +54,7 @@ class RateLimitConfig:
     burst_size: int = 10  # 突发请求容量
 
 
-class PersistentRateLimiter:
+class PersistentRateLimiter(BaseMembrane):
     """
     持久化速率限制器 - 基于SQLite的多进程共享限流
 
@@ -67,6 +75,7 @@ class PersistentRateLimiter:
             db_path: SQLite数据库路径，默认使用BOS数据目录
                       使用':memory:'时会转换为共享内存模式
         """
+        super().__init__(metadata_path="organs/D-Immunity/organs/persistent_rate_limiter.py")
         import os
 
         BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())

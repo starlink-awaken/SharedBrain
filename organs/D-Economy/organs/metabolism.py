@@ -6,6 +6,14 @@ _log = logging.getLogger(__name__)
 
 import psutil
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    except ImportError:
+        BaseMembrane = object  # type: ignore[misc,assignment]
+
 """
 ---
 Type: Organ
@@ -43,13 +51,14 @@ class StarvationError(Exception):
     pass
 
 
-class MetabolicMonitor:
+class MetabolicMonitor(BaseMembrane):
     def __init__(self, pid: int, worker_id: str, budget_eu: float, check_interval: float = 1.0):
         """
         Monitors an OS process. Kills it if EU budget is depleted.
         1 EU = 1 second of Wall-clock time (for simplicity in v1).
         In the future: EU = a * CPU_Time + b * IO_Ops + c * LLM_Tokens
         """
+        super().__init__(metadata_path="D-Economy/organs/metabolism.py")
         self.pid = pid
         self.worker_id = worker_id
         self.budget_eu = budget_eu

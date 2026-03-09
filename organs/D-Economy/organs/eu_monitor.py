@@ -23,6 +23,14 @@ import threading
 import time
 from dataclasses import dataclass, field
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    except ImportError:
+        BaseMembrane = object  # type: ignore[misc,assignment]
+
 _log = logging.getLogger(__name__)
 
 
@@ -37,7 +45,7 @@ class EUAlert:
     timestamp: float = field(default_factory=time.time)
 
 
-class EUMonitor:
+class EUMonitor(BaseMembrane):
     """Monitors EU balances and fires alerts when thresholds are crossed.
 
     Usage::
@@ -65,6 +73,7 @@ class EUMonitor:
                     per-agent monitoring.  Falls back to ``get_balance()`` for
                     a single system-wide check when that method is absent.
         """
+        super().__init__(metadata_path="D-Economy/organs/eu_monitor.py")
         self._ledger = ledger
         self._alerts: list[EUAlert] = []
         self._alert_callbacks: list = []

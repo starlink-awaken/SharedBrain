@@ -27,6 +27,14 @@ import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    except ImportError:
+        BaseMembrane = object  # type: ignore[misc,assignment]
+
 _log = logging.getLogger(__name__)
 
 __all__ = ["FederationTransfer", "FederationLedger"]
@@ -75,7 +83,7 @@ ORDER BY timestamp;
 """
 
 
-class FederationLedger:
+class FederationLedger(BaseMembrane):
     """Records EU transfers for cross-node task execution.
 
     Backed by SQLite for durability and atomic writes. The database file is
@@ -84,6 +92,7 @@ class FederationLedger:
     """
 
     def __init__(self, db_path: str = "data/db/core/federation.db") -> None:
+        super().__init__(metadata_path="D-Economy/organs/federation_ledger.py")
         self.db_path = db_path
         self._db_path = Path(db_path)
         self._db_path.parent.mkdir(parents=True, exist_ok=True)

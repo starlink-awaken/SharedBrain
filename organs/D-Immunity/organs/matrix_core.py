@@ -3,6 +3,14 @@ import logging
 import os
 from pathlib import Path
 
+try:
+    from base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    except ImportError:
+        BaseMembrane = object  # type: ignore[misc,assignment]
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -27,8 +35,9 @@ Summary: '利维坦矩阵引擎 (零依赖版)：使用原生 Python 实现图�
 
 _log = logging.getLogger(__name__)
 
-class MatrixCore:
+class MatrixCore(BaseMembrane):
     def __init__(self):
+        super().__init__(metadata_path="organs/D-Immunity/organs/matrix_core.py")
         self.root = Path(os.environ.get("BOS_ROOT", os.getcwd()))
         self.nodes: dict[str, dict] = {}
         self.adjacency: dict[str, set[str]] = {}

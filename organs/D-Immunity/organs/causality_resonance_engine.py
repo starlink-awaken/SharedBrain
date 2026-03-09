@@ -44,6 +44,14 @@ _EVENT_DB_CANDIDATES = [
 _FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---", re.DOTALL)
 _AUTHORITY_RE = re.compile(r"^Authority:\s*(.+)$", re.MULTILINE)
 
+try:
+    from base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    except ImportError:
+        BaseMembrane = object  # type: ignore[misc,assignment]
+
 
 def _find_event_db() -> Path | None:
     for candidate in _EVENT_DB_CANDIDATES:
@@ -77,7 +85,7 @@ def _ensure_event_table(db_path: Path) -> None:
         _log.debug("_ensure_event_table failed: %s", e)
 
 
-class _CausalityResonanceEngine:
+class _CausalityResonanceEngine(BaseMembrane):
     """
     [!!] 因果校验与共振广播。
 
@@ -89,6 +97,9 @@ class _CausalityResonanceEngine:
         将物理写操作作为事件写入 SQLite 事件日志，
         形成可追溯的因果链（Causality Chain）。
     """
+
+    def __init__(self) -> None:
+        super().__init__(metadata_path="organs/D-Immunity/organs/causality_resonance_engine.py")
 
     def verify_authority_chain(self, file_path: str) -> tuple[bool, str]:
         """

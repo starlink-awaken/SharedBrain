@@ -60,6 +60,14 @@ except ImportError:
     except ImportError:
         EnergyLedger = None  # type: ignore[assignment,misc]
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    except ImportError:
+        BaseMembrane = object  # type: ignore[misc,assignment]
+
 
 # ── Supported capabilities ────────────────────────────────────────────────────
 _CAPABILITIES = [
@@ -75,7 +83,7 @@ _ACTION_MAP = {
 }
 
 
-class EconomySynapseAdapter(ISynapseWorker):
+class EconomySynapseAdapter(ISynapseWorker, BaseMembrane):
     """
     Wraps EnergyLedger as an ISynapseWorker so it can be:
     - Registered in SynapseRegistry
@@ -93,6 +101,7 @@ class EconomySynapseAdapter(ISynapseWorker):
     DEFAULT_EU_BUDGET = 500.0
 
     def __init__(self, ledger: EnergyLedger | None = None, eu_budget: float = DEFAULT_EU_BUDGET):
+        BaseMembrane.__init__(self, metadata_path="D-Economy/organs/economy_synapse_adapter.py")
         self._ledger: EnergyLedger | None = ledger
         self._eu_budget = eu_budget
         self._call_count = 0

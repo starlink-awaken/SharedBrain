@@ -1,6 +1,14 @@
 import logging
 from typing import Any
 
+try:
+    from base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    except ImportError:
+        BaseMembrane = object  # type: ignore[misc,assignment]
+
 """
 ---
 Type: Organ
@@ -27,11 +35,14 @@ Authority: organs/D-Immunity/AGENTS.md
 # devil_audit_gate.py
 _log = logging.getLogger(__name__)
 
-class DevilAuditGate:
+class DevilAuditGate(BaseMembrane):
     """
     @Devil 人格审计网关。
     在代码合并前执行 ruthlessness 审查，模拟架构品味与合规性检查。
     """
+
+    def __init__(self) -> None:
+        super().__init__(metadata_path="organs/D-Immunity/organs/devil_audit_gate.py")
 
     def _calculate_acl_threat_level(self, modified_files: list[str]) -> int:
         """根据修改的文件路径计算 ACL 威胁等级 (0-5)"""
