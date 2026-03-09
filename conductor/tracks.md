@@ -45,5 +45,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 整理项目根目录与文档对齐 (Root Cleanup & Doc Realignment)**
+- [~] **Track: 整理项目根目录与文档对齐 (Root Cleanup & Doc Realignment)**
 *Link: [./tracks/root_cleanup_20260309/](./tracks/root_cleanup_20260309/)*

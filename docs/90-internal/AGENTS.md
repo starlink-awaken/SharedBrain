@@ -37,8 +37,8 @@ Keywords: [internal, ADR, architecture-decision, debt, retrospective, 90-interna
 | `governance/README.md` | 治理目录索引 | 治理工作入口 |
 | `plans/` | 内部计划文档 | 查阅内部规划 |
 | `reports/` | 内部报告 | 查阅历史报告 |
-| `archive/` | 已废弃文档存档 | 查阅历史快照（只读） |
-| `ORGANIZATION_GUIDE.md` | 组织结构指南 | 了解内部组织方式 |
+| `ORGANIZATION_GUIDE.md` | 组织结构指南 | 已迁移至 `91-organization-guide.md` |
+| `91-organization-guide.md` | 组织结构指南 | 了解内部组织方式 |
 | `README.md` | 本目录索引 | 第一入口 |
 
 ## ✍️ 操作规范

@@ -52,32 +52,50 @@ def add_skeleton(path: Path) -> None:
     path.write_text(SKELETON + "\n" + content, encoding="utf-8")
 
 
+def scan_root() -> list[Path]:
+    \"\"\"Scan project root for unauthorized .py files.\"\"\"
+    unauthorized = []
+    root = Path(\".\")
+    # Allowed .py files at root (usually none, or specific config scripts)
+    allowed = set()
+    for f in root.glob(\"*.py\"):
+        if f.name not in allowed:
+            unauthorized.append(f)
+    return unauthorized
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="B-OS metadata audit")
-    parser.add_argument("--fix", action="store_true", help="Add skeleton frontmatter to files missing it")
-    parser.add_argument("--strict", action="store_true", help="Exit 1 if any violations found")
+    parser = argparse.ArgumentParser(description=\"B-OS metadata audit\")
+    parser.add_argument(\"--fix\", action=\"store_true\", help=\"Add skeleton frontmatter to files missing it\")
+    parser.add_argument(\"--strict\", action=\"store_true\", help=\"Exit 1 if any violations found\")
     args = parser.parse_args()
 
     ok, missing = scan_files(SCAN_DIRS)
+    unauthorized_root = scan_root()
     total = len(ok) + len(missing)
 
-    print(f"Metadata Audit: {total} files scanned")
-    print(f"  \u2705 Has frontmatter: {len(ok)}")
-    print(f"  \u274c Missing frontmatter: {len(missing)}")
+    print(f\"Metadata Audit: {total} files scanned\")
+    print(f\"  \u2705 Has frontmatter: {len(ok)}\")
+    print(f\"  \u274c Missing frontmatter: {len(missing)}\")
+    
+    if unauthorized_root:
+        print(f\"  \u274c Unauthorized root-level modules: {len(unauthorized_root)}\")
+        for f in unauthorized_root:
+            print(f\"    - {f}\")
 
     if missing:
-        print("\nMissing frontmatter:")
+        print(\"\nMissing frontmatter:\")
         for f in missing[:20]:
-            print(f"  {f}")
+            print(f\"  {f}\")
         if len(missing) > 20:
-            print(f"  ... and {len(missing) - 20} more")
+            print(f\"  ... and {len(missing) - 20} more\")
 
         if args.fix:
             for f in missing:
                 add_skeleton(f)
-            print(f"\n\u2705 Added skeleton frontmatter to {len(missing)} files")
+            print(f\"\n\u2705 Added skeleton frontmatter to {len(missing)} files\")
 
-    if args.strict and missing:
+    if args.strict and (missing or unauthorized_root):
         raise SystemExit(1)
 
 
