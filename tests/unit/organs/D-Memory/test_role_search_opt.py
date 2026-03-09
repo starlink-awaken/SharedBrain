@@ -3,12 +3,8 @@ import os
 import sys
 from pathlib import Path
 
-# Ensure imports
-PROJECT_ROOT = Path(__file__).parent.parent.parent.parent
-sys.path.insert(0, str(PROJECT_ROOT / "organs/D-Memory/organs"))
-
-from role_manager import RoleManager
-from role_profile import RoleType
+from organs.D_Memory.organs.role_manager import RoleManager
+from organs.D_Memory.organs.role_profile import RoleType
 
 def test_optimized_role_search(bos_sandbox):
     """验证优化的角色搜索逻辑"""

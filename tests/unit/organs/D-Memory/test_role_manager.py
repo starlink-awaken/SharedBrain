@@ -22,13 +22,8 @@ import sys
 import tempfile
 import unittest
 
-# Add D-Memory organs to path
-sys.path.append(
-    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../organs/D-Memory/organs"))
-)
-
-from role_manager import RoleManager
-from role_profile import RoleType
+from organs.D_Memory.organs.role_manager import RoleManager
+from organs.D_Memory.organs.role_profile import RoleType
 
 
 class TestRoleManager(unittest.TestCase):

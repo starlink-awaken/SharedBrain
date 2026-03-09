@@ -22,12 +22,7 @@ import sys
 import tempfile
 import unittest
 
-# Add paths
-sys.path.append(
-    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../organs/D-Memory/organs"))
-)
-
-from role_memory_manager import RoleMemoryManager
+from organs.D_Memory.organs.role_memory_manager import RoleMemoryManager
 
 
 class TestRoleMemoryManager(unittest.TestCase):
