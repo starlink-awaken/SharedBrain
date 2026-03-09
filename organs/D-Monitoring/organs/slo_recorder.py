@@ -26,6 +26,13 @@ from pathlib import Path
 
 from organs.D_Monitoring.slo_dashboard import SLODashboard, get_slo_dashboard
 
+try:
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+except ImportError:  # pragma: no cover — fallback stub for isolated environments
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, metadata_path: str = "unknown") -> None:
+            self.metadata_path = metadata_path
+
 
 @dataclass
 class SLOStatus:
@@ -65,7 +72,7 @@ def _percentile(sorted_values: list[float], p: float) -> float:
     return sorted_values[max(0, min(idx, n - 1))]
 
 
-class SLORecorder:
+class SLORecorder(BaseMembrane):
     """Records SLO observations and evaluates compliance.
 
     Fixes TD-015: the existing SLODashboard.record() was never called.
@@ -87,6 +94,7 @@ class SLORecorder:
         availability_threshold: float = _DEFAULT_AVAILABILITY,
         dashboard: SLODashboard | None = None,
     ) -> None:
+        super().__init__(metadata_path="organs/D-Monitoring/organs/slo_recorder.py")
         self._db_path = db_path
         self._p95_threshold = p95_threshold_ms
         self._avail_threshold = availability_threshold

@@ -23,6 +23,13 @@ from pathlib import Path
 
 from nucleus.interfaces.trace_context import TraceContext
 
+try:
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+except ImportError:  # pragma: no cover
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, metadata_path: str = "unknown") -> None:
+            self.metadata_path = metadata_path
+
 
 @dataclass
 class MetricStats:
@@ -60,7 +67,7 @@ CREATE INDEX IF NOT EXISTS idx_metrics_endpoint_time
 """
 
 
-class MetricsCollector:
+class MetricsCollector(BaseMembrane):
     """Collects TraceContext observations and persists them to SQLite.
 
     Provides P50/P95/P99 aggregation over a configurable rolling window.
@@ -74,6 +81,7 @@ class MetricsCollector:
         self,
         db_path: str = "data/db/organs/monitoring/metrics.db",
     ) -> None:
+        super().__init__(metadata_path="organs/D-Monitoring/organs/metrics_collector.py")
         self._db_path = db_path
         _db_file = Path(db_path)
         _db_file.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,274 @@
+"""
+---
+Type: Organ
+Layer: L4
+Domain: D-Monitoring
+Status: ACTIVE
+Updated: 2026-03-09
+Authority: 5
+Keywords: [prometheus, metrics, observability, bridge, gauges, counters]
+---
+
+PrometheusBridge — exposes D-Monitoring metrics in Prometheus text format.
+
+This is a stub implementation that provides the interface for Prometheus
+metric registration and exposition without requiring the ``prometheus_client``
+library as a hard dependency. When prometheus_client is available it can be
+extended to use real collectors; for now it operates as an in-process registry.
+
+Usage::
+
+    bridge = PrometheusBridge()
+    bridge.register_gauge("d_monitoring_slo_p95_ms", "P95 latency in ms", ["endpoint"])
+    bridge.register_counter("d_monitoring_requests_total", "Total requests", ["endpoint", "status"])
+    metrics_text = bridge.expose_metrics()
+"""
+
+from __future__ import annotations
+
+import threading
+import time
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional
+
+try:
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+except ImportError:  # pragma: no cover
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, metadata_path: str = "unknown") -> None:
+            self.metadata_path = metadata_path
+
+
+@dataclass
+class _MetricSample:
+    """A single label-set sample for a metric."""
+
+    labels: Dict[str, str]
+    value: float
+    timestamp: float = field(default_factory=time.time)
+
+
+@dataclass
+class _MetricDescriptor:
+    """Descriptor for a registered metric (gauge or counter)."""
+
+    name: str
+    help_text: str
+    metric_type: str  # "gauge" | "counter"
+    label_names: List[str]
+    samples: Dict[str, _MetricSample] = field(default_factory=dict)
+
+    def _label_key(self, label_values: Dict[str, str]) -> str:
+        return ",".join(f"{k}={v}" for k, v in sorted(label_values.items()))
+
+
+class PrometheusBridge(BaseMembrane):
+    """In-process Prometheus metrics registry and exposition bridge.
+
+    Provides gauge and counter registration, value setting/incrementing,
+    and text-format exposition compatible with the Prometheus scrape protocol.
+
+    Does NOT require ``prometheus_client`` — operates as a pure-Python registry.
+    Replace ``expose_metrics()`` with a real HTTP endpoint to integrate with
+    a live Prometheus server.
+
+    Args:
+        namespace: Optional metric name prefix (e.g. ``"bos"``). When set,
+                   all registered metrics are prefixed as ``{namespace}_{name}``.
+    """
+
+    def __init__(self, namespace: str = "") -> None:
+        super().__init__(metadata_path="organs/D-Monitoring/organs/prometheus_bridge.py")
+        self._namespace = namespace
+        self._metrics: Dict[str, _MetricDescriptor] = {}
+        self._lock = threading.Lock()
+
+    # ------------------------------------------------------------------
+    # Internal helpers
+    # ------------------------------------------------------------------
+
+    def _full_name(self, name: str) -> str:
+        """Return ``namespace_name`` if namespace is set, else ``name``."""
+        if self._namespace:
+            return f"{self._namespace}_{name}"
+        return name
+
+    def _get_or_raise(self, name: str) -> _MetricDescriptor:
+        full = self._full_name(name)
+        if full not in self._metrics:
+            raise KeyError(f"Metric '{full}' is not registered.")
+        return self._metrics[full]
+
+    # ------------------------------------------------------------------
+    # Public API — registration
+    # ------------------------------------------------------------------
+
+    def register_gauge(
+        self,
+        name: str,
+        help_text: str,
+        label_names: Optional[List[str]] = None,
+    ) -> None:
+        """Register a Gauge metric.
+
+        A gauge represents a value that can go up or down (e.g. latency,
+        queue depth, memory usage).
+
+        Args:
+            name:        Metric name (without namespace prefix).
+            help_text:   Human-readable description shown in ``# HELP`` lines.
+            label_names: List of label dimension names (default: no labels).
+
+        Raises:
+            ValueError: If a metric with the same full name is already registered.
+        """
+        full = self._full_name(name)
+        with self._lock:
+            if full in self._metrics:
+                raise ValueError(f"Metric '{full}' already registered.")
+            self._metrics[full] = _MetricDescriptor(
+                name=full,
+                help_text=help_text,
+                metric_type="gauge",
+                label_names=label_names or [],
+            )
+
+    def register_counter(
+        self,
+        name: str,
+        help_text: str,
+        label_names: Optional[List[str]] = None,
+    ) -> None:
+        """Register a Counter metric.
+
+        A counter is a cumulative value that only increases (e.g. request count,
+        error count). Resets to zero on process restart.
+
+        Args:
+            name:        Metric name (without namespace prefix).
+            help_text:   Human-readable description.
+            label_names: List of label dimension names (default: no labels).
+
+        Raises:
+            ValueError: If a metric with the same full name is already registered.
+        """
+        full = self._full_name(name)
+        with self._lock:
+            if full in self._metrics:
+                raise ValueError(f"Metric '{full}' already registered.")
+            self._metrics[full] = _MetricDescriptor(
+                name=full,
+                help_text=help_text,
+                metric_type="counter",
+                label_names=label_names or [],
+            )
+
+    # ------------------------------------------------------------------
+    # Public API — value mutation
+    # ------------------------------------------------------------------
+
+    def set_gauge(
+        self,
+        name: str,
+        value: float,
+        labels: Optional[Dict[str, str]] = None,
+    ) -> None:
+        """Set a gauge to a specific value.
+
+        Args:
+            name:   Metric name (without namespace prefix).
+            value:  The value to set.
+            labels: Label key-value pairs (must match registered label_names).
+
+        Raises:
+            KeyError:  If the metric is not registered.
+            TypeError: If the metric is not a gauge.
+        """
+        desc = self._get_or_raise(name)
+        if desc.metric_type != "gauge":
+            raise TypeError(f"'{self._full_name(name)}' is a {desc.metric_type}, not a gauge.")
+        label_values = labels or {}
+        key = desc._label_key(label_values)
+        with self._lock:
+            desc.samples[key] = _MetricSample(labels=label_values, value=value)
+
+    def increment_counter(
+        self,
+        name: str,
+        amount: float = 1.0,
+        labels: Optional[Dict[str, str]] = None,
+    ) -> None:
+        """Increment a counter by *amount*.
+
+        Args:
+            name:   Metric name (without namespace prefix).
+            amount: Increment amount (default: 1.0, must be ≥ 0).
+            labels: Label key-value pairs.
+
+        Raises:
+            KeyError:   If the metric is not registered.
+            TypeError:  If the metric is not a counter.
+            ValueError: If amount < 0.
+        """
+        if amount < 0:
+            raise ValueError(f"Counter increment must be non-negative, got {amount}.")
+        desc = self._get_or_raise(name)
+        if desc.metric_type != "counter":
+            raise TypeError(f"'{self._full_name(name)}' is a {desc.metric_type}, not a counter.")
+        label_values = labels or {}
+        key = desc._label_key(label_values)
+        with self._lock:
+            existing = desc.samples.get(key)
+            prev = existing.value if existing else 0.0
+            desc.samples[key] = _MetricSample(labels=label_values, value=prev + amount)
+
+    # ------------------------------------------------------------------
+    # Public API — exposition
+    # ------------------------------------------------------------------
+
+    def expose_metrics(self) -> str:
+        """Render all registered metrics in Prometheus text exposition format.
+
+        Returns the standard ``# HELP``, ``# TYPE``, and metric lines that a
+        Prometheus scraper expects.  Can be served directly over HTTP on
+        ``/metrics``.
+
+        Returns:
+            Multi-line string in Prometheus text format (version 0.0.4).
+        """
+        lines: List[str] = []
+        with self._lock:
+            metrics_snapshot = dict(self._metrics)
+
+        for full_name, desc in sorted(metrics_snapshot.items()):
+            lines.append(f"# HELP {full_name} {desc.help_text}")
+            lines.append(f"# TYPE {full_name} {desc.metric_type}")
+
+            if not desc.samples:
+                # Emit a zero-value line so the metric appears in output
+                lines.append(f"{full_name} 0")
+            else:
+                for sample in desc.samples.values():
+                    if sample.labels:
+                        label_str = ",".join(
+                            f'{k}="{v}"' for k, v in sorted(sample.labels.items())
+                        )
+                        lines.append(f"{full_name}{{{label_str}}} {sample.value}")
+                    else:
+                        lines.append(f"{full_name} {sample.value}")
+
+        return "\n".join(lines) + "\n" if lines else ""
+
+    # ------------------------------------------------------------------
+    # Convenience: list registered metrics
+    # ------------------------------------------------------------------
+
+    def list_metrics(self) -> List[str]:
+        """Return sorted list of all registered metric full names."""
+        with self._lock:
+            return sorted(self._metrics.keys())
+
+    def reset(self) -> None:
+        """Clear all registered metrics (useful for testing)."""
+        with self._lock:
+            self._metrics.clear()

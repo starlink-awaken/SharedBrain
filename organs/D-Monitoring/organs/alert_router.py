@@ -24,8 +24,29 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+try:
+    from nucleus.interfaces.trace_context import TraceContext, get_current_trace
+    from nucleus.Z_Microkernel.organs.traced_decorator import traced
+    _TRACING_AVAILABLE = True
+except ImportError:
+    _TRACING_AVAILABLE = False
+    TraceContext = None  # type: ignore[assignment,misc]
+    def get_current_trace():  # type: ignore[misc]
+        return None
+    def traced(func=None, *, domain=''):  # type: ignore[misc]
+        if func is not None:
+            return func
+        return lambda f: f
+
 from organs.D_Monitoring.organs.metrics_collector import MetricStats
 from organs.D_Monitoring.organs.slo_recorder import SLOStatus
+
+try:
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+except ImportError:  # pragma: no cover
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, metadata_path: str = "unknown") -> None:
+            self.metadata_path = metadata_path
 
 
 class AlertLevel(int, enum.Enum):
@@ -70,7 +91,7 @@ CREATE TABLE IF NOT EXISTS alert_suppression (
 """
 
 
-class AlertRouter:
+class AlertRouter(BaseMembrane):
     """Evaluates metrics and SLO status to produce graded, suppressed Alerts.
 
     Args:
@@ -81,6 +102,7 @@ class AlertRouter:
         self,
         db_path: str = "data/db/organs/monitoring/alerts.db",
     ) -> None:
+        super().__init__(metadata_path="organs/D-Monitoring/organs/alert_router.py")
         self._db_path = db_path
         Path(db_path).parent.mkdir(parents=True, exist_ok=True)
         self._init_db()
@@ -128,17 +150,26 @@ class AlertRouter:
         self,
         metric_stats: MetricStats,
         slo_status: SLOStatus,
+        trace_ctx: "TraceContext | None" = None,
     ) -> list[Alert]:
         """Evaluate metrics and SLO status, return alerts (respecting suppression).
 
         Args:
             metric_stats: Aggregated P50/P95/P99 stats from MetricsCollector.
             slo_status:   Current SLO compliance status from SLORecorder.
+            trace_ctx:    Optional distributed TraceContext for observability.
 
         Returns:
             List of Alert objects (may be empty if everything is healthy or
             all breaches are suppressed).
         """
+        # Attach a trace span for this evaluation if tracing is available.
+        _effective_trace: TraceContext | None = trace_ctx or get_current_trace()
+        _eval_span = None
+        if _effective_trace is not None:
+            _eval_span = _effective_trace.add_span(
+                "alert_router.evaluate", endpoint=metric_stats.endpoint
+            )
         now = time.time()
         alerts: list[Alert] = []
         endpoint = metric_stats.endpoint
@@ -215,6 +246,8 @@ class AlertRouter:
                     )
                 )
 
+        if _effective_trace is not None and _eval_span is not None:
+            _effective_trace.finish_span(_eval_span)
         return alerts
 
     def evaluate_batch(
