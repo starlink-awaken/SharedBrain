@@ -5,6 +5,14 @@ import time
 from threading import Lock, Thread
 
 from worker_abstraction import WorkerAbstract, WorkerStatus, WorkerType
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:  # pragma: no cover
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    except ImportError:
+        from base_membrane import BaseMembrane
+
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -35,10 +43,11 @@ logger = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)
 
 
-class WorkerRegistry:
+class WorkerRegistry(BaseMembrane):
     """Worker 注册表"""
 
     def __init__(self, health_check_interval: int = 30) -> None:
+        super().__init__(metadata_path="organs/D-Execution/organs/worker_registry.py")
         self._workers: dict[str, WorkerAbstract] = {}
         self._lock = Lock()
         self._health_check_interval = health_check_interval

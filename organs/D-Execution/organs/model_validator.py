@@ -28,6 +28,14 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 from typing import Any
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:  # pragma: no cover
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    except ImportError:
+        from base_membrane import BaseMembrane
+
 
 _log = logging.getLogger(__name__)
 
@@ -102,7 +110,7 @@ class ValidationResult:
 # ---------------------------------------------------------------------------
 
 
-class ModelValidator:
+class ModelValidator(BaseMembrane):
     """
     Validates model artefacts by computing SHA-256 hashes and optionally
     verifying against a trusted registry.
@@ -121,6 +129,7 @@ class ModelValidator:
         trusted_registry_url: str | None = None,
         **_: Any,
     ) -> None:
+        super().__init__(metadata_path="organs/D-Execution/organs/model_validator.py")
         self.mode = signature_verification or mode
         self.cache_dir = cache_dir
         self.trusted_registry_url = trusted_registry_url

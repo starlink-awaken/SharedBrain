@@ -2,6 +2,14 @@ import logging
 from dataclasses import dataclass
 
 from organs.semantic_index import SemanticIndex
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:  # pragma: no cover
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    except ImportError:
+        from base_membrane import BaseMembrane
+
 
 """
 ---
@@ -39,8 +47,9 @@ class RoleMatchResult:
     is_fallback: bool = False
 
 
-class SemanticMatcher:
+class SemanticMatcher(BaseMembrane):
     def __init__(self):
+        super().__init__(metadata_path="organs/D-Execution/organs/semantic_matcher.py")
         self.semantic_needs = {}
         self.semantic_index = SemanticIndex()
         self.fallback_map = {"needs.arch.audit": "axiom-weaver", "needs.sec.audit": "omega-auditor"}

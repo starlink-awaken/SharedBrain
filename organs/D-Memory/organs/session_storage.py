@@ -5,6 +5,20 @@ import threading
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # type: ignore[no-redef]
+    except ImportError:
+        class BaseMembrane:  # type: ignore[no-redef]
+            """Fallback stub when nucleus is not importable."""
+            def __init__(self, metadata_path: str = "unknown", **kwargs) -> None:
+                pass
+            def validate_internal_state(self) -> bool:
+                return True
+
+
 """
 ---
 Type: Infrastructure
@@ -111,13 +125,14 @@ class RoleWorkerSession:
         )
 
 
-class SessionStorage:
+class SessionStorage(BaseMembrane):
     """
     Storage engine for Role-Worker Sessions.
     Handles CRUD operations with SQLite persistence.
     """
 
     def __init__(self, db_path: str):
+        super().__init__(metadata_path="organs/D-Memory/organs/session_storage.py")
         self.db_path = db_path
         self._lock = threading.RLock()
         self._init_db()
@@ -480,3 +495,13 @@ class SessionStorage:
             else {},
             status=data["status"],
         )
+
+    def validate_internal_state(self) -> bool:
+        """Verify the storage database is accessible."""
+        try:
+            with self._lock:
+                with sqlite3.connect(self.db_path) as conn:
+                    conn.execute("SELECT 1")
+            return True
+        except Exception:
+            return False

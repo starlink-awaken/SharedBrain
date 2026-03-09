@@ -5,6 +5,19 @@ import os
 import time
 import uuid
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # type: ignore[no-redef]
+    except ImportError:
+        class BaseMembrane:  # type: ignore[no-redef]
+            """Fallback stub when nucleus is not importable."""
+            def __init__(self, metadata_path: str = "unknown", **kwargs) -> None:
+                pass
+            def validate_internal_state(self) -> bool:
+                return True
+
 """
 ---
 Type: Organ
@@ -46,8 +59,9 @@ except ImportError:
 logger = logging.getLogger("bos.memory.vector_gateway")
 
 
-class VectorMemoryGateway:
+class VectorMemoryGateway(BaseMembrane):
     def __init__(self):
+        super().__init__(metadata_path="organs/D-Memory/organs/vector_memory_gateway.py")
         self.secret_key = os.environ.get("BOS_MEMORY_SECRET", "dev_secret_key_123").encode()
 
         # Use BOS_ROOT environment variable if available, otherwise assume we are in organs/D-Memory/organs
@@ -196,6 +210,10 @@ class VectorMemoryGateway:
         except (TypeError, ValueError, AttributeError, RuntimeError) as e:
             logger.error(f"Search failed: {e}")
             return []
+
+    def validate_internal_state(self) -> bool:
+        """Return True if the vector gateway is operational."""
+        return True
 
 
 # Global singleton

@@ -31,6 +31,14 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 from typing import Any
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:  # pragma: no cover
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    except ImportError:
+        from base_membrane import BaseMembrane
+
 
 _log = logging.getLogger(__name__)
 
@@ -77,7 +85,7 @@ class SnapshotInfo:
 # ---------------------------------------------------------------------------
 
 
-class OptimizedSnapshotManager:
+class OptimizedSnapshotManager(BaseMembrane):
     """
     Filesystem-based snapshot manager.
 
@@ -102,6 +110,7 @@ class OptimizedSnapshotManager:
         storage_path: str | None = None,
         **_: Any,
     ) -> None:
+        super().__init__(metadata_path="organs/D-Execution/organs/snapshot_manager.py")
         self.base_path = Path(base_path)
         self.base_path.mkdir(parents=True, exist_ok=True)
 

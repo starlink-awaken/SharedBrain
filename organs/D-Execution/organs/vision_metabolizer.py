@@ -30,6 +30,14 @@ if _project_root not in sys.path:
     sys.path.insert(0, _project_root)
 
 from organs.D_Execution.organs.intent_particle import IntentParticle, MetabolicStage
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:  # pragma: no cover
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    except ImportError:
+        from base_membrane import BaseMembrane
+
 
 try:
     from organs.D_Execution.organs.engine.vision_parser import VisionParser
@@ -39,12 +47,13 @@ except ImportError:
     except ImportError:
         VisionParser = None
 
-class VisionMetabolizer:
+class VisionMetabolizer(BaseMembrane):
     """
     VisionMetabolizer responsible for decomposing top-level VisionParticles
     into actionable TaskParticles.
     """
     def __init__(self):
+        super().__init__(metadata_path="organs/D-Execution/organs/vision_metabolizer.py")
         self.parser = VisionParser() if VisionParser else None
 
     def decompose(self, vision: IntentParticle) -> list[IntentParticle]:

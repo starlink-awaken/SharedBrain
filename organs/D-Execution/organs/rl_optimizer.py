@@ -6,6 +6,14 @@ import threading
 import time
 from collections import defaultdict
 from dataclasses import dataclass, field
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:  # pragma: no cover
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    except ImportError:
+        from base_membrane import BaseMembrane
+
 
 
 @dataclass
@@ -20,7 +28,7 @@ class RLState:
     description: str = ""
 
 
-class QLearningAgent:
+class QLearningAgent(BaseMembrane):
     """Q-learning agent for discrete state/action spaces.
 
     Uses epsilon-greedy exploration with exponential decay.
@@ -42,6 +50,7 @@ class QLearningAgent:
         epsilon_min: float = DEFAULT_EPSILON_MIN,
         epsilon_decay: float = DEFAULT_EPSILON_DECAY,
     ):
+        super().__init__(metadata_path="organs/D-Execution/organs/rl_optimizer.py")
         self.actions = list(actions)
         self.alpha = alpha
         self.gamma = gamma
@@ -149,8 +158,7 @@ class FederationRLRouter:
     REWARD_TIMEOUT = -0.5
 
     def __init__(self, node_ids: list[str]):
-        actions = ["local", *node_ids]
-        self._agent = QLearningAgent(actions=actions)
+        self._agent = QLearningAgent(actions=["local", *node_ids])
         self._pending: dict[str, tuple[tuple, str]] = {}  # request_id → (state, action)
         self._lock = threading.Lock()
 

@@ -50,6 +50,14 @@ import threading
 import time
 from enum import Enum
 from typing import Any
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:  # pragma: no cover
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    except ImportError:
+        from base_membrane import BaseMembrane
+
 
 _log = logging.getLogger(__name__)
 
@@ -70,7 +78,7 @@ class WorkerState(str, Enum):
     DEAD = "DEAD"
 
 
-class WorkerNode:
+class WorkerNode(BaseMembrane):
     """
     Production-ready Worker node for the B-OS Swarm Task system.
 
@@ -89,6 +97,7 @@ class WorkerNode:
         capabilities: list[str] | None = None,
         spore_template: str | None = None,
     ) -> None:
+        super().__init__(metadata_path="organs/D-Execution/organs/worker_node.py")
         self.node_id = node_id
         self._state: WorkerState = WorkerState.DEAD
         self._active_tasks: dict[str, dict[str, Any]] = {}

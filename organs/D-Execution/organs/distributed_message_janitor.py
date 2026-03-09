@@ -3,6 +3,14 @@ import os
 import sqlite3
 import threading
 import time
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:  # pragma: no cover
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    except ImportError:
+        from base_membrane import BaseMembrane
+
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -41,7 +49,7 @@ BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
 DB_PATH = os.environ.get("BOS_ROUTER_DB", os.path.join(BOS_ROOT, "messages.db"))
 
 
-class DistributedMessageJanitor:
+class DistributedMessageJanitor(BaseMembrane):
     """
     分布式消息看门人 - 带Leader选举的TTL执行和死信清理
 
@@ -57,6 +65,7 @@ class DistributedMessageJanitor:
     LEADER_TIMEOUT = 60  # Leader失效超时（秒）
 
     def __init__(self, interval_seconds: int = 60, leader_lease_seconds: int = 60):
+        super().__init__(metadata_path="organs/D-Execution/organs/distributed_message_janitor.py")
         """
         初始化分布式看门人
 

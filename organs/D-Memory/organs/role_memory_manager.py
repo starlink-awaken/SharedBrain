@@ -7,6 +7,20 @@ from typing import Any
 
 from .role_memory_model import MemoryItem, MemoryType, RoleMemoryContext
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # type: ignore[no-redef]
+    except ImportError:
+        class BaseMembrane:  # type: ignore[no-redef]
+            """Fallback stub when nucleus is not importable."""
+            def __init__(self, metadata_path: str = "unknown", **kwargs) -> None:
+                pass
+            def validate_internal_state(self) -> bool:
+                return True
+
+
 """
 ---
 Type: Organ
@@ -38,12 +52,13 @@ logger = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)
 
 
-class RoleMemoryManager:
+class RoleMemoryManager(BaseMembrane):
     """
     Manages loading, saving, and syncing role memories.
     """
 
     def __init__(self, db_path: str):
+        super().__init__(metadata_path="organs/D-Memory/organs/role_memory_manager.py")
         self.db_path = db_path
         self._init_db()
 

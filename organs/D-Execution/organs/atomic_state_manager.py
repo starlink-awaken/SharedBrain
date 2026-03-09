@@ -6,6 +6,14 @@ from datetime import datetime, timezone
 from enum import Enum
 from threading import Lock
 from typing import Any
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:  # pragma: no cover
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    except ImportError:
+        from base_membrane import BaseMembrane
+
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -83,7 +91,7 @@ class WorkerLockError(Exception):
     pass
 
 
-class AtomicStateManager:
+class AtomicStateManager(BaseMembrane):
     """
     原子状态管理器
 
@@ -104,6 +112,7 @@ class AtomicStateManager:
         session_storage: Any | None = None,
         worker_registry: Any | None = None,
     ):
+        super().__init__(metadata_path="organs/D-Execution/organs/atomic_state_manager.py")
         self.role_state_storage = role_state_storage
         self.session_storage = session_storage
         self.worker_registry = worker_registry

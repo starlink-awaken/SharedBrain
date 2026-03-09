@@ -32,6 +32,20 @@ from typing import Any, Protocol, runtime_checkable
 
 from nucleus.Z_Microkernel.organs.async_utils import run_sync
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # type: ignore[no-redef]
+    except ImportError:
+        class BaseMembrane:  # type: ignore[no-redef]
+            """Fallback stub when nucleus is not importable."""
+            def __init__(self, metadata_path: str = "unknown", **kwargs) -> None:
+                pass
+            def validate_internal_state(self) -> bool:
+                return True
+
+
 _log = logging.getLogger(__name__)
 
 __all__ = ["UnifiedMemoryAPI", "MemoryItem", "QueryResult"]
@@ -108,7 +122,7 @@ class _SubsystemProtocol(Protocol):
 # ---------------------------------------------------------------------------
 
 
-class UnifiedMemoryAPI:
+class UnifiedMemoryAPI(BaseMembrane):
     """
     Parallel query across multiple memory subsystems.
 
@@ -151,6 +165,7 @@ class UnifiedMemoryAPI:
         fact_graph=None,
         nks_query_engine=None,
     ):
+        super().__init__(metadata_path="organs/D-Memory/organs/unified_memory_api.py")
         self._holo = holo_memory
         self._fact = fact_graph
         self._nks = nks_query_engine

@@ -3,6 +3,14 @@ import logging
 import os
 
 import numpy as np
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:  # pragma: no cover
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    except ImportError:
+        from base_membrane import BaseMembrane
+
 
 """
 ---
@@ -30,8 +38,9 @@ Authority: organs/D-Execution/AGENTS.md
 
 _log = logging.getLogger(__name__)
 
-class SemanticIndex:
+class SemanticIndex(BaseMembrane):
     def __init__(self, registry_path=None):
+        super().__init__(metadata_path="organs/D-Execution/organs/semantic_index.py")
         self.registry_path = registry_path
         self.registry = {}
         if registry_path and os.path.exists(registry_path):

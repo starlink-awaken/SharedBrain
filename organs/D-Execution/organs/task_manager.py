@@ -6,6 +6,14 @@ import time
 
 from env_resolver import Config
 from reflection_engine import RE
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:  # pragma: no cover
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    except ImportError:
+        from base_membrane import BaseMembrane
+
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -35,10 +43,11 @@ _log = logging.getLogger(__name__)
 
 
 
-class TaskManager:
+class TaskManager(BaseMembrane):
     """[!!] B-OS 任务载体与生命周期管理器 (Task Carrier)"""
 
     def __init__(self, root="{{BOS_ROOT}}/"):
+        super().__init__(metadata_path="organs/D-Execution/organs/task_manager.py")
         self.registry_path = os.path.join(root, str(Config.resolve("TASK_REGISTRY")))
         self._init_registry()
 

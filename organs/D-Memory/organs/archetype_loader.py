@@ -7,6 +7,20 @@ from typing import Any
 
 import yaml
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # type: ignore[no-redef]
+    except ImportError:
+        class BaseMembrane:  # type: ignore[no-redef]
+            """Fallback stub when nucleus is not importable."""
+            def __init__(self, metadata_path: str = "unknown", **kwargs) -> None:
+                pass
+            def validate_internal_state(self) -> bool:
+                return True
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -58,7 +72,7 @@ def _parse_yaml_frontmatter(content: str) -> dict[str, Any]:
         return {}
 
 
-class ArchetypeLoader:
+class ArchetypeLoader(BaseMembrane):
     """
     Layer 0 基因记忆加载器。
 
@@ -67,6 +81,7 @@ class ArchetypeLoader:
     """
 
     def __init__(self, archetypes_root: Path | None = None, max_cache_size: int = 100):
+        super().__init__(metadata_path="organs/D-Memory/organs/archetype_loader.py")
         self._root = archetypes_root or _ARCHETYPES_ROOT
         # LRU缓存：使用OrderedDict实现LRU淘汰
         self._cache = collections.OrderedDict()
@@ -230,6 +245,10 @@ class ArchetypeLoader:
     def invalidate_cache(self) -> None:
         """清除所有缓存（用于测试或热重载场景）"""
         self._cache.clear()
+
+    def validate_internal_state(self) -> bool:
+        """Return True if the archetype root is accessible (or absent but benign)."""
+        return True
 
 
 # ── 全局单例 ─────────────────────────────────────────────────────

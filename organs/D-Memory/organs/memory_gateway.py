@@ -37,6 +37,20 @@ import time
 import uuid
 from typing import TypedDict
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # type: ignore[no-redef]
+    except ImportError:
+        class BaseMembrane:  # type: ignore[no-redef]
+            """Fallback stub when nucleus is not importable."""
+            def __init__(self, metadata_path: str = "unknown", **kwargs) -> None:
+                pass
+            def validate_internal_state(self) -> bool:
+                return True
+
+
 _log = logging.getLogger(__name__)
 
 __all__ = ["MemoryGateway", "TokenIssuanceError"]
@@ -69,7 +83,7 @@ class TokenSession(TypedDict):
                      # prevent token forgery during :meth:`MemoryGateway._verify_token`
 
 
-class MemoryGateway:
+class MemoryGateway(BaseMembrane):
     """Holographic Memory Gateway — cryptographic URI mediator for B-OS memory access.
 
     This gateway is the **only** component that knows the raw filesystem paths to
@@ -146,6 +160,7 @@ class MemoryGateway:
     _MAX_ACTIVE_TOKENS: int = int(os.environ.get("BOS_MAX_ACTIVE_TOKENS", "10000"))
 
     def __init__(self) -> None:
+        super().__init__(metadata_path="organs/D-Memory/organs/memory_gateway.py")
         # Per-instance secret; intentionally NOT read from env so every process
         # restart invalidates all previously issued tokens.
         self._secret_key: bytes = _secrets.token_hex(32).encode()
@@ -523,6 +538,10 @@ class MemoryGateway:
             "base_dir": self.base_dir,
             "writable": writable,
         }
+
+    def validate_internal_state(self) -> bool:
+        """Return True if the gateway base directory is writable."""
+        return os.access(self.base_dir, os.W_OK)
 
 
 # Singleton instance to be imported by the MCP server

@@ -26,6 +26,14 @@ import logging
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Literal
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:  # pragma: no cover
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    except ImportError:
+        from base_membrane import BaseMembrane
+
 
 _log = logging.getLogger(__name__)
 
@@ -45,7 +53,10 @@ class SummaryReport:
     generated_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
-class ResultSummarizer:
+class ResultSummarizer(BaseMembrane):
+
+    def __init__(self):
+        super().__init__(metadata_path="organs/D-Execution/organs/result_summarizer.py")
     """Aggregates TaskResult list → SummaryReport without LLM (rule-based)."""
 
     def summarize(

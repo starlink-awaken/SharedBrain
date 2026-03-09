@@ -3,6 +3,14 @@ import logging
 import os
 from datetime import datetime, timezone
 from typing import Any
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:  # pragma: no cover
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    except ImportError:
+        from base_membrane import BaseMembrane
+
 
 """
 ---
@@ -41,7 +49,7 @@ _W_CREATIVITY = 0.15
 _DEFAULT_ROLES_PATH = "nucleus/Z-Spore/archetypes/roles/cambrian_generation/"
 
 
-class CrystallizationEngine:
+class CrystallizationEngine(BaseMembrane):
     """
     Evaluates agent performance and permanently crystallizes high-quality
     agents into role files that propagate archetypes through the swarm.
@@ -54,6 +62,7 @@ class CrystallizationEngine:
         omega_threshold: float = 0.85,
         roles_path: str | None = None,
     ) -> None:
+        super().__init__(metadata_path="organs/D-Execution/organs/crystallization_engine.py")
         self.omega_threshold = omega_threshold
         self.roles_path: str = roles_path if roles_path is not None else _DEFAULT_ROLES_PATH
         os.makedirs(self.roles_path, exist_ok=True)

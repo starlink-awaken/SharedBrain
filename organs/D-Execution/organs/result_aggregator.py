@@ -26,6 +26,14 @@ import re
 import time
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:  # pragma: no cover
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    except ImportError:
+        from base_membrane import BaseMembrane
+
 
 if TYPE_CHECKING:
     from rich.panel import Panel
@@ -69,7 +77,10 @@ class AggregatedReport:
 # ─── Aggregator ───────────────────────────────────────────────────────────────
 
 
-class ResultAggregator:
+class ResultAggregator(BaseMembrane):
+
+    def __init__(self):
+        super().__init__(metadata_path="organs/D-Execution/organs/result_aggregator.py")
     """Converts a flat list of :class:`~nucleus.interfaces.swarm.TaskResult`
     objects into a rich :class:`AggregatedReport`.
 

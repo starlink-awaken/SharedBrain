@@ -4,6 +4,20 @@ from threading import RLock
 
 from .role_profile import RoleProfile
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # type: ignore[no-redef]
+    except ImportError:
+        class BaseMembrane:  # type: ignore[no-redef]
+            """Fallback stub when nucleus is not importable."""
+            def __init__(self, metadata_path: str = "unknown", **kwargs) -> None:
+                pass
+            def validate_internal_state(self) -> bool:
+                return True
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -29,12 +43,13 @@ Layer: L3
 _log = logging.getLogger(__name__)
 
 
-class RoleCache:
+class RoleCache(BaseMembrane):
     """
     LRU Cache for Role Profiles.
     """
 
     def __init__(self, max_size: int = 100):
+        super().__init__(metadata_path="organs/D-Memory/organs/role_cache.py")
         self.max_size = max_size
         self._cache: OrderedDict[str, RoleProfile] = OrderedDict()
         self._lock = RLock()
@@ -101,3 +116,8 @@ class RoleCache:
                 "misses": self._misses,
                 "hit_rate": hit_rate,
             }
+
+    def validate_internal_state(self) -> bool:
+        """Verify the cache is in a consistent state."""
+        with self._lock:
+            return len(self._cache) <= self.max_size

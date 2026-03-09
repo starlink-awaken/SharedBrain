@@ -3,6 +3,14 @@ import os
 import sqlite3
 import threading
 import time
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:  # pragma: no cover
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    except ImportError:
+        from base_membrane import BaseMembrane
+
 
 """
 ---
@@ -34,8 +42,9 @@ BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
 DB_PATH = os.environ.get("BOS_ROUTER_DB", os.path.join(BOS_ROOT, "messages.db"))
 
 
-class MessageJanitor:
+class MessageJanitor(BaseMembrane):
     def __init__(self, interval_seconds: int = 60):
+        super().__init__(metadata_path="organs/D-Execution/organs/message_janitor.py")
         self.interval = interval_seconds
         self.running = False
         self._thread = None

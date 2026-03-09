@@ -11,6 +11,19 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Protocol
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # type: ignore[no-redef]
+    except ImportError:
+        class BaseMembrane:  # type: ignore[no-redef]
+            """Fallback stub when nucleus is not importable."""
+            def __init__(self, metadata_path: str = "unknown", **kwargs) -> None:
+                pass
+            def validate_internal_state(self) -> bool:
+                return True
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -349,7 +362,7 @@ class SQLiteCheckpointStorage:
         )
 
 
-class CheckpointManager:
+class CheckpointManager(BaseMembrane):
     """会话检查点管理器"""
 
     def __init__(
@@ -358,6 +371,7 @@ class CheckpointManager:
         policy: CheckpointPolicy | None = None,
         max_checkpoints: int = 10,
     ):
+        super().__init__(metadata_path="organs/D-Memory/organs/checkpoint_manager.py")
         self.storage = storage
         self.policy = policy or HybridPolicy()
         self.max_checkpoints = max_checkpoints

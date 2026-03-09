@@ -30,6 +30,14 @@ from pathlib import Path
 from typing import Any
 
 from organs.D_Execution.organs.plugin_base import BosPlugin, PluginState
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:  # pragma: no cover
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    except ImportError:
+        from base_membrane import BaseMembrane
+
 
 logger = logging.getLogger(__name__)
 
@@ -45,7 +53,7 @@ class RegistryEntry:
     registered_at: float = field(default_factory=time.time)
 
 
-class PluginRegistry:
+class PluginRegistry(BaseMembrane):
     """Central plugin registry with discovery, validation, and lifecycle.
 
     Usage::
@@ -59,6 +67,7 @@ class PluginRegistry:
     """
 
     def __init__(self) -> None:
+        super().__init__(metadata_path="organs/D-Execution/organs/plugin_registry.py")
         self._entries: dict[str, RegistryEntry] = {}
         self._stats: dict[str, int] = {
             "total_registered": 0,

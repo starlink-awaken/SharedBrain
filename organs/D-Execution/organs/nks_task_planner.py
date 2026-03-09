@@ -27,6 +27,14 @@ import uuid
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:  # pragma: no cover
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    except ImportError:
+        from base_membrane import BaseMembrane
+
 
 _log = logging.getLogger(__name__)
 
@@ -187,7 +195,7 @@ class AgentContext:
 # ---------------------------------------------------------------------------
 
 
-class NKSTaskPlanner:
+class NKSTaskPlanner(BaseMembrane):
     """
     Graph-aware task planner for the B-OS execution layer.
 
@@ -205,6 +213,7 @@ class NKSTaskPlanner:
         graph_store: Any = None,
         db_path: str | None = None,
     ) -> None:
+        super().__init__(metadata_path="organs/D-Execution/organs/nks_task_planner.py")
         self.organ_name = "nks_task_planner"
         self.organ_id = str(uuid.uuid4())
 

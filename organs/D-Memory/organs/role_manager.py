@@ -5,6 +5,19 @@ from .role_cache import RoleCache
 from .role_profile import Permissions, Personality, RoleProfile, RoleState, RoleType
 from .role_storage import RoleStorage, RoleStorageError
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # type: ignore[no-redef]
+    except ImportError:
+        class BaseMembrane:  # type: ignore[no-redef]
+            """Fallback stub when nucleus is not importable."""
+            def __init__(self, metadata_path: str = "unknown", **kwargs) -> None:
+                pass
+            def validate_internal_state(self) -> bool:
+                return True
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -48,13 +61,14 @@ class ValidationError(RoleManagerError):
     pass
 
 
-class RoleManager:
+class RoleManager(BaseMembrane):
     """
     Role Manager - The unified API for role operations.
     Combines Storage and Cache layers.
     """
 
     def __init__(self, db_path: str, cache_size: int = 100):
+        super().__init__(metadata_path="organs/D-Memory/organs/role_manager.py")
         self.storage = RoleStorage(db_path)
         self.cache = RoleCache(max_size=cache_size)
 

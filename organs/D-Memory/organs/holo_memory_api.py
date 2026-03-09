@@ -21,8 +21,21 @@ from typing import Any
 from organs.D_Memory.organs.fact_graph import FactGraph
 from organs.D_Memory.organs.holo_memory import HoloMemory
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # type: ignore[no-redef]
+    except ImportError:
+        class BaseMembrane:  # type: ignore[no-redef]
+            """Fallback stub when nucleus is not importable."""
+            def __init__(self, metadata_path: str = "unknown", **kwargs) -> None:
+                pass
+            def validate_internal_state(self) -> bool:
+                return True
 
-class HoloMemoryAPI:
+
+class HoloMemoryAPI(BaseMembrane):
     """Unified facade over hot (HoloMemory), warm (SQLite), and cold (FactGraph)."""
 
     def __init__(
@@ -31,6 +44,7 @@ class HoloMemoryAPI:
         warm_db_path: str | None = None,
         cold_db_path: str | None = None,
     ) -> None:
+        super().__init__(metadata_path="organs/D-Memory/organs/holo_memory_api.py")
         self.hot_memory = HoloMemory(hot_db_path)
         self.warm_db_path = warm_db_path or str(self._derive_path(hot_db_path, "warm.db"))
         self.cold_memory = FactGraph(cold_db_path)

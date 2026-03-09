@@ -6,6 +6,14 @@ import shutil
 from collections import OrderedDict
 from pathlib import Path
 from typing import Any
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:  # pragma: no cover
+    try:
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    except ImportError:
+        from base_membrane import BaseMembrane
+
 
 """
 ---
@@ -34,13 +42,14 @@ Authority: organs/D-Execution/AGENTS.md
 # structural_merger.py
 _log = logging.getLogger(__name__)
 
-class StructuralMerger:
+class StructuralMerger(BaseMembrane):
     """
     D-Execution 执行域的高级合并器器官 (v2.0)。
     支持基于 AST 的 Python 代码结构化合并。
     """
 
     def __init__(self, master_root: Path | None = None):
+        super().__init__(metadata_path="organs/D-Execution/organs/structural_merger.py")
         self.master_root = master_root or Path(os.environ.get("BOS_ROOT", os.getcwd()))
 
     def merge_staging(self, staging_path: Path) -> dict[str, Any]:
