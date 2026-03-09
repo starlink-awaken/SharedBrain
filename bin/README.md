@@ -29,9 +29,9 @@ bin/
 │   ├── main.py                # Command implementations
 │   ├── api_client.py          # HTTP client for daemon API
 │   └── ui.py                  # TUI helper utilities
-├── bos_daemon/                # Thin shim → delegates to root bos_daemon/ package
-│   ├── main.py                # Re-exports FastAPI app from bos_daemon.api
-│   └── swarm_standby.py       # Re-exports swarm starter from bos_daemon.swarm
+├── bos_daemon/                # Thin shim → delegates to kernel bos_daemon package
+│   ├── main.py                # Re-exports FastAPI app from kernel infrastructure
+│   └── swarm_standby.py       # Re-exports swarm starter from kernel infrastructure
 ├── devtools/                  # Developer tools
 │   ├── governance/            # Architecture compliance & ADR management
 │   ├── hooks/                 # Pre-commit hooks
@@ -166,4 +166,3 @@ export BOS_DEBUG=1
 - [`docs/`](../docs/) — system documentation
 - [`nucleus/`](../nucleus/) — B-OS core
 - [`organs/`](../organs/) — B-OS organ implementations
-

@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -25,8 +26,8 @@ import time
 import unittest
 from pathlib import Path
 
-from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
-from nucleus.Z_Microkernel.engine.trace_provider import TraceProvider
+from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import PersistenceProvider
+from nucleus.Z_Microkernel.infrastructure.storage.trace_provider import TraceProvider
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 

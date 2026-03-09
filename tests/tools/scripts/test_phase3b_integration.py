@@ -35,7 +35,7 @@ from pathlib import Path
 import pytest
 
 # 设置路径
-ROOT = Path(__file__).parent.parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent.parent
 sys.path.insert(0, str(ROOT / "nucleus" / "Z-Microkernel" / "organs"))
 sys.path.insert(0, str(ROOT / "nucleus" / "Z-Spore" / "init"))
 

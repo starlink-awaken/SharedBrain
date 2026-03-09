@@ -56,6 +56,7 @@ htmlcov/
 .claude/
 .sisyphus/
 .agent/
+.hypothesis/
 .gemini/
 .spec-workflow/
 .conductor/

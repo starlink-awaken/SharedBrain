@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -77,7 +78,9 @@ class TestSkillFeedbackLoop(unittest.TestCase):
 
         # 5. 验证物理文件是否生成 (Z-Spore 沉淀)
         archetype_name = result["genesis_receipt"]["archetype_name"]
-        dna_path = f"nucleus/Z-Spore/archetypes/cells/law_{archetype_name.lower()}.py"
+        dna_rel_path = f"nucleus/Z-Spore/archetypes/cells/law_{archetype_name.lower()}.py"
+        bos_root = os.environ.get("BOS_ROOT", ".")
+        dna_path = os.path.join(bos_root, dna_rel_path)
         self.assertTrue(os.path.exists(dna_path))
         print(f"✅ 技能反馈闭环验证成功。DNA 已沉淀至: {dna_path}")
 

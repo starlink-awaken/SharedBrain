@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -16,7 +17,7 @@ Layer: L3
 # 功能 ⊢ {Test_Session, Session_Manager, Manager_Init}
 # =============================================================================
 
-from nucleus.Z_Microkernel.engine.session_manager import SessionManager
+from nucleus.Z_Microkernel.infrastructure.session.session_manager import SessionManager
 
 
 def test_session_possession():
@@ -24,7 +25,7 @@ def test_session_possession():
     soul_data = {
         "identity": {"name": "Architect", "role_id": "role_arch_001"},
         "characteristics": {"personality": "Strict", "dynamic_traits": {}},
-        "capabilities": ["design"]
+        "capabilities": ["design"],
     }
 
     session_id = manager.create_session(soul_data)
@@ -37,6 +38,7 @@ def test_session_possession():
     manager.update_session_trait(session_id, "focus", 0.8)
     updated_role = manager.get_current_role(session_id)
     assert updated_role.soul.characteristics["dynamic_traits"]["focus"] == 0.8
+
 
 def test_session_serialization(tmp_path):
     storage_file = tmp_path / "sessions.db"

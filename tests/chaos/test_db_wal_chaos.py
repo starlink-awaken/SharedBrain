@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -22,7 +23,7 @@ import threading
 import time
 import unittest
 
-from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import PersistenceProvider
 
 
 class TestDBWALChaos(unittest.TestCase):

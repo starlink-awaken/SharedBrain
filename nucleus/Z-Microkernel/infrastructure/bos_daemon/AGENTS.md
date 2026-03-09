@@ -1,9 +1,9 @@
 ---
 Type: DomainNavigator
-Layer: L1
+Layer: L3
 Domain: bos_daemon
 Status: ACTIVE
-Updated: 2026-03-07
+Updated: 2026-03-09
 Authority: 4
 Compiled-From: []
 Keywords: [daemon, FastAPI, RPC, health, ports, API, server, HTTP, websocket]
@@ -21,7 +21,7 @@ Keywords: [daemon, FastAPI, RPC, health, ports, API, server, HTTP, websocket]
 
 ## 🗺️ 位置与职责
 
-> `bos_daemon/` 是 B-OS 核心守护进程的 **可导入 Python 包**，负责健康检查服务器、FastAPI RPC 层和 Swarm 工作者管理。它驻留在仓库根目录，而非 `bin/` 内部，以便被 D-Gateway 及其他 organ 直接导入。
+> `bos_daemon/` 是 B-OS 核心守护进程的 **可导入 Python 包**，负责健康检查服务器、FastAPI RPC 层和 Swarm 工作者管理。它驻留在 `nucleus/Z-Microkernel/infrastructure/bos_daemon/`，作为内核基础设施的一部分提供系统级 API 服务。
 
 ## 📁 路由表
 
@@ -45,7 +45,7 @@ Keywords: [daemon, FastAPI, RPC, health, ports, API, server, HTTP, websocket]
 
 - **零新运行时依赖原则**：`main.py` 只用 stdlib；FastAPI/uvicorn 限于 `api.py`
 - **永不在此放业务逻辑**：所有 domain 逻辑属于 `organs/D-*`
-- **目录位置不可移动**：`bos_daemon/` 必须在仓库根目录（`bin/bos_daemon/` 只是 shim）
+- **架构对齐**：`bos_daemon/` 属于内核基础设施层（Infrastructure），跨域导入需确保 `sys.path` 包含 `nucleus/Z-Microkernel/infrastructure/`
 - nucleus 子包导入必须用 lazy `try/except`，保证在无完整 nucleus 树的环境中可导入
 - 健康端点（`:8080`）与 RPC 端点（`:7420`）是两个独立服务，不得合并
 
@@ -84,7 +84,7 @@ metrics.gauge("queue_depth", 42.0)
 
 ```bash
 # 单元测试
-python3 -m pytest tests/unit/bos_daemon/ -q --override-ini="addopts=" --timeout=60
+python3 -m pytest tests/unit/ -k bos_daemon -q --override-ini="addopts=" --timeout=60
 
 # 手动健康检查（需守护进程运行中）
 curl http://localhost:8080/health
@@ -92,7 +92,7 @@ curl http://localhost:8080/ready
 curl http://localhost:8080/metrics
 
 # 导入冒烟测试
-python3 -c "from bos_daemon import BosDaemon, metrics; print('OK')"
+python3 -c "import sys; sys.path.insert(0, 'nucleus/Z-Microkernel/infrastructure'); from bos_daemon import BosDaemon, metrics; print('OK')"
 ```
 
 ## 📚 文档位置
@@ -104,4 +104,4 @@ python3 -c "from bos_daemon import BosDaemon, metrics; print('OK')"
 ## 🔄 如何更新本文件
 
 新增端点/模块时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
-验证：`python3 organs/D-Logos/organs/context_compiler.py --validate bos_daemon/AGENTS.md`
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate nucleus/Z-Microkernel/infrastructure/bos_daemon/AGENTS.md`

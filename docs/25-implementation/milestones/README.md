@@ -11,8 +11,8 @@ Summary: 执行计划中心 — 所有活跃/已完成里程碑的版本化执�
 
 # B-OS 执行计划中心 (Execution Plans Hub)
 
-> 受 Ryan Lopopolo (OpenAI) Harness Engineering 实践启发：  
-> *「给 Codex 一张地图，而不是一本 1000 页说明书。」*  
+> 受 Ryan Lopopolo (OpenAI) Harness Engineering 实践启发：
+> *「给 Codex 一张地图，而不是一本 1000 页说明书。」*
 > 每份执行计划面向人类审阅和 Agent 解析双重设计。
 
 ---
@@ -20,14 +20,12 @@ Summary: 执行计划中心 — 所有活跃/已完成里程碑的版本化执�
 ## 目录结构
 
 ```
-docs/exec-plans/
+docs/25-implementation/milestones/
 ├── README.md                  # 本文件 — 索引与格式规范
 ├── COMMITTEE.md               # 项目执行委员会章程
 ├── tech-debt-tracker.md       # 技术债务追踪
-├── active/                    # 当前活跃执行计划
-│   ├── Phase-1-Foundation.md  # Phase 1: 生产就绪 + LLM + 可观测性 (Q2 2026)
-│   ├── Phase-2-Federation.md  # Phase 2: P2P联邦 + 插件生态 (Q3 2026)
-│   └── Phase-3-Enterprise.md  # Phase 3: 企业级 + 自主进化 + 规模化 (Q4+)
+├── Phase-10-Consolidation.md  # 阶段性计划
+├── p10-*.md                   # 运营与反馈细项
 └── completed/                 # 已完成执行计划 (归档)
 ```
 

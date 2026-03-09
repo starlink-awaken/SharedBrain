@@ -10,8 +10,8 @@ Version: 1.0.0
 
 # SharedBrain B-OS 部署指南
 
-> **适用版本**：B-OS v1.x+  
-> **受众**：运维工程师、系统管理员  
+> **适用版本**：B-OS v1.x+
+> **受众**：运维工程师、系统管理员
 > **前置条件**：已完成 [40-prerequisites.md](./40-prerequisites.md) 中的环境准备
 
 ---
@@ -325,7 +325,7 @@ launchctl unload ~/Library/LaunchAgents/com.sharedbrain.bos.plist
 tail -f ~/SharedBrain/logs/bos-daemon.log
 ```
 
-> **注意**：launchd `EnvironmentVariables` 不支持从 `.env` 文件加载。  
+> **注意**：launchd `EnvironmentVariables` 不支持从 `.env` 文件加载。
 > 推荐方式：在 plist 中显式列出关键变量，或在 `ProgramArguments` 中使用包装脚本先 `source .env`。
 
 ---

@@ -47,8 +47,8 @@ Core entry points and runtime components.
 
 | File | Purpose |
 |------|---------|
-| `bos_daemon/main.py` | Re-exports the FastAPI `app` from root `bos_daemon.api` |
-| `bos_daemon/swarm_standby.py` | Re-exports the swarm starter from root `bos_daemon.swarm` |
+| `bos_daemon/main.py` | Re-exports the FastAPI `app` from kernel `infrastructure.bos_daemon.api` |
+| `bos_daemon/swarm_standby.py` | Re-exports the swarm starter from kernel `infrastructure.bos_daemon.swarm` |
 
 ### `bin/ops/` — Operational Scripts
 
@@ -208,4 +208,3 @@ bin/bos-dev --help
 4. If it belongs in `bos-dev`, add the subcommand to `bin/bos-dev`.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for full guidance.
-

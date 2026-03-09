@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -33,8 +34,7 @@ class TestAsyncRouting(unittest.TestCase):
             result = await Router.call("bos://execution/status")
             return result
 
-        loop = asyncio.get_event_loop()
-        result = loop.run_until_complete(run_test())
+        result = asyncio.run(run_test())
 
         print(f"DEBUG: Result = {result}")
         print(f"✅ [Async] 响应成功: Status={result.get('status')}")

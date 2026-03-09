@@ -15,8 +15,8 @@ TestCount: 4332
 
 # Phase 2: 分布式联邦与插件生态 (Federation & Plugin Ecosystem)
 
-> **时间窗口**: 2026-07-01 → 2026-09-30 (Q3)  
-> **北极星指标**: *「两台机器上的 B-OS 节点可以协作完成一个任务，并支持第三方插件扩展」*  
+> **时间窗口**: 2026-07-01 → 2026-09-30 (Q3)
+> **北极星指标**: *「两台机器上的 B-OS 节点可以协作完成一个任务，并支持第三方插件扩展」*
 > **Epoch 目标**: 单机 → 联邦协作 + 开放平台
 
 ---
@@ -66,7 +66,7 @@ Week 3-8:  M5 插件生态          ░░░░██████████�
 | I5 | `bos federation status` CLI | `bin/bos_cli/federation.py` | P0 | 显示所有已知节点及在线状态 |
 | I6 | Synapse Link 单元测试 | `tests/unit/test_synapse_link.py` | P0 | ≥ 15 tests 覆盖握手/心跳/离线检测 |
 
-**Agent**: @Forge-I (Engineer)  
+**Agent**: @Forge-I (Engineer)
 **并行度**: 可与 WS-J 部分并行 (I1-I4 先行，J1-J4 依赖 I1)
 
 ### Workstream J: 跨节点路由与联邦记忆 (WS-I I1完成后启动)
@@ -130,7 +130,7 @@ WS-L   [████████████████████████
                            RETRO ────→ Phase 3 KICKOFF
 ```
 
-**最大并行度**: 4 Workstreams  
+**最大并行度**: 4 Workstreams
 **关键路径**: WS-I I1 → WS-J → Phase 2 Gate
 
 ---

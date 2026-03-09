@@ -3,7 +3,7 @@ Type: DomainNavigator
 Layer: L1
 Domain: docs
 Status: ACTIVE
-Updated: 2026-03-07
+Updated: 2026-03-09
 Authority: 3
 Compiled-From: [docs/README.md]
 Keywords: [docs, documentation, architecture, guide, reference, ADR, internal, sections]
@@ -13,7 +13,8 @@ Keywords: [docs, documentation, architecture, guide, reference, ADR, internal, s
 
 ## ⚡ 快查
 
-- 架构设计文档 → `docs/20-architecture/`
+- 架构设计与协议 → `docs/20-architecture/`
+- 执行计划与里程碑 → `docs/25-implementation/milestones/`
 - 用户操作手册 → `docs/30-user-guides/`
 - 运维/部署文档 → `docs/40-operations/`
 - API/URI 参考 → `docs/60-api/`
@@ -23,7 +24,7 @@ Keywords: [docs, documentation, architecture, guide, reference, ADR, internal, s
 ## 🗺️ 位置与职责
 
 > `docs/` 是 SharedBrain B-OS 的文档根目录，采用编号分类法（00–90）组织所有文档，
-> 涵盖产品概述、战略规划、架构设计、实施指南、用户手册、运营手册、参考资料、API 规范与内部治理。
+> 涵盖产品概述、战略规划、架构设计（含协议）、实施指南（含执行计划）、用户手册、运营手册、参考资料、API 规范与内部治理。
 
 **单一事实源（SSOT）原则**：每个系统事实在且仅在一处文档中具有权威性。
 
@@ -33,13 +34,13 @@ Keywords: [docs, documentation, architecture, guide, reference, ADR, internal, s
 |------|------|---------|
 | `00-overview/` | 产品介绍、快速开始、贡献指南 | 新成员入门 / 获取产品全貌 |
 | `10-strategy/` | 愿景、路线图（M1–M4里程碑）、战略决策 | 了解优先级与方向 |
-| `20-architecture/` | 系统设计、ADR、RFC、白皮书 | 架构决策 / 理解 B-OS 各层 |
-| `25-implementation/` | 活跃与已完成的实施项目 | 查看进行中工作 (`active/`) 或历史参考 (`completed/`) |
+| `20-architecture/` | 系统设计、ADR、RFC、协议规范、白皮书 | 架构决策 / 理解协议 / 理解 B-OS 各层 |
+| `25-implementation/` | 活跃实施项目、执行计划与里程碑追踪 | 查看进行中工作 (`active/`) 或里程碑计划 (`milestones/`) |
 | `30-user-guides/` | 操作手册、Holo-Swarm 使用指南 | Master/Architect/Avatar 角色操作 |
 | `40-operations/` | 部署指南、监控、故障排查手册 | SRE / DevOps 运维操作 |
 | `50-reference/` | 命名规范、技术标准、白皮书、深度参考 | 查阅标准 / 命名规范 / 技术深度资料 |
 | `60-api/` | B-OS 能力目录、NKS API 参考 | API 集成 / 能力查阅（合同级，变更需 RFC） |
-| `90-internal/` | 治理记录、ADR、技术债登记册、存档 | 内部核心团队 / 治理工作 |
+| `90-internal/` | 治理记录、ADR、技术债登记册、历史存档 | 内部核心团队 / 治理工作 |
 | `README.md` | 主文档索引（9 个分区速览） | 第一入口，任何文档任务的起点 |
 
 ## ✍️ 操作规范

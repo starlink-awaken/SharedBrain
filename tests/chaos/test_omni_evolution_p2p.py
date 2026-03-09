@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,7 +24,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from nucleus.Z_Microkernel.engine.distributed_discovery import Discovery
+from nucleus.Z_Microkernel.mesh.discovery.distributed_discovery import Discovery
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from organs.D_Genesis.organs.autonomous_evolver import Evolver
 

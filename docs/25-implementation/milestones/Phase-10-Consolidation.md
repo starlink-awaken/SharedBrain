@@ -292,8 +292,8 @@ SharedBrain B-OS 已历经 9 个迭代阶段，从宪法定义（SOUL.md）到�
 
 **目标状态**：
 ```
-TraceContext (每次请求) 
-  → MetricsAggregator (采集+聚合) 
+TraceContext (每次请求)
+  → MetricsAggregator (采集+聚合)
     → SLO Recording (阈值评估)
       → AlertRouter (分级路由)
         → RoleNotifier (通知到角色)

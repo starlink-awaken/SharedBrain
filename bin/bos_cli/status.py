@@ -55,6 +55,7 @@ def _daily_axiom() -> str:
     idx = int(hashlib.md5(day_key).hexdigest(), 16) % len(_SOUL_AXIOMS)  # noqa: S324
     return _SOUL_AXIOMS[idx]
 
+
 # ---------------------------------------------------------------------------
 # Ensure project root is importable
 # ---------------------------------------------------------------------------
@@ -86,71 +87,68 @@ except ImportError:
 
 
 # ---------------------------------------------------------------------------
-# Domain maturity data (static baseline + dynamic enrichment)
+# Domain maturity data — DYNAMIC computation from live filesystem
+# PRD-010: No static _DOMAIN_MATURITY dict; all values derived from organs/D-*/
 # ---------------------------------------------------------------------------
 
-_DOMAIN_MATURITY: dict[str, dict[str, object]] = {
-    "D-Gateway": {
-        "label": "D-Gateway",
-        "maturity_pct": 70,
-        "phase": "10A",
-        "note": "API & federation layer",
-    },
-    "D-Execution": {
-        "label": "D-Execution",
-        "maturity_pct": 78,
-        "phase": "10A",
-        "note": "Task execution & workers",
-    },
-    "D-Memory": {
-        "label": "D-Memory",
-        "maturity_pct": 72,
-        "phase": "10A",
-        "note": "Storage & retrieval",
-    },
+# Domain metadata: labels and notes remain descriptive constants; maturity_pct
+# is computed at runtime from the number of live source files per domain.
+_DOMAIN_META: dict[str, dict[str, str]] = {
+    "D-Gateway": {"phase": "10A", "note": "API & federation layer"},
+    "D-Execution": {"phase": "10A", "note": "Task execution & workers"},
+    "D-Memory": {"phase": "10A", "note": "Storage & retrieval"},
     "D-Monitoring": {
-        "label": "D-Monitoring",
-        "maturity_pct": 68,
         "phase": "10C",
         "note": "Metrics, SLO, alerting, RLDashboard (Phase 10C improved)",
     },
     "D-Governance": {
-        "label": "D-Governance",
-        "maturity_pct": 62,
         "phase": "10C",
         "note": "Committee, ADR, CognitiveLoop, EvolutionMetrics (Phase 10C improved)",
     },
-    "D-Identity": {
-        "label": "D-Identity",
-        "maturity_pct": 65,
-        "phase": "10A",
-        "note": "Roles, RBAC, possession",
-    },
-    "D-Reasoning": {
-        "label": "D-Reasoning",
-        "maturity_pct": 60,
-        "phase": "10A",
-        "note": "Strategy & thinking paths",
-    },
-    "D-Communication": {
-        "label": "D-Communication",
-        "maturity_pct": 58,
-        "phase": "10A",
-        "note": "Federation & collaboration",
-    },
-    "D-Platform": {
-        "label": "D-Platform",
-        "maturity_pct": 80,
-        "phase": "10A",
-        "note": "Core infrastructure",
-    },
-    "D-Adaptation": {
-        "label": "D-Adaptation",
-        "maturity_pct": 50,
-        "phase": "10A",
-        "note": "ML/RL & learning loops",
-    },
+    "D-Identity": {"phase": "10A", "note": "Roles, RBAC, possession"},
+    "D-Reasoning": {"phase": "10A", "note": "Strategy & thinking paths"},
+    "D-Communication": {"phase": "10A", "note": "Federation & collaboration"},
+    "D-Platform": {"phase": "10A", "note": "Core infrastructure"},
+    "D-Adaptation": {"phase": "10A", "note": "ML/RL & learning loops"},
 }
+
+# Maximum Python source files per domain to represent 100% maturity
+_DOMAIN_FILE_CEILING = 30
+
+
+def _compute_domain_maturity() -> dict[str, dict[str, object]]:
+    """Compute domain maturity dynamically from live organs/ directory.
+
+    maturity_pct is derived from the count of .py source files in each D-*
+    subdirectory, normalised against _DOMAIN_FILE_CEILING.  When a domain
+    directory does not exist on disk the entry is still included with pct=0
+    so callers always see a consistent key-set.
+    """
+    organs_dir = _project_root / "organs"
+    result: dict[str, dict[str, object]] = {}
+
+    for domain_name, meta in _DOMAIN_META.items():
+        # Accept both hyphenated (D-Gateway) and underscored (D_Gateway) layouts
+        underscore_name = domain_name.replace("-", "_")
+        candidates = [
+            organs_dir / domain_name,
+            organs_dir / underscore_name,
+        ]
+        py_count = 0
+        for candidate in candidates:
+            if candidate.exists():
+                py_count += sum(1 for _ in candidate.rglob("*.py"))
+                break  # use first match
+
+        maturity_pct = min(100, round(py_count / _DOMAIN_FILE_CEILING * 100))
+        result[domain_name] = {
+            "label": domain_name,
+            "maturity_pct": maturity_pct,
+            "phase": meta["phase"],
+            "note": meta["note"],
+        }
+
+    return result
 
 
 def _progress_bar(pct: int, width: int = 10) -> str:
@@ -253,9 +251,21 @@ def _probe_evolution() -> dict[str, object]:
                 "success_rate_pct": round(latest.success_rate * 100, 1),
                 "knowledge_entries": latest.knowledge_entries,
             }
-        return {"available": False, "archetypes": 0, "adrs": 0, "success_rate_pct": 0.0, "knowledge_entries": 0}
+        return {
+            "available": False,
+            "archetypes": 0,
+            "adrs": 0,
+            "success_rate_pct": 0.0,
+            "knowledge_entries": 0,
+        }
     except Exception:  # noqa: BLE001
-        return {"available": False, "archetypes": 0, "adrs": 0, "success_rate_pct": 0.0, "knowledge_entries": 0}
+        return {
+            "available": False,
+            "archetypes": 0,
+            "adrs": 0,
+            "success_rate_pct": 0.0,
+            "knowledge_entries": 0,
+        }
 
 
 # ---------------------------------------------------------------------------
@@ -272,9 +282,10 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
     evolution = _probe_evolution()
     test_count = _count_tests()
 
-    active_domains = len(_DOMAIN_MATURITY)
+    live_domain_maturity = _compute_domain_maturity()
+    active_domains = len(live_domain_maturity)
     avg_maturity = round(
-        sum(int(d["maturity_pct"]) for d in _DOMAIN_MATURITY.values()) / active_domains
+        sum(int(d["maturity_pct"]) for d in live_domain_maturity.values()) / active_domains
     )
     overall_health = "HEALTHY" if avg_maturity >= 50 else "DEGRADED"
 
@@ -286,7 +297,7 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
             "note": v["note"],
             "bar": _progress_bar(int(v["maturity_pct"])),
         }
-        for k, v in _DOMAIN_MATURITY.items()
+        for k, v in live_domain_maturity.items()
     ]
 
     status: dict[str, object] = {
@@ -393,7 +404,9 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
         archetypes = evo_data.get("archetypes", 0)
         adrs = evo_data.get("adrs", 0)
         success_pct = evo_data.get("success_rate_pct", 0.0)
-        print(f"Evolution:         {archetypes} archetypes, {adrs} ADRs, {success_pct:.1f}% success rate")
+        print(
+            f"Evolution:         {archetypes} archetypes, {adrs} ADRs, {success_pct:.1f}% success rate"
+        )
     else:
         print("Evolution:         (subsystem offline)")
 
@@ -404,9 +417,7 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
             print("Subsystem Probes:")
             for probe_name, probe_data in probes.items():
                 avail = (
-                    probe_data.get("available", False)
-                    if isinstance(probe_data, dict)
-                    else False
+                    probe_data.get("available", False) if isinstance(probe_data, dict) else False
                 )
                 icon = "✅" if avail else "⚠️"
                 print(f"  {icon} {probe_name}")
@@ -422,6 +433,7 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     if _RICH and console is not None:
         try:
             from rich.text import Text  # type: ignore[import]
+
             footer = Text()
             footer.append(f"B-OS v{version_str}", style="bold cyan")
             footer.append(f" │ {domains_a}/{domains_t} domains", style="dim")

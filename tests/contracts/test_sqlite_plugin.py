@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,8 +21,8 @@ import os
 import tempfile
 import unittest
 
-from nucleus.Z_Microkernel.engine.sqlite_provider import SQLiteRelationalPlugin
-from nucleus.Z_Microkernel.engine.storage_exceptions import TransactionFailedError
+from nucleus.Z_Microkernel.infrastructure.storage.sqlite_provider import SQLiteRelationalPlugin
+from nucleus.Z_Microkernel.infrastructure.storage.storage_exceptions import TransactionFailedError
 
 
 class TestSQLiteRelationalPlugin(unittest.TestCase):

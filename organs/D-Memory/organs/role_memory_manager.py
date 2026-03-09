@@ -5,7 +5,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-from role_memory_model import MemoryItem, MemoryType, RoleMemoryContext
+from .role_memory_model import MemoryItem, MemoryType, RoleMemoryContext
 
 """
 ---

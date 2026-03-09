@@ -182,7 +182,9 @@ class EconomicGovernor(BaseMembrane if BaseMembrane is not object else object):
         if _ledger is None:
             return 0.0
         try:
-            from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+            from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import (
+                PersistenceProvider,
+            )
 
             conn = PersistenceProvider.get_connection(_ledger.db_path)
             try:
@@ -201,7 +203,9 @@ class EconomicGovernor(BaseMembrane if BaseMembrane is not object else object):
         if _ledger is None:
             return 0.0
         try:
-            from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+            from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import (
+                PersistenceProvider,
+            )
 
             conn = PersistenceProvider.get_connection(_ledger.db_path)
             try:
@@ -319,7 +323,9 @@ class EconomicGovernor(BaseMembrane if BaseMembrane is not object else object):
                 is not a dict.
         """
         if not isinstance(particle, dict):
-            raise ValueError(f"EconomicGovernor.accept: particle must be a dict, got {type(particle)}")
+            raise ValueError(
+                f"EconomicGovernor.accept: particle must be a dict, got {type(particle)}"
+            )
 
         action = particle.get("action", "")
         with self._lock:

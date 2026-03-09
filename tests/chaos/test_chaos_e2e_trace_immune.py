@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,19 +24,20 @@ import sqlite3
 import unittest
 from pathlib import Path
 
-from nucleus.Z_Microkernel.engine.trace_provider import Tracer
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from organs.D_Execution.organs.execution_coordinator import Coordinator
 from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
 
 
-class TestChaosE2E(unittest.TestCase):
+class TestChaosE2E(unittest.IsolatedAsyncioTestCase):
     """
     架构迭代综合演练 (E2E Chaos):
     场景: Agent 发起任务 -> 生成 Trace -> 触发安全违规 -> 激活自愈/冻结 -> 审计 Trace 链。
     """
 
-    def setUp(self):
+    async def asyncSetUp(self):
+        from nucleus.Z_Microkernel.infrastructure.storage.trace_provider import Tracer
+
         self.test_root = Path("tmp_chaos_e2e").absolute()
         if self.test_root.exists():
             shutil.rmtree(self.test_root)
@@ -49,26 +51,38 @@ class TestChaosE2E(unittest.TestCase):
         os.environ["BOS_AGENT_ID"] = "agent-chaos-test"
 
         # 初始化 Trace DB
-        self.trace_db = self.test_root / str(ProjectPaths.get_db_path("memory", "traces.db"))
+        self.trace_db = self.test_root / "data/db/organs/memory/traces.db"
+        self.trace_db.parent.mkdir(parents=True, exist_ok=True)
         Tracer.db_path = str(self.trace_db)
         Tracer._init_db()
 
         # 初始化 Immunity Guard
-        self.audit_db = self.test_root / str(ProjectPaths.get_db_path("immunity", "audit_log.db"))
+        self.audit_db = self.test_root / "data/db/organs/immunity/audit_log.db"
+        self.audit_db.parent.mkdir(parents=True, exist_ok=True)
         self.guard = ImmunityGuard(db_path=str(self.audit_db))
         self.guard._freeze_threshold = 2  # 调低阈值以便测试
 
-    def tearDown(self):
+    async def asyncTearDown(self):
         if self.test_root.exists():
             shutil.rmtree(self.test_root)
 
     @unittest.skipIf(os.name == "nt", "Audit hooks behavior varies on Windows")
-    def test_full_incident_lifecycle(self):
+    async def test_full_incident_lifecycle(self):
+        from nucleus.Z_Microkernel.infrastructure.storage.trace_provider import Tracer
+
         print("\n🚀 [E2E Chaos] 启动架构迭代综合演练...")
 
         # 1. 发起初始调用 (产生根 Trace)
         root_uri = "bos://execution/status"
-        Coordinator.call(root_uri)
+        await Coordinator.call(root_uri)
+
+        # 强制刷入异步数据库队列
+        from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import (
+            PersistenceProvider,
+        )
+
+        queue = PersistenceProvider.get_async_queue(Tracer.db_path)
+        queue.shutdown()
 
         # 2. 模拟连续的违规操作
         # 注意: 我们手动触发 log_threat 以模拟钩子捕获后的动作，

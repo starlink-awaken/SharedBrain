@@ -176,11 +176,12 @@ organs/D-* → nucleus/Z-Microkernel → nucleus/Z-Core → nucleus/Z-Spore
 
 ```
 L0: AGENTS.md (全局入口)
-L1: nucleus/, organs/, bin/, bos_daemon/, conductor/, docs/, tests/, config/, demos/
+L1: nucleus/, organs/, bin/, conductor/, docs/, tests/, config/, demos/
 L2: Z-Microkernel/, Z-Core/, Z-Spore/, D-Gateway/, D-Memory/, D-Logos/, D-Execution/,
     D-Immunity/, D-Genesis/, D-Economy/, D-Excretion/, bin/devtools/, docs/50-reference/,
     docs/90-internal/, tests/unit/
-L3: D-Execution/organs/, D-Memory/organs/, Z-Core/L0-Genome/, Z-Core/L1-Intent/,
+L3: nucleus/Z-Microkernel/infrastructure/bos_daemon/, D-Execution/organs/,
+    D-Memory/organs/, Z-Core/L0-Genome/, Z-Core/L1-Intent/,
     Z-Core/L2-Law/, bin/devtools/governance/
 ```
 

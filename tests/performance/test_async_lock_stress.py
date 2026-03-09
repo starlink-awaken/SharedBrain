@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -66,8 +67,7 @@ class TestAsyncLockStress(unittest.TestCase):
             await asyncio.gather(*tasks)
             return results
 
-        loop = asyncio.get_event_loop()
-        winners = loop.run_until_complete(run_test())
+        winners = asyncio.run(run_test())
 
         print("📊 [LockStress] 参与抢锁 Agent 数: 20")
         print(f"📊 [LockStress] 成功获得过锁的 Agent 数: {len(winners)}")

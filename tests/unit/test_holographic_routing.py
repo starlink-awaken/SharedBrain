@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -28,7 +29,7 @@ ROOT = Path(__file__).parent.parent.parent  # From tests/unit/ -> tests/ -> proj
 os.environ["BOS_ROOT"] = str(ROOT)
 
 # Setup paths and load modules directly
-distributed_discovery_path = ROOT / "nucleus/Z-Microkernel/engine/distributed_discovery.py"
+distributed_discovery_path = ROOT / "nucleus/Z-Microkernel/mesh/discovery/distributed_discovery.py"
 
 # Load module directly
 spec = importlib.util.spec_from_file_location(

@@ -72,11 +72,11 @@ Active evolution roadmap (M1–M4 milestones). Strategic decisions that shape th
 → **Key file**: [`10-evolution-roadmap-2026.md`](10-strategy/10-evolution-roadmap-2026.md)
 
 ### [20-architecture/](20-architecture/) — How It's Designed
-Authoritative system architecture docs: B-OS layers, subsystems (IMS, CIP, APL, Universal Synapse), RFCs, ADRs.
+Authoritative system architecture docs: B-OS layers, subsystems (IMS, CIP, APL, Universal Synapse), RFCs, ADRs, and **standardized protocols** (`protocols/`).
 → **Key file**: [`21-b-os-architecture.md`](20-architecture/21-b-os-architecture.md)
 
 ### [25-implementation/](25-implementation/) — How It's Executed
-Active and completed implementation projects. Use `active/` to find in-progress work; `completed/` for historical reference.
+Active and completed implementation projects. Use `active/` to find in-progress work; `milestones/` for executive task plans and historical reference.
 
 ### [30-user-guides/](30-user-guides/) — How to Use
 Operator and Holo-Swarm manuals for Masters, Architects, and Avatar roles.

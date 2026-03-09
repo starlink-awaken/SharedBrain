@@ -12,6 +12,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -33,6 +34,7 @@ from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)
 
+
 class DistributedDiscovery:
     """
     全域寻址原型 (Holographic Routing Prototype)。
@@ -43,9 +45,7 @@ class DistributedDiscovery:
 
     def __init__(self, node_id: str | None = None):
         self.node_id = node_id or socket.gethostname()
-        self.db_path = os.path.abspath(
-            os.path.join(os.environ.get("BOS_ROOT", "."), self.REGISTRY_DB)
-        )
+        self.db_path = str(ProjectPaths.get_core_db_path("discovery.db"))
         self._init_db()
 
     def _init_db(self):
@@ -87,6 +87,7 @@ class DistributedDiscovery:
 
     def lookup(self, uri: str) -> list[dict]:
         """寻找提供该 URI 服务的所有活跃节点，按负载分排序"""
+        self._init_db()  # 确保表存在
         conn = PersistenceProvider.get_connection(self.db_path)
         # 认为 30秒内有心跳的节点为活跃
         threshold = time.time() - 30

@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 Layer: L3
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -42,6 +43,7 @@ _log = logging.getLogger(__name__)
 @dataclass
 class FuseAction:
     """Action to take when a fuse is triggered."""
+
     should_halt: bool
     action: str
     reason: str
@@ -51,6 +53,7 @@ class FuseAction:
 @dataclass
 class EscalationDecision:
     """Decision from the escalation protocol check."""
+
     requires_escalation: bool
     reason: str
     action: str = ""
@@ -60,14 +63,17 @@ class EscalationDecision:
 @dataclass
 class AtomicRecord:
     """Result of ensure_atomic_record."""
+
     success: bool
     audit_id: str
     commit_message: str
+    committed: bool = False
 
 
 @dataclass
 class ErrorRecord:
     """Record of an error occurrence."""
+
     error_signature: str
     error_message: str
     context: str
@@ -106,21 +112,24 @@ class ErrorTracker:
             error_message=str(error),
             context=context,
             timestamp=datetime.now(),
-            audit_id=audit_id
+            audit_id=audit_id,
         )
 
         self.error_history.append(record)
 
         # Track consecutive errors
         if error_signature == self.last_error_signature:
-            self.consecutive_errors[error_signature] = \
+            self.consecutive_errors[error_signature] = (
                 self.consecutive_errors.get(error_signature, 0) + 1
+            )
         else:
             # Reset count for new error type
             self.consecutive_errors[error_signature] = 1
             self.last_error_signature = error_signature
 
-        _log.warning(f"Error recorded: {error_signature} (consecutive: {self.consecutive_errors[error_signature]})")
+        _log.warning(
+            f"Error recorded: {error_signature} (consecutive: {self.consecutive_errors[error_signature]})"
+        )
 
     def check_consecutive_errors(self, error_signature: str) -> int:
         """Check consecutive error count.
@@ -153,7 +162,7 @@ class PermissionManager:
         "time_dimension",
         "perspective_switching",
         "possibility_space",
-        "reflexivity"
+        "reflexivity",
     ]
 
     def __init__(self):
@@ -193,7 +202,7 @@ class PermissionManager:
             "requester": requester,
             "timestamp": datetime.now(),
             "status": "pending",
-            "requires_consensus": True
+            "requires_consensus": True,
         }
 
         self.permission_requests.append(request)
@@ -244,29 +253,27 @@ class BoundaryProtocolManager:
             return FuseAction(
                 should_halt=True,
                 action="request_human_intervention",
-                reason=f"Dead loop detected: {consecutive_count} consecutive identical errors"
+                reason=f"Dead loop detected: {consecutive_count} consecutive identical errors",
             )
 
         return FuseAction(
             should_halt=False,
             action="continue",
-            reason=f"Error count {consecutive_count} below threshold {self.dead_loop_threshold}"
+            reason=f"Error count {consecutive_count} below threshold {self.dead_loop_threshold}",
         )
 
     def check_escalation_protocol(self, modification) -> EscalationDecision:
         """Check if modification requires escalation."""
         if not self.escalation_required:
             return EscalationDecision(
-                requires_escalation=False,
-                reason="Escalation disabled in config"
+                requires_escalation=False, reason="Escalation disabled in config"
             )
 
         is_core = self.permission_manager.is_core_modification(modification)
 
         if is_core:
             permission_request = self.permission_manager.request_elevated_permission(
-                modification,
-                requester="system"
+                modification, requester="system"
             )
             return EscalationDecision(
                 requires_escalation=True,
@@ -275,10 +282,7 @@ class BoundaryProtocolManager:
                 permission_request=permission_request,
             )
 
-        return EscalationDecision(
-            requires_escalation=False,
-            reason="Non-core modification"
-        )
+        return EscalationDecision(requires_escalation=False, reason="Non-core modification")
 
     def ensure_atomic_record(self, modification, audit_id: str) -> AtomicRecord:
         """Ensure modification is atomic with audit ID."""
@@ -289,6 +293,7 @@ class BoundaryProtocolManager:
             success=True,
             audit_id=audit_id,
             commit_message=commit_message,
+            committed=True,
         )
 
     def track_explicit_assumptions(self, decision, assumptions: list[str]) -> None:

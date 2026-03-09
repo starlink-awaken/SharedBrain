@@ -15,6 +15,7 @@ Tags:
 - collection
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -29,6 +30,9 @@ Tags:
 # Purpose: Collect and expose Prometheus metrics for the microkernel
 
 import functools
+import logging
+import os
+import sys
 import time
 from collections.abc import Callable
 from typing import TypeVar
@@ -36,22 +40,15 @@ from typing import TypeVar
 from prometheus_client import Counter, Gauge, Histogram
 
 _log = logging.getLogger(__name__)
-if "BOS_ROOT" in os.environ:
-    pass
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
-    import os
-    import sys
-
-    sys.path.insert(0, os.environ["BOS_ROOT"])
+    if os.environ["BOS_ROOT"] not in sys.path:
+        sys.path.insert(0, os.environ["BOS_ROOT"])
 else:
-    import os
-    import sys
-
-    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
-
-import logging
+    root_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../"))
+    if root_path not in sys.path:
+        sys.path.insert(0, root_path)
 
 from nucleus.interfaces import IOrgan
 

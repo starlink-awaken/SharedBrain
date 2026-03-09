@@ -44,11 +44,10 @@ from pathlib import Path
 from typing import Any
 
 import psutil
+from bos_daemon.metrics import get_metrics_collector
 from fastapi import FastAPI, Request
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
-
-from bos_daemon.metrics import get_metrics_collector
 
 # ---------------------------------------------------------------------------
 # Ensure the repository root is on sys.path so nucleus sub-packages resolve
@@ -63,7 +62,7 @@ if str(_REPO_ROOT) not in sys.path:
 # SharedBrain nucleus tree is unavailable (e.g. lightweight test environments).
 # ---------------------------------------------------------------------------
 try:
-    from nucleus.Z_Microkernel.engine.distributed_discovery import Discovery as _Discovery
+    from nucleus.Z_Microkernel.mesh.discovery.distributed_discovery import Discovery as _Discovery
 
     _discovery_available = True
 except ImportError:
@@ -71,7 +70,7 @@ except ImportError:
     _discovery_available = False
 
 try:
-    from nucleus.Z_Microkernel.engine.session_manager import (
+    from nucleus.Z_Microkernel.infrastructure.session.session_manager import (
         SessionManager as _SessionManager,
     )
 
@@ -104,6 +103,7 @@ BOS_MCP_PORT: int = int(os.environ.get("BOS_MCP_PORT", "7433"))
 # ---------------------------------------------------------------------------
 _STARTUP_TIME: float = time.monotonic()
 
+
 def _load_version() -> str:
     """Read version string from version.json at repo root."""
     try:
@@ -113,14 +113,18 @@ def _load_version() -> str:
     except Exception:  # noqa: BLE001
         return "unknown"
 
+
 _VERSION: str = _load_version()
 
 # Primary Discovery DB used by the daemon heartbeat
-_DISCOVERY_DB: Path = Path(os.environ.get("BOS_DISCOVERY_DB", str(_REPO_ROOT / "data" / "discovery.db")))
+_DISCOVERY_DB: Path = Path(
+    os.environ.get("BOS_DISCOVERY_DB", str(_REPO_ROOT / "data" / "discovery.db"))
+)
 
 # ---------------------------------------------------------------------------
 # Lifespan
 # ---------------------------------------------------------------------------
+
 
 async def heartbeat_loop() -> None:
     """Periodically register this node with the local Discovery DB."""
@@ -143,6 +147,7 @@ async def heartbeat_loop() -> None:
             print(f"⚠️ [Daemon Heartbeat] {exc}")
         await asyncio.sleep(15)
 
+
 @asynccontextmanager
 async def _lifespan(application: FastAPI):  # noqa: ARG001
     """FastAPI lifespan context — starts the heartbeat task on startup."""
@@ -157,6 +162,7 @@ async def _lifespan(application: FastAPI):  # noqa: ARG001
         except asyncio.CancelledError:
             pass
 
+
 # ---------------------------------------------------------------------------
 # Application
 # ---------------------------------------------------------------------------
@@ -166,6 +172,7 @@ app = FastAPI(title="SharedBrain B-OS Daemon", lifespan=_lifespan)
 # ---------------------------------------------------------------------------
 # Prometheus metrics middleware
 # ---------------------------------------------------------------------------
+
 
 @app.middleware("http")
 async def _metrics_middleware(request: Request, call_next):  # type: ignore[no-untyped-def]
@@ -190,20 +197,25 @@ async def _metrics_middleware(request: Request, call_next):  # type: ignore[no-u
     )
     return response
 
+
 # ---------------------------------------------------------------------------
 # Request / response models
 # ---------------------------------------------------------------------------
+
 
 class RpcRequest(BaseModel):
     uri: str
     params: dict[str, Any] = {}
 
+
 class SessionCreateRequest(BaseModel):
     soul_data: dict[str, Any]
+
 
 # ---------------------------------------------------------------------------
 # Endpoints
 # ---------------------------------------------------------------------------
+
 
 @app.post("/bos/rpc")
 async def rpc_endpoint(req: RpcRequest) -> dict[str, Any]:
@@ -216,6 +228,7 @@ async def rpc_endpoint(req: RpcRequest) -> dict[str, Any]:
         return result  # type: ignore[return-value]
     except Exception as exc:  # noqa: BLE001
         return {"status": "error", "message": str(exc)}
+
 
 @app.post("/bos/session/create")
 async def create_session(req: SessionCreateRequest) -> dict[str, Any]:
@@ -230,6 +243,7 @@ async def create_session(req: SessionCreateRequest) -> dict[str, Any]:
     except Exception as exc:  # noqa: BLE001
         return {"status": "error", "message": str(exc)}
 
+
 @app.get("/bos/session/{session_id}")
 async def get_session(session_id: str) -> dict[str, Any]:
     """Return information about an existing agent session."""
@@ -240,9 +254,11 @@ async def get_session(session_id: str) -> dict[str, Any]:
         return {"status": "success", "soul": role.soul.__dict__}
     return {"status": "error", "message": "Session not found"}
 
+
 # ---------------------------------------------------------------------------
 # Health-check helpers
 # ---------------------------------------------------------------------------
+
 
 def _check_mcp_server(port: int = BOS_MCP_PORT) -> dict[str, Any]:
     """TCP-probe the MCP server. Returns status healthy or unavailable."""
@@ -303,6 +319,7 @@ def _overall_status(components: dict[str, dict[str, Any]]) -> str:
 # Health endpoints
 # ---------------------------------------------------------------------------
 
+
 @app.get("/health")
 async def health_endpoint() -> dict[str, Any]:
     """Detailed health-check endpoint (P0)."""
@@ -338,6 +355,7 @@ async def health_simple() -> dict[str, str]:
 # ---------------------------------------------------------------------------
 # Metrics placeholder (M3)
 # ---------------------------------------------------------------------------
+
 
 @app.get("/metrics", response_class=PlainTextResponse)
 async def metrics_endpoint() -> str:

@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -22,7 +23,7 @@ import shutil
 import unittest
 from unittest.mock import patch
 
-from nucleus.Z_Microkernel.engine.distributed_discovery import Discovery
+from nucleus.Z_Microkernel.mesh.discovery.distributed_discovery import Discovery
 from nucleus.Z_Microkernel.organs.uri_router import URIRouter
 
 
@@ -46,7 +47,7 @@ class TestDistributedRouting(unittest.TestCase):
         if os.path.exists(self.test_root):
             shutil.rmtree(self.test_root)
 
-    @patch("nucleus.Z_Microkernel.engine.http_rpc_relay.HttpRPCRelay.call_remote")
+    @patch("nucleus.Z_Microkernel.mesh.protocols.http_rpc_relay.HttpRPCRelay.call_remote")
     def test_remote_routing_logic(self, mock_relay):
         async def run_test():
             # 1. 在 Discovery 注册一个虚假的远端服务

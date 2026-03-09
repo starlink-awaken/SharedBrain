@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -136,7 +137,7 @@ class TestPerformanceRegression:
 
     def test_no_regression_memory_operations(self):
         """记忆操作无回归"""
-        from tests.factories import MemoryFactory
+        from tests.fixtures import MemoryFactory
 
         baseline = get_baseline()
 
@@ -155,7 +156,7 @@ class TestPerformanceRegression:
 
     def test_no_regression_agent_creation(self):
         """Agent 创建无回归"""
-        from tests.factories import AgentCardFactory
+        from tests.fixtures import AgentCardFactory
 
         baseline = get_baseline()
 
@@ -168,7 +169,7 @@ class TestPerformanceRegression:
 
     def test_no_regression_economy_operations(self):
         """经济操作无回归"""
-        from tests.factories import EconomyFactory
+        from tests.fixtures import EconomyFactory
 
         baseline = get_baseline()
 
@@ -267,7 +268,7 @@ class TestLoadTest:
 
     def test_high_load_memory_operations(self):
         """高负载记忆操作"""
-        from tests.factories import HighLoadFactory
+        from tests.fixtures import HighLoadFactory
 
         # 生成大量记忆
         memories = HighLoadFactory.many_agents(100)
@@ -276,7 +277,7 @@ class TestLoadTest:
 
     def test_high_load_task_creation(self):
         """高负载任务创建"""
-        from tests.factories import HighLoadFactory
+        from tests.fixtures import HighLoadFactory
 
         tasks = HighLoadFactory.many_tasks(1000)
 
@@ -286,7 +287,7 @@ class TestLoadTest:
         """并发操作测试"""
         import threading
 
-        from tests.factories import AgentCardFactory
+        from tests.fixtures import AgentCardFactory
 
         errors = []
         lock = threading.Lock()

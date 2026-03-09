@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -40,7 +41,7 @@ class TestDigitalOblivion(unittest.TestCase):
 
         # 1. 模拟 traces.db
         self.trace_db = self.test_root / str(ProjectPaths.get_db_path("memory", "traces.db"))
-        self.trace_db.parent.mkdir(parents=True)
+        self.trace_db.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(str(self.trace_db))
         conn.execute(
             "CREATE TABLE IF NOT EXISTS neural_traces (id INTEGER PRIMARY KEY, timestamp REAL, uri TEXT)"

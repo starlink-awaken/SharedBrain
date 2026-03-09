@@ -32,6 +32,7 @@ Authority: organs/D-Memory/AGENTS.md
 
 _log = logging.getLogger(__name__)
 
+
 @dataclass
 class RoleRuntimeState:
     """
@@ -172,7 +173,9 @@ class SQLiteRoleRuntimeStateStorage(RoleRuntimeStateStorage):
         self._init_db()
 
     def _init_db(self):
-        from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+        from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import (
+            PersistenceProvider,
+        )
 
         schema = """
         CREATE TABLE IF NOT EXISTS role_runtime_state (
@@ -189,7 +192,9 @@ class SQLiteRoleRuntimeStateStorage(RoleRuntimeStateStorage):
         PersistenceProvider.initialize_db(self.db_path, schema)
 
     def get(self, role_id: str) -> RoleRuntimeState | None:
-        from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+        from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import (
+            PersistenceProvider,
+        )
 
         conn = PersistenceProvider.get_connection(self.db_path)
         try:
@@ -203,7 +208,9 @@ class SQLiteRoleRuntimeStateStorage(RoleRuntimeStateStorage):
             conn.close()
 
     def save(self, state: RoleRuntimeState) -> bool:
-        from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+        from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import (
+            PersistenceProvider,
+        )
 
         conn = PersistenceProvider.get_connection(self.db_path)
         data = state.to_dict()
@@ -230,7 +237,9 @@ class SQLiteRoleRuntimeStateStorage(RoleRuntimeStateStorage):
             conn.close()
 
     def delete(self, role_id: str) -> bool:
-        from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+        from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import (
+            PersistenceProvider,
+        )
 
         conn = PersistenceProvider.get_connection(self.db_path)
         try:
@@ -329,7 +338,5 @@ class RoleCheckpointStorage:
         import sqlite3
 
         with sqlite3.connect(self._db_path) as conn:
-            res = conn.execute(
-                "DELETE FROM role_checkpoints WHERE id=?", (checkpoint_id,)
-            )
+            res = conn.execute("DELETE FROM role_checkpoints WHERE id=?", (checkpoint_id,))
         return res.rowcount > 0

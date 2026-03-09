@@ -13,6 +13,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -43,6 +44,8 @@ from .federation import (
     handle_federation_status,
     register_federation_parser,
 )
+from .harness import handle_harness_level, handle_harness_status, register_harness_parser
+from .init_cmd import handle_init
 from .memory import register_memory_parser
 from .migrate import handle_migrate, register_migrate_parser
 from .plugin import (
@@ -57,6 +60,8 @@ from .plugin import (
 from .plugins import handle_plugin_demo, register_plugins_parser
 from .roles import handle_roles_info, handle_roles_list, register_roles_parser
 from .status import handle_bos_status  # Phase 10B global health dashboard
+from .task_watch import handle_task_list as handle_task_list_watch
+from .task_watch import handle_task_watch
 from .tenant import (
     handle_tenant_create,
     handle_tenant_info,
@@ -75,6 +80,7 @@ SESSION_FILE = os.path.join(os.getcwd(), ".bos_session")
 EXIT_OK = 0
 EXIT_ERROR = 1
 EXIT_USAGE = 2
+
 
 def handle_status(args):
     try:
@@ -162,11 +168,15 @@ def handle_health(args):  # noqa: C901
     if issues:
         for issue in issues:
             print_error(issue)
-        console.print(f"\n[yellow]Daemon reachable:[/] {'[green]YES[/]' if daemon_ok else '[yellow]NO (offline mode)[/]'}")
+        console.print(
+            f"\n[yellow]Daemon reachable:[/] {'[green]YES[/]' if daemon_ok else '[yellow]NO (offline mode)[/]'}"
+        )
         sys.exit(EXIT_ERROR)
     else:
         print_success("All CLI dependencies satisfied")
-        console.print(f"[info]Daemon reachable:[/] {'[green]YES[/]' if daemon_ok else '[yellow]NO (offline mode)[/]'}")
+        console.print(
+            f"[info]Daemon reachable:[/] {'[green]YES[/]' if daemon_ok else '[yellow]NO (offline mode)[/]'}"
+        )
         console.print(f"[info]BOS_ROOT:[/] {bos_root}")
         console.print(f"[info]CLI version:[/] {__version__}")
 
@@ -198,16 +208,20 @@ def handle_health(args):  # noqa: C901
     # SLO dashboard summary (in-process singleton)
     try:
         import sys as _sys
+
         _bos_root = os.environ.get("BOS_ROOT", os.getcwd())
         if _bos_root not in _sys.path:
             _sys.path.insert(0, _bos_root)
         from organs.D_Monitoring.slo_dashboard import get_slo_dashboard  # type: ignore[import]
+
         dashboard = get_slo_dashboard()
         # Show bos_health window with real percentiles
         _win = dashboard.get_window("bos_health")
         if _win and _win.count > 0:
             console.print("\n[bold]SLO Health-Check Latency:[/]")
-            console.print(f"  P50: {_win.p50:.1f} ms  |  P95: {_win.p95:.1f} ms  |  P99: {_win.p99:.1f} ms  |  N={_win.count}")
+            console.print(
+                f"  P50: {_win.p50:.1f} ms  |  P95: {_win.p95:.1f} ms  |  P99: {_win.p99:.1f} ms  |  N={_win.count}"
+            )
         summary = dashboard.summary()
         if summary:
             console.print("\n[bold]SLO Latency Summary:[/]")
@@ -220,14 +234,17 @@ def handle_health(args):  # noqa: C901
     # Alert status via alerting module
     try:
         from organs.D_Monitoring.alerting import AlertManager  # type: ignore[import]
+
         console.print("[info]Alert system:[/] module loaded ✓")
         _ = AlertManager  # confirms importability
     except Exception as exc:  # noqa: BLE001
         console.print(f"[info]Alert system:[/] unavailable ({exc})")
 
+
 # =============================================================================
 # A1 / A2 helpers — Role Browser & Capability Guidance
 # =============================================================================
+
 
 def _scan_role_files(bos_root: str) -> list:
     """Scan standard role directories for *.yaml / *.yml files."""
@@ -439,9 +456,7 @@ def _print_capability_guidance(
     lines.append(f"  ID: [cyan]{short_id}…[/]")
     lines.append(f"  TTL: {ttl_display}")
 
-    console.print(
-        Panel("\n".join(lines), title=f"🧠 Role Active: {role_id}", border_style="cyan")
-    )
+    console.print(Panel("\n".join(lines), title=f"🧠 Role Active: {role_id}", border_style="cyan"))
 
 
 def handle_possess(args):
@@ -452,9 +467,7 @@ def handle_possess(args):
         bos_root = os.environ.get("BOS_ROOT", os.getcwd())
         role_files = _scan_role_files(bos_root)
         if not role_files:
-            print_info(
-                "No soul files found. Create one in roles/ — see docs/30-user-guides/"
-            )
+            print_info("No soul files found. Create one in roles/ — see docs/30-user-guides/")
             return
         selected = _interactive_role_select(role_files)
         if selected is None:
@@ -499,13 +512,12 @@ def handle_possess(args):
     soul_constraints: list = soul_data.get("constraints", [])
     if isinstance(soul_constraints, dict):
         soul_constraints = list(soul_constraints.keys())
-    soul_ttl: str | None = str(soul_data.get("identity", {}).get("ttl", soul_data.get("ttl", ""))) or None
+    soul_ttl: str | None = (
+        str(soul_data.get("identity", {}).get("ttl", soul_data.get("ttl", ""))) or None
+    )
 
     try:
-        from organs.D_Gateway.organs.possession_manager import (
-            PossessionError,
-            PossessionManager,
-        )
+        from organs.D_Gateway.organs.possession_manager import PossessionError, PossessionManager
 
         pm = PossessionManager()
         local_session = pm.enter_possession(soul_data)
@@ -530,7 +542,9 @@ def handle_possess(args):
     role_id: str = soul_data.get("identity", {}).get("role_id", "unknown")
 
     try:
-        result = make_request("/bos/session/create", method="POST", payload={"soul_data": soul_data})
+        result = make_request(
+            "/bos/session/create", method="POST", payload={"soul_data": soul_data}
+        )
         if result.get("status") == "success":
             # Prefer the daemon-assigned session_id for the SESSION_FILE so that
             # remote components share the same ID.
@@ -579,10 +593,7 @@ def handle_unpossess(args):
 
     # --- Local exit ---
     try:
-        from organs.D_Gateway.organs.possession_manager import (
-            PossessionError,
-            PossessionManager,
-        )
+        from organs.D_Gateway.organs.possession_manager import PossessionError, PossessionManager
 
         pm = PossessionManager()
         # Re-enter the same session so exit_possession works correctly.
@@ -617,6 +628,7 @@ def handle_unpossess(args):
 
     print_info(f"🔑 Session {session_id} cleared.")
 
+
 def handle_call(args):
     payload = {}
     if args.payload:
@@ -624,7 +636,7 @@ def handle_call(args):
             payload = json.loads(args.payload)
         except json.JSONDecodeError as e:
             print_error(f"Invalid JSON payload: {e}")
-            print_info("Usage: bos call <uri> --payload '{\"key\": \"value\"}'")
+            print_info('Usage: bos call <uri> --payload \'{"key": "value"}\'')
             sys.exit(EXIT_USAGE)
     try:
         result = bos_call(args.uri, payload)
@@ -636,6 +648,7 @@ def handle_call(args):
         print_error(str(e))
         sys.exit(EXIT_ERROR)
 
+
 def handle_swarm_radar(args):
     try:
         result = bos_call("bos://execution/swarm/radar")
@@ -645,7 +658,9 @@ def handle_swarm_radar(args):
                 print_info("No active workers in the swarm.")
                 return
 
-            table = create_table("Active Swarm Workers", ["Worker ID", "State", "EU Budget", "Consumed", "Caps"])
+            table = create_table(
+                "Active Swarm Workers", ["Worker ID", "State", "EU Budget", "Consumed", "Caps"]
+            )
             for w in workers:
                 budget = w.get("eu_budget", 0)
                 consumed = w.get("eu_consumed", 0)
@@ -658,13 +673,14 @@ def handle_swarm_radar(args):
                     state_fmt,
                     f"{budget:.1f}",
                     f"{consumed:.1f} ({pct:.1f}%)",
-                    ", ".join(w.get("capabilities", []))
+                    ", ".join(w.get("capabilities", [])),
                 )
             console.print(table)
         else:
             print_error(result.get("message", "Unknown error"))
     except Exception as e:
         print_error(str(e))
+
 
 def handle_swarm_nodes(args):
     try:
@@ -694,7 +710,10 @@ def handle_swarm_nodes(args):
                 print_info("No remote Swarm nodes discovered yet.")
                 return
 
-            table = create_table("Distributed Swarm Nodes (P2P)", ["Node ID", "IP:Port", "Status", "Soul Verified", "Capabilities"])
+            table = create_table(
+                "Distributed Swarm Nodes (P2P)",
+                ["Node ID", "IP:Port", "Status", "Soul Verified", "Capabilities"],
+            )
 
             for n in nodes:
                 node_id = n.get("node_id")
@@ -748,13 +767,17 @@ def handle_task_submit(args):
     try:
         import os as _os
         import sys as _sys
+
         _organ_path = _os.path.join(_os.path.dirname(__file__), "../../organs/D-Execution/organs")
         if _organ_path not in _sys.path:
             _sys.path.insert(0, _organ_path)
         from intent_classifier import IntentClassifier
+
         _clf = IntentClassifier()
         _result = _clf.classify(intent_text)
-        _swarm_flag = "triggering swarm mode" if _result.level.value != "SIMPLE" else "direct execution"
+        _swarm_flag = (
+            "triggering swarm mode" if _result.level.value != "SIMPLE" else "direct execution"
+        )
         console.print(
             f"🔍 [bold]Intent complexity:[/bold] {_result.level.value} "
             f"(confidence: {_result.confidence:.2f}) — "
@@ -771,25 +794,32 @@ def handle_task_submit(args):
         print_warning(f"IntentClassifier unavailable (non-fatal): {_clf_err}")
     # ──────────────────────────────────────────────────────────────────────
 
-    console.print(f"📄 [bold cyan]Intent Payload:[/bold cyan]\n{yaml.dump(intent_data, default_flow_style=False)}")
+    console.print(
+        f"📄 [bold cyan]Intent Payload:[/bold cyan]\n{yaml.dump(intent_data, default_flow_style=False)}"
+    )
 
     if not Confirm.ask("Do you want to submit this intent to the Swarm?"):
         print_warning("Aborted.")
         return
 
-    with Live(Spinner("dots", text="Submitting intent to Z-Microkernel..."), transient=True) as live:
+    with Live(
+        Spinner("dots", text="Submitting intent to Z-Microkernel..."), transient=True
+    ) as live:
         try:
             result = bos_call("bos://execution/intent/digest", intent_data)
-            time.sleep(0.5) # UX delay
+            time.sleep(0.5)  # UX delay
         except Exception as e:
             live.stop()
             print_error(str(e))
             return
 
     if result.get("status") == "success":
-        print_success(f"Intent accepted! Task ID: {result.get('data', {}).get('task_id', 'unknown')}")
+        print_success(
+            f"Intent accepted! Task ID: {result.get('data', {}).get('task_id', 'unknown')}"
+        )
     else:
         print_error(result.get("message", "Unknown error occurred"))
+
 
 def handle_task_list(args):
     try:
@@ -804,18 +834,21 @@ def handle_task_list(args):
             table = create_table("B-OS Swarm Tasks", ["Task ID", "Status", "Phase", "Progress"])
             for t in tasks:
                 status = t.get("status", "UNKNOWN")
-                status_fmt = f"[green]{status}[/]" if status == "COMPLETED" else f"[yellow]{status}[/]"
+                status_fmt = (
+                    f"[green]{status}[/]" if status == "COMPLETED" else f"[yellow]{status}[/]"
+                )
                 table.add_row(
                     t.get("task_id", "N/A"),
                     status_fmt,
                     t.get("phase", "N/A"),
-                    f"{t.get('progress', 0)}%"
+                    f"{t.get('progress', 0)}%",
                 )
             console.print(table)
         else:
             print_error(result.get("message", "Failed to list tasks"))
     except Exception as e:
         print_error(str(e))
+
 
 def handle_task_status(args):
     try:
@@ -905,6 +938,7 @@ def handle_dashboard(args):  # noqa: C901
     _version = "unknown"
     try:
         import pathlib
+
         _vpath = pathlib.Path(__file__).parents[2] / "version.json"
         with _vpath.open() as _f:
             _version = json.load(_f).get("version", "unknown")
@@ -918,12 +952,14 @@ def handle_dashboard(args):  # noqa: C901
     try:
         import pathlib as _pl
         import sys as _sys
+
         _organ_root = str(_pl.Path(__file__).parents[2])
         if _organ_root not in _sys.path:
             _sys.path.insert(0, _organ_root)
         from organs.D_Economy.organs.eu_visualizer import (
             EUVisualizer as _EUViz,  # type: ignore[import]
         )
+
         _viz = _EUViz()
     except Exception:
         _viz = None  # type: ignore[assignment]
@@ -975,7 +1011,7 @@ def handle_dashboard(args):  # noqa: C901
         tbl.add_column(width=12)  # id
         tbl.add_column(width=10)  # role
         tbl.add_column(width=12)  # bar
-        tbl.add_column(width=5)   # pct
+        tbl.add_column(width=5)  # pct
 
         for w in radar_data[:8]:  # cap at 8 rows
             wid = str(w.get("worker_id", "?"))[:12]
@@ -1127,9 +1163,7 @@ def handle_dashboard(args):  # noqa: C901
             Layout(name="logs", ratio=1),
         )
 
-        layout["header"].update(
-            Panel(header_text, style=hdr_color, border_style="bright_black")
-        )
+        layout["header"].update(Panel(header_text, style=hdr_color, border_style="bright_black"))
         layout["vitals"].update(_panel_vitals(status_data))
         layout["workers"].update(_panel_workers(radar_data))
         layout["eu"].update(_panel_eu(eu_data, _eu_history))
@@ -1153,6 +1187,7 @@ def handle_dashboard(args):  # noqa: C901
 # =============================================================================
 # A3 — bos results list / bos results show
 # =============================================================================
+
 
 def handle_results_list(args):
     """Show a table of all execution results."""
@@ -1247,6 +1282,7 @@ def handle_results_show(args):
                 quality_score=float(d.get("quality_score", d.get("quality", 0.0))),
                 error=str(d.get("error", "")),
             )
+
     except ImportError:
         import types
 
@@ -1269,9 +1305,8 @@ def handle_results_show(args):
     try:
         import os as _os
         import sys as _sys
-        _organ_path = _os.path.join(
-            _os.path.dirname(__file__), "../../organs/D-Execution/organs"
-        )
+
+        _organ_path = _os.path.join(_os.path.dirname(__file__), "../../organs/D-Execution/organs")
         if _organ_path not in _sys.path:
             _sys.path.insert(0, _organ_path)
         from result_aggregator import ResultAggregator
@@ -1301,6 +1336,7 @@ def handle_results_show(args):
 # A4 — bos mcp start / stop / status
 # =============================================================================
 
+
 def handle_mcp(args):
     """Handle 'bos mcp start|stop|status' subcommands."""
     import signal
@@ -1323,8 +1359,10 @@ def handle_mcp(args):
                 os.remove(pid_file)  # Stale PID file
 
         import subprocess
+
         cmd = [
-            sys.executable, "-c",
+            sys.executable,
+            "-c",
             f"import sys, os, threading\n"
             f"sys.path.insert(0, {repr(bos_root)})\n"
             f"os.environ['BOS_ROOT'] = {repr(bos_root)}\n"
@@ -1335,6 +1373,7 @@ def handle_mcp(args):
             f"threading.Event().wait()\n",
         ]
         import time as _time
+
         proc = subprocess.Popen(
             cmd,
             stdout=subprocess.DEVNULL,
@@ -1377,9 +1416,7 @@ def handle_mcp(args):
                 pass
 
         try:
-            with urllib.request.urlopen(
-                f"http://localhost:{port}/health", timeout=2.0
-            ) as resp:
+            with urllib.request.urlopen(f"http://localhost:{port}/health", timeout=2.0) as resp:
                 data = json.loads(resp.read())
                 uptime = data.get("uptime")
                 running = True
@@ -1389,7 +1426,9 @@ def handle_mcp(args):
         if running:
             pid_str = f" (PID {pid})" if pid else ""
             uptime_str = f", uptime {uptime:.1f}s" if uptime is not None else ""
-            print_success(f"MCP server is RUNNING on http://localhost:{port}/mcp{pid_str}{uptime_str}")
+            print_success(
+                f"MCP server is RUNNING on http://localhost:{port}/mcp{pid_str}{uptime_str}"
+            )
         else:
             print_warning(f"MCP server is NOT running on port {port}")
     else:
@@ -1416,7 +1455,8 @@ def main():
         ),
     )
     parser.add_argument(
-        "--version", "-V",
+        "--version",
+        "-V",
         action="version",
         version=f"bos-cli {__version__}",
         help="Show CLI version and exit",
@@ -1468,7 +1508,9 @@ def main():
     )
 
     # unpossess
-    subparsers.add_parser("unpossess", help="Exit the current possession session and clear role context")
+    subparsers.add_parser(
+        "unpossess", help="Exit the current possession session and clear role context"
+    )
 
     # call
     call_parser = subparsers.add_parser("call", help="Make a direct call to a BOS URI")
@@ -1482,7 +1524,6 @@ def main():
     swarm_subparsers.add_parser("radar", help="Show active workers and EU usage (Local)")
     swarm_subparsers.add_parser("nodes", help="List discovered P2P nodes (Global)")
 
-
     # tasks
     task_parser = subparsers.add_parser("task", help="Manage Swarm intents and tasks")
     task_subparsers = task_parser.add_subparsers(dest="task_cmd", required=True)
@@ -1491,11 +1532,20 @@ def main():
     task_submit.add_argument("--file", "-f", help="Path to YAML/JSON intent file")
     task_submit.add_argument("--intent", "-i", help="Direct text intent")
 
-    task_subparsers.add_parser("list", help="List all tasks")
+    task_list_p = task_subparsers.add_parser("list", help="List recent BOS tasks and their status")
+    task_list_p.add_argument(
+        "--all", action="store_true", dest="all", help="Show private tasks with audit notice"
+    )
 
     task_status = task_subparsers.add_parser("status", help="Get specific task status")
     task_status.add_argument("task_id", help="Task ID")
 
+    # PRD-005: bos task watch — real-time task lifecycle monitor
+    task_watch_p = task_subparsers.add_parser("watch", help="Watch task execution in real-time")
+    task_watch_p.add_argument("task_id", nargs="?", help="Task ID to watch")
+    task_watch_p.add_argument(
+        "--follow", action="store_true", help="Poll indefinitely until task done/failed"
+    )
 
     # memory — PRD-006 offline three-tier HoloMemory surface
     register_memory_parser(subparsers)
@@ -1552,6 +1602,14 @@ def main():
     # doctor — system diagnostics and health checks
     register_doctor_parser(subparsers)
 
+    # harness — PRD-009 Harness maturity radar (Wave 2-B)
+    register_harness_parser(subparsers)
+
+    # init — PRD-003 interactive B-OS onboarding wizard (≤60s to first wow)
+    init_parser = subparsers.add_parser(
+        "init", help="Interactive B-OS onboarding wizard"
+    )  # noqa: F841
+
     args = parser.parse_args()
 
     if args.command == "status":
@@ -1568,7 +1626,9 @@ def main():
         if args.task_cmd == "submit":
             handle_task_submit(args)
         elif args.task_cmd == "list":
-            handle_task_list(args)
+            handle_task_list_watch(args)
+        elif args.task_cmd == "watch":
+            handle_task_watch(args)
         elif args.command == "task" and args.task_cmd == "status":
             handle_task_status(args)
     elif args.command == "dashboard":
@@ -1642,6 +1702,18 @@ def main():
             handle_tenant_set_quota(args)
     elif args.command == "doctor":
         handle_doctor(args)
+    elif args.command == "init":
+        handle_init(args)
+    elif args.command == "harness":
+        if hasattr(args, "func"):
+            args.func(args)
+        elif getattr(args, "harness_cmd", None) == "status":
+            handle_harness_status(args)
+        elif getattr(args, "harness_cmd", None) == "level":
+            handle_harness_level(args)
+        else:
+            handle_harness_status(args)
+
 
 if __name__ == "__main__":
     try:

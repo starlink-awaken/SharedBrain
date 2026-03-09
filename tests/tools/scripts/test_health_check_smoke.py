@@ -31,7 +31,7 @@ BOS_ROOT = Path(os.getcwd())
 
 # Import using importlib to handle hyphenated directory names
 hc_spec = importlib.util.spec_from_file_location(
-    "health_check", str(BOS_ROOT / "nucleus/Z-Microkernel/organs/health_check.py")
+    "health_check", str(BOS_ROOT / "organs/D-Immunity/organs/health_check.py")
 )
 health_check_module = importlib.util.module_from_spec(hc_spec)
 hc_spec.loader.exec_module(health_check_module)

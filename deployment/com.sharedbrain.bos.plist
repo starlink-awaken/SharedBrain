@@ -12,7 +12,7 @@
     <key>ProgramArguments</key>
     <array>
         <string>/Volumes/Model/Workspace/SharedBrain/.venv/bin/python</string>
-        <string>/Volumes/Model/Workspace/SharedBrain/bos_daemon/main.py</string>
+        <string>/Volumes/Model/Workspace/SharedBrain/bin/bos_daemon/main.py</string>
     </array>
 
     <!-- ── Working directory ────────────────────────────────── -->

@@ -30,7 +30,8 @@ This file is kept for backward compatibility so existing imports of the form
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+_REPO_ROOT = Path(__file__).parent.parent.parent
+sys.path.insert(0, str(_REPO_ROOT))
+sys.path.insert(0, str(_REPO_ROOT / "nucleus/Z-Microkernel/infrastructure"))
 
 from bos_daemon.api import app  # noqa: F401 — re-exported for backward compat
-

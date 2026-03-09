@@ -12,8 +12,8 @@ Summary: Phase 1 基础设施三位一体 — 生产就绪 + LLM智能集成 + �
 
 # Phase 1: 基础设施三位一体 (Foundation Trinity)
 
-> **时间窗口**: 2026-04-01 → 2026-06-30 (Q2)  
-> **北极星指标**: *「B-OS 可以被真实用户在生产环境中稳定运行，并通过自然语言驱动」*  
+> **时间窗口**: 2026-04-01 → 2026-06-30 (Q2)
+> **北极星指标**: *「B-OS 可以被真实用户在生产环境中稳定运行，并通过自然语言驱动」*
 > **Epoch 目标**: Beta → 生产就绪
 
 ---
@@ -61,8 +61,8 @@ Week 3-6:  M3 可观测性升级        ░░░░████████░�
 | A4 | systemd service 文件 | `deployment/sharedbrain-bos.service` | P0 | `systemctl start` 成功，崩溃后30s自动恢复 |
 | A5 | macOS launchd plist | `deployment/com.sharedbrain.bos.plist` | P1 | `launchctl load` 成功 |
 
-**Agent**: @Forge-A (Engineer)  
-**并行度**: 可与 B/C/D 全部并行  
+**Agent**: @Forge-A (Engineer)
+**并行度**: 可与 B/C/D 全部并行
 **阻塞项**: 无
 
 ### Workstream B: 健康检查与API增强 (可立即启动)
@@ -74,8 +74,8 @@ Week 3-6:  M3 可观测性升级        ░░░░████████░�
 | B3 | /metrics 预留端点 | `bos_daemon/api.py` | P1 | 返回 200 + Prometheus 格式占位 (M3 填充) |
 | B4 | 健康检查单元测试 | `tests/unit/test_health.py` | P0 | 覆盖 healthy/degraded/unhealthy 三态 |
 
-**Agent**: @Forge-B (Engineer)  
-**并行度**: 可与 A/C/D 全部并行  
+**Agent**: @Forge-B (Engineer)
+**并行度**: 可与 A/C/D 全部并行
 **阻塞项**: 无
 
 ### Workstream C: 运维工具 (可立即启动)
@@ -87,8 +87,8 @@ Week 3-6:  M3 可观测性升级        ░░░░████████░�
 | C3 | .env.template 完善 | `config/templates/.env.template` | P0 | 覆盖所有 BOS_* 变量，含注释说明 |
 | C4 | 部署文档 | `docs/40-operations/deployment-guide.md` | P1 | 涵盖 Docker/systemd/macOS 三种部署方式 |
 
-**Agent**: @Forge-C (Engineer)  
-**并行度**: 可与 A/B/D 全部并行  
+**Agent**: @Forge-C (Engineer)
+**并行度**: 可与 A/B/D 全部并行
 **阻塞项**: 无
 
 ### Workstream D: 迁移工具 + 结构化日志 (可立即启动)
@@ -100,8 +100,8 @@ Week 3-6:  M3 可观测性升级        ░░░░████████░�
 | D3 | ContextFilter 字段扩展 | `nucleus/interfaces/logging_config.py` | P0 | 所有核心组件日志含结构化字段 |
 | D4 | 日志系统单元测试 | `tests/unit/test_logging_config.py` | P0 | 验证 JSON 格式、字段完整性 |
 
-**Agent**: @Forge-D (Engineer)  
-**并行度**: 可与 A/B/C 全部并行  
+**Agent**: @Forge-D (Engineer)
+**并行度**: 可与 A/B/C 全部并行
 **阻塞项**: 无
 
 ---
@@ -186,7 +186,7 @@ WS-H             [████████████]
                            RETRO ────→ Phase 2 KICKOFF
 ```
 
-**最大并行度**: 4 Workstreams (M1阶段) / 4 Workstreams (M2+M3阶段)  
+**最大并行度**: 4 Workstreams (M1阶段) / 4 Workstreams (M2+M3阶段)
 **关键路径**: WS-A → M1 Gate → WS-E → Phase 1 Gate
 
 ---
@@ -244,9 +244,9 @@ Phase 1 最终 Gate Review:
 
 ## 阶段复盘 (Phase Retrospective)
 
-**完成时间**: 2026-03-07  
-**总测试数**: 4231 passed (+143 from Phase 1)  
-**新代码行**: ~3500 lines (8 WS × avg ~440 lines)  
+**完成时间**: 2026-03-07
+**总测试数**: 4231 passed (+143 from Phase 1)
+**新代码行**: ~3500 lines (8 WS × avg ~440 lines)
 **Gate Review 结论**: ✅ PASSED，3 预存缺陷未新增
 
 ### What Went Well
@@ -283,5 +283,5 @@ Phase 1 最终 Gate Review:
 
 ---
 
-*本计划由 @Forge 执行，@Prime 架构监督，@Guardian 质量把关。  
+*本计划由 @Forge 执行，@Prime 架构监督，@Guardian 质量把关。
 更新频率：每个 Workstream 完成时更新进度追踪表。*

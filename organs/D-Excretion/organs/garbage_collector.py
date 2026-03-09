@@ -13,6 +13,7 @@ Tags:
 Authority: organs/D-Excretion/AGENTS.md
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -99,9 +100,7 @@ class GarbageCollector:
                         tbl_name = tbl["name"]
                         cols = [
                             c["name"]
-                            for c in conn.execute(
-                                f"PRAGMA table_info({tbl_name})"
-                            ).fetchall()
+                            for c in conn.execute(f"PRAGMA table_info({tbl_name})").fetchall()
                         ]
                         if "expires_at" in cols:
                             rows = conn.execute(
@@ -136,9 +135,7 @@ class GarbageCollector:
                 db_paths = self._get_db_paths([domain])
                 for db_path in db_paths:
                     conn = sqlite3.connect(str(db_path))
-                    cursor = conn.execute(
-                        f"DELETE FROM {table} WHERE rowid = ?", (int(rowid),)
-                    )
+                    cursor = conn.execute(f"DELETE FROM {table} WHERE rowid = ?", (int(rowid),))
                     conn.commit()
                     conn.close()
                     removed += cursor.rowcount
@@ -150,6 +147,49 @@ class GarbageCollector:
             self._stats["last_run"] = datetime.now(timezone.utc).isoformat()
 
         return removed
+
+    def run_gc_cycle(self, trace_retention_days: int = 30) -> dict:
+        """执行一个完整的垃圾回收周期。"""
+        import tarfile
+
+        results = {"traces_removed": 0, "trash_archived": False}
+
+        # 1. 清理过期 Trace
+        db_paths = self._get_db_paths(["D-Memory"])
+        for db_path in db_paths:
+            try:
+                conn = sqlite3.connect(str(db_path))
+                threshold = time.time() - (trace_retention_days * 86400)
+                cursor = conn.execute("DELETE FROM neural_traces WHERE timestamp < ?", (threshold,))
+                conn.commit()
+                results["traces_removed"] += cursor.rowcount
+                conn.close()
+            except Exception as e:
+                _log.warning(f"Failed to clean traces in {db_path}: {e}")
+
+        # 2. 压缩并清理 .trash
+        trash_dir = self.root / ".trash"
+        if trash_dir.exists() and any(trash_dir.iterdir()):
+            archive_name = f"trash_{datetime.now().strftime('%Y%m%d_%H%M%S')}.tar.gz"
+            archive_path = self.archive_dir / archive_name
+
+            try:
+                with tarfile.open(str(archive_path), "w:gz") as tar:
+                    tar.add(str(trash_dir), arcname=".trash")
+
+                # 清理 .trash 目录下的文件
+                for item in trash_dir.iterdir():
+                    if item.is_file():
+                        item.unlink()
+                    elif item.is_dir():
+                        import shutil
+
+                        shutil.rmtree(item)
+                results["trash_archived"] = True
+            except Exception as e:
+                _log.error(f"Failed to archive .trash: {e}")
+
+        return results
 
     def schedule_collection(self, interval_seconds: int = 3600) -> None:
         """Start a background thread that runs :meth:`scan_expired_items` and
@@ -182,9 +222,7 @@ class GarbageCollector:
 
         with self._lock:
             next_ts = time.time() + interval_seconds
-            self._stats["next_run"] = datetime.fromtimestamp(
-                next_ts, tz=timezone.utc
-            ).isoformat()
+            self._stats["next_run"] = datetime.fromtimestamp(next_ts, tz=timezone.utc).isoformat()
 
         self._scheduler_thread = threading.Thread(
             target=_worker, daemon=True, name="GarbageCollector-scheduler"

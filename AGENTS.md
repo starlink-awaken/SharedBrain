@@ -18,8 +18,8 @@ Keywords: [routing, navigation, setup, test, lint, git, ports, symlinks, entry-p
 |------|-------|
 | Core routing / law rules | `nucleus/` |
 | Business logic / add Worker | `organs/` |
-| **Governance / committee / workflow** | **`organs/D-Governance/`** ← P9 新增 |
-| API routes / daemon lifecycle | `bos_daemon/` |
+| **Governance / committee / workflow** | **`organs/D-Governance/`** |
+| API routes / daemon lifecycle | `nucleus/Z-Microkernel/infrastructure/bos_daemon/` |
 | CLI commands / dev tools | `bin/` |
 | Write / run tests | `tests/` |
 | **Role definitions** | **`config/roles/`** ← P9 迁入（原 `roles/`） |
@@ -70,14 +70,14 @@ Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
 
 **P-2-01** Root test files in `tests/unit/` use `test_m<N>_<feature>.py` (avoids subdirectory collisions).
 
-**P-2-02** Import organs via underscore alias: `from organs.D_Gateway.organs.node_identity import …`  
+**P-2-02** Import organs via underscore alias: `from organs.D_Gateway.organs.node_identity import …`
 Never `sys.path.insert` + hyphen-directory import.
 
 **P-3-01** Read API `__init__` signatures *before* writing integration tests (param names matter).
 
 **P-3-02** New `tests/integration/` files use `test_m<milestone>_` prefix.
 
-**P-4-01** BOS-URI cross-domain calls: `await self.call_uri("bos://domain/resource/action", {…})`  
+**P-4-01** BOS-URI cross-domain calls: `await self.call_uri("bos://domain/resource/action", {…})`
 Direct cross-domain import is forbidden.
 
 **P-4-02** BaseMembrane pattern: `class MyOrgan(BaseMembrane): def __init__(self): super().__init__(domain="D-X")`
@@ -110,5 +110,5 @@ Direct cross-domain import is forbidden.
 
 ---
 
-*Update `Updated:` and the route table when adding/removing top-level directories.*  
+*Update `Updated:` and the route table when adding/removing top-level directories.*
 *Validate: `python3 organs/D-Logos/organs/context_compiler.py --validate AGENTS.md`*

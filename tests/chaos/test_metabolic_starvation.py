@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -30,7 +31,9 @@ class TestMetabolicStarvation(unittest.TestCase):
     DB_PATH = str(ProjectPaths.get_db_path("economy", "starvation_test.db"))
 
     def setUp(self):
-        from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+        from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import (
+            PersistenceProvider,
+        )
 
         if os.path.exists(self.DB_PATH):
             os.remove(self.DB_PATH)

@@ -13,13 +13,16 @@ Constraint: [!!] Project_Tracking
 ```
 25-implementation/
 ├── active/           # 进行中的项目（当前活跃）
+├── milestones/       # 阶段性执行计划与里程碑追踪
 └── templates/        # 项目模板（可复用）
 ```
 
-> **注意**：已完成的项目已移至 [`docs/90-internal/archive/implementation/`](../90-internal/archive/implementation/)。  
+> **注意**：已完成的项目已移至 [`docs/90-internal/archive/implementation/`](../90-internal/archive/implementation/)。
 > 技术储备文档已移至 [`docs/50-reference/technical-reserve/`](../50-reference/technical-reserve/)。
 
-## Active Plans（活跃实施计划）
+## Milestones（里程碑与执行计划）
+
+详见 [`milestones/README.md`](milestones/README.md)，涵盖 B-OS 各个 Milestone 的具体执行路径。
 
 详见 [`active/README.md`](active/README.md)，当前活跃项目包括：
 
@@ -64,5 +67,5 @@ Constraint: [!!] Project_Tracking
 
 ---
 
-**维护者**：开发团队、项目经理  
+**维护者**：开发团队、项目经理
 **更新频率**：每日/每周

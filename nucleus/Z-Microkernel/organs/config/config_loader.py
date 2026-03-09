@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Kernel
@@ -83,7 +85,9 @@ _log = logging.getLogger(__name__)
 _FERNET_KEY = os.environ.get("BOS_FERNET_KEY", "")  # Optional: base64 Fernet key
 
 #: Sensitive keys whose values should be auto-decrypted when BOS_FERNET_KEY is set
-_ENCRYPTED_KEYS: frozenset[str] = frozenset({"BOS_CLUSTER_KEY", "BOS_BEARER_TOKEN", "BOS_MEMORY_TOKEN"})
+_ENCRYPTED_KEYS: frozenset[str] = frozenset(
+    {"BOS_CLUSTER_KEY", "BOS_BEARER_TOKEN", "BOS_MEMORY_TOKEN"}
+)
 
 
 def _decrypt_if_encrypted(value: str) -> str:

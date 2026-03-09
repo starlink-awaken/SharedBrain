@@ -2,7 +2,7 @@ import logging
 from collections import OrderedDict
 from threading import RLock
 
-from role_profile import RoleProfile
+from .role_profile import RoleProfile
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -27,6 +27,7 @@ Layer: L3
 # 目的: 实现角色配置文件的 LRU 缓存，提高访问性能
 
 _log = logging.getLogger(__name__)
+
 
 class RoleCache:
     """

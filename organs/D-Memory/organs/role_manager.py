@@ -1,9 +1,9 @@
 import logging
 from datetime import datetime, timezone
 
-from role_cache import RoleCache
-from organs.D_Memory.organs.role_profile import Permissions, Personality, RoleProfile, RoleState, RoleType
-from organs.D_Memory.organs.role_storage import RoleStorage, RoleStorageError
+from .role_cache import RoleCache
+from .role_profile import Permissions, Personality, RoleProfile, RoleState, RoleType
+from .role_storage import RoleStorage, RoleStorageError
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -28,6 +28,7 @@ Layer: L3
 # 目的: 提供角色操作的统一 API，结合存储和缓存层
 
 _log = logging.getLogger(__name__)
+
 
 class RoleManagerError(Exception):
     """Base exception for RoleManager"""

@@ -44,9 +44,11 @@ logger = logging.getLogger("bos_daemon.swarm")
 _swarm_manager = None
 _cli_workers: list = []
 
+
 def get_lifecycle_manager():
     """Return the daemon-level ``SwarmLifecycleManager`` singleton, or ``None``."""
     return _swarm_manager
+
 
 def start_swarm_standby_workers() -> None:
     """Initialise and start the default swarm standby workforce.

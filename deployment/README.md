@@ -115,7 +115,7 @@ sudo systemctl stop sharedbrain-bos
 
 Edit `deployment/com.sharedbrain.bos.plist` and update:
 
-- `ProgramArguments[0]` — path to your virtualenv Python, e.g.  
+- `ProgramArguments[0]` — path to your virtualenv Python, e.g.
   `/Volumes/Model/Workspace/SharedBrain/.venv/bin/python`
 - `WorkingDirectory` — project root
 - `StandardOutPath` / `StandardErrorPath` — preferred log paths
@@ -176,4 +176,4 @@ curl http://localhost:8080/ready
 curl http://localhost:8080/metrics
 ```
 
-All three routes are served by the lightweight built-in HTTP server in `bos_daemon/main.py`.
+All three routes are served by the lightweight built-in HTTP server in `bin/bos_daemon/main.py`.

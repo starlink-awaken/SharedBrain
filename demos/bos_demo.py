@@ -28,6 +28,25 @@ _config_path = str(REPO_ROOT / "config")
 if _config_path not in sys.path:
     sys.path.insert(0, _config_path)
 
+# Add domain 'organs' subfolders to sys.path for internal domain imports
+for domain in [
+    "D-Economy",
+    "D-Execution",
+    "D-Genesis",
+    "D-Immunity",
+    "D-Memory",
+    "D-Excretion",
+    "D-Gateway",
+]:
+    _domain_organs_path = str(REPO_ROOT / "organs" / domain / "organs")
+    if _domain_organs_path not in sys.path:
+        sys.path.insert(0, _domain_organs_path)
+
+# Add underscored alias for nucleus imports
+_nucleus_path = str(REPO_ROOT / "nucleus")
+if _nucleus_path not in sys.path:
+    sys.path.insert(0, _nucleus_path)
+
 
 def demo_plugin_system() -> None:
     """Demonstrate Plugin System (M5+M11): calculator and file-reader plugins."""
@@ -49,7 +68,7 @@ def demo_plugin_system() -> None:
     # --- File reader plugin (sync interface) ---
     reader = FileReaderPlugin()
     reader.initialize({"base_path": str(REPO_ROOT)})
-    fr_result = reader.execute("search_files", {"query": "plugin", "directory": "plugins"})
+    fr_result = reader.execute("search_files", {"query": "plugin", "directory": "config/plugins"})
     if not fr_result.get("success"):
         raise RuntimeError(f"FileReader plugin failed: {fr_result}")
     print(f"  FileReader: found {fr_result['count']} files matching 'plugin'")

@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -58,7 +59,9 @@ class TestImmuneAutoHeal(unittest.TestCase):
         self.guard.log_threat(agent_id, "open", ("/secret/dna", "w"), threat_level=3)
 
         # 验证冻结库
-        from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+        from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import (
+            PersistenceProvider,
+        )
 
         with PersistenceProvider.get_connection(self.frozen_db) as conn:
             row = conn.execute(

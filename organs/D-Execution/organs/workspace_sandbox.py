@@ -10,6 +10,7 @@ Constraint: "[!] COPY_ON_WRITE_SANDBOX_PROTOCOL"
 Summary: 'WorkspaceSandbox: Copy-on-Write 工作空间沙盒，支持 Agent 独立工作空间隔离'
 ---
 """
+
 import hashlib
 import json
 import logging
@@ -80,9 +81,7 @@ def scan_input_file_content(file_path: str) -> tuple[bool, str]:
 
         for pattern in _DANGEROUS_PATTERNS:
             if pattern in content:
-                _log.warning(
-                    "Dangerous pattern found in input: %r in %s", pattern, file_path
-                )
+                _log.warning("Dangerous pattern found in input: %r in %s", pattern, file_path)
                 return False, f"dangerous pattern detected: {pattern!r}"
 
         return True, "ok"
@@ -179,7 +178,7 @@ def _get_dir_size(path: Path) -> int:
     total = 0
     try:
         for entry in path.rglob("*"):
-            if entry.is_file(follow_symlinks=False):
+            if entry.is_file():
                 try:
                     total += entry.stat(follow_symlinks=False).st_size
                 except OSError:
@@ -361,7 +360,7 @@ class WorkspaceSandbox(BaseMembrane):
             return
         for file_path in self.private_path.rglob("*"):
             # Only scan regular files that are NOT symlinks (i.e., copies we wrote)
-            if file_path.is_file(follow_symlinks=False) and not file_path.is_symlink():
+            if file_path.is_file() and not file_path.is_symlink():
                 is_safe, reason = self._scan_input_content(str(file_path))
                 if not is_safe:
                     raise SandboxSecurityError(
@@ -429,7 +428,7 @@ class WorkspaceSandbox(BaseMembrane):
         if not workspace.exists():
             return snapshot
         for file_path in workspace.rglob("*"):
-            if file_path.is_file(follow_symlinks=False):
+            if file_path.is_file():
                 rel = str(file_path.relative_to(workspace))
                 snapshot[rel] = _file_hash(file_path)
         return snapshot

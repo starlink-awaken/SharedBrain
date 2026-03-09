@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -45,9 +46,7 @@ from organs.D_Immunity.organs.static.architecture_validator import (
 )
 from organs.D_Immunity.organs.static.compliance_monitor import ComplianceMonitor
 from organs.D_Immunity.organs.static.governance_rules import GovernanceRules
-from organs.D_Immunity.organs.static.violation_mapper import (
-    ViolationMapper,
-)
+from organs.D_Immunity.organs.static.violation_mapper import ViolationMapper
 
 
 # Strategy builders for test data
@@ -72,14 +71,19 @@ def violation_type_strategy(draw):
 def file_path_strategy(draw):
     """Generate valid file paths."""
     # Generate realistic file paths
-    components = draw(st.lists(
-        st.text(min_size=1, max_size=20, alphabet=st.characters(
-            whitelist_categories=('Lu', 'Ll', 'Nd'),
-            blacklist_characters='\\/:*?"<>|'
-        )),
-        min_size=1,
-        max_size=5
-    ))
+    components = draw(
+        st.lists(
+            st.text(
+                min_size=1,
+                max_size=20,
+                alphabet=st.characters(
+                    whitelist_categories=("Lu", "Ll", "Nd"), blacklist_characters='\\/:*?"<>|'
+                ),
+            ),
+            min_size=1,
+            max_size=5,
+        )
+    )
     return Path("/".join(components) + ".py")
 
 
@@ -94,9 +98,7 @@ def architecture_violation_strategy(draw):
     description = draw(st.text(min_size=10, max_size=200))
 
     return mapper.map_violation(
-        file_path=file_path,
-        violation_type=violation_type,
-        description=description
+        file_path=file_path, violation_type=violation_type, description=description
     )
 
 
@@ -139,15 +141,16 @@ class TestProperty1ValidationCompleteness:
             result = validator.validate_all()
 
             # Assert: validate_all finds at least as many violations
-            assert len(result.violations) >= len(individual_violations), \
-                f"validate_all() found {len(result.violations)} violations, " \
+            assert len(result.violations) >= len(individual_violations), (
+                f"validate_all() found {len(result.violations)} violations, "
                 f"but individual methods found {len(individual_violations)}"
+            )
 
             # Assert: result is a ValidationResult
             assert isinstance(result, ValidationResult)
-            assert hasattr(result, 'success')
-            assert hasattr(result, 'violations')
-            assert hasattr(result, 'metrics')
+            assert hasattr(result, "success")
+            assert hasattr(result, "violations")
+            assert hasattr(result, "metrics")
 
 
 @pytest.mark.property_test
@@ -172,42 +175,36 @@ class TestProperty2ThreatLevelConsistency:
         tl3 = rules.get_threat_level(violation_type)
 
         # Assert: consistent across calls
-        assert tl1 == tl2 == tl3, \
-            f"Threat level for {violation_type} is inconsistent: {tl1}, {tl2}, {tl3}"
+        assert (
+            tl1 == tl2 == tl3
+        ), f"Threat level for {violation_type} is inconsistent: {tl1}, {tl2}, {tl3}"
 
         # Assert: valid range
-        assert 1 <= tl1 <= 5, \
-            f"Threat level {tl1} for {violation_type} is outside valid range [1, 5]"
+        assert (
+            1 <= tl1 <= 5
+        ), f"Threat level {tl1} for {violation_type} is outside valid range [1, 5]"
 
-    @given(
-        violation_type=violation_type_strategy(),
-        file_path=file_path_strategy()
-    )
+    @given(violation_type=violation_type_strategy(), file_path=file_path_strategy())
     @settings(max_examples=100)
-    def test_violation_mapper_produces_consistent_threat_levels(
-        self, violation_type, file_path
-    ):
+    def test_violation_mapper_produces_consistent_threat_levels(self, violation_type, file_path):
         """ViolationMapper should produce consistent threat levels for same violation type."""
         rules = GovernanceRules.get_defaults()
         mapper = ViolationMapper(rules)
 
         # Create multiple violations of same type
         violation1 = mapper.map_violation(
-            file_path=file_path,
-            violation_type=violation_type,
-            description="Test violation 1"
+            file_path=file_path, violation_type=violation_type, description="Test violation 1"
         )
 
         violation2 = mapper.map_violation(
-            file_path=file_path,
-            violation_type=violation_type,
-            description="Test violation 2"
+            file_path=file_path, violation_type=violation_type, description="Test violation 2"
         )
 
         # Assert: same threat level
-        assert violation1.threat_level == violation2.threat_level, \
-            f"Inconsistent threat levels for {violation_type}: " \
+        assert violation1.threat_level == violation2.threat_level, (
+            f"Inconsistent threat levels for {violation_type}: "
             f"{violation1.threat_level} vs {violation2.threat_level}"
+        )
 
 
 @pytest.mark.property_test
@@ -223,24 +220,24 @@ class TestProperty3AuditLedgerRoundTrip:
     @given(
         file_path=st.text(min_size=1, max_size=100),
         violation_type=violation_type_strategy(),
-        threat_level=st.integers(min_value=1, max_value=5)
+        threat_level=st.integers(min_value=1, max_value=5),
     )
     @settings(max_examples=100)
-    def test_audit_ledger_preserves_violation_data(
-        self, file_path, violation_type, threat_level
-    ):
+    def test_audit_ledger_preserves_violation_data(self, file_path, violation_type, threat_level):
         """For any violation, log then query returns equivalent data."""
         # Create mock audit ledger
         mock_ledger = Mock()
         logged_violations = []
 
         def mock_log_architecture_violation(file_path, violation_type, threat_level, details=None):
-            logged_violations.append({
-                'file_path': file_path,
-                'violation_type': violation_type,
-                'threat_level': threat_level,
-                'details': details or {}
-            })
+            logged_violations.append(
+                {
+                    "file_path": file_path,
+                    "violation_type": violation_type,
+                    "threat_level": threat_level,
+                    "details": details or {},
+                }
+            )
 
         mock_ledger.log_architecture_violation = mock_log_architecture_violation
 
@@ -249,7 +246,7 @@ class TestProperty3AuditLedgerRoundTrip:
             file_path=file_path,
             violation_type=violation_type,
             threat_level=threat_level,
-            details={'test': 'data'}
+            details={"test": "data"},
         )
 
         # Assert: data was logged
@@ -257,9 +254,9 @@ class TestProperty3AuditLedgerRoundTrip:
         last_violation = logged_violations[-1]
 
         # Assert: data preserved
-        assert last_violation['file_path'] == file_path
-        assert last_violation['violation_type'] == violation_type
-        assert last_violation['threat_level'] == threat_level
+        assert last_violation["file_path"] == file_path
+        assert last_violation["violation_type"] == violation_type
+        assert last_violation["threat_level"] == threat_level
 
 
 @pytest.mark.property_test
@@ -283,8 +280,9 @@ class TestProperty4PreCommitBlocking:
         response_config = rules.get_automated_response(threat_level)
 
         # Assert: TL4+ should have "block" action
-        assert response_config.get('action') == 'block', \
-            f"TL{threat_level} should have 'block' action, got {response_config.get('action')}"
+        assert (
+            response_config.get("action") == "block"
+        ), f"TL{threat_level} should have 'block' action, got {response_config.get('action')}"
 
     @given(threat_level=st.integers(min_value=1, max_value=3))
     @settings(max_examples=100)
@@ -294,8 +292,9 @@ class TestProperty4PreCommitBlocking:
         response_config = rules.get_automated_response(threat_level)
 
         # Assert: TL1-TL3 should not have "block" action
-        assert response_config.get('action') != 'block', \
-            f"TL{threat_level} should not have 'block' action, got {response_config.get('action')}"
+        assert (
+            response_config.get("action") != "block"
+        ), f"TL{threat_level} should not have 'block' action, got {response_config.get('action')}"
 
 
 @pytest.mark.property_test
@@ -308,7 +307,13 @@ class TestProperty5RedirectRoundTrip:
     **Validates: Requirements 16.1-16.7**
     """
 
-    @given(st.text(min_size=1, max_size=50))
+    @given(
+        st.text(
+            alphabet="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_",
+            min_size=1,
+            max_size=50,
+        )
+    )
     @settings(max_examples=100)
     def test_redirect_validation_detects_missing_warnings(self, module_name):
         """Redirect modules without deprecation warnings should be detected."""
@@ -317,11 +322,13 @@ class TestProperty5RedirectRoundTrip:
 
             # Create a file that looks like a redirect but missing warning
             redirect_file = root_path / f"{module_name}.py"
-            redirect_file.write_text("""
+            redirect_file.write_text(
+                """
 # This is a redirect module
 import something
 # Missing: warnings.warn or DeprecationWarning
-""")
+"""
+            )
 
             validator = ArchitectureValidator(root_path, None)
             violations = validator.validate_redirect_modules()
@@ -343,7 +350,7 @@ class TestProperty6ComplianceBounds:
 
     @given(
         total_violations=st.integers(min_value=0, max_value=1000),
-        total_files=st.integers(min_value=1, max_value=1000)
+        total_files=st.integers(min_value=1, max_value=1000),
     )
     @settings(max_examples=100)
     def test_compliance_percentage_is_bounded(self, total_violations, total_files):
@@ -353,13 +360,13 @@ class TestProperty6ComplianceBounds:
 
         # Calculate compliance
         compliance = monitor.calculate_compliance_percentage(
-            total_violations=total_violations,
-            total_checkable_items=total_files
+            total_violations=total_violations, total_checkable_items=total_files
         )
 
         # Assert: valid percentage
-        assert 0.0 <= compliance <= 1.0, \
-            f"Compliance {compliance} is outside valid range [0.0, 1.0]"
+        assert (
+            0.0 <= compliance <= 1.0
+        ), f"Compliance {compliance} is outside valid range [0.0, 1.0]"
 
         # Assert: more violations = lower compliance
         if total_violations == 0:
@@ -380,13 +387,15 @@ class TestProperty6ComplianceBounds:
             metrics = validator._calculate_compliance_metrics(violations, max(len(violations), 1))
 
             # Assert: overall compliance in valid range
-            assert 0.0 <= metrics.overall_compliance <= 1.0, \
-                f"Overall compliance {metrics.overall_compliance} is outside [0.0, 1.0]"
+            assert (
+                0.0 <= metrics.overall_compliance <= 1.0
+            ), f"Overall compliance {metrics.overall_compliance} is outside [0.0, 1.0]"
 
             # Assert: category compliance in valid range
             for category, compliance in metrics.compliance_by_category.items():
-                assert 0.0 <= compliance <= 1.0, \
-                    f"Category {category} compliance {compliance} is outside [0.0, 1.0]"
+                assert (
+                    0.0 <= compliance <= 1.0
+                ), f"Category {category} compliance {compliance} is outside [0.0, 1.0]"
 
 
 @pytest.mark.property_test
@@ -410,13 +419,13 @@ class TestProperty7MigrationIdempotence:
         violation1 = mapper.map_violation(
             file_path=violation.file_path,
             violation_type=violation.violation_type,
-            description=violation.description
+            description=violation.description,
         )
 
         violation2 = mapper.map_violation(
             file_path=violation.file_path,
             violation_type=violation.violation_type,
-            description=violation.description
+            description=violation.description,
         )
 
         # Assert: same threat level and category
@@ -435,31 +444,41 @@ class TestProperty8SACREDPathProtection:
     **Validates: Requirements 11.1-11.5**
     """
 
-    @given(st.sampled_from([
-        "nucleus/interfaces/",
-        "nucleus/Z-Microkernel/organs/",
-        ".agent/workflows/multi_agent_synergy_protocol.md"
-    ]))
+    @given(
+        st.sampled_from(
+            [
+                "nucleus/interfaces/",
+                "nucleus/Z-Microkernel/organs/",
+                ".agent/workflows/multi_agent_synergy_protocol.md",
+            ]
+        )
+    )
     @settings(max_examples=100)
     def test_sacred_paths_are_recognized(self, sacred_path):
         """SACRED paths should be recognized by governance rules."""
         rules = GovernanceRules.get_defaults()
 
         # Test with exact path
-        assert rules.is_sacred_path(Path(sacred_path)), \
-            f"Path {sacred_path} should be recognized as SACRED"
+        assert rules.is_sacred_path(
+            Path(sacred_path)
+        ), f"Path {sacred_path} should be recognized as SACRED"
 
         # Test with file inside SACRED path
         file_in_sacred = Path(sacred_path) / "some_file.py"
-        assert rules.is_sacred_path(file_in_sacred), \
-            f"File {file_in_sacred} inside SACRED path should be recognized"
+        assert rules.is_sacred_path(
+            file_in_sacred
+        ), f"File {file_in_sacred} inside SACRED path should be recognized"
 
     @given(st.text(min_size=1, max_size=100))
     @settings(max_examples=100)
     def test_non_sacred_paths_are_not_protected(self, random_path):
         """Non-SACRED paths should not be incorrectly flagged."""
         # Skip if path happens to match a SACRED path
-        sacred_prefixes = ["nucleus/interfaces/", "nucleus/Z-Microkernel/organs/", ".agent/workflows/"]
+        sacred_prefixes = [
+            "nucleus/interfaces/",
+            "nucleus/Z-Microkernel/organs/",
+            ".agent/workflows/",
+        ]
         if any(random_path.startswith(prefix) for prefix in sacred_prefixes):
             return
 
@@ -504,8 +523,7 @@ class TestProperty9PerformanceBounds:
             assert result.execution_time > 0
 
             # Assert: execution time is reasonable (< 30 seconds for small test)
-            assert execution_time < 30.0, \
-                f"Validation took {execution_time}s, expected < 30s"
+            assert execution_time < 30.0, f"Validation took {execution_time}s, expected < 30s"
 
     @given(st.sampled_from(["validation", "commit", "ci"]))
     @settings(max_examples=100)
@@ -519,8 +537,9 @@ class TestProperty9PerformanceBounds:
         assert limit > 0, f"Performance limit for {operation} should be positive"
 
         # Assert: limit is reasonable (between 1 and 300 seconds)
-        assert 1 <= limit <= 300, \
-            f"Performance limit {limit} for {operation} is outside reasonable range"
+        assert (
+            1 <= limit <= 300
+        ), f"Performance limit {limit} for {operation} is outside reasonable range"
 
 
 @pytest.mark.property_test
@@ -536,12 +555,10 @@ class TestProperty10ImmunityConsistency:
 
     @given(
         violation=architecture_violation_strategy(),
-        threat_level=st.integers(min_value=1, max_value=5)
+        threat_level=st.integers(min_value=1, max_value=5),
     )
     @settings(max_examples=100)
-    def test_violation_mapper_formats_for_immunity_correctly(
-        self, violation, threat_level
-    ):
+    def test_violation_mapper_formats_for_immunity_correctly(self, violation, threat_level):
         """ViolationMapper should format violations correctly for ImmunityGuard."""
         rules = GovernanceRules.get_defaults()
         mapper = ViolationMapper(rules)
@@ -568,9 +585,8 @@ class TestProperty10ImmunityConsistency:
         response2 = rules.get_automated_response(threat_level)
 
         # Assert: consistent
-        assert response1 == response2, \
-            f"Inconsistent automated response for TL{threat_level}"
+        assert response1 == response2, f"Inconsistent automated response for TL{threat_level}"
 
         # Assert: response has required fields
-        assert 'action' in response1, "Response should have 'action' field"
-        assert isinstance(response1['action'], str), "Action should be a string"
+        assert "action" in response1, "Response should have 'action' field"
+        assert isinstance(response1["action"], str), "Action should be a string"

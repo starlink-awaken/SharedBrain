@@ -11,7 +11,7 @@ Summary: SharedBrain B-OS 项目执行委员会章程 — 角色、职责与协�
 
 # SharedBrain B-OS 项目执行委员会 (Project Execution Committee)
 
-> *多角色协同，有品味地推进蓝图落地。*  
+> *多角色协同，有品味地推进蓝图落地。*
 > *最大化并行执行，保持架构一致性。*
 
 ---

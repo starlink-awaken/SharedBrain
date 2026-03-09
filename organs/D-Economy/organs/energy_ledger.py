@@ -134,13 +134,25 @@ class EnergyLedger(BaseMembrane):
                         "INSERT INTO eu_ledger (agent_id, operation, amount, balance_after, memo) VALUES (?, ?, ?, ?, ?)",
                         (agent_id, operation, -amount, new_balance, memo),
                     )
-                return {"success": True, "amount": amount, "balance": new_balance, "consumed": amount}
+                return {
+                    "status": "success",
+                    "success": True,
+                    "amount": amount,
+                    "balance": new_balance,
+                    "consumed": amount,
+                }
             finally:
                 conn.close()
         except InsufficientEnergyError as e:
             # 余额不足：返回结构化失败响应，而非向上抛出（让调用方可按 result["success"] 分支处理）
             current = self.get_balance()
-            return {"success": False, "message": str(e), "balance": current}
+            return {
+                "status": "error",
+                "error_type": "STARVATION",
+                "success": False,
+                "message": str(e),
+                "balance": current,
+            }
         except (OSError, ValueError, RuntimeError) as e:
             _log.error("deduct_eu failed: %s", e, exc_info=True)
             return {"success": False, "status": "error", "message": str(e)}
@@ -165,7 +177,11 @@ class EnergyLedger(BaseMembrane):
             amount = total_tokens * cost_per_token
         # 余额不足时直接抛出 InsufficientEnergyError，让调用方感知
         current = self.get_balance()
-        if self.mode == MetabolicMode.STRICT and current < amount and operation not in self.EMERGENCY_ELIGIBLE_OPS:
+        if (
+            self.mode == MetabolicMode.STRICT
+            and current < amount
+            and operation not in self.EMERGENCY_ELIGIBLE_OPS
+        ):
             raise InsufficientEnergyError(current, amount)
         return self._handle_consume(
             {

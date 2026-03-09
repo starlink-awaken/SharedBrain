@@ -12,6 +12,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -33,6 +34,7 @@ from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)
 
+
 class TraceProvider:
     """
     全链路神经追踪存储 (Traceability Provider)。
@@ -46,7 +48,7 @@ class TraceProvider:
         self._memory_store = []
         self._lock = threading.Lock()
 
-        self.db_path = os.path.abspath(os.path.join(os.environ.get("BOS_ROOT", "."), self.DB_PATH))
+        self.db_path = str(ProjectPaths.get_db_path("memory", "traces.db"))
         if self.mode == "sqlite":
             self._init_db()
 

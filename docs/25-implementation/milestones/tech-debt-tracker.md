@@ -11,7 +11,7 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 
 # Tech Debt Tracker
 
-> *「技术债像高利率贷款，持续小额偿还通常优于积累后集中爆发。」*  
+> *「技术债像高利率贷款，持续小额偿还通常优于积累后集中爆发。」*
 > — Ryan Lopopolo, OpenAI Harness Engineering
 
 ---

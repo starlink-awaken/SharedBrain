@@ -27,7 +27,8 @@ This file is kept for backward compatibility.
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+_REPO_ROOT = Path(__file__).parent.parent.parent
+sys.path.insert(0, str(_REPO_ROOT))
+sys.path.insert(0, str(_REPO_ROOT / "nucleus/Z-Microkernel/infrastructure"))
 
 from bos_daemon.swarm import start_swarm_standby_workers  # noqa: F401
-

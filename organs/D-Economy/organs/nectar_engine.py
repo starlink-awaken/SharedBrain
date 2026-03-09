@@ -271,7 +271,12 @@ class NectarEngine(
             try:
                 self._ledger_deposit(worker_id, nectar)
             except (OSError, RuntimeError, AttributeError) as exc:
-                _log.debug("⚠️ [NectarEngine] Ledger deposit failed for %s: %s", worker_id, exc, exc_info=True)
+                _log.debug(
+                    "⚠️ [NectarEngine] Ledger deposit failed for %s: %s",
+                    worker_id,
+                    exc,
+                    exc_info=True,
+                )
 
     # ── Session metrics ───────────────────────────────────────────────────────
 
@@ -312,7 +317,9 @@ class NectarEngine(
         if _ledger is None:
             return
         try:
-            from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+            from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import (
+                PersistenceProvider,
+            )
 
             conn = PersistenceProvider.get_connection(_ledger.db_path)
             try:

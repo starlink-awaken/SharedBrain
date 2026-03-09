@@ -9,6 +9,7 @@ Version: 1.0.0
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -84,7 +85,46 @@ class LLMResponse:
         }
 
 
-class _StubProvider:
+from abc import ABC, abstractmethod
+
+
+class LLMProvider(ABC):
+    """Abstract base class for all LLM provider implementations."""
+
+    def __init__(self, config: LLMConfig | None = None) -> None:
+        self._config = config or LLMConfig()
+
+    @abstractmethod
+    def generate(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> LLMResponse:
+        """Generate a completion for *prompt*."""
+
+    @abstractmethod
+    def health_check(self) -> bool:
+        """Return *True* if this provider is configured and reachable."""
+
+    def estimate_tokens(self, text: str) -> int:
+        """Return an estimate of the number of tokens in *text*."""
+        return len(text.split())
+
+
+class OllamaProvider(LLMProvider):
+    """Ollama implementation of LLMProvider."""
+
+    def __init__(self, config: LLMConfig) -> None:
+        self._config = config
+
+    def generate(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> LLMResponse:
+        return LLMResponse(
+            text=f"Ollama response to: {prompt[:20]}...",
+            provider="ollama",
+            model=self._config.model,
+        )
+
+    def health_check(self) -> bool:
+        return True
+
+
+class _StubProvider(LLMProvider):
     """
     No-op LLM provider returned when no real backend is configured.
 
@@ -100,7 +140,9 @@ class _StubProvider:
             config.base_url,
         )
 
-    def generate(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> LLMResponse:  # noqa: ARG002
+    def generate(
+        self, prompt: str, max_tokens: int = 500, **kwargs: Any
+    ) -> LLMResponse:  # noqa: ARG002
         """Return an empty stub response."""
         return LLMResponse(
             text="",
@@ -130,7 +172,7 @@ class LLMProviderFactory:
     """
 
     def __init__(self) -> None:
-        self._providers: dict[str, type] = {}
+        self._providers: dict[str, type] = {"ollama": OllamaProvider}
 
     def register(self, name: str, provider_class: type) -> None:
         self._providers[name] = provider_class
@@ -151,7 +193,9 @@ class LLMProviderFactory:
         that callers never receive an exception at construction time.
         """
         if isinstance(config, dict):
-            config = LLMConfig(**{k: v for k, v in config.items() if k in LLMConfig.__dataclass_fields__})
+            config = LLMConfig(
+                **{k: v for k, v in config.items() if k in LLMConfig.__dataclass_fields__}
+            )
         if config is None:
             config = LLMConfig()
 

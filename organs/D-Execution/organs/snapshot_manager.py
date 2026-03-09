@@ -9,6 +9,7 @@ Version: 1.0.0
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -43,6 +44,9 @@ class StorageBackend(Enum):
     FILE = "file"
     SQLITE = "sqlite"
     MEMORY = "memory"
+    REFLINK = "reflink"
+    HARDLINK = "hardlink"
+    COPY = "copy"
 
 
 @dataclass
@@ -100,7 +104,17 @@ class OptimizedSnapshotManager:
     ) -> None:
         self.base_path = Path(base_path)
         self.base_path.mkdir(parents=True, exist_ok=True)
-        self._backend = StorageBackend.FILE
+
+        # Determine backend
+        if isinstance(backend, str):
+            try:
+                self.backend = StorageBackend(backend.lower())
+            except ValueError:
+                self.backend = StorageBackend.COPY
+        else:
+            self.backend = backend or StorageBackend.COPY
+
+        self._backend = self.backend  # For compatibility
 
     # ------------------------------------------------------------------
     # Core operations
@@ -108,7 +122,7 @@ class OptimizedSnapshotManager:
 
     def create_snapshot(
         self,
-        source_path: str,
+        source_path: str | Path,
         metadata: dict[str, Any] | None = None,
         **_: Any,
     ) -> SnapshotInfo:
@@ -118,25 +132,26 @@ class OptimizedSnapshotManager:
         snap_dir.mkdir(parents=True, exist_ok=True)
 
         src = Path(source_path)
-        dest = snap_dir / "data"
+        data_dir = snap_dir / "data"
 
         try:
             if src.is_dir():
-                shutil.copytree(str(src), str(dest))
+                shutil.copytree(str(src), str(data_dir))
             elif src.exists():
-                dest.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(str(src), str(dest / src.name))
+                data_dir.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(str(src), str(data_dir / src.name))
             else:
                 # Source doesn't exist yet; record it anyway (dry-run mode)
-                dest.mkdir(parents=True, exist_ok=True)
+                data_dir.mkdir(parents=True, exist_ok=True)
         except Exception as exc:  # noqa: BLE001
             _log.warning("Snapshot copy failed for %s: %s", source_path, exc)
 
         created_at = time.time()
+        # Ensure snapshot_path in meta points to the data directory for rollback to work
         meta = {
             "snapshot_id": snapshot_id,
-            "source_path": source_path,
-            "snapshot_path": str(snap_dir),
+            "source_path": str(source_path),
+            "snapshot_path": str(data_dir),
             "created_at": created_at,
             "metadata": metadata or {},
         }
@@ -144,11 +159,11 @@ class OptimizedSnapshotManager:
 
         return SnapshotInfo(
             snapshot_id=snapshot_id,
-            source_path=source_path,
-            snapshot_path=str(snap_dir),
+            source_path=str(source_path),
+            snapshot_path=str(data_dir),
             created_at=created_at,
             metadata=metadata or {},
-            backend=self._backend,
+            backend=self.backend,
         )
 
     def rollback(
@@ -165,12 +180,16 @@ class OptimizedSnapshotManager:
 
         meta = self._read_meta(snap_dir)
         restore_to = Path(target_path or meta.get("source_path", str(snap_dir / "restored")))
-        data_dir = snap_dir / "data"
+        data_dir = Path(meta.get("snapshot_path") or snap_dir / "data")
 
         try:
             if data_dir.is_dir():
                 if restore_to.exists() and force:
-                    shutil.rmtree(str(restore_to))
+                    if restore_to.is_dir():
+                        shutil.rmtree(str(restore_to))
+                    else:
+                        restore_to.unlink()
+
                 if not restore_to.exists():
                     shutil.copytree(str(data_dir), str(restore_to))
                 else:
@@ -192,46 +211,28 @@ class OptimizedSnapshotManager:
             "restored_to": str(restore_to),
         }
 
-    def list_snapshots(self) -> list[SnapshotInfo]:
-        """Return all known snapshots sorted by creation time (oldest first)."""
-        snapshots: list[SnapshotInfo] = []
-        for item in self.base_path.iterdir():
-            if not item.is_dir():
-                continue
-            meta = self._read_meta(item)
-            if not meta:
-                continue
-            snapshots.append(
-                SnapshotInfo(
-                    snapshot_id=meta.get("snapshot_id", item.name),
-                    source_path=meta.get("source_path", ""),
-                    snapshot_path=meta.get("snapshot_path", str(item)),
-                    created_at=meta.get("created_at", 0.0),
-                    metadata=meta.get("metadata", {}),
-                    backend=self._backend,
-                )
-            )
-        snapshots.sort(key=lambda s: s.created_at)
-        return snapshots
+    def delete_snapshot(self, snapshot_id: str) -> bool:
+        """Remove a snapshot directory and its metadata."""
+        snap_dir = self.base_path / snapshot_id
+        if snap_dir.exists():
+            shutil.rmtree(str(snap_dir))
+            return True
+        return False
 
-    def cleanup_old(self, max_age_seconds: int = 86400) -> int:
-        """Remove snapshots older than *max_age_seconds*. Returns the count deleted."""
-        now = time.time()
-        deleted = 0
-        for snap in self.list_snapshots():
-            if (now - snap.created_at) > max_age_seconds:
-                try:
-                    shutil.rmtree(snap.snapshot_path, ignore_errors=True)
-                    deleted += 1
-                except Exception:  # noqa: BLE001
-                    pass
-        return deleted
+    def list_snapshots(self) -> list[str]:
+        """Return a list of all available snapshot IDs."""
+        return [
+            d.name
+            for d in self.base_path.iterdir()
+            if d.is_dir() and (d / self._META_FILE).exists()
+        ]
 
     # ------------------------------------------------------------------
-    # Internals
+    # Internal helpers
     # ------------------------------------------------------------------
 
     def _read_meta(self, snap_dir: Path) -> dict[str, Any]:
+        """Read and parse the metadata file for a snapshot."""
         meta_file = snap_dir / self._META_FILE
         if not meta_file.exists():
             return {}
@@ -239,7 +240,3 @@ class OptimizedSnapshotManager:
             return json.loads(meta_file.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             return {}
-
-    def close(self) -> None:
-        """No-op for API compatibility with harness shutdown."""
-        pass

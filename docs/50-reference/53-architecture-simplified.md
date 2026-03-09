@@ -6,7 +6,7 @@ Authority: docs/AGENTS.md
 # Architecture Guide (Plain English)
 
 > **Audience**: New developers who need to understand *why* the system is structured the way
-> it is, without wading through formal logic notation.  
+> it is, without wading through formal logic notation.
 > For the full formal specification see [`SOUL.md`](../SOUL.md) and
 > [`docs/20-architecture/21-b-os-architecture.md`](./20-architecture/21-b-os-architecture.md).
 
@@ -25,9 +25,9 @@ you can add, swap, or remove any organ without touching the kernel. It is the si
 cross-cutting seam the whole system depends on.
 
 **Key files**:
-- `nucleus/Z_Microkernel/organs/uri_router.py` — the main URI dispatcher  
-- `nucleus/Z_Microkernel/mesh/routing.py` — LRU cache + route matching  
-- `nucleus/Z_Microkernel/organs/synapse_router.py` — pub/sub synapse bus  
+- `nucleus/Z_Microkernel/organs/uri_router.py` — the main URI dispatcher
+- `nucleus/Z_Microkernel/mesh/routing.py` — LRU cache + route matching
+- `nucleus/Z_Microkernel/organs/synapse_router.py` — pub/sub synapse bus
 
 ---
 
@@ -69,7 +69,7 @@ the others — the bus delivers the message.
 This pattern means adding a new organ that cares about task completion is just:
 *subscribe to `task.completed`*.
 
-**Key file**: `organs/synapse_hub.py`  
+**Key file**: `organs/synapse_hub.py`
 **Cross-machine bus**: `nucleus/Z_Microkernel/organs/synapse_router.py` bridges the local
 hub to remote nodes via the D-Gateway.
 
@@ -110,7 +110,7 @@ respond to anomalous or unauthorised actions.
 | TL-4 | Critical | Syscall outside allowed scope | Suspend originating worker |
 | TL-5 | Lockdown | Active breach / corruption | Halt affected domain; page `@Prime` |
 
-**Key file**: `organs/D-Immunity/` — immune guard + threat classifier.  
+**Key file**: `organs/D-Immunity/` — immune guard + threat classifier.
 Threat events are published on the synapse bus with topic `immunity.threat.<level>`.
 
 ---
@@ -127,8 +127,8 @@ SharedBrain/
 │   │   ├── main.py            # Command handlers (status, task, memory, swarm…)
 │   │   ├── api_client.py      # HTTP client for daemon at BOS_DAEMON_URL
 │   │   └── ui.py              # Rich console helpers
-│   └── bos_daemon/
-│       └── main.py            # FastAPI daemon: /bos/rpc, /bos/session/*, heartbeat
+├── bos_daemon/
+│   └── main.py            # Shim: delegates to kernel infrastructure
 │
 ├── nucleus/
 │   ├── Z-Spore/               # IMMUTABLE — DNA, archetypes, primordial engine
@@ -141,12 +141,13 @@ SharedBrain/
 │   │   ├── L0-Genome/         # Physical laws — NEVER MODIFY
 │   │   ├── L1-Intent/         # Vision and goals
 │   │   └── L2-Law/            # Governance standards and RFCs
-│   └── Z_Microkernel/         # Runtime kernel
-│       ├── organs/
-│       │   ├── uri_router.py  # Main BOS-URI dispatcher
-│       │   ├── synapse_router.py
-│       │   └── mcp_server/    # MCP server for IDE integration
-│       └── mesh/              # P2P routing and LRU cache
+│   └── Z-Microkernel/         # Runtime kernel
+│       ├── gateways/          # Syscall and API gateways
+│       ├── organs/            # Cognitive bus and URI router
+│       ├── mesh/              # P2P routing and distributed discovery
+│       └── infrastructure/    # Core infrastructure services
+│           └── bos_daemon/    # FastAPI daemon: /bos/rpc, /bos/session/*, heartbeat
+
 │
 ├── organs/
 │   ├── D-Execution/           # Task orchestration + Symphony Protocol
@@ -191,11 +192,11 @@ Step 2: CLI sends HTTP POST to daemon
           "payload": { "goal": "Write unit tests" } }
 
 Step 3: Daemon receives request
-  bin/bos_daemon/main.py → rpc_endpoint()
+  nucleus/Z-Microkernel/infrastructure/bos_daemon/api.py → rpc_endpoint()
   Calls Router.call("bos://execution/intent/digest", payload)
 
 Step 4: Microkernel routes the URI
-  nucleus/Z_Microkernel/organs/uri_router.py
+  nucleus/Z-Microkernel/organs/uri_router.py
   Parses URI → domain=execution, resource=intent, action=digest
   Looks up registered handler for bos://execution/intent/*
   → D-Execution organ handler
@@ -221,22 +222,22 @@ Step 7: Response returns up the chain
 ## Key Interfaces
 
 ### `BOSUri` — Uniform Resource Identifier
-**File**: `nucleus/interfaces/bos_uri.py`  
+**File**: `nucleus/interfaces/bos_uri.py`
 Parses and validates `bos://domain/resource/action` strings. Every cross-component call uses
 this format. A `BOSUri` object exposes `.domain`, `.resource`, and `.action` attributes.
 
 ### `BaseMembrane` — Organ Sandbox
-**File**: `nucleus/Z_Microkernel/organs/sovereign_shield/`  
+**File**: `nucleus/Z_Microkernel/organs/sovereign_shield/`
 Wraps each organ in an execution boundary. Intercepts filesystem writes and syscalls that
 would violate the organ's declared scope. Raises a TL-3 event if a violation is detected.
 
 ### `SessionManager` — Agent Session Lifecycle
-**File**: `nucleus/Z_Microkernel/engine/session_manager.py`  
+**File**: `nucleus/Z_Microkernel/engine/session_manager.py`
 Creates, retrieves, and destroys agent sessions. Each session holds a loaded `Soul` (role
 configuration) and tracks EU consumption for that session's lifetime.
 
 ### `SynapseHub` — Event Bus
-**File**: `organs/synapse_hub.py`  
+**File**: `organs/synapse_hub.py`
 `publish(topic, payload)` / `subscribe(topic, callback)`. The hub is local-process; the
 `SynapseRouter` extends it to remote nodes via D-Gateway websockets.
 

@@ -420,7 +420,7 @@ Week 4 (Jul 1-5) — RELEASE WEEK
 When a critical bug is found during a phase:
 
 ```
-1. Triage: Is it a blocker (user-visible breakage)? 
+1. Triage: Is it a blocker (user-visible breakage)?
    Yes → hotfix branch
    No  → normal backlog, next iteration
 

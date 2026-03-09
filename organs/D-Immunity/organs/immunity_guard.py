@@ -86,18 +86,18 @@ WHITELIST: dict[str, list[str]] = dict(_DEFAULT_WHITELIST)
 # Threat level threshold constants — single source of truth for all TL logic
 # =============================================================================
 # Audit hook trigger thresholds (events per sliding window)
-_TL5_ESCALATION_COUNT: int = 1   # Single TL5 event triggers Safe Mode immediately
-_TL4_ESCALATION_COUNT: int = 2   # 2 TL4 events within window trigger Safe Mode
-_TL3_ESCALATION_COUNT: int = 5   # 5 TL3 events within window trigger Safe Mode
+_TL5_ESCALATION_COUNT: int = 1  # Single TL5 event triggers Safe Mode immediately
+_TL4_ESCALATION_COUNT: int = 2  # 2 TL4 events within window trigger Safe Mode
+_TL3_ESCALATION_COUNT: int = 5  # 5 TL3 events within window trigger Safe Mode
 
 # Dynamic penalty thresholds (violations within _violation_window_s = 300s)
-_FREEZE_THRESHOLD: int = 3       # 3 violations in 5 min → freeze agent
-_AUTO_HEAL_THRESHOLD: int = 5    # 5 violations in 5 min + code event → auto-heal
+_FREEZE_THRESHOLD: int = 3  # 3 violations in 5 min → freeze agent
+_AUTO_HEAL_THRESHOLD: int = 5  # 5 violations in 5 min + code event → auto-heal
 
 # Threat level boundary sentinels used in respond_to_threat / log_threat
-_TL_FATAL: int = 4     # threat_level >= _TL_FATAL → action = PENALTY_REQUIRED
-_TL_WARN: int = 2      # threat_level >= _TL_WARN  → action = WARNED
-_TL_DYNAMIC: int = 3   # threat_level >= _TL_DYNAMIC → apply dynamic strategy
+_TL_FATAL: int = 4  # threat_level >= _TL_FATAL → action = PENALTY_REQUIRED
+_TL_WARN: int = 2  # threat_level >= _TL_WARN  → action = WARNED
+_TL_DYNAMIC: int = 3  # threat_level >= _TL_DYNAMIC → apply dynamic strategy
 
 # =============================================================================
 # Module-level path constants — avoid hard-coded paths scattered through code
@@ -143,7 +143,7 @@ _SAFE_MODE_DB: str = os.path.join(BOS_DATA_DIR, "safe_mode.db")
 #    用途: _get_cached_permission() 中查询 Agent 的 RBAC 权限。
 #    降级: ImportError → 返回 None，RBAC 检查跳过（fail-open for RBAC）。
 #
-# 3. PersistenceProvider (nucleus.Z_Microkernel.engine.persistence_provider)
+# 3. PersistenceProvider (nucleus.Z_Microkernel.infrastructure.storage.persistence_provider)
 #    用途: _freeze_agent() 持久化冻结状态到 frozen_agents.db。
 #    降级: ImportError → 冻结状态仅在内存中（重启后丢失），记录警告日志。
 #
@@ -287,12 +287,8 @@ class ImmunityGuard(BaseMembrane, ISecurity):
 
     def __init__(self, db_path: str | None = None):
         super().__init__(metadata_path="D-Immunity/organs/immunity_guard.py")
-        self.db_path = db_path or os.environ.get(
-            "BOS_AUDIT_DB", _BOS_AUDIT_DB_DEFAULT
-        )
-        self.quarantine_dir = os.environ.get(
-            "BOS_QUARANTINE_DIR", _BOS_QUARANTINE_DIR_DEFAULT
-        )
+        self.db_path = db_path or os.environ.get("BOS_AUDIT_DB", _BOS_AUDIT_DB_DEFAULT)
+        self.quarantine_dir = os.environ.get("BOS_QUARANTINE_DIR", _BOS_QUARANTINE_DIR_DEFAULT)
 
         # 确保目录存在
         if self.db_path != ":memory:":
@@ -601,7 +597,9 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         global WHITELIST  # noqa: PLW0603
         db_file = _WHITELIST_DB
         if not os.path.exists(db_file):
-            _log.debug("[D-Immunity] Whitelist DB not found at %s — using hardcoded defaults", db_file)
+            _log.debug(
+                "[D-Immunity] Whitelist DB not found at %s — using hardcoded defaults", db_file
+            )
             WHITELIST = dict(_DEFAULT_WHITELIST)
             return dict(_DEFAULT_WHITELIST)
         try:
@@ -610,8 +608,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                     "SELECT agent_id, allowed_calls FROM agent_whitelist"
                 ).fetchall()
             loaded: dict[str, list[str]] = {
-                row[0]: [c.strip() for c in row[1].split(",") if c.strip()]
-                for row in rows
+                row[0]: [c.strip() for c in row[1].split(",") if c.strip()] for row in rows
             }
             if not loaded:
                 _log.warning("[D-Immunity] Whitelist DB is empty — falling back to defaults")
@@ -621,7 +618,9 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             WHITELIST = loaded  # keep module-level dict in sync
             return loaded
         except sqlite3.Error as exc:
-            _log.error("[D-Immunity] Failed to read whitelist DB (%s): %s — using defaults", db_file, exc)
+            _log.error(
+                "[D-Immunity] Failed to read whitelist DB (%s): %s — using defaults", db_file, exc
+            )
             WHITELIST = dict(_DEFAULT_WHITELIST)
             return dict(_DEFAULT_WHITELIST)
 
@@ -646,9 +645,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 reason = row[1] or "restored from persistent state"
                 ImmunityGuard._safe_mode_active = True
                 ImmunityGuard._current_system_tl = 5
-                _log.warning(
-                    "🚨 [D-Immunity] Safe Mode RESTORED from DB (reason: %s)", reason
-                )
+                _log.warning("🚨 [D-Immunity] Safe Mode RESTORED from DB (reason: %s)", reason)
         except sqlite3.Error as exc:
             _log.warning("[D-Immunity] Could not read safe_mode.db: %s", exc)
 
@@ -892,7 +889,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
 
     # ── Dynamic Penalty Configuration ────────────────────────────────────────────
     _violation_window_s: float = 300.0
-    _freeze_threshold: int = _FREEZE_THRESHOLD        # 3 violations in 5 min → freeze
+    _freeze_threshold: int = _FREEZE_THRESHOLD  # 3 violations in 5 min → freeze
     _auto_heal_threshold: int = _AUTO_HEAL_THRESHOLD  # 5 violations in 5 min → auto-heal
 
     def _get_agent_violation_count(self, agent_id: str, window_s: float) -> int:
@@ -943,7 +940,9 @@ class ImmunityGuard(BaseMembrane, ISecurity):
 
         # 使用持久化提供者记录冻结状态
         try:
-            from nucleus.Z_Microkernel.engine.persistence_provider import PersistenceProvider
+            from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import (
+                PersistenceProvider,
+            )
         except ImportError:
             _log.warning(
                 "[ImmunityGuard] PersistenceProvider unavailable, freeze state is ephemeral"
@@ -959,7 +958,9 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 "ON CONFLICT(agent_id) DO UPDATE SET expires_at=excluded.expires_at",
                 (agent_id, time.time() + duration, reason),
             )
-        _log.info(f"❄️ [Immunity] Agent {agent_id} has been FROZEN for {duration}s. Reason: {reason}")
+        _log.info(
+            f"❄️ [Immunity] Agent {agent_id} has been FROZEN for {duration}s. Reason: {reason}"
+        )
 
     def _trigger_auto_heal(self, agent_id: str, event: str, args: Any) -> None:
         """Attempt to automatically heal a frozen agent by submitting a recovery task.
@@ -1281,9 +1282,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         self._persist_safe_mode(active=True, reason=reason)
 
         # 写入 Safe Mode 状态文件，供其他进程感知
-        state_file = os.path.join(
-            os.environ.get("BOS_ROOT", "."), _BOS_SAFE_MODE_FLAG
-        )
+        state_file = os.path.join(os.environ.get("BOS_ROOT", "."), _BOS_SAFE_MODE_FLAG)
         try:
             os.makedirs(os.path.dirname(state_file), exist_ok=True)
             with open(state_file, "w") as f:
@@ -1294,7 +1293,9 @@ class ImmunityGuard(BaseMembrane, ISecurity):
     def exit_safe_mode(self, authorized_agent: str = "@Prime") -> bool:
         """退出 Safe Mode（仅 @Prime 授权）。"""
         if authorized_agent != "@Prime":
-            _log.info("⛔ [D-Immunity] Safe Mode exit denied for %s: requires @Prime", authorized_agent)
+            _log.info(
+                "⛔ [D-Immunity] Safe Mode exit denied for %s: requires @Prime", authorized_agent
+            )
             return False
 
         ImmunityGuard._safe_mode_active = False
@@ -1305,9 +1306,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         self._persist_safe_mode(active=False)
 
         # 删除状态文件
-        state_file = os.path.join(
-            os.environ.get("BOS_ROOT", "."), _BOS_SAFE_MODE_FLAG
-        )
+        state_file = os.path.join(os.environ.get("BOS_ROOT", "."), _BOS_SAFE_MODE_FLAG)
         try:
             os.remove(state_file)
         except (OSError, PermissionError):

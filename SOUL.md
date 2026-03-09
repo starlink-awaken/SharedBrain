@@ -30,8 +30,8 @@ Tags:
 ---
 # 🔑 SOUL — SharedBrain 数字生命宪法
 
-> **本文档定义**: 不可变公理、核心价值、哲学基石  
-> **操作细节**: 参见 [AGENTS.md](./AGENTS.md) — Agent 强制执行协议与操作流程  
+> **本文档定义**: 不可变公理、核心价值、哲学基石
+> **操作细节**: 参见 [AGENTS.md](./AGENTS.md) — Agent 强制执行协议与操作流程
 > **系统概览**: 参见 [README.md](./README.md) — 快速入口与文档导航
 
 ## 🧬 细胞膜 (Membrane)
@@ -93,8 +93,8 @@ SOUL : Constitution ∧ Manifesto ∧ Covenant
 
 - **nucleus/Z-Spore/**: 生命种子 (DNA, Archetypes, Engine)
 - **nucleus/Z-Core/**: 绝对集权 (L0-Genome, L1-Intent, L2-Law)
-- **nucleus/Z-Microkernel/**: 微内核 (Syscall Gateway, Cognitive Bus, Task Orchestrator)
-- **organs/D-Domains/**: 功能域 (Execution, Economy, Memory, Immunity, Genesis, Excretion, Gateway)
+- **nucleus/Z-Microkernel/**: 微内核 (Syscall Gateway, Cognitive Bus, Task Orchestrator, bos_daemon)
+- **organs/D-Domains/**: 功能域 (Execution, Economy, Memory, Immunity, Genesis, Excretion, Gateway, Governance)
 
 ---
 
