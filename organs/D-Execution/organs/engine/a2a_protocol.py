@@ -6,14 +6,6 @@ Layer: L3
 ---
 """
 
-"""
----
-Type: Module
-Status: ACTIVE
-Layer: L3
----
-"""
-
 import importlib.util
 import json
 import logging

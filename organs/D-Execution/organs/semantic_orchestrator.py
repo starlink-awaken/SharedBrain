@@ -85,19 +85,20 @@ try:
     from base_membrane import BaseMembrane  # type: ignore[import]
 except ImportError:
     # Ultra-thin fallback for isolated testing
-    class BaseMembrane:  # type: ignore[misc]
-        def __init__(self, metadata_path: str = "unknown") -> None:
+    class BaseMembrane:  # type: ignore[no-redef]
+        """Minimal stub used when the nucleus is not present."""
+        def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
-            self.organ_id = str(uuid.uuid4())
-            self.status = "ACTIVE"
-            self.energy_consumed = 0.0
-
-        def _constraint_check(self, operation: str = "unknown") -> None:
-            pass
-
-        def initialize(self) -> None:
-            self.status = "ACTIVE"
+            self.organ_id = "stub-id"
+            self._status = "active"
+        def initialize(self): self._status = "active"
+        def shutdown(self): self._status = "inactive"
+        def call(self, *a, **kw): return {}
+        @property
+        def status(self): return getattr(self, "_status", "inactive")
+        @status.setter
+        def status(self, v): self._status = v
 
         def shutdown(self) -> None:
             self.status = "SHUTDOWN"

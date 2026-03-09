@@ -1,6 +1,4 @@
 from __future__ import annotations
-
-#!/usr/bin/env python3
 """
 ---
 Type: Module
@@ -75,22 +73,15 @@ except (ModuleNotFoundError, ImportError):
         def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
-        def initialize(self): self.status = "active"
-        def shutdown(self): self.status = "inactive"
+            self.organ_id = "stub-id"
+            self._status = "active"
+        def initialize(self): self._status = "active"
+        def shutdown(self): self._status = "inactive"
         def call(self, *a, **kw): return {}
         @property
         def status(self): return getattr(self, "_status", "inactive")
         @status.setter
         def status(self, v): self._status = v
-
-        def __init__(self, metadata_path: str = "unknown"):
-            self.metadata_path = metadata_path
-            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
-            self.organ_id = str(uuid.uuid4())
-            self.status = "INITIALIZING"
-
-        def initialize(self) -> None:  # noqa: D401
-            self.status = "ACTIVE"
 
 _log = logging.getLogger(__name__)
 

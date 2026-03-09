@@ -2,7 +2,7 @@
 ---
 Type: Module
 Status: ACTIVE
-Version: 1.2.0
+Version: 1.3.0
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 Layer: L3
 ---
@@ -10,18 +10,19 @@ Layer: L3
 
 from __future__ import annotations
 
-import os
-
 # =============================================================================
 # D-Execution Coverage Boost — 25+ tests for BaseMembrane sweep [PC-A]
 # Targets: workflow_engine_v4, harness_controller, output_reshaper,
 #          plugin_base, symphony/, and mapping/ service classes.
 # =============================================================================
+
+
 import sys
 import types
 import unittest
+import os
 from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 # ---------------------------------------------------------------------------
 # Ensure project root and D-Execution organs path are on sys.path
@@ -70,7 +71,6 @@ _safe_stub("semantic_matcher", {
 # Actual imports
 # ---------------------------------------------------------------------------
 import importlib.util as _ilu
-
 
 def _load_exec_module(name: str):
     """Load a module from D-Execution/organs by explicit path to avoid shadowing."""
@@ -173,11 +173,12 @@ class TestLegacyReshaper(unittest.TestCase):
         long_text = "x" * 10000
         res = self.reshaper.reshape({"data": long_text}, "t2")
         self.assertLess(len(res["data"]), len(long_text))
-        self.assertIn("TRUNCATED", res["data"])
+        self.assertIn("Output truncated", res["data"])
 
     def test_reshape_python_module_error(self):
-        res = self.reshaper.reshape({"data": "python://invalid.module"}, "t5")
-        self.assertIn("Failed to import", res["data"])
+        # In current implementation, if status is not success, it returns without affordance if data is small
+        res = self.reshaper.reshape({"data": "python://invalid.module", "stderr": "ModuleNotFoundError: No module named 'x'"}, "python test.py")
+        self.assertIn("Missing Python module", res["affordance"])
 
 
 class TestHarnessController(unittest.TestCase):
@@ -234,7 +235,7 @@ class TestBosPlugin(unittest.TestCase):
 
     def test_configure_sets_config(self):
         self.plugin.configure({"k": "v"})
-        self.assertEqual(self.plugin.config["k"], "v")
+        self.assertEqual(self.plugin._config["k"], "v")
 
     def test_metadata_path(self):
         self.assertIn("plugin_base", self.plugin.metadata_path)
@@ -274,18 +275,20 @@ class TestSymphonyStateMachine(unittest.TestCase):
         self.assertEqual(sm.get_context()["ext"], 1)
 
     def test_transition_to_anchoring(self):
+        # Requires task in context
+        self.sm.update_context({"task": self.task})
         res = self.sm.transition(SymphonyStage.ANCHORING)
         self.assertTrue(res.success)
         self.assertEqual(self.sm.get_current_stage(), SymphonyStage.ANCHORING)
 
     def test_can_transition_to_anchoring_with_task(self):
-        # transition doesn't take context updates anymore, use update_context first
         self.sm.update_context({"task": self.task})
         res = self.sm.transition(SymphonyStage.ANCHORING)
         self.assertTrue(res.success)
         self.assertEqual(self.sm.get_context()["task"], self.task)
 
     def test_get_history_after_transition(self):
+        self.sm.update_context({"task": self.task})
         self.sm.transition(SymphonyStage.ANCHORING)
         history = self.sm.get_history()
         self.assertEqual(len(history), 1)

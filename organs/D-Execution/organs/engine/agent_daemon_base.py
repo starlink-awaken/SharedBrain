@@ -14,14 +14,6 @@ Layer: L3
 ---
 """
 
-"""
----
-Type: Module
-Status: ACTIVE
-Layer: L3
----
-"""
-
 import abc
 import json
 import logging

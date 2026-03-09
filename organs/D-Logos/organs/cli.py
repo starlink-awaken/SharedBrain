@@ -4,8 +4,6 @@ import logging
 import sys
 import time
 from pathlib import Path
-
-#!/usr/bin/env python3
 """
 ---
 Type: Organ
