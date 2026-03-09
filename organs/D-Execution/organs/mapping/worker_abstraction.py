@@ -31,6 +31,22 @@ Tags:
 
 _log = logging.getLogger(__name__)
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ModuleNotFoundError, ImportError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+        def initialize(self): self.status = "active"
+        def shutdown(self): self.status = "inactive"
+        def call(self, *a, **kw): return {}
+        @property
+        def status(self): return getattr(self, "_status", "inactive")
+        @status.setter
+        def status(self, v): self._status = v
+
+
 class WorkerStatus(Enum):
     """Worker 状态枚举"""
 
@@ -61,7 +77,7 @@ class WorkerMetrics:
     last_heartbeat: float = 0.0  # 最后心跳时间戳
 
 
-class WorkerAbstract:
+class WorkerAbstract(BaseMembrane):
     """
     Worker 抽象基类
     所有 Worker 实现必须继承此类
@@ -76,6 +92,8 @@ class WorkerAbstract:
         max_concurrency: int = 1,
         endpoint: str = "local",
     ):
+        super().__init__(metadata_path="organs/D-Execution/organs/mapping/worker_abstraction.py")
+        super().__init__(metadata_path="organs/D-Execution/organs/mapping/worker_abstraction.py")
         self.worker_id = worker_id
         self.instance_id = instance_id
         self.persona = persona

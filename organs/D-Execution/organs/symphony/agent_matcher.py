@@ -41,7 +41,23 @@ _log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)
 
 
-class AgentMatcher:
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ModuleNotFoundError, ImportError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+        def initialize(self): self.status = "active"
+        def shutdown(self): self.status = "inactive"
+        def call(self, *a, **kw): return {}
+        @property
+        def status(self): return getattr(self, "_status", "inactive")
+        @status.setter
+        def status(self, v): self._status = v
+
+
+class AgentMatcher(BaseMembrane):
     """
     Agent 能力匹配算法
 
@@ -59,6 +75,7 @@ class AgentMatcher:
 
     def __init__(self):
         """初始化 Agent 匹配器"""
+        super().__init__(metadata_path="organs/D-Execution/organs/symphony/agent_matcher.py")
         self._capability_weights = {
             AgentCapability.CODE_GENERATION: 0.30,
             AgentCapability.CODE_REVIEW: 0.15,

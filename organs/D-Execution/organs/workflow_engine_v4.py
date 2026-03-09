@@ -35,8 +35,25 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
-class WorkflowEngineV4:
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ModuleNotFoundError, ImportError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+        def initialize(self): self.status = "active"
+        def shutdown(self): self.status = "inactive"
+        def call(self, *a, **kw): return {}
+        @property
+        def status(self): return getattr(self, "_status", "inactive")
+        @status.setter
+        def status(self, v): self._status = v
+
+
+class WorkflowEngineV4(BaseMembrane):
     def __init__(self):
+        super().__init__(metadata_path="organs/D-Execution/organs/workflow_engine_v4.py")
         self.matcher = SemanticMatcher()
         self.updater = BayesianUpdater()
         self.engine = CrystallizationEngine()

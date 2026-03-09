@@ -59,13 +59,30 @@ TRUNCATE_THRESHOLD = _mod.TRUNCATE_THRESHOLD
 MAX_OUTPUT_TOKENS = _mod.MAX_OUTPUT_TOKENS
 
 
-class _LegacyReshaper:
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ModuleNotFoundError, ImportError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+        def initialize(self): self.status = "active"
+        def shutdown(self): self.status = "inactive"
+        def call(self, *a, **kw): return {}
+        @property
+        def status(self): return getattr(self, "_status", "inactive")
+        @status.setter
+        def status(self, v): self._status = v
+
+
+class _LegacyReshaper(BaseMembrane):
     """Backward-compat wrapper: adapts old reshape(dict, cmd) API for tool_dispatcher."""
 
     MAX_TOKENS_ESTIMATE = 2000
     CHARS_PER_TOKEN = 4
 
     def __init__(self) -> None:
+        super().__init__(metadata_path="organs/D-Execution/organs/output_reshaper.py")
         self.max_chars = self.MAX_TOKENS_ESTIMATE * self.CHARS_PER_TOKEN
 
     def reshape(self, response: dict[str, Any], cmd_executed: str) -> dict[str, Any]:

@@ -28,6 +28,22 @@ from typing import Any
 logger = logging.getLogger(__name__)
 
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ModuleNotFoundError, ImportError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+        def initialize(self): self.status = "active"
+        def shutdown(self): self.status = "inactive"
+        def call(self, *a, **kw): return {}
+        @property
+        def status(self): return getattr(self, "_status", "inactive")
+        @status.setter
+        def status(self, v): self._status = v
+
+
 class PluginState(str, Enum):
     """Lifecycle states for a BosPlugin."""
 
@@ -37,7 +53,7 @@ class PluginState(str, Enum):
     ERROR = "error"
 
 
-class BosPlugin:
+class BosPlugin(BaseMembrane):
     """Base class for all B-OS plugins.
 
     Subclasses must set class-level attributes and may override the lifecycle
@@ -59,6 +75,7 @@ class BosPlugin:
     plugin_description: str = ""
 
     def __init__(self) -> None:
+        super().__init__(metadata_path="organs/D-Execution/organs/plugin_base.py")
         self._state: PluginState = PluginState.INACTIVE
         self._config: dict[str, Any] = {}
         self._error: str | None = None

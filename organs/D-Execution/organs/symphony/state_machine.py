@@ -45,7 +45,23 @@ _log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)
 
 
-class SymphonyStateMachine:
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ModuleNotFoundError, ImportError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+        def initialize(self): self.status = "active"
+        def shutdown(self): self.status = "inactive"
+        def call(self, *a, **kw): return {}
+        @property
+        def status(self): return getattr(self, "_status", "inactive")
+        @status.setter
+        def status(self, v): self._status = v
+
+
+class SymphonyStateMachine(BaseMembrane):
     """
     Symphony Protocol 形式化状态机
 
@@ -192,6 +208,7 @@ class SymphonyStateMachine:
         Args:
             initial_context: 初始上下文
         """
+        super().__init__(metadata_path="organs/D-Execution/organs/symphony/state_machine.py")
         self._current_stage: SymphonyStage | None = None
         self._history: list[TransitionResult] = []
         self._stage_history: list[StageHistoryEntry] = []

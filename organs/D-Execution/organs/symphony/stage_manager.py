@@ -58,7 +58,23 @@ _log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)
 
 
-class StageManager:
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ModuleNotFoundError, ImportError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+        def initialize(self): self.status = "active"
+        def shutdown(self): self.status = "inactive"
+        def call(self, *a, **kw): return {}
+        @property
+        def status(self): return getattr(self, "_status", "inactive")
+        @status.setter
+        def status(self, v): self._status = v
+
+
+class StageManager(BaseMembrane):
     """
     Symphony Protocol 阶段管理器
 
@@ -76,6 +92,7 @@ class StageManager:
         Args:
             initial_context: 初始上下文
         """
+        super().__init__(metadata_path="organs/D-Execution/organs/symphony/stage_manager.py")
         self._state_machine = SymphonyStateMachine(initial_context)
         self._callbacks: dict[str, list[Callable]] = {
             "on_enter": [],
