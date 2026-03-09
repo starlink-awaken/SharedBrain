@@ -7,17 +7,21 @@ from pathlib import Path
 import sys
 import uuid
 
-# Inject nucleus paths so BaseMembrane is resolvable in the full system
-sys.path.insert(
-    0,
-    str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"),
-)
-
 try:
-    from base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+        def initialize(self): self.status = "active"
+        def shutdown(self): self.status = "inactive"
+        def call(self, *a, **kw): return {}
+        @property
+        def status(self): return getattr(self, "_status", "inactive")
+        @status.setter
+        def status(self, v): self._status = v
 
         def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
