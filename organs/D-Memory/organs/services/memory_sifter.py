@@ -1,0 +1,80 @@
+from __future__ import annotations
+import logging
+import re
+import json
+import httpx
+from typing import Any
+from organs.D_Memory.organs.holo_memory import MNode
+from organs.D_Memory.organs.config import BosConfig
+
+from organs.D_Memory.organs.services.prompts import MEMORY_SIFTER_SYSTEM_PROMPT, build_sifter_user_prompt
+
+_log = logging.getLogger(__name__)
+
+class MemorySifter:
+    """
+    Memory Sifter: Implements 'Think-and-Rank' logic using a local proxy model (Ollama).
+    """
+    
+    def __init__(self, proxy_model: str = "qwen3.5:4b", ollama_url: str | None = None):
+        self.proxy_model = proxy_model
+        self.ollama_url = ollama_url or BosConfig.OLLAMA_URL
+        self.api_endpoint = f"{self.ollama_url}/api/chat"
+
+    async def sift(self, query: str, candidates: list[MNode]) -> list[MNode]:
+        if not candidates:
+            return []
+
+        # 1. Build the prompts
+        user_prompt = build_sifter_user_prompt(query, [{"key": n.key, "value": n.value} for n in candidates])
+        
+        # 2. Call Ollama API
+        try:
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                response = await client.post(
+                    self.api_endpoint,
+                    json={
+                        "model": self.proxy_model,
+                        "messages": [
+                            {"role": "system", "content": MEMORY_SIFTER_SYSTEM_PROMPT},
+                            {"role": "user", "content": user_prompt}
+                        ],
+                        "stream": False
+                    }
+                )
+                
+                if response.status_code != 200:
+                    _log.error(f"Ollama API error: {response.status_code} - {response.text}")
+                    return candidates # Fallback to original
+                
+                result = response.json()
+                content = result.get("message", {}).get("content", "")
+                
+                # 3. Parse ranking
+                ranked_keys = self._parse_ranking(content)
+                
+                if not ranked_keys:
+                    _log.warning("Proxy model failed to provide a valid ranking. Falling back.")
+                    return candidates
+
+                # 4. Map keys back to nodes
+                node_map = {node.key: node for node in candidates}
+                ranked_nodes = []
+                for key in ranked_keys:
+                    if key in node_map:
+                        ranked_nodes.append(node_map[key])
+                
+                return ranked_nodes
+
+        except Exception as e:
+            _log.error(f"Error during memory sifting: {e}")
+            return candidates
+
+    def _parse_ranking(self, content: str) -> list[str]:
+        match = re.search(r"<ranking>(.*?)</ranking>", content, re.DOTALL)
+        if match:
+            ranking_str = match.group(1).strip()
+            # Split by comma or newline and clean
+            keys = [k.strip() for k in re.split(r"[, \n]+", ranking_str) if k.strip()]
+            return keys
+        return []
