@@ -1,0 +1,30 @@
+"""
+---
+Type: Interface
+Status: ACTIVE
+Layer: L3
+Domain: D-Execution
+Owner: '@Prime'
+Created: '2026-03-09'
+---
+"""
+
+import subprocess
+from abc import ABC, abstractmethod
+from typing import Any
+
+
+class ICliAdapter(ABC):
+    @abstractmethod
+    def spawn_process(
+        self, persona: str, task_msg: str, mcp_server_url: str
+    ) -> subprocess.Popen: ...
+
+    @abstractmethod
+    def inject_context(self, process: subprocess.Popen, context: dict[str, Any]) -> bool: ...
+
+    @abstractmethod
+    def parse_output(self, process: subprocess.Popen) -> str: ...
+
+    @abstractmethod
+    def send_halt(self, process: subprocess.Popen) -> bool: ...
