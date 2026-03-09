@@ -1,3 +1,13 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+---
+"""
+
 """FullCycleWorkflow engine for B-OS — OBSERVE→THINK→PLAN→EXECUTE→VERIFY→LEARN.
 
 This encodes the actual workflow used across B-OS Phases 1-6.
@@ -15,7 +25,6 @@ Usage:
 
     summary = engine.get_summary()
 """
-from __future__ import annotations
 
 import time
 import uuid

@@ -1,3 +1,14 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+---
+"""
+
+from __future__ import annotations
+
+
 """Append-only audit log for SharedBrain B-OS."""
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -7,7 +18,7 @@
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, AuditLog)}
 # 功能 ⊢ {Record_Event, Query_Events, Persist_To_File}
 # =============================================================================
-from __future__ import annotations
+
 
 import json
 import threading

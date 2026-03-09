@@ -1,3 +1,13 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+---
+"""
+
 """Thinking path library — canonical source (nucleus/governance).
 
 conductor/thinking_paths.py is a thin re-export facade.
@@ -6,7 +16,6 @@ Two complementary models are unified:
   - ThinkingPath factory functions (conductor-style, keyed by name in _PATHS)
   - ThinkingPathLibrary static methods (nucleus-style, keyed by ThinkingMode)
 """
-from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum

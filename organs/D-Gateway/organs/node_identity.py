@@ -9,6 +9,9 @@ Summary: "NodeIdentityManager — persistent UUIDv4 + Ed25519 key pair per B-OS 
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -18,7 +21,6 @@ Authority: organs/D-Gateway/AGENTS.md
 # 功能 ⊢ {Load_Or_Create, Generate_Identity, Persist_Identity}
 # =============================================================================
 
-from __future__ import annotations
 
 import base64
 import json

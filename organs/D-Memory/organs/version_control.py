@@ -12,6 +12,9 @@ Tags:
 Authority: organs/D-Memory/AGENTS.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,8 +24,6 @@ Authority: organs/D-Memory/AGENTS.md
 # 功能 ⊢ {Version_Control, Init_Version, Validate_Control}
 # =============================================================================
 
-
-from __future__ import annotations
 
 import json
 import logging

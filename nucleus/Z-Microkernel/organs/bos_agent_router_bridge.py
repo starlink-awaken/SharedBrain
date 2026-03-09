@@ -1,4 +1,13 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+---
+"""
+
 from __future__ import annotations
+
 
 """
 Re-export shim so that both of these import paths resolve to the same module:
@@ -8,6 +17,7 @@ Re-export shim so that both of these import paths resolve to the same module:
 
 Canonical source: nucleus/Z-Microkernel/mesh/protocols/bos_agent_router_bridge.py
 """
+
 
 # NOTE: do NOT import from nucleus.Z_Microkernel.organs here – that would
 # re-trigger organs/__init__.py and recreate the circular import.

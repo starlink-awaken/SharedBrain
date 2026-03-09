@@ -16,6 +16,9 @@ Tags:
 - daemon
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -33,7 +36,6 @@ Tags:
 #   Manual Trigger  — 支持即时手动触发
 #   Status Report   — 提供运行状态查询接口
 
-from __future__ import annotations
 
 import logging
 import threading

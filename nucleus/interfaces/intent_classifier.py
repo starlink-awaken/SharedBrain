@@ -14,6 +14,9 @@ Tags:
 Authority: nucleus/interfaces/AGENTS.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -22,7 +25,7 @@ Authority: nucleus/interfaces/AGENTS.md
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, IntentClassifier)}
 # 功能 ⊢ {Classify_Intent, Detect_Complexity, Route_LLM}
 # =============================================================================
-from __future__ import annotations
+
 
 import re
 from dataclasses import dataclass, field

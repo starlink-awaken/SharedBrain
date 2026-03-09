@@ -1,3 +1,13 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+---
+"""
+
 """CycleRunner — orchestrates a full B-OS execution cycle.
 
 Canonical source (moved from conductor/cycle_runner.py).
@@ -6,7 +16,6 @@ conductor/cycle_runner.py is a thin re-export facade.
 Composes Committee + ExecutionStrategy + GateReview into one coherent pipeline:
   plan() → dispatch() → gate_review() → retrospective() → archive()
 """
-from __future__ import annotations
 
 import re
 import subprocess

@@ -10,6 +10,9 @@ Tags: [p14, federation, p2p]
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # P14 — P2P Federation Multi-Node Integration Tests
 # =============================================================================
@@ -19,7 +22,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # real network I/O.
 # =============================================================================
 
-from __future__ import annotations
 
 import asyncio
 import time

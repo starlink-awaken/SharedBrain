@@ -11,6 +11,9 @@ Summary: 'OrganIncubator — organ lifecycle manager for the B-OS Genesis domain
 ---
 """
 
+from __future__ import annotations
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,7 +23,6 @@ Summary: 'OrganIncubator — organ lifecycle manager for the B-OS Genesis domain
 # 功能 ⊢ {RegisterClass, InstantiateOrgan, ValidateHealth, TrackState}
 # =============================================================================
 
-from __future__ import annotations
 
 import inspect
 import logging

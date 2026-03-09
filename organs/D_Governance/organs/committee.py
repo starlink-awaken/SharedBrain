@@ -1,3 +1,13 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+---
+"""
+
 """Dynamic committee system for B-OS project governance.
 
 A Committee is a collection of Roles that can deliberate, vote, and drive
@@ -18,7 +28,6 @@ Usage:
     # Create from a built-in template (conductor-compatible API)
     committee = CommitteeFactory.from_template("product")
 """
-from __future__ import annotations
 
 import time
 import uuid

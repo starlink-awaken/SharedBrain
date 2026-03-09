@@ -9,6 +9,9 @@ Layer: L3
 Summary: 'UnifiedMemoryAPI — parallel multi-memory query bus (holo + factgraph + nks).'
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -22,7 +25,6 @@ Summary: 'UnifiedMemoryAPI — parallel multi-memory query bus (holo + factgraph
 # 职责: 提供统一的跨记忆查询接口，并行查询 HoloMemory / FactGraph / NKS，
 #       合并、去重、排序结果，向调用方隐藏底层记忆子系统差异。
 
-from __future__ import annotations
 
 import asyncio
 import logging

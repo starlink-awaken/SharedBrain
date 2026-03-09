@@ -15,6 +15,9 @@ Tags:
 Authority: EPOCH DELTA Wave 1-B committee resolution
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # PRD-008: Doctor Coverage Audit — unit tests
 #
@@ -28,7 +31,7 @@ Authority: EPOCH DELTA Wave 1-B committee resolution
 # 7. _check_daemon_port_config returns FAIL for invalid port
 # 8. _check_daemon_port_config uses env var when set
 # =============================================================================
-from __future__ import annotations
+
 
 import sys
 from pathlib import Path

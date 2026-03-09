@@ -9,6 +9,9 @@ Layer: L0
 Summary: 'Unit tests for Workstream J: cross-node routing, BOS-URI extension, HoloMemory sync, FederationLedger.'
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -18,7 +21,6 @@ Summary: 'Unit tests for Workstream J: cross-node routing, BOS-URI extension, Ho
 # 功能 ⊢ {Test_BOS_URI, Test_Router, Test_Memory_Sync, Test_Ledger}
 # =============================================================================
 
-from __future__ import annotations
 
 import sqlite3
 import time

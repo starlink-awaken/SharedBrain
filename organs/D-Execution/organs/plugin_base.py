@@ -11,6 +11,9 @@ Tags: [plugin, base, lifecycle, ecosystem]
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,7 +22,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # 外延 ≝ {e | e ∈ D-Execution ∧ extends(e, BosPlugin)}
 # 功能 ⊢ {Define_Contract, Lifecycle_Management, Health_Reporting}
 # =============================================================================
-from __future__ import annotations
+
 
 import logging
 from enum import Enum

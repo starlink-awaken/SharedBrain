@@ -10,6 +10,9 @@ Authority: organs/D-Execution/AGENTS.md
 ---
 """
 
+from __future__ import annotations
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,8 +22,6 @@ Authority: organs/D-Execution/AGENTS.md
 # 功能 ⊢ {Snapshot_Manager, Init_Snapshot, Validate_Manager}
 # =============================================================================
 
-
-from __future__ import annotations
 
 import json
 import logging

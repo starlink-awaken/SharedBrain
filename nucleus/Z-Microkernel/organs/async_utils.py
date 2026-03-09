@@ -13,6 +13,9 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -45,7 +48,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 #           of a process (e.g. `if __name__ == "__main__"`).
 # =============================================================================
 
-from __future__ import annotations
 
 import asyncio
 import atexit

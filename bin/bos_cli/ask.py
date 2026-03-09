@@ -14,6 +14,9 @@ Tags:
 Authority: bin/bos_cli/AGENTS.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -22,7 +25,7 @@ Authority: bin/bos_cli/AGENTS.md
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, Ask)}
 # 功能 ⊢ {Route_NL, Handle_Ask, Register_Parser}
 # =============================================================================
-from __future__ import annotations
+
 
 import json
 import re

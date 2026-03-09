@@ -1,4 +1,22 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+---
+"""
+
 from __future__ import annotations
+
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+---
+"""
+
 
 import json
 import logging

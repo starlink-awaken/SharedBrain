@@ -15,6 +15,9 @@ Tags:
   - execution
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -24,7 +27,6 @@ Tags:
 # 功能 ⊢ {Classify_Intent, Detect_Complexity, Suggest_Swarm_Size}
 # =============================================================================
 
-from __future__ import annotations
 
 import logging
 import re

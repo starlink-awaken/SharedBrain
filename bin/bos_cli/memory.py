@@ -16,6 +16,9 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # PRD-006: Memory Surface CLI
 # Exposes hot/warm/cold memory tiers via offline SQLite reads.
@@ -24,7 +27,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 # tiers by default. Private (hot/working-memory) is NEVER exposed without
 # the explicit --include-private flag. This is a Guardian security condition.
 # =============================================================================
-from __future__ import annotations
+
 
 import argparse
 import json

@@ -14,6 +14,9 @@ Tags:
 Authority: nucleus/Z-Core/L2-Law/plugin-spec.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -22,7 +25,7 @@ Authority: nucleus/Z-Core/L2-Law/plugin-spec.md
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, SynapsePlugin)}
 # 功能 ⊢ {Define_Contract, Enforce_ABC, Carry_Metadata}
 # =============================================================================
-from __future__ import annotations
+
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field

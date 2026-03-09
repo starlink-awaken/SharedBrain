@@ -9,6 +9,9 @@ Layer: L3
 Summary: 'Cross-node EU accounting — tracks EU transfers between federation nodes via SQLite.'
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -18,7 +21,6 @@ Summary: 'Cross-node EU accounting — tracks EU transfers between federation no
 # 功能 ⊢ {Record_Transfer, Get_Balance, Get_Transfers}
 # =============================================================================
 
-from __future__ import annotations
 
 import logging
 import sqlite3

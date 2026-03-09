@@ -14,6 +14,9 @@ Tags:
   - sparkline
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,7 +26,6 @@ Tags:
 # 功能 ⊢ {Sparkline, TrendPanel, Rate, Format}
 # =============================================================================
 
-from __future__ import annotations
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane

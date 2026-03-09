@@ -13,6 +13,9 @@ Tags:
   - d-gateway
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # PA-1: D-Gateway BaseMembrane Adoption Compliance Tests
 # =============================================================================
@@ -20,7 +23,6 @@ Tags:
 # BaseMembrane, set correct domain metadata, and retain existing functionality.
 # =============================================================================
 
-from __future__ import annotations
 
 import pytest
 from unittest.mock import MagicMock, patch

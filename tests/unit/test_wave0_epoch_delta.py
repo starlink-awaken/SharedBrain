@@ -16,6 +16,9 @@ Tags:
 Authority: EPOCH DELTA committee resolution (Wave 0 must-not-fail criteria)
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # Wave 0 regression tests — three committee non-negotiables
 #
@@ -23,7 +26,7 @@ Authority: EPOCH DELTA committee resolution (Wave 0 must-not-fail criteria)
 # 2. doctor_roles_check — SystemDoctor._check_roles_path returns PASS
 # 3. axiom_footer  — _daily_axiom() returns a non-empty SOUL.md axiom
 # =============================================================================
-from __future__ import annotations
+
 
 import sys
 from pathlib import Path

@@ -7,6 +7,9 @@ bos workflow thinking           list thinking paths / cognitive modes
 bos workflow recommend          recommend strategy for given constraints
 bos workflow report             show current workflow summary
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -15,7 +18,7 @@ bos workflow report             show current workflow summary
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, Workflow_CLI)}
 # 功能 ⊢ {List_Strategies, List_Thinking, Recommend, Report}
 # =============================================================================
-from __future__ import annotations
+
 
 import sys
 from pathlib import Path

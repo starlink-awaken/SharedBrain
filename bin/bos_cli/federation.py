@@ -9,6 +9,9 @@ Summary: "bos federation subcommands: status, connect, disconnect, ping."
 Authority: bin/bos_cli/AGENTS.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -18,7 +21,6 @@ Authority: bin/bos_cli/AGENTS.md
 # 功能 ⊢ {Show_Status, Ping_Node, Register_Parser}
 # =============================================================================
 
-from __future__ import annotations
 
 import asyncio
 import json

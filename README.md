@@ -89,7 +89,7 @@ cat SOUL.md            # 系统宪法
 python3 bin/bos-dev contexts --check-all
 ```
 
-**详细指南** → [docs/GETTING_STARTED.md](./docs/GETTING_STARTED.md)
+**详细指南** → [docs/00-overview/05-getting-started.md](./docs/00-overview/05-getting-started.md)
 
 ---
 
@@ -107,10 +107,10 @@ python3 bin/bos-dev contexts --check-all
 
 | 文档 | 描述 |
 |------|------|
-| [GETTING_STARTED.md](./docs/GETTING_STARTED.md) | 安装、配置、首次使用 |
-| [CLI_GUIDE.md](./docs/CLI_GUIDE.md) | 完整 CLI 命令参考 |
-| [ARCHITECTURE_SIMPLIFIED.md](./docs/ARCHITECTURE_SIMPLIFIED.md) | 架构简明指南 |
-| [DEPLOYMENT.md](./docs/DEPLOYMENT.md) | 部署与运维手册 |
+| [02-quick-start.md](./docs/00-overview/02-quick-start.md) | 安装、配置、首次使用 |
+| [33-cli-guide.md](./docs/30-user-guides/33-cli-guide.md) | 完整 CLI 命令参考 |
+| [53-architecture-simplified.md](./docs/50-reference/53-architecture-simplified.md) | 架构简明指南 |
+| [42-deployment-guide.md](./docs/40-operations/42-deployment-guide.md) | 部署与运维手册 |
 
 ### 技术文档
 

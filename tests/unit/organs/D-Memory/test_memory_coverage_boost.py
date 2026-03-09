@@ -10,6 +10,9 @@ Summary: 'Coverage boost — MemoryHarvestScheduler lifecycle + undertested orga
 Tags: [test, coverage, harvest-scheduler, role-cache, archetype-loader, session-storage]
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # D-Memory Coverage Boost — 20+ tests
 # Covers:
@@ -22,7 +25,6 @@ Tags: [test, coverage, harvest-scheduler, role-cache, archetype-loader, session-
 #   G) HarvestStatus / HarvestResult data classes
 # =============================================================================
 
-from __future__ import annotations
 
 import os
 import sys

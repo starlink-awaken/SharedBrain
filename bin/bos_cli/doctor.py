@@ -1,5 +1,16 @@
-"""bos doctor — System diagnostics command."""
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+---
+"""
+
 from __future__ import annotations
+
+
+"""bos doctor — System diagnostics command."""
+
 
 import argparse
 

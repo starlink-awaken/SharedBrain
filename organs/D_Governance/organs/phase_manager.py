@@ -1,3 +1,13 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+---
+"""
+
 """Phase lifecycle manager — tracks milestones and gates across project phases.
 
 Canonical source for:
@@ -5,7 +15,6 @@ Canonical source for:
   - Conductor-style: WorkstreamStatus, WorkstreamSpec, GateCriteria, PhasePlan
 conductor/phase_plan.py is a thin re-export facade.
 """
-from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field

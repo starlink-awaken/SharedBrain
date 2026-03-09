@@ -1,3 +1,14 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+---
+"""
+
+from __future__ import annotations
+
+
 """Multi-tenant EU quota management for SharedBrain B-OS."""
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -7,7 +18,7 @@
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Tenant)}
 # 功能 ⊢ {Create_Tenant, Deduct_EU, Reserve_EU, Reset_Quota}
 # =============================================================================
-from __future__ import annotations
+
 
 import threading
 import time

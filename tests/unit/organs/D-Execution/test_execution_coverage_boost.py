@@ -7,13 +7,15 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # D-Execution Coverage Boost — 25+ tests for BaseMembrane sweep [PC-A]
 # Targets: workflow_engine_v4, harness_controller, output_reshaper,
 #          plugin_base, symphony/, and mapping/ service classes.
 # =============================================================================
 
-from __future__ import annotations
 
 import sys
 import types

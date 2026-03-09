@@ -1,3 +1,11 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+---
+"""
+
 from __future__ import annotations
 
 import json

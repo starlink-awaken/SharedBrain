@@ -7,6 +7,9 @@ Status: ACTIVE
 Summary: Autonomous evolution scheduler — triggers learning and archetype crystallization automatically
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -16,7 +19,6 @@ Summary: Autonomous evolution scheduler — triggers learning and archetype crys
 # 功能 ⊢ {Schedule_Evolution, Trigger_Training, Distill_Archetypes}
 # =============================================================================
 
-from __future__ import annotations
 
 import logging
 import threading

@@ -8,12 +8,14 @@ Domain: D-Governance
 Keywords: [approval, routing, committee, decision, governance]
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # Tests for organs/D_Governance/organs/approval_router.py
 # Target: 25+ tests covering submit, route, decide, list, history
 # =============================================================================
 
-from __future__ import annotations
 
 import sys
 import tempfile

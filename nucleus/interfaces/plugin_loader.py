@@ -14,6 +14,9 @@ Tags:
 Authority: nucleus/Z-Core/L2-Law/plugin-spec.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -22,7 +25,7 @@ Authority: nucleus/Z-Core/L2-Law/plugin-spec.md
 # 外延 ≝ {e | e ∈ Nucleus ∧ uses(e, PluginLoader)}
 # 功能 ⊢ {Discover_Plugins, Load_Plugin, Unload_Plugin, List_Plugins}
 # =============================================================================
-from __future__ import annotations
+
 
 import importlib.util
 import logging

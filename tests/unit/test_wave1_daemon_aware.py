@@ -14,6 +14,9 @@ Tags:
 Authority: nucleus/Z-Core/L2-Law/test-standards.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # PRD-002: DaemonAware CLI — unit tests
 #
@@ -26,7 +29,7 @@ Authority: nucleus/Z-Core/L2-Law/test-standards.md
 #   6. daemon_preflight reads BOS_API_PORT env var
 #   7. daemon_preflight handles connection refused within timeout
 # =============================================================================
-from __future__ import annotations
+
 
 import urllib.error
 from unittest.mock import MagicMock, patch

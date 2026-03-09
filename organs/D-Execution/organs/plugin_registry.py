@@ -11,6 +11,9 @@ Tags: [plugin, registry, ecosystem, lifecycle]
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,7 +22,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # 外延 ≝ {e | e ∈ D-Execution ∧ uses(e, PluginRegistry)}
 # 功能 ⊢ {Register, Unregister, Discover, Lifecycle, Stats}
 # =============================================================================
-from __future__ import annotations
+
 
 import importlib.util
 import logging

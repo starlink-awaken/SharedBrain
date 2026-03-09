@@ -13,6 +13,9 @@ Tags:
   - m5-extensibility
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -22,7 +25,6 @@ Tags:
 # 功能 ⊢ {List_Roles, Show_Role_Info, Register_Parser}
 # =============================================================================
 
-from __future__ import annotations
 
 import sys
 from pathlib import Path

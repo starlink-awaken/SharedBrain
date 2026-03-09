@@ -7,6 +7,9 @@ Summary: 'Tree-sitter based AST code extractor stub — full implementation pend
 Authority: organs/D-Memory/AGENTS.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -16,7 +19,6 @@ Authority: organs/D-Memory/AGENTS.md
 # 功能 ⊢ {Tree_Sitter, Sitter_Extractor, Extractor_Init}
 # =============================================================================
 
-from __future__ import annotations
 
 import logging
 import re

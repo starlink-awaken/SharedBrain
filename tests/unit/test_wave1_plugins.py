@@ -14,6 +14,9 @@ Tags:
 Authority: nucleus/Z-Core/L2-Law/test-standards.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # PRD-004: Plugin Discoverability — unit tests
 #
@@ -27,7 +30,7 @@ Authority: nucleus/Z-Core/L2-Law/test-standards.md
 #   7. _all_plugins merges loader + YAML sources (no duplicates)
 #   8. handle_plugin_list is OFFLINE_CAPABLE (works without daemon)
 # =============================================================================
-from __future__ import annotations
+
 
 import argparse
 from unittest.mock import patch

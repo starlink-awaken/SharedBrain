@@ -30,10 +30,9 @@ sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Memory/organs"))
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
 
-# Load capability_matcher directly to avoid conflict with engine/capability_matcher.py
-# (engine version has match(required_capability, available_workers) — different API)
-_CM_PATH = BOS_ROOT / "organs/D-Execution/organs/capability_matcher.py"
-_cm_spec = importlib.util.spec_from_file_location("_d_exec_capability_matcher", _CM_PATH)
+# Load role_matcher directly
+_CM_PATH = BOS_ROOT / "organs/D-Execution/organs/role_matcher.py"
+_cm_spec = importlib.util.spec_from_file_location("_d_exec_role_matcher", _CM_PATH)
 _cm_mod = importlib.util.module_from_spec(_cm_spec)
 _cm_spec.loader.exec_module(_cm_mod)
 CapabilityMatcher = _cm_mod.CapabilityMatcher

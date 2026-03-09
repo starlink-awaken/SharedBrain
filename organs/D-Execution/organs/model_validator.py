@@ -9,6 +9,9 @@ Version: 1.0.0
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -18,8 +21,6 @@ Authority: organs/D-Execution/AGENTS.md
 # 功能 ⊢ {Model_Validator, Init_Model, Validate_Validator}
 # =============================================================================
 
-
-from __future__ import annotations
 
 import hashlib
 import logging

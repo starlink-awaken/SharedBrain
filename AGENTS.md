@@ -100,13 +100,13 @@ Direct cross-domain import is forbidden.
 
 | Topic | Path |
 |-------|------|
-| Quick start | `docs/GETTING_STARTED.md` |
-| Architecture | `docs/20-architecture/` · `docs/ARCHITECTURE_SIMPLIFIED.md` |
+| Quick start | `docs/00-overview/02-quick-start.md` |
+| Architecture | `docs/20-architecture/` · `docs/50-reference/53-architecture-simplified.md` |
 | User guides | `docs/30-user-guides/` |
 | Operations | `docs/40-operations/` |
 | API reference | `docs/60-api/` |
 | ADR decisions | `docs/90-internal/governance/adr/` |
-| Tech debt | `docs/exec-plans/tech-debt-tracker.md` |
+| Tech debt | `docs/25-implementation/milestones/tech-debt-tracker.md` |
 
 ---
 

@@ -17,6 +17,9 @@ Tags:
 - economy
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -26,7 +29,6 @@ Tags:
 # 功能 ⊢ {RegisterSource, DistributeReward, GetHistory}
 # =============================================================================
 
-from __future__ import annotations
 
 import logging
 import time

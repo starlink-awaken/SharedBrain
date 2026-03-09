@@ -2,7 +2,7 @@
 ---
 Type: Test
 Status: ACTIVE
-Version: 1.0.0
+Version: 1.1.0
 Layer: L3
 Summary: BaseMembrane compliance tests for D-Logos organ service classes
 ---
@@ -14,37 +14,27 @@ Summary: BaseMembrane compliance tests for D-Logos organ service classes
 # =============================================================================
 
 import sys
-import types
 from pathlib import Path
-
 import pytest
-
-_LOGOS_DIR = Path(__file__).parent.parent.parent.parent.parent / "organs" / "D-Logos" / "organs"
-if str(_LOGOS_DIR) not in sys.path:
-    sys.path.insert(0, str(_LOGOS_DIR))
 
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
-
 
 @pytest.fixture()
 def req_manager(tmp_path):
     from organs.D_Logos.organs.req_manager import RequirementManager
     return RequirementManager(root=tmp_path)
 
-
 @pytest.fixture()
 def doc_extractor():
     from organs.D_Logos.organs.doc_extractor import DocStatementExtractor
     return DocStatementExtractor()
 
-
 @pytest.fixture()
 def meta_validate_engine(tmp_path):
     from organs.D_Logos.organs.meta_validate import MetaValidateEngine
     return MetaValidateEngine(root=tmp_path)
-
 
 @pytest.fixture()
 def git_vc(tmp_path):
@@ -59,30 +49,25 @@ def git_vc(tmp_path):
         _GitVC.__init__(obj, repo_path=str(tmp_path))
         return obj
 
-
 @pytest.fixture()
 def plugin_registry():
     from organs.D_Logos.organs.plugin_system import PluginRegistry
     return PluginRegistry()
-
 
 @pytest.fixture()
 def diff_analyzer():
     from organs.D_Logos.organs.diff_analyzer import DiffAnalyzer
     return DiffAnalyzer()
 
-
 @pytest.fixture()
 def doc_generator():
     from organs.D_Logos.organs.doc_generator import DocGenerator
     return DocGenerator()
 
-
 @pytest.fixture()
 def impl_scanner(tmp_path):
     from organs.D_Logos.organs.impl_scanner import ImplementationScanner
     return ImplementationScanner(root=tmp_path)
-
 
 # ---------------------------------------------------------------------------
 # Helper
@@ -100,7 +85,6 @@ def _assert_membrane_attrs(obj, expected_name_fragment: str = "") -> None:
         assert expected_name_fragment in obj.organ_name, (
             f"Expected '{expected_name_fragment}' in organ_name='{obj.organ_name}'"
         )
-
 
 # ---------------------------------------------------------------------------
 # Test 1: Instantiation and BaseMembrane attributes — RequirementManager
@@ -129,7 +113,6 @@ class TestRequirementManagerMembrane:
         result = req_manager.call("health")
         assert isinstance(result, dict)
 
-
 # ---------------------------------------------------------------------------
 # Test 2: DocStatementExtractor
 # ---------------------------------------------------------------------------
@@ -147,7 +130,6 @@ class TestDocStatementExtractorMembrane:
 
     def test_call_returns_dict(self, doc_extractor):
         assert isinstance(doc_extractor.call("extract"), dict)
-
 
 # ---------------------------------------------------------------------------
 # Test 3: MetaValidateEngine
@@ -167,7 +149,6 @@ class TestMetaValidateEngineMembrane:
     def test_call_returns_dict(self, meta_validate_engine):
         assert isinstance(meta_validate_engine.call("validate"), dict)
 
-
 # ---------------------------------------------------------------------------
 # Test 4: GitVC
 # ---------------------------------------------------------------------------
@@ -179,7 +160,6 @@ class TestGitVCMembrane:
     def test_initialize_sets_active(self, git_vc):
         git_vc.initialize()
         assert git_vc.status == "ACTIVE"
-
 
 # ---------------------------------------------------------------------------
 # Test 5: PluginRegistry
@@ -194,7 +174,6 @@ class TestPluginRegistryMembrane:
 
     def test_organ_name_not_empty(self, plugin_registry):
         assert plugin_registry.organ_name
-
 
 # ---------------------------------------------------------------------------
 # Test 6: DiffAnalyzer
@@ -215,7 +194,6 @@ class TestDiffAnalyzerMembrane:
         result = diff_analyzer.call("analyze")
         assert isinstance(result, dict)
 
-
 # ---------------------------------------------------------------------------
 # Test 7: DocGenerator
 # ---------------------------------------------------------------------------
@@ -230,7 +208,6 @@ class TestDocGeneratorMembrane:
     def test_initialize_sets_active(self, doc_generator):
         doc_generator.initialize()
         assert doc_generator.status == "ACTIVE"
-
 
 # ---------------------------------------------------------------------------
 # Test 8: ImplementationScanner
@@ -249,7 +226,6 @@ class TestImplementationScannerMembrane:
 
     def test_call_returns_dict(self, impl_scanner):
         assert isinstance(impl_scanner.call("scan"), dict)
-
 
 # ---------------------------------------------------------------------------
 # Test 9: UUID uniqueness across instances
@@ -274,29 +250,33 @@ class TestUUIDUniqueness:
         parsed = uuid.UUID(obj.organ_id)
         assert str(parsed) == obj.organ_id
 
-
 # ---------------------------------------------------------------------------
 # Test 10: isinstance check — all converted classes inherit BaseMembrane
 # ---------------------------------------------------------------------------
 
 class TestBasemembraneInheritance:
     def test_req_manager_is_basemembrane(self, req_manager):
-        from req_manager import BaseMembrane, RequirementManager
+        from organs.D_Logos.organs.req_manager import RequirementManager
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
         assert isinstance(req_manager, BaseMembrane)
         assert issubclass(RequirementManager, BaseMembrane)
 
     def test_doc_extractor_is_basemembrane(self, doc_extractor):
-        from doc_extractor import BaseMembrane, DocStatementExtractor
+        from organs.D_Logos.organs.doc_extractor import DocStatementExtractor
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
         assert isinstance(doc_extractor, BaseMembrane)
 
     def test_diff_analyzer_is_basemembrane(self, diff_analyzer):
-        from diff_analyzer import BaseMembrane, DiffAnalyzer
+        from organs.D_Logos.organs.diff_analyzer import DiffAnalyzer
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
         assert isinstance(diff_analyzer, BaseMembrane)
 
     def test_doc_generator_is_basemembrane(self, doc_generator):
-        from doc_generator import BaseMembrane, DocGenerator
+        from organs.D_Logos.organs.doc_generator import DocGenerator
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
         assert isinstance(doc_generator, BaseMembrane)
 
     def test_impl_scanner_is_basemembrane(self, impl_scanner):
-        from impl_scanner import BaseMembrane, ImplementationScanner
+        from organs.D_Logos.organs.impl_scanner import ImplementationScanner
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
         assert isinstance(impl_scanner, BaseMembrane)

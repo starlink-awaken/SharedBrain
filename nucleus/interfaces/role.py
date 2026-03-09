@@ -9,6 +9,9 @@ Version: 1.0.0
 Authority: nucleus/Z-Microkernel/AGENTS.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -18,7 +21,6 @@ Authority: nucleus/Z-Microkernel/AGENTS.md
 # 功能 ⊢ {Init_Role, Execute_Role, Validate_Role}
 # =============================================================================
 
-from __future__ import annotations
 
 import logging
 import time

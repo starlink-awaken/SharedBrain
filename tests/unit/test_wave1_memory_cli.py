@@ -15,6 +15,9 @@ Tags:
 Authority: EPOCH DELTA Wave 1-B committee resolution
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # PRD-006: Memory Surface CLI — unit tests
 #
@@ -28,7 +31,7 @@ Authority: EPOCH DELTA Wave 1-B committee resolution
 # 7. JSON output mode works for tiers
 # 8. Empty DB returns graceful "no results" for query
 # =============================================================================
-from __future__ import annotations
+
 
 import argparse
 import json

@@ -14,6 +14,9 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
 
+from __future__ import annotations
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,7 +24,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 # 功能 ⊢ {Handle_Task_List, Handle_Task_Watch, Register_Task_Parser}
 # Constraint: fully OFFLINE — reads JSON / SQLite, no daemon required
 # =============================================================================
-from __future__ import annotations
+
 
 import json
 import time

@@ -1,3 +1,11 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+---
+"""
+
 import logging
 from collections import OrderedDict
 from threading import RLock

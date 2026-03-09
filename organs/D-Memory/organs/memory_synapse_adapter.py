@@ -11,6 +11,9 @@ Summary: 'MemorySynapseAdapter — bridges HoloMemory into the unified Synapse b
 Tags: ["memory", "synapse", "adapter", "bridge", "holo-memory"]
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -22,7 +25,6 @@ Tags: ["memory", "synapse", "adapter", "bridge", "holo-memory"]
 
 # 🧠 D-Memory Synapse Adapter — bridges HoloMemory into the Synapse bus.
 
-from __future__ import annotations
 
 import logging
 from typing import Any

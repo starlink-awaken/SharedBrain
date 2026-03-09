@@ -14,6 +14,9 @@ Tags:
 Authority: nucleus/Z-Core/L2-Law/plugin-spec.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -22,7 +25,7 @@ Authority: nucleus/Z-Core/L2-Law/plugin-spec.md
 # 外延 ≝ {e | e ∈ Nucleus ∧ uses(e, PluginSandbox)}
 # 功能 ⊢ {Isolate_Execution, Enforce_Timeout, Parse_Result, Kill_On_Exceed}
 # =============================================================================
-from __future__ import annotations
+
 
 import asyncio
 import json

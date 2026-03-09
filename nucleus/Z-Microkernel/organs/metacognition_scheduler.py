@@ -29,6 +29,9 @@ This scheduler:
   - Respects an ``enabled`` flag so tests can disable the background loop
 """
 
+from __future__ import annotations
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -38,7 +41,6 @@ This scheduler:
 # 功能 ⊢ {Reflect, GatherStats, StoreInsights, ScheduleCycle}
 # =============================================================================
 
-from __future__ import annotations
 
 import json
 import logging

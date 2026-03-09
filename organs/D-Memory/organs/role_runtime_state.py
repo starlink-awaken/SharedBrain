@@ -1,3 +1,11 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+---
+"""
+
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

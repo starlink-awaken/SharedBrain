@@ -14,6 +14,9 @@ Tags:
   - m5-extensibility
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,7 +26,6 @@ Tags:
 # 功能 ⊢ {Discover_Roles, Load_Roles, Override_User_Roles, Hot_Reload}
 # =============================================================================
 
-from __future__ import annotations
 
 import logging
 import re

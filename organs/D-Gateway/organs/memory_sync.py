@@ -9,6 +9,9 @@ Layer: L3
 Summary: 'Cross-node HoloMemory incremental synchronization with last-write-wins conflict resolution.'
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -18,7 +21,6 @@ Summary: 'Cross-node HoloMemory incremental synchronization with last-write-wins
 # 功能 ⊢ {Sync_Memory, Merge_Remote, Resolve_Conflicts}
 # =============================================================================
 
-from __future__ import annotations
 
 import json
 import logging

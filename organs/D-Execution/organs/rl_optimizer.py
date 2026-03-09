@@ -1,5 +1,16 @@
-"""Reinforcement learning optimizer for task routing in SharedBrain B-OS."""
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+---
+"""
+
 from __future__ import annotations
+
+
+"""Reinforcement learning optimizer for task routing in SharedBrain B-OS."""
+
 
 import random
 import threading

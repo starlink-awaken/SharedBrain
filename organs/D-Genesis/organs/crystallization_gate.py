@@ -1,3 +1,11 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+---
+"""
+
 import hashlib
 import logging
 import os

@@ -9,6 +9,9 @@ Version: 2.0.0
 Authority: nucleus/Z-Microkernel/AGENTS.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,7 +23,7 @@ Authority: nucleus/Z-Microkernel/AGENTS.md
 
 
 # bos_uri.py
-from __future__ import annotations
+
 
 import logging
 import uuid

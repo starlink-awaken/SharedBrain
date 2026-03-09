@@ -1,3 +1,14 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+---
+"""
+
+from __future__ import annotations
+
+
 """Role-Based Access Control for SharedBrain B-OS."""
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -7,7 +18,7 @@
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, RBAC)}
 # 功能 ⊢ {Register_Principal, Assign_Role, Check_Permission, Require_Permission}
 # =============================================================================
-from __future__ import annotations
+
 
 import threading
 from dataclasses import dataclass, field

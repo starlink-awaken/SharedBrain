@@ -8,6 +8,9 @@ Summary: Redis-backed message queue adapter for high-concurrency federation mess
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -17,7 +20,6 @@ Authority: organs/D-Gateway/AGENTS.md
 # 功能 ⊢ {Redis_Message, Message_Queue, Queue_Init}
 # =============================================================================
 
-from __future__ import annotations
 
 import json
 import logging

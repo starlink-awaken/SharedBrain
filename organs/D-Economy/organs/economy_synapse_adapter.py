@@ -11,6 +11,9 @@ Summary: 'EconomySynapseAdapter — bridges EnergyLedger into the unified Synaps
 Tags: ["economy", "synapse", "adapter", "bridge", "eu-ledger"]
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -22,7 +25,6 @@ Tags: ["economy", "synapse", "adapter", "bridge", "eu-ledger"]
 
 # 💰 D-Economy Synapse Adapter — bridges EnergyLedger into the Synapse bus.
 
-from __future__ import annotations
 
 import logging
 from typing import Any

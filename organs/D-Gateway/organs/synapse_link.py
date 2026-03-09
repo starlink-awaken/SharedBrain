@@ -9,6 +9,9 @@ Summary: "SynapseLink — B-OS node-to-node handshake, heartbeat, and peer regis
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -18,7 +21,6 @@ Authority: organs/D-Gateway/AGENTS.md
 # 功能 ⊢ {Handshake, Heartbeat, Peer_Registry}
 # =============================================================================
 
-from __future__ import annotations
 
 import asyncio
 import hashlib

@@ -126,12 +126,9 @@ except ImportError:
 try:
     from capability_matcher import CapabilityMatcher  # type: ignore[import]
 except ImportError:
-    try:
-        from engine.capability_matcher import CapabilityMatcher  # type: ignore[import]
-    except ImportError:
-        from organs.D_Execution.organs.engine.capability_matcher import (  # type: ignore[import]
-            CapabilityMatcher,
-        )
+    from organs.D_Execution.organs.capability_matcher import (  # type: ignore[import]
+        CapabilityMatcher,
+    )
 
 # ── WorkerHandle (optional — only needed when assigning from explicit lists) ──
 try:

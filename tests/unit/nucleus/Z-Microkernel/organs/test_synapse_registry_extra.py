@@ -10,6 +10,9 @@ Summary: Extra reliability tests for SynapseRegistry — concurrency, heartbeat,
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,7 +22,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # 功能 ⊢ {Test_Synapse, Synapse_Registry, Registry_Init}
 # =============================================================================
 
-from __future__ import annotations
 
 import sqlite3
 import threading

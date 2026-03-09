@@ -9,6 +9,9 @@ Layer: L3
 Summary: 'FederationRouter — HTTP-based cross-node message routing with circuit-breaker and BOS-URI routing decisions.'
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -22,7 +25,6 @@ Summary: 'FederationRouter — HTTP-based cross-node message routing with circui
 # 职责: 将 MessageEnvelope 跨网络转发到远程 BOS 节点；
 #       带 5-fail → 30s OPEN 熔断器保护。
 
-from __future__ import annotations
 
 import asyncio
 import json

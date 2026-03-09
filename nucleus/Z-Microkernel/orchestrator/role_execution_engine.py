@@ -15,6 +15,9 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -28,7 +31,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 # 职责: 连接 IRole 系统到 SynapseRouter 执行层。
 # 提供 Role→Synapse 路由桥梁、上下文合成、会话管理和 EU 追踪。
 
-from __future__ import annotations
 
 import logging
 import os

@@ -7,6 +7,9 @@ bos committee create <domain>   create a committee for a domain
 bos committee info <domain>     show roles and responsibilities
 bos committee deliberate        run a deliberation template
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -15,7 +18,7 @@ bos committee deliberate        run a deliberation template
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, Committee_CLI)}
 # 功能 ⊢ {List_Domains, Create_Committee, Show_Info, Deliberate}
 # =============================================================================
-from __future__ import annotations
+
 
 import sys
 from pathlib import Path

@@ -7,6 +7,9 @@ Summary: 'Semantic search engine with sentence-transformers and cosine similarit
 Authority: organs/D-Memory/AGENTS.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -16,7 +19,6 @@ Authority: organs/D-Memory/AGENTS.md
 # 功能 ⊢ {Semantic_Search, Init_Semantic, Validate_Search}
 # =============================================================================
 
-from __future__ import annotations
 
 import hashlib
 import logging

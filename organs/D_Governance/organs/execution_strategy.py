@@ -1,3 +1,13 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+---
+"""
+
 """Execution strategy library for B-OS workflows (canonical — nucleus/governance).
 
 This is the Single Source of Truth (SSOT) for all execution strategy concepts.
@@ -9,7 +19,6 @@ Two complementary strategy models are unified here:
   - ExecutionStrategy (ABC) / StrategySelector: scoring-based concrete strategies
     (ParallelWorkstreamStrategy, WaterfallStrategy, …, HarnessEvaluationStrategy)
 """
-from __future__ import annotations
 
 import time
 from abc import ABC, abstractmethod

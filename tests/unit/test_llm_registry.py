@@ -15,6 +15,9 @@ Tags:
   - worker-bounds
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,7 +26,7 @@ Tags:
 # 外延 ≝ {e | e ∈ Tests ∧ validates(e, LlmRegistry)}
 # 功能 ⊢ {Test_Registry, Test_Providers, Test_Classifier, Test_Router, Test_Bounds}
 # =============================================================================
-from __future__ import annotations
+
 
 import os
 import sys

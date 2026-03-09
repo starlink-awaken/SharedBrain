@@ -1,3 +1,14 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+---
+"""
+
+from __future__ import annotations
+
+
 """Collaboration protocol standards — canonical source (nucleus/governance).
 
 conductor/collaboration_protocol.py is a thin re-export facade.
@@ -11,6 +22,7 @@ Two complementary protocol families are unified:
 The conductor facade re-exports PhaseGateReview as GateReviewProtocol and
 PhaseRetrospective as RetrospectiveProtocol for backward compatibility.
 """
+
 # =============================================================================
 # 0. 形式化摘要
 # =============================================================================
@@ -19,7 +31,6 @@ PhaseRetrospective as RetrospectiveProtocol for backward compatibility.
 #          GateReviewProtocol, RetrospectiveProtocol, ADRRecord,
 #          CollabArtifact, CollabProtocolRegistry}
 # =============================================================================
-from __future__ import annotations
 
 import time
 import uuid

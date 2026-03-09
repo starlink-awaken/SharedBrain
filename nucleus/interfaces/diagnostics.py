@@ -1,5 +1,16 @@
-"""System diagnostics and health checks for SharedBrain B-OS."""
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+---
+"""
+
 from __future__ import annotations
+
+
+"""System diagnostics and health checks for SharedBrain B-OS."""
+
 
 import importlib
 import sys

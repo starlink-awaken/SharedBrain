@@ -10,6 +10,9 @@ Summary: Coverage-boost tests for D-Economy — RewardBridge lifecycle, EUVisual
 Authority: organs/D-Economy/AGENTS.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,7 +22,6 @@ Authority: organs/D-Economy/AGENTS.md
 # 功能 ⊢ {Lifecycle, Methods, EdgeCases}
 # =============================================================================
 
-from __future__ import annotations
 
 import os
 import sys

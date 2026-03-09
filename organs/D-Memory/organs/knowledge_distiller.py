@@ -1,20 +1,3 @@
-import logging
-import os
-import time
-from pathlib import Path
-
-from base_membrane import BaseMembrane
-from cognitive_gateway import Gateway
-
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Memory_Organ ≡ Memory_System
-# 内涵 ≝ {Store, Retrieve, Index, Compact}
-# 外延 ≝ {m | m ∈ D-Memory ∧ persists(m, Knowledge)}
-# 功能 ⊢ {StoreMemories, RetrieveMemories, MaintainIndex}
-# =============================================================================
-
 """
 ---
 Type: Organ
@@ -27,10 +10,71 @@ Constraint: "[!!] LLM_DRIVEN_DISTILLATION"
 Summary: '知识提纯器 (重构版)：利用大模型将原始任务日志与系统快照提炼为长期记忆与进化报告。'
 ---
 """
-            content = header + "\n" + content
+# 🧠 知识提纯器 (Knowledge Distiller - KD-01)
 
+import logging
+import os
+import time
+from pathlib import Path
+
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ModuleNotFoundError, ImportError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, metadata_path: str = "unknown"):
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+        def initialize(self): self.status = "active"
+        def shutdown(self): self.status = "inactive"
+        def call(self, *a, **kw): return {}
+        @property
+        def status(self): return getattr(self, "_status", "inactive")
+        @status.setter
+        def status(self, v): self._status = v
+
+try:
+    from cognitive_gateway import Gateway
+except (ModuleNotFoundError, ImportError):
+    Gateway = None  # type: ignore[assignment]
+
+_log = logging.getLogger(__name__)
+
+
+class KnowledgeDistiller(BaseMembrane):
+    def __init__(self):
+        super().__init__(metadata_path="organs/D-Memory/organs/knowledge_distiller.py")
+        self.root = Path(os.environ.get("BOS_ROOT", os.getcwd()))
+        self.output_dir = self.root / "organs/D-Memory/data/distilled"
+        os.makedirs(self.output_dir, exist_ok=True)
+
+    def distill_intelligence(self, context: str, source_type: str = "general") -> str:
+        """Execute semantic distillation."""
+        _log.info("🧠 [Distiller] 启动语义提纯 (Source: %s)...", source_type)
+        if Gateway is None:
+            return ""
+        prompt = f"""你是一个 B-OS 知识提纯专家。
+请分析以下原始内容，提取出具备"长期价值"的知识点、架构决策或演化模式。
+
+原始内容:
+{context}
+"""
+        res = Gateway.call(prompt, iq_req=8.0, spec="general")
+        if res.get("status") == "success":
+            distilled_content = res.get("content", "")
+            self._save_knowledge(distilled_content, source_type)
+            return distilled_content
+        _log.error("❌ [Distiller] 提纯失败: %s", res.get("message"))
+        return ""
+
+    def _save_knowledge(self, content: str, source_type: str) -> None:
+        ts = int(time.time())
+        filename = f"knowledge_{source_type}_{ts}.md"
+        path = self.output_dir / filename
+        if not content.startswith("---"):
+            header = f"---\nType: Knowledge\nStatus: ACTIVE\nVersion: 1.0.0\nSource: {source_type}\n---\n"
+            content = header + "\n" + content
         path.write_text(content, encoding="utf-8")
-        _log.info("✅ [Distiller] 提纯产物已落盘: {path}")
+        _log.info("✅ [Distiller] 提纯产物已落盘: %s", path)
 
     def validate_internal_state(self) -> bool:
         return True
@@ -39,6 +83,5 @@ Summary: '知识提纯器 (重构版)：利用大模型将原始任务日志与�
 Distiller = KnowledgeDistiller()
 
 if __name__ == "__main__":
-    # 事前自审：是否遵守了求真务实准则？是的，接入了网关并执行了物理保存。
     test_context = "用户刚才指出我过分乐观，要求我实事求是。我因此重构了整个基因和编译器。"
     Distiller.distill_intelligence(test_context, source_type="self_reflection")

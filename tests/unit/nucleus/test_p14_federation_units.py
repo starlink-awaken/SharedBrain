@@ -10,13 +10,15 @@ Tags: [p14, federation, unit]
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
+from __future__ import annotations
+
 # =============================================================================
 # P14 — Federation Unit Tests (nucleus)
 # Contracts for NodeIdentity, NodeRecord, RemoteNode, RoutingDecision,
 # _CircuitBreaker, ClusterRegistry, ParsedBOSURI, NodeIdentityManager.
 # =============================================================================
 
-from __future__ import annotations
 
 import time
 import uuid
