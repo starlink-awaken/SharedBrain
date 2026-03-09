@@ -57,12 +57,20 @@ class MemorySifter:
                     _log.warning("Proxy model failed to provide a valid ranking. Falling back.")
                     return candidates
 
-                # 4. Map keys back to nodes
+                # 4. Map keys back to nodes and inject utility scores
                 node_map = {node.key: node for node in candidates}
                 ranked_nodes = []
-                for key in ranked_keys:
+                num_ranked = len(ranked_keys)
+                
+                for i, key in enumerate(ranked_keys):
                     if key in node_map:
-                        ranked_nodes.append(node_map[key])
+                        node = node_map[key]
+                        # Inject utility score based on position (higher is better)
+                        # Score ranges from 1.0 down to 0.1
+                        utility_score = max(0.1, round(1.0 - (i / num_ranked), 2)) if num_ranked > 0 else 0.5
+                        # We use metadata or a temporary attribute for the score
+                        node.importance = (node.importance + utility_score) / 2 # Blend with original importance
+                        ranked_nodes.append(node)
                 
                 return ranked_nodes
 

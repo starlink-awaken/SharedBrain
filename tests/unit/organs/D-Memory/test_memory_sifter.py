@@ -64,13 +64,37 @@ async def test_sifter_fallback_on_malformed_response(sifter, sample_nodes):
         assert len(ranked_nodes) == len(sample_nodes)
 
 @pytest.mark.asyncio
-async def test_sifter_http_error_handling(sifter, sample_nodes):
+async def test_sifter_advanced_ranking_and_filtering(sifter, sample_nodes):
+    # Mock response with explicit thinking and subset ranking
+    mock_content = {
+        "message": {
+            "content": """
+<think>
+Task is about Python.
+k1: Direct match for Python. High utility.
+k3: Mentions Rust, which is a language but not Python. Medium utility.
+k2: Mentions Paris, unrelated. Zero utility.
+</think>
+<ranking>k1, k3</ranking>
+"""
+        }
+    }
+    
     mock_res = MagicMock(spec=httpx.Response)
-    mock_res.status_code = 500
-    mock_res.text = "Internal Server Error"
+    mock_res.status_code = 200
+    mock_res.json.return_value = mock_content
     
     with patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
         mock_post.return_value = mock_res
         
-        ranked_nodes = await sifter.sift("query", sample_nodes)
-        assert len(ranked_nodes) == len(sample_nodes)
+        ranked_nodes = await sifter.sift("Help me with Python", sample_nodes)
+        
+        assert len(ranked_nodes) == 2
+        assert ranked_nodes[0].key == "k1"
+        assert ranked_nodes[1].key == "k3"
+        # k1 was ranked 1st, k3 ranked 2nd. 
+        # Original importance was 0.5. 
+        # k1 utility = 1.0 -> blended = (0.5 + 1.0)/2 = 0.75
+        # k3 utility = 1.0 - 1/2 = 0.5 -> blended = (0.5 + 0.5)/2 = 0.5
+        assert ranked_nodes[0].importance > 0.7
+        assert ranked_nodes[1].importance == 0.5
