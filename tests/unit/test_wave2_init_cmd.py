@@ -86,8 +86,6 @@ class TestHandleInitFirstRun:
         marker = tmp_path / "config" / ".bos_initialized"
         monkeypatch.setattr(init_mod, "MARKER_FILE", marker)
 
-        import sys
-
         fake_diag = MagicMock()
         mock_report = MagicMock()
         mock_report.overall_status.value = "pass"
@@ -95,9 +93,9 @@ class TestHandleInitFirstRun:
         mock_report.warned = 0
         mock_report.failed = 0
         fake_diag.get_system_doctor.return_value.run.return_value = mock_report
-        sys.modules["nucleus.interfaces.diagnostics"] = fake_diag
 
-        init_mod.handle_init(_make_args())
+        with patch.dict("sys.modules", {"nucleus.interfaces.diagnostics": fake_diag}):
+            init_mod.handle_init(_make_args())
 
         content = json.loads(marker.read_text())
         assert isinstance(content, dict), "Marker must be a JSON object"
@@ -110,8 +108,6 @@ class TestHandleInitFirstRun:
         marker = tmp_path / "config" / ".bos_initialized"
         monkeypatch.setattr(init_mod, "MARKER_FILE", marker)
 
-        import sys
-
         fake_diag = MagicMock()
         mock_report = MagicMock()
         mock_report.overall_status.value = "pass"
@@ -119,9 +115,9 @@ class TestHandleInitFirstRun:
         mock_report.warned = 0
         mock_report.failed = 0
         fake_diag.get_system_doctor.return_value.run.return_value = mock_report
-        sys.modules["nucleus.interfaces.diagnostics"] = fake_diag
 
-        init_mod.handle_init(_make_args())
+        with patch.dict("sys.modules", {"nucleus.interfaces.diagnostics": fake_diag}):
+            init_mod.handle_init(_make_args())
 
         content = json.loads(marker.read_text())
         ts = content.get("initialized_at", "")
@@ -146,13 +142,11 @@ class TestHandleInitFirstRun:
         mock_doctor = MagicMock()
         mock_doctor.run.return_value = mock_report
 
-        import sys
-
         fake_diag = MagicMock()
         fake_diag.get_system_doctor.return_value = mock_doctor
-        sys.modules["nucleus.interfaces.diagnostics"] = fake_diag
 
-        init_mod.handle_init(_make_args())
+        with patch.dict("sys.modules", {"nucleus.interfaces.diagnostics": fake_diag}):
+            init_mod.handle_init(_make_args())
 
         # Doctor.run() must have been called at least once
         mock_doctor.run.assert_called_once()
