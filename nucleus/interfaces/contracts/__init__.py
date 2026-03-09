@@ -18,8 +18,8 @@ Each contract defines:
 - Error behavior
 """
 
-from nucleus.interfaces.contracts.storage import StorageContract
 from nucleus.interfaces.contracts.governance import GovernanceContract
 from nucleus.interfaces.contracts.monitoring import MonitoringContract
+from nucleus.interfaces.contracts.storage import StorageContract
 
 __all__ = ["StorageContract", "GovernanceContract", "MonitoringContract"]

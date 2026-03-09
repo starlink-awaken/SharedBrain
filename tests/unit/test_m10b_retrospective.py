@@ -21,10 +21,9 @@ Keywords: [retrospective, unit-test, governance, lessons, sqlite]
 import pytest
 
 from organs.D_Governance.organs.retrospective import (
-    RetrospectiveEntry,
     RetrospectiveEngine,
+    RetrospectiveEntry,
 )
-
 
 # ---------------------------------------------------------------------------
 # Fixtures

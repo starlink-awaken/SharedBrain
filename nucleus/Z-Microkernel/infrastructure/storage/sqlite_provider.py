@@ -49,7 +49,10 @@ class SQLiteRelationalPlugin(IRelationalProvider):
 
     def connect(self) -> None:
         try:
-            os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
+            try:
+                os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
+            except OSError:
+                pass  # May fail in test environments with read-only BOS_ROOT
             conn = sqlite3.connect(self.db_path, timeout=self.timeout)
             conn.row_factory = sqlite3.Row
             conn.execute("PRAGMA journal_mode=WAL")

@@ -15,14 +15,9 @@ Summary: Unit tests for CLI UX improvements — role browser, capability guidanc
 #   A3 — bos results list / bos results show
 # =============================================================================
 
-import json
 import os
 import sys
-from io import StringIO
-from unittest.mock import MagicMock, call, patch
-
-import pytest
-import yaml
+from unittest.mock import MagicMock, patch
 
 # ---------------------------------------------------------------------------
 # Helpers to import the module under test

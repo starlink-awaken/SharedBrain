@@ -19,8 +19,6 @@ import logging
 import os
 import sys
 
-import pytest
-
 # Ensure project root is on sys.path when running directly
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 
@@ -32,7 +30,6 @@ from nucleus.interfaces.logging_config import (
     _ctx_session_id,
     _ctx_task_id,
     _ctx_worker_id,
-    bos_print,
     get_logger,
     log_context,
     setup_logging,

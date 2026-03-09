@@ -5,10 +5,8 @@ tests/unit/test_m10b_audit_query.py
 """
 from __future__ import annotations
 
-import tempfile
 import time
 from datetime import datetime, timezone
-from pathlib import Path
 
 import pytest
 
@@ -19,7 +17,6 @@ from organs.D_Governance.organs.audit_query import (
     AuditEvent,
     AuditQueryEngine,
 )
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -158,7 +155,7 @@ def test_query_since_filters_old_events(engine):
 
 
 def test_query_limit_respected(engine):
-    for i in range(10):
+    for _i in range(10):
         engine.record("adr_created", "governance", "tester", {})
     results = engine.query(limit=5)
     assert len(results) <= 5

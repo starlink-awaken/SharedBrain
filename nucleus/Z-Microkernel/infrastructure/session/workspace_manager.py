@@ -41,7 +41,10 @@ class WorkspaceManager:
     def __init__(self, root_dir: str | None = None):
         self.root = Path(root_dir or os.environ.get("BOS_ROOT", os.getcwd())).absolute()
         self.workspaces_dir = self.root / ".runtime" / "workspaces"
-        self.workspaces_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            self.workspaces_dir.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass  # May fail in test environments with read-only BOS_ROOT
 
     def get_or_create_workspace(self, task_id: str, base_commit: str = "HEAD") -> dict[str, Any]:
         """

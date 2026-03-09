@@ -1,8 +1,5 @@
 # test_traceability.py
-import os
 import sqlite3
-import sys
-from pathlib import Path
 
 import pytest
 
@@ -39,14 +36,14 @@ class TestNeuralTraceability:
         root_span = root_uri.span_id
 
         # 2. 执行调用，触发 Tracer
-        res1 = await Coordinator.call(str(root_uri))
+        await Coordinator.call(str(root_uri))
 
         # 3. 模拟子请求
         child_uri = root_uri.spawn_child("economy", "ledger", "consume")
 
         # 注入 parent_span_id
         params = {"amount": 0.5, "reason": "test_trace", "_parent_span_id": root_span}
-        res2 = await Coordinator.call(str(child_uri), params)
+        await Coordinator.call(str(child_uri), params)
 
         # 强制刷入异步数据库队列
         from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import (

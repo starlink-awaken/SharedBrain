@@ -23,30 +23,25 @@ from __future__ import annotations
 
 import asyncio
 import time
-import uuid
 from dataclasses import dataclass
-from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+
+from nucleus.interfaces.bos_uri import ParsedBOSURI, parse_bos_uri
 
 # ---------------------------------------------------------------------------
 # Imports — federation domain (underscore-alias paths)
 # ---------------------------------------------------------------------------
-
 from organs.D_Gateway.organs.federation_router import (
     FederationRouter,
-    NodeRecord,
     RemoteNode,
-    RoutingDecision,
     _CircuitBreaker,
 )
 from organs.D_Gateway.organs.node_identity import (
-    NodeIdentity,
     NodeIdentityManager,
 )
-from organs.D_Gateway.organs.soul_handshake import ClusterRegistry, SoulHandshake
 from organs.D_Gateway.organs.p2p_discovery import P2PDiscovery
-from nucleus.interfaces.bos_uri import ParsedBOSURI, parse_bos_uri
+from organs.D_Gateway.organs.soul_handshake import ClusterRegistry, SoulHandshake
 
 # ---------------------------------------------------------------------------
 # Helpers / doubles

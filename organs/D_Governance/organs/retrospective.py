@@ -21,7 +21,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Governance ∧ retro_entry(e)}
 # 功能 ⊢ {Record, Get, ListRecent, Search, GenerateSummary}
 # =============================================================================
-
 import logging
 import sqlite3
 import threading

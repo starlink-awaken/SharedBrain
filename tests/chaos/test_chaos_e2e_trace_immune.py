@@ -24,7 +24,6 @@ import sqlite3
 import unittest
 from pathlib import Path
 
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from organs.D_Execution.organs.execution_coordinator import Coordinator
 from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
 

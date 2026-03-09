@@ -1,6 +1,6 @@
-import pytest
+from nucleus.interfaces.synapse import AgentCard, ISynapseWorker
 from nucleus.Z_Microkernel.mesh.synapse.registry import get_synapse_registry
-from nucleus.interfaces.synapse import ISynapseWorker, AgentCard
+
 
 class MockWorker(ISynapseWorker):
     def describe(self) -> AgentCard:

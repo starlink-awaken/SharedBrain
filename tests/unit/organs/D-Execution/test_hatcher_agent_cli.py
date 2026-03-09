@@ -24,9 +24,7 @@ Version: 1.0.0
 
 import json
 import os
-import subprocess
 import sys
-import uuid
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -44,10 +42,8 @@ sys.path.insert(0, "organs/D-Execution/organs/engine")
 # ---------------------------------------------------------------------------
 from nucleus.interfaces.swarm import WorkerHandle, WorkerState
 from nucleus.interfaces.worker_context import (
-    WorkerContext,
     WorkerIdentity,
     read_worker_context,
-    write_worker_context,
 )
 
 try:
@@ -57,7 +53,7 @@ try:
         HatchTimeoutError,
     )
 except ImportError:
-    from hatcher import Hatcher, HatchError, HatchTimeoutError  # type: ignore[no-redef]
+    from hatcher import Hatcher, HatchError  # type: ignore[no-redef]
 
 # ---------------------------------------------------------------------------
 # Helpers

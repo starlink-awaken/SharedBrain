@@ -155,6 +155,7 @@ class MetricsCollector:
             success:    Whether the request succeeded (default True).
         """
         import uuid  # already available in stdlib — fine as no-op
+
         from nucleus.interfaces.trace_context import TraceContext, TraceSpan  # noqa: PLC0415
 
         trace = TraceContext(trace_id=str(uuid.uuid4()), root_span=endpoint)

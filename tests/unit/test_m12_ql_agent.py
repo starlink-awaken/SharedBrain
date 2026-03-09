@@ -5,10 +5,7 @@ Prefix: test_m12_ (to avoid collisions with existing test_m10c_rl_dashboard.py)
 """
 from __future__ import annotations
 
-import pytest
-
 from organs.D_Monitoring.rl_dashboard import QLearningAgent, RLTrainingHistory
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -20,7 +17,7 @@ def _fresh_agent(**kwargs) -> QLearningAgent:
 
 def _in_memory_history() -> RLTrainingHistory:
     """History backed by a fresh in-memory SQLite DB (using :memory: path workaround)."""
-    import tempfile, os
+    import tempfile
     tmp = tempfile.mktemp(suffix=".db")
     h = RLTrainingHistory(db_path=tmp)
     return h

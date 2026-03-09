@@ -21,7 +21,6 @@ from __future__ import annotations
 # 外延 ≝ {i | i ∈ D-Governance ∧ loop_iteration(i)}
 # 功能 ⊢ {RunIteration, GetHistory, Reset, GetCurrentPhase}
 # =============================================================================
-
 import logging
 import sqlite3
 import threading

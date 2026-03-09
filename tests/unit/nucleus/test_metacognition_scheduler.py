@@ -19,17 +19,18 @@ Covers:
 from __future__ import annotations
 
 import json
+import os
+
+# ---------------------------------------------------------------------------
+# Import under test
+# ---------------------------------------------------------------------------
+import sys
 import threading
-import time
 from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
 
-# ---------------------------------------------------------------------------
-# Import under test
-# ---------------------------------------------------------------------------
-import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 
 from nucleus.Z_Microkernel.organs.metacognition_scheduler import (
@@ -40,7 +41,6 @@ from nucleus.Z_Microkernel.organs.metacognition_scheduler import (
 )
 from organs.D_Governance.organs.audit_query import AuditQueryEngine
 from organs.D_Monitoring.organs.slo_recorder import SLORecorder
-
 
 # ---------------------------------------------------------------------------
 # Helpers / fixtures

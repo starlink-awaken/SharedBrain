@@ -25,7 +25,6 @@ import os
 import signal
 import subprocess
 import sys
-import uuid
 from unittest.mock import MagicMock, call, patch
 
 import pytest
@@ -40,7 +39,7 @@ sys.path.insert(0, "organs/D-Execution/organs/engine")
 # ---------------------------------------------------------------------------
 # Imports under test
 # ---------------------------------------------------------------------------
-from nucleus.interfaces.swarm import WorkerHandle, WorkerState
+from nucleus.interfaces.swarm import WorkerState
 
 try:
     from organs.D_Execution.organs.engine.hatcher import (

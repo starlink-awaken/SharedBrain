@@ -147,7 +147,7 @@ class StageManager:
                 if self._thinking_bridge is not None:
                     path = self._thinking_bridge.get_thinking_path(stage.name)
                     if path is not None:
-                        history = self._state_machine.get_stage_history()
+                        self._state_machine.get_stage_history()
                         # Also annotate the current (in-progress) entry via state machine
                         if self._state_machine._current_stage_entry is not None:  # noqa: SLF001
                             note = f"thinking:{path.name}|mode:{path.mode.value if path.mode else 'none'}"

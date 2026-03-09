@@ -17,7 +17,6 @@ import pytest
 
 from organs.D_Governance.organs.harvest_scheduler import HarvestScheduler
 
-
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------

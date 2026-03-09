@@ -20,12 +20,11 @@ from __future__ import annotations
 
 import time
 import uuid
-from dataclasses import asdict
 
 import pytest
 
+from nucleus.interfaces.bos_uri import parse_bos_uri
 from organs.D_Gateway.organs.federation_router import (
-    FederationRouter,
     NodeRecord,
     RemoteNode,
     RoutingDecision,
@@ -36,9 +35,7 @@ from organs.D_Gateway.organs.node_identity import (
     NodeIdentityManager,
     _generate_ed25519_keypair,
 )
-from organs.D_Gateway.organs.soul_handshake import ClusterRegistry, SoulHandshake
-from nucleus.interfaces.bos_uri import ParsedBOSURI, parse_bos_uri
-
+from organs.D_Gateway.organs.soul_handshake import ClusterRegistry
 
 # ---------------------------------------------------------------------------
 # NodeIdentity dataclass
@@ -49,12 +46,12 @@ class TestNodeIdentityDataclass:
     """NodeIdentity field contract."""
 
     def _make(self, **kw) -> NodeIdentity:
-        defaults = dict(
-            node_id=str(uuid.uuid4()),
-            public_key="pubkey==",
-            created_at="2024-01-01T00:00:00+00:00",
-            display_name="test-node",
-        )
+        defaults = {
+            "node_id": str(uuid.uuid4()),
+            "public_key": "pubkey==",
+            "created_at": "2024-01-01T00:00:00+00:00",
+            "display_name": "test-node",
+        }
         defaults.update(kw)
         return NodeIdentity(**defaults)
 

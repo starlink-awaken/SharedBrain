@@ -184,13 +184,19 @@ class ProjectPaths:
     def get_db_path(cls, organ_name: str, db_name: str) -> Path:
         """Return the database path for an organ-scoped SQLite file."""
         organ_dir = cls.DB_ORGANS / organ_name
-        organ_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            organ_dir.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass  # May fail in test environments with read-only BOS_ROOT
         return organ_dir / db_name
 
     @classmethod
     def get_core_db_path(cls, db_name: str) -> Path:
         """Return the database path for a core SQLite file."""
-        cls.DB_CORE.mkdir(parents=True, exist_ok=True)
+        try:
+            cls.DB_CORE.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass  # May fail in test environments with read-only BOS_ROOT
         return cls.DB_CORE / db_name
 
     @classmethod

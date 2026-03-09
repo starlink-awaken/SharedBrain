@@ -6,8 +6,6 @@ tests/unit/test_m10b_harvest_scheduler.py
 from __future__ import annotations
 
 import json
-import sqlite3
-import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -19,7 +17,6 @@ from organs.D_Governance.organs.harvest_scheduler import (
     HarvestScheduler,
     KnowledgeFreshness,
 )
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -198,7 +195,6 @@ def _insert_entry(scheduler: HarvestScheduler, *, freshness_score: float, source
         tags=["test"],
         summary=f"Test entry score={freshness_score}",
     )
-    import json
     with scheduler._lock, scheduler._connect() as conn:
         conn.execute(
             """
@@ -272,8 +268,8 @@ def test_update_freshness_scores_returns_count(scheduler):
 
 def test_update_freshness_scores_recomputes(scheduler):
     # Insert entry with a fixed extracted_at one day ago
-    import uuid, json
-    from datetime import datetime, timezone, timedelta
+    import uuid
+    from datetime import datetime, timedelta, timezone
 
     old_ts = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
     entry_id = str(uuid.uuid4())
@@ -307,7 +303,7 @@ def test_update_freshness_scores_recomputes(scheduler):
 def test_search_finds_by_summary_keyword(scheduler):
     _insert_entry(scheduler, freshness_score=0.8)
     # Insert a specific one with a known keyword
-    import uuid, json
+    import uuid
     from datetime import datetime, timezone
 
     entry_id = str(uuid.uuid4())

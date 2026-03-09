@@ -30,11 +30,9 @@ Authority: nucleus/Z-Core/L2-Law/test-standards.md
 from __future__ import annotations
 
 import argparse
-from io import StringIO
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
-
 
 # ---------------------------------------------------------------------------
 # Fixture: fake plugin metadata dicts

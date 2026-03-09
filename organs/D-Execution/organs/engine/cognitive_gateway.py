@@ -353,19 +353,19 @@ class CognitiveGateway(BaseMembrane):
         print(f"DEBUG symbols found: {symbols}")
         if not symbols:
             return None
-            
+
         results = []
         # 扫描核心目录
         search_paths = [
             os.path.join(os.environ.get("BOS_ROOT", BOS_ROOT), "nucleus"),
             os.path.join(os.environ.get("BOS_ROOT", BOS_ROOT), "organs")
         ]
-        
+
         for symbol in symbols:
             found_snippet = self._find_symbol_in_paths(symbol, search_paths)
             if found_snippet:
                 results.append(found_snippet)
-                
+
         return "\n\n".join(results) if results else None
 
     def _find_symbol_in_paths(self, symbol: str, paths: list[str]) -> str | None:
@@ -377,7 +377,7 @@ class CognitiveGateway(BaseMembrane):
                     if file.endswith(".py"):
                         path = os.path.join(root, file)
                         try:
-                            with open(path, "r", encoding="utf-8") as f:
+                            with open(path, encoding="utf-8") as f:
                                 code = f.read()
                             if symbol in code:
                                 print(f"DEBUG symbol {symbol} found in {path}")

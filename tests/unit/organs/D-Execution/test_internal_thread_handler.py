@@ -25,8 +25,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 import sys
 import threading
 import time
-import uuid
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -339,7 +338,7 @@ class TestSwarmLifecycleManagerIntegration:
         try:
             from organs.D_Execution.organs.engine.spore_registry import SporeRegistry
         except ImportError:
-            from spore_registry import SporeRegistry  # type: ignore[no-redef]
+            pass  # type: ignore[no-redef]
         return SwarmLifecycleManager(hatcher=hatcher)
 
     def test_swarm_manager_hatch_internal_thread_spore(self):
@@ -349,7 +348,7 @@ class TestSwarmLifecycleManagerIntegration:
 
         # Build a manager but directly call _do_hatch with spore_config to bypass
         # SporeRegistry dependency on yaml file in test environment
-        manager = SwarmLifecycleManager(hatcher=hatcher)
+        manager = SwarmLifecycleManager(hatcher=hatcher, spore_registry=MagicMock())
 
         spore = _internal_spore(spore_id="internal-llm-swarm")
         handle = manager._do_hatch(spore, "internal thread task", eu_budget=50.0)
@@ -365,7 +364,7 @@ class TestSwarmLifecycleManagerIntegration:
         """list_active_threads() includes only internal-thread WorkerHandles."""
         hatcher = Hatcher()
         bus = ResultBus.get_instance()
-        manager = SwarmLifecycleManager(hatcher=hatcher)
+        manager = SwarmLifecycleManager(hatcher=hatcher, spore_registry=MagicMock())
 
         # Use a blocking executor so the thread stays alive during our check
         block = threading.Event()

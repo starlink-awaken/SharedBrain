@@ -30,6 +30,16 @@ except ImportError:
         def __init__(self, *args: Any, **kwargs: Any) -> None:
             pass
 
+try:
+    from graph_store import Entity, GraphStore
+    from impact_analyzer import ImpactAnalyzer
+    from query_engine import GraphQueryEngine
+except ImportError:
+    GraphStore = None  # type: ignore[assignment,misc]
+    Entity = None  # type: ignore[assignment,misc]
+    GraphQueryEngine = None  # type: ignore[assignment,misc]
+    ImpactAnalyzer = None  # type: ignore[assignment,misc]
+
 
 class NKSMCPBridge(BaseMembrane):
     """
@@ -48,9 +58,9 @@ class NKSMCPBridge(BaseMembrane):
 
     def __init__(
         self,
-        graph_store: GraphStore | None = None,
-        query_engine: GraphQueryEngine | None = None,
-        impact_analyzer: ImpactAnalyzer | None = None,
+        graph_store: "GraphStore | None" = None,
+        query_engine: "GraphQueryEngine | None" = None,
+        impact_analyzer: "ImpactAnalyzer | None" = None,
     ):
         """
         Initialize NKSMCPBridge.
@@ -228,7 +238,7 @@ class NKSMCPBridge(BaseMembrane):
                 "message": f"Tool execution failed: {str(e)}",
             }
 
-    def _entity_to_dict(self, entity: Entity) -> dict[str, Any]:
+    def _entity_to_dict(self, entity: "Entity") -> dict[str, Any]:
         """Convert Entity to dictionary."""
         return {
             "entity_id": entity.entity_id,

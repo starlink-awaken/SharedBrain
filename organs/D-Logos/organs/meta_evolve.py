@@ -704,16 +704,16 @@ class MetaEvolveEngine(BaseMembrane):
 
     def breakdown_vision_to_symphony(self, vision_intent: str, domain: str = "general") -> list[dict]:
         """将顶层愿景拆解为 Symphony Protocol 任务流 (Anchoring, Scaffolding, Implementation, Polishing)。
-        
+
         Args:
             vision_intent: 愿景描述
             domain: 业务领域
-            
+
         Returns:
             子任务字典列表
         """
         _log.info(f"🧬 [MetaEvolve] 正在执行分形拆解: {vision_intent[:50]}...")
-        
+
         # 核心 Symphony 模板
         tasks = [
             {
@@ -745,7 +745,7 @@ class MetaEvolveEngine(BaseMembrane):
                 "deps": [2]
             }
         ]
-        
+
         return tasks
 
     def auto_update(

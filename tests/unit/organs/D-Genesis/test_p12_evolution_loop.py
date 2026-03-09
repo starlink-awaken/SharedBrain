@@ -32,7 +32,7 @@ import os
 import sys
 import unittest
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 # ── B-OS path injection ────────────────────────────────────────────────────────
 BOS_ROOT = Path(__file__).parent.parent.parent.parent.parent.resolve()

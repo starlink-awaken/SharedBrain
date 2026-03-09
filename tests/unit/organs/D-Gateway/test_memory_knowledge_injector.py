@@ -10,12 +10,8 @@ from __future__ import annotations
 
 import json
 import sys
-import tempfile
-from dataclasses import asdict
 from pathlib import Path
 from unittest.mock import MagicMock, patch
-
-import pytest
 
 # ---------------------------------------------------------------------------
 # Path bootstrap — ensure project root is importable

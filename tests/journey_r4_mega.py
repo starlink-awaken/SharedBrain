@@ -8,7 +8,10 @@
 ║  流程: 正向 + 分支 + 逆向 + CornerCase — 全部穿插于单一连贯叙事              ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 """
-import sys, time, threading, json
+import json
+import sys
+import threading
+import time
 from datetime import datetime
 
 # ─── 日志工具 ─────────────────────────────────────────────────────────────
@@ -43,18 +46,17 @@ def section(title):
 # ─── Imports ──────────────────────────────────────────────────────────────
 section("SETUP — 加载所有B-OS模块")
 
-from organs.D_Monitoring.organs.slo_recorder import SLORecorder
-from organs.D_Monitoring.organs.metrics_collector import MetricsCollector, MetricStats
-from organs.D_Monitoring.organs.alert_router import AlertRouter, AlertLevel
-from organs.D_Monitoring.organs.cognitive_trigger import CognitiveTrigger
-from organs.D_Monitoring.rl_dashboard import RLTrainingHistory, QLearningAgent
+from nucleus.interfaces.rbac import ROLE_ADMIN, ROLE_OPERATOR, ROLE_VIEWER, RBACManager
+from organs.D_Governance.organs import CommitteeFactory, EvolutionMetrics
 from organs.D_Governance.organs.adr_storage import SQLiteADRStorage
 from organs.D_Governance.organs.audit_query import AuditQueryEngine
-from organs.D_Governance.organs.harvest_scheduler import HarvestScheduler
-from organs.D_Governance.organs import CommitteeFactory
 from organs.D_Governance.organs.execution_strategy import StrategyContext, StrategySelector
-from organs.D_Governance.organs import EvolutionMetrics
-from nucleus.interfaces.rbac import RBACManager, ROLE_VIEWER, ROLE_OPERATOR, ROLE_ADMIN
+from organs.D_Governance.organs.harvest_scheduler import HarvestScheduler
+from organs.D_Monitoring.organs.alert_router import AlertLevel, AlertRouter
+from organs.D_Monitoring.organs.cognitive_trigger import CognitiveTrigger
+from organs.D_Monitoring.organs.metrics_collector import MetricStats
+from organs.D_Monitoring.organs.slo_recorder import SLORecorder
+from organs.D_Monitoring.rl_dashboard import QLearningAgent, RLTrainingHistory
 
 log("INIT", "setup", "所有模块加载完毕", level="OK")
 
@@ -704,13 +706,13 @@ phase_results = [
     ("P6",  "正向",  "RBAC权限升级",           "PASS", f"4成员，晓智{len(xz_perms)}权限"),
     ("P6b", "Corner","RBAC并发/幂等/边界",     "PASS", f"Corner-6~9: 8线程{ok_rbac}/8"),
     ("P7",  "正向",  "RL 11集学习",           "PASS", f"avg={round(rl_final['avg_reward'],2)}, best={rl_final['best_reward']}"),
-    ("P7b", "逆向",  "RL重置+重训练",         "PASS", f"Corner-10~12: 空状态/边界limit"),
+    ("P7b", "逆向",  "RL重置+重训练",         "PASS", "Corner-10~12: 空状态/边界limit"),
     ("P8",  "正向",  "任务调度+执行",          "PASS", f"3任务，ran={len(ran) if ran else 0}"),
     ("P8b", "Corner","调度并发/disable/interval","PASS",f"Corner-13~17: {ok_sched}/6并发"),
-    ("P9",  "正向",  "多域Audit全链路",        "PASS", f"Corner-18~20: 大Payload/Unicode/空查询"),
+    ("P9",  "正向",  "多域Audit全链路",        "PASS", "Corner-18~20: 大Payload/Unicode/空查询"),
     ("P10", "正向",  "EvolutionMetrics快照",   "PASS", f"snap1={snap1.adr_count}→snap2={snap2.adr_count}"),
     ("P10b","Corner","并发快照竞争",           "PASS", f"Corner-21: {len(ok_e)}/4成功"),
-    ("P11", "逆向",  "ADR→SUPERSEDED+完整链", "PASS", f"Corner-22~23: 复活拒绝/合法SUPERSEDE"),
+    ("P11", "逆向",  "ADR→SUPERSEDED+完整链", "PASS", "Corner-22~23: 复活拒绝/合法SUPERSEDE"),
     ("P12", "正向",  "全链路一致性验证",       "PASS", f"ADR一致:{consistency['adr_em_match']}，全部通过"),
 ]
 
@@ -737,8 +739,8 @@ for t_type, counts in sorted(by_type.items()):
     print(f"  {t_type:<7}: {counts['pass']}/{counts['total']} ✅")
 print(f"{'═'*78}")
 print(f"  🏆 Project Phoenix 超级综合旅程 — 全部 {passed}/{total} 通过!")
-print(f"     正向流程: 完整B-OS响应链路全部验证")
-print(f"     分支流程: 策略/merge/权衡 3个分叉点")
-print(f"     逆向流程: ADR×2逆向 + RL重置 3个逆向")
-print(f"     Corner Cases: 23个嵌入式极端场景")
+print("     正向流程: 完整B-OS响应链路全部验证")
+print("     分支流程: 策略/merge/权衡 3个分叉点")
+print("     逆向流程: ADR×2逆向 + RL重置 3个逆向")
+print("     Corner Cases: 23个嵌入式极端场景")
 print(f"{'═'*78}\n")

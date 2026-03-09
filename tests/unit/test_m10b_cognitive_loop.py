@@ -19,7 +19,6 @@ Keywords: [cognitive-loop, unit-test, governance, observe, think, act, learn]
 # =============================================================================
 
 import threading
-import time
 
 import pytest
 
@@ -28,7 +27,6 @@ from organs.D_Governance.organs.cognitive_loop import (
     CognitiveLoopPhase,
     LoopIteration,
 )
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -79,7 +77,7 @@ class TestCognitiveLoopPhaseEnum:
 class TestCognitiveLoopInit:
     def test_init_creates_db_file(self, tmp_path) -> None:  # type: ignore[type-arg]
         db = str(tmp_path / "init_test.db")
-        loop = CognitiveLoop(db_path=db)
+        CognitiveLoop(db_path=db)
         import os
         assert os.path.exists(db)
 

@@ -1606,7 +1606,7 @@ def main():
     register_harness_parser(subparsers)
 
     # init — PRD-003 interactive B-OS onboarding wizard (≤60s to first wow)
-    init_parser = subparsers.add_parser(
+    subparsers.add_parser(
         "init", help="Interactive B-OS onboarding wizard"
     )  # noqa: F841
 

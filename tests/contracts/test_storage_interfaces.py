@@ -19,7 +19,6 @@ Layer: L3
 import unittest
 
 from nucleus.Z_Microkernel.infrastructure.storage.storage_exceptions import StorageException
-
 from nucleus.Z_Microkernel.organs.microkernel.storage import (
     IBlobProvider,
     IKVProvider,

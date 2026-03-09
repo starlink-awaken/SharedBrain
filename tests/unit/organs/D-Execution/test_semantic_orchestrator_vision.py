@@ -72,6 +72,11 @@ class TestSemanticOrchestratorVision(unittest.TestCase):
         if hasattr(self.orchestrator, 'digestor') and hasattr(self.orchestrator.digestor, 'lock'):
             self.orchestrator.digestor.lock = None
 
+        # Disable MetaEvolveEngine so vision decomposition uses the deterministic Symphony fallback.
+        self._meta_engine_patcher = unittest.mock.patch("intent_digestor._MetaEngineClass", None)
+        self._meta_engine_patcher.start()
+        self.addCleanup(self._meta_engine_patcher.stop)
+
         # mock CapabilityMatcher to return a dummy worker
         class MockWorker:
             def __init__(self, wid, caps):

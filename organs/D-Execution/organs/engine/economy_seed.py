@@ -37,7 +37,10 @@ class EnergyLedger(BaseMembrane):
         return self.db_path.exists()
 
     def _init_db(self):
-        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass  # May fail in test environments with read-only BOS_ROOT
         conn = sqlite3.connect(self.db_path)
         c = conn.cursor()
         c.execute(

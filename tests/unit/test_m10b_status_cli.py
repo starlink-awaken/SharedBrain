@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -37,7 +38,6 @@ from bin.bos_cli.status import (
     handle_bos_status,
     register_status_parser,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helper

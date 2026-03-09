@@ -7,12 +7,10 @@ from __future__ import annotations
 
 import time
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
 import pytest
 
 from nucleus.Z_Microkernel.organs.event_store import BusEvent, EventStore
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -144,7 +142,7 @@ def test_list_unprocessed_returns_all_by_default(store):
 
 def test_list_unprocessed_filters_by_topic(store):
     e1 = store.publish("alpha", {}, publisher="src")
-    e2 = store.publish("beta", {}, publisher="src")
+    store.publish("beta", {}, publisher="src")
     unprocessed = store.list_unprocessed(topic="alpha")
     assert len(unprocessed) == 1
     assert unprocessed[0].id == e1.id

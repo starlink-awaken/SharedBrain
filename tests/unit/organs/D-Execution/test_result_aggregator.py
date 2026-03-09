@@ -24,8 +24,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 import sys
 import time
 from dataclasses import dataclass
-from typing import Any
-from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -350,21 +348,21 @@ class TestToMarkdown:
     agg = ResultAggregator()
 
     def _report(self, **kw) -> AggregatedReport:
-        defaults = dict(
-            task_id="test-task",
-            total_workers=3,
-            successful=2,
-            failed=1,
-            success_rate=2 / 3,
-            avg_quality=0.75,
-            combined_output="some output",
-            markdown_report="",
-            key_findings=["Finding A", "Finding B"],
-            errors=["worker failed: timeout"],
-            eu_consumed=6.0,
-            duration_s=4.5,
-            created_at=time.time(),
-        )
+        defaults = {
+            "task_id": "test-task",
+            "total_workers": 3,
+            "successful": 2,
+            "failed": 1,
+            "success_rate": 2 / 3,
+            "avg_quality": 0.75,
+            "combined_output": "some output",
+            "markdown_report": "",
+            "key_findings": ["Finding A", "Finding B"],
+            "errors": ["worker failed: timeout"],
+            "eu_consumed": 6.0,
+            "duration_s": 4.5,
+            "created_at": time.time(),
+        }
         defaults.update(kw)
         return AggregatedReport(**defaults)
 
@@ -432,21 +430,21 @@ class TestToRichPanel:
     agg = ResultAggregator()
 
     def _report(self, **kw) -> AggregatedReport:
-        defaults = dict(
-            task_id="panel-task",
-            total_workers=4,
-            successful=3,
-            failed=1,
-            success_rate=0.75,
-            avg_quality=0.8,
-            combined_output="output",
-            markdown_report="",
-            key_findings=["Fast result", "Clean output"],
-            errors=["one error"],
-            eu_consumed=8.0,
-            duration_s=5.0,
-            created_at=time.time(),
-        )
+        defaults = {
+            "task_id": "panel-task",
+            "total_workers": 4,
+            "successful": 3,
+            "failed": 1,
+            "success_rate": 0.75,
+            "avg_quality": 0.8,
+            "combined_output": "output",
+            "markdown_report": "",
+            "key_findings": ["Fast result", "Clean output"],
+            "errors": ["one error"],
+            "eu_consumed": 8.0,
+            "duration_s": 5.0,
+            "created_at": time.time(),
+        }
         defaults.update(kw)
         return AggregatedReport(**defaults)
 

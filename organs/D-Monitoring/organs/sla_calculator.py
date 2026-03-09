@@ -22,8 +22,8 @@ from __future__ import annotations
 import sqlite3
 import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 # ---------------------------------------------------------------------------
 # DDL

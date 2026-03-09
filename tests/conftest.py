@@ -9,9 +9,7 @@ Summary: 'Global pytest configuration and fixtures for test isolation, singleton
 ---
 """
 
-import importlib
 import os
-import shutil
 import sys
 from pathlib import Path
 
@@ -110,7 +108,7 @@ def _restore_singletons(monkeypatch):
                     or name.startswith("bin")
                 ):
                     if hasattr(mod, "Tracer"):
-                        setattr(mod, "Tracer", new_tracer)
+                        mod.Tracer = new_tracer
 
     # 2. SynapseRegistry 重置
     reg_mod = sys.modules.get("nucleus.Z_Microkernel.mesh.synapse.registry")

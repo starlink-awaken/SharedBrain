@@ -12,13 +12,11 @@ Tests cover:
 from __future__ import annotations
 
 import time
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
 
 from organs.D_Monitoring.organs.alert_router import Alert, AlertLevel
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -69,7 +67,7 @@ class TestHandleAlerts:
     def test_critical_alert_triggers_iteration(self, trigger, mock_loop, tmp_path):
         """CRITICAL alert should invoke CognitiveLoop.run_iteration."""
         alert = _make_alert(AlertLevel.CRITICAL)
-        db = str(tmp_path / "cog.db")
+        str(tmp_path / "cog.db")
 
         with patch(
             "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger"
@@ -250,7 +248,7 @@ class TestAttachTo:
             trigger.attach_to(router)  # second attach must be a no-op
 
             # Manually call handle_alerts to verify loop not called twice for 1 alert
-            ids = trigger.handle_alerts([alert])
+            trigger.handle_alerts([alert])
 
         assert mock_loop.run_iteration.call_count == 1
 

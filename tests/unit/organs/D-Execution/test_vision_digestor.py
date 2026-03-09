@@ -21,6 +21,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 # --- 🚀 B-OS 环境神经接驳 ---
@@ -69,6 +70,10 @@ class TestVisionDigestor(unittest.TestCase):
         # Disable MetabolicLock for unit tests — lock validation requires live economy/energy
         # context that's not available in isolated unit tests.
         self.digestor.lock = None
+        # Disable MetaEvolveEngine so vision decomposition uses the deterministic Symphony fallback.
+        self._meta_engine_patcher = unittest.mock.patch("intent_digestor._MetaEngineClass", None)
+        self._meta_engine_patcher.start()
+        self.addCleanup(self._meta_engine_patcher.stop)
 
     def tearDown(self):
         self.test_dir.cleanup()

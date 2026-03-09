@@ -29,7 +29,6 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-
 # ---------------------------------------------------------------------------
 # TrainingStep dataclass
 # ---------------------------------------------------------------------------
@@ -218,7 +217,7 @@ class QLearningAgent:
         self._history: RLTrainingHistory | None = None
 
     @classmethod
-    def with_history_tracking(cls, history: RLTrainingHistory, **kwargs: float) -> "QLearningAgent":
+    def with_history_tracking(cls, history: RLTrainingHistory, **kwargs: float) -> QLearningAgent:
         """Create an agent that automatically records each update to *history*."""
         agent = cls(**kwargs)
         agent._history = history

@@ -28,12 +28,8 @@ Authority: nucleus/Z-Core/L2-Law/test-standards.md
 # =============================================================================
 from __future__ import annotations
 
-import sys
 import urllib.error
 from unittest.mock import MagicMock, patch
-
-import pytest
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -42,7 +38,6 @@ import pytest
 
 def _import_api_client():
     """Import api_client fresh (avoids cached module state issues)."""
-    import importlib
 
     import bin.bos_cli.api_client as m
 

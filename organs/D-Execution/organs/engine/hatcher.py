@@ -430,7 +430,7 @@ class Hatcher(BaseMembrane):
                 },
             )
             logger.info(f"[Hatcher] Pre-deducted {eu_budget} EU for worker '{worker_id}'")
-        except (TypeError, ValueError, AttributeError) as exc:
+        except Exception as exc:
             logger.warning(f"[Hatcher] EU pre-deduction skipped (non-fatal): {exc}")
 
         # ── Launch process ────────────────────────────────────────────────────

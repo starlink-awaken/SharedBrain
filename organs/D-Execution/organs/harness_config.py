@@ -1,12 +1,43 @@
-from nucleus.Z_Microkernel.infrastructure.config.harness_config import (
-    ArenaConfig,
-    HarnessConfig,
-    HarnessVersionConfig,
-    ObservabilityConfig,
-    OutputReshaperConfig,
-    RetentionConfig,
-    SnapshotManagerConfig,
-    StorageConfig,
-    get_config,
-    reload_config,
-)
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Layer: L3
+Authority: organs/D-Execution/AGENTS.md
+---
+"""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+
+class HarnessConfig:
+    """Harness controller configuration — loaded from YAML or constructed with defaults."""
+
+    def __init__(self, data: dict[str, Any] | None = None) -> None:
+        self._data: dict[str, Any] = data or {}
+
+    @classmethod
+    def load(cls, config_path: str | Path) -> HarnessConfig:
+        """Load config from a YAML file; fall back to defaults on any error."""
+        try:
+            path = Path(config_path)
+            with path.open("r", encoding="utf-8") as fh:
+                data = yaml.safe_load(fh) or {}
+            return cls(data)
+        except Exception:
+            return cls()
+
+    def get(self, key: str, default: Any = None) -> Any:
+        """Dot-notation get: 'a.b.c' → data['a']['b']['c']."""
+        parts = key.split(".")
+        node: Any = self._data
+        for part in parts:
+            if not isinstance(node, dict):
+                return default
+            node = node.get(part, default)
+        return node if node is not None else default

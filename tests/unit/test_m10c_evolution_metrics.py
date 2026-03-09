@@ -8,7 +8,6 @@ Feature: M10C-3 EvolutionMetrics
 from __future__ import annotations
 
 import sys
-import tempfile
 from pathlib import Path
 
 import pytest
@@ -19,7 +18,6 @@ if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
 from organs.D_Governance.organs.evolution_metrics import EvolutionMetrics, EvolutionSnapshot
-
 
 # ---------------------------------------------------------------------------
 # EvolutionSnapshot dataclass
@@ -160,8 +158,8 @@ class TestGetSnapshots:
         assert len(result) == 3
 
     def test_get_snapshots_newest_first(self, em):
-        s1 = em.take_snapshot()
-        s2 = em.take_snapshot()
+        em.take_snapshot()
+        em.take_snapshot()
         result = em.get_snapshots(limit=2)
         # Newest should be first
         assert result[0].snapshot_at >= result[1].snapshot_at

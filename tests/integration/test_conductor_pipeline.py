@@ -9,18 +9,32 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
-from organs.D_Governance.organs.committee import CommitteeFactory, DecisionAuthority
-from organs.D_Governance.organs.cycle_runner import CycleRunner
-from organs.D_Governance.organs.execution_strategy import StrategyContext, StrategyMode, StrategySelector, WaterfallStrategy
-from organs.D_Governance.organs.phase_manager import GateCriteria, PhasePlan, WorkstreamSpec, WorkstreamStatus
-from organs.D_Governance.organs.thinking_paths import ThinkingPathLibrary
 from organs.D_Governance.organs.collab_protocol import (
     PhaseGateReview as GateReviewProtocol,
+)
+from organs.D_Governance.organs.collab_protocol import (
     PhaseHandoffProtocol,
     PrincipleExtractionProtocol,
-    PhaseRetrospective as RetrospectiveProtocol,
     WorkstreamHandshakeProtocol,
 )
+from organs.D_Governance.organs.collab_protocol import (
+    PhaseRetrospective as RetrospectiveProtocol,
+)
+from organs.D_Governance.organs.committee import CommitteeFactory, DecisionAuthority
+from organs.D_Governance.organs.cycle_runner import CycleRunner
+from organs.D_Governance.organs.execution_strategy import (
+    StrategyContext,
+    StrategyMode,
+    StrategySelector,
+    WaterfallStrategy,
+)
+from organs.D_Governance.organs.phase_manager import (
+    GateCriteria,
+    PhasePlan,
+    WorkstreamSpec,
+    WorkstreamStatus,
+)
+from organs.D_Governance.organs.thinking_paths import ThinkingPathLibrary
 
 HAS_CONDUCTOR = True
 HAS_WATERFALL = True

@@ -92,6 +92,9 @@ class IntentDigestor(BaseMembrane):
 
     def _init_metabolic_ledger(self):
         """初始化代谢账本 (实事求是：状态必须落盘)。"""
+        db_dir = os.path.dirname(self.db_path)
+        if db_dir:
+            os.makedirs(db_dir, exist_ok=True)
         conn = sqlite3.connect(self.db_path)
         try:
             conn.execute(
@@ -299,13 +302,13 @@ class IntentDigestor(BaseMembrane):
     def _vision_decomposition(self, root: VisionParticle) -> list[IntentParticle]:
         """将顶层 VisionParticle 通过 D-Logos 的 MetaEvolveEngine 拆解为 Symphony 任务流。"""
         if not _MetaEngineClass:
-            _log.info("⚠️ [Digestor] MetaEvolveEngine 不可用，使用默认静态分解")
-            return self._static_decomposition(root)
-            
+            _log.info("⚠️ [Digestor] MetaEvolveEngine 不可用，使用 Symphony 静态分解")
+            return self._vision_symphony_decomposition(root)
+
         try:
             engine = _MetaEngineClass()
             plan = engine.breakdown_vision_to_symphony(root.intent, domain=root.vision_domain)
-            
+
             particles = []
             # 1. 映射为对象
             for item in plan:
@@ -318,17 +321,60 @@ class IntentDigestor(BaseMembrane):
                     symphony_phase=item["phase"]
                 )
                 particles.append(p)
-                
+
             # 2. 建立依赖关系
             for i, item in enumerate(plan):
                 for dep_idx in item.get("deps", []):
                     if dep_idx < len(particles):
                         particles[i].dependencies.append(particles[dep_idx].id)
-                        
+
             return particles
         except Exception as e:
             _log.error(f"❌ [Digestor] Vision 拆解失败: {e}")
-            return self._static_decomposition(root)
+            return self._vision_symphony_decomposition(root)
+
+    def _vision_symphony_decomposition(self, root: VisionParticle) -> list[IntentParticle]:
+        """Symphony 四阶段静态分解 (VisionParticle 专用回退模式)。
+
+        产出标准的 Anchoring → Scaffolding → Implementation → Polishing 任务流，
+        保证 CapabilityMatcher 能正确匹配角色。
+        """
+        anchoring = IntentParticle(
+            parent_id=root.id,
+            root_id=root.root_id,
+            intent=f"[Anchoring] {root.intent}",
+            required_capabilities=["vision_analysis", "context.anchoring"],
+            symphony_phase=1,
+            estimated_eu=root.estimated_eu * 0.15,
+        )
+        scaffolding = IntentParticle(
+            parent_id=root.id,
+            root_id=root.root_id,
+            intent=f"[Scaffolding] {root.intent}",
+            required_capabilities=["architect", "system_design"],
+            symphony_phase=2,
+            dependencies=[anchoring.id],
+            estimated_eu=root.estimated_eu * 0.25,
+        )
+        implementation = IntentParticle(
+            parent_id=root.id,
+            root_id=root.root_id,
+            intent=f"[Implementation] {root.intent}",
+            required_capabilities=["coding", "python"],
+            symphony_phase=3,
+            dependencies=[scaffolding.id],
+            estimated_eu=root.estimated_eu * 0.45,
+        )
+        polishing = IntentParticle(
+            parent_id=root.id,
+            root_id=root.root_id,
+            intent=f"[Polishing] {root.intent}",
+            required_capabilities=["documentation", "code.refinement"],
+            symphony_phase=4,
+            dependencies=[implementation.id],
+            estimated_eu=root.estimated_eu * 0.15,
+        )
+        return [anchoring, scaffolding, implementation, polishing]
 
     def _static_decomposition(self, root: IntentParticle) -> list[IntentParticle]:
         """静态拆解逻辑 (回退模式)。

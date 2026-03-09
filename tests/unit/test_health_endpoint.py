@@ -5,10 +5,8 @@ Phase 1 Workstream B — B4
 """
 from __future__ import annotations
 
-import pytest
-from fastapi.testclient import TestClient
-
 from bos_daemon.api import app
+from fastapi.testclient import TestClient
 
 client = TestClient(app)
 

@@ -31,10 +31,23 @@ sys.path.insert(0, str(BOS_ROOT / "organs/D-Immunity/organs"))
 from immunity_guard import ImmunityGuard
 
 
+def _git_available() -> bool:
+    """Return True only if `git rev-parse HEAD` succeeds in the current directory."""
+    try:
+        subprocess.check_output(["git", "rev-parse", "HEAD"], stderr=subprocess.DEVNULL)
+        return True
+    except Exception:
+        return False
+
+
+_GIT_SKIP = unittest.skipUnless(_git_available(), "git not available in subprocess environment")
+
+
 class TestTimeTravel(unittest.TestCase):
     def setUp(self):
         self.guard = ImmunityGuard()
 
+    @_GIT_SKIP
     def test_time_travel_valid_commit(self):
         """测试使用有效的 commit hash 执行时间旅行"""
         # 暂时修改环境变量以绕过审计获取 HEAD

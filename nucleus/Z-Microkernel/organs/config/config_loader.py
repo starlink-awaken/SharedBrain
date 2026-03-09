@@ -487,7 +487,7 @@ class Config:
     metadata: dict = field(default_factory=dict)
 
     @classmethod
-    def from_file(cls, path: Path) -> "Config":
+    def from_file(cls, path: Path) -> Config:
         """Load config from a YAML file."""
         content = path.read_text(encoding="utf-8")
         checksum = hashlib.sha256(content.encode("utf-8")).hexdigest()

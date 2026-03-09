@@ -5,7 +5,10 @@ import threading
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
-from organs.D_Memory.organs.role_profile import RoleProfile, RoleType
+try:
+    from role_profile import RoleProfile, RoleType
+except ImportError:
+    from organs.D_Memory.organs.role_profile import RoleProfile, RoleType
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -390,12 +393,12 @@ class RoleStorage:
         """基于名称模糊搜索角色"""
         query = "SELECT * FROM role_profiles WHERE name LIKE ? AND status != 'deleted' ORDER BY last_active DESC LIMIT ?"
         params = [f"%{name_query}%", limit]
-        
+
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute(query, params)
             rows = cursor.fetchall()
-            
+
             results = []
             for row in rows:
                 try:

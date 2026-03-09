@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -38,7 +39,6 @@ from bin.bos_cli.conductor_cmd import (
     handle_conductor,
     register_conductor_parser,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helper: build args namespace

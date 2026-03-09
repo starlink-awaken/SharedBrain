@@ -22,10 +22,8 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # =============================================================================
 
 import json
-import subprocess
 import sys
 import threading
-from collections.abc import Callable
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -49,7 +47,7 @@ try:
         HatchTimeoutError,
     )
 except ImportError:
-    from hatcher import Hatcher, HatchError, HatchTimeoutError  # type: ignore[no-redef]
+    from hatcher import Hatcher  # type: ignore[no-redef]
 
 try:
     from organs.D_Execution.organs.swarm_lifecycle_manager import (
@@ -459,7 +457,7 @@ class TestPossessionManagerSoulCallbacks:
         )
 
         # Snapshot the current callback count to clean up after the test
-        before = len(_soul_context_callbacks)
+        len(_soul_context_callbacks)
         _reg(received.append)
 
         pm = self._fresh_possession_manager()

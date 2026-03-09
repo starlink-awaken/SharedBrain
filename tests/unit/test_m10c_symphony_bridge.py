@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
@@ -24,10 +24,9 @@ if str(_ROOT) not in sys.path:
 # ---------------------------------------------------------------------------
 
 from organs.D_Execution.organs.symphony.thinking_bridge import (
-    SymphonyThinkingBridge,
     _STAGE_PROBLEM_MAP,
+    SymphonyThinkingBridge,
 )
-
 
 # ---------------------------------------------------------------------------
 # _STAGE_PROBLEM_MAP coverage

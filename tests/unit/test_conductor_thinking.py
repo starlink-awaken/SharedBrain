@@ -15,11 +15,15 @@ import pytest
 
 from organs.D_Governance.organs.collab_protocol import (
     ChecklistItem,
-    PhaseGateReview as GateReviewProtocol,
     PhaseHandoffProtocol,
     PrincipleExtractionProtocol,
-    PhaseRetrospective as RetrospectiveProtocol,
     WorkstreamHandshakeProtocol,
+)
+from organs.D_Governance.organs.collab_protocol import (
+    PhaseGateReview as GateReviewProtocol,
+)
+from organs.D_Governance.organs.collab_protocol import (
+    PhaseRetrospective as RetrospectiveProtocol,
 )
 from organs.D_Governance.organs.thinking_paths import (
     ReasoningMode,

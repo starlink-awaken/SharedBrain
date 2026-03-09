@@ -22,8 +22,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # =============================================================================
 
 import sys
-import time
-from unittest.mock import MagicMock, call, patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -226,7 +225,7 @@ class TestHatch:
         expected_handle = _make_handle(eu_budget=999.0)
         mgr._hatcher.hatch.return_value = expected_handle
 
-        handle = mgr.hatch("test-spore", "task", eu_budget=0.0)
+        mgr.hatch("test-spore", "task", eu_budget=0.0)
         call_args = mgr._hatcher.hatch.call_args
         eu_passed = call_args[0][2]  # third positional: eu_budget
         assert eu_passed == 999.0

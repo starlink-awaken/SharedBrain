@@ -168,7 +168,7 @@ class TestFromExceptionFactory:
     def test_from_exception_component_is_set(self):
         """from_exception passes component through."""
         bos = BOSError.from_exception(
-            IOError("disk full"), component="storage-backend"
+            OSError("disk full"), component="storage-backend"
         )
         assert bos.component == "storage-backend"
 

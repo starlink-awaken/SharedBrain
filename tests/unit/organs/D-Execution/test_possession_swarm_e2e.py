@@ -23,7 +23,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # 功能 ⊢ {SoulContextPropagation, SwarmDispatch, ResultCollection, FullPipeline}
 # =============================================================================
 
-import subprocess
 import sys
 import threading
 import time
@@ -45,7 +44,6 @@ sys.path.insert(0, "organs/D-Execution/organs/engine")
 # ---------------------------------------------------------------------------
 import organs.D_Gateway.organs.possession_manager as _pm_mod
 from nucleus.interfaces.possession import (
-    PossessionSession,
     PossessionState,
 )
 from nucleus.interfaces.swarm import (
@@ -75,7 +73,6 @@ try:
 except ImportError:
     from swarm_lifecycle_manager import (  # type: ignore[no-redef]
         SwarmLifecycleManager,
-        WorkerNotFoundError,
     )
 
 try:
@@ -84,7 +81,7 @@ try:
         HatchError,
     )
 except ImportError:
-    from hatcher import Hatcher, HatchError  # type: ignore[no-redef]
+    from hatcher import Hatcher  # type: ignore[no-redef]
 
 try:
     from organs.D_Execution.organs.engine.result_bus import ResultBus
@@ -794,7 +791,7 @@ class TestFullPipelineIntegration:
             return proc_after
 
         with patch("subprocess.Popen", side_effect=_capture_after):
-            handle_after = manager.spawn("*", 1.0, "task after eviction")
+            manager.spawn("*", 1.0, "task after eviction")
 
         # No BOS_SOUL_* variables should be present post-eviction
         soul_vars = [k for k in captured_env_after if k.startswith("BOS_SOUL_")]
