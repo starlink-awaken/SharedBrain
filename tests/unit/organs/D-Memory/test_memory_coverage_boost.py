@@ -521,3 +521,65 @@ class TestHarvestDataClasses(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+# =============================================================================
+# MemoryHarvestScheduler tests
+# =============================================================================
+class TestMemoryHarvestScheduler(unittest.TestCase):
+    def setUp(self):
+        try:
+            from organs.D_Memory.organs.harvest_scheduler import MemoryHarvestScheduler
+            self.MemoryHarvestScheduler = MemoryHarvestScheduler
+        except ImportError as e:
+            self.skipTest(f"MemoryHarvestScheduler unavailable: {e}")
+
+    def test_instantiate(self):
+        s = self.MemoryHarvestScheduler()
+        self.assertIsNotNone(s)
+
+    def test_initial_status(self):
+        s = self.MemoryHarvestScheduler()
+        status = s.get_status()
+        self.assertIsNotNone(status)
+
+    def test_start_stop(self):
+        s = self.MemoryHarvestScheduler(interval_seconds=3600)
+        s.start()
+        status = s.get_status()
+        self.assertTrue(status.running)
+        stopped = s.stop(timeout=2.0)
+        self.assertTrue(stopped)
+
+    def test_trigger_harvest_immediate(self):
+        s = self.MemoryHarvestScheduler()
+        result = s.trigger_harvest()
+        self.assertIsNotNone(result)
+
+    def test_register_callback(self):
+        s = self.MemoryHarvestScheduler()
+        called = []
+
+        def my_cb():
+            called.append(True)
+            from organs.D_Memory.organs.harvest_scheduler import HarvestResult
+            return HarvestResult(success=True, consolidated_count=1, source="test")
+
+        s.register_harvest_callback(my_cb)
+        s.trigger_harvest()
+        self.assertTrue(len(called) >= 1)
+
+    def test_schedule_harvest_changes_interval(self):
+        s = self.MemoryHarvestScheduler(interval_seconds=60)
+        s.schedule_harvest(120)
+        status = s.get_status()
+        self.assertEqual(status.interval_seconds, 120)
+
+    def test_validate_internal_state(self):
+        s = self.MemoryHarvestScheduler()
+        self.assertTrue(s.validate_internal_state())
+
+    def test_basemembrane_inherited(self):
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+        s = self.MemoryHarvestScheduler()
+        self.assertIsInstance(s, BaseMembrane)
