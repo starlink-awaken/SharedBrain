@@ -78,6 +78,10 @@ def inject_base_membrane_stub() -> None:
         def get_tmp_path(cls, tmp_name: str = "") -> Path:
             return cls._root / "tmp" / tmp_name
 
+        @classmethod
+        def reset(cls) -> None:
+            """No-op reset for test stub compatibility with global conftest."""
+
     class _IOrgan:
         pass
 

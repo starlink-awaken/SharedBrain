@@ -3,7 +3,7 @@
 Tests that:
 - AGENTS.md is trimmed to a lean navigation page (≤150 lines)
 - bin/metadata_audit.py exists and runs correctly
-- docs/exec-plans/tech-debt-tracker.md marks TD-001, TD-005, TD-007 as RESOLVED
+- docs/25-implementation/milestones/tech-debt-tracker.md marks TD-001, TD-005, TD-007 as RESOLVED
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).parent.parent.parent
 AGENTS_MD = REPO_ROOT / "AGENTS.md"
 AUDIT_SCRIPT = REPO_ROOT / "bin" / "metadata_audit.py"
-TRACKER = REPO_ROOT / "docs" / "exec-plans" / "tech-debt-tracker.md"
+TRACKER = REPO_ROOT / "docs" / "25-implementation" / "milestones" / "tech-debt-tracker.md"
 
 
 # ---------------------------------------------------------------------------

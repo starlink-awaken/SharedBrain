@@ -81,6 +81,10 @@ class _ProjectPaths:
     def get_tmp_path(cls, tmp_name: str = "") -> Path:
         return cls._root / "tmp" / tmp_name
 
+    @classmethod
+    def reset(cls) -> None:
+        """No-op reset for test stub compatibility with global conftest."""
+
 
 # ---------------------------------------------------------------------------
 # IOrgan stub (needed by nucleus.interfaces)

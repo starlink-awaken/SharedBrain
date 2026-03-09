@@ -45,6 +45,13 @@ try:
     from bos_daemon.main import metrics as _metrics  # type: ignore[import]
 except ImportError:  # pragma: no cover
 
+    class _CounterFallback(dict):  # type: ignore[no-redef]
+        """Simple defaultdict-like counter for offline metrics fallback."""
+
+        def __missing__(self, key: str) -> int:
+            self[key] = 0
+            return 0
+
     class _MetricsFallback:  # type: ignore[no-redef]
         def __init__(self) -> None:
             self._c: _CounterFallback = _CounterFallback()
