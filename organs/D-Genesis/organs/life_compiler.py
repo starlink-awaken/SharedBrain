@@ -2,6 +2,11 @@ import logging
 import shutil
 from pathlib import Path
 
+try:
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+except ImportError:
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -35,8 +40,10 @@ Constraint: "[!!] PRIMORDIAL_GENESIS"
 
 _log = logging.getLogger(__name__)
 
-class LifeCompiler:
+class LifeCompiler(BaseMembrane if BaseMembrane is not object else object):
     def __init__(self, workspace_root, agent_id="@Sage"):
+        if BaseMembrane is not object:
+            super().__init__(metadata_path="organs/D-Genesis/organs/life_compiler.py")
         self.workspace = Path(workspace_root)
         self.agent_id = agent_id
         # 物理路径定位

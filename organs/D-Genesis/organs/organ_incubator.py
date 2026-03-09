@@ -30,6 +30,11 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
+try:
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+except ImportError:
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 
 class OrganState(Enum):
     """Lifecycle states for a managed organ."""
@@ -64,7 +69,7 @@ class OrganDescriptor:
         }
 
 
-class OrganIncubator:
+class OrganIncubator(BaseMembrane if BaseMembrane is not object else object):
     """Organ lifecycle manager for the B-OS Genesis domain.
 
     Responsibilities
@@ -81,6 +86,8 @@ class OrganIncubator:
     """
 
     def __init__(self) -> None:
+        if BaseMembrane is not object:
+            super().__init__(metadata_path="organs/D-Genesis/organs/organ_incubator.py")
         self._registry: dict[str, OrganDescriptor] = {}
         self._log = logging.getLogger(__name__)
 

@@ -28,8 +28,16 @@ Constraint: "[!!] SEMANTIC_UPGRADE_SSOT"
 
 _log = logging.getLogger(__name__)
 
-class Phagocyte:
+try:
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+except ImportError:
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
+
+class Phagocyte(BaseMembrane if BaseMembrane is not object else object):
     def __init__(self, agent_id="@Sage"):
+        if BaseMembrane is not object:
+            super().__init__(metadata_path="organs/D-Genesis/organs/phagocyte.py")
         self.agent_id = agent_id
         self.config = Config
         self.toolkit = Toolkit

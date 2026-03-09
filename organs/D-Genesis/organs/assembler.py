@@ -24,13 +24,20 @@ import os
 
 _log = logging.getLogger(__name__)
 
+try:
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+except ImportError:
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 
 class ConflictMatrixException(Exception):
     pass
 
 
-class RoleAssembler:
+class RoleAssembler(BaseMembrane if BaseMembrane is not object else object):
     def __init__(self):
+        if BaseMembrane is not object:
+            super().__init__(metadata_path="organs/D-Genesis/organs/assembler.py")
         self.materials_dir = os.path.abspath(
             os.path.join(
                 os.path.dirname(__file__),

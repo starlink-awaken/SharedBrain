@@ -6,6 +6,11 @@ from pathlib import Path
 
 import yaml
 
+try:
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+except ImportError:
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -38,8 +43,10 @@ Constraint: "[!!] HOLOGRAPHIC_SSOT_STABLE"
 _log = logging.getLogger(__name__)
 
 
-class PrimordialSoil:
+class PrimordialSoil(BaseMembrane if BaseMembrane is not object else object):
     def __init__(self, root_dir=None):
+        if BaseMembrane is not object:
+            super().__init__(metadata_path="organs/D-Genesis/organs/primordial_toolkit.py")
         self.root = Path(root_dir or os.environ.get("BOS_ROOT", os.getcwd()))
         self._bus = None
         self.cognitive_queue = []  # 用于存放等待摘要生成的节点 [TSK-401]

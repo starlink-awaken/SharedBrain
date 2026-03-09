@@ -49,6 +49,11 @@ from pathlib import Path
 
 _log = logging.getLogger(__name__)
 
+try:
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+except ImportError:
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
@@ -65,7 +70,7 @@ class Transition:
     next_state: str
     done: bool = False
 
-class MEMRLEngine:
+class MEMRLEngine(BaseMembrane if BaseMembrane is not object else object):
     """Tabular Q-Learning with experience replay and SQLite persistence."""
 
     def __init__(
@@ -75,6 +80,8 @@ class MEMRLEngine:
         epsilon: float = DEFAULT_EPSILON,
         db_path: str | None = None,
     ) -> None:
+        if BaseMembrane is not object:
+            super().__init__(metadata_path="organs/D-Genesis/organs/memrl/memrl_engine.py")
         self.alpha = alpha
         self.gamma = gamma
         self.epsilon = epsilon

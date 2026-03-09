@@ -29,16 +29,23 @@ Constraint: "[!!] REALIZED_SUBSTANCE"
 _log = logging.getLogger(__name__)
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 
+try:
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+except ImportError:
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 # 导入内部器官
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 _log = logging.getLogger(__name__)
 
 
 
-class GeneStitcher:
+class GeneStitcher(BaseMembrane if BaseMembrane is not object else object):
     """[!!] B-OS 基因缝合器：物理执行大规模 Authority 链条修复与遗产消化"""
 
     def __init__(self, agent_id="@Sage"):
+        if BaseMembrane is not object:
+            super().__init__(metadata_path="organs/D-Genesis/organs/gene_stitcher.py")
         self.gateway = SyscallGateway(agent_id=agent_id)
 
     def heal_system(self, batch_size=100):
