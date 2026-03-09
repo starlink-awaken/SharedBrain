@@ -43,6 +43,7 @@ from .federation import (
     handle_federation_status,
     register_federation_parser,
 )
+from .memory import register_memory_parser
 from .migrate import handle_migrate, register_migrate_parser
 from .plugin import (
     handle_plugin_info,
@@ -53,6 +54,7 @@ from .plugin import (
     handle_plugin_search,
     register_plugin_parser,
 )
+from .plugins import handle_plugin_demo, register_plugins_parser
 from .roles import handle_roles_info, handle_roles_list, register_roles_parser
 from .status import handle_bos_status  # Phase 10B global health dashboard
 from .tenant import (
@@ -1495,13 +1497,8 @@ def main():
     task_status.add_argument("task_id", help="Task ID")
 
 
-    # memory
-    memory_parser = subparsers.add_parser("memory", help="Query the global FactGraph and memory stores")
-    memory_subparsers = memory_parser.add_subparsers(dest="memory_cmd", required=True)
-
-    memory_query = memory_subparsers.add_parser("query", help="Query the FactGraph for an entity")
-    memory_query.add_argument("entity", help="The central entity to query")
-    memory_query.add_argument("--depth", type=int, default=1, help="Search depth (default 1)")
+    # memory — PRD-006 offline three-tier HoloMemory surface
+    register_memory_parser(subparsers)
 
     # dashboard
     subparsers.add_parser("dashboard", help="Launch live TUI dashboard")
@@ -1533,6 +1530,9 @@ def main():
 
     # plugin — SynapsePlugin management
     register_plugin_parser(subparsers)
+
+    # PRD-004: extend `bos plugin` with discoverability subcommands (demo)
+    register_plugins_parser(subparsers)
 
     # roles — agent role registry
     register_roles_parser(subparsers)
@@ -1574,7 +1574,9 @@ def main():
     elif args.command == "dashboard":
         handle_dashboard(args)
     elif args.command == "memory":
-        if args.memory_cmd == "query":
+        if hasattr(args, "func"):
+            args.func(args)
+        elif args.memory_cmd == "query":
             handle_memory_query(args)
     elif args.command == "swarm":
         if args.swarm_cmd == "radar":
@@ -1614,6 +1616,8 @@ def main():
             handle_plugin_search(args)
         elif args.plugin_cmd == "publish":
             handle_plugin_publish(args)
+        elif args.plugin_cmd == "demo":
+            handle_plugin_demo(args)
     elif args.command == "roles":
         if args.roles_cmd == "list":
             handle_roles_list(args)

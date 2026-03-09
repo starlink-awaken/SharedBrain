@@ -155,7 +155,7 @@ class TestDemoScript:
         assert "50.0%" in result.stdout
 
     def test_demo_doctor_reports_pass(self) -> None:
-        """System Doctor must report PASS overall status."""
+        """System Doctor must report PASS or WARN overall (no failures)."""
         result = subprocess.run(
             [sys.executable, str(self.DEMO_PATH), "--section", "doctor"],
             capture_output=True,
@@ -163,7 +163,8 @@ class TestDemoScript:
             timeout=30,
         )
         assert result.returncode == 0, result.stderr
-        assert "PASS" in result.stdout
+        assert "Failed: 0" in result.stdout
+        assert "Doctor OK" in result.stdout
 
     # ------------------------------------------------------------------
     # Full-run integration test

@@ -93,6 +93,11 @@ class SystemDoctor:
         self.register("plugin_registry", self._check_plugin_registry)
         self.register("node_identity", self._check_node_identity)
         self.register("rl_optimizer", self._check_rl_optimizer)
+        # PRD-008: Gap-fill checks
+        self.register("holo_memory", self._check_holo_memory)
+        self.register("plugin_ecosystem", self._check_plugin_ecosystem)
+        self.register("daemon_port_config", self._check_daemon_port_config)
+        self.register("symphony_module", self._check_symphony_module)
 
     def register(self, name: str, check_fn: CheckFn) -> None:
         self._checks.append((name, check_fn))
@@ -231,6 +236,89 @@ class SystemDoctor:
             "rl_optimizer",
             "Check organs/D-Execution/organs/rl_optimizer.py exists",
         )
+
+    # -------------------------------------------------------------------------
+    # PRD-008: Gap-fill checks
+    # -------------------------------------------------------------------------
+
+    def _check_holo_memory(self) -> CheckResult:
+        """Verify HoloMemoryAPI is importable (hot tier accessible)."""
+        try:
+            from organs.D_Memory.organs.holo_memory_api import HoloMemoryAPI  # noqa: F401
+
+            return CheckResult("holo_memory", CheckStatus.PASS, "HoloMemoryAPI importable")
+        except ImportError as e:
+            return CheckResult(
+                "holo_memory",
+                CheckStatus.WARN,
+                str(e),
+                fix_hint="Check organs/D-Memory/organs/holo_memory_api.py",
+            )
+
+    def _check_plugin_ecosystem(self) -> CheckResult:
+        """Verify at least one plugin config exists in config/plugins/."""
+        plugins_dir = Path("config/plugins")
+        if not plugins_dir.exists():
+            return CheckResult(
+                "plugin_ecosystem",
+                CheckStatus.WARN,
+                "config/plugins/ missing",
+                fix_hint="Create config/plugins/ with example plugins",
+            )
+        plugin_files = list(plugins_dir.rglob("*.yaml")) + list(plugins_dir.rglob("*.py"))
+        count = len(plugin_files)
+        if count == 0:
+            return CheckResult(
+                "plugin_ecosystem",
+                CheckStatus.WARN,
+                "No plugin files found in config/plugins/",
+                fix_hint="Add .yaml or .py plugin definitions to config/plugins/",
+            )
+        return CheckResult(
+            "plugin_ecosystem",
+            CheckStatus.PASS,
+            f"{count} plugin file(s) found in config/plugins/",
+        )
+
+    def _check_daemon_port_config(self) -> CheckResult:
+        """Verify BOS_API_PORT is defined or defaults are sane."""
+        import os
+
+        port_str = os.environ.get("BOS_API_PORT", "7420")
+        try:
+            port = int(port_str)
+        except ValueError:
+            return CheckResult(
+                "daemon_port_config",
+                CheckStatus.FAIL,
+                f"BOS_API_PORT='{port_str}' is not a valid integer",
+                fix_hint="Set BOS_API_PORT to a valid port number (1024–65535)",
+            )
+        if port < 1024 or port > 65535:
+            return CheckResult(
+                "daemon_port_config",
+                CheckStatus.FAIL,
+                f"BOS_API_PORT={port} is outside valid range (1024–65535)",
+                fix_hint="Set BOS_API_PORT to a valid port number",
+            )
+        return CheckResult(
+            "daemon_port_config",
+            CheckStatus.PASS,
+            f"BOS_API_PORT={port} valid",
+        )
+
+    def _check_symphony_module(self) -> CheckResult:
+        """Verify Symphony Protocol is importable."""
+        try:
+            importlib.import_module("organs.D_Execution.organs.symphony_protocol")
+            return CheckResult("symphony_module", CheckStatus.PASS, "symphony_protocol importable")
+        except ImportError as e:
+            return CheckResult(
+                "symphony_module",
+                CheckStatus.WARN,
+                str(e),
+                fix_hint="Check organs/D-Execution/organs/symphony_protocol.py exists",
+            )
 
     def _check_roles_path(self) -> CheckResult:
         """Verify config/roles/ exists and contains at least one role definition."""
