@@ -25,6 +25,26 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
+try:
+    from nucleus.interfaces.trace_context import (
+        TraceContext,
+        get_current_trace,
+        start_trace,
+    )
+    from nucleus.Z_Microkernel.organs.traced_decorator import traced
+    _TRACING_AVAILABLE = True
+except ImportError:
+    _TRACING_AVAILABLE = False
+    TraceContext = None  # type: ignore[assignment,misc]
+    def get_current_trace():  # type: ignore[misc]
+        return None
+    def start_trace(name='root'):  # type: ignore[misc]
+        return None
+    def traced(func=None, *, domain=''):  # type: ignore[misc]
+        if func is not None:
+            return func
+        return lambda f: f
+
 
 class WorkflowPhase(str, Enum):
     OBSERVE = "observe"  # Perceive requirements, constraints, context
@@ -153,7 +173,12 @@ class WorkflowEngine:
         WorkflowPhase.LEARN,
     ]
 
-    def __init__(self, name: str, description: str = "") -> None:
+    def __init__(
+        self,
+        name: str,
+        description: str = "",
+        trace_ctx: "TraceContext | None" = None,
+    ) -> None:
         self.name = name
         self.description = description
         self.workflow_id = str(uuid.uuid4())[:8]
@@ -162,10 +187,29 @@ class WorkflowEngine:
         self._retrospectives: list[Retrospective] = []
         self._current_phase: WorkflowPhase | None = None
         self._started_at = time.time()
+        # Optional TraceContext for cross-domain tracing propagation.
+        self.trace_ctx: TraceContext | None = trace_ctx or get_current_trace()
 
     @contextmanager
-    def phase(self, phase: WorkflowPhase) -> Generator[PhaseContext, None, None]:
-        """Context manager to run a workflow phase."""
+    def phase(
+        self,
+        phase: WorkflowPhase,
+        trace_ctx: "TraceContext | None" = None,
+    ) -> Generator[PhaseContext, None, None]:
+        """Context manager to run a workflow phase.
+
+        Args:
+            phase:     The workflow phase to enter.
+            trace_ctx: Optional TraceContext for distributed tracing.  Falls
+                       back to self.trace_ctx then the ambient context var.
+        """
+        effective_trace: TraceContext | None = (
+            trace_ctx or self.trace_ctx or get_current_trace()
+        )
+        span = None
+        if effective_trace is not None:
+            span = effective_trace.add_span(f"workflow.{phase.value}", workflow_id=self.workflow_id)
+
         ctx = PhaseContext(phase=phase)
         self._current_phase = phase
         self._phases[phase] = ctx
@@ -173,6 +217,8 @@ class WorkflowEngine:
             yield ctx
         finally:
             self._current_phase = None
+            if effective_trace is not None and span is not None:
+                effective_trace.finish_span(span)
 
     def get_phase(self, phase: WorkflowPhase) -> PhaseContext | None:
         return self._phases.get(phase)

@@ -83,6 +83,32 @@ except ImportError:
         def __init__(self, *args, **kwargs) -> None:
             pass
 
+try:
+    from nucleus.interfaces.trace_context import (
+        TraceContext,
+        clear_trace,
+        get_current_trace,
+        start_trace,
+    )
+    from nucleus.Z_Microkernel.organs.traced_decorator import traced as _traced
+    _TRACING_AVAILABLE = True
+except ImportError:  # pragma: no cover
+    _TRACING_AVAILABLE = False
+    TraceContext = None  # type: ignore[assignment,misc]
+    def get_current_trace():  # type: ignore[misc]
+        return None
+    def start_trace(name="root"):  # type: ignore[misc]
+        return None
+    def clear_trace():  # type: ignore[misc]
+        pass
+    def _traced(func=None, *, domain=""):  # type: ignore[misc]
+        """No-op traced decorator fallback."""
+        if func is not None:
+            return func
+        def _noop(f):
+            return f
+        return _noop
+
 # =============================================================================
 # Constants
 # =============================================================================
@@ -621,21 +647,40 @@ class APIGateway(BaseMembrane):
 
         @web.middleware
         async def request_logging_middleware(request: web.Request, handler):
-            """请求日志中间件"""
+            """请求日志中间件 — propagates X-Trace-ID into a TraceContext."""
             start_time = aiohttp.web.time.time() if hasattr(aiohttp.web, "time") else time.time()
+
+            # Distributed tracing: continue an upstream trace or start a new one.
+            trace_ctx: "TraceContext | None" = None
+            _trace_owned = False
+            if _TRACING_AVAILABLE:
+                raw_trace_header = request.headers.get("X-Trace-ID")
+                if raw_trace_header:
+                    trace_ctx = TraceContext.from_header(raw_trace_header)
+                    from nucleus.interfaces.trace_context import _current_trace as _tc_var
+                    _tc_var.set(trace_ctx)
+                else:
+                    trace_ctx = start_trace(name=f"D-Gateway.{request.method}")
+                _trace_owned = True
+                request["trace_ctx"] = trace_ctx
 
             try:
                 response = await handler(request)
-
                 elapsed = (time.time() - start_time) * 1000  # ms
+                _tid = trace_ctx.trace_id[:8] if trace_ctx else ""
                 logger.info(
-                    f"{request.method} {request.path} - " f"{response.status} - {elapsed:.2f}ms"
+                    f"{request.method} {request.path} - {response.status} - {elapsed:.2f}ms"
+                    + (f" trace={_tid}" if _tid else "")
                 )
-
+                if trace_ctx is not None:
+                    response.headers["X-Trace-ID"] = trace_ctx.to_header()
                 return response
             except Exception:
                 logger.exception(f"Request failed: {request.method} {request.path}")
                 raise
+            finally:
+                if _trace_owned and _TRACING_AVAILABLE:
+                    clear_trace()
 
         import time
 

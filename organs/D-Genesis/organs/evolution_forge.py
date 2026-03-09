@@ -7,6 +7,20 @@ from typing import Any
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
+try:
+    from nucleus.interfaces.trace_context import TraceContext, get_current_trace
+    from nucleus.Z_Microkernel.organs.traced_decorator import traced
+    _TRACING_AVAILABLE = True
+except ImportError:
+    _TRACING_AVAILABLE = False
+    TraceContext = None  # type: ignore[assignment,misc]
+    def get_current_trace():  # type: ignore[misc]
+        return None
+    def traced(func=None, *, domain=''):  # type: ignore[misc]
+        if func is not None:
+            return func
+        return lambda f: f
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -171,10 +185,39 @@ class EvolutionForge(BaseMembrane):
         return round(base_value / consumed_eu, 2)
 
     def evaluate_and_update_roster(
-        self, msg_id: str, source: str, content: str, consumed_eu: float
-    ):
+        self,
+        msg_id: str,
+        source: str,
+        content: str,
+        consumed_eu: float,
+        trace_ctx: "TraceContext | None" = None,
+    ) -> None:
+        """Score a completed task and enqueue its metrics for persistence.
+
+        Args:
+            msg_id:      Unique message/task identifier.
+            source:      Role/agent that produced the content.
+            content:     Task output (used for ROI heuristics).
+            consumed_eu: Energy units consumed by the task.
+            trace_ctx:   Optional TraceContext for distributed tracing propagation.
+        """
+        # Attach a trace span for this evolution event.
+        _effective_trace: TraceContext | None = trace_ctx or get_current_trace()
+        _span = None
+        if _effective_trace is not None:
+            _span = _effective_trace.add_span(
+                "evolution.evaluate_roster", source=source, msg_id=msg_id
+            )
+
         roi = self._calculate_roi(content, consumed_eu)
         self.writer_queue.submit(msg_id, source, content, consumed_eu, roi)
+
+        if _effective_trace is not None and _span is not None:
+            _effective_trace.finish_span(_span)
+            logger.debug(
+                "[D-Genesis] trace=%s evaluated msg=%s roi=%.2f",
+                _effective_trace.trace_id[:8], msg_id, roi,
+            )
 
 
 # Singleton for use in orchestrator

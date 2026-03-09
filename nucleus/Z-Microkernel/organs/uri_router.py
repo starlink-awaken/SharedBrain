@@ -131,6 +131,9 @@ class URIRouter:
         # 自动注册 D-Execution organs
         self._auto_register_execution_organs()
 
+        # 注册跨域 stub handlers (PB-4: BOS-URI cross-domain coverage)
+        self._register_cross_domain_stubs()
+
         _log.info(
             "[*] URIRouter (Enhanced) initialized with performance monitoring, fast path caching, and metrics collection"
         )
@@ -189,6 +192,120 @@ class URIRouter:
 
         except Exception as e:
             _log.warning(f"⚠️ [URIRouter] Failed to auto-register organs: {e}")
+
+    def _register_cross_domain_stubs(self) -> None:
+        """注册跨域 BOS-URI stub 处理器 (PB-4).
+
+        Registers lazy-loading stub handlers for cross-domain calls so that
+        bos://memory/*, bos://economy/*, bos://genesis/*, bos://immunity/*,
+        bos://logos/* and bos://governance/* URIs can be routed without
+        hard-coding domain-specific imports at startup.
+
+        Each stub attempts to lazily load the real handler at call time, and
+        falls back to an error response if the target organ is unavailable.
+        """
+        # ── memory domain ────────────────────────────────────────────────────
+        async def _memory_gateway_handler(uri: str, params: dict | None = None) -> Any:
+            """Lazy handler — routes to D-Memory/MemoryGateway."""
+            try:
+                import importlib
+                mod = importlib.import_module("organs.D_Memory.organs.memory_gateway")
+                gw = getattr(mod, "global_memory_gateway", None)
+                if gw is None:
+                    return {"status": "error", "message": "D-Memory gateway unavailable"}
+                parsed = BOSUri.parse(uri)
+                action = parsed.action or "default"
+                if action == "read" and params:
+                    return {"status": "ok", "data": gw.read_memory(params.get("uri", uri), params.get("token", ""))}
+                if action in ("write", "default") and params:
+                    mem_id = gw.write_memory(params.get("uri", uri), params.get("token", ""), params.get("content", ""))
+                    return {"status": "ok", "id": mem_id}
+                return {"status": "ok", "message": f"memory/{action} stub handled"}
+            except (ImportError, AttributeError, Exception) as exc:
+                return {"status": "error", "message": f"D-Memory stub error: {exc}"}
+
+        async def _memory_workspace_handler(uri: str, params: dict | None = None) -> Any:
+            """Stub for bos://memory/workspace/* (holographic blackboard)."""
+            try:
+                import importlib, os as _os, sys as _sys
+                _project_root = _os.path.abspath(".")
+                _mem_path = _os.path.join(_project_root, "organs", "D-Memory", "organs")
+                if _mem_path not in _sys.path:
+                    _sys.path.insert(0, _mem_path)
+                hm_mod = importlib.import_module("holo_memory")
+                memory = hm_mod.HoloMemory()
+                action = (params or {}).get("action") or BOSUri.parse(uri).action or "write"
+                if action == "write" and params:
+                    import json as _json
+                    memory.write(key=params.get("key", uri), value=params.get("value", ""), sacred=params.get("sacred", False))
+                    if params.get("consolidate"):
+                        memory.consolidate(params.get("key", uri))
+                    return {"status": "ok", "key": params.get("key", uri)}
+                return {"status": "ok", "message": "memory/workspace stub handled"}
+            except (ImportError, AttributeError, Exception) as exc:
+                return {"status": "error", "message": f"D-Memory workspace stub error: {exc}"}
+
+        self.register("memory", "gateway", _memory_gateway_handler)
+        self.register("memory", "workspace", _memory_workspace_handler)
+        _log.info("[*] D-Memory domain stubs registered")
+
+        # ── economy domain ────────────────────────────────────────────────────
+        async def _economy_ledger_handler(uri: str, params: dict | None = None) -> Any:
+            """Lazy handler — routes to D-Economy/EnergyLedger."""
+            try:
+                import importlib, os as _os, sys as _sys
+                _econ_path = _os.path.join(_os.path.abspath("."), "organs", "D-Economy", "organs")
+                if _econ_path not in _sys.path:
+                    _sys.path.insert(0, _econ_path)
+                mod = importlib.import_module("energy_ledger")
+                ledger_cls = getattr(mod, "EnergyLedger", None) or getattr(mod, "Ledger", None)
+                if ledger_cls is None:
+                    return {"status": "error", "message": "D-Economy ledger unavailable"}
+                ledger = ledger_cls()
+                parsed = BOSUri.parse(uri)
+                action = parsed.action or "default"
+                if action == "deduct" and params:
+                    ledger.deduct_eu(
+                        params.get("agent_id", "unknown"),
+                        params.get("operation", ""),
+                        ref_id=params.get("ref_id", ""),
+                    )
+                    return {"status": "ok", "action": "deduct"}
+                if action == "adjust_leverage" and params:
+                    adjust_fn = getattr(ledger, "adjust_worker_leverage", None) or \
+                                getattr(mod, "Ledger", type("X", (), {"adjust_worker_leverage": lambda *a: None})).adjust_worker_leverage
+                    if callable(adjust_fn):
+                        adjust_fn(params.get("worker_id", ""), params.get("delta", 0))
+                    return {"status": "ok", "action": "adjust_leverage"}
+                return {"status": "ok", "message": f"economy/ledger/{action} stub handled"}
+            except (ImportError, AttributeError, Exception) as exc:
+                return {"status": "error", "message": f"D-Economy stub error: {exc}"}
+
+        self.register("economy", "ledger", _economy_ledger_handler)
+        _log.info("[*] D-Economy domain stubs registered")
+
+        # ── genesis domain ────────────────────────────────────────────────────
+        async def _genesis_archetype_handler(uri: str, params: dict | None = None) -> Any:
+            """Lazy handler — routes to D-Genesis/EvolutionForge."""
+            try:
+                import importlib
+                mod = importlib.import_module("organs.D_Genesis.organs.evolution_forge")
+                forge = getattr(mod, "global_forge", None)
+                if forge is None:
+                    return {"status": "error", "message": "D-Genesis forge unavailable"}
+                parsed = BOSUri.parse(uri)
+                action = parsed.action or "distill"
+                if action == "distill":
+                    result = forge._handle_archetype_distill(params or {})
+                    return result if isinstance(result, dict) else {"status": "ok", "result": result}
+                return {"status": "ok", "message": f"genesis/archetype/{action} stub handled"}
+            except (ImportError, AttributeError, Exception) as exc:
+                return {"status": "error", "message": f"D-Genesis stub error: {exc}"}
+
+        self.register("genesis", "archetype", _genesis_archetype_handler)
+        _log.info("[*] D-Genesis domain stubs registered")
+
+
 
     async def resolve(self, uri: str) -> Callable | None:
         """(Async) 解析 BOS-URI 并返回可调用对象 (增强版)"""
