@@ -19,9 +19,6 @@ from pathlib import Path
 
 import pytest
 
-# ---------------------------------------------------------------------------
-# Path setup — allow imports from organs/D-Logos/organs without installation
-# ---------------------------------------------------------------------------
 _LOGOS_DIR = Path(__file__).parent.parent.parent.parent.parent / "organs" / "D-Logos" / "organs"
 if str(_LOGOS_DIR) not in sys.path:
     sys.path.insert(0, str(_LOGOS_DIR))
@@ -33,31 +30,31 @@ if str(_LOGOS_DIR) not in sys.path:
 
 @pytest.fixture()
 def req_manager(tmp_path):
-    from req_manager import RequirementManager
+    from organs.D_Logos.organs.req_manager import RequirementManager
     return RequirementManager(root=tmp_path)
 
 
 @pytest.fixture()
 def doc_extractor():
-    from doc_extractor import DocStatementExtractor
+    from organs.D_Logos.organs.doc_extractor import DocStatementExtractor
     return DocStatementExtractor()
 
 
 @pytest.fixture()
 def meta_validate_engine(tmp_path):
-    from meta_validate import MetaValidateEngine
+    from organs.D_Logos.organs.meta_validate import MetaValidateEngine
     return MetaValidateEngine(root=tmp_path)
 
 
 @pytest.fixture()
 def git_vc(tmp_path):
-    from version_control import GitVC
+    from organs.D_Logos.organs.version_control import GitVC
     # pass tmp_path to avoid touching real git
     try:
         return GitVC(repo_path=str(tmp_path))
     except Exception:
         # _ensure_git_repo may fail if git not available; still test membrane
-        from version_control import GitVC as _GitVC
+        from organs.D_Logos.organs.version_control import GitVC as _GitVC
         obj = object.__new__(_GitVC)
         _GitVC.__init__(obj, repo_path=str(tmp_path))
         return obj
@@ -65,25 +62,25 @@ def git_vc(tmp_path):
 
 @pytest.fixture()
 def plugin_registry():
-    from plugin_system import PluginRegistry
+    from organs.D_Logos.organs.plugin_system import PluginRegistry
     return PluginRegistry()
 
 
 @pytest.fixture()
 def diff_analyzer():
-    from diff_analyzer import DiffAnalyzer
+    from organs.D_Logos.organs.diff_analyzer import DiffAnalyzer
     return DiffAnalyzer()
 
 
 @pytest.fixture()
 def doc_generator():
-    from doc_generator import DocGenerator
+    from organs.D_Logos.organs.doc_generator import DocGenerator
     return DocGenerator()
 
 
 @pytest.fixture()
 def impl_scanner(tmp_path):
-    from impl_scanner import ImplementationScanner
+    from organs.D_Logos.organs.impl_scanner import ImplementationScanner
     return ImplementationScanner(root=tmp_path)
 
 
@@ -260,18 +257,18 @@ class TestImplementationScannerMembrane:
 
 class TestUUIDUniqueness:
     def test_different_diff_analyzer_instances_have_unique_ids(self):
-        from diff_analyzer import DiffAnalyzer
+        from organs.D_Logos.organs.diff_analyzer import DiffAnalyzer
         a, b = DiffAnalyzer(), DiffAnalyzer()
         assert a.organ_id != b.organ_id, "Each instance must have a unique organ_id"
 
     def test_different_doc_extractor_instances_have_unique_ids(self):
-        from doc_extractor import DocStatementExtractor
+        from organs.D_Logos.organs.doc_extractor import DocStatementExtractor
         a, b = DocStatementExtractor(), DocStatementExtractor()
         assert a.organ_id != b.organ_id
 
     def test_organ_ids_are_valid_uuid_format(self):
         import uuid
-        from diff_analyzer import DiffAnalyzer
+        from organs.D_Logos.organs.diff_analyzer import DiffAnalyzer
         obj = DiffAnalyzer()
         # Should not raise
         parsed = uuid.UUID(obj.organ_id)
