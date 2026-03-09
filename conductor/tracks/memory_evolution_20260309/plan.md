@@ -4,9 +4,9 @@
 - [x] Task: Configure local Sifter service (Ollama `qwen3.5:4b`) 66db3ed
     - [x] Implement `D-Memory-Sifter` client to communicate with Ollama API
     - [x] Create basic `Think-and-Rank` prompt template for memory filtering
-- [ ] Task: Implement Marginal Utility Scorer
-    - [ ] Write tests for utility-based ranking logic
-    - [ ] Implement the scorer in `organs/D-Memory/organs/services/memory_sifter.py`
+- [x] Task: Implement Marginal Utility Scorer f095bb8
+    - [x] Write tests for utility-based ranking logic
+    - [x] Implement the scorer in `organs/D-Memory/organs/services/memory_sifter.py`
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Foundation & Proxy Sifter Deployment' (Protocol in workflow.md)
 
 ## Phase 2: Agentic Control & Unified API Extension
