@@ -1,9 +1,9 @@
 # Implementation Plan: SharedBrain B-OS Memory Evolution (Epoch Gamma)
 
 ## Phase 1: Foundation & Proxy Sifter Deployment
-- [ ] Task: Configure local Sifter service (Ollama `qwen3.5:4b`)
-    - [ ] Implement `D-Memory-Sifter` client to communicate with Ollama API
-    - [ ] Create basic `Think-and-Rank` prompt template for memory filtering
+- [x] Task: Configure local Sifter service (Ollama `qwen3.5:4b`) 66db3ed
+    - [x] Implement `D-Memory-Sifter` client to communicate with Ollama API
+    - [x] Create basic `Think-and-Rank` prompt template for memory filtering
 - [ ] Task: Implement Marginal Utility Scorer
     - [ ] Write tests for utility-based ranking logic
     - [ ] Implement the scorer in `organs/D-Memory/organs/services/memory_sifter.py`
