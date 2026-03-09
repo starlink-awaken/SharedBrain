@@ -13,19 +13,9 @@ Summary: BaseMembrane compliance tests for D-Excretion organ service classes
 # BaseMembrane, AND that core D-Excretion functionality is intact.
 # =============================================================================
 
-import sys
 from pathlib import Path
 
 import pytest
-
-# ---------------------------------------------------------------------------
-# Path setup
-# ---------------------------------------------------------------------------
-_EXCRETION_DIR = (
-    Path(__file__).parent.parent.parent.parent.parent / "organs" / "D-Excretion" / "organs"
-)
-if str(_EXCRETION_DIR) not in sys.path:
-    sys.path.insert(0, str(_EXCRETION_DIR))
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -34,37 +24,37 @@ if str(_EXCRETION_DIR) not in sys.path:
 
 @pytest.fixture()
 def garbage_collector(tmp_path):
-    from garbage_collector import GarbageCollector
+    from organs.D_Excretion.organs.garbage_collector import GarbageCollector
     return GarbageCollector(root=tmp_path)
 
 
 @pytest.fixture()
 def knowledge_distiller(tmp_path):
-    from knowledge_distiller import KnowledgeDistiller
+    from organs.D_Excretion.organs.knowledge_distiller import KnowledgeDistiller
     return KnowledgeDistiller(db_path=tmp_path / "patterns.db")
 
 
 @pytest.fixture()
 def lysosome_protocol():
-    from lysosome_protocol import LysosomeProtocol
+    from organs.D_Excretion.organs.lysosome_protocol import LysosomeProtocol
     return LysosomeProtocol(capacity_registry={})
 
 
 @pytest.fixture()
 def archive_manager(tmp_path):
-    from archive_manager import ArchiveManager
+    from organs.D_Excretion.organs.archive_manager import ArchiveManager
     return ArchiveManager(db_path=tmp_path / "archives.db")
 
 
 @pytest.fixture()
 def lysosome(tmp_path):
-    from lysosome import Lysosome
+    from organs.D_Excretion.organs.lysosome import Lysosome
     return Lysosome(root=tmp_path)
 
 
 @pytest.fixture()
 def distiller_daemon():
-    from distiller_daemon import DistillerDaemon
+    from organs.D_Excretion.organs.distiller_daemon import DistillerDaemon
     return DistillerDaemon()
 
 
@@ -96,7 +86,7 @@ class TestGarbageCollectorCompliance:
         assert "garbage_collector" in garbage_collector.organ_name
 
     def test_status_initializing_before_init(self, tmp_path):
-        from garbage_collector import GarbageCollector
+        from organs.D_Excretion.organs.garbage_collector import GarbageCollector
         gc = GarbageCollector(root=tmp_path)
         # status is INITIALIZING after construction (BaseMembrane default)
         assert gc.status in ("INITIALIZING", "ACTIVE")  # either valid
@@ -243,7 +233,7 @@ class TestLysosomeProtocolReclaimCapacity:
         assert result.get("status") == "ok"
 
     def test_reclaim_updates_registry(self):
-        from lysosome_protocol import LysosomeProtocol
+        from organs.D_Excretion.organs.lysosome_protocol import LysosomeProtocol
         registry = {}
         lp = LysosomeProtocol(capacity_registry=registry)
         lp.reclaim_capacity(512)
@@ -263,13 +253,13 @@ class TestGarbageCollectorFunctionality:
     """Test 10: GarbageCollector can be instantiated with tmp_path."""
 
     def test_instantiation_with_tmp_path(self, tmp_path):
-        from garbage_collector import GarbageCollector
+        from organs.D_Excretion.organs.garbage_collector import GarbageCollector
         gc = GarbageCollector(root=tmp_path)
         assert gc is not None
         assert gc.root == tmp_path
 
     def test_archive_dir_created(self, tmp_path):
-        from garbage_collector import GarbageCollector
+        from organs.D_Excretion.organs.garbage_collector import GarbageCollector
         gc = GarbageCollector(root=tmp_path)
         assert gc.archive_dir.exists(), "archive_dir should be created on init"
 
@@ -284,12 +274,12 @@ class TestGarbageCollectorFunctionality:
 
 class TestExcretionUUIDUniqueness:
     def test_lysosome_protocol_unique_ids(self):
-        from lysosome_protocol import LysosomeProtocol
+        from organs.D_Excretion.organs.lysosome_protocol import LysosomeProtocol
         a, b = LysosomeProtocol({}), LysosomeProtocol({})
         assert a.organ_id != b.organ_id
 
     def test_archive_manager_unique_ids(self, tmp_path):
-        from archive_manager import ArchiveManager
+        from organs.D_Excretion.organs.archive_manager import ArchiveManager
         a = ArchiveManager(db_path=tmp_path / "a.db")
         b = ArchiveManager(db_path=tmp_path / "b.db")
         assert a.organ_id != b.organ_id
