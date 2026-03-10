@@ -50,6 +50,6 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 针对每个问题点，做详细的分析，制定一份报告出来**
+- [~] **Track: 针对每个问题点，做详细的分析，制定一份报告出来**
 *Link: [./tracks/arch_audit_roadmap_20260310/](./tracks/arch_audit_roadmap_20260310/)*
 
