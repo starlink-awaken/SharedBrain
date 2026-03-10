@@ -321,9 +321,6 @@ class TreeSitterExtractor:
     ) -> TreeSitterExtractionResult:
         """Extract entities and relations from *source_code*.
 
-        This stub always uses the regex fallback path.  A full implementation
-        would use the tree-sitter parser stored in ``self._parsers``.
-
         Args:
             source_code: Raw source text to analyse.
             file_path: Logical file path (used as metadata / source_file).
@@ -340,56 +337,75 @@ class TreeSitterExtractor:
                 entities=[],
                 relations=[],
                 metadata={
-                    "extraction_method": "fallback_regex",
+                    "extraction_method": "none",
                     "language": language,
                     "functions_count": 0,
                 },
             )
 
-        # When _parsers is empty we always use the regex fallback.
-        # (Patching _parsers to {} in tests exercises this branch explicitly.)
-        use_fallback = not self._parsers
-
-        if use_fallback:
+        parser = self._parsers.get(language)
+        if not parser:
             entities, relations = _extract_regex(source_code, language, file_path)
+            method = "fallback_regex"
         else:
-            parser = self._parsers.get(language)
-            if not parser:
-                entities, relations = _extract_regex(source_code, language, file_path)
-            else:
-                entities, relations = [], []
-                try:
-                    tree = parser.parse(bytes(source_code, "utf8"))
-                    lang_config = self.SUPPORTED_LANGUAGES.get(language, {})
-                    entity_types = lang_config.get("entity_types", {})
+            entities, relations = [], []
+            method = "tree_sitter"
+            try:
+                tree = parser.parse(bytes(source_code, "utf8"))
+                lang_config = self.SUPPORTED_LANGUAGES.get(language, {})
+                entity_types = lang_config.get("entity_types", {})
+                
+                # Internal map to find entity ID by name within this file
+                name_to_id = {}
 
-                    def traverse(node):
-                        if node.type in entity_types:
-                            kind = entity_types[node.type]
-                            name_node = None
-                            for child in node.children:
-                                if child.type == "identifier" or child.type == "type_identifier" or child.type == "name":
-                                    name_node = child
-                                    break
-
-                            if name_node:
-                                name = source_code[name_node.start_byte:name_node.end_byte]
-                                eid = uuid.uuid4().hex[:12]
-                                entities.append(
-                                    CandidateEntity(
-                                        entity_id=eid,
-                                        name=name,
-                                        properties={"type": kind},
-                                        source_file=file_path,
-                                    )
-                                )
+                def traverse(node):
+                    if node.type in entity_types:
+                        kind = entity_types[node.type]
+                        name_node = None
+                        # Find name node based on language specific structure
                         for child in node.children:
-                            traverse(child)
+                            if child.type in ("identifier", "type_identifier", "name"):
+                                name_node = child
+                                break
+                        
+                        if name_node:
+                            name = source_code[name_node.start_byte:name_node.end_byte]
+                            eid = uuid.uuid4().hex[:12]
+                            entities.append(
+                                CandidateEntity(
+                                    entity_id=eid,
+                                    name=name,
+                                    properties={"type": kind, "start_line": node.start_point[0] + 1},
+                                    source_file=file_path,
+                                )
+                            )
+                            name_to_id[name] = eid
+                            
+                            # Simple Relation Extraction (Python example)
+                            if language == "python" and kind == "class":
+                                # Look for inheritance
+                                for child in node.children:
+                                    if child.type == "argument_list":
+                                        for arg in child.children:
+                                            if arg.type == "identifier":
+                                                base_name = source_code[arg.start_byte:arg.end_byte]
+                                                relations.append(
+                                                    CandidateRelation(
+                                                        source_id=eid,
+                                                        target_id=base_name, # Temporary name-based ID
+                                                        relation_type="inherits_from",
+                                                        source_file=file_path
+                                                    )
+                                                )
 
-                    traverse(tree.root_node)
-                except Exception as e:
-                    _log.error(f"Tree-sitter parse error: {e}")
-                    entities, relations = _extract_regex(source_code, language, file_path)
+                    for child in node.children:
+                        traverse(child)
+
+                traverse(tree.root_node)
+            except Exception as e:
+                _log.error(f"Tree-sitter parse error: {e}")
+                entities, relations = _extract_regex(source_code, language, file_path)
+                method = "fallback_regex_after_error"
 
         funcs_count = sum(
             1
@@ -403,7 +419,7 @@ class TreeSitterExtractor:
             entities=entities,
             relations=relations,
             metadata={
-                "extraction_method": "fallback_regex",
+                "extraction_method": method,
                 "language": language,
                 "functions_count": funcs_count,
             },
