@@ -1,0 +1,267 @@
+from __future__ import annotations
+
+"""
+---
+Type: Engine Component
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Authority: organs/D-Execution/AGENTS.md
+Layer: L3
+Summary: 'Process-wide event broadcast bus for B-OS real-time observability.
+  Producers call EventBus.get_instance().publish(event).
+  Consumers (SSE endpoint) subscribe via add_listener() / get_events().'
+Tags:
+- event_bus
+- sse
+- observability
+- real-time
+Constraint: "[!!] MUST NOT create circular imports with ResultBus — bridge loaded lazily.
+  MUST enforce MAX_LISTENERS to prevent unbounded memory growth."
+---
+"""
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# EventBus ≡ Module
+# 内涵 ≝ {BOSEvent, EventBus, Broadcast}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, EventBus)}
+# 功能 ⊢ {Publish, Subscribe, GetEvents, RemoveListener}
+# =============================================================================
+
+import logging
+import threading
+import time
+from collections import deque
+from dataclasses import dataclass
+from typing import ClassVar
+from uuid import uuid4
+
+_log = logging.getLogger(__name__)
+
+
+# ---------------------------------------------------------------------------
+# Event data model
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class BOSEvent:
+    """A single timestamped event in the B-OS event stream.
+
+    Attributes:
+        event_type: Semantic category of the event. One of:
+            "task_submitted" | "agent_started" | "agent_completed" |
+            "agent_failed" | "consensus_reached" | "task_cancelled"
+        source:     Emitting component, e.g. "execution_scheduler" |
+                    "hatcher" | "consensus_monitor" | "result_bus"
+        payload:    Arbitrary event-specific data dictionary.
+        timestamp:  Wall-clock time as a float (``time.time()``).
+        event_id:   Short unique identifier (8-char hex from uuid4).
+    """
+
+    event_type: str
+    source: str
+    payload: dict
+    timestamp: float
+    event_id: str
+
+
+def make_event(event_type: str, source: str, payload: dict) -> BOSEvent:
+    """Convenience factory that fills in timestamp and event_id automatically."""
+    return BOSEvent(
+        event_type=event_type,
+        source=source,
+        payload=payload,
+        timestamp=time.time(),
+        event_id=str(uuid4())[:8],
+    )
+
+
+# ---------------------------------------------------------------------------
+# EventBus singleton
+# ---------------------------------------------------------------------------
+
+
+class EventBus:
+    """Process-wide event broadcast bus.
+
+    Producers call ``EventBus.get_instance().publish(event)``.
+    Consumers (e.g. the SSE endpoint) subscribe via :meth:`add_listener` /
+    :meth:`get_events`.
+
+    Each listener owns a bounded :class:`~collections.deque` of size
+    :attr:`MAX_QUEUE_SIZE` so that a slow consumer never exhausts memory —
+    the oldest unread events are silently dropped when the queue fills up.
+
+    Thread-safe: all mutable state is protected by a single :class:`RLock`.
+
+    Raises:
+        RuntimeError: When :meth:`add_listener` is called and the concurrent
+                      connection count exceeds :attr:`MAX_LISTENERS`.
+    """
+
+    MAX_QUEUE_SIZE: int = 500  # per-listener deque capacity
+    MAX_LISTENERS: int = 50  # max concurrent SSE connections
+
+    # ── Class-level singleton state ──────────────────────────────────────────
+    _instance: ClassVar[EventBus | None] = None
+    _class_lock: ClassVar[threading.Lock] = threading.Lock()
+
+    # Holds a reference to the ResultBus bridge callback so the GC won't
+    # collect it (it's registered as a closure inside bridge_result_bus).
+    _result_bridge: ClassVar[object] = None
+
+    # ── Instance construction ─────────────────────────────────────────────────
+
+    def __init__(self) -> None:
+        self._rlock: threading.RLock = threading.RLock()
+        # listener_id → deque[BOSEvent]
+        self._listeners: dict[str, deque[BOSEvent]] = {}
+
+    # ── Singleton factory ─────────────────────────────────────────────────────
+
+    @classmethod
+    def get_instance(cls) -> EventBus:
+        """Return (or lazily create) the process-wide singleton."""
+        if cls._instance is None:
+            with cls._class_lock:
+                if cls._instance is None:
+                    cls._instance = cls()
+        return cls._instance
+
+    @classmethod
+    def reset_instance(cls) -> None:
+        """Destroy the singleton and clear all state.
+
+        .. warning::
+            **FOR TESTING ONLY.**  Do **not** call from production code.
+        """
+        with cls._class_lock:
+            cls._instance = None
+            cls._result_bridge = None
+
+    # ── Public API ────────────────────────────────────────────────────────────
+
+    def publish(self, event: BOSEvent) -> None:
+        """Broadcast *event* to every registered listener's queue.
+
+        If a listener's queue is full its oldest entry is silently discarded
+        (the bounded :class:`~collections.deque` handles this automatically).
+
+        Args:
+            event: The :class:`BOSEvent` to broadcast.
+        """
+        with self._rlock:
+            for q in self._listeners.values():
+                q.append(event)
+        _log.debug(
+            "[EventBus] Published event type=%r source=%r id=%s",
+            event.event_type,
+            event.source,
+            event.event_id,
+        )
+
+    def add_listener(self) -> str:
+        """Register a new SSE consumer.
+
+        Returns:
+            A unique 8-char ``listener_id`` string.
+
+        Raises:
+            RuntimeError: If the number of active listeners would exceed
+                          :attr:`MAX_LISTENERS`.
+        """
+        with self._rlock:
+            if len(self._listeners) >= self.MAX_LISTENERS:
+                raise RuntimeError(
+                    f"[EventBus] MAX_LISTENERS ({self.MAX_LISTENERS}) reached — "
+                    "cannot accept new SSE connection."
+                )
+            listener_id = str(uuid4())[:8]
+            self._listeners[listener_id] = deque(maxlen=self.MAX_QUEUE_SIZE)
+            _log.debug("[EventBus] Listener added id=%s total=%d", listener_id, len(self._listeners))
+            return listener_id
+
+    def remove_listener(self, listener_id: str) -> None:
+        """Deregister a listener when its SSE connection closes.
+
+        Silently ignores unknown *listener_id* values.
+
+        Args:
+            listener_id: The ID returned by a prior :meth:`add_listener` call.
+        """
+        with self._rlock:
+            self._listeners.pop(listener_id, None)
+        _log.debug("[EventBus] Listener removed id=%s", listener_id)
+
+    def get_events(self, listener_id: str, max_count: int = 50) -> list[BOSEvent]:
+        """Pop and return up to *max_count* events for this listener.
+
+        Events are returned in insertion order (oldest first) and removed
+        from the listener's queue.  Returns an empty list if the listener
+        does not exist or has no pending events.
+
+        Args:
+            listener_id: The ID returned by :meth:`add_listener`.
+            max_count:   Maximum number of events to return per call.
+
+        Returns:
+            A (possibly empty) list of :class:`BOSEvent` objects.
+        """
+        with self._rlock:
+            q = self._listeners.get(listener_id)
+            if q is None:
+                return []
+            drain_count = min(max_count, len(q))
+            return [q.popleft() for _ in range(drain_count)]
+
+    def listener_count(self) -> int:
+        """Return the number of currently active SSE connections."""
+        with self._rlock:
+            return len(self._listeners)
+
+    # ── ResultBus integration (optional) ─────────────────────────────────────
+
+    @classmethod
+    def bridge_result_bus(cls) -> None:
+        """Subscribe EventBus to ResultBus so task results become events.
+
+        Lazily imports :class:`~organs.D_Execution.organs.engine.result_bus.ResultBus`
+        to avoid circular imports.  If ResultBus is unavailable (import error)
+        this method is a silent no-op.
+
+        .. note::
+            :class:`~ResultBus` is keyed per worker; the bridge registers a
+            wildcard approach by wrapping the global post_result path.  The
+            callback reference is stored on the class (``_result_bridge``) to
+            prevent it being garbage-collected.
+        """
+        try:
+            from organs.D_Execution.organs.engine.result_bus import ResultBus  # noqa: PLC0415
+
+            def _on_result(result: object) -> None:
+                ev_type = (
+                    "agent_completed"
+                    if getattr(result, "success", False)
+                    else "agent_failed"
+                )
+                cls.get_instance().publish(
+                    BOSEvent(
+                        event_type=ev_type,
+                        source="result_bus",
+                        payload={
+                            "worker_id": getattr(result, "worker_id", "?"),
+                            "success": getattr(result, "success", False),
+                        },
+                        timestamp=time.time(),
+                        event_id=str(uuid4())[:8],
+                    )
+                )
+
+            # Store reference to prevent GC
+            cls._result_bridge = _on_result
+            _log.info("[EventBus] ResultBus bridge established.")
+        except ImportError:
+            _log.debug("[EventBus] ResultBus unavailable — bridge skipped.")

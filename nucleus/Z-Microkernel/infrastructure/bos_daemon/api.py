@@ -46,7 +46,7 @@ from typing import Any
 import psutil
 from bos_daemon.metrics import get_metrics_collector
 from fastapi import FastAPI, Request
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import PlainTextResponse, StreamingResponse
 from pydantic import BaseModel
 
 # ---------------------------------------------------------------------------
@@ -383,6 +383,90 @@ async def metrics_endpoint() -> str:
         text,
         media_type="text/plain; version=0.0.4; charset=utf-8",
     )
+
+
+# ---------------------------------------------------------------------------
+# SSE Events endpoints (Feature 2 — real-time observability)
+# ---------------------------------------------------------------------------
+
+
+@app.get("/bos/events")
+async def sse_events_endpoint(request: Request):
+    """Server-Sent Events stream for real-time agent observability.
+
+    Streams :class:`BOSEvent` objects as SSE-format text frames::
+
+        data: {"event_type": "agent_completed", "payload": {...}, ...}\\n\\n
+
+    Compatible with the browser ``EventSource`` API, Golutra, and ``curl``.
+    The stream opens with a ``connected`` event carrying the ``listener_id``.
+
+    The endpoint degrades gracefully: if the EventBus organ is unavailable
+    it emits a single ``error`` event and closes the stream.
+    """
+
+    async def event_generator():  # noqa: ANN202
+        try:
+            from organs.D_Execution.organs.engine.event_bus import (  # noqa: PLC0415
+                EventBus,
+                BOSEvent,  # noqa: F401
+            )
+        except ImportError:
+            yield (
+                'data: {"event_type": "error", "payload": {"msg": "EventBus unavailable"}}\n\n'
+            )
+            return
+
+        bus = EventBus.get_instance()
+        listener_id = bus.add_listener()
+        try:
+            # Handshake: let the client know the stream is live
+            yield (
+                f"data: {json.dumps({'event_type': 'connected', 'listener_id': listener_id, 'timestamp': time.time()})}\n\n"
+            )
+
+            while True:
+                if await request.is_disconnected():
+                    break
+                events = bus.get_events(listener_id)
+                for ev in events:
+                    frame = {
+                        "event_type": ev.event_type,
+                        "source": ev.source,
+                        "payload": ev.payload,
+                        "timestamp": ev.timestamp,
+                        "event_id": ev.event_id,
+                    }
+                    yield f"data: {json.dumps(frame)}\n\n"
+                if not events:
+                    await asyncio.sleep(0.1)  # non-blocking poll interval
+        finally:
+            bus.remove_listener(listener_id)
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
+@app.get("/bos/events/status")
+async def sse_status_endpoint() -> dict:
+    """Return EventBus health: active listener count and availability status.
+
+    Returns:
+        JSON with ``listeners`` (int) and ``status`` ("active" | "unavailable").
+    """
+    try:
+        from organs.D_Execution.organs.engine.event_bus import EventBus  # noqa: PLC0415
+
+        bus = EventBus.get_instance()
+        return {"listeners": bus.listener_count(), "status": "active"}
+    except ImportError:
+        return {"listeners": 0, "status": "unavailable"}
 
 
 # ---------------------------------------------------------------------------
