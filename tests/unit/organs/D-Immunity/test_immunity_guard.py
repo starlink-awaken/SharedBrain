@@ -384,3 +384,124 @@ def test_threat_level_exceeded_raises_custom_exception(db_path):
     guard.exit_safe_mode()
     ImmunityGuard._safe_mode_active = False
     ImmunityGuard._current_system_tl = 0
+
+
+# ---------------------------------------------------------------------------
+# TestCleanupQuarantine
+# ---------------------------------------------------------------------------
+
+class TestCleanupQuarantine:
+    """Tests for ImmunityGuard.cleanup_quarantine()"""
+
+    def _insert_quarantine_row(self, db_path, qid: str, original_path: str, age_seconds: float):
+        """Helper: insert a row with explicit timestamp into quarantine_registry."""
+        import sqlite3, time as _time
+        ts = _time.time() - age_seconds
+        with sqlite3.connect(db_path) as conn:
+            conn.execute(
+                "INSERT INTO quarantine_registry (original_path, quarantine_id, reason, timestamp)"
+                " VALUES (?, ?, ?, ?)",
+                (original_path, qid, "test-reason", ts),
+            )
+            conn.commit()
+
+    def test_cleanup_removes_old_files(self, db_path, tmp_path):
+        """Old quarantine record + dummy file → file gone, deleted=1."""
+        import uuid
+        guard = ImmunityGuard(db_path)
+        guard.quarantine_dir = str(tmp_path)
+
+        qid = str(uuid.uuid4())
+        dummy = tmp_path / qid
+        dummy.write_text("malware")
+        self._insert_quarantine_row(db_path, qid, "/old/organ.py", 2 * 86400)  # 2 days old
+
+        result = guard.cleanup_quarantine(max_age_days=1)
+
+        assert result["deleted"] == 1
+        assert result["errors"] == 0
+        assert not dummy.exists()
+
+    def test_cleanup_keeps_recent_files(self, db_path, tmp_path):
+        """Recent quarantine record must NOT be deleted."""
+        import uuid
+        guard = ImmunityGuard(db_path)
+        guard.quarantine_dir = str(tmp_path)
+
+        qid = str(uuid.uuid4())
+        dummy = tmp_path / qid
+        dummy.write_text("recent-quarantine")
+        self._insert_quarantine_row(db_path, qid, "/recent/organ.py", 3600)  # 1 hour old
+
+        result = guard.cleanup_quarantine(max_age_days=7)
+
+        assert result["deleted"] == 0
+        assert result["errors"] == 0
+        assert dummy.exists()
+
+    def test_cleanup_returns_correct_counts(self, db_path, tmp_path):
+        """Mix of old and recent records → only old ones deleted."""
+        import uuid
+        guard = ImmunityGuard(db_path)
+        guard.quarantine_dir = str(tmp_path)
+
+        old_qid = str(uuid.uuid4())
+        recent_qid = str(uuid.uuid4())
+        (tmp_path / old_qid).write_text("old")
+        (tmp_path / recent_qid).write_text("recent")
+
+        self._insert_quarantine_row(db_path, old_qid, "/a.py", 10 * 86400)  # 10 days
+        self._insert_quarantine_row(db_path, recent_qid, "/b.py", 3600)     # 1 hour
+
+        result = guard.cleanup_quarantine(max_age_days=7)
+
+        assert result["deleted"] == 1
+        assert result["errors"] == 0
+        assert not (tmp_path / old_qid).exists()
+        assert (tmp_path / recent_qid).exists()
+
+    def test_cleanup_handles_missing_file(self, db_path, tmp_path):
+        """Record exists but physical file already gone → error=1, no crash."""
+        import uuid
+        guard = ImmunityGuard(db_path)
+        guard.quarantine_dir = str(tmp_path)
+
+        qid = str(uuid.uuid4())
+        # Do NOT create the file — it's already gone
+        self._insert_quarantine_row(db_path, qid, "/missing.py", 10 * 86400)
+
+        # Should not raise; missing file is counted as deleted (row removed)
+        result = guard.cleanup_quarantine(max_age_days=1)
+
+        # Row is old and file doesn't exist → still deleted=1, errors=0
+        assert result["deleted"] == 1
+        assert result["errors"] == 0
+
+    def test_cleanup_default_7_days(self, db_path, tmp_path):
+        """max_age_days=7 is the default: 8-day-old entry removed, 6-day-old kept."""
+        import uuid
+        guard = ImmunityGuard(db_path)
+        guard.quarantine_dir = str(tmp_path)
+
+        old_qid = str(uuid.uuid4())
+        fresh_qid = str(uuid.uuid4())
+        (tmp_path / old_qid).write_text("old")
+        (tmp_path / fresh_qid).write_text("fresh")
+
+        self._insert_quarantine_row(db_path, old_qid, "/old.py", 8 * 86400)
+        self._insert_quarantine_row(db_path, fresh_qid, "/fresh.py", 6 * 86400)
+
+        result = guard.cleanup_quarantine()  # default max_age_days=7
+
+        assert result["deleted"] == 1
+        assert not (tmp_path / old_qid).exists()
+        assert (tmp_path / fresh_qid).exists()
+
+    def test_cleanup_empty_quarantine(self, db_path, tmp_path):
+        """No quarantine records → {"deleted": 0, "errors": 0}."""
+        guard = ImmunityGuard(db_path)
+        guard.quarantine_dir = str(tmp_path)
+
+        result = guard.cleanup_quarantine(max_age_days=7)
+
+        assert result == {"deleted": 0, "errors": 0}

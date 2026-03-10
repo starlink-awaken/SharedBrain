@@ -1108,6 +1108,48 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         except (OSError, sqlite3.Error):
             return False
 
+    def cleanup_quarantine(self, max_age_days: int = 7) -> dict[str, int]:
+        """Remove quarantined files older than *max_age_days* days.
+
+        Deletes the physical file from the quarantine directory and removes the
+        corresponding row from the ``quarantine_registry`` table.
+
+        Returns a dict with keys ``deleted`` (count of files removed) and
+        ``errors`` (count of files that failed to delete).
+        """
+        cutoff = time.time() - max_age_days * 86400
+        deleted = 0
+        errors = 0
+        try:
+            with self._get_connection() as conn:
+                rows = conn.execute(
+                    "SELECT id, quarantine_id FROM quarantine_registry WHERE timestamp < ?",
+                    (cutoff,),
+                ).fetchall()
+                for row_id, qid in rows:
+                    file_path = os.path.join(self.quarantine_dir, qid)
+                    try:
+                        if os.path.exists(file_path):
+                            os.remove(file_path)
+                        conn.execute(
+                            "DELETE FROM quarantine_registry WHERE id = ?",
+                            (row_id,),
+                        )
+                        deleted += 1
+                    except OSError:
+                        errors += 1
+                conn.commit()
+        except sqlite3.Error as exc:
+            _log.error("[D-Immunity] cleanup_quarantine DB error: %s", exc)
+            errors += 1
+        _log.info(
+            "[D-Immunity] cleanup_quarantine(max_age_days=%d): deleted=%d errors=%d",
+            max_age_days,
+            deleted,
+            errors,
+        )
+        return {"deleted": deleted, "errors": errors}
+
     def attempt_self_heal(
         self, organ_path: str, archetype_base: str = "nucleus/Z-Spore/archetypes"
     ) -> dict[str, Any]:

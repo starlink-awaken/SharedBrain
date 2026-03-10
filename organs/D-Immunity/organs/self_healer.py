@@ -9,6 +9,7 @@ Layer: L3
 import logging
 import os
 import re
+import shutil
 from pathlib import Path
 
 from base_membrane import BaseMembrane
@@ -70,6 +71,100 @@ class SelfHealer(BaseMembrane):
         else:
             _log.info("  💤 {rel_path} 状态健康，无需自愈。")
 
+    def heal_from_archetype(
+        self,
+        rel_path: str,
+        archetype_base: str = "nucleus/Z-Spore/archetypes",
+    ) -> bool:
+        """Restore a file from the archetype directory if it is corrupt or missing.
+
+        Args:
+            rel_path: Path of the file to restore, relative to ``self.root``.
+            archetype_base: Directory containing reference archetypes
+                (default ``"nucleus/Z-Spore/archetypes"``).
+
+        Returns:
+            ``True`` if the file was successfully restored, ``False`` otherwise.
+        """
+        filename = Path(rel_path).name
+        archetype_path = self.root / archetype_base / filename
+        if not archetype_path.exists():
+            _log.warning("[Healer] No archetype found for %s in %s", filename, archetype_base)
+            return False
+        dest = self.root / rel_path
+        try:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(str(archetype_path), str(dest))
+            _log.info("[Healer] Restored %s from archetype.", rel_path)
+            return True
+        except (OSError, PermissionError) as exc:
+            _log.error("[Healer] Failed to restore %s: %s", rel_path, exc)
+            return False
+
+    def scan_and_heal(
+        self,
+        root: "str | None" = None,
+        patterns: "list[str] | None" = None,
+    ) -> dict:
+        """Scan files under *root* and call :meth:`heal_file` on each.
+
+        Args:
+            root: Directory to scan (default: ``self.root``).
+            patterns: List of glob patterns to match (default: ``["**/*.py"]``).
+
+        Returns:
+            A dict with keys ``scanned``, ``healed``, and ``errors``.
+        """
+        scan_root = Path(root) if root else self.root
+        if patterns is None:
+            patterns = ["**/*.py"]
+
+        scanned = 0
+        healed = 0
+        errors = 0
+
+        for pattern in patterns:
+            for full_path in scan_root.glob(pattern):
+                if not full_path.is_file():
+                    continue
+                try:
+                    rel = str(full_path.relative_to(self.root))
+                    before_mtime = full_path.stat().st_mtime
+                    self.heal_file(rel)
+                    after_mtime = full_path.stat().st_mtime if full_path.exists() else None
+                    scanned += 1
+                    if after_mtime is not None and after_mtime != before_mtime:
+                        healed += 1
+                except Exception as exc:  # noqa: BLE001
+                    _log.error("[Healer] scan_and_heal error on %s: %s", full_path, exc)
+                    errors += 1
+                    scanned += 1
+
+        _log.info(
+            "[Healer] scan_and_heal complete: scanned=%d healed=%d errors=%d",
+            scanned,
+            healed,
+            errors,
+        )
+        return {"scanned": scanned, "healed": healed, "errors": errors}
+
+    def emit_repair_needed(self, rel_path: str, reason: str) -> None:
+        """Emit a ``repair_needed`` event via :class:`EventBus` if available.
+
+        Silently no-ops when the import fails (e.g., in isolated test environments).
+
+        Args:
+            rel_path: The relative path of the file that needs repair.
+            reason: Human-readable description of why repair is needed.
+        """
+        try:
+            from organs.D_Execution.organs.engine.event_bus import EventBus  # type: ignore[import]
+
+            bus = EventBus()
+            bus.emit({"type": "repair_needed", "path": rel_path, "reason": reason})
+        except Exception:  # noqa: BLE001 — graceful no-op
+            _log.debug("[Healer] emit_repair_needed: EventBus unavailable, skipping.")
+
     def validate_internal_state(self) -> bool:
         return True
 
@@ -80,3 +175,4 @@ if __name__ == "__main__":
     # 事前自审：目标路径是否安全？是的，受 BaseMembrane 约束。
     # 逻辑是否真实提取？是的，重构了 ZeroClaw 的核心 heal 逻辑。
     Healer.heal_file("nucleus/Z-Core/L0-Genome/rules/R0-LEGACY-00-identity.md")
+
