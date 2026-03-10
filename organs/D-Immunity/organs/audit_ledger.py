@@ -720,6 +720,146 @@ class AuditLedger(BaseMembrane):
             _log.error("export_to_json file write failed: %s", e)
             raise
 
+    # ------------------------------------------------------------------
+    # Archival / rotation helpers
+    # ------------------------------------------------------------------
+
+    def get_db_size_mb(self) -> float:
+        """Return current SQLite database file size in MB.
+
+        Returns:
+            Size in megabytes, or ``0.0`` for in-memory / non-existent DBs.
+        """
+        if str(self.db_path) == ":memory:" or not self.db_path.exists():
+            return 0.0
+        return os.path.getsize(self.db_path) / (1024 * 1024)
+
+    def archive_old_records(
+        self,
+        days_to_keep: int = 30,
+        archive_path: str | Path | None = None,
+    ) -> int:
+        """Move records older than *days_to_keep* days to a separate archive DB.
+
+        The archive DB is placed next to the main DB as
+        ``audit_log_archive_YYYYMMDD.db`` unless *archive_path* is explicitly
+        provided.
+
+        Args:
+            days_to_keep: Records with ``timestamp`` older than this many days
+                are moved to the archive.
+            archive_path: Explicit path for the archive SQLite file.  When
+                ``None`` the archive is created next to the main DB with the
+                current date embedded in the filename.
+
+        Returns:
+            The number of records that were moved to the archive.
+        """
+        cutoff = time.time() - days_to_keep * 86400
+
+        # Drain the in-memory queue so we don't miss recently-logged records.
+        self._flush_audit_cache()
+
+        with self._queue_lock:
+            conn = self._get_conn()
+            rows = conn.execute(
+                """
+                SELECT id, timestamp, chain_hash, actor, action, resource, result, details, prev_hash
+                FROM audit_log
+                WHERE timestamp < ?
+                ORDER BY id ASC
+                """,
+                (cutoff,),
+            ).fetchall()
+
+            if not rows:
+                return 0
+
+            # Resolve archive path.
+            if archive_path is None:
+                date_str = time.strftime("%Y%m%d")
+                arch = self.db_path.parent / f"audit_log_archive_{date_str}.db"
+            else:
+                arch = Path(archive_path)
+
+            # Write old records to the archive DB.
+            arch_conn = sqlite3.connect(str(arch))
+            try:
+                arch_conn.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS audit_log (
+                        id        INTEGER PRIMARY KEY AUTOINCREMENT,
+                        timestamp REAL    NOT NULL,
+                        chain_hash TEXT   NOT NULL,
+                        actor     TEXT    NOT NULL,
+                        action    TEXT    NOT NULL,
+                        resource  TEXT    NOT NULL,
+                        result    TEXT    NOT NULL,
+                        details   TEXT,
+                        prev_hash TEXT
+                    )
+                    """
+                )
+                arch_conn.executemany(
+                    """
+                    INSERT INTO audit_log
+                        (id, timestamp, chain_hash, actor, action, resource, result, details, prev_hash)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    rows,
+                )
+                arch_conn.commit()
+            finally:
+                arch_conn.close()
+
+            # Remove the archived rows from the main DB and reclaim space.
+            conn.execute("DELETE FROM audit_log WHERE timestamp < ?", (cutoff,))
+            conn.commit()
+            conn.execute("VACUUM")
+
+            count = len(rows)
+            _log.info(
+                "AuditLedger.archive_old_records: archived %d records to %s",
+                count,
+                arch,
+            )
+            return count
+
+    def prune_old_records(self, days_to_keep: int = 90) -> int:
+        """Delete records older than *days_to_keep* days from the main DB.
+
+        This is a hard-delete — use :meth:`archive_old_records` first if you
+        need to retain data.
+
+        Args:
+            days_to_keep: Records with ``timestamp`` older than this many days
+                are permanently removed.
+
+        Returns:
+            The number of rows deleted.
+        """
+        cutoff = time.time() - days_to_keep * 86400
+
+        # Drain the in-memory queue first.
+        self._flush_audit_cache()
+
+        with self._queue_lock:
+            conn = self._get_conn()
+            cursor = conn.execute(
+                "DELETE FROM audit_log WHERE timestamp < ?",
+                (cutoff,),
+            )
+            conn.commit()
+            count = cursor.rowcount
+            conn.execute("VACUUM")
+
+            _log.info(
+                "AuditLedger.prune_old_records: deleted %d records older than %d days",
+                count,
+                days_to_keep,
+            )
+            return count
+
 
 if __name__ == "__main__":
     # 事前自审：是否遵守了求真务实准则？是的，实装了不可篡改的审计链。

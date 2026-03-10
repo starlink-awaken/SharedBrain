@@ -21,6 +21,8 @@ import json
 import os
 import sqlite3
 import sys
+import time
+from pathlib import Path
 
 import pytest
 
@@ -300,3 +302,144 @@ class TestPermissionGuardPathTraversal:
         from permission_guard import _normalize_resource_path as norm
         result = norm("/etc/pass\x00wd")
         assert result is None
+
+
+# ===========================================================================
+# Archival / rotation
+# ===========================================================================
+
+
+class TestAuditLedgerArchival:
+    """Tests for AuditLedger archival and rotation helpers."""
+
+    # ------------------------------------------------------------------
+    # Helpers
+    # ------------------------------------------------------------------
+
+    def _make_ledger(self, tmp_path, name: str = "audit.db") -> "AuditLedger":
+        """Return a fresh AuditLedger backed by a real file in *tmp_path*."""
+        db_file = tmp_path / name
+        return AuditLedger(db_path=db_file)
+
+    def _insert_raw(self, ledger: "AuditLedger", timestamp: float) -> None:
+        """Bypass the high-level API to insert a record with an explicit timestamp."""
+        conn = ledger._get_conn()
+        conn.execute(
+            """
+            INSERT INTO audit_log
+                (timestamp, chain_hash, actor, action, resource, result, details, prev_hash)
+            VALUES (?, 'deadbeef01234567', '@test', 'READ', '/tmp/f', 'SUCCESS', NULL, 'GENESIS_BLOCK')
+            """,
+            (timestamp,),
+        )
+        conn.commit()
+
+    def _row_count(self, ledger: "AuditLedger") -> int:
+        return ledger._get_conn().execute("SELECT COUNT(*) FROM audit_log").fetchone()[0]
+
+    # ------------------------------------------------------------------
+    # get_db_size_mb
+    # ------------------------------------------------------------------
+
+    def test_get_db_size_mb_returns_float(self, tmp_path):
+        """Returns 0.0 (float) when db_path doesn't exist (in-memory simulation)."""
+        ledger = self._make_ledger(tmp_path)
+        # Point at a path that will never exist — same behaviour as :memory:
+        ledger.db_path = Path("/nonexistent/__audit_test_inmemory__.db")
+        result = ledger.get_db_size_mb()
+        assert isinstance(result, float)
+        assert result == 0.0
+
+    def test_get_db_size_mb_file_db(self, tmp_path):
+        """Returns a positive float once at least one record has been written."""
+        ledger = self._make_ledger(tmp_path)
+        ledger.log_action("@agent", "READ", "/tmp/f", "SUCCESS")
+        ledger._flush_audit_cache()
+        size = ledger.get_db_size_mb()
+        assert isinstance(size, float)
+        assert size > 0.0
+
+    # ------------------------------------------------------------------
+    # archive_old_records
+    # ------------------------------------------------------------------
+
+    def test_archive_old_records_moves_records(self, tmp_path):
+        """5 old records are moved; 3 recent records remain in the main DB."""
+        ledger = self._make_ledger(tmp_path)
+        now = time.time()
+        old_ts = now - 40 * 86400  # 40 days ago
+
+        for _ in range(5):
+            self._insert_raw(ledger, old_ts)
+        for _ in range(3):
+            self._insert_raw(ledger, now)
+
+        archive_file = tmp_path / "archive.db"
+        count = ledger.archive_old_records(days_to_keep=30, archive_path=archive_file)
+
+        assert count == 5
+        assert self._row_count(ledger) == 3
+
+    def test_archive_old_records_creates_archive_db(self, tmp_path):
+        """The archive SQLite file is created on disk."""
+        ledger = self._make_ledger(tmp_path)
+        old_ts = time.time() - 40 * 86400
+        self._insert_raw(ledger, old_ts)
+
+        archive_file = tmp_path / "my_archive.db"
+        ledger.archive_old_records(days_to_keep=30, archive_path=archive_file)
+
+        assert archive_file.exists()
+
+    def test_archive_old_records_zero_when_none_old(self, tmp_path):
+        """Returns 0 and leaves the main DB untouched when all records are recent."""
+        ledger = self._make_ledger(tmp_path)
+        now = time.time()
+        for _ in range(3):
+            self._insert_raw(ledger, now)
+
+        archive_file = tmp_path / "archive_empty.db"
+        count = ledger.archive_old_records(days_to_keep=30, archive_path=archive_file)
+
+        assert count == 0
+        assert self._row_count(ledger) == 3
+
+    # ------------------------------------------------------------------
+    # prune_old_records
+    # ------------------------------------------------------------------
+
+    def test_prune_old_records_deletes(self, tmp_path):
+        """All records older than the threshold are permanently deleted."""
+        ledger = self._make_ledger(tmp_path)
+        old_ts = time.time() - 100 * 86400  # 100 days ago
+        for _ in range(4):
+            self._insert_raw(ledger, old_ts)
+
+        ledger.prune_old_records(days_to_keep=90)
+
+        assert self._row_count(ledger) == 0
+
+    def test_prune_old_records_keeps_recent(self, tmp_path):
+        """Records within the retention window survive pruning."""
+        ledger = self._make_ledger(tmp_path)
+        now = time.time()
+        old_ts = now - 100 * 86400
+
+        for _ in range(3):
+            self._insert_raw(ledger, old_ts)
+        for _ in range(2):
+            self._insert_raw(ledger, now)
+
+        ledger.prune_old_records(days_to_keep=90)
+
+        assert self._row_count(ledger) == 2
+
+    def test_prune_returns_count(self, tmp_path):
+        """Return value matches the exact number of rows deleted."""
+        ledger = self._make_ledger(tmp_path)
+        old_ts = time.time() - 200 * 86400  # 200 days ago
+        for _ in range(7):
+            self._insert_raw(ledger, old_ts)
+
+        count = ledger.prune_old_records(days_to_keep=90)
+        assert count == 7
