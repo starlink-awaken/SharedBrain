@@ -46,11 +46,13 @@ cd SharedBrain
 ### Step 2 — Install dependencies
 
 ```bash
-# Install all runtime + dev dependencies
-pip install -r requirements.txt
+# Create a virtualenv
+python3.13 -m venv .venv
+source .venv/bin/activate
 
-# Or install as an editable package (recommended for development)
-pip install -e .
+# Install runtime + dev dependencies
+pip install -r requirements/core.txt
+pip install -r requirements/dev.txt
 ```
 
 ### Step 3 — Verify the install

@@ -64,7 +64,7 @@ P10 product ops targets every `⚠️` and `❌` above.
 The canonical first-run experience for P10:
 
 ```
-Step 0  git clone + pip install -e .                        [<2 min]
+Step 0  git clone + venv + requirements/core.txt            [<2 min]
 Step 1  ./bos boot                                          [<1 min]
         → starts daemon, checks ports 7420/8080
         → runs ./bos doctor (auto-fix mode)

@@ -29,6 +29,18 @@ Keywords: [routing, navigation, setup, test, lint, git, ports, symlinks, entry-p
 | Architecture deep-dive | `docs/20-architecture/` |
 | System constitution | `SOUL.md` |
 
+## 🧭 Top-level boundary classes
+
+- `Core Runtime`: `nucleus/`, `organs/`, `bin/`, `config/`, `data/`, `tests/`, `deployment/`, `demos/`
+- `Governance & Documentation`: `docs/`, `SOUL.md`, `AGENTS.md`, `README.md`, `conductor/`
+- `Local / External Agent State`: `.agent/`, `.claude/`, `.gemini/`, `.kiro/`, `.omc/`, `.serena/`, `.sisyphus/`, `.plan/`
+- `Ephemeral / Machine-local`: `.venv/`, `.pytest_cache/`, `.ruff_cache/`, `.hypothesis/`, `logs/`, `tmp*/`, `__pycache__/`
+
+Rules:
+- Do not add product/runtime code under `Local / External Agent State`.
+- Treat these hidden tool directories as workstation or tool-integration assets unless a specific doc explicitly says otherwise.
+- If a doc references files under those directories, read it as workflow context or historical evidence, not as a canonical runtime module.
+
 ## 🗺️ Layer dependency (single-direction — never reverse)
 
 ```
@@ -97,7 +109,7 @@ Direct cross-domain import is forbidden.
 
 **P-9-02** Built-in roles → `config/roles/<role>.md`; built-in plugins → `config/plugins/examples/`; old root `roles/` and `plugins/` dirs deleted in P9.
 
-**P-9-03** No new root-level code modules. New functionality goes into `nucleus/` (kernel tier) or `organs/D-*/` (domain tier). `conductor/` is documentation-only (pure Markdown).
+**P-9-03** No new root-level runtime domains. New functionality goes into `nucleus/` (kernel tier) or `organs/D-*/` (domain tier). `conductor/` is docs-first governance/orchestration guidance; limited support code is allowed there only when it remains non-runtime-core and is explicitly documented.
 
 **P-10-01** Cognitive Sifting: Long-running agent tasks should utilize `D-Memory-Sifter` (Think-and-Rank) to filter context before main inference.
 

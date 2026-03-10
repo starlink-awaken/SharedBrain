@@ -35,6 +35,10 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-013 | MCP `/synapse/hello` + `/synapse/ping` had no E2E test coverage | IN_PROGRESS | Phase 3 | Phase 4 WS-Q |
 | TD-014 | Calculator plugin uses `eval()` — needs fuzzing/sandboxing | ✅ RESOLVED | Phase 3 | Phase 10A (commit 4f3b575dd) |
 | TD-015 | `bos health --verbose` SLO data has no real recording call | ✅ RESOLVED | Phase 3 | Phase 10A (commit b2de755dc) |
+| TD-016 | Python version policy drift across docs / governance / build metadata | ✅ RESOLVED | Phase 10 review | Phase 10 review (2026-03-10) |
+| TD-017 | Packaging metadata does not match actual repo layout/runtime model | ✅ RESOLVED | Phase 10 review | Phase 10 review (2026-03-10) |
+| TD-018 | `conductor/` documented as docs-only but contains executable Python | IN_PROGRESS | Phase 10 review | — |
+| TD-019 | Top-level auxiliary agent/workflow directories lack clear boundary model | IN_PROGRESS | Phase 10 review | — |
 
 ---
 
@@ -52,6 +56,10 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-013 | MCP `/synapse/hello` 未在真实环境端对端测试 | Phase 3 回顾 | P1 | 系统稳定性 | IN_PROGRESS |
 | TD-014 | Calculator plugin `eval()` 安全性需 fuzzing 测试 | Phase 3 回顾 | P2 | 安全性 | ✅ RESOLVED (commit 4f3b575dd) |
 | TD-015 | `bos health --verbose` SLO 数据尚无真实 recording 调用 | Phase 3 回顾 | P2 | 可观测性 | ✅ RESOLVED (commit b2de755dc) |
+| TD-016 | Python 版本口径在 AGENTS/README/pyproject 中不一致 | 架构审查 2026-03-10 | P0 | 环境一致性 / CI / onboarding | ✅ RESOLVED |
+| TD-017 | 打包元数据与实际运行模型不一致 | 架构审查 2026-03-10 | P0 | 构建/发布/安装语义 | ✅ RESOLVED |
+| TD-018 | `conductor/` 文档边界与实际代码内容冲突 | 架构审查 2026-03-10 | P1 | 治理一致性 / 目录边界 | IN_PROGRESS |
+| TD-019 | 根目录辅助 agent/workflow 目录边界不清 | 架构审查 2026-03-10 | P1 | 上手成本 / 维护复杂度 | IN_PROGRESS |
 
 ---
 
@@ -65,6 +73,8 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-001 | AGENTS.md 420行超限 | Phase 6 | AGENTS.md 精简至105行导航页 (≤150) |
 | TD-005 | `/health` 端点返回简单200 | Phase 6 | bos_daemon/api.py 实现了含组件检查的详细健康端点 |
 | TD-007 | CI 中无自动化元数据审计 | Phase 6 | bin/metadata_audit.py 创建（scan/fix/strict 模式）|
+| TD-016 | Python 版本策略口径漂移 | 2026-03-10 | 根仓库与活跃子包的 `pyproject.toml`、README、AGENTS、Quick Start、Getting Started、Developer/Operations 文档统一到 Python 3.13 基线 |
+| TD-017 | 打包元数据与实际运行模型不一致 | 2026-03-10 | 根仓库明确为 repo-root source-run 平台；误导性的 editable install/requirements.txt 安装指引与无效分发暗示已清理 |
 
 ---
 
@@ -76,6 +86,17 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | P1 | 影响开发效率或Agent可读性 | 下一里程碑内 |
 | P2 | 影响代码质量/可维护性 | 下一阶段内 |
 | P3 | 优化项 | 有空闲时处理 |
+
+---
+
+## Phase 10 退出标准（TD-016 ~ TD-019）
+
+| TD | 退出标准 |
+|----|---------|
+| TD-016 | 根仓库与活跃子包的 `pyproject.toml`、README、AGENTS、Quick Start、Getting Started、Developer/Operations 文档全部统一到 Python 3.13 运行时基线 |
+| TD-017 | 根仓库不再把自己描述成标准可分发包；安装/启动文档统一为 repo-root source-run 模型；误导性的 editable install 指引和无效入口点已移除 |
+| TD-018 | 根导航与 `conductor/` 导航对 `conductor/` 的边界描述一致；`arena/` 被明确标注为受控支撑代码，后续是否迁移另行处理 |
+| TD-019 | 根导航、README、onboarding 文档和边界白名单文档对隐藏目录的分类一致，并明确哪些是本地/外部 agent 或 MCP 工作流状态、哪些可安全忽略 |
 
 ---
 

@@ -50,6 +50,8 @@ htmlcov/
 *.swp
 *.swo
 *~
+
+# External agent / local workflow state (not product runtime modules)
 .serena/
 .crush/
 .kiro/
@@ -58,6 +60,8 @@ htmlcov/
 .agent/
 .hypothesis/
 .gemini/
+.plan/
+.benchmarks/
 .spec-workflow/
 .conductor/
 .omc/

@@ -108,6 +108,7 @@ python3 bin/bos-dev contexts --check-all
 | 文档 | 描述 |
 |------|------|
 | [02-quick-start.md](./docs/00-overview/02-quick-start.md) | 安装、配置、首次使用 |
+| [08-repository-boundaries.md](./docs/00-overview/08-repository-boundaries.md) | 仓库边界、隐藏目录白名单与可忽略项 |
 | [33-cli-guide.md](./docs/30-user-guides/33-cli-guide.md) | 完整 CLI 命令参考 |
 | [53-architecture-simplified.md](./docs/50-reference/53-architecture-simplified.md) | 架构简明指南 |
 | [42-deployment-guide.md](./docs/40-operations/42-deployment-guide.md) | 部署与运维手册 |
@@ -121,6 +122,19 @@ python3 bin/bos-dev contexts --check-all
 | [docs/40-operations/](./docs/40-operations/) | 部署、监控、故障排除 |
 | [docs/60-api/](./docs/60-api/) | BOS-URI 能力目录与 API 参考 |
 | [docs/90-internal/](./docs/90-internal/) | ADR 决策记录与治理文档 |
+
+---
+
+## 🧭 仓库边界速记
+
+顶层目录不要混着看，不然很容易把本地 agent 配置当成项目源码：
+
+- **核心运行时**：`nucleus/`、`organs/`、`bin/`、`config/`、`data/`、`tests/`
+- **治理与文档**：`docs/`、`SOUL.md`、`AGENTS.md`、`README.md`、`conductor/`
+- **本地 / 外部 Agent 工作流状态**：`.agent/`、`.claude/`、`.gemini/`、`.kiro/`、`.omc/`、`.serena/`、`.sisyphus/`、`.plan/`
+- **机器本地临时产物**：`.venv/`、`.pytest_cache/`、`.ruff_cache/`、`.hypothesis/`、`logs/`、`tmp*/`
+
+其中隐藏目录里很多是其他 agent、MCP 或个人工作流工具的配置，不属于 B-OS 核心产品代码。除非文档明确要求，否则不要往这些目录塞运行时代码，也不要把它们当成架构分层的一部分。完整白名单见 [08-repository-boundaries.md](./docs/00-overview/08-repository-boundaries.md)。
 
 ---
 

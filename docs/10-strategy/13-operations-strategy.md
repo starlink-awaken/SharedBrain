@@ -753,7 +753,7 @@ echo "[BACKUP] Completed: ${BACKUP_PATH}"
 
 **场景 3: 完整系统迁移（新主机）**
 ```
-1. 在新主机安装依赖: pip install -r requirements.txt
+1. 在新主机安装依赖: python3.13 -m venv .venv && source .venv/bin/activate && pip install -r requirements/core.txt
 2. 从 Git 恢复代码: git clone <repo>
 3. 恢复数据库备份至目标路径
 4. 重建环境变量文件 config/env/.env
@@ -945,7 +945,7 @@ git pull origin main
 git checkout v5.5.0
 
 # 4. 依赖更新
-pip install -r requirements.txt --upgrade
+pip install -r requirements/core.txt --upgrade
 
 # 5. 数据库迁移（如有）
 ./bos migrate up
@@ -980,7 +980,7 @@ pytest tests/integration/ -m "not requires_daemon" -q
 ```bash
 # 快速回滚（代码回滚 + 数据保持）
 git checkout v5.4.1
-pip install -r requirements.txt
+pip install -r requirements/core.txt
 ./bos daemon restart
 
 # 完整回滚（数据也回滚，仅在数据层不兼容时使用）

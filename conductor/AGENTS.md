@@ -3,13 +3,13 @@ Type: DomainNavigator
 Layer: L1
 Domain: conductor
 Status: ACTIVE
-Updated: 2026-03-07
+Updated: 2026-03-10
 Authority: 4
 Compiled-From: []
 Keywords: [conductor, symphony, orchestration, multi-agent, phase, track, SSOT]
 ---
 
-# 🎼 conductor — 编排状态与产品指南层
+# 🎼 conductor — 编排治理与支撑工具层
 
 ## ⚡ 快查
 
@@ -20,7 +20,7 @@ Keywords: [conductor, symphony, orchestration, multi-agent, phase, track, SSOT]
 
 ## 🗺️ 位置与职责
 
-> `conductor/` 是 B-OS 的**编排配置与产品决策文档**层，存储工作流定义、技术选型、产品指南和工作轨道。它主要由 Markdown 文件组成（非 Python 代码），为所有开发工作提供权威的方向性文档。
+> `conductor/` 是 B-OS 的**编排治理与产品决策**层，存储工作流定义、技术选型、产品指南和工作轨道。它以 Markdown 文档为主，同时允许少量与编排、评估、开发流程直接相关的支撑代码；这里不是业务运行时主层。
 
 ## 📁 路由表
 
@@ -33,7 +33,7 @@ Keywords: [conductor, symphony, orchestration, multi-agent, phase, track, SSOT]
 | `workflow.md` | 工作流定义——开发、测试、部署的标准工作流程 | 了解标准工作流程时 |
 | `tracks.md` | 工作轨道总览——所有活跃工作轨道的索引 | 了解当前工作方向和优先级时 |
 | `tracks/` | 单独轨道定义目录——每个工作轨道的详细规范 | 查看或定义具体工作轨道时 |
-| `arena/` | Arena 编排——agent 竞技场和性能评估配置 | 配置或查看 agent 评估环境时 |
+| `arena/` | Arena 编排与评估支撑代码——agent 竞技场、场景定义、性能评估 harness | 配置、扩展或查看 agent 评估环境时 |
 | `code_styleguides/` | 代码风格指南（`python.md` 等） | 查阅语言特定编码规范时 |
 | `setup_state.json` | 系统设置状态持久化 | 读取或更新系统初始化状态时 |
 
@@ -48,7 +48,8 @@ Keywords: [conductor, symphony, orchestration, multi-agent, phase, track, SSOT]
 
 ### 约束
 
-- **这里是文档/配置层，不是代码层**：不在 `conductor/` 放 Python 业务逻辑
+- **这里不是业务运行时主层**：不在 `conductor/` 放领域逻辑、守护进程逻辑或新的根级运行时模块
+- 允许的可执行内容仅限**编排/评估/开发流程支撑代码**，且必须有清晰文档入口与边界说明
 - `tech-stack.md` 是技术选型的**单一权威来源（SSOT）**：工具链变更必须先在此更新
 - `product.md` / `product-guidelines.md` 的变更需要产品决策者审批
 - 工作轨道目录名称包含日期（`YYYYMMDD`），确保历史可追溯
@@ -71,12 +72,12 @@ tracks/
 
 ### Arena 配置
 
-`arena/arena.py` 是 arena 编排逻辑入口，`arena/__init__.py` 暴露配置接口。修改 agent 评估环境时，同步更新 `bin/devtools/arena_engine.py`。
+`arena/arena.py` 是 arena 编排与评估 harness 入口，`arena/__init__.py` 暴露配置接口。修改 agent 评估环境时，同步检查 `bin/devtools/arena_engine.py` 是否仍与这里的语义一致。
 
 ## 🔗 依赖关系
 
-- **依赖于**: 无（纯文档/配置层）
-- **被依赖于**: 所有开发工作（技术决策参考），`bin/devtools/`（遵循风格指南），`nucleus/`（遵循架构原则），CI/CD（workflow 定义参考）
+- **依赖于**: 核心运行时约束（架构/接口语义），以及少量标准库/评估支撑模块（仅限 `arena/` 等受控目录）
+- **被依赖于**: 所有开发工作（技术决策参考），`bin/devtools/`（遵循风格指南），`nucleus/`（遵循架构原则），测试与评估工具链（读取编排/arena 约定），CI/CD（workflow 定义参考）
 - **对外接口**:
   - Markdown 文档（人类可读）
   - `setup_state.json`（机器可读状态）

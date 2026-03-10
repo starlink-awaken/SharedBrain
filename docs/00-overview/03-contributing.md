@@ -32,8 +32,13 @@ Welcome. This guide covers how to contribute code, scripts, organs, and document
 git clone <repo-url> SharedBrain
 cd SharedBrain
 
-# Install Python deps (uses pyproject.toml)
-pip install -e ".[dev]"
+# Create a virtualenv (recommended)
+python3.13 -m venv .venv
+source .venv/bin/activate
+
+# Install Python deps
+pip install -r requirements/core.txt
+pip install -r requirements/dev.txt
 
 # Install pre-commit hooks
 pre-commit install
@@ -63,8 +68,15 @@ SharedBrain/
 ├── docs/                # Documentation
 │   ├── DEVTOOLS_CATALOG.md
 │   └── CONTRIBUTING.md  # This file
-└── pyproject.toml
+├── .agent/ .claude/ .gemini/ ...   # Local/external agent or MCP workflow state
+└── pyproject.toml    # Tooling config for the repo-root runtime model
 ```
+
+Important boundary:
+
+- Hidden tool directories such as `.agent/`, `.claude/`, `.gemini/`, `.kiro/`, `.omc/`, `.serena/`, `.sisyphus/`, `.plan/` are not core product modules.
+- Treat them as local workstation state, external agent integration assets, or workflow evidence unless a canonical doc explicitly promotes something inside them.
+- New runtime/product code belongs in `nucleus/`, `organs/`, `bin/`, or `config/`, not in those hidden directories.
 
 ---
 
@@ -182,7 +194,7 @@ Run `bin/devtools/scan_organs_metadata.py` after adding/modifying organs to veri
 
 ### Python
 
-- **Python 3.10+** — use modern syntax (`match`, `|` union types, `dict[str, int]` not `Dict`)
+- **Python 3.13+** — use modern syntax (`match`, `|` union types, `dict[str, int]` not `Dict`)
 - **Ruff** for linting and formatting — `bin/bos-dev lint` runs it
 - **Type hints** on all public functions
 - **Docstrings** on all public classes and functions (Google style)

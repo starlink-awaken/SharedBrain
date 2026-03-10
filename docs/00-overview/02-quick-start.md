@@ -7,11 +7,12 @@ Authority: docs/AGENTS.md
 
 > Get up and running with SharedBrain B-OS in 5 minutes.
 
-**Prerequisites:** Python 3.11+, the repo cloned and dependencies installed.
+**Prerequisites:** Python 3.13+, the repo cloned and core dependencies installed.
 
 ```bash
 cd /Volumes/Model/Workspace/SharedBrain
-pip install -r requirements.txt   # or: pip install -e .
+python3.13 -m venv .venv && source .venv/bin/activate
+pip install -r requirements/core.txt
 ```
 
 ---

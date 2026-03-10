@@ -576,7 +576,7 @@ SharedBrain B-OS 已完成从概念验证到功能完整 Beta 的转变。截至
 | 关键贡献者流失 | 低 | 极高 | 🟡 7 | 文档化 AGENTS.md、录制架构视频教程、扩大核心团队 |
 | SQLite 在高并发下的性能瓶颈 | 中 | 中 | 🟡 6 | M1 WAL 优化 + 监控 DB 锁竞争 + 提前规划 PostgreSQL 迁移 |
 | LangChain/CrewAI 推出竞争性功能 | 高 | 中 | 🟠 6 | 加速差异化功能（EU 系统、BOS-URI、自主进化）发布 |
-| Python 3.10+ 依赖兼容性 | 低 | 低 | 🟢 2 | pyproject.toml 固定最低版本，CI 多版本矩阵测试 |
+| Python 3.13+ 运行时依赖一致性 | 低 | 低 | 🟢 2 | pyproject.toml 固定最低版本，CI 与文档统一到单一运行时基线 |
 | SOVEREIGN_KEY 泄露 | 低 | 极高 | 🟠 7 | 密钥轮换机制 + 审计链异常检测 + 立即失效机制 |
 | 测试套件维护成本过高 | 中 | 中 | 🟡 6 | 标记慢测试 (`@pytest.mark.slow`)，CI 分层运行策略 |
 

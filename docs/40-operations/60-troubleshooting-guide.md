@@ -219,7 +219,7 @@ docker compose logs harness-core | grep -A 20 "Traceback"
 
 | 错误类型 | 原因 | 解决方案 |
 |---------|------|---------|
-| ImportError | 模块未找到 | `pip install -r requirements.txt` |
+| ImportError | 模块未找到 | `pip install -r requirements/core.txt` |
 | KeyError | 字典键不存在 | 检查输入数据 |
 | ConnectionError | 外部服务不可用 | 检查依赖服务 |
 

@@ -122,15 +122,13 @@ brew install --cask docker
 
 ```bash
 # 创建虚拟环境（推荐）
-python3 -m venv venv
-source venv/bin/activate  # Linux/macOS
-# 或 venv\Scripts\activate  # Windows
+python3.13 -m venv .venv
+source .venv/bin/activate  # Linux/macOS
+# 或 .venv\\Scripts\\activate  # Windows
 
 # 安装依赖
-pip install -r requirements.txt
-
-# 或使用 pyproject.toml
-pip install -e .
+pip install -r requirements/core.txt
+pip install -r requirements/dev.txt
 ```
 
 ---
@@ -362,7 +360,7 @@ echo "=== 检查完成 ==="
 
 在继续部署前，确保以下所有项都为 ✅:
 
-- [ ] Python 3.11+ 已安装
+- [ ] Python 3.13+ 已安装
 - [ ] Docker 24.0+ 已安装并运行
 - [ ] Docker Compose 2.20+ 已安装
 - [ ] Git 2.30+ 已安装

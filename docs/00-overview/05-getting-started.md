@@ -20,7 +20,7 @@ running in three steps.
 
 | Requirement | Minimum | Recommended |
 |---|---|---|
-| Python | 3.10 | 3.12 |
+| Python | 3.13 | 3.13.x |
 | RAM | 4 GB | 8 GB |
 | Disk | 2 GB free | 10 GB free |
 | OS | macOS / Linux | macOS 14+ / Ubuntu 22.04+ |
@@ -35,7 +35,7 @@ Check your Python version:
 
 ```bash
 python3 --version
-# Expected: Python 3.10.x or higher
+# Expected: Python 3.13.x
 ```
 
 ---
@@ -64,8 +64,16 @@ pip install -r requirements/memory.txt
 
 > **Tip**: Use a virtual environment to keep your global Python clean:
 > ```bash
-> python3 -m venv .venv && source .venv/bin/activate
+> python3.13 -m venv .venv && source .venv/bin/activate
 > ```
+
+### Repository boundary note
+
+At the repository root you will also see hidden directories such as `.agent/`, `.claude/`,
+`.gemini/`, `.kiro/`, `.omc/`, `.serena/`, `.sisyphus/`, and `.plan/`. These are local or
+external agent workflow/configuration directories, not core B-OS runtime modules. Treat them
+as tool state unless a canonical document explicitly tells you to interact with one. For the
+full whitelist and boundary rules, see [`08-repository-boundaries.md`](./08-repository-boundaries.md).
 
 ### 3. Verify the installation
 
