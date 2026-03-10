@@ -199,6 +199,113 @@ class _CausalityResonanceEngine(BaseMembrane):
         except sqlite3.Error:
             pass  # 事件日志失败不阻断主流程
 
+    # ------------------------------------------------------------------
+    # P2 enhancements: chain depth verification, bulk audit, orphan scan
+    # ------------------------------------------------------------------
+
+    def verify_chain_depth(
+        self, file_path: str, max_depth: int = 5
+    ) -> tuple[bool, list[str]]:
+        """Recursively follow the Authority chain up to max_depth levels.
+
+        Returns (True, [chain_path1, chain_path2, ...]) if the full chain is valid.
+        Returns (False, [..., broken_link]) if a link is missing/broken.
+        Circular references are detected and treated as broken.
+        """
+        return self._verify_chain_depth_rec(file_path, max_depth, set())
+
+    def _verify_chain_depth_rec(
+        self, file_path: str, depth: int, visited: set[str]
+    ) -> tuple[bool, list[str]]:
+        """Internal recursive helper for verify_chain_depth."""
+        # Step 1: Verify the authority chain for this node
+        ok, _ = self.verify_authority_chain(file_path)
+        if not ok:
+            return False, [file_path, "BROKEN"]
+
+        # Step 2: Parse frontmatter Authority field
+        path = Path(file_path)
+        if not path.exists() or path.suffix not in (".md", ".yaml", ".yml"):
+            return True, [file_path]
+
+        try:
+            content = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return True, [file_path]
+
+        match = _FRONTMATTER_RE.match(content)
+        if not match:
+            return True, [file_path]
+
+        fm_text = match.group(1)
+        auth_match = _AUTHORITY_RE.search(fm_text)
+
+        # Step 3: No Authority field or self-declared → terminal valid node
+        if not auth_match:
+            return True, [file_path]
+
+        authority_ref = auth_match.group(1).strip()
+        if authority_ref.upper() in ("SELF", "N/A", "") or authority_ref.startswith("http"):
+            return True, [file_path]
+
+        # Step 4: Resolve to physical path
+        authority_path = _BOS_ROOT / authority_ref
+        auth_str = str(authority_path)
+
+        # Step 5: Circular reference detection
+        if auth_str in visited:
+            return False, [file_path, "CIRCULAR"]
+
+        # Step 6: Depth limit reached — treat chain as valid (conservative)
+        if depth <= 0:
+            return True, [file_path]
+
+        # Step 7: Recurse
+        visited.add(str(path.resolve()) if path.exists() else str(path))
+        ok, chain = self._verify_chain_depth_rec(auth_str, depth - 1, visited)
+        return ok, [file_path] + chain
+
+    def audit_authority_chains(
+        self, paths: list[str]
+    ) -> dict[str, tuple[bool, str]]:
+        """Bulk verify authority chains for multiple files.
+
+        Returns dict mapping path → (ok, message).
+        Uses verify_authority_chain() for each path.
+        """
+        return {path: self.verify_authority_chain(path) for path in paths}
+
+    def scan_orphan_nodes(
+        self, root_dir: str, patterns: list[str] | None = None
+    ) -> list[str]:
+        """Find .md files under root_dir with broken authority chains.
+
+        patterns: optional glob patterns to filter (default: ["**/*.md"])
+        Returns list of file paths with broken Authority chains.
+        Silently skips files that cannot be read.
+        """
+        if patterns is None:
+            patterns = ["**/*.md"]
+
+        root = Path(root_dir)
+        orphans: list[str] = []
+        seen: set[str] = set()
+
+        for pattern in patterns:
+            for path in root.glob(pattern):
+                path_str = str(path)
+                if path_str in seen:
+                    continue
+                seen.add(path_str)
+                try:
+                    ok, _ = self.verify_authority_chain(path_str)
+                    if not ok:
+                        orphans.append(path_str)
+                except Exception:
+                    pass  # silently skip unreadable files
+
+        return orphans
+
 
 # 模块级单例，供 `from causality_resonance_engine import CRE` 使用
 CRE = _CausalityResonanceEngine()
@@ -211,3 +318,11 @@ def verify_authority_chain(path: str) -> bool:
 
 def emit_ripple(source_path: str, event_label: str) -> None:
     CRE.emit_ripple(source_path, event_label)
+
+
+def verify_chain_depth(path: str, max_depth: int = 5) -> tuple[bool, list[str]]:
+    return CRE.verify_chain_depth(path, max_depth)
+
+
+def scan_orphan_nodes(root_dir: str, patterns: list[str] | None = None) -> list[str]:
+    return CRE.scan_orphan_nodes(root_dir, patterns)
