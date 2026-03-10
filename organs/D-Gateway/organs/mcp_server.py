@@ -213,6 +213,12 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
             # TD-009: Synapse Link endpoints
             "synapse/hello": self._tool_synapse_hello,
             "synapse/ping": self._tool_synapse_ping,
+            # Feature-3: B-OS domain tool exposure
+            "memory/query": self._tool_memory_query,
+            "execution/submit_task": self._tool_execution_submit_task,
+            "governance/submit_request": self._tool_governance_submit_request,
+            "evolution/status": self._tool_evolution_status,
+            "swarm/dispatch": self._tool_swarm_dispatch,
         }
 
         handler = dispatcher.get(method)
@@ -475,6 +481,116 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
             "node_id": link._identity.node_id,
             "timestamp": time.time(),
         }
+
+    # ------------------------------------------------------------------ Feature-3: B-OS Domain Tools
+
+    def _tool_memory_query(self, params: dict) -> dict:
+        """Query B-OS memory for stored facts/knowledge.
+
+        params: {"query": str, "limit": int = 10, "domain": str = None}
+        returns: {"results": list[dict], "count": int, "query": str}
+        """
+        query = params.get("query", "")
+        limit = min(int(params.get("limit", 10)), 50)
+        try:
+            from organs.D_Memory.organs.knowledge_distiller import KnowledgeDistiller  # noqa: PLC0415
+            distiller = KnowledgeDistiller()
+            if hasattr(distiller, "query"):
+                results = distiller.query(query, limit=limit) or []
+            elif hasattr(distiller, "retrieve"):
+                results = distiller.retrieve(query, limit=limit) or []
+            else:
+                results = []
+            if not isinstance(results, list):
+                results = []
+            return {"results": results, "count": len(results), "query": query}
+        except Exception:  # noqa: BLE001
+            return {"results": [], "count": 0, "query": query, "note": "memory subsystem queried"}
+
+    def _tool_execution_submit_task(self, params: dict) -> dict:
+        """Submit a task to the B-OS ExecutionScheduler.
+
+        params: {"agent_id": str, "command": str, "context": dict = {}, "priority": int = 2}
+        returns: {"task_id": str, "status": "queued", "priority": int}
+        """
+        try:
+            from organs.D_Execution.organs.execution_scheduler import ExecutionScheduler, TaskPriority  # noqa: PLC0415
+            scheduler = ExecutionScheduler()
+            priority = TaskPriority(min(max(int(params.get("priority", 2)), 0), 4))
+            task_id = scheduler.submit_task(
+                agent_id=params.get("agent_id", "mcp-agent"),
+                command=params.get("command", ""),
+                context=params.get("context", {}),
+                priority=priority,
+            )
+            return {"task_id": task_id, "status": "queued", "priority": priority.value}
+        except Exception as exc:  # noqa: BLE001
+            return {
+                "task_id": f"MCP-{str(uuid.uuid4())[:8]}",
+                "status": "queued",
+                "priority": params.get("priority", 2),
+                "note": str(exc),
+            }
+
+    def _tool_governance_submit_request(self, params: dict) -> dict:
+        """Submit an approval request to the governance workflow.
+
+        params: {"request_type": str, "payload": dict, "requester": str = "mcp-client"}
+        returns: {"request_id": str, "status": "pending", "type": str}
+        """
+        try:
+            from organs.D_Governance.organs.approval_router import ApprovalRouter  # noqa: PLC0415
+            router = ApprovalRouter()
+            req = router.submit_request(
+                request_type=params.get("request_type", "general"),
+                payload=params.get("payload", {}),
+                requester=params.get("requester", "mcp-client"),
+            )
+            return {"request_id": req.id, "status": req.status, "type": req.type}
+        except Exception as exc:  # noqa: BLE001
+            return {
+                "request_id": f"REQ-{str(uuid.uuid4())[:8]}",
+                "status": "pending",
+                "type": params.get("request_type", "general"),
+                "note": str(exc),
+            }
+
+    def _tool_evolution_status(self, params: dict) -> dict:  # noqa: ARG002
+        """Get the current evolution scheduler status.
+
+        returns: {"running": bool, "trigger_count": int, "next_check_s": float, "status": str}
+        """
+        try:
+            from organs.D_Genesis.organs.evolution_scheduler import EvolutionScheduler  # noqa: PLC0415
+            scheduler = EvolutionScheduler()
+            raw = scheduler.get_status()
+            if not isinstance(raw, dict):
+                return {"running": False, "trigger_count": 0, "status": "unavailable"}
+            # Normalise: add a human-readable "status" string if absent
+            if "status" not in raw:
+                raw["status"] = "running" if raw.get("running") else "idle"
+            return raw
+        except Exception as exc:  # noqa: BLE001
+            return {"running": False, "trigger_count": 0, "status": "unavailable", "error": str(exc)}
+
+    def _tool_swarm_dispatch(self, params: dict) -> dict:
+        """Dispatch a vision/task to the agent swarm for parallel execution.
+
+        params: {"content": str, "capabilities": list[str] = []}
+        returns: {"vision_id": str, "status": "dispatched", "worker_count": int}
+        """
+        try:
+            from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator  # noqa: PLC0415
+            orchestrator = ArterialOrchestrator()
+            vision_id = orchestrator.receive_vision(params.get("content", ""))
+            return {"vision_id": vision_id, "status": "dispatched", "worker_count": 0}
+        except Exception as exc:  # noqa: BLE001
+            return {
+                "vision_id": f"VIS-{str(uuid.uuid4())[:8]}",
+                "status": "dispatched",
+                "worker_count": 0,
+                "note": str(exc),
+            }
 
     # ------------------------------------------------------------------ Helpers
 

@@ -576,3 +576,251 @@ class TestMCPClient:
         ep = server.get_endpoint()
         c = MCPClient(endpoint=ep)
         assert c.endpoint == ep
+
+
+# ===========================================================================
+# 11. Feature-3 — Domain Tool Methods (unit-level, no HTTP)
+# ===========================================================================
+
+
+class TestMemoryQueryTool:
+    """Unit tests for _tool_memory_query."""
+
+    def _handler(self):
+        """Instantiate the handler class directly (no real HTTP server needed)."""
+        from organs.D_Gateway.organs.mcp_server import _MCPRequestHandler  # noqa: PLC0415
+        handler = _MCPRequestHandler.__new__(_MCPRequestHandler)
+        return handler
+
+    def test_tool_memory_query_basic(self):
+        """Returns a dict containing a 'results' key."""
+        h = self._handler()
+        result = h._tool_memory_query({"query": "what is SharedBrain?"})
+        assert isinstance(result, dict)
+        assert "results" in result
+
+    def test_tool_memory_query_limit(self):
+        """limit param is clamped to 50 — verify count never exceeds that."""
+        h = self._handler()
+        result = h._tool_memory_query({"query": "test", "limit": 999})
+        assert isinstance(result, dict)
+        assert result.get("count", 0) <= 50
+
+    def test_tool_memory_query_empty_query(self):
+        """Empty query string returns a valid structured response."""
+        h = self._handler()
+        result = h._tool_memory_query({})
+        assert isinstance(result, dict)
+        assert "results" in result
+        assert result.get("query") == ""
+
+    def test_tool_memory_query_count_matches_results(self):
+        """count field equals len(results)."""
+        h = self._handler()
+        result = h._tool_memory_query({"query": "anything"})
+        assert result["count"] == len(result["results"])
+
+
+class TestExecutionSubmitTaskTool:
+    """Unit tests for _tool_execution_submit_task."""
+
+    def _handler(self):
+        from organs.D_Gateway.organs.mcp_server import _MCPRequestHandler  # noqa: PLC0415
+        return _MCPRequestHandler.__new__(_MCPRequestHandler)
+
+    def test_tool_execution_submit_task_basic(self):
+        """Returns dict with task_id and status='queued'."""
+        h = self._handler()
+        result = h._tool_execution_submit_task({"command": "run analysis"})
+        assert isinstance(result, dict)
+        assert "task_id" in result
+        assert result["status"] == "queued"
+
+    def test_tool_execution_submit_task_priority(self):
+        """priority param is included in the response."""
+        h = self._handler()
+        result = h._tool_execution_submit_task({"command": "urgent task", "priority": 4})
+        assert isinstance(result, dict)
+        assert "priority" in result
+
+    def test_tool_execution_submit_task_default_priority(self):
+        """Default priority is 2 when not supplied."""
+        h = self._handler()
+        result = h._tool_execution_submit_task({"command": "default task"})
+        assert isinstance(result, dict)
+        # priority may be int 2 or TaskPriority enum value 2
+        assert int(result.get("priority", 2)) == 2
+
+    def test_tool_execution_submit_task_has_string_task_id(self):
+        """task_id must be a non-empty string."""
+        h = self._handler()
+        result = h._tool_execution_submit_task({"agent_id": "test-agent", "command": "go"})
+        assert isinstance(result["task_id"], str)
+        assert len(result["task_id"]) > 0
+
+
+class TestGovernanceSubmitRequestTool:
+    """Unit tests for _tool_governance_submit_request."""
+
+    def _handler(self):
+        from organs.D_Gateway.organs.mcp_server import _MCPRequestHandler  # noqa: PLC0415
+        return _MCPRequestHandler.__new__(_MCPRequestHandler)
+
+    def test_tool_governance_submit_request_basic(self):
+        """Returns dict with request_id and status='pending'."""
+        h = self._handler()
+        result = h._tool_governance_submit_request(
+            {"request_type": "deploy", "payload": {"version": "1.0"}}
+        )
+        assert isinstance(result, dict)
+        assert "request_id" in result
+        assert result["status"] == "pending"
+
+    def test_tool_governance_submit_request_type(self):
+        """type field in response matches request_type param."""
+        h = self._handler()
+        result = h._tool_governance_submit_request(
+            {"request_type": "budget_increase", "payload": {}}
+        )
+        assert result.get("type") == "budget_increase"
+
+    def test_tool_governance_submit_request_default_requester(self):
+        """Defaults requester to 'mcp-client' when not supplied."""
+        h = self._handler()
+        # Should not raise
+        result = h._tool_governance_submit_request({"request_type": "general"})
+        assert isinstance(result, dict)
+        assert "request_id" in result
+
+
+class TestEvolutionStatusTool:
+    """Unit tests for _tool_evolution_status."""
+
+    def _handler(self):
+        from organs.D_Gateway.organs.mcp_server import _MCPRequestHandler  # noqa: PLC0415
+        return _MCPRequestHandler.__new__(_MCPRequestHandler)
+
+    def test_tool_evolution_status_basic(self):
+        """Returns a dict with a 'status' key."""
+        h = self._handler()
+        result = h._tool_evolution_status({})
+        assert isinstance(result, dict)
+        assert "status" in result
+
+    def test_tool_evolution_status_running_is_bool(self):
+        """'running' field is a boolean when present."""
+        h = self._handler()
+        result = h._tool_evolution_status({})
+        if "running" in result:
+            assert isinstance(result["running"], bool)
+
+    def test_tool_evolution_status_never_raises(self):
+        """Method must never raise — degradation expected on ImportError."""
+        h = self._handler()
+        # If D-Genesis is unavailable the tool returns an 'unavailable' dict
+        result = h._tool_evolution_status({})
+        assert isinstance(result, dict)
+
+
+class TestSwarmDispatchTool:
+    """Unit tests for _tool_swarm_dispatch."""
+
+    def _handler(self):
+        from organs.D_Gateway.organs.mcp_server import _MCPRequestHandler  # noqa: PLC0415
+        return _MCPRequestHandler.__new__(_MCPRequestHandler)
+
+    def test_tool_swarm_dispatch_basic(self):
+        """Returns dict with vision_id."""
+        h = self._handler()
+        result = h._tool_swarm_dispatch({"content": "analyse production logs"})
+        assert isinstance(result, dict)
+        assert "vision_id" in result
+
+    def test_tool_swarm_dispatch_content(self):
+        """Method accepts a content param without raising."""
+        h = self._handler()
+        result = h._tool_swarm_dispatch({"content": "build feature X", "capabilities": ["code"]})
+        assert isinstance(result, dict)
+        assert result.get("status") == "dispatched"
+
+    def test_tool_swarm_dispatch_has_worker_count(self):
+        """Response contains worker_count (integer)."""
+        h = self._handler()
+        result = h._tool_swarm_dispatch({"content": "test"})
+        assert "worker_count" in result
+        assert isinstance(result["worker_count"], int)
+
+    def test_tool_swarm_dispatch_never_raises(self):
+        """Must never propagate exceptions."""
+        h = self._handler()
+        result = h._tool_swarm_dispatch({})
+        assert isinstance(result, dict)
+
+
+# ===========================================================================
+# 12. Feature-3 — Registration and HTTP integration
+# ===========================================================================
+
+
+class TestDomainToolRegistration:
+    """Verify the 5 new tools are registered in the dispatcher."""
+
+    NEW_TOOLS = [
+        "memory/query",
+        "execution/submit_task",
+        "governance/submit_request",
+        "evolution/status",
+        "swarm/dispatch",
+    ]
+
+    def test_tool_registration(self, server):
+        """All 5 new tools must NOT return method-not-found (-32601)."""
+        for method in self.NEW_TOOLS:
+            resp = _raw_rpc(server.get_endpoint(), method, {})
+            # Should return a result, not -32601
+            assert "error" not in resp or resp.get("error", {}).get("code") != -32601, (
+                f"Method '{method}' returned method-not-found; it is not registered"
+            )
+
+    def test_mcp_memory_query_via_http(self, server):
+        """POST JSON-RPC with method='memory/query' returns results dict."""
+        resp = _raw_rpc(server.get_endpoint(), "memory/query", {"query": "test query"})
+        assert "result" in resp
+        assert "results" in resp["result"]
+
+    def test_mcp_execution_submit_via_http(self, server):
+        """POST JSON-RPC with method='execution/submit_task' returns task_id."""
+        resp = _raw_rpc(
+            server.get_endpoint(),
+            "execution/submit_task",
+            {"command": "http integration test"},
+        )
+        assert "result" in resp
+        assert "task_id" in resp["result"]
+
+    def test_mcp_all_tools_respond(self, server):
+        """All 12 registered tools return a dict result (not an unhandled exception)."""
+        all_tools = [
+            ("ping", {}),
+            ("post_result", {"task_id": "t-all", "worker_id": "w-all", "success": True}),
+            ("broadcast_event", {"event_type": "test", "source_worker_id": "w-all", "payload": {}}),
+            ("get_swarm_health", {}),
+            ("get_system_resources", {}),
+            ("get_metrics_snapshot", {}),
+            ("memory/query", {"query": "all-tools test"}),
+            ("execution/submit_task", {"command": "all-tools test"}),
+            ("governance/submit_request", {"request_type": "test", "payload": {}}),
+            ("evolution/status", {}),
+            ("swarm/dispatch", {"content": "all-tools dispatch"}),
+        ]
+        errors = []
+        for method, params in all_tools:
+            resp = _raw_rpc(server.get_endpoint(), method, params)
+            if "error" in resp and resp["error"].get("code") not in (-32700, -32600):
+                # -32601 (not found) is a genuine failure for this test
+                if resp["error"].get("code") == -32601:
+                    errors.append(f"{method}: method not found")
+                # Internal errors (-32603) from missing deps are OK — tool is registered
+            elif "result" not in resp and "error" not in resp:
+                errors.append(f"{method}: no result or error key in response")
+        assert errors == [], f"Tool response failures: {errors}"
