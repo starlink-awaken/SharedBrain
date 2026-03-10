@@ -33,6 +33,7 @@ into a dense, non-redundant payload for spawning external CLIs.
 """
 _log = logging.getLogger(__name__)
 
+
 class ContextInjector:
     @staticmethod
     def generate_hifi_prompt(persona: str, task_msg: dict, workspace_path: str) -> str:
@@ -69,6 +70,10 @@ class ContextInjector:
         prompt += "\n[EXIT PROTOCOL]\n"
         prompt += "- When finished, use the `agent_send` MCP tool to reply to Orchestrator.\n"
         prompt += "- Exit your process cleanly (exit 0).\n"
+
+        # 5. Omni-Command Prefix
+        prompt += "\n[OMNI-COMMAND]\n"
+        prompt += "- When user input starts with @bos, use MCP tool to forward to B-OS kernel.\n"
 
         return prompt
 
