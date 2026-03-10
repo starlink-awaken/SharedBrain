@@ -24,6 +24,8 @@ Keywords: [routing, navigation, setup, test, lint, git, ports, symlinks, entry-p
 | Write / run tests | `tests/` |
 | **Role definitions** | **`config/roles/`** ← P9 迁入（原 `roles/`） |
 | **Plugin implementations** | **`config/plugins/`** ← P9 迁入（原 `plugins/`） |
+| **External CLI Adapters** | **`organs/D-Execution/interfaces/`** ← Meta-Swarm Protocol |
+| **MCP Server** | **`organs/D-Gateway/mcp_server/`** ← HTTP/SSE 支持 |
 | Architecture deep-dive | `docs/20-architecture/` |
 | System constitution | `SOUL.md` |
 
@@ -48,6 +50,7 @@ organs/D-* → nucleus/Z-Microkernel → nucleus/Z-Core → nucleus/Z-Spore
 
 - `BOS_API_PORT=7420`  — FastAPI RPC
 - `BOS_HEALTH_PORT=8080` — health/metrics
+- `BOS_MCP_SSE_PORT=7421` — MCP HTTP/SSE for external CLI agents
 - Symlinks: `organs/D_*→D-*`, `nucleus/Z_Core→Z-Core`, `nucleus/Z_Microkernel→Z-Microkernel`, `nucleus/Z_Spore→Z-Spore`
 
 ## ⚡ Mandatory commands
