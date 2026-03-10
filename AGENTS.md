@@ -99,6 +99,10 @@ Direct cross-domain import is forbidden.
 
 **P-9-03** No new root-level code modules. New functionality goes into `nucleus/` (kernel tier) or `organs/D-*/` (domain tier). `conductor/` is documentation-only (pure Markdown).
 
+**P-10-01** Cognitive Sifting: Long-running agent tasks should utilize `D-Memory-Sifter` (Think-and-Rank) to filter context before main inference.
+
+**P-10-02** Agentic Memory: Proactively call `bos://D-Memory/store` after significant milestones. Use `forget` to resolve contradictions.
+
 ## 📚 Canonical docs
 
 | Topic | Path |

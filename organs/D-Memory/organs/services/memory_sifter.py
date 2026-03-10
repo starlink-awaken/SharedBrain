@@ -78,6 +78,17 @@ class MemorySifter:
             _log.error(f"Error during memory sifting: {e}")
             return candidates
 
+    def report_outcome(self, nodes: list[MNode], success: bool, reward: float = 1.0) -> None:
+        """
+        Updates the importance of memory fragments based on the outcome of the task they supported.
+        """
+        factor = 1.1 if success else 0.9
+        for node in nodes:
+            # Boost importance on success, penalize on failure
+            new_importance = min(1.0, max(0.0, node.importance * factor * reward))
+            node.importance = round(new_importance, 3)
+            _log.debug(f"Updated node {node.key} importance to {node.importance} based on outcome.")
+
     def _parse_ranking(self, content: str) -> list[str]:
         match = re.search(r"<ranking>(.*?)</ranking>", content, re.DOTALL)
         if match:

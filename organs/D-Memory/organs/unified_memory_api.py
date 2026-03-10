@@ -354,6 +354,74 @@ class UnifiedMemoryAPI(BaseMembrane):
             items.append(MemoryItem(content=r["content"], source="nks", score=r.get("score", 0.5), metadata=r))
         return items
 
+    # ── Agentic Memory Management ──────────────────────────────────────────────
+
+    async def store(
+        self,
+        key: str,
+        value: str,
+        importance: float = 0.5,
+        ttl: float = 3600.0,
+        sacred: bool = False,
+        tags: list[str] | None = None,
+    ) -> None:
+        """
+        Store a memory fragment into the primary memory store (HoloMemory WM).
+        """
+        if self._holo is not None:
+            loop = asyncio.get_running_loop()
+            await loop.run_in_executor(
+                None,
+                lambda: self._holo.write(
+                    key=key,
+                    value=value,
+                    importance=importance,
+                    ttl=ttl,
+                    sacred=sacred,
+                    tags=tags,
+                ),
+            )
+
+    async def update(
+        self,
+        key: str,
+        value: str,
+        importance: float = 0.5,
+        ttl: float = 3600.0,
+        sacred: bool = False,
+        tags: list[str] | None = None,
+    ) -> None:
+        """
+        Update an existing memory fragment (currently same as store/upsert).
+        """
+        await self.store(key, value, importance, ttl, sacred, tags)
+
+    async def forget(self, key: str) -> bool:
+        """
+        Explicitly forget a memory fragment by key.
+        """
+        if self._holo is not None:
+            loop = asyncio.get_running_loop()
+            return await loop.run_in_executor(None, self._holo.forget, key)
+        return False
+
+    async def consolidate(self, key: str) -> bool:
+        """
+        Manually trigger consolidation of a WM node to LTM.
+        """
+        if self._holo is not None:
+            loop = asyncio.get_running_loop()
+            return await loop.run_in_executor(None, self._holo.consolidate, key)
+        return False
+
+    async def consolidate_all(self) -> None:
+        """
+        Trigger consolidation of all eligible nodes in WM to LTM.
+        """
+        if self._holo is not None:
+            loop = asyncio.get_running_loop()
+            await loop.run_in_executor(None, self._holo.consolidate_to_ltm)
+
     # ── Merge / dedup / sort ──────────────────────────────────────────────────
 
     @staticmethod

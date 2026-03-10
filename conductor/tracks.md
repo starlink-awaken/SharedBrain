@@ -45,6 +45,6 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 架构升级：集成先进的智能体记忆与认知生命周期管理 (Architecture Upgrade: Advanced Memory & Cognitive Lifecycle Management)**
+- [~] **Track: 架构升级：集成先进的智能体记忆与认知生命周期管理 (Architecture Upgrade: Advanced Memory & Cognitive Lifecycle Management)**
 *Link: [./tracks/memory_evolution_20260309/](./tracks/memory_evolution_20260309/)*
 

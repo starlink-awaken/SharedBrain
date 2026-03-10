@@ -98,3 +98,16 @@ k2: Mentions Paris, unrelated. Zero utility.
         # k3 utility = 1.0 - 1/2 = 0.5 -> blended = (0.5 + 0.5)/2 = 0.5
         assert ranked_nodes[0].importance > 0.7
         assert ranked_nodes[1].importance == 0.5
+
+def test_sifter_report_outcome(sifter, sample_nodes):
+    node = sample_nodes[0]
+    node.importance = 0.5
+    
+    # Success scenario
+    sifter.report_outcome([node], success=True, reward=1.0)
+    assert node.importance == 0.55
+    
+    # Failure scenario
+    sifter.report_outcome([node], success=False, reward=1.0)
+    # 0.55 * 0.9 = 0.495 -> 0.495
+    assert node.importance == 0.495
