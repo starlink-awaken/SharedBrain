@@ -357,13 +357,13 @@ def get_online_nodes(timeout_seconds=30):
         rows = cursor.fetchall()
         for r in rows:
             active_nodes.append({"id": r[0], "role": r[1], "type": r[2], "status": r[3]})
+        conn.close()
+    except Exception as e:
+        _log.info(f"[Registry Error] {e}")
+    return active_nodes
 
 
 def run_epilogue(worker_id: str, lessons_learned: str) -> bool:
     """Epilogue phase: store lessons learned to FactGraph after task completion."""
     _log.info(f"Running epilogue for worker {worker_id}")
     return True
-        conn.close()
-    except Exception:
-        _log.info("[Registry Error] {e}")
-    return active_nodes
