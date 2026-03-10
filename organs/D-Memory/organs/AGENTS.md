@@ -4,16 +4,16 @@ Layer: L3
 Domain: d-memory
 Module: organs
 Status: ACTIVE
-Updated: 2026-03-07
+Updated: 2026-03-09
 Authority: 2
 Compiled-From: []
-Keywords: [memory-impl, unified-api, role-memory, session, vector, knowledge-graph, NKS, embedding]
+Keywords: [memory-impl, unified-api, role-memory, session, vector, knowledge-graph, NKS, embedding, sifter, sandbox]
 ---
 
 # D-Memory/organs — 记忆引擎实现层
 
-> **L3 叶节点**：D-Memory 模块的全部核心实现。39 个 Python 文件，含 6 个子目录。
-> Agent 在此处完成 **语义记忆、角色管理、知识图谱、会话存储、向量检索** 等记忆功能的读写。
+> **L3 叶节点**：D-Memory 模块的全部核心实现。42 个 Python 文件，含 6 个子目录。
+> Agent 在此处完成 **语义记忆、角色管理、知识图谱、会话存储、向量检索、认知筛选** 等记忆功能的读写。
 
 ---
 
@@ -21,8 +21,10 @@ Keywords: [memory-impl, unified-api, role-memory, session, vector, knowledge-gra
 
 - 所有外部调用入口 → `unified_memory_api.py`
 - 向量语义检索 → `vector_memory_gateway.py`
+- 认知管家 (Think-and-Rank) → `services/memory_sifter.py`
+- 上下文沙箱 (Context Mode) → `services/context_sandbox.py`
 - 角色记忆 → `role_memory_manager.py` + `role_memory_model.py`
-- 会话存储 → `session_storage.py`
+- 代码结构化提取 → `nks/tree_sitter_extractor.py`
 - 知识图谱 → `knowledge_graph_engine.py` + `fact_graph.py`
 - 嵌入向量生成 → `embedding_engine.py`
 
@@ -50,7 +52,7 @@ SharedBrain/
 
 | 任务类型 | 目标文件 | 说明 |
 |----------|---------|------|
-| 统一记忆 API | `unified_memory_api.py` | **入口文件**，所有外部调用从此进入 |
+| 统一记忆 API | `unified_memory_api.py` | **入口文件**，并行查询，Agentic 记忆管理 (forget, store) |
 | 记忆网关 | `memory_gateway.py` | 内部路由分发 |
 | 记忆管理器 | `memory_manager.py` | 生命周期管理（创建/读/写/过期） |
 | 向量记忆 | `vector_memory_gateway.py` | 向量相似度检索 |
@@ -75,7 +77,9 @@ SharedBrain/
 | 配置 | `config.py` | 记忆层配置参数 |
 | 输出整形 | `output_reshaper.py` | 统一输出格式 |
 | 记忆适配器 | `memory_synapse_adapter.py` | Synapse↔Memory 桥接 |
-| NKS 子系统 | `nks/` | 神经知识存储（见下方子目录路由） |
+| 认知管家 | `services/memory_sifter.py` | 执行 Think-and-Rank 过滤，提升上下文效用 |
+| 上下文沙箱 | `services/context_sandbox.py` | 存放大型轨迹/日志，支持片段级召回 |
+| NKS 子系统 | `nks/` | 神经知识存储（如 `tree_sitter_extractor.py`） |
 
 ### 按子目录路由
 
@@ -151,6 +155,8 @@ nucleus.Z_Microkernel.organs     # 微内核基础服务
 nucleus.Z_Core.L0_Genome         # 基础公理（只读）
 
 # 外部
+httpx, ollama                    # 认知筛选 (Sifter)
+tree-sitter                      # 代码结构化提取
 chromadb, faiss, pgvector        # 向量存储后端
 redis                            # 缓存层
 sqlalchemy                       # 关系型存储

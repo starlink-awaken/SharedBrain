@@ -289,13 +289,36 @@ class TreeSitterExtractor:
                 mod_name = self.SUPPORTED_LANGUAGES[lang]["module"]
                 try:
                     import importlib
-
                     import tree_sitter
+                    
                     mod = importlib.import_module(mod_name)
-                    lang_obj = tree_sitter.Language(mod.language())
+                    
+                    # Handle different versions and special cases (like typescript)
+                    if lang == "typescript":
+                        if hasattr(mod, "language_typescript"):
+                            lang_func = mod.language_typescript
+                        elif hasattr(mod, "language"):
+                            lang_func = mod.language
+                        else:
+                            raise AttributeError(f"Module {mod_name} has no language entry point")
+                    else:
+                        lang_func = getattr(mod, "language", None) or getattr(mod, f"language_{lang}", None)
+                    
+                    if lang_func is None:
+                         _log.debug(f"Could not find language function in {mod_name}")
+                         continue
+
+                    # In 0.21+, Language() might take the result of the function call
+                    # or the module might already be the language object.
+                    try:
+                        lang_obj = tree_sitter.Language(lang_func())
+                    except (TypeError, ValueError):
+                        # Some versions might already expose the language object or require different instantiation
+                        lang_obj = lang_func() if callable(lang_func) else lang_func
+                    
                     parser = tree_sitter.Parser(lang_obj)
                     self._parsers[lang] = parser
-                except ImportError as e:
+                except (ImportError, AttributeError, Exception) as e:
                     _log.debug(f"Could not load tree-sitter parser for {lang}: {e}")
         _log.debug(f"TreeSitterExtractor initialised with parsers: {list(self._parsers.keys())}")
 

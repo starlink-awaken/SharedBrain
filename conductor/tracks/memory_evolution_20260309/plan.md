@@ -32,7 +32,7 @@
 - [x] Task: Refine Utility Algorithm with Feedback Loop 5659a
     - [x] Implement "Outcome-Driven" scoring where task success affects memory importance (report_outcome)
     - [x] Optimize Sifter latency to meet the <4s target (Using local qwen3.5:4b)
-- [ ] Task: System-Wide Validation & Documentation
-    - [ ] Run full test suite for `D-Memory` and related domains
-    - [ ] Update `D-Memory/organs/AGENTS.md` and user guides
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Optimization & Cognitive Loop Closure' (Protocol in workflow.md)
+- [x] Task: System-Wide Validation & Documentation 16134a
+    - [x] Run full test suite for `D-Memory` and related domains
+    - [x] Update `D-Memory/organs/AGENTS.md` and user guides
+- [x] Task: Conductor - User Manual Verification 'Phase 4: Optimization & Cognitive Loop Closure' (Protocol in workflow.md)
