@@ -44,17 +44,17 @@ from execution_coordinator import ExecutionCoordinator
 from tool_dispatcher import ToolDispatcher
 
 
-class TestExecutionCoordinator(unittest.TestCase):
+class TestExecutionCoordinator(unittest.IsolatedAsyncioTestCase):
     """ExecutionCoordinator 单元测试"""
 
-    def setUp(self):
-        """测试前准备"""
+    async def asyncSetUp(self):
+        """异步测试前准备"""
         self.orchestrator = AgentOrchestrator()
         self.dispatcher = ToolDispatcher(archetype_dir="nucleus/Z-Spore/archetypes/synapses")
         self.coordinator = ExecutionCoordinator(self.orchestrator, self.dispatcher)
 
-    def tearDown(self):
-        """测试后清理"""
+    async def asyncTearDown(self):
+        """异步测试后清理"""
         self.orchestrator.stop_all()
 
     def test_initialization(self):
