@@ -60,7 +60,7 @@ class TestParallelOrchestration(unittest.TestCase):
         for i in range(5):
             tid = f"TASK-{i}"
             tasks.append(tid)
-            with sqlite3.connect(self.db_path) as conn:
+            with sqlite3.connect(self.test_db) as conn:
                 conn.execute(
                     "INSERT INTO tasks (id, parent_id, summary, capability_req, status) VALUES (?,?,?,?,?)",
                     (tid, vision_id, f"Summary {i}", "test.cap", "PENDING"),
