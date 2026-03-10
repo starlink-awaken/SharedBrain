@@ -46,3 +46,9 @@ To cultivate a self-sustaining, autonomous Digital Lifeform OS (B-OS) that opera
 - **System Coherence**: Maintenance of the microkernel fractal structure without architectural degradation.
 - **Energy Efficiency**: High ratio of Nectar produced to EU consumed during task execution.
 - **Evolutionary Growth**: Successful integration of new skills and archetypes via D-Genesis.
+
+## Strategic Roadmap (Epoch Delta)
+Following the Epoch Gamma audit (2026-03-10), the system is evolving toward **Distributed Autonomy**:
+- **Cognitive Coherence**: Transitioning to DHT-based node discovery and CRDT-based knowledge synchronization.
+- **Dynamic Economics**: Implementing a utility-driven Nectar marketplace.
+- **Deep-Kernel Security**: Moving from static syntax auditing to eBPF-based runtime enforcement.
