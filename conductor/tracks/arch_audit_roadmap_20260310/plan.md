@@ -11,11 +11,12 @@ Gather current state data for all `D-Domains` in the `organs/` directory.
 ## Phase 2: Problem Deep-Dive
 Deep dive into the 4 low-scoring areas to identify specific architectural blockers.
 
-- [ ] Task: Analyze `D-Economy` (EU/Nectar incentive models, cost auditing).
-- [ ] Task: Analyze `D-Gateway` (Federation consistency, P2P discovery limitations).
-- [ ] Task: Analyze `D-Memory` (FactGraph topology performance, Active Forgetting models).
-- [ ] Task: Analyze `D-Immunity` (Semantic audit vs runtime overhead, real-time protection gaps).
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Problem Deep-Dive' (Protocol in workflow.md)
+- [x] Task: Analyze `D-Economy` (EU/Nectar incentive models, cost auditing).
+- [x] Task: Analyze `D-Gateway` (Federation consistency, P2P discovery limitations).
+- [x] Task: Analyze `D-Memory` (FactGraph topology performance, Active Forgetting models).
+- [x] Task: Analyze `D-Immunity` (Semantic audit vs runtime overhead, real-time protection gaps).
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Problem Deep-Dive' (Protocol in workflow.md)
+
 
 ## Phase 3: Roadmap and Report Generation
 Consolidate findings into a high-level roadmap and final report.
