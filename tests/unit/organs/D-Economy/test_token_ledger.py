@@ -18,6 +18,7 @@ Layer: L3
 
 import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -30,11 +31,12 @@ from energy_ledger import EnergyLedger, InsufficientEnergyError
 
 class TestTokenLedger(unittest.TestCase):
     def setUp(self):
-        self.test_db = "/tmp/test_token_metabolic.db"
+        self.test_db = tempfile.mktemp(suffix=".db")
+        self.ledger = EnergyLedger(db_path=self.test_db)
+
+    def tearDown(self):
         if os.path.exists(self.test_db):
             os.remove(self.test_db)
-
-        self.ledger = EnergyLedger(db_path=self.test_db)
         # 强制设置余额为 20000.0 (避免代谢降级拦截)
         current = self.ledger.get_balance()
         self.ledger.credit_eu(20000.0 - current, memo="Setup balance")

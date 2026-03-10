@@ -19,6 +19,7 @@ Layer: L3
 import os
 import sqlite3
 import sys
+import tempfile
 import time
 import unittest
 import uuid
@@ -35,17 +36,14 @@ from agent_orchestrator import ArterialOrchestrator
 
 class TestParallelOrchestration(unittest.TestCase):
     def setUp(self):
-        self.db_path = "/tmp/test_parallel_tasks.db"
-        if os.path.exists(self.db_path):
-            os.remove(self.db_path)
-
+        self.test_db = tempfile.mktemp(suffix=".db")
         self.orchestrator = ArterialOrchestrator()
-        self.orchestrator.db_path = self.db_path
+        self.orchestrator.db_path = self.test_db
         self.orchestrator._ensure_schema()
 
     def tearDown(self):
-        if os.path.exists(self.db_path):
-            os.remove(self.db_path)
+        if os.path.exists(self.test_db):
+            os.remove(self.test_db)
 
     @patch("agent_orchestrator.ArterialOrchestrator._resolve_target")
     @patch("bos_agent_router_bridge.agent_send_envelope", create=True)
