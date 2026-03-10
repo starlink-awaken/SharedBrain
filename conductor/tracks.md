@@ -48,3 +48,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 - [~] **Track: 架构升级：集成先进的智能体记忆与认知生命周期管理 (Architecture Upgrade: Advanced Memory & Cognitive Lifecycle Management)**
 *Link: [./tracks/memory_evolution_20260309/](./tracks/memory_evolution_20260309/)*
 
+---
+
+- [ ] **Track: Implement Epoch Delta Core: DHT Node Discovery, CRDT Knowledge Sync, and Dynamic Metabolic Pricing with Multi-Process Support.**
+*Link: [./tracks/epoch_delta_core_20260310/](./tracks/epoch_delta_core_20260310/)*
+
