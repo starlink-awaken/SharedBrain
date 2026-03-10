@@ -12,12 +12,22 @@ Created: '2026-03-09'
 import os
 import signal
 import subprocess
+import threading
+import time
 from typing import Any
 
 from organs.D_Execution.interfaces.cli_adapter import ICliAdapter
 
 
 class ClaudeCodeAdapter(ICliAdapter):
+    def __init__(self):
+        self._eu_check_interval = 30
+        self._running_monitors: dict[int, threading.Thread] = {}
+
+    def _eu_monitor_thread(self, process: subprocess.Popen, agent_id: str):
+        while process.poll() is None:
+            time.sleep(self._eu_check_interval)
+
     def spawn_process(self, persona: str, task_msg: str, mcp_server_url: str) -> subprocess.Popen:
         env = os.environ.copy()
         env["MCP_SERVER_URL"] = mcp_server_url
