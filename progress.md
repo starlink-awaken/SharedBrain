@@ -1,6 +1,14 @@
 # Progress Log
 
 ## 2026-03-10
+
+### D-Immunity P3 — 运行时行为防御 (2026-03-10)
+- 实现 RuntimeCallTracker：滑动窗口调用频率监控，BaseMembrane hook 注入点
+- 实现 BehavioralFingerprintEngine：Welford 在线均值/标准差 + Z-score 异常检测 + 代谢冻结
+- 增强 MetabolicLock：psutil 真实资源监控 + resource.setrlimit + eBPF 状态探测
+- 新增 57 tests；全量 tests/unit/ 6790 passed (+196 vs baseline)
+- HEAD: 675724cfa
+
 - 已读取 `using-superpowers`、`planning-with-files`、`find-skills`、`brainstorming` 技能说明
 - 已检查 `~/.codex` 根目录、`config.toml`、`mcp_registry.json`、`skills`、`superpowers`
 - 已确认 `skills` CLI 可正常列出可安装技能

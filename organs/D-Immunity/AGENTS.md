@@ -4,7 +4,7 @@ Layer: L2
 Domain: organs
 Module: D-Immunity
 Status: ACTIVE
-Updated: 2026-03-07
+Updated: 2026-03-10
 Authority: 3
 Compiled-From: [README.md, SECURITY.md]
 Keywords: [immunity, security, RBAC, audit, sandbox, BaseMembrane, ZeroTrust, isolation]
@@ -41,7 +41,10 @@ Keywords: [immunity, security, RBAC, audit, sandbox, BaseMembrane, ZeroTrust, is
 | `audit_result.py` | 审计结果数据模型定义 | 序列化/反序列化审计记录时 |
 | `syntax_auditor.py` | 代码语法审计，检测危险模式 | 提交新代码或执行动态代码时 |
 | `health_check.py` | 免疫系统自检，验证安全组件存活 | 系统启动和定期健康探针时 |
-| `metabolic_lock.py` | 代谢操作锁，防止并发安全竞争 | 高风险操作需要独占锁时 |
+| `metabolic_lock.py` | 代谢操作锁，防止并发安全竞争；psutil 真实 CPU/内存资源监控（`validate_internal_state()` + `monitor_agent_resources()`），`resource.setrlimit` 硬配额（Linux/macOS 自适应），eBPF 状态探测（Linux+bcc 可用时），macOS graceful degradation | 高风险操作需要独占锁，或排查资源超限/eBPF 集成状态时 |
+| `runtime_call_tracker.py` | 运行时调用频率监控，每 Agent 滑动窗口计数，WARN/BLOCK 两级告警（WARN ≥100/min，BLOCK ≥500/min）；模块级单例 + `membrane_hook()` 回调 | 需要查询 Agent 调用频率或调试行为异常时 |
+| `behavioral_fingerprint.py` | 行为基线建立（Welford 在线均值/标准差，`WARMUP_SAMPLES=10`）+ Z-score 偏差检测（`Z_SCORE_THRESHOLD=3.0`）+ 代谢冻结触发（连续 3 次异常 → ImmunityGuard 冻结） | 分析 Agent 异常行为模式，查询冻结状态时 |
+| `runtime_hooks_init.py` | Daemon 启动钩子注册，将 RuntimeCallTracker 的 `membrane_hook` 注入 `BaseMembrane._MEMBRANE_RUNTIME_HOOK`，在 `_constraint_check()` 末尾非阻塞调用 | 排查 Membrane Hook 是否激活，或调试 Daemon 启动钩子序列时 |
 | `secret_shield.py` | 密钥与敏感数据屏蔽 | 处理 API keys、tokens、credentials 时 |
 | `self_healer.py` | 自动修复受损安全组件 | 检测到安全配置漂移时 |
 | `redis_backends.py` | Redis 后端适配（速率限制、分布式锁） | 需要持久化速率限制状态时 |

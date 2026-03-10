@@ -1,7 +1,7 @@
 ---
 Type: Domain
 Status: Production
-Version: 1.0.0
+Version: 1.3.0
 Owner: @Prime
 Layer: D
 Constraint: [!!] ZeroTrust_Enforcement
@@ -70,6 +70,15 @@ D-Immunity 是 B-OS 系统的免疫域，负责系统安全审计、沙盒拦截
 │              (D-Immunity/organs/)                   │
 └─────────────────────────────────────────────────────────┘
                             │
+                            ▼
+┌─────────────────────────────────────────────────────────┐
+│            Runtime Defense Layer  [P3]               │
+│  ┌─────────────────┐  ┌──────────────────┐  ┌───────┐  │
+│  │RuntimeCallTracker│  │BehavioralFingerpr│  │Hooks  │  │
+│  │(滑动窗口频率监控) │  │(Welford+Z-score) │  │ Init  │  │
+│  └─────────────────┘  └──────────────────┘  └───────┘  │
+└─────────────────────────────────────────────────────────┘
+                            │
                 ┌───────────┴───────────┐
                 ▼                       ▼
 ┌───────────────────────────┐ ┌───────────────────────────┐
@@ -93,6 +102,59 @@ D-Immunity 是 B-OS 系统的免疫域，负责系统安全审计、沙盒拦截
 | **MatrixModels** | `D-Immunity/organs/matrix_models.py` | 威胁等级状态机（TL0-TL5） |
 | **AuditLedger** | `D-Immunity/organs/audit_ledger.py` | 审计日志写入和查询 |
 | **SecretShield** | `D-Immunity/organs/secret_shield.py` | SACRED 路径写保护 |
+
+---
+
+## 🧩 模块清单 (P1–P3)
+
+| 模块 | 路径 | 职责 | 引入版本 |
+|------|------|------|---------|
+| `main_controller.py` | `D-Immunity/organs/` | 域入口，协调免疫组件 | 1.0.0 |
+| `immunity_guard.py` | `D-Immunity/organs/` | 威胁检测、等级评估、响应调度 | 1.0.0 |
+| `matrix_models.py` | `D-Immunity/organs/` | 威胁等级状态机（TL0-TL5） | 1.0.0 |
+| `audit_ledger.py` | `D-Immunity/organs/` | 审计日志写入和查询 | 1.0.0 |
+| `secret_shield.py` | `D-Immunity/organs/` | SACRED 路径写保护 | 1.0.0 |
+| `metabolic_lock.py` | `D-Immunity/organs/` | 代谢操作锁；psutil 真实 CPU/内存资源监控，`resource.setrlimit` 硬配额，eBPF 状态探测（Linux），macOS graceful degradation | 1.1.0 |
+| `runtime_call_tracker.py` | `D-Immunity/organs/` | 运行时调用频率监控，滑动窗口异常检测；WARN ≥100/min，BLOCK ≥500/min；`membrane_hook()` 回调注入点 | 1.3.0 |
+| `behavioral_fingerprint.py` | `D-Immunity/organs/` | 行为基线建立（Welford 在线均值/标准差，`WARMUP_SAMPLES=10`）+ Z-score 偏差检测（`Z_SCORE_THRESHOLD=3.0`）+ 连续 3 次异常触发代谢冻结 | 1.3.0 |
+| `runtime_hooks_init.py` | `D-Immunity/organs/` | Daemon 启动时注册 Membrane Hook，将 RuntimeCallTracker 注入 BaseMembrane | 1.3.0 |
+
+---
+
+## 🛡️ P3 运行时防御 (Runtime Behavioral Defense)
+
+> **引入版本**: 1.3.0 | **提交**: `2320b5e2c`, `57fd48e08` | **HEAD**: `675724cfa`
+
+P3 在 D-Immunity 上叠加了三层运行时行为防御能力，形成从"威胁响应"到"主动感知"的纵深防御体系。
+
+### 三层防御架构
+
+| 层级 | 组件 | 机制 | 触发条件 |
+|------|------|------|---------|
+| **L1 — 调用频率监控** | `RuntimeCallTracker` | 滑动窗口（`collections.deque` + `time.monotonic()`），每 Agent 独立计数 | WARN ≥100/min；BLOCK ≥500/min |
+| **L2 — 行为指纹引擎** | `BehavioralFingerprintEngine` | Welford 在线统计建立健康基线，Z-score 偏差检测 | Z-score > 3.0σ 连续 3 次 → 代谢冻结 |
+| **L3 — 资源硬限制** | `MetabolicLock`（增强） | psutil 实时 CPU/内存采样，`resource.setrlimit` 硬配额，eBPF 状态探测 | 超过 `max_cpu_pct` / `max_mem_mb` 阈值 |
+
+### Hook 注入点
+
+`runtime_hooks_init.initialize_runtime_hooks()` 在 Daemon 启动时调用，通过 `BaseMembrane.register_membrane_runtime_hook()` 将 `membrane_hook` 注入 `_constraint_check()` 末尾（**非阻塞**）。调用链：
+
+```
+BaseMembrane._constraint_check()
+    └─► _MEMBRANE_RUNTIME_HOOK(agent_id, event, args)
+            └─► RuntimeCallTracker.membrane_hook(agent_id, event, args)
+                    └─► [WARN/BLOCK] if rate exceeds threshold
+```
+
+### 测试覆盖
+
+| 组件 | 测试数 |
+|------|-------|
+| `runtime_call_tracker.py` | 22 |
+| `behavioral_fingerprint.py` | 17 |
+| `metabolic_lock.py`（增强部分） | 18 |
+| **P3 小计** | **57** |
+| **全量 tests/unit/ 通过** | **6790** |
 
 ---
 
@@ -568,6 +630,6 @@ B-OS Internal Use Only
 ---
 
 **[@Claude-Code 签名]**
-Version: 1.0.0
-Date: 2026-03-02
+Version: 1.3.0
+Date: 2026-03-10
 Status: Production Ready

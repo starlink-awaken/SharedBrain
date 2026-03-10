@@ -208,6 +208,8 @@ organs/D-Execution/
 - 违规行为自动拦截
 - 审计日志不可篡改
 
+**P3 运行时防御层 (2026-03-10)**: D-Immunity 新增运行时行为监控能力，通过 `BaseMembrane._constraint_check()` 注入非阻塞 hook，实现每次 Organ 调用的实时频率采样（RuntimeCallTracker）。同时引入 Welford 在线统计的行为指纹引擎（BehavioralFingerprintEngine），建立 Agent 健康代谢基线，Z-score 偏差超过 3σ 时触发代谢冻结。MetabolicLock 升级为 psutil 真实资源监控，支持 `resource.setrlimit` 硬配额（Linux），并预置 eBPF 集成存根（macOS graceful degradation）。
+
 ### D-Genesis (萌发域)
 
 **职责**: 系统自举、原型萃取、演化传播。
