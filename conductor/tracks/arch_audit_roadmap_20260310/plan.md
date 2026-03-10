@@ -8,7 +8,7 @@ Gather current state data for all `D-Domains` in the `organs/` directory.
     - [ ] Identify maturity levels and architectural adherence.
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Data Gathering' (Protocol in workflow.md)
 
-## Phase 2: Problem Deep-Dive
+## Phase 2: Problem Deep-Dive [checkpoint: b9a1330]
 Deep dive into the 4 low-scoring areas to identify specific architectural blockers.
 
 - [x] Task: Analyze `D-Economy` (EU/Nectar incentive models, cost auditing).
@@ -21,10 +21,10 @@ Deep dive into the 4 low-scoring areas to identify specific architectural blocke
 ## Phase 3: Roadmap and Report Generation
 Consolidate findings into a high-level roadmap and final report.
 
-- [ ] Task: Define 'Epoch Delta' architectural goals.
-- [ ] Task: Draft the strategic roadmap for resolving key blockers.
-- [ ] Task: Compile the final `ARCHITECTURAL_AUDIT_REPORT_2026.md`.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Roadmap and Report Generation' (Protocol in workflow.md)
+- [x] Task: Define 'Epoch Delta' architectural goals.
+- [x] Task: Draft the strategic roadmap for resolving key blockers.
+- [x] Task: Compile the final `ARCHITECTURAL_AUDIT_REPORT_2026.md`.
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Roadmap and Report Generation' (Protocol in workflow.md)
 
 ## Phase 4: Final Validation and Cleanup
 Review the final report against the original specification and project guidelines.
