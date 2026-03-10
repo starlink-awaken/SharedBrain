@@ -19,6 +19,7 @@ Authority: docs/AGENTS.md
 |------|------|
 | [31-holo-swarm-manual.md](31-holo-swarm-manual.md) | Holo-Swarm 蜂群手册——多 Agent 编排、蜂群拓扑和协同任务执行指南 |
 | [32-operator-manual.md](32-operator-manual.md) | 操作员手册——日常运维操作、系统管理和维护任务 |
+| [34-meta-swarm-guide.md](34-meta-swarm-guide.md) | Meta-Swarm 协议指南——通过 MCP 编排外部 CLI 代理 (Claude Code) |
 | `33-cli-guide.md` *(coming — Track 1)* | CLI 命令参考——`bos` 命令行工具完整使用指南 |
 
 ## 使用说明
