@@ -1,4 +1,7 @@
+from __future__ import annotations
+
 import logging
+from pathlib import Path
 from typing import Any
 
 try:
@@ -68,9 +71,10 @@ class DevilAuditGate(BaseMembrane):
         依据: 文件 ACL Threat Level 和 运行上下文 Threat Level。
         """
         modified_files = diff_data.get("modified_files", [])
+        all_changed_files = modified_files + diff_data.get("added_files", [])
 
         # 1. ACL 深度检查
-        acl_tl = self._calculate_acl_threat_level(modified_files)
+        acl_tl = self._calculate_acl_threat_level(all_changed_files)
         effective_tl = max(acl_tl, context_threat_level)
 
         if effective_tl >= 4:
@@ -79,6 +83,36 @@ class DevilAuditGate(BaseMembrane):
                 "reason": f"[@Devil] 变更涉及核心防线或高危操作 (TL{effective_tl})。禁止自动合并。",
                 "target": "STAGING",
                 "assessed_tl": effective_tl,
+            }
+
+        # 2. 测试覆盖率检查
+        added_py_files = [
+            f
+            for f in modified_files + diff_data.get("added_files", [])
+            if f.endswith(".py") and not f.startswith("tests/")
+        ]
+        missing_tests: list[str] = []
+        for py_file in added_py_files:
+            module_name = Path(py_file).stem
+            test_expected = any(
+                t
+                for t in diff_data.get("added_files", []) + diff_data.get("modified_files", [])
+                if f"test_{module_name}" in t or f"{module_name}_test" in t
+            )
+            if not test_expected:
+                missing_tests.append(py_file)
+
+        if missing_tests and effective_tl >= 2:
+            return {
+                "strategy": "WARN",
+                "reason": (
+                    f"[@Devil] 以下文件缺少对应测试（TL{effective_tl}）: "
+                    f"{missing_tests[:3]}{'...' if len(missing_tests) > 3 else ''}。"
+                    "建议补充测试后合并。"
+                ),
+                "target": "STAGING",
+                "assessed_tl": effective_tl,
+                "missing_tests": missing_tests,
             }
 
         # 3. 默认允许自动闭环
@@ -123,6 +157,18 @@ class DevilAuditGate(BaseMembrane):
             "reason": "[@Devil] 变更符合基本审美标准。批准合并。",
             "suggested_action": "APPROVE",
         }
+
+    def audit_batch(self, agent_id: str, diffs: list[dict]) -> list[dict]:
+        """Convenience: audit multiple diffs, returning a list of results.
+
+        Args:
+            agent_id: identifier of the requesting agent
+            diffs: list of diff_data dicts (same shape as audit_change expects)
+
+        Returns:
+            List of audit result dicts in the same order as *diffs*.
+        """
+        return [self.audit_change(agent_id, diff) for diff in diffs]
 
 
 # 全局单例占位
