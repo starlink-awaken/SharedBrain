@@ -103,6 +103,7 @@ except ImportError:
 _BASE_WORKSPACE_DIR = Path(os.environ.get("BOS_WORKSPACE_DIR", "/tmp/sharedbrain/workspaces"))
 _BASE_SHARED_DIR = Path(os.environ.get("BOS_SHARED_DIR", "/tmp/sharedbrain/shared"))
 _BASE_STAGING_DIR = Path(os.environ.get("BOS_STAGING_DIR", "/tmp/sharedbrain/staging"))
+_BASE_WORKTREE_DIR = Path(os.environ.get("BOS_WORKTREE_DIR", ".bos-worktrees"))
 
 # 磁盘配额：每个 Agent 最多 1GB
 _AGENT_DISK_QUOTA_BYTES = int(os.environ.get("BOS_AGENT_QUOTA_BYTES", str(1 * 1024 * 1024 * 1024)))
