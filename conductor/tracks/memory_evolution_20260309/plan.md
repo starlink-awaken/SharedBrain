@@ -9,14 +9,15 @@
     - [x] Implement the scorer in `organs/D-Memory/organs/services/memory_sifter.py`
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Foundation & Proxy Sifter Deployment' (Protocol in workflow.md) 5222633
 
-## Phase 2: Agentic Control & Unified API Extension
-- [ ] Task: Extend `Unified-Memory-API` with Agentic tools
-    - [ ] Write unit tests for `forget`, `update`, and `consolidate` actions
-    - [ ] Implement tool handlers in `organs/D-Memory/organs/unified_memory_api.py`
-- [ ] Task: Update Agent System Prompt & Soul Templates
-    - [ ] Inject memory management instructions into core Agent personas
-    - [ ] Verify Agent can successfully trigger a `forget` action during conflict resolution
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Agentic Control & Unified API Extension' (Protocol in workflow.md)
+## Phase 2: Agentic Control & Unified API Extension [checkpoint: 226725e]
+- [x] Task: Extend `Unified-Memory-API` with Agentic tools 72d3199
+    - [x] Write unit tests for `forget`, `update`, and `consolidate` actions
+    - [x] Implement tool handlers in `organs/D-Memory/organs/unified_memory_api.py`
+- [x] Task: Update Agent System Prompt & Soul Templates 72d3199
+    - [x] Inject memory management instructions into core Agent personas (Updated SOUL.md & AGENTS.md)
+    - [x] Create Agentic Memory Lifecycle standard (Law 91)
+    - [x] Verify Agent can successfully trigger a `forget` action during conflict resolution 66159a
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Agentic Control & Unified API Extension' (Protocol in workflow.md) 226725e
 
 ## Phase 3: Structural Deepening (CodeGraph & Sandbox)
 - [ ] Task: Implement `tree-sitter` Code Indexer
