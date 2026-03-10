@@ -52,7 +52,6 @@ DB_PATH = os.path.expanduser("~/.bos-mcp/messages.db")
 mcp = FastMCP("bos-agent-router")
 
 
-
 def _get_connection(max_retries=5) -> sqlite3.Connection:
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
 
@@ -385,10 +384,30 @@ def write_bos_memory(uri: str, content: str) -> str:
         return f"Error writing BOS memory: {e}"
 
 
-def run():
-    # The FastMCP run method automatically hooks into stdio for external CLI callers
-    mcp.run()
+def run(transport: str = "stdio"):
+    if transport == "stdio":
+        mcp.run()
+    elif transport == "sse":
+        mcp.run(transport="sse", host="0.0.0.0", port=7421)
+    else:
+        raise ValueError(f"Unknown transport: {transport}. Use 'stdio' or 'sse'.")
 
 
 if __name__ == "__main__":
-    run()
+    import argparse
+
+    parser = argparse.ArgumentParser(description="B-OS MCP Server")
+    parser.add_argument(
+        "--transport",
+        choices=["stdio", "sse"],
+        default="stdio",
+        help="Transport mode: stdio (default) or sse (HTTP/SSE)",
+    )
+    parser.add_argument("--host", default="0.0.0.0", help="Host for SSE mode")
+    parser.add_argument("--port", type=int, default=7421, help="Port for SSE mode")
+    args = parser.parse_args()
+
+    if args.transport == "stdio":
+        mcp.run()
+    else:
+        mcp.run(transport="sse", host=args.host, port=args.port)
