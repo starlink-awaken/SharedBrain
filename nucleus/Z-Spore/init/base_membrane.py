@@ -270,6 +270,16 @@ except ImportError:
     Operation = None  # type: ignore
 
 
+# Runtime behavior hook registry (injectable by D-Immunity)
+_MEMBRANE_RUNTIME_HOOK: "Callable[[str, str, str], None] | None" = None
+
+
+def register_membrane_runtime_hook(hook: "Callable[[str, str, str], None]") -> None:
+    """Register a lightweight per-call hook. Called by D-Immunity RuntimeCallTracker."""
+    global _MEMBRANE_RUNTIME_HOOK
+    _MEMBRANE_RUNTIME_HOOK = hook
+
+
 class BaseMembrane(IOrgan):
     """
     所有 B-OS 器官的基础膜层。
@@ -547,6 +557,14 @@ class BaseMembrane(IOrgan):
 
         # 扣除代谢税
         self._deduct_metabolic_tax(0.1)
+
+        # Runtime behavior hook (non-blocking, injected by D-Immunity)
+        if _MEMBRANE_RUNTIME_HOOK is not None:
+            try:
+                agent_id = getattr(self, 'organ_id', 'UNKNOWN')
+                _MEMBRANE_RUNTIME_HOOK(self.organ_name, str(agent_id), operation)
+            except Exception:
+                pass  # Never let monitoring break the membrane
 
     _reporting_energy = False
 
