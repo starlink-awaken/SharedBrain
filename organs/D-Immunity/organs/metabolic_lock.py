@@ -106,4 +106,151 @@ class MetabolicLock(BaseMembrane):
         return True, "PASS", "BUDGET_OK"
 
     def validate_internal_state(self) -> bool:
-        return True
+        """Real implementation using psutil for process resource check."""
+        try:
+            import os
+
+            import psutil
+
+            proc = psutil.Process(os.getpid())
+            mem_info = proc.memory_info()
+            mem_mb = mem_info.rss / 1024 / 1024
+            cpu_pct = proc.cpu_percent(interval=0.1)
+
+            # Soft limits: 4 GB RAM, 90 % CPU
+            if mem_mb > 4096:
+                return False
+            if cpu_pct > 90:
+                return False
+            return True
+        except Exception:
+            return True  # If psutil unavailable, don't block
+
+    def monitor_agent_resources(
+        self,
+        agent_id: str,
+        pid: int | None = None,
+        max_cpu_pct: float = 80.0,
+        max_mem_mb: float = 2048.0,
+    ) -> dict:
+        """Sample resource usage for an agent's process using psutil.
+
+        Returns:
+            {
+                "agent_id": str,
+                "pid": int | None,
+                "cpu_pct": float,
+                "mem_mb": float,
+                "exceeded_cpu": bool,
+                "exceeded_mem": bool,
+                "status": "OK" | "CPU_HIGH" | "MEM_HIGH" | "CRITICAL" | "UNAVAILABLE"
+            }
+        """
+        try:
+            import os
+
+            import psutil
+
+            target_pid = pid if pid is not None else os.getpid()
+            proc = psutil.Process(target_pid)
+            mem_info = proc.memory_info()
+            mem_mb = mem_info.rss / 1024 / 1024
+            cpu_pct = proc.cpu_percent(interval=0.1)
+
+            exceeded_cpu = cpu_pct > max_cpu_pct
+            exceeded_mem = mem_mb > max_mem_mb
+
+            if exceeded_cpu and exceeded_mem:
+                status = "CRITICAL"
+            elif exceeded_cpu:
+                status = "CPU_HIGH"
+            elif exceeded_mem:
+                status = "MEM_HIGH"
+            else:
+                status = "OK"
+
+            return {
+                "agent_id": agent_id,
+                "pid": target_pid,
+                "cpu_pct": round(cpu_pct, 2),
+                "mem_mb": round(mem_mb, 2),
+                "exceeded_cpu": exceeded_cpu,
+                "exceeded_mem": exceeded_mem,
+                "status": status,
+            }
+        except (ImportError, Exception):
+            return {
+                "agent_id": agent_id,
+                "pid": pid,
+                "cpu_pct": 0.0,
+                "mem_mb": 0.0,
+                "exceeded_cpu": False,
+                "exceeded_mem": False,
+                "status": "UNAVAILABLE",
+            }
+
+    def set_hard_limits(
+        self,
+        max_memory_bytes: int | None = None,
+        max_cpu_seconds: int | None = None,
+    ) -> dict:
+        """Set hard resource limits via resource.setrlimit.
+
+        Returns {"memory_set": bool, "cpu_set": bool, "platform": str}.
+        Gracefully degrades on platforms without setrlimit (e.g., Windows).
+        On macOS: memory limit not supported (RLIMIT_AS may raise ValueError).
+        """
+        import sys
+
+        result: dict = {"memory_set": False, "cpu_set": False, "platform": sys.platform}
+        try:
+            import resource
+
+            if max_cpu_seconds is not None:
+                resource.setrlimit(
+                    resource.RLIMIT_CPU,
+                    (max_cpu_seconds, max_cpu_seconds + 60),
+                )
+                result["cpu_set"] = True
+            if max_memory_bytes is not None:
+                # RLIMIT_AS (virtual memory) — Linux only; raises ValueError on macOS
+                try:
+                    resource.setrlimit(
+                        resource.RLIMIT_AS,
+                        (max_memory_bytes, max_memory_bytes),
+                    )
+                    result["memory_set"] = True
+                except (ValueError, AttributeError):
+                    pass
+        except (ImportError, OSError):
+            pass
+        return result
+
+    @staticmethod
+    def ebpf_status() -> dict:
+        """Return eBPF availability status.
+
+        On Linux with bcc installed: would show real syscall monitoring.
+        On macOS/Windows or without bcc: returns graceful degradation status.
+        """
+        import sys
+
+        status: dict = {"available": False, "platform": sys.platform, "reason": ""}
+
+        if sys.platform != "linux":
+            status["reason"] = (
+                f"eBPF requires Linux; current platform is {sys.platform}"
+            )
+            return status
+
+        try:
+            import bcc  # noqa: F401
+
+            status["available"] = True
+            status["reason"] = "bcc available — eBPF syscall tracing ready"
+        except ImportError:
+            status["reason"] = (
+                "bcc not installed; install python3-bcc to enable eBPF tracing"
+            )
+
+        return status
