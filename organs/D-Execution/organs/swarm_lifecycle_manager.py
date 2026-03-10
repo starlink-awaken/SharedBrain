@@ -151,6 +151,8 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         self._lock = RLock()
         self._workers: dict[str, WorkerHandle] = {}
         self._bundles: dict[str, WorkerBundle] = {}
+        self._heartbeats: dict[str, float] = {}
+        self._heartbeat_timeout: float = 30.0
 
         # Injected or auto-instantiated dependencies
         self._spore_registry = spore_registry or SporeRegistry()
@@ -244,7 +246,9 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
 
     # ─── ISwarmLifecycle implementation ──────────────────────────────────────
 
-    def hatch(self, spore_id: str, task_prompt: str, eu_budget: float, soul_context: dict | None = None) -> WorkerHandle:
+    def hatch(
+        self, spore_id: str, task_prompt: str, eu_budget: float, soul_context: dict | None = None
+    ) -> WorkerHandle:
         """Spawn a worker directly by spore_id (ISwarmLifecycle contract).
 
         Prefer :meth:`spawn` for capability-based lookup.
@@ -295,6 +299,22 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             ]
 
     # ─── Extended public API ──────────────────────────────────────────────────
+
+    def ping_heartbeat(self, worker_id: str) -> None:
+        with self._lock:
+            self._heartbeats[worker_id] = time.time()
+
+    def get_stale_workers(self) -> list[str]:
+        with self._lock:
+            stale = []
+            now = time.time()
+            for worker_id, last_ping in self._heartbeats.items():
+                if now - last_ping > self._heartbeat_timeout:
+                    if worker_id in self._workers:
+                        h = self._workers[worker_id]
+                        if h.state == WorkerState.ACTIVE:
+                            stale.append(worker_id)
+            return stale
 
     def spawn(
         self,
@@ -585,7 +605,9 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             self._workers[placeholder_id] = placeholder
 
         try:
-            handle = self._hatcher.hatch(spore_config, task_prompt, eu_budget, soul_context=soul_context)
+            handle = self._hatcher.hatch(
+                spore_config, task_prompt, eu_budget, soul_context=soul_context
+            )
         except (TypeError, ValueError, AttributeError) as exc:
             # Remove failed placeholder and propagate
             with self._lock:
@@ -607,8 +629,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
                 self._watchdog.watch(handle)
             except (TypeError, ValueError, AttributeError) as exc:
                 logger.warning(
-                    f"[SwarmLifecycleManager] Watchdog.watch failed for "
-                    f"'{handle.worker_id}': {exc}"
+                    f"[SwarmLifecycleManager] Watchdog.watch failed for '{handle.worker_id}': {exc}"
                 )
 
         logger.info(
