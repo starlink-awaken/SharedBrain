@@ -19,14 +19,14 @@
     - [x] Verify Agent can successfully trigger a `forget` action during conflict resolution 66159a
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Agentic Control & Unified API Extension' (Protocol in workflow.md) 226725e
 
-## Phase 3: Structural Deepening (CodeGraph & Sandbox)
-- [ ] Task: Implement `tree-sitter` Code Indexer
-    - [ ] Write tests for AST-level symbol and call-chain extraction
-    - [ ] Implement `CodeGraph` builder in `organs/D-Memory/organs/nks/`
-- [ ] Task: Deploy Context Sandbox (Context Mode)
-    - [ ] Implement filesystem-based sandbox for heavy execution Traces
-    - [ ] Create indexing and snippet-retrieval logic to avoid full log injection
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Structural Deepening (CodeGraph & Sandbox)' (Protocol in workflow.md)
+## Phase 3: Structural Deepening (CodeGraph & Sandbox) [checkpoint: 6e3cff6]
+- [x] Task: Implement `tree-sitter` Code Indexer 98420a
+    - [x] Write tests for AST-level symbol and call-chain extraction
+    - [x] Implement `CodeGraph` builder in `organs/D-Memory/organs/nks/` (Enhanced tree_sitter_extractor.py)
+- [x] Task: Deploy Context Sandbox (Context Mode) 1727a
+    - [x] Implement filesystem-based sandbox for heavy execution Traces
+    - [x] Create indexing and snippet-retrieval logic to avoid full log injection
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Structural Deepening (CodeGraph & Sandbox)' (Protocol in workflow.md) 6e3cff6
 
 ## Phase 4: Optimization & Cognitive Loop Closure
 - [ ] Task: Refine Utility Algorithm with Feedback Loop
