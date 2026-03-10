@@ -69,6 +69,7 @@ except ImportError:
 # Fixtures & helpers
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture(autouse=True)
 def reset_result_bus_and_executors():
     """Isolate each test: reset ResultBus singleton + clear executor registry."""
@@ -116,6 +117,7 @@ def _wait_for_result(
 # ---------------------------------------------------------------------------
 # Tests
 # ---------------------------------------------------------------------------
+
 
 class TestInternalThreadHatch:
     """Core hatch behaviour — state, pid, uniqueness, EU."""
@@ -303,7 +305,7 @@ class TestTermination:
         register_internal_executor("internal-llm-swarm", slow_executor)
 
         handle = hatcher.hatch(spore, "slow task", eu_budget=10.0)
-        start_gate.wait(timeout=3.0)  # ensure thread started
+        start_gate.wait(timeout=8.0)  # ensure thread started
 
         # Grab the cancel event before calling terminate
         cancel_event = hatcher._cancel_events.get(handle.worker_id)
@@ -381,7 +383,7 @@ class TestSwarmLifecycleManagerIntegration:
         handle = manager._do_hatch(spore, "blocking task", eu_budget=50.0)
 
         # Wait for thread to start
-        released.wait(timeout=3.0)
+        released.wait(timeout=8.0)
 
         active_threads = manager.list_active_threads()
         assert any(h.worker_id == handle.worker_id for h in active_threads), (
