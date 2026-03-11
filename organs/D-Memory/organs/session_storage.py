@@ -11,7 +11,7 @@ import logging
 import sqlite3
 import threading
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -115,13 +115,13 @@ class RoleWorkerSession:
         if isinstance(started_at, str):
             started_at = datetime.fromisoformat(started_at)
         elif not isinstance(started_at, datetime):
-            started_at = datetime.now(timezone.utc)
+            started_at = datetime.now(UTC)
 
         last_active = data.get("last_active")
         if isinstance(last_active, str):
             last_active = datetime.fromisoformat(last_active)
         elif not isinstance(last_active, datetime):
-            last_active = datetime.now(timezone.utc)
+            last_active = datetime.now(UTC)
 
         return cls(
             session_id=data["session_id"],
@@ -380,7 +380,7 @@ class SessionStorage(BaseMembrane):
                     if not cursor.fetchone():
                         return False
 
-                    ended_at = datetime.now(timezone.utc).isoformat()
+                    ended_at = datetime.now(UTC).isoformat()
                     cursor.execute(
                         """
                         UPDATE role_worker_sessions SET
@@ -458,7 +458,7 @@ class SessionStorage(BaseMembrane):
                     cursor = conn.cursor()
 
                     # Find expired sessions
-                    timeout_timestamp = datetime.now(timezone.utc).timestamp() - timeout_seconds
+                    timeout_timestamp = datetime.now(UTC).timestamp() - timeout_seconds
 
                     cursor.execute(
                         """
@@ -466,13 +466,13 @@ class SessionStorage(BaseMembrane):
                         WHERE status = 'active'
                         AND datetime(last_active) < datetime(?)
                         """,
-                        (datetime.fromtimestamp(timeout_timestamp, tz=timezone.utc).isoformat(),),
+                        (datetime.fromtimestamp(timeout_timestamp, tz=UTC).isoformat(),),
                     )
 
                     expired_sessions = [row[0] for row in cursor.fetchall()]
 
                     # End all expired sessions
-                    ended_at = datetime.now(timezone.utc).isoformat()
+                    ended_at = datetime.now(UTC).isoformat()
                     cursor.execute(
                         """
                         UPDATE role_worker_sessions

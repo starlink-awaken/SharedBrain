@@ -10,7 +10,7 @@ import logging
 import sys
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 from pathlib import Path
 from typing import Any, Protocol
@@ -117,8 +117,8 @@ class EnhancedSession:
     task_context: dict | None = None
 
     # 状态
-    started_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
-    last_active: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    started_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    last_active: datetime = field(default_factory=lambda: datetime.now(UTC))
     status: SessionStatus = SessionStatus.PREPARING
 
     # 内存上下文
@@ -178,8 +178,8 @@ class EnhancedSession:
             role_id=data.get("role_id", ""),
             worker_id=data.get("worker_id", ""),
             task_context=data.get("task_context"),
-            started_at=started_at or datetime.now(timezone.utc),
-            last_active=last_active or datetime.now(timezone.utc),
+            started_at=started_at or datetime.now(UTC),
+            last_active=last_active or datetime.now(UTC),
             status=SessionStatus(data.get("status", "preparing")),
             memory_snapshot=data.get("memory_snapshot", {}),
             working_data=data.get("working_data", {}),
@@ -195,14 +195,14 @@ class EnhancedSession:
 
     def update_activity(self):
         """更新最后活跃时间"""
-        self.last_active = datetime.now(timezone.utc)
+        self.last_active = datetime.now(UTC)
 
     def create_checkpoint(self) -> bool:
         """创建检查点"""
         if not self.checkpoint_enabled:
             return False
 
-        self.last_checkpoint = datetime.now(timezone.utc)
+        self.last_checkpoint = datetime.now(UTC)
         self.persistence_version += 1
         return True
 

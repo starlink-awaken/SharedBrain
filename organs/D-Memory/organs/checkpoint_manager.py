@@ -15,7 +15,7 @@ import sys as _sys
 import uuid
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -94,7 +94,7 @@ class SessionCheckpoint:
     memory_snapshot: dict = field(default_factory=dict)
     task_context: dict | None = None
 
-    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     size_bytes: int = 0
     description: str = ""
 
@@ -128,7 +128,7 @@ class SessionCheckpoint:
             working_data=data.get("working_data", {}),
             memory_snapshot=data.get("memory_snapshot", {}),
             task_context=data.get("task_context"),
-            created_at=created_at or datetime.now(timezone.utc),
+            created_at=created_at or datetime.now(UTC),
             size_bytes=data.get("size_bytes", 0),
             description=data.get("description", ""),
         )
@@ -144,7 +144,7 @@ class TimedPolicy:
         if not session.last_checkpoint:
             return True
 
-        elapsed = (datetime.now(timezone.utc) - session.last_checkpoint).total_seconds()
+        elapsed = (datetime.now(UTC) - session.last_checkpoint).total_seconds()
         return elapsed >= self.interval
 
 
@@ -413,7 +413,7 @@ class CheckpointManager(BaseMembrane):
             working_data=copy.deepcopy(session.working_data),
             memory_snapshot=copy.deepcopy(session.memory_snapshot),
             task_context=copy.deepcopy(session.task_context),
-            created_at=datetime.now(timezone.utc),
+            created_at=datetime.now(UTC),
             size_bytes=sys.getsizeof(session.working_data) + sys.getsizeof(session.memory_snapshot),
             description=description,
         )
@@ -446,7 +446,7 @@ class CheckpointManager(BaseMembrane):
             "working_data": checkpoint.working_data,
             "memory_snapshot": checkpoint.memory_snapshot,
             "task_context": checkpoint.task_context,
-            "restored_at": datetime.now(timezone.utc),
+            "restored_at": datetime.now(UTC),
             "checkpoint_id": checkpoint.checkpoint_id,
             "version": checkpoint.version,
         }

@@ -8,7 +8,7 @@ Layer: L3
 
 import logging
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 # =============================================================================
@@ -60,7 +60,7 @@ class RoleRuntimeState:
     current_worker: str | None = None
     current_task_id: str | None = None
     session_id: str | None = None
-    last_active: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    last_active: datetime = field(default_factory=lambda: datetime.now(UTC))
     binding_strategy: str = "on_demand"  # on_demand / long_term / hybrid
     accumulated_load: float = 0.0
     version: int = 1  # 用于乐观锁
@@ -86,7 +86,7 @@ class RoleRuntimeState:
             elif "+" in last_active or last_active.count("-") > 2:
                 last_active = datetime.fromisoformat(last_active)
             else:
-                last_active = datetime.fromisoformat(last_active).replace(tzinfo=timezone.utc)
+                last_active = datetime.fromisoformat(last_active).replace(tzinfo=UTC)
 
         return cls(
             role_id=data["role_id"],
@@ -108,7 +108,7 @@ class RoleRuntimeState:
         self.current_worker = None
         self.current_task_id = None
         self.session_id = None
-        self.last_active = datetime.now(timezone.utc)
+        self.last_active = datetime.now(UTC)
         self.version += 1
 
 
@@ -303,10 +303,10 @@ class RoleCheckpointStorage:
         import json
         import sqlite3
         import uuid
-        from datetime import datetime, timezone
+        from datetime import datetime
 
         checkpoint_id = str(uuid.uuid4())
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
 
         with sqlite3.connect(self._db_path) as conn:
             conn.execute(

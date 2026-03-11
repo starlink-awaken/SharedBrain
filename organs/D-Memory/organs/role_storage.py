@@ -11,7 +11,7 @@ import logging
 import sqlite3
 import threading
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 try:
     from role_profile import RoleProfile, RoleType
@@ -199,7 +199,7 @@ class RoleStorage:
                         INSERT INTO role_audit_log (role_id, operation, timestamp)
                         VALUES (?, ?, ?)
                     """,
-                        (profile.role_id, "CREATE", datetime.now(timezone.utc).timestamp()),
+                        (profile.role_id, "CREATE", datetime.now(UTC).timestamp()),
                     )
 
                     conn.commit()
@@ -274,7 +274,7 @@ class RoleStorage:
                             profile.name,
                             profile.type.value,
                             profile.version,
-                            datetime.now(timezone.utc).isoformat(),
+                            datetime.now(UTC).isoformat(),
                             json.dumps(profile.personality.to_dict()),
                             json.dumps(profile.permissions.to_dict()),
                             json.dumps(profile.state.to_dict()),
@@ -291,7 +291,7 @@ class RoleStorage:
                         INSERT INTO role_audit_log (role_id, operation, timestamp)
                         VALUES (?, ?, ?)
                     """,
-                        (profile.role_id, "UPDATE", datetime.now(timezone.utc).timestamp()),
+                        (profile.role_id, "UPDATE", datetime.now(UTC).timestamp()),
                     )
 
                     conn.commit()
@@ -335,7 +335,7 @@ class RoleStorage:
                                 updated_at = ?
                             WHERE role_id = ?
                         """,
-                            (new_state_json, datetime.now(timezone.utc).isoformat(), role_id),
+                            (new_state_json, datetime.now(UTC).isoformat(), role_id),
                         )
 
                     # Log audit
@@ -344,7 +344,7 @@ class RoleStorage:
                         INSERT INTO role_audit_log (role_id, operation, timestamp)
                         VALUES (?, ?, ?)
                     """,
-                        (role_id, "DELETE", datetime.now(timezone.utc).timestamp()),
+                        (role_id, "DELETE", datetime.now(UTC).timestamp()),
                     )
 
                     conn.commit()

@@ -10,7 +10,7 @@ import json
 import logging
 import sqlite3
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from .role_memory_model import MemoryItem, MemoryType, RoleMemoryContext
@@ -194,8 +194,8 @@ class RoleMemoryManager(BaseMembrane):
             role_id=role_id,
             type=MemoryType.WORKING,
             content=content,
-            created_at=datetime.now(timezone.utc),
-            updated_at=datetime.now(timezone.utc),
+            created_at=datetime.now(UTC),
+            updated_at=datetime.now(UTC),
             metadata=metadata or {},
         )
         return self.save_memory(item)
@@ -208,8 +208,8 @@ class RoleMemoryManager(BaseMembrane):
             role_id=role_id,
             type=MemoryType.EPISODIC,
             content=content,
-            created_at=datetime.now(timezone.utc),
-            updated_at=datetime.now(timezone.utc),
+            created_at=datetime.now(UTC),
+            updated_at=datetime.now(UTC),
             metadata=metadata or {},
         )
         return self.save_memory(item)
@@ -233,7 +233,7 @@ class RoleMemoryManager(BaseMembrane):
             role_id=data["role_id"],
             type=MemoryType(data["type"]),
             content=json.loads(data["content"]),
-            created_at=datetime.fromtimestamp(data["created_at"], tz=timezone.utc),
-            updated_at=datetime.fromtimestamp(data["updated_at"], tz=timezone.utc),
+            created_at=datetime.fromtimestamp(data["created_at"], tz=UTC),
+            updated_at=datetime.fromtimestamp(data["updated_at"], tz=UTC),
             metadata=json.loads(data["metadata"]) if data["metadata"] else {},
         )
