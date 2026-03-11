@@ -2,14 +2,13 @@ import json
 import logging
 import re
 import sqlite3
-import sys
 import time
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from base_membrane import BaseMembrane  # type: ignore[import]
+from nucleus.Z_Microkernel.organs import BaseMembrane
 
 """
 ---
@@ -43,14 +42,6 @@ Owner: '@Builder'
 Layer: D-Execution
 Summary: '知识提取器 - 从源域提取可迁移的知识'
 """
-
-_log = logging.getLogger(__name__)
-
-# 注入路径（保留项目约定）
-sys.path.insert(
-    0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
-)
-sys.path.insert(0, str(Path(__file__).parent.parent.parent / "nucleus" / "Z-Spore" / "init"))
 
 _log = logging.getLogger(__name__)
 
@@ -117,6 +108,7 @@ class KnowledgeExtractor(BaseMembrane):
             / "data"
             / (Path(self.metadata_path).stem + ".db")
         )
+        Path(db_path).parent.mkdir(parents=True, exist_ok=True)
 
         conn = sqlite3.connect(db_path)
         conn.execute("PRAGMA journal_mode=WAL")
@@ -237,7 +229,7 @@ class KnowledgeExtractor(BaseMembrane):
         import numpy as np
 
         try:
-            from synapse_ollama import OllamaSynapse
+            from organs.D_Execution.organs.synapse_ollama import OllamaSynapse
 
             # 1. 尝试向量匹配 (Ollama)
             try:

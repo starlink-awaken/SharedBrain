@@ -13,23 +13,37 @@ import logging
 import os
 import re
 import sqlite3
-import sys
 
-from base_membrane import BaseMembrane
-from intent_particle import IntentParticle, MetabolicStage, VisionParticle
+from nucleus.Z_Microkernel.organs import BaseMembrane
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from organs.D_Execution.organs.intent_particle import IntentParticle, MetabolicStage, VisionParticle
 
 try:
-    root = os.environ.get("BOS_ROOT", os.getcwd())
-    logos_path = os.path.join(root, "organs/D-Logos/organs")
-    if logos_path not in sys.path:
-        sys.path.append(logos_path)
-    from meta_evolve import MetaEvolveEngine
+    from organs.D_Logos.organs import MetaEvolveEngine
+
     _MetaEngineClass = MetaEvolveEngine
 except ImportError:
     _MetaEngineClass = None
 
+try:
+    from nucleus.Z_Microkernel.gateways.cognitive_gateway import Gateway
+except ImportError:
+    Gateway = None
 
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+try:
+    from organs.D_Immunity.organs.metabolic_lock import MetabolicLock
+except ImportError:
+    MetabolicLock = None
+
+try:
+    from organs.D_Economy.organs.energy_distributor import EnergyDistributor
+except ImportError:
+    EnergyDistributor = None
+
+try:
+    from organs.D_Economy.organs.energy_ledger import EnergyLedger
+except ImportError:
+    EnergyLedger = None
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -54,22 +68,6 @@ Summary: '意图消化器 (IntentDigestor)：负责将原始意图拆解为 Inte
 """
 
 _log = logging.getLogger(__name__)
-# 注入神经网关 (Surgery 5: Dynamic Digestion)
-BOS_ROOT = os.environ.get("BOS_ROOT", ".")
-
-
-# 注入神经网关 (Surgery 5: Dynamic Digestion)
-BOS_ROOT = os.environ.get("BOS_ROOT", ".")
-sys.path.append(os.path.join(BOS_ROOT, "nucleus/Z-Microkernel/organs"))
-try:
-    from cognitive_gateway import Gateway
-except ImportError:
-    Gateway = None
-
-try:
-    from metabolic_lock import MetabolicLock
-except ImportError:
-    MetabolicLock = None
 
 
 class IntentDigestor(BaseMembrane):
@@ -83,14 +81,8 @@ class IntentDigestor(BaseMembrane):
 
         # 注入能量分配器 (Surgery 8: Metabolic Strategy)
         try:
-            root = os.environ.get("BOS_ROOT", os.getcwd())
-            economy_path = os.path.join(root, "organs/D-Economy/organs")
-            if economy_path not in sys.path:
-                sys.path.append(economy_path)
-            from energy_distributor import EnergyDistributor
-
-            self.energy_distributor = EnergyDistributor()
-        except ImportError:
+            self.energy_distributor = EnergyDistributor() if EnergyDistributor else None
+        except (TypeError, ValueError, AttributeError):
             self.energy_distributor = None
 
         # 可注入的能量账本 (供测试或外部注入；None 表示使用默认 EnergyLedger)
@@ -168,8 +160,6 @@ class IntentDigestor(BaseMembrane):
         self._update_particle_stage(root_particle.id, MetabolicStage.DIGESTING)
 
         # 2. 决策：动态还是静态
-        from intent_particle import VisionParticle
-
         if isinstance(root_particle, VisionParticle):
             sub_particles = self._vision_decomposition(root_particle)
         elif use_llm and self.gateway:
@@ -192,13 +182,9 @@ class IntentDigestor(BaseMembrane):
                 if self.energy_ledger is not None:
                     ledger = self.energy_ledger
                 else:
-                    root = os.environ.get("BOS_ROOT", os.getcwd())
-                    economy_path = os.path.join(root, "organs/D-Economy/organs")
-                    if economy_path not in sys.path:
-                        sys.path.append(economy_path)
-                    from energy_ledger import EnergyLedger
-
-                    ledger = EnergyLedger()
+                    ledger = EnergyLedger() if EnergyLedger else None
+                    if ledger is None:
+                        raise RuntimeError("EnergyLedger unavailable")
                 balance = ledger.get_balance()
 
                 is_ok, level, reason = self.lock.validate_energy_budget(sub_particles, balance)

@@ -92,3 +92,11 @@
 - 已将 `tests/unit/organs/D-Execution/test_execution_components.py`、`tests/unit/organs/D-Execution/test_tool_dispatcher.py` 收敛到 canonical package import
 - 已验证 D-Execution 目标测试 `tests/unit/organs/D-Execution/test_runtime_import_hygiene.py`、`test_execution_components.py`、`test_tool_dispatcher.py` 共 `34 passed in 0.37s`
 - 已验证上述目标文件 `ruff check` 全绿，且这 5 个 D-Execution 入口文件中的相关导入债命中为 `0`
+- 已扩展 `tests/unit/organs/D-Execution/test_runtime_import_hygiene.py`，新增覆盖 `github_api_client / role_matcher / metabolic_monitor / transfer_orchestrator / knowledge_extractor / base_synapse`
+- 已将 `organs/D-Execution/organs/github_api_client.py`、`role_matcher.py`、`metabolic_monitor.py` 收敛到 canonical import，移除顶层 `BaseMembrane` 裸导入与路径注入；并清理 `role_matcher.py` 注释中的遗留旧导入串
+- 已将 `organs/D-Execution/organs/transfer_orchestrator.py`、`knowledge_extractor.py` 收敛到 canonical `BaseMembrane` 导入，并修复初始化时未创建 `data/` 目录导致的 `sqlite3.OperationalError: unable to open database file`
+- 已将 `organs/D-Execution/organs/base_synapse.py` 收敛到 `nucleus.Z_Spore.init.base_membrane.BaseMembrane` 与 `organs.D_Economy.organs.energy_ledger` canonical import，补齐 `asyncio` 导入并清理旧路径 fallback
+- 已将 `organs/D-Execution/organs/knowledge_extractor.py` 的 `OllamaSynapse` 动态导入切换为 canonical package import，并同步 `organs/D-Execution/organs/synapse_ollama.py` 到 canonical `BaseMembrane` 导入
+- 已将 `tests/unit/organs/D-Execution/test_dynamic_budgeting.py`、`test_knowledge_extractor_semantic.py` 收敛到 canonical package import，消除因双路径加载 `IntentParticle / MetabolicStage` 导致的枚举不相等假失败
+- 已验证 `tests/unit/organs/D-Execution/test_runtime_import_hygiene.py`、`test_dynamic_budgeting.py`、`test_knowledge_extractor_semantic.py` 共 `4 passed in 2.73s`
+- 已验证本轮 D-Execution 目标文件 `ruff check` 全绿

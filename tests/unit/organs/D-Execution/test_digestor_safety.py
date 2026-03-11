@@ -16,30 +16,23 @@ Layer: L3
 # 功能 ⊢ {Test_Digestor, Digestor_Safety, Safety_Init}
 # =============================================================================
 
-import os
-import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-# --- 🚀 B-OS 环境神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Economy/organs"))
-
-from intent_digestor import IntentDigestor
-from intent_particle import IntentParticle
+from organs.D_Execution.organs.intent_digestor import IntentDigestor
+from organs.D_Execution.organs.intent_particle import IntentParticle
 
 
 class TestDigestorSafety(unittest.TestCase):
     def setUp(self):
-        self.test_db = "tests/unit/D-Execution/test_safety_tasks.db"
-        if os.path.exists(self.test_db):
-            os.remove(self.test_db)
+        self.test_db = Path("tests/unit/D-Execution/test_safety_tasks.db")
+        self.test_db.parent.mkdir(parents=True, exist_ok=True)
+        if self.test_db.exists():
+            self.test_db.unlink()
         self.digestor = IntentDigestor(db_path=self.test_db)
 
-    @patch("energy_ledger.EnergyLedger.get_balance")
+    @patch("organs.D_Execution.organs.intent_digestor.EnergyLedger.get_balance")
     def test_digest_fatal_bankruptcy(self, mock_get_balance):
         """测试能量破产导致消化失败 (FATAL)"""
         mock_get_balance.return_value = 10.0  # 只有 10 EU
@@ -67,7 +60,7 @@ class TestDigestorSafety(unittest.TestCase):
             conn.close()
             self.assertEqual(row[0], "excreted")
 
-    @patch("energy_ledger.EnergyLedger.get_balance")
+    @patch("organs.D_Execution.organs.intent_digestor.EnergyLedger.get_balance")
     def test_digest_warning_high_cost(self, mock_get_balance):
         """测试高能耗预警但允许执行 (WARNING)"""
         mock_get_balance.return_value = 100.0
@@ -80,7 +73,7 @@ class TestDigestorSafety(unittest.TestCase):
             ]
 
             # 使用 logger mock 而非 print mock
-            with patch("intent_digestor._log") as mock_log:
+            with patch("organs.D_Execution.organs.intent_digestor._log") as mock_log:
                 sub_particles = self.digestor.digest(root)
 
                 # 应该允许执行

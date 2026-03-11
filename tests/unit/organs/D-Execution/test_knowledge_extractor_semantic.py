@@ -16,43 +16,18 @@ Layer: L3
 # 功能 ⊢ {Test_Knowledge, Knowledge_Extractor, Extractor_Init}
 # =============================================================================
 
-import importlib.util
-import os
-import sys
-from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
-# ── 强制加载模块 (解决路径冲突) ──────────────────────────────────
-
-
-def load_module_from_path(name, path):
-    spec = importlib.util.spec_from_file_location(name, str(path))
-    if spec is None or spec.loader is None:
-        raise ImportError(f"Cannot load module {name} from {path}")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-root_path = Path.cwd()
-ke_path = root_path / "organs/D-Execution/organs/knowledge_extractor.py"
-
-if ke_path.exists():
-    KnowledgeExtractor = load_module_from_path("knowledge_extractor", ke_path).KnowledgeExtractor
-else:
-    # Fallback to standard import if file not found (e.g. environment difference)
-    from knowledge_extractor import KnowledgeExtractor
+from organs.D_Execution.organs.knowledge_extractor import KnowledgeExtractor
 
 
 @pytest.fixture
 def extractor(tmp_path):
-    os.environ["BOS_ROOT"] = str(tmp_path)
-    # 创建 data 目录
-    (tmp_path / "organs" / "D-Execution" / "data").mkdir(parents=True, exist_ok=True)
-    return KnowledgeExtractor(metadata_path="organs/D-Execution/organs/knowledge_extractor.py")
+    metadata_path = tmp_path / "organs" / "D-Execution" / "organs" / "knowledge_extractor.py"
+    metadata_path.parent.mkdir(parents=True, exist_ok=True)
+    return KnowledgeExtractor(metadata_path=str(metadata_path))
 
 
 def test_extract_entities_semantic_similarity(extractor):
@@ -64,7 +39,10 @@ def test_extract_entities_semantic_similarity(extractor):
     # 假设 "Google" 的嵌入与 "Organization" 模式高度相似
     mock_embeddings = {"status": "success", "embedding": [0.9, 0.1, 0.1]}
 
-    with patch("synapse_ollama.OllamaSynapse.get_embeddings", return_value=mock_embeddings):
+    with patch(
+        "organs.D_Execution.organs.synapse_ollama.OllamaSynapse.get_embeddings",
+        return_value=mock_embeddings,
+    ):
         # 暂时手动触发内部私有方法以便精确测试
         entities = extractor._extract_entities_semantic(text, entity_types)
 

@@ -1,9 +1,9 @@
 import logging
-import os
-import sys
 from typing import Any
 
-from base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs import BaseMembrane
+from organs.D_Execution.organs.intent_particle import IntentParticle
+from organs.D_Memory.organs.role_manager import RoleManager
 
 """
 ---
@@ -38,10 +38,6 @@ class ConflictArbitrator(BaseMembrane):
 
         if self.role_manager is None:
             try:
-                # 尝试从 D-Memory 导入角色管理器（此处假设存在单例或类）
-                sys.path.insert(0, os.path.join(os.getcwd(), "organs/D-Memory/organs"))
-                from role_profile_manager import RoleManager
-
                 self.role_manager = RoleManager
             except ImportError:
                 self.role_manager = None
@@ -107,8 +103,6 @@ class ConflictArbitrator(BaseMembrane):
             IntentParticle 实例
         """
         try:
-            from intent_particle import IntentParticle
-
             intent_text = f"Arbitration Request: Resolve conflict for {uri}. Trigger: {reason}"
             particle = IntentParticle(
                 intent=intent_text,

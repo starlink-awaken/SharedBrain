@@ -14,17 +14,9 @@ Layer: L3
 # 内涵 ≝ {Test, Vision, Particle, Inheritance}
 # =============================================================================
 
-import os
-import sys
 import unittest
-from pathlib import Path
 
-# --- 🚀 B-OS 环境神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
-
-# 假设我们在 intent_particle.py 中实现 VisionParticle
-from intent_particle import IntentParticle, MetabolicStage, VisionParticle
+from organs.D_Execution.organs.intent_particle import IntentParticle, MetabolicStage, VisionParticle
 
 
 class TestVisionParticle(unittest.TestCase):

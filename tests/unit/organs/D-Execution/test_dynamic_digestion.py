@@ -15,30 +15,24 @@ Layer: L3
 # 功能: 验证动态意图拆解、子任务依赖关系、能力需求映射的正确性
 # =============================================================================
 
-import os
-import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-# --- 🚀 B-OS 环境神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
-
-from intent_digestor import IntentDigestor
+from organs.D_Execution.organs.intent_digestor import IntentDigestor
 
 
 class TestDynamicDigestion(unittest.TestCase):
     def setUp(self):
-        self.test_db = "tests/unit/D-Execution/test_dynamic_tasks.db"
-        if os.path.exists(self.test_db):
-            os.remove(self.test_db)
+        self.test_db = Path("tests/unit/D-Execution/test_dynamic_tasks.db")
+        self.test_db.parent.mkdir(parents=True, exist_ok=True)
+        if self.test_db.exists():
+            self.test_db.unlink()
         self.digestor = IntentDigestor(db_path=self.test_db)
         # Disable MetabolicLock for unit tests
         self.digestor.lock = None
 
-    @patch("cognitive_gateway.Gateway.call")
+    @patch("organs.D_Execution.organs.intent_digestor.Gateway.call")
     def test_dynamic_decomposition(self, mock_gateway_call):
         """测试动态 LLM 拆解逻辑"""
         # 1. 模拟 LLM 返回的结构化 DAG

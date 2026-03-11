@@ -1,13 +1,12 @@
 import json
 import logging
-import sys
 import time
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs import BaseMembrane
 
 """
 ---
@@ -32,14 +31,6 @@ Authority: organs/D-Execution/AGENTS.md
 # 功能 ⊢ {Transfer_Orchestrator, Init_Transfer, Validate_Orchestrator}
 # =============================================================================
 
-
-_log = logging.getLogger(__name__)
-_BOS_ROOT = Path(__file__).resolve().parent.parent.parent.parent
-
-# 注入路径（动态计算项目根目录，避免硬编码路径）
-_BOS_ROOT = Path(__file__).resolve().parent.parent.parent.parent
-sys.path.insert(0, str(_BOS_ROOT / "nucleus" / "Z-Microkernel" / "organs"))
-sys.path.insert(0, str(_BOS_ROOT / "nucleus" / "Z-Spore" / "init"))
 
 _log = logging.getLogger(__name__)
 
@@ -106,6 +97,7 @@ class TransferOrchestrator(BaseMembrane):
             / "data"
             / (Path(self.metadata_path).stem + ".db")
         )
+        Path(db_path).parent.mkdir(parents=True, exist_ok=True)
 
         conn = sqlite3.connect(db_path)
         conn.execute("PRAGMA journal_mode=WAL")

@@ -23,7 +23,7 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-001 | AGENTS.md 420-line overrun (target ≤60-line nav page) | ✅ RESOLVED | Phase 1 | Phase 6 |
 | TD-002 | `organs/` modules lack type annotations | IN_PROGRESS | Phase 1 | — |
 | TD-003 | Integration test coverage insufficient (baseline ~15) | OPEN | Phase 1 | — |
-| TD-004 | Worker error messages unstructured (hard for agents to parse) | OPEN | Phase 1 | — |
+| TD-004 | Worker error messages unstructured (hard for agents to parse) | ✅ RESOLVED | Phase 1 | P1 governance (commit 6f68000b5) |
 | TD-005 | `bos_daemon/api.py` /health returns bare 200 | ✅ RESOLVED | Phase 1 | Phase 6 |
 | TD-006 | Missing YAML frontmatter on several organ modules | OPEN | Phase 1 | — |
 | TD-007 | No automated metadata audit in CI | ✅ RESOLVED | Phase 2 | Phase 6 |
@@ -54,7 +54,7 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-001 | AGENTS.md 420行超限（目标≤60行导航页）| Lopopolo 反模式发现 | P1 | Agent上下文效率 | ✅ RESOLVED |
 | TD-002 | `organs/` 部分模块缺乏类型注解 | Ruff 静态分析 | P2 | 代码可维护性 | IN_PROGRESS |
 | TD-003 | 集成测试覆盖率不足（当前15个）| 质量uplift分析 | P1 | 系统稳定性 | OPEN |
-| TD-004 | Worker 错误消息非结构化（难以被Agent解析）| ADR-015 | P1 | Agent可读性 | OPEN |
+| TD-004 | Worker 错误消息非结构化（难以被Agent解析）| ADR-015 | P1 | Agent可读性 | ✅ RESOLVED (commit 6f68000b5) |
 | TD-005 | `bos_daemon/api.py` /health 端点返回简单200 | M1 需求 | P0 | 生产可观测性 | ✅ RESOLVED |
 | TD-010 | PluginSandbox `memory_limit_mb` 仅为注解，未实际限制内存 | Phase 2 回顾 | P2 | 安全性 | ✅ RESOLVED (commit 4f3b575dd) |
 | TD-012 | `integration/domains/` 30+ 失败测试（async API不匹配 + 子系统未实现）| Phase 3 回顾 | P2 | 测试稳定性 | ✅ RESOLVED |

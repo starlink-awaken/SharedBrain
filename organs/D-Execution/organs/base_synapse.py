@@ -6,15 +6,16 @@ Layer: L3
 ---
 """
 
+import asyncio
 import logging
 import os
 import subprocess
-import sys as _sys
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
-from base_membrane import BaseMembrane
+from nucleus.Z_Spore.init.base_membrane import BaseMembrane
+from organs.D_Economy.organs.energy_ledger import EnergyLedger, InsufficientEnergyError
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -40,21 +41,6 @@ Constraint: "[!!] SYNAPSE_EXECUTION_STRICT"
 # 职责: 为所有外部 CLI 工具提供统一的 I/O 交互、EU 计费、审计与沙盒环境。
 
 _log = logging.getLogger(__name__)
-try:
-    from energy_ledger import EnergyLedger, InsufficientEnergyError
-except ImportError:
-    _sys.path.append(
-        os.path.join(
-            os.path.dirname(os.path.abspath(__file__)),
-            "..",
-            "..",
-            "..",
-            "organs",
-            "D-Economy",
-            "organs",
-        )
-    )
-    from energy_ledger import EnergyLedger, InsufficientEnergyError
 
 
 @dataclass
@@ -91,7 +77,7 @@ class SynapseDriver(BaseMembrane, ABC):
             ledger.deduct_eu(self._agent_id, "SYNAPSE_EXECUTE", ref_id=f"{self.tool_id}:{command}")
         except InsufficientEnergyError as e:
             return SynapseResult(False, "", f"[EU Exhausted] {e}", -402, 0.0, 0.0)
-        except (asyncio.TimeoutError, asyncio.CancelledError) as e:
+        except (TimeoutError, asyncio.CancelledError) as e:
             _log.error("%s: %s", type(e).__name__, e)
             return SynapseResult(False, "", f"[Ledger Error] {e}", -1, 0.0, 0.0)
 
@@ -117,7 +103,7 @@ class SynapseDriver(BaseMembrane, ABC):
                 duration_ms=duration,
             )
 
-        except (asyncio.TimeoutError, asyncio.CancelledError) as e:
+        except (TimeoutError, asyncio.CancelledError) as e:
             _log.error("%s: %s", type(e).__name__, e)
             return SynapseResult(False, "", str(e), -1, self.eu_per_call, 0.0)
 

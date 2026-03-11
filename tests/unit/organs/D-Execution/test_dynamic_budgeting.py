@@ -16,20 +16,11 @@ Layer: L3
 # 功能 ⊢ {Test_Dynamic, Dynamic_Budgeting, Budgeting_Init}
 # =============================================================================
 
-import os
-import sys
 import unittest
-from pathlib import Path
 from unittest.mock import MagicMock
 
-# --- 🚀 B-OS 环境神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Economy/organs"))
-
-from intent_particle import IntentParticle, MetabolicStage
-from metabolic_monitor import MetabolicMonitor
+from organs.D_Execution.organs.intent_particle import IntentParticle, MetabolicStage
+from organs.D_Execution.organs.metabolic_monitor import MetabolicMonitor
 
 
 class TestDynamicBudgetingLoop(unittest.TestCase):

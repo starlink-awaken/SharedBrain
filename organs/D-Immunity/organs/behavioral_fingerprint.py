@@ -174,13 +174,13 @@ class BehavioralFingerprintEngine(BaseMembrane):
             self.trigger_freeze(agent_id)
             return "FROZEN"
 
-        # Read final state without holding lock
-        fp = self._fingerprints.get(agent_id)
-        if fp is None:
+        # Read final state without holding lock (use separate variable for mypy)
+        post_fp: AgentFingerprint | None = self._fingerprints.get(agent_id)
+        if post_fp is None:
             return "OK"
-        if fp.is_frozen:
+        if post_fp.is_frozen:
             return "FROZEN"
-        if fp.anomaly_strikes > 0:
+        if post_fp.anomaly_strikes > 0:
             return "ANOMALY"
         return "OK"
 
