@@ -147,3 +147,20 @@
   - `organs/D-Execution/organs/` 相关导入债命中下降到 `61`
   - `tests/unit/organs/D-Execution/` 相关旧导入/路径注入命中下降到 `22`
   - `tests/integration/` 相关旧导入/路径注入命中下降到 `20`
+- 已将 `tests/unit/organs/D-Execution/test_hatcher_agent_cli.py`、`test_internal_thread_handler.py`、`test_soul_injection.py` 收敛到 canonical import，移除测试壳层 `sys.path` 注入与裸 `hatcher / swarm_lifecycle_manager` fallback
+- 已验证上述 3 个目标文件 `72 passed in 5.38s`
+- 已扩展 `tests/unit/organs/D-Execution/test_runtime_import_hygiene.py`，新增覆盖 `execution_scheduler`
+- 已为 `tests/unit/organs/D-Execution/test_execution_scheduler.py` 新增失败测试，确认 `ExecutionScheduler._get_connection()` 作为上下文管理器时不会自动关闭 sqlite 句柄
+- 已修复 `organs/D-Execution/organs/execution_scheduler.py` 的真实连接泄漏：`_get_connection()` 改为真正关闭连接的 contextmanager，解决 `Too many open files`
+- 已将 `tests/unit/organs/D-Execution/test_execution_scheduler.py`、`test_scheduler_integration.py`、`test_scheduler_priority_states.py` 收敛到 canonical import
+- 已验证：
+  - `tests/unit/organs/D-Execution/test_execution_scheduler.py::TestExecutionSchedulerInitialization::test_get_connection_context_closes_sqlite_handle` 先红后绿
+  - `tests/unit/organs/D-Execution/test_runtime_import_hygiene.py`、`test_execution_scheduler.py`、`test_scheduler_integration.py`、`test_scheduler_priority_states.py` 共 `73 passed in 0.59s`
+- 已新增 `tests/unit/organs/D-Execution/test_import_hygiene_guardrails.py`，为已收敛的 D-Execution 测试文件建立 declarative import hygiene guardrail
+- 已新增治理文档 `docs/90-internal/governance/reports/2026-03-11-dexecution-import-hygiene-policy.md`，明确禁止模式、canonical import 规则和最低验证要求
+- 已验证：
+  - `tests/unit/organs/D-Execution/test_import_hygiene_guardrails.py` 通过
+  - `python3 bin/metadata_audit.py --strict` 结果为 `584 files scanned`, `0 missing frontmatter`
+- 已重新盘点 D-Execution 存量：
+  - `organs/D-Execution/organs/` 相关导入债命中下降到 `58`
+  - `tests/unit/organs/D-Execution/` 调整后相关旧导入/路径注入命中下降到 `15`（排除 guardrail / hygiene 测试自身的规则字符串）

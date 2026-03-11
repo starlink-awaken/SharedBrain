@@ -35,9 +35,7 @@ import time
 import pytest
 
 # ── 标准导入 ─────────────────────────────────────────────────
-
 from organs.D_Execution.organs.execution_scheduler import ExecutionScheduler, QueueFullError
-
 
 # ── Fixtures ─────────────────────────────────────────────────
 
@@ -101,6 +99,38 @@ class TestExecutionSchedulerInitialization:
         scheduler = ExecutionScheduler()
         assert scheduler.db_path == db_path
         assert scheduler.sandbox_root == sandbox_root
+
+    def test_get_connection_context_closes_sqlite_handle(self, scheduler, monkeypatch):
+        """_get_connection() used as a context manager must close the sqlite handle."""
+
+        class TrackingConnection:
+            def __init__(self):
+                self.closed = False
+                self.isolation_level = ""
+                self.row_factory = None
+
+            def execute(self, *_args, **_kwargs):
+                return self
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+            def close(self):
+                self.closed = True
+
+        tracking = TrackingConnection()
+        monkeypatch.setattr(
+            "organs.D_Execution.organs.execution_scheduler.sqlite3.connect",
+            lambda *_args, **_kwargs: tracking,
+        )
+
+        with scheduler._get_connection():
+            pass
+
+        assert tracking.closed is True
 
 
 # ════════════════════════════════════════════════════════════════

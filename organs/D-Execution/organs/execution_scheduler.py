@@ -19,6 +19,8 @@ import sqlite3
 import threading
 import time
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import Any
 
 from nucleus.Z_Microkernel.organs import BaseMembrane
@@ -190,7 +192,8 @@ class ExecutionScheduler(BaseMembrane):
 
         self.initialize()
 
-    def _get_connection(self) -> sqlite3.Connection:
+    @contextmanager
+    def _get_connection(self) -> Iterator[sqlite3.Connection]:
         conn = sqlite3.connect(self.db_path, timeout=30)
         conn.execute("PRAGMA busy_timeout=30000")
         conn.isolation_level = None  # Set to None to execute PRAGMA
@@ -204,7 +207,10 @@ class ExecutionScheduler(BaseMembrane):
         except sqlite3.OperationalError as e:
             _log.warning("PRAGMA %s failed: %s", "synchronous=NORMAL", e)
         conn.row_factory = sqlite3.Row
-        return conn
+        try:
+            yield conn
+        finally:
+            conn.close()
 
     def initialize(self) -> None:
         """初始化调度器数据库。"""
