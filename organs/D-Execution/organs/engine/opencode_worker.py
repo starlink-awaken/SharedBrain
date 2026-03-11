@@ -1,9 +1,8 @@
 import logging
 import os
 import subprocess
-import sys
 
-from agent_daemon_base import AgentDaemonBase
+from organs.D_Execution.organs.engine.agent_daemon_base import AgentDaemonBase
 
 """
 ---
@@ -29,17 +28,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.
 # 功能 ⊢ {RouteMessages, ScheduleTasks, ManageBus}
 # =============================================================================
 
-_log = logging.getLogger(__name__)
-def _auto_ignite():
-    os.environ.get("BOS_ROOT", os.getcwd())
-
-
-def _auto_ignite():
-    root = os.environ.get("BOS_ROOT", os.getcwd())
-    sys.path.append(os.path.join(root, "nucleus/Z-Microkernel/organs"))
-
-
-_auto_ignite()
 _log = logging.getLogger(__name__)
 
 

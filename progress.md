@@ -203,3 +203,27 @@
   - 上述目标文件 `ruff check` 全绿
 - 已重新盘点 D-Execution 存量：
   - `organs/D-Execution/organs/` 相关导入债命中进一步下降到 `31`
+- 已批量收敛 11 个 D-Execution 适配器/worker 模块到 canonical import：
+  - `engine/claude_worker.py`
+  - `engine/copilot_worker.py`
+  - `engine/gemini_worker.py`
+  - `engine/github_sensor_worker.py`
+  - `engine/hitl_worker.py`
+  - `engine/internal_llm_worker.py`
+  - `engine/kiro_adapter.py`
+  - `engine/notifier_worker.py`
+  - `engine/opencode_worker.py`
+  - `engine/sensor_worker.py`
+  - `engine/web_scraper_worker.py`
+- 已去掉这批模块顶层 `sys.path` 注入与裸同目录导入，统一接到 canonical：
+  - `organs.D_Execution.organs.engine.agent_daemon_base`
+  - `nucleus.interfaces.synapse`
+  - `nucleus.Z_Microkernel.mesh.synapse.registry`
+  - `organs.D_Execution.organs.engine.llm_adapter`
+- 已扩展 [tests/unit/organs/D-Execution/test_runtime_import_hygiene.py](/Volumes/Work/Workspace/SharedBrain/tests/unit/organs/D-Execution/test_runtime_import_hygiene.py)，把上述 11 个模块纳入持续护栏，并在测试里显式 stub `get_synapse_registry()`，避免把真实 registry 初始化副作用带进导入卫生测试
+- 已验证：
+  - `tests/unit/organs/D-Execution/test_runtime_import_hygiene.py` 共 `2 passed in 0.27s`
+  - 上述 11 个模块 import smoke 通过：`import-ok 11`
+  - 上述目标文件 `ruff check` 全绿
+- 已重新盘点 D-Execution 存量：
+  - `organs/D-Execution/organs/` 相关导入债命中进一步下降到 `20`

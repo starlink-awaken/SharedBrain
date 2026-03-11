@@ -13,6 +13,20 @@ from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
 from organs.D_Execution.organs.agent_orchestrator_impl import AgentOrchestrator
 from organs.D_Execution.organs.arbitrator import ConflictArbitrator
 from organs.D_Execution.organs.base_synapse import SynapseDriver
+from organs.D_Execution.organs.engine import hitl_worker as hitl_worker_module
+from organs.D_Execution.organs.engine import internal_llm_worker as internal_llm_worker_module
+from organs.D_Execution.organs.engine import sensor_worker as sensor_worker_module
+from organs.D_Execution.organs.engine.claude_worker import ClaudeWorker
+from organs.D_Execution.organs.engine.copilot_worker import CopilotWorker
+from organs.D_Execution.organs.engine.gemini_worker import GeminiWorker
+from organs.D_Execution.organs.engine.github_sensor_worker import GitHubSensorWorker
+from organs.D_Execution.organs.engine.hitl_worker import HitlWorker
+from organs.D_Execution.organs.engine.internal_llm_worker import InternalLlmWorker
+from organs.D_Execution.organs.engine.kiro_adapter import KiroCLI
+from organs.D_Execution.organs.engine.notifier_worker import NotifierWorker
+from organs.D_Execution.organs.engine.opencode_worker import OpenCodeWorker
+from organs.D_Execution.organs.engine.sensor_worker import SensorWorker
+from organs.D_Execution.organs.engine.web_scraper_worker import WebScraperWorker
 from organs.D_Execution.organs.execution_coordinator import ExecutionCoordinator
 from organs.D_Execution.organs.execution_scheduler import ExecutionScheduler
 from organs.D_Execution.organs.github_api_client import GitHubAPIClient
@@ -52,6 +66,17 @@ def test_execution_runtime_entrypoints_do_not_use_legacy_path_hacks() -> None:
         repo_root / "organs/D-Execution/organs/agent_orchestrator_impl.py",
         repo_root / "organs/D-Execution/organs/execution_scheduler.py",
         repo_root / "organs/D-Execution/organs/synapse_ollama.py",
+        repo_root / "organs/D-Execution/organs/engine/claude_worker.py",
+        repo_root / "organs/D-Execution/organs/engine/copilot_worker.py",
+        repo_root / "organs/D-Execution/organs/engine/gemini_worker.py",
+        repo_root / "organs/D-Execution/organs/engine/github_sensor_worker.py",
+        repo_root / "organs/D-Execution/organs/engine/hitl_worker.py",
+        repo_root / "organs/D-Execution/organs/engine/internal_llm_worker.py",
+        repo_root / "organs/D-Execution/organs/engine/kiro_adapter.py",
+        repo_root / "organs/D-Execution/organs/engine/notifier_worker.py",
+        repo_root / "organs/D-Execution/organs/engine/opencode_worker.py",
+        repo_root / "organs/D-Execution/organs/engine/sensor_worker.py",
+        repo_root / "organs/D-Execution/organs/engine/web_scraper_worker.py",
     ]
     forbidden = (
         "sys.path.insert",
@@ -72,7 +97,9 @@ def test_execution_runtime_entrypoints_do_not_use_legacy_path_hacks() -> None:
             assert needle not in content, f"{path.name} still contains legacy import hack: {needle}"
 
 
-def test_execution_runtime_entrypoints_initialize_with_canonical_imports(tmp_path: Path) -> None:
+def test_execution_runtime_entrypoints_initialize_with_canonical_imports(
+    tmp_path: Path, monkeypatch
+) -> None:
     class DummySynapse(SynapseDriver):
         def validate_internal_state(self) -> bool:
             return True
@@ -87,6 +114,13 @@ def test_execution_runtime_entrypoints_initialize_with_canonical_imports(tmp_pat
     class DummyDispatcher:
         def list_tools(self) -> list:
             return []
+
+    class DummyRegistry:
+        def register(self, _worker):
+            return "synapse-001"
+
+        def unregister(self, _synapse_id):
+            return True
 
     db_path = tmp_path / "execution.db"
 
@@ -119,6 +153,21 @@ def test_execution_runtime_entrypoints_initialize_with_canonical_imports(tmp_pat
     arterial_orchestrator = ArterialOrchestrator()
     implementation_orchestrator = AgentOrchestrator()
     synapse = DummySynapse(tool_id="dummy")
+    dummy_registry = DummyRegistry()
+    monkeypatch.setattr(hitl_worker_module, "get_synapse_registry", lambda: dummy_registry)
+    monkeypatch.setattr(internal_llm_worker_module, "get_synapse_registry", lambda: dummy_registry)
+    monkeypatch.setattr(sensor_worker_module, "get_synapse_registry", lambda: dummy_registry)
+    claude_worker = ClaudeWorker()
+    copilot_worker = CopilotWorker()
+    gemini_worker = GeminiWorker()
+    github_sensor = GitHubSensorWorker("github-sensor", "monitor", ["github.events"], "openai/openai")
+    hitl_worker = HitlWorker("hitl", "human-review", ["approval"])
+    internal_llm = InternalLlmWorker("internal-llm", "reasoning", ["llm.generate"])
+    kiro_worker = KiroCLI()
+    notifier_worker = NotifierWorker("notifier", "notify", ["notify.send"])
+    opencode_worker = OpenCodeWorker()
+    sensor_worker = SensorWorker("sensor", "watch", ["fs.watch"], str(tmp_path / "watch"))
+    web_scraper = WebScraperWorker("scraper", "scrape", ["web.fetch"])
 
     assert controller.validate_internal_state() is True
     assert perception.db_path == str(db_path)
@@ -139,6 +188,17 @@ def test_execution_runtime_entrypoints_initialize_with_canonical_imports(tmp_pat
     assert arterial_orchestrator.validate_internal_state() is True
     assert implementation_orchestrator.validate_internal_state() is True
     assert synapse.tool_id == "dummy"
+    assert claude_worker.agent_id == "Claude-Worker-01"
+    assert copilot_worker.agent_id == "Copilot"
+    assert gemini_worker.agent_id == "Gemini-Worker"
+    assert github_sensor.repo == "openai/openai"
+    assert hitl_worker.describe().mode == "active"
+    assert internal_llm.describe().mode == "active"
+    assert kiro_worker.agent_id == "kiro-cli"
+    assert notifier_worker.describe().mode == "passive"
+    assert opencode_worker.agent_id == "OpenCode"
+    assert sensor_worker.watch_dir.endswith("watch")
+    assert web_scraper.describe().mode == "active"
 
     archetype_dir = tmp_path / "synapses"
     archetype_dir.mkdir()

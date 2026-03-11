@@ -1,13 +1,12 @@
 import logging
-import os
-import sys
 import time
 from typing import Any
 
-from agent_daemon_base import AgentDaemonBase
-from llm_adapter import get_default_adapter
-from synapse import AgentCard as SynapseAgentCard
-from synapse import ISynapseWorker, MessageEnvelope, Receipt
+from nucleus.interfaces.synapse import AgentCard as SynapseAgentCard
+from nucleus.interfaces.synapse import ISynapseWorker, MessageEnvelope, Receipt
+from nucleus.Z_Microkernel.mesh.synapse.registry import get_synapse_registry
+from organs.D_Execution.organs.engine.agent_daemon_base import AgentDaemonBase
+from organs.D_Execution.organs.engine.llm_adapter import get_default_adapter
 
 """
 ---
@@ -31,24 +30,7 @@ Authority: organs/D-Execution/AGENTS.md
 
 
 _log = logging.getLogger(__name__)
-BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
-
-# Inject paths
-BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
-sys.path.append(os.path.join(BOS_ROOT, "nucleus/interfaces"))
-sys.path.append(os.path.join(BOS_ROOT, "nucleus/Z-Microkernel/organs"))
-sys.path.append(os.path.join(BOS_ROOT, "organs/D-Execution/organs/engine"))
-
-_log = logging.getLogger(__name__)
-
-
-# Import synapse registry
-try:
-    from synapse_registry import get_synapse_registry
-
-    HAS_SYNAPSE_REGISTRY = True
-except ImportError:
-    HAS_SYNAPSE_REGISTRY = False
+HAS_SYNAPSE_REGISTRY = True
 
 
 class InternalLlmWorker(AgentDaemonBase, ISynapseWorker):
