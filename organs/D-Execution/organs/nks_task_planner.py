@@ -27,53 +27,12 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:  # pragma: no cover
-    try:
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-    except ImportError:
-        from base_membrane import BaseMembrane
-
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from organs.D_Execution.organs.symphony.models import AgentProfile
+from organs.D_Memory.organs.nks.impact_analyzer import ImpactAnalyzer, ImpactReport
+from organs.D_Memory.organs.nks.query_engine import GraphQueryEngine
 
 _log = logging.getLogger(__name__)
-
-# ---------------------------------------------------------------------------
-# Optional imports – gracefully degrade when graph stack is unavailable
-# ---------------------------------------------------------------------------
-
-try:
-    from graph_store import Entity, GraphStore, Relation  # noqa: F401
-except ImportError:  # pragma: no cover
-    GraphStore = object  # type: ignore[assignment,misc]
-    Entity = object  # type: ignore[assignment,misc]
-    Relation = object  # type: ignore[assignment,misc]
-
-try:
-    from impact_analyzer import ImpactAnalyzer, ImpactReport  # noqa: F401
-except ImportError:  # pragma: no cover
-    ImpactAnalyzer = object  # type: ignore[assignment,misc]
-
-    @dataclass  # type: ignore[misc]
-    class ImpactReport:  # type: ignore[no-redef]
-        risk_score: float = 0.0
-        suggested_tests: list[str] = field(default_factory=list)
-
-try:
-    from models import AgentProfile  # noqa: F401
-except ImportError:  # pragma: no cover
-    @dataclass  # type: ignore[misc]
-    class AgentProfile:  # type: ignore[no-redef]
-        agent_id: str = ""
-        capabilities: dict = field(default_factory=dict)
-        specialization: str | None = None
-        current_load: float = 0.0
-
-try:
-    from query_engine import GraphQueryEngine  # noqa: F401
-except ImportError:  # pragma: no cover
-    GraphQueryEngine = object  # type: ignore[assignment,misc]
-
 
 # ---------------------------------------------------------------------------
 # Enumerations

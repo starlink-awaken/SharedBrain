@@ -1,12 +1,14 @@
 import logging
 import os
 import sqlite3
-import sys
 import time
 import uuid
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from nucleus.Z_Spore.init.base_membrane import BaseMembrane
+from organs.D_Execution.organs.capability_matcher import CapabilityMatcher
+from organs.D_Execution.organs.engine.vision_parser import TaskEnvelope, VisionParser
 
 """
 ---
@@ -60,50 +62,6 @@ try:
 except (TypeError, ValueError, AttributeError) as e:
     _log.error("%s: %s", type(e).__name__, e)
     _project_root = None
-
-# ── BaseMembrane ──────────────────────────────────────────────────────────────
-try:
-    from base_membrane import BaseMembrane  # type: ignore[import]
-except ImportError:
-    # Ultra-thin fallback for isolated testing
-    class BaseMembrane:  # type: ignore[no-redef]
-        """Minimal stub used when the nucleus is not present."""
-        def __init__(self, metadata_path: str = "unknown"):
-            self.metadata_path = metadata_path
-            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
-            self.organ_id = "stub-id"
-            self._status = "active"
-        def initialize(self): self._status = "active"
-        def shutdown(self): self._status = "inactive"
-        def call(self, *a, **kw): return {}
-        @property
-        def status(self): return getattr(self, "_status", "inactive")
-        @status.setter
-        def status(self, v): self._status = v
-
-        def validate_internal_state(self) -> bool:
-            return True
-
-# ── VisionParser & TaskEnvelope ───────────────────────────────────────────────
-try:
-    from vision_parser import TaskEnvelope, VisionParser  # type: ignore[import]
-except ImportError:
-    # Fallback: import directly from the sibling engine package
-    try:
-        from engine.vision_parser import TaskEnvelope, VisionParser  # type: ignore[import]
-    except ImportError:
-        from organs.D_Execution.organs.engine.vision_parser import (  # type: ignore[import]
-            TaskEnvelope,
-            VisionParser,
-        )
-
-# ── CapabilityMatcher ─────────────────────────────────────────────────────────
-try:
-    from capability_matcher import CapabilityMatcher  # type: ignore[import]
-except ImportError:
-    from organs.D_Execution.organs.capability_matcher import (  # type: ignore[import]
-        CapabilityMatcher,
-    )
 
 # ── WorkerHandle (optional — only needed when assigning from explicit lists) ──
 try:
@@ -282,7 +240,7 @@ class SemanticOrchestrator(BaseMembrane):
             list[IntentParticle]: 完成任务拆解与角色分配后的子意图粒子列表
         """
         try:
-            from intent_digestor import IntentDigestor
+            from organs.D_Execution.organs.intent_digestor import IntentDigestor
 
             digestor = IntentDigestor(db_path=self.db_path)
 

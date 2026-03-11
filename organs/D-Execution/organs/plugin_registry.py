@@ -30,16 +30,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.plugin_base import BosPlugin, PluginState
-
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:  # pragma: no cover
-    try:
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-    except ImportError:
-        from base_membrane import BaseMembrane
-
 
 logger = logging.getLogger(__name__)
 

@@ -47,18 +47,12 @@ Covers:
 """
 import os
 import sqlite3
-import sys
 import tempfile
 import time
 import unittest
 import unittest.mock
-from pathlib import Path
 
-# ── B-OS path bootstrap ───────────────────────────────────────────────────────
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
-
-from semantic_orchestrator import SemanticOrchestrator, TaskEnvelope  # noqa: E402
+from organs.D_Execution.organs.semantic_orchestrator import SemanticOrchestrator, TaskEnvelope
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 

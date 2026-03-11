@@ -18,18 +18,12 @@ Layer: L3
 
 import os
 import sqlite3
-import sys
 import tempfile
 import unittest
 import unittest.mock
-from pathlib import Path
 
-# --- 🚀 B-OS 环境神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
-
-from intent_particle import VisionParticle
-from semantic_orchestrator import SemanticOrchestrator
+from organs.D_Execution.organs.intent_particle import VisionParticle
+from organs.D_Execution.organs.semantic_orchestrator import SemanticOrchestrator
 
 
 class TestSemanticOrchestratorVision(unittest.TestCase):
@@ -73,7 +67,10 @@ class TestSemanticOrchestratorVision(unittest.TestCase):
             self.orchestrator.digestor.lock = None
 
         # Disable MetaEvolveEngine so vision decomposition uses the deterministic Symphony fallback.
-        self._meta_engine_patcher = unittest.mock.patch("intent_digestor._MetaEngineClass", None)
+        self._meta_engine_patcher = unittest.mock.patch(
+            "organs.D_Execution.organs.intent_digestor._MetaEngineClass",
+            None,
+        )
         self._meta_engine_patcher.start()
         self.addCleanup(self._meta_engine_patcher.stop)
 
@@ -87,7 +84,7 @@ class TestSemanticOrchestratorVision(unittest.TestCase):
             def match_from_registry(self, hint):
                 if "architect" in hint:
                     return MockWorker("W-ARCH-001", ["architect", "system_design"])
-                elif "coding" in hint:
+                elif "coding" in hint or "code.implementation" in hint or "engineering" in hint:
                     return MockWorker("W-DEV-001", ["coding", "python"])
                 else:
                     return MockWorker("W-GEN-001", ["general"])
@@ -115,10 +112,10 @@ class TestSemanticOrchestratorVision(unittest.TestCase):
         conn.close()
 
         # Patch MetabolicLock to None so the internal IntentDigestor skips lock validation
-        with unittest.mock.patch("intent_digestor.MetabolicLock", None):
+        with unittest.mock.patch("organs.D_Execution.organs.intent_digestor.MetabolicLock", None):
             particles = self.orchestrator.decompose_vision_particle(vp)
 
-        self.assertTrue(len(particles) > 0, "Should decompose to symphony tasks")
+        self.assertEqual(len(particles), 4, "Should decompose to 4 deterministic symphony tasks")
 
         # Find scaffolding task
         scaffolding_p = next(p for p in particles if "[Scaffolding]" in p.intent)

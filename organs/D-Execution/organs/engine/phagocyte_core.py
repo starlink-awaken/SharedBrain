@@ -8,9 +8,11 @@ Layer: L3
 
 import logging
 import os
-import sys
 
-from energy_ledger import EnergyLedger
+from organs.D_Economy.organs.energy_ledger import EnergyLedger
+from organs.D_Execution.organs.intent_digestor import Digestor
+from organs.D_Genesis.organs.refactoring_engine import RefactoringEngine
+from organs.D_Immunity.organs.syntax_auditor import Auditor
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -37,35 +39,6 @@ Constraint: "[!!] PHAGOCYTOSIS_LOOP_ACTIVE"
 
 _log = logging.getLogger(__name__)
 BOS_ROOT = os.environ.get("BOS_ROOT", ".")
-
-# 环境接驳
-BOS_ROOT = os.environ.get("BOS_ROOT", ".")
-_DEP_PATHS = [
-    os.path.join(BOS_ROOT, "nucleus/Z-Microkernel/organs"),
-    os.path.join(BOS_ROOT, "organs/D-Execution/organs"),
-    os.path.join(BOS_ROOT, "organs/D-Economy/organs"),
-    os.path.join(BOS_ROOT, "organs/D-Genesis/organs"),
-    os.path.join(BOS_ROOT, "organs/D-Immunity/organs"),
-]
-for p in _DEP_PATHS:
-    if p not in sys.path:
-        sys.path.append(p)
-
-_log = logging.getLogger(__name__)
-
-
-# 注入意图代谢与重构组件 (Surgery 4: Phagocytosis Automation)
-try:
-    from intent_digestor import Digestor
-except ImportError:
-    Digestor = None
-
-try:
-    from refactoring_engine import RefactoringEngine
-    from syntax_auditor import Auditor
-except ImportError:
-    RefactoringEngine = None
-    Auditor = None
 
 
 class PhagocyteCore:

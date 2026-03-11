@@ -1,16 +1,8 @@
 import logging
 from dataclasses import dataclass
 
-from organs.semantic_index import SemanticIndex
-
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:  # pragma: no cover
-    try:
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-    except ImportError:
-        from base_membrane import BaseMembrane
-
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from organs.D_Execution.organs.semantic_index import SemanticIndex
 
 """
 ---

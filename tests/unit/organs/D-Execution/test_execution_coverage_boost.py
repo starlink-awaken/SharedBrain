@@ -10,8 +10,6 @@ Layer: L3
 
 from __future__ import annotations
 
-import os
-
 # =============================================================================
 # D-Execution Coverage Boost — 25+ tests for BaseMembrane sweep [PC-A]
 # Targets: workflow_engine_v4, harness_controller, output_reshaper,
@@ -20,19 +18,7 @@ import os
 import sys
 import types
 import unittest
-from pathlib import Path
 from unittest.mock import MagicMock
-
-# ---------------------------------------------------------------------------
-# Ensure project root and D-Execution organs path are on sys.path
-# ---------------------------------------------------------------------------
-_PROJECT_ROOT = Path(os.getcwd())
-_EXEC_ORGANS = str(_PROJECT_ROOT / "organs" / "D-Execution" / "organs")
-_MAPPING_ORGANS = str(_PROJECT_ROOT / "organs" / "D-Execution" / "organs" / "mapping")
-
-for _p in [str(_PROJECT_ROOT), _EXEC_ORGANS, _MAPPING_ORGANS]:
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
 
 # ---------------------------------------------------------------------------
 # Stub modules ONLY if not already present (to avoid cross-test pollution)
@@ -69,18 +55,15 @@ _safe_stub("semantic_matcher", {
 # ---------------------------------------------------------------------------
 # Actual imports
 # ---------------------------------------------------------------------------
-import importlib.util as _ilu
+import importlib
 
 
 def _load_exec_module(name: str):
-    """Load a module from D-Execution/organs by explicit path to avoid shadowing."""
-    path = _PROJECT_ROOT / "organs" / "D-Execution" / "organs" / f"{name}.py"
-    if not path.exists():
+    """Load a D-Execution organ through the canonical package namespace."""
+    try:
+        return importlib.import_module(f"organs.D_Execution.organs.{name}")
+    except ModuleNotFoundError:
         return MagicMock()
-    spec = _ilu.spec_from_file_location(name, path)
-    mod = _ilu.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
 
 _reshaper_mod = _load_exec_module("output_reshaper")
 _LegacyReshaper = getattr(_reshaper_mod, "_LegacyReshaper", MagicMock)
