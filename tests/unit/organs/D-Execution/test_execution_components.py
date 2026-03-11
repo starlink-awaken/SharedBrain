@@ -27,23 +27,11 @@ D-Execution 域核心组件单元测试
 目标覆盖率：85%+
 """
 
-import sys
 from pathlib import Path
 
 import pytest
 
-# ── 标准导入 ─────────────────────────────────────────────────
-
-# 由于 conftest.py 已经配置了 sys.path，我们可以直接导入
-try:
-    from tool_dispatcher import ToolDispatcher
-except ImportError:
-    # 兼容性回退
-    root_path = Path(__file__).parent.parent.parent.parent.parent
-    execution_path = root_path / "organs/D-Execution/organs"
-    if str(execution_path) not in sys.path:
-        sys.path.insert(0, str(execution_path))
-    from tool_dispatcher import ToolDispatcher
+from organs.D_Execution.organs.tool_dispatcher import ToolDispatcher
 
 # ExecutionCoordinator 有依赖问题，我们直接测试 ToolDispatcher
 # from execution_coordinator import ExecutionCoordinator

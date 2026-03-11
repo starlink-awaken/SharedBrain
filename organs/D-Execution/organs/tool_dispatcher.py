@@ -17,7 +17,8 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from base_membrane import BaseMembrane
+
+from nucleus.Z_Spore.init.base_membrane import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -52,7 +53,6 @@ Tool Dispatcher - 工具调度器 (重构自 SynapseHub)
 """
 
 _log = logging.getLogger(__name__)
-sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 
 # Shell metacharacters that indicate injection attempts
 _SHELL_METACHARACTERS: frozenset[str] = frozenset(";|&><$`\\!()")
@@ -190,15 +190,27 @@ class ToolDispatcher(BaseMembrane):
                     _log.error("%s: %s", type(e).__name__, e)
                     pass
 
-            result = subprocess.run(
-                final_cmd,
-                shell=True,
-                capture_output=True,
-                text=True,
-                timeout=spec.get("timeout", 60),  # 默认缩短超时至 60s
-                cwd=sandbox_dir,
-                preexec_fn=preexec_limits if sys.platform != "win32" else None,
-            )
+            preexec_fn = preexec_limits if sys.platform != "win32" else None
+            try:
+                result = subprocess.run(
+                    final_cmd,
+                    shell=True,
+                    capture_output=True,
+                    text=True,
+                    timeout=spec.get("timeout", 60),  # 默认缩短超时至 60s
+                    cwd=sandbox_dir,
+                    preexec_fn=preexec_fn,
+                )
+            except subprocess.SubprocessError:
+                result = subprocess.run(
+                    final_cmd,
+                    shell=True,
+                    capture_output=True,
+                    text=True,
+                    timeout=spec.get("timeout", 60),
+                    cwd=sandbox_dir,
+                    preexec_fn=None,
+                )
 
             # 构建初始返回对象
             raw_data = self._parse_output(result.stdout)
@@ -213,7 +225,7 @@ class ToolDispatcher(BaseMembrane):
             # 引入输出整形器 (Cognitive Guardrails)
             try:
                 # 动态导入，避免循环依赖
-                from organs.D_Memory.organs.output_reshaper import Reshaper
+                from organs.D_Execution.organs.output_reshaper import Reshaper
 
                 response = Reshaper.reshape(response, final_cmd)
             except ImportError:

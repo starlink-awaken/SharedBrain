@@ -230,3 +230,141 @@ class WorkerError(BOSError):
             component="worker",
             detail={"worker_id": worker_id},
         )
+
+
+# ---------------------------------------------------------------------------
+# TD-004: StructuredError — domain/severity-aware agent-parseable errors
+# ---------------------------------------------------------------------------
+
+import time as _time  # noqa: E402 — appended after initial imports
+
+_VALID_SEVERITIES = frozenset({"INFO", "WARN", "ERROR", "FATAL"})
+
+
+@dataclass
+class StructuredError(Exception):
+    """Agent-parseable error with domain, severity, and structured context.
+
+    All fields are set at construction time; ``timestamp`` defaults to
+    ``time.time()`` so callers rarely need to supply it.
+
+    Severity must be one of: INFO, WARN, ERROR, FATAL.
+    """
+
+    code: str
+    message: str
+    domain: str
+    severity: str = "ERROR"
+    context: dict[str, Any] = field(default_factory=dict)
+    timestamp: float = field(default_factory=_time.time)
+
+    def __post_init__(self) -> None:
+        if self.severity not in _VALID_SEVERITIES:
+            raise ValueError(
+                f"severity must be one of {sorted(_VALID_SEVERITIES)}, got {self.severity!r}"
+            )
+        super().__init__(str(self))
+
+    def __str__(self) -> str:
+        return f"[{self.severity}][{self.code}] {self.domain}: {self.message}"
+
+    # ------------------------------------------------------------------
+    # Agent-readable serialisation
+    # ------------------------------------------------------------------
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return a plain dict safe for agent inspection."""
+        return {
+            "code": self.code,
+            "message": self.message,
+            "domain": self.domain,
+            "severity": self.severity,
+            "context": self.context,
+            "timestamp": self.timestamp,
+        }
+
+    def to_json(self) -> str:
+        """Return a JSON string of :meth:`to_dict`."""
+        return json.dumps(self.to_dict())
+
+    # ------------------------------------------------------------------
+    # Factory helpers
+    # ------------------------------------------------------------------
+
+    @classmethod
+    def from_exception(
+        cls,
+        exc: Exception,
+        code: str,
+        domain: str,
+        severity: str = "ERROR",
+        context: dict[str, Any] | None = None,
+    ) -> "StructuredError":
+        """Wrap any exception as a :class:`StructuredError`."""
+        ctx: dict[str, Any] = dict(context or {})
+        ctx.setdefault("exception_type", type(exc).__name__)
+        ctx.setdefault("exception_str", str(exc))
+        return cls(
+            code=code,
+            message=str(exc),
+            domain=domain,
+            severity=severity,
+            context=ctx,
+        )
+
+
+# ---------------------------------------------------------------------------
+# TD-004 subclasses — one per common worker-level failure
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class WorkerNotFoundError(StructuredError):
+    """Raised when no worker can be located for a given role/ID."""
+
+    code: str = "WORKER_NOT_FOUND"
+    message: str = "Worker not found"
+    domain: str = ""
+    severity: str = "ERROR"
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+
+
+@dataclass
+class WorkerTimeoutError(StructuredError):
+    """Raised when a worker operation exceeds the allowed time budget."""
+
+    code: str = "WORKER_TIMEOUT"
+    message: str = "Worker timed out"
+    domain: str = ""
+    severity: str = "WARN"
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+
+
+@dataclass
+class WorkerExecutionError(StructuredError):
+    """Raised when a worker fails during task execution."""
+
+    code: str = "WORKER_EXEC_FAILED"
+    message: str = "Worker execution failed"
+    domain: str = ""
+    severity: str = "ERROR"
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+
+
+@dataclass
+class RoleAssignmentError(StructuredError):
+    """Raised when a role cannot be assigned to any available worker."""
+
+    code: str = "ROLE_ASSIGN_FAILED"
+    message: str = "Role assignment failed"
+    domain: str = ""
+    severity: str = "ERROR"
+
+    def __post_init__(self) -> None:
+        super().__post_init__()

@@ -27,22 +27,9 @@ Unit Tests for ToolDispatcher
 
 测试工具调度器的核心功能
 """
-import sys
 import unittest
-from pathlib import Path
 
-# ── 标准导入 ─────────────────────────────────────────────────
-
-# 由于 conftest.py 已经配置了 sys.path，我们可以直接导入
-try:
-    from tool_dispatcher import ToolDispatcher
-except ImportError:
-    # 兼容性回退
-    root_path = Path(__file__).parent.parent.parent.parent.parent
-    execution_path = root_path / "organs/D-Execution/organs"
-    if str(execution_path) not in sys.path:
-        sys.path.insert(0, str(execution_path))
-    from tool_dispatcher import ToolDispatcher
+from organs.D_Execution.organs.tool_dispatcher import ToolDispatcher
 
 
 class TestToolDispatcher(unittest.TestCase):

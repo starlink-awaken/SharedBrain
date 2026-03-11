@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import logging
 
-from base_membrane import BaseMembrane
-from intent_particle import IntentParticle, MetabolicStage
+from nucleus.Z_Microkernel.organs import BaseMembrane
+from organs.D_Execution.organs.intent_particle import IntentParticle, MetabolicStage
 
 # =============================================================================
 # 0. 形式化摘要 ≝

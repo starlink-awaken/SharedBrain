@@ -12,7 +12,7 @@ import fnmatch
 import logging
 from typing import Any
 
-from base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -44,7 +44,7 @@ _log = logging.getLogger(__name__)
 # 延迟导入以避免循环依赖，或者假设调用者传入 RoleManager
 # from role_manager import RoleManager
 # from role_profile import RoleProfile
-# from intent_particle import IntentParticle
+# from organs.D_Execution.organs.intent_particle import IntentParticle
 
 
 class CapabilityMatcher(BaseMembrane):

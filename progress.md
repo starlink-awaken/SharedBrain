@@ -84,3 +84,11 @@
 - 已验证 NKS 目标测试与 parallel extractor 集成测试：`77 passed, 9 xfailed in 1.10s`
 - 已验证 `tests/unit/D-Execution/test_output_reshaper.py::TestOutputReshaper::test_smart_truncate_long_output` 通过，修复单行超长输出不截断的回归
 - 已验证 `organs/D-Memory/organs/` 相关导入债盘点为 `0`
+- 已新增 `tests/unit/organs/D-Execution/test_runtime_import_hygiene.py`，用于锁定 `main_controller / perception_manager / npm_api_client / pypi_api_client / tool_dispatcher` 不再使用 `sys.path` 注入、裸 `BaseMembrane` / `EnvResolver` 导入
+- 已将 `organs/D-Execution/organs/main_controller.py`、`perception_manager.py`、`npm_api_client.py`、`pypi_api_client.py` 收敛到 canonical `BaseMembrane` 导入，移除顶层路径注入与未使用的 legacy import
+- 已将 `organs/D-Execution/organs/tool_dispatcher.py` 收敛为无路径注入版本，并切换到 `nucleus.Z_Spore.init.base_membrane.BaseMembrane` 以保留 `_constraint_check` 契约
+- 已修复 `ToolDispatcher.call()` 在当前环境中的两个真实回归：`sys.platform` 名称缺失，以及 `preexec_fn` 导致子进程创建失败时未降级；当前会自动回退无 `preexec_fn` 执行
+- 已修复 `ToolDispatcher` 错误接入 D-Memory 新版 reshaper 的问题，恢复为使用 D-Execution 兼容 `Reshaper(dict, cmd)` 适配层
+- 已将 `tests/unit/organs/D-Execution/test_execution_components.py`、`tests/unit/organs/D-Execution/test_tool_dispatcher.py` 收敛到 canonical package import
+- 已验证 D-Execution 目标测试 `tests/unit/organs/D-Execution/test_runtime_import_hygiene.py`、`test_execution_components.py`、`test_tool_dispatcher.py` 共 `34 passed in 0.37s`
+- 已验证上述目标文件 `ruff check` 全绿，且这 5 个 D-Execution 入口文件中的相关导入债命中为 `0`

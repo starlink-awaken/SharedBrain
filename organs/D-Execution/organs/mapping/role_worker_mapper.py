@@ -51,6 +51,12 @@ try:
 except ImportError:  # pragma: no cover
     _STRUCTURED_ERRORS_AVAILABLE = False
 
+try:
+    from nucleus.interfaces.structured_errors import WorkerExecutionError as _WorkerExecutionError
+    _TD004_AVAILABLE = True
+except ImportError:  # pragma: no cover
+    _TD004_AVAILABLE = False
+
 
 _log = logging.getLogger(__name__)
 
@@ -100,7 +106,14 @@ class MappingError(Exception):
 
 
 class NoAvailableWorkerError(MappingError):
-    """No available worker found"""
+    """No available worker found.
+
+    For backward compatibility this exception is still raised in fallback
+    paths.  When TD-004 structured errors are available the caller will
+    receive a :class:`WorkerExecutionError` instead; the JSON payload is
+    embedded in the message string of this legacy class when raised from
+    the fallback path.
+    """
 
     pass
 
@@ -212,6 +225,12 @@ class RoleWorkerMapper(BaseMembrane):
                     raise _ErrorCatalog.worker_not_found(
                         role_id, reason="no available workers matching role requirements"
                     )
+                if _TD004_AVAILABLE:
+                    raise _WorkerExecutionError(
+                        message="No available workers matching role requirements",
+                        domain="D-Execution",
+                        context={"role_id": role_id, "role_requirements": "see role config"},
+                    )
                 raise NoAvailableWorkerError("No available workers matching role requirements")
 
             # 3. Select worker
@@ -220,6 +239,12 @@ class RoleWorkerMapper(BaseMembrane):
                 if _STRUCTURED_ERRORS_AVAILABLE:
                     raise _ErrorCatalog.worker_not_found(
                         role_id, reason="strategy.select_worker returned None"
+                    )
+                if _TD004_AVAILABLE:
+                    raise _WorkerExecutionError(
+                        message="Failed to select worker",
+                        domain="D-Execution",
+                        context={"role_id": role_id, "reason": "strategy.select_worker returned None"},
                     )
                 raise NoAvailableWorkerError("Failed to select worker")
 
