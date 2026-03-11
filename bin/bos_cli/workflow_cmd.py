@@ -18,7 +18,9 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, Workflow_CLI)}
 # 功能 ⊢ {List_Strategies, List_Thinking, Recommend, Report}
 # =============================================================================
+import argparse
 import sys
+from typing import Any
 
 from .bootstrap import ensure_project_root_on_sys_path
 
@@ -27,20 +29,24 @@ ensure_project_root_on_sys_path()
 # ---------------------------------------------------------------------------
 # Optional rich console (graceful fallback)
 # ---------------------------------------------------------------------------
-try:
-    from .ui import console, print_error, print_info  # type: ignore[import]
+console: Any
 
+try:
+    from .ui import console as rich_console
+    from .ui import print_error, print_info
+
+    console = rich_console
     _RICH = True
 except ImportError:
     import types
 
-    console = types.SimpleNamespace(print=print, rule=lambda *a, **kw: None)  # type: ignore[assignment]
+    console = types.SimpleNamespace(print=print, rule=lambda *a, **kw: None)
     _RICH = False
 
-    def print_error(msg: str) -> None:  # type: ignore[misc]
+    def print_error(msg: str) -> None:
         print(f"[ERROR] {msg}", file=sys.stderr)
 
-    def print_info(msg: str) -> None:  # type: ignore[misc]
+    def print_info(msg: str) -> None:
         print(f"[INFO] {msg}")
 
 
@@ -177,7 +183,7 @@ def handle_workflow_report() -> None:
     print()
 
 
-def handle_workflow(args) -> None:  # noqa: ANN001
+def handle_workflow(args: argparse.Namespace) -> None:
     """Dispatch workflow subcommand."""
     cmd = args.workflow_cmd
 
@@ -200,7 +206,9 @@ def handle_workflow(args) -> None:  # noqa: ANN001
 # ---------------------------------------------------------------------------
 
 
-def register_workflow_parser(subparsers) -> None:  # noqa: ANN001
+def register_workflow_parser(
+    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+) -> None:
     """Register 'bos workflow' subcommand with its sub-subcommands."""
     workflow_parser = subparsers.add_parser(
         "workflow",

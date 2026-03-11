@@ -20,6 +20,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 
 from __future__ import annotations
 
+import argparse
 import re
 import sqlite3
 import sys
@@ -263,7 +264,7 @@ def cmd_create(name: str) -> int:
 # ---------------------------------------------------------------------------
 
 
-def handle_migrate(args) -> None:
+def handle_migrate(args: argparse.Namespace) -> None:
     """Dispatch `bos migrate` sub-commands."""
     db_path = Path(getattr(args, "db", None) or _DEFAULT_DB)
 
@@ -285,7 +286,9 @@ def handle_migrate(args) -> None:
     sys.exit(rc)
 
 
-def register_migrate_parser(subparsers) -> None:
+def register_migrate_parser(
+    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+) -> None:
     """Register the `migrate` command into an existing argparse subparsers group."""
     migrate_parser = subparsers.add_parser(
         "migrate", help="SQLite schema migration manager"

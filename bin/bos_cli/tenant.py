@@ -20,7 +20,9 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, Tenant_CLI)}
 # 功能 ⊢ {List_Tenants, Create_Tenant, Show_Info, Reset_Quota, Set_Quota}
 # =============================================================================
+import argparse
 import sys
+from typing import Any
 
 from .bootstrap import ensure_project_root_on_sys_path
 
@@ -29,32 +31,37 @@ ensure_project_root_on_sys_path()
 # ---------------------------------------------------------------------------
 # Optional rich console (graceful fallback)
 # ---------------------------------------------------------------------------
+console: Any
+
 try:
-    from .ui import (  # type: ignore[import]
-        console,
+    from .ui import (
+        console as rich_console,
+    )
+    from .ui import (
         create_table,
         print_error,
         print_info,
         print_success,
     )
 
+    console = rich_console
     _RICH = True
 except ImportError:
     import types
 
-    console = types.SimpleNamespace(print=print, rule=lambda *a, **kw: None)  # type: ignore[assignment]
+    console = types.SimpleNamespace(print=print, rule=lambda *a, **kw: None)
     _RICH = False
 
-    def print_error(msg: str) -> None:  # type: ignore[misc]
+    def print_error(msg: str) -> None:
         print(f"[ERROR] {msg}", file=sys.stderr)
 
-    def print_info(msg: str) -> None:  # type: ignore[misc]
+    def print_info(msg: str) -> None:
         print(f"[INFO] {msg}")
 
-    def print_success(msg: str) -> None:  # type: ignore[misc]
+    def print_success(msg: str) -> None:
         print(f"[OK] {msg}")
 
-    def create_table(title: str, columns: list[str]):  # type: ignore[misc]
+    def create_table(title: str, columns: list[str]) -> Any:
         return None
 
 
@@ -73,7 +80,7 @@ _manager = TenantManager()
 # ---------------------------------------------------------------------------
 
 
-def handle_tenant_list(args) -> None:  # noqa: ANN001
+def handle_tenant_list(args: argparse.Namespace) -> None:
     """Print a rich table (or plain text) of all tenants and their EU usage."""
     report = _manager.get_status_report()
     if not report:
@@ -107,7 +114,7 @@ def handle_tenant_list(args) -> None:  # noqa: ANN001
             )
 
 
-def handle_tenant_create(args) -> None:  # noqa: ANN001
+def handle_tenant_create(args: argparse.Namespace) -> None:
     """Create a new tenant with the given id, name, and quota."""
     try:
         tenant = _manager.create_tenant(
@@ -124,7 +131,7 @@ def handle_tenant_create(args) -> None:  # noqa: ANN001
         sys.exit(1)
 
 
-def handle_tenant_info(args) -> None:  # noqa: ANN001
+def handle_tenant_info(args: argparse.Namespace) -> None:
     """Show detailed info for a single tenant."""
     try:
         tenant = _manager.get_tenant(args.tenant_id)
@@ -153,7 +160,7 @@ def handle_tenant_info(args) -> None:  # noqa: ANN001
         print(f"Utilization:  {tenant.utilization_pct():.2f}%")
 
 
-def handle_tenant_reset(args) -> None:  # noqa: ANN001
+def handle_tenant_reset(args: argparse.Namespace) -> None:
     """Reset EU usage for a tenant."""
     try:
         _manager.reset_tenant_quota(args.tenant_id)
@@ -163,7 +170,7 @@ def handle_tenant_reset(args) -> None:  # noqa: ANN001
         sys.exit(1)
 
 
-def handle_tenant_set_quota(args) -> None:  # noqa: ANN001
+def handle_tenant_set_quota(args: argparse.Namespace) -> None:
     """Update the EU quota for a tenant."""
     try:
         _manager.update_quota(args.tenant_id, args.quota)
@@ -178,7 +185,9 @@ def handle_tenant_set_quota(args) -> None:  # noqa: ANN001
 # ---------------------------------------------------------------------------
 
 
-def register_tenant_parser(subparsers) -> None:  # noqa: ANN001
+def register_tenant_parser(
+    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+) -> None:
     """Register 'bos tenant' and its sub-commands into the root argparse."""
     tenant_parser = subparsers.add_parser(
         "tenant",

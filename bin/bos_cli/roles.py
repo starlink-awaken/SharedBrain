@@ -24,7 +24,9 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, Roles)}
 # 功能 ⊢ {List_Roles, Show_Role_Info, Register_Parser}
 # =============================================================================
+import argparse
 import sys
+from typing import Any
 
 from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
 
@@ -34,13 +36,12 @@ from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
 
 try:
     from rich.console import Console
-    from rich.table import Table
 
-    console = Console()
+    console: Any = Console()
     _RICH = True
 except ImportError:
     _RICH = False
-    console = None  # type: ignore[assignment]
+    console = None
 
 # ---------------------------------------------------------------------------
 # Registry import — resolve project root so the import works regardless of CWD
@@ -58,7 +59,7 @@ except ImportError as _exc:  # pragma: no cover
 # ---------------------------------------------------------------------------
 
 
-def handle_roles_list(args) -> None:  # noqa: ANN001
+def handle_roles_list(args: argparse.Namespace) -> None:
     """List all available roles in a table: role_id / persona / capabilities."""
     # Build registry pointing at the correct built-in dir
     built_in_dir = PROJECT_ROOT / "config" / "roles"
@@ -71,6 +72,8 @@ def handle_roles_list(args) -> None:  # noqa: ANN001
         return
 
     if _RICH and console is not None:
+        from rich.table import Table
+
         table = Table(title="Available Agent Roles", show_lines=True)
         table.add_column("Role ID", style="bold cyan", no_wrap=True)
         table.add_column("Persona", style="white")
@@ -94,7 +97,7 @@ def handle_roles_list(args) -> None:  # noqa: ANN001
             print(f"{role.role_id:<25} {role.eu_budget:>6.0f}  {role.persona}")
 
 
-def handle_roles_info(args) -> None:  # noqa: ANN001
+def handle_roles_info(args: argparse.Namespace) -> None:
     """Show full role details: ``bos roles info <role_id>``."""
     built_in_dir = PROJECT_ROOT / "config" / "roles"
     registry = RoleRegistry(built_in_dir=built_in_dir)
@@ -157,7 +160,9 @@ def handle_roles_info(args) -> None:  # noqa: ANN001
 # ---------------------------------------------------------------------------
 
 
-def register_roles_parser(subparsers) -> None:  # noqa: ANN001
+def register_roles_parser(
+    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+) -> None:
     """Register the ``roles`` subcommand and its sub-subcommands."""
     roles_parser = subparsers.add_parser("roles", help="Manage and inspect agent role definitions")
     roles_subparsers = roles_parser.add_subparsers(dest="roles_cmd", required=True)
