@@ -10,7 +10,6 @@ import json
 import logging
 import os
 import sqlite3
-import sys as _sys
 import threading
 import time
 from collections.abc import Generator
@@ -18,7 +17,9 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-from archetype_loader import ArchetypeLoader, get_archetype_loader
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane
+
+from .archetype_loader import ArchetypeLoader, get_archetype_loader
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -53,14 +54,6 @@ Summary: 'MemoryManager: 六层记忆管理系统统一接口（Alpha 阶段实�
 #   Layer 5 - 集体记忆 (Collective): L2 规则文件，只读（Alpha 预留接口）
 
 _log = logging.getLogger(__name__)
-_sys.path.insert(0, "nucleus/Z-Microkernel/organs")
-
-
-_sys.path.insert(0, "nucleus/Z-Microkernel/organs")
-try:
-    from base_membrane import BaseMembrane as _BaseMembrane
-except ImportError:
-    _BaseMembrane = object
 
 # 基础存储路径（支持环境变量覆盖）
 _BASE_DIR = Path(os.environ.get("BOS_MEMORY_DIR", "/tmp/sharedbrain/memory"))

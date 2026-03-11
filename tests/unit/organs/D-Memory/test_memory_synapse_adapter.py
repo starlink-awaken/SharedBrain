@@ -19,23 +19,17 @@ Layer: L3
 """Unit tests for MemorySynapseAdapter — ISynapseWorker contract compliance
 and HoloMemory routing (Part 2, 8+ tests).
 """
-import os
-import sys
 from unittest.mock import MagicMock
 
 import pytest
 
-# ── path bootstrap ────────────────────────────────────────────────────────────
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../.."))
-sys.path.insert(0, "organs/D-Memory/organs")
-
-from nucleus.interfaces.synapse import (  # noqa: E402
+from nucleus.interfaces.synapse import (
     AgentCard,
     ISynapseWorker,
     MessageEnvelope,
     Receipt,
 )
-from organs.D_Memory.organs.memory_synapse_adapter import (  # noqa: E402
+from organs.D_Memory.organs.memory_synapse_adapter import (
     _CAPABILITIES,
     MemorySynapseAdapter,
 )

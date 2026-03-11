@@ -2,13 +2,11 @@ from __future__ import annotations
 
 import logging
 import re
-import sys
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from pathlib import Path as P
 
-from base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 """
 ---
@@ -35,14 +33,6 @@ Authority: organs/D-Memory/AGENTS.md
 # 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, PolicyParser)}
 # 功能 ⊢ {Policy_Parser, Init_Policy, Validate_Parser}
 # =============================================================================
-
-_log = logging.getLogger(__name__)
-# Inject nucleus paths
-_log = logging.getLogger(__name__)
-
-sys.path.insert(
-    0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
-)
 
 _log = logging.getLogger(__name__)
 
@@ -237,7 +227,7 @@ class PolicyEngine(BaseMembrane):
 
         if soul_path is None:
             # Default to project root SOUL.md
-            soul_path = str(P(__file__).parent.parent.parent.parent.parent / "SOUL.md")
+            soul_path = str(Path(__file__).parent.parent.parent.parent.parent / "SOUL.md")
 
         self.soul_path = Path(soul_path)
 

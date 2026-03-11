@@ -92,6 +92,10 @@ htmlcov/
 tests/test_fingerprints*.json
 tests/test_fingerprints_tmp.json
 
+# Temporary working directories
+tmp/
+tmp_*/
+
 # Temp Analysis Files
 check_full.txt
 redundant_files.txt

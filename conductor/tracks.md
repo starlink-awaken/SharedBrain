@@ -53,3 +53,7 @@ This file tracks all major tracks for the project. Each track has its own detail
 - [~] **Track: Implement Epoch Delta Core: DHT Node Discovery, CRDT Knowledge Sync, and Dynamic Metabolic Pricing with Multi-Process Support.**
 *Link: [./tracks/epoch_delta_core_20260310/](./tracks/epoch_delta_core_20260310/)*
 
+---
+
+- [~] **Track: 稳定性与可用性治理专项 (Stability Governance Program)**
+*Link: [./tracks/stability_governance_20260311/](./tracks/stability_governance_20260311/)*

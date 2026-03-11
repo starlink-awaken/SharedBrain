@@ -21,31 +21,14 @@ from pathlib import Path
 
 import pytest
 
-# ── 标准导入 ─────────────────────────────────────────────────
+ROOT_PATH = Path(__file__).parent.parent.parent
+if str(ROOT_PATH) not in sys.path:
+    sys.path.insert(0, str(ROOT_PATH))
 
-try:
-    from archetype_loader import ArchetypeLoader
-    from memory_manager import MemoryManager
-    from rbac import is_allowed
-    from security_manager import SecurityManager
-except ImportError:
-    # 兼容性回退
-    root_path = Path(__file__).parent.parent.parent  # 修复：3层而不是4层
-
-    # organs/D-Immunity (for rbac.py, security_manager.py)
-    immunity_root = root_path / "organs/D-Immunity"
-    if str(immunity_root) not in sys.path:
-        sys.path.insert(0, str(immunity_root))
-
-    # organs/D-Memory/organs (for archetype_loader, memory_manager)
-    memory_path = root_path / "organs/D-Memory/organs"
-    if str(memory_path) not in sys.path:
-        sys.path.insert(0, str(memory_path))
-
-    from archetype_loader import ArchetypeLoader
-    from memory_manager import MemoryManager
-    from rbac import is_allowed
-    from security_manager import SecurityManager
+from organs.D_Immunity.organs.rbac import is_allowed
+from organs.D_Immunity.organs.security_manager import SecurityManager
+from organs.D_Memory.organs.archetype_loader import ArchetypeLoader
+from organs.D_Memory.organs.memory_manager import MemoryManager
 
 
 class TestRBAC:

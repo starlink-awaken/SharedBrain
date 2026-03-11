@@ -7,12 +7,12 @@ Layer: L3
 """
 
 import logging
-import sys as _sys
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import Enum
-from pathlib import Path
 from typing import Any
+
+from organs.D_Economy.organs.energy_ledger import EnergyLedger
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -45,25 +45,6 @@ logger = logging.getLogger(__name__)
 
 # Configure logging
 logger = logging.getLogger(__name__)
-
-# Import EnergyLedger
-_log = logging.getLogger(__name__)
-
-_parent = Path(__file__).parent
-_organs_path = _parent
-
-# Try to import EnergyLedger
-try:
-    _econ_path = _parent.parent.parent / "D-Economy" / "organs"
-    if str(_econ_path) not in _sys.path:
-        _sys.path.insert(0, str(_econ_path))
-    from energy_ledger import EnergyLedger
-except ImportError as e:
-    logger.error(f"Failed to import EnergyLedger: {e}")
-    import traceback
-    traceback.print_exc()
-    EnergyLedger = None
-
 
 # =============================================================================
 # 异常定义

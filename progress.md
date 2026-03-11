@@ -1,35 +1,69 @@
 # Progress Log
 
-## 2026-03-10
+## 2026-03-11 SharedBrain 审计
 
-### D-Immunity P3 — 运行时行为防御 (2026-03-10)
-- 实现 RuntimeCallTracker：滑动窗口调用频率监控，BaseMembrane hook 注入点
-- 实现 BehavioralFingerprintEngine：Welford 在线均值/标准差 + Z-score 异常检测 + 代谢冻结
-- 增强 MetabolicLock：psutil 真实资源监控 + resource.setrlimit + eBPF 状态探测
-- 新增 57 tests；全量 tests/unit/ 6790 passed (+196 vs baseline)
-- HEAD: 675724cfa
-
-- 已读取 `using-superpowers`、`planning-with-files`、`find-skills`、`brainstorming` 技能说明
-- 已检查 `~/.codex` 根目录、`config.toml`、`mcp_registry.json`、`skills`、`superpowers`
-- 已确认 `skills` CLI 可正常列出可安装技能
-- 已生成并验证新的 `config.toml`、`profiles.json`、`startup.json` 草案
-- 已备份原始用户配置到工作区 `tmp/*.before`
-- 已将新配置写入 `~/.codex`，并将启动默认 profile 改为 `agent-core`
-- 已安装双栈 agent 开发相关 skills 到 `~/.codex/skills`
-- 已修复 `~/.codex/tool-profiles/codex_profile_manager.py` 的符号链接删除 bug
-- 已成功执行 `python3 ~/.codex/tool-profiles/codex_profile_manager.py apply agent-core`
-- 已验证当前活跃技能、MCP 与 profile 状态
-- 已将旧 `codex` 配置中的第三方 token 迁移到 `~/.zsh/conf.d/99-api-keys.local.zsh`
-- 已备份原私有密钥文件为 `99-api-keys.local.zsh.bak.<timestamp>`
-- 已用新 `zsh` 进程验证 `BIGMODEL_API_KEY`、`Z_AI_API_KEY` 和 `codex` alias
-- 已实测 `agent-research`、`agent-ops` profile 可正常切换
-- 已将当前工作基线切回 `agent-core`
-- 已修复 `~/.codex/tool-profiles/codex-start` 的失效二进制路径问题
-- 已验证底层 Codex 二进制版本为 `codex-cli 0.113.0`
-- 已实测 `agent-ui` profile 可正常切换
-- 已新增 `~/.codex/prompts/agent-kickoff.md`
-- 已新增 `~/.codex/prompts/agent-debug.md`
-- 已将 `codex-start` 改为仅在交互启动时自动套 profile
-- 已新增 `~/.codex/prompts/agent-bootstrap.md`
-- 已新增 `~/.codex/prompts/agent-observability.md`
-- 已新增 `~/.codex/prompts/agent-sop.md`
+- 已读取并启用 `code-review`、`planning-with-files` 技能要求。
+- 已完成会话接管检查；未发现可用的上一轮 SharedBrain 审计上下文。
+- 已重建本轮 `task_plan.md` / `findings.md` / `progress.md` 为 SharedBrain 审计专用记录。
+- 已检查仓库入口文档、快速启动文档、测试说明、项目配置和活跃计划文档。
+- 已验证当前分支为 `main` 且与 `origin/main` 对齐。
+- 已实测 `./bin/bos health --verbose`：CLI 离线健康检查可用，daemon 离线。
+- 已实测 `./bin/bos status`：系统状态为 `DEGRADED`，但部分指标真实性存疑。
+- 已定位 `bin/bos_cli/status.py` 中测试通过数为估算逻辑，不是真实执行结果。
+- 已执行 `pytest tests/unit/ --collect-only`，收集到 6881 条单元测试。
+- 已执行 `ruff check . --statistics`，发现 17 个剩余问题。
+- 已执行 `pytest tests/unit/` 全量实跑，确认结果并非健康全绿，而是大规模失败/错误与运行时副作用混杂。
+- 已执行 `pytest tests/integration/ --collect-only -m "not requires_daemon"`，确认收集阶段仍有后台线程与磁盘配额副作用。
+- 已定位 `tests/unit/test_m10b_status_cli.py` 的错误根因与 `TraceProvider` / `ProjectPaths` / 真实 SQLite `traces.db` 的导入时副作用相关。
+- 已验证 `data/db/organs/memory/traces.db` 真实存在且体积约 123M。
+- 已确认 `data/db/organs/memory/traces.db` 为 `.gitignore` 忽略的本地运行产物，而非 git 跟踪文件。
+- 已实测 `./bin/bos call bos://execution/status`、`./bin/bos swarm radar`、`./bin/bos task status <id>` 在 daemon 离线时会输出人类可读错误提示。
+- 已实测 `./bin/bos memory query architecture` 与 `./bin/bos task list` 可离线运行。
+- 已验证 `python3 -m mypy organs nucleus bin --follow-imports=silent` 被 `D-Economy` 目录命名直接阻断。
+- 已量化 `sys.path.insert` 使用约 611 处，`AUTO_ADDED_METADATA` 标记约 166 处。
+- 已新增治理专项三层载体：`docs/25-implementation/active/20260311-stability-governance-program/`、`conductor/tracks/stability_governance_20260311/`、`docs/90-internal/governance/reports/2026-03-11-stability-governance-charter.md`
+- 已将 `docs/90-internal/governance/debt/README.md` 初始化为专项债务登记入口
+- 已修复 `bin/bos_cli/status.py` 的测试指标口径：改为 `unverified + discovered files`
+- 已修复 `nucleus/Z-Microkernel/infrastructure/storage/trace_provider.py` 导入即初始化 SQLite 的问题，改为惰性 tracer 代理
+- 已简化 `tests/conftest.py` 中 TraceProvider 重置逻辑，避免测试重新绑定到真实仓库 SQLite
+- 已新增 `tests/unit/test_m10b_status_truthfulness.py`
+- 已新增 `tests/unit/test_m10_trace_provider_import_safety.py`
+- 已同步 `docs/30-user-guides/33-cli-guide.md` 的离线/daemon 命令矩阵与 `status` 示例
+- 已验证目标测试与 CLI 集成测试共 61 条通过
+- 已将 `tests/integration/test_avatar.py` 从顶层脚本副作用改为 import-safe pytest 集成测试
+- 已修复 `tests/integration/test_security_manager.py` 的旧导入回退逻辑，改为包导入
+- 已验证 `pytest tests/integration/ --collect-only -m "not requires_daemon"` 不再触发 `CliAvatar` 线程与磁盘配额错误，当前收集结果为 `550/559 tests collected (9 deselected)`
+- 已扩展 `tests/integration/test_bos_cli_contracts.py`，覆盖 `task list` 离线、`status` 不宣称 passing、`swarm nodes` 网关断连提示
+- 已修复 `bin/bos_cli/main.py` 中 `handle_swarm_nodes()` 的错误处理：网关断连时输出可操作提示并返回错误码 1
+- 已同步 `tests/integration/test_bos_cli.py` 的 `swarm nodes` 旧口径断言到新契约
+- 已验证 CLI 契约测试：`tests/integration/test_bos_cli.py`、`tests/integration/test_bos_cli_extended.py`、`tests/integration/test_bos_cli_contracts.py` 共 35 条通过
+- 已移除首批单测与域级 `conftest` 中的 `sys.path.insert` 历史导入黑魔法，覆盖 `D-Economy`、`D-Memory`、`D-Execution`
+- 已将 `organs/D-Memory/organs/session_adapter.py` 收敛为包内相对导入，消除重复模块加载导致的 `SessionStatus` 枚举漂移
+- 已验证上述 9 个文件中的 `sys.path.insert/append` 存量为 0
+- 已验证导入拓扑迁移样板相关测试 54 条通过，目标文件 `ruff check` 全绿
+- 已扩展 D-Memory 治理样板到 `session_energy`、`memory_synapse_adapter`、`memory_manager`、`holo_memory`、`query_engine` 及 NKS 首层模块
+- 已修复 `organs/D-Memory/organs/holo_memory.py` 与 `organs/D-Memory/organs/nks/graph_store.py` 的 sqlite 连接泄漏：`with self._get_connection()` 现在会真实关闭连接，解决 `Too many open files` / `unable to open database file`
+- 已将 `tests/unit/organs/D-Memory/test_memory_observability.py` 收敛到 tmp sandbox 口径，避免把宿主目录权限误判为健康失败
+- 已验证 D-Memory 本轮目标测试 `test_session_energy.py`、`test_memory_synapse_adapter.py`、`test_memory_observability.py`、`test_holo_memory.py`、`test_query_engine.py` 共 117 条通过
+- 已验证本轮目标文件 `ruff check` 全绿；目标文件中 `sys.path.insert/append` 已清零，剩余兼容注入仅存于 `holo_memory.py` 与 `parallel_extractor.py` 的深层可选分支
+- 已进一步修复 `organs/D-Memory/organs/nks/incremental_indexer.py` 的事务提交语义，避免在 `GraphStore` 连接上下文语义变化后出现签名写入不落盘
+- 已将 `organs/D-Memory/organs/role_storage.py` 收敛为包内相对导入，消除 `RoleType` 重复加载导致的枚举相等假失败
+- 已将 `tests/unit/organs/D-Memory/test_fact_graph_contract.py`、`test_incremental_indexer.py`、`test_holo_memory_search.py`、`test_role_storage.py`、`test_role_profile.py` 收敛到 canonical package import
+- 已移除 `organs/D-Memory/organs/holo_memory.py` 中 `embedding_engine` 相关的剩余运行时路径注入，目标文件 `sys.path.insert/append` 存量为 0
+- 已验证 D-Memory 扩展目标测试 28 条通过；合并本轮 D-Memory 目标集后共 145 条通过
+- 已修复 `organs/D-Memory/organs/nks/agent_file_system.py`、`policy_parser.py`、`graphusion_engine.py`、`doc_extractor.py`、`code_extractor.py`、`axiom_extractor.py` 的 `BaseMembrane` 裸导入与首层路径注入
+- 已补齐 `organs/D-Memory/organs/nks/__init__.py` 对 `TreeSitterExtractor` 的显式导出，避免包导入时符号不完整
+- 已将 `tests/unit/organs/D-Memory/nks/layer_m/test_agentfs.py`、`nks/layer_p/test_policy.py`、`nks/layer_s/test_graphstore.py`、`nks/layer_s/test_graphusion.py`、`nks/test_enhanced_nks.py`、`nks/integration/test_integration.py`、`test_memory_coverage_boost.py` 收敛到 canonical package import
+- 已验证上述 NKS / coverage 目标测试 `183 passed, 2 skipped`
+- 已重新盘点 `tests/unit/organs/D-Memory/`，`sys.path.insert/append` 存量现为 `0`
+- 已将 `organs/D-Memory/organs/main_controller.py`、`information_pipeline.py`、`smart_cache.py`、`cross_domain_analyzer.py` 从顶层 `sys.path` 注入与 `BaseMembrane` 裸导入收敛到 `nucleus.Z_Microkernel.organs` 兼容导出层
+- 已新增 `tests/unit/organs/D-Memory/test_runtime_import_hygiene.py`，覆盖上述运行时模块的规范导入与临时数据库初始化路径
+- 已验证新增运行时导入卫生测试 `1 passed in 0.27s`
+- 已验证上述 5 个目标文件 `ruff check` 全绿，且 4 个运行时文件中的 `sys.path.insert/append` 与 `from base_membrane import` 命中为 `0`
+- 已将 `organs/D-Memory/organs/sync_engine.py`、`version_control.py`、`knowledge_graph_engine.py` 收敛到 `nucleus.Z_Microkernel.organs` 兼容导出层，移除顶层路径注入
+- 已将 `organs/D-Memory/organs/checkpoint_manager.py` 的 `EnhancedSession` 导入切换为包内相对导入 / canonical package fallback，移除 `_sys.path` 注入
+- 已修复 `tests/unit/organs/D-Memory/test_checkpoint_manager.py` 中残留的裸模块导入
+- 已扩展 `tests/unit/organs/D-Memory/test_runtime_import_hygiene.py`，覆盖 `SyncEngine / VersionControl / KnowledgeGraphEngine / SQLiteCheckpointStorage` 在 tmp metadata tree 下的初始化与持久化行为
+- 已验证 `tests/unit/organs/D-Memory/test_checkpoint_manager.py` 与 `test_runtime_import_hygiene.py` 共 `14 passed in 0.38s`
+- 已验证本轮 6 个目标文件 `ruff check` 全绿
+- 已重新盘点 `organs/D-Memory/organs/` 运行时导入债：相关 `sys.path.insert/append` 与 `from base_membrane import` 命中从 `12` 个文件下降到 `8` 个文件，剩余为 `fact_graph.py`、`output_reshaper.py`、`enhanced_session.py`、`nks/parallel_extractor.py`、`nks/monitor.py`、`nks/tests/test_query_cache.py`、`nks/tests/test_semantic_search.py`、`nks/examples/parallel_extraction_demo.py`

@@ -7,6 +7,7 @@ Layer: L3
 """
 
 import collections
+import contextlib
 import json
 import logging
 import math
@@ -17,7 +18,10 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, NamedTuple
 
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+
+from .fact_graph import Graph
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -47,25 +51,6 @@ _log = logging.getLogger(__name__)
 class _Tombstone(NamedTuple):
     key: str
     reason: str
-
-
-# 必须继承基础物理沙盒膜
-try:
-    from base_membrane import BaseMembrane
-except ImportError:
-    import sys
-
-    sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
-    from base_membrane import BaseMembrane
-
-try:
-    from organs.D_Memory.organs.fact_graph import Graph
-except ImportError:
-    import os
-    import sys
-
-    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
-    from organs.D_Memory.organs.fact_graph import Graph
 
 
 @dataclass
@@ -142,7 +127,7 @@ class HoloMemory(BaseMembrane):
                 os.makedirs(db_dir, exist_ok=True)
         self.initialize()
 
-    def _get_connection(self):
+    def _open_connection(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.db_path, timeout=30)
         conn.execute("PRAGMA busy_timeout=30000")
         conn.isolation_level = None  # Set to None to execute PRAGMA
@@ -154,6 +139,14 @@ class HoloMemory(BaseMembrane):
         conn.execute("PRAGMA synchronous=NORMAL")
         conn.row_factory = sqlite3.Row
         return conn
+
+    @contextlib.contextmanager
+    def _get_connection(self):
+        conn = self._open_connection()
+        try:
+            yield conn
+        finally:
+            conn.close()
 
     def initialize(self) -> None:
         """初始化 LTM 数据库。"""
@@ -294,15 +287,7 @@ class HoloMemory(BaseMembrane):
         # Generate embedding if not present
         if node.vector is None:
             try:
-                import os
-                import sys
-
-                _memory_path = os.path.join(
-                    os.environ.get("BOS_ROOT", os.getcwd()), "organs", "D-Memory", "organs"
-                )
-                if _memory_path not in sys.path:
-                    sys.path.insert(0, _memory_path)
-                from embedding_engine import EmbeddingEngine
+                from .embedding_engine import EmbeddingEngine
 
                 engine = EmbeddingEngine()
                 node.vector = engine.get_embedding(node.value)
@@ -498,16 +483,9 @@ class HoloMemory(BaseMembrane):
     def semantic_search(self, query: str, limit: int = 5) -> list[dict[str, Any]]:
         """Vector similarity search using sentence-transformers."""
         try:
-            import os
-            import sys
-
-            _memory_path = os.path.join(
-                os.environ.get("BOS_ROOT", os.getcwd()), "organs", "D-Memory", "organs"
-            )
-            if _memory_path not in sys.path:
-                sys.path.insert(0, _memory_path)
             import numpy as np
-            from embedding_engine import EmbeddingEngine
+
+            from .embedding_engine import EmbeddingEngine
         except ImportError:
             _log.info("⚠️ [HoloMemory] semantic_search requires numpy and embedding_engine.")
             return []

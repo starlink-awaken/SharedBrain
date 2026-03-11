@@ -28,6 +28,7 @@ import logging
 import os
 import threading
 import time
+from typing import Any
 
 from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import PersistenceProvider
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
@@ -145,5 +146,33 @@ class TraceProvider:
         )
 
 
-# 全局单例
-Tracer = TraceProvider(mode=os.environ.get("BOS_TRACE_MODE", "sqlite"))
+_tracer_lock = threading.Lock()
+_default_tracer: TraceProvider | None = None
+
+
+def get_tracer(mode: str | None = None) -> TraceProvider:
+    """Return the process-wide tracer, creating it lazily on first use."""
+    global _default_tracer
+    if _default_tracer is None:
+        with _tracer_lock:
+            if _default_tracer is None:
+                _default_tracer = TraceProvider(mode=mode or os.environ.get("BOS_TRACE_MODE", "sqlite"))
+    return _default_tracer
+
+
+def reset_tracer() -> None:
+    """Reset the cached tracer so tests can rebind it to a fresh BOS_ROOT."""
+    global _default_tracer
+    with _tracer_lock:
+        _default_tracer = None
+
+
+class _LazyTracerProxy:
+    """Backward-compatible proxy that defers tracer creation until first access."""
+
+    def __getattr__(self, item: str) -> Any:
+        return getattr(get_tracer(), item)
+
+
+# 全局惰性代理，避免导入阶段触碰真实 SQLite
+Tracer = _LazyTracerProxy()

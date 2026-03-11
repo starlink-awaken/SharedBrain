@@ -1,10 +1,6 @@
-import sys, os
-from pathlib import Path
-
-from base_membrane import BaseMembrane
-from env_resolver import Config
 import logging
 
+from nucleus.Z_Microkernel.organs import BaseMembrane
 
 """
 ---
@@ -50,16 +46,6 @@ Authority: organs/D-Memory/AGENTS.md
 # 前置 ⊣ {D-Genesis: BaseMembrane, D-Genesis: Config, D-Genesis: MnemosyneProtocol}
 # 功能 ⊢ {StoreMemories, RetrieveMemories, SyncAcross3PC}
 # ```
-
-# --- 🚀 B-OS 神经自动接驳块 (Auto-Ignition) ---
-_log = logging.getLogger(__name__)
-def _auto_ignite():
-    root = os.environ.get("BOS_ROOT", os.getcwd())
-    paths = [os.path.join(root, "nucleus/Z-Microkernel/organs"), os.path.join(root, "organs/D-Genesis/organs")]
-    for p in paths:
-        if p not in sys.path: sys.path.append(p)
-_auto_ignite()
-# ----------------------------------------------
 
 _log = logging.getLogger(__name__)
 

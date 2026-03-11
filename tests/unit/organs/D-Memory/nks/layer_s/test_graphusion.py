@@ -22,17 +22,17 @@ Tests for GraphusionEngine (Layer S: Knowledge Fusion)
 Tests entity matching, merging, relation resolution, and fusion workflow.
 """
 import shutil
-import sys
 import tempfile
 from pathlib import Path
 
-# Add project paths
-sys.path.insert(
-    0, str(Path(__file__).parent.parent.parent.parent / "organs" / "D-Memory" / "organs")
+from organs.D_Memory.organs.nks.graph_store import (
+    CandidateEntity,
+    CandidateRelation,
+    Entity,
+    GraphStore,
+    Relation,
 )
-
-from nks.graph_store import CandidateEntity, CandidateRelation, Entity, GraphStore, Relation
-from nks.graphusion_engine import GraphusionEngine
+from organs.D_Memory.organs.nks.graphusion_engine import GraphusionEngine
 
 
 class TestGraphusionEngine:

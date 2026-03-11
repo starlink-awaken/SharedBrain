@@ -53,6 +53,23 @@ class SQLiteRelationalPlugin(IRelationalProvider):
                 os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
             except OSError:
                 pass  # May fail in test environments with read-only BOS_ROOT
+
+            # Integrity guard: detect and recover from corrupted DB files
+            if self.db_path != ":memory:" and os.path.exists(self.db_path):
+                try:
+                    _probe = sqlite3.connect(self.db_path, timeout=5)
+                    result = _probe.execute("PRAGMA integrity_check;").fetchone()
+                    _probe.close()
+                    if result is None or result[0] != "ok":
+                        _bak = self.db_path + ".corrupted.bak"
+                        os.replace(self.db_path, _bak)
+                except sqlite3.DatabaseError:
+                    _bak = self.db_path + ".corrupted.bak"
+                    try:
+                        os.replace(self.db_path, _bak)
+                    except OSError:
+                        pass
+
             conn = sqlite3.connect(self.db_path, timeout=self.timeout)
             conn.row_factory = sqlite3.Row
             conn.execute("PRAGMA journal_mode=WAL")

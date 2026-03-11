@@ -16,17 +16,16 @@ Layer: L3
 # 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
 # =============================================================================
 
-import os
-import sys
 import unittest
 from datetime import datetime
 
-# Add D-Memory organs to path
-sys.path.append(
-    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../organs/D-Memory/organs"))
+from organs.D_Memory.organs.role_profile import (
+    Permissions,
+    Personality,
+    RoleProfile,
+    RoleState,
+    RoleType,
 )
-
-from role_profile import Permissions, Personality, RoleProfile, RoleState, RoleType
 
 
 class TestRoleProfile(unittest.TestCase):

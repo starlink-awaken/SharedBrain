@@ -1,13 +1,12 @@
 import json
 import logging
-import sys
 import time
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs import BaseMembrane
 
 """
 ---
@@ -49,13 +48,6 @@ Tags:
 - conflict
 - version
 """
-
-_log = logging.getLogger(__name__)
-# 注入路径
-sys.path.insert(
-    0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
-)
-sys.path.insert(0, str(Path(__file__).parent.parent.parent / "nucleus" / "Z-Spore" / "init"))
 
 _log = logging.getLogger(__name__)
 

@@ -18,11 +18,9 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # 功能 ⊢ {Test_Memory, Memory_Gateway, Gateway_Init}
 # =============================================================================
 
-import sys
-
-sys.path.insert(0, "organs/D-Memory/organs")
-
 import pytest
+
+from organs.D_Memory.organs.memory_gateway import MemoryGateway
 
 
 class TestMemoryGateway:
@@ -31,8 +29,6 @@ class TestMemoryGateway:
     @pytest.fixture
     def gw(self):
         """Return a fresh MemoryGateway instance for each test."""
-        from memory_gateway import MemoryGateway
-
         return MemoryGateway()
 
     # --- Basic token lifecycle ---
@@ -71,8 +67,6 @@ class TestMemoryGateway:
 
     def test_active_tokens_evicts_oldest(self):
         """The oldest token should be evicted when capacity is exceeded."""
-        from memory_gateway import MemoryGateway
-
         gw = MemoryGateway()
         # Set a tiny cap for this test
         object.__setattr__(gw, "_MAX_ACTIVE_TOKENS", 3) if False else None
@@ -102,8 +96,6 @@ class TestMemoryGateway:
     def test_concurrent_token_creation_does_not_exceed_capacity(self):
         """10 concurrent threads issuing tokens must not push active_tokens over cap."""
         import threading
-
-        from memory_gateway import MemoryGateway
 
         gw = MemoryGateway()
         gw._MAX_ACTIVE_TOKENS = 20  # type: ignore[misc]

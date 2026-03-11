@@ -16,23 +16,9 @@ Layer: L3
 # 功能 ⊢ {Test_Holo, Holo_Memory, Memory_Init}
 # =============================================================================
 
-import sys
-from pathlib import Path
-
 import pytest
 
-# ── 标准导入 ─────────────────────────────────────────────────
-
-# 由于 conftest.py 已经配置了 sys.path，我们可以直接导入
-try:
-    from holo_memory import HoloMemory
-except ImportError:
-    # 兼容性回退
-    root_path = Path(__file__).parent.parent.parent.parent.parent
-    memory_path = root_path / "organs/D-Memory/organs"
-    if str(memory_path) not in sys.path:
-        sys.path.insert(0, str(memory_path))
-    from holo_memory import HoloMemory
+from organs.D_Memory.organs.holo_memory import HoloMemory
 
 
 @pytest.fixture
@@ -75,7 +61,7 @@ def test_semantic_search(memory):
     try:
         import sentence_transformers  # noqa: F401
     except ImportError:
-        from embedding_engine import EmbeddingEngine
+        from organs.D_Memory.organs.embedding_engine import EmbeddingEngine
 
         class MockModel:
             def encode(self, text):

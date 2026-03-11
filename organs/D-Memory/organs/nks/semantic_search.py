@@ -25,7 +25,8 @@ import time
 from dataclasses import dataclass, field
 
 import numpy as np
-from graph_store import Entity, GraphStore
+
+from .graph_store import Entity, GraphStore
 
 try:
     from sentence_transformers import SentenceTransformer

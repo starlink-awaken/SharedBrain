@@ -499,6 +499,22 @@ class ImmunityGuard(_BaseMembrane, ISecurity):
 
         should_init = not os.path.exists(self.db_path) or os.path.getsize(self.db_path) == 0
 
+        # Integrity guard: detect and auto-recover from corrupted DB
+        if not should_init and self.db_path != ":memory:":
+            try:
+                _probe = sqlite3.connect(self.db_path, timeout=5)
+                _result = _probe.execute("PRAGMA integrity_check;").fetchone()
+                _probe.close()
+                if _result is None or _result[0] != "ok":
+                    os.replace(self.db_path, self.db_path + ".corrupted.bak")
+                    should_init = True
+            except sqlite3.DatabaseError:
+                try:
+                    os.replace(self.db_path, self.db_path + ".corrupted.bak")
+                except OSError:
+                    pass
+                should_init = True
+
         conn = sqlite3.connect(self.db_path, timeout=30, check_same_thread=False)
         conn.execute("PRAGMA busy_timeout=30000")
         conn.isolation_level = None  # Set to None to execute PRAGMA

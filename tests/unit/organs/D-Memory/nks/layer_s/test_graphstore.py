@@ -22,16 +22,16 @@ Tests for GraphStore (Layer S: Knowledge Graph Storage)
 Tests entity CRUD, relation CRUD, candidate management, and queries.
 """
 import shutil
-import sys
 import tempfile
 from pathlib import Path
 
-# Add project paths
-sys.path.insert(
-    0, str(Path(__file__).parent.parent.parent.parent / "organs" / "D-Memory" / "organs")
+from organs.D_Memory.organs.nks.graph_store import (
+    CandidateEntity,
+    CandidateRelation,
+    Entity,
+    GraphStore,
+    Relation,
 )
-
-from nks.graph_store import CandidateEntity, CandidateRelation, Entity, GraphStore, Relation
 
 
 class TestGraphStore:

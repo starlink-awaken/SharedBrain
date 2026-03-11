@@ -18,18 +18,18 @@ Layer: L3
 
 import os
 import shutil
-import sys
 import tempfile
 import unittest
 from datetime import datetime
 
-# Add D-Memory organs to path
-sys.path.append(
-    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../organs/D-Memory/organs"))
+from organs.D_Memory.organs.role_profile import (
+    Permissions,
+    Personality,
+    RoleProfile,
+    RoleState,
+    RoleType,
 )
-
-from role_profile import Permissions, Personality, RoleProfile, RoleState, RoleType
-from role_storage import DuplicateRoleError, RoleStorage
+from organs.D_Memory.organs.role_storage import DuplicateRoleError, RoleStorage
 
 
 class TestRoleStorage(unittest.TestCase):

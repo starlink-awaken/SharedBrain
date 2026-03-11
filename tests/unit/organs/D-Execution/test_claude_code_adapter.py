@@ -9,13 +9,10 @@ Layer: L3
 """
 
 import io
-import sys
 from types import SimpleNamespace
 
-sys.path.insert(0, "organs/D-Execution/organs")
-
-from adapters import claude_code_adapter as adapter_module
-from adapters.claude_code_adapter import ClaudeCodeAdapter
+from organs.D_Execution.organs.adapters import claude_code_adapter as adapter_module
+from organs.D_Execution.organs.adapters.claude_code_adapter import ClaudeCodeAdapter
 
 
 class _FakeThread:

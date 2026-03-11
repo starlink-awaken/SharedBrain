@@ -17,20 +17,11 @@ Layer: L3
 # =============================================================================
 
 import os
-import sys
 import tempfile
 import unittest
-from pathlib import Path
 
-# --- 🚀 B-OS 环境神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT))
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Memory/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
-
-from fact_graph import FactGraph
-from worker_abstraction import WorkerAbstract, WorkerType
+from organs.D_Execution.organs.worker_abstraction import WorkerAbstract, WorkerType
+from organs.D_Memory.organs.fact_graph import FactGraph
 
 
 class TestFactGraphContract(unittest.TestCase):

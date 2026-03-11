@@ -25,17 +25,11 @@ from __future__ import annotations
 # 功能 ⊢ {Test_Query, Query_Engine, Engine_Init}
 # =============================================================================
 import os
-import sys
 import tempfile
 import unittest
-from pathlib import Path
 
-# Setup path
-ROOT = Path(__file__).parent.parent
-sys.path.insert(0, str(ROOT / "organs" / "D-Memory" / "organs" / "nks"))
-
-from graph_store import Entity, GraphStore, Relation
-from query_engine import GraphQueryEngine
+from organs.D_Memory.organs.nks.graph_store import Entity, GraphStore, Relation
+from organs.D_Memory.organs.nks.query_engine import GraphQueryEngine
 
 
 class TestGraphQueryEngine(unittest.TestCase):

@@ -11,7 +11,6 @@ import json
 import logging
 import sqlite3
 import sys
-import sys as _sys
 import uuid
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -19,20 +18,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
-    try:
-        from nucleus.Z_Microkernel.gateways.base_membrane import (
-            BaseMembrane,  # type: ignore[no-redef]
-        )
-    except ImportError:
-        class BaseMembrane:  # type: ignore[no-redef]
-            """Fallback stub when nucleus is not importable."""
-            def __init__(self, metadata_path: str = "unknown", **kwargs) -> None:
-                pass
-            def validate_internal_state(self) -> bool:
-                return True
+from nucleus.Z_Microkernel.organs import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -61,18 +47,12 @@ Authority: organs/D-Memory/AGENTS.md
 """
 
 _log = logging.getLogger(__name__)
-# Import EnhancedSession
 _log = logging.getLogger(__name__)
 
-
-_parent = Path(__file__).parent
-if str(_parent) not in _sys.path:
-    _sys.path.insert(0, str(_parent))
-
 try:
-    from enhanced_session import EnhancedSession
+    from .enhanced_session import EnhancedSession
 except ImportError:
-    EnhancedSession = None
+    from organs.D_Memory.organs.enhanced_session import EnhancedSession
 
 
 class CheckpointPolicy(Protocol):

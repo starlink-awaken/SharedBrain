@@ -720,6 +720,7 @@ def handle_swarm_radar(args):
 
 
 def handle_swarm_nodes(args):
+    gateway_url = os.environ.get("BOS_GATEWAY_URL", "http://127.0.0.1:8080")
     try:
         import asyncio
         import json
@@ -730,13 +731,10 @@ def handle_swarm_nodes(args):
         from .ui import create_table, print_error, print_info
 
         async def fetch_nodes():
-            os.environ.get("BOS_DAEMON_URL", "http://127.0.0.1:7420")
-            # We assume gateway runs on port 8080 by default for D-Gateway API
-            # Wait, daemon is 7420, gateway is 8080
-            GATEWAY_URL = os.environ.get("BOS_GATEWAY_URL", "http://127.0.0.1:8080")
-            url = f"{GATEWAY_URL}/api/v1/swarm/nodes"
+            url = f"{gateway_url}/api/v1/swarm/nodes"
             async with httpx.AsyncClient() as client:
                 resp = await client.get(url)
+                resp.raise_for_status()
                 return resp.json()
 
         result = asyncio.run(fetch_nodes())
@@ -772,9 +770,17 @@ def handle_swarm_nodes(args):
             Console().print(table)
         else:
             print_error(result.get("message", "Failed to retrieve nodes"))
+            sys.exit(EXIT_ERROR)
 
+    except httpx.HTTPError:
+        print_error(f"Could not connect to B-OS Gateway at {gateway_url}. Is it running?")
+        print_info(
+            "Set `BOS_GATEWAY_URL` if the gateway uses a non-default address or port."
+        )
+        sys.exit(EXIT_ERROR)
     except Exception as e:
         print_error(str(e))
+        sys.exit(EXIT_ERROR)
 
 
 def handle_task_submit(args):

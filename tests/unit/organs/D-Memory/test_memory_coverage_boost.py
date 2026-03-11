@@ -25,19 +25,11 @@ from __future__ import annotations
 #   G) HarvestStatus / HarvestResult data classes
 # =============================================================================
 import os
-import sys
 import tempfile
 import time
 import unittest
 from datetime import UTC, datetime
 from pathlib import Path
-
-# ---------------------------------------------------------------------------
-# Path bootstrap (mirrors existing tests in this directory)
-# ---------------------------------------------------------------------------
-_ROOT = Path(__file__).resolve().parents[4]  # SharedBrain root
-if str(_ROOT) not in sys.path:
-    sys.path.insert(0, str(_ROOT))
 
 # ---------------------------------------------------------------------------
 # Shared import helpers

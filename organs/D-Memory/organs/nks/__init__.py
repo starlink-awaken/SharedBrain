@@ -50,6 +50,7 @@ from .smart_test_selector import (
     SelectionTestInfo,
     SmartTestSelector,
 )
+from .tree_sitter_extractor import TreeSitterExtractionResult, TreeSitterExtractor
 
 __all__ = [
     # Layer M

@@ -14,7 +14,7 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 
 try:
-    from role_profile import RoleProfile, RoleType
+    from .role_profile import RoleProfile, RoleType
 except ImportError:
     from organs.D_Memory.organs.role_profile import RoleProfile, RoleType
 

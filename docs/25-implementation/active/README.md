@@ -19,6 +19,7 @@ Authority: docs/AGENTS.md
 | [20260303-core-evolution](20260303-core-evolution/) | 核心演进：全息注册表、命名空间、迁移计划 | [技术设计](20260303-core-evolution/20260303-technical-design.md) |
 | [20260303-role-worker-enhancement](20260303-role-worker-enhancement/) | Worker 增强：会话持久化、记忆推送、检查点管理 | [README](20260303-role-worker-enhancement/README.md) |
 | [20260303-holo-swarm-evolution](20260303-holo-swarm-evolution/) | Holo-Swarm 演进方案 | [README](20260303-holo-swarm-evolution/README.md) |
+| [20260311-stability-governance-program](20260311-stability-governance-program/) | 稳定性与可用性治理专项（持续修复） | [README](20260311-stability-governance-program/README.md) |
 
 ## 活跃设计文档（根目录文件）
 

@@ -27,6 +27,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import sys
 from datetime import date
@@ -181,26 +182,35 @@ def _progress_bar(pct: int, width: int = 10) -> str:
 
 
 def _probe_metrics() -> dict[str, object]:
-    """Try to collect metrics from MetricsCollector."""
-    try:
-        from organs.D_Monitoring.organs.metrics_collector import MetricsCollector
+    """Passively detect whether the metrics subsystem is present."""
+    module_name = "organs.D_Monitoring.organs.metrics_collector"
+    spec = importlib.util.find_spec(module_name)
+    if spec is None:
+        return {"available": False, "collector": None, "mode": "missing"}
 
-        _mc = MetricsCollector()
-        return {"available": True, "collector": "MetricsCollector"}
-    except Exception:  # noqa: BLE001
-        return {"available": False, "collector": None}
+    metrics_db = PROJECT_ROOT / "data" / "db" / "organs" / "monitoring" / "metrics.db"
+    return {
+        "available": True,
+        "collector": "MetricsCollector",
+        "mode": "passive",
+        "db_present": metrics_db.exists(),
+    }
 
 
 def _probe_alerts() -> dict[str, object]:
-    """Try to collect alert state from AlertRouter."""
-    try:
-        from organs.D_Monitoring.organs.alert_router import AlertRouter
+    """Passively detect whether the alert subsystem is present."""
+    module_name = "organs.D_Monitoring.organs.alert_router"
+    spec = importlib.util.find_spec(module_name)
+    if spec is None:
+        return {"available": False, "active_count": 0, "mode": "missing"}
 
-        router = AlertRouter()
-        active = getattr(router, "active_alerts", [])
-        return {"available": True, "active_count": len(active)}
-    except Exception:  # noqa: BLE001
-        return {"available": False, "active_count": 0}
+    alerts_db = PROJECT_ROOT / "data" / "db" / "organs" / "monitoring" / "alerts.db"
+    return {
+        "available": True,
+        "active_count": 0,
+        "mode": "passive",
+        "db_present": alerts_db.exists(),
+    }
 
 
 def _probe_workers() -> dict[str, object]:
@@ -232,53 +242,43 @@ def _probe_last_gate_review() -> dict[str, object]:
         return {"available": False, "last_file": None}
 
 
-def _count_tests() -> int:
-    """Count test files to estimate test suite size."""
+def _discover_test_inventory() -> int:
+    """Return the number of discovered test files without claiming execution success."""
     try:
         test_dir = PROJECT_ROOT / "tests"
         if test_dir.exists():
-            return sum(1 for _ in test_dir.rglob("test_*.py")) * 20  # rough estimate
-        return 5330
+            return sum(1 for _ in test_dir.rglob("test_*.py"))
+        return 0
     except Exception:  # noqa: BLE001
-        return 5330
+        return 0
 
 
 def _probe_evolution() -> dict[str, object]:
-    """Try to collect evolution metrics from EvolutionMetrics."""
-    try:
-        from organs.D_Governance.organs.evolution_metrics import EvolutionMetrics
+    """Passively report evolution inventory without opening governance databases."""
+    module_name = "organs.D_Governance.organs.evolution_metrics"
+    spec = importlib.util.find_spec(module_name)
+    if spec is None:
+        return {
+            "available": False,
+            "archetypes": 0,
+            "adrs": 0,
+            "success_rate_pct": None,
+            "knowledge_entries": 0,
+            "mode": "missing",
+        }
 
-        em = EvolutionMetrics()
-        latest = em.get_latest()
-        if latest is None:
-            # Take a fresh snapshot on first call
-            try:
-                latest = em.take_snapshot()
-            except Exception:  # noqa: BLE001
-                pass
-        if latest is not None:
-            return {
-                "available": True,
-                "archetypes": latest.archetype_count,
-                "adrs": latest.adr_count,
-                "success_rate_pct": round(latest.success_rate * 100, 1),
-                "knowledge_entries": latest.knowledge_entries,
-            }
-        return {
-            "available": False,
-            "archetypes": 0,
-            "adrs": 0,
-            "success_rate_pct": 0.0,
-            "knowledge_entries": 0,
-        }
-    except Exception:  # noqa: BLE001
-        return {
-            "available": False,
-            "archetypes": 0,
-            "adrs": 0,
-            "success_rate_pct": 0.0,
-            "knowledge_entries": 0,
-        }
+    archetypes_dir = PROJECT_ROOT / "nucleus" / "Z-Spore" / "archetypes"
+    adr_dir = PROJECT_ROOT / "docs" / "90-internal" / "governance" / "adr"
+    archetype_files = sum(1 for p in archetypes_dir.rglob("*") if p.is_file()) if archetypes_dir.exists() else 0
+    adr_files = sum(1 for p in adr_dir.glob("*.md")) if adr_dir.exists() else 0
+    return {
+        "available": True,
+        "archetypes": archetype_files,
+        "adrs": adr_files,
+        "success_rate_pct": None,
+        "knowledge_entries": 0,
+        "mode": "passive",
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -293,7 +293,7 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
     workers = _probe_workers()
     gate = _probe_last_gate_review()
     evolution = _probe_evolution()
-    test_count = _count_tests()
+    discovered_tests = _discover_test_inventory()
 
     live_domain_maturity = _compute_domain_maturity()
     active_domains = len(live_domain_maturity)
@@ -318,7 +318,8 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
         "domains_active": active_domains,
         "domains_total": 10,
         "uptime": "running",
-        "tests_passing": f"{test_count}+",
+        "tests_status": "unverified",
+        "tests_discovered": discovered_tests,
         "avg_maturity_pct": avg_maturity,
         "domains": domains_detail,
         "alerts": {
@@ -366,14 +367,15 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     domains_active = data.get("domains_active", 0)
     domains_total = data.get("domains_total", 10)
     uptime = data.get("uptime", "unknown")
-    tests = data.get("tests_passing", "?")
+    tests_status = str(data.get("tests_status", "unknown"))
+    tests_discovered = data.get("tests_discovered", "?")
 
     console.rule("[bold cyan]B-OS System Status")
     print("══════════════════════════════════════")
     print(f"Health:      {health_icon} {health}")
     print(f"Domains:     {domains_active}/{domains_total} active")
     print(f"Uptime:      {uptime}")
-    print(f"Tests:       {tests} passing")
+    print(f"Tests:       {tests_status} ({tests_discovered} files discovered)")
     print()
 
     print("Domain Maturity:")
@@ -417,9 +419,14 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
         archetypes = evo_data.get("archetypes", 0)
         adrs = evo_data.get("adrs", 0)
         success_pct = evo_data.get("success_rate_pct", 0.0)
-        print(
-            f"Evolution:         {archetypes} archetypes, {adrs} ADRs, {success_pct:.1f}% success rate"
-        )
+        if isinstance(success_pct, (float, int)):
+            print(
+                f"Evolution:         {archetypes} archetypes, {adrs} ADRs, {success_pct:.1f}% success rate"
+            )
+        else:
+            print(
+                f"Evolution:         {archetypes} archetypes, {adrs} ADRs, success rate unavailable"
+            )
     else:
         print("Evolution:         (subsystem offline)")
 
@@ -441,7 +448,8 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     version_str = version_data.get("version", "?") if isinstance(version_data, dict) else "?"
     domains_a = data.get("domains_active", 0)
     domains_t = data.get("domains_total", 10)
-    tests_n = data.get("tests_passing", "?")
+    tests_n = data.get("tests_discovered", "?")
+    tests_label = str(data.get("tests_status", "unknown"))
     print()
     if _RICH and console is not None:
         try:
@@ -450,15 +458,21 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
             footer = Text()
             footer.append(f"B-OS v{version_str}", style="bold cyan")
             footer.append(f" │ {domains_a}/{domains_t} domains", style="dim")
-            footer.append(f" │ {tests_n} tests ✅", style="dim")
+            footer.append(f" │ {tests_n} test files ({tests_label})", style="dim")
             footer.append(" │ SOUL: ", style="dim")
             footer.append(axiom, style="italic dim cyan")
             console.print(footer)
         except Exception:  # noqa: BLE001
-            print(f"B-OS v{version_str} │ {domains_a}/{domains_t} domains │ {tests_n} tests ✅")
+            print(
+                f"B-OS v{version_str} │ {domains_a}/{domains_t} domains │ "
+                f"{tests_n} test files ({tests_label})"
+            )
             print(f"  ⚡ {axiom}")
     else:
-        print(f"B-OS v{version_str} │ {domains_a}/{domains_t} domains │ {tests_n} tests ✅")
+        print(
+            f"B-OS v{version_str} │ {domains_a}/{domains_t} domains │ "
+            f"{tests_n} test files ({tests_label})"
+        )
         print(f"  ⚡ {axiom}")
     print()
 

@@ -1,0 +1,36 @@
+from __future__ import annotations
+
+"""
+---
+Type: Test
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+Summary: Import-safety tests for trace_provider singleton initialization.
+---
+"""
+
+import importlib
+import sys
+from pathlib import Path
+
+
+def test_trace_provider_import_does_not_initialize_sqlite(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("BOS_ROOT", str(tmp_path))
+    monkeypatch.setenv("BOS_TRACE_MODE", "sqlite")
+
+    import nucleus.Z_Microkernel.infrastructure.storage.persistence_provider as persistence_provider
+
+    calls: list[str] = []
+
+    def _fake_initialize_db(db_path: str, schema: str) -> None:
+        calls.append(db_path)
+
+    monkeypatch.setattr(persistence_provider.PersistenceProvider, "initialize_db", _fake_initialize_db)
+
+    sys.modules.pop("nucleus.Z_Microkernel.infrastructure.storage.trace_provider", None)
+    module = importlib.import_module("nucleus.Z_Microkernel.infrastructure.storage.trace_provider")
+
+    assert calls == []
+    assert hasattr(module, "Tracer")

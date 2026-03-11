@@ -13,10 +13,11 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 ---
 """
 import os
-import sys
+import tempfile
 
-sys.path.insert(0, "organs/D-Memory/organs")
+import pytest
 
+from organs.D_Memory.organs.holo_memory import HoloMemory, _LRUDict
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -32,10 +33,6 @@ HoloMemory 单元测试
 测试多模态记忆聚合与遗忘模型
 """
 
-import tempfile
-
-import pytest
-
 
 class TestHoloMemory:
     """HoloMemory 测试套件"""
@@ -50,8 +47,6 @@ class TestHoloMemory:
     @pytest.fixture
     def memory(self, db_path):
         """初始化HoloMemory实例"""
-        from holo_memory import HoloMemory
-
         return HoloMemory(db_path)
 
     def test_wm_storage(self, memory):
@@ -124,8 +119,6 @@ class TestHoloMemory:
 
     def test_wm_lru_eviction_removes_oldest(self, db_path):
         """_LRUDict must silently evict the oldest entry when maxsize is exceeded."""
-        from holo_memory import _LRUDict
-
         lru: _LRUDict = _LRUDict(maxsize=3)
         lru["first"] = "a"
         lru["second"] = "b"
@@ -137,8 +130,6 @@ class TestHoloMemory:
 
     def test_wm_respects_max_size(self, db_path):
         """len(wm) must never exceed _WM_MAX_SIZE."""
-        from holo_memory import HoloMemory
-
         mem = HoloMemory(db_path)
         maxsize = mem._wm.maxsize
         for i in range(maxsize + 50):
@@ -160,8 +151,6 @@ class TestHoloMemory:
     def test_thread_safety_concurrent_writers(self, db_path):
         """10 concurrent writers must not corrupt the WM dict."""
         import threading
-
-        from holo_memory import HoloMemory
 
         mem = HoloMemory(db_path)
         errors: list[Exception] = []
@@ -187,24 +176,18 @@ class TestHoloMemory:
 
     def test_wm_store_and_retrieve_basic(self, db_path):
         """wm_store + wm_retrieve round-trip must work."""
-        from holo_memory import HoloMemory
-
         mem = HoloMemory(db_path)
         mem.wm_store("hello", "world")
         assert mem.wm_retrieve("hello") == "world"
 
     def test_wm_retrieve_missing_key_returns_none(self, db_path):
         """wm_retrieve must return None (not raise) for unknown keys."""
-        from holo_memory import HoloMemory
-
         mem = HoloMemory(db_path)
         result = mem.wm_retrieve("nonexistent_key_xyz")
         assert result is None
 
     def test_forget_removes_key(self, db_path):
         """forget() must remove the key from WM and return True."""
-        from holo_memory import HoloMemory
-
         mem = HoloMemory(db_path)
         mem.wm_store("to_forget", "gone")
         assert mem.wm_retrieve("to_forget") == "gone"
@@ -214,8 +197,6 @@ class TestHoloMemory:
 
     def test_forget_missing_key_returns_false(self, db_path):
         """forget() on an absent key must return False without raising."""
-        from holo_memory import HoloMemory
-
         mem = HoloMemory(db_path)
         result = mem.forget("this_key_never_existed")
         assert result is False
@@ -225,8 +206,6 @@ class TestHoloMemory:
     def test_lru_touch_existing_key_promotes_to_mru(self, db_path):
         """Accessing an existing key must move it to most-recently-used position,
         preventing it from being evicted before newer untouched keys."""
-        from holo_memory import _LRUDict
-
         lru: _LRUDict = _LRUDict(maxsize=3)
         lru["a"] = 1
         lru["b"] = 2
@@ -242,8 +221,6 @@ class TestHoloMemory:
 
     def test_lru_maxsize_zero_never_stores(self, db_path):
         """_LRUDict(maxsize=0) must not raise and must keep length at 0."""
-        from holo_memory import _LRUDict
-
         lru: _LRUDict = _LRUDict(maxsize=0)
         lru["x"] = "val"  # Immediately evicted
         assert len(lru) == 0, "_LRUDict with maxsize=0 must stay empty"
@@ -253,8 +230,6 @@ class TestHoloMemory:
     def test_performance_1000_ops(self, db_path):
         """1000 wm_store ops must complete in under 500 ms."""
         import time
-
-        from holo_memory import HoloMemory
 
         mem = HoloMemory(db_path)
         start = time.time()
@@ -279,8 +254,6 @@ class TestHoloMemoryHealthCheck:
 
         fd, db_file = tempfile.mkstemp(suffix=".db")
         os.close(fd)
-        from holo_memory import HoloMemory
-
         return HoloMemory(db_file)
 
     def test_health_check_returns_dict(self, holo):
@@ -318,8 +291,6 @@ class TestHoloMemoryLRUEviction:
 
     def test_lru_eviction_when_full(self):
         """Inserting a 4th item into a maxsize=3 _LRUDict must evict the LRU entry."""
-        from holo_memory import _LRUDict
-
         lru: _LRUDict = _LRUDict(maxsize=3)
         lru["k1"] = "v1"
         lru["k2"] = "v2"
@@ -334,8 +305,6 @@ class TestHoloMemoryLRUEviction:
         import tempfile
 
         with tempfile.TemporaryDirectory() as tmp:
-            from holo_memory import HoloMemory
-
             holo = HoloMemory(os.path.join(tmp, "test_cap.db"))
             cap = holo._wm.maxsize
             for i in range(cap + 20):
@@ -359,8 +328,6 @@ class TestHoloMemoryConcurrency:
 
         fd, db_file = tempfile.mkstemp(suffix=".db")
         os.close(fd)
-        from holo_memory import HoloMemory
-
         return HoloMemory(db_file)
 
     def test_thread_safe_concurrent_writes(self, holo):

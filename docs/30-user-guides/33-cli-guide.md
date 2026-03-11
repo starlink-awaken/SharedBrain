@@ -6,7 +6,7 @@ Authority: docs/AGENTS.md
 # CLI Command Reference
 
 > **Binary**: `bin/bos` or `python3 -m bin.bos_cli.main`
-> **Offline commands available**: Yes — `status`, `health`, `init` work without the daemon
+> **Offline commands available**: Yes — `status`, `health`, `init`, `task list`, `memory query` work without the daemon
 > **Daemon-backed workflows**: start with `PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420`
 > **Daemon URL**: `http://127.0.0.1:7420` (override with `BOS_DAEMON_URL`)
 
@@ -40,6 +40,21 @@ bin/bos --help
 | `swarm radar` | Show active workers and EU usage (local) |
 | `swarm nodes` | List discovered P2P nodes (global) |
 
+## Command Availability Matrix
+
+| Command | Offline | Daemon Required |
+|---|---|---|
+| `status` | Yes | No |
+| `health` | Yes | No |
+| `init` | Yes | No |
+| `task list` | Yes | No |
+| `memory query` | Yes | No |
+| `call` | No | Yes |
+| `task submit` | No | Yes |
+| `task status` | No | Yes |
+| `swarm radar` | No | Yes |
+| `swarm nodes` | No | Yes |
+
 ---
 
 ## bos status
@@ -61,19 +76,12 @@ bin/bos status
 
 **Output**:
 ```
-──────── B-OS System Status ────────
-🧠 Kernel Status: ACTIVE
-⏱️  Uptime: 127.3s
-
-┌──────────────────┬────────┬──────────────────────────┐
-│ Component        │ Status │ Details                  │
-├──────────────────┼────────┼──────────────────────────┤
-│ D-Execution      │ ACTIVE │ 3 workers running        │
-│ D-Economy        │ ACTIVE │ ledger: 1240.5 EU        │
-│ D-Memory         │ ACTIVE │ NKS: 892 facts indexed   │
-│ D-Immunity       │ ACTIVE │ guard armed              │
-│ D-Gateway        │ ACTIVE │ 2 peers discovered       │
-└──────────────────┴────────┴──────────────────────────┘
+────────────────────────────── B-OS System Status ──────────────────────────────
+══════════════════════════════════════
+Health:      ⚠️ DEGRADED
+Domains:     10/10 active
+Uptime:      running
+Tests:       unverified (448 files discovered)
 ```
 
 ## bos health
@@ -297,7 +305,7 @@ goal: Refactor the URI router for better error handling
 ### bos task list
 
 **Description**: Lists all currently active and recently completed tasks tracked by the
-D-Execution domain.
+D-Execution domain. This command is offline-capable and falls back to local task state.
 
 **Usage**:
 ```
@@ -375,7 +383,8 @@ Commands for querying the D-Memory FactGraph — the system's semantic knowledge
 ### bos memory query
 
 **Description**: Traverses the FactGraph starting from a named entity and returns related
-nodes and edges up to the specified depth. Results are displayed as a tree.
+nodes and edges up to the specified depth. Results are displayed as a tree. This command is
+offline-capable.
 
 **Usage**:
 ```
@@ -423,7 +432,7 @@ Commands for inspecting the distributed swarm — both local workers and remote 
 ### bos swarm radar
 
 **Description**: Shows all active workers currently registered in the local swarm, including
-their state, EU budget, consumption, and capabilities.
+their state, EU budget, consumption, and capabilities. Requires the daemon.
 
 **Usage**:
 ```

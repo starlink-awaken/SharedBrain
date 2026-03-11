@@ -2,13 +2,13 @@ from __future__ import annotations
 
 import logging
 import os
-import sys
 from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
-from pathlib import Path as P
 
-from base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+from .graph_store import Entity, GraphStore
 
 """
 ---
@@ -36,22 +36,6 @@ Authority: organs/D-Memory/AGENTS.md
 # =============================================================================
 
 _log = logging.getLogger(__name__)
-
-# Inject nucleus paths
-sys.path.insert(
-    0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
-)
-
-_log = logging.getLogger(__name__)
-
-
-# Import GraphStore for data access
-try:
-    from graph_store import Entity, GraphStore
-except ImportError:
-    # Fallback for direct import
-    sys.path.insert(0, str(P(__file__).parent))
-    from graph_store import Entity, GraphStore
 
 
 @dataclass

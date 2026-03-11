@@ -5,14 +5,12 @@ import hashlib
 import json
 import logging
 import sqlite3
-import sys
 import time
 from collections.abc import Generator
 from dataclasses import dataclass, field
 from pathlib import Path
-from pathlib import Path as P
 
-from base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 """
 ---
@@ -38,14 +36,6 @@ Authority: organs/D-Memory/AGENTS.md
 # 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, AgentFileSystem)}
 # 功能 ⊢ {Agent_File, File_System, System_Init}
 # =============================================================================
-
-_log = logging.getLogger(__name__)
-# Inject nucleus paths
-_log = logging.getLogger(__name__)
-
-sys.path.insert(
-    0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
-)
 
 _log = logging.getLogger(__name__)
 

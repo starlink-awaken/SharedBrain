@@ -69,6 +69,30 @@ class TestBosCliProductContracts(CLITestBase):
         assert result.returncode == 0
         assert "SharedBrain" in combined
 
+    def test_task_list_stays_local_without_daemon(self) -> None:
+        result = self.run_cli("task", "list")
+        combined = result.stdout + result.stderr
+
+        assert result.returncode == 0
+        assert "Could not connect to B-OS Daemon" not in combined
+        assert "No tasks recorded yet." in combined
+
+    def test_status_does_not_claim_passing_tests(self) -> None:
+        result = self.run_cli("status")
+        combined = result.stdout + result.stderr
+
+        assert result.returncode == 0
+        assert "passing" not in combined
+        assert "unverified" in combined
+
+    def test_swarm_nodes_gateway_down_shows_actionable_hint(self) -> None:
+        result = self.run_cli("swarm", "nodes")
+        combined = result.stdout + result.stderr
+
+        assert result.returncode == 1
+        assert "Could not connect to B-OS Gateway" in combined
+        assert "BOS_GATEWAY_URL" in combined
+
     def test_task_submit_noninteractive_requires_explicit_yes(self) -> None:
         result = self.run_cli("task", "submit", "--intent", "hello", input_text="")
         combined = result.stdout + result.stderr

@@ -4,14 +4,12 @@ import hashlib
 import logging
 import os
 import sqlite3
-import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from pathlib import Path as P
 from typing import Any
 
-from base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 from .graph_store import GraphStore
 
@@ -41,15 +39,6 @@ Authority: organs/D-Memory/AGENTS.md
 # 功能 ⊢ {Incremental_Indexer, Init_Incremental, Validate_Indexer}
 # =============================================================================
 
-_log = logging.getLogger(__name__)
-sys.path.insert(0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
-
-# Inject nucleus paths
-sys.path.insert(0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
-
-_log = logging.getLogger(__name__)
-
-# Import from graph_store
 _log = logging.getLogger(__name__)
 
 
@@ -157,6 +146,7 @@ class IncrementalIndexer(BaseMembrane):
                 CREATE INDEX IF NOT EXISTS idx_signatures_path
                 ON file_signatures(file_path)
             """)
+            conn.commit()
 
     def compute_signature(self, file_path: str) -> FileSignature | None:
         """
@@ -246,6 +236,7 @@ class IncrementalIndexer(BaseMembrane):
                 signature.size,
                 signature.last_indexed
             ))
+            conn.commit()
         return True
 
     def is_file_changed(self, file_path: str) -> bool:
@@ -405,26 +396,20 @@ class IncrementalIndexer(BaseMembrane):
         deleted_count = 0
 
         # Get all tracked files
-        conn = self._get_connection()
-        try:
+        with self._get_connection() as conn:
             cursor = conn.execute("SELECT file_path FROM file_signatures")
             tracked_files = [row['file_path'] for row in cursor.fetchall()]
-        finally:
-            conn.close()
 
         # Find and clean up deleted files
         for tracked_path in tracked_files:
             if tracked_path not in existing_set:
-                # Delete signature (use separate connection)
-                conn = self._get_connection()
-                try:
+                # Delete signature
+                with self._get_connection() as conn:
                     conn.execute(
                         "DELETE FROM file_signatures WHERE file_path = ?",
                         (tracked_path,)
                     )
                     conn.commit()
-                finally:
-                    conn.close()
 
                 # Clear candidates for this file
                 self.store.clear_candidates(source_file=tracked_path)
@@ -485,6 +470,7 @@ class IncrementalIndexer(BaseMembrane):
         """
         with self._get_connection() as conn:
             conn.execute("DELETE FROM file_signatures")
+            conn.commit()
 
         if os.environ.get("BOS_DEBUG"):
             _log.info("🔄 [IncrementalIndexer] Index reset - all signatures cleared")

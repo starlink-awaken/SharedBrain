@@ -22,16 +22,17 @@ Tests for PolicyEngine (Layer P: Access Control)
 Tests RBAC, rule parsing, access authorization, and SOUL integration.
 """
 import shutil
-import sys
 import tempfile
 from pathlib import Path
 
-# Add project paths
-sys.path.insert(
-    0, str(Path(__file__).parent.parent.parent.parent / "organs" / "D-Memory" / "organs")
+from organs.D_Memory.organs.nks.policy_parser import (
+    AccessLevel,
+    AccessRequest,
+    PolicyEngine,
+    PolicyRule,
+    Role,
+    SOULParser,
 )
-
-from nks.policy_parser import AccessLevel, AccessRequest, PolicyEngine, PolicyRule, Role, SOULParser
 
 
 class TestPolicyEngine:

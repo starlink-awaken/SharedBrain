@@ -42,8 +42,9 @@ class TestBOSCli(unittest.TestCase):
 
     def test_swarm_nodes_daemon_down(self):
         result = self.run_cli("swarm", "nodes")
-        # Depends on error handling, either exit 1 or prints error
-        self.assertIn("All connection attempts failed", result.stdout)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Could not connect to B-OS Gateway", result.stdout)
+        self.assertIn("BOS_GATEWAY_URL", result.stdout)
 
     def test_help_menu(self):
         result = self.run_cli("--help")

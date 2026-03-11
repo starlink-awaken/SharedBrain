@@ -41,14 +41,14 @@ Security, Performance, and Integration for the key D-Memory organs.
 """
 
 import os
-import sys
 import threading
 import time
 
 import pytest
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../.."))
-sys.path.insert(0, "organs/D-Memory/organs")
+from organs.D_Memory.organs.holo_memory import HoloMemory
+from organs.D_Memory.organs.memory_gateway import MemoryGateway
+from organs.D_Memory.organs.memory_manager import MemoryManager
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 1. MemoryGateway — health_check / describe / heartbeat
@@ -58,9 +58,11 @@ class TestMemoryGatewayObservability:
     """Test the new observability surface added to MemoryGateway."""
 
     @pytest.fixture
-    def gw(self):
-        from memory_gateway import MemoryGateway
-        return MemoryGateway()
+    def gw(self, tmp_path):
+        gw = MemoryGateway()
+        gw.base_dir = str(tmp_path / "memories")
+        os.makedirs(gw.base_dir, exist_ok=True)
+        return gw
 
     def test_health_check_returns_dict(self, gw):
         result = gw.health_check()
@@ -141,7 +143,6 @@ class TestMemoryManagerObservability:
 
     @pytest.fixture
     def mm(self, tmp_path):
-        from memory_manager import MemoryManager
         return MemoryManager(agent_id="agent-test", task_id="task-001", base_dir=tmp_path)
 
     def test_health_check_returns_dict(self, mm):
@@ -245,7 +246,6 @@ class TestHoloMemoryHealthCheck:
 
     @pytest.fixture
     def mem(self, tmp_path):
-        from holo_memory import HoloMemory
         db_file = str(tmp_path / "holo_test.db")
         return HoloMemory(db_file)
 
@@ -289,9 +289,11 @@ class TestMemoryGatewayErrorHandling:
     """Error handling edge cases for MemoryGateway."""
 
     @pytest.fixture
-    def gw(self):
-        from memory_gateway import MemoryGateway
-        return MemoryGateway()
+    def gw(self, tmp_path):
+        gw = MemoryGateway()
+        gw.base_dir = str(tmp_path / "memories")
+        os.makedirs(gw.base_dir, exist_ok=True)
+        return gw
 
     def test_read_memory_with_invalid_token_raises(self, gw):
         with pytest.raises(PermissionError):

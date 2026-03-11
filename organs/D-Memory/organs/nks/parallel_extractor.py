@@ -1,16 +1,15 @@
 from __future__ import annotations
 
 import logging
-import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from multiprocessing import cpu_count
-from pathlib import Path as P
 from typing import Any, TypeVar
 
-from base_membrane import BaseMembrane
-from graph_store import CandidateEntity, CandidateRelation
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+from .graph_store import CandidateEntity, CandidateRelation
 
 """
 ---
@@ -37,22 +36,6 @@ Authority: organs/D-Memory/AGENTS.md
 # 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, ParallelExtractor)}
 # 功能 ⊢ {Parallel_Extractor, Init_Parallel, Validate_Extractor}
 # =============================================================================
-
-_log = logging.getLogger(__name__)
-# Inject nucleus paths
-_log = logging.getLogger(__name__)
-
-# Add parent of nks to path to allow 'import nks'
-nks_parent = str(P(__file__).parent.parent)
-if nks_parent not in sys.path:
-    sys.path.insert(0, nks_parent)
-
-sys.path.insert(
-    0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
-)
-sys.path.insert(
-    0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Spore" / "init")
-)
 
 _log = logging.getLogger(__name__)
 

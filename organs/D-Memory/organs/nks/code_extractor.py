@@ -3,11 +3,9 @@ from __future__ import annotations
 import hashlib
 import logging
 import re
-import sys
 from dataclasses import dataclass, field
-from pathlib import Path as P
 
-from base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 from .graph_store import CandidateEntity, CandidateRelation
 
@@ -36,17 +34,6 @@ Authority: organs/D-Memory/AGENTS.md
 # 功能 ⊢ {Code_Extractor, Init_Code, Validate_Extractor}
 # =============================================================================
 
-_log = logging.getLogger(__name__)
-# Inject nucleus paths
-_log = logging.getLogger(__name__)
-
-sys.path.insert(
-    0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
-)
-
-_log = logging.getLogger(__name__)
-
-# Import from graph_store
 _log = logging.getLogger(__name__)
 
 

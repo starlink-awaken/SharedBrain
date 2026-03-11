@@ -23,28 +23,15 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
-import os
-import sys
-
-sys.path.insert(0, "organs/D-Memory/organs")
-
-
-import sys
-
-# Add paths - match the project's module resolution pattern
-_root = os.path.dirname(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-)
-_organs_path = os.path.join(_root, "organs", "D-Memory", "organs")
-_exec_path = os.path.join(_root, "organs", "D-Execution", "organs")
-
-# Insert in proper order (D-Execution first to avoid circular imports)
-for p in [_exec_path, _organs_path]:
-    if p not in sys.path:
-        sys.path.insert(0, p)
-
-
 import pytest
+
+from organs.D_Memory.organs.session_energy import (
+    InsufficientEnergyError,
+    OperationCost,
+    SessionAlreadyExistsError,
+    SessionEnergyManager,
+    SessionEnergyTracker,
+)
 
 
 class TestOperationCost:
@@ -52,20 +39,14 @@ class TestOperationCost:
 
     def test_session_create_cost(self):
         """测试会话创建成本"""
-        from session_energy import OperationCost
-
         assert OperationCost.SESSION_CREATE.value == 10.0
 
     def test_session_update_cost(self):
         """测试会话更新成本"""
-        from session_energy import OperationCost
-
         assert OperationCost.SESSION_UPDATE.value == 1.0
 
     def test_checkpoint_cost(self):
         """测试检查点成本"""
-        from session_energy import OperationCost
-
         assert OperationCost.CHECKPOINT_CREATE.value == 5.0
 
 
@@ -74,8 +55,6 @@ class TestSessionEnergyTracker:
 
     def test_create_tracker(self):
         """测试创建追踪器"""
-        from session_energy import SessionEnergyTracker
-
         tracker = SessionEnergyTracker(
             session_id="test_session",
             agent_id="test_agent",
@@ -89,8 +68,6 @@ class TestSessionEnergyTracker:
 
     def test_charge(self):
         """测试扣费"""
-        from session_energy import SessionEnergyTracker
-
         tracker = SessionEnergyTracker(
             session_id="test_session",
             agent_id="test_agent",
@@ -104,8 +81,6 @@ class TestSessionEnergyTracker:
 
     def test_insufficient_energy(self):
         """测试能量不足"""
-        from session_energy import InsufficientEnergyError, SessionEnergyTracker
-
         tracker = SessionEnergyTracker(
             session_id="test_session",
             agent_id="test_agent",
@@ -117,8 +92,6 @@ class TestSessionEnergyTracker:
 
     def test_reserve(self):
         """测试预留"""
-        from session_energy import SessionEnergyTracker
-
         tracker = SessionEnergyTracker(
             session_id="test_session",
             agent_id="test_agent",
@@ -135,8 +108,6 @@ class TestSessionEnergyTracker:
 
     def test_release(self):
         """测试释放预留"""
-        from session_energy import SessionEnergyTracker
-
         tracker = SessionEnergyTracker(
             session_id="test_session",
             agent_id="test_agent",
@@ -154,8 +125,6 @@ class TestSessionEnergyTracker:
 
     def test_get_balance(self):
         """测试获取余额"""
-        from session_energy import SessionEnergyTracker
-
         tracker = SessionEnergyTracker(
             session_id="test_session",
             agent_id="test_agent",
@@ -168,8 +137,6 @@ class TestSessionEnergyTracker:
 
     def test_close(self):
         """测试关闭"""
-        from session_energy import SessionEnergyTracker
-
         tracker = SessionEnergyTracker(
             session_id="test_session",
             agent_id="test_agent",
@@ -186,8 +153,6 @@ class TestSessionEnergyTracker:
 
     def test_operation_count(self):
         """测试操作计数"""
-        from session_energy import SessionEnergyTracker
-
         tracker = SessionEnergyTracker(
             session_id="test_session",
             agent_id="test_agent",
@@ -206,8 +171,6 @@ class TestSessionEnergyManager:
 
     def test_create_and_get_tracker(self):
         """测试创建和获取追踪器"""
-        from session_energy import SessionEnergyManager
-
         manager = SessionEnergyManager()
 
         tracker = manager.create_tracker(
@@ -223,8 +186,6 @@ class TestSessionEnergyManager:
 
     def test_duplicate_session(self):
         """测试重复会话"""
-        from session_energy import SessionAlreadyExistsError, SessionEnergyManager
-
         manager = SessionEnergyManager()
 
         manager.create_tracker(
@@ -242,8 +203,6 @@ class TestSessionEnergyManager:
 
     def test_close_tracker(self):
         """测试关闭追踪器"""
-        from session_energy import SessionEnergyManager
-
         manager = SessionEnergyManager()
 
         manager.create_tracker(
@@ -259,8 +218,6 @@ class TestSessionEnergyManager:
 
     def test_total_consumed(self):
         """测试总消耗"""
-        from session_energy import SessionEnergyManager
-
         manager = SessionEnergyManager()
 
         manager.create_tracker(session_id="s1", agent_id="a1", budget=1000.0)

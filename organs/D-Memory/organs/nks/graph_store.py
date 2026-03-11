@@ -4,14 +4,12 @@ import contextlib
 import json
 import logging
 import sqlite3
-import sys
 import time
 from collections.abc import Generator
 from dataclasses import dataclass, field
 from pathlib import Path
-from pathlib import Path as P
 
-from base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 """
 ---
@@ -37,14 +35,6 @@ Authority: organs/D-Memory/AGENTS.md
 # 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, GraphStore)}
 # 功能 ⊢ {Graph_Store, Init_Graph, Validate_Store}
 # =============================================================================
-
-_log = logging.getLogger(__name__)
-# Inject nucleus paths
-_log = logging.getLogger(__name__)
-
-sys.path.insert(
-    0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
-)
 
 _log = logging.getLogger(__name__)
 
@@ -125,13 +115,21 @@ class GraphStore(BaseMembrane):
         self._init_db()
         self._deduct_metabolic_tax(amount=5.0)
 
-    def _get_connection(self) -> sqlite3.Connection:
+    def _open_connection(self) -> sqlite3.Connection:
         """Create a new database connection with WAL mode."""
         conn = sqlite3.connect(str(self.db_path), timeout=10)
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA foreign_keys=ON")
         conn.row_factory = sqlite3.Row
         return conn
+
+    @contextlib.contextmanager
+    def _get_connection(self) -> Generator[sqlite3.Connection]:
+        conn = self._open_connection()
+        try:
+            yield conn
+        finally:
+            conn.close()
 
     def _init_db(self):
         """Initialize database schema."""
@@ -220,7 +218,7 @@ class GraphStore(BaseMembrane):
     @contextlib.contextmanager
     def _transaction(self) -> Generator[sqlite3.Connection]:
         """Context manager for ACID transactions."""
-        conn = self._get_connection()
+        conn = self._open_connection()
         conn.execute("BEGIN IMMEDIATE")
         try:
             yield conn

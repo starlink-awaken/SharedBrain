@@ -26,36 +26,14 @@ Tests:
 - Cleanup of deleted files
 - Performance improvement over full re-index
 """
-import os
-import sys
 import tempfile
 import time
 from pathlib import Path
 
-# Setup paths
-ROOT = Path(__file__).parent.parent.parent.parent.parent
-sys.path.insert(0, str(ROOT / "nucleus" / "Z-Microkernel" / "organs"))
-sys.path.insert(0, str(ROOT / "organs" / "D-Memory" / "organs" / "nks"))
-
 import pytest
 
-
-def _load_module_from(path, name, package=None):
-    """Load a module from file path."""
-    import importlib.util
-
-    spec = importlib.util.spec_from_file_location(name, str(path), submodule_search_locations=None)
-    mod = importlib.util.module_from_spec(spec)
-    if package:
-        mod.__package__ = package
-    sys.modules[name] = mod
-    spec.loader.exec_module(mod)
-    return mod
-
-
-# Load modules
-NKS_PATH = ROOT / "organs" / "D-Memory" / "organs" / "nks"
-graph_store_mod = _load_module_from(NKS_PATH / "graph_store.py", "nks.graph_store", "nks")
+from organs.D_Memory.organs.nks.graph_store import CandidateEntity, GraphStore
+from organs.D_Memory.organs.nks.incremental_indexer import FileSignature, IncrementalIndexer
 
 
 # Mock TreeSitterExtractor for testing
@@ -68,8 +46,6 @@ class MockTreeSitterExtractor:
     def extract_from_file(self, content, source_file):
         """Mock extraction that returns simple entities."""
         self.extraction_count += 1
-
-        from nks.graph_store import CandidateEntity
 
         # Create a simple entity based on filename
         entity = CandidateEntity(
@@ -93,8 +69,6 @@ class TestFileSignature:
 
     def test_signature_creation(self):
         """Test creating a FileSignature."""
-        from nks.incremental_indexer import FileSignature
-
         sig = FileSignature(
             file_path="test.py",
             file_hash="abc123",
@@ -134,11 +108,6 @@ class TestIncrementalIndexer:
     @pytest.fixture
     def indexer(self, temp_db):
         """Create IncrementalIndexer instance."""
-        # Need to reload module to pick up GraphStore
-        _load_module_from(NKS_PATH / "incremental_indexer.py", "nks.incremental_indexer", "nks")
-        from nks.graph_store import GraphStore
-        from nks.incremental_indexer import IncrementalIndexer
-
         graph_store = GraphStore(db_path=temp_db)
         indexer = IncrementalIndexer(graph_store)
         return indexer
@@ -407,13 +376,6 @@ if __name__ == "__main__":
                 fp = Path(tmpdir) / f"test_{i}.py"
                 fp.write_text(f"class Test{i}:\n    pass\n")
                 files.append(str(fp))
-
-            # Load modules
-            os.environ["BOS_ROOT"] = str(ROOT)
-            sys.path.insert(0, str(NKS_PATH))
-
-            from nks.graph_store import GraphStore
-            from nks.incremental_indexer import IncrementalIndexer
 
             # Create indexer
             gs = GraphStore(db_path=str(db_path))

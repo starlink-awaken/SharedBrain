@@ -24,29 +24,18 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 ---
 """
 import os
-import sys
-
-sys.path.insert(0, "organs/D-Memory/organs")
-
-
-import sys
 import tempfile
 import uuid
 from datetime import UTC, datetime
 
 import pytest
 
-# Add paths - match the project's module resolution pattern
-_root = os.path.dirname(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from organs.D_Memory.organs.enhanced_session import EnhancedSession, SessionStatus
+from organs.D_Memory.organs.session_adapter import (
+    EnhancedSessionAdapter,
+    SQLiteSessionStorageAdapter,
 )
-_organs_path = os.path.join(_root, "organs", "D-Memory", "organs")
-_exec_path = os.path.join(_root, "organs", "D-Execution", "organs")
-
-# Insert in proper order (D-Execution first to avoid circular imports)
-for p in [_exec_path, _organs_path]:
-    if p not in sys.path:
-        sys.path.insert(0, p)
+from organs.D_Memory.organs.session_storage import RoleWorkerSession
 
 
 class TestEnhancedSessionAdapter:
@@ -55,8 +44,6 @@ class TestEnhancedSessionAdapter:
     @pytest.fixture
     def session(self):
         """创建测试用 EnhancedSession"""
-        from enhanced_session import EnhancedSession, SessionStatus
-
         session = EnhancedSession(
             session_id=str(uuid.uuid4()),
             role_id="role_test_001",
@@ -71,8 +58,6 @@ class TestEnhancedSessionAdapter:
     @pytest.fixture
     def role_worker_session(self):
         """创建测试用 RoleWorkerSession"""
-        from session_storage import RoleWorkerSession
-
         return RoleWorkerSession(
             session_id=str(uuid.uuid4()),
             role_id="role_test_002",
@@ -86,8 +71,6 @@ class TestEnhancedSessionAdapter:
 
     def test_to_role_worker_session(self, session):
         """测试 EnhancedSession → RoleWorkerSession 转换"""
-        from session_adapter import EnhancedSessionAdapter
-
         rws = EnhancedSessionAdapter.to_role_worker_session(session)
 
         assert rws is not None
@@ -100,8 +83,6 @@ class TestEnhancedSessionAdapter:
 
     def test_to_enhanced_session(self, role_worker_session):
         """测试 RoleWorkerSession → EnhancedSession 转换"""
-        from session_adapter import EnhancedSessionAdapter
-
         es = EnhancedSessionAdapter.to_enhanced_session(role_worker_session)
 
         assert es is not None
@@ -114,9 +95,6 @@ class TestEnhancedSessionAdapter:
 
     def test_status_conversion(self):
         """测试状态枚举转换"""
-        from enhanced_session import EnhancedSession, SessionStatus
-        from session_adapter import EnhancedSessionAdapter
-
         # 测试 Active
         session = EnhancedSession(
             session_id=str(uuid.uuid4()),
@@ -129,7 +107,7 @@ class TestEnhancedSessionAdapter:
 
         # 转回来
         es = EnhancedSessionAdapter.to_enhanced_session(rws)
-        assert es.status == SessionStatus.ACTIVE
+        assert es.status.value == SessionStatus.ACTIVE.value
 
         # 测试 Completed
         session.status = SessionStatus.COMPLETED
@@ -137,12 +115,10 @@ class TestEnhancedSessionAdapter:
         assert rws.status == "completed"
 
         es = EnhancedSessionAdapter.to_enhanced_session(rws)
-        assert es.status == SessionStatus.COMPLETED
+        assert es.status.value == SessionStatus.COMPLETED.value
 
     def test_batch_conversion(self, session):
         """测试批量转换"""
-        from session_adapter import EnhancedSessionAdapter
-
         sessions = [session, session]
         rws_list = EnhancedSessionAdapter.to_role_worker_sessions(sessions)
         assert len(rws_list) == 2
@@ -166,15 +142,11 @@ class TestSQLiteSessionStorageAdapter:
     @pytest.fixture
     def adapter(self, db_path):
         """创建适配器"""
-        from session_adapter import SQLiteSessionStorageAdapter
-
         return SQLiteSessionStorageAdapter(db_path)
 
     @pytest.fixture
     def session(self):
         """创建测试用 EnhancedSession"""
-        from enhanced_session import EnhancedSession, SessionStatus
-
         return EnhancedSession(
             session_id=str(uuid.uuid4()),
             role_id="role_test_001",

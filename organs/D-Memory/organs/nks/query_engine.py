@@ -2,15 +2,14 @@ from __future__ import annotations
 
 import logging
 import sqlite3
-import sys
 import time
 from collections import deque
 from dataclasses import dataclass, field
-from pathlib import Path as P
 from typing import Any
 
-from base_membrane import BaseMembrane
-from graph_store import Entity, GraphStore, Relation
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+from .graph_store import Entity, GraphStore, Relation
 
 """
 ---
@@ -37,15 +36,6 @@ Authority: organs/D-Memory/AGENTS.md
 # 功能 ⊢ {Query_Engine, Init_Query, Validate_Engine}
 # =============================================================================
 
-_log = logging.getLogger(__name__)
-
-sys.path.insert(
-    0, str(P(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
-)
-
-_log = logging.getLogger(__name__)
-
-# Import GraphStore types
 _log = logging.getLogger(__name__)
 
 

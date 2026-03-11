@@ -3,17 +3,16 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-import sys
 import threading
 import time
 from collections import OrderedDict
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any
 
-from base_membrane import BaseMembrane
-from graph_store import Entity, Relation
-from query_engine import CallGraphNode, CentralityScore, GraphQueryEngine, PathResult
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+from .graph_store import Entity, Relation
+from .query_engine import CallGraphNode, CentralityScore, GraphQueryEngine, PathResult
 
 """
 ---
@@ -41,15 +40,6 @@ Authority: organs/D-Memory/AGENTS.md
 # 功能 ⊢ {Query_Cache, Init_Query, Validate_Cache}
 # =============================================================================
 
-_log = logging.getLogger(__name__)
-# Inject nucleus paths
-sys.path.insert(
-    0, str(Path(__file__).parent.parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
-)
-
-_log = logging.getLogger(__name__)
-
-# Import GraphQueryEngine types
 _log = logging.getLogger(__name__)
 
 

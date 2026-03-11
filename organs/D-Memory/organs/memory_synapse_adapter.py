@@ -26,38 +26,16 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from nucleus.interfaces.synapse import (
+    AgentCard,
+    ISynapseWorker,
+    MessageEnvelope,
+    Receipt,
+)
+
+from .holo_memory import HoloMemory
+
 _log = logging.getLogger(__name__)
-
-try:
-    from nucleus.interfaces.synapse import (
-        AgentCard,
-        ISynapseWorker,
-        MessageEnvelope,
-        Receipt,
-    )
-except ImportError:
-    import os
-    import sys
-
-    sys.path.insert(0, os.path.join(os.getcwd(), "nucleus/interfaces"))
-    from synapse import (  # type: ignore[no-redef]
-        AgentCard,
-        ISynapseWorker,
-        MessageEnvelope,
-        Receipt,
-    )
-
-try:
-    from organs.D_Memory.organs.holo_memory import HoloMemory
-except ImportError:
-    try:
-        import os
-        import sys
-
-        sys.path.insert(0, os.path.join(os.getcwd(), "organs/D-Memory/organs"))
-        from holo_memory import HoloMemory  # type: ignore[no-redef]
-    except ImportError:
-        HoloMemory = None  # type: ignore[assignment,misc]
 
 
 # ── Supported capabilities ────────────────────────────────────────────────────
@@ -104,8 +82,6 @@ class MemorySynapseAdapter(ISynapseWorker):
 
     def _get_memory(self) -> HoloMemory:
         if self._memory is None:
-            if HoloMemory is None:
-                raise RuntimeError("HoloMemory is not available in this environment")
             self._memory = HoloMemory()
         return self._memory
 

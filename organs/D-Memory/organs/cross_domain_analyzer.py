@@ -11,13 +11,11 @@ import json
 import logging
 import os
 import sqlite3
-import sys
 import time
 from dataclasses import dataclass, field
 from typing import Any
 
-from base_membrane import BaseMembrane
-
+from nucleus.Z_Microkernel.organs import BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # =============================================================================
@@ -54,8 +52,6 @@ Cross Domain Analyzer - 跨域关联分析器
 状态: 生产就绪
 """
 
-_log = logging.getLogger(__name__)
-sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 _log = logging.getLogger(__name__)
 
 

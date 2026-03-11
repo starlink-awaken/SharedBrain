@@ -27,14 +27,9 @@ Unit Tests for AgentOrchestrator
 
 测试智能体编排器的核心功能
 """
-import sys
 import unittest
 
-# 添加路径
-sys.path.insert(0, "organs/D-Execution/organs")
-sys.path.insert(0, "nucleus/Z-Microkernel/organs")
-
-from agent_orchestrator_impl import AgentOrchestrator
+from organs.D_Execution.organs.agent_orchestrator_impl import AgentOrchestrator
 
 
 class TestAgentOrchestrator(unittest.TestCase):

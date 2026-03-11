@@ -45,6 +45,10 @@ for domain in [
 ]:
     sys.path.insert(0, str(PROJECT_ROOT / "organs" / domain / "organs"))
 
+# Force in-memory DB for all tests — prevents corruption of real repo DBs
+os.environ.setdefault("BOS_TEST_MODE", "1")
+os.environ.setdefault("BOS_AUDIT_DB", ":memory:")
+
 
 @pytest.fixture(scope="session", autouse=True)
 def global_test_root(tmp_path_factory):
@@ -93,22 +97,8 @@ def _restore_singletons(monkeypatch):
     # 1. TraceProvider 重置
     trace_mod = sys.modules.get("nucleus.Z_Microkernel.infrastructure.storage.trace_provider")
     if trace_mod:
-        if hasattr(trace_mod, "TraceProvider"):
-            from nucleus.Z_Microkernel.infrastructure.storage.trace_provider import TraceProvider
-
-            # 重置 Tracer
-            trace_mod.Tracer = TraceProvider(mode=os.environ.get("BOS_TRACE_MODE", "sqlite"))
-            new_tracer = trace_mod.Tracer
-
-            # 替换所有已加载的项目模块中引用的 Tracer (避免破坏 hypothesis 等第三方库)
-            for name, mod in list(sys.modules.items()):
-                if mod and (
-                    name.startswith("nucleus")
-                    or name.startswith("organs")
-                    or name.startswith("bin")
-                ):
-                    if hasattr(mod, "Tracer"):
-                        mod.Tracer = new_tracer
+        if hasattr(trace_mod, "reset_tracer"):
+            trace_mod.reset_tracer()
 
     # 2. SynapseRegistry 重置
     reg_mod = sys.modules.get("nucleus.Z_Microkernel.mesh.synapse.registry")

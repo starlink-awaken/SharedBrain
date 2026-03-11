@@ -13,10 +13,11 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 ---
 """
 import os
-import sys
+import tempfile
 
-sys.path.insert(0, "organs/D-Economy/organs")
+import pytest
 
+from organs.D_Economy.organs.energy_ledger import EnergyLedger
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -32,10 +33,6 @@ EnergyLedger 单元测试
 测试能量账本的核心功能
 """
 
-import tempfile
-
-import pytest
-
 
 class TestEnergyLedger:
     """EnergyLedger 测试套件"""
@@ -50,9 +47,6 @@ class TestEnergyLedger:
     @pytest.fixture
     def ledger(self, db_path):
         """初始化EnergyLedger实例"""
-        # 导入路径已经在conftest.py中修复
-        from energy_ledger import EnergyLedger
-
         return EnergyLedger(db_path)
 
     def test_initial_balance(self, ledger):
@@ -146,7 +140,6 @@ class TestEnergyLedgerGetAllBalances:
 
     @pytest.fixture
     def ledger(self, db_path):
-        from energy_ledger import EnergyLedger
         return EnergyLedger(db_path)
 
     def test_empty_ledger_returns_empty_dict(self, ledger):

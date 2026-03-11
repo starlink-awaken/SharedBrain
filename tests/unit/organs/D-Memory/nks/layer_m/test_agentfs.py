@@ -22,17 +22,11 @@ Tests for AgentFileSystem (Layer M: Memory Fabric)
 Tests ACID transactions, file operations, operation logging, and snapshots.
 """
 import shutil
-import sys
 import tempfile
 import time
 from pathlib import Path
 
-# Add project paths
-sys.path.insert(
-    0, str(Path(__file__).parent.parent.parent.parent / "organs" / "D-Memory" / "organs")
-)
-
-from nks.agent_file_system import AgentFileSystem
+from organs.D_Memory.organs.nks.agent_file_system import AgentFileSystem
 
 
 class TestAgentFileSystem:

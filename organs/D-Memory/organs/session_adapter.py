@@ -7,9 +7,7 @@ Layer: L3
 """
 
 import logging
-import sys
 from enum import Enum
-from pathlib import Path
 from typing import Protocol
 
 # =============================================================================
@@ -38,39 +36,14 @@ Authority: organs/D-Memory/AGENTS.md
 ---
 """
 
-# Import EnhancedSession
 _log = logging.getLogger(__name__)
-_parent = Path(__file__).parent
-if str(_parent) not in sys.path:
-    pass
-
-
-_parent = Path(__file__).parent
-if str(_parent) not in sys.path:
-    sys.path.insert(0, str(_parent))
-
 try:
+    from .enhanced_session import EnhancedSession, SessionStatus
+    from .session_storage import RoleWorkerSession, SessionStorage
+except ImportError:
+    # Fallback for direct script-style imports kept for legacy compatibility.
     from enhanced_session import EnhancedSession, SessionStatus
-except ImportError:
-    EnhancedSession = None
-    SessionStatus = None
-
-# Import RoleWorkerSession and SessionStorage
-_grand_parent = _parent.parent
-_exec_path = _grand_parent / "D-Execution" / "organs"
-if str(_exec_path) not in sys.path:
-    sys.path.insert(0, str(_exec_path))
-
-# Import from session_storage
-_storage_path = Path(__file__).parent
-if str(_storage_path) not in sys.path:
-    sys.path.insert(0, str(_storage_path))
-
-try:
     from session_storage import RoleWorkerSession, SessionStorage
-except ImportError:
-    SessionStorage = None
-    RoleWorkerSession = None
 
 
 class EnhancedSessionAdapter:

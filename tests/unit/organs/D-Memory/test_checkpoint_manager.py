@@ -23,28 +23,21 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 ---
 """
 import os
-import sys
-
-sys.path.insert(0, "organs/D-Memory/organs")
-
-
-import sys
 import tempfile
 import uuid
 from datetime import UTC, datetime
 
 import pytest
 
-# Add paths
-_root = os.path.dirname(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from organs.D_Memory.organs.checkpoint_manager import (
+    CheckpointManager,
+    HybridPolicy,
+    OperationPolicy,
+    SessionCheckpoint,
+    SQLiteCheckpointStorage,
+    TimedPolicy,
 )
-_organs_path = os.path.join(_root, "organs", "D-Memory", "organs")
-_exec_path = os.path.join(_root, "organs", "D-Execution", "organs")
-
-for p in [_exec_path, _organs_path]:
-    if p not in sys.path:
-        sys.path.insert(0, p)
+from organs.D_Memory.organs.enhanced_session import EnhancedSession, SessionStatus
 
 
 class TestCheckpointPolicies:
@@ -53,8 +46,6 @@ class TestCheckpointPolicies:
     @pytest.fixture
     def session(self):
         """创建测试用 EnhancedSession"""
-        from enhanced_session import EnhancedSession, SessionStatus
-
         return EnhancedSession(
             session_id=str(uuid.uuid4()),
             role_id="test_role",
@@ -65,15 +56,11 @@ class TestCheckpointPolicies:
 
     def test_timed_policy_always_create_if_no_checkpoint(self, session):
         """测试定时策略 - 无检查点时创建"""
-        from checkpoint_manager import TimedPolicy
-
         policy = TimedPolicy(interval_seconds=60)
         assert policy.should_create_checkpoint(session) is True
 
     def test_timed_policy_no_create_if_recent(self, session):
         """测试定时策略 - 最近有检查点时不创建"""
-        from checkpoint_manager import TimedPolicy
-
         session.last_checkpoint = datetime.now(UTC)
 
         policy = TimedPolicy(interval_seconds=60)
@@ -81,8 +68,6 @@ class TestCheckpointPolicies:
 
     def test_operation_policy_interval(self, session):
         """测试操作策略 - 达到间隔创建"""
-        from checkpoint_manager import OperationPolicy
-
         session.persistence_version = 10
 
         policy = OperationPolicy(interval=10)
@@ -90,8 +75,6 @@ class TestCheckpointPolicies:
 
     def test_operation_policy_not_interval(self, session):
         """测试操作策略 - 未达到间隔不创建"""
-        from checkpoint_manager import OperationPolicy
-
         session.persistence_version = 5
 
         policy = OperationPolicy(interval=10)
@@ -99,8 +82,6 @@ class TestCheckpointPolicies:
 
     def test_hybrid_policy(self, session):
         """测试混合策略"""
-        from checkpoint_manager import HybridPolicy
-
         policy = HybridPolicy()
         assert policy.should_create_checkpoint(session) is True
 
@@ -120,15 +101,11 @@ class TestSQLiteCheckpointStorage:
     @pytest.fixture
     def storage(self, db_path):
         """创建存储"""
-        from checkpoint_manager import SQLiteCheckpointStorage
-
         return SQLiteCheckpointStorage(db_path)
 
     @pytest.fixture
     def checkpoint(self):
         """创建测试检查点"""
-        from checkpoint_manager import SessionCheckpoint
-
         return SessionCheckpoint(
             session_id="test_session",
             version=1,
@@ -148,8 +125,6 @@ class TestSQLiteCheckpointStorage:
 
     def test_get_latest(self, storage):
         """测试获取最新检查点"""
-        from checkpoint_manager import SessionCheckpoint
-
         session_id = "test_session_latest"
 
         cp1 = SessionCheckpoint(session_id=session_id, version=1)
@@ -164,8 +139,6 @@ class TestSQLiteCheckpointStorage:
 
     def test_list(self, storage):
         """测试列出检查点"""
-        from checkpoint_manager import SessionCheckpoint
-
         session_id = "test_session_list"
 
         for i in range(3):
@@ -201,16 +174,12 @@ class TestCheckpointManager:
     @pytest.fixture
     def manager(self, db_path):
         """创建管理器"""
-        from checkpoint_manager import CheckpointManager, SQLiteCheckpointStorage
-
         storage = SQLiteCheckpointStorage(db_path)
         return CheckpointManager(storage=storage)
 
     @pytest.fixture
     def session(self):
         """创建测试用 EnhancedSession"""
-        from enhanced_session import EnhancedSession, SessionStatus
-
         return EnhancedSession(
             session_id=str(uuid.uuid4()),
             role_id="test_role",
@@ -242,8 +211,6 @@ class TestCheckpointManager:
 
     def test_cleanup_old_checkpoints(self, manager):
         """测试清理旧检查点"""
-        from enhanced_session import EnhancedSession
-
         session_id = "test_cleanup"
 
         manager.max_checkpoints = 3
