@@ -21,14 +21,10 @@ from __future__ import annotations
 # 功能 ⊢ {List_Tenants, Create_Tenant, Show_Info, Reset_Quota, Set_Quota}
 # =============================================================================
 import sys
-from pathlib import Path
 
-# ---------------------------------------------------------------------------
-# Ensure project root is importable
-# ---------------------------------------------------------------------------
-_project_root = Path(__file__).resolve().parents[2]
-if str(_project_root) not in sys.path:
-    sys.path.insert(0, str(_project_root))
+from .bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 # ---------------------------------------------------------------------------
 # Optional rich console (graceful fallback)

@@ -23,12 +23,9 @@ import sqlite3
 import sys
 from pathlib import Path
 
-# ---------------------------------------------------------------------------
-# Project root (resolved from bin/bos_cli/harness.py → parents[2])
-# ---------------------------------------------------------------------------
-_project_root = Path(__file__).resolve().parents[2]
-if str(_project_root) not in sys.path:
-    sys.path.insert(0, str(_project_root))
+from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 # ---------------------------------------------------------------------------
 # Optional rich console (graceful fallback)
@@ -312,7 +309,7 @@ def _determine_harness_level(
 
 def handle_harness_status(args: argparse.Namespace) -> None:
     """Show B-OS Harness maturity radar."""
-    signals = _compute_harness_signals(_project_root)
+    signals = _compute_harness_signals(PROJECT_ROOT)
     dims = _compute_dimension_scores(signals)
     level, progress_to_next = _determine_harness_level(signals, dims)
     level_info = _HARNESS_LEVELS[level]
@@ -349,7 +346,7 @@ def handle_harness_status(args: argparse.Namespace) -> None:
 
 def handle_harness_level(args: argparse.Namespace) -> None:
     """Show current harness maturity level with evidence."""
-    signals = _compute_harness_signals(_project_root)
+    signals = _compute_harness_signals(PROJECT_ROOT)
     dims = _compute_dimension_scores(signals)
     level, progress_to_next = _determine_harness_level(signals, dims)
     level_info = _HARNESS_LEVELS[level]

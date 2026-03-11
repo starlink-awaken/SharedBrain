@@ -32,6 +32,7 @@ Authority: docs/AGENTS.md
 | [20260304-synapse-architecture-implementation.md](20260304-synapse-architecture-implementation.md) | Synapse 架构实现 |
 | [20260304-universal-synapse-architecture-integration.md](20260304-universal-synapse-architecture-integration.md) | 通用 Synapse 架构集成 |
 | [20260304-uri-router-enhancement.md](20260304-uri-router-enhancement.md) | URI Router 增强设计 |
+| [20260311-cli-import-topology-convergence.md](20260311-cli-import-topology-convergence.md) | CLI 导入拓扑收敛切片 |
 | [20260311-product-stabilization-priority-plan.md](20260311-product-stabilization-priority-plan.md) | 产品稳定性优先级执行计划 |
 
 ## 项目完成流程

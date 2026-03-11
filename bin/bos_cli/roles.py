@@ -25,7 +25,8 @@ from __future__ import annotations
 # 功能 ⊢ {List_Roles, Show_Role_Info, Register_Parser}
 # =============================================================================
 import sys
-from pathlib import Path
+
+from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
 
 # ---------------------------------------------------------------------------
 # Optional rich console (graceful fallback for bare environments)
@@ -46,9 +47,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 
 try:
-    _project_root = Path(__file__).resolve().parents[2]
-    if str(_project_root) not in sys.path:
-        sys.path.insert(0, str(_project_root))
+    ensure_project_root_on_sys_path()
     from nucleus.interfaces.role_registry import RoleRegistry
 except ImportError as _exc:  # pragma: no cover
     raise ImportError(f"Cannot import role_registry: {_exc}") from _exc
@@ -62,7 +61,7 @@ except ImportError as _exc:  # pragma: no cover
 def handle_roles_list(args) -> None:  # noqa: ANN001
     """List all available roles in a table: role_id / persona / capabilities."""
     # Build registry pointing at the correct built-in dir
-    built_in_dir = _project_root / "config" / "roles"
+    built_in_dir = PROJECT_ROOT / "config" / "roles"
     registry = RoleRegistry(built_in_dir=built_in_dir)
     registry.load()
     roles = registry.list_all()
@@ -97,7 +96,7 @@ def handle_roles_list(args) -> None:  # noqa: ANN001
 
 def handle_roles_info(args) -> None:  # noqa: ANN001
     """Show full role details: ``bos roles info <role_id>``."""
-    built_in_dir = _project_root / "config" / "roles"
+    built_in_dir = PROJECT_ROOT / "config" / "roles"
     registry = RoleRegistry(built_in_dir=built_in_dir)
     registry.load()
 

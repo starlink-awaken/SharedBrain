@@ -23,7 +23,7 @@ from __future__ import annotations
 import re
 import sqlite3
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
@@ -109,7 +109,7 @@ def _applied_versions(conn: sqlite3.Connection) -> set[str]:
 def _record_migration(
     conn: sqlite3.Connection, version: str, description: str
 ) -> None:
-    ts = datetime.now(tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    ts = datetime.now(tz=UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     conn.execute(
         "INSERT INTO schema_migrations (version, applied_at, description) VALUES (?, ?, ?)",
         (version, ts, description),
@@ -249,7 +249,7 @@ def cmd_create(name: str) -> int:
 
     content = (
         f"-- {next_version}: {name}\n"
-        f"-- Created: {datetime.now(tz=timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}\n"
+        f"-- Created: {datetime.now(tz=UTC).strftime('%Y-%m-%dT%H:%M:%SZ')}\n"
         f"-- Description: TODO\n\n"
         f"-- TODO: Add your SQL DDL / DML here\n"
     )

@@ -30,7 +30,8 @@ import hashlib
 import json
 import sys
 from datetime import date
-from pathlib import Path
+
+from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
 
 # ---------------------------------------------------------------------------
 # SOUL.md constitutional axioms — rotated daily in the Axiom Footer
@@ -56,12 +57,7 @@ def _daily_axiom() -> str:
     return _SOUL_AXIOMS[idx]
 
 
-# ---------------------------------------------------------------------------
-# Ensure project root is importable
-# ---------------------------------------------------------------------------
-_project_root = Path(__file__).resolve().parents[2]
-if str(_project_root) not in sys.path:
-    sys.path.insert(0, str(_project_root))
+ensure_project_root_on_sys_path()
 
 # ---------------------------------------------------------------------------
 # Optional rich console (graceful fallback)
@@ -124,7 +120,7 @@ def _compute_domain_maturity() -> dict[str, dict[str, object]]:
     directory does not exist on disk the entry is still included with pct=0
     so callers always see a consistent key-set.
     """
-    organs_dir = _project_root / "organs"
+    organs_dir = PROJECT_ROOT / "organs"
     result: dict[str, dict[str, object]] = {}
 
     for domain_name, meta in _DOMAIN_META.items():
@@ -203,7 +199,7 @@ def _probe_workers() -> dict[str, object]:
 def _probe_last_gate_review() -> dict[str, object]:
     """Try to get last gate review result."""
     try:
-        completed_dir = _project_root / "docs" / "exec-plans" / "completed"
+        completed_dir = PROJECT_ROOT / "docs" / "exec-plans" / "completed"
         if completed_dir.exists():
             files = sorted(
                 completed_dir.glob("*.md"),
@@ -220,7 +216,7 @@ def _probe_last_gate_review() -> dict[str, object]:
 def _count_tests() -> int:
     """Count test files to estimate test suite size."""
     try:
-        test_dir = _project_root / "tests"
+        test_dir = PROJECT_ROOT / "tests"
         if test_dir.exists():
             return sum(1 for _ in test_dir.rglob("test_*.py")) * 20  # rough estimate
         return 5330

@@ -30,12 +30,9 @@ import json
 import sys
 from pathlib import Path
 
-# ---------------------------------------------------------------------------
-# Ensure project root is importable
-# ---------------------------------------------------------------------------
-_project_root = Path(__file__).resolve().parents[2]
-if str(_project_root) not in sys.path:
-    sys.path.insert(0, str(_project_root))
+from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 # ---------------------------------------------------------------------------
 # Optional rich console (graceful fallback)
@@ -203,7 +200,7 @@ def _handle_cycle_run(args: argparse.Namespace) -> None:
     import time
     import uuid
 
-    runner = CycleRunner(base_dir=_project_root)
+    runner = CycleRunner(base_dir=PROJECT_ROOT)
     iteration_id = str(uuid.uuid4())[:8]
     phase_num = int(context.get("phase", "10"))
     title = context.get("title", f"Cycle-{iteration_id}")
@@ -249,7 +246,7 @@ def _handle_gate_review(args: argparse.Namespace) -> None:
     phase_num: int | None = getattr(args, "phase", None)
     verbose: bool = getattr(args, "verbose", False)
     output_json: bool = getattr(args, "json", False)
-    base_dir = Path(getattr(args, "base_dir", str(_project_root)))
+    base_dir = Path(getattr(args, "base_dir", str(PROJECT_ROOT)))
     min_tests: int = getattr(args, "min_tests", 0)
 
     # ---------------------------------------------------------------------------
@@ -258,10 +255,7 @@ def _handle_gate_review(args: argparse.Namespace) -> None:
     effective_phase = phase_num if phase_num is not None else 10
 
     try:
-        import sys as _sys
-
-        if str(_project_root) not in _sys.path:
-            _sys.path.insert(0, str(_project_root))
+        ensure_project_root_on_sys_path()
 
         from bin.devtools.gate_review import GateReviewer  # type: ignore[import]
 
@@ -386,7 +380,7 @@ def _handle_cycle(args: argparse.Namespace) -> None:
     from organs.D_Governance.organs.cycle_runner import CycleRunner  # type: ignore[import]
     from organs.D_Governance.organs.phase_manager import GateCriteria  # type: ignore[import]
 
-    base_dir = getattr(args, "base_dir", str(_project_root))
+    base_dir = getattr(args, "base_dir", str(PROJECT_ROOT))
     runner = CycleRunner(base_dir=base_dir)
     plan = runner.create_plan(
         phase=args.phase,
@@ -504,7 +498,7 @@ def register_conductor_parser(subparsers: argparse._SubParsersAction) -> None:  
     )
     gate_p.add_argument(
         "--base-dir",
-        default=str(_project_root),
+        default=str(PROJECT_ROOT),
         help="Project base directory",
     )
     gate_p.add_argument(
@@ -535,6 +529,6 @@ def register_conductor_parser(subparsers: argparse._SubParsersAction) -> None:  
     cycle_p.add_argument("--title", required=True, help="Phase title")
     cycle_p.add_argument("--milestones", nargs="+", default=[], help="Milestone IDs")
     cycle_p.add_argument("--purpose", default="", help="Phase purpose")
-    cycle_p.add_argument("--base-dir", default=str(_project_root), help="Project base directory")
+    cycle_p.add_argument("--base-dir", default=str(PROJECT_ROOT), help="Project base directory")
 
     parser.set_defaults(func=handle_conductor)
