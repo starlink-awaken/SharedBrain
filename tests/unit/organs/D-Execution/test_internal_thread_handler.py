@@ -22,7 +22,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # 功能 ⊢ {Spawn, Execute, Post_Result, Cancel}
 # =============================================================================
 
-import sys
 import threading
 import time
 from unittest.mock import MagicMock
@@ -30,40 +29,16 @@ from unittest.mock import MagicMock
 import pytest
 
 # ---------------------------------------------------------------------------
-# sys.path bootstrap — ensures project root is importable
-# ---------------------------------------------------------------------------
-sys.path.insert(0, ".")
-sys.path.insert(0, "organs/D-Execution/organs")
-sys.path.insert(0, "organs/D-Execution/organs/engine")
-
-# ---------------------------------------------------------------------------
 # Imports under test
 # ---------------------------------------------------------------------------
 from nucleus.interfaces.swarm import TaskResult, WorkerHandle, WorkerState
-
-try:
-    from organs.D_Execution.organs.engine.hatcher import (
-        _INTERNAL_THREAD_EXECUTORS,
-        Hatcher,
-        register_internal_executor,
-    )
-except ImportError:
-    from hatcher import (  # type: ignore[no-redef]
-        _INTERNAL_THREAD_EXECUTORS,
-        Hatcher,
-        register_internal_executor,
-    )
-
-try:
-    from organs.D_Execution.organs.engine.result_bus import ResultBus
-except ImportError:
-    from result_bus import ResultBus  # type: ignore[no-redef]
-
-try:
-    from organs.D_Execution.organs.swarm_lifecycle_manager import SwarmLifecycleManager
-except ImportError:
-    from swarm_lifecycle_manager import SwarmLifecycleManager  # type: ignore[no-redef]
-
+from organs.D_Execution.organs.engine.hatcher import (
+    _INTERNAL_THREAD_EXECUTORS,
+    Hatcher,
+    register_internal_executor,
+)
+from organs.D_Execution.organs.engine.result_bus import ResultBus
+from organs.D_Execution.organs.swarm_lifecycle_manager import SwarmLifecycleManager
 
 # ---------------------------------------------------------------------------
 # Fixtures & helpers

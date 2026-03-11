@@ -22,42 +22,18 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # =============================================================================
 
 import json
-import sys
 import threading
 from unittest.mock import MagicMock, patch
 
 import pytest
 
 # ---------------------------------------------------------------------------
-# sys.path bootstrap — mirrors the pattern used in existing D-Execution tests
-# ---------------------------------------------------------------------------
-sys.path.insert(0, ".")
-sys.path.insert(0, "organs/D-Execution/organs")
-sys.path.insert(0, "organs/D-Execution/organs/engine")
-
-# ---------------------------------------------------------------------------
 # Imports under test
 # ---------------------------------------------------------------------------
 from nucleus.interfaces.swarm import WorkerHandle, WorkerState
-
-try:
-    from organs.D_Execution.organs.engine.hatcher import Hatcher
-except ImportError:
-    from hatcher import Hatcher  # type: ignore[no-redef]
-
-try:
-    from organs.D_Execution.organs.swarm_lifecycle_manager import (
-        SwarmLifecycleManager,
-    )
-except ImportError:
-    from swarm_lifecycle_manager import SwarmLifecycleManager  # type: ignore[no-redef]
-
-try:
-    from organs.D_Gateway.organs.possession_manager import PossessionManager
-    _HAS_POSSESSION_MANAGER = True
-except ImportError:
-    _HAS_POSSESSION_MANAGER = False
-
+from organs.D_Execution.organs.engine.hatcher import Hatcher
+from organs.D_Execution.organs.swarm_lifecycle_manager import SwarmLifecycleManager
+from organs.D_Gateway.organs.possession_manager import PossessionManager
 
 # ---------------------------------------------------------------------------
 # Shared helpers / factories
@@ -428,7 +404,6 @@ class TestSwarmManagerSoulContext:
 # Tests — PossessionManager → SwarmLifecycleManager callback wiring
 # ===========================================================================
 
-@pytest.mark.skipif(not _HAS_POSSESSION_MANAGER, reason="PossessionManager not importable")
 class TestPossessionManagerSoulCallbacks:
     """Verify that enter/exit/evict possession fires soul-context callbacks."""
 

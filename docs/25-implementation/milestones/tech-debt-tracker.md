@@ -44,6 +44,7 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-022 | Repo-wide modernization/lint debt remains high (UTC, StrEnum, quoted annotations, import hygiene, whitespace) | OPEN | Deep scan 2026-03-10 | — |
 | TD-023 | Package topology still breaks whole-repo static analysis (`D-*` names, symlink/alias paths, missing targets) | OPEN | Deep scan 2026-03-10 | — |
 | TD-024 | Test collection is not hermetic: missing/moved APIs, background thread side effects, sandbox quota leakage | OPEN | Deep scan 2026-03-10 | — |
+| TD-025 | `nectar_engine.py` Nectar formula weights hardcoded — no scarcity or historical worker utility accounting | ✅ RESOLVED | ARCHITECTURAL_AUDIT_REPORT_2026 | p2-economy-dynamic-nectar: NectarMarket + UtilityScorer added, nectar_engine.py integrated with graceful fallback |
 
 ---
 
