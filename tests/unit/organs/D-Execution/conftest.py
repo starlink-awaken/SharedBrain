@@ -47,39 +47,54 @@ class _BaseMembrane:
 
 class _ProjectPaths:
     """Stub for nucleus.Z_Microkernel.organs.paths.ProjectPaths."""
-    _root: Path = Path(os.environ.get("BOS_ROOT", "."))
+
+    @classmethod
+    def _current_root(cls) -> Path:
+        return Path(os.environ.get("BOS_ROOT", "."))
 
     @classmethod
     def get_root(cls) -> Path:
-        return cls._root
+        return cls._current_root()
 
     @classmethod
     def get_db_path(cls, organ_name: str = "", db_name: str = "main.db") -> Path:
-        return cls._root / "data" / organ_name / db_name
+        db_path = cls._current_root() / "data" / "db" / "organs" / organ_name / db_name
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        return db_path
 
     @classmethod
     def get_core_db_path(cls, db_name: str = "main.db") -> Path:
-        return cls._root / "data" / db_name
+        db_path = cls._current_root() / "data" / "db" / "core" / db_name
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        return db_path
 
     @classmethod
     def get_log_path(cls, log_type: str = "", log_name: str = "out.log") -> Path:
-        return cls._root / "logs" / log_type / log_name
+        log_path = cls._current_root() / "logs" / log_type / log_name
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        return log_path
 
     @classmethod
     def get_config_path(cls, config_name: str = "", env: str | None = None) -> Path:
-        return cls._root / "config" / config_name
+        return cls._current_root() / "config" / config_name
 
     @classmethod
     def get_pid_path(cls, process_name: str = "") -> Path:
-        return cls._root / "run" / f"{process_name}.pid"
+        pid_path = cls._current_root() / "run" / f"{process_name}.pid"
+        pid_path.parent.mkdir(parents=True, exist_ok=True)
+        return pid_path
 
     @classmethod
     def get_lock_path(cls, lock_name: str = "") -> Path:
-        return cls._root / "run" / f"{lock_name}.lock"
+        lock_path = cls._current_root() / "run" / f"{lock_name}.lock"
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        return lock_path
 
     @classmethod
     def get_tmp_path(cls, tmp_name: str = "") -> Path:
-        return cls._root / "tmp" / tmp_name
+        tmp_path = cls._current_root() / "tmp" / tmp_name
+        tmp_path.parent.mkdir(parents=True, exist_ok=True)
+        return tmp_path
 
     @classmethod
     def reset(cls) -> None:

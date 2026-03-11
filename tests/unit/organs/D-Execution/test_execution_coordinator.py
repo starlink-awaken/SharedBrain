@@ -27,9 +27,9 @@ Unit Tests for ExecutionCoordinator
 
 测试执行协调器的核心功能
 """
+import os
 import sys
 import unittest
-import os
 
 import pytest
 
@@ -68,14 +68,16 @@ class TestExecutionCoordinator(unittest.IsolatedAsyncioTestCase):
         """测试无效的 URI scheme"""
         result = await self.coordinator.call("http://invalid/uri")
         self.assertEqual(result["status"], "error")
-        self.assertIn("Invalid URI scheme", result["message"])
+        self.assertIn("Invalid URI:", result["message"])
+        self.assertIn("Invalid scheme", result["message"])
 
     @pytest.mark.asyncio
     async def test_invalid_uri_format(self):
         """测试无效的 URI 格式"""
         result = await self.coordinator.call("bos://invalid")
         self.assertEqual(result["status"], "error")
-        self.assertIn("Invalid URI format", result["message"])
+        self.assertIn("Invalid URI:", result["message"])
+        self.assertIn("Invalid format", result["message"])
 
     @pytest.mark.asyncio
     async def test_unknown_domain(self):

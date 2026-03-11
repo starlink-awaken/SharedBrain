@@ -109,6 +109,14 @@ class TestEnergyLedger:
         balance = ledger.get_balance()
         assert isinstance(balance, float)
 
+    def test_call_balance_returns_structured_response(self, ledger):
+        """balance action should expose a BOS-URI friendly payload."""
+        result = ledger.call("balance")
+
+        assert result["status"] == "success"
+        assert result["success"] is True
+        assert result["balance"] == pytest.approx(100000.0)
+
     def test_transaction_history(self, ledger):
         """测试交易历史"""
         # 先执行一些操作

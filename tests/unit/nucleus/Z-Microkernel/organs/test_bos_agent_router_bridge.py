@@ -1,0 +1,41 @@
+"""
+---
+Type: Test
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Microkernel/AGENTS.md
+Layer: L3
+---
+"""
+
+import json
+import sys
+import types
+
+sys.path.insert(0, "nucleus/Z-Microkernel/mesh/protocols")
+sys.path.insert(0, ".")
+
+import bos_agent_router_bridge as bridge
+
+
+def test_run_epilogue_persists_lessons_via_memory_workspace_router(monkeypatch):
+    observed = {}
+
+    async def fake_call(uri, params=None):
+        observed["uri"] = uri
+        observed["params"] = params
+        return {"status": "ok"}
+
+    fake_router_module = types.ModuleType("nucleus.Z_Microkernel.organs.uri_router")
+    fake_router_module.Router = types.SimpleNamespace(call=fake_call)
+    monkeypatch.setitem(sys.modules, "nucleus.Z_Microkernel.organs.uri_router", fake_router_module)
+
+    result = bridge.run_epilogue("worker-ep", "Prefer BOS URI over gateway coupling.")
+
+    assert result is True
+    assert observed["uri"] == "bos://memory/workspace/worker-ep/epilogue"
+    assert observed["params"]["action"] == "write"
+    assert observed["params"]["key"] == "bos://memory/workspace/worker-ep/epilogue"
+    payload = json.loads(observed["params"]["value"])
+    assert payload["worker_id"] == "worker-ep"
+    assert payload["lessons_learned"] == "Prefer BOS URI over gateway coupling."

@@ -28,6 +28,7 @@ Tags:
 # 🌉 BOS Agent Router 桥接器 (BOS Agent Router Bridge)
 # 职责: 桥接 MCP BOS Agent Router 服务器，提供 Agent 间消息路由功能及群体网络注册与发现
 
+import asyncio
 import json
 import logging
 import os
@@ -366,4 +367,24 @@ def get_online_nodes(timeout_seconds=30):
 def run_epilogue(worker_id: str, lessons_learned: str) -> bool:
     """Epilogue phase: store lessons learned to FactGraph after task completion."""
     _log.info(f"Running epilogue for worker {worker_id}")
-    return True
+    uri = f"bos://memory/workspace/{worker_id}/epilogue"
+    payload = {
+        "worker_id": worker_id,
+        "lessons_learned": lessons_learned,
+        "recorded_at": time.time(),
+    }
+    params = {
+        "action": "write",
+        "key": uri,
+        "value": json.dumps(payload),
+        "consolidate": True,
+    }
+    try:
+        from nucleus.Z_Microkernel.organs.uri_router import Router
+
+        result = asyncio.run(Router.call(uri, params))
+    except Exception as exc:
+        _log.warning("Epilogue failed for %s: %s", worker_id, exc)
+        return False
+
+    return not isinstance(result, dict) or result.get("status") in {"ok", "success"}

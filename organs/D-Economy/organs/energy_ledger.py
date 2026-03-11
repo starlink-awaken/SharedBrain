@@ -271,6 +271,10 @@ class EnergyLedger(BaseMembrane):
             _log.error("⚠️ [Economy] 杠杆调整失败: %s", e, exc_info=True)
             return False
 
+    def _handle_balance(self, params: dict[str, Any]) -> dict[str, Any]:
+        """Expose the current EU balance through the membrane action contract."""
+        return {"status": "success", "success": True, "balance": self.get_balance()}
+
     def get_balance(self) -> float:
         with PersistenceProvider.get_connection(self.db_path) as conn:
             row = conn.execute(

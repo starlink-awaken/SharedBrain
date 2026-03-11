@@ -9,12 +9,15 @@ Created: '2026-03-09'
 ---
 """
 
+import asyncio
 import os
 import signal
 import subprocess
 import threading
 import time
 from typing import Any
+
+Coordinator = None
 
 from organs.D_Execution.interfaces.cli_adapter import ICliAdapter
 
@@ -27,6 +30,30 @@ class ClaudeCodeAdapter(ICliAdapter):
     def _eu_monitor_thread(self, process: subprocess.Popen, agent_id: str):
         while process.poll() is None:
             time.sleep(self._eu_check_interval)
+            balance = self._query_eu_balance()
+            if balance is not None and balance <= 0:
+                self.send_halt(process)
+                break
+
+    def _query_eu_balance(self) -> float | None:
+        coordinator = Coordinator
+        if coordinator is None:
+            try:
+                from execution_coordinator import Coordinator as runtime_coordinator
+            except ImportError:
+                return None
+            coordinator = runtime_coordinator
+
+        try:
+            result = asyncio.run(coordinator.call("bos://economy/ledger/balance"))
+        except Exception:
+            return None
+
+        if isinstance(result, dict) and result.get("status") == "success":
+            balance = result.get("balance")
+            if isinstance(balance, (int, float)):
+                return float(balance)
+        return None
 
     def spawn_process(self, persona: str, task_msg: str, mcp_server_url: str) -> subprocess.Popen:
         env = os.environ.copy()
@@ -36,7 +63,7 @@ class ClaudeCodeAdapter(ICliAdapter):
 
         cmd = ["claude", "--mcp-server", mcp_server_url, "-p", task_msg]
 
-        return subprocess.Popen(
+        process = subprocess.Popen(
             cmd,
             env=env,
             stdin=subprocess.PIPE,
@@ -44,6 +71,15 @@ class ClaudeCodeAdapter(ICliAdapter):
             stderr=subprocess.PIPE,
             text=True,
         )
+        monitor = threading.Thread(
+            target=self._eu_monitor_thread,
+            args=(process, persona),
+            daemon=True,
+            name=f"claude-eu-monitor-{process.pid}",
+        )
+        monitor.start()
+        self._running_monitors[process.pid] = monitor
+        return process
 
     def inject_context(self, process: subprocess.Popen, context: dict[str, Any]) -> bool:
         if not context:
