@@ -31,7 +31,7 @@ Week 2-3 交付物: 配置验证层
 """
 
 import re
-from enum import Enum
+from enum import StrEnum
 from typing import Any, Optional
 
 from pydantic import (
@@ -41,7 +41,7 @@ from pydantic import (
 )
 
 
-class RuleLayer(str, Enum):
+class RuleLayer(StrEnum):
     """规则层级"""
 
     L0 = "constitution"  # 宪法层 (基因组)
@@ -64,7 +64,7 @@ class RuleLayer(str, Enum):
         return None
 
 
-class RuleStatus(str, Enum):
+class RuleStatus(StrEnum):
     """规则状态"""
 
     ACTIVE = "active"
@@ -84,7 +84,7 @@ class RuleStatus(str, Enum):
         return None
 
 
-class RuleType(str, Enum):
+class RuleType(StrEnum):
     """规则类型"""
 
     AXIOM = "Axiom"

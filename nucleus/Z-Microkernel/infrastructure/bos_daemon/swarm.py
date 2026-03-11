@@ -31,12 +31,12 @@ that lack the full nucleus/organs tree.
 """
 
 import logging
+import multiprocessing
 import sys
 import threading
 import time
-import multiprocessing
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable, Any
 
 logger = logging.getLogger("bos_daemon.swarm")
 
@@ -46,7 +46,7 @@ logger = logging.getLogger("bos_daemon.swarm")
 
 class WorkerProcessPool:
     """Manages a pool of worker processes with health monitoring."""
-    
+
     def __init__(self, size: int = 4):
         self.size = size
         self.processes: dict[int, multiprocessing.Process] = {}
@@ -59,21 +59,21 @@ class WorkerProcessPool:
         self._target = target
         self._args = args
         self._running = True
-        
+
         for i in range(self.size):
             self._spawn_worker(i)
-            
+
     def _spawn_worker(self, index: int) -> None:
         """Spawn a single worker process."""
         worker_id = f"worker_p_{index}"
         # Inject worker_id as the first arg
         p_args = (worker_id,) + self._args[1:] if self._args else (worker_id,)
-        
+
         p = multiprocessing.Process(
             target=self._target,
             args=p_args,
             name=f"BOS-Worker-{index}",
-            daemon=True
+            daemon=True,
         )
         p.start()
         self.processes[index] = p
@@ -186,21 +186,21 @@ def start_swarm_standby_workers() -> None:
     # 1. API-driven workers (Now Process-based in Epoch Delta)
     # ------------------------------------------------------------------
     global _process_pool  # noqa: PLW0603
-    
+
     _process_pool = WorkerProcessPool(size=2)
     _process_pool.start(
-        target=_run_passive_worker, 
-        args=("dynamic_worker", "B-OS General Worker", ["infra.any", "core.exec"])
+        target=_run_passive_worker,
+        args=("dynamic_worker", "B-OS General Worker", ["infra.any", "core.exec"]),
     )
-    
+
     # Start the pool monitor in a background thread
     monitor_thread = threading.Thread(
         target=_process_pool.monitor,
         daemon=True,
-        name="WorkerPoolMonitor"
+        name="WorkerPoolMonitor",
     )
     monitor_thread.start()
-    
+
     logger.info("⚡ [Epoch Delta] API workers upgraded to Multi-Process Pool (Size: 2).")
 
     # ------------------------------------------------------------------

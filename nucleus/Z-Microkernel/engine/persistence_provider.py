@@ -72,7 +72,7 @@ class PersistenceProvider:
 
     @staticmethod
     @contextlib.contextmanager
-    def get_connection(db_path: str) -> Generator[sqlite3.Connection, None, None]:
+    def get_connection(db_path: str) -> Generator[sqlite3.Connection]:
         """Context manager that yields a SQLite connection."""
         conn = sqlite3.connect(db_path)
         try:

@@ -271,10 +271,10 @@ except ImportError:
 
 
 # Runtime behavior hook registry (injectable by D-Immunity)
-_MEMBRANE_RUNTIME_HOOK: "Callable[[str, str, str], None] | None" = None
+_MEMBRANE_RUNTIME_HOOK: Callable[[str, str, str], None] | None = None
 
 
-def register_membrane_runtime_hook(hook: "Callable[[str, str, str], None]") -> None:
+def register_membrane_runtime_hook(hook: Callable[[str, str, str], None]) -> None:
     """Register a lightweight per-call hook. Called by D-Immunity RuntimeCallTracker."""
     global _MEMBRANE_RUNTIME_HOOK
     _MEMBRANE_RUNTIME_HOOK = hook
