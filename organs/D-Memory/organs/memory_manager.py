@@ -110,8 +110,8 @@ class _ConnectionPool:
             for conn in self._pool:
                 try:
                     conn.close()
-                except (OSError, AttributeError):
-                    pass
+                except (OSError, AttributeError) as e:
+                    _log.warning("db connection close failed: %s", e)
             self._pool.clear()
 
 

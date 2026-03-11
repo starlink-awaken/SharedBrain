@@ -150,8 +150,8 @@ class PersistenceProvider:
             for queue in PersistenceProvider._async_queues.values():
                 try:
                     queue.shutdown()
-                except Exception:
-                    pass
+                except Exception as e:
+                    _log.warning("async queue shutdown failed: %s", e)
             PersistenceProvider._async_queues.clear()
 
     @staticmethod

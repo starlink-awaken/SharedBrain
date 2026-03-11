@@ -25,6 +25,10 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
+import logging
+
+_log = logging.getLogger(__name__)
+
 # ---------------------------------------------------------------------------
 # DDL
 # ---------------------------------------------------------------------------
@@ -245,5 +249,5 @@ class SLACalculator:
         for cb in self._alert_callbacks:
             try:
                 cb(service, availability, self.TARGET_SLA)
-            except Exception:  # noqa: BLE001 – callbacks must not crash us
-                pass
+            except Exception as e:  # noqa: BLE001 – callbacks must not crash us
+                _log.warning("SLA alert callback failed: %s", e)

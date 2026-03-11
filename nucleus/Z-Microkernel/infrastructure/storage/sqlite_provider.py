@@ -51,8 +51,8 @@ class SQLiteRelationalPlugin(IRelationalProvider):
         try:
             try:
                 os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
-            except OSError:
-                pass  # May fail in test environments with read-only BOS_ROOT
+            except OSError as e:
+                _log.warning("db directory creation failed: %s", e)  # May fail in test environments with read-only BOS_ROOT
 
             # Integrity guard: detect and recover from corrupted DB files
             if self.db_path != ":memory:" and os.path.exists(self.db_path):
@@ -67,8 +67,8 @@ class SQLiteRelationalPlugin(IRelationalProvider):
                     _bak = self.db_path + ".corrupted.bak"
                     try:
                         os.replace(self.db_path, _bak)
-                    except OSError:
-                        pass
+                    except OSError as e:
+                        _log.warning("corrupted db backup failed: %s", e)
 
             conn = sqlite3.connect(self.db_path, timeout=self.timeout)
             conn.row_factory = sqlite3.Row
@@ -84,8 +84,8 @@ class SQLiteRelationalPlugin(IRelationalProvider):
         if hasattr(self._local, "conn") and self._local.conn:
             try:
                 self._local.conn.close()
-            except sqlite3.Error:
-                pass
+            except sqlite3.Error as e:
+                _log.warning("db connection close failed: %s", e)
             finally:
                 self._local.conn = None
 

@@ -145,9 +145,7 @@ class TestAlertManager:
         )
         manager = AlertManager(rules=[rule], alerters=[])
 
-        fired = asyncio.get_event_loop().run_until_complete(
-            manager.evaluate({"error_rate": 0.15})
-        )
+        fired = asyncio.run(manager.evaluate({"error_rate": 0.15}))
         assert len(fired) == 1
         assert fired[0].name == "error_spike"
         assert fired[0].severity == "critical"
@@ -161,9 +159,7 @@ class TestAlertManager:
         )
         manager = AlertManager(rules=[rule], alerters=[])
 
-        fired = asyncio.get_event_loop().run_until_complete(
-            manager.evaluate({"rps": 500.0})
-        )
+        fired = asyncio.run(manager.evaluate({"rps": 500.0}))
         assert len(fired) == 0
 
     def test_evaluate_cooldown_deduplication(self) -> None:
@@ -177,8 +173,8 @@ class TestAlertManager:
         manager = AlertManager(rules=[rule], alerters=[])
         metrics = {"cpu": 95.0}
 
-        first = asyncio.get_event_loop().run_until_complete(manager.evaluate(metrics))
-        second = asyncio.get_event_loop().run_until_complete(manager.evaluate(metrics))
+        first = asyncio.run(manager.evaluate(metrics))
+        second = asyncio.run(manager.evaluate(metrics))
 
         assert len(first) == 1
         assert len(second) == 0, "Second evaluation should be suppressed by cooldown"
@@ -190,7 +186,7 @@ class TestAlertManager:
             AlertRule(name="mem", condition="mem > 90", severity="critical"),
         ]
         manager = AlertManager(rules=rules, alerters=[])
-        fired = asyncio.get_event_loop().run_until_complete(
+        fired = asyncio.run(
             manager.evaluate({"cpu": 95.0, "mem": 95.0})
         )
         assert len(fired) == 2

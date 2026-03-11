@@ -60,8 +60,8 @@ def agent_receive(target):
             msg = {"id": r[0], "source": r[1], "content": r[2], "phase": r[3], "summary": r[4]}
             try:
                 msg["content"] = json.loads(r[2])
-            except Exception:
-                pass
+            except Exception as e:
+                _log.warning("message content JSON decode failed: %s", e)
             messages.append(msg)
             cursor.execute("UPDATE messages SET status='read' WHERE id=?", (r[0],))
 

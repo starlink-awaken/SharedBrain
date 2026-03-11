@@ -235,10 +235,10 @@ class MetabolicLock(_BaseMembrane):
                         (max_memory_bytes, max_memory_bytes),
                     )
                     result["memory_set"] = True
-                except (ValueError, AttributeError):
-                    pass
-        except (ImportError, OSError):
-            pass
+                except (ValueError, AttributeError) as e:
+                    _log.warning("memory limit set failed: %s", e)
+        except (ImportError, OSError) as e:
+            _log.warning("resource module import failed: %s", e)
         return result
 
     @staticmethod

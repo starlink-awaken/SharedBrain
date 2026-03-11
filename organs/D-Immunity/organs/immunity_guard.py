@@ -502,8 +502,8 @@ class ImmunityGuard(_BaseMembrane, ISecurity):
             except sqlite3.DatabaseError:
                 try:
                     os.replace(self.db_path, self.db_path + ".corrupted.bak")
-                except OSError:
-                    pass
+                except OSError as e:
+                    _log.warning("corrupted db backup failed: %s", e)
                 should_init = True
 
         conn = sqlite3.connect(self.db_path, timeout=30, check_same_thread=False)
@@ -1354,8 +1354,8 @@ class ImmunityGuard(_BaseMembrane, ISecurity):
             os.makedirs(os.path.dirname(state_file), exist_ok=True)
             with open(state_file, "w") as f:
                 f.write(f"{time.time()}\n{reason}\n")
-        except OSError:
-            pass
+        except OSError as e:
+            _log.warning("safe mode state file write failed: %s", e)
 
     def exit_safe_mode(self, authorized_agent: str = "@Prime") -> bool:
         """退出 Safe Mode（仅 @Prime 授权）。"""
@@ -1376,8 +1376,8 @@ class ImmunityGuard(_BaseMembrane, ISecurity):
         state_file = os.path.join(os.environ.get("BOS_ROOT", "."), _BOS_SAFE_MODE_FLAG)
         try:
             os.remove(state_file)
-        except (OSError, PermissionError):
-            pass
+        except (OSError, PermissionError) as e:
+            _log.warning("safe mode state file removal failed: %s", e)
 
         self.log_threat("SYSTEM", "SAFE_MODE_EXITED", (authorized_agent,), threat_level=0)
         return True

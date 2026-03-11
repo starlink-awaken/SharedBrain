@@ -147,9 +147,9 @@ class ArchetypeLoader(BaseMembrane):
                 if not docs:
                     continue
                 result[yaml_file.stem] = docs[0] if len(docs) == 1 else docs
-            except (yaml.YAMLError, OSError):
+            except (yaml.YAMLError, OSError) as e:
                 # 格式错误或读取失败，跳过该文件
-                pass
+                _log.warning("YAML archetype file load failed: %s", e)
 
         self._cache[cache_key] = result
         return result
@@ -178,8 +178,8 @@ class ArchetypeLoader(BaseMembrane):
                     # 附加元信息，方便追溯
                     frontmatter["_source_file"] = md_file.name
                     result[md_file.stem] = frontmatter
-            except OSError:
-                pass
+            except OSError as e:
+                _log.warning("markdown frontmatter load failed: %s", e)
 
         self._set_to_cache(cache_key, result)
         return result

@@ -130,8 +130,8 @@ def agent_receive(target):
             msg = {"id": r[0], "source": r[1], "content": r[2], "phase": r[3], "summary": r[4]}
             try:
                 msg["content"] = json.loads(r[2])
-            except Exception:
-                pass
+            except Exception as e:
+                _log.warning("message content JSON decode failed: %s", e)
             messages.append(msg)
             cursor.execute("UPDATE messages SET status='read' WHERE id=?", (r[0],))
 
@@ -276,8 +276,8 @@ def agent_receive_envelopes(target) -> list:
             try:
                 if r[4]:
                     payload = json.loads(r[4])
-            except Exception:
-                pass
+            except Exception as e:
+                _log.warning("message payload JSON decode failed: %s", e)
             env = MessageEnvelope(
                 id=r[0],
                 source=r[1],
@@ -341,8 +341,8 @@ def heartbeat(node_id):
         )
         conn.commit()
         conn.close()
-    except Exception:
-        pass
+    except Exception as e:
+        _log.warning("node heartbeat update failed: %s", e)
 
 
 def get_online_nodes(timeout_seconds=30):

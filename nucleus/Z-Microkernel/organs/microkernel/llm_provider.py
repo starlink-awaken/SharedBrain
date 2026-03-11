@@ -944,8 +944,8 @@ class LLMRouter:
             try:
                 if provider.health_check():
                     healthy.append(name)
-            except Exception:
-                pass
+            except Exception as e:
+                _log.warning("provider health check failed: %s", e)
         return healthy
 
     def health_check_all(self) -> dict[str, bool]:

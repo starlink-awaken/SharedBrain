@@ -32,6 +32,10 @@ from .phase_manager import (
     WorkstreamStatus,
 )
 
+import logging
+
+_log = logging.getLogger(__name__)
+
 __all__ = [
     "GateReviewResult",
     "CycleRunner",
@@ -229,8 +233,8 @@ class CycleRunner:
                     "tests_passed": tests_passed,
                     "tests_failed": tests_failed,
                 })
-        except Exception:  # noqa: BLE001
-            pass  # Never break gate review due to cognitive loop errors
+        except Exception as e:  # noqa: BLE001
+            _log.warning("gate review cognitive loop failed: %s", e)  # Never break gate review due to cognitive loop errors
 
         return result
 

@@ -350,10 +350,10 @@ class TestStrategySelector:
     def test_recommend_returns_strategy(self) -> None:
         """recommend() returns an ExecutionStrategy for a valid context."""
         ctx = StrategyContext(
-            project_name="B-OS Phase 7",
-            problem_type="feature",
-            team_size=4,
-            complexity="medium",
+            phase_number=7,
+            title="B-OS Phase 7",
+            workstreams=["backend", "frontend", "tests", "docs"],
+            committee_roles=["@Prime", "@Nyx", "@Omega"],
         )
         strategy = StrategySelector.recommend(ctx)
         assert strategy is not None
@@ -362,10 +362,10 @@ class TestStrategySelector:
     def test_recommend_swarm_for_complex(self) -> None:
         """recommend() for high-complexity multi-domain work picks a reasonable strategy."""
         ctx = StrategyContext(
-            project_name="Complex Refactor",
-            problem_type="research",
-            team_size=8,
-            complexity="high",
+            phase_number=3,
+            title="Complex Refactor",
+            workstreams=["ws1", "ws2", "ws3", "ws4", "ws5", "ws6", "ws7", "ws8"],
+            committee_roles=["@Prime", "@Nyx", "@Omega", "@Builder"],
         )
         strategy = StrategySelector.recommend(ctx)
         assert strategy is not None
@@ -388,38 +388,38 @@ class TestWorkflowEngine:
     def test_phase_context_manager_completes(self) -> None:
         """phase() context manager enters and exits without error."""
         engine = WorkflowEngine(name="Test Workflow")
-        with engine.phase(WorkflowPhase.REQUIREMENTS) as ctx:
+        with engine.phase(WorkflowPhase.OBSERVE) as ctx:
             ctx.record("key", "value")
-        assert WorkflowPhase.REQUIREMENTS in engine.completed_phases
+        assert WorkflowPhase.OBSERVE in engine.completed_phases
 
     def test_multiple_phases_tracked(self) -> None:
         """Sequential phases are all recorded in completed_phases."""
         engine = WorkflowEngine(name="Multi Phase")
-        with engine.phase(WorkflowPhase.REQUIREMENTS):
+        with engine.phase(WorkflowPhase.OBSERVE):
             pass
-        with engine.phase(WorkflowPhase.DESIGN):
+        with engine.phase(WorkflowPhase.PLAN):
             pass
         phases = engine.completed_phases
-        assert WorkflowPhase.REQUIREMENTS in phases
-        assert WorkflowPhase.DESIGN in phases
+        assert WorkflowPhase.OBSERVE in phases
+        assert WorkflowPhase.PLAN in phases
 
     def test_add_gate_review_stored(self) -> None:
         """add_gate_review() persists the GateReview in the engine."""
         engine = WorkflowEngine(name="Gate Test")
-        gate = GateReview(phase=WorkflowPhase.IMPLEMENTATION, ruff_errors=0)
+        gate = GateReview(phase_name="verify", test_count=42, ruff_errors=0)
         engine.add_gate_review(gate)
         assert gate in engine._gate_reviews
 
     def test_get_phase_returns_none_for_unknown(self) -> None:
         """get_phase() for a phase not yet entered returns None."""
         engine = WorkflowEngine(name="Empty Engine")
-        assert engine.get_phase(WorkflowPhase.REQUIREMENTS) is None
+        assert engine.get_phase(WorkflowPhase.OBSERVE) is None
 
     def test_workstream_added_to_phase(self) -> None:
         """Workstreams added inside a phase context are retrievable."""
         engine = WorkflowEngine(name="WS Engine")
-        with engine.phase(WorkflowPhase.IMPLEMENTATION) as ctx:
-            ctx.add_workstream(WorkstreamSpec(ws_id="ws-001", name="Backend API"))
+        with engine.phase(WorkflowPhase.EXECUTE) as ctx:
+            ctx.add_workstream(WorkstreamSpec(ws_id="ws-001", title="Backend API"))
         workstreams = engine.get_all_workstreams()
         ids = [ws.ws_id for ws in workstreams]
         assert "ws-001" in ids
