@@ -18,24 +18,10 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # =============================================================================
 
 import os
-import sys
 
 os.environ.setdefault("BOS_TEST_MODE", "1")
 
-_organ_dir = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "../../../../organs/D-Immunity/organs")
-)
-if _organ_dir not in sys.path:
-    sys.path.insert(0, _organ_dir)
-
-_microkernel_dir = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "../../../../nucleus/Z-Microkernel/organs")
-)
-if _microkernel_dir not in sys.path:
-    sys.path.insert(0, _microkernel_dir)
-
-
-from immunity_guard import (
+from organs.D_Immunity.organs.immunity_guard import (
     _AUTO_HEAL_THRESHOLD,
     _FREEZE_THRESHOLD,
     _TL3_ESCALATION_COUNT,
@@ -132,33 +118,33 @@ def test_class_auto_heal_threshold_uses_constant():
 
 def test_threat_responses_covers_all_levels():
     """THREAT_RESPONSES must have entries for TL 0-5."""
-    from immunity_guard import THREAT_RESPONSES
+    from organs.D_Immunity.organs.immunity_guard import THREAT_RESPONSES
 
     for level in range(6):
         assert level in THREAT_RESPONSES, f"THREAT_RESPONSES missing TL{level}"
 
 
 def test_threat_response_tl5_is_kill():
-    from immunity_guard import THREAT_RESPONSES
+    from organs.D_Immunity.organs.immunity_guard import THREAT_RESPONSES
 
     assert THREAT_RESPONSES[5] == "KILL"
 
 
 def test_threat_response_tl4_is_block():
-    from immunity_guard import THREAT_RESPONSES
+    from organs.D_Immunity.organs.immunity_guard import THREAT_RESPONSES
 
     assert THREAT_RESPONSES[4] == "BLOCK"
 
 
 def test_threat_response_tl0_is_allow():
-    from immunity_guard import THREAT_RESPONSES
+    from organs.D_Immunity.organs.immunity_guard import THREAT_RESPONSES
 
     assert THREAT_RESPONSES[0] == "ALLOW"
 
 
 def test_sacred_paths_non_empty():
     """SACRED_PATHS must protect at least the DNA and Genome paths."""
-    from immunity_guard import SACRED_PATHS
+    from organs.D_Immunity.organs.immunity_guard import SACRED_PATHS
 
     assert len(SACRED_PATHS) > 0
     dna_protected = any("dna" in p.lower() or "genome" in p.lower() for p in SACRED_PATHS)
@@ -167,6 +153,6 @@ def test_sacred_paths_non_empty():
 
 def test_whitelist_has_prime_agent():
     """@Prime must be in the *default* whitelist (WHITELIST may be runtime-modified)."""
-    from immunity_guard import _DEFAULT_WHITELIST
+    from organs.D_Immunity.organs.immunity_guard import _DEFAULT_WHITELIST
 
     assert "@Prime" in _DEFAULT_WHITELIST

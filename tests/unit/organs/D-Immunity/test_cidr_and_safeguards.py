@@ -18,19 +18,11 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 
 import os
 import sqlite3
-import sys
 import tempfile
 
 import pytest
 
-# Path setup — immunity organs are not installed as a package
-_organ_dir = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "../../../../organs/D-Immunity/organs")
-)
-if _organ_dir not in sys.path:
-    sys.path.insert(0, _organ_dir)
-
-from immunity_guard import (
+from organs.D_Immunity.organs.immunity_guard import (
     ImmunityGuard,
     _is_address_allowed,
 )
@@ -174,7 +166,7 @@ class TestRestoreSafeModeFromDb:
         # Reload the module-level constant so guard picks up new BOS_DATA_DIR
         import importlib
 
-        import immunity_guard as ig_mod
+        import organs.D_Immunity.organs.immunity_guard as ig_mod
         importlib.reload(ig_mod)
 
         # Reset class-level state from previous tests
@@ -189,7 +181,7 @@ class TestRestoreSafeModeFromDb:
 
         import importlib
 
-        import immunity_guard as ig_mod
+        import organs.D_Immunity.organs.immunity_guard as ig_mod
         importlib.reload(ig_mod)
         ig_mod.ImmunityGuard._safe_mode_active = False
 
@@ -207,7 +199,7 @@ class TestClearSafeMode:
 
     def test_clear_safe_mode_resets_class_flag(self, tmp_db, tmp_path, monkeypatch):
         """clear_safe_mode() sets _safe_mode_active = False on the guard's class."""
-        import immunity_guard as ig_mod
+        import organs.D_Immunity.organs.immunity_guard as ig_mod
 
         data_dir = str(tmp_path / "clear_bos")
         monkeypatch.setenv("BOS_DATA_DIR", data_dir)
@@ -226,7 +218,7 @@ class TestClearSafeMode:
 
     def test_clear_safe_mode_is_idempotent(self, tmp_db, tmp_path, monkeypatch):
         """Calling clear twice should not raise."""
-        import immunity_guard as ig_mod
+        import organs.D_Immunity.organs.immunity_guard as ig_mod
 
         monkeypatch.setenv("BOS_DATA_DIR", str(tmp_path / "idem_bos"))
         monkeypatch.setattr(ig_mod, "_SAFE_MODE_DB", str(tmp_path / "nonexistent.db"))
@@ -251,7 +243,7 @@ class TestLoadWhitelistFromDb:
 
         import importlib
 
-        import immunity_guard as ig_mod
+        import organs.D_Immunity.organs.immunity_guard as ig_mod
         importlib.reload(ig_mod)
 
         result = ig_mod.ImmunityGuard(tmp_db)._whitelist
@@ -275,7 +267,7 @@ class TestLoadWhitelistFromDb:
 
         import importlib
 
-        import immunity_guard as ig_mod
+        import organs.D_Immunity.organs.immunity_guard as ig_mod
         importlib.reload(ig_mod)
 
         guard = ig_mod.ImmunityGuard(tmp_db)

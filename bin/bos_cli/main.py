@@ -710,8 +710,13 @@ def handle_swarm_radar(args):
             console.print(table)
         else:
             _print_error_payload(result, "Failed to fetch swarm radar")
+            sys.exit(EXIT_ERROR)
+    except DaemonConnectionError as e:
+        _print_error_payload(e.to_payload(), "Daemon unreachable")
+        sys.exit(EXIT_ERROR)
     except Exception as e:
         print_error(str(e))
+        sys.exit(EXIT_ERROR)
 
 
 def handle_swarm_nodes(args):
@@ -830,9 +835,13 @@ def handle_task_submit(args):
         f"📄 [bold cyan]Intent Payload:[/bold cyan]\n{yaml.dump(intent_data, default_flow_style=False)}"
     )
 
-    if not Confirm.ask("Do you want to submit this intent to the Swarm?"):
-        print_warning("Aborted.")
-        return
+    if not args.yes:
+        if not sys.stdin.isatty():
+            print_error("Non-interactive session detected. Re-run with --yes to skip confirmation.")
+            sys.exit(EXIT_USAGE)
+        if not Confirm.ask("Do you want to submit this intent to the Swarm?"):
+            print_warning("Aborted.")
+            return
 
     with Live(
         Spinner("dots", text="Submitting intent to Z-Microkernel..."), transient=True
@@ -840,10 +849,14 @@ def handle_task_submit(args):
         try:
             result = bos_call("bos://execution/intent/digest", intent_data)
             time.sleep(0.5)  # UX delay
+        except DaemonConnectionError as e:
+            live.stop()
+            _print_error_payload(e.to_payload(), "Daemon unreachable")
+            sys.exit(EXIT_ERROR)
         except Exception as e:
             live.stop()
             print_error(str(e))
-            return
+            sys.exit(EXIT_ERROR)
 
     if result.get("status") == "success":
         print_success(
@@ -851,6 +864,7 @@ def handle_task_submit(args):
         )
     else:
         _print_error_payload(result, "Task submission failed")
+        sys.exit(EXIT_ERROR)
 
 
 def handle_task_list(args):
@@ -903,8 +917,13 @@ def handle_task_status(args):
                 console.print(f"[red]**Error**:[/] {data.get('error')}")
         else:
             _print_error_payload(result, "Failed to get task status")
+            sys.exit(EXIT_ERROR)
+    except DaemonConnectionError as e:
+        _print_error_payload(e.to_payload(), "Daemon unreachable")
+        sys.exit(EXIT_ERROR)
     except Exception as e:
         print_error(str(e))
+        sys.exit(EXIT_ERROR)
 
 
 def handle_memory_query(args):
@@ -1566,6 +1585,12 @@ def main():
     task_submit = task_subparsers.add_parser("submit", help="Submit a new intent")
     task_submit.add_argument("--file", "-f", help="Path to YAML/JSON intent file")
     task_submit.add_argument("--intent", "-i", help="Direct text intent")
+    task_submit.add_argument(
+        "--yes",
+        action="store_true",
+        default=False,
+        help="Skip interactive confirmation and submit immediately",
+    )
 
     task_list_p = task_subparsers.add_parser("list", help="List recent BOS tasks and their status")
     task_list_p.add_argument(

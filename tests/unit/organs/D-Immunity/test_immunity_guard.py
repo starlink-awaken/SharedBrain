@@ -13,10 +13,12 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 ---
 """
 import os
-import sys
+import tempfile
+import time as _time
 
-sys.path.insert(0, "organs/D-Immunity/organs")
+import pytest
 
+from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -27,14 +29,8 @@ sys.path.insert(0, "organs/D-Immunity/organs")
 # 功能 ⊢ {ScanThreats, DetectViolations, HealSystem}
 # =============================================================================
 
-"""
-ImmunityGuard 单元测试
-测试沙盒隔离与威胁检测机制
-"""
-import tempfile
-
-import pytest
-from immunity_guard import ImmunityGuard
+# ImmunityGuard 单元测试
+# 测试沙盒隔离与威胁检测机制
 
 
 def create_test_db():
@@ -45,8 +41,11 @@ def create_test_db():
 
 
 @pytest.fixture
-def guard(db_path):
+def guard(db_path, tmp_path, monkeypatch):
     """初始化ImmunityGuard实例"""
+    monkeypatch.setenv("BOS_DATA_DIR", str(tmp_path / "bos_data"))
+    ImmunityGuard._safe_mode_active = False
+    ImmunityGuard._current_system_tl = 0
     return ImmunityGuard(db_path)
 
 
@@ -279,7 +278,7 @@ def test_issue_and_revoke_token_roundtrip(db_path):
 
 def test_freeze_threshold_constant_respected(db_path):
     """_freeze_threshold class var must equal the module constant."""
-    from immunity_guard import _FREEZE_THRESHOLD
+    from organs.D_Immunity.organs.immunity_guard import _FREEZE_THRESHOLD
 
     guard = ImmunityGuard(db_path)
     assert guard._freeze_threshold == _FREEZE_THRESHOLD
@@ -287,7 +286,7 @@ def test_freeze_threshold_constant_respected(db_path):
 
 def test_auto_heal_threshold_constant_respected(db_path):
     """_auto_heal_threshold class var must equal the module constant."""
-    from immunity_guard import _AUTO_HEAL_THRESHOLD
+    from organs.D_Immunity.organs.immunity_guard import _AUTO_HEAL_THRESHOLD
 
     guard = ImmunityGuard(db_path)
     assert guard._auto_heal_threshold == _AUTO_HEAL_THRESHOLD
@@ -369,7 +368,7 @@ def test_audit_cache_ttl_expiry(db_path):
 
 def test_threat_level_exceeded_raises_custom_exception(db_path):
     """respond_to_threat at TL5 must raise ThreatLevelExceededError, not bare PermissionError."""
-    from immunity_exceptions import ThreatLevelExceededError
+    from organs.D_Immunity.organs.immunity_exceptions import ThreatLevelExceededError
 
     guard = ImmunityGuard(db_path)
     ImmunityGuard._safe_mode_active = False
@@ -395,7 +394,7 @@ class TestCleanupQuarantine:
 
     def _insert_quarantine_row(self, db_path, qid: str, original_path: str, age_seconds: float):
         """Helper: insert a row with explicit timestamp into quarantine_registry."""
-        import sqlite3, time as _time
+        import sqlite3
         ts = _time.time() - age_seconds
         with sqlite3.connect(db_path) as conn:
             conn.execute(

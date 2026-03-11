@@ -16,17 +16,14 @@ Layer: L3
 # 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
 # =============================================================================
 
-import sys
 import unittest
-from pathlib import Path
 
-# Setup correct path to organs/D-Execution/organs/communication
-ROOT = Path(__file__).parent.parent.parent.parent.parent
-communication_path = ROOT / "organs/D-Execution/organs/communication"
-sys.path.insert(0, str(communication_path))
-
-from message_broker import MessageBroker
-from role_message import MessagePriority, MessageType, RoleMessage
+from organs.D_Execution.organs.communication.message_broker import MessageBroker
+from organs.D_Execution.organs.communication.role_message import (
+    MessagePriority,
+    MessageType,
+    RoleMessage,
+)
 
 
 class TestMessageBroker(unittest.TestCase):

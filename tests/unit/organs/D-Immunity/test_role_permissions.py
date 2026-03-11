@@ -18,17 +18,11 @@ Layer: L3
 
 import os
 import shutil
-import sys
 import tempfile
 import unittest
 
-# Add paths
-sys.path.append(
-    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../organs/D-Immunity/organs"))
-)
-
-from permission_checker import RolePermissionManager
-from role_permissions import Action, Effect, RolePolicy
+from organs.D_Immunity.organs.permission_checker import RolePermissionManager
+from organs.D_Immunity.organs.role_permissions import Action, Effect, RolePolicy
 
 
 class TestRolePermissions(unittest.TestCase):

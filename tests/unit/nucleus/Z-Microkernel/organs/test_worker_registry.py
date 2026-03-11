@@ -16,29 +16,16 @@ Layer: L3
 # 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
 # =============================================================================
 
-import os
-import sys
 import unittest
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../nucleus")))
-sys.path.append(
-    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../nucleus/Z-Microkernel"))
-)
-sys.path.append(
-    os.path.abspath(
-        os.path.join(os.path.dirname(__file__), "../../../../nucleus/Z-Microkernel/organs")
-    )
-)
-
-from worker_abstraction import (
+from organs.D_Execution.organs.worker_abstraction import (
     WorkerAbstract,
     WorkerCapability,
     WorkerMetrics,
     WorkerStatus,
     WorkerType,
 )
-from worker_registry import WorkerRegistry
+from organs.D_Execution.organs.worker_registry import WorkerRegistry
 
 
 class MockWorker(WorkerAbstract):

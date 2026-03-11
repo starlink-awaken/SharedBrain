@@ -7,6 +7,7 @@ nucleus/Z_Microkernel/organs/__init__.py before test modules are collected.
 """
 from __future__ import annotations
 
+import importlib
 import os
 import sys
 import types
@@ -109,6 +110,10 @@ class _IOrgan:
     """Minimal IOrgan abstract base stub."""
 
 
+class _ISecurity:
+    """Minimal ISecurity stub for suites that import security interfaces during collection."""
+
+
 # ---------------------------------------------------------------------------
 # Inject stubs into sys.modules BEFORE any test module imports the organs
 # ---------------------------------------------------------------------------
@@ -128,6 +133,9 @@ def _inject_stubs() -> None:
     """
 
     _PROJECT_ROOT = Path(__file__).parents[4]  # tests/unit/organs/D-Execution → project root
+    root_str = str(_PROJECT_ROOT)
+    if root_str not in sys.path:
+        sys.path.insert(0, root_str)
 
     # ── 1. nucleus.Z_Microkernel (top-level namespace) ─────────────────────
     if "nucleus.Z_Microkernel" not in sys.modules:
@@ -164,16 +172,18 @@ def _inject_stubs() -> None:
         paths_mod.ProjectPaths = _ProjectPaths
         sys.modules["nucleus.Z_Microkernel.organs.paths"] = paths_mod
 
-    # ── 6. nucleus.interfaces — must be a real package (nucleus/interfaces/ exists) ─
-    # We do NOT stub this one; the real package is at nucleus/interfaces/
-    # and the swarm.py module there provides WorkerHandle, WorkerState, etc.
-    # Just ensure nucleus.interfaces has __path__ so submodule imports work.
+    # ── 6. nucleus.interfaces — prefer the real package to avoid leaking an
+    # incomplete stub into unrelated test suites during collection.
     if "nucleus.interfaces" not in sys.modules:
-        ni = types.ModuleType("nucleus.interfaces")
-        ni.__path__ = [str(_PROJECT_ROOT / "nucleus" / "interfaces")]
-        ni.__package__ = "nucleus.interfaces"
-        ni.IOrgan = _IOrgan
-        sys.modules["nucleus.interfaces"] = ni
+        try:
+            importlib.import_module("nucleus.interfaces")
+        except Exception:
+            ni = types.ModuleType("nucleus.interfaces")
+            ni.__path__ = [str(_PROJECT_ROOT / "nucleus" / "interfaces")]
+            ni.__package__ = "nucleus.interfaces"
+            ni.IOrgan = _IOrgan
+            ni.ISecurity = _ISecurity
+            sys.modules["nucleus.interfaces"] = ni
 
     # ── 7. Optional organs the managers try to lazy-import ──────────────────
     # SynapseRegistry — expose get_synapse_registry so other test suites
@@ -191,16 +201,12 @@ def _inject_stubs() -> None:
         # Swarm managers use try/except for this optional dep, so they tolerate
         # the real module even if MetabolicWatchdog isn't fully initialised.
         try:
-            import importlib
             importlib.import_module("nucleus.Z_Microkernel.organs.metabolic_watchdog")
         except Exception:
             mw_stub = types.ModuleType("nucleus.Z_Microkernel.organs.metabolic_watchdog")
             sys.modules["nucleus.Z_Microkernel.organs.metabolic_watchdog"] = mw_stub
 
-    # ── 8. Ensure project root is on sys.path ────────────────────────────────
-    root_str = str(_PROJECT_ROOT)
-    if root_str not in sys.path:
-        sys.path.insert(0, root_str)
+    # ── 8. Project root is already on sys.path above ─────────────────────────
 
 
 _inject_stubs()

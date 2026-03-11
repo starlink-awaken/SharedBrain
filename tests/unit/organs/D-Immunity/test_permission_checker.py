@@ -21,20 +21,12 @@ PermissionChecker 单元测试
 测试 RBAC 权限检查机制
 """
 import os
-import sys
 import tempfile
 
 import pytest
 
-# 添加器官目录到 Python 路径（permission_checker 使用相对导入）
-_organ_dir = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "../../../../organs/D-Immunity/organs")
-)
-if _organ_dir not in sys.path:
-    sys.path.insert(0, _organ_dir)
-
-from permission_checker import RolePermissionManager
-from role_permissions import Effect, Permission, RolePolicy
+from organs.D_Immunity.organs.permission_checker import RolePermissionManager
+from organs.D_Immunity.organs.role_permissions import Effect, Permission, RolePolicy
 
 
 @pytest.fixture

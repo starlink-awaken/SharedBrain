@@ -16,46 +16,22 @@ Layer: L3
 # 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
 # =============================================================================
 
-"""
-ImmunityGuard 完整单元测试 - 目标覆盖率 80%+
-
-测试范围:
-- 威胁检测与记录 (log_threat)
-- 隔离机制 (quarantine_organ)
-- 自愈机制 (attempt_self_heal)
-- 修复令牌 (issue/revoke_repair_token)
-- 威胁报告 (generate_threat_report)
-- 违规评分 (get_violation_score)
-"""
+# ImmunityGuard 完整单元测试 - 目标覆盖率 80%+
+# 测试范围:
+# - 威胁检测与记录 (log_threat)
+# - 隔离机制 (quarantine_organ)
+# - 自愈机制 (attempt_self_heal)
+# - 修复令牌 (issue/revoke_repair_token)
+# - 威胁报告 (generate_threat_report)
+# - 违规评分 (get_violation_score)
 
 import os
-import sys
 from pathlib import Path
 
 import pytest
 
-# ── 标准导入 ─────────────────────────────────────────────────
-
-# 由于 conftest.py 已经配置了 sys.path，我们可以直接导入
-try:
-    from base_membrane import BaseMembrane  # noqa: F401
-    from immunity_guard import ImmunityGuard
-except ImportError:
-    # 兼容性回退
-    root_path = Path(__file__).parent.parent.parent.parent.parent
-
-    # nucleus/Z-Microkernel/organs
-    microkernel_path = root_path / "nucleus/Z-Microkernel/organs"
-    if str(microkernel_path) not in sys.path:
-        sys.path.insert(0, str(microkernel_path))
-
-    # organs/D-Immunity/organs
-    immunity_path = root_path / "organs/D-Immunity/organs"
-    if str(immunity_path) not in sys.path:
-        sys.path.insert(0, str(immunity_path))
-
-    from immunity_guard import ImmunityGuard
-
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane  # noqa: F401
+from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
 
 # ── Fixtures ─────────────────────────────────────────────────
 
