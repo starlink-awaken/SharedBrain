@@ -198,14 +198,14 @@ class TestImmunityGuardErrorPaths:
 
     def test_immunity_guard_init_with_memory_db(self):
         """ImmunityGuard with ':memory:' must initialise without file I/O."""
-        from immunity_guard import ImmunityGuard
+        from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
 
         guard = ImmunityGuard(":memory:")
         assert guard is not None
 
     def test_check_permission_returns_bool(self, tmp_db):
         """check_permission must return bool (True or False), never raise."""
-        from immunity_guard import ImmunityGuard
+        from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
 
         guard = ImmunityGuard(tmp_db)
         result = guard.check_permission("unknown_agent", "read", "/memory/data")
@@ -213,7 +213,7 @@ class TestImmunityGuardErrorPaths:
 
     def test_check_permission_denies_sacred_path_write(self, tmp_db):
         """Writing to a Z-Spore/dna/ path must always be denied."""
-        from immunity_guard import ImmunityGuard
+        from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
 
         guard = ImmunityGuard(tmp_db)
         # Z-Spore/dna/ is in SACRED_PATHS
@@ -222,7 +222,7 @@ class TestImmunityGuardErrorPaths:
 
     def test_check_permission_denies_genome_path_delete(self, tmp_db):
         """Deleting a Z-Core/L0-Genome path must always be denied."""
-        from immunity_guard import ImmunityGuard
+        from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
 
         guard = ImmunityGuard(tmp_db)
         result = guard.check_permission("admin", "delete", "/Z-Core/L0-Genome/critical.py")
@@ -230,7 +230,7 @@ class TestImmunityGuardErrorPaths:
 
     def test_check_permission_does_not_raise_on_repeated_calls(self, tmp_db):
         """Repeated check_permission calls must not leak state or raise."""
-        from immunity_guard import ImmunityGuard
+        from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
 
         guard = ImmunityGuard(tmp_db)
         for _ in range(10):
@@ -239,7 +239,7 @@ class TestImmunityGuardErrorPaths:
 
     def test_check_permission_handles_empty_inputs(self, tmp_db):
         """check_permission with empty strings must return bool, not raise."""
-        from immunity_guard import ImmunityGuard
+        from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
 
         guard = ImmunityGuard(tmp_db)
         try:
@@ -257,14 +257,14 @@ class TestSecurityManagerErrorPaths:
 
     def test_security_manager_init_no_args(self):
         """SecurityManager must initialise cleanly with no arguments."""
-        from security_manager import SecurityManager
+        from organs.D_Immunity.organs.security_manager import SecurityManager
 
         mgr = SecurityManager()
         assert mgr is not None
 
     def test_check_permission_with_valid_context_returns_bool(self):
         """check_permission with valid args must return bool."""
-        from security_manager import SecurityManager
+        from organs.D_Immunity.organs.security_manager import SecurityManager
 
         mgr = SecurityManager()
         # check_permission(agent_id, resource, action, raise_on_deny=False)
@@ -275,7 +275,7 @@ class TestSecurityManagerErrorPaths:
 
     def test_check_permission_unknown_agent_returns_bool(self):
         """check_permission for unknown agent must return bool, not raise."""
-        from security_manager import SecurityManager
+        from organs.D_Immunity.organs.security_manager import SecurityManager
 
         mgr = SecurityManager()
         result = mgr.check_permission(
@@ -285,7 +285,7 @@ class TestSecurityManagerErrorPaths:
 
     def test_filter_sensitive_info_masks_password(self):
         """filter_sensitive_info must redact password values."""
-        from security_manager import SecurityManager
+        from organs.D_Immunity.organs.security_manager import SecurityManager
 
         mgr = SecurityManager()
         original = "password=super_secret_123"
@@ -294,7 +294,7 @@ class TestSecurityManagerErrorPaths:
 
     def test_filter_sensitive_info_masks_api_key(self):
         """filter_sensitive_info must redact api_key values."""
-        from security_manager import SecurityManager
+        from organs.D_Immunity.organs.security_manager import SecurityManager
 
         mgr = SecurityManager()
         original = "api_key=sk-abc123"
@@ -310,7 +310,7 @@ class TestRolePermissionManagerErrorPaths:
 
     def test_get_policy_missing_role_returns_none(self, tmp_db):
         """get_policy for non-existent role must return None, not raise."""
-        from permission_checker import RolePermissionManager
+        from organs.D_Immunity.organs.permission_checker import RolePermissionManager
 
         mgr = RolePermissionManager(tmp_db)
         result = mgr.get_policy("non_existent_role_xyz")
@@ -318,7 +318,7 @@ class TestRolePermissionManagerErrorPaths:
 
     def test_check_permission_unknown_role_denied(self, tmp_db):
         """check_permission for unknown role must return False."""
-        from permission_checker import RolePermissionManager
+        from organs.D_Immunity.organs.permission_checker import RolePermissionManager
 
         mgr = RolePermissionManager(tmp_db)
         allowed = mgr.check_permission("unknown_role_abc", "write", "/sensitive/data")
@@ -326,7 +326,7 @@ class TestRolePermissionManagerErrorPaths:
 
     def test_check_permission_repeated_calls_stable(self, tmp_db):
         """Repeated check_permission calls must not raise or change state."""
-        from permission_checker import RolePermissionManager
+        from organs.D_Immunity.organs.permission_checker import RolePermissionManager
 
         mgr = RolePermissionManager(tmp_db)
         for _ in range(5):

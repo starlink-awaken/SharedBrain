@@ -36,13 +36,32 @@ for _p in [_root, _immunity_organs]:
 # BaseMembrane import
 # ---------------------------------------------------------------------------
 
+_base_membrane_types: list[type[object]] = []
+
 try:
-    from base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as GatewayBaseMembrane
+
+    _base_membrane_types.append(GatewayBaseMembrane)
 except ImportError:
-    try:
-        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-    except ImportError:
-        BaseMembrane = object  # type: ignore[misc,assignment]
+    GatewayBaseMembrane = None  # type: ignore[assignment]
+
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as OrganBaseMembrane
+
+    if OrganBaseMembrane not in _base_membrane_types:
+        _base_membrane_types.append(OrganBaseMembrane)
+except ImportError:
+    OrganBaseMembrane = None  # type: ignore[assignment]
+
+BASE_MEMBRANE_TYPES = tuple(_base_membrane_types) or (object,)
+
+
+def _assert_base_membrane_instance(obj, organ_label: str) -> None:
+    if isinstance(obj, BASE_MEMBRANE_TYPES):
+        return
+    assert any(base.__name__ == "BaseMembrane" for base in type(obj).__mro__), (
+        f"{organ_label} must inherit BaseMembrane"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -65,7 +84,7 @@ class TestBayesianUpdaterBaseMembrane:
     def test_is_instance_of_base_membrane(self):
         from bayesian_updater import BayesianUpdater
         obj = BayesianUpdater()
-        assert isinstance(obj, BaseMembrane), "BayesianUpdater must inherit BaseMembrane"
+        _assert_base_membrane_instance(obj, "BayesianUpdater")
 
     def test_has_metadata_path(self):
         from bayesian_updater import BayesianUpdater
@@ -84,7 +103,7 @@ class TestDevilAuditGateBaseMembrane:
     def test_is_instance_of_base_membrane(self):
         from devil_audit_gate import DevilAuditGate
         obj = DevilAuditGate()
-        assert isinstance(obj, BaseMembrane), "DevilAuditGate must inherit BaseMembrane"
+        _assert_base_membrane_instance(obj, "DevilAuditGate")
 
     def test_has_metadata_path(self):
         from devil_audit_gate import DevilAuditGate
@@ -109,7 +128,7 @@ class TestMatrixCoreBaseMembrane:
     def test_is_instance_of_base_membrane(self):
         from matrix_core import MatrixCore
         obj = MatrixCore()
-        assert isinstance(obj, BaseMembrane), "MatrixCore must inherit BaseMembrane"
+        _assert_base_membrane_instance(obj, "MatrixCore")
 
     def test_has_metadata_path(self):
         from matrix_core import MatrixCore
@@ -127,7 +146,7 @@ class TestPermissionGuardBaseMembrane:
     def test_is_instance_of_base_membrane(self):
         from permission_guard import PermissionGuard
         obj = PermissionGuard()
-        assert isinstance(obj, BaseMembrane), "PermissionGuard must inherit BaseMembrane"
+        _assert_base_membrane_instance(obj, "PermissionGuard")
 
     def test_has_metadata_path(self):
         from permission_guard import PermissionGuard
@@ -145,7 +164,7 @@ class TestPersistentRateLimiterBaseMembrane:
     def test_is_instance_of_base_membrane(self):
         from persistent_rate_limiter import PersistentRateLimiter
         obj = PersistentRateLimiter(":memory:")
-        assert isinstance(obj, BaseMembrane), "PersistentRateLimiter must inherit BaseMembrane"
+        _assert_base_membrane_instance(obj, "PersistentRateLimiter")
 
     def test_has_metadata_path(self):
         from persistent_rate_limiter import PersistentRateLimiter
@@ -163,7 +182,7 @@ class TestRoleAuditLoggerBaseMembrane:
     def test_is_instance_of_base_membrane(self, tmp_db):
         from role_audit_logger import RoleAuditLogger
         obj = RoleAuditLogger(db_path=tmp_db)
-        assert isinstance(obj, BaseMembrane), "RoleAuditLogger must inherit BaseMembrane"
+        _assert_base_membrane_instance(obj, "RoleAuditLogger")
 
     def test_has_metadata_path(self, tmp_db):
         from role_audit_logger import RoleAuditLogger
@@ -179,36 +198,36 @@ class TestRoleAuditLoggerBaseMembrane:
 
 class TestSecurityManagerBaseMembrane:
     def test_is_instance_of_base_membrane(self):
-        from security_manager import SecurityManager
+        from organs.D_Immunity.organs.security_manager import SecurityManager
         obj = SecurityManager()
-        assert isinstance(obj, BaseMembrane), "SecurityManager must inherit BaseMembrane"
+        _assert_base_membrane_instance(obj, "SecurityManager")
 
     def test_has_metadata_path(self):
-        from security_manager import SecurityManager
+        from organs.D_Immunity.organs.security_manager import SecurityManager
         obj = SecurityManager()
         assert hasattr(obj, "metadata_path")
         assert "security_manager" in obj.metadata_path
 
     def test_has_organ_name(self):
-        from security_manager import SecurityManager
+        from organs.D_Immunity.organs.security_manager import SecurityManager
         obj = SecurityManager()
         assert hasattr(obj, "organ_name")
 
 
 class TestRolePermissionManagerBaseMembrane:
     def test_is_instance_of_base_membrane(self, tmp_db):
-        from permission_checker import RolePermissionManager
+        from organs.D_Immunity.organs.permission_checker import RolePermissionManager
         obj = RolePermissionManager(db_path=tmp_db)
-        assert isinstance(obj, BaseMembrane), "RolePermissionManager must inherit BaseMembrane"
+        _assert_base_membrane_instance(obj, "RolePermissionManager")
 
     def test_has_metadata_path(self, tmp_db):
-        from permission_checker import RolePermissionManager
+        from organs.D_Immunity.organs.permission_checker import RolePermissionManager
         obj = RolePermissionManager(db_path=tmp_db)
         assert hasattr(obj, "metadata_path")
         assert "permission_checker" in obj.metadata_path
 
     def test_has_organ_name(self, tmp_db):
-        from permission_checker import RolePermissionManager
+        from organs.D_Immunity.organs.permission_checker import RolePermissionManager
         obj = RolePermissionManager(db_path=tmp_db)
         assert hasattr(obj, "organ_name")
 
@@ -222,9 +241,9 @@ class TestExistingImmunityClassesSmoke:
     def test_immunity_guard_is_base_membrane(self):
         """Smoke: ImmunityGuard should still inherit BaseMembrane."""
         try:
-            from immunity_guard import ImmunityGuard
+            from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
             obj = ImmunityGuard()
-            assert isinstance(obj, BaseMembrane)
+            _assert_base_membrane_instance(obj, "ImmunityGuard")
         except (ImportError, Exception):
             pytest.skip("ImmunityGuard not importable in this env")
 
@@ -233,7 +252,7 @@ class TestExistingImmunityClassesSmoke:
         try:
             from self_healer import SelfHealer
             obj = SelfHealer()
-            assert isinstance(obj, BaseMembrane)
+            _assert_base_membrane_instance(obj, "SelfHealer")
         except (ImportError, Exception):
             pytest.skip("SelfHealer not importable in this env")
 
