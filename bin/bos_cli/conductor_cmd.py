@@ -29,6 +29,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
 
@@ -37,23 +38,27 @@ ensure_project_root_on_sys_path()
 # ---------------------------------------------------------------------------
 # Optional rich console (graceful fallback)
 # ---------------------------------------------------------------------------
-try:
-    from .ui import console, print_error, print_info, print_success  # type: ignore[import]
+console: Any
 
+try:
+    from .ui import console as rich_console
+    from .ui import print_error, print_info, print_success
+
+    console = rich_console
     _RICH = True
 except ImportError:
     import types
 
-    console = types.SimpleNamespace(print=print, rule=lambda *a, **kw: None)  # type: ignore[assignment]
+    console = types.SimpleNamespace(print=print, rule=lambda *a, **kw: None)
     _RICH = False
 
-    def print_error(msg: str) -> None:  # type: ignore[misc]
+    def print_error(msg: str) -> None:
         print(f"[ERROR] {msg}", file=sys.stderr)
 
-    def print_info(msg: str) -> None:  # type: ignore[misc]
+    def print_info(msg: str) -> None:
         print(f"[INFO] {msg}")
 
-    def print_success(msg: str) -> None:  # type: ignore[misc]
+    def print_success(msg: str) -> None:
         print(f"[OK] {msg}")
 
 
@@ -69,7 +74,7 @@ def _handle_phase_plan(args: argparse.Namespace) -> None:
     output_json: bool = getattr(args, "json", False)
 
     try:
-        from organs.D_Governance.organs.phase_manager import (  # type: ignore[import]
+        from organs.D_Governance.organs.phase_manager import (
             PhaseManager,
             PhaseStatus,
             ProjectPhase,
@@ -192,7 +197,7 @@ def _handle_cycle_run(args: argparse.Namespace) -> None:
 
     # Real run
     try:
-        from organs.D_Governance.organs.cycle_runner import CycleRunner  # type: ignore[import]
+        from organs.D_Governance.organs.cycle_runner import CycleRunner
     except ImportError as exc:
         print_error(f"CycleRunner unavailable: {exc}")
         sys.exit(1)
@@ -257,7 +262,7 @@ def _handle_gate_review(args: argparse.Namespace) -> None:
     try:
         ensure_project_root_on_sys_path()
 
-        from bin.devtools.gate_review import GateReviewer  # type: ignore[import]
+        from bin.devtools.gate_review import GateReviewer
 
         reviewer = GateReviewer(phase=effective_phase, base_dir=base_dir)
         results = reviewer.run_all()
@@ -301,8 +306,8 @@ def _handle_gate_review(args: argparse.Namespace) -> None:
     min_delta: int = getattr(args, "min_delta", 0)
 
     try:
-        from organs.D_Governance.organs.cycle_runner import CycleRunner  # type: ignore[import]
-        from organs.D_Governance.organs.phase_manager import (  # type: ignore[import]
+        from organs.D_Governance.organs.cycle_runner import CycleRunner
+        from organs.D_Governance.organs.phase_manager import (
             GateCriteria,
             PhasePlan,
         )
@@ -377,8 +382,8 @@ def _handle_gate_review(args: argparse.Namespace) -> None:
 
 def _handle_cycle(args: argparse.Namespace) -> None:
     """Legacy cycle subcommand — creates a phase plan (backward compat)."""
-    from organs.D_Governance.organs.cycle_runner import CycleRunner  # type: ignore[import]
-    from organs.D_Governance.organs.phase_manager import GateCriteria  # type: ignore[import]
+    from organs.D_Governance.organs.cycle_runner import CycleRunner
+    from organs.D_Governance.organs.phase_manager import GateCriteria
 
     base_dir = getattr(args, "base_dir", str(PROJECT_ROOT))
     runner = CycleRunner(base_dir=base_dir)
@@ -421,7 +426,9 @@ def handle_conductor(args: argparse.Namespace) -> None:
 # ---------------------------------------------------------------------------
 
 
-def register_conductor_parser(subparsers: argparse._SubParsersAction) -> None:  # type: ignore[type-arg]
+def register_conductor_parser(
+    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+) -> None:
     """Register 'bos conductor' and its subcommands."""
     parser = subparsers.add_parser(
         "conductor",

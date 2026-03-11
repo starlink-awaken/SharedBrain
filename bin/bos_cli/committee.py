@@ -18,7 +18,9 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, Committee_CLI)}
 # 功能 ⊢ {List_Domains, Create_Committee, Show_Info, Deliberate}
 # =============================================================================
+import argparse
 import sys
+from typing import Any, TypedDict
 
 from .bootstrap import ensure_project_root_on_sys_path
 
@@ -27,23 +29,27 @@ ensure_project_root_on_sys_path()
 # ---------------------------------------------------------------------------
 # Optional rich console (graceful fallback)
 # ---------------------------------------------------------------------------
-try:
-    from .ui import console, print_error, print_info, print_success  # type: ignore[import]
+console: Any
 
+try:
+    from .ui import console as rich_console
+    from .ui import print_error, print_info, print_success
+
+    console = rich_console
     _RICH = True
 except ImportError:
     import types
 
-    console = types.SimpleNamespace(print=print, rule=lambda *a, **kw: None)  # type: ignore[assignment]
+    console = types.SimpleNamespace(print=print, rule=lambda *a, **kw: None)
     _RICH = False
 
-    def print_error(msg: str) -> None:  # type: ignore[misc]
+    def print_error(msg: str) -> None:
         print(f"[ERROR] {msg}", file=sys.stderr)
 
-    def print_info(msg: str) -> None:  # type: ignore[misc]
+    def print_info(msg: str) -> None:
         print(f"[INFO] {msg}")
 
-    def print_success(msg: str) -> None:  # type: ignore[misc]
+    def print_success(msg: str) -> None:
         print(f"[OK] {msg}")
 
 
@@ -51,7 +57,13 @@ except ImportError:
 # Domain presets
 # ---------------------------------------------------------------------------
 
-_DOMAIN_PRESETS: dict[str, dict[str, object]] = {
+class _DomainPreset(TypedDict):
+    description: str
+    roles: list[str]
+    quorum: int
+
+
+_DOMAIN_PRESETS: dict[str, _DomainPreset] = {
     "platform": {
         "description": "Infrastructure, DevOps, and platform reliability",
         "roles": ["CTO", "TECH_LEAD", "PLATFORM", "QA_LEAD", "DEVIL_ADVOCATE"],
@@ -130,7 +142,7 @@ def handle_committee_create(domain: str) -> None:
         sys.exit(1)
     print_success(f"Committee created for domain: {domain}")
     print(f"  Description : {preset['description']}")
-    print(f"  Roles       : {', '.join(str(r) for r in preset['roles'])}")  # type: ignore[arg-type]
+    print(f"  Roles       : {', '.join(preset['roles'])}")
     print(f"  Quorum      : {preset['quorum']}")
 
 
@@ -141,7 +153,7 @@ def handle_committee_info(domain: str) -> None:
         print_error(f"Unknown domain: '{domain}'. Run 'bos committee list-domains' to see options.")
         sys.exit(1)
     try:
-        from organs.D_Governance.organs.committee import CommitteeFactory  # type: ignore[import]
+        from organs.D_Governance.organs.committee import CommitteeFactory
 
         committee = CommitteeFactory.for_domain(domain, goal=str(preset["description"]))
         print(f"\n=== {domain.upper()} Committee ===")
@@ -156,13 +168,20 @@ def handle_committee_info(domain: str) -> None:
         print(f"\n=== {domain.upper()} Committee ===")
         print(f"Description: {preset['description']}")
         print(f"Quorum     : {preset['quorum']}")
-        print(f"Roles      : {', '.join(str(r) for r in preset['roles'])}")  # type: ignore[arg-type]
+        print(f"Roles      : {', '.join(preset['roles'])}")
 
 
 def handle_committee_deliberate(domain: str, topic: str) -> None:
     """Print a deliberation template for the given domain and topic."""
-    preset = _DOMAIN_PRESETS.get(domain, {"roles": ["CTO", "TECH_LEAD"], "quorum": 2})
-    roles_str = ", ".join(str(r) for r in preset["roles"])  # type: ignore[arg-type]
+    preset = _DOMAIN_PRESETS.get(
+        domain,
+        {
+            "description": "General committee deliberation",
+            "roles": ["CTO", "TECH_LEAD"],
+            "quorum": 2,
+        },
+    )
+    roles_str = ", ".join(preset["roles"])
     print(
         _DELIBERATION_TEMPLATE.format(
             topic=topic,
@@ -173,7 +192,7 @@ def handle_committee_deliberate(domain: str, topic: str) -> None:
     )
 
 
-def handle_committee(args) -> None:  # noqa: ANN001
+def handle_committee(args: argparse.Namespace) -> None:
     """Dispatch committee subcommand."""
     cmd = args.committee_cmd
 
@@ -199,14 +218,14 @@ def handle_committee(args) -> None:  # noqa: ANN001
 # ---------------------------------------------------------------------------
 
 
-def _get_adr_storage():  # type: ignore[return]
+def _get_adr_storage() -> Any:
     """Return a SQLiteADRStorage instance (lazy import)."""
     from organs.D_Governance.organs.adr_storage import SQLiteADRStorage
 
     return SQLiteADRStorage()
 
 
-def handle_committee_adr(args) -> None:  # noqa: ANN001
+def handle_committee_adr(args: argparse.Namespace) -> None:
     """Dispatch 'bos committee adr' sub-subcommands."""
     adr_cmd = getattr(args, "adr_cmd", None)
 
@@ -288,7 +307,9 @@ def _adr_decide(adr_id: str, decision: str, consequences: str) -> None:
 # ---------------------------------------------------------------------------
 
 
-def register_committee_parser(subparsers) -> None:  # noqa: ANN001
+def register_committee_parser(
+    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+) -> None:
     """Register 'bos committee' subcommand with its sub-subcommands."""
     committee_parser = subparsers.add_parser(
         "committee",

@@ -16,7 +16,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from bin.bos_cli import migrate, roles, tenant, workflow_cmd
+from bin.bos_cli import committee, conductor_cmd, migrate, roles, tenant, workflow_cmd
 
 
 def test_workflow_parser_registers_recommend_subcommand() -> None:
@@ -29,6 +29,30 @@ def test_workflow_parser_registers_recommend_subcommand() -> None:
     assert args.command == "workflow"
     assert args.workflow_cmd == "recommend"
     assert args.constraint == "deadline"
+
+
+def test_committee_parser_registers_deliberate_subcommand() -> None:
+    parser = argparse.ArgumentParser()
+    subparsers = parser.add_subparsers(dest="command")
+
+    committee.register_committee_parser(subparsers)
+
+    args = parser.parse_args(["committee", "deliberate", "--domain", "product", "--topic", "Launch"])
+    assert args.command == "committee"
+    assert args.committee_cmd == "deliberate"
+    assert args.domain == "product"
+    assert args.topic == "Launch"
+
+
+def test_committee_unknown_subcommand_exits_with_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    errors: list[str] = []
+    monkeypatch.setattr(committee, "print_error", errors.append)
+
+    with pytest.raises(SystemExit) as exc_info:
+        committee.handle_committee(SimpleNamespace(committee_cmd="unknown"))
+
+    assert exc_info.value.code == 1
+    assert errors == ["Unknown committee subcommand: unknown"]
 
 
 def test_workflow_unknown_subcommand_exits_with_error(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -52,6 +76,25 @@ def test_roles_parser_registers_info_subcommand() -> None:
     assert args.command == "roles"
     assert args.roles_cmd == "info"
     assert args.role_id == "engineer"
+
+
+def test_conductor_parser_registers_gate_review_subcommand() -> None:
+    parser = argparse.ArgumentParser()
+    subparsers = parser.add_subparsers(dest="command")
+
+    conductor_cmd.register_conductor_parser(subparsers)
+
+    args = parser.parse_args(["conductor", "gate-review", "--phase", "12"])
+    assert args.command == "conductor"
+    assert args.conductor_cmd == "gate-review"
+    assert args.phase == 12
+
+
+def test_conductor_unknown_subcommand_shows_usage(capsys: pytest.CaptureFixture[str]) -> None:
+    conductor_cmd.handle_conductor(SimpleNamespace(conductor_cmd="unknown"))
+
+    out = capsys.readouterr().out
+    assert "Usage: bos conductor" in out
 
 
 def test_tenant_parser_registers_set_quota_subcommand() -> None:
