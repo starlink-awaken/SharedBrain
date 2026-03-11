@@ -1,13 +1,28 @@
+"""
+---
+Type: Service
+Status: ACTIVE
+Version: 1.0.0
+Owner: "@Builder"
+Layer: L3
+Summary: "MemorySifter ranks candidate memory nodes with a lightweight proxy model."
+Authority: AGENTS.md
+---
+"""
+
 from __future__ import annotations
+
 import logging
 import re
-import json
-import httpx
-from typing import Any
-from organs.D_Memory.organs.holo_memory import MNode
-from organs.D_Memory.organs.config import BosConfig
 
-from organs.D_Memory.organs.services.prompts import MEMORY_SIFTER_SYSTEM_PROMPT, build_sifter_user_prompt
+import httpx
+
+from organs.D_Memory.organs.config import BosConfig
+from organs.D_Memory.organs.holo_memory import MNode
+from organs.D_Memory.organs.services.prompts import (
+    MEMORY_SIFTER_SYSTEM_PROMPT,
+    build_sifter_user_prompt,
+)
 
 _log = logging.getLogger(__name__)
 
@@ -15,7 +30,7 @@ class MemorySifter:
     """
     Memory Sifter: Implements 'Think-and-Rank' logic using a local proxy model (Ollama).
     """
-    
+
     def __init__(self, proxy_model: str = "qwen3.5:4b", ollama_url: str | None = None):
         self.proxy_model = proxy_model
         self.ollama_url = ollama_url or BosConfig.OLLAMA_URL
@@ -27,7 +42,7 @@ class MemorySifter:
 
         # 1. Build the prompts
         user_prompt = build_sifter_user_prompt(query, [{"key": n.key, "value": n.value} for n in candidates])
-        
+
         # 2. Call Ollama API
         try:
             async with httpx.AsyncClient(timeout=30.0) as client:
@@ -42,17 +57,17 @@ class MemorySifter:
                         "stream": False
                     }
                 )
-                
+
                 if response.status_code != 200:
                     _log.error(f"Ollama API error: {response.status_code} - {response.text}")
                     return candidates # Fallback to original
-                
+
                 result = response.json()
                 content = result.get("message", {}).get("content", "")
-                
+
                 # 3. Parse ranking
                 ranked_keys = self._parse_ranking(content)
-                
+
                 if not ranked_keys:
                     _log.warning("Proxy model failed to provide a valid ranking. Falling back.")
                     return candidates
@@ -61,7 +76,7 @@ class MemorySifter:
                 node_map = {node.key: node for node in candidates}
                 ranked_nodes = []
                 num_ranked = len(ranked_keys)
-                
+
                 for i, key in enumerate(ranked_keys):
                     if key in node_map:
                         node = node_map[key]
@@ -71,7 +86,7 @@ class MemorySifter:
                         # We use metadata or a temporary attribute for the score
                         node.importance = (node.importance + utility_score) / 2 # Blend with original importance
                         ranked_nodes.append(node)
-                
+
                 return ranked_nodes
 
         except Exception as e:

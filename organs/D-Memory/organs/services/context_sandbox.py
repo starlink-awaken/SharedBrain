@@ -1,9 +1,21 @@
+"""
+---
+Type: Service
+Status: ACTIVE
+Version: 1.0.0
+Owner: "@Builder"
+Layer: L3
+Summary: "ContextSandbox stores large execution traces outside the active prompt window."
+Authority: AGENTS.md
+---
+"""
+
 from __future__ import annotations
-import logging
-import os
+
 import hashlib
+import logging
 from pathlib import Path
-from typing import Any
+
 from organs.D_Memory.organs.config import BosConfig
 
 _log = logging.getLogger(__name__)
@@ -11,11 +23,11 @@ _log = logging.getLogger(__name__)
 class ContextSandbox:
     """
     Context Sandbox: Manages large execution traces and artifacts outside the main LLM context.
-    
+
     Implements the 'Context Mode' pattern: store the full data in a sandbox,
     and index snippets for the Agent to retrieve on-demand.
     """
-    
+
     def __init__(self, sandbox_root: Path | None = None):
         self.root = sandbox_root or BosConfig.ROOT / ".runtime" / "sandbox"
         self.root.mkdir(parents=True, exist_ok=True)
@@ -38,7 +50,7 @@ class ContextSandbox:
         path = Path(handle)
         if not path.exists():
             return f"Error: Sandbox file {handle} not found."
-        
+
         try:
             lines = path.read_text(encoding="utf-8").splitlines()
             matches = []
@@ -48,10 +60,10 @@ class ContextSandbox:
                     end = min(len(lines), i + context_lines + 1)
                     snippet = "\n".join(lines[start:end])
                     matches.append(f"--- Snippet around line {i+1} ---\n{snippet}")
-            
+
             if not matches:
                 return f"No matches found for '{query}' in {path.name}"
-            
+
             return "\n\n".join(matches[:3]) # Limit to top 3 matches
         except Exception as e:
             return f"Error reading sandbox: {e}"
