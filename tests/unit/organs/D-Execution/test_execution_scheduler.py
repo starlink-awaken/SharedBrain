@@ -30,24 +30,13 @@ Execution Scheduler 完整单元测试
 
 import json
 import os
-import sys
 import time
-from pathlib import Path
 
 import pytest
 
 # ── 标准导入 ─────────────────────────────────────────────────
 
-# 由于 conftest.py 已经配置了 sys.path，我们可以直接导入
-try:
-    from execution_scheduler import ExecutionScheduler, QueueFullError
-except ImportError:
-    # 兼容性回退
-    root_path = Path(__file__).parent.parent.parent.parent.parent
-    execution_path = root_path / "organs/D-Execution/organs"
-    if str(execution_path) not in sys.path:
-        sys.path.insert(0, str(execution_path))
-    from execution_scheduler import ExecutionScheduler, QueueFullError
+from organs.D_Execution.organs.execution_scheduler import ExecutionScheduler, QueueFullError
 
 
 # ── Fixtures ─────────────────────────────────────────────────

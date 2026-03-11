@@ -14,6 +14,7 @@ from organs.D_Execution.organs.agent_orchestrator_impl import AgentOrchestrator
 from organs.D_Execution.organs.arbitrator import ConflictArbitrator
 from organs.D_Execution.organs.base_synapse import SynapseDriver
 from organs.D_Execution.organs.execution_coordinator import ExecutionCoordinator
+from organs.D_Execution.organs.execution_scheduler import ExecutionScheduler
 from organs.D_Execution.organs.github_api_client import GitHubAPIClient
 from organs.D_Execution.organs.intent_digestor import IntentDigestor
 from organs.D_Execution.organs.knowledge_extractor import KnowledgeExtractor
@@ -48,6 +49,7 @@ def test_execution_runtime_entrypoints_do_not_use_legacy_path_hacks() -> None:
         repo_root / "organs/D-Execution/organs/execution_coordinator.py",
         repo_root / "organs/D-Execution/organs/agent_orchestrator.py",
         repo_root / "organs/D-Execution/organs/agent_orchestrator_impl.py",
+        repo_root / "organs/D-Execution/organs/execution_scheduler.py",
     ]
     forbidden = (
         "sys.path.insert",
@@ -102,6 +104,10 @@ def test_execution_runtime_entrypoints_initialize_with_canonical_imports(tmp_pat
     digestor_db = tmp_path / "digestor" / "tasks.db"
     digestor_db.parent.mkdir()
     digestor = IntentDigestor(db_path=str(digestor_db))
+    scheduler_db = tmp_path / "scheduler" / "tasks.db"
+    scheduler_db.parent.mkdir()
+    scheduler_root = tmp_path / "scheduler" / "sandboxes"
+    scheduler = ExecutionScheduler(db_path=str(scheduler_db), sandbox_root=str(scheduler_root))
     mapping_metadata = tmp_path / "mapping" / "mapping_engine.py"
     mapping_metadata.parent.mkdir()
     mapping_engine = MappingEngine(metadata_path=str(mapping_metadata))
@@ -122,6 +128,7 @@ def test_execution_runtime_entrypoints_initialize_with_canonical_imports(tmp_pat
     assert transfer_orchestrator.total_tasks == 0
     assert extractor.total_extractions == 0
     assert digestor.db_path == str(digestor_db)
+    assert scheduler.db_path == str(scheduler_db)
     assert mapping_engine.total_mappings == 0
     assert arbitrator.resolve("bos://nucleus/core", ["agent-1"]) == (None, "DELEGATE_TO_PRIME")
     assert coordinator.validate_internal_state() is True

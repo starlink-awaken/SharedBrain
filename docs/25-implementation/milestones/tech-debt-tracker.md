@@ -22,7 +22,7 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 |----|-------------|--------|-----------------|----------------|
 | TD-001 | AGENTS.md 420-line overrun (target ≤60-line nav page) | ✅ RESOLVED | Phase 1 | Phase 6 |
 | TD-002 | `organs/` modules lack type annotations | IN_PROGRESS | Phase 1 | — |
-| TD-003 | Integration test coverage insufficient (baseline ~15) | OPEN | Phase 1 | — |
+| TD-003 | Integration test coverage insufficient (baseline ~15) | ✅ RESOLVED | Phase 1 | p3-tests: 561 passed (+32 new cross-domain tests) |
 | TD-004 | Worker error messages unstructured (hard for agents to parse) | ✅ RESOLVED | Phase 1 | P1 governance (commit 6f68000b5) |
 | TD-005 | `bos_daemon/api.py` /health returns bare 200 | ✅ RESOLVED | Phase 1 | Phase 6 |
 | TD-006 | Missing YAML frontmatter on several organ modules | 🔄 PARTIAL | Phase 1 | p3-frontmatter: new session files fixed, bin/check_frontmatter.py added (130 AUTO_ADDED legacy files remain) |
@@ -54,7 +54,7 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 |----|------|------|--------|--------|------|
 | TD-001 | AGENTS.md 420行超限（目标≤60行导航页）| Lopopolo 反模式发现 | P1 | Agent上下文效率 | ✅ RESOLVED |
 | TD-002 | `organs/` 部分模块缺乏类型注解 | Ruff 静态分析 | P2 | 代码可维护性 | IN_PROGRESS |
-| TD-003 | 集成测试覆盖率不足（当前15个）| 质量uplift分析 | P1 | 系统稳定性 | OPEN |
+| TD-003 | 集成测试覆盖率不足（当前15个）| 质量uplift分析 | P1 | 系统稳定性 | ✅ RESOLVED (561 passed, +32 cross-domain) |
 | TD-004 | Worker 错误消息非结构化（难以被Agent解析）| ADR-015 | P1 | Agent可读性 | ✅ RESOLVED (commit 6f68000b5) |
 | TD-005 | `bos_daemon/api.py` /health 端点返回简单200 | M1 需求 | P0 | 生产可观测性 | ✅ RESOLVED |
 | TD-010 | PluginSandbox `memory_limit_mb` 仅为注解，未实际限制内存 | Phase 2 回顾 | P2 | 安全性 | ✅ RESOLVED (commit 4f3b575dd) |
@@ -179,7 +179,7 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-012 | integration/domains/ 30+失败 | P1 | Phase 10A | ✅ RESOLVED 071cd74b6 |
 | TD-013 | MCP /synapse/hello E2E 缺失 | P1 | Phase 10A | ✅ RESOLVED 071cd74b6 |
 | TD-010 | PluginSandbox 内存限制未实现 | P2 | Phase 10B | ✅ RESOLVED `resource.setrlimit` 实现 (4f3b575dd) |
-| TD-003 | 集成测试不足（~15个）| P1 | Phase 10A-B | 目标 ≥50（10A） / ≥100（10C） |
+| TD-003 | 集成测试不足（~15个）| P1 | Phase 10A-B | ✅ RESOLVED 561 passed (+32) governance/immunity/economy flows |
 | TD-004 | 错误消息非结构化 | P1 | Phase 10B | 强制 `nucleus/interfaces/structured_errors.py` |
 | TD-002 | 类型注解不完整 | P2 | Phase 10B-C | 新增代码 100% 注解；存量逐步修复 |
 

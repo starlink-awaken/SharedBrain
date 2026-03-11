@@ -26,19 +26,12 @@ Tests in this module verify complete workflows rather than isolated units:
   4. Concurrent mixed-priority correctness under parallel submission
 """
 
-import sys
 import threading
 import time
-from pathlib import Path
 
 import pytest
 
-# ── path bootstrap ────────────────────────────────────────────
-_ORGAN_PATH = Path(__file__).parent.parent.parent.parent.parent / "organs/D-Execution/organs"
-if str(_ORGAN_PATH) not in sys.path:
-    sys.path.insert(0, str(_ORGAN_PATH))
-
-from execution_scheduler import ExecutionScheduler, TaskPriority
+from organs.D_Execution.organs.execution_scheduler import ExecutionScheduler, TaskPriority
 
 # ── fixture ───────────────────────────────────────────────────
 

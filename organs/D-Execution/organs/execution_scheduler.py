@@ -21,6 +21,7 @@ import time
 import uuid
 from typing import Any
 
+from nucleus.Z_Microkernel.organs import BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # ⚙️ 执行调度器 (Execution Scheduler)
@@ -122,16 +123,6 @@ class TaskStatus(enum.StrEnum):
     CANCELLED = "CANCELLED"
     TIMEOUT   = "TIMEOUT"    # Running task exceeded its deadline
     RETRYING  = "RETRYING"   # Failed task is being prepared for re-queue
-
-
-# 必须继承基础物理沙盒膜
-try:
-    from base_membrane import BaseMembrane
-except ImportError:
-    import sys
-
-    sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
-    from base_membrane import BaseMembrane
 
 
 class QueueFullError(Exception):

@@ -28,18 +28,11 @@ Coverage targets introduced in Wave 1/2:
   - get_statistics() returns queue_size_by_priority per priority name
 """
 
-import sys
 import time
-from pathlib import Path
 
 import pytest
 
-# ── path bootstrap ────────────────────────────────────────────
-_ORGAN_PATH = Path(__file__).parent.parent.parent.parent.parent / "organs/D-Execution/organs"
-if str(_ORGAN_PATH) not in sys.path:
-    sys.path.insert(0, str(_ORGAN_PATH))
-
-from execution_scheduler import (
+from organs.D_Execution.organs.execution_scheduler import (
     ExecutionScheduler,
     PrioritizedTask,
     TaskPriority,
