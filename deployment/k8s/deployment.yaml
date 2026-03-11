@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sharedbrain-bos
+  namespace: sharedbrain
+  labels:
+    app: sharedbrain-bos
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sharedbrain-bos
+  template:
+    metadata:
+      labels:
+        app: sharedbrain-bos
+    spec:
+      containers:
+      - name: bos
+        image: sharedbrain/bos:latest
+        ports:
+        - name: rpc
+          containerPort: 7420
+          protocol: TCP
+        - name: health
+          containerPort: 8080
+          protocol: TCP
+        - name: mcp-sse
+          containerPort: 7421
+          protocol: TCP
+        envFrom:
+        - configMapRef:
+            name: bos-config
+        # Secrets (BOS_API_KEY, etc.) injected via a Secret ref — see README.md
+        # envFrom:
+        # - secretRef:
+        #     name: bos-secrets
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          failureThreshold: 3
+          timeoutSeconds: 5
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 7420
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          failureThreshold: 3
+          timeoutSeconds: 3
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "2Gi"
+            cpu: "2000m"
