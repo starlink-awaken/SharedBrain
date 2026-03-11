@@ -29,7 +29,7 @@ import sys
 import tempfile
 import time
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
@@ -53,7 +53,7 @@ def _import_harvest_scheduler():
         )
         return MemoryHarvestScheduler, HarvestResult, HarvestStatus
     except ImportError as exc:
-        raise unittest.SkipTest(f"harvest_scheduler unavailable: {exc}")
+        raise unittest.SkipTest(f"harvest_scheduler unavailable: {exc}") from exc
 
 
 # ===========================================================================
@@ -233,7 +233,7 @@ class TestRoleCacheBasic(unittest.TestCase):
         self.RoleProfile = RoleProfile
 
         def _make_profile(rid: str) -> RoleProfile:
-            from datetime import datetime, timezone
+            from datetime import datetime
             return RoleProfile(
                 role_id=rid,
                 name=f"Role {rid}",
@@ -255,12 +255,12 @@ class TestRoleCacheBasic(unittest.TestCase):
                 state=RoleState(
                     current_task=None,
                     active_worker=None,
-                    last_active=datetime.now(tz=timezone.utc),
+                    last_active=datetime.now(tz=UTC),
                     session_count=0,
                     status="active",
                 ),
-                created_at=datetime.now(tz=timezone.utc),
-                updated_at=datetime.now(tz=timezone.utc),
+                created_at=datetime.now(tz=UTC),
+                updated_at=datetime.now(tz=UTC),
             )
 
         self._make_profile = _make_profile
@@ -362,7 +362,7 @@ class TestSessionStorageCRUD(unittest.TestCase):
         self.RoleWorkerSession = RoleWorkerSession
 
     def _make_session(self, sid: str = "s1") -> RoleWorkerSession:
-        now = datetime.now(tz=timezone.utc)
+        now = datetime.now(tz=UTC)
         return self.RoleWorkerSession(
             session_id=sid,
             role_id="role_x",
@@ -511,7 +511,7 @@ class TestHarvestDataClasses(unittest.TestCase):
         self.assertIsNone(s.last_harvest_at)
 
     def test_harvest_status_with_values(self):
-        now = datetime.now(tz=timezone.utc)
+        now = datetime.now(tz=UTC)
         s = self.HarvestStatus(
             running=True,
             total_harvests=7,

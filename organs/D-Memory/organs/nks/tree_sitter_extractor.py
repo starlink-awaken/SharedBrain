@@ -289,10 +289,11 @@ class TreeSitterExtractor:
                 mod_name = self.SUPPORTED_LANGUAGES[lang]["module"]
                 try:
                     import importlib
+
                     import tree_sitter
-                    
+
                     mod = importlib.import_module(mod_name)
-                    
+
                     # Handle different versions and special cases (like typescript)
                     if lang == "typescript":
                         if hasattr(mod, "language_typescript"):
@@ -303,7 +304,7 @@ class TreeSitterExtractor:
                             raise AttributeError(f"Module {mod_name} has no language entry point")
                     else:
                         lang_func = getattr(mod, "language", None) or getattr(mod, f"language_{lang}", None)
-                    
+
                     if lang_func is None:
                          _log.debug(f"Could not find language function in {mod_name}")
                          continue
@@ -315,7 +316,7 @@ class TreeSitterExtractor:
                     except (TypeError, ValueError):
                         # Some versions might already expose the language object or require different instantiation
                         lang_obj = lang_func() if callable(lang_func) else lang_func
-                    
+
                     parser = tree_sitter.Parser(lang_obj)
                     self._parsers[lang] = parser
                 except (ImportError, AttributeError, Exception) as e:
@@ -377,7 +378,7 @@ class TreeSitterExtractor:
                 tree = parser.parse(bytes(source_code, "utf8"))
                 lang_config = self.SUPPORTED_LANGUAGES.get(language, {})
                 entity_types = lang_config.get("entity_types", {})
-                
+
                 # Internal map to find entity ID by name within this file
                 name_to_id = {}
 
@@ -390,7 +391,7 @@ class TreeSitterExtractor:
                             if child.type in ("identifier", "type_identifier", "name"):
                                 name_node = child
                                 break
-                        
+
                         if name_node:
                             name = source_code[name_node.start_byte:name_node.end_byte]
                             eid = uuid.uuid4().hex[:12]
@@ -403,7 +404,7 @@ class TreeSitterExtractor:
                                 )
                             )
                             name_to_id[name] = eid
-                            
+
                             # Simple Relation Extraction (Python example)
                             if language == "python" and kind == "class":
                                 # Look for inheritance
