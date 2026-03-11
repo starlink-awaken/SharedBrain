@@ -21,18 +21,13 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # 功能 ⊢ {Test_Aggregation, Test_Markdown, Test_Extraction, Test_Panel}
 # =============================================================================
 
-import sys
 import time
 from dataclasses import dataclass
 
 import pytest
 
-# ── Path injection ────────────────────────────────────────────────────────────
-sys.path.insert(0, ".")
-sys.path.insert(0, "organs/D-Execution/organs")
-
 # ── Subject Under Test ────────────────────────────────────────────────────────
-from result_aggregator import AggregatedReport, ResultAggregator  # noqa: E402
+from organs.D_Execution.organs.result_aggregator import AggregatedReport, ResultAggregator
 
 # ─── Minimal TaskResult stub (mirrors nucleus.interfaces.swarm.TaskResult) ────
 

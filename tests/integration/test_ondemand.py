@@ -17,23 +17,17 @@ Layer: L3
 # =============================================================================
 
 import os
-import sys
 import time
 
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
-sys.path.insert(0, os.path.join(project_root, "organs", "D-Execution", "organs"))
-# sys.path.insert(0, os.path.join(project_root, "nucleus"))
-sys.path.insert(0, os.path.join(project_root, "nucleus", "Z-Microkernel", "organs"))
-sys.path.insert(0, project_root)
 
 os.environ["BOS_ROOT"] = project_root
 
 
 def test_ondemand_spawning():
     """Integration test: on-demand worker spawning via ArterialOrchestrator."""
-    from agent_orchestrator import ArterialOrchestrator  # noqa: E402
-
-    from nucleus.Z_Microkernel.organs.bos_agent_router_bridge import agent_receive  # noqa: E402
+    from nucleus.Z_Microkernel.organs.bos_agent_router_bridge import agent_receive
+    from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
 
     orch = ArterialOrchestrator()
     orch._registry.initialize()

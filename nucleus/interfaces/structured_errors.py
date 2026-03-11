@@ -1,14 +1,9 @@
+# ---
+# domain: nucleus
+# layer: interface
+# status: active
+# ---
 """Structured error types for B-OS workers — agent-readable (ADR-015).
-
----
-Type: Interface
-Status: ACTIVE
-Layer: Z-Microkernel
-Version: 1.0.0
-Summary: Structured, machine-parseable error objects for B-OS workers
-Owner: '@Kiro'
-Authority: nucleus/Z-Microkernel/AGENTS.md
----
 
 All workers should raise (or wrap) errors using BOSError so that
 consuming agents can inspect ``.to_dict()`` / ``.to_json()`` without

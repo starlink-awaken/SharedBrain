@@ -18,20 +18,13 @@ Layer: L3
 
 import os
 import sqlite3
-import sys
 import tempfile
 import time
 import unittest
 import uuid
-from pathlib import Path
 from unittest.mock import patch
 
-# --- 🚀 B-OS 环境神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
-
-from agent_orchestrator import ArterialOrchestrator
+from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
 
 
 class TestParallelOrchestration(unittest.TestCase):
@@ -45,8 +38,8 @@ class TestParallelOrchestration(unittest.TestCase):
         if os.path.exists(self.test_db):
             os.remove(self.test_db)
 
-    @patch("agent_orchestrator.ArterialOrchestrator._resolve_target")
-    @patch("bos_agent_router_bridge.agent_send_envelope", create=True)
+    @patch("organs.D_Execution.organs.agent_orchestrator.ArterialOrchestrator._resolve_target")
+    @patch("nucleus.Z_Microkernel.organs.bos_agent_router_bridge.agent_send_envelope")
     def test_dispatch_tasks_parallel(self, mock_agent_send, mock_resolve_target):
         """测试任务的并行分发"""
         from threading import Lock

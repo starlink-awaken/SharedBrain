@@ -28,20 +28,16 @@ Unit Tests for ExecutionCoordinator
 测试执行协调器的核心功能
 """
 import os
-import sys
 import unittest
 
 import pytest
 
-# 添加路径
 os.environ.setdefault("BOS_ROOT", "/tmp/sharedbrain-test")
 os.makedirs("/tmp/sharedbrain-test/data/db/organs/execution", exist_ok=True)
-sys.path.insert(0, "organs/D-Execution/organs")
-sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 
-from agent_orchestrator_impl import AgentOrchestrator
-from execution_coordinator import ExecutionCoordinator
-from tool_dispatcher import ToolDispatcher
+from organs.D_Execution.organs.agent_orchestrator_impl import AgentOrchestrator
+from organs.D_Execution.organs.execution_coordinator import ExecutionCoordinator
+from organs.D_Execution.organs.tool_dispatcher import ToolDispatcher
 
 
 class TestExecutionCoordinator(unittest.IsolatedAsyncioTestCase):

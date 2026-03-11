@@ -18,19 +18,13 @@ Layer: L3
 
 import asyncio
 import sqlite3
-import sys
 from pathlib import Path
 
-# Add project root to sys.path
 ROOT = Path(__file__).parent.parent.parent
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "nucleus"))
-sys.path.insert(0, str(ROOT / "nucleus" / "Z-Microkernel" / "organs"))
-sys.path.insert(0, str(ROOT / "organs" / "D-Execution" / "organs"))
 
-from agent_orchestrator import ArterialOrchestrator
-from capability_registry import AgentCard, CapabilityRegistry
-from engine.cli_avatar_worker import CliAvatarWorker
+from nucleus.Z_Microkernel.organs.capability_registry import AgentCard, CapabilityRegistry
+from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
+from organs.D_Execution.organs.engine.cli_avatar_worker import CliAvatarWorker
 
 
 async def run_test():

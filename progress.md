@@ -100,3 +100,26 @@
 - 已将 `tests/unit/organs/D-Execution/test_dynamic_budgeting.py`、`test_knowledge_extractor_semantic.py` 收敛到 canonical package import，消除因双路径加载 `IntentParticle / MetabolicStage` 导致的枚举不相等假失败
 - 已验证 `tests/unit/organs/D-Execution/test_runtime_import_hygiene.py`、`test_dynamic_budgeting.py`、`test_knowledge_extractor_semantic.py` 共 `4 passed in 2.73s`
 - 已验证本轮 D-Execution 目标文件 `ruff check` 全绿
+- 已扩展 `tests/unit/organs/D-Execution/test_runtime_import_hygiene.py`，新增覆盖 `intent_digestor / mapping_engine / arbitrator`
+- 已将 `organs/D-Execution/organs/intent_digestor.py` 收敛到 canonical import，清理 `BaseMembrane / IntentParticle / MetaEvolveEngine / Gateway / MetabolicLock / EnergyDistributor / EnergyLedger` 的旧路径注入与裸导入
+- 已将 `organs/D-Execution/organs/mapping_engine.py` 收敛到 canonical `BaseMembrane` 导入，并修复初始化时未创建 `data/` 目录导致的 SQLite 打开失败风险
+- 已将 `organs/D-Execution/organs/arbitrator.py` 收敛到 canonical `BaseMembrane / IntentParticle / RoleManager` 导入，消除运行时构造仲裁请求时的双类加载问题
+- 已将 `tests/unit/organs/D-Execution/test_intent_particle.py`、`test_vision_particle.py`、`test_digestor_safety.py`、`test_dynamic_digestion.py` 收敛到 canonical package import 与真实 patch target
+- 已将 `tests/unit/organs/D-Execution/test_vision_decomposition.py`、`test_vision_digestor.py` 收敛到 canonical import，并修复旧 patch target 未命中导致错误走 `MetaEvolveEngine` 2 阶段拆解的问题；当前显式验证 Symphony fallback 4 阶段分解
+- 已将 `tests/integration/test_symphony_gamma_full.py`、`test_leviathan_awakening.py`、`test_leviathan_evolution_full.py` 收敛到 canonical import，修复因旧路径 `IntentParticle / MetabolicStage` 混用导致的类型不等与奖励断言失败
+- 已验证：
+  - `tests/unit/organs/D-Execution/test_runtime_import_hygiene.py`、`test_intent_particle.py`、`test_vision_particle.py`、`test_digestor_safety.py`、`test_dynamic_digestion.py` 共 `8 passed in 5.34s`
+  - `tests/unit/organs/D-Execution/test_vision_decomposition.py`、`test_vision_digestor.py` 共 `2 passed in 5.31s`
+  - `tests/integration/test_symphony_gamma_full.py`、`test_leviathan_awakening.py`、`test_leviathan_evolution_full.py` 共 `3 passed in 7.01s`
+- 已重新盘点 D-Execution 存量：
+  - `organs/D-Execution/organs/` 相关导入债命中 `67`
+  - `tests/unit/organs/D-Execution/` 相关旧导入/路径注入命中 `33`
+  - `tests/integration/` 相关旧导入/路径注入命中 `22`
+- 已扩展 `tests/unit/organs/D-Execution/test_runtime_import_hygiene.py`，新增覆盖 `execution_coordinator`
+- 已将 `organs/D-Execution/organs/execution_coordinator.py` 收敛到 `nucleus.Z_Spore.init.base_membrane.BaseMembrane` 与 `organs.D_Economy.organs.energy_ledger.Ledger` canonical import，移除顶层 `sys.path` 注入，并修复 `ResourceLockRegistry` 实际归属为 `D-Immunity`
+- 已同步 `tests/unit/organs/D-Execution/test_execution_coordinator.py`、`test_execution_coordinator_compat.py`、`test_async_bridges.py` 到 canonical import，并将 `asyncio.iscoroutinefunction` 弃用检查替换为 `inspect.iscoroutinefunction`
+- 已通过系统性排查定位 `ExecutionCoordinator` 回归根因：该模块需要 `_constraint_check`，因此必须使用 `Z_Spore` 版 `BaseMembrane`；切到 `Z_Microkernel` 兼容导出会导致 `AttributeError`
+- 已修复 `tests/unit/organs/D-Execution/test_dispatch_bridge.py` 在收集阶段向 `sys.modules` 注入 stub 后不恢复的问题，避免污染后续集成测试的模块加载
+- 已验证：
+  - `tests/unit/organs/D-Execution/test_runtime_import_hygiene.py`、`test_execution_coordinator.py`、`test_execution_coordinator_compat.py`、`test_async_bridges.py` 共 `32 passed in 26.58s`
+  - `tests/unit/organs/D-Execution/test_dispatch_bridge.py`、`test_parallel_orchestration.py`、`tests/integration/test_symphony_gamma_full.py` 组合运行 `29 passed in 4.82s`

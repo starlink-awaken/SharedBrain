@@ -19,44 +19,18 @@ Layer: L3
 # =============================================================================
 
 import os
-import sys
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock
 
-# --- 🚀 B-OS 环境神经接驳 ---
 BOS_ROOT = Path(__file__).parent.parent.parent.resolve()
 os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
 
-_DEP_PATHS = [
-    BOS_ROOT / "nucleus/Z-Microkernel/organs",
-    BOS_ROOT / "nucleus/Z-Spore/engine",
-    BOS_ROOT / "organs/D-Execution/organs",
-    BOS_ROOT / "organs/D-Execution/organs/engine",
-    BOS_ROOT / "organs/D-Economy/organs",
-    BOS_ROOT / "organs/D-Genesis/organs",
-    BOS_ROOT / "organs/D-Immunity/organs",
-]
-for _p in _DEP_PATHS:
-    _s = str(_p)
-    if _s not in sys.path:
-        sys.path.append(_s)
-
-# Guarantee the particle-based role matcher is loaded from organs/D-Execution/organs/,
-# not from the worker capability matcher which has a different match() signature.
-import importlib.util as _ilu
-
-_cm_path = BOS_ROOT / "organs/D-Execution/organs/role_matcher.py"
-_cm_spec = _ilu.spec_from_file_location("role_matcher", _cm_path)
-_cm_mod = _ilu.module_from_spec(_cm_spec)
-sys.modules["role_matcher"] = _cm_mod
-_cm_spec.loader.exec_module(_cm_mod)  # type: ignore[union-attr]
-
-from intent_digestor import Digestor
-from intent_particle import MetabolicStage
-from metabolic_monitor import MetabolicMonitor
-from phagocyte_core import PhagocyteCore
-from role_matcher import CapabilityMatcher
+from organs.D_Execution.organs.engine.phagocyte_core import PhagocyteCore
+from organs.D_Execution.organs.intent_digestor import Digestor
+from organs.D_Execution.organs.intent_particle import MetabolicStage
+from organs.D_Execution.organs.metabolic_monitor import MetabolicMonitor
+from organs.D_Execution.organs.role_matcher import CapabilityMatcher
 
 
 class TestLeviathanAwakening(unittest.TestCase):

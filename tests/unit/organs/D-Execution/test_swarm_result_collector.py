@@ -23,30 +23,16 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # =============================================================================
 
 import json
-import sys
 import time
 from unittest.mock import MagicMock
 
 import pytest
 
 # ---------------------------------------------------------------------------
-# sys.path bootstrap
-# ---------------------------------------------------------------------------
-sys.path.insert(0, ".")
-sys.path.insert(0, "organs/D-Execution/organs")
-sys.path.insert(0, "organs/D-Execution/organs/engine")
-
-# ---------------------------------------------------------------------------
 # Imports under test
 # ---------------------------------------------------------------------------
 from nucleus.interfaces.swarm import TaskResult
-
-try:
-    from organs.D_Execution.organs.engine.swarm_result_collector import (
-        SwarmResultCollector,
-    )
-except ImportError:
-    from swarm_result_collector import SwarmResultCollector  # type: ignore[no-redef]
+from organs.D_Execution.organs.engine.swarm_result_collector import SwarmResultCollector
 
 # ---------------------------------------------------------------------------
 # Helpers

@@ -9,8 +9,11 @@ Layer: L4
 
 from pathlib import Path
 
+from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
+from organs.D_Execution.organs.agent_orchestrator_impl import AgentOrchestrator
 from organs.D_Execution.organs.arbitrator import ConflictArbitrator
 from organs.D_Execution.organs.base_synapse import SynapseDriver
+from organs.D_Execution.organs.execution_coordinator import ExecutionCoordinator
 from organs.D_Execution.organs.github_api_client import GitHubAPIClient
 from organs.D_Execution.organs.intent_digestor import IntentDigestor
 from organs.D_Execution.organs.knowledge_extractor import KnowledgeExtractor
@@ -42,6 +45,9 @@ def test_execution_runtime_entrypoints_do_not_use_legacy_path_hacks() -> None:
         repo_root / "organs/D-Execution/organs/intent_digestor.py",
         repo_root / "organs/D-Execution/organs/mapping_engine.py",
         repo_root / "organs/D-Execution/organs/arbitrator.py",
+        repo_root / "organs/D-Execution/organs/execution_coordinator.py",
+        repo_root / "organs/D-Execution/organs/agent_orchestrator.py",
+        repo_root / "organs/D-Execution/organs/agent_orchestrator_impl.py",
     ]
     forbidden = (
         "sys.path.insert",
@@ -67,6 +73,17 @@ def test_execution_runtime_entrypoints_initialize_with_canonical_imports(tmp_pat
         def validate_internal_state(self) -> bool:
             return True
 
+    class DummyOrchestrator:
+        db_path = ""
+        _swarm_manager = None
+
+        def get_status(self) -> dict:
+            return {"agents": []}
+
+    class DummyDispatcher:
+        def list_tools(self) -> list:
+            return []
+
     db_path = tmp_path / "execution.db"
 
     controller = ExecutionController()
@@ -78,7 +95,7 @@ def test_execution_runtime_entrypoints_initialize_with_canonical_imports(tmp_pat
     monitor = MetabolicMonitor(energy_ledger=object())
     transfer_metadata = tmp_path / "transfer" / "transfer_orchestrator.py"
     transfer_metadata.parent.mkdir()
-    orchestrator = TransferOrchestrator(metadata_path=str(transfer_metadata))
+    transfer_orchestrator = TransferOrchestrator(metadata_path=str(transfer_metadata))
     extractor_metadata = tmp_path / "extractor" / "knowledge_extractor.py"
     extractor_metadata.parent.mkdir()
     extractor = KnowledgeExtractor(metadata_path=str(extractor_metadata))
@@ -89,6 +106,9 @@ def test_execution_runtime_entrypoints_initialize_with_canonical_imports(tmp_pat
     mapping_metadata.parent.mkdir()
     mapping_engine = MappingEngine(metadata_path=str(mapping_metadata))
     arbitrator = ConflictArbitrator(role_manager=None)
+    coordinator = ExecutionCoordinator(DummyOrchestrator(), DummyDispatcher())
+    arterial_orchestrator = ArterialOrchestrator()
+    implementation_orchestrator = AgentOrchestrator()
     synapse = DummySynapse(tool_id="dummy")
 
     assert controller.validate_internal_state() is True
@@ -99,11 +119,14 @@ def test_execution_runtime_entrypoints_initialize_with_canonical_imports(tmp_pat
     assert github_client.base_url == "https://api.github.com"
     assert matcher.validate_internal_state() is False
     assert monitor.validate_internal_state() is True
-    assert orchestrator.total_tasks == 0
+    assert transfer_orchestrator.total_tasks == 0
     assert extractor.total_extractions == 0
     assert digestor.db_path == str(digestor_db)
     assert mapping_engine.total_mappings == 0
     assert arbitrator.resolve("bos://nucleus/core", ["agent-1"]) == (None, "DELEGATE_TO_PRIME")
+    assert coordinator.validate_internal_state() is True
+    assert arterial_orchestrator.validate_internal_state() is True
+    assert implementation_orchestrator.validate_internal_state() is True
     assert synapse.tool_id == "dummy"
 
     archetype_dir = tmp_path / "synapses"

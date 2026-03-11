@@ -23,7 +23,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # 功能 ⊢ {SoulContextPropagation, SwarmDispatch, ResultCollection, FullPipeline}
 # =============================================================================
 
-import sys
 import threading
 import time
 import uuid
@@ -31,13 +30,6 @@ from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
-
-# ---------------------------------------------------------------------------
-# sys.path bootstrap — mirrors pattern used in existing D-Execution tests
-# ---------------------------------------------------------------------------
-sys.path.insert(0, ".")
-sys.path.insert(0, "organs/D-Execution/organs")
-sys.path.insert(0, "organs/D-Execution/organs/engine")
 
 # ---------------------------------------------------------------------------
 # Core interface imports
@@ -54,6 +46,18 @@ from nucleus.interfaces.swarm import (
 )
 
 # ---------------------------------------------------------------------------
+# Dispatch layer import
+# ---------------------------------------------------------------------------
+from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
+
+# ---------------------------------------------------------------------------
+# Component imports — swarm layer
+# ---------------------------------------------------------------------------
+from organs.D_Execution.organs.engine.hatcher import Hatcher
+from organs.D_Execution.organs.engine.result_bus import ResultBus
+from organs.D_Execution.organs.swarm_lifecycle_manager import SwarmLifecycleManager
+
+# ---------------------------------------------------------------------------
 # Component imports — possession layer
 # ---------------------------------------------------------------------------
 from organs.D_Gateway.organs.possession_manager import (
@@ -61,36 +65,6 @@ from organs.D_Gateway.organs.possession_manager import (
     PossessionManager,
     register_soul_context_callback,
 )
-
-# ---------------------------------------------------------------------------
-# Component imports — swarm layer
-# ---------------------------------------------------------------------------
-try:
-    from organs.D_Execution.organs.swarm_lifecycle_manager import SwarmLifecycleManager
-except ImportError:
-    from swarm_lifecycle_manager import (  # type: ignore[no-redef]
-        SwarmLifecycleManager,
-    )
-
-try:
-    from organs.D_Execution.organs.engine.hatcher import Hatcher
-except ImportError:
-    from hatcher import Hatcher  # type: ignore[no-redef]
-
-try:
-    from organs.D_Execution.organs.engine.result_bus import ResultBus
-except ImportError:
-    from result_bus import ResultBus  # type: ignore[no-redef]
-
-# ---------------------------------------------------------------------------
-# Dispatch layer import
-# ---------------------------------------------------------------------------
-try:
-    from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
-    _HAS_ORCHESTRATOR = True
-except Exception:
-    _HAS_ORCHESTRATOR = False
-
 
 # ===========================================================================
 # Shared helpers / factories
@@ -555,7 +529,6 @@ class TestSwarmDispatchFromPossession:
     # ------------------------------------------------------------------
     # Test 10
     # ------------------------------------------------------------------
-    @pytest.mark.skipif(not _HAS_ORCHESTRATOR, reason="ArterialOrchestrator not importable")
     def test_wait_for_swarm_with_result_bus(self) -> None:
         """
         ArterialOrchestrator.wait_for_swarm() drains ResultBus on each poll

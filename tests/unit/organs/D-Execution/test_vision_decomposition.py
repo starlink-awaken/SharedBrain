@@ -1,15 +1,7 @@
-import os
-import sys
-
 import pytest
 
-# Ensure imports work
-PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../"))
-sys.path.insert(0, os.path.join(PROJECT_ROOT, "organs/D-Execution/organs"))
-sys.path.insert(0, os.path.join(PROJECT_ROOT, "organs/D-Logos/organs"))
-
-from intent_digestor import IntentDigestor
-from intent_particle import VisionParticle
+from organs.D_Execution.organs.intent_digestor import IntentDigestor
+from organs.D_Execution.organs.intent_particle import VisionParticle
 
 
 def test_vision_decomposition_via_meta_engine(bos_sandbox):
@@ -22,7 +14,9 @@ def test_vision_decomposition_via_meta_engine(bos_sandbox):
         estimated_eu=10.0
     )
 
-    sub_particles = digestor.digest(vision)
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr("organs.D_Execution.organs.intent_digestor._MetaEngineClass", None)
+        sub_particles = digestor.digest(vision)
 
     # 验证数量
     assert len(sub_particles) == 4

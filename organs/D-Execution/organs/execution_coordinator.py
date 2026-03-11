@@ -8,14 +8,15 @@ Layer: L3
 ---
 """
 
+import asyncio
 import logging
 import os
 import sqlite3
-import sys
 import time
 from typing import Any
 
-from base_membrane import BaseMembrane
+from nucleus.Z_Spore.init.base_membrane import BaseMembrane
+from organs.D_Economy.organs.energy_ledger import Ledger
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -41,7 +42,6 @@ Execution Coordinator - 执行协调器 (异步增强版)
 """
 
 _log = logging.getLogger(__name__)
-sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 
 
 class ExecutionCoordinator(BaseMembrane):
@@ -74,7 +74,7 @@ class ExecutionCoordinator(BaseMembrane):
         self.execution_log: list[dict[str, Any]] = []
 
         try:
-            from organs.D_Execution.organs.resource_lock import ResourceLockRegistry
+            from organs.D_Immunity.organs.resource_lock import ResourceLockRegistry
 
             self.lock_registry = ResourceLockRegistry()
         except ImportError:
@@ -166,7 +166,7 @@ class ExecutionCoordinator(BaseMembrane):
 
             log_entry["result"] = result
             log_entry["status"] = result.get("status", "unknown")
-        except (asyncio.TimeoutError, asyncio.CancelledError) as e:
+        except (TimeoutError, asyncio.CancelledError) as e:
             _log.error("%s: %s", type(e).__name__, e)
             result = {"status": "error", "message": str(e)}
             log_entry["result"] = result
@@ -407,9 +407,6 @@ class ExecutionCoordinator(BaseMembrane):
         self, resource: str, action: str, params: dict[str, Any] | None
     ) -> dict[str, Any]:
         try:
-            sys.path.insert(0, "organs/D-Economy/organs")
-            from energy_ledger import Ledger
-
             if resource == "ledger":
                 return Ledger.call(action, params)
             return {"status": "error", "message": f"Unknown economy resource: {resource}"}

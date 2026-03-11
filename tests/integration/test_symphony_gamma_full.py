@@ -18,34 +18,26 @@ Layer: L3
 
 import asyncio
 import os
-import sys
 import unittest
 from datetime import datetime
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-# --- 🚀 B-OS 环境神经接驳 ---
 BOS_ROOT = Path(__file__).parent.parent.parent.resolve()
 os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
 
-_DEP_PATHS = [
-    BOS_ROOT / "nucleus/Z-Microkernel/organs",
-    BOS_ROOT / "nucleus/Z-Spore/engine",
-    BOS_ROOT / "organs/D-Execution/organs",
-    BOS_ROOT / "organs/D-Economy/organs",
-    BOS_ROOT / "organs/D-Memory/organs",
-]
-for _p in _DEP_PATHS:
-    _s = str(_p)
-    if _s not in sys.path:
-        sys.path.append(_s)
-
-from agent_orchestrator import ArterialOrchestrator
-from arbitrator import ConflictArbitrator
-from execution_coordinator import ExecutionCoordinator
-from intent_particle import IntentParticle
-from resource_lock import ResourceLockRegistry
-from role_profile import Permissions, Personality, RoleProfile, RoleState, RoleType
+from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
+from organs.D_Execution.organs.arbitrator import ConflictArbitrator
+from organs.D_Execution.organs.execution_coordinator import ExecutionCoordinator
+from organs.D_Execution.organs.intent_particle import IntentParticle
+from organs.D_Immunity.organs.resource_lock import ResourceLockRegistry
+from organs.D_Memory.organs.role_profile import (
+    Permissions,
+    Personality,
+    RoleProfile,
+    RoleState,
+    RoleType,
+)
 
 
 class TestSymphonyGammaFull(unittest.TestCase):
@@ -155,7 +147,7 @@ class TestSymphonyGammaFull(unittest.TestCase):
         self.orchestrator.decompose_vision(vision_id)
 
         with (
-            patch("bos_agent_router_bridge.agent_send_envelope") as mock_send,
+            patch("nucleus.Z_Microkernel.organs.bos_agent_router_bridge.agent_send_envelope") as mock_send,
             patch.object(self.orchestrator, "_resolve_target", return_value="worker-swarm"),
         ):
             asyncio.run(self.orchestrator.dispatch_tasks(vision_id))

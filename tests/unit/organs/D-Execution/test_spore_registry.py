@@ -21,7 +21,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # 功能 ⊢ {Load, Match, Filter, Discover}
 # =============================================================================
 
-import sys
 import textwrap
 from pathlib import Path
 
@@ -29,22 +28,9 @@ import pytest
 import yaml
 
 # ---------------------------------------------------------------------------
-# sys.path bootstrap
-# ---------------------------------------------------------------------------
-sys.path.insert(0, ".")
-sys.path.insert(0, "organs/D-Execution/organs")
-sys.path.insert(0, "organs/D-Execution/organs/engine")
-
-# ---------------------------------------------------------------------------
 # Imports under test
 # ---------------------------------------------------------------------------
-try:
-    from organs.D_Execution.organs.engine.spore_registry import (
-        SporeNotFoundError,
-        SporeRegistry,
-    )
-except ImportError:
-    from spore_registry import SporeNotFoundError, SporeRegistry  # type: ignore[no-redef]
+from organs.D_Execution.organs.engine.spore_registry import SporeNotFoundError, SporeRegistry
 
 # ---------------------------------------------------------------------------
 # YAML fixtures

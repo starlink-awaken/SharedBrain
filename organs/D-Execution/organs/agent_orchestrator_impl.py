@@ -13,9 +13,10 @@ import uuid
 from typing import Any
 
 import yaml
-from agent_orchestrator import AgentOrchestratorInterface
-from base_membrane import BaseMembrane
-from capability_registry import CapabilityRegistry, TaskRequest
+
+from nucleus.Z_Microkernel.organs import BaseMembrane
+from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry, TaskRequest
+from organs.D_Execution.organs.agent_orchestrator import AgentOrchestratorInterface
 
 # =============================================================================
 # 0. 形式化摘要 ≝

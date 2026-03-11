@@ -24,31 +24,15 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 import os
 import signal
 import subprocess
-import sys
 from unittest.mock import MagicMock, call, patch
 
 import pytest
 
 # ---------------------------------------------------------------------------
-# sys.path bootstrap
-# ---------------------------------------------------------------------------
-sys.path.insert(0, ".")
-sys.path.insert(0, "organs/D-Execution/organs")
-sys.path.insert(0, "organs/D-Execution/organs/engine")
-
-# ---------------------------------------------------------------------------
 # Imports under test
 # ---------------------------------------------------------------------------
 from nucleus.interfaces.swarm import WorkerState
-
-try:
-    from organs.D_Execution.organs.engine.hatcher import (
-        Hatcher,
-        HatchError,
-        HatchTimeoutError,
-    )
-except ImportError:
-    from hatcher import Hatcher, HatchError, HatchTimeoutError  # type: ignore[no-redef]
+from organs.D_Execution.organs.engine.hatcher import Hatcher, HatchError, HatchTimeoutError
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -271,7 +255,7 @@ class TestUnsupportedHandlerType:
         retained under the original name to preserve test-suite stability and
         documents the Phase 3A contract: internal_thread must NOT raise.
         """
-        from result_bus import ResultBus  # noqa: PLC0415
+        from organs.D_Execution.organs.engine.result_bus import ResultBus  # noqa: PLC0415
         ResultBus.reset_instance()
         spore = _spore(handler_type="internal_thread")
         # Should not raise — internal_thread is now a supported handler_type

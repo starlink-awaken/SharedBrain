@@ -20,8 +20,6 @@ import pytest
 
 os.environ.setdefault("BOS_ROOT", "/tmp/sharedbrain-test")
 os.makedirs("/tmp/sharedbrain-test/data/db/organs/execution", exist_ok=True)
-sys.path.insert(0, "organs/D-Execution/organs")
-sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 
 _agent_module = types.ModuleType("organs.D_Execution.organs.agent_orchestrator")
 _tool_module = types.ModuleType("organs.D_Execution.organs.tool_dispatcher")
@@ -68,7 +66,7 @@ _tool_module.Dispatcher = _DispatcherStub()
 sys.modules["organs.D_Execution.organs.agent_orchestrator"] = _agent_module
 sys.modules["organs.D_Execution.organs.tool_dispatcher"] = _tool_module
 
-from execution_coordinator import ExecutionCoordinator
+from organs.D_Execution.organs.execution_coordinator import ExecutionCoordinator
 
 
 @pytest.fixture

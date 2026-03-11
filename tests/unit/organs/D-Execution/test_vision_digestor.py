@@ -18,18 +18,12 @@ Layer: L3
 
 import os
 import sqlite3
-import sys
 import tempfile
 import unittest
 import unittest.mock
-from pathlib import Path
 
-# --- 🚀 B-OS 环境神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
-
-from intent_digestor import IntentDigestor
-from intent_particle import VisionParticle
+from organs.D_Execution.organs.intent_digestor import IntentDigestor
+from organs.D_Execution.organs.intent_particle import VisionParticle
 
 
 class TestVisionDigestor(unittest.TestCase):
@@ -71,7 +65,10 @@ class TestVisionDigestor(unittest.TestCase):
         # context that's not available in isolated unit tests.
         self.digestor.lock = None
         # Disable MetaEvolveEngine so vision decomposition uses the deterministic Symphony fallback.
-        self._meta_engine_patcher = unittest.mock.patch("intent_digestor._MetaEngineClass", None)
+        self._meta_engine_patcher = unittest.mock.patch(
+            "organs.D_Execution.organs.intent_digestor._MetaEngineClass",
+            None,
+        )
         self._meta_engine_patcher.start()
         self.addCleanup(self._meta_engine_patcher.stop)
 

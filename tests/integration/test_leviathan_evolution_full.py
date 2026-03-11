@@ -17,36 +17,20 @@ Layer: L3
 # =============================================================================
 
 import os
-import sys
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-# --- 🚀 B-OS 环境神经接驳 ---
 BOS_ROOT = Path(__file__).parent.parent.parent.resolve()
 os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
 
-_DEP_PATHS = [
-    BOS_ROOT / "nucleus/Z-Microkernel/organs",
-    BOS_ROOT / "nucleus/Z-Spore/engine",
-    BOS_ROOT / "organs/D-Execution/organs",
-    BOS_ROOT / "organs/D-Execution/organs/engine",
-    BOS_ROOT / "organs/D-Economy/organs",
-    BOS_ROOT / "organs/D-Genesis/organs",
-    BOS_ROOT / "organs/D-Immunity/organs",
-]
-for _p in _DEP_PATHS:
-    _s = str(_p)
-    if _s not in sys.path:
-        sys.path.append(_s)
-
-from cognitive_gateway import CognitiveGateway
-from energy_ledger import EnergyLedger
-from intent_digestor import IntentDigestor
-from intent_particle import IntentParticle, MetabolicStage
-from metabolic_lock import MetabolicLock
-from metabolic_monitor import MetabolicMonitor
-from refactoring_engine import RefactoringEngine
+from nucleus.Z_Microkernel.gateways.cognitive_gateway import CognitiveGateway
+from organs.D_Economy.organs.energy_ledger import EnergyLedger
+from organs.D_Execution.organs.intent_digestor import IntentDigestor
+from organs.D_Execution.organs.intent_particle import IntentParticle, MetabolicStage
+from organs.D_Execution.organs.metabolic_monitor import MetabolicMonitor
+from organs.D_Genesis.organs.refactoring_engine import RefactoringEngine
+from organs.D_Immunity.organs.metabolic_lock import MetabolicLock
 
 
 class TestLeviathanEvolutionFull(unittest.TestCase):
@@ -89,7 +73,7 @@ class TestLeviathanEvolutionFull(unittest.TestCase):
         if os.path.exists(test_cog_db):
             os.remove(test_cog_db)
 
-        with patch("cognitive_gateway.Hub", mock_hub):
+        with patch("nucleus.Z_Microkernel.gateways.cognitive_gateway.Hub", mock_hub):
             gateway = CognitiveGateway(db_path=test_cog_db)
             # 注入一个 mock 节点
             with gateway._get_connection() as conn:
@@ -128,7 +112,7 @@ class TestLeviathanEvolutionFull(unittest.TestCase):
 
         # 5. 逻辑手术校验 (Phase 4)
         engine = RefactoringEngine()
-        with patch("cognitive_gateway.Gateway") as mock_gw:
+        with patch("nucleus.Z_Microkernel.gateways.cognitive_gateway.Gateway") as mock_gw:
             mock_gw.call.return_value = {"status": "success", "content": "class Clean: pass"}
             surgery_res = engine.perform_surgery("class Messy: pass", gateway=mock_gw)
             self.assertEqual(surgery_res, "class Clean: pass")

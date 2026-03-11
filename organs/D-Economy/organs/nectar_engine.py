@@ -85,6 +85,17 @@ except (ImportError, OSError, RuntimeError, AttributeError) as e:
     _log.debug("QualityJudge unavailable: %s", e)
     _judge = None
 
+# ── NectarMarket + UtilityScorer (optional — graceful degradation) ────────────
+try:
+    from .nectar_market import NectarMarket as _NectarMarket
+    from .utility_scorer import UtilityScorer as _UtilityScorer
+
+    _market: _NectarMarket | None = _NectarMarket()
+    _scorer: _UtilityScorer | None = _UtilityScorer()
+except ImportError:
+    _market = None  # type: ignore[assignment]
+    _scorer = None  # type: ignore[assignment]
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -162,8 +173,13 @@ class NectarEngine(
             if not 0.0 <= val <= 1.0:
                 raise ValueError(f"{name} must be in [0.0, 1.0], got {val}")
 
-        W1, W2, W3, W4 = 0.30, 0.25, 0.30, 0.15  # weights from SOUL spec
-        SCALE = 100.0  # max Nectar per transaction
+        # Use dynamic weights from NectarMarket if available; fall back to hardcoded spec
+        if _market is not None:
+            W1, W2, W3, W4 = _market.adjust_weights(domain="", utilization=0.5)
+            SCALE = _market.scale
+        else:
+            W1, W2, W3, W4 = 0.30, 0.25, 0.30, 0.15  # weights from SOUL spec
+            SCALE = 100.0  # max Nectar per transaction
 
         base = (
             intent_quality * W1

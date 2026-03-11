@@ -23,65 +23,10 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 
 import sys
 import threading
-import types
 import uuid
 from unittest.mock import MagicMock, patch
 
 import pytest
-
-# ---------------------------------------------------------------------------
-# sys.path bootstrap — mirrors the pattern used by other D-Execution tests
-# ---------------------------------------------------------------------------
-sys.path.insert(0, ".")
-sys.path.insert(0, "organs/D-Execution/organs")
-sys.path.insert(0, "organs/D-Execution/organs/engine")
-
-# ---------------------------------------------------------------------------
-# Pre-load stubs for optional heavy dependencies so the module-level
-# ``Orchestrator = ArterialOrchestrator()`` in agent_orchestrator.py does
-# not fail on missing infrastructure during the test collection phase.
-# ---------------------------------------------------------------------------
-
-def _stub_module(name: str, **attrs) -> types.ModuleType:
-    """Idempotently register a stub module in sys.modules."""
-    if name in sys.modules:
-        return sys.modules[name]  # type: ignore[return-value]
-    m = types.ModuleType(name)
-    for k, v in attrs.items():
-        setattr(m, k, v)
-    sys.modules[name] = m
-    return m
-
-
-# Minimal BaseMembrane — needed by agent_orchestrator.py's top-level import
-# ``from base_membrane import BaseMembrane``.
-if "base_membrane" not in sys.modules:
-    class _MinimalBaseMembrane:  # noqa: D101
-        def __init__(self, metadata_path: str = "unknown") -> None:
-            self.metadata_path = metadata_path
-            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
-
-        def initialize(self) -> None:  # noqa: D102
-            pass
-
-        def shutdown(self) -> None:  # noqa: D102
-            pass
-
-        def call(self, action: str, params: dict | None = None) -> dict:  # noqa: D102
-            handler = getattr(self, f"_handle_{action}", None)
-            if handler is None:
-                raise NotImplementedError(f"No handler for action '{action}'")
-            return handler(params or {})
-
-    _bm_stub = types.ModuleType("base_membrane")
-    _bm_stub.BaseMembrane = _MinimalBaseMembrane  # type: ignore[attr-defined]
-    sys.modules["base_membrane"] = _bm_stub
-
-# Stub optional organs only if they genuinely cannot be imported.
-# IMPORTANT: do NOT stub modules that exist in the codebase (e.g. holo_memory,
-# arena_engine) — doing so at module level bleeds into later test suites and
-# causes AttributeError failures.  agent_orchestrator.py guards all these with
-# try/except or lazy in-method imports, so no stubs are needed here.
 
 # ---------------------------------------------------------------------------
 # Shared SQLite mock — prevents filesystem access during ArterialOrchestrator
@@ -99,16 +44,10 @@ _sqlite_mock.row_factory = None
 # Imports under test  (done inside patched sqlite3.connect)
 # ---------------------------------------------------------------------------
 with patch("sqlite3.connect", return_value=_sqlite_mock):
-    try:
-        from organs.D_Execution.organs.agent_orchestrator import (
-            ArterialOrchestrator,
-            SwarmDispatchError,
-        )
-    except ImportError:
-        from agent_orchestrator import (  # type: ignore[no-redef]
-            ArterialOrchestrator,
-            SwarmDispatchError,
-        )
+    from organs.D_Execution.organs.agent_orchestrator import (
+        ArterialOrchestrator,
+        SwarmDispatchError,
+    )
 
 from nucleus.interfaces.swarm import (
     TaskResult,
@@ -118,17 +57,10 @@ from nucleus.interfaces.swarm import (
 )
 
 # ResultBus
-try:
-    from organs.D_Execution.organs.engine.result_bus import ResultBus
-except ImportError:
-    from result_bus import ResultBus  # type: ignore[no-redef]
+from organs.D_Execution.organs.engine.result_bus import ResultBus
 
 # SwarmResultCollector
-try:
-    from organs.D_Execution.organs.engine.swarm_result_collector import SwarmResultCollector
-except ImportError:
-    from swarm_result_collector import SwarmResultCollector  # type: ignore[no-redef]
-
+from organs.D_Execution.organs.engine.swarm_result_collector import SwarmResultCollector
 
 # ===========================================================================
 # Test helpers
@@ -618,4 +550,3 @@ class TestSwarmResultCollectorPostsToResultBus:
         collector._handle_message(msg)
 
         assert ResultBus.get_instance().drain_results("some-worker") == []
-

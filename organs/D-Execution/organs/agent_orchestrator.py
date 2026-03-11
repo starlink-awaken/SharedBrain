@@ -9,19 +9,20 @@ Layer: L3
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import os
 import sqlite3
-import sys
 import threading
 import time
 import uuid
 from abc import ABC, abstractmethod
 from typing import Any
 
-from base_membrane import BaseMembrane
-
+from nucleus.Z_Microkernel.organs import BaseMembrane, bos_agent_router_bridge
+from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry, TaskRequest
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from organs.D_Economy.organs.energy_ledger import Ledger
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -86,15 +87,28 @@ class AgentOrchestratorInterface(ABC):
         ...
 
 
-# --- 微内核依赖注入 (Surgery 2: Dynamic Capability Routing) ---
-# 通过 sys.path 注入而非拷贝，保持与 Z-Microkernel 的强实时同步
-sys.path.insert(0, "nucleus/Z-Microkernel/organs")
-try:
-    from capability_registry import CapabilityRegistry, TaskRequest
-except ImportError as _cap_err:
-    CapabilityRegistry = None  # type: ignore
-    TaskRequest = None  # type: ignore
-    _log.info("⚠️ [Orchestrator] CapabilityRegistry 不可用，动态路由已降级: {_cap_err}")
+def _build_semantic_orchestrator():
+    from organs.D_Execution.organs.semantic_orchestrator import SemanticOrchestrator
+
+    return SemanticOrchestrator()
+
+
+def _build_arena_engine():
+    from bin.devtools.arena_engine import ArenaEngine
+
+    return ArenaEngine(agent_id="Orchestrator-Master")
+
+
+def _load_evolver():
+    from organs.D_Genesis.organs.autonomous_evolver import Evolver
+
+    return Evolver
+
+
+def _load_holo_memory():
+    from organs.D_Memory.organs.holo_memory import HoloMemory
+
+    return HoloMemory
 
 
 class ArterialOrchestrator(BaseMembrane):
@@ -104,7 +118,7 @@ class ArterialOrchestrator(BaseMembrane):
         super().__init__(metadata_path="organs/D-Execution/organs/agent_orchestrator.py")
         self.hifi_path = os.environ.get("BOS_HIFI_PATH", "support/docs/full_system.hifi.json")
         # 微内核能力注册表 —— 动态路由的唯一真值源 (Surgery 2)
-        self._registry = CapabilityRegistry() if CapabilityRegistry is not None else None
+        self._registry = CapabilityRegistry()
         self._ensure_schema()
 
         # --- Symphony 协调与治理组件 (Phase 3 & 4) ---
@@ -118,31 +132,19 @@ class ArterialOrchestrator(BaseMembrane):
         self._swarm_lock = threading.Lock()  # guards _swarm_manager init
 
         try:
-            from semantic_orchestrator import SemanticOrchestrator
-            self._semantic_orchestrator = SemanticOrchestrator()
+            self._semantic_orchestrator = _build_semantic_orchestrator()
         except (ImportError, ModuleNotFoundError, TypeError, ValueError, AttributeError) as e:
             _log.error("%s: %s", type(e).__name__, e)
-            pass
 
         # 初始化 Arena 引擎 (Phase 4 Task 1)
         try:
-            root = os.environ.get("BOS_ROOT", os.getcwd())
-            arena_path = os.path.join(root, "bin/devtools")
-            if arena_path not in sys.path:
-                sys.path.insert(0, arena_path)
-            from arena_engine import ArenaEngine
-            self._arena = ArenaEngine(agent_id="Orchestrator-Master")
+            self._arena = _build_arena_engine()
         except (ImportError, ModuleNotFoundError, TypeError, ValueError, AttributeError) as e:
             logger.warning(f"⚠️ [Orchestrator] ArenaEngine 初始化失败: {e}")
 
         # 注入 AutonomousEvolver — 用于知识固化 (Phase 4 Task 2)
         try:
-            root = os.environ.get("BOS_ROOT", os.getcwd())
-            genesis_path = os.path.join(root, "organs/D-Genesis/organs")
-            if genesis_path not in sys.path:
-                sys.path.insert(0, genesis_path)
-            from autonomous_evolver import Evolver
-            self._evolver = Evolver
+            self._evolver = _load_evolver()
         except (ImportError, ModuleNotFoundError, TypeError, ValueError, AttributeError) as e:
             logger.warning(f"⚠️ [Orchestrator] AutonomousEvolver 注入失败: {e}")
 
@@ -297,12 +299,6 @@ class ArterialOrchestrator(BaseMembrane):
 
             # --- 联动 D-Economy 调整权重 (Phase 4 Task 3) ---
             try:
-                root = os.environ.get("BOS_ROOT", os.getcwd())
-                economy_path = os.path.join(root, "organs/D-Economy/organs")
-                if economy_path not in sys.path:
-                    sys.path.insert(0, economy_path)
-                from energy_ledger import Ledger
-
                 # 为 Master 和参与的 Worker 增加经济杠杆
                 if self._master_worker:
                     delta = 0.1 if review_report.get("verdict") == "PASSED" else -0.05
@@ -313,13 +309,11 @@ class ArterialOrchestrator(BaseMembrane):
             # 将审议结果存入黑板 (D-Memory)
             uri_report = f"bos://memory/workspace/{vision_id}/final_review"
             try:
-                from holo_memory import HoloMemory
-                memory = HoloMemory()
-                import json
+                memory = _load_holo_memory()()
                 memory.write(key=uri_report, value=json.dumps(review_report), sacred=True)
                 _log.info("📝 [Orchestrator] Final Review report persisted to: {uri_report}")
-            except (json.JSONDecodeError, OSError):
-                _log.info("⚠️ [Orchestrator] Failed to persist review report: {e}")
+            except (TypeError, ValueError, OSError) as exc:
+                _log.info("⚠️ [Orchestrator] Failed to persist review report: %s", exc)
 
         _log.info("🏁 [Orchestrator] Symphony Protocol completed for Vision: {vision_id}")
 
@@ -352,18 +346,11 @@ class ArterialOrchestrator(BaseMembrane):
         _log.info("📝 [Orchestrator] Writing scaffold to Holographic Blackboard: {uri}")
 
         try:
-            _project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-            if _project_root not in sys.path:
-                sys.path.insert(0, _project_root)
-            _memory_path = os.path.join(_project_root, "organs", "D-Memory", "organs")
-            if _memory_path not in sys.path:
-                sys.path.insert(0, _memory_path)
-            from holo_memory import HoloMemory
-            memory = HoloMemory()
+            memory = _load_holo_memory()()
             memory.write(key=uri, value=scaffold_json, sacred=True)
             memory.consolidate(uri)
-        except OSError:
-            _log.info("⚠️ [Orchestrator] Failed to write scaffold to HoloMemory: {e}")
+        except OSError as exc:
+            _log.info("⚠️ [Orchestrator] Failed to write scaffold to HoloMemory: %s", exc)
 
         await asyncio.sleep(0.1)
 
@@ -473,12 +460,10 @@ class ArterialOrchestrator(BaseMembrane):
         if self._registry is None:
             return None
         try:
-            from capability_registry import TaskRequest
-
             req = TaskRequest(task_id=task_id, required_capabilities=[capability], priority=5)
             return self._registry.find_best_agent(req)
-        except sqlite3.Error:
-            _log.info("Error resolving target: {e}")
+        except sqlite3.Error as exc:
+            _log.info("Error resolving target: %s", exc)
             return None
 
     async def _send_single_task(self, tid: str, summary: str, cap: str) -> bool:
@@ -486,7 +471,6 @@ class ArterialOrchestrator(BaseMembrane):
         if target:
             _log.info("📡 [Orchestrator] 发射物理任务: {summary} → {target}")
             loop = asyncio.get_running_loop()
-            import bos_agent_router_bridge
 
             from nucleus.interfaces.synapse import MessageEnvelope
 
@@ -526,8 +510,12 @@ class ArterialOrchestrator(BaseMembrane):
         tasks_to_run = [self._send_single_task(tid, summary, cap) for tid, summary, cap in tasks]
         if tasks_to_run:
             results = await asyncio.gather(*tasks_to_run)
-            sum(1 for r in results if r)
-            _log.info("✅ [Orchestrator] Successfully dispatched {success_count}/{len(tasks)} tasks.")
+            success_count = sum(1 for r in results if r)
+            _log.info(
+                "✅ [Orchestrator] Successfully dispatched %d/%d tasks.",
+                success_count,
+                len(tasks),
+            )
 
     def get_status(self) -> dict[str, Any]:
         """获取编排器状态概览"""

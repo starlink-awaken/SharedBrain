@@ -1,14 +1,9 @@
-"""
----
-domain: D-Immunity
-layer: organ
-status: active
-version: 1.0.0
-owner: '@Engineer'
-authority: AGENTS.md
-summary: 'BehavioralFingerprintEngine: Welford online baseline + Z-score anomaly detection + metabolic freeze'
----
-"""
+# ---
+# domain: D-Immunity
+# layer: organ
+# status: active
+# ---
+"""BehavioralFingerprintEngine — Welford online baseline + Z-score anomaly detection + metabolic freeze."""
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================

@@ -43,10 +43,8 @@ import pytest
 
 def _make_scheduler(tmp_path):
     """Return a fresh ExecutionScheduler backed by a temp DB."""
-    import sys
-    sys.path.insert(0, "organs/D-Execution/organs")
-    sys.path.insert(0, "nucleus/Z-Microkernel/organs")
-    from execution_scheduler import ExecutionScheduler
+    from organs.D_Execution.organs.execution_scheduler import ExecutionScheduler
+
     db = str(tmp_path / "tasks.db")
     sandbox = str(tmp_path / "sandboxes")
     return ExecutionScheduler(db_path=db, sandbox_root=sandbox)
@@ -117,13 +115,12 @@ class TestAsyncBridges:
     # ------------------------------------------------------------------
     def test_coordinator_call_is_coroutine(self):
         """ExecutionCoordinator.call must be an async method (coroutine function)."""
-        import sys
-        sys.path.insert(0, "organs/D-Execution/organs")
-        sys.path.insert(0, "nucleus/Z-Microkernel/organs")
-        from execution_coordinator import ExecutionCoordinator
+        import inspect
+
+        from organs.D_Execution.organs.execution_coordinator import ExecutionCoordinator
 
         coord = ExecutionCoordinator.__new__(ExecutionCoordinator)
-        assert asyncio.iscoroutinefunction(coord.call), (
+        assert inspect.iscoroutinefunction(coord.call), (
             "ExecutionCoordinator.call must be declared with 'async def'"
         )
 
@@ -183,10 +180,7 @@ class TestAsyncBridges:
     # ------------------------------------------------------------------
     def test_threat_level_pauses_coordinator(self):
         """check_threat_level(3+) must set pause_new_tasks=True."""
-        import sys
-        sys.path.insert(0, "organs/D-Execution/organs")
-        sys.path.insert(0, "nucleus/Z-Microkernel/organs")
-        from execution_coordinator import ExecutionCoordinator
+        from organs.D_Execution.organs.execution_coordinator import ExecutionCoordinator
 
         coord = ExecutionCoordinator.__new__(ExecutionCoordinator)
         # Wire minimal state so check_threat_level doesn't depend on full init
