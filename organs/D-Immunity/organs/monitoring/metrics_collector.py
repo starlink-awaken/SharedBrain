@@ -154,7 +154,7 @@ class MetricsCollector:
         cursor = conn.cursor()
 
         query = "SELECT timestamp, name, value, labels FROM metrics WHERE name = ?"
-        params = [name]
+        params: list[str | float] = [name]
 
         if start_time:
             query += " AND timestamp >= ?"

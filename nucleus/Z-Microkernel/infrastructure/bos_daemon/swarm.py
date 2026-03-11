@@ -34,15 +34,78 @@ import logging
 import sys
 import threading
 import time
+import multiprocessing
 from pathlib import Path
+from typing import Callable, Any
 
 logger = logging.getLogger("bos_daemon.swarm")
+
+# ---------------------------------------------------------------------------
+# WorkerProcessPool — Epoch Delta: Process-level Isolation
+# ---------------------------------------------------------------------------
+
+class WorkerProcessPool:
+    """Manages a pool of worker processes with health monitoring."""
+    
+    def __init__(self, size: int = 4):
+        self.size = size
+        self.processes: dict[int, multiprocessing.Process] = {}
+        self._target: Callable | None = None
+        self._args: tuple = ()
+        self._running = False
+
+    def start(self, target: Callable, args: tuple = ()) -> None:
+        """Start the process pool."""
+        self._target = target
+        self._args = args
+        self._running = True
+        
+        for i in range(self.size):
+            self._spawn_worker(i)
+            
+    def _spawn_worker(self, index: int) -> None:
+        """Spawn a single worker process."""
+        worker_id = f"worker_p_{index}"
+        # Inject worker_id as the first arg
+        p_args = (worker_id,) + self._args[1:] if self._args else (worker_id,)
+        
+        p = multiprocessing.Process(
+            target=self._target,
+            args=p_args,
+            name=f"BOS-Worker-{index}",
+            daemon=True
+        )
+        p.start()
+        self.processes[index] = p
+        logger.info("[Pool] Spawned process %d (PID: %d)", index, p.pid)
+
+    def monitor(self) -> None:
+        """Monitor processes and restart failed ones."""
+        while self._running:
+            for i, p in list(self.processes.items()):
+                if not p.is_alive():
+                    logger.warning("[Pool] Process %d died. Restarting...", i)
+                    self._spawn_worker(i)
+            time.sleep(5)
+
+    def stop(self) -> None:
+        """Stop all processes in the pool."""
+        self._running = False
+        for i, p in self.processes.items():
+            if p.is_alive():
+                logger.info("[Pool] Terminating process %d (PID: %d)", i, p.pid)
+                p.terminate()
+                p.join(timeout=1)
+                if p.is_alive():
+                    p.kill()
+        self.processes.clear()
 
 # ---------------------------------------------------------------------------
 # Daemon-level singletons — populated by start_swarm_standby_workers()
 # ---------------------------------------------------------------------------
 _swarm_manager = None
 _cli_workers: list = []
+_process_pool: WorkerProcessPool | None = None
 
 
 def get_lifecycle_manager():
@@ -120,23 +183,25 @@ def start_swarm_standby_workers() -> None:
                 time.sleep(3)
 
     # ------------------------------------------------------------------
-    # 1. API-driven passive workers
+    # 1. API-driven workers (Now Process-based in Epoch Delta)
     # ------------------------------------------------------------------
-    api_workforce = [
-        {
-            "id": "builtin_architect",
-            "persona": "B-OS Architect",
-            "caps": ["infra.scan", "architecture.design"],
-        },
-    ]
-    for w in api_workforce:
-        t = threading.Thread(
-            target=_run_passive_worker,
-            args=(w["id"], w["persona"], w["caps"]),
-            daemon=True,
-            name=f"SwarmThread-{w['id']}",
-        )
-        t.start()
+    global _process_pool  # noqa: PLW0603
+    
+    _process_pool = WorkerProcessPool(size=2)
+    _process_pool.start(
+        target=_run_passive_worker, 
+        args=("dynamic_worker", "B-OS General Worker", ["infra.any", "core.exec"])
+    )
+    
+    # Start the pool monitor in a background thread
+    monitor_thread = threading.Thread(
+        target=_process_pool.monitor,
+        daemon=True,
+        name="WorkerPoolMonitor"
+    )
+    monitor_thread.start()
+    
+    logger.info("⚡ [Epoch Delta] API workers upgraded to Multi-Process Pool (Size: 2).")
 
     # ------------------------------------------------------------------
     # 2. SwarmLifecycleManager singleton

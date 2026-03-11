@@ -6,10 +6,21 @@ Layer: L3
 ---
 """
 
+# mypy: disable-error-code=no-redef
+
 import logging
 import re
+from typing import Any
 
-from base_membrane import BaseMembrane
+try:
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane
+except ImportError:
+    class _BaseMembrane:
+        def __init__(self, metadata_path: str = "unknown", **kwargs: Any) -> None:
+            pass
+
+        def validate_internal_state(self) -> bool:
+            return True
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -36,11 +47,11 @@ Constraint: "[!!] TELEMETRY_SSOT"
 
 _log = logging.getLogger(__name__)
 
-class ResourceTelemetry(BaseMembrane):
-    def __init__(self):
+class ResourceTelemetry(_BaseMembrane):
+    def __init__(self) -> None:
         super().__init__(metadata_path="D-Immunity/sensors/resource_telemetry.py")
 
-    def parse_codex_status(self, raw_output: str) -> dict:
+    def parse_codex_status(self, raw_output: str) -> dict[str, float]:
         """
         解析 codex --status 的输出。
         示例: "Session: 85% left [========  ]"
@@ -50,7 +61,7 @@ class ResourceTelemetry(BaseMembrane):
             return {"quota_remaining": int(match.group(1)) / 100.0}
         return {"quota_remaining": 1.0}
 
-    def poll_all_nodes(self):
+    def poll_all_nodes(self) -> None:
         """[核心] 周期性探测所有已并网节点的生命体征"""
         _log.info("🩸 [Telemetry] 正在同步算力水位...")
         # 此处模拟调用具体的 CLI 并回写 Gateway

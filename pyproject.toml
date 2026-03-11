@@ -4,18 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [tool.black]
 line-length = 100
-target-version = ["py310", "py311", "py312"]
-
-[tool.setuptools.packages.find]
-# RFC-014: Only discover lib/ (proper Python package with __init__.py).
-# Directories like 08-infrastructure use hyphens which Python cannot use as package names;
-# they are accessed via sys.path entries during the migration window.
-where = ["."]
-include = ["lib*"]
-namespaces = false
-
-[tool.setuptools.package-data]
-lib = ["py.typed"]
+target-version = ["py313"]
 
 [project]
 name = "sharedbrain"
@@ -56,15 +45,12 @@ dependencies = [
     "tree-sitter-python>=0.21.0"
 ]
 
-[project.scripts]
-bos-mcp = "nucleus.Z-Microkernel.organs.mcp_server.server:run"
-
 [project.optional-dependencies]
 dev = ["pytest>=7.0", "pytest-asyncio>=0.23", "pytest-rerunfailures>=12.0", "ruff>=0.1.0", "mypy>=1.0"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py313"
 # Exclude governance metadata files with YAML frontmatter (not pure Python)
 exclude = [
     "organs/*/organs/main_controller.py",
@@ -90,15 +76,15 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["scripts"]
+known-first-party = ["bin", "config", "nucleus", "organs"]
 
 [tool.isort]
 profile = "black"
 line_length = 100
-known_first_party = ["sharedbrain"]
+known_first_party = ["bin", "config", "nucleus", "organs"]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.13"
 strict = false
 warn_return_any = true
 warn_unused_configs = true
@@ -106,7 +92,7 @@ disallow_untyped_defs = false
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = "lib.*"
+module = ["nucleus.*", "organs.*", "bin.*", "config.*"]
 strict = true
 disallow_untyped_defs = true
 

@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "always_keep_skills": [
+    ".system"
+  ],
+  "profiles": {
+    "minimal": {
+      "description": "最小上下文，只保留核心能力，适合轻量问答/排障",
+      "skills": [
+        "create-plan",
+        "openai-docs"
+      ],
+      "mcp_servers": []
+    },
+    "coding-core": {
+      "description": "通用编码与调试：后端/API/测试/DevOps",
+      "skills": [
+        "01-devops-basics",
+        "06-backend-dev",
+        "09-test-automation",
+        "15-api-development",
+        "16-api-integration",
+        "create-plan",
+        "gh-fix-ci",
+        "gh-address-comments",
+        "playwright",
+        "openai-docs"
+      ],
+      "mcp_servers": [
+        "serena"
+      ]
+    },
+    "frontend-ui": {
+      "description": "前端+设计实现：Figma、可访问性、浏览器自动化",
+      "skills": [
+        "05-frontend-dev",
+        "figma",
+        "figma-implement-design",
+        "playwright",
+        "imagegen",
+        "screenshot"
+      ],
+      "mcp_servers": [
+        "figma",
+        "serena"
+      ]
+    },
+    "product-pm": {
+      "description": "产品/项目协作：Notion + Linear",
+      "skills": [
+        "create-plan",
+        "linear",
+        "notion-knowledge-capture",
+        "notion-meeting-intelligence",
+        "notion-research-documentation",
+        "notion-spec-to-implementation",
+        "doc",
+        "spreadsheet"
+      ],
+      "mcp_servers": [
+        "notion",
+        "linear"
+      ]
+    },
+    "research": {
+      "description": "资料调研与文档处理：网页检索/阅读 + 文档工具",
+      "skills": [
+        "openai-docs",
+        "doc",
+        "pdf",
+        "spreadsheet",
+        "jupyter-notebook",
+        "transcribe",
+        "speech",
+        "screenshot"
+      ],
+      "mcp_servers": [
+        "web-search-prime",
+        "web-reader",
+        "zread"
+      ]
+    },
+    "deploy-ops": {
+      "description": "发布与运维：多平台部署 + CI + 线上问题",
+      "skills": [
+        "01-devops-basics",
+        "gh-fix-ci",
+        "gh-address-comments",
+        "vercel-deploy",
+        "netlify-deploy",
+        "cloudflare-deploy",
+        "render-deploy",
+        "sentry",
+        "yeet"
+      ],
+      "mcp_servers": [
+        "serena"
+      ]
+    },
+    "security-audit": {
+      "description": "安全评审与威胁建模",
+      "skills": [
+        "security-best-practices",
+        "security-ownership-map",
+        "security-threat-model",
+        "gh-fix-ci",
+        "sentry",
+        "openai-docs"
+      ],
+      "mcp_servers": [
+        "serena",
+        "web-search-prime",
+        "web-reader"
+      ]
+    },
+    "media-ai": {
+      "description": "多媒体 AI 生产：图像/视频/语音/转写",
+      "skills": [
+        "imagegen",
+        "sora",
+        "speech",
+        "transcribe",
+        "doc",
+        "pdf"
+      ],
+      "mcp_servers": []
+    }
+  }
+}

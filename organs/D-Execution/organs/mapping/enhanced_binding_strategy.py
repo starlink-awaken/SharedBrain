@@ -10,10 +10,11 @@ import logging
 import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from enum import Enum
 from pathlib import Path
 from threading import Lock
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -52,11 +53,19 @@ _mapping_path = Path(__file__).parent.parent / "mapping"
 if str(_mapping_path) not in sys.path:
     sys.path.insert(0, str(_mapping_path))
 
-try:
-    from worker_abstraction import WorkerAbstract, WorkerStatus
-except ImportError:
-    WorkerAbstract = Any
-    WorkerStatus = None
+if TYPE_CHECKING:
+    from .worker_abstraction import WorkerStatus as WorkerStatusEnum
+else:
+    try:
+        from .worker_abstraction import WorkerStatus as WorkerStatusEnum
+    except ImportError:
+        class WorkerStatusEnum(Enum):
+            OFFLINE = "offline"
+            ERROR = "error"
+
+
+TaskContext = dict[str, Any]
+WorkerList = list[Any]
 
 
 @dataclass
@@ -69,7 +78,7 @@ class BindingWeights:
     load_weight: float = 10.0
     history_weight: float = 5.0
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, float]:
         return {
             "phase_weight": self.phase_weight,
             "capability_weight": self.capability_weight,
@@ -79,7 +88,7 @@ class BindingWeights:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> "BindingWeights":
+    def from_dict(cls, data: dict[str, float]) -> "BindingWeights":
         return cls(**data)
 
 
@@ -111,7 +120,7 @@ class WorkerHistory:
             time_score = 0.5
         return (success_score + time_score) / 2
 
-    def record_task(self, success: bool, response_time: float):
+    def record_task(self, success: bool, response_time: float) -> None:
         self.total_tasks += 1
         if success:
             self.successful_tasks += 1
@@ -121,7 +130,7 @@ class WorkerHistory:
         # 更新平均响应时间
         n = self.total_tasks
         self.avg_response_time = (self.avg_response_time * (n - 1) + response_time) / n
-        self.last_used = datetime.now(timezone.utc)
+        self.last_used = datetime.now(UTC)
 
 
 class BindingStrategy(ABC):
@@ -131,8 +140,8 @@ class BindingStrategy(ABC):
     def select_worker(
         self,
         role_id: str,
-        task_context: dict,
-        available_workers: list,
+        task_context: TaskContext,
+        available_workers: WorkerList,
     ) -> Any | None:
         """选择 Worker"""
         pass
@@ -142,7 +151,7 @@ class BindingStrategy(ABC):
         self,
         role_id: str,
         current_worker: Any,
-        task_context: dict,
+        task_context: TaskContext,
     ) -> bool:
         """判断是否需要重新绑定"""
         pass
@@ -164,7 +173,7 @@ class MultiDimensionBindingStrategy(BindingStrategy):
         self,
         weights: BindingWeights | None = None,
         enable_locking: bool = True,
-    ):
+    ) -> None:
         self.weights = weights or BindingWeights()
         self.enable_locking = enable_locking
 
@@ -198,7 +207,7 @@ class MultiDimensionBindingStrategy(BindingStrategy):
         self,
         worker: Any,
         role_id: str,
-        task_context: dict,
+        task_context: TaskContext,
     ) -> float:
         """计算 Worker 对任务的适配分数"""
 
@@ -206,7 +215,7 @@ class MultiDimensionBindingStrategy(BindingStrategy):
         cache_key = f"{worker.worker_id}:{role_id}:{task_context.get('task_id', '')}"
         if cache_key in self._score_cache:
             score, timestamp = self._score_cache[cache_key]
-            if (datetime.now(timezone.utc) - timestamp).total_seconds() < self._cache_ttl:
+            if (datetime.now(UTC) - timestamp).total_seconds() < self._cache_ttl:
                 return score
 
         total_score = 0.0
@@ -234,7 +243,7 @@ class MultiDimensionBindingStrategy(BindingStrategy):
         total_score += history_score * self.weights.history_weight
 
         # 缓存结果
-        self._score_cache[cache_key] = (total_score, datetime.now(timezone.utc))
+        self._score_cache[cache_key] = (total_score, datetime.now(UTC))
 
         return total_score
 
@@ -312,7 +321,7 @@ class MultiDimensionBindingStrategy(BindingStrategy):
         if max_concurrency == 0:
             return 0.0
 
-        return 1.0 - (current_load / max_concurrency)
+        return 1.0 - (float(current_load) / float(max_concurrency))
 
     def _score_history(self, worker: Any) -> float:
         """计算历史表现分数"""
@@ -322,15 +331,15 @@ class MultiDimensionBindingStrategy(BindingStrategy):
     def select_worker(
         self,
         role_id: str,
-        task_context: dict,
-        available_workers: list,
+        task_context: TaskContext,
+        available_workers: WorkerList,
     ) -> Any | None:
         """选择最优 Worker"""
         if not available_workers:
             return None
 
         # 计算每个 Worker 的分数
-        scored_workers = []
+        scored_workers: list[tuple[Any, float]] = []
         for worker in available_workers:
             # 检查是否可以接受任务
             if not worker.can_accept_task():
@@ -360,15 +369,15 @@ class MultiDimensionBindingStrategy(BindingStrategy):
         self,
         role_id: str,
         current_worker: Any,
-        task_context: dict,
+        task_context: TaskContext,
     ) -> bool:
         """判断是否需要重新绑定"""
         # Worker 离线
-        if current_worker.status == WorkerStatus.OFFLINE:
+        if current_worker.status == WorkerStatusEnum.OFFLINE:
             return True
 
         # Worker 错误状态
-        if current_worker.status == WorkerStatus.ERROR:
+        if current_worker.status == WorkerStatusEnum.ERROR:
             return True
 
         # 任务阶段变化
@@ -392,7 +401,7 @@ class MultiDimensionBindingStrategy(BindingStrategy):
         worker_id: str,
         success: bool,
         response_time: float,
-    ):
+    ) -> None:
         """记录任务结果（用于后续评分）"""
         history = self._get_worker_history(worker_id)
         history.record_task(success, response_time)
@@ -413,8 +422,12 @@ class SmartBindingStrategy(MultiDimensionBindingStrategy):
     智能绑定策略 - 支持动态调整和锁机制
     """
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(
+        self,
+        weights: BindingWeights | None = None,
+        enable_locking: bool = True,
+    ) -> None:
+        super().__init__(weights=weights, enable_locking=enable_locking)
 
         # 角色绑定历史
         self._role_bindings: dict[str, str] = {}  # role_id -> worker_id
@@ -429,7 +442,7 @@ class SmartBindingStrategy(MultiDimensionBindingStrategy):
         lock = self._get_worker_lock(worker_id)
         return lock.acquire(timeout=timeout)
 
-    def release_worker(self, worker_id: str):
+    def release_worker(self, worker_id: str) -> None:
         """释放 Worker 锁"""
         lock = self._get_worker_lock(worker_id)
         try:
@@ -440,8 +453,8 @@ class SmartBindingStrategy(MultiDimensionBindingStrategy):
     def select_worker(
         self,
         role_id: str,
-        task_context: dict,
-        available_workers: list,
+        task_context: TaskContext,
+        available_workers: WorkerList,
     ) -> Any | None:
         """选择最优 Worker（带锁）"""
 
@@ -458,7 +471,7 @@ class SmartBindingStrategy(MultiDimensionBindingStrategy):
     def _determine_strategy(
         self,
         role_id: str,
-        task_context: dict,
+        task_context: TaskContext,
     ) -> str:
         """决定绑定策略"""
         symphony_phase = task_context.get("symphony_phase", 1)
@@ -478,8 +491,8 @@ class SmartBindingStrategy(MultiDimensionBindingStrategy):
     def _select_long_term(
         self,
         role_id: str,
-        task_context: dict,
-        available_workers: list,
+        task_context: TaskContext,
+        available_workers: WorkerList,
     ) -> Any | None:
         """长期绑定：优先选择之前绑定的 Worker"""
 
@@ -499,8 +512,8 @@ class SmartBindingStrategy(MultiDimensionBindingStrategy):
     def _select_on_demand(
         self,
         role_id: str,
-        task_context: dict,
-        available_workers: list,
+        task_context: TaskContext,
+        available_workers: WorkerList,
     ) -> Any | None:
         """按需绑定：每次都重新选择"""
         return super().select_worker(role_id, task_context, available_workers)
@@ -508,18 +521,18 @@ class SmartBindingStrategy(MultiDimensionBindingStrategy):
     def _select_hybrid(
         self,
         role_id: str,
-        task_context: dict,
-        available_workers: list,
+        task_context: TaskContext,
+        available_workers: WorkerList,
     ) -> Any | None:
         """混合策略：优先长期但允许切换"""
         return super().select_worker(role_id, task_context, available_workers)
 
-    def bind_worker(self, role_id: str, worker_id: str):
+    def bind_worker(self, role_id: str, worker_id: str) -> None:
         """记录绑定关系"""
         with self._bindings_lock:
             self._role_bindings[role_id] = worker_id
 
-    def unbind_worker(self, role_id: str):
+    def unbind_worker(self, role_id: str) -> None:
         """解除绑定关系"""
         with self._bindings_lock:
             self._role_bindings.pop(role_id, None)

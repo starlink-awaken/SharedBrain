@@ -1,0 +1,506 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import shutil
+from pathlib import Path
+from typing import Dict, List, Tuple
+
+CODEX_HOME = Path(os.environ.get("CODEX_HOME", str(Path.home() / ".codex")))
+SKILLS_DIR = CODEX_HOME / "skills"
+DISABLED_SKILLS_DIR = CODEX_HOME / "skills-disabled"
+CONFIG_PATH = CODEX_HOME / "config.toml"
+TOOL_PROFILES_DIR = CODEX_HOME / "tool-profiles"
+PROFILES_PATH = TOOL_PROFILES_DIR / "profiles.json"
+STATE_PATH = TOOL_PROFILES_DIR / "state.json"
+BACKUP_DIR = TOOL_PROFILES_DIR / "backups"
+MCP_REGISTRY_PATH = TOOL_PROFILES_DIR / "mcp_registry.json"
+STARTUP_CONFIG_PATH = TOOL_PROFILES_DIR / "startup.json"
+
+SECTION_RE = re.compile(r"^\[([^\]]+)\]\s*$")
+MCP_SECTION_RE = re.compile(r"^mcp_servers\.([^.\]]+)(?:\..+)?$")
+
+
+def load_profiles() -> dict:
+    if not PROFILES_PATH.exists():
+        raise SystemExit(f"profiles file not found: {PROFILES_PATH}")
+    with PROFILES_PATH.open("r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _default_startup_config(cfg: dict) -> dict:
+    default_profile = "coding-core"
+    if default_profile not in cfg.get("profiles", {}):
+        default_profile = next(iter(cfg.get("profiles", {"minimal": {}}).keys()))
+    return {
+        "enabled": True,
+        "default_profile": default_profile,
+        "show_tip": True,
+    }
+
+
+def load_startup_config(cfg: dict) -> dict:
+    defaults = _default_startup_config(cfg)
+    if not STARTUP_CONFIG_PATH.exists():
+        return defaults
+    try:
+        data = json.loads(STARTUP_CONFIG_PATH.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            return defaults
+        out = dict(defaults)
+        out.update({k: v for k, v in data.items() if k in defaults})
+        return out
+    except Exception:
+        return defaults
+
+
+def save_startup_config(cfg: dict, startup_cfg: dict) -> None:
+    merged = _default_startup_config(cfg)
+    merged.update(startup_cfg)
+    STARTUP_CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    STARTUP_CONFIG_PATH.write_text(
+        json.dumps(merged, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+
+def list_top_skill_dirs(path: Path) -> List[str]:
+    if not path.exists():
+        return []
+    return sorted([p.name for p in path.iterdir() if p.is_dir()])
+
+
+def parse_config_sections(text: str) -> Tuple[str, List[Tuple[str, str]], str]:
+    lines = text.splitlines(keepends=True)
+    chunks: List[Tuple[str, str]] = []
+
+    preamble_lines: List[str] = []
+    i = 0
+    while i < len(lines) and not SECTION_RE.match(lines[i].strip()):
+        preamble_lines.append(lines[i])
+        i += 1
+
+    while i < len(lines):
+        header_line = lines[i]
+        m = SECTION_RE.match(header_line.strip())
+        if not m:
+            i += 1
+            continue
+        section_name = m.group(1)
+        chunk_lines = [header_line]
+        i += 1
+        while i < len(lines) and not SECTION_RE.match(lines[i].strip()):
+            chunk_lines.append(lines[i])
+            i += 1
+        chunks.append((section_name, "".join(chunk_lines)))
+
+    preamble = "".join(preamble_lines)
+
+    # Split chunks into before-first-mcp and after-last-mcp when rebuilding.
+    mcp_indices = [idx for idx, (name, _chunk) in enumerate(chunks) if MCP_SECTION_RE.match(name)]
+    if not mcp_indices:
+        return preamble, chunks, ""
+
+    first_mcp = mcp_indices[0]
+    last_mcp = mcp_indices[-1]
+
+    before = chunks[:first_mcp]
+    after = chunks[last_mcp + 1 :]
+
+    before_text = "".join(chunk for _name, chunk in before)
+    after_text = "".join(chunk for _name, chunk in after)
+
+    mcp_chunks = chunks[first_mcp : last_mcp + 1]
+    return preamble + before_text, mcp_chunks, after_text
+
+
+def group_mcp_chunks(mcp_chunks: List[Tuple[str, str]]) -> Dict[str, List[str]]:
+    grouped: Dict[str, List[str]] = {}
+    for section_name, chunk in mcp_chunks:
+        m = MCP_SECTION_RE.match(section_name)
+        if not m:
+            continue
+        server = m.group(1)
+        grouped.setdefault(server, []).append(chunk)
+    return grouped
+
+
+def load_mcp_registry() -> Dict[str, List[str]]:
+    if not MCP_REGISTRY_PATH.exists():
+        return {}
+    try:
+        data = json.loads(MCP_REGISTRY_PATH.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return {k: v for k, v in data.items() if isinstance(v, list)}
+    except Exception:
+        pass
+    return {}
+
+
+def save_mcp_registry(grouped: Dict[str, List[str]]) -> None:
+    MCP_REGISTRY_PATH.parent.mkdir(parents=True, exist_ok=True)
+    MCP_REGISTRY_PATH.write_text(
+        json.dumps(grouped, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+
+def _remove_path(path: Path) -> None:
+    if not path.exists() and not path.is_symlink():
+        return
+    if path.is_symlink() or path.is_file():
+        path.unlink()
+        return
+    shutil.rmtree(path)
+
+
+def merge_registry_from_backups(registry: Dict[str, List[str]]) -> Dict[str, List[str]]:
+    merged = dict(registry)
+    if not BACKUP_DIR.exists():
+        return merged
+    backups = sorted(BACKUP_DIR.glob("config.toml.*.bak"), reverse=True)
+    for b in backups:
+        try:
+            text = b.read_text(encoding="utf-8")
+        except Exception:
+            continue
+        _head, mcp_chunks, _tail = parse_config_sections(text)
+        grouped = group_mcp_chunks(mcp_chunks)
+        for k, v in grouped.items():
+            if k not in merged:
+                merged[k] = v
+    return merged
+
+
+def active_mcp_servers_from_config(text: str) -> List[str]:
+    servers: List[str] = []
+    seen = set()
+    for line in text.splitlines():
+        m = SECTION_RE.match(line.strip())
+        if not m:
+            continue
+        sec = m.group(1)
+        mm = MCP_SECTION_RE.match(sec)
+        if mm:
+            name = mm.group(1)
+            if name not in seen:
+                seen.add(name)
+                servers.append(name)
+    return servers
+
+
+def backup_config() -> Path:
+    BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+    ts = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    dest = BACKUP_DIR / f"config.toml.{ts}.bak"
+    shutil.copy2(CONFIG_PATH, dest)
+    return dest
+
+
+def write_config_with_selected_mcp(selected: List[str], dry_run: bool) -> Dict[str, List[str]]:
+    original = CONFIG_PATH.read_text(encoding="utf-8")
+    head, mcp_chunks, tail = parse_config_sections(original)
+    grouped_current = group_mcp_chunks(mcp_chunks)
+    registry = load_mcp_registry()
+    merged = dict(registry)
+    for k, v in grouped_current.items():
+        merged[k] = v
+    merged = merge_registry_from_backups(merged)
+    if merged:
+        save_mcp_registry(merged)
+
+    missing = [s for s in selected if s not in merged]
+    if missing:
+        raise SystemExit(f"selected mcp server(s) not found in current config: {', '.join(missing)}")
+
+    rebuilt_mcp = ""
+    for s in selected:
+        rebuilt_mcp += "".join(merged[s])
+
+    new_text = head + rebuilt_mcp + tail
+
+    if not dry_run:
+        backup = backup_config()
+        CONFIG_PATH.write_text(new_text, encoding="utf-8")
+    else:
+        backup = None
+
+    old_servers = active_mcp_servers_from_config(original)
+    new_servers = active_mcp_servers_from_config(new_text)
+    result = {
+        "old": old_servers,
+        "new": new_servers,
+        "backup": [str(backup)] if backup else [],
+    }
+    return result
+
+
+def sync_skills(enabled_skills: List[str], always_keep: List[str], dry_run: bool) -> Dict[str, List[str]]:
+    if not dry_run:
+        DISABLED_SKILLS_DIR.mkdir(parents=True, exist_ok=True)
+
+    enabled_set = set(enabled_skills) | set(always_keep)
+
+    current_enabled = list_top_skill_dirs(SKILLS_DIR)
+    current_disabled = list_top_skill_dirs(DISABLED_SKILLS_DIR)
+
+    to_disable = [s for s in current_enabled if s not in enabled_set]
+    to_enable = [s for s in current_disabled if s in enabled_set]
+
+    if not dry_run:
+        for s in to_disable:
+            src = SKILLS_DIR / s
+            dst = DISABLED_SKILLS_DIR / s
+            _remove_path(dst)
+            shutil.move(str(src), str(dst))
+
+        for s in to_enable:
+            src = DISABLED_SKILLS_DIR / s
+            dst = SKILLS_DIR / s
+            _remove_path(dst)
+            shutil.move(str(src), str(dst))
+
+    final_enabled = list_top_skill_dirs(SKILLS_DIR) if not dry_run else sorted((set(current_enabled) - set(to_disable)) | set(to_enable))
+    final_disabled = list_top_skill_dirs(DISABLED_SKILLS_DIR) if not dry_run else sorted((set(current_disabled) - set(to_enable)) | set(to_disable))
+
+    return {
+        "to_disable": to_disable,
+        "to_enable": to_enable,
+        "enabled": final_enabled,
+        "disabled": final_disabled,
+    }
+
+
+def save_state(active_profile: str, skill_result: dict, mcp_result: dict, dry_run: bool) -> None:
+    if dry_run:
+        return
+    payload = {
+        "updated_at": dt.datetime.now().isoformat(timespec="seconds"),
+        "active_profile": active_profile,
+        "enabled_skills_count": len(skill_result["enabled"]),
+        "disabled_skills_count": len(skill_result["disabled"]),
+        "active_mcp_servers": mcp_result["new"],
+        "config_backup": mcp_result["backup"],
+    }
+    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    STATE_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def print_profiles(cfg: dict) -> None:
+    print("Available profiles:")
+    for name, p in cfg["profiles"].items():
+        print(f"- {name}: {p.get('description', '')}")
+
+
+def show_profile(cfg: dict, name: str) -> None:
+    p = cfg["profiles"].get(name)
+    if not p:
+        raise SystemExit(f"profile not found: {name}")
+    print(json.dumps({name: p}, ensure_ascii=False, indent=2))
+
+
+def status() -> None:
+    enabled = list_top_skill_dirs(SKILLS_DIR)
+    disabled = list_top_skill_dirs(DISABLED_SKILLS_DIR)
+    active_mcp = active_mcp_servers_from_config(CONFIG_PATH.read_text(encoding="utf-8"))
+
+    print("Current status")
+    print(f"- enabled skills: {len(enabled)}")
+    print(f"- disabled skills: {len(disabled)}")
+    print(f"- active mcp servers: {', '.join(active_mcp) if active_mcp else '(none)'}")
+    if STATE_PATH.exists():
+        print(f"- state file: {STATE_PATH}")
+
+
+def tip(cfg: dict) -> None:
+    enabled = list_top_skill_dirs(SKILLS_DIR)
+    active_mcp = active_mcp_servers_from_config(CONFIG_PATH.read_text(encoding="utf-8"))
+    active_profile = None
+    if STATE_PATH.exists():
+        try:
+            payload = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+            active_profile = payload.get("active_profile")
+        except Exception:
+            active_profile = None
+
+    print("Profile Quick Tip")
+    print(f"- active profile: {active_profile or 'unknown/not-set'}")
+    print(f"- enabled skills: {len(enabled)}")
+    print(f"- active mcp servers: {len(active_mcp)}")
+    print("")
+    print("Common actions:")
+    print("  1) 轻量模式: python3 ~/.codex/tool-profiles/codex_profile_manager.py apply minimal")
+    print("  2) 编码模式: python3 ~/.codex/tool-profiles/codex_profile_manager.py apply coding-core")
+    print("  3) 设计模式: python3 ~/.codex/tool-profiles/codex_profile_manager.py apply frontend-ui")
+    print("  4) 任务结束收敛: python3 ~/.codex/tool-profiles/codex_profile_manager.py disable-all")
+    print("  5) 查看全部场景: python3 ~/.codex/tool-profiles/codex_profile_manager.py list")
+
+
+def startup_status(cfg: dict) -> None:
+    scfg = load_startup_config(cfg)
+    print(json.dumps(scfg, ensure_ascii=False, indent=2))
+
+
+def startup_enable(cfg: dict) -> None:
+    scfg = load_startup_config(cfg)
+    scfg["enabled"] = True
+    save_startup_config(cfg, scfg)
+    print("startup auto-apply enabled")
+
+
+def startup_disable(cfg: dict) -> None:
+    scfg = load_startup_config(cfg)
+    scfg["enabled"] = False
+    save_startup_config(cfg, scfg)
+    print("startup auto-apply disabled")
+
+
+def startup_set_default(cfg: dict, profile: str) -> None:
+    if profile not in cfg.get("profiles", {}):
+        raise SystemExit(f"profile not found: {profile}")
+    scfg = load_startup_config(cfg)
+    scfg["default_profile"] = profile
+    save_startup_config(cfg, scfg)
+    print(f"startup default profile set to: {profile}")
+
+
+def startup_run(cfg: dict) -> None:
+    scfg = load_startup_config(cfg)
+    target = scfg.get("default_profile")
+    active = None
+    if STATE_PATH.exists():
+        try:
+            active = json.loads(STATE_PATH.read_text(encoding="utf-8")).get("active_profile")
+        except Exception:
+            active = None
+
+    if scfg.get("enabled", True):
+        if target not in cfg.get("profiles", {}):
+            raise SystemExit(f"startup default profile not found: {target}")
+        if active != target:
+            print(f"[startup] applying profile: {target}")
+            apply_profile(cfg, target, dry_run=False)
+        else:
+            print(f"[startup] profile already active: {target}")
+    else:
+        print("[startup] auto-apply disabled")
+
+    if scfg.get("show_tip", True):
+        print("")
+        tip(cfg)
+
+
+def apply_profile(cfg: dict, name: str, dry_run: bool) -> None:
+    p = cfg["profiles"].get(name)
+    if not p:
+        raise SystemExit(f"profile not found: {name}")
+
+    skill_result = sync_skills(
+        enabled_skills=p.get("skills", []),
+        always_keep=cfg.get("always_keep_skills", [".system"]),
+        dry_run=dry_run,
+    )
+    mcp_result = write_config_with_selected_mcp(p.get("mcp_servers", []), dry_run=dry_run)
+
+    print(f"Applied profile: {name}{' (dry-run)' if dry_run else ''}")
+    print(f"- skills to enable: {len(skill_result['to_enable'])}")
+    print(f"- skills to disable: {len(skill_result['to_disable'])}")
+    print(f"- mcp old -> new: {len(mcp_result['old'])} -> {len(mcp_result['new'])}")
+    if mcp_result["backup"]:
+        print(f"- config backup: {mcp_result['backup'][0]}")
+
+    save_state(name, skill_result, mcp_result, dry_run=dry_run)
+
+    print("\nEnabled skills now:")
+    for s in skill_result["enabled"]:
+        print(f"  - {s}")
+
+    print("\nActive MCP servers now:")
+    for m in mcp_result["new"]:
+        print(f"  - {m}")
+
+    print("\nTip: restart Codex after profile switch to ensure full effect.")
+
+
+def disable_all(cfg: dict, dry_run: bool) -> None:
+    keep = cfg.get("always_keep_skills", [".system"])
+    skill_result = sync_skills(enabled_skills=[], always_keep=keep, dry_run=dry_run)
+    mcp_result = write_config_with_selected_mcp([], dry_run=dry_run)
+
+    print(f"Disabled all optional tools{' (dry-run)' if dry_run else ''}.")
+    print(f"- skills disabled: {len(skill_result['to_disable'])}")
+    print(f"- active mcp servers: {len(mcp_result['new'])}")
+
+    save_state("none", skill_result, mcp_result, dry_run=dry_run)
+    print("Tip: restart Codex after profile switch to ensure full effect.")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Scenario-based skill + MCP profile manager for Codex.")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("list", help="List available profiles")
+
+    p_show = sub.add_parser("show", help="Show one profile details")
+    p_show.add_argument("profile")
+
+    sub.add_parser("status", help="Show current enabled/disabled status")
+    sub.add_parser("tip", help="Show onboarding tip with quick commands")
+
+    p_apply = sub.add_parser("apply", help="Apply a profile")
+    p_apply.add_argument("profile")
+    p_apply.add_argument("--dry-run", action="store_true")
+
+    p_disable = sub.add_parser("disable-all", help="Disable all optional skills/MCP servers")
+    p_disable.add_argument("--dry-run", action="store_true")
+
+    sub.add_parser("startup-status", help="Show startup auto-apply config")
+    sub.add_parser("startup-enable", help="Enable startup auto-apply")
+    sub.add_parser("startup-disable", help="Disable startup auto-apply")
+
+    p_startup_set = sub.add_parser("startup-set-default", help="Set startup default profile")
+    p_startup_set.add_argument("profile")
+
+    sub.add_parser("startup-run", help="Apply startup default profile and show tip")
+
+    return parser
+
+
+def main() -> None:
+    parser = build_parser()
+    args = parser.parse_args()
+
+    cfg = load_profiles()
+
+    if args.command == "list":
+        print_profiles(cfg)
+    elif args.command == "show":
+        show_profile(cfg, args.profile)
+    elif args.command == "status":
+        status()
+    elif args.command == "tip":
+        tip(cfg)
+    elif args.command == "apply":
+        apply_profile(cfg, args.profile, dry_run=args.dry_run)
+    elif args.command == "disable-all":
+        disable_all(cfg, dry_run=args.dry_run)
+    elif args.command == "startup-status":
+        startup_status(cfg)
+    elif args.command == "startup-enable":
+        startup_enable(cfg)
+    elif args.command == "startup-disable":
+        startup_disable(cfg)
+    elif args.command == "startup-set-default":
+        startup_set_default(cfg, args.profile)
+    elif args.command == "startup-run":
+        startup_run(cfg)
+    else:
+        parser.error("unknown command")
+
+
+if __name__ == "__main__":
+    main()

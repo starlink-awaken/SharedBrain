@@ -4,7 +4,7 @@ Layer: L2
 Domain: organs
 Module: D-Execution
 Status: ACTIVE
-Updated: 2026-03-07
+Updated: 2026-03-10
 Authority: 3
 Compiled-From: []
 Keywords: [execution, orchestration, worker, symphony, task, scheduling, intent, agent, BOS-URI]
@@ -73,6 +73,7 @@ Keywords: [execution, orchestration, worker, symphony, task, scheduling, intent,
 | `organs/harness_controller.py` | 测试夹具控制器 | 修改测试控制逻辑 |
 | `organs/harness_logger.py` | 测试夹具日志 | 修改测试日志采集 |
 | `organs/harness_metrics.py` | 测试夹具指标 | 修改测试指标采集 |
+| `organs/arena_harness.py` | Arena 评估 harness 正式实现 | 修改 benchmark、self-review、bug replay 评估逻辑 |
 | `organs/synapse_anthropic.py` | Anthropic Claude 突触 | 修改 Claude API 集成 |
 | `organs/synapse_github.py` | GitHub 突触 | 修改 GitHub API 集成 |
 | `organs/synapse_ollama.py` | Ollama 突触 | 修改本地 LLM 集成 |
@@ -133,6 +134,7 @@ FAILED  → PENDING      (重试，需显式重置)
 4. **沙箱隔离**: 工作空间操作通过 `workspace_sandbox.py`，不允许跨工作空间直接访问
 5. **突触基类**: 所有 LLM 集成必须继承 `base_synapse.py`，保证接口一致性
 6. **测试夹具**: 执行域测试优先使用 `harness_*` 夹具，而非直接 mock
+7. **Arena harness 归属**: `organs/arena_harness.py` 是正式实现；`conductor/arena/arena.py` 仅保留兼容导入壳
 
 ## 🔗 依赖关系
 

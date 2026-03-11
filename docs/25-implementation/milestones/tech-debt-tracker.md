@@ -40,6 +40,10 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-018 | `conductor/` documented as docs-only but contains executable Python | ✅ RESOLVED | Phase 10 review | Phase 10 review (2026-03-10) |
 | TD-019 | Top-level auxiliary agent/workflow directories lack clear boundary model | ✅ RESOLVED | Phase 10 review | Phase 10 review (2026-03-10) |
 | TD-020 | `MetabolicLock.validate_internal_state()` was a stub (no real resource check) | ✅ RESOLVED | D-Immunity P3 | D-Immunity P3 (2026-03-10, commit 675724cfa) |
+| TD-021 | Legacy tests rely on top-level module imports, but organs increasingly require package imports | OPEN | Deep scan 2026-03-10 | — |
+| TD-022 | Repo-wide modernization/lint debt remains high (UTC, StrEnum, quoted annotations, import hygiene, whitespace) | OPEN | Deep scan 2026-03-10 | — |
+| TD-023 | Package topology still breaks whole-repo static analysis (`D-*` names, symlink/alias paths, missing targets) | OPEN | Deep scan 2026-03-10 | — |
+| TD-024 | Test collection is not hermetic: missing/moved APIs, background thread side effects, sandbox quota leakage | OPEN | Deep scan 2026-03-10 | — |
 
 ---
 
@@ -61,6 +65,10 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-017 | 打包元数据与实际运行模型不一致 | 架构审查 2026-03-10 | P0 | 构建/发布/安装语义 | ✅ RESOLVED |
 | TD-018 | `conductor/` 文档边界与实际代码内容冲突 | 架构审查 2026-03-10 | P1 | 治理一致性 / 目录边界 | ✅ RESOLVED |
 | TD-019 | 根目录辅助 agent/workflow 目录边界不清 | 架构审查 2026-03-10 | P1 | 上手成本 / 维护复杂度 | ✅ RESOLVED |
+| TD-021 | 传统测试仍依赖顶层模块导入，但 organs 已逐步切到包内相对导入 | 深度扫描 2026-03-10 | P1 | 单元/集成测试收集稳定性 | OPEN |
+| TD-022 | 仓库级现代化/lint 债仍然很高（UTC/StrEnum/注解/导入/空白等） | 深度扫描 2026-03-10 | P2 | 代码一致性 / 维护成本 | OPEN |
+| TD-023 | 包拓扑与别名目录仍阻塞全仓静态分析（`D-*` 命名、symlink 目标缺失、别名层） | 深度扫描 2026-03-10 | P1 | mypy/ruff 全量扫描可靠性 | OPEN |
+| TD-024 | 测试收集环境不纯：缺失 API、后台线程副作用、磁盘配额泄漏 | 深度扫描 2026-03-10 | P1 | CI 稳定性 / 本地诊断效率 | OPEN |
 
 ---
 
@@ -81,6 +89,49 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-020 | `MetabolicLock.validate_internal_state()` 为存根，无真实资源检查 | 2026-03-10 | D-Immunity P3：psutil 真实 CPU/内存检查 + `monitor_agent_resources()` + `resource.setrlimit` 硬配额 + eBPF 状态探测 (commit 675724cfa) |
 | TD-012 | `integration/domains/` 历史失败测试 | 2026-03-10 | `ProjectPaths.root()` 默认根路径修正回仓库根；`test_end_to_end.py` 与相关 `D-Execution`/`D-Immunity` 模块导入路径清理完成；当前 URI 路由异步错配用例保持为显式 `xfail` 而非假失败 |
 | TD-013 | MCP `/synapse/hello` + `/synapse/ping` 缺少真实 E2E 覆盖 | 2026-03-10 | 提权环境下验证 `tests/integration/test_mcp_synapse_hello.py` 与 `tests/integration/test_m9_synapse_http.py` 均通过，确认 HTTP/MCP 端到端链路有效 |
+
+---
+
+## TD-002 阶段进展（2026-03-10）
+
+- 已统一根仓库 `pyproject.toml` 的 Python / Ruff / mypy 基线到 `py313`，并将 `TD-002` 状态从 `OPEN` 推进到 `IN_PROGRESS`
+- 已完成一批 `D-Execution` 类型/导入清理：`arena_harness.py`、`communication/message_broker.py`、`mapping/binding_strategies.py`、`mapping/role_worker_mapper.py`、`mapping/worker_registry.py`、`mapping/worker_abstraction.py`、`mapping/enhanced_binding_strategy.py`、`worker_registry.py`
+- 已完成一批 `D-Immunity` 类型/导入清理：`permission_checker.py`、`runtime_call_tracker.py`、`behavioral_fingerprint.py`、`bayesian_updater.py`、`permission_guard.py`、`immunity_guard.py`、`security_manager.py`、`reflection_engine.py`、`resource_telemetry.py`、`rbac.py`、`health_check.py`、`metabolic_lock.py`、`main_controller.py`
+- 已补充或稳定验证的关键测试包括：`tests/unit/nucleus/test_project_paths.py`、`tests/unit/organs/D-Governance/test_arena_harness_migration.py`、`tests/unit/organs/D-Immunity/test_behavioral_fingerprint.py`、`tests/integration/domains/test_end_to_end.py`
+- 已完成的验证方式：针对本轮目标文件多批次运行 `ruff check` 与 `python3 -m mypy ... --follow-imports=silent`，并对关键回归测试逐项执行
+- 剩余工作仍以“存量逐步修复”为主，后续优先继续清理 `organs/D-Immunity/` 与 `organs/D-Execution/` 中未覆盖的历史模块
+
+---
+
+## 深度扫描记录（2026-03-10）
+
+- 全仓 `ruff check .` 扫出 424 条问题；问题类型集中在 `datetime.UTC` 迁移、`StrEnum` 替换、字符串注解、导入排序、空白/尾随空格，以及少量真实结构错误
+- 全仓 `mypy organs nucleus bin --follow-imports=silent` 未能正常完成，首个硬阻塞是 `D-Economy is not a valid Python package name`，说明当前目录/包拓扑仍不适合全量静态分析
+- `pytest tests/unit --collect-only -q` 出现 10 个收集错误；核心模式包括：
+  `tests/unit/nucleus/Z-Microkernel/infrastructure/bos_daemon/test_worker_pool.py` 依赖已不存在或已迁移的 `WorkerProcessPool`
+  多个 `D-Immunity` / `D-Execution` 测试仍通过 `sys.path` 走顶层模块导入，遇到包内相对导入后直接收集失败
+- `pytest tests/integration --collect-only -q -m "not requires_daemon"` 出现 1 个明确收集错误和 1 类环境副作用：
+  `tests/integration/test_security_manager.py` 仍依赖顶层模块导入
+  `CliAvatar-test_cli_worker_01` 在收集期间触发后台线程并撞上 `workspace_sandbox.DiskQuotaExceededError`
+- `ruff` 还报出一批路径/拓扑级错误：`env_resolver.py`、`cognitive_bus.py`、`capability_registry.py`、`a2a_protocol.py`、多处 worker/synapse 路径出现 `E902 Failed to create cache key / No such file or directory`，说明 symlink/别名层仍有坏链
+
+### 新债说明
+
+- `TD-021`
+  根因：实现层逐步收敛到包内相对导入，但历史测试仍依赖 `sys.path` + 顶层模块导入
+  证据：`test_message_broker.py`、`test_permission_checker.py`、`test_role_permissions.py`、多份 `immunity_guard` 相关测试、`test_security_manager.py`
+
+- `TD-022`
+  根因：仓库还保留大量 Python 3.13 迁移前的风格/类型遗留
+  证据：`ruff check .` 中大面积 `UP017`、`UP042`、`UP037`、`UP041`、`I001`、`W293/W291`
+
+- `TD-023`
+  根因：`D-*` / `Z-*` 命名、别名目录、symlink/缺失目标文件与“可作为正常 Python 包扫描”之间仍然冲突
+  证据：`mypy` 首个阻塞 `D-Economy is not a valid Python package name`；`ruff` 多处 `E902 No such file or directory`
+
+- `TD-024`
+  根因：测试收集阶段仍会触发运行时代码、后台线程和资源配额检查，且部分测试绑定已迁移/消失的 API
+  证据：`test_worker_pool.py` 缺失 `WorkerProcessPool`；`CliAvatar-test_cli_worker_01` 收集期间触发磁盘配额超限；unit/integration 收集阶段直接报运行时副作用
 
 ---
 

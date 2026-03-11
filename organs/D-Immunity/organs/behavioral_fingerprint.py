@@ -24,7 +24,6 @@ import threading
 import time
 from dataclasses import dataclass, field
 from math import sqrt
-from typing import Optional
 
 _log = logging.getLogger(__name__)
 
@@ -32,15 +31,15 @@ _log = logging.getLogger(__name__)
 # BaseMembrane import with graceful fallback
 # ---------------------------------------------------------------------------
 try:
-    from base_membrane import BaseMembrane  # type: ignore[import]
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
     try:
-        from nucleus.Z_Spore.init.base_membrane import BaseMembrane  # type: ignore[import]
+        from nucleus.Z_Spore.init.base_membrane import BaseMembrane
     except ImportError:
-        class BaseMembrane:  # type: ignore[no-redef]
+        class BaseMembrane:
             """Fallback stub when BaseMembrane is unavailable."""
 
-            def __init__(self, metadata_path: str = "") -> None:  # noqa: ANN001
+            def __init__(self, metadata_path: str = "") -> None:
                 pass
 
             def validate_internal_state(self) -> bool:
@@ -185,7 +184,7 @@ class BehavioralFingerprintEngine(BaseMembrane):
             return "ANOMALY"
         return "OK"
 
-    def get_fingerprint(self, agent_id: str) -> Optional[AgentFingerprint]:
+    def get_fingerprint(self, agent_id: str) -> AgentFingerprint | None:
         """Return fingerprint for an agent, or None if not tracked."""
         with self._lock:
             return self._fingerprints.get(agent_id)
@@ -193,7 +192,7 @@ class BehavioralFingerprintEngine(BaseMembrane):
     def _compute_z_score(self, agent_id: str) -> float:
         """Compute Z-score for the current window rate vs historical baseline."""
         with self._lock:
-            fp = self._fingerprints.get(agent_id)
+            fp: AgentFingerprint | None = self._fingerprints.get(agent_id)
             if fp is None:
                 return 0.0
             now = time.time()
@@ -209,7 +208,7 @@ class BehavioralFingerprintEngine(BaseMembrane):
         Caller must NOT hold self._lock when calling this method.
         """
         try:
-            from immunity_guard import ImmunityGuard  # type: ignore[import]
+            from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
             guard = ImmunityGuard()
             guard._freeze_agent(agent_id, reason=reason)
         except (ImportError, Exception) as exc:
@@ -235,7 +234,7 @@ class BehavioralFingerprintEngine(BaseMembrane):
             _log.info("Agent %s unfrozen", agent_id)
             return True
 
-    def get_status(self) -> dict:
+    def get_status(self) -> dict[str, dict[str, float | int | bool | str]]:
         """Return status snapshot for all tracked agents.
 
         Returns:
@@ -243,7 +242,7 @@ class BehavioralFingerprintEngine(BaseMembrane):
                         cross_domain_ratio}}
         """
         with self._lock:
-            result: dict[str, dict] = {}
+            result: dict[str, dict[str, float | int | bool | str]] = {}
             for agent_id, fp in self._fingerprints.items():
                 if fp.is_frozen:
                     state = "FROZEN"
@@ -302,7 +301,7 @@ class BehavioralFingerprintEngine(BaseMembrane):
 # ---------------------------------------------------------------------------
 # Module-level singleton
 # ---------------------------------------------------------------------------
-_BFE_INSTANCE: Optional[BehavioralFingerprintEngine] = None
+_BFE_INSTANCE: BehavioralFingerprintEngine | None = None
 _BFE_LOCK = threading.Lock()
 
 

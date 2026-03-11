@@ -22,3 +22,12 @@ Authority: organs/D-Execution/AGENTS.md
 # 功能 ⊢ {Init_  Init  , Execute_  Init  , Validate_  Init  }
 # =============================================================================
 
+from .arena_harness import Arena, BenchmarkResult, Scenario, ScenarioResult, make_standard_scenarios
+
+__all__ = [
+    "Arena",
+    "BenchmarkResult",
+    "Scenario",
+    "ScenarioResult",
+    "make_standard_scenarios",
+]

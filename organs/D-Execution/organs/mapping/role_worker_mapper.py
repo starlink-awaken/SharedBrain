@@ -2,13 +2,13 @@ import logging
 import os
 import sys
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from threading import Lock
 from typing import Any, Protocol, runtime_checkable
 
-from binding_strategies import BindingStrategy
-from worker_abstraction import WorkerStatus
-from worker_registry import WorkerRegistry
+from .binding_strategies import BindingStrategy
+from .worker_abstraction import WorkerStatus
+from .worker_registry import WorkerRegistry
 
 """
 ---
@@ -56,11 +56,10 @@ _log = logging.getLogger(__name__)
 
 # Import session storage
 try:
-    sys.path.insert(
-        0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../D-Memory/organs"))
+    from organs.D_Memory.organs.session_storage import (
+        RoleWorkerSession as SessionStorageSession,
     )
-    from session_storage import RoleWorkerSession as SessionStorageSession
-    from session_storage import SessionStorage, SessionStorageError
+    from organs.D_Memory.organs.session_storage import SessionStorage, SessionStorageError
 except ImportError:
     # Fallback: define in-memory session
     SessionStorageSession = None
@@ -238,7 +237,7 @@ class RoleWorkerMapper(BaseMembrane):
 
             # 5. Create session
             session_id = self._generate_session_id(role_id, worker.worker_id)
-            now = datetime.now(timezone.utc)
+            now = datetime.now(UTC)
 
             if self.session_storage:
                 session = SessionStorageSession(
@@ -290,7 +289,7 @@ class RoleWorkerMapper(BaseMembrane):
                             "current_task": context.get("task_id") if context else None,
                             "active_worker": worker.worker_id,
                             "status": "active",
-                            "last_active": datetime.now(timezone.utc),
+                            "last_active": datetime.now(UTC),
                             "session_count": getattr(role_profile.state, "session_count", 0) + 1,
                         }
                     },
@@ -341,7 +340,7 @@ class RoleWorkerMapper(BaseMembrane):
                                     "current_task": None,
                                     "active_worker": None,
                                     "status": "idle",
-                                    "last_active": datetime.now(timezone.utc),
+                                    "last_active": datetime.now(UTC),
                                     "session_count": getattr(
                                         role_profile.state, "session_count", 0
                                     ),

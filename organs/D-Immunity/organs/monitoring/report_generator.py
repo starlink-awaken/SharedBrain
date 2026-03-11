@@ -2,7 +2,7 @@ import json
 import logging
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 """
 ---
@@ -40,6 +40,17 @@ _log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)
 
 
+class MetricsCollectorLike(Protocol):
+    def get_average(self, name: str, duration_seconds: int = 300) -> float | None: ...
+    def get_latest(self, name: str) -> float | None: ...
+
+
+class AlertManagerLike(Protocol):
+    def get_status(self) -> dict[str, Any]: ...
+    def get_history(self, limit: int = 100) -> list[dict[str, Any]]: ...
+    def get_active_alerts(self) -> list[Any]: ...
+
+
 class ReportGenerator:
     """
     报告生成器
@@ -64,7 +75,10 @@ class ReportGenerator:
         self._output_dir.mkdir(parents=True, exist_ok=True)
 
     def generate_daily_report(
-        self, metrics_collector, alert_manager, date: str | None = None
+        self,
+        metrics_collector: MetricsCollectorLike,
+        alert_manager: AlertManagerLike,
+        date: str | None = None,
     ) -> dict[str, Any]:
         """
         生成每日运维报告
@@ -82,7 +96,7 @@ class ReportGenerator:
 
         # 计算时间范围
         end_time = datetime.now()
-        end_time - timedelta(days=1)
+        start_time = end_time - timedelta(days=1)
 
         # 收集指标摘要
         report = {
@@ -99,6 +113,7 @@ class ReportGenerator:
                 "avg_memory": metrics_collector.get_average("system.memory.percent") or 0,
                 "total_tasks": metrics_collector.get_latest("biz.task.active_count") or 0,
                 "task_success_rate": self._calculate_task_success_rate(metrics_collector),
+                "window_start": start_time.isoformat(),
             },
             "incidents": alert_manager.get_history(limit=50),
             "recommendations": self._generate_recommendations(metrics_collector, alert_manager),
@@ -110,7 +125,10 @@ class ReportGenerator:
         return report
 
     def generate_weekly_governance_report(
-        self, metrics_collector, alert_manager, week_start: str | None = None
+        self,
+        metrics_collector: MetricsCollectorLike,
+        alert_manager: AlertManagerLike,
+        week_start: str | None = None,
     ) -> dict[str, Any]:
         """
         生成每周治理报告
@@ -147,7 +165,7 @@ class ReportGenerator:
 
         return report
 
-    def _calculate_health_score(self, metrics_collector) -> float:
+    def _calculate_health_score(self, metrics_collector: MetricsCollectorLike) -> float:
         """计算健康评分"""
         cpu = metrics_collector.get_average("system.cpu.percent") or 50
         memory = metrics_collector.get_average("system.memory.percent") or 50
@@ -160,7 +178,7 @@ class ReportGenerator:
 
         return (cpu_score + memory_score + error_score) / 3
 
-    def _calculate_task_success_rate(self, metrics_collector) -> float:
+    def _calculate_task_success_rate(self, metrics_collector: MetricsCollectorLike) -> float:
         """计算任务成功率"""
         completed = metrics_collector.get_latest("biz.task.completed_count") or 0
         failed = metrics_collector.get_latest("biz.task.failed_count") or 0
@@ -171,17 +189,21 @@ class ReportGenerator:
 
         return (completed / total) * 100
 
-    def _get_coverage_trend(self, metrics_collector) -> list[float]:
+    def _get_coverage_trend(self, metrics_collector: MetricsCollectorLike) -> list[float]:
         """获取覆盖率趋势 (最近 7 天)"""
-        trend = []
+        trend: list[float] = []
         for i in range(7):
             i * 24 * 60 * 60
             # 简化处理，实际应该查询历史数据
             coverage = metrics_collector.get_latest("arch.test.coverage") or 85
-            trend.append(coverage)
+            trend.append(float(coverage))
         return list(reversed(trend))
 
-    def _generate_recommendations(self, metrics_collector, alert_manager) -> list[str]:
+    def _generate_recommendations(
+        self,
+        metrics_collector: MetricsCollectorLike,
+        alert_manager: AlertManagerLike,
+    ) -> list[str]:
         """生成运维建议"""
         recommendations = []
 
@@ -225,4 +247,7 @@ class ReportGenerator:
             return None
 
         with open(report_path, encoding="utf-8") as f:
-            return json.load(f)
+            payload = json.load(f)
+            if isinstance(payload, dict):
+                return payload
+            return None

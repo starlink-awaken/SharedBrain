@@ -18,29 +18,19 @@ Layer: L3
 
 import os
 import shutil
-import sys
 import tempfile
 import unittest
 
-# Add paths
-base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../"))
-sys.path.append(base_path)
-sys.path.append(os.path.join(base_path, "organs/D-Memory/organs"))
-sys.path.append(os.path.join(base_path, "nucleus/Z-Microkernel/organs"))
-sys.path.append(os.path.join(base_path, "organs/D-Execution/organs/mapping"))
-sys.path.append(os.path.join(base_path, "organs/D-Execution/organs/communication"))
-sys.path.append(os.path.join(base_path, "organs/D-Immunity/organs"))
-
-from binding_strategies import OnDemandBinding
-from message_broker import MessageBroker
-from permission_checker import RolePermissionManager
-from role_manager import RoleManager, RoleType
-from role_memory_manager import RoleMemoryManager
-from role_message import RoleMessage
-from role_permissions import Action, RolePolicy
-from role_worker_mapper import RoleWorkerMapper
-from worker_abstraction import WorkerAbstract, WorkerType
-from worker_registry import WorkerRegistry
+from organs.D_Execution.organs.communication.message_broker import MessageBroker
+from organs.D_Execution.organs.communication.role_message import RoleMessage
+from organs.D_Execution.organs.mapping.binding_strategies import OnDemandBinding
+from organs.D_Execution.organs.mapping.role_worker_mapper import RoleWorkerMapper
+from organs.D_Execution.organs.worker_abstraction import WorkerAbstract, WorkerType
+from organs.D_Execution.organs.worker_registry import WorkerRegistry
+from organs.D_Immunity.organs.permission_checker import RolePermissionManager
+from organs.D_Immunity.organs.role_permissions import Action, RolePolicy
+from organs.D_Memory.organs.role_manager import RoleManager, RoleType
+from organs.D_Memory.organs.role_memory_manager import RoleMemoryManager
 
 
 class MockWorker(WorkerAbstract):

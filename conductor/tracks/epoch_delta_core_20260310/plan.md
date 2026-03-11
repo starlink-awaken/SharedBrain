@@ -3,7 +3,7 @@
 ## Phase 1: Multi-Process Orchestration & IPC
 Upgrade the system's "Heartbeat" to support true process-level isolation.
 
-- [ ] Task: Implement `WorkerProcessPool` in `bos_daemon` to manage worker lifecycles.
+- [~] Task: Implement `WorkerProcessPool` in `bos_daemon` to manage worker lifecycles.
 - [ ] Task: Create `AsyncIPCGateway` using Unix Sockets for daemon-worker communication.
 - [ ] Task: Refactor `D-Execution` to dispatch tasks into the process pool.
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Multi-Process' (Protocol in workflow.md)

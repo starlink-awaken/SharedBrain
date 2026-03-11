@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "always_keep_skills": [
+    ".system"
+  ],
+  "profiles": {
+    "minimal": {
+      "description": "最小上下文，只保留官方文档与基础规划能力",
+      "skills": [
+        "create-plan",
+        "openai-docs"
+      ],
+      "mcp_servers": [
+        "openaiDeveloperDocs"
+      ]
+    },
+    "agent-core": {
+      "description": "双栈 agent 开发核心：Python/TS、MCP、测试、代码评审、OpenAI 文档",
+      "skills": [
+        "create-plan",
+        "openai-docs",
+        "mcp-builder",
+        "llm-application-dev",
+        "python-development",
+        "javascript-typescript",
+        "backend-development",
+        "webapp-testing",
+        "code-review",
+        "playwright",
+        "gh-fix-ci",
+        "gh-address-comments"
+      ],
+      "mcp_servers": [
+        "serena",
+        "openaiDeveloperDocs"
+      ]
+    },
+    "agent-research": {
+      "description": "面向 agent 方案调研、文档搜集与知识整理",
+      "skills": [
+        "openai-docs",
+        "pdf"
+      ],
+      "mcp_servers": [
+        "openaiDeveloperDocs",
+        "web-search-prime",
+        "web-reader",
+        "zread"
+      ]
+    },
+    "agent-ui": {
+      "description": "Agent 产品前端、交互验证与浏览器自动化",
+      "skills": [
+        "frontend-design",
+        "web-design-guidelines",
+        "playwright",
+        "webapp-testing",
+        "openai-docs"
+      ],
+      "mcp_servers": [
+        "serena",
+        "openaiDeveloperDocs"
+      ]
+    },
+    "agent-ops": {
+      "description": "Agent 发布、CI 修复、线上问题排查",
+      "skills": [
+        "01-devops-basics",
+        "gh-fix-ci",
+        "gh-address-comments",
+        "code-review",
+        "openai-docs"
+      ],
+      "mcp_servers": [
+        "serena",
+        "openaiDeveloperDocs",
+        "MCP_DOCKER"
+      ]
+    }
+  }
+}

@@ -3,6 +3,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
+# mypy: disable-error-code=override
+
 """
 ---
 Type: Infrastructure
@@ -36,18 +38,28 @@ try:
 except (ModuleNotFoundError, ImportError):
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
-        def __init__(self, metadata_path: str = "unknown"):
+        def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
-        def initialize(self): self._status = "active"
-        def shutdown(self): self._status = "inactive"
-        def call(self, *a, **kw): return {}
+
+        def initialize(self) -> None:
+            self._status = "active"
+
+        def shutdown(self) -> None:
+            self._status = "inactive"
+
+        def call(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
+            return {}
+
         @property
-        def status(self): return getattr(self, "_status", "inactive")
+        def status(self) -> str:
+            return getattr(self, "_status", "inactive")
+
         @status.setter
-        def status(self, v): self._status = v
+        def status(self, value: str) -> None:
+            self._status = value
 
 
 class WorkerStatus(Enum):
@@ -94,8 +106,7 @@ class WorkerAbstract(BaseMembrane):
         capabilities: list[WorkerCapability],
         max_concurrency: int = 1,
         endpoint: str = "local",
-    ):
-        super().__init__(metadata_path="organs/D-Execution/organs/mapping/worker_abstraction.py")
+    ) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/mapping/worker_abstraction.py")
         self.worker_id = worker_id
         self.instance_id = instance_id
@@ -112,7 +123,7 @@ class WorkerAbstract(BaseMembrane):
         return self._status
 
     @status.setter
-    def status(self, value: WorkerStatus):
+    def status(self, value: WorkerStatus) -> None:
         """设置 Worker 状态"""
         self._status = value
 
@@ -136,19 +147,19 @@ class WorkerAbstract(BaseMembrane):
                 return cap.confidence > 0.5  # 置信度阈值
         return False
 
-    def increment_load(self):
+    def increment_load(self) -> None:
         """增加负载"""
         self._metrics.current_load += 1
         if self._metrics.current_load >= self.max_concurrency:
             self._status = WorkerStatus.BUSY
 
-    def decrement_load(self):
+    def decrement_load(self) -> None:
         """减少负载"""
         self._metrics.current_load = max(0, self._metrics.current_load - 1)
         if self._metrics.current_load < self.max_concurrency and self._status == WorkerStatus.BUSY:
             self._status = WorkerStatus.IDLE
 
-    def record_completion(self, success: bool, response_time: float):
+    def record_completion(self, success: bool, response_time: float) -> None:
         """记录任务完成"""
         self._metrics.total_completed += 1
         if success:
@@ -160,7 +171,7 @@ class WorkerAbstract(BaseMembrane):
         else:
             self._metrics.total_failed += 1
 
-    def update_heartbeat(self, timestamp: float):
+    def update_heartbeat(self, timestamp: float) -> None:
         """更新心跳时间"""
         self._metrics.last_heartbeat = timestamp
         if self._status == WorkerStatus.OFFLINE:

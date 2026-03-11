@@ -31,7 +31,7 @@ class ProjectPaths:
         return Path(
             os.environ.get(
                 "BOS_ROOT",
-                os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../..")),
+                os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")),
             )
         )
 

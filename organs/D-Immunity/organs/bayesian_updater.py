@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
@@ -88,7 +88,7 @@ class BayesianUpdater(BaseMembrane):
             threat_type: category string (e.g. "WRITE_VIOLATION", "SACRED_PATH_ACCESS")
             occurred: True if threat materialised, False if it was a false positive
         """
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
         conn = sqlite3.connect(self.perf_db)
         try:
             # Upsert: insert with priors if not exists, then update

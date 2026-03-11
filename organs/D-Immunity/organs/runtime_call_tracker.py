@@ -15,7 +15,6 @@ import logging
 import threading
 import time
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
 
 _log = logging.getLogger(__name__)
 
@@ -23,20 +22,17 @@ _log = logging.getLogger(__name__)
 # BaseMembrane import with fallback for direct execution / test environments
 # ---------------------------------------------------------------------------
 try:
-    from base_membrane import BaseMembrane  # type: ignore[import]
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
     try:
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # type: ignore[import]
+        from nucleus.Z_Spore.init.base_membrane import BaseMembrane
     except ImportError:
-        try:
-            from nucleus.Z_Spore.init.base_membrane import BaseMembrane  # type: ignore[import]
-        except ImportError:
-            # Minimal stand-in so the module is importable in isolation
-            class BaseMembrane:  # type: ignore[no-redef]
-                organ_name: str = "RuntimeCallTracker"
+        # Minimal stand-in so the module is importable in isolation
+        class BaseMembrane:
+            organ_name: str = "RuntimeCallTracker"
 
-                def validate_internal_state(self) -> bool:
-                    return True
+            def validate_internal_state(self) -> bool:
+                return True
 
 
 # ---------------------------------------------------------------------------
@@ -81,7 +77,7 @@ class RuntimeCallTracker(BaseMembrane):
     _singleton_lock: threading.Lock = threading.Lock()
 
     @classmethod
-    def get_instance(cls) -> "RuntimeCallTracker":
+    def get_instance(cls) -> RuntimeCallTracker:
         """Return the module-level singleton instance."""
         return get_tracker()
 
@@ -184,7 +180,7 @@ class RuntimeCallTracker(BaseMembrane):
         membrane.
         """
         try:
-            from organs.D_Immunity.organs.immunity_guard import ImmunityGuard  # type: ignore[import]
+            from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
 
             guard = ImmunityGuard()
             guard._freeze_agent(
@@ -203,12 +199,12 @@ class RuntimeCallTracker(BaseMembrane):
                 exc,
             )
 
-    def get_stats(self) -> dict[str, dict]:
+    def get_stats(self) -> dict[str, dict[str, float | int | str]]:
         """Return per-agent stats: ``{agent_id: {rate, call_count, anomaly_level}}``."""
         with self._lock:
             agent_ids = list(self._windows.keys())
 
-        stats: dict[str, dict] = {}
+        stats: dict[str, dict[str, float | int | str]] = {}
         now = time.monotonic()
         cutoff = now - self.WINDOW_SECONDS
 

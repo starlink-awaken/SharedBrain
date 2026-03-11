@@ -440,7 +440,7 @@ class PolishingStageHelper:
             results (list), detail (str)
         """
         try:
-            from conductor.arena.arena import Arena, Scenario  # noqa: PLC0415
+            from organs.D_Execution.organs.arena_harness import Arena, Scenario  # noqa: PLC0415
         except ImportError:
             return {
                 "arena_score": 0.0,

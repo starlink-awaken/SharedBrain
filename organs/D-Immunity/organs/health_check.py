@@ -12,6 +12,7 @@ Tags:
 Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+# mypy: disable-error-code=valid-type
 import importlib.util
 import logging
 import os
@@ -33,13 +34,17 @@ _project_root = os.path.abspath(os.path.join(_current_dir, "../../.."))
 # 导入 base_membrane
 base_membrane_path = os.path.join(_project_root, "nucleus/Z-Spore/init/base_membrane.py")
 spec_bm = importlib.util.spec_from_file_location("base_membrane", base_membrane_path)
+if spec_bm is None or spec_bm.loader is None:
+    raise RuntimeError(f"无法加载 base_membrane: {base_membrane_path}")
 base_membrane = importlib.util.module_from_spec(spec_bm)
 spec_bm.loader.exec_module(base_membrane)
-BaseMembrane = base_membrane.BaseMembrane
+_BaseMembrane = base_membrane.BaseMembrane
 
 # 导入 metrics
 metrics_path = os.path.join(_project_root, "nucleus/Z-Spore/engine/metrics.py")
 spec_metrics = importlib.util.spec_from_file_location("metrics", metrics_path)
+if spec_metrics is None or spec_metrics.loader is None:
+    raise RuntimeError(f"无法加载 metrics: {metrics_path}")
 metrics = importlib.util.module_from_spec(spec_metrics)
 spec_metrics.loader.exec_module(metrics)
 ExternalMetricsRegistry = metrics.MetricsRegistry
@@ -68,10 +73,10 @@ class ComponentInfo:
     metadata: dict[str, Any] = field(default_factory=dict)
 
 
-class HealthCheck(BaseMembrane):
+class HealthCheck(_BaseMembrane):  # type: ignore[misc]
     """健康检查器 - 系统健康状态监控中心"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="nucleus/Z-Microkernel/organs/health_check.py")
         self._external_metrics_registry = get_registry()
         self._components: dict[str, ComponentInfo] = {}
@@ -198,7 +203,7 @@ class HealthCheck(BaseMembrane):
         snapshots = self._external_metrics_registry.get_all()
 
         # 格式化指标
-        metrics = {"counters": {}, "gauges": {}, "histograms": {}, "snapshots": []}
+        metrics: dict[str, Any] = {"counters": {}, "gauges": {}, "histograms": {}, "snapshots": []}
 
         for snapshot in snapshots:
             metrics["snapshots"].append(
@@ -311,7 +316,7 @@ class HealthCheck(BaseMembrane):
         return HealthStatus.UNKNOWN
 
     @property
-    def metrics(self) -> ExternalMetricsRegistry:
+    def metrics(self) -> Any:
         """获取外部指标注册表"""
         return self._external_metrics_registry
 

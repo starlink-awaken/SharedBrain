@@ -6,10 +6,25 @@ Layer: L3
 ---
 """
 
-import logging
+# mypy: disable-error-code=no-redef
 
-from base_membrane import BaseMembrane
-from env_resolver import Config
+import logging
+from typing import Any
+
+try:
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane
+except ImportError:
+    class _BaseMembrane:
+        def __init__(self, metadata_path: str = "unknown", **kwargs: Any) -> None:
+            pass
+
+        def validate_internal_state(self) -> bool:
+            return True
+
+try:
+    from .env_resolver import Config
+except ImportError:
+    Config = Any
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -36,15 +51,15 @@ Constraint: "[!!] IMMUNE_REFLECTION"
 
 _log = logging.getLogger(__name__)
 
-class ReflectionEngine(BaseMembrane):
-    def __init__(self):
+class ReflectionEngine(_BaseMembrane):
+    def __init__(self) -> None:
         super().__init__(metadata_path="D-Immunity/organs/reflection_engine.py")
         self.config = Config
 
-    def validate_internal_state(self):
+    def validate_internal_state(self) -> bool:
         return True
 
-    def process_reflection(self, task_id, summary, proposal):
+    def process_reflection(self, task_id: str, summary: str, proposal: Any) -> bool:
         _log.info("🪞 [ReflectionEngine] 正在蒸馏任务 {task_id} 的经验...")
         # 简化版逻辑
         return True

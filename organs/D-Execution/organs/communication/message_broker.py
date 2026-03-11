@@ -4,7 +4,7 @@ import threading
 from collections import defaultdict
 from collections.abc import Callable
 
-from role_message import RoleMessage
+from .role_message import RoleMessage
 
 """
 ---

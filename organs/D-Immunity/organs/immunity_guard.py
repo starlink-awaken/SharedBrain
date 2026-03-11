@@ -6,6 +6,8 @@ Layer: L3
 ---
 """
 
+# mypy: disable-error-code=no-redef
+
 import logging
 import os
 import shutil
@@ -17,9 +19,9 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from immunity_exceptions import ThreatLevelExceededError
-
 from nucleus.interfaces import ISecurity
+
+from .immunity_exceptions import ThreatLevelExceededError
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -48,6 +50,7 @@ _log = logging.getLogger(__name__)
 
 __all__ = ["ImmunityGuard", "THREAT_RESPONSES", "SACRED_PATHS", "WHITELIST"]
 # ImmunityGuard: 审计钩子拦截、RBAC 权限检查、威胁响应与隔离的核心安全器官。
+_ALERT_BRIDGE: Any = None
 
 if "BOS_ROOT" in os.environ:
     pass
@@ -60,10 +63,14 @@ else:
 
 # 必须继承基础物理沙盒膜
 try:
-    from base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane
 except ImportError:
-    sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
-    from base_membrane import BaseMembrane
+    class _BaseMembrane:
+        def __init__(self, metadata_path: str = "unknown", **kwargs: Any) -> None:
+            pass
+
+        def validate_internal_state(self) -> bool:
+            return True
 
 # 威胁等级响应动作
 THREAT_RESPONSES = {
@@ -236,7 +243,7 @@ def _is_address_allowed(address: Any, whitelist_str: str) -> bool:
     return False
 
 
-class ImmunityGuard(BaseMembrane, ISecurity):
+class ImmunityGuard(_BaseMembrane, ISecurity):
     """B-OS 免疫层的物理执行器官
 
     职责：执行《免疫层沙盒防线与异常调度协议 v1.0》的底层拦截与惩罚机制，
@@ -442,7 +449,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             if _memory_path not in sys.path:
                 sys.path.insert(0, _memory_path)
 
-            from role_manager import RoleManager  # type: ignore[import-not-found]
+            from organs.D_Memory.organs.role_manager import RoleManager
 
             db_path = os.path.join(_project_root, "organs", "D-Memory", "data", "roles.db")
             role_manager = RoleManager(db_path=db_path)
@@ -499,7 +506,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             conn.execute("PRAGMA journal_mode=DELETE")
         except sqlite3.OperationalError:
             pass  # Ignore if already in other mode
-        conn.isolation_level = ""  # Restore autocommit
+        conn.isolation_level = None  # Preserve autocommit mode after PRAGMA setup
         conn.execute("PRAGMA synchronous=NORMAL")
         conn.row_factory = sqlite3.Row
 
@@ -1000,7 +1007,9 @@ class ImmunityGuard(BaseMembrane, ISecurity):
                 "sample_codes": [str(args)],
                 "metadata": {"reason": "Frequent security violation", "event": event},
             }
-            Coordinator.call(uri, params)
+            result = Coordinator.call(uri, params)
+            if hasattr(result, "close"):
+                result.close()
         except (TypeError, RuntimeError) as e:
             _log.info("⚠️ [Immunity] Failed to trigger auto-heal: %s", e)
 
@@ -1049,12 +1058,13 @@ class ImmunityGuard(BaseMembrane, ISecurity):
             from .monitoring.alert_manager import AlertManager, ImmunityAlertBridge
 
             # 获取或创建 AlertManager 单例
-            if not hasattr(ImmunityGuard, "_alert_bridge"):
+            global _ALERT_BRIDGE
+            if _ALERT_BRIDGE is None:
                 alert_manager = AlertManager()
-                ImmunityGuard._alert_bridge = ImmunityAlertBridge(alert_manager)
+                _ALERT_BRIDGE = ImmunityAlertBridge(alert_manager)
 
             # 通知桥接
-            ImmunityGuard._alert_bridge.on_threat_detected(
+            _ALERT_BRIDGE.on_threat_detected(
                 agent_id=agent_id,
                 event=event,
                 args=args,
@@ -1066,7 +1076,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
         except (TypeError, ValueError, AttributeError, RuntimeError) as e:
             _log.error("触发告警失败：%s", e)
 
-    def get_audit_log(self, limit: int = 100) -> list[dict]:
+    def get_audit_log(self, limit: int = 100) -> list[dict[str, Any]]:
         """获取审计日志"""
         with self._get_connection() as conn:
             cursor = conn.execute("SELECT * FROM audit_logs ORDER BY id DESC LIMIT ?", (limit,))
@@ -1438,7 +1448,7 @@ class ImmunityGuard(BaseMembrane, ISecurity):
 
     # --- 时间旅行与状态回溯 (Phase 4 Task 4) ---
 
-    def perform_time_travel(self, commit_hash: str, workspace_path: str = None) -> bool:
+    def perform_time_travel(self, commit_hash: str, workspace_path: str | None = None) -> bool:
         """
         结合 Git Worktree，确保在任何错误纠正阶段能够执行时间旅行 (Time-Travel) 回溯。
         """

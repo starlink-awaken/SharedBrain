@@ -1,0 +1,54 @@
+model = "gpt-5.4"
+[mcp_servers.MCP_DOCKER]
+type = "stdio"
+command = "docker"
+args = ["mcp", "gateway", "run"]
+
+[mcp_servers.serena]
+type = "stdio"
+command = "uvx"
+args = ["--from", "git+https://github.com/oraios/serena", "serena", "start-mcp-server", "--context", "ide-assistant", "--enable-web-dashboard", "false"]
+
+[mcp_servers.web-reader]
+type = "http"
+url = "https://open.bigmodel.cn/api/mcp/web_reader/mcp"
+headers = { Authorization = "Bearer 8229df096deb42beabffd549afd20d1d.AWHwle8VnULawJn6" }
+
+[mcp_servers.web-reader.http_headers]
+Authorization = "Bearer 8229df096deb42beabffd549afd20d1d.AWHwle8VnULawJn6"
+
+[mcp_servers.web-search-prime]
+type = "http"
+url = "https://open.bigmodel.cn/api/mcp/web_search_prime/mcp"
+headers = { Authorization = "Bearer 8229df096deb42beabffd549afd20d1d.AWHwle8VnULawJn6" }
+
+[mcp_servers.web-search-prime.http_headers]
+Authorization = "Bearer 8229df096deb42beabffd549afd20d1d.AWHwle8VnULawJn6"
+
+[mcp_servers.zai-mcp-server]
+type = "stdio"
+command = "npx"
+args = ["-y", "@z_ai/mcp-server"]
+
+[mcp_servers.zai-mcp-server.env]
+Z_AI_API_KEY = "8229df096deb42beabffd549afd20d1d.AWHwle8VnULawJn6"
+Z_AI_MODE = "ZHIPU"
+
+[mcp_servers.zread]
+type = "http"
+url = "https://open.bigmodel.cn/api/mcp/zread/mcp"
+headers = { Authorization = "Bearer 8229df096deb42beabffd549afd20d1d.AWHwle8VnULawJn6" }
+
+[mcp_servers.zread.http_headers]
+Authorization = "Bearer 8229df096deb42beabffd549afd20d1d.AWHwle8VnULawJn6"
+
+[features]
+unified_exec = true
+shell_snapshot = true
+steer = true
+
+[notice.model_migrations]
+"gpt-5.3-codex" = "gpt-5.4"
+
+[projects."/Volumes/Model/Workspace/SharedBrain"]
+trust_level = "trusted"

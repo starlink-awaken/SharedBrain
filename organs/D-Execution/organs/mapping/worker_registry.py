@@ -5,9 +5,9 @@ import sys
 from threading import RLock
 from typing import Any
 
-from worker_abstraction import WorkerAbstract, WorkerCapability, WorkerStatus
-
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+
+from .worker_abstraction import WorkerAbstract, WorkerCapability, WorkerStatus
 
 """
 ---
@@ -39,7 +39,7 @@ _log = logging.getLogger(__name__)
 
 # Import base membrane
 try:
-    from base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
     from pathlib import Path
 

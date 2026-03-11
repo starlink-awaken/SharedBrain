@@ -1,0 +1,5 @@
+{
+  "enabled": true,
+  "default_profile": "agent-core",
+  "show_tip": true
+}

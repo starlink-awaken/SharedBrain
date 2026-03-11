@@ -2,10 +2,10 @@ import json
 import logging
 import sqlite3
 
-from role_permissions import Effect, RolePolicy
+from .role_permissions import Effect, RolePolicy
 
 try:
-    from base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
     try:
         from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane

@@ -33,7 +33,7 @@ Keywords: [conductor, symphony, orchestration, multi-agent, phase, track, SSOT]
 | `workflow.md` | 工作流定义——开发、测试、部署的标准工作流程 | 了解标准工作流程时 |
 | `tracks.md` | 工作轨道总览——所有活跃工作轨道的索引 | 了解当前工作方向和优先级时 |
 | `tracks/` | 单独轨道定义目录——每个工作轨道的详细规范 | 查看或定义具体工作轨道时 |
-| `arena/` | Arena 编排与评估支撑代码——agent 竞技场、场景定义、性能评估 harness | 配置、扩展或查看 agent 评估环境时 |
+| `arena/` | Arena 历史兼容入口——保留旧导入路径，真实实现已迁至 `organs/D-Execution/organs/arena_harness.py` | 维护历史导入兼容或定位迁移归属时 |
 | `code_styleguides/` | 代码风格指南（`python.md` 等） | 查阅语言特定编码规范时 |
 | `setup_state.json` | 系统设置状态持久化 | 读取或更新系统初始化状态时 |
 
@@ -72,16 +72,16 @@ tracks/
 
 ### Arena 配置
 
-`arena/arena.py` 是 arena 编排与评估 harness 入口，`arena/__init__.py` 暴露配置接口。修改 agent 评估环境时，同步检查 `bin/devtools/arena_engine.py` 是否仍与这里的语义一致。
+`arena/arena.py` 现在是兼容导入壳，真实的 arena 编排与评估 harness 位于 `organs/D-Execution/organs/arena_harness.py`。修改 agent 评估环境时，优先修改正式实现，并同步检查 `bin/devtools/arena_engine.py` 是否仍与这里的语义一致。
 
 ## 🔗 依赖关系
 
-- **依赖于**: 核心运行时约束（架构/接口语义），以及少量标准库/评估支撑模块（仅限 `arena/` 等受控目录）
+- **依赖于**: 核心运行时约束（架构/接口语义），以及少量兼容壳/文档映射（`arena/` 为历史兼容入口）
 - **被依赖于**: 所有开发工作（技术决策参考），`bin/devtools/`（遵循风格指南），`nucleus/`（遵循架构原则），测试与评估工具链（读取编排/arena 约定），CI/CD（workflow 定义参考）
 - **对外接口**:
   - Markdown 文档（人类可读）
   - `setup_state.json`（机器可读状态）
-  - `arena/arena.py`（编程接口）
+  - `arena/arena.py`（历史兼容编程接口）
 
 ## ✅ 验证与测试
 

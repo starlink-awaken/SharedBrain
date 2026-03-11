@@ -1,6 +1,17 @@
 import logging
+from typing import Any
 
-from base_membrane import BaseMembrane
+# mypy: disable-error-code=no-redef
+
+try:
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane
+except ImportError:
+    class _BaseMembrane:
+        def __init__(self, metadata_path: str = "unknown", **kwargs: Any) -> None:
+            pass
+
+        def validate_internal_state(self) -> bool:
+            return True
 
 """
 ---
@@ -26,13 +37,13 @@ Summary: '代谢锁 (MetabolicLock)：负责对意图粒子拓扑与能量预算
 
 _log = logging.getLogger(__name__)
 
-class MetabolicLock(BaseMembrane):
+class MetabolicLock(_BaseMembrane):
     """代谢锁 - 确保系统调度不进入死循环且不发生能量破产的物理防线"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="nucleus/Z-Microkernel/organs/metabolic_lock.py")
 
-    def validate_dag(self, particles: list) -> tuple[bool, str, str]:
+    def validate_dag(self, particles: list[Any]) -> tuple[bool, str, str]:
         """对粒子群进行 DAG 校验 (Topological Sort)。
 
         Args:
@@ -45,7 +56,7 @@ class MetabolicLock(BaseMembrane):
             return True, "PASS", "DAG_EMPTY"
 
         # 1. 构建邻接表与入度表
-        adj = {p.id: [] for p in particles}
+        adj: dict[str, list[str]] = {p.id: [] for p in particles}
         in_degree = {p.id: 0 for p in particles}
         all_ids = {p.id for p in particles}
 
@@ -58,7 +69,7 @@ class MetabolicLock(BaseMembrane):
                 in_degree[p.id] += 1
 
         # 2. Kahn's Algorithm
-        queue = [nid for nid in all_ids if in_degree[nid] == 0]
+        queue: list[str] = [nid for nid in all_ids if in_degree[nid] == 0]
         count = 0
 
         while queue:
@@ -76,7 +87,7 @@ class MetabolicLock(BaseMembrane):
         return True, "PASS", "DAG_VALID"
 
     def validate_energy_budget(
-        self, particles: list, current_balance: float
+        self, particles: list[Any], current_balance: float
     ) -> tuple[bool, str, str]:
         """验证任务粒子群的能量总预算。
 
@@ -132,7 +143,7 @@ class MetabolicLock(BaseMembrane):
         pid: int | None = None,
         max_cpu_pct: float = 80.0,
         max_mem_mb: float = 2048.0,
-    ) -> dict:
+    ) -> dict[str, str | int | float | bool | None]:
         """Sample resource usage for an agent's process using psutil.
 
         Returns:
@@ -193,7 +204,7 @@ class MetabolicLock(BaseMembrane):
         self,
         max_memory_bytes: int | None = None,
         max_cpu_seconds: int | None = None,
-    ) -> dict:
+    ) -> dict[str, str | bool]:
         """Set hard resource limits via resource.setrlimit.
 
         Returns {"memory_set": bool, "cpu_set": bool, "platform": str}.
@@ -202,7 +213,11 @@ class MetabolicLock(BaseMembrane):
         """
         import sys
 
-        result: dict = {"memory_set": False, "cpu_set": False, "platform": sys.platform}
+        result: dict[str, str | bool] = {
+            "memory_set": False,
+            "cpu_set": False,
+            "platform": sys.platform,
+        }
         try:
             import resource
 
@@ -227,7 +242,7 @@ class MetabolicLock(BaseMembrane):
         return result
 
     @staticmethod
-    def ebpf_status() -> dict:
+    def ebpf_status() -> dict[str, str | bool]:
         """Return eBPF availability status.
 
         On Linux with bcc installed: would show real syscall monitoring.
@@ -235,7 +250,11 @@ class MetabolicLock(BaseMembrane):
         """
         import sys
 
-        status: dict = {"available": False, "platform": sys.platform, "reason": ""}
+        status: dict[str, str | bool] = {
+            "available": False,
+            "platform": sys.platform,
+            "reason": "",
+        }
 
         if sys.platform != "linux":
             status["reason"] = (

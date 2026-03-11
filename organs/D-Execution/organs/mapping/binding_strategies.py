@@ -1,7 +1,7 @@
 import logging
 from abc import ABC, abstractmethod
 
-from worker_abstraction import WorkerAbstract, WorkerStatus
+from .worker_abstraction import WorkerAbstract, WorkerStatus
 
 """
 ---

@@ -107,10 +107,10 @@ class AlertManager:
     4. 记录告警历史
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._alerts: dict[str, Alert] = {}
         self._history: list[dict[str, Any]] = []
-        self._callbacks: dict[AlertSeverity, list[Callable]] = {
+        self._callbacks: dict[AlertSeverity, list[Callable[[Alert], None]]] = {
             severity: [] for severity in AlertSeverity
         }
 

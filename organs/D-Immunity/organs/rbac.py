@@ -37,10 +37,6 @@ Layer: L3
 _log = logging.getLogger(__name__)
 Role = str
 Resource = str
-
-
-Role = str
-Resource = str
 Action = str
 
 

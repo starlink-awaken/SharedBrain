@@ -6,6 +6,8 @@ Layer: L3
 ---
 """
 
+# mypy: disable-error-code=no-redef
+
 from __future__ import annotations
 
 import logging
@@ -15,15 +17,14 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from rbac import Decision, is_allowed
+from .rbac import Decision, is_allowed
 
 try:
-    from base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane
 except ImportError:
-    try:
-        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-    except ImportError:
-        BaseMembrane = object  # type: ignore[misc,assignment]
+    class _BaseMembrane:
+        def __init__(self, metadata_path: str = "unknown", **kwargs: Any) -> None:
+            pass
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -67,7 +68,7 @@ class PermissionContext:
     role: str
 
 
-class SecurityManager(BaseMembrane):
+class SecurityManager(_BaseMembrane):
     def __init__(
         self,
         archetype_loader: Any = None,

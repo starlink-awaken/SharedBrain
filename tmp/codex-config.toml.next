@@ -1,0 +1,52 @@
+model = "gpt-5.4"
+model_reasoning_effort = "medium"
+personality = "pragmatic"
+
+[features]
+unified_exec = true
+shell_snapshot = true
+enable_request_compression = true
+fast_mode = true
+personality = true
+
+[mcp_servers.serena]
+type = "stdio"
+command = "uvx"
+args = ["--from", "git+https://github.com/oraios/serena", "serena", "start-mcp-server", "--context", "ide-assistant", "--enable-web-dashboard", "false"]
+
+[mcp_servers.openaiDeveloperDocs]
+url = "https://developers.openai.com/mcp"
+
+[mcp_servers.MCP_DOCKER]
+type = "stdio"
+command = "docker"
+args = ["mcp", "gateway", "run"]
+
+[mcp_servers.web-reader]
+type = "http"
+url = "https://open.bigmodel.cn/api/mcp/web_reader/mcp"
+bearer_token_env_var = "BIGMODEL_API_KEY"
+
+[mcp_servers.web-search-prime]
+type = "http"
+url = "https://open.bigmodel.cn/api/mcp/web_search_prime/mcp"
+bearer_token_env_var = "BIGMODEL_API_KEY"
+
+[mcp_servers.zread]
+type = "http"
+url = "https://open.bigmodel.cn/api/mcp/zread/mcp"
+bearer_token_env_var = "BIGMODEL_API_KEY"
+
+[mcp_servers.zai-mcp-server]
+type = "stdio"
+command = "npx"
+args = ["-y", "@z_ai/mcp-server"]
+
+[mcp_servers.zai-mcp-server.env]
+Z_AI_MODE = "ZHIPU"
+
+[projects."/Volumes/Model/Workspace/SharedBrain"]
+trust_level = "trusted"
+
+[notice.model_migrations]
+"gpt-5.3-codex" = "gpt-5.4"
