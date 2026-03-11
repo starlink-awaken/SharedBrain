@@ -419,7 +419,7 @@ class TestWorkflowEngine:
         """Workstreams added inside a phase context are retrievable."""
         engine = WorkflowEngine(name="WS Engine")
         with engine.phase(WorkflowPhase.EXECUTE) as ctx:
-            ctx.add_workstream(WorkstreamSpec(ws_id="ws-001", title="Backend API"))
+            ctx.add_workstream(ws_id="ws-001", title="Backend API")
         workstreams = engine.get_all_workstreams()
         ids = [ws.ws_id for ws in workstreams]
         assert "ws-001" in ids
