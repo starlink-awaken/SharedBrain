@@ -129,5 +129,4 @@ def make_request(path: str, method: str = "GET", payload: dict = None) -> dict:
         sys.exit(1)
 
 def bos_call(uri: str, payload: dict = None) -> dict:
-    return make_request("/call", method="POST", payload={"uri": uri, "payload": payload or {}})
-
+    return make_request("/bos/rpc", method="POST", payload={"uri": uri, "params": payload or {}})

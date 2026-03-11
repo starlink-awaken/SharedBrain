@@ -206,6 +206,7 @@ async def _metrics_middleware(request: Request, call_next):  # type: ignore[no-u
 class RpcRequest(BaseModel):
     uri: str
     params: dict[str, Any] = {}
+    payload: dict[str, Any] = {}
 
 
 class SessionCreateRequest(BaseModel):
@@ -217,17 +218,28 @@ class SessionCreateRequest(BaseModel):
 # ---------------------------------------------------------------------------
 
 
-@app.post("/bos/rpc")
-async def rpc_endpoint(req: RpcRequest) -> dict[str, Any]:
+async def _dispatch_rpc(req: RpcRequest) -> dict[str, Any]:
     """Forward a ``bos://`` URI call through the organ router."""
     print(f"📥 [Daemon] Received RPC: {req.uri}")
     try:
         if not _router_available or _Router is None:
             return {"status": "error", "message": "Router subsystem unavailable"}
-        result: Any = await _Router.call(req.uri, req.params)
+        params = req.params or req.payload or {}
+        result: Any = await _Router.call(req.uri, params)
         return result  # type: ignore[return-value]
     except Exception as exc:  # noqa: BLE001
         return {"status": "error", "message": str(exc)}
+
+
+@app.post("/bos/rpc")
+async def rpc_endpoint(req: RpcRequest) -> dict[str, Any]:
+    return await _dispatch_rpc(req)
+
+
+@app.post("/call")
+async def rpc_endpoint_legacy(req: RpcRequest) -> dict[str, Any]:
+    """Legacy RPC alias kept for CLI compatibility."""
+    return await _dispatch_rpc(req)
 
 
 @app.post("/bos/session/create")
@@ -352,6 +364,23 @@ async def health_simple() -> dict[str, str]:
     return {"status": "ok"}
 
 
+@app.get("/status")
+async def status_endpoint() -> dict[str, Any]:
+    """Legacy status endpoint kept for older CLI/dashboard callers."""
+    health = await health_endpoint()
+    return {
+        "microkernel": {
+            "status": health.get("status", "unknown"),
+            "version": health.get("version", "unknown"),
+        },
+        "components": health.get("components", {}),
+        "uptime_seconds": health.get("components", {})
+        .get("daemon", {})
+        .get("uptime_seconds", 0),
+        "metadata": health.get("metadata", {}),
+    }
+
+
 # ---------------------------------------------------------------------------
 # Metrics placeholder (M3)
 # ---------------------------------------------------------------------------
@@ -408,8 +437,8 @@ async def sse_events_endpoint(request: Request):
     async def event_generator():  # noqa: ANN202
         try:
             from organs.D_Execution.organs.engine.event_bus import (  # noqa: PLC0415
-                EventBus,
                 BOSEvent,  # noqa: F401
+                EventBus,
             )
         except ImportError:
             yield (

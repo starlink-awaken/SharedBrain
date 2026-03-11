@@ -29,10 +29,13 @@ Unit Tests for ExecutionCoordinator
 """
 import sys
 import unittest
+import os
 
 import pytest
 
 # 添加路径
+os.environ.setdefault("BOS_ROOT", "/tmp/sharedbrain-test")
+os.makedirs("/tmp/sharedbrain-test/data/db/organs/execution", exist_ok=True)
 sys.path.insert(0, "organs/D-Execution/organs")
 sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 

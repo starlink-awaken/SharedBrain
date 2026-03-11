@@ -10,6 +10,7 @@ Layer: L3
 
 import logging
 import os
+import sqlite3
 import sys
 import time
 from typing import Any
@@ -226,7 +227,17 @@ class ExecutionCoordinator(BaseMembrane):
     async def _handle_execution_call(
         self, resource: str, action: str, params: dict[str, Any] | None
     ) -> dict[str, Any]:
-        if resource == "status":
+        if resource == "intent" and action == "digest":
+            return self._compat_intent_digest(params)
+        elif resource == "task" and action == "list":
+            return self._compat_task_list()
+        elif resource == "task" and action == "status":
+            return self._compat_task_status(params)
+        elif resource == "results" and action == "list":
+            return self._compat_results_list()
+        elif resource == "swarm" and action == "radar":
+            return self._compat_swarm_radar()
+        elif resource == "status":
             agent_status = self.agent_orchestrator.get_status()
             tool_list = self.tool_dispatcher.list_tools()
             return {
@@ -241,6 +252,156 @@ class ExecutionCoordinator(BaseMembrane):
         elif resource == "health":
             return self.health_check()
         return {"status": "error", "message": f"Unknown execution resource: {resource}"}
+
+    def _compat_intent_digest(self, params: dict[str, Any] | None) -> dict[str, Any]:
+        payload = params or {}
+        goal = str(payload.get("goal") or payload.get("intent") or "").strip()
+        if not goal:
+            return {"status": "error", "message": "Intent goal is required"}
+
+        try:
+            task_id = self.agent_orchestrator.receive_vision(goal)
+        except Exception:
+            task_id = f"VIS-{int(time.time())}"
+
+        return {
+            "status": "success",
+            "data": {
+                "task_id": task_id,
+                "intent": goal,
+                "phase": "Anchoring",
+                "progress": 0,
+            },
+        }
+
+    def _compat_task_list(self) -> dict[str, Any]:
+        rows: list[dict[str, Any]] = []
+        db_path = getattr(self.agent_orchestrator, "db_path", None)
+        if db_path:
+            try:
+                conn = sqlite3.connect(db_path)
+                conn.row_factory = sqlite3.Row
+                visions = conn.execute(
+                    "SELECT id, content, status, created_at FROM visions ORDER BY created_at DESC LIMIT 20"
+                ).fetchall()
+                conn.close()
+                rows = [
+                    {
+                        "task_id": row["id"],
+                        "status": row["status"],
+                        "phase": self._compat_phase_for_status(row["status"]),
+                        "progress": self._compat_progress_for_status(row["status"]),
+                        "intent": row["content"],
+                    }
+                    for row in visions
+                ]
+            except Exception:
+                rows = []
+        return {"status": "success", "data": rows}
+
+    def _compat_task_status(self, params: dict[str, Any] | None) -> dict[str, Any]:
+        task_id = (params or {}).get("task_id")
+        if not task_id:
+            return {"status": "error", "message": "task_id is required"}
+
+        db_path = getattr(self.agent_orchestrator, "db_path", None)
+        if not db_path:
+            return {"status": "error", "message": "Task store unavailable"}
+
+        try:
+            conn = sqlite3.connect(db_path)
+            conn.row_factory = sqlite3.Row
+            vision = conn.execute(
+                "SELECT id, content, status FROM visions WHERE id = ?",
+                (task_id,),
+            ).fetchone()
+            task = None
+            if vision is None:
+                task = conn.execute(
+                    "SELECT id, summary, status, assigned_worker FROM tasks WHERE id = ?",
+                    (task_id,),
+                ).fetchone()
+            conn.close()
+        except Exception as exc:
+            return {"status": "error", "message": f"Task lookup failed: {exc}"}
+
+        if vision is not None:
+            status = vision["status"]
+            return {
+                "status": "success",
+                "data": {
+                    "task_id": vision["id"],
+                    "intent": vision["content"],
+                    "phase": self._compat_phase_for_status(status),
+                    "progress": self._compat_progress_for_status(status),
+                    "assigned_worker": "Unassigned",
+                    "status_text": status,
+                },
+            }
+
+        if task is not None:
+            status = task["status"]
+            return {
+                "status": "success",
+                "data": {
+                    "task_id": task["id"],
+                    "intent": task["summary"],
+                    "phase": self._compat_phase_for_status(status),
+                    "progress": self._compat_progress_for_status(status),
+                    "assigned_worker": task["assigned_worker"] or "Unassigned",
+                    "status_text": status,
+                },
+            }
+
+        return {"status": "error", "message": f"Task '{task_id}' not found"}
+
+    def _compat_results_list(self) -> dict[str, Any]:
+        return {"status": "success", "data": []}
+
+    def _compat_swarm_radar(self) -> dict[str, Any]:
+        swarm = getattr(self.agent_orchestrator, "_swarm_manager", None)
+        if swarm is None or not hasattr(swarm, "list_active"):
+            return {"status": "success", "data": []}
+
+        try:
+            handles = swarm.list_active()
+            data = [
+                {
+                    "worker_id": h.worker_id,
+                    "state": h.state.value,
+                    "eu_budget": float(getattr(h, "eu_budget", 0.0)),
+                    "eu_consumed": float(getattr(h, "eu_consumed", 0.0)),
+                    "capabilities": list(getattr(h, "capabilities", [])),
+                }
+                for h in handles
+            ]
+            return {"status": "success", "data": data}
+        except Exception as exc:
+            return {"status": "error", "message": f"Swarm radar unavailable: {exc}"}
+
+    @staticmethod
+    def _compat_phase_for_status(status: str | None) -> str:
+        status_norm = (status or "").upper()
+        if status_norm in {"PENDING", "NEW"}:
+            return "Anchoring"
+        if status_norm in {"ACTIVE", "RUNNING", "IN_PROGRESS"}:
+            return "Implementation"
+        if status_norm in {"DONE", "COMPLETED"}:
+            return "Polishing"
+        if status_norm in {"FAILED", "ERROR", "CANCELLED"}:
+            return "Failed"
+        return "Queued"
+
+    @staticmethod
+    def _compat_progress_for_status(status: str | None) -> int:
+        status_norm = (status or "").upper()
+        if status_norm in {"PENDING", "NEW"}:
+            return 0
+        if status_norm in {"ACTIVE", "RUNNING", "IN_PROGRESS"}:
+            return 50
+        if status_norm in {"DONE", "COMPLETED", "FAILED", "ERROR", "CANCELLED"}:
+            return 100
+        return 0
 
     async def _handle_economy_call(
         self, resource: str, action: str, params: dict[str, Any] | None

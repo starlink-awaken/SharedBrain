@@ -323,41 +323,41 @@ class TestNLRouter:
     def test_health_query(self) -> None:
         method, path = self.router.route("How is the system running?")
         assert method == "GET"
-        assert path == "/status"
+        assert path == "/health"
 
     def test_balance_query(self) -> None:
         method, path = self.router.route("What is my EU balance?")
-        assert method == "GET"
-        assert path == "/economy/balance"
+        assert method == "POST"
+        assert path == "bos://economy/ledger/balance"
 
     def test_swarm_query(self) -> None:
         method, path = self.router.route("Show me the swarm radar")
-        assert method == "GET"
-        assert path == "/swarm/radar"
+        assert method == "POST"
+        assert path == "bos://execution/swarm/radar"
 
     def test_task_submit(self) -> None:
         method, path = self.router.route("submit task: analyze logs")
         assert method == "POST"
-        assert path == "/tasks/submit"
+        assert path == "bos://execution/intent/digest"
 
     def test_memory_query(self) -> None:
         method, path = self.router.route("remember this fact for later")
-        assert method == "GET"
-        assert path == "/memory/query"
+        assert method == "POST"
+        assert path == "bos://memory/fact_graph/query"
 
     def test_log_query(self) -> None:
         method, path = self.router.route("show recent logs")
-        assert method == "GET"
-        assert path == "/logs/recent"
+        assert method == "POST"
+        assert path == "bos://execution/log"
 
     def test_unknown_falls_back_to_status(self) -> None:
         method, path = self.router.route("xyzzy plugh")
         assert method == "GET"
-        assert path == "/status"
+        assert path == "/health"
 
     def test_case_insensitive(self) -> None:
         method, path = self.router.route("HEALTH CHECK PLEASE")
-        assert path == "/status"
+        assert path == "/health"
 
 
 # =============================================================================

@@ -84,24 +84,22 @@ EXIT_USAGE = 2
 
 def handle_status(args):
     try:
-        data = make_request("/status")
-        # Ensure 'status' or 'components' are in the data. If it's a wrapper, unwrap it.
-        # Fallback to printing dict if it's unexpected structure
+        data = make_request("/health")
 
         console.rule("[bold cyan]B-OS System Status")
 
-        # Microkernel Info
-        mk = data.get("microkernel", {})
-        console.print(f"🧠 [bold]Kernel Status:[/] {mk.get('status', 'UNKNOWN')}")
-        console.print(f"⏱️  [bold]Uptime:[/] {mk.get('uptime_seconds', 0):.1f}s")
+        console.print(f"🧠 [bold]Kernel Status:[/] {data.get('status', 'UNKNOWN')}")
+        uptime = data.get("components", {}).get("daemon", {}).get("uptime_seconds", 0)
+        console.print(f"⏱️  [bold]Uptime:[/] {float(uptime):.1f}s")
 
-        # Components
         comps = data.get("components", {})
         table = create_table("Subsystems", ["Component", "Status", "Details"])
         for k, v in comps.items():
             status = v.get("status", "UNKNOWN")
-            status_fmt = f"[green]{status}[/]" if status == "ACTIVE" else f"[red]{status}[/]"
-            details = str(v.get("details", ""))
+            status_fmt = (
+                f"[green]{status}[/]" if status in ("ACTIVE", "healthy", "ok") else f"[red]{status}[/]"
+            )
+            details = str(v.get("detail", v.get("details", "")))
             table.add_row(k, status_fmt, details)
 
         console.print(table)
@@ -192,11 +190,16 @@ def handle_health(args):  # noqa: C901
     # Daemon vitals via /status endpoint
     if daemon_ok:
         try:
-            status_data: dict = make_request("/status")
-            mk = status_data.get("microkernel", {})
-            eu_balance: float = mk.get("eu_balance", 0.0)
-            workers_active: int = int(mk.get("workers_active", 0))
-            uptime_s: float = mk.get("uptime_seconds", 0.0)
+            status_data: dict = make_request("/health")
+            uptime_s: float = float(
+                status_data.get("components", {}).get("daemon", {}).get("uptime_seconds", 0.0)
+            )
+            eu_resp = bos_call("bos://economy/ledger/balance")
+            eu_balance = float(
+                eu_resp.get("data", {}).get("balance", eu_resp.get("balance", 0.0)) or 0.0
+            )
+            swarm_resp = bos_call("bos://execution/swarm/radar")
+            workers_active = len(swarm_resp.get("data", []))
             console.print(f"[info]Uptime:[/]          {uptime_s:.1f}s")
             console.print(f"[info]EU balance:[/]      {eu_balance:.4f} EU")
             console.print(f"[info]Active workers:[/]  {workers_active}")
@@ -1100,9 +1103,9 @@ def handle_dashboard(args):  # noqa: C901
 
         # ── Fetch data (all failures are safe) ─────────────────────────
         try:
-            status_data: dict = make_request("/status")
+            status_data: dict = make_request("/health")
         except Exception:
-            status_data = {"microkernel": {"status": "OFFLINE"}, "components": {}}
+            status_data = {"status": "OFFLINE", "components": {}}
 
         try:
             radar_raw = bos_call("bos://execution/swarm/radar")
@@ -1113,14 +1116,17 @@ def handle_dashboard(args):  # noqa: C901
             radar_data = []
 
         try:
-            eu_raw = make_request("/economy/balance")
-            eu_data: dict = eu_raw if isinstance(eu_raw, dict) else {}
+            eu_raw = bos_call("bos://economy/ledger/balance")
+            if isinstance(eu_raw, dict) and isinstance(eu_raw.get("data"), dict):
+                eu_data = eu_raw["data"]
+            else:
+                eu_data = eu_raw if isinstance(eu_raw, dict) else {}
         except Exception:
             eu_data = {}
 
         try:
-            logs_raw = make_request("/logs/recent")
-            log_entries: list = logs_raw if isinstance(logs_raw, list) else logs_raw.get("logs", [])
+            logs_raw = bos_call("bos://execution/log", {"limit": 8})
+            log_entries = logs_raw.get("logs", []) if isinstance(logs_raw, dict) else []
         except Exception:
             log_entries = []
 
@@ -1133,7 +1139,7 @@ def handle_dashboard(args):  # noqa: C901
 
         # ── Header ─────────────────────────────────────────────────────
         now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        sys_status = status_data.get("microkernel", {}).get("status", "OFFLINE")
+        sys_status = status_data.get("status", "OFFLINE")
         hdr_color = "bold green" if sys_status not in ("OFFLINE", "UNKNOWN") else "bold red"
         header_text = Text.assemble(
             ("🧠 SharedBrain B-OS  ", "bold white"),

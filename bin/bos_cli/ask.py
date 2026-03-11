@@ -38,10 +38,10 @@ from .ui import console, print_error, print_info
 
 
 class NLRouter:
-    """Map natural-language queries to ``(method, path)`` pairs.
+    """Map natural-language queries to ``(method, path_or_uri)`` pairs.
 
     The routing table uses regex patterns (case-insensitive).  The *first*
-    match wins.  Unknown queries fall back to ``GET /status``.
+    match wins.  Unknown queries fall back to ``GET /health``.
 
     Example::
 
@@ -50,14 +50,14 @@ class NLRouter:
         assert (method, uri) == ("GET", "/health")
     """
 
-    # (pattern, method, path) — first match wins
+    # (pattern, method, path_or_uri) — first match wins
     ROUTING_TABLE: list[tuple[str, str, str]] = [
-        (r"(health|status|how\s+is|running|is\s+.*up)", "GET", "/status"),
-        (r"(balance|eu\b|energy\s+unit|economy)", "GET", "/economy/balance"),
-        (r"(worker|swarm|agent|radar)", "GET", "/swarm/radar"),
-        (r"(task|submit|run|execute|analyze|analyse)", "POST", "/tasks/submit"),
-        (r"(memory|remember|fact|knowledge)", "GET", "/memory/query"),
-        (r"(log|recent|history|what\s+happened)", "GET", "/logs/recent"),
+        (r"(health|status|how\s+is|running|is\s+.*up)", "GET", "/health"),
+        (r"(balance|eu\b|energy\s+unit|economy)", "POST", "bos://economy/ledger/balance"),
+        (r"(worker|swarm|agent|radar)", "POST", "bos://execution/swarm/radar"),
+        (r"(task|submit|run|execute|analyze|analyse)", "POST", "bos://execution/intent/digest"),
+        (r"(memory|remember|fact|knowledge)", "POST", "bos://memory/fact_graph/query"),
+        (r"(log|recent|history|what\s+happened)", "POST", "bos://execution/log"),
     ]
 
     _COMPILED: list[tuple[re.Pattern[str], str, str]] | None = None
@@ -77,14 +77,14 @@ class NLRouter:
             text: Raw natural-language query.
 
         Returns:
-            Tuple of HTTP method and path, e.g. ``("GET", "/health")``.
-            Falls back to ``("GET", "/status")`` if no pattern matches.
+            Tuple of HTTP method and path/URI, e.g. ``("GET", "/health")``.
+            Falls back to ``("GET", "/health")`` if no pattern matches.
         """
         assert self._COMPILED is not None
         for compiled_pat, method, path in self._COMPILED:
             if compiled_pat.search(text):
                 return method, path
-        return "GET", "/status"
+        return "GET", "/health"
 
 
 # ---------------------------------------------------------------------------
@@ -123,23 +123,25 @@ def handle_ask(args: object) -> None:
 
     # --- route to endpoint ----------------------------------------------
     router = NLRouter()
-    method, path = router.route(query)
+    method, target = router.route(query)
 
     if not as_json:
         console.print(
             f"[dim]🔍 Query:[/] [cyan]{query}[/]  "
             f"[dim]complexity=[/][yellow]{complexity_label}[/]  "
-            f"[dim]→[/] [green]{method} {path}[/]"
+            f"[dim]→[/] [green]{method} {target}[/]"
         )
 
     # --- call daemon ----------------------------------------------------
     try:
         if method == "GET":
-            data = make_request(path)
-        else:
-            # For POST routes derive a minimal payload from the query text
+            data = make_request(target)
+        elif target.startswith("bos://"):
             payload: dict = {"intent": query}
-            data = make_request(path, method="POST", payload=payload)
+            data = bos_call(target, payload)
+        else:
+            payload: dict = {"intent": query}
+            data = make_request(target, method="POST", payload=payload)
     except DaemonConnectionError as exc:
         print_error(str(exc))
         print_info("Hint: Start the daemon with `python3 bin/bos_daemon/main.py`")
@@ -152,7 +154,7 @@ def handle_ask(args: object) -> None:
     if as_json:
         print(json.dumps(data, indent=2, default=str))
     else:
-        _render_response(query, method, path, data)
+        _render_response(query, method, target, data)
 
 
 def _render_response(query: str, method: str, path: str, data: object) -> None:
