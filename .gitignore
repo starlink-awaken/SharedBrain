@@ -189,3 +189,7 @@ nucleus/Z-Spore/archetypes/history/archetype_vis_*.json
 /config/env/*.toml
 !/config/env/*.example
 !/config/env/.gitkeep
+
+# Corrupted DB backups - never commit
+*.db.bak
+*.db.corrupted.bak
