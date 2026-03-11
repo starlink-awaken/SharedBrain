@@ -33,6 +33,7 @@ not present.
 
 import asyncio
 import json
+import logging
 import os
 import socket
 import sqlite3
@@ -56,6 +57,8 @@ from pydantic import BaseModel
 _REPO_ROOT = Path(__file__).parent.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
+
+_log = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Nucleus imports — guarded so the module degrades gracefully when the full
@@ -179,7 +182,7 @@ async def heartbeat_loop() -> None:
                     load,
                 )
         except Exception as exc:  # noqa: BLE001
-            print(f"⚠️ [Daemon Heartbeat] {exc}")
+            _log.warning("⚠️ [Daemon Heartbeat] %s", exc)
         await asyncio.sleep(15)
 
 
@@ -187,7 +190,7 @@ async def heartbeat_loop() -> None:
 async def _lifespan(application: FastAPI):  # noqa: ARG001
     """FastAPI lifespan context — starts the heartbeat task on startup."""
     task = asyncio.create_task(heartbeat_loop())
-    print("🚀 [Daemon] B-OS Heartbeat activated.")
+    _log.info("🚀 [Daemon] B-OS Heartbeat activated.")
     try:
         yield
     finally:
@@ -255,7 +258,7 @@ class SessionCreateRequest(BaseModel):
 
 async def _dispatch_rpc(req: RpcRequest) -> dict[str, Any]:
     """Forward a ``bos://`` URI call through the organ router."""
-    print(f"📥 [Daemon] Received RPC: {req.uri}")
+    _log.debug("📥 [Daemon] Received RPC: %s", req.uri)
     try:
         if not _router_available or _Router is None:
             return _error_response(
@@ -293,7 +296,7 @@ async def rpc_endpoint_legacy(req: RpcRequest) -> dict[str, Any]:
 async def create_session(req: SessionCreateRequest) -> dict[str, Any]:
     """Inject a soul and create a new agent session."""
     role_id = req.soul_data.get("identity", {}).get("role_id")
-    print(f"🎭 [Daemon] Creating session for role: {role_id}")
+    _log.info("🎭 [Daemon] Creating session for role: %s", role_id)
     try:
         if _session_manager is None:
             return _error_response(
@@ -426,6 +429,47 @@ async def health_endpoint() -> dict[str, Any]:
 async def health_simple() -> dict[str, str]:
     """Lightweight liveness probe — suitable for Docker HEALTHCHECK (< 50 ms)."""
     return {"status": "ok"}
+
+
+@app.get("/ready")
+async def readiness_endpoint():  # noqa: ANN201
+    """K8s readinessProbe — verifies core dependencies are ready to serve traffic.
+
+    Distinct from ``/health`` (liveness): this endpoint returns 503 until the
+    daemon can actually accept and route requests (storage accessible, key
+    modules loaded).  Kubernetes will hold traffic until this returns 200.
+    """
+    from fastapi.responses import JSONResponse
+
+    checks: dict[str, str] = {}
+    all_ok = True
+
+    # Check 1: SQLite storage accessible
+    try:
+        con = sqlite3.connect(str(_DISCOVERY_DB), timeout=2)
+        con.execute("SELECT 1")
+        con.close()
+        checks["storage"] = "ok"
+    except Exception as exc:  # noqa: BLE001
+        checks["storage"] = f"error: {exc}"
+        all_ok = False
+
+    # Check 2: Router subsystem loaded
+    checks["router"] = "ok" if _router_available else "unavailable"
+    if not _router_available:
+        all_ok = False
+
+    # Check 3: Session manager loaded
+    checks["session_manager"] = "ok" if _session_manager_available else "unavailable"
+    # session_manager being absent is non-fatal for readiness
+
+    if not all_ok:
+        return JSONResponse(
+            {"status": "not_ready", "checks": checks},
+            status_code=503,
+        )
+
+    return {"status": "ready", "checks": checks}
 
 
 @app.get("/status")

@@ -682,8 +682,8 @@ class ArterialOrchestrator(BaseMembrane):
                 try:
                     bus_results = _ResultBus.get_instance().drain_results(worker_id)
                     accumulated_extra.extend(bus_results)
-                except Exception:
-                    pass
+                except Exception as e:
+                    _log.warning("cleanup failed: %s", e)
 
             bundle = self.get_swarm_results(worker_id)
             if bundle is not None:
@@ -760,8 +760,8 @@ class ArterialOrchestrator(BaseMembrane):
                 try:
                     bus_results = _ResultBus.get_instance().drain_results(wid)
                     all_results.extend(bus_results)
-                except Exception:
-                    pass
+                except Exception as e:
+                    _log.warning("agent shutdown failed: %s", e)
 
             # 2. Collect results already recorded on the worker handle
             if self._swarm_manager is not None:
@@ -772,8 +772,8 @@ class ArterialOrchestrator(BaseMembrane):
                     for r in handle_results:
                         if getattr(r, "task_id", None) not in existing_ids:
                             all_results.append(r)
-                except Exception:
-                    pass
+                except Exception as e:
+                    _log.warning("agent cleanup failed: %s", e)
 
         aggregator = ResultAggregator()
         report = aggregator.aggregate(all_results, task_id=task_id)

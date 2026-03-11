@@ -32,20 +32,12 @@ import time
 import uuid
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from nucleus.Z_Spore.init.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
-
-# 必须继承基础物理沙盒膜
-try:
-    from base_membrane import BaseMembrane
-except ImportError:
-    import sys
-
-    sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
-    from base_membrane import BaseMembrane
 
 
 @dataclass

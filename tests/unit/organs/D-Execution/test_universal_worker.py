@@ -82,6 +82,8 @@ _orig_adb = sys.modules.get("agent_daemon_base")
 _stub_module = types.ModuleType("agent_daemon_base")
 _stub_module.AgentDaemonBase = _make_agent_daemon_stub()
 sys.modules["agent_daemon_base"] = _stub_module
+_orig_canonical_adb = sys.modules.get("organs.D_Execution.organs.engine.agent_daemon_base")
+sys.modules["organs.D_Execution.organs.engine.agent_daemon_base"] = _stub_module
 
 # Provide a yaml stub if PyYAML is not installed (only if truly absent).
 _orig_yaml = sys.modules.get("yaml")
@@ -113,6 +115,11 @@ if _orig_adb is None:
     sys.modules.pop("agent_daemon_base", None)
 else:
     sys.modules["agent_daemon_base"] = _orig_adb
+
+if _orig_canonical_adb is None:
+    sys.modules.pop("organs.D_Execution.organs.engine.agent_daemon_base", None)
+else:
+    sys.modules["organs.D_Execution.organs.engine.agent_daemon_base"] = _orig_canonical_adb
 
 if _yaml_stub_injected:
     sys.modules.pop("yaml", None)

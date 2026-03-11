@@ -45,7 +45,9 @@ if "BOS_ROOT" in os.environ:
     import os
     import sys
 
-    sys.path.insert(0, os.environ["BOS_ROOT"])
+    _bos_root = os.environ.get("BOS_ROOT", "")
+    if _bos_root:
+        sys.path.insert(0, _bos_root)
 else:
     import os
     import sys

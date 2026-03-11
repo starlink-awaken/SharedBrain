@@ -184,6 +184,10 @@ def make_request(path: str, method: str = "GET", payload: dict = None) -> dict:
                 component="bos_daemon.http",
             )
     except urllib.error.URLError as e:
+        # UX-02: actionable error message with explicit next step
+        print("❌ Cannot connect to B-OS daemon")
+        print("   → Run: bos daemon start")
+        print(f"   → Expected: http://127.0.0.1:{_BOS_API_PORT}")
         raise DaemonConnectionError(
             f"Could not connect to B-OS Daemon at {DAEMON_URL}. Is it running?",
             url=DAEMON_URL,

@@ -465,8 +465,8 @@ class NKSTaskPlanner(BaseMembrane):
                         call_graphs[file_path] = [
                             getattr(n, "entity_id", str(n)) for n in neighbors
                         ]
-                except Exception:  # noqa: BLE001
-                    pass
+                except Exception as e:  # noqa: BLE001
+                    _log.warning("call graph neighbor lookup failed: %s", e)
 
         # Aggregate risk for the files
         risk_score = 0.0
@@ -537,8 +537,8 @@ class NKSTaskPlanner(BaseMembrane):
                         if e:
                             entities.append(e)
                             continue
-                    except Exception:  # noqa: BLE001
-                        pass
+                    except Exception as e:  # noqa: BLE001
+                        _log.warning("entity store lookup failed: %s", e)
 
             # Build AgentProfile objects from raw dicts
             agent_profiles: list[Any] = []
@@ -551,8 +551,8 @@ class NKSTaskPlanner(BaseMembrane):
                         current_load=raw.get("current_load", 0.0),
                     )
                     agent_profiles.append(profile)
-                except Exception:  # noqa: BLE001
-                    pass
+                except Exception as e:  # noqa: BLE001
+                    _log.warning("agent profile construction failed: %s", e)
 
             suggestions = self.suggest_agents_for_task(entities, agent_profiles)
             return {

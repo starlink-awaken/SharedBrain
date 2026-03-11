@@ -1,10 +1,10 @@
 import json
 import logging
 import sqlite3
-import sys
 from threading import RLock
 from typing import Any
 
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from .worker_abstraction import WorkerAbstract, WorkerCapability, WorkerStatus
@@ -36,17 +36,6 @@ Tags:
 # =============================================================================
 
 _log = logging.getLogger(__name__)
-
-# Import base membrane
-try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-except ImportError:
-    from pathlib import Path
-
-    sys.path.insert(
-        0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
-    )
-    from base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 

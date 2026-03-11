@@ -17,18 +17,11 @@ Layer: L3
 # =============================================================================
 
 import os
-import sys
 import tempfile
 import unittest
-from pathlib import Path
 from unittest.mock import patch
 
-# --- 🚀 B-OS 环境神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Spore/engine"))
-
-from cognitive_gateway import CognitiveGateway
+from organs.D_Execution.organs.engine.cognitive_gateway import CognitiveGateway
 
 
 class TestCognitiveInjection(unittest.TestCase):
@@ -55,8 +48,8 @@ class TestCognitiveInjection(unittest.TestCase):
         if os.path.exists(self.db_path):
             os.remove(self.db_path)
 
-    @patch("cognitive_gateway.Hub.call")
-    @patch("context_compressor.ContextCompressor.compress")
+    @patch("organs.D_Execution.organs.engine.cognitive_gateway.Hub.call")
+    @patch("nucleus.Z_Spore.engine.context_compressor.ContextCompressor.compress")
     def test_injection_logic(self, mock_compress, mock_hub_call):
         """测试上下文注入逻辑"""
         mock_compress.return_value = "COMPRESSED_CONTEXT"
@@ -77,7 +70,7 @@ class TestCognitiveInjection(unittest.TestCase):
         self.assertIn("COMPRESSED_CONTEXT", actual_prompt)
         self.assertIn("Tell me about the project", actual_prompt)
 
-    @patch("cognitive_gateway.Hub.call")
+    @patch("organs.D_Execution.organs.engine.cognitive_gateway.Hub.call")
     def test_no_injection_if_no_seeds(self, mock_hub_call):
         """测试无种子节点时不注入"""
         mock_hub_call.return_value = {"status": "success", "data": "Reply"}

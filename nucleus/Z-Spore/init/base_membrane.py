@@ -37,7 +37,9 @@ _log = logging.getLogger(__name__)
 
 # Import Interface
 if "BOS_ROOT" in os.environ:
-    sys.path.insert(0, os.environ["BOS_ROOT"])
+    _bos_root = os.environ.get("BOS_ROOT", "")
+    if _bos_root:
+        sys.path.insert(0, _bos_root)
 else:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../")))
 

@@ -17,10 +17,9 @@ Layer: L3
 import logging
 import os
 import re
-import sys
 from pathlib import Path
 
-from archetype_distiller import Distiller
+from organs.D_Execution.organs.engine.archetype_distiller import Distiller
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -45,11 +44,6 @@ Constraint: "[!!] AUTO_EVOLUTION_DAEMON"
 # 🧙 演化提纯守护进程 (Refinement Daemon - RD-01)
 # 职责: 自动从生命周期复盘中识别高价值资产，并执行“逆转录”沉淀至原型库。
 
-_log = logging.getLogger(__name__)
-sys.path.append(os.path.join(os.environ.get("BOS_ROOT", "."), "Z-Spore/engine"))
-
-# 注入路径
-sys.path.append(os.path.join(os.environ.get("BOS_ROOT", "."), "Z-Spore/engine"))
 _log = logging.getLogger(__name__)
 
 

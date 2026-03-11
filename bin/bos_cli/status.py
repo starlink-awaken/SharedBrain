@@ -286,14 +286,43 @@ def _probe_evolution() -> dict[str, object]:
 # ---------------------------------------------------------------------------
 
 
+def _probe_daemon_health() -> dict[str, object]:
+    """UX-03: Try to get real health data from the running daemon.
+
+    Returns a dict with ``online`` bool and optional live fields when the
+    daemon's /health endpoint responds.  Never raises.
+    """
+    import json
+    import os
+    import urllib.request
+
+    port = int(os.environ.get("BOS_API_PORT", "7420"))
+    url = os.environ.get("BOS_DAEMON_URL", f"http://127.0.0.1:{port}") + "/health"
+    try:
+        with urllib.request.urlopen(url, timeout=1.5) as resp:
+            data: dict[str, object] = json.loads(resp.read().decode())
+        return {"online": True, "data": data}
+    except Exception:  # noqa: BLE001
+        return {"online": False, "data": {}}
+
+
 def collect_system_status(verbose: bool = False) -> dict[str, object]:
-    """Collect all system health data (always returns a dict, never raises)."""
+    """Collect all system health data (always returns a dict, never raises).
+
+    UX-03: When the daemon is online, uses real /health data rather than
+    filesystem estimates.  When offline, labels estimated values clearly.
+    """
     metrics = _probe_metrics()
     alerts = _probe_alerts()
     workers = _probe_workers()
     gate = _probe_last_gate_review()
     evolution = _probe_evolution()
     discovered_tests = _discover_test_inventory()
+
+    # UX-03: quick daemon probe (non-blocking, 1.5 s timeout)
+    daemon_probe = _probe_daemon_health()
+    daemon_online: bool = bool(daemon_probe.get("online", False))
+    daemon_data: dict[str, object] = daemon_probe.get("data", {}) or {}  # type: ignore[assignment]
 
     live_domain_maturity = _compute_domain_maturity()
     active_domains = len(live_domain_maturity)
@@ -313,13 +342,24 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
         for k, v in live_domain_maturity.items()
     ]
 
+    # UX-03: label tests_status honestly based on daemon availability
+    if daemon_online:
+        # Prefer daemon-reported test status when available
+        tests_status: str = str(daemon_data.get("tests_status", "unverified"))
+        uptime: object = daemon_data.get("uptime_seconds", "online")
+    else:
+        tests_status = "unverified [estimated, daemon offline]"
+        uptime = "offline"
+
     status: dict[str, object] = {
         "health": overall_health,
+        "daemon_online": daemon_online,
         "domains_active": active_domains,
         "domains_total": 10,
-        "uptime": "running",
-        "tests_status": "unverified",
+        "uptime": uptime,
+        "tests_status": tests_status,
         "tests_discovered": discovered_tests,
+        "tests_note": "" if daemon_online else "[estimated, daemon offline]",
         "avg_maturity_pct": avg_maturity,
         "domains": domains_detail,
         "alerts": {
@@ -350,6 +390,7 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
             "workers": workers,
             "gate_review": gate,
             "evolution": evolution,
+            "daemon": daemon_probe,
         }
 
     return status
@@ -369,10 +410,13 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     uptime = data.get("uptime", "unknown")
     tests_status = str(data.get("tests_status", "unknown"))
     tests_discovered = data.get("tests_discovered", "?")
+    daemon_online: bool = bool(data.get("daemon_online", False))
+    daemon_indicator = "✅ online" if daemon_online else "○ offline  (run: bos daemon start)"
 
     console.rule("[bold cyan]B-OS System Status")
     print("══════════════════════════════════════")
     print(f"Health:      {health_icon} {health}")
+    print(f"Daemon:      {daemon_indicator}")
     print(f"Domains:     {domains_active}/{domains_total} active")
     print(f"Uptime:      {uptime}")
     print(f"Tests:       {tests_status} ({tests_discovered} files discovered)")

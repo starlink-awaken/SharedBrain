@@ -345,7 +345,7 @@ class Hatcher(BaseMembrane):
                 filtered[key] = value
         # Always expose PATH so the CLI binary can be found
         if "PATH" not in filtered and "PATH" in os.environ:
-            filtered["PATH"] = os.environ["PATH"]
+            filtered["PATH"] = os.environ.get("PATH", "/usr/bin:/bin")
         return filtered
 
     def _hatch_cli_subprocess(

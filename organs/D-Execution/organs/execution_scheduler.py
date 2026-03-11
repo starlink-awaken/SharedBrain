@@ -481,8 +481,8 @@ class ExecutionScheduler(BaseMembrane):
                     # Clean up written files before raising
                     try:
                         shutil.rmtree(path, ignore_errors=True)
-                    except OSError:
-                        pass
+                    except OSError as e:
+                        _log.warning("cleanup of rejected input files failed: %s", e)
                     raise SandboxSecurityError(
                         f"Task {task_id} input file '{filename}' rejected: {reason}"
                     )
@@ -776,8 +776,8 @@ class ExecutionScheduler(BaseMembrane):
                     self._metrics["avg_latency_ms"] = (
                         self._total_latency_ms / n if n > 0 else 0.0
                     )
-        except Exception:  # noqa: BLE001
-            pass
+        except Exception as e:  # noqa: BLE001
+            _log.warning("metrics update failed: %s", e)
 
     def get_metrics(self) -> dict[str, float]:
         """Return current in-process throughput / latency metrics.

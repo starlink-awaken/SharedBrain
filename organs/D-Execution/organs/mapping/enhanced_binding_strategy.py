@@ -7,12 +7,10 @@ Layer: L3
 """
 
 import logging
-import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import Enum
-from pathlib import Path
 from threading import Lock
 from typing import TYPE_CHECKING, Any
 
@@ -44,14 +42,6 @@ Authority: organs/D-Execution/AGENTS.md
 """
 
 _log = logging.getLogger(__name__)
-# Add path for worker abstraction
-_mapping_path = Path(__file__).parent.parent / "mapping"
-
-
-# Add path for worker abstraction
-_mapping_path = Path(__file__).parent.parent / "mapping"
-if str(_mapping_path) not in sys.path:
-    sys.path.insert(0, str(_mapping_path))
 
 if TYPE_CHECKING:
     from .worker_abstraction import WorkerStatus as WorkerStatusEnum

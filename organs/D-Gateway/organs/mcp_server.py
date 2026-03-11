@@ -868,9 +868,9 @@ if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     mgr = MCPServerManager()
     mgr.start(port=port)
-    print(f"BOS MCP Server running at {mgr.get_endpoint()}")
+    _log.info("BOS MCP Server running at %s", mgr.get_endpoint())
     try:
         threading.Event().wait()
     except KeyboardInterrupt:
         mgr.stop()
-        print("Stopped.")
+        _log.info("Stopped.")

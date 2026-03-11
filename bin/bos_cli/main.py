@@ -36,6 +36,7 @@ from .api_client import DaemonConnectionError, bos_call, make_request
 from .ask import handle_ask, register_ask_parser
 from .committee import handle_committee, register_committee_parser
 from .conductor_cmd import handle_conductor, register_conductor_parser
+from .daemon_cmd import register_daemon_parser  # UX-01: bos daemon subcommand
 from .doctor import handle_doctor, register_doctor_parser
 from .federation import (
     handle_federation_connect,
@@ -1676,12 +1677,21 @@ def main():
         "init", help="Interactive B-OS onboarding wizard"
     )  # noqa: F841
 
+    # UX-01: daemon — process lifecycle management (start/stop/status/logs)
+    register_daemon_parser(subparsers)
+
     args = parser.parse_args()
 
     if args.command == "status":
         handle_bos_status(args)
     elif args.command == "health":
         handle_health(args)
+    elif args.command == "daemon":
+        if hasattr(args, "func"):
+            args.func(args)
+        else:
+            from .daemon_cmd import handle_daemon
+            handle_daemon([getattr(args, "daemon_cmd", None) or "status"])
     elif args.command == "possess":
         handle_possess(args)
     elif args.command == "unpossess":

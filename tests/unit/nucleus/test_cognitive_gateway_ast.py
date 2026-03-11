@@ -1,17 +1,15 @@
-import sys
-from pathlib import Path
+import os
 
 import pytest
 
-# Ensure imports
-PROJECT_ROOT = Path(__file__).parent.parent.parent.parent
-sys.path.insert(0, str(PROJECT_ROOT / "nucleus/Z-Microkernel/gateways"))
-
-from cognitive_gateway import CognitiveGateway
+from organs.D_Execution.organs.engine import cognitive_gateway as cognitive_gateway_module
+from organs.D_Execution.organs.engine.cognitive_gateway import CognitiveGateway
 
 
 def test_ast_symbol_retrieval(bos_sandbox):
     """验证认知网关能够通过 AST 检索代码符号"""
+    os.environ["BOS_ROOT"] = str(bos_sandbox)
+    cognitive_gateway_module._PROJECT_ROOT = str(bos_sandbox)
     gateway = CognitiveGateway()
 
     # 在沙盒中创建一个模拟代码文件

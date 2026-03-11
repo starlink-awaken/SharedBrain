@@ -67,14 +67,12 @@ class PrimordialSoil:
         """延迟加载语义总线以避免循环引用"""
         if self._bus is None:
             try:
-                import sys
-
-                sys.path.append(str(self.root / "nucleus/Z-Microkernel/organs"))
-                from cognitive_bus import Bus
+                from organs.D_Execution.organs.engine.cognitive_bus import Bus
 
                 self._bus = Bus
             except (TypeError, ValueError, AttributeError):
                 _log.debug("CognitiveBus not available; proceeding without it", exc_info=True)
+        return self._bus
 
     # --- 1. 元数据与 Frontmatter (SSOT) ---
     def get_node_metadata(self, rel_path):

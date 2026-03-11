@@ -323,8 +323,8 @@ class WorkspaceManager(BaseMembrane):
                 if age > max_age_seconds:
                     shutil.rmtree(task_dir, ignore_errors=True)
                     cleaned += 1
-            except OSError:
-                pass
+            except OSError as e:
+                _log.warning("task dir cleanup failed: %s", e)
 
         return cleaned
 
@@ -346,8 +346,8 @@ class WorkspaceManager(BaseMembrane):
                 if age > max_age_seconds:
                     shutil.rmtree(staging_dir, ignore_errors=True)
                     cleaned += 1
-            except OSError:
-                pass
+            except OSError as e:
+                _log.warning("staging dir cleanup failed: %s", e)
 
         return cleaned
 

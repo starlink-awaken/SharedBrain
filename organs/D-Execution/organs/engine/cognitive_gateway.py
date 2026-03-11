@@ -2,21 +2,14 @@ import ast
 import logging
 import os
 import sqlite3
-import sys
 import time
 from typing import Any
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
-
-# Hub is in D-Execution
-try:
-    from organs.D_Execution.organs.engine.synapse_hub import Hub
-except ImportError:
-    try:
-        from organs.D_Execution.organs.engine.synapse_hub import Hub
-    except ImportError:
-        Hub = None
+from nucleus.Z_Spore.engine.context_compressor import ContextCompressor
+from nucleus.Z_Spore.engine.vector_indexer import VectorIndexer
+from organs.D_Execution.organs.engine.synapse_hub import Hub
 
 """
 ---
@@ -41,19 +34,7 @@ Summary: '认知网关 (Cognitive Gateway) v4.0：支持混合检索（物理拓
 
 
 _log = logging.getLogger(__name__)
-# 注入 Spore 引擎组件 (Surgery 3 & 6: Cognitive Injection)
-BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
-
-
-# 注入 Spore 引擎组件 (Surgery 3 & 6: Cognitive Injection)
-BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
-sys.path.insert(0, os.path.join(BOS_ROOT, "nucleus/Z-Spore/engine"))
-try:
-    from context_compressor import ContextCompressor
-    from vector_indexer import VectorIndexer
-except ImportError:
-    ContextCompressor = None
-    VectorIndexer = None
+_PROJECT_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
 
 
 class CognitiveGateway(BaseMembrane):
@@ -321,7 +302,7 @@ class CognitiveGateway(BaseMembrane):
 
             # 查找第一个存在的文档
             for ref in refs:
-                doc_path = os.path.join(BOS_ROOT, ref)
+                doc_path = os.path.join(_PROJECT_ROOT, ref)
                 if os.path.exists(doc_path):
                     with open(doc_path, encoding="utf-8") as f:
                         content = f.read()
@@ -357,8 +338,8 @@ class CognitiveGateway(BaseMembrane):
         results = []
         # 扫描核心目录
         search_paths = [
-            os.path.join(os.environ.get("BOS_ROOT", BOS_ROOT), "nucleus"),
-            os.path.join(os.environ.get("BOS_ROOT", BOS_ROOT), "organs")
+            os.path.join(_PROJECT_ROOT, "nucleus"),
+            os.path.join(_PROJECT_ROOT, "organs")
         ]
 
         for symbol in symbols:
@@ -400,7 +381,7 @@ class CognitiveGateway(BaseMembrane):
                         start = node.lineno - 1
                         end = min(len(lines), start + 20)
                         snippet = "\n".join(lines[start:end])
-                        rel_path = os.path.relpath(filepath, os.environ.get("BOS_ROOT", BOS_ROOT))
+                        rel_path = os.path.relpath(filepath, _PROJECT_ROOT)
                         return f"Code Symbol: {symbol} (in {rel_path})\n```python\n{snippet}\n```"
         except Exception:
             pass

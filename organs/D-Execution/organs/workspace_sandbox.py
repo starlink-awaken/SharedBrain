@@ -172,10 +172,10 @@ def _get_dir_size(path: Path) -> int:
             if entry.is_file():
                 try:
                     total += entry.stat(follow_symlinks=False).st_size
-                except OSError:
-                    pass
-    except OSError:
-        pass
+                except OSError as e:
+                    _log.warning("file size stat failed: %s", e)
+    except OSError as e:
+        _log.warning("directory traversal for size calculation failed: %s", e)
     return total
 
 

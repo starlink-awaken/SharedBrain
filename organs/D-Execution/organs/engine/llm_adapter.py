@@ -47,8 +47,13 @@ _log = logging.getLogger(__name__)
 _MOCK_KEY_SENTINEL = "MOCK_KEY"
 
 
-
-_MOCK_KEY_SENTINEL = "MOCK_KEY"
+def _try_import_mock_provider():
+    """懒加载 MockLLMProvider，避免循环依赖。"""
+    try:
+        from organs.D_Execution.organs.llm.provider import MockLLMProvider, LLMRequest  # noqa: PLC0415
+        return MockLLMProvider, LLMRequest
+    except ImportError:
+        return None, None
 
 
 class StandardAdapter:
@@ -68,9 +73,35 @@ class StandardAdapter:
         return self.api_key == _MOCK_KEY_SENTINEL
 
     def chat(self, prompt: str, context: list | None = None, schema: dict | None = None) -> dict:
-        """[原子] 发起模型对话。未配置 BOS_LLM_KEY 时返回 mock 响应。"""
+        """[原子] 发起模型对话。未配置 BOS_LLM_KEY 时返回 mock 响应。
+
+        当 BOS_LLM_KEY == MOCK_KEY 时，优先尝试通过 LLMProvider 抽象层
+        （MockLLMProvider）返回响应，回退到内置 _mock_response。
+        """
         _log.info(f"📡 [LA-01] {self.model_name} ({self.protocol}) — {'MOCK' if self.is_mock else 'LIVE'}")
         if self.is_mock:
+            # 尝试委托给 LLMProvider 抽象层（向后兼容：失败则 fallback）
+            MockLLMProvider, LLMRequest = _try_import_mock_provider()
+            if MockLLMProvider is not None and LLMRequest is not None:
+                try:
+                    mock = MockLLMProvider()
+                    req = LLMRequest(
+                        prompt=prompt,
+                        context=context or [],
+                        max_tokens=4096,
+                    )
+                    resp = mock.generate(req)
+                    return {
+                        "response": resp.content,
+                        "model": resp.model,
+                        "usage": {
+                            "prompt_tokens": resp.input_tokens,
+                            "completion_tokens": resp.output_tokens,
+                            "total_tokens": resp.total_tokens,
+                        },
+                    }
+                except Exception as exc:  # noqa: BLE001
+                    _log.debug("[LA-01] LLMProvider mock delegation failed: %s — using built-in mock", exc)
             return self._mock_response(prompt)
 
         if self.protocol == "anthropic":
