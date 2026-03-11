@@ -25,7 +25,7 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-003 | Integration test coverage insufficient (baseline ~15) | OPEN | Phase 1 | — |
 | TD-004 | Worker error messages unstructured (hard for agents to parse) | ✅ RESOLVED | Phase 1 | P1 governance (commit 6f68000b5) |
 | TD-005 | `bos_daemon/api.py` /health returns bare 200 | ✅ RESOLVED | Phase 1 | Phase 6 |
-| TD-006 | Missing YAML frontmatter on several organ modules | OPEN | Phase 1 | — |
+| TD-006 | Missing YAML frontmatter on several organ modules | 🔄 PARTIAL | Phase 1 | p3-frontmatter: new session files fixed, bin/check_frontmatter.py added (130 AUTO_ADDED legacy files remain) |
 | TD-007 | No automated metadata audit in CI | ✅ RESOLVED | Phase 2 | Phase 6 |
 | TD-008 | SynapseLink handshake has no auth (no SOVEREIGN_KEY check) | ✅ RESOLVED | Phase 2 | Phase 3 WS-M |
 | TD-009 | `/synapse/hello` + `/synapse/ping` not registered in MCP dispatcher | ✅ RESOLVED | Phase 2 | Phase 3 WS-M |
