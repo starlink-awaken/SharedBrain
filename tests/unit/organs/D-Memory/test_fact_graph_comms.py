@@ -21,7 +21,7 @@ import shutil
 import unittest
 from pathlib import Path
 
-from organs.D_Memory.organs.fact_graph import Graph
+from organs.D_Memory.organs.fact_graph import Graph, reset_graph
 
 
 class TestFactGraphComms(unittest.TestCase):
@@ -40,6 +40,7 @@ class TestFactGraphComms(unittest.TestCase):
     def tearDown(self):
         # Restore singleton and environment to avoid polluting other tests
         Graph.db_path = self._orig_graph_db
+        reset_graph()
         if self._orig_bos_root is None:
             os.environ.pop("BOS_ROOT", None)
         else:

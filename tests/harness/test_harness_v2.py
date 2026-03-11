@@ -89,7 +89,7 @@ class TestOutputReshaper:
 
     def test_passthrough_strategy(self, temp_dir):
         """测试短输出直接透传"""
-        from output_reshaper import OutputReshaper, Strategy
+        from organs.D_Memory.organs.output_reshaper import OutputReshaper, Strategy
 
         reshaper = OutputReshaper(llm_provider=Mock())
         short_output = "短输出内容"  # < 2000 tokens
@@ -102,7 +102,7 @@ class TestOutputReshaper:
 
     def test_llm_compression_success(self, mock_llm_provider):
         """测试LLM压缩成功"""
-        from output_reshaper import OutputReshaper, Strategy
+        from organs.D_Memory.organs.output_reshaper import OutputReshaper, Strategy
 
         # 使用返回字符串的函数作为LLM provider
         def mock_llm_fn(prompt):
@@ -119,7 +119,7 @@ class TestOutputReshaper:
 
     def test_llm_compression_timeout_fallback(self):
         """测试LLM超时降级"""
-        from output_reshaper import OutputReshaper, Strategy
+        from organs.D_Memory.organs.output_reshaper import OutputReshaper, Strategy
 
         def slow_llm(*args, **kwargs):
             time.sleep(1)  # 模拟超时
@@ -138,7 +138,7 @@ class TestOutputReshaper:
 
     def test_smart_truncate_strategy(self):
         """测试智能截断策略"""
-        from output_reshaper import OutputReshaper, Strategy
+        from organs.D_Memory.organs.output_reshaper import OutputReshaper, Strategy
 
         reshaper = OutputReshaper(llm_provider=Mock())
 
@@ -154,7 +154,7 @@ class TestOutputReshaper:
 
     def test_error_line_extraction(self):
         """测试错误行提取"""
-        from output_reshaper import OutputReshaper, Strategy
+        from organs.D_Memory.organs.output_reshaper import OutputReshaper, Strategy
 
         reshaper = OutputReshaper(llm_provider=Mock())
 
@@ -389,7 +389,7 @@ class TestIntegration:
         HarnessConfig()
 
         # 2. 创建OutputReshaper
-        from output_reshaper import OutputReshaper
+        from organs.D_Memory.organs.output_reshaper import OutputReshaper
 
         reshaper = OutputReshaper(llm_provider=Mock())
 

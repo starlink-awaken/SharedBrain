@@ -1,13 +1,12 @@
 from __future__ import annotations
 
 import logging
-import sys
 import threading
 import time
-from pathlib import Path
 
 import pytest
-from query_cache import CacheEntry, CachingQueryEngine, QueryCache
+
+from organs.D_Memory.organs.nks.query_cache import CacheEntry, CachingQueryEngine, QueryCache
 
 """
 ---
@@ -33,19 +32,6 @@ Authority: organs/D-Memory/AGENTS.md
 # 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestQueryCache)}
 # 功能 ⊢ {Test_Query, Query_Cache, Cache_Init}
 # =============================================================================
-
-_log = logging.getLogger(__name__)
-# Add paths for imports
-sys.path.insert(
-    0,
-    str(
-        Path(__file__).parent.parent.parent.parent.parent.parent
-        / "nucleus"
-        / "Z-Microkernel"
-        / "organs"
-    ),
-)
-sys.path.insert(0, str(Path(__file__).parent.parent))
 
 _log = logging.getLogger(__name__)
 

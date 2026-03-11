@@ -7,12 +7,10 @@ Layer: L3
 """
 
 import logging
-import sys
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import Enum
-from pathlib import Path
 from typing import Any, Protocol
 
 # =============================================================================
@@ -42,21 +40,11 @@ Authority: organs/D-Memory/AGENTS.md
 ---
 """
 
-# 导入 TaskContext
 _log = logging.getLogger(__name__)
-# Add path for task_context
-_task_context_path = Path(__file__).parent.parent / "D-Execution" / "organs"
-
-
-# Add path for task_context
-_task_context_path = Path(__file__).parent.parent / "D-Execution" / "organs"
-if str(_task_context_path) not in sys.path:
-    sys.path.insert(0, str(_task_context_path))
-
 try:
-    from task_context import TaskContext
+    from organs.D_Execution.organs.task_context import TaskContext
 except ImportError:
-    TaskContext = None  # 定义为 Any
+    TaskContext = None  # type: ignore[assignment]
 
 
 class SessionStatus(Enum):

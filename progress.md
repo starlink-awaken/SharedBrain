@@ -67,3 +67,20 @@
 - 已验证 `tests/unit/organs/D-Memory/test_checkpoint_manager.py` 与 `test_runtime_import_hygiene.py` 共 `14 passed in 0.38s`
 - 已验证本轮 6 个目标文件 `ruff check` 全绿
 - 已重新盘点 `organs/D-Memory/organs/` 运行时导入债：相关 `sys.path.insert/append` 与 `from base_membrane import` 命中从 `12` 个文件下降到 `8` 个文件，剩余为 `fact_graph.py`、`output_reshaper.py`、`enhanced_session.py`、`nks/parallel_extractor.py`、`nks/monitor.py`、`nks/tests/test_query_cache.py`、`nks/tests/test_semantic_search.py`、`nks/examples/parallel_extraction_demo.py`
+- 已将 `organs/D-Memory/organs/enhanced_session.py` 的 `TaskContext` 导入切换为 canonical package import，移除 `sys.path` 注入
+- 已将 `organs/D-Memory/organs/fact_graph.py` 收敛到 `nucleus.Z_Microkernel.organs` 兼容导出层，并将全局 `Graph` 改为惰性代理，避免模块导入即初始化数据库
+- 已将 `organs/D-Memory/organs/output_reshaper.py` 移除根路径注入，补齐 `Reshaper` 惰性兼容代理，并修复超长单行输出会被错误透传的问题
+- 已将 `organs/D-Memory/organs/session_adapter.py` 的 legacy fallback 切换到 canonical package import
+- 已同步 `organs/D-Execution/organs/harness_controller.py`、`tool_dispatcher.py`、`tests/unit/D-Execution/test_output_reshaper.py`、`tests/harness/test_harness_v2.py` 到 canonical `output_reshaper` 导入
+- 已补齐 `organs/D-Execution/organs/harness_config.py` 的测试契约：支持读取顶层 `harness:` 配置块并实现 `_apply_env_overrides()`
+- 已同步 `tests/unit/organs/D-Memory/test_session_adapter.py`、`tests/unit/organs/D-Memory/test_fact_graph_comms.py` 的 canonical import / lazy singleton 清理
+- 已验证 `tests/unit/organs/D-Memory/test_fact_graph_contract.py`、`test_fact_graph_comms.py`、`test_session_adapter.py`、`tests/unit/D-Execution/test_output_reshaper.py`、`tests/harness/test_harness_v2.py::TestConfigManagement::*` 共 `19 passed in 0.31s`
+- 已验证本轮目标文件 `ruff check` 全绿
+- 已重新盘点 `organs/D-Memory/organs/` 运行时导入债：相关 `sys.path.insert/append`、`from base_membrane import`、`from task_context import`、`from enhanced_session import` 命中已降到 `5` 个文件，全部集中在 NKS 深层目录：`nks/parallel_extractor.py`、`nks/monitor.py`、`nks/tests/test_query_cache.py`、`nks/tests/test_semantic_search.py`、`nks/examples/parallel_extraction_demo.py`
+- 已将 `organs/D-Memory/organs/nks/parallel_extractor.py` 的 `BaseMembrane` 导入切换为稳定的 gateway 路径，移除 `nks.*` 动态导入与 worker `sys.path` 注入，并为受限环境补齐 `ProcessPoolExecutor` 顺序回退
+- 已将 `organs/D-Memory/organs/nks/monitor.py`、`nks/tests/test_query_cache.py`、`nks/tests/test_semantic_search.py`、`nks/tests/test_smart_test_selector.py`、`nks/examples/parallel_extraction_demo.py`、`tests/integration/domains/D-Memory/test_parallel_extractor.py` 收敛到 canonical package import
+- 已在 `organs/__init__.py` 扩展 legacy subpackage path，使 `organs.nks` 能稳定解析到 `organs/D-Memory/organs/nks`，修复 pytest 在 hyphenated 目录上的包收集错误
+- 已清理 `organs/D-Memory/organs/nks/tree_sitter_extractor.py` 的裸 `graph_store` 回退
+- 已验证 NKS 目标测试与 parallel extractor 集成测试：`77 passed, 9 xfailed in 1.10s`
+- 已验证 `tests/unit/D-Execution/test_output_reshaper.py::TestOutputReshaper::test_smart_truncate_long_output` 通过，修复单行超长输出不截断的回归
+- 已验证 `organs/D-Memory/organs/` 相关导入债盘点为 `0`

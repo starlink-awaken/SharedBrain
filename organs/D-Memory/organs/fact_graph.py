@@ -2,10 +2,10 @@ import json
 import logging
 import os
 import sqlite3
-import sys
 import uuid
 from typing import Any
 
+from nucleus.Z_Microkernel.organs import BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 """
@@ -33,18 +33,6 @@ Authority: organs/D-Memory/AGENTS.md
 
 
 _log = logging.getLogger(__name__)
-# Handle BaseMembrane import correctly
-_log = logging.getLogger(__name__)
-
-
-if "BOS_ROOT" in os.environ:
-    sys.path.insert(0, os.environ["BOS_ROOT"])
-try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-except ImportError:
-    # Ensure it works when run from root
-    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 
 class FactGraph(BaseMembrane):
@@ -229,5 +217,38 @@ class FactGraph(BaseMembrane):
         return os.path.exists(self.db_path)
 
 
-# 全局单例
-Graph = FactGraph()
+_fact_graph_singleton: FactGraph | None = None
+_fact_graph_overrides: dict[str, Any] = {}
+
+
+def get_graph() -> FactGraph:
+    global _fact_graph_singleton
+    if _fact_graph_singleton is None:
+        _fact_graph_singleton = FactGraph(**_fact_graph_overrides)
+        _fact_graph_overrides.clear()
+    return _fact_graph_singleton
+
+
+def reset_graph() -> None:
+    global _fact_graph_singleton
+    _fact_graph_singleton = None
+    _fact_graph_overrides.clear()
+
+
+class _LazyFactGraphProxy:
+    def __getattr__(self, item: str) -> Any:
+        return getattr(get_graph(), item)
+
+    def __setattr__(self, key: str, value: Any) -> None:
+        if key.startswith("_"):
+            object.__setattr__(self, key, value)
+            return
+
+        if _fact_graph_singleton is None:
+            _fact_graph_overrides[key] = value
+            return
+
+        setattr(_fact_graph_singleton, key, value)
+
+
+Graph = _LazyFactGraphProxy()

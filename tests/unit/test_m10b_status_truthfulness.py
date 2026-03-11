@@ -11,7 +11,6 @@ Summary: Truthfulness tests for bos status test inventory reporting.
 ---
 """
 
-from pathlib import Path
 
 
 def test_collect_system_status_reports_unverified_test_inventory() -> None:
@@ -55,7 +54,6 @@ def test_collect_system_status_avoids_db_backed_probe_initialization(monkeypatch
     import organs.D_Governance.organs.evolution_metrics as evolution_module
     import organs.D_Monitoring.organs.alert_router as alert_module
     import organs.D_Monitoring.organs.metrics_collector as metrics_module
-
     from bin.bos_cli.status import collect_system_status
 
     counts = {"metrics": 0, "alerts": 0, "evolution": 0}

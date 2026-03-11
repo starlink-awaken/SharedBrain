@@ -16,21 +16,9 @@ Layer: L3
 # 功能 ⊢ {Test_Output, Output_Reshaper, Reshaper_Init}
 # =============================================================================
 
-"""
-D-Execution OutputReshaper 单元测试
-"""
-
-import sys
-from pathlib import Path
-
-# Setup paths
-BOS_ROOT = Path(__file__).parent.parent.parent
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "core"))
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "engine"))
-sys.path.insert(0, str(BOS_ROOT / "organs" / "D-Execution" / "organs"))
-
 import pytest
-from output_reshaper import (
+
+from organs.D_Memory.organs.output_reshaper import (
     OutputReshaper,
     ReshapeResult,
     Strategy,

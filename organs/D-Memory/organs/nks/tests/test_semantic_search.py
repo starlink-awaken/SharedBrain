@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 import logging
-import sys
 import tempfile
 from pathlib import Path
 
 import numpy as np
 import pytest
-from graph_store import Entity, GraphStore, Relation
+
+from organs.D_Memory.organs.nks.graph_store import Entity, GraphStore, Relation
 
 """
 ---
@@ -33,19 +33,6 @@ Authority: organs/D-Memory/AGENTS.md
 # 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestSemanticSearch)}
 # 功能 ⊢ {Test_Semantic, Semantic_Search, Search_Init}
 # =============================================================================
-
-_log = logging.getLogger(__name__)
-# Setup paths
-sys.path.insert(
-    0,
-    str(
-        Path(__file__).parent.parent.parent.parent.parent.parent
-        / "nucleus"
-        / "Z-Microkernel"
-        / "organs"
-    ),
-)
-sys.path.insert(0, str(Path(__file__).parent.parent))
 
 _log = logging.getLogger(__name__)
 
@@ -131,7 +118,7 @@ class TestEmbeddingCache:
     """Test EmbeddingCache functionality."""
 
     def test_cache_init(self):
-        from semantic_search import EmbeddingCache
+        from organs.D_Memory.organs.nks.semantic_search import EmbeddingCache
 
         with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as f:
             cache_path = f.name
@@ -144,7 +131,7 @@ class TestEmbeddingCache:
         assert stats["memory_entries"] == 0
 
     def test_cache_store_and_retrieve(self):
-        from semantic_search import EmbeddingCache
+        from organs.D_Memory.organs.nks.semantic_search import EmbeddingCache
 
         with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as f:
             cache_path = f.name
@@ -168,7 +155,7 @@ class TestEmbeddingCache:
         assert np.allclose(embedding, retrieved)
 
     def test_cache_invalidation_on_change(self):
-        from semantic_search import EmbeddingCache
+        from organs.D_Memory.organs.nks.semantic_search import EmbeddingCache
 
         with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as f:
             cache_path = f.name
@@ -295,7 +282,7 @@ class TestSemanticSearchEngine:
     @pytest.fixture
     def search_engine(self, test_graph):
         """Create search engine with mock embeddings."""
-        from semantic_search import SemanticSearchEngine
+        from organs.D_Memory.organs.nks.semantic_search import SemanticSearchEngine
 
         embeddings = MockEmbeddingManager()
         engine = SemanticSearchEngine(
@@ -414,7 +401,7 @@ class TestSemanticSearchEngine:
 
     def test_hybrid_score_computation(self, search_engine):
         """Test hybrid scoring logic."""
-        from semantic_search import SearchResult
+        from organs.D_Memory.organs.nks.semantic_search import SearchResult
 
         # Create a mock result
         entity = Entity(entity_id="test", name="Test", properties={})
@@ -444,7 +431,7 @@ class TestEmbeddingManagerIntegration:
     def test_embedding_manager_availability(self):
         """Test embedding manager reports availability correctly."""
         try:
-            from semantic_search import EmbeddingManager
+            from organs.D_Memory.organs.nks.semantic_search import EmbeddingManager
 
             manager = EmbeddingManager()
             # Should return a boolean
@@ -455,7 +442,7 @@ class TestEmbeddingManagerIntegration:
     def test_embedding_dimensions(self):
         """Test embedding dimensions are consistent."""
         try:
-            from semantic_search import EmbeddingManager
+            from organs.D_Memory.organs.nks.semantic_search import EmbeddingManager
 
             manager = EmbeddingManager()
             if manager.is_available:
@@ -469,7 +456,7 @@ class TestBOSURIIntegration:
 
     def test_handle_semantic_search_action(self):
         """Test the BOS-URI action handler."""
-        from semantic_search import SemanticSearchEngine
+        from organs.D_Memory.organs.nks.semantic_search import SemanticSearchEngine
 
         with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as f:
             db_path = f.name
@@ -502,7 +489,7 @@ class TestBOSURIIntegration:
 
     def test_handle_semantic_search_missing_query(self):
         """Test error handling for missing query."""
-        from semantic_search import SemanticSearchEngine
+        from organs.D_Memory.organs.nks.semantic_search import SemanticSearchEngine
 
         with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as f:
             db_path = f.name
@@ -523,7 +510,7 @@ class TestConvenienceFunctions:
     def test_create_semantic_search_engine(self):
         """Test factory function creates engine."""
         try:
-            from semantic_search import create_semantic_search_engine
+            from organs.D_Memory.organs.nks.semantic_search import create_semantic_search_engine
 
             with tempfile.TemporaryDirectory() as tmpdir:
                 db_path = Path(tmpdir) / "test.db"

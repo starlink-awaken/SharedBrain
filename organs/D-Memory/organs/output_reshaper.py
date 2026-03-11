@@ -8,9 +8,7 @@ Layer: L3
 
 import concurrent.futures
 import logging
-import os
 import re
-import sys
 import threading
 import time
 from collections.abc import Callable
@@ -53,16 +51,6 @@ Tags:
 #   PASSTHROUGH      — 直接透传（短输出）
 #   LLM_COMPRESSION  — 使用LLM智能压缩（中等长度）
 #   SMART_TRUNCATE   — 智能截断保留关键信息（超长输出）
-
-_log = logging.getLogger(__name__)
-if "BOS_ROOT" in os.environ:
-    pass
-
-# Import Interface
-if "BOS_ROOT" in os.environ:
-    sys.path.insert(0, os.environ["BOS_ROOT"])
-else:
-    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../")))
 
 _log = logging.getLogger(__name__)
 
@@ -403,6 +391,19 @@ class OutputReshaper(IOrgan):
         total_lines = len(lines)
 
         if total_lines <= 10:
+            if len(output) > self.max_output_tokens * 4:
+                truncated_output = (
+                    output[: self.max_output_tokens * 4] + "\n...[TRUNCATED SINGLE LINE OUTPUT]"
+                )
+                return ReshapeResult(
+                    compressed_output=truncated_output,
+                    strategy_used=Strategy.SMART_TRUNCATE,
+                    confidence=0.8,
+                    original_tokens=original_tokens,
+                    compressed_tokens=estimate_tokens(truncated_output),
+                    metadata={"reason": "single_line_truncated", "total_lines": total_lines},
+                )
+
             # 行数太少，直接返回
             return ReshapeResult(
                 compressed_output=output,

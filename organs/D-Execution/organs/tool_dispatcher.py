@@ -213,8 +213,7 @@ class ToolDispatcher(BaseMembrane):
             # 引入输出整形器 (Cognitive Guardrails)
             try:
                 # 动态导入，避免循环依赖
-                sys.path.insert(0, os.path.dirname(__file__))
-                from output_reshaper import Reshaper
+                from organs.D_Memory.organs.output_reshaper import Reshaper
 
                 response = Reshaper.reshape(response, final_cmd)
             except ImportError:

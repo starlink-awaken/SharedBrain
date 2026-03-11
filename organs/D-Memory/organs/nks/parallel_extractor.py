@@ -4,6 +4,7 @@ import logging
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass, field
+from importlib import import_module
 from multiprocessing import cpu_count
 from typing import Any, TypeVar
 
@@ -134,53 +135,22 @@ def _ping_test_func() -> bool:
 
 
 def _init_worker():
-    """Initialize worker process with correct import paths."""
-    # This runs in each worker process before tasks
-    import sys
-    from pathlib import Path
+    """Initialize worker process by validating importability."""
+    import_module("organs.D_Memory.organs.nks")
 
-    # Try multiple strategies to find BOS_ROOT
-    bos_root = None
 
-    # Strategy 1: Try to find from cwd
-    cwd = Path.cwd()
-    if (cwd / "organs" / "D-Memory" / "organs" / "nks").exists():
-        bos_root = cwd
-
-    # Strategy 2: Try from sys.path
-    if bos_root is None:
-        for path in sys.path:
-            path_obj = Path(path)
-            if (path_obj / "organs" / "D-Memory" / "organs" / "nks").exists():
-                bos_root = path_obj
-                break
-            if (path_obj.parent / "organs" / "D-Memory" / "organs" / "nks").exists():
-                bos_root = path_obj.parent
-                break
-
-    # Strategy 3: Use common locations
-    if bos_root is None:
-        for test_path in [Path.home() / "Workspace" / "SharedBrain", Path("/app"), Path("/workspace")]:
-            if (test_path / "organs" / "D-Memory" / "organs" / "nks").exists():
-                bos_root = test_path
-                break
-
-    # Strategy 4: Default to cwd
-    if bos_root is None:
-        bos_root = cwd
-
-    # Add parent of nks for 'import nks' to work
-    nks_parent = str(bos_root / "organs" / "D-Memory" / "organs")
-    if nks_parent not in sys.path:
-        sys.path.insert(0, nks_parent)
-
-    # Add other required paths
-    microkernel_path = str(bos_root / "nucleus" / "Z-Microkernel" / "organs")
-    spore_path = str(bos_root / "nucleus" / "Z-Spore" / "init")
-
-    for path in [microkernel_path, spore_path]:
-        if path not in sys.path:
-            sys.path.insert(0, path)
+def _load_extractor_class(extractor_class_name: str) -> type:
+    extractor_modules = {
+        "TreeSitterExtractor": "organs.D_Memory.organs.nks.tree_sitter_extractor",
+        "CodeExtractor": "organs.D_Memory.organs.nks.code_extractor",
+    }
+    module_name = extractor_modules.get(
+        extractor_class_name,
+        "organs.D_Memory.organs.nks.tree_sitter_extractor",
+    )
+    class_name = extractor_class_name if extractor_class_name in extractor_modules else "TreeSitterExtractor"
+    module = import_module(module_name)
+    return getattr(module, class_name)
 
 
 def _extract_file_worker(
@@ -203,20 +173,7 @@ def _extract_file_worker(
     try:
         _init_worker()
 
-        # Import extractor class dynamically
-        if extractor_class_name == "TreeSitterExtractor":
-            from nks.tree_sitter_extractor import TreeSitterExtractor
-
-            extractor = TreeSitterExtractor()
-        elif extractor_class_name == "CodeExtractor":
-            from nks.code_extractor import CodeExtractor
-
-            extractor = CodeExtractor()
-        else:
-            # Default to TreeSitterExtractor
-            from nks.tree_sitter_extractor import TreeSitterExtractor
-
-            extractor = TreeSitterExtractor()
+        extractor = _load_extractor_class(extractor_class_name)()
 
         # Read file content
         try:
@@ -319,10 +276,7 @@ class ParallelExtractor(BaseMembrane):
         """
         # Default to TreeSitterExtractor
         if extractor_class is None:
-            # Import from nks package (parent of nks should be in path)
-            from nks.tree_sitter_extractor import TreeSitterExtractor
-
-            extractor_class = TreeSitterExtractor
+            extractor_class = _load_extractor_class("TreeSitterExtractor")
 
         # Get extractor class name for worker
         extractor_class_name = extractor_class.__name__
@@ -389,59 +343,88 @@ class ParallelExtractor(BaseMembrane):
         """
         result = BatchExtractionResult(total_files=len(file_paths))
 
-        # Use ProcessPoolExecutor for true parallelism
-        with ProcessPoolExecutor(
-            max_workers=self.max_workers, initializer=_init_worker
-        ) as executor:
-            # Submit all tasks
-            future_to_file = {
-                executor.submit(_extract_file_worker, file_path, extractor_class_name): file_path
-                for file_path in file_paths
-            }
+        try:
+            # Use ProcessPoolExecutor for true parallelism
+            with ProcessPoolExecutor(
+                max_workers=self.max_workers, initializer=_init_worker
+            ) as executor:
+                # Submit all tasks
+                future_to_file = {
+                    executor.submit(_extract_file_worker, file_path, extractor_class_name): file_path
+                    for file_path in file_paths
+                }
 
-            # Collect results as they complete
-            for future in as_completed(future_to_file):
-                file_path = future_to_file[future]
+                # Collect results as they complete
+                for future in as_completed(future_to_file):
+                    file_path = future_to_file[future]
 
-                try:
-                    _, entities_dicts, relations_dicts, error = future.result(timeout=300)
+                    try:
+                        _, entities_dicts, relations_dicts, error = future.result(timeout=300)
 
-                    if error:
-                        result.failed.append((file_path, error))
+                        if error:
+                            result.failed.append((file_path, error))
+                            self._files_failed += 1
+                        else:
+                            self._consume_worker_payload(result, entities_dicts, relations_dicts)
+                            result.successful += 1
+                            self._files_processed += 1
+
+                    except (OSError, TypeError, ValueError, RuntimeError) as e:
+                        error_msg = f"{type(e).__name__}: {str(e)}"
+                        result.failed.append((file_path, error_msg))
                         self._files_failed += 1
-                    else:
-                        # Convert dictionaries back to dataclasses
-                        for entity_dict in entities_dicts:
-                            result.entities.append(
-                                CandidateEntity(
-                                    entity_id=entity_dict["entity_id"],
-                                    name=entity_dict["name"],
-                                    properties=entity_dict["properties"],
-                                    source_file=entity_dict["source_file"],
-                                )
-                            )
-
-                        for relation_dict in relations_dicts:
-                            result.relations.append(
-                                CandidateRelation(
-                                    source_id=relation_dict["source_id"],
-                                    target_id=relation_dict["target_id"],
-                                    relation_type=relation_dict["relation_type"],
-                                    properties=relation_dict["properties"],
-                                    source_file=relation_dict["source_file"],
-                                    confidence=relation_dict.get("confidence", 1.0),
-                                )
-                            )
-
-                        result.successful += 1
-                        self._files_processed += 1
-
-                except (OSError, TypeError, ValueError, RuntimeError) as e:
-                    error_msg = f"{type(e).__name__}: {str(e)}"
-                    result.failed.append((file_path, error_msg))
-                    self._files_failed += 1
+        except (NotImplementedError, PermissionError, OSError) as e:
+            _log.warning("Falling back to sequential batch processing: %s", e)
+            return self._process_batch_without_process_pool(file_paths, extractor_class_name)
 
         return result
+
+    def _process_batch_without_process_pool(
+        self, file_paths: list[str], extractor_class_name: str
+    ) -> BatchExtractionResult:
+        result = BatchExtractionResult(total_files=len(file_paths), worker_count=1)
+        for file_path in file_paths:
+            _, entities_dicts, relations_dicts, error = _extract_file_worker(
+                file_path, extractor_class_name
+            )
+            if error:
+                result.failed.append((file_path, error))
+                self._files_failed += 1
+                continue
+
+            self._consume_worker_payload(result, entities_dicts, relations_dicts)
+            result.successful += 1
+            self._files_processed += 1
+
+        return result
+
+    @staticmethod
+    def _consume_worker_payload(
+        result: BatchExtractionResult,
+        entities_dicts: list[dict[str, Any]],
+        relations_dicts: list[dict[str, Any]],
+    ) -> None:
+        for entity_dict in entities_dicts:
+            result.entities.append(
+                CandidateEntity(
+                    entity_id=entity_dict["entity_id"],
+                    name=entity_dict["name"],
+                    properties=entity_dict["properties"],
+                    source_file=entity_dict["source_file"],
+                )
+            )
+
+        for relation_dict in relations_dicts:
+            result.relations.append(
+                CandidateRelation(
+                    source_id=relation_dict["source_id"],
+                    target_id=relation_dict["target_id"],
+                    relation_type=relation_dict["relation_type"],
+                    properties=relation_dict["properties"],
+                    source_file=relation_dict["source_file"],
+                    confidence=relation_dict.get("confidence", 1.0),
+                )
+            )
 
     def extract_batch_sequential(
         self,
@@ -463,9 +446,7 @@ class ParallelExtractor(BaseMembrane):
         """
         # Default to TreeSitterExtractor
         if extractor_class is None:
-            from nks.tree_sitter_extractor import TreeSitterExtractor
-
-            extractor_class = TreeSitterExtractor
+            extractor_class = _load_extractor_class("TreeSitterExtractor")
 
         # Create extractor instance
         extractor = extractor_class()
@@ -565,5 +546,11 @@ class ParallelExtractor(BaseMembrane):
             with ProcessPoolExecutor(max_workers=1, initializer=_init_worker) as executor:
                 future = executor.submit(_ping_test_func)
                 return future.result(timeout=5)
-        except (OSError, TypeError, ValueError, RuntimeError):
+        except (NotImplementedError, PermissionError, OSError):
+            try:
+                _init_worker()
+                return True
+            except Exception:
+                return False
+        except (TypeError, ValueError, RuntimeError):
             return False

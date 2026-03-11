@@ -27,7 +27,6 @@ from pathlib import Path
 
 import pytest
 
-
 logging.basicConfig(level=logging.INFO)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]

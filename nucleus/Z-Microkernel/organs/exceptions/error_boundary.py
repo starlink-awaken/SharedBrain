@@ -29,20 +29,17 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from threading import local
-from typing import Any, Generic, TypeVar
+from typing import Any
 
 from .exceptions import ExecutionException, SharedBrainException
 
 _log = logging.getLogger(__name__)
-T = TypeVar("T")
 
 
-
-T = TypeVar("T")
 
 
 @dataclass
-class Result(Generic[T]):
+class Result[T]:
     """
     计算结果封装
 

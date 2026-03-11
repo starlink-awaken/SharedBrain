@@ -53,13 +53,11 @@ import logging
 import math
 import threading
 from collections.abc import Callable, Coroutine
-from typing import Any, TypeVar
+from typing import Any
 
 __all__ = ["run_sync", "run_async", "with_timeout"]
 
 _log = logging.getLogger(__name__)
-
-T = TypeVar("T")
 
 # Module-level thread-pool shared across all run_async calls.
 # I/O bound default: 2 × CPU count for a 4-core system.
@@ -75,7 +73,7 @@ atexit.register(_DEFAULT_EXECUTOR.shutdown, wait=False)
 _run_sync_state = threading.local()
 
 
-def run_sync(coro: Coroutine[Any, Any, T]) -> T:
+def run_sync[T](coro: Coroutine[Any, Any, T]) -> T:
     """Safely run *coro* from a synchronous context.
 
     Detects whether an event loop is already running in the current thread.
@@ -130,7 +128,7 @@ def run_sync(coro: Coroutine[Any, Any, T]) -> T:
         _run_sync_state.active = False
 
 
-def _run_in_new_loop(coro: Coroutine[Any, Any, T]) -> T:
+def _run_in_new_loop[T](coro: Coroutine[Any, Any, T]) -> T:
     """Run *coro* to completion in a fresh event loop on the current thread.
 
     Creates a new event loop, runs the coroutine to completion, then closes
@@ -164,7 +162,7 @@ def _run_in_new_loop(coro: Coroutine[Any, Any, T]) -> T:
         asyncio.set_event_loop(None)  # Clear loop reference to prevent accidental reuse
 
 
-async def run_async(
+async def run_async[T](
     sync_fn: Callable[..., T],
     *args: Any,
     executor: concurrent.futures.Executor | None = None,
@@ -198,7 +196,7 @@ async def run_async(
     return await loop.run_in_executor(used_executor, sync_fn, *args)
 
 
-async def with_timeout(
+async def with_timeout[T](
     coro: Coroutine[Any, Any, T],
     timeout_seconds: float,
     *,

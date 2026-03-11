@@ -22,7 +22,8 @@ import time
 from pathlib import Path
 
 import pytest
-from smart_test_selector import (
+
+from organs.D_Memory.organs.nks.smart_test_selector import (
     SelectionItem,
     SelectionReport,
     SelectionTestInfo,
@@ -31,13 +32,12 @@ from smart_test_selector import (
 
 # Try to import GraphStore
 try:
-    from graph_store import Entity, GraphStore
-    from query_engine import GraphQueryEngine
+    from organs.D_Memory.organs.nks.graph_store import Entity, GraphStore
+    from organs.D_Memory.organs.nks.query_engine import GraphQueryEngine
 
     HAS_GRAPHSTORE = True
 except ImportError:
     HAS_GRAPHSTORE = False
-    _log.info("⚠️ GraphStore not available, some tests will be skipped")
 
 
 @pytest.fixture
@@ -422,7 +422,7 @@ class TestRiskBasedSelection:
 
     def test_select_by_risk_critical(self, selector, mock_graph_store):
         """Test risk-based selection for critical risk."""
-        from impact_analyzer import ImpactReport
+        from organs.D_Memory.organs.nks.impact_analyzer import ImpactReport
 
         # Create a critical impact report
         report = ImpactReport(

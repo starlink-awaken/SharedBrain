@@ -37,26 +37,22 @@ try:
         CandidateRelation,
     )
 except ImportError:
-    try:
-        from graph_store import CandidateEntity, CandidateRelation  # type: ignore
-    except ImportError:
+    @dataclass
+    class CandidateEntity:  # type: ignore[no-redef]
+        entity_id: str
+        name: str
+        properties: dict = field(default_factory=dict)
+        source_file: str = ""
+        embedding: list[float] | None = None
 
-        @dataclass
-        class CandidateEntity:  # type: ignore[no-redef]
-            entity_id: str
-            name: str
-            properties: dict = field(default_factory=dict)
-            source_file: str = ""
-            embedding: list[float] | None = None
-
-        @dataclass
-        class CandidateRelation:  # type: ignore[no-redef]
-            source_id: str
-            target_id: str
-            relation_type: str
-            properties: dict = field(default_factory=dict)
-            confidence: float = 1.0
-            source_file: str = ""
+    @dataclass
+    class CandidateRelation:  # type: ignore[no-redef]
+        source_id: str
+        target_id: str
+        relation_type: str
+        properties: dict = field(default_factory=dict)
+        confidence: float = 1.0
+        source_file: str = ""
 
 
 @dataclass

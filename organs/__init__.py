@@ -23,3 +23,14 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # Import via canonical underscore paths: organs.D_Execution, organs.D_Memory, etc.
 # The hyphen-named directories (D-Execution, D-Memory) are the physical sources;
 # D_Execution etc. are symlinks for Python import compatibility.
+
+from pathlib import Path
+
+_legacy_subpackage_roots = [
+    Path(__file__).resolve().parent / "D-Memory" / "organs",
+]
+
+for _legacy_root in _legacy_subpackage_roots:
+    _legacy_root_str = str(_legacy_root)
+    if _legacy_root.exists() and _legacy_root_str not in __path__:
+        __path__.append(_legacy_root_str)

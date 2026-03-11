@@ -9,6 +9,7 @@ Authority: organs/D-Execution/AGENTS.md
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +21,7 @@ class HarnessConfig:
 
     def __init__(self, data: dict[str, Any] | None = None) -> None:
         self._data: dict[str, Any] = data or {}
+        self._apply_env_overrides()
 
     @classmethod
     def load(cls, config_path: str | Path) -> HarnessConfig:
@@ -28,6 +30,8 @@ class HarnessConfig:
             path = Path(config_path)
             with path.open("r", encoding="utf-8") as fh:
                 data = yaml.safe_load(fh) or {}
+            if isinstance(data.get("harness"), dict):
+                data = data["harness"]
             return cls(data)
         except Exception:
             return cls()
@@ -41,3 +45,16 @@ class HarnessConfig:
                 return default
             node = node.get(part, default)
         return node if node is not None else default
+
+    def _apply_env_overrides(self) -> None:
+        output_reshaper = self._data.setdefault("output_reshaper", {})
+        llm_provider = os.environ.get("LLM_PROVIDER")
+        token_threshold = os.environ.get("TOKEN_THRESHOLD")
+
+        if llm_provider:
+            output_reshaper["llm_provider"] = llm_provider
+        if token_threshold:
+            try:
+                output_reshaper["token_threshold"] = int(token_threshold)
+            except ValueError:
+                pass

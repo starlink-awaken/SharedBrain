@@ -191,7 +191,7 @@ class TestSQLiteSessionStorageAdapter:
 
     def test_get_by_role(self, adapter):
         """测试按角色获取"""
-        from enhanced_session import EnhancedSession, SessionStatus
+        from organs.D_Memory.organs.enhanced_session import EnhancedSession, SessionStatus
 
         role_id = "role_test_query"
 

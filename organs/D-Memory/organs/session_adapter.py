@@ -41,9 +41,8 @@ try:
     from .enhanced_session import EnhancedSession, SessionStatus
     from .session_storage import RoleWorkerSession, SessionStorage
 except ImportError:
-    # Fallback for direct script-style imports kept for legacy compatibility.
-    from enhanced_session import EnhancedSession, SessionStatus
-    from session_storage import RoleWorkerSession, SessionStorage
+    from organs.D_Memory.organs.enhanced_session import EnhancedSession, SessionStatus
+    from organs.D_Memory.organs.session_storage import RoleWorkerSession, SessionStorage
 
 
 class EnhancedSessionAdapter:

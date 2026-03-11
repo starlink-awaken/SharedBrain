@@ -1,12 +1,11 @@
 from __future__ import annotations
 
 import logging
-import sys
 import tempfile
 import time
 from pathlib import Path
 
-from nks.parallel_extractor import ParallelExtractor
+from organs.D_Memory.organs.nks.parallel_extractor import ParallelExtractor
 
 """
 ---
@@ -32,12 +31,6 @@ Authority: organs/D-Memory/AGENTS.md
 # 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, ParallelExtractionDemo)}
 # 功能 ⊢ {Parallel_Extraction, Extraction_Demo, Demo_Init}
 # =============================================================================
-
-_log = logging.getLogger(__name__)
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-
-# Add parent of nks to path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 _log = logging.getLogger(__name__)
 

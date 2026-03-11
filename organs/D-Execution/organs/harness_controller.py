@@ -19,9 +19,10 @@ from harness_logger import HarnessLogger
 from harness_metrics import HarnessMetrics
 from llm_provider import LLMConfig, LLMProviderFactory
 from model_validator import ModelValidator, ValidationResult
-from output_reshaper import OutputReshaper, ReshapeResult, Strategy
 from snapshot_manager import OptimizedSnapshotManager, SnapshotInfo
 from tool_dispatcher import ToolDispatcher
+
+from organs.D_Memory.organs.output_reshaper import OutputReshaper, ReshapeResult, Strategy
 
 # =============================================================================
 # 0. 形式化摘要 ≝
