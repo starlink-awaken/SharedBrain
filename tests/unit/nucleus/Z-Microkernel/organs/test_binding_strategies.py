@@ -33,27 +33,25 @@ from unittest.mock import Mock
 
 # ── 标准导入 ─────────────────────────────────────────────────
 
-# 由于 conftest.py 已经配置了 sys.path，我们可以直接导入
 try:
-    from mapping.binding_strategies import HybridBinding, LongTermBinding, OnDemandBinding
-    from worker_abstraction import WorkerStatus
+    from organs.D_Execution.organs.mapping.binding_strategies import (
+        HybridBinding,
+        LongTermBinding,
+        OnDemandBinding,
+    )
+    from organs.D_Execution.organs.mapping.worker_abstraction import WorkerStatus
 except ImportError:
-    # 如果直接导入失败（例如在非 pytest 环境下运行），尝试手动添加路径
-    # 这主要是为了兼容性和单独运行测试文件
     root_path = Path(__file__).parent.parent.parent.parent.parent
 
-    # 添加 nucleus/Z-Microkernel/organs
-    microkernel_path = root_path / "nucleus/Z-Microkernel/organs"
-    if str(microkernel_path) not in sys.path:
-        sys.path.insert(0, str(microkernel_path))
+    if str(root_path) not in sys.path:
+        sys.path.insert(0, str(root_path))
 
-    # 添加 organs/D-Execution/organs
-    execution_path = root_path / "organs/D-Execution/organs"
-    if str(execution_path) not in sys.path:
-        sys.path.insert(0, str(execution_path))
-
-    from mapping.binding_strategies import HybridBinding, LongTermBinding, OnDemandBinding
-    from worker_abstraction import WorkerStatus
+    from organs.D_Execution.organs.mapping.binding_strategies import (
+        HybridBinding,
+        LongTermBinding,
+        OnDemandBinding,
+    )
+    from organs.D_Execution.organs.mapping.worker_abstraction import WorkerStatus
 
 # ── Mock 辅助类 ─────────────────────────────────────────────────
 
