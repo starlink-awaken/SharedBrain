@@ -49,10 +49,11 @@ class TestTrueGenesisLoop(unittest.TestCase):
         self.assertEqual(patch_data["modified_functions"]["calculate_tax"], "return amount * 0.2")
         print("✅ 成功模拟 LLM 生成修复补丁。")
 
-        # 3. 模拟 @Devil 执行风险评估 (低风险)
+        # 3. 模拟 @Devil 执行风险评估 (低风险但缺测试 -> WARN)
         decision = Devil.evaluate_auto_convergence(patch_data, context_threat_level=2)
-        self.assertEqual(decision["strategy"], "AUTO")
-        print(f"✅ @Devil 批准自动收敛: {decision['reason']}")
+        self.assertEqual(decision["strategy"], "WARN")
+        self.assertIn("missing_tests", decision)
+        print(f"✅ @Devil 发出缺测试告警: {decision['reason']}")
 
         # 4. 模拟 @Devil 执行风险评估 (涉及核心层，高风险)
         patch_data_core = {"modified_files": ["nucleus/Z-Microkernel/core.py"]}
