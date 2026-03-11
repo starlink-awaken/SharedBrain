@@ -20,25 +20,12 @@ from __future__ import annotations
 # =============================================================================
 import logging
 import os
-import sys
 import tempfile
 import unittest
-from pathlib import Path
-
-# Setup path - use project root
-ROOT = Path(__file__).parent.parent.parent.parent.parent
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "organs" / "D-Memory" / "organs" / "nks"))
-sys.path.insert(0, str(ROOT / "nucleus" / "Z-Microkernel" / "organs"))
-sys.path.insert(0, str(ROOT / "organs" / "D-Execution" / "organs"))
-sys.path.insert(0, str(ROOT / "organs" / "D-Execution" / "organs" / "symphony"))
 
 _log = logging.getLogger(__name__)
 
-from graph_store import Entity, GraphStore, Relation
-from impact_analyzer import ImpactAnalyzer, ImpactReport
-from models import AgentProfile
-from nks_task_planner import (
+from organs.D_Execution.organs.nks_task_planner import (
     AgentContext,
     ExecutionStrategy,
     NKSTaskPlanner,
@@ -46,7 +33,10 @@ from nks_task_planner import (
     get_global_planner,
     reset_global_planner,
 )
-from query_engine import GraphQueryEngine
+from organs.D_Execution.organs.symphony.models import AgentProfile
+from organs.D_Memory.organs.nks.graph_store import Entity, GraphStore, Relation
+from organs.D_Memory.organs.nks.impact_analyzer import ImpactAnalyzer, ImpactReport
+from organs.D_Memory.organs.nks.query_engine import GraphQueryEngine
 
 
 class TestNKSTaskPlanner(unittest.TestCase):

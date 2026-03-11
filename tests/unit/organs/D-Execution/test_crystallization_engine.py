@@ -38,18 +38,11 @@ Tags:
 Unit tests for CrystallizationEngine — organs/D-Execution/organs/crystallization_engine.py
 """
 import json
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-# ---------------------------------------------------------------------------
-# Path setup — makes organs/D-Execution/organs importable regardless of cwd
-# ---------------------------------------------------------------------------
-ROOT = Path(__file__).resolve().parents[4]  # SharedBrain root
-sys.path.insert(0, str(ROOT / "organs" / "D-Execution" / "organs"))
-
-from crystallization_engine import CrystallizationEngine  # noqa: E402
+from organs.D_Execution.organs.crystallization_engine import CrystallizationEngine
 
 
 class TestCrystallizationEngineInit(unittest.TestCase):

@@ -40,9 +40,9 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-018 | `conductor/` documented as docs-only but contains executable Python | ✅ RESOLVED | Phase 10 review | Phase 10 review (2026-03-10) |
 | TD-019 | Top-level auxiliary agent/workflow directories lack clear boundary model | ✅ RESOLVED | Phase 10 review | Phase 10 review (2026-03-10) |
 | TD-020 | `MetabolicLock.validate_internal_state()` was a stub (no real resource check) | ✅ RESOLVED | D-Immunity P3 | D-Immunity P3 (2026-03-10, commit 675724cfa) |
-| TD-021 | Legacy tests rely on top-level module imports, but organs increasingly require package imports | OPEN | Deep scan 2026-03-10 | — |
+| TD-021 | Legacy tests rely on top-level module imports, but organs increasingly require package imports | PARTIAL | p3-import-topology 2026-06-17 | Removed 13 sys.path.insert hacks from organ product files; 611→598 total, 99→86 non-test/harness. Topology checker added. |
 | TD-022 | Repo-wide modernization/lint debt remains high (UTC, StrEnum, quoted annotations, import hygiene, whitespace) | OPEN | Deep scan 2026-03-10 | — |
-| TD-023 | Package topology still breaks whole-repo static analysis (`D-*` names, symlink/alias paths, missing targets) | OPEN | Deep scan 2026-03-10 | — |
+| TD-023 | Package topology still breaks whole-repo static analysis (`D-*` names, symlink/alias paths, missing targets) | PARTIAL | p3-import-topology 2026-06-17 | `bin/check_import_topology.py` added; detects 32 nucleus→organs reverse-layer violations; exit-code-1 on violations. Residual violations are guarded by `try/except ImportError` and tracked for future resolution. |
 | TD-024 | Test collection is not hermetic: missing/moved APIs, background thread side effects, sandbox quota leakage | OPEN | Deep scan 2026-03-10 | — |
 | TD-025 | `nectar_engine.py` Nectar formula weights hardcoded — no scarcity or historical worker utility accounting | ✅ RESOLVED | ARCHITECTURAL_AUDIT_REPORT_2026 | p2-economy-dynamic-nectar: NectarMarket + UtilityScorer added, nectar_engine.py integrated with graceful fallback |
 
@@ -66,9 +66,9 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-017 | 打包元数据与实际运行模型不一致 | 架构审查 2026-03-10 | P0 | 构建/发布/安装语义 | ✅ RESOLVED |
 | TD-018 | `conductor/` 文档边界与实际代码内容冲突 | 架构审查 2026-03-10 | P1 | 治理一致性 / 目录边界 | ✅ RESOLVED |
 | TD-019 | 根目录辅助 agent/workflow 目录边界不清 | 架构审查 2026-03-10 | P1 | 上手成本 / 维护复杂度 | ✅ RESOLVED |
-| TD-021 | 传统测试仍依赖顶层模块导入，但 organs 已逐步切到包内相对导入 | 深度扫描 2026-03-10 | P1 | 单元/集成测试收集稳定性 | OPEN |
+| TD-021 | 传统测试仍依赖顶层模块导入，但 organs 已逐步切到包内相对导入 | 深度扫描 2026-03-10 | P1 | 单元/集成测试收集稳定性 | PARTIAL — p3-import-topology 移除 13 处 organ product 文件中的 sys.path.insert |
 | TD-022 | 仓库级现代化/lint 债仍然很高（UTC/StrEnum/注解/导入/空白等） | 深度扫描 2026-03-10 | P2 | 代码一致性 / 维护成本 | OPEN |
-| TD-023 | 包拓扑与别名目录仍阻塞全仓静态分析（`D-*` 命名、symlink 目标缺失、别名层） | 深度扫描 2026-03-10 | P1 | mypy/ruff 全量扫描可靠性 | OPEN |
+| TD-023 | 包拓扑与别名目录仍阻塞全仓静态分析（`D-*` 命名、symlink 目标缺失、别名层） | 深度扫描 2026-03-10 | P1 | mypy/ruff 全量扫描可靠性 | PARTIAL — bin/check_import_topology.py 上线，检测到 32 处 nucleus→organs 反向引用 |
 | TD-024 | 测试收集环境不纯：缺失 API、后台线程副作用、磁盘配额泄漏 | 深度扫描 2026-03-10 | P1 | CI 稳定性 / 本地诊断效率 | OPEN |
 
 ---
