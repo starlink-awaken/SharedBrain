@@ -263,7 +263,7 @@ print(json.dumps(dataclasses.asdict(ctx)))
     )
 
     # Parse subprocess output (last line = JSON)
-    json_lines = [l for l in result.stdout.strip().splitlines() if l.startswith("{")]
+    json_lines = [line for line in result.stdout.strip().splitlines() if line.startswith("{")]
     assert json_lines, f"No JSON output from subprocess. stdout={result.stdout!r}"
     loaded = json.loads(json_lines[-1])
 

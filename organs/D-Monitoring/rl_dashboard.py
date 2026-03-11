@@ -26,7 +26,7 @@ import sqlite3
 import threading
 from collections import Counter
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
@@ -113,7 +113,7 @@ class RLTrainingHistory:
         epsilon: float,
     ) -> TrainingStep:
         """Record a single training step and return the TrainingStep."""
-        ts = datetime.now(tz=timezone.utc).isoformat()
+        ts = datetime.now(tz=UTC).isoformat()
         with self._lock:
             with self._connect() as conn:
                 conn.execute(

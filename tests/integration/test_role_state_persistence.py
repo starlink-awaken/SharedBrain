@@ -17,7 +17,7 @@ Keywords: [role, runtime, state, sqlite, integration, persistence]
 # Integration tests — SQLite roundtrip, crash-recovery simulation
 # =============================================================================
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -62,7 +62,7 @@ class TestSQLiteRoundtrip:
             current_worker="claude-3-opus",
             current_task_id="task-999",
             session_id="sess-abc",
-            last_active=datetime.now(timezone.utc),
+            last_active=datetime.now(UTC),
             binding_strategy="long_term",
             accumulated_load=0.75,
             version=5,
@@ -125,7 +125,7 @@ class TestVersionTracking:
     def test_version_increments_on_clear(self, db_file: str) -> None:
         state = RoleRuntimeState(
             role_id="versioned",
-            last_active=datetime.now(timezone.utc),
+            last_active=datetime.now(UTC),
             version=1,
         )
         store1 = SQLiteRoleStateStore(db_path=db_file)

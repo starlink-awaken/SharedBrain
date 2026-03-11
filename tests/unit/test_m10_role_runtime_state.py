@@ -18,6 +18,8 @@ Keywords: [role, runtime, state, sqlite, unit-test]
 # =============================================================================
 
 
+from datetime import UTC
+
 import pytest
 
 from organs.D_Memory.organs.role_runtime_state import RoleRuntimeState
@@ -113,14 +115,14 @@ class TestListByPattern:
 
 class TestInterfaceCompat:
     def test_save_and_get_role_runtime_state(self, store: SQLiteRoleStateStore) -> None:
-        from datetime import datetime, timezone
+        from datetime import datetime
 
         state = RoleRuntimeState(
             role_id="prime",
             current_worker="claude",
             current_task_id="task-007",
             session_id="sess-xyz",
-            last_active=datetime.now(timezone.utc),
+            last_active=datetime.now(UTC),
             version=3,
         )
         assert store.save(state) is True
@@ -134,19 +136,19 @@ class TestInterfaceCompat:
         assert store.get("missing-role") is None
 
     def test_delete_via_interface(self, store: SQLiteRoleStateStore) -> None:
-        from datetime import datetime, timezone
+        from datetime import datetime
 
-        state = RoleRuntimeState(role_id="tmp", last_active=datetime.now(timezone.utc))
+        state = RoleRuntimeState(role_id="tmp", last_active=datetime.now(UTC))
         store.save(state)
         assert store.delete("tmp") is True
         assert store.get("tmp") is None
 
     def test_get_version_returns_int(self, store: SQLiteRoleStateStore) -> None:
-        from datetime import datetime, timezone
+        from datetime import datetime
 
         state = RoleRuntimeState(
             role_id="v-role",
-            last_active=datetime.now(timezone.utc),
+            last_active=datetime.now(UTC),
             version=7,
         )
         store.save(state)

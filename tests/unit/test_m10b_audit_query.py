@@ -6,7 +6,7 @@ tests/unit/test_m10b_audit_query.py
 from __future__ import annotations
 
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -145,7 +145,7 @@ def test_query_by_severity(engine):
 
 def test_query_since_filters_old_events(engine):
     engine.record("adr_created", "governance", "tester", {})
-    after_ts = datetime.now(timezone.utc).isoformat()
+    after_ts = datetime.now(UTC).isoformat()
     time.sleep(0.01)
     engine.record("adr_created", "governance", "tester", {})
     results = engine.query(since=after_ts)
@@ -206,7 +206,7 @@ def test_count_by_domain(engine):
 
 def test_purge_before_removes_old_events(engine):
     engine.record("adr_created", "governance", "tester", {})
-    after_ts = datetime.now(timezone.utc).isoformat()
+    after_ts = datetime.now(UTC).isoformat()
     time.sleep(0.01)
     engine.record("adr_created", "governance", "tester", {})
     deleted = engine.purge_before(after_ts)

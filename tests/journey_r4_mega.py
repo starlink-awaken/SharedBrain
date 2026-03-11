@@ -96,8 +96,8 @@ for ep, lat, avail in endpoints_bad:
         slo.record(ep, lat + jitter, avail > 0.5)
     log("P1", "forward", f"  注入劣化: {ep}", {"p95_approx": lat+10*50, "avail": f"{avail:.0%}"})
 
-for ep, lat, avail in endpoints_ok:
-    for i in range(5):
+for ep, lat, _avail in endpoints_ok:
+    for _ in range(5):
         slo.record(ep, lat, True)
     log("P1", "forward", f"  健康endpoint: {ep}", {"p95": lat})
 

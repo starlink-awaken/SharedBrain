@@ -10,7 +10,7 @@ import logging
 import time
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 from threading import Lock
 from typing import Any
@@ -259,7 +259,7 @@ class AtomicStateManager(BaseMembrane):
             "current_worker": worker_id,
             "current_task_id": task_context.get("task_id"),
             "session_id": session_id,
-            "last_active": datetime.now(timezone.utc).isoformat(),
+            "last_active": datetime.now(UTC).isoformat(),
             "binding_strategy": task_context.get("binding_strategy", "on_demand"),
             "accumulated_load": 0.0,
             "version": new_version,
@@ -325,7 +325,7 @@ class AtomicStateManager(BaseMembrane):
                     "current_worker": None,
                     "current_task_id": None,
                     "session_id": None,
-                    "last_active": datetime.now(timezone.utc).isoformat(),
+                    "last_active": datetime.now(UTC).isoformat(),
                     "binding_strategy": "on_demand",
                     "accumulated_load": 0.0,
                     "version": self._get_version(role_id) + 1,
@@ -389,8 +389,8 @@ class AtomicStateManager(BaseMembrane):
             worker_id=worker_id,
             session_id=session_id,
             status=status,
-            started_at=datetime.now(timezone.utc),
-            completed_at=datetime.now(timezone.utc),
+            started_at=datetime.now(UTC),
+            completed_at=datetime.now(UTC),
             error=error,
         )
         self._transactions[tx.transaction_id] = tx
@@ -466,7 +466,7 @@ class _SQLiteRoleStateStorage:
     def save(self, state: dict) -> bool:
         import json
         import sqlite3
-        from datetime import datetime, timezone
+        from datetime import datetime
 
         role_id = state.get("role_id")
         if not role_id:
@@ -484,7 +484,7 @@ class _SQLiteRoleStateStorage:
                         role_id,
                         json.dumps(state, default=str),
                         state.get("version", 0),
-                        datetime.now(timezone.utc).isoformat(),
+                        datetime.now(UTC).isoformat(),
                     ),
                 )
             return True
@@ -496,7 +496,7 @@ class _SQLiteRoleStateStorage:
         """乐观锁保存：仅当版本匹配时写入。返回 (success, error_msg)。"""
         import json
         import sqlite3
-        from datetime import datetime, timezone
+        from datetime import datetime
 
         try:
             with sqlite3.connect(self._db_path) as conn:
@@ -517,7 +517,7 @@ class _SQLiteRoleStateStorage:
                         role_id,
                         json.dumps(state, default=str),
                         expected_version + 1,
-                        datetime.now(timezone.utc).isoformat(),
+                        datetime.now(UTC).isoformat(),
                     ),
                 )
             return True, None

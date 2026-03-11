@@ -38,7 +38,7 @@ import sqlite3
 import threading
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -107,8 +107,8 @@ class ApprovalRequest:
     requester: str
     status: str = STATUS_PENDING
     committee_id: str | None = None
-    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    updated_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
     def is_terminal(self) -> bool:
         """Return True if the request is in a terminal (unchangeable) state."""
@@ -136,7 +136,7 @@ class Decision:
     decision: str  # "approved" | "rejected" | "routed" | "cancelled"
     reason: str
     approver: str
-    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -274,7 +274,7 @@ class ApprovalRouter(BaseMembrane):
 
             req.committee_id = committee_id.strip()
             req.status = STATUS_ROUTED
-            req.updated_at = datetime.now(timezone.utc)
+            req.updated_at = datetime.now(UTC)
 
             decision = Decision(
                 id=str(uuid.uuid4()),
@@ -343,7 +343,7 @@ class ApprovalRouter(BaseMembrane):
                 return False
 
             req.status = decision
-            req.updated_at = datetime.now(timezone.utc)
+            req.updated_at = datetime.now(UTC)
 
             dec = Decision(
                 id=str(uuid.uuid4()),

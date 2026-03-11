@@ -6,7 +6,7 @@ tests/unit/test_m10b_event_store.py
 from __future__ import annotations
 
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -192,7 +192,7 @@ def test_replay_returns_in_chronological_order(store):
 
 def test_replay_since_filters_old_events(store):
     store.publish("replay.topic", {}, publisher="src")
-    after_ts = datetime.now(timezone.utc).isoformat()
+    after_ts = datetime.now(UTC).isoformat()
     time.sleep(0.01)
     store.publish("replay.topic", {}, publisher="src")
     results = store.replay("replay.topic", since=after_ts)
@@ -218,7 +218,7 @@ def test_prune_removes_old_processed_events(tmp_path):
 
     # Backdate published_at to 40 days ago
     import sqlite3
-    old_ts = (datetime.now(timezone.utc) - timedelta(days=40)).isoformat()
+    old_ts = (datetime.now(UTC) - timedelta(days=40)).isoformat()
     conn = sqlite3.connect(db)
     conn.execute("UPDATE bus_events SET published_at = ? WHERE id = ?", (old_ts, event.id))
     conn.commit()
@@ -237,7 +237,7 @@ def test_prune_keeps_unprocessed_events(tmp_path):
     # Do NOT mark_processed
 
     import sqlite3
-    old_ts = (datetime.now(timezone.utc) - timedelta(days=40)).isoformat()
+    old_ts = (datetime.now(UTC) - timedelta(days=40)).isoformat()
     conn = sqlite3.connect(db)
     conn.execute("UPDATE bus_events SET published_at = ? WHERE id = ?", (old_ts, event.id))
     conn.commit()

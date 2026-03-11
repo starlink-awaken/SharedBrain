@@ -32,7 +32,7 @@ Usage:
 import time
 import uuid
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
@@ -41,7 +41,7 @@ from typing import Any
 # ─────────────────────────────────────────────────────────────────────────────
 
 
-class RoleType(str, Enum):
+class RoleType(StrEnum):
     # Executive roles
     CTO = "cto"  # Technical architecture, quality standards
     CPO = "cpo"  # Product vision, user stories, acceptance criteria
@@ -60,7 +60,7 @@ class RoleType(str, Enum):
     SYNTHESIZER = "synthesizer"  # Integrate perspectives, find consensus
 
 
-class DecisionAuthority(str, Enum):
+class DecisionAuthority(StrEnum):
     """Voting/authority model for a committee role (conductor-compatible)."""
 
     UNILATERAL = "unilateral"  # single role decides

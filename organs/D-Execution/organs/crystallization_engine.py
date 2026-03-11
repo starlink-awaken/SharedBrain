@@ -1,7 +1,7 @@
 import json
 import logging
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 try:
@@ -146,7 +146,7 @@ class CrystallizationEngine(BaseMembrane):
             "agent_id": agent_id,
             "persona": persona,
             "omega_score": omega_score,
-            "crystallized_at": datetime.now(tz=timezone.utc).isoformat(),
+            "crystallized_at": datetime.now(tz=UTC).isoformat(),
             "capabilities": capabilities,
             "archetype": archetype,
         }

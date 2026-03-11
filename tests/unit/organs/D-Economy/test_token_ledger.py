@@ -37,13 +37,6 @@ class TestTokenLedger(unittest.TestCase):
     def tearDown(self):
         if os.path.exists(self.test_db):
             os.remove(self.test_db)
-        # 强制设置余额为 20000.0 (避免代谢降级拦截)
-        current = self.ledger.get_balance()
-        self.ledger.credit_eu(20000.0 - current, memo="Setup balance")
-
-    def tearDown(self):
-        if os.path.exists(self.test_db):
-            os.remove(self.test_db)
 
     def test_deduct_usage_fixed_tax(self):
         """测试基础固定税率扣费"""

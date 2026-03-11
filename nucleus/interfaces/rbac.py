@@ -21,10 +21,10 @@ from __future__ import annotations
 
 import threading
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 
 
-class Permission(str, Enum):
+class Permission(StrEnum):
     # EU operations
     EU_DEDUCT = "eu:deduct"
     EU_RESET = "eu:reset"

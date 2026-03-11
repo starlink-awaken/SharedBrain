@@ -29,7 +29,7 @@ import sqlite3
 import threading
 import uuid
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 _log = logging.getLogger(__name__)
@@ -101,8 +101,8 @@ class KnowledgeFreshness:
             created_dt = datetime.fromisoformat(created_at)
             # Ensure timezone-aware comparison
             if created_dt.tzinfo is None:
-                created_dt = created_dt.replace(tzinfo=timezone.utc)
-            now = datetime.now(timezone.utc)
+                created_dt = created_dt.replace(tzinfo=UTC)
+            now = datetime.now(UTC)
             days = max(0.0, (now - created_dt).total_seconds() / 86400.0)
             score = base_score * (decay_factor ** days)
             return float(min(1.0, max(0.0, score)))
@@ -201,7 +201,7 @@ class HarvestScheduler:
 
     @staticmethod
     def _now() -> str:
-        return datetime.now(timezone.utc).isoformat()
+        return datetime.now(UTC).isoformat()
 
     @staticmethod
     def _hash(content: str) -> str:
@@ -435,7 +435,7 @@ class HarvestScheduler:
         task_id = uuid.uuid4().hex
         now = self._now()
         next_run_at = (
-            datetime.now(timezone.utc) + timedelta(hours=interval_hours)
+            datetime.now(UTC) + timedelta(hours=interval_hours)
         ).isoformat()
 
         with self._lock, self._connect() as conn:
@@ -537,7 +537,7 @@ class HarvestScheduler:
 
             ran_at = self._now()
             new_next_run_at = (
-                datetime.now(timezone.utc) + timedelta(hours=interval_hours)
+                datetime.now(UTC) + timedelta(hours=interval_hours)
             ).isoformat()
 
             with self._lock, self._connect() as conn:

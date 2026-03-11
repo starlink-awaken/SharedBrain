@@ -26,7 +26,7 @@ import sqlite3
 import threading
 import uuid
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 _log = logging.getLogger(__name__)
@@ -176,7 +176,7 @@ class RetrospectiveEngine:
             what_failed=list(what_failed),
             lessons=list(lessons),
             recommendations=list(recommendations),
-            created_at=datetime.now(timezone.utc).isoformat(),
+            created_at=datetime.now(UTC).isoformat(),
         )
         self._persist(entry)
         _log.debug("[RetrospectiveEngine] recorded entry id=%s", entry.id)

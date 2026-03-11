@@ -18,14 +18,14 @@ Two complementary models are unified:
 """
 
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 
 # ─────────────────────────────────────────────────────────────────
 # Unified ThinkingMode enum (ReasoningMode + ThinkingMode merged)
 # ─────────────────────────────────────────────────────────────────
 
 
-class ThinkingMode(str, Enum):
+class ThinkingMode(StrEnum):
     # ── Path-level modes (from nucleus ThinkingMode) ──────────────
     COUNCIL = "council"
     RED_TEAM = "red_team"

@@ -26,6 +26,7 @@ import textwrap
 from pathlib import Path
 
 import pytest
+import yaml
 
 # ---------------------------------------------------------------------------
 # sys.path bootstrap
@@ -214,7 +215,7 @@ class TestYamlLoading:
 
     def test_malformed_yaml_raises_on_load(self, tmp_path):
         """Malformed YAML raises an error during SporeRegistry construction."""
-        with pytest.raises(Exception):
+        with pytest.raises(yaml.YAMLError):
             _make_registry(tmp_path, content=_MALFORMED_YAML)
 
     def test_wrong_spores_type_raises_value_error(self, tmp_path):

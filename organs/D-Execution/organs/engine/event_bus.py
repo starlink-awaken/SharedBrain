@@ -239,7 +239,7 @@ class EventBus:
             prevent it being garbage-collected.
         """
         try:
-            from organs.D_Execution.organs.engine.result_bus import ResultBus  # noqa: PLC0415
+            __import__("organs.D_Execution.organs.engine.result_bus")
 
             def _on_result(result: object) -> None:
                 ev_type = (

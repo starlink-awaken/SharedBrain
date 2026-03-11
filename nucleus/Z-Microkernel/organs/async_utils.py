@@ -238,7 +238,7 @@ async def with_timeout(
         )
     try:
         return await asyncio.wait_for(coro, timeout=timeout_seconds)
-    except asyncio.TimeoutError:
+    except TimeoutError:
         _log.warning("with_timeout: coroutine timed out after %.1fs", timeout_seconds)
         if raise_on_timeout:
             raise

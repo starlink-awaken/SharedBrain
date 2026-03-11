@@ -50,7 +50,6 @@ try:
     from organs.D_Execution.organs.engine.hatcher import (
         Hatcher,
         HatchError,
-        HatchTimeoutError,
     )
 except ImportError:
     from hatcher import Hatcher, HatchError  # type: ignore[no-redef]

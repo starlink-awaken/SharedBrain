@@ -45,7 +45,7 @@ import sqlite3
 import threading
 import uuid
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -99,7 +99,7 @@ class ReflectionReport:
 
     report_id: str = field(default_factory=lambda: str(uuid.uuid4()))
     cycle_at: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+        default_factory=lambda: datetime.now(UTC).isoformat()
     )
     interval_s: int = DEFAULT_INTERVAL_SECONDS
     stats: SystemStats = field(default_factory=SystemStats)
@@ -307,7 +307,7 @@ class MetacognitionScheduler:
     def _gather_stats(self) -> SystemStats:
         """Collect metrics from SLORecorder and AuditQueryEngine."""
         stats = SystemStats(
-            cycle_timestamp=datetime.now(timezone.utc).isoformat()
+            cycle_timestamp=datetime.now(UTC).isoformat()
         )
 
         # --- SLO stats ---

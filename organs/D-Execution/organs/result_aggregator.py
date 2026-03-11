@@ -43,9 +43,7 @@ _log = logging.getLogger(__name__)
 
 # Lazy import so rich is optional at module load time
 try:
-    from rich import box as _rich_box
     from rich.panel import Panel as _RichPanel
-    from rich.table import Table as _RichTable
     from rich.text import Text as _RichText
 
     _RICH_AVAILABLE = True

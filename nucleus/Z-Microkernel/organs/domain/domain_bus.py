@@ -580,7 +580,7 @@ class DomainBus(IDomainBus):
             try:
                 response = await asyncio.wait_for(response_future, timeout=timeout)
                 return response
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 return Response(
                     success=False,
                     error=f"Request timeout after {timeout}s",

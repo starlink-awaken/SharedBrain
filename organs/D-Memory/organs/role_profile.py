@@ -8,7 +8,7 @@ Layer: L3
 
 import logging
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 from typing import Any
 
@@ -89,9 +89,9 @@ class RoleState:
         data = asdict(self)
         # 确保使用 UTC 时间
         if self.last_active.tzinfo is None:
-            last_active = self.last_active.replace(tzinfo=timezone.utc)
+            last_active = self.last_active.replace(tzinfo=UTC)
         else:
-            last_active = self.last_active.astimezone(timezone.utc)
+            last_active = self.last_active.astimezone(UTC)
         data["last_active"] = last_active.isoformat()
         return data
 
@@ -150,7 +150,7 @@ class RoleProfile:
             last_active = datetime.fromisoformat(last_active_str)
         else:
             # 无时区信息，假设为 UTC
-            last_active = datetime.fromisoformat(last_active_str).replace(tzinfo=timezone.utc)
+            last_active = datetime.fromisoformat(last_active_str).replace(tzinfo=UTC)
 
         state = RoleState(
             current_task=state_data.get("current_task"),

@@ -24,13 +24,13 @@ import logging
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 __all__ = ["ActionType", "IRole", "Role", "SoulSchema", "Permission"]
 
 
-class ActionType(str, Enum):
+class ActionType(StrEnum):
     """Standard action types for B-OS permissions.
 
     Using ``str`` as a mixin means ``ActionType.READ == 'read'`` is ``True``,

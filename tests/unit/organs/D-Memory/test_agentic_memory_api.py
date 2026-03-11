@@ -1,6 +1,9 @@
+from unittest.mock import MagicMock
+
 import pytest
-from unittest.mock import MagicMock, AsyncMock
+
 from organs.D_Memory.organs.unified_memory_api import UnifiedMemoryAPI
+
 
 @pytest.fixture
 def mock_holo():

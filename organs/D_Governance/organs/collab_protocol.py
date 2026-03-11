@@ -34,7 +34,7 @@ PhaseRetrospective as RetrospectiveProtocol for backward compatibility.
 import time
 import uuid
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
@@ -43,7 +43,7 @@ from typing import Any
 # ─────────────────────────────────────────────────────────────────
 
 
-class ProtocolStatus(str, Enum):
+class ProtocolStatus(StrEnum):
     """Conductor-style protocol lifecycle status."""
 
     PENDING = "pending"
@@ -53,7 +53,7 @@ class ProtocolStatus(str, Enum):
     WAIVED = "waived"
 
 
-class ProtocolType(str, Enum):
+class ProtocolType(StrEnum):
     """Nucleus-style protocol type classification."""
 
     RFC = "rfc"

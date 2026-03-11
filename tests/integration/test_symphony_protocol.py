@@ -80,7 +80,7 @@ async def run_test():
         # We run this with a timeout to prevent hanging if something fails
         await asyncio.wait_for(orchestrator.execute_symphony(vision_id), timeout=15.0)
         print("✅ Symphony Protocol execution completed.")
-    except asyncio.TimeoutError:
+    except TimeoutError:
         print("❌ Symphony Protocol execution timed out.")
 
     # 6. Verify Database State

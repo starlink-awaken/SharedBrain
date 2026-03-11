@@ -23,7 +23,7 @@ from __future__ import annotations
 # 功能 ⊢ {Define_Contract, Lifecycle_Management, Health_Reporting}
 # =============================================================================
 import logging
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -48,7 +48,7 @@ except (ModuleNotFoundError, ImportError):
         def status(self, v): self._status = v
 
 
-class PluginState(str, Enum):
+class PluginState(StrEnum):
     """Lifecycle states for a BosPlugin."""
 
     REGISTERED = "registered"

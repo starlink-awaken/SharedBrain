@@ -48,7 +48,7 @@ import json
 import logging
 import threading
 import time
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 try:
@@ -72,7 +72,7 @@ except ImportError:
     SwarmLifecycleManager = None  # type: ignore[assignment,misc]
 
 
-class WorkerState(str, Enum):
+class WorkerState(StrEnum):
     IDLE = "IDLE"
     BUSY = "BUSY"
     DRAINING = "DRAINING"

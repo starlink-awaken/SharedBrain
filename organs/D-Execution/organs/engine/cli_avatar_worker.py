@@ -207,7 +207,7 @@ class CliAvatarWorker(ISynapseWorker):
                         self._current_load -= 1
 
                 await asyncio.sleep(3)
-            except (asyncio.TimeoutError, asyncio.CancelledError) as e:
+            except (TimeoutError, asyncio.CancelledError) as e:
                 logger.error(f"[{self.worker_id}] Error in polling loop: {e}")
                 await asyncio.sleep(3)
 

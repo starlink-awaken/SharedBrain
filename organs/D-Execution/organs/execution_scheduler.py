@@ -91,7 +91,7 @@ class PrioritizedTask:
 # Task Status State Machine
 # =============================================================================
 
-class TaskStatus(str, enum.Enum):
+class TaskStatus(enum.StrEnum):
     """Valid task lifecycle states.
 
     Full state machine::

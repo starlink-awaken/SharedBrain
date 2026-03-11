@@ -31,7 +31,7 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from enum import Enum
+from enum import StrEnum
 
 from .node_identity import NodeIdentity
 
@@ -86,7 +86,7 @@ def _verify_handshake_signature(
 # ---------------------------------------------------------------------------
 
 
-class NodeStatus(str, Enum):
+class NodeStatus(StrEnum):
     ONLINE = "online"
     DEGRADED = "degraded"
     OFFLINE = "offline"
@@ -224,7 +224,7 @@ class SynapseLink(BaseMembrane):
                 elapsed_ms,
             )
             return True
-        except (OSError, ConnectionError, asyncio.TimeoutError, RuntimeError) as exc:
+        except (TimeoutError, OSError, ConnectionError, RuntimeError) as exc:
             _log.warning("SynapseLink: handshake FAILED with %s:%d — %s", node.host, node.port, exc)
             node.status = NodeStatus.OFFLINE
             return False
@@ -254,7 +254,7 @@ class SynapseLink(BaseMembrane):
             node.last_heartbeat_ms = elapsed_ms
             node._failure_count = 0
             return True
-        except (OSError, ConnectionError, asyncio.TimeoutError, RuntimeError) as exc:
+        except (TimeoutError, OSError, ConnectionError, RuntimeError) as exc:
             node._failure_count += 1
             _log.debug(
                 "SynapseLink: heartbeat fail #%d for %s — %s",

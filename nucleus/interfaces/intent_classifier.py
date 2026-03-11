@@ -27,7 +27,7 @@ from __future__ import annotations
 # =============================================================================
 import re
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -38,7 +38,7 @@ if TYPE_CHECKING:
 # ---------------------------------------------------------------------------
 
 
-class ComplexityLevel(str, Enum):
+class ComplexityLevel(StrEnum):
     """Complexity tier for an incoming user intent."""
 
     SIMPLE = "simple"

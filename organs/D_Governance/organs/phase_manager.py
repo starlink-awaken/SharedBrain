@@ -18,12 +18,12 @@ conductor/phase_plan.py is a thin re-export facade.
 
 import time
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
 
-class PhaseStatus(str, Enum):
+class PhaseStatus(StrEnum):
     """Unified phase status — covers both nucleus and conductor usage."""
 
     DRAFT = "draft"          # conductor: initial draft state
@@ -40,7 +40,7 @@ class PhaseStatus(str, Enum):
 # ─────────────────────────────────────────────────────────────────
 
 
-class WorkstreamStatus(str, Enum):
+class WorkstreamStatus(StrEnum):
     """Conductor-style workstream lifecycle status."""
 
     PENDING = "pending"

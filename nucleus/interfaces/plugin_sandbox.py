@@ -211,7 +211,7 @@ class PluginSandbox:
                 proc.communicate(),
                 timeout=self.config.timeout_seconds,
             )
-        except asyncio.TimeoutError:
+        except TimeoutError:
             try:
                 proc.kill()
             except ProcessLookupError:

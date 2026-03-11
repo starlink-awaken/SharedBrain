@@ -100,15 +100,8 @@ except ImportError:
         @status.setter
         def status(self, v): self._status = v
 
-        def shutdown(self) -> None:
-            self.status = "SHUTDOWN"
-
         def validate_internal_state(self) -> bool:
             return True
-
-        def call(self, action: str, params: dict = None) -> dict:
-            return {"status": "error", "message": "BaseMembrane stub"}
-
 
 # ── VisionParser & TaskEnvelope ───────────────────────────────────────────────
 try:

@@ -31,7 +31,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 # ---------------------------------------------------------------------------
@@ -39,7 +39,7 @@ from typing import Any
 # ---------------------------------------------------------------------------
 
 
-class ErrorSeverity(str, Enum):
+class ErrorSeverity(StrEnum):
     """Operational severity — used for routing, alerting, and SLO budgets."""
 
     WARNING = "WARNING"
@@ -47,7 +47,7 @@ class ErrorSeverity(str, Enum):
     CRITICAL = "CRITICAL"
 
 
-class ErrorDomain(str, Enum):
+class ErrorDomain(StrEnum):
     """Ten-domain prefix map (E0xxx–E9xxx) — one entry per B-OS domain."""
 
     KERNEL = "0"       # E0xxx — Z-Microkernel, URI Router

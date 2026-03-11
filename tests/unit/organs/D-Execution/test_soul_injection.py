@@ -41,11 +41,7 @@ sys.path.insert(0, "organs/D-Execution/organs/engine")
 from nucleus.interfaces.swarm import WorkerHandle, WorkerState
 
 try:
-    from organs.D_Execution.organs.engine.hatcher import (
-        Hatcher,
-        HatchError,
-        HatchTimeoutError,
-    )
+    from organs.D_Execution.organs.engine.hatcher import Hatcher
 except ImportError:
     from hatcher import Hatcher  # type: ignore[no-redef]
 
@@ -57,11 +53,7 @@ except ImportError:
     from swarm_lifecycle_manager import SwarmLifecycleManager  # type: ignore[no-redef]
 
 try:
-    from organs.D_Gateway.organs.possession_manager import (
-        PossessionManager,
-        _soul_context_callbacks,
-        register_soul_context_callback,
-    )
+    from organs.D_Gateway.organs.possession_manager import PossessionManager
     _HAS_POSSESSION_MANAGER = True
 except ImportError:
     _HAS_POSSESSION_MANAGER = False

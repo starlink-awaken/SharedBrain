@@ -87,7 +87,7 @@ class RemoteSynapseProxy(BaseMembrane):
             if ok:
                 self._last_heartbeat = time.monotonic()
             return ok
-        except (asyncio.TimeoutError, OSError, RuntimeError) as exc:
+        except (TimeoutError, OSError, RuntimeError) as exc:
             _log.warning("RemoteSynapseProxy heartbeat failed for %s: %s", self._node_id, exc)
             return False
 

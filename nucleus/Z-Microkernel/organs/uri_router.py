@@ -238,7 +238,6 @@ class URIRouter:
                 memory = hm_mod.HoloMemory()
                 action = (params or {}).get("action") or BOSUri.parse(uri).action or "write"
                 if action == "write" and params:
-                    import json as _json
                     memory.write(key=params.get("key", uri), value=params.get("value", ""), sacred=params.get("sacred", False))
                     if params.get("consolidate"):
                         memory.consolidate(params.get("key", uri))

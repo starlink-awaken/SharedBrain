@@ -27,7 +27,6 @@ Covers:
   * Fix 5  — 3 reliability tests (circuit breaker + timeout propagation)
 """
 
-import asyncio
 import time
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -614,7 +613,7 @@ class TestRequestTimeoutPropagation:
     async def test_timeout_propagates_as_error_dict(self):
         """FederationRouter catches asyncio.TimeoutError and returns error dict."""
         http = AsyncMock()
-        http.post.side_effect = asyncio.TimeoutError("deadline exceeded")
+        http.post.side_effect = TimeoutError("deadline exceeded")
 
         router = FederationRouter(http_client=http)
         router.register_node("slow_node", "http://slow:9000")

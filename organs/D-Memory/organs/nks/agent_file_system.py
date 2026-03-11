@@ -183,7 +183,7 @@ class AgentFileSystem(BaseMembrane):
         return hashlib.sha256(data).hexdigest()
 
     @contextlib.contextmanager
-    def _begin_transaction(self) -> Generator[sqlite3.Connection, None, None]:
+    def _begin_transaction(self) -> Generator[sqlite3.Connection]:
         """
         Begin an ACID transaction.
 

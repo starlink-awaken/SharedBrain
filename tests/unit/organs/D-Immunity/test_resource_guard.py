@@ -8,9 +8,8 @@ summary: 'Unit tests for ResourceGuard (MetabolicLock enhancements)'
 """
 from __future__ import annotations
 
-import sys
 import os
-import types
+import sys
 
 import pytest
 
@@ -26,7 +25,6 @@ for _p in (_ORGAN_DIR, _REPO_ROOT):
         sys.path.insert(0, _p)
 
 from metabolic_lock import MetabolicLock
-
 
 # ---------------------------------------------------------------------------
 # Fixture

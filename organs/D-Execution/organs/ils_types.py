@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 import time
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 """
@@ -51,19 +51,19 @@ _log = logging.getLogger(__name__)
 
 
 
-class DecisionEnum(str, Enum):
+class DecisionEnum(StrEnum):
     PERMIT = "permit"
     DENY = "deny"
     CONDITIONAL = "conditional"
 
 
-class RiskLevel(str, Enum):
+class RiskLevel(StrEnum):
     SAFE = "safe"
     RISKY = "risky"
     CRITICAL = "critical"
 
 
-class EventType(str, Enum):
+class EventType(StrEnum):
     AUTHORIZATION = "authorization"
     GOVERNANCE = "governance"
     VALIDATION = "validation"

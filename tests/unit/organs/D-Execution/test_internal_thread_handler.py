@@ -338,7 +338,7 @@ class TestSwarmLifecycleManagerIntegration:
         """Build a SwarmLifecycleManager with a pre-built Hatcher."""
         # Use SporeRegistry that can load the real yaml
         try:
-            from organs.D_Execution.organs.engine.spore_registry import SporeRegistry
+            __import__("organs.D_Execution.organs.engine.spore_registry")
         except ImportError:
             pass  # type: ignore[no-redef]
         return SwarmLifecycleManager(hatcher=hatcher)

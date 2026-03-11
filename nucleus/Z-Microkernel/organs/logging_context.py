@@ -64,7 +64,7 @@ class CorrelationFilter(logging.Filter):
 def log_context(
     request_id: str = "",
     session_id: str = "",
-) -> Generator[None, None, None]:
+) -> Generator[None]:
     """Context manager that sets correlation IDs for the duration of the block.
 
     IDs are stored in :mod:`contextvars` so they are thread-safe and

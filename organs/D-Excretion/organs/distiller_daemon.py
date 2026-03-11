@@ -15,7 +15,6 @@ from pathlib import Path
 _log = logging.getLogger(__name__)
 
 
-import uuid
 
 from energy_ledger import Ledger
 
@@ -36,14 +35,6 @@ except (ModuleNotFoundError, ImportError):
         def status(self): return getattr(self, "_status", "inactive")
         @status.setter
         def status(self, v): self._status = v
-
-        def shutdown(self) -> None:
-            self.status = "SHUTDOWN"
-
-        def call(self, action: str, params=None):
-            return {"status": "ok", "action": action}
-
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝

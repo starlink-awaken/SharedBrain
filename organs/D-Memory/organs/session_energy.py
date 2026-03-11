@@ -9,7 +9,7 @@ Layer: L3
 import logging
 import sys as _sys
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 from pathlib import Path
 from typing import Any
@@ -229,7 +229,7 @@ class SessionEnergyTracker:
             "consumed": self.consumed,
             "balance": self.get_balance(),
             "operations": dict(self.operations),
-            "closed_at": datetime.now(timezone.utc).isoformat(),
+            "closed_at": datetime.now(UTC).isoformat(),
         }
 
     def _calculate_cost(

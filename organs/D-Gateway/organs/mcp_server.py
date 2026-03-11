@@ -493,7 +493,9 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
         query = params.get("query", "")
         limit = min(int(params.get("limit", 10)), 50)
         try:
-            from organs.D_Memory.organs.knowledge_distiller import KnowledgeDistiller  # noqa: PLC0415
+            from organs.D_Memory.organs.knowledge_distiller import (
+                KnowledgeDistiller,  # noqa: PLC0415
+            )
             distiller = KnowledgeDistiller()
             if hasattr(distiller, "query"):
                 results = distiller.query(query, limit=limit) or []
@@ -514,7 +516,10 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
         returns: {"task_id": str, "status": "queued", "priority": int}
         """
         try:
-            from organs.D_Execution.organs.execution_scheduler import ExecutionScheduler, TaskPriority  # noqa: PLC0415
+            from organs.D_Execution.organs.execution_scheduler import (  # noqa: PLC0415
+                ExecutionScheduler,
+                TaskPriority,
+            )
             scheduler = ExecutionScheduler()
             priority = TaskPriority(min(max(int(params.get("priority", 2)), 0), 4))
             task_id = scheduler.submit_task(
@@ -561,7 +566,9 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
         returns: {"running": bool, "trigger_count": int, "next_check_s": float, "status": str}
         """
         try:
-            from organs.D_Genesis.organs.evolution_scheduler import EvolutionScheduler  # noqa: PLC0415
+            from organs.D_Genesis.organs.evolution_scheduler import (
+                EvolutionScheduler,  # noqa: PLC0415
+            )
             scheduler = EvolutionScheduler()
             raw = scheduler.get_status()
             if not isinstance(raw, dict):
@@ -580,7 +587,9 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
         returns: {"vision_id": str, "status": "dispatched", "worker_count": int}
         """
         try:
-            from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator  # noqa: PLC0415
+            from organs.D_Execution.organs.agent_orchestrator import (
+                ArterialOrchestrator,  # noqa: PLC0415
+            )
             orchestrator = ArterialOrchestrator()
             vision_id = orchestrator.receive_vision(params.get("content", ""))
             return {"vision_id": vision_id, "status": "dispatched", "worker_count": 0}

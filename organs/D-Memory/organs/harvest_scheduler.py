@@ -39,7 +39,7 @@ import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 try:
@@ -302,7 +302,7 @@ class MemoryHarvestScheduler(BaseMembrane):
 
         while not self._stop_event.is_set():
             # Compute and store next harvest time
-            next_ts = datetime.now(tz=timezone.utc)
+            next_ts = datetime.now(tz=UTC)
             with self._lock:
                 self._next_harvest_at = next_ts
 
@@ -337,7 +337,7 @@ class MemoryHarvestScheduler(BaseMembrane):
                 _log.exception("[%s] Harvest callback raised: %s", self._name, exc)
 
         duration_ms = (time.monotonic() - t_start) * 1000.0
-        now = datetime.now(tz=timezone.utc)
+        now = datetime.now(tz=UTC)
 
         with self._lock:
             self._total_harvests += 1

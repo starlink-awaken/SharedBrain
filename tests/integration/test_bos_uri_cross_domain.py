@@ -244,7 +244,6 @@ class TestURIRouterCallDispatch:
         """T-16: Router metrics track resolve counts."""
         handler = MagicMock(return_value={"status": "ok"})
         self.router.register("genesis", "archetype", handler)
-        metrics_before = self.router.get_metrics()
         _run(self.router.call("bos://genesis/archetype", {}))
         metrics_after = self.router.get_metrics()
         # At minimum the resolve counter should have increased or stayed same

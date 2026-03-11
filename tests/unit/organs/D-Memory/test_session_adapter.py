@@ -32,7 +32,7 @@ sys.path.insert(0, "organs/D-Memory/organs")
 import sys
 import tempfile
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -77,8 +77,8 @@ class TestEnhancedSessionAdapter:
             session_id=str(uuid.uuid4()),
             role_id="role_test_002",
             worker_id="worker_test_002",
-            started_at=datetime.now(timezone.utc),
-            last_active=datetime.now(timezone.utc),
+            started_at=datetime.now(UTC),
+            last_active=datetime.now(UTC),
             state_snapshot={"state_key": "state_value"},
             memory_context_dump={"memory": "data"},
             status="active",

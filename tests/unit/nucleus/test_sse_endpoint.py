@@ -26,12 +26,11 @@ import threading
 import time
 import unittest
 
-from fastapi.testclient import TestClient
-
 # ---------------------------------------------------------------------------
 # Import the app under test (bos_daemon is on sys.path via conftest.py)
 # ---------------------------------------------------------------------------
 from bos_daemon.api import app  # noqa: E402
+from fastapi.testclient import TestClient
 
 # ---------------------------------------------------------------------------
 # Import the EventBus/BOSEvent directly for unit tests (organs/D-Execution/organs
@@ -460,11 +459,10 @@ class TestSSEEventsEndpoint(unittest.TestCase):
     def test_sse_events_returns_streaming_response(self) -> None:
         """Endpoint must return a StreamingResponse instance."""
         import asyncio
-
-        from fastapi.responses import StreamingResponse
         from unittest.mock import AsyncMock, MagicMock
 
         from bos_daemon.api import sse_events_endpoint
+        from fastapi.responses import StreamingResponse
 
         mock_req = MagicMock()
         mock_req.is_disconnected = AsyncMock(return_value=False)
@@ -476,7 +474,6 @@ class TestSSEEventsEndpoint(unittest.TestCase):
     def test_sse_events_media_type_is_text_event_stream(self) -> None:
         """StreamingResponse must advertise media_type text/event-stream."""
         import asyncio
-
         from unittest.mock import AsyncMock, MagicMock
 
         from bos_daemon.api import sse_events_endpoint
@@ -491,7 +488,6 @@ class TestSSEEventsEndpoint(unittest.TestCase):
     def test_sse_events_first_frame_is_connected_event(self) -> None:
         """The first SSE frame yielded by the generator must be 'connected'."""
         import asyncio
-
         from unittest.mock import AsyncMock, MagicMock
 
         from bos_daemon.api import sse_events_endpoint
@@ -518,7 +514,6 @@ class TestSSEEventsEndpoint(unittest.TestCase):
     def test_sse_events_cache_control_header(self) -> None:
         """StreamingResponse must include Cache-Control: no-cache."""
         import asyncio
-
         from unittest.mock import AsyncMock, MagicMock
 
         from bos_daemon.api import sse_events_endpoint
@@ -533,7 +528,6 @@ class TestSSEEventsEndpoint(unittest.TestCase):
     def test_sse_generator_registers_and_removes_listener(self) -> None:
         """Running the SSE generator to completion must add then remove a listener."""
         import asyncio
-
         from unittest.mock import AsyncMock, MagicMock
 
         from bos_daemon.api import sse_events_endpoint

@@ -31,7 +31,7 @@ import uuid
 from collections.abc import Generator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 try:
@@ -55,7 +55,7 @@ except ImportError:
         return lambda f: f
 
 
-class WorkflowPhase(str, Enum):
+class WorkflowPhase(StrEnum):
     OBSERVE = "observe"  # Perceive requirements, constraints, context
     THINK = "think"  # Analyze, deliberate, synthesize options
     PLAN = "plan"  # Decompose into workstreams, set milestones
@@ -64,7 +64,7 @@ class WorkflowPhase(str, Enum):
     LEARN = "learn"  # Retrospective, principle extraction, archiving
 
 
-class WorkflowStatus(str, Enum):
+class WorkflowStatus(StrEnum):
     PENDING = "pending"
     IN_PROGRESS = "in_progress"
     DONE = "done"
@@ -204,7 +204,7 @@ class WorkflowEngine:
         self,
         phase: WorkflowPhase,
         trace_ctx: TraceContext | None = None,
-    ) -> Generator[PhaseContext, None, None]:
+    ) -> Generator[PhaseContext]:
         """Context manager to run a workflow phase.
 
         Args:

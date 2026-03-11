@@ -218,7 +218,7 @@ class GraphStore(BaseMembrane):
             )
 
     @contextlib.contextmanager
-    def _transaction(self) -> Generator[sqlite3.Connection, None, None]:
+    def _transaction(self) -> Generator[sqlite3.Connection]:
         """Context manager for ACID transactions."""
         conn = self._get_connection()
         conn.execute("BEGIN IMMEDIATE")

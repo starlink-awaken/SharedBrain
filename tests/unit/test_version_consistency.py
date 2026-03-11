@@ -19,9 +19,8 @@ Layer: L3
 """Test that version numbers are consistent across the project."""
 import json
 import re
-from pathlib import Path
-
 import tomllib
+from pathlib import Path
 
 
 def test_pyproject_version_matches_version_json():

@@ -20,11 +20,11 @@ from __future__ import annotations
 import json
 import traceback
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 
-class ErrorCode(str, Enum):
+class ErrorCode(StrEnum):
     """Machine-readable error codes for B-OS worker errors (ADR-015)."""
 
     # System errors

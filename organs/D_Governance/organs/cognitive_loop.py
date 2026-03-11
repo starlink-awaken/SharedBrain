@@ -26,8 +26,8 @@ import sqlite3
 import threading
 import uuid
 from dataclasses import dataclass
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
@@ -45,7 +45,7 @@ __all__ = [
 # ---------------------------------------------------------------------------
 
 
-class CognitiveLoopPhase(str, Enum):
+class CognitiveLoopPhase(StrEnum):
     """The four phases of the cognitive loop."""
 
     OBSERVE = "observe"
@@ -262,7 +262,7 @@ class CognitiveLoop:
 
         with self._lock:
             iteration_id = str(uuid.uuid4())
-            started_at = datetime.now(timezone.utc).isoformat()
+            started_at = datetime.now(UTC).isoformat()
             start_ns = time.monotonic_ns()
 
             # Phase: OBSERVE
@@ -285,7 +285,7 @@ class CognitiveLoop:
             self._current_phase = CognitiveLoopPhase.OBSERVE
 
             duration_ms = (time.monotonic_ns() - start_ns) / 1_000_000
-            completed_at = datetime.now(timezone.utc).isoformat()
+            completed_at = datetime.now(UTC).isoformat()
 
             outputs = {
                 "observe": observe_out,

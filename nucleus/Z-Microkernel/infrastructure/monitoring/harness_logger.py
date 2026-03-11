@@ -32,7 +32,7 @@ import json
 import logging
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -147,7 +147,7 @@ class StructuredLogFormatter(logging.Formatter):
 
     def _format_timestamp(self, timestamp: float) -> str:
         """格式化时间戳为ISO 8601格式"""
-        dt = datetime.fromtimestamp(timestamp, tz=timezone.utc)
+        dt = datetime.fromtimestamp(timestamp, tz=UTC)
         return dt.isoformat()
 
 

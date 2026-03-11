@@ -66,20 +66,14 @@ from organs.D_Gateway.organs.possession_manager import (
 # Component imports — swarm layer
 # ---------------------------------------------------------------------------
 try:
-    from organs.D_Execution.organs.swarm_lifecycle_manager import (
-        SwarmLifecycleManager,
-        WorkerNotFoundError,
-    )
+    from organs.D_Execution.organs.swarm_lifecycle_manager import SwarmLifecycleManager
 except ImportError:
     from swarm_lifecycle_manager import (  # type: ignore[no-redef]
         SwarmLifecycleManager,
     )
 
 try:
-    from organs.D_Execution.organs.engine.hatcher import (
-        Hatcher,
-        HatchError,
-    )
+    from organs.D_Execution.organs.engine.hatcher import Hatcher
 except ImportError:
     from hatcher import Hatcher  # type: ignore[no-redef]
 

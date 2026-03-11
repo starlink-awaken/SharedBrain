@@ -16,7 +16,6 @@ sys.path.insert(0, "organs/D-Immunity/organs")
 
 import pytest
 
-
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
@@ -27,6 +26,7 @@ def healer(tmp_path, monkeypatch):
     monkeypatch.setenv("BOS_ROOT", str(tmp_path))
     # Re-import so BOS_ROOT is picked up fresh
     import importlib
+
     import self_healer as sh_mod
     importlib.reload(sh_mod)
     h = sh_mod.SelfHealer()
@@ -55,7 +55,6 @@ def test_heal_file_no_change_when_healthy(healer, tmp_path):
     original = '"""\nStatus: ACTIVE\nVersion: 2.3.1\nAuthority: somewhere\nOwner: me\n"""\n'
     target = tmp_path / "healthy.py"
     target.write_text(original, encoding="utf-8")
-    before_mtime = target.stat().st_mtime
     healer.heal_file("healthy.py")
     assert target.read_text(encoding="utf-8") == original
 

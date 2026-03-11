@@ -19,7 +19,7 @@ Layer: L3
 # test_role_state_persistence.py
 import os
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from organs.D_Memory.organs.role_runtime_state import (
     RoleRuntimeState,
@@ -48,7 +48,7 @@ class TestRoleStatePersistence(unittest.TestCase):
             current_worker="gemini-cli",
             current_task_id="task-101",
             session_id="session-xyz",
-            last_active=datetime.now(timezone.utc),
+            last_active=datetime.now(UTC),
             version=5,
         )
 

@@ -26,20 +26,19 @@ Authority: organs/D-Immunity/AGENTS.md
 
 import sqlite3
 import time
-import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
 try:
-    from nucleus.Z_Microkernel.organs.paths import ProjectPaths
     from organs.D_Immunity.organs.bayesian_updater import BayesianUpdater
 except ImportError:
     try:
         from organs.D_Immunity.organs.bayesian_updater import BayesianUpdater
     except ImportError:
-        import sys, os
+        import os
+        import sys
         sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../.."))
         from organs.D_Immunity.organs.bayesian_updater import BayesianUpdater  # type: ignore
 
@@ -170,7 +169,7 @@ class TestGetAllThreatWeights:
         assert isinstance(result, dict)
         assert "TYPE_A" in result
         assert "TYPE_B" in result
-        for threat, data in result.items():
+        for _threat, data in result.items():
             assert "alpha" in data
             assert "beta" in data
             assert "p" in data

@@ -23,7 +23,7 @@ Two complementary strategy models are unified here:
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 # ─────────────────────────────────────────────────────────────────
@@ -31,7 +31,7 @@ from typing import Any
 # ─────────────────────────────────────────────────────────────────
 
 
-class StrategyMode(str, Enum):
+class StrategyMode(StrEnum):
     """Concrete execution modes (conductor-style, 6 values)."""
 
     PARALLEL_WORKSTREAM = "parallel_workstream"  # N agents, each gets a WS spec
@@ -42,7 +42,7 @@ class StrategyMode(str, Enum):
     HARNESS_EVAL = "harness_eval"  # arena-based scoring
 
 
-class StrategyType(str, Enum):
+class StrategyType(StrEnum):
     """Named strategy types (nucleus-style, 6 values)."""
 
     PARALLEL_WORKSTREAM = "parallel_workstream"  # Default B-OS strategy
@@ -53,7 +53,7 @@ class StrategyType(str, Enum):
     ADAPTIVE = "adaptive"
 
 
-class OrgForm(str, Enum):
+class OrgForm(StrEnum):
     """Organizational forms for team structure."""
 
     FLAT = "flat"  # All peers, no hierarchy (our default)

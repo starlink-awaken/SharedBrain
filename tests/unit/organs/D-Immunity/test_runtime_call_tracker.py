@@ -10,10 +10,9 @@ Summary: Unit tests for RuntimeCallTracker — per-agent sliding-window call fre
 """
 from __future__ import annotations
 
-import sys
 import os
+import sys
 import time
-import threading
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -37,7 +36,6 @@ from runtime_call_tracker import (
     get_tracker,
     membrane_hook,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helpers

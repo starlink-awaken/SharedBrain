@@ -27,7 +27,7 @@ import sqlite3
 import threading
 import uuid
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 _log = logging.getLogger(__name__)
@@ -126,7 +126,7 @@ class EventStore:
 
     @staticmethod
     def _now() -> str:
-        return datetime.now(timezone.utc).isoformat()
+        return datetime.now(UTC).isoformat()
 
     def _row_to_event(self, row: sqlite3.Row) -> BusEvent:
         return BusEvent(
@@ -260,7 +260,7 @@ class EventStore:
 
         Returns the number of pruned rows.
         """
-        cutoff = (datetime.now(timezone.utc) - timedelta(days=older_than_days)).isoformat()
+        cutoff = (datetime.now(UTC) - timedelta(days=older_than_days)).isoformat()
         with self._lock, self._connect() as conn:
             cur = conn.execute(
                 "DELETE FROM bus_events WHERE processed = 1 AND published_at < ?",

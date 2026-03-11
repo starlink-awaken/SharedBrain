@@ -8,10 +8,9 @@ summary: 'Unit tests for BehavioralFingerprintEngine'
 """
 from __future__ import annotations
 
-import sys
 import os
+import sys
 import time
-import threading
 
 import pytest
 
@@ -28,14 +27,12 @@ for _p in (_ORGAN_DIR, _REPO_ROOT):
 
 import behavioral_fingerprint as _bfm
 from behavioral_fingerprint import (
+    ANOMALY_STRIKES_TO_FREEZE,
+    WARMUP_SAMPLES,
     AgentFingerprint,
     BehavioralFingerprintEngine,
-    WARMUP_SAMPLES,
-    Z_SCORE_THRESHOLD,
-    ANOMALY_STRIKES_TO_FREEZE,
     get_fingerprint_engine,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helpers

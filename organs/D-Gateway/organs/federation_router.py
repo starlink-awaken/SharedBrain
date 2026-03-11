@@ -315,7 +315,7 @@ class FederationRouter(BaseMembrane):
             _metrics.increment("gateway.messages_routed")
             trace.finish("ok")
             return response
-        except (OSError, ConnectionError, asyncio.TimeoutError) as exc:
+        except (TimeoutError, OSError, ConnectionError) as exc:
             cb.record_failure()
             _metrics.increment("gateway.errors_total", labels={"type": "federation"})
             trace.finish("error")
@@ -381,7 +381,7 @@ class FederationRouter(BaseMembrane):
             ok = resp.get("status") != "error"
             trace.finish("ok" if ok else "degraded")
             return ok
-        except (OSError, ConnectionError, asyncio.TimeoutError):
+        except (TimeoutError, OSError, ConnectionError):
             trace.finish("error")
             return False
 
@@ -586,7 +586,7 @@ class FederationRouter(BaseMembrane):
 
                 with ThreadPoolExecutor(max_workers=1) as exe:
                     return await loop.run_in_executor(exe, _do_post)
-            except (OSError, ConnectionError, asyncio.TimeoutError, RuntimeError) as exc:
+            except (TimeoutError, OSError, ConnectionError, RuntimeError) as exc:
                 if attempt == 0:
                     _log.warning("execute_remote attempt 1 failed for %s: %s — retrying", node.node_id, exc)
                     continue

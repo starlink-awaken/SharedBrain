@@ -82,7 +82,7 @@ class _ConnectionPool:
         self._lock = threading.Lock()
 
     @contextmanager
-    def get(self) -> Generator[sqlite3.Connection, None, None]:
+    def get(self) -> Generator[sqlite3.Connection]:
         conn = self._acquire()
         try:
             yield conn

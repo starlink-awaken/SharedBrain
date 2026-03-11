@@ -249,7 +249,7 @@ class ArterialOrchestrator(BaseMembrane):
             else:
                 logger.warning(f"❌ [Orchestrator] Master {self._master_worker} rejected {phase_name}: {result.get('reason')}")
                 return False
-        except (asyncio.TimeoutError, asyncio.CancelledError) as e:
+        except (TimeoutError, asyncio.CancelledError) as e:
             logger.error(f"⚠️ [Orchestrator] Error during Master approval: {e}")
             return True # Fallback to true to avoid deadlocks in this prototype
 

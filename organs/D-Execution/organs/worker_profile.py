@@ -7,7 +7,7 @@ Layer: L3
 """
 
 import logging
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -39,7 +39,7 @@ Source: D-Excretion/data/worker.py (RFC-20260216-DYNAMIC-WORKER)
 
 _log = logging.getLogger(__name__)
 
-class PlatformType(str, Enum):
+class PlatformType(StrEnum):
     """平台类型"""
 
     IDE = "IDE"
@@ -51,7 +51,7 @@ class PlatformType(str, Enum):
     ANY = "ANY"
 
 
-class Layer(str, Enum):
+class Layer(StrEnum):
     """层级"""
 
     L0 = "L0"
@@ -61,7 +61,7 @@ class Layer(str, Enum):
     L4 = "L4"
 
 
-class PermissionLevel(str, Enum):
+class PermissionLevel(StrEnum):
     """权限级别"""
 
     OWN = "OWN"  # 完全控制

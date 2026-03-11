@@ -310,9 +310,9 @@ class TestFederationLedgerCoverage:
     def ledger(self, tmp_path):
         FederationLedger, _ = _import_federation_ledger()
         db = str(tmp_path / "fed.db")
-        l = FederationLedger(db_path=db)
-        yield l
-        l.close()
+        ledger = FederationLedger(db_path=db)
+        yield ledger
+        ledger.close()
 
     def test_instantiation(self, ledger):
         assert ledger is not None

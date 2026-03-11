@@ -25,7 +25,6 @@ Tags:
 import hashlib
 import json
 import logging
-import uuid
 from typing import Any
 
 try:
@@ -45,14 +44,6 @@ except (ModuleNotFoundError, ImportError):
         def status(self): return getattr(self, "_status", "inactive")
         @status.setter
         def status(self, v): self._status = v
-
-        def shutdown(self) -> None:
-            self.status = "SHUTDOWN"
-
-        def call(self, action: str, params=None):
-            return {"status": "ok", "action": action}
-
-
 
 _log = logging.getLogger(__name__)
 

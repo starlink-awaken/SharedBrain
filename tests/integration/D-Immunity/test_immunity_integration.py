@@ -9,16 +9,10 @@ Authority: organs/D-Immunity/AGENTS.md
 from __future__ import annotations
 
 import sqlite3
-import tempfile
-import time
-from pathlib import Path
-
-import pytest
 
 from organs.D_Immunity.organs.causality_resonance_engine import CRE
 from organs.D_Immunity.organs.devil_audit_gate import Devil
 from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
-
 
 # =============================================================================
 # TestImmunityGuardLifecycle

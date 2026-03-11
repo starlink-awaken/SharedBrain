@@ -7,7 +7,7 @@ Layer: L3
 """
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from .role_cache import RoleCache
 from .role_profile import Permissions, Personality, RoleProfile, RoleState, RoleType
@@ -119,14 +119,14 @@ class RoleManager(BaseMembrane):
                 name=name,
                 type=role_type,
                 version="1.0.0",
-                created_at=datetime.now(timezone.utc),
-                updated_at=datetime.now(timezone.utc),
+                created_at=datetime.now(UTC),
+                updated_at=datetime.now(UTC),
                 personality=Personality(**personality),
                 permissions=Permissions(**permissions),
                 state=RoleState(
                     current_task=None,
                     active_worker=None,
-                    last_active=datetime.now(timezone.utc),
+                    last_active=datetime.now(UTC),
                     session_count=0,
                     status="active",
                 ),

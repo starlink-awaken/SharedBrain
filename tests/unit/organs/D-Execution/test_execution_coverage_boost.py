@@ -10,19 +10,18 @@ Layer: L3
 
 from __future__ import annotations
 
+import os
+
 # =============================================================================
 # D-Execution Coverage Boost — 25+ tests for BaseMembrane sweep [PC-A]
 # Targets: workflow_engine_v4, harness_controller, output_reshaper,
 #          plugin_base, symphony/, and mapping/ service classes.
 # =============================================================================
-
-
 import sys
 import types
 import unittest
-import os
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 # ---------------------------------------------------------------------------
 # Ensure project root and D-Execution organs path are on sys.path
@@ -71,6 +70,7 @@ _safe_stub("semantic_matcher", {
 # Actual imports
 # ---------------------------------------------------------------------------
 import importlib.util as _ilu
+
 
 def _load_exec_module(name: str):
     """Load a module from D-Execution/organs by explicit path to avoid shadowing."""
@@ -481,7 +481,7 @@ class TestSymphonyThinkingBridge(unittest.TestCase):
 
     def test_get_thinking_path_returns_none_or_path(self):
         """get_thinking_path should not raise regardless of D-Governance availability."""
-        result = SymphonyThinkingBridge.get_thinking_path("ANCHORING")
+        SymphonyThinkingBridge.get_thinking_path("ANCHORING")
 
     def test_get_problem_type_known_stage(self):
         """get_problem_type for a known stage should return a non-empty string."""

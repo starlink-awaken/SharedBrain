@@ -9,7 +9,6 @@ Layer: L3
 import json
 import logging
 import sys
-import uuid
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path

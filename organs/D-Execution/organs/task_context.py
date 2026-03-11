@@ -8,7 +8,7 @@ Layer: L3
 
 import logging
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 from typing import Any
 
@@ -198,7 +198,7 @@ class TaskContext:
     def assigned_worker(self, value: str | None):
         self._assigned_worker = value
         if value and not self._started_at:
-            self._started_at = datetime.now(timezone.utc)
+            self._started_at = datetime.now(UTC)
 
     def is_high_priority(self) -> bool:
         """是否为高优先级任务"""

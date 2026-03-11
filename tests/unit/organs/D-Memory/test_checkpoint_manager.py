@@ -31,7 +31,7 @@ sys.path.insert(0, "organs/D-Memory/organs")
 import sys
 import tempfile
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -74,7 +74,7 @@ class TestCheckpointPolicies:
         """测试定时策略 - 最近有检查点时不创建"""
         from checkpoint_manager import TimedPolicy
 
-        session.last_checkpoint = datetime.now(timezone.utc)
+        session.last_checkpoint = datetime.now(UTC)
 
         policy = TimedPolicy(interval_seconds=60)
         assert policy.should_create_checkpoint(session) is False

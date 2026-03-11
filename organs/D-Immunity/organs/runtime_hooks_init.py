@@ -4,6 +4,7 @@
 # status: active
 # ---
 from __future__ import annotations
+
 """Auto-registration of D-Immunity runtime hooks into BaseMembrane."""
 
 

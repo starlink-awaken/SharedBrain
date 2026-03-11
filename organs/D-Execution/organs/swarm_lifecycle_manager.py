@@ -769,9 +769,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
 # D-Execution and D-Gateway decoupled (no circular imports).
 # ---------------------------------------------------------------------------
 try:
-    from organs.D_Gateway.organs.possession_manager import (  # noqa: E402
-        register_soul_context_callback,
-    )
+    __import__("organs.D_Gateway.organs.possession_manager")
 
     # We register a module-level proxy so that any SwarmLifecycleManager
     # instance created after this point will be updated.  Because the

@@ -28,8 +28,7 @@ import os
 import sqlite3
 import threading
 import time
-import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -52,14 +51,6 @@ except (ModuleNotFoundError, ImportError):
         def status(self): return getattr(self, "_status", "inactive")
         @status.setter
         def status(self, v): self._status = v
-
-        def shutdown(self) -> None:
-            self.status = "SHUTDOWN"
-
-        def call(self, action: str, params=None):
-            return {"status": "ok", "action": action}
-
-
 
 _log = logging.getLogger(__name__)
 
@@ -172,7 +163,7 @@ class GarbageCollector(BaseMembrane):
 
         with self._lock:
             self._stats["collected_total"] += removed
-            self._stats["last_run"] = datetime.now(timezone.utc).isoformat()
+            self._stats["last_run"] = datetime.now(UTC).isoformat()
 
         return removed
 
@@ -243,14 +234,14 @@ class GarbageCollector(BaseMembrane):
                     with self._lock:
                         next_ts = time.time() + interval_seconds
                         self._stats["next_run"] = datetime.fromtimestamp(
-                            next_ts, tz=timezone.utc
+                            next_ts, tz=UTC
                         ).isoformat()
                 except Exception as exc:
                     _log.error("Scheduled GC cycle failed: %s", exc)
 
         with self._lock:
             next_ts = time.time() + interval_seconds
-            self._stats["next_run"] = datetime.fromtimestamp(next_ts, tz=timezone.utc).isoformat()
+            self._stats["next_run"] = datetime.fromtimestamp(next_ts, tz=UTC).isoformat()
 
         self._scheduler_thread = threading.Thread(
             target=_worker, daemon=True, name="GarbageCollector-scheduler"

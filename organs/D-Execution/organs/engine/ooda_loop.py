@@ -27,14 +27,14 @@ import threading
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
 _log = logging.getLogger(__name__)
 
 
-class OODAPhase(str, Enum):
+class OODAPhase(StrEnum):
     """The four phases of the OODA decision loop."""
 
     OBSERVE = "observe"   # Input perception

@@ -26,7 +26,7 @@ import threading
 import time
 import unittest
 from dataclasses import dataclass
-from unittest.mock import MagicMock, call, patch
+from unittest.mock import MagicMock, patch
 
 # ---------------------------------------------------------------------------
 # sys.path bootstrap (mirrors other D-Execution tests)
@@ -93,7 +93,6 @@ class _PatchedImport:
 
 
 from consensus_monitor import ConsensusGroup, ConsensusMonitor  # noqa: E402
-
 
 # ===========================================================================
 # Tests

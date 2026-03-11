@@ -28,7 +28,7 @@ import sys
 from collections.abc import Generator
 from contextlib import contextmanager
 from contextvars import ContextVar
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -104,7 +104,7 @@ class BOSJsonFormatter(logging.Formatter):
 
     def format(self, record: logging.LogRecord) -> str:
         # Build timestamp in ISO-8601 / UTC with milliseconds
-        ts = datetime.fromtimestamp(record.created, tz=timezone.utc)
+        ts = datetime.fromtimestamp(record.created, tz=UTC)
         timestamp = ts.strftime("%Y-%m-%dT%H:%M:%S.") + f"{ts.microsecond // 1000:03d}Z"
 
         payload: dict[str, Any] = {
@@ -173,7 +173,7 @@ class BOSHumanFormatter(logging.Formatter):
         self._use_color = sys.stderr.isatty()
 
     def format(self, record: logging.LogRecord) -> str:
-        ts = datetime.fromtimestamp(record.created, tz=timezone.utc).strftime(
+        ts = datetime.fromtimestamp(record.created, tz=UTC).strftime(
             "%H:%M:%S.%f"
         )[:-3]
 
@@ -211,7 +211,7 @@ def log_context(
     task_id: str = "",
     worker_id: str = "",
     session_id: str = "",
-) -> Generator[None, None, None]:
+) -> Generator[None]:
     """Set log context fields for the duration of the ``with`` block.
 
     Thread and coroutine-safe thanks to :mod:`contextvars`.
