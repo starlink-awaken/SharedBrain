@@ -16,12 +16,13 @@ import json
 import logging
 import os
 import shutil
-import sys
 import time
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 # 🏗️ 工作空间沙盒 (WorkspaceSandbox)
 # 职责: 为每个 Agent/Task 创建隔离的 Copy-on-Write 工作空间
@@ -87,17 +88,6 @@ def scan_input_file_content(file_path: str) -> tuple[bool, str]:
         return True, "ok"
     except OSError as e:
         return False, f"cannot read input file: {e}"
-
-
-# 尝试标准导入路径
-try:
-    from base_membrane import BaseMembrane
-except ImportError:
-    # 回退到硬编码路径
-    sys.path.insert(
-        0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
-    )
-    from base_membrane import BaseMembrane
 
 # 基础目录（支持环境变量覆盖）
 _BASE_WORKSPACE_DIR = Path(os.environ.get("BOS_WORKSPACE_DIR", "/tmp/sharedbrain/workspaces"))

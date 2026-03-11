@@ -2,11 +2,12 @@ import json
 import logging
 import os
 import shutil
-import sys
 import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 """
 ---
@@ -30,16 +31,7 @@ Authority: organs/D-Execution/AGENTS.md
 # =============================================================================
 
 
-# 尝试标准导入路径
-try:
-    from base_membrane import BaseMembrane
-except ImportError:
-    sys.path.insert(
-        0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
-    )
-    from base_membrane import BaseMembrane
-
-from workspace_sandbox import (
+from organs.D_Execution.organs.workspace_sandbox import (
     _AGENT_DISK_QUOTA_BYTES,
     _BASE_SHARED_DIR,
     _BASE_STAGING_DIR,

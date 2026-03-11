@@ -24,53 +24,23 @@ Layer: L3
 
 import json
 import os
-import sys
 import threading
 import time
 from pathlib import Path
 
 import pytest
 
-# ── 标准导入 ─────────────────────────────────────────────────
-
-try:
-    from workspace_manager import WorkspaceInfo, WorkspaceManager  # noqa: F401
-    from workspace_sandbox import (
-        _AGENT_DISK_QUOTA_BYTES,
-        DiskQuotaExceededError,
-        SandboxDiff,
-        SandboxSecurityError,  # noqa: F401
-        WorkspaceSandbox,
-        _file_hash,
-        _get_dir_size,
-        _is_safe_symlink,
-    )
-except ImportError:
-    # 兼容性回退
-    root_path = Path(__file__).parent.parent.parent.parent
-
-    # 优先加载旧版 organs/D-Execution (包含 SandboxDiff 等)
-    execution_root = root_path / "organs/D-Execution"
-    if str(execution_root) not in sys.path:
-        sys.path.insert(0, str(execution_root))
-
-    # organs/D-Execution/organs (如果需要其他依赖)
-    execution_organs = root_path / "organs/D-Execution/organs"
-    if str(execution_organs) not in sys.path:
-        # 注意：这里可能导致名字冲突，但我们将 execution_root 放在前面
-        sys.path.append(str(execution_organs))
-
-    from workspace_manager import WorkspaceManager
-    from workspace_sandbox import (
-        _AGENT_DISK_QUOTA_BYTES,
-        DiskQuotaExceededError,
-        SandboxDiff,
-        WorkspaceSandbox,
-        _file_hash,
-        _get_dir_size,
-        _is_safe_symlink,
-    )
-
+from organs.D_Execution.organs.workspace_manager import WorkspaceManager
+from organs.D_Execution.organs.workspace_sandbox import (
+    _AGENT_DISK_QUOTA_BYTES,
+    DiskQuotaExceededError,
+    SandboxDiff,
+    SandboxSecurityError,  # noqa: F401
+    WorkspaceSandbox,
+    _file_hash,
+    _get_dir_size,
+    _is_safe_symlink,
+)
 
 # ── 共享 Fixture ─────────────────────────────────────────────────
 

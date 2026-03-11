@@ -19,34 +19,13 @@ Summary: "VisionMetabolizer - Transforms high-level visions into IntentParticle 
 # =============================================================================
 
 import logging
-import os
-import sys
 
 _log = logging.getLogger(__name__)
 
-# Inject project root
-_project_root = os.environ.get("BOS_ROOT", os.getcwd())
-if _project_root not in sys.path:
-    sys.path.insert(0, _project_root)
-
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from organs.D_Execution.organs.engine.vision_parser import VisionParser
 from organs.D_Execution.organs.intent_particle import IntentParticle, MetabolicStage
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:  # pragma: no cover
-    try:
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-    except ImportError:
-        from base_membrane import BaseMembrane
-
-
-try:
-    from organs.D_Execution.organs.engine.vision_parser import VisionParser
-except ImportError:
-    try:
-        from engine.vision_parser import VisionParser
-    except ImportError:
-        VisionParser = None
 
 class VisionMetabolizer(BaseMembrane):
     """

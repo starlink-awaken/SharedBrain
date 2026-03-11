@@ -164,3 +164,28 @@
 - 已重新盘点 D-Execution 存量：
   - `organs/D-Execution/organs/` 相关导入债命中下降到 `58`
   - `tests/unit/organs/D-Execution/` 调整后相关旧导入/路径注入命中下降到 `15`（排除 guardrail / hygiene 测试自身的规则字符串）
+- 已将 `organs/D-Execution/organs/semantic_orchestrator.py` 收敛到 canonical `BaseMembrane / CapabilityMatcher / VisionParser / IntentDigestor` 导入，去掉裸 `base_membrane / vision_parser / capability_matcher / intent_digestor`
+- 已将 `organs/D-Execution/organs/crystallization_engine.py`、`nks_task_planner.py`、`engine/phagocyte_core.py` 收敛到 canonical import，其中 `task_planner` 直接接到 D-Memory NKS 包导入，`phagocyte_core` 不再靠路径注入拼装 `EnergyLedger / Digestor / RefactoringEngine / Auditor`
+- 已将 `tests/unit/organs/D-Execution/test_semantic_orchestrator_phase3.py`、`test_semantic_orchestrator_vision.py`、`metabolism/test_phagocyte_automation.py`、`test_execution_coverage_boost.py` 收敛到 canonical import；并修正 `test_semantic_orchestrator_vision.py` 的真实断言漂移：当前 deterministic Symphony fallback 会产生 4 个任务，`[Implementation]` 的 worker 分配依赖 `code.implementation/engineering`
+- 已验证：
+  - `tests/unit/organs/D-Execution/test_semantic_orchestrator_phase3.py`、`test_semantic_orchestrator_vision.py` 共 `20 passed in 0.77s`
+  - `tests/unit/organs/D-Execution/metabolism/test_phagocyte_automation.py`、`test_execution_coverage_boost.py`、`test_crystallization_engine.py`、`test_nks_task_planner.py` 共 `144 passed in 0.77s`
+  - 上述目标文件 `ruff check` 全绿
+- 已批量收敛 D-Execution 12 个运行时基础模块的 `BaseMembrane` / 兼容导入：`atomic_state_manager.py`、`distributed_message_janitor.py`、`message_janitor.py`、`model_validator.py`、`plugin_registry.py`、`result_aggregator.py`、`result_summarizer.py`、`semantic_index.py`、`semantic_matcher.py`、`snapshot_manager.py`、`structural_merger.py`、`worker_registry.py`
+- 已修正 `semantic_matcher.py` 的错误导入目标，改为 canonical `organs.D_Execution.organs.semantic_index.SemanticIndex`
+- 已验证：
+  - `tests/unit/organs/D-Execution/test_plugin_registry.py`、`test_result_aggregator.py`、`tests/unit/nucleus/Z-Microkernel/organs/test_worker_registry.py` 共 `54 passed in 0.12s`
+  - 上述 12 个模块 import smoke 通过：`import-ok 12`
+  - 上述 12 个模块 `ruff check` 全绿
+- 已收敛 `organs/D-Execution/organs/task_manager.py`、`worker_node.py`、`workspace_manager.py`、`workspace_sandbox.py`、`vision_metabolizer.py` 的 canonical import，去掉 `sys.path` 注入、裸 `env_resolver`、裸 `workspace_*` 和裸 `swarm_lifecycle_manager`
+- 已修复 `task_manager.py` 的两个真实问题：
+  - 导入期强制实例化 `TM = TaskManager()` 导致未设置 `BOS_ROOT` 时直接炸模块导入；当前改为容错初始化
+  - `_prune_context_if_needed()` 原实现既没真正裁剪也引用未定义变量 `pruned`；当前改为真实裁剪并记录数量
+- 已将 `tests/unit/organs/D-Excretion/test_workspace_sandbox.py` 收敛到 canonical import，消除 `WorkspaceSandbox` 双路径加载导致的 `isinstance()` 假失败
+- 已验证：
+  - `tests/unit/organs/D-Execution/test_worker_node.py`、`test_workspace_sandbox_scan.py`、`tests/unit/organs/D-Excretion/test_workspace_sandbox.py` 共 `124 passed in 0.50s`
+  - `task_manager / worker_node / workspace_manager / workspace_sandbox / vision_metabolizer` import smoke 通过：`import-ok 5`
+  - 上述目标文件 `ruff check` 全绿
+- 已重新盘点 D-Execution 存量：
+  - `organs/D-Execution/organs/` 相关导入债命中下降到 `36`
+  - `tests/unit/organs/D-Execution/` 仅剩 `conftest.py` 与两份 hygiene/guardrail 自检文件命中规则字符串，不再有待治理业务测试壳

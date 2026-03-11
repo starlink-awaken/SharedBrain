@@ -51,20 +51,13 @@ import time
 from enum import StrEnum
 from typing import Any
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:  # pragma: no cover
-    try:
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-    except ImportError:
-        from base_membrane import BaseMembrane
-
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 
 # Soft import — graceful if SwarmLifecycleManager is not available
 try:
-    from swarm_lifecycle_manager import SwarmLifecycleManager  # type: ignore[import-not-found]
+    from organs.D_Execution.organs.swarm_lifecycle_manager import SwarmLifecycleManager
 
     _HAS_SLM = True
 except ImportError:

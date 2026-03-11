@@ -9,20 +9,11 @@ Layer: L3
 import json
 import logging
 import os
-import sys
 import time
 
-from env_resolver import Config
-from reflection_engine import RE
-
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:  # pragma: no cover
-    try:
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-    except ImportError:
-        from base_membrane import BaseMembrane
-
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from organs.D_Execution.organs.engine.env_resolver import Config
+from organs.D_Immunity.organs.reflection_engine import RE
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -47,7 +38,6 @@ Layer: L4
 # 目的: 管理任务的创建、变更和生命周期，实现任务的物理化追踪
 
 _log = logging.getLogger(__name__)
-sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 _log = logging.getLogger(__name__)
 
 
@@ -61,6 +51,7 @@ class TaskManager(BaseMembrane):
         self._init_registry()
 
     def _init_registry(self):
+        os.makedirs(os.path.dirname(self.registry_path), exist_ok=True)
         if not os.path.exists(self.registry_path):
             with open(self.registry_path, "w", encoding="utf-8") as f:
                 json.dump({"active_tasks": {}, "archived_tasks": []}, f, indent=4)
@@ -134,12 +125,18 @@ class TaskManager(BaseMembrane):
 
     def _prune_context_if_needed(self, archived_tasks):
         """[!!] 真实执行上下文裁剪 (Rule-R)"""
-        MAX_ARCHIVE = 100
-        if len(archived_tasks) > MAX_ARCHIVE:
-            # 裁剪掉最旧的 50 个任务
-            archived_tasks[:-50]
-            archived_tasks[:] = archived_tasks[-50:]
-            _log.info("✂️ [Task Manager] 执行上下文裁剪，移除了 {len(pruned)} 个旧任务记录以释放资源。")
+        max_archive = 100
+        keep_recent = 50
+        if len(archived_tasks) > max_archive:
+            pruned = len(archived_tasks) - keep_recent
+            archived_tasks[:] = archived_tasks[-keep_recent:]
+            _log.info(
+                "✂️ [Task Manager] 执行上下文裁剪，移除了 %s 个旧任务记录以释放资源。",
+                pruned,
+            )
 
 
-TM = TaskManager()
+try:
+    TM = TaskManager()
+except Exception:  # noqa: BLE001
+    TM = None
