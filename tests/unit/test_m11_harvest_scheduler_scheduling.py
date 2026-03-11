@@ -10,7 +10,7 @@ Tests for HarvestScheduler cron-scheduling methods (M11):
 """
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -52,24 +52,24 @@ def test_m11_schedule_id_is_hex_string(scheduler):
 
 
 def test_m11_schedule_next_run_at_is_in_future(scheduler):
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     result = scheduler.schedule("Hourly retro harvest", "retrospectives", 1.0)
     next_run = datetime.fromisoformat(result["next_run_at"])
     if next_run.tzinfo is None:
-        next_run = next_run.replace(tzinfo=timezone.utc)
+        next_run = next_run.replace(tzinfo=UTC)
     assert next_run > now
 
 
 def test_m11_schedule_next_run_at_offset_matches_interval(scheduler):
     """next_run_at should be ~interval_hours ahead of now."""
     interval = 6.0
-    before = datetime.now(timezone.utc)
+    before = datetime.now(UTC)
     result = scheduler.schedule("Six-hour harvest", "adrs", interval)
-    after = datetime.now(timezone.utc)
+    after = datetime.now(UTC)
 
     next_run = datetime.fromisoformat(result["next_run_at"])
     if next_run.tzinfo is None:
-        next_run = next_run.replace(tzinfo=timezone.utc)
+        next_run = next_run.replace(tzinfo=UTC)
 
     expected_low = before + timedelta(hours=interval) - timedelta(seconds=5)
     expected_high = after + timedelta(hours=interval) + timedelta(seconds=5)
@@ -127,8 +127,8 @@ def test_m11_get_scheduled_tasks_overdue_true_for_past(scheduler):
     import uuid
 
     task_id = uuid.uuid4().hex
-    past = (datetime.now(timezone.utc) - timedelta(hours=2)).isoformat()
-    now = datetime.now(timezone.utc).isoformat()
+    past = (datetime.now(UTC) - timedelta(hours=2)).isoformat()
+    now = datetime.now(UTC).isoformat()
     with scheduler._lock, scheduler._connect() as conn:
         conn.execute(
             """
@@ -170,8 +170,8 @@ def _insert_due_task(scheduler: HarvestScheduler, *, target: str = "adrs", hours
     import uuid
 
     task_id = uuid.uuid4().hex
-    past = (datetime.now(timezone.utc) - timedelta(hours=hours_overdue)).isoformat()
-    now = datetime.now(timezone.utc).isoformat()
+    past = (datetime.now(UTC) - timedelta(hours=hours_overdue)).isoformat()
+    now = datetime.now(UTC).isoformat()
     with scheduler._lock, scheduler._connect() as conn:
         conn.execute(
             """

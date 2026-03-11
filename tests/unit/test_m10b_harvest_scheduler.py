@@ -6,7 +6,7 @@ tests/unit/test_m10b_harvest_scheduler.py
 from __future__ import annotations
 
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -40,53 +40,53 @@ def freshness():
 
 
 def test_freshness_just_created_is_near_one(freshness):
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     score = freshness.compute(now)
     assert 0.99 <= score <= 1.0
 
 
 def test_freshness_one_day_ago_decays(freshness):
-    one_day_ago = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
+    one_day_ago = (datetime.now(UTC) - timedelta(days=1)).isoformat()
     score = freshness.compute(one_day_ago)
     # After 1 day with 0.95 factor: ~0.95
     assert 0.90 <= score <= 0.97
 
 
 def test_freshness_ten_days_ago_is_lower(freshness):
-    ten_days_ago = (datetime.now(timezone.utc) - timedelta(days=10)).isoformat()
+    ten_days_ago = (datetime.now(UTC) - timedelta(days=10)).isoformat()
     score = freshness.compute(ten_days_ago)
     # 0.95^10 ≈ 0.599
     assert 0.55 <= score <= 0.65
 
 
 def test_freshness_100_days_very_low(freshness):
-    old = (datetime.now(timezone.utc) - timedelta(days=100)).isoformat()
+    old = (datetime.now(UTC) - timedelta(days=100)).isoformat()
     score = freshness.compute(old)
     # 0.95^100 ≈ 0.006 — very small
     assert score < 0.05
 
 
 def test_freshness_custom_decay_factor(freshness):
-    one_day_ago = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
+    one_day_ago = (datetime.now(UTC) - timedelta(days=1)).isoformat()
     score_slow = freshness.compute(one_day_ago, decay_factor=0.99)
     score_fast = freshness.compute(one_day_ago, decay_factor=0.50)
     assert score_slow > score_fast
 
 
 def test_freshness_custom_base_score(freshness):
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     score = freshness.compute(now, base_score=0.5)
     assert score <= 0.5
 
 
 def test_freshness_clamped_max_one(freshness):
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     score = freshness.compute(now, base_score=2.0)
     assert score <= 1.0
 
 
 def test_freshness_clamped_min_zero(freshness):
-    old = (datetime.now(timezone.utc) - timedelta(days=10000)).isoformat()
+    old = (datetime.now(UTC) - timedelta(days=10000)).isoformat()
     score = freshness.compute(old)
     assert score >= 0.0
 
@@ -98,7 +98,7 @@ def test_freshness_invalid_timestamp_returns_zero(freshness):
 
 def test_freshness_naive_datetime_works(freshness):
     """Should handle timezone-naive ISO timestamps gracefully."""
-    naive_ts = datetime.utcnow().isoformat()  # no tz info
+    naive_ts = datetime.now(UTC).replace(tzinfo=None).isoformat()  # no tz info
     score = freshness.compute(naive_ts)
     assert 0.0 <= score <= 1.0
 
@@ -183,14 +183,14 @@ def test_harvest_adrs_graceful_on_import_error(scheduler):
 def _insert_entry(scheduler: HarvestScheduler, *, freshness_score: float, source_type: str = "adr") -> HarvestEntry:
     """Directly insert a HarvestEntry with an arbitrary freshness_score."""
     import uuid
-    from datetime import datetime, timezone
+    from datetime import UTC, datetime
 
     entry = HarvestEntry(
         id=str(uuid.uuid4()),
         source_type=source_type,
         source_id=str(uuid.uuid4()),
         content_hash=str(uuid.uuid4()),  # unique to avoid dedup
-        extracted_at=datetime.now(timezone.utc).isoformat(),
+        extracted_at=datetime.now(UTC).isoformat(),
         freshness_score=freshness_score,
         tags=["test"],
         summary=f"Test entry score={freshness_score}",
@@ -269,9 +269,9 @@ def test_update_freshness_scores_returns_count(scheduler):
 def test_update_freshness_scores_recomputes(scheduler):
     # Insert entry with a fixed extracted_at one day ago
     import uuid
-    from datetime import datetime, timedelta, timezone
+    from datetime import UTC, datetime, timedelta
 
-    old_ts = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
+    old_ts = (datetime.now(UTC) - timedelta(days=1)).isoformat()
     entry_id = str(uuid.uuid4())
     with scheduler._lock, scheduler._connect() as conn:
         conn.execute(
@@ -304,7 +304,7 @@ def test_search_finds_by_summary_keyword(scheduler):
     _insert_entry(scheduler, freshness_score=0.8)
     # Insert a specific one with a known keyword
     import uuid
-    from datetime import datetime, timezone
+    from datetime import UTC, datetime
 
     entry_id = str(uuid.uuid4())
     with scheduler._lock, scheduler._connect() as conn:
@@ -314,7 +314,7 @@ def test_search_finds_by_summary_keyword(scheduler):
                 (id, source_type, source_id, content_hash, extracted_at, freshness_score, tags, summary)
             VALUES (?, 'adr', ?, ?, ?, 0.9, '["governance"]', '[ADR] Use microkernel architecture')
             """,
-            (entry_id, str(uuid.uuid4()), str(uuid.uuid4()), datetime.now(timezone.utc).isoformat()),
+            (entry_id, str(uuid.uuid4()), str(uuid.uuid4()), datetime.now(UTC).isoformat()),
         )
         conn.commit()
 
@@ -331,7 +331,7 @@ def test_search_returns_empty_for_no_match(scheduler):
 def test_search_case_insensitive_via_like(scheduler):
     """LIKE in SQLite is case-insensitive for ASCII."""
     import uuid
-    from datetime import datetime, timezone
+    from datetime import UTC, datetime
 
     entry_id = str(uuid.uuid4())
     with scheduler._lock, scheduler._connect() as conn:
@@ -341,7 +341,7 @@ def test_search_case_insensitive_via_like(scheduler):
                 (id, source_type, source_id, content_hash, extracted_at, freshness_score, tags, summary)
             VALUES (?, 'adr', ?, ?, ?, 0.9, '[]', 'Design System ADR entry')
             """,
-            (entry_id, str(uuid.uuid4()), str(uuid.uuid4()), datetime.now(timezone.utc).isoformat()),
+            (entry_id, str(uuid.uuid4()), str(uuid.uuid4()), datetime.now(UTC).isoformat()),
         )
         conn.commit()
 

@@ -25,10 +25,10 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 """
 Shared constants and enums for the B-OS system.
 """
-from enum import Enum
+from enum import StrEnum
 
 
-class TaskStatus(str, Enum):
+class TaskStatus(StrEnum):
     """Task status constants."""
 
     PENDING = "PENDING"
@@ -38,7 +38,7 @@ class TaskStatus(str, Enum):
     CANCELLED = "CANCELLED"
 
 
-class VisionStatus(str, Enum):
+class VisionStatus(StrEnum):
     """Vision processing status."""
 
     PENDING = "PENDING"
@@ -48,7 +48,7 @@ class VisionStatus(str, Enum):
     FAILED = "FAILED"
 
 
-class ResourceType(str, Enum):
+class ResourceType(StrEnum):
     """Resource types for RBAC."""
 
     FILE = "file"
@@ -57,7 +57,7 @@ class ResourceType(str, Enum):
     AUDIT = "audit"
 
 
-class ActionType(str, Enum):
+class ActionType(StrEnum):
     """Action types for RBAC."""
 
     READ = "read"
@@ -66,7 +66,7 @@ class ActionType(str, Enum):
     DELETE = "delete"
 
 
-class AgentRole(str, Enum):
+class AgentRole(StrEnum):
     """Agent roles for RBAC."""
 
     ADMIN = "admin"
@@ -75,7 +75,7 @@ class AgentRole(str, Enum):
     EXECUTOR = "executor"
 
 
-class NodeState(str, Enum):
+class NodeState(StrEnum):
     """Swarm node states."""
 
     ONLINE = "ONLINE"

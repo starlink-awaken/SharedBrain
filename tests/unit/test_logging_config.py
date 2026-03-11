@@ -63,7 +63,7 @@ def _make_stream_logger(component: str = "test") -> tuple[logging.Logger, io.Str
 def _last_json(stream: io.StringIO) -> dict:
     """Return the last JSON record written to *stream*."""
     stream.seek(0)
-    lines = [l.strip() for l in stream.readlines() if l.strip()]
+    lines = [line.strip() for line in stream.readlines() if line.strip()]
     assert lines, "No log output found in stream"
     return json.loads(lines[-1])
 
@@ -81,7 +81,7 @@ class TestJsonFormatOutput:
         logger.info("hello world")
 
         stream.seek(0)
-        lines = [l.strip() for l in stream.readlines() if l.strip()]
+        lines = [line.strip() for line in stream.readlines() if line.strip()]
         assert len(lines) >= 1, "Expected at least one log line"
 
         for line in lines:
@@ -94,7 +94,7 @@ class TestJsonFormatOutput:
             logger.debug(msg)
 
         stream.seek(0)
-        lines = [l.strip() for l in stream.readlines() if l.strip()]
+        lines = [line.strip() for line in stream.readlines() if line.strip()]
         assert len(lines) == 3
         for line in lines:
             json.loads(line)  # must not raise
@@ -182,7 +182,7 @@ class TestContextInjection:
         logger.info("outside")
 
         stream.seek(0)
-        lines = [json.loads(l) for l in stream.readlines() if l.strip()]
+        lines = [json.loads(line) for line in stream.readlines() if line.strip()]
         assert len(lines) == 2
         assert lines[0]["task_id"] == "temp-task"
         assert lines[1]["task_id"] == ""  # cleared after context exit
@@ -196,7 +196,7 @@ class TestContextInjection:
             logger.info("outer msg")
 
         stream.seek(0)
-        lines = [json.loads(l) for l in stream.readlines() if l.strip()]
+        lines = [json.loads(line) for line in stream.readlines() if line.strip()]
         assert lines[0]["task_id"] == "inner"
         assert lines[1]["task_id"] == "outer"
 
@@ -281,7 +281,7 @@ class TestGetLogger:
 
     def test_get_logger_different_components(self) -> None:
         loggers = [get_logger(c) for c in ("memory", "genesis", "economy")]
-        names = [l.name for l in loggers]
+        names = [logger.name for logger in loggers]
         assert "bos.memory" in names
         assert "bos.genesis" in names
         assert "bos.economy" in names
