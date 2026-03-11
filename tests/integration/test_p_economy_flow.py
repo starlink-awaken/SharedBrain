@@ -123,22 +123,21 @@ class TestEnergyLedger:
         assert ledger is not None
 
     def test_energy_ledger_get_balance_returns_numeric(self) -> None:
-        """get_balance() for a new agent must return a numeric value."""
+        """get_balance() for a fresh ledger must return a numeric value."""
         from organs.D_Economy.organs.energy_ledger import EnergyLedger
 
         ledger = EnergyLedger(db_path=":memory:")
-        balance = ledger.get_balance("agent-new")
+        balance = ledger.get_balance()
         assert isinstance(balance, (int, float))
 
     def test_energy_ledger_credit_eu_increases_balance(self) -> None:
-        """credit_eu() must increase the agent's balance."""
+        """credit_eu() must increase the ledger's balance."""
         from organs.D_Economy.organs.energy_ledger import EnergyLedger
 
         ledger = EnergyLedger(db_path=":memory:")
-        agent_id = "agent-credit-test"
-        before = ledger.get_balance(agent_id)
-        ledger.credit_eu(agent_id, 50.0, reason="integration_test")
-        after = ledger.get_balance(agent_id)
+        before = ledger.get_balance()
+        ledger.credit_eu(50.0, memo="integration_test")
+        after = ledger.get_balance()
         assert after >= before
 
 
@@ -146,14 +145,14 @@ class TestNectarMarket:
     """NectarMarket weight adjustment (optional module)."""
 
     def test_nectar_market_adjust_weights_returns_normalized(self) -> None:
-        """adjust_weights() must return weights that sum to approximately 1.0."""
+        """adjust_weights() must return a tuple of positive weights."""
         NectarMarket = pytest.importorskip(
             "organs.D_Economy.organs.nectar_market",
             reason="NectarMarket not available",
         ).NectarMarket
 
         market = NectarMarket()
-        weights = market.adjust_weights()
-        total = sum(weights.values()) if isinstance(weights, dict) else sum(weights)
-        # Allow small floating-point tolerance
-        assert abs(total - 1.0) < 0.1 or total > 0
+        weights = market.adjust_weights(domain="test", utilization=0.5)
+        assert isinstance(weights, tuple)
+        assert len(weights) == 4
+        assert all(w >= 0 for w in weights)

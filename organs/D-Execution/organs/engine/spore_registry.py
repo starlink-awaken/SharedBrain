@@ -46,7 +46,7 @@ Tags:
 
 _log = logging.getLogger(__name__)
 
-# ─── sys.path injection (mirrors cli_avatar_worker.py pattern) ────────────────
+# ─── _project_root resolution (for path construction — no sys.path mutation) ──
 try:
     _project_root = os.environ.get("BOS_ROOT")
     if not _project_root:
@@ -58,11 +58,9 @@ try:
                 _project_root = _current
                 break
             _current = os.path.dirname(_current)
-    if _project_root and _project_root not in sys.path:
-        sys.path.insert(0, _project_root)
 except OSError as e:
     _log.error("%s: %s", type(e).__name__, e)
-    pass
+    _project_root = None
 
 try:
     import yaml

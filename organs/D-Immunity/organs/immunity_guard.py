@@ -52,15 +52,6 @@ __all__ = ["ImmunityGuard", "THREAT_RESPONSES", "SACRED_PATHS", "WHITELIST"]
 # ImmunityGuard: 审计钩子拦截、RBAC 权限检查、威胁响应与隔离的核心安全器官。
 _ALERT_BRIDGE: Any = None
 
-if "BOS_ROOT" in os.environ:
-    pass
-
-# Import Interface
-if "BOS_ROOT" in os.environ:
-    sys.path.insert(0, os.environ["BOS_ROOT"])
-else:
-    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../")))
-
 # 必须继承基础物理沙盒膜
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane

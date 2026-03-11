@@ -123,3 +123,27 @@
 - 已验证：
   - `tests/unit/organs/D-Execution/test_runtime_import_hygiene.py`、`test_execution_coordinator.py`、`test_execution_coordinator_compat.py`、`test_async_bridges.py` 共 `32 passed in 26.58s`
   - `tests/unit/organs/D-Execution/test_dispatch_bridge.py`、`test_parallel_orchestration.py`、`tests/integration/test_symphony_gamma_full.py` 组合运行 `29 passed in 4.82s`
+- 已扩展 `tests/unit/organs/D-Execution/test_runtime_import_hygiene.py`，新增覆盖 `agent_orchestrator / agent_orchestrator_impl`
+- 已将 `organs/D-Execution/organs/agent_orchestrator.py` 收敛到 canonical import：移除顶层 `sys.path` 注入与 `base_membrane / capability_registry / semantic_orchestrator / arena_engine / autonomous_evolver / energy_ledger / holo_memory` 裸导入，切换到稳定包路径与惰性 helper 导入
+- 已修复 `agent_orchestrator.py` 的两个真实运行时问题：`dispatch_tasks()` 中未定义的 `success_count`，以及审议结果/脚手架写入 HoloMemory 时错误引用未绑定异常变量
+- 已将 `tests/unit/organs/D-Execution/test_parallel_orchestration.py`、`tests/integration/test_ondemand.py`、`tests/integration/test_symphony_protocol.py`、`tests/integration/test_symphony_gamma_full.py` 同步到 canonical import / canonical patch target
+- 已将 `organs/D-Execution/organs/agent_orchestrator_impl.py` 收敛到 canonical `AgentOrchestratorInterface / BaseMembrane / CapabilityRegistry` 导入
+- 已验证：
+  - `tests/unit/organs/D-Execution/test_runtime_import_hygiene.py` 共 `2 passed in 5.68s`
+  - `tests/unit/organs/D-Execution/test_parallel_orchestration.py` 共 `3 passed in 3.45s`
+  - `tests/integration/test_ondemand.py`、`tests/integration/test_symphony_protocol.py`、`tests/integration/test_symphony_gamma_full.py` 共 `2 passed in 6.05s`
+  - `tests/unit/organs/D-Execution/test_runtime_import_hygiene.py`、`tests/unit/organs/D-Execution/test_agent_orchestrator.py` 共 `10 passed in 6.07s`
+- 已将 `tests/unit/organs/D-Execution/test_dispatch_bridge.py`、`test_possession_swarm_e2e.py`、`test_async_bridges.py` 收敛到 canonical import，移除测试壳层 `sys.path` 注入与不必要 fallback
+- 已验证：
+  - `tests/unit/organs/D-Execution/test_async_bridges.py` 共 `8 passed in 0.20s`
+  - `tests/unit/organs/D-Execution/test_possession_swarm_e2e.py` 共 `15 passed, 1 warning in 1.02s`
+  - `tests/unit/organs/D-Execution/test_dispatch_bridge.py` 共 `25 passed in 1.75s`
+- 已批量清理 D-Execution 引擎层单测壳的路径注入，覆盖 `test_hatcher.py`、`test_spore_registry.py`、`test_swarm_result_collector.py`、`test_result_aggregator.py`、`test_consensus_monitor.py`
+- 已验证：
+  - `tests/unit/organs/D-Execution/test_hatcher.py`、`test_spore_registry.py` 共 `35 passed in 0.26s`
+  - `tests/unit/organs/D-Execution/test_swarm_result_collector.py`、`test_result_aggregator.py`、`test_consensus_monitor.py` 共 `110 passed, 1 warning in 0.52s`
+- 已验证本轮涉及文件 `ruff check` 全绿
+- 已重新盘点 D-Execution 存量：
+  - `organs/D-Execution/organs/` 相关导入债命中下降到 `61`
+  - `tests/unit/organs/D-Execution/` 相关旧导入/路径注入命中下降到 `22`
+  - `tests/integration/` 相关旧导入/路径注入命中下降到 `20`

@@ -21,19 +21,11 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # 功能 ⊢ {Test_Group, Test_Consensus, Test_Cancel, Test_ThreadSafety}
 # =============================================================================
 
-import sys
 import threading
 import time
 import unittest
 from dataclasses import dataclass
 from unittest.mock import MagicMock, patch
-
-# ---------------------------------------------------------------------------
-# sys.path bootstrap (mirrors other D-Execution tests)
-# ---------------------------------------------------------------------------
-sys.path.insert(0, ".")
-sys.path.insert(0, "organs/D-Execution/organs")
-sys.path.insert(0, "organs/D-Execution/organs/engine")
 
 # ---------------------------------------------------------------------------
 # Minimal TaskResult stub (mirrors nucleus.interfaces.swarm.TaskResult)
@@ -76,7 +68,7 @@ def _make_result_bus_mock():
 
 
 # We patch result_bus at the module level used inside consensus_monitor.py
-_BUS_PATCH_TARGET = "consensus_monitor.ResultBus"
+_BUS_PATCH_TARGET = "organs.D_Execution.organs.engine.consensus_monitor.ResultBus"
 
 
 class _PatchedImport:
@@ -92,7 +84,7 @@ class _PatchedImport:
         pass
 
 
-from consensus_monitor import ConsensusGroup, ConsensusMonitor  # noqa: E402
+from organs.D_Execution.organs.engine.consensus_monitor import ConsensusGroup, ConsensusMonitor
 
 # ===========================================================================
 # Tests

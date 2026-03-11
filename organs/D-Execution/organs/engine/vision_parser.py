@@ -43,28 +43,7 @@ Tags:
 # ─────────────────────────────────────────────────────────────────────────────
 
 _log = logging.getLogger(__name__)
-# ── sys.path bootstrap (mirrors cli_avatar_worker.py pattern) ─────────────────
-try:
-    _project_root = os.environ.get("BOS_ROOT")
-    if not _project_root:
-        _cur = os.path.dirname(os.path.abspath(__file__))
-        while _cur != "/":
-            if os.path.exists(os.path.join(_cur, "nucleus")) and os.path.exists(
-                os.path.join(_cur, "organs")
-            ):
-                _project_root = _cur
-                break
-            _cur = os.path.dirname(_cur)
 
-    if _project_root and _project_root not in sys.path:
-        sys.path.insert(0, _project_root)
-
-    _mk_organs = os.path.join(_project_root or ".", "nucleus", "Z-Microkernel", "organs")
-    if os.path.isdir(_mk_organs) and _mk_organs not in sys.path:
-        sys.path.insert(0, _mk_organs)
-except OSError as e:
-    _log.error("%s: %s", type(e).__name__, e)
-    _project_root = None
 
 # ── Optional CognitiveBus import ──────────────────────────────────────────────
 try:

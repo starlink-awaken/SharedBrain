@@ -128,8 +128,7 @@ class TestGovernanceChain:
         """CollabProtocolRegistry.create_retrospective() must return an artifact."""
         registry = CollabProtocolRegistry()
         artifact = registry.create_retrospective(
-            title="TD-003 Sprint Retro",
-            participants=["engineer", "architect"],
+            phase_name="TD-003 Sprint Retro",
         )
         assert artifact is not None
 
@@ -140,26 +139,26 @@ class TestGovernanceChain:
     def test_adr_storage_create_and_retrieve(self) -> None:
         """ADRStorage.create() must store and make an ADR retrievable by ID."""
         storage = _make_memory_adr_storage()
-        adr_id = storage.create_adr(
+        record = storage.create(
             title="Use integration tests for cross-domain flows",
             context="TD-003 requires expanded integration coverage.",
-            decision="Implement governance, immunity, and economy flow tests.",
-            status="DRAFT",
+            author="@TD003",
         )
-        adr = storage.get_adr(adr_id)
-        assert adr is not None
-        assert adr["title"] == "Use integration tests for cross-domain flows"
+        assert record is not None
+        adr_id = record.id
+        fetched = storage.get(adr_id)
+        assert fetched is not None
+        assert fetched.title == "Use integration tests for cross-domain flows"
 
     def test_adr_storage_list_includes_created_adr(self) -> None:
-        """list_adrs() must include ADRs created in the same session."""
+        """list() must include ADRs created in the same session."""
         storage = _make_memory_adr_storage()
-        storage.create_adr(
+        storage.create(
             title="Expand test coverage",
             context="TD-003",
-            decision="Add 3 new integration test modules.",
-            status="DRAFT",
+            author="@TD003",
         )
-        adrs = storage.list_adrs()
+        adrs = storage.list()
         assert len(adrs) >= 1
-        titles = [a["title"] for a in adrs]
+        titles = [a.title for a in adrs]
         assert "Expand test coverage" in titles

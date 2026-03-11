@@ -45,7 +45,7 @@ Tags:
 # ─────────────────────────────────────────────────────────────────────────────
 
 _log = logging.getLogger(__name__)
-# ── sys.path bootstrap (follows agent_orchestrator.py pattern) ────────────────
+# ── _project_root resolution (for path construction — no sys.path mutation) ──
 try:
     _project_root = os.environ.get("BOS_ROOT")
     if not _project_root:
@@ -57,25 +57,6 @@ try:
                 _project_root = _cur
                 break
             _cur = os.path.dirname(_cur)
-
-    if _project_root and _project_root not in sys.path:
-        sys.path.insert(0, _project_root)
-
-    # Z-Microkernel organs for bare imports (base_membrane, synapse_registry…)
-    _mk_organs = os.path.join(_project_root or ".", "nucleus", "Z-Microkernel", "organs")
-    if os.path.isdir(_mk_organs) and _mk_organs not in sys.path:
-        sys.path.insert(0, _mk_organs)
-
-    # D-Execution engine for VisionParser / CapabilityMatcher
-    _engine_dir = os.path.join(
-        _project_root or ".",
-        "organs",
-        "D-Execution",
-        "organs",
-        "engine",
-    )
-    if os.path.isdir(_engine_dir) and _engine_dir not in sys.path:
-        sys.path.insert(0, _engine_dir)
 except (TypeError, ValueError, AttributeError) as e:
     _log.error("%s: %s", type(e).__name__, e)
     _project_root = None

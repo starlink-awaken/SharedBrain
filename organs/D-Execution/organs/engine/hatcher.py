@@ -55,7 +55,7 @@ Tags:
 
 _log = logging.getLogger(__name__)
 
-# ─── sys.path injection ───────────────────────────────────────────────────────
+# ─── _project_root resolution (for path construction — no sys.path mutation) ──
 try:
     _project_root = os.environ.get("BOS_ROOT")
     if not _project_root:
@@ -67,10 +67,8 @@ try:
                 _project_root = _current
                 break
             _current = os.path.dirname(_current)
-    if _project_root and _project_root not in sys.path:
-        sys.path.insert(0, _project_root)
 except OSError:
-    pass
+    _project_root = None
 
 _log = logging.getLogger(__name__)
 

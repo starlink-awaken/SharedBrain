@@ -35,16 +35,8 @@ Authority: organs/D-Execution/AGENTS.md
 # =============================================================================
 
 _log = logging.getLogger(__name__)
-# We need to add the project root to sys.path to import from nucleus
 
 # Import interfaces
-# We need to add the project root to sys.path to import from nucleus
-if "BOS_ROOT" in os.environ:
-    sys.path.insert(0, os.environ["BOS_ROOT"])
-else:
-    # Fallback to relative path
-    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../../")))
-
 try:
     from nucleus.interfaces.structured_error import ErrorCatalog as _ErrorCatalog
     _STRUCTURED_ERRORS_AVAILABLE = True

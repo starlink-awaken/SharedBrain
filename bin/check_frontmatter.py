@@ -168,24 +168,27 @@ def fix_file(path: Path) -> None:
 
 def print_report(results: list[FileResult]) -> None:
     total = len(results)
-    with_fm = [r for r in results if r.has_frontmatter]
-    auto_only = [r for r in results if r.has_auto]  # has AUTO_ADDED marker (may also have fm)
+    comment_fm = [r for r in results if r.has_comment_fm]
+    docstring_fm = [r for r in results if r.has_docstring_fm and not r.has_comment_fm]
+    auto_only = [r for r in results if r.has_auto]
     missing = [r for r in results if not r.has_frontmatter]
 
     print(f"\nFrontmatter Audit: {total} files scanned")
-    print(f"  ✅ Proper # --- frontmatter : {len(with_fm)}")
-    print(f"  ⚠️  AUTO_ADDED_METADATA flag : {len(auto_only)}")
-    print(f"  ❌ Missing frontmatter       : {len(missing)}")
+    print(f"  ✅ Proper # --- (comment-style) : {len(comment_fm)}")
+    print(f"  🔶 Legacy docstring-style        : {len(docstring_fm)}")
+    print(f"  ⚠️  AUTO_ADDED_METADATA flagged  : {len(auto_only)}")
+    print(f"  ❌ Truly missing frontmatter     : {len(missing)}")
 
     if missing:
-        print("\nFiles missing frontmatter:")
+        print("\nFiles with NO frontmatter (must fix):")
         for r in missing:
             print(f"  {r.path}")
 
     if auto_only:
-        print("\nFiles with AUTO_ADDED_METADATA (needs manual review):")
+        print(f"\nFiles with AUTO_ADDED_METADATA (needs manual review, showing first 20 of {len(auto_only)}):")
         for r in auto_only[:20]:
-            print(f"  {r.path}")
+            marker = "✅" if r.has_comment_fm else "🔶"
+            print(f"  {marker} {r.path}")
         if len(auto_only) > 20:
             print(f"  ... and {len(auto_only) - 20} more")
 
