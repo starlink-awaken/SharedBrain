@@ -7,10 +7,12 @@ Layer: L3
 """
 
 import logging
+import os
 import sqlite3
+from pathlib import Path
 
-from base_membrane import BaseMembrane
-from env_resolver import Config
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from nucleus.Z_Spore.init.base_membrane import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -38,7 +40,9 @@ _log = logging.getLogger(__name__)
 class EnergyLedger(BaseMembrane):
     def __init__(self):
         super().__init__(metadata_path="D-Economy/organs/energy_ledger.py")
-        self.db_path = Config.resolve("ECONOMY_DB")
+        self.db_path = Path(
+            os.environ.get("BOS_ECONOMY_DB", str(ProjectPaths.get_db_path("economy", "metabolic.db")))
+        )
         self._init_db()
 
     def validate_internal_state(self):
@@ -81,5 +85,7 @@ class EnergyLedger(BaseMembrane):
         _log.info("💸 [Economy] 消耗 {amount} EU -> {reason}")
         return True
 
-
-Ledger = EnergyLedger()
+try:
+    Ledger = EnergyLedger()
+except Exception:  # noqa: BLE001
+    Ledger = None

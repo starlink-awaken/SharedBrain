@@ -189,3 +189,17 @@
 - 已重新盘点 D-Execution 存量：
   - `organs/D-Execution/organs/` 相关导入债命中下降到 `36`
   - `tests/unit/organs/D-Execution/` 仅剩 `conftest.py` 与两份 hygiene/guardrail 自检文件命中规则字符串，不再有待治理业务测试壳
+- 已收敛 D-Execution 引擎/突触侧 6 个热点模块到 canonical import：
+  - `engine/cognitive_bus.py` → `Z_Spore BaseMembrane + canonical EnvResolver`
+  - `engine/resource_telemetry.py` → canonical `BaseMembrane`
+  - `engine/synapse_hub.py`、`synapse_github.py`、`synapse_anthropic.py` → `Z_Spore BaseMembrane`
+  - `engine/economy_seed.py` → 去掉裸 `EnvResolver`，改用 `BOS_ECONOMY_DB / ProjectPaths` 回落路径
+- 已修复 `engine/economy_seed.py` 的真实导入期炸弹：
+  - 旧实现模块导入即 `Ledger = EnergyLedger()`，并依赖当前不存在的 `ECONOMY_DB` alias
+  - 当前改为稳定路径解析 + 容错单例初始化，避免 import-time hard failure
+- 已验证：
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_cognitive_bus.py`、`test_synapse_usage.py` 共 `9 passed in 0.21s`
+  - 上述 6 个目标模块 import smoke 通过：`import-ok 6`
+  - 上述目标文件 `ruff check` 全绿
+- 已重新盘点 D-Execution 存量：
+  - `organs/D-Execution/organs/` 相关导入债命中进一步下降到 `31`

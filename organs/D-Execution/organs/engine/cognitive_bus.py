@@ -10,8 +10,8 @@ import json
 import logging
 from typing import Any
 
-from base_membrane import BaseMembrane
-from env_resolver import Config
+from nucleus.Z_Spore.init.base_membrane import BaseMembrane
+from organs.D_Execution.organs.engine.env_resolver import Config
 
 # =============================================================================
 # 0. 形式化摘要 ≝

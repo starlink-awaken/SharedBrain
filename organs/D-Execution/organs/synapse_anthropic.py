@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-from base_membrane import BaseMembrane
+from nucleus.Z_Spore.init.base_membrane import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝
