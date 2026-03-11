@@ -33,6 +33,7 @@ if str(_project_root) not in sys.path:
     sys.path.insert(0, str(_project_root))
 
 from bin.bos_cli.status import (
+    _coerce_int,
     _progress_bar,
     collect_system_status,
     handle_bos_status,
@@ -240,3 +241,16 @@ class TestProgressBar:
     def test_bar_width(self) -> None:
         bar = _progress_bar(70, width=10)
         assert len(bar) == 10
+
+
+class TestCoerceInt:
+    """_coerce_int helper."""
+
+    def test_accepts_numeric_strings(self) -> None:
+        assert _coerce_int("7") == 7
+
+    def test_accepts_numbers(self) -> None:
+        assert _coerce_int(3.9) == 3
+
+    def test_falls_back_for_invalid_objects(self) -> None:
+        assert _coerce_int(object(), default=11) == 11

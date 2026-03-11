@@ -30,6 +30,7 @@ import hashlib
 import json
 import sys
 from datetime import date
+from typing import Any
 
 from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
 
@@ -62,24 +63,44 @@ ensure_project_root_on_sys_path()
 # ---------------------------------------------------------------------------
 # Optional rich console (graceful fallback)
 # ---------------------------------------------------------------------------
-try:
-    from .ui import console, print_error, print_info, print_success  # type: ignore[import]
+console: Any
 
+try:
+    from .ui import console as rich_console
+    from .ui import print_error, print_info, print_success
+
+    console = rich_console
     _RICH = True
 except ImportError:
     import types
 
-    console = types.SimpleNamespace(print=print, rule=lambda *a, **kw: None)  # type: ignore[assignment]
+    console = types.SimpleNamespace(print=print, rule=lambda *a, **kw: None)
     _RICH = False
 
-    def print_error(msg: str) -> None:  # type: ignore[misc]
+    def print_error(msg: str) -> None:
         print(f"[ERROR] {msg}", file=sys.stderr)
 
-    def print_info(msg: str) -> None:  # type: ignore[misc]
+    def print_info(msg: str) -> None:
         print(f"[INFO] {msg}")
 
-    def print_success(msg: str) -> None:  # type: ignore[misc]
+    def print_success(msg: str) -> None:
         print(f"[OK] {msg}")
+
+
+def _coerce_int(value: object, default: int = 0) -> int:
+    """Best-effort integer coercion for mixed probe payloads."""
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    if isinstance(value, str):
+        try:
+            return int(value)
+        except ValueError:
+            return default
+    return default
 
 
 # ---------------------------------------------------------------------------
@@ -162,9 +183,7 @@ def _progress_bar(pct: int, width: int = 10) -> str:
 def _probe_metrics() -> dict[str, object]:
     """Try to collect metrics from MetricsCollector."""
     try:
-        from organs.D_Monitoring.organs.metrics_collector import (
-            MetricsCollector,  # type: ignore[import]
-        )
+        from organs.D_Monitoring.organs.metrics_collector import MetricsCollector
 
         _mc = MetricsCollector()
         return {"available": True, "collector": "MetricsCollector"}
@@ -175,7 +194,7 @@ def _probe_metrics() -> dict[str, object]:
 def _probe_alerts() -> dict[str, object]:
     """Try to collect alert state from AlertRouter."""
     try:
-        from organs.D_Monitoring.organs.alert_router import AlertRouter  # type: ignore[import]
+        from organs.D_Monitoring.organs.alert_router import AlertRouter
 
         router = AlertRouter()
         active = getattr(router, "active_alerts", [])
@@ -187,11 +206,11 @@ def _probe_alerts() -> dict[str, object]:
 def _probe_workers() -> dict[str, object]:
     """Try to get worker count from WorkerRegistry."""
     try:
-        from organs.D_Execution.organs.worker_registry import WorkerRegistry  # type: ignore[import]
+        from organs.D_Execution.organs.worker_registry import WorkerRegistry
 
         reg = WorkerRegistry()
-        workers = getattr(reg, "list_workers", lambda: [])()
-        return {"available": True, "count": len(workers)}
+        workers: object = getattr(reg, "list_workers", lambda: [])()
+        return {"available": True, "count": len(workers) if isinstance(workers, list) else 0}
     except Exception:  # noqa: BLE001
         return {"available": False, "count": 0}
 
@@ -227,9 +246,7 @@ def _count_tests() -> int:
 def _probe_evolution() -> dict[str, object]:
     """Try to collect evolution metrics from EvolutionMetrics."""
     try:
-        from organs.D_Governance.organs.evolution_metrics import (  # type: ignore[import]
-            EvolutionMetrics,
-        )
+        from organs.D_Governance.organs.evolution_metrics import EvolutionMetrics
 
         em = EvolutionMetrics()
         latest = em.get_latest()
@@ -281,17 +298,17 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
     live_domain_maturity = _compute_domain_maturity()
     active_domains = len(live_domain_maturity)
     avg_maturity = round(
-        sum(int(d["maturity_pct"]) for d in live_domain_maturity.values()) / active_domains
+        sum(_coerce_int(d["maturity_pct"]) for d in live_domain_maturity.values()) / active_domains
     )
     overall_health = "HEALTHY" if avg_maturity >= 50 else "DEGRADED"
 
     domains_detail: list[dict[str, object]] = [
         {
             "name": k,
-            "maturity_pct": int(v["maturity_pct"]),
+            "maturity_pct": _coerce_int(v["maturity_pct"]),
             "phase": v["phase"],
             "note": v["note"],
-            "bar": _progress_bar(int(v["maturity_pct"])),
+            "bar": _progress_bar(_coerce_int(v["maturity_pct"])),
         }
         for k, v in live_domain_maturity.items()
     ]
@@ -364,7 +381,7 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     if isinstance(domains, list):
         for domain in domains:
             name = str(domain.get("name", ""))
-            pct = int(domain.get("maturity_pct", 0))
+            pct = _coerce_int(domain.get("maturity_pct", 0))
             bar = str(domain.get("bar", _progress_bar(pct)))
             note = str(domain.get("note", ""))
             if verbose:
@@ -376,13 +393,13 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     alerts_data = data.get("alerts", {})
     alert_count = 0
     if isinstance(alerts_data, dict):
-        alert_count = int(alerts_data.get("active", 0))
+        alert_count = _coerce_int(alerts_data.get("active", 0))
     print(f"Recent Alerts:     {alert_count} active")
 
     workers_data = data.get("workers", {})
     if isinstance(workers_data, dict):
         worker_avail = workers_data.get("subsystem_available", False)
-        worker_count = int(workers_data.get("count", 0))
+        worker_count = _coerce_int(workers_data.get("count", 0))
         if worker_avail:
             print(f"Active Workers:    {worker_count}")
         else:
@@ -428,7 +445,7 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     print()
     if _RICH and console is not None:
         try:
-            from rich.text import Text  # type: ignore[import]
+            from rich.text import Text
 
             footer = Text()
             footer.append(f"B-OS v{version_str}", style="bold cyan")

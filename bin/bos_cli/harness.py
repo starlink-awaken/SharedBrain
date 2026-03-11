@@ -22,6 +22,7 @@ import json
 import sqlite3
 import sys
 from pathlib import Path
+from typing import Any
 
 from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
 
@@ -30,21 +31,55 @@ ensure_project_root_on_sys_path()
 # ---------------------------------------------------------------------------
 # Optional rich console (graceful fallback)
 # ---------------------------------------------------------------------------
-try:
-    from .ui import console, print_error, print_info  # type: ignore[import]
+console: Any
 
+try:
+    from .ui import console as rich_console
+    from .ui import print_error, print_info
+
+    console = rich_console
     _RICH = True
 except ImportError:
     import types
 
-    console = types.SimpleNamespace(print=print, rule=lambda *a, **kw: None)  # type: ignore[assignment]
+    console = types.SimpleNamespace(print=print, rule=lambda *a, **kw: None)
     _RICH = False
 
-    def print_error(msg: str) -> None:  # type: ignore[misc]
+    def print_error(msg: str) -> None:
         print(f"[ERROR] {msg}", file=sys.stderr)
 
-    def print_info(msg: str) -> None:  # type: ignore[misc]
+    def print_info(msg: str) -> None:
         print(f"[INFO] {msg}")
+
+
+def _coerce_float(value: object, default: float = 0.0) -> float:
+    """Best-effort float coercion for mixed signal payloads."""
+    if isinstance(value, bool):
+        return float(value)
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        try:
+            return float(value)
+        except ValueError:
+            return default
+    return default
+
+
+def _coerce_int(value: object, default: int = 0) -> int:
+    """Best-effort integer coercion for mixed signal payloads."""
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    if isinstance(value, str):
+        try:
+            return int(value)
+        except ValueError:
+            return default
+    return default
 
 
 # ---------------------------------------------------------------------------
@@ -89,7 +124,7 @@ def _count_plugins(project_root: Path) -> int:
     registry = project_root / "config" / "plugin_registry.yaml"
     if registry.exists():
         try:
-            import yaml  # type: ignore[import]
+            import yaml  # type: ignore[import-untyped]
 
             data = yaml.safe_load(registry.read_text())
             if isinstance(data, dict) and "plugins" in data:
@@ -200,14 +235,14 @@ def _progress_bar(pct: int, width: int = 10) -> str:
 
 def _compute_dimension_scores(signals: dict[str, object]) -> dict[str, dict[str, object]]:
     """Map raw signals to named harness dimensions with scores."""
-    agents_pct = _pct(float(signals["agents_md_count"]), _SIGNAL_CEILINGS["agents_md_count"])
+    agents_pct = _pct(_coerce_float(signals["agents_md_count"]), _SIGNAL_CEILINGS["agents_md_count"])
     # Memory: combine ltm entries + fact graph + holo json files
-    mem_total = float(signals["memory_entries"]) + float(signals["fact_graph_entries"])
+    mem_total = _coerce_float(signals["memory_entries"]) + _coerce_float(signals["fact_graph_entries"])
     memory_pct = _pct(mem_total, _SIGNAL_CEILINGS["memory_entries"])
-    tests_pct = _pct(float(signals["test_count"]), _SIGNAL_CEILINGS["test_count"])
-    plugins_pct = _pct(float(signals["plugin_count"]), _SIGNAL_CEILINGS["plugin_count"])
-    domains_pct = _pct(float(signals["domain_count"]), _SIGNAL_CEILINGS["domain_count"])
-    roles_pct = _pct(float(signals["roles_count"]), _SIGNAL_CEILINGS["roles_count"])
+    tests_pct = _pct(_coerce_float(signals["test_count"]), _SIGNAL_CEILINGS["test_count"])
+    plugins_pct = _pct(_coerce_float(signals["plugin_count"]), _SIGNAL_CEILINGS["plugin_count"])
+    domains_pct = _pct(_coerce_float(signals["domain_count"]), _SIGNAL_CEILINGS["domain_count"])
+    roles_pct = _pct(_coerce_float(signals["roles_count"]), _SIGNAL_CEILINGS["roles_count"])
 
     # CI + ruff bonus dimension
     infra_score = (100 if signals["has_ci"] else 0) + (100 if signals["has_ruff"] else 0)
@@ -259,7 +294,7 @@ def _determine_harness_level(
 
     Returns (level_key, progress_to_next_pct).
     """
-    avg_pct = round(sum(int(d["pct"]) for d in dims.values()) / len(dims))
+    avg_pct = round(sum(_coerce_int(d["pct"]) for d in dims.values()) / len(dims))
 
     # L4: autonomous feedback loop — requires all L3 signals + active conductor feedback
     # L3: multi-agent + layered context + persistent memory
@@ -267,13 +302,13 @@ def _determine_harness_level(
     # L1: AGENTS.md present
     # L0: nothing
 
-    has_agents_md = int(signals["agents_md_count"]) > 0
+    has_agents_md = _coerce_int(signals["agents_md_count"]) > 0
     has_ci = bool(signals["has_ci"])
     has_ruff = bool(signals["has_ruff"])
-    has_tests = int(signals["test_count"]) >= 10
-    has_multi_domain = int(signals["domain_count"]) >= 3
-    has_memory = (int(signals["memory_entries"]) + int(signals["fact_graph_entries"])) > 0
-    has_roles = int(signals["roles_count"]) >= 3
+    has_tests = _coerce_int(signals["test_count"]) >= 10
+    has_multi_domain = _coerce_int(signals["domain_count"]) >= 3
+    has_memory = (_coerce_int(signals["memory_entries"]) + _coerce_int(signals["fact_graph_entries"])) > 0
+    has_roles = _coerce_int(signals["roles_count"]) >= 3
 
     if not has_agents_md:
         return "L0", 0
@@ -289,15 +324,15 @@ def _determine_harness_level(
     # At L3 — compute progress to L4 (autonomous feedback loop)
     # L4 proxy: high avg_pct + roles + domains + memory depth
     l4_proxy_pct = min(
-        99,
-        round(
-            int(dims["Domain Coverage"]["pct"]) * 0.25
-            + int(dims["Memory Depth"]["pct"]) * 0.25
-            + int(dims["Role Catalog"]["pct"]) * 0.20
-            + int(dims["Plugin Surface"]["pct"]) * 0.15
-            + int(dims["CI + Ruff"]["pct"]) * 0.15
-        ),
-    )
+            99,
+            round(
+                _coerce_int(dims["Domain Coverage"]["pct"]) * 0.25
+                + _coerce_int(dims["Memory Depth"]["pct"]) * 0.25
+                + _coerce_int(dims["Role Catalog"]["pct"]) * 0.20
+                + _coerce_int(dims["Plugin Surface"]["pct"]) * 0.15
+                + _coerce_int(dims["CI + Ruff"]["pct"]) * 0.15
+            ),
+        )
 
     return "L3", l4_proxy_pct
 
@@ -330,7 +365,7 @@ def handle_harness_status(args: argparse.Namespace) -> None:
     print("B-OS Harness Maturity — Living State")
     print("═" * 55)
     for name, dim in dims.items():
-        pct = int(dim["pct"])
+        pct = _coerce_int(dim["pct"])
         bar = str(dim["bar"])
         label = str(dim["label"])
         print(f"  {name:<18} [{bar}]  {pct:>3}%   {label}")
@@ -351,7 +386,7 @@ def handle_harness_level(args: argparse.Namespace) -> None:
     level, progress_to_next = _determine_harness_level(signals, dims)
     level_info = _HARNESS_LEVELS[level]
 
-    mem_total = int(signals["memory_entries"]) + int(signals["fact_graph_entries"])
+    mem_total = _coerce_int(signals["memory_entries"]) + _coerce_int(signals["fact_graph_entries"])
 
     print()
     print(f"Harness Level: {level} ({level_info['description']})")
@@ -367,7 +402,9 @@ def handle_harness_level(args: argparse.Namespace) -> None:
     print()
 
 
-def register_harness_parser(subparsers: argparse._SubParsersAction) -> None:  # type: ignore[type-arg]
+def register_harness_parser(
+    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+) -> None:
     """Register bos harness subcommand."""
     harness_parser = subparsers.add_parser(
         "harness",

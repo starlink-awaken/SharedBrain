@@ -28,6 +28,8 @@ if str(_project_root) not in sys.path:
     sys.path.insert(0, str(_project_root))
 
 from bin.bos_cli.harness import (
+    _coerce_float,
+    _coerce_int,
     _compute_dimension_scores,
     _compute_harness_signals,
     _determine_harness_level,
@@ -185,6 +187,18 @@ def test_register_harness_parser_json_flag():
     register_harness_parser(subparsers)
     args = parser.parse_args(["harness", "status", "--json"])
     assert args.json is True
+
+
+def test_coerce_float_accepts_numeric_strings():
+    assert _coerce_float("12.5") == 12.5
+
+
+def test_coerce_float_falls_back_for_invalid_objects():
+    assert _coerce_float(object(), default=2.5) == 2.5
+
+
+def test_coerce_int_accepts_floats():
+    assert _coerce_int(9.8) == 9
 
 
 # ---------------------------------------------------------------------------
