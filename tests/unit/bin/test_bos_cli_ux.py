@@ -19,16 +19,15 @@ import os
 import sys
 from unittest.mock import MagicMock, patch
 
-# ---------------------------------------------------------------------------
-# Helpers to import the module under test
-# ---------------------------------------------------------------------------
 from bin.bos_cli.main import (
     _cap_to_commands,
     _parse_role_meta,
     _print_capability_guidance,
     _scan_role_files,
+    handle_health,
     handle_results_list,
     handle_results_show,
+    handle_status,
     main,
 )
 
@@ -453,3 +452,47 @@ class TestHandleResultsShow:
         ):
             mock_console.print = MagicMock()
             main()  # no SystemExit expected
+
+
+class TestHandleStatusErrors:
+    def test_structured_status_error_prints_message_and_hint(self):
+        errors = []
+        infos = []
+        result = {
+            "status": "error",
+            "message": "Daemon health check failed",
+            "error": {
+                "code": "daemon_unreachable",
+                "hint": 'Run `PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420` in another terminal.',
+            },
+        }
+
+        with (
+            patch("bin.bos_cli.main.make_request", return_value=result),
+            patch("bin.bos_cli.main.print_error", side_effect=errors.append),
+            patch("bin.bos_cli.main.print_info", side_effect=infos.append),
+            patch("bin.bos_cli.main.console"),
+        ):
+            handle_status(MagicMock())
+
+        assert errors == ["Daemon health check failed"]
+        assert infos == ['Run `PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420` in another terminal.']
+
+
+class TestHandleHealth:
+    def test_verbose_health_uses_rpc_probe_for_reachability(self):
+        printed = []
+
+        def _print(*args, **kwargs):
+            printed.append(" ".join(str(arg) for arg in args))
+
+        with (
+            patch("bin.bos_cli.main.make_request", return_value={"status": "success", "data": []}),
+            patch("bin.bos_cli.main.console") as mock_console,
+            patch("bin.bos_cli.main.print_success"),
+        ):
+            mock_console.print.side_effect = _print
+            handle_health(MagicMock(verbose=True))
+
+        assert any("Daemon reachable:" in line and "YES" in line for line in printed)
+        assert any("Known tasks:" in line and "0" in line for line in printed)

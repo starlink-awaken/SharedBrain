@@ -26,20 +26,59 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 import functools
 import json
 import os
-import sys
 import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
 from typing import Any
 
-from .ui import print_error, print_warning
+from .ui import print_warning
 
 _BOS_API_PORT = int(os.environ.get("BOS_API_PORT", "7420"))
 DAEMON_URL = os.environ.get("BOS_DAEMON_URL", f"http://127.0.0.1:{_BOS_API_PORT}")
+DAEMON_START_HINT = (
+    'PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" '
+    "uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420"
+)
+
+
+def _error_payload(
+    code: str,
+    message: str,
+    *,
+    hint: str = "",
+    retryable: bool = False,
+    detail: dict[str, Any] | None = None,
+    component: str = "bos_cli.api_client",
+) -> dict[str, Any]:
+    return {
+        "status": "error",
+        "message": message,
+        "error": {
+            "code": code,
+            "component": component,
+            "message": message,
+            "hint": hint,
+            "retryable": retryable,
+            "detail": detail or {},
+        },
+    }
+
 
 class DaemonConnectionError(Exception):
-    pass
+    def __init__(self, message: str, *, url: str = DAEMON_URL) -> None:
+        super().__init__(message)
+        self.message = message
+        self.url = url
+
+    def to_payload(self) -> dict[str, Any]:
+        return _error_payload(
+            "daemon_unreachable",
+            self.message,
+            hint=f"Run `{DAEMON_START_HINT}` in another terminal.",
+            retryable=True,
+            detail={"url": self.url},
+        )
 
 
 def daemon_preflight(timeout_s: float = 2.0) -> tuple[bool, float | None]:
@@ -115,18 +154,49 @@ def make_request(path: str, method: str = "GET", payload: dict = None) -> dict:
     except urllib.error.HTTPError as e:
         try:
             error_data = json.loads(e.read().decode())
-            print_error(f"Daemon API Error {e.code}: {error_data.get('message', e.reason)}")
+            if isinstance(error_data, dict) and error_data.get("status") == "error":
+                payload_data = dict(error_data)
+                payload_data.setdefault(
+                    "error",
+                    {
+                        "code": "daemon_http_error",
+                        "component": "bos_daemon.http",
+                        "message": payload_data.get("message", e.reason),
+                        "hint": "",
+                        "retryable": False,
+                        "detail": {"http_status": e.code},
+                    },
+                )
+                payload_data["error"].setdefault("detail", {})
+                payload_data["error"]["detail"].setdefault("http_status", e.code)
+                return payload_data
+            return _error_payload(
+                "daemon_http_error",
+                str(error_data.get("message", e.reason)),
+                detail={"http_status": e.code},
+                component="bos_daemon.http",
+            )
         except Exception:
-            print_error(f"Daemon Error {e.code}: {e.reason}")
-        sys.exit(1)
+            return _error_payload(
+                "daemon_http_error",
+                f"Daemon Error {e.code}: {e.reason}",
+                detail={"http_status": e.code},
+                component="bos_daemon.http",
+            )
     except urllib.error.URLError as e:
-        raise DaemonConnectionError(f"Could not connect to B-OS Daemon at {DAEMON_URL}. Is it running?") from e
+        raise DaemonConnectionError(
+            f"Could not connect to B-OS Daemon at {DAEMON_URL}. Is it running?",
+            url=DAEMON_URL,
+        ) from e
     except Exception as e:
         if os.environ.get("BOS_DEBUG"):
             import traceback
             traceback.print_exc()
-        print_error(f"Unexpected error communicating with daemon: {e}")
-        sys.exit(1)
+        return _error_payload(
+            "daemon_client_error",
+            f"Unexpected error communicating with daemon: {e}",
+            component="bos_cli.api_client",
+        )
 
 def bos_call(uri: str, payload: dict = None) -> dict:
     return make_request("/bos/rpc", method="POST", payload={"uri": uri, "params": payload or {}})

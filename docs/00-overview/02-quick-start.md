@@ -17,6 +17,64 @@ pip install -r requirements/core.txt
 
 ---
 
+## Fast Path: First Successful Run
+
+If your goal is "prove the product is alive" rather than "learn the internals", start here.
+
+### Step 1: Run the onboarding wizard
+
+```bash
+bin/bos init
+```
+
+Expected outcome:
+- B-OS prints a welcome banner
+- detects domains / roles / plugins in the repo
+- runs an inline health check
+- writes an initialization marker under `config/.bos_initialized`
+
+### Step 2: Inspect the system without a daemon
+
+```bash
+bin/bos status
+bin/bos health --verbose
+```
+
+Expected outcome:
+- `bin/bos status` shows the offline system dashboard
+- `bin/bos health --verbose` confirms local CLI dependencies and whether daemon-backed paths are reachable
+
+### Step 3: Start daemon-backed workflows
+
+In a second terminal:
+
+```bash
+PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" \
+uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
+```
+
+Then verify the RPC path:
+
+```bash
+bin/bos task list
+```
+
+Expected outcome:
+- the daemon binds to `http://127.0.0.1:7420`
+- `bin/bos task list` returns a valid task view, even if currently empty
+
+### What this proves
+
+- the repo is installed correctly
+- the local CLI works before any long-running service starts
+- the RPC daemon can be brought online with the current supported launch command
+
+---
+
+## Advanced Build-From-Scratch Examples
+
+The rest of this guide is for developers who want to understand the internal building blocks.
+
 ## What You'll Build
 
 | Task | Time | What You Learn |

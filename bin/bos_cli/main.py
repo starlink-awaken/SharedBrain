@@ -82,9 +82,40 @@ EXIT_ERROR = 1
 EXIT_USAGE = 2
 
 
+def _extract_error_message(payload: dict[str, object], default: str = "Unknown error") -> str:
+    error = payload.get("error")
+    if isinstance(error, dict):
+        message = error.get("message")
+        if isinstance(message, str) and message:
+            return message
+    message = payload.get("message")
+    if isinstance(message, str) and message:
+        return message
+    return default
+
+
+def _extract_error_hint(payload: dict[str, object]) -> str | None:
+    error = payload.get("error")
+    if isinstance(error, dict):
+        hint = error.get("hint")
+        if isinstance(hint, str) and hint:
+            return hint
+    return None
+
+
+def _print_error_payload(payload: dict[str, object], default: str = "Unknown error") -> None:
+    print_error(_extract_error_message(payload, default))
+    hint = _extract_error_hint(payload)
+    if hint:
+        print_info(hint)
+
+
 def handle_status(args):
     try:
         data = make_request("/health")
+        if data.get("status") == "error":
+            _print_error_payload(data, "Failed to fetch daemon health")
+            return
 
         console.rule("[bold cyan]B-OS System Status")
 
@@ -105,20 +136,17 @@ def handle_status(args):
         console.print(table)
 
     except DaemonConnectionError as e:
-        print_error(str(e))
-        print_info("Hint: Run `python3 bin/bos_daemon/main.py` in another terminal.")
+        _print_error_payload(e.to_payload(), "Daemon unreachable")
 
 
 def handle_health(args):  # noqa: C901
     """Offline health check — verifies CLI dependencies and config (no daemon required).
 
-    With ``--verbose``: also shows daemon vitals, EU balance, active worker
-    count, SLO latency summary, and alerting status.
+    With ``--verbose``: also shows fast-path daemon reachability details plus
+    the local SLO latency summary and alerting status.
     """
     import importlib
     import time
-    import urllib.request
-
     t0 = time.monotonic()
     issues = []
 
@@ -136,12 +164,18 @@ def handle_health(args):  # noqa: C901
     if not os.path.isdir(os.path.join(bos_root, "organs")):
         issues.append(f"organs/ directory not found under BOS_ROOT={bos_root}")
 
-    # Check daemon URL reachability (non-fatal)
-    daemon_url = os.environ.get("BOS_DAEMON_URL", "http://127.0.0.1:7420")
+    # Check daemon reachability using the same BOS RPC path that daemon-backed
+    # CLI commands depend on. The HTTP health endpoint can be slower than the
+    # RPC plane, so probing RPC gives users a more truthful answer.
+    daemon_probe: dict[str, object] | None = None
     try:
-        with urllib.request.urlopen(f"{daemon_url}/health", timeout=1.0):
-            daemon_ok = True
-    except Exception:
+        daemon_probe = make_request(
+            "/bos/rpc",
+            method="POST",
+            payload={"uri": "bos://execution/task/list", "params": {}},
+        )
+        daemon_ok = True
+    except DaemonConnectionError:
         daemon_ok = False
 
     console.rule("[bold cyan]B-OS CLI Health Check")
@@ -187,26 +221,18 @@ def handle_health(args):  # noqa: C901
 
     console.rule("[bold cyan]Verbose Health Details")
 
-    # Daemon vitals via /status endpoint
+    # Daemon vitals via BOS RPC. Keep verbose mode on the fast path so it does
+    # not hang behind slow daemon health endpoints.
     if daemon_ok:
-        try:
-            status_data: dict = make_request("/health")
-            uptime_s: float = float(
-                status_data.get("components", {}).get("daemon", {}).get("uptime_seconds", 0.0)
-            )
-            eu_resp = bos_call("bos://economy/ledger/balance")
-            eu_balance = float(
-                eu_resp.get("data", {}).get("balance", eu_resp.get("balance", 0.0)) or 0.0
-            )
-            swarm_resp = bos_call("bos://execution/swarm/radar")
-            workers_active = len(swarm_resp.get("data", []))
-            console.print(f"[info]Uptime:[/]          {uptime_s:.1f}s")
-            console.print(f"[info]EU balance:[/]      {eu_balance:.4f} EU")
-            console.print(f"[info]Active workers:[/]  {workers_active}")
-        except Exception as exc:  # noqa: BLE001
-            print_warning(f"Could not fetch daemon vitals: {exc}")
+        task_count = 0
+        if isinstance(daemon_probe, dict):
+            data = daemon_probe.get("data")
+            if isinstance(data, list):
+                task_count = len(data)
+        console.print("[info]RPC endpoint:[/]    reachable")
+        console.print(f"[info]Known tasks:[/]     {task_count}")
     else:
-        print_warning("Daemon offline — skipping vitals, EU balance, and worker count")
+        print_warning("Daemon offline — skipping RPC-backed details")
 
     # SLO dashboard summary (in-process singleton)
     try:
@@ -643,9 +669,12 @@ def handle_call(args):
             sys.exit(EXIT_USAGE)
     try:
         result = bos_call(args.uri, payload)
+        if result.get("status") == "error":
+            _print_error_payload(result, "Call failed")
+            sys.exit(EXIT_ERROR)
         console.print_json(data=result)
     except DaemonConnectionError as e:
-        print_error(str(e))
+        _print_error_payload(e.to_payload(), "Daemon unreachable")
         sys.exit(EXIT_ERROR)
     except Exception as e:
         print_error(str(e))
@@ -680,7 +709,7 @@ def handle_swarm_radar(args):
                 )
             console.print(table)
         else:
-            print_error(result.get("message", "Unknown error"))
+            _print_error_payload(result, "Failed to fetch swarm radar")
     except Exception as e:
         print_error(str(e))
 
@@ -821,7 +850,7 @@ def handle_task_submit(args):
             f"Intent accepted! Task ID: {result.get('data', {}).get('task_id', 'unknown')}"
         )
     else:
-        print_error(result.get("message", "Unknown error occurred"))
+        _print_error_payload(result, "Task submission failed")
 
 
 def handle_task_list(args):
@@ -848,7 +877,7 @@ def handle_task_list(args):
                 )
             console.print(table)
         else:
-            print_error(result.get("message", "Failed to list tasks"))
+            _print_error_payload(result, "Failed to list tasks")
     except Exception as e:
         print_error(str(e))
 
@@ -873,7 +902,7 @@ def handle_task_status(args):
             if data.get("error"):
                 console.print(f"[red]**Error**:[/] {data.get('error')}")
         else:
-            print_error(result.get("message", "Failed to get task status"))
+            _print_error_payload(result, "Failed to get task status")
     except Exception as e:
         print_error(str(e))
 
@@ -917,7 +946,7 @@ def handle_memory_query(args):
 
             console.print(tree)
         else:
-            print_error(result.get("message", "Failed to query FactGraph"))
+            _print_error_payload(result, "Failed to query FactGraph")
     except Exception as e:
         print_error(str(e))
 

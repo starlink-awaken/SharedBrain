@@ -5,20 +5,21 @@ Authority: docs/AGENTS.md
 ---
 # CLI Command Reference
 
-> **Binary**: `./bos` (root) or `python3 -m bin.bos_cli.main`  
-> **Daemon required**: Yes — start with `python3 -m bin.bos_daemon.main`  
+> **Binary**: `bin/bos` or `python3 -m bin.bos_cli.main`
+> **Offline commands available**: Yes — `status`, `health`, `init` work without the daemon
+> **Daemon-backed workflows**: start with `PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420`
 > **Daemon URL**: `http://127.0.0.1:7420` (override with `BOS_DAEMON_URL`)
 
-All commands communicate with the running B-OS Daemon via HTTP. If the daemon is not
-running, most commands will fail with a clear connection error.
+Only daemon-backed commands communicate with the running B-OS Daemon via HTTP. If the daemon is
+not running, those commands fail with a structured connection error and a startup hint.
 
 ---
 
 ## Global Usage
 
 ```
-./bos <command> [subcommand] [options]
-./bos --help
+bin/bos <command> [subcommand] [options]
+bin/bos --help
 ```
 
 ---
@@ -27,7 +28,8 @@ running, most commands will fail with a clear connection error.
 
 | Command | Description |
 |---|---|
-| `status` | Display holistic system health |
+| `status` | Display holistic system health (offline) |
+| `health` | Verify local CLI readiness and optional daemon reachability (offline-first) |
 | `dashboard` | Launch interactive live TUI dashboard |
 | `possess` | Load an agent soul and attach a role |
 | `call` | Make a direct BOS-URI call to any subsystem |
@@ -42,19 +44,19 @@ running, most commands will fail with a clear connection error.
 
 ## bos status
 
-**Description**: Fetches the holistic health report from the B-OS Daemon, showing the
-microkernel state, uptime, and status of all domain subsystems.
+**Description**: Shows the global B-OS health dashboard. This command is offline-capable and
+does not require the RPC daemon.
 
 **Usage**:
 ```
-./bos status
+bin/bos status
 ```
 
 **Options**: None.
 
 **Example**:
 ```bash
-./bos status
+bin/bos status
 ```
 
 **Output**:
@@ -74,9 +76,21 @@ microkernel state, uptime, and status of all domain subsystems.
 └──────────────────┴────────┴──────────────────────────┘
 ```
 
-**Errors**:
-- `Could not connect to B-OS Daemon at http://127.0.0.1:7420` — daemon is not running.
-  Fix: run `python3 -m bin.bos_daemon.main` in another terminal.
+## bos health
+
+**Description**: Verifies local CLI dependencies and configuration without requiring the daemon.
+With `--verbose`, also reports whether daemon-backed workflows are currently reachable.
+
+**Usage**:
+```
+bin/bos health [--verbose]
+```
+
+**Examples**:
+```bash
+bin/bos health
+bin/bos health --verbose
+```
 
 ---
 
@@ -87,14 +101,14 @@ every second, showing system status on the left and the swarm worker radar on th
 
 **Usage**:
 ```
-./bos dashboard
+bin/bos dashboard
 ```
 
 **Options**: None. Press `Ctrl+C` to exit.
 
 **Example**:
 ```bash
-./bos dashboard
+bin/bos dashboard
 ```
 
 **Output** (full-screen, refreshes at 1 Hz):
@@ -118,7 +132,7 @@ the current directory for subsequent calls.
 
 **Usage**:
 ```
-./bos possess <soul_path>
+bin/bos possess <soul_path>
 ```
 
 **Arguments**:
@@ -130,10 +144,10 @@ the current directory for subsequent calls.
 **Example**:
 ```bash
 # Possess the built-in Architect worker role
-./bos possess nucleus/Z-Spore/archetypes/workers/cli_agents.yaml
+bin/bos possess nucleus/Z-Spore/archetypes/workers/cli_agents.yaml
 
 # Possess a custom soul definition
-./bos possess ~/.config/bos/my_soul.yaml
+bin/bos possess ~/.config/bos/my_soul.yaml
 ```
 
 **Output on success**:
@@ -163,7 +177,7 @@ going through a higher-level subcommand.
 
 **Usage**:
 ```
-./bos call <uri> [--payload <json_string>]
+bin/bos call <uri> [--payload <json_string>]
 ```
 
 **Arguments**:
@@ -191,18 +205,18 @@ going through a higher-level subcommand.
 **Examples**:
 ```bash
 # Check economy ledger balance (no payload needed)
-./bos call bos://economy/ledger/balance
+bin/bos call bos://economy/ledger/balance
 
 # Query the FactGraph with a JSON payload
-./bos call bos://memory/fact_graph/query \
+bin/bos call bos://memory/fact_graph/query \
   --payload '{"entity": "D-Execution", "depth": 2}'
 
 # Submit an intent directly via URI
-./bos call bos://execution/intent/digest \
+bin/bos call bos://execution/intent/digest \
   --payload '{"goal": "Write unit tests for the URI router"}'
 
 # Start a specific agent
-./bos call bos://agent/@Sisyphus/start
+bin/bos call bos://agent/@Sisyphus/start
 ```
 
 **Output**: Raw JSON response from the subsystem, pretty-printed:
@@ -233,7 +247,7 @@ prompts for confirmation before sending.
 
 **Usage**:
 ```
-./bos task submit [--intent <text>] [--file <path>]
+bin/bos task submit [--intent <text>] [--file <path>]
 ```
 
 **Options**:
@@ -248,13 +262,13 @@ prompts for confirmation before sending.
 **Examples**:
 ```bash
 # Inline text intent
-./bos task submit --intent "Refactor the URI router for better error handling"
+bin/bos task submit --intent "Refactor the URI router for better error handling"
 
 # From a YAML intent file
-./bos task submit --file examples/intent_refactor.yaml
+bin/bos task submit --file examples/intent_refactor.yaml
 
 # Short form
-./bos task submit -i "Add docstrings to all public functions in organs/"
+bin/bos task submit -i "Add docstrings to all public functions in organs/"
 ```
 
 **Intent YAML file format**:
@@ -287,14 +301,14 @@ D-Execution domain.
 
 **Usage**:
 ```
-./bos task list
+bin/bos task list
 ```
 
 **Options**: None.
 
 **Example**:
 ```bash
-./bos task list
+bin/bos task list
 ```
 
 **Output**:
@@ -317,7 +331,7 @@ current phase, progress bar, and any error messages.
 
 **Usage**:
 ```
-./bos task status <task_id>
+bin/bos task status <task_id>
 ```
 
 **Arguments**:
@@ -328,7 +342,7 @@ current phase, progress bar, and any error messages.
 
 **Example**:
 ```bash
-./bos task status task_b8e3a1f2
+bin/bos task status task_b8e3a1f2
 ```
 
 **Output**:
@@ -365,7 +379,7 @@ nodes and edges up to the specified depth. Results are displayed as a tree.
 
 **Usage**:
 ```
-./bos memory query <entity> [--depth <n>]
+bin/bos memory query <entity> [--depth <n>]
 ```
 
 **Arguments**:
@@ -378,13 +392,13 @@ nodes and edges up to the specified depth. Results are displayed as a tree.
 **Examples**:
 ```bash
 # Find everything directly connected to "SharedBrain"
-./bos memory query "SharedBrain"
+bin/bos memory query "SharedBrain"
 
 # Deeper traversal — find connections 2 hops away from D-Execution
-./bos memory query "D-Execution" --depth 2
+bin/bos memory query "D-Execution" --depth 2
 
 # Query a specific worker
-./bos memory query "@Sisyphus"
+bin/bos memory query "@Sisyphus"
 ```
 
 **Output**:
@@ -413,14 +427,14 @@ their state, EU budget, consumption, and capabilities.
 
 **Usage**:
 ```
-./bos swarm radar
+bin/bos swarm radar
 ```
 
 **Options**: None.
 
 **Example**:
 ```bash
-./bos swarm radar
+bin/bos swarm radar
 ```
 
 **Output**:
@@ -446,7 +460,7 @@ protocol. Shows connection info, soul verification status, and declared capabili
 
 **Usage**:
 ```
-./bos swarm nodes
+bin/bos swarm nodes
 ```
 
 **Options**: None. Requires `BOS_GATEWAY_URL` if the gateway runs on a non-default port
@@ -454,7 +468,7 @@ protocol. Shows connection info, soul verification status, and declared capabili
 
 **Example**:
 ```bash
-./bos swarm nodes
+bin/bos swarm nodes
 ```
 
 **Output**:

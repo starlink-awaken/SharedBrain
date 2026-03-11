@@ -39,7 +39,7 @@ import sqlite3
 import sys
 import time
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -120,6 +120,41 @@ _VERSION: str = _load_version()
 _DISCOVERY_DB: Path = Path(
     os.environ.get("BOS_DISCOVERY_DB", str(_REPO_ROOT / "data" / "discovery.db"))
 )
+
+
+def _error_response(
+    code: str,
+    message: str,
+    *,
+    component: str,
+    hint: str = "",
+    retryable: bool = False,
+    detail: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    return {
+        "status": "error",
+        "message": message,
+        "error": {
+            "code": code,
+            "component": component,
+            "message": message,
+            "hint": hint,
+            "retryable": retryable,
+            "detail": detail or {},
+        },
+    }
+
+
+def _normalize_error_result(result: dict[str, Any], *, component: str) -> dict[str, Any]:
+    if result.get("status") != "error" or "error" in result:
+        return result
+    message = str(result.get("message", "Unknown error"))
+    return _error_response(
+        "rpc_dispatch_error",
+        message,
+        component=component,
+        detail={"raw_result": result},
+    )
 
 # ---------------------------------------------------------------------------
 # Lifespan
@@ -223,12 +258,24 @@ async def _dispatch_rpc(req: RpcRequest) -> dict[str, Any]:
     print(f"📥 [Daemon] Received RPC: {req.uri}")
     try:
         if not _router_available or _Router is None:
-            return {"status": "error", "message": "Router subsystem unavailable"}
+            return _error_response(
+                "router_unavailable",
+                "Router subsystem unavailable",
+                component="bos_daemon.rpc",
+                hint="Start the daemon with the full runtime environment so the router can load.",
+            )
         params = req.params or req.payload or {}
         result: Any = await _Router.call(req.uri, params)
+        if isinstance(result, dict):
+            return _normalize_error_result(result, component="bos_daemon.rpc")
         return result  # type: ignore[return-value]
     except Exception as exc:  # noqa: BLE001
-        return {"status": "error", "message": str(exc)}
+        return _error_response(
+            "rpc_dispatch_error",
+            str(exc),
+            component="bos_daemon.rpc",
+            detail={"uri": req.uri},
+        )
 
 
 @app.post("/bos/rpc")
@@ -249,22 +296,39 @@ async def create_session(req: SessionCreateRequest) -> dict[str, Any]:
     print(f"🎭 [Daemon] Creating session for role: {role_id}")
     try:
         if _session_manager is None:
-            return {"status": "error", "message": "SessionManager unavailable"}
+            return _error_response(
+                "session_manager_unavailable",
+                "SessionManager unavailable",
+                component="bos_daemon.session",
+            )
         session_id: str = _session_manager.create_session(req.soul_data)
         return {"status": "success", "session_id": session_id}
     except Exception as exc:  # noqa: BLE001
-        return {"status": "error", "message": str(exc)}
+        return _error_response(
+            "session_create_error",
+            str(exc),
+            component="bos_daemon.session",
+        )
 
 
 @app.get("/bos/session/{session_id}")
 async def get_session(session_id: str) -> dict[str, Any]:
     """Return information about an existing agent session."""
     if _session_manager is None:
-        return {"status": "error", "message": "SessionManager unavailable"}
+        return _error_response(
+            "session_manager_unavailable",
+            "SessionManager unavailable",
+            component="bos_daemon.session",
+        )
     role = _session_manager.get_current_role(session_id)
     if role:
         return {"status": "success", "soul": role.soul.__dict__}
-    return {"status": "error", "message": "Session not found"}
+    return _error_response(
+        "session_not_found",
+        "Session not found",
+        component="bos_daemon.session",
+        detail={"session_id": session_id},
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -349,7 +413,7 @@ async def health_endpoint() -> dict[str, Any]:
     return {
         "status": _overall_status(components),
         "version": _VERSION,
-        "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "timestamp": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "components": components,
         "metadata": {
             "python_version": sys.version.split()[0],

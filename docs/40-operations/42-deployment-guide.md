@@ -47,7 +47,8 @@ source .env
 ### 3. Start the daemon
 
 ```bash
-python3 -m bin.bos_daemon.main
+PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" \
+uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
 # Listens on http://127.0.0.1:7420
 ```
 
@@ -56,7 +57,7 @@ Leave this running. Open a second terminal for CLI commands.
 ### 4. Verify the system
 
 ```bash
-./bos status
+bin/bos status
 ```
 
 All components should show `ACTIVE`. If any show a non-active state, check daemon logs.
@@ -137,16 +138,18 @@ via D-Gateway's P2P protocol.
 export BOS_ROOT=/opt/sharedbrain
 export BOS_AGENT_ID=node-primary
 export BOS_CLUSTER_KEY=your-production-secret
-python3 -m bin.bos_daemon.main
+PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" \
+uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
 
 # Node 2 (secondary)
 export BOS_ROOT=/opt/sharedbrain
 export BOS_AGENT_ID=node-secondary
 export BOS_CLUSTER_KEY=your-production-secret   # same key
-python3 -m bin.bos_daemon.main
+PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" \
+uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
 
 # Verify from any node
-./bos swarm nodes
+bin/bos swarm nodes
 ```
 
 After a few seconds, D-Gateway's heartbeat loop will register both nodes and they will
@@ -157,8 +160,8 @@ appear in `bos swarm nodes` output.
 Once nodes are discovered, you can route to them explicitly:
 
 ```bash
-./bos call bos://node-secondary/execution/status
-./bos call bos://node-primary/memory/fact_graph/query \
+bin/bos call bos://node-secondary/execution/status
+bin/bos call bos://node-primary/memory/fact_graph/query \
   --payload '{"entity": "SharedBrain"}'
 ```
 
@@ -170,10 +173,10 @@ Once nodes are discovered, you can route to them explicitly:
 
 ```bash
 # Quick status (exit code 0 = healthy, 1 = degraded/offline)
-./bos status
+bin/bos status
 
 # Live dashboard — shows all subsystems + worker radar
-./bos dashboard
+bin/bos dashboard
 ```
 
 ### HTTP health endpoints
@@ -223,7 +226,8 @@ WorkingDirectory=/opt/sharedbrain
 Environment=BOS_ROOT=/opt/sharedbrain
 Environment=BOS_AGENT_ID=prod-node-01
 EnvironmentFile=/etc/sharedbrain/env
-ExecStart=/usr/bin/python3 -m bin.bos_daemon.main
+Environment=PYTHONPATH=/opt/sharedbrain/nucleus/Z-Microkernel/infrastructure:/opt/sharedbrain
+ExecStart=/opt/sharedbrain/.venv/bin/uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
 Restart=on-failure
 RestartSec=5
 
@@ -254,7 +258,8 @@ DaemonConnectionError: Could not connect to B-OS Daemon at http://127.0.0.1:7420
 **Fix**:
 ```bash
 # Start the daemon in another terminal
-python3 -m bin.bos_daemon.main
+PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" \
+uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
 
 # Or check if something else is on port 7420
 lsof -i :7420
@@ -317,7 +322,8 @@ lsof -i :7420
 # Kill it by PID
 kill <PID>
 # Then restart the daemon
-python3 -m bin.bos_daemon.main
+PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" \
+uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
 ```
 
 ---
@@ -331,15 +337,16 @@ A task submitted via `bos task submit` remains in `PENDING` indefinitely.
 **Fix**:
 ```bash
 # Check worker states
-./bos swarm radar
+bin/bos swarm radar
 
 # If all workers show 0 EU budget remaining, they need to be recharged
-./bos call bos://economy/ledger/balance
+bin/bos call bos://economy/ledger/balance
 
 # Check D-Execution logs in daemon terminal for orchestration errors
 # Increase verbosity:
 export BOS_LOG_LEVEL=DEBUG
-python3 -m bin.bos_daemon.main
+PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" \
+uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
 ```
 
 ---
@@ -348,23 +355,24 @@ python3 -m bin.bos_daemon.main
 
 ```bash
 # Full system status
-./bos status
+bin/bos status
 
 # Check all known BOS-URI routes
-./bos call bos://microkernel/routes/list
+bin/bos call bos://microkernel/routes/list
 
 # Check economy health
-./bos call bos://economy/ledger/balance
+bin/bos call bos://economy/ledger/balance
 
 # Verify D-Memory index
-./bos call bos://memory/nks/status
+bin/bos call bos://memory/nks/status
 
 # View P2P network topology
-./bos swarm nodes
+bin/bos swarm nodes
 
 # Enable debug logging on next daemon start
 export BOS_DEBUG=1 BOS_LOG_LEVEL=DEBUG
-python3 -m bin.bos_daemon.main 2>&1 | tee /tmp/bos-debug.log
+PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" \
+uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420 2>&1 | tee /tmp/bos-debug.log
 ```
 
 ---

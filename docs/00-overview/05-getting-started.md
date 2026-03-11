@@ -85,65 +85,68 @@ python3 -c "import fastapi, psutil, yaml; print('✅ Core deps OK')"
 
 ## Your First Commands (5 minutes)
 
-B-OS has two processes you interact with:
+B-OS has two paths you interact with:
 
-1. **The Daemon** (`bos_daemon`) — runs in the background, hosts the microkernel
-2. **The CLI** (`./bos`) — a lightweight client that talks to the daemon
+1. **Offline CLI** (`bin/bos`) — gives you init, status, and health checks without a daemon
+2. **The Daemon** (`bos_daemon`) — optional for RPC-backed workflows such as `task`, `call`, and `swarm`
 
-### Step 1 — Start the daemon
+### Step 1 — Prove the CLI works locally
+
+```bash
+bin/bos init
+bin/bos status
+bin/bos health --verbose
+```
+
+Expected outcome:
+- the onboarding wizard completes
+- `bin/bos status` renders the offline dashboard
+- `bin/bos health --verbose` reports local readiness and whether the daemon is reachable
+
+### Step 2 — Start the daemon
 
 Open a **dedicated terminal** and keep it running:
 
 ```bash
-python3 -m bin.bos_daemon.main
+PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" \
+uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
 ```
 
 You'll see the daemon register itself and start listening on `http://127.0.0.1:7420`.
 
-### Step 2 — Check system health (new terminal)
+### Step 3 — Check daemon-backed workflows (new terminal)
 
 ```bash
-./bos status
+bin/bos task list
 ```
 
 Expected output (abbreviated):
 
 ```
-──────── B-OS System Status ────────
-🧠 Kernel Status: ACTIVE
-⏱️  Uptime: 4.2s
-
-┌─────────────────┬────────┬─────────────────┐
-│ Component       │ Status │ Details         │
-├─────────────────┼────────┼─────────────────┤
-│ D-Execution     │ ACTIVE │ 0 workers       │
-│ D-Economy       │ ACTIVE │ ledger ready    │
-│ D-Memory        │ ACTIVE │ NKS online      │
-│ D-Immunity      │ ACTIVE │ guard armed     │
-└─────────────────┴────────┴─────────────────┘
+No tasks recorded yet.
 ```
 
-### Step 3 — Submit your first intent
+### Step 4 — Submit your first intent
 
 ```bash
 # Quick inline intent
-./bos task submit --intent "Summarise the last 3 git commits in this repo"
+bin/bos task submit --intent "Summarise the last 3 git commits in this repo"
 
 # Or from a YAML file (for complex intents)
-./bos task submit --file examples/intent_sample.yaml
+bin/bos task submit --file examples/intent_sample.yaml
 ```
 
-### Step 4 — Watch the live dashboard
+### Step 5 — Watch the live dashboard
 
 ```bash
-./bos dashboard
+bin/bos dashboard
 # Press Ctrl+C to exit
 ```
 
-### Step 5 — Query the memory graph
+### Step 6 — Query the memory graph
 
 ```bash
-./bos memory query "SharedBrain" --depth 2
+bin/bos memory query "SharedBrain" --depth 2
 ```
 
 ---
@@ -211,62 +214,62 @@ Z-Spore/archetypes   Z-Core/L0-Genome
 
 ```bash
 # Overall system status
-./bos status
+bin/bos status
 
 # Live TUI dashboard (auto-refreshes)
-./bos dashboard
+bin/bos dashboard
 
 # Check active workers in the local swarm
-./bos swarm radar
+bin/bos swarm radar
 
 # List discovered remote P2P nodes
-./bos swarm nodes
+bin/bos swarm nodes
 ```
 
 ### Task management
 
 ```bash
 # Submit a text intent
-./bos task submit --intent "Your goal here"
+bin/bos task submit --intent "Your goal here"
 
 # Submit a YAML intent file
-./bos task submit --file path/to/intent.yaml
+bin/bos task submit --file path/to/intent.yaml
 
 # List all running/recent tasks
-./bos task list
+bin/bos task list
 
 # Get status of a specific task
-./bos task status <task-id>
+bin/bos task status <task-id>
 ```
 
 ### BOS-URI direct calls
 
 ```bash
 # Query the economy ledger balance
-./bos call bos://economy/ledger/balance
+bin/bos call bos://economy/ledger/balance
 
 # Get execution system status
-./bos call bos://execution/status
+bin/bos call bos://execution/status
 
 # Pass JSON payload
-./bos call bos://memory/fact_graph/query --payload '{"entity": "SharedBrain"}'
+bin/bos call bos://memory/fact_graph/query --payload '{"entity": "SharedBrain"}'
 ```
 
 ### Memory & knowledge
 
 ```bash
 # Query the FactGraph for an entity
-./bos memory query "D-Execution"
+bin/bos memory query "D-Execution"
 
 # Deeper traversal (depth 2)
-./bos memory query "@Prime" --depth 2
+bin/bos memory query "@Prime" --depth 2
 ```
 
 ### Soul / Role management
 
 ```bash
 # Load an agent role from a soul file
-./bos possess nucleus/Z-Spore/archetypes/workers/cli_agents.yaml
+bin/bos possess nucleus/Z-Spore/archetypes/workers/cli_agents.yaml
 ```
 
 ---
@@ -290,7 +293,8 @@ Quick setup example:
 export BOS_ROOT="$(pwd)"
 export BOS_AGENT_ID="my-laptop-node"
 export BOS_LOG_LEVEL="DEBUG"
-python3 -m bin.bos_daemon.main
+PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" \
+uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
 ```
 
 ---
@@ -314,10 +318,10 @@ Once you're comfortable with the basics, explore these guides:
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| `Could not connect to B-OS Daemon` | Daemon not running | Run `python3 -m bin.bos_daemon.main` |
+| `Could not connect to B-OS Daemon` | Daemon not running | Run `PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420` |
 | `ModuleNotFoundError` | Missing deps | `pip install -r requirements/core.txt` |
 | `BOS_CLUSTER_KEY must be set` | Missing env var | Set `BOS_CLUSTER_KEY` before starting |
 | Daemon starts then crashes | Port 7420 in use | `lsof -i :7420` then kill the conflicting process |
-| `Permission denied` on `./bos` | Not executable | `chmod +x bos_cli` |
+| `Permission denied` on `bin/bos` | Not executable | `chmod +x bin/bos` |
 
 See [DEPLOYMENT.md](./DEPLOYMENT.md) for a full troubleshooting section.

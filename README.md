@@ -38,7 +38,7 @@ Tags:
 
 ## 🎯 核心定位
 
-SharedBrain B-OS 是一个**自持续数字生命操作系统**，而非传统应用程序。系统以长驻守护进程 (`bos_daemon`) 为心脏，通过轻量级 CLI (`./bos`) 与外界交互。所有子系统通过统一的 `bos://` URI 路由层通信，Agent 作为一等公民拥有独立的能量预算和生命周期。
+SharedBrain B-OS 是一个**自持续数字生命操作系统**，而非传统应用程序。系统以长驻守护进程 (`bos_daemon`) 为心脏，通过轻量级 CLI (`bin/bos`) 与外界交互。所有子系统通过统一的 `bos://` URI 路由层通信，Agent 作为一等公民拥有独立的能量预算和生命周期。
 
 ### 核心特性
 
@@ -59,24 +59,48 @@ SharedBrain B-OS 是一个**自持续数字生命操作系统**，而非传统�
 - Git
 - （可选）Redis, ElevenLabs API Key
 
-### 安装与启动
+### 60 秒内的首次成功
+
+如果你只是想确认 B-OS 现在能做什么，先不要从架构开始。先跑通下面这条最短路径：
 
 ```bash
 # 1. 安装核心依赖
 pip install -r requirements/core.txt
 
-# 2. 启动守护进程（保持此终端运行）
-python3 -m bin.bos_daemon.main
+# 2. 运行首次初始化向导（无需 daemon）
+bin/bos init
 
-# 3. 新终端：检查系统状态
-./bos status
+# 3. 查看离线系统状态（无需 daemon）
+bin/bos status
 
-# 4. 提交第一个任务
-./bos task submit --intent "总结最近3次 git 提交"
-
-# 5. 查看实时仪表板
-./bos dashboard
+# 4. 查看本地健康与依赖情况（无需 daemon）
+bin/bos health --verbose
 ```
+
+这条路径会给你三个立即可见的结果：
+
+- 仓库上下文是否被正确识别
+- 本地 CLI 是否可用
+- 当前系统整体是否具备进入 daemon 模式的基础条件
+
+### 启动 daemon 后的 CLI 工作流
+
+```bash
+# 1. 在单独终端启动 RPC daemon
+PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" \
+uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
+
+# 2. 新终端：确认 daemon-backed CLI 已连通
+bin/bos task list
+
+# 3. 查看实时状态面板
+bin/bos status
+```
+
+说明：
+
+- `bin/bos status` 和 `bin/bos health --verbose` 属于离线路径，不依赖 daemon
+- `bin/bos task *`、`bin/bos call`、`bin/bos swarm *` 属于 daemon-backed 路径，需要 7420 RPC daemon 可达
 
 ### AI Agent 快速定位
 

@@ -144,7 +144,11 @@ def handle_ask(args: object) -> None:
             data = make_request(target, method="POST", payload=payload)
     except DaemonConnectionError as exc:
         print_error(str(exc))
-        print_info("Hint: Start the daemon with `python3 bin/bos_daemon/main.py`")
+        print_info(
+            'Hint: Start the daemon with '
+            '`PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" '
+            'uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420`'
+        )
         sys.exit(1)
     except Exception as exc:
         print_error(f"Request failed: {exc}")
