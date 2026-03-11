@@ -138,31 +138,34 @@ class TestMetabolicLock:
 
 
 class TestImmunityGuard:
-    """ImmunityGuard audit log with :memory: DB isolation."""
+    """ImmunityGuard audit log with tmp_path DB isolation."""
 
-    def test_immunity_guard_instantiates_with_memory_db(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        """ImmunityGuard must instantiate when pointed at :memory: DB."""
-        monkeypatch.setenv("BOS_AUDIT_DB", ":memory:")
+    def test_immunity_guard_instantiates_with_memory_db(self, monkeypatch: pytest.MonkeyPatch, tmp_path: pytest.TempPathFactory) -> None:
+        """ImmunityGuard must instantiate and initialize with a temp DB."""
         from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
 
-        guard = ImmunityGuard(db_path=":memory:")
+        db = str(tmp_path / "test_guard.db")
+        guard = ImmunityGuard(db_path=db)
+        guard.initialize()
         assert guard is not None
 
-    def test_immunity_guard_audit_log_starts_empty(self, monkeypatch: pytest.MonkeyPatch) -> None:
+    def test_immunity_guard_audit_log_starts_empty(self, tmp_path: pytest.TempPathFactory) -> None:
         """Fresh ImmunityGuard audit log must return an empty list."""
-        monkeypatch.setenv("BOS_AUDIT_DB", ":memory:")
         from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
 
-        guard = ImmunityGuard(db_path=":memory:")
+        db = str(tmp_path / "audit_empty.db")
+        guard = ImmunityGuard(db_path=db)
+        guard.initialize()
         log = guard.get_audit_log(limit=10)
         assert isinstance(log, list)
 
-    def test_immunity_guard_log_threat_appends_entry(self, monkeypatch: pytest.MonkeyPatch) -> None:
+    def test_immunity_guard_log_threat_appends_entry(self, tmp_path: pytest.TempPathFactory) -> None:
         """log_threat() must add an entry retrievable via get_audit_log()."""
-        monkeypatch.setenv("BOS_AUDIT_DB", ":memory:")
         from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
 
-        guard = ImmunityGuard(db_path=":memory:")
+        db = str(tmp_path / "audit_threat.db")
+        guard = ImmunityGuard(db_path=db)
+        guard.initialize()
         guard.log_threat(
             agent_id="test-agent",
             event="suspicious_write",

@@ -24,18 +24,10 @@ Version: 1.0.0
 
 import json
 import os
-import sys
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
-
-# ---------------------------------------------------------------------------
-# sys.path bootstrap
-# ---------------------------------------------------------------------------
-sys.path.insert(0, ".")
-sys.path.insert(0, "organs/D-Execution/organs")
-sys.path.insert(0, "organs/D-Execution/organs/engine")
 
 # ---------------------------------------------------------------------------
 # Imports under test
@@ -45,14 +37,7 @@ from nucleus.interfaces.worker_context import (
     WorkerIdentity,
     read_worker_context,
 )
-
-try:
-    from organs.D_Execution.organs.engine.hatcher import (
-        Hatcher,
-        HatchError,
-    )
-except ImportError:
-    from hatcher import Hatcher, HatchError  # type: ignore[no-redef]
+from organs.D_Execution.organs.engine.hatcher import Hatcher, HatchError
 
 # ---------------------------------------------------------------------------
 # Helpers

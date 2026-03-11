@@ -55,8 +55,8 @@ def scan_file(path: Path) -> list[tuple[int, str]]:
     try:
         source = path.read_text(encoding="utf-8", errors="replace")
         tree = ast.parse(source, filename=str(path))
-    except SyntaxError:
-        # Skip files that can't be parsed
+    except (SyntaxError, OSError, FileNotFoundError):
+        # Skip files that can't be parsed or are broken symlinks
         return violations
 
     for node in ast.walk(tree):
