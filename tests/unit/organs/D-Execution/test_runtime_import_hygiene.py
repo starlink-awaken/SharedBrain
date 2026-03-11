@@ -25,6 +25,7 @@ from organs.D_Execution.organs.npm_api_client import NPMAPIClient
 from organs.D_Execution.organs.perception_manager import PerceptionManager
 from organs.D_Execution.organs.pypi_api_client import PyPIAPIClient
 from organs.D_Execution.organs.role_matcher import CapabilityMatcher
+from organs.D_Execution.organs.synapse_ollama import OllamaSynapse
 from organs.D_Execution.organs.tool_dispatcher import ToolDispatcher
 from organs.D_Execution.organs.transfer_orchestrator import TransferOrchestrator
 
@@ -50,6 +51,7 @@ def test_execution_runtime_entrypoints_do_not_use_legacy_path_hacks() -> None:
         repo_root / "organs/D-Execution/organs/agent_orchestrator.py",
         repo_root / "organs/D-Execution/organs/agent_orchestrator_impl.py",
         repo_root / "organs/D-Execution/organs/execution_scheduler.py",
+        repo_root / "organs/D-Execution/organs/synapse_ollama.py",
     ]
     forbidden = (
         "sys.path.insert",
@@ -111,6 +113,7 @@ def test_execution_runtime_entrypoints_initialize_with_canonical_imports(tmp_pat
     mapping_metadata = tmp_path / "mapping" / "mapping_engine.py"
     mapping_metadata.parent.mkdir()
     mapping_engine = MappingEngine(metadata_path=str(mapping_metadata))
+    ollama_synapse = OllamaSynapse()
     arbitrator = ConflictArbitrator(role_manager=None)
     coordinator = ExecutionCoordinator(DummyOrchestrator(), DummyDispatcher())
     arterial_orchestrator = ArterialOrchestrator()
@@ -130,6 +133,7 @@ def test_execution_runtime_entrypoints_initialize_with_canonical_imports(tmp_pat
     assert digestor.db_path == str(digestor_db)
     assert scheduler.db_path == str(scheduler_db)
     assert mapping_engine.total_mappings == 0
+    assert ollama_synapse.api_embeddings.endswith("/api/embeddings")
     assert arbitrator.resolve("bos://nucleus/core", ["agent-1"]) == (None, "DELEGATE_TO_PRIME")
     assert coordinator.validate_internal_state() is True
     assert arterial_orchestrator.validate_internal_state() is True

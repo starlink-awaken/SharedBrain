@@ -28,20 +28,10 @@ Coverage:
 - Integration with intent_data dict (CLI layer simulation)
 """
 
-import os
-import sys
 
 import pytest
 
-# ---------------------------------------------------------------------------
-# Path bootstrap so the organ module is importable in test runner context
-# ---------------------------------------------------------------------------
-_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../../"))
-_ORGAN_PATH = os.path.join(_ROOT, "organs/D-Execution/organs")
-if _ORGAN_PATH not in sys.path:
-    sys.path.insert(0, _ORGAN_PATH)
-
-from intent_classifier import (
+from organs.D_Execution.organs.intent_classifier import (
     ClassificationResult,
     ComplexityLevel,
     IntentClassifier,

@@ -21,17 +21,9 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # 功能 ⊢ {State_Machine, Hatch, Spawn, Reap, Callbacks}
 # =============================================================================
 
-import sys
 from unittest.mock import MagicMock, patch
 
 import pytest
-
-# ---------------------------------------------------------------------------
-# sys.path bootstrap — mirror the pattern used in test_async_bridges.py
-# ---------------------------------------------------------------------------
-sys.path.insert(0, ".")
-sys.path.insert(0, "organs/D-Execution/organs")
-sys.path.insert(0, "organs/D-Execution/organs/engine")
 
 # ---------------------------------------------------------------------------
 # Imports under test
@@ -42,20 +34,11 @@ from nucleus.interfaces.swarm import (
     WorkerHandle,
     WorkerState,
 )
-
-# Attempt canonical import; fall back to local path
-try:
-    from organs.D_Execution.organs.swarm_lifecycle_manager import (
-        InvalidTransitionError,
-        SwarmLifecycleManager,
-        WorkerNotFoundError,
-    )
-except ImportError:
-    from swarm_lifecycle_manager import (  # type: ignore[no-redef]
-        InvalidTransitionError,
-        SwarmLifecycleManager,
-        WorkerNotFoundError,
-    )
+from organs.D_Execution.organs.swarm_lifecycle_manager import (
+    InvalidTransitionError,
+    SwarmLifecycleManager,
+    WorkerNotFoundError,
+)
 
 # ---------------------------------------------------------------------------
 # Helpers / factories
@@ -142,13 +125,7 @@ def _make_manager_with_mocks(
         hatcher.hatch.return_value = mock_handle
 
     # Patch optional integrations so __init__ doesn't fail
-    with (
-        patch(
-            "organs.D_Execution.organs.swarm_lifecycle_manager._HAS_WATCHDOG", False
-        ) if "organs.D_Execution.organs.swarm_lifecycle_manager" in sys.modules else patch(
-            "swarm_lifecycle_manager._HAS_WATCHDOG", False
-        ),
-    ):
+    with patch("organs.D_Execution.organs.swarm_lifecycle_manager._HAS_WATCHDOG", False):
         pass
 
     manager = SwarmLifecycleManager(

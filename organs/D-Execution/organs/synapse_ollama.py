@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-from nucleus.Z_Microkernel.organs import BaseMembrane
+from nucleus.Z_Spore.init.base_membrane import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -131,11 +131,7 @@ class OllamaSynapse(BaseMembrane):
             return
 
         try:
-            # 动态加载 Gateway
-            import sys
-
-            sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
-            from cognitive_gateway import Gateway
+            from organs.D_Execution.organs.engine.cognitive_gateway import Gateway
 
             for m in models:
                 name = m.get("name", "unknown")

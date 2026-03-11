@@ -16,16 +16,9 @@ Layer: L3
 # 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
 # =============================================================================
 
-import os
-import sys
 import unittest
-from pathlib import Path
 
-# --- 🚀 B-OS 环境神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
-
-from intent_particle import IntentParticle, MetabolicStage
+from organs.D_Execution.organs.intent_particle import IntentParticle, MetabolicStage
 
 
 class TestIntentResilience(unittest.TestCase):

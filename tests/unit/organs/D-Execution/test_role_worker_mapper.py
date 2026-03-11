@@ -16,40 +16,13 @@ Layer: L3
 # 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
 # =============================================================================
 
-import sys
 import unittest
-from pathlib import Path
 from unittest.mock import MagicMock
 
 # ── 标准导入 ─────────────────────────────────────────────────
-
-# 由于 conftest.py 已经配置了 sys.path，我们可以直接导入
-try:
-    from mapping.binding_strategies import OnDemandBinding
-    from mapping.role_worker_mapper import RoleWorkerMapper
-    from worker_abstraction import WorkerAbstract, WorkerType
-except ImportError:
-    # 兼容性回退
-    root_path = Path(__file__).parent.parent.parent.parent.parent
-
-    # nucleus/Z-Microkernel/organs
-    microkernel_path = root_path / "nucleus/Z-Microkernel/organs"
-    if str(microkernel_path) not in sys.path:
-        sys.path.insert(0, str(microkernel_path))
-
-    # organs/D-Execution/organs
-    execution_path = root_path / "organs/D-Execution/organs"
-    if str(execution_path) not in sys.path:
-        sys.path.insert(0, str(execution_path))
-
-    # organs/D-Execution/organs/mapping (for binding_strategies, worker_abstraction, worker_registry)
-    mapping_path = root_path / "organs/D-Execution/organs/mapping"
-    if str(mapping_path) not in sys.path:
-        sys.path.insert(0, str(mapping_path))
-
-    from mapping.binding_strategies import OnDemandBinding
-    from mapping.role_worker_mapper import RoleWorkerMapper
-    from worker_abstraction import WorkerAbstract, WorkerType
+from organs.D_Execution.organs.mapping.binding_strategies import OnDemandBinding
+from organs.D_Execution.organs.mapping.role_worker_mapper import RoleWorkerMapper
+from organs.D_Execution.organs.worker_abstraction import WorkerAbstract, WorkerType
 
 
 class MockRoleManager:

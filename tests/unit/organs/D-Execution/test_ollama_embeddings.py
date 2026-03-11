@@ -16,18 +16,11 @@ Layer: L3
 # 功能 ⊢ {Test_Ollama, Ollama_Embeddings, Embeddings_Init}
 # =============================================================================
 
-import sys
-from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
-# --- B-OS 神经接驳 ---
-BOS_ROOT = Path.cwd()
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Spore" / "init"))
-sys.path.insert(0, str(BOS_ROOT / "organs" / "D-Execution" / "organs"))
-
-from synapse_ollama import OllamaSynapse
+from organs.D_Execution.organs.synapse_ollama import OllamaSynapse
 
 
 @pytest.fixture

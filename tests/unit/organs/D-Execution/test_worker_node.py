@@ -38,20 +38,12 @@ Tags:
 Unit tests for WorkerNode — organs/D-Execution/organs/worker_node.py
 """
 import json
-import sys
 import tempfile
 import threading
 import time
 import unittest
-from pathlib import Path
 
-# ---------------------------------------------------------------------------
-# Path setup — makes organs/D-Execution/organs importable regardless of cwd
-# ---------------------------------------------------------------------------
-ROOT = Path(__file__).resolve().parents[4]  # SharedBrain root
-sys.path.insert(0, str(ROOT / "organs" / "D-Execution" / "organs"))
-
-from worker_node import WorkerNode, WorkerState  # noqa: E402
+from organs.D_Execution.organs.worker_node import WorkerNode, WorkerState
 
 
 class TestWorkerNodeInit(unittest.TestCase):
@@ -91,7 +83,7 @@ class TestWorkerNodeInit(unittest.TestCase):
         self.assertIsInstance(wn.capabilities, list)
 
     def test_legacy_alias(self):
-        from worker_node import Worker_node  # noqa: N811
+        from organs.D_Execution.organs.worker_node import Worker_node  # noqa: N811
 
         self.assertIs(Worker_node, WorkerNode)
 

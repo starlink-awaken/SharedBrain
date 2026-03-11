@@ -29,17 +29,11 @@ Coverage targets (Wave 1/2):
   - WorkspaceSandbox.enter() auto-invokes content scan on copied files
 """
 
-import sys
 from pathlib import Path
 
 import pytest
 
-# ── path bootstrap ────────────────────────────────────────────
-_ORGAN_PATH = Path(__file__).parent.parent.parent.parent.parent / "organs/D-Execution/organs"
-if str(_ORGAN_PATH) not in sys.path:
-    sys.path.insert(0, str(_ORGAN_PATH))
-
-from workspace_sandbox import (
+from organs.D_Execution.organs.workspace_sandbox import (
     _DANGEROUS_PATTERNS,
     _SCAN_SIZE_LIMIT,
     SandboxSecurityError,
