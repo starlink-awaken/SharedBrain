@@ -49,7 +49,9 @@ from nucleus.Z_Microkernel.mesh.routing import LRUCache
 
 # --- D-Monitoring AOP integration (non-invasive) ---
 try:
-    from organs.D_Monitoring.organs.trace_integrator import TraceIntegrator as _TraceIntegrator  # noqa: PLC0415
+    from organs.D_Monitoring.organs.trace_integrator import (
+        TraceIntegrator as _TraceIntegrator,  # noqa: PLC0415
+    )
     _trace_integrator: _TraceIntegrator | None = _TraceIntegrator()
 except Exception as _exc:  # noqa: BLE001
     _log.debug("[URIRouter] TraceIntegrator not available: %s", _exc)

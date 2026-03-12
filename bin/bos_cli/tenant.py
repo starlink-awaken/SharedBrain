@@ -192,6 +192,7 @@ def register_tenant_parser(
     tenant_parser = subparsers.add_parser(
         "tenant",
         help="Manage enterprise EU quota tenants",
+        description="Manage enterprise Energy-Unit (EU) quota allocations across multi-tenant B-OS deployments.",
     )
     tenant_sub = tenant_parser.add_subparsers(dest="tenant_cmd", required=True)
 

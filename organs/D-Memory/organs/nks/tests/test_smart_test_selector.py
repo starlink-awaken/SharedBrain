@@ -7,6 +7,8 @@ Authority: organs/D-Memory/AGENTS.md
 Layer: L3
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -15,7 +17,6 @@ Layer: L3
 # 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestSmartTestSelector)}
 # 功能 ⊢ {Test_Smart, Smart_Test, Test_Init}
 # =============================================================================
-
 import os
 import tempfile
 import time

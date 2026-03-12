@@ -23,6 +23,15 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 # 功能 ⊢ {Init_Main, Execute_Main, Validate_Main}
 # =============================================================================
 
+if __name__ == "__main__" and __package__ is None:
+    import os as _os
+    import runpy as _runpy
+    import sys as _sys
+    # main.py lives at <repo>/bin/bos_cli/main.py — repo root is 3 levels up
+    _repo = _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+    _sys.path.insert(0, _repo)
+    _runpy.run_module("bin.bos_cli.main", run_name="__main__", alter_sys=True)
+
 import argparse
 import json
 import os

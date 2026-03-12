@@ -215,6 +215,7 @@ def register_workflow_parser(
     workflow_parser = subparsers.add_parser(
         "workflow",
         help="Execution strategies and thinking paths",
+        description="Browse and apply B-OS execution strategies, cognitive thinking paths, and workflow recommendations.",
     )
     workflow_subparsers = workflow_parser.add_subparsers(
         dest="workflow_cmd",

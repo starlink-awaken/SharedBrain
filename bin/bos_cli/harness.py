@@ -410,6 +410,7 @@ def register_harness_parser(
     harness_parser = subparsers.add_parser(
         "harness",
         help="B-OS Harness maturity radar and level reporting",
+        description="Inspect B-OS Harness maturity levels, readiness radar scores, and evidence-based level reporting.",
     )
     harness_sub = harness_parser.add_subparsers(dest="harness_cmd")
 

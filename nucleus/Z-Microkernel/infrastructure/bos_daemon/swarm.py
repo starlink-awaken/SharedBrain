@@ -207,7 +207,9 @@ def start_swarm_standby_workers() -> None:
     # 2. SwarmLifecycleManager singleton
     # ------------------------------------------------------------------
     try:
-        from organs.D_Execution.organs.swarm_lifecycle_manager import SwarmLifecycleManager  # noqa: PLC0415
+        from organs.D_Execution.organs.swarm_lifecycle_manager import (
+            SwarmLifecycleManager,  # noqa: PLC0415
+        )
 
         _swarm_manager = SwarmLifecycleManager()
         logger.info("🧬 SwarmLifecycleManager initialised and ready for on-demand hatching.")

@@ -67,7 +67,9 @@ class ToolDispatcherProxy(IToolDispatcher):
     def _get_dispatcher(self):
         if self._dispatcher is None:
             try:
-                from organs.D_Execution.organs.tool_dispatcher import ToolDispatcher  # noqa: PLC0415
+                from organs.D_Execution.organs.tool_dispatcher import (
+                    ToolDispatcher,  # noqa: PLC0415
+                )
                 self._dispatcher = ToolDispatcher()
             except Exception as exc:
                 _log.warning("ToolDispatcher unavailable, using stub: %s", exc)

@@ -1,3 +1,12 @@
+# SharedBrain B-OS
+
+> A multi-domain digital organism OS — modular, observable, and production-ready agent infrastructure.
+
+[![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-blue)](https://python.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+
+<!-- toc -->
+
 ---
 Type: Portal
 Status: ACTIVE
