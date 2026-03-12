@@ -700,7 +700,7 @@ def handle_health(args):  # noqa: C901
 
 
 def handle_possess(args):
-    """载入 soul 文件并在守护进程中创建会话。"""
+    """Load soul file and create a possession session in the daemon."""
 
     # --- A1: --list mode (interactive role browser) ---
     if getattr(args, "list", False):
@@ -735,7 +735,7 @@ def handle_possess(args):
         print_info("Hint: validate YAML syntax — check indentation, colons, and quoting")
         sys.exit(EXIT_ERROR)
     except Exception as e:  # noqa: BLE001
-        print_error(f"无法读取 soul 文件: {e}")
+        print_error(f"Cannot read soul file: {e}")
         print_info("Try: check file permissions — or use bos possess --list to browse roles")
         sys.exit(EXIT_ERROR)
 
@@ -804,19 +804,19 @@ def handle_possess(args):
         print_error("Could not obtain a session ID (daemon + local both failed).")
         sys.exit(EXIT_ERROR)
 
-    # 保存本地会话上下文
+    # Save local session context
     with open(SESSION_FILE, "w") as f:
         json.dump({"session_id": session_id, "role_id": role_id}, f)
 
-    print_success(f"🎭 [Possession] 成功附身角色: {role_id}")
-    print_info(f"🔑 会话 ID: {session_id}")
+    print_success(f"🎭 [Possession] Possessed role: {role_id}")
+    print_info(f"🔑 Session ID: {session_id}")
 
     # --- A2: Post-possession capability guidance ---
     _print_capability_guidance(role_id, caps, constraints, session_id, soul_ttl)
 
 
 def handle_unpossess(args):
-    """退出当前角色附身会话。"""
+    """Exit the current role possession session."""
     if not os.path.isfile(SESSION_FILE):
         print_error("No active possession session found.")
         print_info("Use 'bos possess <soul.yaml>' to start a session.")
@@ -861,7 +861,7 @@ def handle_unpossess(args):
             last_heartbeat=_time.time(),
         )
         pm.exit_possession(session_id)
-        print_success(f"🎭 [Unpossess] 已退出角色: {role_id}")
+        print_success(f"🎭 [Unpossess] Exited role: {role_id}")
     except PossessionError as e:
         print_error(f"Local unpossess failed: {e}")
         print_info("Hint: try deleting .bos_session.json manually and re-possessing")

@@ -1,11 +1,11 @@
 """
-bos migrate — SQLite Schema 迁移工具
+bos migrate — SQLite Schema Migration Tool
 
-支持:
-  bos migrate up               执行所有未执行的迁移
-  bos migrate down [N]         回滚最近 N 条迁移（默认 1）
-  bos migrate status           显示当前迁移状态
-  bos migrate create <name>    创建新迁移文件模板
+Supports:
+  bos migrate up               Run all pending migrations
+  bos migrate down [N]         Roll back the most recent N migrations (default 1)
+  bos migrate status           Show current migration status
+  bos migrate create <name>    Create a new migration file template
 
 ---
 Type: Tool
