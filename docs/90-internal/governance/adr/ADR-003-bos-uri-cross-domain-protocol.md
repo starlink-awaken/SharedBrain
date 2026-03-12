@@ -1,6 +1,6 @@
 ---
 Type: ADR
-Status: Accepted
+Status: Deprecated
 Layer: L2
 Phase: 1-5
 Date: 2024-01-01
@@ -13,6 +13,8 @@ Tags:
   - loose-coupling
   - retrospective
 ---
+
+> **DEPRECATED**: Superseded by ADR-006. See [ADR-006](./ADR-006-bos-uri-protocol.md) for the canonical decision including the full `BosURIRouter` implementation, `CrossNodeURIRouter` federation extension, and comprehensive URI table.
 
 # ADR-003: BOS-URI Cross-Domain Protocol
 

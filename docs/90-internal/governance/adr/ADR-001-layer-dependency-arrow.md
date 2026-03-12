@@ -1,6 +1,6 @@
 ---
 Type: ADR
-Status: Accepted
+Status: Deprecated
 Layer: L1
 Phase: 1-5
 Date: 2024-01-01
@@ -12,6 +12,8 @@ Tags:
   - architecture
   - retrospective
 ---
+
+> **DEPRECATED**: Superseded by ADR-008. See [ADR-008](./ADR-008-layer-arrow-enforcement.md) for the canonical decision including CI enforcement rules, lazy-import guards, and `# noqa: PLC0415` audit convention.
 
 # ADR-001: Layer Dependency Arrow (nucleus → organs)
 

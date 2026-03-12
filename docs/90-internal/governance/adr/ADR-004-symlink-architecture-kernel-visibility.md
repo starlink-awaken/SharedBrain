@@ -1,6 +1,6 @@
 ---
 Type: ADR
-Status: Accepted
+Status: Deprecated
 Layer: L1
 Phase: 1-5
 Date: 2024-01-01
@@ -13,6 +13,8 @@ Tags:
   - load-bearing
   - retrospective
 ---
+
+> **DEPRECATED**: Superseded by ADR-009. See [ADR-009](./ADR-009-symlink-architecture.md) for the canonical decision covering the full `D_*` / `Z_*` underscore-alias symlink table, Python identifier constraint rationale, and governance tool exceptions.
 
 # ADR-004: Symlink Architecture for Kernel Visibility
 

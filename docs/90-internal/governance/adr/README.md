@@ -48,17 +48,29 @@ What are the results — positive and negative?
 
 | ADR | Title | Status | Date |
 |-----|-------|--------|------|
-| [ADR-001](ADR-001-layer-dependency-arrow.md) | Layer Dependency Arrow (nucleus → organs) | Accepted | 2024-01-01 (retro) |
-| [ADR-002](ADR-002-base-membrane-pattern.md) | BaseMembrane Pattern | Accepted | 2024-01-01 (retro) |
-| [ADR-003](ADR-003-bos-uri-cross-domain-protocol.md) | BOS-URI Cross-Domain Protocol | Accepted | 2024-01-01 (retro) |
-| [ADR-004](ADR-004-symlink-architecture-kernel-visibility.md) | Symlink Architecture for Kernel Visibility | Accepted | 2024-01-01 (retro) |
+| [ADR-001](ADR-001-layer-dependency-arrow.md) | Layer Dependency Arrow (nucleus → organs) | DEPRECATED → ADR-008 | 2024-01-01 (retro) |
+| [ADR-002](ADR-002-base-membrane-pattern.md) | BaseMembrane Pattern | DEPRECATED → ADR-007 | 2024-01-01 (retro) |
+| [ADR-003](ADR-003-bos-uri-cross-domain-protocol.md) | BOS-URI Cross-Domain Protocol | DEPRECATED → ADR-006 | 2024-01-01 (retro) |
+| [ADR-004](ADR-004-symlink-architecture-kernel-visibility.md) | Symlink Architecture for Kernel Visibility | DEPRECATED → ADR-009 | 2024-01-01 (retro) |
 | [ADR-005](ADR-005-underscore-alias-import-convention.md) | Underscore-Alias Import Convention | Accepted | 2024-01-01 (retro) |
-| [ADR-006](ADR-006-bos-uri-protocol.md) | BOS-URI Cross-Domain Communication Protocol (full) | Accepted | 2026-01-15 |
-| [ADR-007](ADR-007-base-membrane-organ-pattern.md) | BaseMembrane Pattern (Phase 6 re-ratification) | Accepted | 2026-01-15 |
-| [ADR-008](ADR-008-layer-arrow-enforcement.md) | Layer-Arrow CI Enforcement | Accepted | 2026-01-15 |
-| [ADR-009](ADR-009-symlink-architecture.md) | Symlink Architecture (Phase 6 re-ratification) | Accepted | 2026-01-15 |
+| [ADR-006](ADR-006-bos-uri-protocol.md) | BOS-URI Cross-Domain Communication Protocol (full) | Accepted · supersedes ADR-003 | 2026-01-15 |
+| [ADR-007](ADR-007-base-membrane-organ-pattern.md) | BaseMembrane Pattern (Phase 6 re-ratification) | Accepted · supersedes ADR-002 | 2026-01-15 |
+| [ADR-008](ADR-008-layer-arrow-enforcement.md) | Layer-Arrow CI Enforcement | Accepted · supersedes ADR-001 | 2026-01-15 |
+| [ADR-009](ADR-009-symlink-architecture.md) | Symlink Architecture (Phase 6 re-ratification) | Accepted · supersedes ADR-004 | 2026-01-15 |
 | [ADR-010](ADR-010-zspore-bootstrap-syspath.md) | Z-Spore Bootstrap sys.path | Accepted | 2026-01-15 |
 | [ADR-011](ADR-011-cognitive-loop.md) | CognitiveLoop in D-Governance | Decided | 2026-03-08 |
 | [ADR-012](ADR-012-structured-errors.md) | BosError + ErrorCatalog Structured Error System | Decided | 2026-03-08 |
 | [ADR-013](ADR-013-monitoring-aop.md) | TraceIntegrator AOP in uri_router | Decided | 2026-03-08 |
 | [ADR-014](ADR-014-no-new-domains.md) | No New Domains — Sealed at 10 | Decided | 2026-03-08 |
+
+### Deprecation Map
+
+The following Phase 1-5 ADRs were retrospective placeholders. Their Phase 6
+re-ratifications (higher-numbered) are the canonical references:
+
+| Deprecated | Canonical | Topic |
+|------------|-----------|-------|
+| ADR-001 | **ADR-008** | Layer dependency arrow + CI enforcement |
+| ADR-002 | **ADR-007** | BaseMembrane organ pattern |
+| ADR-003 | **ADR-006** | BOS-URI cross-domain protocol |
+| ADR-004 | **ADR-009** | Symlink architecture |

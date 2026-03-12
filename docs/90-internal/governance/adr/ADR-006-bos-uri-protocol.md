@@ -19,6 +19,7 @@ Tags:
 **Status:** Accepted
 **Date:** 2026-01-15
 **Deciders:** @Prime, @Architect
+**Supersedes:** [ADR-003](./ADR-003-bos-uri-cross-domain-protocol.md) — BOS-URI Cross-Domain Protocol (retrospective)
 
 ---
 

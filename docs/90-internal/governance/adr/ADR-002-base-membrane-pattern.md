@@ -1,6 +1,6 @@
 ---
 Type: ADR
-Status: Superseded-By-ADR-007
+Status: Deprecated
 Layer: L1
 Phase: 1-5
 Date: 2024-01-01
@@ -13,6 +13,8 @@ Tags:
   - organ-contract
   - retrospective
 ---
+
+> **DEPRECATED**: Superseded by ADR-007. See [ADR-007](./ADR-007-base-membrane-organ-pattern.md) for the canonical decision including metabolic tax, sandbox validation, audit logging, and the full Phase 6 `BaseMembrane` contract.
 
 # ADR-002: BaseMembrane Pattern
 

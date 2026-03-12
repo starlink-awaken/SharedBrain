@@ -19,6 +19,7 @@ Tags:
 **Status:** Accepted
 **Date:** 2026-01-15
 **Deciders:** @Prime, @Architect
+**Supersedes:** [ADR-004](./ADR-004-symlink-architecture-kernel-visibility.md) — Symlink Architecture for Kernel Visibility (retrospective)
 
 ---
 

@@ -19,6 +19,7 @@ Tags:
 **Status:** Accepted
 **Date:** 2026-01-15
 **Deciders:** @Prime, @Architect
+**Supersedes:** [ADR-002](./ADR-002-base-membrane-pattern.md) — BaseMembrane Pattern (retrospective)
 
 ---
 

@@ -19,6 +19,7 @@ Tags:
 **Status:** Accepted
 **Date:** 2026-01-15
 **Deciders:** @Prime, @Architect
+**Supersedes:** [ADR-001](./ADR-001-layer-dependency-arrow.md) — Layer Dependency Arrow (retrospective)
 
 ---
 

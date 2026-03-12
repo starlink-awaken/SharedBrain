@@ -742,3 +742,168 @@ bos results show <task_id>             # show full output for a task
 | `list` | List all stored task results |
 | `show` | Display full output for a specific task |
 
+
+---
+
+## bos init
+
+Initialize a new B-OS workspace.
+
+Runs an interactive onboarding wizard that detects existing configuration,
+validates system health, and sets up the workspace for first use.
+
+```bash
+bos init
+```
+
+**Steps performed:**
+1. Detects domains (`organs/D-*`), roles (`config/roles/`), and installed plugins
+2. Runs `bos doctor` system health check inline
+3. Writes `config/.bos_initialized` marker with detected context
+4. Shows next steps for your first session in ≤ 60 seconds
+
+Re-running on an already-initialized workspace is safe — it prints
+current state and exits without overwriting existing configuration.
+
+**Options:**
+
+| Flag | Description |
+|------|-------------|
+| `--help` | Show help and exit |
+
+**Example:**
+```bash
+bos init          # first-time setup wizard
+bos doctor        # re-check health after init
+bos possess       # activate an AI role (next step after init)
+```
+
+> **Offline**: Yes — `bos init` does not require the daemon to be running.
+
+---
+
+## bos mcp
+
+Manage the B-OS Model Context Protocol (MCP) server.
+
+The MCP server enables cross-process context sharing between agents and
+external tools via a long-running background process on port 7421.
+
+```bash
+bos mcp {start,stop,status}
+```
+
+**Subcommands:**
+
+| Subcommand | Description |
+|------------|-------------|
+| `start` | Launch the MCP server in the background |
+| `stop` | Stop the running MCP server (graceful shutdown) |
+| `status` | Show current port and uptime |
+
+**Example:**
+```bash
+bos mcp start               # launch MCP server (port 7421)
+bos mcp status              # check port and uptime
+bos mcp stop                # graceful shutdown
+```
+
+> **Daemon Required**: Yes — `bos mcp start` launches the MCP background process.
+
+---
+
+## bos plugin
+
+Manage B-OS plugins: install, remove, search, and publish `.bosplug` archives.
+
+```bash
+bos plugin {list,install,remove,info,search,publish,demo}
+```
+
+**Subcommands:**
+
+| Subcommand | Description |
+|------------|-------------|
+| `list` | List all currently installed plugins |
+| `install <source>` | Install a plugin from a local directory path |
+| `remove <name>` | Remove an installed plugin by name (kebab-case) |
+| `info <name>` | Show detailed metadata for an installed plugin |
+| `search [query]` | Search the plugin registry by name, description, or tag |
+| `publish <dir>` | Package a plugin directory into a `.bosplug` ZIP archive |
+| `demo <name>` | Dry-run preview of what a plugin does (no execution) |
+
+**Options for `search`:**
+
+| Flag | Description |
+|------|-------------|
+| `--tag TAG` | Filter results to plugins with a specific tag |
+
+**Example:**
+```bash
+bos plugin list                          # show installed plugins
+bos plugin install ./my-plugin/          # install from local path
+bos plugin remove my-plugin              # uninstall by name
+bos plugin info my-plugin                # show metadata
+bos plugin search "memory"               # search by keyword
+bos plugin search --tag llm              # filter by tag
+bos plugin publish ./my-plugin/          # create .bosplug archive
+bos plugin demo my-plugin                # dry-run preview
+```
+
+---
+
+## bos roles
+
+List and inspect available B-OS agent roles.
+
+Roles define the soul, capability budget (EU), and behavioural constraints
+for an agent activated via `bos possess`. Role definitions live in
+`config/roles/`.
+
+```bash
+bos roles {list,info}
+```
+
+**Subcommands:**
+
+| Subcommand | Description |
+|------------|-------------|
+| `list` | List all available roles with their ID and description |
+| `info <role_id>` | Show full details for a specific role (soul, EU budget, constraints) |
+
+**Example:**
+```bash
+bos roles list               # show all available roles
+bos roles info engineer      # show engineer role details
+bos roles info analyst       # show analyst role details
+```
+
+> **Offline**: Yes — `bos roles` reads from `config/roles/` without the daemon.
+
+---
+
+## bos unpossess
+
+Exit the active possession session and clear the local role context.
+
+Removes the `.bos_session` file and, if the daemon is reachable, notifies it
+to release the session. Safe to run even if the daemon is not running — the
+local session is always cleared.
+
+```bash
+bos unpossess
+```
+
+**Options:**
+
+| Flag | Description |
+|------|-------------|
+| `--help` | Show help and exit |
+
+**Example:**
+```bash
+bos unpossess               # exit current role session
+bos possess --list          # start a new session after unpossess
+```
+
+> **Offline**: Yes — local session file is cleared regardless of daemon state.
