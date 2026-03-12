@@ -29,7 +29,7 @@ try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
     try:
-        from nucleus.Z_Spore.init.base_membrane import BaseMembrane
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
     except ImportError:
         class BaseMembrane:
             """Fallback stub when BaseMembrane is unavailable."""

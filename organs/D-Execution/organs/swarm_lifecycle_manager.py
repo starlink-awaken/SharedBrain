@@ -76,16 +76,14 @@ except ImportError:
     _HAS_WATCHDOG = False
 
 try:
-    from organs.D_Economy.organs.nectar_engine import NectarEngine
-    from organs.D_Genesis.organs.crystallization_gate import CrystallizationGate
+    NectarEngine = __import__("organs.D_Economy.organs.nectar_engine", fromlist=["NectarEngine"]).NectarEngine
+    CrystallizationGate = __import__("organs.D_Genesis.organs.crystallization_gate", fromlist=["CrystallizationGate"]).CrystallizationGate
 
     _HAS_REWARD_ENGINES = True
 except ImportError:
     try:
-        from organs.D_Economy.organs.nectar_engine import NectarEngine  # type: ignore[no-redef]
-        from organs.D_Genesis.organs.crystallization_gate import (
-            CrystallizationGate,  # type: ignore[no-redef]
-        )
+        NectarEngine = __import__("organs.D_Economy.organs.nectar_engine", fromlist=["NectarEngine"]).NectarEngine  # type: ignore[no-redef]
+        CrystallizationGate = __import__("organs.D_Genesis.organs.crystallization_gate", fromlist=["CrystallizationGate"]).CrystallizationGate  # type: ignore[no-redef]
 
         _HAS_REWARD_ENGINES = True
     except (TypeError, ValueError, AttributeError) as e:

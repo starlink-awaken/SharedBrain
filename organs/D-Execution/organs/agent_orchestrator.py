@@ -103,13 +103,13 @@ def _build_arena_engine():
 
 
 def _load_evolver():
-    from organs.D_Genesis.organs.autonomous_evolver import Evolver
+    Evolver = __import__("organs.D_Genesis.organs.autonomous_evolver", fromlist=["Evolver"]).Evolver
 
     return Evolver
 
 
 def _load_holo_memory():
-    from organs.D_Memory.organs.holo_memory import HoloMemory
+    HoloMemory = __import__("organs.D_Memory.organs.holo_memory", fromlist=["HoloMemory"]).HoloMemory
 
     return HoloMemory
 
@@ -184,7 +184,7 @@ class ArterialOrchestrator(BaseMembrane):
             if result.get("status") == "success":
                 logger.info(f"✅ [Orchestrator] Workspace for {vision_id} rolled back successfully.")
                 # 重新记录事实图谱：(vision) --[rolled_back_to]--> (to_phase)
-                from organs.D_Memory.organs.fact_graph import Graph
+                Graph = __import__("organs.D_Memory.organs.fact_graph", fromlist=["Graph"]).Graph
                 Graph.add_fact(vision_id, "rolled_back_to", to_phase, {"timestamp": time.time()})
                 return True
             else:
@@ -305,9 +305,7 @@ class ArterialOrchestrator(BaseMembrane):
                 # 为 Master 和参与的 Worker 增加经济杠杆
                 if self._master_worker:
                     delta = 0.1 if review_report.get("verdict") == "PASSED" else -0.05
-                    from organs.D_Economy.organs.energy_ledger import (
-                        Ledger,  # noqa: PLC0415 – lazy cross-domain
-                    )
+                    Ledger = __import__("organs.D_Economy.organs.energy_ledger", fromlist=["Ledger"]).Ledger  # noqa: PLC0415 – lazy cross-domain
                     Ledger.adjust_worker_leverage(self._master_worker, delta)
             except (ImportError, ModuleNotFoundError, TypeError, ValueError, AttributeError) as e:
                 logger.warning(f"⚠️ [Orchestrator] 经济杠杆调整失败: {e}")

@@ -37,10 +37,11 @@ for _p in [_root, _economy_organs]:
 # ---------------------------------------------------------------------------
 
 try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    # Canonical path — all organs import BaseMembrane via gateways
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
     try:
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
     except ImportError:
         BaseMembrane = object  # type: ignore[misc,assignment]
 

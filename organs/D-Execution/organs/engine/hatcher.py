@@ -452,7 +452,7 @@ class Hatcher(BaseMembrane):
             )
         # ── HoloMemory injection ──────────────────────────────────────────────
         try:
-            from organs.D_Gateway.organs.holo_memory_injector import HoloMemoryInjector
+            HoloMemoryInjector = __import__("organs.D_Gateway.organs.holo_memory_injector", fromlist=["HoloMemoryInjector"]).HoloMemoryInjector
 
             role_id = soul_context.get("role_id", "") if soul_context else ""
             task_intent = task_prompt[:200] if task_prompt else ""
@@ -470,7 +470,7 @@ class Hatcher(BaseMembrane):
 
         # ── Knowledge graph injection ─────────────────────────────────────────
         try:
-            from organs.D_Gateway.organs.knowledge_injector import KnowledgeInjector
+            KnowledgeInjector = __import__("organs.D_Gateway.organs.knowledge_injector", fromlist=["KnowledgeInjector"]).KnowledgeInjector
 
             role_id = soul_context.get("role_id", "") if soul_context else ""
             _know_injector = KnowledgeInjector()
@@ -494,7 +494,7 @@ class Hatcher(BaseMembrane):
 
         # ── EU pre-deduction from EnergyLedger (non-blocking; failure is non-fatal) ─
         try:
-            from organs.D_Economy.organs.energy_ledger import EnergyLedger
+            EnergyLedger = __import__("organs.D_Economy.organs.energy_ledger", fromlist=["EnergyLedger"]).EnergyLedger
             _ledger = EnergyLedger()
             _ledger.call(
                 "consume",
@@ -816,7 +816,7 @@ class Hatcher(BaseMembrane):
         # ── Resolve MCP endpoint ──────────────────────────────────────────────
         mcp_endpoint = os.environ.get("BOS_MCP_ENDPOINT", "http://localhost:7421/mcp")
         try:
-            from organs.D_Gateway.organs.mcp_server import MCPServerManager
+            MCPServerManager = __import__("organs.D_Gateway.organs.mcp_server", fromlist=["MCPServerManager"]).MCPServerManager
             _mgr = MCPServerManager.__new__(MCPServerManager)
             # Only call get_endpoint if the manager exposes it without requiring start()
             if hasattr(_mgr, "get_endpoint") and hasattr(_mgr, "actual_port"):

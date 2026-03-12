@@ -495,7 +495,11 @@ class TestHandleHealth:
             mock_console.print.side_effect = _print
             handle_health(MagicMock(verbose=True))
 
-        assert any("Daemon reachable:" in line and "YES" in line for line in printed)
+        assert any(
+            ("Daemon reachable:" in line and "YES" in line)
+            or ("Daemon:" in line and "reachable" in line)
+            for line in printed
+        )
         assert any("Known tasks:" in line and "0" in line for line in printed)
 
 

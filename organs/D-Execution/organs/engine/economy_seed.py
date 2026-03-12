@@ -12,8 +12,8 @@ import os
 import sqlite3
 from pathlib import Path
 
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
-from nucleus.Z_Spore.init.base_membrane import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝

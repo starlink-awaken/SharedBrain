@@ -11,7 +11,7 @@ import json
 import logging
 import subprocess
 
-from nucleus.Z_Spore.init.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝

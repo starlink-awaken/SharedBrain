@@ -16,7 +16,7 @@ import sqlite3
 import time
 from typing import Any
 
-from nucleus.Z_Spore.init.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝

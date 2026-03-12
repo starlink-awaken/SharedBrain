@@ -25,7 +25,7 @@ try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
     try:
-        from nucleus.Z_Spore.init.base_membrane import BaseMembrane
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
     except ImportError:
         # Minimal stand-in so the module is importable in isolation
         class BaseMembrane:

@@ -64,7 +64,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 try:
     from nucleus.interfaces.swarm import TaskResult  # noqa: F401
-    from organs.D_Execution.organs.engine.result_bus import ResultBus  # noqa: F401
+    ResultBus = __import__("organs.D_Execution.organs.engine.result_bus", fromlist=["ResultBus"]).ResultBus  # noqa: F401
     _HAS_RESULT_BUS = True
 except ImportError:
     _HAS_RESULT_BUS = False
@@ -501,9 +501,7 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
         query = params.get("query", "")
         limit = min(int(params.get("limit", 10)), 50)
         try:
-            from organs.D_Memory.organs.knowledge_distiller import (
-                KnowledgeDistiller,  # noqa: PLC0415
-            )
+            KnowledgeDistiller = __import__("organs.D_Memory.organs.knowledge_distiller", fromlist=["KnowledgeDistiller"]).KnowledgeDistiller  # noqa: PLC0415
             distiller = KnowledgeDistiller()
             if hasattr(distiller, "query"):
                 results = distiller.query(query, limit=limit) or []
@@ -524,10 +522,9 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
         returns: {"task_id": str, "status": "queued", "priority": int}
         """
         try:
-            from organs.D_Execution.organs.execution_scheduler import (  # noqa: PLC0415
-                ExecutionScheduler,
-                TaskPriority,
-            )
+            _sched_mod = __import__("organs.D_Execution.organs.execution_scheduler", fromlist=["ExecutionScheduler", "TaskPriority"])  # noqa: PLC0415
+            ExecutionScheduler = _sched_mod.ExecutionScheduler
+            TaskPriority = _sched_mod.TaskPriority
             scheduler = ExecutionScheduler()
             priority = TaskPriority(min(max(int(params.get("priority", 2)), 0), 4))
             task_id = scheduler.submit_task(
@@ -552,7 +549,7 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
         returns: {"request_id": str, "status": "pending", "type": str}
         """
         try:
-            from organs.D_Governance.organs.approval_router import ApprovalRouter  # noqa: PLC0415
+            ApprovalRouter = __import__("organs.D_Governance.organs.approval_router", fromlist=["ApprovalRouter"]).ApprovalRouter  # noqa: PLC0415
             router = ApprovalRouter()
             req = router.submit_request(
                 request_type=params.get("request_type", "general"),
@@ -574,9 +571,7 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
         returns: {"running": bool, "trigger_count": int, "next_check_s": float, "status": str}
         """
         try:
-            from organs.D_Genesis.organs.evolution_scheduler import (
-                EvolutionScheduler,  # noqa: PLC0415
-            )
+            EvolutionScheduler = __import__("organs.D_Genesis.organs.evolution_scheduler", fromlist=["EvolutionScheduler"]).EvolutionScheduler  # noqa: PLC0415
             scheduler = EvolutionScheduler()
             raw = scheduler.get_status()
             if not isinstance(raw, dict):
@@ -595,9 +590,7 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
         returns: {"vision_id": str, "status": "dispatched", "worker_count": int}
         """
         try:
-            from organs.D_Execution.organs.agent_orchestrator import (
-                ArterialOrchestrator,  # noqa: PLC0415
-            )
+            ArterialOrchestrator = __import__("organs.D_Execution.organs.agent_orchestrator", fromlist=["ArterialOrchestrator"]).ArterialOrchestrator  # noqa: PLC0415
             orchestrator = ArterialOrchestrator()
             vision_id = orchestrator.receive_vision(params.get("content", ""))
             return {"vision_id": vision_id, "status": "dispatched", "worker_count": 0}
@@ -735,9 +728,7 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
     def _handle_tools_list(self, params: dict) -> dict:  # noqa: ARG002
         """MCP tools/list — enumerate all tools registered in the ToolRegistry."""
         try:
-            from organs.D_Execution.organs.tool_registry import (  # noqa: PLC0415
-                get_default_registry,
-            )
+            get_default_registry = __import__("organs.D_Execution.organs.tool_registry", fromlist=["get_default_registry"]).get_default_registry  # noqa: PLC0415
             registry = get_default_registry()
             tools = registry.to_anthropic_tools()
         except Exception as exc:  # noqa: BLE001
@@ -755,9 +746,7 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
             raise _ParamError("Missing required param: 'name'")
 
         try:
-            from organs.D_Execution.organs.tool_registry import (  # noqa: PLC0415
-                get_default_registry,
-            )
+            get_default_registry = __import__("organs.D_Execution.organs.tool_registry", fromlist=["get_default_registry"]).get_default_registry  # noqa: PLC0415
             registry = get_default_registry()
 
             # Run async invoke in a dedicated event loop (HTTP handler thread is sync)

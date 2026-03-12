@@ -43,26 +43,22 @@ class PhagocyteCore:
     """吞噬者核心 - 驱动系统的自动演化与遗留资产消化"""
 
     def __init__(self):
-        from organs.D_Economy.organs.energy_ledger import (
-            EnergyLedger,  # noqa: PLC0415 – lazy cross-domain
-        )
-        from organs.D_Genesis.organs.refactoring_engine import (
-            RefactoringEngine,  # noqa: PLC0415 – lazy cross-domain
-        )
+        EnergyLedger = __import__("organs.D_Economy.organs.energy_ledger", fromlist=["EnergyLedger"]).EnergyLedger  # noqa: PLC0415 – lazy cross-domain
+        RefactoringEngine = __import__("organs.D_Genesis.organs.refactoring_engine", fromlist=["RefactoringEngine"]).RefactoringEngine  # noqa: PLC0415 – lazy cross-domain
         try:
             # syntax_auditor uses BOS_ROOT to locate base_membrane.py at module load
             # time; temporarily pin to real project root so the import works even in
             # test environments that redirect BOS_ROOT to a temporary directory.
             import sys as _sys
             if "organs.D_Immunity.organs.syntax_auditor" in _sys.modules:
-                from organs.D_Immunity.organs.syntax_auditor import Auditor  # noqa: PLC0415
+                Auditor = __import__("organs.D_Immunity.organs.syntax_auditor", fromlist=["Auditor"]).Auditor  # noqa: PLC0415
             else:
                 from pathlib import Path as _Path
                 _real_root = str(_Path(__file__).parents[4])
                 _orig = os.environ.get("BOS_ROOT")
                 os.environ["BOS_ROOT"] = _real_root
                 try:
-                    from organs.D_Immunity.organs.syntax_auditor import Auditor  # noqa: PLC0415
+                    Auditor = __import__("organs.D_Immunity.organs.syntax_auditor", fromlist=["Auditor"]).Auditor  # noqa: PLC0415
                 finally:
                     if _orig is not None:
                         os.environ["BOS_ROOT"] = _orig

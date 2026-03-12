@@ -7,8 +7,8 @@ import time
 import uuid
 from typing import Any
 
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
-from nucleus.Z_Spore.init.base_membrane import BaseMembrane
 from organs.D_Execution.organs.capability_matcher import CapabilityMatcher
 from organs.D_Execution.organs.engine.vision_parser import TaskEnvelope, VisionParser
 

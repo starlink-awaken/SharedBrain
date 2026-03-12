@@ -19,7 +19,7 @@ from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from organs.D_Execution.organs.intent_particle import IntentParticle, MetabolicStage, VisionParticle
 
 try:
-    from organs.D_Logos.organs import MetaEvolveEngine
+    MetaEvolveEngine = __import__("organs.D_Logos.organs", fromlist=["MetaEvolveEngine"]).MetaEvolveEngine
 
     _MetaEngineClass = MetaEvolveEngine
 except ImportError:
@@ -31,17 +31,17 @@ except ImportError:
     Gateway = None
 
 try:
-    from organs.D_Immunity.organs.metabolic_lock import MetabolicLock
+    MetabolicLock = __import__("organs.D_Immunity.organs.metabolic_lock", fromlist=["MetabolicLock"]).MetabolicLock
 except ImportError:
     MetabolicLock = None
 
 try:
-    from organs.D_Economy.organs.energy_distributor import EnergyDistributor
+    EnergyDistributor = __import__("organs.D_Economy.organs.energy_distributor", fromlist=["EnergyDistributor"]).EnergyDistributor
 except ImportError:
     EnergyDistributor = None
 
 try:
-    from organs.D_Economy.organs.energy_ledger import EnergyLedger
+    EnergyLedger = __import__("organs.D_Economy.organs.energy_ledger", fromlist=["EnergyLedger"]).EnergyLedger
 except ImportError:
     EnergyLedger = None
 

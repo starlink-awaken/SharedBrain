@@ -234,3 +234,25 @@ def test_no_unapproved_syspath_mutations() -> None:
         + "\n\nFix: replace sys.path.insert with proper package import, or"
         + " add an ADR-010 amendment if bootstrap necessity is proven."
     )
+
+
+def test_z_core_commit_count_frozen() -> None:
+    """Z-Core commit count must not grow beyond the 28 legacy commits.
+
+    See docs/90-internal/governance/adr/ADR-015-z-core-freeze-enforcement.md.
+    New Z-Core edits require RFC + @Prime approval.
+    """
+    import subprocess
+
+    result = subprocess.run(
+        ["git", "log", "--oneline", "nucleus/Z-Core/"],
+        capture_output=True,
+        text=True,
+        cwd=str(pathlib.Path(__file__).parents[3]),
+    )
+    count = len(result.stdout.strip().splitlines())
+    assert count <= 28, (
+        f"Z-Core has {count} commits, exceeding the 28-commit freeze baseline. "
+        "New Z-Core edits require RFC + @Prime approval. "
+        "See ADR-015-z-core-freeze-enforcement.md."
+    )
