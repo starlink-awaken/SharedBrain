@@ -56,16 +56,8 @@ def test_security_manager_importable():
     We import the submodule directly (not via the package __init__) to avoid
     the gateway-loading side-effect in sovereign_shield.py.
     """
-    # Direct submodule import to bypass syscall/__init__.py gateway boot
     try:
-        import importlib
-        spec = importlib.util.spec_from_file_location(
-            "nucleus.Z_Microkernel.syscall.security_manager",
-            str(_PROJECT_ROOT / "nucleus" / "Z_Microkernel" / "syscall" / "security_manager.py"),
-        )
-        assert spec is not None and spec.loader is not None, "spec not found"
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)  # type: ignore[union-attr]
+        from nucleus.Z_Microkernel.syscall import security_manager as mod
     except Exception as exc:  # noqa: BLE001
         pytest.skip(f"security_manager unavailable: {exc}")
     assert mod is not None

@@ -552,3 +552,10 @@
   - `tests/unit/nucleus/Z-Spore/archetypes/test_archetype_proxies.py`
   - 共 `21 passed in 0.28s`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `tests/unit/nucleus/test_m22_security_smoke.py` 中 `security_manager` 的 `spec_from_file_location` 文件加载收敛到 canonical import
+- 已新增 `tests/unit/nucleus/test_security_smoke_import_hygiene.py`，锁定 wave-22 security smoke 测试不再回退到物理文件加载
+- 已验证：
+  - `tests/unit/nucleus/test_security_smoke_import_hygiene.py`
+  - `tests/unit/nucleus/test_m22_security_smoke.py`
+  - 共 `13 passed, 1 skipped in 0.32s`
+  - 上述目标文件 `ruff check` 全绿
