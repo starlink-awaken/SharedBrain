@@ -21,13 +21,8 @@ Covers:
 - create_llm_synapse() factory function
 """
 
-import os
-import sys
 import unittest
 from unittest.mock import MagicMock, patch
-
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
-sys.path.insert(0, ROOT)
 
 # ---------------------------------------------------------------------------
 # Helpers / fixtures

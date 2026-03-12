@@ -482,3 +482,11 @@
   - `tests/unit/nucleus/Z-Microkernel/organs/test_capability_match.py`
   - 共 `4 passed in 0.17s`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `tests/unit/nucleus/test_metacognition_scheduler.py` 与 `tests/unit/nucleus/test_m20_synapse_coverage.py` 从根路径 `sys.path` 注入收敛到 canonical package import
+- 已新增 `tests/unit/nucleus/test_root_shell_import_hygiene.py`，锁定 root-level nucleus shell 测试不再回退到根路径注入
+- 已验证：
+  - `tests/unit/nucleus/test_root_shell_import_hygiene.py`
+  - `tests/unit/nucleus/test_metacognition_scheduler.py`
+  - `tests/unit/nucleus/test_m20_synapse_coverage.py`
+  - 共 `55 passed in 0.54s`
+  - 上述目标文件 `ruff check` 全绿

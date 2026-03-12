@@ -19,19 +19,15 @@ Covers:
 from __future__ import annotations
 
 import json
-import os
 
 # ---------------------------------------------------------------------------
 # Import under test
 # ---------------------------------------------------------------------------
-import sys
 import threading
 from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
-
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 
 from nucleus.Z_Microkernel.organs.metacognition_scheduler import (
     DEFAULT_INTERVAL_SECONDS,
