@@ -27,17 +27,10 @@ from __future__ import annotations
 - 线程安全
 - 多实例激活
 """
-
-import sys
 import threading
-from pathlib import Path
 from unittest import TestCase
 
-# 添加 Z-Spore/init 到路径（Z-Spore 含连字符，无法作为包名直接导入）
-BOS_ROOT = Path(__file__).parent.parent.parent.parent.parent
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Spore" / "init"))
-
-from base_membrane import _SandboxManager  # noqa: E402
+from nucleus.Z_Spore.init.base_membrane import _SandboxManager  # noqa: E402
 
 
 class TestSandboxManager(TestCase):

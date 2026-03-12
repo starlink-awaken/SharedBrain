@@ -26,15 +26,9 @@ energy deduction, constraint checks, and membrane system initialization.
 """
 
 import os
-import sys
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-# --- B-OS 神经接驳 ---
-BOS_ROOT = Path.cwd()
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Spore" / "init"))
-
-from base_membrane import (
+from nucleus.Z_Spore.init.base_membrane import (
     BaseMembrane,
     _AuditCacheManager,
     _SandboxManager,

@@ -559,3 +559,12 @@
   - `tests/unit/nucleus/test_m22_security_smoke.py`
   - 共 `13 passed, 1 skipped in 0.32s`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `tests/unit/nucleus/Z-Microkernel/engine/test_sandbox_manager.py`、`tests/unit/nucleus/Z-Spore/test_base_membrane.py`、`tests/unit/nucleus/Z-Spore/test_bootstrap.py` 从 Z-Spore init/bootstrap 路径注入收敛到 canonical package import
+- 已新增 `tests/unit/nucleus/test_bootstrap_shell_import_hygiene.py`，锁定这三份 bootstrap/membrane 测试壳不再回退到路径注入
+- 已验证：
+  - `tests/unit/nucleus/test_bootstrap_shell_import_hygiene.py`
+  - `tests/unit/nucleus/Z-Microkernel/engine/test_sandbox_manager.py`
+  - `tests/unit/nucleus/Z-Spore/test_base_membrane.py`
+  - `tests/unit/nucleus/Z-Spore/test_bootstrap.py`
+  - 共 `51 passed in 0.38s`
+  - 上述目标文件 `ruff check` 全绿

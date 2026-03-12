@@ -26,16 +26,10 @@ create_or_update_link, batch operations, and genesis_reboot function.
 """
 
 import os
-import sys
-from pathlib import Path
 
 import pytest
 
-# --- B-OS 神经接驳 ---
-BOS_ROOT = Path.cwd()
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Spore"))
-
-from bootstrap import LinkManager, genesis_reboot
+from nucleus.Z_Spore.bootstrap import LinkManager, genesis_reboot
 
 # ---------------------------------------------------------------------------
 # LinkManager – initialisation
