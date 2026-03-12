@@ -11,6 +11,7 @@ from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from nucleus.Z_Spore.engine.context_compressor import ContextCompressor
 from nucleus.Z_Spore.engine.vector_indexer import VectorIndexer
+from organs.D_Execution.organs.engine.synapse_hub import Hub
 
 
 """
@@ -138,7 +139,6 @@ class CognitiveGateway(BaseMembrane):
         action = "generate" if "ollama" in tool_id else "chat"
 
         try:
-            from organs.D_Execution.organs.engine.synapse_hub import Hub  # noqa: PLC0415
             start_t = time.time()
             res = Hub.call(tool_id, action, params)
             duration = (time.time() - start_t) * 1000

@@ -181,6 +181,14 @@ def pytest_sessionfinish(session, exitstatus):  # noqa: ARG001
             source_file = getattr(mod, "__file__", "") or ""
             if not source_file.endswith(".py"):
                 continue
+            # Skip symlinks that resolve outside nucleus/ — organs files
+            # symlinked into nucleus are NOT genuine layer violations.
+            src_path = _pathlib.Path(source_file)
+            try:
+                if _pathlib.Path(str(PROJECT_ROOT / "nucleus")) not in src_path.resolve().parents:
+                    continue
+            except OSError:
+                continue
             src = _pathlib.Path(source_file).read_text(errors="ignore")
             lines = src.split("\n")
             in_function = False

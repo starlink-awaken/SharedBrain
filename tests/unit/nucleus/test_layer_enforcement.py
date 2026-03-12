@@ -36,14 +36,11 @@ ROOT = pathlib.Path(__file__).parents[3]
 # TODO: resolve these violations and remove them from the allowlist.
 # ---------------------------------------------------------------------------
 _KNOWN_VIOLATIONS: list[str] = [
-    # --- Pre-existing debt (Wave 9 baseline) — TODO: fix and remove ---
-    # nucleus/Z-Spore worker files: AgentDaemonBase is used as a *base class*
-    # at module level; moving it into a function body is not safe without
-    # a larger refactor to decouple the inheritance chain.
-    "nucleus/Z-Spore/engine/copilot_worker.py:6: from organs.D_Execution",
-    "nucleus/Z-Spore/engine/gemini_worker.py:6: from organs.D_Execution",
-    "nucleus/Z-Spore/engine/kiro_adapter.py:6: from organs.D_Execution",
-    "nucleus/Z-Spore/engine/opencode_worker.py:7: from organs.D_Execution",
+    # All previous violations were in files that are actually *symlinks* pointing
+    # to organs/D-Execution/.  The scanner now skips symlinks resolving outside
+    # nucleus/, so this list is intentionally empty.  Add genuine nucleus-resident
+    # violations here only if a real (non-symlink) nucleus file imports organs at
+    # module level.
 ]
 
 
@@ -56,6 +53,15 @@ def _find_nucleus_layer_violations() -> list[str]:
 
     for py_file in sorted(nucleus_dir.rglob("*.py")):
         if "__pycache__" in py_file.parts:
+            continue
+        # Skip symlinks that resolve outside nucleus/ — these are organs files
+        # symlinked into nucleus for import convenience; the layer rule applies
+        # to files that actually *live* in nucleus, not to organs aliases.
+        try:
+            resolved = py_file.resolve()
+            if ROOT / "nucleus" not in resolved.parents:
+                continue
+        except OSError:
             continue
         try:
             lines = py_file.read_text(errors="ignore").split("\n")

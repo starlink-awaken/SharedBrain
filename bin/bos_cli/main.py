@@ -500,6 +500,145 @@ def _print_capability_guidance(
     console.print(Panel("\n".join(lines), title=f"🧠 Role Active: {role_id}", border_style="cyan"))
 
 
+
+def handle_health(args):  # noqa: C901
+    """Offline health check — verifies CLI dependencies and config (no daemon required).
+
+    With ``--verbose``: also shows fast-path daemon reachability details plus
+    the local SLO latency summary and alerting status.
+    """
+    import importlib
+    import time
+    t0 = time.monotonic()
+    issues = []
+
+    required_modules = ["yaml", "rich", "httpx"]
+    for mod in required_modules:
+        try:
+            importlib.import_module(mod)
+        except ImportError:
+            issues.append(f"Missing dependency: {mod}")
+
+    # Check BOS_ROOT
+    bos_root = os.environ.get("BOS_ROOT", os.getcwd())
+    if not os.path.isdir(os.path.join(bos_root, "nucleus")):
+        issues.append(f"nucleus/ directory not found under BOS_ROOT={bos_root}")
+    if not os.path.isdir(os.path.join(bos_root, "organs")):
+        issues.append(f"organs/ directory not found under BOS_ROOT={bos_root}")
+
+    # Check daemon reachability using the same BOS RPC path that daemon-backed
+    # CLI commands depend on. The HTTP health endpoint can be slower than the
+    # RPC plane, so probing RPC gives users a more truthful answer.
+    daemon_probe: dict[str, object] | None = None
+    try:
+        daemon_probe = make_request(
+            "/bos/rpc",
+            method="POST",
+            payload={"uri": "bos://execution/task/list", "params": {}},
+        )
+        daemon_ok = True
+    except DaemonConnectionError:
+        daemon_ok = False
+
+    console.rule("[bold cyan]B-OS CLI Health Check")
+
+    # Record the elapsed health-check latency into the SLO dashboard so that
+    # --verbose can surface real P50/P95/P99 values (TD-015).
+    _elapsed_ms = (time.monotonic() - t0) * 1000
+    try:
+        import sys as _sys
+
+        _bos_root_slo = os.environ.get("BOS_ROOT", os.getcwd())
+        if _bos_root_slo not in _sys.path:
+            _sys.path.insert(0, _bos_root_slo)
+        from organs.D_Monitoring.slo_dashboard import (
+            get_slo_dashboard as _get_slo,  # type: ignore[import]
+        )
+
+        _get_slo().record("bos_health", _elapsed_ms)
+    except Exception:  # noqa: BLE001
+        pass
+
+    if issues:
+        for issue in issues:
+            print_error(issue)
+        console.print(
+            f"\n[yellow]Daemon reachable:[/] {'[green]YES[/]' if daemon_ok else '[yellow]NO (offline mode)[/]'}"
+        )
+        sys.exit(EXIT_ERROR)
+    else:
+        print_success("All CLI dependencies satisfied")
+        console.print(
+            f"[info]Daemon reachable:[/] {'[green]YES[/]' if daemon_ok else '[yellow]NO (offline mode)[/]'}"
+        )
+        console.print(f"[info]BOS_ROOT:[/] {bos_root}")
+        console.print(f"[info]CLI version:[/] {__version__}")
+
+    # ------------------------------------------------------------------
+    # --verbose: extended daemon vitals + SLO + alerts
+    # ------------------------------------------------------------------
+    verbose = getattr(args, "verbose", False)
+    if not verbose:
+        return
+
+    console.rule("[bold cyan]Verbose Health Details")
+
+    # Daemon vitals via BOS RPC. Keep verbose mode on the fast path so it does
+    # not hang behind slow daemon health endpoints.
+    if daemon_ok:
+        task_count = 0
+        if isinstance(daemon_probe, dict):
+            data = daemon_probe.get("data")
+            if isinstance(data, list):
+                task_count = len(data)
+        console.print("[info]RPC endpoint:[/]    reachable")
+        console.print(f"[info]Known tasks:[/]     {task_count}")
+    else:
+        print_warning("Daemon offline — skipping RPC-backed details")
+
+    # SLO dashboard summary (in-process singleton)
+    try:
+        import sys as _sys
+
+        _bos_root = os.environ.get("BOS_ROOT", os.getcwd())
+        if _bos_root not in _sys.path:
+            _sys.path.insert(0, _bos_root)
+        from organs.D_Monitoring.slo_dashboard import get_slo_dashboard  # type: ignore[import]
+
+        dashboard = get_slo_dashboard()
+        # Show bos_health window with real percentiles
+        _win = dashboard.get_window("bos_health")
+        if _win and _win.count > 0:
+            console.print("\n[bold]SLO Health-Check Latency:[/]")
+            console.print(
+                f"  P50: {_win.p50:.1f} ms  |  P95: {_win.p95:.1f} ms  |  P99: {_win.p99:.1f} ms  |  N={_win.count}"
+            )
+        summary = dashboard.summary()
+        if summary:
+            console.print("\n[bold]SLO Latency Summary:[/]")
+            console.print(dashboard.render_panel())
+        else:
+            console.print("[info]SLO:[/] no latency data recorded yet")
+    except Exception as exc:  # noqa: BLE001
+        console.print(f"[info]SLO:[/] unavailable ({exc})")
+
+    # Alert status via alerting module
+    try:
+        from organs.D_Monitoring.alerting import AlertManager  # type: ignore[import]
+
+        console.print("[info]Alert system:[/] module loaded ✓")
+        _ = AlertManager  # confirms importability
+    except Exception as exc:  # noqa: BLE001
+        console.print(f"[info]Alert system:[/] unavailable ({exc})")
+
+
+# =============================================================================
+# A1 / A2 helpers — Role Browser & Capability Guidance
+# =============================================================================
+
+
+
+
 def handle_possess(args):
     """载入 soul 文件并在守护进程中创建会话。"""
 
