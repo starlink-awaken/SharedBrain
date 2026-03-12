@@ -31,6 +31,12 @@ import re
 from dataclasses import dataclass, field
 from enum import Enum
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
 
@@ -105,7 +111,7 @@ _DEFAULT_ROLES: dict[ComplexityLevel, list[str]] = {
 # IntentClassifier
 # ---------------------------------------------------------------------------
 
-class IntentClassifier:
+class IntentClassifier(BaseMembrane):
     """
     Pure heuristic intent complexity classifier.
 
@@ -117,6 +123,7 @@ class IntentClassifier:
 
     def __init__(self, llm_enhance: bool = False):
         """
+        super().__init__()
         Args:
             llm_enhance: When True the classifier will attempt to call an
                          LLM backend (if configured) to refine confidence

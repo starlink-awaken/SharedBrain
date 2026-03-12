@@ -6,6 +6,12 @@ import threading
 import time
 from collections.abc import Callable
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 """
 ---
 Type: Engine Component
@@ -35,7 +41,7 @@ logger = logging.getLogger(__name__)
 _POLL_INTERVAL_S = 2.0  # mirrors message bus polling cadence
 
 
-class SwarmResultCollector:
+class SwarmResultCollector(BaseMembrane):
     """Polls the 'swarm_result_collector' inbox on the message bus and routes
     inbound TaskResult payloads to a registered callback (typically
     ``SwarmLifecycleManager.record_task_result``).
@@ -54,6 +60,7 @@ class SwarmResultCollector:
 
     def __init__(self, result_callback: Callable) -> None:
         """
+        super().__init__()
         Args:
             result_callback: Invoked with a fully-constructed :class:`TaskResult`
                              each time a worker sends a result.  Expected to be

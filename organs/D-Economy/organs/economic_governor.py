@@ -275,7 +275,7 @@ class EconomicGovernor(BaseMembrane if BaseMembrane is not object else object):
         if ledger_ok:
             try:
                 balance = ledger.get_balance()
-            except Exception as exc:  # noqa: BLE001
+            except (sqlite3.Error, OSError, ValueError) as exc:
                 _log.debug("health_check: ledger.get_balance failed: %s", exc)
                 ledger_ok = False
 

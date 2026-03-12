@@ -221,7 +221,7 @@ class AlignmentEngine(BaseMembrane):
             ).PermissionGuard
             guard = PermissionGuard()
             return guard.check_permission(requesting_agent or "anonymous", "read", doc_path)
-        except Exception:  # noqa: BLE001
+        except (ImportError, KeyError, AttributeError):
             # Fail-open: log and allow — establishes audit trail.
             # TODO: make fail-open vs fail-closed configurable via SOUL.
             return True
@@ -691,7 +691,7 @@ import hashlib as _hashlib
 import re as _re
 
 
-class IndexAuditor:
+class IndexAuditor(BaseMembrane):
     """Structural governance contract: bidirectional docs/README.md ↔ filesystem reconciliation.
 
     Checks that every Markdown file under *docs_root* is referenced in the
@@ -762,7 +762,7 @@ class IndexAuditor:
         return issues
 
 
-class DocFreshnessScanner:
+class DocFreshnessScanner(BaseMembrane):
     """Hash-based State doc freshness detection.  O(changed files) cost.
 
     Computes SHA-256 hashes of file content (excluding the ``Updated:``
@@ -780,6 +780,7 @@ class DocFreshnessScanner:
     _TYPE_RE = _re.compile(r"^Type:\s*(.+)$", _re.MULTILINE)
 
     def __init__(self, state_dir: Path | None = None):
+        super().__init__()
         self._state_dir = state_dir
         self._hash_cache: dict[str, str] = {}  # str(path) → hash
 

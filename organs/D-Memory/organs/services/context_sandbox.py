@@ -18,9 +18,15 @@ from pathlib import Path
 
 from organs.D_Memory.organs.config import BosConfig
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
-class ContextSandbox:
+class ContextSandbox(BaseMembrane):
     """
     Context Sandbox: Manages large execution traces and artifacts outside the main LLM context.
 
@@ -29,6 +35,7 @@ class ContextSandbox:
     """
 
     def __init__(self, sandbox_root: Path | None = None):
+        super().__init__()
         self.root = sandbox_root or BosConfig.ROOT / ".runtime" / "sandbox"
         self.root.mkdir(parents=True, exist_ok=True)
 
@@ -65,7 +72,7 @@ class ContextSandbox:
                 return f"No matches found for '{query}' in {path.name}"
 
             return "\n\n".join(matches[:3]) # Limit to top 3 matches
-        except Exception as e:  # noqa: BLE001
+        except OSError as e:
             return f"Error reading sandbox: {e}"
 
     def list_artifacts(self, task_id: str) -> list[str]:

@@ -58,13 +58,14 @@ _log = logging.getLogger(__name__)
 logger = logging.getLogger("bos.genesis.forge")
 
 
-class AsyncWriteQueue:
+class AsyncWriteQueue(BaseMembrane):
     """
     Phase 1 Fix: The Excretion Queue.
     Serializes mass SQLite writes during evolutionary death-waves to prevent 'database is locked'.
     """
 
     def __init__(self, db_path):
+        super().__init__()
         self.db_path = db_path
         self.q = queue.Queue()
         self._running = True
@@ -125,7 +126,7 @@ class AsyncWriteQueue:
                 )
             conn.commit()
             conn.close()
-        except Exception as e:  # noqa: BLE001
+        except (sqlite3.Error, OSError) as e:
             logger.error(f"❌ [D-Genesis] Batch write failed: {e}")
 
 
@@ -176,7 +177,7 @@ class EvolutionForge(BaseMembrane):
                 return {"status": "success", "archetype_name": component_name}
             else:
                 return {"status": "error", "message": "Failed to commit archetype"}
-        except Exception as e:  # noqa: BLE001
+        except ImportError as e:
             return {"status": "error", "message": f"Distillation process failed: {str(e)}"}
 
     def _calculate_roi(self, content: str, consumed_eu: float) -> float:

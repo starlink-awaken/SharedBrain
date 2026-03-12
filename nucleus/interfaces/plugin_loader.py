@@ -117,9 +117,8 @@ class PluginLoader:
         for name in self.discover():
             try:
                 self.load(name)
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:  # noqa: BLE001 — plugin sandbox isolation; plugin code may raise any exception
                 logger.warning("Failed to load plugin %r: %s", name, exc)
-        return dict(self._loaded)
 
     def get(self, name: str) -> SynapsePlugin | None:
         """Return loaded plugin by name, or ``None`` if not loaded."""
@@ -146,9 +145,8 @@ class PluginLoader:
                 loop.create_task(instance.cleanup())
             else:
                 loop.run_until_complete(instance.cleanup())
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001 — asyncio loop state and plugin cleanup() may raise unpredictably; best-effort
             logger.warning("cleanup() failed for plugin %r: %s", name, exc)
-        return True
 
     def list_loaded(self) -> list[str]:
         """Return names of all currently loaded plugins."""
@@ -275,8 +273,7 @@ class PluginLoader:
             try:
                 # Validate that metadata property works
                 _ = instance.metadata
-            except Exception:  # noqa: BLE001
-                # Plugin may rely on yaml-parsed metadata; attach it
+            except Exception:  # noqa: BLE001 — probe: plugin metadata property may not be implemented; best-effort fallback
                 object.__setattr__(instance, "_yaml_metadata", metadata)
 
         return instance

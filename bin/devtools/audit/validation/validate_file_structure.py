@@ -171,7 +171,7 @@ class FileStructureValidator:
             else:
                 self.errors.append("✗ get_log_path() returns incorrect path")
 
-        except Exception as e:  # noqa: BLE001
+        except (OSError, ValueError) as e:
             self.errors.append(f"✗ ProjectPaths module error: {e}")
 
     def validate_hooks(self):

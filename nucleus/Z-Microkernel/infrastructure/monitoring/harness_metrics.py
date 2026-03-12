@@ -185,7 +185,7 @@ def measure_latency(
                 if label_getter:
                     try:
                         label = label_getter(*args, **kwargs)
-                    except Exception:  # noqa: BLE001
+                    except (ValueError, AttributeError, TypeError):
                         label = "unknown"
                 elif label_value:
                     label = label_value
@@ -242,7 +242,7 @@ def count_requests(
                 if label_getter:
                     try:
                         labels = label_getter(*args, **kwargs)
-                    except Exception:  # noqa: BLE001
+                    except (ValueError, AttributeError, TypeError):
                         labels = {}
                 elif label_values:
                     labels = label_values

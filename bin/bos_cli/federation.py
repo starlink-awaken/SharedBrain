@@ -76,7 +76,7 @@ def _load_federation_config() -> dict:
     except FileNotFoundError:
         print_warning(f"federation.yaml not found at {_FEDERATION_CONFIG}")
         return {}
-    except Exception as exc:  # noqa: BLE001
+    except (yaml.YAMLError, ValueError, ImportError) as exc:
         print_error(f"Failed to parse federation.yaml: {exc}")
         return {}
 
@@ -89,7 +89,7 @@ def _load_local_identity() -> dict | None:
         return raw
     except FileNotFoundError:
         return None
-    except Exception as exc:  # noqa: BLE001
+    except (json.JSONDecodeError, ValueError) as exc:
         print_warning(f"Could not load node identity: {exc}")
         return None
 
@@ -195,7 +195,7 @@ def handle_federation_ping(args: object) -> None:
                 data = json.loads(resp.read().decode())
             print_success(f"Pong from {data.get('node_id', 'unknown')} in {elapsed_ms:.1f} ms")
             return True
-        except Exception as exc:  # noqa: BLE001
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
             print_error(f"Ping failed: {exc}")
             return False
 
@@ -231,7 +231,7 @@ def _save_federation_config(cfg: dict) -> None:
             yaml.dump(cfg, default_flow_style=False, allow_unicode=True),
             encoding="utf-8",
         )
-    except Exception as exc:  # noqa: BLE001
+    except (yaml.YAMLError, ValueError, ImportError) as exc:
         print_error(f"Failed to save federation.yaml: {exc}")
         raise
 
@@ -276,7 +276,7 @@ def handle_federation_connect(args: object) -> None:
         if not remote_display:
             remote_display = data.get("display_name") or data.get("name") or f"{host}:{port}"
         print_success(f"Handshake successful — remote node_id: {remote_node_id}")
-    except Exception as exc:  # noqa: BLE001
+    except (json.JSONDecodeError, ValueError, OSError, ImportError) as exc:
         print_warning(f"Handshake failed ({exc}) — adding peer without confirmed identity.")
         import uuid
 
@@ -307,7 +307,7 @@ def handle_federation_connect(args: object) -> None:
 
     try:
         _save_federation_config(cfg)
-    except Exception:  # noqa: BLE001
+    except OSError:
         sys.exit(1)
 
     # Step 3: success
@@ -341,7 +341,7 @@ def handle_federation_disconnect(args: object) -> None:
     cfg["federation"] = fed
     try:
         _save_federation_config(cfg)
-    except Exception:  # noqa: BLE001
+    except OSError:
         sys.exit(1)
 
     print_success(f"Peer [bold]{node_id}[/bold] removed from federation.")

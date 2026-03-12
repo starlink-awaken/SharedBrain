@@ -268,7 +268,7 @@ def _probe_last_gate_review() -> dict[str, object]:
             if files:
                 return {"available": True, "last_file": files[0].name}
         return {"available": False, "last_file": None}
-    except Exception:  # noqa: BLE001
+    except OSError:
         return {"available": False, "last_file": None}
 
 
@@ -279,7 +279,7 @@ def _discover_test_inventory() -> int:
         if test_dir.exists():
             return sum(1 for _ in test_dir.rglob("test_*.py"))
         return 0
-    except Exception:  # noqa: BLE001
+    except OSError:
         return 0
 
 
@@ -331,7 +331,7 @@ def _probe_daemon_health() -> dict[str, object]:
         with urllib.request.urlopen(url, timeout=1.5) as resp:
             data: dict[str, object] = json.loads(resp.read().decode())
         return {"online": True, "data": data}
-    except Exception:  # noqa: BLE001
+    except (json.JSONDecodeError, ValueError, OSError):
         return {"online": False, "data": {}}
 
 
@@ -421,7 +421,7 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
     try:
         _vpath = PROJECT_ROOT / "version.json"
         _version_str = _json.loads(_vpath.read_text()).get("version", "?")
-    except Exception:  # noqa: BLE001
+    except (json.JSONDecodeError, ValueError):
         pass
 
     status: dict[str, object] = {
@@ -611,7 +611,7 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
             footer.append(" │ SOUL: ", style="dim")
             footer.append(axiom, style="italic dim cyan")
             console.print(footer)
-        except Exception:  # noqa: BLE001
+        except ImportError:
             print(f"B-OS v{version_str} │ {domains_a}/{domains_t} domains │ {tests_n} tests discovered")
             print(f"  ⚡ {axiom}")
     else:

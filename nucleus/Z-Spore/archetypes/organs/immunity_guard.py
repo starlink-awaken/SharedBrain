@@ -243,7 +243,7 @@ class ImmunityGuard(BaseMembrane):
             spec.loader.exec_module(el_module)
             ledger = el_module.EnergyLedger()
             ledger.deduct_eu(agent_id, f"PENALTY:{operation}", ref_id=f"AM:{amount}")
-        except Exception:  # noqa: BLE001
+        except ImportError:
             _log.info("[!] ImmunityGuard failed to deduct EU penalty: {e}")
 
     def quarantine_organ(self, organ_path: str, reason: str) -> bool:
@@ -261,7 +261,7 @@ class ImmunityGuard(BaseMembrane):
                 )
                 conn.commit()
             return True
-        except Exception:  # noqa: BLE001
+        except (sqlite3.Error, OSError):
             return False
 
     def attempt_self_heal(self, organ_path: str) -> dict[str, Any]:
@@ -282,7 +282,7 @@ class ImmunityGuard(BaseMembrane):
                 "action": "RESTORED_FROM_ARCHETYPE",
                 "message": f"Restored {filename} from Z-Spore.",
             }
-        except Exception as e:  # noqa: BLE001
+        except OSError as e:
             return {"success": False, "action": "IO_ERROR", "message": str(e)}
 
     def issue_repair_token(self, agent_id: str, target_path: str, duration: int = 3600) -> str:

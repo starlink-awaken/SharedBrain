@@ -44,10 +44,11 @@ from .pipeline_models import (
 # ============================================================
 
 
-class PipelineStep(ABC):
+class PipelineStep(ABC, BaseMembrane):
     """Pipeline 步骤基类"""
 
     def __init__(self, name: str):
+        super().__init__()
         self.name = name
         self._result: StepResult | None = None
         self._progress_callback: Callable[[ProgressInfo], None] | None = None
@@ -71,7 +72,7 @@ class PipelineStep(ABC):
         return self._result
 
 
-class ScanStep(PipelineStep):
+class ScanStep(PipelineStep, BaseMembrane):
     """扫描步骤 - 扫描文档和代码"""
 
     def __init__(
@@ -132,7 +133,7 @@ class ScanStep(PipelineStep):
         return result
 
 
-class BatchScanStep(PipelineStep):
+class BatchScanStep(PipelineStep, BaseMembrane):
     """批量扫描步骤 - 支持并行扫描多个文档/代码目录"""
 
     def __init__(
@@ -258,7 +259,7 @@ class BatchScanStep(PipelineStep):
         return item
 
 
-class AlignStep(PipelineStep):
+class AlignStep(PipelineStep, BaseMembrane):
     """对齐步骤 - 分析文档-代码差异"""
 
     def __init__(self):
@@ -312,7 +313,7 @@ class AlignStep(PipelineStep):
         return result
 
 
-class BatchAlignStep(PipelineStep):
+class BatchAlignStep(PipelineStep, BaseMembrane):
     """批量对齐步骤"""
 
     def __init__(
@@ -443,7 +444,7 @@ class BatchAlignStep(PipelineStep):
         return item
 
 
-class ValidateStep(PipelineStep):
+class ValidateStep(PipelineStep, BaseMembrane):
     """验证步骤 - 使用 MetaValidateEngine 验证结果"""
 
     def __init__(self, threshold: float = 90.0):
@@ -496,7 +497,7 @@ class ValidateStep(PipelineStep):
         return result
 
 
-class BatchValidateStep(PipelineStep):
+class BatchValidateStep(PipelineStep, BaseMembrane):
     """批量验证步骤"""
 
     def __init__(
@@ -618,7 +619,7 @@ class BatchValidateStep(PipelineStep):
         return item
 
 
-class EvolveStep(PipelineStep):
+class EvolveStep(PipelineStep, BaseMembrane):
     """演化步骤 - 使用 MetaEvolveEngine 更新文档"""
 
     def __init__(self, auto_apply: bool = False):
@@ -673,7 +674,7 @@ class EvolveStep(PipelineStep):
         return result
 
 
-class BatchEvolveStep(PipelineStep):
+class BatchEvolveStep(PipelineStep, BaseMembrane):
     """批量演化步骤"""
 
     def __init__(
@@ -807,8 +808,13 @@ class BatchEvolveStep(PipelineStep):
 
 import re as _re
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
 
-class RootNamespaceStep(PipelineStep):
+
+class RootNamespaceStep(PipelineStep, BaseMembrane):
     """Gate: no UPPER_CASE.md files at docs/ root (except README.md).
 
     Flags any file at the top level of ``docs_root`` whose name matches
@@ -869,7 +875,7 @@ class RootNamespaceStep(PipelineStep):
         return result
 
 
-class SectionIndexStep(PipelineStep):
+class SectionIndexStep(PipelineStep, BaseMembrane):
     """Gate: every docs/{NN}-*/ directory must contain README.md.
 
     Numbered section directories are structural entry points — they *require*
@@ -941,7 +947,7 @@ class SectionIndexStep(PipelineStep):
 # ============================================================
 
 
-class AgentContextStep(PipelineStep):
+class AgentContextStep(PipelineStep, BaseMembrane):
     """Pipeline step: validate AGENTS.md presence in required directories.
 
     During the seeding phase issues are reported as warnings so that

@@ -110,7 +110,7 @@ class Tracer:
                         ),
                     )
                     conn.commit()
-            except Exception as exc:  # noqa: BLE001
+            except (json.JSONDecodeError, ValueError, sqlite3.Error, OSError) as exc:
                 _log.warning("[Tracer] SQLite write failed: %s", exc)
 
     @classmethod

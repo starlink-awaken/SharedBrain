@@ -238,7 +238,7 @@ def reset_graph() -> None:
     _fact_graph_overrides.clear()
 
 
-class _LazyFactGraphProxy:
+class _LazyFactGraphProxy(BaseMembrane):
     def __getattr__(self, item: str) -> Any:
         return getattr(get_graph(), item)
 

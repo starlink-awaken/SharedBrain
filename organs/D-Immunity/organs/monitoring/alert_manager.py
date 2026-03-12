@@ -61,7 +61,7 @@ class AlertState(Enum):
     RESOLVED = "resolved"
 
 
-class Alert:
+class Alert(BaseMembrane):
     """告警定义"""
 
     def __init__(
@@ -72,6 +72,7 @@ class Alert:
         description: str = "",
         for_duration: int = 0,
     ):
+        super().__init__()
         self.name = name
         self.severity = severity
         self.condition = condition
@@ -98,7 +99,7 @@ class Alert:
         logger.info(f"告警解除：{self.name}")
 
 
-class AlertManager:
+class AlertManager(BaseMembrane):
     """
     告警管理器
 
@@ -110,6 +111,7 @@ class AlertManager:
     """
 
     def __init__(self) -> None:
+        super().__init__()
         self._alerts: dict[str, Alert] = {}
         self._history: list[dict[str, Any]] = []
         self._callbacks: dict[AlertSeverity, list[Callable[[Alert], None]]] = {
@@ -342,7 +344,7 @@ def create_security_threat_alerts() -> list[Alert]:
     ]
 
 
-class ImmunityAlertBridge:
+class ImmunityAlertBridge(BaseMembrane):
     """
     ImmunityGuard ↔ AlertManager 集成桥接
 
@@ -360,6 +362,7 @@ class ImmunityAlertBridge:
         Args:
             alert_manager: AlertManager 实例
         """
+        super().__init__()
         self._alert_manager = alert_manager
         self._threat_history: list[SecurityThreat] = []
         self._agent_threat_counts: dict[str, int] = {}
@@ -527,3 +530,9 @@ class ImmunityAlertBridge:
 
 # 需要导入 time 用于 threat_id 生成
 import time
+
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass

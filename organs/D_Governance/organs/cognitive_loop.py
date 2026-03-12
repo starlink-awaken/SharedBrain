@@ -87,7 +87,7 @@ class LoopIteration:
 # ---------------------------------------------------------------------------
 
 
-class CognitiveLoop:
+class CognitiveLoop(BaseMembrane):
     """Implements the observe→think→act→learn cognitive cycle.
 
     Each iteration:
@@ -103,6 +103,7 @@ class CognitiveLoop:
     _DEFAULT_DB: str = "data/db/organs/governance/cognitive_loop.db"
 
     def __init__(self, db_path: str | None = None) -> None:
+        super().__init__()
         import os
 
         root = os.environ.get("BOS_ROOT", ".")
@@ -202,7 +203,7 @@ class CognitiveLoop:
             thinking_steps = [s.prompt for s in getattr(path, "steps", [])]
         except ImportError:
             _log.debug("[CognitiveLoop] ThinkingPathLibrary not available; using default")
-        except Exception as exc:  # noqa: BLE001
+        except (ImportError, KeyError, AttributeError) as exc:
             _log.warning("[CognitiveLoop] think phase error: %s", exc)
 
         return {
@@ -261,6 +262,12 @@ class CognitiveLoop:
             Completed LoopIteration with all phase outputs merged.
         """
         import time
+
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
 
         with self._lock:
             iteration_id = str(uuid.uuid4())

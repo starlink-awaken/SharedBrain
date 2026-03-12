@@ -4,6 +4,12 @@ import base64
 import hashlib
 import logging
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 """
 ---
 Type: Organ
@@ -42,7 +48,7 @@ Authority: organs/D-Immunity/AGENTS.md
 
 _log = logging.getLogger(__name__)
 
-class SignatureValidator:
+class SignatureValidator(BaseMembrane):
     """
     数字签名验证器
 
@@ -56,6 +62,7 @@ class SignatureValidator:
     """
 
     def __init__(self, public_key_path: str | None = None, private_key_path: str | None = None):
+        super().__init__()
         self._public_key = None
         self._private_key = None
         self._cryptography_available = False

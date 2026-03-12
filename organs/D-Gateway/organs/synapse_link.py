@@ -287,7 +287,7 @@ class SynapseLink(BaseMembrane):
             for node in list(self._nodes.values()):
                 try:
                     await self.heartbeat(node)
-                except Exception as exc:  # noqa: BLE001
+                except (OSError, ValueError) as exc:
                     _log.error("SynapseLink: unexpected heartbeat error for %s: %s", node.node_id, exc)
 
     # ------------------------------------------------------------------

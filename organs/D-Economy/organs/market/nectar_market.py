@@ -10,6 +10,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 
 @dataclass
 class MarketConfig:
@@ -24,7 +29,7 @@ class MarketConfig:
     supply_elasticity: float = 0.5
 
 
-class NectarMarket:
+class NectarMarket(BaseMembrane):
     """Dynamic Nectar pricing market driven by demand and supply signals.
 
     Prices are bounded by [min_price, max_price] and computed as::
@@ -43,6 +48,7 @@ class NectarMarket:
         min_price: float = 0.1,
         max_price: float = 10.0,
     ) -> None:
+        super().__init__()
         self.config = MarketConfig(
             base_price=base_price,
             min_price=min_price,

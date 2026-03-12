@@ -419,7 +419,7 @@ class OllamaProvider(LLMProvider):
             models = [m.get("name", "") for m in data.get("models", [])]
             return self.config.model in models
 
-        except (requests.exceptions.RequestException, Exception):  # noqa: BLE001
+        except requests.exceptions.RequestException:
             return False
 
     def estimate_tokens(self, text: str) -> int:
@@ -614,7 +614,7 @@ class OpenAIProvider(LLMProvider):
             # Make a minimal API call to verify credentials
             self._client.models.list()
             return True
-        except Exception:  # noqa: BLE001
+        except (OSError, ValueError):
             return False
 
     def estimate_tokens(self, text: str) -> int:
@@ -662,7 +662,7 @@ class OpenAIProvider(LLMProvider):
         try:
             models = self._client.models.list()
             return [m.id for m in models.data]
-        except Exception:  # noqa: BLE001
+        except (OSError, ValueError):
             return []
 
 

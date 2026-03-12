@@ -216,7 +216,7 @@ class UpdateResult:
 # ChangeSemanticsAnalyzer
 # ---------------------------------------------------------------------------
 
-class ChangeSemanticsAnalyzer:
+class ChangeSemanticsAnalyzer(BaseMembrane):
     """
     Analyses a before/after source diff and classifies the *semantic* meaning
     of the change (rather than just the textual diff).
@@ -468,7 +468,7 @@ class ChangeSemanticsAnalyzer:
 # UpdateSuggestionGenerator
 # ---------------------------------------------------------------------------
 
-class UpdateSuggestionGenerator:
+class UpdateSuggestionGenerator(BaseMembrane):
     """
     Converts a *ChangeSemantics* into a ranked list of *UpdateSuggestion*
     objects telling the author what to update in the documentation.
@@ -558,13 +558,14 @@ class UpdateSuggestionGenerator:
 # UpdatePatternLearner
 # ---------------------------------------------------------------------------
 
-class UpdatePatternLearner:
+class UpdatePatternLearner(BaseMembrane):
     """
     Learns from observed (CodeChange, DocumentUpdate) pairs and improves
     future suggestion accuracy by building a pattern library.
     """
 
     def __init__(self) -> None:
+        super().__init__()
         self._patterns: list[UpdatePattern] = []
 
     def learn(self, code_change: CodeChange, doc_update: DocumentUpdate) -> UpdatePattern:

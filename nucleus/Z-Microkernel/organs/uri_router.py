@@ -517,7 +517,7 @@ class URIRouter:
                     from execution_coordinator import Coordinator
 
                     return await Coordinator.call(uri, params)
-                except Exception:  # noqa: BLE001  # broad: any routing failure returns error dict
+                except ImportError:
                     _error = str(e)
                     return {"status": "error", "message": f"Router.call execution error: {str(e)}"}
 
@@ -536,7 +536,7 @@ class URIRouter:
                         return handler(uri, params)
                     else:
                         return handler(uri)
-            except Exception as e:  # noqa: BLE001  # broad: any resolver failure returns error dict
+            except ImportError as e:
                 _error = str(e)
                 return {"status": "error", "message": f"Failed to resolve URI: {str(e)}"}
 

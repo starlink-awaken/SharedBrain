@@ -111,7 +111,7 @@ def _health_check(timeout_s: float = 2.0) -> bool:
     try:
         with urllib.request.urlopen(url, timeout=timeout_s):
             return True
-    except Exception:  # noqa: BLE001
+    except (OSError, ValueError):
         return False
 
 
@@ -121,7 +121,7 @@ def _health_server_check(timeout_s: float = 2.0) -> bool:
     try:
         with urllib.request.urlopen(url, timeout=timeout_s):
             return True
-    except Exception:  # noqa: BLE001
+    except (OSError, ValueError):
         return False
 
 
@@ -131,7 +131,7 @@ def _mcp_check(timeout_s: float = 2.0) -> bool:
     try:
         with urllib.request.urlopen(url, timeout=timeout_s):
             return True
-    except Exception:  # noqa: BLE001
+    except (OSError, ValueError):
         return False
 
 
@@ -362,7 +362,7 @@ def daemon_status() -> None:
                 _log.info("   Uptime:  %ss", uptime)
             if version != "?":
                 _log.info("   Version: %s", version)
-        except Exception:  # noqa: BLE001
+        except (json.JSONDecodeError, ValueError, OSError):
             pass
     else:
         if pid:

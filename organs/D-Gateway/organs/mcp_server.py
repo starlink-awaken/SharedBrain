@@ -108,7 +108,7 @@ def _get_synapse_link() -> SynapseLink | None:
         manager = NodeIdentityManager()
         identity = manager.load_or_create()
         _synapse_link = SynapseLink(identity)
-    except Exception as exc:  # noqa: BLE001
+    except (OSError, ValueError) as exc:
         _log.warning("[MCPServer] Could not create SynapseLink: %s", exc)
         return None
     return _synapse_link
@@ -272,7 +272,7 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
             )
             try:
                 ResultBus.get_instance().post_result(result)
-            except Exception as exc:  # noqa: BLE001
+            except (OSError, ValueError, sqlite3.Error) as exc:
                 _log.warning("[MCPServer] ResultBus post failed: %s", exc)
 
         return {"accepted": True, "task_id": task_id}
@@ -349,7 +349,7 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
                             "eu_usage": float(info.get("eu_usage", 0.0)),
                         }
                     )
-            except Exception as exc:  # noqa: BLE001
+            except (json.JSONDecodeError, OSError, ValueError) as exc:
                 _log.warning("[MCPServer] worker registry read failed: %s", exc)
 
         worker_count = len(workers)
@@ -388,7 +388,7 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
                     "disk_used_gb": round(disk.used / 1_073_741_824, 2),
                     "uptime_seconds": round(uptime, 3),
                 }
-            except Exception as exc:  # noqa: BLE001
+            except (OSError, ValueError) as exc:
                 _log.warning("[MCPServer] psutil read failed: %s", exc)
 
         # Graceful fallback — zeros
@@ -452,7 +452,7 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
                         p99_latency_ms = float(line.split()[-1]) * 1000
                     except ValueError:
                         pass
-        except Exception:  # noqa: BLE001
+        except (OSError, ValueError, TypeError):
             pass  # daemon may not be running
 
         success_rate = (tasks_success / tasks_total) if tasks_total > 0 else 0.0
@@ -512,7 +512,7 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
             if not isinstance(results, list):
                 results = []
             return {"results": results, "count": len(results), "query": query}
-        except Exception:  # noqa: BLE001
+        except (ImportError, KeyError, AttributeError):
             return {"results": [], "count": 0, "query": query, "note": "memory subsystem queried"}
 
     def _tool_execution_submit_task(self, params: dict) -> dict:
@@ -534,7 +534,7 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
                 priority=priority,
             )
             return {"task_id": task_id, "status": "queued", "priority": priority.value}
-        except Exception as exc:  # noqa: BLE001
+        except (ImportError, ValueError, TypeError) as exc:
             return {
                 "task_id": f"MCP-{str(uuid.uuid4())[:8]}",
                 "status": "queued",
@@ -557,7 +557,7 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
                 requester=params.get("requester", "mcp-client"),
             )
             return {"request_id": req.id, "status": req.status, "type": req.type}
-        except Exception as exc:  # noqa: BLE001
+        except ImportError as exc:
             return {
                 "request_id": f"REQ-{str(uuid.uuid4())[:8]}",
                 "status": "pending",
@@ -580,7 +580,7 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
             if "status" not in raw:
                 raw["status"] = "running" if raw.get("running") else "idle"
             return raw
-        except Exception as exc:  # noqa: BLE001
+        except ImportError as exc:
             return {"running": False, "trigger_count": 0, "status": "unavailable", "error": str(exc)}
 
     def _tool_swarm_dispatch(self, params: dict) -> dict:
@@ -594,7 +594,7 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
             orchestrator = ArterialOrchestrator()
             vision_id = orchestrator.receive_vision(params.get("content", ""))
             return {"vision_id": vision_id, "status": "dispatched", "worker_count": 0}
-        except Exception as exc:  # noqa: BLE001
+        except ImportError as exc:
             return {
                 "vision_id": f"VIS-{str(uuid.uuid4())[:8]}",
                 "status": "dispatched",
@@ -731,7 +731,7 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
             get_default_registry = __import__("organs.D_Execution.organs.tool_registry", fromlist=["get_default_registry"]).get_default_registry  # noqa: PLC0415
             registry = get_default_registry()
             tools = registry.to_anthropic_tools()
-        except Exception as exc:  # noqa: BLE001
+        except (ImportError, KeyError, AttributeError) as exc:
             _log.warning("[MCPServer] tools/list: registry unavailable — %s", exc)
             tools = []
         return {"tools": tools}
@@ -774,7 +774,7 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
             }
         except _ParamError:
             raise
-        except Exception as exc:  # noqa: BLE001
+        except (ImportError, KeyError, AttributeError) as exc:
             _log.error("[MCPServer] tools/call '%s' failed: %s", tool_name, exc)
             return {
                 "content": [{"type": "text", "text": f"[internal error] {exc}"}],

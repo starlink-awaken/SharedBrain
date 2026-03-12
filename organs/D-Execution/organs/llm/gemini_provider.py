@@ -15,6 +15,11 @@ import os
 
 from organs.D_Execution.organs.llm.provider import LLMProvider, LLMRequest, LLMResponse
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -28,7 +33,7 @@ from organs.D_Execution.organs.llm.provider import LLMProvider, LLMRequest, LLMR
 _log = logging.getLogger(__name__)
 
 
-class GeminiProvider(LLMProvider):
+class GeminiProvider(LLMProvider, BaseMembrane):
     """Google Gemini provider via the ``google-generativeai`` SDK (optional dependency).
 
     This is a stub implementation supporting single-turn text generation.
@@ -51,6 +56,7 @@ class GeminiProvider(LLMProvider):
         return ["gemini-1.5-pro", "gemini-1.5-flash", "gemini-2.0-flash"]
 
     def __init__(self, api_key: str | None = None) -> None:
+        super().__init__()
         self._api_key: str = api_key or os.environ.get("GOOGLE_API_KEY", "")
 
     # ------------------------------------------------------------------
@@ -116,7 +122,7 @@ class GeminiProvider(LLMProvider):
                 text = getattr(chunk, "text", None)
                 if text:
                     yield text
-        except Exception as exc:  # noqa: BLE001
+        except (ImportError, KeyError, AttributeError) as exc:
             _log.warning("GeminiProvider.stream_generate fell back to base: %s", exc)
             async for chunk in super().stream_generate(request):
                 yield chunk

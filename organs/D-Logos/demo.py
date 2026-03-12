@@ -33,6 +33,11 @@ import shutil
 import tempfile
 from pathlib import Path
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 _log = logging.getLogger(__name__)
 
 # 切换到 organs 目录
@@ -196,7 +201,7 @@ print(f"    通过率: {benchmark.pass_rate:.1%}")
 
 
 # 模拟对齐报告验证
-class MockReport:
+class MockReport(BaseMembrane):
     id = "alignment-report-001"
     total_declarations = 100
     total_entities = 120

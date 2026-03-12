@@ -8,6 +8,11 @@ from nucleus.interfaces.synapse import ISynapseWorker, MessageEnvelope, Receipt
 from nucleus.Z_Microkernel.mesh.synapse.registry import get_synapse_registry
 from organs.D_Execution.organs.engine.agent_daemon_base import AgentDaemonBase
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 """
 ---
 Type: Worker
@@ -33,7 +38,7 @@ _log = logging.getLogger(__name__)
 HAS_SYNAPSE_REGISTRY = True
 
 
-class HitlWorker(AgentDaemonBase, ISynapseWorker):
+class HitlWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
     def __init__(self, agent_id: str, persona: str, capabilities: list[str]):
         super().__init__(
             agent_id=agent_id,

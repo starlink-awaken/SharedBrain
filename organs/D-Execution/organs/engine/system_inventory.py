@@ -13,6 +13,12 @@ from __future__ import annotations
 
 import logging
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
 
@@ -29,8 +35,9 @@ _log = logging.getLogger(__name__)
 # 职责: 在“附身模式”下，向宿主 Agent 暴露 B-OS 的物理肌肉与可用接口。
 
 
-class SystemInventory:
+class SystemInventory(BaseMembrane):
     def __init__(self):
+        super().__init__()
         self.capabilities = {}
 
     def register(self, name, description, methods):

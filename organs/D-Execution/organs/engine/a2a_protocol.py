@@ -43,7 +43,7 @@ Summary: "A2A Swarm Protocol with SynapseRouter bridge for unified envelope rout
 _log = logging.getLogger(__name__)
 
 
-class DeliveryResult(dict):
+class DeliveryResult(dict, BaseMembrane):
     """A JSON-RPC frame dict that is also awaitable for async transport delivery.
 
     Sync callers receive a regular dict (the JSON-RPC frame).
@@ -117,7 +117,7 @@ class A2AProtocol(BaseMembrane):
             try:
                 ledger_mod = importlib.import_module("organs.D_Economy.organs.energy_ledger")
                 self._energy_ledger = ledger_mod.EnergyLedger()
-            except Exception as exc:  # noqa: BLE001
+            except ImportError as exc:
                 _log.debug("[A2A] failed to load EnergyLedger (fail-open): %s", exc)
         return self._energy_ledger
 
@@ -128,7 +128,7 @@ class A2AProtocol(BaseMembrane):
                     "organs.D_Execution.organs.engine.capability_registry"
                 )
                 self._registry = registry_mod.CapabilityRegistry()
-            except Exception as exc:  # noqa: BLE001
+            except ImportError as exc:
                 _log.debug("[A2A] failed to load CapabilityRegistry (fail-open): %s", exc)
         return self._registry
 
@@ -403,7 +403,7 @@ class A2AProtocol(BaseMembrane):
             try:
                 resp = self.send_request(from_agent, target, method, params)
                 return (target, True, resp)
-            except Exception as exc:  # noqa: BLE001
+            except (OSError, ValueError, RuntimeError) as exc:
                 _log.warning("fanout: send to %s failed: %s", target, exc)
                 return (target, False, str(exc))
 

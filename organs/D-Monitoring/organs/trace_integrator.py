@@ -40,11 +40,17 @@ from organs.D_Monitoring.organs.alert_router import AlertRouter
 from organs.D_Monitoring.organs.metrics_collector import MetricsCollector
 from organs.D_Monitoring.organs.slo_recorder import SLORecorder
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 # Minimum samples before triggering alert evaluation (avoids noise at startup)
 _MIN_SAMPLES_FOR_ALERT = 10
 
 
-class TraceIntegrator:
+class TraceIntegrator(BaseMembrane):
     """AOP bridge: TraceContext lifecycle → MetricsCollector → SLORecorder → AlertRouter.
 
     Designed as a lightweight singleton to be injected at the uri_router boundary.
@@ -61,6 +67,7 @@ class TraceIntegrator:
         slo_db: str = "data/db/organs/monitoring/slo.db",
         alerts_db: str = "data/db/organs/monitoring/alerts.db",
     ) -> None:
+        super().__init__()
         self.metrics_collector = MetricsCollector(db_path=metrics_db)
         self.slo_recorder = SLORecorder(db_path=slo_db)
         self.alert_router = AlertRouter(db_path=alerts_db)

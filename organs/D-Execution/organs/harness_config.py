@@ -15,11 +15,17 @@ from typing import Any
 
 import yaml
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
 
-class HarnessConfig:
+
+class HarnessConfig(BaseMembrane):
     """Harness controller configuration — loaded from YAML or constructed with defaults."""
 
     def __init__(self, data: dict[str, Any] | None = None) -> None:
+        super().__init__()
         self._data: dict[str, Any] = data or {}
         self._apply_env_overrides()
 
@@ -33,7 +39,7 @@ class HarnessConfig:
             if isinstance(data.get("harness"), dict):
                 data = data["harness"]
             return cls(data)
-        except Exception:  # noqa: BLE001
+        except (yaml.YAMLError, ValueError, OSError):
             return cls()
 
     def get(self, key: str, default: Any = None) -> Any:

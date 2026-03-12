@@ -219,7 +219,7 @@ def main() -> None:
     for fn in sections:
         try:
             fn()  # type: ignore[operator]
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001 — calls user-provided demo section functions; cannot predict exception types
             print(f"  ❌ ERROR in {fn.__name__}: {exc}")  # type: ignore[union-attr]
             errors.append(str(exc))
 

@@ -308,7 +308,7 @@ def handle_status(args):
             console.print(dashboard.render_panel())
         else:
             console.print("[info]SLO:[/] no latency data recorded yet")
-    except Exception as exc:  # noqa: BLE001
+    except ImportError as exc:
         console.print(f"[info]SLO:[/] unavailable ({exc})")
         print_info("Hint: SLO module may not be installed — check organs/D_Monitoring/")
 
@@ -318,7 +318,7 @@ def handle_status(args):
 
         console.print("[info]Alert system:[/] module loaded ✓")
         _ = AlertManager  # confirms importability
-    except Exception as exc:  # noqa: BLE001
+    except ImportError as exc:
         console.print(f"[info]Alert system:[/] unavailable ({exc})")
         print_info("Hint: alerting module unavailable — check organs/D_Monitoring/alerting.py")
 
@@ -677,7 +677,7 @@ def handle_health(args):  # noqa: C901
             console.print(dashboard.render_panel())
         else:
             console.print("[info]SLO:[/] no latency data recorded yet")
-    except Exception as exc:  # noqa: BLE001
+    except ImportError as exc:
         console.print(f"[info]SLO:[/] unavailable ({exc})")
         print_info("Hint: SLO module may not be installed — check organs/D_Monitoring/")
 
@@ -687,7 +687,7 @@ def handle_health(args):  # noqa: C901
 
         console.print("[info]Alert system:[/] module loaded ✓")
         _ = AlertManager  # confirms importability
-    except Exception as exc:  # noqa: BLE001
+    except ImportError as exc:
         console.print(f"[info]Alert system:[/] unavailable ({exc})")
         print_info("Hint: alerting module unavailable — check organs/D_Monitoring/alerting.py")
 
@@ -734,7 +734,7 @@ def handle_possess(args):
         print_error(f"Invalid YAML in soul file: {e}")
         print_info("Hint: validate YAML syntax — check indentation, colons, and quoting")
         sys.exit(EXIT_ERROR)
-    except Exception as e:  # noqa: BLE001
+    except (yaml.YAMLError, ValueError, OSError) as e:
         print_error(f"Cannot read soul file: {e}")
         print_info("Try: check file permissions — or use bos possess --list to browse roles")
         sys.exit(EXIT_ERROR)
@@ -796,7 +796,7 @@ def handle_possess(args):
         print_info("Try: bos daemon start — then retry bos possess")
         print_info("Check logs at logs/bos.log for details, or run: bos doctor")
         sys.exit(EXIT_ERROR)
-    except Exception as e:  # noqa: BLE001
+    except (OSError, ValueError) as e:
         print_warning(f"Daemon call failed (non-fatal): {e}")
         print_info("Try: bos daemon start — if you need remote session registration")
 
@@ -825,7 +825,7 @@ def handle_unpossess(args):
     try:
         with open(SESSION_FILE) as f:
             session_data = json.load(f)
-    except Exception as e:  # noqa: BLE001
+    except (json.JSONDecodeError, ValueError, OSError) as e:
         print_error(f"Failed to read session file: {e}")
         print_info("Hint: session file may be corrupt — delete .bos_session.json and re-possess")
         sys.exit(EXIT_ERROR)
@@ -896,7 +896,7 @@ def handle_call(args):
         _print_error_payload(e.to_payload(), "Daemon unreachable")
         print_info("Try: bos daemon start — daemon must be running for bos call")
         sys.exit(EXIT_ERROR)
-    except Exception as e:  # noqa: BLE001
+    except (OSError, ValueError) as e:
         print_error(str(e))
         print_info("Hint: verify the BOS URI format — use bos call --help for examples")
         sys.exit(EXIT_ERROR)
@@ -936,7 +936,7 @@ def handle_swarm_radar(args):
         _print_error_payload(e.to_payload(), "Daemon unreachable")
         print_info("Try: bos daemon start — swarm radar requires a live daemon connection")
         sys.exit(EXIT_ERROR)
-    except Exception as e:  # noqa: BLE001
+    except (OSError, ValueError) as e:
         print_error(str(e))
         print_info("Try: bos doctor — for a detailed system self-diagnosis")
         sys.exit(EXIT_ERROR)
@@ -1003,7 +1003,7 @@ def handle_swarm_nodes(args):
         )
         print_info("Ensure the daemon is running: bos daemon start")
         sys.exit(EXIT_ERROR)
-    except Exception as e:  # noqa: BLE001
+    except (OSError, ValueError) as e:
         print_error(str(e))
         print_info("Try: bos daemon restart — or check gateway logs for details")
         sys.exit(EXIT_ERROR)
@@ -1022,7 +1022,7 @@ def handle_task_submit(args):
         try:
             with open(args.file) as f:
                 intent_data = yaml.safe_load(f)
-        except Exception as e:  # noqa: BLE001
+        except (yaml.YAMLError, ValueError, OSError) as e:
             print_error(f"Failed to read intent file: {e}")
             print_info("Hint: verify the file path exists and contains valid YAML")
             return
@@ -1060,7 +1060,7 @@ def handle_task_submit(args):
             "suggested_swarm_size": _result.suggested_swarm_size,
             "suggested_roles": _result.suggested_roles,
         }
-    except Exception as _clf_err:  # noqa: BLE001 — classifier is non-critical
+    except (OSError, ImportError, KeyError, AttributeError) as _clf_err:
         print_warning(f"IntentClassifier unavailable (non-fatal): {_clf_err}")
     # ──────────────────────────────────────────────────────────────────────
 
@@ -1087,7 +1087,7 @@ def handle_task_submit(args):
             _print_error_payload(e.to_payload(), "Daemon unreachable")
             print_info("Try: bos daemon start — then retry bos task submit")
             sys.exit(EXIT_ERROR)
-        except Exception as e:  # noqa: BLE001
+        except (OSError, ValueError) as e:
             live.stop()
             print_error(str(e))
             print_info("Hint: check your intent payload — use bos task submit --help for usage")
@@ -1132,7 +1132,7 @@ def handle_task_list(args):
             console.print(table)
         else:
             _print_error_payload(result, "Failed to list tasks")
-    except Exception as e:  # noqa: BLE001
+    except (OSError, ValueError) as e:
         print_error(str(e))
         print_info("Try: bos daemon start — daemon may not be running")
 
@@ -1163,7 +1163,7 @@ def handle_task_status(args):
         _print_error_payload(e.to_payload(), "Daemon unreachable")
         print_info("Try: bos daemon start — then retry bos task status <task_id>")
         sys.exit(EXIT_ERROR)
-    except Exception as e:  # noqa: BLE001
+    except (ValueError, TypeError) as e:
         print_error(str(e))
         print_info("Hint: verify the task ID — use bos task list to see active tasks")
         sys.exit(EXIT_ERROR)
@@ -1209,7 +1209,7 @@ def handle_memory_query(args):
             console.print(tree)
         else:
             _print_error_payload(result, "Failed to query FactGraph")
-    except Exception as e:  # noqa: BLE001
+    except ImportError as e:
         print_error(str(e))
         print_info("Try: bos daemon start — or verify entity name with bos memory --help")
 
@@ -1617,7 +1617,7 @@ def handle_results_show(args):
         # Also print markdown for copy-pasteable output when verbose
         if getattr(args, "verbose", False):
             console.print("\n" + report.markdown_report)
-    except Exception as _exc:  # noqa: BLE001
+    except (OSError, ImportError, KeyError, AttributeError) as _exc:
         # Graceful fallback — show raw Panel
         from rich.panel import Panel
 
@@ -1697,7 +1697,7 @@ def handle_mcp(args):
         except ProcessLookupError:
             os.remove(pid_file)
             print_warning("MCP server process not found — cleaned up stale PID file")
-        except Exception as e:  # noqa: BLE001
+        except (OSError, ValueError, TypeError) as e:
             print_error(f"Failed to stop MCP server: {e}")
             print_info("Try: check file permissions or kill the MCP process manually with kill <pid>")
 

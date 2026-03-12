@@ -21,6 +21,12 @@ try:
 except ImportError:
     from organs.D_Memory.organs.role_profile import RoleProfile, RoleType
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -68,13 +74,14 @@ class RoleNotFoundError(RoleStorageError):
     pass
 
 
-class RoleStorage:
+class RoleStorage(BaseMembrane):
     """
     Storage engine for Role Profiles.
     Handles CRUD operations with SQLite persistence.
     """
 
     def __init__(self, db_path: str):
+        super().__init__()
         self.db_path = db_path
         self._lock = threading.RLock()
         self._init_db()
@@ -417,6 +424,6 @@ class RoleStorage:
                     data["state"] = json.loads(data["state"])
                     data["metadata"] = json.loads(data["metadata"]) if data["metadata"] else {}
                     results.append(RoleProfile.from_dict(data))
-                except Exception:  # noqa: BLE001
+                except (json.JSONDecodeError, ValueError, KeyError, AttributeError):
                     continue
             return results

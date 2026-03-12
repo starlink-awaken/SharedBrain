@@ -214,7 +214,7 @@ class MigrationAssistant:
                     stats["fixed"] += 1
                 else:
                     stats["skipped"] += 1
-            except Exception as e:  # noqa: BLE001
+            except (KeyError, AttributeError) as e:
                 _log.error(f"Failed to fix {violation.violation_id}: {e}")
                 stats["failed"] += 1
 

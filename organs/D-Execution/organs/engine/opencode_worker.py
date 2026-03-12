@@ -6,6 +6,11 @@ import subprocess
 
 from nucleus.Z_Spore.engine.agent_daemon_base import AgentDaemonBase
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 """
 ---
 Type: Infrastructure
@@ -34,7 +39,7 @@ _log = logging.getLogger(__name__)
 
 
 
-class OpenCodeWorker(AgentDaemonBase):
+class OpenCodeWorker(AgentDaemonBase, BaseMembrane):
     """真·侦察兵：执行物理磁盘扫描并生成结构化报告"""
 
     def __init__(self, **kwargs):

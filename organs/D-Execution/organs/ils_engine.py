@@ -49,6 +49,11 @@ from .ils_types import (
     ValidationResult,
 )
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 logger = logging.getLogger(__name__)
 
 # ============================================================================
@@ -56,7 +61,7 @@ logger = logging.getLogger(__name__)
 # ============================================================================
 
 
-class ImmuneLawSystem(ShieldMixin, WitnessMixin):
+class ImmuneLawSystem(ShieldMixin, WitnessMixin, BaseMembrane):
     """
     Unified Immune & Law System (ILS)
 
@@ -78,6 +83,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
         If plugins are not provided, ILS will initialize with default implementations
         (wrapping existing components from 08-infrastructure/02-systems/governance/).
         """
+        super().__init__()
         self.authorizer = authorizer or DefaultAuthorizer()
         self.health_checker = health_checker or DefaultHealthChecker()
         self.event_logger = event_logger or DefaultEventLogger()

@@ -81,10 +81,15 @@ try:
 except ImportError:
     HAS_SYNAPSE_REGISTRY = False
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 logger = logging.getLogger("bos_daemon.cli_avatar_worker")
 
 
-class CliAvatarWorker(ISynapseWorker):
+class CliAvatarWorker(ISynapseWorker, BaseMembrane):
     """
     A worker that acts as a physical body for an external CLI (like claude-code).
     It listens to the bos_agent_router message bus. When a task arrives, it:
@@ -97,6 +102,7 @@ class CliAvatarWorker(ISynapseWorker):
     def __init__(
         self, worker_id: str, cli_command: list[str], persona: str, capabilities: list[str]
     ):
+        super().__init__()
         self.worker_id = worker_id
         self.cli_command = cli_command  # e.g., ["claude", "-p"]
         self.persona = persona

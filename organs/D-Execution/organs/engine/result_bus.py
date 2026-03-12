@@ -33,8 +33,14 @@ try:
 except ImportError:
     TaskResult = None  # type: ignore[assignment,misc]
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
 
-class ResultBus:
+
+class ResultBus(BaseMembrane):
     """In-process result routing: SwarmResultCollector → possessing session.
 
     Thread-safe singleton for the process lifetime. Workers post
@@ -55,6 +61,7 @@ class ResultBus:
 
     def __init__(self) -> None:
         # worker_id → list[TaskResult]
+        super().__init__()
         self._pending: dict[str, list] = {}
         # worker_id → list[Callable[[TaskResult], None]]
         self._callbacks: dict[str, list[Callable]] = {}

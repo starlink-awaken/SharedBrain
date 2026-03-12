@@ -184,7 +184,7 @@ def start_swarm_standby_workers() -> None:
                     )
                     logger.info("[%s] Replied to %s.", worker_id, msg["source"])
                 time.sleep(3)
-            except Exception as exc:  # noqa: BLE001
+            except (KeyError, AttributeError) as exc:
                 logger.error("[%s] Error in standby loop: %s", worker_id, exc)
                 time.sleep(3)
 
@@ -215,7 +215,7 @@ def start_swarm_standby_workers() -> None:
     try:
         _swarm_manager = _load_swarm_lifecycle_manager_class()()
         logger.info("🧬 SwarmLifecycleManager initialised and ready for on-demand hatching.")
-    except Exception as exc:  # noqa: BLE001
+    except (ImportError, OSError, ValueError) as exc:
         logger.warning("SwarmLifecycleManager unavailable: %s", exc)
 
     # ------------------------------------------------------------------

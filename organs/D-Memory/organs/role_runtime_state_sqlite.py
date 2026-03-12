@@ -31,6 +31,11 @@ from typing import Any
 
 from organs.D_Memory.organs.role_runtime_state import RoleRuntimeState, RoleRuntimeStateStorage
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 _log = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
@@ -38,7 +43,7 @@ _log = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 
-class SQLiteRoleStateStore(RoleRuntimeStateStorage):
+class SQLiteRoleStateStore(RoleRuntimeStateStorage, BaseMembrane):
     """SQLite-backed role runtime state store.
 
     Extends :class:`RoleRuntimeStateStorage` with a dict-based API so callers
@@ -62,6 +67,7 @@ class SQLiteRoleStateStore(RoleRuntimeStateStorage):
     _lock: threading.Lock = threading.Lock()
 
     def __init__(self, db_path: str | None = None) -> None:
+        super().__init__()
         import os
 
         root = os.environ.get("BOS_ROOT", ".")

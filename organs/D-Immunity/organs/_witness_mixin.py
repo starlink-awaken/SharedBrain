@@ -22,6 +22,11 @@ from typing import Any
 
 from .ils_types import Event, EventType
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 """
 Type: Infrastructure
 Status: ACTIVE
@@ -48,7 +53,7 @@ Tags:
 _log = logging.getLogger(__name__)
 
 
-class WitnessMixin:
+class WitnessMixin(BaseMembrane):
     """
     WITNESS pillar mixin: audit trail and event recording.
     """

@@ -246,7 +246,7 @@ class ExecutionScheduler(BaseMembrane):
         try:
             shutil.rmtree(path)
             return True
-        except Exception:  # noqa: BLE001
+        except OSError:
             return False
 
     def get_queue_stats(self) -> dict[str, int]:

@@ -37,10 +37,16 @@ import logging
 import time
 from pathlib import Path
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
 
-class HarnessLogger:
+class HarnessLogger(BaseMembrane):
     """Structured event logger for HarnessController audit trails.
 
     Logs events in JSON format to both the Python logging system and,
@@ -52,6 +58,7 @@ class HarnessLogger:
     """
 
     def __init__(self, log_dir: str | None = None, level: int = logging.INFO) -> None:
+        super().__init__()
         self._level = level
         self._log_dir: Path | None = None
         self._log_file = None

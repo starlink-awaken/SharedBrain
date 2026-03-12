@@ -169,7 +169,7 @@ class EntropyScanner(BaseScanner):
                     tree = ast.parse(content, filename=str(file_path))
                     self._extract_dependencies(tree, module, file_path)
 
-                except Exception:  # noqa: BLE001
+                except OSError:
                     continue
 
     def _extract_dependencies(self, tree: ast.AST, module: str, file_path: Path):

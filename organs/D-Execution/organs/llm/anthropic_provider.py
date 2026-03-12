@@ -16,6 +16,11 @@ from collections.abc import AsyncIterator
 
 from organs.D_Execution.organs.llm.provider import LLMProvider, LLMRequest, LLMResponse
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -28,7 +33,7 @@ from organs.D_Execution.organs.llm.provider import LLMProvider, LLMRequest, LLMR
 _log = logging.getLogger(__name__)
 
 
-class AnthropicProvider(LLMProvider):
+class AnthropicProvider(LLMProvider, BaseMembrane):
     """Claude API provider via the ``anthropic`` SDK (optional dependency).
 
     Environment variables:
@@ -56,6 +61,7 @@ class AnthropicProvider(LLMProvider):
         api_key: str | None = None,
         default_model: str = "claude-3-5-sonnet-20241022",
     ) -> None:
+        super().__init__()
         self._api_key: str = api_key or os.environ.get("ANTHROPIC_API_KEY", "")
         self.default_model: str = default_model
         self._client: object | None = None

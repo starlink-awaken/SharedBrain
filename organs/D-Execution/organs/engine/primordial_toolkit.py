@@ -24,6 +24,12 @@ from pathlib import Path
 
 import yaml
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -56,8 +62,9 @@ Constraint: "[!!] HOLOGRAPHIC_SSOT_STABLE"
 _log = logging.getLogger(__name__)
 
 
-class PrimordialSoil:
+class PrimordialSoil(BaseMembrane):
     def __init__(self, root_dir=None):
+        super().__init__()
         self.root = Path(root_dir or os.environ.get("BOS_ROOT", os.getcwd()))
         self._bus = None
         self.cognitive_queue = []  # 用于存放等待摘要生成的节点 [TSK-401]

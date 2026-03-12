@@ -181,7 +181,7 @@ def handle_plugin_info(args) -> None:  # noqa: ANN001
     except FileNotFoundError:
         print_error(f"Plugin {args.name!r} not found.")
         sys.exit(1)
-    except Exception as exc:  # noqa: BLE001
+    except (ImportError, AttributeError, OSError) as exc:
         print_error(f"Failed to load plugin {args.name!r}: {exc}")
         sys.exit(1)
 
@@ -219,7 +219,7 @@ def handle_plugin_publish(args) -> None:  # noqa: ANN001
     try:
         with manifest_path.open() as fh:
             manifest: dict = yaml.safe_load(fh) or {}
-    except Exception as exc:  # noqa: BLE001
+    except (yaml.YAMLError, ValueError, OSError) as exc:
         print_error(f"Failed to parse plugin.yaml: {exc}")
         sys.exit(1)
 

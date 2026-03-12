@@ -5,6 +5,11 @@ from abc import ABC, abstractmethod
 
 from .ils_types import ActionIntent, Event
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 """
 ---
 Type: Organ
@@ -50,7 +55,7 @@ _log = logging.getLogger(__name__)
 
 
 
-class AuthorizerPlugin(ABC):
+class AuthorizerPlugin(ABC, BaseMembrane):
     """Abstract authorizer — decides permit/deny for an ActionIntent."""
 
     @abstractmethod
@@ -63,7 +68,7 @@ class AuthorizerPlugin(ABC):
         """
 
 
-class EventLoggerPlugin(ABC):
+class EventLoggerPlugin(ABC, BaseMembrane):
     """Abstract event logger — persists or forwards ILS audit events."""
 
     @abstractmethod
@@ -71,7 +76,7 @@ class EventLoggerPlugin(ABC):
         """Persist or forward *event*."""
 
 
-class HealthCheckerPlugin(ABC):
+class HealthCheckerPlugin(ABC, BaseMembrane):
     """Abstract health checker — reports overall system load/health."""
 
     @abstractmethod

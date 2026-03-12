@@ -15,6 +15,14 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            pass
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -126,10 +134,11 @@ class ToolResult:
         }
 
 
-class ToolRegistry:
+class ToolRegistry(BaseMembrane):
     """Central registry for all executable tools."""
 
     def __init__(self) -> None:
+        super().__init__()
         self._tools: dict[str, tuple[ToolSchema, Callable[..., Any]]] = {}
 
     def register(self, schema: ToolSchema, handler: Callable[..., Any]) -> None:

@@ -720,7 +720,7 @@ class SecureDomainBus:
 
             plaintext = self.encryptor.decrypt(target_domain, source_domain, encrypted)
             return json.loads(plaintext)
-        except Exception as e:  # noqa: BLE001
+        except (json.JSONDecodeError, ValueError, KeyError, AttributeError) as e:
             logger.error(f"Decryption failed: {e}")
             return event.payload
 

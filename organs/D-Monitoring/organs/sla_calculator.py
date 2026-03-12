@@ -28,6 +28,12 @@ from pathlib import Path
 
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
@@ -47,7 +53,7 @@ CREATE INDEX IF NOT EXISTS idx_sla_service_time
 """
 
 
-class SLACalculator:
+class SLACalculator(BaseMembrane):
     """99.5% availability calculator with rolling window, history persistence,
     breach detection, and alert callbacks.
 
@@ -64,6 +70,7 @@ class SLACalculator:
         db_path: str | None = None,
         window_hours: int = 24,
     ) -> None:
+        super().__init__()
         self._db_path: str = db_path or ":memory:"
         self._window_hours: int = window_hours
         self._alert_callbacks: list[Callable[[str, float, float], None]] = []

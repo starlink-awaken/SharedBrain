@@ -36,10 +36,16 @@ import sqlite3
 
 from .closure_table_index import ClosureTableIndex
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
 
-class FactIndex:
+class FactIndex(BaseMembrane):
     """Semantic fact storage backed by a ClosureTableIndex for graph traversal.
 
     Facts are stored in a SQLite ``facts`` table containing:
@@ -52,6 +58,7 @@ class FactIndex:
     """
 
     def __init__(self, db_path: str = ":memory:") -> None:
+        super().__init__()
         self._db_path = db_path
         self._graph = ClosureTableIndex(db_path=db_path)
         self._conn: sqlite3.Connection | None = None

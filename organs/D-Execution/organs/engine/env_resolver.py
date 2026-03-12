@@ -44,7 +44,7 @@ try:
 except ImportError:
 
     def get_registry():  # type: ignore[misc]
-        class _NoopCounter:
+        class _NoopCounter(BaseMembrane):
             def inc(self, *a, **kw):
                 pass
 
@@ -54,7 +54,7 @@ except ImportError:
             def get(self):
                 return 0
 
-        class _NoopGauge:
+        class _NoopGauge(BaseMembrane):
             def set(self, *a, **kw):
                 pass
 
@@ -67,14 +67,14 @@ except ImportError:
             def get(self):
                 return 0
 
-        class _NoopHistogram:
+        class _NoopHistogram(BaseMembrane):
             def observe(self, *a, **kw):
                 pass
 
             def get_stats(self):
                 return {"count": 0, "sum": 0, "avg": 0}
 
-        class _NoopRegistry:
+        class _NoopRegistry(BaseMembrane):
             def counter(self, *a, **kw):
                 return _NoopCounter()
 
@@ -87,7 +87,7 @@ except ImportError:
         return _NoopRegistry()
 
 
-class EnvResolver:
+class EnvResolver(BaseMembrane):
     _instance = None
 
     def __new__(cls):
@@ -166,6 +166,12 @@ class EnvResolver:
         """
         import time
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
         # 记录调用
         self._resolve_calls.inc()
         start_time = time.perf_counter()
@@ -235,7 +241,7 @@ class EnvResolver:
 
 
 # 全局单例代理类（向后兼容）
-class _ConfigProxy:
+class _ConfigProxy(BaseMembrane):
     """Config 的代理类，实现懒加载和向后兼容"""
 
     def __getattr__(self, name):

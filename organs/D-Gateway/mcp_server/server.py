@@ -441,7 +441,7 @@ def governance_submit(
             requester=requester,
         )
         return {"request_id": result.id, "status": result.status, "message": "submitted"}
-    except Exception as e:  # noqa: BLE001
+    except (OSError, ImportError, KeyError, AttributeError) as e:
         return {"error": str(e), "status": "failed"}
 
 
@@ -458,6 +458,12 @@ def run(transport: str = "stdio", port: int | None = None):
 
 if __name__ == "__main__":
     import argparse
+
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
 
     parser = argparse.ArgumentParser(description="B-OS MCP Server")
     parser.add_argument(

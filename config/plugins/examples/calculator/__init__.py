@@ -170,7 +170,7 @@ class CalculatorPlugin(SynapsePlugin):
                 "eu_consumed": 0.0,
                 "error": f"Unknown action: {action}",
             }
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001 — plugin sandbox: safe_eval and action dispatch may raise any exception; caller gets error dict
             return {
                 "success": False,
                 "result": None,

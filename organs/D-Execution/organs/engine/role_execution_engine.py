@@ -79,6 +79,12 @@ except ImportError:
     HAS_MAPPER = False
     RoleWorkerMapper = None
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 
 
 @dataclass
@@ -105,7 +111,7 @@ class ExecutionResult:
     error: str | None = None
 
 
-class RoleExecutionEngine:
+class RoleExecutionEngine(BaseMembrane):
     """
     角色执行引擎 - 连接Role系统和突触执行层
 
@@ -137,6 +143,7 @@ class RoleExecutionEngine:
             router: SynapseRouter实例
             memory_manager: 记忆管理器实例
         """
+        super().__init__()
         self.role_manager = role_manager
         self.registry = registry or get_synapse_registry()
         self.router = router or get_synapse_router(registry)
@@ -459,7 +466,7 @@ class RoleExecutionEngine:
 
 
 # 简化API
-class SimpleRoleExecutor:
+class SimpleRoleExecutor(BaseMembrane):
     """
     简化角色执行器 - 无Role系统的独立模式
 
@@ -471,6 +478,7 @@ class SimpleRoleExecutor:
     """
 
     def __init__(self):
+        super().__init__()
         self.engine = RoleExecutionEngine()
 
     def login(self, role_id: str, eu_budget: float = 100.0) -> str:

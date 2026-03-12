@@ -244,7 +244,7 @@ def bridge_discovery_to_synapse(discovery: P2PDiscovery, synapse: Any) -> None:
                 )
                 synapse.add_node(node)
                 logger.info("bridge_discovery_to_synapse: registered %s (%s:%d)", node_id, ip, port)
-        except Exception as exc:  # noqa: BLE001
+        except (OSError, ValueError) as exc:
             logger.warning("bridge_discovery_to_synapse: could not add node %s: %s", node_id, exc)
 
     discovery._handle_new_node = _bridged_handle  # type: ignore[method-assign]

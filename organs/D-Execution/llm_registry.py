@@ -36,6 +36,12 @@ from dataclasses import dataclass
 
 import httpx
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
@@ -71,7 +77,7 @@ class LLMResponse:
 # ---------------------------------------------------------------------------
 
 
-class LLMProvider(ABC):
+class LLMProvider(ABC, BaseMembrane):
     """Abstract base class for all LLM provider implementations."""
 
     @abstractmethod
@@ -105,7 +111,7 @@ class LLMProvider(ABC):
 # ---------------------------------------------------------------------------
 
 
-class OllamaProvider(LLMProvider):
+class OllamaProvider(LLMProvider, BaseMembrane):
     """Local Ollama provider using the ``/api/generate`` endpoint.
 
     Environment variables:
@@ -116,6 +122,7 @@ class OllamaProvider(LLMProvider):
     _NAME = "ollama"
 
     def __init__(self) -> None:
+        super().__init__()
         self._base_url: str = os.environ.get("BOS_OLLAMA_URL", "http://localhost:11434").rstrip("/")
         self._default_model: str = os.environ.get("BOS_OLLAMA_MODEL", "llama3.2")
 
@@ -148,7 +155,7 @@ class OllamaProvider(LLMProvider):
                 )
                 resp.raise_for_status()
                 data = resp.json()
-        except Exception as exc:  # noqa: BLE001
+        except (OSError, ValueError) as exc:
             _log.warning("OllamaProvider error: %s", exc)
             return LLMResponse(
                 text="",
@@ -173,7 +180,7 @@ class OllamaProvider(LLMProvider):
 # ---------------------------------------------------------------------------
 
 
-class OpenAIProvider(LLMProvider):
+class OpenAIProvider(LLMProvider, BaseMembrane):
     """OpenAI Chat Completions provider via raw HTTP.
 
     Environment variables:
@@ -185,6 +192,7 @@ class OpenAIProvider(LLMProvider):
     _API_URL = "https://api.openai.com/v1/chat/completions"
 
     def __init__(self) -> None:
+        super().__init__()
         self._api_key: str = os.environ.get("OPENAI_API_KEY", "")
         self._default_model: str = os.environ.get("BOS_OPENAI_MODEL", "gpt-4o-mini")
 
@@ -226,7 +234,7 @@ class OpenAIProvider(LLMProvider):
                 )
                 resp.raise_for_status()
                 data = resp.json()
-        except Exception as exc:  # noqa: BLE001
+        except (OSError, ValueError) as exc:
             _log.warning("OpenAIProvider error: %s", exc)
             return LLMResponse(
                 text="",
@@ -253,7 +261,7 @@ class OpenAIProvider(LLMProvider):
 # ---------------------------------------------------------------------------
 
 
-class AnthropicProvider(LLMProvider):
+class AnthropicProvider(LLMProvider, BaseMembrane):
     """Anthropic Messages API provider via raw HTTP.
 
     Environment variables:
@@ -266,6 +274,7 @@ class AnthropicProvider(LLMProvider):
     _API_VERSION = "2023-06-01"
 
     def __init__(self) -> None:
+        super().__init__()
         self._api_key: str = os.environ.get("ANTHROPIC_API_KEY", "")
         self._default_model: str = os.environ.get(
             "BOS_ANTHROPIC_MODEL", "claude-3-haiku-20240307"
@@ -310,7 +319,7 @@ class AnthropicProvider(LLMProvider):
                 )
                 resp.raise_for_status()
                 data = resp.json()
-        except Exception as exc:  # noqa: BLE001
+        except (OSError, ValueError) as exc:
             _log.warning("AnthropicProvider error: %s", exc)
             return LLMResponse(
                 text="",
@@ -338,7 +347,7 @@ class AnthropicProvider(LLMProvider):
 # ---------------------------------------------------------------------------
 
 
-class GoogleGeminiProvider(LLMProvider):
+class GoogleGeminiProvider(LLMProvider, BaseMembrane):
     """Google Gemini provider via the ``generateContent`` REST endpoint.
 
     Environment variables:
@@ -349,6 +358,7 @@ class GoogleGeminiProvider(LLMProvider):
     _NAME = "google"
 
     def __init__(self) -> None:
+        super().__init__()
         self._api_key: str = os.environ.get("GOOGLE_API_KEY", "")
         self._default_model: str = os.environ.get("BOS_GOOGLE_MODEL", "gemini-2.0-flash")
 
@@ -394,7 +404,7 @@ class GoogleGeminiProvider(LLMProvider):
                 )
                 resp.raise_for_status()
                 data = resp.json()
-        except Exception as exc:  # noqa: BLE001
+        except (OSError, ValueError) as exc:
             _log.warning("GoogleGeminiProvider error: %s", exc)
             return LLMResponse(
                 text="",
@@ -423,7 +433,7 @@ class GoogleGeminiProvider(LLMProvider):
 # ---------------------------------------------------------------------------
 
 
-class LLMProviderRegistry:
+class LLMProviderRegistry(BaseMembrane):
     """Central registry for LLM providers.
 
     Providers are registered by name and resolved at query time.  The registry
@@ -438,6 +448,7 @@ class LLMProviderRegistry:
     """
 
     def __init__(self) -> None:
+        super().__init__()
         self._providers: dict[str, LLMProvider] = {}
         # Ordered preference list for get_best() — first local, then cloud
         self._preference_order: list[str] = ["ollama", "openai", "anthropic", "google"]

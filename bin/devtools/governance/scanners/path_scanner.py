@@ -147,7 +147,7 @@ class PathScanner(BaseScanner):
         """Check a Python file for hardcoded paths."""
         try:
             content = file_path.read_text(encoding="utf-8")
-        except Exception:  # noqa: BLE001
+        except OSError:
             return []
 
         try:

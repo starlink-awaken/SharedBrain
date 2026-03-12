@@ -55,6 +55,12 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
 ScenarioMetrics = dict[str, str | int | float | bool | None]
@@ -149,7 +155,7 @@ class BenchmarkResult:
             ],
         }
 
-class Arena:
+class Arena(BaseMembrane):
     """Evaluation harness for benchmarking SharedBrain B-OS."""
 
     # Five standard scenarios (IDs reserved)
@@ -162,6 +168,7 @@ class Arena:
     ]
 
     def __init__(self) -> None:
+        super().__init__()
         self._scenarios: dict[str, Scenario] = {}
         self._bug_replay_db: dict[str, BugReplayRecord] = {}
 
@@ -232,7 +239,7 @@ class Arena:
             if scenario.validator and not scenario.validator(raw_result):
                 success = False
                 error = "Validator returned False"
-        except Exception as exc:  # noqa: BLE001
+        except (subprocess.SubprocessError, OSError) as exc:
             error = traceback.format_exc(limit=3)
             _log.warning("Arena scenario %s failed: %s", scenario.scenario_id, exc)
 

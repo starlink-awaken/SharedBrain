@@ -709,7 +709,7 @@ class SynapseRouter:
         except RuntimeError as e:
             _log.error(f"Dispatch runtime error to {synapse_id}: {e}")
             return False, {"status": "error", "error": "RUNTIME_ERROR", "message": str(e)}
-        except Exception as e:  # noqa: BLE001
+        except OSError as e:
             _log.error(f"Dispatch unexpected error to {synapse_id}: {e}")
             return False, {"status": "error", "error": "UNEXPECTED_ERROR", "message": str(e)}
         finally:

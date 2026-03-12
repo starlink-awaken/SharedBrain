@@ -123,7 +123,7 @@ class MetadataAuditor:
         try:
             with open(filepath, encoding='utf-8') as f:
                 content = f.read(1000)  # 只读前 1000 字符
-        except Exception:  # noqa: BLE001
+        except OSError:
             return False, {}, []
 
         # 检查是否有 YAML frontmatter

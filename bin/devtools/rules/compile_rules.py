@@ -353,7 +353,7 @@ class RuleMatrixCompiler:
                 logger.info(f"Parsing [{i}/{len(md_files)}]: {file_path.name}")
                 rule_data = self.parse_file(file_path)
                 self.rules[file_path.name] = rule_data
-            except Exception as e:  # noqa: BLE001
+            except (OSError, ValueError, SyntaxError) as e:
                 logger.error(f"Error parsing {file_path}: {e}")
                 # Add error entry
                 self.rules[file_path.name] = {
@@ -439,7 +439,7 @@ def main():
         compiler.run()
         click.echo(f"Successfully compiled rule matrix to {output_file}")
         sys.exit(0)
-    except Exception as e:  # noqa: BLE001
+    except (subprocess.SubprocessError, OSError) as e:
         logger.error(f"Compilation failed: {e}")
         sys.exit(1)
 

@@ -136,7 +136,7 @@ class GarbageCollector(BaseMembrane):
                                     }
                                 )
                     conn.close()
-                except Exception as exc:  # noqa: BLE001
+                except (sqlite3.Error, KeyError, AttributeError, OSError) as exc:
                     _log.warning("scan_expired_items error in %s: %s", path, exc)
 
         return expired
@@ -158,7 +158,7 @@ class GarbageCollector(BaseMembrane):
                     conn.commit()
                     conn.close()
                     removed += cursor.rowcount
-            except Exception as exc:  # noqa: BLE001
+            except (sqlite3.Error, ValueError, TypeError, OSError) as exc:
                 _log.warning("collect error for item %s: %s", item_id, exc)
 
         with self._lock:
@@ -183,7 +183,7 @@ class GarbageCollector(BaseMembrane):
                 conn.commit()
                 results["traces_removed"] += cursor.rowcount
                 conn.close()
-            except Exception as e:  # noqa: BLE001
+            except (sqlite3.Error, KeyError, AttributeError, OSError) as e:
                 _log.warning(f"Failed to clean traces in {db_path}: {e}")
 
         # 2. 压缩并清理 .trash
@@ -205,7 +205,7 @@ class GarbageCollector(BaseMembrane):
 
                         shutil.rmtree(item)
                 results["trash_archived"] = True
-            except Exception as e:  # noqa: BLE001
+            except (OSError, ImportError, KeyError, AttributeError) as e:
                 _log.error(f"Failed to archive .trash: {e}")
 
         return results
@@ -236,7 +236,7 @@ class GarbageCollector(BaseMembrane):
                         self._stats["next_run"] = datetime.fromtimestamp(
                             next_ts, tz=UTC
                         ).isoformat()
-                except Exception as exc:  # noqa: BLE001
+                except (KeyError, AttributeError) as exc:
                     _log.error("Scheduled GC cycle failed: %s", exc)
 
         with self._lock:

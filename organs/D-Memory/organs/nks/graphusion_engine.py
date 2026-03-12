@@ -63,7 +63,7 @@ class ConflictResolution:
     timestamp: float = field(default_factory=time.time)
 
 
-class EntityMatcher:
+class EntityMatcher(BaseMembrane):
     """Strategy for matching candidate entities to canonical entities."""
 
     @staticmethod

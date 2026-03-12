@@ -43,7 +43,7 @@ def fix_file(path: Path):
 
     try:
         text = path.read_text(encoding="utf-8")
-    except Exception:  # noqa: BLE001
+    except OSError:
         return False
 
     original_text = text

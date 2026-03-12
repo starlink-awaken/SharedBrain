@@ -9,6 +9,11 @@ from nucleus.interfaces.synapse import AgentCard as SynapseAgentCard
 from nucleus.interfaces.synapse import ISynapseWorker, MessageEnvelope, Receipt
 from organs.D_Execution.organs.engine.agent_daemon_base import AgentDaemonBase
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 """
 ---
 Type: Worker
@@ -32,7 +37,7 @@ Authority: organs/D-Execution/AGENTS.md
 
 _log = logging.getLogger(__name__)
 
-class WebScraperWorker(AgentDaemonBase, ISynapseWorker):
+class WebScraperWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
     def __init__(self, agent_id: str, persona: str, capabilities: list[str]):
         super().__init__(
             agent_id=agent_id,

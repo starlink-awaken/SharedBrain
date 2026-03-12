@@ -436,7 +436,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
                     soul_context=soul_context,
                 )
                 handles.append(handle)
-            except Exception as exc:  # noqa: BLE001
+            except (OSError, ValueError, RuntimeError) as exc:
                 logger.warning(
                     "[SwarmLifecycleManager] dispatch_parallel: spawn '%s' failed — %s",
                     cap,
@@ -464,7 +464,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
                     len(worker_ids),
                     consensus_threshold,
                 )
-            except Exception as exc:  # noqa: BLE001
+            except (OSError, ValueError, RuntimeError) as exc:
                 logger.warning(
                     "[SwarmLifecycleManager] dispatch_parallel: ConsensusMonitor.create_group "
                     "failed — %s",

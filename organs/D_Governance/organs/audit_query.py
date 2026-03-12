@@ -79,7 +79,7 @@ class AuditEvent:
 # ---------------------------------------------------------------------------
 
 
-class AuditQueryEngine:
+class AuditQueryEngine(BaseMembrane):
     """Cross-domain audit log: record and query system events.
 
     SQLite at ``data/db/organs/governance/audit.db``.
@@ -96,7 +96,14 @@ class AuditQueryEngine:
     _lock: threading.Lock
 
     def __init__(self, db_path: str | None = None) -> None:
+        super().__init__()
         import os
+
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
 
         root = os.environ.get("BOS_ROOT", ".")
         resolved = db_path or self._DEFAULT_DB

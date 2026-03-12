@@ -84,7 +84,7 @@ class AsyncDBQueue:
                 for sql, params in batch:
                     conn.execute(sql, params)
             conn.close()
-        except Exception:  # noqa: BLE001
+        except sqlite3.Error:
             _log.info("⚠️ [AsyncDBQueue] Failed to flush batch to {self.db_path}: {e}")
 
     def shutdown(self):
@@ -150,7 +150,7 @@ class PersistenceProvider:
             for queue in PersistenceProvider._async_queues.values():
                 try:
                     queue.shutdown()
-                except Exception as e:  # noqa: BLE001
+                except (OSError, ValueError, RuntimeError) as e:
                     _log.warning("async queue shutdown failed: %s", e)
             PersistenceProvider._async_queues.clear()
 

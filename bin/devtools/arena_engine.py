@@ -113,11 +113,11 @@ class ArenaEngine:
         try:
             from organs.D_Memory.organs.fact_graph import FactGraph
             return FactGraph()
-        except Exception:  # noqa: BLE001
+        except ImportError:
             try:
                 from fact_graph import FactGraph  # fallback when on sys.path
                 return FactGraph()
-            except Exception:  # noqa: BLE001
+            except ImportError:
                 return None
 
     def perform_final_review(self, vision_id: str) -> dict:
@@ -154,7 +154,7 @@ class ArenaEngine:
                     if task_id:
                         exps = fg.query(sub=task_id, pred="learned")
                         experience_count += len(exps) if exps else 0
-        except Exception:  # noqa: BLE001
+        except (sqlite3.Error, OSError, ValueError):
             pass
 
         # Holographic score: weighted sum (artifacts weighted higher)

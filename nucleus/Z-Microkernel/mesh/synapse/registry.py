@@ -645,7 +645,7 @@ class SynapseRegistry:
         try:
             heartbeat_result = instance.heartbeat()
             is_healthy = heartbeat_result.get("healthy", True)
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001 — calls dynamic heartbeat() on synapse instance; implementation types are unpredictable
             _log.error("Health check failed for %s: %s", synapse_id, e)
             with self._lock:
                 rec = self._synapses.get(synapse_id)
@@ -797,7 +797,7 @@ class SynapseRegistry:
                     ),
                 )
                 conn.commit()
-        except Exception as e:  # noqa: BLE001
+        except (json.JSONDecodeError, ValueError, sqlite3.Error, OSError) as e:
             _log.error("Failed to persist synapse record: %s", e)
 
     # ── Observability: health_check / describe / heartbeat ─────────────────────

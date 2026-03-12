@@ -58,7 +58,7 @@ class InsufficientEnergyError(Exception):
         )
 
 
-class _PersistentConn:
+class _PersistentConn(BaseMembrane):
     """Wraps a sqlite3 connection so that close() is a no-op.
 
     Used for in-memory databases where the schema must survive across
@@ -66,6 +66,7 @@ class _PersistentConn:
     """
 
     def __init__(self, conn: Any) -> None:
+        super().__init__()
         self._conn = conn
 
     def __getattr__(self, name: str) -> Any:
@@ -479,7 +480,7 @@ def get_ledger() -> EnergyLedger:
     return _LEDGER_SINGLETON
 
 
-class _LedgerProxy:
+class _LedgerProxy(BaseMembrane):
     def __getattr__(self, name: str) -> Any:
         return getattr(get_ledger(), name)
 

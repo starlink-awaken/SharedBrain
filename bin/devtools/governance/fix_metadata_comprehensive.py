@@ -186,7 +186,7 @@ def process_file(path: Path) -> bool:
 
     try:
         text = path.read_text(encoding="utf-8")
-    except Exception as e:  # noqa: BLE001
+    except OSError as e:
         click.echo(f"Error reading {path}: {e}")
         return False
 
@@ -210,7 +210,7 @@ def process_file(path: Path) -> bool:
     try:
         path.write_text(new_text, encoding="utf-8")
         return True
-    except Exception as e:  # noqa: BLE001
+    except OSError as e:
         click.echo(f"Error writing {path}: {e}")
         return False
 

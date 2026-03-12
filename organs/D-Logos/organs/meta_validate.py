@@ -751,7 +751,7 @@ class MetaValidateEngine(BaseMembrane):
     def _test_syntax_required_fields(self) -> bool:
         """测试语法检查：必填字段"""
 
-        class MockReport:
+        class MockReport(BaseMembrane):
             total_declarations = 10
             total_entities = 15
             matched_count = 8
@@ -762,7 +762,7 @@ class MetaValidateEngine(BaseMembrane):
     def _test_syntax_optional_fields(self) -> bool:
         """测试语法检查：可选字段"""
 
-        class MockReport:
+        class MockReport(BaseMembrane):
             total_declarations = 10
             total_entities = 15
             matched_count = 8
@@ -774,7 +774,7 @@ class MetaValidateEngine(BaseMembrane):
     def _test_logic_matched_unmatched(self) -> bool:
         """测试逻辑检查：matched + unmatched <= total"""
 
-        class MockReport:
+        class MockReport(BaseMembrane):
             total_declarations = 10
             matched_count = 8
             unmatched_doc_count = 2
@@ -785,7 +785,7 @@ class MetaValidateEngine(BaseMembrane):
     def _test_logic_alignment_rate(self) -> bool:
         """测试逻辑检查：对齐率计算"""
 
-        class MockReport:
+        class MockReport(BaseMembrane):
             total_declarations = 100
             matched_count = 90
             unmatched_doc_count = 5
@@ -796,7 +796,7 @@ class MetaValidateEngine(BaseMembrane):
     def _test_fp_deprecated(self) -> bool:
         """测试误报检测：deprecated"""
 
-        class MockIssue:
+        class MockIssue(BaseMembrane):
             description = "deprecated API"
 
         return self._is_likely_false_positive(MockIssue())
@@ -804,7 +804,7 @@ class MetaValidateEngine(BaseMembrane):
     def _test_fp_optional(self) -> bool:
         """测试误报检测：optional"""
 
-        class MockIssue:
+        class MockIssue(BaseMembrane):
             description = "optional parameter"
 
         return self._is_likely_false_positive(MockIssue())

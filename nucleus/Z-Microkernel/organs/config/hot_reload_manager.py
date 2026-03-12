@@ -190,7 +190,7 @@ class HotReloadManager:
             result.error = str(e)
             _log.info("[HotReloadManager] 配置文件未找到：{e}")
 
-        except Exception as e:  # noqa: BLE001
+        except (OSError, ValueError) as e:
             result.status = ReloadStatus.FAILED
             result.error = f"Unexpected error: {e}"
             _log.info("[HotReloadManager] 重载失败：{e}")

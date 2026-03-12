@@ -73,7 +73,7 @@ class HarvestEntry:
 # ---------------------------------------------------------------------------
 
 
-class KnowledgeFreshness:
+class KnowledgeFreshness(BaseMembrane):
     """Computes freshness score for knowledge items.
 
     Score = base_score * decay_factor ^ days_since_creation
@@ -118,7 +118,7 @@ class KnowledgeFreshness:
 # ---------------------------------------------------------------------------
 
 
-class HarvestScheduler:
+class HarvestScheduler(BaseMembrane):
     """Harvests and indexes knowledge from B-OS organs.
 
     Polls ADR storage, retrospective entries, and committee decisions.
@@ -134,6 +134,7 @@ class HarvestScheduler:
     _lock: threading.Lock
 
     def __init__(self, db_path: str | None = None) -> None:
+        super().__init__()
         import os
 
         root = os.environ.get("BOS_ROOT", ".")
@@ -288,7 +289,7 @@ class HarvestScheduler:
 
             storage = _SQLiteADRStorage()
             adrs = storage.list()[:limit]
-        except Exception as exc:  # noqa: BLE001
+        except ImportError as exc:
             _log.warning("[HarvestScheduler] ADR storage unavailable: %s", exc)
             return new_entries
 
@@ -311,6 +312,12 @@ class HarvestScheduler:
         """
         import os
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
         new_entries: list[HarvestEntry] = []
         root = os.environ.get("BOS_ROOT", ".")
         retro_db = str(Path(root) / self._DEFAULT_RETRO_DB)
@@ -326,7 +333,7 @@ class HarvestScheduler:
                 "SELECT * FROM retrospectives ORDER BY created_at DESC LIMIT ?", (limit,)
             ).fetchall()
             conn.close()
-        except Exception as exc:  # noqa: BLE001
+        except (sqlite3.Error, OSError) as exc:
             _log.warning("[HarvestScheduler] retrospective DB error: %s", exc)
             return new_entries
 

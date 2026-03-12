@@ -73,7 +73,7 @@ class SessionNotFoundError(SessionStorageError):
     pass
 
 
-class RoleWorkerSession:
+class RoleWorkerSession(BaseMembrane):
     """角色-Worker 会话数据结构"""
 
     def __init__(
@@ -88,6 +88,7 @@ class RoleWorkerSession:
         memory_context_loaded: bool = False,
         memory_context_dump: dict | None = None,
     ):
+        super().__init__()
         self.session_id = session_id
         self.role_id = role_id
         self.worker_id = worker_id
@@ -514,5 +515,5 @@ class SessionStorage(BaseMembrane):
                 with managed_connection(sqlite3.connect(self.db_path)) as conn:
                     conn.execute("SELECT 1")
             return True
-        except Exception:  # noqa: BLE001
+        except sqlite3.Error:
             return False

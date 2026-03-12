@@ -431,10 +431,11 @@ def create_atomic_manager(
     return AtomicStateManager()
 
 
-class _SQLiteRoleStateStorage:
+class _SQLiteRoleStateStorage(BaseMembrane):
     """SQLite 后端的角色状态存储，供 AtomicStateManager 内部使用。"""
 
     def __init__(self, db_path: str):
+        super().__init__()
         import sqlite3
 
         self._db_path = db_path
@@ -521,7 +522,7 @@ class _SQLiteRoleStateStorage:
             return False, str(exc)
 
 
-class _SQLiteAtomicStateManager(AtomicStateManager):
+class _SQLiteAtomicStateManager(AtomicStateManager, BaseMembrane):
     """AtomicStateManager with SQLite-backed persistence."""
 
     def __init__(self, db_path: str = ".bos_atomic_states.db"):

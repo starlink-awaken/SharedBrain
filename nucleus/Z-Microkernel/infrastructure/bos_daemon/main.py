@@ -84,7 +84,7 @@ _VERSION = "unknown"
 try:
     _version_data = json.loads((_REPO_ROOT / "version.json").read_text())
     _VERSION = _version_data.get("version", "unknown")
-except Exception:  # noqa: BLE001
+except (OSError, json.JSONDecodeError, ValueError):
     pass
 
 # ---------------------------------------------------------------------------

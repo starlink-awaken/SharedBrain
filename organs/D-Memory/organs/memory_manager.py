@@ -63,13 +63,14 @@ _BASE_DIR = Path(os.environ.get("BOS_MEMORY_DIR", "/tmp/sharedbrain/memory"))
 _MAX_POOL_SIZE = 10
 
 
-class _ConnectionPool:
+class _ConnectionPool(BaseMembrane):
     """
     轻量级 SQLite 连接池。
     使用上下文管理器获取连接，自动提交/回滚，用完归还池中。
     """
 
     def __init__(self, db_path: str, max_size: int = _MAX_POOL_SIZE):
+        super().__init__()
         self._db_path = db_path
         self._max_size = max_size
         self._pool: list[sqlite3.Connection] = []
@@ -466,13 +467,13 @@ class MemoryManager(_BaseMembrane):
         try:
             with self._private_pool.get() as conn:
                 conn.execute("SELECT 1 FROM private_memory LIMIT 1")
-        except Exception:  # noqa: BLE001
+        except sqlite3.Error:
             private_ok = False
 
         try:
             with self._shared_pool.get() as conn:
                 conn.execute("SELECT 1 FROM shared_memory LIMIT 1")
-        except Exception:  # noqa: BLE001
+        except sqlite3.Error:
             shared_ok = False
 
         all_ok = private_ok and shared_ok

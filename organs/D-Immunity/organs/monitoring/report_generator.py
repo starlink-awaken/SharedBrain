@@ -6,6 +6,12 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Protocol
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 """
 ---
 Type: Organ
@@ -42,18 +48,18 @@ _log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)
 
 
-class MetricsCollectorLike(Protocol):
+class MetricsCollectorLike(Protocol, BaseMembrane):
     def get_average(self, name: str, duration_seconds: int = 300) -> float | None: ...
     def get_latest(self, name: str) -> float | None: ...
 
 
-class AlertManagerLike(Protocol):
+class AlertManagerLike(Protocol, BaseMembrane):
     def get_status(self) -> dict[str, Any]: ...
     def get_history(self, limit: int = 100) -> list[dict[str, Any]]: ...
     def get_active_alerts(self) -> list[Any]: ...
 
 
-class ReportGenerator:
+class ReportGenerator(BaseMembrane):
     """
     报告生成器
 
@@ -65,6 +71,7 @@ class ReportGenerator:
 
     def __init__(self, output_dir: str | None = None):
         """
+        super().__init__()
         初始化报告生成器
 
         Args:

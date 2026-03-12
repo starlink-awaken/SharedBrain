@@ -16,6 +16,12 @@ import time
 import urllib.error
 import urllib.request
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -89,8 +95,9 @@ def _try_import_mock_provider():
         return None, None
 
 
-class StandardAdapter:
+class StandardAdapter(BaseMembrane):
     def __init__(self, model_name=None):
+        super().__init__()
         self.api_key = os.environ.get("BOS_LLM_KEY", _MOCK_KEY_SENTINEL)
         self.base_url = os.environ.get("BOS_LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
         self.model_name = model_name or os.environ.get("BOS_LLM_MODEL", "gpt-4o-mini")
@@ -180,7 +187,7 @@ class StandardAdapter:
                     "model": body.get("model", self.model_name),
                     "usage": body.get("usage", {}),
                 }
-            except Exception as exc:  # noqa: BLE001
+            except (json.JSONDecodeError, ValueError, OSError) as exc:
                 if _is_rate_limit_error(exc):
                     if attempt < _RATE_LIMIT_MAX_RETRIES:
                         delay = _RATE_LIMIT_BASE_DELAY * (2 ** attempt) + random.uniform(0, 0.5)
@@ -248,7 +255,7 @@ class StandardAdapter:
                         "completion_tokens": body.get("usage", {}).get("output_tokens", 0),
                     }
                 }
-            except Exception as exc:  # noqa: BLE001
+            except (json.JSONDecodeError, ValueError, OSError) as exc:
                 if _is_rate_limit_error(exc):
                     if attempt < _RATE_LIMIT_MAX_RETRIES:
                         delay = _RATE_LIMIT_BASE_DELAY * (2 ** attempt) + random.uniform(0, 0.5)

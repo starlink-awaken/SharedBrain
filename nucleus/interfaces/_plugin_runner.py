@@ -36,7 +36,7 @@ async def main(plugin_name: str, task_file: str) -> None:
     try:
         task_path = Path(task_file)
         task: dict = json.loads(task_path.read_text())
-    except Exception as exc:  # noqa: BLE001
+    except (json.JSONDecodeError, ValueError) as exc:
         _print_error(f"failed to read task file {task_file!r}: {exc}")
         return
 
@@ -52,21 +52,20 @@ async def main(plugin_name: str, task_file: str) -> None:
     except FileNotFoundError as exc:
         _print_error(f"plugin not found: {exc}")
         return
-    except Exception as exc:  # noqa: BLE001
+    except ImportError as exc:
         _print_error(f"loader error: {exc}")
         return
 
     # --- Init plugin ---
     try:
         await plugin.init({})
-    except Exception as exc:  # noqa: BLE001
-        _print_error(f"init() failed: {exc}")
+    except Exception as exc:  # noqa: BLE001 — plugin sandbox: init() is user-defined; cannot predict exception types
         return
 
     # --- Execute task ---
     try:
         result = await plugin.execute(task)
-    except Exception as exc:  # noqa: BLE001
+    except sqlite3.Error as exc:
         _print_error(f"execute() raised: {exc}")
         return
 

@@ -124,7 +124,7 @@ class SystemDoctor:
             try:
                 result = fn()
                 result.duration_ms = round((time.monotonic() - t0) * 1000, 2)
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:  # noqa: BLE001 — calls user-registered check function; check implementations may raise any exception
                 result = CheckResult(
                     name=name,
                     status=CheckStatus.FAIL,

@@ -58,7 +58,7 @@ class CodeQualityFixer(BaseFixer):
         # Read file content for rollback
         try:
             original_content = file_path.read_text(encoding="utf-8")
-        except Exception as e:  # noqa: BLE001
+        except OSError as e:
             return FixResult(
                 success=False,
                 issue_id=issue.id,
@@ -128,7 +128,7 @@ class CodeQualityFixer(BaseFixer):
                 fixer="",
                 error="ruff is not installed or not in PATH",
             )
-        except Exception as e:  # noqa: BLE001
+        except (OSError, subprocess.SubprocessError) as e:
             return FixResult(
                 success=False,
                 issue_id=issue.id,

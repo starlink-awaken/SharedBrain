@@ -12,6 +12,12 @@ import os
 
 from organs.D_Execution.organs.intent_digestor import Digestor
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -39,10 +45,11 @@ _log = logging.getLogger(__name__)
 BOS_ROOT = os.environ.get("BOS_ROOT", ".")
 
 
-class PhagocyteCore:
+class PhagocyteCore(BaseMembrane):
     """吞噬者核心 - 驱动系统的自动演化与遗留资产消化"""
 
     def __init__(self):
+        super().__init__()
         EnergyLedger = __import__("organs.D_Economy.organs.energy_ledger", fromlist=["EnergyLedger"]).EnergyLedger  # noqa: PLC0415 – lazy cross-domain
         RefactoringEngine = __import__("organs.D_Genesis.organs.refactoring_engine", fromlist=["RefactoringEngine"]).RefactoringEngine  # noqa: PLC0415 – lazy cross-domain
         try:

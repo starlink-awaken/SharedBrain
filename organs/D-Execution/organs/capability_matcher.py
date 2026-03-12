@@ -76,6 +76,12 @@ except ImportError:
     SynapseRegistry = None  # type: ignore[assignment,misc]
     get_synapse_registry = None  # type: ignore[assignment]
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 logger = logging.getLogger("bos.capability_matcher")
 
 
@@ -117,7 +123,7 @@ def _jaccard(set_a: set[str], set_b: set[str]) -> float:
 # ─────────────────────────────────────────────────────────────────────────────
 
 
-class CapabilityMatcher:
+class CapabilityMatcher(BaseMembrane):
     """
     Three-tier capability matching pipeline (all tiers cost 0 EU).
 
@@ -150,6 +156,7 @@ class CapabilityMatcher:
     TIER2_SIMILARITY_THRESHOLD: float = 0.75
 
     def __init__(self, role_manager: Any = None) -> None:
+        super().__init__()
         self._registry: object | None = None
         self.role_manager = role_manager
 

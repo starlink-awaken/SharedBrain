@@ -35,10 +35,16 @@ import logging
 import sqlite3
 from collections import deque
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
 
-class ClosureTableIndex:
+class ClosureTableIndex(BaseMembrane):
     """SQLite Closure Table for O(1) ancestor/descendant graph queries.
 
     Schema
@@ -53,6 +59,7 @@ class ClosureTableIndex:
     """
 
     def __init__(self, db_path: str = ":memory:") -> None:
+        super().__init__()
         self._db_path = db_path
         self._conn: sqlite3.Connection | None = None
         self._init_schema()

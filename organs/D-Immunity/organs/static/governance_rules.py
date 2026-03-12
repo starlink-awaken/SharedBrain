@@ -49,15 +49,22 @@ from pathlib import Path
 
 import yaml
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
 
-class GovernanceRules:
+class GovernanceRules(BaseMembrane):
     """Codified architecture governance rules."""
 
     def __init__(self, config: dict):
         """Initialize with configuration dictionary.
 
+        super().__init__()
         Args:
             config: Configuration dictionary loaded from YAML
         """

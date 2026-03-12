@@ -85,11 +85,18 @@ class LLMResponse:
 
 from abc import ABC, abstractmethod
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
 
-class LLMProvider(ABC):
+
+class LLMProvider(ABC, BaseMembrane):
     """Abstract base class for all LLM provider implementations."""
 
     def __init__(self, config: LLMConfig | None = None) -> None:
+        super().__init__()
         self._config = config or LLMConfig()
 
     @abstractmethod
@@ -105,10 +112,11 @@ class LLMProvider(ABC):
         return len(text.split())
 
 
-class OllamaProvider(LLMProvider):
+class OllamaProvider(LLMProvider, BaseMembrane):
     """Ollama implementation of LLMProvider."""
 
     def __init__(self, config: LLMConfig) -> None:
+        super().__init__()
         self._config = config
 
     def generate(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> LLMResponse:
@@ -122,7 +130,7 @@ class OllamaProvider(LLMProvider):
         return True
 
 
-class _StubProvider(LLMProvider):
+class _StubProvider(LLMProvider, BaseMembrane):
     """
     No-op LLM provider returned when no real backend is configured.
 
@@ -131,6 +139,7 @@ class _StubProvider(LLMProvider):
     """
 
     def __init__(self, config: LLMConfig) -> None:
+        super().__init__()
         self._config = config
         _log.debug(
             "StubProvider initialised (model=%s, base_url=%s)",
@@ -159,7 +168,7 @@ class _StubProvider(LLMProvider):
 # ---------------------------------------------------------------------------
 
 
-class LLMProviderFactory:
+class LLMProviderFactory(BaseMembrane):
     """
     Factory that creates LLM provider instances.
 
@@ -170,6 +179,7 @@ class LLMProviderFactory:
     """
 
     def __init__(self) -> None:
+        super().__init__()
         self._providers: dict[str, type] = {"ollama": OllamaProvider}
 
     def register(self, name: str, provider_class: type) -> None:

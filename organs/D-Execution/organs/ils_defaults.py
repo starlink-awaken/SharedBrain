@@ -20,6 +20,11 @@ import logging
 from .ils_plugins import AuthorizerPlugin, EventLoggerPlugin, HealthCheckerPlugin
 from .ils_types import ActionIntent, Event
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 """
 Type: Infrastructure
 Status: ACTIVE
@@ -56,7 +61,7 @@ _READ_OPS: frozenset[str] = frozenset(
 )
 
 
-class DefaultAuthorizer(AuthorizerPlugin):
+class DefaultAuthorizer(AuthorizerPlugin, BaseMembrane):
     """
     Layer-privilege authorizer.
 
@@ -97,10 +102,11 @@ class DefaultAuthorizer(AuthorizerPlugin):
         )
 
 
-class DefaultEventLogger(EventLoggerPlugin):
+class DefaultEventLogger(EventLoggerPlugin, BaseMembrane):
     """In-memory event logger. Suitable for development and testing."""
 
     def __init__(self) -> None:
+        super().__init__()
         self._events: list[Event] = []
 
     def log(self, event: Event) -> None:
@@ -115,7 +121,7 @@ class DefaultEventLogger(EventLoggerPlugin):
         self._events.clear()
 
 
-class DefaultHealthChecker(HealthCheckerPlugin):
+class DefaultHealthChecker(HealthCheckerPlugin, BaseMembrane):
     """
     Baseline health checker — always reports fully healthy.
 

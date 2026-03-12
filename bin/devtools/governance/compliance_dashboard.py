@@ -433,7 +433,7 @@ def export_report(format):
         else:
             return jsonify({"error": "Unsupported format"}), 400
 
-    except Exception as e:  # noqa: BLE001
+    except ImportError as e:
         _log.error(f"Failed to export report: {e}")
         return jsonify({"error": str(e)}), 500
 

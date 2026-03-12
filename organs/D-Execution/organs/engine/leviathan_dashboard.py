@@ -9,6 +9,12 @@ from pathlib import Path
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 """
 ---
 Type: Infrastructure
@@ -34,8 +40,9 @@ Layer: L4
 _log = logging.getLogger(__name__)
 
 
-class LeviathanDashboard:
+class LeviathanDashboard(BaseMembrane):
     def __init__(self, root_dir=None):
+        super().__init__()
         self.root = Path(root_dir or os.environ.get("BOS_ROOT", os.getcwd()))
         self.registry_db = self.root / str(ProjectPaths.get_core_db_path("registry.db"))
         self.cognitive_db = self.root / str(ProjectPaths.get_core_db_path("cognitive.db"))

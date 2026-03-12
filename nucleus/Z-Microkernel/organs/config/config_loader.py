@@ -110,7 +110,7 @@ def _decrypt_if_encrypted(value: str) -> str:
             return value
         f = Fernet(_FERNET_KEY.encode())
         return f.decrypt(value.encode()).decode()
-    except Exception:  # noqa: BLE001
+    except ImportError:
         _log.warning("Failed to decrypt config value, using as-is")
         return value
 

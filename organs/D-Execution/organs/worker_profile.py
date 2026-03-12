@@ -13,6 +13,11 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -126,7 +131,7 @@ class BaseWorkerProfile(BaseModel):
         return self.model_dump()
 
 
-class ClaudeWorkerProfile(BaseWorkerProfile):
+class ClaudeWorkerProfile(BaseWorkerProfile, BaseMembrane):
     """Claude Worker 专用 Profile"""
 
     worker_id: str = "claude-code"
@@ -147,7 +152,7 @@ class ClaudeWorkerProfile(BaseWorkerProfile):
     reports_to: str = "@CTO"
 
 
-class KiroWorkerProfile(BaseWorkerProfile):
+class KiroWorkerProfile(BaseWorkerProfile, BaseMembrane):
     """Kiro Worker 专用 Profile"""
 
     worker_id: str = "kiro-cli"
@@ -163,7 +168,7 @@ class KiroWorkerProfile(BaseWorkerProfile):
     reports_to: str = "@CTO"
 
 
-class GeminiWorkerProfile(BaseWorkerProfile):
+class GeminiWorkerProfile(BaseWorkerProfile, BaseMembrane):
     """Gemini Worker 专用 Profile"""
 
     worker_id: str = "gemini-cli"
@@ -179,7 +184,7 @@ class GeminiWorkerProfile(BaseWorkerProfile):
     reports_to: str = "@CTO"
 
 
-class OpenCodeWorkerProfile(BaseWorkerProfile):
+class OpenCodeWorkerProfile(BaseWorkerProfile, BaseMembrane):
     """OpenCode Worker 专用 Profile"""
 
     worker_id: str = "opencode"
@@ -200,7 +205,7 @@ class OpenCodeWorkerProfile(BaseWorkerProfile):
     reports_to: str = "@CTO"
 
 
-class GenericWorkerProfile(BaseWorkerProfile):
+class GenericWorkerProfile(BaseWorkerProfile, BaseMembrane):
     """通用兜底 Worker Profile"""
 
     worker_id: str = "generic"

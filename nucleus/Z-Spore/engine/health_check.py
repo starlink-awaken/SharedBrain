@@ -209,7 +209,7 @@ def check_env_resolver() -> HealthCheck:
             duration_ms=duration_ms,
         )
 
-    except Exception as e:  # noqa: BLE001
+    except ImportError as e:
         return HealthCheck(
             name="env_resolver",
             status=HealthStatus.UNHEALTHY,
@@ -249,7 +249,7 @@ def check_filesystem() -> HealthCheck:
             test_file.write_text("test")
             test_file.unlink()
             writeable = True
-        except Exception:  # noqa: BLE001
+        except OSError:
             writeable = False
 
         if not writeable:
@@ -291,7 +291,7 @@ def check_filesystem() -> HealthCheck:
             duration_ms=duration_ms,
         )
 
-    except Exception as e:  # noqa: BLE001
+    except (OSError, ImportError) as e:
         return HealthCheck(
             name="filesystem",
             status=HealthStatus.UNHEALTHY,
@@ -324,7 +324,7 @@ def check_sandbox() -> HealthCheck:
             name="sandbox", status=status, message=message, details=stats, duration_ms=duration_ms
         )
 
-    except Exception as e:  # noqa: BLE001
+    except ImportError as e:
         return HealthCheck(
             name="sandbox",
             status=HealthStatus.UNHEALTHY,
@@ -381,7 +381,7 @@ def check_database() -> HealthCheck:
             duration_ms=duration_ms,
         )
 
-    except Exception as e:  # noqa: BLE001
+    except (sqlite3.Error, OSError) as e:
         return HealthCheck(
             name="database",
             status=HealthStatus.UNHEALTHY,

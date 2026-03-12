@@ -54,6 +54,12 @@ except ImportError:
             return func
         return lambda f: f
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 
 class WorkflowPhase(StrEnum):
     OBSERVE = "observe"  # Perceive requirements, constraints, context
@@ -167,7 +173,7 @@ class PhaseContext:
         return ws
 
 
-class WorkflowEngine:
+class WorkflowEngine(BaseMembrane):
     """Encodes the FullCycleWorkflow (OBSERVE→THINK→PLAN→EXECUTE→VERIFY→LEARN).
 
     This is the machine-executable version of the B-OS Phases 1-6 methodology.
@@ -188,6 +194,7 @@ class WorkflowEngine:
         description: str = "",
         trace_ctx: TraceContext | None = None,
     ) -> None:
+        super().__init__()
         self.name = name
         self.description = description
         self.workflow_id = str(uuid.uuid4())[:8]

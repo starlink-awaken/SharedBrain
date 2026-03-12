@@ -36,6 +36,12 @@ import math
 from collections import deque
 from dataclasses import dataclass, field
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 
 @dataclass
 class LatencyWindow:
@@ -94,7 +100,7 @@ class LatencyWindow:
         return len(self._samples)
 
 
-class SLODashboard:
+class SLODashboard(BaseMembrane):
     """Tracks SLO metrics (latency percentiles) for multiple operations.
 
     Each unique operation name gets its own :class:`LatencyWindow`.
@@ -103,6 +109,7 @@ class SLODashboard:
     """
 
     def __init__(self) -> None:
+        super().__init__()
         self._windows: dict[str, LatencyWindow] = {}
 
     # ------------------------------------------------------------------

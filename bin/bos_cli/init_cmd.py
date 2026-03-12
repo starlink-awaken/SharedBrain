@@ -145,7 +145,7 @@ def handle_init(args) -> None:  # noqa: ANN001
         status_icon = "✅" if report.overall_status.value == "pass" else "⚠️"
         click.echo(f"   {status_icon} Overall: {report.overall_status.value.upper()} — "
             f"{report.passed} pass, {report.warned} warn, {report.failed} fail")
-    except Exception as exc:  # noqa: BLE001
+    except (subprocess.SubprocessError, OSError, ImportError) as exc:
         click.echo(f"   ⚠️  Doctor check skipped: {exc}")
     click.echo()
 

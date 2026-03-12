@@ -8,6 +8,12 @@ from typing import Any
 
 from .metrics_collector import MetricsCollector
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 """
 ---
 Type: Organ
@@ -104,7 +110,7 @@ class SynapseInfo:
     last_message_at: float | None = None
 
 
-class AgentMonitor:
+class AgentMonitor(BaseMembrane):
     """
     Agent 监控器
 
@@ -121,6 +127,7 @@ class AgentMonitor:
 
     def __init__(self, metrics_collector: MetricsCollector | None = None):
         """
+        super().__init__()
         初始化 Agent 监控器
 
         Args:

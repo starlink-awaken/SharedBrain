@@ -363,7 +363,7 @@ class URIParser(IURIParser):
                 with open(self._schema_path) as f:
                     custom_schema = yaml.safe_load(f)
                     schema = self._merge_schema(schema, custom_schema)
-            except Exception as e:  # noqa: BLE001
+            except (yaml.YAMLError, ValueError, OSError, ImportError) as e:
                 import warnings
 
                 warnings.warn(f"无法加载自定义 Schema: {e}", stacklevel=2)

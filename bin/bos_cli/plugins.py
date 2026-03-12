@@ -65,7 +65,7 @@ def _read_yaml_plugins() -> list[dict]:
                 data.setdefault("author", "")
                 data.setdefault("status", "enabled")
                 plugins.append(data)
-            except Exception:  # noqa: BLE001
+            except (yaml.YAMLError, ValueError, OSError):
                 pass
     return plugins
 
@@ -107,7 +107,7 @@ def _loader_plugins() -> list[dict]:
                     }
                 )
         return results
-    except Exception:  # noqa: BLE001
+    except ImportError:
         return []
 
 

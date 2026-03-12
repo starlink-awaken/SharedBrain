@@ -66,6 +66,12 @@ except ImportError:
     _yaml = None  # type: ignore[assignment]
     _HAS_YAML = False
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 
 # ===========================================================================
 # Data classes
@@ -154,7 +160,7 @@ _SEVERITY_EMOJI: dict[str, str] = {
 }
 
 
-class WebhookAlerter:
+class WebhookAlerter(BaseMembrane):
     """Sends alerts to Slack or Discord via an incoming webhook URL.
 
     HTTP calls are performed with ``httpx.AsyncClient`` when available;
@@ -167,6 +173,7 @@ class WebhookAlerter:
         *,
         platform: Literal["slack", "discord"] = "slack",
     ) -> None:
+        super().__init__()
         self.webhook_url = webhook_url
         self.platform = platform
 
@@ -271,7 +278,7 @@ class WebhookAlerter:
                         headers={"Content-Type": "application/json"},
                     )
                     return resp.is_success
-            except Exception as exc:  # noqa: BLE001
+            except OSError as exc:
                 _log.warning("[WebhookAlerter] httpx send failed: %s", exc)
                 return False
         else:
@@ -286,7 +293,7 @@ class WebhookAlerter:
                 )
                 with urllib.request.urlopen(req, timeout=10) as resp:
                     return 200 <= resp.status < 300
-            except Exception as exc:  # noqa: BLE001
+            except OSError as exc:
                 _log.warning("[WebhookAlerter] urllib send failed: %s", exc)
                 return False
 
@@ -296,7 +303,7 @@ class WebhookAlerter:
 # ===========================================================================
 
 
-class AlertManager:
+class AlertManager(BaseMembrane):
     """Evaluates alert rules against a metrics snapshot and dispatches alerts.
 
     Cooldowns are tracked in-memory; re-starting the process resets them.
@@ -307,6 +314,7 @@ class AlertManager:
         rules: Sequence[AlertRule],
         alerters: Sequence[WebhookAlerter],
     ) -> None:
+        super().__init__()
         self._rules = list(rules)
         self._alerters = list(alerters)
         # name -> last fired monotonic timestamp

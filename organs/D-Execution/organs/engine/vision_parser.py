@@ -54,6 +54,12 @@ except ImportError:
     HAS_COGNITIVE_BUS = False
     CognitiveBus = None  # type: ignore[assignment,misc]
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 logger = logging.getLogger("bos.vision_parser")
 
 
@@ -206,7 +212,7 @@ Vision to parse:
 Return ONLY the JSON array. No explanation, no markdown fences."""
 
 
-class VisionParser:
+class VisionParser(BaseMembrane):
     """
     Parses a vision/task description into a list of :class:`TaskEnvelope` objects.
 
@@ -227,6 +233,7 @@ class VisionParser:
     """
 
     def __init__(self) -> None:
+        super().__init__()
         self._bus: Any | None = None
         if HAS_COGNITIVE_BUS and CognitiveBus is not None:
             try:

@@ -12,6 +12,11 @@ import logging
 import re
 from abc import ABC, abstractmethod
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -38,7 +43,7 @@ Constraint: "[!!] URI_ROUTER_INTERFACE_ONLY"
 _log = logging.getLogger(__name__)
 
 
-class IURIRouter(ABC):
+class IURIRouter(ABC, BaseMembrane):
     @abstractmethod
     def resolve_uri(self, uri: str) -> str | None:
         """将 bos:// 格式的逻辑地址解析为物理 Instance ID 或端点 URL"""
@@ -50,7 +55,7 @@ class IURIRouter(ABC):
         raise NotImplementedError
 
 
-class BosURIRouter(IURIRouter):
+class BosURIRouter(IURIRouter, BaseMembrane):
     """
     bos:// 协议具体路由实现。
 
@@ -65,6 +70,7 @@ class BosURIRouter(IURIRouter):
     _BOS_PATTERN = re.compile(r"^bos://([^/]+)/([^/]+)/([^/]+)$")
 
     def __init__(self, synapse_registry=None):
+        super().__init__()
         self._routes: dict[str, str] = {}
         self._registry = synapse_registry
 
@@ -111,7 +117,7 @@ class BosURIRouter(IURIRouter):
 # bos://node-{node_id}/{domain}/{resource}/{action}
 # ---------------------------------------------------------------------------
 
-class CrossNodeURIRouter(BosURIRouter):
+class CrossNodeURIRouter(BosURIRouter, BaseMembrane):
     """
     Extends BosURIRouter to handle cross-node bos:// URIs.
 

@@ -16,8 +16,13 @@ from __future__ import annotations
 
 import math
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
 
-class UtilityScorer:
+
+class UtilityScorer(BaseMembrane):
     """Marginal utility scorer for tasks and workers.
 
     Provides three scoring primitives used by the dynamic Nectar market

@@ -190,14 +190,14 @@ def main() -> int:
             config.create_backups = False
             _log.warning("Git checkpoint creation disabled (not recommended)")
 
-    except Exception as e:  # noqa: BLE001
+    except (OSError, ValueError) as e:
         _log.error(f"Failed to load configuration: {e}", exc_info=True)
         return 1
 
     # Initialize orchestrator
     try:
         orchestrator = CleanupOrchestrator(config, args.root)
-    except Exception as e:  # noqa: BLE001
+    except (OSError, ValueError) as e:
         _log.error(f"Failed to initialize orchestrator: {e}", exc_info=True)
         return 1
 
@@ -234,7 +234,7 @@ def main() -> int:
     except KeyboardInterrupt:
         _log.warning("Cleanup interrupted by user")
         return 130
-    except Exception as e:  # noqa: BLE001
+    except (OSError, ValueError) as e:
         _log.error(f"Cleanup failed with exception: {e}", exc_info=True)
         return 1
 

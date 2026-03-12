@@ -12,6 +12,11 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -43,12 +48,12 @@ class Node(BaseModel):
     performance_score: float | None = None
 
 
-class RuleNode(Node):
+class RuleNode(Node, BaseMembrane):
     constraint: dict[str, Any] = Field(default_factory=dict)
     severity: str = "REQUIRED"
 
 
-class ConceptNode(Node):
+class ConceptNode(Node, BaseMembrane):
     definition: str = ""
     relations: list[str] = Field(default_factory=list)
 
@@ -60,7 +65,7 @@ class Edge(BaseModel):
     weight: float
 
 
-class ComplianceEdge(Edge):
+class ComplianceEdge(Edge, BaseMembrane):
     violation_details: str | None = None
 
 

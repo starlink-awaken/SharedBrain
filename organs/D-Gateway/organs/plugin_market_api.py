@@ -75,7 +75,7 @@ class PluginMarketAPI(BaseMembrane):
         try:
             with self._registry_path.open() as fh:
                 data: dict = yaml.safe_load(fh) or {}
-        except Exception:  # noqa: BLE001
+        except (yaml.YAMLError, ValueError, OSError):
             data = {}
         for entry in data.get("plugins", []):
             name = entry.get("name", "")

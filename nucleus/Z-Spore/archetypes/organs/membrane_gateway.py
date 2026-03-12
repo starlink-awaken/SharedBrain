@@ -58,7 +58,7 @@ class MembraneGateway:
                 from energy_ledger import Ledger
 
                 self._ledger = Ledger
-            except Exception:  # noqa: BLE001
+            except (OSError, ImportError):
                 _log.info("⚠️ [Gateway] 警告: 无法连接 EnergyLedger，代谢税暂缓征收。")
         return self._ledger
 

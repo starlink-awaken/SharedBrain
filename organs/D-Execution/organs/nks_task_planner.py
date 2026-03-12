@@ -183,7 +183,7 @@ class NKSTaskPlanner(BaseMembrane):
                 ImpactAnalyzer = _ia_mod.ImpactAnalyzer
                 ImpactReport = _ia_mod.ImpactReport
                 self.impact_analyzer = ImpactAnalyzer(graph_store=graph_store)
-            except Exception:  # noqa: BLE001
+            except ImportError:
                 self.impact_analyzer = None
         else:
             try:
@@ -191,7 +191,7 @@ class NKSTaskPlanner(BaseMembrane):
                 ImpactAnalyzer = _ia_mod.ImpactAnalyzer
                 ImpactReport = _ia_mod.ImpactReport  # noqa: F841 – stored for subclass use
                 self.impact_analyzer = ImpactAnalyzer(db_path=db_path)
-            except Exception:  # noqa: BLE001
+            except ImportError:
                 self.impact_analyzer = None
 
         # Resolve query_engine
@@ -201,7 +201,7 @@ class NKSTaskPlanner(BaseMembrane):
             try:
                 GraphQueryEngine = __import__("organs.D_Memory.organs.nks.query_engine", fromlist=["GraphQueryEngine"]).GraphQueryEngine  # noqa: PLC0415 – lazy cross-domain
                 self.query_engine = GraphQueryEngine(graph_store)
-            except Exception:  # noqa: BLE001
+            except (ImportError, KeyError, AttributeError):
                 self.query_engine = None
         else:
             self.query_engine = None
@@ -294,14 +294,14 @@ class NKSTaskPlanner(BaseMembrane):
             return ImpactReport(risk_score=0.0)
         try:
             return self.impact_analyzer.analyze_file_change(file_path, change_type)
-        except Exception as exc:  # noqa: BLE001
+        except (OSError, ValueError, AttributeError, ImportError) as exc:
             _log.debug("analyze_file_change failed for %s: %s", file_path, exc)
             # Estimate risk from change_type weight
             weights = {"add": 0.1, "delete": 0.5, "modify": 0.3}
             risk = weights.get(change_type, 0.3)
             try:
                 return ImpactReport(risk_score=risk)
-            except Exception:  # noqa: BLE001
+            except (ValueError, TypeError):
                 return type("_IR", (), {"risk_score": risk, "suggested_tests": []})()
 
     @staticmethod
@@ -471,7 +471,7 @@ class NKSTaskPlanner(BaseMembrane):
                         call_graphs[file_path] = [
                             getattr(n, "entity_id", str(n)) for n in neighbors
                         ]
-                except Exception as e:  # noqa: BLE001
+                except (KeyError, AttributeError) as e:
                     _log.warning("call graph neighbor lookup failed: %s", e)
 
         # Aggregate risk for the files
@@ -481,7 +481,7 @@ class NKSTaskPlanner(BaseMembrane):
                 try:
                     rep = self.impact_analyzer.analyze_file_change(fp, "modify")
                     risk_score = max(risk_score, getattr(rep, "risk_score", 0.0))
-                except Exception:  # noqa: BLE001
+                except (KeyError, AttributeError):
                     risk_score = max(risk_score, 0.3)
 
         # Build architecture overview
@@ -543,7 +543,7 @@ class NKSTaskPlanner(BaseMembrane):
                         if e:
                             entities.append(e)
                             continue
-                    except Exception as e:  # noqa: BLE001
+                    except (sqlite3.Error, ValueError) as e:
                         _log.warning("entity store lookup failed: %s", e)
 
             # Build AgentProfile objects from raw dicts
@@ -557,7 +557,7 @@ class NKSTaskPlanner(BaseMembrane):
                         current_load=raw.get("current_load", 0.0),
                     )
                     agent_profiles.append(profile)
-                except Exception as e:  # noqa: BLE001
+                except (ValueError, TypeError) as e:
                     _log.warning("agent profile construction failed: %s", e)
 
             suggestions = self.suggest_agents_for_task(entities, agent_profiles)
@@ -586,7 +586,7 @@ class NKSTaskPlanner(BaseMembrane):
                     risk_score=raw_report.get("risk_score", 0.0),
                     suggested_tests=raw_report.get("suggested_tests", []),
                 )
-            except Exception:  # noqa: BLE001
+            except ImportError:
                 report = type(
                     "_IR",
                     (),
@@ -598,7 +598,7 @@ class NKSTaskPlanner(BaseMembrane):
 
             test_files = self.select_tests_for_task(modified_files, report)
             return {"status": "success", "test_files": test_files}
-        except Exception as exc:  # noqa: BLE001
+        except ImportError as exc:
             return {"status": "error", "error": str(exc)}
 
     def _handle_get_context(self, params: dict[str, Any]) -> dict[str, Any]:

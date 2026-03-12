@@ -373,7 +373,7 @@ class AuditLogger:
         try:
             with open(self._current_log_file, "a", encoding="utf-8") as f:
                 f.write(event.to_json() + "\n")
-        except Exception as e:  # noqa: BLE001
+        except OSError as e:
             _log.error(f"Failed to write audit event: {e}")
 
     def _log_to_logging(self, event: AuditEvent) -> None:

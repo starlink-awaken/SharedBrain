@@ -5,6 +5,12 @@ import os
 
 import numpy as np
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 """
 ---
 Type: Organ
@@ -31,7 +37,7 @@ Authority: organs/D-Memory/AGENTS.md
 
 _log = logging.getLogger(__name__)
 
-class EmbeddingEngine:
+class EmbeddingEngine(BaseMembrane):
     _instance = None
     _model = None
 

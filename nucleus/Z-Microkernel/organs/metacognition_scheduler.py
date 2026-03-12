@@ -318,7 +318,7 @@ class MetacognitionScheduler:
             stats.slo_endpoints = len(slo_status)
             stats.slo_passing = sum(1 for s in slo_status.values() if s.slo_ok)
             stats.slo_failing = sum(1 for s in slo_status.values() if not s.slo_ok)
-        except Exception:  # noqa: BLE001
+        except (sqlite3.Error, ValueError, AttributeError):
             _log.debug("[MetacognitionScheduler] SLO stats unavailable", exc_info=True)
 
         # --- Audit stats ---
@@ -333,7 +333,7 @@ class MetacognitionScheduler:
             stats.audit_error_count = sum(
                 1 for e in recent if e.severity == "ERROR"
             )
-        except Exception:  # noqa: BLE001
+        except (sqlite3.Error, ValueError, AttributeError):
             _log.debug(
                 "[MetacognitionScheduler] Audit stats unavailable", exc_info=True
             )

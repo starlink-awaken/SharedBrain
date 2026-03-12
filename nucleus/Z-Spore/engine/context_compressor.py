@@ -64,7 +64,7 @@ class ContextCompressor:
             try:
                 with open(graph_path, encoding="utf-8") as f:
                     self.graph = json.load(f)
-            except Exception:  # noqa: BLE001
+            except (json.JSONDecodeError, ValueError, OSError):
                 _log.info("⚠️ [Compressor] Failed to load graph: {e}")
                 self.graph = {"nodes": {}, "edges": []}
 

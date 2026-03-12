@@ -514,7 +514,7 @@ class AgentDaemonBase(ISynapseWorker):
             if self._interceptor:
                 try:
                     self._interceptor.audit_post_action(self.agent_id, "process_task", result)
-                except Exception as post_err:  # noqa: BLE001
+                except Exception as post_err:  # noqa: BLE001 — best-effort post-audit; interceptor is injected externally and may raise unpredictably
                     _log.warning(
                         "[PostAudit] failed for task %s: %s", msg_id, type(post_err).__name__
                     )
@@ -531,7 +531,7 @@ class AgentDaemonBase(ISynapseWorker):
             self._mcp_ack(msg_id)
             _log.info("Task executed in %.2fs", time.time() - start_exec_time)
             _log.info("[+] Task %s done (%.1fms).", msg_id, duration)
-        except Exception as e:  # noqa: BLE001
+        except OSError as e:
             _log.error("[!] Task %s error [%s]: %s", msg_id, type(e).__name__, e)
             self._report_to_artery(
                 msg_id, {"status": "ERROR", "message": str(e)}, payload=payload

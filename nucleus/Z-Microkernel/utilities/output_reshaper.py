@@ -263,8 +263,7 @@ class OutputReshaper(IOrgan):
                 result = self._compress_with_llm(output, context, original_tokens)
             else:  # SMART_TRUNCATE
                 result = self._smart_truncate(output, original_tokens)
-        except Exception as e:  # noqa: BLE001
-            # Any exception downgrades to intelligent truncation
+        except Exception as e:  # noqa: BLE001 — fallback: any strategy may fail; always downgrade to truncation rather than propagating
             result = self._fallback_to_truncate(output, original_tokens, str(e))
 
         # Calculate processing time
@@ -335,8 +334,7 @@ class OutputReshaper(IOrgan):
                 with self._metrics_lock:
                     self._metrics.llm_timeout_count += 1
             return self._fallback_to_truncate(output, original_tokens, "LLM timeout")
-        except Exception as e:  # noqa: BLE001
-            # LLM call exception, downgrade to intelligent truncation
+        except Exception as e:  # noqa: BLE001 — LLM/AI API call; provider exceptions are unpredictable; fallback to truncation
             return self._fallback_to_truncate(output, original_tokens, str(e))
 
         # Verify compression result

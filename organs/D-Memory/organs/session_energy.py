@@ -13,6 +13,12 @@ from datetime import UTC, datetime
 from enum import Enum
 from typing import TYPE_CHECKING, Any
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 if TYPE_CHECKING:
     pass  # cross-organ EnergyLedger ref removed; annotations lazy via PEP-563
 
@@ -248,10 +254,11 @@ class SessionEnergyTracker:
 # =============================================================================
 
 
-class SessionEnergyManager:
+class SessionEnergyManager(BaseMembrane):
     """会话能量管理器 - 跨会话调度"""
 
     def __init__(self, ledger: EnergyLedger | None = None):
+        super().__init__()
         self.ledger = ledger
         self._trackers: dict[str, SessionEnergyTracker] = {}
 

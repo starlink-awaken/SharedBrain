@@ -418,7 +418,7 @@ class Pipeline(BaseMembrane):
             _log.info("从检查点恢复: {state.pipeline_id}")
             _log.info("状态: {state.status.value}")
             return state
-        except Exception:  # noqa: BLE001
+        except (OSError, ValueError):
             _log.info("加载检查点失败")
             return None
 

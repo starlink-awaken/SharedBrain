@@ -50,6 +50,12 @@ from datetime import datetime
 from pathlib import Path
 from time import time
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
 
@@ -93,7 +99,7 @@ class ComplianceMetrics:
     trend_direction: str
 
 
-class ComplianceMonitor:
+class ComplianceMonitor(BaseMembrane):
     """Compliance monitoring and reporting for architecture governance.
 
     This class calculates compliance metrics from architecture violations
@@ -104,6 +110,7 @@ class ComplianceMonitor:
     def __init__(self, audit_ledger):
         """Initialize ComplianceMonitor.
 
+        super().__init__()
         Args:
             audit_ledger: AuditLedger instance for querying violations
         """

@@ -24,6 +24,12 @@ import time
 from dataclasses import dataclass, field
 from typing import ClassVar
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
 __all__ = ["DHTNode", "KBucket", "DHTRoutingTable"]
@@ -162,7 +168,7 @@ class KBucket:
 # ---------------------------------------------------------------------------
 
 
-class DHTRoutingTable:
+class DHTRoutingTable(BaseMembrane):
     """Simplified Kademlia routing table.
 
     For this implementation we maintain a **flat** list of K-buckets rather
@@ -174,6 +180,7 @@ class DHTRoutingTable:
     """
 
     def __init__(self, local_node_id: str, k: int = 20) -> None:
+        super().__init__()
         self._local_id = local_node_id
         self._k = k
         # Single flat bucket — sufficient for lightweight federation.

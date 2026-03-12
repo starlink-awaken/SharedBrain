@@ -903,7 +903,7 @@ class APIGateway(BaseMembrane):
         if runner is not None:
             try:
                 await runner.cleanup()
-            except Exception as exc:  # pragma: no cover  # noqa: BLE001
+            except OSError as exc:  # pragma: no cover
                 _log.warning("Error during runner cleanup: %s", exc)
         _log.info("Gateway shutdown complete")
 
@@ -986,7 +986,7 @@ class APIGateway(BaseMembrane):
         try:
             _ = self._oauth2_server.list_clients()
             components["oauth2_server"] = "ok"
-        except Exception as exc:  # pragma: no cover  # noqa: BLE001
+        except (KeyError, AttributeError) as exc:
             _log.warning("health_check: oauth2_server error: %s", exc)
             components["oauth2_server"] = f"error: {exc}"
 
@@ -994,7 +994,7 @@ class APIGateway(BaseMembrane):
         try:
             _ = self._rate_limiter._buckets  # noqa: SLF001 — internal check
             components["rate_limiter"] = "ok"
-        except Exception as exc:  # pragma: no cover  # noqa: BLE001
+        except (KeyError, AttributeError) as exc:
             components["rate_limiter"] = f"error: {exc}"
 
         overall = "ok" if all(v == "ok" for v in components.values()) else "degraded"

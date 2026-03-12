@@ -30,6 +30,12 @@ import hashlib
 import logging
 from dataclasses import dataclass
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
 __all__ = ["DHTRoutingTable", "xor_distance"]
@@ -66,7 +72,7 @@ class _PeerEntry:
 # DHTRoutingTable
 # ---------------------------------------------------------------------------
 
-class DHTRoutingTable:
+class DHTRoutingTable(BaseMembrane):
     """Simplified Kademlia routing table using a single flat k-bucket.
 
     Parameters
@@ -78,6 +84,7 @@ class DHTRoutingTable:
     """
 
     def __init__(self, node_id: str, k: int = 20) -> None:
+        super().__init__()
         self._node_id = node_id
         self._k = k
         # Simple flat storage: peer_id → _PeerEntry.  Full Kademlia would

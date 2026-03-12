@@ -246,7 +246,7 @@ class KnowledgeInjector(BaseMembrane):
                             source="nks",
                         )
                     )
-            except Exception as exc:  # noqa: BLE001
+            except (OSError, ValueError) as exc:
                 logger.warning(
                     "[KnowledgeInjector] NKS query for '%s' failed (non-fatal): %s",
                     concept,

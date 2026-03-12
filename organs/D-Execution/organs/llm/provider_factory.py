@@ -21,6 +21,12 @@ from organs.D_Execution.organs.llm.provider import (
     MockLLMProvider,
 )
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 if TYPE_CHECKING:
     pass
 
@@ -39,7 +45,7 @@ logger = logging.getLogger(__name__)
 _DEFAULT_PRIORITY: list[str] = ["anthropic", "openai", "gemini", "ollama", "mock"]
 
 
-class LLMProviderFactory:
+class LLMProviderFactory(BaseMembrane):
     """LLM Provider 工厂与注册中心。
 
     职责:
@@ -50,6 +56,7 @@ class LLMProviderFactory:
 
     def __init__(self) -> None:
         # name → provider instance
+        super().__init__()
         self._registry: dict[str, LLMProvider] = {}
         # 优先级顺序列表（按注册先后维护）
         self._priority: list[str] = []

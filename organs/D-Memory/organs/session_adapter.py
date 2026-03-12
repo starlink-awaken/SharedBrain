@@ -45,8 +45,14 @@ except ImportError:
     from organs.D_Memory.organs.enhanced_session import EnhancedSession, SessionStatus
     from organs.D_Memory.organs.session_storage import RoleWorkerSession, SessionStorage
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
 
-class EnhancedSessionAdapter:
+
+class EnhancedSessionAdapter(BaseMembrane):
     """
     EnhancedSession ↔ RoleWorkerSession 适配器
 
@@ -155,7 +161,7 @@ class EnhancedSessionAdapter:
         return [EnhancedSessionAdapter.to_enhanced_session(rws) for rws in rw_sessions]
 
 
-class UnifiedSessionStorage(Protocol):
+class UnifiedSessionStorage(Protocol, BaseMembrane):
     """统一会话存储接口"""
 
     def create(self, session: EnhancedSession) -> bool:
@@ -180,7 +186,7 @@ class UnifiedSessionStorage(Protocol):
         ...
 
 
-class SQLiteSessionStorageAdapter:
+class SQLiteSessionStorageAdapter(BaseMembrane):
     """
     SQLite 存储适配器 - 实现统一接口
 
@@ -188,6 +194,7 @@ class SQLiteSessionStorageAdapter:
     """
 
     def __init__(self, db_path: str):
+        super().__init__()
         if not SessionStorage:
             raise ImportError("SessionStorage not available")
         self._storage = SessionStorage(db_path)

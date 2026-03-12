@@ -209,7 +209,7 @@ class RoleExecutionEngine:
                 base.output = output
             else:
                 base.error = str(output)
-        except Exception as exc:  # noqa: BLE001
+        except (OSError, ValueError, RuntimeError) as exc:
             base.status = "error"
             base.error = str(exc)
             _log.warning("RoleExecutionEngine dispatch error: %s", exc)
@@ -235,7 +235,7 @@ class RoleExecutionEngine:
         try:
             registry = _get_synapse_registry_factory()()
             return registry.list_all()
-        except Exception:  # noqa: BLE001
+        except (OSError, ValueError, sqlite3.Error):
             return []
 
 

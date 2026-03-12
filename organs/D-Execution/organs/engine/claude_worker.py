@@ -4,6 +4,11 @@ import logging
 
 from organs.D_Execution.organs.engine.agent_daemon_base import AgentDaemonBase
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 """
 ---
 Type: Organ
@@ -32,7 +37,7 @@ _log = logging.getLogger(__name__)
 
 
 
-class ClaudeWorker(AgentDaemonBase):
+class ClaudeWorker(AgentDaemonBase, BaseMembrane):
     def __init__(self, **kwargs):
         super().__init__(
             agent_id="Claude-Worker-01",

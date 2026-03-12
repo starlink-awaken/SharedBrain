@@ -198,7 +198,7 @@ async def heartbeat_loop() -> None:
                     caps,
                     load,
                 )
-        except Exception as exc:  # noqa: BLE001
+        except (OSError, ValueError) as exc:
             _log.warning("⚠️ [Daemon Heartbeat] %s", exc)
         await asyncio.sleep(15)
 
@@ -392,7 +392,7 @@ async def create_session(req: SessionCreateRequest) -> dict[str, Any]:
             session_id: str = _session_manager.create_session(req.soul_data)
             span.set_attribute("session.id", session_id)
             return {"status": "success", "session_id": session_id}
-        except Exception as exc:  # noqa: BLE001
+        except (sqlite3.Error, OSError, ValueError) as exc:
             span.set_attribute("session.error", str(exc))
             span.record_exception(exc)
             return _error_response(
@@ -460,7 +460,7 @@ def _check_database(db_path: Path = _DISCOVERY_DB) -> dict[str, Any]:
         result["status"] = "healthy" if ok else "error"
         if not ok:
             result["detail"] = str(rows[:3])
-    except Exception as exc:  # noqa: BLE001
+    except (sqlite3.Error, KeyError, AttributeError, OSError) as exc:
         result["status"] = "error"
         result["detail"] = str(exc)
     return result
@@ -593,7 +593,7 @@ async def readiness_endpoint():  # noqa: ANN201
         with managed_connection(sqlite3.connect(str(_DISCOVERY_DB), timeout=2)) as con:
             con.execute("SELECT 1")
         checks["storage"] = "ok"
-    except Exception as exc:  # noqa: BLE001
+    except (sqlite3.Error, KeyError, AttributeError, OSError) as exc:
         checks["storage"] = f"error: {exc}"
         all_ok = False
 

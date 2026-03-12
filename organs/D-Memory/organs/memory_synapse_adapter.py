@@ -35,6 +35,11 @@ from nucleus.interfaces.synapse import (
 
 from .holo_memory import HoloMemory
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 _log = logging.getLogger(__name__)
 
 
@@ -54,7 +59,7 @@ _ACTION_MAP = {
 }
 
 
-class MemorySynapseAdapter(ISynapseWorker):
+class MemorySynapseAdapter(ISynapseWorker, BaseMembrane):
     """
     Wraps HoloMemory as an ISynapseWorker so it can be:
     - Registered in SynapseRegistry
@@ -73,6 +78,7 @@ class MemorySynapseAdapter(ISynapseWorker):
     DEFAULT_EU_BUDGET = 200.0
 
     def __init__(self, memory: HoloMemory | None = None, eu_budget: float = DEFAULT_EU_BUDGET):
+        super().__init__()
         self._memory: HoloMemory | None = memory
         self._eu_budget = eu_budget
         self._call_count = 0

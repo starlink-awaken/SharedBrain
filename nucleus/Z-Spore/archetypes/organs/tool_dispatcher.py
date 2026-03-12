@@ -70,7 +70,7 @@ class ToolDispatcherProxy(IToolDispatcher):
             try:
                 dispatcher_module = importlib.import_module("organs.D_Execution.organs.tool_dispatcher")
                 self._dispatcher = dispatcher_module.ToolDispatcher()
-            except Exception as exc:  # noqa: BLE001
+            except ImportError as exc:
                 _log.warning("ToolDispatcher unavailable, using stub: %s", exc)
                 self._dispatcher = _StubDispatcher()
         return self._dispatcher
@@ -88,7 +88,7 @@ class ToolDispatcherProxy(IToolDispatcher):
                 "result": result,
             }
             return {"call_id": call_id, "status": "success", "result": result}
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001 — calls user-registered tool handler via dispatcher; exception types cannot be narrowed
             _log.error("invoke_tool failed: %s", exc)
             self._audit_log[call_id] = {
                 "call_id": call_id,

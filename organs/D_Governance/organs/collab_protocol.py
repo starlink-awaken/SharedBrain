@@ -38,6 +38,12 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 # ─────────────────────────────────────────────────────────────────
 # Enums
 # ─────────────────────────────────────────────────────────────────
@@ -528,10 +534,11 @@ class ADRRecord:
 # ─────────────────────────────────────────────────────────────────
 
 
-class CollabProtocolRegistry:
+class CollabProtocolRegistry(BaseMembrane):
     """Registry for collaboration artifacts and templates."""
 
     def __init__(self) -> None:
+        super().__init__()
         self._artifacts: list[CollabArtifact] = []
         self._adrs: list[ADRRecord] = []
 

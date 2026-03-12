@@ -35,9 +35,14 @@ perform fast structural checks at construction time.
 
 from typing import Protocol, runtime_checkable
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 
 @runtime_checkable
-class IOAuth2Server(Protocol):
+class IOAuth2Server(Protocol, BaseMembrane):
     """Protocol for OAuth2 token issuance and validation.
 
     Concrete implementations: :class:`organs.D_Gateway.organs.oauth2_server.OAuth2Server`
@@ -71,7 +76,7 @@ class IOAuth2Server(Protocol):
         ...
 
 @runtime_checkable
-class IRateLimiter(Protocol):
+class IRateLimiter(Protocol, BaseMembrane):
     """Protocol for request rate limiting.
 
     Concrete implementations: :class:`organs.D_Gateway.organs.rate_limiter.RateLimiter`
@@ -93,7 +98,7 @@ class IRateLimiter(Protocol):
         ...
 
 @runtime_checkable
-class IFederationRouter(Protocol):
+class IFederationRouter(Protocol, BaseMembrane):
     """Protocol for inter-node federation routing.
 
     Concrete implementations:

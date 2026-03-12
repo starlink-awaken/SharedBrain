@@ -7,6 +7,11 @@ from nucleus.Z_Spore.engine.agent_daemon_base import (
     AgentDaemonBase,  # noqa: E402  (Z-Spore direct — approved for worker-layer bootstrap)
 )
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 """
 ---
 Type: Infrastructure
@@ -35,7 +40,7 @@ _log = logging.getLogger(__name__)
 
 
 
-class GeminiWorker(AgentDaemonBase):
+class GeminiWorker(AgentDaemonBase, BaseMembrane):
     def __init__(self, **kwargs):
         super().__init__(
             agent_id="Gemini-Worker", persona="Orchestrator", capabilities=["reasoning.*"], **kwargs

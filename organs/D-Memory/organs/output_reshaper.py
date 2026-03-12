@@ -19,6 +19,11 @@ from typing import Any
 
 from nucleus.interfaces import IOrgan
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -157,7 +162,7 @@ def estimate_tokens(text: str, method: str = "approximation") -> int:
 # =============================================================================
 
 
-class OutputReshaper(IOrgan):
+class OutputReshaper(IOrgan, BaseMembrane):
     """
     输出重塑器 - 智能压缩和截断长输出
 
@@ -189,6 +194,7 @@ class OutputReshaper(IOrgan):
             llm_timeout: LLM调用超时时间（秒）
             enable_metrics: 是否启用性能监控
         """
+        super().__init__()
         self.metadata_path = "nucleus/Z-Microkernel/organs/output_reshaper.py"
         self.organ_name = "OutputReshaper"
         self.organ_id = f"OR-{id(self):x}"

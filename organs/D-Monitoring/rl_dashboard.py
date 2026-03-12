@@ -31,6 +31,12 @@ from pathlib import Path
 
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 # ---------------------------------------------------------------------------
 # TrainingStep dataclass
 # ---------------------------------------------------------------------------
@@ -73,7 +79,7 @@ _DEFAULT_DB_PATH = "data/db/organs/monitoring/rl_history.db"
 # RLTrainingHistory
 # ---------------------------------------------------------------------------
 
-class RLTrainingHistory:
+class RLTrainingHistory(BaseMembrane):
     """SQLite-backed training history for QLearningAgent.
 
     Records each learn() call for dashboard visualization.
@@ -82,6 +88,7 @@ class RLTrainingHistory:
     """
 
     def __init__(self, db_path: str | None = None) -> None:
+        super().__init__()
         self._db_path = db_path or _DEFAULT_DB_PATH
         Path(self._db_path).parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
@@ -192,7 +199,7 @@ class RLTrainingHistory:
 # QLearningAgent
 # ---------------------------------------------------------------------------
 
-class QLearningAgent:
+class QLearningAgent(BaseMembrane):
     """Simple Q-learning agent with tabular Q-table.
 
     Tracks learning rate (alpha), discount factor (gamma), and
@@ -209,6 +216,7 @@ class QLearningAgent:
         epsilon_decay: float = 0.995,
         epsilon_min: float = 0.01,
     ) -> None:
+        super().__init__()
         self.alpha = alpha
         self.gamma = gamma
         self.epsilon = epsilon
@@ -278,7 +286,7 @@ class QLearningAgent:
 # RLDashboard
 # ---------------------------------------------------------------------------
 
-class RLDashboard:
+class RLDashboard(BaseMembrane):
     """RL optimization statistics dashboard with training history.
 
     Wraps a :class:`QLearningAgent` and an optional :class:`RLTrainingHistory`
@@ -290,6 +298,7 @@ class RLDashboard:
         agent: QLearningAgent,
         history: RLTrainingHistory | None = None,
     ) -> None:
+        super().__init__()
         self._agent = agent
         self._history = history or RLTrainingHistory()
 

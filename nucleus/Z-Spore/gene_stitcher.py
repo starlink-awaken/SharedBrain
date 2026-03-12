@@ -100,7 +100,7 @@ class GeneStitcher:
                 rfc_ids.append(rfc_id)
                 _log.info("GeneStitcher proposed RFC %s for strategy %s→%s (Q=%.3f)",
                           rfc_id, s["state"], s["action"], s["q_value"])
-            except Exception as exc:  # noqa: BLE001
+            except (json.JSONDecodeError, ValueError, KeyError, AttributeError) as exc:
                 _log.warning("Failed to propose RFC for %s→%s: %s", s["state"], s["action"], exc)
         return rfc_ids
 
@@ -121,7 +121,7 @@ class GeneStitcher:
                 self._applied_rfcs.add(rfc.rfc_id)
                 applied.append(rfc.rfc_id)
                 _log.info("GeneStitcher applied RFC %s: %s", rfc.rfc_id, rfc.title)
-            except Exception as exc:  # noqa: BLE001
+            except (json.JSONDecodeError, ValueError) as exc:
                 _log.error("Failed to apply RFC %s: %s", rfc.rfc_id, exc)
         return applied
 

@@ -73,12 +73,13 @@ except ImportError:  # pragma: no cover
 # ---------------------------------------------------------------------------
 
 
-class _RequestTrace:
+class _RequestTrace(BaseMembrane):
     """Lightweight request trace context for observability."""
 
     __slots__ = ("trace_id", "start_time", "operation", "labels")
 
     def __init__(self, operation: str, **labels: Any) -> None:
+        super().__init__()
         self.trace_id = str(uuid.uuid4())[:8]
         self.start_time = time.monotonic()
         self.operation = operation
@@ -119,7 +120,7 @@ except ImportError:  # pragma: no cover
 
 
 @runtime_checkable
-class AsyncHTTPClient(Protocol):
+class AsyncHTTPClient(Protocol, BaseMembrane):
     """Protocol for an injectable async HTTP client (e.g. httpx.AsyncClient)."""
 
     async def post(self, url: str, json: dict, timeout: float) -> Any: ...  # noqa: D102

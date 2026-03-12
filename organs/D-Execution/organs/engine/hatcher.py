@@ -353,7 +353,7 @@ class Hatcher(BaseMembrane):
                 request = LLMRequest(prompt=req_data.get("prompt", "local-fallback"))
                 response = await provider.async_generate(request)
                 return f"local:{response.content}"
-        except Exception as e:  # noqa: BLE001
+        except (ImportError, OSError, ValueError) as e:
             logger.warning("[Hatcher] _execute_locally error: %s", e)
         return f"local:unhandled-task-type={task_type!r}"
 
@@ -465,7 +465,7 @@ class Hatcher(BaseMembrane):
                 logger.debug(
                     "[Hatcher] Injected %d memory slice(s) into worker env.", len(_mem_slices)
                 )
-        except Exception as _exc:  # noqa: BLE001
+        except ImportError as _exc:
             logger.debug("[Hatcher] HoloMemory injection skipped (non-fatal): %s", _exc)
 
         # ── Knowledge graph injection ─────────────────────────────────────────
@@ -480,7 +480,7 @@ class Hatcher(BaseMembrane):
                 logger.debug(
                     "[Hatcher] Injected %d knowledge slice(s) into worker env.", len(_know_slices)
                 )
-        except Exception as _exc:  # noqa: BLE001
+        except ImportError as _exc:
             logger.debug("[Hatcher] Knowledge injection skipped (non-fatal): %s", _exc)
 
         capabilities: list[str] = spore_config.get("capabilities", [])
@@ -505,7 +505,7 @@ class Hatcher(BaseMembrane):
                 },
             )
             logger.info(f"[Hatcher] Pre-deducted {eu_budget} EU for worker '{worker_id}'")
-        except Exception as exc:  # noqa: BLE001
+        except (ImportError, KeyError, AttributeError) as exc:
             logger.warning(f"[Hatcher] EU pre-deduction skipped (non-fatal): {exc}")
 
         # ── Launch process ────────────────────────────────────────────────────
@@ -822,7 +822,7 @@ class Hatcher(BaseMembrane):
             if hasattr(_mgr, "get_endpoint") and hasattr(_mgr, "actual_port"):
                 _mgr.actual_port = int(os.environ.get("BOS_MCP_PORT", "7421"))
                 mcp_endpoint = _mgr.get_endpoint()
-        except Exception:  # noqa: BLE001
+        except (ImportError, ValueError, TypeError):
             pass  # Fall back to env var / default
 
         # ── Build context file path ───────────────────────────────────────────

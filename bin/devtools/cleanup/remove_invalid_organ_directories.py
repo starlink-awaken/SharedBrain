@@ -91,7 +91,7 @@ def main():
             shutil.rmtree(d)
             click.echo(f"✅ 已删除: {d.relative_to(project_root)}")
             deleted_count += 1
-        except Exception as e:  # noqa: BLE001
+        except OSError as e:
             click.echo(f"❌ 删除失败: {d.relative_to(project_root)} - {e}")
             failed_count += 1
 

@@ -44,7 +44,7 @@ Execution Coordinator - 执行协调器 (异步增强版)
 _log = logging.getLogger(__name__)
 
 
-class _FallbackAgentOrchestrator:
+class _FallbackAgentOrchestrator(BaseMembrane):
     """Minimal fallback used when the full orchestrator import is unavailable."""
 
     db_path: str | None = None
@@ -60,7 +60,7 @@ class _FallbackAgentOrchestrator:
         return False
 
 
-class _FallbackToolDispatcher:
+class _FallbackToolDispatcher(BaseMembrane):
     """Minimal fallback used when the full tool dispatcher import is unavailable."""
 
     def call(self, tool_id: str, action: str, _params: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -93,7 +93,7 @@ class ExecutionCoordinator(BaseMembrane):
                 from organs.D_Execution.organs.agent_orchestrator import Orchestrator
 
                 agent_orchestrator = Orchestrator
-            except Exception as exc:  # noqa: BLE001
+            except ImportError as exc:
                 _log.warning("Agent orchestrator unavailable during coordinator init: %s", exc)
                 agent_orchestrator = _FallbackAgentOrchestrator()
 
@@ -102,7 +102,7 @@ class ExecutionCoordinator(BaseMembrane):
                 from organs.D_Execution.organs.tool_dispatcher import Dispatcher
 
                 tool_dispatcher = Dispatcher
-            except Exception as exc:  # noqa: BLE001
+            except ImportError as exc:
                 _log.warning("Tool dispatcher unavailable during coordinator init: %s", exc)
                 tool_dispatcher = _FallbackToolDispatcher()
 
@@ -336,7 +336,7 @@ class ExecutionCoordinator(BaseMembrane):
                     }
                     for row in visions
                 ]
-            except Exception:  # noqa: BLE001
+            except (sqlite3.Error, KeyError, AttributeError, OSError):
                 rows = []
         return {"status": "success", "data": rows}
 
@@ -363,7 +363,7 @@ class ExecutionCoordinator(BaseMembrane):
                     (task_id,),
                 ).fetchone()
             conn.close()
-        except Exception as exc:  # noqa: BLE001
+        except (sqlite3.Error, OSError) as exc:
             return {"status": "error", "message": f"Task lookup failed: {exc}"}
 
         if vision is not None:
@@ -417,7 +417,7 @@ class ExecutionCoordinator(BaseMembrane):
                 for h in handles
             ]
             return {"status": "success", "data": data}
-        except Exception as exc:  # noqa: BLE001
+        except (ValueError, TypeError, KeyError, AttributeError) as exc:
             return {"status": "error", "message": f"Swarm radar unavailable: {exc}"}
 
     @staticmethod

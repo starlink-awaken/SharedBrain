@@ -28,6 +28,12 @@ try:
 except ImportError:
     from dht_routing_table import DHTNode, DHTRoutingTable  # type: ignore[no-redef]
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
 __all__ = ["PeerDiscovery"]
@@ -42,7 +48,7 @@ def _synthetic_node_id(host: str, port: int) -> str:
     return hashlib.sha1(raw).hexdigest()  # 40 hex chars = 160 bits
 
 
-class PeerDiscovery:
+class PeerDiscovery(BaseMembrane):
     """Kademlia-inspired peer discovery replacing UDP broadcast.
 
     Lifecycle
@@ -58,6 +64,7 @@ class PeerDiscovery:
         local_node_id: str,
         bootstrap_nodes: list[tuple[str, int]] | None = None,
     ) -> None:
+        super().__init__()
         self._local_node_id = local_node_id
         self._routing_table = DHTRoutingTable(local_node_id)
         self._bootstrap_nodes: list[tuple[str, int]] = bootstrap_nodes or []

@@ -5,6 +5,11 @@
 # ---
 from __future__ import annotations
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 """UtilityScorer — weighted task scoring [0, 1] with online calibration."""
 
 
@@ -15,7 +20,7 @@ _DEFAULT_WEIGHTS: dict[str, float] = {
 }
 
 
-class UtilityScorer:
+class UtilityScorer(BaseMembrane):
     """Score tasks on a [0.0, 1.0] utility scale.
 
     Default weight formula::
@@ -34,6 +39,7 @@ class UtilityScorer:
     """
 
     def __init__(self, weights: dict[str, float] | None = None) -> None:
+        super().__init__()
         if weights is not None:
             self.weights = dict(weights)
         else:

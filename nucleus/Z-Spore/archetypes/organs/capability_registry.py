@@ -266,7 +266,7 @@ class CapabilityRegistry(BaseMembrane):
         for cb in callbacks:
             try:
                 cb(data)
-            except Exception:  # noqa: BLE001
+            except Exception:  # noqa: BLE001 — calls user-registered event callback; exceptions are by design unpredictable
                 pass
 
     def subscribe(self, event_type: str, callback: Callable) -> str:

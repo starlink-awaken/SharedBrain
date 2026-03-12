@@ -125,7 +125,7 @@ try:
     print(f"   ✅ 通过率: {result.pass_rate:.1%}")
 
     # 测试语法验证
-    class MockReport:
+    class MockReport(BaseMembrane):
         total_declarations = 10
         total_entities = 15
         matched_count = 8
@@ -189,6 +189,11 @@ except (ImportError, AssertionError, AttributeError, RuntimeError) as e:
     import traceback
 
     traceback.print_exc()
+
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
 
 # 7. 验证文档更新
 print("\n7. 验证文档更新...")

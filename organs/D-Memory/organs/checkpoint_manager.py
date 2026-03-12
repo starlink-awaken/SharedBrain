@@ -57,7 +57,7 @@ except ImportError:
     from organs.D_Memory.organs.enhanced_session import EnhancedSession
 
 
-class CheckpointPolicy(Protocol):
+class CheckpointPolicy(Protocol, BaseMembrane):
     """检查点策略接口"""
 
     def should_create_checkpoint(self, session: EnhancedSession) -> bool:
@@ -116,10 +116,11 @@ class SessionCheckpoint:
         )
 
 
-class TimedPolicy:
+class TimedPolicy(BaseMembrane):
     """定时检查点策略"""
 
     def __init__(self, interval_seconds: int = 60):
+        super().__init__()
         self.interval = interval_seconds
 
     def should_create_checkpoint(self, session: EnhancedSession) -> bool:
@@ -130,20 +131,22 @@ class TimedPolicy:
         return elapsed >= self.interval
 
 
-class OperationPolicy:
+class OperationPolicy(BaseMembrane):
     """操作计数检查点策略"""
 
     def __init__(self, interval: int = 10):
+        super().__init__()
         self.interval = interval
 
     def should_create_checkpoint(self, session: EnhancedSession) -> bool:
         return session.persistence_version % self.interval == 0
 
 
-class MemoryPolicy:
+class MemoryPolicy(BaseMembrane):
     """内存阈值检查点策略"""
 
     def __init__(self, threshold_mb: float = 10.0):
+        super().__init__()
         self.threshold_bytes = threshold_mb * 1024 * 1024
 
     def should_create_checkpoint(self, session: EnhancedSession) -> bool:
@@ -151,7 +154,7 @@ class MemoryPolicy:
         return size >= self.threshold_bytes
 
 
-class HybridPolicy:
+class HybridPolicy(BaseMembrane):
     """混合检查点策略 - 默认"""
 
     def __init__(
@@ -160,6 +163,7 @@ class HybridPolicy:
         operation_interval: int = 10,
         memory_threshold_mb: float = 10.0,
     ):
+        super().__init__()
         self.timed = TimedPolicy(interval_seconds)
         self.operation = OperationPolicy(operation_interval)
         self.memory = MemoryPolicy(memory_threshold_mb)
@@ -172,7 +176,7 @@ class HybridPolicy:
         )
 
 
-class CheckpointStorage(Protocol):
+class CheckpointStorage(Protocol, BaseMembrane):
     """检查点存储接口"""
 
     def save(self, checkpoint: SessionCheckpoint) -> bool:
@@ -191,10 +195,11 @@ class CheckpointStorage(Protocol):
         ...
 
 
-class SQLiteCheckpointStorage:
+class SQLiteCheckpointStorage(BaseMembrane):
     """SQLite 检查点存储"""
 
     def __init__(self, db_path: str):
+        super().__init__()
         self.db_path = db_path
         self._ensure_dir()
         self._init_db()

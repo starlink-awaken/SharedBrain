@@ -16,6 +16,12 @@ import logging
 import os
 import sys
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -30,9 +36,10 @@ import sys
 
 _log = logging.getLogger(__name__)
 
-class MembraneGateway:
+class MembraneGateway(BaseMembrane):
     def __init__(self):
         # 延迟加载依赖以确保微内核启动顺序
+        super().__init__()
         self._ledger = None
         self._toolkit = None
         self.subscribers = {}

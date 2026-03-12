@@ -54,6 +54,12 @@ except ImportError:
         confidence: float = 1.0
         source_file: str = ""
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 
 @dataclass
 class TreeSitterExtractionResult:
@@ -156,7 +162,7 @@ def _extract_regex(
     return entities, []
 
 
-class TreeSitterExtractor:
+class TreeSitterExtractor(BaseMembrane):
     """Tree-sitter based code extractor stub.
 
     Full implementation requires the ``tree_sitter`` and language grammar
@@ -278,6 +284,7 @@ class TreeSitterExtractor:
     }
 
     def __init__(self, *, languages: list[str] | None = None) -> None:
+        super().__init__()
         self.languages = languages or list(self.SUPPORTED_LANGUAGES.keys())
         self._parsers: dict = {}
         for lang in self.languages:
@@ -315,7 +322,7 @@ class TreeSitterExtractor:
 
                     parser = tree_sitter.Parser(lang_obj)
                     self._parsers[lang] = parser
-                except (ImportError, AttributeError, Exception) as e:  # noqa: BLE001
+                except (ImportError, AttributeError) as e:
                     _log.debug(f"Could not load tree-sitter parser for {lang}: {e}")
         _log.debug(f"TreeSitterExtractor initialised with parsers: {list(self._parsers.keys())}")
 
@@ -422,7 +429,7 @@ class TreeSitterExtractor:
                         traverse(child)
 
                 traverse(tree.root_node)
-            except Exception as e:  # noqa: BLE001
+            except (SyntaxError, ValueError, AttributeError) as e:
                 _log.error(f"Tree-sitter parse error: {e}")
                 entities, relations = _extract_regex(source_code, language, file_path)
                 method = "fallback_regex_after_error"

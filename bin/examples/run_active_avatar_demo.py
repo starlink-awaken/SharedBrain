@@ -49,7 +49,7 @@ try:
     bridge = importlib.import_module("Z-Microkernel.organs.bos_agent_router_bridge")
     registry_mod = importlib.import_module("Z-Microkernel.organs.capability_registry")
     from agent_orchestrator import ArterialOrchestrator
-except Exception as e:  # noqa: BLE001
+except ImportError as e:
     print(f"Failed to load dependencies: {e}")
     sys.exit(1)
 

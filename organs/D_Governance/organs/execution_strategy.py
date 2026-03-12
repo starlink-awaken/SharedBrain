@@ -26,6 +26,12 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 # ─────────────────────────────────────────────────────────────────
 # Enums
 # ─────────────────────────────────────────────────────────────────
@@ -161,7 +167,7 @@ class ExecutionPlan:
 # ─────────────────────────────────────────────────────────────────
 
 
-class ExecutionStrategy(ABC):
+class ExecutionStrategy(ABC, BaseMembrane):
     """Abstract base for all scoring-based execution strategies."""
 
     mode: StrategyMode
@@ -191,12 +197,13 @@ class ExecutionStrategy(ABC):
         )
 
 
-class ParallelWorkstreamStrategy(ExecutionStrategy):
+class ParallelWorkstreamStrategy(ExecutionStrategy, BaseMembrane):
     """Dispatch all workstreams simultaneously — max parallelism."""
 
     mode = StrategyMode.PARALLEL_WORKSTREAM
 
     def __init__(self, max_parallel: int = 8) -> None:
+        super().__init__()
         self.max_parallel = max_parallel
 
     def plan(self, ctx: StrategyContext) -> list[dict]:  # type: ignore[type-arg]
@@ -215,7 +222,7 @@ class ParallelWorkstreamStrategy(ExecutionStrategy):
         )
 
 
-class WaterfallStrategy(ExecutionStrategy):
+class WaterfallStrategy(ExecutionStrategy, BaseMembrane):
     """Sequential phases with hard gate between each stage."""
 
     mode = StrategyMode.WATERFALL
@@ -251,12 +258,13 @@ class WaterfallStrategy(ExecutionStrategy):
         )
 
 
-class AgileSprintStrategy(ExecutionStrategy):
+class AgileSprintStrategy(ExecutionStrategy, BaseMembrane):
     """Time-boxed sprint with backlog prioritization and velocity tracking."""
 
     mode = StrategyMode.AGILE_SPRINT
 
     def __init__(self, sprint_capacity: int = 3) -> None:
+        super().__init__()
         self.sprint_capacity = sprint_capacity
 
     def plan(self, ctx: StrategyContext) -> list[dict]:  # type: ignore[type-arg]
@@ -280,7 +288,7 @@ class AgileSprintStrategy(ExecutionStrategy):
         )
 
 
-class SwarmStrategy(ExecutionStrategy):
+class SwarmStrategy(ExecutionStrategy, BaseMembrane):
     """Unbounded parallel exploration — all agents fire, coordinator synthesizes."""
 
     mode = StrategyMode.SWARM
@@ -302,12 +310,13 @@ class SwarmStrategy(ExecutionStrategy):
         )
 
 
-class DebateCouncilStrategy(ExecutionStrategy):
+class DebateCouncilStrategy(ExecutionStrategy, BaseMembrane):
     """Multi-perspective deliberation round before any implementation."""
 
     mode = StrategyMode.DEBATE_COUNCIL
 
     def __init__(self, rounds: int = 3) -> None:
+        super().__init__()
         self.rounds = rounds
 
     def plan(self, ctx: StrategyContext) -> list[dict]:  # type: ignore[type-arg]
@@ -328,7 +337,7 @@ class DebateCouncilStrategy(ExecutionStrategy):
         )
 
 
-class HarnessEvaluationStrategy(ExecutionStrategy):
+class HarnessEvaluationStrategy(ExecutionStrategy, BaseMembrane):
     """Arena-based strategy — evaluate multiple candidate implementations."""
 
     mode = StrategyMode.HARNESS_EVAL
@@ -347,7 +356,7 @@ class HarnessEvaluationStrategy(ExecutionStrategy):
         )
 
 
-class StrategySelector:
+class StrategySelector(BaseMembrane):
     """Recommends the best concrete strategy for a given StrategyContext."""
 
     ALL_STRATEGIES: list[ExecutionStrategy] = [
@@ -381,7 +390,7 @@ class StrategySelector:
 # ─────────────────────────────────────────────────────────────────
 
 
-class ExecutionStrategyLibrary:
+class ExecutionStrategyLibrary(BaseMembrane):
     """Registry of named execution strategies (returns ExecutionPlan objects)."""
 
     @staticmethod

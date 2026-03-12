@@ -240,7 +240,7 @@ class GovernanceOrchestrator:
             impact_score = impact_tree.impact_diffusion_score
             affected_files = [n.file_path for n in impact_tree.children]
 
-        except Exception as e:  # noqa: BLE001
+        except ImportError as e:
             click.echo(f"⚠️ Impact tracker error: {e}")
             impact_score = 0.0
             affected_files = [issue.file_path]

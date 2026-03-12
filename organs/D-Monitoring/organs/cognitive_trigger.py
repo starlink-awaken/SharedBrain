@@ -28,6 +28,12 @@ from typing import Any
 
 from organs.D_Monitoring.organs.alert_router import Alert, AlertLevel
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
 __all__ = ["CognitiveTrigger"]
@@ -36,7 +42,7 @@ __all__ = ["CognitiveTrigger"]
 _ATTACHED_ATTR = "_cognitive_trigger_attached"
 
 
-class CognitiveTrigger:
+class CognitiveTrigger(BaseMembrane):
     """Bridges critical alerts to CognitiveLoop for automated incident response.
 
     Args:
@@ -50,6 +56,7 @@ class CognitiveTrigger:
         auto_respond: bool = True,
         min_level: str = "CRITICAL",
     ) -> None:
+        super().__init__()
         self.auto_respond = auto_respond
         self._min_level: AlertLevel = AlertLevel[min_level.upper()]
 
@@ -99,7 +106,7 @@ class CognitiveTrigger:
                 loop = self._import_cognitive_loop()
                 iteration = loop.run_iteration(context)
                 iteration_ids.append(iteration.id)
-            except Exception as exc:  # noqa: BLE001
+            except (OSError, ValueError, RuntimeError, ImportError) as exc:
                 _log.warning(
                     "CognitiveTrigger: skipping loop trigger for %s alert on %s — %s",
                     alert.level.name,

@@ -150,7 +150,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
             trap_controller.activate()
         except ImportError:
             pass
-        except Exception:  # noqa: BLE001
+        except ImportError:
             _log.info("WARNING: ProxyTrap activation failed in ILS: {e}")
 
         # RFC-011: Initialize Aesthetic Economy components
@@ -186,14 +186,14 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
         try:
             with open(self._elevation_path) as f:
                 return json.load(f)
-        except Exception:  # noqa: BLE001
+        except (json.JSONDecodeError, ValueError, OSError):
             return {}
 
     def _save_elevations(self, data: dict[str, Any]):
         try:
             with open(self._elevation_path, "w") as f:
                 json.dump(data, f, indent=2)
-        except Exception:  # noqa: BLE001
+        except (json.JSONDecodeError, ValueError, OSError):
             pass
 
     def _load_layermap(self) -> dict[str, Any]:
@@ -202,7 +202,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
             if self._layermap_path.exists():
                 with open(self._layermap_path, encoding="utf-8") as f:
                     return yaml.safe_load(f)
-        except Exception:  # noqa: BLE001
+        except (yaml.YAMLError, ValueError, OSError):
             _log.info("ERROR: Failed to load layermap: {e}")
         return {"layer_mapping": {}, "exceptions": {}}
 
@@ -312,7 +312,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
                     "success",
                     {"taste_score": score, "rebate": rebate},
                 )
-            except Exception:  # noqa: BLE001
+            except Exception:  # noqa: BLE001 — taste_scanner and ledger are external organs; exception types are unpredictable
                 _log.info("WARNING: Aesthetic Hook failed for {target}: {e}")
 
     def verify_action(

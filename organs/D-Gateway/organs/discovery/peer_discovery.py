@@ -35,12 +35,18 @@ try:
 except ImportError:
     from dht_routing import DHTRoutingTable  # type: ignore[no-redef]
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
 __all__ = ["PeerDiscovery"]
 
 
-class PeerDiscovery:
+class PeerDiscovery(BaseMembrane):
     """High-level peer-discovery facade over a Kademlia DHT routing table.
 
     Lifecycle
@@ -60,6 +66,7 @@ class PeerDiscovery:
         local_node_id: str,
         routing_table: DHTRoutingTable | None = None,
     ) -> None:
+        super().__init__()
         self._local_node_id = local_node_id
         self._routing_table = routing_table or DHTRoutingTable(local_node_id)
         # service_name → list of announcement dicts

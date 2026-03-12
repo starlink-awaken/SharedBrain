@@ -448,7 +448,7 @@ class BaseMembrane(IOrgan):
                 root_path = os.environ.get("BOS_ROOT", ".")
                 data_path = Path(root_path) / "organs" / domain_dir / "data"
                 data_path.mkdir(parents=True, exist_ok=True)
-        except Exception as e:  # noqa: BLE001
+        except OSError as e:
             _log.debug(f"⚠️ [BaseMembrane] Skipped data directory creation for {self.metadata_path}: {e}")
 
     def _safe_add_column(self, conn, table_name: str, column_name: str, column_def: str) -> None:
@@ -465,10 +465,8 @@ class BaseMembrane(IOrgan):
         # 尝试连接安全网关 (动态发现, M2-T4)
         try:
             self._security_gateway = self._discover_security_gateway()
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001 — dynamic security gateway discovery (3-phase); discovery chain may raise unpredictably
             _log.info("⚠️ [BaseMembrane] Failed to connect security gateway: %s", exc)
-
-    def _discover_security_gateway(self):
         """
         三阶段安全网关发现:
         1. 环境变量 BOS_SECURITY_GATEWAY (覆盖所有自动发现)
@@ -493,7 +491,7 @@ class BaseMembrane(IOrgan):
                 gw = records[0].synapse_id
                 _log.debug("[BaseMembrane] Security gateway discovered via registry: %s", gw)
                 return gw
-        except Exception as exc:  # noqa: BLE001
+        except ImportError as exc:
             _log.debug("[BaseMembrane] Registry discovery failed (non-fatal): %s", exc)
 
         # 3. None — 降级运行
@@ -518,9 +516,8 @@ class BaseMembrane(IOrgan):
             handler = getattr(self, handler_name)
             try:
                 return handler(params or {})
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:  # noqa: BLE001 — calls user-defined subclass handler; cannot predict exception types
                 return {"status": "error", "message": f"Handler error: {str(e)}"}
-
         return {
             "status": "error",
             "message": f"Action '{action}' not implemented in {self.organ_name}",

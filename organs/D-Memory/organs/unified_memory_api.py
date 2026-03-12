@@ -94,7 +94,7 @@ class QueryResult:
 
 
 @runtime_checkable
-class _SubsystemProtocol(Protocol):
+class _SubsystemProtocol(Protocol, BaseMembrane):
     """Structural interface that every memory subsystem adapter must satisfy.
 
     This Protocol is used for documentation and optional ``isinstance`` checks
@@ -174,7 +174,7 @@ class UnifiedMemoryAPI(BaseMembrane):
         try:
             from organs.D_Memory.organs.services.memory_sifter import MemorySifter  # noqa: PLC0415
             self._sifter: MemorySifter | None = MemorySifter()
-        except Exception:  # noqa: BLE001
+        except ImportError:
             self._sifter = None
 
     async def query(
@@ -251,7 +251,7 @@ class UnifiedMemoryAPI(BaseMembrane):
                 sifted_nodes = await self._sifter.sift(q, nodes)
                 sifted_keys = {n.key for n in sifted_nodes[:limit]}
                 merged = [item for item in merged if item.dedup_key() in sifted_keys]
-            except Exception as exc:  # noqa: BLE001
+            except ImportError as exc:
                 _log.debug("MemorySifter unavailable (fail-open): %s", exc)
         elapsed_ms = (time.monotonic() - t0) * 1000
         return QueryResult(
@@ -302,7 +302,7 @@ class UnifiedMemoryAPI(BaseMembrane):
             try:
                 holo_health = self._holo.health_check()
                 status.update(holo_health)
-            except Exception as exc:  # noqa: BLE001
+            except (OSError, ValueError, AttributeError) as exc:
                 _log.warning("[UnifiedMemory] health_check: holo subsystem error: %s", exc)
                 status["status"] = "degraded"
         return status

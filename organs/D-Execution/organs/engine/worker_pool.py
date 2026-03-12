@@ -33,6 +33,12 @@ import time
 import uuid
 from dataclasses import dataclass
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
@@ -56,7 +62,7 @@ class WorkerPoolConfig:
 # ---------------------------------------------------------------------------
 
 
-class WorkerPool:
+class WorkerPool(BaseMembrane):
     """可伸缩的 Worker 池，根据队列深度自动调整。
 
     Architecture
@@ -67,6 +73,7 @@ class WorkerPool:
     """
 
     def __init__(self, config: WorkerPoolConfig | None = None) -> None:
+        super().__init__()
         self._cfg = config or WorkerPoolConfig()
         self._queue: asyncio.Queue[tuple[str, dict]] = asyncio.Queue()
         self._results: dict[str, dict] = {}
@@ -344,7 +351,7 @@ class WorkerPool:
                     request = LLMRequest(prompt=req_data.get("prompt", ""))
                     response = provider.generate(request)
                     return {"content": response.content, "model": response.model}
-            except Exception as e:  # noqa: BLE001
+            except (ImportError, OSError, ValueError) as e:
                 logger.warning("LLM generate via factory failed: %s", e)
             raise RuntimeError("No LLM provider available")
 
@@ -366,7 +373,7 @@ class WorkerPool:
                         "model": response.model,
                         "provider": response.provider,
                     }
-            except Exception as e:  # noqa: BLE001
+            except (ImportError, OSError, ValueError) as e:
                 logger.warning("Async LLM generate via factory failed: %s", e)
             raise RuntimeError("No LLM provider available for async_llm_generate")
 

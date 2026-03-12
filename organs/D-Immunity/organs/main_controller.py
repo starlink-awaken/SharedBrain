@@ -10,8 +10,9 @@ from typing import Any
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane
 except ImportError:
-    class _BaseMembrane:
+    class _BaseMembrane(BaseMembrane):
         def __init__(self, metadata_path: str = "unknown", **kwargs: Any) -> None:
+            super().__init__()
             pass
 
         def validate_internal_state(self) -> bool:

@@ -605,7 +605,7 @@ class QueryCache(BaseMembrane):
         return self._generate_key(query_type, kwargs)
 
 
-class CachingQueryEngine:
+class CachingQueryEngine(BaseMembrane):
     """
     Wrapper for GraphQueryEngine that adds intelligent caching.
 
@@ -661,6 +661,7 @@ class CachingQueryEngine:
             cache: QueryCache instance for storing results
             default_bypass: If True, bypass cache by default
         """
+        super().__init__()
         self.engine = engine
         self.cache = cache
         self.default_bypass = default_bypass

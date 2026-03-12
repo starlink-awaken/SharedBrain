@@ -41,9 +41,9 @@ def get_directory_size(path: Path) -> int:
             if item.is_file():
                 try:
                     total += item.stat().st_size
-                except Exception:  # noqa: BLE001
+                except OSError:
                     pass
-    except Exception:  # noqa: BLE001
+    except OSError:
         pass
     return total
 
@@ -61,7 +61,7 @@ def count_files(path: Path, pattern: str = '*') -> int:
     """Count files in directory."""
     try:
         return len(list(path.glob(pattern)))
-    except Exception:  # noqa: BLE001
+    except OSError:
         return 0
 
 

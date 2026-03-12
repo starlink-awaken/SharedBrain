@@ -22,6 +22,12 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 
 class PhaseStatus(StrEnum):
     """Unified phase status — covers both nucleus and conductor usage."""
@@ -106,10 +112,11 @@ class ProjectPhase:
         return None
 
 
-class PhaseManager:
+class PhaseManager(BaseMembrane):
     """Manages the lifecycle of project phases across a full project."""
 
     def __init__(self, project_name: str) -> None:
+        super().__init__()
         self.project_name = project_name
         self._phases: list[ProjectPhase] = []
 

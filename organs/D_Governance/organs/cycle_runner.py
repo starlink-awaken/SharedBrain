@@ -33,6 +33,12 @@ from .phase_manager import (
     WorkstreamStatus,
 )
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
 __all__ = [
@@ -63,7 +69,7 @@ class GateReviewResult:
         )
 
 
-class CycleRunner:
+class CycleRunner(BaseMembrane):
     """Orchestrates one or more B-OS execution cycles.
 
     Usage::
@@ -82,6 +88,7 @@ class CycleRunner:
         ruff_command: list[str] | None = None,
         cognitive_loop: Any = None,
     ) -> None:
+        super().__init__()
         self.base_dir = Path(base_dir)
         # Optional CognitiveLoop integration (AOP hook — never breaks if absent)
         if cognitive_loop is not None:
@@ -91,7 +98,7 @@ class CycleRunner:
                 from organs.D_Governance.organs.cognitive_loop import CognitiveLoop as _CL
 
                 self._cognitive_loop = _CL()
-            except Exception:  # noqa: BLE001
+            except (ImportError, OSError, ValueError):
                 self._cognitive_loop = None
         self.test_command = test_command or [
             "python3",
@@ -180,7 +187,7 @@ class CycleRunner:
                         if m:
                             tests_passed = int(m.group(1))
                         break
-        except Exception as exc:  # noqa: BLE001
+        except (subprocess.SubprocessError, OSError, ValueError) as exc:
             details.append(f"Test run failed: {exc}")
 
         # Run ruff
@@ -195,7 +202,7 @@ class CycleRunner:
             if ruff_result.returncode != 0:
                 ruff_errors = ruff_result.stdout.count("\n")
             details.append(f"Ruff: {ruff_errors} errors")
-        except Exception as exc:  # noqa: BLE001
+        except (subprocess.SubprocessError, OSError) as exc:
             details.append(f"Ruff check failed: {exc}")
 
         plan.final_tests = tests_passed

@@ -169,7 +169,7 @@ class MetabolicMonitor(IOrgan):
                     if self._stop_flag:
                         break
                     time.sleep(1.0)
-            except Exception:  # noqa: BLE001
+            except (ValueError, TypeError):
                 _log.info("[MetabolicMonitor] Error in monitoring loop: {e}")
                 time.sleep(5)  # Wait a bit before trying again
 

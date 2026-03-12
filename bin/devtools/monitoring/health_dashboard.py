@@ -190,7 +190,7 @@ class BOSDashboard(App):
                     # 更新折线图（使用消耗增量）
                     self.query_one("#eu-plot").update_plot(abs(row[1]))
                 conn.close()
-        except Exception:  # noqa: BLE001
+        except (sqlite3.Error, OSError):
             pass
 
         # 2. 刷新免疫日志 (增量)
@@ -209,7 +209,7 @@ class BOSDashboard(App):
                     log_widget.write(f"[{t}] [bold {color}]TL{row[4]}[/] {row[2]} -> {row[3]}")
                     self.last_immune_id = row[0]
                 conn.close()
-        except Exception:  # noqa: BLE001
+        except (sqlite3.Error, OSError):
             pass
 
         # 3. 刷新 Trace 流 (增量)
@@ -228,7 +228,7 @@ class BOSDashboard(App):
                     trace_widget.write(f"[{t}] {status_icon} {row[2]} ({row[3]:.1f}ms)")
                     self.last_trace_id = row[0]
                 conn.close()
-        except Exception:  # noqa: BLE001
+        except (sqlite3.Error, OSError):
             pass
 
 

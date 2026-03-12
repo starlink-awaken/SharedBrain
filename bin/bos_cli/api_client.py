@@ -99,7 +99,7 @@ def daemon_preflight(timeout_s: float = 2.0) -> tuple[bool, float | None]:
         with urllib.request.urlopen(url, timeout=timeout_s):
             latency_ms = (time.monotonic() - t0) * 1000.0
         return True, latency_ms
-    except Exception:  # noqa: BLE001
+    except (OSError, ValueError):
         return False, None
 
 
@@ -177,7 +177,7 @@ def make_request(path: str, method: str = "GET", payload: dict = None) -> dict:
                 detail={"http_status": e.code},
                 component="bos_daemon.http",
             )
-        except Exception:  # noqa: BLE001
+        except (json.JSONDecodeError, ValueError, OSError):
             return _error_payload(
                 "daemon_http_error",
                 f"Daemon Error {e.code}: {e.reason}",
@@ -189,7 +189,7 @@ def make_request(path: str, method: str = "GET", payload: dict = None) -> dict:
             f"Could not connect to B-OS Daemon at {DAEMON_URL}. Is it running?",
             url=DAEMON_URL,
         ) from e
-    except Exception as e:  # noqa: BLE001
+    except (OSError, ValueError) as e:
         if os.environ.get("BOS_DEBUG"):
             import traceback
             traceback.print_exc()

@@ -8,6 +8,12 @@ from collections.abc import Callable
 
 from .role_message import RoleMessage
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 """
 ---
 Type: Organ
@@ -35,13 +41,14 @@ Authority: organs/D-Execution/AGENTS.md
 _log = logging.getLogger(__name__)
 
 
-class MessageBroker:
+class MessageBroker(BaseMembrane):
     """
     In-memory message broker for role communication.
     Supports Point-to-Point and Pub/Sub (Broadcast).
     """
 
     def __init__(self):
+        super().__init__()
         self._queues: dict[str, queue.PriorityQueue] = {}  # role_id -> priority_queue
         self._subscribers: dict[str, list[str]] = defaultdict(list)  # topic -> [role_ids]
         self._lock = threading.RLock()

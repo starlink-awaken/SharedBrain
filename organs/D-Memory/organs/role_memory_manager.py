@@ -81,7 +81,7 @@ class RoleMemoryManager(BaseMembrane):
             with managed_connection(sqlite3.connect(self.db_path)) as conn:
                 conn.execute("SELECT 1")
             return True
-        except Exception:  # noqa: BLE001
+        except (sqlite3.Error, OSError):
             return False
 
     def _init_db(self):

@@ -168,7 +168,7 @@ def _health_check(port: int, timeout_s: float = 2.0) -> bool:
     try:
         with urllib.request.urlopen(url, timeout=timeout_s):
             return True
-    except Exception:  # noqa: BLE001
+    except (OSError, ValueError):
         return False
 
 
@@ -462,7 +462,7 @@ def status_daemon() -> dict[str, Any]:
                 data = json.loads(resp.read().decode())
             result["uptime_seconds"] = data.get("uptime_seconds") or data.get("uptime")
             result["version"] = data.get("version", "?")
-        except Exception:  # noqa: BLE001
+        except (json.JSONDecodeError, ValueError, OSError):
             pass
 
     return result

@@ -31,6 +31,12 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
 
@@ -79,7 +85,7 @@ class OODAEntry:
         )
 
 
-class OODAAuditLog:
+class OODAAuditLog(BaseMembrane):
     """In-memory OODA audit trail with optional JSON Lines persistence.
 
     Thread-safe.  All writes to ``_entries`` and the flush buffer are
@@ -91,6 +97,7 @@ class OODAAuditLog:
     """
 
     def __init__(self, log_file: str | None = None) -> None:
+        super().__init__()
         self._log_file: Path | None = Path(log_file) if log_file else None
         # task_id → list[OODAEntry]
         self._entries: dict[str, list[OODAEntry]] = defaultdict(list)

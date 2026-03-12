@@ -5,6 +5,11 @@ import os
 
 from nucleus.Z_Spore.engine.agent_daemon_base import AgentDaemonBase
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 """
 ---
 Type: Infrastructure
@@ -33,7 +38,7 @@ _log = logging.getLogger(__name__)
 
 
 
-class CopilotWorker(AgentDaemonBase):
+class CopilotWorker(AgentDaemonBase, BaseMembrane):
     def __init__(self, **kwargs):
         super().__init__(agent_id="Copilot", persona="Auditor", capabilities=["audit.*"], **kwargs)
 

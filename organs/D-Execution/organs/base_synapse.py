@@ -85,7 +85,7 @@ class SynapseDriver(BaseMembrane, ABC):
         except (TimeoutError, asyncio.CancelledError) as e:
             _log.error("%s: %s", type(e).__name__, e)
             return SynapseResult(False, "", f"[Ledger Error] {e}", -1, 0.0, 0.0)
-        except Exception as e:  # noqa: BLE001
+        except ImportError as e:
             if _InsufficientEnergyError is not None and isinstance(e, _InsufficientEnergyError):
                 return SynapseResult(False, "", f"[EU Exhausted] {e}", -402, 0.0, 0.0)
             raise

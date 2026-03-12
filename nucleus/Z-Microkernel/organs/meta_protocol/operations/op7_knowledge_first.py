@@ -207,7 +207,7 @@ class KnowledgeFirstOperation(ICognitiveOperation):
 
             return knowledge if knowledge else []
 
-        except Exception as e:  # noqa: BLE001
+        except (OSError, ValueError, sqlite3.Error) as e:
             _log.warning(f"Knowledge retrieval failed: {e}, returning empty")
             return []
 

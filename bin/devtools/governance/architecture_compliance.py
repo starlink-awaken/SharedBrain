@@ -126,7 +126,7 @@ class DependencyAnalyzer:
                 elif isinstance(node, ast.ImportFrom):
                     if node.module:
                         imports.add(node.module)
-        except Exception:  # noqa: BLE001
+        except OSError:
             pass  # 忽略解析失败的文件
 
         return imports
@@ -230,7 +230,7 @@ class BusinessLogicDetector:
                             )
                         )
                         break
-            except Exception:  # noqa: BLE001
+            except OSError:
                 pass
 
         return violations

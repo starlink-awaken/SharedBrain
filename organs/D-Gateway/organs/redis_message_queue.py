@@ -85,7 +85,7 @@ class RedisMessageQueue(BaseMembrane):
                 self._available = True
                 _log.info("Redis message queue connected: %s", REDIS_URL)
                 return
-            except Exception as exc:  # noqa: BLE001
+            except (OSError, ValueError) as exc:
                 last_exc = exc
                 wait = 2 ** attempt  # 1s, 2s, 4s
                 _log.warning(
@@ -127,7 +127,7 @@ class RedisMessageQueue(BaseMembrane):
         try:
             self._redis.lpush(key, json.dumps(message))
             return True
-        except Exception as exc:  # noqa: BLE001
+        except (json.JSONDecodeError, ValueError) as exc:
             _log.error("Redis enqueue failed: %s", exc)
             return False
 
@@ -149,7 +149,7 @@ class RedisMessageQueue(BaseMembrane):
             if result:
                 _, data = result
                 return json.loads(data)
-        except Exception as exc:  # noqa: BLE001
+        except (json.JSONDecodeError, ValueError, TypeError) as exc:
             _log.error("Redis dequeue failed: %s", exc)
         return None
 
@@ -165,5 +165,5 @@ class RedisMessageQueue(BaseMembrane):
         try:
             key = f"{REDIS_QUEUE_PREFIX}{self._queue_name}"
             return int(self._redis.llen(key))
-        except Exception:  # noqa: BLE001
+        except (ValueError, TypeError):
             return -1

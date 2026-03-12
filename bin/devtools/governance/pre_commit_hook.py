@@ -93,7 +93,7 @@ def main():
     try:
         audit_ledger = AuditLedger()
         validator = ArchitectureValidator(root_path=root, immunity_guard=None)
-    except Exception as e:  # noqa: BLE001
+    except (OSError, ImportError, ValueError) as e:
         click.echo(f"⚠️  Warning: Failed to initialize validator: {e}")
         click.echo("⚠️  Allowing commit (fail-open)")
         sys.exit(0)
@@ -104,7 +104,7 @@ def main():
         try:
             violations = validator.validate_file(file_path)
             all_violations.extend(violations)
-        except Exception as e:  # noqa: BLE001
+        except (OSError, SyntaxError, ValueError) as e:
             click.echo(f"⚠️  Warning: Failed to validate {file_path}: {e}")
 
     if not all_violations:

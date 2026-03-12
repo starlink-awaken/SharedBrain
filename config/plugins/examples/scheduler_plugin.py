@@ -81,7 +81,7 @@ class SchedulerPlugin(BosPlugin):
                 try:
                     task.run()
                     ran.append(task.name)
-                except Exception as exc:  # noqa: BLE001
+                except (subprocess.SubprocessError, OSError) as exc:
                     task.last_error = str(exc)
         return ran
 

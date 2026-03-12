@@ -22,9 +22,15 @@ Coordinator = None
 
 from organs.D_Execution.interfaces.cli_adapter import ICliAdapter
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
 
-class ClaudeCodeAdapter(ICliAdapter):
+
+class ClaudeCodeAdapter(ICliAdapter, BaseMembrane):
     def __init__(self):
+        super().__init__()
         self._eu_check_interval = 30
         self._running_monitors: dict[int, threading.Thread] = {}
 
@@ -47,7 +53,7 @@ class ClaudeCodeAdapter(ICliAdapter):
 
         try:
             result = asyncio.run(coordinator.call("bos://economy/ledger/balance"))
-        except Exception:  # noqa: BLE001
+        except (subprocess.SubprocessError, OSError):
             return None
 
         if isinstance(result, dict) and result.get("status") == "success":
@@ -112,5 +118,5 @@ class ClaudeCodeAdapter(ICliAdapter):
             try:
                 process.terminate()
                 return True
-            except Exception:  # noqa: BLE001
+            except OSError:
                 return False

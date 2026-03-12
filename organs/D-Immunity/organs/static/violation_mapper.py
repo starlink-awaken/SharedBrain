@@ -49,6 +49,12 @@ from time import time
 
 from .governance_rules import GovernanceRules
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
 
@@ -101,7 +107,7 @@ class ArchitectureViolation:
             self.context = {}
 
 
-class ViolationMapper:
+class ViolationMapper(BaseMembrane):
     """Maps architecture violations to immunity threat levels.
 
     This class bridges the architecture validation system with the immunity
@@ -112,6 +118,7 @@ class ViolationMapper:
     def __init__(self, governance_rules: GovernanceRules):
         """Initialize ViolationMapper with governance rules.
 
+        super().__init__()
         Args:
             governance_rules: GovernanceRules instance for threat level mapping
         """

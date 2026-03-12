@@ -92,7 +92,7 @@ class Lysosome(BaseMembrane):
                     content = f.read(500)
                     if "Version: 5." not in content and "Version: 6." not in content:
                         legacy_files.append(str(file_path.relative_to(self.root)))
-            except Exception as e:  # noqa: BLE001
+            except OSError as e:
                 _log.warning("legacy version check failed: %s", e)
         return legacy_files
 

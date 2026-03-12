@@ -39,7 +39,7 @@ def validate_json(file_path: Path) -> bool:
     except json.JSONDecodeError as e:
         click.echo(f"❌ Invalid JSON in {file_path}: {e}")
         return False
-    except Exception as e:  # noqa: BLE001
+    except (json.JSONDecodeError, ValueError, OSError) as e:
         click.echo(f"❌ Error reading {file_path}: {e}")
         return False
 
@@ -53,7 +53,7 @@ def validate_yaml(file_path: Path) -> bool:
     except yaml.YAMLError as e:
         click.echo(f"❌ Invalid YAML in {file_path}: {e}")
         return False
-    except Exception as e:  # noqa: BLE001
+    except (yaml.YAMLError, ValueError, OSError) as e:
         click.echo(f"❌ Error reading {file_path}: {e}")
         return False
 

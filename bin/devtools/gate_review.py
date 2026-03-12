@@ -115,7 +115,7 @@ class GateReviewer:
                 message="Test collection timed out",
                 details="pytest --collect-only exceeded 60s",
             )
-        except Exception as exc:  # noqa: BLE001
+        except (subprocess.SubprocessError, OSError, ValueError, TypeError) as exc:
             return GateCheckResult(
                 name="test_count",
                 passed=False,

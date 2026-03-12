@@ -159,7 +159,7 @@ class FileReaderPlugin(SynapsePlugin):
         try:
             text = path.read_text(encoding="utf-8", errors="replace")[:5000]
             return query.lower() in text.lower()
-        except Exception:  # noqa: BLE001
+        except OSError:
             return False
 
 

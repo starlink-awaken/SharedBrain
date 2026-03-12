@@ -59,7 +59,7 @@ class OllamaSynapse(BaseMembrane):
                 return json.loads(response.read().decode("utf-8"))
         except urllib.error.URLError as e:
             return {"status": "error", "message": f"Ollama connection failed: {e}"}
-        except Exception as e:  # noqa: BLE001
+        except (json.JSONDecodeError, ValueError, OSError) as e:
             return {"status": "error", "message": str(e)}
 
     def discover_models(self) -> list[dict[str, Any]]:
@@ -135,7 +135,7 @@ class OllamaSynapse(BaseMembrane):
                     "specialties": specs,
                 }
                 Gateway.register_model(card)
-        except Exception:  # noqa: BLE001
+        except Exception:  # noqa: BLE001 — best-effort Gateway sync; Gateway may be unavailable or raise unpredictably
             _log.info("[!] OllamaSynapse failed to sync with Gateway: {e}")
 
     def validate_internal_state(self) -> bool:
@@ -143,7 +143,7 @@ class OllamaSynapse(BaseMembrane):
         try:
             with urllib.request.urlopen(self.host, timeout=2) as response:
                 return response.status == 200
-        except Exception:  # noqa: BLE001
+        except (OSError, ValueError):
             return False
 
 

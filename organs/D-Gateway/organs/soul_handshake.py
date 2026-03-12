@@ -33,10 +33,11 @@ _log = logging.getLogger(__name__)
 logger = logging.getLogger("bos.soul_handshake")
 
 
-class ClusterRegistry:
+class ClusterRegistry(BaseMembrane):
     """In-memory cluster membership registry with TTL-based expiry."""
 
     def __init__(self, node_ttl: float = 30.0) -> None:
+        super().__init__()
         self.node_ttl = node_ttl
         self._nodes: dict[str, dict] = {}
         self._lock = threading.Lock()
@@ -230,7 +231,7 @@ class SoulHandshake(BaseMembrane):
                     timeout=3.0,
                 )
                 synced.append(peer_id)
-            except Exception as exc:  # noqa: BLE001
+            except (OSError, ValueError) as exc:
                 logger.debug(f"[SoulHandshake] sync_state failed for {peer_id}: {exc}")
                 failed.append(peer_id)
 

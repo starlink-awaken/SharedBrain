@@ -564,10 +564,11 @@ class NKSMonitor(BaseMembrane):
 
 
 # BOS-URI Handler
-class NKSMonitorURIHandler:
+class NKSMonitorURIHandler(BaseMembrane):
     """URI handler for NKS monitor."""
 
     def __init__(self, monitor: NKSMonitor):
+        super().__init__()
         self.monitor = monitor
 
     def handle(self, uri: str, params: dict) -> dict:

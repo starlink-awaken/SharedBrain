@@ -24,14 +24,21 @@ from organs.D_Memory.organs.services.prompts import (
     build_sifter_user_prompt,
 )
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
-class MemorySifter:
+class MemorySifter(BaseMembrane):
     """
     Memory Sifter: Implements 'Think-and-Rank' logic using a local proxy model (Ollama).
     """
 
     def __init__(self, proxy_model: str = "qwen3.5:4b", ollama_url: str | None = None):
+        super().__init__()
         self.proxy_model = proxy_model
         self.ollama_url = ollama_url or BosConfig.OLLAMA_URL
         self.api_endpoint = f"{self.ollama_url}/api/chat"
@@ -89,7 +96,7 @@ class MemorySifter:
 
                 return ranked_nodes
 
-        except Exception as e:  # noqa: BLE001
+        except (sqlite3.Error, OSError, ValueError) as e:
             _log.error(f"Error during memory sifting: {e}")
             return candidates
 

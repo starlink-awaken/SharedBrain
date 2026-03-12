@@ -14,6 +14,12 @@ from datetime import UTC, datetime
 from enum import Enum
 from typing import Any, Protocol
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -214,7 +220,7 @@ class EnhancedSession:
 # =============================================================================
 
 
-class SessionStorage(Protocol):
+class SessionStorage(Protocol, BaseMembrane):
     """会话存储接口"""
 
     def create(self, session: EnhancedSession) -> bool:
@@ -244,10 +250,11 @@ class SessionStorage(Protocol):
 # =============================================================================
 
 
-class InMemorySessionStorage:
+class InMemorySessionStorage(BaseMembrane):
     """内存版会话存储"""
 
     def __init__(self):
+        super().__init__()
         self._sessions: dict[str, EnhancedSession] = {}
 
     def create(self, session: EnhancedSession) -> bool:

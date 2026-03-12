@@ -829,7 +829,7 @@ class ExecutionScheduler(BaseMembrane):
         overall = "healthy"
         try:
             self.get_queue_length()  # lightweight liveness probe
-        except Exception:  # noqa: BLE001
+        except sqlite3.Error:
             overall = "degraded"
         return {
             "status": overall,

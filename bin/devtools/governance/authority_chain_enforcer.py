@@ -824,7 +824,7 @@ def _run_fix(
                 r = fix_md_file(target, root, dry_run=dry_run)
             else:
                 continue
-        except Exception as exc:  # noqa: BLE001
+        except OSError as exc:
             click.echo(f"  ✗  {rel}: {exc}")
             errors += 1
             continue

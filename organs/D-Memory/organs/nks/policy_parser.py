@@ -92,11 +92,12 @@ class AccessDecision:
     metadata: dict = field(default_factory=dict)
 
 
-class SOULParser:
+class SOULParser(BaseMembrane):
     """Parser for SOUL.md and related policy files."""
 
     def __init__(self):
         """Initialize SOUL Parser."""
+        super().__init__()
         self.rules: list[PolicyRule] = []
 
     def parse_rule_block(self, content: str) -> list[PolicyRule]:

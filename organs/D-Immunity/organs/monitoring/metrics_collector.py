@@ -7,6 +7,12 @@ import time
 from pathlib import Path
 from typing import Any
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 """
 ---
 Type: Organ
@@ -43,7 +49,7 @@ _log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)
 
 
-class MetricsCollector:
+class MetricsCollector(BaseMembrane):
     """
     指标采集器
 
@@ -56,6 +62,7 @@ class MetricsCollector:
 
     def __init__(self, db_path: str | None = None):
         """
+        super().__init__()
         初始化指标采集器
 
         Args:

@@ -156,7 +156,7 @@ class EUMonitor(BaseMembrane):
                         timestamp=time.time(),
                     )
                     self._fire_alert(alert)
-        except Exception as exc:  # noqa: BLE001
+        except (sqlite3.Error, OSError, ValueError) as exc:
             _log.warning("EU monitor check failed: %s", exc)
 
     def _fire_alert(self, alert: EUAlert) -> None:

@@ -443,7 +443,7 @@ def get_nectar_engine() -> NectarEngine:
     return _NECTAR_SINGLETON
 
 
-class _NectarProxy:
+class _NectarProxy(BaseMembrane):
     def __getattr__(self, name: str) -> object:
         return getattr(get_nectar_engine(), name)
 

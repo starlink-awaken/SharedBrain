@@ -49,7 +49,7 @@ def _emit(event_type: str, payload: dict) -> None:
 
         bus = EventBus.get_instance()
         bus.publish(make_event(event_type, "consensus_monitor", payload))
-    except Exception:  # noqa: BLE001
+    except ImportError:
         pass  # telemetry is best-effort
 
 
@@ -221,7 +221,7 @@ class ConsensusMonitor(BaseMembrane):
             for wid in worker_ids:
                 try:
                     bus.subscribe(wid, self.on_result)
-                except Exception as exc:  # noqa: BLE001
+                except (OSError, ValueError, RuntimeError) as exc:
                     _log.warning(
                         "[ConsensusMonitor] Could not subscribe worker '%s': %s", wid, exc
                     )
@@ -464,7 +464,7 @@ class ConsensusMonitor(BaseMembrane):
                     _log.debug(
                         "[ConsensusMonitor] Worker '%s' already gone (KeyError).", wid
                     )
-                except Exception as exc:  # noqa: BLE001
+                except (RuntimeError, OSError) as exc:
                     _log.warning(
                         "[ConsensusMonitor] Could not terminate worker '%s': %s", wid, exc
                     )

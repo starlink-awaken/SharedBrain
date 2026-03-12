@@ -36,6 +36,12 @@ try:
 except ImportError:
     HAS_SENTENCE_TRANSFORMERS = False
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
 
@@ -67,10 +73,11 @@ def set_memory_bound(cache, entity_id, content_hash, vec):
     return vec
 
 
-class EmbeddingCache:
+class EmbeddingCache(BaseMembrane):
     """SQLite-backed embedding cache."""
 
     def __init__(self, cache_path: str | None = None, max_memory_entries: int = 1000, **kwargs) -> None:
+        super().__init__()
         self.max_memory_entries = max_memory_entries
         self.cache_path = cache_path or ":memory:"
         self._memory_cache: dict[str, dict] = {}
@@ -161,10 +168,11 @@ class EmbeddingCache:
             return False
 
 
-class EmbeddingManager:
+class EmbeddingManager(BaseMembrane):
     """Manages text embeddings using sentence-transformers."""
 
     def __init__(self, model_name: str = "all-MiniLM-L6-v2", cache: EmbeddingCache | None = None, **kwargs) -> None:
+        super().__init__()
         self.cache = cache or EmbeddingCache()
         self.model_name = model_name
         self._model = None
@@ -226,7 +234,7 @@ class EmbeddingManager:
         return {'mock': False, 'cached_embeddings': self.cache.get_stats()['memory_entries']}
 
 
-class SemanticSearchEngine:
+class SemanticSearchEngine(BaseMembrane):
     """Semantic search engine with graph context integration."""
 
     def __init__(
@@ -236,6 +244,7 @@ class SemanticSearchEngine:
         weights: dict[str, float] | None = None,
         **kwargs
     ) -> None:
+        super().__init__()
         self.graph_store = graph_store
         self.embedding_manager = embedding_manager or EmbeddingManager()
         self.weights = weights or {"vector": 0.5, "graph": 0.3, "popularity": 0.2}

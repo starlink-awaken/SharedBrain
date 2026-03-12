@@ -227,7 +227,7 @@ class ModelValidator:
             try:
                 metadata = self._fetch_from_registry(model_id)
                 expected_hash = metadata.signature if metadata else None
-            except Exception as e:  # noqa: BLE001
+            except (OSError, ValueError, KeyError) as e:
                 if self.signature_verification == "strict":
                     result = ValidationResult(
                         status=ValidationStatus.ERROR,

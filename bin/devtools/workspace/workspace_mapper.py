@@ -54,7 +54,7 @@ class WorkspaceMapper:
                             if sub_item.is_dir() and not sub_item.name.startswith("."):
                                 if self._is_project(sub_item):
                                     self._probe_project(sub_item)
-                    except Exception:  # noqa: BLE001
+                    except OSError:
                         pass
 
         self._save_results()
@@ -103,7 +103,7 @@ class WorkspaceMapper:
                     ext = Path(f).suffix
                     if ext in [".py", ".ts", ".js", ".go", ".rs", ".md", ".json", ".yaml"]:
                         languages.add(ext)
-        except Exception:  # noqa: BLE001
+        except OSError:
             pass
 
         self.projects.append(

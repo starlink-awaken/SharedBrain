@@ -202,7 +202,7 @@ class PluginSandbox:
                 env=env,
                 **_preexec_kwargs,
             )
-        except Exception as exc:  # noqa: BLE001
+        except (subprocess.SubprocessError, OSError) as exc:
             logger.error("Failed to spawn plugin runner for %r: %s", plugin_name, exc)
             return _error_result(f"spawn failed: {exc}")
 

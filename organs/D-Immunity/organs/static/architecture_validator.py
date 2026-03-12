@@ -52,6 +52,12 @@ from time import time
 from .governance_rules import GovernanceRules
 from .violation_mapper import ArchitectureViolation, ViolationMapper
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
 
@@ -97,7 +103,7 @@ class ValidationResult:
     files_scanned: int
 
 
-class ArchitectureValidator:
+class ArchitectureValidator(BaseMembrane):
     """Static architecture validation engine integrated with D-Immunity.
 
     This class validates code structure against Microkernel Fractal Axioms
@@ -108,6 +114,7 @@ class ArchitectureValidator:
     def __init__(self, root_path: Path, immunity_guard=None):
         """Initialize ArchitectureValidator.
 
+        super().__init__()
         Args:
             root_path: Root path of the project to validate
             immunity_guard: ImmunityGuard instance for violation responses (optional)

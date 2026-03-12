@@ -86,7 +86,7 @@ if __name__ == "__main__":
             from bos_agent_router_bridge import _ensure_db as ensure_db_func
 
             ensure_db_func()
-        except Exception:  # noqa: BLE001
+        except (OSError, ImportError):
             pass
 
     registry = CapabilityRegistry()

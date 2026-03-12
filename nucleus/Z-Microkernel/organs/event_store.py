@@ -304,14 +304,14 @@ def _wrap_cognitive_bus() -> None:
             try:
                 publisher = getattr(self, "name", "cognitive_bus")
                 _get_event_store().publish(topic, payload, publisher=publisher)
-            except Exception as exc:  # noqa: BLE001
+            except (KeyError, AttributeError) as exc:
                 _log.debug("[EventStore] CognitiveBus wrap error (non-fatal): %s", exc)
             return result
 
         CognitiveBus.publish = _patched_publish  # type: ignore[method-assign]
         CognitiveBus._event_store_patched = True  # type: ignore[attr-defined]
         _log.debug("[EventStore] CognitiveBus.publish() wrapped for event persistence")
-    except Exception as exc:  # noqa: BLE001
+    except (ImportError, KeyError, AttributeError) as exc:
         _log.debug("[EventStore] CognitiveBus integration skipped: %s", exc)
 
 

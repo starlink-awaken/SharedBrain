@@ -130,7 +130,7 @@ def _count_plugins(project_root: Path) -> int:
             data = yaml.safe_load(registry.read_text())
             if isinstance(data, dict) and "plugins" in data:
                 count += len(data["plugins"])
-        except Exception:  # noqa: BLE001
+        except (yaml.YAMLError, ValueError, OSError, ImportError, KeyError, AttributeError):
             pass
     return count
 
@@ -148,7 +148,7 @@ def _read_fact_graph_count(project_root: Path) -> int:
                 row = conn.execute("SELECT COUNT(*) FROM fact_triples").fetchone()
                 conn.close()
                 return int(row[0]) if row else 0
-            except Exception:  # noqa: BLE001
+            except (sqlite3.Error, ValueError, TypeError, OSError):
                 pass
     return 0
 
@@ -166,7 +166,7 @@ def _read_memory_count(project_root: Path) -> int:
                 row = conn.execute("SELECT COUNT(*) FROM ltm_nodes").fetchone()
                 conn.close()
                 return int(row[0]) if row else 0
-            except Exception:  # noqa: BLE001
+            except (sqlite3.Error, ValueError, TypeError, OSError):
                 pass
     # Fall back to counting holo_memory JSON files
     holo_dir = project_root / "data" / "holo_memory"

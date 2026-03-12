@@ -5,6 +5,12 @@ import logging
 import sqlite3
 from datetime import datetime
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
 
@@ -37,13 +43,14 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 
-class DataExporter:
+class DataExporter(BaseMembrane):
     """
     Exports data from old systems or raw tables to JSON for migration.
     This is a template/skeleton as we don't have a populated "old" system yet.
     """
 
     def __init__(self, source_db_path: str):
+        super().__init__()
         self.source_db_path = source_db_path
 
     def export_table(self, table_name: str, output_file: str):
@@ -66,12 +73,13 @@ class DataExporter:
             logger.error(f"Export failed: {e}")
 
 
-class DataImporter:
+class DataImporter(BaseMembrane):
     """
     Imports data into the new Role System.
     """
 
     def __init__(self, target_db_path: str):
+        super().__init__()
         self.target_db_path = target_db_path
 
     def import_roles(self, json_file: str):
@@ -113,12 +121,13 @@ class DataImporter:
             logger.error(f"Import failed: {e}")
 
 
-class MigrationValidator:
+class MigrationValidator(BaseMembrane):
     """
     Validates data consistency after migration.
     """
 
     def __init__(self, source_db: str, target_db: str):
+        super().__init__()
         self.source_db = source_db
         self.target_db = target_db
 

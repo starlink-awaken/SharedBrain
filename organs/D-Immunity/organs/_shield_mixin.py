@@ -7,6 +7,11 @@ import logging
 import os
 import secrets
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 """
 ---
 Type: Infrastructure
@@ -33,7 +38,7 @@ Authority: organs/D-Immunity/AGENTS.md
 
 _log = logging.getLogger(__name__)
 
-class ShieldMixin:
+class ShieldMixin(BaseMembrane):
     """
     SHIELD pillar mixin: hashing, signing, verification, and encoding helpers.
 

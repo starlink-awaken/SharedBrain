@@ -158,7 +158,7 @@ class QLearningAgent(BaseMembrane):
             }
 
 
-class FederationRLRouter:
+class FederationRLRouter(BaseMembrane):
     """RL-based federation router that learns which nodes give best results.
 
     State: (task_type, hour_of_day, recent_failure_count)  [discretized]
@@ -171,6 +171,7 @@ class FederationRLRouter:
     REWARD_TIMEOUT = -0.5
 
     def __init__(self, node_ids: list[str]):
+        super().__init__()
         self._agent = QLearningAgent(actions=["local", *node_ids])
         self._pending: dict[str, tuple[tuple, str]] = {}  # request_id → (state, action)
         self._lock = threading.Lock()

@@ -6,6 +6,11 @@ from pathlib import Path
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 """
 ---
 Type: Infrastructure
@@ -51,7 +56,7 @@ _DEFAULT_ROOT = Path(__file__).resolve().parents[3]
 _DEFAULT_ROOT = Path(__file__).resolve().parents[3]
 
 
-class BosConfig:
+class BosConfig(BaseMembrane):
     # ── Core paths ────────────────────────────────────────────────────────
     ROOT: Path = Path(os.environ.get("BOS_ROOT", str(_DEFAULT_ROOT)))
 

@@ -12,6 +12,12 @@ import logging
 import os
 from pathlib import Path
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -36,10 +42,11 @@ Summary: 'Hifi 图谱查询器：为 Worker 提供无需读取源码即可理解
 
 _log = logging.getLogger(__name__)
 
-class HifiQuery:
+class HifiQuery(BaseMembrane):
     def __init__(
         self, hifi_path: str = os.environ.get("BOS_HIFI_PATH", "support/docs/full_system.hifi.json")
     ):
+        super().__init__()
         self.root = Path(os.environ.get("BOS_ROOT", os.getcwd()))
         self.hifi_path = self.root / hifi_path
         self.graph = self._load_graph()

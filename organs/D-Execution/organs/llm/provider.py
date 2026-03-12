@@ -16,6 +16,11 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 if TYPE_CHECKING:
     from organs.D_Execution.organs.tool_registry import ToolCall, ToolResult, ToolSchema
 
@@ -66,7 +71,7 @@ class LLMRequest:
     tool_results: list[ToolResult] | None = None
 
 
-class LLMProvider(ABC):
+class LLMProvider(ABC, BaseMembrane):
     """统一 LLM Provider 抽象层。
 
     所有具体 Provider（Anthropic, OpenAI, Gemini, Mock …）必须实现此接口，
@@ -118,7 +123,7 @@ class LLMProvider(ABC):
         return max(1, len(text) // 4)
 
 
-class MockLLMProvider(LLMProvider):
+class MockLLMProvider(LLMProvider, BaseMembrane):
     """测试专用 Mock Provider — 无需任何 API 密钥，始终返回确定性响应。"""
 
     @property

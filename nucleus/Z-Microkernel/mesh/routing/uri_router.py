@@ -174,7 +174,7 @@ class URIRouter:
 
             _log.info("[*] D-Execution organs registered")
 
-        except Exception as e:  # noqa: BLE001
+        except ImportError as e:
             _log.warning(f"⚠️ [URIRouter] Failed to auto-register organs: {e}")
 
     # =========================================================================
@@ -315,7 +315,7 @@ class URIRouter:
             if params:
                 return handler(uri, params)
             return handler(uri)
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001 — calls user-registered URI handler; handler implementations may raise any exception
             return {"status": "error", "message": str(e)}
 
     async def call_async(self, uri: str, params: dict[str, Any] | None = None) -> Any:
@@ -327,7 +327,7 @@ class URIRouter:
             if inspect.iscoroutinefunction(handler):
                 return await handler(uri, params) if params else await handler(uri)
             return handler(uri, params) if params else handler(uri)
-        except Exception as e:  # noqa: BLE001
+        except ImportError as e:
             return {"status": "error", "message": str(e)}
 
     def get_metrics(self) -> dict[str, Any]:

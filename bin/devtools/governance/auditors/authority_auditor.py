@@ -125,7 +125,7 @@ class AuthorityAuditor:
         """Parse YAML frontmatter from a markdown file."""
         try:
             content = file_path.read_text(encoding="utf-8")
-        except Exception as e:  # noqa: BLE001
+        except OSError as e:
             click.echo(f"⚠️  Failed to read {file_path}: {e}")
             return
 
@@ -563,7 +563,7 @@ class AuthorityAuditor:
             output_file = dot.render(output_path, cleanup=True, format="png")
             click.echo(f"✓ Graphviz visualization saved to: {output_file}")
             return output_file
-        except Exception as e:  # noqa: BLE001
+        except OSError as e:
             click.echo(f"⚠️  Failed to render Graphviz: {e}")
             return ""
 
@@ -634,7 +634,7 @@ class AuthorityAuditor:
             )
 
             Path(file_path).write_text(new_content, encoding="utf-8")
-        except Exception as e:  # noqa: BLE001
+        except (ImportError, re.error) as e:
             click.echo(f"⚠️  Failed to update authority in {file_path}: {e}")
 
     def audit(self) -> AuditResult:

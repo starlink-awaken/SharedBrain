@@ -66,7 +66,7 @@ class HttpRPCRelay:
                         "status": "error",
                         "message": f"Remote node returned status {response.status_code}: {response.text}",
                     }
-            except Exception as e:  # noqa: BLE001
+            except (OSError, json.JSONDecodeError, ValueError) as e:
                 return {"status": "error", "message": f"HTTP RPC failed: {str(e)}"}
 
     @staticmethod

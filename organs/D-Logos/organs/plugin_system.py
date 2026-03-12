@@ -116,13 +116,14 @@ class PluginMetadata:
     supported_extensions: list[str] = field(default_factory=list)
 
 
-class DocPlugin(ABC):
+class DocPlugin(ABC, BaseMembrane):
     """文档处理器插件基类
 
     所有文档处理器必须继承此类并实现 process 方法。
     """
 
     def __init__(self):
+        super().__init__()
         self._enabled = True
         self._metadata = self._create_metadata()
 
@@ -191,7 +192,7 @@ class DocPlugin(ABC):
         pass
 
 
-class MarkdownProcessor(DocPlugin):
+class MarkdownProcessor(DocPlugin, BaseMembrane):
     """Markdown 文档处理器"""
 
     def _create_metadata(self) -> PluginMetadata:
@@ -288,7 +289,7 @@ class MarkdownProcessor(DocPlugin):
         return result
 
 
-class ReStructuredTextProcessor(DocPlugin):
+class ReStructuredTextProcessor(DocPlugin, BaseMembrane):
     """reStructuredText 文档处理器"""
 
     def _create_metadata(self) -> PluginMetadata:
@@ -389,7 +390,7 @@ class ReStructuredTextProcessor(DocPlugin):
         return result
 
 
-class YamlProcessor(DocPlugin):
+class YamlProcessor(DocPlugin, BaseMembrane):
     """YAML 文档处理器"""
 
     def _create_metadata(self) -> PluginMetadata:
@@ -418,7 +419,7 @@ class YamlProcessor(DocPlugin):
             }
 
 
-class JsonProcessor(DocPlugin):
+class JsonProcessor(DocPlugin, BaseMembrane):
     """JSON 文档处理器"""
 
     def _create_metadata(self) -> PluginMetadata:
@@ -516,13 +517,14 @@ class PluginRegistry(BaseMembrane):
         return name in self._plugins
 
 
-class PluginPipeline:
+class PluginPipeline(BaseMembrane):
     """插件管道
 
     按顺序执行多个插件。
     """
 
     def __init__(self, plugins: list[DocPlugin] | None = None):
+        super().__init__()
         self._plugins: list[DocPlugin] = plugins or []
 
     def add(self, plugin: DocPlugin) -> PluginPipeline:

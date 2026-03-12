@@ -87,7 +87,7 @@ class RoleManager(BaseMembrane):
         """BaseMembrane compliance: verify storage is accessible."""
         try:
             return self.storage is not None
-        except Exception:  # noqa: BLE001
+        except AttributeError:
             return False
 
     def create_role(

@@ -58,7 +58,7 @@ def migrate():
 
         conn.commit()
         _log.info("Migration successful.")
-    except Exception as e:  # noqa: BLE001
+    except sqlite3.Error as e:
         _log.error("Migration failed: %s", e)
     finally:
         conn.close()

@@ -3,6 +3,12 @@ from __future__ import annotations
 import logging
 import os
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 """
 ---
 Type: Organ
@@ -36,7 +42,7 @@ into a dense, non-redundant payload for spawning external CLIs.
 _log = logging.getLogger(__name__)
 
 
-class ContextInjector:
+class ContextInjector(BaseMembrane):
     @staticmethod
     def generate_hifi_prompt(persona: str, task_msg: dict, workspace_path: str) -> str:
         """

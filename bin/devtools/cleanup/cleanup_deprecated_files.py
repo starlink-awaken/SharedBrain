@@ -162,7 +162,7 @@ class DeprecatedFileCleaner:
                         self.files_to_update.append(py_file)
                         self.import_updates.append((py_file, old_pattern, new_import))
                         break
-            except Exception as e:  # noqa: BLE001
+            except re.error as e:
                 click.echo(f"  ⚠️ Error reading {py_file}: {e}")
 
         click.echo(f"\n✓ Found {len(self.files_to_update)} files with deprecated imports")
@@ -188,7 +188,7 @@ class DeprecatedFileCleaner:
                     updated_count += 1
                     click.echo(f"  ✓ Updated: {py_file.relative_to(ROOT)}")
 
-            except Exception as e:  # noqa: BLE001
+            except (ImportError, re.error) as e:
                 click.echo(f"  ✗ Error updating {py_file}: {e}")
 
         click.echo(f"\n✓ Updated {updated_count} files")
@@ -207,7 +207,7 @@ class DeprecatedFileCleaner:
                 deleted_count += 1
                 click.echo(f"  ✓ Deleted: {file_path.relative_to(ROOT)}")
 
-            except Exception as e:  # noqa: BLE001
+            except OSError as e:
                 click.echo(f"  ✗ Error deleting {file_path}: {e}")
 
         click.echo(f"\n✓ Deleted {deleted_count} files")
@@ -257,7 +257,7 @@ class DeprecatedFileCleaner:
                         removed_count += 1
                         click.echo(f"  ✓ Removed empty directory: {dir_path.relative_to(ROOT)}")
 
-                    except Exception as e:  # noqa: BLE001
+                    except (OSError, ImportError) as e:
                         click.echo(f"  ⚠️ Could not remove {dir_path}: {e}")
 
         click.echo(f"\n✓ Removed {removed_count} empty directories")

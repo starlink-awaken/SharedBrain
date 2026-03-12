@@ -45,7 +45,7 @@ def _load_hub_class():
     return module.Hub
 
 
-class _HubProxy:
+class _HubProxy(BaseMembrane):
     def __getattr__(self, name: str):
         return getattr(_load_hub_class(), name)
 
@@ -381,7 +381,7 @@ class CognitiveGateway(BaseMembrane):
                                 snippet = self._extract_symbol_snippet(code, symbol, path)
                                 if snippet:
                                     return snippet
-                        except Exception:  # noqa: BLE001
+                        except OSError:
                             continue
         return None
 

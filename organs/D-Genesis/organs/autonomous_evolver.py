@@ -142,7 +142,7 @@ class AutonomousEvolver(BaseMembrane):
             )
             return {"status": "success", "archetype_id": archetype_name, "path": output_file}
 
-        except Exception as e:  # noqa: BLE001
+        except (json.JSONDecodeError, ValueError, OSError, ImportError) as e:
             _log.info("❌ [Genesis] 知识固化失败: {e}")
             return {"status": "error", "message": str(e)}
 

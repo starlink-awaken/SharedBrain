@@ -25,10 +25,16 @@ import time
 from collections import defaultdict
 from typing import Any
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 _log = logging.getLogger(__name__)
 
 
-class HarnessMetrics:
+class HarnessMetrics(BaseMembrane):
     """
     Lightweight in-process metrics collector for HarnessController.
 
@@ -38,6 +44,7 @@ class HarnessMetrics:
 
     def __init__(self) -> None:
         # call_id → {"count": int, "total_ms": float, "success": int, "error": int}
+        super().__init__()
         self._calls: dict[str, dict[str, Any]] = defaultdict(
             lambda: {"count": 0, "total_ms": 0.0, "success": 0, "error": 0}
         )

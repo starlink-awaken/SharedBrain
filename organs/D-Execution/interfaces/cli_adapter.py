@@ -14,8 +14,13 @@ import subprocess
 from abc import ABC, abstractmethod
 from typing import Any
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
 
-class ICliAdapter(ABC):
+
+class ICliAdapter(ABC, BaseMembrane):
     @abstractmethod
     def spawn_process(
         self, persona: str, task_msg: str, mcp_server_url: str

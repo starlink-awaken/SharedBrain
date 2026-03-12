@@ -91,7 +91,7 @@ class CodeQualityScanner(BaseScanner):
                     context={"error": "ruff not found"},
                 )
             )
-        except Exception as e:  # noqa: BLE001
+        except (json.JSONDecodeError, ValueError, subprocess.SubprocessError, OSError) as e:
             issues.append(
                 Issue(
                     id=str(uuid.uuid4()),

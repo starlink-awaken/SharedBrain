@@ -7,6 +7,12 @@ from .models import Action, RuleViolation, ValidationResult
 from .rule_engine import RuleEngine
 from .violation_logger import ViolationLogger
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
+
 """
 ---
 Type: Organ
@@ -50,7 +56,7 @@ _log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)
 
 
-class RuleInterceptor:
+class RuleInterceptor(BaseMembrane):
     """
     规则拦截器
 
@@ -65,6 +71,7 @@ class RuleInterceptor:
     """
 
     def __init__(self, rule_engine: RuleEngine):
+        super().__init__()
         self._rule_engine = rule_engine
         self._enabled = True
         self._violation_logger = ViolationLogger()
@@ -175,7 +182,7 @@ class RuleInterceptor:
         self._enabled = False
 
 
-class URIRouteRuleInterceptor:
+class URIRouteRuleInterceptor(BaseMembrane):
     """
     URI 路由规则拦截器
 
@@ -185,6 +192,7 @@ class URIRouteRuleInterceptor:
     """
 
     def __init__(self, rule_engine: RuleEngine, enabled: bool = True):
+        super().__init__()
         self._rule_engine = rule_engine
         self._enabled = enabled
         self._interceptor = RuleInterceptor(rule_engine)

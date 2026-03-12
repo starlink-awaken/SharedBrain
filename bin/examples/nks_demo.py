@@ -154,7 +154,7 @@ def import_nks_components():
             "GraphusionEngine": fusion_mod.GraphusionEngine,
             "NKSMCPBridge": mcp_mod.NKSMCPBridge,
         }
-    except Exception as e:  # noqa: BLE001
+    except (ImportError, AttributeError) as e:
         print(f"⚠️  Failed to import NKS components: {e}")
         import traceback
 

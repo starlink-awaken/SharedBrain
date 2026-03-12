@@ -293,10 +293,11 @@ class StageManager(BaseMembrane):
 # 阶段助手类，提供各阶段的具体操作
 
 
-class AnchoringStageHelper:
+class AnchoringStageHelper(BaseMembrane):
     """Anchoring 阶段助手"""
 
     def __init__(self, stage_manager: StageManager):
+        super().__init__()
         self._stage_manager = stage_manager
 
     def inject_context(self, context_elements: dict[str, Any]) -> float:
@@ -344,10 +345,11 @@ class AnchoringStageHelper:
         }
 
 
-class ScaffoldingStageHelper:
+class ScaffoldingStageHelper(BaseMembrane):
     """Scaffolding 阶段助手"""
 
     def __init__(self, stage_manager: StageManager):
+        super().__init__()
         self._stage_manager = stage_manager
 
     def derive_architecture(self, architecture: dict) -> None:
@@ -383,10 +385,11 @@ class ScaffoldingStageHelper:
         }
 
 
-class ImplementationStageHelper:
+class ImplementationStageHelper(BaseMembrane):
     """Implementation 阶段助手"""
 
     def __init__(self, stage_manager: StageManager):
+        super().__init__()
         self._stage_manager = stage_manager
 
     def update_code_completion(self, rate: float) -> None:
@@ -413,10 +416,11 @@ class ImplementationStageHelper:
         }
 
 
-class PolishingStageHelper:
+class PolishingStageHelper(BaseMembrane):
     """Polishing 阶段助手"""
 
     def __init__(self, stage_manager: StageManager):
+        super().__init__()
         self._stage_manager = stage_manager
 
     def report_test_results(self, passed: bool, total: int, failed: int) -> None:

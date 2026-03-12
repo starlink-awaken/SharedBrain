@@ -265,11 +265,9 @@ class MembraneValidator:
         handler = self._trigger_handlers[trigger_id]
         try:
             return handler(context)
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001 — calls user-registered trigger handler; handler implementations may raise any exception
             _log.error(f"Trigger {trigger_id} failed: {e}")
             return None
-
-    def get_loaded_specs(self) -> list[str]:
         """获取已加载的规范名称列表"""
         with self._lock:
             return list(self._specs.keys())
@@ -448,11 +446,9 @@ class MembraneValidator:
             # 安全评估条件表达式
             # 实际实现应该使用更安全的表达式解析器
             return eval(condition, {"__builtins__": {}}, context)
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001 — sandbox eval of user condition expression; eval may raise any exception
             _log.error(f"Failed to evaluate condition: {e}")
             return False
-
-    def _extract_layer(self, path: str) -> str:
         """
         从路径提取层级
 

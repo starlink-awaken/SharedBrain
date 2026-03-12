@@ -47,7 +47,7 @@ def _first_lines(path: Path, n: int = 20) -> str:
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
         return "\n".join(text.splitlines()[:n])
-    except Exception:  # noqa: BLE001
+    except OSError:
         return ""
 
 

@@ -290,7 +290,7 @@ class SemanticReferenceScanner:
         if SEMANTIC_AVAILABLE:
             try:
                 self.model = SentenceTransformer("all-MiniLM-L6-v2")
-            except Exception as e:  # noqa: BLE001
+            except (ImportError, OSError) as e:
                 click.echo(f"Warning: Could not load semantic model: {e}", err=True)
 
     def is_available(self) -> bool:
@@ -342,10 +342,10 @@ class SemanticReferenceScanner:
                         )
                         references.append(reference)
 
-                except Exception:  # noqa: BLE001
+                except (OSError, ValueError, TypeError):
                     continue
 
-        except Exception as e:  # noqa: BLE001
+        except (OSError, ValueError, TypeError) as e:
             click.echo(f"Warning: Semantic analysis failed for {source_file}: {e}", err=True)
 
         return references
@@ -560,7 +560,7 @@ class ImpactTracker:
                             referrers.append(source_file)
                             break
 
-            except Exception:  # noqa: BLE001
+            except OSError:
                 continue
 
         return referrers
@@ -598,7 +598,7 @@ class ImpactTracker:
                     if ref.target_file == target_file:
                         references.append(ref)
 
-        except Exception:  # noqa: BLE001
+        except OSError:
             pass
 
         return references

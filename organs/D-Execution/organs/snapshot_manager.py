@@ -144,7 +144,7 @@ class OptimizedSnapshotManager(BaseMembrane):
             else:
                 # Source doesn't exist yet; record it anyway (dry-run mode)
                 data_dir.mkdir(parents=True, exist_ok=True)
-        except Exception as exc:  # noqa: BLE001
+        except OSError as exc:
             _log.warning("Snapshot copy failed for %s: %s", source_path, exc)
 
         created_at = time.time()
@@ -203,7 +203,7 @@ class OptimizedSnapshotManager(BaseMembrane):
                         else:
                             dst.parent.mkdir(parents=True, exist_ok=True)
                             shutil.copy2(str(item), str(dst))
-        except Exception as exc:  # noqa: BLE001
+        except OSError as exc:
             return {"success": False, "error": str(exc), "snapshot_id": snapshot_id}
 
         return {
@@ -239,5 +239,5 @@ class OptimizedSnapshotManager(BaseMembrane):
             return {}
         try:
             return json.loads(meta_file.read_text(encoding="utf-8"))
-        except Exception:  # noqa: BLE001
+        except (json.JSONDecodeError, ValueError):
             return {}

@@ -47,8 +47,9 @@ sys.path.append(str(Path(__file__).parent))
 _log = logging.getLogger(__name__)
 
 
-class LifeCompiler:
+class LifeCompiler(BaseMembrane):
     def __init__(self, workspace_root, agent_id="@Sage"):
+        super().__init__()
         self.workspace = Path(workspace_root)
         self.agent_id = agent_id
         # 物理路径定位
@@ -139,6 +140,12 @@ _auto_ignite()
 
 from base_membrane import BaseMembrane
 from env_resolver import Config
+
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs): pass
 
 _log = logging.getLogger(__name__)
 

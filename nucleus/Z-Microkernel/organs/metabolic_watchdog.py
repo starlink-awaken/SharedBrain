@@ -98,7 +98,7 @@ class MetabolicWatchdog:
             try:
                 self._synapse_registry.quarantine(agent_id)
                 _log.info("[MetabolicWatchdog] agent %s quarantined", agent_id)
-            except Exception as exc:  # noqa: BLE001
+            except (OSError, ValueError, RuntimeError) as exc:
                 _log.warning("[MetabolicWatchdog] quarantine failed for %s: %s", agent_id, exc)
         else:
             _log.warning("[MetabolicWatchdog] no registry — cannot freeze agent %s", agent_id)
