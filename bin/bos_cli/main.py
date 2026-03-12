@@ -155,6 +155,7 @@ def handle_status(args):
         _print_error_payload(e.to_payload(), "Daemon unreachable")
         print_info("Ensure the daemon is running: bos daemon start")
         print_info("Check logs at logs/bos.log for details")  # noqa: C901
+        print_info("Try: bos doctor — for automated diagnostics and dependency checks")
     """Offline health check — verifies CLI dependencies and config (no daemon required).
 
     With ``--verbose``: also shows fast-path daemon reachability details plus
@@ -290,6 +291,7 @@ def handle_status(args):
             console.print("[info]SLO:[/] no latency data recorded yet")
     except Exception as exc:  # noqa: BLE001
         console.print(f"[info]SLO:[/] unavailable ({exc})")
+        print_info("Hint: SLO module may not be installed — check organs/D_Monitoring/")
 
     # Alert status via alerting module
     try:
@@ -299,6 +301,7 @@ def handle_status(args):
         _ = AlertManager  # confirms importability
     except Exception as exc:  # noqa: BLE001
         console.print(f"[info]Alert system:[/] unavailable ({exc})")
+        print_info("Hint: alerting module unavailable — check organs/D_Monitoring/alerting.py")
 
 
 # =============================================================================
@@ -449,6 +452,7 @@ def _interactive_role_select(role_files: list) -> str | None:
             print_error(f"Invalid selection: {raw}")
     except ValueError:
         print_error(f"Invalid input: {raw}")
+        print_info("Hint: enter a number from the list — or press q to quit")
 
     return selected_path
 
@@ -654,6 +658,7 @@ def handle_health(args):  # noqa: C901
             console.print("[info]SLO:[/] no latency data recorded yet")
     except Exception as exc:  # noqa: BLE001
         console.print(f"[info]SLO:[/] unavailable ({exc})")
+        print_info("Hint: SLO module may not be installed — check organs/D_Monitoring/")
 
     # Alert status via alerting module
     try:
@@ -663,6 +668,7 @@ def handle_health(args):  # noqa: C901
         _ = AlertManager  # confirms importability
     except Exception as exc:  # noqa: BLE001
         console.print(f"[info]Alert system:[/] unavailable ({exc})")
+        print_info("Hint: alerting module unavailable — check organs/D_Monitoring/alerting.py")
 
 
 # =============================================================================
@@ -771,6 +777,7 @@ def handle_possess(args):
         sys.exit(EXIT_ERROR)
     except Exception as e:
         print_warning(f"Daemon call failed (non-fatal): {e}")
+        print_info("Try: bos daemon start — if you need remote session registration")
 
     if session_id is None:
         print_error("Could not obtain a session ID (daemon + local both failed).")
@@ -807,6 +814,7 @@ def handle_unpossess(args):
 
     if not session_id:
         print_error("Session file is corrupt — no session_id found.")
+        print_info("Hint: delete .bos_session.json and run bos possess to create a fresh session")
         sys.exit(EXIT_ERROR)
 
     # --- Local exit ---
@@ -835,6 +843,7 @@ def handle_unpossess(args):
         print_success(f"🎭 [Unpossess] 已退出角色: {role_id}")
     except PossessionError as e:
         print_error(f"Local unpossess failed: {e}")
+        print_info("Hint: try deleting .bos_session.json manually and re-possessing")
     except ImportError:
         print_warning("PossessionManager unavailable — clearing session file only.")
 
@@ -864,6 +873,7 @@ def handle_call(args):
         console.print_json(data=result)
     except DaemonConnectionError as e:
         _print_error_payload(e.to_payload(), "Daemon unreachable")
+        print_info("Try: bos daemon start — daemon must be running for bos call")
         sys.exit(EXIT_ERROR)
     except Exception as e:
         print_error(str(e))
@@ -903,6 +913,7 @@ def handle_swarm_radar(args):
             sys.exit(EXIT_ERROR)
     except DaemonConnectionError as e:
         _print_error_payload(e.to_payload(), "Daemon unreachable")
+        print_info("Try: bos daemon start — swarm radar requires a live daemon connection")
         sys.exit(EXIT_ERROR)
     except Exception as e:
         print_error(str(e))
@@ -961,6 +972,7 @@ def handle_swarm_nodes(args):
             Console().print(table)
         else:
             print_error(result.get("message", "Failed to retrieve nodes"))
+            print_info("Try: bos daemon start — or verify BOS_GATEWAY_URL is reachable")
             sys.exit(EXIT_ERROR)
 
     except httpx.HTTPError:
@@ -991,6 +1003,7 @@ def handle_task_submit(args):
                 intent_data = yaml.safe_load(f)
         except Exception as e:
             print_error(f"Failed to read intent file: {e}")
+            print_info("Hint: verify the file path exists and contains valid YAML")
             return
     elif args.intent:
         intent_data = {"goal": args.intent}
@@ -1665,6 +1678,7 @@ def handle_mcp(args):
             print_warning("MCP server process not found — cleaned up stale PID file")
         except Exception as e:
             print_error(f"Failed to stop MCP server: {e}")
+            print_info("Try: check file permissions or kill the MCP process manually with kill <pid>")
 
     elif args.mcp_cmd == "status":
         running = False
