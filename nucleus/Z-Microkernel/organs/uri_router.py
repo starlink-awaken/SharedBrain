@@ -239,13 +239,7 @@ class URIRouter:
             """Stub for bos://memory/workspace/* (holographic blackboard)."""
             try:
                 import importlib
-                import os as _os
-                import sys as _sys
-                _project_root = _os.path.abspath(".")
-                _mem_path = _os.path.join(_project_root, "organs", "D-Memory", "organs")
-                if _mem_path not in _sys.path:
-                    _sys.path.insert(0, _mem_path)
-                hm_mod = importlib.import_module("holo_memory")
+                hm_mod = importlib.import_module("organs.D_Memory.organs.holo_memory")
                 memory = hm_mod.HoloMemory()
                 action = (params or {}).get("action") or BOSUri.parse(uri).action or "write"
                 if action == "write" and params:
@@ -266,12 +260,7 @@ class URIRouter:
             """Lazy handler — routes to D-Economy/EnergyLedger."""
             try:
                 import importlib
-                import os as _os
-                import sys as _sys
-                _econ_path = _os.path.join(_os.path.abspath("."), "organs", "D-Economy", "organs")
-                if _econ_path not in _sys.path:
-                    _sys.path.insert(0, _econ_path)
-                mod = importlib.import_module("energy_ledger")
+                mod = importlib.import_module("organs.D_Economy.organs.energy_ledger")
                 ledger_cls = getattr(mod, "EnergyLedger", None) or getattr(mod, "Ledger", None)
                 if ledger_cls is None:
                     return {"status": "error", "message": "D-Economy ledger unavailable"}
