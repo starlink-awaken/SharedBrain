@@ -15,7 +15,7 @@ Tags:
   - phase-10
 ---
 
-# ADR P10-004: No New Domains — Sealed at 10
+# ADR-014: No New Domains — Sealed at 10
 
 **Status**: DECIDED  
 **Date**: 2026-03-08  

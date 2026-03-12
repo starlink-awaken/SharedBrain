@@ -16,7 +16,7 @@ Tags:
   - phase-10a
 ---
 
-# ADR P10-002: BosError + ErrorCatalog Structured Error System
+# ADR-012: BosError + ErrorCatalog Structured Error System
 
 **Status**: DECIDED  
 **Date**: 2026-03-08  

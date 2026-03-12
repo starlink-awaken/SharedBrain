@@ -16,7 +16,7 @@ Tags:
   - phase-10a
 ---
 
-# ADR P10-003: TraceIntegrator AOP in uri_router
+# ADR-013: TraceIntegrator AOP in uri_router
 
 **Status**: DECIDED  
 **Date**: 2026-03-08  

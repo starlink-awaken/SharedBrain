@@ -15,7 +15,7 @@ Tags:
   - phase-10b
 ---
 
-# ADR P10-001: CognitiveLoop in D-Governance
+# ADR-011: CognitiveLoop in D-Governance
 
 **Status**: DECIDED  
 **Date**: 2026-03-08  

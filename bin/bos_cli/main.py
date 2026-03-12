@@ -128,6 +128,11 @@ def handle_status(args):
             _print_error_payload(data, "Failed to fetch daemon health")
             return
 
+        if getattr(args, "json", False):
+            import json as _json
+            print(_json.dumps(data, indent=2))
+            return
+
         console.rule("[bold cyan]B-OS System Status")
 
         console.print(f"🧠 [bold]Kernel Status:[/] {data.get('status', 'UNKNOWN')}")
@@ -206,6 +211,20 @@ def handle_status(args):
         _get_slo().record("bos_health", _elapsed_ms)
     except Exception:  # noqa: BLE001
         pass
+
+    if getattr(args, "json", False):
+        import json as _json
+        output = {
+            "status": "ok" if not issues else "error",
+            "issues": issues,
+            "daemon_reachable": daemon_ok,
+            "bos_root": bos_root,
+            "version": __version__,
+        }
+        print(_json.dumps(output, indent=2))
+        if issues:
+            sys.exit(EXIT_ERROR)
+        return
 
     if issues:
         for issue in issues:

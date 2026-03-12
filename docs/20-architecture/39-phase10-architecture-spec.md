@@ -261,9 +261,9 @@ class BosError:
 
 | 组件 | 目标 | 关联 ADR |
 |------|------|---------|
-| GateReviewer | 自动化 CI 门禁：测试数/ruff/元数据/符号链接 | P10-ADR 体系 |
+| GateReviewer | 自动化 CI 门禁：测试数/ruff/元数据/符号链接 | ADR-011–014 体系 |
 | ci_gate.sh | 预提交 bash 门控脚本 | — |
-| ThinkingBridge | ThinkingPath 17模式绑定到真实任务 | P10-ADR-001 |
+| ThinkingBridge | ThinkingPath 17模式绑定到真实任务 | ADR-011 |
 | EvolutionMetrics | 系统成熟度随时间量化 | — |
 | RLDashboard | 真实 Q-table + 训练数据集成 | — |
 
@@ -272,7 +272,7 @@ class BosError:
 - CI gate script 无错运行（`bash bin/devtools/ci_gate.sh`）
 - GateReviewer 产出 PASS/FAIL 摘要（`GateReviewer(10).summary_text()`）
 - ≥15 新测试通过（`tests/unit/test_m10c_gate_reviewer.py`）
-- 4 个 Phase 10 ADR 归档（`docs/90-internal/governance/adr/P10-ADR-00[1-4]-*.md`）
+- 4 个 Phase 10 ADR 归档（`docs/90-internal/governance/adr/ADR-011 through ADR-014`）
 - Ruff 0 错误，测试总数 ≥5529
 
 ---
