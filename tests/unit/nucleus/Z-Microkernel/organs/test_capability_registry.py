@@ -254,7 +254,7 @@ def test_capability_registry_source_uses_canonical_base_membrane_import() -> Non
 
     assert "sys.path.append" not in source
     assert "from base_membrane import BaseMembrane" not in source
-    assert "from nucleus.Z_Spore.init.base_membrane import BaseMembrane" in source
+    assert "from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane" in source
 
 
 # ── Fixtures ─────────────────────────────────────────────────
