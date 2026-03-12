@@ -21,14 +21,12 @@ Covers:
 - Metrics after cache hits
 """
 
-import os
-import sys
 import unittest
-
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
-sys.path.insert(0, ROOT)
+from pathlib import Path
 
 from nucleus.Z_Microkernel.gateways.uri_router import URIRouter, get_uri_router
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 
 class TestURIRouterInit(unittest.TestCase):
@@ -48,6 +46,14 @@ class TestURIRouterInit(unittest.TestCase):
     def test_get_uri_router_factory(self) -> None:
         r = get_uri_router()
         self.assertIsInstance(r, URIRouter)
+
+    def test_source_uses_package_imports_without_path_mutation(self) -> None:
+        source = (
+            PROJECT_ROOT / "nucleus/Z-Microkernel/gateways/uri_router.py"
+        ).read_text(encoding="utf-8")
+
+        self.assertNotIn("sys.path.insert", source)
+        self.assertNotIn("nucleus/Z-Microkernel/core", source)
 
 
 class TestURIRouterRegisterResolve(unittest.TestCase):

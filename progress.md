@@ -64,6 +64,21 @@
 - 已完成验证：
   - `python3 -m pytest tests/unit/nucleus/Z-Microkernel/organs/test_organs_llm_synapse_adapter.py tests/unit/nucleus/Z-Microkernel/mesh/protocols/test_http_rpc_relay.py tests/unit/nucleus/Z-Microkernel/mesh/synapse/adapters/test_llm_synapse_adapter.py -q --override-ini="addopts=" --tb=no`：`6 passed`
   - `ruff check nucleus/Z-Microkernel/organs/llm_synapse_adapter.py nucleus/Z-Microkernel/mesh/protocols/http_rpc_relay.py nucleus/Z-Microkernel/mesh/synapse/adapters/llm_synapse_adapter.py tests/unit/nucleus/Z-Microkernel/organs/test_organs_llm_synapse_adapter.py tests/unit/nucleus/Z-Microkernel/mesh/protocols/test_http_rpc_relay.py tests/unit/nucleus/Z-Microkernel/mesh/synapse/adapters/test_llm_synapse_adapter.py`：通过
+- 已完成 P0-2 第七个基础入口切片：
+  - `nucleus/Z-Microkernel/gateways/uri_router.py` 去掉模块级 `BOS_ROOT` 路径注入与 `_auto_register_core_organs()` 内的假 `core/` 路径插入
+  - `nucleus/Z-Microkernel/gateways/uri_router.py` 的 `config` 参数当前真正接入了 `auto_register_core`
+  - `tests/unit/nucleus/test_m20_uri_router.py` 去掉测试壳自身的 `sys.path.insert`，并新增源码卫生护栏
+- 已完成验证：
+  - `python3 -m pytest tests/unit/nucleus/test_m20_uri_router.py -q --override-ini="addopts=" --tb=no`：`26 passed`
+  - `ruff check nucleus/Z-Microkernel/gateways/uri_router.py tests/unit/nucleus/test_m20_uri_router.py`：通过
+- 已完成 P0-2 第八个基础入口切片：
+  - `nucleus/Z-Microkernel/orchestrator/role_execution_engine.py` 去掉顶层 `sys.path.insert`、裸 `synapse_registry / synapse_router` 导入
+  - `RoleExecutionEngine` 当前通过 canonical lazy import 加载 `mesh.synapse.registry/router`，避免 import-time 循环依赖
+  - 新增 `tests/unit/nucleus/Z-Microkernel/test_role_execution_engine.py`，锁定该模块不得回退到路径注入或裸 mesh 导入
+- 已完成验证：
+  - `python3 -m pytest tests/unit/nucleus/Z-Microkernel/test_role_execution_engine.py -q --override-ini="addopts=" --tb=no`：`2 passed`
+  - `python3 -c "from nucleus.Z_Microkernel.orchestrator.role_execution_engine import RoleExecutionEngine; print(RoleExecutionEngine.__name__)"`：导入成功
+  - `ruff check nucleus/Z-Microkernel/orchestrator/role_execution_engine.py tests/unit/nucleus/Z-Microkernel/test_role_execution_engine.py`：通过
 
 ## 2026-03-11 SharedBrain 审计
 

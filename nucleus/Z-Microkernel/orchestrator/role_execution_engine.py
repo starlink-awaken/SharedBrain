@@ -29,9 +29,8 @@ from __future__ import annotations
 # 🎭 Role Execution Engine
 # 职责: 连接 IRole 系统到 SynapseRouter 执行层。
 # 提供 Role→Synapse 路由桥梁、上下文合成、会话管理和 EU 追踪。
+import importlib
 import logging
-import os
-import sys
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -39,23 +38,17 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
-# Path injection for Z-Microkernel context
-sys.path.insert(0, os.path.join(os.path.dirname(__file__)))
+from nucleus.interfaces.synapse import MessageEnvelope
 
-try:
-    from nucleus.interfaces.synapse import MessageEnvelope  # noqa: F401
-except ImportError:
-    from synapse import MessageEnvelope  # type: ignore[no-redef]  # noqa: F401
 
-try:
-    from synapse_registry import get_synapse_registry
-except ImportError:
-    get_synapse_registry = None  # type: ignore[assignment]
+def _get_synapse_registry_factory():
+    module = importlib.import_module("nucleus.Z_Microkernel.mesh.synapse.registry")
+    return module.get_synapse_registry
 
-try:
-    from synapse_router import get_synapse_router
-except ImportError:
-    get_synapse_router = None  # type: ignore[assignment]
+
+def _get_synapse_router_factory():
+    module = importlib.import_module("nucleus.Z_Microkernel.mesh.synapse.router")
+    return module.get_synapse_router
 
 
 @dataclass
@@ -208,12 +201,8 @@ class RoleExecutionEngine:
             eu_used=envelope.eu_budget,
         )
 
-        if get_synapse_router is None:
-            base.error = "SynapseRouter not available"
-            return base
-
         try:
-            router = get_synapse_router()
+            router = _get_synapse_router_factory()()
             success, output = router.route(envelope)
             base.status = "success" if success else "error"
             if success:
@@ -243,10 +232,8 @@ class RoleExecutionEngine:
 
     def available_synapses(self) -> list[dict[str, Any]]:
         """List registered Synapses from SynapseRegistry."""
-        if get_synapse_registry is None:
-            return []
         try:
-            registry = get_synapse_registry()
+            registry = _get_synapse_registry_factory()()
             return registry.list_all()
         except Exception:  # noqa: BLE001
             return []

@@ -28,21 +28,11 @@ from __future__ import annotations
 # URIRouter - The URI routing system
 # Purpose: Implement holographic topology routing with performance monitoring
 import logging
-import os
-import sys
 import time
 from collections.abc import Callable
 from typing import Any
 
 _log = logging.getLogger(__name__)
-
-# Import Interface
-if "BOS_ROOT" in os.environ:
-    _bos_root = os.environ.get("BOS_ROOT", "")
-    if _bos_root:
-        sys.path.insert(0, _bos_root)
-else:
-    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
 
 from nucleus.interfaces import IOrgan
 
@@ -62,10 +52,13 @@ class URIRouter(IOrgan):
         - Implement fast path caching
         - Integrate metrics collection
         """
-        self.metadata_path = "nucleus/Z-Microkernel/core/uri_router.py"
+        config = config or {}
+
+        self.metadata_path = "nucleus/Z-Microkernel/gateways/uri_router.py"
         self.organ_name = "URIRouter"
         self.organ_id = f"UR-{id(self):x}"
         self.status = "INITIALIZING"
+        self._auto_register_core = config.get("auto_register_core", True)
 
         # Initialize routes first
         self.routes: dict[str, dict[str, Callable]] = {
@@ -83,7 +76,8 @@ class URIRouter(IOrgan):
         self._route_cache = LRUCache(max_size=128)
 
         # Auto-register core organs
-        self._auto_register_core_organs()
+        if self._auto_register_core:
+            self._auto_register_core_organs()
 
         _log.info(
             "[*] URIRouter (Enhanced) initialized with performance monitoring, fast path caching, and metrics collection"
@@ -126,8 +120,6 @@ class URIRouter(IOrgan):
     def _auto_register_core_organs(self):
         """Auto-register core organs"""
         try:
-            sys.path.insert(0, "nucleus/Z-Microkernel/core")
-
             # Register core components that might have URI-callable methods
             _log.info("[*] Core organs registered")
         except Exception as e:
