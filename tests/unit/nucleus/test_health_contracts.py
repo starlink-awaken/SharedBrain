@@ -21,14 +21,14 @@ from __future__ import annotations
 #   4. BOSJsonFormatter log schema (schema_version, required keys)
 #   5. bos doctor Python-accessible entry point
 # =============================================================================
-
 import json
 import logging
 import sys
 from pathlib import Path
 
-import jsonschema
 import pytest
+
+jsonschema = pytest.importorskip("jsonschema")
 
 # ---------------------------------------------------------------------------
 # sys.path — add repo root AND bos_daemon infrastructure path
@@ -319,6 +319,7 @@ class TestBosDoctorPythonEntryPoint:
     def test_doctor_registers_subcommand(self) -> None:
         """register_doctor_parser correctly registers the 'doctor' subcommand."""
         import argparse
+
         from bin.bos_cli.doctor import register_doctor_parser
 
         root_parser = argparse.ArgumentParser()
@@ -332,6 +333,7 @@ class TestBosDoctorPythonEntryPoint:
     def test_doctor_subcommand_has_json_flag(self) -> None:
         """The doctor subcommand exposes --json for machine-readable CI output."""
         import argparse
+
         from bin.bos_cli.doctor import register_doctor_parser
 
         root_parser = argparse.ArgumentParser()
@@ -344,6 +346,7 @@ class TestBosDoctorPythonEntryPoint:
     def test_doctor_subcommand_has_fail_fast_flag(self) -> None:
         """The doctor subcommand exposes --fail-fast for CI exit-code control."""
         import argparse
+
         from bin.bos_cli.doctor import register_doctor_parser
 
         root_parser = argparse.ArgumentParser()

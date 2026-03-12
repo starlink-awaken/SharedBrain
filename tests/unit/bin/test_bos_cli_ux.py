@@ -572,6 +572,7 @@ class TestJsonFlag:
     def test_health_json_flag_includes_issues_on_error(self, capsys, tmp_path):
         """`bos health --json` with issues sets status=error and lists them."""
         import os
+
         from bin.bos_cli.main import DaemonConnectionError, handle_health
 
         args = MagicMock(verbose=False, json=True)
