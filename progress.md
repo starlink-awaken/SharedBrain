@@ -430,3 +430,24 @@
   - `tests/unit/nucleus/Z-Microkernel/organs/test_metabolic_lock.py`
   - 共 `15 passed in 0.21s`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `tests/unit/nucleus/Z-Microkernel/organs/test_health_check.py` 与 `test_metrics_integration.py` 从 `spec_from_file_location + sys.path` 物理文件加载收敛到 canonical package import：
+  - `from organs.D_Immunity.organs.health_check import ...`
+  - `from nucleus.Z_Spore.engine.metrics import get_registry`
+- 已新增 `tests/unit/nucleus/Z-Microkernel/organs/test_health_metrics_import_hygiene.py`，锁定不再回退到物理文件加载和路径注入
+- 已将 `tests/unit/nucleus/Z-Microkernel/organs/test_capability_matcher.py` 与 `test_uri_router.py` 收敛到 canonical import：
+  - `CapabilityMatcher` 走 `organs.D_Execution.organs.role_matcher`
+  - `URIRouter` 走 `nucleus.Z_Microkernel.gateways.uri_router`
+- 已修复一个真实运行时导入炸点：
+  - [role_matcher.py](/Volumes/Work/Workspace/SharedBrain/organs/D-Execution/organs/role_matcher.py) 不再从 `nucleus.Z_Microkernel.organs` 兼容层导入 `BaseMembrane`
+  - 当前改为 canonical `nucleus.Z_Microkernel.gateways.base_membrane.BaseMembrane`
+  - 这修复了组合收集时 `CapabilityMatcher(BaseMembrane)` 因 `BaseMembrane is None` 触发的 `TypeError`
+- 已新增 `tests/unit/nucleus/Z-Microkernel/organs/test_router_matcher_import_hygiene.py`，锁定 `role_matcher` 和相关测试壳的 canonical import 约束
+- 已验证：
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_health_metrics_import_hygiene.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_router_matcher_import_hygiene.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_health_check.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_metrics_integration.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_capability_matcher.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_uri_router.py`
+  - 共 `31 passed in 0.31s`
+  - 上述目标文件 `ruff check` 全绿

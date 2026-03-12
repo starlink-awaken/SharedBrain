@@ -17,29 +17,19 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
 # 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
 # =============================================================================
-import importlib.util
-import os
-import sys
 import unittest
 from datetime import datetime
-from pathlib import Path
 from unittest.mock import MagicMock
 
-# --- 🚀 B-OS 环境神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Memory/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
-
-# Load role_matcher directly
-_CM_PATH = BOS_ROOT / "organs/D-Execution/organs/role_matcher.py"
-_cm_spec = importlib.util.spec_from_file_location("_d_exec_role_matcher", _CM_PATH)
-_cm_mod = importlib.util.module_from_spec(_cm_spec)
-_cm_spec.loader.exec_module(_cm_mod)
-CapabilityMatcher = _cm_mod.CapabilityMatcher
-
-from intent_particle import IntentParticle
-from role_profile import Permissions, Personality, RoleProfile, RoleState, RoleType
+from organs.D_Execution.organs.intent_particle import IntentParticle
+from organs.D_Execution.organs.role_matcher import CapabilityMatcher
+from organs.D_Memory.organs.role_profile import (
+    Permissions,
+    Personality,
+    RoleProfile,
+    RoleState,
+    RoleType,
+)
 
 
 class TestCapabilityMatcher(unittest.TestCase):

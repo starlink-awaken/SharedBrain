@@ -29,14 +29,9 @@ Unit Tests for URIRouter
 测试 URI 路由器的核心功能
 """
 import asyncio
-import sys
 import unittest
 
-# 添加路径
-sys.path.insert(0, "organs/D-Execution/organs")
-sys.path.insert(0, "nucleus/Z-Microkernel/organs")
-
-from uri_router import URIRouter
+from nucleus.Z_Microkernel.gateways.uri_router import URIRouter
 
 
 class TestURIRouter(unittest.TestCase):
@@ -101,7 +96,7 @@ class TestURIRouter(unittest.TestCase):
 
     def test_call_execution_status(self):
         """测试调用 execution status"""
-        result = asyncio.run(self.router.call("bos://execution/status"))
+        result = self.router.call("bos://execution/status")
         self.assertIsInstance(result, dict)
         # 可能成功或失败，取决于 organs 是否正确加载
         self.assertIn("status", result)

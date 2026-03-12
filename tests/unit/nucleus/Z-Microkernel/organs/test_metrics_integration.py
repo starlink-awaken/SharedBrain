@@ -30,36 +30,14 @@ Metrics 集成测试
 目标覆盖率：85%+
 """
 
-import importlib.util
-import os
-import sys
 import threading
 import time
 import unittest
 from dataclasses import dataclass
 from enum import Enum
-from pathlib import Path
 
-_BOS_ROOT = Path(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../../")))
-
-# Load health_check directly from D-Immunity to avoid module name conflict with
-# nucleus/Z-Spore/engine/health_check.py (where HealthCheck = HealthCheckResult dataclass)
-_HC_PATH = _BOS_ROOT / "organs/D-Immunity/organs/health_check.py"
-_hc_spec = importlib.util.spec_from_file_location("_immunity_health_check", _HC_PATH)
-_hc_mod = importlib.util.module_from_spec(_hc_spec)
-# Pre-register in sys.modules BEFORE exec_module (required for Python 3.14 @dataclass)
-sys.modules["_immunity_health_check"] = _hc_mod
-sys.path.insert(0, str(_BOS_ROOT / "organs/D-Immunity/organs"))
-sys.path.insert(0, str(_BOS_ROOT / "nucleus/Z-Spore/engine"))
-sys.path.insert(0, str(_BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-_hc_spec.loader.exec_module(_hc_mod)
-
-HealthCheck = _hc_mod.HealthCheck
-HealthStatus = _hc_mod.HealthStatus
-
-# metrics comes from nucleus/Z-Spore/engine
-sys.path.append(str(_BOS_ROOT))
-from metrics import get_registry
+from nucleus.Z_Spore.engine.metrics import get_registry
+from organs.D_Immunity.organs.health_check import HealthCheck, HealthStatus
 
 # ============================================================================
 # Mock 组件用于集成测试
