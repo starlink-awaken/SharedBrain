@@ -359,7 +359,7 @@ def _parse_role_meta(path: str) -> dict:
     try:
         with open(path) as fh:
             data = yaml.safe_load(fh) or {}
-    except (OSError, AttributeError) as _ye:  # YAML parse or file-read error, return stub
+    except (OSError, AttributeError, yaml.YAMLError) as _ye:  # file-read or YAML parse error, return stub
         return {
             "role_id": os.path.basename(path),
             "persona": "?",
@@ -1498,7 +1498,7 @@ def handle_results_list(args):
         resp = bos_call("bos://execution/results/list")
         if resp.get("status") == "success":
             results = resp.get("data", [])
-    except (OSError, ConnectionError, RuntimeError, AttributeError):  # daemon may not be running
+    except Exception:  # noqa: BLE001  # daemon may not be running — best-effort fallback
         pass
 
     # Fallback: import ResultBus directly
@@ -1543,7 +1543,7 @@ def handle_results_show(args):
         resp = bos_call("bos://execution/results/list")
         if resp.get("status") == "success":
             raw_results = resp.get("data", [])
-    except (OSError, ConnectionError, RuntimeError, AttributeError):  # daemon may not be running
+    except Exception:  # noqa: BLE001  # daemon may not be running — best-effort fallback
         pass
 
     # Fallback: ResultBus
