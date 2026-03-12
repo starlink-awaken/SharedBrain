@@ -20,9 +20,8 @@ from __future__ import annotations
 #   organs/D-* → nucleus/Z-Microkernel → nucleus/Z-Core → nucleus/Z-Spore
 #
 # Any module-level `from organs.` or `import organs.` inside nucleus/ is a
-# violation.  Function-scoped imports annotated with `# noqa: PLC0415` or
+# violation.  Function-scoped imports annotated with 'noqa: PLC0415' or
 # guarded by `TYPE_CHECKING` are explicitly allowed.
-
 import pathlib
 import re
 
@@ -66,14 +65,14 @@ def _find_nucleus_layer_violations() -> list[str]:
             continue
         try:
             lines = py_file.read_text(errors="ignore").split("\n")
-            in_block = False
+            _in_block = False
             for lineno, line in enumerate(lines, 1):
                 stripped = line.lstrip()
                 current_indent = len(line) - len(stripped)
 
                 # Reset block-tracking at column-0 non-empty lines
                 if current_indent == 0 and stripped:
-                    in_block = stripped.startswith(
+                    _in_block = stripped.startswith(
                         ("def ", "async def ", "class ", "try:", "if ", "with ", "for ", "while ")
                     )
 
@@ -108,7 +107,7 @@ def test_no_nucleus_module_level_organ_imports() -> None:
         import warnings
 
         warnings.warn(
-            f"Stale _KNOWN_VIOLATIONS entries (already fixed — remove them):\n"
+            "Stale _KNOWN_VIOLATIONS entries (already fixed — remove them):\n"
             + "\n".join(f"  {s}" for s in stale),
             stacklevel=1,
         )

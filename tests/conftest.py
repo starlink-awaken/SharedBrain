@@ -163,8 +163,8 @@ def _restore_singletons(monkeypatch):
 # This is a NON-BLOCKING session-finish hook — it prints warnings only.
 # Hard enforcement lives in tests/unit/nucleus/test_layer_enforcement.py.
 # ---------------------------------------------------------------------------
-import re as _re  # noqa: E402 (module-level import after fixtures is intentional)
 import pathlib as _pathlib  # noqa: E402
+import re as _re  # noqa: E402 (module-level import after fixtures is intentional)
 
 _NUCLEUS_MODULES = _re.compile(r"^nucleus\.")
 

@@ -314,7 +314,7 @@ TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 BACKUP_DIR="$HOME/bos-backups/$TIMESTAMP"
 mkdir -p "$BACKUP_DIR"
 
-BOS_ROOT="/Volumes/Work/Workspace/SharedBrain"
+BOS_ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 
 DATABASES=(
   "organs/D-Execution/data/tasks.db"
@@ -367,7 +367,7 @@ rm -f organs/D-Execution/data/tasks.db-shm
 
 ```cron
 # Daily backup at 02:00 local time
-0 2 * * * /Volumes/Work/Workspace/SharedBrain/bin/backup_bos.sh >> /tmp/bos_backup.log 2>&1
+0 2 * * * "$(git -C ~ rev-parse --show-toplevel 2>/dev/null || echo /opt/sharedbrain)"/bin/backup_bos.sh >> /tmp/bos_backup.log 2>&1
 
 # Keep only the last 30 days of backups
 0 3 * * 0 find $HOME/bos-backups -maxdepth 1 -type d -mtime +30 -exec rm -rf {} +
