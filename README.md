@@ -1,6 +1,6 @@
 # SharedBrain B-OS
 
-> A multi-domain digital organism OS — modular, observable, and production-ready agent infrastructure.
+> **协调多个 AI Agent 完成复杂任务的编排平台** — CLI、API、MCP 三种接入方式，支持 Anthropic/OpenAI/Gemini/Ollama 多模型，内置治理与审计机制。
 
 [![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-blue)](https://python.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
@@ -52,16 +52,37 @@ Tags:
 
 ## 🎯 核心定位
 
-SharedBrain B-OS 是一个**自持续数字生命操作系统**，而非传统应用程序。系统以长驻守护进程 (`bos_daemon`) 为心脏，通过轻量级 CLI (`bin/bos`) 与外界交互。所有子系统通过统一的 `bos://` URI 路由层通信，Agent 作为一等公民拥有独立的能量预算和生命周期。
+**SharedBrain B-OS 是一个 AI Agent 编排平台**，帮助开发者：
+
+- 🤖 **协调多个 Agent** — 通过 Symphony Protocol 实现 4 阶段协同
+- 🔗 **统一接入方式** — CLI、HTTP API、MCP Server 三种方式任选
+- 🎯 **任务追踪** — 从提交到完成的完整生命周期管理
+- 💾 **知识沉淀** — 自动将执行经验转化为可检索的知识
+- 🛡️ **安全隔离** — 内置沙盒、权限控制和审计日志
+
+**典型使用场景**：
+- 开发多 Agent 协作的自动化系统
+- 构建需要知识积累的 AI 应用
+- 企业级 AI 系统治理与审计
 
 ### 核心特性
 
-- **7-Chakra 微内核分形架构** — 绝对集权 + 高度解耦
-- **Symphony Protocol** — 四阶段 Agent 协同编排
-- **BOS-URI 全息路由** — 统一资源寻址 (`bos://domain/resource/action`)
-- **能量经济系统** — EU 预算 + Nectar 奖励机制
-- **分布式 P2P 网络** — 跨节点发现与联邦协作
-- **宪法化治理** — 所有决策追溯至 [`SOUL.md`](./SOUL.md) 公理
+| 特性 | 说明 |
+|------|------|
+| **多模型支持** | Anthropic、OpenAI、Gemini、Ollama 一键切换 |
+| **Symphony Protocol** | 4 阶段 Agent 协同：Anchoring → Scaffolding → Implementation → Polishing |
+| **一键启动** | `bos daemon start` 即可启动服务 |
+| **MCP 协议** | 支持 Cursor、Claude Desktop 等 AI 工具集成 |
+| **知识图谱** | 代码分析和语义检索 |
+
+## 🔗 快速链接
+
+| 用户类型 | 推荐入口 |
+|---------|---------|
+| **新用户** | [快速开始](docs/00-overview/02-quick-start.md) — 5 分钟上手 |
+| **开发者** | [CLI 指南](docs/30-user-guides/33-cli-guide.md) — 完整命令参考 |
+| **运维人员** | [部署指南](docs/40-operations/42-deployment-guide.md) — 生产部署 |
+| **架构师** | [架构概览](docs/20-architecture/) — 深入理解设计 |
 
 ---
 
