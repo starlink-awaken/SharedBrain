@@ -387,7 +387,7 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
         tests_status: str = str(daemon_data.get("tests_status", "unverified"))
         uptime: object = daemon_data.get("uptime_seconds", "online")
     else:
-        tests_status = "N/A (daemon offline)"
+        tests_status = "unverified"  # Daemon offline → we haven't run tests; status is unverified
         uptime = "offline"
 
     status: dict[str, object] = {
@@ -461,6 +461,7 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     active_domains = data.get("domains_active", 0)
     uptime = data.get("uptime", "unknown")
     tests_discovered = data.get("tests_discovered", "?")
+    tests_status_val = data.get("tests_status", "unverified")
     daemon_online: bool = bool(data.get("daemon_online", False))
     daemon_indicator = "✅ online" if daemon_online else "○ offline  (run: bos daemon start)"
 
@@ -482,7 +483,7 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     click.echo(f"MCP 端口:    {_port_indicator(mcp_listening, 7421)}")
     click.echo(f"健康端口:    {_port_indicator(hlt_listening, 8080)}")
     click.echo(f"Uptime:      {uptime}")
-    click.echo(f"测试文件:    {tests_discovered} 个已发现 (运行状态: N/A — 请执行 bos test)")
+    click.echo(f"测试文件:    {tests_discovered} 个已发现 (运行状态: {tests_status_val})")
     click.echo()
 
     click.echo("Domain Maturity:")

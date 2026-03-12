@@ -37,12 +37,10 @@ class ConflictArbitrator(BaseMembrane):
     def __init__(self, role_manager=None):
         super().__init__(metadata_path="nucleus/Z-Microkernel/organs/arbitrator.py")
         self.role_manager = role_manager
-
-        if self.role_manager is None:
-            try:
-                self.role_manager = RoleManager
-            except ImportError:
-                self.role_manager = None
+        # Note: no auto-instantiation of RoleManager here since it requires
+        # a db_path argument.  Callers that need RoleManager should pass a
+        # configured instance explicitly; passing None triggers the
+        # DELEGATE_TO_PRIME fallback path inside resolve().
 
     def resolve(self, uri: str, agent_ids: list[str]) -> tuple[str | None, str]:
         """

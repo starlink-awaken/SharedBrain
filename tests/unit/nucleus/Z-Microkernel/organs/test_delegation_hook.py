@@ -28,7 +28,11 @@ sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
 
 from arbitrator import ConflictArbitrator
-from intent_particle import IntentParticle
+# Use the canonical full-path import to match the module identity used by
+# arbitrator.py (which imports from organs.D_Execution.organs.intent_particle).
+# Using the short-name import "from intent_particle import IntentParticle"
+# produces a different sys.modules entry and breaks assertIsInstance checks.
+from organs.D_Execution.organs.intent_particle import IntentParticle
 
 
 class TestDelegationHook(unittest.TestCase):

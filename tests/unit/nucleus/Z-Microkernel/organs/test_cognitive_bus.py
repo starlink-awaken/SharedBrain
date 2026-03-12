@@ -82,14 +82,16 @@ def test_set_persona_invalid(tmp_path, monkeypatch):
         bus.set_persona("@Ghost")
 
 
-def test_think_possession_mode_returns_none(tmp_path, monkeypatch, capsys):
+def test_think_possession_mode_returns_none(tmp_path, monkeypatch, caplog):
+    import logging
     monkeypatch.setenv("BOS_ROOT", str(tmp_path))
     bus = CognitiveBus(mode="Possession")
-    result = bus.think("test prompt")
+    with caplog.at_level(logging.INFO):
+        result = bus.think("test prompt")
 
     assert result is None
-    captured = capsys.readouterr()
-    assert "POSSESSION" in captured.out
+    # "POSSESSION" is emitted via _log.info, captured by caplog (not capsys)
+    assert "POSSESSION" in caplog.text
 
 
 def test_scribe_callable(tmp_path, monkeypatch):
