@@ -127,25 +127,27 @@ def agent_send_envelope(envelope) -> str | None:
     (compatible with nucleus.interfaces.synapse.MessageEnvelope).
     Returns the message ID string on success, None on failure.
     """
-    # Rate-limit check (fail-open) — mirrors the Z-Microkernel bridge pattern.
+    # Rate-limit check via nucleus-internal DI registry (TD-023 / Wave 22).
+    # organs.D_Immunity wires the concrete limiter at startup via
+    # register_rate_limiter(); if not yet wired we fail-open (no import violation).
     try:
-        from organs.D_Immunity.organs.persistent_rate_limiter import (
-            get_rate_limiter,  # noqa: PLC0415
-        )
-        limiter = get_rate_limiter()
-        allowed, info = limiter.check_limit(
-            source=envelope.source,
-            target=envelope.target,
-            eu_budget=getattr(envelope, "eu_budget", 1.0),
-        )
-        if not allowed:
-            _log.warning(
-                "🚫 [Rate Limit] %s → %s blocked. Reason: %s",
-                envelope.source, envelope.target, info.get("reason"),
+        from nucleus.interfaces.rate_limiter import get_registered_rate_limiter  # noqa: PLC0415
+
+        limiter = get_registered_rate_limiter()
+        if limiter is not None:
+            allowed, info = limiter.check_limit(
+                source=envelope.source,
+                target=envelope.target,
+                eu_budget=getattr(envelope, "eu_budget", 1.0),
             )
-            return None
-    except ImportError:
-        pass  # D-Immunity not available — fail-open
+            if not allowed:
+                _log.warning(
+                    "🚫 [Rate Limit] %s → %s blocked. Reason: %s",
+                    envelope.source,
+                    envelope.target,
+                    info.get("reason"),
+                )
+                return None
     except Exception as exc:
         _log.debug("⚠️ [Rate Limiter] Error (fail-open): %s", exc)
 

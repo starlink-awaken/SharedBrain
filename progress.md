@@ -41,6 +41,14 @@
   - `python3 -m pytest tests/unit/nucleus/Z-Microkernel/test_a2a_fanout.py -q --override-ini="addopts=" --tb=no`：`23 passed`
   - `python3 -m pytest tests/unit/nucleus/Z-Spore/engine/test_uri_router_and_ils.py -q --override-ini="addopts=" --tb=no`：`19 passed`
   - `python3 -c "import logging; logging.basicConfig(level=logging.DEBUG); from nucleus.Z_Spore.engine.a2a_protocol import A2AProtocol; print(A2AProtocol.__name__)"`：仅输出 `A2AProtocol`，不再出现 `Failed to auto-register organs`
+- 已完成 P0-2 第四个基础入口切片：
+  - `nucleus/Z-Microkernel/organs/capability_registry.py` 去掉裸 `base_membrane` + `sys.path.append` 回退，改为 canonical `nucleus.Z_Spore.init.base_membrane.BaseMembrane`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_capability_registry.py` 新增源码卫生护栏，锁定 `CapabilityRegistry` 不得再依赖路径黑魔法
+  - 同文件测试壳的 sqlite 连接改为显式关闭，修复 `Too many open files` 级别的测试污染
+- 已完成验证：
+  - `python3 -m pytest tests/unit/nucleus/Z-Microkernel/organs/test_capability_registry.py -q --override-ini="addopts=" --tb=no`：`25 passed`
+  - `python3 -c "import logging; logging.basicConfig(level=logging.DEBUG); from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry; print(CapabilityRegistry.__name__)"`：导入成功
+  - `ruff check nucleus/Z-Microkernel/organs/capability_registry.py tests/unit/nucleus/Z-Microkernel/organs/test_capability_registry.py`：通过
 
 ## 2026-03-11 SharedBrain 审计
 

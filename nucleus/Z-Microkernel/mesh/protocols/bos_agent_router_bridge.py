@@ -189,29 +189,32 @@ def agent_send_envelope(envelope) -> str:
     """Send a MessageEnvelope with persistent rate limiting"""
     import time
 
-    # 使用持久化限流器（支持多进程共享）
+    # Rate-limit check via nucleus-internal DI registry (TD-023 / Wave 22).
+    # organs.D_Immunity wires the concrete limiter at startup via
+    # register_rate_limiter(); if not yet wired we fail-open (no import violation).
     try:
-        # 动态导入避免循环依赖（D-Immunity层可选依赖）
-        from organs.D_Immunity.organs.persistent_rate_limiter import get_rate_limiter
+        from nucleus.interfaces.rate_limiter import get_registered_rate_limiter  # noqa: PLC0415
 
-        limiter = get_rate_limiter()
-        allowed, info = limiter.check_limit(
-            source=envelope.source, target=envelope.target, eu_budget=envelope.eu_budget
-        )
-
-        if not allowed:
-            _log.info(
-                f"🚫 [Rate Limit] Source '{envelope.source}' rate limited. "
-                f"Reason: {info['reason']}. Retry after: {info.get('retry_after', 60)}s"
+        limiter = get_registered_rate_limiter()
+        if limiter is not None:
+            allowed, info = limiter.check_limit(
+                source=envelope.source,
+                target=envelope.target,
+                eu_budget=envelope.eu_budget,
             )
-            return None
+            if not allowed:
+                _log.info(
+                    "🚫 [Rate Limit] Source '%s' rate limited. "
+                    "Reason: %s. Retry after: %ss",
+                    envelope.source,
+                    info["reason"],
+                    info.get("retry_after", 60),
+                )
+                return None
 
-    except ImportError:
-        # 限流器不可用，继续发送
-        pass
-    except Exception:
+    except Exception as exc:
         # 限流器故障时记录警告但允许发送（fail-open）
-        _log.info("⚠️ [Rate Limiter] Error: {e}. Allowing message.")
+        _log.debug("⚠️ [Rate Limiter] Error (fail-open): %s", exc)
 
     try:
         with _connect() as conn:

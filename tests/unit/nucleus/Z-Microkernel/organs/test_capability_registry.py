@@ -35,9 +35,13 @@ import json
 import sqlite3
 import threading
 import time
+from contextlib import closing
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import pytest
+
+PROJECT_ROOT = Path(__file__).resolve().parents[5]
 
 # ── 简化版数据类 ─────────────────────────────────────────────────
 
@@ -85,7 +89,7 @@ class CapabilityRegistry:
     def _get_connection(self):
         conn = sqlite3.connect(self.db_path, timeout=10)
         conn.row_factory = sqlite3.Row
-        return conn
+        return closing(conn)
 
     def initialize(self):
         with self._get_connection() as conn:
@@ -240,6 +244,17 @@ class CapabilityRegistry:
             ]
             pending = conn.execute("SELECT COUNT(*) FROM pending_tasks").fetchone()[0]
             return {"total_agents": total, "online_agents": online, "pending_tasks": pending}
+
+
+def test_capability_registry_source_uses_canonical_base_membrane_import() -> None:
+    """CapabilityRegistry should not rely on sys.path hacks for BaseMembrane."""
+    source = (
+        PROJECT_ROOT / "nucleus/Z-Microkernel/organs/capability_registry.py"
+    ).read_text(encoding="utf-8")
+
+    assert "sys.path.append" not in source
+    assert "from base_membrane import BaseMembrane" not in source
+    assert "from nucleus.Z_Spore.init.base_membrane import BaseMembrane" in source
 
 
 # ── Fixtures ─────────────────────────────────────────────────

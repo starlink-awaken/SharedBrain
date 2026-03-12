@@ -36,3 +36,23 @@ class IRateLimiter(Protocol):
             ``reason`` and ``retry_after`` when ``allowed`` is False.
         """
         ...
+
+
+# ---------------------------------------------------------------------------
+# Module-level DI registry — organs wire the concrete implementation here
+# at startup so nucleus-layer bridges never need to cross the layer boundary.
+# TD-023 / Wave 22.
+# ---------------------------------------------------------------------------
+
+_registry: IRateLimiter | None = None
+
+
+def register_rate_limiter(impl: IRateLimiter) -> None:
+    """Called by D-Immunity organ at startup to wire the concrete implementation."""
+    global _registry
+    _registry = impl
+
+
+def get_registered_rate_limiter() -> IRateLimiter | None:
+    """Returns the registered rate limiter, or None if not yet wired."""
+    return _registry

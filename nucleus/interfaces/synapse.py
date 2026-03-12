@@ -160,6 +160,8 @@ class MessageEnvelope:
         """Return ``True`` if this envelope's TTL has elapsed since creation.
 
         - ``ttl <= 0`` means no expiry; always returns ``False``.
+          **Intentional**: ``ttl=0`` is the default and signals "never expires".
+          A caller must set a positive TTL to enable expiry enforcement.
         - If the creation timestamp is unavailable for any reason, conservatively
           returns ``False`` (never wrongly discard a message).
 
