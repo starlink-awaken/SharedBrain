@@ -385,6 +385,52 @@ def write_bos_memory(uri: str, content: str) -> str:
         return f"Error writing BOS memory: {e}"
 
 
+@mcp.tool()
+def governance_submit(
+    workflow_type: str,
+    domain: str,
+    action: str,
+    payload: dict,
+    requester: str = "mcp_client",
+) -> dict:
+    """Submit a governance approval request via ApprovalRouter.
+
+    Args:
+        workflow_type: Type of governance workflow (e.g., 'high_risk_action', 'data_access')
+        domain: Domain requesting approval (e.g., 'D-Memory', 'D-Execution')
+        action: Action requiring approval
+        payload: Action payload/context
+        requester: Identifier of the requesting agent
+
+    Returns:
+        dict with 'request_id', 'status', and 'message'
+    """
+    try:
+        import sys
+
+        _project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+        if _project_root not in sys.path:
+            sys.path.insert(0, _project_root)
+
+        from organs.D_Governance.organs.approval_router import ApprovalRouter  # noqa: PLC0415
+
+        router = ApprovalRouter()
+        enriched_payload = {
+            "workflow_type": workflow_type,
+            "domain": domain,
+            "action": action,
+            **payload,
+        }
+        result = router.submit_request(
+            request_type=workflow_type,
+            payload=enriched_payload,
+            requester=requester,
+        )
+        return {"request_id": result.id, "status": result.status, "message": "submitted"}
+    except Exception as e:
+        return {"error": str(e), "status": "failed"}
+
+
 def run(transport: str = "stdio"):
     if transport == "stdio":
         mcp.run()

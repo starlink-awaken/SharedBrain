@@ -29,6 +29,30 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
+
+# ---------------------------------------------------------------------------
+# Best-effort telemetry helper — never raises into caller
+# ---------------------------------------------------------------------------
+
+
+def _emit(event_type: str, payload: dict) -> None:
+    """Emit an event on the EventBus for observability.
+
+    Failures are intentionally swallowed so telemetry never disrupts
+    the core consensus logic.
+    """
+    try:
+        from organs.D_Execution.organs.engine.event_bus import (  # noqa: PLC0415
+            EventBus,
+            make_event,
+        )
+
+        bus = EventBus.get_instance()
+        bus.publish(make_event(event_type, "consensus_monitor", payload))
+    except Exception:  # noqa: BLE001
+        pass  # telemetry is best-effort
+
+
 # Lazy imports — avoid circular dependency at module load time
 try:
     from nucleus.interfaces.swarm import TaskResult  # noqa: F401
@@ -231,6 +255,46 @@ class ConsensusMonitor(BaseMembrane):
                 len(group.worker_ids),
             )
 
+            # Telemetry: worker completed or failed
+            _success = getattr(result, "success", None)
+            if _success:
+                _emit(
+                    "consensus.worker_complete",
+                    {
+                        "group_id": group_id,
+                        "worker_id": worker_id,
+                        "result_summary": str(getattr(result, "output", ""))[:256],
+                    },
+                )
+            else:
+                _emit(
+                    "consensus.worker_failed",
+                    {
+                        "group_id": group_id,
+                        "worker_id": worker_id,
+                        "error": str(
+                            getattr(result, "error", getattr(result, "output", ""))
+                        )[:256],
+                    },
+                )
+
+            # Telemetry: all workers have reported
+            if len(group.results) == len(group.worker_ids):
+                _success_total = sum(
+                    1 for r in group.results.values() if getattr(r, "success", False) is True
+                )
+                _emit(
+                    "consensus.group_complete",
+                    {
+                        "group_id": group_id,
+                        "total_workers": len(group.worker_ids),
+                        "success_count": _success_total,
+                        "failure_count": len(group.results) - _success_total,
+                        "consensus_reached": group.consensus_reached,
+                        "threshold": group.threshold,
+                    },
+                )
+
             if group.consensus_reached:
                 # Consensus already acted on — nothing more to do
                 return False
@@ -249,6 +313,24 @@ class ConsensusMonitor(BaseMembrane):
             group_id,
             cancelled,
         )
+
+        # Telemetry: early-stopping fired
+        with self._lock:
+            _es_success = sum(
+                1
+                for r in self._groups.get(group_id, ConsensusGroup(group_id, [])).results.values()
+                if getattr(r, "success", False) is True
+            )
+        _emit(
+            "consensus.early_stop",
+            {
+                "group_id": group_id,
+                "threshold": group.threshold,
+                "winner_count": _es_success,
+                "cancelled_workers": cancelled,
+            },
+        )
+
         return True
 
     def get_group_status(self, group_id: str) -> dict:
