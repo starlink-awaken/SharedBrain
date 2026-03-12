@@ -533,7 +533,7 @@ class HarvestScheduler:
                         name,
                     )
                     entries = []
-            except (OSError, ValueError, AttributeError) as exc:
+            except (OSError, ValueError, AttributeError, RuntimeError, Exception) as exc:  # noqa: BLE001
                 _log.warning("[HarvestScheduler] run_due_tasks: task '%s' raised %s", name, exc)
                 entries = []
 

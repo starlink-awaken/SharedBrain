@@ -15,7 +15,6 @@ from typing import Any
 
 import yaml
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from organs.D_Execution.organs.agent_orchestrator import AgentOrchestratorInterface
 from organs.D_Execution.organs.engine.capability_registry import CapabilityRegistry, TaskRequest
 
@@ -77,7 +76,7 @@ def _load_archetypes() -> dict:
     return archetypes
 
 
-class AgentOrchestrator(BaseMembrane, AgentOrchestratorInterface):
+class AgentOrchestrator(AgentOrchestratorInterface):
     def __init__(self):
         super().__init__(metadata_path="organs/D-Execution/organs/agent_orchestrator_impl.py")
         self.registry = CapabilityRegistry()

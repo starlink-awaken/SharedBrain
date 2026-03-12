@@ -63,7 +63,7 @@ _BASE_DIR = Path(os.environ.get("BOS_MEMORY_DIR", "/tmp/sharedbrain/memory"))
 _MAX_POOL_SIZE = 10
 
 
-class _ConnectionPool(BaseMembrane):
+class _ConnectionPool(_BaseMembrane):
     """
     轻量级 SQLite 连接池。
     使用上下文管理器获取连接，自动提交/回滚，用完归还池中。

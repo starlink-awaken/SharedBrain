@@ -41,8 +41,10 @@ _PROJECT_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
 
 
 def _load_hub_class():
-    module = importlib.import_module("organs.D_Execution.organs.engine.synapse_hub")
-    return module.Hub
+    global Hub
+    _mod = importlib.import_module("organs.D_Execution.organs.engine.synapse_hub")
+    Hub = _mod.Hub
+    return _mod.Hub
 
 
 class _HubProxy(BaseMembrane):

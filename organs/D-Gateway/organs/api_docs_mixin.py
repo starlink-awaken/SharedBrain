@@ -48,7 +48,7 @@ class _APIDocsMixin:
         try:
             _ = self._oauth2_server.list_clients()
             components["oauth2_server"] = "ok"
-        except (KeyError, AttributeError) as exc:
+        except (KeyError, AttributeError, RuntimeError, Exception) as exc:  # noqa: BLE001
             _log.warning("health_check: oauth2_server error: %s", exc)
             components["oauth2_server"] = f"error: {exc}"
 

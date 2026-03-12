@@ -268,7 +268,9 @@ class MembraneValidator:
         except Exception as e:  # noqa: BLE001 — calls user-registered trigger handler; handler implementations may raise any exception
             _log.error(f"Trigger {trigger_id} failed: {e}")
             return None
-        """获取已加载的规范名称列表"""
+
+    def get_loaded_specs(self) -> list[str]:
+        """返回已加载的规范名称列表"""
         with self._lock:
             return list(self._specs.keys())
 
@@ -342,6 +344,25 @@ class MembraneValidator:
                 severity=constraint.severity,
             )
         return ValidationResult(success=True)
+
+    def _extract_layer(self, component: str) -> str:
+        """Extract architectural layer from a component identifier.
+
+        D_* / D-* components are L4 (organ layer).
+        Z_Microkernel / Z-Microkernel components are L3.
+        Z_Core / Z-Core components are L2.
+        Z_Spore / Z-Spore components are L1.
+        """
+        part = component.split("/")[0].split(".")[0]
+        if part.startswith(("D_", "D-")):
+            return "L4"
+        if "Microkernel" in part or "microkernel" in part:
+            return "L3"
+        if "Core" in part or "core" in part:
+            return "L2"
+        if "Spore" in part or "spore" in part:
+            return "L1"
+        return "unknown"
 
     def _check_dependency(self, constraint: Constraint, op: Operation) -> ValidationResult:
         """

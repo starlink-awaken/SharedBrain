@@ -467,8 +467,9 @@ class BaseMembrane(IOrgan):
             self._security_gateway = self._discover_security_gateway()
         except Exception as exc:  # noqa: BLE001 — dynamic security gateway discovery (3-phase); discovery chain may raise unpredictably
             _log.info("⚠️ [BaseMembrane] Failed to connect security gateway: %s", exc)
-        """
-        三阶段安全网关发现:
+
+    def _discover_security_gateway(self):
+        """三阶段安全网关发现:
         1. 环境变量 BOS_SECURITY_GATEWAY (覆盖所有自动发现)
         2. SynapseRegistry.discover(capabilities=["security.gateway"])
         3. None (降级运行，跳过网关校验)
@@ -494,7 +495,7 @@ class BaseMembrane(IOrgan):
                     gw = records[0].synapse_id
                     _log.debug("[BaseMembrane] Security gateway discovered via registry: %s", gw)
                     return gw
-        except ImportError as exc:
+        except Exception as exc:  # noqa: BLE001 — registry discovery is non-fatal
             _log.debug("[BaseMembrane] Registry discovery failed (non-fatal): %s", exc)
 
         # 3. None — 降级运行

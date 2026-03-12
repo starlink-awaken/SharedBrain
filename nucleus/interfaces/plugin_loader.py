@@ -119,6 +119,7 @@ class PluginLoader:
                 self.load(name)
             except Exception as exc:  # noqa: BLE001 — plugin sandbox isolation; plugin code may raise any exception
                 logger.warning("Failed to load plugin %r: %s", name, exc)
+        return self._loaded
 
     def get(self, name: str) -> SynapsePlugin | None:
         """Return loaded plugin by name, or ``None`` if not loaded."""

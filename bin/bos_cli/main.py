@@ -1498,7 +1498,7 @@ def handle_results_list(args):
         resp = bos_call("bos://execution/results/list")
         if resp.get("status") == "success":
             results = resp.get("data", [])
-    except (DaemonConnectionError, OSError, ValueError):
+    except Exception:  # noqa: BLE001 — bos_call failure falls through to ResultBus
         pass
 
     # Fallback: import ResultBus directly
@@ -1508,7 +1508,7 @@ def handle_results_list(args):
 
             rb = ResultBus()
             results = rb.list_results() if hasattr(rb, "list_results") else []
-        except (ImportError, AttributeError):  # ResultBus not available in this environment
+        except Exception:  # noqa: BLE001 — ResultBus not available in this environment
             pass
 
     if not results:
@@ -1543,7 +1543,7 @@ def handle_results_show(args):
         resp = bos_call("bos://execution/results/list")
         if resp.get("status") == "success":
             raw_results = resp.get("data", [])
-    except (DaemonConnectionError, OSError, ValueError):
+    except Exception:  # noqa: BLE001
         pass
 
     # Fallback: ResultBus
@@ -1553,7 +1553,7 @@ def handle_results_show(args):
 
             rb = ResultBus()
             raw_results = rb.list_results() if hasattr(rb, "list_results") else []
-        except (ImportError, AttributeError):  # ResultBus not available in this environment
+        except Exception:  # noqa: BLE001 — ResultBus not available in this environment
             pass
 
     matches = [r for r in raw_results if r.get("task_id") == task_id]

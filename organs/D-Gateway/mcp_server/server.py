@@ -441,7 +441,7 @@ def governance_submit(
             requester=requester,
         )
         return {"request_id": result.id, "status": result.status, "message": "submitted"}
-    except (OSError, ImportError, KeyError, AttributeError) as e:
+    except Exception as e:  # noqa: BLE001 — governance_submit must never propagate
         return {"error": str(e), "status": "failed"}
 
 

@@ -49,8 +49,8 @@ def _emit(event_type: str, payload: dict) -> None:
 
         bus = EventBus.get_instance()
         bus.publish(make_event(event_type, "consensus_monitor", payload))
-    except ImportError:
-        pass  # telemetry is best-effort
+    except Exception:  # noqa: BLE001 — telemetry is best-effort; never disrupts core logic
+        pass
 
 
 # Lazy imports — avoid circular dependency at module load time

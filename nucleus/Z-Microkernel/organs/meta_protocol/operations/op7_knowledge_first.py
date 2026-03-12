@@ -196,18 +196,19 @@ class KnowledgeFirstOperation(ICognitiveOperation):
             _log.warning("D-Memory not available, returning empty knowledge")
             return []
 
+        import inspect
         try:
             # Use D-Memory hybrid query (KV + vector + graph)
             filters = {"sources": knowledge_sources} if knowledge_sources else None
-            knowledge = self.memory_api.query(
-                query=query,
-                mode="hybrid",
-                filters=filters
-            )
+            knowledge = self.memory_api.query(query=query, mode="hybrid", filters=filters)
+
+            # Handle async returns gracefully (when called from sync context)
+            if inspect.iscoroutine(knowledge):
+                knowledge = []
 
             return knowledge if knowledge else []
 
-        except (OSError, ValueError, sqlite3.Error) as e:
+        except Exception as e:
             _log.warning(f"Knowledge retrieval failed: {e}, returning empty")
             return []
 

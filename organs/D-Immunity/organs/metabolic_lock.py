@@ -192,7 +192,17 @@ class MetabolicLock(_BaseMembrane):
                 "exceeded_mem": exceeded_mem,
                 "status": status,
             }
-        except (ImportError, OSError, ValueError):
+        except (ImportError, OSError, ValueError, AttributeError) as exc:
+            return {
+                "agent_id": agent_id,
+                "pid": pid,
+                "cpu_pct": 0.0,
+                "mem_mb": 0.0,
+                "exceeded_cpu": False,
+                "exceeded_mem": False,
+                "status": "UNAVAILABLE",
+            }
+        except Exception:  # noqa: BLE001 — psutil.NoSuchProcess and similar
             return {
                 "agent_id": agent_id,
                 "pid": pid,

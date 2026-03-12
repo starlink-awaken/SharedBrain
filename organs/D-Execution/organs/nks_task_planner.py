@@ -465,13 +465,13 @@ class NKSTaskPlanner(BaseMembrane):
                 try:
                     component = self._extract_component(file_path)
                     neighbors = self.query_engine.get_neighbors(
-                        entity_id=component, max_depth=1
+                        entity_id=component
                     )
                     if neighbors:
                         call_graphs[file_path] = [
-                            getattr(n, "entity_id", str(n)) for n in neighbors
+                            getattr(n[0], "entity_id", str(n[0])) if isinstance(n, tuple) else getattr(n, "entity_id", str(n)) for n in neighbors
                         ]
-                except (KeyError, AttributeError) as e:
+                except (KeyError, AttributeError, TypeError) as e:
                     _log.warning("call graph neighbor lookup failed: %s", e)
 
         # Aggregate risk for the files

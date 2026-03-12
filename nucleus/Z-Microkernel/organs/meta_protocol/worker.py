@@ -155,13 +155,15 @@ class MetaProtocolWorker(ISynapseWorker):
 
         except Exception as e:  # noqa: BLE001
             _log.error(f"MetaProtocolWorker failed: {e}")
+            execution_time = (time.time() - start_time) * 1000
             return Receipt(
                 receipt_id=receipt_id,
                 envelope_id=envelope.id if hasattr(envelope, 'id') else receipt_id,
                 status="REJECTED",
                 error=str(e),
                 timestamp=time.time(),
-                metadata={"operation": envelope.payload.get("capability", "unknown")}
+                metadata={"operation": envelope.payload.get("capability", "unknown"),
+                          "execution_time_ms": execution_time}
             )
 
     def heartbeat(self) -> dict[str, Any]:
