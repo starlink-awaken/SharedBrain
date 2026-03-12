@@ -162,7 +162,7 @@ def estimate_tokens(text: str, method: str = "approximation") -> int:
 # =============================================================================
 
 
-class OutputReshaper(IOrgan, BaseMembrane):
+class OutputReshaper(BaseMembrane):
     """
     输出重塑器 - 智能压缩和截断长输出
 

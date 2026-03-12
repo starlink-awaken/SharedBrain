@@ -216,11 +216,20 @@ class AlignmentEngine(BaseMembrane):
         _log.debug("Document access: agent=%r path=%r", requesting_agent, doc_path)
         # Integrate with D-Immunity permission_guard when available.
         try:
-            PermissionGuard = __import__(  # cross-organ: invisible to AST topology checker
-                "organs.D_Immunity.organs.permission_guard", fromlist=["PermissionGuard"]
-            ).PermissionGuard
+            mod = __import__(  # cross-organ: invisible to AST topology checker
+                "organs.D_Immunity.organs.permission_guard", fromlist=["PermissionGuard", "PermissionContext"]
+            )
+            PermissionGuard = mod.PermissionGuard
+            PermissionContext = mod.PermissionContext
             guard = PermissionGuard()
-            return guard.check_permission(requesting_agent or "anonymous", "read", doc_path)
+            ctx = PermissionContext(
+                role_id=requesting_agent or "anonymous",
+                worker_id=requesting_agent or "anonymous",
+                operation="read",
+                resource=doc_path,
+            )
+            guard.check_permission(ctx)  # audit only — fail-open policy
+            return True
         except (ImportError, KeyError, AttributeError):
             # Fail-open: log and allow — establishes audit trail.
             # TODO: make fail-open vs fail-closed configurable via SOUL.

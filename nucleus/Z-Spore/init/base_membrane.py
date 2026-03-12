@@ -486,11 +486,14 @@ class BaseMembrane(IOrgan):
             from nucleus.Z_Microkernel.organs.synapse_registry import get_synapse_registry
 
             registry = get_synapse_registry()
-            records = registry.discover(required_capabilities=["security.gateway"])
-            if records:
-                gw = records[0].synapse_id
-                _log.debug("[BaseMembrane] Security gateway discovered via registry: %s", gw)
-                return gw
+            if registry is None:
+                _log.debug("[BaseMembrane] Registry not available (stub/None)")
+            else:
+                records = registry.discover(required_capabilities=["security.gateway"])
+                if records:
+                    gw = records[0].synapse_id
+                    _log.debug("[BaseMembrane] Security gateway discovered via registry: %s", gw)
+                    return gw
         except ImportError as exc:
             _log.debug("[BaseMembrane] Registry discovery failed (non-fatal): %s", exc)
 
