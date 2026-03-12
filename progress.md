@@ -568,3 +568,12 @@
   - `tests/unit/nucleus/Z-Spore/test_bootstrap.py`
   - 共 `51 passed in 0.38s`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `tests/unit/nucleus/Z-Spore/test_base_membrane_core.py`、`tests/unit/nucleus/Z-Spore/test_bootstrap_core.py`、`tests/unit/nucleus/Z-Spore/engine/test_agent_daemon_core.py` 从 root/init/bootstrap 路径注入收敛到 canonical package import
+- 已新增 `tests/unit/nucleus/test_bootstrap_core_import_hygiene.py`，锁定这组三份 core bootstrap/daemon 测试壳不再回退到路径注入
+- 已验证：
+  - `tests/unit/nucleus/test_bootstrap_core_import_hygiene.py`
+  - `tests/unit/nucleus/Z-Spore/test_base_membrane_core.py`
+  - `tests/unit/nucleus/Z-Spore/test_bootstrap_core.py`
+  - `tests/unit/nucleus/Z-Spore/engine/test_agent_daemon_core.py`
+  - 共 `57 passed in 0.30s`
+  - 上述目标文件 `ruff check` 全绿

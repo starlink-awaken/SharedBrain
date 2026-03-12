@@ -23,18 +23,11 @@ metabolic tax deduction, and URI routing foundations (M1-T3).
 """
 # ruff: noqa: SLF001
 
-import os
-import sys
 import threading
 import uuid
 from unittest.mock import MagicMock, patch
 
-# ── path bootstrap ────────────────────────────────────────────────────────────
-_BOS_ROOT = os.path.join(os.path.dirname(__file__), "../../../../..")
-sys.path.insert(0, _BOS_ROOT)
-sys.path.insert(0, os.path.join(_BOS_ROOT, "nucleus/Z-Spore/init"))
-
-from base_membrane import BaseMembrane, _SandboxManager  # noqa: E402
+from nucleus.Z_Spore.init.base_membrane import BaseMembrane, _SandboxManager  # noqa: E402
 
 # ── helpers ───────────────────────────────────────────────────────────────────
 

@@ -22,19 +22,12 @@ from __future__ import annotations
 symlink creation/update, batch operations, and genesis_reboot (M1-T3).
 """
 import os
-import sys
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
-# ── path bootstrap ────────────────────────────────────────────────────────────
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_BOS_ROOT = os.path.normpath(os.path.join(_HERE, "../../../.."))
-sys.path.insert(0, _BOS_ROOT)
-sys.path.insert(0, os.path.join(_BOS_ROOT, "nucleus", "Z-Spore"))
-
-from bootstrap import LinkManager, genesis_reboot  # noqa: E402
+from nucleus.Z_Spore.bootstrap import LinkManager, genesis_reboot  # noqa: E402
 
 # ── helpers ───────────────────────────────────────────────────────────────────
 

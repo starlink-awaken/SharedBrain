@@ -21,14 +21,7 @@ from __future__ import annotations
 """Tests for AgentDaemonBase — ISynapseWorker contract, describe/accept/heartbeat,
 registration, task dispatch, and EU-budget enforcement (M1-T3).
 """
-import os
-import sys
-
 import pytest
-
-# ── path bootstrap ────────────────────────────────────────────────────────────
-_BOS_ROOT = os.path.join(os.path.dirname(__file__), "../../../../../..")
-sys.path.insert(0, _BOS_ROOT)
 
 from nucleus.interfaces.synapse import (  # noqa: E402
     AgentCard,
