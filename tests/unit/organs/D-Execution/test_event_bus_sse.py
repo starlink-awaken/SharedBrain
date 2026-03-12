@@ -21,7 +21,6 @@ import pytest
 
 from organs.D_Execution.organs.engine.event_bus import BOSEvent, EventBus, make_event
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------

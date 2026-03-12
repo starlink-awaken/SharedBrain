@@ -31,7 +31,6 @@ import sys
 import types
 import uuid
 from typing import Any
-from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -71,10 +70,8 @@ _install_base_membrane_stub()
 from nucleus.Z_Spore.engine.a2a_protocol import (  # noqa: E402
     A2AProtocol,
     A2AProtocolError,
-    AuthError,
     RoutingError,
 )
-
 
 # ---------------------------------------------------------------------------
 # 1. Helper: AgentBroadcaster
@@ -156,7 +153,7 @@ class TestFanoutDelivery:
         frames = broadcaster.broadcast(agents, "task.execute", {"priority": 1})
 
         assert len(frames) == len(agents)
-        for agent, frame in zip(agents, frames):
+        for agent, frame in zip(agents, frames, strict=True):
             assert frame["metadata"]["receiver"] == agent
             assert frame["metadata"]["sender"] == "hub-agent"
             assert frame["method"] == "task.execute"

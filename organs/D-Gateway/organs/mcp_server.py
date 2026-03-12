@@ -937,7 +937,7 @@ class MCPClient(BaseMembrane):
 
     Usage::
 
-        client = MCPClient()   # connects to default localhost:7433
+        client = MCPClient()   # connects to default localhost:7421
         client.ping()          # -> True
         client.post_result("task-1", "worker-1", True, "done")
     """

@@ -15,7 +15,7 @@ federation:
   # peers:
   #   - node_id: "550e8400-e29b-41d4-a716-446655440000"
   #     host: "192.168.1.100"
-  #     port: 7433
+  #     port: 7421
   #     public_key: "base64encodedpublickey=="
   #     display_name: "secondary-node"
 
