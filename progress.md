@@ -340,3 +340,24 @@
   - 上述目标文件 `ruff check` 全绿
 - 已重新盘点 D-Execution 存量：
   - `organs/D-Execution/organs/` 相关导入债命中进一步下降到 `20`
+- 已将 `nucleus/Z-Microkernel/mesh/synapse/adapters/llm_adapter.py` 从架构 symlink 指向的重复实现收敛为 canonical thin shim，统一 re-export `nucleus.Z_Spore.engine.llm_adapter` 的 `LLMAdapter / StandardAdapter / get_default_adapter`
+- 已新增 `tests/unit/nucleus/Z-Microkernel/mesh/synapse/adapters/test_adapters_package.py`，先红后绿锁定：
+  - `mesh.synapse.adapters.__init__` 不再回退到死链 `mesh.synapse.adapters.llm_adapter`
+  - 本地 `llm_adapter.py` 只能作为 canonical shim，不能继续保留第二份 `StandardAdapter` 实现
+- 已验证：
+  - `tests/unit/nucleus/Z-Microkernel/mesh/synapse/adapters/test_adapters_package.py`
+  - `tests/unit/nucleus/Z-Microkernel/mesh/synapse/adapters/test_llm_synapse_adapter.py`
+  - 共 `5 passed in 0.29s`
+  - 上述目标文件 `ruff check` 全绿
+- 已修复 `SynapseHub` 运行时两处真实问题（变更落在 `organs/D-Execution/organs/engine/synapse_hub.py`，由 `nucleus/Z-Microkernel/mesh/synapse/hub.py` symlink 复用）：
+  - 显式传入的 `archetype_dir` 之前被无视，当前改为优先使用调用方提供路径
+  - 坏 YAML 之前会在异常日志里引用未绑定变量 `e`，当前改为真实记录文件名和异常
+  - 同时修正 `metadata_path` 与多处未格式化日志
+- 已新增 `tests/unit/nucleus/Z-Microkernel/mesh/synapse/test_hub.py`，先红后绿覆盖：
+  - `SynapseHub` 尊重显式 `archetype_dir`
+  - 坏 YAML 仅记录错误，不再触发二次 `NameError`
+- 已验证：
+  - `tests/unit/nucleus/Z-Microkernel/mesh/synapse/test_hub.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_usage.py`
+  - 共 `3 passed in 0.17s`
+  - 上述目标文件 `ruff check` 全绿

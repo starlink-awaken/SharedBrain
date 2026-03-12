@@ -45,11 +45,12 @@ _log = logging.getLogger(__name__)
 
 class SynapseHub(BaseMembrane):
     def __init__(self, archetype_dir: str = None):
-        super().__init__(metadata_path="nucleus/Z-Microkernel/organs/synapse_hub.py")
+        super().__init__(metadata_path="nucleus/Z-Microkernel/mesh/synapse/hub.py")
 
         # [物理修复] 显式定位到 nucleus 内部的原型库
         self.root = Path(os.environ.get("BOS_ROOT", os.getcwd()))
-        self.archetype_dir = self.root / "nucleus/Z-Spore/archetypes/synapses"
+        default_archetype_dir = self.root / "nucleus/Z-Spore/archetypes/synapses"
+        self.archetype_dir = Path(archetype_dir) if archetype_dir else default_archetype_dir
 
         self.drivers: dict[str, dict] = {}
         self.load_archetypes()
@@ -57,7 +58,7 @@ class SynapseHub(BaseMembrane):
     def load_archetypes(self):
         """扫描并加载所有突触原型（支持多文档 YAML）"""
         if not self.archetype_dir.exists():
-            _log.info("⚠️ [SynapseHub] 路径不存在: {self.archetype_dir}")
+            _log.info("⚠️ [SynapseHub] 路径不存在: %s", self.archetype_dir)
             return
 
         for f in self.archetype_dir.glob("*.yaml"):
@@ -70,9 +71,9 @@ class SynapseHub(BaseMembrane):
                         tool_id = spec.get("tool_id")
                         if tool_id:
                             self.drivers[tool_id] = spec
-                            _log.info("✅ [SynapseHub] 已挂载突触驱动: {tool_id}")
-            except (yaml.YAMLError, OSError):
-                _log.info("❌ [SynapseHub] 加载原型失败 {f.name}: {e}")
+                            _log.info("✅ [SynapseHub] 已挂载突触驱动: %s", tool_id)
+            except (yaml.YAMLError, OSError) as e:
+                _log.info("❌ [SynapseHub] 加载原型失败 %s: %s", f.name, e)
 
     def call(self, tool_id: str, action: str, params: dict[str, Any] = None) -> dict[str, Any]:
         if tool_id not in self.drivers:
@@ -90,7 +91,7 @@ class SynapseHub(BaseMembrane):
         for k, v in (params or {}).items():
             final_cmd = final_cmd.replace(f"{{{{{k}}}}}", str(v))
 
-        _log.info("⚙️ [SynapseHub] 执行指令: {final_cmd}")
+        _log.info("⚙️ [SynapseHub] 执行指令: %s", final_cmd)
 
         try:
             result = subprocess.run(

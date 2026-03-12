@@ -36,16 +36,8 @@ Synapse Adapters Module
 # LLMSynapseAdapter is in this directory
 from nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter import LLMSynapseAdapter
 
-# LLMAdapter is in D-Execution organ (symlink is broken)
-try:
-    # Try symlink first (if it works)
-    from nucleus.Z_Microkernel.mesh.synapse.adapters.llm_adapter import LLMAdapter
-except ImportError:
-    # Fallback to Z-Spore (intra-nucleus, no layer violation)
-    try:
-        from nucleus.Z_Spore.engine.llm_adapter import LLMAdapter
-    except ImportError:
-        LLMAdapter = None  # type: ignore
+# Canonical LLMAdapter lives in Z-Spore engine.
+from nucleus.Z_Spore.engine.llm_adapter import LLMAdapter
 
 __all__ = [
     "LLMAdapter",
