@@ -7,6 +7,7 @@ Layer: L3
 """
 from __future__ import annotations
 
+import importlib
 import json
 import logging
 import os
@@ -46,8 +47,8 @@ class TaskManager(BaseMembrane):
 
     def __init__(self, root="{{BOS_ROOT}}/"):
         super().__init__(metadata_path="organs/D-Execution/organs/task_manager.py")
-        from organs.D_Execution.organs.engine.env_resolver import Config  # noqa: PLC0415
-        self.registry_path = os.path.join(root, str(Config.resolve("TASK_REGISTRY")))
+        config = importlib.import_module("nucleus.Z_Spore.engine.env_resolver").Config
+        self.registry_path = os.path.join(root, str(config.resolve("TASK_REGISTRY")))
         self._init_registry()
 
     def _init_registry(self):
@@ -118,9 +119,7 @@ class TaskManager(BaseMembrane):
             _log.info("   迭代建议: {next_iteration_proposal}")
 
             # [!!] 触发复盘引擎
-            from organs.D_Immunity.organs.reflection_engine import (
-                RE,  # noqa: PLC0415 – lazy cross-domain
-            )
+            RE = importlib.import_module("organs.D_Immunity.organs.reflection_engine").RE
             RE.process_reflection(task_id, reflection_summary, next_iteration_proposal)
 
             return True

@@ -25,6 +25,7 @@ Constraint: "[!!] DYNAMIC_CAPABILITY_MESH"
 
 import collections
 import fnmatch
+import importlib
 import json
 import logging
 import os
@@ -38,7 +39,9 @@ from typing import Any
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from nucleus.Z_Spore.init.base_membrane import BaseMembrane
 
-from organs.D_Execution.organs.engine._capability_models import AgentCard, TaskRequest
+_capability_models = importlib.import_module("organs.D_Execution.organs.engine._capability_models")
+AgentCard = _capability_models.AgentCard
+TaskRequest = _capability_models.TaskRequest
 
 _log = logging.getLogger(__name__)
 

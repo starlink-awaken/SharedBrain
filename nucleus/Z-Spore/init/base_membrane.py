@@ -23,6 +23,7 @@ Constraint: "[!!] SYSTEM_BASE_SANDBOXED_WITH_METABOLIC_TAX"
 
 from __future__ import annotations
 
+import importlib
 import logging
 import os
 import sqlite3
@@ -44,8 +45,8 @@ def _load_coordinator_class():
     Returns None when D-Execution is unavailable.
     """
     try:
-        from organs.D_Execution.organs.execution_coordinator import Coordinator  # noqa: PLC0415
-        return Coordinator
+        module = importlib.import_module("organs.D_Execution.organs.execution_coordinator")
+        return module.Coordinator
     except ImportError:
         return None
 # ──────────────────────────────────────────────────────────────────────────────────

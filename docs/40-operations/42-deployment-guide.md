@@ -265,7 +265,7 @@ uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
 lsof -i :7420
 
 # Or set a custom daemon URL
-export BOS_DAEMON_URL=http://127.0.0.1:7421
+export BOS_DAEMON_URL=http://127.0.0.1:7420
 ```
 
 ---

@@ -16,11 +16,13 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
 
+import importlib
+
 
 def __getattr__(name: str) -> object:
     if name == "ConflictArbitrator":
-        from organs.D_Execution.organs.arbitrator import ConflictArbitrator  # noqa: PLC0415
-        return ConflictArbitrator
+        module = importlib.import_module("organs.D_Execution.organs.arbitrator")
+        return module.ConflictArbitrator
     raise AttributeError(name)
 
 

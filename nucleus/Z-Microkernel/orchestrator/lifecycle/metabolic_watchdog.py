@@ -1,14 +1,3 @@
-from __future__ import annotations
-
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Microkernel_Component ≡ Metabolic_Watchdog
-# 内涵 ≝ {Monitor, Threshold, Enforce, Terminate}
-# 外延 ≝ {w | w ∈ Z-Microkernel ∧ monitors(w, WorkerEU)}
-# 功能 ⊢ {PollEU, EnforceThresholds, SIGTERMSequence, PostMortem}
-# =============================================================================
-
 """
 ---
 Type: Infrastructure
@@ -28,6 +17,18 @@ Tags:
 - monitor
 ---
 """
+
+from __future__ import annotations
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Microkernel_Component ≡ Metabolic_Watchdog
+# 内涵 ≝ {Monitor, Threshold, Enforce, Terminate}
+# 外延 ≝ {w | w ∈ Z-Microkernel ∧ monitors(w, WorkerEU)}
+# 功能 ⊢ {PollEU, EnforceThresholds, SIGTERMSequence, PostMortem}
+# =============================================================================
+
 
 import logging
 import os

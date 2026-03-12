@@ -1,14 +1,3 @@
-from __future__ import annotations
-
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# HarnessLogger ≡ Observable_Component
-# 内涵 ≝ {Structured_Logging, JSON_Output, Event_Tracking}
-# 外延 ≝ {l | l ∈ Z-Microkernel ∧ logs(l, SystemEvents)}
-# 功能 ⊢ {LogEvents, TrackOperations, StructuredOutput, ExtraFields}
-# =============================================================================
-
 """
 ---
 Type: Infrastructure
@@ -27,6 +16,18 @@ Tags:
 - harness
 ---
 """
+
+from __future__ import annotations
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# HarnessLogger ≡ Observable_Component
+# 内涵 ≝ {Structured_Logging, JSON_Output, Event_Tracking}
+# 外延 ≝ {l | l ∈ Z-Microkernel ∧ logs(l, SystemEvents)}
+# 功能 ⊢ {LogEvents, TrackOperations, StructuredOutput, ExtraFields}
+# =============================================================================
+
 # 📝 B-OS Harness 结构化日志记录器 (Harness Logger v1.0.0)
 # 目的: 提供JSON格式的结构化日志输出，支持专用事件方法和扩展字段
 

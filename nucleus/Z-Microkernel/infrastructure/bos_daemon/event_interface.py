@@ -13,6 +13,7 @@ ARCH-01: Provides the abstraction layer that keeps Z-Microkernel self-contained.
 """
 from __future__ import annotations
 
+import importlib
 from typing import Any, Protocol, runtime_checkable
 
 
@@ -46,8 +47,7 @@ def _load_event_bus_class() -> type | None:  # noqa: PLC0415
     Returns ``None`` when the D-Execution organ is not installed/importable.
     """
     try:
-        from organs.D_Execution.organs.engine.event_bus import EventBus  # noqa: PLC0415
-
-        return EventBus
+        module = importlib.import_module("organs.D_Execution.organs.engine.event_bus")
+        return module.EventBus
     except ImportError:
         return None

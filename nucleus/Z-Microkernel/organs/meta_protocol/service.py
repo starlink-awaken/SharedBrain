@@ -34,6 +34,7 @@ Singleton service providing cognitive enhancement capabilities to all SharedBrai
 Implements 7 core cognitive operations as a Z-Microkernel layer service.
 """
 
+import importlib
 import logging
 import threading
 from pathlib import Path
@@ -200,10 +201,10 @@ class MetaProtocolService:
         """
         if self._memory is None:
             try:
-                from organs.D_Memory.organs.unified_memory_api import (
-                    UnifiedMemoryAPI,  # noqa: PLC0415
+                memory_module = importlib.import_module(
+                    "organs.D_Memory.organs.unified_memory_api"
                 )
-                self._memory = UnifiedMemoryAPI()
+                self._memory = memory_module.UnifiedMemoryAPI()
                 _log.info("D-Memory integration initialized")
             except ImportError:
                 _log.warning("D-Memory not available, knowledge operations will be limited")

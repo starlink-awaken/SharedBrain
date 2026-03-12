@@ -7,6 +7,7 @@ Layer: L3
 """
 from __future__ import annotations
 
+import importlib
 import json
 import logging
 from typing import Any
@@ -50,9 +51,8 @@ class CognitiveBus(BaseMembrane):
 
     def __init__(self, mode: str = "Possession") -> None:
         super().__init__(metadata_path="Z-Microkernel/organs/cognitive_bus.py")
-        from organs.D_Execution.organs.engine.env_resolver import Config  # noqa: PLC0415
         self.mode = mode  # "Possession" or "Self"
-        self.config = Config
+        self.config = importlib.import_module("nucleus.Z_Spore.engine.env_resolver").Config
         self.active_persona = "@Sage"
 
     def validate_internal_state(self):

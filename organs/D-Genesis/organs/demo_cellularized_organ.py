@@ -1,3 +1,14 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sage'
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-08_membrane_protocol.md
+Layer: L4
+---
+"""
+
 from __future__ import annotations
 
 import logging
@@ -13,16 +24,6 @@ import sys
 # 功能 ⊢ {EvolveSystem, CreateComponents, TransformStructure}
 # =============================================================================
 
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Sage'
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-08_membrane_protocol.md
-Layer: L4
----
-"""
 # 🧪 测试细胞：细胞膜物理化演示 (Cellularized Demo Organ)
 
 # 接入微内核底座
