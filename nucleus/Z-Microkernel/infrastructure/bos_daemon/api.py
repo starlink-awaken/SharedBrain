@@ -208,6 +208,26 @@ async def _lifespan(application: FastAPI):  # noqa: ARG001
 app = FastAPI(title="SharedBrain B-OS Daemon", lifespan=_lifespan)
 
 # ---------------------------------------------------------------------------
+# OpenTelemetry FastAPI auto-instrumentation (OPS-02)
+# ---------------------------------------------------------------------------
+try:
+    from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+    FastAPIInstrumentor.instrument_app(app)
+    _log.info("OpenTelemetry FastAPI instrumentation enabled")
+except ImportError:
+    _log.debug("OpenTelemetry FastAPI instrumentation not available")
+
+# ---------------------------------------------------------------------------
+# OTel tracer for manual span enrichment
+# ---------------------------------------------------------------------------
+try:
+    from nucleus.Z_Microkernel.infrastructure.bos_daemon.tracing import get_tracer as _get_tracer
+    _tracer = _get_tracer()
+except Exception:  # noqa: BLE001
+    from nucleus.Z_Microkernel.infrastructure.bos_daemon.tracing import _NoOpTracer
+    _tracer = _NoOpTracer()
+
+# ---------------------------------------------------------------------------
 # Prometheus metrics middleware
 # ---------------------------------------------------------------------------
 
@@ -283,13 +303,18 @@ async def _dispatch_rpc(req: RpcRequest) -> dict[str, Any]:
 
 @app.post("/bos/rpc")
 async def rpc_endpoint(req: RpcRequest) -> dict[str, Any]:
-    return await _dispatch_rpc(req)
+    with _tracer.start_as_current_span("bos.rpc_dispatch") as span:
+        span.set_attribute("rpc.uri", req.uri)
+        return await _dispatch_rpc(req)
 
 
 @app.post("/call")
 async def rpc_endpoint_legacy(req: RpcRequest) -> dict[str, Any]:
     """Legacy RPC alias kept for CLI compatibility."""
-    return await _dispatch_rpc(req)
+    with _tracer.start_as_current_span("bos.rpc_dispatch") as span:
+        span.set_attribute("rpc.uri", req.uri)
+        span.set_attribute("rpc.legacy_alias", True)
+        return await _dispatch_rpc(req)
 
 
 @app.post("/bos/session/create")
@@ -297,21 +322,27 @@ async def create_session(req: SessionCreateRequest) -> dict[str, Any]:
     """Inject a soul and create a new agent session."""
     role_id = req.soul_data.get("identity", {}).get("role_id")
     _log.info("🎭 [Daemon] Creating session for role: %s", role_id)
-    try:
-        if _session_manager is None:
+    with _tracer.start_as_current_span("bos.session_create") as span:
+        span.set_attribute("session.role_id", str(role_id or "unknown"))
+        try:
+            if _session_manager is None:
+                span.set_attribute("session.error", "session_manager_unavailable")
+                return _error_response(
+                    "session_manager_unavailable",
+                    "SessionManager unavailable",
+                    component="bos_daemon.session",
+                )
+            session_id: str = _session_manager.create_session(req.soul_data)
+            span.set_attribute("session.id", session_id)
+            return {"status": "success", "session_id": session_id}
+        except Exception as exc:  # noqa: BLE001
+            span.set_attribute("session.error", str(exc))
+            span.record_exception(exc)
             return _error_response(
-                "session_manager_unavailable",
-                "SessionManager unavailable",
+                "session_create_error",
+                str(exc),
                 component="bos_daemon.session",
             )
-        session_id: str = _session_manager.create_session(req.soul_data)
-        return {"status": "success", "session_id": session_id}
-    except Exception as exc:  # noqa: BLE001
-        return _error_response(
-            "session_create_error",
-            str(exc),
-            component="bos_daemon.session",
-        )
 
 
 @app.get("/bos/session/{session_id}")
@@ -404,25 +435,30 @@ async def health_endpoint() -> dict[str, Any]:
     """Detailed health-check endpoint (P0)."""
     import platform
 
-    uptime = int(time.monotonic() - _STARTUP_TIME)
+    with _tracer.start_as_current_span("bos.health_check") as span:
+        uptime = int(time.monotonic() - _STARTUP_TIME)
+        span.set_attribute("service.name", "bos-daemon")
+        span.set_attribute("bos.uptime_seconds", uptime)
 
-    components: dict[str, Any] = {
-        "daemon": {"status": "healthy", "uptime_seconds": uptime},
-        "mcp_server": _check_mcp_server(),
-        "database": _check_database(),
-        "workers": _check_workers(),
-    }
+        components: dict[str, Any] = {
+            "daemon": {"status": "healthy", "uptime_seconds": uptime},
+            "mcp_server": _check_mcp_server(),
+            "database": _check_database(),
+            "workers": _check_workers(),
+        }
 
-    return {
-        "status": _overall_status(components),
-        "version": _VERSION,
-        "timestamp": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "components": components,
-        "metadata": {
-            "python_version": sys.version.split()[0],
-            "host": platform.node(),
-        },
-    }
+        overall = _overall_status(components)
+        span.set_attribute("bos.health_status", overall)
+        return {
+            "status": overall,
+            "version": _VERSION,
+            "timestamp": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "components": components,
+            "metadata": {
+                "python_version": sys.version.split()[0],
+                "host": platform.node(),
+            },
+        }
 
 
 @app.get("/health/simple")

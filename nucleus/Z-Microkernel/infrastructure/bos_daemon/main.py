@@ -53,14 +53,18 @@ except ImportError:
     )
 
 # ---------------------------------------------------------------------------
-# Logging
+# Logging — structured JSON via logging_config (OPS-03)
 # ---------------------------------------------------------------------------
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-    datefmt="%Y-%m-%dT%H:%M:%S",
-)
-_log = logging.getLogger("bos_daemon")
+try:
+    from nucleus.interfaces.logging_config import setup_logging as _setup_logging
+    _log = _setup_logging("bos_daemon", level="INFO", json_output=True)
+except ImportError:
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+        datefmt="%Y-%m-%dT%H:%M:%S",
+    )
+    _log = logging.getLogger("bos_daemon")
 
 # ---------------------------------------------------------------------------
 # Version — read from version.json at repository root

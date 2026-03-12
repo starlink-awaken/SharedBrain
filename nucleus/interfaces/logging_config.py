@@ -301,7 +301,8 @@ def setup_logging(
     logger.addHandler(stderr_handler)
 
     # --- file handler (JSON Lines) ---
-    log_dir = _PROJECT_ROOT / "logs"
+    # BOS_LOG_DIR env var allows K8s PVC mounts to override the default path (OPS-04)
+    log_dir = Path(os.environ.get("BOS_LOG_DIR", str(_PROJECT_ROOT / "logs")))
     try:
         log_dir.mkdir(parents=True, exist_ok=True)
         safe_component = component.replace("/", "_").replace(" ", "_")

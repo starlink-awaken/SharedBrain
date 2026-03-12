@@ -1,0 +1,52 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: bos-daemon-alerts
+  namespace: bos-system
+  labels:
+    app: sharedbrain-bos
+    prometheus: kube-prometheus
+    role: alert-rules
+spec:
+  groups:
+  - name: bos.rules
+    rules:
+    - alert: BOSBackupFailed
+      expr: kube_cronjob_status_last_schedule_time{cronjob="bos-backup"} < time() - 90000
+      for: 5m
+      labels:
+        severity: critical
+      annotations:
+        summary: "BOS backup CronJob has not run in 25 hours"
+        description: "The bos-backup CronJob last ran more than 25 hours ago. Check CronJob status and pod logs."
+        runbook_url: "https://github.com/org/SharedBrain/blob/main/docs/40-operations/46-runbook.md#backup-failure-response"
+
+    - alert: BOSDaemonDown
+      expr: up{job="bos-daemon"} == 0
+      for: 2m
+      labels:
+        severity: critical
+      annotations:
+        summary: "B-OS Daemon is unreachable"
+        description: "The bos-daemon Prometheus target has been down for more than 2 minutes."
+        runbook_url: "https://github.com/org/SharedBrain/blob/main/docs/40-operations/46-runbook.md#sigterm--pod-killed"
+
+    - alert: BOSHighLatency
+      expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job="bos-daemon"}[5m])) > 2
+      for: 10m
+      labels:
+        severity: warning
+      annotations:
+        summary: "BOS p95 latency > 2s"
+        description: "The 95th percentile request latency for bos-daemon has exceeded 2 seconds for 10 minutes."
+        runbook_url: "https://github.com/org/SharedBrain/blob/main/docs/40-operations/46-runbook.md#high-latency-investigation"
+
+    - alert: BOSHighErrorRate
+      expr: rate(bos_http_requests_total{status_code=~"5.."}[5m]) / rate(bos_http_requests_total[5m]) > 0.05
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "BOS HTTP 5xx error rate > 5%"
+        description: "More than 5% of bos-daemon requests are returning 5xx errors over the last 5 minutes."
+        runbook_url: "https://github.com/org/SharedBrain/blob/main/docs/40-operations/46-runbook.md#high-latency-investigation"

@@ -5,6 +5,10 @@ metadata:
   namespace: sharedbrain
   labels:
     app: sharedbrain-bos
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "7420"
+    prometheus.io/path: "/metrics"
 spec:
   type: ClusterIP
   selector:
