@@ -543,3 +543,12 @@
   - `tests/unit/nucleus/Z-Microkernel/test_health_endpoint_contract.py`
   - 共 `11 passed in 0.41s`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `tests/unit/nucleus/bos_daemon/test_package_imports.py` 从 `sys.path + spec_from_file_location` 自举加载收敛到 canonical `importlib.import_module("nucleus.Z_Microkernel.infrastructure.bos_daemon")`
+- 已将 `tests/unit/nucleus/Z-Spore/archetypes/test_archetype_proxies.py` 从根路径注入收敛到纯 canonical package import
+- 已新增 `tests/unit/nucleus/test_package_shell_import_hygiene.py`，锁定这两份 package/archetype 测试壳不再回退到路径注入和物理文件加载
+- 已验证：
+  - `tests/unit/nucleus/test_package_shell_import_hygiene.py`
+  - `tests/unit/nucleus/bos_daemon/test_package_imports.py`
+  - `tests/unit/nucleus/Z-Spore/archetypes/test_archetype_proxies.py`
+  - 共 `21 passed in 0.28s`
+  - 上述目标文件 `ruff check` 全绿

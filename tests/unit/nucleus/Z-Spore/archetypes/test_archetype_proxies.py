@@ -20,11 +20,6 @@ from __future__ import annotations
 
 """Tests for Z-Spore Archetype proxy implementations (M1-T2a–d)."""
 
-import os
-import sys
-
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../../../.."))
-
 from unittest.mock import MagicMock
 
 # ---------------------------------------------------------------------------
