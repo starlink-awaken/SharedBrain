@@ -18,7 +18,7 @@ groups:
           runbook: "docs/40-operations/43-slo-baseline.md#p1-all-endpoints-down"
 
       - alert: BOSHealthLatencyHigh
-        expr: histogram_quantile(0.99, rate(http_request_duration_seconds_bucket{job="bos-api",path="/health"}[5m])) > 0.1
+        expr: bos_http_request_duration_seconds{job="bos-api",path="/health"} > 0.1
         for: 5m
         labels:
           severity: warning
@@ -28,7 +28,7 @@ groups:
           runbook: "docs/40-operations/43-slo-baseline.md#p3-latency-degraded"
 
       - alert: BOSReadinessProbeFailure
-        expr: probe_success{job="bos-readiness"} == 0
+        expr: bos_health_status{component="overall"} == 0
         for: 1m
         labels:
           severity: warning
@@ -39,7 +39,7 @@ groups:
           runbook: "docs/40-operations/43-slo-baseline.md#p2-readiness-failing"
 
       - alert: BOSRPCErrorRateHigh
-        expr: rate(http_requests_total{job="bos-api",path="/rpc",status=~"5.."}[5m]) / rate(http_requests_total{job="bos-api",path="/rpc"}[5m]) > 0.01
+        expr: rate(bos_http_requests_total{job="bos-api",path="/rpc",status=~"5.."}[5m]) / rate(bos_http_requests_total{job="bos-api",path="/rpc"}[5m]) > 0.01
         for: 10m
         labels:
           severity: warning
@@ -81,7 +81,7 @@ groups:
           runbook: "docs/40-operations/43-slo-baseline.md#p2-readiness-failing"
 
       - alert: BOSMCPSSELatencyHigh
-        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job="bos-mcp",path="/events"}[5m])) > 1.0
+        expr: bos_http_request_duration_seconds{job="bos-mcp",path="/events"} > 1.0
         for: 5m
         labels:
           severity: warning
@@ -113,7 +113,7 @@ groups:
           runbook: "docs/40-operations/43-slo-baseline.md#p2-readiness-failing"
 
       - alert: BOSRPCThroughputDrop
-        expr: rate(http_requests_total{job="bos-api",path="/rpc"}[5m]) < 0.1
+        expr: rate(bos_http_requests_total{job="bos-api",path="/rpc"}[5m]) < 0.1
         for: 15m
         labels:
           severity: warning

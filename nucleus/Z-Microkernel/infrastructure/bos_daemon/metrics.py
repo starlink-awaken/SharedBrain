@@ -35,16 +35,31 @@ from threading import Lock
 # ---------------------------------------------------------------------------
 
 _METRIC_META: dict[str, tuple[str, str]] = {
+    # ── Daemon internals ──────────────────────────────────────────────────────
     "bos_daemon_uptime_seconds": ("gauge", "Daemon uptime in seconds"),
     "bos_workers_active": ("gauge", "Number of currently active workers"),
     "bos_workers_total": ("counter", "Total workers ever started"),
     "bos_tasks_total": ("counter", "Total tasks by status"),
+    # ── Economy / EU budget ───────────────────────────────────────────────────
     "bos_eu_balance": ("gauge", "Current EU token balance"),
     "bos_eu_spent_total": ("counter", "Total EU tokens spent"),
+    "bos_eu_budget_remaining": ("gauge", "Remaining EU token budget per agent"),
+    # ── HTTP / RPC ────────────────────────────────────────────────────────────
     "bos_http_requests_total": ("counter", "HTTP requests by method/path/status_code"),
-    "bos_http_request_duration_seconds": ("gauge", "HTTP request duration quantiles"),
+    "bos_http_request_duration_seconds": ("gauge", "HTTP request duration in seconds by path"),
+    # ── MCP ───────────────────────────────────────────────────────────────────
     "bos_mcp_calls_total": ("counter", "MCP tool invocations by tool name"),
+    # ── Database / SQLite ─────────────────────────────────────────────────────
     "bos_db_query_duration_seconds": ("gauge", "Last database query duration by operation"),
+    "bos_sqlite_lock_wait_seconds_total": ("counter", "Total seconds spent waiting for SQLite locks"),
+    "bos_sqlite_wal_size_bytes": ("gauge", "SQLite WAL file size in bytes"),
+    # ── Health / status ───────────────────────────────────────────────────────
+    "bos_health_status": ("gauge", "BOS health status: 0=healthy 1=degraded 2=critical"),
+    # ── Agent tasks ───────────────────────────────────────────────────────────
+    "bos_agent_task_duration_seconds": ("gauge", "Current agent task running duration in seconds"),
+    # ── Process (standard Prometheus process metrics) ─────────────────────────
+    "process_resident_memory_bytes": ("gauge", "Process resident memory (RSS) in bytes"),
+    "process_start_time_seconds": ("gauge", "Process start time in seconds since Unix epoch"),
 }
 
 
@@ -148,6 +163,29 @@ class MetricsCollector:
             # Built-in: uptime gauge
             uptime_val = time.monotonic() - self._start_time
             self._gauges["bos_daemon_uptime_seconds"][""] = uptime_val
+
+            # Built-in: process memory (RSS) — portable via /proc or os fallback
+            try:
+                rss_bytes: float = 0.0
+                try:
+                    with open("/proc/self/status") as _f:
+                        for _line in _f:
+                            if _line.startswith("VmRSS:"):
+                                rss_bytes = float(_line.split()[1]) * 1024
+                                break
+                except OSError:
+                    import resource as _resource
+                    rss_bytes = float(_resource.getrusage(_resource.RUSAGE_SELF).ru_maxrss)
+                self._gauges["process_resident_memory_bytes"][""] = rss_bytes
+            except Exception:
+                pass
+
+            # Built-in: process start time (wall-clock epoch of daemon start)
+            try:
+                _boot_epoch = time.time() - (time.monotonic() - self._start_time)
+                self._gauges["process_start_time_seconds"][""] = _boot_epoch
+            except Exception:
+                pass
 
             # Collect all metric names we know about
             all_names: set[str] = (
