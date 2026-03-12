@@ -366,3 +366,18 @@ class TestBosDoctorPythonEntryPoint:
         main_src = (ROOT / "bin" / "bos_cli" / "main.py").read_text()
         # Pattern: args.command == "doctor" → handle_doctor(args)
         assert 'args.command == "doctor"' in main_src or "doctor" in main_src
+
+
+# =============================================================================
+# Ops SLO — Prometheus alert rules artefact contract
+# =============================================================================
+
+def test_prometheus_alert_rules_exist():
+    """deployment/alert_rules.yaml must exist with at least 3 alert rules."""
+    import yaml
+
+    rules_file = Path(__file__).parents[3] / "deployment" / "alert_rules.yaml"
+    assert rules_file.exists(), "deployment/alert_rules.yaml is required for Ops SLO"
+    content = yaml.safe_load(rules_file.read_text())
+    alerts = [r for g in content.get("groups", []) for r in g.get("rules", [])]
+    assert len(alerts) >= 3, f"Expected ≥3 alert rules, got {len(alerts)}"

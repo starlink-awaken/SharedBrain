@@ -1,0 +1,59 @@
+# ---
+# domain: ops
+# layer: deployment
+# status: active
+# ---
+groups:
+  - name: bos_slo_alerts
+    rules:
+      - alert: BOSHealthEndpointDown
+        expr: up{job="bos-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          tier: p1
+        annotations:
+          summary: "BOS API health endpoint is down"
+          description: "GET /health has been unreachable for > 1 minute"
+          runbook: "docs/40-operations/43-slo-baseline.md#p1-all-endpoints-down"
+
+      - alert: BOSHealthLatencyHigh
+        expr: histogram_quantile(0.99, rate(http_request_duration_seconds_bucket{job="bos-api",path="/health"}[5m])) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+          tier: p3
+        annotations:
+          summary: "BOS /health P99 latency exceeds 100ms SLO"
+          runbook: "docs/40-operations/43-slo-baseline.md#p3-latency-degraded"
+
+      - alert: BOSReadinessProbeFailure
+        expr: probe_success{job="bos-readiness"} == 0
+        for: 5m
+        labels:
+          severity: warning
+          tier: p2
+        annotations:
+          summary: "BOS readiness probe failing"
+          description: "GET /ready has been returning non-200 for > 5 minutes"
+          runbook: "docs/40-operations/43-slo-baseline.md#p2-readiness-failing"
+
+      - alert: BOSRPCErrorRateHigh
+        expr: rate(http_requests_total{job="bos-api",path="/rpc",status=~"5.."}[5m]) / rate(http_requests_total{job="bos-api",path="/rpc"}[5m]) > 0.01
+        for: 10m
+        labels:
+          severity: warning
+          tier: p2
+        annotations:
+          summary: "BOS RPC error rate exceeds 1% SLO"
+          runbook: "docs/40-operations/43-slo-baseline.md#alerting-rules"
+
+      - alert: BOSDaemonMemoryHigh
+        expr: process_resident_memory_bytes{job="bos-api"} > 1073741824
+        for: 15m
+        labels:
+          severity: warning
+          tier: p3
+        annotations:
+          summary: "BOS daemon RSS memory > 1GB"
+          runbook: "docs/40-operations/43-slo-baseline.md#alerting-rules"

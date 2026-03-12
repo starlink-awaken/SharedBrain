@@ -88,9 +88,66 @@ Burn rate windows:
 - **Fast burn**: 1h window, 14× error budget consumed → page immediately
 - **Slow burn**: 6h window, 6× error budget consumed → ticket
 
+## Runbook Links
+
+The live Prometheus alert rules that implement these SLOs are in
+[`deployment/alert_rules.yaml`](../../deployment/alert_rules.yaml).
+Each alert carries a `runbook:` annotation pointing to an anchor in this
+document. The sections below provide the diagnosis steps for each tier.
+
+---
+
+## P1: All Endpoints Down {#p1-all-endpoints-down}
+
+*Fires when `up{job="bos-api"} == 0` for > 1 minute (`BOSHealthEndpointDown`).*
+
+- **Check daemon process:** `bos status` — confirm the process is alive.
+- **Inspect recent logs:** `tail -100 logs/bos.log` — look for panic, OOM, or
+  import errors at startup.
+- **Restart & verify:** `bos daemon restart`, then `curl http://localhost:7420/health`.
+- **Escalate** if not resolved within 15 minutes; open a P1 incident and page
+  the on-call engineer.
+
+---
+
+## P2: Readiness Failing {#p2-readiness-failing}
+
+*Fires when `probe_success{job="bos-readiness"} == 0` for > 5 minutes
+(`BOSReadinessProbeFailure`) or RPC error rate > 1% for > 10 minutes
+(`BOSRPCErrorRateHigh`).*
+
+- **Probe the endpoint directly:** `curl -s http://localhost:7420/ready | jq .`
+  — identify which subsystem check is returning `false`.
+- **Storage failures:** verify `data/` directory permissions and available
+  disk space (`df -h`).
+- **Router / session manager failures:** confirm `nucleus/Z-Microkernel`
+  import paths are intact; run `bos doctor --json`.
+- **RPC errors:** correlate with recent deploys or config changes in
+  `config/`; roll back if needed.
+
+---
+
+## P3: Latency Degraded {#p3-latency-degraded}
+
+*Fires when `/health` P99 > 100 ms for > 5 minutes (`BOSHealthLatencyHigh`)
+or daemon RSS > 1 GB for > 15 minutes (`BOSDaemonMemoryHigh`).*
+
+- **Baseline comparison:** check Prometheus dashboard for latency trend over
+  the last 24 h — distinguish a spike from a gradual drift.
+- **Memory pressure:** `ps aux | grep bos` — if RSS is climbing, look for
+  leaked caches or session objects in `bos doctor --json`.
+- **External dependencies:** test upstream tool latency individually; slow
+  organ responses will back-pressure `/health`.
+- **Scheduled review:** if no immediate cause is found, file a ticket for
+  next-business-hour profiling; P3 does not require an on-call page.
+
+---
+
 ## Reference
 
 - Health endpoint implementation: `nucleus/Z-Microkernel/infrastructure/bos_daemon/api.py`
 - Contract tests: `tests/unit/nucleus/test_health_contracts.py`
+- Prometheus alert rules: `deployment/alert_rules.yaml`
+- K8s PrometheusRule CRD: `deployment/k8s/prometheus-rules.yaml`
 - Deployment config: `deployment/`
 - Runbook: `docs/40-operations/46-runbook.md`
