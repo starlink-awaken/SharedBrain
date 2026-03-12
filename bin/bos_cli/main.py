@@ -1724,7 +1724,7 @@ def main():
             "Examples:\n"
             "  bos health                  # quick offline dependency check\n"
             "  bos health --verbose        # add EU balance, workers, SLO latency\n"
-            "  bos doctor                  # full 17-point system diagnosis\n"
+            "  bos doctor                  # full 21-point system diagnosis\n"
         ),
     )
     health_parser.add_argument(
@@ -1846,7 +1846,17 @@ def main():
     )
     task_subparsers = task_parser.add_subparsers(dest="task_cmd", required=True)
 
-    task_submit = task_subparsers.add_parser("submit", help="Submit a new intent")
+    task_submit = task_subparsers.add_parser(
+        "submit",
+        help="Submit a new intent",
+        epilog=(
+            "Examples:\n"
+            "  bos task submit --intent 'summarize the last 10 commits'\n"
+            "  bos task submit --file tasks/refactor_plan.yaml --yes\n"
+            "\nTrack progress: bos task list"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     task_submit.add_argument("--file", "-f", help="Path to YAML/JSON intent file")
     task_submit.add_argument("--intent", "-i", help="Direct text intent")
     task_submit.add_argument(
@@ -1856,7 +1866,16 @@ def main():
         help="Skip interactive confirmation and submit immediately",
     )
 
-    task_list_p = task_subparsers.add_parser("list", help="List recent BOS tasks and their status")
+    task_list_p = task_subparsers.add_parser(
+        "list",
+        help="List recent BOS tasks and their status",
+        epilog=(
+            "Examples:\n"
+            "  bos task list          # last 20 tasks\n"
+            "  bos task list --all    # include private/governance tasks\n"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     task_list_p.add_argument(
         "--all", action="store_true", dest="all", help="Show private tasks with audit notice"
     )
@@ -1865,7 +1884,16 @@ def main():
     task_status.add_argument("task_id", help="Task ID")
 
     # PRD-005: bos task watch — real-time task lifecycle monitor
-    task_watch_p = task_subparsers.add_parser("watch", help="Watch task execution in real-time")
+    task_watch_p = task_subparsers.add_parser(
+        "watch",
+        help="Watch task execution in real-time",
+        epilog=(
+            "Examples:\n"
+            "  bos task watch <task_id>           # one-shot status snapshot\n"
+            "  bos task watch <task_id> --follow  # poll until done/failed\n"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     task_watch_p.add_argument("task_id", nargs="?", help="Task ID to watch")
     task_watch_p.add_argument(
         "--follow", action="store_true", help="Poll indefinitely until task done/failed"

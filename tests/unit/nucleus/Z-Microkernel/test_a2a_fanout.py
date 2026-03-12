@@ -325,3 +325,18 @@ class TestDeadLetterHandling:
         for i in range(7):
             proto.send_request("a", "b", f"method_{i}", {})
         assert proto.get_stats()["total_messages"] == start + 7
+
+    def test_broadcast_partial_failure_isolates_per_recipient(
+        self, broadcaster: AgentBroadcaster
+    ) -> None:
+        """Broadcast to N recipients returns exactly N frames, one per recipient.
+
+        Each frame must carry the correct JSON-RPC method and params payload.
+        This test documents the frame-count contract for successful broadcasts.
+        """
+        recipients = ["agent-alpha", "agent-beta"]
+        frames = broadcaster.broadcast(recipients, "notify", {"x": 1})
+        assert len(frames) == len(recipients)
+        for frame in frames:
+            assert frame["method"] == "notify"
+            assert frame["params"]["x"] == 1

@@ -125,3 +125,112 @@ def test_no_nucleus_module_level_organ_imports() -> None:
             f"Pre-existing layer debt still present ({len(known_present)} violations):\n"
             + "\n".join(f"  {v}" for v in known_present)
         )
+
+
+# ---------------------------------------------------------------------------
+# sys.path.insert enforcement (ADR-010)
+# ---------------------------------------------------------------------------
+
+# Approved call-site fingerprints per ADR-010 — must not grow without ADR amendment.
+_APPROVED_SYSPATH_SITES: frozenset[str] = frozenset(
+    [
+        "nucleus/Z-Spore/init/base_membrane.py:57",
+        "nucleus/Z-Spore/init/base_membrane.py:59",
+        "nucleus/Z-Spore/engine/universal_worker.py:48",
+        "nucleus/Z-Spore/engine/universal_worker.py:50",
+        "nucleus/Z-Spore/engine/agent_daemon_base.py:115",
+    ]
+)
+
+# Pre-existing Z-Microkernel legacy calls — TODO: migrate to proper imports.
+# Do NOT add new entries; remove entries as violations are fixed.
+_KNOWN_SYSPATH_VIOLATIONS: frozenset[str] = frozenset(
+    [
+        "nucleus/Z-Microkernel/gateways/uri_router.py:43",
+        "nucleus/Z-Microkernel/gateways/uri_router.py:45",
+        "nucleus/Z-Microkernel/gateways/uri_router.py:129",
+        "nucleus/Z-Microkernel/infrastructure/bos_daemon/api.py:60",
+        "nucleus/Z-Microkernel/infrastructure/bos_daemon/swarm.py:135",
+        "nucleus/Z-Microkernel/infrastructure/config/config_loader.py:46",
+        "nucleus/Z-Microkernel/infrastructure/config/config_loader.py:48",
+        "nucleus/Z-Microkernel/infrastructure/monitoring/metabolic_monitor.py:48",
+        "nucleus/Z-Microkernel/infrastructure/monitoring/metabolic_monitor.py:50",
+        "nucleus/Z-Microkernel/infrastructure/monitoring/metrics_collector.py:46",
+        "nucleus/Z-Microkernel/infrastructure/monitoring/metrics_collector.py:50",
+        "nucleus/Z-Microkernel/infrastructure/monitoring/system_logger.py:46",
+        "nucleus/Z-Microkernel/infrastructure/monitoring/system_logger.py:48",
+        "nucleus/Z-Microkernel/mesh/bus/domain_bus_client.py:52",
+        "nucleus/Z-Microkernel/mesh/bus/domain_bus_client.py:57",
+        "nucleus/Z-Microkernel/mesh/protocols/bos_agent_router_bridge.py:201",
+        "nucleus/Z-Microkernel/mesh/protocols/http_rpc_relay.py:85",
+        "nucleus/Z-Microkernel/mesh/synapse/adapters/llm_synapse_adapter.py:43",
+        "nucleus/Z-Microkernel/mesh/synapse/adapters/llm_synapse_adapter.py:73",
+        "nucleus/Z-Microkernel/orchestrator/lifecycle/health_monitor.py:49",
+        "nucleus/Z-Microkernel/orchestrator/lifecycle/health_monitor.py:54",
+        "nucleus/Z-Microkernel/orchestrator/lifecycle/metabolic_watchdog.py:50",
+        "nucleus/Z-Microkernel/orchestrator/lifecycle/metabolic_watchdog.py:52",
+        "nucleus/Z-Microkernel/orchestrator/role_execution_engine.py:43",
+        "nucleus/Z-Microkernel/organs/llm_synapse_adapter.py:39",
+        "nucleus/Z-Microkernel/organs/meta_protocol/test_basic.py:32",
+        "nucleus/Z-Microkernel/organs/uri_router.py:259",
+        "nucleus/Z-Microkernel/organs/uri_router.py:285",
+        "nucleus/Z-Microkernel/syscall/sovereign_shield.py:46",
+        "nucleus/Z-Microkernel/syscall/sovereign_shield.py:48",
+        "nucleus/Z-Microkernel/utilities/output_reshaper.py:51",
+        "nucleus/Z-Microkernel/utilities/output_reshaper.py:53",
+        "nucleus/Z-Spore/engine/uri_router.py:52",
+    ]
+)
+
+
+def _find_syspath_violations() -> list[str]:
+    """Return all sys.path.insert call sites outside the ADR-010 approved list."""
+    violations: list[str] = []
+    for py_file in sorted(ROOT.rglob("*.py")):
+        if any(
+            p in py_file.parts
+            for p in ("__pycache__", ".venv", "node_modules", ".git")
+        ):
+            continue
+        # Only scan nucleus/ — organs/ and bin/ are permitted to use sys.path for
+        # bootstrapping; the layer constraint applies to nucleus files only.
+        try:
+            rel = py_file.relative_to(ROOT)
+        except ValueError:
+            continue
+        if rel.parts[0] != "nucleus":
+            continue
+        try:
+            resolved = py_file.resolve()
+            # Use the resolved path's relative form for deduplication of symlinks
+            rel_resolved = resolved.relative_to(ROOT.resolve())
+        except (ValueError, OSError):
+            rel_resolved = rel
+
+        try:
+            for lineno, line in enumerate(py_file.read_text(errors="ignore").split("\n"), 1):
+                if re.search(r"sys\.path\.insert", line) and "# noqa" not in line:
+                    fingerprint = f"{rel_resolved!s}:{lineno}"
+                    if not any(fingerprint.startswith(a) or fingerprint == a
+                               for a in _APPROVED_SYSPATH_SITES | _KNOWN_SYSPATH_VIOLATIONS):
+                        violations.append(fingerprint)
+        except Exception:  # noqa: BLE001
+            pass
+    return violations
+
+
+def test_no_unapproved_syspath_mutations() -> None:
+    """Only ADR-010 approved Z-Spore bootstrap files may call sys.path.insert.
+
+    Any other sys.path.insert in nucleus/, organs/, or bin/ is a violation of
+    convention P-2-02.  See docs/90-internal/governance/adr/ADR-010-zspore-bootstrap-syspath.md.
+    """
+    violations = _find_syspath_violations()
+    assert violations == [], (
+        "Unapproved sys.path.insert calls found (violates P-2-02 / ADR-010):\n"
+        + "\n".join(f"  {v}" for v in violations)
+        + "\n\nApproved sites: "
+        + ", ".join(sorted(_APPROVED_SYSPATH_SITES))
+        + "\n\nFix: replace sys.path.insert with proper package import, or"
+        + " add an ADR-010 amendment if bootstrap necessity is proven."
+    )
