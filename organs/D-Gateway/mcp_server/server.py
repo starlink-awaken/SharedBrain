@@ -445,11 +445,13 @@ def governance_submit(
         return {"error": str(e), "status": "failed"}
 
 
-def run(transport: str = "stdio"):
+def run(transport: str = "stdio", port: int | None = None):
+    if port is None:
+        port = int(os.environ.get("BOS_MCP_SSE_PORT", 7421))
     if transport == "stdio":
         mcp.run()
     elif transport == "sse":
-        mcp.run(transport="sse", host="0.0.0.0", port=7421)
+        mcp.run(transport="sse", host="0.0.0.0", port=port)
     else:
         raise ValueError(f"Unknown transport: {transport}. Use 'stdio' or 'sse'.")
 
@@ -465,7 +467,7 @@ if __name__ == "__main__":
         help="Transport mode: stdio (default) or sse (HTTP/SSE)",
     )
     parser.add_argument("--host", default="0.0.0.0", help="Host for SSE mode")
-    parser.add_argument("--port", type=int, default=7421, help="Port for SSE mode")
+    parser.add_argument("--port", type=int, default=int(os.environ.get("BOS_MCP_SSE_PORT", 7421)), help="Port for SSE mode")
     args = parser.parse_args()
 
     if args.transport == "stdio":

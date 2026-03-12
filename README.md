@@ -363,7 +363,7 @@ await call_uri("bos://{node_id}/execution/workers/list")
 
 - **架构**: 7-Chakra 微内核分形
 - **导航文件**: 31 个 AGENTS.md（L0-L3）
-- **测试覆盖**: 3387+ 测试通过
+- **测试覆盖**: 7832+ 测试通过
 - **Python 版本**: 3.13
 - **状态**: Beta - Active Development
 - **功能完整度**: ~75% (core routing complete, distributed features in progress)
@@ -398,7 +398,7 @@ Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
 - **Owner**: @Prime
 - **Maintainer**: @Kiro
 - **Repository**: SharedBrain B-OS
-- **License**: Proprietary
+- **License**: MIT
 
 ---
 

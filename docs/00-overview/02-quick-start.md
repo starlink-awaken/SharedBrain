@@ -11,7 +11,7 @@ Authority: docs/AGENTS.md
 
 ```bash
 cd "$(git rev-parse --show-toplevel)"  # or: cd /path/to/SharedBrain
-python3.13 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements/core.txt
 ```
 

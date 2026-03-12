@@ -127,6 +127,28 @@ def agent_send_envelope(envelope) -> str | None:
     (compatible with nucleus.interfaces.synapse.MessageEnvelope).
     Returns the message ID string on success, None on failure.
     """
+    # Rate-limit check (fail-open) — mirrors the Z-Microkernel bridge pattern.
+    try:
+        from organs.D_Immunity.organs.persistent_rate_limiter import (
+            get_rate_limiter,  # noqa: PLC0415
+        )
+        limiter = get_rate_limiter()
+        allowed, info = limiter.check_limit(
+            source=envelope.source,
+            target=envelope.target,
+            eu_budget=getattr(envelope, "eu_budget", 1.0),
+        )
+        if not allowed:
+            _log.warning(
+                "🚫 [Rate Limit] %s → %s blocked. Reason: %s",
+                envelope.source, envelope.target, info.get("reason"),
+            )
+            return None
+    except ImportError:
+        pass  # D-Immunity not available — fail-open
+    except Exception as exc:
+        _log.debug("⚠️ [Rate Limiter] Error (fail-open): %s", exc)
+
     source = getattr(envelope, "source", "unknown")
     target = getattr(envelope, "target", "unknown")
     phase = getattr(envelope, "type", "COMMAND")

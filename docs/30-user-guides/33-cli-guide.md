@@ -7,7 +7,7 @@ Authority: docs/AGENTS.md
 
 > **Binary**: `bin/bos` or `python3 -m bin.bos_cli.main`
 > **Offline commands available**: Yes — `status`, `health`, `init`, `task list`, `memory query` work without the daemon
-> **Daemon-backed workflows**: start with `PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420`
+> **Daemon-backed workflows**: start with `bos daemon start` (or `python3 bin/bos_daemon.py` for manual control)
 > **Daemon URL**: `http://127.0.0.1:7420` (override with `BOS_DAEMON_URL`)
 
 Only daemon-backed commands communicate with the running B-OS Daemon via HTTP. If the daemon is
@@ -538,3 +538,220 @@ all BOS-URI endpoints.
 - [ARCHITECTURE_SIMPLIFIED.md](./ARCHITECTURE_SIMPLIFIED.md) — plain-English architecture
 - [DEPLOYMENT.md](./DEPLOYMENT.md) — production configuration
 - [20-architecture/30-bos-uri-contract-protocol.md](./20-architecture/30-bos-uri-contract-protocol.md) — full BOS-URI specification
+
+---
+
+## bos doctor
+
+Run automated self-diagnosis to verify system health before deploying or debugging.
+
+```bash
+bos doctor                   # full diagnostics, formatted output
+bos doctor --json            # machine-readable JSON report
+bos doctor --fail-fast       # exit 1 on any failure (CI/CD use)
+```
+
+Checks Python version, required imports, key directories, daemon port configuration,
+disk writability, and all registered organ interfaces. Each check reports
+✅ PASS, ⚠️ WARN, or ❌ FAIL with an actionable fix hint.
+
+| Flag | Description |
+|------|-------------|
+| `--json` | Output results as structured JSON |
+| `--fail-fast` | Exit with code 1 if any check fails |
+
+---
+
+## bos harness
+
+Inspect B-OS maturity levels and readiness radar scores.
+
+```bash
+bos harness status           # show maturity radar across all dimensions
+bos harness level            # show current harness level with evidence
+```
+
+| Subcommand | Description |
+|------------|-------------|
+| `status` | Display maturity radar scores |
+| `level` | Show current level with supporting evidence |
+
+---
+
+## bos ask
+
+Natural language interface to B-OS — ask questions about system state, memory, or tasks.
+
+```bash
+bos ask "What is my EU balance?"
+bos ask "List recent agent activity" --json
+```
+
+| Argument | Description |
+|----------|-------------|
+| `query` | Natural-language question |
+| `--json` | Output raw JSON instead of formatted display |
+
+**Requires daemon** to be running (`bos daemon start`).
+
+---
+
+## bos committee
+
+Governance deliberations — create committees, inspect domain roles, run deliberations, and manage ADRs.
+
+```bash
+bos committee list-domains             # list available domain presets
+bos committee create --domain arch     # create architecture committee
+bos committee info --domain arch       # show roles and responsibilities
+bos committee deliberate --template rfc-review  # run a deliberation template
+bos committee adr list                 # list Architecture Decision Records
+bos committee adr create --title "..."  # create a new ADR
+```
+
+| Subcommand | Description |
+|------------|-------------|
+| `list-domains` | List available domain presets |
+| `create` | Create a committee for a domain |
+| `info` | Show roles and responsibilities |
+| `deliberate` | Run a deliberation template |
+| `adr` | Manage Architecture Decision Records |
+
+---
+
+## bos conductor
+
+Orchestrate B-OS execution cycles, phase plans, and gate reviews.
+
+```bash
+bos conductor phase-plan               # show current phase plan
+bos conductor phase-plan --create      # create a new phase plan
+bos conductor cycle-run                # trigger a cycle iteration
+bos conductor cycle-run --dry-run      # preview without executing
+bos conductor gate-review --phase 3    # run automated gate review
+```
+
+| Subcommand | Description |
+|------------|-------------|
+| `phase-plan` | Show current or create new phase plan |
+| `cycle-run` | Trigger a cycle iteration |
+| `gate-review` | Run automated gate review for a phase |
+
+---
+
+## bos workflow
+
+Browse execution strategies, cognitive thinking paths, and workflow recommendations.
+
+```bash
+bos workflow list                      # list all execution strategies
+bos workflow thinking                  # list cognitive thinking paths
+bos workflow recommend --risk low      # recommend strategy by constraint
+bos workflow report                    # show current workflow summary
+```
+
+| Subcommand | Description |
+|------------|-------------|
+| `list` | All registered strategies with risk ratings |
+| `thinking` | Available thinking/cognitive paths |
+| `recommend` | Strategy recommendation for a constraint |
+| `report` | Current workflow summary |
+
+---
+
+## bos tenant
+
+Manage multi-tenant Energy Unit (EU) quota allocations.
+
+```bash
+bos tenant list                        # list all tenants with EU stats
+bos tenant create --name acme          # register a new tenant
+bos tenant info --name acme            # show tenant details
+bos tenant set-quota --name acme --quota 5000  # update EU quota
+bos tenant reset --name acme           # reset EU usage to 0
+```
+
+| Subcommand | Description |
+|------------|-------------|
+| `list` | List all tenants with usage stats |
+| `create` | Register a new tenant |
+| `info` | Show details for a single tenant |
+| `reset` | Reset EU usage to 0 |
+| `set-quota` | Update EU quota for a tenant |
+
+---
+
+## bos federation
+
+Manage B-OS node federation — connect peers, check status, ping remote nodes.
+
+```bash
+bos federation status                  # show local identity and known peers
+bos federation ping --node 10.0.0.1:7420  # ping a remote node
+bos federation connect --host 10.0.0.1 --port 7420  # add a peer node
+bos federation disconnect --node <node_id>  # remove a peer node
+```
+
+| Subcommand | Description |
+|------------|-------------|
+| `status` | Show local identity and all known peer nodes |
+| `ping` | Ping a remote node by host:port or node_id |
+| `connect` | Add a new peer node to the federation |
+| `disconnect` | Remove a peer node |
+
+---
+
+## bos migrate
+
+Manage SQLite schema migrations for B-OS databases.
+
+```bash
+bos migrate status                     # show pending/applied migrations
+bos migrate up                         # apply all pending migrations
+bos migrate up --steps 1               # apply next migration only
+bos migrate down                       # roll back last migration
+bos migrate create --name add_index    # create a new migration file
+bos migrate --db path/to/custom.db up  # target a specific database
+```
+
+| Subcommand | Description |
+|------------|-------------|
+| `status` | Show migration history and pending changes |
+| `up` | Apply pending migrations |
+| `down` | Roll back last applied migration |
+| `create` | Create a new migration file |
+
+| Flag | Description |
+|------|-------------|
+| `--db PATH` | Target database path (default: system DB) |
+| `--steps N` | Number of migrations to apply/roll back |
+
+---
+
+## bos results
+
+View and inspect task execution results.
+
+```bash
+bos results list                       # list all execution results
+bos results show <task_id>             # show full output for a task
+```
+
+| Subcommand | Description |
+|------------|-------------|
+| `list` | List all stored task results |
+| `show` | Display full output for a specific task |
+
+---
+
+## bos dashboard
+
+Display the real-time SLO and system health dashboard in the terminal.
+
+```bash
+bos dashboard                          # show live dashboard
+```
+
+Shows active SLO windows, health metrics, agent activity, and EU usage across all domains.
+Equivalent to `bos status` with richer SLO detail.
+

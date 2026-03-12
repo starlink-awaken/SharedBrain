@@ -170,6 +170,12 @@ class UnifiedMemoryAPI(BaseMembrane):
         self._holo = holo_memory
         self._fact = fact_graph
         self._nks = nks_query_engine
+        # Lazy-init MemorySifter (P-10-01: Think-and-Rank before inference).
+        try:
+            from organs.D_Memory.organs.services.memory_sifter import MemorySifter  # noqa: PLC0415
+            self._sifter: MemorySifter | None = MemorySifter()
+        except Exception:
+            self._sifter = None
 
     async def query(
         self,
@@ -234,6 +240,19 @@ class UnifiedMemoryAPI(BaseMembrane):
                     sources_hit.append(source)
 
         merged = self._merge(results, limit * 3)
+        # Apply MemorySifter (Think-and-Rank) to compress context before returning.
+        if self._sifter is not None and len(merged) > limit:
+            try:
+                from organs.D_Memory.organs.holo_memory import MNode  # noqa: PLC0415
+                nodes = [
+                    MNode(key=item.dedup_key(), value=item.content or "", importance=item.score or 0.0)
+                    for item in merged
+                ]
+                sifted_nodes = await self._sifter.sift(q, nodes)
+                sifted_keys = {n.key for n in sifted_nodes[:limit]}
+                merged = [item for item in merged if item.dedup_key() in sifted_keys]
+            except Exception as exc:
+                _log.debug("MemorySifter unavailable (fail-open): %s", exc)
         elapsed_ms = (time.monotonic() - t0) * 1000
         return QueryResult(
             items=merged,

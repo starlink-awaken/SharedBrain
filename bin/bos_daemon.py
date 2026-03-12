@@ -300,9 +300,10 @@ def start_daemon(
     # including PermissionError / OSError beyond FileNotFoundError.
     # Popen() duplicates the fd internally, so closing log_fh after spawn is safe.
     with open(LOG_FILE, "a") as log_fh:  # noqa: WPS515
+        _spawned: list[subprocess.Popen] = []
         try:
             # API 服务器
-            api_proc = subprocess.Popen(
+            _spawned.append(subprocess.Popen(
                 [
                     sys.executable,
                     "-m",
@@ -319,10 +320,10 @@ def start_daemon(
                 stdout=log_fh,
                 stderr=log_fh,
                 start_new_session=detach,
-            )
+            ))
 
             # Health 服务器
-            health_proc = subprocess.Popen(
+            _spawned.append(subprocess.Popen(
                 [
                     sys.executable,
                     "-m",
@@ -332,10 +333,10 @@ def start_daemon(
                 stdout=log_fh,
                 stderr=log_fh,
                 start_new_session=detach,
-            )
+            ))
 
             # MCP 服务器
-            mcp_proc = subprocess.Popen(
+            _spawned.append(subprocess.Popen(
                 [
                     sys.executable,
                     "-c",
@@ -345,11 +346,18 @@ def start_daemon(
                 stdout=log_fh,
                 stderr=log_fh,
                 start_new_session=detach,
-            )
+            ))
 
-        except FileNotFoundError:
-            _log.error("uvicorn 未找到。请安装: pip install uvicorn")
+        except OSError as exc:
+            _log.error("守护进程启动失败: %s — 正在清理已启动子进程", exc)
+            for _p in _spawned:
+                try:
+                    _p.terminate()
+                except OSError:
+                    pass
             return False
+
+        api_proc, health_proc, mcp_proc = _spawned
 
         # 保存 PID
         PID_FILE.write_text(
