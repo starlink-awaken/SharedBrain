@@ -63,7 +63,7 @@ def _daily_axiom() -> str:
 ensure_project_root_on_sys_path()
 
 _API_PORT = int(os.environ.get("BOS_API_PORT", "7420"))
-_MCP_PORT = int(os.environ.get("BOS_MCP_PORT", "7433"))
+_MCP_PORT = int(os.environ.get("BOS_MCP_PORT", "7421"))
 _HEALTH_PORT = int(os.environ.get("BOS_HEALTH_PORT", "8080"))
 
 # ---------------------------------------------------------------------------

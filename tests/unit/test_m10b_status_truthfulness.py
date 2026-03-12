@@ -90,4 +90,4 @@ def test_collect_system_status_reports_current_mcp_port() -> None:
 
     data = collect_system_status()
 
-    assert data["ports"]["mcp"]["port"] == 7433
+    assert data["ports"]["mcp"]["port"] == 7421

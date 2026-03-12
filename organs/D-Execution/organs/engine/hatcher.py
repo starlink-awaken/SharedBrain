@@ -814,13 +814,13 @@ class Hatcher(BaseMembrane):
         worker_id = f"worker_{spore_id}_{uuid.uuid4().hex[:8]}"
 
         # ── Resolve MCP endpoint ──────────────────────────────────────────────
-        mcp_endpoint = os.environ.get("BOS_MCP_ENDPOINT", "http://localhost:7433/mcp")
+        mcp_endpoint = os.environ.get("BOS_MCP_ENDPOINT", "http://localhost:7421/mcp")
         try:
             from organs.D_Gateway.organs.mcp_server import MCPServerManager
             _mgr = MCPServerManager.__new__(MCPServerManager)
             # Only call get_endpoint if the manager exposes it without requiring start()
             if hasattr(_mgr, "get_endpoint") and hasattr(_mgr, "actual_port"):
-                _mgr.actual_port = int(os.environ.get("BOS_MCP_PORT", "7433"))
+                _mgr.actual_port = int(os.environ.get("BOS_MCP_PORT", "7421"))
                 mcp_endpoint = _mgr.get_endpoint()
         except Exception:  # noqa: BLE001
             pass  # Fall back to env var / default

@@ -43,7 +43,7 @@ from organs.D_Execution.organs.engine.hatcher import Hatcher, HatchError
 # Helpers
 # ---------------------------------------------------------------------------
 
-_DEFAULT_MCP = "http://localhost:7433/mcp"
+_DEFAULT_MCP = "http://localhost:7421/mcp"
 
 
 def _agent_spore(
@@ -404,7 +404,7 @@ class TestHatchAgentCli:
 
     @patch("subprocess.Popen")
     def test_mcp_endpoint_defaults_when_env_not_set(self, mock_popen, hatcher):
-        """When BOS_MCP_ENDPOINT is not set, defaults to http://localhost:7433/mcp."""
+        """When BOS_MCP_ENDPOINT is not set, defaults to http://localhost:7421/mcp."""
         os.environ.pop("BOS_MCP_ENDPOINT", None)
         captured_env: dict = {}
 

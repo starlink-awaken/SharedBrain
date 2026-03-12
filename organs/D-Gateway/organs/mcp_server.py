@@ -117,7 +117,7 @@ def _get_synapse_link() -> SynapseLink | None:
 # Constants
 # ---------------------------------------------------------------------------
 
-DEFAULT_PORT = int(os.environ.get("BOS_MCP_PORT", "7433"))
+DEFAULT_PORT = int(os.environ.get("BOS_MCP_PORT", "7421"))
 _DEFAULT_DATA_DIR = str(Path(__file__).parents[3] / "data" / "bos_mcp")
 
 # JSON-RPC error codes
@@ -848,7 +848,7 @@ class MCPServerManager(BaseMembrane):
     Usage::
 
         mgr = MCPServerManager()
-        mgr.start(port=7433)
+        mgr.start(port=7421)
         # ... use mgr.get_endpoint() ...
         mgr.stop()
 

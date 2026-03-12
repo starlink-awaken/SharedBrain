@@ -38,7 +38,7 @@ import click
 
 BOS_API_PORT = int(os.environ.get("BOS_API_PORT", "7420"))
 BOS_HEALTH_PORT = int(os.environ.get("BOS_HEALTH_PORT", "8080"))
-BOS_MCP_PORT = int(os.environ.get("BOS_MCP_PORT", "7433"))
+BOS_MCP_PORT = int(os.environ.get("BOS_MCP_PORT", "7421"))
 _BOS_ROOT = Path(os.environ.get("BOS_ROOT", Path(__file__).resolve().parents[2]))
 BOS_PID_FILE = _BOS_ROOT / ".bos_daemon.pid"
 BOS_LOG_FILE = _BOS_ROOT / "logs" / "bos_daemon.log"
