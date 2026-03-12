@@ -1,0 +1,30 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sharedbrain-bos-sa
+  namespace: sharedbrain
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: sharedbrain-bos-role
+  namespace: sharedbrain
+rules:
+- apiGroups: [""]
+  resources: ["configmaps", "secrets"]
+  verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: sharedbrain-bos-rolebinding
+  namespace: sharedbrain
+subjects:
+- kind: ServiceAccount
+  name: sharedbrain-bos-sa
+  namespace: sharedbrain
+roleRef:
+  kind: Role
+  name: sharedbrain-bos-role
+  apiGroup: rbac.authorization.k8s.io

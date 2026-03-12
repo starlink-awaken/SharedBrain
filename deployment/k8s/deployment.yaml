@@ -15,9 +15,17 @@ spec:
       labels:
         app: sharedbrain-bos
     spec:
+      serviceAccountName: sharedbrain-bos-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      terminationGracePeriodSeconds: 30
       containers:
       - name: bos
-        image: sharedbrain/bos:latest
+        image: sharedbrain/bos:${IMAGE_TAG:-latest}  # Override at deploy time
+        # Set IMAGE_TAG env var or use envsubst to pin version
         ports:
         - name: rpc
           containerPort: 7420
@@ -58,3 +66,19 @@ spec:
           limits:
             memory: "2Gi"
             cpu: "2000m"
+        volumeMounts:
+        - name: bos-data
+          mountPath: /app/data
+        - name: bos-logs
+          mountPath: /app/logs
+        lifecycle:
+          preStop:
+            exec:
+              command: ["/bin/sh", "-c", "sleep 5"]
+        terminationMessagePath: /dev/termination-log
+      volumes:
+      - name: bos-data
+        persistentVolumeClaim:
+          claimName: bos-data-pvc
+      - name: bos-logs
+        emptyDir: {}

@@ -318,6 +318,16 @@ class BosDaemon:
 # ---------------------------------------------------------------------------
 
 
+def _graceful_shutdown(sig: int, frame: object) -> None:  # noqa: ARG001
+    """Handle SIGTERM/SIGINT for graceful shutdown."""
+    _log.info("Received signal %s, initiating graceful shutdown...", sig)
+    # uvicorn handles the actual shutdown; this just logs it
+
+
+signal.signal(signal.SIGTERM, _graceful_shutdown)
+signal.signal(signal.SIGINT, _graceful_shutdown)
+
+
 def main() -> None:
     """CLI entry-point: ``python -m bos_daemon.main``."""
     daemon = BosDaemon()
