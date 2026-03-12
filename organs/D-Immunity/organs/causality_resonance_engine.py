@@ -65,7 +65,7 @@ try:
     from base_membrane import BaseMembrane
 except ImportError:
     try:
-from base_membrane import BaseMembrane
+        from base_membrane import BaseMembrane  # noqa: F811
     except ImportError:
         BaseMembrane = object  # type: ignore[misc,assignment]
 
