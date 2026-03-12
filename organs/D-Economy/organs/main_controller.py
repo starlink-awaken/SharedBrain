@@ -1,10 +1,20 @@
 from __future__ import annotations
 
-import sys, os
-from pathlib import Path
-from base_membrane import BaseMembrane
-from env_resolver import Config
 import logging
+import sys
+import os
+from pathlib import Path
+
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # type: ignore[no-redef]
+
+try:
+    from env_resolver import Config
+except ImportError:
+    Config = None  # type: ignore[assignment,misc]
+
 _log = logging.getLogger(__name__)
 
 

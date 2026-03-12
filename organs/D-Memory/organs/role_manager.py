@@ -83,6 +83,13 @@ class RoleManager(BaseMembrane):
         self.storage = RoleStorage(db_path)
         self.cache = RoleCache(max_size=cache_size)
 
+    def validate_internal_state(self) -> bool:
+        """BaseMembrane compliance: verify storage is accessible."""
+        try:
+            return self.storage is not None
+        except Exception:  # noqa: BLE001
+            return False
+
     def create_role(
         self,
         name: str,

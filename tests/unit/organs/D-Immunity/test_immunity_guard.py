@@ -255,7 +255,7 @@ def test_check_permission_allowed_for_known_role(db_path):
     guard = ImmunityGuard(db_path)
     # ImmunityGuard.check_permission returns True/False or raises — catch both
     try:
-        result = guard.check_permission(agent_id="@Prime", action="read", resource="file")
+        result = guard.check_permission(subject="@Prime", action="read", resource="file")
         assert result in (True, False, None) or isinstance(result, str)
     except (AttributeError, TypeError):
         pytest.skip("check_permission signature differs in this version")

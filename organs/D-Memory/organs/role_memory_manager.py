@@ -73,6 +73,16 @@ class RoleMemoryManager(BaseMembrane):
         self.db_path = db_path
         self._init_db()
 
+    def validate_internal_state(self) -> bool:
+        """BaseMembrane compliance: verify DB is accessible."""
+        try:
+            import sqlite3
+            conn = sqlite3.connect(self.db_path)
+            conn.close()
+            return True
+        except Exception:  # noqa: BLE001
+            return False
+
     def _init_db(self):
         """Ensure memory tables exist"""
         with sqlite3.connect(self.db_path) as conn:

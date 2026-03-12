@@ -14,14 +14,31 @@ Summary: '奖惩引擎 v2.0：基于 MEMRL 模型的价值反馈处理，实现�
 """
 from __future__ import annotations
 
-# 🎁 奖惩引擎 v2.0 (Reward & Reputation Engine - RR-01)
+import sqlite3
+
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # type: ignore[no-redef]
+
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+
+try:
+    from metabolic_models import Experience
+except ImportError:
+    from organs.D_Economy.organs.metabolic_models import Experience  # type: ignore[no-redef]
+
+# 🎁 奖惩引擎 v2.0 (Reward & Persistence & Reputation Engine - RR-01)
 # 职责: 基于物理 Experience，动态计算 Utility 并调整 Worker 权重。
 
 
 class RewardEngine(BaseMembrane):
-    def __init__(self):
+    def __init__(self, db_path: str | None = None) -> None:
         super().__init__(metadata_path="organs/D-Economy/organs/reward_engine.py")
-        self.registry_db = str(ProjectPaths.get_core_db_path("registry.db"))
+        if db_path is not None:
+            self.registry_db = db_path
+        else:
+            self.registry_db = str(ProjectPaths.get_core_db_path("registry.db"))
 
     def process_experience(self, exp: Experience):
         """[核心] 处理一个物理经验，并转化为系统激励"""
@@ -65,7 +82,10 @@ class RewardEngine(BaseMembrane):
         return True
 
 
-Reward = RewardEngine()
+try:
+    Reward = RewardEngine()
+except Exception:  # noqa: BLE001
+    Reward = None  # type: ignore[assignment]
 
 if __name__ == "__main__":
     # 事前自审：是否对齐了模型？是的，使用了 Experience Model。
