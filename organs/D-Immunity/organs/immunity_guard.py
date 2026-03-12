@@ -234,6 +234,56 @@ def _is_address_allowed(address: Any, whitelist_str: str) -> bool:
     return False
 
 
+def _is_loopback_address(address: Any) -> bool:
+    """Return True when *address* targets the local host.
+
+    Local daemon health probes and CLI self-checks routinely connect to
+    127.0.0.1 / ::1. Treating these as unauthorized network activity freezes
+    the local agent and makes the runtime self-hostile.
+    """
+    import ipaddress as _ipaddress
+
+    if address is None:
+        return False
+
+    if isinstance(address, (tuple, list)) and len(address) >= 1:
+        host = str(address[0]).strip()
+    elif isinstance(address, str):
+        host = address.strip()
+    else:
+        return False
+
+    if host in {"localhost", "::1"}:
+        return True
+
+    try:
+        return _ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def _is_benign_compile_event(args: tuple[Any, ...]) -> bool:
+    """Return True for runtime-generated compile events that are known-safe.
+
+    CPython's ``dataclasses`` module synthesizes methods by compiling a helper
+    function body that starts with ``def __create_fn__(...)`` and uses the
+    synthetic filename ``<string>``. Treating those startup-time events as TL2
+    threats pollutes daemon logs without surfacing actionable risk.
+    """
+    if len(args) < 2:
+        return False
+
+    source, filename = args[0], args[1]
+    if filename != "<string>":
+        return False
+
+    if isinstance(source, bytes):
+        return source.startswith(b"def __create_fn__(")
+    if isinstance(source, str):
+        return source.startswith("def __create_fn__(")
+    return False
+
+
 class ImmunityGuard(_BaseMembrane, ISecurity):
     """B-OS 免疫层的物理执行器官
 
@@ -836,10 +886,12 @@ class ImmunityGuard(_BaseMembrane, ISecurity):
                 # interfere with pytest's own network operations or test isolation.
                 if "pytest" in sys.modules or os.environ.get("BOS_TEST_MODE"):
                     return
+                address = args[1] if len(args) > 1 else None
+                if _is_loopback_address(address):
+                    return
                 network_whitelist_raw = os.environ.get("BOS_NETWORK_WHITELIST", "").strip()
                 if network_whitelist_raw:
                     # Fine-grained ACL: only allow endpoints listed in BOS_NETWORK_WHITELIST
-                    address = args[1] if len(args) > 1 else None
                     if not _is_address_allowed(address, network_whitelist_raw):
                         if ImmunityGuard._check_whitelist(agent_id, event):
                             return  # Whitelisted agent — allow
@@ -883,6 +935,8 @@ class ImmunityGuard(_BaseMembrane, ISecurity):
 
             # ── TL2: Dynamic code compilation — log only ──────────────────────
             if event == "compile":
+                if _is_benign_compile_event(args):
+                    return
                 _safe_log_threat(agent_id, event, args, 2)
                 # 不阻止，但记录
 

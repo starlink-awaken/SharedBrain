@@ -44,14 +44,10 @@ Tests:
 """
 
 import logging
-import os
 import signal
 import sys
-import tempfile
 from pathlib import Path
 from unittest.mock import MagicMock, patch
-
-import pytest
 
 # ---------------------------------------------------------------------------
 # Ensure repository root is importable
@@ -136,6 +132,45 @@ def test_daemon_start_aborts_on_port_conflict(caplog):
 
     out = caplog.text
     assert "already in use" in out.lower() or "port" in out.lower()
+
+
+# ===========================================================================
+# Test 4b — daemon_start: launches API, health, and MCP processes
+# ===========================================================================
+
+def test_daemon_start_launches_api_and_health_processes(tmp_path):
+    """daemon_start should spawn RPC API, health server, and MCP server."""
+    m = _import_daemon_cmd()
+    log_file = tmp_path / "bos_daemon.log"
+    pid_file = tmp_path / ".bos_daemon.pid"
+
+    popen_calls: list[list[str]] = []
+
+    class _Proc:
+        def __init__(self, pid: int) -> None:
+            self.pid = pid
+
+    def fake_popen(cmd, **_kwargs):
+        popen_calls.append(cmd)
+        return _Proc(20000 + len(popen_calls))
+
+    with patch.object(m, "BOS_LOG_FILE", log_file), \
+         patch.object(m, "BOS_PID_FILE", pid_file), \
+         patch.object(m, "_read_pid", return_value=None), \
+         patch.object(m, "_is_port_in_use", return_value=False), \
+         patch.object(m, "_wait_for_health", return_value=True), \
+         patch("subprocess.Popen", side_effect=fake_popen):
+        m.daemon_start()
+
+    assert len(popen_calls) == 3
+    assert any("uvicorn" in part for part in popen_calls[0])
+    assert any(part == "-m" for part in popen_calls[1])
+    assert any(part == "bos_daemon.main" for part in popen_calls[1])
+    assert popen_calls[2][0] == sys.executable
+    assert popen_calls[2][1] == "-c"
+    assert "MCPServerManager" in popen_calls[2][2]
+    assert "signal.signal(signal.SIGTERM" in popen_calls[2][2]
+    assert "mgr.stop()" in popen_calls[2][2]
 
 
 # ===========================================================================

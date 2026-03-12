@@ -15,9 +15,9 @@ from typing import Any
 
 import yaml
 
-from nucleus.Z_Microkernel.organs import BaseMembrane
-from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry, TaskRequest
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from organs.D_Execution.organs.agent_orchestrator import AgentOrchestratorInterface
+from organs.D_Execution.organs.engine.capability_registry import CapabilityRegistry, TaskRequest
 
 # =============================================================================
 # 0. 形式化摘要 ≝

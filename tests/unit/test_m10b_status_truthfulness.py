@@ -51,29 +51,43 @@ def test_status_text_does_not_claim_passing_tests_when_not_executed(capsys) -> N
 
 
 def test_collect_system_status_avoids_db_backed_probe_initialization(monkeypatch) -> None:
-    import organs.D_Governance.organs.evolution_metrics as evolution_module
-    import organs.D_Monitoring.organs.alert_router as alert_module
-    import organs.D_Monitoring.organs.metrics_collector as metrics_module
+    import builtins
+
+    from bin.bos_cli import status as status_module
+
+    guarded_imports = {
+        "organs.D_Governance.organs.evolution_metrics": 0,
+        "organs.D_Monitoring.organs.alert_router": 0,
+        "organs.D_Monitoring.organs.metrics_collector": 0,
+    }
+    original_import = builtins.__import__
+
+    def guarded_import(
+        name: str,
+        globals: dict | None = None,
+        locals: dict | None = None,
+        fromlist: tuple[str, ...] = (),
+        level: int = 0,
+    ) -> object:
+        if name in guarded_imports:
+            guarded_imports[name] += 1
+            raise AssertionError(f"status probe should remain passive: attempted import of {name}")
+        return original_import(name, globals, locals, fromlist, level)
+
+    monkeypatch.setattr(builtins, "__import__", guarded_import)
+
+    status_module.collect_system_status()
+
+    assert guarded_imports == {
+        "organs.D_Governance.organs.evolution_metrics": 0,
+        "organs.D_Monitoring.organs.alert_router": 0,
+        "organs.D_Monitoring.organs.metrics_collector": 0,
+    }
+
+
+def test_collect_system_status_reports_current_mcp_port() -> None:
     from bin.bos_cli.status import collect_system_status
 
-    counts = {"metrics": 0, "alerts": 0, "evolution": 0}
+    data = collect_system_status()
 
-    class GuardMetricsCollector:
-        def __init__(self) -> None:
-            counts["metrics"] += 1
-
-    class GuardAlertRouter:
-        def __init__(self) -> None:
-            counts["alerts"] += 1
-
-    class GuardEvolutionMetrics:
-        def __init__(self) -> None:
-            counts["evolution"] += 1
-
-    monkeypatch.setattr(metrics_module, "MetricsCollector", GuardMetricsCollector)
-    monkeypatch.setattr(alert_module, "AlertRouter", GuardAlertRouter)
-    monkeypatch.setattr(evolution_module, "EvolutionMetrics", GuardEvolutionMetrics)
-
-    collect_system_status()
-
-    assert counts == {"metrics": 0, "alerts": 0, "evolution": 0}
+    assert data["ports"]["mcp"]["port"] == 7433

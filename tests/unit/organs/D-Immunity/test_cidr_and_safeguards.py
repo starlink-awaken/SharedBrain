@@ -25,7 +25,10 @@ import pytest
 from organs.D_Immunity.organs.immunity_guard import (
     ImmunityGuard,
     _is_address_allowed,
+    _is_benign_compile_event,
+    _is_loopback_address,
 )
+from organs.D_Immunity.organs.monitoring.alert_manager import AlertManager, ImmunityAlertBridge
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -133,6 +136,67 @@ class TestIsAddressAllowed:
 
     def test_empty_whitelist_string_rejected(self):
         assert _is_address_allowed(("192.168.1.1", 80), "") is False
+
+
+class TestIsLoopbackAddress:
+    """Unit tests for local loopback detection used by the audit hook."""
+
+    def test_ipv4_loopback_is_allowed(self):
+        assert _is_loopback_address(("127.0.0.1", 7420)) is True
+
+    def test_ipv6_loopback_is_allowed(self):
+        assert _is_loopback_address(("::1", 7420)) is True
+
+    def test_localhost_name_is_allowed(self):
+        assert _is_loopback_address(("localhost", 7420)) is True
+
+    def test_remote_host_is_not_loopback(self):
+        assert _is_loopback_address(("8.8.8.8", 53)) is False
+
+
+class TestIsBenignCompileEvent:
+    """Known-safe compile events should not be escalated into startup noise."""
+
+    def test_dataclass_helper_compile_is_benign(self):
+        args = (
+            b"def __create_fn__(__dataclass_HAS_DEFAULT_FACTORY__):\n return None\n",
+            "<string>",
+        )
+        assert _is_benign_compile_event(args) is True
+
+    def test_regular_compile_is_not_benign(self):
+        args = (b"print('hello world')", "<string>")
+        assert _is_benign_compile_event(args) is False
+
+
+class TestImmunityAlertBridgeThreshold:
+    """TL2 should remain audit-only; TL3+ should escalate into alerts."""
+
+    def test_tl2_does_not_trigger_alert(self, monkeypatch):
+        bridge = ImmunityAlertBridge(AlertManager())
+        calls: list[str] = []
+        monkeypatch.setattr(
+            bridge,
+            "_trigger_security_alert",
+            lambda threat: calls.append(threat.event),
+        )
+
+        bridge.on_threat_detected("UNKNOWN", "compile", (), 2, "LOGGED")
+
+        assert calls == []
+
+    def test_tl3_triggers_alert(self, monkeypatch):
+        bridge = ImmunityAlertBridge(AlertManager())
+        calls: list[str] = []
+        monkeypatch.setattr(
+            bridge,
+            "_trigger_security_alert",
+            lambda threat: calls.append(threat.event),
+        )
+
+        bridge.on_threat_detected("UNKNOWN", "RBAC_VIOLATION:test", (), 3, "WARNED")
+
+        assert calls == ["RBAC_VIOLATION:test"]
 
 
 # ===========================================================================

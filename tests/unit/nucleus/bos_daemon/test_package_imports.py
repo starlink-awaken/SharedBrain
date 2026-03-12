@@ -1,0 +1,38 @@
+"""
+---
+Type: TestSuite
+Status: ACTIVE
+Version: 1.0.0
+Authority: TEST-03
+Layer: L4
+Domain: nucleus/bos_daemon
+Keywords: [package, import, lazy, daemon]
+Summary: "Unit tests for bos_daemon package import behavior"
+---
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).parent.parent.parent.parent.parent
+INFRA = ROOT / "nucleus" / "Z-Microkernel" / "infrastructure"
+
+for p in [str(ROOT), str(INFRA)]:
+    if p not in sys.path:
+        sys.path.insert(0, p)
+
+
+def test_bos_daemon_package_lazy_imports_main():
+    """Package import should not pre-load ``bos_daemon.main`` before ``-m`` execution."""
+    for mod in list(sys.modules.keys()):
+        if mod == "bos_daemon" or mod.startswith("bos_daemon."):
+            del sys.modules[mod]
+
+    import bos_daemon
+
+    assert "bos_daemon.main" not in sys.modules
+
+    _ = bos_daemon.BosDaemon
+
+    assert "bos_daemon.main" in sys.modules

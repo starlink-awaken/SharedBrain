@@ -24,6 +24,7 @@ import unittest
 import uuid
 from unittest.mock import patch
 
+from nucleus.Z_Microkernel.mesh.protocols import bos_agent_router_bridge
 from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
 
 
@@ -38,8 +39,8 @@ class TestParallelOrchestration(unittest.TestCase):
         if os.path.exists(self.test_db):
             os.remove(self.test_db)
 
-    @patch("organs.D_Execution.organs.agent_orchestrator.ArterialOrchestrator._resolve_target")
-    @patch("nucleus.Z_Microkernel.organs.bos_agent_router_bridge.agent_send_envelope")
+    @patch.object(ArterialOrchestrator, "_resolve_target")
+    @patch.object(bos_agent_router_bridge, "agent_send_envelope")
     def test_dispatch_tasks_parallel(self, mock_agent_send, mock_resolve_target):
         """测试任务的并行分发"""
         from threading import Lock

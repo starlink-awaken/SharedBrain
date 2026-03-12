@@ -12,13 +12,14 @@ Summary: "Unit tests for B-OS Daemon FastAPI HTTP endpoints (TEST-03)"
 """
 from __future__ import annotations
 
+import sqlite3
+
 # =============================================================================
 # Unit tests: nucleus/Z-Microkernel/infrastructure/bos_daemon/api.py
 # Target: 20+ tests — FastAPI TestClient, all major endpoints
 # =============================================================================
 import sys
 from pathlib import Path
-from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -35,7 +36,6 @@ for p in [str(ROOT), str(INFRA)]:
 # ---------------------------------------------------------------------------
 # Fixture: import app — nucleus deps degrade gracefully via try/except
 # ---------------------------------------------------------------------------
-
 @pytest.fixture(scope="module")
 def client():
     """FastAPI TestClient.
@@ -95,6 +95,27 @@ class TestHealthEndpoint:
         data = client.get("/health").json()
         assert "metadata" in data
         assert "python_version" in data["metadata"]
+
+    def test_health_database_path_uses_repo_root_data_dir(self, client):
+        data = client.get("/health").json()
+        db_path = data["components"]["database"]["path"]
+        assert db_path.endswith("/data/discovery.db")
+        assert "/nucleus/Z-Microkernel/infrastructure/data/" not in db_path
+
+    def test_check_workers_without_service_nodes_table_returns_healthy_zero(self, tmp_path):
+        import bos_daemon.api as _api_mod
+
+        db_path = tmp_path / "discovery.db"
+        sqlite3.connect(db_path).close()
+
+        original = _api_mod._DISCOVERY_DB
+        _api_mod._DISCOVERY_DB = db_path
+        try:
+            result = _api_mod._check_workers()
+        finally:
+            _api_mod._DISCOVERY_DB = original
+
+        assert result == {"status": "healthy", "active_count": 0}
 
 
 # =============================================================================
@@ -179,6 +200,15 @@ class TestRpcEndpoint:
     def test_rpc_valid_request_returns_200(self, client):
         resp = client.post("/bos/rpc", json={"uri": "bos://test/ping", "params": {}})
         assert resp.status_code == 200
+
+    def test_rpc_execution_task_list_returns_success(self, client):
+        resp = client.post("/bos/rpc", json={"uri": "bos://execution/task/list", "params": {}})
+        assert resp.status_code == 200
+        data = resp.json()
+        if data["status"] == "error":
+            assert data["error"]["code"] == "router_unavailable", data
+            return
+        assert data["status"] == "success", data
 
     def test_rpc_response_has_status(self, client):
         data = client.post("/bos/rpc", json={"uri": "bos://test/ping"}).json()

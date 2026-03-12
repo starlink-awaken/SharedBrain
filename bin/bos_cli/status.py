@@ -27,12 +27,12 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 
 import argparse
 import hashlib
-import importlib.util
 import json
+import os
+import sys
 from datetime import date
+from pathlib import Path
 from typing import Any
-
-import click
 
 from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
 
@@ -62,6 +62,10 @@ def _daily_axiom() -> str:
 
 ensure_project_root_on_sys_path()
 
+_API_PORT = int(os.environ.get("BOS_API_PORT", "7420"))
+_MCP_PORT = int(os.environ.get("BOS_MCP_PORT", "7433"))
+_HEALTH_PORT = int(os.environ.get("BOS_HEALTH_PORT", "8080"))
+
 # ---------------------------------------------------------------------------
 # Optional rich console (graceful fallback)
 # ---------------------------------------------------------------------------
@@ -80,13 +84,13 @@ except ImportError:
     _RICH = False
 
     def print_error(msg: str) -> None:
-        click.echo(f"[ERROR] {msg}", err=True)
+        print(f"[ERROR] {msg}", file=sys.stderr)
 
     def print_info(msg: str) -> None:
-        click.echo(f"[INFO] {msg}")
+        print(f"[INFO] {msg}")
 
     def print_success(msg: str) -> None:
-        click.echo(f"[OK] {msg}")
+        print(f"[OK] {msg}")
 
 
 def _coerce_int(value: object, default: int = 0) -> int:
@@ -103,6 +107,20 @@ def _coerce_int(value: object, default: int = 0) -> int:
         except ValueError:
             return default
     return default
+
+
+def _module_source_exists(module_name: str) -> bool:
+    """Return True when a module or package source exists on disk.
+
+    This is intentionally filesystem-only: status probes must not import
+    runtime-heavy packages just to answer availability questions.
+    """
+    module_path = Path(*module_name.split("."))
+    candidates = [
+        PROJECT_ROOT / module_path.with_suffix(".py"),
+        PROJECT_ROOT / module_path / "__init__.py",
+    ]
+    return any(candidate.exists() for candidate in candidates)
 
 
 # ---------------------------------------------------------------------------
@@ -135,33 +153,46 @@ _DOMAIN_META: dict[str, dict[str, str]] = {
 _DOMAIN_FILE_CEILING = 30
 
 
+def _discover_live_domains() -> list[tuple[str, Path]]:
+    """Return canonical live domain names with their backing filesystem path."""
+    organs_dir = PROJECT_ROOT / "organs"
+    if not organs_dir.exists():
+        return []
+
+    discovered: list[tuple[str, Path]] = []
+    seen: set[str] = set()
+    domain_dirs = sorted(
+        path
+        for path in organs_dir.iterdir()
+        if path.is_dir() and (path.name.startswith("D-") or path.name.startswith("D_"))
+    )
+    for path in domain_dirs:
+        canonical_name = path.name.replace("_", "-")
+        if canonical_name in seen:
+            continue
+        seen.add(canonical_name)
+        discovered.append((canonical_name, path))
+    return discovered
+
+
 def _compute_domain_maturity() -> dict[str, dict[str, object]]:
     """Compute domain maturity dynamically from live organs/ directory.
 
     maturity_pct is derived from the count of .py source files in each D-*
-    subdirectory, normalised against _DOMAIN_FILE_CEILING.  When a domain
-    directory does not exist on disk the entry is still included with pct=0
-    so callers always see a consistent key-set.
+    subdirectory, normalised against _DOMAIN_FILE_CEILING. Only domains that
+    actually exist on disk are reported, so the dashboard stays aligned with
+    the current repository layout instead of historical placeholders.
     """
-    organs_dir = PROJECT_ROOT / "organs"
     result: dict[str, dict[str, object]] = {}
-
-    for domain_name, meta in _DOMAIN_META.items():
-        # Accept both hyphenated (D-Gateway) and underscored (D_Gateway) layouts
-        underscore_name = domain_name.replace("-", "_")
-        candidates = [
-            organs_dir / domain_name,
-            organs_dir / underscore_name,
-        ]
-        py_count = 0
-        for candidate in candidates:
-            if candidate.exists():
-                py_count += sum(1 for _ in candidate.rglob("*.py"))
-                break  # use first match
-
+    for canonical_name, path in _discover_live_domains():
+        meta = _DOMAIN_META.get(
+            canonical_name,
+            {"phase": "unknown", "note": "Discovered from filesystem"},
+        )
+        py_count = sum(1 for _ in path.rglob("*.py"))
         maturity_pct = min(100, round(py_count / _DOMAIN_FILE_CEILING * 100))
-        result[domain_name] = {
-            "label": domain_name,
+        result[canonical_name] = {
+            "label": canonical_name,
             "maturity_pct": maturity_pct,
             "phase": meta["phase"],
             "note": meta["note"],
@@ -185,8 +216,7 @@ def _progress_bar(pct: int, width: int = 10) -> str:
 def _probe_metrics() -> dict[str, object]:
     """Passively detect whether the metrics subsystem is present."""
     module_name = "organs.D_Monitoring.organs.metrics_collector"
-    spec = importlib.util.find_spec(module_name)
-    if spec is None:
+    if not _module_source_exists(module_name):
         return {"available": False, "collector": None, "mode": "missing"}
 
     metrics_db = PROJECT_ROOT / "data" / "db" / "organs" / "monitoring" / "metrics.db"
@@ -201,8 +231,7 @@ def _probe_metrics() -> dict[str, object]:
 def _probe_alerts() -> dict[str, object]:
     """Passively detect whether the alert subsystem is present."""
     module_name = "organs.D_Monitoring.organs.alert_router"
-    spec = importlib.util.find_spec(module_name)
-    if spec is None:
+    if not _module_source_exists(module_name):
         return {"available": False, "active_count": 0, "mode": "missing"}
 
     alerts_db = PROJECT_ROOT / "data" / "db" / "organs" / "monitoring" / "alerts.db"
@@ -215,15 +244,15 @@ def _probe_alerts() -> dict[str, object]:
 
 
 def _probe_workers() -> dict[str, object]:
-    """Try to get worker count from WorkerRegistry."""
-    try:
-        from organs.D_Execution.organs.worker_registry import WorkerRegistry
+    """Passively detect worker subsystem availability.
 
-        reg = WorkerRegistry()
-        workers: object = getattr(reg, "list_workers", lambda: [])()
-        return {"available": True, "count": len(workers) if isinstance(workers, list) else 0}
-    except Exception:  # noqa: BLE001
-        return {"available": False, "count": 0}
+    Avoid instantiating WorkerRegistry because that import path currently
+    drags in runtime membranes and security side effects.
+    """
+    module_name = "organs.D_Execution.organs.worker_registry"
+    if not _module_source_exists(module_name):
+        return {"available": False, "count": 0, "mode": "missing"}
+    return {"available": True, "count": 0, "mode": "passive"}
 
 
 def _probe_last_gate_review() -> dict[str, object]:
@@ -257,8 +286,7 @@ def _discover_test_inventory() -> int:
 def _probe_evolution() -> dict[str, object]:
     """Passively report evolution inventory without opening governance databases."""
     module_name = "organs.D_Governance.organs.evolution_metrics"
-    spec = importlib.util.find_spec(module_name)
-    if spec is None:
+    if not _module_source_exists(module_name):
         return {
             "available": False,
             "archetypes": 0,
@@ -316,7 +344,7 @@ def _probe_ports() -> dict[str, bool]:
     """
     import socket
 
-    ports = {7420: False, 7421: False, 8080: False}
+    ports = {_API_PORT: False, _MCP_PORT: False, _HEALTH_PORT: False}
     for port in ports:
         try:
             with socket.create_connection(("127.0.0.1", port), timeout=0.5):
@@ -331,10 +359,7 @@ def _count_configured_domains() -> int:
 
     Returns the filesystem-verified count; never uses hardcoded constants.
     """
-    organs_dir = PROJECT_ROOT / "organs"
-    if not organs_dir.exists():
-        return 0
-    return sum(1 for p in organs_dir.iterdir() if p.is_dir() and p.name.startswith("D-"))
+    return len(_discover_live_domains())
 
 
 def collect_system_status(verbose: bool = False) -> dict[str, object]:
@@ -387,7 +412,7 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
         tests_status: str = str(daemon_data.get("tests_status", "unverified"))
         uptime: object = daemon_data.get("uptime_seconds", "online")
     else:
-        tests_status = "unverified"  # Daemon offline → we haven't run tests; status is unverified
+        tests_status = "unverified"
         uptime = "offline"
 
     status: dict[str, object] = {
@@ -403,9 +428,12 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
         "avg_maturity_pct": avg_maturity,
         "domains": domains_detail,
         "ports": {
-            "api": {"port": 7420, "listening": port_status.get(7420, False)},
-            "mcp": {"port": 7421, "listening": port_status.get(7421, False)},
-            "health": {"port": 8080, "listening": port_status.get(8080, False)},
+            "api": {"port": _API_PORT, "listening": port_status.get(_API_PORT, False)},
+            "mcp": {"port": _MCP_PORT, "listening": port_status.get(_MCP_PORT, False)},
+            "health": {
+                "port": _HEALTH_PORT,
+                "listening": port_status.get(_HEALTH_PORT, False),
+            },
         },
         "alerts": {
             "active": alerts.get("active_count", 0),
@@ -460,8 +488,9 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     configured_domains = data.get("domains_configured", data.get("domains_total", "?"))
     active_domains = data.get("domains_active", 0)
     uptime = data.get("uptime", "unknown")
+    tests_status = str(data.get("tests_status", "unknown"))
+    tests_note = str(data.get("tests_note", "")).strip()
     tests_discovered = data.get("tests_discovered", "?")
-    tests_status_val = data.get("tests_status", "unverified")
     daemon_online: bool = bool(data.get("daemon_online", False))
     daemon_indicator = "✅ online" if daemon_online else "○ offline  (run: bos daemon start)"
 
@@ -475,18 +504,21 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     hlt_listening = bool(hlt_port.get("listening", False)) if isinstance(hlt_port, dict) else False
 
     console.rule("[bold cyan]B-OS System Status")
-    click.echo("══════════════════════════════════════")
-    click.echo(f"Health:      {health_icon} {health}")
-    click.echo(f"Daemon:      {daemon_indicator}")
-    click.echo(f"域:          {active_domains}/{configured_domains} 已配置  (organs/D-* 目录数)")
-    click.echo(f"API 端口:    {_port_indicator(api_listening, 7420)}")
-    click.echo(f"MCP 端口:    {_port_indicator(mcp_listening, 7421)}")
-    click.echo(f"健康端口:    {_port_indicator(hlt_listening, 8080)}")
-    click.echo(f"Uptime:      {uptime}")
-    click.echo(f"测试文件:    {tests_discovered} 个已发现 (运行状态: {tests_status_val})")
-    click.echo()
+    print("══════════════════════════════════════")
+    print(f"Health:      {health_icon} {health}")
+    print(f"Daemon:      {daemon_indicator}")
+    print(f"域:          {active_domains}/{configured_domains} 已配置  (organs/D-* 目录数)")
+    print(f"API 端口:    {_port_indicator(api_listening, _API_PORT)}")
+    print(f"MCP 端口:    {_port_indicator(mcp_listening, _MCP_PORT)}")
+    print(f"健康端口:    {_port_indicator(hlt_listening, _HEALTH_PORT)}")
+    print(f"Uptime:      {uptime}")
+    tests_line = f"测试文件:    {tests_discovered} 个已发现 (运行状态: {tests_status})"
+    if tests_note:
+        tests_line = f"{tests_line} {tests_note}"
+    print(tests_line)
+    print()
 
-    click.echo("Domain Maturity:")
+    print("Domain Maturity:")
     domains = data.get("domains", [])
     if isinstance(domains, list):
         for domain in domains:
@@ -495,31 +527,31 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
             bar = str(domain.get("bar", _progress_bar(pct)))
             note = str(domain.get("note", ""))
             if verbose:
-                click.echo(f"  {name:<20} {bar}  {pct:3d}%  — {note}")
+                print(f"  {name:<20} {bar}  {pct:3d}%  — {note}")
             else:
-                click.echo(f"  {name:<20} {bar}  {pct:3d}%")
-    click.echo()
+                print(f"  {name:<20} {bar}  {pct:3d}%")
+    print()
 
     alerts_data = data.get("alerts", {})
     alert_count = 0
     if isinstance(alerts_data, dict):
         alert_count = _coerce_int(alerts_data.get("active", 0))
-    click.echo(f"Recent Alerts:     {alert_count} active")
+    print(f"Recent Alerts:     {alert_count} active")
 
     workers_data = data.get("workers", {})
     if isinstance(workers_data, dict):
         worker_avail = workers_data.get("subsystem_available", False)
         worker_count = _coerce_int(workers_data.get("count", 0))
         if worker_avail:
-            click.echo(f"Active Workers:    {worker_count}")
+            print(f"Active Workers:    {worker_count}")
         else:
-            click.echo("Active Workers:    (subsystem offline)")
+            print("Active Workers:    (subsystem offline)")
 
     last_gate = data.get("last_gate_review")
     if last_gate:
-        click.echo(f"Last Gate Review:  {last_gate}")
+        print(f"Last Gate Review:  {last_gate}")
     else:
-        click.echo("Last Gate Review:  (none recorded)")
+        print("Last Gate Review:  (none recorded)")
 
     # Evolution metrics line
     evo_data = data.get("evolution", {})
@@ -528,23 +560,27 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
         adrs = evo_data.get("adrs", 0)
         success_pct = evo_data.get("success_rate_pct", 0.0)
         if isinstance(success_pct, (float, int)):
-            click.echo(f"Evolution:         {archetypes} archetypes, {adrs} ADRs, {success_pct:.1f}% success rate")
+            print(
+                f"Evolution:         {archetypes} archetypes, {adrs} ADRs, {success_pct:.1f}% success rate"
+            )
         else:
-            click.echo(f"Evolution:         {archetypes} archetypes, {adrs} ADRs, success rate unavailable")
+            print(
+                f"Evolution:         {archetypes} archetypes, {adrs} ADRs, success rate unavailable"
+            )
     else:
-        click.echo("Evolution:         (subsystem offline)")
+        print("Evolution:         (subsystem offline)")
 
     if verbose:
         probes = data.get("probes", {})
         if probes and isinstance(probes, dict):
-            click.echo()
-            click.echo("Subsystem Probes:")
+            print()
+            print("Subsystem Probes:")
             for probe_name, probe_data in probes.items():
                 avail = (
                     probe_data.get("available", False) if isinstance(probe_data, dict) else False
                 )
                 icon = "✅" if avail else "⚠️"
-                click.echo(f"  {icon} {probe_name}")
+                print(f"  {icon} {probe_name}")
 
     # ── Axiom Footer (PRD-009) ──────────────────────────────────────────────
     axiom = _daily_axiom()
@@ -553,7 +589,7 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     domains_a = data.get("domains_active", 0)
     domains_t = data.get("domains_configured", data.get("domains_total", "?"))
     tests_n = data.get("tests_discovered", "?")
-    click.echo()
+    print()
     if _RICH and console is not None:
         try:
             from rich.text import Text
@@ -566,12 +602,12 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
             footer.append(axiom, style="italic dim cyan")
             console.print(footer)
         except Exception:  # noqa: BLE001
-            click.echo(f"B-OS v{version_str} │ {domains_a}/{domains_t} 域 │ {tests_n} 测试文件已发现")
-            click.echo(f"  ⚡ {axiom}")
+            print(f"B-OS v{version_str} │ {domains_a}/{domains_t} 域 │ {tests_n} 测试文件已发现")
+            print(f"  ⚡ {axiom}")
     else:
-        click.echo(f"B-OS v{version_str} │ {domains_a}/{domains_t} 域 │ {tests_n} 测试文件已发现")
-        click.echo(f"  ⚡ {axiom}")
-    click.echo()
+        print(f"B-OS v{version_str} │ {domains_a}/{domains_t} 域 │ {tests_n} 测试文件已发现")
+        print(f"  ⚡ {axiom}")
+    print()
 
 
 # ---------------------------------------------------------------------------
@@ -587,7 +623,7 @@ def handle_bos_status(args: argparse.Namespace) -> None:
     data = collect_system_status(verbose=verbose)
 
     if output_json:
-        click.echo(json.dumps(data, indent=2, default=str))
+        print(json.dumps(data, indent=2, default=str))
     else:
         _render_status_text(data, verbose=verbose)
 

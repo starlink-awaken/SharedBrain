@@ -45,6 +45,35 @@ Execution Coordinator - 执行协调器 (异步增强版)
 _log = logging.getLogger(__name__)
 
 
+class _FallbackAgentOrchestrator:
+    """Minimal fallback used when the full orchestrator import is unavailable."""
+
+    db_path: str | None = None
+    _swarm_manager: Any = None
+
+    def get_status(self) -> dict[str, Any]:
+        return {"agents": []}
+
+    def start_agent(self, agent_id: str) -> str:
+        raise RuntimeError(f"Agent orchestrator unavailable for agent '{agent_id}'")
+
+    def stop_agent(self, _agent_id: str) -> bool:
+        return False
+
+
+class _FallbackToolDispatcher:
+    """Minimal fallback used when the full tool dispatcher import is unavailable."""
+
+    def call(self, tool_id: str, action: str, _params: dict[str, Any] | None = None) -> dict[str, Any]:
+        return {
+            "status": "error",
+            "message": f"Tool dispatcher unavailable for '{tool_id}/{action}'",
+        }
+
+    def list_tools(self) -> list[str]:
+        return []
+
+
 class ExecutionCoordinator(BaseMembrane):
     """执行协调器 - 协调 Agent 和 Tool 之间的交互 (Async)"""
 
@@ -61,14 +90,22 @@ class ExecutionCoordinator(BaseMembrane):
         super().__init__(metadata_path="D-Execution/organs/execution_coordinator.py")
 
         if agent_orchestrator is None:
-            from organs.D_Execution.organs.agent_orchestrator import Orchestrator
+            try:
+                from organs.D_Execution.organs.agent_orchestrator import Orchestrator
 
-            agent_orchestrator = Orchestrator
+                agent_orchestrator = Orchestrator
+            except Exception as exc:  # noqa: BLE001
+                _log.warning("Agent orchestrator unavailable during coordinator init: %s", exc)
+                agent_orchestrator = _FallbackAgentOrchestrator()
 
         if tool_dispatcher is None:
-            from organs.D_Execution.organs.tool_dispatcher import Dispatcher
+            try:
+                from organs.D_Execution.organs.tool_dispatcher import Dispatcher
 
-            tool_dispatcher = Dispatcher
+                tool_dispatcher = Dispatcher
+            except Exception as exc:  # noqa: BLE001
+                _log.warning("Tool dispatcher unavailable during coordinator init: %s", exc)
+                tool_dispatcher = _FallbackToolDispatcher()
 
         self.agent_orchestrator = agent_orchestrator
         self.tool_dispatcher = tool_dispatcher
@@ -115,8 +152,10 @@ class ExecutionCoordinator(BaseMembrane):
 
     async def call(self, uri: str, params: dict[str, Any] = None) -> Any:
         """(Async) 通过 BOS-URI 调用资源"""
-        # 执行代谢检查
-        self._constraint_check(f"uri_call: {uri}")
+        # The coordinator is the control-plane router for execution RPC.
+        # Charging metabolic tax here recursively re-enters bos://economy/*
+        # through Coordinator.call(), which can stall ASGI/TestClient flows.
+        # Downstream organs still perform their own membrane checks.
 
         try:
             from nucleus.interfaces.bos_uri import BOSUri

@@ -19,10 +19,11 @@ import uuid
 from abc import ABC, abstractmethod
 from typing import Any
 
-from nucleus.Z_Microkernel.organs import BaseMembrane, bos_agent_router_bridge
-from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry, TaskRequest
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.mesh.protocols import bos_agent_router_bridge
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from organs.D_Economy.organs.energy_ledger import Ledger
+from organs.D_Execution.organs.engine.capability_registry import CapabilityRegistry, TaskRequest
 
 # =============================================================================
 # 0. 形式化摘要 ≝

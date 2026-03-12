@@ -401,8 +401,8 @@ class ImmunityAlertBridge:
         self._threat_history.append(threat)
         self._agent_threat_counts[agent_id] = self._agent_threat_counts.get(agent_id, 0) + 1
 
-        # 触发告警 (TL >= 2)
-        if threat_level >= 2:
+        # TL2 is "log only" in ImmunityGuard. Only escalate TL3+ into alert noise.
+        if threat_level >= 3:
             self._trigger_security_alert(threat)
 
         # 记录指标

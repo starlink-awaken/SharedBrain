@@ -53,8 +53,9 @@ from pydantic import BaseModel
 # ---------------------------------------------------------------------------
 # Ensure the repository root is on sys.path so nucleus sub-packages resolve
 # regardless of how this module is imported.
+# api.py lives at nucleus/Z-Microkernel/infrastructure/bos_daemon/api.py.
 # ---------------------------------------------------------------------------
-_REPO_ROOT = Path(__file__).parent.parent
+_REPO_ROOT = Path(__file__).resolve().parents[4]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
@@ -94,6 +95,38 @@ except ImportError:
 # Module-level singletons (only instantiated when the underlying class loaded)
 # ---------------------------------------------------------------------------
 _session_manager: Any = _SessionManager() if _session_manager_available else None
+_router_import_error: str = ""
+
+
+def _ensure_router_loaded() -> tuple[bool, Any]:
+    """Best-effort lazy router import for environments with transient import order issues."""
+    global _Router, _router_available, _router_import_error
+    if _router_available and _Router is not None:
+        return True, _Router
+
+    try:
+        from nucleus.Z_Microkernel.organs.uri_router import Router as router
+
+        _Router = router
+        _router_available = True
+        _router_import_error = ""
+        return True, _Router
+    except ImportError as package_exc:
+        try:
+            from uri_router import Router as router
+
+            _Router = router
+            _router_available = True
+            _router_import_error = ""
+            return True, _Router
+        except ImportError as legacy_exc:
+            exc = legacy_exc
+            if str(package_exc):
+                exc = ImportError(f"{package_exc}; fallback failed: {legacy_exc}")
+        _Router = None  # type: ignore[assignment,misc]
+        _router_available = False
+        _router_import_error = str(exc)
+        return False, None
 
 # ---------------------------------------------------------------------------
 # Port configuration
@@ -280,15 +313,17 @@ async def _dispatch_rpc(req: RpcRequest) -> dict[str, Any]:
     """Forward a ``bos://`` URI call through the organ router."""
     _log.debug("📥 [Daemon] Received RPC: %s", req.uri)
     try:
-        if not _router_available or _Router is None:
+        router_ready, router = _ensure_router_loaded()
+        if not router_ready or router is None:
             return _error_response(
                 "router_unavailable",
                 "Router subsystem unavailable",
                 component="bos_daemon.rpc",
                 hint="Start the daemon with the full runtime environment so the router can load.",
+                detail={"import_error": _router_import_error} if _router_import_error else None,
             )
         params = req.params or req.payload or {}
-        result: Any = await _Router.call(req.uri, params)
+        result: Any = await router.call(req.uri, params)
         if isinstance(result, dict):
             return _normalize_error_result(result, component="bos_daemon.rpc")
         return result  # type: ignore[return-value]
@@ -403,16 +438,31 @@ def _check_database(db_path: Path = _DISCOVERY_DB) -> dict[str, Any]:
 
 
 def _check_workers() -> dict[str, Any]:
-    """Return active worker count from Discovery, or count=0/unknown on failure."""
+    """Return active worker count from the discovery DB."""
     try:
-        if _discovery_available and _Discovery is not None:
-            snapshot = _Discovery.list_all()
-            # snapshot keys are node URIs; count unique non-daemon entries
-            count = len(snapshot) if isinstance(snapshot, dict) else 0
-            return {"status": "healthy", "active_count": count}
+        if not _DISCOVERY_DB.exists():
+            return {"status": "healthy", "active_count": 0}
+
+        con = sqlite3.connect(f"file:{_DISCOVERY_DB}?mode=ro", uri=True, timeout=2.0)
+        with con:
+            try:
+                row = con.execute(
+                    """
+                    SELECT COUNT(*)
+                    FROM service_nodes
+                    WHERE status = 'ALIVE' AND last_seen > ?
+                    """,
+                    (time.time() - 30.0,),
+                ).fetchone()
+            except sqlite3.OperationalError as exc:
+                if "no such table" in str(exc).lower():
+                    return {"status": "healthy", "active_count": 0}
+                raise
+        con.close()
+        count = int(row[0]) if row else 0
+        return {"status": "healthy", "active_count": count}
     except Exception:  # noqa: BLE001
-        pass
-    return {"status": "unknown", "active_count": 0}
+        return {"status": "unknown", "active_count": 0}
 
 
 def _overall_status(components: dict[str, dict[str, Any]]) -> str:
@@ -491,8 +541,9 @@ async def readiness_endpoint():  # noqa: ANN201
         all_ok = False
 
     # Check 2: Router subsystem loaded
-    checks["router"] = "ok" if _router_available else "unavailable"
-    if not _router_available:
+    router_ready, _ = _ensure_router_loaded()
+    checks["router"] = "ok" if router_ready else "unavailable"
+    if not router_ready:
         all_ok = False
 
     # Check 3: Session manager loaded

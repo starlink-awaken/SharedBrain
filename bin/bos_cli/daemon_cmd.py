@@ -37,6 +37,8 @@ from pathlib import Path
 import click
 
 BOS_API_PORT = int(os.environ.get("BOS_API_PORT", "7420"))
+BOS_HEALTH_PORT = int(os.environ.get("BOS_HEALTH_PORT", "8080"))
+BOS_MCP_PORT = int(os.environ.get("BOS_MCP_PORT", "7433"))
 _BOS_ROOT = Path(os.environ.get("BOS_ROOT", Path(__file__).resolve().parents[2]))
 BOS_PID_FILE = _BOS_ROOT / ".bos_daemon.pid"
 BOS_LOG_FILE = _BOS_ROOT / "logs" / "bos_daemon.log"
@@ -64,16 +66,47 @@ def _is_port_in_use(port: int) -> bool:
 def _read_pid() -> int | None:
     """Return the PID from BOS_PID_FILE or None if absent / stale."""
     try:
-        pid = int(BOS_PID_FILE.read_text().strip())
-        # Verify the process is still alive
+        payload = BOS_PID_FILE.read_text().strip()
+        if not payload:
+            return None
+        if payload.startswith("{"):
+            data = json.loads(payload)
+            pid = int(data.get("api_pid", 0))
+        else:
+            pid = int(payload)
         os.kill(pid, 0)
         return pid
-    except (FileNotFoundError, ValueError, ProcessLookupError, PermissionError):
+    except (FileNotFoundError, ValueError, ProcessLookupError, PermissionError, json.JSONDecodeError):
+        return None
+
+
+def _read_pid_bundle() -> dict[str, int] | None:
+    """Return pid metadata from BOS_PID_FILE, supporting legacy single-pid files."""
+    try:
+        payload = BOS_PID_FILE.read_text().strip()
+        if not payload:
+            return None
+        if payload.startswith("{"):
+            data = json.loads(payload)
+            result: dict[str, int] = {}
+            for key in ("api_pid", "health_pid", "mcp_pid"):
+                value = data.get(key)
+                if value is None:
+                    continue
+                pid = int(value)
+                os.kill(pid, 0)
+                result[key] = pid
+            return result or None
+
+        pid = int(payload)
+        os.kill(pid, 0)
+        return {"api_pid": pid}
+    except (FileNotFoundError, ValueError, ProcessLookupError, PermissionError, json.JSONDecodeError):
         return None
 
 
 def _health_check(timeout_s: float = 2.0) -> bool:
-    """Return True when the daemon's /health endpoint responds."""
+    """Return True when the RPC API health endpoint responds."""
     url = f"http://127.0.0.1:{BOS_API_PORT}/health"
     try:
         with urllib.request.urlopen(url, timeout=timeout_s):
@@ -82,14 +115,58 @@ def _health_check(timeout_s: float = 2.0) -> bool:
         return False
 
 
+def _health_server_check(timeout_s: float = 2.0) -> bool:
+    """Return True when the standalone health server responds on BOS_HEALTH_PORT."""
+    url = f"http://127.0.0.1:{BOS_HEALTH_PORT}/health"
+    try:
+        with urllib.request.urlopen(url, timeout=timeout_s):
+            return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _mcp_check(timeout_s: float = 2.0) -> bool:
+    """Return True when the MCP server responds on BOS_MCP_PORT."""
+    url = f"http://127.0.0.1:{BOS_MCP_PORT}/health"
+    try:
+        with urllib.request.urlopen(url, timeout=timeout_s):
+            return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def _wait_for_health(max_wait_s: int = 15, interval_s: float = 0.5) -> bool:
-    """Poll /health until it responds or *max_wait_s* elapses."""
+    """Poll until RPC, standalone health, and MCP endpoints all respond."""
     deadline = time.monotonic() + max_wait_s
     while time.monotonic() < deadline:
-        if _health_check():
+        if _health_check() and _health_server_check() and _mcp_check():
             return True
         time.sleep(interval_s)
     return False
+
+
+def _build_mcp_runner() -> str:
+    """Return the inline Python program used to host the MCP server process."""
+    return "\n".join(
+        [
+            "import os",
+            "import signal",
+            "import sys",
+            "import threading",
+            f"sys.path.insert(0, {str(_BOS_ROOT)!r})",
+            f"os.environ['BOS_ROOT'] = {str(_BOS_ROOT)!r}",
+            "from organs.D_Gateway.organs.mcp_server import MCPServerManager",
+            "mgr = MCPServerManager()",
+            f"mgr.start(port={BOS_MCP_PORT})",
+            "_stop = threading.Event()",
+            "def _shutdown(*_args):",
+            "    mgr.stop()",
+            "    _stop.set()",
+            "signal.signal(signal.SIGTERM, _shutdown)",
+            "signal.signal(signal.SIGINT, _shutdown)",
+            "_stop.wait()",
+        ]
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -110,6 +187,14 @@ def daemon_start() -> None:
         _log.error("Port %d is already in use by another process.", BOS_API_PORT)
         _log.error("   Set BOS_API_PORT=<other_port> to use a different port.")
         return
+    if _is_port_in_use(BOS_HEALTH_PORT):
+        _log.error("Health port %d is already in use by another process.", BOS_HEALTH_PORT)
+        _log.error("   Set BOS_HEALTH_PORT=<other_port> to use a different port.")
+        return
+    if _is_port_in_use(BOS_MCP_PORT):
+        _log.error("MCP port %d is already in use by another process.", BOS_MCP_PORT)
+        _log.error("   Set BOS_MCP_PORT=<other_port> to use a different port.")
+        return
 
     # 3. Build PYTHONPATH
     extra_paths = [str(_BOS_ROOT), str(_INFRA_PATH)]
@@ -120,10 +205,10 @@ def daemon_start() -> None:
     # 4. Ensure log directory exists
     BOS_LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
 
-    # 5. Launch uvicorn in the background
+    # 5. Launch API + standalone health server + MCP server in the background
     log_fh = open(BOS_LOG_FILE, "a")  # noqa: WPS515 — intentional; closed by child
     try:
-        proc = subprocess.Popen(
+        api_proc = subprocess.Popen(
             [
                 sys.executable,
                 "-m",
@@ -141,14 +226,52 @@ def daemon_start() -> None:
             stderr=log_fh,
             start_new_session=True,  # detach from current process group
         )
+        health_proc = subprocess.Popen(
+            [
+                sys.executable,
+                "-m",
+                "bos_daemon.main",
+            ],
+            env=env,
+            stdout=log_fh,
+            stderr=log_fh,
+            start_new_session=True,
+        )
+        mcp_proc = subprocess.Popen(
+            [
+                sys.executable,
+                "-c",
+                _build_mcp_runner(),
+            ],
+            env=env,
+            stdout=log_fh,
+            stderr=log_fh,
+            start_new_session=True,
+        )
     except FileNotFoundError:
         log_fh.close()
         _log.error("uvicorn not found. Install it: pip install uvicorn")
         return
 
     # 6. Save PID
-    BOS_PID_FILE.write_text(str(proc.pid))
-    _log.info("Starting B-OS daemon (PID %d) on port %d", proc.pid, BOS_API_PORT)
+    BOS_PID_FILE.write_text(
+        json.dumps(
+            {
+                "api_pid": api_proc.pid,
+                "health_pid": health_proc.pid,
+                "mcp_pid": mcp_proc.pid,
+            }
+        )
+    )
+    _log.info(
+        "Starting B-OS daemon (API PID %d, Health PID %d, MCP PID %d) on ports %d/%d/%d",
+        api_proc.pid,
+        health_proc.pid,
+        mcp_proc.pid,
+        BOS_API_PORT,
+        BOS_HEALTH_PORT,
+        BOS_MCP_PORT,
+    )
 
     # 7. Wait for health
     if _wait_for_health():
@@ -168,26 +291,31 @@ def daemon_stop() -> None:
         _log.info("Daemon is not running (no PID file or stale PID).")
         return
 
-    _log.info("Sending SIGTERM to PID %d", pid)
-    try:
-        os.kill(pid, signal.SIGTERM)
-    except ProcessLookupError:
-        _log.info("Process %d already gone.", pid)
-        BOS_PID_FILE.unlink(missing_ok=True)
-        return
+    pid_bundle = _read_pid_bundle() or {"api_pid": pid}
+
+    for name, target_pid in pid_bundle.items():
+        _log.info("Sending SIGTERM to %s PID %d", name, target_pid)
+        try:
+            os.kill(target_pid, signal.SIGTERM)
+        except ProcessLookupError:
+            _log.info("Process %d already gone.", target_pid)
 
     # Wait up to 5 s for graceful shutdown
     deadline = time.monotonic() + 5.0
-    while time.monotonic() < deadline:
+    remaining = dict(pid_bundle)
+    while time.monotonic() < deadline and remaining:
+        for name, target_pid in list(remaining.items()):
+            try:
+                os.kill(target_pid, 0)  # probe
+            except ProcessLookupError:
+                remaining.pop(name, None)
+        if remaining:
+            time.sleep(0.25)
+
+    for name, target_pid in remaining.items():
+        _log.warning("Process %d (%s) did not exit in 5 s — sending SIGKILL", target_pid, name)
         try:
-            os.kill(pid, 0)  # probe
-        except ProcessLookupError:
-            break
-        time.sleep(0.25)
-    else:
-        _log.warning("Process %d did not exit in 5 s — sending SIGKILL", pid)
-        try:
-            os.kill(pid, signal.SIGKILL)
+            os.kill(target_pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
 

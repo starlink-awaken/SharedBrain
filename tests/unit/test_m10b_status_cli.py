@@ -28,7 +28,7 @@ from pathlib import Path
 import pytest
 
 # Ensure project root is importable
-_project_root = Path(__file__).resolve().parents[3]
+_project_root = Path(__file__).resolve().parents[2]
 if str(_project_root) not in sys.path:
     sys.path.insert(0, str(_project_root))
 
@@ -49,6 +49,14 @@ def _make_args(**kwargs) -> argparse.Namespace:  # noqa: ANN001
     defaults: dict[str, object] = {"json": False, "verbose": False}
     defaults.update(kwargs)
     return argparse.Namespace(**defaults)
+
+
+def _expected_domain_count() -> int:
+    seen: set[str] = set()
+    for path in (_project_root / "organs").iterdir():
+        if path.is_dir() and (path.name.startswith("D-") or path.name.startswith("D_")):
+            seen.add(path.name.replace("_", "-"))
+    return len(seen)
 
 
 # ---------------------------------------------------------------------------
@@ -78,9 +86,8 @@ class TestCollectSystemStatus:
 
     def test_domains_count_matches_active(self) -> None:
         data = collect_system_status()
-        # domains list may include entries with 0 maturity; active count >= 0
-        assert len(data["domains"]) >= data["domains_active"]  # type: ignore[arg-type]
-        assert data["domains_active"] >= 0  # type: ignore[operator]
+        assert len(data["domains"]) == data["domains_total"]  # type: ignore[arg-type]
+        assert data["domains_active"] <= data["domains_total"]  # type: ignore[operator]
 
     def test_has_alerts_key(self) -> None:
         data = collect_system_status()
@@ -110,12 +117,11 @@ class TestCollectSystemStatus:
         data = collect_system_status()
         assert data is not None
 
-    def test_ten_domains(self) -> None:
+    def test_domains_total_matches_filesystem(self) -> None:
         data = collect_system_status()
-        # Domain count is environment-dependent (counted from organs/D-* dirs);
-        # assert at least 1 domain is configured and at least 1 is active.
-        assert data["domains_total"] >= 1  # type: ignore[operator]
-        assert data["domains_active"] >= 0  # type: ignore[operator]
+        expected = _expected_domain_count()
+        assert data["domains_total"] == expected  # type: ignore[comparison-overlap]
+        assert data["domains_active"] <= expected  # type: ignore[operator]
 
 
 # ---------------------------------------------------------------------------

@@ -22,7 +22,6 @@ Constraint: "[!!] URI_ROUTER_HOLOGRAPHIC"
 """
 
 import logging
-import sys
 import time
 import time as _time
 import uuid
@@ -172,28 +171,48 @@ class URIRouter:
 
     def _auto_register_execution_organs(self):
         """自动注册 D-Execution 域的 organs"""
+        def _import_from_candidates(*candidates: str) -> Any:
+            last_exc: Exception | None = None
+            for candidate in candidates:
+                module_name, attr_name = candidate.rsplit(":", 1)
+                try:
+                    module = __import__(module_name, fromlist=[attr_name])
+                    return getattr(module, attr_name)
+                except Exception as exc:  # noqa: BLE001
+                    last_exc = exc
+            if last_exc is None:
+                raise ImportError("No import candidates provided")
+            raise last_exc
+
         try:
-            sys.path.insert(0, "organs/D-Execution/organs")
+            coordinator = _import_from_candidates(
+                "organs.D_Execution.organs.execution_coordinator:Coordinator",
+                "execution_coordinator:Coordinator",
+            )
+            self.register("execution", "coordinator", coordinator.call)
+        except Exception as exc:  # noqa: BLE001
+            _log.warning("⚠️ [URIRouter] Failed to register execution coordinator: %s", exc)
+            return
 
-            # 注册 ExecutionCoordinator
-            from execution_coordinator import Coordinator
+        try:
+            orchestrator = _import_from_candidates(
+                "organs.D_Execution.organs.agent_orchestrator:Orchestrator",
+                "agent_orchestrator:Orchestrator",
+            )
+            self.register("agent", "orchestrator", orchestrator)
+        except Exception as exc:  # noqa: BLE001
+            _log.warning("⚠️ [URIRouter] Failed to register agent orchestrator: %s", exc)
 
-            self.register("execution", "coordinator", Coordinator.call)
+        try:
+            dispatcher = _import_from_candidates(
+                "organs.D_Execution.organs.tool_dispatcher:Dispatcher",
+                "tool_dispatcher:Dispatcher",
+            )
+            self.register("tool", "dispatcher", dispatcher.call)
+        except Exception as exc:  # noqa: BLE001
+            _log.warning("⚠️ [URIRouter] Failed to register tool dispatcher: %s", exc)
 
-            # 注册 AgentOrchestrator
-            from agent_orchestrator import Orchestrator
-
-            self.register("agent", "orchestrator", Orchestrator)
-
-            # 注册 ToolDispatcher
-            from tool_dispatcher import Dispatcher
-
-            self.register("tool", "dispatcher", Dispatcher.call)
-
-            _log.info("[*] D-Execution organs registered")
-
-        except Exception as e:
-            _log.warning(f"⚠️ [URIRouter] Failed to auto-register organs: {e}")
+        _log.info("[*] D-Execution organs registered")
 
     def _register_cross_domain_stubs(self) -> None:
         """注册跨域 BOS-URI stub 处理器 (PB-4).
