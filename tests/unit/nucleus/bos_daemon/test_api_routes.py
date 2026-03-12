@@ -16,23 +16,14 @@ from __future__ import annotations
 # Unit tests: nucleus/Z-Microkernel/infrastructure/bos_daemon/api.py
 # Target: 20+ tests — FastAPI TestClient, all major endpoints
 # =============================================================================
-import importlib.util
+import importlib
 import sqlite3
 import sys
-import types
 from pathlib import Path
 
 import pytest
 
-# ---------------------------------------------------------------------------
-# sys.path — add repo root AND bos_daemon infrastructure path
-# ---------------------------------------------------------------------------
 ROOT = Path(__file__).parent.parent.parent.parent.parent
-INFRA = ROOT / "nucleus" / "Z-Microkernel" / "infrastructure"
-
-for p in [str(ROOT), str(INFRA)]:
-    if p not in sys.path:
-        sys.path.insert(0, p)
 
 # ---------------------------------------------------------------------------
 # Fixture: import app — nucleus deps degrade gracefully via try/except
@@ -49,29 +40,11 @@ def client():
 
     # Evict any stale bos_daemon modules so we get a clean app instance
     for mod in list(sys.modules.keys()):
-        if "bos_daemon" in mod:
+        if mod == "nucleus.Z_Microkernel.infrastructure.bos_daemon.api":
             del sys.modules[mod]
 
-    # Other suites may mutate sys.path at runtime; restore the import contract
-    # here so bos_daemon.api remains importable regardless of execution order.
-    for p in [str(ROOT), str(INFRA)]:
-        if p not in sys.path:
-            sys.path.insert(0, p)
-
-    try:
-        from bos_daemon.api import app
-    except ModuleNotFoundError:
-        pkg_path = INFRA / "bos_daemon"
-        pkg = types.ModuleType("bos_daemon")
-        pkg.__path__ = [str(pkg_path)]
-        sys.modules["bos_daemon"] = pkg
-
-        spec = importlib.util.spec_from_file_location("bos_daemon.api", pkg_path / "api.py")
-        assert spec is not None and spec.loader is not None
-        module = importlib.util.module_from_spec(spec)
-        sys.modules["bos_daemon.api"] = module
-        spec.loader.exec_module(module)
-        app = module.app
+    module = importlib.import_module("nucleus.Z_Microkernel.infrastructure.bos_daemon.api")
+    app = module.app
 
     with TestClient(app, raise_server_exceptions=False) as tc:
         yield tc
@@ -127,7 +100,7 @@ class TestHealthEndpoint:
         assert "/nucleus/Z-Microkernel/infrastructure/data/" not in db_path
 
     def test_check_workers_without_service_nodes_table_returns_healthy_zero(self, tmp_path):
-        import bos_daemon.api as _api_mod
+        import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as _api_mod
 
         db_path = tmp_path / "discovery.db"
         sqlite3.connect(db_path).close()
@@ -199,10 +172,9 @@ class TestStatusEndpoint:
 
 
 def test_api_default_mcp_port_matches_cli_contract() -> None:
-    import bos_daemon.api as api_module
-
     from bin.bos_cli import daemon_cmd as daemon_cmd_module
     from bin.bos_cli import status as status_module
+    api_module = importlib.import_module("nucleus.Z_Microkernel.infrastructure.bos_daemon.api")
 
     assert daemon_cmd_module.BOS_MCP_PORT == 7421
     assert status_module._MCP_PORT == 7421
@@ -368,7 +340,7 @@ class TestNotFound:
 class TestErrorResponseStructure:
     def test_rpc_router_unavailable_returns_error_status(self, client):
         """When router is forced unavailable, RPC should return structured error."""
-        import bos_daemon.api as _api_mod
+        import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as _api_mod
 
         original = _api_mod._router_available
         try:
@@ -384,7 +356,7 @@ class TestErrorResponseStructure:
             _api_mod._router_available = original
 
     def test_error_response_has_component(self, client):
-        import bos_daemon.api as _api_mod
+        import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as _api_mod
 
         original = _api_mod._router_available
         try:

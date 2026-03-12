@@ -13,36 +13,16 @@ Tests cover:
 from __future__ import annotations
 
 import importlib
-import importlib.util
 import sys
-import types
-from pathlib import Path
 
 import pytest
 
-# ---------------------------------------------------------------------------
-# Path bootstrap — mirror the convention in test_api_routes.py
-# ---------------------------------------------------------------------------
-ROOT = Path(__file__).parent.parent.parent.parent.parent
-INFRA = ROOT / "nucleus" / "Z-Microkernel" / "infrastructure"
-
-for _p in [str(ROOT), str(INFRA)]:
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
-
-# ---------------------------------------------------------------------------
-# Helpers — import tracing.py directly by file path so we bypass the
-# package __init__.py which has an unresolvable legacy import.
-# ---------------------------------------------------------------------------
-
-_TRACING_FILE = INFRA / "bos_daemon" / "tracing.py"
+MODULE_NAME = "nucleus.Z_Microkernel.infrastructure.bos_daemon.tracing"
 
 
-def _load_tracing_fresh() -> types.ModuleType:
-    """Load tracing.py as an isolated module (fresh each call)."""
-    spec = importlib.util.spec_from_file_location("bos_daemon_tracing_test", _TRACING_FILE)
-    assert spec is not None and spec.loader is not None
-    mod = importlib.util.module_from_spec(spec)
+def _load_tracing_fresh():
+    """Load tracing.py as an isolated canonical module (fresh each call)."""
+    sys.modules.pop(MODULE_NAME, None)
 
     # Block opentelemetry imports so we always get the NoOp fallback
     original_meta_path = sys.meta_path[:]
@@ -59,7 +39,7 @@ def _load_tracing_fresh() -> types.ModuleType:
             del sys.modules[k]
 
     try:
-        spec.loader.exec_module(mod)  # type: ignore[union-attr]
+        mod = importlib.import_module(MODULE_NAME)
     finally:
         sys.meta_path[:] = original_meta_path
 

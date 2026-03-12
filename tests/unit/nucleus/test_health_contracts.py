@@ -23,22 +23,13 @@ from __future__ import annotations
 # =============================================================================
 import json
 import logging
-import sys
 from pathlib import Path
 
 import pytest
 
 jsonschema = pytest.importorskip("jsonschema")
 
-# ---------------------------------------------------------------------------
-# sys.path — add repo root AND bos_daemon infrastructure path
-# ---------------------------------------------------------------------------
 ROOT = Path(__file__).parent.parent.parent.parent
-INFRA = ROOT / "nucleus" / "Z-Microkernel" / "infrastructure"
-
-for _p in [str(ROOT), str(INFRA)]:
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
 
 # ---------------------------------------------------------------------------
 # Fixture: FastAPI TestClient
@@ -51,15 +42,13 @@ def client():
     api.py guards all nucleus imports with try/except, so the app loads even
     when optional subsystems (router, session manager) are unavailable.
     """
+    import importlib
+
     from fastapi.testclient import TestClient
 
-    for mod in list(sys.modules.keys()):
-        if "bos_daemon" in mod:
-            del sys.modules[mod]
-
-    from bos_daemon.api import app
-
-    with TestClient(app, raise_server_exceptions=False) as tc:
+    with TestClient(importlib.import_module(
+        "nucleus.Z_Microkernel.infrastructure.bos_daemon.api"
+    ).app, raise_server_exceptions=False) as tc:
         yield tc
 
 

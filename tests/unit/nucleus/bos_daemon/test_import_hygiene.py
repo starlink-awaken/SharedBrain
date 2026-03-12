@@ -1,0 +1,54 @@
+"""
+---
+Type: Test
+Status: ACTIVE
+Version: 1.0.0
+Owner: "@Codex"
+Layer: tests/unit
+Summary: Import hygiene guardrail for bos_daemon contract tests.
+Tags:
+  - tests
+  - nucleus
+  - bos-daemon
+  - import-hygiene
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[4]
+
+
+def _source(relative_path: str) -> str:
+    return (PROJECT_ROOT / relative_path).read_text(encoding="utf-8")
+
+
+def test_bos_daemon_contract_tests_use_canonical_imports() -> None:
+    api_routes_source = _source("tests/unit/nucleus/bos_daemon/test_api_routes.py")
+    tracing_source = _source("tests/unit/nucleus/bos_daemon/test_tracing.py")
+    health_contracts_source = _source("tests/unit/nucleus/test_health_contracts.py")
+
+    for source in (api_routes_source, tracing_source, health_contracts_source):
+        assert "sys.path.insert" not in source
+
+    assert "from bos_daemon.api import app" not in api_routes_source
+    assert "import bos_daemon.api as _api_mod" not in api_routes_source
+    assert "import bos_daemon.api as api_module" not in api_routes_source
+    assert "spec_from_file_location" not in api_routes_source
+    assert (
+        'importlib.import_module("nucleus.Z_Microkernel.infrastructure.bos_daemon.api")'
+        in api_routes_source
+    )
+
+    assert "from bos_daemon.api import app" not in health_contracts_source
+    assert 'importlib.import_module(\n        "nucleus.Z_Microkernel.infrastructure.bos_daemon.api"' in health_contracts_source
+
+    assert "spec_from_file_location" not in tracing_source
+    assert "bos_daemon_tracing_test" not in tracing_source
+    assert (
+        'MODULE_NAME = "nucleus.Z_Microkernel.infrastructure.bos_daemon.tracing"'
+        in tracing_source
+    )

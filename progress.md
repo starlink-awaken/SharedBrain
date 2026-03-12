@@ -500,3 +500,12 @@
   - `from nucleus.Z_Microkernel.infrastructure.bos_daemon import BosDaemon`
   - 共 `2 passed in 0.18s`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `tests/unit/nucleus/bos_daemon/test_api_routes.py`、`tests/unit/nucleus/test_health_contracts.py`、`tests/unit/nucleus/bos_daemon/test_tracing.py` 从 `sys.path` 注入、短模块名 `bos_daemon.*` 导入和 `spec_from_file_location` 物理文件加载收敛到 canonical package import
+- 已新增 `tests/unit/nucleus/bos_daemon/test_import_hygiene.py`，锁定这组三份 bos_daemon 契约测试不再回退到路径注入、短模块名和物理文件加载
+- 已验证：
+  - `tests/unit/nucleus/bos_daemon/test_import_hygiene.py`
+  - `tests/unit/nucleus/test_health_contracts.py`
+  - `tests/unit/nucleus/bos_daemon/test_api_routes.py`
+  - `tests/unit/nucleus/bos_daemon/test_tracing.py`
+  - 共 `91 passed in 1.86s`
+  - 上述目标文件 `ruff check` 全绿
