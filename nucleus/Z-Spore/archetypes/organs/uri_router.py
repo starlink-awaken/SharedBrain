@@ -67,7 +67,7 @@ class URIRouterProxy(IURIRouter):
     """
 
     def __init__(self, synapse_registry=None):
-        from organs.D_Execution.organs.uri_router import BosURIRouter
+        from organs.D_Execution.organs.uri_router import BosURIRouter  # noqa: PLC0415
         self._inner = BosURIRouter(synapse_registry=synapse_registry)
 
     def resolve_uri(self, uri: str) -> str | None:

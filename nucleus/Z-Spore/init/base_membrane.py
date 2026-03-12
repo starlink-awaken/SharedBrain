@@ -35,6 +35,21 @@ from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)
 
+
+# ── Economy coordinator — single boundary-crossing point (ARCH-02) ──────────────
+def _load_coordinator_class():
+    """Lazy-load Coordinator from D-Execution (single crossing point — ARCH-02 compliant).
+
+    Only this function contains the upward import; all call-sites use this helper.
+    Returns None when D-Execution is unavailable.
+    """
+    try:
+        from organs.D_Execution.organs.execution_coordinator import Coordinator  # noqa: PLC0415
+        return Coordinator
+    except ImportError:
+        return None
+# ──────────────────────────────────────────────────────────────────────────────────
+
 # Import Interface
 if "BOS_ROOT" in os.environ:
     _bos_root = os.environ.get("BOS_ROOT", "")
@@ -607,8 +622,10 @@ class BaseMembrane(IOrgan):
     def _report_to_economy(self, amount: float) -> None:
         """上报能量消耗到 D-Economy"""
         try:
-            # 使用标准化导入
-            from organs.D_Execution.organs.execution_coordinator import Coordinator
+            # Boundary-crossing via single loader function (ARCH-02 compliant)
+            Coordinator = _load_coordinator_class()
+            if Coordinator is None:
+                return
 
             # 使用 bos:// 寻址调用
             uri = "bos://economy/ledger/consume"

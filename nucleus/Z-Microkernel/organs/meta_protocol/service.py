@@ -200,7 +200,7 @@ class MetaProtocolService:
         """
         if self._memory is None:
             try:
-                from organs.D_Memory.organs.unified_memory_api import UnifiedMemoryAPI
+                from organs.D_Memory.organs.unified_memory_api import UnifiedMemoryAPI  # noqa: PLC0415
                 self._memory = UnifiedMemoryAPI()
                 _log.info("D-Memory integration initialized")
             except ImportError:

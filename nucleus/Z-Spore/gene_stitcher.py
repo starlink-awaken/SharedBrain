@@ -40,7 +40,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from nucleus.Z_Core.L2_Law.rfc_pipeline import RFCPipeline
-    from organs.D_Genesis.organs.memrl.memrl_engine import MEMRLEngine
+    from organs.D_Genesis.organs.memrl.memrl_engine import MEMRLEngine  # noqa: PLC0415
 
 _log = logging.getLogger(__name__)
 
