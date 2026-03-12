@@ -23,25 +23,28 @@ from __future__ import annotations
 # 功能 ⊢ {Llm_Synapse, Synapse_Adapter, Adapter_Init}
 # =============================================================================
 # 🔌 LLM Synapse Adapter — bridges LLM capability into the Synapse bus
+import importlib
 import logging
 import threading
 from typing import Any
 
 _log = logging.getLogger(__name__)
 
-try:
-    from nucleus.interfaces.synapse import (
-        AgentCard,
-        ISynapseWorker,
-        MessageEnvelope,
-        Receipt,
-    )
-except ImportError:
-    import os
-    import sys
+from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
 
-    sys.path.insert(0, os.path.join(os.getcwd(), "nucleus/interfaces"))
-    from synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt  # noqa: F401
+
+def _load_standard_adapter_class():
+    """Resolve the canonical StandardAdapter implementation lazily."""
+    for module_name in (
+        "nucleus.Z_Spore.engine.llm_adapter",
+        "organs.D_Execution.organs.engine.llm_adapter",
+    ):
+        try:
+            module = importlib.import_module(module_name)
+            return module.StandardAdapter
+        except (ImportError, AttributeError):
+            continue
+    raise ImportError("StandardAdapter is unavailable")
 
 
 class LLMSynapseAdapter(ISynapseWorker):
@@ -64,15 +67,7 @@ class LLMSynapseAdapter(ISynapseWorker):
     COST_PER_CALL = 1.0  # EU units per LLM call
 
     def __init__(self, model_name: str | None = None, eu_budget: float = DEFAULT_EU_BUDGET):
-        try:
-            from llm_adapter import StandardAdapter
-        except ImportError:
-            import os
-            import sys
-
-            sys.path.insert(0, os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
-            from llm_adapter import StandardAdapter
-
+        StandardAdapter = _load_standard_adapter_class()
         self._adapter = StandardAdapter(model_name=model_name)
         self._eu_remaining = eu_budget
         self._eu_lock = threading.Lock()

@@ -49,6 +49,14 @@
   - `python3 -m pytest tests/unit/nucleus/Z-Microkernel/organs/test_capability_registry.py -q --override-ini="addopts=" --tb=no`：`25 passed`
   - `python3 -c "import logging; logging.basicConfig(level=logging.DEBUG); from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry; print(CapabilityRegistry.__name__)"`：导入成功
   - `ruff check nucleus/Z-Microkernel/organs/capability_registry.py tests/unit/nucleus/Z-Microkernel/organs/test_capability_registry.py`：通过
+- 已完成 P0-2 第五个基础入口切片：
+  - `nucleus/Z-Microkernel/mesh/synapse/adapters/llm_synapse_adapter.py` 去掉 `nucleus/interfaces` 和 `llm_adapter` 的路径注入回退
+  - `LLMSynapseAdapter` 当前通过惰性 import 解析 `nucleus.Z_Spore.engine.llm_adapter.StandardAdapter`，保留兼容回落到 D-Execution 实现
+  - 新增 `tests/unit/nucleus/Z-Microkernel/mesh/synapse/adapters/test_llm_synapse_adapter.py`，锁定该模块不得再出现 `sys.path.insert`、裸 `synapse` 导入和裸 `llm_adapter` 导入
+- 已完成验证：
+  - `python3 -m pytest tests/unit/nucleus/Z-Microkernel/mesh/synapse/adapters/test_llm_synapse_adapter.py -q --override-ini="addopts=" --tb=no`：`2 passed`
+  - `python3 -c "import logging; logging.basicConfig(level=logging.DEBUG); from nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter import LLMSynapseAdapter; print(LLMSynapseAdapter.__name__)"`：导入成功
+  - `ruff check nucleus/Z-Microkernel/mesh/synapse/adapters/llm_synapse_adapter.py tests/unit/nucleus/Z-Microkernel/mesh/synapse/adapters/test_llm_synapse_adapter.py`：通过
 
 ## 2026-03-11 SharedBrain 审计
 
