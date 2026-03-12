@@ -7,6 +7,7 @@ Layer: L3
 """
 from __future__ import annotations
 
+import importlib
 import json
 import logging
 import os
@@ -51,10 +52,9 @@ _MOCK_KEY_SENTINEL = "MOCK_KEY"
 def _try_import_mock_provider():
     """懒加载 MockLLMProvider，避免循环依赖。"""
     try:
-        from organs.D_Execution.organs.llm.provider import (  # noqa: PLC0415
-            LLMRequest,
-            MockLLMProvider,
-        )
+        provider_module = importlib.import_module("organs.D_Execution.organs.llm.provider")
+        LLMRequest = provider_module.LLMRequest
+        MockLLMProvider = provider_module.MockLLMProvider
         return MockLLMProvider, LLMRequest
     except ImportError:
         return None, None

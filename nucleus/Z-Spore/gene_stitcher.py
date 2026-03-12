@@ -36,11 +36,10 @@ Only ENFORCED RFCs are applied (safety invariant: changes go through voting).
 
 import json
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from nucleus.Z_Core.L2_Law.rfc_pipeline import RFCPipeline
-    from organs.D_Genesis.organs.memrl.memrl_engine import MEMRLEngine  # noqa: PLC0415
 
 _log = logging.getLogger(__name__)
 
@@ -65,7 +64,7 @@ class GeneStitcher:
 
     def __init__(
         self,
-        memrl_engine: MEMRLEngine,
+        memrl_engine: Any,
         rfc_pipeline: RFCPipeline,
         proposer_id: str = "gene-stitcher",
         q_threshold: float = _Q_VALUE_THRESHOLD,

@@ -24,6 +24,7 @@ Summary: 'IToolDispatcher ABC and proxy for Synapse tool invocation with EU audi
 # ⚙️ 工具分发器接口 (Tool Dispatcher Interface)
 # 职责: 负责物理突触工具（Synapses）的精准调用与 EU 计费审计。
 
+import importlib
 import logging
 import uuid
 from abc import ABC, abstractmethod
@@ -67,10 +68,8 @@ class ToolDispatcherProxy(IToolDispatcher):
     def _get_dispatcher(self):
         if self._dispatcher is None:
             try:
-                from organs.D_Execution.organs.tool_dispatcher import (
-                    ToolDispatcher,  # noqa: PLC0415
-                )
-                self._dispatcher = ToolDispatcher()
+                dispatcher_module = importlib.import_module("organs.D_Execution.organs.tool_dispatcher")
+                self._dispatcher = dispatcher_module.ToolDispatcher()
             except Exception as exc:
                 _log.warning("ToolDispatcher unavailable, using stub: %s", exc)
                 self._dispatcher = _StubDispatcher()

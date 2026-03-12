@@ -81,6 +81,10 @@ class TestHealthEndpoint:
         assert "components" in data
         assert "daemon" in data["components"]
 
+    def test_health_mcp_component_uses_current_default_port(self, client):
+        data = client.get("/health").json()
+        assert data["components"]["mcp_server"]["port"] == 7421
+
     def test_health_daemon_component_is_healthy(self, client):
         data = client.get("/health").json()
         daemon = data["components"]["daemon"]
@@ -172,6 +176,17 @@ class TestStatusEndpoint:
     def test_status_has_uptime(self, client):
         data = client.get("/status").json()
         assert "uptime_seconds" in data
+
+
+def test_api_default_mcp_port_matches_cli_contract() -> None:
+    import bos_daemon.api as api_module
+
+    from bin.bos_cli import daemon_cmd as daemon_cmd_module
+    from bin.bos_cli import status as status_module
+
+    assert daemon_cmd_module.BOS_MCP_PORT == 7421
+    assert status_module._MCP_PORT == 7421
+    assert api_module.BOS_MCP_PORT == daemon_cmd_module.BOS_MCP_PORT
 
 
 # =============================================================================

@@ -27,6 +27,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 ---
 """
 
+import importlib
 import logging
 import time
 from collections.abc import Callable
@@ -150,15 +151,24 @@ class URIRouter:
     def _auto_register_execution_organs(self):
         """Auto-register D-Execution organs via proper package imports."""
         try:
-            from organs.D_Execution.organs.execution_coordinator import Coordinator  # noqa: PLC0415
+            coordinator_module = importlib.import_module(
+                "organs.D_Execution.organs.execution_coordinator"
+            )
+            Coordinator = coordinator_module.Coordinator
 
             self.register("execution", "coordinator", Coordinator.call)
 
-            from organs.D_Execution.organs.agent_orchestrator import Orchestrator  # noqa: PLC0415
+            orchestrator_module = importlib.import_module(
+                "organs.D_Execution.organs.agent_orchestrator"
+            )
+            Orchestrator = orchestrator_module.Orchestrator
 
             self.register("agent", "orchestrator", Orchestrator)
 
-            from organs.D_Execution.organs.tool_dispatcher import Dispatcher  # noqa: PLC0415
+            dispatcher_module = importlib.import_module(
+                "organs.D_Execution.organs.tool_dispatcher"
+            )
+            Dispatcher = dispatcher_module.Dispatcher
 
             self.register("tool", "dispatcher", Dispatcher.call)
 

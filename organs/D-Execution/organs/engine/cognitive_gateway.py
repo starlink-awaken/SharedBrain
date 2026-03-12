@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+import importlib
 import logging
 import os
 import sqlite3
@@ -11,7 +12,6 @@ from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from nucleus.Z_Spore.engine.context_compressor import ContextCompressor
 from nucleus.Z_Spore.engine.vector_indexer import VectorIndexer
-from organs.D_Execution.organs.engine.synapse_hub import Hub
 
 """
 ---
@@ -37,6 +37,19 @@ Summary: '认知网关 (Cognitive Gateway) v4.0：支持混合检索（物理拓
 
 _log = logging.getLogger(__name__)
 _PROJECT_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
+
+
+def _load_hub_class():
+    module = importlib.import_module("organs.D_Execution.organs.engine.synapse_hub")
+    return module.Hub
+
+
+class _HubProxy:
+    def __getattr__(self, name: str):
+        return getattr(_load_hub_class(), name)
+
+
+Hub = _HubProxy()
 
 
 class CognitiveGateway(BaseMembrane):

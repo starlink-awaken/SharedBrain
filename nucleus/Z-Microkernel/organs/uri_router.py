@@ -21,6 +21,7 @@ Constraint: "[!!] URI_ROUTER_HOLOGRAPHIC"
 ---
 """
 
+import importlib
 import logging
 import time
 import time as _time
@@ -33,8 +34,7 @@ from typing import Any
 def _get_slo_recorder() -> Any:
     """Lazy singleton factory — avoids circular imports at module load time."""
     try:
-        from organs.D_Monitoring.organs.slo_recorder import SLORecorder  # noqa: PLC0415
-        return SLORecorder()
+        return importlib.import_module("organs.D_Monitoring.organs.slo_recorder").SLORecorder()
     except ImportError:
         return None
 
@@ -47,12 +47,14 @@ _log = logging.getLogger(__name__)
 from nucleus.interfaces.bos_uri import BOSUri
 from nucleus.Z_Microkernel.mesh.routing import LRUCache
 
+
 # --- D-Monitoring AOP integration (non-invasive) ---
+def _load_trace_integrator():
+    return importlib.import_module("organs.D_Monitoring.organs.trace_integrator").TraceIntegrator
+
+
 try:
-    from organs.D_Monitoring.organs.trace_integrator import (
-        TraceIntegrator as _TraceIntegrator,  # noqa: PLC0415
-    )
-    _trace_integrator: _TraceIntegrator | None = _TraceIntegrator()
+    _trace_integrator: Any = _load_trace_integrator()()
 except Exception as _exc:  # noqa: BLE001
     _log.debug("[URIRouter] TraceIntegrator not available: %s", _exc)
     _trace_integrator = None

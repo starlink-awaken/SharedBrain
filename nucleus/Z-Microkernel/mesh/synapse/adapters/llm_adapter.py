@@ -1,1 +1,1 @@
-../../Z-Spore/engine/llm_adapter.py
+../../../../Z-Spore/engine/llm_adapter.py

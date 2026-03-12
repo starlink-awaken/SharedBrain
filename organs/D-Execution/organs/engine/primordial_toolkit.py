@@ -16,6 +16,7 @@ Layer: L3
 """
 
 import datetime
+import importlib
 import logging
 import os
 import re
@@ -68,9 +69,8 @@ class PrimordialSoil:
         """延迟加载语义总线以避免循环引用"""
         if self._bus is None:
             try:
-                from organs.D_Execution.organs.engine.cognitive_bus import Bus
-
-                self._bus = Bus
+                module = importlib.import_module("organs.D_Execution.organs.engine.cognitive_bus")
+                self._bus = module.Bus
             except (TypeError, ValueError, AttributeError):
                 _log.debug("CognitiveBus not available; proceeding without it", exc_info=True)
         return self._bus

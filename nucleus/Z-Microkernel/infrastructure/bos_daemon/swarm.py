@@ -30,6 +30,7 @@ resolved at *call time* so the module may be safely imported in environments
 that lack the full nucleus/organs tree.
 """
 
+import importlib
 import logging
 import multiprocessing
 import sys
@@ -111,6 +112,11 @@ _process_pool: WorkerProcessPool | None = None
 def get_lifecycle_manager():
     """Return the daemon-level ``SwarmLifecycleManager`` singleton, or ``None``."""
     return _swarm_manager
+
+
+def _load_swarm_lifecycle_manager_class():
+    module = importlib.import_module("organs.D_Execution.organs.swarm_lifecycle_manager")
+    return module.SwarmLifecycleManager
 
 
 def start_swarm_standby_workers() -> None:
@@ -207,11 +213,7 @@ def start_swarm_standby_workers() -> None:
     # 2. SwarmLifecycleManager singleton
     # ------------------------------------------------------------------
     try:
-        from organs.D_Execution.organs.swarm_lifecycle_manager import (
-            SwarmLifecycleManager,  # noqa: PLC0415
-        )
-
-        _swarm_manager = SwarmLifecycleManager()
+        _swarm_manager = _load_swarm_lifecycle_manager_class()()
         logger.info("🧬 SwarmLifecycleManager initialised and ready for on-demand hatching.")
     except Exception as exc:  # noqa: BLE001
         logger.warning("SwarmLifecycleManager unavailable: %s", exc)

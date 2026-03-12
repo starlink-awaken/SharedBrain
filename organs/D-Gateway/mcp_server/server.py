@@ -42,9 +42,21 @@ try:
     from mcp.server.fastmcp import FastMCP
 except ImportError:
     _log.warning("Warning: mcp[cli] is not installed. Run: pip install 'mcp[cli]>=1.3.0'")
-    import sys
 
-    sys.exit(1)
+    class FastMCP:  # type: ignore[no-redef]
+        """Minimal import-safe fallback when the optional mcp package is absent."""
+
+        def __init__(self, _name: str) -> None:
+            self._name = _name
+
+        def tool(self):  # type: ignore[no-untyped-def]
+            def decorator(func):  # type: ignore[no-untyped-def]
+                return func
+
+            return decorator
+
+        def run(self, *args, **kwargs) -> None:  # type: ignore[no-untyped-def]
+            raise RuntimeError("mcp[cli] is not installed. Run: pip install 'mcp[cli]>=1.3.0'")
 
 # Centralize the SQLite DB path for the entire B-OS Swarm
 DB_PATH = os.path.expanduser("~/.bos-mcp/messages.db")

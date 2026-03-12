@@ -39,6 +39,7 @@ from __future__ import annotations
 # 外延 ≝ {s | s ∈ Z-Microkernel ∧ implements(s, RuleS)}
 # 功能 ⊢ {Reflect, GatherStats, StoreInsights, ScheduleCycle}
 # =============================================================================
+import importlib
 import json
 import logging
 import sqlite3
@@ -448,12 +449,14 @@ class MetacognitionScheduler:
 
     def _get_slo_recorder(self):
         if self._slo_recorder is None:
-            from organs.D_Monitoring.organs.slo_recorder import SLORecorder  # noqa: PLC0415
-            self._slo_recorder = SLORecorder()
+            self._slo_recorder = importlib.import_module(
+                "organs.D_Monitoring.organs.slo_recorder"
+            ).SLORecorder()
         return self._slo_recorder
 
     def _get_audit_engine(self):
         if self._audit_engine is None:
-            from organs.D_Governance.organs.audit_query import AuditQueryEngine  # noqa: PLC0415
-            self._audit_engine = AuditQueryEngine()
+            self._audit_engine = importlib.import_module(
+                "organs.D_Governance.organs.audit_query"
+            ).AuditQueryEngine()
         return self._audit_engine

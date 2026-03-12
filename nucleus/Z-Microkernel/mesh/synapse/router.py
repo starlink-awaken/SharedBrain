@@ -1,19 +1,3 @@
-# ---
-# domain: Z-Microkernel
-# layer: kernel
-# status: active
-# ---
-from __future__ import annotations
-
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Microkernel_Component ≡ Synapse_Router
-# 内涵 ≝ {Route, Dispatch, Balance, Retry}
-# 外延 ≝ {s | s ∈ Z-Microkernel ∧ routes(s, Tasks_to_Synapses)}
-# 功能 ⊢ {IntelligentRouting, LoadBalancing, CircuitBreaking, RetryLogic}
-# =============================================================================
-
 """
 ---
 Type: Infrastructure
@@ -31,6 +15,16 @@ Tags:
 ---
 """
 
+from __future__ import annotations
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Microkernel_Component ≡ Synapse_Router
+# 内涵 ≝ {Route, Dispatch, Balance, Retry}
+# 外延 ≝ {s | s ∈ Z-Microkernel ∧ routes(s, Tasks_to_Synapses)}
+# 功能 ⊢ {IntelligentRouting, LoadBalancing, CircuitBreaking, RetryLogic}
+# =============================================================================
 import logging
 import threading
 import time

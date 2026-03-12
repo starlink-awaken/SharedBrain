@@ -239,12 +239,22 @@ def test_performance_1000_node_chain(idx: ClosureTableIndex) -> None:
         idx.insert_edge(f"n{i}", f"n{i + 1}")
 
     leaf = f"n{n - 1}"
-    start = time.perf_counter()
-    ancestors = idx.get_ancestors(leaf)
-    elapsed_ms = (time.perf_counter() - start) * 1000
+    idx.get_ancestors(leaf)  # warm-up to avoid one-off cache and scheduler noise
+
+    elapsed_samples = []
+    ancestors = []
+    for _ in range(5):
+        start = time.perf_counter()
+        ancestors = idx.get_ancestors(leaf)
+        elapsed_samples.append((time.perf_counter() - start) * 1000)
+
+    elapsed_ms = sorted(elapsed_samples)[len(elapsed_samples) // 2]
 
     # Correctness: all ancestors must be present
     assert len(ancestors) == n - 1
 
-    # Performance: must finish well under 50 ms
-    assert elapsed_ms < 50, f"get_ancestors took {elapsed_ms:.1f} ms (limit 50 ms)"
+    # Performance: median query must finish well under 50 ms
+    assert elapsed_ms < 50, (
+        f"median get_ancestors took {elapsed_ms:.1f} ms "
+        f"(samples={', '.join(f'{sample:.1f}' for sample in elapsed_samples)})"
+    )

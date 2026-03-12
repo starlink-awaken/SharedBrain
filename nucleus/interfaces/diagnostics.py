@@ -259,7 +259,7 @@ class SystemDoctor:
     def _check_holo_memory(self) -> CheckResult:
         """Verify HoloMemoryAPI is importable (hot tier accessible)."""
         try:
-            from organs.D_Memory.organs.holo_memory_api import HoloMemoryAPI  # noqa: F401
+            importlib.import_module("organs.D_Memory.organs.holo_memory_api")
 
             return CheckResult("holo_memory", CheckStatus.PASS, "HoloMemoryAPI importable")
         except ImportError as e:

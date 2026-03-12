@@ -1,19 +1,3 @@
-# ---
-# domain: Z-Microkernel
-# layer: kernel
-# status: active
-# ---
-from __future__ import annotations
-
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Microkernel_Component ≡ Configuration_Management
-# 内涵 ≝ {12-Factor_Config, Hierarchical_Override, Env_Variables}
-# 外延 ≝ {c | c ∈ Z-Microkernel ∧ manages(c, HarnessConfig)}
-# 功能 ⊢ {LoadYAML, EnvOverride, NestedAccess, ConfigValidation}
-# =============================================================================
-
 """
 ---
 Type: Infrastructure
@@ -31,10 +15,20 @@ Tags:
 - environment
 ---
 """
+
+from __future__ import annotations
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Microkernel_Component ≡ Configuration_Management
+# 内涵 ≝ {12-Factor_Config, Hierarchical_Override, Env_Variables}
+# 外延 ≝ {c | c ∈ Z-Microkernel ∧ manages(c, HarnessConfig)}
+# 功能 ⊢ {LoadYAML, EnvOverride, NestedAccess, ConfigValidation}
+# =============================================================================
 # ⚙️ Harness Configuration Manager
 # Purpose: Manage harness system configuration with hierarchical override:
 #          Code Defaults < YAML Config File < Environment Variables
-
 import logging
 import os
 import re
