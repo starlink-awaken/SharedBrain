@@ -299,8 +299,9 @@ class TestWSServerAsyncBroadcast:
     async def test_broadcast_cleans_closed_connections(self):
         server = _make_server()
         conn = _add_connection(server, conn_id=1)
-        import websockets
-        conn.websocket.send = AsyncMock(side_effect=websockets.exceptions.ConnectionClosed(None, None))
+        from websockets.exceptions import ConnectionClosed
+
+        conn.websocket.send = AsyncMock(side_effect=ConnectionClosed(None, None))
         await server.broadcast("ping", {})
         assert server.get_connection_count() == 0
 
@@ -330,8 +331,9 @@ class TestWSServerAsyncBroadcast:
     async def test_send_message_handles_close(self):
         server = _make_server()
         ws = _make_websocket()
-        import websockets
-        ws.send = AsyncMock(side_effect=websockets.exceptions.ConnectionClosed(None, None))
+        from websockets.exceptions import ConnectionClosed
+
+        ws.send = AsyncMock(side_effect=ConnectionClosed(None, None))
         evt = WebSocketEvent(type="test", data={})
         await server._send_message(ws, evt)  # should not raise
 

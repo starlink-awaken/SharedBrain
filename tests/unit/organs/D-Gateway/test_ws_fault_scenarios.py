@@ -101,11 +101,11 @@ def _add_connection(
 @pytest.mark.asyncio
 async def test_handle_message_disconnect_during_processing():
     """WSServer._handle_message does not crash when websocket.send raises ConnectionClosed."""
-    import websockets.exceptions
+    from websockets.exceptions import ConnectionClosed
 
     server = _make_server()
     ws = _make_websocket()
-    ws.send = AsyncMock(side_effect=websockets.exceptions.ConnectionClosed(None, None))
+    ws.send = AsyncMock(side_effect=ConnectionClosed(None, None))
     user = AuthenticatedUser(
         user_id="u1", username="u1", email="u1@x.com", roles=[], scopes=set()
     )
@@ -183,11 +183,11 @@ async def test_handle_message_malformed_json():
 @pytest.mark.asyncio
 async def test_send_message_on_closed_connection_does_not_raise():
     """_send_message handles ConnectionClosed gracefully (no re-raise)."""
-    import websockets.exceptions
+    from websockets.exceptions import ConnectionClosed
 
     server = _make_server()
     ws = _make_websocket()
-    ws.send = AsyncMock(side_effect=websockets.exceptions.ConnectionClosed(None, None))
+    ws.send = AsyncMock(side_effect=ConnectionClosed(None, None))
     event = WebSocketEvent(type="ping", data={})
     # Should not raise
     await server._send_message(ws, event)
@@ -263,13 +263,13 @@ async def test_broadcast_to_100_connections():
 @pytest.mark.asyncio
 async def test_broadcast_cleans_up_disconnected():
     """broadcast() removes connections that are closed mid-broadcast."""
-    import websockets.exceptions
+    from websockets.exceptions import ConnectionClosed
 
     server = _make_server()
     good_ws = _make_websocket()
     good_ws.send = AsyncMock()
     bad_ws = _make_websocket()
-    bad_ws.send = AsyncMock(side_effect=websockets.exceptions.ConnectionClosed(None, None))
+    bad_ws.send = AsyncMock(side_effect=ConnectionClosed(None, None))
 
     for i, ws in enumerate([good_ws, bad_ws]):
         user = AuthenticatedUser(
@@ -329,13 +329,13 @@ def test_ws_server_has_no_hard_max_connections_limit():
 @pytest.mark.asyncio
 async def test_concurrent_send_and_disconnect_no_crash():
     """Concurrent broadcast and cleanup do not raise exceptions."""
-    import websockets.exceptions
+    from websockets.exceptions import ConnectionClosed
 
     server = _make_server()
     for i in range(20):
         ws = _make_websocket()
         ws.send = AsyncMock(
-            side_effect=websockets.exceptions.ConnectionClosed(None, None) if i % 3 == 0 else None
+            side_effect=ConnectionClosed(None, None) if i % 3 == 0 else None
         )
         user = AuthenticatedUser(
             user_id=f"u{i}", username=f"u{i}", email=f"u{i}@x.com", roles=[], scopes=set()

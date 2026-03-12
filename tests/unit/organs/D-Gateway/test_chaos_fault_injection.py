@@ -137,6 +137,8 @@ def test_oauth2_validate_expired_token_raises_token_expired():
 
     import datetime
 
+    now = datetime.datetime.now(datetime.UTC)
+
     server = _make_fresh_oauth2()
     secret = server._jwt_secret
     # Issue a token already expired
@@ -144,8 +146,8 @@ def test_oauth2_validate_expired_token_raises_token_expired():
         "sub": "user1",
         "iss": "sharedbrain-gateway",
         "aud": "bos-api",
-        "exp": datetime.datetime.utcnow() - datetime.timedelta(hours=1),
-        "iat": datetime.datetime.utcnow() - datetime.timedelta(hours=2),
+        "exp": now - datetime.timedelta(hours=1),
+        "iat": now - datetime.timedelta(hours=2),
     }
     token = pyjwt.encode(expired_payload, secret, algorithm="HS256")
 
@@ -161,14 +163,16 @@ def test_oauth2_validate_revoked_token_raises_token_revoked():
 
     import datetime
 
+    now = datetime.datetime.now(datetime.UTC)
+
     server = _make_fresh_oauth2()
     secret = server._jwt_secret
     payload = {
         "sub": "user2",
         "iss": "sharedbrain-gateway",
         "aud": "bos-api",
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(hours=1),
-        "iat": datetime.datetime.utcnow(),
+        "exp": now + datetime.timedelta(hours=1),
+        "iat": now,
     }
     token = pyjwt.encode(payload, secret, algorithm="HS256")
 

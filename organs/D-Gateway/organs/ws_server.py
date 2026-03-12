@@ -20,12 +20,13 @@ from __future__ import annotations
 # 功能 ⊢ {Ws_Server, Init_Ws, Validate_Server}
 # =============================================================================
 import asyncio
+import inspect
 import json
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 _log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)
@@ -35,11 +36,15 @@ from .oauth2_server import OAuth2Server
 
 try:
     import websockets
-    from websockets.server import WebSocketServerProtocol
 
     WEBSOCKETS_AVAILABLE = True
 except ImportError:  # pragma: no cover
     WEBSOCKETS_AVAILABLE = False
+
+if TYPE_CHECKING:
+    from websockets.asyncio.server import ServerConnection as WebSocketServerProtocol
+else:
+    WebSocketServerProtocol = Any
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -301,7 +306,7 @@ class WSServer(BaseMembrane):
             handlers = self._event_handlers.get(event_type, [])
             for handler in handlers:
                 try:
-                    if asyncio.iscoroutinefunction(handler):
+                    if inspect.iscoroutinefunction(handler):
                         await handler(connection, data)
                     else:
                         handler(connection, data)
