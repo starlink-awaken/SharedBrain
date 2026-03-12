@@ -50,7 +50,7 @@ Authority: organs/D-Immunity/AGENTS.md
 
 _log = logging.getLogger(__name__)
 
-class ViolationLogger(BaseMembrane):
+class ViolationLogger:
     """
     违规审计日志
 
@@ -65,7 +65,6 @@ class ViolationLogger(BaseMembrane):
     """
 
     def __init__(self, db_path: str = str(ProjectPaths.get_db_path("immunity", "violations.db"))):
-        super().__init__()
         self._db_path = Path(db_path)
         self._db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_database()
@@ -378,12 +377,6 @@ class ViolationLogger(BaseMembrane):
     def cleanup_old_records(self, retention_days: int = 365):
         """清理过期记录"""
         from datetime import timedelta
-
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
 
         cutoff_time = datetime.now() - timedelta(days=retention_days)
 

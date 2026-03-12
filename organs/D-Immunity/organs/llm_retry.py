@@ -22,11 +22,6 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    BaseMembrane = object  # type: ignore[misc,assignment]
-
 logger = logging.getLogger(__name__)
 
 _DEFAULT_RETRYABLE = (
@@ -36,7 +31,7 @@ _DEFAULT_RETRYABLE = (
 )
 
 
-class ExponentialBackoff(BaseMembrane):
+class ExponentialBackoff:
     """Retry with exponential backoff and jitter for LLM API calls.
 
     Implements a decorator and functional wrapper that retries callable

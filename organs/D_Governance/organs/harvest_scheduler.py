@@ -73,7 +73,7 @@ class HarvestEntry:
 # ---------------------------------------------------------------------------
 
 
-class KnowledgeFreshness(BaseMembrane):
+class KnowledgeFreshness:
     """Computes freshness score for knowledge items.
 
     Score = base_score * decay_factor ^ days_since_creation
@@ -118,7 +118,7 @@ class KnowledgeFreshness(BaseMembrane):
 # ---------------------------------------------------------------------------
 
 
-class HarvestScheduler(BaseMembrane):
+class HarvestScheduler:
     """Harvests and indexes knowledge from B-OS organs.
 
     Polls ADR storage, retrospective entries, and committee decisions.
@@ -134,7 +134,6 @@ class HarvestScheduler(BaseMembrane):
     _lock: threading.Lock
 
     def __init__(self, db_path: str | None = None) -> None:
-        super().__init__()
         import os
 
         root = os.environ.get("BOS_ROOT", ".")
@@ -289,7 +288,7 @@ class HarvestScheduler(BaseMembrane):
 
             storage = _SQLiteADRStorage()
             adrs = storage.list()[:limit]
-        except ImportError as exc:
+        except Exception as exc:  # noqa: BLE001
             _log.warning("[HarvestScheduler] ADR storage unavailable: %s", exc)
             return new_entries
 
@@ -312,12 +311,6 @@ class HarvestScheduler(BaseMembrane):
         """
         import os
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
-
         new_entries: list[HarvestEntry] = []
         root = os.environ.get("BOS_ROOT", ".")
         retro_db = str(Path(root) / self._DEFAULT_RETRO_DB)
@@ -333,7 +326,7 @@ except (ImportError, ModuleNotFoundError):
                 "SELECT * FROM retrospectives ORDER BY created_at DESC LIMIT ?", (limit,)
             ).fetchall()
             conn.close()
-        except (sqlite3.Error, OSError) as exc:
+        except Exception as exc:  # noqa: BLE001
             _log.warning("[HarvestScheduler] retrospective DB error: %s", exc)
             return new_entries
 

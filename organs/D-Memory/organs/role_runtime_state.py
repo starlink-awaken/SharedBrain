@@ -118,7 +118,7 @@ class RoleRuntimeState:
 # =============================================================================
 
 
-class RoleRuntimeStateStorage(BaseMembrane):
+class RoleRuntimeStateStorage:
     """Role 运行时状态存储接口"""
 
     def get(self, role_id: str) -> RoleRuntimeState | None:
@@ -143,11 +143,10 @@ class RoleRuntimeStateStorage(BaseMembrane):
 # =============================================================================
 
 
-class InMemoryRoleRuntimeStateStorage(RoleRuntimeStateStorage, BaseMembrane):
+class InMemoryRoleRuntimeStateStorage(RoleRuntimeStateStorage):
     """内存版运行时状态存储"""
 
     def __init__(self):
-        super().__init__()
         self._states: dict[str, RoleRuntimeState] = {}
 
     def get(self, role_id: str) -> RoleRuntimeState | None:
@@ -173,11 +172,10 @@ class InMemoryRoleRuntimeStateStorage(RoleRuntimeStateStorage, BaseMembrane):
 # =============================================================================
 
 
-class SQLiteRoleRuntimeStateStorage(RoleRuntimeStateStorage, BaseMembrane):
+class SQLiteRoleRuntimeStateStorage(RoleRuntimeStateStorage):
     """基于 SQLite 的角色运行时状态持久化存储"""
 
     def __init__(self, db_path: str = "organs/D-Memory/data/role_state.db"):
-        super().__init__()
         import os
 
         self.db_path = os.path.abspath(os.path.join(os.environ.get("BOS_ROOT", "."), db_path))
@@ -270,7 +268,7 @@ class SQLiteRoleRuntimeStateStorage(RoleRuntimeStateStorage, BaseMembrane):
 # =============================================================================
 
 
-class RoleCheckpointStorage(BaseMembrane):
+class RoleCheckpointStorage:
     """
     Role 运行时状态快照（Checkpoint）持久化，基于 SQLite。
 
@@ -279,7 +277,6 @@ class RoleCheckpointStorage(BaseMembrane):
     """
 
     def __init__(self, db_path: str | None = None):
-        super().__init__()
         import os
         import sqlite3
 
@@ -348,12 +345,6 @@ class RoleCheckpointStorage(BaseMembrane):
     def delete_checkpoint(self, checkpoint_id: str) -> bool:
         """删除快照；返回是否实际删除。"""
         import sqlite3
-
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
 
         with sqlite3.connect(self._db_path) as conn:
             res = conn.execute("DELETE FROM role_checkpoints WHERE id=?", (checkpoint_id,))

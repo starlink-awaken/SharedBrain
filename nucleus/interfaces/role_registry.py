@@ -182,7 +182,7 @@ class RoleRegistry:
                 source_path=path,
                 body=body,
             )
-        except (ValueError, TypeError) as exc:
+        except Exception as exc:  # noqa: BLE001
             _log.debug("Failed to parse role file %s: %s", path, exc)
             return None
 
@@ -212,7 +212,7 @@ def _parse_frontmatter(content: str) -> tuple[dict, str]:
         return (parsed if isinstance(parsed, dict) else {}), body.strip()
     except ImportError:
         return _manual_parse_yaml(yaml_str), body.strip()
-    except (yaml.YAMLError, ValueError, ImportError) as exc:
+    except Exception as exc:  # noqa: BLE001
         _log.debug("YAML parse error: %s", exc)
         return {}, body.strip()
 

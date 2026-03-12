@@ -21,6 +21,7 @@ import time
 import uuid
 from typing import Any
 
+from .immunity_exceptions import ThreatLevelExceededError
 from .immunity_guard_constants import (
     _AUTO_HEAL_THRESHOLD,
     _BOS_FROZEN_AGENTS_DB,
@@ -31,7 +32,6 @@ from .immunity_guard_constants import (
     _TL5_ESCALATION_COUNT,
     THREAT_RESPONSES,
 )
-from .immunity_exceptions import ThreatLevelExceededError
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane

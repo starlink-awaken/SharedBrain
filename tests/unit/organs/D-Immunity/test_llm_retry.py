@@ -10,13 +10,11 @@ Summary: Unit tests for ExponentialBackoff LLM retry strategy.
 """
 from __future__ import annotations
 
-import time
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
 from organs.D_Immunity.organs.llm_retry import ExponentialBackoff, with_llm_retry
-
 
 # ===========================================================================
 # delay_for() — progression and jitter bounds

@@ -49,6 +49,8 @@ _log = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Re-export constants so existing imports remain unchanged
 # ---------------------------------------------------------------------------
+# Import mixins
+from .immunity_guard_audit import _ImmunityGuardAuditMixin  # noqa: E402
 from .immunity_guard_constants import (  # noqa: E402, F401
     _AUTO_HEAL_THRESHOLD,
     _BOS_AUDIT_DB_DEFAULT,
@@ -74,9 +76,6 @@ from .immunity_guard_helpers import (  # noqa: E402, F401
     _is_benign_compile_event,
     _is_loopback_address,
 )
-
-# Import mixins
-from .immunity_guard_audit import _ImmunityGuardAuditMixin  # noqa: E402
 from .immunity_guard_threat import _ImmunityGuardThreatMixin  # noqa: E402
 
 __all__ = ["ImmunityGuard", "THREAT_RESPONSES", "SACRED_PATHS", "WHITELIST"]
@@ -99,7 +98,7 @@ _SAFE_MODE_DB: str = os.path.join(BOS_DATA_DIR, "safe_mode.db")
 # 必须继承基础物理沙盒膜
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane
-except ImportError:
+except Exception:  # noqa: BLE001 — catch SyntaxError / ImportError from broken nucleus chain
     class _BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, metadata_path: str = "unknown", **kwargs: Any) -> None:
             pass
@@ -211,7 +210,7 @@ class ImmunityGuard(_ImmunityGuardAuditMixin, _ImmunityGuardThreatMixin, _BaseMe
 
         except SystemError:
             raise
-        except Exception:  # noqa: BLE001
+        except (AttributeError, KeyError, ValueError):
             return False
 
     def _get_cached_permission(self, subject: Any) -> Any | None:

@@ -21,22 +21,16 @@ import time
 from typing import Any
 
 from .immunity_guard_constants import (
-    SACRED_PATHS,
-    _BOS_SAFE_MODE_FLAG,
-    _TL4_ESCALATION_COUNT,
-    _TL5_ESCALATION_COUNT,
-    _TL3_ESCALATION_COUNT,
     _TL_DYNAMIC,
     _TL_FATAL,
     _TL_WARN,
-    THREAT_RESPONSES,
+    SACRED_PATHS,
 )
 from .immunity_guard_helpers import (
     _is_address_allowed,
     _is_benign_compile_event,
     _is_loopback_address,
 )
-from .immunity_exceptions import ThreatLevelExceededError
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane

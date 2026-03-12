@@ -192,7 +192,7 @@ class RuntimeCallTracker(BaseMembrane):
                 "[RuntimeCallTracker] ImmunityGuard unavailable; cannot freeze agent=%s",
                 agent_id,
             )
-        except ImportError as exc:
+        except Exception as exc:  # noqa: BLE001
             _log.debug(
                 "[RuntimeCallTracker] _trigger_freeze failed for agent=%s: %s",
                 agent_id,
