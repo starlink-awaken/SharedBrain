@@ -280,10 +280,52 @@ def register_daemon_parser(subparsers: object) -> None:  # type: ignore[type-arg
     )
     daemon_subparsers = daemon_parser.add_subparsers(dest="daemon_cmd")
 
-    daemon_subparsers.add_parser("start", help="Start daemon in the background")
-    daemon_subparsers.add_parser("stop", help="Stop the running daemon")
-    daemon_subparsers.add_parser("status", help="Show daemon running status")
-    daemon_subparsers.add_parser("logs", help="Show recent daemon log output")
+    start_p = daemon_subparsers.add_parser(
+        "start",
+        help="Start the B-OS daemon process (uvicorn, background, port 7420)",
+        description=(
+            "Start the B-OS daemon in the background.\n\n"
+            "The daemon launches a uvicorn/FastAPI process serving the B-OS REST API\n"
+            "on port 7420 (default). PYTHONPATH is automatically set to include the\n"
+            "repo root and the Z-Microkernel infrastructure package.\n\n"
+            "Environment overrides:\n"
+            "  BOS_API_PORT   Override listen port (default: 7420)\n"
+            "  BOS_ROOT       Override project root path\n\n"
+            "PID is written to <BOS_ROOT>/.bos_daemon.pid\n"
+            "Logs go to       <BOS_ROOT>/logs/bos_daemon.log\n\n"
+            "Examples:\n"
+            "  bos daemon start\n"
+            "  BOS_API_PORT=8080 bos daemon start\n"
+            "  bos daemon start --log-level debug\n"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    start_p.add_argument(
+        "--port",
+        type=int,
+        metavar="PORT",
+        default=None,
+        help="Override listen port for this session (sets BOS_API_PORT, default: 7420)",
+    )
+    start_p.add_argument(
+        "--log-level",
+        metavar="LEVEL",
+        default="info",
+        choices=["debug", "info", "warning", "error", "critical"],
+        help="Uvicorn log verbosity: debug|info|warning|error|critical (default: info)",
+    )
+    daemon_subparsers.add_parser(
+        "stop",
+        help="Gracefully stop the running daemon (SIGTERM, then SIGKILL after 5 s)",
+    )
+    daemon_subparsers.add_parser(
+        "status",
+        help="Show daemon status: PID, port, uptime, and /health response",
+    )
+    daemon_subparsers.add_parser(
+        "logs",
+        help="Tail the last 50 lines from <BOS_ROOT>/logs/bos_daemon.log",
+    )
 
     def _dispatch(args: argparse.Namespace) -> None:
         subcmd = getattr(args, "daemon_cmd", None) or "status"

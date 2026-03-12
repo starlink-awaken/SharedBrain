@@ -1,2 +1,15 @@
 #!/bin/bash
-python3 -m bin.bos_cli.main "$@"
+# bin/bos — SharedBrain B-OS CLI entry-point
+#
+# Automatically sets PYTHONPATH to include:
+#   - REPO_ROOT (e.g. /path/to/SharedBrain)
+#   - Z-Microkernel infrastructure package
+# so that `bos` works correctly from any directory without manual setup.
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+INFRA_PATH="$REPO_ROOT/nucleus/Z-Microkernel/infrastructure"
+
+export PYTHONPATH="$REPO_ROOT:$INFRA_PATH${PYTHONPATH:+:$PYTHONPATH}"
+
+exec python3 -m bin.bos_cli.main "$@"

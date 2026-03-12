@@ -224,7 +224,24 @@ def register_workflow_parser(
     # list
     workflow_subparsers.add_parser(
         "list",
-        help="List available execution strategies",
+        help="List all registered execution strategies with risk rating and description",
+        description=(
+            "List all available B-OS execution strategies.\n\n"
+            "Each entry shows the strategy name, risk level (🟢/🟡/🔴), and a\n"
+            "description of when and why to apply it.\n\n"
+            "Strategies:\n"
+            "  sequential             Linear phase-by-phase execution (default)\n"
+            "  parallel_workstreams   Multiple independent workstreams concurrently\n"
+            "  spike_then_build       Research spike → validate → build\n"
+            "  tdd_micro_cycle        Red-Green-Refactor with browser validation\n"
+            "  gate_driven            Phase gates with explicit quality checks\n"
+            "  event_storming         Domain modelling workshop → bounded contexts\n\n"
+            "Examples:\n"
+            "  bos workflow list\n"
+            "  bos workflow recommend deadline\n"
+            "  bos workflow thinking\n"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
 
     # thinking

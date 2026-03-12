@@ -1556,7 +1556,22 @@ def main():
     )
 
     # possess
-    possess_parser = subparsers.add_parser("possess", help="Possess a role by loading a soul file")
+    possess_parser = subparsers.add_parser(
+        "possess",
+        help="Activate an AI role by loading a soul file (avatar possession)",
+        description=(
+            "Activate an AI role by loading a soul YAML file.\n\n"
+            "Possession loads a role definition that specifies identity, capabilities,\n"
+            "energy budget, and permitted BOS-URI actions. Once possessed, all 'bos call'\n"
+            "commands are scoped to the role's capabilities.\n\n"
+            "Use 'bos unpossess' to exit the session.\n\n"
+            "Examples:\n"
+            "  bos possess SOUL.md                  # load from explicit path\n"
+            "  bos possess roles/engineer.yaml       # load a specific role\n"
+            "  bos possess --list                    # interactive role browser\n"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     possess_parser.add_argument(
         "soul_path",
         nargs="?",
@@ -1673,9 +1688,26 @@ def main():
     register_harness_parser(subparsers)
 
     # init — PRD-003 interactive B-OS onboarding wizard (≤60s to first wow)
-    subparsers.add_parser(
-        "init", help="Interactive B-OS onboarding wizard"
-    )  # noqa: F841
+    init_p = subparsers.add_parser(
+        "init",
+        help="Initialize a new B-OS workspace with domain configuration wizard",
+        description=(
+            "Initialize a new B-OS workspace.\n\n"
+            "Runs an interactive onboarding wizard that:\n"
+            "  1. Detects domains (organs/D-*), roles (config/roles/), and plugins\n"
+            "  2. Runs 'bos doctor' system health check inline\n"
+            "  3. Writes config/.bos_initialized marker with detected context\n"
+            "  4. Shows next steps for your first 'wow' moment in ≤60 s\n\n"
+            "Re-running on an already-initialized workspace is safe — it prints\n"
+            "current state and exits without overwriting configuration.\n\n"
+            "Examples:\n"
+            "  bos init                  # first-time setup wizard\n"
+            "  bos doctor                # re-check health after init\n"
+            "  bos possess               # activate an AI role (next step)\n"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    _ = init_p  # noqa: F841
 
     # UX-01: daemon — process lifecycle management (start/stop/status/logs)
     register_daemon_parser(subparsers)

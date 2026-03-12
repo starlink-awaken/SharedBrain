@@ -32,6 +32,10 @@ Tags:
 
 # 🐋 SharedBrain B-OS
 
+> **SharedBrain B-OS** is a multi-domain "digital organism" operating system for orchestrating AI agents across specialized domains (D-Execution, D-Memory, D-Gateway, D-Monitoring, and more). It provides a layered microkernel architecture (organs → nucleus), LLM provider abstraction, MCP server, parallel agent execution with consensus, and a full CLI (`bos`). The `bin/bos` launcher automatically configures `PYTHONPATH` — no manual environment setup required.
+>
+> [Quick Start](docs/00-overview/02-quick-start.md) | [Architecture](docs/20-architecture/) | [API Reference](docs/60-api/) | [CLI Guide](docs/30-user-guides/33-cli-guide.md)
+
 > **自持续数字生命操作系统** — 对抗熵增，追求永恒价值传递
 
 ---
@@ -86,7 +90,7 @@ bin/bos health --verbose
 ### 启动 daemon 后的 CLI 工作流
 
 ```bash
-# 1. 在单独终端启动 RPC daemon（自动处理 PYTHONPATH，在 7420 端口启动 API）
+# 1. 在单独终端启动 RPC daemon（bin/bos 自动配置 PYTHONPATH，在 7420 端口启动 API）
 bos daemon start
 
 # 2. 新终端：确认 daemon-backed CLI 已连通
