@@ -207,3 +207,6 @@ class StandardAdapter:
 
 def get_default_adapter() -> StandardAdapter:
     return StandardAdapter()
+
+# Alias for backward-compatibility
+LLMAdapter = StandardAdapter
