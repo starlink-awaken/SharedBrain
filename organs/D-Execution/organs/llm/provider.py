@@ -10,9 +10,13 @@
 # ---
 from __future__ import annotations
 
+import logging
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-import logging
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from organs.D_Execution.organs.tool_registry import ToolCall, ToolResult, ToolSchema
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -37,6 +41,8 @@ class LLMResponse:
     output_tokens: int = 0
     finish_reason: str = "stop"
     metadata: dict = field(default_factory=dict)
+    # Optional tool calls requested by the LLM (populated when LLM requests tool use)
+    tool_calls: list[ToolCall] | None = None
 
     @property
     def total_tokens(self) -> int:
@@ -53,6 +59,10 @@ class LLMRequest:
     max_tokens: int = 4096
     temperature: float = 0.7
     model: str = ""
+    # Optional tool support — if set, provider should use tool calling
+    tools: list[ToolSchema] | None = None
+    # Results from previous tool calls to feed back to the LLM
+    tool_results: list[ToolResult] | None = None
 
 
 class LLMProvider(ABC):

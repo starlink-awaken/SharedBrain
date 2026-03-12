@@ -86,14 +86,13 @@ bin/bos health --verbose
 ### 启动 daemon 后的 CLI 工作流
 
 ```bash
-# 1. 在单独终端启动 RPC daemon
-PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" \
-uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
+# 1. 在单独终端启动 RPC daemon（自动处理 PYTHONPATH，在 7420 端口启动 API）
+bos daemon start
 
 # 2. 新终端：确认 daemon-backed CLI 已连通
 bin/bos task list
 
-# 3. 查看实时状态面板
+# 3. 查看实时状态面板（含端口监听状态）
 bin/bos status
 ```
 

@@ -1,0 +1,117 @@
+# ---
+# domain: D-Execution
+# layer: organ
+# status: active
+# version: 1.0.0
+# owner: bos-core
+# summary: "OpenAIProvider — GPT-4o/turbo/3.5 via openai SDK (migrated from llm_registry.py)"
+# authority: organs/D-Execution/AGENTS.md
+# created: "2026-01-01"
+# ---
+from __future__ import annotations
+
+import logging
+import os
+
+from organs.D_Execution.organs.llm.provider import LLMProvider, LLMRequest, LLMResponse
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# OpenAI_Provider ≡ LLMProvider
+# 内涵 ≝ {ChatCompletions_API, Optional_SDK, API_Key_Guard}
+# 外延 ≝ {p | p ∈ D-Execution ∧ backend(p) = "openai"}
+# 功能 ⊢ {GenerateGPT, CheckAvailability, BuildMessages}
+# =============================================================================
+
+_log = logging.getLogger(__name__)
+
+
+class OpenAIProvider(LLMProvider):
+    """OpenAI ChatCompletions provider via the ``openai`` SDK (optional dependency).
+
+    Migrated from ``organs/D-Execution/llm_registry.py``.
+
+    Environment variables:
+        OPENAI_API_KEY: OpenAI API key.
+
+    The provider is unavailable when:
+    - ``api_key`` is empty or ``"MOCK_KEY"``
+    - The ``openai`` package is not installed
+    """
+
+    @property
+    def provider_name(self) -> str:
+        return "openai"
+
+    @property
+    def available_models(self) -> list[str]:
+        return ["gpt-4o", "gpt-4-turbo", "gpt-3.5-turbo"]
+
+    def __init__(
+        self,
+        api_key: str | None = None,
+        default_model: str = "gpt-4o",
+    ) -> None:
+        self._api_key: str = api_key or os.environ.get("OPENAI_API_KEY", "")
+        self.default_model: str = default_model
+        self._client: object | None = None
+
+    # ------------------------------------------------------------------
+    # Availability
+    # ------------------------------------------------------------------
+
+    def is_available(self) -> bool:
+        """Return True iff API key is set (non-empty, non-MOCK) and SDK installed."""
+        if not self._api_key or self._api_key == "MOCK_KEY":
+            return False
+        try:
+            import openai  # noqa: F401
+            return True
+        except ImportError:
+            _log.debug("openai SDK not installed — OpenAIProvider unavailable")
+            return False
+
+    # ------------------------------------------------------------------
+    # Client (lazy)
+    # ------------------------------------------------------------------
+
+    def _get_client(self) -> object:
+        if self._client is None:
+            import openai
+            self._client = openai.OpenAI(api_key=self._api_key)
+        return self._client
+
+    # ------------------------------------------------------------------
+    # Generation
+    # ------------------------------------------------------------------
+
+    def generate(self, request: LLMRequest) -> LLMResponse:
+        """Call OpenAI Chat Completions API and return a unified LLMResponse."""
+        try:
+            client = self._get_client()
+            messages: list[dict] = []
+            if request.system:
+                messages.append({"role": "system", "content": request.system})
+            messages.extend(request.context)
+            messages.append({"role": "user", "content": request.prompt})
+
+            model = request.model or self.default_model
+            resp = client.chat.completions.create(  # type: ignore[attr-defined]
+                model=model,
+                messages=messages,
+                max_tokens=request.max_tokens,
+                temperature=request.temperature,
+            )
+            choice = resp.choices[0]
+            return LLMResponse(
+                content=choice.message.content or "",
+                model=model,
+                provider=self.provider_name,
+                input_tokens=resp.usage.prompt_tokens if resp.usage else 0,
+                output_tokens=resp.usage.completion_tokens if resp.usage else 0,
+                finish_reason=choice.finish_reason or "stop",
+            )
+        except Exception as exc:
+            _log.error("OpenAIProvider.generate failed: %s", exc)
+            raise

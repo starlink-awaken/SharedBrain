@@ -43,6 +43,7 @@ Tests:
   12. _read_pid returns None when PID file absent
 """
 
+import logging
 import os
 import signal
 import sys
@@ -70,20 +71,21 @@ def _import_daemon_cmd():
 # Test 1 — daemon_status: online path
 # ===========================================================================
 
-def test_daemon_status_online(capsys):
-    """daemon_status prints ONLINE when /health responds."""
+def test_daemon_status_online(caplog):
+    """daemon_status logs ONLINE when /health responds."""
     m = _import_daemon_cmd()
     mock_resp = MagicMock()
     mock_resp.__enter__ = lambda s: s
     mock_resp.__exit__ = MagicMock(return_value=False)
     mock_resp.read.return_value = b'{"status": "ok"}'
 
-    with patch.object(m, "_health_check", return_value=True), \
+    with caplog.at_level(logging.INFO), \
+         patch.object(m, "_health_check", return_value=True), \
          patch.object(m, "_read_pid", return_value=12345), \
          patch("urllib.request.urlopen", return_value=mock_resp):
         m.daemon_status()
 
-    out = capsys.readouterr().out
+    out = caplog.text
     assert "ONLINE" in out
     assert "12345" in out
 
@@ -92,14 +94,15 @@ def test_daemon_status_online(capsys):
 # Test 2 — daemon_status: offline path with actionable hint
 # ===========================================================================
 
-def test_daemon_status_offline_shows_hint(capsys):
-    """daemon_status prints OFFLINE and actionable hint when daemon down."""
+def test_daemon_status_offline_shows_hint(caplog):
+    """daemon_status logs OFFLINE and actionable hint when daemon down."""
     m = _import_daemon_cmd()
-    with patch.object(m, "_health_check", return_value=False), \
+    with caplog.at_level(logging.INFO), \
+         patch.object(m, "_health_check", return_value=False), \
          patch.object(m, "_read_pid", return_value=None):
         m.daemon_status()
 
-    out = capsys.readouterr().out
+    out = caplog.text
     assert "OFFLINE" in out
     assert "bos daemon start" in out
 
@@ -108,13 +111,14 @@ def test_daemon_status_offline_shows_hint(capsys):
 # Test 3 — daemon_start: already running
 # ===========================================================================
 
-def test_daemon_start_aborts_if_already_running(capsys):
-    """daemon_start prints warning and returns early when daemon is running."""
+def test_daemon_start_aborts_if_already_running(caplog):
+    """daemon_start logs warning and returns early when daemon is running."""
     m = _import_daemon_cmd()
-    with patch.object(m, "_read_pid", return_value=99999):
+    with caplog.at_level(logging.WARNING), \
+         patch.object(m, "_read_pid", return_value=99999):
         m.daemon_start()
 
-    out = capsys.readouterr().out
+    out = caplog.text
     assert "already running" in out.lower()
 
 
@@ -122,14 +126,15 @@ def test_daemon_start_aborts_if_already_running(capsys):
 # Test 4 — daemon_start: port in use
 # ===========================================================================
 
-def test_daemon_start_aborts_on_port_conflict(capsys):
-    """daemon_start prints error when port is already occupied."""
+def test_daemon_start_aborts_on_port_conflict(caplog):
+    """daemon_start logs error when port is already occupied."""
     m = _import_daemon_cmd()
-    with patch.object(m, "_read_pid", return_value=None), \
+    with caplog.at_level(logging.ERROR), \
+         patch.object(m, "_read_pid", return_value=None), \
          patch.object(m, "_is_port_in_use", return_value=True):
         m.daemon_start()
 
-    out = capsys.readouterr().out
+    out = caplog.text
     assert "already in use" in out.lower() or "port" in out.lower()
 
 
@@ -137,13 +142,14 @@ def test_daemon_start_aborts_on_port_conflict(capsys):
 # Test 5 — daemon_stop: no PID file
 # ===========================================================================
 
-def test_daemon_stop_no_pid_file(capsys):
-    """daemon_stop prints 'not running' when no PID file exists."""
+def test_daemon_stop_no_pid_file(caplog):
+    """daemon_stop logs 'not running' when no PID file exists."""
     m = _import_daemon_cmd()
-    with patch.object(m, "_read_pid", return_value=None):
+    with caplog.at_level(logging.INFO), \
+         patch.object(m, "_read_pid", return_value=None):
         m.daemon_stop()
 
-    out = capsys.readouterr().out
+    out = caplog.text
     assert "not running" in out.lower() or "no pid" in out.lower()
 
 
@@ -178,15 +184,16 @@ def test_daemon_stop_sends_sigterm(tmp_path):
 # Test 7 — daemon_logs: no log file
 # ===========================================================================
 
-def test_daemon_logs_no_file(capsys, tmp_path):
-    """daemon_logs prints hint when log file does not exist."""
+def test_daemon_logs_no_file(caplog, tmp_path):
+    """daemon_logs logs hint when log file does not exist."""
     m = _import_daemon_cmd()
     missing_log = tmp_path / "bos_daemon.log"
 
-    with patch.object(m, "BOS_LOG_FILE", missing_log):
+    with caplog.at_level(logging.INFO), \
+         patch.object(m, "BOS_LOG_FILE", missing_log):
         m.daemon_logs()
 
-    out = capsys.readouterr().out
+    out = caplog.text
     assert "no log file" in out.lower() or "not found" in out.lower()
 
 
@@ -227,11 +234,12 @@ def test_handle_daemon_routes_status():
 # Test 10 — handle_daemon: unknown subcommand
 # ===========================================================================
 
-def test_handle_daemon_unknown_subcommand(capsys):
-    """handle_daemon prints error for unknown subcommand."""
+def test_handle_daemon_unknown_subcommand(caplog):
+    """handle_daemon logs error for unknown subcommand."""
     m = _import_daemon_cmd()
-    m.handle_daemon(["bogus_subcmd"])
-    out = capsys.readouterr().out
+    with caplog.at_level(logging.ERROR):
+        m.handle_daemon(["bogus_subcmd"])
+    out = caplog.text
     assert "unknown" in out.lower() or "bogus_subcmd" in out.lower()
 
 

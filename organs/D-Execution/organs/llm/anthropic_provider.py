@@ -1,0 +1,117 @@
+# ---
+# domain: D-Execution
+# layer: organ
+# status: active
+# version: 1.0.0
+# owner: bos-core
+# summary: "AnthropicProvider — Claude Messages API (optional anthropic SDK dependency)"
+# authority: organs/D-Execution/AGENTS.md
+# created: "2026-01-01"
+# ---
+from __future__ import annotations
+
+import logging
+import os
+
+from organs.D_Execution.organs.llm.provider import LLMProvider, LLMRequest, LLMResponse
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Anthropic_Provider ≡ LLMProvider
+# 内涵 ≝ {Claude_Messages_API, Optional_SDK, API_Key_Guard}
+# 外延 ≝ {p | p ∈ D-Execution ∧ backend(p) = "anthropic"}
+# 功能 ⊢ {GenerateClaude, CheckAvailability, LazyClient}
+# =============================================================================
+
+_log = logging.getLogger(__name__)
+
+
+class AnthropicProvider(LLMProvider):
+    """Claude API provider via the ``anthropic`` SDK (optional dependency).
+
+    Environment variables:
+        ANTHROPIC_API_KEY: Anthropic API key.
+
+    The provider is unavailable when:
+    - ``api_key`` is empty or ``"MOCK_KEY"``
+    - The ``anthropic`` package is not installed
+    """
+
+    @property
+    def provider_name(self) -> str:
+        return "anthropic"
+
+    @property
+    def available_models(self) -> list[str]:
+        return [
+            "claude-3-5-sonnet-20241022",
+            "claude-3-haiku-20240307",
+            "claude-3-opus-20240229",
+        ]
+
+    def __init__(
+        self,
+        api_key: str | None = None,
+        default_model: str = "claude-3-5-sonnet-20241022",
+    ) -> None:
+        self._api_key: str = api_key or os.environ.get("ANTHROPIC_API_KEY", "")
+        self.default_model: str = default_model
+        self._client: object | None = None
+
+    # ------------------------------------------------------------------
+    # Availability
+    # ------------------------------------------------------------------
+
+    def is_available(self) -> bool:
+        """Return True iff API key is set (non-empty, non-MOCK) and SDK installed."""
+        if not self._api_key or self._api_key == "MOCK_KEY":
+            return False
+        try:
+            import anthropic  # noqa: F401
+            return True
+        except ImportError:
+            _log.debug("anthropic SDK not installed — AnthropicProvider unavailable")
+            return False
+
+    # ------------------------------------------------------------------
+    # Client (lazy)
+    # ------------------------------------------------------------------
+
+    def _get_client(self) -> object:
+        if self._client is None:
+            import anthropic
+            self._client = anthropic.Anthropic(api_key=self._api_key)
+        return self._client
+
+    # ------------------------------------------------------------------
+    # Generation
+    # ------------------------------------------------------------------
+
+    def generate(self, request: LLMRequest) -> LLMResponse:
+        """Call Claude Messages API and return a unified LLMResponse."""
+        try:
+            client = self._get_client()
+            # Build messages array: context history + current user turn
+            messages: list[dict] = list(request.context) + [
+                {"role": "user", "content": request.prompt}
+            ]
+            model = request.model or self.default_model
+            response = client.messages.create(  # type: ignore[attr-defined]
+                model=model,
+                max_tokens=request.max_tokens,
+                system=request.system or "You are a helpful assistant.",
+                messages=messages,
+            )
+            content: str = response.content[0].text if response.content else ""
+            return LLMResponse(
+                content=content,
+                model=model,
+                provider=self.provider_name,
+                input_tokens=response.usage.input_tokens,
+                output_tokens=response.usage.output_tokens,
+                finish_reason=response.stop_reason or "stop",
+            )
+        except Exception as exc:
+            _log.error("AnthropicProvider.generate failed: %s", exc)
+            raise

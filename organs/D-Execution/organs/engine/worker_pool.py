@@ -31,7 +31,7 @@ import asyncio
 import logging
 import time
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 logger = logging.getLogger(__name__)
 
@@ -113,7 +113,7 @@ class WorkerPool:
             self._scaler_task.cancel()
             try:
                 await asyncio.wait_for(asyncio.shield(self._scaler_task), timeout=2.0)
-            except (asyncio.CancelledError, asyncio.TimeoutError):
+            except (TimeoutError, asyncio.CancelledError):
                 pass
 
         # Wait for queue to drain (up to timeout)
@@ -150,7 +150,7 @@ class WorkerPool:
             return {"status": "error", "error": f"Unknown task_id: {task_id}"}
         try:
             await asyncio.wait_for(event.wait(), timeout=timeout)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             return {"status": "timeout", "error": "Task did not complete in time"}
         result = self._results.get(task_id, {"status": "error", "error": "No result recorded"})
         # Clean up
@@ -264,7 +264,7 @@ class WorkerPool:
                         timeout=self._cfg.worker_timeout,
                     )
                     self._results[task_id] = {"status": "done", "result": result}
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     self._results[task_id] = {
                         "status": "error",
                         "error": "Task exceeded worker_timeout",
@@ -278,7 +278,7 @@ class WorkerPool:
                     event = self._result_events.get(task_id)
                     if event:
                         event.set()
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 # No task arrived within 5 s → increment idle counter
                 self._idle_ticks[slot_id] = self._idle_ticks.get(slot_id, 0) + 1
             except asyncio.CancelledError:
@@ -288,13 +288,42 @@ class WorkerPool:
                 logger.error("Slot %d unexpected error: %s", slot_id, exc)
 
     async def _execute_task(self, task: dict) -> dict:
-        """Default task executor — subclasses may override.
+        """执行一个任务 dict，返回结果 dict。
 
-        The default implementation returns the task payload unchanged after a
-        tiny artificial yield so the event loop can progress.
+        task 格式:
+          {"type": "llm_generate", "request": {...}}
+          {"type": "tool_call", "tool": "...", "args": {...}}
+          {"type": "passthrough", "payload": {...}}  # 直接返回 payload
+
+        Subclasses may override for domain-specific dispatch.
         """
         await asyncio.sleep(0)  # yield to event loop
-        return task
+        task_type = task.get("type", "passthrough")
+
+        if task_type == "passthrough":
+            return {"status": "done", "result": task.get("payload", {})}
+
+        if task_type == "llm_generate":
+            # 尝试使用 LLMProviderFactory（如果可用）
+            try:
+                from organs.D_Execution.organs.llm.provider_factory import LLMProviderFactory  # noqa: PLC0415
+                from organs.D_Execution.organs.llm.provider import LLMRequest  # noqa: PLC0415
+                factory = LLMProviderFactory()
+                provider = factory.get_best_available()
+                if provider:
+                    req_data = task.get("request", {})
+                    request = LLMRequest(prompt=req_data.get("prompt", ""))
+                    response = provider.generate(request)
+                    return {
+                        "status": "done",
+                        "result": {"content": response.content, "model": response.model},
+                    }
+            except Exception as e:  # noqa: BLE001
+                logger.warning("LLM generate via factory failed: %s", e)
+            return {"status": "error", "error": "No LLM provider available"}
+
+        logger.debug("Unknown task type %s, returning passthrough", task_type)
+        return {"status": "done", "result": task}
 
     # ------------------------------------------------------------------
     # Background scaler

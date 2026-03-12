@@ -23,11 +23,17 @@ Authority: organs/D-Execution/AGENTS.md
 # =============================================================================
 
 from .arena_harness import Arena, BenchmarkResult, Scenario, ScenarioResult, make_standard_scenarios
+from .tool_registry import ParameterSchema, ToolCall, ToolResult, ToolRegistry, ToolSchema
 
 __all__ = [
     "Arena",
     "BenchmarkResult",
+    "ParameterSchema",
     "Scenario",
     "ScenarioResult",
+    "ToolCall",
+    "ToolRegistry",
+    "ToolResult",
+    "ToolSchema",
     "make_standard_scenarios",
 ]

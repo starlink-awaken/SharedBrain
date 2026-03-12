@@ -19,6 +19,9 @@ from organs.D_Execution.organs.llm.provider import (
     LLMResponse,
     MockLLMProvider,
 )
+from organs.D_Execution.organs.llm.anthropic_provider import AnthropicProvider
+from organs.D_Execution.organs.llm.openai_provider import OpenAIProvider
+from organs.D_Execution.organs.llm.gemini_provider import GeminiProvider
 
 if TYPE_CHECKING:
     pass
@@ -53,8 +56,12 @@ class LLMProviderFactory:
         # 优先级顺序列表（按注册先后维护）
         self._priority: list[str] = []
 
-        # 注册默认 MockLLMProvider
-        self.register_provider("mock", MockLLMProvider())
+        # Register concrete providers in priority order:
+        # anthropic (1) → openai (2) → gemini (3) → mock (fallback)
+        self.register_provider("anthropic", AnthropicProvider(), priority=0)
+        self.register_provider("openai", OpenAIProvider(), priority=1)
+        self.register_provider("gemini", GeminiProvider(), priority=2)
+        self.register_provider("mock", MockLLMProvider(), priority=3)
 
     # ------------------------------------------------------------------
     # Registration

@@ -25,6 +25,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 # =============================================================================
 
 import json
+import logging
 import os
 import signal
 import subprocess
@@ -37,6 +38,8 @@ BOS_API_PORT = int(os.environ.get("BOS_API_PORT", "7420"))
 _BOS_ROOT = Path(os.environ.get("BOS_ROOT", Path(__file__).resolve().parents[2]))
 BOS_PID_FILE = _BOS_ROOT / ".bos_daemon.pid"
 BOS_LOG_FILE = _BOS_ROOT / "logs" / "bos_daemon.log"
+
+_log = logging.getLogger(__name__)
 
 # PYTHONPATH includes both repo root and bos_daemon infrastructure package
 _INFRA_PATH = _BOS_ROOT / "nucleus" / "Z-Microkernel" / "infrastructure"
@@ -97,13 +100,13 @@ def daemon_start() -> None:
     # 1. Already running?
     pid = _read_pid()
     if pid is not None:
-        print(f"⚠️  Daemon already running (PID {pid}) on port {BOS_API_PORT}")
+        _log.warning("Daemon already running (PID %d) on port %d", pid, BOS_API_PORT)
         return
 
     # 2. Port collision?
     if _is_port_in_use(BOS_API_PORT):
-        print(f"❌ Port {BOS_API_PORT} is already in use by another process.")
-        print(f"   → Set BOS_API_PORT=<other_port> to use a different port.")
+        _log.error("Port %d is already in use by another process.", BOS_API_PORT)
+        _log.error("   Set BOS_API_PORT=<other_port> to use a different port.")
         return
 
     # 3. Build PYTHONPATH
@@ -138,36 +141,36 @@ def daemon_start() -> None:
         )
     except FileNotFoundError:
         log_fh.close()
-        print("❌ uvicorn not found.  Install it:  pip install uvicorn")
+        _log.error("uvicorn not found. Install it: pip install uvicorn")
         return
 
     # 6. Save PID
     BOS_PID_FILE.write_text(str(proc.pid))
-    print(f"🚀 Starting B-OS daemon (PID {proc.pid}) on port {BOS_API_PORT}…")
+    _log.info("Starting B-OS daemon (PID %d) on port %d", proc.pid, BOS_API_PORT)
 
     # 7. Wait for health
     if _wait_for_health():
-        print(f"✅ Daemon started on port {BOS_API_PORT}")
+        _log.info("Daemon started on port %d", BOS_API_PORT)
     else:
         # Try to read tail of log for diagnostics
         log_fh.flush()
-        print("❌ Daemon did not become healthy within 15 s.")
+        _log.error("Daemon did not become healthy within 15 s.")
         _print_log_tail(lines=20)
-        print(f"   → Check full log: {BOS_LOG_FILE}")
+        _log.error("   Check full log: %s", BOS_LOG_FILE)
 
 
 def daemon_stop() -> None:
     """Gracefully stop the B-OS daemon."""
     pid = _read_pid()
     if pid is None:
-        print("ℹ️  Daemon is not running (no PID file or stale PID).")
+        _log.info("Daemon is not running (no PID file or stale PID).")
         return
 
-    print(f"🛑 Sending SIGTERM to PID {pid}…")
+    _log.info("Sending SIGTERM to PID %d", pid)
     try:
         os.kill(pid, signal.SIGTERM)
     except ProcessLookupError:
-        print(f"ℹ️  Process {pid} already gone.")
+        _log.info("Process %d already gone.", pid)
         BOS_PID_FILE.unlink(missing_ok=True)
         return
 
@@ -180,14 +183,14 @@ def daemon_stop() -> None:
             break
         time.sleep(0.25)
     else:
-        print(f"⚠️  Process {pid} did not exit in 5 s — sending SIGKILL…")
+        _log.warning("Process %d did not exit in 5 s — sending SIGKILL", pid)
         try:
             os.kill(pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
 
     BOS_PID_FILE.unlink(missing_ok=True)
-    print("✅ Daemon stopped.")
+    _log.info("Daemon stopped.")
 
 
 def daemon_status() -> None:
@@ -197,7 +200,7 @@ def daemon_status() -> None:
 
     if online:
         pid_info = f" (PID {pid})" if pid else ""
-        print(f"✅ Daemon is ONLINE{pid_info} — port {BOS_API_PORT}")
+        _log.info("Daemon is ONLINE%s — port %d", pid_info, BOS_API_PORT)
         # Fetch health details
         try:
             url = f"http://127.0.0.1:{BOS_API_PORT}/health"
@@ -206,40 +209,40 @@ def daemon_status() -> None:
             uptime = data.get("uptime_seconds") or data.get("uptime")
             version = data.get("version", "?")
             if uptime is not None:
-                print(f"   Uptime:  {uptime}s")
+                _log.info("   Uptime:  %ss", uptime)
             if version != "?":
-                print(f"   Version: {version}")
+                _log.info("   Version: %s", version)
         except Exception:  # noqa: BLE001
             pass
     else:
         if pid:
-            print(f"⚠️  PID file exists (PID {pid}) but daemon is not responding on port {BOS_API_PORT}")
+            _log.warning("PID file exists (PID %d) but daemon is not responding on port %d", pid, BOS_API_PORT)
         else:
-            print(f"○  Daemon is OFFLINE")
-        print(f"   → Run: bos daemon start")
-        print(f"   → Expected: http://127.0.0.1:{BOS_API_PORT}/health")
+            _log.info("Daemon is OFFLINE")
+        _log.info("   Run: bos daemon start")
+        _log.info("   Expected: http://127.0.0.1:%d/health", BOS_API_PORT)
 
 
 def _print_log_tail(lines: int = 50) -> None:
     """Print the last *lines* lines from the daemon log."""
     if not BOS_LOG_FILE.exists():
-        print(f"ℹ️  Log file not found: {BOS_LOG_FILE}")
+        _log.info("Log file not found: %s", BOS_LOG_FILE)
         return
     try:
         all_lines = BOS_LOG_FILE.read_text(errors="replace").splitlines()
         tail = all_lines[-lines:] if len(all_lines) > lines else all_lines
         print("\n".join(tail))
     except OSError as exc:
-        print(f"❌ Could not read log: {exc}")
+        _log.error("Could not read log: %s", exc)
 
 
 def daemon_logs() -> None:
     """Display the last 50 lines from the daemon log."""
     if not BOS_LOG_FILE.exists():
-        print(f"ℹ️  No log file yet at {BOS_LOG_FILE}")
-        print(f"   → Start the daemon first: bos daemon start")
+        _log.info("No log file yet at %s", BOS_LOG_FILE)
+        _log.info("   Start the daemon first: bos daemon start")
         return
-    print(f"📋 Last 50 lines from {BOS_LOG_FILE}:")
+    _log.info("Last 50 lines from %s:", BOS_LOG_FILE)
     print("─" * 60)
     _print_log_tail(lines=50)
 
@@ -261,8 +264,8 @@ def handle_daemon(args: list[str]) -> None:
     elif subcmd == "logs":
         daemon_logs()
     else:
-        print(f"❌ Unknown daemon subcommand: {subcmd!r}")
-        print("   Valid subcommands: start | stop | status | logs")
+        _log.error("Unknown daemon subcommand: %r", subcmd)
+        _log.error("   Valid subcommands: start | stop | status | logs")
 
 
 def register_daemon_parser(subparsers: object) -> None:  # type: ignore[type-arg]

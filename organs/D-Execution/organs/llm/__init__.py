@@ -16,6 +16,9 @@ from organs.D_Execution.organs.llm.provider import (
     LLMResponse,
     MockLLMProvider,
 )
+from organs.D_Execution.organs.llm.anthropic_provider import AnthropicProvider
+from organs.D_Execution.organs.llm.openai_provider import OpenAIProvider
+from organs.D_Execution.organs.llm.gemini_provider import GeminiProvider
 from organs.D_Execution.organs.llm.provider_factory import (
     LLMProviderFactory,
     get_default_factory,
@@ -26,6 +29,9 @@ __all__ = [
     "LLMRequest",
     "LLMResponse",
     "MockLLMProvider",
+    "AnthropicProvider",
+    "OpenAIProvider",
+    "GeminiProvider",
     "LLMProviderFactory",
     "get_default_factory",
 ]

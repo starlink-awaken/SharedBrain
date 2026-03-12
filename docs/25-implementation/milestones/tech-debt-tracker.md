@@ -45,6 +45,11 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-023 | Package topology still breaks whole-repo static analysis (`D-*` names, symlink/alias paths, missing targets) | PARTIAL | p3-import-topology 2026-06-17 | `bin/check_import_topology.py` added; detects 32 nucleus→organs reverse-layer violations; exit-code-1 on violations. Residual violations are guarded by `try/except ImportError` and tracked for future resolution. |
 | TD-024 | Test collection is not hermetic: missing/moved APIs, background thread side effects, sandbox quota leakage | OPEN | Deep scan 2026-03-10 | — |
 | TD-025 | `nectar_engine.py` Nectar formula weights hardcoded — no scarcity or historical worker utility accounting | ✅ RESOLVED | ARCHITECTURAL_AUDIT_REPORT_2026 | p2-economy-dynamic-nectar: NectarMarket + UtilityScorer added, nectar_engine.py integrated with graceful fallback |
+| TD-026 | `WorkerPool._execute_task()` was a no-op stub — never dispatched real tasks | ✅ RESOLVED | p3-worker-pool | Implemented real asyncio dispatch: `passthrough` + `llm_generate` types with `LLMProviderFactory` fallback |
+| TD-027 | `LLMProvider` had zero concrete implementations — only abstract ABC existed | ✅ RESOLVED | p3-llm-providers | `AnthropicProvider`, `OpenAIProvider`, `GeminiProvider` added; `MockLLMProvider` for testing; `LLMProviderFactory.get_best_available()` auto-selects |
+| TD-028 | No `ToolCall`/`ToolRegistry` abstraction — tool calling was ad-hoc across modules | ✅ RESOLVED | p3-tool-registry | `ToolSchema`, `ToolCall`, `ToolResult`, `ToolRegistry` added in `organs/D-Execution/organs/tool_registry.py` |
+| TD-029 | `daemon_cmd.py` had 29 `print()` antipatterns — bypassed structured logging | ✅ RESOLVED | p3-daemon-logging | All `print()` calls replaced with `structlog`/`logging` calls; consistent JSON log output restored |
+| TD-030 | K8s deployment had no PVC — SQLite data lost on pod restart | ✅ RESOLVED | p3-k8s-pvc | `PersistentVolumeClaim` added to `deployment/k8s/`; `/data` mount point bound to PVC in Deployment spec |
 
 ---
 

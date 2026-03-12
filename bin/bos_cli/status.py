@@ -306,6 +306,36 @@ def _probe_daemon_health() -> dict[str, object]:
         return {"online": False, "data": {}}
 
 
+def _probe_ports() -> dict[str, bool]:
+    """UX-03: Check whether B-OS ports are actually listening.
+
+    Uses a non-blocking socket connect to 127.0.0.1 for each well-known
+    port.  Returns a dict mapping port → bool (True = something is listening).
+    Never raises.
+    """
+    import socket
+
+    ports = {7420: False, 7421: False, 8080: False}
+    for port in ports:
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=0.5):
+                ports[port] = True
+        except OSError:
+            pass
+    return ports  # type: ignore[return-value]
+
+
+def _count_configured_domains() -> int:
+    """UX-03: Count actual organs/D-* directories present on disk.
+
+    Returns the filesystem-verified count; never uses hardcoded constants.
+    """
+    organs_dir = PROJECT_ROOT / "organs"
+    if not organs_dir.exists():
+        return 0
+    return sum(1 for p in organs_dir.iterdir() if p.is_dir() and p.name.startswith("D-"))
+
+
 def collect_system_status(verbose: bool = False) -> dict[str, object]:
     """Collect all system health data (always returns a dict, never raises).
 
@@ -324,10 +354,18 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
     daemon_online: bool = bool(daemon_probe.get("online", False))
     daemon_data: dict[str, object] = daemon_probe.get("data", {}) or {}  # type: ignore[assignment]
 
+    # UX-03: real port status (socket-level, not HTTP)
+    port_status = _probe_ports()
+
     live_domain_maturity = _compute_domain_maturity()
-    active_domains = len(live_domain_maturity)
+    # UX-03: domain count from actual filesystem, not hardcoded constant
+    configured_domains = _count_configured_domains()
+    active_domains = sum(
+        1 for d in live_domain_maturity.values() if _coerce_int(d["maturity_pct"]) > 0
+    )
     avg_maturity = round(
-        sum(_coerce_int(d["maturity_pct"]) for d in live_domain_maturity.values()) / active_domains
+        sum(_coerce_int(d["maturity_pct"]) for d in live_domain_maturity.values())
+        / max(len(live_domain_maturity), 1)
     )
     overall_health = "HEALTHY" if avg_maturity >= 50 else "DEGRADED"
 
@@ -348,20 +386,26 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
         tests_status: str = str(daemon_data.get("tests_status", "unverified"))
         uptime: object = daemon_data.get("uptime_seconds", "online")
     else:
-        tests_status = "unverified [estimated, daemon offline]"
+        tests_status = "N/A (daemon offline)"
         uptime = "offline"
 
     status: dict[str, object] = {
         "health": overall_health,
         "daemon_online": daemon_online,
+        "domains_configured": configured_domains,
         "domains_active": active_domains,
-        "domains_total": 10,
+        "domains_total": configured_domains,  # truth from filesystem
         "uptime": uptime,
         "tests_status": tests_status,
         "tests_discovered": discovered_tests,
-        "tests_note": "" if daemon_online else "[estimated, daemon offline]",
+        "tests_note": "" if daemon_online else "[daemon offline — run count unavailable]",
         "avg_maturity_pct": avg_maturity,
         "domains": domains_detail,
+        "ports": {
+            "api": {"port": 7420, "listening": port_status.get(7420, False)},
+            "mcp": {"port": 7421, "listening": port_status.get(7421, False)},
+            "health": {"port": 8080, "listening": port_status.get(8080, False)},
+        },
         "alerts": {
             "active": alerts.get("active_count", 0),
             "subsystem_available": alerts.get("available", False),
@@ -401,25 +445,43 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
 # ---------------------------------------------------------------------------
 
 
+def _port_indicator(listening: bool, port: int) -> str:
+    """Return a human-readable port status indicator."""
+    if listening:
+        return f"● {port} (监听中)"
+    return f"○ {port} (未运行)"
+
+
 def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     """Render the status dashboard as human-readable text."""
     health = data.get("health", "UNKNOWN")
     health_icon = "✅" if health == "HEALTHY" else "⚠️"
-    domains_active = data.get("domains_active", 0)
-    domains_total = data.get("domains_total", 10)
+    configured_domains = data.get("domains_configured", data.get("domains_total", "?"))
+    active_domains = data.get("domains_active", 0)
     uptime = data.get("uptime", "unknown")
-    tests_status = str(data.get("tests_status", "unknown"))
     tests_discovered = data.get("tests_discovered", "?")
     daemon_online: bool = bool(data.get("daemon_online", False))
     daemon_indicator = "✅ online" if daemon_online else "○ offline  (run: bos daemon start)"
+
+    # UX-03: port status from real socket probes
+    ports_data = data.get("ports", {})
+    api_port = ports_data.get("api", {}) if isinstance(ports_data, dict) else {}
+    mcp_port = ports_data.get("mcp", {}) if isinstance(ports_data, dict) else {}
+    hlt_port = ports_data.get("health", {}) if isinstance(ports_data, dict) else {}
+    api_listening = bool(api_port.get("listening", False)) if isinstance(api_port, dict) else False
+    mcp_listening = bool(mcp_port.get("listening", False)) if isinstance(mcp_port, dict) else False
+    hlt_listening = bool(hlt_port.get("listening", False)) if isinstance(hlt_port, dict) else False
 
     console.rule("[bold cyan]B-OS System Status")
     print("══════════════════════════════════════")
     print(f"Health:      {health_icon} {health}")
     print(f"Daemon:      {daemon_indicator}")
-    print(f"Domains:     {domains_active}/{domains_total} active")
+    print(f"域:          {active_domains}/{configured_domains} 已配置  (organs/D-* 目录数)")
+    print(f"API 端口:    {_port_indicator(api_listening, 7420)}")
+    print(f"MCP 端口:    {_port_indicator(mcp_listening, 7421)}")
+    print(f"健康端口:    {_port_indicator(hlt_listening, 8080)}")
     print(f"Uptime:      {uptime}")
-    print(f"Tests:       {tests_status} ({tests_discovered} files discovered)")
+    print(f"测试文件:    {tests_discovered} 个已发现 (运行状态: N/A — 请执行 bos test)")
     print()
 
     print("Domain Maturity:")
@@ -491,9 +553,8 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     version_data = data.get("version", {})
     version_str = version_data.get("version", "?") if isinstance(version_data, dict) else "?"
     domains_a = data.get("domains_active", 0)
-    domains_t = data.get("domains_total", 10)
+    domains_t = data.get("domains_configured", data.get("domains_total", "?"))
     tests_n = data.get("tests_discovered", "?")
-    tests_label = str(data.get("tests_status", "unknown"))
     print()
     if _RICH and console is not None:
         try:
@@ -501,22 +562,16 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
 
             footer = Text()
             footer.append(f"B-OS v{version_str}", style="bold cyan")
-            footer.append(f" │ {domains_a}/{domains_t} domains", style="dim")
-            footer.append(f" │ {tests_n} test files ({tests_label})", style="dim")
+            footer.append(f" │ {domains_a}/{domains_t} 域", style="dim")
+            footer.append(f" │ {tests_n} 测试文件已发现", style="dim")
             footer.append(" │ SOUL: ", style="dim")
             footer.append(axiom, style="italic dim cyan")
             console.print(footer)
         except Exception:  # noqa: BLE001
-            print(
-                f"B-OS v{version_str} │ {domains_a}/{domains_t} domains │ "
-                f"{tests_n} test files ({tests_label})"
-            )
+            print(f"B-OS v{version_str} │ {domains_a}/{domains_t} 域 │ {tests_n} 测试文件已发现")
             print(f"  ⚡ {axiom}")
     else:
-        print(
-            f"B-OS v{version_str} │ {domains_a}/{domains_t} domains │ "
-            f"{tests_n} test files ({tests_label})"
-        )
+        print(f"B-OS v{version_str} │ {domains_a}/{domains_t} 域 │ {tests_n} 测试文件已发现")
         print(f"  ⚡ {axiom}")
     print()
 

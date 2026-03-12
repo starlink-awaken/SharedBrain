@@ -1,0 +1,208 @@
+# ---
+# domain: D-Execution
+# layer: test
+# status: active
+# version: 1.0.0
+# owner: bos-core
+# summary: "15+ unit tests for concrete LLM providers: Anthropic, OpenAI, Gemini + factory integration (AGENT-01)"
+# authority: organs/D-Execution/AGENTS.md
+# created: "2026-01-01"
+# ---
+"""
+Tests for concrete LLM Provider implementations (AGENT-01).
+
+Coverage:
+  - AnthropicProvider: is_available() guards (empty key, MOCK_KEY, no SDK)
+  - OpenAIProvider: is_available() guards, available_models, provider_name
+  - GeminiProvider: is_available() guards, provider_name, available_models
+  - LLMProviderFactory: all 4 providers registered, priority chain, fallback
+  - factory.get_provider() returns correct instances
+  - factory.get_best_available() returns Mock when no real keys present
+"""
+from __future__ import annotations
+
+import os
+import sys
+from unittest.mock import patch, MagicMock
+
+import pytest
+
+from organs.D_Execution.organs.llm.anthropic_provider import AnthropicProvider
+from organs.D_Execution.organs.llm.openai_provider import OpenAIProvider
+from organs.D_Execution.organs.llm.gemini_provider import GeminiProvider
+from organs.D_Execution.organs.llm.provider import MockLLMProvider, LLMRequest
+from organs.D_Execution.organs.llm.provider_factory import LLMProviderFactory
+
+
+# ===========================================================================
+# Helpers
+# ===========================================================================
+
+def _factory_no_env_keys() -> LLMProviderFactory:
+    """Return a fresh factory with all real API keys stripped from environment."""
+    env_patch = {
+        "ANTHROPIC_API_KEY": "",
+        "OPENAI_API_KEY": "",
+        "GOOGLE_API_KEY": "",
+    }
+    with patch.dict(os.environ, env_patch, clear=False):
+        return LLMProviderFactory()
+
+
+# ===========================================================================
+# AnthropicProvider — 5 tests
+# ===========================================================================
+
+class TestAnthropicProvider:
+
+    def test_empty_api_key_not_available(self) -> None:
+        """AnthropicProvider with empty key must report unavailable."""
+        p = AnthropicProvider(api_key="")
+        assert p.is_available() is False
+
+    def test_mock_key_not_available(self) -> None:
+        """AnthropicProvider with MOCK_KEY sentinel must report unavailable."""
+        p = AnthropicProvider(api_key="MOCK_KEY")
+        assert p.is_available() is False
+
+    def test_provider_name(self) -> None:
+        """provider_name must equal 'anthropic'."""
+        p = AnthropicProvider(api_key="")
+        assert p.provider_name == "anthropic"
+
+    def test_available_models_contain_claude(self) -> None:
+        """available_models must include known Claude model identifiers."""
+        p = AnthropicProvider(api_key="")
+        models = p.available_models
+        assert isinstance(models, list)
+        assert len(models) > 0
+        assert any("claude" in m for m in models)
+
+    def test_unavailable_when_sdk_missing(self) -> None:
+        """AnthropicProvider with a real-looking key but no SDK is unavailable."""
+        p = AnthropicProvider(api_key="sk-ant-fake-key-for-test")
+        with patch.dict(sys.modules, {"anthropic": None}):
+            assert p.is_available() is False
+
+
+# ===========================================================================
+# OpenAIProvider — 5 tests
+# ===========================================================================
+
+class TestOpenAIProvider:
+
+    def test_empty_api_key_not_available(self) -> None:
+        """OpenAIProvider with empty key must report unavailable."""
+        p = OpenAIProvider(api_key="")
+        assert p.is_available() is False
+
+    def test_mock_key_not_available(self) -> None:
+        """OpenAIProvider with MOCK_KEY sentinel must report unavailable."""
+        p = OpenAIProvider(api_key="MOCK_KEY")
+        assert p.is_available() is False
+
+    def test_provider_name(self) -> None:
+        """provider_name must equal 'openai'."""
+        p = OpenAIProvider(api_key="")
+        assert p.provider_name == "openai"
+
+    def test_available_models(self) -> None:
+        """available_models must include gpt-4o and gpt-3.5-turbo."""
+        p = OpenAIProvider(api_key="")
+        models = p.available_models
+        assert "gpt-4o" in models
+        assert "gpt-3.5-turbo" in models
+
+    def test_unavailable_when_sdk_missing(self) -> None:
+        """OpenAIProvider with a real-looking key but no SDK is unavailable."""
+        p = OpenAIProvider(api_key="sk-fake-key-for-test")
+        with patch.dict(sys.modules, {"openai": None}):
+            assert p.is_available() is False
+
+
+# ===========================================================================
+# GeminiProvider — 4 tests
+# ===========================================================================
+
+class TestGeminiProvider:
+
+    def test_empty_api_key_not_available(self) -> None:
+        """GeminiProvider with empty key must report unavailable."""
+        p = GeminiProvider(api_key="")
+        assert p.is_available() is False
+
+    def test_mock_key_not_available(self) -> None:
+        """GeminiProvider with MOCK_KEY sentinel must report unavailable."""
+        p = GeminiProvider(api_key="MOCK_KEY")
+        assert p.is_available() is False
+
+    def test_provider_name(self) -> None:
+        """provider_name must equal 'gemini'."""
+        p = GeminiProvider(api_key="")
+        assert p.provider_name == "gemini"
+
+    def test_available_models_contain_gemini(self) -> None:
+        """available_models must include known Gemini model identifiers."""
+        p = GeminiProvider(api_key="")
+        models = p.available_models
+        assert isinstance(models, list)
+        assert len(models) > 0
+        assert any("gemini" in m for m in models)
+
+
+# ===========================================================================
+# LLMProviderFactory — 6 tests
+# ===========================================================================
+
+class TestLLMProviderFactory:
+
+    def test_all_four_providers_registered(self) -> None:
+        """Factory must register anthropic, openai, gemini, and mock on init."""
+        with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "", "OPENAI_API_KEY": "", "GOOGLE_API_KEY": ""}):
+            factory = LLMProviderFactory()
+        all_providers = factory.get_all_providers()
+        assert "anthropic" in all_providers
+        assert "openai" in all_providers
+        assert "gemini" in all_providers
+        assert "mock" in all_providers
+
+    def test_mock_always_in_available_providers(self) -> None:
+        """mock must always appear in get_available_providers() (no key needed)."""
+        with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "", "OPENAI_API_KEY": "", "GOOGLE_API_KEY": ""}):
+            factory = LLMProviderFactory()
+        assert "mock" in factory.get_available_providers()
+
+    def test_get_best_available_returns_mock_when_no_keys(self) -> None:
+        """When no real API keys present, best available must be MockLLMProvider."""
+        with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "", "OPENAI_API_KEY": "", "GOOGLE_API_KEY": ""}):
+            factory = LLMProviderFactory()
+        best = factory.get_best_available()
+        assert isinstance(best, MockLLMProvider)
+
+    def test_get_provider_anthropic_returns_correct_type(self) -> None:
+        """get_provider('anthropic') must return an AnthropicProvider instance."""
+        with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "", "OPENAI_API_KEY": "", "GOOGLE_API_KEY": ""}):
+            factory = LLMProviderFactory()
+        provider = factory.get_provider("anthropic")
+        assert isinstance(provider, AnthropicProvider)
+
+    def test_get_provider_nonexistent_raises_key_error(self) -> None:
+        """get_provider() must raise KeyError for an unregistered name."""
+        with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "", "OPENAI_API_KEY": "", "GOOGLE_API_KEY": ""}):
+            factory = LLMProviderFactory()
+        with pytest.raises(KeyError):
+            factory.get_provider("nonexistent_provider_xyz")
+
+    def test_priority_chain_anthropic_before_openai_before_gemini_before_mock(self) -> None:
+        """Priority list must follow: anthropic > openai > gemini > mock."""
+        with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "", "OPENAI_API_KEY": "", "GOOGLE_API_KEY": ""}):
+            factory = LLMProviderFactory()
+        # Inspect internal priority list order
+        priority = factory._priority
+        # All four must be present
+        for name in ("anthropic", "openai", "gemini", "mock"):
+            assert name in priority, f"{name!r} missing from priority list"
+        # Relative ordering must be correct
+        assert priority.index("anthropic") < priority.index("openai")
+        assert priority.index("openai") < priority.index("gemini")
+        assert priority.index("gemini") < priority.index("mock")
