@@ -20,17 +20,11 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
-import sys
 import tempfile
 import unittest
-from pathlib import Path
 from unittest.mock import patch
 
-# --- 🚀 B-OS 环境神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Spore/engine"))
-
-from vector_indexer import VectorIndexer
+from nucleus.Z_Spore.engine.vector_indexer import VectorIndexer
 
 
 class TestVectorSearch(unittest.TestCase):
@@ -67,7 +61,7 @@ class TestVectorSearch(unittest.TestCase):
         if os.path.exists(self.test_db):
             os.remove(self.test_db)
 
-    @patch("vector_indexer.VectorIndexer.get_embedding")
+    @patch("nucleus.Z_Spore.engine.vector_indexer.VectorIndexer.get_embedding")
     def test_search_similarity(self, mock_get_embedding):
         """测试余弦相似度搜索"""
         # 搜索与 node1 相似的内容 [1.0, 0.0, 0.0]

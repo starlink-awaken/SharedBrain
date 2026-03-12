@@ -518,3 +518,12 @@
   - `tests/unit/nucleus/Z-Microkernel/engine/test_link_manager.py`
   - 共 `14 passed in 0.19s`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `tests/unit/nucleus/Z-Spore/engine/test_context_compressor.py`、`tests/unit/nucleus/Z-Spore/engine/test_vector_search.py`、`tests/unit/nucleus/Z-Microkernel/engine/test_env_resolver.py` 从 `sys.path` 注入和短模块名导入收敛到 canonical `nucleus.Z_Spore.engine.*`
+- 已新增 `tests/unit/nucleus/test_spore_engine_import_hygiene.py`，锁定这组三份 Z-Spore engine 测试壳不再回退到路径注入
+- 已验证：
+  - `tests/unit/nucleus/test_spore_engine_import_hygiene.py`
+  - `tests/unit/nucleus/Z-Spore/engine/test_context_compressor.py`
+  - `tests/unit/nucleus/Z-Spore/engine/test_vector_search.py`
+  - `tests/unit/nucleus/Z-Microkernel/engine/test_env_resolver.py`
+  - 共 `23 passed in 0.10s`
+  - 上述目标文件 `ruff check` 全绿

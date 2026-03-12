@@ -29,16 +29,11 @@ from __future__ import annotations
 """
 
 import os
-import sys
 import tempfile
 from pathlib import Path
 from unittest import TestCase
 
-# 添加 Z-Spore/engine 到路径（Z-Spore 含连字符，无法作为包名直接导入）
-BOS_ROOT = Path(__file__).parent.parent.parent.parent.parent
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Spore" / "engine"))
-
-from env_resolver import Config, EnvResolver  # noqa: E402
+from nucleus.Z_Spore.engine.env_resolver import Config, EnvResolver  # noqa: E402
 
 
 class TestEnvResolver(TestCase):
