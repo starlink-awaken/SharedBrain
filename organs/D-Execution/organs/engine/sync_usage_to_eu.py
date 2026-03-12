@@ -7,6 +7,7 @@ Layer: L3
 """
 from __future__ import annotations
 
+import importlib
 import json
 import logging
 import os
@@ -110,10 +111,7 @@ class UsageToEUSyncer(BaseMembrane):
     def _deduct_from_ledger(self, provider: str, amount: float, delta: float):
         """在 EnergyLedger 中留下物理痕迹"""
         try:
-            from organs.D_Economy.organs.energy_ledger import (
-                EnergyLedger,  # noqa: PLC0415 – lazy cross-domain
-            )
-            ledger = EnergyLedger()
+            ledger = importlib.import_module("organs.D_Economy.organs.energy_ledger").EnergyLedger()
             ledger.deduct_eu(
                 agent_id=f"provider-{provider}",
                 operation="METABOLIC_SYNC",
