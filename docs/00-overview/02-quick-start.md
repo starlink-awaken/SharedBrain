@@ -46,7 +46,20 @@ Expected outcome:
 
 ### Step 3: Start daemon-backed workflows
 
-In a second terminal:
+**Recommended: One-click daemon start**
+
+```bash
+bin/bos daemon start
+```
+
+Expected outcome:
+- The daemon automatically configures PYTHONPATH
+- Starts on `http://127.0.0.1:7420`
+- Prints startup confirmation with port info
+
+**Alternative: Manual daemon start**
+
+If you need more control, you can start the daemon manually:
 
 ```bash
 PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" \
@@ -61,13 +74,13 @@ bin/bos task list
 
 Expected outcome:
 - the daemon binds to `http://127.0.0.1:7420`
-- `bin/bos task list` returns a valid task view, even if currently empty
+- `bin/bos task list` returns a valid task view
 
 ### What this proves
 
 - the repo is installed correctly
-- the local CLI works before any long-running service starts
-- the RPC daemon can be brought online with the current supported launch command
+- the local CLI works
+- the RPC daemon can be started with `bos daemon start`
 
 ---
 
@@ -619,6 +632,8 @@ fresh clone or after making changes.
 ### Troubleshoot 1 — Daemon fails to start
 
 **Symptom:** `bos daemon start` hangs, times out, or immediately exits with:
+
+If daemon won't start, run `bin/bos doctor` first.
 
 ```
 Connection refused
