@@ -57,6 +57,13 @@
   - `python3 -m pytest tests/unit/nucleus/Z-Microkernel/mesh/synapse/adapters/test_llm_synapse_adapter.py -q --override-ini="addopts=" --tb=no`：`2 passed`
   - `python3 -c "import logging; logging.basicConfig(level=logging.DEBUG); from nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter import LLMSynapseAdapter; print(LLMSynapseAdapter.__name__)"`：导入成功
   - `ruff check nucleus/Z-Microkernel/mesh/synapse/adapters/llm_synapse_adapter.py tests/unit/nucleus/Z-Microkernel/mesh/synapse/adapters/test_llm_synapse_adapter.py`：通过
+- 已完成 P0-2 第六个基础入口切片：
+  - `nucleus/Z-Microkernel/mesh/protocols/http_rpc_relay.py` 去掉 `async_utils` 的 cwd 路径注入，改为 canonical `nucleus.Z_Microkernel.organs.async_utils.run_sync`
+  - `nucleus/Z-Microkernel/organs/llm_synapse_adapter.py` 去掉 `nucleus/interfaces` 的路径黑魔法和裸 `synapse` fallback，改为 package import
+  - 新增 `tests/unit/nucleus/Z-Microkernel/mesh/protocols/test_http_rpc_relay.py` 与 `tests/unit/nucleus/Z-Microkernel/organs/test_organs_llm_synapse_adapter.py`，锁定这两个 shim 不得再回退到 `sys.path` 注入
+- 已完成验证：
+  - `python3 -m pytest tests/unit/nucleus/Z-Microkernel/organs/test_organs_llm_synapse_adapter.py tests/unit/nucleus/Z-Microkernel/mesh/protocols/test_http_rpc_relay.py tests/unit/nucleus/Z-Microkernel/mesh/synapse/adapters/test_llm_synapse_adapter.py -q --override-ini="addopts=" --tb=no`：`6 passed`
+  - `ruff check nucleus/Z-Microkernel/organs/llm_synapse_adapter.py nucleus/Z-Microkernel/mesh/protocols/http_rpc_relay.py nucleus/Z-Microkernel/mesh/synapse/adapters/llm_synapse_adapter.py tests/unit/nucleus/Z-Microkernel/organs/test_organs_llm_synapse_adapter.py tests/unit/nucleus/Z-Microkernel/mesh/protocols/test_http_rpc_relay.py tests/unit/nucleus/Z-Microkernel/mesh/synapse/adapters/test_llm_synapse_adapter.py`：通过
 
 ## 2026-03-11 SharedBrain 审计
 

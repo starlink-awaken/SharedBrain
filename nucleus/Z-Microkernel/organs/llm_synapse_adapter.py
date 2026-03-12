@@ -29,19 +29,10 @@ Version: 1.0.0
 ---
 LLMSynapseAdapter — stub ISynapseWorker implementation for LLM backends."""
 
-import sys
 import time
-from pathlib import Path
 
-# Resolve synapse interface from nucleus.interfaces or local path
-_INTERFACES = Path(__file__).parents[3] / "interfaces"
-if str(_INTERFACES) not in sys.path:
-    sys.path.insert(0, str(_INTERFACES))
+from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
 
-try:
-    from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
-except ImportError:
-    from synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt  # type: ignore
 
 class LLMSynapseAdapter(ISynapseWorker):
     """Minimal LLM synapse adapter satisfying ISynapseWorker contract."""
@@ -92,6 +83,7 @@ class LLMSynapseAdapter(ISynapseWorker):
             payload={"response": f"[LLM stub] echo: {prompt}"},
             eu_budget=0.0,
         )
+
 
 def create_llm_synapse(eu_budget: float = 100.0, model: str = "stub") -> LLMSynapseAdapter:
     """Factory helper for LLMSynapseAdapter."""

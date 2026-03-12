@@ -26,6 +26,8 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from nucleus.Z_Microkernel.organs.async_utils import run_sync
+
 try:
     import httpx
     HTTPX_AVAILABLE = True
@@ -78,12 +80,6 @@ class HttpRPCRelay:
           background thread with its own loop to avoid "nested loop" errors.
         """
         try:
-            # Prefer the shared async_utils helper for safe loop detection.
-            import os as _os
-            import sys
-            _root = _os.environ.get("BOS_ROOT", _os.getcwd())
-            sys.path.insert(0, _os.path.join(_root, "nucleus/Z-Microkernel/organs"))
-            from async_utils import run_sync
             return run_sync(HttpRPCRelay.call_remote(endpoint, uri, params))
         except ImportError:
             # Fallback: safe manual detection without async_utils
