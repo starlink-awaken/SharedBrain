@@ -527,3 +527,11 @@
   - `tests/unit/nucleus/Z-Microkernel/engine/test_env_resolver.py`
   - 共 `23 passed in 0.10s`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `tests/unit/nucleus/M4/test_m4_autonomy.py` 与 `tests/unit/nucleus/Z-Spore/engine/test_uri_router_and_ils.py` 从根路径/engine 路径注入与短模块名导入收敛到 canonical package import
+- 已新增 `tests/unit/nucleus/test_spore_router_import_hygiene.py`，锁定这两份 M4/Z-Spore 路由测试壳不再回退到路径注入
+- 已验证：
+  - `tests/unit/nucleus/test_spore_router_import_hygiene.py`
+  - `tests/unit/nucleus/M4/test_m4_autonomy.py`
+  - `tests/unit/nucleus/Z-Spore/engine/test_uri_router_and_ils.py`
+  - 共 `55 passed in 0.41s`
+  - 上述目标文件 `ruff check` 全绿

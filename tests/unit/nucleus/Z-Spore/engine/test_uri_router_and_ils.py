@@ -25,15 +25,7 @@ Covers: URIRouter import/proxy, Router singleton, RWLock read/write semantics,
 and metrics Counter/Histogram behaviour.
 """
 
-import os
-import sys
 import threading
-from pathlib import Path
-
-# --- B-OS 神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Spore/engine"))
-
 
 # ===========================================================================
 # URI Router tests
@@ -41,19 +33,19 @@ sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Spore/engine"))
 
 def test_uri_router_module_importable():
     """uri_router module should import without errors."""
-    import uri_router  # noqa: F401
+    from nucleus.Z_Spore.engine import uri_router  # noqa: F401
 
 
 def test_uri_router_exports_symbols():
     """uri_router should export URIRouter and Router symbols."""
-    import uri_router
+    from nucleus.Z_Spore.engine import uri_router
     assert hasattr(uri_router, "URIRouter")
     assert hasattr(uri_router, "Router")
 
 
 def test_uri_router_all_defined():
     """__all__ should include URIRouter and Router if defined."""
-    import uri_router
+    from nucleus.Z_Spore.engine import uri_router
     if hasattr(uri_router, "__all__"):
         assert "URIRouter" in uri_router.__all__
         assert "Router" in uri_router.__all__
@@ -66,14 +58,15 @@ def test_uri_router_singleton_consistent():
     """Importing uri_router twice gives the same Router instance."""
     import importlib
 
-    import uri_router as r1
-    r2 = importlib.import_module("uri_router")
+    from nucleus.Z_Spore.engine import uri_router as r1
+
+    r2 = importlib.import_module("nucleus.Z_Spore.engine.uri_router")
     assert r1.Router is r2.Router
 
 
 def test_uri_router_type_or_none():
     """Router is a URIRouter instance, a LazyProxy, or None (graceful degradation)."""
-    import uri_router
+    from nucleus.Z_Spore.engine import uri_router
     router = uri_router.Router
     # Accept initialized instance, an uninitialized lazy proxy, or None.
     if router is None:
@@ -90,11 +83,11 @@ def test_uri_router_type_or_none():
 # ===========================================================================
 
 def test_rwlock_import():
-    from rwlock import RWLock  # noqa: F401
+    from nucleus.Z_Spore.engine.rwlock import RWLock  # noqa: F401
 
 
 def test_rwlock_acquire_release_read():
-    from rwlock import RWLock
+    from nucleus.Z_Spore.engine.rwlock import RWLock
     lock = RWLock()
     lock.acquire_read()
     assert lock._readers == 1
@@ -103,7 +96,7 @@ def test_rwlock_acquire_release_read():
 
 
 def test_rwlock_acquire_release_write():
-    from rwlock import RWLock
+    from nucleus.Z_Spore.engine.rwlock import RWLock
     lock = RWLock()
     lock.acquire_write()
     assert lock._writers >= 1
@@ -112,14 +105,14 @@ def test_rwlock_acquire_release_write():
 
 
 def test_rwlock_context_manager_read():
-    from rwlock import RWLock
+    from nucleus.Z_Spore.engine.rwlock import RWLock
     lock = RWLock()
     with lock.read_lock():
         pass  # Should not raise
 
 
 def test_rwlock_context_manager_write():
-    from rwlock import RWLock
+    from nucleus.Z_Spore.engine.rwlock import RWLock
     lock = RWLock()
     with lock.write_lock():
         pass  # Should not raise
@@ -127,7 +120,7 @@ def test_rwlock_context_manager_write():
 
 def test_rwlock_multiple_readers():
     """Multiple threads can hold read locks concurrently."""
-    from rwlock import RWLock
+    from nucleus.Z_Spore.engine.rwlock import RWLock
     lock = RWLock()
     errors = []
     results = []
@@ -155,31 +148,31 @@ def test_rwlock_multiple_readers():
 # ===========================================================================
 
 def test_metrics_counter_import():
-    from metrics import Counter  # noqa: F401
+    from nucleus.Z_Spore.engine.metrics import Counter  # noqa: F401
 
 
 def test_metrics_counter_initial_value():
-    from metrics import Counter
+    from nucleus.Z_Spore.engine.metrics import Counter
     c = Counter("test_counter", "test description")
     assert c.get() == 0.0
 
 
 def test_metrics_counter_increment():
-    from metrics import Counter
+    from nucleus.Z_Spore.engine.metrics import Counter
     c = Counter("test_counter", "desc")
     c.inc()
     assert c.get() == 1.0
 
 
 def test_metrics_counter_increment_by_value():
-    from metrics import Counter
+    from nucleus.Z_Spore.engine.metrics import Counter
     c = Counter("test_counter", "desc")
     c.inc(5)
     assert c.get() == 5.0
 
 
 def test_metrics_counter_accumulates():
-    from metrics import Counter
+    from nucleus.Z_Spore.engine.metrics import Counter
     c = Counter("test_counter", "desc")
     c.inc(3)
     c.inc(2)
@@ -187,11 +180,11 @@ def test_metrics_counter_accumulates():
 
 
 def test_metrics_histogram_import():
-    from metrics import Histogram  # noqa: F401
+    from nucleus.Z_Spore.engine.metrics import Histogram  # noqa: F401
 
 
 def test_metrics_histogram_observe():
-    from metrics import Histogram
+    from nucleus.Z_Spore.engine.metrics import Histogram
     h = Histogram("test_histogram", "desc")
     h.observe(1.0)
     h.observe(2.0)
@@ -201,7 +194,7 @@ def test_metrics_histogram_observe():
 
 
 def test_metrics_histogram_empty_stats():
-    from metrics import Histogram
+    from nucleus.Z_Spore.engine.metrics import Histogram
     h = Histogram("empty_histogram", "desc")
     stats = h.get_stats()
     assert stats["count"] == 0
