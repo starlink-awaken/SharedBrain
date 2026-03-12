@@ -86,6 +86,21 @@
   - `python3 -m pytest tests/unit/nucleus/Z-Spore/engine/test_agent_daemon_import_hygiene.py tests/unit/nucleus/Z-Spore/engine/test_agent_daemon_core.py -q --override-ini="addopts=" --tb=no`：`18 passed`
   - `python3 -c "from nucleus.Z_Spore.engine.agent_daemon_base import AgentDaemonBase; print(AgentDaemonBase.__name__)"`：导入成功
   - `ruff check nucleus/Z-Spore/engine/agent_daemon_base.py tests/unit/nucleus/Z-Spore/engine/test_agent_daemon_import_hygiene.py tests/unit/nucleus/Z-Spore/engine/test_agent_daemon_core.py`：通过
+- 已完成 P0-2 第十个基础入口切片：
+  - `nucleus/Z-Spore/engine/bos_agent_router_bridge.py` 不再维护第二套独立 SQLite bridge 实现，改为薄 re-export shim，统一复用 `nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_bos_agent_router_bridge.py` 去掉测试壳自身的 `sys.path.insert`，并新增约束检查 `Z-Spore` bridge 不得再回退到独立实现
+- 已完成验证：
+  - `python3 -m pytest tests/unit/nucleus/Z-Microkernel/organs/test_bos_agent_router_bridge.py -q --override-ini="addopts=" --tb=no`：`2 passed`
+  - `python3 -c "from nucleus.Z_Spore.engine import bos_agent_router_bridge as bridge; print(hasattr(bridge, 'agent_receive'), hasattr(bridge, 'run_epilogue'))"`：`True True`
+  - `ruff check nucleus/Z-Spore/engine/bos_agent_router_bridge.py tests/unit/nucleus/Z-Microkernel/organs/test_bos_agent_router_bridge.py`：通过
+- 已完成 P0-2 第十一个基础入口切片：
+  - `nucleus/Z-Spore/engine/universal_worker.py` 去掉 `_auto_ignite()` 路径注入、裸 `agent_daemon_base` 导入和裸 `worker_profile` 导入
+  - 当前直接走 canonical `nucleus.Z_Spore.engine.agent_daemon_base` 与 `nucleus.Z_Spore.engine.worker_profile`
+  - 新增 `tests/unit/nucleus/Z-Spore/engine/test_universal_worker_import_hygiene.py`，锁定该模块不得回退到 `sys.path` 黑魔法
+- 已完成验证：
+  - `python3 -m pytest tests/unit/nucleus/Z-Spore/engine/test_universal_worker_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`2 passed`
+  - `python3 -c "from nucleus.Z_Spore.engine.universal_worker import UniversalWorker; print(UniversalWorker.__name__)"`：导入成功
+  - `ruff check nucleus/Z-Spore/engine/universal_worker.py tests/unit/nucleus/Z-Spore/engine/test_universal_worker_import_hygiene.py`：通过
 
 ## 2026-03-11 SharedBrain 审计
 

@@ -25,8 +25,6 @@ Constraint: "[!!] CONFIGURATION_DRIVEN"
 # 集成: worker_profile.py + agent_daemon_base.py
 
 import logging
-import os
-import sys
 import threading
 import time
 from pathlib import Path
@@ -34,34 +32,12 @@ from typing import Any
 
 import yaml
 
+from nucleus.Z_Spore.engine.agent_daemon_base import AgentDaemonBase
+from nucleus.Z_Spore.engine.worker_profile import WORKER_REGISTRY, get_worker_profile
+
 _log = logging.getLogger(__name__)
-# 自动挂载微内核路径
-def _auto_ignite():
-    pass
 
-
-# 自动挂载微内核路径
-def _auto_ignite():
-    root = os.environ.get("BOS_ROOT", ".")
-    # 如果当前在 Z-Microkernel 目录下，使用相对路径
-    if os.path.basename(os.getcwd()) == "Z-Microkernel":
-        sys.path.insert(0, os.path.join(os.getcwd(), "organs"))
-    else:
-        sys.path.insert(0, os.path.join(root, "Z-Microkernel/organs"))
-
-
-_auto_ignite()
-
-from agent_daemon_base import AgentDaemonBase
-
-# 导入 Worker Profile 模型
-try:
-    from worker_profile import WORKER_REGISTRY, get_worker_profile
-
-    HAS_WORKER_PROFILE = True
-except ImportError:
-    _log.info("⚠️ [UniversalWorker] worker_profile.py not found, using simplified mode")
-    HAS_WORKER_PROFILE = False
+HAS_WORKER_PROFILE = True
 
 
 class UniversalWorker(AgentDaemonBase):
