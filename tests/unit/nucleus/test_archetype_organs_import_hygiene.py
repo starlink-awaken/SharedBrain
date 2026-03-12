@@ -24,6 +24,15 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 TARGETS = {
+    "nucleus/Z-Spore/archetypes/organs/agent_daemon_base.py": (
+        "nucleus.Z_Spore.archetypes.organs.agent_daemon_base"
+    ),
+    "nucleus/Z-Spore/archetypes/organs/task_manager.py": (
+        "nucleus.Z_Spore.archetypes.organs.task_manager"
+    ),
+    "nucleus/Z-Spore/archetypes/organs/membrane_gateway.py": (
+        "nucleus.Z_Spore.archetypes.organs.membrane_gateway"
+    ),
     "nucleus/Z-Spore/archetypes/organs/execution_scheduler.py": (
         "nucleus.Z_Spore.archetypes.organs.execution_scheduler"
     ),
@@ -60,6 +69,24 @@ def test_selected_archetype_organs_use_canonical_basemembrane_import() -> None:
         if rel_path.endswith("kiro_adapter.py"):
             continue
 
+        if rel_path.endswith("agent_daemon_base.py"):
+            assert (
+                "from nucleus.Z_Spore.engine.agent_daemon_base import AgentDaemonBase"
+                in source
+            )
+            continue
+
+        if rel_path.endswith("task_manager.py"):
+            assert "from nucleus.Z_Spore.engine.task_manager import TM, TaskManager" in source
+            continue
+
+        if rel_path.endswith("membrane_gateway.py"):
+            assert (
+                "from nucleus.Z_Spore.engine.membrane_gateway import Gateway, MembraneGateway"
+                in source
+            )
+            continue
+
         assert "from nucleus.Z_Spore.init.base_membrane import BaseMembrane" in source
 
     synapse_ollama_source = (
@@ -79,6 +106,13 @@ def test_selected_archetype_organs_use_canonical_basemembrane_import() -> None:
     assert "from nucleus.Z_Spore.engine.agent_daemon_base import AgentDaemonBase" in (
         kiro_adapter_source
     )
+
+    immunity_guard_source = (
+        PROJECT_ROOT / "nucleus/Z-Spore/archetypes/organs/immunity_guard.py"
+    ).read_text(encoding="utf-8")
+    assert "spec_from_file_location" not in immunity_guard_source
+    assert "importlib.import_module(" in immunity_guard_source
+    assert '"nucleus.Z_Spore.archetypes.organs.energy_ledger"' in immunity_guard_source
 
 
 def test_selected_archetype_organs_import_cleanly() -> None:

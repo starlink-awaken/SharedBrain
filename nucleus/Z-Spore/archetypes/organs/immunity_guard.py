@@ -231,20 +231,15 @@ class ImmunityGuard(BaseMembrane):
     def deduct_eu(self, agent_id: str, operation: str, amount: float) -> None:
         """通过 L3 总线调用 D-Economy/EnergyLedger 扣除 EU（惩罚）。"""
         try:
-            import importlib.util
+            import importlib
 
-            spec = importlib.util.spec_from_file_location(
-                "energy_ledger", "organs/D-Economy/organs/energy_ledger.py"
+            energy_ledger_module = importlib.import_module(
+                "nucleus.Z_Spore.archetypes.organs.energy_ledger"
             )
-            if spec is None or spec.loader is None:
-                _log.info("[!] ImmunityGuard: Could not load energy_ledger spec")
-                return
-            el_module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(el_module)
-            ledger = el_module.EnergyLedger()
+            ledger = energy_ledger_module.EnergyLedger()
             ledger.deduct_eu(agent_id, f"PENALTY:{operation}", ref_id=f"AM:{amount}")
-        except ImportError:
-            _log.info("[!] ImmunityGuard failed to deduct EU penalty: {e}")
+        except ImportError as exc:
+            _log.info("[!] ImmunityGuard failed to deduct EU penalty: %s", exc)
 
     def quarantine_organ(self, organ_path: str, reason: str) -> bool:
         """将有毒器官移动至 quarantine/ 目录。"""

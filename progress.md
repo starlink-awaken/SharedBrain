@@ -654,3 +654,23 @@
   - `nucleus/Z-Spore/archetypes/organs/immunity_guard.py`
   - `tests/unit/nucleus/test_archetype_organs_import_hygiene.py`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `nucleus/Z-Spore/archetypes/organs/{agent_daemon_base,task_manager,membrane_gateway}.py` 收敛为 canonical engine thin shim：
+  - `agent_daemon_base.py` → `nucleus.Z_Spore.engine.agent_daemon_base`
+  - `task_manager.py` → `nucleus.Z_Spore.engine.task_manager`
+  - `membrane_gateway.py` → `nucleus.Z_Spore.engine.membrane_gateway`
+- 已继续收紧 `nucleus/Z-Spore/archetypes/organs/immunity_guard.py`：
+  - 删除 `spec_from_file_location(...)` 物理文件直装
+  - 改为 lazy canonical import `nucleus.Z_Spore.archetypes.organs.energy_ledger`
+- 已扩展 `tests/unit/nucleus/test_archetype_organs_import_hygiene.py`，锁定上述 4 份 archetype organ 不再回退到 `sys.path.append` / `spec_from_file_location`
+- 已验证：
+  - `tests/unit/nucleus/test_archetype_organs_import_hygiene.py`
+  - 共 `2 passed in 0.22s`
+  - archetype import smoke:
+    - `nucleus.Z_Spore.archetypes.organs.agent_daemon_base`
+    - `nucleus.Z_Spore.archetypes.organs.task_manager`
+    - `nucleus.Z_Spore.archetypes.organs.membrane_gateway`
+    - `nucleus.Z_Spore.archetypes.organs.immunity_guard`
+    - 共 `4 OK`
+  - `nucleus/Z-Spore/archetypes/organs/{agent_daemon_base,task_manager,membrane_gateway,immunity_guard}.py`
+  - `tests/unit/nucleus/test_archetype_organs_import_hygiene.py`
+  - 上述目标文件 `ruff check` 全绿

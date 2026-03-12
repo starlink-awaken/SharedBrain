@@ -1,130 +1,17 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
 Status: ACTIVE
-Version: 0.0.0
-Owner: '@Sisyphus'
+Version: 1.0.0
+Owner: '@Codex'
 Authority: AGENTS.md
-Layer: L0-L2
-Constraint: "[!!] AUTO_ADDED_METADATA"
-Summary: 'B-OS task carrier and lifecycle manager — create, commit, close and reflect tasks'
-Tags:
-- auto-metadata
+Layer: L4
+Summary: 'Thin archetype shim for the canonical Z-Spore task manager'
 ---
 """
-from __future__ import annotations
 
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Z_Spore_Component ≡ System_Core
-# 内涵 ≝ {Bootstrap, Genesis, DNA_Management}
-# 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
-# 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
-# =============================================================================
-import json
-import logging
-import os
-import sys
-import time
-
-from env_resolver import Config  # type: ignore[import]
-from reflection_engine import RE  # type: ignore[import]
-
-_log = logging.getLogger(__name__)
+from nucleus.Z_Spore.engine.task_manager import TM, TaskManager
 
 __all__ = ["TaskManager", "TM"]
-
-sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
-
-
-class TaskManager:
-    """[!!] B-OS 任务载体与生命周期管理器 (Task Carrier)"""
-
-    def __init__(self, root="{{BOS_ROOT}}/"):
-        self.registry_path = os.path.join(root, str(Config.resolve("TASK_REGISTRY")))
-        self._init_registry()
-
-    def _init_registry(self):
-        if not os.path.exists(self.registry_path):
-            with open(self.registry_path, "w", encoding="utf-8") as f:
-                json.dump({"active_tasks": {}, "archived_tasks": []}, f, indent=4)
-
-    def create_task(self, task_name, intent, assigned_to="@Prime"):
-        """[!] 物理生成一个新任务"""
-        with open(self.registry_path, encoding="utf-8") as f:
-            reg = json.load(f)
-
-        task_id = f"TASK_{int(time.time())}"
-        reg["active_tasks"][task_id] = {
-            "name": task_name,
-            "intent": intent,
-            "status": "IN_PROGRESS",
-            "assigned_to": assigned_to,
-            "created_at": time.time(),
-            "commits": [],
-            "reflection": None,
-        }
-
-        with open(self.registry_path, "w", encoding="utf-8") as f:
-            json.dump(reg, f, indent=4)
-
-        _log.info("📋 [Task Manager] 任务已创建: {task_id} - {task_name}")
-        return task_id
-
-    def commit_task_change(self, task_id, causality_id, description):
-        """[!!] 记录任务的一次重大变更 (对应 Rule-E 的提交要求)"""
-        with open(self.registry_path, encoding="utf-8") as f:
-            reg = json.load(f)
-
-        if task_id in reg["active_tasks"]:
-            reg["active_tasks"][task_id]["commits"].append(
-                {"causality_id": causality_id, "description": description, "timestamp": time.time()}
-            )
-            with open(self.registry_path, "w", encoding="utf-8") as f:
-                json.dump(reg, f, indent=4)
-            _log.info("✅ [Task Manager] 任务 {task_id} 追加 Commit: {description}")
-            return True
-        return False
-
-    def finish_and_reflect(self, task_id, reflection_summary, next_iteration_proposal):
-        """[!!] 闭环任务并强制复盘 (Rule-E)"""
-        with open(self.registry_path, encoding="utf-8") as f:
-            reg = json.load(f)
-
-        if task_id in reg["active_tasks"]:
-            task = reg["active_tasks"].pop(task_id)
-            task["status"] = "DONE"
-            task["reflection"] = {
-                "summary": reflection_summary,
-                "proposal": next_iteration_proposal,
-                "timestamp": time.time(),
-            }
-            reg["archived_tasks"].append(task)
-
-            self._prune_context_if_needed(reg["archived_tasks"])
-
-            with open(self.registry_path, "w", encoding="utf-8") as f:
-                json.dump(reg, f, indent=4)
-
-            _log.info("🧠 [Task Manager] 任务 {task_id} 已闭环。")
-            _log.info("   复盘结论: {reflection_summary}")
-            _log.info("   迭代建议: {next_iteration_proposal}")
-
-            # [!!] 触发复盘引擎
-            RE.process_reflection(task_id, reflection_summary, next_iteration_proposal)
-
-            return True
-        return False
-
-    def _prune_context_if_needed(self, archived_tasks):
-        """[!!] 真实执行上下文裁剪 (Rule-R)"""
-        MAX_ARCHIVE = 100
-        if len(archived_tasks) > MAX_ARCHIVE:
-            # 裁剪掉最旧的 50 个任务
-            archived_tasks[:-50]
-            archived_tasks[:] = archived_tasks[-50:]
-            _log.info("✂️ [Task Manager] 执行上下文裁剪，移除了 {len(pruned)} 个旧任务记录以释放资源。")
-
-
-TM = TaskManager()
