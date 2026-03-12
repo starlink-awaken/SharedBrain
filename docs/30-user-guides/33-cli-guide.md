@@ -907,3 +907,66 @@ bos possess --list          # start a new session after unpossess
 ```
 
 > **Offline**: Yes — local session file is cleared regardless of daemon state.
+
+---
+
+## bos daemon
+
+Manage the B-OS background daemon process. The daemon exposes the FastAPI RPC
+endpoint on port 7420 and is required for most non-offline commands.
+
+```bash
+bos daemon {start,stop,status,restart,logs}
+```
+
+**Subcommands:**
+
+| Subcommand | Description |
+|------------|-------------|
+| `start` | Start the B-OS daemon in the background |
+| `stop` | Gracefully stop the running daemon |
+| `status` | Show daemon process status, PID, and uptime |
+| `restart` | Stop then start the daemon |
+| `logs` | Tail the daemon log file |
+
+**Example:**
+```bash
+bos daemon start             # start daemon (binds to 127.0.0.1:7420)
+bos daemon status            # check if daemon is running
+bos daemon logs              # stream live daemon log output
+bos daemon stop              # graceful shutdown
+```
+
+**Environment Variables:**
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `BOS_API_PORT` | `7420` | FastAPI RPC port |
+| `BOS_LOG_FILE` | `logs/bos_daemon.log` | Log file path |
+
+> **Offline**: `status` and `logs` work without a running daemon.
+
+---
+
+## bos version
+
+Print B-OS version, release phase, and status information from `version.json`.
+
+```bash
+bos version
+```
+
+**Output:**
+```
+B-OS v5.4.1 (Beta)
+Phase:  Immune & Dreaming
+Status: ACTIVE
+```
+
+**Example:**
+```bash
+bos version                  # print version info
+bos version --help           # show help
+```
+
+> **Offline**: Yes — reads `version.json` without the daemon.
