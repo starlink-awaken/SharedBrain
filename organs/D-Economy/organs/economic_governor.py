@@ -68,14 +68,30 @@ try:
 except ImportError:
     BaseMembrane = object  # type: ignore[misc,assignment]
 
+_UNSET = object()
+
 # ── Optional EnergyLedger ─────────────────────────────────────────────────────
 try:
     from organs.D_Economy.organs.energy_ledger import EnergyLedger as _EnergyLedger
-
-    _ledger: _EnergyLedger | None = _EnergyLedger()
 except (ImportError, OSError, RuntimeError, AttributeError) as e:
     _log.debug("EnergyLedger unavailable: %s", e)
-    _ledger = None
+    _EnergyLedger = None  # type: ignore[assignment,misc]
+
+_ledger: _EnergyLedger | None | object = _UNSET
+
+
+def _get_ledger() -> _EnergyLedger | None:
+    global _ledger
+    if _ledger is _UNSET:
+        if _EnergyLedger is None:
+            _ledger = None
+        else:
+            try:
+                _ledger = _EnergyLedger()
+            except (OSError, RuntimeError, AttributeError) as e:
+                _log.debug("EnergyLedger unavailable: %s", e)
+                _ledger = None
+    return None if _ledger is _UNSET else _ledger
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -178,24 +194,26 @@ class EconomicGovernor(BaseMembrane if BaseMembrane is not object else object):
 
     def _get_ledger_balance(self) -> float:
         """Return the current EU balance from the ledger DB."""
-        if _ledger is None:
+        ledger = _get_ledger()
+        if ledger is None:
             return 0.0
         try:
-            return _ledger.get_balance()
+            return ledger.get_balance()
         except (AttributeError, RuntimeError) as e:
             _log.debug("get_balance failed: %s", e)
             return 0.0
 
     def _get_total_nectar_issued(self) -> float:
         """Sum all NECTAR_REWARD entries from the ledger DB."""
-        if _ledger is None:
+        ledger = _get_ledger()
+        if ledger is None:
             return 0.0
         try:
             from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import (
                 PersistenceProvider,
             )
 
-            conn = PersistenceProvider.get_connection(_ledger.db_path)
+            conn = PersistenceProvider.get_connection(ledger.db_path)
             try:
                 row = conn.execute(
                     "SELECT COALESCE(SUM(amount), 0) FROM eu_ledger WHERE operation = 'NECTAR_REWARD'"
@@ -209,14 +227,15 @@ class EconomicGovernor(BaseMembrane if BaseMembrane is not object else object):
 
     def _get_total_eu_injected(self) -> float:
         """Sum all positive (injection/deposit) entries from the ledger DB."""
-        if _ledger is None:
+        ledger = _get_ledger()
+        if ledger is None:
             return 0.0
         try:
             from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import (
                 PersistenceProvider,
             )
 
-            conn = PersistenceProvider.get_connection(_ledger.db_path)
+            conn = PersistenceProvider.get_connection(ledger.db_path)
             try:
                 row = conn.execute(
                     "SELECT COALESCE(SUM(amount), 0) FROM eu_ledger WHERE amount > 0"
@@ -250,11 +269,12 @@ class EconomicGovernor(BaseMembrane if BaseMembrane is not object else object):
             - ``metrics``: operation counters
             - ``bos_uri``: canonical BOS-URI for routing
         """
-        ledger_ok = _ledger is not None
+        ledger = _get_ledger()
+        ledger_ok = ledger is not None
         balance: float = 0.0
         if ledger_ok:
             try:
-                balance = _ledger.get_balance()  # type: ignore[union-attr]
+                balance = ledger.get_balance()
             except Exception as exc:
                 _log.debug("health_check: ledger.get_balance failed: %s", exc)
                 ledger_ok = False

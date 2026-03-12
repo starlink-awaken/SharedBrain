@@ -9,6 +9,7 @@ from typing import Any
 
 from nucleus.Z_Microkernel.organs import BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 """
 ---
@@ -55,7 +56,7 @@ class FactGraph(BaseMembrane):
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA synchronous=NORMAL")
         conn.row_factory = sqlite3.Row
-        return conn
+        return managed_connection(conn)
 
     def _init_db(self):
         """初始化三元组存储表"""

@@ -10,6 +10,7 @@ from typing import Any
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 from nucleus.Z_Spore.engine.context_compressor import ContextCompressor
 from nucleus.Z_Spore.engine.vector_indexer import VectorIndexer
 
@@ -82,7 +83,7 @@ class CognitiveGateway(BaseMembrane):
         conn.isolation_level = ""  # Restore autocommit
         conn.execute("PRAGMA synchronous=NORMAL")
         conn.row_factory = sqlite3.Row
-        return conn
+        return managed_connection(conn)
 
     def initialize(self) -> None:
         with self._get_connection() as conn:

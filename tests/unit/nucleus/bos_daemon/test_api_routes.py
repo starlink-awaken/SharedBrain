@@ -12,13 +12,14 @@ Summary: "Unit tests for B-OS Daemon FastAPI HTTP endpoints (TEST-03)"
 """
 from __future__ import annotations
 
-import sqlite3
-
 # =============================================================================
 # Unit tests: nucleus/Z-Microkernel/infrastructure/bos_daemon/api.py
 # Target: 20+ tests — FastAPI TestClient, all major endpoints
 # =============================================================================
+import importlib.util
+import sqlite3
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -51,7 +52,26 @@ def client():
         if "bos_daemon" in mod:
             del sys.modules[mod]
 
-    from bos_daemon.api import app
+    # Other suites may mutate sys.path at runtime; restore the import contract
+    # here so bos_daemon.api remains importable regardless of execution order.
+    for p in [str(ROOT), str(INFRA)]:
+        if p not in sys.path:
+            sys.path.insert(0, p)
+
+    try:
+        from bos_daemon.api import app
+    except ModuleNotFoundError:
+        pkg_path = INFRA / "bos_daemon"
+        pkg = types.ModuleType("bos_daemon")
+        pkg.__path__ = [str(pkg_path)]
+        sys.modules["bos_daemon"] = pkg
+
+        spec = importlib.util.spec_from_file_location("bos_daemon.api", pkg_path / "api.py")
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        sys.modules["bos_daemon.api"] = module
+        spec.loader.exec_module(module)
+        app = module.app
 
     with TestClient(app, raise_server_exceptions=False) as tc:
         yield tc

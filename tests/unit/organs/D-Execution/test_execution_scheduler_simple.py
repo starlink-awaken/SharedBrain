@@ -31,6 +31,8 @@ import time
 
 import pytest
 
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+
 # ── 简化版 ExecutionScheduler 用于测试 ─────────────────────────
 
 
@@ -54,7 +56,7 @@ class ExecutionScheduler:
     def _get_connection(self):
         conn = sqlite3.connect(self.db_path, timeout=10)
         conn.row_factory = sqlite3.Row
-        return conn
+        return managed_connection(conn)
 
     def initialize(self):
         with self._get_connection() as conn:

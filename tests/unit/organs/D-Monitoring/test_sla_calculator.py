@@ -25,6 +25,7 @@ Covers:
 
 from __future__ import annotations
 
+import sqlite3
 import threading
 import time
 from pathlib import Path
@@ -187,6 +188,36 @@ class TestBreachDetection:
         assert len(report) == 1
         assert report[0]["service"] == "svc"
         assert report[0]["breaching"] is True
+
+
+class TestConnectionLifecycle:
+    def test_sqlite_connections_are_closed(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+        from organs.D_Monitoring.organs.sla_calculator import SLACalculator
+
+        original_connect = sqlite3.connect
+        created: list[sqlite3.Connection] = []
+        closed: list[sqlite3.Connection] = []
+
+        class TrackingConnection(sqlite3.Connection):
+            def close(self) -> None:
+                closed.append(self)
+                return super().close()
+
+        def tracking_connect(*args, **kwargs):
+            kwargs.setdefault("factory", TrackingConnection)
+            conn = original_connect(*args, **kwargs)
+            created.append(conn)
+            return conn
+
+        monkeypatch.setattr(sqlite3, "connect", tracking_connect)
+
+        calc = SLACalculator(db_path=str(tmp_path / "sla.db"))
+        calc.record_event("svc", success=True)
+        calc.get_sla_status("svc")
+        calc.get_history("svc")
+
+        assert created, "expected tracked sqlite connections to be created"
+        assert len(closed) == len(created)
 
 
 # ===========================================================================

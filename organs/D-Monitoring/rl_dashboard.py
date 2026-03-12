@@ -29,6 +29,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+
 # ---------------------------------------------------------------------------
 # TrainingStep dataclass
 # ---------------------------------------------------------------------------
@@ -90,14 +92,14 @@ class RLTrainingHistory:
     # ------------------------------------------------------------------
 
     def _init_db(self) -> None:
-        with sqlite3.connect(self._db_path) as conn:
+        with managed_connection(sqlite3.connect(self._db_path)) as conn:
             conn.executescript(_DDL)
             conn.commit()
 
-    def _connect(self) -> sqlite3.Connection:
+    def _connect(self):
         conn = sqlite3.connect(self._db_path, check_same_thread=False)
         conn.row_factory = sqlite3.Row
-        return conn
+        return managed_connection(conn)
 
     # ------------------------------------------------------------------
     # Public API

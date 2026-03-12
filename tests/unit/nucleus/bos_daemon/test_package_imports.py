@@ -12,6 +12,7 @@ Summary: "Unit tests for bos_daemon package import behavior"
 """
 from __future__ import annotations
 
+import importlib.util
 import sys
 from pathlib import Path
 
@@ -29,7 +30,20 @@ def test_bos_daemon_package_lazy_imports_main():
         if mod == "bos_daemon" or mod.startswith("bos_daemon."):
             del sys.modules[mod]
 
-    import bos_daemon
+    for p in [str(ROOT), str(INFRA)]:
+        if p not in sys.path:
+            sys.path.insert(0, p)
+
+    spec = importlib.util.spec_from_file_location(
+        "bos_daemon",
+        INFRA / "bos_daemon" / "__init__.py",
+        submodule_search_locations=[str(INFRA / "bos_daemon")],
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["bos_daemon"] = module
+    spec.loader.exec_module(module)
+    bos_daemon = module
 
     assert "bos_daemon.main" not in sys.modules
 

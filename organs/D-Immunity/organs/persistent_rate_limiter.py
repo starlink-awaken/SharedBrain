@@ -14,6 +14,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from threading import Lock
 
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+
 try:
     from base_membrane import BaseMembrane
 except ImportError:
@@ -105,6 +107,12 @@ class PersistentRateLimiter(BaseMembrane):
 
         self._lock = Lock()
         self._local_cache = {}  # 内存缓存减少DB查询
+        self._memory_keeper: sqlite3.Connection | None = None
+
+        if self._is_memory:
+            # Keep one shared-memory connection alive so schema/data persist
+            # across short-lived managed connections.
+            self._memory_keeper = sqlite3.connect(self.db_path, timeout=5, uri=True)
 
         self._ensure_schema()
         logger.info(f"PersistentRateLimiter initialized: {db_path if db_path else default_path}")
@@ -113,9 +121,9 @@ class PersistentRateLimiter(BaseMembrane):
         """获取数据库连接（支持URI模式）"""
         if self._is_memory:
             # 使用URI模式支持共享内存
-            return sqlite3.connect(self.db_path, timeout=timeout, uri=True)
+            return managed_connection(sqlite3.connect(self.db_path, timeout=timeout, uri=True))
         else:
-            return sqlite3.connect(self.db_path, timeout=timeout)
+            return managed_connection(sqlite3.connect(self.db_path, timeout=timeout))
 
     def _ensure_schema(self):
         """确保数据库表结构存在"""
@@ -325,6 +333,11 @@ class PersistentRateLimiter(BaseMembrane):
         except sqlite3.Error as e:
             logger.error(f"Error getting rate limiter stats: {e}")
             return {"error": str(e)}
+
+    def __del__(self) -> None:
+        keeper = getattr(self, "_memory_keeper", None)
+        if keeper is not None:
+            keeper.close()
 
 
 # 全局限流器实例

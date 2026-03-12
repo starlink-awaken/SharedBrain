@@ -179,30 +179,12 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             except (TypeError, ValueError, AttributeError) as exc:
                 logger.warning(f"[SwarmLifecycleManager] SynapseRegistry unavailable: {exc}")
 
-        # MetabolicWatchdog integration (optional)
+        # MetabolicWatchdog integration (optional, lazy)
         self._watchdog: Any | None = None
-        if _HAS_WATCHDOG:
-            try:
-                self._watchdog = MetabolicWatchdog()
-                self._watchdog.set_state_callback(self.update_state)
-                self._watchdog.start()
-                logger.info("[SwarmLifecycleManager] MetabolicWatchdog started.")
-            except (TypeError, ValueError, AttributeError) as exc:
-                logger.warning(f"[SwarmLifecycleManager] MetabolicWatchdog unavailable: {exc}")
-                self._watchdog = None
 
-        # NectarEngine + CrystallizationGate integration (optional)
+        # NectarEngine + CrystallizationGate integration (optional, lazy)
         self._nectar_engine: Any | None = None
         self._crystal_gate: Any | None = None
-        if _HAS_REWARD_ENGINES:
-            try:
-                self._nectar_engine = NectarEngine()
-                self._crystal_gate = CrystallizationGate()
-                logger.info("[SwarmLifecycleManager] NectarEngine + CrystallizationGate ready.")
-            except (TypeError, ValueError, AttributeError) as exc:
-                logger.warning(f"[SwarmLifecycleManager] Reward engines unavailable: {exc}")
-                self._nectar_engine = None
-                self._crystal_gate = None
 
         # Callbacks: worker_id → callable, invoked on state change
         self._state_change_callbacks: list[Callable[[str, WorkerState, WorkerState], None]] = []
@@ -213,18 +195,11 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         # Track internal-thread worker IDs for list_active_threads()
         self._thread_worker_ids: set[str] = set()
 
-        # Result collector — started in initialize()
+        # Result collector — started lazily before first worker hatch
         self._result_collector: SwarmResultCollector | None = None
 
         # ConsensusMonitor — lazy-initialised for parallel dispatch batches
         self._consensus_monitor: Any | None = None
-        if _HAS_CONSENSUS_MONITOR:
-            try:
-                self._consensus_monitor = ConsensusMonitor(hatcher=self._hatcher)
-                logger.info("[SwarmLifecycleManager] ConsensusMonitor ready.")
-            except (TypeError, ValueError, AttributeError) as exc:
-                logger.warning("[SwarmLifecycleManager] ConsensusMonitor unavailable: %s", exc)
-                self._consensus_monitor = None
 
         self.initialize()
 
@@ -232,17 +207,6 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
 
     def initialize(self) -> None:
         super().initialize()
-        # Start the result collector so workers can write back TaskResults
-        if _HAS_RESULT_COLLECTOR:
-            try:
-                self._result_collector = SwarmResultCollector(
-                    result_callback=self._safe_record_task_result
-                )
-                self._result_collector.start()
-            except (TypeError, ValueError, AttributeError) as exc:
-                logger.warning(
-                    "[SwarmLifecycleManager] SwarmResultCollector failed to start: %s", exc
-                )
         logger.info("[SwarmLifecycleManager] Initialized.")
 
     def shutdown(self) -> None:
@@ -266,6 +230,58 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             except (TypeError, ValueError, AttributeError) as exc:
                 logger.debug(f"[SwarmLifecycleManager] Watchdog shutdown error: {exc}")
         super().shutdown()
+
+    def _ensure_watchdog(self) -> None:
+        """Lazily start MetabolicWatchdog only when worker lifecycle tracking is needed."""
+        if self._watchdog is not None or not _HAS_WATCHDOG:
+            return
+        try:
+            self._watchdog = MetabolicWatchdog()
+            self._watchdog.set_state_callback(self.update_state)
+            self._watchdog.start()
+            logger.info("[SwarmLifecycleManager] MetabolicWatchdog started.")
+        except (TypeError, ValueError, AttributeError) as exc:
+            logger.warning("[SwarmLifecycleManager] MetabolicWatchdog unavailable: %s", exc)
+            self._watchdog = None
+
+    def _ensure_reward_engines(self) -> None:
+        """Lazily resolve reward engines on the first reap path that needs them."""
+        if (self._nectar_engine is not None and self._crystal_gate is not None) or not _HAS_REWARD_ENGINES:
+            return
+        try:
+            if self._nectar_engine is None:
+                self._nectar_engine = NectarEngine()
+            if self._crystal_gate is None:
+                self._crystal_gate = CrystallizationGate()
+            logger.info("[SwarmLifecycleManager] NectarEngine + CrystallizationGate ready.")
+        except (TypeError, ValueError, AttributeError) as exc:
+            logger.warning("[SwarmLifecycleManager] Reward engines unavailable: %s", exc)
+            self._nectar_engine = None
+            self._crystal_gate = None
+
+    def _ensure_result_collector(self) -> None:
+        """Lazily start the result collector before workers can publish TaskResults."""
+        if self._result_collector is not None or not _HAS_RESULT_COLLECTOR:
+            return
+        try:
+            self._result_collector = SwarmResultCollector(
+                result_callback=self._safe_record_task_result
+            )
+            self._result_collector.start()
+        except (TypeError, ValueError, AttributeError) as exc:
+            logger.warning("[SwarmLifecycleManager] SwarmResultCollector failed to start: %s", exc)
+            self._result_collector = None
+
+    def _ensure_consensus_monitor(self) -> None:
+        """Lazily instantiate ConsensusMonitor for parallel dispatch only."""
+        if self._consensus_monitor is not None or not _HAS_CONSENSUS_MONITOR:
+            return
+        try:
+            self._consensus_monitor = ConsensusMonitor(hatcher=self._hatcher)
+            logger.info("[SwarmLifecycleManager] ConsensusMonitor ready.")
+        except (TypeError, ValueError, AttributeError) as exc:
+            logger.warning("[SwarmLifecycleManager] ConsensusMonitor unavailable: %s", exc)
+            self._consensus_monitor = None
 
     # ─── ISwarmLifecycle implementation ──────────────────────────────────────
 
@@ -434,6 +450,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             return handles
 
         # Wire ConsensusMonitor for early-stopping if available
+        self._ensure_consensus_monitor()
         if self._consensus_monitor is not None:
             worker_ids = [h.worker_id for h in handles]
             try:
@@ -538,6 +555,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             self._bundles[worker_id] = bundle
 
         # Calculate and distribute nectar rewards
+        self._ensure_reward_engines()
         if self._nectar_engine is not None and bundle.task_results:
             try:
                 total_nectar = 0.0
@@ -715,6 +733,8 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             self._workers[placeholder_id] = placeholder
 
         try:
+            self._ensure_result_collector()
+            self._ensure_watchdog()
             handle = self._hatcher.hatch(
                 spore_config, task_prompt, eu_budget, soul_context=soul_context
             )
@@ -734,6 +754,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
                 self._thread_worker_ids.add(handle.worker_id)
 
         # Wire watchdog monitoring for this worker
+        self._ensure_watchdog()
         if self._watchdog is not None:
             try:
                 self._watchdog.watch(handle)

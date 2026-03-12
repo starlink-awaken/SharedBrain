@@ -420,5 +420,20 @@ def _parse_memo_field(memo: str, field_name: str) -> str | None:
     return match.group(1) if match else None
 
 
-# 全局单例
-Ledger = EnergyLedger()
+_LEDGER_SINGLETON: EnergyLedger | None = None
+
+
+def get_ledger() -> EnergyLedger:
+    global _LEDGER_SINGLETON
+    if _LEDGER_SINGLETON is None:
+        _LEDGER_SINGLETON = EnergyLedger()
+    return _LEDGER_SINGLETON
+
+
+class _LedgerProxy:
+    def __getattr__(self, name: str) -> Any:
+        return getattr(get_ledger(), name)
+
+
+# Backward-compatible lazy singleton proxy.
+Ledger = _LedgerProxy()

@@ -17,6 +17,7 @@ from threading import Lock
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -437,7 +438,7 @@ class _SQLiteRoleStateStorage:
         import sqlite3
 
         self._db_path = db_path
-        with sqlite3.connect(self._db_path) as conn:
+        with managed_connection(sqlite3.connect(self._db_path)) as conn:
             conn.execute(
                 """CREATE TABLE IF NOT EXISTS atomic_states (
                     role_id TEXT PRIMARY KEY,
@@ -451,7 +452,7 @@ class _SQLiteRoleStateStorage:
     def get_version(self, role_id: str) -> int:
         import sqlite3
 
-        with sqlite3.connect(self._db_path) as conn:
+        with managed_connection(sqlite3.connect(self._db_path)) as conn:
             row = conn.execute(
                 "SELECT version FROM atomic_states WHERE role_id=?", (role_id,)
             ).fetchone()
@@ -466,7 +467,7 @@ class _SQLiteRoleStateStorage:
         if not role_id:
             return False
         try:
-            with sqlite3.connect(self._db_path) as conn:
+            with managed_connection(sqlite3.connect(self._db_path)) as conn:
                 conn.execute(
                     """INSERT INTO atomic_states(role_id, state_json, version, updated_at)
                        VALUES(?,?,?,?)
@@ -493,7 +494,7 @@ class _SQLiteRoleStateStorage:
         from datetime import datetime
 
         try:
-            with sqlite3.connect(self._db_path) as conn:
+            with managed_connection(sqlite3.connect(self._db_path)) as conn:
                 current = conn.execute(
                     "SELECT version FROM atomic_states WHERE role_id=?", (role_id,)
                 ).fetchone()

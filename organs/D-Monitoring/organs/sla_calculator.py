@@ -26,6 +26,8 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+
 _log = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
@@ -80,8 +82,8 @@ class SLACalculator:
         with self._conn() as conn:
             conn.executescript(_DDL)
 
-    def _conn(self) -> sqlite3.Connection:
-        return sqlite3.connect(self._db_path, check_same_thread=False)
+    def _conn(self):
+        return managed_connection(sqlite3.connect(self._db_path, check_same_thread=False))
 
     # ------------------------------------------------------------------
     # Public API

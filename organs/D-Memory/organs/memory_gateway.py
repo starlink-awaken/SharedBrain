@@ -38,6 +38,8 @@ import time
 import uuid
 from typing import TypedDict
 
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:
@@ -390,7 +392,7 @@ class MemoryGateway(BaseMembrane):
 
     def _init_db(self, path: str) -> None:
         try:
-            with sqlite3.connect(path) as conn:
+            with managed_connection(sqlite3.connect(path)) as conn:
                 conn.execute(
                     "CREATE TABLE IF NOT EXISTS memories"
                     " (id TEXT PRIMARY KEY, content TEXT, timestamp REAL)"
@@ -423,7 +425,7 @@ class MemoryGateway(BaseMembrane):
         if not uri.startswith(expected_uri):
             raise PermissionError("Token does not grant access to this memory URI.")
 
-        with sqlite3.connect(session["db_path"]) as conn:
+        with managed_connection(sqlite3.connect(session["db_path"])) as conn:
             cursor = conn.cursor()
             cursor.execute(
                 "SELECT id, content, timestamp FROM memories"
@@ -454,7 +456,7 @@ class MemoryGateway(BaseMembrane):
             raise PermissionError("Token does not grant access to this memory URI.")
 
         mem_id = uuid.uuid4().hex[:8]
-        with sqlite3.connect(session["db_path"]) as conn:
+        with managed_connection(sqlite3.connect(session["db_path"])) as conn:
             conn.execute(
                 "INSERT INTO memories (id, content, timestamp) VALUES (?, ?, ?)",
                 (mem_id, content, time.time()),

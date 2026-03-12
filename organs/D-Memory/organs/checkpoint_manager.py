@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from nucleus.Z_Microkernel.organs import BaseMembrane
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -205,7 +206,7 @@ class SQLiteCheckpointStorage:
 
     def _init_db(self):
         """初始化数据库"""
-        with sqlite3.connect(self.db_path) as conn:
+        with managed_connection(sqlite3.connect(self.db_path)) as conn:
             conn.execute("PRAGMA journal_mode=WAL")
             conn.execute(
                 """
@@ -235,10 +236,8 @@ class SQLiteCheckpointStorage:
         """获取连接"""
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row
-        try:
-            yield conn
-        finally:
-            conn.close()
+        with managed_connection(conn) as managed:
+            yield managed
 
     def save(self, checkpoint: SessionCheckpoint) -> bool:
         """保存检查点"""

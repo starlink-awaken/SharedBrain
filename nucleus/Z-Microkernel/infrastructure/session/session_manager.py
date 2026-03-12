@@ -28,6 +28,7 @@ from typing import Any
 
 from nucleus.interfaces.role import Role
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 _log = logging.getLogger(__name__)
 
@@ -48,7 +49,7 @@ class SessionManager:
 
     def _init_db(self):
         os.makedirs(os.path.dirname(self.storage_path), exist_ok=True)
-        with sqlite3.connect(self.storage_path) as conn:
+        with managed_connection(sqlite3.connect(self.storage_path)) as conn:
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS sessions (
@@ -62,7 +63,7 @@ class SessionManager:
 
     def create_session(self, soul_data: dict[str, Any]) -> str:
         session_id = str(uuid.uuid4())
-        with sqlite3.connect(self.storage_path) as conn:
+        with managed_connection(sqlite3.connect(self.storage_path)) as conn:
             conn.execute(
                 "INSERT INTO sessions (session_id, soul_data) VALUES (?, ?)",
                 (session_id, json.dumps(soul_data)),
@@ -70,7 +71,7 @@ class SessionManager:
         return session_id
 
     def get_current_role(self, session_id: str) -> Role | None:
-        with sqlite3.connect(self.storage_path) as conn:
+        with managed_connection(sqlite3.connect(self.storage_path)) as conn:
             cursor = conn.execute(
                 "SELECT soul_data FROM sessions WHERE session_id = ?", (session_id,)
             )
@@ -83,7 +84,7 @@ class SessionManager:
         role = self.get_current_role(session_id)
         if role:
             role.update_trait(trait_key, value)
-            with sqlite3.connect(self.storage_path) as conn:
+            with managed_connection(sqlite3.connect(self.storage_path)) as conn:
                 conn.execute(
                     "UPDATE sessions SET soul_data = ?, updated_at = CURRENT_TIMESTAMP WHERE session_id = ?",
                     (json.dumps(role.soul.__dict__), session_id),

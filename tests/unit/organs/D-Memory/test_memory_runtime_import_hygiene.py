@@ -13,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 from organs.D_Memory.organs.checkpoint_manager import SQLiteCheckpointStorage
 from organs.D_Memory.organs.cross_domain_analyzer import CrossDomainAnalyzer
 from organs.D_Memory.organs.information_pipeline import InformationPipeline
@@ -74,6 +75,6 @@ def test_memory_runtime_engines_initialize_against_tmp_metadata_tree(tmp_path: P
     for db_path in expected_dbs:
         assert db_path.exists()
 
-    with sqlite3.connect(data_root / "knowledge_graph_engine.db") as conn:
+    with managed_connection(sqlite3.connect(data_root / "knowledge_graph_engine.db")) as conn:
         row = conn.execute("SELECT COUNT(*) FROM kg_entities").fetchone()
     assert row == (1,)

@@ -10,6 +10,7 @@ from typing import Any
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 """
 ---
@@ -56,7 +57,7 @@ class ResourceLockRegistry(BaseMembrane):
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA synchronous=NORMAL")
         conn.row_factory = sqlite3.Row
-        return conn
+        return managed_connection(conn)
 
     async def _get_uri_lock(self, uri: str) -> asyncio.Lock:
         """获取特定 URI 的内存锁"""

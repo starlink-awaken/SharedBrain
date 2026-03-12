@@ -67,14 +67,30 @@ try:
 except ImportError:
     BaseMembrane = object  # type: ignore[misc,assignment]
 
+_UNSET = object()
+
 # ── Optional ImmunityGuard ────────────────────────────────────────────────────
 try:
     from organs.D_Immunity.organs.immunity_guard import ImmunityGuard as _ImmunityGuard
-
-    _guard: _ImmunityGuard | None = _ImmunityGuard()
 except (ImportError, OSError, RuntimeError, AttributeError) as e:
     _log.debug("ImmunityGuard unavailable: %s", e)
-    _guard = None
+    _ImmunityGuard = None  # type: ignore[assignment,misc]
+
+_guard: _ImmunityGuard | None | object = _UNSET
+
+
+def _get_guard() -> _ImmunityGuard | None:
+    global _guard
+    if _guard is _UNSET:
+        if _ImmunityGuard is None:
+            _guard = None
+        else:
+            try:
+                _guard = _ImmunityGuard()
+            except (OSError, RuntimeError, AttributeError) as e:
+                _log.debug("ImmunityGuard unavailable: %s", e)
+                _guard = None
+    return None if _guard is _UNSET else _guard
 
 # ── Bad-pattern catalogue used in Layer-1 ────────────────────────────────────
 _BAD_PATTERNS: list[re.Pattern[str]] = [
@@ -174,12 +190,13 @@ class QualityJudge(BaseMembrane if BaseMembrane is not object else object):
             return 0.0
 
         # Check against ImmunityGuard if available
-        if _guard is not None:
+        guard = _get_guard()
+        if guard is not None:
             try:
                 # Use check_permission as a proxy syntax check —
                 # resource = the output text snippet, action = "read"
                 snippet = output[:256]
-                _guard.check_permission("quality_judge", "read", snippet)
+                guard.check_permission("quality_judge", "read", snippet)
             except (AttributeError, RuntimeError, ValueError) as e:
                 _log.debug("guard check_permission failed: %s", e)  # guard failure doesn't block scoring
 

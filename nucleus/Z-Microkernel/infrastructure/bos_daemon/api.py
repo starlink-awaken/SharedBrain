@@ -45,20 +45,15 @@ from pathlib import Path
 from typing import Any
 
 import psutil
-from bos_daemon.metrics import get_metrics_collector
 from fastapi import FastAPI, Request
 from fastapi.responses import PlainTextResponse, StreamingResponse
 from pydantic import BaseModel
 
-# ---------------------------------------------------------------------------
-# Ensure the repository root is on sys.path so nucleus sub-packages resolve
-# regardless of how this module is imported.
-# api.py lives at nucleus/Z-Microkernel/infrastructure/bos_daemon/api.py.
-# ---------------------------------------------------------------------------
-_REPO_ROOT = Path(__file__).resolve().parents[4]
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
+from .metrics import get_metrics_collector
+
+_REPO_ROOT = Path(__file__).resolve().parents[4]
 _log = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
@@ -423,10 +418,8 @@ def _check_database(db_path: Path = _DISCOVERY_DB) -> dict[str, Any]:
         return result
     try:
         result["size_bytes"] = db_path.stat().st_size
-        con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, timeout=2.0)
-        with con:
+        with managed_connection(sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, timeout=2.0)) as con:
             rows = con.execute("PRAGMA integrity_check").fetchall()
-        con.close()
         ok = len(rows) == 1 and rows[0][0].lower() == "ok"
         result["status"] = "healthy" if ok else "error"
         if not ok:
@@ -443,8 +436,9 @@ def _check_workers() -> dict[str, Any]:
         if not _DISCOVERY_DB.exists():
             return {"status": "healthy", "active_count": 0}
 
-        con = sqlite3.connect(f"file:{_DISCOVERY_DB}?mode=ro", uri=True, timeout=2.0)
-        with con:
+        with managed_connection(
+            sqlite3.connect(f"file:{_DISCOVERY_DB}?mode=ro", uri=True, timeout=2.0)
+        ) as con:
             try:
                 row = con.execute(
                     """
@@ -458,7 +452,6 @@ def _check_workers() -> dict[str, Any]:
                 if "no such table" in str(exc).lower():
                     return {"status": "healthy", "active_count": 0}
                 raise
-        con.close()
         count = int(row[0]) if row else 0
         return {"status": "healthy", "active_count": count}
     except Exception:  # noqa: BLE001
@@ -532,9 +525,8 @@ async def readiness_endpoint():  # noqa: ANN201
 
     # Check 1: SQLite storage accessible
     try:
-        con = sqlite3.connect(str(_DISCOVERY_DB), timeout=2)
-        con.execute("SELECT 1")
-        con.close()
+        with managed_connection(sqlite3.connect(str(_DISCOVERY_DB), timeout=2)) as con:
+            con.execute("SELECT 1")
         checks["storage"] = "ok"
     except Exception as exc:  # noqa: BLE001
         checks["storage"] = f"error: {exc}"

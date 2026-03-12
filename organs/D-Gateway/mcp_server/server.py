@@ -13,6 +13,8 @@ import sqlite3
 import time
 import uuid
 
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+
 _log = logging.getLogger(__name__)
 
 import random
@@ -80,7 +82,7 @@ def _get_connection(max_retries=5) -> sqlite3.Connection:
             conn.isolation_level = ""  # Restore autocommit
             conn.execute("PRAGMA synchronous=NORMAL")
             conn.row_factory = sqlite3.Row
-            return conn
+            return managed_connection(conn)
         except sqlite3.OperationalError as e:
             if "locked" in str(e) and attempt < max_retries - 1:
                 sleep_time = (2**attempt) * 0.1 + random.uniform(0, 0.1)

@@ -24,6 +24,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 from organs.D_Monitoring.slo_dashboard import SLODashboard, get_slo_dashboard
 
 try:
@@ -108,11 +109,11 @@ class SLORecorder(BaseMembrane):
     # ------------------------------------------------------------------
 
     def _init_db(self) -> None:
-        with sqlite3.connect(self._db_path) as conn:
+        with managed_connection(sqlite3.connect(self._db_path)) as conn:
             conn.executescript(_DDL)
 
-    def _conn(self) -> sqlite3.Connection:
-        return sqlite3.connect(self._db_path)
+    def _conn(self):
+        return managed_connection(sqlite3.connect(self._db_path))
 
     # ------------------------------------------------------------------
     # Public API

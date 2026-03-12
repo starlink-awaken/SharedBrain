@@ -340,3 +340,19 @@ class TestModuleLevelFunctions(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestEmitRippleWarnings(unittest.TestCase):
+    def test_emit_ripple_avoids_utcnow_deprecation_warning(self):
+        import warnings
+
+        with tempfile.TemporaryDirectory() as tmp:
+            import organs.D_Immunity.organs.causality_resonance_engine as cre_module
+
+            db_path = Path(tmp) / "event_log.db"
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always")
+                cre_module._EVENT_DB_CANDIDATES = [db_path]
+                cre_module.CRE.emit_ripple("/tmp/source.md", "TEST")
+
+            assert not any("utcnow" in str(w.message) for w in caught)

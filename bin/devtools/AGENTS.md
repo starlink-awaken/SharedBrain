@@ -1,9 +1,9 @@
 ---
 Type: LeafNavigator
-Layer: L4-Operations
+Layer: L1
 Domain: devtools
 Status: ACTIVE
-Updated: 2026-03-07
+Updated: 2026-03-12
 Authority: AGENTS.md
 Compiled-From: []
 Keywords: [devtools, tools, automation, governance, testing, monitoring]
@@ -30,6 +30,22 @@ Keywords: [devtools, tools, automation, governance, testing, monitoring]
 ## 🗺️ 位置与职责
 
 > DevTools 是 SharedBrain B-OS 的开发工具集，提供架构治理、代码质量、元数据管理、监控测试等全方位开发支持工具。
+
+## 📁 路由表
+
+| 路径 | 职责 | 何时进入 |
+|------|------|---------|
+| `bin/devtools/architecture/` | 架构清理、整合、审查 | 清理废弃架构、整合模块、生成审查报告 |
+| `bin/devtools/audit/` | 元数据审计、文件验证 | 定期检查元数据完整性、验证文件结构 |
+| `bin/devtools/cleanup/` | 代码清理、临时文件、迁移 | 清理废弃文件、临时文件、数据库迁移 |
+| `bin/devtools/governance/` | 架构合规、ADR、Git hooks | 检查合规性、管理 ADR、扫描硬编码 |
+| `bin/devtools/monitoring/` | 健康监控、NKS 监控、影响追踪 | 查看系统健康、监控 NKS、追踪变更影响 |
+| `bin/devtools/testing/` | 智能测试、Arena 对抗测试 | 智能测试选择、变更相关测试 |
+| `bin/devtools/rules/` | 规则编译、验证、数据模型 | 编译 L2-Law 规则、验证一致性 |
+| `bin/devtools/nks/` | NKS 性能测试、MCP Swarm | NKS 基准测试、Avatar Swarm 管理 |
+| `bin/devtools/workspace/` | 工作空间映射、认知节点 | 扫描工作空间、注册认知节点 |
+| `bin/devtools/docs_alignment/` | 文档对齐检查 | 验证文档与代码同步 |
+| `bin/devtools/automation/` | 定时任务、自动化脚本 | 配置定时任务、自动化工作流 |
 
 ---
 
@@ -353,6 +369,44 @@ crontab -e
 - Python 模块导入
 - Shell 脚本
 
+## ✍️ 操作规范
+
+### 目录命名规范
+
+- 工具目录: `kebab-case/`（连字符格式）
+- Python 文件: `snake_case.py`
+- 配置 YAML: `*.yaml`
+- Shell 脚本: `*.sh`
+
+### 元数据要求
+
+每个工具文件必须包含 frontmatter 元数据：
+
+```yaml
+---
+Type: [LeafNavigator|TaskRunner|...]
+Layer: L1
+Domain: devtools
+Status: ACTIVE|DEPRECATED
+Updated: YYYY-MM-DD
+Authority: AGENTS.md|...
+Keywords: [...]
+---
+```
+
+### 新增工具规范
+
+1. 创建工具目录或文件
+2. 添加 frontmatter 元数据
+3. 更新 AGENTS.md 路由表
+4. 更新 `Updated:` 字段
+
+### 约束
+
+1. 不得删除或修改其他工具的核心功能
+2. 新增工具需在 AGENTS.md 中登记
+3. 所有工具路径使用相对路径
+
 ---
 
 ## ✅ 验证与测试
@@ -370,14 +424,14 @@ python3 bin/devtools/audit/metadata_audit.py --directory bin/devtools
 
 ---
 
-## 📚 相关文档
+## 📚 文档位置
 
-| 类型 | 路径 |
-|------|------|
-| 使用指南 | `bin/devtools/README.md` |
-| 治理工具详细文档 | `bin/devtools/governance/AGENTS.md` |
-| 文档对齐工具 | `bin/devtools/docs_alignment/README.md` |
-| 全局导航 | `AGENTS.md` |
+- 使用指南: `bin/devtools/README.md`
+- 治理工具详细文档: `bin/devtools/governance/AGENTS.md`
+- 文档对齐工具: `bin/devtools/docs_alignment/README.md`
+- 全局导航: `AGENTS.md`
+- 元数据标准: `nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md`
+- DevTools 系列: `bin/devtools/*/AGENTS.md`
 | 元数据标准 | `nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md` |
 
 ---
@@ -406,5 +460,5 @@ python3 bin/devtools/audit/metadata_audit.py --directory bin/devtools
 ---
 
 **维护者**: @Kiro  
-**最后更新**: 2026-03-07  
-**版本**: 2.0.0
+**最后更新**: 2026-03-12
+**版本**: 2.1.0

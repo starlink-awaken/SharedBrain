@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from nucleus.interfaces import ISecurity
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 from .immunity_exceptions import ThreatLevelExceededError
 
@@ -571,7 +572,7 @@ class ImmunityGuard(_BaseMembrane, ISecurity):
             self._init_tables(conn)
 
         self._thread_local.conn = conn
-        return conn
+        return managed_connection(conn)
 
     def _init_tables(self, conn: sqlite3.Connection) -> None:
         """Initialize DB tables."""
@@ -640,7 +641,7 @@ class ImmunityGuard(_BaseMembrane, ISecurity):
         os.makedirs(db_path, exist_ok=True)
         db_file = os.path.join(db_path, "whitelist.db")
         _log.info("[D-Immunity] Seeding whitelist DB at %s", db_file)
-        with sqlite3.connect(db_file) as conn:
+        with managed_connection(sqlite3.connect(db_file)) as conn:
             conn.execute(
                 """CREATE TABLE IF NOT EXISTS agent_whitelist (
                     agent_id      TEXT PRIMARY KEY,
@@ -675,7 +676,7 @@ class ImmunityGuard(_BaseMembrane, ISecurity):
             WHITELIST = dict(_DEFAULT_WHITELIST)
             return dict(_DEFAULT_WHITELIST)
         try:
-            with sqlite3.connect(db_file) as conn:
+            with managed_connection(sqlite3.connect(db_file)) as conn:
                 rows = conn.execute(
                     "SELECT agent_id, allowed_calls FROM agent_whitelist"
                 ).fetchall()
@@ -709,7 +710,7 @@ class ImmunityGuard(_BaseMembrane, ISecurity):
         if not os.path.exists(_SAFE_MODE_DB):
             return
         try:
-            with sqlite3.connect(_SAFE_MODE_DB) as conn:
+            with managed_connection(sqlite3.connect(_SAFE_MODE_DB)) as conn:
                 row = conn.execute(
                     "SELECT active, reason FROM safe_mode_state WHERE active = 1 LIMIT 1"
                 ).fetchone()
@@ -730,7 +731,7 @@ class ImmunityGuard(_BaseMembrane, ISecurity):
         """
         try:
             os.makedirs(BOS_DATA_DIR, exist_ok=True)
-            with sqlite3.connect(_SAFE_MODE_DB) as conn:
+            with managed_connection(sqlite3.connect(_SAFE_MODE_DB)) as conn:
                 conn.execute(
                     """CREATE TABLE IF NOT EXISTS safe_mode_state (
                         active       INTEGER NOT NULL,

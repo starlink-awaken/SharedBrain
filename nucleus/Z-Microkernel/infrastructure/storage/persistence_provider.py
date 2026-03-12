@@ -30,6 +30,7 @@ import queue
 import sqlite3
 import threading
 
+from ...utilities.sqlite_utils import create_connection, wrap_connection
 from .local_blob_provider import LocalFSBlobPlugin
 from .sqlite_provider import SQLiteRelationalPlugin
 
@@ -115,9 +116,8 @@ class PersistenceProvider:
     @staticmethod
     def get_connection(db_path: str, timeout: float = 10.0) -> sqlite3.Connection:
         """[DEPRECATED] 获取底层连接。建议直接使用 get_relational_provider()。"""
-        provider = SQLiteRelationalPlugin(db_path, timeout)
-        provider.connect()
-        return provider._get_conn()
+        conn = create_connection(db_path, timeout=int(timeout))
+        return wrap_connection(conn)  # type: ignore[return-value]
 
     @staticmethod
     def get_relational_provider(db_path: str, timeout: float = 10.0) -> SQLiteRelationalPlugin:

@@ -15,9 +15,11 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from contextlib import AbstractContextManager
 from pathlib import Path
 from typing import Any
 
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 from organs.D_Memory.organs.fact_graph import FactGraph
 from organs.D_Memory.organs.holo_memory import HoloMemory
 
@@ -58,10 +60,10 @@ class HoloMemoryAPI(BaseMembrane):
             return Path(base_path).with_name(fallback_name)
         return Path("data") / "db" / "memory" / fallback_name
 
-    def _warm_connection(self) -> sqlite3.Connection:
+    def _warm_connection(self) -> AbstractContextManager[sqlite3.Connection]:
         conn = sqlite3.connect(self.warm_db_path)
         conn.row_factory = sqlite3.Row
-        return conn
+        return managed_connection(conn)
 
     def _init_warm_store(self) -> None:
         warm_path = Path(self.warm_db_path)

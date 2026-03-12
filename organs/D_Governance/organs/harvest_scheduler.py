@@ -32,6 +32,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+
 _log = logging.getLogger(__name__)
 
 
@@ -150,7 +152,7 @@ class HarvestScheduler:
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self._db_path, check_same_thread=False)
         conn.row_factory = sqlite3.Row
-        return conn
+        return managed_connection(conn)
 
     def _init_db(self) -> None:
         with self._lock, self._connect() as conn:

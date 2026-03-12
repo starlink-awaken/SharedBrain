@@ -28,7 +28,35 @@ from __future__ import annotations
 SQLite utilities - Shared connection creation and management.
 """
 import sqlite3
+from collections.abc import Generator
+from contextlib import contextmanager
 from typing import Any
+
+
+class ManagedSQLiteConnection:
+    """Proxy a SQLite connection with deterministic context-manager close semantics."""
+
+    def __init__(self, conn: sqlite3.Connection):
+        object.__setattr__(self, "_conn", conn)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._conn, name)
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        setattr(self._conn, name, value)
+
+    def __enter__(self) -> sqlite3.Connection:
+        return self._conn
+
+    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+        if exc_type is None:
+            self._conn.commit()
+        else:
+            self._conn.rollback()
+        self._conn.close()
+
+    def close(self) -> None:
+        self._conn.close()
 
 
 def create_connection(
@@ -93,3 +121,21 @@ class ConnectionContext:
     def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
         if self.conn:
             self.conn.close()
+
+
+@contextmanager
+def managed_connection(conn: sqlite3.Connection) -> Generator[sqlite3.Connection]:
+    """Wrap a SQLite connection with commit/rollback semantics and guaranteed close."""
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def wrap_connection(conn: sqlite3.Connection) -> ManagedSQLiteConnection:
+    """Return a context-manager-safe proxy around a SQLite connection."""
+    return ManagedSQLiteConnection(conn)

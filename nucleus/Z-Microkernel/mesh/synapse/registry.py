@@ -38,6 +38,7 @@ from threading import RLock
 from typing import Any
 
 from nucleus.interfaces.synapse import AgentCard, ISynapseWorker
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 __all__ = ["SynapseStatus", "SynapseRecord", "SynapseRegistry", "get_synapse_registry"]
 
@@ -126,7 +127,7 @@ class SynapseRegistry:
 
     def _ensure_schema(self) -> None:
         """确保数据库schema存在"""
-        with sqlite3.connect(self.db_path, timeout=10) as conn:
+        with managed_connection(sqlite3.connect(self.db_path, timeout=10)) as conn:
             conn.execute("PRAGMA journal_mode=WAL")
             # Schema version 1: initial synapse registry layout.
             # Increment this value (and add migration logic) when the schema changes.
@@ -187,7 +188,7 @@ class SynapseRegistry:
         :meth:`reregister`.
         """
         try:
-            with sqlite3.connect(self.db_path, timeout=10) as conn:
+            with managed_connection(sqlite3.connect(self.db_path, timeout=10)) as conn:
                 conn.row_factory = sqlite3.Row
                 rows = conn.execute(
                     "SELECT * FROM synapses WHERE status != ?", (SynapseStatus.OFFLINE.value,)
@@ -386,7 +387,7 @@ class SynapseRegistry:
                 return True
 
             # 更新数据库状态
-            with sqlite3.connect(self.db_path, timeout=10) as conn:
+            with managed_connection(sqlite3.connect(self.db_path, timeout=10)) as conn:
                 conn.execute(
                     "UPDATE synapses SET status = ? WHERE synapse_id = ?",
                     (SynapseStatus.OFFLINE.value, synapse_id),
@@ -420,7 +421,7 @@ class SynapseRegistry:
                 return True
 
             # 更新数据库状态
-            with sqlite3.connect(self.db_path, timeout=10) as conn:
+            with managed_connection(sqlite3.connect(self.db_path, timeout=10)) as conn:
                 conn.execute(
                     "UPDATE synapses SET status = ?, metadata = ? WHERE synapse_id = ?",
                     (SynapseStatus.OFFLINE.value, json.dumps(record.metadata), synapse_id),
@@ -723,7 +724,7 @@ class SynapseRegistry:
                 return
 
             # 更新数据库
-            with sqlite3.connect(self.db_path, timeout=10) as conn:
+            with managed_connection(sqlite3.connect(self.db_path, timeout=10)) as conn:
                 conn.execute(
                     """UPDATE synapses
                        SET total_tasks = ?, failed_tasks = ?
@@ -771,7 +772,7 @@ class SynapseRegistry:
         if self.db_path == ":memory:":
             return
         try:
-            with sqlite3.connect(self.db_path, timeout=10) as conn:
+            with managed_connection(sqlite3.connect(self.db_path, timeout=10)) as conn:
                 conn.execute(
                     """
                     INSERT OR REPLACE INTO synapses (

@@ -14,6 +14,8 @@ import threading
 from contextlib import contextmanager
 from datetime import UTC, datetime
 
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:
@@ -151,7 +153,7 @@ class SessionStorage(BaseMembrane):
     def _init_db(self):
         """Initialize the database with schema if needed"""
         with self._lock:
-            with sqlite3.connect(self.db_path) as conn:
+            with managed_connection(sqlite3.connect(self.db_path)) as conn:
                 try:
                     # Enable foreign keys and WAL mode
                     conn.execute("PRAGMA foreign_keys = ON;")
@@ -199,10 +201,8 @@ class SessionStorage(BaseMembrane):
         """Get a database connection"""
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row
-        try:
-            yield conn
-        finally:
-            conn.close()
+        with managed_connection(conn) as managed:
+            yield managed
 
     def create(self, session: RoleWorkerSession) -> str:
         """
@@ -511,7 +511,7 @@ class SessionStorage(BaseMembrane):
         """Verify the storage database is accessible."""
         try:
             with self._lock:
-                with sqlite3.connect(self.db_path) as conn:
+                with managed_connection(sqlite3.connect(self.db_path)) as conn:
                     conn.execute("SELECT 1")
             return True
         except Exception:

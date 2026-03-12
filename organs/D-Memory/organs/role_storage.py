@@ -14,6 +14,8 @@ import threading
 from contextlib import contextmanager
 from datetime import UTC, datetime
 
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+
 try:
     from .role_profile import RoleProfile, RoleType
 except ImportError:
@@ -80,7 +82,7 @@ class RoleStorage:
     def _init_db(self):
         """Initialize the database with schema if needed"""
         with self._lock:
-            with sqlite3.connect(self.db_path) as conn:
+            with managed_connection(sqlite3.connect(self.db_path)) as conn:
                 try:
                     # Enable foreign keys and WAL mode
                     conn.execute("PRAGMA foreign_keys = ON;")
@@ -139,10 +141,8 @@ class RoleStorage:
         """Get a database connection"""
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row
-        try:
-            yield conn
-        finally:
-            conn.close()
+        with managed_connection(conn) as managed:
+            yield managed
 
     def create(self, profile: RoleProfile) -> str:
         """

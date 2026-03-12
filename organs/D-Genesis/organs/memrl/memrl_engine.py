@@ -47,6 +47,8 @@ from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
 
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+
 _log = logging.getLogger(__name__)
 
 try:
@@ -216,7 +218,7 @@ class MEMRLEngine(BaseMembrane if BaseMembrane is not object else object):
         self._q.setdefault(state, {})[action] = value
 
     def _connect(self) -> sqlite3.Connection:
-        return sqlite3.connect(self._db_path)
+        return managed_connection(sqlite3.connect(self._db_path))
 
     def _init_db(self) -> None:
         with self._connect() as conn:

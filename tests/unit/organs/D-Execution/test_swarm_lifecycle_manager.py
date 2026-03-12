@@ -249,6 +249,127 @@ class TestSpawn:
         assert handle.worker_id in mgr._workers
 
 
+class TestLazyOptionalIntegrations:
+    def test_init_does_not_start_optional_integrations(self):
+        registry = MagicMock()
+        registry.get_spore.return_value = _make_spore_config()
+        registry.find_spore_by_capability.return_value = _make_spore_config()
+        hatcher = MagicMock()
+        hatcher.hatch.return_value = _make_handle()
+
+        with (
+            patch("organs.D_Execution.organs.swarm_lifecycle_manager._HAS_WATCHDOG", True),
+            patch("organs.D_Execution.organs.swarm_lifecycle_manager._HAS_RESULT_COLLECTOR", True),
+            patch(
+                "organs.D_Execution.organs.swarm_lifecycle_manager._HAS_REWARD_ENGINES", True
+            ),
+            patch(
+                "organs.D_Execution.organs.swarm_lifecycle_manager._HAS_CONSENSUS_MONITOR", True
+            ),
+            patch("organs.D_Execution.organs.swarm_lifecycle_manager.MetabolicWatchdog") as watchdog_cls,
+            patch(
+                "organs.D_Execution.organs.swarm_lifecycle_manager.SwarmResultCollector"
+            ) as collector_cls,
+            patch("organs.D_Execution.organs.swarm_lifecycle_manager.NectarEngine") as nectar_cls,
+            patch(
+                "organs.D_Execution.organs.swarm_lifecycle_manager.CrystallizationGate"
+            ) as crystal_cls,
+            patch(
+                "organs.D_Execution.organs.swarm_lifecycle_manager.ConsensusMonitor"
+            ) as monitor_cls,
+        ):
+            manager = SwarmLifecycleManager(spore_registry=registry, hatcher=hatcher)
+            assert manager._watchdog is None
+            assert manager._result_collector is None
+            assert manager._nectar_engine is None
+            assert manager._crystal_gate is None
+            assert manager._consensus_monitor is None
+            watchdog_cls.assert_not_called()
+            collector_cls.assert_not_called()
+            nectar_cls.assert_not_called()
+            crystal_cls.assert_not_called()
+            monitor_cls.assert_not_called()
+
+    def test_hatch_initializes_watchdog_and_collector_lazily(self):
+        registry = MagicMock()
+        registry.get_spore.return_value = _make_spore_config()
+        hatcher = MagicMock()
+        hatcher.hatch.return_value = _make_handle()
+        watchdog = MagicMock()
+        collector = MagicMock()
+
+        with (
+            patch("organs.D_Execution.organs.swarm_lifecycle_manager._HAS_WATCHDOG", True),
+            patch("organs.D_Execution.organs.swarm_lifecycle_manager._HAS_RESULT_COLLECTOR", True),
+            patch(
+                "organs.D_Execution.organs.swarm_lifecycle_manager.MetabolicWatchdog",
+                return_value=watchdog,
+            ),
+            patch(
+                "organs.D_Execution.organs.swarm_lifecycle_manager.SwarmResultCollector",
+                return_value=collector,
+            ),
+        ):
+            manager = SwarmLifecycleManager(spore_registry=registry, hatcher=hatcher)
+            manager.hatch("test-spore", "do something", eu_budget=100.0)
+            collector.start.assert_called_once()
+            watchdog.start.assert_called_once()
+            watchdog.watch.assert_called_once()
+
+    def test_dispatch_parallel_initializes_consensus_monitor_lazily(self):
+        registry = MagicMock()
+        registry.find_spore_by_capability.return_value = _make_spore_config()
+        hatcher = MagicMock()
+        hatcher.hatch.return_value = _make_handle()
+        monitor = MagicMock()
+
+        with (
+            patch(
+                "organs.D_Execution.organs.swarm_lifecycle_manager._HAS_CONSENSUS_MONITOR", True
+            ),
+            patch(
+                "organs.D_Execution.organs.swarm_lifecycle_manager.ConsensusMonitor",
+                return_value=monitor,
+            ),
+        ):
+            manager = SwarmLifecycleManager(spore_registry=registry, hatcher=hatcher)
+            manager.dispatch_parallel(["test.capability.python"], "write code")
+            monitor.create_group.assert_called_once()
+
+    def test_reap_initializes_reward_engines_lazily(self):
+        registry = MagicMock()
+        registry.get_spore.return_value = _make_spore_config()
+        hatcher = MagicMock()
+        handle = _make_handle()
+        hatcher.hatch.return_value = handle
+        nectar = MagicMock()
+        nectar.calculate_reward.return_value = 1.0
+        crystal = MagicMock()
+        crystal.evaluate.return_value = 0.9
+        crystal.scorer.meets_threshold.return_value = False
+
+        with (
+            patch(
+                "organs.D_Execution.organs.swarm_lifecycle_manager._HAS_REWARD_ENGINES", True
+            ),
+            patch(
+                "organs.D_Execution.organs.swarm_lifecycle_manager.NectarEngine",
+                return_value=nectar,
+            ),
+            patch(
+                "organs.D_Execution.organs.swarm_lifecycle_manager.CrystallizationGate",
+                return_value=crystal,
+            ),
+        ):
+            manager = SwarmLifecycleManager(spore_registry=registry, hatcher=hatcher)
+            manager.hatch("test-spore", "do something", eu_budget=100.0)
+            manager.record_task_result(_make_task_result(worker_id=handle.worker_id))
+            manager.reap_by_id(handle.worker_id)
+            nectar.calculate_reward.assert_called()
+            nectar.distribute.assert_called_once()
+            crystal.evaluate.assert_called_once()
+
+
 # ===========================================================================
 # 3. reap() and reap_by_id()
 # ===========================================================================

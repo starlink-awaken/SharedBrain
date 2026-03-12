@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 """
 ---
@@ -106,14 +107,19 @@ class AgentFileSystem(BaseMembrane):
         self._init_db()
         self._deduct_metabolic_tax(amount=5.0)
 
-    def _get_connection(self) -> sqlite3.Connection:
-        """Create a new database connection."""
+    def _open_connection(self) -> sqlite3.Connection:
+        """Create a raw database connection."""
         conn = sqlite3.connect(str(self.db_path), timeout=10)
         # Disable WAL mode to avoid connection isolation issues
         # conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA foreign_keys=ON")
         conn.row_factory = sqlite3.Row
         return conn
+
+    def _get_connection(self) -> contextlib.AbstractContextManager[sqlite3.Connection]:
+        """Create a managed database connection."""
+        conn = self._open_connection()
+        return managed_connection(conn)
 
     def _init_db(self):
         """Initialize database schema."""
@@ -180,7 +186,7 @@ class AgentFileSystem(BaseMembrane):
         Yields:
             Database connection for use in transaction
         """
-        conn = self._get_connection()
+        conn = self._open_connection()
         conn.execute("BEGIN IMMEDIATE")
         try:
             yield conn

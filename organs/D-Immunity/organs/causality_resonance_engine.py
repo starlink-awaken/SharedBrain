@@ -22,7 +22,7 @@ import logging
 import os
 import re
 import sqlite3
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 # =============================================================================
@@ -193,7 +193,7 @@ class _CausalityResonanceEngine(BaseMembrane):
             with sqlite3.connect(str(db_path)) as conn:
                 conn.execute(
                     "INSERT INTO events (timestamp, event_type, source, payload) VALUES (?, ?, ?, ?)",
-                    (datetime.utcnow().isoformat(), "CRE_RIPPLE", source_path, payload),
+                    (datetime.now(UTC).isoformat(), "CRE_RIPPLE", source_path, payload),
                 )
                 conn.commit()
         except sqlite3.Error:

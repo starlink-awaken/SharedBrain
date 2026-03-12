@@ -10,6 +10,70 @@ Keywords: [monitoring, slo, alerts, metrics, observability, prometheus, audit, t
 
 # D-Monitoring Domain — AGENTS.md
 
+## 🗺️ 位置与职责
+
+> `D-Monitoring` 是 B-OS 的**观测性器官**，提供端到端的系统健康可见性。
+
+**Primary responsibility:** Collect → Aggregate → Alert → Report
+
+**重要**: `D_Monitoring` 是 Python 可导入的符号链接，指向 `D-Monitoring/`。**永远不要删除它**。
+
+## 📐 层级位置
+
+```
+Z-Core (Authority=1) → Z-Microkernel (Authority=3)
+→ D-Monitoring (Authority=2, 观测域)
+→ D-Execution (执行域) → ...
+```
+
+## 📁 路由表
+
+| 模块 | 路径 | 职责 |
+|------|------|------|
+| MetricsCollector | `organs/metrics_collector.py` | 采集 TraceContext，计算 P50/P95/P99 |
+| SLORecorder | `organs/slo_recorder.py` | 持久化 SLO 观测，评估合规阈值 |
+| AlertRouter | `organs/alert_router.py` | 评估指标，分级告警，5分钟抑制 |
+| CognitiveTrigger | `organs/cognitive_trigger.py` | AOP 桥：CRITICAL+ → CognitiveLoop |
+| TraceIntegrator | `organs/trace_integrator.py` | AOP 桥：注入 uri_router 边界 |
+| SLACalculator | `organs/sla_calculator.py` | 滚动窗口可用性计算 |
+| PrometheusBridge | `organs/prometheus_bridge.py` | Prometheus 指标注册（PB-1 新增） |
+| RLDashboard | `rl_dashboard.py` | RL 训练历史 |
+
+## ✍️ 操作规范
+
+- 所有实现放入 `organs/` 子目录
+- 必须继承 `BaseMembrane`（Phase 2 PB-1）
+- 使用 SQLite 存储指标数据（`data/db/organs/monitoring/`）
+- 遵循 B-OS 命名规范（snake_case.py）
+- 保持域间解耦，通过 AOP 钩子接入
+
+## 🔗 依赖关系
+
+- **依赖于**: `nucleus.interfaces.trace_context.TraceContext`, `BaseMembrane`, `CognitiveLoop`
+- **被依赖于**: `uri_router`, `bos health` CLI, RL 优化系统
+- **对外接口**: `MetricsCollector`, `SLORecorder`, `AlertRouter`, `PrometheusBridge`
+
+## ✅ 验证与测试
+
+```bash
+# 运行监控域测试
+python3 -m pytest tests/unit/organs/D-Monitoring/ -q --timeout=30 --override-ini="addopts="
+```
+
+## 📚 文档位置
+
+- `organs/D-Monitoring/README.md` — 域说明文档
+- `docs/40-operations/` — 运维文档
+- 本文件的 Architecture Overview 节
+
+## 🔄 如何更新本文件
+
+新增监控模块时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
+
+验证：`python3 organs/D-Logos/organs/context_compiler.py --validate organs/D-Monitoring/AGENTS.md`
+
+---
+
 ## Purpose
 
 D-Monitoring is the **observability organ** of B-OS SharedBrain. It provides

@@ -14,6 +14,8 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+
 from .role_memory_model import MemoryItem, MemoryType, RoleMemoryContext
 
 try:
@@ -76,16 +78,15 @@ class RoleMemoryManager(BaseMembrane):
     def validate_internal_state(self) -> bool:
         """BaseMembrane compliance: verify DB is accessible."""
         try:
-            import sqlite3
-            conn = sqlite3.connect(self.db_path)
-            conn.close()
+            with managed_connection(sqlite3.connect(self.db_path)) as conn:
+                conn.execute("SELECT 1")
             return True
         except Exception:  # noqa: BLE001
             return False
 
     def _init_db(self):
         """Ensure memory tables exist"""
-        with sqlite3.connect(self.db_path) as conn:
+        with managed_connection(sqlite3.connect(self.db_path)) as conn:
             try:
                 # Enable foreign keys and WAL mode
                 conn.execute("PRAGMA foreign_keys = ON;")
@@ -120,7 +121,7 @@ class RoleMemoryManager(BaseMembrane):
         """
         context = RoleMemoryContext(role_id=role_id)
 
-        with sqlite3.connect(self.db_path) as conn:
+        with managed_connection(sqlite3.connect(self.db_path)) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.cursor()
 
@@ -174,7 +175,7 @@ class RoleMemoryManager(BaseMembrane):
         """
         Save a single memory item.
         """
-        with sqlite3.connect(self.db_path) as conn:
+        with managed_connection(sqlite3.connect(self.db_path)) as conn:
             cursor = conn.cursor()
 
             # Upsert
@@ -230,7 +231,7 @@ class RoleMemoryManager(BaseMembrane):
         # Strategy: archive it to episodic or just delete?
         # For now, let's keep it but maybe mark as archived in metadata?
         # Or just delete if strictly transient. Let's delete for now as per "Transient" definition.
-        with sqlite3.connect(self.db_path) as conn:
+        with managed_connection(sqlite3.connect(self.db_path)) as conn:
             conn.execute(
                 "DELETE FROM role_memories WHERE role_id = ? AND type = ?",
                 (role_id, MemoryType.WORKING.value),

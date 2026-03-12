@@ -26,6 +26,7 @@ import uuid
 from unittest.mock import patch
 
 from nucleus.Z_Microkernel.mesh.protocols import bos_agent_router_bridge
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
 
 
@@ -55,7 +56,7 @@ class TestParallelOrchestration(unittest.TestCase):
         for i in range(5):
             tid = f"TASK-{i}"
             tasks.append(tid)
-            with sqlite3.connect(self.test_db) as conn:
+            with managed_connection(sqlite3.connect(self.test_db)) as conn:
                 conn.execute(
                     "INSERT INTO tasks (id, parent_id, summary, capability_req, status) VALUES (?,?,?,?,?)",
                     (tid, vision_id, f"Summary {i}", "test.cap", "PENDING"),

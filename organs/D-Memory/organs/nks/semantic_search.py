@@ -26,6 +26,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+
 from .graph_store import Entity, GraphStore
 
 try:
@@ -77,7 +79,7 @@ class EmbeddingCache:
     def _get_connection(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.cache_path, timeout=5)
         conn.row_factory = sqlite3.Row
-        return conn
+        return managed_connection(conn)
 
     def _init_db(self):
         with self._get_connection() as conn:

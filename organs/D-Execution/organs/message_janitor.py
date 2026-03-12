@@ -7,6 +7,7 @@ import threading
 import time
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 """
 ---
@@ -71,38 +72,35 @@ class MessageJanitor(BaseMembrane):
         """Perform TTL enforcement and dead letter cleanup."""
         now = time.time()
         try:
-            conn = sqlite3.connect(DB_PATH)
-            # Enable WAL mode for concurrency
-            conn.execute("PRAGMA journal_mode=WAL")
-            conn.execute("PRAGMA synchronous=NORMAL")
-            cursor = conn.cursor()
+            with managed_connection(sqlite3.connect(DB_PATH)) as conn:
+                # Enable WAL mode for concurrency
+                conn.execute("PRAGMA journal_mode=WAL")
+                conn.execute("PRAGMA synchronous=NORMAL")
+                cursor = conn.cursor()
 
-            # 1. TTL Enforcement (delete messages where created_at + ttl < now AND ttl > 0 AND status != 'processed')
-            # For safety, we only delete pending or read messages that have expired.
-            cursor.execute(
-                """
-                DELETE FROM messages
-                WHERE ttl > 0
-                AND (created_at + ttl) < ?
-                AND status IN ('pending', 'read')
-                """,
-                (now,),
-            )
-            ttl_deleted = cursor.rowcount
+                # 1. TTL Enforcement (delete messages where created_at + ttl < now AND ttl > 0 AND status != 'processed')
+                # For safety, we only delete pending or read messages that have expired.
+                cursor.execute(
+                    """
+                    DELETE FROM messages
+                    WHERE ttl > 0
+                    AND (created_at + ttl) < ?
+                    AND status IN ('pending', 'read')
+                    """,
+                    (now,),
+                )
+                ttl_deleted = cursor.rowcount
 
-            # 2. Dead Letter Cleanup (delete any message older than 24 hours, regardless of status)
-            twenty_four_hours_ago = now - (24 * 3600)
-            cursor.execute(
-                """
-                DELETE FROM messages
-                WHERE created_at < ?
-                """,
-                (twenty_four_hours_ago,),
-            )
-            dead_deleted = cursor.rowcount
-
-            conn.commit()
-            conn.close()
+                # 2. Dead Letter Cleanup (delete any message older than 24 hours, regardless of status)
+                twenty_four_hours_ago = now - (24 * 3600)
+                cursor.execute(
+                    """
+                    DELETE FROM messages
+                    WHERE created_at < ?
+                    """,
+                    (twenty_four_hours_ago,),
+                )
+                dead_deleted = cursor.rowcount
 
             total_deleted = ttl_deleted + dead_deleted
             if total_deleted > 0:

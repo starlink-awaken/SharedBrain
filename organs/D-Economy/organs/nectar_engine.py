@@ -68,34 +68,89 @@ try:
 except ImportError:
     BaseMembrane = object  # type: ignore[misc,assignment]
 
+_UNSET = object()
+
 # ── EnergyLedger (optional — graceful degradation) ────────────────────────────
 try:
     from organs.D_Economy.organs.energy_ledger import EnergyLedger as _EnergyLedger
-
-    _ledger: _EnergyLedger | None = _EnergyLedger()
 except (ImportError, OSError, RuntimeError, AttributeError) as e:
     _log.debug("EnergyLedger unavailable: %s", e)
-    _ledger = None
+    _EnergyLedger = None  # type: ignore[assignment,misc]
+_ledger: _EnergyLedger | None | object = _UNSET
 
 # ── QualityJudge (optional) ───────────────────────────────────────────────────
 try:
     from organs.D_Economy.organs.quality_judge import QualityJudge as _QualityJudge
-
-    _judge: _QualityJudge | None = _QualityJudge()
 except (ImportError, OSError, RuntimeError, AttributeError) as e:
     _log.debug("QualityJudge unavailable: %s", e)
-    _judge = None
+    _QualityJudge = None  # type: ignore[assignment,misc]
+_judge: _QualityJudge | None | object = _UNSET
 
 # ── NectarMarket + UtilityScorer (optional — graceful degradation) ────────────
 try:
     from .nectar_market import NectarMarket as _NectarMarket
     from .utility_scorer import UtilityScorer as _UtilityScorer
-
-    _market: _NectarMarket | None = _NectarMarket()
-    _scorer: _UtilityScorer | None = _UtilityScorer()
 except ImportError:
-    _market = None  # type: ignore[assignment]
-    _scorer = None  # type: ignore[assignment]
+    _NectarMarket = None  # type: ignore[assignment,misc]
+    _UtilityScorer = None  # type: ignore[assignment,misc]
+_market: _NectarMarket | None | object = _UNSET
+_scorer: _UtilityScorer | None | object = _UNSET
+
+
+def _get_ledger() -> _EnergyLedger | None:
+    global _ledger
+    if _ledger is _UNSET:
+        if _EnergyLedger is None:
+            _ledger = None
+        else:
+            try:
+                _ledger = _EnergyLedger()
+            except (OSError, RuntimeError, AttributeError) as e:
+                _log.debug("EnergyLedger unavailable: %s", e)
+                _ledger = None
+    return None if _ledger is _UNSET else _ledger
+
+
+def _get_judge() -> _QualityJudge | None:
+    global _judge
+    if _judge is _UNSET:
+        if _QualityJudge is None:
+            _judge = None
+        else:
+            try:
+                _judge = _QualityJudge()
+            except (OSError, RuntimeError, AttributeError) as e:
+                _log.debug("QualityJudge unavailable: %s", e)
+                _judge = None
+    return None if _judge is _UNSET else _judge
+
+
+def _get_market() -> _NectarMarket | None:
+    global _market
+    if _market is _UNSET:
+        if _NectarMarket is None:
+            _market = None
+        else:
+            try:
+                _market = _NectarMarket()
+            except (OSError, RuntimeError, AttributeError) as e:
+                _log.debug("NectarMarket unavailable: %s", e)
+                _market = None
+    return None if _market is _UNSET else _market
+
+
+def _get_scorer() -> _UtilityScorer | None:
+    global _scorer
+    if _scorer is _UNSET:
+        if _UtilityScorer is None:
+            _scorer = None
+        else:
+            try:
+                _scorer = _UtilityScorer()
+            except (OSError, RuntimeError, AttributeError) as e:
+                _log.debug("UtilityScorer unavailable: %s", e)
+                _scorer = None
+    return None if _scorer is _UNSET else _scorer
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -175,9 +230,10 @@ class NectarEngine(
                 raise ValueError(f"{name} must be in [0.0, 1.0], got {val}")
 
         # Use dynamic weights from NectarMarket if available; fall back to hardcoded spec
-        if _market is not None:
-            W1, W2, W3, W4 = _market.adjust_weights(domain="", utilization=0.5)
-            SCALE = _market.scale
+        market = _get_market()
+        if market is not None:
+            W1, W2, W3, W4 = market.adjust_weights(domain="", utilization=0.5)
+            SCALE = market.scale
         else:
             W1, W2, W3, W4 = 0.30, 0.25, 0.30, 0.15  # weights from SOUL spec
             SCALE = 100.0  # max Nectar per transaction
@@ -213,10 +269,11 @@ class NectarEngine(
         """
         # ── Quality gate ─────────────────────────────────────────────────────
         q_raw = result.quality_score
-        if q_raw <= 0.0 and _judge is not None:
+        judge = _get_judge()
+        if q_raw <= 0.0 and judge is not None:
             # Re-score if quality wasn't set
             try:
-                q_raw = _judge.judge(result, eu_budget=12.0)
+                q_raw = judge.judge(result, eu_budget=12.0)
             except (AttributeError, RuntimeError, ValueError) as e:
                 _log.debug("QualityJudge.judge failed: %s", e)
                 q_raw = 0.0
@@ -292,7 +349,7 @@ class NectarEngine(
             self._session_nectar += nectar
 
         # ── Deposit into EnergyLedger ─────────────────────────────────────────
-        if _ledger is not None:
+        if _get_ledger() is not None:
             try:
                 self._ledger_deposit(worker_id, nectar)
             except (OSError, RuntimeError, AttributeError) as exc:
@@ -339,14 +396,15 @@ class NectarEngine(
         Uses the same DB connection pattern as EnergyLedger._handle_consume
         but inserts a positive amount (reward / income transaction).
         """
-        if _ledger is None:
+        ledger = _get_ledger()
+        if ledger is None:
             return
         try:
             from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import (
                 PersistenceProvider,
             )
 
-            conn = PersistenceProvider.get_connection(_ledger.db_path)
+            conn = PersistenceProvider.get_connection(ledger.db_path)
             try:
                 with conn:
                     row = conn.execute(
@@ -375,5 +433,20 @@ class NectarEngine(
         return self._session_nectar >= 0.0 and self._session_eu >= 0.0
 
 
-# Global singleton
-Nectar = NectarEngine()
+_NECTAR_SINGLETON: NectarEngine | None = None
+
+
+def get_nectar_engine() -> NectarEngine:
+    global _NECTAR_SINGLETON
+    if _NECTAR_SINGLETON is None:
+        _NECTAR_SINGLETON = NectarEngine()
+    return _NECTAR_SINGLETON
+
+
+class _NectarProxy:
+    def __getattr__(self, name: str) -> object:
+        return getattr(get_nectar_engine(), name)
+
+
+# Backward-compatible lazy singleton proxy.
+Nectar = _NectarProxy()

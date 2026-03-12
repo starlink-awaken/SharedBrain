@@ -34,6 +34,8 @@ import sqlite3
 import time
 import uuid
 
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+
 _log = logging.getLogger(__name__)
 
 
@@ -73,7 +75,7 @@ class MetabolicWatchdog:
         timestamp = time.time()
         details_json = json.dumps(details or {})
 
-        with sqlite3.connect(self._postmortem_db) as conn:
+        with managed_connection(sqlite3.connect(self._postmortem_db)) as conn:
             conn.execute(
                 """CREATE TABLE IF NOT EXISTS postmortem_log (
                     id TEXT PRIMARY KEY,

@@ -32,6 +32,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
@@ -78,7 +80,7 @@ class KnowledgeDistiller(BaseMembrane):
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(str(self.db_path))
         conn.row_factory = sqlite3.Row
-        return conn
+        return managed_connection(conn)
 
     def _init_db(self) -> None:
         with self._connect() as conn:
