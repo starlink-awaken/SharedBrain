@@ -211,6 +211,6 @@ class LLMProviderFactory(BaseMembrane):
         provider_class = self._providers.get(provider_name, _StubProvider)
         try:
             return provider_class(config=config, **kwargs)
-        except Exception:  # noqa: BLE001
+        except (ImportError, OSError, ValueError):
             _log.debug("Provider %r init failed; falling back to stub", provider_name)
             return _StubProvider(config)

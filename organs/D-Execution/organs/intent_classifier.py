@@ -419,6 +419,6 @@ class IntentClassifier(BaseMembrane):
                 suggested_swarm_size=result.suggested_swarm_size,
                 suggested_roles=result.suggested_roles,
             )
-        except Exception as exc:  # noqa: BLE001
+        except (OSError, ValueError, RuntimeError) as exc:
             _log.debug("LLM enhance failed (harmless): %s", exc)
             return result

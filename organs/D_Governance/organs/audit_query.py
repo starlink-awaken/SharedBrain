@@ -97,7 +97,6 @@ class AuditQueryEngine(BaseMembrane):
 
     def __init__(self, db_path: str | None = None) -> None:
         super().__init__()
-        import os
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane

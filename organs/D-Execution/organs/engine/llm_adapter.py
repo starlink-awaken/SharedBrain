@@ -140,7 +140,7 @@ class StandardAdapter(BaseMembrane):
                             "total_tokens": resp.total_tokens,
                         },
                     }
-                except Exception as exc:  # noqa: BLE001
+                except (OSError, ValueError, AttributeError) as exc:
                     _log.debug("[LA-01] LLMProvider mock delegation failed: %s — using built-in mock", exc)
             return self._mock_response(prompt)
 

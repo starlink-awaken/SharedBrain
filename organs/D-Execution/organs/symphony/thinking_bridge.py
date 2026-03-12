@@ -84,7 +84,7 @@ class SymphonyThinkingBridge(BaseMembrane):
         except ImportError:
             _log.debug("[SymphonyThinkingBridge] D-Governance unavailable — no ThinkingPath")
             return None
-        except (ImportError, KeyError, AttributeError) as exc:
+        except (KeyError, AttributeError) as exc:
             _log.warning("[SymphonyThinkingBridge] unexpected import error: %s", exc)
             return None
 
@@ -95,7 +95,7 @@ class SymphonyThinkingBridge(BaseMembrane):
 
         try:
             return ThinkingPathLibrary.recommend(library_key)
-        except Exception as exc:  # noqa: BLE001
+        except (OSError, ValueError, AttributeError) as exc:
             _log.warning("[SymphonyThinkingBridge] recommend failed: %s", exc)
             return None
 

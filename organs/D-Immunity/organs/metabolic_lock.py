@@ -192,7 +192,7 @@ class MetabolicLock(_BaseMembrane):
                 "exceeded_mem": exceeded_mem,
                 "status": status,
             }
-        except (ImportError, Exception):  # noqa: BLE001
+        except (ImportError, OSError, ValueError):
             return {
                 "agent_id": agent_id,
                 "pid": pid,

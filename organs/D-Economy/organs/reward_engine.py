@@ -84,7 +84,7 @@ class RewardEngine(BaseMembrane):
 
 try:
     Reward = RewardEngine()
-except Exception:  # noqa: BLE001
+except (sqlite3.Error, OSError, ValueError):
     Reward = None  # type: ignore[assignment]
 
 if __name__ == "__main__":

@@ -126,7 +126,7 @@ class RetrospectiveEngine(BaseMembrane):
         )
 
     def _persist(self, entry: RetrospectiveEntry) -> None:
-        import json
+        pass
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane

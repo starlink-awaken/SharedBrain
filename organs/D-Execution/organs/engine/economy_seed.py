@@ -88,5 +88,5 @@ class EnergyLedger(BaseMembrane):
 
 try:
     Ledger = EnergyLedger()
-except Exception:  # noqa: BLE001
+except (sqlite3.Error, OSError, ValueError):
     Ledger = None

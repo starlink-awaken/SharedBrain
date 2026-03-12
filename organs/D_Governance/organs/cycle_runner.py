@@ -239,7 +239,7 @@ class CycleRunner(BaseMembrane):
                     "tests_passed": tests_passed,
                     "tests_failed": tests_failed,
                 })
-        except Exception as e:  # noqa: BLE001
+        except (OSError, ValueError, AttributeError) as e:
             _log.warning("gate review cognitive loop failed: %s", e)  # Never break gate review due to cognitive loop errors
 
         return result

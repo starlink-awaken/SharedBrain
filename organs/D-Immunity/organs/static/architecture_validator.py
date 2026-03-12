@@ -600,7 +600,7 @@ class ArchitectureValidator(BaseMembrane):
             _log.debug(
                 f"Processed violation {violation.violation_id} through ImmunityGuard: {action}"
             )
-        except Exception as e:  # noqa: BLE001
+        except (OSError, ValueError, RuntimeError) as e:
             _log.error(f"Failed to process violation through ImmunityGuard: {e}")
 
     def _count_python_files(self) -> int:

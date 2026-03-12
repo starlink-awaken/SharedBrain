@@ -121,7 +121,7 @@ class WorkerNode(BaseMembrane):
         if _HAS_SLM and SwarmLifecycleManager is not None:
             try:
                 SwarmLifecycleManager.register(self)  # type: ignore[attr-defined]
-            except Exception as exc:  # noqa: BLE001
+            except (OSError, ValueError, RuntimeError) as exc:
                 _log.debug("[WorkerNode:%s] SLM registration skipped: %s", node_id, exc)
 
     # ------------------------------------------------------------------

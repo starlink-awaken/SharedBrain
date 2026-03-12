@@ -383,7 +383,7 @@ class EconomicGovernor(BaseMembrane if BaseMembrane is not object else object):
             with self._lock:
                 self._metrics["errors"] += 1
             raise
-        except Exception as exc:  # noqa: BLE001
+        except (sqlite3.Error, OSError, AttributeError) as exc:
             with self._lock:
                 self._metrics["errors"] += 1
             _log.error("[EconomicGovernor.accept] %s failed: %s", action, exc, exc_info=True)

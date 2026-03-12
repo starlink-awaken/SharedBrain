@@ -778,7 +778,7 @@ class ExecutionScheduler(BaseMembrane):
                     self._metrics["avg_latency_ms"] = (
                         self._total_latency_ms / n if n > 0 else 0.0
                     )
-        except Exception as e:  # noqa: BLE001
+        except (ValueError, TypeError) as e:
             _log.warning("metrics update failed: %s", e)
 
     def get_metrics(self) -> dict[str, float]:

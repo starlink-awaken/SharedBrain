@@ -302,7 +302,7 @@ class ExecutionCoordinator(BaseMembrane):
 
         try:
             task_id = self.agent_orchestrator.receive_vision(goal)
-        except Exception:  # noqa: BLE001
+        except (OSError, ValueError, RuntimeError):
             task_id = f"VIS-{int(time.time())}"
 
         return {

@@ -52,14 +52,11 @@ async def main(plugin_name: str, task_file: str) -> None:
     except FileNotFoundError as exc:
         _print_error(f"plugin not found: {exc}")
         return
-    except ImportError as exc:
-        _print_error(f"loader error: {exc}")
-        return
 
     # --- Init plugin ---
     try:
         await plugin.init({})
-    except Exception as exc:  # noqa: BLE001 — plugin sandbox: init() is user-defined; cannot predict exception types
+    except Exception:  # noqa: BLE001 — plugin sandbox: init() is user-defined; cannot predict exception types
         return
 
     # --- Execute task ---

@@ -734,7 +734,7 @@ def handle_possess(args):
         print_error(f"Invalid YAML in soul file: {e}")
         print_info("Hint: validate YAML syntax — check indentation, colons, and quoting")
         sys.exit(EXIT_ERROR)
-    except (yaml.YAMLError, ValueError, OSError) as e:
+    except (ValueError, OSError) as e:
         print_error(f"Cannot read soul file: {e}")
         print_info("Try: check file permissions — or use bos possess --list to browse roles")
         sys.exit(EXIT_ERROR)

@@ -140,5 +140,5 @@ class TaskManager(BaseMembrane):
 
 try:
     TM = TaskManager()
-except Exception:  # noqa: BLE001
+except (sqlite3.Error, OSError, ValueError):
     TM = None

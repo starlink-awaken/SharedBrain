@@ -217,7 +217,7 @@ class SwarmResultCollector(BaseMembrane):
             except ImportError:
                 from engine.result_bus import ResultBus  # type: ignore[no-redef]
             ResultBus.get_instance().post_result(result)
-        except Exception as _rb_exc:  # noqa: BLE001
+        except (sqlite3.Error, OSError, ValueError) as _rb_exc:
             logger.debug(
                 "[SwarmResultCollector] ResultBus post skipped for '%s': %s",
                 result.worker_id,
