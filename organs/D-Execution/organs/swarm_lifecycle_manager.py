@@ -106,6 +106,18 @@ except ImportError:
 
 logger = logging.getLogger(__name__)
 
+try:
+    from organs.D_Execution.organs.engine.consensus_monitor import ConsensusMonitor
+
+    _HAS_CONSENSUS_MONITOR = True
+except ImportError:
+    try:
+        from engine.consensus_monitor import ConsensusMonitor  # type: ignore[no-redef]
+
+        _HAS_CONSENSUS_MONITOR = True
+    except ImportError:
+        _HAS_CONSENSUS_MONITOR = False
+
 # ─── Valid state transitions ───────────────────────────────────────────────────
 _VALID_TRANSITIONS: dict[WorkerState, set[WorkerState]] = {
     WorkerState.SPORE: {WorkerState.HATCHING},
@@ -203,6 +215,16 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
 
         # Result collector — started in initialize()
         self._result_collector: SwarmResultCollector | None = None
+
+        # ConsensusMonitor — lazy-initialised for parallel dispatch batches
+        self._consensus_monitor: Any | None = None
+        if _HAS_CONSENSUS_MONITOR:
+            try:
+                self._consensus_monitor = ConsensusMonitor(hatcher=self._hatcher)
+                logger.info("[SwarmLifecycleManager] ConsensusMonitor ready.")
+            except (TypeError, ValueError, AttributeError) as exc:
+                logger.warning("[SwarmLifecycleManager] ConsensusMonitor unavailable: %s", exc)
+                self._consensus_monitor = None
 
         self.initialize()
 
@@ -353,6 +375,93 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             eu_budget = float(spore_config.get("default_eu_budget", 1000.0))
         effective_soul = soul_context if soul_context is not None else self._soul_context
         return self._do_hatch(spore_config, task_prompt, eu_budget, soul_context=effective_soul)
+
+    def dispatch_parallel(
+        self,
+        capabilities: list[str],
+        task_prompt: str,
+        eu_budget: float = 0.0,
+        consensus_threshold: float = 0.5,
+        soul_context: dict | None = None,
+    ) -> list[WorkerHandle]:
+        """Spawn a parallel batch of workers and wire ConsensusMonitor for early stopping.
+
+        Implements the Parallel-Probe pattern (arXiv:2602.03845): multiple
+        workers receive the same task; as soon as a strict majority agree on
+        success/failure the ConsensusMonitor cancels remaining workers, saving
+        on average ~69% of compute.
+
+        When ``ConsensusMonitor`` is unavailable the method degrades gracefully
+        and simply spawns all workers without early-stopping logic.
+
+        Args:
+            capabilities:        List of capability strings — one worker is
+                                 spawned per entry (duplicates allowed).
+            task_prompt:         Shared task description for all workers.
+            eu_budget:           Per-worker EU ceiling (<=0 uses spore default).
+            consensus_threshold: Fraction of workers required for consensus
+                                 (default 0.5 -> strict majority).
+            soul_context:        Optional soul context forwarded to each worker.
+
+        Returns:
+            List of WorkerHandle objects for all spawned workers.
+        """
+        if not capabilities:
+            return []
+
+        batch_id = f"batch-{uuid.uuid4().hex[:8]}"
+        handles: list[WorkerHandle] = []
+
+        # Spawn all workers
+        for cap in capabilities:
+            try:
+                handle = self.spawn(
+                    capability=cap,
+                    eu_budget=eu_budget,
+                    task_prompt=task_prompt,
+                    soul_context=soul_context,
+                )
+                handles.append(handle)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning(
+                    "[SwarmLifecycleManager] dispatch_parallel: spawn '%s' failed — %s",
+                    cap,
+                    exc,
+                )
+
+        if not handles:
+            logger.warning("[SwarmLifecycleManager] dispatch_parallel: no workers spawned.")
+            return handles
+
+        # Wire ConsensusMonitor for early-stopping if available
+        if self._consensus_monitor is not None:
+            worker_ids = [h.worker_id for h in handles]
+            try:
+                self._consensus_monitor.create_group(
+                    group_id=batch_id,
+                    worker_ids=worker_ids,
+                    threshold=consensus_threshold,
+                )
+                logger.info(
+                    "[SwarmLifecycleManager] dispatch_parallel: batch '%s' monitoring %d workers "
+                    "(threshold=%.2f).",
+                    batch_id,
+                    len(worker_ids),
+                    consensus_threshold,
+                )
+            except Exception as exc:  # noqa: BLE001
+                logger.warning(
+                    "[SwarmLifecycleManager] dispatch_parallel: ConsensusMonitor.create_group "
+                    "failed — %s",
+                    exc,
+                )
+        else:
+            logger.debug(
+                "[SwarmLifecycleManager] dispatch_parallel: ConsensusMonitor unavailable, "
+                "running without early stopping."
+            )
+
+        return handles
 
     def set_soul_context(self, soul_context: dict | None) -> None:
         """Set the soul context for all subsequent worker spawns.

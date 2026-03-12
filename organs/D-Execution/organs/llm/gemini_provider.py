@@ -92,3 +92,31 @@ class GeminiProvider(LLMProvider):
         except Exception as exc:
             _log.error("GeminiProvider.generate failed: %s", exc)
             raise
+
+    async def stream_generate(self, request):  # type: ignore[override]
+        """Stream tokens from Gemini using generate_content(stream=True).
+
+        Yields string chunks as they arrive.  Falls back to the base-class
+        default (single-shot split) when the SDK is unavailable or an error
+        occurs so callers are never left hanging.
+        """
+        if not self.is_available():
+            async for chunk in super().stream_generate(request):
+                yield chunk
+            return
+        try:
+            import google.generativeai as genai  # type: ignore[import]  # noqa: PLC0415
+            genai.configure(api_key=self._api_key)
+            model_name = request.model or self.available_models[0]
+            model = genai.GenerativeModel(model_name)
+            # google-generativeai stream is synchronous; we iterate it here
+            # and yield chunks to the async caller.
+            response = model.generate_content(request.prompt, stream=True)
+            for chunk in response:
+                text = getattr(chunk, "text", None)
+                if text:
+                    yield text
+        except Exception as exc:  # noqa: BLE001
+            _log.warning("GeminiProvider.stream_generate fell back to base: %s", exc)
+            async for chunk in super().stream_generate(request):
+                yield chunk

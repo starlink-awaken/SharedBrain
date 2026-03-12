@@ -224,6 +224,9 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
             "resources/read": self._handle_resources_read,
             "prompts/list": self._handle_prompts_list,
             "prompts/get": self._handle_prompts_get,
+            # MCP-02: Tool discovery and invocation endpoints
+            "tools/list": self._handle_tools_list,
+            "tools/call": self._handle_tools_call,
         }
 
         handler = dispatcher.get(method)
@@ -726,6 +729,68 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
             "description": f"Prompt: {name}",
             "messages": [{"role": "user", "content": {"type": "text", "text": filled}}],
         }
+
+    # ------------------------------------------------------------------ Tools (MCP-02)
+
+    def _handle_tools_list(self, params: dict) -> dict:  # noqa: ARG002
+        """MCP tools/list — enumerate all tools registered in the ToolRegistry."""
+        try:
+            from organs.D_Execution.organs.tool_registry import (  # noqa: PLC0415
+                get_default_registry,
+            )
+            registry = get_default_registry()
+            tools = registry.to_anthropic_tools()
+        except Exception as exc:  # noqa: BLE001
+            _log.warning("[MCPServer] tools/list: registry unavailable — %s", exc)
+            tools = []
+        return {"tools": tools}
+
+    def _handle_tools_call(self, params: dict) -> dict:
+        """MCP tools/call — invoke a registered tool by name with given arguments."""
+        import asyncio  # noqa: PLC0415
+
+        tool_name = params.get("name")
+        arguments = params.get("arguments") or {}
+        if not tool_name:
+            raise _ParamError("Missing required param: 'name'")
+
+        try:
+            from organs.D_Execution.organs.tool_registry import (  # noqa: PLC0415
+                get_default_registry,
+            )
+            registry = get_default_registry()
+
+            # Run async invoke in a dedicated event loop (HTTP handler thread is sync)
+            loop = asyncio.new_event_loop()
+            try:
+                tool_result = loop.run_until_complete(
+                    registry.invoke_async(tool_name, arguments)
+                )
+            finally:
+                loop.close()
+
+            if tool_result.is_error:
+                error_msg = getattr(tool_result, "error_message", str(tool_result.content))
+                return {
+                    "content": [{"type": "text", "text": f"[tool error] {error_msg}"}],
+                    "isError": True,
+                }
+            return {
+                "content": [
+                    {
+                        "type": "text",
+                        "text": str(tool_result.content) if tool_result.content is not None else "",
+                    }
+                ]
+            }
+        except _ParamError:
+            raise
+        except Exception as exc:  # noqa: BLE001
+            _log.error("[MCPServer] tools/call '%s' failed: %s", tool_name, exc)
+            return {
+                "content": [{"type": "text", "text": f"[internal error] {exc}"}],
+                "isError": True,
+            }
 
     # ------------------------------------------------------------------ Helpers
 

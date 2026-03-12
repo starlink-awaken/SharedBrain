@@ -340,15 +340,15 @@ class Hatcher(BaseMembrane):
             payload = task.get("payload", task)
             await asyncio.sleep(0)  # yield
             return f"local:{payload!r}"
-        # For other task types fall back to MockProvider when available
+        # For other task types fall back to best-available provider (avoids MockProvider)
         try:
-            from organs.D_Execution.organs.llm.provider import (  # noqa: PLC0415
-                LLMRequest,
-                MockLLMProvider,
+            from organs.D_Execution.organs.llm.provider import LLMRequest  # noqa: PLC0415
+            from organs.D_Execution.organs.llm.provider_factory import (  # noqa: PLC0415
+                get_default_factory,
             )
 
             if task_type in ("llm_generate", "async_llm_generate"):
-                provider = MockLLMProvider()
+                provider = get_default_factory().get_best_available()
                 req_data = task.get("request", {})
                 request = LLMRequest(prompt=req_data.get("prompt", "local-fallback"))
                 response = await provider.async_generate(request)
