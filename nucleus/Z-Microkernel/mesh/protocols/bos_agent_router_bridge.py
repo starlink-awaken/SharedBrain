@@ -39,6 +39,8 @@ import time
 import uuid
 from pathlib import Path
 
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+
 _log = logging.getLogger(__name__)
 # Use BOS_ROOT environment variable if available, otherwise assume we are in nucleus/Z-Microkernel/organs
 BOS_ROOT = os.environ.get("BOS_ROOT")
@@ -59,58 +61,60 @@ BRIDGE_DATA_DIR = os.path.join(DATA_DIR, "bos_mcp")
 DB_PATH = os.environ.get("BOS_ROUTER_DB", os.path.join(BRIDGE_DATA_DIR, "messages.db"))
 
 
+def _connect() -> sqlite3.Connection:
+    """Return a managed SQLite connection for the bridge database."""
+    return managed_connection(sqlite3.connect(DB_PATH))
+
+
 def _ensure_db():
     """Ensure the DB and required tables exist"""
     try:
         os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
-        conn = sqlite3.connect(DB_PATH)
-        conn.execute("PRAGMA journal_mode=WAL")
-        conn.execute("PRAGMA synchronous=NORMAL")
-        cursor = conn.cursor()
-        cursor.execute(
+        with _connect() as conn:
+            conn.execute("PRAGMA journal_mode=WAL")
+            conn.execute("PRAGMA synchronous=NORMAL")
+            cursor = conn.cursor()
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS messages (
+                    id TEXT PRIMARY KEY,
+                    source TEXT,
+                    target TEXT,
+                    phase INTEGER,
+                    summary TEXT,
+                    content TEXT,
+                    constraints TEXT,
+                    status TEXT,
+                    created_at REAL,
+                    type TEXT DEFAULT 'COMMAND',
+                    payload TEXT,
+                    context_hash TEXT,
+                    eu_budget REAL DEFAULT 0.0,
+                    ttl INTEGER DEFAULT 0
+                )
             """
-            CREATE TABLE IF NOT EXISTS messages (
-                id TEXT PRIMARY KEY,
-                source TEXT,
-                target TEXT,
-                phase INTEGER,
-                summary TEXT,
-                content TEXT,
-                constraints TEXT,
-                status TEXT,
-                created_at REAL,
-                type TEXT DEFAULT 'COMMAND',
-                payload TEXT,
-                context_hash TEXT,
-                eu_budget REAL DEFAULT 0.0,
-                ttl INTEGER DEFAULT 0
             )
-        """
-        )
-        # Try to add new columns if they don't exist (for backward compatibility)
-        try:
-            cursor.execute("ALTER TABLE messages ADD COLUMN type TEXT DEFAULT 'COMMAND'")
-            cursor.execute("ALTER TABLE messages ADD COLUMN payload TEXT")
-            cursor.execute("ALTER TABLE messages ADD COLUMN context_hash TEXT")
-            cursor.execute("ALTER TABLE messages ADD COLUMN eu_budget REAL DEFAULT 0.0")
-            cursor.execute("ALTER TABLE messages ADD COLUMN ttl INTEGER DEFAULT 0")
-        except sqlite3.OperationalError:
-            pass  # Columns already exist
-        cursor.execute(
+            try:
+                cursor.execute("ALTER TABLE messages ADD COLUMN type TEXT DEFAULT 'COMMAND'")
+                cursor.execute("ALTER TABLE messages ADD COLUMN payload TEXT")
+                cursor.execute("ALTER TABLE messages ADD COLUMN context_hash TEXT")
+                cursor.execute("ALTER TABLE messages ADD COLUMN eu_budget REAL DEFAULT 0.0")
+                cursor.execute("ALTER TABLE messages ADD COLUMN ttl INTEGER DEFAULT 0")
+            except sqlite3.OperationalError:
+                pass
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS nodes (
+                    id TEXT PRIMARY KEY,
+                    role TEXT,
+                    node_type TEXT,
+                    status TEXT,
+                    last_heartbeat REAL
+                )
             """
-            CREATE TABLE IF NOT EXISTS nodes (
-                id TEXT PRIMARY KEY,
-                role TEXT,
-                node_type TEXT,
-                status TEXT,
-                last_heartbeat REAL
             )
-        """
-        )
-        conn.commit()
-        conn.close()
-    except Exception:
-        _log.info("⚠️ [Bridge] Failed to initialize MCP DB at {DB_PATH}: {e}")
+    except Exception as exc:
+        _log.info("⚠️ [Bridge] Failed to initialize MCP DB at %s: %s", DB_PATH, exc)
 
 
 # Initialize DB on load
@@ -121,26 +125,23 @@ def agent_receive(target):
     """从 SQLite 读取发给 target 的 pending 消息"""
     messages = []
     try:
-        conn = sqlite3.connect(DB_PATH)
-        cursor = conn.cursor()
-        cursor.execute(
-            "SELECT id, source, content, phase, summary FROM messages WHERE target=? AND status IN ('pending', 'read')",
-            (target,),
-        )
-        rows = cursor.fetchall()
-        for r in rows:
-            msg = {"id": r[0], "source": r[1], "content": r[2], "phase": r[3], "summary": r[4]}
-            try:
-                msg["content"] = json.loads(r[2])
-            except Exception as e:
-                _log.warning("message content JSON decode failed: %s", e)
-            messages.append(msg)
-            cursor.execute("UPDATE messages SET status='read' WHERE id=?", (r[0],))
-
-        conn.commit()
-        conn.close()
-    except Exception:
-        _log.info("[Bridge Error] {e}")
+        with _connect() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT id, source, content, phase, summary FROM messages WHERE target=? AND status IN ('pending', 'read')",
+                (target,),
+            )
+            rows = cursor.fetchall()
+            for r in rows:
+                msg = {"id": r[0], "source": r[1], "content": r[2], "phase": r[3], "summary": r[4]}
+                try:
+                    msg["content"] = json.loads(r[2])
+                except Exception as exc:
+                    _log.warning("message content JSON decode failed: %s", exc)
+                messages.append(msg)
+                cursor.execute("UPDATE messages SET status='read' WHERE id=?", (r[0],))
+    except Exception as exc:
+        _log.info("[Bridge Error] %s", exc)
 
     return messages
 
@@ -148,14 +149,12 @@ def agent_receive(target):
 def agent_ack(msg_id):
     """将消息标记为 processed"""
     try:
-        conn = sqlite3.connect(DB_PATH)
-        cursor = conn.cursor()
-        cursor.execute("UPDATE messages SET status='processed' WHERE id=?", (msg_id,))
-        conn.commit()
-        conn.close()
+        with _connect() as conn:
+            cursor = conn.cursor()
+            cursor.execute("UPDATE messages SET status='processed' WHERE id=?", (msg_id,))
         return True
-    except Exception:
-        _log.info("[Bridge Error] {e}")
+    except Exception as exc:
+        _log.info("[Bridge Error] %s", exc)
         return False
 
 
@@ -163,28 +162,26 @@ def agent_send(source, target, phase, summary, content, constraints=""):
     """发送消息"""
     msg_id = str(uuid.uuid4())
     try:
-        conn = sqlite3.connect(DB_PATH)
-        cursor = conn.cursor()
-        content_str = json.dumps(content) if isinstance(content, dict) else str(content)
-        cursor.execute(
-            "INSERT INTO messages (id, source, target, phase, summary, content, constraints, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (
-                msg_id,
-                source,
-                target,
-                phase,
-                summary,
-                content_str,
-                constraints,
-                "pending",
-                time.time(),
-            ),
-        )
-        conn.commit()
-        conn.close()
+        with _connect() as conn:
+            cursor = conn.cursor()
+            content_str = json.dumps(content) if isinstance(content, dict) else str(content)
+            cursor.execute(
+                "INSERT INTO messages (id, source, target, phase, summary, content, constraints, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    msg_id,
+                    source,
+                    target,
+                    phase,
+                    summary,
+                    content_str,
+                    constraints,
+                    "pending",
+                    time.time(),
+                ),
+            )
         return msg_id
-    except Exception:
-        _log.info("[Bridge Error] {e}")
+    except Exception as exc:
+        _log.info("[Bridge Error] %s", exc)
         return None
 
 
@@ -221,42 +218,40 @@ def agent_send_envelope(envelope) -> str:
         _log.info("⚠️ [Rate Limiter] Error: {e}. Allowing message.")
 
     try:
-        conn = sqlite3.connect(DB_PATH)
-        conn.execute("PRAGMA journal_mode=WAL")
-        conn.execute("PRAGMA synchronous=NORMAL")
-        cursor = conn.cursor()
-        payload_str = (
-            json.dumps(envelope.payload)
-            if isinstance(envelope.payload, dict)
-            else str(envelope.payload)
-        )
-        cursor.execute(
-            """
-            INSERT INTO messages
-            (id, source, target, type, payload, context_hash, eu_budget, ttl, status, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                envelope.id,
-                envelope.source,
-                envelope.target,
-                envelope.type,
-                payload_str,
-                envelope.context_hash,
-                envelope.eu_budget,
-                envelope.ttl,
-                "pending",
-                time.time(),
-            ),
-        )
-        conn.commit()
-        conn.close()
+        with _connect() as conn:
+            conn.execute("PRAGMA journal_mode=WAL")
+            conn.execute("PRAGMA synchronous=NORMAL")
+            cursor = conn.cursor()
+            payload_str = (
+                json.dumps(envelope.payload)
+                if isinstance(envelope.payload, dict)
+                else str(envelope.payload)
+            )
+            cursor.execute(
+                """
+                INSERT INTO messages
+                (id, source, target, type, payload, context_hash, eu_budget, ttl, status, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    envelope.id,
+                    envelope.source,
+                    envelope.target,
+                    envelope.type,
+                    payload_str,
+                    envelope.context_hash,
+                    envelope.eu_budget,
+                    envelope.ttl,
+                    "pending",
+                    time.time(),
+                ),
+            )
         return envelope.id
-    except sqlite3.OperationalError:
-        _log.info("⚠️ [Bridge Error] Database locked or unavailable: {e}")
+    except sqlite3.OperationalError as exc:
+        _log.info("⚠️ [Bridge Error] Database locked or unavailable: %s", exc)
         return None
-    except Exception:
-        _log.info("[Bridge Error] {e}")
+    except Exception as exc:
+        _log.info("[Bridge Error] %s", exc)
         return None
 
 
@@ -266,36 +261,34 @@ def agent_receive_envelopes(target) -> list:
 
     envelopes = []
     try:
-        conn = sqlite3.connect(DB_PATH)
-        cursor = conn.cursor()
-        cursor.execute(
-            "SELECT id, source, target, type, payload, context_hash, eu_budget, ttl FROM messages WHERE target=? AND status IN ('pending', 'read')",
-            (target,),
-        )
-        rows = cursor.fetchall()
-        for r in rows:
-            payload = {}
-            try:
-                if r[4]:
-                    payload = json.loads(r[4])
-            except Exception as e:
-                _log.warning("message payload JSON decode failed: %s", e)
-            env = MessageEnvelope(
-                id=r[0],
-                source=r[1],
-                target=r[2],
-                type=r[3] or "COMMAND",
-                payload=payload,
-                context_hash=r[5] or "",
-                eu_budget=r[6] or 0.0,
-                ttl=r[7] or 0,
+        with _connect() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT id, source, target, type, payload, context_hash, eu_budget, ttl FROM messages WHERE target=? AND status IN ('pending', 'read')",
+                (target,),
             )
-            envelopes.append(env)
-            cursor.execute("UPDATE messages SET status='read' WHERE id=?", (r[0],))
-        conn.commit()
-        conn.close()
-    except Exception:
-        _log.info("[Bridge Error] {e}")
+            rows = cursor.fetchall()
+            for r in rows:
+                payload = {}
+                try:
+                    if r[4]:
+                        payload = json.loads(r[4])
+                except Exception as exc:
+                    _log.warning("message payload JSON decode failed: %s", exc)
+                env = MessageEnvelope(
+                    id=r[0],
+                    source=r[1],
+                    target=r[2],
+                    type=r[3] or "COMMAND",
+                    payload=payload,
+                    context_hash=r[5] or "",
+                    eu_budget=r[6] or 0.0,
+                    ttl=r[7] or 0,
+                )
+                envelopes.append(env)
+                cursor.execute("UPDATE messages SET status='read' WHERE id=?", (r[0],))
+    except Exception as exc:
+        _log.info("[Bridge Error] %s", exc)
     return envelopes
 
 
@@ -310,39 +303,36 @@ def register_node(node_id, role, node_type="passive"):
     node_type: 'passive' (后台守护拉起) 或 'active' (主动附身如OpenCode)
     """
     try:
-        conn = sqlite3.connect(DB_PATH)
-        cursor = conn.cursor()
-        now = time.time()
-        cursor.execute(
-            """
-            INSERT INTO nodes (id, role, node_type, status, last_heartbeat)
-            VALUES (?, ?, ?, 'online', ?)
-            ON CONFLICT(id) DO UPDATE SET
-                role=excluded.role,
-                node_type=excluded.node_type,
-                status='online',
-                last_heartbeat=excluded.last_heartbeat
-            """,
-            (node_id, role, node_type, now),
-        )
-        conn.commit()
-        conn.close()
+        with _connect() as conn:
+            cursor = conn.cursor()
+            now = time.time()
+            cursor.execute(
+                """
+                INSERT INTO nodes (id, role, node_type, status, last_heartbeat)
+                VALUES (?, ?, ?, 'online', ?)
+                ON CONFLICT(id) DO UPDATE SET
+                    role=excluded.role,
+                    node_type=excluded.node_type,
+                    status='online',
+                    last_heartbeat=excluded.last_heartbeat
+                """,
+                (node_id, role, node_type, now),
+            )
         return True
-    except Exception:
-        _log.info("[Registry Error] {e}")
+    except Exception as exc:
+        _log.info("[Registry Error] %s", exc)
         return False
 
 
 def heartbeat(node_id):
     """更新节点的心跳时间"""
     try:
-        conn = sqlite3.connect(DB_PATH)
-        cursor = conn.cursor()
-        cursor.execute(
-            "UPDATE nodes SET last_heartbeat=?, status='online' WHERE id=?", (time.time(), node_id)
-        )
-        conn.commit()
-        conn.close()
+        with _connect() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "UPDATE nodes SET last_heartbeat=?, status='online' WHERE id=?",
+                (time.time(), node_id),
+            )
     except Exception as e:
         _log.warning("node heartbeat update failed: %s", e)
 
@@ -351,16 +341,16 @@ def get_online_nodes(timeout_seconds=30):
     """查询当前活跃的节点 (30秒内有心跳的)"""
     active_nodes = []
     try:
-        conn = sqlite3.connect(DB_PATH)
-        cursor = conn.cursor()
-        cutoff = time.time() - timeout_seconds
-        cursor.execute(
-            "SELECT id, role, node_type, status FROM nodes WHERE last_heartbeat > ?", (cutoff,)
-        )
-        rows = cursor.fetchall()
-        for r in rows:
-            active_nodes.append({"id": r[0], "role": r[1], "type": r[2], "status": r[3]})
-        conn.close()
+        with _connect() as conn:
+            cursor = conn.cursor()
+            cutoff = time.time() - timeout_seconds
+            cursor.execute(
+                "SELECT id, role, node_type, status FROM nodes WHERE last_heartbeat > ?",
+                (cutoff,),
+            )
+            rows = cursor.fetchall()
+            for r in rows:
+                active_nodes.append({"id": r[0], "role": r[1], "type": r[2], "status": r[3]})
     except Exception as e:
         _log.info(f"[Registry Error] {e}")
     return active_nodes
