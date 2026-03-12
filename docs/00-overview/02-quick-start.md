@@ -611,98 +611,210 @@ MemoryGateway — token-controlled access
 ## Troubleshooting
 
 Run `bin/bos doctor` first — it checks 21 system conditions and prints a fix hint for each failure.
+The sub-sections below cover the most common troubleshooting scenarios you will encounter after a
+fresh clone or after making changes.
 
-### Daemon won't start
+---
+
+### Troubleshoot 1 — Daemon fails to start
+
+**Symptom:** `bos daemon start` hangs, times out, or immediately exits with:
 
 ```
-Error: address already in use / port 7420 busy
+Connection refused
+```
+or
+```
+daemon already running
 ```
 
-**Cause:** Another process is listening on port 7420.
+**Diagnosis:**
+```bash
+bin/bos doctor            # 21-point self-check with fix hints
+tail -50 logs/bos.log     # inspect last daemon log entries
+pgrep -a -f uvicorn       # check whether a stale daemon process is alive
+```
+
 **Fix:**
 ```bash
-lsof -i :7420          # identify the process
-kill <PID>             # stop it, then retry
+bin/bos daemon stop       # gracefully stop any running instance
+bin/bos daemon start      # re-launch
+bin/bos health            # confirm API responds on port 7420
+```
+
+If `bos daemon stop` itself times out, forcibly terminate the stale uvicorn process:
+```bash
+pkill -f 'uvicorn bos_daemon'
 bin/bos daemon start
 ```
 
-Also check your Python version — the daemon requires **Python ≥ 3.10**:
-```bash
-python3 --version
-bin/bos doctor         # also validates this automatically
+---
+
+### Troubleshoot 2 — Port already in use (7420 / 8080 / 7421)
+
+**Symptom:**
+
 ```
+OSError: [Errno 48] Address already in use
+```
+
+**Diagnosis:**
+```bash
+lsof -i :7420    # identify what holds the API port
+lsof -i :7421    # MCP SSE port
+lsof -i :8080    # gateway / admin port (if applicable)
+```
+
+**Fix — stop the conflicting process** (use the PID shown by `lsof -i :7420`),
+then restart the daemon:
+```bash
+bin/bos daemon stop
+bin/bos daemon start
+```
+
+**Fix — use an alternate port via environment variable:**
+```bash
+export BOS_API_PORT=7430          # API daemon
+export BOS_MCP_SSE_PORT=7431      # MCP server
+bin/bos daemon start
+```
+
+Add those exports to `~/.bashrc` or `~/.zshenv` to make them permanent.
 
 ---
 
-### `bos: command not found`
+### Troubleshoot 3 — Import errors after fresh clone (`ModuleNotFoundError`)
 
-**Cause:** The `bin/` directory is not on your `PATH`.
-**Fix (one-time):**
-```bash
-export PATH="$PWD/bin:$PATH"    # add to ~/.bashrc or ~/.zshrc for persistence
+**Symptom:**
+
 ```
-Or always invoke via the repo root:
-```bash
-./bin/bos status
+ModuleNotFoundError: No module named 'organs'
+ModuleNotFoundError: No module named 'fastapi'
 ```
 
----
+**Diagnosis:** The package is not installed in development mode, or the Z-Spore symlinks are broken.
+```bash
+pip show bos-nucleus 2>&1 | head -5    # check editable install
+ls -la nucleus/Z_*                     # verify Z-Spore symlinks exist
+python3 -c "import organs; print(organs.__file__)"
+```
 
-### `Permission denied` when reading or writing `data/`
-
-**Cause:** The `data/` directory (or its parent) has wrong ownership or mode bits.
 **Fix:**
 ```bash
-ls -la data/                       # inspect permissions
-chmod -R u+rw data/                # grant yourself read/write
-# if owned by root:
-sudo chown -R "$USER" data/
+pip install -e .                        # installs package in editable mode
+pip install -r requirements/core.txt   # ensure all dependencies present
+source .venv/bin/activate              # activate venv if not already active
+bin/bos doctor                         # re-run 21-point check
 ```
 
----
-
-### `ImportError` / `ModuleNotFoundError`
-
-**Cause:** The virtual environment is not activated, or `requirements/core.txt` was not installed.
-**Fix:**
+If symlinks under `nucleus/Z_*` are broken or missing, re-run init:
 ```bash
-source .venv/bin/activate           # activate the venv
-pip install -r requirements/core.txt
-bin/bos doctor                      # re-run checks
-```
-
-If you see `No module named 'fastapi'` or `No module named 'rich'`, the core dependencies are missing — run the install command above.
-
----
-
-### `bos task submit` / `bos call` hangs or returns "Daemon unreachable"
-
-**Cause:** The B-OS daemon is not running.
-**Fix:**
-```bash
-bin/bos daemon start    # start in background
-bin/bos health          # verify daemon is reachable
-# or launch manually:
-PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" \
-  uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
-```
-
-Check `logs/bos.log` for error details:
-```bash
-tail -50 logs/bos.log
-```
-
----
-
-### `bos init` reports an already-initialized workspace
-
-**Cause:** `config/.bos_initialized` already exists.
-**Fix:** This is safe to ignore — `bos init` is idempotent and prints current state.
-To force re-initialization:
-```bash
-rm config/.bos_initialized
 bin/bos init
 ```
+
+---
+
+### Troubleshoot 4 — `bos doctor` reports check failures
+
+**Symptom:** One or more checks print `[FAIL]` or `[WARN]`:
+
+```
+[FAIL] daemon: not reachable on port 7420
+[FAIL] config: missing required key 'nucleus.layer_enforcement'
+```
+
+**Diagnosis:**
+```bash
+bin/bos doctor --verbose      # full details + stack traces
+bin/bos daemon status         # confirms whether daemon process is alive
+tail -100 logs/bos.log        # look for startup crash reason
+```
+
+**Fix — daemon not reachable:**
+```bash
+bin/bos daemon stop && bin/bos daemon start
+bin/bos doctor
+```
+
+**Fix — config key missing:**
+```bash
+ls config/                              # inspect available config files
+cat config/bos_config.yaml             # find the offending section
+bin/bos init                           # regenerates defaults if file is absent
+```
+
+After each fix, re-run `bin/bos doctor` until all checks pass.
+
+---
+
+### Troubleshoot 5 — Tests failing after code changes
+
+**Symptom:** `pytest` exits non-zero with failures in `tests/unit/`:
+
+```
+FAILED tests/unit/nucleus/test_layer_enforcement.py::test_cross_layer_import
+ImportError: nucleus layer violation — direct organ import not allowed
+```
+
+**Diagnosis:**
+```bash
+pytest tests/unit/nucleus/test_layer_enforcement.py -v   # isolate layer violations
+pytest tests/ -x --tb=short                              # stop on first failure, compact trace
+grep -rn 'sys.path.insert' nucleus/ organs/              # detect forbidden path mutations
+```
+
+**Fix:**
+- Never add `sys.path.insert(...)` outside the `Z-Spore` bootstrap file.
+- Use underscore-aliased imports where the layer enforcer requires them:
+  ```python
+  # correct — alias-gated import
+  from nucleus.Z_Microkernel import _some_module as _some_module
+  # wrong — direct cross-layer import
+  from organs.D_Memory import core
+  ```
+- Re-install in editable mode if test collection itself fails:
+  ```bash
+  pip install -e .
+  pytest tests/unit/ -v
+  ```
+
+---
+
+### Troubleshoot 6 — MCP server unreachable (port 7421)
+
+**Symptom:** External agents (Claude Desktop, Cursor, etc.) cannot connect to the MCP endpoint:
+
+```
+Connection refused: 127.0.0.1:7421
+SSE stream not available
+```
+
+**Diagnosis:**
+```bash
+bin/bos doctor            # check mcp row in the health table
+lsof -i :7421             # confirm whether anything is listening
+echo $BOS_MCP_SSE_PORT    # verify env var (default: 7421)
+```
+
+**Fix:**
+```bash
+bin/bos mcp start                 # start the MCP SSE server explicitly
+bin/bos doctor                    # confirm mcp check now passes
+```
+
+If the port is bound to a stale process, stop the daemon and restart MCP:
+```bash
+bin/bos daemon stop
+bin/bos mcp start
+```
+
+To use a non-default port:
+```bash
+export BOS_MCP_SSE_PORT=7431
+bin/bos mcp start
+```
+
+Update any client configuration (e.g. `~/.config/claude/claude_desktop_config.json`) to match the new port.
 
 ---
 
