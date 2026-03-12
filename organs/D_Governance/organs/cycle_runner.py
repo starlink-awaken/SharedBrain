@@ -33,12 +33,6 @@ from .phase_manager import (
     WorkstreamStatus,
 )
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
-
 _log = logging.getLogger(__name__)
 
 __all__ = [
@@ -69,7 +63,7 @@ class GateReviewResult:
         )
 
 
-class CycleRunner(BaseMembrane):
+class CycleRunner:
     """Orchestrates one or more B-OS execution cycles.
 
     Usage::
@@ -88,7 +82,6 @@ class CycleRunner(BaseMembrane):
         ruff_command: list[str] | None = None,
         cognitive_loop: Any = None,
     ) -> None:
-        super().__init__()
         self.base_dir = Path(base_dir)
         # Optional CognitiveLoop integration (AOP hook — never breaks if absent)
         if cognitive_loop is not None:
@@ -98,7 +91,7 @@ class CycleRunner(BaseMembrane):
                 from organs.D_Governance.organs.cognitive_loop import CognitiveLoop as _CL
 
                 self._cognitive_loop = _CL()
-            except (ImportError, OSError, ValueError):
+            except Exception:  # noqa: BLE001
                 self._cognitive_loop = None
         self.test_command = test_command or [
             "python3",
@@ -187,7 +180,7 @@ class CycleRunner(BaseMembrane):
                         if m:
                             tests_passed = int(m.group(1))
                         break
-        except (subprocess.SubprocessError, OSError, ValueError) as exc:
+        except Exception as exc:  # noqa: BLE001
             details.append(f"Test run failed: {exc}")
 
         # Run ruff
@@ -202,7 +195,7 @@ class CycleRunner(BaseMembrane):
             if ruff_result.returncode != 0:
                 ruff_errors = ruff_result.stdout.count("\n")
             details.append(f"Ruff: {ruff_errors} errors")
-        except (subprocess.SubprocessError, OSError) as exc:
+        except Exception as exc:  # noqa: BLE001
             details.append(f"Ruff check failed: {exc}")
 
         plan.final_tests = tests_passed
@@ -239,7 +232,7 @@ class CycleRunner(BaseMembrane):
                     "tests_passed": tests_passed,
                     "tests_failed": tests_failed,
                 })
-        except (OSError, ValueError, AttributeError) as e:
+        except Exception as e:  # noqa: BLE001
             _log.warning("gate review cognitive loop failed: %s", e)  # Never break gate review due to cognitive loop errors
 
         return result

@@ -62,7 +62,7 @@ class RetrospectiveEntry:
 # ---------------------------------------------------------------------------
 
 
-class RetrospectiveEngine(BaseMembrane):
+class RetrospectiveEngine:
     """Records and queries project retrospectives.
 
     Persists entries to SQLite at ``data/db/organs/governance/retrospective.db``.
@@ -72,7 +72,6 @@ class RetrospectiveEngine(BaseMembrane):
     _DEFAULT_DB: str = "data/db/organs/governance/retrospective.db"
 
     def __init__(self, db_path: str | None = None) -> None:
-        super().__init__()
         import os
 
         root = os.environ.get("BOS_ROOT", ".")
@@ -126,13 +125,7 @@ class RetrospectiveEngine(BaseMembrane):
         )
 
     def _persist(self, entry: RetrospectiveEntry) -> None:
-        pass
-
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        import json
 
         with self._lock:
             with self._connect() as conn:

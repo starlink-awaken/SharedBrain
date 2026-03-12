@@ -39,27 +39,21 @@ from .models import (
 try:
     from .signature_validator import SignatureValidator
 except ImportError:
-    class SignatureValidator(BaseMembrane):
+    class SignatureValidator:
         def validate(self, *a, **kw): return True
 
 try:
     from .violation_logger import ViolationLogger
 except ImportError:
-    class ViolationLogger(BaseMembrane):
+    class ViolationLogger:
         def log(self, *a, **kw): pass
-
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
 
 _log = logging.getLogger(__name__)
 
 logger = logging.getLogger(__name__)
 
 
-class RuleEngine(BaseMembrane):
+class RuleEngine:
     """
     L0-Genome 规则引擎
 
@@ -74,7 +68,6 @@ class RuleEngine(BaseMembrane):
     """
 
     def __init__(self, rules_directory: str = "organs/D-Immunity/data/rules"):
-        super().__init__()
         self._rules: dict[str, Rule] = {}
         self._rules_directory = Path(rules_directory)
         self._violations: list[RuleViolation] = []

@@ -98,7 +98,7 @@ class ADRRecord:
 # ---------------------------------------------------------------------------
 
 
-class SQLiteADRStorage(BaseMembrane):
+class SQLiteADRStorage:
     """SQLite-backed storage for Architecture Decision Records (ADRs).
 
     Lifecycle:  DRAFT → REVIEW → DECIDED → SUPERSEDED
@@ -114,13 +114,7 @@ class SQLiteADRStorage(BaseMembrane):
     _lock: threading.Lock = threading.Lock()
 
     def __init__(self, db_path: str | None = None) -> None:
-        super().__init__()
-
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        import os
 
         root = os.environ.get("BOS_ROOT", ".")
         resolved = db_path or self._DEFAULT_DB

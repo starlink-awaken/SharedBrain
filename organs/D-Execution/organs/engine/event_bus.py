@@ -84,7 +84,7 @@ def make_event(event_type: str, source: str, payload: dict) -> BOSEvent:
 # ---------------------------------------------------------------------------
 
 
-class EventBus(BaseMembrane):
+class EventBus:
     """Process-wide event broadcast bus.
 
     Producers call ``EventBus.get_instance().publish(event)``.
@@ -116,7 +116,6 @@ class EventBus(BaseMembrane):
     # ── Instance construction ─────────────────────────────────────────────────
 
     def __init__(self) -> None:
-        super().__init__()
         self._rlock: threading.RLock = threading.RLock()
         # listener_id → deque[BOSEvent]
         self._listeners: dict[str, deque[BOSEvent]] = {}
@@ -202,12 +201,6 @@ class EventBus(BaseMembrane):
 
         Events are returned in insertion order (oldest first) and removed
         from the listener's queue.  Returns an empty list if the listener
-
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
         does not exist or has no pending events.
 
         Args:

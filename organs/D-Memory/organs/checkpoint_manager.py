@@ -57,7 +57,7 @@ except ImportError:
     from organs.D_Memory.organs.enhanced_session import EnhancedSession
 
 
-class CheckpointPolicy(Protocol, BaseMembrane):
+class CheckpointPolicy(Protocol):
     """检查点策略接口"""
 
     def should_create_checkpoint(self, session: EnhancedSession) -> bool:
@@ -176,7 +176,7 @@ class HybridPolicy(BaseMembrane):
         )
 
 
-class CheckpointStorage(Protocol, BaseMembrane):
+class CheckpointStorage(Protocol):
     """检查点存储接口"""
 
     def save(self, checkpoint: SessionCheckpoint) -> bool:

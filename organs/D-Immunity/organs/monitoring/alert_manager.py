@@ -1,5 +1,10 @@
 from __future__ import annotations
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+    BaseMembrane = object  # type: ignore[misc,assignment]
+
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -528,11 +533,4 @@ class ImmunityAlertBridge(BaseMembrane):
         }
 
 
-# 需要导入 time 用于 threat_id 生成
 import time
-
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass

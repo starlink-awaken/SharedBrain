@@ -120,7 +120,7 @@ except ImportError:  # pragma: no cover
 
 
 @runtime_checkable
-class AsyncHTTPClient(Protocol, BaseMembrane):
+class AsyncHTTPClient(Protocol):
     """Protocol for an injectable async HTTP client (e.g. httpx.AsyncClient)."""
 
     async def post(self, url: str, json: dict, timeout: float) -> Any: ...  # noqa: D102

@@ -14,11 +14,6 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    BaseMembrane = object  # type: ignore[misc,assignment]
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -113,11 +108,10 @@ class WorkerMetrics:
         return cls(**data)
 
 
-class WorkerAbstract(ABC, BaseMembrane):
+class WorkerAbstract(ABC):
     """Worker 抽象基类"""
 
     def __init__(self, worker_id: str, worker_type: WorkerType):
-        super().__init__()
         self.worker_id = worker_id
         self.worker_type = worker_type
         self.status = WorkerStatus.IDLE

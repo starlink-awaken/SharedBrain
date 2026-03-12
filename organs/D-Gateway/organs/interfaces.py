@@ -42,7 +42,7 @@ except (ImportError, ModuleNotFoundError):
 
 
 @runtime_checkable
-class IOAuth2Server(Protocol, BaseMembrane):
+class IOAuth2Server(Protocol):
     """Protocol for OAuth2 token issuance and validation.
 
     Concrete implementations: :class:`organs.D_Gateway.organs.oauth2_server.OAuth2Server`
@@ -76,7 +76,7 @@ class IOAuth2Server(Protocol, BaseMembrane):
         ...
 
 @runtime_checkable
-class IRateLimiter(Protocol, BaseMembrane):
+class IRateLimiter(Protocol):
     """Protocol for request rate limiting.
 
     Concrete implementations: :class:`organs.D_Gateway.organs.rate_limiter.RateLimiter`
@@ -98,7 +98,7 @@ class IRateLimiter(Protocol, BaseMembrane):
         ...
 
 @runtime_checkable
-class IFederationRouter(Protocol, BaseMembrane):
+class IFederationRouter(Protocol):
     """Protocol for inter-node federation routing.
 
     Concrete implementations:

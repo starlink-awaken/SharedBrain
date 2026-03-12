@@ -5,11 +5,6 @@ from abc import ABC, abstractmethod
 
 from .worker_abstraction import WorkerAbstract, WorkerStatus
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    BaseMembrane = object  # type: ignore[misc,assignment]
-
 """
 ---
 Type: Organ
@@ -36,7 +31,7 @@ Authority: organs/D-Execution/AGENTS.md
 
 _log = logging.getLogger(__name__)
 
-class BindingStrategy(ABC, BaseMembrane):
+class BindingStrategy(ABC):
     """绑定策略抽象基类"""
 
     @abstractmethod
@@ -52,7 +47,7 @@ class BindingStrategy(ABC, BaseMembrane):
         pass
 
 
-class OnDemandBinding(BindingStrategy, BaseMembrane):
+class OnDemandBinding(BindingStrategy):
     """按需绑定策略 - 每次任务都重新分配"""
 
     def select_worker(self, role_profile, available_workers):
@@ -68,11 +63,10 @@ class OnDemandBinding(BindingStrategy, BaseMembrane):
         return True
 
 
-class LongTermBinding(BindingStrategy, BaseMembrane):
+class LongTermBinding(BindingStrategy):
     """长期绑定策略 - 角色长期绑定到同一个 Worker"""
 
     def __init__(self):
-        super().__init__()
         self._bindings: dict[str, str] = {}  # role_id -> worker_id
 
     def select_worker(self, role_profile, available_workers):
@@ -99,11 +93,10 @@ class LongTermBinding(BindingStrategy, BaseMembrane):
         return current_worker.status == WorkerStatus.OFFLINE
 
 
-class HybridBinding(BindingStrategy, BaseMembrane):
+class HybridBinding(BindingStrategy):
     """混合策略 - 核心角色长期绑定，临时角色按需分配"""
 
     def __init__(self, core_role_types: list[str]):
-        super().__init__()
         self.core_role_types = core_role_types
         self.long_term = LongTermBinding()
         self.on_demand = OnDemandBinding()

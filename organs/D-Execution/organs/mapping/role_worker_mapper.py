@@ -77,7 +77,7 @@ logger = logging.getLogger(__name__)
 
 # Define protocols for dependencies to decouple from concrete implementations
 @runtime_checkable
-class IRoleManager(Protocol, BaseMembrane):
+class IRoleManager(Protocol):
     def get_role(self, role_id: str) -> Any:
         ...
 
@@ -86,7 +86,7 @@ class IRoleManager(Protocol, BaseMembrane):
 
 
 @runtime_checkable
-class IRoleMemoryManager(Protocol, BaseMembrane):
+class IRoleMemoryManager(Protocol):
     def load_context(self, role_id: str) -> Any:
         ...
 

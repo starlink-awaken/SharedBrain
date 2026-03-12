@@ -29,12 +29,6 @@ from typing import Any
 
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
-
 _log = logging.getLogger(__name__)
 
 
@@ -67,7 +61,7 @@ class EvolutionSnapshot:
 # ---------------------------------------------------------------------------
 
 
-class EvolutionMetrics(BaseMembrane):
+class EvolutionMetrics:
     """Tracks B-OS system evolution over time.
 
     Takes snapshots of key evolution indicators:
@@ -84,7 +78,6 @@ class EvolutionMetrics(BaseMembrane):
     _DEFAULT_DB: str = "data/db/organs/governance/evolution.db"
 
     def __init__(self, db_path: str | None = None) -> None:
-        super().__init__()
         import os
 
         root = os.environ.get("BOS_ROOT", ".")
@@ -163,7 +156,7 @@ class EvolutionMetrics(BaseMembrane):
                 ThinkingMode.SYSTEMS_THINKING,
             }
             return len(path_modes)
-        except (ImportError, AttributeError):
+        except Exception:  # noqa: BLE001
             return 0
 
     def _collect_knowledge_entries(self) -> int:
@@ -178,7 +171,7 @@ class EvolutionMetrics(BaseMembrane):
                     "SELECT COUNT(*) AS cnt FROM harvest_entries"
                 ).fetchone()
                 return int(row["cnt"]) if row else 0
-        except (ImportError, sqlite3.Error, ValueError, TypeError):
+        except Exception:  # noqa: BLE001
             return 0
 
     def _collect_gate_reviews(self) -> tuple[int, int]:
@@ -195,7 +188,7 @@ class EvolutionMetrics(BaseMembrane):
                 if isinstance(e.payload, dict) and e.payload.get("passed", False)
             )
             return passed, total
-        except (ImportError, sqlite3.Error, ValueError):
+        except Exception:  # noqa: BLE001
             return 0, 0
 
     def _collect_cognitive_loop_iterations(self) -> int:
@@ -207,7 +200,7 @@ class EvolutionMetrics(BaseMembrane):
             loop = CognitiveLoop()
             history = loop.get_history(limit=10000)
             return len(history)
-        except (ImportError, sqlite3.Error, ValueError):
+        except Exception:  # noqa: BLE001
             return 0
 
     def _collect_adr_count(self) -> int:
@@ -218,7 +211,7 @@ class EvolutionMetrics(BaseMembrane):
             )
             storage = SQLiteADRStorage()
             return len(storage.list())
-        except (ImportError, sqlite3.Error):
+        except Exception:  # noqa: BLE001
             return 0
 
     def _collect_freshness_avg(self) -> float:
@@ -235,7 +228,7 @@ class EvolutionMetrics(BaseMembrane):
                 if row and row["avg_fs"] is not None:
                     return float(row["avg_fs"])
             return 0.0
-        except (ImportError, sqlite3.Error, ValueError, TypeError):
+        except Exception:  # noqa: BLE001
             return 0.0
 
     # ------------------------------------------------------------------

@@ -220,7 +220,7 @@ class EnhancedSession:
 # =============================================================================
 
 
-class SessionStorage(Protocol, BaseMembrane):
+class SessionStorage(Protocol):
     """会话存储接口"""
 
     def create(self, session: EnhancedSession) -> bool:

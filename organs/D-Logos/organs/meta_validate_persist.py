@@ -14,6 +14,11 @@ from pathlib import Path
 
 _log = logging.getLogger(__name__)
 
+from organs.D_Logos.organs.meta_validate_types import (
+    GroundTruth,
+    ValidationVerification,
+)
+
 
 class _MetaPersistenceMixin:
     """Ground-truth persistence helpers extracted from MetaValidateEngine.

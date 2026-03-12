@@ -12,6 +12,15 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
+from organs.D_Logos.organs.meta_validate_types import (
+    ConfidenceScore,
+    FalseNegative,
+    FalseNegativeType,
+    FalsePositive,
+    FalsePositiveType,
+    GroundTruth,
+)
+
 
 class _MetaVerifyMixin:
     """Verification and confidence-scoring helpers extracted from MetaValidateEngine.

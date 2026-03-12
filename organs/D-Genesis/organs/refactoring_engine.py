@@ -27,7 +27,7 @@ from typing import Any
 from jinja2 import Template
 
 _log = logging.getLogger(__name__)
-class RefactoringEngine(BaseMembrane):
+class RefactoringEngine:
     """重构引擎 - 基因重组与架构对齐中心"""
 
     LOGIC_SURGERY_AXIOM = """

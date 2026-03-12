@@ -36,12 +36,6 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
-
 # ─────────────────────────────────────────────────────────────────────────────
 # Enums
 # ─────────────────────────────────────────────────────────────────────────────
@@ -242,7 +236,7 @@ class CommitteeCharter:
 # ─────────────────────────────────────────────────────────────────────────────
 
 
-class Committee(BaseMembrane):
+class Committee:
     """A Committee drives project governance from requirements to delivery.
 
     Supports two construction styles:
@@ -264,7 +258,6 @@ class Committee(BaseMembrane):
         roles: list[CommitteeRole] | None = None,
         metadata: dict[str, Any] | None = None,
     ) -> None:
-        super().__init__()
         if charter is None:
             charter = CommitteeCharter(
                 name=name,
@@ -529,7 +522,7 @@ def make_advisory_committee(domain: str = "general") -> Committee:
 # ─────────────────────────────────────────────────────────────────────────────
 
 
-class CommitteeFactory(BaseMembrane):
+class CommitteeFactory:
     """Factory for generating domain-specific committees dynamically.
 
     Supports two creation patterns:

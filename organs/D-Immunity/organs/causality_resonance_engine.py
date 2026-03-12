@@ -301,7 +301,7 @@ class _CausalityResonanceEngine(BaseMembrane):
                     ok, _ = self.verify_authority_chain(path_str)
                     if not ok:
                         orphans.append(path_str)
-                except OSError:
+                except Exception:  # noqa: BLE001
                     pass  # silently skip unreadable files
 
         return orphans

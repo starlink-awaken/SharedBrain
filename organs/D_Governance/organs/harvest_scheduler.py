@@ -288,7 +288,7 @@ class HarvestScheduler:
 
             storage = _SQLiteADRStorage()
             adrs = storage.list()[:limit]
-        except (ImportError, sqlite3.Error) as exc:
+        except Exception as exc:  # noqa: BLE001
             _log.warning("[HarvestScheduler] ADR storage unavailable: %s", exc)
             return new_entries
 
@@ -326,7 +326,7 @@ class HarvestScheduler:
                 "SELECT * FROM retrospectives ORDER BY created_at DESC LIMIT ?", (limit,)
             ).fetchall()
             conn.close()
-        except sqlite3.Error as exc:
+        except Exception as exc:  # noqa: BLE001
             _log.warning("[HarvestScheduler] retrospective DB error: %s", exc)
             return new_entries
 
@@ -533,7 +533,7 @@ class HarvestScheduler:
                         name,
                     )
                     entries = []
-            except (OSError, ValueError, RuntimeError, sqlite3.Error) as exc:
+            except Exception as exc:  # noqa: BLE001
                 _log.warning("[HarvestScheduler] run_due_tasks: task '%s' raised %s", name, exc)
                 entries = []
 

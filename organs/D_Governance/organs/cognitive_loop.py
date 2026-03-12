@@ -202,7 +202,7 @@ class CognitiveLoop:
             thinking_steps = [s.prompt for s in getattr(path, "steps", [])]
         except ImportError:
             _log.debug("[CognitiveLoop] ThinkingPathLibrary not available; using default")
-        except (OSError, ValueError, AttributeError) as exc:
+        except Exception as exc:  # noqa: BLE001
             _log.warning("[CognitiveLoop] think phase error: %s", exc)
 
         return {
@@ -239,7 +239,7 @@ class CognitiveLoop:
             retro_id = entry.id
         except ImportError:
             _log.debug("[CognitiveLoop] RetrospectiveEngine not available")
-        except (OSError, ValueError, AttributeError) as exc:
+        except Exception as exc:  # noqa: BLE001
             _log.warning("[CognitiveLoop] learn phase error: %s", exc)
 
         return {

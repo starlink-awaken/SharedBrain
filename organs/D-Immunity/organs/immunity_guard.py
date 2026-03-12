@@ -98,7 +98,7 @@ _SAFE_MODE_DB: str = os.path.join(BOS_DATA_DIR, "safe_mode.db")
 # 必须继承基础物理沙盒膜
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane
-except Exception:  # noqa: BLE001 — catch SyntaxError / ImportError from broken nucleus chain
+except (SyntaxError, ImportError):
     class _BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, metadata_path: str = "unknown", **kwargs: Any) -> None:
             pass

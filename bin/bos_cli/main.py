@@ -1478,7 +1478,7 @@ def handle_dashboard(args):  # noqa: C901
                     live.update(_build_layout())
             except KeyboardInterrupt:
                 pass
-    except Exception as e:  # noqa: BLE001
+    except (OSError, AttributeError, RuntimeError) as e:
         print_error(f"Dashboard error: {e}")
         print_info("Try: bos daemon restart — or check system load with bos doctor")
 
@@ -1498,7 +1498,7 @@ def handle_results_list(args):
         resp = bos_call("bos://execution/results/list")
         if resp.get("status") == "success":
             results = resp.get("data", [])
-    except Exception:  # noqa: BLE001  # daemon may not be running — best-effort fallback
+    except (DaemonConnectionError, OSError, ValueError):
         pass
 
     # Fallback: import ResultBus directly
@@ -1543,7 +1543,7 @@ def handle_results_show(args):
         resp = bos_call("bos://execution/results/list")
         if resp.get("status") == "success":
             raw_results = resp.get("data", [])
-    except Exception:  # noqa: BLE001  # daemon may not be running — best-effort fallback
+    except (DaemonConnectionError, OSError, ValueError):
         pass
 
     # Fallback: ResultBus

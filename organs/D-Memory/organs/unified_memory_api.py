@@ -94,7 +94,7 @@ class QueryResult:
 
 
 @runtime_checkable
-class _SubsystemProtocol(Protocol, BaseMembrane):
+class _SubsystemProtocol(Protocol):
     """Structural interface that every memory subsystem adapter must satisfy.
 
     This Protocol is used for documentation and optional ``isinstance`` checks

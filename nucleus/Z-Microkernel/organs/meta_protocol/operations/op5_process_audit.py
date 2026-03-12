@@ -164,7 +164,7 @@ class ProcessAuditOperation(ICognitiveOperation):
                 execution_time_ms=self._calculate_execution_time()
             )
 
-        except Exception as e:  # noqa: BLE001
+        except (ValueError, AttributeError, TypeError, KeyError) as e:
             _log.error(f"Process audit failed: {e}")
             return self._create_error_result(e)
 

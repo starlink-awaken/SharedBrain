@@ -63,7 +63,7 @@ _log = logging.getLogger(__name__)
 HAS_WORKER_PROFILE = True
 
 
-class UniversalWorker(AgentDaemonBase, BaseMembrane):
+class UniversalWorker(AgentDaemonBase):
     """配置驱动的通用 Worker 实现"""
 
     def __init__(self, config: dict[str, Any]):
@@ -192,7 +192,7 @@ class UniversalWorker(AgentDaemonBase, BaseMembrane):
                 "agent_id": self.agent_id,
                 "timestamp": time.time(),
             }
-        except (subprocess.SubprocessError, OSError) as exc:
+        except Exception as exc:  # noqa: BLE001
             return {
                 "status": "FAILED",
                 "stdout": "",
@@ -236,7 +236,7 @@ class UniversalWorker(AgentDaemonBase, BaseMembrane):
                 "agent_id": self.agent_id,
                 "timestamp": time.time(),
             }
-        except (subprocess.SubprocessError, OSError) as exc:
+        except Exception as exc:  # noqa: BLE001
             return {
                 "status": "FAILED",
                 "stdout": "",
@@ -299,11 +299,10 @@ class UniversalWorker(AgentDaemonBase, BaseMembrane):
         }
 
 
-class WorkerManager(BaseMembrane):
+class WorkerManager:
     """Worker 管理器：加载配置并启动所有 workers"""
 
     def __init__(self, config_path: str = "Z-Microkernel/config/workers.yaml"):
-        super().__init__()
         self.config_path = Path(config_path)
         self.config = self._load_config()
         self.workers: list[UniversalWorker] = []
@@ -397,12 +396,6 @@ class WorkerManager(BaseMembrane):
 
 if __name__ == "__main__":
     import argparse
-
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
 
     parser = argparse.ArgumentParser(description="Universal Worker Manager")
     parser.add_argument(

@@ -525,7 +525,7 @@ class NKSTaskPlanner(BaseMembrane):
                 change_type=params.get("change_type", "modify"),
             )
             return {"status": "success", "analysis": analysis.to_dict()}
-        except Exception as exc:  # noqa: BLE001
+        except (ImportError, OSError, ValueError, AttributeError, TypeError) as exc:
             return {"status": "error", "error": str(exc)}
 
     def _handle_suggest_agents(self, params: dict[str, Any]) -> dict[str, Any]:
@@ -571,7 +571,7 @@ class NKSTaskPlanner(BaseMembrane):
                     for a, s in suggestions
                 ],
             }
-        except Exception as exc:  # noqa: BLE001
+        except (ImportError, OSError, ValueError, AttributeError, TypeError) as exc:
             return {"status": "error", "error": str(exc)}
 
     def _handle_select_tests(self, params: dict[str, Any]) -> dict[str, Any]:
@@ -608,7 +608,7 @@ class NKSTaskPlanner(BaseMembrane):
                 task_files=params.get("task_files", []),
             )
             return {"status": "success", "context": context.to_dict()}
-        except Exception as exc:  # noqa: BLE001
+        except (ImportError, OSError, ValueError, AttributeError, TypeError) as exc:
             return {"status": "error", "error": str(exc)}
 
     def _handle_determine_strategy(self, params: dict[str, Any]) -> dict[str, Any]:
@@ -653,7 +653,7 @@ class NKSTaskPlanner(BaseMembrane):
                     )
 
             return plan
-        except Exception as exc:  # noqa: BLE001
+        except (ImportError, OSError, ValueError, AttributeError, TypeError) as exc:
             return {"status": "error", "error": str(exc)}
 
     # ------------------------------------------------------------------

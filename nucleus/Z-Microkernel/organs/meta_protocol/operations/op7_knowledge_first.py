@@ -174,7 +174,7 @@ class KnowledgeFirstOperation(ICognitiveOperation):
                 execution_time_ms=self._calculate_execution_time()
             )
 
-        except Exception as e:  # noqa: BLE001
+        except (OSError, ValueError, AttributeError, TypeError) as e:
             _log.error(f"Knowledge-first retrieval failed: {e}")
             return self._create_error_result(e)
 

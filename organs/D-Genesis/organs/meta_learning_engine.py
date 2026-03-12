@@ -77,7 +77,7 @@ class MetaPolicy:
     created_at: float
 
 
-class MAMLLearner(BaseMembrane):
+class MAMLLearner:
     """MAML (Model-Agnostic Meta-Learning) 简化实现"""
 
     def __init__(
@@ -89,7 +89,6 @@ class MAMLLearner(BaseMembrane):
         inner_lr: float = 0.1,
         inner_steps: int = 5,
     ):
-        super().__init__()
         self.policy_id = policy_id
         self.input_dim = input_dim
         self.output_dim = output_dim

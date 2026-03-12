@@ -20,12 +20,6 @@ Two complementary models are unified:
 from dataclasses import dataclass, field
 from enum import StrEnum
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
-
 # ─────────────────────────────────────────────────────────────────
 # Unified ThinkingMode enum (ReasoningMode + ThinkingMode merged)
 # ─────────────────────────────────────────────────────────────────
@@ -268,7 +262,7 @@ def creative_divergence_path() -> ThinkingPath:
 # ─────────────────────────────────────────────────────────────────
 
 
-class ThinkingPathLibrary(BaseMembrane):
+class ThinkingPathLibrary:
     """Registry and factory for all thinking paths.
 
     Class-level _PATHS dict stores the 7 conductor-named paths (SSOT for name-based

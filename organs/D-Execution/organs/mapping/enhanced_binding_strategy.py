@@ -15,11 +15,6 @@ from enum import Enum
 from threading import Lock
 from typing import TYPE_CHECKING, Any
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    BaseMembrane = object  # type: ignore[misc,assignment]
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -129,7 +124,7 @@ class WorkerHistory:
         self.last_used = datetime.now(UTC)
 
 
-class BindingStrategy(ABC, BaseMembrane):
+class BindingStrategy(ABC):
     """绑定策略抽象基类"""
 
     @abstractmethod
@@ -153,7 +148,7 @@ class BindingStrategy(ABC, BaseMembrane):
         pass
 
 
-class MultiDimensionBindingStrategy(BindingStrategy, BaseMembrane):
+class MultiDimensionBindingStrategy(BindingStrategy):
     """
     多维度绑定策略 - 综合考虑多个因素
 
@@ -170,7 +165,6 @@ class MultiDimensionBindingStrategy(BindingStrategy, BaseMembrane):
         weights: BindingWeights | None = None,
         enable_locking: bool = True,
     ) -> None:
-        super().__init__()
         self.weights = weights or BindingWeights()
         self.enable_locking = enable_locking
 
@@ -414,7 +408,7 @@ class MultiDimensionBindingStrategy(BindingStrategy, BaseMembrane):
 # =============================================================================
 
 
-class SmartBindingStrategy(MultiDimensionBindingStrategy, BaseMembrane):
+class SmartBindingStrategy(MultiDimensionBindingStrategy):
     """
     智能绑定策略 - 支持动态调整和锁机制
     """

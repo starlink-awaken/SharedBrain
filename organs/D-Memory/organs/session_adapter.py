@@ -161,7 +161,7 @@ class EnhancedSessionAdapter(BaseMembrane):
         return [EnhancedSessionAdapter.to_enhanced_session(rws) for rws in rw_sessions]
 
 
-class UnifiedSessionStorage(Protocol, BaseMembrane):
+class UnifiedSessionStorage(Protocol):
     """统一会话存储接口"""
 
     def create(self, session: EnhancedSession) -> bool:
