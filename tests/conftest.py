@@ -156,3 +156,45 @@ def _restore_singletons(monkeypatch):
             pp_mod.PersistenceProvider.reset_queues()
 
     yield
+
+
+# ---------------------------------------------------------------------------
+# Layer-import enforcement: nucleus must never import organs at module level.
+# This is a NON-BLOCKING session-finish hook — it prints warnings only.
+# Hard enforcement lives in tests/unit/nucleus/test_layer_enforcement.py.
+# ---------------------------------------------------------------------------
+import re as _re  # noqa: E402 (module-level import after fixtures is intentional)
+import pathlib as _pathlib  # noqa: E402
+
+_NUCLEUS_MODULES = _re.compile(r"^nucleus\.")
+
+
+def pytest_sessionfinish(session, exitstatus):  # noqa: ARG001
+    """Detect nucleus modules that imported organs at module level (layer violation)."""
+    violations = []
+    for mod_name, mod in list(sys.modules.items()):
+        if not _NUCLEUS_MODULES.match(mod_name):
+            continue
+        if mod is None or not hasattr(mod, "__file__"):
+            continue
+        try:
+            source_file = getattr(mod, "__file__", "") or ""
+            if not source_file.endswith(".py"):
+                continue
+            src = _pathlib.Path(source_file).read_text(errors="ignore")
+            lines = src.split("\n")
+            in_function = False
+            for lineno, line in enumerate(lines, 1):
+                stripped = line.lstrip()
+                if stripped.startswith(("def ", "async def ", "class ")):
+                    in_function = True
+                if not in_function and _re.match(r"^from organs\.|^import organs\.", stripped):
+                    if "# noqa" not in line and "TYPE_CHECKING" not in line:
+                        violations.append(f"{mod_name}:{lineno}: {stripped[:80]}")
+        except Exception:  # noqa: BLE001
+            pass
+
+    if violations:
+        print(f"\n\u26a0\ufe0f  LAYER VIOLATIONS DETECTED ({len(violations)}):")
+        for v in violations[:10]:
+            print(f"  {v}")
