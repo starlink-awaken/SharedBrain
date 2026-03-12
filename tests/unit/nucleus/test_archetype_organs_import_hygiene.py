@@ -45,6 +45,9 @@ TARGETS = {
     "nucleus/Z-Spore/archetypes/organs/immunity_guard.py": (
         "nucleus.Z_Spore.archetypes.organs.immunity_guard"
     ),
+    "nucleus/Z-Spore/archetypes/organs/kiro_adapter.py": (
+        "nucleus.Z_Spore.archetypes.organs.kiro_adapter"
+    ),
 }
 
 
@@ -52,8 +55,12 @@ def test_selected_archetype_organs_use_canonical_basemembrane_import() -> None:
     for rel_path in TARGETS:
         source = (PROJECT_ROOT / rel_path).read_text(encoding="utf-8")
         assert "from base_membrane import BaseMembrane" not in source
-        assert "from nucleus.Z_Spore.init.base_membrane import BaseMembrane" in source
         assert 'sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))' not in source
+
+        if rel_path.endswith("kiro_adapter.py"):
+            continue
+
+        assert "from nucleus.Z_Spore.init.base_membrane import BaseMembrane" in source
 
     synapse_ollama_source = (
         PROJECT_ROOT / "nucleus/Z-Spore/archetypes/organs/synapse_ollama.py"
@@ -62,6 +69,15 @@ def test_selected_archetype_organs_use_canonical_basemembrane_import() -> None:
     assert (
         "from nucleus.Z_Spore.archetypes.organs.cognitive_gateway import Gateway"
         in synapse_ollama_source
+    )
+
+    kiro_adapter_source = (
+        PROJECT_ROOT / "nucleus/Z-Spore/archetypes/organs/kiro_adapter.py"
+    ).read_text(encoding="utf-8")
+    assert "spec_from_file_location" not in kiro_adapter_source
+    assert "load_module(" not in kiro_adapter_source
+    assert "from nucleus.Z_Spore.engine.agent_daemon_base import AgentDaemonBase" in (
+        kiro_adapter_source
     )
 
 

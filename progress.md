@@ -644,7 +644,8 @@
   - 上述目标文件 `ruff check` 全绿
 - 已继续将 `nucleus/Z-Spore/archetypes/organs/{synapse_ollama,holo_memory,immunity_guard}.py` 的 `BaseMembrane` 短模块导入收敛到 canonical `nucleus.Z_Spore.init.base_membrane`
 - 已将 `nucleus/Z-Spore/archetypes/organs/synapse_ollama.py` 中 `Gateway` 的短模块路径注入加载收敛到 canonical `nucleus.Z_Spore.archetypes.organs.cognitive_gateway`
-- 已扩展 `tests/unit/nucleus/test_archetype_organs_import_hygiene.py`，锁定这 3 份 archetype organ 源码不再回退到 `base_membrane` / `cognitive_gateway` 短模块导入
+- 已将 `nucleus/Z-Spore/archetypes/organs/kiro_adapter.py` 的物理文件直装 `spec_from_file_location(...)` 收敛到 canonical `nucleus.Z_Spore.engine.agent_daemon_base`
+- 已扩展 `tests/unit/nucleus/test_archetype_organs_import_hygiene.py`，锁定这 4 份 archetype organ 源码不再回退到 `base_membrane` / `cognitive_gateway` / `spec_from_file_location` 短模块导入
 - 已验证：
   - `tests/unit/nucleus/test_archetype_organs_import_hygiene.py`
   - 共 `2 passed in 0.17s`

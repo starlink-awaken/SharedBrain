@@ -29,8 +29,6 @@ Summary: 'Kiro CLI adapter daemon — wraps kiro-cli subprocess and joins B-OS A
 # 依据: Gemini-CLI 任务指令 + Kiro《A2A 群体通信协议 v1.0》
 # -------------------------------------------------------------
 
-# 导入基类
-import importlib.util
 import json
 import logging
 import os
@@ -45,22 +43,7 @@ _log = logging.getLogger(__name__)
 
 __all__ = ["KiroTaskResult", "KiroAdapterDaemon"]
 
-
-def load_module(name: str, path: str):
-    spec = importlib.util.spec_from_file_location(name, path)
-    if spec is None or spec.loader is None:
-        raise ImportError(f"Cannot load module {name} from {path}")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
-# 加载依赖
-base_membrane_mod = load_module("base_membrane", "Z-Microkernel/organs/base_membrane.py")
-BaseMembrane = base_membrane_mod.BaseMembrane
-
-agent_daemon_mod = load_module("agent_daemon_base", "Z-Microkernel/organs/agent_daemon_base.py")
-AgentDaemonBase = agent_daemon_mod.AgentDaemonBase
+from nucleus.Z_Spore.engine.agent_daemon_base import AgentDaemonBase
 
 
 @dataclass
