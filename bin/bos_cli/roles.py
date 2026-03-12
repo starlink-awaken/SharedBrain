@@ -28,8 +28,9 @@ import argparse
 import sys
 from typing import Any
 
-from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
 import click
+
+from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
 
 # ---------------------------------------------------------------------------
 # Optional rich console (graceful fallback for bare environments)

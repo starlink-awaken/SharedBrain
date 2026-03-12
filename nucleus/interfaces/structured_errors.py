@@ -294,7 +294,7 @@ class StructuredError(Exception):
         domain: str,
         severity: str = "ERROR",
         context: dict[str, Any] | None = None,
-    ) -> "StructuredError":
+    ) -> StructuredError:
         """Wrap any exception as a :class:`StructuredError`."""
         ctx: dict[str, Any] = dict(context or {})
         ctx.setdefault("exception_type", type(exc).__name__)

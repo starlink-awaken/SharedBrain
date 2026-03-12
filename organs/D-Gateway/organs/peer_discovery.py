@@ -19,7 +19,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, PeerDiscovery)}
 # 功能 ⊢ {Bootstrap, Add_Peer, Find_Peers, Evict_Stale}
 # =============================================================================
-
 import hashlib
 import logging
 import time

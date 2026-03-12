@@ -26,7 +26,6 @@ Authority: organs/D-Gateway/AGENTS.md
 # 功能 ⊢ {bootstrap, discover_peers, announce, get_announcements, ping}
 # =============================================================================
 
-import hashlib
 import logging
 import time
 import uuid

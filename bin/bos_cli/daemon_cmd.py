@@ -33,6 +33,7 @@ import sys
 import time
 import urllib.request
 from pathlib import Path
+
 import click
 
 BOS_API_PORT = int(os.environ.get("BOS_API_PORT", "7420"))

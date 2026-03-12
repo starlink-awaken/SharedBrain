@@ -12,7 +12,6 @@ import os
 import shlex
 import signal
 import subprocess
-import sys
 import threading
 import time
 import uuid
@@ -342,7 +341,10 @@ class Hatcher(BaseMembrane):
             return f"local:{payload!r}"
         # For other task types fall back to MockProvider when available
         try:
-            from organs.D_Execution.organs.llm.provider import LLMRequest, MockLLMProvider  # noqa: PLC0415
+            from organs.D_Execution.organs.llm.provider import (  # noqa: PLC0415
+                LLMRequest,
+                MockLLMProvider,
+            )
 
             if task_type in ("llm_generate", "async_llm_generate"):
                 provider = MockLLMProvider()

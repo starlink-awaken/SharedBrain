@@ -31,8 +31,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
 import click
+
+from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
 
 ensure_project_root_on_sys_path()
 

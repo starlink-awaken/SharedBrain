@@ -68,10 +68,11 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # TenantManager import
 # ---------------------------------------------------------------------------
+import click
+
 from nucleus.interfaces.tenant import (  # noqa: E402
     TenantManager,
 )
-import click
 
 _manager = TenantManager()
 

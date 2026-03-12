@@ -33,6 +33,7 @@ import sqlite3
 import time
 from pathlib import Path
 from typing import Any
+
 import click
 
 # ---------------------------------------------------------------------------
@@ -286,7 +287,6 @@ def handle_memory_query(args: argparse.Namespace) -> None:
 
     if include_private:
         # Elevated access acknowledged — audit notice printed to stderr
-        import sys
 
         click.echo("[AUDIT] --include-private accessed: private/hot tier queried. "
             "Requires elevated access.", err=True)

@@ -50,7 +50,10 @@ _MOCK_KEY_SENTINEL = "MOCK_KEY"
 def _try_import_mock_provider():
     """懒加载 MockLLMProvider，避免循环依赖。"""
     try:
-        from organs.D_Execution.organs.llm.provider import MockLLMProvider, LLMRequest  # noqa: PLC0415
+        from organs.D_Execution.organs.llm.provider import (  # noqa: PLC0415
+            LLMRequest,
+            MockLLMProvider,
+        )
         return MockLLMProvider, LLMRequest
     except ImportError:
         return None, None

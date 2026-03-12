@@ -22,8 +22,9 @@ import argparse
 import sys
 from typing import Any, TypedDict
 
-from .bootstrap import ensure_project_root_on_sys_path
 import click
+
+from .bootstrap import ensure_project_root_on_sys_path
 
 ensure_project_root_on_sys_path()
 

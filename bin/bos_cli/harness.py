@@ -20,12 +20,12 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 import argparse
 import json
 import sqlite3
-import sys
 from pathlib import Path
 from typing import Any
 
-from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
 import click
+
+from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
 
 ensure_project_root_on_sys_path()
 

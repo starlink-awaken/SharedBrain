@@ -29,12 +29,12 @@ import argparse
 import hashlib
 import importlib.util
 import json
-import sys
 from datetime import date
 from typing import Any
 
-from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
 import click
+
+from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
 
 # ---------------------------------------------------------------------------
 # SOUL.md constitutional axioms — rotated daily in the Axiom Footer

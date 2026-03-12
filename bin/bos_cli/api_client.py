@@ -32,8 +32,9 @@ import urllib.request
 from collections.abc import Callable
 from typing import Any
 
-from .ui import print_warning
 import click
+
+from .ui import print_warning
 
 _BOS_API_PORT = int(os.environ.get("BOS_API_PORT", "7420"))
 DAEMON_URL = os.environ.get("BOS_DAEMON_URL", f"http://127.0.0.1:{_BOS_API_PORT}")

@@ -29,9 +29,10 @@ import json
 import re
 import sys
 
+import click
+
 from .api_client import DaemonConnectionError, make_request
 from .ui import console, print_error, print_info
-import click
 
 # ---------------------------------------------------------------------------
 # Natural-language router

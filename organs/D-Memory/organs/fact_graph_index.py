@@ -15,6 +15,8 @@ Authority: organs/D-Memory/AGENTS.md
 """
 from __future__ import annotations
 
+import logging
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,9 +25,7 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, ClosureTableIndex)}
 # 功能 ⊢ {O1_Ancestor_Lookup, O1_Descendant_Lookup, Transitive_Closure}
 # =============================================================================
-
 import sqlite3
-import logging
 
 _log = logging.getLogger(__name__)
 

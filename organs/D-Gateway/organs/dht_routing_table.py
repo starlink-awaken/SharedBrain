@@ -19,7 +19,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, DHTRoutingTable)}
 # 功能 ⊢ {Add_Node, Remove_Node, Find_Closest, Serialize}
 # =============================================================================
-
 import logging
 import time
 from dataclasses import dataclass, field

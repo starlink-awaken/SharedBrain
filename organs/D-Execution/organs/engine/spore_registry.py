@@ -9,7 +9,6 @@ Layer: L3
 import fnmatch
 import logging
 import os
-import sys
 from pathlib import Path
 from threading import RLock
 from typing import Any
