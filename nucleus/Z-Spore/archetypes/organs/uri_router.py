@@ -28,6 +28,7 @@ Summary: 'IURIRouter re-exported from D-Execution canonical location'
 # This module re-exports it so Z-Spore archetypes can depend on the interface
 # without introducing a circular dependency on the full D-Execution domain.
 
+import importlib
 import logging
 
 _log = logging.getLogger(__name__)
@@ -35,7 +36,7 @@ _log = logging.getLogger(__name__)
 __all__ = ["IURIRouter", "URIRouterProxy"]
 
 try:
-    from organs.D_Execution.organs.uri_router import IURIRouter  # canonical
+    IURIRouter = importlib.import_module("organs.D_Execution.organs.uri_router").IURIRouter
 except ImportError:
     # Fallback: define locally if D-Execution is not yet available
     from abc import ABC, abstractmethod
@@ -67,8 +68,8 @@ class URIRouterProxy(IURIRouter):
     """
 
     def __init__(self, synapse_registry=None):
-        from organs.D_Execution.organs.uri_router import BosURIRouter  # noqa: PLC0415
-        self._inner = BosURIRouter(synapse_registry=synapse_registry)
+        bos_uri_router = importlib.import_module("organs.D_Execution.organs.uri_router").BosURIRouter
+        self._inner = bos_uri_router(synapse_registry=synapse_registry)
 
     def resolve_uri(self, uri: str) -> str | None:
         return self._inner.resolve_uri(uri)
