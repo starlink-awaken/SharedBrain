@@ -39,6 +39,7 @@ import os
 import re
 import sys
 from pathlib import Path
+import click
 
 # Configuration
 ROOT_ALLOWLIST = {
@@ -154,7 +155,7 @@ def scan_lonely_nesting(root_path: Path) -> list[str]:
 
 def main():
     root_path = Path(os.getcwd())
-    print(f"🔍 Scanning structure in: {root_path}")
+    click.echo(f"🔍 Scanning structure in: {root_path}")
 
     errors = []
     errors.extend(scan_root_sanctity(root_path))
@@ -162,21 +163,21 @@ def main():
     # Nesting is a warning for now
     warnings = scan_lonely_nesting(root_path)
 
-    print("\n📋 Scan Results:")
+    click.echo("\n📋 Scan Results:")
 
     if warnings:
-        print("\n⚠️  Warnings (Clean these up later):")
+        click.echo("\n⚠️  Warnings (Clean these up later):")
         for w in warnings:
-            print(f"  {w}")
+            click.echo(f"  {w}")
 
     if errors:
-        print("\n❌ Errors (MUST FIX):")
+        click.echo("\n❌ Errors (MUST FIX):")
         for e in errors:
-            print(f"  {e}")
-        print(f"\nFAILURE: Found {len(errors)} structural violations.")
+            click.echo(f"  {e}")
+        click.echo(f"\nFAILURE: Found {len(errors)} structural violations.")
         sys.exit(1)
 
-    print("\n✅ Structure Clean. Z-Spore Approved.")
+    click.echo("\n✅ Structure Clean. Z-Spore Approved.")
     sys.exit(0)
 
 

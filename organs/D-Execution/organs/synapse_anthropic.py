@@ -140,4 +140,4 @@ if __name__ == "__main__":
     api_key = os.environ.get("BOS_ANTHROPIC_KEY", "MOCK")
     url = os.environ.get("BOS_ANTHROPIC_URL", "https://api.longcat.chat/anthropic")
     synapse = AnthropicSynapse(api_key=api_key, base_url=url)
-    print(f"Anthropic Synapse (Longcat) Status: {synapse.validate_internal_state()}")
+    _log.info("Anthropic Synapse (Longcat) Status: %s", synapse.validate_internal_state())

@@ -29,11 +29,9 @@ Configuration infrastructure for loading and resolving settings.
 
 from nucleus.Z_Microkernel.infrastructure.config.config_loader import ConfigLoader
 
-# EnvResolver is in D-Execution
-try:
-    from organs.D_Execution.organs.engine.env_resolver import EnvResolver
-except ImportError:
-    EnvResolver = None
+# EnvResolver is in D-Execution — ARCH-01: no upward import from Z-Microkernel.
+# Resolved at runtime via the D-Execution organ or dependency injection.
+EnvResolver = None  # type: ignore[assignment]
 
 __all__ = [
     "ConfigLoader",

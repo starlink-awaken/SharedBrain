@@ -12,6 +12,7 @@ from __future__ import annotations
 
 
 import argparse
+import click
 
 
 def register_doctor_parser(subparsers: argparse._SubParsersAction) -> None:  # type: ignore[type-arg]
@@ -46,9 +47,9 @@ def handle_doctor(args: argparse.Namespace) -> None:
                 for r in report.results
             ],
         }
-        print(_json.dumps(output, indent=2))
+        click.echo(_json.dumps(output, indent=2))
     else:
-        print(report.summary())
+        click.echo(report.summary())
 
     if getattr(args, "fail_fast", False) and report.failed > 0:
         raise SystemExit(1)

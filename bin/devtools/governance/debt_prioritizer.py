@@ -38,6 +38,7 @@ from datetime import datetime
 from enum import Enum
 from pathlib import Path
 from typing import Any
+import click
 
 
 class DebtCategory(Enum):
@@ -343,9 +344,9 @@ def main():
 
     if args.output:
         Path(args.output).write_text(report, encoding="utf-8")
-        print(f"Report written to {args.output}")
+        click.echo(f"Report written to {args.output}")
     else:
-        print(report)
+        click.echo(report)
 
 
 if __name__ == "__main__":

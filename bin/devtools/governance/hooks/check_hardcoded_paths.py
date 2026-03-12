@@ -23,6 +23,7 @@ Pre-commit hook: Check for hardcoded database paths
 import re
 import sys
 from pathlib import Path
+import click
 
 # Patterns that indicate hardcoded paths
 HARDCODED_PATTERNS = [
@@ -59,7 +60,7 @@ def check_file(file_path: Path) -> list:
                     break
 
     except Exception as e:
-        print(f"⚠️  Warning: Could not read {file_path}: {e}")
+        click.echo(f"⚠️  Warning: Could not read {file_path}: {e}")
 
     return violations
 
@@ -82,25 +83,25 @@ def main():
             all_violations[file_path] = violations
 
     if all_violations:
-        print("❌ ERROR: Hardcoded database paths found!")
-        print("")
-        print("Please use ProjectPaths instead of hardcoded paths:")
-        print("")
+        click.echo("❌ ERROR: Hardcoded database paths found!")
+        click.echo("")
+        click.echo("Please use ProjectPaths instead of hardcoded paths:")
+        click.echo("")
 
         for file_path, violations in all_violations.items():
-            print(f"  {file_path}:")
+            click.echo(f"  {file_path}:")
             for v in violations[:3]:  # Show first 3
-                print(f"    Line {v['line']}: {v['content'][:80]}")
+                click.echo(f"    Line {v['line']}: {v['content'][:80]}")
             if len(violations) > 3:
-                print(f"    ... and {len(violations) - 3} more")
-            print("")
+                click.echo(f"    ... and {len(violations) - 3} more")
+            click.echo("")
 
-        print("Example fix:")
-        print("  OLD: db_path = \"organs/D-Economy/data/ACT-metabolic.db\"")
-        print("  NEW: db_path = str(ProjectPaths.get_db_path(\"economy\", \"metabolic.db\"))")
-        print("")
-        print("Add import: from nucleus.Z_Microkernel.organs.paths import ProjectPaths")
-        print("")
+        click.echo("Example fix:")
+        click.echo("  OLD: db_path = \"organs/D-Economy/data/ACT-metabolic.db\"")
+        click.echo("  NEW: db_path = str(ProjectPaths.get_db_path(\"economy\", \"metabolic.db\"))")
+        click.echo("")
+        click.echo("Add import: from nucleus.Z_Microkernel.organs.paths import ProjectPaths")
+        click.echo("")
         sys.exit(1)
 
     sys.exit(0)

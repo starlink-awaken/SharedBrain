@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+import click
 
 SCAN_DIRS = ["organs", "nucleus", "bin/bos_cli"]
 REQUIRED_FIELDS = ["Type", "Status"]
@@ -77,26 +78,26 @@ def main() -> None:
     unauthorized_root = scan_root()
     total = len(ok) + len(missing)
 
-    print(f"Metadata Audit: {total} files scanned")
-    print(f"  ✅ Has frontmatter: {len(ok)}")
-    print(f"  ❌ Missing frontmatter: {len(missing)}")
+    click.echo(f"Metadata Audit: {total} files scanned")
+    click.echo(f"  ✅ Has frontmatter: {len(ok)}")
+    click.echo(f"  ❌ Missing frontmatter: {len(missing)}")
 
     if unauthorized_root:
-        print(f"  ❌ Unauthorized root-level modules: {len(unauthorized_root)}")
+        click.echo(f"  ❌ Unauthorized root-level modules: {len(unauthorized_root)}")
         for f in unauthorized_root:
-            print(f"    - {f}")
+            click.echo(f"    - {f}")
 
     if missing:
-        print("\nMissing frontmatter:")
+        click.echo("\nMissing frontmatter:")
         for f in missing[:20]:
-            print(f"  {f}")
+            click.echo(f"  {f}")
         if len(missing) > 20:
-            print(f"  ... and {len(missing) - 20} more")
+            click.echo(f"  ... and {len(missing) - 20} more")
 
         if args.fix:
             for f in missing:
                 add_skeleton(f)
-            print(f"\n✅ Added skeleton frontmatter to {len(missing)} files")
+            click.echo(f"\n✅ Added skeleton frontmatter to {len(missing)} files")
 
     if args.strict and (missing or unauthorized_root):
         raise SystemExit(1)

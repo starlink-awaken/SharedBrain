@@ -33,6 +33,7 @@ from collections.abc import Callable
 from typing import Any
 
 from .ui import print_warning
+import click
 
 _BOS_API_PORT = int(os.environ.get("BOS_API_PORT", "7420"))
 DAEMON_URL = os.environ.get("BOS_DAEMON_URL", f"http://127.0.0.1:{_BOS_API_PORT}")
@@ -185,9 +186,9 @@ def make_request(path: str, method: str = "GET", payload: dict = None) -> dict:
             )
     except urllib.error.URLError as e:
         # UX-02: actionable error message with explicit next step
-        print("❌ Cannot connect to B-OS daemon")
-        print("   → Run: bos daemon start")
-        print(f"   → Expected: http://127.0.0.1:{_BOS_API_PORT}")
+        click.echo("❌ Cannot connect to B-OS daemon")
+        click.echo("   → Run: bos daemon start")
+        click.echo(f"   → Expected: http://127.0.0.1:{_BOS_API_PORT}")
         raise DaemonConnectionError(
             f"Could not connect to B-OS Daemon at {DAEMON_URL}. Is it running?",
             url=DAEMON_URL,

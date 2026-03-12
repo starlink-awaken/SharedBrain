@@ -66,9 +66,7 @@ class EnergyDistributor(BaseMembrane):
             return True
 
         total_budget = parent.estimated_eu
-        print(
-            f"🔋 [Economy] 正在执行能量分配 ({strategy}): 总预算 {total_budget} EU -> {len(children)} 个子粒子"
-        )
+        _log.info("🔋 [Economy] 正在执行能量分配 (%s): 总预算 %s EU -> %s 个子粒子", strategy, total_budget, len(children))
 
         if strategy == "FIXED":
             if not explicit_shares:
@@ -108,7 +106,7 @@ class EnergyDistributor(BaseMembrane):
                     child.estimated_eu = total_budget * weight
 
         else:
-            print(f"⚠️ [Economy] 未知分配策略: {strategy}，采用均分")
+            _log.warning("⚠️ [Economy] 未知分配策略: %s，采用均分", strategy)
             share = total_budget / len(children)
             for child in children:
                 child.estimated_eu = share

@@ -73,6 +73,7 @@ from organs.D_Memory.organs.nks.graph_store import (
 )
 from organs.D_Memory.organs.nks.query_engine import GraphQueryEngine
 from organs.D_Memory.organs.nks.tree_sitter_extractor import TreeSitterExtractor
+import click
 
 # =============================================================================
 # Data Classes for Benchmark Results
@@ -307,7 +308,7 @@ class NKSBenchmark:
                 total_relations += len(result.relations)
             except Exception as e:
                 if os.environ.get("BOS_DEBUG"):
-                    print(f"  Error extracting {file_path}: {e}")
+                    click.echo(f"  Error extracting {file_path}: {e}")
 
         elapsed = time.perf_counter() - start
         current, peak = tracemalloc.get_traced_memory()
@@ -415,7 +416,7 @@ class NKSBenchmark:
 
                 except Exception as e:
                     if os.environ.get("BOS_DEBUG"):
-                        print(f"  Error indexing {file_path}: {e}")
+                        click.echo(f"  Error indexing {file_path}: {e}")
 
         _, elapsed = self._measure_time(index_all)
 
@@ -465,7 +466,7 @@ class NKSBenchmark:
 
                 except Exception as e:
                     if os.environ.get("BOS_DEBUG"):
-                        print(f"  Error indexing {file_path}: {e}")
+                        click.echo(f"  Error indexing {file_path}: {e}")
 
         _, elapsed = self._measure_time(index_incremental)
 
@@ -488,7 +489,7 @@ class NKSBenchmark:
         # Get some entities to query
         all_entities = store.search_entities(name_pattern="%", limit=100)
         if len(all_entities) < 2:
-            print("  Warning: Not enough entities for query benchmarks")
+            click.echo("  Warning: Not enough entities for query benchmarks")
             return results
 
         # Benchmark 1: Entity Lookup
@@ -665,18 +666,18 @@ class NKSBenchmark:
         """
         parallel_workers = parallel_workers or [2, 4, 8]
 
-        print(f"\n{'='*60}")
-        print("NKS Performance Benchmark Suite")
-        print(f"{'='*60}")
-        print(f"Codebase: {self.root_dir}")
-        print(f"Files: {len(self.python_files)}")
-        print(f"Temp DB: {self.db_path}")
+        click.echo(f"\n{'='*60}")
+        click.echo("NKS Performance Benchmark Suite")
+        click.echo(f"{'='*60}")
+        click.echo(f"Codebase: {self.root_dir}")
+        click.echo(f"Files: {len(self.python_files)}")
+        click.echo(f"Temp DB: {self.db_path}")
 
         system_info = self._get_system_info()
-        print(f"\nSystem: {system_info.cpu_count} CPUs, {system_info.memory_gb} GB RAM")
+        click.echo(f"\nSystem: {system_info.cpu_count} CPUs, {system_info.memory_gb} GB RAM")
 
         dataset = self._get_dataset_info()
-        print(f"Dataset: {dataset.total_files} files, {dataset.total_size_mb} MB")
+        click.echo(f"Dataset: {dataset.total_files} files, {dataset.total_size_mb} MB")
 
         report = BenchmarkReport(
             timestamp=datetime.now().isoformat(),
@@ -690,73 +691,73 @@ class NKSBenchmark:
 
         # === Extraction Benchmarks ===
         if extraction:
-            print(f"\n{'='*60}")
-            print("EXTRACTION BENCHMARKS")
-            print(f"{'='*60}")
+            click.echo(f"\n{'='*60}")
+            click.echo("EXTRACTION BENCHMARKS")
+            click.echo(f"{'='*60}")
 
-            print("\n[1/4] Sequential extraction...")
+            click.echo("\n[1/4] Sequential extraction...")
             seq_result = self.benchmark_sequential_extraction(sample_size)
             report.extraction["sequential"] = seq_result
-            print(f"  Time: {seq_result.time_s}s")
-            print(f"  Throughput: {seq_result.files_per_sec} files/sec")
-            print(f"  Entities: {seq_result.total_entities}")
-            print(f"  Peak Memory: {seq_result.memory_peak_mb} MB")
+            click.echo(f"  Time: {seq_result.time_s}s")
+            click.echo(f"  Throughput: {seq_result.files_per_sec} files/sec")
+            click.echo(f"  Entities: {seq_result.total_entities}")
+            click.echo(f"  Peak Memory: {seq_result.memory_peak_mb} MB")
 
             for workers in parallel_workers:
-                print(f"\n[2/4] Parallel extraction ({workers} workers)...")
+                click.echo(f"\n[2/4] Parallel extraction ({workers} workers)...")
                 par_result = self.benchmark_parallel_extraction(workers, sample_size)
                 par_result.speedup = round(seq_result.time_s / par_result.time_s, 2)
                 report.extraction[f"parallel_{workers}"] = par_result
-                print(f"  Time: {par_result.time_s}s")
-                print(f"  Throughput: {par_result.files_per_sec} files/sec")
-                print(f"  Speedup: {par_result.speedup}x")
-                print(f"  Peak Memory: {par_result.memory_peak_mb} MB")
+                click.echo(f"  Time: {par_result.time_s}s")
+                click.echo(f"  Throughput: {par_result.files_per_sec} files/sec")
+                click.echo(f"  Speedup: {par_result.speedup}x")
+                click.echo(f"  Peak Memory: {par_result.memory_peak_mb} MB")
 
         # === Indexing Benchmarks ===
         if indexing:
-            print(f"\n{'='*60}")
-            print("INDEXING BENCHMARKS")
-            print(f"{'='*60}")
+            click.echo(f"\n{'='*60}")
+            click.echo("INDEXING BENCHMARKS")
+            click.echo(f"{'='*60}")
 
-            print("\n[1/2] Full index...")
+            click.echo("\n[1/2] Full index...")
             full_result = self.benchmark_full_indexing()
             report.indexing["full_index"] = full_result
-            print(f"  Time: {full_result.time_s}s")
-            print(f"  Entities/sec: {full_result.entities_per_sec}")
+            click.echo(f"  Time: {full_result.time_s}s")
+            click.echo(f"  Entities/sec: {full_result.entities_per_sec}")
 
-            print("\n[2/2] Incremental index (10% changed)...")
+            click.echo("\n[2/2] Incremental index (10% changed)...")
             incr_result = self.benchmark_incremental_indexing(change_pct=0.1)
             incr_result.speedup = round(full_result.time_s / incr_result.time_s, 2)
             report.indexing["incremental_10pct"] = incr_result
-            print(f"  Time: {incr_result.time_s}s")
-            print(f"  Speedup vs full: {incr_result.speedup}x")
+            click.echo(f"  Time: {incr_result.time_s}s")
+            click.echo(f"  Speedup vs full: {incr_result.speedup}x")
 
         # === Query Benchmarks ===
         if queries:
-            print(f"\n{'='*60}")
-            print("QUERY BENCHMARKS")
-            print(f"{'='*60}")
+            click.echo(f"\n{'='*60}")
+            click.echo("QUERY BENCHMARKS")
+            click.echo(f"{'='*60}")
 
             query_results = self.benchmark_queries()
             report.queries = query_results
 
             for name, result in query_results.items():
-                print(f"\n[{name}]")
-                print(f"  Cold: {result.cold_ms}ms")
-                print(f"  Warm: {result.warm_ms}ms")
-                print(f"  Cache speedup: {result.cache_speedup}x")
+                click.echo(f"\n[{name}]")
+                click.echo(f"  Cold: {result.cold_ms}ms")
+                click.echo(f"  Warm: {result.warm_ms}ms")
+                click.echo(f"  Cache speedup: {result.cache_speedup}x")
 
         # === Memory Benchmarks ===
         if memory:
-            print(f"\n{'='*60}")
-            print("MEMORY BENCHMARKS")
-            print(f"{'='*60}")
+            click.echo(f"\n{'='*60}")
+            click.echo("MEMORY BENCHMARKS")
+            click.echo(f"{'='*60}")
 
             mem_result = self.benchmark_memory()
             report.memory = mem_result
-            print(f"\n  Peak Memory: {mem_result.peak_mb} MB")
-            print(f"  Per 1000 entities: {mem_result.per_1000_entities_mb} MB")
-            print(f"  Graph DB size: {mem_result.graph_size_mb} MB")
+            click.echo(f"\n  Peak Memory: {mem_result.peak_mb} MB")
+            click.echo(f"  Per 1000 entities: {mem_result.per_1000_entities_mb} MB")
+            click.echo(f"  Graph DB size: {mem_result.graph_size_mb} MB")
 
         # Cleanup
         if self.db_path.exists():
@@ -1050,7 +1051,7 @@ def main() -> int:
     benchmark = NKSBenchmark(root_dir=args.root)
 
     if len(benchmark.python_files) == 0:
-        print(f"Error: No Python files found in {args.root}", file=sys.stderr)
+        click.echo(f"Error: No Python files found in {args.root}", err=True)
         return 1
 
     # Run benchmarks
@@ -1066,21 +1067,21 @@ def main() -> int:
     # Generate console output
     console_output = format_console_report(report)
     if not args.quiet:
-        print(console_output)
+        click.echo(console_output)
 
     # Write JSON output
     if args.output:
         json_data = json.dumps(report.to_dict(), indent=2)
         args.output.write_text(json_data)
         if not args.quiet:
-            print(f"\nJSON report written to: {args.output}")
+            click.echo(f"\nJSON report written to: {args.output}")
 
     # Write Markdown output
     if args.markdown:
         md_data = generate_markdown_report(report)
         args.markdown.write_text(md_data)
         if not args.quiet:
-            print(f"Markdown report written to: {args.markdown}")
+            click.echo(f"Markdown report written to: {args.markdown}")
 
     return 0
 

@@ -23,6 +23,7 @@ import json
 import os
 import time
 from pathlib import Path
+import click
 
 
 class WorkspaceMapper:
@@ -33,9 +34,9 @@ class WorkspaceMapper:
         self.projects = []
 
     def scan(self):
-        print(f"🔍 [Mapper] 正在扫描工作空间: {self.root}")
+        click.echo(f"🔍 [Mapper] 正在扫描工作空间: {self.root}")
         if not self.root.exists():
-            print(f"❌ 路径不存在: {self.root}")
+            click.echo(f"❌ 路径不存在: {self.root}")
             return
 
         for item in self.root.iterdir():
@@ -113,7 +114,7 @@ class WorkspaceMapper:
                 "status": "QUEUED",
             }
         )
-        print(f"  [+] 识别项目: {p.name}")
+        click.echo(f"  [+] 识别项目: {p.name}")
 
     def _save_results(self):
         with open(self.map_file_json, "w", encoding="utf-8") as f:
@@ -135,7 +136,7 @@ class WorkspaceMapper:
                     f"| {p['name']} | {p['marker']} | {p['file_count']} | {langs} | {p['status']} |\n"
                 )
 
-        print(f"✅ [Mapper] 扫描完成。识别到 {len(self.projects)} 个项目。")
+        click.echo(f"✅ [Mapper] 扫描完成。识别到 {len(self.projects)} 个项目。")
 
 
 def main(argv=None):

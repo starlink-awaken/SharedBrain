@@ -25,6 +25,7 @@ This script removes all deprecated redirect files and updates imports throughout
 import re
 import sys
 from pathlib import Path
+import click
 
 # Project root
 ROOT = Path(__file__).parent.parent.parent.parent
@@ -123,19 +124,19 @@ class DeprecatedFileCleaner:
 
     def scan_deprecated_files(self):
         """Scan for deprecated files."""
-        print("\n📁 Scanning for deprecated files...")
+        click.echo("\n📁 Scanning for deprecated files...")
 
         for file_path in DEPRECATED_FILES:
             full_path = ROOT / file_path
             if full_path.exists():
                 self.files_to_delete.append(full_path)
-                print(f"  Found: {file_path}")
+                click.echo(f"  Found: {file_path}")
 
-        print(f"\n✓ Found {len(self.files_to_delete)} deprecated files")
+        click.echo(f"\n✓ Found {len(self.files_to_delete)} deprecated files")
 
     def scan_import_usage(self):
         """Scan for files using deprecated imports."""
-        print("\n🔍 Scanning for deprecated import usage...")
+        click.echo("\n🔍 Scanning for deprecated import usage...")
 
         # Scan all Python files
         python_files = list(ROOT.glob("**/*.py"))
@@ -159,13 +160,13 @@ class DeprecatedFileCleaner:
                         self.import_updates.append((py_file, old_pattern, new_import))
                         break
             except Exception as e:
-                print(f"  ⚠️ Error reading {py_file}: {e}")
+                click.echo(f"  ⚠️ Error reading {py_file}: {e}")
 
-        print(f"\n✓ Found {len(self.files_to_update)} files with deprecated imports")
+        click.echo(f"\n✓ Found {len(self.files_to_update)} files with deprecated imports")
 
     def update_imports(self):
         """Update deprecated imports to new locations."""
-        print("\n📝 Updating imports...")
+        click.echo("\n📝 Updating imports...")
 
         updated_count = 0
 
@@ -182,16 +183,16 @@ class DeprecatedFileCleaner:
                         py_file.write_text(content, encoding='utf-8')
 
                     updated_count += 1
-                    print(f"  ✓ Updated: {py_file.relative_to(ROOT)}")
+                    click.echo(f"  ✓ Updated: {py_file.relative_to(ROOT)}")
 
             except Exception as e:
-                print(f"  ✗ Error updating {py_file}: {e}")
+                click.echo(f"  ✗ Error updating {py_file}: {e}")
 
-        print(f"\n✓ Updated {updated_count} files")
+        click.echo(f"\n✓ Updated {updated_count} files")
 
     def delete_deprecated_files(self):
         """Delete deprecated files."""
-        print("\n🗑️  Deleting deprecated files...")
+        click.echo("\n🗑️  Deleting deprecated files...")
 
         deleted_count = 0
 
@@ -201,16 +202,16 @@ class DeprecatedFileCleaner:
                     file_path.unlink()
 
                 deleted_count += 1
-                print(f"  ✓ Deleted: {file_path.relative_to(ROOT)}")
+                click.echo(f"  ✓ Deleted: {file_path.relative_to(ROOT)}")
 
             except Exception as e:
-                print(f"  ✗ Error deleting {file_path}: {e}")
+                click.echo(f"  ✗ Error deleting {file_path}: {e}")
 
-        print(f"\n✓ Deleted {deleted_count} files")
+        click.echo(f"\n✓ Deleted {deleted_count} files")
 
     def cleanup_empty_directories(self):
         """Remove empty directories left after file deletion."""
-        print("\n🧹 Cleaning up empty directories...")
+        click.echo("\n🧹 Cleaning up empty directories...")
 
         # Directories that might be empty after cleanup
         potential_empty_dirs = [
@@ -251,41 +252,41 @@ class DeprecatedFileCleaner:
                             dir_path.rmdir()
 
                         removed_count += 1
-                        print(f"  ✓ Removed empty directory: {dir_path.relative_to(ROOT)}")
+                        click.echo(f"  ✓ Removed empty directory: {dir_path.relative_to(ROOT)}")
 
                     except Exception as e:
-                        print(f"  ⚠️ Could not remove {dir_path}: {e}")
+                        click.echo(f"  ⚠️ Could not remove {dir_path}: {e}")
 
-        print(f"\n✓ Removed {removed_count} empty directories")
+        click.echo(f"\n✓ Removed {removed_count} empty directories")
 
     def generate_report(self):
         """Generate cleanup report."""
-        print("\n" + "=" * 80)
-        print("DEPRECATED FILES CLEANUP REPORT")
-        print("=" * 80)
+        click.echo("\n" + "=" * 80)
+        click.echo("DEPRECATED FILES CLEANUP REPORT")
+        click.echo("=" * 80)
 
-        print(f"\nFiles to delete: {len(self.files_to_delete)}")
-        print(f"Files to update: {len(self.files_to_update)}")
-        print(f"Import updates: {len(self.import_updates)}")
+        click.echo(f"\nFiles to delete: {len(self.files_to_delete)}")
+        click.echo(f"Files to update: {len(self.files_to_update)}")
+        click.echo(f"Import updates: {len(self.import_updates)}")
 
         if self.dry_run:
-            print("\n⚠️  DRY RUN MODE - No changes were made")
-            print("Run with --execute to apply changes")
+            click.echo("\n⚠️  DRY RUN MODE - No changes were made")
+            click.echo("Run with --execute to apply changes")
         else:
-            print("\n✅ Changes applied successfully")
+            click.echo("\n✅ Changes applied successfully")
 
-        print("\n" + "=" * 80)
+        click.echo("\n" + "=" * 80)
 
     def run(self):
         """Run the cleanup process."""
-        print("=" * 80)
-        print("DEPRECATED FILES CLEANUP")
-        print("=" * 80)
+        click.echo("=" * 80)
+        click.echo("DEPRECATED FILES CLEANUP")
+        click.echo("=" * 80)
 
         if self.dry_run:
-            print("\n⚠️  Running in DRY RUN mode")
+            click.echo("\n⚠️  Running in DRY RUN mode")
         else:
-            print("\n⚠️  Running in EXECUTE mode - changes will be applied!")
+            click.echo("\n⚠️  Running in EXECUTE mode - changes will be applied!")
 
         self.scan_deprecated_files()
         self.scan_import_usage()

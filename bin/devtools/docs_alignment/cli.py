@@ -37,6 +37,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+import click
 
 # 添加父目录到路径以便导入
 sys.path.insert(0, str(Path(__file__).parent))
@@ -137,24 +138,24 @@ def run_scan(args):
     output_dir.mkdir(parents=True, exist_ok=True)
 
     if not args.skip_docs:
-        print(f"\n📄 扫描文档目录：{docs_dir}")
+        click.echo(f"\n📄 扫描文档目录：{docs_dir}")
         doc_extractor = DocStatementExtractor()
         doc_extractor.extract_from_directory(docs_dir)
         doc_extractor.export_ast(output_dir / "doc-ast.json")
-        print(f"  文档 AST: {output_dir / 'doc-ast.json'}")
+        click.echo(f"  文档 AST: {output_dir / 'doc-ast.json'}")
     else:
-        print("\n⏭️  跳过文档扫描")
+        click.echo("\n⏭️  跳过文档扫描")
 
     if not args.skip_code:
-        print(f"\n🔍 扫描代码目录：{code_dir}")
+        click.echo(f"\n🔍 扫描代码目录：{code_dir}")
         impl_scanner = ImplementationScanner(code_dir)
         impl_scanner.scan()
         impl_scanner.export_manifest(output_dir / "impl-manifest.json")
-        print(f"  实现清单：{output_dir / 'impl-manifest.json'}")
+        click.echo(f"  实现清单：{output_dir / 'impl-manifest.json'}")
     else:
-        print("\n⏭️  跳过代码扫描")
+        click.echo("\n⏭️  跳过代码扫描")
 
-    print("\n✅ 扫描完成")
+    click.echo("\n✅ 扫描完成")
 
 
 def run_diff(args):
@@ -168,13 +169,13 @@ def run_diff(args):
     output = Path(args.output)
 
     if not doc_ast.exists():
-        print(f"错误：文档 AST 文件不存在：{doc_ast}")
-        print("请先运行：python -m docs.tools.cli scan")
+        click.echo(f"错误：文档 AST 文件不存在：{doc_ast}")
+        click.echo("请先运行：python -m docs.tools.cli scan")
         sys.exit(1)
 
     if not impl_manifest.exists():
-        print(f"错误：实现清单文件不存在：{impl_manifest}")
-        print("请先运行：python -m docs.tools.cli scan")
+        click.echo(f"错误：实现清单文件不存在：{impl_manifest}")
+        click.echo("请先运行：python -m docs.tools.cli scan")
         sys.exit(1)
 
     analyzer = DiffAnalyzer()
@@ -183,13 +184,11 @@ def run_diff(args):
 
     alignment_rate = report.matched_count / max(1, report.total_declarations) * 100
 
-    print("\n✅ 差异分析完成:")
-    print(f"  对齐率：{alignment_rate:.1f}%")
-    print(
-        f"  差异分布：A={report.diff_type_a}, B={report.diff_type_b}, "
-        f"C={report.diff_type_c}, D={report.diff_type_d}"
-    )
-    print(f"  报告：{output}")
+    click.echo("\n✅ 差异分析完成:")
+    click.echo(f"  对齐率：{alignment_rate:.1f}%")
+    click.echo(f"  差异分布：A={report.diff_type_a}, B={report.diff_type_b}, "
+        f"C={report.diff_type_c}, D={report.diff_type_d}")
+    click.echo(f"  报告：{output}")
 
 
 def run_report(args):
@@ -198,7 +197,7 @@ def run_report(args):
     output = Path(args.output)
 
     if not input_path.exists():
-        print(f"错误：输入文件不存在：{input_path}")
+        click.echo(f"错误：输入文件不存在：{input_path}")
         sys.exit(1)
 
     with open(input_path, encoding="utf-8") as f:
@@ -213,7 +212,7 @@ def run_report(args):
     elif args.format == "json":
         output.write_text(json.dumps(data, indent=2, ensure_ascii=False))
 
-    print(f"✅ 报告已生成：{output}")
+    click.echo(f"✅ 报告已生成：{output}")
 
 
 def run_fix(args):
@@ -221,7 +220,7 @@ def run_fix(args):
     input_path = Path(args.input)
 
     if not input_path.exists():
-        print(f"错误：输入文件不存在：{input_path}")
+        click.echo(f"错误：输入文件不存在：{input_path}")
         sys.exit(1)
 
     with open(input_path, encoding="utf-8") as f:
@@ -239,33 +238,33 @@ def run_fix(args):
     ]
 
     if not to_fix:
-        print("无需修复的项目")
+        click.echo("无需修复的项目")
         return
 
-    print(f"发现 {len(to_fix)} 个需要修复的项目:")
+    click.echo(f"发现 {len(to_fix)} 个需要修复的项目:")
     for rec in to_fix:
-        print(f"  - {rec['declaration_name']}: {rec['action']} ({rec['diff_type']})")
+        click.echo(f"  - {rec['declaration_name']}: {rec['action']} ({rec['diff_type']})")
 
     if not auto_confirm and not dry_run:
         confirm = input("\n确认执行修复？[y/N]: ")
         if confirm.lower() != "y":
-            print("已取消")
+            click.echo("已取消")
             return
 
     # 执行修复
     fixed_count = 0
     for rec in to_fix:
         if dry_run:
-            print(f"  [DRY RUN] 修复 {rec['declaration_name']}")
+            click.echo(f"  [DRY RUN] 修复 {rec['declaration_name']}")
         else:
             success = apply_fix(rec)
             if success:
                 fixed_count += 1
-                print(f"  ✅ 修复 {rec['declaration_name']}")
+                click.echo(f"  ✅ 修复 {rec['declaration_name']}")
             else:
-                print(f"  ❌ 修复失败 {rec['declaration_name']}")
+                click.echo(f"  ❌ 修复失败 {rec['declaration_name']}")
 
-    print(f"\n修复完成：{fixed_count}/{len(to_fix)}")
+    click.echo(f"\n修复完成：{fixed_count}/{len(to_fix)}")
 
 
 def run_verify(args):
@@ -281,7 +280,7 @@ def run_verify(args):
         summary = data["summary"]
     else:
         # 否则重新扫描和分析
-        print("🔍 运行扫描...")
+        click.echo("🔍 运行扫描...")
         output_dir = Path(".doc-alignment-output")
         output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -321,22 +320,22 @@ def run_verify(args):
 
     # 检查对齐率
     if alignment_rate_value < threshold:
-        print(f"❌ 验证失败：对齐率 {summary['alignment_rate']}% < 阈值 {threshold}%")
+        click.echo(f"❌ 验证失败：对齐率 {summary['alignment_rate']}% < 阈值 {threshold}%")
         sys.exit(1)
 
     # 检查失败条件
     fail_on = args.fail_on
     if fail_on == "any" and summary["total_diffs"] > 0:
-        print(f"❌ 验证失败：发现 {summary['total_diffs']} 个差异")
+        click.echo(f"❌ 验证失败：发现 {summary['total_diffs']} 个差异")
         sys.exit(1)
     elif fail_on == "type_b" and summary["diff_type_b"] > 0:
-        print(f"❌ 验证失败：发现 {summary['diff_type_b']} 个 Type B 差异 (实现缺失)")
+        click.echo(f"❌ 验证失败：发现 {summary['diff_type_b']} 个 Type B 差异 (实现缺失)")
         sys.exit(1)
     elif fail_on == "type_d" and summary["diff_type_d"] > 0:
-        print(f"❌ 验证失败：发现 {summary['diff_type_d']} 个 Type D 差异 (实现偏差)")
+        click.echo(f"❌ 验证失败：发现 {summary['diff_type_d']} 个 Type D 差异 (实现偏差)")
         sys.exit(1)
 
-    print(f"✅ 验证通过：对齐率 {summary['alignment_rate']}%")
+    click.echo(f"✅ 验证通过：对齐率 {summary['alignment_rate']}%")
 
     # 输出结果
     output_path = Path(args.output)

@@ -23,6 +23,7 @@ import sys
 from typing import Any
 
 from .bootstrap import ensure_project_root_on_sys_path
+import click
 
 ensure_project_root_on_sys_path()
 
@@ -44,10 +45,10 @@ except ImportError:
     _RICH = False
 
     def print_error(msg: str) -> None:
-        print(f"[ERROR] {msg}", file=sys.stderr)
+        click.echo(f"[ERROR] {msg}", err=True)
 
     def print_info(msg: str) -> None:
-        print(f"[INFO] {msg}")
+        click.echo(f"[INFO] {msg}")
 
 
 # ---------------------------------------------------------------------------
@@ -124,11 +125,11 @@ def handle_workflow_list() -> None:
     if _RICH:
         console.rule("[bold cyan]Execution Strategies")
     else:
-        print("\n=== Execution Strategies ===")
+        click.echo("\n=== Execution Strategies ===")
     for name, info in _STRATEGIES.items():
         risk_icon = {"low": "🟢", "medium": "🟡", "high": "🔴"}.get(str(info["risk"]), "⚪")
-        print(f"  {name:<26}  {risk_icon}  {info['description']}")
-    print()
+        click.echo(f"  {name:<26}  {risk_icon}  {info['description']}")
+    click.echo()
 
 
 def handle_workflow_thinking() -> None:
@@ -136,10 +137,10 @@ def handle_workflow_thinking() -> None:
     if _RICH:
         console.rule("[bold cyan]Thinking Paths")
     else:
-        print("\n=== Thinking Paths ===")
+        click.echo("\n=== Thinking Paths ===")
     for name, description in _THINKING_PATHS.items():
-        print(f"  {name:<22}  {description}")
-    print()
+        click.echo(f"  {name:<22}  {description}")
+    click.echo()
 
 
 def handle_workflow_recommend(constraint: str) -> None:
@@ -149,15 +150,15 @@ def handle_workflow_recommend(constraint: str) -> None:
     for key, strategy in _CONSTRAINT_MAP.items():
         if key in constraint_lower:
             strategy_info = _STRATEGIES[strategy]
-            print(f"\nRecommended strategy for '{constraint}': {strategy}")
-            print(f"  {strategy_info['description']}")
-            print(f"  Best for : {strategy_info['best_for']}")
-            print(f"  Risk     : {strategy_info['risk']}")
+            click.echo(f"\nRecommended strategy for '{constraint}': {strategy}")
+            click.echo(f"  {strategy_info['description']}")
+            click.echo(f"  Best for : {strategy_info['best_for']}")
+            click.echo(f"  Risk     : {strategy_info['risk']}")
             return
     # Fallback
-    print(f"\nNo specific match for '{constraint}'. Defaulting to: sequential")
-    print(f"  {_STRATEGIES['sequential']['description']}")
-    print(f"  Best for : {_STRATEGIES['sequential']['best_for']}")
+    click.echo(f"\nNo specific match for '{constraint}'. Defaulting to: sequential")
+    click.echo(f"  {_STRATEGIES['sequential']['description']}")
+    click.echo(f"  Best for : {_STRATEGIES['sequential']['best_for']}")
 
 
 def handle_workflow_report() -> None:
@@ -165,12 +166,12 @@ def handle_workflow_report() -> None:
     if _RICH:
         console.rule("[bold cyan]Workflow Summary")
     else:
-        print("\n=== Workflow Summary ===")
-    print(f"  Registered strategies  : {len(_STRATEGIES)}")
-    print(f"  Thinking paths         : {len(_THINKING_PATHS)}")
-    print(f"  Constraint keywords    : {', '.join(_CONSTRAINT_MAP.keys())}")
-    print()
-    print("  Gate review checklist items (standard):")
+        click.echo("\n=== Workflow Summary ===")
+    click.echo(f"  Registered strategies  : {len(_STRATEGIES)}")
+    click.echo(f"  Thinking paths         : {len(_THINKING_PATHS)}")
+    click.echo(f"  Constraint keywords    : {', '.join(_CONSTRAINT_MAP.keys())}")
+    click.echo()
+    click.echo("  Gate review checklist items (standard):")
     gate_items = [
         "tests_increase",
         "ruff_clean",
@@ -179,8 +180,8 @@ def handle_workflow_report() -> None:
         "docs_updated",
     ]
     for item in gate_items:
-        print(f"    - {item}")
-    print()
+        click.echo(f"    - {item}")
+    click.echo()
 
 
 def handle_workflow(args: argparse.Namespace) -> None:

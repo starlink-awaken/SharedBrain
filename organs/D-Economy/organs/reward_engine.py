@@ -1,4 +1,6 @@
 """
+import logging
+_log = logging.getLogger(__name__)
 ---
 Type: Organ
 Status: ACTIVE
@@ -21,7 +23,7 @@ class RewardEngine(BaseMembrane):
 
     def process_experience(self, exp: Experience):
         """[核心] 处理一个物理经验，并转化为系统激励"""
-        print(f"🎁 [Reward] 正在解析经验: {exp.id} (Action: {exp.action})")
+        _log.info("🎁 [Reward] 正在解析经验: %s (Action: %s)", exp.id, exp.action)
 
         # 1. 计算基础 Utility
         # 成功则 1.0，失败则 0.0，未来可接入更复杂的评审逻辑
@@ -32,7 +34,7 @@ class RewardEngine(BaseMembrane):
         delta = 0.1 if is_success else -0.5
         self._update_node_reputation(exp.id, delta)  # 假设经验ID与实例ID存在关联
 
-        print(f"  💸 产生效用值: {utility} Utility. 信誉修正: {delta}")
+        _log.info("  💸 产生效用值: %s Utility. 信誉修正: %s", utility, delta)
         return utility
 
     def apply_feedback(self, instance_id: str, success: bool, duration_ms: float):

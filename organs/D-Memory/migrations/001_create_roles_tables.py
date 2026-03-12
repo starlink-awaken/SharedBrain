@@ -34,7 +34,7 @@ def migrate(db_path):
     """
     Apply the roles schema to the database.
     """
-    print(f"Migrating database at {db_path}...")
+    _log.info("Migrating database at %s...", db_path)
 
     # Read schema file
     schema_path = os.path.join(os.path.dirname(__file__), "../data/schema/roles_schema.sql")
@@ -47,10 +47,10 @@ def migrate(db_path):
         cursor = conn.cursor()
         cursor.executescript(schema_sql)
         conn.commit()
-        print("Migration successful.")
+        _log.info("Migration successful.")
     except Exception as e:
         conn.rollback()
-        print(f"Migration failed: {e}")
+        _log.error("Migration failed: %s", e)
         raise
     finally:
         conn.close()
@@ -58,7 +58,7 @@ def migrate(db_path):
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        print("Usage: python 001_create_roles_tables.py <db_path>")
+        _log.info("Usage: python 001_create_roles_tables.py <db_path>")
         sys.exit(1)
 
     migrate(sys.argv[1])

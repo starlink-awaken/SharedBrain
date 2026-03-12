@@ -24,6 +24,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 
 import os
 import sys
+import click
 
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(project_root, "nucleus"))
@@ -36,7 +37,7 @@ try:
     registry_mod = importlib.import_module("Z-Microkernel.organs.capability_registry")
     from agent_orchestrator import ArterialOrchestrator
 except Exception as e:
-    print(f"Error initializing tools: {e}")
+    click.echo(f"Error initializing tools: {e}")
     sys.exit(1)
 
 
@@ -118,11 +119,11 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     if args.command == "discover":
-        print(discover_swarm())
+        click.echo(discover_swarm())
     elif args.command == "vision":
         if not args.text:
-            print("Error: --text is required for vision command.")
+            click.echo("Error: --text is required for vision command.")
         else:
-            print(execute_vision(args.text))
+            click.echo(execute_vision(args.text))
     elif args.command == "inbox":
-        print(check_inbox())
+        click.echo(check_inbox())

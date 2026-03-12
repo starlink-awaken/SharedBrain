@@ -35,6 +35,7 @@ import hashlib
 import shutil
 import sys
 from pathlib import Path
+import click
 
 
 class SSOTSync:
@@ -53,15 +54,15 @@ class SSOTSync:
     def validate_source_integrity(self) -> bool:
         """验证 SSOT 完整性"""
         if not self.ssot_root.exists():
-            print(f"❌ SSOT 目录不存在: {self.ssot_root}")
+            click.echo(f"❌ SSOT 目录不存在: {self.ssot_root}")
             return False
 
         md_files = list(self.ssot_root.glob("*.md"))
         if not md_files:
-            print(f"❌ SSOT 目录中没有 .md 文件: {self.ssot_root}")
+            click.echo(f"❌ SSOT 目录中没有 .md 文件: {self.ssot_root}")
             return False
 
-        print(f"✅ SSOT 完整性验证通过: {len(md_files)} 个文件")
+        click.echo(f"✅ SSOT 完整性验证通过: {len(md_files)} 个文件")
         return True
 
     def check_copy_modifications(self) -> list[Path]:
@@ -85,9 +86,9 @@ class SSOTSync:
 
     def sync(self, force: bool = False) -> bool:
         """执行同步"""
-        print("🔄 开始 SSOT 同步...")
-        print(f"   SSOT: {self.ssot_root}")
-        print(f"   副本: {self.copy_root}")
+        click.echo("🔄 开始 SSOT 同步...")
+        click.echo(f"   SSOT: {self.ssot_root}")
+        click.echo(f"   副本: {self.copy_root}")
 
         # 1. 验证 SSOT 完整性
         if not self.validate_source_integrity():
@@ -96,19 +97,19 @@ class SSOTSync:
         # 2. 检查副本修改
         modified = self.check_copy_modifications()
         if modified and not force:
-            print("\n⚠️  警告: 以下副本被修改:")
+            click.echo("\n⚠️  警告: 以下副本被修改:")
             for f in modified:
-                print(f"   - {f}")
-            print("\n使用 --force 覆盖，或手动修复")
+                click.echo(f"   - {f}")
+            click.echo("\n使用 --force 覆盖，或手动修复")
             return False
 
         if self.dry_run:
-            print("\n📝 [Dry Run] 预览同步操作:")
+            click.echo("\n📝 [Dry Run] 预览同步操作:")
 
         # 3. 清理副本目录
         if self.copy_root.exists():
             if self.dry_run:
-                print(f"   - 清理: {self.copy_root}")
+                click.echo(f"   - 清理: {self.copy_root}")
             else:
                 shutil.rmtree(self.copy_root)
 
@@ -119,7 +120,7 @@ class SSOTSync:
         copied_count = 0
         for ssot_file in sorted(self.ssot_root.glob("*.md")):
             if self.dry_run:
-                print(f"   - 复制: {ssot_file.name}")
+                click.echo(f"   - 复制: {ssot_file.name}")
             else:
                 shutil.copy2(ssot_file, self.copy_root)
                 self.changes.append(f"Copied: {ssot_file.name}")
@@ -128,7 +129,7 @@ class SSOTSync:
         # 5. 创建 .readonly 标记
         readonly_marker = self.copy_root / ".readonly"
         if self.dry_run:
-            print("   - 创建: .readonly")
+            click.echo("   - 创建: .readonly")
         else:
             readonly_marker.write_text(
                 """
@@ -143,45 +144,45 @@ class SSOTSync:
             )
 
         if self.dry_run:
-            print(f"\n✅ [Dry Run] 预览完成: 将复制 {copied_count} 个文件")
+            click.echo(f"\n✅ [Dry Run] 预览完成: 将复制 {copied_count} 个文件")
         else:
-            print(f"\n✅ 同步完成: 复制了 {copied_count} 个文件")
+            click.echo(f"\n✅ 同步完成: 复制了 {copied_count} 个文件")
 
         return True
 
     def check(self) -> bool:
         """检查是否已同步"""
-        print("🔍 检查 SSOT 同步状态...")
+        click.echo("🔍 检查 SSOT 同步状态...")
 
         # 检查 SSOT 是否存在
         if not self.ssot_root.exists():
-            print("❌ SSOT 目录不存在")
+            click.echo("❌ SSOT 目录不存在")
             return False
 
         # 检查副本是否存在
         if not self.copy_root.exists():
-            print("❌ 副本目录不存在")
+            click.echo("❌ 副本目录不存在")
             return False
 
         # 检查 .readonly 标记
         readonly_marker = self.copy_root / ".readonly"
         if not readonly_marker.exists():
-            print("⚠️  副本缺少 .readonly 标记")
+            click.echo("⚠️  副本缺少 .readonly 标记")
 
         # 检查文件数量
         ssot_files = {f.name for f in self.ssot_root.glob("*.md")}
         copy_files = {f.name for f in self.copy_root.glob("*.md")}
 
         if ssot_files == copy_files:
-            print(f"✅ 文件列表一致: {len(ssot_files)} 个文件")
+            click.echo(f"✅ 文件列表一致: {len(ssot_files)} 个文件")
         else:
-            print("❌ 文件列表不一致")
+            click.echo("❌ 文件列表不一致")
             missing_in_copy = ssot_files - copy_files
             extra_in_copy = copy_files - ssot_files
             if missing_in_copy:
-                print(f"   副本缺失: {missing_in_copy}")
+                click.echo(f"   副本缺失: {missing_in_copy}")
             if extra_in_copy:
-                print(f"   副本多余: {extra_in_copy}")
+                click.echo(f"   副本多余: {extra_in_copy}")
             return False
 
         # 检查文件内容
@@ -194,11 +195,11 @@ class SSOTSync:
             copy_hash = self._hash_file(copy_file)
 
             if ssot_hash != copy_hash:
-                print(f"❌ 内容不一致: {filename}")
+                click.echo(f"❌ 内容不一致: {filename}")
                 all_match = False
 
         if all_match:
-            print("✅ 所有文件内容一致")
+            click.echo("✅ 所有文件内容一致")
             return True
         else:
             return False
@@ -230,21 +231,21 @@ def main():
         sys.exit(0 if success else 1)
     else:
         # 默认: 检查并提示
-        print("SSOT 单向同步工具")
-        print("")
-        print("使用方式:")
-        print("  --check    检查同步状态")
-        print("  --sync     执行同步")
-        print("  --force    强制覆盖副本修改")
-        print("  --dry-run  预览操作")
-        print("")
-        print("示例:")
-        print("  bin/devtools/sync_ssot.py --check")
-        print("  bin/devtools/sync_ssot.py --sync")
-        print("  bin/devtools/sync_ssot.py --sync --force")
+        click.echo("SSOT 单向同步工具")
+        click.echo("")
+        click.echo("使用方式:")
+        click.echo("  --check    检查同步状态")
+        click.echo("  --sync     执行同步")
+        click.echo("  --force    强制覆盖副本修改")
+        click.echo("  --dry-run  预览操作")
+        click.echo("")
+        click.echo("示例:")
+        click.echo("  bin/devtools/sync_ssot.py --check")
+        click.echo("  bin/devtools/sync_ssot.py --sync")
+        click.echo("  bin/devtools/sync_ssot.py --sync --force")
 
         # 默认执行检查
-        print("\n" + "=" * 60)
+        click.echo("\n" + "=" * 60)
         syncer.check()
 
 

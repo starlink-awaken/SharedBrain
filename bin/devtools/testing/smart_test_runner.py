@@ -55,6 +55,7 @@ sys.path.insert(
 from graph_store import GraphStore
 from query_engine import GraphQueryEngine
 from smart_test_selector import SmartTestSelector
+import click
 
 
 def get_default_paths():
@@ -98,19 +99,19 @@ def cmd_select(args):
 
     # Output results
     if args.json:
-        print(json.dumps(report.to_dict(), indent=2))
+        click.echo(json.dumps(report.to_dict(), indent=2))
     else:
-        print(report.get_summary())
-        print()
-        print("Selected Tests (top 10):")
+        click.echo(report.get_summary())
+        click.echo()
+        click.echo("Selected Tests (top 10):")
         for test in report.selected_tests[:10]:
             func = f"::{test.test_function}" if test.test_function else ""
-            print(f"  [{test.priority}] {test.test_file}{func}")
-            print(f"      Reason: {test.selection_reason}")
-            print(f"      Duration: {test.estimated_duration:.1f}s, Coverage: {test.coverage_score:.1%}")
+            click.echo(f"  [{test.priority}] {test.test_file}{func}")
+            click.echo(f"      Reason: {test.selection_reason}")
+            click.echo(f"      Duration: {test.estimated_duration:.1f}s, Coverage: {test.coverage_score:.1%}")
 
         if len(report.selected_tests) > 10:
-            print(f"  ... and {len(report.selected_tests) - 10} more")
+            click.echo(f"  ... and {len(report.selected_tests) - 10} more")
 
     return 0
 
@@ -132,10 +133,10 @@ def cmd_history(args):
     success = selector.update_test_history(test_results)
 
     if success:
-        print(f"✅ Updated history with {len(test_results)} test results")
+        click.echo(f"✅ Updated history with {len(test_results)} test results")
         return 0
     else:
-        print("❌ Failed to update history")
+        click.echo("❌ Failed to update history")
         return 1
 
 
@@ -167,16 +168,16 @@ def cmd_discover(args):
                 for t in tests
             ],
         }
-        print(json.dumps(result, indent=2))
+        click.echo(json.dumps(result, indent=2))
     else:
-        print(f"Discovered {len(tests)} tests:")
+        click.echo(f"Discovered {len(tests)} tests:")
         for test in tests[:20]:
             func = f"::{test.test_function}" if test.test_function else ""
             cls = f" (in {test.test_class})" if test.test_class else ""
-            print(f"  {test.test_file}{func}{cls}")
+            click.echo(f"  {test.test_file}{func}{cls}")
 
         if len(tests) > 20:
-            print(f"  ... and {len(tests) - 20} more")
+            click.echo(f"  ... and {len(tests) - 20} more")
 
     return 0
 
@@ -194,20 +195,20 @@ def cmd_analyze(args):
     analysis = selector.analyze_test_failure_patterns(args.test_file)
 
     if "error" in analysis:
-        print(f"❌ {analysis['error']}")
+        click.echo(f"❌ {analysis['error']}")
         return 1
 
-    print(f"Failure Analysis for {args.test_file}:")
-    print(f"  Total Runs: {analysis['total_runs']}")
-    print(f"  Failures: {analysis['failures']}")
-    print(f"  Failure Rate: {analysis['failure_rate']:.1%}")
-    print(f"  Average Duration: {analysis['avg_duration']:.2f}s")
-    print(f"  Is Flaky: {'Yes' if analysis['is_flaky'] else 'No'}")
+    click.echo(f"Failure Analysis for {args.test_file}:")
+    click.echo(f"  Total Runs: {analysis['total_runs']}")
+    click.echo(f"  Failures: {analysis['failures']}")
+    click.echo(f"  Failure Rate: {analysis['failure_rate']:.1%}")
+    click.echo(f"  Average Duration: {analysis['avg_duration']:.2f}s")
+    click.echo(f"  Is Flaky: {'Yes' if analysis['is_flaky'] else 'No'}")
 
     if analysis["common_failure_files"]:
-        print("  Common Files in Failures:")
+        click.echo("  Common Files in Failures:")
         for file, count in analysis["common_failure_files"][:5]:
-            print(f"    - {file}: {count} times")
+            click.echo(f"    - {file}: {count} times")
 
     return 0
 

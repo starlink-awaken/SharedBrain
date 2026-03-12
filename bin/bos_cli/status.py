@@ -34,6 +34,7 @@ from datetime import date
 from typing import Any
 
 from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
+import click
 
 # ---------------------------------------------------------------------------
 # SOUL.md constitutional axioms — rotated daily in the Axiom Footer
@@ -79,13 +80,13 @@ except ImportError:
     _RICH = False
 
     def print_error(msg: str) -> None:
-        print(f"[ERROR] {msg}", file=sys.stderr)
+        click.echo(f"[ERROR] {msg}", err=True)
 
     def print_info(msg: str) -> None:
-        print(f"[INFO] {msg}")
+        click.echo(f"[INFO] {msg}")
 
     def print_success(msg: str) -> None:
-        print(f"[OK] {msg}")
+        click.echo(f"[OK] {msg}")
 
 
 def _coerce_int(value: object, default: int = 0) -> int:
@@ -473,18 +474,18 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     hlt_listening = bool(hlt_port.get("listening", False)) if isinstance(hlt_port, dict) else False
 
     console.rule("[bold cyan]B-OS System Status")
-    print("══════════════════════════════════════")
-    print(f"Health:      {health_icon} {health}")
-    print(f"Daemon:      {daemon_indicator}")
-    print(f"域:          {active_domains}/{configured_domains} 已配置  (organs/D-* 目录数)")
-    print(f"API 端口:    {_port_indicator(api_listening, 7420)}")
-    print(f"MCP 端口:    {_port_indicator(mcp_listening, 7421)}")
-    print(f"健康端口:    {_port_indicator(hlt_listening, 8080)}")
-    print(f"Uptime:      {uptime}")
-    print(f"测试文件:    {tests_discovered} 个已发现 (运行状态: N/A — 请执行 bos test)")
-    print()
+    click.echo("══════════════════════════════════════")
+    click.echo(f"Health:      {health_icon} {health}")
+    click.echo(f"Daemon:      {daemon_indicator}")
+    click.echo(f"域:          {active_domains}/{configured_domains} 已配置  (organs/D-* 目录数)")
+    click.echo(f"API 端口:    {_port_indicator(api_listening, 7420)}")
+    click.echo(f"MCP 端口:    {_port_indicator(mcp_listening, 7421)}")
+    click.echo(f"健康端口:    {_port_indicator(hlt_listening, 8080)}")
+    click.echo(f"Uptime:      {uptime}")
+    click.echo(f"测试文件:    {tests_discovered} 个已发现 (运行状态: N/A — 请执行 bos test)")
+    click.echo()
 
-    print("Domain Maturity:")
+    click.echo("Domain Maturity:")
     domains = data.get("domains", [])
     if isinstance(domains, list):
         for domain in domains:
@@ -493,31 +494,31 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
             bar = str(domain.get("bar", _progress_bar(pct)))
             note = str(domain.get("note", ""))
             if verbose:
-                print(f"  {name:<20} {bar}  {pct:3d}%  — {note}")
+                click.echo(f"  {name:<20} {bar}  {pct:3d}%  — {note}")
             else:
-                print(f"  {name:<20} {bar}  {pct:3d}%")
-    print()
+                click.echo(f"  {name:<20} {bar}  {pct:3d}%")
+    click.echo()
 
     alerts_data = data.get("alerts", {})
     alert_count = 0
     if isinstance(alerts_data, dict):
         alert_count = _coerce_int(alerts_data.get("active", 0))
-    print(f"Recent Alerts:     {alert_count} active")
+    click.echo(f"Recent Alerts:     {alert_count} active")
 
     workers_data = data.get("workers", {})
     if isinstance(workers_data, dict):
         worker_avail = workers_data.get("subsystem_available", False)
         worker_count = _coerce_int(workers_data.get("count", 0))
         if worker_avail:
-            print(f"Active Workers:    {worker_count}")
+            click.echo(f"Active Workers:    {worker_count}")
         else:
-            print("Active Workers:    (subsystem offline)")
+            click.echo("Active Workers:    (subsystem offline)")
 
     last_gate = data.get("last_gate_review")
     if last_gate:
-        print(f"Last Gate Review:  {last_gate}")
+        click.echo(f"Last Gate Review:  {last_gate}")
     else:
-        print("Last Gate Review:  (none recorded)")
+        click.echo("Last Gate Review:  (none recorded)")
 
     # Evolution metrics line
     evo_data = data.get("evolution", {})
@@ -526,27 +527,23 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
         adrs = evo_data.get("adrs", 0)
         success_pct = evo_data.get("success_rate_pct", 0.0)
         if isinstance(success_pct, (float, int)):
-            print(
-                f"Evolution:         {archetypes} archetypes, {adrs} ADRs, {success_pct:.1f}% success rate"
-            )
+            click.echo(f"Evolution:         {archetypes} archetypes, {adrs} ADRs, {success_pct:.1f}% success rate")
         else:
-            print(
-                f"Evolution:         {archetypes} archetypes, {adrs} ADRs, success rate unavailable"
-            )
+            click.echo(f"Evolution:         {archetypes} archetypes, {adrs} ADRs, success rate unavailable")
     else:
-        print("Evolution:         (subsystem offline)")
+        click.echo("Evolution:         (subsystem offline)")
 
     if verbose:
         probes = data.get("probes", {})
         if probes and isinstance(probes, dict):
-            print()
-            print("Subsystem Probes:")
+            click.echo()
+            click.echo("Subsystem Probes:")
             for probe_name, probe_data in probes.items():
                 avail = (
                     probe_data.get("available", False) if isinstance(probe_data, dict) else False
                 )
                 icon = "✅" if avail else "⚠️"
-                print(f"  {icon} {probe_name}")
+                click.echo(f"  {icon} {probe_name}")
 
     # ── Axiom Footer (PRD-009) ──────────────────────────────────────────────
     axiom = _daily_axiom()
@@ -555,7 +552,7 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     domains_a = data.get("domains_active", 0)
     domains_t = data.get("domains_configured", data.get("domains_total", "?"))
     tests_n = data.get("tests_discovered", "?")
-    print()
+    click.echo()
     if _RICH and console is not None:
         try:
             from rich.text import Text
@@ -568,12 +565,12 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
             footer.append(axiom, style="italic dim cyan")
             console.print(footer)
         except Exception:  # noqa: BLE001
-            print(f"B-OS v{version_str} │ {domains_a}/{domains_t} 域 │ {tests_n} 测试文件已发现")
-            print(f"  ⚡ {axiom}")
+            click.echo(f"B-OS v{version_str} │ {domains_a}/{domains_t} 域 │ {tests_n} 测试文件已发现")
+            click.echo(f"  ⚡ {axiom}")
     else:
-        print(f"B-OS v{version_str} │ {domains_a}/{domains_t} 域 │ {tests_n} 测试文件已发现")
-        print(f"  ⚡ {axiom}")
-    print()
+        click.echo(f"B-OS v{version_str} │ {domains_a}/{domains_t} 域 │ {tests_n} 测试文件已发现")
+        click.echo(f"  ⚡ {axiom}")
+    click.echo()
 
 
 # ---------------------------------------------------------------------------
@@ -589,7 +586,7 @@ def handle_bos_status(args: argparse.Namespace) -> None:
     data = collect_system_status(verbose=verbose)
 
     if output_json:
-        print(json.dumps(data, indent=2, default=str))
+        click.echo(json.dumps(data, indent=2, default=str))
     else:
         _render_status_text(data, verbose=verbose)
 

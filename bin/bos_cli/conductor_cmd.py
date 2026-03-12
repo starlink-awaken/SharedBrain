@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Any
 
 from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
+import click
 
 ensure_project_root_on_sys_path()
 
@@ -53,13 +54,13 @@ except ImportError:
     _RICH = False
 
     def print_error(msg: str) -> None:
-        print(f"[ERROR] {msg}", file=sys.stderr)
+        click.echo(f"[ERROR] {msg}", err=True)
 
     def print_info(msg: str) -> None:
-        print(f"[INFO] {msg}")
+        click.echo(f"[INFO] {msg}")
 
     def print_success(msg: str) -> None:
-        print(f"[OK] {msg}")
+        click.echo(f"[OK] {msg}")
 
 
 # ---------------------------------------------------------------------------
@@ -135,22 +136,20 @@ def _handle_phase_plan(args: argparse.Namespace) -> None:
             }
 
     if output_json:
-        print(json.dumps(phase_info, indent=2))
+        click.echo(json.dumps(phase_info, indent=2))
     else:
         if "roadmap" in phase_info:
             console.rule("[bold cyan]Phase Roadmap")
             roadmap_data = phase_info["roadmap"]
             if isinstance(roadmap_data, list):
                 for entry in roadmap_data:
-                    print(
-                        f"  {entry.get('phase_id', ''):<12}  "
+                    click.echo(f"  {entry.get('phase_id', ''):<12}  "
                         f"[{entry.get('status', ''):<10}]  "
-                        f"{entry.get('name', '')}"
-                    )
+                        f"{entry.get('name', '')}")
         else:
             console.rule("[bold cyan]Phase Plan")
             for k, v in phase_info.items():
-                print(f"  {k:<16} {v}")
+                click.echo(f"  {k:<16} {v}")
 
 
 # ---------------------------------------------------------------------------
@@ -182,16 +181,16 @@ def _handle_cycle_run(args: argparse.Namespace) -> None:
             "description": "Dry run: no iteration executed. Would call CycleRunner with provided context.",
         }
         if output_json:
-            print(json.dumps(plan_info, indent=2))
+            click.echo(json.dumps(plan_info, indent=2))
         else:
             console.rule("[bold yellow]Cycle Run — DRY RUN")
-            print("  Would trigger: CycleRunner.run_iteration(context)")
+            click.echo("  Would trigger: CycleRunner.run_iteration(context)")
             if context:
-                print("  Context:")
+                click.echo("  Context:")
                 for k, v in context.items():
-                    print(f"    {k} = {v}")
+                    click.echo(f"    {k} = {v}")
             else:
-                print("  Context: (empty)")
+                click.echo("  Context: (empty)")
             print_info("Use without --dry-run to execute.")
         return
 
@@ -227,17 +226,17 @@ def _handle_cycle_run(args: argparse.Namespace) -> None:
     }
 
     if output_json:
-        print(json.dumps(result_info, indent=2))
+        click.echo(json.dumps(result_info, indent=2))
     else:
         console.rule("[bold cyan]Cycle Run — Result")
-        print(f"  Iteration ID : {iteration_id}")
-        print(f"  Phase        : {phase_num}")
-        print(f"  Title        : {title}")
-        print(f"  Plan Status  : {plan.status.value}")
+        click.echo(f"  Iteration ID : {iteration_id}")
+        click.echo(f"  Phase        : {phase_num}")
+        click.echo(f"  Title        : {title}")
+        click.echo(f"  Plan Status  : {plan.status.value}")
         if context:
-            print("  Context:")
+            click.echo("  Context:")
             for k, v in context.items():
-                print(f"    {k} = {v}")
+                click.echo(f"    {k} = {v}")
         print_success("Cycle iteration created successfully.")
 
 
@@ -279,17 +278,17 @@ def _handle_gate_review(args: argparse.Namespace) -> None:
         }
 
         if output_json:
-            print(json.dumps(gate_data, indent=2))
+            click.echo(json.dumps(gate_data, indent=2))
             return
 
         console.rule(f"[bold]Gate Review — Phase {effective_phase}")
         for r in results:
             icon = "✅" if r.passed else "❌"
-            print(f"  {icon}  [{r.name}]  {r.message}")
+            click.echo(f"  {icon}  [{r.name}]  {r.message}")
             if verbose and r.details:
                 for line in r.details.splitlines()[:3]:
-                    print(f"       {line}")
-        print()
+                    click.echo(f"       {line}")
+        click.echo()
 
         if overall_passed:
             print_success(f"Phase {effective_phase} gate review PASSED")
@@ -347,27 +346,27 @@ def _handle_gate_review(args: argparse.Namespace) -> None:
     }
 
     if output_json:
-        print(json.dumps(legacy_gate_data, indent=2))
+        click.echo(json.dumps(legacy_gate_data, indent=2))
         return
 
     console.rule(f"[bold]Gate Review — Phase {effective_phase}")
-    print(f"  Status       : {status_label}")
-    print(f"  Tests Passed : {result.tests_passed}")
-    print(f"  Tests Failed : {result.tests_failed}")
-    print(f"  Ruff Errors  : {result.ruff_errors}")
-    print(f"  Test Delta   : +{result.test_delta}")
-    print()
+    click.echo(f"  Status       : {status_label}")
+    click.echo(f"  Tests Passed : {result.tests_passed}")
+    click.echo(f"  Tests Failed : {result.tests_failed}")
+    click.echo(f"  Ruff Errors  : {result.ruff_errors}")
+    click.echo(f"  Test Delta   : +{result.test_delta}")
+    click.echo()
 
     if verbose:
-        print("  Gate Criteria:")
-        print(f"    min_tests_passed = {min_tests}")
-        print(f"    min_test_delta   = {min_delta}")
-        print()
+        click.echo("  Gate Criteria:")
+        click.echo(f"    min_tests_passed = {min_tests}")
+        click.echo(f"    min_test_delta   = {min_delta}")
+        click.echo()
         if result.details:
-            print("  Details:")
+            click.echo("  Details:")
             for detail in result.details:
-                print(f"    • {detail}")
-        print()
+                click.echo(f"    • {detail}")
+        click.echo()
 
     if result.passed:
         print_success(f"Phase {effective_phase} gate review PASSED")
@@ -394,9 +393,9 @@ def _handle_cycle(args: argparse.Namespace) -> None:
         purpose=args.purpose,
         gate_criteria=GateCriteria(),
     )
-    print(f"✅ Created phase plan: Phase {plan.phase_number} — {plan.title}")
-    print(f"   Milestones: {', '.join(plan.milestones) or '(none)'}")
-    print(f"   Status: {plan.status.value}")
+    click.echo(f"✅ Created phase plan: Phase {plan.phase_number} — {plan.title}")
+    click.echo(f"   Milestones: {', '.join(plan.milestones) or '(none)'}")
+    click.echo(f"   Status: {plan.status.value}")
 
 
 # ---------------------------------------------------------------------------
@@ -417,8 +416,8 @@ def handle_conductor(args: argparse.Namespace) -> None:
     elif cmd == "cycle":
         _handle_cycle(args)
     else:
-        print("Usage: bos conductor {phase-plan,cycle-run,gate-review} [options]")
-        print("Run 'bos conductor --help' for more information.")
+        click.echo("Usage: bos conductor {phase-plan,cycle-run,gate-review} [options]")
+        click.echo("Run 'bos conductor --help' for more information.")
 
 
 # ---------------------------------------------------------------------------

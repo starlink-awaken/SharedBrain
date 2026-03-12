@@ -40,7 +40,7 @@ Authority: organs/D-Gateway/AGENTS.md
 try:
     from mcp.server.fastmcp import FastMCP
 except ImportError:
-    print("Warning: mcp[cli] is not installed. Run: pip install 'mcp[cli]>=1.3.0'")
+    _log.warning("Warning: mcp[cli] is not installed. Run: pip install 'mcp[cli]>=1.3.0'")
     import sys
 
     sys.exit(1)

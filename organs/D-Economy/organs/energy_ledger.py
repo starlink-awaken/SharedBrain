@@ -237,7 +237,7 @@ class EnergyLedger(BaseMembrane):
         联动 D-Economy，基于表现自动调整角色的权重参数（Nectar 倍率）。
         delta: 权重变化量 (e.g., +0.1)
         """
-        print(f"🔋 [Economy] 正在调整 Worker {worker_id} 的经济杠杆 (Delta: {delta})...")
+        _log.info("🔋 [Economy] 正在调整 Worker %s 的经济杠杆 (Delta: %s)...", worker_id, delta)
         try:
             with self._get_connection() as conn:
                 conn.execute(

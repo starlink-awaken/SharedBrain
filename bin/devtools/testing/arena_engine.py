@@ -23,6 +23,7 @@ import time
 import uuid
 from pathlib import Path
 from typing import Any
+import click
 
 
 class ArenaEngine:
@@ -55,7 +56,7 @@ class ArenaEngine:
         """
         执行全局审议：扫描 FactGraph 中的执行事实，计算全息评分。
         """
-        print(f"🏟️ [Arena] Performing final review for vision: {vision_id}")
+        click.echo(f"🏟️ [Arena] Performing final review for vision: {vision_id}")
 
         graph = self._get_fact_graph()
 
@@ -87,15 +88,15 @@ class ArenaEngine:
             "timestamp": time.time()
         }
 
-        print(f"⚖️ [Arena] Global Review Result: {verdict} (Score: {score})")
+        click.echo(f"⚖️ [Arena] Global Review Result: {verdict} (Score: {score})")
         return report
 
     def run_benchmark(self, case_id: str, model_id: str = "default_agent"):
         """运行单次 Benchmark (保留自原有实现)"""
-        print(f"\n🏟️ [Arena] Starting benchmark '{case_id}' for agent '{model_id}'...")
+        click.echo(f"\n🏟️ [Arena] Starting benchmark '{case_id}' for agent '{model_id}'...")
 
         if case_id not in self.STATIC_CORPUS:
-            print(f"❌ Unknown case: {case_id}")
+            click.echo(f"❌ Unknown case: {case_id}")
             return
 
         from nucleus.Z_Microkernel.engine.workspace_manager import Manager as ws_manager
@@ -107,20 +108,20 @@ class ArenaEngine:
         # 1. 创建隔离 Worktree
         ws_res = ws_manager.create_workspace(task_id)
         if ws_res["status"] != "success":
-            print(f"❌ Failed to setup arena workspace: {ws_res.get('message')}")
+            click.echo(f"❌ Failed to setup arena workspace: {ws_res.get('message')}")
             return
 
         workspace_path = Path(ws_res["path"])
 
         # 2. 注入缺陷代码
-        print(f"💉 [Arena] Injecting static corpus to {workspace_path}...")
+        click.echo(f"💉 [Arena] Injecting static corpus to {workspace_path}...")
         for filename, content in case["files"].items():
             (workspace_path / filename).write_text(content)
 
         start_time = time.time()
 
         # 3. 呼叫 Agent (模拟)
-        print(f"🤖 [Arena] Dispatching agent '{model_id}' to fix the bug...")
+        click.echo(f"🤖 [Arena] Dispatching agent '{model_id}' to fix the bug...")
         fixed_code = "def divide(a, b):\n    if b == 0: return 0\n    return a / b\n"
         (workspace_path / "calculator.py").write_text(fixed_code)
 
@@ -141,13 +142,13 @@ class ArenaEngine:
 
         # 5. 清理
         ws_manager.remove_workspace(task_id)
-        print("🧹 [Arena] Arena workspace cleaned up.")
+        click.echo("🧹 [Arena] Arena workspace cleaned up.")
 
     def _generate_report(self, task_id: str, model_id: str, case_id: str, success: bool, duration: float):
         """生成评分报告 (保留自原有实现)"""
 
         # ... 数据库查询逻辑 (同 arena_runner) ...
-        print("\n📊 --- B-OS ARENA BENCHMARK REPORT ---")
-        print(f"Result    : {'✅ PASS' if success else '❌ FAIL'}")
-        print(f"Duration  : {duration:.2f} seconds")
-        print("---------------------------------------\n")
+        click.echo("\n📊 --- B-OS ARENA BENCHMARK REPORT ---")
+        click.echo(f"Result    : {'✅ PASS' if success else '❌ FAIL'}")
+        click.echo(f"Duration  : {duration:.2f} seconds")
+        click.echo("---------------------------------------\n")

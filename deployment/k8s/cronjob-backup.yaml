@@ -1,0 +1,86 @@
+# ---
+# B-OS Data Backup CronJob  (OPS-BACKUP-01)
+# ─────────────────────────────────────────
+# Runs daily at 02:00 UTC.
+# Retains the last 7 days of gzip-compressed backups.
+# Requires:
+#   bos-backup-pvc  (100 Gi, provisioned below)
+#   bos-data-pvc    (existing PVC — see pvc.yaml)
+# ServiceAccount: sharedbrain-bos-sa  (see rbac.yaml)
+# ---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bos-backup-pvc
+  namespace: sharedbrain
+  labels:
+    app: sharedbrain-bos
+    component: backup
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 100Gi
+  storageClassName: standard
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: bos-backup
+  namespace: sharedbrain
+  labels:
+    app: sharedbrain-bos
+    component: backup
+spec:
+  # Daily at 02:00 UTC
+  schedule: "0 2 * * *"
+  # Never run two backup jobs concurrently
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      # Two retries before marking as failed
+      backoffLimit: 2
+      template:
+        spec:
+          serviceAccountName: sharedbrain-bos-sa
+          restartPolicy: OnFailure
+          containers:
+          - name: backup
+            image: alpine:3.19
+            command:
+            - /bin/sh
+            - -c
+            - |
+              set -e
+              TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+              BACKUP_FILE="/backup/bos-data-${TIMESTAMP}.tar.gz"
+              echo "==> Starting backup: ${BACKUP_FILE}"
+              tar czf "${BACKUP_FILE}" /data
+              SIZE=$(du -h "${BACKUP_FILE}" | cut -f1)
+              echo "==> Backup completed: ${SIZE}"
+              # Cleanup: retain last 7 days
+              find /backup -name "bos-data-*.tar.gz" -mtime +7 -delete
+              echo "==> Cleanup done. Current backups:"
+              ls -lah /backup/
+            volumeMounts:
+            - name: bos-data
+              mountPath: /data
+              readOnly: true
+            - name: bos-backup
+              mountPath: /backup
+            resources:
+              requests:
+                cpu: "100m"
+                memory: "128Mi"
+              limits:
+                cpu: "500m"
+                memory: "512Mi"
+          volumes:
+          - name: bos-data
+            persistentVolumeClaim:
+              claimName: bos-data-pvc
+          - name: bos-backup
+            persistentVolumeClaim:
+              claimName: bos-backup-pvc

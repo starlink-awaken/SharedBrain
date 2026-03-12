@@ -15,12 +15,13 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 from pathlib import Path
+import click
 
 
 def list_roles():
     roles_dir = Path(__file__).parent.parent / "config" / "roles"
     if not roles_dir.exists():
-        print("No roles directory found")
+        click.echo("No roles directory found")
         return []
     return [f.stem for f in roles_dir.glob("*.md")]
 
@@ -28,24 +29,24 @@ def list_roles():
 def run_avatar_select():
     roles = list_roles()
     if not roles:
-        print("No roles available")
+        click.echo("No roles available")
         return
 
-    print("Available avatars:")
+    click.echo("Available avatars:")
     for i, role in enumerate(roles, 1):
-        print(f"  {i}. {role}")
+        click.echo(f"  {i}. {role}")
 
     try:
         choice = input("\nSelect avatar (number): ").strip()
         idx = int(choice) - 1
         if 0 <= idx < len(roles):
             selected = roles[idx]
-            print(f"\n>>> Possessing avatar: {selected}")
-            print("[TODO: Launch TUI with ContextInjector]")
+            click.echo(f"\n>>> Possessing avatar: {selected}")
+            click.echo("[TODO: Launch TUI with ContextInjector]")
         else:
-            print("Invalid selection")
+            click.echo("Invalid selection")
     except (ValueError, KeyboardInterrupt):
-        print("\nCancelled")
+        click.echo("\nCancelled")
 
 
 if __name__ == "__main__":

@@ -36,10 +36,11 @@ os.environ["BOS_MESSAGES_DB"] = os.path.join(BOS_ROOT, "messages.db")
 
 from bos_agent_router_bridge import register_node
 from capability_registry import AgentCard, CapabilityRegistry
+import click
 
 
 def run_passive_worker(instance_id, persona, capabilities):
-    print(f"[*] Starting passive worker: {instance_id} ({persona})")
+    click.echo(f"[*] Starting passive worker: {instance_id} ({persona})")
     # Register in registry
     registry = CapabilityRegistry()
     card = AgentCard(
@@ -53,7 +54,7 @@ def run_passive_worker(instance_id, persona, capabilities):
     # Register in message bridge
     register_node(instance_id, persona, "active")
 
-    print(f"[+] Worker {instance_id} online and polling...")
+    click.echo(f"[+] Worker {instance_id} online and polling...")
     while True:
         # Heartbeat
         registry.heartbeat(instance_id, {"current_load": 0})
@@ -61,7 +62,7 @@ def run_passive_worker(instance_id, persona, capabilities):
 
 
 if __name__ == "__main__":
-    print("Initializing Passive Workers Daemon with CapabilityRegistry...")
+    click.echo("Initializing Passive Workers Daemon with CapabilityRegistry...")
     # Clean DBs for clean demo
     db_path = os.environ["BOS_MESSAGES_DB"]
     reg_path = os.environ["BOS_REGISTRY_DB"]
@@ -107,10 +108,10 @@ if __name__ == "__main__":
         t.start()
         threads.append(t)
 
-    print("All passive workers registered and polling. Press Ctrl+C to exit.")
+    click.echo("All passive workers registered and polling. Press Ctrl+C to exit.")
     try:
         while True:
             time.sleep(1)
     except KeyboardInterrupt:
-        print("\nShutting down passive workers.")
+        click.echo("\nShutting down passive workers.")
         sys.exit(0)

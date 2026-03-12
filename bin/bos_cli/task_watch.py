@@ -26,6 +26,7 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
+import click
 
 # ---------------------------------------------------------------------------
 # Module-level paths — tests may monkeypatch these
@@ -82,24 +83,24 @@ def handle_task_list(args) -> None:  # noqa: ANN001
     show_all: bool = getattr(args, "all", False)
 
     if show_all:
-        print("⚠️  Audit notice: showing private tasks (audit logged)")
+        click.echo("⚠️  Audit notice: showing private tasks (audit logged)")
 
     tasks = _list_task_files(show_all=show_all)
 
     if not tasks:
-        print("No tasks recorded yet.")
+        click.echo("No tasks recorded yet.")
         return
 
     # Header row
-    print(f"{'TASK ID':<36}  {'STATUS':<10}  {'DOMAIN':<16}  {'CREATED':<20}  SUMMARY")
-    print("-" * 112)
+    click.echo(f"{'TASK ID':<36}  {'STATUS':<10}  {'DOMAIN':<16}  {'CREATED':<20}  SUMMARY")
+    click.echo("-" * 112)
     for t in tasks:
         task_id = str(t.get("task_id", t.get("id", "unknown")))[:36]
         status = str(t.get("status", "unknown"))[:10]
         domain = str(t.get("domain", ""))[:16]
         created = str(t.get("created_at", ""))[:20]
         summary = str(t.get("summary", t.get("intent", "")))[:60]
-        print(f"{task_id:<36}  {status:<10}  {domain:<16}  {created:<20}  {summary}")
+        click.echo(f"{task_id:<36}  {status:<10}  {domain:<16}  {created:<20}  {summary}")
 
 
 def handle_task_watch(args) -> None:  # noqa: ANN001
@@ -108,20 +109,20 @@ def handle_task_watch(args) -> None:  # noqa: ANN001
     follow: bool = getattr(args, "follow", False)
 
     if not task_id:
-        print("Error: task_id is required for watch command.")
+        click.echo("Error: task_id is required for watch command.")
         return
 
     td = TASKS_DIR
     if not td.exists():
-        print(f"No tasks directory found at {td}")
+        click.echo(f"No tasks directory found at {td}")
         return
 
     task_file = td / f"{task_id}.json"
     if not task_file.exists():
-        print(f"Task '{task_id}' not found.")
+        click.echo(f"Task '{task_id}' not found.")
         return
 
-    print(f"👁  Watching task {task_id}...")
+    click.echo(f"👁  Watching task {task_id}...")
 
     # max_polls: None means follow indefinitely; 15 × 2 s = 30 s timeout
     max_polls: int | None = None if follow else 15
@@ -131,22 +132,22 @@ def handle_task_watch(args) -> None:  # noqa: ANN001
     while True:
         task = _read_task_file(task_id)
         if task is None:
-            print(f"Task file disappeared for {task_id}")
+            click.echo(f"Task file disappeared for {task_id}")
             break
 
         status = task.get("status", "unknown")
         if status != last_status:
             ts = time.strftime("%H:%M:%S")
-            print(f"  [{ts}] Status: {status}")
+            click.echo(f"  [{ts}] Status: {status}")
             last_status = status
 
         if status in ("done", "failed", "completed", "error"):
-            print(f"✅ Task {task_id} finished with status: {status}")
+            click.echo(f"✅ Task {task_id} finished with status: {status}")
             break
 
         polls += 1
         if max_polls is not None and polls >= max_polls:
-            print(f"⏰ Watch timeout after {polls * 2}s. Task still running.")
+            click.echo(f"⏰ Watch timeout after {polls * 2}s. Task still running.")
             break
 
         time.sleep(2)

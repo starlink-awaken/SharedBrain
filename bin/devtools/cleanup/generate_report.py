@@ -24,6 +24,7 @@ Generates a report of disk usage and cleanup statistics.
 """
 from datetime import datetime
 from pathlib import Path
+import click
 
 # Project root
 ROOT = Path(__file__).parent.parent.parent.parent
@@ -63,14 +64,14 @@ def count_files(path: Path, pattern: str = '*') -> int:
 
 def main():
     """Generate cleanup report."""
-    print("=" * 80)
-    print("Cleanup Report")
-    print(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    print("=" * 80)
+    click.echo("=" * 80)
+    click.echo("Cleanup Report")
+    click.echo(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    click.echo("=" * 80)
 
     # Disk usage by category
-    print("\n📊 Disk Usage by Category:")
-    print("-" * 80)
+    click.echo("\n📊 Disk Usage by Category:")
+    click.echo("-" * 80)
 
     categories = {
         'Data (databases)': ROOT / 'data',
@@ -86,16 +87,16 @@ def main():
         if path.exists():
             size = get_directory_size(path)
             total_size += size
-            print(f"  {name:25s}: {format_size(size):>12s}")
+            click.echo(f"  {name:25s}: {format_size(size):>12s}")
         else:
-            print(f"  {name:25s}: {'N/A':>12s}")
+            click.echo(f"  {name:25s}: {'N/A':>12s}")
 
-    print("-" * 80)
-    print(f"  {'Total':25s}: {format_size(total_size):>12s}")
+    click.echo("-" * 80)
+    click.echo(f"  {'Total':25s}: {format_size(total_size):>12s}")
 
     # File counts
-    print("\n📁 File Counts:")
-    print("-" * 80)
+    click.echo("\n📁 File Counts:")
+    click.echo("-" * 80)
 
     file_counts = {
         'Database files': (ROOT / 'data/db', '**/*.db'),
@@ -108,37 +109,37 @@ def main():
     for name, (path, pattern) in file_counts.items():
         if path.exists():
             count = count_files(path, pattern)
-            print(f"  {name:25s}: {count:>6d}")
+            click.echo(f"  {name:25s}: {count:>6d}")
         else:
-            print(f"  {name:25s}: {'N/A':>6s}")
+            click.echo(f"  {name:25s}: {'N/A':>6s}")
 
     # Database sizes
-    print("\n💾 Database Sizes:")
-    print("-" * 80)
+    click.echo("\n💾 Database Sizes:")
+    click.echo("-" * 80)
 
     db_root = ROOT / 'data/db'
     if db_root.exists():
         # Core databases
         core_db = db_root / 'core'
         if core_db.exists():
-            print("  Core databases:")
+            click.echo("  Core databases:")
             for db_file in sorted(core_db.glob('*.db')):
                 size = db_file.stat().st_size
-                print(f"    {db_file.name:30s}: {format_size(size):>12s}")
+                click.echo(f"    {db_file.name:30s}: {format_size(size):>12s}")
 
         # Organ databases
         organs_db = db_root / 'organs'
         if organs_db.exists():
-            print("\n  Organ databases:")
+            click.echo("\n  Organ databases:")
             for organ_dir in sorted(organs_db.iterdir()):
                 if organ_dir.is_dir():
                     organ_size = get_directory_size(organ_dir)
                     db_count = len(list(organ_dir.glob('*.db')))
-                    print(f"    {organ_dir.name:30s}: {format_size(organ_size):>12s} ({db_count} files)")
+                    click.echo(f"    {organ_dir.name:30s}: {format_size(organ_size):>12s} ({db_count} files)")
 
     # Recommendations
-    print("\n💡 Recommendations:")
-    print("-" * 80)
+    click.echo("\n💡 Recommendations:")
+    click.echo("-" * 80)
 
     recommendations = []
 
@@ -163,11 +164,11 @@ def main():
 
     if recommendations:
         for rec in recommendations:
-            print(rec)
+            click.echo(rec)
     else:
-        print("  ✅ No issues found. System is well-maintained.")
+        click.echo("  ✅ No issues found. System is well-maintained.")
 
-    print("\n" + "=" * 80)
+    click.echo("\n" + "=" * 80)
 
 
 if __name__ == "__main__":

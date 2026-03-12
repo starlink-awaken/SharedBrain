@@ -331,7 +331,7 @@ class CognitiveGateway(BaseMembrane):
     def _retrieve_from_code(self, prompt: str) -> str | None:
         """从代码库中检索相关信息。"""
         symbols = self._extract_code_references(prompt)
-        print(f"DEBUG symbols found: {symbols}")
+        _log.debug("DEBUG symbols found: %s", symbols)
         if not symbols:
             return None
 
@@ -361,7 +361,7 @@ class CognitiveGateway(BaseMembrane):
                             with open(path, encoding="utf-8") as f:
                                 code = f.read()
                             if symbol in code:
-                                print(f"DEBUG symbol {symbol} found in {path}")
+                                _log.debug("DEBUG symbol %s found in %s", symbol, path)
                                 snippet = self._extract_symbol_snippet(code, symbol, path)
                                 if snippet:
                                     return snippet

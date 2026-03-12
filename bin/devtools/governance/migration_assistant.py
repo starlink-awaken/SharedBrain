@@ -45,6 +45,7 @@ import subprocess
 from pathlib import Path
 
 from organs.D_Immunity.organs.static import ArchitectureValidator
+import click
 
 _log = logging.getLogger(__name__)
 
@@ -250,26 +251,26 @@ def main():
 
     if args.checkpoint:
         checkpoint = assistant.create_checkpoint()
-        print(f"Checkpoint created: {checkpoint}")
+        click.echo(f"Checkpoint created: {checkpoint}")
         return
 
     if args.scan:
         result = assistant.validator.validate_all()
-        print(f"\nFound {len(result.violations)} violations:")
+        click.echo(f"\nFound {len(result.violations)} violations:")
         for v in result.violations:
-            print(f"  - {v.violation_type}: {v.file_path}")
+            click.echo(f"  - {v.violation_type}: {v.file_path}")
         return
 
     if args.fix_type:
         stats = assistant.batch_fix(violation_type=args.fix_type)
-        print(f"\nFixed {stats['fixed']}/{stats['total']} violations")
-        print(f"Skipped: {stats['skipped']}, Failed: {stats['failed']}")
+        click.echo(f"\nFixed {stats['fixed']}/{stats['total']} violations")
+        click.echo(f"Skipped: {stats['skipped']}, Failed: {stats['failed']}")
         return
 
     if args.fix_all:
         stats = assistant.batch_fix()
-        print(f"\nFixed {stats['fixed']}/{stats['total']} violations")
-        print(f"Skipped: {stats['skipped']}, Failed: {stats['failed']}")
+        click.echo(f"\nFixed {stats['fixed']}/{stats['total']} violations")
+        click.echo(f"Skipped: {stats['skipped']}, Failed: {stats['failed']}")
         return
 
     parser.print_help()

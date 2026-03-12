@@ -543,12 +543,12 @@ async def sse_events_endpoint(request: Request):
     """
 
     async def event_generator():  # noqa: ANN202
-        try:
-            from organs.D_Execution.organs.engine.event_bus import (  # noqa: PLC0415
-                BOSEvent,  # noqa: F401
-                EventBus,
-            )
-        except ImportError:
+        from nucleus.Z_Microkernel.infrastructure.bos_daemon.event_interface import (
+            _load_event_bus_class,
+        )
+
+        EventBus = _load_event_bus_class()
+        if EventBus is None:
             yield (
                 'data: {"event_type": "error", "payload": {"msg": "EventBus unavailable"}}\n\n'
             )
@@ -597,13 +597,15 @@ async def sse_status_endpoint() -> dict:
     Returns:
         JSON with ``listeners`` (int) and ``status`` ("active" | "unavailable").
     """
-    try:
-        from organs.D_Execution.organs.engine.event_bus import EventBus  # noqa: PLC0415
+    from nucleus.Z_Microkernel.infrastructure.bos_daemon.event_interface import (
+        _load_event_bus_class,
+    )
 
-        bus = EventBus.get_instance()
-        return {"listeners": bus.listener_count(), "status": "active"}
-    except ImportError:
+    EventBus = _load_event_bus_class()
+    if EventBus is None:
         return {"listeners": 0, "status": "unavailable"}
+    bus = EventBus.get_instance()
+    return {"listeners": bus.listener_count(), "status": "active"}
 
 
 # ---------------------------------------------------------------------------

@@ -24,6 +24,7 @@ import time
 from pathlib import Path
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+import click
 
 # 环境定位
 BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
@@ -31,7 +32,7 @@ DB_PATH = Path(BOS_ROOT) / str(ProjectPaths.get_core_db_path("cognitive.db"))
 
 
 def register_nodes():
-    print(f"🚀 [Grid] 正在连接认知数据库: {DB_PATH}")
+    click.echo(f"🚀 [Grid] 正在连接认知数据库: {DB_PATH}")
     os.makedirs(DB_PATH.parent, exist_ok=True)
 
     conn = sqlite3.connect(DB_PATH)
@@ -97,11 +98,11 @@ def register_nodes():
         """,
             (*n, now),
         )
-        print(f"✅ 已并网节点: {n[0]} via {n[1]}")
+        click.echo(f"✅ 已并网节点: {n[0]} via {n[1]}")
 
     conn.commit()
     conn.close()
-    print("✨ [Grid] 认知网格并网完成。")
+    click.echo("✨ [Grid] 认知网格并网完成。")
 
 
 if __name__ == "__main__":

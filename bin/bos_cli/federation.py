@@ -25,6 +25,7 @@ import json
 import os
 import sys
 from pathlib import Path
+import click
 
 # ---------------------------------------------------------------------------
 # Optional rich console (graceful fallback for bare environments)
@@ -44,16 +45,16 @@ except ImportError:
     console = types.SimpleNamespace(print=print, rule=lambda *a, **kw: None)  # type: ignore[assignment]
 
     def print_error(msg: str) -> None:  # type: ignore[misc]
-        print(f"[ERROR] {msg}", file=sys.stderr)
+        click.echo(f"[ERROR] {msg}", err=True)
 
     def print_info(msg: str) -> None:  # type: ignore[misc]
-        print(f"[INFO] {msg}")
+        click.echo(f"[INFO] {msg}")
 
     def print_success(msg: str) -> None:  # type: ignore[misc]
-        print(f"[OK] {msg}")
+        click.echo(f"[OK] {msg}")
 
     def print_warning(msg: str) -> None:  # type: ignore[misc]
-        print(f"[WARN] {msg}")
+        click.echo(f"[WARN] {msg}")
 
 
 # ---------------------------------------------------------------------------

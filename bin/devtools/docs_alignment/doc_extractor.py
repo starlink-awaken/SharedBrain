@@ -38,6 +38,7 @@ import re
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
+import click
 
 try:
     import yaml
@@ -125,7 +126,7 @@ class DocStatementExtractor:
 
     def extract_from_directory(self, docs_dir: Path) -> list[DocumentAST]:
         """从目录提取所有文档声明"""
-        print(f"📄 扫描文档目录：{docs_dir}")
+        click.echo(f"📄 扫描文档目录：{docs_dir}")
 
         for md_file in docs_dir.rglob("*.md"):
             if self._should_skip(md_file):
@@ -133,7 +134,7 @@ class DocStatementExtractor:
             ast = self.extract_from_file(md_file)
             self.documents.append(ast)
 
-        print(f"✅ 扫描完成：{len(self.documents)} 个文档")
+        click.echo(f"✅ 扫描完成：{len(self.documents)} 个文档")
         return self.documents
 
     def _should_skip(self, path: Path) -> bool:
@@ -509,4 +510,4 @@ class DocStatementExtractor:
         with open(output_path, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
 
-        print(f"✅ AST 已导出：{output_path}")
+        click.echo(f"✅ AST 已导出：{output_path}")

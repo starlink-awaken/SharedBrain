@@ -210,3 +210,71 @@ class ToolRegistry:
 
     def __contains__(self, name: str) -> bool:
         return name in self._tools
+
+    async def invoke_async(
+        self,
+        name: str,
+        arguments: dict[str, Any],
+        timeout: float = 30.0,
+        call_id: str = "",
+    ) -> ToolResult:
+        """Async invoke with timeout protection.
+
+        Supports both regular callables and ``async def`` handlers.
+        A :class:`TimeoutError` is surfaced as ``ToolResult(is_error=True)``.
+        """
+        import asyncio
+        import inspect
+
+        _, handler = self._tools.get(name, (None, None))
+        if handler is None:
+            return ToolResult(
+                call_id=call_id,
+                tool_name=name,
+                content=None,
+                is_error=True,
+                error_message=f"Tool '{name}' not found",
+            )
+        try:
+            if inspect.iscoroutinefunction(handler):
+                result = await asyncio.wait_for(handler(**arguments), timeout=timeout)
+            else:
+                result = handler(**arguments)
+            return ToolResult(call_id=call_id, tool_name=name, content=result)
+        except TimeoutError:
+            return ToolResult(
+                call_id=call_id,
+                tool_name=name,
+                content=None,
+                is_error=True,
+                error_message=f"Tool '{name}' execution timed out after {timeout}s",
+            )
+        except Exception as e:
+            _log.exception("Tool '%s' async invoke error: %s", name, e)
+            return ToolResult(
+                call_id=call_id,
+                tool_name=name,
+                content=None,
+                is_error=True,
+                error_message=str(e),
+            )
+
+
+# ---------------------------------------------------------------------------
+# Module-level singleton
+# ---------------------------------------------------------------------------
+
+_default_registry: ToolRegistry | None = None
+
+
+def get_default_registry() -> ToolRegistry:
+    """Return (lazily creating) the process-wide default :class:`ToolRegistry`.
+
+    The singleton is module-level and is therefore shared across all callers
+    within the same Python interpreter process.  Tests that need isolation
+    should create their own ``ToolRegistry()`` instances directly.
+    """
+    global _default_registry  # noqa: PLW0603
+    if _default_registry is None:
+        _default_registry = ToolRegistry()
+    return _default_registry

@@ -21,6 +21,7 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+import click
 
 # ---------------------------------------------------------------------------
 # Project root resolution
@@ -269,5 +270,5 @@ if __name__ == "__main__":  # pragma: no cover
 
     base = Path(args.base_dir) if args.base_dir else None
     reviewer = GateReviewer(phase=args.phase, base_dir=base)
-    print(reviewer.summary_text())
+    click.echo(reviewer.summary_text())
     sys.exit(0 if reviewer.passed() else 1)

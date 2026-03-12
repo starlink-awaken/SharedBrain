@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 import os
+from collections.abc import AsyncIterator
 
 from organs.D_Execution.organs.llm.provider import LLMProvider, LLMRequest, LLMResponse
 
@@ -114,4 +115,31 @@ class OpenAIProvider(LLMProvider):
             )
         except Exception as exc:
             _log.error("OpenAIProvider.generate failed: %s", exc)
+            raise
+
+    async def stream_generate(self, request: LLMRequest) -> AsyncIterator[str]:  # type: ignore[override]
+        """True token-by-token streaming via the OpenAI async Chat Completions SSE API."""
+        try:
+            import openai
+
+            client = openai.AsyncOpenAI(api_key=self._api_key)
+            messages: list[dict] = []
+            if request.system:
+                messages.append({"role": "system", "content": request.system})
+            messages.extend(request.context)
+            messages.append({"role": "user", "content": request.prompt})
+
+            model = request.model or self.default_model
+            stream = await client.chat.completions.create(
+                model=model,
+                messages=messages,
+                max_tokens=request.max_tokens,
+                temperature=request.temperature,
+                stream=True,
+            )
+            async for chunk in stream:
+                if chunk.choices and chunk.choices[0].delta.content:
+                    yield chunk.choices[0].delta.content
+        except Exception as exc:
+            _log.error("OpenAIProvider.stream_generate failed: %s", exc)
             raise

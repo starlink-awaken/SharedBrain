@@ -52,7 +52,7 @@ class UsageToEUSyncer(BaseMembrane):
 
     def run_sync_cycle(self):
         """[核心] 执行一次物理能耗对账"""
-        print("📉 [Syncer] 正在执行全域能耗对账...")
+        _log.info("📉 [Syncer] 正在执行全域能耗对账...")
 
         # 1. 从 codexbar 抓取最新数据
         raw_usage = self._fetch_physical_usage()
@@ -72,7 +72,7 @@ class UsageToEUSyncer(BaseMembrane):
 
             self.last_sync_data[provider] = used_pct
 
-        print(f"✅ [Syncer] 对账完成。本次共代谢: {total_deduction:.2f} EU")
+        _log.info("✅ [Syncer] 对账完成。本次共代谢: %s EU", total_deduction)
 
     def _fetch_physical_usage(self):
         """调用 codexbar 获取真实数据"""

@@ -30,6 +30,7 @@ ROOT = Path(__file__).parent.parent.parent.parent
 sys.path.insert(0, str(ROOT))
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+import click
 
 
 class FileStructureValidator:
@@ -42,7 +43,7 @@ class FileStructureValidator:
 
     def validate_directory_structure(self):
         """Validate that all required directories exist."""
-        print("\n📁 Validating Directory Structure...")
+        click.echo("\n📁 Validating Directory Structure...")
 
         required_dirs = [
             ProjectPaths.DATA_ROOT,
@@ -66,7 +67,7 @@ class FileStructureValidator:
 
     def validate_database_migration(self):
         """Validate that databases are in correct locations."""
-        print("\n💾 Validating Database Migration...")
+        click.echo("\n💾 Validating Database Migration...")
 
         # Check core databases
         core_dbs = ['sessions.db', 'registry.db', 'synapse_registry.db',
@@ -97,7 +98,7 @@ class FileStructureValidator:
 
     def validate_no_old_databases(self):
         """Validate that old database locations are empty."""
-        print("\n🔍 Checking for Old Database Locations...")
+        click.echo("\n🔍 Checking for Old Database Locations...")
 
         old_locations = [
             ROOT / 'nucleus/Z-Microkernel/data',
@@ -119,7 +120,7 @@ class FileStructureValidator:
 
     def validate_gitignore(self):
         """Validate .gitignore rules."""
-        print("\n📝 Validating .gitignore Rules...")
+        click.echo("\n📝 Validating .gitignore Rules...")
 
         gitignore_path = ROOT / '.gitignore'
         if not gitignore_path.exists():
@@ -142,7 +143,7 @@ class FileStructureValidator:
 
     def validate_paths_module(self):
         """Validate ProjectPaths module."""
-        print("\n🔧 Validating ProjectPaths Module...")
+        click.echo("\n🔧 Validating ProjectPaths Module...")
 
         # Test path methods
         try:
@@ -172,7 +173,7 @@ class FileStructureValidator:
 
     def validate_hooks(self):
         """Validate pre-commit hooks."""
-        print("\n🪝 Validating Pre-commit Hooks...")
+        click.echo("\n🪝 Validating Pre-commit Hooks...")
 
         hooks_dir = ROOT / 'bin/devtools/hooks'
         required_hooks = [
@@ -203,7 +204,7 @@ class FileStructureValidator:
 
     def validate_cleanup_scripts(self):
         """Validate cleanup scripts."""
-        print("\n🧹 Validating Cleanup Scripts...")
+        click.echo("\n🧹 Validating Cleanup Scripts...")
 
         cleanup_dir = ROOT / 'bin/devtools/cleanup'
         required_scripts = [
@@ -224,43 +225,43 @@ class FileStructureValidator:
 
     def print_summary(self):
         """Print validation summary."""
-        print("\n" + "=" * 80)
-        print("Validation Summary")
-        print("=" * 80)
+        click.echo("\n" + "=" * 80)
+        click.echo("Validation Summary")
+        click.echo("=" * 80)
 
-        print(f"\n✅ Passed: {len(self.passed)}")
-        print(f"⚠️  Warnings: {len(self.warnings)}")
-        print(f"❌ Errors: {len(self.errors)}")
+        click.echo(f"\n✅ Passed: {len(self.passed)}")
+        click.echo(f"⚠️  Warnings: {len(self.warnings)}")
+        click.echo(f"❌ Errors: {len(self.errors)}")
 
         if self.warnings:
-            print("\n⚠️  Warnings:")
+            click.echo("\n⚠️  Warnings:")
             for warning in self.warnings[:10]:
-                print(f"  {warning}")
+                click.echo(f"  {warning}")
             if len(self.warnings) > 10:
-                print(f"  ... and {len(self.warnings) - 10} more")
+                click.echo(f"  ... and {len(self.warnings) - 10} more")
 
         if self.errors:
-            print("\n❌ Errors:")
+            click.echo("\n❌ Errors:")
             for error in self.errors:
-                print(f"  {error}")
+                click.echo(f"  {error}")
 
-        print("\n" + "=" * 80)
+        click.echo("\n" + "=" * 80)
 
         if self.errors:
-            print("❌ Validation FAILED - Please fix errors above")
+            click.echo("❌ Validation FAILED - Please fix errors above")
             return False
         elif self.warnings:
-            print("⚠️  Validation PASSED with warnings")
+            click.echo("⚠️  Validation PASSED with warnings")
             return True
         else:
-            print("✅ Validation PASSED - All checks successful!")
+            click.echo("✅ Validation PASSED - All checks successful!")
             return True
 
     def run_all_validations(self):
         """Run all validation checks."""
-        print("=" * 80)
-        print("File Structure Validation")
-        print("=" * 80)
+        click.echo("=" * 80)
+        click.echo("File Structure Validation")
+        click.echo("=" * 80)
 
         self.validate_directory_structure()
         self.validate_database_migration()

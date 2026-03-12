@@ -31,6 +31,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+import click
 
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
@@ -50,23 +51,23 @@ def main():
         result = scan_and_analyze(project_root / 'docs', project_root)
 
         if args.format == 'json':
-            print(json.dumps(result, indent=2))
+            click.echo(json.dumps(result, indent=2))
         else:
-            print("# State Document Analysis")
-            print(f"\nTotal declarations: {result.get('total_declarations', 0)}")
-            print(f"Matched: {result.get('matched', 0)}")
-            print(f"Alignment rate: {result.get('alignment_rate', 'N/A')}")
+            click.echo("# State Document Analysis")
+            click.echo(f"\nTotal declarations: {result.get('total_declarations', 0)}")
+            click.echo(f"Matched: {result.get('matched', 0)}")
+            click.echo(f"Alignment rate: {result.get('alignment_rate', 'N/A')}")
 
-            print("\n## Recommendations")
+            click.echo("\n## Recommendations")
             for rec in result.get('recommendations', [])[:10]:
-                print(f"- {rec}")
+                click.echo(f"- {rec}")
 
         if not args.dry_run:
-            print("\n[INFO] Run with --dry-run to see changes without applying")
+            click.echo("\n[INFO] Run with --dry-run to see changes without applying")
 
     except ImportError as e:
-        print(f"Error: {e}")
-        print("Please ensure bin/devtools/docs_alignment is properly installed")
+        click.echo(f"Error: {e}")
+        click.echo("Please ensure bin/devtools/docs_alignment is properly installed")
 
 
 if __name__ == '__main__':

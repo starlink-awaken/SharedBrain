@@ -35,19 +35,19 @@ def migrate():
 
     conn = sqlite3.connect(db_path)
     try:
-        print(f"Renaming column in {db_path}...")
+        _log.info("Renaming column in %s...", db_path)
         conn.execute(
             "ALTER TABLE metabolic_particles RENAME COLUMN required_caps TO required_capabilities"
         )
         conn.commit()
-        print("Migration successful.")
+        _log.info("Migration successful.")
     except sqlite3.OperationalError as e:
         if "no such column" in str(e):
-            print("  Column already renamed or doesn't exist.")
+            _log.info("  Column already renamed or doesn't exist.")
         else:
             raise
     except Exception as e:
-        print(f"Migration failed: {e}")
+        _log.error("Migration failed: %s", e)
     finally:
         conn.close()
 

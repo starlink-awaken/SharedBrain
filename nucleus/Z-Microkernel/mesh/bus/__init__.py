@@ -31,11 +31,9 @@ Communication Bus Module
 提供统一的消息总线和领域通讯客户端。
 """
 
-# CognitiveBus is in D-Execution
-try:
-    from organs.D_Execution.organs.engine.cognitive_bus import CognitiveBus
-except ImportError:
-    CognitiveBus = None
+# CognitiveBus is in D-Execution — ARCH-01: no upward import from Z-Microkernel.
+# Resolved at runtime via dependency injection.
+CognitiveBus = None  # type: ignore[assignment]
 
 from nucleus.Z_Microkernel.mesh.bus.domain_bus_client import DomainBusClient
 

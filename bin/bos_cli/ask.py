@@ -31,6 +31,7 @@ import sys
 
 from .api_client import DaemonConnectionError, make_request
 from .ui import console, print_error, print_info
+import click
 
 # ---------------------------------------------------------------------------
 # Natural-language router
@@ -156,7 +157,7 @@ def handle_ask(args: object) -> None:
 
     # --- display result -------------------------------------------------
     if as_json:
-        print(json.dumps(data, indent=2, default=str))
+        click.echo(json.dumps(data, indent=2, default=str))
     else:
         _render_response(query, method, target, data)
 

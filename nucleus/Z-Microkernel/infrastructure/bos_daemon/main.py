@@ -44,6 +44,14 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     pass
 
+# OTel tracing — optional; falls back to NoOp if SDK not installed (OPS-OTel-01)
+try:
+    from .tracing import init_tracer as _init_tracer
+except ImportError:
+    from nucleus.Z_Microkernel.infrastructure.bos_daemon.tracing import (  # type: ignore[no-redef]
+        init_tracer as _init_tracer,
+    )
+
 # ---------------------------------------------------------------------------
 # Logging
 # ---------------------------------------------------------------------------
@@ -269,6 +277,11 @@ class BosDaemon:
     def start(self) -> None:
         """Initialise subsystems and enter the main loop."""
         _log.info("B-OS Daemon v%s starting…", _VERSION)
+
+        # Initialise OpenTelemetry tracing (OPS-OTel-01)
+        # NoOp fallback if opentelemetry-sdk is not installed
+        self._tracer = _init_tracer(service_name="sharedbrain-bos")
+        _log.debug("Tracer ready: %s", type(self._tracer).__name__)
 
         # Mark config as loaded (real implementation would load YAML/env)
         _health_checks["config_loaded"] = True

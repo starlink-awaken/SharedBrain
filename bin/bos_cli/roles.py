@@ -29,6 +29,7 @@ import sys
 from typing import Any
 
 from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
+import click
 
 # ---------------------------------------------------------------------------
 # Optional rich console (graceful fallback for bare environments)
@@ -91,10 +92,10 @@ def handle_roles_list(args: argparse.Namespace) -> None:
         console.print(table)
     else:
         # Fallback plain-text output
-        print(f"{'ROLE ID':<25} {'EU':>6}  PERSONA")
-        print("-" * 70)
+        click.echo(f"{'ROLE ID':<25} {'EU':>6}  PERSONA")
+        click.echo("-" * 70)
         for role in roles:
-            print(f"{role.role_id:<25} {role.eu_budget:>6.0f}  {role.persona}")
+            click.echo(f"{role.role_id:<25} {role.eu_budget:>6.0f}  {role.persona}")
 
 
 def handle_roles_info(args: argparse.Namespace) -> None:
@@ -139,20 +140,20 @@ def handle_roles_info(args: argparse.Namespace) -> None:
 
         console.print(Panel("\n".join(lines), title=f"[bold cyan]{role.role_id}[/]", expand=False))
     else:
-        print(f"Role:     {role.role_id}")
-        print(f"Version:  {role.version}")
-        print(f"Persona:  {role.persona}")
-        print(f"EU Budget:{role.eu_budget:.0f}")
-        print(f"Specialty:{', '.join(role.specialty)}")
-        print("Capabilities:")
+        click.echo(f"Role:     {role.role_id}")
+        click.echo(f"Version:  {role.version}")
+        click.echo(f"Persona:  {role.persona}")
+        click.echo(f"EU Budget:{role.eu_budget:.0f}")
+        click.echo(f"Specialty:{', '.join(role.specialty)}")
+        click.echo("Capabilities:")
         for cap in role.capabilities:
-            print(f"  - {cap}")
-        print("Constraints:")
+            click.echo(f"  - {cap}")
+        click.echo("Constraints:")
         for con in role.constraints:
-            print(f"  - {con}")
-        print("Success Criteria:")
+            click.echo(f"  - {con}")
+        click.echo("Success Criteria:")
         for sc in role.success_criteria:
-            print(f"  - {sc}")
+            click.echo(f"  - {sc}")
 
 
 # ---------------------------------------------------------------------------
@@ -184,11 +185,11 @@ def _print(msg: str) -> None:
     if _RICH and console is not None:
         console.print(msg)
     else:
-        print(msg)
+        click.echo(msg)
 
 
 def _print_error(msg: str) -> None:
     if _RICH and console is not None:
         console.print(f"[bold red]Error:[/] {msg}")
     else:
-        print(f"[ERROR] {msg}", file=sys.stderr)
+        click.echo(f"[ERROR] {msg}", err=True)

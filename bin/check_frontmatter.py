@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+import click
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -173,24 +174,24 @@ def print_report(results: list[FileResult]) -> None:
     auto_only = [r for r in results if r.has_auto]
     missing = [r for r in results if not r.has_frontmatter]
 
-    print(f"\nFrontmatter Audit: {total} files scanned")
-    print(f"  ✅ Proper # --- (comment-style) : {len(comment_fm)}")
-    print(f"  🔶 Legacy docstring-style        : {len(docstring_fm)}")
-    print(f"  ⚠️  AUTO_ADDED_METADATA flagged  : {len(auto_only)}")
-    print(f"  ❌ Truly missing frontmatter     : {len(missing)}")
+    click.echo(f"\nFrontmatter Audit: {total} files scanned")
+    click.echo(f"  ✅ Proper # --- (comment-style) : {len(comment_fm)}")
+    click.echo(f"  🔶 Legacy docstring-style        : {len(docstring_fm)}")
+    click.echo(f"  ⚠️  AUTO_ADDED_METADATA flagged  : {len(auto_only)}")
+    click.echo(f"  ❌ Truly missing frontmatter     : {len(missing)}")
 
     if missing:
-        print("\nFiles with NO frontmatter (must fix):")
+        click.echo("\nFiles with NO frontmatter (must fix):")
         for r in missing:
-            print(f"  {r.path}")
+            click.echo(f"  {r.path}")
 
     if auto_only:
-        print(f"\nFiles with AUTO_ADDED_METADATA (needs manual review, showing first 20 of {len(auto_only)}):")
+        click.echo(f"\nFiles with AUTO_ADDED_METADATA (needs manual review, showing first 20 of {len(auto_only)}):")
         for r in auto_only[:20]:
             marker = "✅" if r.has_comment_fm else "🔶"
-            print(f"  {marker} {r.path}")
+            click.echo(f"  {marker} {r.path}")
         if len(auto_only) > 20:
-            print(f"  ... and {len(auto_only) - 20} more")
+            click.echo(f"  ... and {len(auto_only) - 20} more")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -209,7 +210,7 @@ def main(argv: list[str] | None = None) -> int:
         missing = [r for r in results if not r.has_frontmatter]
         for r in missing:
             fix_file(r.path)
-            print(f"  FIXED: {r.path}")
+            click.echo(f"  FIXED: {r.path}")
         # Re-scan after fixing
         results = scan(SCAN_DIRS)
 

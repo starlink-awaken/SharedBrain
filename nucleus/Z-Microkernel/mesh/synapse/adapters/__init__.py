@@ -39,19 +39,11 @@ try:
     # Try symlink first (if it works)
     from nucleus.Z_Microkernel.mesh.synapse.adapters.llm_adapter import LLMAdapter
 except ImportError:
-    # Fallback to actual location in D-Execution
+    # Fallback to Z-Spore (intra-nucleus, no layer violation)
     try:
-        from organs.D_Execution.organs.engine.llm_adapter import LLMAdapter
+        from nucleus.Z_Spore.engine.llm_adapter import LLMAdapter
     except ImportError:
-        # Second fallback for different path format
-        try:
-            from organs.D_Execution.organs.engine.llm_adapter import LLMAdapter
-        except ImportError:
-            # Third fallback to Z-Spore
-            try:
-                from nucleus.Z_Spore.engine.llm_adapter import LLMAdapter
-            except ImportError:
-                LLMAdapter = None  # type: ignore
+        LLMAdapter = None  # type: ignore
 
 __all__ = [
     "LLMAdapter",

@@ -25,6 +25,7 @@ This script removes all compatibility layers and updates code to use new APIs.
 import re
 import sys
 from pathlib import Path
+import click
 
 # Project root
 ROOT = Path(__file__).parent.parent.parent.parent
@@ -40,7 +41,7 @@ class CompatibilityLayerCleaner:
 
     def update_uri_compatibility(self):
         """Remove URI compatibility layer and update usages."""
-        print("\n🔧 Cleaning URI Compatibility Layer...")
+        click.echo("\n🔧 Cleaning URI Compatibility Layer...")
 
         # 1. Remove LegacyRouterAdapter from compatibility.py
         compat_file = ROOT / "nucleus/Z-Microkernel/organs/uri/compatibility.py"
@@ -84,15 +85,15 @@ class CompatibilityLayerCleaner:
 
                 if not self.dry_run:
                     init_file.write_text(init_content, encoding='utf-8')
-                print(f"  ✓ Updated: {init_file.relative_to(ROOT)}")
+                click.echo(f"  ✓ Updated: {init_file.relative_to(ROOT)}")
 
             if not self.dry_run:
                 compat_file.write_text(content, encoding='utf-8')
-            print(f"  ✓ Cleaned: {compat_file.relative_to(ROOT)}")
+            click.echo(f"  ✓ Cleaned: {compat_file.relative_to(ROOT)}")
 
     def update_storage_provider(self):
         """Remove deprecated get_connection method and update usages."""
-        print("\n🔧 Cleaning Storage Provider Compatibility...")
+        click.echo("\n🔧 Cleaning Storage Provider Compatibility...")
 
         # Files to update
         files_to_update = [
@@ -149,7 +150,7 @@ class CompatibilityLayerCleaner:
             if content != original:
                 if not self.dry_run:
                     full_path.write_text(content, encoding='utf-8')
-                print(f"  ✓ Updated: {full_path.relative_to(ROOT)}")
+                click.echo(f"  ✓ Updated: {full_path.relative_to(ROOT)}")
                 self.updates.append(str(full_path.relative_to(ROOT)))
 
         # Remove deprecated method from persistence_provider.py
@@ -175,11 +176,11 @@ class CompatibilityLayerCleaner:
 
             if not self.dry_run:
                 full_path.write_text(content, encoding='utf-8')
-            print(f"  ✓ Removed deprecated method from: {full_path.relative_to(ROOT)}")
+            click.echo(f"  ✓ Removed deprecated method from: {full_path.relative_to(ROOT)}")
 
     def update_role_permissions(self):
         """Remove deprecated strict parameter from get_permissions."""
-        print("\n🔧 Cleaning Role Permissions Compatibility...")
+        click.echo("\n🔧 Cleaning Role Permissions Compatibility...")
 
         # Update role.py to remove strict parameter handling
         role_file = ROOT / "nucleus/interfaces/role.py"
@@ -204,7 +205,7 @@ class CompatibilityLayerCleaner:
 
             if not self.dry_run:
                 role_file.write_text(content, encoding='utf-8')
-            print(f"  ✓ Cleaned: {role_file.relative_to(ROOT)}")
+            click.echo(f"  ✓ Cleaned: {role_file.relative_to(ROOT)}")
 
         # Update test file to remove strict parameter tests
         test_file = ROOT / "tests/unit/nucleus/interfaces/test_role.py"
@@ -227,34 +228,34 @@ class CompatibilityLayerCleaner:
 
             if not self.dry_run:
                 test_file.write_text(content, encoding='utf-8')
-            print(f"  ✓ Updated: {test_file.relative_to(ROOT)}")
+            click.echo(f"  ✓ Updated: {test_file.relative_to(ROOT)}")
 
     def generate_report(self):
         """Generate cleanup report."""
-        print("\n" + "=" * 80)
-        print("COMPATIBILITY LAYERS CLEANUP REPORT")
-        print("=" * 80)
+        click.echo("\n" + "=" * 80)
+        click.echo("COMPATIBILITY LAYERS CLEANUP REPORT")
+        click.echo("=" * 80)
 
-        print(f"\nFiles updated: {len(self.updates)}")
+        click.echo(f"\nFiles updated: {len(self.updates)}")
 
         if self.dry_run:
-            print("\n⚠️  DRY RUN MODE - No changes were made")
-            print("Run with --execute to apply changes")
+            click.echo("\n⚠️  DRY RUN MODE - No changes were made")
+            click.echo("Run with --execute to apply changes")
         else:
-            print("\n✅ Changes applied successfully")
+            click.echo("\n✅ Changes applied successfully")
 
-        print("\n" + "=" * 80)
+        click.echo("\n" + "=" * 80)
 
     def run(self):
         """Run the cleanup process."""
-        print("=" * 80)
-        print("COMPATIBILITY LAYERS CLEANUP")
-        print("=" * 80)
+        click.echo("=" * 80)
+        click.echo("COMPATIBILITY LAYERS CLEANUP")
+        click.echo("=" * 80)
 
         if self.dry_run:
-            print("\n⚠️  Running in DRY RUN mode")
+            click.echo("\n⚠️  Running in DRY RUN mode")
         else:
-            print("\n⚠️  Running in EXECUTE mode - changes will be applied!")
+            click.echo("\n⚠️  Running in EXECUTE mode - changes will be applied!")
 
         self.update_uri_compatibility()
         self.update_storage_provider()

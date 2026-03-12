@@ -30,6 +30,7 @@ import re
 import shutil
 import sqlite3
 from pathlib import Path
+import click
 
 # Project root
 ROOT = Path(__file__).parent.parent.parent.parent
@@ -165,27 +166,27 @@ def verify_database(db_path: Path) -> tuple[bool, str]:
 
 def main():
     """Main execution function."""
-    print("=" * 80)
-    print("Complete Database Migration")
-    print("=" * 80)
+    click.echo("=" * 80)
+    click.echo("Complete Database Migration")
+    click.echo("=" * 80)
 
     # Step 1: Update file paths
-    print("\n[Step 1] Updating hardcoded database paths...")
-    print("-" * 80)
+    click.echo("\n[Step 1] Updating hardcoded database paths...")
+    click.echo("-" * 80)
 
     updated_count = 0
     for file_rel_path in FILES_TO_UPDATE:
         file_path = ROOT / file_rel_path
         success, message = update_file_paths(file_path)
-        print(f"  {'✓' if success else '○'} {message}")
+        click.echo(f"  {'✓' if success else '○'} {message}")
         if success:
             updated_count += 1
 
-    print(f"\nUpdated {updated_count} files")
+    click.echo(f"\nUpdated {updated_count} files")
 
     # Step 2: Sync database files
-    print("\n[Step 2] Syncing database files...")
-    print("-" * 80)
+    click.echo("\n[Step 2] Syncing database files...")
+    click.echo("-" * 80)
 
     old_db_dir = ROOT / "nucleus" / "Z-Microkernel" / "data"
     new_db_dir = ROOT / "data" / "db" / "core"
@@ -197,55 +198,55 @@ def main():
         old_path = old_db_dir / db_file
         new_path = new_db_dir / db_file
         success, message = sync_database_file(old_path, new_path)
-        print(f"  {'✓' if success else '○'} {message}")
+        click.echo(f"  {'✓' if success else '○'} {message}")
         if success:
             synced_count += 1
 
-    print(f"\nSynced {synced_count} database files")
+    click.echo(f"\nSynced {synced_count} database files")
 
     # Step 3: Verify databases
-    print("\n[Step 3] Verifying database integrity...")
-    print("-" * 80)
+    click.echo("\n[Step 3] Verifying database integrity...")
+    click.echo("-" * 80)
 
     verified_count = 0
     for db_file in db_files:
         new_path = new_db_dir / db_file
         success, message = verify_database(new_path)
-        print(f"  {'✓' if success else '✗'} {message}")
+        click.echo(f"  {'✓' if success else '✗'} {message}")
         if success:
             verified_count += 1
 
-    print(f"\nVerified {verified_count}/{len(db_files)} databases")
+    click.echo(f"\nVerified {verified_count}/{len(db_files)} databases")
 
     # Step 4: Report old files
-    print("\n[Step 4] Old database files to remove...")
-    print("-" * 80)
+    click.echo("\n[Step 4] Old database files to remove...")
+    click.echo("-" * 80)
 
     if old_db_dir.exists():
         old_files = list(old_db_dir.glob("*.db"))
         if old_files:
-            print("  The following files can be safely removed after verification:")
+            click.echo("  The following files can be safely removed after verification:")
             for old_file in old_files:
-                print(f"    - {old_file}")
-            print("\n  Run the following command to remove them:")
-            print(f"    rm -f {old_db_dir}/*.db")
+                click.echo(f"    - {old_file}")
+            click.echo("\n  Run the following command to remove them:")
+            click.echo(f"    rm -f {old_db_dir}/*.db")
         else:
-            print("  ✓ No old database files found")
+            click.echo("  ✓ No old database files found")
     else:
-        print("  ✓ Old database directory doesn't exist")
+        click.echo("  ✓ Old database directory doesn't exist")
 
     # Summary
-    print("\n" + "=" * 80)
-    print("Migration Summary")
-    print("=" * 80)
-    print(f"  Files updated: {updated_count}")
-    print(f"  Databases synced: {synced_count}")
-    print(f"  Databases verified: {verified_count}/{len(db_files)}")
-    print("\nNext steps:")
-    print("  1. Run tests to verify functionality")
-    print("  2. If all tests pass, remove old database files")
-    print("  3. Remove empty old database directory")
-    print("=" * 80)
+    click.echo("\n" + "=" * 80)
+    click.echo("Migration Summary")
+    click.echo("=" * 80)
+    click.echo(f"  Files updated: {updated_count}")
+    click.echo(f"  Databases synced: {synced_count}")
+    click.echo(f"  Databases verified: {verified_count}/{len(db_files)}")
+    click.echo("\nNext steps:")
+    click.echo("  1. Run tests to verify functionality")
+    click.echo("  2. If all tests pass, remove old database files")
+    click.echo("  3. Remove empty old database directory")
+    click.echo("=" * 80)
 
 
 if __name__ == "__main__":

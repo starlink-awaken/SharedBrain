@@ -22,6 +22,7 @@ from __future__ import annotations
 import ast
 import sys
 from pathlib import Path
+import click
 
 # ── Configuration ─────────────────────────────────────────────────────────────
 
@@ -86,18 +87,18 @@ def main() -> int:
 
         if violations:
             for lineno, spec in violations:
-                print(f"VIOLATION  {rel}:{lineno}  {spec}")
+                click.echo(f"VIOLATION  {rel}:{lineno}  {spec}")
                 total_violations += 1
 
-    print(f"\n{'─' * 60}")
-    print(f"Scanned {scanned} nucleus/ files.")
+    click.echo(f"\n{'─' * 60}")
+    click.echo(f"Scanned {scanned} nucleus/ files.")
 
     if total_violations:
-        print(f"Found {total_violations} reverse-layer import violation(s). ❌")
-        print("Fix: move shared interfaces to nucleus/ or use dependency injection.")
+        click.echo(f"Found {total_violations} reverse-layer import violation(s). ❌")
+        click.echo("Fix: move shared interfaces to nucleus/ or use dependency injection.")
         return 1
     else:
-        print("No reverse-layer import violations found. ✅")
+        click.echo("No reverse-layer import violations found. ✅")
         return 0
 
 

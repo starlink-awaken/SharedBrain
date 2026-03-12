@@ -33,6 +33,7 @@ import sqlite3
 import time
 from pathlib import Path
 from typing import Any
+import click
 
 # ---------------------------------------------------------------------------
 # Default DB paths — resolved relative to the project root (offline mode)
@@ -212,12 +213,12 @@ def _print_table(headers: list[str], rows: list[list[str]]) -> None:
             widths[i] = max(widths[i], len(str(cell)))
     sep = "+-" + "-+-".join("-" * w for w in widths) + "-+"
     fmt = "| " + " | ".join(f"{{:<{w}}}" for w in widths) + " |"
-    print(sep)
-    print(fmt.format(*headers))
-    print(sep)
+    click.echo(sep)
+    click.echo(fmt.format(*headers))
+    click.echo(sep)
     for row in rows:
-        print(fmt.format(*[str(c) for c in row]))
-    print(sep)
+        click.echo(fmt.format(*[str(c) for c in row]))
+    click.echo(sep)
 
 
 # ---------------------------------------------------------------------------
@@ -231,7 +232,7 @@ def handle_memory_tiers(args: argparse.Namespace) -> None:
     tiers = reader.all_tiers()
 
     if getattr(args, "json", False):
-        print(json.dumps(tiers, indent=2))
+        click.echo(json.dumps(tiers, indent=2))
         return
 
     rows = [
@@ -253,15 +254,15 @@ def handle_memory_stats(args: argparse.Namespace) -> None:
     stats = reader.stats()
 
     if getattr(args, "json", False):
-        print(json.dumps(stats, indent=2))
+        click.echo(json.dumps(stats, indent=2))
         return
 
-    print("B-OS Memory Statistics")
-    print("=" * 40)
-    print(f"  Total entries : {stats['total_entries']}")
-    print(f"  Hot  (private): {stats['hot_entries']}  [{stats['hot_status']}]")
-    print(f"  Warm (shared) : {stats['warm_entries']}  [{stats['warm_status']}]")
-    print(f"  Cold (genetic): {stats['cold_entries']}  [{stats['cold_status']}]")
+    click.echo("B-OS Memory Statistics")
+    click.echo("=" * 40)
+    click.echo(f"  Total entries : {stats['total_entries']}")
+    click.echo(f"  Hot  (private): {stats['hot_entries']}  [{stats['hot_status']}]")
+    click.echo(f"  Warm (shared) : {stats['warm_entries']}  [{stats['warm_status']}]")
+    click.echo(f"  Cold (genetic): {stats['cold_entries']}  [{stats['cold_status']}]")
 
 
 def handle_memory_query(args: argparse.Namespace) -> None:
@@ -287,42 +288,39 @@ def handle_memory_query(args: argparse.Namespace) -> None:
         # Elevated access acknowledged — audit notice printed to stderr
         import sys
 
-        print(
-            "[AUDIT] --include-private accessed: private/hot tier queried. "
-            "Requires elevated access.",
-            file=sys.stderr,
-        )
+        click.echo("[AUDIT] --include-private accessed: private/hot tier queried. "
+            "Requires elevated access.", err=True)
         results.extend(reader.query_private(text, limit))
 
     if as_json:
-        print(json.dumps(results, indent=2))
+        click.echo(json.dumps(results, indent=2))
         return
 
     if not results:
-        print(f"No memory entries matching '{text}'.")
+        click.echo(f"No memory entries matching '{text}'.")
         tiers_searched = "shared, genetic" + (", private" if include_private else "")
-        print(f"  (Tiers searched: {tiers_searched})")
+        click.echo(f"  (Tiers searched: {tiers_searched})")
         return
 
-    print(f"Memory query: '{text}'  —  {len(results)} result(s)")
+    click.echo(f"Memory query: '{text}'  —  {len(results)} result(s)")
     if not include_private:
-        print("  [Guardian] Searching shared + genetic tiers only (use --include-private for hot tier)")
-    print()
+        click.echo("  [Guardian] Searching shared + genetic tiers only (use --include-private for hot tier)")
+    click.echo()
     for i, r in enumerate(results[:limit], 1):
         tier = r.get("tier", "?")
         if tier == "shared":
             key = r.get("key", "?")
             val = str(r.get("value", ""))[:80]
-            print(f"  [{i:3d}] [{tier.upper():<8s}] {key}: {val}")
+            click.echo(f"  [{i:3d}] [{tier.upper():<8s}] {key}: {val}")
         elif tier == "genetic":
             sub = r.get("sub", "?")
             pred = r.get("pred", "?")
             obj = str(r.get("obj", ""))[:60]
-            print(f"  [{i:3d}] [{tier.upper():<8s}] {sub} —[{pred}]→ {obj}")
+            click.echo(f"  [{i:3d}] [{tier.upper():<8s}] {sub} —[{pred}]→ {obj}")
         else:
             key = r.get("key", "?")
             val = str(r.get("value", ""))[:80]
-            print(f"  [{i:3d}] [{tier.upper():<8s}] {key}: {val}")
+            click.echo(f"  [{i:3d}] [{tier.upper():<8s}] {key}: {val}")
 
 
 # ---------------------------------------------------------------------------

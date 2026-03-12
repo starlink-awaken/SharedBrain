@@ -47,6 +47,7 @@ from pathlib import Path
 
 from organs.D_Immunity.organs import AuditLedger
 from organs.D_Immunity.organs.static import ArchitectureValidator
+import click
 
 
 def get_staged_files() -> list[Path]:
@@ -85,15 +86,15 @@ def main():
         # No Python files staged, allow commit
         sys.exit(0)
 
-    print(f"🔍 Validating {len(staged_files)} staged Python files...")
+    click.echo(f"🔍 Validating {len(staged_files)} staged Python files...")
 
     # Initialize validator
     try:
         audit_ledger = AuditLedger()
         validator = ArchitectureValidator(root_path=root, immunity_guard=None)
     except Exception as e:
-        print(f"⚠️  Warning: Failed to initialize validator: {e}")
-        print("⚠️  Allowing commit (fail-open)")
+        click.echo(f"⚠️  Warning: Failed to initialize validator: {e}")
+        click.echo("⚠️  Allowing commit (fail-open)")
         sys.exit(0)
 
     # Validate staged files
@@ -103,10 +104,10 @@ def main():
             violations = validator.validate_file(file_path)
             all_violations.extend(violations)
         except Exception as e:
-            print(f"⚠️  Warning: Failed to validate {file_path}: {e}")
+            click.echo(f"⚠️  Warning: Failed to validate {file_path}: {e}")
 
     if not all_violations:
-        print("✅ No violations found. Commit allowed.")
+        click.echo("✅ No violations found. Commit allowed.")
         sys.exit(0)
 
     # Group violations by threat level
@@ -116,11 +117,11 @@ def main():
 
     # Check for critical violations (TL5)
     if 5 in by_threat_level:
-        print(f"\n❌ COMMIT BLOCKED: {len(by_threat_level[5])} critical violations (TL5)")
+        click.echo(f"\n❌ COMMIT BLOCKED: {len(by_threat_level[5])} critical violations (TL5)")
         for v in by_threat_level[5]:
-            print(f"   - {v.file_path}: {v.description}")
+            click.echo(f"   - {v.file_path}: {v.description}")
             if v.fix_instructions:
-                print(f"     Fix: {v.fix_instructions}")
+                click.echo(f"     Fix: {v.fix_instructions}")
 
         # Log bypass attempt
         audit_ledger.log_action(
@@ -135,11 +136,11 @@ def main():
 
     # Check for high violations (TL4)
     if 4 in by_threat_level:
-        print(f"\n❌ COMMIT BLOCKED: {len(by_threat_level[4])} high violations (TL4)")
+        click.echo(f"\n❌ COMMIT BLOCKED: {len(by_threat_level[4])} high violations (TL4)")
         for v in by_threat_level[4]:
-            print(f"   - {v.file_path}: {v.description}")
+            click.echo(f"   - {v.file_path}: {v.description}")
             if v.fix_instructions:
-                print(f"     Fix: {v.fix_instructions}")
+                click.echo(f"     Fix: {v.fix_instructions}")
 
         # Log bypass attempt
         audit_ledger.log_action(
@@ -154,28 +155,28 @@ def main():
 
     # Warn on medium violations (TL3)
     if 3 in by_threat_level:
-        print(f"\n⚠️  WARNING: {len(by_threat_level[3])} medium violations (TL3)")
+        click.echo(f"\n⚠️  WARNING: {len(by_threat_level[3])} medium violations (TL3)")
         for v in by_threat_level[3]:
-            print(f"   - {v.file_path}: {v.description}")
+            click.echo(f"   - {v.file_path}: {v.description}")
 
         response = input("\nProceed with commit? [y/N]: ")
         if response.lower() != "y":
-            print("Commit cancelled.")
+            click.echo("Commit cancelled.")
             sys.exit(1)
 
     # Info on low violations (TL1-2)
     low_count = len(by_threat_level.get(2, [])) + len(by_threat_level.get(1, []))
     if low_count > 0:
-        print(f"\nℹ️  Info: {low_count} low-priority violations (TL1-2)")
-        print("   Consider fixing these when convenient.")
+        click.echo(f"\nℹ️  Info: {low_count} low-priority violations (TL1-2)")
+        click.echo("   Consider fixing these when convenient.")
 
-    print("\n✅ Commit allowed.")
+    click.echo("\n✅ Commit allowed.")
     sys.exit(0)
 
 if __name__ == "__main__":
     try:
         main()
     except Exception as e:
-        print(f"⚠️  Warning: Pre-commit hook failed: {e}")
-        print("⚠️  Allowing commit (fail-open)")
+        click.echo(f"⚠️  Warning: Pre-commit hook failed: {e}")
+        click.echo("⚠️  Allowing commit (fail-open)")
         sys.exit(0)

@@ -288,6 +288,72 @@ class Hatcher(BaseMembrane):
                 f"Supported types: 'cli_subprocess', 'internal_thread', 'agent_cli'."
             )
 
+    # ── Async dispatch (AGENT-03/04 extension) ────────────────────────────────
+
+    async def dispatch_task_async(
+        self,
+        task: dict,
+        worker_pool: object | None = None,
+    ) -> str:
+        """Dispatch *task* through a :class:`WorkerPool` when available.
+
+        Parameters
+        ----------
+        task:
+            Task dict following the WorkerPool task-type convention
+            (``{"type": "passthrough"|"llm_generate"|"async_llm_generate", ...}``).
+        worker_pool:
+            An already-started :class:`WorkerPool` instance.  When ``None``
+            the method falls back to local in-process execution.
+
+        Returns
+        -------
+        str
+            ``task_id`` returned by WorkerPool, or ``"local:<result>"`` when
+            executed locally.
+
+        Notes
+        -----
+        This method intentionally does NOT mutate ``self._handles`` — it is a
+        pure async dispatch helper and does not interfere with the existing
+        ``hatch()`` / ``terminate()`` subprocess lifecycle.
+        """
+        from organs.D_Execution.organs.engine.worker_pool import WorkerPool  # noqa: PLC0415
+
+        # Prefer caller-supplied pool; otherwise no pool available
+        pool: WorkerPool | None = worker_pool if isinstance(worker_pool, WorkerPool) else None
+
+        if pool is not None and pool.is_running:
+            task_id = await pool.submit(task)
+            logger.debug("[Hatcher] dispatch_task_async → pool task_id=%s", task_id)
+            return task_id
+
+        # Fallback: execute locally (synchronous passthrough only)
+        return await self._execute_locally(task)
+
+    async def _execute_locally(self, task: dict) -> str:
+        """Local fallback execution for dispatch_task_async."""
+        import asyncio  # noqa: PLC0415
+
+        task_type = task.get("type", "passthrough")
+        if task_type in ("passthrough",):
+            payload = task.get("payload", task)
+            await asyncio.sleep(0)  # yield
+            return f"local:{payload!r}"
+        # For other task types fall back to MockProvider when available
+        try:
+            from organs.D_Execution.organs.llm.provider import LLMRequest, MockLLMProvider  # noqa: PLC0415
+
+            if task_type in ("llm_generate", "async_llm_generate"):
+                provider = MockLLMProvider()
+                req_data = task.get("request", {})
+                request = LLMRequest(prompt=req_data.get("prompt", "local-fallback"))
+                response = await provider.async_generate(request)
+                return f"local:{response.content}"
+        except Exception as e:  # noqa: BLE001
+            logger.warning("[Hatcher] _execute_locally error: %s", e)
+        return f"local:unhandled-task-type={task_type!r}"
+
     def terminate(self, worker_id: str, reason: str = "explicit_terminate") -> None:
         """Gracefully terminate a managed worker.
 

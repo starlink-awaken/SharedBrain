@@ -36,6 +36,7 @@ from . import AuditRecord, Diagnosis, FixResult, GovernanceAction, Issue, Policy
 from .auditors import Auditor
 from .fixers import Fixer
 from .scanners import Scanner
+import click
 
 
 @dataclass
@@ -121,7 +122,7 @@ class GovernanceOrchestrator:
                 else:
                     scanner_names.append(scanner.get_name())
             except Exception as e:
-                print(f"⚠️ Scanner {scanner.get_name()} error: {e}")
+                click.echo(f"⚠️ Scanner {scanner.get_name()} error: {e}")
 
         # Update action
         action.issues = all_issues
@@ -239,7 +240,7 @@ class GovernanceOrchestrator:
             affected_files = [n.file_path for n in impact_tree.children]
 
         except Exception as e:
-            print(f"⚠️ Impact tracker error: {e}")
+            click.echo(f"⚠️ Impact tracker error: {e}")
             impact_score = 0.0
             affected_files = [issue.file_path]
 
@@ -266,7 +267,7 @@ class GovernanceOrchestrator:
         try:
             return scanner.scan(context)
         except Exception as e:
-            print(f"⚠️ Scanner {scanner.get_name()} error: {e}")
+            click.echo(f"⚠️ Scanner {scanner.get_name()} error: {e}")
             return []
 
     def _find_fixer(self, issue: Issue) -> Fixer | None:

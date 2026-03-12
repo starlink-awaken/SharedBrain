@@ -93,15 +93,9 @@ try:
 except ImportError:
     LLMAdapter = None  # type: ignore
 
-# SynapseHub is in D-Execution organ, not in Z-Microkernel
-try:
-    from organs.D_Execution.organs.engine.synapse_hub import SynapseHub
-except ImportError:
-    # Fallback for different path formats
-    try:
-        from organs.D_Execution.organs.engine.synapse_hub import SynapseHub
-    except ImportError:
-        SynapseHub = None  # type: ignore
+# SynapseHub is in D-Execution — ARCH-01: no upward import from Z-Microkernel.
+# Resolved at runtime via the D-Execution organ's own exports or DI container.
+SynapseHub = None  # type: ignore[assignment]
 
 # Backward compatibility imports - Orchestrator components
 from nucleus.Z_Microkernel.orchestrator.agent_daemon_base import AgentDaemonBase

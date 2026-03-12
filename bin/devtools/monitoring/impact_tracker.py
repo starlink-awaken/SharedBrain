@@ -45,6 +45,7 @@ import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+import click
 
 # Try to import sentence-transformers for semantic analysis
 try:
@@ -289,7 +290,7 @@ class SemanticReferenceScanner:
             try:
                 self.model = SentenceTransformer("all-MiniLM-L6-v2")
             except Exception as e:
-                print(f"Warning: Could not load semantic model: {e}", file=sys.stderr)
+                click.echo(f"Warning: Could not load semantic model: {e}", err=True)
 
     def is_available(self) -> bool:
         """Check if semantic analysis is available."""
@@ -344,7 +345,7 @@ class SemanticReferenceScanner:
                     continue
 
         except Exception as e:
-            print(f"Warning: Semantic analysis failed for {source_file}: {e}", file=sys.stderr)
+            click.echo(f"Warning: Semantic analysis failed for {source_file}: {e}", err=True)
 
         return references
 
@@ -633,7 +634,7 @@ def print_impact_tree(node: ImpactNode, indent: int = 0, max_depth: int = 3) -> 
     prefix = "  " * indent
     score_emoji = "🔴" if node.impact_score > 0.8 else "🟡" if node.impact_score > 0.5 else "🟢"
 
-    print(f"{prefix}{score_emoji} {node.file_path} (score: {node.impact_score:.2f})")
+    click.echo(f"{prefix}{score_emoji} {node.file_path} (score: {node.impact_score:.2f})")
 
     # Print references
     if node.references:
@@ -644,7 +645,7 @@ def print_impact_tree(node: ImpactNode, indent: int = 0, max_depth: int = 3) -> 
             ref_types[ref.reference_type] += 1
 
         ref_summary = ", ".join(f"{k}: {v}" for k, v in ref_types.items())
-        print(f"{prefix}  └─ References: {ref_summary}")
+        click.echo(f"{prefix}  └─ References: {ref_summary}")
 
     # Print children
     for child in node.children:
@@ -653,15 +654,15 @@ def print_impact_tree(node: ImpactNode, indent: int = 0, max_depth: int = 3) -> 
 
 def print_impact_report(root: ImpactNode, diffusion: float) -> None:
     """Print a comprehensive impact report."""
-    print("\n" + "=" * 60)
-    print("IMPACT TRACKING REPORT")
-    print("=" * 60)
+    click.echo("\n" + "=" * 60)
+    click.echo("IMPACT TRACKING REPORT")
+    click.echo("=" * 60)
 
-    print(f"\nTarget File: {root.file_path}")
-    print(f"Impact Diffusion Score: {diffusion:.2f}")
+    click.echo(f"\nTarget File: {root.file_path}")
+    click.echo(f"Impact Diffusion Score: {diffusion:.2f}")
 
-    print("\nImpact Tree:")
-    print("-" * 60)
+    click.echo("\nImpact Tree:")
+    click.echo("-" * 60)
     print_impact_tree(root)
 
     # Count total affected files
@@ -672,7 +673,7 @@ def print_impact_report(root: ImpactNode, diffusion: float) -> None:
         return total
 
     total_files = count_files(root) - 1  # Subtract root
-    print(f"\nTotal Affected Files: {total_files}")
+    click.echo(f"\nTotal Affected Files: {total_files}")
 
     # Count by file type
     file_types = {}
@@ -685,10 +686,10 @@ def print_impact_report(root: ImpactNode, diffusion: float) -> None:
             count_by_type(child)
 
     count_by_type(root)
-    print("\nAffected Files by Type:")
+    click.echo("\nAffected Files by Type:")
     for ftype, count in sorted(file_types.items()):
         if ftype != root.file_type:  # Skip the root file type
-            print(f"  - {ftype}: {count}")
+            click.echo(f"  - {ftype}: {count}")
 
 
 def main() -> int:
@@ -736,7 +737,7 @@ def main() -> int:
         root = tracker.track_file_impact(args.target_file, args.max_depth)
         diffusion = tracker.calculate_impact_diffusion(root)
     except ValueError as e:
-        print(f"Error: {e}", file=sys.stderr)
+        click.echo(f"Error: {e}", err=True)
         return 1
 
     # Generate report
@@ -761,9 +762,9 @@ def main() -> int:
     if args.output:
         with open(args.output, "w", encoding="utf-8") as f:
             f.write(output)
-        print(f"Report written to {args.output}")
+        click.echo(f"Report written to {args.output}")
     else:
-        print(output)
+        click.echo(output)
 
     return 0
 

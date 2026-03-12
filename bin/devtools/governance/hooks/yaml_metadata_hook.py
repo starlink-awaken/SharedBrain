@@ -31,6 +31,7 @@ Checks all .md files for complete YAML frontmatter.
 import re
 import sys
 from pathlib import Path
+import click
 
 # Required fields for different file types
 REQUIRED_FIELDS = {
@@ -94,7 +95,7 @@ def should_check_file(file_path: Path) -> bool:
 
 def main():
     """Run pre-commit check."""
-    print("🔍 Checking YAML metadata...")
+    click.echo("🔍 Checking YAML metadata...")
 
     # Find all markdown files
     root = Path(".")
@@ -112,19 +113,17 @@ def main():
 
     # Report results
     if issues:
-        print(f"\n❌ Found {len(issues)} files with YAML metadata issues:")
+        click.echo(f"\n❌ Found {len(issues)} files with YAML metadata issues:")
         for file_path, errors in issues[:10]:  # Show first 10
-            print(f"  • {file_path}")
+            click.echo(f"  • {file_path}")
             for error in errors:
-                print(f"    - {error}")
+                click.echo(f"    - {error}")
         if len(issues) > 10:
-            print(f"  ... and {len(issues) - 10} more")
-        print(
-            "\n💡 Tip: Run 'python3 bin/devtools/fix_organs_metadata.py' for organs/ or 'python3 bin/devtools/fix_zcore_metadata.py' for Z-Core/"
-        )
+            click.echo(f"  ... and {len(issues) - 10} more")
+        click.echo("\n💡 Tip: Run 'python3 bin/devtools/fix_organs_metadata.py' for organs/ or 'python3 bin/devtools/fix_zcore_metadata.py' for Z-Core/")
         sys.exit(1)
     else:
-        print(f"✅ All {len(md_files)} markdown files have valid YAML metadata")
+        click.echo(f"✅ All {len(md_files)} markdown files have valid YAML metadata")
         sys.exit(0)
 
 

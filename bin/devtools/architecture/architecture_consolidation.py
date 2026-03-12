@@ -26,6 +26,7 @@ Layer: L3
 import shutil
 import sys
 from pathlib import Path
+import click
 
 # 添加项目根目录到路径
 PROJECT_ROOT = Path(__file__).parent.parent
@@ -43,7 +44,7 @@ class ArchitectureConsolidator:
     def log(self, message: str, level: str = "INFO"):
         """记录操作"""
         prefix = "🔍 [DRY-RUN]" if self.dry_run else "✅ [EXECUTE]"
-        print(f"{prefix} [{level}] {message}")
+        click.echo(f"{prefix} [{level}] {message}")
         self.changes.append((level, message))
 
     def phase6_cleanup_old_directories(self):
@@ -219,7 +220,7 @@ class ArchitectureConsolidator:
                 f.write(report_content)
             self.log(f"报告已保存到: {report_path}", "INFO")
         else:
-            print("\n" + report_content)
+            click.echo("\n" + report_content)
 
     def run(self):
         """执行整合"""

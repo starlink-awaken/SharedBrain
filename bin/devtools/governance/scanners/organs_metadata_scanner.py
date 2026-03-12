@@ -33,6 +33,7 @@ import os
 import re
 import sys
 from pathlib import Path
+import click
 
 # Required fields
 REQUIRED_FIELDS = ["Type", "Status", "Version", "Owner", "Layer", "Constraint", "Summary", "Tags"]
@@ -171,16 +172,16 @@ Examples:
     )
 
     if args.fix:
-        print("⚠️  --fix is not yet implemented; running in read-only scan mode.")
+        click.echo("⚠️  --fix is not yet implemented; running in read-only scan mode.")
 
     if not organs_path.exists():
-        print(f"❌ Path not found: {organs_path}")
+        click.echo(f"❌ Path not found: {organs_path}")
         sys.exit(1)
 
-    print(f"🔍 Scanning {organs_path}...")
+    click.echo(f"🔍 Scanning {organs_path}...")
 
     md_files = list(organs_path.rglob("*.md"))
-    print(f"📊 Found {len(md_files)} .md files\n")
+    click.echo(f"📊 Found {len(md_files)} .md files\n")
 
     # Scan all files
     results = [scan_file(f) for f in sorted(md_files)]
@@ -199,50 +200,44 @@ Examples:
             fully_compliant.append(result)
 
     # Print report
-    print("=" * 80)
-    print("✅ FULLY COMPLIANT FILES")
-    print("=" * 80)
+    click.echo("=" * 80)
+    click.echo("✅ FULLY COMPLIANT FILES")
+    click.echo("=" * 80)
     for r in fully_compliant:
-        print(f"  ✅ {r['path'].relative_to(organs_path)}")
+        click.echo(f"  ✅ {r['path'].relative_to(organs_path)}")
 
-    print(f"\nTotal: {len(fully_compliant)}\n")
+    click.echo(f"\nTotal: {len(fully_compliant)}\n")
 
-    print("=" * 80)
-    print("⚠️  PARTIALLY COMPLIANT FILES (Have YAML but missing fields)")
-    print("=" * 80)
+    click.echo("=" * 80)
+    click.echo("⚠️  PARTIALLY COMPLIANT FILES (Have YAML but missing fields)")
+    click.echo("=" * 80)
     for r in partially_compliant:
-        print(f"\n  ⚠️  {r['path'].relative_to(organs_path)}")
+        click.echo(f"\n  ⚠️  {r['path'].relative_to(organs_path)}")
         if r["missing_fields"]:
-            print(f"      Missing: {', '.join(r['missing_fields'])}")
+            click.echo(f"      Missing: {', '.join(r['missing_fields'])}")
         if r["empty_fields"]:
-            print(f"      Empty: {', '.join(r['empty_fields'])}")
+            click.echo(f"      Empty: {', '.join(r['empty_fields'])}")
 
-    print(f"\nTotal: {len(partially_compliant)}\n")
+    click.echo(f"\nTotal: {len(partially_compliant)}\n")
 
-    print("=" * 80)
-    print("❌ NON-COMPLIANT FILES (No YAML metadata)")
-    print("=" * 80)
+    click.echo("=" * 80)
+    click.echo("❌ NON-COMPLIANT FILES (No YAML metadata)")
+    click.echo("=" * 80)
     for r in non_compliant:
-        print(f"  ❌ {r['path'].relative_to(organs_path)}")
+        click.echo(f"  ❌ {r['path'].relative_to(organs_path)}")
         has_fs = "✅" if r["has_formal_summary"] else "❌"
-        print(f"      Formal Summary: {has_fs}")
+        click.echo(f"      Formal Summary: {has_fs}")
 
-    print(f"\nTotal: {len(non_compliant)}\n")
+    click.echo(f"\nTotal: {len(non_compliant)}\n")
 
     # Statistics
-    print("=" * 80)
-    print("📊 SUMMARY")
-    print("=" * 80)
-    print(f"Total files:          {len(results)}")
-    print(
-        f"Fully compliant:      {len(fully_compliant)} ({len(fully_compliant) / len(results) * 100:.1f}%)"
-    )
-    print(
-        f"Partially compliant:  {len(partially_compliant)} ({len(partially_compliant) / len(results) * 100:.1f}%)"
-    )
-    print(
-        f"Non-compliant:        {len(non_compliant)} ({len(non_compliant) / len(results) * 100:.1f}%)"
-    )
+    click.echo("=" * 80)
+    click.echo("📊 SUMMARY")
+    click.echo("=" * 80)
+    click.echo(f"Total files:          {len(results)}")
+    click.echo(f"Fully compliant:      {len(fully_compliant)} ({len(fully_compliant) / len(results) * 100:.1f}%)")
+    click.echo(f"Partially compliant:  {len(partially_compliant)} ({len(partially_compliant) / len(results) * 100:.1f}%)")
+    click.echo(f"Non-compliant:        {len(non_compliant)} ({len(non_compliant) / len(results) * 100:.1f}%)")
 
     # Field statistics
     all_missing: dict[str, int] = {}
@@ -251,9 +246,9 @@ Examples:
             all_missing[field] = all_missing.get(field, 0) + 1
 
     if all_missing:
-        print("\n📈 Missing Fields Statistics:")
+        click.echo("\n📈 Missing Fields Statistics:")
         for field, count in sorted(all_missing.items(), key=lambda x: x[1], reverse=True):
-            print(f"  {field}: {count} ({count / len(partially_compliant) * 100:.1f}%)")
+            click.echo(f"  {field}: {count} ({count / len(partially_compliant) * 100:.1f}%)")
 
 
 if __name__ == "__main__":

@@ -35,13 +35,10 @@ Communication Protocols Module
 try:
     from nucleus.Z_Spore.engine.a2a_protocol import A2AProtocol
 except ImportError:
-    try:
-        from organs.D_Execution.organs.engine.a2a_protocol import A2AProtocol
-    except ImportError:
-        # Fallback: create a minimal stub
-        class A2AProtocol:
-            """Stub for missing A2AProtocol"""
-            pass
+    # Fallback: create a minimal stub — ARCH-01: no D-Execution upward import
+    class A2AProtocol:  # type: ignore[no-redef]
+        """Stub for missing A2AProtocol"""
+        pass
 
 # bos_agent_router_bridge is a module with functions, not a class
 from nucleus.Z_Microkernel.mesh.protocols import bos_agent_router_bridge

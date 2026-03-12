@@ -51,6 +51,7 @@ Usage:
 
 import os
 from pathlib import Path
+import click
 
 # Root of the repository
 ROOT = Path(__file__).resolve().parent.parent.parent.parent
@@ -183,13 +184,13 @@ def process_file(path: Path) -> bool:
     try:
         text = path.read_text(encoding="utf-8")
     except Exception as e:
-        print(f"Error reading {path}: {e}")
+        click.echo(f"Error reading {path}: {e}")
         return False
 
     if has_yaml_frontmatter(text, path.suffix):
         return False
 
-    print(f"Fixing metadata for: {path}")
+    click.echo(f"Fixing metadata for: {path}")
     meta = infer_metadata(path)
     header = generate_frontmatter(meta, path.suffix)
 
@@ -207,12 +208,12 @@ def process_file(path: Path) -> bool:
         path.write_text(new_text, encoding="utf-8")
         return True
     except Exception as e:
-        print(f"Error writing {path}: {e}")
+        click.echo(f"Error writing {path}: {e}")
         return False
 
 
 def main():
-    print(f"Scanning root: {ROOT}")
+    click.echo(f"Scanning root: {ROOT}")
     modified_count = 0
 
     targets = [ROOT / "docs", ROOT / "organs", ROOT / "nucleus", ROOT / "bin"]
@@ -236,7 +237,7 @@ def main():
                 if process_file(path):
                     modified_count += 1
 
-    print(f"\nTotal files modified: {modified_count}")
+    click.echo(f"\nTotal files modified: {modified_count}")
 
 
 if __name__ == "__main__":

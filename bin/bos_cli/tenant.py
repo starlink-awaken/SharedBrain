@@ -53,13 +53,13 @@ except ImportError:
     _RICH = False
 
     def print_error(msg: str) -> None:
-        print(f"[ERROR] {msg}", file=sys.stderr)
+        click.echo(f"[ERROR] {msg}", err=True)
 
     def print_info(msg: str) -> None:
-        print(f"[INFO] {msg}")
+        click.echo(f"[INFO] {msg}")
 
     def print_success(msg: str) -> None:
-        print(f"[OK] {msg}")
+        click.echo(f"[OK] {msg}")
 
     def create_table(title: str, columns: list[str]) -> Any:
         return None
@@ -71,6 +71,7 @@ except ImportError:
 from nucleus.interfaces.tenant import (  # noqa: E402
     TenantManager,
 )
+import click
 
 _manager = TenantManager()
 
@@ -104,14 +105,12 @@ def handle_tenant_list(args: argparse.Namespace) -> None:
         console.print(table)
     else:
         header = f"{'ID':<20} {'Name':<20} {'Quota':>10} {'Used':>10} {'Available':>10} {'Util%':>8}"
-        print(header)
-        print("-" * len(header))
+        click.echo(header)
+        click.echo("-" * len(header))
         for row in report:
-            print(
-                f"{row['tenant_id']:<20} {row['name']:<20} "
+            click.echo(f"{row['tenant_id']:<20} {row['name']:<20} "
                 f"{row['eu_quota']:>10.2f} {row['eu_used']:>10.4f} "
-                f"{row['eu_available']:>10.4f} {row['utilization_pct']:>7.2f}%"
-            )
+                f"{row['eu_available']:>10.4f} {row['utilization_pct']:>7.2f}%")
 
 
 def handle_tenant_create(args: argparse.Namespace) -> None:
@@ -151,13 +150,13 @@ def handle_tenant_info(args: argparse.Namespace) -> None:
         if tenant.metadata:
             console.print(f"  [bold]Metadata:[/]        {tenant.metadata}")
     else:
-        print(f"Tenant:       {tenant.tenant_id}")
-        print(f"Name:         {tenant.name}")
-        print(f"EU Quota:     {tenant.eu_quota:.4f}")
-        print(f"EU Used:      {tenant.eu_used:.4f}")
-        print(f"EU Reserved:  {tenant.eu_reserved:.4f}")
-        print(f"EU Available: {tenant.eu_available():.4f}")
-        print(f"Utilization:  {tenant.utilization_pct():.2f}%")
+        click.echo(f"Tenant:       {tenant.tenant_id}")
+        click.echo(f"Name:         {tenant.name}")
+        click.echo(f"EU Quota:     {tenant.eu_quota:.4f}")
+        click.echo(f"EU Used:      {tenant.eu_used:.4f}")
+        click.echo(f"EU Reserved:  {tenant.eu_reserved:.4f}")
+        click.echo(f"EU Available: {tenant.eu_available():.4f}")
+        click.echo(f"Utilization:  {tenant.utilization_pct():.2f}%")
 
 
 def handle_tenant_reset(args: argparse.Namespace) -> None:

@@ -73,16 +73,16 @@ class DistillerDaemon(BaseMembrane):
 
     def run_cycle(self):
         """[!!] 执行单次知识自愈循环"""
-        print("👻 [Distiller Daemon] 唤醒，检查是否有可优化的冗余记忆...")
+        _log.info("👻 [Distiller Daemon] 唤醒，检查是否有可优化的冗余记忆...")
 
         # 1. 检查 EU 是否富余 (例如 > 1000 EU 才执行后台优化)
         current_eu = Ledger.get_balance("EU")
         if current_eu < 1000.0:
-            print(f"💤 [Distiller Daemon] 当前 EU ({current_eu}) 不足 1000.0，继续休眠。")
+            _log.info("💤 [Distiller Daemon] 当前 EU (%s) 不足 1000.0，继续休眠。", current_eu)
             return False
 
         # 2. 模拟查找低活跃度节点
-        print("🔍 扫描低活跃度节点...")
+        _log.info("🔍 扫描低活跃度节点...")
         # 简单模拟：记录动作并扣除少量 EU
         meta_ok, meta_msg = Ledger.record_metabolism(
             action_id=f"DAEMON_DISTILL_{int(time.time())}",
@@ -92,10 +92,10 @@ class DistillerDaemon(BaseMembrane):
         )
 
         if meta_ok:
-            print("✨ [Distiller Daemon] 成功执行了一次后台碎片整理，消除了部分熵增。")
+            _log.info("✨ [Distiller Daemon] 成功执行了一次后台碎片整理，消除了部分熵增。")
             return True
         else:
-            print("❌ [Distiller Daemon] 执行失败。")
+            _log.error("❌ [Distiller Daemon] 执行失败。")
             return False
 
 

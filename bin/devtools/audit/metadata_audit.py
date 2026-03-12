@@ -47,6 +47,7 @@ import re
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
+import click
 
 # 必需的元数据字段
 REQUIRED_FIELDS = {
@@ -279,7 +280,7 @@ class MetadataAuditor:
         with open(output_path, 'w', encoding='utf-8') as f:
             f.write(report)
 
-        print(f"✅ 审计报告已保存到: {output_file}")
+        click.echo(f"✅ 审计报告已保存到: {output_file}")
 
 
 def main():
@@ -307,7 +308,7 @@ def main():
     # 创建审计器
     auditor = MetadataAuditor(args.directory)
 
-    print("🔍 开始审计元数据...")
+    click.echo("🔍 开始审计元数据...")
     auditor.audit_directory()
 
     # 生成报告
@@ -322,7 +323,7 @@ def main():
         auditor.save_report(output_file, args.report)
     else:
         # 打印到标准输出
-        print(auditor.generate_report(args.report))
+        click.echo(auditor.generate_report(args.report))
 
 
 if __name__ == "__main__":

@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
+import click
 
 ensure_project_root_on_sys_path()
 
@@ -46,10 +47,10 @@ except ImportError:
     _RICH = False
 
     def print_error(msg: str) -> None:
-        print(f"[ERROR] {msg}", file=sys.stderr)
+        click.echo(f"[ERROR] {msg}", err=True)
 
     def print_info(msg: str) -> None:
-        print(f"[INFO] {msg}")
+        click.echo(f"[INFO] {msg}")
 
 
 def _coerce_float(value: object, default: float = 0.0) -> float:
@@ -357,26 +358,26 @@ def handle_harness_status(args: argparse.Namespace) -> None:
             "harness_label": level_info["label"],
             "progress_to_next_pct": progress_to_next,
         }
-        print(json.dumps(output, indent=2))
+        click.echo(json.dumps(output, indent=2))
         return
 
     # ASCII radar table
-    print()
-    print("B-OS Harness Maturity — Living State")
-    print("═" * 55)
+    click.echo()
+    click.echo("B-OS Harness Maturity — Living State")
+    click.echo("═" * 55)
     for name, dim in dims.items():
         pct = _coerce_int(dim["pct"])
         bar = str(dim["bar"])
         label = str(dim["label"])
-        print(f"  {name:<18} [{bar}]  {pct:>3}%   {label}")
-    print("═" * 55)
-    print(f"  HARNESS LEVEL: {level} — {level_info['label']}")
+        click.echo(f"  {name:<18} [{bar}]  {pct:>3}%   {label}")
+    click.echo("═" * 55)
+    click.echo(f"  HARNESS LEVEL: {level} — {level_info['label']}")
     next_level_key = f"L{int(level[1]) + 1}"
     if next_level_key in _HARNESS_LEVELS:
         next_label = _HARNESS_LEVELS[next_level_key]["label"]
         prog_bar = _progress_bar(progress_to_next)
-        print(f"  Progress to {next_level_key} ({next_label}): {progress_to_next}%  [{prog_bar}]")
-    print()
+        click.echo(f"  Progress to {next_level_key} ({next_label}): {progress_to_next}%  [{prog_bar}]")
+    click.echo()
 
 
 def handle_harness_level(args: argparse.Namespace) -> None:
@@ -388,18 +389,18 @@ def handle_harness_level(args: argparse.Namespace) -> None:
 
     mem_total = _coerce_int(signals["memory_entries"]) + _coerce_int(signals["fact_graph_entries"])
 
-    print()
-    print(f"Harness Level: {level} ({level_info['description']})")
-    print(f"  ✅ {signals['agents_md_count']} AGENTS.md context files")
-    print(f"  ✅ {mem_total} HoloMemory entries across hot/cold tiers")
-    print(f"  ✅ {signals['domain_count']} domains with BaseMembrane constraints")
+    click.echo()
+    click.echo(f"Harness Level: {level} ({level_info['description']})")
+    click.echo(f"  ✅ {signals['agents_md_count']} AGENTS.md context files")
+    click.echo(f"  ✅ {mem_total} HoloMemory entries across hot/cold tiers")
+    click.echo(f"  ✅ {signals['domain_count']} domains with BaseMembrane constraints")
 
     # Gap to next level
     next_key = f"L{int(level[1]) + 1}"
     if next_key in _HARNESS_LEVELS:
         next_desc = _HARNESS_LEVELS[next_key]["description"]
-        print(f"  ⚡ Gap to {next_key}: {next_desc} (bos conductor feedback-append)")
-    print()
+        click.echo(f"  ⚡ Gap to {next_key}: {next_desc} (bos conductor feedback-append)")
+    click.echo()
 
 
 def register_harness_parser(

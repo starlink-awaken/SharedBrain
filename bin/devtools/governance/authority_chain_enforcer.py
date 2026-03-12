@@ -36,6 +36,7 @@ import re
 import sys
 from pathlib import Path
 from typing import Any
+import click
 
 try:
     import yaml
@@ -738,50 +739,48 @@ def _print_audit_text(result: dict[str, Any], domain_filter: str | None) -> None
         miss_sum = [f for f in miss_sum if domain_filter in f]
         broken = [f for f in broken if domain_filter in f]
 
-    print(f"\n{'='*70}")
-    print("  Authority Chain Audit Report")
-    print(f"{'='*70}")
-    print(f"  Total files scanned : {total}")
-    print(f"  Missing Authority   : {len(miss_auth)}")
-    print(f"  Missing 形式化摘要  : {len(miss_sum)}")
-    print(f"  Broken chain links  : {len(broken)}")
-    print(f"{'='*70}\n")
+    click.echo(f"\n{'='*70}")
+    click.echo("  Authority Chain Audit Report")
+    click.echo(f"{'='*70}")
+    click.echo(f"  Total files scanned : {total}")
+    click.echo(f"  Missing Authority   : {len(miss_auth)}")
+    click.echo(f"  Missing 形式化摘要  : {len(miss_sum)}")
+    click.echo(f"  Broken chain links  : {len(broken)}")
+    click.echo(f"{'='*70}\n")
 
     if miss_auth:
-        print(f"⚠️  Missing Authority ({len(miss_auth)} files):")
+        click.echo(f"⚠️  Missing Authority ({len(miss_auth)} files):")
         for f in miss_auth[:50]:
-            print(f"   {f}")
+            click.echo(f"   {f}")
         if len(miss_auth) > 50:
-            print(f"   … and {len(miss_auth) - 50} more")
-        print()
+            click.echo(f"   … and {len(miss_auth) - 50} more")
+        click.echo()
 
     if miss_sum:
-        print(f"⚠️  Missing 形式化摘要 ({len(miss_sum)} .py files):")
+        click.echo(f"⚠️  Missing 形式化摘要 ({len(miss_sum)} .py files):")
         for f in miss_sum[:50]:
-            print(f"   {f}")
+            click.echo(f"   {f}")
         if len(miss_sum) > 50:
-            print(f"   … and {len(miss_sum) - 50} more")
-        print()
+            click.echo(f"   … and {len(miss_sum) - 50} more")
+        click.echo()
 
     if broken:
-        print(f"🔗  Broken chain links ({len(broken)} files):")
+        click.echo(f"🔗  Broken chain links ({len(broken)} files):")
         for f in broken[:20]:
-            print(f"   {f}")
-        print()
+            click.echo(f"   {f}")
+        click.echo()
 
     # Domain breakdown
     by_domain = result["stats"]["by_domain"]
     if by_domain:
-        print("📊  By Domain:")
+        click.echo("📊  By Domain:")
         for domain, counts in sorted(by_domain.items()):
             pct = 100 * counts["ok"] // max(counts["total"], 1)
             bar_len = counts["ok"] * 20 // max(counts["total"], 1)
             bar = "█" * bar_len + "░" * (20 - bar_len)
-            print(
-                f"   {domain:<35} [{bar}] {pct:3d}%  "
-                f"({counts['ok']}/{counts['total']})"
-            )
-        print()
+            click.echo(f"   {domain:<35} [{bar}] {pct:3d}%  "
+                f"({counts['ok']}/{counts['total']})")
+        click.echo()
 
 
 def _run_fix(
@@ -795,7 +794,7 @@ def _run_fix(
     if path_filter:
         targets = [root / path_filter] if (root / path_filter).exists() else []
         if not targets:
-            print(f"❌  Path not found: {root / path_filter}")
+            click.echo(f"❌  Path not found: {root / path_filter}")
             return 1
     else:
         exts: list[str] = []
@@ -825,7 +824,7 @@ def _run_fix(
             else:
                 continue
         except Exception as exc:  # noqa: BLE001
-            print(f"  ✗  {rel}: {exc}")
+            click.echo(f"  ✗  {rel}: {exc}")
             errors += 1
             continue
 
@@ -835,20 +834,20 @@ def _run_fix(
         if r.get("added_authority"):
             added_auth += 1
             tag = "[DRY-RUN] " if dry_run else ""
-            print(f"  {tag}✓  Authority added  → {rel}")
+            click.echo(f"  {tag}✓  Authority added  → {rel}")
         if r.get("added_summary"):
             added_sum += 1
             if not r.get("added_authority"):
                 tag = "[DRY-RUN] " if dry_run else ""
-                print(f"  {tag}✓  Summary  added  → {rel}")
+                click.echo(f"  {tag}✓  Summary  added  → {rel}")
 
     prefix = "[DRY-RUN] " if dry_run else ""
-    print(f"\n{prefix}Fix complete:")
-    print(f"  Authority fields added : {added_auth}")
-    print(f"  形式化摘要 blocks added: {added_sum}")
-    print(f"  Skipped                : {skipped}")
+    click.echo(f"\n{prefix}Fix complete:")
+    click.echo(f"  Authority fields added : {added_auth}")
+    click.echo(f"  形式化摘要 blocks added: {added_sum}")
+    click.echo(f"  Skipped                : {skipped}")
     if errors:
-        print(f"  Errors                 : {errors}")
+        click.echo(f"  Errors                 : {errors}")
     return 0 if errors == 0 else 1
 
 
@@ -940,7 +939,7 @@ def main(argv: list[str] | None = None) -> int:
     if cmd == "audit":
         result = audit(root)
         if args.format == "json":
-            print(json.dumps(result, indent=2))
+            click.echo(json.dumps(result, indent=2))
         else:
             _print_audit_text(result, getattr(args, "domain", None))
         missing = len(result["missing_authority"]) + len(result["missing_summary"])
@@ -957,35 +956,35 @@ def main(argv: list[str] | None = None) -> int:
 
     if cmd == "chain":
         chain = show_chain(args.file, root)
-        print(f"\nAuthority chain for: {args.file}")
+        click.echo(f"\nAuthority chain for: {args.file}")
         for i, link in enumerate(chain):
             indent = "  " * i
             symbol = "└─" if i == len(chain) - 1 else "├─"
-            print(f"  {indent}{symbol} {link}")
+            click.echo(f"  {indent}{symbol} {link}")
         return 0
 
     if cmd == "validate":
         result = validate_file(args.file, root)
-        print(f"\nValidation: {result['file']}")
-        print(f"  Authority present : {'✓' if result['has_authority'] else '✗'}")
+        click.echo(f"\nValidation: {result['file']}")
+        click.echo(f"  Authority present : {'✓' if result['has_authority'] else '✗'}")
         if result["has_summary"] is not None:
-            print(f"  形式化摘要 present: {'✓' if result['has_summary'] else '✗'}")
+            click.echo(f"  形式化摘要 present: {'✓' if result['has_summary'] else '✗'}")
         if result["authority_value"]:
-            print(f"  Authority value   : {result['authority_value']}")
-        print(f"  Chain valid       : {'✓' if result['chain_valid'] else '✗'}")
+            click.echo(f"  Authority value   : {result['authority_value']}")
+        click.echo(f"  Chain valid       : {'✓' if result['chain_valid'] else '✗'}")
         if result["issues"]:
-            print("\n  Issues:")
+            click.echo("\n  Issues:")
             for issue in result["issues"]:
-                print(f"    ✗ {issue}")
+                click.echo(f"    ✗ {issue}")
         else:
-            print("\n  ✓  All checks passed")
+            click.echo("\n  ✓  All checks passed")
         return 0 if not result["issues"] else 1
 
     if cmd == "report":
         result = audit(root)
         out_path = Path(args.output)
         out_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
-        print(f"✓  Report written to {out_path}")
+        click.echo(f"✓  Report written to {out_path}")
         return 0
 
     return 1

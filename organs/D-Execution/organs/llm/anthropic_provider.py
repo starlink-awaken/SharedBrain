@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 import os
+from collections.abc import AsyncIterator
 
 from organs.D_Execution.organs.llm.provider import LLMProvider, LLMRequest, LLMResponse
 
@@ -114,4 +115,26 @@ class AnthropicProvider(LLMProvider):
             )
         except Exception as exc:
             _log.error("AnthropicProvider.generate failed: %s", exc)
+            raise
+
+    async def stream_generate(self, request: LLMRequest) -> AsyncIterator[str]:  # type: ignore[override]
+        """True token-by-token streaming via the Anthropic async Messages stream API."""
+        try:
+            import anthropic
+
+            client = anthropic.AsyncAnthropic(api_key=self._api_key)
+            model = request.model or self.default_model
+            messages: list[dict] = list(request.context) + [
+                {"role": "user", "content": request.prompt}
+            ]
+            async with client.messages.stream(
+                model=model,
+                max_tokens=request.max_tokens,
+                system=request.system or "You are a helpful assistant.",
+                messages=messages,
+            ) as stream:
+                async for text in stream.text_stream:
+                    yield text
+        except Exception as exc:
+            _log.error("AnthropicProvider.stream_generate failed: %s", exc)
             raise

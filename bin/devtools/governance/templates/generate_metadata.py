@@ -45,6 +45,7 @@ import argparse
 import os
 from datetime import datetime
 from pathlib import Path
+import click
 
 # 元数据模板
 METADATA_TEMPLATES = {
@@ -406,16 +407,16 @@ def main():
             with open(args.file, 'w') as f:
                 f.write(metadata + "\n\n" + content)
 
-            print(f"✅ Metadata added to {args.file}")
+            click.echo(f"✅ Metadata added to {args.file}")
         else:
             # 创建新文件
             with open(args.file, 'w') as f:
                 f.write(metadata + "\n")
 
-            print(f"✅ Created {args.file} with metadata")
+            click.echo(f"✅ Created {args.file} with metadata")
     else:
         # 打印到标准输出
-        print(metadata)
+        click.echo(metadata)
 
 
 if __name__ == "__main__":

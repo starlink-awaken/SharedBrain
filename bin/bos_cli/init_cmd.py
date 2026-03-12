@@ -26,6 +26,7 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
+import click
 
 # ---------------------------------------------------------------------------
 # Module-level root / marker — tests may monkeypatch these
@@ -84,15 +85,15 @@ def _detect_project_context(root: Path | None = None) -> dict:
 def _print_welcome_banner() -> None:
     """Print the B-OS ASCII welcome banner with vision statement."""
     width = 62
-    print()
-    print("=" * width)
-    print("  🧠  B-OS — Your AI Cognitive Operating System")
-    print("=" * width)
-    print()
-    print("  Welcome to SharedBrain B-OS!")
-    print("  A distributed, role-aware AI operating system")
-    print("  that thinks, learns, and acts on your behalf.")
-    print()
+    click.echo()
+    click.echo("=" * width)
+    click.echo("  🧠  B-OS — Your AI Cognitive Operating System")
+    click.echo("=" * width)
+    click.echo()
+    click.echo("  Welcome to SharedBrain B-OS!")
+    click.echo("  A distributed, role-aware AI operating system")
+    click.echo("  that thinks, learns, and acts on your behalf.")
+    click.echo()
 
 
 # ---------------------------------------------------------------------------
@@ -114,26 +115,26 @@ def handle_init(args) -> None:  # noqa: ANN001
             init_date = marker.get("initialized_at", "unknown")
         except (json.JSONDecodeError, OSError):
             init_date = "unknown"
-        print("ℹ️  Already initialized. Run `bos doctor` to check health.")
-        print(f"   (Initialized: {init_date})")
+        click.echo("ℹ️  Already initialized. Run `bos doctor` to check health.")
+        click.echo(f"   (Initialized: {init_date})")
         return
 
     # ── First run ────────────────────────────────────────────────────────────
     _print_welcome_banner()
 
     # Step 1 – Detect project context
-    print("🔍 Detecting project context...")
+    click.echo("🔍 Detecting project context...")
     ctx = _detect_project_context()
     domain_preview = ", ".join(ctx["domains"][:3])
     if ctx["domain_count"] > 3:
         domain_preview += "..."
-    print(f"   • Domains:  {ctx['domain_count']}  ({domain_preview})")
-    print(f"   • Roles:    {ctx['role_count']}")
-    print(f"   • Plugins:  {ctx['plugin_count']}")
-    print()
+    click.echo(f"   • Domains:  {ctx['domain_count']}  ({domain_preview})")
+    click.echo(f"   • Roles:    {ctx['role_count']}")
+    click.echo(f"   • Plugins:  {ctx['plugin_count']}")
+    click.echo()
 
     # Step 2 – Run bos doctor inline
-    print("🩺 Running system health check...")
+    click.echo("🩺 Running system health check...")
     report = None
     try:
         from nucleus.interfaces.diagnostics import get_system_doctor  # noqa: PLC0415
@@ -141,21 +142,19 @@ def handle_init(args) -> None:  # noqa: ANN001
         doctor = get_system_doctor()
         report = doctor.run()
         status_icon = "✅" if report.overall_status.value == "pass" else "⚠️"
-        print(
-            f"   {status_icon} Overall: {report.overall_status.value.upper()} — "
-            f"{report.passed} pass, {report.warned} warn, {report.failed} fail"
-        )
+        click.echo(f"   {status_icon} Overall: {report.overall_status.value.upper()} — "
+            f"{report.passed} pass, {report.warned} warn, {report.failed} fail")
     except Exception as exc:  # noqa: BLE001
-        print(f"   ⚠️  Doctor check skipped: {exc}")
-    print()
+        click.echo(f"   ⚠️  Doctor check skipped: {exc}")
+    click.echo()
 
     # Step 3 – Show next steps
-    print("🚀 Next steps:")
-    print("   • bos possess       — Activate an AI role")
-    print("   • bos plugin list   — Browse available plugins")
-    print("   • bos memory tiers  — Explore memory architecture")
-    print("   • bos status        — Check system status")
-    print()
+    click.echo("🚀 Next steps:")
+    click.echo("   • bos possess       — Activate an AI role")
+    click.echo("   • bos plugin list   — Browse available plugins")
+    click.echo("   • bos memory tiers  — Explore memory architecture")
+    click.echo("   • bos status        — Check system status")
+    click.echo()
 
     # Step 4 – Write marker file
     marker_file.parent.mkdir(parents=True, exist_ok=True)
@@ -172,4 +171,4 @@ def handle_init(args) -> None:  # noqa: ANN001
     marker_file.write_text(json.dumps(marker_data, indent=2))
 
     elapsed = time.monotonic() - t0
-    print(f"✅ B-OS initialized in {elapsed:.1f}s — you're ready to go!")
+    click.echo(f"✅ B-OS initialized in {elapsed:.1f}s — you're ready to go!")

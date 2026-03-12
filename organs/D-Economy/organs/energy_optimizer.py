@@ -159,7 +159,7 @@ class EnergyOptimizer(BaseMembrane):
 
             conn.commit()
 
-        print("[*] EnergyOptimizer initialized")
+        _log.info("[*] EnergyOptimizer initialized")
 
     def record_energy_consumption(
         self,
@@ -409,7 +409,7 @@ class EnergyOptimizer(BaseMembrane):
 
             conn.commit()
 
-        print(f"💰 [Energy] Saved {saved_energy:.2f} EU (suggestion #{suggestion_id})")
+        _log.info("💰 [Energy] Saved %s EU (suggestion #%s)", saved_energy, suggestion_id)
         return saved_energy
 
     def get_optimization_report(self) -> dict[str, Any]:
@@ -516,7 +516,7 @@ class EnergyOptimizer(BaseMembrane):
             deleted_count = cursor.rowcount
             conn.commit()
 
-        print(f"🗑️ [Energy] Cleared {deleted_count} old records")
+        _log.info("🗑️ [Energy] Cleared %s old records", deleted_count)
         return deleted_count
 
     def validate_internal_state(self) -> bool:

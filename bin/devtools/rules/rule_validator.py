@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import Optional
 
 import yaml
+import click
 
 
 class RuleLayer(Enum):
@@ -152,26 +153,26 @@ class RuleValidator:
 
     def scan_rules(self) -> list[RuleMetadata]:
         """扫描所有规则文件"""
-        print("🔍 扫描规则文件...")
+        click.echo("🔍 扫描规则文件...")
 
         # 扫描 Z-Spore/dna/ (SSOT)
         dna_dir = self.root / "nucleus" / "Z-Spore" / "dna"
         if dna_dir.exists():
-            print(f"  扫描 {dna_dir}...")
+            click.echo(f"  扫描 {dna_dir}...")
             for md_file in sorted(dna_dir.glob("*.md")):
                 self._scan_single_file(md_file, source="Z-Spore/dna")
 
         # 扫描 Z-Core/L0-Genome/ (副本)
         genome_dir = self.root / "nucleus" / "Z-Core" / "L0-Genome"
         if genome_dir.exists():
-            print(f"  扫描 {genome_dir}...")
+            click.echo(f"  扫描 {genome_dir}...")
             for md_file in sorted(genome_dir.glob("*.md")):
                 self._scan_single_file(md_file, source="Z-Core/L0-Genome")
 
         # 扫描 organs/*/rules/ (域规则)
         organs_dir = self.root / "organs"
         if organs_dir.exists():
-            print(f"  扫描 {organs_dir}/*/rules/...")
+            click.echo(f"  扫描 {organs_dir}/*/rules/...")
             for organ_dir in sorted(organs_dir.iterdir()):
                 if organ_dir.is_dir():
                     rules_dir = organ_dir / "rules"
@@ -189,7 +190,7 @@ class RuleValidator:
 
         for potential_dir in potential_dirs:
             if potential_dir.exists():
-                print(f"  扫描 {potential_dir}...")
+                click.echo(f"  扫描 {potential_dir}...")
                 for md_file in sorted(potential_dir.rglob("*.md")):
                     # 忽略 trash 和归档目录
                     if ".trash" in str(md_file) or "archive" in str(md_file).lower():
@@ -197,7 +198,7 @@ class RuleValidator:
                     if self._is_rule_file(md_file):
                         self._scan_single_file(md_file, source=str(md_file.parent))
 
-        print(f"✅ 扫描完成: 共 {len(self.rules)} 个规则文件")
+        click.echo(f"✅ 扫描完成: 共 {len(self.rules)} 个规则文件")
         return self.rules
 
     def _is_rule_file(self, path: Path) -> bool:
@@ -431,7 +432,7 @@ class RuleValidator:
 
     def validate_all(self) -> ValidationResult:
         """验证所有规则"""
-        print("\n🔍 验证规则...")
+        click.echo("\n🔍 验证规则...")
 
         result = ValidationResult(valid=True, errors=[], warnings=[], stats={}, rules=self.rules)
 
@@ -542,61 +543,61 @@ class RuleValidator:
 
     def print_report(self, result: ValidationResult):
         """打印验证报告"""
-        print("\n" + "=" * 80)
-        print("规则验证报告 (增强版)")
-        print("=" * 80)
+        click.echo("\n" + "=" * 80)
+        click.echo("规则验证报告 (增强版)")
+        click.echo("=" * 80)
 
-        print("\n📊 统计:")
+        click.echo("\n📊 统计:")
         stats = result.stats
-        print(f"  总文件数: {stats['total']}")
-        print(f"  有 frontmatter: {stats['with_frontmatter']}")
-        print(f"  无 frontmatter: {stats['without_frontmatter']}")
-        print(f"  有错误: {stats['with_errors']}")
-        print(f"  有警告: {stats['with_warnings']}")
+        click.echo(f"  总文件数: {stats['total']}")
+        click.echo(f"  有 frontmatter: {stats['with_frontmatter']}")
+        click.echo(f"  无 frontmatter: {stats['without_frontmatter']}")
+        click.echo(f"  有错误: {stats['with_errors']}")
+        click.echo(f"  有警告: {stats['with_warnings']}")
 
-        print("\n📁 层级分布:")
-        print(f"  L0 (宪法): {stats['layer_L0']}")
-        print(f"  L1 (法律): {stats['layer_L1']}")
-        print(f"  L2 (条例): {stats['layer_L2']}")
-        print(f"  L3 (指南): {stats['layer_L3']}")
-        print(f"  未知: {stats['layer_unknown']}")
+        click.echo("\n📁 层级分布:")
+        click.echo(f"  L0 (宪法): {stats['layer_L0']}")
+        click.echo(f"  L1 (法律): {stats['layer_L1']}")
+        click.echo(f"  L2 (条例): {stats['layer_L2']}")
+        click.echo(f"  L3 (指南): {stats['layer_L3']}")
+        click.echo(f"  未知: {stats['layer_unknown']}")
 
-        print("\n🏷️  状态分布:")
-        print(f"  ACTIVE: {stats['status_ACTIVE']}")
-        print(f"  DEPRECATED: {stats['status_DEPRECATED']}")
-        print(f"  ARCHIVED: {stats['status_ARCHIVED']}")
-        print(f"  未知: {stats['status_unknown']}")
+        click.echo("\n🏷️  状态分布:")
+        click.echo(f"  ACTIVE: {stats['status_ACTIVE']}")
+        click.echo(f"  DEPRECATED: {stats['status_DEPRECATED']}")
+        click.echo(f"  ARCHIVED: {stats['status_ARCHIVED']}")
+        click.echo(f"  未知: {stats['status_unknown']}")
 
         if result.errors:
-            print(f"\n❌ 全局错误 ({len(result.errors)}):")
+            click.echo(f"\n❌ 全局错误 ({len(result.errors)}):")
             for error in result.errors:
-                print(f"  - {error}")
+                click.echo(f"  - {error}")
 
         if result.warnings:
-            print(f"\n⚠️  全局警告 ({len(result.warnings)}):")
+            click.echo(f"\n⚠️  全局警告 ({len(result.warnings)}):")
             for warning in result.warnings:
-                print(f"  - {warning}")
+                click.echo(f"  - {warning}")
 
         # 详细的规则级错误和警告
         rules_with_issues = [r for r in self.rules if r.errors or r.warnings]
         if rules_with_issues:
-            print(f"\n📝 详细问题 (共 {len(rules_with_issues)} 个规则有问题):")
+            click.echo(f"\n📝 详细问题 (共 {len(rules_with_issues)} 个规则有问题):")
             for rule in rules_with_issues:
-                print(f"\n  📄 {rule.path}:")
+                click.echo(f"\n  📄 {rule.path}:")
 
                 for error in rule.errors:
-                    print(f"    ❌ 错误: {error}")
+                    click.echo(f"    ❌ 错误: {error}")
                 for warning in rule.warnings:
-                    print(f"    ⚠️  警告: {warning}")
+                    click.echo(f"    ⚠️  警告: {warning}")
 
         if result.valid:
-            print(f"\n✅ 验证通过 ({stats['total']} 个规则)")
+            click.echo(f"\n✅ 验证通过 ({stats['total']} 个规则)")
         else:
-            print(f"\n❌ 验证失败: {len([r for r in self.rules if r.errors])} 个规则有错误")
+            click.echo(f"\n❌ 验证失败: {len([r for r in self.rules if r.errors])} 个规则有错误")
 
     def generate_inventory(self, output_path: Path):
         """生成规则清单"""
-        print(f"\n📝 生成规则清单: {output_path}")
+        click.echo(f"\n📝 生成规则清单: {output_path}")
 
         lines = []
         lines.append("# 规则清单 (增强版)")
@@ -618,14 +619,14 @@ class RuleValidator:
             )
 
         output_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-        print(f"✅ 规则清单已生成: {output_path}")
+        click.echo(f"✅ 规则清单已生成: {output_path}")
 
     def export_validation_results(self, output_path: Path):
         """导出详细的验证结果到 JSON"""
         import json
         from datetime import datetime
 
-        print(f"\n📦 导出验证结果: {output_path}")
+        click.echo(f"\n📦 导出验证结果: {output_path}")
 
         # 将验证结果转换为可序列化的格式
         results_data = {
@@ -654,7 +655,7 @@ class RuleValidator:
         with open(output_path, "w", encoding="utf-8") as f:
             json.dump(results_data, f, indent=2, ensure_ascii=False)
 
-        print(f"✅ 验证结果已导出: {output_path}")
+        click.echo(f"✅ 验证结果已导出: {output_path}")
 
 
 def main():

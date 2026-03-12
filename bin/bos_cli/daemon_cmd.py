@@ -33,6 +33,7 @@ import sys
 import time
 import urllib.request
 from pathlib import Path
+import click
 
 BOS_API_PORT = int(os.environ.get("BOS_API_PORT", "7420"))
 _BOS_ROOT = Path(os.environ.get("BOS_ROOT", Path(__file__).resolve().parents[2]))
@@ -231,7 +232,7 @@ def _print_log_tail(lines: int = 50) -> None:
     try:
         all_lines = BOS_LOG_FILE.read_text(errors="replace").splitlines()
         tail = all_lines[-lines:] if len(all_lines) > lines else all_lines
-        print("\n".join(tail))
+        click.echo("\n".join(tail))
     except OSError as exc:
         _log.error("Could not read log: %s", exc)
 
@@ -243,7 +244,7 @@ def daemon_logs() -> None:
         _log.info("   Start the daemon first: bos daemon start")
         return
     _log.info("Last 50 lines from %s:", BOS_LOG_FILE)
-    print("─" * 60)
+    click.echo("─" * 60)
     _print_log_tail(lines=50)
 
 

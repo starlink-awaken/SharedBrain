@@ -104,11 +104,11 @@ class CognitiveBus(BaseMembrane):
         persona_prompt = f"[System Persona: {self.active_persona}]\n{prompt}"
 
         if self.mode == "Possession":
-            print("\n📡 [CognitiveBus] >>> MODE: POSSESSION <<<")
-            print(f"   [Persona]: {self.active_persona}")
-            print(f"   [Request]: {prompt}")
+            _log.info("\n📡 [CognitiveBus] >>> MODE: POSSESSION <<<")
+            _log.info("   [Persona]: %s", self.active_persona)
+            _log.info("   [Request]: %s", prompt)
             if schema:
-                print(f"   [Schema]: {schema}")
+                _log.info("   [Schema]: %s", schema)
             # Possession 模式：打印请求并返回 None
             # 调用方应通过其他渠道（如 stdin/out）与外部 AI 交互
             return None

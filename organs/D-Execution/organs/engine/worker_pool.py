@@ -81,6 +81,7 @@ class WorkerPool:
         self._running: bool = False
         self._processed_total: int = 0
         self._scaler_task: asyncio.Task | None = None
+        self._semaphore: asyncio.Semaphore | None = None
 
         # Slots that have been asked to stop (set contains slot_id)
         self._stopping_slots: set[int] = set()
@@ -94,6 +95,8 @@ class WorkerPool:
         if self._running:
             return
         self._running = True
+        # Semaphore caps concurrent in-flight submissions to 2× max workers
+        self._semaphore = asyncio.Semaphore(self._cfg.max_size * 2)
         for _ in range(self._cfg.min_size):
             self._spawn_slot()
         self._scaler_task = asyncio.create_task(
@@ -131,11 +134,31 @@ class WorkerPool:
         logger.info("WorkerPool shut down. processed_total=%d", self._processed_total)
 
     # ------------------------------------------------------------------
+    # Properties
+    # ------------------------------------------------------------------
+
+    @property
+    def is_running(self) -> bool:
+        """True while the pool has been started and not yet shut down."""
+        return self._running
+
+    # ------------------------------------------------------------------
     # Public API
     # ------------------------------------------------------------------
 
     async def submit(self, task: dict) -> str:
-        """Enqueue *task* and return a unique task_id."""
+        """Enqueue *task* and return a unique task_id.
+
+        When the pool is running a :class:`asyncio.Semaphore` caps concurrent
+        in-flight submissions to ``max_size * 2``, providing back-pressure.
+        """
+        if self._semaphore is not None:
+            async with self._semaphore:
+                return await self._enqueue(task)
+        return await self._enqueue(task)
+
+    async def _enqueue(self, task: dict) -> str:
+        """Internal: put task onto the queue and register its result event."""
         task_id = str(uuid.uuid4())
         event = asyncio.Event()
         self._result_events[task_id] = event
@@ -324,6 +347,28 @@ class WorkerPool:
             except Exception as e:  # noqa: BLE001
                 logger.warning("LLM generate via factory failed: %s", e)
             raise RuntimeError("No LLM provider available")
+
+        if task_type == "async_llm_generate":
+            # 真实异步 LLM 调用 — 无需 run_in_executor
+            try:
+                from organs.D_Execution.organs.llm.provider import LLMRequest  # noqa: PLC0415
+                from organs.D_Execution.organs.llm.provider_factory import (
+                    LLMProviderFactory,  # noqa: PLC0415
+                )
+                factory = LLMProviderFactory()
+                provider = factory.get_best_available()
+                if provider:
+                    req_data = task.get("request", {})
+                    request = LLMRequest(**{k: v for k, v in req_data.items() if k in LLMRequest.__dataclass_fields__})
+                    response = await provider.async_generate(request)
+                    return {
+                        "content": response.content,
+                        "model": response.model,
+                        "provider": response.provider,
+                    }
+            except Exception as e:  # noqa: BLE001
+                logger.warning("Async LLM generate via factory failed: %s", e)
+            raise RuntimeError("No LLM provider available for async_llm_generate")
 
         logger.debug("Unknown task type %s, returning task as-is", task_type)
         return task

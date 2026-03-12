@@ -26,6 +26,7 @@ Tags:
 import re
 import sys
 from pathlib import Path
+import click
 
 
 def extract_metadata_blocks(content: str) -> list[tuple[int, int, str]]:
@@ -115,7 +116,7 @@ def fix_file(filepath: Path, dry_run: bool = False) -> bool:
         with open(filepath, encoding='utf-8') as f:
             content = f.read()
     except Exception as e:
-        print(f"❌ 无法读取 {filepath}: {e}")
+        click.echo(f"❌ 无法读取 {filepath}: {e}")
         return False
 
     # 提取所有元数据块
@@ -124,8 +125,8 @@ def fix_file(filepath: Path, dry_run: bool = False) -> bool:
     if len(blocks) <= 1:
         return False  # 没有重复
 
-    print(f"\n📝 {filepath}")
-    print(f"   发现 {len(blocks)} 个元数据块")
+    click.echo(f"\n📝 {filepath}")
+    click.echo(f"   发现 {len(blocks)} 个元数据块")
 
     # 选择最佳元数据
     best_block = select_best_metadata(blocks)
@@ -135,7 +136,7 @@ def fix_file(filepath: Path, dry_run: bool = False) -> bool:
     best_start, best_end, best_meta = best_block
 
     # 显示选择的元数据
-    print(f"   选择最完整的元数据块 (评分: {score_metadata(best_meta)})")
+    click.echo(f"   选择最完整的元数据块 (评分: {score_metadata(best_meta)})")
 
     # 构建新内容
     # 1. 保留文件开头到第一个元数据块之前的内容
@@ -159,17 +160,17 @@ def fix_file(filepath: Path, dry_run: bool = False) -> bool:
     new_content += remaining
 
     if dry_run:
-        print("   [DRY RUN] 将会修复此文件")
+        click.echo("   [DRY RUN] 将会修复此文件")
         return True
 
     # 写入文件
     try:
         with open(filepath, 'w', encoding='utf-8') as f:
             f.write(new_content)
-        print("   ✅ 已修复")
+        click.echo("   ✅ 已修复")
         return True
     except Exception as e:
-        print(f"   ❌ 写入失败: {e}")
+        click.echo(f"   ❌ 写入失败: {e}")
         return False
 
 
@@ -200,21 +201,21 @@ def main():
         # 修复单个文件
         filepath = Path(args.file)
         if not filepath.exists():
-            print(f"❌ 文件不存在: {filepath}")
+            click.echo(f"❌ 文件不存在: {filepath}")
             sys.exit(1)
 
         fixed = fix_file(filepath, args.dry_run)
         if fixed:
-            print("\n✅ 完成")
+            click.echo("\n✅ 完成")
         else:
-            print("\n⚠️  文件无需修复")
+            click.echo("\n⚠️  文件无需修复")
         return
 
     # 扫描目录
     root = Path(args.directory)
-    print(f"🔍 扫描目录: {root}")
-    print(f"模式: {'DRY RUN' if args.dry_run else 'LIVE'}")
-    print()
+    click.echo(f"🔍 扫描目录: {root}")
+    click.echo(f"模式: {'DRY RUN' if args.dry_run else 'LIVE'}")
+    click.echo()
 
     fixed_count = 0
 
@@ -227,11 +228,11 @@ def main():
         if fix_file(py_file, args.dry_run):
             fixed_count += 1
 
-    print(f"\n{'=' * 60}")
-    print(f"总计: {fixed_count} 个文件{'将会被' if args.dry_run else '已'}修复")
+    click.echo(f"\n{'=' * 60}")
+    click.echo(f"总计: {fixed_count} 个文件{'将会被' if args.dry_run else '已'}修复")
 
     if args.dry_run:
-        print("\n运行不带 --dry-run 参数来实际修复文件")
+        click.echo("\n运行不带 --dry-run 参数来实际修复文件")
 
 
 if __name__ == "__main__":

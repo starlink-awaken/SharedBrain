@@ -67,4 +67,4 @@ class UtilityLedger(BaseModel):
 if __name__ == "__main__":
     # 事后反思：我是否完成了逻辑平移？是的，将先祖的 Class 升级为了具备校验能力的 Pydantic Model。
     test_intent = Intent(id="INT-001", description="消化先祖逻辑", goal="实现智力继承")
-    print(f"✅ [Metabolic] 意图模型实例化成功: {test_intent.description}")
+    _log.info("✅ [Metabolic] 意图模型实例化成功: %s", test_intent.description)

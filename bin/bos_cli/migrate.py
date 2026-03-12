@@ -26,6 +26,7 @@ import sqlite3
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
+import click
 
 # ---------------------------------------------------------------------------
 # Paths
@@ -213,18 +214,16 @@ def cmd_status(db_path: Path) -> int:
 
     # Header
     w = 6
-    print(f"\n{'Version':>{w}}  {'Status':<10}  Description")
-    print("-" * 60)
+    click.echo(f"\n{'Version':>{w}}  {'Status':<10}  Description")
+    click.echo("-" * 60)
 
     for version, description, _ in all_migrations:
         status = "✅ applied" if version in applied else "⏳ pending"
-        print(f"{version:>{w}}  {status:<10}  {description}")
+        click.echo(f"{version:>{w}}  {status:<10}  {description}")
 
     pending_count = sum(1 for v, _, __ in all_migrations if v not in applied)
     applied_count = len(applied)
-    print(
-        f"\n  Applied: {applied_count}   Pending: {pending_count}"
-    )
+    click.echo(f"\n  Applied: {applied_count}   Pending: {pending_count}")
     return 0
 
 
@@ -335,12 +334,12 @@ def register_migrate_parser(
 
 
 def _print_ok(msg: str) -> None:
-    print(msg)
+    click.echo(msg)
 
 
 def _print_err(msg: str) -> None:
-    print(msg, file=sys.stderr)
+    click.echo(msg, err=True)
 
 
 def _print_warn(msg: str) -> None:
-    print(msg)
+    click.echo(msg)

@@ -31,6 +31,7 @@ Ensures files don't have basic issues.
 import re
 import sys
 from pathlib import Path
+import click
 
 
 def check_file(file_path: Path) -> list[str]:
@@ -66,7 +67,7 @@ def check_file(file_path: Path) -> list[str]:
 
 def main():
     """Run pre-commit check."""
-    print("🔍 Checking code quality...")
+    click.echo("🔍 Checking code quality...")
 
     # Find all Python files
     root = Path(".")
@@ -87,17 +88,17 @@ def main():
 
     # Only warn, don't fail (since these are just warnings)
     if all_issues:
-        print(f"\n⚠️  Found {len(all_issues)} code quality warnings:")
+        click.echo(f"\n⚠️  Found {len(all_issues)} code quality warnings:")
         for file_path, issue in all_issues[:20]:  # Show first 20
-            print(f"  • {file_path}")
-            print(f"    {issue}")
+            click.echo(f"  • {file_path}")
+            click.echo(f"    {issue}")
         if len(all_issues) > 20:
-            print(f"  ... and {len(all_issues) - 20} more")
-        print("\n💡 Tip: Use ruff and mypy for more comprehensive checks")
-        print("ℹ️  These are warnings only, commit will proceed")
+            click.echo(f"  ... and {len(all_issues) - 20} more")
+        click.echo("\n💡 Tip: Use ruff and mypy for more comprehensive checks")
+        click.echo("ℹ️  These are warnings only, commit will proceed")
         sys.exit(0)
     else:
-        print(f"✅ All {len(py_files)} Python files pass quality checks")
+        click.echo(f"✅ All {len(py_files)} Python files pass quality checks")
         sys.exit(0)
 
 

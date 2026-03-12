@@ -38,6 +38,7 @@ from nucleus.Z_Spore.engine.health_check import (
 )
 from nucleus.Z_Spore.engine.metrics import get_registry, print_metrics
 from nucleus.Z_Spore.engine.performance_benchmark import PerformanceBenchmark, benchmark
+import click
 
 
 def cmd_metrics(args):
@@ -58,7 +59,7 @@ def cmd_health(args):
                 print_health_report(report)
                 time.sleep(args.interval)
         except KeyboardInterrupt:
-            print("\n\n监控已停止")
+            click.echo("\n\n监控已停止")
     else:
         # 单次检查
         report = checker.run_all_checks()
@@ -150,9 +151,9 @@ def cmd_clear(args):
 
         resolver = EnvResolver()
         resolver.clear_cache()
-        print("✅ EnvResolver 缓存已清除")
+        click.echo("✅ EnvResolver 缓存已清除")
     except Exception as e:
-        print(f"⚠️  清除 EnvResolver 缓存失败: {e}")
+        click.echo(f"⚠️  清除 EnvResolver 缓存失败: {e}")
 
     try:
         import tempfile
@@ -163,16 +164,16 @@ def cmd_clear(args):
         with tempfile.TemporaryDirectory() as tmpdir:
             manager = LinkManager(Path(tmpdir), Path(tmpdir))
             manager.clear_cache()
-            print("✅ LinkManager 缓存已清除")
+            click.echo("✅ LinkManager 缓存已清除")
     except Exception as e:
-        print(f"⚠️  清除 LinkManager 缓存失败: {e}")
+        click.echo(f"⚠️  清除 LinkManager 缓存失败: {e}")
 
 
 def cmd_stats(args):
     """显示统计信息"""
-    print("\n" + "=" * 80)
-    print("📊 B-OS 统计信息")
-    print("=" * 80)
+    click.echo("\n" + "=" * 80)
+    click.echo("📊 B-OS 统计信息")
+    click.echo("=" * 80)
 
     # EnvResolver 统计
     try:
@@ -180,17 +181,17 @@ def cmd_stats(args):
 
         resolver = EnvResolver()
 
-        print("\n📁 EnvResolver 统计:")
-        print("-" * 80)
-        print(f"  根目录: {resolver.get_root()}")
+        click.echo("\n📁 EnvResolver 统计:")
+        click.echo("-" * 80)
+        click.echo(f"  根目录: {resolver.get_root()}")
 
         if hasattr(resolver, "get_cache_stats"):
             cache_stats = resolver.get_cache_stats()
-            print(f"  缓存大小: {cache_stats['size']} 项")
-            print(f"  缓存键: {', '.join(cache_stats.get('keys', []))}")
+            click.echo(f"  缓存大小: {cache_stats['size']} 项")
+            click.echo(f"  缓存键: {', '.join(cache_stats.get('keys', []))}")
 
     except Exception as e:
-        print(f"\n⚠️  EnvResolver 统计获取失败: {e}")
+        click.echo(f"\n⚠️  EnvResolver 统计获取失败: {e}")
 
     # _SandboxManager 统计
     try:
@@ -198,21 +199,21 @@ def cmd_stats(args):
 
         sandbox_stats = _SandboxManager.get_stats()
 
-        print("\n🧱 SandboxManager 统计:")
-        print("-" * 80)
-        print(f"  激活状态: {sandbox_stats['active']}")
-        print(f"  引用计数: {sandbox_stats['ref_count']}")
-        print(f"  总激活次数: {sandbox_stats['activate_count']}")
-        print(f"  总停用次数: {sandbox_stats['deactivate_count']}")
+        click.echo("\n🧱 SandboxManager 统计:")
+        click.echo("-" * 80)
+        click.echo(f"  激活状态: {sandbox_stats['active']}")
+        click.echo(f"  引用计数: {sandbox_stats['ref_count']}")
+        click.echo(f"  总激活次数: {sandbox_stats['activate_count']}")
+        click.echo(f"  总停用次数: {sandbox_stats['deactivate_count']}")
 
         idle_time = sandbox_stats.get("idle_time", 0)
         if idle_time > 0:
-            print(f"  空闲时间: {idle_time:.1f} 秒")
+            click.echo(f"  空闲时间: {idle_time:.1f} 秒")
 
     except Exception as e:
-        print(f"\n⚠️  SandboxManager 统计获取失败: {e}")
+        click.echo(f"\n⚠️  SandboxManager 统计获取失败: {e}")
 
-    print("\n" + "=" * 80 + "\n")
+    click.echo("\n" + "=" * 80 + "\n")
 
 
 def main():

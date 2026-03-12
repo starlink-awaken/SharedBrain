@@ -32,6 +32,7 @@ import ast
 import re
 import sys
 from pathlib import Path
+import click
 
 
 class HardcodedPathChecker(ast.NodeVisitor):
@@ -98,7 +99,7 @@ def check_file(file_path: Path) -> list[tuple[int, str]]:
 
 def main():
     """Run pre-commit check."""
-    print("🔍 Checking for hardcoded paths...")
+    click.echo("🔍 Checking for hardcoded paths...")
 
     # Find all Python files
     root = Path(".")
@@ -119,16 +120,16 @@ def main():
 
     # Report results
     if all_issues:
-        print(f"\n❌ Found {len(all_issues)} hardcoded paths:")
+        click.echo(f"\n❌ Found {len(all_issues)} hardcoded paths:")
         for file_path, lineno, path in all_issues[:10]:  # Show first 10
-            print(f"  • {file_path}:{lineno}")
-            print(f"    {path}")
+            click.echo(f"  • {file_path}:{lineno}")
+            click.echo(f"    {path}")
         if len(all_issues) > 10:
-            print(f"  ... and {len(all_issues) - 10} more")
-        print("\n💡 Tip: Use environment variables instead of hardcoded paths")
+            click.echo(f"  ... and {len(all_issues) - 10} more")
+        click.echo("\n💡 Tip: Use environment variables instead of hardcoded paths")
         sys.exit(1)
     else:
-        print(f"✅ No hardcoded paths found in {len(py_files)} Python files")
+        click.echo(f"✅ No hardcoded paths found in {len(py_files)} Python files")
         sys.exit(0)
 
 

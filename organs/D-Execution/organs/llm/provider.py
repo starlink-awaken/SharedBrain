@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 from abc import ABC, abstractmethod
+from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
@@ -91,8 +92,26 @@ class LLMProvider(ABC):
 
     @abstractmethod
     def generate(self, request: LLMRequest) -> LLMResponse:
-        """执行推理并返回 LLMResponse。"""
+        """Synchronous generation (blocking)."""
         ...
+
+    async def async_generate(self, request: LLMRequest) -> LLMResponse:
+        """Async generation — default runs sync generate() in a threadpool executor.
+
+        Concrete providers may override this for native async implementations.
+        """
+        import asyncio
+
+        loop = asyncio.get_event_loop()
+        return await loop.run_in_executor(None, self.generate, request)
+
+    async def stream_generate(self, request: LLMRequest) -> AsyncIterator[str]:
+        """Streaming token iterator — default yields the whole response at once.
+
+        Concrete providers should override this for true token-by-token streaming.
+        """
+        response = await self.async_generate(request)
+        yield response.content
 
     def estimate_tokens(self, text: str) -> int:
         """粗略估算 token 数量：4 字符 ≈ 1 token（适用于英文/中文混合文本）。"""

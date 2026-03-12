@@ -35,6 +35,7 @@ import os
 import re
 import sys
 from pathlib import Path
+import click
 
 # Patterns
 KEBAB_CASE_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -143,7 +144,7 @@ def check_file(path: Path) -> list[str]:
 
 
 def main():
-    print(f"Scanning {ROOT} for naming violations...")
+    click.echo(f"Scanning {ROOT} for naming violations...")
     all_violations = []
 
     for root, dirs, files in os.walk(ROOT):
@@ -161,13 +162,13 @@ def main():
             all_violations.extend(check_file(file_path))
 
     if all_violations:
-        print(f"\nFound {len(all_violations)} naming violations:")
+        click.echo(f"\nFound {len(all_violations)} naming violations:")
         # Sort by type then path
         for v in sorted(all_violations):
-            print(v)
+            click.echo(v)
         sys.exit(1)
     else:
-        print("\nNo naming violations found. Great job!")
+        click.echo("\nNo naming violations found. Great job!")
         sys.exit(0)
 
 

@@ -319,7 +319,7 @@ class WorkerManager:
         _log.info("[*] Loading workers from {self.config_path}")
         _log.info("[*] Registry DB: {self.config.get('registry_db', 'N/A')}")
         _log.info("[*] MCP DB: {self.config.get('mcp_db', 'N/A')}")
-        print()
+        # (blank line removed)
 
         for worker_config in self.config.get("workers", []):
             worker = UniversalWorker(worker_config)
@@ -332,11 +332,11 @@ class WorkerManager:
             thread.start()
             self.threads.append(thread)
             _log.info("[+] {worker.agent_id} started in background thread")
-            print()
+            # (blank line removed)
 
         _log.info("[*] All {len(self.workers)} workers started")
         _log.info("[*] Press Ctrl+C to stop all workers")
-        print()
+        # (blank line removed)
 
         # 主线程保持运行
         try:
@@ -415,13 +415,13 @@ if __name__ == "__main__":
         _log.info("Worker Status")
         _log.info("{'=' * 60}")
         _log.info("Total Workers: {status['total_workers']}")
-        print()
+        # (blank line removed)
         for _w in status["workers"]:
             _log.info("  {w['id']}")
             _log.info("    Persona: {w['persona']}")
             _log.info("    Running: {w['running']}")
             _log.info("    Load: {w['current_load']}/{w['max_concurrency']}")
-            print()
+            # (blank line removed)
     elif args.worker:
         # 启动单个 worker
         worker = manager.start_worker(args.worker)

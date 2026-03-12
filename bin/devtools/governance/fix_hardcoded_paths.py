@@ -29,6 +29,7 @@ Replaces them with BOS_ROOT based resolution.
 
 import os
 from pathlib import Path
+import click
 
 ROOT = Path(__file__).resolve().parent.parent.parent.parent
 
@@ -80,19 +81,19 @@ def fix_file(path: Path):
 
         # We should NOT do simple string replacement for code injection.
         # We will disable this dangerous replacement for now and just warn.
-        print(f"⚠️  Found hardcoded path in {path}: {target_user}")
+        click.echo(f"⚠️  Found hardcoded path in {path}: {target_user}")
         # text = text.replace(target_full, 'os.environ.get("BOS_ROOT", os.getcwd())')
         # modified = True
 
     if text != original_text:
         path.write_text(text, encoding="utf-8")
-        print(f"Fixed paths in: {path}")
+        click.echo(f"Fixed paths in: {path}")
         return True
     return False
 
 
 def main():
-    print(f"Scanning for hardcoded paths in {ROOT}")
+    click.echo(f"Scanning for hardcoded paths in {ROOT}")
     count = 0
     for root, dirs, files in os.walk(ROOT):
         if ".git" in dirs:
@@ -102,7 +103,7 @@ def main():
             if file.endswith(".py"):
                 if fix_file(Path(root) / file):
                     count += 1
-    print(f"Fixed {count} files.")
+    click.echo(f"Fixed {count} files.")
 
 
 if __name__ == "__main__":

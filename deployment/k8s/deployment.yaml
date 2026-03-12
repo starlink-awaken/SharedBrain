@@ -81,4 +81,5 @@ spec:
         persistentVolumeClaim:
           claimName: bos-data-pvc
       - name: bos-logs
-        emptyDir: {}
+        persistentVolumeClaim:
+          claimName: bos-logs-pvc

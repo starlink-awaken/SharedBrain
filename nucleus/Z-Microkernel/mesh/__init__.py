@@ -36,17 +36,12 @@ Capability Mesh Module
 from nucleus.Z_Microkernel.mesh.synapse.registry import SynapseRegistry
 from nucleus.Z_Microkernel.mesh.synapse.router import SynapseRouter
 
-# Hub is in D-Execution, import from actual location
-try:
-    from organs.D_Execution.organs.engine.synapse_hub import Hub as SynapseHub
-except ImportError:
-    SynapseHub = None
+# Hub is in D-Execution; use dependency injection — do not import upward from Z-Microkernel.
+# ARCH-01: SynapseHub resolved at runtime via _load_event_bus_class or DI container.
+SynapseHub = None  # type: ignore[assignment]
 
-# Bus
-try:
-    from organs.D_Execution.organs.engine.cognitive_bus import CognitiveBus
-except ImportError:
-    CognitiveBus = None
+# Bus — same boundary rule; CognitiveBus lives in D-Execution.
+CognitiveBus = None  # type: ignore[assignment]
 
 # Discovery
 from nucleus.Z_Microkernel.mesh.discovery import CapabilityRegistry

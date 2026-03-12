@@ -43,6 +43,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+import click
 
 
 class Severity(Enum):
@@ -408,7 +409,7 @@ def main():
     violations = checker.check_all()
     report = checker.generate_report(args.format)
 
-    print(report)
+    click.echo(report)
 
     # 根据违规情况决定退出码
     if args.fail_on == "error":

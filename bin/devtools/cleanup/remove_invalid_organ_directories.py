@@ -37,6 +37,7 @@ BaseMembrane._ensure_data_directory() 方法在处理非标准 metadata_path 时
 
 import shutil
 from pathlib import Path
+import click
 
 
 def main():
@@ -47,7 +48,7 @@ def main():
     organs_dir = project_root / "organs"
 
     if not organs_dir.exists():
-        print(f"❌ organs 目录不存在: {organs_dir}")
+        click.echo(f"❌ organs 目录不存在: {organs_dir}")
         return 1
 
     # 查找所有以 .py 结尾的目录
@@ -57,26 +58,26 @@ def main():
             invalid_dirs.append(item)
 
     if not invalid_dirs:
-        print("✅ 没有发现需要清理的目录")
+        click.echo("✅ 没有发现需要清理的目录")
         return 0
 
-    print(f"🔍 发现 {len(invalid_dirs)} 个需要清理的目录：\n")
+    click.echo(f"🔍 发现 {len(invalid_dirs)} 个需要清理的目录：\n")
     for d in invalid_dirs:
-        print(f"  - {d.relative_to(project_root)}")
+        click.echo(f"  - {d.relative_to(project_root)}")
 
     # 检查是否有 --force 参数
     force = "--force" in sys.argv or "-f" in sys.argv
 
     if not force:
         # 确认删除
-        print("\n⚠️  这些目录将被永久删除！")
+        click.echo("\n⚠️  这些目录将被永久删除！")
         response = input("确认删除？(yes/no): ").strip().lower()
 
         if response != "yes":
-            print("❌ 取消操作")
+            click.echo("❌ 取消操作")
             return 1
     else:
-        print("\n⚠️  强制模式：将自动删除所有目录")
+        click.echo("\n⚠️  强制模式：将自动删除所有目录")
 
     # 执行删除
     deleted_count = 0
@@ -85,15 +86,15 @@ def main():
     for d in invalid_dirs:
         try:
             shutil.rmtree(d)
-            print(f"✅ 已删除: {d.relative_to(project_root)}")
+            click.echo(f"✅ 已删除: {d.relative_to(project_root)}")
             deleted_count += 1
         except Exception as e:
-            print(f"❌ 删除失败: {d.relative_to(project_root)} - {e}")
+            click.echo(f"❌ 删除失败: {d.relative_to(project_root)} - {e}")
             failed_count += 1
 
-    print("\n📊 清理完成:")
-    print(f"  - 成功删除: {deleted_count} 个目录")
-    print(f"  - 删除失败: {failed_count} 个目录")
+    click.echo("\n📊 清理完成:")
+    click.echo(f"  - 成功删除: {deleted_count} 个目录")
+    click.echo(f"  - 删除失败: {failed_count} 个目录")
 
     return 0 if failed_count == 0 else 1
 

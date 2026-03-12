@@ -121,7 +121,7 @@ class Lysosome(BaseMembrane):
         with open(self.state_file, "w", encoding="utf-8") as f:
             json.dump(state, f, indent=4)
 
-        print(f"🦠 [Lysosome] 物理凋亡完成: {file_path} -> 精神已升华为 [{synthesis_tag}]")
+        _log.info("🦠 [Lysosome] 物理凋亡完成: %s -> 精神已升华为 [%s]", file_path, synthesis_tag)
         return True, str(target)
 
 
@@ -136,6 +136,6 @@ if __name__ == "__main__":
         if cmd == "scan" and len(sys.argv) > 2:
             files = Lyso.scan_target(sys.argv[2])
             for f in files:
-                print(f)
+                _log.info(f)
         elif cmd == "apoptosis" and len(sys.argv) > 3:
             Lyso.apoptosis(sys.argv[2], sys.argv[3])

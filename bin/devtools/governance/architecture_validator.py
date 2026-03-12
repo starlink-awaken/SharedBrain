@@ -49,6 +49,7 @@ from pathlib import Path
 from organs.D_Immunity.organs.static import (
     ArchitectureValidator,
 )
+import click
 
 _log = logging.getLogger(__name__)
 
@@ -59,17 +60,17 @@ def print_report(result, detailed: bool = False):
         result: ValidationResult from ArchitectureValidator
         detailed: Whether to print detailed violation information
     """
-    print("\n" + "=" * 80)
-    print("ARCHITECTURE COMPLIANCE REPORT")
-    print("=" * 80)
-    print(f"\nCompliance: {result.metrics.overall_compliance:.1%}")
-    print(f"Total Violations: {result.metrics.total_violations}")
-    print(f"Files Scanned: {result.metrics.total_files_scanned}")
-    print(f"Execution Time: {result.execution_time:.2f}s")
-    print(f"Trend: {result.metrics.trend_direction.title()}")
+    click.echo("\n" + "=" * 80)
+    click.echo("ARCHITECTURE COMPLIANCE REPORT")
+    click.echo("=" * 80)
+    click.echo(f"\nCompliance: {result.metrics.overall_compliance:.1%}")
+    click.echo(f"Total Violations: {result.metrics.total_violations}")
+    click.echo(f"Files Scanned: {result.metrics.total_files_scanned}")
+    click.echo(f"Execution Time: {result.execution_time:.2f}s")
+    click.echo(f"Trend: {result.metrics.trend_direction.title()}")
 
     if not result.violations:
-        print("\n✅ No violations found! Architecture is compliant.")
+        click.echo("\n✅ No violations found! Architecture is compliant.")
         return
 
     # Group by threat level
@@ -78,12 +79,12 @@ def print_report(result, detailed: bool = False):
         by_threat_level.setdefault(v.threat_level, []).append(v)
 
     # Print summary by threat level
-    print("\nViolations by Threat Level:")
-    print("-" * 80)
+    click.echo("\nViolations by Threat Level:")
+    click.echo("-" * 80)
     for tl in range(5, 0, -1):
         count = result.metrics.violations_by_severity.get(tl, 0)
         if count > 0:
-            print(f"  TL{tl}: {count} violations")
+            click.echo(f"  TL{tl}: {count} violations")
 
     if detailed:
         # Print detailed violations
@@ -92,21 +93,21 @@ def print_report(result, detailed: bool = False):
             if not violations:
                 continue
 
-            print(f"\nTHREAT LEVEL {tl} ({len(violations)}):")
-            print("-" * 80)
+            click.echo(f"\nTHREAT LEVEL {tl} ({len(violations)}):")
+            click.echo("-" * 80)
 
             for v in violations:
-                print(f"\n  ID: {v.violation_id}")
-                print(f"  Type: {v.violation_type}")
-                print(f"  Category: {v.category}")
-                print(f"  File: {v.file_path}")
-                print(f"  Description: {v.description}")
+                click.echo(f"\n  ID: {v.violation_id}")
+                click.echo(f"  Type: {v.violation_type}")
+                click.echo(f"  Category: {v.category}")
+                click.echo(f"  File: {v.file_path}")
+                click.echo(f"  Description: {v.description}")
                 if v.justification:
-                    print(f"  Justification: {v.justification}")
+                    click.echo(f"  Justification: {v.justification}")
                 if v.fix_instructions:
-                    print(f"  Fix: {v.fix_instructions}")
+                    click.echo(f"  Fix: {v.fix_instructions}")
 
-    print("\n" + "=" * 80)
+    click.echo("\n" + "=" * 80)
 
 def export_json(result, output_path: Path):
     """Export report as JSON.

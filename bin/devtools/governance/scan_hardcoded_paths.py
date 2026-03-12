@@ -38,6 +38,7 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+import click
 
 
 @dataclass
@@ -224,7 +225,7 @@ def scan_directory(root_dir: Path) -> list[PathIssue]:
     all_issues: list[PathIssue] = []
 
     if not root_dir.exists():
-        print(f"Error: Directory '{root_dir}' does not exist.", file=sys.stderr)
+        click.echo(f"Error: Directory '{root_dir}' does not exist.", err=True)
         return all_issues
 
     # Find all Python files
@@ -251,9 +252,9 @@ def scan_directory(root_dir: Path) -> list[PathIssue]:
             all_issues.extend(scanner.issues)
 
         except SyntaxError as e:
-            print(f"Warning: Could not parse {rel_path}: {e}", file=sys.stderr)
+            click.echo(f"Warning: Could not parse {rel_path}: {e}", err=True)
         except Exception as e:
-            print(f"Warning: Error scanning {rel_path}: {e}", file=sys.stderr)
+            click.echo(f"Warning: Error scanning {rel_path}: {e}", err=True)
 
     return all_issues
 
@@ -261,16 +262,16 @@ def scan_directory(root_dir: Path) -> list[PathIssue]:
 def print_report(issues: list[PathIssue], format: str = "text") -> None:
     """Print the scan report in the specified format."""
     if not issues:
-        print("No hardcoded paths found.")
+        click.echo("No hardcoded paths found.")
         return
 
     if format == "json":
         report = [issue.to_dict() for issue in issues]
-        print(json.dumps(report, indent=2))
+        click.echo(json.dumps(report, indent=2))
 
     elif format == "markdown":
-        print("# Hardcoded Path Scan Report\n")
-        print(f"Found {len(issues)} issue(s)\n")
+        click.echo("# Hardcoded Path Scan Report\n")
+        click.echo(f"Found {len(issues)} issue(s)\n")
 
         # Group by severity
         by_severity = {}
@@ -283,22 +284,20 @@ def print_report(issues: list[PathIssue], format: str = "text") -> None:
             if severity not in by_severity:
                 continue
 
-            print(f"## {severity.upper()} ({len(by_severity[severity])})\n")
+            click.echo(f"## {severity.upper()} ({len(by_severity[severity])})\n")
             for issue in by_severity[severity]:
-                print(f"### {issue.file_path}:{issue.line_number}")
-                print("```python")
-                print(issue.context)
-                print("```")
-                print(f"**Path**: `{issue.path_string}`\n")
+                click.echo(f"### {issue.file_path}:{issue.line_number}")
+                click.echo("```python")
+                click.echo(issue.context)
+                click.echo("```")
+                click.echo(f"**Path**: `{issue.path_string}`\n")
 
     else:  # text format
         error_count = sum(1 for i in issues if i.severity == "error")
         warning_count = sum(1 for i in issues if i.severity == "warning")
         info_count = sum(1 for i in issues if i.severity == "info")
 
-        print(
-            f"Found {len(issues)} issue(s): {error_count} errors, {warning_count} warnings, {info_count} info\n"
-        )
+        click.echo(f"Found {len(issues)} issue(s): {error_count} errors, {warning_count} warnings, {info_count} info\n")
 
         for issue in issues:
             severity_symbol = {
@@ -307,10 +306,10 @@ def print_report(issues: list[PathIssue], format: str = "text") -> None:
                 "info": "ℹ️ ",
             }[issue.severity]
 
-            print(f"{severity_symbol} {issue.file_path}:{issue.line_number}:{issue.column_number}")
-            print(f"   {issue.context}")
-            print(f"   Path: {issue.path_string}")
-            print()
+            click.echo(f"{severity_symbol} {issue.file_path}:{issue.line_number}:{issue.column_number}")
+            click.echo(f"   {issue.context}")
+            click.echo(f"   Path: {issue.path_string}")
+            click.echo()
 
 
 def main() -> int:
@@ -355,7 +354,7 @@ def main() -> int:
                 print_report(filtered_issues, args.format)
             finally:
                 sys.stdout = original_stdout
-        print(f"Report written to {args.output}")
+        click.echo(f"Report written to {args.output}")
     else:
         print_report(filtered_issues, args.format)
 

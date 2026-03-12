@@ -34,14 +34,9 @@ Synapse Architecture Module
 from nucleus.Z_Microkernel.mesh.synapse.registry import SynapseRegistry
 from nucleus.Z_Microkernel.mesh.synapse.router import SynapseRouter
 
-# Hub is in D-Execution, import from actual location
-try:
-    from organs.D_Execution.organs.engine.synapse_hub import Hub as SynapseHub
-except ImportError:
-    try:
-        from organs.D_Execution.organs.engine.synapse_hub import Hub as SynapseHub
-    except ImportError:
-        SynapseHub = None
+# Hub is in D-Execution — ARCH-01: no upward import from Z-Microkernel.
+# Resolved at runtime via dependency injection or the D-Execution organ's own __init__.
+SynapseHub = None  # type: ignore[assignment]
 
 __all__ = [
     "SynapseRegistry",

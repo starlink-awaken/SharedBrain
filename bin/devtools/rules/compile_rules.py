@@ -57,6 +57,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+import click
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
@@ -434,7 +435,7 @@ def main():
 
     try:
         compiler.run()
-        print(f"Successfully compiled rule matrix to {output_file}")
+        click.echo(f"Successfully compiled rule matrix to {output_file}")
         sys.exit(0)
     except Exception as e:
         logger.error(f"Compilation failed: {e}")

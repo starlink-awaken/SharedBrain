@@ -35,7 +35,7 @@ def migrate():
 
     conn = sqlite3.connect(db_path)
     try:
-        print(f"Applying migration (resilience) to {db_path}...")
+        _log.info("Applying migration (resilience) to %s...", db_path)
         # SQLite ALTER TABLE doesn't support multiple columns in one statement easily
         # or IF NOT EXISTS for columns in older versions.
         # We'll try each one.
@@ -48,17 +48,17 @@ def migrate():
         for col_name, col_type in columns:
             try:
                 conn.execute(f"ALTER TABLE metabolic_particles ADD COLUMN {col_name} {col_type}")
-                print(f"  Added column: {col_name}")
+                _log.info("  Added column: %s", col_name)
             except sqlite3.OperationalError as e:
                 if "duplicate column name" in str(e):
-                    print(f"  Column already exists: {col_name}")
+                    _log.info("  Column already exists: %s", col_name)
                 else:
                     raise
 
         conn.commit()
-        print("Migration successful.")
+        _log.info("Migration successful.")
     except Exception as e:
-        print(f"Migration failed: {e}")
+        _log.error("Migration failed: %s", e)
     finally:
         conn.close()
 

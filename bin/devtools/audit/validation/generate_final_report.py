@@ -31,6 +31,7 @@ ROOT = Path(__file__).parent.parent.parent.parent
 sys.path.insert(0, str(ROOT))
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+import click
 
 
 def format_size(size: int) -> str:
@@ -242,7 +243,7 @@ def generate_report():
 def main():
     """Main report generation function."""
     report = generate_report()
-    print(report)
+    click.echo(report)
 
     # Save to file
     report_path = ROOT / "docs/90-internal/FINAL_MIGRATION_REPORT.md"
@@ -268,7 +269,7 @@ Tags:
         f.write("# File Management Architecture - Final Migration Report\n\n")
         f.write(report)
 
-    print(f"\n📝 Report saved to: {report_path.relative_to(ROOT)}")
+    click.echo(f"\n📝 Report saved to: {report_path.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

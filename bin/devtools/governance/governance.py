@@ -42,29 +42,30 @@ from adr_manager import ADRManager
 # 导入子模块
 from architecture_compliance import ArchitectureComplianceChecker
 from debt_prioritizer import DebtPrioritizer
+import click
 
 
 def cmd_check(args):
     """执行架构合规性检查"""
-    print("=" * 70)
-    print("架构合规性检查")
-    print("=" * 70)
-    print()
+    click.echo("=" * 70)
+    click.echo("架构合规性检查")
+    click.echo("=" * 70)
+    click.echo()
 
     checker = ArchitectureComplianceChecker(args.codebase, args.rules)
     violations = checker.check_all()
     report = checker.generate_report(args.format)
 
-    print(report)
+    click.echo(report)
 
     if args.format != "json":
-        print()
+        click.echo()
         if violations:
             errors = sum(1 for v in violations if v.severity.value == "error")
             warnings = sum(1 for v in violations if v.severity.value == "warning")
-            print(f"发现 {len(violations)} 个违规：{errors} errors, {warnings} warnings")
+            click.echo(f"发现 {len(violations)} 个违规：{errors} errors, {warnings} warnings")
         else:
-            print("✅ 无违规")
+            click.echo("✅ 无违规")
 
     # 退出码
     if args.fail_on == "error":
@@ -83,15 +84,15 @@ def cmd_debt_report(args):
     count = prioritizer.load_from_markdown(args.register)
 
     if count == 0:
-        print("未找到技术债务记录")
+        click.echo("未找到技术债务记录")
         return 0
 
     report = prioritizer.generate_report(args.format)
-    print(report)
+    click.echo(report)
 
     if args.output:
         Path(args.output).write_text(report, encoding="utf-8")
-        print(f"\n报告已保存至：{args.output}")
+        click.echo(f"\n报告已保存至：{args.output}")
 
     return 0
 
@@ -102,47 +103,47 @@ def cmd_adr(args):
 
     if args.adr_command == "create":
         adr_path = manager.create(args.title, args.author)
-        print(f"✅ 已创建 ADR: {adr_path}")
+        click.echo(f"✅ 已创建 ADR: {adr_path}")
 
     elif args.adr_command == "list":
         adrs = manager.list_adrs()
         if not adrs:
-            print("未找到 ADR")
+            click.echo("未找到 ADR")
         else:
-            print(f"{'ID':<12} {'Status':<12} {'Date':<12} {'Title'}")
-            print("-" * 70)
+            click.echo(f"{'ID':<12} {'Status':<12} {'Date':<12} {'Title'}")
+            click.echo("-" * 70)
             for adr in adrs:
-                print(f"{adr['id']:<12} {adr['status']:<12} {adr['date']:<12} {adr['title']}")
-            print(f"\n共 {len(adrs)} 个 ADR")
+                click.echo(f"{adr['id']:<12} {adr['status']:<12} {adr['date']:<12} {adr['title']}")
+            click.echo(f"\n共 {len(adrs)} 个 ADR")
 
     elif args.adr_command == "show":
         content = manager.show(args.adr_id)
         if content:
-            print(content)
+            click.echo(content)
         else:
-            print(f"错误：未找到 ADR {args.adr_id}")
+            click.echo(f"错误：未找到 ADR {args.adr_id}")
             return 1
 
     elif args.adr_command == "update-index":
         manager._update_index()
-        print("✅ 索引已更新")
+        click.echo("✅ 索引已更新")
 
     return 0
 
 
 def cmd_report(args):
     """生成完整的治理报告"""
-    print("=" * 70)
-    print("架构治理综合报告")
-    print("=" * 70)
-    print()
+    click.echo("=" * 70)
+    click.echo("架构治理综合报告")
+    click.echo("=" * 70)
+    click.echo()
 
     # 1. ADR 状态
-    print("📋 ADR 状态")
-    print("-" * 70)
+    click.echo("📋 ADR 状态")
+    click.echo("-" * 70)
     adr_manager = ADRManager(args.adr_dir)
     adrs = adr_manager.list_adrs()
-    print(f"总计 ADR: {len(adrs)}")
+    click.echo(f"总计 ADR: {len(adrs)}")
 
     status_counts = {}
     for adr in adrs:
@@ -150,39 +151,39 @@ def cmd_report(args):
         status_counts[status] = status_counts.get(status, 0) + 1
 
     for status, count in status_counts.items():
-        print(f"  {status}: {count}")
-    print()
+        click.echo(f"  {status}: {count}")
+    click.echo()
 
     # 2. 技术债务状态
-    print("💰 技术债务状态")
-    print("-" * 70)
+    click.echo("💰 技术债务状态")
+    click.echo("-" * 70)
     debt_prioritizer = DebtPrioritizer()
     debt_count = debt_prioritizer.load_from_markdown(args.debt_register)
-    print(f"总计债务：{debt_count}")
-    print(f"总估算成本：{debt_prioritizer.get_total_cost():.1f} 人天")
-    print(f"关键债务：{len(debt_prioritizer.get_critical_debts())}")
-    print(f"未解决债务：{len(debt_prioritizer.get_open_debts())}")
-    print()
+    click.echo(f"总计债务：{debt_count}")
+    click.echo(f"总估算成本：{debt_prioritizer.get_total_cost():.1f} 人天")
+    click.echo(f"关键债务：{len(debt_prioritizer.get_critical_debts())}")
+    click.echo(f"未解决债务：{len(debt_prioritizer.get_open_debts())}")
+    click.echo()
 
     # 3. 架构合规性
-    print("🔍 架构合规性")
-    print("-" * 70)
+    click.echo("🔍 架构合规性")
+    click.echo("-" * 70)
     checker = ArchitectureComplianceChecker(args.codebase, args.rules)
     violations = checker.check_all()
-    print(f"违规总数：{len(violations)}")
+    click.echo(f"违规总数：{len(violations)}")
 
     error_count = sum(1 for v in violations if v.severity.value == "error")
     warning_count = sum(1 for v in violations if v.severity.value == "warning")
-    print(f"  Errors: {error_count}")
-    print(f"  Warnings: {warning_count}")
+    click.echo(f"  Errors: {error_count}")
+    click.echo(f"  Warnings: {warning_count}")
 
     if error_count == 0 and warning_count == 0:
-        print("✅ 架构合规性检查通过")
+        click.echo("✅ 架构合规性检查通过")
 
-    print()
-    print("=" * 70)
-    print("报告完成")
-    print("=" * 70)
+    click.echo()
+    click.echo("=" * 70)
+    click.echo("报告完成")
+    click.echo("=" * 70)
 
     return 0
 

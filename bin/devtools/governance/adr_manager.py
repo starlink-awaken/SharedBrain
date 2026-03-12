@@ -32,6 +32,7 @@ ADR 管理工具
 import sys
 from datetime import datetime
 from pathlib import Path
+import click
 
 
 class ADRManager:
@@ -259,29 +260,29 @@ def main():
 
     if args.command == "create":
         adr_path = manager.create(args.title, args.author)
-        print(f"Created ADR: {adr_path}")
+        click.echo(f"Created ADR: {adr_path}")
 
     elif args.command == "list":
         adrs = manager.list_adrs()
         if not adrs:
-            print("No ADRs found.")
+            click.echo("No ADRs found.")
         else:
-            print(f"{'ID':<12} {'Status':<12} {'Date':<12} {'Title'}")
-            print("-" * 70)
+            click.echo(f"{'ID':<12} {'Status':<12} {'Date':<12} {'Title'}")
+            click.echo("-" * 70)
             for adr in adrs:
-                print(f"{adr['id']:<12} {adr['status']:<12} {adr['date']:<12} {adr['title']}")
+                click.echo(f"{adr['id']:<12} {adr['status']:<12} {adr['date']:<12} {adr['title']}")
 
     elif args.command == "show":
         content = manager.show(args.adr_id)
         if content:
-            print(content)
+            click.echo(content)
         else:
-            print(f"ADR not found: {args.adr_id}")
+            click.echo(f"ADR not found: {args.adr_id}")
             sys.exit(1)
 
     elif args.command == "update-index":
         manager._update_index()
-        print("Index updated.")
+        click.echo("Index updated.")
 
     else:
         parser.print_help()

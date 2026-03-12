@@ -49,6 +49,7 @@ import sys
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
+import click
 
 
 @dataclass
@@ -103,7 +104,7 @@ class AuthorityAuditor:
 
     def scan_files(self) -> None:
         """Scan all markdown files in the project."""
-        print(f"🔍 Scanning files in {self.root_dir}...")
+        click.echo(f"🔍 Scanning files in {self.root_dir}...")
 
         for md_file in self.root_dir.rglob("*.md"):
             # Skip hidden files and common ignore patterns
@@ -117,14 +118,14 @@ class AuthorityAuditor:
             filename = md_file.name
             self.file_index[filename] = str(md_file)
 
-        print(f"✓ Found {len(self.files)} markdown files")
+        click.echo(f"✓ Found {len(self.files)} markdown files")
 
     def _parse_file(self, file_path: Path) -> None:
         """Parse YAML frontmatter from a markdown file."""
         try:
             content = file_path.read_text(encoding="utf-8")
         except Exception as e:
-            print(f"⚠️  Failed to read {file_path}: {e}")
+            click.echo(f"⚠️  Failed to read {file_path}: {e}")
             return
 
         # Check for YAML frontmatter
@@ -262,7 +263,7 @@ class AuthorityAuditor:
 
     def build_graph(self) -> None:
         """Build the authority graph."""
-        print("🔗 Building authority graph...")
+        click.echo("🔗 Building authority graph...")
 
         for file_path, file_info in self.files.items():
             if file_info.has_authority and file_info.authority:
@@ -283,11 +284,11 @@ class AuthorityAuditor:
                                     self.authority_graph[file_path].append(rel_path)
                                     break
 
-        print(f"✓ Built graph with {len(self.authority_graph)} authority links")
+        click.echo(f"✓ Built graph with {len(self.authority_graph)} authority links")
 
     def detect_circular_dependencies(self) -> list[list[str]]:
         """Detect circular dependencies using DFS."""
-        print("🔄 Detecting circular dependencies...")
+        click.echo("🔄 Detecting circular dependencies...")
 
         visited: set[str] = set()
         recursion_stack: set[str] = set()
@@ -316,9 +317,9 @@ class AuthorityAuditor:
                 dfs(node, [])
 
         if cycles:
-            print(f"⚠️  Found {len(cycles)} circular dependencies")
+            click.echo(f"⚠️  Found {len(cycles)} circular dependencies")
         else:
-            print("✓ No circular dependencies found")
+            click.echo("✓ No circular dependencies found")
 
         return cycles
 
@@ -336,7 +337,7 @@ class AuthorityAuditor:
 
     def find_orphan_nodes(self) -> list[str]:
         """Find files that cannot trace back to any root node."""
-        print("🏝️  Finding orphan nodes...")
+        click.echo("🏝️  Finding orphan nodes...")
 
         roots = self.find_root_nodes()
         reachable: set[str] = set()
@@ -360,9 +361,9 @@ class AuthorityAuditor:
         orphans = [f for f in self.files if f not in reachable]
 
         if orphans:
-            print(f"⚠️  Found {len(orphans)} orphan nodes")
+            click.echo(f"⚠️  Found {len(orphans)} orphan nodes")
         else:
-            print("✓ No orphan nodes found")
+            click.echo("✓ No orphan nodes found")
 
         return orphans
 
@@ -396,7 +397,7 @@ class AuthorityAuditor:
 
     def detect_authority_conflicts(self) -> list[tuple[str, list[str]]]:
         """Detect conflicts between multiple authorities in a file."""
-        print("🔍 Detecting authority conflicts...")
+        click.echo("🔍 Detecting authority conflicts...")
 
         conflicts: list[tuple[str, list[str]]] = []
 
@@ -440,15 +441,15 @@ class AuthorityAuditor:
                         auth_types.append(auth_type)
 
         if conflicts:
-            print(f"⚠️  Found {len(conflicts)} potential authority conflicts")
+            click.echo(f"⚠️  Found {len(conflicts)} potential authority conflicts")
         else:
-            print("✓ No authority conflicts found")
+            click.echo("✓ No authority conflicts found")
 
         return conflicts
 
     def validate_constraint_propagation(self) -> list[tuple[str, str, str]]:
         """Validate that files comply with upstream constraints."""
-        print("📜 Validating constraint propagation...")
+        click.echo("📜 Validating constraint propagation...")
 
         violations: list[tuple[str, str, str]] = []
 
@@ -514,20 +515,20 @@ class AuthorityAuditor:
                         )
 
         if violations:
-            print(f"⚠️  Found {len(violations)} constraint violations")
+            click.echo(f"⚠️  Found {len(violations)} constraint violations")
         else:
-            print("✓ No constraint violations found")
+            click.echo("✓ No constraint violations found")
 
         return violations
 
     def generate_graphviz(self, output_path: str = "authority_graph.dot") -> str:
         """Generate Graphviz visualization of authority graph."""
-        print(f"🎨 Generating Graphviz visualization: {output_path}")
+        click.echo(f"🎨 Generating Graphviz visualization: {output_path}")
 
         try:
             from graphviz import Digraph
         except ImportError:
-            print("⚠️  Graphviz not installed. Install with: pip install graphviz")
+            click.echo("⚠️  Graphviz not installed. Install with: pip install graphviz")
             return ""
 
         # Create graph
@@ -559,10 +560,10 @@ class AuthorityAuditor:
         # Render graph
         try:
             output_file = dot.render(output_path, cleanup=True, format="png")
-            print(f"✓ Graphviz visualization saved to: {output_file}")
+            click.echo(f"✓ Graphviz visualization saved to: {output_file}")
             return output_file
         except Exception as e:
-            print(f"⚠️  Failed to render Graphviz: {e}")
+            click.echo(f"⚠️  Failed to render Graphviz: {e}")
             return ""
 
     def _get_node_color(self, file_type: str, layer: str) -> str:
@@ -580,7 +581,7 @@ class AuthorityAuditor:
 
     def auto_fix_broken_references(self) -> list[str]:
         """Attempt to auto-fix broken authority references."""
-        print("🔧 Auto-fixing broken references...")
+        click.echo("🔧 Auto-fixing broken references...")
 
         fixed: list[str] = []
 
@@ -598,7 +599,7 @@ class AuthorityAuditor:
                 correct_path = similar_files[0]
                 self._update_authority(file_info.path, correct_path)
                 fixed.append(file_path)
-                print(f"  ✓ Fixed: {file_path} -> {correct_path}")
+                click.echo(f"  ✓ Fixed: {file_path} -> {correct_path}")
             elif len(similar_files) > 1:
                 # Multiple matches - pick the most likely
                 # Prefer files in same directory structure
@@ -609,13 +610,13 @@ class AuthorityAuditor:
                     if auth_parts[:-1] == similar_parts[:-1]:
                         self._update_authority(file_info.path, similar)
                         fixed.append(file_path)
-                        print(f"  ✓ Fixed: {file_path} -> {similar}")
+                        click.echo(f"  ✓ Fixed: {file_path} -> {similar}")
                         break
 
         if fixed:
-            print(f"✓ Auto-fixed {len(fixed)} broken references")
+            click.echo(f"✓ Auto-fixed {len(fixed)} broken references")
         else:
-            print("ℹ️  No broken references could be auto-fixed")
+            click.echo("ℹ️  No broken references could be auto-fixed")
 
         return fixed
 
@@ -633,7 +634,7 @@ class AuthorityAuditor:
 
             Path(file_path).write_text(new_content, encoding="utf-8")
         except Exception as e:
-            print(f"⚠️  Failed to update authority in {file_path}: {e}")
+            click.echo(f"⚠️  Failed to update authority in {file_path}: {e}")
 
     def audit(self) -> AuditResult:
         """Run full authority audit."""
@@ -697,8 +698,7 @@ def print_result(result: AuditResult, format: str = "text", verbose: bool = Fals
     elif format == "json":
         import json
 
-        print(
-            json.dumps(
+        click.echo(json.dumps(
                 {
                     "total_files": result.total_files,
                     "files_with_frontmatter": result.files_with_frontmatter,
@@ -713,70 +713,69 @@ def print_result(result: AuditResult, format: str = "text", verbose: bool = Fals
                     "graphviz_path": result.graphviz_path,
                 },
                 indent=2,
-            )
-        )
+            ))
 
 
 def _print_text_result(result: AuditResult, verbose: bool) -> None:
     """Print results in text format."""
-    print("\n" + "=" * 60)
-    print("📊 AUTHORITY AUDIT REPORT")
-    print("=" * 60)
+    click.echo("\n" + "=" * 60)
+    click.echo("📊 AUTHORITY AUDIT REPORT")
+    click.echo("=" * 60)
 
-    print("\n📈 Statistics:")
-    print(f"  Total files: {result.total_files}")
-    print(f"  Files with frontmatter: {result.files_with_frontmatter}")
-    print(f"  Files with authority: {result.files_with_authority}")
+    click.echo("\n📈 Statistics:")
+    click.echo(f"  Total files: {result.total_files}")
+    click.echo(f"  Files with frontmatter: {result.files_with_frontmatter}")
+    click.echo(f"  Files with authority: {result.files_with_authority}")
 
-    print("\n❌ Issues:")
+    click.echo("\n❌ Issues:")
 
     if result.missing_authority:
-        print(f"\n  Missing authority ({len(result.missing_authority)}):")
+        click.echo(f"\n  Missing authority ({len(result.missing_authority)}):")
         for path in result.missing_authority[:10]:
-            print(f"    - {path}")
+            click.echo(f"    - {path}")
         if len(result.missing_authority) > 10:
-            print(f"    ... and {len(result.missing_authority) - 10} more")
+            click.echo(f"    ... and {len(result.missing_authority) - 10} more")
 
     if result.broken_references:
-        print(f"\n  Broken references ({len(result.broken_references)}):")
+        click.echo(f"\n  Broken references ({len(result.broken_references)}):")
         for file_path, authority in result.broken_references[:10]:
-            print(f"    - {file_path} -> {authority}")
+            click.echo(f"    - {file_path} -> {authority}")
         if len(result.broken_references) > 10:
-            print(f"    ... and {len(result.broken_references) - 10} more")
+            click.echo(f"    ... and {len(result.broken_references) - 10} more")
 
     if result.circular_dependencies:
-        print(f"\n  Circular dependencies ({len(result.circular_dependencies)}):")
+        click.echo(f"\n  Circular dependencies ({len(result.circular_dependencies)}):")
         for i, cycle in enumerate(result.circular_dependencies[:5], 1):
-            print(f"    {i}. {' -> '.join(cycle)}")
+            click.echo(f"    {i}. {' -> '.join(cycle)}")
         if len(result.circular_dependencies) > 5:
-            print(f"    ... and {len(result.circular_dependencies) - 5} more")
+            click.echo(f"    ... and {len(result.circular_dependencies) - 5} more")
 
     if result.orphan_nodes:
-        print(f"\n  Orphan nodes ({len(result.orphan_nodes)}):")
+        click.echo(f"\n  Orphan nodes ({len(result.orphan_nodes)}):")
         for path in result.orphan_nodes[:10]:
-            print(f"    - {path}")
+            click.echo(f"    - {path}")
         if len(result.orphan_nodes) > 10:
-            print(f"    ... and {len(result.orphan_nodes) - 10} more")
+            click.echo(f"    ... and {len(result.orphan_nodes) - 10} more")
 
     if result.authority_conflicts:
-        print(f"\n  Authority conflicts ({len(result.authority_conflicts)}):")
+        click.echo(f"\n  Authority conflicts ({len(result.authority_conflicts)}):")
         for file_path, authorities in result.authority_conflicts[:10]:
-            print(f"    - {file_path}:")
+            click.echo(f"    - {file_path}:")
             for auth in authorities:
-                print(f"        {auth}")
+                click.echo(f"        {auth}")
         if len(result.authority_conflicts) > 10:
-            print(f"    ... and {len(result.authority_conflicts) - 10} more")
+            click.echo(f"    ... and {len(result.authority_conflicts) - 10} more")
 
     if result.constraint_violations:
-        print(f"\n  Constraint violations ({len(result.constraint_violations)}):")
+        click.echo(f"\n  Constraint violations ({len(result.constraint_violations)}):")
         for file_path, constraint, reason in result.constraint_violations[:10]:
-            print(f"    - {file_path}: {reason}")
-            print(f"        Upstream constraint: {constraint}")
+            click.echo(f"    - {file_path}: {reason}")
+            click.echo(f"        Upstream constraint: {constraint}")
         if len(result.constraint_violations) > 10:
-            print(f"    ... and {len(result.constraint_violations) - 10} more")
+            click.echo(f"    ... and {len(result.constraint_violations) - 10} more")
 
     if result.graphviz_path:
-        print(f"\n📊 Graphviz visualization: {result.graphviz_path}")
+        click.echo(f"\n📊 Graphviz visualization: {result.graphviz_path}")
 
     if not any(
         [
@@ -788,32 +787,32 @@ def _print_text_result(result: AuditResult, verbose: bool) -> None:
             result.constraint_violations,
         ]
     ):
-        print("\n  ✅ No issues found!")
+        click.echo("\n  ✅ No issues found!")
 
     if verbose:
-        print("\n📝 Authority chains:")
+        click.echo("\n📝 Authority chains:")
         for file_path, chain in sorted(result.authority_chains.items())[:20]:
             if len(chain) > 1:
-                print(f"\n  {file_path}:")
+                click.echo(f"\n  {file_path}:")
                 for i, node in enumerate(chain):
                     indent = "    " + "  " * i
-                    print(f"{indent}└─ {node}")
+                    click.echo(f"{indent}└─ {node}")
 
 
 def _print_tree_result(result: AuditResult, verbose: bool) -> None:
     """Print results in tree format."""
-    print("\n" + "=" * 60)
-    print("🌳 AUTHORITY TREE")
-    print("=" * 60)
+    click.echo("\n" + "=" * 60)
+    click.echo("🌳 AUTHORITY TREE")
+    click.echo("=" * 60)
 
     # Print orphan nodes first
     if result.orphan_nodes:
-        print("\n🏝️  Orphan Nodes (cannot trace to root):")
+        click.echo("\n🏝️  Orphan Nodes (cannot trace to root):")
         for orphan in result.orphan_nodes:
-            print(f"  ⚠️  {orphan}")
+            click.echo(f"  ⚠️  {orphan}")
 
     # Print authority chains for non-orphan nodes
-    print("\n📋 Authority Chains (non-orphan):")
+    click.echo("\n📋 Authority Chains (non-orphan):")
     from collections import defaultdict
 
     # Group by root node
@@ -825,17 +824,17 @@ def _print_tree_result(result: AuditResult, verbose: bool) -> None:
 
     # Print trees for each root
     for root, files in sorted(chains_by_root.items())[:5]:
-        print(f"\n  Root: {root}")
-        print(f"  ({len(files)} files trace to this root)")
+        click.echo(f"\n  Root: {root}")
+        click.echo(f"  ({len(files)} files trace to this root)")
         for file_path in sorted(files)[:10]:
             chain = result.authority_chains.get(file_path, [])
-            print(f"\n    {file_path}:")
+            click.echo(f"\n    {file_path}:")
             for i, node in enumerate(reversed(chain)):
                 indent = "      " + "  " * i
                 icon = "🌳" if i == 0 else "├─"
-                print(f"{indent}{icon} {node.split('/')[-1]}")
+                click.echo(f"{indent}{icon} {node.split('/')[-1]}")
             if len(files) > 10:
-                print(f"    ... and {len(files) - 10} more files")
+                click.echo(f"    ... and {len(files) - 10} more files")
             break  # Only show one chain per root for brevity
 
 
@@ -883,8 +882,8 @@ def main():
     if args.fix:
         fixed = auditor.auto_fix_broken_references()
         if fixed:
-            print(f"\n🔧 Auto-fixed {len(fixed)} broken references")
-            print("   Run audit again to see updated results")
+            click.echo(f"\n🔧 Auto-fixed {len(fixed)} broken references")
+            click.echo("   Run audit again to see updated results")
 
     # Print results
     print_result(result, args.format, args.verbose)

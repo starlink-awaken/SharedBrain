@@ -25,6 +25,7 @@ import sys
 from pathlib import Path
 
 import yaml
+import click
 
 
 def validate_json(file_path: Path) -> bool:
@@ -34,10 +35,10 @@ def validate_json(file_path: Path) -> bool:
             json.load(f)
         return True
     except json.JSONDecodeError as e:
-        print(f"❌ Invalid JSON in {file_path}: {e}")
+        click.echo(f"❌ Invalid JSON in {file_path}: {e}")
         return False
     except Exception as e:
-        print(f"❌ Error reading {file_path}: {e}")
+        click.echo(f"❌ Error reading {file_path}: {e}")
         return False
 
 
@@ -48,17 +49,17 @@ def validate_yaml(file_path: Path) -> bool:
             yaml.safe_load(f)
         return True
     except yaml.YAMLError as e:
-        print(f"❌ Invalid YAML in {file_path}: {e}")
+        click.echo(f"❌ Invalid YAML in {file_path}: {e}")
         return False
     except Exception as e:
-        print(f"❌ Error reading {file_path}: {e}")
+        click.echo(f"❌ Error reading {file_path}: {e}")
         return False
 
 
 def main():
     """Main validation function."""
     if len(sys.argv) < 2:
-        print("Usage: validate_config.py <file1> <file2> ...")
+        click.echo("Usage: validate_config.py <file1> <file2> ...")
         sys.exit(1)
 
     all_valid = True
@@ -80,8 +81,8 @@ def main():
         # TOML validation would require toml library
 
     if not all_valid:
-        print("\n❌ Configuration file validation failed!")
-        print("Please fix the errors above before committing.")
+        click.echo("\n❌ Configuration file validation failed!")
+        click.echo("Please fix the errors above before committing.")
         sys.exit(1)
 
     sys.exit(0)

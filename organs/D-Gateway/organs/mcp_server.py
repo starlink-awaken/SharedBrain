@@ -219,6 +219,11 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
             "governance/submit_request": self._tool_governance_submit_request,
             "evolution/status": self._tool_evolution_status,
             "swarm/dispatch": self._tool_swarm_dispatch,
+            # MCP-01: Resource and Prompt protocol endpoints
+            "resources/list": self._handle_resources_list,
+            "resources/read": self._handle_resources_read,
+            "prompts/list": self._handle_prompts_list,
+            "prompts/get": self._handle_prompts_get,
         }
 
         handler = dispatcher.get(method)
@@ -600,6 +605,127 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
                 "worker_count": 0,
                 "note": str(exc),
             }
+
+    # ------------------------------------------------------------------ MCP Resource / Prompt handlers (MCP-01)
+
+    def _handle_resources_list(self, params: dict) -> dict:  # noqa: ARG002
+        """MCP resources/list — enumerate available B-OS resources."""
+        return {
+            "resources": [
+                {
+                    "uri": "bos://memory/docs/readme",
+                    "name": "B-OS README",
+                    "description": "Project overview and quick start",
+                    "mimeType": "text/markdown",
+                },
+                {
+                    "uri": "bos://execution/workers/status",
+                    "name": "Worker Pool Status",
+                    "description": "Current worker pool metrics",
+                    "mimeType": "application/json",
+                },
+                {
+                    "uri": "bos://governance/roles/list",
+                    "name": "Role Definitions",
+                    "description": "Available B-OS roles",
+                    "mimeType": "application/json",
+                },
+            ]
+        }
+
+    def _handle_resources_read(self, params: dict) -> dict:
+        """MCP resources/read — fetch a specific resource by URI."""
+        uri = params.get("uri", "")
+        if uri == "bos://memory/docs/readme":
+            try:
+                content = open("README.md").read()  # noqa: SIM115
+            except OSError:
+                content = "README not found"
+            return {"contents": [{"uri": uri, "mimeType": "text/markdown", "text": content}]}
+        elif uri == "bos://execution/workers/status":
+            return {
+                "contents": [
+                    {"uri": uri, "mimeType": "application/json", "text": '{"status": "ok"}'}
+                ]
+            }
+        else:
+            return {
+                "contents": [
+                    {"uri": uri, "mimeType": "text/plain", "text": f"Resource not found: {uri}"}
+                ]
+            }
+
+    def _handle_prompts_list(self, params: dict) -> dict:  # noqa: ARG002
+        """MCP prompts/list — enumerate available prompt templates."""
+        return {
+            "prompts": [
+                {
+                    "name": "analyze_code",
+                    "description": "Analyze a code snippet for quality and correctness",
+                    "arguments": [
+                        {"name": "code", "description": "The code to analyze", "required": True},
+                        {
+                            "name": "language",
+                            "description": "Programming language",
+                            "required": False,
+                        },
+                    ],
+                },
+                {
+                    "name": "debug_error",
+                    "description": "Help debug an error with context",
+                    "arguments": [
+                        {
+                            "name": "error",
+                            "description": "Error message or traceback",
+                            "required": True,
+                        },
+                        {
+                            "name": "context",
+                            "description": "Additional context",
+                            "required": False,
+                        },
+                    ],
+                },
+                {
+                    "name": "bos_query",
+                    "description": "Query the B-OS system via natural language",
+                    "arguments": [
+                        {
+                            "name": "query",
+                            "description": "Natural language query",
+                            "required": True,
+                        },
+                    ],
+                },
+            ]
+        }
+
+    def _handle_prompts_get(self, params: dict) -> dict:
+        """MCP prompts/get — get a specific prompt template with filled arguments."""
+        name = params.get("name", "")
+        arguments = params.get("arguments", {})
+
+        templates = {
+            "analyze_code": (
+                "Please analyze the following {language} code:\n\n"
+                "```{language}\n{code}\n```\n\n"
+                "Provide quality assessment, potential bugs, and improvements."
+            ),
+            "debug_error": "Help me debug this error:\n\n{error}\n\nContext: {context}",
+            "bos_query": "Query the B-OS system: {query}",
+        }
+
+        if name not in templates:
+            return {"error": {"code": -32602, "message": f"Prompt '{name}' not found"}}
+
+        template = templates[name]
+        filled = template.format(**{k: arguments.get(k, f"{{{k}}}") for k in arguments})
+
+        return {
+            "description": f"Prompt: {name}",
+            "messages": [{"role": "user", "content": {"type": "text", "text": filled}}],
+        }
 
     # ------------------------------------------------------------------ Helpers
 

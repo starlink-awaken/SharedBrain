@@ -176,7 +176,7 @@ class ExecutionCoordinator(BaseMembrane):
         try:
             from nucleus.Z_Microkernel.infrastructure.storage.trace_provider import Tracer
 
-            print(f"DEBUG Coordinator: Tracer id: {id(Tracer)}, db_path: {Tracer.db_path}")
+            _log.debug("DEBUG Coordinator: Tracer id: %s, db_path: %s", id(Tracer), Tracer.db_path)
 
             duration_ms = (time.time() - start_time) * 1000
             parent_span_id = params.get("_parent_span_id") if isinstance(params, dict) else None

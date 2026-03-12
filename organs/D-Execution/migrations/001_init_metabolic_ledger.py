@@ -37,7 +37,7 @@ def migrate():
 
     conn = sqlite3.connect(db_path)
     try:
-        print(f"Applying migration to {db_path}...")
+        _log.info("Applying migration to %s...", db_path)
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS metabolic_particles (
@@ -58,9 +58,9 @@ def migrate():
         """
         )
         conn.commit()
-        print("Migration successful.")
+        _log.info("Migration successful.")
     except Exception as e:
-        print(f"Migration failed: {e}")
+        _log.error("Migration failed: %s", e)
     finally:
         conn.close()
 

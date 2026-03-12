@@ -229,12 +229,10 @@ class EconomicGovernor(BaseMembrane if BaseMembrane is not object else object):
 
     def _warn(self, nectar: float, eu: float, ratio: float) -> None:
         """Emit a conservation warning to stdout."""
-        print(
-            f"⚠️  [EconomicGovernor] Conservation breach: "
-            f"nectar={nectar:.2f} EU, consumed={eu:.2f} EU, "
-            f"ratio={ratio:.3f} > {CONSERVATION_RATIO_MAX:.2f}. "
-            f"Pause reward distribution until ratio recovers."
-        )
+        _log.warning("⚠️  [EconomicGovernor] Conservation breach: "
+            f"nectar=%s EU, consumed=%s EU, "
+            f"ratio=%s > %s. "
+            f"Pause reward distribution until ratio recovers.", nectar, eu, ratio, CONSERVATION_RATIO_MAX)
 
     def validate_internal_state(self) -> bool:  # type: ignore[override]
         return True

@@ -26,6 +26,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 import sys
 import time
 from pathlib import Path
+import click
 
 # --- 环境设置与路由注册 ---
 BOS_ROOT = Path(__file__).parent.parent.absolute()
@@ -42,24 +43,24 @@ sys.path.extend(
 
 
 def ignite_system():
-    print("\n" + "🔥" * 30)
-    print("🌟 B-OS 核心系统点火 (L4 Ignition v3.0) 🌟")
-    print("🔥" * 30 + "\n")
+    click.echo("\n" + "🔥" * 30)
+    click.echo("🌟 B-OS 核心系统点火 (L4 Ignition v3.0) 🌟")
+    click.echo("🔥" * 30 + "\n")
 
     # 1. 唤醒代谢层 (D-Economy)
     try:
         from energy_ledger import EnergyLedger
 
         ledger = EnergyLedger()
-        print(f"  ✅ [D-Economy] 在线。可用能量: {ledger.get_balance()} EU")
+        click.echo(f"  ✅ [D-Economy] 在线。可用能量: {ledger.get_balance()} EU")
     except Exception as e:
-        print(f"  ❌ EnergyLedger 唤醒失败: {e}")
+        click.echo(f"  ❌ EnergyLedger 唤醒失败: {e}")
 
     # 2. 唤醒认知网关 (Z-Microkernel)
     try:
-        print("  ✅ [CognitiveGateway] 在线。动态套利已激活。")
+        click.echo("  ✅ [CognitiveGateway] 在线。动态套利已激活。")
     except Exception as e:
-        print(f"  ❌ CognitiveGateway 唤醒失败: {e}")
+        click.echo(f"  ❌ CognitiveGateway 唤醒失败: {e}")
 
     # 3. 唤醒通用突触中枢 (Z-Microkernel)
     try:
@@ -68,7 +69,7 @@ def ignite_system():
 
         registry = CapabilityRegistry()
 
-        print(f"  ✅ [SynapseHub] 在线。已成功挂载 {len(Hub.drivers)} 个物理突触。")
+        click.echo(f"  ✅ [SynapseHub] 在线。已成功挂载 {len(Hub.drivers)} 个物理突触。")
 
         # 注册所有物理突触能力
         for tool_id, spec in Hub.drivers.items():
@@ -79,19 +80,19 @@ def ignite_system():
                 capabilities=spec.get("capabilities", []),
             )
             registry.register(card)
-        print("  🔗 物理资产已通过突触中枢完成并网。")
+        click.echo("  🔗 物理资产已通过突触中枢完成并网。")
     except Exception as e:
-        print(f"  ❌ SynapseHub 唤醒失败: {e}")
+        click.echo(f"  ❌ SynapseHub 唤醒失败: {e}")
 
-    print("\n" + "✨" * 30)
-    print("🌌 B-OS 利维坦模式已建立。全域资源大一统。")
-    print("✨" * 30)
+    click.echo("\n" + "✨" * 30)
+    click.echo("🌌 B-OS 利维坦模式已建立。全域资源大一统。")
+    click.echo("✨" * 30)
 
     try:
         while True:
             time.sleep(10)
     except KeyboardInterrupt:
-        print("\n[Boot] 接收到熄火指令，B-OS 正常休眠。")
+        click.echo("\n[Boot] 接收到熄火指令，B-OS 正常休眠。")
 
 
 if __name__ == "__main__":

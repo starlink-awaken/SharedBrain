@@ -23,6 +23,7 @@ import sys
 from typing import Any, TypedDict
 
 from .bootstrap import ensure_project_root_on_sys_path
+import click
 
 ensure_project_root_on_sys_path()
 
@@ -44,13 +45,13 @@ except ImportError:
     _RICH = False
 
     def print_error(msg: str) -> None:
-        print(f"[ERROR] {msg}", file=sys.stderr)
+        click.echo(f"[ERROR] {msg}", err=True)
 
     def print_info(msg: str) -> None:
-        print(f"[INFO] {msg}")
+        click.echo(f"[INFO] {msg}")
 
     def print_success(msg: str) -> None:
-        print(f"[OK] {msg}")
+        click.echo(f"[OK] {msg}")
 
 
 # ---------------------------------------------------------------------------
@@ -128,10 +129,10 @@ def handle_committee_list_domains() -> None:
     if _RICH:
         console.rule("[bold cyan]Available Committee Domains")
     else:
-        print("\n=== Available Committee Domains ===")
+        click.echo("\n=== Available Committee Domains ===")
     for domain, info in _DOMAIN_PRESETS.items():
-        print(f"  {domain:<12}  {info['description']}")
-    print()
+        click.echo(f"  {domain:<12}  {info['description']}")
+    click.echo()
 
 
 def handle_committee_create(domain: str) -> None:
@@ -141,9 +142,9 @@ def handle_committee_create(domain: str) -> None:
         print_error(f"Unknown domain: '{domain}'. Run 'bos committee list-domains' to see options.")
         sys.exit(1)
     print_success(f"Committee created for domain: {domain}")
-    print(f"  Description : {preset['description']}")
-    print(f"  Roles       : {', '.join(preset['roles'])}")
-    print(f"  Quorum      : {preset['quorum']}")
+    click.echo(f"  Description : {preset['description']}")
+    click.echo(f"  Roles       : {', '.join(preset['roles'])}")
+    click.echo(f"  Quorum      : {preset['quorum']}")
 
 
 def handle_committee_info(domain: str) -> None:
@@ -156,19 +157,19 @@ def handle_committee_info(domain: str) -> None:
         from organs.D_Governance.organs.committee import CommitteeFactory
 
         committee = CommitteeFactory.for_domain(domain, goal=str(preset["description"]))
-        print(f"\n=== {domain.upper()} Committee ===")
-        print(f"Description: {preset['description']}")
-        print(f"Quorum     : {preset['quorum']}")
-        print("\nRoles:")
+        click.echo(f"\n=== {domain.upper()} Committee ===")
+        click.echo(f"Description: {preset['description']}")
+        click.echo(f"Quorum     : {preset['quorum']}")
+        click.echo("\nRoles:")
         for role in committee.roles:
             resps = ", ".join(role.responsibilities[:2]) if role.responsibilities else "—"
-            print(f"  [{role.role_type.value:<18}] {role.name:<20}  {resps}")
+            click.echo(f"  [{role.role_type.value:<18}] {role.name:<20}  {resps}")
     except ImportError:
         # Fallback: static display when nucleus not importable
-        print(f"\n=== {domain.upper()} Committee ===")
-        print(f"Description: {preset['description']}")
-        print(f"Quorum     : {preset['quorum']}")
-        print(f"Roles      : {', '.join(preset['roles'])}")
+        click.echo(f"\n=== {domain.upper()} Committee ===")
+        click.echo(f"Description: {preset['description']}")
+        click.echo(f"Quorum     : {preset['quorum']}")
+        click.echo(f"Roles      : {', '.join(preset['roles'])}")
 
 
 def handle_committee_deliberate(domain: str, topic: str) -> None:
@@ -182,14 +183,12 @@ def handle_committee_deliberate(domain: str, topic: str) -> None:
         },
     )
     roles_str = ", ".join(preset["roles"])
-    print(
-        _DELIBERATION_TEMPLATE.format(
+    click.echo(_DELIBERATION_TEMPLATE.format(
             topic=topic,
             domain=domain,
             quorum=preset["quorum"],
             roles=roles_str,
-        )
-    )
+        ))
 
 
 def handle_committee(args: argparse.Namespace) -> None:
@@ -242,8 +241,8 @@ def handle_committee_adr(args: argparse.Namespace) -> None:
             consequences=getattr(args, "consequences", ""),
         )
     else:
-        print("Usage: bos committee adr {list,show,create,decide} [options]")
-        print("Run 'bos committee adr --help' for more information.")
+        click.echo("Usage: bos committee adr {list,show,create,decide} [options]")
+        click.echo("Run 'bos committee adr --help' for more information.")
 
 
 def _adr_list(status: str | None = None) -> None:
@@ -255,8 +254,8 @@ def _adr_list(status: str | None = None) -> None:
     label = f" [{status}]" if status else ""
     console.print(f"\n=== Architecture Decision Records{label} ===\n")
     for adr in adrs:
-        print(f"  {adr.id}  [{adr.status}]  {adr.title}  (author: {adr.author})")
-    print()
+        click.echo(f"  {adr.id}  [{adr.status}]  {adr.title}  (author: {adr.author})")
+    click.echo()
 
 
 def _adr_show(adr_id: str) -> None:
@@ -265,17 +264,17 @@ def _adr_show(adr_id: str) -> None:
     if adr is None:
         print_error(f"ADR '{adr_id}' not found.")
         sys.exit(1)
-    print(f"\n{'='*60}")
-    print(f"ID:           {adr.id}")
-    print(f"Title:        {adr.title}")
-    print(f"Status:       {adr.status}")
-    print(f"Author:       {adr.author}")
-    print(f"Created:      {adr.created_at}")
-    print(f"Updated:      {adr.updated_at}")
-    print(f"\nContext:\n  {adr.context or '(none)'}")
-    print(f"\nDecision:\n  {adr.decision or '(pending)'}")
-    print(f"\nConsequences:\n  {adr.consequences or '(pending)'}")
-    print(f"{'='*60}\n")
+    click.echo(f"\n{'='*60}")
+    click.echo(f"ID:           {adr.id}")
+    click.echo(f"Title:        {adr.title}")
+    click.echo(f"Status:       {adr.status}")
+    click.echo(f"Author:       {adr.author}")
+    click.echo(f"Created:      {adr.created_at}")
+    click.echo(f"Updated:      {adr.updated_at}")
+    click.echo(f"\nContext:\n  {adr.context or '(none)'}")
+    click.echo(f"\nDecision:\n  {adr.decision or '(pending)'}")
+    click.echo(f"\nConsequences:\n  {adr.consequences or '(pending)'}")
+    click.echo(f"{'='*60}\n")
 
 
 def _adr_create(title: str, context: str, author: str = "@Prime") -> None:

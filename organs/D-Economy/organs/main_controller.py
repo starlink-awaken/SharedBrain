@@ -63,7 +63,7 @@ _auto_ignite()
 class EconomyController(BaseMembrane):
     def __init__(self):
         super().__init__(metadata_path="D-Economy/organs/main_controller.py")
-        print(f"✨ [Organ] Economy Controller activated.")
+        _log.info("✨ [Organ] Economy Controller activated.")
 
     def validate_internal_state(self): return True
 

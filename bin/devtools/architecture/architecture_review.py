@@ -51,6 +51,7 @@ import sys
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
+import click
 
 
 @dataclass
@@ -435,38 +436,38 @@ class ArchitectureAnalyzer:
 
 def print_report(report: ArchitectureReport):
     """Print architecture review report."""
-    print("\n" + "=" * 60)
-    print("ARCHITECTURE REVIEW REPORT")
-    print("=" * 60)
+    click.echo("\n" + "=" * 60)
+    click.echo("ARCHITECTURE REVIEW REPORT")
+    click.echo("=" * 60)
 
-    print("\n📊 Overall Metrics:")
-    print(f"  Total Files: {report.total_files}")
-    print(f"  Total Lines: {report.total_lines:,}")
-    print(f"  Total Modules: {report.total_modules}")
-    print(f"  Architecture Entropy: {report.overall_entropy:.2f} bits")
-    print(f"  Average Impact Radius: {report.average_impact_radius:.2f}")
-    print(f"  Dependency Cycles: {report.cycle_count}")
+    click.echo("\n📊 Overall Metrics:")
+    click.echo(f"  Total Files: {report.total_files}")
+    click.echo(f"  Total Lines: {report.total_lines:,}")
+    click.echo(f"  Total Modules: {report.total_modules}")
+    click.echo(f"  Architecture Entropy: {report.overall_entropy:.2f} bits")
+    click.echo(f"  Average Impact Radius: {report.average_impact_radius:.2f}")
+    click.echo(f"  Dependency Cycles: {report.cycle_count}")
 
     # Interpret entropy
-    print("\n🎯 Entropy Interpretation:")
+    click.echo("\n🎯 Entropy Interpretation:")
     if report.overall_entropy < 3:
-        print("  ✅ Low entropy - Well-organized, predictable structure")
+        click.echo("  ✅ Low entropy - Well-organized, predictable structure")
     elif report.overall_entropy < 5:
-        print("  🟡 Moderate entropy - Reasonable structure with some complexity")
+        click.echo("  🟡 Moderate entropy - Reasonable structure with some complexity")
     else:
-        print("  🔴 High entropy - Chaotic structure, needs reorganization")
+        click.echo("  🔴 High entropy - Chaotic structure, needs reorganization")
 
     # Print top modules by impact radius
-    print("\n🔝 Top Modules by Impact Radius:")
+    click.echo("\n🔝 Top Modules by Impact Radius:")
     for i, metric in enumerate(report.module_metrics[:10], 1):
-        print(f"  {i}. {metric.name}")
-        print(f"     Files: {metric.file_count}, Lines: {metric.total_lines:,}")
-        print(f"     Imports: {metric.import_count}, Exports: {metric.export_count}")
-        print(f"     Entropy: {metric.entropy:.2f}, Radius: {metric.impact_radius:.2f}")
+        click.echo(f"  {i}. {metric.name}")
+        click.echo(f"     Files: {metric.file_count}, Lines: {metric.total_lines:,}")
+        click.echo(f"     Imports: {metric.import_count}, Exports: {metric.export_count}")
+        click.echo(f"     Entropy: {metric.entropy:.2f}, Radius: {metric.impact_radius:.2f}")
 
     # Print issues
     if report.issues:
-        print(f"\n⚠️  Issues Found: {report.issue_count}")
+        click.echo(f"\n⚠️  Issues Found: {report.issue_count}")
 
         # Group by severity
         by_severity = defaultdict(list)
@@ -484,20 +485,20 @@ def print_report(report: ArchitectureReport):
                 "low": "🟢",
             }[severity]
 
-            print(f"\n{severity_symbol} {severity.upper()} ({len(by_severity[severity])}):")
+            click.echo(f"\n{severity_symbol} {severity.upper()} ({len(by_severity[severity])}):")
             for issue in by_severity[severity][:10]:  # Show max 10 per severity
-                print(f"  [{issue.issue_type}] {issue.file_path}")
-                print(f"    {issue.description}")
+                click.echo(f"  [{issue.issue_type}] {issue.file_path}")
+                click.echo(f"    {issue.description}")
                 if issue.suggestion:
-                    print(f"    💡 {issue.suggestion}")
+                    click.echo(f"    💡 {issue.suggestion}")
 
     else:
-        print("\n✅ No issues found!")
+        click.echo("\n✅ No issues found!")
 
 
 def print_json_report(report: ArchitectureReport):
     """Print report in JSON format."""
-    print(json.dumps(report.to_dict(), indent=2))
+    click.echo(json.dumps(report.to_dict(), indent=2))
 
 
 def main() -> int:
@@ -548,9 +549,9 @@ def main() -> int:
     if args.output:
         with open(args.output, "w", encoding="utf-8") as f:
             f.write(output)
-        print(f"Report written to {args.output}")
+        click.echo(f"Report written to {args.output}")
     else:
-        print(output)
+        click.echo(output)
 
     # Exit with error code if critical issues found
     if any(i.severity == "critical" for i in report.issues):

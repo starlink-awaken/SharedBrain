@@ -22,3 +22,10 @@ watchdog>=3.0.0
 cryptography>=41.0.0
 python-dotenv>=1.0.0
 numpy>=1.24.0
+
+# optional: observability
+opentelemetry-api>=1.24.0
+opentelemetry-sdk>=1.24.0
+opentelemetry-exporter-otlp-proto-grpc>=1.24.0
+opentelemetry-instrumentation-fastapi>=0.45b0
+opentelemetry-instrumentation-logging>=0.45b0
