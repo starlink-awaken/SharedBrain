@@ -535,3 +535,11 @@
   - `tests/unit/nucleus/Z-Spore/engine/test_uri_router_and_ils.py`
   - 共 `55 passed in 0.41s`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `tests/unit/nucleus/Z-Microkernel/test_daemon_startup_contract.py` 从 `except ImportError -> pytest.skip` 假降级收敛到直接 canonical import `nucleus.Z_Microkernel.infrastructure.bos_daemon.api`
+- 已新增 `tests/unit/nucleus/test_daemon_contract_import_hygiene.py`，锁定 daemon startup 契约测试不再回退到 ImportError fallback
+- 已验证：
+  - `tests/unit/nucleus/test_daemon_contract_import_hygiene.py`
+  - `tests/unit/nucleus/Z-Microkernel/test_daemon_startup_contract.py`
+  - `tests/unit/nucleus/Z-Microkernel/test_health_endpoint_contract.py`
+  - 共 `11 passed in 0.41s`
+  - 上述目标文件 `ruff check` 全绿
