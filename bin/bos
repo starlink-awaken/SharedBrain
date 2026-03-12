@@ -5,6 +5,10 @@
 #   - REPO_ROOT (e.g. /path/to/SharedBrain)
 #   - Z-Microkernel infrastructure package
 # so that `bos` works correctly from any directory without manual setup.
+#
+# Supported commands include:
+#   daemon start|stop|status|logs — Manage the B-OS daemon process
+#   status, health, possess, call, swarm, task, memory, etc.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
