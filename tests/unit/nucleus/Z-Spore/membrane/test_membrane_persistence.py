@@ -18,14 +18,8 @@ from __future__ import annotations
 # 功能 ⊢ {Test_Membrane, Membrane_Persistence, Persistence_Init}
 # =============================================================================
 import os
-import sys
-from pathlib import Path
 
-# --- B-OS 神经接驳 ---
-BOS_ROOT = Path.cwd()
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Spore" / "init"))
-
-from base_membrane import BaseMembrane
+from nucleus.Z_Spore.init.base_membrane import BaseMembrane
 
 
 # 模拟一个子类

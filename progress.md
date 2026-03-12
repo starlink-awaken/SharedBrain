@@ -577,3 +577,15 @@
   - `tests/unit/nucleus/Z-Spore/engine/test_agent_daemon_core.py`
   - 共 `57 passed in 0.30s`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `tests/unit/nucleus/Z-Spore/membrane/test_membrane_energy_loop.py`、`tests/unit/nucleus/Z-Spore/membrane/test_membrane_persistence.py`、`tests/unit/nucleus/Z-Spore/test_membrane_validator_core.py` 从 init/root 路径注入收敛到 canonical package import
+- 已修复 `test_membrane_energy_loop.py` 的真实 patch 目标回归：
+  - 旧 patch 指向短模块名 `base_membrane.BaseMembrane._report_to_economy`
+  - 当前改为 canonical `nucleus.Z_Spore.init.base_membrane.BaseMembrane._report_to_economy`
+- 已新增 `tests/unit/nucleus/test_membrane_shell_import_hygiene.py`，锁定这组三份 membrane 测试壳不再回退到路径注入和短模块名 patch
+- 已验证：
+  - `tests/unit/nucleus/test_membrane_shell_import_hygiene.py`
+  - `tests/unit/nucleus/Z-Spore/membrane/test_membrane_energy_loop.py`
+  - `tests/unit/nucleus/Z-Spore/membrane/test_membrane_persistence.py`
+  - `tests/unit/nucleus/Z-Spore/test_membrane_validator_core.py`
+  - 共 `22 passed in 0.18s`
+  - 上述目标文件 `ruff check` 全绿

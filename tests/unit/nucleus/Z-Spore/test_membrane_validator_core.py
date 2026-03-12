@@ -21,13 +21,7 @@ from __future__ import annotations
 """Tests for MembraneValidator — spec loading, operation validation,
 trigger checking, violation recording, and custom handlers (M1-T3).
 """
-import os
-import sys
 from datetime import datetime
-
-# ── path bootstrap ────────────────────────────────────────────────────────────
-_BOS_ROOT = os.path.join(os.path.dirname(__file__), "../../../../..")
-sys.path.insert(0, _BOS_ROOT)
 
 from nucleus.Z_Spore.membrane.membrane_validator import MembraneValidator  # noqa: E402
 from nucleus.Z_Spore.membrane.models import (  # noqa: E402
