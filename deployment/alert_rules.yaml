@@ -57,3 +57,68 @@ groups:
         annotations:
           summary: "BOS daemon RSS memory > 1GB"
           runbook: "docs/40-operations/43-slo-baseline.md#alerting-rules"
+
+      - alert: BOSDaemonRestartRateHigh
+        expr: rate(process_start_time_seconds{job="bos-api"}[15m]) > 0.1
+        for: 5m
+        labels:
+          severity: critical
+          tier: p1
+        annotations:
+          summary: "BOS daemon restarting too frequently (>6/hour)"
+          description: "Daemon crash-loop detected — check logs for panic or OOM"
+          runbook: "docs/40-operations/43-slo-baseline.md#p1-all-endpoints-down"
+
+      - alert: BOSSQLiteLockContention
+        expr: rate(bos_sqlite_lock_wait_seconds_total[5m]) > 0.5
+        for: 10m
+        labels:
+          severity: warning
+          tier: p2
+        annotations:
+          summary: "SQLite lock wait time > 500ms/s average"
+          description: "High write contention on federation or router DB"
+          runbook: "docs/40-operations/43-slo-baseline.md#p2-readiness-failing"
+
+      - alert: BOSMCPSSELatencyHigh
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job="bos-mcp",path="/events"}[5m])) > 1.0
+        for: 5m
+        labels:
+          severity: warning
+          tier: p2
+        annotations:
+          summary: "BOS MCP SSE stream P95 latency > 1s"
+          runbook: "docs/40-operations/43-slo-baseline.md#alerting-rules"
+
+      - alert: BOSAgentEUBudgetExhausted
+        expr: bos_eu_budget_remaining{agent=~".+"} < 10
+        for: 2m
+        labels:
+          severity: warning
+          tier: p2
+        annotations:
+          summary: "Agent EU budget critically low (< 10 EU units)"
+          description: "Agent {{ $labels.agent }} is near EU budget floor"
+          runbook: "docs/40-operations/43-slo-baseline.md#alerting-rules"
+
+      - alert: BOSHealthDegraded
+        expr: bos_health_status{component="overall"} == 1
+        for: 5m
+        labels:
+          severity: warning
+          tier: p2
+        annotations:
+          summary: "BOS reports degraded health status"
+          description: "One or more subsystems are in degraded state"
+          runbook: "docs/40-operations/43-slo-baseline.md#p2-readiness-failing"
+
+      - alert: BOSRPCThroughputDrop
+        expr: rate(http_requests_total{job="bos-api",path="/rpc"}[5m]) < 0.1
+        for: 15m
+        labels:
+          severity: warning
+          tier: p3
+        annotations:
+          summary: "BOS RPC throughput near zero for 15 minutes"
+          description: "Possible idle daemon or upstream routing failure"
+          runbook: "docs/40-operations/43-slo-baseline.md#p3-latency-degraded"

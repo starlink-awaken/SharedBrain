@@ -79,13 +79,13 @@ def _make_envelope(**kwargs):
     """Create a MessageEnvelope with sensible defaults."""
     from nucleus.interfaces.synapse import MessageEnvelope
 
-    defaults = dict(
-        source="test",
-        target="llm-synapse",
-        type="COMMAND",
-        payload={"prompt": "say hello"},
-        eu_budget=10.0,
-    )
+    defaults = {
+        "source": "test",
+        "target": "llm-synapse",
+        "type": "COMMAND",
+        "payload": {"prompt": "say hello"},
+        "eu_budget": 10.0,
+    }
     defaults.update(kwargs)
     return MessageEnvelope(**defaults)
 
@@ -239,9 +239,9 @@ class TestCreateLLMSynapseFactory(unittest.TestCase):
             "nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter.LLMSynapseAdapter",
             return_value=_make_adapter(mock_sa),
         ):
-            result = create_llm_synapse.__wrapped__(None, 200.0) if hasattr(
-                create_llm_synapse, "__wrapped__"
-            ) else None
+            _wrapped = getattr(create_llm_synapse, "__wrapped__", None)
+            if _wrapped is not None:
+                _wrapped(None, 200.0)
         # Verify the class itself is importable and instantiable via factory
         adapter = _make_adapter(mock_sa)
         self.assertIsInstance(adapter, LLMSynapseAdapter)

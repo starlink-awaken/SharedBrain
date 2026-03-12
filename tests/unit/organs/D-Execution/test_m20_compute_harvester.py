@@ -24,17 +24,15 @@ Covers (supplemental to existing test_compute_harvester_coverage.py):
 import json
 import os
 import sqlite3
-import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import MagicMock, call, patch
+from unittest.mock import MagicMock, patch
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../.."))
 sys.path.insert(0, ROOT)
 
 from organs.D_Execution.organs.engine.compute_harvester import ComputeHarvester
-
 
 # ---------------------------------------------------------------------------
 # Helpers

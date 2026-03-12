@@ -346,7 +346,7 @@ note_id_1 = notepad.write_note(
     body="The Synapse mesh makes routing elegant. Love the EU budget concept.",
 )
 note_id_2 = notepad.write_note(
-    title="TODO",
+    title="D-Logging Organ",
     body="Implement the D-Logging organ next.",
 )
 print(f"\n📝 Wrote note 1: {note_id_1}")
@@ -397,7 +397,7 @@ print(f"\n🧹 Disposed. Final state: {final_state}")   # OrganState.DISPOSED
    Body  : The Synapse mesh makes routing elegant. Love the EU budget concept.
 
 📚 Total notes stored: 2
-   [e5f6a7b8] TODO
+   [e5f6a7b8] D-Logging Organ
    [a1b2c3d4] B-OS First Impressions
 
 🩺 Health check: {'organ_id': 'notepad', 'state': 'RUNNING', ...}
