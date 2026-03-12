@@ -1414,7 +1414,7 @@ def handle_mcp(args):
 
     bos_root = os.environ.get("BOS_ROOT", os.getcwd())
     pid_file = os.path.join(bos_root, ".bos_mcp.pid")
-    port = int(os.environ.get("BOS_MCP_PORT", "7433"))
+    port = int(os.environ.get("BOS_MCP_PORT", "7421"))
 
     if args.mcp_cmd == "start":
         # Check if already running
@@ -1610,7 +1610,23 @@ def main():
     swarm_subparsers.add_parser("nodes", help="List discovered P2P nodes (Global)")
 
     # tasks
-    task_parser = subparsers.add_parser("task", help="Manage Swarm intents and tasks")
+    task_parser = subparsers.add_parser(
+        "task",
+        help="Manage Swarm intents and tasks",
+        description=(
+            "Submit intents to the B-OS mesh and track their lifecycle.\n"
+            "Tasks are processed asynchronously by SynapseWorkers — use\n"
+            "'task status <id>' or 'task watch <id>' to monitor progress."
+        ),
+        formatter_class=argparse.RawTextHelpFormatter,
+        epilog=(
+            "Examples:\n"
+            "  bos task submit --intent 'summarise docs'\n"
+            "  bos task list\n"
+            "  bos task status <task-id>\n"
+            "  bos task watch <task-id> --follow\n"
+        ),
+    )
     task_subparsers = task_parser.add_subparsers(dest="task_cmd", required=True)
 
     task_submit = task_subparsers.add_parser("submit", help="Submit a new intent")
