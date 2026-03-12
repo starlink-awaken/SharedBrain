@@ -1,3 +1,8 @@
+# ---
+# domain: Z-Microkernel
+# layer: kernel
+# status: active
+# ---
 from __future__ import annotations
 
 # =============================================================================
