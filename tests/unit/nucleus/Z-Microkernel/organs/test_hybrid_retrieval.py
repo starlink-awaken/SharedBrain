@@ -18,18 +18,11 @@ from __future__ import annotations
 # 功能 ⊢ {Test_Hybrid, Hybrid_Retrieval, Retrieval_Init}
 # =============================================================================
 import os
-import sys
 import tempfile
 import unittest
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-# --- 🚀 B-OS 环境神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Spore/engine"))
-
-from cognitive_gateway import CognitiveGateway
+from organs.D_Execution.organs.engine.cognitive_gateway import CognitiveGateway
 
 
 class TestHybridRetrieval(unittest.TestCase):
@@ -57,7 +50,7 @@ class TestHybridRetrieval(unittest.TestCase):
         if os.path.exists(self.db_path):
             os.remove(self.db_path)
 
-    @patch("cognitive_gateway.Hub.call")
+    @patch("organs.D_Execution.organs.engine.cognitive_gateway.Hub.call")
     def test_hybrid_injection(self, mock_hub_call):
         """测试混合注入逻辑 (拓扑 + 向量)"""
         mock_hub_call.return_value = {"status": "success", "data": "Reply"}

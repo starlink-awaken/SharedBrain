@@ -27,17 +27,20 @@ Tests for distributed components:
 """
 
 import os
-import sys
 import unittest
 from pathlib import Path
 
 # Setup paths
 BOS_ROOT = str(Path(__file__).parent.parent.parent.parent.parent)
 os.environ["BOS_ROOT"] = BOS_ROOT
-sys.path.insert(0, str(Path(BOS_ROOT) / "nucleus" / "Z-Microkernel" / "organs"))
 
-from distributed_message_janitor import DistributedMessageJanitor
-from persistent_rate_limiter import PersistentRateLimiter, RateLimitConfig
+from nucleus.interfaces.synapse import MessageEnvelope
+from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import agent_send_envelope
+from organs.D_Execution.organs.distributed_message_janitor import DistributedMessageJanitor
+from organs.D_Immunity.organs.persistent_rate_limiter import (
+    PersistentRateLimiter,
+    RateLimitConfig,
+)
 
 
 class TestPersistentRateLimiter(unittest.TestCase):
@@ -170,13 +173,6 @@ class TestIntegration(unittest.TestCase):
 
     def test_bridge_with_limiter(self):
         """Test bridge integration with rate limiter"""
-        sys.path.insert(
-            0, str(Path(__file__).parent.parent.parent.parent.parent / "nucleus" / "interfaces")
-        )
-        # Import bridge
-        from bos_agent_router_bridge import agent_send_envelope
-        from synapse import MessageEnvelope
-
         # Create envelope
         envelope = MessageEnvelope(
             source="test_integration",

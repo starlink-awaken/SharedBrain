@@ -451,3 +451,17 @@
   - `tests/unit/nucleus/Z-Microkernel/organs/test_uri_router.py`
   - 共 `31 passed in 0.31s`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `tests/unit/nucleus/Z-Microkernel/organs/test_cognitive_bus.py`、`test_hybrid_retrieval.py`、`test_logging_context.py`、`test_distributed_components.py` 从 `sys.path` 注入、裸 `cognitive_bus / cognitive_gateway / logging_context / distributed_message_janitor / persistent_rate_limiter / synapse` 导入收敛到 canonical package import
+- 已新增 `tests/unit/nucleus/Z-Microkernel/organs/test_runtime_shell_import_hygiene.py`，锁定上述四份运行时壳测试不再回退到路径注入和短模块名
+- 已修复一个真实运行时导入炸点：
+  - [role_matcher.py](/Volumes/Work/Workspace/SharedBrain/organs/D-Execution/organs/role_matcher.py) 先前从 `nucleus.Z_Microkernel.organs` 兼容层导入 `BaseMembrane`
+  - 当前改为 canonical `nucleus.Z_Microkernel.gateways.base_membrane.BaseMembrane`
+  - 这解决了组合收集时 `CapabilityMatcher(BaseMembrane)` 因 `BaseMembrane is None` 触发的导入失败
+- 已验证：
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_runtime_shell_import_hygiene.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_cognitive_bus.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_hybrid_retrieval.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_logging_context.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_distributed_components.py`
+  - 共 `21 passed in 0.28s`
+  - 上述目标文件 `ruff check` 全绿

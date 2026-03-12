@@ -20,33 +20,16 @@ from __future__ import annotations
 
 """tests/test_cognitive_bus.py — CognitiveBus v1.3.0 接口完整性测试"""
 
-import sys
 from pathlib import Path
 
 import pytest
 
+from organs.D_Execution.organs.engine import cognitive_bus as _cb_mod
+from organs.D_Execution.organs.engine.cognitive_bus import Bus, CognitiveBus
+
 # ── 模块级路径常量 ─────────────────────────────────────────────────
 ROOT = Path(__file__).parents[5]
 DEXEC_ENGINE = ROOT / "organs" / "D-Execution" / "organs" / "engine"
-
-# ── 标准导入 ─────────────────────────────────────────────────
-
-try:
-    # 尝试从 engine 包导入 (如果 organs/D-Execution/organs 在 sys.path)
-    import engine.cognitive_bus as _cb_mod
-    from engine.cognitive_bus import Bus, CognitiveBus
-    # 确保 sys.modules["cognitive_bus"] 可用（供 reload 测试使用）
-    sys.modules.setdefault("cognitive_bus", _cb_mod)
-except ImportError:
-    # 兼容性回退
-    root_path = Path(__file__).parent.parent.parent.parent
-
-    # organs/D-Execution/organs/engine
-    engine_path = root_path / "organs/D-Execution/organs/engine"
-    if str(engine_path) not in sys.path:
-        sys.path.insert(0, str(engine_path))
-
-    from cognitive_bus import Bus, CognitiveBus
 
 
 def test_cognitive_bus_importable():
@@ -100,9 +83,7 @@ def test_scribe_callable(tmp_path, monkeypatch):
     monkeypatch.setenv("BOS_ROOT", str(tmp_path))
     import importlib
 
-    cognitive_bus = sys.modules["cognitive_bus"]
-
-    importlib.reload(cognitive_bus)
+    cognitive_bus = importlib.reload(_cb_mod)
     bus = cognitive_bus.CognitiveBus()
     assert callable(bus.scribe)
     result = bus.scribe("deploy new kernel module", constraints=["no downtime"])
@@ -116,9 +97,7 @@ def test_distill_callable(tmp_path, monkeypatch):
     monkeypatch.setenv("BOS_ROOT", str(tmp_path))
     import importlib
 
-    cognitive_bus = sys.modules["cognitive_bus"]
-
-    importlib.reload(cognitive_bus)
+    cognitive_bus = importlib.reload(_cb_mod)
     bus = cognitive_bus.CognitiveBus(mode="Possession")
     assert callable(bus.distill)
     result = bus.distill({"raw": "data"}, focus="Logic")

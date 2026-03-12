@@ -30,15 +30,8 @@ Covers:
 """
 
 import logging
-import sys
-from pathlib import Path
 
-# Make the organ importable without package installation.
-ORGANS_DIR = Path(__file__).parents[5] / "nucleus" / "Z-Microkernel" / "organs"
-if str(ORGANS_DIR) not in sys.path:
-    sys.path.insert(0, str(ORGANS_DIR))
-
-from logging_context import (  # noqa: E402
+from nucleus.Z_Microkernel.organs.logging_context import (
     CorrelationFilter,
     get_logger,
     get_request_id,
