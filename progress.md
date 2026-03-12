@@ -628,3 +628,17 @@
   - `tests/unit/nucleus/test_m20_uri_router.py`
   - `tests/unit/nucleus/Z-Microkernel/organs/test_router_matcher_import_hygiene.py`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `nucleus/Z-Spore/archetypes/organs/{execution_scheduler,energy_ledger,capability_registry,cognitive_gateway}.py` 的 `from base_membrane import BaseMembrane` / `sys.path.append(...)` 收敛到 canonical `nucleus.Z_Spore.init.base_membrane`
+- 已新增 `tests/unit/nucleus/test_archetype_organs_import_hygiene.py`，锁定这 4 份 archetype organ 源码不再回退到 base_membrane 短模块导入
+- 已顺手修复 `nucleus/Z-Spore/archetypes/organs/capability_registry.py` 的真实 dataclass 错序 bug：
+  - 旧结构把带默认值的 `reputation` 放在必填字段 `agent_id` 前面
+  - 现已恢复为合法字段顺序，模块可正常导入
+- 已验证：
+  - `tests/unit/nucleus/test_archetype_organs_import_hygiene.py`
+  - 共 `2 passed in 0.17s`
+  - `nucleus/Z-Spore/archetypes/organs/execution_scheduler.py`
+  - `nucleus/Z-Spore/archetypes/organs/energy_ledger.py`
+  - `nucleus/Z-Spore/archetypes/organs/capability_registry.py`
+  - `nucleus/Z-Spore/archetypes/organs/cognitive_gateway.py`
+  - `tests/unit/nucleus/test_archetype_organs_import_hygiene.py`
+  - 上述目标文件 `ruff check` 全绿

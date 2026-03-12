@@ -42,26 +42,17 @@ __all__ = ["AgentCard", "TaskRequest", "QueueFullError", "CapabilityRegistry"]
 _log = logging.getLogger(__name__)
 # 必须继承基础物理沙盒膜
 
-
-# 必须继承基础物理沙盒膜
-try:
-    from base_membrane import BaseMembrane
-except ImportError:
-    import sys
-
-    sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
-    from base_membrane import BaseMembrane
+from nucleus.Z_Spore.init.base_membrane import BaseMembrane
 
 
 @dataclass
 class AgentCard:
-    # [Kiro-Evo] 引入信誉度度量
-    reputation: float = 1.0
-
     agent_id: str
     agent_instance_id: str
     persona: str
     capabilities: list[str]
+    # [Kiro-Evo] 引入信誉度度量
+    reputation: float = 1.0
     max_concurrency: int = 1
     priority_affinity: list[int] = field(default_factory=lambda: [0, 1, 2, 3])
     endpoint: str = "local"

@@ -32,7 +32,7 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-from base_membrane import BaseMembrane
+from nucleus.Z_Spore.init.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 
