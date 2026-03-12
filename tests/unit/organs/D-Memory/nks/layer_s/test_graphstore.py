@@ -634,7 +634,7 @@ def run_tests():
         try:
             test()
             passed += 1
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             failed += 1
             print(f"  ✗ Failed: {e}")
             import traceback

@@ -156,7 +156,7 @@ def mgr():
     try:
         if manager._result_collector is not None:
             manager._result_collector.stop()
-    except Exception:
+    except Exception:  # noqa: BLE001
         pass
 
 

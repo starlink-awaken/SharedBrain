@@ -179,7 +179,7 @@ def make_request(path: str, method: str = "GET", payload: dict = None) -> dict:
                 detail={"http_status": e.code},
                 component="bos_daemon.http",
             )
-        except Exception:
+        except Exception:  # noqa: BLE001
             return _error_payload(
                 "daemon_http_error",
                 f"Daemon Error {e.code}: {e.reason}",
@@ -195,7 +195,7 @@ def make_request(path: str, method: str = "GET", payload: dict = None) -> dict:
             f"Could not connect to B-OS Daemon at {DAEMON_URL}. Is it running?",
             url=DAEMON_URL,
         ) from e
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         if os.environ.get("BOS_DEBUG"):
             import traceback
             traceback.print_exc()

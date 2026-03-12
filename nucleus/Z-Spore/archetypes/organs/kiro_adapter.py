@@ -163,7 +163,7 @@ class KiroAdapterDaemon(AgentDaemonBase):
                 )
             return {"success": False, "error": error_msg, "task_id": task_id}
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             error_msg = str(e)
             with self._results_lock:
                 self._results[task_id] = KiroTaskResult(
@@ -330,7 +330,7 @@ class KiroAdapterDaemon(AgentDaemonBase):
                     # 清理文件
                     response_file.unlink()
                     return data
-                except Exception:
+                except Exception:  # noqa: BLE001
                     pass
 
             # 等待并重试

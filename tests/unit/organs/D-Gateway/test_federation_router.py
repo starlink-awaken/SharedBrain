@@ -305,7 +305,7 @@ class TestConcurrentRouting:
                 router.register_node(node_id, f"http://h{i}:8080")
                 router.list_nodes()
                 router.unregister_node(node_id)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 errors.append(exc)
 
         threads = [threading.Thread(target=worker, args=(i,)) for i in range(30)]

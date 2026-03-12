@@ -21,7 +21,6 @@ the environment cannot satisfy the dep — this is intentional for smoke tests.
 """
 
 import os
-import sys
 from pathlib import Path
 
 import pytest
@@ -67,7 +66,7 @@ def test_security_manager_importable():
         assert spec is not None and spec.loader is not None, "spec not found"
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)  # type: ignore[union-attr]
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         pytest.skip(f"security_manager unavailable: {exc}")
     assert mod is not None
 
@@ -76,7 +75,7 @@ def test_security_manager_instantiable():
     """SecurityManager must instantiate with safe defaults."""
     try:
         from nucleus.Z_Microkernel.syscall.security_manager import SecurityManager
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         pytest.skip(f"Optional dep missing: {exc}")
 
     sm = SecurityManager(
@@ -91,7 +90,7 @@ def test_security_manager_has_expected_attrs():
     """SecurityManager instance must expose core organ attributes."""
     try:
         from nucleus.Z_Microkernel.syscall.security_manager import SecurityManager
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         pytest.skip(f"Optional dep missing: {exc}")
 
     sm = SecurityManager(signature_verification="disabled")
@@ -108,7 +107,7 @@ def test_security_manager_enums_importable():
             ValidationSeverity,
             ValidationStatus,
         )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         pytest.skip(f"Optional dep missing: {exc}")
 
     assert ValidationStatus.VALID.value == "valid"
@@ -134,7 +133,7 @@ def test_sovereign_shield_importable():
     try:
         from nucleus.Z_Microkernel.syscall import sovereign_shield  # noqa: F401
         assert sovereign_shield is not None
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         pytest.skip(f"sovereign_shield unavailable: {exc}")
     finally:
         if orig is None:
@@ -151,7 +150,7 @@ def test_sovereign_shield_instantiable():
         from nucleus.Z_Microkernel.syscall.sovereign_shield import SovereignShield
         shield = SovereignShield(config={})
         assert shield is not None
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         pytest.skip(f"SovereignShield unavailable: {exc}")
     finally:
         if orig is None:
@@ -170,7 +169,7 @@ def test_sovereign_shield_has_organ_attrs():
         assert hasattr(shield, "organ_name")
         assert hasattr(shield, "organ_id")
         assert shield.status == "ACTIVE"
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         pytest.skip(f"SovereignShield unavailable: {exc}")
     finally:
         if orig is None:
@@ -188,7 +187,7 @@ def test_sovereign_shield_initialize_idempotent():
         shield = SovereignShield(config={})
         shield.initialize()  # second call — must be safe
         assert shield.status == "ACTIVE"
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         pytest.skip(f"SovereignShield unavailable: {exc}")
     finally:
         if orig is None:
@@ -204,7 +203,7 @@ def test_rule_interceptor_importable():
     try:
         from nucleus.Z_Microkernel.syscall.sovereign_shield import RuleInterceptor
         assert RuleInterceptor is not None
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         pytest.skip(f"RuleInterceptor unavailable: {exc}")
     finally:
         if orig is None:
@@ -221,7 +220,7 @@ def test_rule_interceptor_instantiable():
     os.environ["BOS_ROOT"] = str(_PROJECT_ROOT)
     try:
         from nucleus.Z_Microkernel.syscall.sovereign_shield import RuleInterceptor
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         pytest.skip(f"RuleInterceptor unavailable: {exc}")
     finally:
         if orig is None:
@@ -244,7 +243,7 @@ def test_bootloader_importable():
     """Z-Spore bootloader module must be importable without errors."""
     try:
         from nucleus.Z_Spore.init import bootloader
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         pytest.skip(f"Optional dep missing: {exc}")
     assert bootloader is not None
 
@@ -253,7 +252,7 @@ def test_bootloader_has_ignition():
     """bootloader module must expose the ignition() function."""
     try:
         from nucleus.Z_Spore.init import bootloader
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         pytest.skip(f"Optional dep missing: {exc}")
 
     assert callable(getattr(bootloader, "ignition", None))
@@ -268,6 +267,6 @@ def test_genesis_importable():
     """Z-Spore genesis module must be importable without crashing."""
     try:
         from nucleus.Z_Spore.init import genesis
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         pytest.skip(f"Optional dep missing: {exc}")
     assert genesis is not None

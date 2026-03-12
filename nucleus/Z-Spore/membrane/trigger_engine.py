@@ -298,7 +298,7 @@ class TriggerEngine:
                         f"Hook {hook.handler.__name__} rejected operation {operation.id}"
                     )
                     return False
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 _log.error(f"Hook {hook.handler.__name__} failed: {e}")
                 if allow_reject:
                     return False

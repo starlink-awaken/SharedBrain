@@ -62,7 +62,7 @@ class MockSynapseHub:
     def _parse_output(self, stdout):
         try:
             return json.loads(stdout)
-        except Exception:
+        except Exception:  # noqa: BLE001
             return stdout.strip()
 
     def validate_internal_state(self):

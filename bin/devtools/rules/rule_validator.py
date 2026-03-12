@@ -271,7 +271,7 @@ class RuleValidator:
                     result = yaml.safe_load(frontmatter_str)
                     if isinstance(result, dict):
                         return result
-                except Exception:
+                except Exception:  # noqa: BLE001
                     continue
 
         return None

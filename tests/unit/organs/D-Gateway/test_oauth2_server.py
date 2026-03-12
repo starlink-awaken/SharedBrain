@@ -293,7 +293,7 @@ class TestThreadSafety:
                     scope="read",
                 )
                 issued.append(tok)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 errors.append(exc)
 
         threads = [threading.Thread(target=_issue) for _ in range(10)]
@@ -318,7 +318,7 @@ class TestThreadSafety:
         def _revoke():
             try:
                 server.revoke_token(tok.access_token)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 errors.append(exc)
 
         threads = [threading.Thread(target=_revoke) for _ in range(5)]

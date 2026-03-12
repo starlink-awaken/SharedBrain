@@ -51,7 +51,7 @@ class TestSystemChaos:
             with injector.inject_context(orchestrator):
                 target_operation()
             raise AssertionError("Expected sqlite3.OperationalError due to invalid db_path")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             # The injection should cause an exception in the target
             assert (
                 "unable to open database file" in str(e)

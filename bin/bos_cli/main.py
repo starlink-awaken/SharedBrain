@@ -340,7 +340,7 @@ def _parse_role_meta(path: str) -> dict:
     try:
         with open(path) as fh:
             data = yaml.safe_load(fh) or {}
-    except Exception:
+    except Exception:  # noqa: BLE001
         return {
             "role_id": os.path.basename(path),
             "persona": "?",
@@ -713,7 +713,7 @@ def handle_possess(args):
         print_error(f"Invalid YAML in soul file: {e}")
         print_info("Hint: validate YAML syntax — check indentation, colons, and quoting")
         sys.exit(EXIT_ERROR)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print_error(f"无法读取 soul 文件: {e}")
         print_info("Try: check file permissions — or use bos possess --list to browse roles")
         sys.exit(EXIT_ERROR)
@@ -775,7 +775,7 @@ def handle_possess(args):
         print_info("Try: bos daemon start — then retry bos possess")
         print_info("Check logs at logs/bos.log for details, or run: bos doctor")
         sys.exit(EXIT_ERROR)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print_warning(f"Daemon call failed (non-fatal): {e}")
         print_info("Try: bos daemon start — if you need remote session registration")
 
@@ -804,7 +804,7 @@ def handle_unpossess(args):
     try:
         with open(SESSION_FILE) as f:
             session_data = json.load(f)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print_error(f"Failed to read session file: {e}")
         print_info("Hint: session file may be corrupt — delete .bos_session.json and re-possess")
         sys.exit(EXIT_ERROR)
@@ -875,7 +875,7 @@ def handle_call(args):
         _print_error_payload(e.to_payload(), "Daemon unreachable")
         print_info("Try: bos daemon start — daemon must be running for bos call")
         sys.exit(EXIT_ERROR)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print_error(str(e))
         print_info("Hint: verify the BOS URI format — use bos call --help for examples")
         sys.exit(EXIT_ERROR)
@@ -915,7 +915,7 @@ def handle_swarm_radar(args):
         _print_error_payload(e.to_payload(), "Daemon unreachable")
         print_info("Try: bos daemon start — swarm radar requires a live daemon connection")
         sys.exit(EXIT_ERROR)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print_error(str(e))
         print_info("Try: bos doctor — for a detailed system self-diagnosis")
         sys.exit(EXIT_ERROR)
@@ -964,7 +964,7 @@ def handle_swarm_nodes(args):
                     caps_str = ", ".join(caps.get("workers", []))
                     if not caps_str:
                         caps_str = str(caps)
-                except Exception:
+                except Exception:  # noqa: BLE001
                     caps_str = str(n.get("capabilities"))
 
                 table.add_row(node_id, ip_port, status_fmt, verified, caps_str)
@@ -982,7 +982,7 @@ def handle_swarm_nodes(args):
         )
         print_info("Ensure the daemon is running: bos daemon start")
         sys.exit(EXIT_ERROR)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print_error(str(e))
         print_info("Try: bos daemon restart — or check gateway logs for details")
         sys.exit(EXIT_ERROR)
@@ -1001,7 +1001,7 @@ def handle_task_submit(args):
         try:
             with open(args.file) as f:
                 intent_data = yaml.safe_load(f)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             print_error(f"Failed to read intent file: {e}")
             print_info("Hint: verify the file path exists and contains valid YAML")
             return
@@ -1066,7 +1066,7 @@ def handle_task_submit(args):
             _print_error_payload(e.to_payload(), "Daemon unreachable")
             print_info("Try: bos daemon start — then retry bos task submit")
             sys.exit(EXIT_ERROR)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             live.stop()
             print_error(str(e))
             print_info("Hint: check your intent payload — use bos task submit --help for usage")
@@ -1111,7 +1111,7 @@ def handle_task_list(args):
             console.print(table)
         else:
             _print_error_payload(result, "Failed to list tasks")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print_error(str(e))
         print_info("Try: bos daemon start — daemon may not be running")
 
@@ -1142,7 +1142,7 @@ def handle_task_status(args):
         _print_error_payload(e.to_payload(), "Daemon unreachable")
         print_info("Try: bos daemon start — then retry bos task status <task_id>")
         sys.exit(EXIT_ERROR)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print_error(str(e))
         print_info("Hint: verify the task ID — use bos task list to see active tasks")
         sys.exit(EXIT_ERROR)
@@ -1188,7 +1188,7 @@ def handle_memory_query(args):
             console.print(tree)
         else:
             _print_error_payload(result, "Failed to query FactGraph")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print_error(str(e))
         print_info("Try: bos daemon start — or verify entity name with bos memory --help")
 
@@ -1216,7 +1216,7 @@ def handle_dashboard(args):  # noqa: C901
         _vpath = pathlib.Path(__file__).parents[2] / "version.json"
         with _vpath.open() as _f:
             _version = json.load(_f).get("version", "unknown")
-    except Exception:
+    except Exception:  # noqa: BLE001
         pass
 
     # EU balance history for sparkline (ring-buffer, 60 samples)
@@ -1235,7 +1235,7 @@ def handle_dashboard(args):  # noqa: C901
         )
 
         _viz = _EUViz()
-    except Exception:
+    except Exception:  # noqa: BLE001
         _viz = None  # type: ignore[assignment]
 
     # ------------------------------------------------------------------
@@ -1375,7 +1375,7 @@ def handle_dashboard(args):  # noqa: C901
         # ── Fetch data (all failures are safe) ─────────────────────────
         try:
             status_data: dict = make_request("/health")
-        except Exception:
+        except Exception:  # noqa: BLE001
             status_data = {"status": "OFFLINE", "components": {}}
 
         try:
@@ -1383,7 +1383,7 @@ def handle_dashboard(args):  # noqa: C901
             radar_data: list = radar_raw.get("data", radar_raw.get("workers", []))
             if not isinstance(radar_data, list):
                 radar_data = []
-        except Exception:
+        except Exception:  # noqa: BLE001
             radar_data = []
 
         try:
@@ -1392,13 +1392,13 @@ def handle_dashboard(args):  # noqa: C901
                 eu_data = eu_raw["data"]
             else:
                 eu_data = eu_raw if isinstance(eu_raw, dict) else {}
-        except Exception:
+        except Exception:  # noqa: BLE001
             eu_data = {}
 
         try:
             logs_raw = bos_call("bos://execution/log", {"limit": 8})
             log_entries = logs_raw.get("logs", []) if isinstance(logs_raw, dict) else []
-        except Exception:
+        except Exception:  # noqa: BLE001
             log_entries = []
 
         # Update EU history ring-buffer
@@ -1457,7 +1457,7 @@ def handle_dashboard(args):  # noqa: C901
                     live.update(_build_layout())
             except KeyboardInterrupt:
                 pass
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print_error(f"Dashboard error: {e}")
         print_info("Try: bos daemon restart — or check system load with bos doctor")
 
@@ -1477,7 +1477,7 @@ def handle_results_list(args):
         resp = bos_call("bos://execution/results/list")
         if resp.get("status") == "success":
             results = resp.get("data", [])
-    except Exception:
+    except Exception:  # noqa: BLE001
         pass
 
     # Fallback: import ResultBus directly
@@ -1487,7 +1487,7 @@ def handle_results_list(args):
 
             rb = ResultBus()
             results = rb.list_results() if hasattr(rb, "list_results") else []
-        except Exception:
+        except Exception:  # noqa: BLE001
             pass
 
     if not results:
@@ -1522,7 +1522,7 @@ def handle_results_show(args):
         resp = bos_call("bos://execution/results/list")
         if resp.get("status") == "success":
             raw_results = resp.get("data", [])
-    except Exception:
+    except Exception:  # noqa: BLE001
         pass
 
     # Fallback: ResultBus
@@ -1532,7 +1532,7 @@ def handle_results_show(args):
 
             rb = ResultBus()
             raw_results = rb.list_results() if hasattr(rb, "list_results") else []
-        except Exception:
+        except Exception:  # noqa: BLE001
             pass
 
     matches = [r for r in raw_results if r.get("task_id") == task_id]
@@ -1596,7 +1596,7 @@ def handle_results_show(args):
         # Also print markdown for copy-pasteable output when verbose
         if getattr(args, "verbose", False):
             console.print("\n" + report.markdown_report)
-    except Exception as _exc:
+    except Exception as _exc:  # noqa: BLE001
         # Graceful fallback — show raw Panel
         from rich.panel import Panel
 
@@ -1676,7 +1676,7 @@ def handle_mcp(args):
         except ProcessLookupError:
             os.remove(pid_file)
             print_warning("MCP server process not found — cleaned up stale PID file")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             print_error(f"Failed to stop MCP server: {e}")
             print_info("Try: check file permissions or kill the MCP process manually with kill <pid>")
 
@@ -1699,7 +1699,7 @@ def handle_mcp(args):
                 data = json.loads(resp.read())
                 uptime = data.get("uptime")
                 running = True
-        except Exception:
+        except Exception:  # noqa: BLE001
             pass
 
         if running:

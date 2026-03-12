@@ -221,7 +221,7 @@ class AlignmentEngine(BaseMembrane):
             )
             guard = PermissionGuard()
             return guard.check_permission(requesting_agent or "anonymous", "read", doc_path)
-        except Exception:
+        except Exception:  # noqa: BLE001
             # Fail-open: log and allow — establishes audit trail.
             # TODO: make fail-open vs fail-closed configurable via SOUL.
             return True

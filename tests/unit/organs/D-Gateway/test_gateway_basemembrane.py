@@ -363,7 +363,7 @@ class TestAdoptionCount:
                 cls = getattr(mod, class_name, None)
                 if cls is not None and issubclass(cls, BM):
                     compliant.append(f"{module_path}.{class_name}")
-            except Exception:
+            except Exception:  # noqa: BLE001
                 pass
         assert len(compliant) >= 12, (
             f"Expected ≥12 BaseMembrane subclasses, found {len(compliant)}: {compliant}"
@@ -385,7 +385,7 @@ class TestAdoptionCount:
                 mod_bm = getattr(mod, "BaseMembrane", None)
                 if not (issubclass(cls, BM) or (mod_bm is not None and issubclass(cls, mod_bm))):
                     missing.append(f"{module_path}.{class_name}")
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 missing.append(f"{module_path}.{class_name} (import error: {exc})")
         assert not missing, f"Non-compliant classes: {missing}"
 

@@ -70,7 +70,9 @@ def create_connection(
     Create a SQLite connection with optimized PRAGMA settings.
 
     Args:
-        db_path: Path to the SQLite database file
+        db_path: Path to the SQLite database file.  May be a plain file path,
+                 ``:memory:``, or a SQLite URI (``file:...?...``).  URIs are
+                 detected automatically and passed with ``uri=True``.
         timeout: Connection timeout in seconds
         busy_timeout: Busy timeout in milliseconds
         journal_mode: Journal mode (DELETE, WAL, MEMORY, etc.)
@@ -79,7 +81,10 @@ def create_connection(
     Returns:
         Configured sqlite3.Connection
     """
-    conn = sqlite3.connect(db_path, timeout=timeout)
+    # SQLite URI strings start with "file:" — pass them through the URI
+    # interface so that parameters such as ``?mode=memory&cache=shared`` work.
+    use_uri = db_path.startswith("file:")
+    conn = sqlite3.connect(db_path, timeout=timeout, uri=use_uri)
     conn.execute(f"PRAGMA busy_timeout={busy_timeout}")
     conn.execute(f"PRAGMA journal_mode={journal_mode}")
     conn.execute(f"PRAGMA synchronous={synchronous}")

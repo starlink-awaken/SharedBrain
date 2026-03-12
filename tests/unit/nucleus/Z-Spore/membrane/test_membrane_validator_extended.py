@@ -290,7 +290,7 @@ def test_concurrent_spec_loading():
     def load_spec(name):
         try:
             v.load_membrane_spec_from_dict(_minimal_spec_dict(name))
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             errors.append(e)
 
     threads = [threading.Thread(target=load_spec, args=(f"spec_{i}",)) for i in range(10)]

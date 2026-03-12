@@ -576,7 +576,7 @@ class TestWorkspaceManager:
                 (sb.private_path / f"file_{i}.py").write_text(f"# {i}\n", encoding="utf-8")
                 diff = sb.exit()
                 sandboxes.append(diff)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         threads = [threading.Thread(target=create_and_use, args=(i,)) for i in range(5)]

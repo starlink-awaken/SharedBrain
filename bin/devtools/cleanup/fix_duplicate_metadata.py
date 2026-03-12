@@ -117,7 +117,7 @@ def fix_file(filepath: Path, dry_run: bool = False) -> bool:
     try:
         with open(filepath, encoding='utf-8') as f:
             content = f.read()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         click.echo(f"❌ 无法读取 {filepath}: {e}")
         return False
 
@@ -171,7 +171,7 @@ def fix_file(filepath: Path, dry_run: bool = False) -> bool:
             f.write(new_content)
         click.echo("   ✅ 已修复")
         return True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         click.echo(f"   ❌ 写入失败: {e}")
         return False
 

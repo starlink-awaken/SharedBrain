@@ -119,7 +119,7 @@ def update_file_paths(file_path: Path) -> tuple[bool, str]:
 
         return False, f"No changes needed: {file_path}"
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return False, f"Error updating {file_path}: {e}"
 
 
@@ -163,7 +163,7 @@ def verify_database(db_path: Path) -> tuple[bool, str]:
         else:
             return False, f"Database corrupted: {db_path.name} - {result[0]}"
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return False, f"Error verifying {db_path.name}: {e}"
 
 

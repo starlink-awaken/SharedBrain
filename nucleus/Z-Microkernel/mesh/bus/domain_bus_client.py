@@ -163,7 +163,7 @@ class DomainBusClient(IOrgan):
             self.receive_thread.start()
 
             return True
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.info(
                 f"[DomainBusClient] Failed to connect to bus at {self.bus_address}:{self.bus_port} - {e}"
             )
@@ -205,12 +205,12 @@ class DomainBusClient(IOrgan):
                                     self._handle_received_message(message)
                                 except json.JSONDecodeError:
                                     _log.info("[DomainBusClient] Invalid JSON received: {msg_line}")
-                                except Exception:
+                                except Exception:  # noqa: BLE001
                                     _log.info("[DomainBusClient] Error processing message: {e}")
             except BlockingIOError:
                 # No data available, continue
                 time.sleep(0.01)
-            except Exception:
+            except Exception:  # noqa: BLE001
                 if self.running:  # Only print error if not shutting down intentionally
                     _log.info("[DomainBusClient] Error receiving messages: {e}")
                 break
@@ -238,7 +238,7 @@ class DomainBusClient(IOrgan):
                                 daemon=True,
                             )
                             handler_thread.start()
-                        except Exception as e:
+                        except Exception as e:  # noqa: BLE001
                             _log.info(
                                 f"[DomainBusClient] Error executing handler for {handler_key}: {e}"
                             )
@@ -290,7 +290,7 @@ class DomainBusClient(IOrgan):
 
             self.socket.sendall(message_json.encode("utf-8"))
             return message
-        except Exception:
+        except Exception:  # noqa: BLE001
             _log.info("[DomainBusClient] Error sending message: {e}")
             return None
 
@@ -357,7 +357,7 @@ class DomainBusClient(IOrgan):
 
             self.socket.sendall(message_json.encode("utf-8"))
             return True
-        except Exception:
+        except Exception:  # noqa: BLE001
             _log.info("[DomainBusClient] Error sending event: {e}")
             return False
 

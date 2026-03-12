@@ -159,7 +159,7 @@ class HealthMonitor(IOrgan):
                 status = "degraded"
                 details["warning"] = f"Invalid status value: {status}, defaulted to degraded"
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             status = "unhealthy"
             details = {"error": str(e), "traceback": __import__("traceback").format_exc()}
 
@@ -241,7 +241,7 @@ class HealthMonitor(IOrgan):
                 # Wait for the check interval or until stop event
                 if self.monitor_stop_event.wait(timeout=self.check_interval):
                     break
-            except Exception:
+            except Exception:  # noqa: BLE001
                 _log.info("[HealthMonitor] Error in monitoring loop: {e}")
                 # Wait a bit before trying again
                 if self.monitor_stop_event.wait(timeout=5):

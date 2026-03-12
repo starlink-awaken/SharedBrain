@@ -419,7 +419,7 @@ class OllamaProvider(LLMProvider):
             models = [m.get("name", "") for m in data.get("models", [])]
             return self.config.model in models
 
-        except (requests.exceptions.RequestException, Exception):
+        except (requests.exceptions.RequestException, Exception):  # noqa: BLE001
             return False
 
     def estimate_tokens(self, text: str) -> int:
@@ -614,7 +614,7 @@ class OpenAIProvider(LLMProvider):
             # Make a minimal API call to verify credentials
             self._client.models.list()
             return True
-        except Exception:
+        except Exception:  # noqa: BLE001
             return False
 
     def estimate_tokens(self, text: str) -> int:
@@ -662,7 +662,7 @@ class OpenAIProvider(LLMProvider):
         try:
             models = self._client.models.list()
             return [m.id for m in models.data]
-        except Exception:
+        except Exception:  # noqa: BLE001
             return []
 
 
@@ -924,7 +924,7 @@ class LLMRouter:
                     temperature=temperature,
                 )
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 last_error = e
                 if not fallback:
                     break
@@ -946,7 +946,7 @@ class LLMRouter:
             try:
                 if provider.health_check():
                     healthy.append(name)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 _log.warning("provider health check failed: %s", e)
         return healthy
 

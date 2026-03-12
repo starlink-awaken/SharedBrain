@@ -131,7 +131,7 @@ class WorkspaceManager:
         cmd_branch = ["git", "branch", "-D", branch_name]
         try:
             subprocess.run(cmd_branch, cwd=str(self.root), capture_output=True)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.warning("git branch deletion failed: %s", e)  # 可能分支不存在，忽略
 
         return success

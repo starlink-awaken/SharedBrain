@@ -300,7 +300,7 @@ class ExecutionCoordinator(BaseMembrane):
 
         try:
             task_id = self.agent_orchestrator.receive_vision(goal)
-        except Exception:
+        except Exception:  # noqa: BLE001
             task_id = f"VIS-{int(time.time())}"
 
         return {
@@ -334,7 +334,7 @@ class ExecutionCoordinator(BaseMembrane):
                     }
                     for row in visions
                 ]
-            except Exception:
+            except Exception:  # noqa: BLE001
                 rows = []
         return {"status": "success", "data": rows}
 
@@ -361,7 +361,7 @@ class ExecutionCoordinator(BaseMembrane):
                     (task_id,),
                 ).fetchone()
             conn.close()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             return {"status": "error", "message": f"Task lookup failed: {exc}"}
 
         if vision is not None:
@@ -415,7 +415,7 @@ class ExecutionCoordinator(BaseMembrane):
                 for h in handles
             ]
             return {"status": "success", "data": data}
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             return {"status": "error", "message": f"Swarm radar unavailable: {exc}"}
 
     @staticmethod

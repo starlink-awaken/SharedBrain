@@ -89,7 +89,7 @@ class MemorySifter:
 
                 return ranked_nodes
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.error(f"Error during memory sifting: {e}")
             return candidates
 

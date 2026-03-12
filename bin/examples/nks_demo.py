@@ -154,7 +154,7 @@ def import_nks_components():
             "GraphusionEngine": fusion_mod.GraphusionEngine,
             "NKSMCPBridge": mcp_mod.NKSMCPBridge,
         }
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"⚠️  Failed to import NKS components: {e}")
         import traceback
 
@@ -1018,7 +1018,7 @@ class NKSDemo:
             print("  8. ✅ MCP bridge integration")
             print("  9. ✅ Path finding between entities")
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             print(f"\n❌ Demo failed with error: {e}")
             import traceback
 

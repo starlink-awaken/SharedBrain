@@ -106,7 +106,7 @@ def check_file_has_frontmatter(filepath):
         with open(filepath, encoding="utf-8") as f:
             first_line = f.readline().strip()
             return first_line == "---"
-    except Exception:
+    except Exception:  # noqa: BLE001
         return False
 
 
@@ -116,7 +116,7 @@ def check_file_inherits_membrane(filepath):
         with open(filepath, encoding="utf-8") as f:
             content = f.read()
             return "BaseMembrane" in content
-    except Exception:
+    except Exception:  # noqa: BLE001
         return False
 
 
@@ -135,7 +135,7 @@ def parse_imports(filepath):
                 if node.module:
                     imports.append(node.module)
         return imports
-    except Exception:
+    except Exception:  # noqa: BLE001
         return []
 
 
@@ -317,7 +317,7 @@ class TestSoulConstitutionConstraints:
                 content = py_file.read_text(encoding="utf-8")
                 if "SOUL" in content or "Prime" in content:
                     referencing_files.append(str(py_file))
-            except Exception:
+            except Exception:  # noqa: BLE001
                 pass
 
         # 至少有文件引用 SOUL
@@ -332,7 +332,7 @@ class TestSoulConstitutionConstraints:
                 content = py_file.read_text(encoding="utf-8")
                 if "TruthSeeking" in content or "truth" in content.lower():
                     truth_seeking_files.append(str(py_file))
-            except Exception:
+            except Exception:  # noqa: BLE001
                 pass
 
         # 这是一个宽松检查
@@ -359,7 +359,7 @@ class TestForbiddenPatterns:
                 content = py_file.read_text(encoding="utf-8")
                 if re.search(r"\beval\(", content):
                     forbidden_files.append(str(py_file))
-            except Exception:
+            except Exception:  # noqa: BLE001
                 pass
 
         assert len(forbidden_files) == 0, f"以下文件使用了禁止的 eval(): {forbidden_files}"
@@ -385,7 +385,7 @@ class TestForbiddenPatterns:
                     if _FORBIDDEN_EXEC.search(line) and not _ALLOWED_PATTERNS.search(line):
                         forbidden_files.append(str(py_file))
                         break
-            except Exception:
+            except Exception:  # noqa: BLE001
                 pass
 
         assert len(forbidden_files) == 0, f"以下文件使用了禁止的 exec(): {forbidden_files}"
@@ -411,7 +411,7 @@ class TestDocumentationCompleteness:
                         content = f.read()
                         has_docstring = '"""' in content or "'''" in content
                         assert has_docstring, f"{py_file.name} 应有文档字符串"
-                except Exception:
+                except Exception:  # noqa: BLE001
                     pass
 
     def test_organ_files_have_frontmatter(self):

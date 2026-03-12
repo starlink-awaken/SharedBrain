@@ -344,7 +344,7 @@ def get_metrics():
                 "trend_direction": result.metrics.trend_direction,
             }
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         _log.error(f"Failed to get metrics: {e}")
         return jsonify({"error": str(e)}), 500
 
@@ -367,7 +367,7 @@ def get_violations():
             for v in result.violations
         ]
         return jsonify(violations)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         _log.error(f"Failed to get violations: {e}")
         return jsonify({"error": str(e)}), 500
 
@@ -383,7 +383,7 @@ def run_scan():
                 "violations": len(result.violations),
             }
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         _log.error(f"Failed to run scan: {e}")
         return jsonify({"error": str(e)}), 500
 
@@ -433,7 +433,7 @@ def export_report(format):
         else:
             return jsonify({"error": "Unsupported format"}), 400
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         _log.error(f"Failed to export report: {e}")
         return jsonify({"error": str(e)}), 500
 

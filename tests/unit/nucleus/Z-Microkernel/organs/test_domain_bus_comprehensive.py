@@ -198,7 +198,7 @@ def test_concurrent_publish_thread_safety(bus):
             event = Event(source_domain=f"svc-{i}", payload={"seq": i})
             loop.run_until_complete(bus.publish("stream", event))
             loop.close()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             errors.append(exc)
 
     threads = [threading.Thread(target=publish_sync, args=(i,)) for i in range(publish_count)]

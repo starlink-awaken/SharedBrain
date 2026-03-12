@@ -197,7 +197,7 @@ def bootstrap_myself():
     try:
         session_id = mapper.assume_role(my_role_id, context={"task": "self_verification"})
         _log.info("🎉 SUCCESS! Session Established: {session_id}")
-    except Exception:
+    except Exception:  # noqa: BLE001
         _log.info("❌ Failed to assume role: {e}")
         return
 

@@ -653,7 +653,7 @@ class DomainBus(IDomainBus):
         try:
             handler(event)
             return True
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.error("Handler %s failed: %s", getattr(handler, "__name__", handler), e)
             return False
 

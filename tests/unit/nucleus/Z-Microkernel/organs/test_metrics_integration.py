@@ -362,7 +362,7 @@ class TestConcurrencyIntegration(unittest.TestCase):
                     if i % 10 == 0:
                         health_check.health_check_endpoint()
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         threads = [threading.Thread(target=worker_task, args=(i,)) for i in range(num_threads)]

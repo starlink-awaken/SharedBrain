@@ -439,7 +439,7 @@ class TestConcurrentRequests:
                     },
                 )
                 results.append(resp["result"]["accepted"])
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 errors.append(str(exc))
 
         threads = [threading.Thread(target=post, args=(i,)) for i in range(5)]
@@ -460,7 +460,7 @@ class TestConcurrentRequests:
             try:
                 resp = _raw_rpc(server.get_endpoint(), "ping", {})
                 pongs.append(resp["result"]["pong"])
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 errors.append(str(exc))
 
         threads = [threading.Thread(target=do_ping) for _ in range(10)]
@@ -569,7 +569,7 @@ class TestMCPClient:
         try:
             result = client.get_task_info("nonexistent-xyz")
             assert isinstance(result, dict)
-        except Exception:
+        except Exception:  # noqa: BLE001
             pass  # raising is also acceptable for 'not found'
 
     def test_client_uses_correct_endpoint(self, server):

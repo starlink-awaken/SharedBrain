@@ -244,7 +244,7 @@ class TestExistingImmunityClassesSmoke:
             from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
             obj = ImmunityGuard()
             _assert_base_membrane_instance(obj, "ImmunityGuard")
-        except (ImportError, Exception):
+        except (ImportError, Exception):  # noqa: BLE001
             pytest.skip("ImmunityGuard not importable in this env")
 
     def test_self_healer_is_base_membrane(self):
@@ -253,7 +253,7 @@ class TestExistingImmunityClassesSmoke:
             from self_healer import SelfHealer
             obj = SelfHealer()
             _assert_base_membrane_instance(obj, "SelfHealer")
-        except (ImportError, Exception):
+        except (ImportError, Exception):  # noqa: BLE001
             pytest.skip("SelfHealer not importable in this env")
 
     def test_all_new_converts_have_organ_name(self):

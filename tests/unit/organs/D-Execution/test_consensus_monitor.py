@@ -522,7 +522,7 @@ class TestThreadSafety(unittest.TestCase):
                 reached = monitor.on_result(_make_result(wid, success=True))
                 if reached:
                     consensus_results.append(True)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 errors.append(exc)
 
         threads = [threading.Thread(target=fire, args=(wid,)) for wid in workers]
@@ -552,7 +552,7 @@ class TestThreadSafety(unittest.TestCase):
                 for wid in workers:
                     monitor.on_result(_make_result(wid, success=True))
                 monitor.remove_group(gid)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 errors.append(exc)
 
         threads = [threading.Thread(target=create_and_send, args=(i,)) for i in range(5)]

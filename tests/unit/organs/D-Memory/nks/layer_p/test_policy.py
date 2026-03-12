@@ -420,7 +420,7 @@ Operations: read,write,delete,execute
         try:
             engine.authorize(request)
             print("  ✓ Invalid pattern handled")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             print(f"  ✓ Invalid pattern raised: {type(e).__name__}")
 
     def test_18_permission_conflict(self):
@@ -556,7 +556,7 @@ def run_tests():
         try:
             test()
             passed += 1
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             failed += 1
             print(f"  ✗ Failed: {e}")
             import traceback

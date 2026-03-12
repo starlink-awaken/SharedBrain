@@ -351,7 +351,7 @@ class TestConcurrencyControl:
                 task_id = scheduler.submit_task(f"agent-{thread_id}", f"cmd-{thread_id}", {})
                 with lock:
                     task_ids.append(task_id)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         threads = [threading.Thread(target=submit_task, args=(i,)) for i in range(10)]
@@ -379,7 +379,7 @@ class TestConcurrencyControl:
         # 应受到限制
         try:
             scheduler.start_task(task3)
-        except Exception:
+        except Exception:  # noqa: BLE001
             pass  # 预期行为
 
 

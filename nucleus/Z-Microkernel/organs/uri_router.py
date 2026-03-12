@@ -246,7 +246,7 @@ class URIRouter:
                     mem_id = gw.write_memory(params.get("uri", uri), params.get("token", ""), params.get("content", ""))
                     return {"status": "ok", "id": mem_id}
                 return {"status": "ok", "message": f"memory/{action} stub handled"}
-            except (ImportError, AttributeError, Exception) as exc:
+            except (ImportError, AttributeError, Exception) as exc:  # noqa: BLE001
                 return {"status": "error", "message": f"D-Memory stub error: {exc}"}
 
         async def _memory_workspace_handler(uri: str, params: dict | None = None) -> Any:
@@ -268,7 +268,7 @@ class URIRouter:
                         memory.consolidate(params.get("key", uri))
                     return {"status": "ok", "key": params.get("key", uri)}
                 return {"status": "ok", "message": "memory/workspace stub handled"}
-            except (ImportError, AttributeError, Exception) as exc:
+            except (ImportError, AttributeError, Exception) as exc:  # noqa: BLE001
                 return {"status": "error", "message": f"D-Memory workspace stub error: {exc}"}
 
         self.register("memory", "gateway", _memory_gateway_handler)
@@ -306,7 +306,7 @@ class URIRouter:
                         adjust_fn(params.get("worker_id", ""), params.get("delta", 0))
                     return {"status": "ok", "action": "adjust_leverage"}
                 return {"status": "ok", "message": f"economy/ledger/{action} stub handled"}
-            except (ImportError, AttributeError, Exception) as exc:
+            except (ImportError, AttributeError, Exception) as exc:  # noqa: BLE001
                 return {"status": "error", "message": f"D-Economy stub error: {exc}"}
 
         self.register("economy", "ledger", _economy_ledger_handler)
@@ -327,7 +327,7 @@ class URIRouter:
                     result = forge._handle_archetype_distill(params or {})
                     return result if isinstance(result, dict) else {"status": "ok", "result": result}
                 return {"status": "ok", "message": f"genesis/archetype/{action} stub handled"}
-            except (ImportError, AttributeError, Exception) as exc:
+            except (ImportError, AttributeError, Exception) as exc:  # noqa: BLE001
                 return {"status": "error", "message": f"D-Genesis stub error: {exc}"}
 
         self.register("genesis", "archetype", _genesis_archetype_handler)
@@ -542,7 +542,7 @@ class URIRouter:
                     from execution_coordinator import Coordinator
 
                     return await Coordinator.call(uri, params)
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001
                     _error = str(e)
                     return {"status": "error", "message": f"Router.call execution error: {str(e)}"}
 
@@ -561,7 +561,7 @@ class URIRouter:
                         return handler(uri, params)
                     else:
                         return handler(uri)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 _error = str(e)
                 return {"status": "error", "message": f"Failed to resolve URI: {str(e)}"}
 

@@ -41,7 +41,7 @@ def git_vc(tmp_path):
     # pass tmp_path to avoid touching real git
     try:
         return GitVC(repo_path=str(tmp_path))
-    except Exception:
+    except Exception:  # noqa: BLE001
         # _ensure_git_repo may fail if git not available; still test membrane
         from organs.D_Logos.organs.version_control import GitVC as _GitVC
         obj = object.__new__(_GitVC)

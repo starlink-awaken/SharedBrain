@@ -138,7 +138,7 @@ class TestGetDiscoveredNodes:
         def read():
             try:
                 d.get_discovered_nodes()
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         threads = [threading.Thread(target=read) for _ in range(10)]

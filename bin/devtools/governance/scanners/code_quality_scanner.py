@@ -91,7 +91,7 @@ class CodeQualityScanner(BaseScanner):
                     context={"error": "ruff not found"},
                 )
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             issues.append(
                 Issue(
                     id=str(uuid.uuid4()),

@@ -74,7 +74,7 @@ class OmniStressTester:
                     await asyncio.sleep(0.01)  # 持有锁极短时间
                     await registry.release(lock_uri, f"agent-{worker_id}")
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 print(f"⚠️ [Worker-{worker_id}] Error: {e}")
 
     async def run(self):

@@ -121,7 +121,7 @@ class UserJourneyTest(E2ETest):
                         result = step_func()
                         self.context[f"step_{step_name}"] = result
                     steps_passed += 1
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001
                     steps_failed += 1
                     error = str(e)
                     break

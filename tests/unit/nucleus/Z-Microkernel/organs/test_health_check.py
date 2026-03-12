@@ -229,7 +229,7 @@ class TestConcurrency(unittest.TestCase):
                 for i in range(updates_per_thread):
                     status = HealthStatus.HEALTHY if i % 2 == 0 else HealthStatus.DEGRADED
                     health_check.update_component_status("worker_1", status)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         threads = [threading.Thread(target=update_task) for _ in range(num_threads)]

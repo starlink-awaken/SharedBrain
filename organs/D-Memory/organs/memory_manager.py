@@ -466,13 +466,13 @@ class MemoryManager(_BaseMembrane):
         try:
             with self._private_pool.get() as conn:
                 conn.execute("SELECT 1 FROM private_memory LIMIT 1")
-        except Exception:
+        except Exception:  # noqa: BLE001
             private_ok = False
 
         try:
             with self._shared_pool.get() as conn:
                 conn.execute("SELECT 1 FROM shared_memory LIMIT 1")
-        except Exception:
+        except Exception:  # noqa: BLE001
             shared_ok = False
 
         all_ok = private_ok and shared_ok

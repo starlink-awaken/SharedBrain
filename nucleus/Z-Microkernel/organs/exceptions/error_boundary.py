@@ -77,7 +77,7 @@ class Result[T]:
         if self.success:
             try:
                 return Result.ok(fn(self.value))
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 return Result.err(error_from_exception(e))
         return self
 
@@ -147,7 +147,7 @@ class ErrorBoundary:
             self._handle_exception(e)
             return Result.err(e)
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             # 将普通异常包装为 SharedBrainException
             wrapped = error_from_exception(e)
             self._handle_exception(wrapped)
@@ -184,7 +184,7 @@ class ErrorBoundary:
         for handler in self._error_handlers:
             try:
                 handler(exception)
-            except Exception:
+            except Exception:  # noqa: BLE001
                 # 处理器自身不应抛出异常
                 pass
 

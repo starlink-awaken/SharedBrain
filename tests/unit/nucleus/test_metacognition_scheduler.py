@@ -398,7 +398,7 @@ def test_concurrent_triggers_are_thread_safe(tmp_path):
     def _reflect():
         try:
             s.trigger_reflection()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             errors.append(exc)
 
     threads = [threading.Thread(target=_reflect) for _ in range(5)]

@@ -119,7 +119,7 @@ class TestAuditLedgerErrorPaths:
                 resource="/workspace/script.py",
                 result="ok",
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             pytest.fail(f"log_action raised unexpectedly: {exc}")
 
 # =============================================================================
@@ -245,7 +245,7 @@ class TestImmunityGuardErrorPaths:
         try:
             result = guard.check_permission("", "", "")
             assert isinstance(result, bool)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             pytest.fail(f"check_permission raised on empty inputs: {exc}")
 
 # =============================================================================

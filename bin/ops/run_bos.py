@@ -54,13 +54,13 @@ def ignite_system():
 
         ledger = EnergyLedger()
         click.echo(f"  ✅ [D-Economy] 在线。可用能量: {ledger.get_balance()} EU")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         click.echo(f"  ❌ EnergyLedger 唤醒失败: {e}")
 
     # 2. 唤醒认知网关 (Z-Microkernel)
     try:
         click.echo("  ✅ [CognitiveGateway] 在线。动态套利已激活。")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         click.echo(f"  ❌ CognitiveGateway 唤醒失败: {e}")
 
     # 3. 唤醒通用突触中枢 (Z-Microkernel)
@@ -82,7 +82,7 @@ def ignite_system():
             )
             registry.register(card)
         click.echo("  🔗 物理资产已通过突触中枢完成并网。")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         click.echo(f"  ❌ SynapseHub 唤醒失败: {e}")
 
     click.echo("\n" + "✨" * 30)

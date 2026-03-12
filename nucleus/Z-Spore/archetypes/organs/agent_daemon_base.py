@@ -155,7 +155,7 @@ class AgentDaemonBase(abc.ABC):
                 # 任务完成后发送 ACK
                 self._mcp_ack(msg_id)
                 _log.info(f"[+] Task {msg_id} processed successfully.")
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 _log.info(f"[!] Task {msg_id} failed: {e}")
                 traceback.print_exc()
             finally:

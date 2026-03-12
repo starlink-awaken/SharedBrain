@@ -84,7 +84,7 @@ class Subscription:
             self.handler(event)
             if self.once:
                 self.cancelled = True
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             logger.error(f"Subscription handler error: {e}")
 
     def cancel(self):
@@ -194,7 +194,7 @@ class ConfigBus:
                     self._dispatch_event(event)
                 except Empty:
                     continue
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001
                     logger.error(f"Worker error: {e}")
 
         self._worker_thread = threading.Thread(target=worker, daemon=True)

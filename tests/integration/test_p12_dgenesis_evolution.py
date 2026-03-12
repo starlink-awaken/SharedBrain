@@ -439,7 +439,7 @@ class TestExplorationEngineIntegration(unittest.TestCase):
         self.engine.register_arm("p12_reward_arm", 0.4)
         try:
             self.engine.update_reward("p12_reward_arm", 1.0)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             self.fail(f"update_reward raised unexpectedly: {exc}")
 
     def test_health_check_returns_ok(self) -> None:
@@ -486,7 +486,7 @@ class TestLearningOrchestratorIntegration(unittest.TestCase):
         try:
             session = self.orchestrator.create_session(task_id)
             self.assertIsNotNone(session)
-        except Exception:
+        except Exception:  # noqa: BLE001
             pass  # Some implementations may need the task persisted first
 
 

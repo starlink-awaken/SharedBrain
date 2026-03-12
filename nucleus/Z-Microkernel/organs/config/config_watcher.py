@@ -205,7 +205,7 @@ class ConfigWatcher:
             for callback in self._callbacks:
                 try:
                     callback(event)
-                except Exception:
+                except Exception:  # noqa: BLE001
                     _log.info("[ConfigWatcher] 回调执行失败：{callback.__name__}, 错误：{e}")
 
         self._handler = ConfigChangeHandler(handle_event)

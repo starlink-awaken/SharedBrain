@@ -505,7 +505,7 @@ class Hatcher(BaseMembrane):
                 },
             )
             logger.info(f"[Hatcher] Pre-deducted {eu_budget} EU for worker '{worker_id}'")
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             logger.warning(f"[Hatcher] EU pre-deduction skipped (non-fatal): {exc}")
 
         # ── Launch process ────────────────────────────────────────────────────

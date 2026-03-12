@@ -102,7 +102,7 @@ def test_run_sync_safe_in_thread():
     def thread_fn():
         try:
             results.append(run_sync(coro()))
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             errors.append(exc)
 
     t = threading.Thread(target=thread_fn, daemon=True)

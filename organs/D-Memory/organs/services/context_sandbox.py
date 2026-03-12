@@ -65,7 +65,7 @@ class ContextSandbox:
                 return f"No matches found for '{query}' in {path.name}"
 
             return "\n\n".join(matches[:3]) # Limit to top 3 matches
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return f"Error reading sandbox: {e}"
 
     def list_artifacts(self, task_id: str) -> list[str]:

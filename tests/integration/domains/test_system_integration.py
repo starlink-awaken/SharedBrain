@@ -418,7 +418,7 @@ class TestPerformanceIntegration:
                     ledger.deduct_eu(
                         f"agent-{thread_id}", "TASK_EXECUTION", f"task-{thread_id}-{i}"
                     )
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         threads = [threading.Thread(target=execute_tasks, args=(i,)) for i in range(5)]

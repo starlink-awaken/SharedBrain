@@ -94,7 +94,7 @@ class SQLiteRelationalPlugin(IRelationalProvider):
         try:
             self.execute("SELECT 1")
             return True
-        except Exception:
+        except Exception:  # noqa: BLE001
             return False
 
     def execute(self, sql: str, params: tuple | dict = ()) -> None:

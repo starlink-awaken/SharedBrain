@@ -308,7 +308,7 @@ class TestMemoryManagerLayer1:
             try:
                 for i in range(200):
                     manager.write_transient(f"t{thread_id}_{i}", i)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         threads = [threading.Thread(target=write_many, args=(tid,)) for tid in range(5)]

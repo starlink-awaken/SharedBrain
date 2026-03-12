@@ -29,7 +29,7 @@ def _git_available() -> bool:
     try:
         subprocess.check_output(["git", "rev-parse", "HEAD"], stderr=subprocess.DEVNULL)
         return True
-    except Exception:
+    except Exception:  # noqa: BLE001
         return False
 
 

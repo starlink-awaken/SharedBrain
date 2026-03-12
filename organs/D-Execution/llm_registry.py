@@ -148,7 +148,7 @@ class OllamaProvider(LLMProvider):
                 )
                 resp.raise_for_status()
                 data = resp.json()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             _log.warning("OllamaProvider error: %s", exc)
             return LLMResponse(
                 text="",
@@ -226,7 +226,7 @@ class OpenAIProvider(LLMProvider):
                 )
                 resp.raise_for_status()
                 data = resp.json()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             _log.warning("OpenAIProvider error: %s", exc)
             return LLMResponse(
                 text="",
@@ -310,7 +310,7 @@ class AnthropicProvider(LLMProvider):
                 )
                 resp.raise_for_status()
                 data = resp.json()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             _log.warning("AnthropicProvider error: %s", exc)
             return LLMResponse(
                 text="",
@@ -394,7 +394,7 @@ class GoogleGeminiProvider(LLMProvider):
                 )
                 resp.raise_for_status()
                 data = resp.json()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             _log.warning("GoogleGeminiProvider error: %s", exc)
             return LLMResponse(
                 text="",

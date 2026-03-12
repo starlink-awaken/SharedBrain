@@ -309,7 +309,7 @@ class Fuzzer:
             try:
                 self.target(mutated)
                 exception = None
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 exception = e
 
             execution_time = time.perf_counter() - start_time
@@ -407,7 +407,7 @@ class InputFuzzer(Fuzzer):
             try:
                 self.target(mutated)
                 exception = None
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 exception = e
 
             execution_time = time.perf_counter() - start_time
@@ -450,7 +450,7 @@ class URIFuzzer(Fuzzer):
             try:
                 self.target(mutated)
                 exception = None
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 exception = e
 
             execution_time = time.perf_counter() - start_time
@@ -488,7 +488,7 @@ class JSONFuzzer(Fuzzer):
             try:
                 self.target(mutated)
                 exception = None
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 exception = e
 
             execution_time = time.perf_counter() - start_time
@@ -527,7 +527,7 @@ class MembraneFuzzer:
         for payload in payloads:
             try:
                 target_func(payload)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 self.escape_attempts.append(
                     {
                         "type": "path_traversal",
@@ -555,7 +555,7 @@ class MembraneFuzzer:
         for payload in payloads:
             try:
                 target_func(payload)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 self.escape_attempts.append(
                     {
                         "type": "command_injection",

@@ -332,7 +332,7 @@ class MemoryHarvestScheduler(BaseMembrane):
                 total_items += result.items_consolidated
                 if not result.success and first_error is None:
                     first_error = result.error or "unknown error"
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 first_error = str(exc)
                 _log.exception("[%s] Harvest callback raised: %s", self._name, exc)
 

@@ -448,7 +448,7 @@ class TestAlignmentEngineThreadSafety(TestCase):
 
                     report = engine.analyze()
                     assert isinstance(report, EnhancedDiffReport)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 errors.append(exc)
 
         threads = [threading.Thread(target=worker) for _ in range(5)]

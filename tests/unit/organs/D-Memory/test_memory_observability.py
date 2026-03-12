@@ -219,14 +219,14 @@ class TestMemoryManagerObservability:
             try:
                 for i in range(10):
                     mm.write_transient(f"key-{i}", f"val-{i}")
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         def checker():
             try:
                 for _ in range(5):
                     mm.health_check()
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         threads = [threading.Thread(target=writer) for _ in range(3)]

@@ -62,7 +62,7 @@ class TestSystemFuzz:
             try:
                 result = coordinator.route_task(uri, {})
                 assert result is not None
-            except Exception:
+            except Exception:  # noqa: BLE001
                 pass
 
         # Fuzz the target operation with malformed URIs

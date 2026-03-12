@@ -67,7 +67,7 @@ class TestDBWALChaos(unittest.TestCase):
                 time.sleep(0.01)
             conn.close()
             results.append(True)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             print(f"❌ Thread {thread_id} failed: {e}")
             results.append(False)
 

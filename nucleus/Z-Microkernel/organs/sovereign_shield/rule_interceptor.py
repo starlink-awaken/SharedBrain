@@ -60,7 +60,7 @@ class RuleInterceptor:
                 with open(self.matrix_path, encoding="utf-8") as f:
                     data = json.load(f)
                     return data.get("rules", [])
-            except Exception:
+            except Exception:  # noqa: BLE001
                 return []
         return []
 
@@ -135,7 +135,7 @@ class RuleInterceptor:
             else:
                 _log.info("  └─ ⚠️ 审计算力异常 ({res['message']})，触发降级放行。")
                 return True
-        except Exception:
+        except Exception:  # noqa: BLE001
             _log.info("  └─ ⚠️ 审计内部错误 ({e})，降级放行。")
             return True
 

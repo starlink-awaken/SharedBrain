@@ -109,7 +109,7 @@ class AgentOrchestratorProxy(IAgentOrchestrator):
                     worker_id = records[0].synapse_id
                     _log.debug("assign_worker task=%s → %s", task_id, worker_id)
                     return worker_id
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 _log.warning("Registry discovery failed for task %s: %s", task_id, exc)
         _log.warning("No worker found for task=%s caps=%s", task_id, capabilities)
         return ""

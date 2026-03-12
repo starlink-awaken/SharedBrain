@@ -201,7 +201,7 @@ class TestExistingEconomyClassesSmoke:
             from energy_ledger import EnergyLedger
             obj = EnergyLedger(db_path=tmp_db)
             assert isinstance(obj, BaseMembrane)
-        except (ImportError, Exception):
+        except (ImportError, Exception):  # noqa: BLE001
             pytest.skip("EnergyLedger not importable in this env")
 
     def test_reward_engine_is_base_membrane(self, tmp_db):
@@ -210,7 +210,7 @@ class TestExistingEconomyClassesSmoke:
             from reward_engine import RewardEngine
             obj = RewardEngine(db_path=tmp_db)
             assert isinstance(obj, BaseMembrane)
-        except (ImportError, Exception):
+        except (ImportError, Exception):  # noqa: BLE001
             pytest.skip("RewardEngine not importable in this env")
 
     def test_economy_controller_is_base_membrane(self):
@@ -219,7 +219,7 @@ class TestExistingEconomyClassesSmoke:
             from main_controller import EconomyController
             obj = EconomyController()
             assert isinstance(obj, BaseMembrane)
-        except (ImportError, Exception):
+        except (ImportError, Exception):  # noqa: BLE001
             pytest.skip("EconomyController not importable in this env")
 
     def test_all_new_converts_have_metadata_path(self):

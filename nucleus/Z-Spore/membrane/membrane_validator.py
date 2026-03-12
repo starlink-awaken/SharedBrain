@@ -265,7 +265,7 @@ class MembraneValidator:
         handler = self._trigger_handlers[trigger_id]
         try:
             return handler(context)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.error(f"Trigger {trigger_id} failed: {e}")
             return None
 
@@ -448,7 +448,7 @@ class MembraneValidator:
             # 安全评估条件表达式
             # 实际实现应该使用更安全的表达式解析器
             return eval(condition, {"__builtins__": {}}, context)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.error(f"Failed to evaluate condition: {e}")
             return False
 

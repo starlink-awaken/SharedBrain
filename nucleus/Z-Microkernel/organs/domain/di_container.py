@@ -312,7 +312,7 @@ class DIContainer(IDIContainer):
                 if hasattr(instance, "dispose"):
                     try:
                         instance.dispose()
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001
                         logger.error(f"Error disposing {service}: {e}")
 
             # 清理作用域服务
@@ -321,7 +321,7 @@ class DIContainer(IDIContainer):
                     if hasattr(instance, "dispose"):
                         try:
                             instance.dispose()
-                        except Exception as e:
+                        except Exception as e:  # noqa: BLE001
                             logger.error(f"Error disposing {service}: {e}")
 
             self._singletons.clear()
@@ -357,7 +357,7 @@ class DIContainer(IDIContainer):
                 if instance and hasattr(instance, "dispose"):
                     try:
                         instance.dispose()
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001
                         logger.error(f"Error disposing {service}: {e}")
 
             del self._services[service]
@@ -481,7 +481,7 @@ class ScopedLifecycleManager(LifecycleManager):
                 if hasattr(instance, "dispose"):
                     try:
                         instance.dispose()
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001
                         logger.error(f"Error disposing scoped service: {e}")
             del self._container._scoped_services[self._scope]
 

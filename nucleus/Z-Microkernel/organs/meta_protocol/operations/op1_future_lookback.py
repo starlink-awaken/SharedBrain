@@ -180,7 +180,7 @@ class FutureLookbackOperation(ICognitiveOperation):
                 execution_time_ms=self._calculate_execution_time()
             )
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.error(f"Future lookback failed: {e}")
             return self._create_error_result(e)
 

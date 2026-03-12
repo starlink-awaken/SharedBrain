@@ -550,7 +550,7 @@ class ParallelExtractor(BaseMembrane):
             try:
                 _init_worker()
                 return True
-            except Exception:
+            except Exception:  # noqa: BLE001
                 return False
         except (TypeError, ValueError, RuntimeError):
             return False

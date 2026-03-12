@@ -324,7 +324,7 @@ def concurrent_rbac(tid):
         rbac.add_role("shared-svc", ROLE_OPERATOR.name)
         with lock:
             c_results.append("ok")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         with lock:
             c_results.append(f"err:{e}")
 
@@ -352,7 +352,7 @@ log("P6b", "corner", "[Corner-8] 未知principal权限",
 try:
     rbac.remove_role("xiaozhi", "role-that-never-existed")
     log("P6b", "corner", "[Corner-9] remove不存在role → 静默", level="CORNER")
-except Exception as e:
+except Exception as e:  # noqa: BLE001
     log("P6b", "corner", "[Corner-9] remove不存在role异常",
         {"err": type(e).__name__}, "WARN")
 
@@ -480,7 +480,7 @@ def concurrent_schedule(tid):
         t = harvest.schedule(f"concurrent-c{tid%3}", "adrs", interval_hours=0.001)
         with lock:
             sched_results.append(("ok", t["id"]))
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         with lock:
             sched_results.append(("err", str(e)))
 
@@ -517,7 +517,7 @@ try:
     t_zero = harvest.schedule("zero-interval-test", "adrs", interval_hours=0.0)
     log("P8b", "corner", "[Corner-17] interval=0",
         {"created": True, "next_run": t_zero.get("next_run_at","?")}, "CORNER")
-except Exception as e:
+except Exception as e:  # noqa: BLE001
     log("P8b", "corner", "[Corner-17] interval=0异常",
         {"error": type(e).__name__, "msg": str(e)[:60]}, "CORNER")
 
@@ -602,7 +602,7 @@ def take_snap(_):
         s = em.take_snapshot()
         with lock:
             snap_results.append(("ok", s.adr_count))
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         with lock:
             snap_results.append(("err", str(e)))
 

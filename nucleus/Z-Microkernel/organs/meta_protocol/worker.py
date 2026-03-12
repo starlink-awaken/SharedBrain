@@ -153,7 +153,7 @@ class MetaProtocolWorker(ISynapseWorker):
                 estimated_eu=eu_cost
             )
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.error(f"MetaProtocolWorker failed: {e}")
             return Receipt(
                 receipt_id=receipt_id,

@@ -29,7 +29,6 @@ import tempfile
 
 import pytest
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -48,7 +47,7 @@ def test_economy_main_controller_importable():
     """main_controller module must be importable via direct sys.path import."""
     try:
         import main_controller  # noqa: F401
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _skip(exc)
     assert main_controller is not None  # type: ignore[name-defined]
 
@@ -57,7 +56,7 @@ def test_economy_main_controller_instantiable():
     """EconomyController (main_controller) must instantiate with in-memory DB."""
     try:
         from main_controller import EconomyController  # type: ignore[import]
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _skip(exc)
 
     ctrl = EconomyController(db_path=":memory:")
@@ -68,7 +67,7 @@ def test_economy_main_controller_validate():
     """EconomyController.validate_internal_state() must return True."""
     try:
         from main_controller import EconomyController  # type: ignore[import]
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _skip(exc)
 
     ctrl = EconomyController(db_path=":memory:")
@@ -84,7 +83,7 @@ def test_economy_controller_importable():
     """economy_controller module must be importable."""
     try:
         import economy_controller  # noqa: F401
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _skip(exc)
     assert economy_controller is not None  # type: ignore[name-defined]
 
@@ -93,7 +92,7 @@ def test_economy_controller_instantiable():
     """EconomyController (economy_controller) must instantiate with in-memory DB."""
     try:
         from economy_controller import EconomyController  # type: ignore[import]
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _skip(exc)
 
     ctrl = EconomyController(db_path=":memory:")
@@ -109,7 +108,7 @@ def test_energy_ledger_importable():
     """energy_ledger module must be importable."""
     try:
         import energy_ledger  # noqa: F401
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _skip(exc)
     assert energy_ledger is not None  # type: ignore[name-defined]
 
@@ -118,7 +117,7 @@ def test_energy_ledger_instantiable_with_tempfile():
     """EnergyLedger must initialise with a real (temp) SQLite DB path."""
     try:
         from energy_ledger import EnergyLedger  # type: ignore[import]
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _skip(exc)
 
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -136,7 +135,7 @@ def test_energy_distributor_importable():
     """energy_distributor module must be importable."""
     try:
         import energy_distributor  # noqa: F401
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _skip(exc)
     assert energy_distributor is not None  # type: ignore[name-defined]
 
@@ -145,7 +144,7 @@ def test_energy_distributor_instantiable_no_ledger():
     """EnergyDistributor must instantiate gracefully with ledger=None."""
     try:
         from energy_distributor import EnergyDistributor  # type: ignore[import]
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _skip(exc)
 
     dist = EnergyDistributor(ledger=None)
@@ -161,7 +160,7 @@ def test_economic_governor_importable():
     """economic_governor module must be importable."""
     try:
         import economic_governor  # noqa: F401
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _skip(exc)
     assert economic_governor is not None  # type: ignore[name-defined]
 
@@ -170,7 +169,7 @@ def test_economic_governor_instantiable():
     """EconomicGovernor must instantiate without arguments."""
     try:
         from economic_governor import EconomicGovernor  # type: ignore[import]
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _skip(exc)
 
     gov = EconomicGovernor()
@@ -181,7 +180,7 @@ def test_economic_governor_check_conservation_trivial():
     """check_conservation returns True when session_eu <= 0 (nothing consumed)."""
     try:
         from economic_governor import EconomicGovernor  # type: ignore[import]
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _skip(exc)
 
     gov = EconomicGovernor()
@@ -192,7 +191,7 @@ def test_economic_governor_check_conservation_safe_ratio():
     """check_conservation returns True for a ratio well below 0.70."""
     try:
         from economic_governor import EconomicGovernor  # type: ignore[import]
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _skip(exc)
 
     gov = EconomicGovernor()
@@ -209,7 +208,7 @@ def test_eu_monitor_importable():
     """eu_monitor module must be importable."""
     try:
         import eu_monitor  # noqa: F401
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _skip(exc)
     assert eu_monitor is not None  # type: ignore[name-defined]
 
@@ -218,7 +217,7 @@ def test_eu_monitor_instantiable_with_mock_ledger():
     """EUMonitor must instantiate gracefully when ledger is a MagicMock."""
     try:
         from eu_monitor import EUMonitor  # type: ignore[import]
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _skip(exc)
     from unittest.mock import MagicMock
 
@@ -235,7 +234,7 @@ def test_eu_visualizer_importable():
     """eu_visualizer module must be importable."""
     try:
         import eu_visualizer  # noqa: F401
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _skip(exc)
     assert eu_visualizer is not None  # type: ignore[name-defined]
 
@@ -244,7 +243,7 @@ def test_eu_visualizer_instantiable():
     """EUVisualizer must instantiate with no arguments."""
     try:
         from eu_visualizer import EUVisualizer  # type: ignore[import]
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _skip(exc)
 
     viz = EUVisualizer()

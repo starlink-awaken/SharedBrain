@@ -637,7 +637,7 @@ class TestMembraneValidator:
                     )
                     result = validator.validate_operation(op)
                     results.append((thread_id, result.success))
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append((thread_id, str(e)))
 
         # 启动多个线程

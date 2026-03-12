@@ -275,7 +275,7 @@ class EconomicGovernor(BaseMembrane if BaseMembrane is not object else object):
         if ledger_ok:
             try:
                 balance = ledger.get_balance()
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 _log.debug("health_check: ledger.get_balance failed: %s", exc)
                 ledger_ok = False
 
@@ -383,7 +383,7 @@ class EconomicGovernor(BaseMembrane if BaseMembrane is not object else object):
             with self._lock:
                 self._metrics["errors"] += 1
             raise
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             with self._lock:
                 self._metrics["errors"] += 1
             _log.error("[EconomicGovernor.accept] %s failed: %s", action, exc, exc_info=True)

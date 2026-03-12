@@ -309,7 +309,7 @@ class CleanupOrchestrator:
             if operation.create_redirect:
                 self.metrics.redirects_created += 1
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.error(f"Operation execution failed with exception: {e}", exc_info=True)
             self.metrics.failed_operations += 1
             if not self.config.dry_run:

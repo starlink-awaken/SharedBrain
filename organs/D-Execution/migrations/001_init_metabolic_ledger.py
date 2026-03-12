@@ -60,7 +60,7 @@ def migrate():
         )
         conn.commit()
         _log.info("Migration successful.")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         _log.error("Migration failed: %s", e)
     finally:
         conn.close()

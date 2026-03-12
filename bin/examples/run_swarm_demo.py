@@ -41,7 +41,7 @@ try:
     agent_receive = bos_agent_router_bridge.agent_receive
     agent_ack = bos_agent_router_bridge.agent_ack
     DB_PATH = bos_agent_router_bridge.DB_PATH
-except Exception as e:
+except Exception as e:  # noqa: BLE001
     print(f"Failed to import routing bridge: {e}")
     sys.exit(1)
 

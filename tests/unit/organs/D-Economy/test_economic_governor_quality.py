@@ -306,7 +306,7 @@ class TestThreadSafety:
         def do_check():
             try:
                 gov.check_conservation(10.0, 100.0)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 errors.append(exc)
 
         threads = [threading.Thread(target=do_check) for _ in range(n)]

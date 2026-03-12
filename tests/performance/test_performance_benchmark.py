@@ -282,7 +282,7 @@ class TestConcurrencyBenchmark:
                     elapsed = (time.perf_counter() - start) * 1000
                     with lock:
                         write_times.append(elapsed)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         threads = [threading.Thread(target=write_many, args=(i,)) for i in range(5)]
@@ -313,7 +313,7 @@ class TestConcurrencyBenchmark:
                     elapsed = (time.perf_counter() - start) * 1000
                     with lock:
                         write_times.append(elapsed)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         threads = [threading.Thread(target=write_many, args=(i,)) for i in range(3)]

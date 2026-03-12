@@ -603,7 +603,7 @@ class HoloMemory(BaseMembrane):
                 ts_row = conn.execute("SELECT COUNT(*) FROM ltm_tombstones").fetchone()
                 tombstone_count = ts_row[0] if ts_row else 0
                 ltm_available = True
-        except Exception:
+        except Exception:  # noqa: BLE001
             ltm_available = False
         return {
             "status": "healthy",

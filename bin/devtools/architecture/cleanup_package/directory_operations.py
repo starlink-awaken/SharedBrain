@@ -143,7 +143,7 @@ class DirectoryOperations:
                 imports_updated=imports_updated
             )
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             error = f"Failed to move directory: {e}"
             _log.error(error)
             return OperationResult(
@@ -254,7 +254,7 @@ class DirectoryOperations:
                 imports_updated=0
             )
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             error = f"Failed to merge directories: {e}"
             _log.error(error)
             return OperationResult(
@@ -336,7 +336,7 @@ class DirectoryOperations:
                 files_affected=[path]
             )
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             error = f"Failed to delete directory: {e}"
             _log.error(error)
             return OperationResult(

@@ -81,7 +81,7 @@ def cleanup_directory(base_path: Path, max_age_days: int, patterns: list, dry_ru
                     removed_count += 1
                     removed_size += size
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 click.echo(f"✗ Error removing {item}: {e}")
 
     return removed_count, removed_size

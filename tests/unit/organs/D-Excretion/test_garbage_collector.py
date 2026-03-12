@@ -116,7 +116,7 @@ def test_collection_is_thread_safe(gc: GarbageCollector) -> None:
         try:
             gc.collect([])
             _ = gc.get_collection_stats()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             errors.append(exc)
 
     threads = [threading.Thread(target=worker) for _ in range(20)]

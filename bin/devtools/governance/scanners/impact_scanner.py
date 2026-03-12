@@ -121,7 +121,7 @@ class ImpactScanner(BaseScanner):
                             referrers[target_file] = set()
                         referrers[target_file].add(rel_source)
 
-            except Exception:
+            except Exception:  # noqa: BLE001
                 continue
 
         # Calculate impact scores using BFS

@@ -177,14 +177,14 @@ class MetricsCollector:
                     import resource as _resource
                     rss_bytes = float(_resource.getrusage(_resource.RUSAGE_SELF).ru_maxrss)
                 self._gauges["process_resident_memory_bytes"][""] = rss_bytes
-            except Exception:
+            except Exception:  # noqa: BLE001
                 pass
 
             # Built-in: process start time (wall-clock epoch of daemon start)
             try:
                 _boot_epoch = time.time() - (time.monotonic() - self._start_time)
                 self._gauges["process_start_time_seconds"][""] = _boot_epoch
-            except Exception:
+            except Exception:  # noqa: BLE001
                 pass
 
             # Collect all metric names we know about

@@ -393,7 +393,7 @@ class TestEUDeductionIntegration:
         # 实际的 EU 扣除依赖于 EnergyLedger
         try:
             guard.deduct_eu("agent-violator", "VIOLATION", 100.0)
-        except Exception:
+        except Exception:  # noqa: BLE001
             pass  # 可能因为 EnergyLedger 不可用而失败，但不应崩溃
 
 
@@ -415,7 +415,7 @@ class TestConcurrency:
             try:
                 for i in range(50):
                     guard.log_threat(f"agent-{thread_id}-{i}", "CONCURRENT_TEST", (), i % 5)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         threads = [threading.Thread(target=log_many, args=(i,)) for i in range(5)]

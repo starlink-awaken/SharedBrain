@@ -58,7 +58,7 @@ class FormatFixer(BaseFixer):
         # Read file content for rollback
         try:
             original_content = file_path.read_text(encoding="utf-8")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return FixResult(
                 success=False,
                 issue_id=issue.id,
@@ -91,7 +91,7 @@ class FormatFixer(BaseFixer):
                 fixer="",
                 error="black is not installed or not in PATH",
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return FixResult(
                 success=False,
                 issue_id=issue.id,
@@ -151,7 +151,7 @@ class FormatFixer(BaseFixer):
                 fixer="",
                 error="black is not installed or not in PATH",
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return FixResult(
                 success=False,
                 issue_id=issue.id,

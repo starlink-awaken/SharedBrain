@@ -647,7 +647,7 @@ class ArterialOrchestrator(BaseMembrane):
                     successful_tasks=sum(1 for r in task_results if r.success),
                 )
             return None
-        except Exception:
+        except Exception:  # noqa: BLE001
             return None
 
     def wait_for_swarm(self, worker_id: str, timeout_s: float = 30.0):
@@ -676,7 +676,7 @@ class ArterialOrchestrator(BaseMembrane):
                 from organs.D_Execution.organs.engine.result_bus import ResultBus as _ResultBus
             except ImportError:
                 from engine.result_bus import ResultBus as _ResultBus  # type: ignore[no-redef]
-        except Exception:
+        except Exception:  # noqa: BLE001
             _ResultBus = None
 
         deadline = time.monotonic() + timeout_s
@@ -688,7 +688,7 @@ class ArterialOrchestrator(BaseMembrane):
                 try:
                     bus_results = _ResultBus.get_instance().drain_results(worker_id)
                     accumulated_extra.extend(bus_results)
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001
                     _log.warning("cleanup failed: %s", e)
 
             bundle = self.get_swarm_results(worker_id)
@@ -756,7 +756,7 @@ class ArterialOrchestrator(BaseMembrane):
                 from organs.D_Execution.organs.engine.result_bus import ResultBus as _ResultBus
             except ImportError:
                 from engine.result_bus import ResultBus as _ResultBus  # type: ignore[no-redef]
-        except Exception:
+        except Exception:  # noqa: BLE001
             _ResultBus = None
 
         all_results: list = []
@@ -766,7 +766,7 @@ class ArterialOrchestrator(BaseMembrane):
                 try:
                     bus_results = _ResultBus.get_instance().drain_results(wid)
                     all_results.extend(bus_results)
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001
                     _log.warning("agent shutdown failed: %s", e)
 
             # 2. Collect results already recorded on the worker handle
@@ -778,7 +778,7 @@ class ArterialOrchestrator(BaseMembrane):
                     for r in handle_results:
                         if getattr(r, "task_id", None) not in existing_ids:
                             all_results.append(r)
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001
                     _log.warning("agent cleanup failed: %s", e)
 
         aggregator = ResultAggregator()

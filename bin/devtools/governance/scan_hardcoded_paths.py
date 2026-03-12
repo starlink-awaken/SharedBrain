@@ -254,7 +254,7 @@ def scan_directory(root_dir: Path) -> list[PathIssue]:
 
         except SyntaxError as e:
             click.echo(f"Warning: Could not parse {rel_path}: {e}", err=True)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             click.echo(f"Warning: Error scanning {rel_path}: {e}", err=True)
 
     return all_issues

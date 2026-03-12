@@ -276,7 +276,7 @@ class TestTraceIntegratorMocked:
                     slo_db=":memory:",
                     alerts_db=":memory:",
                 )
-        except Exception:
+        except Exception:  # noqa: BLE001
             return None
 
     def test_trace_integrator_importable_or_skipped(self):

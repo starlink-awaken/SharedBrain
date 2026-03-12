@@ -360,10 +360,10 @@ def test_ac8_agent_cli_hatcher_registered():
         if hasattr(handle, "process") and handle.process is not None:
             try:
                 handle.process.wait(timeout=3)
-            except Exception:
+            except Exception:  # noqa: BLE001
                 try:
                     handle.process.terminate()
-                except Exception:
+                except Exception:  # noqa: BLE001
                     pass
 
     except ValueError as exc:
@@ -374,7 +374,7 @@ def test_ac8_agent_cli_hatcher_registered():
             )
         # Other ValueErrors (e.g. missing field) are acceptable — agent_cli IS wired
         # The important thing is we didn't get "Unsupported handler_type"
-    except Exception:
+    except Exception:  # noqa: BLE001
         # Any other exception (process errors, etc.) is fine —
         # what we're testing is that 'agent_cli' is a KNOWN handler_type
         pass

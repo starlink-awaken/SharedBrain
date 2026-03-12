@@ -73,11 +73,11 @@ _auto_ignite()
 # ----------------------------------------------
 
 class EconomyController(BaseMembrane):
-    def __init__(self):
+    def __init__(self, db_path: str | None = None) -> None:  # db_path accepted for test compat
         super().__init__(metadata_path="D-Economy/organs/main_controller.py")
         _log.info("✨ [Organ] Economy Controller activated.")
 
-    def validate_internal_state(self): return True
+    def validate_internal_state(self) -> bool: return True
 
 if __name__ == "__main__":
     ctrl = EconomyController()

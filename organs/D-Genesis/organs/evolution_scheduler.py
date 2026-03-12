@@ -106,7 +106,7 @@ class EvolutionScheduler(BaseMembrane):
             try:
                 self._check_and_trigger()
                 self._stats["checks"] += 1
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 logger.error("[EvolutionScheduler] Error in check: %s", exc)
                 self._stats["errors"] += 1
             time.sleep(self._check_interval)
@@ -143,7 +143,7 @@ class EvolutionScheduler(BaseMembrane):
                     return len(rl._experience_buffer)
                 if hasattr(rl, "experience_count"):
                     return rl.experience_count
-        except Exception:
+        except Exception:  # noqa: BLE001
             pass
         return 0
 
@@ -158,7 +158,7 @@ class EvolutionScheduler(BaseMembrane):
             logger.info(
                 "[EvolutionScheduler] RL training triggered (#%d)", trigger.trigger_count
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             logger.warning("[EvolutionScheduler] RL training failed: %s", exc)
 
     def _fire_archetype_distillation(self, trigger: EvolutionTrigger, now: float) -> None:
@@ -173,7 +173,7 @@ class EvolutionScheduler(BaseMembrane):
                 "[EvolutionScheduler] Archetype distillation triggered (#%d)",
                 trigger.trigger_count,
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             logger.warning("[EvolutionScheduler] Archetype distillation failed: %s", exc)
 
     def notify_experience(self, experience_count: int) -> None:

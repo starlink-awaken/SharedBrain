@@ -43,6 +43,42 @@ Summary: "A2A Swarm Protocol with SynapseRouter bridge for unified envelope rout
 _log = logging.getLogger(__name__)
 
 
+class DeliveryResult(dict):
+    """A JSON-RPC frame dict that is also awaitable for async transport delivery.
+
+    Sync callers receive a regular dict (the JSON-RPC frame).
+    Async callers can ``await`` the result to trigger transport delivery and
+    receive a delivery-status dict.  This dual nature preserves 100% backward
+    compatibility with existing synchronous call sites while enabling the new
+    asyncio queue transport layer.
+    """
+
+    __slots__ = ("_target_id",)
+
+    def __init__(self, frame: dict[str, Any], target_id: str) -> None:
+        super().__init__(frame)
+        self._target_id = target_id
+
+    def __await__(self):  # type: ignore[override]
+        return self._deliver().__await__()
+
+    async def _deliver(self) -> dict[str, Any]:
+        """Attempt to deliver this frame via the asyncio queue transport."""
+        try:
+            from nucleus.Z_Spore.engine.message_transport import deliver  # noqa: PLC0415
+
+            delivered = await deliver(self._target_id, dict(self))
+            if delivered:
+                return {
+                    "jsonrpc": "2.0",
+                    "result": {"status": "delivered", "target": self._target_id},
+                    "id": self.get("id"),
+                }
+        except Exception:  # noqa: BLE001 — transport is best-effort, never block callers
+            pass
+        return dict(self)
+
+
 # 异常定义
 class A2AProtocolError(Exception):
     pass
@@ -115,31 +151,63 @@ class A2AProtocol(BaseMembrane):
             return False
 
     def send_request(
-        self, from_agent: str, to_agent: str, method: str, params: dict[str, Any]
-    ) -> dict[str, Any]:
-        """发起 A2A 请求（封装 JSON-RPC 2.0）。"""
-        # 1. 扣税 (A2A_REQUEST)
-        if not self._deduct_tax(from_agent, "REQUEST"):
+        self,
+        from_agent: str,
+        to_agent: str = "",
+        method: str | dict[str, Any] | None = None,
+        params: dict[str, Any] | None = None,
+    ) -> "DeliveryResult":  # noqa: UP037 — forward reference, class defined above in same file
+        """发起 A2A 请求（封装 JSON-RPC 2.0）。
+
+        Supports two calling conventions:
+
+        **New 3-arg async convention** (transport-aware, awaitable):
+            ``result = await protocol.send_request(target_id, method_str, params_dict)``
+            Detected when the third positional argument is a ``dict`` (the params).
+            Awaiting the result delivers the frame via the asyncio queue transport.
+
+        **Legacy 4-arg sync convention** (backward compatible):
+            ``frame = protocol.send_request(from_agent, to_agent, method_str, params_dict)``
+            Detected when the third positional argument is a ``str`` (the method name).
+            Returns a dict-like ``DeliveryResult`` identical to the previous raw frame.
+
+        In both cases the return value is a ``DeliveryResult`` — a dict subclass
+        that is also awaitable, so sync callers are completely unaffected.
+        """
+        # ── Detect calling convention ──────────────────────────────────────────
+        if isinstance(method, dict) or (method is None and params is None):
+            # New convention: send_request(target_id, method_str, params_dict)
+            actual_target = from_agent
+            actual_method = to_agent
+            actual_params: dict[str, Any] = (method or {}) if isinstance(method, dict) else {}
+            actual_from = ""  # sender unknown in target-only convention
+        else:
+            # Legacy convention: send_request(from_agent, to_agent, method_str, params)
+            actual_target = to_agent
+            actual_method = str(method or "")
+            actual_params = params or {}
+            actual_from = from_agent
+
+        # 1. 扣税 (A2A_REQUEST) — only when sender is known
+        if actual_from and not self._deduct_tax(actual_from, "REQUEST"):
             raise AuthError("Insufficient EU for A2A communication.")
 
         msg_id = str(uuid.uuid4())
         frame = {
             "jsonrpc": "2.0",
             "id": msg_id,
-            "method": method,
-            "params": params,
+            "method": actual_method,
+            "params": actual_params,
             "metadata": {
-                "sender": from_agent,
-                "receiver": to_agent,
+                "sender": actual_from,
+                "receiver": actual_target,
                 "timestamp": time.time(),
                 "version": self.version,
             },
         }
 
         self._msg_count += 1
-        # 在物理层，实际发送应由底层 transport 或 MCP 路由完成
-        # 这里返回封装好的帧供上层调度
-        return frame
+        return DeliveryResult(frame, actual_target)
 
     def send_response(
         self,
@@ -348,6 +416,15 @@ class A2AProtocol(BaseMembrane):
                 results.append(fut.result())
 
         return results
+
+    async def receive_message(self, agent_id: str, timeout: float = 30.0) -> dict[str, Any] | None:
+        """Receive the next inbound message for agent_id from the transport.
+
+        Returns None on timeout or if the agent is not registered.
+        """
+        from nucleus.Z_Spore.engine.message_transport import receive  # noqa: PLC0415
+
+        return await receive(agent_id, timeout=timeout)
 
     def get_stats(self) -> dict[str, Any]:
         return {

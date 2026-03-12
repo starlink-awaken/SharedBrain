@@ -361,7 +361,7 @@ class TestConcurrency:
                 task_id = scheduler.submit_task(f"agent-{thread_id}", f"cmd-{thread_id}", {})
                 with lock:
                     task_ids.append(task_id)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         threads = [threading.Thread(target=submit, args=(i,)) for i in range(10)]

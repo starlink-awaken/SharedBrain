@@ -47,7 +47,7 @@ class ClaudeCodeAdapter(ICliAdapter):
 
         try:
             result = asyncio.run(coordinator.call("bos://economy/ledger/balance"))
-        except Exception:
+        except Exception:  # noqa: BLE001
             return None
 
         if isinstance(result, dict) and result.get("status") == "success":
@@ -112,5 +112,5 @@ class ClaudeCodeAdapter(ICliAdapter):
             try:
                 process.terminate()
                 return True
-            except Exception:
+            except Exception:  # noqa: BLE001
                 return False

@@ -315,7 +315,7 @@ class TreeSitterExtractor:
 
                     parser = tree_sitter.Parser(lang_obj)
                     self._parsers[lang] = parser
-                except (ImportError, AttributeError, Exception) as e:
+                except (ImportError, AttributeError, Exception) as e:  # noqa: BLE001
                     _log.debug(f"Could not load tree-sitter parser for {lang}: {e}")
         _log.debug(f"TreeSitterExtractor initialised with parsers: {list(self._parsers.keys())}")
 
@@ -422,7 +422,7 @@ class TreeSitterExtractor:
                         traverse(child)
 
                 traverse(tree.root_node)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 _log.error(f"Tree-sitter parse error: {e}")
                 entities, relations = _extract_regex(source_code, language, file_path)
                 method = "fallback_regex_after_error"

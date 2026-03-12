@@ -78,7 +78,7 @@ try:
     _pt_spec.loader.exec_module(_pt_mod)
     PrimordialSoil = _pt_mod.PrimordialSoil
     _has_primordial = True
-except Exception:
+except Exception:  # noqa: BLE001
     PrimordialSoil = None  # type: ignore[assignment,misc]
     _has_primordial = False
 

@@ -41,7 +41,7 @@ def check_file(file_path: Path) -> list[str]:
     """Check a Python file for quality issues."""
     try:
         content = file_path.read_text(encoding="utf-8")
-    except Exception:
+    except Exception:  # noqa: BLE001
         return []
 
     issues = []

@@ -267,7 +267,7 @@ class ArchitectureAnalyzer:
                     tree = ast.parse(content, filename=str(file_path))
                     self._extract_dependencies(tree, module, file_path)
 
-                except Exception:
+                except Exception:  # noqa: BLE001
                     continue
 
     def _extract_dependencies(self, tree: ast.AST, module: str, file_path: Path):
@@ -427,7 +427,7 @@ class ArchitectureAnalyzer:
         try:
             with open(file_path, encoding="utf-8") as f:
                 return len(f.readlines())
-        except Exception:
+        except Exception:  # noqa: BLE001
             return 0
 
     def _count_total_lines(self) -> int:

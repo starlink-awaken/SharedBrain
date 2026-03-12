@@ -356,7 +356,7 @@ class TestMembranePerformance:
                 for _ in range(100):
                     result = validator_with_spec.validate_operation(op)
                     results.append(result.success)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append((thread_id, str(e)))
 
         # 启动 10 个线程

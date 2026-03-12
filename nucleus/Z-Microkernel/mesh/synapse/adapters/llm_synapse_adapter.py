@@ -138,7 +138,7 @@ class LLMSynapseAdapter(ISynapseWorker):
                 payload=result,
                 eu_budget=0.0,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             self._error_count += 1
             _log.error(f"LLMSynapseAdapter error: {e}")
             return MessageEnvelope(

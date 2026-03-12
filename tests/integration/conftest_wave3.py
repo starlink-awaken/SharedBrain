@@ -135,7 +135,7 @@ def inject_base_membrane_stub() -> None:
         try:
             import importlib
             importlib.import_module("nucleus.Z_Microkernel.organs.metabolic_watchdog")
-        except Exception:
+        except Exception:  # noqa: BLE001
             mw_stub = types.ModuleType("nucleus.Z_Microkernel.organs.metabolic_watchdog")
             sys.modules["nucleus.Z_Microkernel.organs.metabolic_watchdog"] = mw_stub
 

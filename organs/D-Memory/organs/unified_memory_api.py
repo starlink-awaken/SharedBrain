@@ -174,7 +174,7 @@ class UnifiedMemoryAPI(BaseMembrane):
         try:
             from organs.D_Memory.organs.services.memory_sifter import MemorySifter  # noqa: PLC0415
             self._sifter: MemorySifter | None = MemorySifter()
-        except Exception:
+        except Exception:  # noqa: BLE001
             self._sifter = None
 
     async def query(
@@ -251,7 +251,7 @@ class UnifiedMemoryAPI(BaseMembrane):
                 sifted_nodes = await self._sifter.sift(q, nodes)
                 sifted_keys = {n.key for n in sifted_nodes[:limit]}
                 merged = [item for item in merged if item.dedup_key() in sifted_keys]
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 _log.debug("MemorySifter unavailable (fail-open): %s", exc)
         elapsed_ms = (time.monotonic() - t0) * 1000
         return QueryResult(

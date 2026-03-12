@@ -68,7 +68,7 @@ class VectorIndexer:
                 self.ollama_url, json={"model": "bge-m3", "prompt": text}, timeout=10
             )
             return response.json().get("embedding", [])
-        except Exception:
+        except Exception:  # noqa: BLE001
             _log.info("⚠️ [Indexer] Embedding failed: {e}")
             return []
 
@@ -149,7 +149,7 @@ class VectorIndexer:
                 node_vector = json.loads(row["vector"])
                 score = self.cosine_similarity(query_vector, node_vector)
                 results.append((row["node_id"], score, row["summary"]))
-            except Exception:
+            except Exception:  # noqa: BLE001
                 continue
 
         conn.close()

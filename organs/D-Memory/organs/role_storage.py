@@ -417,6 +417,6 @@ class RoleStorage:
                     data["state"] = json.loads(data["state"])
                     data["metadata"] = json.loads(data["metadata"]) if data["metadata"] else {}
                     results.append(RoleProfile.from_dict(data))
-                except Exception:
+                except Exception:  # noqa: BLE001
                     continue
             return results

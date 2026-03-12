@@ -132,7 +132,7 @@ def test_rwlock_multiple_readers():
             lock.acquire_read()
             results.append(1)
             lock.release_read()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             errors.append(e)
 
     threads = [threading.Thread(target=read_work) for _ in range(5)]

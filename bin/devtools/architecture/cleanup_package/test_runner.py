@@ -220,7 +220,7 @@ class TestRunner:
                     )
                 ]
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.error(f"Failed to execute tests: {e}")
             return TestResult(
                 passed=False,

@@ -514,5 +514,5 @@ class SessionStorage(BaseMembrane):
                 with managed_connection(sqlite3.connect(self.db_path)) as conn:
                     conn.execute("SELECT 1")
             return True
-        except Exception:
+        except Exception:  # noqa: BLE001
             return False

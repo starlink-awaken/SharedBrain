@@ -266,7 +266,7 @@ class MetacognitionScheduler:
         while not self._stop_event.wait(timeout=self._interval_s):
             try:
                 self._run_reflection_cycle()
-            except Exception:  # pragma: no cover — absorb transient errors
+            except Exception:  # pragma: no cover — absorb transient errors  # noqa: BLE001
                 _log.exception("[MetacognitionScheduler] error during reflection")
         _log.debug("[MetacognitionScheduler] loop exiting")
 
@@ -295,7 +295,7 @@ class MetacognitionScheduler:
         for cb in callbacks:
             try:
                 cb(report)
-            except Exception:  # pragma: no cover
+            except Exception:  # pragma: no cover  # noqa: BLE001
                 _log.exception("[MetacognitionScheduler] callback error")
 
         _log.info(
@@ -318,7 +318,7 @@ class MetacognitionScheduler:
             stats.slo_endpoints = len(slo_status)
             stats.slo_passing = sum(1 for s in slo_status.values() if s.slo_ok)
             stats.slo_failing = sum(1 for s in slo_status.values() if not s.slo_ok)
-        except Exception:
+        except Exception:  # noqa: BLE001
             _log.debug("[MetacognitionScheduler] SLO stats unavailable", exc_info=True)
 
         # --- Audit stats ---
@@ -333,7 +333,7 @@ class MetacognitionScheduler:
             stats.audit_error_count = sum(
                 1 for e in recent if e.severity == "ERROR"
             )
-        except Exception:
+        except Exception:  # noqa: BLE001
             _log.debug(
                 "[MetacognitionScheduler] Audit stats unavailable", exc_info=True
             )

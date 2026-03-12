@@ -170,7 +170,7 @@ class FaultInjector:
             recovery_time = time.perf_counter() - recovery_start
             inject_result.recovery_time = recovery_time
             inject_result.system_state = "recovered"
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             inject_result.exception = e
             inject_result.system_state = "failed"
 
@@ -207,7 +207,7 @@ class CPUOverloadInjector(FaultInjector):
                 success=True,
                 duration=time.perf_counter() - start_time,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return FaultInjectionResult(
                 fault_type=FaultType.CPU_OVERLOAD,
                 success=False,
@@ -242,7 +242,7 @@ class MemoryLeakInjector(FaultInjector):
                 success=True,  # 内存耗尽也是成功注入
                 exception=e,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return FaultInjectionResult(
                 fault_type=FaultType.MEMORY_LEAK,
                 success=False,
@@ -297,7 +297,7 @@ class DBConnectionFailInjector(FaultInjector):
                     success=True,
                     duration=time.perf_counter() - start_time,
                 )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return FaultInjectionResult(
                 fault_type=FaultType.DB_CONNECTION_FAIL,
                 success=True,  # 抛出异常说明注入成功
@@ -349,7 +349,7 @@ class TimeoutInjector(FaultInjector):
             result.duration = time.perf_counter() - start_time
             return result
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return FaultInjectionResult(
                 fault_type=FaultType.TIMEOUT,
                 success=False,
@@ -380,7 +380,7 @@ class ResilienceValidator:
             try:
                 heal_check()
                 result.system_state = "recovered"
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 result.system_state = "failed"
                 result.exception = e
 
@@ -405,7 +405,7 @@ class ResilienceValidator:
                     result.system_state = "healthy"
                 else:
                     result.system_state = "failed"
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 result.system_state = "failed"
                 result.exception = e
 

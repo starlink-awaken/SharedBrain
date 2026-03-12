@@ -583,7 +583,7 @@ class TestConcurrency:
                     capabilities=["cap"],
                 )
                 registry.register_agent(card)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 with lock:
                     errors.append(e)
 
@@ -605,7 +605,7 @@ class TestConcurrency:
             try:
                 task = TaskRequest(task_id=f"task-{thread_id}", required_capabilities=["cap"])
                 registry.submit_task(task)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 with lock:
                     errors.append(e)
 

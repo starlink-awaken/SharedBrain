@@ -58,7 +58,7 @@ def test(name: str, func):
         passed_tests += 1
         print("✅ PASSED")
         return True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         failed_tests += 1
         print(f"❌ FAILED: {str(e)}")
         import traceback

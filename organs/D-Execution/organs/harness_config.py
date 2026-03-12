@@ -33,7 +33,7 @@ class HarnessConfig:
             if isinstance(data.get("harness"), dict):
                 data = data["harness"]
             return cls(data)
-        except Exception:
+        except Exception:  # noqa: BLE001
             return cls()
 
     def get(self, key: str, default: Any = None) -> Any:

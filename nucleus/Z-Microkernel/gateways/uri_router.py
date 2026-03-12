@@ -122,7 +122,7 @@ class URIRouter(IOrgan):
         try:
             # Register core components that might have URI-callable methods
             _log.info("[*] Core organs registered")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.warning(f"⚠️ [URIRouter] Failed to auto-register core organs: {e}")
 
     def resolve(self, uri: str) -> Callable | None:
@@ -307,7 +307,7 @@ class URIRouter(IOrgan):
                 return handler(params)
             else:
                 return handler()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return {"status": "error", "message": f"Failed to resolve URI: {str(e)}"}
 
     def get_metrics(self) -> dict[str, Any]:

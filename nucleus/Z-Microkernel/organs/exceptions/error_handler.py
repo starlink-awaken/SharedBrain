@@ -232,7 +232,7 @@ class ErrorHandler:
 
         try:
             return strategy(exception)
-        except Exception as recovery_error:
+        except Exception as recovery_error:  # noqa: BLE001
             return RecoveryResult(
                 status=RecoveryStatus.FAILED,
                 message=f"Recovery failed: {str(recovery_error)}",

@@ -421,7 +421,7 @@ class TestTriggerEngine:
                     engine.register_hook(HookPhase.ON_ACCESS, handler, priority=i)
                     result = engine.on_access(sample_operation)
                     results.append((thread_id, result))
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append((thread_id, str(e)))
 
         # 启动多个线程

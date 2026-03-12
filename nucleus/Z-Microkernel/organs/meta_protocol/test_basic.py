@@ -39,7 +39,7 @@ def test_imports():
     try:
         print("✅ All imports successful")
         return True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"❌ Import failed: {e}")
         return False
 
@@ -57,7 +57,7 @@ def test_service_singleton():
         assert instance1 is instance2, "Singleton pattern failed"
         print("✅ Singleton pattern works")
         return True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"❌ Singleton test failed: {e}")
         return False
 
@@ -143,7 +143,7 @@ def test_operations():
         print("✅ op7: Knowledge First works")
 
         return True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"❌ Operations test failed: {e}")
         import traceback
         traceback.print_exc()
@@ -171,7 +171,7 @@ def test_worker():
         print("✅ Worker heartbeat() works")
 
         return True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"❌ Worker test failed: {e}")
         import traceback
         traceback.print_exc()
@@ -208,7 +208,7 @@ def test_boundary_protocols():
         print("✅ Escalation protocol works")
 
         return True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"❌ Boundary protocols test failed: {e}")
         import traceback
         traceback.print_exc()

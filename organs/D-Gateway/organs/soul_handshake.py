@@ -230,7 +230,7 @@ class SoulHandshake(BaseMembrane):
                     timeout=3.0,
                 )
                 synced.append(peer_id)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 logger.debug(f"[SoulHandshake] sync_state failed for {peer_id}: {exc}")
                 failed.append(peer_id)
 

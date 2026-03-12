@@ -155,7 +155,7 @@ def cmd_clear(args):
         resolver = EnvResolver()
         resolver.clear_cache()
         click.echo("✅ EnvResolver 缓存已清除")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         click.echo(f"⚠️  清除 EnvResolver 缓存失败: {e}")
 
     try:
@@ -168,7 +168,7 @@ def cmd_clear(args):
             manager = LinkManager(Path(tmpdir), Path(tmpdir))
             manager.clear_cache()
             click.echo("✅ LinkManager 缓存已清除")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         click.echo(f"⚠️  清除 LinkManager 缓存失败: {e}")
 
 
@@ -193,7 +193,7 @@ def cmd_stats(args):
             click.echo(f"  缓存大小: {cache_stats['size']} 项")
             click.echo(f"  缓存键: {', '.join(cache_stats.get('keys', []))}")
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         click.echo(f"\n⚠️  EnvResolver 统计获取失败: {e}")
 
     # _SandboxManager 统计
@@ -213,7 +213,7 @@ def cmd_stats(args):
         if idle_time > 0:
             click.echo(f"  空闲时间: {idle_time:.1f} 秒")
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         click.echo(f"\n⚠️  SandboxManager 统计获取失败: {e}")
 
     click.echo("\n" + "=" * 80 + "\n")

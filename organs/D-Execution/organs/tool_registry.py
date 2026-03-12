@@ -179,7 +179,7 @@ class ToolRegistry:
                 is_error=True,
                 error_message=str(e),
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.exception("Tool '%s' execution error: %s", name, e)
             return ToolResult(
                 call_id=call_id,
@@ -249,7 +249,7 @@ class ToolRegistry:
                 is_error=True,
                 error_message=f"Tool '{name}' execution timed out after {timeout}s",
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.exception("Tool '%s' async invoke error: %s", name, e)
             return ToolResult(
                 call_id=call_id,

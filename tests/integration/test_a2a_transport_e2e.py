@@ -5,9 +5,14 @@
 # ---
 from __future__ import annotations
 
-import asyncio
 import pytest
-from nucleus.Z_Spore.engine.message_transport import register_agent, deliver, receive, unregister_agent
+
+from nucleus.Z_Spore.engine.message_transport import (
+    deliver,
+    receive,
+    register_agent,
+    unregister_agent,
+)
 
 
 @pytest.mark.asyncio

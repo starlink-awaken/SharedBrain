@@ -68,7 +68,7 @@ class TestConsensusMonitorChaos(unittest.TestCase):
         )
         try:
             self._patcher.start()
-        except Exception:
+        except Exception:  # noqa: BLE001
             self._patcher = None  # Bus patching not critical
 
         # Mock hatcher to track terminate() calls
@@ -79,7 +79,7 @@ class TestConsensusMonitorChaos(unittest.TestCase):
         if self._patcher is not None:
             try:
                 self._patcher.stop()
-            except Exception:
+            except Exception:  # noqa: BLE001
                 pass
 
     # ── Helper ────────────────────────────────────────────────────────────────

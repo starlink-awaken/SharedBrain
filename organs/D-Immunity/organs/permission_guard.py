@@ -293,7 +293,7 @@ class PermissionGuard(BaseMembrane):
         if context.budget_eu:
             try:
                 quota_allowed, quota_reason = self._check_quota(context.role_id, context.budget_eu)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 _log.error("quota_check failed, defaulting to DENIED: %s", e)
                 return PermissionResult.DENIED, "quota check unavailable"
             if not quota_allowed:

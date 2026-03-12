@@ -288,7 +288,7 @@ class MetabolicWatchdog(BaseMembrane, IMetabolicMonitor):
         for worker_id, track in snapshot.items():
             try:
                 self._evaluate(track)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 logger.warning(f"[MetabolicWatchdog] Error evaluating worker='{worker_id}': {exc}")
 
     def _evaluate(self, track: _WorkerTrack) -> None:
@@ -338,7 +338,7 @@ class MetabolicWatchdog(BaseMembrane, IMetabolicMonitor):
         if cb is not None:
             try:
                 cb(worker_id, new_state)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 logger.warning(f"[MetabolicWatchdog] State callback error for '{worker_id}': {exc}")
         else:
             logger.debug(
@@ -395,7 +395,7 @@ class MetabolicWatchdog(BaseMembrane, IMetabolicMonitor):
         try:
             self._synapse_registry.unregister(synapse_id)
             logger.info(f"[MetabolicWatchdog] Unregistered '{synapse_id}' from SynapseRegistry.")
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             logger.debug(
                 f"[MetabolicWatchdog] SynapseRegistry unregister skipped for "
                 f"'{synapse_id}': {exc}"
@@ -437,7 +437,7 @@ class MetabolicWatchdog(BaseMembrane, IMetabolicMonitor):
                 summary=f"WORKER_POST_MORTEM:{handle.worker_id}:{reason}",
                 content=str(post_mortem),
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             logger.debug(f"[MetabolicWatchdog] Message bus publish failed (non-fatal): {exc}")
 
     # ─── Helpers ─────────────────────────────────────────────────────────────
@@ -448,7 +448,7 @@ class MetabolicWatchdog(BaseMembrane, IMetabolicMonitor):
             from nucleus.Z_Microkernel.organs.synapse_registry import get_synapse_registry
 
             self._synapse_registry = get_synapse_registry()
-        except Exception:
+        except Exception:  # noqa: BLE001
             self._synapse_registry = None
 
     def _init_postmortem_db(self) -> None:
@@ -470,7 +470,7 @@ class MetabolicWatchdog(BaseMembrane, IMetabolicMonitor):
                     )"""
                 )
             self._postmortem_db = db_path
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             logger.debug("[MetabolicWatchdog] postmortem_db init skipped: %s", exc)
             self._postmortem_db = None
 
@@ -490,7 +490,7 @@ class MetabolicWatchdog(BaseMembrane, IMetabolicMonitor):
                     (row_id, agent_id, reason, json.dumps(details or {}, default=str), time.time()),
                 )
             logger.info("[MetabolicWatchdog] Postmortem written for %s: %s", agent_id, reason)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             logger.warning("[MetabolicWatchdog] Failed to write postmortem: %s", exc)
 
     def _freeze_agent(self, agent_id: str) -> None:
@@ -499,7 +499,7 @@ class MetabolicWatchdog(BaseMembrane, IMetabolicMonitor):
             try:
                 self._synapse_registry.quarantine(agent_id)
                 logger.info("[MetabolicWatchdog] Agent %s quarantined via SynapseRegistry", agent_id)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 logger.warning("[MetabolicWatchdog] quarantine(%s) failed: %s", agent_id, exc)
         else:
             logger.warning("[MetabolicWatchdog] No SynapseRegistry — cannot quarantine %s", agent_id)

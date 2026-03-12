@@ -47,7 +47,7 @@ def migrate():
             _log.info("  Column already renamed or doesn't exist.")
         else:
             raise
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         _log.error("Migration failed: %s", e)
     finally:
         conn.close()

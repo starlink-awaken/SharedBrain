@@ -381,7 +381,7 @@ class CognitiveGateway(BaseMembrane):
                                 snippet = self._extract_symbol_snippet(code, symbol, path)
                                 if snippet:
                                     return snippet
-                        except Exception:
+                        except Exception:  # noqa: BLE001
                             continue
         return None
 
@@ -399,7 +399,7 @@ class CognitiveGateway(BaseMembrane):
                         snippet = "\n".join(lines[start:end])
                         rel_path = os.path.relpath(filepath, _PROJECT_ROOT)
                         return f"Code Symbol: {symbol} (in {rel_path})\n```python\n{snippet}\n```"
-        except Exception:
+        except Exception:  # noqa: BLE001
             pass
         return None
 

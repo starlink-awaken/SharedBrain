@@ -168,7 +168,7 @@ class TestDispatchToSwarm:
             try:
                 h = orch.dispatch_to_swarm("parallel task")
                 handles.append(h)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 errors.append(exc)
 
         threads = [threading.Thread(target=_worker) for _ in range(10)]
@@ -471,7 +471,7 @@ class TestResultBusThreadSafety:
                 barrier.wait()
                 for _ in range(RESULTS_PER_THREAD):
                     bus.post_result(_make_task_result(worker_id))
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 errors.append(exc)
 
         threads = [threading.Thread(target=_poster) for _ in range(NUM_THREADS)]

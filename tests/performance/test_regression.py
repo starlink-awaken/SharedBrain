@@ -297,7 +297,7 @@ class TestLoadTest:
             try:
                 for _ in range(50):
                     AgentCardFactory.create()
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 with lock:
                     errors.append(e)
 

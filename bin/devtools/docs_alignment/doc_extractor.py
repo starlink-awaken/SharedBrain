@@ -208,7 +208,7 @@ class DocStatementExtractor:
                 try:
                     frontmatter_str = match.group(1)
                     return yaml.safe_load(frontmatter_str) or {}
-                except Exception:
+                except Exception:  # noqa: BLE001
                     pass
         return {}
 
@@ -370,7 +370,7 @@ class DocStatementExtractor:
                         raw_content=yaml_content,
                     )
                     declarations.append(decl)
-            except Exception:
+            except Exception:  # noqa: BLE001
                 pass
 
         return declarations

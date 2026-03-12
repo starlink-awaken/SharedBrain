@@ -113,7 +113,7 @@ def _ensure_db():
                 )
             """
             )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _log.info("⚠️ [Bridge] Failed to initialize MCP DB at %s: %s", DB_PATH, exc)
 
 
@@ -136,11 +136,11 @@ def agent_receive(target):
                 msg = {"id": r[0], "source": r[1], "content": r[2], "phase": r[3], "summary": r[4]}
                 try:
                     msg["content"] = json.loads(r[2])
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001
                     _log.warning("message content JSON decode failed: %s", exc)
                 messages.append(msg)
                 cursor.execute("UPDATE messages SET status='read' WHERE id=?", (r[0],))
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _log.info("[Bridge Error] %s", exc)
 
     return messages
@@ -153,7 +153,7 @@ def agent_ack(msg_id):
             cursor = conn.cursor()
             cursor.execute("UPDATE messages SET status='processed' WHERE id=?", (msg_id,))
         return True
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _log.info("[Bridge Error] %s", exc)
         return False
 
@@ -180,7 +180,7 @@ def agent_send(source, target, phase, summary, content, constraints=""):
                 ),
             )
         return msg_id
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _log.info("[Bridge Error] %s", exc)
         return None
 
@@ -212,7 +212,7 @@ def agent_send_envelope(envelope) -> str:
                 )
                 return None
 
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         # 限流器故障时记录警告但允许发送（fail-open）
         _log.debug("⚠️ [Rate Limiter] Error (fail-open): %s", exc)
 
@@ -249,7 +249,7 @@ def agent_send_envelope(envelope) -> str:
     except sqlite3.OperationalError as exc:
         _log.info("⚠️ [Bridge Error] Database locked or unavailable: %s", exc)
         return None
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _log.info("[Bridge Error] %s", exc)
         return None
 
@@ -272,7 +272,7 @@ def agent_receive_envelopes(target) -> list:
                 try:
                     if r[4]:
                         payload = json.loads(r[4])
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001
                     _log.warning("message payload JSON decode failed: %s", exc)
                 env = MessageEnvelope(
                     id=r[0],
@@ -286,7 +286,7 @@ def agent_receive_envelopes(target) -> list:
                 )
                 envelopes.append(env)
                 cursor.execute("UPDATE messages SET status='read' WHERE id=?", (r[0],))
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _log.info("[Bridge Error] %s", exc)
     return envelopes
 
@@ -318,7 +318,7 @@ def register_node(node_id, role, node_type="passive"):
                 (node_id, role, node_type, now),
             )
         return True
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _log.info("[Registry Error] %s", exc)
         return False
 
@@ -332,7 +332,7 @@ def heartbeat(node_id):
                 "UPDATE nodes SET last_heartbeat=?, status='online' WHERE id=?",
                 (time.time(), node_id),
             )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         _log.warning("node heartbeat update failed: %s", e)
 
 
@@ -350,7 +350,7 @@ def get_online_nodes(timeout_seconds=30):
             rows = cursor.fetchall()
             for r in rows:
                 active_nodes.append({"id": r[0], "role": r[1], "type": r[2], "status": r[3]})
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         _log.info(f"[Registry Error] {e}")
     return active_nodes
 
@@ -374,7 +374,7 @@ def run_epilogue(worker_id: str, lessons_learned: str) -> bool:
         from nucleus.Z_Microkernel.organs.uri_router import Router
 
         result = asyncio.run(Router.call(uri, params))
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _log.warning("Epilogue failed for %s: %s", worker_id, exc)
         return False
 

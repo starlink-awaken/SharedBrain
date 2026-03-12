@@ -167,7 +167,7 @@ class TestAgentFileSystem:
                     ("partial.txt", "hash123", 100, time.time(), time.time(), "text/plain", "{}"),
                 )
                 raise Exception("Simulated failure")
-        except Exception:
+        except Exception:  # noqa: BLE001
             pass
 
         # Verify rollback
@@ -249,7 +249,7 @@ class TestAgentFileSystem:
             try:
                 agentfs.write_file(f"concurrent_{num}.txt", f"content_{num}")
                 results.append(num)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 print(f"    Error in thread {num}: {e}")
 
         # Launch concurrent writes
@@ -504,7 +504,7 @@ def run_tests():
         try:
             test()
             passed += 1
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             failed += 1
             print(f"  ✗ Failed: {e}")
             import traceback

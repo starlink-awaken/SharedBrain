@@ -125,7 +125,7 @@ class AsyncWriteQueue:
                 )
             conn.commit()
             conn.close()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             logger.error(f"❌ [D-Genesis] Batch write failed: {e}")
 
 
@@ -176,7 +176,7 @@ class EvolutionForge(BaseMembrane):
                 return {"status": "success", "archetype_name": component_name}
             else:
                 return {"status": "error", "message": "Failed to commit archetype"}
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return {"status": "error", "message": f"Distillation process failed: {str(e)}"}
 
     def _calculate_roi(self, content: str, consumed_eu: float) -> float:

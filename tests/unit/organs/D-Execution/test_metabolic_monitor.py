@@ -109,7 +109,7 @@ class MetabolicMonitor:
                 )
 
             return True
-        except Exception:
+        except Exception:  # noqa: BLE001
             return False
 
     def validate_internal_state(self):
@@ -349,7 +349,7 @@ class TestIntegration:
             try:
                 particle = IntentParticle(particle_id, "@Developer", 50.0)
                 monitor.settle(particle)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 with lock:
                     errors.append(e)
 

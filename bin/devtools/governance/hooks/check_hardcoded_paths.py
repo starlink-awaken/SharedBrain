@@ -62,7 +62,7 @@ def check_file(file_path: Path) -> list:
                     })
                     break
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         click.echo(f"⚠️  Warning: Could not read {file_path}: {e}")
 
     return violations

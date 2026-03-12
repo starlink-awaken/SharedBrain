@@ -91,7 +91,7 @@ class ConnectionManager:
         for connection in self.active_connections:
             try:
                 await connection.send_json(message)
-            except Exception:
+            except Exception:  # noqa: BLE001
                 # Connection might be closed
                 pass
 

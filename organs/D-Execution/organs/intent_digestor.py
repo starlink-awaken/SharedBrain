@@ -323,7 +323,7 @@ class IntentDigestor(BaseMembrane):
                         particles[i].dependencies.append(particles[dep_idx].id)
 
             return particles
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.error(f"❌ [Digestor] Vision 拆解失败: {e}")
             return self._vision_symphony_decomposition(root)
 

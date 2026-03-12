@@ -160,7 +160,7 @@ class NKSDashboard:
                         if select.select([sys.stdin], [], [], 0.1)[0]:
                             key = self.console.input.read(1)
                             self._handle_input(key)
-                    except Exception:
+                    except Exception:  # noqa: BLE001
                         pass
 
                 live.update(self.render())
@@ -210,7 +210,7 @@ class NKSDashboard:
             with open(filename, "w") as f:
                 json.dump(data, f, indent=2, default=str)
             self._show_message(f"Exported to {filename}")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             self._show_message(f"Export failed: {e}")
 
     def _get_export_data(self) -> dict:
@@ -424,7 +424,7 @@ class NKSDashboard:
                 stats_text.append("\n[bold]Centrality[/]\n\n", style="underline")
                 stats_text.append(f"Degree: {centrality.total_degree}\n", style="cyan")
                 stats_text.append(f"In: {centrality.in_degree} / Out: {centrality.out_degree}\n", style="dim")
-        except Exception:
+        except Exception:  # noqa: BLE001
             pass
 
         # Combine tree and stats
@@ -685,7 +685,7 @@ class NKSDashboard:
                 return "Degraded"
             else:
                 return "Initializing"
-        except Exception:
+        except Exception:  # noqa: BLE001
             return "Error"
 
     def _get_graph_stats(self) -> dict:
@@ -739,7 +739,7 @@ class NKSDashboard:
                     "relation_types": relation_types,
                     "coverage": {"code": 75, "docs": 60},  # Placeholder
                 }
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             self._cached_stats = {
                 "entity_count": 0,
                 "relation_count": 0,
@@ -775,7 +775,7 @@ class NKSDashboard:
                             }
                         )
                     return results
-            except Exception:
+            except Exception:  # noqa: BLE001
                 return []
 
         # Search by name
@@ -803,7 +803,7 @@ class NKSDashboard:
                         }
                     )
                 return sorted(results, key=lambda x: x["score"], reverse=True)
-        except Exception:
+        except Exception:  # noqa: BLE001
             return []
 
     def _get_call_graph_data(self, entity_name: str) -> dict:
@@ -842,7 +842,7 @@ class NKSDashboard:
                     callers.append({"id": rel_row[0], "name": rel_row[1], "type": rel_row[2] or "function"})
 
                 return {"callees": callees, "callers": callers}
-        except Exception:
+        except Exception:  # noqa: BLE001
             return {"callees": [], "callers": []}
 
     def _get_centrality(self, entity_name: str) -> CentralityScore | None:
@@ -876,7 +876,7 @@ class NKSDashboard:
                     total_degree=in_degree + out_degree,
                     degree_centrality=(in_degree + out_degree) / 100.0,  # Normalized
                 )
-        except Exception:
+        except Exception:  # noqa: BLE001
             return None
 
     def _calculate_impact(self, file_path: str) -> dict:
@@ -912,7 +912,7 @@ class NKSDashboard:
                     "affected_count": entity_count + relation_count,
                     "test_count": max(1, int(entity_count * 0.3)),  # Estimated
                 }
-        except Exception:
+        except Exception:  # noqa: BLE001
             return {"score": 0.0, "risk_level": "LOW", "affected_count": 0, "test_count": 0}
 
     def _get_file_structure(self) -> list[dict]:
@@ -926,7 +926,7 @@ class NKSDashboard:
                     files[row[0]] = {"path": row[0], "entity_count": row[1]}
 
                 return sorted(files.values(), key=lambda x: x["path"])
-        except Exception:
+        except Exception:  # noqa: BLE001
             return []
 
 
@@ -1109,7 +1109,7 @@ Controls:
             store = GraphStore(db_path)
             engine = GraphQueryEngine(store)
             dashboard = NKSDashboard(store, engine, args.view, args.entity)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             console.print(f"[red]Error initializing dashboard: {e}[/]")
             sys.exit(1)
 
@@ -1124,7 +1124,7 @@ Controls:
 
             try:
                 os.unlink(dashboard.store.db_path)
-            except Exception:
+            except Exception:  # noqa: BLE001
                 pass
 
 

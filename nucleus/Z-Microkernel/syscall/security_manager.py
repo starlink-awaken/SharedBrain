@@ -228,7 +228,7 @@ class SecurityManager(IOrgan):
             try:
                 metadata = self._fetch_from_registry(artifact_id)
                 expected_hash = metadata.signature if metadata else None
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 if self.signature_verification == "strict":
                     result = ValidationResult(
                         status=ValidationStatus.ERROR,

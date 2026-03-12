@@ -184,7 +184,7 @@ def test_uri_router_import():
             print(f"  Checks: {checks}")
             return False
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"✗ URIRouter import failed: {e}")
         return False
 

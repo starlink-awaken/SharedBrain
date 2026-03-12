@@ -136,7 +136,7 @@ class MetabolicLock(_BaseMembrane):
             if cpu_pct > 90:
                 return False
             return True
-        except Exception:
+        except Exception:  # noqa: BLE001
             return True  # If psutil unavailable, don't block
 
     def monitor_agent_resources(
@@ -191,7 +191,7 @@ class MetabolicLock(_BaseMembrane):
                 "exceeded_mem": exceeded_mem,
                 "status": status,
             }
-        except (ImportError, Exception):
+        except (ImportError, Exception):  # noqa: BLE001
             return {
                 "agent_id": agent_id,
                 "pid": pid,

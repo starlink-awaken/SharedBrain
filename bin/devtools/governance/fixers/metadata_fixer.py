@@ -85,7 +85,7 @@ class MetadataFixer(BaseFixer):
         # Read file content
         try:
             content = file_path.read_text(encoding="utf-8")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return FixResult(
                 success=False,
                 issue_id=issue.id,
@@ -144,7 +144,7 @@ class MetadataFixer(BaseFixer):
         if not dry_run:
             try:
                 file_path.write_text(new_content, encoding="utf-8")
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 return FixResult(
                     success=False,
                     issue_id=issue.id,

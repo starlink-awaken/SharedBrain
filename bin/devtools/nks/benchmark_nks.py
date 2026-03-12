@@ -228,7 +228,7 @@ class NKSBenchmark:
                             kb = int(line.split()[1])
                             memory_gb = kb / (1024 * 1024)
                             break
-            except Exception:
+            except Exception:  # noqa: BLE001
                 pass
 
         return SystemInfo(
@@ -307,7 +307,7 @@ class NKSBenchmark:
                 result = self.extractor.extract_from_file(content, str(file_path), "python")
                 total_entities += len(result.entities)
                 total_relations += len(result.relations)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 if os.environ.get("BOS_DEBUG"):
                     click.echo(f"  Error extracting {file_path}: {e}")
 
@@ -333,7 +333,7 @@ class NKSBenchmark:
             content = file_path.read_text(encoding="utf-8", errors="ignore")
             result = self.extractor.extract_from_file(content, str(file_path), "python")
             return len(result.entities), len(result.relations)
-        except Exception:
+        except Exception:  # noqa: BLE001
             return 0, 0
 
     def benchmark_parallel_extraction(
@@ -415,7 +415,7 @@ class NKSBenchmark:
                         store.add_entity(entity)
                         total_entities += 1
 
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001
                     if os.environ.get("BOS_DEBUG"):
                         click.echo(f"  Error indexing {file_path}: {e}")
 
@@ -465,7 +465,7 @@ class NKSBenchmark:
                         store.add_entity(entity)
                         total_entities += 1
 
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001
                     if os.environ.get("BOS_DEBUG"):
                         click.echo(f"  Error indexing {file_path}: {e}")
 
@@ -538,7 +538,7 @@ class NKSBenchmark:
             def get_call_graph():
                 try:
                     return query_engine.get_call_graph(center_id, depth=2, direction="both")
-                except Exception:
+                except Exception:  # noqa: BLE001
                     return {}
 
             _, cold_time = self._measure_time(get_call_graph)
@@ -625,7 +625,7 @@ class NKSBenchmark:
                     store.add_entity(entity)
                     total_entities += 1
 
-            except Exception:
+            except Exception:  # noqa: BLE001
                 pass
 
         current, peak = tracemalloc.get_traced_memory()

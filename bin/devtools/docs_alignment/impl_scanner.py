@@ -188,7 +188,7 @@ class ImplementationScanner:
         try:
             content = file_path.read_text(encoding="utf-8")
             tree = ast.parse(content, filename=str(file_path))
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             click.echo(f"  ⚠️  解析失败：{file_path} - {e}")
             return entities
 
@@ -332,7 +332,7 @@ class ImplementationScanner:
             if hasattr(arg, "annotation") and arg.annotation:
                 try:
                     param["type"] = ast.unparse(arg.annotation)
-                except Exception:
+                except Exception:  # noqa: BLE001
                     pass
             parameters.append(param)
 
@@ -342,7 +342,7 @@ class ImplementationScanner:
             if hasattr(node.args.vararg, "annotation") and node.args.vararg.annotation:
                 try:
                     param["type"] = ast.unparse(node.args.vararg.annotation)
-                except Exception:
+                except Exception:  # noqa: BLE001
                     pass
             parameters.append(param)
 
@@ -352,7 +352,7 @@ class ImplementationScanner:
             if hasattr(node.args.kwarg, "annotation") and node.args.kwarg.annotation:
                 try:
                     param["type"] = ast.unparse(node.args.kwarg.annotation)
-                except Exception:
+                except Exception:  # noqa: BLE001
                     pass
             parameters.append(param)
 
@@ -363,7 +363,7 @@ class ImplementationScanner:
         if hasattr(node, "returns") and node.returns:
             try:
                 return ast.unparse(node.returns)
-            except Exception:
+            except Exception:  # noqa: BLE001
                 pass
         return None
 

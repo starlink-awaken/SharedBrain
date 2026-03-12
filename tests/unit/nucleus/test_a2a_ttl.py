@@ -14,10 +14,7 @@ from __future__ import annotations
 
 import time
 
-import pytest
-
 from nucleus.interfaces.synapse import MessageEnvelope
-
 
 # ---------------------------------------------------------------------------
 # Helpers

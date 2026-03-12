@@ -405,7 +405,7 @@ class TestAuditLogger:
                     logger_no_persistence.log_operation_validated(
                         f"op_{thread_id}_{i}", "src", "tgt", True
                     )
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append((thread_id, str(e)))
 
         # 启动多个线程

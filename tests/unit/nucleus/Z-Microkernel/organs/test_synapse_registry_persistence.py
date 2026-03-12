@@ -213,5 +213,5 @@ def test_persist_record_handles_db_error_gracefully(db_path):
             registry.register(synapse)
             # Record may or may not be in memory depending on where exception hits
             # The important thing is no unhandled exception propagated
-        except Exception:
+        except Exception:  # noqa: BLE001
             pytest.fail("SynapseRegistry.register raised an unexpected exception on DB error")

@@ -32,7 +32,7 @@ def has_frontmatter(path: Path) -> bool:
         text = path.read_text(encoding="utf-8", errors="replace")
         # Check if the block is within a docstring or just raw
         return "---" in text[:500]
-    except Exception:
+    except Exception:  # noqa: BLE001
         return True  # skip unreadable files
 
 

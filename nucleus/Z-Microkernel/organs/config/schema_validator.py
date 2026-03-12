@@ -274,7 +274,7 @@ class SchemaValidator:
                     rule_def.get("description", f"Rule '{rule_name}' violated"),
                     rule=rule_name,
                 )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             result.add_warning(
                 "top_level", f"Rule '{rule_name}' evaluation failed: {e}", rule=rule_name
             )

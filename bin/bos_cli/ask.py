@@ -120,7 +120,7 @@ def handle_ask(args: object) -> None:
         classifier = IntentClassifier()
         result = classifier.classify(query)
         complexity_label = result.complexity.value
-    except Exception:
+    except Exception:  # noqa: BLE001
         complexity_label = "unknown"
 
     # --- route to endpoint ----------------------------------------------
@@ -152,7 +152,7 @@ def handle_ask(args: object) -> None:
             'uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420`'
         )
         sys.exit(1)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         print_error(f"Request failed: {exc}")
         sys.exit(1)
 

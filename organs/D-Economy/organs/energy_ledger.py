@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 import os
+import sqlite3 as _sqlite3
 from enum import Enum
 from typing import Any
 
@@ -57,6 +58,33 @@ class InsufficientEnergyError(Exception):
         )
 
 
+class _PersistentConn:
+    """Wraps a sqlite3 connection so that close() is a no-op.
+
+    Used for in-memory databases where the schema must survive across
+    multiple get_connection() calls on the same EnergyLedger instance.
+    """
+
+    def __init__(self, conn: Any) -> None:
+        self._conn = conn
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._conn, name)
+
+    def close(self) -> None:
+        pass  # intentional no-op: keep the in-memory DB alive
+
+    def __enter__(self) -> _PersistentConn:
+        return self
+
+    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> bool:
+        if exc_type is None:
+            self._conn.commit()
+        else:
+            self._conn.rollback()
+        return False
+
+
 class EnergyLedger(BaseMembrane):
     """能量代谢的物理执行器官。"""
 
@@ -67,14 +95,28 @@ class EnergyLedger(BaseMembrane):
     )
 
     def __init__(self, db_path: str | None = None) -> None:
-        self.db_path = db_path or os.environ.get(
+        raw_path = db_path or os.environ.get(
             "BOS_ECONOMY_DB", str(ProjectPaths.get_db_path("economy", "metabolic.db"))
         )
+        # For :memory: databases, keep one persistent connection open for the
+        # entire lifetime of this instance. sqlite3 plain ":memory:" creates
+        # a separate empty DB on each connect() call, so callers cannot
+        # open-and-close connections freely.
+        if raw_path == ":memory:":
+            _raw_conn = _sqlite3.connect(":memory:", check_same_thread=False)
+            _raw_conn.row_factory = _sqlite3.Row
+            self._mem_conn: Any = _PersistentConn(_raw_conn)
+            self.db_path = ":memory:"  # kept for informational purposes only
+        else:
+            self._mem_conn = None
+            self.db_path = raw_path
         super().__init__(metadata_path="D-Economy/organs/energy_ledger.py")
         self.mode = MetabolicMode(os.environ.get("BOS_METABOLIC_MODE", "strict").lower())
         self.initialize()
 
     def _get_connection(self) -> Any:
+        if self._mem_conn is not None:
+            return self._mem_conn
         return PersistenceProvider.get_connection(self.db_path)
 
     def initialize(self, initial_balance: float = 100_000.0) -> None:
@@ -99,10 +141,14 @@ class EnergyLedger(BaseMembrane):
         CREATE INDEX IF NOT EXISTS idx_transactions_timestamp ON eu_ledger(timestamp);
         CREATE INDEX IF NOT EXISTS idx_transactions_agent_time ON eu_ledger(agent_id, timestamp);
         """
-        PersistenceProvider.initialize_db(self.db_path, schema)
-
-        # 检查是否需要注入创世 Nectar
-        with PersistenceProvider.get_connection(self.db_path) as conn:
+        # Use a single connection so that :memory: DBs work correctly.
+        # (Each sqlite3.connect(":memory:") is a fresh DB; opening two separate
+        # connections would lose the schema created by the first one.)
+        conn = self._get_connection()
+        try:
+            # FIRST: create schema so the table exists before any SELECT
+            conn.executescript(schema)
+            # THEN: inject genesis Nectar if the ledger is empty
             cursor = conn.execute("SELECT COUNT(*) FROM eu_ledger")
             if cursor.fetchone()[0] == 0:
                 conn.execute(
@@ -116,6 +162,9 @@ class EnergyLedger(BaseMembrane):
                         "Genesis Nectar",
                     ),
                 )
+                conn.commit()
+        finally:
+            conn.close()
 
     def _handle_consume(self, params: dict[str, Any]) -> dict[str, Any]:
         """处理能量扣除请求。"""
@@ -125,7 +174,7 @@ class EnergyLedger(BaseMembrane):
         memo = params.get("reason", "")
 
         try:
-            conn = PersistenceProvider.get_connection(self.db_path)
+            conn = self._get_connection()
             try:
                 with conn:
                     # 获取当前余额
@@ -280,7 +329,7 @@ class EnergyLedger(BaseMembrane):
         return {"status": "success", "success": True, "balance": self.get_balance()}
 
     def get_balance(self) -> float:
-        with PersistenceProvider.get_connection(self.db_path) as conn:
+        with self._get_connection() as conn:
             row = conn.execute(
                 "SELECT balance_after FROM eu_ledger ORDER BY id DESC LIMIT 1"
             ).fetchone()
@@ -295,7 +344,7 @@ class EnergyLedger(BaseMembrane):
         Returns:
             Mapping of agent_id → latest balance_after value.
         """
-        with PersistenceProvider.get_connection(self.db_path) as conn:
+        with self._get_connection() as conn:
             rows = conn.execute(
                 """
                 SELECT agent_id, balance_after
@@ -369,7 +418,7 @@ class EnergyLedger(BaseMembrane):
               AND timestamp >= ?
         """
         try:
-            with PersistenceProvider.get_connection(self.db_path) as conn:
+            with self._get_connection() as conn:
                 rows = conn.execute(query, (cutoff,)).fetchall()
         except (OSError, RuntimeError, AttributeError) as exc:
             _log.warning("get_llm_cost_summary: DB unavailable: %s", exc)

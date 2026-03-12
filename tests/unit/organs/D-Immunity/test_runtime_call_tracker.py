@@ -199,7 +199,7 @@ class TestTriggerFreeze:
             # Should complete silently
             try:
                 t._trigger_freeze("agent-no-guard")
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 pytest.fail(f"_trigger_freeze raised unexpectedly: {exc}")
 
     def test_trigger_freeze_handles_exception_gracefully(self):
@@ -215,7 +215,7 @@ class TestTriggerFreeze:
         ):
             try:
                 t._trigger_freeze("agent-err")
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 pytest.fail(f"_trigger_freeze raised unexpectedly: {exc}")
 
 
@@ -255,7 +255,7 @@ class TestResetAgent:
         t = _make_tracker()
         try:
             t.reset_agent("ghost-agent")
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             pytest.fail(f"reset_agent on unknown agent raised: {exc}")
 
 
@@ -266,7 +266,7 @@ class TestMembraneHook:
         rct._INSTANCE = object()  # type: ignore[assignment]
         try:
             membrane_hook("organ", "agent", "op")
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             pytest.fail(f"membrane_hook raised: {exc}")
 
     def test_membrane_hook_records_call(self):

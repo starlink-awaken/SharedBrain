@@ -197,7 +197,7 @@ class TestURIRouterCore:
         try:
             _run(self.router.resolve("bos://phantom/unknown"))
             pytest.fail("Expected an exception but none was raised")
-        except (KeyError, Exception):
+        except (KeyError, Exception):  # noqa: BLE001
             pass  # Any exception is acceptable
 
 
@@ -361,7 +361,7 @@ class TestBOSURIErrorCases:
         try:
             result = _run(self.router.call("bos://", {}))
             assert result.get("status") == "error"
-        except (ValueError, KeyError, Exception):
+        except (ValueError, KeyError, Exception):  # noqa: BLE001
             pass  # Raising is also acceptable
 
     def test_missing_domain_segment_errors(self):
@@ -369,7 +369,7 @@ class TestBOSURIErrorCases:
         try:
             result = _run(self.router.call("bos://economy", {}))
             assert result.get("status") == "error"
-        except (ValueError, Exception):
+        except (ValueError, Exception):  # noqa: BLE001
             pass  # Raising is acceptable
 
     def test_handler_exception_propagates_as_error_dict(self):

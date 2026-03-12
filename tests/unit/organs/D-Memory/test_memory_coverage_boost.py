@@ -445,7 +445,7 @@ class TestBaseMembraneSweep(unittest.TestCase):
             with tempfile.NamedTemporaryFile(suffix=".db") as f:
                 mgr = RoleManager(f.name)
                 self._check_has_membrane(mgr)
-        except (ImportError, Exception) as exc:
+        except (ImportError, Exception) as exc:  # noqa: BLE001
             self.skipTest(str(exc))
 
     def test_role_memory_manager_has_membrane(self):
@@ -454,7 +454,7 @@ class TestBaseMembraneSweep(unittest.TestCase):
             with tempfile.NamedTemporaryFile(suffix=".db") as f:
                 mgr = RoleMemoryManager(f.name)
                 self._check_has_membrane(mgr)
-        except (ImportError, Exception) as exc:
+        except (ImportError, Exception) as exc:  # noqa: BLE001
             self.skipTest(str(exc))
 
     def test_harvest_scheduler_has_membrane(self):

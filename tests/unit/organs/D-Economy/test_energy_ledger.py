@@ -76,7 +76,7 @@ class TestEnergyLedger:
         try:
             ledger.deduct_usage("@test_user", "UNKNOWN_OP")
             raise AssertionError("余额不足且非应急操作时应抛出InsufficientEnergyError")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             # Check for the exception class name in string representation if class not imported
             # Or better, check type name
             assert "InsufficientEnergyError" in str(

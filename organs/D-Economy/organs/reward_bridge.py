@@ -164,7 +164,7 @@ class RewardBridge(BaseMembrane):
         if cb is not None:
             try:
                 cb(record)
-            except Exception as exc:  # pragma: no cover
+            except Exception as exc:  # pragma: no cover  # noqa: BLE001
                 _log.warning("Reward callback for domain %r raised: %s", domain, exc)
 
         _log.debug(

@@ -48,7 +48,7 @@ def check_yaml_frontmatter(file_path: Path) -> tuple[bool, list[str]]:
     """Check if file has valid YAML frontmatter."""
     try:
         content = file_path.read_text(encoding="utf-8")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return False, [f"Failed to read: {e}"]
 
     # Check for YAML frontmatter

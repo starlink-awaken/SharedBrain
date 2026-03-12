@@ -441,7 +441,7 @@ def governance_submit(
             requester=requester,
         )
         return {"request_id": result.id, "status": result.status, "message": "submitted"}
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return {"error": str(e), "status": "failed"}
 
 
