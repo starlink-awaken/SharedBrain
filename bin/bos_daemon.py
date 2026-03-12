@@ -296,90 +296,92 @@ def start_daemon(
     LOG_DIR.mkdir(parents=True, exist_ok=True)
 
     # 启动进程
-    log_fh = open(LOG_FILE, "a")  # noqa: WPS515
-    try:
-        # API 服务器
-        api_proc = subprocess.Popen(
-            [
-                sys.executable,
-                "-m",
-                "uvicorn",
-                "bos_daemon.api:app",
-                "--host",
-                host,
-                "--port",
-                str(api_port),
-                "--log-level",
-                log_level,
-            ],
-            env=env,
-            stdout=log_fh,
-            stderr=log_fh,
-            start_new_session=detach,
+    # NOTE: use `with` to guarantee the file handle is closed on any exception,
+    # including PermissionError / OSError beyond FileNotFoundError.
+    # Popen() duplicates the fd internally, so closing log_fh after spawn is safe.
+    with open(LOG_FILE, "a") as log_fh:  # noqa: WPS515
+        try:
+            # API 服务器
+            api_proc = subprocess.Popen(
+                [
+                    sys.executable,
+                    "-m",
+                    "uvicorn",
+                    "bos_daemon.api:app",
+                    "--host",
+                    host,
+                    "--port",
+                    str(api_port),
+                    "--log-level",
+                    log_level,
+                ],
+                env=env,
+                stdout=log_fh,
+                stderr=log_fh,
+                start_new_session=detach,
+            )
+
+            # Health 服务器
+            health_proc = subprocess.Popen(
+                [
+                    sys.executable,
+                    "-m",
+                    "bos_daemon.main",
+                ],
+                env=env,
+                stdout=log_fh,
+                stderr=log_fh,
+                start_new_session=detach,
+            )
+
+            # MCP 服务器
+            mcp_proc = subprocess.Popen(
+                [
+                    sys.executable,
+                    "-c",
+                    _build_mcp_runner(mcp_port, REPO_ROOT),
+                ],
+                env=env,
+                stdout=log_fh,
+                stderr=log_fh,
+                start_new_session=detach,
+            )
+
+        except FileNotFoundError:
+            _log.error("uvicorn 未找到。请安装: pip install uvicorn")
+            return False
+
+        # 保存 PID
+        PID_FILE.write_text(
+            json.dumps(
+                {
+                    "api_pid": api_proc.pid,
+                    "health_pid": health_proc.pid,
+                    "mcp_pid": mcp_proc.pid,
+                }
+            )
         )
 
-        # Health 服务器
-        health_proc = subprocess.Popen(
-            [
-                sys.executable,
-                "-m",
-                "bos_daemon.main",
-            ],
-            env=env,
-            stdout=log_fh,
-            stderr=log_fh,
-            start_new_session=detach,
+        _log.info(
+            "正在启动 B-OS 守护进程 (API PID %d, Health PID %d, MCP PID %d) 端口 %d/%d/%d",
+            api_proc.pid,
+            health_proc.pid,
+            mcp_proc.pid,
+            api_port,
+            health_port,
+            mcp_port,
         )
 
-        # MCP 服务器
-        mcp_proc = subprocess.Popen(
-            [
-                sys.executable,
-                "-c",
-                _build_mcp_runner(mcp_port, REPO_ROOT),
-            ],
-            env=env,
-            stdout=log_fh,
-            stderr=log_fh,
-            start_new_session=detach,
-        )
-
-    except FileNotFoundError:
-        log_fh.close()
-        _log.error("uvicorn 未找到。请安装: pip install uvicorn")
-        return False
-
-    # 保存 PID
-    PID_FILE.write_text(
-        json.dumps(
-            {
-                "api_pid": api_proc.pid,
-                "health_pid": health_proc.pid,
-                "mcp_pid": mcp_proc.pid,
-            }
-        )
-    )
-
-    _log.info(
-        "正在启动 B-OS 守护进程 (API PID %d, Health PID %d, MCP PID %d) 端口 %d/%d/%d",
-        api_proc.pid,
-        health_proc.pid,
-        mcp_proc.pid,
-        api_port,
-        health_port,
-        mcp_port,
-    )
-
-    # 等待健康检查
-    if _wait_for_health(api_port, health_port, mcp_port):
-        _log.info("守护进程已启动，端口 %d", api_port)
-        return True
-    else:
-        log_fh.flush()
-        _log.error("守护进程在 15 秒内未变为健康状态")
-        _print_log_tail(lines=20)
-        _log.error("   查看完整日志: %s", LOG_FILE)
-        return False
+        # 等待健康检查
+        if _wait_for_health(api_port, health_port, mcp_port):
+            _log.info("守护进程已启动，端口 %d", api_port)
+            return True
+        else:
+            log_fh.flush()
+            _log.error("守护进程在 15 秒内未变为健康状态")
+            _print_log_tail(lines=20)
+            _log.error("   查看完整日志: %s", LOG_FILE)
+            return False
 
 
 def stop_daemon() -> bool:

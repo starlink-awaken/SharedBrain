@@ -340,3 +340,96 @@ class TestDeadLetterHandling:
         for frame in frames:
             assert frame["method"] == "notify"
             assert frame["params"]["x"] == 1
+
+
+# ---------------------------------------------------------------------------
+# 5. Native fanout() method on A2AProtocol
+# ---------------------------------------------------------------------------
+
+
+class TestNativeFanout:
+    """Tests for A2AProtocol.fanout() — the built-in parallel delivery primitive."""
+
+    def test_a2a_fanout_returns_per_agent_results(self, proto: A2AProtocol) -> None:
+        """fanout() must return one (agent_id, success, response) tuple per target.
+
+        Each tuple must carry the correct agent ID and a truthy success flag when
+        send_request completes without error.
+        """
+        targets = ["agent-1", "agent-2", "agent-3"]
+        results = proto.fanout(
+            from_agent="hub",
+            targets=targets,
+            method="task.ping",
+            params={"ts": 0},
+        )
+
+        assert len(results) == len(targets)
+
+        # Build a lookup by agent_id for order-independent assertions
+        by_id = {agent_id: (success, resp) for agent_id, success, resp in results}
+
+        for t in targets:
+            assert t in by_id, f"Missing result for {t}"
+            success, resp = by_id[t]
+            assert success is True, f"Expected success for {t}"
+            # Response should be the JSON-RPC frame dict
+            assert isinstance(resp, dict)
+            assert resp.get("jsonrpc") == "2.0"
+            assert resp["metadata"]["receiver"] == t
+            assert resp["metadata"]["sender"] == "hub"
+            assert resp["method"] == "task.ping"
+
+    def test_a2a_fanout_isolates_failures(self, proto: A2AProtocol) -> None:
+        """fanout() must capture per-target exceptions and not abort the whole batch.
+
+        When one agent's send raises (simulated via a patched send_request), all
+        other agents must still receive their messages successfully.
+        """
+        from unittest.mock import patch
+
+        targets = ["ok-agent-a", "bad-agent", "ok-agent-b"]
+
+        original_send = proto.send_request
+
+        def _patched_send(from_agent: str, to_agent: str, method: str, params: dict) -> dict:
+            if to_agent == "bad-agent":
+                raise RuntimeError("simulated transport failure")
+            return original_send(from_agent, to_agent, method, params)
+
+        with patch.object(proto, "send_request", side_effect=_patched_send):
+            results = proto.fanout(
+                from_agent="hub",
+                targets=targets,
+                method="task.run",
+                params={"job": "x"},
+            )
+
+        assert len(results) == len(targets)
+
+        by_id = {agent_id: (success, resp) for agent_id, success, resp in results}
+
+        # The two healthy agents must succeed
+        for good in ("ok-agent-a", "ok-agent-b"):
+            assert good in by_id
+            success, resp = by_id[good]
+            assert success is True, f"{good} should have succeeded"
+            assert isinstance(resp, dict)
+
+        # The bad agent must be recorded as failed, not omitted
+        assert "bad-agent" in by_id
+        bad_success, bad_resp = by_id["bad-agent"]
+        assert bad_success is False, "bad-agent should be marked as failed"
+        assert "simulated transport failure" in bad_resp
+
+    def test_a2a_fanout_empty_targets_returns_empty(self, proto: A2AProtocol) -> None:
+        """fanout() with no targets must return an empty list without error."""
+        results = proto.fanout(from_agent="hub", targets=[], method="ping", params={})
+        assert results == []
+
+    def test_a2a_fanout_message_count_tracks_all_sends(self, proto: A2AProtocol) -> None:
+        """fanout() must increment the message counter once per successful send."""
+        start = proto.get_stats()["total_messages"]
+        targets = ["t1", "t2", "t3", "t4"]
+        proto.fanout(from_agent="hub", targets=targets, method="sync", params={})
+        assert proto.get_stats()["total_messages"] == start + len(targets)
