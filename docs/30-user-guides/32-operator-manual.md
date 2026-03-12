@@ -119,7 +119,7 @@ Run this procedure at the start of each working session before submitting new in
 ./bin/bos status
 ```
 
-Expected output confirms three healthy ports: 7420 (API), 7433 (MCP), 8080 (health).
+Expected output confirms three healthy ports: 7420 (API), 7421 (MCP), 8080 (health).
 If any port is not responding, proceed to section 8.
 
 ### Step 2 — Health endpoint deep check
@@ -135,7 +135,7 @@ Expected response structure:
   "status": "healthy",
   "daemon":  { "status": "healthy", "uptime_seconds": 3600 },
   "workers": { "status": "healthy", "active_count": 4 },
-  "mcp":     { "status": "healthy", "port": 7433 }
+  "mcp":     { "status": "healthy", "port": 7421 }
 }
 ```
 
@@ -184,8 +184,7 @@ The same error appearing 3+ times indicates a systemic issue requiring action.
 |------|---------|-------------|----------|-------|
 | **7420** | B-OS REST API | `BOS_API_PORT` | HTTP/JSON | Primary interface for all BOS-URI calls |
 | **8080** | Health server | `BOS_HEALTH_PORT` | HTTP/JSON | Liveness probe; `GET /health` |
-| **7433** | MCP SSE server | `BOS_MCP_PORT` | HTTP + SSE | Model Context Protocol for AI clients |
-| **7421** | Governance dashboard | hardcoded | HTTP | `bin/devtools/governance/dashboard/server.py` |
+| **7421** | MCP SSE server | `BOS_MCP_PORT` | HTTP + SSE | Model Context Protocol for AI clients |
 
 All ports bind to `127.0.0.1` by default. Set `BOS_API_HOST=0.0.0.0` to expose
 externally — only behind a reverse proxy with authentication.
@@ -390,7 +389,7 @@ pgrep -a -f uvicorn | grep bos_daemon || echo "Daemon not found - safe to restar
 # 2. Check for orphan processes holding ports
 lsof -i :7420
 lsof -i :8080
-lsof -i :7433
+lsof -i :7421
 
 # 3. Terminate any orphan process (use the PID from lsof output above)
 #    Example: kill 12345
@@ -428,17 +427,17 @@ BOS_LOG_LEVEL=DEBUG python3 -m uvicorn bos_daemon.api:app --host 127.0.0.1 --por
 ### 8.2 MCP connection refused
 
 **Symptoms**: AI client (Claude Desktop, Cursor, etc.) cannot connect to
-the MCP server at `http://localhost:7433/mcp`.
+the MCP server at `http://localhost:7421/mcp`.
 
 ```bash
 # Check MCP health directly
-curl -s http://127.0.0.1:7433/health
+curl -s http://127.0.0.1:7421/health
 
 # Check which port MCP is configured on
-echo "MCP port: ${BOS_MCP_PORT:-7433}"
+echo "MCP port: ${BOS_MCP_PORT:-7421}"
 
 # Check for a process already using that port
-lsof -i :7433
+lsof -i :7421
 
 # Restart MCP server
 ./bin/bos mcp stop
@@ -542,8 +541,8 @@ ls -la organs/ | grep "^l"
 | Check | Command |
 |-------|---------|
 | Is MCP process running? | `pgrep -a -f mcp_server` |
-| Port in use by another process? | `lsof -i :7433` |
-| Port override in environment? | `echo "${BOS_MCP_PORT:-7433}"` |
+| Port in use by another process? | `lsof -i :7421` |
+| Port override in environment? | `echo "${BOS_MCP_PORT:-7421}"` |
 | Check MCP startup log | `tail -20 logs/mcp_server.log` |
 
 ### 9.3 Test suite failures
