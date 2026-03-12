@@ -288,12 +288,13 @@ class WorkerPool:
                 logger.error("Slot %d unexpected error: %s", slot_id, exc)
 
     async def _execute_task(self, task: dict) -> dict:
-        """执行一个任务 dict，返回结果 dict。
+        """执行一个任务 dict，返回原始结果 dict（_worker_loop 负责包装 status）。
 
         task 格式:
           {"type": "llm_generate", "request": {...}}
           {"type": "tool_call", "tool": "...", "args": {...}}
           {"type": "passthrough", "payload": {...}}  # 直接返回 payload
+          {<any>}  # 无 type 键 → 整体作为 payload 返回（向后兼容）
 
         Subclasses may override for domain-specific dispatch.
         """
@@ -301,7 +302,10 @@ class WorkerPool:
         task_type = task.get("type", "passthrough")
 
         if task_type == "passthrough":
-            return {"status": "done", "result": task.get("payload", {})}
+            # If task carries a "payload" key, return that; otherwise return the whole task dict
+            if "payload" in task:
+                return task["payload"]
+            return task  # backward compat: task IS the payload
 
         if task_type == "llm_generate":
             # 尝试使用 LLMProviderFactory（如果可用）
@@ -314,16 +318,13 @@ class WorkerPool:
                     req_data = task.get("request", {})
                     request = LLMRequest(prompt=req_data.get("prompt", ""))
                     response = provider.generate(request)
-                    return {
-                        "status": "done",
-                        "result": {"content": response.content, "model": response.model},
-                    }
+                    return {"content": response.content, "model": response.model}
             except Exception as e:  # noqa: BLE001
                 logger.warning("LLM generate via factory failed: %s", e)
-            return {"status": "error", "error": "No LLM provider available"}
+            raise RuntimeError("No LLM provider available")
 
-        logger.debug("Unknown task type %s, returning passthrough", task_type)
-        return {"status": "done", "result": task}
+        logger.debug("Unknown task type %s, returning task as-is", task_type)
+        return task
 
     # ------------------------------------------------------------------
     # Background scaler

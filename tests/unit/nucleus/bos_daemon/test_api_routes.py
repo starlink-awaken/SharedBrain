@@ -33,43 +33,28 @@ for p in [str(ROOT), str(INFRA)]:
         sys.path.insert(0, p)
 
 # ---------------------------------------------------------------------------
-# Fixture: import app with external I/O mocked
+# Fixture: import app — nucleus deps degrade gracefully via try/except
 # ---------------------------------------------------------------------------
 
 @pytest.fixture(scope="module")
 def client():
-    """FastAPI TestClient with external dependencies mocked.
+    """FastAPI TestClient.
 
-    Strategy: api.py already guards nucleus imports with try/except, so those
-    will degrade gracefully. We only need to mock:
-      - bos_daemon.metrics.get_metrics_collector  (always imported)
-      - psutil  (always imported)
+    api.py guards all nucleus imports with try/except, so the app loads fine
+    even when optional sub-systems are unavailable.  No patching needed for
+    basic route testing.
     """
     from fastapi.testclient import TestClient
 
-    mock_metrics = MagicMock()
-    mock_metrics.inc = MagicMock()
-    mock_metrics.observe = MagicMock()
-    mock_metrics.set = MagicMock()
-    mock_metrics.render_prometheus = MagicMock(
-        return_value="# HELP bos_test Test\nbos_test 1.0\n"
-    )
-
-    # Evict previously loaded bos_daemon modules to force fresh import
+    # Evict any stale bos_daemon modules so we get a clean app instance
     for mod in list(sys.modules.keys()):
         if "bos_daemon" in mod:
             del sys.modules[mod]
 
-    with (
-        patch("psutil.cpu_percent", return_value=10.0),
-        patch("psutil.virtual_memory", return_value=MagicMock(percent=40.0)),
-    ):
-        from bos_daemon import metrics as _metrics_mod
-        with patch.object(_metrics_mod, "get_metrics_collector", return_value=mock_metrics):
-            from bos_daemon.api import app
+    from bos_daemon.api import app
 
-            with TestClient(app, raise_server_exceptions=False) as tc:
-                yield tc
+    with TestClient(app, raise_server_exceptions=False) as tc:
+        yield tc
 
 
 # =============================================================================
@@ -317,12 +302,12 @@ class TestNotFound:
 
 class TestErrorResponseStructure:
     def test_rpc_router_unavailable_returns_error_status(self, client):
-        """When router is mocked unavailable, RPC should return error dict."""
-        from fastapi.testclient import TestClient
-        from unittest.mock import patch as _patch
+        """When router is forced unavailable, RPC should return structured error."""
+        import bos_daemon.api as _api_mod
 
-        # Force router unavailable scenario
-        with _patch("bos_daemon.api._router_available", False):
+        original = _api_mod._router_available
+        try:
+            _api_mod._router_available = False
             resp = client.post("/bos/rpc", json={"uri": "bos://x/y"})
             assert resp.status_code == 200
             data = resp.json()
@@ -330,8 +315,16 @@ class TestErrorResponseStructure:
             assert "error" in data
             assert "code" in data["error"]
             assert "message" in data["error"]
+        finally:
+            _api_mod._router_available = original
 
     def test_error_response_has_component(self, client):
-        with patch("bos_daemon.api._router_available", False):
+        import bos_daemon.api as _api_mod
+
+        original = _api_mod._router_available
+        try:
+            _api_mod._router_available = False
             data = client.post("/bos/rpc", json={"uri": "bos://x/y"}).json()
             assert "component" in data.get("error", {})
+        finally:
+            _api_mod._router_available = original
