@@ -25,6 +25,7 @@ This script removes all deprecated redirect files and updates imports throughout
 import re
 import sys
 from pathlib import Path
+
 import click
 
 # Project root

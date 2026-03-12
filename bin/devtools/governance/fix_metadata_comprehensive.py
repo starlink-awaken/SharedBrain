@@ -51,6 +51,7 @@ Usage:
 
 import os
 from pathlib import Path
+
 import click
 
 # Root of the repository

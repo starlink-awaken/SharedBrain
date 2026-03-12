@@ -52,10 +52,10 @@ sys.path.insert(
     0, str(Path(__file__).parent.parent.parent / "organs" / "D-Memory" / "organs" / "nks")
 )
 
+import click
 from graph_store import GraphStore
 from query_engine import GraphQueryEngine
 from smart_test_selector import SmartTestSelector
-import click
 
 
 def get_default_paths():

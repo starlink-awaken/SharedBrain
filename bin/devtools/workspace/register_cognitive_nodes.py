@@ -23,8 +23,9 @@ import sqlite3
 import time
 from pathlib import Path
 
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 import click
+
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # 环境定位
 BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())

@@ -25,6 +25,7 @@ Rotates log files based on size and age.
 import gzip
 import shutil
 from pathlib import Path
+
 import click
 
 # Project root

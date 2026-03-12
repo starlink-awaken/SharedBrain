@@ -45,11 +45,12 @@ import logging
 import sys
 from pathlib import Path
 
+import click
+
 # Import D-Immunity components
 from organs.D_Immunity.organs.static import (
     ArchitectureValidator,
 )
-import click
 
 _log = logging.getLogger(__name__)
 

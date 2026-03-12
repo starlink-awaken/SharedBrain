@@ -37,12 +37,12 @@ import argparse
 import sys
 from pathlib import Path
 
+import click
 from adr_manager import ADRManager
 
 # 导入子模块
 from architecture_compliance import ArchitectureComplianceChecker
 from debt_prioritizer import DebtPrioritizer
-import click
 
 
 def cmd_check(args):

@@ -23,6 +23,7 @@ Pre-commit hook: Check for hardcoded database paths
 import re
 import sys
 from pathlib import Path
+
 import click
 
 # Patterns that indicate hardcoded paths

@@ -24,6 +24,7 @@ Removes temporary files older than specified age.
 """
 import time
 from pathlib import Path
+
 import click
 
 # Project root

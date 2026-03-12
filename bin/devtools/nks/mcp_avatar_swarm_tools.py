@@ -24,6 +24,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 
 import os
 import sys
+
 import click
 
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))

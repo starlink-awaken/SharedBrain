@@ -30,8 +30,9 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent.parent.parent
 sys.path.insert(0, str(ROOT))
 
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 import click
+
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 
 def format_size(size: int) -> str:

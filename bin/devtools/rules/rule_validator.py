@@ -36,8 +36,8 @@ from enum import Enum
 from pathlib import Path
 from typing import Optional
 
-import yaml
 import click
+import yaml
 
 
 class RuleLayer(Enum):

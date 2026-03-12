@@ -29,6 +29,7 @@ Replaces them with BOS_ROOT based resolution.
 
 import os
 from pathlib import Path
+
 import click
 
 ROOT = Path(__file__).resolve().parent.parent.parent.parent

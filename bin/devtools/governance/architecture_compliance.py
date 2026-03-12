@@ -42,8 +42,8 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
-import yaml
 import click
+import yaml
 
 
 class Severity(Enum):

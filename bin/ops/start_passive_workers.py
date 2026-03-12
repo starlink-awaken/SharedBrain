@@ -34,9 +34,9 @@ sys.path.append(os.path.join(BOS_ROOT, "nucleus/Z-Microkernel/organs"))
 os.environ["BOS_REGISTRY_DB"] = os.path.join(BOS_ROOT, "registry.db")
 os.environ["BOS_MESSAGES_DB"] = os.path.join(BOS_ROOT, "messages.db")
 
+import click
 from bos_agent_router_bridge import register_node
 from capability_registry import AgentCard, CapabilityRegistry
-import click
 
 
 def run_passive_worker(instance_id, persona, capabilities):

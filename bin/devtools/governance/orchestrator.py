@@ -32,11 +32,12 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+import click
+
 from . import AuditRecord, Diagnosis, FixResult, GovernanceAction, Issue, Policy, ScanContext
 from .auditors import Auditor
 from .fixers import Fixer
 from .scanners import Scanner
-import click
 
 
 @dataclass

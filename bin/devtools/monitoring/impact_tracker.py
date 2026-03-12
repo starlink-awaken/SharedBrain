@@ -45,6 +45,7 @@ import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+
 import click
 
 # Try to import sentence-transformers for semantic analysis

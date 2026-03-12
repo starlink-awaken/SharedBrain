@@ -56,8 +56,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-import yaml
 import click
+import yaml
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")

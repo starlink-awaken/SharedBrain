@@ -45,9 +45,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+import click
+
 from organs.D_Immunity.organs import AuditLedger
 from organs.D_Immunity.organs.static import ArchitectureValidator
-import click
 
 
 def get_staged_files() -> list[Path]:

@@ -31,6 +31,7 @@ Ensures files don't have basic issues.
 import re
 import sys
 from pathlib import Path
+
 import click
 
 

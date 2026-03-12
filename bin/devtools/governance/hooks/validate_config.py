@@ -24,8 +24,8 @@ import json
 import sys
 from pathlib import Path
 
-import yaml
 import click
+import yaml
 
 
 def validate_json(file_path: Path) -> bool:

@@ -24,6 +24,7 @@ Generates a report of disk usage and cleanup statistics.
 """
 from datetime import datetime
 from pathlib import Path
+
 import click
 
 # Project root

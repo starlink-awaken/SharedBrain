@@ -31,6 +31,8 @@ from pathlib import Path
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
+import click
+
 from nucleus.Z_Spore.engine.health_check import (
     get_health_checker,
     print_health_report,
@@ -38,7 +40,6 @@ from nucleus.Z_Spore.engine.health_check import (
 )
 from nucleus.Z_Spore.engine.metrics import get_registry, print_metrics
 from nucleus.Z_Spore.engine.performance_benchmark import PerformanceBenchmark, benchmark
-import click
 
 
 def cmd_metrics(args):

@@ -44,8 +44,9 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from organs.D_Immunity.organs.static import ArchitectureValidator
 import click
+
+from organs.D_Immunity.organs.static import ArchitectureValidator
 
 _log = logging.getLogger(__name__)
 

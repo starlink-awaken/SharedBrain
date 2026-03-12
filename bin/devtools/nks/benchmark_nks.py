@@ -67,13 +67,14 @@ sys.path.insert(0, str(ROOT / "nucleus" / "Z-Microkernel" / "organs"))
 sys.path.insert(0, str(ROOT / "nucleus" / "Z-Spore" / "init"))
 
 # NKS Imports
+import click
+
 from organs.D_Memory.organs.nks.graph_store import (
     Entity,
     GraphStore,
 )
 from organs.D_Memory.organs.nks.query_engine import GraphQueryEngine
 from organs.D_Memory.organs.nks.tree_sitter_extractor import TreeSitterExtractor
-import click
 
 # =============================================================================
 # Data Classes for Benchmark Results

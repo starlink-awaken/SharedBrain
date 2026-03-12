@@ -31,6 +31,7 @@ Checks all .md files for complete YAML frontmatter.
 import re
 import sys
 from pathlib import Path
+
 import click
 
 # Required fields for different file types
