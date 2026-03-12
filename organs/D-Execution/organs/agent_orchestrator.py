@@ -22,6 +22,7 @@ from typing import Any
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.mesh.protocols import bos_agent_router_bridge
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from organs.D_Execution.organs.engine.capability_registry import CapabilityRegistry, TaskRequest  # noqa: PLC0415 same-domain
 
 
 # =============================================================================
