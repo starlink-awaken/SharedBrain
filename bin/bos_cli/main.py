@@ -128,7 +128,7 @@ def handle_status(args):
             _print_error_payload(data, "Failed to fetch daemon health")
             return
 
-        if getattr(args, "json", False):
+        if getattr(args, "json", False) is True:
             import json as _json
             print(_json.dumps(data, indent=2))
             return
@@ -212,7 +212,7 @@ def handle_status(args):
     except Exception:  # noqa: BLE001
         pass
 
-    if getattr(args, "json", False):
+    if getattr(args, "json", False) is True:
         import json as _json
         output = {
             "status": "ok" if not issues else "error",
@@ -559,8 +559,6 @@ def handle_health(args):  # noqa: C901
     except DaemonConnectionError:
         daemon_ok = False
 
-    console.rule("[bold cyan]B-OS CLI Health Check")
-
     # Record the elapsed health-check latency into the SLO dashboard so that
     # --verbose can surface real P50/P95/P99 values (TD-015).
     _elapsed_ms = (time.monotonic() - t0) * 1000
@@ -577,6 +575,22 @@ def handle_health(args):  # noqa: C901
         _get_slo().record("bos_health", _elapsed_ms)
     except Exception:  # noqa: BLE001
         pass
+
+    if getattr(args, "json", False) is True:
+        import json as _json
+        output = {
+            "status": "ok" if not issues else "error",
+            "issues": issues,
+            "daemon_reachable": daemon_ok,
+            "bos_root": bos_root,
+            "version": __version__,
+        }
+        print(_json.dumps(output, indent=2))
+        if issues:
+            sys.exit(EXIT_ERROR)
+        return
+
+    console.rule("[bold cyan]B-OS CLI Health Check")
 
     if issues:
         for issue in issues:
@@ -691,9 +705,11 @@ def handle_possess(args):
             soul_data = yaml.safe_load(f)
     except yaml.YAMLError as e:
         print_error(f"Invalid YAML in soul file: {e}")
+        print_info("Hint: validate YAML syntax — check indentation, colons, and quoting")
         sys.exit(EXIT_ERROR)
     except Exception as e:
         print_error(f"无法读取 soul 文件: {e}")
+        print_info("Try: check file permissions — or use bos possess --list to browse roles")
         sys.exit(EXIT_ERROR)
 
     # Validate required soul structure
@@ -783,6 +799,7 @@ def handle_unpossess(args):
             session_data = json.load(f)
     except Exception as e:
         print_error(f"Failed to read session file: {e}")
+        print_info("Hint: session file may be corrupt — delete .bos_session.json and re-possess")
         sys.exit(EXIT_ERROR)
 
     session_id = session_data.get("session_id")
@@ -850,6 +867,7 @@ def handle_call(args):
         sys.exit(EXIT_ERROR)
     except Exception as e:
         print_error(str(e))
+        print_info("Hint: verify the BOS URI format — use bos call --help for examples")
         sys.exit(EXIT_ERROR)
 
 
@@ -888,6 +906,7 @@ def handle_swarm_radar(args):
         sys.exit(EXIT_ERROR)
     except Exception as e:
         print_error(str(e))
+        print_info("Try: bos doctor — for a detailed system self-diagnosis")
         sys.exit(EXIT_ERROR)
 
 
@@ -953,6 +972,7 @@ def handle_swarm_nodes(args):
         sys.exit(EXIT_ERROR)
     except Exception as e:
         print_error(str(e))
+        print_info("Try: bos daemon restart — or check gateway logs for details")
         sys.exit(EXIT_ERROR)
 
 
@@ -1031,10 +1051,12 @@ def handle_task_submit(args):
         except DaemonConnectionError as e:
             live.stop()
             _print_error_payload(e.to_payload(), "Daemon unreachable")
+            print_info("Try: bos daemon start — then retry bos task submit")
             sys.exit(EXIT_ERROR)
         except Exception as e:
             live.stop()
             print_error(str(e))
+            print_info("Hint: check your intent payload — use bos task submit --help for usage")
             sys.exit(EXIT_ERROR)
 
     if result.get("status") == "success":
@@ -1056,6 +1078,11 @@ def handle_task_list(args):
                 print_info("No active or recent tasks found.")
                 return
 
+            if getattr(args, "json", False) is True:
+                import json as _json
+                print(_json.dumps(tasks, indent=2))
+                return
+
             table = create_table("B-OS Swarm Tasks", ["Task ID", "Status", "Phase", "Progress"])
             for t in tasks:
                 status = t.get("status", "UNKNOWN")
@@ -1073,6 +1100,7 @@ def handle_task_list(args):
             _print_error_payload(result, "Failed to list tasks")
     except Exception as e:
         print_error(str(e))
+        print_info("Try: bos daemon start — daemon may not be running")
 
 
 def handle_task_status(args):
@@ -1099,9 +1127,11 @@ def handle_task_status(args):
             sys.exit(EXIT_ERROR)
     except DaemonConnectionError as e:
         _print_error_payload(e.to_payload(), "Daemon unreachable")
+        print_info("Try: bos daemon start — then retry bos task status <task_id>")
         sys.exit(EXIT_ERROR)
     except Exception as e:
         print_error(str(e))
+        print_info("Hint: verify the task ID — use bos task list to see active tasks")
         sys.exit(EXIT_ERROR)
 
 
@@ -1147,6 +1177,7 @@ def handle_memory_query(args):
             _print_error_payload(result, "Failed to query FactGraph")
     except Exception as e:
         print_error(str(e))
+        print_info("Try: bos daemon start — or verify entity name with bos memory --help")
 
 
 def handle_dashboard(args):  # noqa: C901
@@ -1415,6 +1446,7 @@ def handle_dashboard(args):  # noqa: C901
                 pass
     except Exception as e:
         print_error(f"Dashboard error: {e}")
+        print_info("Try: bos daemon restart — or check system load with bos doctor")
 
 
 # =============================================================================
@@ -1743,6 +1775,7 @@ def main():
             "Examples:\n"
             "  bos health                  # quick offline dependency check\n"
             "  bos health --verbose        # add EU balance, workers, SLO latency\n"
+            "  bos health --json           # machine-readable JSON output\n"
             "  bos doctor                  # full 21-point system diagnosis\n"
         ),
     )
@@ -1752,6 +1785,12 @@ def main():
         action="store_true",
         default=False,
         help="Show extended info: EU balance, active workers, SLO latency, alert status",
+    )
+    health_parser.add_argument(
+        "--json",
+        action="store_true",
+        default=False,
+        help="Output as machine-readable JSON for scripted consumers",
     )
 
     # possess
@@ -1892,11 +1931,18 @@ def main():
             "Examples:\n"
             "  bos task list          # last 20 tasks\n"
             "  bos task list --all    # include private/governance tasks\n"
+            "  bos task list --json   # machine-readable JSON output\n"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     task_list_p.add_argument(
         "--all", action="store_true", dest="all", help="Show private tasks with audit notice"
+    )
+    task_list_p.add_argument(
+        "--json",
+        action="store_true",
+        default=False,
+        help="Output as machine-readable JSON for scripted consumers",
     )
 
     task_status = task_subparsers.add_parser("status", help="Get specific task status")

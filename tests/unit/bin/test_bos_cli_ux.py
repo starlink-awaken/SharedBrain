@@ -497,3 +497,115 @@ class TestHandleHealth:
 
         assert any("Daemon reachable:" in line and "YES" in line for line in printed)
         assert any("Known tasks:" in line and "0" in line for line in printed)
+
+
+# ===========================================================================
+# A4 — --json flag on status / health / task list
+# ===========================================================================
+
+
+class TestJsonFlag:
+    """--json outputs machine-readable JSON; no Rich console rendering."""
+
+    def test_status_json_flag_outputs_valid_json(self, capsys):
+        """`bos status --json` emits JSON when daemon returns healthy data."""
+        from bin.bos_cli.main import handle_status
+
+        daemon_data = {
+            "status": "healthy",
+            "components": {
+                "daemon": {"status": "ACTIVE", "uptime_seconds": 42},
+            },
+        }
+        args = MagicMock(json=True)
+        with patch("bin.bos_cli.main.make_request", return_value=daemon_data):
+            handle_status(args)
+
+        captured = capsys.readouterr()
+        import json
+        parsed = json.loads(captured.out)
+        assert parsed["status"] == "healthy"
+        assert "components" in parsed
+
+    def test_status_json_flag_not_set_renders_table(self, capsys):
+        """`bos status` without --json renders Rich output (no raw JSON on stdout)."""
+        from bin.bos_cli.main import handle_status
+
+        daemon_data = {"status": "healthy", "components": {}}
+        args = MagicMock(json=False)
+        with (
+            patch("bin.bos_cli.main.make_request", return_value=daemon_data),
+            patch("bin.bos_cli.main.console") as mock_console,
+            patch("bin.bos_cli.main.print_success"),
+            patch("bin.bos_cli.main.print_error"),
+            patch("bin.bos_cli.main.print_info"),
+        ):
+            mock_console.rule = MagicMock()
+            mock_console.print = MagicMock()
+            handle_status(args)
+            mock_console.rule.assert_called()  # rule called at least once (table header)
+
+        captured = capsys.readouterr()
+        # With all print functions mocked, stdout should be empty
+        assert captured.out.strip() == ""
+
+    def test_health_json_flag_outputs_valid_json(self, capsys):
+        """`bos health --json` emits JSON with status/issues/daemon_reachable."""
+        from bin.bos_cli.main import handle_health
+
+        args = MagicMock(verbose=False, json=True)
+        with (
+            patch("bin.bos_cli.main.make_request", return_value={"status": "success", "data": []}),
+            patch("bin.bos_cli.main.console"),
+            patch("bin.bos_cli.main.print_success"),
+        ):
+            handle_health(args)
+
+        captured = capsys.readouterr()
+        import json
+        parsed = json.loads(captured.out)
+        assert parsed["status"] == "ok"
+        assert isinstance(parsed["issues"], list)
+        assert "daemon_reachable" in parsed
+        assert "version" in parsed
+
+    def test_health_json_flag_includes_issues_on_error(self, capsys, tmp_path):
+        """`bos health --json` with issues sets status=error and lists them."""
+        import os
+        from bin.bos_cli.main import DaemonConnectionError, handle_health
+
+        args = MagicMock(verbose=False, json=True)
+        # Point BOS_ROOT at a path missing nucleus/ and organs/
+        with (
+            patch.dict(os.environ, {"BOS_ROOT": str(tmp_path)}),
+            patch("bin.bos_cli.main.make_request", side_effect=DaemonConnectionError("unreachable")),
+            patch("bin.bos_cli.main.console"),
+            patch("sys.exit"),
+        ):
+            handle_health(args)
+
+        captured = capsys.readouterr()
+        import json
+        parsed = json.loads(captured.out)
+        assert parsed["status"] == "error"
+        assert len(parsed["issues"]) > 0
+
+    def test_task_list_json_flag_outputs_valid_json(self, capsys):
+        """`bos task list --json` emits the tasks array as JSON."""
+        from bin.bos_cli.main import handle_task_list
+
+        tasks = [
+            {"task_id": "t-001", "status": "COMPLETED", "phase": "done", "progress": 100},
+            {"task_id": "t-002", "status": "RUNNING", "phase": "exec", "progress": 50},
+        ]
+        result = {"status": "success", "data": tasks}
+        args = MagicMock(json=True)
+        with patch("bin.bos_cli.main.bos_call", return_value=result):
+            handle_task_list(args)
+
+        captured = capsys.readouterr()
+        import json
+        parsed = json.loads(captured.out)
+        assert len(parsed) == 2
+        assert parsed[0]["task_id"] == "t-001"
+        assert parsed[1]["status"] == "RUNNING"
