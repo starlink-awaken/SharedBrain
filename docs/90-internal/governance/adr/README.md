@@ -54,7 +54,7 @@ What are the results — positive and negative?
 | [ADR-004](ADR-004-symlink-architecture-kernel-visibility.md) | Symlink Architecture for Kernel Visibility | Accepted | 2024-01-01 (retro) |
 | [ADR-005](ADR-005-underscore-alias-import-convention.md) | Underscore-Alias Import Convention | Accepted | 2024-01-01 (retro) |
 | [ADR-006](ADR-006-bos-uri-protocol.md) | BOS-URI Cross-Domain Communication Protocol (full) | Accepted | 2026-01-15 |
-| [ADR-007](ADR-007-base-membrane-pattern.md) | BaseMembrane Pattern (Phase 6 re-ratification) | Accepted | 2026-01-15 |
+| [ADR-007](ADR-007-base-membrane-organ-pattern.md) | BaseMembrane Pattern (Phase 6 re-ratification) | Accepted | 2026-01-15 |
 | [ADR-008](ADR-008-layer-arrow-enforcement.md) | Layer-Arrow CI Enforcement | Accepted | 2026-01-15 |
 | [ADR-009](ADR-009-symlink-architecture.md) | Symlink Architecture (Phase 6 re-ratification) | Accepted | 2026-01-15 |
 | [ADR-010](ADR-010-zspore-bootstrap-syspath.md) | Z-Spore Bootstrap sys.path | Accepted | 2026-01-15 |

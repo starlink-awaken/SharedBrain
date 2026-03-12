@@ -1,6 +1,7 @@
 ---
 Type: ADR
 Status: Accepted
+Supersedes: ADR-002
 Layer: L3
 Phase: 6-9
 Date: 2026-01-15

@@ -1,6 +1,6 @@
 ---
 Type: ADR
-Status: Accepted
+Status: Superseded-By-ADR-007
 Layer: L1
 Phase: 1-5
 Date: 2024-01-01
