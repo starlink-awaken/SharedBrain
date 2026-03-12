@@ -310,8 +310,10 @@ class WorkerPool:
         if task_type == "llm_generate":
             # 尝试使用 LLMProviderFactory（如果可用）
             try:
-                from organs.D_Execution.organs.llm.provider_factory import LLMProviderFactory  # noqa: PLC0415
                 from organs.D_Execution.organs.llm.provider import LLMRequest  # noqa: PLC0415
+                from organs.D_Execution.organs.llm.provider_factory import (
+                    LLMProviderFactory,  # noqa: PLC0415
+                )
                 factory = LLMProviderFactory()
                 provider = factory.get_best_available()
                 if provider:
