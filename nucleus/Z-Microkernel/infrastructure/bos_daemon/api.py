@@ -130,7 +130,7 @@ def _load_version() -> str:
         version_file = _REPO_ROOT / "version.json"
         data = json.loads(version_file.read_text())
         return data.get("version", "unknown")
-    except Exception:  # noqa: BLE001
+    except (OSError, KeyError, ValueError, json.JSONDecodeError):  # version.json absent or malformed
         return "unknown"
 
 
@@ -222,7 +222,18 @@ async def _lifespan(application: FastAPI):  # noqa: ARG001
 # Application
 # ---------------------------------------------------------------------------
 
-app = FastAPI(title="SharedBrain B-OS Daemon", lifespan=_lifespan)
+app = FastAPI(
+    title="SharedBrain B-OS Daemon API",
+    description=(
+        "Internal RPC gateway for the B-OS multi-agent operating system. "
+        "Exposes BOS-URI routing, session management, health checks, "
+        "real-time SSE observability, and Prometheus metrics."
+    ),
+    version="5.4.1",
+    docs_url="/docs",
+    redoc_url="/redoc",
+    lifespan=_lifespan,
+)
 
 # ---------------------------------------------------------------------------
 # OpenTelemetry FastAPI auto-instrumentation (OPS-02)
@@ -240,7 +251,7 @@ except ImportError:
 try:
     from nucleus.Z_Microkernel.infrastructure.bos_daemon.tracing import get_tracer as _get_tracer
     _tracer = _get_tracer()
-except Exception:  # noqa: BLE001
+except (ImportError, AttributeError):  # optional OTel tracing, fall back to no-op
     from nucleus.Z_Microkernel.infrastructure.bos_daemon.tracing import _NoOpTracer
     _tracer = _NoOpTracer()
 
@@ -320,14 +331,32 @@ async def _dispatch_rpc(req: RpcRequest) -> dict[str, Any]:
         )
 
 
-@app.post("/bos/rpc")
+@app.post(
+    "/bos/rpc",
+    summary="Execute a BOS-URI RPC call",
+    description=(
+        "Dispatch a bos:// URI command to the registered organ handler via the URI router. "
+        "Returns the handler result as a JSON payload or a structured error frame if the "
+        "URI is unregistered, the router is unavailable, or the handler raises."
+    ),
+    tags=["RPC"],
+)
 async def rpc_endpoint(req: RpcRequest) -> dict[str, Any]:
     with _tracer.start_as_current_span("bos.rpc_dispatch") as span:
         span.set_attribute("rpc.uri", req.uri)
         return await _dispatch_rpc(req)
 
 
-@app.post("/call")
+@app.post(
+    "/call",
+    summary="Execute a BOS-URI RPC call (legacy alias)",
+    description=(
+        "Legacy alias for ``POST /bos/rpc`` retained for backwards compatibility with "
+        "older CLI clients and scripts. Accepts the same ``RpcRequest`` body and returns "
+        "identical responses. New consumers should use ``/bos/rpc`` instead."
+    ),
+    tags=["RPC"],
+)
 async def rpc_endpoint_legacy(req: RpcRequest) -> dict[str, Any]:
     """Legacy RPC alias kept for CLI compatibility."""
     with _tracer.start_as_current_span("bos.rpc_dispatch") as span:
@@ -336,7 +365,16 @@ async def rpc_endpoint_legacy(req: RpcRequest) -> dict[str, Any]:
         return await _dispatch_rpc(req)
 
 
-@app.post("/bos/session/create")
+@app.post(
+    "/bos/session/create",
+    summary="Create a new agent session",
+    description=(
+        "Inject a SOUL definition and instantiate a new agent session in the SessionManager. "
+        "Returns the ``session_id`` on success. The ``soul_data`` payload must include at "
+        "minimum an ``identity.role_id`` field to identify the agent archetype."
+    ),
+    tags=["Sessions"],
+)
 async def create_session(req: SessionCreateRequest) -> dict[str, Any]:
     """Inject a soul and create a new agent session."""
     role_id = req.soul_data.get("identity", {}).get("role_id")
@@ -364,7 +402,16 @@ async def create_session(req: SessionCreateRequest) -> dict[str, Any]:
             )
 
 
-@app.get("/bos/session/{session_id}")
+@app.get(
+    "/bos/session/{session_id}",
+    summary="Retrieve an agent session",
+    description=(
+        "Fetch the current SOUL and role information for the given ``session_id``. "
+        "Returns a ``session_not_found`` error frame if no session with that ID exists, "
+        "or a ``session_manager_unavailable`` error if the subsystem failed to load."
+    ),
+    tags=["Sessions"],
+)
 async def get_session(session_id: str) -> dict[str, Any]:
     """Return information about an existing agent session."""
     if _session_manager is None:
@@ -443,7 +490,7 @@ def _check_workers() -> dict[str, Any]:
                 raise
         count = int(row[0]) if row else 0
         return {"status": "healthy", "active_count": count}
-    except Exception:  # noqa: BLE001
+    except (sqlite3.Error, RuntimeError, AttributeError):  # DB unavailable → report unknown
         return {"status": "unknown", "active_count": 0}
 
 
@@ -462,7 +509,17 @@ def _overall_status(components: dict[str, dict[str, Any]]) -> str:
 # ---------------------------------------------------------------------------
 
 
-@app.get("/health")
+@app.get(
+    "/health",
+    summary="Detailed health check",
+    description=(
+        "Full component-level liveness probe. Checks the daemon uptime, MCP server TCP "
+        "reachability, SQLite discovery-DB integrity, and active worker count. Returns "
+        "``healthy``, ``degraded``, or ``unhealthy`` as the top-level status together "
+        "with per-component details and system metadata."
+    ),
+    tags=["Health"],
+)
 async def health_endpoint() -> dict[str, Any]:
     """Detailed health-check endpoint (P0)."""
     import platform
@@ -493,13 +550,32 @@ async def health_endpoint() -> dict[str, Any]:
         }
 
 
-@app.get("/health/simple")
+@app.get(
+    "/health/simple",
+    summary="Simple liveness probe",
+    description=(
+        "Lightweight liveness probe designed for Docker ``HEALTHCHECK`` directives and "
+        "load-balancer ping checks. Always returns ``{\"status\": \"ok\"}`` in under 50 ms "
+        "as long as the process is alive — no subsystem checks are performed."
+    ),
+    tags=["Health"],
+)
 async def health_simple() -> dict[str, str]:
     """Lightweight liveness probe — suitable for Docker HEALTHCHECK (< 50 ms)."""
     return {"status": "ok"}
 
 
-@app.get("/ready")
+@app.get(
+    "/ready",
+    summary="Kubernetes readiness probe",
+    description=(
+        "Readiness probe for Kubernetes ``readinessProbe`` configuration. Returns HTTP 200 "
+        "only when the daemon can actually serve traffic: SQLite storage must be accessible "
+        "and the URI router must be loaded. Returns HTTP 503 with a ``checks`` breakdown "
+        "during startup or when a critical dependency is unavailable."
+    ),
+    tags=["Health"],
+)
 async def readiness_endpoint():  # noqa: ANN201
     """K8s readinessProbe — verifies core dependencies are ready to serve traffic.
 
@@ -540,7 +616,16 @@ async def readiness_endpoint():  # noqa: ANN201
     return {"status": "ready", "checks": checks}
 
 
-@app.get("/status")
+@app.get(
+    "/status",
+    summary="Legacy status snapshot",
+    description=(
+        "Aggregated status snapshot retained for older CLI clients and dashboard consumers. "
+        "Wraps ``/health`` output into a flatter structure. New integrations should prefer "
+        "``/health`` for full component detail or ``/health/simple`` for a fast liveness ping."
+    ),
+    tags=["Health"],
+)
 async def status_endpoint() -> dict[str, Any]:
     """Legacy status endpoint kept for older CLI/dashboard callers."""
     health = await health_endpoint()
@@ -562,7 +647,18 @@ async def status_endpoint() -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-@app.get("/metrics", response_class=PlainTextResponse)
+@app.get(
+    "/metrics",
+    summary="Prometheus metrics",
+    description=(
+        "Exposes daemon-level Prometheus metrics in the text exposition format (version 0.0.4). "
+        "Includes ``bos_http_requests_total``, ``bos_http_request_duration_seconds``, "
+        "``bos_daemon_uptime_seconds``, ``bos_workers_active``, and ``bos_eu_balance``. "
+        "Intended for scraping by a Prometheus instance or compatible collector."
+    ),
+    tags=["Observability"],
+    response_class=PlainTextResponse,
+)
 async def metrics_endpoint() -> str:
     """Prometheus metrics endpoint (M3/WS-H — full implementation)."""
     collector = get_metrics_collector()
@@ -595,7 +691,18 @@ async def metrics_endpoint() -> str:
 # ---------------------------------------------------------------------------
 
 
-@app.get("/bos/events")
+@app.get(
+    "/bos/events",
+    summary="Real-time SSE event stream",
+    description=(
+        "Server-Sent Events (SSE) stream for real-time agent observability. Each frame is a "
+        "JSON-encoded ``BOSEvent`` object: ``{event_type, source, payload, timestamp, event_id}``. "
+        "Opens with a ``connected`` handshake event carrying a ``listener_id``. Compatible with "
+        "the browser ``EventSource`` API and ``curl --no-buffer``. Degrades gracefully to a "
+        "single ``error`` event if the EventBus organ is unavailable."
+    ),
+    tags=["Observability"],
+)
 async def sse_events_endpoint(request: Request):
     """Server-Sent Events stream for real-time agent observability.
 
@@ -658,7 +765,17 @@ async def sse_events_endpoint(request: Request):
     )
 
 
-@app.get("/bos/events/status")
+@app.get(
+    "/bos/events/status",
+    summary="EventBus health and listener count",
+    description=(
+        "Returns the current EventBus availability status and the number of active SSE "
+        "listeners. Use this before opening an ``/bos/events`` stream to confirm the "
+        "EventBus organ is loaded. Returns ``{\"listeners\": 0, \"status\": \"unavailable\"}`` "
+        "if the organ failed to import."
+    ),
+    tags=["Observability"],
+)
 async def sse_status_endpoint() -> dict:
     """Return EventBus health: active listener count and availability status.
 
