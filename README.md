@@ -4,6 +4,7 @@
 
 [![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-blue)](https://python.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![Status: Beta](https://img.shields.io/badge/Status-Beta%20Active%20Development-orange)](docs/00-overview/06-roadmap.md)
 
 <!-- toc -->
 
@@ -15,7 +16,7 @@ Class: Subsystem
 Owner: '@Prime'
 Created: '2026-02-18'
 Updated: 2026-03-07
-Version: 2.3.0
+Version: 2.4.0-beta
 Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 Upstream: nucleus/Z-Spore/
 Membrane:
@@ -343,7 +344,8 @@ await call_uri("bos://{node_id}/execution/workers/list")
 - **导航文件**: 31 个 AGENTS.md（L0-L3）
 - **测试覆盖**: 3387+ 测试通过
 - **Python 版本**: 3.13
-- **状态**: Production Ready
+- **状态**: Beta - Active Development
+- **功能完整度**: ~75% (core routing complete, distributed features in progress)
 - **最后更新**: 2026-03-07
 
 ---
@@ -385,10 +387,10 @@ Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
 Signed by: @Prime
 Witnessed by: @Kiro
 Date: 2026-03-07
-Version: 2.3.0
+Version: 2.4.0-beta
 Architecture: 7-Chakra Microkernel Fractal
 D-Context: 31 AGENTS.md navigators (L0-L3)
-Status: Production Ready
+Status: Beta - Active Development
 ```
 
 ---

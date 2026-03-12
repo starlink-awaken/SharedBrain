@@ -2,7 +2,7 @@
 Authority: SELF
 Type: Knowledge
 Status: ACTIVE
-Version: 2.2.0
+Version: 2.4.0-beta
 Owner: '@Prime'
 Created: 2026-02-18
 Updated: 2026-03-07
@@ -432,8 +432,8 @@ bos://{node_id}/{domain}/{action}   # 跨节点定向调用
 Signed by: @Prime
 Witnessed by: @Kiro
 Date: 2026-03-07
-Version: 2.2.0
-Hash: [SOUL_HASH_v2.2.0]
+Version: 2.4.0-beta
+Hash: [SOUL_HASH_v2.4.0-beta]
 Architecture: Microkernel Fractal (Z-Spore + Z-Core + Z-Microkernel + D-Domains)
 D-Context: 31 AGENTS.md navigator files (L0-L3)
 Commitment: 永恒承诺，不可篡改
