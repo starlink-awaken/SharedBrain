@@ -14,6 +14,18 @@ import time as _time_module
 
 from aiohttp import web
 
+from .api_types import APIRequest, APIResponse, APIRoute, HTTPMethod  # noqa: F401
+
+try:
+    from organs.D_Gateway.organs.api_gateway import _get_cluster_key  # noqa: PLC0415
+except Exception:
+    import os as _os
+    def _get_cluster_key() -> str:
+        key = _os.environ.get("BOS_CLUSTER_KEY")
+        if not key:
+            raise ValueError("BOS_CLUSTER_KEY is required")
+        return key
+
 _log = logging.getLogger(__name__)
 
 

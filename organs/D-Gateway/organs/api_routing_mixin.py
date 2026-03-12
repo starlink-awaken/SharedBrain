@@ -8,12 +8,34 @@ Layer: L3
 from __future__ import annotations
 
 import logging
+import time as _time_module
 from collections.abc import Callable
 from typing import Any
 
 from aiohttp import web
 
+try:
+    from nucleus.interfaces.trace_context import (
+        TraceContext,
+        clear_trace,
+        start_trace,
+    )
+    _TRACING_AVAILABLE = True
+except Exception:
+    TraceContext = None  # type: ignore[assignment,misc]
+    def start_trace(name="root"):  # type: ignore[misc]
+        return None
+    def clear_trace():  # type: ignore[misc]
+        pass
+    _TRACING_AVAILABLE = False
+
+from .api_types import APIRequest, APIResponse, APIRoute, HTTPMethod  # noqa: F401
+from .auth_models import AuthenticatedUser, AuthenticationError
+
 _log = logging.getLogger(__name__)
+_tracing_available = _TRACING_AVAILABLE
+
+RATE_LIMIT_RETRY_AFTER: int = 60
 
 
 class _APIRoutingMixin:
@@ -137,7 +159,7 @@ class _APIRoutingMixin:
             except Exception as e:
                 self._inc("requests_error")
                 self._record_latency((_time_module.monotonic() - _t0) * 1000)
-                logger.exception(f"Handler exception: {e}")
+                _log.exception(f"Handler exception: {e}")
                 return APIResponse.error(
                     "Internal Server Error",
                     status_code=500,
@@ -159,7 +181,7 @@ class _APIRoutingMixin:
             except web.HTTPException:
                 raise
             except Exception as e:
-                logger.exception(f"Unhandled exception in middleware: {e}")
+                _log.exception(f"Unhandled exception in middleware: {e}")
                 return APIResponse.error(
                     "Internal Server Error",
                     status_code=500,
@@ -187,7 +209,7 @@ class _APIRoutingMixin:
             # Distributed tracing: continue an upstream trace or start a new one.
             trace_ctx: TraceContext | None = None
             _trace_owned = False
-            if _TRACING_AVAILABLE:
+            if _tracing_available:
                 raw_trace_header = request.headers.get("X-Trace-ID")
                 if raw_trace_header:
                     trace_ctx = TraceContext.from_header(raw_trace_header)
@@ -202,7 +224,7 @@ class _APIRoutingMixin:
                 response = await handler(request)
                 elapsed = (time.time() - start_time) * 1000  # ms
                 _tid = trace_ctx.trace_id[:8] if trace_ctx else ""
-                logger.info(
+                _log.info(
                     f"{request.method} {request.path} - {response.status} - {elapsed:.2f}ms"
                     + (f" trace={_tid}" if _tid else "")
                 )
@@ -210,10 +232,10 @@ class _APIRoutingMixin:
                     response.headers["X-Trace-ID"] = trace_ctx.to_header()
                 return response
             except Exception:
-                logger.exception(f"Request failed: {request.method} {request.path}")
+                _log.exception(f"Request failed: {request.method} {request.path}")
                 raise
             finally:
-                if _trace_owned and _TRACING_AVAILABLE:
+                if _trace_owned and _tracing_available:
                     clear_trace()
 
         import time
