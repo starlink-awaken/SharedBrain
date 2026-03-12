@@ -136,7 +136,7 @@ def agent_receive(target):
                 msg = {"id": r[0], "source": r[1], "content": r[2], "phase": r[3], "summary": r[4]}
                 try:
                     msg["content"] = json.loads(r[2])
-                except Exception as exc:  # noqa: BLE001
+                except (json.JSONDecodeError, ValueError) as exc:  # non-JSON message content
                     _log.warning("message content JSON decode failed: %s", exc)
                 messages.append(msg)
                 cursor.execute("UPDATE messages SET status='read' WHERE id=?", (r[0],))
@@ -272,7 +272,7 @@ def agent_receive_envelopes(target) -> list:
                 try:
                     if r[4]:
                         payload = json.loads(r[4])
-                except Exception as exc:  # noqa: BLE001
+                except (json.JSONDecodeError, ValueError) as exc:  # non-JSON message payload
                     _log.warning("message payload JSON decode failed: %s", exc)
                 env = MessageEnvelope(
                     id=r[0],

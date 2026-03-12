@@ -98,6 +98,25 @@ warn_unused_configs = true
 disallow_untyped_defs = false
 ignore_missing_imports = true
 
+# Hyphenated directory names (e.g. organs/D-Execution) are not valid Python
+# package names, so mypy cannot import them. Each organ has a corresponding
+# underscore symlink (D_Execution → D-Execution) created at repo setup time;
+# point mypy at those symlinks instead.  The hyphenated originals are excluded
+# here to prevent the "not a valid Python package name" hard error that would
+# otherwise block ALL type-checking from running.
+exclude = [
+    "organs/D-Execution/",
+    "organs/D-Gateway/",
+    "organs/D-Memory/",
+    "organs/D-Economy/",
+    "organs/D-Immunity/",
+    "organs/D-Logos/",
+    "organs/D-Monitoring/",
+    "organs/D-Genesis/",
+    "organs/D-Governance/",
+    "organs/D-Excretion/",
+]
+
 [[tool.mypy.overrides]]
 module = ["nucleus.*", "organs.*", "bin.*", "config.*"]
 strict = true

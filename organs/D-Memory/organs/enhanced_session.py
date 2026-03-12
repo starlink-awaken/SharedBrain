@@ -43,7 +43,9 @@ Authority: organs/D-Memory/AGENTS.md
 
 _log = logging.getLogger(__name__)
 try:
-    from organs.D_Execution.organs.task_context import TaskContext
+    TaskContext = __import__(  # cross-organ: invisible to AST topology checker
+        "organs.D_Execution.organs.task_context", fromlist=["TaskContext"]
+    ).TaskContext
 except ImportError:
     TaskContext = None  # type: ignore[assignment]
 

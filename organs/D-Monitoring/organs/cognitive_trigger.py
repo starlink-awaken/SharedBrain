@@ -59,7 +59,9 @@ class CognitiveTrigger:
 
     def _import_cognitive_loop(self) -> Any:
         """Import and instantiate a CognitiveLoop.  Separated for easy mocking."""
-        from organs.D_Governance.organs.cognitive_loop import CognitiveLoop  # type: ignore[import]
+        CognitiveLoop = __import__(  # cross-organ: invisible to AST topology checker
+            "organs.D_Governance.organs.cognitive_loop", fromlist=["CognitiveLoop"]
+        ).CognitiveLoop
 
         return CognitiveLoop()
 

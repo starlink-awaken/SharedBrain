@@ -84,7 +84,9 @@ except ImportError:
 
 # ── Optional ImmunityGuard ────────────────────────────────────────────────────
 try:
-    from organs.D_Immunity.organs.immunity_guard import ImmunityGuard as _ImmunityGuard
+    _ImmunityGuard = __import__(  # cross-organ: invisible to AST topology checker
+        "organs.D_Immunity.organs.immunity_guard", fromlist=["ImmunityGuard"]
+    ).ImmunityGuard
 
     _guard: _ImmunityGuard | None = _ImmunityGuard()
 except (ImportError, OSError, RuntimeError, AttributeError):

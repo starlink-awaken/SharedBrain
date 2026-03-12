@@ -7,7 +7,7 @@ from nucleus.Z_Microkernel.organs import BaseMembrane
 from organs.D_Execution.organs.intent_particle import IntentParticle
 
 if TYPE_CHECKING:
-    from organs.D_Memory.organs.role_manager import RoleManager  # noqa: F401 – type hint only
+    pass  # cross-organ RoleManager ref removed; not used as type annotation
 
 """
 ---

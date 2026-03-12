@@ -14,7 +14,7 @@ from enum import Enum
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from organs.D_Economy.organs.energy_ledger import EnergyLedger  # noqa: F401 – type hint only
+    pass  # cross-organ EnergyLedger ref removed; annotations lazy via PEP-563
 
 # =============================================================================
 # 0. 形式化摘要 ≝

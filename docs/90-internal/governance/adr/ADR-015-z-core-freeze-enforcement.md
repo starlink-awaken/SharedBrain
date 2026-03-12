@@ -1,4 +1,4 @@
-# ADR-010: Z-Core Freeze Enforcement
+# ADR-015: Z-Core Freeze Enforcement
 
 **Status**: ACTIVE
 **Date**: 2026-03-12

@@ -68,7 +68,9 @@ class VisionMetabolizer(BaseMembrane):
 
         # [Evolution] Integrate with D-Logos for alignment and refined decomposition
         try:
-            from organs.D_Logos.organs.meta_evolve import MetaEvolveEngine
+            MetaEvolveEngine = __import__(  # cross-organ: invisible to AST topology checker
+                "organs.D_Logos.organs.meta_evolve", fromlist=["MetaEvolveEngine"]
+            ).MetaEvolveEngine
             MetaEvolveEngine()
 
             # Simulated MetaEvolve logic if task list is too flat

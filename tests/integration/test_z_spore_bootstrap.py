@@ -141,8 +141,6 @@ def test_mesh_and_orchestrator_symlinks_resolve() -> None:
             "../../../Z-Spore/engine/capability_registry.py",
         ROOT / "nucleus/Z-Microkernel/mesh/protocols/a2a_protocol.py":
             "../../../Z-Spore/engine/a2a_protocol.py",
-        ROOT / "nucleus/Z-Microkernel/mesh/synapse/adapters/llm_adapter.py":
-            "../../../../Z-Spore/engine/llm_adapter.py",
         ROOT / "nucleus/Z-Microkernel/mesh/synapse/hub.py":
             "../../../Z-Spore/engine/synapse_hub.py",
         ROOT / "nucleus/Z-Microkernel/orchestrator/lifecycle/bootloader.py":

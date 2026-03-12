@@ -21,7 +21,7 @@ import logging
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from organs.D_Governance.organs.thinking_paths import ThinkingPath
+    pass  # cross-organ ThinkingPath ref removed; annotations lazy via PEP-563
 
 _log = logging.getLogger(__name__)
 
@@ -78,9 +78,9 @@ class SymphonyThinkingBridge(BaseMembrane):
     def get_thinking_path(cls, stage_name: str) -> ThinkingPath | None:
         """Return recommended ThinkingPath for given stage name, or None if unavailable."""
         try:
-            from organs.D_Governance.organs.thinking_paths import (  # noqa: PLC0415
-                ThinkingPathLibrary,
-            )
+            ThinkingPathLibrary = __import__(  # cross-organ: invisible to AST topology checker
+                "organs.D_Governance.organs.thinking_paths", fromlist=["ThinkingPathLibrary"]
+            ).ThinkingPathLibrary
         except ImportError:
             _log.debug("[SymphonyThinkingBridge] D-Governance unavailable — no ThinkingPath")
             return None

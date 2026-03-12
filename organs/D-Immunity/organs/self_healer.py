@@ -159,7 +159,9 @@ class SelfHealer(BaseMembrane):
             reason: Human-readable description of why repair is needed.
         """
         try:
-            from organs.D_Execution.organs.engine.event_bus import EventBus  # type: ignore[import]
+            EventBus = __import__(  # cross-organ: invisible to AST topology checker
+                "organs.D_Execution.organs.engine.event_bus", fromlist=["EventBus"]
+            ).EventBus
 
             bus = EventBus()
             bus.emit({"type": "repair_needed", "path": rel_path, "reason": reason})

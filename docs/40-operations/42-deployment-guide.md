@@ -26,7 +26,18 @@ pip install -r requirements/memory.txt   # vector search (optional)
 
 ### 2. Set up environment
 
-Create a `.env` file (or export directly):
+Create a `.env` file from the provided template:
+
+```bash
+cp .env.example .env
+# Then edit .env and fill in your values (API keys, paths, cluster config)
+```
+
+> **Reference**: `.env.example` at the project root documents every supported
+> environment variable with its default value and a short description. Always
+> start from this template — it is kept in sync with the codebase.
+
+The minimal dev overrides look like:
 
 ```bash
 # .env — development settings

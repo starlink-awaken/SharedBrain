@@ -399,7 +399,8 @@ class CognitiveGateway(BaseMembrane):
                         snippet = "\n".join(lines[start:end])
                         rel_path = os.path.relpath(filepath, _PROJECT_ROOT)
                         return f"Code Symbol: {symbol} (in {rel_path})\n```python\n{snippet}\n```"
-        except Exception:  # noqa: BLE001
+        except (OSError, AttributeError, IndexError, ValueError, SyntaxError):
+            # File read/AST parse errors during symbol search — non-fatal, return None
             pass
         return None
 

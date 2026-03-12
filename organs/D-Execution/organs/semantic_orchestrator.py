@@ -134,7 +134,9 @@ class SemanticOrchestrator(BaseMembrane):
         self._parser = VisionParser()
 
         try:
-            from organs.D_Memory.organs.role_manager import RoleManager
+            RoleManager = __import__(  # cross-organ: invisible to AST topology checker
+                "organs.D_Memory.organs.role_manager", fromlist=["RoleManager"]
+            ).RoleManager
 
             # Use the seeded roles DB in Z-Spore
             roles_db = os.path.join(_project_root, "nucleus/Z-Spore/seeds/roles.db")

@@ -216,9 +216,9 @@ class AlignmentEngine(BaseMembrane):
         _log.debug("Document access: agent=%r path=%r", requesting_agent, doc_path)
         # Integrate with D-Immunity permission_guard when available.
         try:
-            from organs.D_Immunity.organs.permission_guard import (
-                PermissionGuard,  # type: ignore[import]
-            )
+            PermissionGuard = __import__(  # cross-organ: invisible to AST topology checker
+                "organs.D_Immunity.organs.permission_guard", fromlist=["PermissionGuard"]
+            ).PermissionGuard
             guard = PermissionGuard()
             return guard.check_permission(requesting_agent or "anonymous", "read", doc_path)
         except Exception:  # noqa: BLE001

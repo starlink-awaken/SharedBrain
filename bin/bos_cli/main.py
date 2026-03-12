@@ -132,11 +132,11 @@ def handle_version(args) -> None:  # noqa: ARG001
         print(f"B-OS v{data['version']} ({data.get('epoch', 'Beta')})")
         print(f"Phase:  {data.get('phase', 'Unknown')}")
         print(f"Status: {data.get('status', 'ACTIVE')}")
-    except Exception:  # noqa: BLE001
+    except (OSError, KeyError, ValueError):  # version.json absent or malformed
         try:
             import importlib.metadata as _meta
             print(f"bos-cli {_meta.version('sharedbrain-bos')}")
-        except Exception:  # noqa: BLE001
+        except (ImportError, AttributeError, ValueError):  # package metadata unavailable
             print(f"bos-cli {__version__}")
 
 
@@ -229,8 +229,8 @@ def handle_status(args):
         )
 
         _get_slo().record("bos_health", _elapsed_ms)
-    except Exception:  # noqa: BLE001
-        pass
+    except (ImportError, AttributeError, RuntimeError):  # SLO recording is best-effort
+        pass  # non-fatal: D-Monitoring may not be loaded
 
     if getattr(args, "json", False) is True:
         import json as _json
@@ -359,7 +359,7 @@ def _parse_role_meta(path: str) -> dict:
     try:
         with open(path) as fh:
             data = yaml.safe_load(fh) or {}
-    except Exception:  # noqa: BLE001
+    except (OSError, AttributeError) as _ye:  # YAML parse or file-read error, return stub
         return {
             "role_id": os.path.basename(path),
             "persona": "?",
@@ -596,8 +596,8 @@ def handle_health(args):  # noqa: C901
         )
 
         _get_slo().record("bos_health", _elapsed_ms)
-    except Exception:  # noqa: BLE001
-        pass
+    except (ImportError, AttributeError, RuntimeError):  # SLO recording is best-effort
+        pass  # non-fatal: D-Monitoring may not be loaded
 
     if getattr(args, "json", False) is True:
         import json as _json
@@ -985,7 +985,7 @@ def handle_swarm_nodes(args):
                     caps_str = ", ".join(caps.get("workers", []))
                     if not caps_str:
                         caps_str = str(caps)
-                except Exception:  # noqa: BLE001
+                except (json.JSONDecodeError, ValueError, TypeError):  # non-JSON capabilities field
                     caps_str = str(n.get("capabilities"))
 
                 table.add_row(node_id, ip_port, status_fmt, verified, caps_str)
@@ -1237,8 +1237,8 @@ def handle_dashboard(args):  # noqa: C901
         _vpath = pathlib.Path(__file__).parents[2] / "version.json"
         with _vpath.open() as _f:
             _version = json.load(_f).get("version", "unknown")
-    except Exception:  # noqa: BLE001
-        pass
+    except (OSError, KeyError, ValueError):  # version.json absent/malformed
+        pass  # _version stays at default "unknown"
 
     # EU balance history for sparkline (ring-buffer, 60 samples)
     _eu_history: list[float] = []
@@ -1256,7 +1256,7 @@ def handle_dashboard(args):  # noqa: C901
         )
 
         _viz = _EUViz()
-    except Exception:  # noqa: BLE001
+    except (ImportError, AttributeError):  # optional D-Economy visualizer
         _viz = None  # type: ignore[assignment]
 
     # ------------------------------------------------------------------
@@ -1396,7 +1396,7 @@ def handle_dashboard(args):  # noqa: C901
         # ── Fetch data (all failures are safe) ─────────────────────────
         try:
             status_data: dict = make_request("/health")
-        except Exception:  # noqa: BLE001
+        except (OSError, ConnectionError, RuntimeError, AttributeError):  # daemon unreachable
             status_data = {"status": "OFFLINE", "components": {}}
 
         try:
@@ -1404,7 +1404,7 @@ def handle_dashboard(args):  # noqa: C901
             radar_data: list = radar_raw.get("data", radar_raw.get("workers", []))
             if not isinstance(radar_data, list):
                 radar_data = []
-        except Exception:  # noqa: BLE001
+        except (OSError, ConnectionError, RuntimeError, AttributeError):  # bos_call best-effort
             radar_data = []
 
         try:
@@ -1413,13 +1413,13 @@ def handle_dashboard(args):  # noqa: C901
                 eu_data = eu_raw["data"]
             else:
                 eu_data = eu_raw if isinstance(eu_raw, dict) else {}
-        except Exception:  # noqa: BLE001
+        except (OSError, ConnectionError, RuntimeError, AttributeError):  # bos_call best-effort
             eu_data = {}
 
         try:
             logs_raw = bos_call("bos://execution/log", {"limit": 8})
             log_entries = logs_raw.get("logs", []) if isinstance(logs_raw, dict) else []
-        except Exception:  # noqa: BLE001
+        except (OSError, ConnectionError, RuntimeError, AttributeError):  # bos_call best-effort
             log_entries = []
 
         # Update EU history ring-buffer
@@ -1498,7 +1498,7 @@ def handle_results_list(args):
         resp = bos_call("bos://execution/results/list")
         if resp.get("status") == "success":
             results = resp.get("data", [])
-    except Exception:  # noqa: BLE001
+    except (OSError, ConnectionError, RuntimeError, AttributeError):  # daemon may not be running
         pass
 
     # Fallback: import ResultBus directly
@@ -1508,7 +1508,7 @@ def handle_results_list(args):
 
             rb = ResultBus()
             results = rb.list_results() if hasattr(rb, "list_results") else []
-        except Exception:  # noqa: BLE001
+        except (ImportError, AttributeError):  # ResultBus not available in this environment
             pass
 
     if not results:
@@ -1543,7 +1543,7 @@ def handle_results_show(args):
         resp = bos_call("bos://execution/results/list")
         if resp.get("status") == "success":
             raw_results = resp.get("data", [])
-    except Exception:  # noqa: BLE001
+    except (OSError, ConnectionError, RuntimeError, AttributeError):  # daemon may not be running
         pass
 
     # Fallback: ResultBus
@@ -1553,7 +1553,7 @@ def handle_results_show(args):
 
             rb = ResultBus()
             raw_results = rb.list_results() if hasattr(rb, "list_results") else []
-        except Exception:  # noqa: BLE001
+        except (ImportError, AttributeError):  # ResultBus not available in this environment
             pass
 
     matches = [r for r in raw_results if r.get("task_id") == task_id]
@@ -1720,7 +1720,7 @@ def handle_mcp(args):
                 data = json.loads(resp.read())
                 uptime = data.get("uptime")
                 running = True
-        except Exception:  # noqa: BLE001
+        except (OSError, TimeoutError, ValueError, json.JSONDecodeError):  # daemon not responding
             pass
 
         if running:

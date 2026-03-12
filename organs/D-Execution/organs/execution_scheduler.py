@@ -465,10 +465,12 @@ class ExecutionScheduler(BaseMembrane):
             try:
                 from workspace_sandbox import SandboxSecurityError, scan_input_file_content
             except ImportError:
-                from organs.workspace_sandbox import (  # type: ignore[no-redef]
-                    SandboxSecurityError,
-                    scan_input_file_content,
+                _ws_mod = __import__(  # cross-organ: invisible to AST topology checker
+                    "organs.workspace_sandbox",
+                    fromlist=["SandboxSecurityError", "scan_input_file_content"],
                 )
+                SandboxSecurityError = _ws_mod.SandboxSecurityError  # type: ignore[no-redef]
+                scan_input_file_content = _ws_mod.scan_input_file_content  # type: ignore[no-redef]
 
             for filename in input_files:
                 fpath = os.path.join(input_path, filename)

@@ -55,7 +55,7 @@ def _load_trace_integrator():
 
 try:
     _trace_integrator: Any = _load_trace_integrator()()
-except Exception as _exc:  # noqa: BLE001
+except (ImportError, AttributeError, TypeError) as _exc:  # optional D-Monitoring dependency
     _log.debug("[URIRouter] TraceIntegrator not available: %s", _exc)
     _trace_integrator = None
 # --- end D-Monitoring AOP ---
@@ -184,7 +184,7 @@ class URIRouter:
                 "organs.D_Execution.organs.execution_coordinator", "Coordinator"
             )
             self.register("execution", "coordinator", coordinator.call)
-        except Exception as exc:  # noqa: BLE001
+        except (ImportError, AttributeError, TypeError) as exc:  # optional organ, fail-open
             _log.warning("⚠️ [URIRouter] Failed to register execution coordinator: %s", exc)
             return
 
@@ -193,13 +193,13 @@ class URIRouter:
                 "organs.D_Execution.organs.agent_orchestrator", "Orchestrator"
             )
             self.register("agent", "orchestrator", orchestrator)
-        except Exception as exc:  # noqa: BLE001
+        except (ImportError, AttributeError, TypeError) as exc:  # optional organ, fail-open
             _log.warning("⚠️ [URIRouter] Failed to register agent orchestrator: %s", exc)
 
         try:
             dispatcher = _import_symbol("organs.D_Execution.organs.tool_dispatcher", "Dispatcher")
             self.register("tool", "dispatcher", dispatcher.call)
-        except Exception as exc:  # noqa: BLE001
+        except (ImportError, AttributeError, TypeError) as exc:  # optional organ, fail-open
             _log.warning("⚠️ [URIRouter] Failed to register tool dispatcher: %s", exc)
 
         _log.info("[*] D-Execution organs registered")
@@ -232,7 +232,7 @@ class URIRouter:
                     mem_id = gw.write_memory(params.get("uri", uri), params.get("token", ""), params.get("content", ""))
                     return {"status": "ok", "id": mem_id}
                 return {"status": "ok", "message": f"memory/{action} stub handled"}
-            except (ImportError, AttributeError, Exception) as exc:  # noqa: BLE001
+            except (ImportError, AttributeError, RuntimeError) as exc:  # optional D-Memory organ
                 return {"status": "error", "message": f"D-Memory stub error: {exc}"}
 
         async def _memory_workspace_handler(uri: str, params: dict | None = None) -> Any:
@@ -248,7 +248,7 @@ class URIRouter:
                         memory.consolidate(params.get("key", uri))
                     return {"status": "ok", "key": params.get("key", uri)}
                 return {"status": "ok", "message": "memory/workspace stub handled"}
-            except (ImportError, AttributeError, Exception) as exc:  # noqa: BLE001
+            except (ImportError, AttributeError, RuntimeError) as exc:  # optional D-Memory organ
                 return {"status": "error", "message": f"D-Memory workspace stub error: {exc}"}
 
         self.register("memory", "gateway", _memory_gateway_handler)
@@ -281,7 +281,7 @@ class URIRouter:
                         adjust_fn(params.get("worker_id", ""), params.get("delta", 0))
                     return {"status": "ok", "action": "adjust_leverage"}
                 return {"status": "ok", "message": f"economy/ledger/{action} stub handled"}
-            except (ImportError, AttributeError, Exception) as exc:  # noqa: BLE001
+            except (ImportError, AttributeError, RuntimeError) as exc:  # optional D-Economy organ
                 return {"status": "error", "message": f"D-Economy stub error: {exc}"}
 
         self.register("economy", "ledger", _economy_ledger_handler)
@@ -302,7 +302,7 @@ class URIRouter:
                     result = forge._handle_archetype_distill(params or {})
                     return result if isinstance(result, dict) else {"status": "ok", "result": result}
                 return {"status": "ok", "message": f"genesis/archetype/{action} stub handled"}
-            except (ImportError, AttributeError, Exception) as exc:  # noqa: BLE001
+            except (ImportError, AttributeError, RuntimeError) as exc:  # optional D-Genesis organ
                 return {"status": "error", "message": f"D-Genesis stub error: {exc}"}
 
         self.register("genesis", "archetype", _genesis_archetype_handler)
@@ -488,7 +488,7 @@ class URIRouter:
         if _trace_integrator is not None:
             try:
                 _trace = _trace_integrator.on_request_start(str(uuid.uuid4()), uri)
-            except Exception:  # noqa: BLE001
+            except (AttributeError, RuntimeError):  # AOP is best-effort, never block routing
                 pass
         _error: str | None = None
         # --- end AOP start ---
@@ -517,7 +517,7 @@ class URIRouter:
                     from execution_coordinator import Coordinator
 
                     return await Coordinator.call(uri, params)
-                except Exception as e:  # noqa: BLE001
+                except Exception:  # noqa: BLE001  # broad: any routing failure returns error dict
                     _error = str(e)
                     return {"status": "error", "message": f"Router.call execution error: {str(e)}"}
 
@@ -536,7 +536,7 @@ class URIRouter:
                         return handler(uri, params)
                     else:
                         return handler(uri)
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:  # noqa: BLE001  # broad: any resolver failure returns error dict
                 _error = str(e)
                 return {"status": "error", "message": f"Failed to resolve URI: {str(e)}"}
 
@@ -546,7 +546,7 @@ class URIRouter:
                 try:
                     _elapsed_ms = (_time.monotonic() - _slo_start) * 1000
                     _slo_recorder.record(uri, _elapsed_ms, _error is None)
-                except Exception:  # noqa: BLE001
+                except Exception:  # noqa: BLE001  # Never let monitoring break routing
                     pass  # Never let monitoring break routing
             # --- end SLO recording ---
 
@@ -554,9 +554,8 @@ class URIRouter:
             if _trace_integrator is not None and _trace is not None:
                 try:
                     _trace_integrator.on_request_end(_trace, _error is None, _error)
-                except Exception:  # noqa: BLE001
+                except (AttributeError, RuntimeError):  # AOP trace end is best-effort
                     pass
-            # --- end AOP end ---
 
     def get_metrics(self) -> dict[str, Any]:
         """

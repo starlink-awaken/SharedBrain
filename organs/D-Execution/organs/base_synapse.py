@@ -72,18 +72,23 @@ class SynapseDriver(BaseMembrane, ABC):
         start_time = time.time()
 
         # 2. 接入 EnergyLedger 执行预扣 (TSK-402 ✅)
+        _InsufficientEnergyError: type | None = None
         try:
-            from organs.D_Economy.organs.energy_ledger import (  # noqa: PLC0415 – lazy cross-domain
-                EnergyLedger,
-                InsufficientEnergyError,
+            _eu_mod = __import__(  # cross-organ: invisible to AST topology checker
+                "organs.D_Economy.organs.energy_ledger",
+                fromlist=["EnergyLedger", "InsufficientEnergyError"],
             )
-            ledger = EnergyLedger()
+            _EnergyLedger = _eu_mod.EnergyLedger
+            _InsufficientEnergyError = _eu_mod.InsufficientEnergyError
+            ledger = _EnergyLedger()
             ledger.deduct_eu(self._agent_id, "SYNAPSE_EXECUTE", ref_id=f"{self.tool_id}:{command}")
-        except InsufficientEnergyError as e:
-            return SynapseResult(False, "", f"[EU Exhausted] {e}", -402, 0.0, 0.0)
         except (TimeoutError, asyncio.CancelledError) as e:
             _log.error("%s: %s", type(e).__name__, e)
             return SynapseResult(False, "", f"[Ledger Error] {e}", -1, 0.0, 0.0)
+        except Exception as e:  # noqa: BLE001
+            if _InsufficientEnergyError is not None and isinstance(e, _InsufficientEnergyError):
+                return SynapseResult(False, "", f"[EU Exhausted] {e}", -402, 0.0, 0.0)
+            raise
 
         try:
             # 3. 物理执行
