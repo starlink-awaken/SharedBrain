@@ -601,3 +601,13 @@
   - `tests/unit/nucleus/test_sse_endpoint_import_hygiene.py`
   - 共 `51 passed in 0.36s`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `nucleus/Z-Microkernel/mesh/bus/domain_bus_client.py`、`nucleus/Z-Microkernel/utilities/output_reshaper.py`、`nucleus/Z-Microkernel/infrastructure/config/config_loader.py` 的根路径注入和重复导入收敛为纯 canonical `nucleus.interfaces.IOrgan` 导入
+- 已新增 `tests/unit/nucleus/test_microkernel_source_import_hygiene.py`，锁定这三份 Z-Microkernel 运行时源码不再回退到 `sys.path.insert/append`
+- 已验证：
+  - `tests/unit/nucleus/test_microkernel_source_import_hygiene.py`
+  - 共 `3 passed in 0.24s`
+  - `nucleus/Z-Microkernel/mesh/bus/domain_bus_client.py`
+  - `nucleus/Z-Microkernel/utilities/output_reshaper.py`
+  - `nucleus/Z-Microkernel/infrastructure/config/config_loader.py`
+  - `tests/unit/nucleus/test_microkernel_source_import_hygiene.py`
+  - 上述目标文件 `ruff check` 全绿

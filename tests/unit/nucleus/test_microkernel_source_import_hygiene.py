@@ -1,0 +1,53 @@
+"""
+---
+Type: Test
+Status: ACTIVE
+Version: 1.0.0
+Owner: "@Codex"
+Layer: tests/unit
+Summary: Import hygiene guardrails for selected Z-Microkernel runtime modules.
+Tags:
+  - tests
+  - nucleus
+  - microkernel
+  - import-hygiene
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
+"""
+
+from __future__ import annotations
+
+import importlib
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
+TARGETS = {
+    "nucleus/Z-Microkernel/mesh/bus/domain_bus_client.py": (
+        "nucleus.Z_Microkernel.mesh.bus.domain_bus_client"
+    ),
+    "nucleus/Z-Microkernel/utilities/output_reshaper.py": (
+        "nucleus.Z_Microkernel.utilities.output_reshaper"
+    ),
+    "nucleus/Z-Microkernel/infrastructure/config/config_loader.py": (
+        "nucleus.Z_Microkernel.infrastructure.config.config_loader"
+    ),
+}
+
+
+def test_selected_microkernel_sources_do_not_mutate_sys_path() -> None:
+    for rel_path in TARGETS:
+        source = (PROJECT_ROOT / rel_path).read_text(encoding="utf-8")
+        assert "sys.path.insert" not in source
+        assert "sys.path.append" not in source
+
+
+def test_selected_microkernel_sources_use_canonical_interface_imports() -> None:
+    for rel_path in TARGETS:
+        source = (PROJECT_ROOT / rel_path).read_text(encoding="utf-8")
+        assert "from nucleus.interfaces import IOrgan" in source
+
+
+def test_selected_microkernel_sources_import_cleanly() -> None:
+    for module_name in TARGETS.values():
+        importlib.import_module(module_name)

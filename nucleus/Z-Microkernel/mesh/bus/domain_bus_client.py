@@ -29,7 +29,6 @@ from __future__ import annotations
 # Purpose: Facilitate cross-domain communication in the microkernel
 import json
 import logging
-import os
 import socket
 import threading
 import time
@@ -37,26 +36,6 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
 from typing import Any
-
-_log = logging.getLogger(__name__)
-if "BOS_ROOT" in os.environ:
-    pass
-
-# Import Interface
-if "BOS_ROOT" in os.environ:
-    import os
-    import sys
-
-    _bos_root = os.environ.get("BOS_ROOT", "")
-    if _bos_root:
-        sys.path.insert(0, _bos_root)
-else:
-    import os
-    import sys
-
-    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
-
-import logging
 
 from nucleus.interfaces import IOrgan
 

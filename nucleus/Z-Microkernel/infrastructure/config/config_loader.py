@@ -30,24 +30,9 @@ from __future__ import annotations
 import logging
 import os
 import re
-import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
-
-_log = logging.getLogger(__name__)
-if "BOS_ROOT" in os.environ:
-    pass
-
-# Import Interface
-if "BOS_ROOT" in os.environ:
-    _bos_root = os.environ.get("BOS_ROOT", "")
-    if _bos_root:
-        sys.path.insert(0, _bos_root)
-else:
-    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
-
-import logging
 
 from nucleus.interfaces import IOrgan
 
