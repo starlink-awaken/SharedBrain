@@ -7,6 +7,8 @@ Summary: Unit tests for nucleus/interfaces/role.py — ActionType, Permission, R
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -15,7 +17,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestRole)}
 # 功能 ⊢ {Test_Role, Init_Test, Validate_Role}
 # =============================================================================
-
 import pytest
 
 from nucleus.interfaces.role import ActionType, Permission, Role

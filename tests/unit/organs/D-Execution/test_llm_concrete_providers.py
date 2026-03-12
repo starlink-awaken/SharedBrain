@@ -23,16 +23,15 @@ from __future__ import annotations
 
 import os
 import sys
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 import pytest
 
 from organs.D_Execution.organs.llm.anthropic_provider import AnthropicProvider
-from organs.D_Execution.organs.llm.openai_provider import OpenAIProvider
 from organs.D_Execution.organs.llm.gemini_provider import GeminiProvider
-from organs.D_Execution.organs.llm.provider import MockLLMProvider, LLMRequest
+from organs.D_Execution.organs.llm.openai_provider import OpenAIProvider
+from organs.D_Execution.organs.llm.provider import MockLLMProvider
 from organs.D_Execution.organs.llm.provider_factory import LLMProviderFactory
-
 
 # ===========================================================================
 # Helpers

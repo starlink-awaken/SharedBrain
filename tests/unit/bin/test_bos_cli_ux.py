@@ -8,13 +8,14 @@ Layer: L3
 Summary: Unit tests for CLI UX improvements — role browser, capability guidance, bos results.
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # Tests for:
 #   A1 — bos possess --list  (role browser)
 #   A2 — post-possession capability guidance panel
 #   A3 — bos results list / bos results show
 # =============================================================================
-
 import os
 import sys
 from unittest.mock import MagicMock, patch

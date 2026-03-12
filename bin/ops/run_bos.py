@@ -13,6 +13,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -22,7 +23,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 # 外延 ≝ {e | e ∈ bin ∧ executes(e, CLI_Task)}
 # 功能 ⊢ {ExecuteCommand, ParseArgs, SystemOperation}
 # =============================================================================
-
 import sys
 import time
 from pathlib import Path

@@ -13,6 +13,8 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -120,7 +122,7 @@ class TechnicalDebt:
         return self.priority_score
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "TechnicalDebt":
+    def from_dict(cls, data: dict[str, Any]) -> TechnicalDebt:
         """从字典创建债务对象"""
         return cls(
             id=data.get("id", ""),

@@ -17,8 +17,6 @@ from __future__ import annotations
 # Target: 16+ tests
 # =============================================================================
 import sys
-import tempfile
-import uuid
 from pathlib import Path
 
 import pytest

@@ -8,6 +8,8 @@
 ║  流程: 正向 + 分支 + 逆向 + CornerCase — 全部穿插于单一连贯叙事              ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 """
+from __future__ import annotations
+
 import json
 import sys
 import threading

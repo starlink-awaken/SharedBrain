@@ -8,6 +8,7 @@ Owner: '@Prime'
 Created: '2026-03-09'
 ---
 """
+from __future__ import annotations
 
 import os
 import sys

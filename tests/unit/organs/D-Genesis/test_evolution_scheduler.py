@@ -9,12 +9,13 @@ Summary: 'Tests for EvolutionScheduler — autonomous evolution trigger system.'
 Authority: organs/D-Genesis/AGENTS.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # Tests for EvolutionScheduler (PA-4)
 # Covers: instantiation, BaseMembrane compliance, start/stop, triggers,
 #         experience-driven firing, status dict, mock orchestrator integration.
 # =============================================================================
-
 import os
 import sys
 import time

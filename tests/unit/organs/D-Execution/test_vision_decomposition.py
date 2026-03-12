@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import pytest
 
 from organs.D_Execution.organs.intent_digestor import IntentDigestor

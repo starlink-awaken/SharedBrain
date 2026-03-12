@@ -7,6 +7,8 @@ Authority: organs/D-Immunity/AGENTS.md
 Layer: L3
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -15,7 +17,6 @@ Layer: L3
 # 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, Init)}
 # 功能 ⊢ {Init_  Init  , Execute_  Init  , Validate_  Init  }
 # =============================================================================
-
 import logging
 
 from .models import (

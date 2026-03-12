@@ -21,7 +21,6 @@ sys.path.insert(0, str(ROOT))
 
 from organs.D_Gateway.organs.mcp_server import _MCPRequestHandler  # noqa: E402
 
-
 # ---------------------------------------------------------------------------
 # Helper — build a handler instance with mocked socket/server (no HTTP needed)
 # ---------------------------------------------------------------------------
@@ -370,6 +369,7 @@ class TestToolsCall:
 
     def test_successful_call_returns_content_list(self):
         from unittest.mock import AsyncMock, patch
+
         from organs.D_Execution.organs.tool_registry import ToolResult
 
         mock_result = ToolResult(call_id="", tool_name="ping", content="pong", is_error=False)
@@ -384,6 +384,7 @@ class TestToolsCall:
 
     def test_successful_call_text_contains_output(self):
         from unittest.mock import AsyncMock, patch
+
         from organs.D_Execution.organs.tool_registry import ToolResult
 
         mock_result = ToolResult(call_id="", tool_name="echo", content="hello world")
@@ -397,6 +398,7 @@ class TestToolsCall:
 
     def test_error_result_sets_is_error(self):
         from unittest.mock import AsyncMock, patch
+
         from organs.D_Execution.organs.tool_registry import ToolResult
 
         mock_result = ToolResult(
@@ -411,6 +413,7 @@ class TestToolsCall:
 
     def test_error_result_content_contains_error_message(self):
         from unittest.mock import AsyncMock, patch
+
         from organs.D_Execution.organs.tool_registry import ToolResult
 
         mock_result = ToolResult(
@@ -426,6 +429,7 @@ class TestToolsCall:
     def test_arguments_default_to_empty_dict(self):
         """Omitting 'arguments' should not raise."""
         from unittest.mock import AsyncMock, patch
+
         from organs.D_Execution.organs.tool_registry import ToolResult
 
         mock_result = ToolResult(call_id="", tool_name="noop", content="ok")
@@ -438,6 +442,7 @@ class TestToolsCall:
 
     def test_content_item_has_type_text(self):
         from unittest.mock import AsyncMock, patch
+
         from organs.D_Execution.organs.tool_registry import ToolResult
 
         mock_result = ToolResult(call_id="", tool_name="t", content="data")

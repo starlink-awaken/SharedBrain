@@ -13,6 +13,8 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -32,7 +34,7 @@ Week 2-3 交付物: 配置验证层
 
 import re
 from enum import StrEnum
-from typing import Any, Optional
+from typing import Any
 
 from pydantic import (
     BaseModel,
@@ -50,7 +52,7 @@ class RuleLayer(StrEnum):
     L3 = "guideline"  # 指南层
 
     @classmethod
-    def from_string(cls, value: str) -> Optional["RuleLayer"]:
+    def from_string(cls, value: str) -> RuleLayer | None:
         """从字符串解析层级"""
         value_lower = str(value).lower()
         if "l0" in value_lower or "constitution" in value_lower:
@@ -72,7 +74,7 @@ class RuleStatus(StrEnum):
     ARCHIVED = "archived"
 
     @classmethod
-    def from_string(cls, value: str) -> Optional["RuleStatus"]:
+    def from_string(cls, value: str) -> RuleStatus | None:
         """从字符串解析状态"""
         value_upper = str(value).upper()
         if "ACTIVE" in value_upper:

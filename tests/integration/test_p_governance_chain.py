@@ -18,12 +18,10 @@ Keywords: [governance, committee, collab, adr, cross-domain, integration]
 # CommitteeFactory → deliberate → ADR lifecycle → collab protocol
 # =============================================================================
 
-import pytest
 
 from organs.D_Governance.organs.adr_storage import SQLiteADRStorage
 from organs.D_Governance.organs.collab_protocol import CollabProtocolRegistry
 from organs.D_Governance.organs.committee import Committee, CommitteeFactory
-
 
 # ---------------------------------------------------------------------------
 # Helpers

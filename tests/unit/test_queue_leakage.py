@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import PersistenceProvider
 
 

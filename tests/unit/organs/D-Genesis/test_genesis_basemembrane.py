@@ -9,11 +9,12 @@ Summary: 'BaseMembrane compliance sweep — D-Genesis 20%→75% coverage.'
 Authority: organs/D-Genesis/AGENTS.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # BaseMembrane compliance: verifies all newly converted D-Genesis classes
 # inherit from BaseMembrane (PA-4 sweep).
 # =============================================================================
-
 import os
 import sys
 

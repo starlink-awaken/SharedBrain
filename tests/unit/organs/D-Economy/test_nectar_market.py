@@ -8,11 +8,8 @@ Summary: 'Unit tests for NectarMarket dynamic weight adjustment.'
 """
 from __future__ import annotations
 
-import math
-import sys
 import os
-
-import pytest
+import sys
 
 # Ensure project root on path
 _root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../.."))
@@ -20,7 +17,6 @@ if _root not in sys.path:
     sys.path.insert(0, _root)
 
 from organs.D_Economy.organs.nectar_market import NectarMarket
-
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 

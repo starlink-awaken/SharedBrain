@@ -9,9 +9,8 @@ from __future__ import annotations
 
 import pytest
 
-from organs.D_Economy.organs.market.nectar_market import MarketConfig, NectarMarket
+from organs.D_Economy.organs.market.nectar_market import NectarMarket
 from organs.D_Economy.organs.market.utility_scorer import UtilityScorer
-
 
 # ── NectarMarket ──────────────────────────────────────────────────────────────
 

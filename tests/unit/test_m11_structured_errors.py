@@ -24,7 +24,6 @@ from nucleus.interfaces.structured_errors import (
     WorkerTimeoutError,
 )
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -120,7 +119,7 @@ class TestStructuredErrorFromException:
         assert "missing_key" in err.message
 
     def test_from_exception_merges_extra_context(self):
-        exc = IOError("disk full")
+        exc = OSError("disk full")
         err = StructuredError.from_exception(
             exc, code="IO_ERR", domain="test", context={"path": "/var/data"}
         )

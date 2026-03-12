@@ -7,6 +7,8 @@ Summary: Unit tests for AuditLedger — HMAC signing, plain SHA-256, chain integ
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -15,7 +17,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, TestAuditLedger)}
 # 功能 ⊢ {Test_Audit, Audit_Ledger, Ledger_Init}
 # =============================================================================
-
 import hashlib
 import json
 import os
@@ -316,12 +317,12 @@ class TestAuditLedgerArchival:
     # Helpers
     # ------------------------------------------------------------------
 
-    def _make_ledger(self, tmp_path, name: str = "audit.db") -> "AuditLedger":
+    def _make_ledger(self, tmp_path, name: str = "audit.db") -> AuditLedger:
         """Return a fresh AuditLedger backed by a real file in *tmp_path*."""
         db_file = tmp_path / name
         return AuditLedger(db_path=db_file)
 
-    def _insert_raw(self, ledger: "AuditLedger", timestamp: float) -> None:
+    def _insert_raw(self, ledger: AuditLedger, timestamp: float) -> None:
         """Bypass the high-level API to insert a record with an explicit timestamp."""
         conn = ledger._get_conn()
         conn.execute(
@@ -334,7 +335,7 @@ class TestAuditLedgerArchival:
         )
         conn.commit()
 
-    def _row_count(self, ledger: "AuditLedger") -> int:
+    def _row_count(self, ledger: AuditLedger) -> int:
         return ledger._get_conn().execute("SELECT COUNT(*) FROM audit_log").fetchone()[0]
 
     # ------------------------------------------------------------------

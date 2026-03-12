@@ -7,6 +7,8 @@ Summary: Unit tests for nucleus/interfaces/exceptions.py — BosError.__repr__ w
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -15,8 +17,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestExceptions)}
 # 功能 ⊢ {Test_Exceptions, Init_Test, Validate_Exceptions}
 # =============================================================================
-
-
 from nucleus.interfaces.exceptions import (
     BosError,
     EntityNotFoundError,

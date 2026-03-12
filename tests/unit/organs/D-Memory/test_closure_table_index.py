@@ -24,7 +24,6 @@ import pytest
 
 from organs.D_Memory.organs.graph import ClosureTableIndex, FactIndex
 
-
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------

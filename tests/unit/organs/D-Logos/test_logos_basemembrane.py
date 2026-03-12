@@ -7,12 +7,13 @@ Layer: L3
 Summary: BaseMembrane compliance tests for D-Logos organ service classes
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # BaseMembrane Adoption Tests — D-Logos
 # Verifies that all converted service classes properly inherit and initialise
 # BaseMembrane, exposing the required organ_id / organ_name / status interface.
 # =============================================================================
-
 import pytest
 
 # ---------------------------------------------------------------------------

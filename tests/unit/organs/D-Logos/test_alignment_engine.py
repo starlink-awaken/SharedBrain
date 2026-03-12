@@ -8,6 +8,8 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -78,7 +80,7 @@ def _make_diff_report(
     matched: int = 9,
     unmatched_doc: int = 1,
     alignment_rate: float = 90.0,
-) -> "DiffReport":  # noqa: F821
+) -> DiffReport:  # noqa: F821
     """Create a minimal DiffReport-like object accepted by _enhance_report."""
     mock = MagicMock()
     mock.total_declarations = total_declarations

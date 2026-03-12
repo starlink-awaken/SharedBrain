@@ -8,6 +8,8 @@ Summary: Tests for named threat constants and ImmunityGuard threshold configurat
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -16,7 +18,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, TestThreatConstants)}
 # 功能 ⊢ {Test_Threat, Threat_Constants, Constants_Init}
 # =============================================================================
-
 import os
 
 os.environ.setdefault("BOS_TEST_MODE", "1")

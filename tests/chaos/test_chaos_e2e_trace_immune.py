@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -16,7 +17,6 @@ Layer: L3
 # 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestChaosE2eTraceImmune)}
 # 功能 ⊢ {Test_Chaos, Chaos_E2e, E2e_Init}
 # =============================================================================
-
 # test_chaos_e2e_trace_immune.py
 import os
 import shutil

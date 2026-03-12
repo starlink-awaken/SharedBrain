@@ -19,6 +19,8 @@ Tags:
 - p12
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -27,7 +29,6 @@ Tags:
 # 外延 ≝ {t | t ∈ Tests ∧ covers(t, D-Genesis-Units)}
 # 功能 ⊢ {Verify_ArenaCases, Verify_Contract, Verify_Fingerprint}
 # =============================================================================
-
 import os
 import sys
 import unittest

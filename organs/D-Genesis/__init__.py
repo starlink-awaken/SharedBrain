@@ -13,6 +13,8 @@ Tags:
 Authority: organs/D-Genesis/AGENTS.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,8 +23,6 @@ Authority: organs/D-Genesis/AGENTS.md
 # 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, Init)}
 # 功能 ⊢ {Init_  Init  , Execute_  Init  , Validate_  Init  }
 # =============================================================================
-
-
 from organs.D_Genesis.organs.organ_incubator import OrganDescriptor, OrganIncubator, OrganState
 
 __all__ = ["OrganIncubator", "OrganDescriptor", "OrganState"]

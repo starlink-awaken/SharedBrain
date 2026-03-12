@@ -23,9 +23,10 @@ Re-exported symbols
 - IBlobProvider, IRelationalProvider   — storage abstractions
 - ISynapseWorker, AgentCard, MessageEnvelope, Receipt  — synapse protocol
 """
+from __future__ import annotations
+
 # SharedBrain Core Interfaces
 # D-Domains MUST implement these interfaces and AVOID direct cross-domain dependencies.
-
 import logging
 from abc import ABC, abstractmethod
 from typing import Any

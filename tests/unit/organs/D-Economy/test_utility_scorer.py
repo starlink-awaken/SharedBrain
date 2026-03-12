@@ -8,8 +8,8 @@ Summary: 'Unit tests for UtilityScorer marginal utility functions.'
 """
 from __future__ import annotations
 
-import sys
 import os
+import sys
 
 import pytest
 
@@ -18,7 +18,6 @@ if _root not in sys.path:
     sys.path.insert(0, _root)
 
 from organs.D_Economy.organs.utility_scorer import UtilityScorer
-
 
 # ── score_task ────────────────────────────────────────────────────────────────
 
@@ -83,7 +82,6 @@ def test_score_worker_in_range():
 
 def test_score_worker_perfect_success_and_quality_single_domain():
     """score_worker(1.0, 1.0, 0) = 1.0 × 1.0 × (1 + log1p(0)/10) = 1.0."""
-    import math
     s = UtilityScorer()
     result = s.score_worker(1.0, 1.0, 0)
     assert result == pytest.approx(1.0)

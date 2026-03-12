@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import importlib.util
 
 from organs.D_Memory.organs.nks.tree_sitter_extractor import TreeSitterExtractor

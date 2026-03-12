@@ -10,6 +10,8 @@ Summary: "organs package root — B-OS functional domains: D-Execution, D-Memory
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -18,12 +20,10 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # 外延 ≝ {e | e ∈ Organs ∧ implements(e, Init)}
 # 功能 ⊢ {Init_  Init  , Execute_  Init  , Validate_  Init  }
 # =============================================================================
-
 # B-OS Organs Package
 # Import via canonical underscore paths: organs.D_Execution, organs.D_Memory, etc.
 # The hyphen-named directories (D-Execution, D-Memory) are the physical sources;
 # D_Execution etc. are symlinks for Python import compatibility.
-
 from pathlib import Path
 
 _legacy_subpackage_roots = [

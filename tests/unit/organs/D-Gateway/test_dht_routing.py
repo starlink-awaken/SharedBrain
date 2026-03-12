@@ -36,11 +36,9 @@ sys.path.insert(0, str(BOS_ROOT))
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Gateway/organs"))
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Gateway/organs/discovery"))
 
-import pytest
 
 from discovery.dht_routing import DHTRoutingTable, xor_distance
 from discovery.peer_discovery import PeerDiscovery
-
 
 # ===========================================================================
 # Helpers

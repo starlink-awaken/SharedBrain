@@ -7,6 +7,8 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -15,7 +17,6 @@ Layer: L3
 # 外延 ≝ {t | t ∈ Tests ∧ validates(t, DelegationHook)}
 # 功能 ⊢ {ValidateEscalationParticle, ValidateNotificationFlow}
 # =============================================================================
-
 import os
 import sys
 import unittest
@@ -28,6 +29,7 @@ sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
 
 from arbitrator import ConflictArbitrator
+
 # Use the canonical full-path import to match the module identity used by
 # arbitrator.py (which imports from organs.D_Execution.organs.intent_particle).
 # Using the short-name import "from intent_particle import IntentParticle"

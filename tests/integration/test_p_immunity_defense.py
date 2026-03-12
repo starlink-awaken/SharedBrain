@@ -18,10 +18,8 @@ Keywords: [immunity, runtime, behavioral, metabolic, ebpf, defense, integration]
 # RuntimeCallTracker → BehavioralFingerprintEngine → MetabolicLock → ImmunityGuard
 # =============================================================================
 
-import os
 
 import pytest
-
 
 # ---------------------------------------------------------------------------
 # Tests

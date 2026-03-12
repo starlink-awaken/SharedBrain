@@ -8,6 +8,8 @@ Summary: BaseMembrane compliance tests for D-Economy domain organs.
 Authority: organs/D-Economy/AGENTS.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -16,9 +18,7 @@ Authority: organs/D-Economy/AGENTS.md
 # 外延 ≝ {e | e ∈ D-Economy ∧ inherits(e, BaseMembrane)}
 # 功能 ⊢ {Verify_Inheritance, Check_Metadata, Smoke_Test}
 # =============================================================================
-
 # Tests that D-Economy organs inherit BaseMembrane correctly
-
 import os
 import sys
 

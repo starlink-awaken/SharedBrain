@@ -23,6 +23,7 @@ Harness V2 基础功能演示
     - pyyaml
     - psutil
 """
+from __future__ import annotations
 
 import sys
 from pathlib import Path

@@ -13,6 +13,8 @@ Tags:
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,7 +23,6 @@ Authority: organs/D-Execution/AGENTS.md
 # 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, Init)}
 # 功能 ⊢ {Init_  Init  , Execute_  Init  , Validate_  Init  }
 # =============================================================================
-
 from .arena_harness import Arena, BenchmarkResult, Scenario, ScenarioResult, make_standard_scenarios
 from .tool_registry import ParameterSchema, ToolCall, ToolRegistry, ToolResult, ToolSchema
 

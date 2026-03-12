@@ -13,6 +13,8 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -34,7 +36,6 @@ import re
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import Optional
 
 import click
 import yaml
@@ -49,7 +50,7 @@ class RuleLayer(Enum):
     L3 = "guideline"  # 指南层
 
     @classmethod
-    def from_string(cls, value: str) -> Optional["RuleLayer"]:
+    def from_string(cls, value: str) -> RuleLayer | None:
         """从字符串解析层级"""
         if not value:
             return None
@@ -73,7 +74,7 @@ class RuleStatus(Enum):
     ARCHIVED = "archived"
 
     @classmethod
-    def from_string(cls, value: str) -> Optional["RuleStatus"]:
+    def from_string(cls, value: str) -> RuleStatus | None:
         """从字符串解析状态"""
         if not value:
             return None

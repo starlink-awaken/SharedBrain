@@ -22,6 +22,7 @@ Tags:
 扫描并修复包含多个 YAML frontmatter 块的文件，
 保留最完整的元数据版本（包含 Summary 和 Tags 的版本）。
 """
+from __future__ import annotations
 
 import re
 import sys

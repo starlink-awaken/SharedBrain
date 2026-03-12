@@ -9,6 +9,8 @@ Summary: "Start passive workers for Swarm Mode demo with local DBs and DELETE jo
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -17,7 +19,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, StartPassiveWorkers)}
 # 功能 ⊢ {Start_Passive, Passive_Workers, Workers_Init}
 # =============================================================================
-
 import os
 import sys
 import threading

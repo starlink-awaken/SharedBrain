@@ -13,6 +13,8 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,7 +23,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # 外延 ≝ {e | e ∈ D-Excretion ∧ implements(e, TestKnowledgeDistiller)}
 # 功能 ⊢ {Test_Knowledge, Knowledge_Distiller, Distiller_Init}
 # =============================================================================
-
 import time
 from pathlib import Path
 

@@ -7,6 +7,8 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -15,7 +17,6 @@ Layer: L3
 # 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestMetabolicLock)}
 # 功能 ⊢ {Test_Metabolic, Metabolic_Lock, Lock_Init}
 # =============================================================================
-
 import os
 import sys
 import unittest

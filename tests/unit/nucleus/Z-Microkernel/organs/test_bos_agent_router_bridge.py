@@ -7,6 +7,7 @@ Authority: nucleus/Z-Microkernel/AGENTS.md
 Layer: L3
 ---
 """
+from __future__ import annotations
 
 import json
 import sys

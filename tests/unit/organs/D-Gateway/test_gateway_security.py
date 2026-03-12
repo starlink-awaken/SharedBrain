@@ -9,6 +9,8 @@ Version: 1.0.0
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -17,7 +19,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestGatewaySecurity)}
 # 功能 ⊢ {Test_Gateway, Gateway_Security, Security_Init}
 # =============================================================================
-
 import hmac
 import os
 import unittest

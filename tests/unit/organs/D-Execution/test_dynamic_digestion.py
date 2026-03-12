@@ -7,6 +7,8 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -14,7 +16,6 @@ Layer: L3
 # 外延: 测试IntentDigestor的LLM驱动任务分解、DAG构建、依赖解析功能
 # 功能: 验证动态意图拆解、子任务依赖关系、能力需求映射的正确性
 # =============================================================================
-
 import unittest
 from pathlib import Path
 from unittest.mock import patch

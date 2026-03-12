@@ -1,4 +1,6 @@
 
+from __future__ import annotations
+
 import pytest
 
 from organs.D_Memory.organs.role_manager import RoleManager

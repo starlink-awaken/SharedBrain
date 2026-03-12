@@ -7,6 +7,8 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -15,7 +17,6 @@ Layer: L3
 # 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
 # 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
 # =============================================================================
-
 # ImmunityGuard 完整单元测试 - 目标覆盖率 80%+
 # 测试范围:
 # - 威胁检测与记录 (log_threat)
@@ -24,7 +25,6 @@ Layer: L3
 # - 修复令牌 (issue/revoke_repair_token)
 # - 威胁报告 (generate_threat_report)
 # - 违规评分 (get_violation_score)
-
 import os
 from pathlib import Path
 

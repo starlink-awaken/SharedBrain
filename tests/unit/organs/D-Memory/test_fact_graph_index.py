@@ -13,13 +13,11 @@ from __future__ import annotations
 # =============================================================================
 # Tests: ClosureTableIndex
 # =============================================================================
-
 import time
 
 import pytest
 
 from organs.D_Memory.organs.fact_graph_index import ClosureTableIndex
-
 
 # ---------------------------------------------------------------------------
 # Fixtures

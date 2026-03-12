@@ -19,7 +19,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestDHTRoutingTable)}
 # 功能 ⊢ {Test_XOR, Test_KBucket, Test_RoutingTable, Test_Discovery}
 # =============================================================================
-
 import os
 import sys
 import time
@@ -31,7 +30,6 @@ sys.path.insert(0, str(BOS_ROOT))
 sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
 sys.path.insert(0, str(BOS_ROOT / "organs/D-Gateway/organs"))
 
-import pytest
 
 from dht_routing_table import DHTNode, DHTRoutingTable, KBucket
 from peer_discovery import PeerDiscovery

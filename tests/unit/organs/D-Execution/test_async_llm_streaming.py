@@ -42,7 +42,6 @@ from organs.D_Execution.organs.llm.provider import (
 )
 from organs.D_Execution.organs.tool_registry import (
     ToolRegistry,
-    ToolResult,
     get_default_registry,
 )
 

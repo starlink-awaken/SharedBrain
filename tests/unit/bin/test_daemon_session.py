@@ -7,6 +7,8 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -15,7 +17,6 @@ Layer: L3
 # 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestDaemonSession)}
 # 功能 ⊢ {Test_Daemon, Daemon_Session, Session_Init}
 # =============================================================================
-
 from fastapi.testclient import TestClient
 
 from bin.bos_daemon.main import app

@@ -36,7 +36,7 @@ import pytest
 # AlertRouter edge cases
 # ---------------------------------------------------------------------------
 from organs.D_Monitoring.organs.alert_router import Alert, AlertLevel, AlertRouter
-from organs.D_Monitoring.organs.metrics_collector import MetricStats, MetricsCollector
+from organs.D_Monitoring.organs.metrics_collector import MetricsCollector, MetricStats
 from organs.D_Monitoring.organs.slo_recorder import SLORecorder, SLOStatus
 
 

@@ -37,6 +37,8 @@ if str(ROOT) not in sys.path:
 try:
     from organs.D_Monitoring.alerting import (
         Alert as WebhookAlert,
+    )
+    from organs.D_Monitoring.alerting import (
         AlertManager,
         AlertRule,
         _evaluate_condition,
@@ -64,7 +66,7 @@ except ImportError:
     _HAS_SLO = False
 
 try:
-    from organs.D_Monitoring.organs.metrics_collector import MetricStats, MetricsCollector
+    from organs.D_Monitoring.organs.metrics_collector import MetricsCollector, MetricStats
     _HAS_METRICS = True
 except ImportError:
     _HAS_METRICS = False

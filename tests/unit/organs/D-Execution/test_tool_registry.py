@@ -24,8 +24,6 @@ Coverage:
 """
 from __future__ import annotations
 
-import pytest
-
 from organs.D_Execution.organs.tool_registry import (
     ParameterSchema,
     ToolCall,
@@ -33,7 +31,6 @@ from organs.D_Execution.organs.tool_registry import (
     ToolResult,
     ToolSchema,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helpers

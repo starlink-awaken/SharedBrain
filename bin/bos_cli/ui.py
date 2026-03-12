@@ -13,6 +13,8 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,7 +23,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, Ui)}
 # 功能 ⊢ {Init_Ui, Execute_Ui, Validate_Ui}
 # =============================================================================
-
 from rich.console import Console
 from rich.table import Table
 from rich.theme import Theme

@@ -30,7 +30,6 @@ from organs.D_Execution.organs.llm.provider import (
 )
 from organs.D_Execution.organs.llm.provider_factory import LLMProviderFactory
 
-
 # ---------------------------------------------------------------------------
 # Test helpers / stubs
 # ---------------------------------------------------------------------------

@@ -8,6 +8,8 @@ Layer: L3
 Summary: 'Unit tests for the enhanced SelfHealer organ.'
 ---
 """
+from __future__ import annotations
+
 import os
 import sys
 

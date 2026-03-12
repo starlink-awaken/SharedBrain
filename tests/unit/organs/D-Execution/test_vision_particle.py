@@ -7,13 +7,14 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
 # Component ≡ Vision_Particle_Test
 # 内涵 ≝ {Test, Vision, Particle, Inheritance}
 # =============================================================================
-
 import unittest
 
 from organs.D_Execution.organs.intent_particle import IntentParticle, MetabolicStage, VisionParticle

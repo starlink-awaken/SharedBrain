@@ -7,6 +7,8 @@ Authority: organs/D-Memory/AGENTS.md
 Layer: L3
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -15,8 +17,6 @@ Layer: L3
 # 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, Init)}
 # 功能 ⊢ {Init_  Init  , Execute_  Init  , Validate_  Init  }
 # =============================================================================
-
-
 from .agent_file_system import AgentFileSystem, FileNode, OperationLog, Snapshot
 from .axiom_extractor import AxiomExtractionResult, AxiomExtractor
 from .code_extractor import CodeExtractionResult, CodeExtractor

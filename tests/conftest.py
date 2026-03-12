@@ -8,6 +8,7 @@ Layer: L3
 Summary: 'Global pytest configuration and fixtures for test isolation, singleton reset, and queue management.'
 ---
 """
+from __future__ import annotations
 
 import os
 import sys

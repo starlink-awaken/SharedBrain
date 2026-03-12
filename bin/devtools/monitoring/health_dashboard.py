@@ -12,6 +12,8 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,8 +22,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, HealthDashboard)}
 # 功能 ⊢ {Health_Dashboard, Init_Health, Validate_Dashboard}
 # =============================================================================
-
-
 # ---------------------------------------------------------------------------
 # Early --help handling (before heavy TUI imports so it works without deps)
 # ---------------------------------------------------------------------------

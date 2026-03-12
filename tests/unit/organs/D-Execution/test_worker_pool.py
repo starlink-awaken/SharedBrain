@@ -30,7 +30,6 @@ import asyncio
 import sys
 import types
 from pathlib import Path
-from unittest.mock import AsyncMock, patch
 
 import pytest
 
@@ -67,7 +66,6 @@ def _ensure_stub_membrane() -> None:
 _ensure_stub_membrane()
 
 from organs.D_Execution.organs.engine.worker_pool import WorkerPool, WorkerPoolConfig  # noqa: E402
-
 
 # ===========================================================================
 # Helpers

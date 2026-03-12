@@ -7,13 +7,13 @@ Layer: L3
 Summary: BaseMembrane compliance tests for D-Excretion organ service classes
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # BaseMembrane Adoption Tests — D-Excretion
 # Verifies that all converted service classes properly inherit and initialise
 # BaseMembrane, AND that core D-Excretion functionality is intact.
 # =============================================================================
-
-
 import pytest
 
 # ---------------------------------------------------------------------------

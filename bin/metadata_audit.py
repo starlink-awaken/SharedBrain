@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+
 import click
 
 SCAN_DIRS = ["organs", "nucleus", "bin/bos_cli"]
