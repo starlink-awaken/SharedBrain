@@ -13,7 +13,10 @@ import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from organs.D_Memory.organs.output_reshaper import ReshapeResult  # noqa: F401 – type hint only
 
 from harness_config import HarnessConfig
 from harness_logger import HarnessLogger
@@ -22,8 +25,6 @@ from llm_provider import LLMConfig, LLMProviderFactory
 from model_validator import ModelValidator, ValidationResult
 from snapshot_manager import OptimizedSnapshotManager, SnapshotInfo
 from tool_dispatcher import ToolDispatcher
-
-from organs.D_Memory.organs.output_reshaper import OutputReshaper, ReshapeResult, Strategy
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -146,6 +147,7 @@ class HarnessController(BaseMembrane):
 
         # 3. 初始化输出整形器
         llm_provider = self._create_llm_provider()
+        from organs.D_Memory.organs.output_reshaper import OutputReshaper  # noqa: PLC0415 – lazy cross-domain
         self.output_reshaper = OutputReshaper(
             llm_provider=llm_provider,
             token_threshold=self.config.get("output_reshaper.token_threshold", 2000),
@@ -411,6 +413,7 @@ class HarnessController(BaseMembrane):
         """
         strategy = None
         if force_strategy:
+            from organs.D_Memory.organs.output_reshaper import Strategy  # noqa: PLC0415 – lazy cross-domain
             strategy = Strategy(force_strategy)
 
         return self.output_reshaper.reshape(output, force_strategy=strategy)

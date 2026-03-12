@@ -137,6 +137,12 @@ def _inject_stubs() -> None:
     if root_str not in sys.path:
         sys.path.insert(0, root_str)
 
+    # Ensure BOS_ROOT points to the real project root so that modules that
+    # use os.environ.get("BOS_ROOT", os.getcwd()) to locate source files
+    # (e.g. organs/D_Immunity/organs/syntax_auditor._load_base_membrane)
+    # resolve correctly during test collection regardless of working directory.
+    os.environ.setdefault("BOS_ROOT", root_str)
+
     # ── 1. nucleus.Z_Microkernel (top-level namespace) ─────────────────────
     if "nucleus.Z_Microkernel" not in sys.modules:
         pkg = types.ModuleType("nucleus.Z_Microkernel")
@@ -207,6 +213,13 @@ def _inject_stubs() -> None:
             sys.modules["nucleus.Z_Microkernel.organs.metabolic_watchdog"] = mw_stub
 
     # ── 8. Project root is already on sys.path above ─────────────────────────
+
+    # ── 9. Pre-import syntax_auditor so cached in sys.modules before BOS_ROOT
+    #        is changed by the bos_sandbox fixture (avoids lazy-import failures)
+    try:
+        importlib.import_module("organs.D_Immunity.organs.syntax_auditor")
+    except Exception:
+        pass  # phagocyte_core handles BOS_ROOT pinning for first-time imports
 
 
 _inject_stubs()

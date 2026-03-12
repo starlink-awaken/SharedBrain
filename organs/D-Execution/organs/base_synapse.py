@@ -16,7 +16,6 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
 from nucleus.Z_Spore.init.base_membrane import BaseMembrane
-from organs.D_Economy.organs.energy_ledger import EnergyLedger, InsufficientEnergyError
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -74,6 +73,7 @@ class SynapseDriver(BaseMembrane, ABC):
 
         # 2. 接入 EnergyLedger 执行预扣 (TSK-402 ✅)
         try:
+            from organs.D_Economy.organs.energy_ledger import EnergyLedger, InsufficientEnergyError  # noqa: PLC0415 – lazy cross-domain
             ledger = EnergyLedger()
             ledger.deduct_eu(self._agent_id, "SYNAPSE_EXECUTE", ref_id=f"{self.tool_id}:{command}")
         except InsufficientEnergyError as e:

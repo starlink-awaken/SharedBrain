@@ -11,9 +11,10 @@ import logging
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import Enum
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from organs.D_Economy.organs.energy_ledger import EnergyLedger
+if TYPE_CHECKING:
+    from organs.D_Economy.organs.energy_ledger import EnergyLedger  # noqa: F401 – type hint only
 
 # =============================================================================
 # 0. 形式化摘要 ≝

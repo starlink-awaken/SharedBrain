@@ -29,8 +29,6 @@ from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.symphony.models import AgentProfile
-from organs.D_Memory.organs.nks.impact_analyzer import ImpactAnalyzer, ImpactReport
-from organs.D_Memory.organs.nks.query_engine import GraphQueryEngine
 
 _log = logging.getLogger(__name__)
 
@@ -181,11 +179,13 @@ class NKSTaskPlanner(BaseMembrane):
             self.impact_analyzer = impact_analyzer
         elif graph_store is not None:
             try:
+                from organs.D_Memory.organs.nks.impact_analyzer import ImpactAnalyzer, ImpactReport  # noqa: PLC0415,F401 – lazy cross-domain
                 self.impact_analyzer = ImpactAnalyzer(graph_store=graph_store)
             except Exception:  # noqa: BLE001
                 self.impact_analyzer = None
         else:
             try:
+                from organs.D_Memory.organs.nks.impact_analyzer import ImpactAnalyzer, ImpactReport  # noqa: PLC0415,F401 – lazy cross-domain
                 self.impact_analyzer = ImpactAnalyzer(db_path=db_path)
             except Exception:  # noqa: BLE001
                 self.impact_analyzer = None
@@ -195,6 +195,7 @@ class NKSTaskPlanner(BaseMembrane):
             self.query_engine = query_engine
         elif graph_store is not None:
             try:
+                from organs.D_Memory.organs.nks.query_engine import GraphQueryEngine  # noqa: PLC0415 – lazy cross-domain
                 self.query_engine = GraphQueryEngine(graph_store)
             except Exception:  # noqa: BLE001
                 self.query_engine = None
@@ -284,6 +285,7 @@ class NKSTaskPlanner(BaseMembrane):
 
     def _analyze_file(self, file_path: str, change_type: str) -> Any:
         """Run impact analysis for a single file; return empty ImpactReport on error."""
+        from organs.D_Memory.organs.nks.impact_analyzer import ImpactReport  # noqa: PLC0415 – lazy cross-domain
         if self.impact_analyzer is None:
             return ImpactReport(risk_score=0.0)
         try:
@@ -575,6 +577,7 @@ class NKSTaskPlanner(BaseMembrane):
 
             # Reconstruct a minimal ImpactReport-like object
             try:
+                from organs.D_Memory.organs.nks.impact_analyzer import ImpactReport  # noqa: PLC0415 – lazy cross-domain
                 report = ImpactReport(
                     risk_score=raw_report.get("risk_score", 0.0),
                     suggested_tests=raw_report.get("suggested_tests", []),

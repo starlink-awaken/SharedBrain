@@ -10,10 +10,7 @@ from __future__ import annotations
 import logging
 import os
 
-from organs.D_Economy.organs.energy_ledger import EnergyLedger
 from organs.D_Execution.organs.intent_digestor import Digestor
-from organs.D_Genesis.organs.refactoring_engine import RefactoringEngine
-from organs.D_Immunity.organs.syntax_auditor import Auditor
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -46,10 +43,34 @@ class PhagocyteCore:
     """吞噬者核心 - 驱动系统的自动演化与遗留资产消化"""
 
     def __init__(self):
+        from organs.D_Economy.organs.energy_ledger import EnergyLedger  # noqa: PLC0415 – lazy cross-domain
+        from organs.D_Genesis.organs.refactoring_engine import RefactoringEngine  # noqa: PLC0415 – lazy cross-domain
+        try:
+            # syntax_auditor uses BOS_ROOT to locate base_membrane.py at module load
+            # time; temporarily pin to real project root so the import works even in
+            # test environments that redirect BOS_ROOT to a temporary directory.
+            import sys as _sys
+            if "organs.D_Immunity.organs.syntax_auditor" in _sys.modules:
+                from organs.D_Immunity.organs.syntax_auditor import Auditor  # noqa: PLC0415
+            else:
+                from pathlib import Path as _Path
+                _real_root = str(_Path(__file__).parents[4])
+                _orig = os.environ.get("BOS_ROOT")
+                os.environ["BOS_ROOT"] = _real_root
+                try:
+                    from organs.D_Immunity.organs.syntax_auditor import Auditor  # noqa: PLC0415
+                finally:
+                    if _orig is not None:
+                        os.environ["BOS_ROOT"] = _orig
+                    else:
+                        os.environ.pop("BOS_ROOT", None)
+            _auditor = Auditor
+        except Exception:  # noqa: BLE001 – graceful degradation if unavailable
+            _auditor = None
         self.ledger = EnergyLedger()
         self.digestor = Digestor
         self._refactor_engine = RefactoringEngine() if RefactoringEngine else None
-        self._auditor = Auditor
+        self._auditor = _auditor
 
     def scan_trash(self, trash_dir: str = "support/trash"):
         """扫描 legacy 目录并自动创建吞噬意图粒子。

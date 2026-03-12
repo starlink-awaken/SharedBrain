@@ -14,7 +14,6 @@ import time
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.engine.env_resolver import Config
-from organs.D_Immunity.organs.reflection_engine import RE
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -119,6 +118,7 @@ class TaskManager(BaseMembrane):
             _log.info("   迭代建议: {next_iteration_proposal}")
 
             # [!!] 触发复盘引擎
+            from organs.D_Immunity.organs.reflection_engine import RE  # noqa: PLC0415 – lazy cross-domain
             RE.process_reflection(task_id, reflection_summary, next_iteration_proposal)
 
             return True
