@@ -13,10 +13,6 @@ Summary: '重构引擎 (RefactoringEngine)：负责将遗留资产映射为当�
 
 from __future__ import annotations
 
-from typing import Any
-
-from jinja2 import Template
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -25,9 +21,10 @@ from jinja2 import Template
 # 外延 ≝ {g | g ∈ D-Genesis ∧ evolves(g, System)}
 # 功能 ⊢ {EvolveSystem, CreateComponents, TransformStructure}
 # =============================================================================
-
-
 import logging
+from typing import Any
+
+from jinja2 import Template
 
 _log = logging.getLogger(__name__)
 class RefactoringEngine:

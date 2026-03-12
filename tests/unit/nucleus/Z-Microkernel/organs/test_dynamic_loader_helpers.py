@@ -156,9 +156,12 @@ def test_meta_protocol_service_loads_memory_via_dynamic_import(monkeypatch) -> N
     fake_module = types.SimpleNamespace(UnifiedMemoryAPI=lambda: memory)
 
     monkeypatch.setattr(module.importlib, "import_module", lambda name: fake_module)
-
-    service = module.MetaProtocolService()
-    assert service.memory is memory
+    module.MetaProtocolService._instance = None
+    try:
+        service = module.MetaProtocolService()
+        assert service.memory is memory
+    finally:
+        module.MetaProtocolService._instance = None
 
 
 def test_metacognition_scheduler_loads_dependencies_via_dynamic_import(monkeypatch) -> None:

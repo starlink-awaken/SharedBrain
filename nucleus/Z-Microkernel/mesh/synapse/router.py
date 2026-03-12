@@ -25,8 +25,6 @@ from __future__ import annotations
 # 外延 ≝ {s | s ∈ Z-Microkernel ∧ routes(s, Tasks_to_Synapses)}
 # 功能 ⊢ {IntelligentRouting, LoadBalancing, CircuitBreaking, RetryLogic}
 # =============================================================================
-
-
 import logging
 import threading
 import time

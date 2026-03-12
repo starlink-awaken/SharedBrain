@@ -130,6 +130,48 @@ def test_symlinks_point_to_z_spore():
                 raise AssertionError(f"Broken symlink: {f.name} -> {os.readlink(f)}")
 
 
+def test_mesh_and_orchestrator_symlinks_resolve() -> None:
+    """Known Z-Microkernel mesh/orchestrator symlinks must resolve correctly."""
+    expected_links = {
+        ROOT / "nucleus/Z-Microkernel/infrastructure/config/env_resolver.py":
+            "../../../Z-Spore/engine/env_resolver.py",
+        ROOT / "nucleus/Z-Microkernel/mesh/bus/cognitive_bus.py":
+            "../../../Z-Spore/engine/cognitive_bus.py",
+        ROOT / "nucleus/Z-Microkernel/mesh/discovery/capability_registry.py":
+            "../../../Z-Spore/engine/capability_registry.py",
+        ROOT / "nucleus/Z-Microkernel/mesh/protocols/a2a_protocol.py":
+            "../../../Z-Spore/engine/a2a_protocol.py",
+        ROOT / "nucleus/Z-Microkernel/mesh/synapse/adapters/llm_adapter.py":
+            "../../../../Z-Spore/engine/llm_adapter.py",
+        ROOT / "nucleus/Z-Microkernel/mesh/synapse/hub.py":
+            "../../../Z-Spore/engine/synapse_hub.py",
+        ROOT / "nucleus/Z-Microkernel/orchestrator/lifecycle/bootloader.py":
+            "../../../Z-Spore/init/bootloader.py",
+        ROOT / "nucleus/Z-Microkernel/orchestrator/workers/copilot_worker.py":
+            "../../../Z-Spore/engine/copilot_worker.py",
+        ROOT / "nucleus/Z-Microkernel/orchestrator/workers/gemini_worker.py":
+            "../../../Z-Spore/engine/gemini_worker.py",
+        ROOT / "nucleus/Z-Microkernel/orchestrator/workers/kiro_adapter.py":
+            "../../../Z-Spore/engine/kiro_adapter.py",
+        ROOT / "nucleus/Z-Microkernel/orchestrator/workers/opencode_worker.py":
+            "../../../Z-Spore/engine/opencode_worker.py",
+    }
+
+    broken = []
+    wrong_target = []
+    for link, expected_target in expected_links.items():
+        assert link.is_symlink(), f"Expected symlink: {link}"
+        actual_target = os.readlink(link)
+        if actual_target != expected_target:
+            wrong_target.append(f"{link}: {actual_target} != {expected_target}")
+            continue
+        if not link.resolve().exists():
+            broken.append(f"{link}: {actual_target}")
+
+    assert not wrong_target, "Symlink targets drifted:\n" + "\n".join(wrong_target)
+    assert not broken, "Broken symlinks:\n" + "\n".join(broken)
+
+
 def test_d_economy_energy_ledger_not_overwritten():
     """D-Economy/organs/energy_ledger.py must be the full implementation, not economy_seed stub"""
     ledger = ROOT / "D-Economy" / "organs" / "energy_ledger.py"

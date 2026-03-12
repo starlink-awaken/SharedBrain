@@ -26,11 +26,9 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ Z-Microkernel ∧ manages(c, HarnessConfig)}
 # 功能 ⊢ {LoadYAML, EnvOverride, NestedAccess, ConfigValidation}
 # =============================================================================
-
 # ⚙️ Harness Configuration Manager
 # Purpose: Manage harness system configuration with hierarchical override:
 #          Code Defaults < YAML Config File < Environment Variables
-
 import logging
 import os
 import re

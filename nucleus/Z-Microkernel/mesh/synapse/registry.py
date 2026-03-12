@@ -25,8 +25,6 @@ from __future__ import annotations
 # 外延 ≝ {s | s ∈ Z-Microkernel ∧ manages(s, Synapses)}
 # 功能 ⊢ {DynamicRegistration, CapabilityMatching, LoadBalancing, HealthMonitoring}
 # =============================================================================
-
-
 import json
 import logging
 import os

@@ -1,1 +1,1 @@
-../../Z-Spore/engine/copilot_worker.py
+../../../Z-Spore/engine/copilot_worker.py

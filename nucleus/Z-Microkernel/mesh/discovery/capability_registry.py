@@ -1,1 +1,1 @@
-../../Z-Spore/engine/capability_registry.py
+../../../Z-Spore/engine/capability_registry.py
