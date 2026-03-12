@@ -415,9 +415,19 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
         tests_status = "unverified"
         uptime = "offline"
 
+    # Read version from version.json at project root
+    import json as _json
+    _version_str = "?"
+    try:
+        _vpath = PROJECT_ROOT / "version.json"
+        _version_str = _json.loads(_vpath.read_text()).get("version", "?")
+    except Exception:  # noqa: BLE001
+        pass
+
     status: dict[str, object] = {
         "health": overall_health,
         "daemon_online": daemon_online,
+        "version": {"version": _version_str},
         "domains_configured": configured_domains,
         "domains_active": active_domains,
         "domains_total": configured_domains,  # truth from filesystem
