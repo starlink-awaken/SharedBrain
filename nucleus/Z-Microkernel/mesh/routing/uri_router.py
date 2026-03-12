@@ -45,7 +45,7 @@ except ImportError:
 
 # Try to import metrics, use fallback
 try:
-    from metrics import counter, gauge, histogram
+    from nucleus.Z_Spore.engine.metrics import counter, gauge, histogram
 except ImportError:
     # Fallback implementations
     class CounterFallback:

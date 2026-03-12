@@ -61,7 +61,7 @@ except Exception as _exc:  # noqa: BLE001
 # --- end D-Monitoring AOP ---
 
 try:
-    from metrics import counter, gauge, histogram
+    from nucleus.Z_Spore.engine.metrics import counter, gauge, histogram
 except ImportError:
     # Fallback implementations if metrics module is not available
     class CounterFallback:
@@ -175,23 +175,13 @@ class URIRouter:
 
     def _auto_register_execution_organs(self):
         """自动注册 D-Execution 域的 organs"""
-        def _import_from_candidates(*candidates: str) -> Any:
-            last_exc: Exception | None = None
-            for candidate in candidates:
-                module_name, attr_name = candidate.rsplit(":", 1)
-                try:
-                    module = __import__(module_name, fromlist=[attr_name])
-                    return getattr(module, attr_name)
-                except Exception as exc:  # noqa: BLE001
-                    last_exc = exc
-            if last_exc is None:
-                raise ImportError("No import candidates provided")
-            raise last_exc
+        def _import_symbol(module_name: str, attr_name: str) -> Any:
+            module = importlib.import_module(module_name)
+            return getattr(module, attr_name)
 
         try:
-            coordinator = _import_from_candidates(
-                "organs.D_Execution.organs.execution_coordinator:Coordinator",
-                "execution_coordinator:Coordinator",
+            coordinator = _import_symbol(
+                "organs.D_Execution.organs.execution_coordinator", "Coordinator"
             )
             self.register("execution", "coordinator", coordinator.call)
         except Exception as exc:  # noqa: BLE001
@@ -199,19 +189,15 @@ class URIRouter:
             return
 
         try:
-            orchestrator = _import_from_candidates(
-                "organs.D_Execution.organs.agent_orchestrator:Orchestrator",
-                "agent_orchestrator:Orchestrator",
+            orchestrator = _import_symbol(
+                "organs.D_Execution.organs.agent_orchestrator", "Orchestrator"
             )
             self.register("agent", "orchestrator", orchestrator)
         except Exception as exc:  # noqa: BLE001
             _log.warning("⚠️ [URIRouter] Failed to register agent orchestrator: %s", exc)
 
         try:
-            dispatcher = _import_from_candidates(
-                "organs.D_Execution.organs.tool_dispatcher:Dispatcher",
-                "tool_dispatcher:Dispatcher",
-            )
+            dispatcher = _import_symbol("organs.D_Execution.organs.tool_dispatcher", "Dispatcher")
             self.register("tool", "dispatcher", dispatcher.call)
         except Exception as exc:  # noqa: BLE001
             _log.warning("⚠️ [URIRouter] Failed to register tool dispatcher: %s", exc)

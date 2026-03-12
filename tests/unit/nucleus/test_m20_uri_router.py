@@ -54,6 +54,7 @@ class TestURIRouterInit(unittest.TestCase):
 
         self.assertNotIn("sys.path.insert", source)
         self.assertNotIn("nucleus/Z-Microkernel/core", source)
+        self.assertNotIn("from metrics import", source)
 
 
 class TestURIRouterRegisterResolve(unittest.TestCase):

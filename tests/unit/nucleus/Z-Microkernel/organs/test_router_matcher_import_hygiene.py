@@ -48,3 +48,18 @@ def test_router_and_matcher_tests_use_canonical_imports() -> None:
 
     assert re.search(r"^\s*from uri_router import", router_source, re.MULTILINE) is None
     assert "from nucleus.Z_Microkernel.gateways.uri_router import URIRouter" in router_source
+
+    organ_router_source = (
+        PROJECT_ROOT / "nucleus/Z-Microkernel/organs/uri_router.py"
+    ).read_text(encoding="utf-8")
+    assert re.search(r"^\s*from metrics import", organ_router_source, re.MULTILINE) is None
+    assert (
+        "from nucleus.Z_Spore.engine.metrics import counter, gauge, histogram"
+        in organ_router_source
+    )
+    assert '"execution_coordinator:Coordinator"' not in organ_router_source
+    assert '"agent_orchestrator:Orchestrator"' not in organ_router_source
+    assert '"tool_dispatcher:Dispatcher"' not in organ_router_source
+    assert "organs.D_Execution.organs.execution_coordinator" in organ_router_source
+    assert "organs.D_Execution.organs.agent_orchestrator" in organ_router_source
+    assert "organs.D_Execution.organs.tool_dispatcher" in organ_router_source

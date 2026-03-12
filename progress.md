@@ -614,3 +614,17 @@
 - 已继续将 `nucleus/Z-Microkernel/orchestrator/lifecycle/health_monitor.py`、`metabolic_watchdog.py`、`nucleus/Z-Microkernel/infrastructure/monitoring/{metabolic_monitor,system_logger,metrics_collector}.py` 的路径注入和重复导入收敛到 canonical nucleus import
 - 已将 `nucleus/Z-Microkernel/infrastructure/bos_daemon/api.py` 中 `_ensure_router_loaded()` 的短模块名 fallback `from uri_router import Router` 删除，只保留 canonical `nucleus.Z_Microkernel.organs.uri_router`
 - 已扩展 `tests/unit/nucleus/test_microkernel_source_import_hygiene.py` 和 `tests/unit/nucleus/bos_daemon/test_import_hygiene.py`，锁定上述运行时源码不再回退到 `sys.path` 黑魔法和短模块名 router fallback
+- 已将 `nucleus/Z-Microkernel/mesh/routing/uri_router.py` 与 `nucleus/Z-Microkernel/organs/uri_router.py` 的 `from metrics import ...` 短模块导入收敛到 canonical `nucleus.Z_Spore.engine.metrics`
+- 已将 `nucleus/Z-Microkernel/organs/uri_router.py` 的 D-Execution 自动注册逻辑从“canonical + 短模块 fallback”收敛为 canonical-only `importlib.import_module(...)`
+- 已扩展 `tests/unit/nucleus/test_m20_uri_router.py` 与 `tests/unit/nucleus/Z-Microkernel/organs/test_router_matcher_import_hygiene.py`，锁定上述 router 源码不再回退到短模块 metrics / D-Execution 候选导入
+- 已验证：
+  - `tests/unit/nucleus/test_m20_uri_router.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_router_matcher_import_hygiene.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_uri_router_modern_registration.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_dynamic_loader_helpers.py`
+  - 共 `46 passed in 0.33s`
+  - `nucleus/Z-Microkernel/mesh/routing/uri_router.py`
+  - `nucleus/Z-Microkernel/organs/uri_router.py`
+  - `tests/unit/nucleus/test_m20_uri_router.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_router_matcher_import_hygiene.py`
+  - 上述目标文件 `ruff check` 全绿
