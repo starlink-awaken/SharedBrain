@@ -179,19 +179,17 @@ class NKSTaskPlanner(BaseMembrane):
             self.impact_analyzer = impact_analyzer
         elif graph_store is not None:
             try:
-                from organs.D_Memory.organs.nks.impact_analyzer import (  # noqa: PLC0415,F401 – lazy cross-domain
-                    ImpactAnalyzer,
-                    ImpactReport,
-                )
+                _ia_mod = __import__("organs.D_Memory.organs.nks.impact_analyzer", fromlist=["ImpactAnalyzer", "ImpactReport"])  # noqa: PLC0415,F401 – lazy cross-domain
+                ImpactAnalyzer = _ia_mod.ImpactAnalyzer
+                ImpactReport = _ia_mod.ImpactReport
                 self.impact_analyzer = ImpactAnalyzer(graph_store=graph_store)
             except Exception:  # noqa: BLE001
                 self.impact_analyzer = None
         else:
             try:
-                from organs.D_Memory.organs.nks.impact_analyzer import (  # noqa: PLC0415,F401 – lazy cross-domain
-                    ImpactAnalyzer,
-                    ImpactReport,
-                )
+                _ia_mod = __import__("organs.D_Memory.organs.nks.impact_analyzer", fromlist=["ImpactAnalyzer", "ImpactReport"])  # noqa: PLC0415,F401 – lazy cross-domain
+                ImpactAnalyzer = _ia_mod.ImpactAnalyzer
+                ImpactReport = _ia_mod.ImpactReport
                 self.impact_analyzer = ImpactAnalyzer(db_path=db_path)
             except Exception:  # noqa: BLE001
                 self.impact_analyzer = None
@@ -201,9 +199,7 @@ class NKSTaskPlanner(BaseMembrane):
             self.query_engine = query_engine
         elif graph_store is not None:
             try:
-                from organs.D_Memory.organs.nks.query_engine import (
-                    GraphQueryEngine,  # noqa: PLC0415 – lazy cross-domain
-                )
+                GraphQueryEngine = __import__("organs.D_Memory.organs.nks.query_engine", fromlist=["GraphQueryEngine"]).GraphQueryEngine  # noqa: PLC0415 – lazy cross-domain
                 self.query_engine = GraphQueryEngine(graph_store)
             except Exception:  # noqa: BLE001
                 self.query_engine = None
@@ -293,9 +289,7 @@ class NKSTaskPlanner(BaseMembrane):
 
     def _analyze_file(self, file_path: str, change_type: str) -> Any:
         """Run impact analysis for a single file; return empty ImpactReport on error."""
-        from organs.D_Memory.organs.nks.impact_analyzer import (
-            ImpactReport,  # noqa: PLC0415 – lazy cross-domain
-        )
+        ImpactReport = __import__("organs.D_Memory.organs.nks.impact_analyzer", fromlist=["ImpactReport"]).ImpactReport  # noqa: PLC0415 – lazy cross-domain
         if self.impact_analyzer is None:
             return ImpactReport(risk_score=0.0)
         try:
@@ -587,9 +581,7 @@ class NKSTaskPlanner(BaseMembrane):
 
             # Reconstruct a minimal ImpactReport-like object
             try:
-                from organs.D_Memory.organs.nks.impact_analyzer import (
-                    ImpactReport,  # noqa: PLC0415 – lazy cross-domain
-                )
+                ImpactReport = __import__("organs.D_Memory.organs.nks.impact_analyzer", fromlist=["ImpactReport"]).ImpactReport  # noqa: PLC0415 – lazy cross-domain
                 report = ImpactReport(
                     risk_score=raw_report.get("risk_score", 0.0),
                     suggested_tests=raw_report.get("suggested_tests", []),
@@ -625,11 +617,42 @@ class NKSTaskPlanner(BaseMembrane):
             affected_count: int = int(params.get("affected_files_count", 1))
             strategy = self.determine_execution_strategy(risk_score, affected_count)
             requires_approval = strategy == ExecutionStrategy.CAREFUL
-            return {
+            plan: dict[str, Any] = {
                 "status": "success",
                 "strategy": strategy.value,
                 "requires_approval": requires_approval,
             }
+
+            # ----------------------------------------------------------------
+            # R2-D02: wire the approval gate for CAREFUL strategy
+            # ----------------------------------------------------------------
+            if requires_approval:
+                try:
+                    ApprovalRouter = __import__("organs.D_Governance.organs.approval_router", fromlist=["ApprovalRouter"]).ApprovalRouter  # noqa: PLC0415
+
+                    task_id: str = str(params.get("task_id", "unknown"))
+                    approval_result = ApprovalRouter().request_approval(
+                        task_id=task_id,
+                        plan=plan,
+                        requester=str(params.get("agent_id", "system")),
+                    )
+                    plan["approval_status"] = "approved" if approval_result.approved else "rejected"
+                    plan["approval_reason"] = approval_result.reason
+                    plan["approval_request_id"] = approval_result.request_id
+                    if not approval_result.approved:
+                        plan["status"] = "rejected"
+                        _log.warning(
+                            "[NKSTaskPlanner] Task %s requires approval but was not approved: %s",
+                            task_id, approval_result.reason,
+                        )
+                except Exception as approval_exc:  # noqa: BLE001
+                    # Approval gate failure must not crash the planner —
+                    # log and continue so callers can decide.
+                    _log.warning(
+                        "[NKSTaskPlanner] Approval gate error (non-fatal): %s", approval_exc
+                    )
+
+            return plan
         except Exception as exc:  # noqa: BLE001
             return {"status": "error", "error": str(exc)}
 

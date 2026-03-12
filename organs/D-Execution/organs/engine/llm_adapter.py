@@ -11,6 +11,8 @@ import importlib
 import json
 import logging
 import os
+import random
+import time
 import urllib.error
 import urllib.request
 
@@ -47,6 +49,33 @@ Layer: L-∞ (Origin)
 
 _log = logging.getLogger(__name__)
 _MOCK_KEY_SENTINEL = "MOCK_KEY"
+
+# ---------------------------------------------------------------------------
+# Rate-limit retry configuration
+# ---------------------------------------------------------------------------
+
+_RATE_LIMIT_MAX_RETRIES = 3
+_RATE_LIMIT_BASE_DELAY = 2.0  # seconds; doubles each attempt
+
+
+class LLMRateLimitExhausted(RuntimeError):
+    """Raised when LLM rate-limit retries are exhausted after max attempts."""
+
+
+def _is_rate_limit_error(exc: Exception) -> bool:
+    """Return True if *exc* represents an HTTP 429 / rate-limit response."""
+    name = type(exc).__name__
+    # openai.RateLimitError, anthropic.RateLimitError, etc.
+    if "RateLimit" in name:
+        return True
+    # openai.APIStatusError / anthropic.APIStatusError carry .status_code
+    status = getattr(exc, "status_code", None) or getattr(exc, "http_status", None)
+    if status == 429:
+        return True
+    # urllib.error.HTTPError (used in this adapter's raw HTTP calls)
+    if isinstance(exc, urllib.error.HTTPError) and exc.code == 429:
+        return True
+    return False
 
 
 def _try_import_mock_provider():
@@ -124,7 +153,7 @@ class StandardAdapter:
         }
 
     def _openai_call(self, prompt: str, context: list | None, schema: dict | None) -> dict:
-        """向 OpenAI-compatible API 发起请求。"""
+        """向 OpenAI-compatible API 发起请求。Retries up to _RATE_LIMIT_MAX_RETRIES on 429."""
         messages = list(context) if context else []
         messages.append({"role": "user", "content": prompt})
 
@@ -141,21 +170,39 @@ class StandardAdapter:
                 "Authorization": f"Bearer {self.api_key}",
             },
         )
-        try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                body = json.loads(resp.read().decode("utf-8"))
-            content = body["choices"][0]["message"]["content"]
-            return {
-                "response": content,
-                "model": body.get("model", self.model_name),
-                "usage": body.get("usage", {}),
-            }
-        except urllib.error.HTTPError as e:
-            error_body = e.read().decode("utf-8", errors="replace")
-            raise RuntimeError(f"[LA-01] OpenAI API Error {e.code}: {error_body}") from e
+        for attempt in range(_RATE_LIMIT_MAX_RETRIES + 1):
+            try:
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+                content = body["choices"][0]["message"]["content"]
+                return {
+                    "response": content,
+                    "model": body.get("model", self.model_name),
+                    "usage": body.get("usage", {}),
+                }
+            except Exception as exc:  # noqa: BLE001
+                if _is_rate_limit_error(exc):
+                    if attempt < _RATE_LIMIT_MAX_RETRIES:
+                        delay = _RATE_LIMIT_BASE_DELAY * (2 ** attempt) + random.uniform(0, 0.5)
+                        _log.warning(
+                            "[LA-01] OpenAI rate limited (attempt %d/%d), retrying in %.1fs",
+                            attempt + 1, _RATE_LIMIT_MAX_RETRIES, delay,
+                        )
+                        time.sleep(delay)
+                        continue
+                    raise LLMRateLimitExhausted(
+                        f"[LA-01] LLM rate limit exhausted after {_RATE_LIMIT_MAX_RETRIES} retries"
+                    ) from exc
+                # Non-rate-limit HTTP errors — re-raise with context
+                if isinstance(exc, urllib.error.HTTPError):
+                    error_body = exc.read().decode("utf-8", errors="replace")
+                    raise RuntimeError(f"[LA-01] OpenAI API Error {exc.code}: {error_body}") from exc
+                raise
+        # Should never reach here — loop always returns or raises
+        raise RuntimeError("[LA-01] Unexpected exit from retry loop")  # pragma: no cover
 
     def _anthropic_call(self, prompt: str, context: list | None) -> dict:
-        """向 Anthropic-compatible API 发起请求。"""
+        """向 Anthropic-compatible API 发起请求。Retries up to _RATE_LIMIT_MAX_RETRIES on 429."""
         messages = []
         system_prompt = None
 
@@ -187,22 +234,38 @@ class StandardAdapter:
                 "anthropic-version": "2023-06-01",
             },
         )
-        try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                body = json.loads(resp.read().decode("utf-8"))
+        for attempt in range(_RATE_LIMIT_MAX_RETRIES + 1):
+            try:
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
 
-            content = body["content"][0]["text"]
-            return {
-                "response": content,
-                "model": body.get("model", self.model_name),
-                "usage": {
-                    "prompt_tokens": body.get("usage", {}).get("input_tokens", 0),
-                    "completion_tokens": body.get("usage", {}).get("output_tokens", 0),
+                content = body["content"][0]["text"]
+                return {
+                    "response": content,
+                    "model": body.get("model", self.model_name),
+                    "usage": {
+                        "prompt_tokens": body.get("usage", {}).get("input_tokens", 0),
+                        "completion_tokens": body.get("usage", {}).get("output_tokens", 0),
+                    }
                 }
-            }
-        except urllib.error.HTTPError as e:
-            error_body = e.read().decode("utf-8", errors="replace")
-            raise RuntimeError(f"[LA-01] Anthropic API Error {e.code}: {error_body}") from e
+            except Exception as exc:  # noqa: BLE001
+                if _is_rate_limit_error(exc):
+                    if attempt < _RATE_LIMIT_MAX_RETRIES:
+                        delay = _RATE_LIMIT_BASE_DELAY * (2 ** attempt) + random.uniform(0, 0.5)
+                        _log.warning(
+                            "[LA-01] Anthropic rate limited (attempt %d/%d), retrying in %.1fs",
+                            attempt + 1, _RATE_LIMIT_MAX_RETRIES, delay,
+                        )
+                        time.sleep(delay)
+                        continue
+                    raise LLMRateLimitExhausted(
+                        f"[LA-01] LLM rate limit exhausted after {_RATE_LIMIT_MAX_RETRIES} retries"
+                    ) from exc
+                if isinstance(exc, urllib.error.HTTPError):
+                    error_body = exc.read().decode("utf-8", errors="replace")
+                    raise RuntimeError(f"[LA-01] Anthropic API Error {exc.code}: {error_body}") from exc
+                raise
+        raise RuntimeError("[LA-01] Unexpected exit from retry loop")  # pragma: no cover
 
 
 def get_default_adapter() -> StandardAdapter:
