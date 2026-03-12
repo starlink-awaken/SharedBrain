@@ -68,6 +68,7 @@ htmlcov/
 .synapse/
 .obsidian/
 .smart-env/
+.air/
 
 # SharedBrain New Topology
 .brain/
