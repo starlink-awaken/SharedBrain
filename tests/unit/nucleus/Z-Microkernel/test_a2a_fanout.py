@@ -27,6 +27,7 @@ Fanout is modelled at the protocol level: an ``AgentBroadcaster`` helper
 """
 from __future__ import annotations
 
+import subprocess
 import sys
 import types
 import uuid
@@ -79,6 +80,29 @@ from nucleus.Z_Spore.engine.a2a_protocol import (  # noqa: E402
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
+
+
+def test_importing_a2a_protocol_does_not_trigger_router_autoregistration_warning() -> None:
+    """Importing A2AProtocol must not emit URIRouter auto-registration warnings."""
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "import logging; "
+                "logging.basicConfig(level=logging.DEBUG); "
+                "from nucleus.Z_Spore.engine.a2a_protocol import A2AProtocol; "
+                "print(A2AProtocol.__name__)"
+            ),
+        ],
+        capture_output=True,
+        text=True,
+        cwd=str(PROJECT_ROOT),
+        check=True,
+    )
+
+    combined_output = result.stdout + result.stderr
+    assert "Failed to auto-register organs" not in combined_output
 
 # ---------------------------------------------------------------------------
 # 1. Helper: AgentBroadcaster

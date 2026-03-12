@@ -51,19 +51,18 @@ _log = logging.getLogger(__name__)
 # This eliminates the duplicated URIRouter that previously lived in this file
 # and removes the fragile sys.path.insert(0, "D-Execution/organs") hack.
 try:
-    from nucleus.Z_Microkernel.mesh.routing.uri_router import URIRouter
+    from nucleus.Z_Microkernel.mesh.routing.uri_router import Router, URIRouter
 except ImportError:
     # Fallback for environments where nucleus package is not on sys.path
     try:
         from shared.router.uri_router import URIRouter  # type: ignore[no-redef]
+        Router = URIRouter()  # type: ignore[assignment,misc]
     except ImportError:
         _log.warning(
             "nucleus.Z_Microkernel.shared.router unavailable — "
             "URIRouter will be None; routing calls will fail gracefully."
         )
         URIRouter = None  # type: ignore[assignment,misc]
-
-# Module-level singleton (matches previous API: `from uri_router import Router`)
-Router = URIRouter() if URIRouter is not None else None
+        Router = None  # type: ignore[assignment,misc]
 
 __all__ = ["URIRouter", "Router"]

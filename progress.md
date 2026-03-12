@@ -33,6 +33,14 @@
   - `python3 -m pytest tests/unit/nucleus/Z-Microkernel/test_a2a_fanout.py -q --override-ini="addopts=" --tb=no`：`22 passed`
   - `ruff check nucleus/Z-Microkernel/gateways/base_membrane.py organs/D-Execution/organs/engine/a2a_protocol.py tests/unit/nucleus/Z-Microkernel/test_a2a_fanout.py`：通过
   - `python3 -c "from nucleus.Z_Spore.engine.a2a_protocol import A2AProtocol; print(A2AProtocol.__name__)"`：导入成功，但暴露 `URIRouter` 导入期 auto-register 循环依赖告警，列入下一批治理
+- 已完成 P0-2 第三个基础入口切片：
+  - `nucleus/Z-Microkernel/mesh/routing/uri_router.py` 的共享 `Router` 不再在模块导入时立即实例化，改为按需惰性创建，避免 import-time auto-register 副作用
+  - `nucleus/Z-Spore/engine/uri_router.py` 不再重复 `URIRouter()`，改为复用 shared routing 层的 `Router`
+  - `tests/unit/nucleus/Z-Microkernel/test_a2a_fanout.py` 新增回归测试，锁定 `import A2AProtocol` 不得再触发 `Failed to auto-register organs` 告警
+- 已完成验证：
+  - `python3 -m pytest tests/unit/nucleus/Z-Microkernel/test_a2a_fanout.py -q --override-ini="addopts=" --tb=no`：`23 passed`
+  - `python3 -m pytest tests/unit/nucleus/Z-Spore/engine/test_uri_router_and_ils.py -q --override-ini="addopts=" --tb=no`：`19 passed`
+  - `python3 -c "import logging; logging.basicConfig(level=logging.DEBUG); from nucleus.Z_Spore.engine.a2a_protocol import A2AProtocol; print(A2AProtocol.__name__)"`：仅输出 `A2AProtocol`，不再出现 `Failed to auto-register organs`
 
 ## 2026-03-11 SharedBrain 审计
 

@@ -368,5 +368,35 @@ class URIRouter:
         return parts[0], parts[1]
 
 
-# Global singleton instance
-Router = URIRouter()
+def _create_default_router() -> URIRouter:
+    """Create the shared default router on first use.
+
+    Importing routing infrastructure should be side-effect free. The default
+    router still auto-registers execution handlers, but only when a caller
+    actually uses Router rather than when the module is imported.
+    """
+
+    return URIRouter(config={"auto_register": True})
+
+
+class _LazyRouterProxy:
+    """Lazy proxy for the shared router singleton."""
+
+    def __init__(self) -> None:
+        self._router: URIRouter | None = None
+
+    def _get_router(self) -> URIRouter:
+        if self._router is None:
+            self._router = _create_default_router()
+        return self._router
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._get_router(), name)
+
+    def __repr__(self) -> str:
+        state = "initialized" if self._router is not None else "uninitialized"
+        return f"<LazyURIRouterProxy {state}>"
+
+
+# Global singleton proxy
+Router = _LazyRouterProxy()

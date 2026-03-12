@@ -72,6 +72,12 @@ Authority: docs/AGENTS.md
 - 先处理 CLI / daemon / router / A2A / registry 等入口链
 - 每一批都附 import smoke + 定向 pytest
 
+### Wave P0-C：导入期副作用止血
+
+- 共享 `Router`、gateway 与 proxy 模块禁止在 import-time 拉起 D-Execution auto-register
+- 先收敛 `mesh/routing/uri_router.py`、`Z-Spore/engine/uri_router.py`、A2A 导入链
+- 每一批都附带 “导入不告警 / 不触发循环依赖” 的回归测试
+
 ## 基线命令
 
 ```bash
