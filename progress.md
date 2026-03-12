@@ -24,6 +24,15 @@
 - 已完成验证：
   - `python3 -m pytest tests/unit/bin/test_cli_import_topology.py tests/unit/test_daemon_cmd.py -q --override-ini="addopts=" --tb=no`：`17 passed`
   - `ruff check bin/bos_cli/avatar.py bin/bos_cli/daemon_cmd.py tests/unit/bin/test_cli_import_topology.py tests/unit/test_daemon_cmd.py`：通过
+- 已完成 P0-2 第二个基础入口切片：
+  - `organs/D-Execution/organs/engine/a2a_protocol.py` 去掉 `sys.path.append`、裸 `base_membrane / energy_ledger / capability_registry` 导入，改为 canonical lazy import + fail-open
+  - 清理文件内部重复定义与死代码，保留当前 TTL 过期保护逻辑
+  - `nucleus/Z-Microkernel/gateways/base_membrane.py` 补齐缺失的 `uuid` 导入，修复真实 import-time NameError
+  - `tests/unit/nucleus/Z-Microkernel/test_a2a_fanout.py` 新增源码卫生护栏，禁止 `a2a_protocol` 回退到路径黑魔法
+- 已完成验证：
+  - `python3 -m pytest tests/unit/nucleus/Z-Microkernel/test_a2a_fanout.py -q --override-ini="addopts=" --tb=no`：`22 passed`
+  - `ruff check nucleus/Z-Microkernel/gateways/base_membrane.py organs/D-Execution/organs/engine/a2a_protocol.py tests/unit/nucleus/Z-Microkernel/test_a2a_fanout.py`：通过
+  - `python3 -c "from nucleus.Z_Spore.engine.a2a_protocol import A2AProtocol; print(A2AProtocol.__name__)"`：导入成功，但暴露 `URIRouter` 导入期 auto-register 循环依赖告警，列入下一批治理
 
 ## 2026-03-11 SharedBrain 审计
 

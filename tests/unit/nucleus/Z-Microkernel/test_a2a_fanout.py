@@ -30,6 +30,7 @@ from __future__ import annotations
 import sys
 import types
 import uuid
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -45,7 +46,10 @@ def _install_base_membrane_stub() -> None:
     This mirrors the strategy used in D-Execution's conftest and prevents
     a2a_protocol.py from attempting real filesystem sys.path surgery.
     """
-    if "base_membrane" in sys.modules:
+    if (
+        "base_membrane" in sys.modules
+        and "nucleus.Z_Spore.init.base_membrane" in sys.modules
+    ):
         return  # already stubbed in this process
 
     stub_mod = types.ModuleType("base_membrane")
@@ -62,6 +66,7 @@ def _install_base_membrane_stub() -> None:
 
     stub_mod.BaseMembrane = _BaseMembrane  # type: ignore[attr-defined]
     sys.modules["base_membrane"] = stub_mod
+    sys.modules["nucleus.Z_Spore.init.base_membrane"] = stub_mod
 
 
 _install_base_membrane_stub()
@@ -72,6 +77,8 @@ from nucleus.Z_Spore.engine.a2a_protocol import (  # noqa: E402
     A2AProtocolError,
     RoutingError,
 )
+
+PROJECT_ROOT = Path(__file__).resolve().parents[4]
 
 # ---------------------------------------------------------------------------
 # 1. Helper: AgentBroadcaster
@@ -433,3 +440,16 @@ class TestNativeFanout:
         targets = ["t1", "t2", "t3", "t4"]
         proto.fanout(from_agent="hub", targets=targets, method="sync", params={})
         assert proto.get_stats()["total_messages"] == start + len(targets)
+
+
+def test_a2a_protocol_source_uses_package_imports_without_path_mutation() -> None:
+    """The protocol module should not fall back to sys.path surgery anymore."""
+    source = (
+        PROJECT_ROOT / "organs" / "D-Execution" / "organs" / "engine" / "a2a_protocol.py"
+    ).read_text(encoding="utf-8")
+
+    assert "sys.path.append" not in source
+    assert "sys.path.insert" not in source
+    assert "from base_membrane import BaseMembrane" not in source
+    assert 'from energy_ledger import EnergyLedger' not in source
+    assert 'from capability_registry import CapabilityRegistry' not in source

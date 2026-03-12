@@ -7,14 +7,14 @@ Layer: L3
 """
 from __future__ import annotations
 
-import importlib.util
+import importlib
 import json
 import logging
-import os
-import sys
 import time
 import uuid
 from typing import Any
+
+from nucleus.Z_Spore.init.base_membrane import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -41,12 +41,6 @@ Summary: "A2A Swarm Protocol with SynapseRouter bridge for unified envelope rout
 # 职责: 执行《A2A 异步 JSON-RPC 路由协议 v1.0》。管理 Agent 间消息封装、税费代扣与动态路由。
 
 _log = logging.getLogger(__name__)
-# 必须继承基础物理沙盒膜
-try:
-    from base_membrane import BaseMembrane
-except ImportError:
-    sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
-    from base_membrane import BaseMembrane
 
 
 # 异常定义
@@ -85,53 +79,21 @@ class A2AProtocol(BaseMembrane):
     def _get_energy_ledger(self):
         if not self._energy_ledger:
             try:
-                import sys
-
-                sys.path.append(os.path.join(os.getcwd(), "organs/D-Economy/organs"))
-                from energy_ledger import EnergyLedger
-
-                self._energy_ledger = EnergyLedger()
-            except (TypeError, ValueError, AttributeError):
-                _log.info("[!] A2A failed to load EnergyLedger: {e}")
+                ledger_mod = importlib.import_module("organs.D_Economy.organs.energy_ledger")
+                self._energy_ledger = ledger_mod.EnergyLedger()
+            except Exception as exc:  # noqa: BLE001
+                _log.debug("[A2A] failed to load EnergyLedger (fail-open): %s", exc)
         return self._energy_ledger
 
     def _get_registry(self):
         if not self._registry:
             try:
-                import sys
-
-                sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
-                from capability_registry import CapabilityRegistry
-
-                self._registry = CapabilityRegistry()
-            except (TypeError, ValueError, AttributeError):
-                _log.info("[!] A2A failed to load CapabilityRegistry: {e}")
-        return self._registry
-        if not self._energy_ledger:
-            try:
-                sys.path.append(os.path.join(os.getcwd(), "organs/D-Economy/organs"))
-                spec = importlib.util.spec_from_file_location(
-                    "energy_ledger", "organs/D-Economy/organs/energy_ledger.py"
+                registry_mod = importlib.import_module(
+                    "organs.D_Execution.organs.engine.capability_registry"
                 )
-                mod = importlib.util.module_from_spec(spec)
-                spec.loader.exec_module(mod)
-                self._energy_ledger = mod.EnergyLedger()
-            except (TypeError, ValueError, AttributeError):
-                _log.info("[!] A2A failed to load EnergyLedger: {e}")
-        return self._energy_ledger
-
-    def _get_registry(self):
-        if not self._registry:
-            try:
-                sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
-                spec = importlib.util.spec_from_file_location(
-                    "capability_registry", "nucleus/Z-Microkernel/organs/capability_registry.py"
-                )
-                mod = importlib.util.module_from_spec(spec)
-                spec.loader.exec_module(mod)
-                self._registry = mod.CapabilityRegistry()
-            except (TypeError, ValueError, AttributeError):
-                _log.info("[!] A2A failed to load CapabilityRegistry: {e}")
+                self._registry = registry_mod.CapabilityRegistry()
+            except Exception as exc:  # noqa: BLE001
+                _log.debug("[A2A] failed to load CapabilityRegistry (fail-open): %s", exc)
         return self._registry
 
     def initialize(self) -> None:
@@ -228,6 +190,29 @@ class A2AProtocol(BaseMembrane):
             if frame.get("jsonrpc") != "2.0":
                 raise A2AProtocolError("Invalid JSON-RPC version.")
 
+            # TTL expiry check — reject stale messages before routing.
+            # ``MessageEnvelope.is_expired`` is a @property (returns bool directly).
+            # The callable() guard handles legacy duck-typed implementations that
+            # may expose it as a method instead.
+            # NOTE: ttl=0 (default) means "no expiry" — is_expired correctly returns
+            # False in that case, so zero-TTL messages always pass this gate.
+            envelope = self.frame_to_envelope(frame)
+            if envelope is not None:
+                is_expired_val = getattr(envelope, "is_expired", None)
+                expired = (
+                    is_expired_val()
+                    if callable(is_expired_val)
+                    else bool(is_expired_val)
+                    if is_expired_val is not None
+                    else False
+                )
+                if expired:
+                    self._error_count += 1
+                    ttl = getattr(envelope, "ttl", 0)
+                    raise A2AProtocolError(
+                        f"Envelope {frame.get('id', '?')} expired (ttl={ttl}s)"
+                    )
+
             return frame
         except (json.JSONDecodeError, OSError) as e:
             self._error_count += 1
@@ -257,9 +242,11 @@ class A2AProtocol(BaseMembrane):
             raise RoutingError("CapabilityRegistry unavailable.")
 
         required = [request_frame.get("method")]
-        from capability_registry import TaskRequest  # noqa: PLC0415
+        task_request_cls = importlib.import_module(
+            "organs.D_Execution.organs.engine.capability_registry"
+        ).TaskRequest
 
-        req = TaskRequest(
+        req = task_request_cls(
             task_id=request_frame.get("id", "tmp"), required_capabilities=required, priority=2
         )
 

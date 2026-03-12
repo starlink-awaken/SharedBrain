@@ -30,6 +30,7 @@ import sqlite3
 import sys
 import threading
 import time
+import uuid
 from typing import TYPE_CHECKING, Any
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
@@ -212,7 +213,7 @@ def _report_threat(event_type: str, source: str, detail: str, level: int = 1) ->
             (event_type, source, detail, level),
         )
         db.disconnect()
-    except Exception:
+    except Exception:  # noqa: BLE001 — fail-open security reporter; DB may be unavailable at any time
         if os.environ.get("BOS_DEBUG"):
             _log.info("⚠️ [BaseMembrane] Failed to report threat: {e}")
 
@@ -257,11 +258,8 @@ if not hasattr(sys, "_membrane_hook_installed"):
     try:
         sys.addaudithook(membrane_audit_hook)
         sys._membrane_hook_installed = True  # type: ignore[attr-defined]
-    except Exception:
+    except Exception:  # noqa: BLE001 — sys.addaudithook raises RuntimeError once hooks are frozen; cannot narrow further
         pass
-
-
-import uuid
 
 # Membrane 验证系统导入
 # TYPE_CHECKING block for type annotations only (avoids circular import at runtime)
@@ -362,7 +360,7 @@ class BaseMembrane(IOrgan):
                         ).version,
                         spec_path=spec_path,
                     )
-                except Exception:
+                except Exception:  # noqa: BLE001 — spec loader is third-party/dynamic; catch-all is intentional
                     _log.info("⚠️ [BaseMembrane] Failed to load spec {spec_path}: {e}")
 
         cls._validator = validator
@@ -581,7 +579,7 @@ class BaseMembrane(IOrgan):
             try:
                 agent_id = getattr(self, 'organ_id', 'UNKNOWN')
                 _MEMBRANE_RUNTIME_HOOK(self.organ_name, str(agent_id), operation)
-            except Exception:
+            except Exception:  # noqa: BLE001 — runtime hook is injected externally; cannot predict its exception types
                 pass  # Never let monitoring break the membrane
 
     _reporting_energy = False
@@ -648,10 +646,10 @@ class BaseMembrane(IOrgan):
                         loop.create_task(result)
                     else:
                         loop.run_until_complete(result)
-                except Exception:
+                except Exception:  # noqa: BLE001 — asyncio loop state is unpredictable; broad catch protects the main flow
                     result.close()
 
-        except Exception:
+        except Exception:  # noqa: BLE001 — energy reporting is best-effort; must not interrupt main business flow
             # 能量上报失败不应中断主业务流程，仅做记录
             if os.environ.get("BOS_DEBUG"):
                 _log.info("⚠️ [BaseMembrane] Failed to report energy: {e}")
@@ -757,6 +755,6 @@ class BaseMembrane(IOrgan):
                 detail=result.message,
                 level=2 if result.severity == "warning" else 3,
             )
-        except Exception:
+        except Exception:  # noqa: BLE001 — immunity reporting is best-effort; DB or network may be unavailable
             if os.environ.get("BOS_DEBUG"):
                 _log.info("⚠️ [BaseMembrane] Failed to report to immunity: {e}")
