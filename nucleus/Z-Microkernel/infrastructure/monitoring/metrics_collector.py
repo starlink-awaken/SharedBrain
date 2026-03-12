@@ -29,8 +29,6 @@ from __future__ import annotations
 # Purpose: Collect and expose Prometheus metrics for the microkernel
 import functools
 import logging
-import os
-import sys
 import time
 from collections.abc import Callable
 from typing import TypeVar
@@ -38,16 +36,6 @@ from typing import TypeVar
 from prometheus_client import Counter, Gauge, Histogram
 
 _log = logging.getLogger(__name__)
-
-# Import Interface
-if "BOS_ROOT" in os.environ:
-    _bos_root = os.environ.get("BOS_ROOT", "")
-    if _bos_root and _bos_root not in sys.path:
-        sys.path.insert(0, _bos_root)
-else:
-    root_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../"))
-    if root_path not in sys.path:
-        sys.path.insert(0, root_path)
 
 from nucleus.interfaces import IOrgan
 

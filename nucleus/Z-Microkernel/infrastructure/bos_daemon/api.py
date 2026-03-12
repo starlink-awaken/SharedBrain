@@ -106,18 +106,7 @@ def _ensure_router_loaded() -> tuple[bool, Any]:
         _router_available = True
         _router_import_error = ""
         return True, _Router
-    except ImportError as package_exc:
-        try:
-            from uri_router import Router as router
-
-            _Router = router
-            _router_available = True
-            _router_import_error = ""
-            return True, _Router
-        except ImportError as legacy_exc:
-            exc = legacy_exc
-            if str(package_exc):
-                exc = ImportError(f"{package_exc}; fallback failed: {legacy_exc}")
+    except ImportError as exc:
         _Router = None  # type: ignore[assignment,misc]
         _router_available = False
         _router_import_error = str(exc)

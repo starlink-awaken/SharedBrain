@@ -30,6 +30,7 @@ def test_bos_daemon_contract_tests_use_canonical_imports() -> None:
     api_routes_source = _source("tests/unit/nucleus/bos_daemon/test_api_routes.py")
     tracing_source = _source("tests/unit/nucleus/bos_daemon/test_tracing.py")
     health_contracts_source = _source("tests/unit/nucleus/test_health_contracts.py")
+    daemon_api_source = _source("nucleus/Z-Microkernel/infrastructure/bos_daemon/api.py")
 
     for source in (api_routes_source, tracing_source, health_contracts_source):
         assert "sys.path.insert" not in source
@@ -51,4 +52,10 @@ def test_bos_daemon_contract_tests_use_canonical_imports() -> None:
     assert (
         'MODULE_NAME = "nucleus.Z_Microkernel.infrastructure.bos_daemon.tracing"'
         in tracing_source
+    )
+
+    assert "from uri_router import Router as router" not in daemon_api_source
+    assert (
+        "from nucleus.Z_Microkernel.organs.uri_router import Router as router"
+        in daemon_api_source
     )
