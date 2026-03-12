@@ -19,7 +19,7 @@ Environment="PYTHONUNBUFFERED=1"
 Environment="PYTHONDONTWRITEBYTECODE=1"
 
 # Start the daemon using the project virtualenv
-ExecStart=/opt/sharedbrain/.venv/bin/python /opt/sharedbrain/bin/bos_daemon/main.py
+ExecStart=/opt/sharedbrain/.venv/bin/python /opt/sharedbrain/bin/bos_daemon.py
 
 # Graceful stop — allow 10 s for clean shutdown before SIGKILL
 ExecStop=/bin/kill -SIGTERM $MAINPID

@@ -11,13 +11,13 @@
     <!-- ── Program ──────────────────────────────────────────── -->
     <key>ProgramArguments</key>
     <array>
-        <string>/Volumes/Model/Workspace/SharedBrain/.venv/bin/python</string>
-        <string>/Volumes/Model/Workspace/SharedBrain/bin/bos_daemon/main.py</string>
+        <string>__BOS_ROOT__/.venv/bin/python</string>
+        <string>__BOS_ROOT__/bin/bos_daemon.py</string>
     </array>
 
     <!-- ── Working directory ────────────────────────────────── -->
     <key>WorkingDirectory</key>
-    <string>/Volumes/Model/Workspace/SharedBrain</string>
+    <string>__BOS_ROOT__</string>
 
     <!-- ── Lifecycle ────────────────────────────────────────── -->
     <key>RunAtLoad</key>
@@ -42,7 +42,7 @@
     <key>EnvironmentVariables</key>
     <dict>
         <key>PATH</key>
-        <string>/Volumes/Model/Workspace/SharedBrain/.venv/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <string>__BOS_ROOT__/.venv/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
         <key>PYTHONUNBUFFERED</key>
         <string>1</string>
         <key>PYTHONDONTWRITEBYTECODE</key>
