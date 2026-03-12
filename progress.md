@@ -475,3 +475,10 @@
   - `tests/unit/nucleus/Z-Microkernel/organs/test_binding_strategies.py`
   - 共 `86 passed in 6.72s`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `tests/unit/nucleus/Z-Microkernel/organs/test_capability_match.py` 从根路径 `sys.path` 注入收敛到 canonical package import
+- 已新增 `tests/unit/nucleus/Z-Microkernel/organs/test_capability_match_import_hygiene.py`，锁定该路由测试不再回退到根路径注入和裸标准库导入
+- 已验证：
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_capability_match_import_hygiene.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_capability_match.py`
+  - 共 `4 passed in 0.17s`
+  - 上述目标文件 `ruff check` 全绿
