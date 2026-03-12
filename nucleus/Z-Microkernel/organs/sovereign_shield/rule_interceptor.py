@@ -25,53 +25,27 @@ Constraint: "[!!] PRE_POST_AUDIT_HOOKS_V4"
 # 特性: 接入算力网格，使用本地/免费算力。
 
 import functools
-import importlib.util
+import importlib
 import json
 import logging
 import os
-import sys
 from pathlib import Path
 
 _log = logging.getLogger(__name__)
 
-# --- 🚀 B-OS 神经自动接驳块 (Auto-Ignition) ---
-def _auto_ignite():
-    root = os.environ.get("BOS_ROOT", os.getcwd())
-    # 扫描所有器官路径以支持跨膜代谢
-    paths = [
-        os.path.join(root, "nucleus/Z-Microkernel/organs"),
-        os.path.join(root, "nucleus/Z-Spore/engine"),
-        os.path.join(root, "organs/D-Execution"),
-        os.path.join(root, "organs/D-Memory"),
-        os.path.join(root, "organs/D-Immunity"),
-        os.path.join(root, "organs/D-Economy/organs"),
-        os.path.join(root, "organs/D-Execution/organs"),
-        os.path.join(root, "organs/D-Memory/organs"),
-        os.path.join(root, "organs/D-Immunity/organs"),
-    ]
-    for p in paths:
-        if os.path.exists(p) and p not in sys.path:
-            sys.path.append(p)
-
-
-_auto_ignite()
-# ----------------------------------------------
-
-
 def _load_gateway_class():
-    root = os.environ.get("BOS_ROOT", os.getcwd())
-    gateway_path = Path(root) / "nucleus" / "Z-Microkernel" / "organs" / "cognitive_gateway.py"
-    spec = importlib.util.spec_from_file_location("_bos_cognitive_gateway", str(gateway_path))
-    if spec is None or spec.loader is None:
-        raise ImportError("failed_to_load_cognitive_gateway")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    module = importlib.import_module("nucleus.Z_Microkernel.gateways.cognitive_gateway")
     if not hasattr(module, "Gateway"):
         raise ImportError("cognitive_gateway_missing_Gateway")
     return module.Gateway
 
 
-Gateway = _load_gateway_class()
+class _GatewayProxy:
+    def __getattr__(self, name: str):
+        return getattr(_load_gateway_class(), name)
+
+
+Gateway = _GatewayProxy()
 
 
 class RuleInterceptor:

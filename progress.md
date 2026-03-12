@@ -101,6 +101,17 @@
   - `python3 -m pytest tests/unit/nucleus/Z-Spore/engine/test_universal_worker_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`2 passed`
   - `python3 -c "from nucleus.Z_Spore.engine.universal_worker import UniversalWorker; print(UniversalWorker.__name__)"`：导入成功
   - `ruff check nucleus/Z-Spore/engine/universal_worker.py tests/unit/nucleus/Z-Spore/engine/test_universal_worker_import_hygiene.py`：通过
+- 已完成 P0-2 第十二个基础入口切片：
+  - `nucleus/Z-Microkernel/organs/sovereign_shield/__init__.py` 不再导入不存在的 `access_controller`，当前真实导出 `RuleInterceptor / interceptor_instance / sovereign_audit`
+  - `nucleus/Z-Microkernel/organs/sovereign_shield/rule_interceptor.py` 去掉 auto-ignite 路径注入与 `importlib.util` 文件路径加载，改成 canonical lazy import `nucleus.Z_Microkernel.gateways.cognitive_gateway`
+  - `nucleus/Z-Microkernel/syscall/sovereign_shield.py` 去掉 `BOS_ROOT` 路径注入和本地重复拷贝的 `RuleInterceptor` 实现，统一复用 organ 层 canonical 实现
+  - 新增 `tests/unit/nucleus/Z-Microkernel/organs/test_sovereign_shield_package.py` 与 `tests/unit/nucleus/Z-Microkernel/test_sovereign_shield_import_hygiene.py`
+- 已完成验证：
+  - `python3 -m pytest tests/unit/nucleus/Z-Microkernel/organs/test_sovereign_shield_package.py -q --override-ini="addopts=" --tb=no`：`2 passed`
+  - `python3 -m pytest tests/unit/nucleus/Z-Microkernel/test_sovereign_shield_import_hygiene.py tests/unit/nucleus/test_m22_security_smoke.py -q --override-ini="addopts=" --tb=no -k "sovereign_shield or rule_interceptor"`：`7 passed, 7 deselected`
+  - `python3 -c "from nucleus.Z_Microkernel.organs.sovereign_shield import RuleInterceptor, interceptor_instance, sovereign_audit; print(RuleInterceptor.__name__, interceptor_instance is not None, callable(sovereign_audit))"`：成功
+  - `python3 -c "from nucleus.Z_Microkernel.syscall.sovereign_shield import SovereignShield, RuleInterceptor; print(SovereignShield.__name__, RuleInterceptor.__name__)"`：成功
+  - `ruff check nucleus/Z-Microkernel/organs/sovereign_shield/__init__.py nucleus/Z-Microkernel/organs/sovereign_shield/rule_interceptor.py nucleus/Z-Microkernel/syscall/sovereign_shield.py tests/unit/nucleus/Z-Microkernel/organs/test_sovereign_shield_package.py tests/unit/nucleus/Z-Microkernel/test_sovereign_shield_import_hygiene.py`：通过
 
 ## 2026-03-11 SharedBrain 审计
 

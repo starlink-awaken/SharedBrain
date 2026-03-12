@@ -24,4 +24,7 @@ from __future__ import annotations
 # =============================================================================
 
 """sovereign_shield — Z-Microkernel access control package."""
-from .access_controller import AC  # noqa: F401
+
+from .rule_interceptor import RuleInterceptor, interceptor_instance, sovereign_audit
+
+__all__ = ["RuleInterceptor", "interceptor_instance", "sovereign_audit"]
