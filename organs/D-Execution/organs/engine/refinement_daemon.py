@@ -20,7 +20,6 @@ import os
 import re
 from pathlib import Path
 
-
 # 0. 形式化摘要 ≝
 # =============================================================================
 # Microkernel_Component ≡ System_Bus

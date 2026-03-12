@@ -13,7 +13,6 @@ from nucleus.Z_Spore.engine.context_compressor import ContextCompressor
 from nucleus.Z_Spore.engine.vector_indexer import VectorIndexer
 from organs.D_Execution.organs.engine.synapse_hub import Hub
 
-
 """
 ---
 Type: Organ

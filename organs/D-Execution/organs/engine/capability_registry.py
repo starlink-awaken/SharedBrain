@@ -37,7 +37,6 @@ from typing import Any
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from nucleus.Z_Spore.init.base_membrane import BaseMembrane
-
 from organs.D_Execution.organs.engine._capability_models import AgentCard, TaskRequest
 
 _log = logging.getLogger(__name__)
