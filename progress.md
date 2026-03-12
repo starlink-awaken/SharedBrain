@@ -589,3 +589,15 @@
   - `tests/unit/nucleus/Z-Spore/test_membrane_validator_core.py`
   - 共 `22 passed in 0.18s`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_integration.py` 中 capability registry round-trip 断言从物理文件直装收敛到 canonical package import：
+  - `organs.D_Execution.organs.engine.capability_registry`
+  - `nucleus.Z_Microkernel.organs.capability_registry`
+- 已将 `tests/unit/nucleus/test_sse_endpoint.py` 从短模块名 `bos_daemon.api` 收敛到 canonical `nucleus.Z_Microkernel.infrastructure.bos_daemon.api`
+- 已新增 `tests/unit/nucleus/test_sse_endpoint_import_hygiene.py`，并补强 `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_integration_import_hygiene.py`，锁定这两份测试壳不再回退到短模块名和 `spec_from_file_location`
+- 已验证：
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_integration.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_integration_import_hygiene.py`
+  - `tests/unit/nucleus/test_sse_endpoint.py`
+  - `tests/unit/nucleus/test_sse_endpoint_import_hygiene.py`
+  - 共 `51 passed in 0.36s`
+  - 上述目标文件 `ruff check` 全绿

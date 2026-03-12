@@ -26,17 +26,12 @@ import threading
 import time
 import unittest
 
-# ---------------------------------------------------------------------------
-# Import the app under test (bos_daemon is on sys.path via conftest.py)
-# ---------------------------------------------------------------------------
-from bos_daemon.api import app  # noqa: E402
 from fastapi.testclient import TestClient
 
 # ---------------------------------------------------------------------------
-# Import the EventBus/BOSEvent directly for unit tests (organs/D-Execution/organs
-# is added to sys.path by conftest.py, so `engine.*` is importable directly).
-# We use the full underscore-alias path per P-2-02 convention to be explicit.
+# Import the app under test via canonical package path.
 # ---------------------------------------------------------------------------
+from nucleus.Z_Microkernel.infrastructure.bos_daemon.api import app  # noqa: E402
 from organs.D_Execution.organs.engine.event_bus import BOSEvent, EventBus  # noqa: E402
 
 client = TestClient(app, raise_server_exceptions=True)
@@ -461,8 +456,9 @@ class TestSSEEventsEndpoint(unittest.TestCase):
         import asyncio
         from unittest.mock import AsyncMock, MagicMock
 
-        from bos_daemon.api import sse_events_endpoint
         from fastapi.responses import StreamingResponse
+
+        from nucleus.Z_Microkernel.infrastructure.bos_daemon.api import sse_events_endpoint
 
         mock_req = MagicMock()
         mock_req.is_disconnected = AsyncMock(return_value=False)
@@ -476,7 +472,7 @@ class TestSSEEventsEndpoint(unittest.TestCase):
         import asyncio
         from unittest.mock import AsyncMock, MagicMock
 
-        from bos_daemon.api import sse_events_endpoint
+        from nucleus.Z_Microkernel.infrastructure.bos_daemon.api import sse_events_endpoint
 
         mock_req = MagicMock()
         mock_req.is_disconnected = AsyncMock(return_value=False)
@@ -490,7 +486,7 @@ class TestSSEEventsEndpoint(unittest.TestCase):
         import asyncio
         from unittest.mock import AsyncMock, MagicMock
 
-        from bos_daemon.api import sse_events_endpoint
+        from nucleus.Z_Microkernel.infrastructure.bos_daemon.api import sse_events_endpoint
 
         # Disconnect immediately after the first loop iteration
         mock_req = MagicMock()
@@ -516,7 +512,7 @@ class TestSSEEventsEndpoint(unittest.TestCase):
         import asyncio
         from unittest.mock import AsyncMock, MagicMock
 
-        from bos_daemon.api import sse_events_endpoint
+        from nucleus.Z_Microkernel.infrastructure.bos_daemon.api import sse_events_endpoint
 
         mock_req = MagicMock()
         mock_req.is_disconnected = AsyncMock(return_value=False)
@@ -530,7 +526,7 @@ class TestSSEEventsEndpoint(unittest.TestCase):
         import asyncio
         from unittest.mock import AsyncMock, MagicMock
 
-        from bos_daemon.api import sse_events_endpoint
+        from nucleus.Z_Microkernel.infrastructure.bos_daemon.api import sse_events_endpoint
 
         bus = EventBus.get_instance()
         before = bus.listener_count()

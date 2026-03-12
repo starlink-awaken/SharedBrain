@@ -22,9 +22,6 @@ from __future__ import annotations
 Integration tests: ISynapseWorker contract enforcement across the integration layer.
 Covers: AgentDaemonBase → ISynapseWorker, LLMSynapseAdapter, registry round-trip.
 """
-import sys
-from pathlib import Path
-
 import pytest
 
 from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
@@ -32,12 +29,9 @@ from nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter import (
     LLMSynapseAdapter,
     create_llm_synapse,
 )
+from nucleus.Z_Microkernel.organs import capability_registry as canonical_capability_registry
 from nucleus.Z_Spore.engine.agent_daemon_base import AgentDaemonBase
-
-ROOT = Path(__file__).parents[5]
-MICROKERNEL = ROOT / "nucleus" / "Z-Microkernel" / "organs"
-DEXEC_ENGINE = ROOT / "organs" / "D-Execution" / "organs" / "engine"
-
+from organs.D_Execution.organs.engine import capability_registry as dexec_capability_registry
 
 # ── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -252,48 +246,19 @@ def test_llm_synapse_adapter_process_mock():
 
 def test_capability_registry_shim_exports_same_symbols():
     """D-Execution capability_registry shim must export AgentCard, CapabilityRegistry."""
-    # Import from D-Execution path
-    import importlib.util
-
-    spec = importlib.util.spec_from_file_location(
-        "dexec_cap_reg",
-        str(DEXEC_ENGINE / "capability_registry.py"),
-    )
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules["dexec_cap_reg"] = mod  # required for Python 3.14 @dataclass
-    spec.loader.exec_module(mod)
-
-    assert hasattr(mod, "AgentCard")
-    assert hasattr(mod, "CapabilityRegistry")
-    assert hasattr(mod, "TaskRequest")
+    assert hasattr(dexec_capability_registry, "AgentCard")
+    assert hasattr(dexec_capability_registry, "CapabilityRegistry")
+    assert hasattr(dexec_capability_registry, "TaskRequest")
 
 
 def test_capability_registry_shim_same_class_as_canonical():
     """D-Execution AgentCard must be the same class as Z-Microkernel's AgentCard."""
-    import importlib.util
-
-    # Load shim
-    spec_shim = importlib.util.spec_from_file_location(
-        "dexec_cap_reg2",
-        str(DEXEC_ENGINE / "capability_registry.py"),
-    )
-    shim = importlib.util.module_from_spec(spec_shim)
-    sys.modules["dexec_cap_reg2"] = shim  # required for Python 3.14 @dataclass
-    spec_shim.loader.exec_module(shim)
-
-    # Load canonical
-    spec_canon = importlib.util.spec_from_file_location(
-        "zmk_cap_reg",
-        str(MICROKERNEL / "capability_registry.py"),
-    )
-    canon = importlib.util.module_from_spec(spec_canon)
-    sys.modules["zmk_cap_reg"] = canon  # required for Python 3.14 @dataclass
-    spec_canon.loader.exec_module(canon)
-
-    # Both files are symlinks resolving to the same canonical physical file.
-    # Verify structural equivalence: same field names on AgentCard.
-    shim_fields = {f.name for f in shim.AgentCard.__dataclass_fields__.values()}
-    canon_fields = {f.name for f in canon.AgentCard.__dataclass_fields__.values()}
+    # D-Execution shim intentionally re-exports the canonical models.
+    # Verify structural equivalence instead of relying on physical file loads.
+    shim_fields = {f.name for f in dexec_capability_registry.AgentCard.__dataclass_fields__.values()}
+    canon_fields = {
+        f.name for f in canonical_capability_registry.AgentCard.__dataclass_fields__.values()
+    }
     assert shim_fields == canon_fields, (
         "D-Execution AgentCard fields differ from Z-Microkernel AgentCard fields! "
         f"shim={shim_fields}, canon={canon_fields}"
