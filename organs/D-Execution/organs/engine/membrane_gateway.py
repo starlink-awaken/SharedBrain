@@ -1,3 +1,15 @@
+"""
+---
+Type: Infrastructure
+Status: ACTIVE
+Version: 2.1.0
+Owner: '@Sage'
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
+Layer: L3
+Constraint: "[!!] OMNI_BUS_ENFORCER"
+---
+"""
+
 from __future__ import annotations
 
 import logging
@@ -13,17 +25,6 @@ import sys
 # 功能 ⊢ {RouteMessages, ScheduleTasks, ManageBus}
 # =============================================================================
 
-"""
----
-Type: Infrastructure
-Status: ACTIVE
-Version: 2.1.0
-Owner: '@Sage'
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
-Layer: L3
-Constraint: "[!!] OMNI_BUS_ENFORCER"
----
-"""
 # 🕸️ 细胞膜网关 (Membrane Gateway - MG-02.1)
 # 职责: 物理实现“Omni-Bus”协议，提供基于 bos:// URI 的路由、法律审计、代谢扣费与异步信号广播。
 

@@ -1,14 +1,3 @@
-from __future__ import annotations
-
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Microkernel_Component ≡ Synapse_Registry
-# 内涵 ≝ {Register, Discover, Match, Route}
-# 外延 ≝ {s | s ∈ Z-Microkernel ∧ manages(s, Synapses)}
-# 功能 ⊢ {DynamicRegistration, CapabilityMatching, LoadBalancing, HealthMonitoring}
-# =============================================================================
-
 """
 ---
 Type: Infrastructure
@@ -25,6 +14,18 @@ Tags:
 - routing
 ---
 """
+
+from __future__ import annotations
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Microkernel_Component ≡ Synapse_Registry
+# 内涵 ≝ {Register, Discover, Match, Route}
+# 外延 ≝ {s | s ∈ Z-Microkernel ∧ manages(s, Synapses)}
+# 功能 ⊢ {DynamicRegistration, CapabilityMatching, LoadBalancing, HealthMonitoring}
+# =============================================================================
+
 
 import json
 import logging

@@ -1,3 +1,14 @@
+"""
+---
+Type: Infrastructure
+Status: ACTIVE
+Version: 1.0.1
+Owner: '@Sage'
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-ST01-05_llm_interface_standard.md
+Layer: L3
+---
+"""
+
 from __future__ import annotations
 
 import logging
@@ -14,16 +25,6 @@ _log = logging.getLogger(__name__)
 # 功能 ⊢ {ExecuteTasks, ManageWorkspace, OrchestrateAgents}
 # =============================================================================
 
-"""
----
-Type: Infrastructure
-Status: ACTIVE
-Version: 1.0.1
-Owner: '@Sage'
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-ST01-05_llm_interface_standard.md
-Layer: L3
----
-"""
 # 🎒 系统能力清单 (System Inventory - SI-01)
 # 职责: 在“附身模式”下，向宿主 Agent 暴露 B-OS 的物理肌肉与可用接口。
 
