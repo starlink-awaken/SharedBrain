@@ -108,27 +108,11 @@ try:
 
     _HAS_SYNAPSE = True
 except ImportError:
-    try:
-        import os as _os
-        import sys as _sys
-
-        _sys.path.insert(0, _os.path.join(_os.getcwd(), "nucleus/interfaces"))
-        from synapse import (
-            AgentCard as SynapseAgentCard,
-        )
-        from synapse import (
-            ISynapseWorker,
-            MessageEnvelope,
-            Receipt,
-        )
-
-        _HAS_SYNAPSE = True
-    except ImportError:
-        ISynapseWorker = object
-        SynapseAgentCard = None
-        MessageEnvelope = None
-        Receipt = None
-        _HAS_SYNAPSE = False
+    ISynapseWorker = object
+    SynapseAgentCard = None
+    MessageEnvelope = None
+    Receipt = None
+    _HAS_SYNAPSE = False
 
 
 class AgentDaemonBase(ISynapseWorker):

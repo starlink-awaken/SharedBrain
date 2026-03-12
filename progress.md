@@ -79,6 +79,13 @@
   - `python3 -m pytest tests/unit/nucleus/Z-Microkernel/test_role_execution_engine.py -q --override-ini="addopts=" --tb=no`：`2 passed`
   - `python3 -c "from nucleus.Z_Microkernel.orchestrator.role_execution_engine import RoleExecutionEngine; print(RoleExecutionEngine.__name__)"`：导入成功
   - `ruff check nucleus/Z-Microkernel/orchestrator/role_execution_engine.py tests/unit/nucleus/Z-Microkernel/test_role_execution_engine.py`：通过
+- 已完成 P0-2 第九个基础入口切片：
+  - `nucleus/Z-Spore/engine/agent_daemon_base.py` 去掉 `nucleus/interfaces` 的路径注入回退，不再裸导入 `synapse`
+  - 新增 `tests/unit/nucleus/Z-Spore/engine/test_agent_daemon_import_hygiene.py`，锁定 `AgentDaemonBase` 的 `synapse` 接口导入必须走 canonical package path
+- 已完成验证：
+  - `python3 -m pytest tests/unit/nucleus/Z-Spore/engine/test_agent_daemon_import_hygiene.py tests/unit/nucleus/Z-Spore/engine/test_agent_daemon_core.py -q --override-ini="addopts=" --tb=no`：`18 passed`
+  - `python3 -c "from nucleus.Z_Spore.engine.agent_daemon_base import AgentDaemonBase; print(AgentDaemonBase.__name__)"`：导入成功
+  - `ruff check nucleus/Z-Spore/engine/agent_daemon_base.py tests/unit/nucleus/Z-Spore/engine/test_agent_daemon_import_hygiene.py tests/unit/nucleus/Z-Spore/engine/test_agent_daemon_core.py`：通过
 
 ## 2026-03-11 SharedBrain 审计
 
