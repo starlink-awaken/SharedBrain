@@ -463,8 +463,6 @@ class TestSlackBotAPICalls:
     async def test_send_message_success(self):
         """Lines 477-499: send_message makes POST to chat.postMessage."""
         handler, aiohttp_available = self._make_slack_handler()
-        if not aiohttp_available:
-            pytest.skip("aiohttp not installed")
 
         mock_response = AsyncMock()
         mock_response.json = AsyncMock(return_value={"ok": True})
@@ -485,8 +483,6 @@ class TestSlackBotAPICalls:
     async def test_send_message_with_blocks_and_thread(self):
         """Lines 484-488: send_message includes blocks and thread_ts."""
         handler, aiohttp_available = self._make_slack_handler()
-        if not aiohttp_available:
-            pytest.skip("aiohttp not installed")
 
         mock_response = AsyncMock()
         mock_response.json = AsyncMock(return_value={"ok": True})
@@ -518,8 +514,6 @@ class TestSlackBotAPICalls:
     async def test_send_ephemeral_success(self):
         """Lines 516-535: send_ephemeral makes POST to chat.postEphemeral."""
         handler, aiohttp_available = self._make_slack_handler()
-        if not aiohttp_available:
-            pytest.skip("aiohttp not installed")
 
         mock_response = AsyncMock()
         mock_response.json = AsyncMock(return_value={"ok": True})

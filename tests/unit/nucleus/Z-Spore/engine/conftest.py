@@ -15,8 +15,8 @@ loaded earlier in the session.
 from __future__ import annotations
 
 import sys
-import pytest
 
+import pytest
 
 _FLAT_MODULES = ("uri_router", "rwlock", "metrics")
 

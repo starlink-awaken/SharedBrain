@@ -130,12 +130,9 @@ def test_rate_limiter_concurrent_requests_dont_corrupt_state():
 
 def test_oauth2_validate_expired_token_raises_token_expired():
     """validate_token raises TokenExpiredError for an expired token."""
-    try:
-        import jwt as pyjwt
-    except ImportError:
-        pytest.skip("PyJWT not installed")
-
     import datetime
+
+    import jwt as pyjwt
 
     now = datetime.datetime.now(datetime.UTC)
 
@@ -156,12 +153,9 @@ def test_oauth2_validate_expired_token_raises_token_expired():
 
 def test_oauth2_validate_revoked_token_raises_token_revoked():
     """validate_token raises TokenRevokedError for revoked tokens."""
-    try:
-        import jwt as pyjwt
-    except ImportError:
-        pytest.skip("PyJWT not installed")
-
     import datetime
+
+    import jwt as pyjwt
 
     now = datetime.datetime.now(datetime.UTC)
 

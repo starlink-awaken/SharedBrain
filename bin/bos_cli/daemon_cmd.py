@@ -137,12 +137,33 @@ def _mcp_check(timeout_s: float = 2.0) -> bool:
 
 def _wait_for_health(max_wait_s: int = 15, interval_s: float = 0.5) -> bool:
     """Poll until RPC, standalone health, and MCP endpoints all respond."""
-    deadline = time.monotonic() + max_wait_s
-    while time.monotonic() < deadline:
-        if _health_check() and _health_server_check() and _mcp_check():
-            return True
-        time.sleep(interval_s)
-    return False
+    import itertools
+    import threading
+
+    stop_evt = threading.Event()
+
+    def _spin() -> None:
+        for ch in itertools.cycle("⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"):
+            if stop_evt.is_set():
+                break
+            sys.stderr.write(f"\r{ch} Waiting for daemon to become healthy…")
+            sys.stderr.flush()
+            time.sleep(0.1)
+        sys.stderr.write("\r" + " " * 50 + "\r")
+        sys.stderr.flush()
+
+    spinner = threading.Thread(target=_spin, daemon=True)
+    spinner.start()
+    try:
+        deadline = time.monotonic() + max_wait_s
+        while time.monotonic() < deadline:
+            if _health_check() and _health_server_check() and _mcp_check():
+                return True
+            time.sleep(interval_s)
+        return False
+    finally:
+        stop_evt.set()
+        spinner.join(timeout=1.0)
 
 
 def _build_mcp_runner() -> str:

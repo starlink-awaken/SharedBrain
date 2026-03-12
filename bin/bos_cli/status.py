@@ -487,8 +487,8 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
 def _port_indicator(listening: bool, port: int) -> str:
     """Return a human-readable port status indicator."""
     if listening:
-        return f"● {port} (监听中)"
-    return f"○ {port} (未运行)"
+        return f"● {port} (listening)"
+    return f"○ {port} (not running)"
 
 
 def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
@@ -517,12 +517,12 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     print("══════════════════════════════════════")
     print(f"Health:      {health_icon} {health}")
     print(f"Daemon:      {daemon_indicator}")
-    print(f"域:          {active_domains}/{configured_domains} 已配置  (organs/D-* 目录数)")
-    print(f"API 端口:    {_port_indicator(api_listening, _API_PORT)}")
-    print(f"MCP 端口:    {_port_indicator(mcp_listening, _MCP_PORT)}")
-    print(f"健康端口:    {_port_indicator(hlt_listening, _HEALTH_PORT)}")
+    print(f"Domains:     {active_domains}/{configured_domains} configured  (organs/D-* dirs)")
+    print(f"API Port:    {_port_indicator(api_listening, _API_PORT)}")
+    print(f"MCP Port:    {_port_indicator(mcp_listening, _MCP_PORT)}")
+    print(f"Health Port: {_port_indicator(hlt_listening, _HEALTH_PORT)}")
     print(f"Uptime:      {uptime}")
-    tests_line = f"测试文件:    {tests_discovered} 个已发现 (运行状态: {tests_status})"
+    tests_line = f"Tests:       {tests_discovered} discovered  (run status: {tests_status})"
     if tests_note:
         tests_line = f"{tests_line} {tests_note}"
     print(tests_line)
@@ -606,16 +606,16 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
 
             footer = Text()
             footer.append(f"B-OS v{version_str}", style="bold cyan")
-            footer.append(f" │ {domains_a}/{domains_t} 域", style="dim")
-            footer.append(f" │ {tests_n} 测试文件已发现", style="dim")
+            footer.append(f" │ {domains_a}/{domains_t} domains", style="dim")
+            footer.append(f" │ {tests_n} tests discovered", style="dim")
             footer.append(" │ SOUL: ", style="dim")
             footer.append(axiom, style="italic dim cyan")
             console.print(footer)
         except Exception:  # noqa: BLE001
-            print(f"B-OS v{version_str} │ {domains_a}/{domains_t} 域 │ {tests_n} 测试文件已发现")
+            print(f"B-OS v{version_str} │ {domains_a}/{domains_t} domains │ {tests_n} tests discovered")
             print(f"  ⚡ {axiom}")
     else:
-        print(f"B-OS v{version_str} │ {domains_a}/{domains_t} 域 │ {tests_n} 测试文件已发现")
+        print(f"B-OS v{version_str} │ {domains_a}/{domains_t} domains │ {tests_n} tests discovered")
         print(f"  ⚡ {axiom}")
     print()
 

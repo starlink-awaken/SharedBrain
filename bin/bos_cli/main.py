@@ -121,6 +121,25 @@ def _print_error_payload(payload: dict[str, object], default: str = "Unknown err
         print_info(hint)
 
 
+def handle_version(args) -> None:  # noqa: ARG001
+    """Print B-OS version information."""
+    import json as _json
+    from pathlib import Path as _Path
+
+    vf = _Path(__file__).parent.parent.parent / "version.json"
+    try:
+        data = _json.loads(vf.read_text())
+        print(f"B-OS v{data['version']} ({data.get('epoch', 'Beta')})")
+        print(f"Phase:  {data.get('phase', 'Unknown')}")
+        print(f"Status: {data.get('status', 'ACTIVE')}")
+    except Exception:  # noqa: BLE001
+        try:
+            import importlib.metadata as _meta
+            print(f"bos-cli {_meta.version('sharedbrain-bos')}")
+        except Exception:  # noqa: BLE001
+            print(f"bos-cli {__version__}")
+
+
 def handle_status(args):
     try:
         data = make_request("/health")
@@ -599,15 +618,17 @@ def handle_health(args):  # noqa: C901
     if issues:
         for issue in issues:
             print_error(issue)
-        console.print(
-            f"\n[yellow]Daemon reachable:[/] {'[green]YES[/]' if daemon_ok else '[yellow]NO (offline mode)[/]'}"
-        )
+        if daemon_ok:
+            console.print("[info]Daemon:[/] [green]✅ reachable[/]")
+        else:
+            console.print("[yellow]⚠️  Daemon:[/] offline  (run: [bold]bos daemon start[/])")
         sys.exit(EXIT_ERROR)
     else:
         print_success("All CLI dependencies satisfied")
-        console.print(
-            f"[info]Daemon reachable:[/] {'[green]YES[/]' if daemon_ok else '[yellow]NO (offline mode)[/]'}"
-        )
+        if daemon_ok:
+            console.print("[info]Daemon:[/] [green]✅ reachable[/]")
+        else:
+            console.print("[yellow]⚠️  Daemon:[/] offline  (run: [bold]bos daemon start[/])")
         console.print(f"[info]BOS_ROOT:[/] {bos_root}")
         console.print(f"[info]CLI version:[/] {__version__}")
 
@@ -2078,6 +2099,15 @@ def main():
     # tenant — enterprise EU multi-tenant quota management
     register_tenant_parser(subparsers)
 
+    # version — print B-OS version info (R2-D09)
+    subparsers.add_parser(
+        "version",
+        help="Print B-OS version information",
+        description="Print B-OS version, phase, and status from version.json.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="Examples:\n  bos version\n",
+    )
+
     # doctor — system diagnostics and health checks
     register_doctor_parser(subparsers)
 
@@ -2207,6 +2237,8 @@ def main():
             handle_tenant_set_quota(args)
     elif args.command == "doctor":
         handle_doctor(args)
+    elif args.command == "version":
+        handle_version(args)
     elif args.command == "init":
         handle_init(args)
     elif args.command == "harness":

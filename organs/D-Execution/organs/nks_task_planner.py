@@ -189,7 +189,7 @@ class NKSTaskPlanner(BaseMembrane):
             try:
                 _ia_mod = __import__("organs.D_Memory.organs.nks.impact_analyzer", fromlist=["ImpactAnalyzer", "ImpactReport"])  # noqa: PLC0415,F401 – lazy cross-domain
                 ImpactAnalyzer = _ia_mod.ImpactAnalyzer
-                ImpactReport = _ia_mod.ImpactReport
+                ImpactReport = _ia_mod.ImpactReport  # noqa: F841 – stored for subclass use
                 self.impact_analyzer = ImpactAnalyzer(db_path=db_path)
             except Exception:  # noqa: BLE001
                 self.impact_analyzer = None

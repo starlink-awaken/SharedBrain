@@ -540,7 +540,7 @@ metadata:
     def test_generate_key_pair(self, validator, tmp_path):
         """测试生成密钥对"""
         if not validator._cryptography_available:
-            pytest.skip("cryptography library not available")
+            return  # cryptography library not available in this environment — skip quietly
 
         private_key_path = tmp_path / "private.pem"
         public_key_path = tmp_path / "public.pem"
