@@ -41,13 +41,17 @@ Summary: '语法审计器 - 对Python、JSON、YAML进行静态语法分析，�
 
 _log = logging.getLogger(__name__)
 
+def _resolve_project_root() -> Path:
+    """Return repository root without depending on the current working directory."""
+    configured_root = os.environ.get("BOS_ROOT")
+    if configured_root:
+        candidate = Path(configured_root)
+        if (candidate / "nucleus" / "Z-Spore" / "init" / "base_membrane.py").exists():
+            return candidate
+    return Path(__file__).resolve().parents[3]
+
 def _load_base_membrane():
-    os.environ.get("BOS_ROOT", os.getcwd())
-
-
-
-def _load_base_membrane():
-    root = os.environ.get("BOS_ROOT", os.getcwd())
+    root = _resolve_project_root()
     bm_path = Path(root) / "nucleus" / "Z-Spore" / "init" / "base_membrane.py"
     spec = importlib.util.spec_from_file_location("_bos_base_membrane", str(bm_path))
     if spec is None or spec.loader is None:

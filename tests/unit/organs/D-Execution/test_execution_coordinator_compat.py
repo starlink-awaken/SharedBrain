@@ -10,15 +10,18 @@ Layer: L3
 
 from __future__ import annotations
 
+import importlib
 import os
 import sqlite3
 import sys
+import types
 from types import SimpleNamespace
 
 import pytest
 
 os.environ.setdefault("BOS_ROOT", "/tmp/sharedbrain-test")
 os.makedirs("/tmp/sharedbrain-test/data/db/organs/execution", exist_ok=True)
+
 
 class _OrchestratorStub:
     db_path = "/tmp/sharedbrain-test/data/db/organs/execution/tasks.db"
@@ -55,20 +58,20 @@ class _DispatcherStub:
     def call(self, tool_id, action, params):
         return {"status": "success", "tool_id": tool_id, "action": action, "params": params}
 
-
-# execution_coordinator.py does NOT import tool_dispatcher or agent_orchestrator
-# at the module level — it accepts them as constructor arguments only.
-# We therefore do NOT register any stubs into sys.modules; doing so would
-# overwrite the real modules and break test_tool_dispatcher.py,
-# test_parallel_orchestration.py, and any other test that imports the real
-# implementations via the same sys.modules key.
-
-from organs.D_Execution.organs.execution_coordinator import ExecutionCoordinator
-
-
 @pytest.fixture
-def coordinator():
-    return ExecutionCoordinator(_OrchestratorStub(), _DispatcherStub())
+def coordinator(monkeypatch):
+    agent_module = types.ModuleType("organs.D_Execution.organs.agent_orchestrator")
+    tool_module = types.ModuleType("organs.D_Execution.organs.tool_dispatcher")
+    agent_module.Orchestrator = _OrchestratorStub()
+    tool_module.Dispatcher = _DispatcherStub()
+
+    monkeypatch.setitem(sys.modules, "organs.D_Execution.organs.agent_orchestrator", agent_module)
+    monkeypatch.setitem(sys.modules, "organs.D_Execution.organs.tool_dispatcher", tool_module)
+
+    import organs.D_Execution.organs.execution_coordinator as execution_coordinator_module
+
+    execution_coordinator_module = importlib.reload(execution_coordinator_module)
+    return execution_coordinator_module.ExecutionCoordinator(_OrchestratorStub(), _DispatcherStub())
 
 
 @pytest.mark.asyncio

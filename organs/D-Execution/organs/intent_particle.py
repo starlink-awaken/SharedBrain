@@ -8,6 +8,7 @@ Layer: L3
 from __future__ import annotations
 
 import logging
+import sys
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -37,6 +38,11 @@ Summary: '意图粒子 (IntentParticle) 核心定义：SharedBrain 代谢系统�
 """
 
 _log = logging.getLogger(__name__)
+
+# Keep canonical and legacy import paths bound to the same module object.
+_CURRENT_MODULE = sys.modules[__name__]
+sys.modules.setdefault("intent_particle", _CURRENT_MODULE)
+sys.modules.setdefault("organs.D_Execution.organs.intent_particle", _CURRENT_MODULE)
 
 class MetabolicStage(Enum):
     """意图代谢的生命周期阶段"""

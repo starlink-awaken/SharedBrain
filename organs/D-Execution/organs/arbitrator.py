@@ -1,11 +1,8 @@
-from __future__ import annotations
-
 import logging
 from typing import Any
 
 from nucleus.Z_Microkernel.organs import BaseMembrane
 from organs.D_Execution.organs.intent_particle import IntentParticle
-from organs.D_Memory.organs.role_manager import RoleManager
 
 """
 ---
@@ -37,10 +34,6 @@ class ConflictArbitrator(BaseMembrane):
     def __init__(self, role_manager=None):
         super().__init__(metadata_path="nucleus/Z-Microkernel/organs/arbitrator.py")
         self.role_manager = role_manager
-        # Note: no auto-instantiation of RoleManager here since it requires
-        # a db_path argument.  Callers that need RoleManager should pass a
-        # configured instance explicitly; passing None triggers the
-        # DELEGATE_TO_PRIME fallback path inside resolve().
 
     def resolve(self, uri: str, agent_ids: list[str]) -> tuple[str | None, str]:
         """
