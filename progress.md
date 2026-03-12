@@ -509,3 +509,12 @@
   - `tests/unit/nucleus/bos_daemon/test_tracing.py`
   - 共 `91 passed in 1.86s`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `tests/unit/nucleus/test_project_paths.py` 从 `spec_from_file_location` 文件加载收敛到 canonical package import
+- 已将 `tests/unit/nucleus/Z-Microkernel/engine/test_link_manager.py` 从 `try/except ImportError + sys.path.insert` 兼容壳收敛到 canonical `nucleus.Z_Spore.bootstrap.LinkManager`
+- 已新增 `tests/unit/nucleus/test_misc_import_hygiene.py`，锁定这两份测试不再回退到物理文件加载与路径注入
+- 已验证：
+  - `tests/unit/nucleus/test_misc_import_hygiene.py`
+  - `tests/unit/nucleus/test_project_paths.py`
+  - `tests/unit/nucleus/Z-Microkernel/engine/test_link_manager.py`
+  - 共 `14 passed in 0.19s`
+  - 上述目标文件 `ruff check` 全绿

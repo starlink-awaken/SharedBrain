@@ -19,23 +19,12 @@ Tags:
 ---
 """
 
-import importlib.util
+import importlib
 from pathlib import Path
 
 
 def _load_project_paths_class():
-    module_path = (
-        Path(__file__).resolve().parents[3]
-        / "nucleus"
-        / "Z_Microkernel"
-        / "organs"
-        / "paths.py"
-    )
-    spec = importlib.util.spec_from_file_location("test_project_paths_module", module_path)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f"无法加载路径模块: {module_path}")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    module = importlib.import_module("nucleus.Z_Microkernel.organs.paths")
     return module.ProjectPaths
 
 
