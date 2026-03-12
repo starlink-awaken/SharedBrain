@@ -26,13 +26,13 @@ Summary: 'Ollama synapse driver — integrates local LLM compute into the Leviat
 
 import json
 import logging
-import os
 import time
 import urllib.error
 import urllib.request
 from typing import Any
 
-from base_membrane import BaseMembrane
+from nucleus.Z_Spore.archetypes.organs.cognitive_gateway import Gateway
+from nucleus.Z_Spore.init.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 
@@ -108,12 +108,6 @@ class OllamaSynapse(BaseMembrane):
             return
 
         try:
-            # 动态加载 Gateway
-            import sys
-
-            sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
-            from cognitive_gateway import Gateway
-
             for m in models:
                 name = m.get("name", "unknown")
                 # 基础打分逻辑 (Leviathan v2.0 启发式映射)

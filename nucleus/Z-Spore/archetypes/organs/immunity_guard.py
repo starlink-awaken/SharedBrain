@@ -41,15 +41,7 @@ __all__ = ["ImmunityGuard"]
 
 # 必须继承基础物理沙盒膜
 
-
-# 必须继承基础物理沙盒膜
-try:
-    from base_membrane import BaseMembrane
-except ImportError:
-    import sys
-
-    sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
-    from base_membrane import BaseMembrane
+from nucleus.Z_Spore.init.base_membrane import BaseMembrane
 
 # 威胁等级响应动作
 THREAT_RESPONSES = {

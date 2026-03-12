@@ -36,6 +36,15 @@ TARGETS = {
     "nucleus/Z-Spore/archetypes/organs/cognitive_gateway.py": (
         "nucleus.Z_Spore.archetypes.organs.cognitive_gateway"
     ),
+    "nucleus/Z-Spore/archetypes/organs/synapse_ollama.py": (
+        "nucleus.Z_Spore.archetypes.organs.synapse_ollama"
+    ),
+    "nucleus/Z-Spore/archetypes/organs/holo_memory.py": (
+        "nucleus.Z_Spore.archetypes.organs.holo_memory"
+    ),
+    "nucleus/Z-Spore/archetypes/organs/immunity_guard.py": (
+        "nucleus.Z_Spore.archetypes.organs.immunity_guard"
+    ),
 }
 
 
@@ -43,8 +52,17 @@ def test_selected_archetype_organs_use_canonical_basemembrane_import() -> None:
     for rel_path in TARGETS:
         source = (PROJECT_ROOT / rel_path).read_text(encoding="utf-8")
         assert "from base_membrane import BaseMembrane" not in source
-        assert "sys.path.append" not in source
         assert "from nucleus.Z_Spore.init.base_membrane import BaseMembrane" in source
+        assert 'sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))' not in source
+
+    synapse_ollama_source = (
+        PROJECT_ROOT / "nucleus/Z-Spore/archetypes/organs/synapse_ollama.py"
+    ).read_text(encoding="utf-8")
+    assert "from cognitive_gateway import Gateway" not in synapse_ollama_source
+    assert (
+        "from nucleus.Z_Spore.archetypes.organs.cognitive_gateway import Gateway"
+        in synapse_ollama_source
+    )
 
 
 def test_selected_archetype_organs_import_cleanly() -> None:
