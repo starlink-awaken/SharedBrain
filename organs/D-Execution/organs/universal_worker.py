@@ -192,7 +192,7 @@ class UniversalWorker(AgentDaemonBase):
                 "agent_id": self.agent_id,
                 "timestamp": time.time(),
             }
-        except Exception as exc:  # noqa: BLE001
+        except (subprocess.SubprocessError, OSError) as exc:
             return {
                 "status": "FAILED",
                 "stdout": "",
@@ -236,7 +236,7 @@ class UniversalWorker(AgentDaemonBase):
                 "agent_id": self.agent_id,
                 "timestamp": time.time(),
             }
-        except Exception as exc:  # noqa: BLE001
+        except (subprocess.SubprocessError, OSError) as exc:
             return {
                 "status": "FAILED",
                 "stdout": "",

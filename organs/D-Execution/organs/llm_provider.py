@@ -92,7 +92,7 @@ except (ImportError, ModuleNotFoundError):
         def __init__(self, *args, **kwargs): pass
 
 
-class LLMProvider(ABC, BaseMembrane):
+class LLMProvider(BaseMembrane):
     """Abstract base class for all LLM provider implementations."""
 
     def __init__(self, config: LLMConfig | None = None) -> None:

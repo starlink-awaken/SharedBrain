@@ -136,7 +136,7 @@ class SelfHealer(BaseMembrane):
                     scanned += 1
                     if after_mtime is not None and after_mtime != before_mtime:
                         healed += 1
-                except Exception as exc:  # noqa: BLE001
+                except OSError as exc:
                     _log.error("[Healer] scan_and_heal error on %s: %s", full_path, exc)
                     errors += 1
                     scanned += 1
@@ -165,7 +165,7 @@ class SelfHealer(BaseMembrane):
 
             bus = EventBus()
             bus.emit({"type": "repair_needed", "path": rel_path, "reason": reason})
-        except Exception:  # noqa: BLE001 — graceful no-op
+        except (ImportError, AttributeError, OSError):
             _log.debug("[Healer] emit_repair_needed: EventBus unavailable, skipping.")
 
     def validate_internal_state(self) -> bool:

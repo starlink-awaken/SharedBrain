@@ -20,7 +20,7 @@ except (ImportError, ModuleNotFoundError):
     BaseMembrane = object  # type: ignore[misc,assignment]
 
 
-class ICliAdapter(ABC, BaseMembrane):
+class ICliAdapter(BaseMembrane):
     @abstractmethod
     def spawn_process(
         self, persona: str, task_msg: str, mcp_server_url: str

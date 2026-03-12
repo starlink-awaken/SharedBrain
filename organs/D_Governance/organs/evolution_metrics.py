@@ -156,7 +156,7 @@ class EvolutionMetrics:
                 ThinkingMode.SYSTEMS_THINKING,
             }
             return len(path_modes)
-        except Exception:  # noqa: BLE001
+        except (ImportError, AttributeError):
             return 0
 
     def _collect_knowledge_entries(self) -> int:
@@ -171,7 +171,7 @@ class EvolutionMetrics:
                     "SELECT COUNT(*) AS cnt FROM harvest_entries"
                 ).fetchone()
                 return int(row["cnt"]) if row else 0
-        except Exception:  # noqa: BLE001
+        except sqlite3.Error:
             return 0
 
     def _collect_gate_reviews(self) -> tuple[int, int]:
@@ -188,7 +188,7 @@ class EvolutionMetrics:
                 if isinstance(e.payload, dict) and e.payload.get("passed", False)
             )
             return passed, total
-        except Exception:  # noqa: BLE001
+        except (OSError, ValueError, AttributeError):
             return 0, 0
 
     def _collect_cognitive_loop_iterations(self) -> int:
@@ -200,7 +200,7 @@ class EvolutionMetrics:
             loop = CognitiveLoop()
             history = loop.get_history(limit=10000)
             return len(history)
-        except Exception:  # noqa: BLE001
+        except (ImportError, OSError, ValueError, AttributeError):
             return 0
 
     def _collect_adr_count(self) -> int:
@@ -211,7 +211,7 @@ class EvolutionMetrics:
             )
             storage = SQLiteADRStorage()
             return len(storage.list())
-        except Exception:  # noqa: BLE001
+        except (ImportError, sqlite3.Error, OSError):
             return 0
 
     def _collect_freshness_avg(self) -> float:
@@ -228,7 +228,7 @@ class EvolutionMetrics:
                 if row and row["avg_fs"] is not None:
                     return float(row["avg_fs"])
             return 0.0
-        except Exception:  # noqa: BLE001
+        except sqlite3.Error:
             return 0.0
 
     # ------------------------------------------------------------------

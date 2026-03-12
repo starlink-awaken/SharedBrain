@@ -76,7 +76,7 @@ class SwarmDispatchError(RuntimeError):
 
 
 # --- AgentOrchestratorInterface (契约接口) ---
-class AgentOrchestratorInterface(ABC, BaseMembrane):
+class AgentOrchestratorInterface(BaseMembrane):
     @abstractmethod
     def decompose_task(self, requirement: str) -> list[dict[str, Any]]:
         ...

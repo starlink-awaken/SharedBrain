@@ -91,7 +91,7 @@ class CycleRunner:
                 from organs.D_Governance.organs.cognitive_loop import CognitiveLoop as _CL
 
                 self._cognitive_loop = _CL()
-            except Exception:  # noqa: BLE001
+            except (ImportError, OSError, ValueError):
                 self._cognitive_loop = None
         self.test_command = test_command or [
             "python3",
@@ -180,7 +180,7 @@ class CycleRunner:
                         if m:
                             tests_passed = int(m.group(1))
                         break
-        except Exception as exc:  # noqa: BLE001
+        except (subprocess.SubprocessError, OSError) as exc:
             details.append(f"Test run failed: {exc}")
 
         # Run ruff
@@ -195,7 +195,7 @@ class CycleRunner:
             if ruff_result.returncode != 0:
                 ruff_errors = ruff_result.stdout.count("\n")
             details.append(f"Ruff: {ruff_errors} errors")
-        except Exception as exc:  # noqa: BLE001
+        except (subprocess.SubprocessError, OSError) as exc:
             details.append(f"Ruff check failed: {exc}")
 
         plan.final_tests = tests_passed
@@ -232,7 +232,7 @@ class CycleRunner:
                     "tests_passed": tests_passed,
                     "tests_failed": tests_failed,
                 })
-        except Exception as e:  # noqa: BLE001
+        except (OSError, ValueError, AttributeError, RuntimeError) as e:
             _log.warning("gate review cognitive loop failed: %s", e)  # Never break gate review due to cognitive loop errors
 
         return result

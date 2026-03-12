@@ -77,7 +77,7 @@ class LLMResponse:
 # ---------------------------------------------------------------------------
 
 
-class LLMProvider(ABC, BaseMembrane):
+class LLMProvider(BaseMembrane):
     """Abstract base class for all LLM provider implementations."""
 
     @abstractmethod

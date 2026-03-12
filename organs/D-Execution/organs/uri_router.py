@@ -43,7 +43,7 @@ Constraint: "[!!] URI_ROUTER_INTERFACE_ONLY"
 _log = logging.getLogger(__name__)
 
 
-class IURIRouter(ABC, BaseMembrane):
+class IURIRouter(BaseMembrane):
     @abstractmethod
     def resolve_uri(self, uri: str) -> str | None:
         """将 bos:// 格式的逻辑地址解析为物理 Instance ID 或端点 URL"""

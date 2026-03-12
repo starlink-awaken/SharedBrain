@@ -55,7 +55,7 @@ _log = logging.getLogger(__name__)
 
 
 
-class AuthorizerPlugin(ABC, BaseMembrane):
+class AuthorizerPlugin(BaseMembrane):
     """Abstract authorizer — decides permit/deny for an ActionIntent."""
 
     @abstractmethod
@@ -68,7 +68,7 @@ class AuthorizerPlugin(ABC, BaseMembrane):
         """
 
 
-class EventLoggerPlugin(ABC, BaseMembrane):
+class EventLoggerPlugin(BaseMembrane):
     """Abstract event logger — persists or forwards ILS audit events."""
 
     @abstractmethod
@@ -76,7 +76,7 @@ class EventLoggerPlugin(ABC, BaseMembrane):
         """Persist or forward *event*."""
 
 
-class HealthCheckerPlugin(ABC, BaseMembrane):
+class HealthCheckerPlugin(BaseMembrane):
     """Abstract health checker — reports overall system load/health."""
 
     @abstractmethod
