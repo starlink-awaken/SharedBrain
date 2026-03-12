@@ -191,12 +191,8 @@ def agent_send_envelope(envelope) -> str:
 
     # 使用持久化限流器（支持多进程共享）
     try:
-        # 动态导入避免循环依赖
-        import sys
-        from pathlib import Path
-
-        sys.path.insert(0, str(Path(__file__).parent))
-        from persistent_rate_limiter import get_rate_limiter
+        # 动态导入避免循环依赖（D-Immunity层可选依赖）
+        from organs.D_Immunity.organs.persistent_rate_limiter import get_rate_limiter
 
         limiter = get_rate_limiter()
         allowed, info = limiter.check_limit(

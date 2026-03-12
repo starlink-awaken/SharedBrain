@@ -20,7 +20,7 @@ import pytest
 # Ensure bin/ is importable so `bos_cli` resolves correctly
 _BIN_DIR = str(Path(__file__).parents[2] / "bin")
 if _BIN_DIR not in sys.path:
-    sys.path.insert(0, _BIN_DIR)
+    sys.path.append(_BIN_DIR)  # append to avoid shadowing nucleus/bos_daemon
 
 from organs.D_Economy.organs.eu_visualizer import EUVisualizer  # type: ignore[import]
 

@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 """Tests for bos daemon start command."""
-import subprocess
-import sys
 from pathlib import Path
 
 
