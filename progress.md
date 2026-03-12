@@ -15,6 +15,15 @@
   - `python3 -m pytest tests/unit/test_m10b_status_truthfulness.py tests/integration/test_bos_cli_contracts.py -q --override-ini="addopts=" --tb=no`：`14 passed`
   - `python3 bin/metadata_audit.py --strict`：`597 files scanned`, `0 missing frontmatter`
 - 下一批 P0 将转向 `bin/` 与 `nucleus/` 基础入口的导入黑魔法收敛，并同步补最小回归护栏。
+- 已完成 P0-2 首个 `bin/` 切片：
+  - `bin/bos_cli/avatar.py` 改为共享 `bootstrap` 辅助，不再内联 `sys.path.insert(...)`
+  - `bin/bos_cli/daemon_cmd.py` 的 MCP 子进程 runner 改为依赖已注入 `PYTHONPATH`，不再拼接 `sys.path.insert(...)`
+  - 新增 / 扩展护栏：
+    - `tests/unit/bin/test_cli_import_topology.py` 将 `avatar.py` 纳入约束
+    - `tests/unit/test_daemon_cmd.py` 新增 `_build_mcp_runner()` 禁止内联 `sys.path.insert` 断言
+- 已完成验证：
+  - `python3 -m pytest tests/unit/bin/test_cli_import_topology.py tests/unit/test_daemon_cmd.py -q --override-ini="addopts=" --tb=no`：`17 passed`
+  - `ruff check bin/bos_cli/avatar.py bin/bos_cli/daemon_cmd.py tests/unit/bin/test_cli_import_topology.py tests/unit/test_daemon_cmd.py`：通过
 
 ## 2026-03-11 SharedBrain 审计
 

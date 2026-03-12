@@ -183,6 +183,17 @@ def test_daemon_cmd_default_mcp_port_matches_status_module() -> None:
     assert status_module._MCP_PORT == daemon_cmd.BOS_MCP_PORT
 
 
+def test_build_mcp_runner_uses_env_bootstrap_without_inline_sys_path_mutation() -> None:
+    """The MCP child runner should rely on PYTHONPATH env, not inline sys.path hacks."""
+    m = _import_daemon_cmd()
+
+    runner = m._build_mcp_runner()
+
+    assert "sys.path.insert" not in runner
+    assert "os.environ['BOS_ROOT']" in runner
+    assert "MCPServerManager" in runner
+
+
 # ===========================================================================
 # Test 5 — daemon_stop: no PID file
 # ===========================================================================

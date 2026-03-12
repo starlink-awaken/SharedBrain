@@ -10,18 +10,18 @@ Created: '2026-03-09'
 """
 from __future__ import annotations
 
-import os
-import sys
-
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-
-from pathlib import Path
-
 import click
+
+try:
+    from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
+except ImportError:  # pragma: no cover - standalone script fallback
+    from bin.bos_cli.bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 
 def list_roles():
-    roles_dir = Path(__file__).parent.parent / "config" / "roles"
+    roles_dir = PROJECT_ROOT / "config" / "roles"
     if not roles_dir.exists():
         click.echo("No roles directory found")
         return []

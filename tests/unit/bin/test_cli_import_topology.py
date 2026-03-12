@@ -17,6 +17,7 @@ from pathlib import Path
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 _CLI_ROOT = _PROJECT_ROOT / "bin" / "bos_cli"
 _TARGET_MODULES = (
+    "avatar.py",
     "committee.py",
     "conductor_cmd.py",
     "harness.py",

@@ -153,7 +153,6 @@ def _build_mcp_runner() -> str:
             "import signal",
             "import sys",
             "import threading",
-            f"sys.path.insert(0, {str(_BOS_ROOT)!r})",
             f"os.environ['BOS_ROOT'] = {str(_BOS_ROOT)!r}",
             "from organs.D_Gateway.organs.mcp_server import MCPServerManager",
             "mgr = MCPServerManager()",
