@@ -29,31 +29,14 @@ Binding Strategies 完整单元测试
 目标覆盖率：85%+
 """
 
-import sys
-from pathlib import Path
 from unittest.mock import Mock
 
-# ── 标准导入 ─────────────────────────────────────────────────
-
-try:
-    from organs.D_Execution.organs.mapping.binding_strategies import (
-        HybridBinding,
-        LongTermBinding,
-        OnDemandBinding,
-    )
-    from organs.D_Execution.organs.mapping.worker_abstraction import WorkerStatus
-except ImportError:
-    root_path = Path(__file__).parent.parent.parent.parent.parent
-
-    if str(root_path) not in sys.path:
-        sys.path.insert(0, str(root_path))
-
-    from organs.D_Execution.organs.mapping.binding_strategies import (
-        HybridBinding,
-        LongTermBinding,
-        OnDemandBinding,
-    )
-    from organs.D_Execution.organs.mapping.worker_abstraction import WorkerStatus
+from organs.D_Execution.organs.mapping.binding_strategies import (
+    HybridBinding,
+    LongTermBinding,
+    OnDemandBinding,
+)
+from organs.D_Execution.organs.mapping.worker_abstraction import WorkerStatus
 
 # ── Mock 辅助类 ─────────────────────────────────────────────────
 

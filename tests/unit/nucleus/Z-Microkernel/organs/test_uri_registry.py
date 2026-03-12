@@ -29,13 +29,10 @@ RouteRegistry 单元测试
 - 线程安全
 """
 
-import sys
 import threading
 import time
 
 import pytest
-
-sys.path.insert(0, "/Volumes/Model/Workspace/SharedBrain")
 
 from nucleus.Z_Microkernel.organs.uri import RouteConflictError, RouteEntry, RouteRegistry, Target
 

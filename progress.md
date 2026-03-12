@@ -465,3 +465,13 @@
   - `tests/unit/nucleus/Z-Microkernel/organs/test_distributed_components.py`
   - 共 `21 passed in 0.28s`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `tests/unit/nucleus/Z-Microkernel/organs/test_uri_registry.py`、`test_uri_parser.py`、`test_uri_locking.py`、`test_binding_strategies.py` 从 `sys.path` 注入、裸 `execution_coordinator / resource_lock` 导入和 `try/except ImportError` fallback 收敛到 canonical package import
+- 已新增 `tests/unit/nucleus/Z-Microkernel/organs/test_uri_suite_import_hygiene.py`，锁定上述四份 URI/绑定策略测试壳不再回退到路径注入、短模块名和 fallback 导入
+- 已验证：
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_uri_suite_import_hygiene.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_uri_registry.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_uri_parser.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_uri_locking.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_binding_strategies.py`
+  - 共 `86 passed in 6.72s`
+  - 上述目标文件 `ruff check` 全绿

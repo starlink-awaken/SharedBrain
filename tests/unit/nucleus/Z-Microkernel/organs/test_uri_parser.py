@@ -29,12 +29,7 @@ URIParser 单元测试
 - 异常处理
 """
 
-import sys
-
 import pytest
-
-# 添加项目根目录到路径
-sys.path.insert(0, "/Volumes/Model/Workspace/SharedBrain")
 
 from nucleus.Z_Microkernel.organs.uri import (
     DomainTier,
