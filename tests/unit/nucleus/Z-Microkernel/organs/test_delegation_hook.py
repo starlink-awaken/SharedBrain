@@ -17,18 +17,10 @@ from __future__ import annotations
 # 外延 ≝ {t | t ∈ Tests ∧ validates(t, DelegationHook)}
 # 功能 ⊢ {ValidateEscalationParticle, ValidateNotificationFlow}
 # =============================================================================
-import os
-import sys
 import unittest
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-# --- 🚀 B-OS 环境神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
-
-from arbitrator import ConflictArbitrator
+from nucleus.Z_Microkernel.organs.arbitrator import ConflictArbitrator
 
 # Use the canonical full-path import to match the module identity used by
 # arbitrator.py (which imports from organs.D_Execution.organs.intent_particle).

@@ -19,16 +19,10 @@ from __future__ import annotations
 # =============================================================================
 import asyncio
 import os
-import sys
 import time
 import unittest
-from pathlib import Path
 
-# --- 🚀 B-OS 环境神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-
-from resource_lock import ResourceLockRegistry
+from organs.D_Immunity.organs.resource_lock import ResourceLockRegistry
 
 
 class TestResourceLock(unittest.TestCase):

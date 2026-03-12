@@ -397,3 +397,36 @@
   - `tests/integration/test_architecture_loop.py`
   - 共 `4 passed in 0.20s`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_registry.py` 与 `test_resource_lock.py` 从 `sys.path` 注入和裸 `synapse / synapse_registry / resource_lock` 导入收敛到 canonical package import
+- 已新增：
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_registry_import_hygiene.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_resource_lock_import_hygiene.py`
+  锁定上述 canonical import 约束
+- 已验证：
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_registry_import_hygiene.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_resource_lock_import_hygiene.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_registry.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_resource_lock.py`
+  - 共 `21 passed in 1.35s`
+  - 上述目标文件 `ruff check` 全绿
+- 已将 `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_registry_persistence.py` 与 `test_async_utils.py` 从根路径注入、`try/except` fallback、裸 `async_utils` 导入收敛到 canonical import
+- 已新增：
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_registry_persistence_import_hygiene.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_async_utils_import_hygiene.py`
+  锁定上述 canonical import 约束
+- 已验证：
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_registry_persistence_import_hygiene.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_async_utils_import_hygiene.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_registry_persistence.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_async_utils.py`
+  - 共 `20 passed in 0.48s`
+  - 上述目标文件 `ruff check` 全绿
+- 已将 `tests/unit/nucleus/Z-Microkernel/organs/test_arbitrator.py`、`test_delegation_hook.py`、`test_metabolic_lock.py` 从 `sys.path` 注入与裸 `arbitrator / intent_particle / metabolic_lock / role_profile` 导入收敛到 canonical package import
+- 已新增 `tests/unit/nucleus/Z-Microkernel/organs/test_governance_hooks_import_hygiene.py`，锁定这组三份治理测试壳不再回退到旧导入模式
+- 已验证：
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_governance_hooks_import_hygiene.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_arbitrator.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_delegation_hook.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_metabolic_lock.py`
+  - 共 `15 passed in 0.21s`
+  - 上述目标文件 `ruff check` 全绿

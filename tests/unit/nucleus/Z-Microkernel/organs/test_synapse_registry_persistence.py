@@ -30,14 +30,10 @@ Covers:
 """
 
 import json
-import os
 import sqlite3
-import sys
 from unittest.mock import patch
 
 import pytest
-
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../../.."))
 
 from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
 from nucleus.Z_Microkernel.mesh.synapse.registry import SynapseRegistry, SynapseStatus

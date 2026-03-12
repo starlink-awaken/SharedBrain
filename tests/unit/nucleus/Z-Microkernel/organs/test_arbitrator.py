@@ -17,20 +17,18 @@ from __future__ import annotations
 # 外延 ≝ {t | t ∈ Tests ∧ validates(t, ConflictArbitrator)}
 # 功能 ⊢ {ValidatePriorityResolution, ValidateDelegationTrigger}
 # =============================================================================
-import os
-import sys
 import unittest
 from datetime import datetime
-from pathlib import Path
 from unittest.mock import MagicMock
 
-# --- 🚀 B-OS 环境神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Memory/organs"))
-
-from arbitrator import ConflictArbitrator
-from role_profile import Permissions, Personality, RoleProfile, RoleState, RoleType
+from nucleus.Z_Microkernel.organs.arbitrator import ConflictArbitrator
+from organs.D_Memory.organs.role_profile import (
+    Permissions,
+    Personality,
+    RoleProfile,
+    RoleState,
+    RoleType,
+)
 
 
 class TestConflictArbitrator(unittest.TestCase):

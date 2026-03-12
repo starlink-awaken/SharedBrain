@@ -23,17 +23,14 @@ from __future__ import annotations
 Tests for SynapseRegistry - Dynamic synapse registration and discovery
 """
 
-import sys
 import unittest
-from pathlib import Path
 
-# Setup paths
-PROJECT_ROOT = Path(__file__).parent.parent.parent.parent.parent.parent
-sys.path.insert(0, str(PROJECT_ROOT / "nucleus" / "interfaces"))
-sys.path.insert(0, str(PROJECT_ROOT / "nucleus" / "Z-Microkernel" / "organs"))
-
-from synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
-from synapse_registry import SynapseRegistry, SynapseStatus, get_synapse_registry
+from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
+from nucleus.Z_Microkernel.mesh.synapse.registry import (
+    SynapseRegistry,
+    SynapseStatus,
+    get_synapse_registry,
+)
 
 
 class MockSynapse(ISynapseWorker):
