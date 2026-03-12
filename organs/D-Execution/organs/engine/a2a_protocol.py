@@ -309,6 +309,59 @@ class A2AProtocol(BaseMembrane):
             _log.debug("SynapseRouter unavailable, falling back: %s", exc)
             return False, None
 
+    def fanout(
+        self,
+        from_agent: str,
+        targets: list[str],
+        method: str,
+        params: dict[str, Any],
+        timeout_per_agent: float = 30.0,
+    ) -> list[tuple[str, bool, Any]]:
+        """Deliver a message to all *targets* in parallel.
+
+        Each target gets its own independent send_request call executed
+        concurrently via a thread pool.  Errors are captured per-target —
+        one failing agent never prevents the others from receiving the message.
+
+        Args:
+            from_agent:          Sender identity (passed through to send_request).
+            targets:             List of recipient agent IDs.
+            method:              JSON-RPC method name.
+            params:              Method parameters (shared across all targets).
+            timeout_per_agent:   Per-target send timeout in seconds (best-effort;
+                                 enforced on the as_completed wait).
+
+        Returns:
+            List of ``(agent_id, success, response_or_error)`` tuples — one per
+            target, in completion order.  ``success`` is False when an exception
+            was raised; ``response_or_error`` is then a string representation of
+            the exception.  Never raises.
+        """
+        import concurrent.futures
+
+        results: list[tuple[str, bool, Any]] = []
+
+        if not targets:
+            return results
+
+        def _send_one(target: str) -> tuple[str, bool, Any]:
+            try:
+                resp = self.send_request(from_agent, target, method, params)
+                return (target, True, resp)
+            except Exception as exc:  # noqa: BLE001
+                _log.warning("fanout: send to %s failed: %s", target, exc)
+                return (target, False, str(exc))
+
+        max_workers = min(len(targets), 16)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
+            futures = {pool.submit(_send_one, t): t for t in targets}
+            for fut in concurrent.futures.as_completed(
+                futures, timeout=timeout_per_agent + 5
+            ):
+                results.append(fut.result())
+
+        return results
+
     def get_stats(self) -> dict[str, Any]:
         return {
             "total_messages": self._msg_count,
