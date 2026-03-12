@@ -5,7 +5,7 @@ B-OS Daemon exposes three ports:
 | Port | Service |
 |------|---------|
 | **7420** | FastAPI RPC / Session-management API (`BOS_API_PORT`) |
-| **7433** | MCP Server (`BOS_MCP_PORT`) |
+| **7421** | MCP Server (`BOS_MCP_PORT`) |
 | **8080** | Health / readiness / metrics (`BOS_HEALTH_PORT`) |
 
 ---
@@ -18,7 +18,7 @@ Create `/Volumes/Model/Workspace/SharedBrain/.env` (or `/opt/sharedbrain/.env` f
 ```env
 # B-OS core
 BOS_API_PORT=7420
-BOS_MCP_PORT=7433
+BOS_MCP_PORT=7421
 BOS_HEALTH_PORT=8080
 
 # Optional overrides
@@ -161,7 +161,7 @@ tail -f ~/Library/Logs/sharedbrain-bos-error.log
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `BOS_API_PORT` | `7420` | FastAPI daemon port |
-| `BOS_MCP_PORT` | `7433` | MCP Server port |
+| `BOS_MCP_PORT` | `7421` | MCP Server port |
 | `BOS_HEALTH_PORT` | `8080` | Health / metrics port |
 | `BOS_LOG_LEVEL` | `INFO` | Logging verbosity |
 | `BOS_DATA_DIR` | `./data` | SQLite database directory |

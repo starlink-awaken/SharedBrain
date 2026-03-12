@@ -18,7 +18,7 @@ services:
       - ../.env
     ports:
       - "7420:7420"   # FastAPI RPC API
-      - "7433:7433"   # MCP Server
+      - "7421:7421"   # MCP Server
       - "8080:8080"   # Health / metrics
     volumes:
       - bos_data:/app/data      # SQLite databases

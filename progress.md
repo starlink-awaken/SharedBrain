@@ -1,5 +1,21 @@
 # Progress Log
 
+## 2026-03-12 治理专项重启
+
+- 已按 `Unified-Workflow-Hub / FullCycleWorkflow` 重新进入专项执行模式，不再停留在纯审计视角。
+- 已重写 `task_plan.md`，切换到治理执行计划：P0/P1/P2 路线、并行流、阶段门禁、提交节奏。
+- 已识别当前首个 P0 切片为 MCP 端口单一事实源统一；冲突面覆盖 CLI、deployment、k8s、operator docs。
+- 已确认当前工作区存在用户未提交改动，治理改动将避开非相关行位。
+- 已完成 P0-1 第一批端口统一切片：
+  - deployment 层：`docker-compose.yml`、`Dockerfile`、`README.md`、`com.sharedbrain.bos.plist`
+  - State / interface 层：`docs/60-api/66-mcp-resources-and-prompts.md`、`nucleus/interfaces/worker_context.py`
+- 已完成验证：
+  - `rg -n "7433|7421" ...`：目标文件仅剩 `7421`
+  - `ruff check nucleus/interfaces/worker_context.py`：通过
+  - `python3 -m pytest tests/unit/test_m10b_status_truthfulness.py tests/integration/test_bos_cli_contracts.py -q --override-ini="addopts=" --tb=no`：`14 passed`
+  - `python3 bin/metadata_audit.py --strict`：`597 files scanned`, `0 missing frontmatter`
+- 下一批 P0 将转向 `bin/` 与 `nucleus/` 基础入口的导入黑魔法收敛，并同步补最小回归护栏。
+
 ## 2026-03-11 SharedBrain 审计
 
 - 已读取并启用 `code-review`、`planning-with-files` 技能要求。

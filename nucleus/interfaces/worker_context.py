@@ -49,7 +49,7 @@ class WorkerContext:
         worker_id:      Unique worker identifier (e.g. "w-abc123").
         role_id:        Spore / role template ID (e.g. "role-coder-v1").
         task_id:        The specific task this worker is executing.
-        mcp_endpoint:   Full URL of the BOS MCP Server (e.g. "http://localhost:7433/mcp").
+        mcp_endpoint:   Full URL of the BOS MCP Server (e.g. "http://localhost:7421/mcp").
         soul_md_path:   Absolute path to the SOUL.md file that defines the worker's persona.
         task_payload:   Arbitrary task-specific data (goals, constraints, inputs).
     """

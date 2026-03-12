@@ -74,15 +74,15 @@ ENV PATH="/app/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     BOS_HEALTH_PORT=8080 \
     BOS_API_PORT=7420 \
-    BOS_MCP_PORT=7433
+    BOS_MCP_PORT=7421
 
 USER appuser
 
 # ── Ports ─────────────────────────────────────────────────────────────────────
 # 7420 — FastAPI RPC / session-management API  (BOS_API_PORT)
-# 7433 — MCP Server                            (BOS_MCP_PORT)
+# 7421 — MCP Server                            (BOS_MCP_PORT)
 # 8080 — Health / metrics / readiness          (BOS_HEALTH_PORT)
-EXPOSE 7420 7433 8080
+EXPOSE 7420 7421 8080
 
 # ── Health check ──────────────────────────────────────────────────────────────
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \

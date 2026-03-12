@@ -50,7 +50,7 @@
         <key>BOS_API_PORT</key>
         <string>7420</string>
         <key>BOS_MCP_PORT</key>
-        <string>7433</string>
+        <string>7421</string>
         <key>BOS_HEALTH_PORT</key>
         <string>8080</string>
     </dict>

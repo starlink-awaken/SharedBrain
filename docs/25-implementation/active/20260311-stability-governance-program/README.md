@@ -52,6 +52,26 @@ Authority: docs/AGENTS.md
 - whole-repo mypy 不再被非法包名首层阻断
 - collect-only 不再触发后台线程和数据库副作用
 
+### M4 运行口径统一
+
+- MCP 端口在 CLI / deployment / k8s / operator 文档中只保留一个默认值
+- daemon-backed 黄金路径形成一条可复现的“启动 -> 健康 -> 调用”链路
+- `docs/30-user-guides/` 与 `docs/40-operations/` 的状态 / 部署口径同步
+
+## 当前执行波次（2026-03-12）
+
+### Wave P0-A：端口与部署口径统一
+
+- 统一 MCP 默认端口到单一事实源
+- 清理 deployment 层和当前 State 文档中的 `7421 / 7433` 冲突
+- 为部署说明、CLI 状态页和 daemon 启动链补一致性验证
+
+### Wave P0-B：基础层导入拓扑收敛
+
+- 优先收敛 `bin/` 与 `nucleus/` 的 `sys.path.insert/append`
+- 先处理 CLI / daemon / router / A2A / registry 等入口链
+- 每一批都附 import smoke + 定向 pytest
+
 ## 基线命令
 
 ```bash

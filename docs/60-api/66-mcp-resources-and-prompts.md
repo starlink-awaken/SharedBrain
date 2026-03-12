@@ -2,7 +2,7 @@
 
 > **Domain**: `D-Gateway` | **Layer**: L3 | **Status**: ACTIVE  
 > **Source**: `organs/D_Gateway/organs/mcp_server.py`  
-> **Default Port**: `7433` (env: `BOS_MCP_PORT`)
+> **Default Port**: `7421` (env: `BOS_MCP_PORT`)
 
 ---
 
@@ -35,7 +35,7 @@ The server negotiates `MCP 2024-11-05` (JSON-RPC 2.0 transport).
 bos mcp start
 
 # Direct (for debugging)
-BOS_MCP_PORT=7433 python3 -m organs.D_Gateway.organs.mcp_server
+BOS_MCP_PORT=7421 python3 -m organs.D_Gateway.organs.mcp_server
 
 # Check status
 bos mcp status
@@ -48,7 +48,7 @@ bos mcp status
 | `/`              | `POST`  | JSON-RPC 2.0 message handler                  |
 | `/health`        | `GET`   | Server health check (`{"status": "ok"}`)      |
 
-**Base URL**: `http://localhost:7433` (override with `BOS_MCP_PORT`)
+**Base URL**: `http://localhost:7421` (override with `BOS_MCP_PORT`)
 
 ### JSON-RPC 2.0 Request Format
 
@@ -344,7 +344,7 @@ import asyncio
 import json
 import urllib.request
 
-MCP_BASE = "http://localhost:7433"
+MCP_BASE = "http://localhost:7421"
 
 def rpc(method: str, params: dict = None, req_id: int = 1) -> dict:
     """Send a JSON-RPC 2.0 request to the B-OS MCP server."""
