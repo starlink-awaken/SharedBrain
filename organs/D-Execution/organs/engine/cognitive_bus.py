@@ -12,7 +12,6 @@ import logging
 from typing import Any
 
 from nucleus.Z_Spore.init.base_membrane import BaseMembrane
-from organs.D_Execution.organs.engine.env_resolver import Config
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -51,6 +50,7 @@ class CognitiveBus(BaseMembrane):
 
     def __init__(self, mode: str = "Possession") -> None:
         super().__init__(metadata_path="Z-Microkernel/organs/cognitive_bus.py")
+        from organs.D_Execution.organs.engine.env_resolver import Config  # noqa: PLC0415
         self.mode = mode  # "Possession" or "Self"
         self.config = Config
         self.active_persona = "@Sage"

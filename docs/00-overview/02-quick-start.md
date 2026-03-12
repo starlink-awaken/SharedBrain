@@ -608,4 +608,102 @@ MemoryGateway — token-controlled access
 
 ---
 
+## Troubleshooting
+
+Run `bin/bos doctor` first — it checks 21 system conditions and prints a fix hint for each failure.
+
+### Daemon won't start
+
+```
+Error: address already in use / port 7420 busy
+```
+
+**Cause:** Another process is listening on port 7420.
+**Fix:**
+```bash
+lsof -i :7420          # identify the process
+kill <PID>             # stop it, then retry
+bin/bos daemon start
+```
+
+Also check your Python version — the daemon requires **Python ≥ 3.10**:
+```bash
+python3 --version
+bin/bos doctor         # also validates this automatically
+```
+
+---
+
+### `bos: command not found`
+
+**Cause:** The `bin/` directory is not on your `PATH`.
+**Fix (one-time):**
+```bash
+export PATH="$PWD/bin:$PATH"    # add to ~/.bashrc or ~/.zshrc for persistence
+```
+Or always invoke via the repo root:
+```bash
+./bin/bos status
+```
+
+---
+
+### `Permission denied` when reading or writing `data/`
+
+**Cause:** The `data/` directory (or its parent) has wrong ownership or mode bits.
+**Fix:**
+```bash
+ls -la data/                       # inspect permissions
+chmod -R u+rw data/                # grant yourself read/write
+# if owned by root:
+sudo chown -R "$USER" data/
+```
+
+---
+
+### `ImportError` / `ModuleNotFoundError`
+
+**Cause:** The virtual environment is not activated, or `requirements/core.txt` was not installed.
+**Fix:**
+```bash
+source .venv/bin/activate           # activate the venv
+pip install -r requirements/core.txt
+bin/bos doctor                      # re-run checks
+```
+
+If you see `No module named 'fastapi'` or `No module named 'rich'`, the core dependencies are missing — run the install command above.
+
+---
+
+### `bos task submit` / `bos call` hangs or returns "Daemon unreachable"
+
+**Cause:** The B-OS daemon is not running.
+**Fix:**
+```bash
+bin/bos daemon start    # start in background
+bin/bos health          # verify daemon is reachable
+# or launch manually:
+PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" \
+  uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
+```
+
+Check `logs/bos.log` for error details:
+```bash
+tail -50 logs/bos.log
+```
+
+---
+
+### `bos init` reports an already-initialized workspace
+
+**Cause:** `config/.bos_initialized` already exists.
+**Fix:** This is safe to ignore — `bos init` is idempotent and prints current state.
+To force re-initialization:
+```bash
+rm config/.bos_initialized
+bin/bos init
+```
+
+---
+
 *Happy building. The mesh is waiting for your workers.*

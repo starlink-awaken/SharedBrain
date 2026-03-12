@@ -148,9 +148,8 @@ def handle_status(args):
 
     except DaemonConnectionError as e:
         _print_error_payload(e.to_payload(), "Daemon unreachable")
-
-
-def handle_health(args):  # noqa: C901
+        print_info("Ensure the daemon is running: bos daemon start")
+        print_info("Check logs at logs/bos.log for details")  # noqa: C901
     """Offline health check — verifies CLI dependencies and config (no daemon required).
 
     With ``--verbose``: also shows fast-path daemon reachability details plus
@@ -211,6 +210,8 @@ def handle_health(args):  # noqa: C901
     if issues:
         for issue in issues:
             print_error(issue)
+        print_info("Run: bos doctor — for a detailed system self-diagnosis")
+        print_info("Run: pip install -r requirements/core.txt — to fix missing packages")
         console.print(
             f"\n[yellow]Daemon reachable:[/] {'[green]YES[/]' if daemon_ok else '[yellow]NO (offline mode)[/]'}"
         )
@@ -591,6 +592,8 @@ def handle_possess(args):
             session_id = result.get("session_id", session_id)
     except DaemonConnectionError:
         print_error("Daemon unreachable — possession requires the daemon to be running.")
+        print_info("Try: bos daemon start — then retry bos possess")
+        print_info("Check logs at logs/bos.log for details, or run: bos doctor")
         sys.exit(EXIT_ERROR)
     except Exception as e:
         print_warning(f"Daemon call failed (non-fatal): {e}")
@@ -788,6 +791,7 @@ def handle_swarm_nodes(args):
         print_info(
             "Set `BOS_GATEWAY_URL` if the gateway uses a non-default address or port."
         )
+        print_info("Ensure the daemon is running: bos daemon start")
         sys.exit(EXIT_ERROR)
     except Exception as e:
         print_error(str(e))
@@ -1538,6 +1542,19 @@ def main():
     status_p = subparsers.add_parser(
         "status",
         help="Global B-OS health dashboard (offline, no daemon required)",
+        description=(
+            "Display the B-OS global health dashboard.\n\n"
+            "Works entirely offline — no daemon connection required.\n"
+            "Shows subsystem component states, domain counts, and configuration summary.\n"
+            "Use --verbose for per-domain detail and subsystem probe results."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Examples:\n"
+            "  bos status                  # offline system overview\n"
+            "  bos status --verbose        # detailed per-domain breakdown\n"
+            "  bos status --json           # machine-readable JSON output\n"
+        ),
     )
     status_p.add_argument(
         "--json",
@@ -1556,6 +1573,20 @@ def main():
     health_parser = subparsers.add_parser(
         "health",
         help="Offline health check — verify CLI deps and config (no daemon required)",
+        description=(
+            "Verify CLI dependencies and local configuration without the daemon.\n\n"
+            "Checks that required Python packages (yaml, rich, httpx) are available,\n"
+            "that nucleus/ and organs/ directories exist under BOS_ROOT, and probes\n"
+            "the RPC path to determine daemon reachability.\n\n"
+            "Use 'bos doctor' for a more comprehensive system self-diagnosis."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Examples:\n"
+            "  bos health                  # quick offline dependency check\n"
+            "  bos health --verbose        # add EU balance, workers, SLO latency\n"
+            "  bos doctor                  # full 17-point system diagnosis\n"
+        ),
     )
     health_parser.add_argument(
         "--verbose",
@@ -1595,16 +1626,62 @@ def main():
 
     # unpossess
     subparsers.add_parser(
-        "unpossess", help="Exit the current possession session and clear role context"
+        "unpossess",
+        help="Exit the current possession session and clear role context",
+        description=(
+            "Exit the active possession session and clear the local role context.\n\n"
+            "Removes the .bos_session file and, if the daemon is reachable,\n"
+            "notifies it to release the session. Safe to run even if the daemon\n"
+            "is not running — the local session is always cleared."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Examples:\n"
+            "  bos unpossess               # exit current role session\n"
+            "  bos possess --list          # start a new session after unpossess\n"
+        ),
     )
 
     # call
-    call_parser = subparsers.add_parser("call", help="Make a direct call to a BOS URI")
+    call_parser = subparsers.add_parser(
+        "call",
+        help="Make a direct call to a BOS URI",
+        description=(
+            "Send a direct BOS-URI call to the running daemon.\n\n"
+            "BOS URIs follow the pattern bos://<organ>/<path>/<action>.\n"
+            "An optional JSON payload can be supplied with --payload.\n"
+            "Requires the daemon to be running: bos daemon start"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Examples:\n"
+            "  bos call bos://economy/ledger/balance\n"
+            "  bos call bos://execution/task/list\n"
+            '  bos call bos://memory/holo/read --payload \'{"key": "project:status"}\'\n'
+            "\nTip: bos daemon start — ensure the daemon is running first.\n"
+        ),
+    )
     call_parser.add_argument("uri", help="The URI to call (e.g., bos://economy/ledger/balance)")
     call_parser.add_argument("--payload", help="JSON payload string (must be valid JSON)")
 
     # swarm
-    swarm_parser = subparsers.add_parser("swarm", help="Interact with the Distributed Swarm")
+    swarm_parser = subparsers.add_parser(
+        "swarm",
+        help="Interact with the Distributed Swarm",
+        description=(
+            "Inspect and interact with the B-OS Distributed Swarm.\n\n"
+            "  radar  — show active local workers and their EU budget usage\n"
+            "  nodes  — list discovered P2P peer nodes in the global mesh\n\n"
+            "Both subcommands require the daemon to be running."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Examples:\n"
+            "  bos swarm radar             # local worker EU usage snapshot\n"
+            "  bos swarm nodes             # global P2P node discovery list\n"
+            "\nTip: bos daemon start — ensure the daemon is running first.\n"
+        ),
+    )
     swarm_subparsers = swarm_parser.add_subparsers(dest="swarm_cmd", required=True)
 
     swarm_subparsers.add_parser("radar", help="Show active workers and EU usage (Local)")
@@ -1659,10 +1736,40 @@ def main():
     register_memory_parser(subparsers)
 
     # dashboard
-    subparsers.add_parser("dashboard", help="Launch live TUI dashboard")
+    subparsers.add_parser(
+        "dashboard",
+        help="Launch live TUI dashboard",
+        description=(
+            "Launch the live terminal UI (TUI) dashboard.\n\n"
+            "Displays real-time task queue, worker EU usage, SLO metrics, and\n"
+            "subsystem health in a rich terminal interface.\n"
+            "Requires the daemon to be running: bos daemon start"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Examples:\n"
+            "  bos daemon start && bos dashboard\n"
+            "  bos task list               # non-interactive alternative\n"
+        ),
+    )
 
     # results
-    results_parser = subparsers.add_parser("results", help="View swarm execution results")
+    results_parser = subparsers.add_parser(
+        "results",
+        help="View swarm execution results",
+        description=(
+            "Browse and inspect output from completed swarm task executions.\n\n"
+            "  list  — show all stored execution results\n"
+            "  show  — print full output for a specific task ID\n\n"
+            "Requires the daemon to be running."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Examples:\n"
+            "  bos results list            # all completed task results\n"
+            "  bos results show <task-id>  # full output for one task\n"
+        ),
+    )
     results_subparsers = results_parser.add_subparsers(dest="results_cmd", required=True)
 
     results_subparsers.add_parser("list", help="List all execution results")
@@ -1671,7 +1778,25 @@ def main():
     results_show.add_argument("task_id", help="Task ID to inspect")
 
     # mcp
-    mcp_parser = subparsers.add_parser("mcp", help="Manage the cross-process MCP server")
+    mcp_parser = subparsers.add_parser(
+        "mcp",
+        help="Manage the cross-process MCP server",
+        description=(
+            "Manage the B-OS Model Context Protocol (MCP) server.\n\n"
+            "The MCP server enables cross-process context sharing between agents\n"
+            "and external tools via a long-running background process.\n\n"
+            "  start   — launch MCP server in the background\n"
+            "  stop    — stop the running MCP server\n"
+            "  status  — show current port and uptime\n"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Examples:\n"
+            "  bos mcp start               # launch MCP server\n"
+            "  bos mcp status              # check port and uptime\n"
+            "  bos mcp stop                # graceful shutdown\n"
+        ),
+    )
     mcp_subparsers = mcp_parser.add_subparsers(dest="mcp_cmd", required=True)
     mcp_subparsers.add_parser("start", help="Start MCP server in the background")
     mcp_subparsers.add_parser("stop", help="Stop the running MCP server")

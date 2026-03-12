@@ -17,7 +17,24 @@ import click
 
 
 def register_doctor_parser(subparsers: argparse._SubParsersAction) -> None:  # type: ignore[type-arg]
-    p = subparsers.add_parser("doctor", help="Run system diagnostics and health checks")
+    p = subparsers.add_parser(
+        "doctor",
+        help="Run system diagnostics and health checks",
+        description=(
+            "Run a full B-OS system self-diagnosis.\n\n"
+            "Checks Python version, required imports, key directories, daemon port\n"
+            "configuration, disk writability, and all registered organ interfaces.\n"
+            "Each check reports ✅ PASS, ⚠️ WARN, or ❌ FAIL with an actionable fix hint.\n\n"
+            "Exit code is 0 unless --fail-fast is used and at least one check fails."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Examples:\n"
+            "  bos doctor                  # run all checks, pretty output\n"
+            "  bos doctor --json           # machine-readable JSON report\n"
+            "  bos doctor --fail-fast      # exit 1 if any check fails (CI use)\n"
+        ),
+    )
     p.add_argument("--json", action="store_true", help="Output results as JSON")
     p.add_argument("--fail-fast", action="store_true", help="Exit 1 if any check fails")
 

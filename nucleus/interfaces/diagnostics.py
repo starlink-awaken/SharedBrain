@@ -108,6 +108,11 @@ class SystemDoctor:
         self.register("plugin_ecosystem", self._check_plugin_ecosystem)
         self.register("daemon_port_config", self._check_daemon_port_config)
         self.register("symphony_module", self._check_symphony_module)
+        # UX-9.5: extended baseline checks
+        self.register("fastapi_import", self._check_fastapi)
+        self.register("sqlite3_import", self._check_sqlite3)
+        self.register("logs_dir", self._check_logs_dir)
+        self.register("disk_write", self._check_disk_write)
 
     def register(self, name: str, check_fn: CheckFn) -> None:
         self._checks.append((name, check_fn))
@@ -354,6 +359,51 @@ class SystemDoctor:
             CheckStatus.PASS,
             f"config/roles/ present with {len(role_files)} role(s)",
         )
+
+
+    def _check_fastapi(self) -> CheckResult:
+        """Verify fastapi is importable (required for the daemon API)."""
+        return self._try_import(
+            "fastapi",
+            "fastapi_import",
+            "Install fastapi: pip install fastapi  (or: pip install -r requirements/core.txt)",
+        )
+
+    def _check_sqlite3(self) -> CheckResult:
+        """Verify stdlib sqlite3 is available (required for all DB-backed organs)."""
+        return self._try_import(
+            "sqlite3",
+            "sqlite3_import",
+            "sqlite3 is a Python stdlib module — your Python installation may be incomplete",
+        )
+
+    def _check_logs_dir(self) -> CheckResult:
+        """Verify logs/ directory exists (required for daemon and organ logging)."""
+        p = Path("logs")
+        if not p.exists():
+            return CheckResult(
+                "logs_dir",
+                CheckStatus.WARN,
+                "logs/ directory missing",
+                fix_hint="Create it: mkdir -p logs  (the daemon creates it on first start)",
+            )
+        return CheckResult("logs_dir", CheckStatus.PASS, "logs/ present")
+
+    def _check_disk_write(self) -> CheckResult:
+        """Verify the working directory is writable (disk space / permissions check)."""
+        import tempfile
+
+        try:
+            with tempfile.NamedTemporaryFile(dir=".", prefix=".bos_doctor_", delete=True):
+                pass
+            return CheckResult("disk_write", CheckStatus.PASS, "Working directory is writable")
+        except OSError as e:
+            return CheckResult(
+                "disk_write",
+                CheckStatus.FAIL,
+                f"Cannot write to working directory: {e}",
+                fix_hint="Check disk space (df -h .) and file permissions (ls -la .)",
+            )
 
 
 _doctor: SystemDoctor | None = None

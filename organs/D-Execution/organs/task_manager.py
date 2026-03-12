@@ -13,7 +13,6 @@ import os
 import time
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-from organs.D_Execution.organs.engine.env_resolver import Config
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -47,6 +46,7 @@ class TaskManager(BaseMembrane):
 
     def __init__(self, root="{{BOS_ROOT}}/"):
         super().__init__(metadata_path="organs/D-Execution/organs/task_manager.py")
+        from organs.D_Execution.organs.engine.env_resolver import Config  # noqa: PLC0415
         self.registry_path = os.path.join(root, str(Config.resolve("TASK_REGISTRY")))
         self._init_registry()
 

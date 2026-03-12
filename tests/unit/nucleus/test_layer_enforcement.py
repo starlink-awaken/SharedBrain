@@ -37,19 +37,13 @@ ROOT = pathlib.Path(__file__).parents[3]
 # ---------------------------------------------------------------------------
 _KNOWN_VIOLATIONS: list[str] = [
     # --- Pre-existing debt (Wave 9 baseline) — TODO: fix and remove ---
-    # nucleus/Z-Microkernel layer violations
-    "nucleus/Z-Microkernel/gateways/cognitive_gateway.py:14: from organs.D_Execution",
-    "nucleus/Z-Microkernel/organs/refinement_daemon.py:23: from organs.D_Execution",
-    # nucleus/Z-Spore layer violations
-    "nucleus/Z-Spore/engine/capability_registry.py:40: from organs.D_Execution",
-    "nucleus/Z-Spore/engine/cognitive_bus.py:15: from organs.D_Execution",
-    "nucleus/Z-Spore/engine/cognitive_gateway.py:14: from organs.D_Execution",
+    # nucleus/Z-Spore worker files: AgentDaemonBase is used as a *base class*
+    # at module level; moving it into a function body is not safe without
+    # a larger refactor to decouple the inheritance chain.
     "nucleus/Z-Spore/engine/copilot_worker.py:6: from organs.D_Execution",
     "nucleus/Z-Spore/engine/gemini_worker.py:6: from organs.D_Execution",
     "nucleus/Z-Spore/engine/kiro_adapter.py:6: from organs.D_Execution",
     "nucleus/Z-Spore/engine/opencode_worker.py:7: from organs.D_Execution",
-    "nucleus/Z-Spore/engine/refinement_daemon.py:23: from organs.D_Execution",
-    "nucleus/Z-Spore/engine/task_manager.py:16: from organs.D_Execution",
 ]
 
 
