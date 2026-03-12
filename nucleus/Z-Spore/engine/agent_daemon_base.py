@@ -25,7 +25,6 @@ import logging
 import os
 import re
 import sqlite3
-import sys
 import threading
 import time
 import traceback
@@ -69,32 +68,6 @@ def _get_project_paths():
 __all__ = ['AgentDaemonBase']
 # AgentDaemonBase: Abstract base class implementing the Template Method Pattern
 # for B-OS agent daemon processes.  Subclasses MUST override ``process_task()``.
-
-# ---------------------------------------------------------------------------
-# Module-level sys.path guard — prevents duplicate path pollution on repeated
-# instantiation (Article VIII: Anti-Abstraction Gate).
-# Uses module-level bool; safe for single-import scenarios (CPython GIL ensures atomic bool read/write)
-# ---------------------------------------------------------------------------
-_BOS_PATHS_ADDED: bool = False
-
-
-def _ensure_bos_paths() -> None:
-    """Append B-OS organ directories to sys.path exactly once per process.
-
-    Uses a module-level boolean guard so that creating multiple AgentDaemonBase
-    instances (e.g., in tests) does not keep growing sys.path with duplicates.
-    """
-    global _BOS_PATHS_ADDED
-    if _BOS_PATHS_ADDED:
-        return
-    _root = os.environ.get("BOS_ROOT", os.getcwd())
-    sys.path.append(os.path.join(_root, "nucleus/Z-Microkernel/organs"))
-    sys.path.append(os.path.join(_root, "nucleus/Z-Microkernel/organs/sovereign_shield"))
-    sys.path.append(os.path.join(_root, "nucleus/Z-Spore/engine"))
-    sys.path.append(os.path.join(_root, "organs/D-Economy/organs"))
-    sys.path.append(os.path.join(_root, "organs/D-Execution"))
-    sys.path.append(os.path.join(_root, "organs/D-Immunity/organs"))
-    _BOS_PATHS_ADDED = True
 
 try:
     from nucleus.interfaces.synapse import (
@@ -190,7 +163,6 @@ class AgentDaemonBase(ISynapseWorker):
 
         # 环境接驳
         self.root = os.environ.get("BOS_ROOT", os.getcwd())
-        _ensure_bos_paths()
 
         # Validate BOS_ROOT
         if not os.path.isabs(self.root):
@@ -200,7 +172,7 @@ class AgentDaemonBase(ISynapseWorker):
             self.root = os.getcwd()
 
         try:
-            from bos_agent_router_bridge import (
+            from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import (
                 agent_ack,
                 agent_receive,
                 agent_receive_envelopes,
@@ -227,7 +199,9 @@ class AgentDaemonBase(ISynapseWorker):
 
         # 🛡️ 规则拦截器接驳
         try:
-            from rule_interceptor import interceptor_instance
+            from nucleus.Z_Microkernel.organs.sovereign_shield.rule_interceptor import (
+                interceptor_instance,
+            )
 
             self._interceptor = interceptor_instance
         except ImportError:
@@ -540,7 +514,7 @@ class AgentDaemonBase(ISynapseWorker):
             if self._interceptor:
                 try:
                     self._interceptor.audit_post_action(self.agent_id, "process_task", result)
-                except Exception as post_err:
+                except Exception as post_err:  # noqa: BLE001
                     _log.warning(
                         "[PostAudit] failed for task %s: %s", msg_id, type(post_err).__name__
                     )
@@ -557,7 +531,7 @@ class AgentDaemonBase(ISynapseWorker):
             self._mcp_ack(msg_id)
             _log.info("Task executed in %.2fs", time.time() - start_exec_time)
             _log.info("[+] Task %s done (%.1fms).", msg_id, duration)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.error("[!] Task %s error [%s]: %s", msg_id, type(e).__name__, e)
             self._report_to_artery(
                 msg_id, {"status": "ERROR", "message": str(e)}, payload=payload
@@ -753,55 +727,34 @@ class AgentDaemonBase(ISynapseWorker):
             WorkspaceManager instance bound to ``self.root`` as the master path.
 
         Raises:
-            ImportError: If ``workspace_manager`` module cannot be found on
-                ``sys.path`` (populated by ``_ensure_bos_paths()``).
+            ImportError: If the canonical workspace manager module cannot be imported.
         """
         if self._workspace_manager is None:
             from pathlib import Path
 
-            from workspace_manager import WorkspaceManager
+            from nucleus.Z_Microkernel.infrastructure.session.workspace_manager import (
+                WorkspaceManager,
+            )
 
             master_path = Path(self.root)
             self._workspace_manager = WorkspaceManager(master_path=master_path)
         return self._workspace_manager
 
     def _get_syntax_auditor(self):
-        """Return the shared SyntaxAuditor instance, loading it lazily via importlib.
-
-        Uses ``importlib.util.spec_from_file_location`` to load
-        ``D-Immunity/organs/syntax_auditor.py`` at its absolute filesystem path,
-        bypassing the normal import system.  This avoids adding the entire
-        D-Immunity tree to ``sys.path`` permanently and keeps the coupling
-        minimal (Article VIII: Anti-Abstraction Gate).
-
-        The loaded module is registered in ``sys.modules["syntax_auditor"]`` so
-        that subsequent imports within the same process resolve to the cached
-        version without re-reading disk.
+        """Return the shared SyntaxAuditor instance via canonical package import.
 
         Returns:
             SyntaxAuditor instance for auditing file syntax and naming conventions.
 
         Raises:
-            ImportError: If the syntax_auditor module cannot be located or loaded
-                (e.g., D-Immunity organ missing).  **Does not silently degrade** —
-                callers should catch ImportError if graceful fallback is required.
+            ImportError: If the canonical syntax_auditor module cannot be imported.
         """
         if self._syntax_auditor is None:
-            import importlib.util
-            import sys
-            from pathlib import Path
-
-            # 构造语法审计器模块路径
-            auditor_path = (
-                Path(self.root) / "organs" / "D-Immunity" / "organs" / "syntax_auditor.py"
+            from organs.D_Immunity.organs.syntax_auditor import (
+                SyntaxAuditor,
             )
-            spec = importlib.util.spec_from_file_location("syntax_auditor", auditor_path)
-            if spec is None or spec.loader is None:
-                raise ImportError(f"Cannot load syntax auditor from {auditor_path}")
-            module = importlib.util.module_from_spec(spec)
-            sys.modules["syntax_auditor"] = module
-            spec.loader.exec_module(module)
-            self._syntax_auditor = module.SyntaxAuditor()
+
+            self._syntax_auditor = SyntaxAuditor()
         return self._syntax_auditor
 
     # ── Daemon lifecycle ───────────────────────────────────────────────
@@ -844,8 +797,13 @@ class AgentDaemonBase(ISynapseWorker):
             ImportError: If ``capability_registry`` module is not importable
                 (hard dependency — daemon cannot start without it).
         """
-        from capability_registry import AgentCard as RegistryCard
-        from capability_registry import CapabilityRegistry
+        from nucleus.Z_Microkernel.mesh.synapse.registry import get_synapse_registry
+        from nucleus.Z_Microkernel.organs.capability_registry import (
+            AgentCard as RegistryCard,
+        )
+        from nucleus.Z_Microkernel.organs.capability_registry import (
+            CapabilityRegistry,
+        )
 
         registry = CapabilityRegistry()
         card = RegistryCard(
@@ -858,8 +816,6 @@ class AgentDaemonBase(ISynapseWorker):
         # Also register with SynapseRegistry for unified routing
         self._synapse_id = None
         try:
-            from synapse_registry import get_synapse_registry
-
             self._synapse_id = get_synapse_registry().register(self)
             _log.info("[Synapse] %s registered as synapse: %s", self.agent_id, self._synapse_id)
         except (TypeError, ValueError, AttributeError):
@@ -881,8 +837,6 @@ class AgentDaemonBase(ISynapseWorker):
             registry.deregister(self.instance_id)
             if self._synapse_id:
                 try:
-                    from synapse_registry import get_synapse_registry
-
                     get_synapse_registry().deregister(self._synapse_id)
                 except (TypeError, ValueError, AttributeError) as e:
                     _log.error("%s: %s", type(e).__name__, e)

@@ -27,28 +27,23 @@ from pathlib import Path
 
 import pytest
 
+from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
+from nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter import (
+    LLMSynapseAdapter,
+    create_llm_synapse,
+)
+from nucleus.Z_Spore.engine.agent_daemon_base import AgentDaemonBase
+
 ROOT = Path(__file__).parents[5]
 MICROKERNEL = ROOT / "nucleus" / "Z-Microkernel" / "organs"
 DEXEC_ENGINE = ROOT / "organs" / "D-Execution" / "organs" / "engine"
-INTERFACES = ROOT / "nucleus" / "interfaces"
-
-for p in [str(MICROKERNEL), str(DEXEC_ENGINE), str(INTERFACES)]:
-    if p not in sys.path:
-        sys.path.insert(0, p)
 
 
 # ── Helpers ────────────────────────────────────────────────────────────────────
 
 
 def _load_synapse_interface():
-    try:
-        from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
-
-        return AgentCard, ISynapseWorker, MessageEnvelope, Receipt
-    except ImportError:
-        from synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
-
-        return AgentCard, ISynapseWorker, MessageEnvelope, Receipt
+    return AgentCard, ISynapseWorker, MessageEnvelope, Receipt
 
 
 # ── Tests: ISynapseWorker interface integrity ──────────────────────────────────
@@ -87,8 +82,6 @@ def test_message_envelope_has_id():
 
 def test_agent_daemon_base_implements_isynapseworker():
     """AgentDaemonBase must be a subclass of ISynapseWorker (or object fallback)."""
-    from agent_daemon_base import AgentDaemonBase
-
     _, ISynapseWorker, _, _ = _load_synapse_interface()
     # ISynapseWorker is either the real interface or `object` (fallback)
     assert issubclass(AgentDaemonBase, ISynapseWorker) or issubclass(AgentDaemonBase, object)
@@ -96,24 +89,18 @@ def test_agent_daemon_base_implements_isynapseworker():
 
 def test_agent_daemon_base_has_describe_method():
     """AgentDaemonBase must have a describe() method (ISynapseWorker contract)."""
-    from agent_daemon_base import AgentDaemonBase
-
     assert hasattr(AgentDaemonBase, "describe")
     assert callable(AgentDaemonBase.describe)
 
 
 def test_agent_daemon_base_has_accept_method():
     """AgentDaemonBase must have an accept() method (ISynapseWorker contract)."""
-    from agent_daemon_base import AgentDaemonBase
-
     assert hasattr(AgentDaemonBase, "accept")
     assert callable(AgentDaemonBase.accept)
 
 
 def test_agent_daemon_base_has_heartbeat_method():
     """AgentDaemonBase must have a heartbeat() method (ISynapseWorker contract)."""
-    from agent_daemon_base import AgentDaemonBase
-
     assert hasattr(AgentDaemonBase, "heartbeat")
     assert callable(AgentDaemonBase.heartbeat)
 
@@ -121,7 +108,6 @@ def test_agent_daemon_base_has_heartbeat_method():
 def test_concrete_agent_describe_returns_agent_card():
     """A concrete AgentDaemonBase subclass must return AgentCard from describe()."""
     AgentCard, ISynapseWorker, MessageEnvelope, Receipt = _load_synapse_interface()
-    from agent_daemon_base import AgentDaemonBase
 
     class ConcreteAgent(AgentDaemonBase):
         def process_task(self, task_payload):
@@ -145,8 +131,6 @@ def test_concrete_agent_describe_returns_agent_card():
 
 def test_concrete_agent_heartbeat_structure():
     """AgentDaemonBase.heartbeat() must return dict with required keys."""
-    from agent_daemon_base import AgentDaemonBase
-
     class ConcreteAgent(AgentDaemonBase):
         def process_task(self, task_payload):
             return {"status": "SUCCESS"}
@@ -168,7 +152,6 @@ def test_concrete_agent_heartbeat_structure():
 def test_concrete_agent_accept_eu_validation():
     """AgentDaemonBase.accept() must reject envelopes with insufficient EU."""
     _, _, MessageEnvelope, Receipt = _load_synapse_interface()
-    from agent_daemon_base import AgentDaemonBase
 
     class ConcreteAgent(AgentDaemonBase):
         def process_task(self, task_payload):
@@ -197,16 +180,12 @@ def test_concrete_agent_accept_eu_validation():
 
 def test_llm_synapse_adapter_importable():
     """LLMSynapseAdapter must be importable from Z-Microkernel."""
-    from llm_synapse_adapter import LLMSynapseAdapter, create_llm_synapse
-
     assert LLMSynapseAdapter is not None
     assert callable(create_llm_synapse)
 
 
 def test_llm_synapse_adapter_implements_isynapseworker():
     """LLMSynapseAdapter must implement all ISynapseWorker methods."""
-    from llm_synapse_adapter import LLMSynapseAdapter
-
     adapter = LLMSynapseAdapter()
     assert hasattr(adapter, "describe") and callable(adapter.describe)
     assert hasattr(adapter, "accept") and callable(adapter.accept)
@@ -215,8 +194,6 @@ def test_llm_synapse_adapter_implements_isynapseworker():
 
 def test_llm_synapse_adapter_describe():
     """LLMSynapseAdapter.describe() must return AgentCard with llm capabilities."""
-    from llm_synapse_adapter import LLMSynapseAdapter
-
     adapter = LLMSynapseAdapter()
     card = adapter.describe()
     assert card is not None
@@ -226,8 +203,6 @@ def test_llm_synapse_adapter_describe():
 
 def test_llm_synapse_adapter_heartbeat():
     """LLMSynapseAdapter.heartbeat() must return health status dict."""
-    from llm_synapse_adapter import LLMSynapseAdapter
-
     adapter = LLMSynapseAdapter(eu_budget=100.0)
     hb = adapter.heartbeat()
     assert isinstance(hb, dict)
@@ -240,8 +215,6 @@ def test_llm_synapse_adapter_accept_eu_check():
     AgentCard, _, MessageEnvelope, Receipt = _load_synapse_interface()
     if MessageEnvelope is None:
         pytest.skip("ISynapseWorker not available")
-
-    from llm_synapse_adapter import LLMSynapseAdapter
 
     adapter = LLMSynapseAdapter(eu_budget=10.0)
 
@@ -259,8 +232,6 @@ def test_llm_synapse_adapter_process_mock():
     _, _, MessageEnvelope, _ = _load_synapse_interface()
     if MessageEnvelope is None:
         pytest.skip("ISynapseWorker not available")
-
-    from llm_synapse_adapter import LLMSynapseAdapter
 
     adapter = LLMSynapseAdapter(eu_budget=100.0)
 

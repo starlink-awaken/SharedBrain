@@ -361,3 +361,26 @@
   - `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_usage.py`
   - 共 `3 passed in 0.17s`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `nucleus/Z-Spore/engine/agent_daemon_base.py` 的剩余导入黑魔法收敛到 canonical lazy import：
+  - 删除 `_ensure_bos_paths()` 及其 `sys.path.append(...)` 污染
+  - `bos_agent_router_bridge` 改接 `nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge`
+  - `rule_interceptor` 改接 `nucleus.Z_Microkernel.organs.sovereign_shield.rule_interceptor`
+  - `WorkspaceManager` 改接 `nucleus.Z_Microkernel.infrastructure.session.workspace_manager`
+  - `SyntaxAuditor` 改接 `organs.D_Immunity.organs.syntax_auditor`
+  - `CapabilityRegistry / AgentCard` 与 `get_synapse_registry()` 改接 canonical nucleus 包路径
+- 已扩展 `tests/unit/nucleus/Z-Spore/engine/test_agent_daemon_import_hygiene.py`，先红后绿锁定上述 canonical import 约束，并禁止 `importlib.util.spec_from_file_location` 与新的 path hack 回流
+- 已验证：
+  - `tests/unit/nucleus/Z-Spore/engine/test_agent_daemon_import_hygiene.py`
+  - `tests/unit/nucleus/Z-Spore/engine/test_agent_daemon_core.py`
+  - 共 `18 passed in 0.06s`
+  - 上述目标文件 `ruff check` 全绿
+- 已将 `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_integration.py` 从 `sys.path` 注入与裸 `agent_daemon_base / llm_synapse_adapter / synapse` 导入收敛到 canonical package import
+- 已新增 `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_integration_import_hygiene.py`，先红后绿锁定：
+  - 不再允许 `sys.path.insert(0, p)`
+  - 不再允许裸 `from synapse import ...`
+  - `AgentDaemonBase / LLMSynapseAdapter` 必须走 canonical 包导入
+- 已验证：
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_integration_import_hygiene.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_integration.py`
+  - 共 `19 passed in 0.27s`
+  - 上述目标文件 `ruff check` 全绿
