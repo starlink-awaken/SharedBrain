@@ -32,36 +32,14 @@ import sqlite3
 import threading
 import time
 import uuid
+from collections.abc import Callable
+from typing import Any
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from nucleus.Z_Spore.init.base_membrane import BaseMembrane
+from organs.D_Execution.organs.engine._capability_models import AgentCard, TaskRequest
 
 _log = logging.getLogger(__name__)
-from collections.abc import Callable
-from dataclasses import dataclass, field
-from typing import Any
-
-
-@dataclass
-class AgentCard:
-    agent_id: str
-    agent_instance_id: str
-    persona: str
-    capabilities: list[str]
-    max_concurrency: int = 1
-    priority_affinity: list[int] = field(default_factory=lambda: [0, 1, 2, 3])
-    endpoint: str = "local"
-    metadata: dict[str, Any] = field(default_factory=dict)
-
-
-@dataclass
-class TaskRequest:
-    task_id: str
-    required_capabilities: list[str]
-    preferred_capabilities: list[str] = field(default_factory=list)
-    priority: int = 2
-    payload: dict[str, Any] = field(default_factory=dict)
-    timeout: float = 3600.0
 
 
 class QueueFullError(Exception):

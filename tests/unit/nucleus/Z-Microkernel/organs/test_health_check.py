@@ -42,6 +42,8 @@ _BOS_ROOT = Path(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../
 _HC_PATH = _BOS_ROOT / "organs/D-Immunity/organs/health_check.py"
 _hc_spec = importlib.util.spec_from_file_location("_immunity_health_check", _HC_PATH)
 _hc_mod = importlib.util.module_from_spec(_hc_spec)
+# Pre-register in sys.modules BEFORE exec_module (required for Python 3.14 @dataclass)
+sys.modules["_immunity_health_check"] = _hc_mod
 # Pre-populate dependencies so the module can resolve its own relative imports
 sys.path.insert(0, str(_BOS_ROOT / "organs/D-Immunity/organs"))
 sys.path.insert(0, str(_BOS_ROOT / "nucleus/Z-Spore/engine"))

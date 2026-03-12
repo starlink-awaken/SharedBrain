@@ -43,8 +43,12 @@ class PhagocyteCore:
     """吞噬者核心 - 驱动系统的自动演化与遗留资产消化"""
 
     def __init__(self):
-        from organs.D_Economy.organs.energy_ledger import EnergyLedger  # noqa: PLC0415 – lazy cross-domain
-        from organs.D_Genesis.organs.refactoring_engine import RefactoringEngine  # noqa: PLC0415 – lazy cross-domain
+        from organs.D_Economy.organs.energy_ledger import (
+            EnergyLedger,  # noqa: PLC0415 – lazy cross-domain
+        )
+        from organs.D_Genesis.organs.refactoring_engine import (
+            RefactoringEngine,  # noqa: PLC0415 – lazy cross-domain
+        )
         try:
             # syntax_auditor uses BOS_ROOT to locate base_membrane.py at module load
             # time; temporarily pin to real project root so the import works even in

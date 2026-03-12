@@ -118,7 +118,9 @@ class TaskManager(BaseMembrane):
             _log.info("   迭代建议: {next_iteration_proposal}")
 
             # [!!] 触发复盘引擎
-            from organs.D_Immunity.organs.reflection_engine import RE  # noqa: PLC0415 – lazy cross-domain
+            from organs.D_Immunity.organs.reflection_engine import (
+                RE,  # noqa: PLC0415 – lazy cross-domain
+            )
             RE.process_reflection(task_id, reflection_summary, next_iteration_proposal)
 
             return True

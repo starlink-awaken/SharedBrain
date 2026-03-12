@@ -15,9 +15,7 @@ Authority: organs/D-Immunity/AGENTS.md
 from __future__ import annotations
 
 # mypy: disable-error-code=valid-type
-import importlib.util
 import logging
-import os
 import threading
 import time
 from dataclasses import dataclass, field
@@ -25,33 +23,10 @@ from enum import Enum
 from typing import Any
 
 _log = logging.getLogger(__name__)
-# 动态导入模块 - 处理带连字符的目录名
-_current_dir = os.path.dirname(os.path.abspath(__file__))
 
-
-# 动态导入模块 - 处理带连字符的目录名
-_current_dir = os.path.dirname(os.path.abspath(__file__))
-_project_root = os.path.abspath(os.path.join(_current_dir, "../../.."))
-
-# 导入 base_membrane
-base_membrane_path = os.path.join(_project_root, "nucleus/Z-Spore/init/base_membrane.py")
-spec_bm = importlib.util.spec_from_file_location("base_membrane", base_membrane_path)
-if spec_bm is None or spec_bm.loader is None:
-    raise RuntimeError(f"无法加载 base_membrane: {base_membrane_path}")
-base_membrane = importlib.util.module_from_spec(spec_bm)
-spec_bm.loader.exec_module(base_membrane)
-_BaseMembrane = base_membrane.BaseMembrane
-
-# 导入 metrics
-metrics_path = os.path.join(_project_root, "nucleus/Z-Spore/engine/metrics.py")
-spec_metrics = importlib.util.spec_from_file_location("metrics", metrics_path)
-if spec_metrics is None or spec_metrics.loader is None:
-    raise RuntimeError(f"无法加载 metrics: {metrics_path}")
-metrics = importlib.util.module_from_spec(spec_metrics)
-spec_metrics.loader.exec_module(metrics)
-ExternalMetricsRegistry = metrics.MetricsRegistry
-get_registry = metrics.get_registry
-MetricSnapshot = metrics.MetricSnapshot
+# Use proper package imports instead of raw file-loading (fixes Python 3.14 @dataclass issue)
+from nucleus.Z_Spore.engine.metrics import get_registry
+from nucleus.Z_Spore.init.base_membrane import BaseMembrane as _BaseMembrane
 
 
 class HealthStatus(Enum):

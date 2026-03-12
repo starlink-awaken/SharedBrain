@@ -287,6 +287,7 @@ def test_capability_registry_shim_exports_same_symbols():
         str(DEXEC_ENGINE / "capability_registry.py"),
     )
     mod = importlib.util.module_from_spec(spec)
+    sys.modules["dexec_cap_reg"] = mod  # required for Python 3.14 @dataclass
     spec.loader.exec_module(mod)
 
     assert hasattr(mod, "AgentCard")
@@ -300,10 +301,11 @@ def test_capability_registry_shim_same_class_as_canonical():
 
     # Load shim
     spec_shim = importlib.util.spec_from_file_location(
-        "dexec_cap_reg",
+        "dexec_cap_reg2",
         str(DEXEC_ENGINE / "capability_registry.py"),
     )
     shim = importlib.util.module_from_spec(spec_shim)
+    sys.modules["dexec_cap_reg2"] = shim  # required for Python 3.14 @dataclass
     spec_shim.loader.exec_module(shim)
 
     # Load canonical
@@ -312,6 +314,7 @@ def test_capability_registry_shim_same_class_as_canonical():
         str(MICROKERNEL / "capability_registry.py"),
     )
     canon = importlib.util.module_from_spec(spec_canon)
+    sys.modules["zmk_cap_reg"] = canon  # required for Python 3.14 @dataclass
     spec_canon.loader.exec_module(canon)
 
     # Both files are symlinks resolving to the same canonical physical file.

@@ -110,7 +110,9 @@ class UsageToEUSyncer(BaseMembrane):
     def _deduct_from_ledger(self, provider: str, amount: float, delta: float):
         """在 EnergyLedger 中留下物理痕迹"""
         try:
-            from organs.D_Economy.organs.energy_ledger import EnergyLedger  # noqa: PLC0415 – lazy cross-domain
+            from organs.D_Economy.organs.energy_ledger import (
+                EnergyLedger,  # noqa: PLC0415 – lazy cross-domain
+            )
             ledger = EnergyLedger()
             ledger.deduct_eu(
                 agent_id=f"provider-{provider}",

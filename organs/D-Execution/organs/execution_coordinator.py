@@ -447,7 +447,9 @@ class ExecutionCoordinator(BaseMembrane):
     ) -> dict[str, Any]:
         try:
             if resource == "ledger":
-                from organs.D_Economy.organs.energy_ledger import Ledger  # noqa: PLC0415 – lazy cross-domain
+                from organs.D_Economy.organs.energy_ledger import (
+                    Ledger,  # noqa: PLC0415 – lazy cross-domain
+                )
                 return Ledger.call(action, params)
             return {"status": "error", "message": f"Unknown economy resource: {resource}"}
         except (TypeError, ValueError, AttributeError) as e:

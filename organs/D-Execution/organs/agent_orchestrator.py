@@ -22,8 +22,10 @@ from typing import Any
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.mesh.protocols import bos_agent_router_bridge
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
-from organs.D_Execution.organs.engine.capability_registry import CapabilityRegistry, TaskRequest  # noqa: PLC0415 same-domain
-
+from organs.D_Execution.organs.engine.capability_registry import (  # noqa: PLC0415 same-domain
+    CapabilityRegistry,
+    TaskRequest,
+)
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -303,7 +305,9 @@ class ArterialOrchestrator(BaseMembrane):
                 # 为 Master 和参与的 Worker 增加经济杠杆
                 if self._master_worker:
                     delta = 0.1 if review_report.get("verdict") == "PASSED" else -0.05
-                    from organs.D_Economy.organs.energy_ledger import Ledger  # noqa: PLC0415 – lazy cross-domain
+                    from organs.D_Economy.organs.energy_ledger import (
+                        Ledger,  # noqa: PLC0415 – lazy cross-domain
+                    )
                     Ledger.adjust_worker_leverage(self._master_worker, delta)
             except (ImportError, ModuleNotFoundError, TypeError, ValueError, AttributeError) as e:
                 logger.warning(f"⚠️ [Orchestrator] 经济杠杆调整失败: {e}")
