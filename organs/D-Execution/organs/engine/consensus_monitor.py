@@ -137,8 +137,17 @@ class ConsensusMonitor(BaseMembrane):
         # ResultBus callbacks are wired automatically — nothing else needed.
     """
 
-    def __init__(self, hatcher: Any = None) -> None:
+    def __init__(
+        self,
+        threshold: float = 0.5,
+        max_agents: int = 10,
+        hatcher: Any = None,
+    ) -> None:
         super().__init__(metadata_path="D-Execution/organs/engine/consensus_monitor.py")
+
+        # Instance-level defaults — used as fallback in create_group().
+        self.threshold: float = threshold
+        self.max_agents: int = max_agents
 
         # Optional Hatcher instance for terminate() calls.
         # If None, a lazy import/get is attempted on first use.
@@ -152,7 +161,12 @@ class ConsensusMonitor(BaseMembrane):
 
         self._lock = threading.RLock()
 
-        _log.debug("[ConsensusMonitor] Initialised (hatcher=%s).", type(hatcher).__name__)
+        _log.debug(
+            "[ConsensusMonitor] Initialised (threshold=%.2f, max_agents=%d, hatcher=%s).",
+            threshold,
+            max_agents,
+            type(hatcher).__name__,
+        )
 
     # ─── Public API ───────────────────────────────────────────────────────────
 
@@ -160,7 +174,7 @@ class ConsensusMonitor(BaseMembrane):
         self,
         group_id: str,
         worker_ids: list[str],
-        threshold: float = 0.5,
+        threshold: float | None = None,
     ) -> ConsensusGroup:
         """Register a parallel worker group for consensus monitoring.
 
@@ -171,15 +185,27 @@ class ConsensusMonitor(BaseMembrane):
             group_id:   Logical identifier for this parallel batch.
             worker_ids: List of all worker IDs participating in the group.
             threshold:  Fraction of the *total* group size required for
-                        consensus (default 0.5 → strict majority).
+                        consensus.  Defaults to ``self.threshold`` (set at
+                        construction time; falls back to 0.5).
 
         Returns:
             The newly created :class:`ConsensusGroup`.
         """
+        effective_threshold: float = threshold if threshold is not None else self.threshold
+
+        if len(worker_ids) > self.max_agents:
+            _log.warning(
+                "[ConsensusMonitor] Group '%s' has %d workers which exceeds max_agents=%d. "
+                "Proceeding, but consider raising max_agents.",
+                group_id,
+                len(worker_ids),
+                self.max_agents,
+            )
+
         group = ConsensusGroup(
             group_id=group_id,
             worker_ids=list(worker_ids),
-            threshold=threshold,
+            threshold=effective_threshold,
         )
 
         with self._lock:
@@ -204,7 +230,7 @@ class ConsensusMonitor(BaseMembrane):
             "[ConsensusMonitor] Group '%s' created with %d workers (threshold=%.2f).",
             group_id,
             len(worker_ids),
-            threshold,
+            effective_threshold,
         )
         return group
 

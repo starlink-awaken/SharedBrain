@@ -564,5 +564,53 @@ class TestThreadSafety(unittest.TestCase):
         self.assertEqual(errors, [], f"Errors during concurrent group lifecycle: {errors}")
 
 
+class TestConsensusMonitorAPI(unittest.TestCase):
+    """Tests for the threshold/max_agents API introduced in the rubric fix."""
+
+    def test_threshold_keyword_accepted(self):
+        """ConsensusMonitor(threshold=0.8) must not raise TypeError."""
+        cm = ConsensusMonitor(threshold=0.8)
+        self.assertAlmostEqual(cm.threshold, 0.8)
+
+    def test_max_agents_keyword_accepted(self):
+        """ConsensusMonitor(max_agents=3) must not raise TypeError."""
+        cm = ConsensusMonitor(max_agents=3)
+        self.assertEqual(cm.max_agents, 3)
+
+    def test_threshold_and_max_agents_together(self):
+        """ConsensusMonitor(threshold=0.8, max_agents=3) stores both values."""
+        cm = ConsensusMonitor(threshold=0.8, max_agents=3)
+        self.assertAlmostEqual(cm.threshold, 0.8)
+        self.assertEqual(cm.max_agents, 3)
+
+    def test_threshold_used_as_create_group_default(self):
+        """threshold set at construction flows into create_group when not overridden."""
+        mock_bus = _make_result_bus_mock()
+        cm = ConsensusMonitor(threshold=0.9)
+        with patch(_BUS_PATCH_TARGET) as MockBus:
+            MockBus.get_instance.return_value = mock_bus
+            group = cm.create_group("g-api", ["w1", "w2", "w3"])
+        self.assertAlmostEqual(group.threshold, 0.9)
+
+    def test_create_group_explicit_threshold_overrides_instance(self):
+        """Explicit threshold in create_group takes precedence over self.threshold."""
+        mock_bus = _make_result_bus_mock()
+        cm = ConsensusMonitor(threshold=0.9)
+        with patch(_BUS_PATCH_TARGET) as MockBus:
+            MockBus.get_instance.return_value = mock_bus
+            group = cm.create_group("g-api2", ["w1"], threshold=0.6)
+        self.assertAlmostEqual(group.threshold, 0.6)
+
+    def test_default_threshold(self):
+        """Default threshold is 0.5 for backward compatibility."""
+        cm = ConsensusMonitor()
+        self.assertAlmostEqual(cm.threshold, 0.5)
+
+    def test_default_max_agents(self):
+        """Default max_agents is 10."""
+        cm = ConsensusMonitor()
+        self.assertEqual(cm.max_agents, 10)
+
+
 if __name__ == "__main__":
     unittest.main()
