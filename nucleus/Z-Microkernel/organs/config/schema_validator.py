@@ -12,6 +12,8 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -77,7 +79,7 @@ class ValidationResult:
             ValidationError(field, message, ValidationSeverity.WARNING, rule, value)
         )
 
-    def merge(self, other: "ValidationResult"):
+    def merge(self, other: ValidationResult):
         """合并另一个验证结果"""
         self.errors.extend(other.errors)
         self.warnings.extend(other.warnings)

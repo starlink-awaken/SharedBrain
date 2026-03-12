@@ -12,6 +12,7 @@ Tags:
 - auto-metadata
 ---
 """
+from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -21,7 +22,6 @@ Tags:
 # 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
 # 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
 # =============================================================================
-
 import json
 import logging
 import os

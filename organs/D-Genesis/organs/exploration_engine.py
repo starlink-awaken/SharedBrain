@@ -7,6 +7,8 @@ Authority: organs/D-Genesis/AGENTS.md
 Layer: L3
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -15,7 +17,6 @@ Layer: L3
 # 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, ExplorationEngine)}
 # 功能 ⊢ {Exploration_Engine, Init_Exploration, Validate_Engine}
 # =============================================================================
-
 import logging
 import sys
 import time

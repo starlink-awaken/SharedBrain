@@ -15,6 +15,8 @@ Tags:
 - domain
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,11 +25,8 @@ Tags:
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, DomainBusClient)}
 # 功能 ⊢ {Domain_Bus, Bus_Client, Client_Init}
 # =============================================================================
-
-
 # 🚌 DomainBusClient - The domain communication bus client
 # Purpose: Facilitate cross-domain communication in the microkernel
-
 import json
 import logging
 import os

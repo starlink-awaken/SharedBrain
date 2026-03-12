@@ -12,6 +12,8 @@ Tags:
 - orchestrator
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -169,7 +171,7 @@ class Pipeline(BaseMembrane):
         self._steps: list[PipelineStep] = []
         self._state: PipelineState | None = None
 
-    def add_step(self, step: PipelineStep) -> "Pipeline":
+    def add_step(self, step: PipelineStep) -> Pipeline:
         """添加步骤（支持链式调用）"""
         self._steps.append(step)
         return self

@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+from __future__ import annotations
 
 import collections
 import contextlib
@@ -576,7 +577,7 @@ class HoloMemory(BaseMembrane):
         """返回 WM 中的 MNode，不存在则返回 None。"""
         return self._wm.get(key)
 
-    def get_tombstone(self, key: str) -> "_Tombstone | None":
+    def get_tombstone(self, key: str) -> _Tombstone | None:
         """查询最新墓碑记录。"""
         with self._get_connection() as conn:
             row = conn.execute(

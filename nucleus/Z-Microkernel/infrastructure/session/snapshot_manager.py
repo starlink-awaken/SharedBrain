@@ -15,6 +15,8 @@ Tags:
 - session
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,10 +25,8 @@ Tags:
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, SnapshotManager)}
 # 功能 ⊢ {Snapshot_Manager, Init_Snapshot, Validate_Manager}
 # =============================================================================
-
 # 📸 SnapshotManager — Session state management
 # Canonical implementation in infrastructure/session layer after architecture consolidation
-
 import logging
 import pickle
 import sqlite3

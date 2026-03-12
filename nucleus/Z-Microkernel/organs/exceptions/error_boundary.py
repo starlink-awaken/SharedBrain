@@ -12,6 +12,8 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -63,14 +65,14 @@ class Result[T]:
         return self.success
 
     @classmethod
-    def ok(cls, value: T, **metadata) -> "Result[T]":
+    def ok(cls, value: T, **metadata) -> Result[T]:
         return cls(success=True, value=value, metadata=metadata)
 
     @classmethod
-    def err(cls, error: SharedBrainException, **metadata) -> "Result[T]":
+    def err(cls, error: SharedBrainException, **metadata) -> Result[T]:
         return cls(success=False, error=error, metadata=metadata)
 
-    def map(self, fn: Callable[[T], Any]) -> "Result":
+    def map(self, fn: Callable[[T], Any]) -> Result:
         """映射成功结果"""
         if self.success:
             try:

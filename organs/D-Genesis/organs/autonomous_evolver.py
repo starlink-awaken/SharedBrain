@@ -10,6 +10,8 @@ Summary: 'AutonomousEvolver — self-evolving loop: Arena errors → LLM patch �
 Authority: organs/D-Genesis/AGENTS.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -18,7 +20,6 @@ Authority: organs/D-Genesis/AGENTS.md
 # 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, AutonomousEvolver)}
 # 功能 ⊢ {Autonomous_Evolver, Init_Autonomous, Validate_Evolver}
 # =============================================================================
-
 import logging
 import os
 import time

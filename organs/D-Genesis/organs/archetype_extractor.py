@@ -17,6 +17,8 @@ Tags:
 - synapse
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -25,8 +27,6 @@ Tags:
 # 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, ArchetypeExtractor)}
 # 功能 ⊢ {Archetype_Extractor, Init_Archetype, Validate_Extractor}
 # =============================================================================
-
-
 import json
 import logging
 import os

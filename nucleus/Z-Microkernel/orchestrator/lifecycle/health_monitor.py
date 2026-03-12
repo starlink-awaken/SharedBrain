@@ -15,6 +15,8 @@ Tags:
 - status
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,11 +25,8 @@ Tags:
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, HealthMonitor)}
 # 功能 ⊢ {Health_Monitor, Init_Health, Validate_Monitor}
 # =============================================================================
-
-
 # 💚 HealthMonitor - The health monitoring system
 # Purpose: Monitor system health and provide health checks
-
 import logging
 import os
 import threading

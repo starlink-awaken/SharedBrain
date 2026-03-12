@@ -13,6 +13,8 @@ Tags:
 Authority: organs/D-Excretion/AGENTS.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,7 +23,6 @@ Authority: organs/D-Excretion/AGENTS.md
 # 外延 ≝ {e | e ∈ D-Excretion ∧ implements(e, ArchiveManager)}
 # 功能 ⊢ {Archive_Manager, Init_Archive, Validate_Manager}
 # =============================================================================
-
 import json
 import logging
 import sqlite3

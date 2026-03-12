@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+from __future__ import annotations
 
 import logging
 import time
@@ -115,7 +116,7 @@ class IntentParticle:
         return data
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "IntentParticle":
+    def from_dict(cls, data: dict[str, Any]) -> IntentParticle:
         """从字典还原粒子 (支持多态还原)。
 
         Args:

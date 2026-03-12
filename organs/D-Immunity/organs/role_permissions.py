@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import fnmatch
 import logging
 from dataclasses import dataclass, field
@@ -128,7 +130,7 @@ class RolePolicy:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> "RolePolicy":
+    def from_dict(cls, data: dict) -> RolePolicy:
         policy = cls(role_id=data["role_id"], parent_role_id=data.get("parent_role_id"))
         for p_data in data.get("permissions", []):
             policy.add_permission(p_data["action"], p_data["resource"], Effect(p_data["effect"]))

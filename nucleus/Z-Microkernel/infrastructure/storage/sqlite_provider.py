@@ -9,6 +9,8 @@ Version: 1.0.0
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -17,7 +19,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, SqliteProvider)}
 # 功能 ⊢ {Sqlite_Provider, Init_Sqlite, Validate_Provider}
 # =============================================================================
-
 import logging
 import os
 import sqlite3

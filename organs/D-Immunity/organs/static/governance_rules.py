@@ -7,6 +7,8 @@ Authority: organs/D-Immunity/AGENTS.md
 Layer: L3
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -69,7 +71,7 @@ class GovernanceRules:
         _log.info(f"Loaded governance rules with {len(self.threat_mappings)} threat mappings")
 
     @classmethod
-    def load(cls, config_path: Path | None = None) -> "GovernanceRules":
+    def load(cls, config_path: Path | None = None) -> GovernanceRules:
         """Load rules from YAML configuration.
 
         Args:
@@ -106,7 +108,7 @@ class GovernanceRules:
             return cls.get_defaults()
 
     @classmethod
-    def get_defaults(cls) -> "GovernanceRules":
+    def get_defaults(cls) -> GovernanceRules:
         """Get default governance rules configuration.
 
         Returns:

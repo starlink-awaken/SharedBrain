@@ -16,6 +16,7 @@ Error codes follow format: DOMAIN_NOUN_VERB, e.g. DB_RECORD_NOT_FOUND.
 Built-in defaults: 'NOT_FOUND' for EntityNotFoundError,
 'TRANSACTION_FAILED' for TransactionFailedError.
 """
+from __future__ import annotations
 
 __all__ = [
     "BosError",

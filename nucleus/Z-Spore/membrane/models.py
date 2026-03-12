@@ -12,6 +12,8 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -126,19 +128,19 @@ class MembraneSpec:
     metadata: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
-    def from_yaml(cls, yaml_path: str) -> "MembraneSpec":
+    def from_yaml(cls, yaml_path: str) -> MembraneSpec:
         """从 YAML 文件加载规范"""
         with open(yaml_path, encoding="utf-8") as f:
             data = yaml.safe_load(f)
         return cls._from_dict(data)
 
     @classmethod
-    def from_dict(cls, data: dict) -> "MembraneSpec":
+    def from_dict(cls, data: dict) -> MembraneSpec:
         """从字典创建"""
         return cls._from_dict(data)
 
     @classmethod
-    def _from_dict(cls, data: dict) -> "MembraneSpec":
+    def _from_dict(cls, data: dict) -> MembraneSpec:
         """从字典创建内部实现"""
         constraints = [
             Constraint(
@@ -235,7 +237,7 @@ class Operation:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> "Operation":
+    def from_dict(cls, data: dict) -> Operation:
         """从字典创建"""
         timestamp = data.get("timestamp", datetime.now())
         if isinstance(timestamp, str):

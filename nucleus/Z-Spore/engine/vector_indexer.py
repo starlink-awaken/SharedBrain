@@ -10,6 +10,8 @@ Constraint: "[!!] FULL_VECTOR_SEMANTIC_SEARCH"
 Summary: '向量索引器 (VectorIndexer) v2.0：支持全量 bge-m3 索引与余弦相似度语义检索。'
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -18,7 +20,6 @@ Summary: '向量索引器 (VectorIndexer) v2.0：支持全量 bge-m3 索引与�
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, VectorIndexer)}
 # 功能 ⊢ {Vector_Indexer, Init_Vector, Validate_Indexer}
 # =============================================================================
-
 import hashlib
 import json
 import logging

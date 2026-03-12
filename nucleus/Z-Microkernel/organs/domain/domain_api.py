@@ -12,6 +12,8 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -113,7 +115,7 @@ class APISpec:
     license: str = ""
     base_path: str = ""
 
-    def add_endpoint(self, endpoint: APIEndpoint) -> "APISpec":
+    def add_endpoint(self, endpoint: APIEndpoint) -> APISpec:
         """添加端点"""
         self.endpoints.append(endpoint)
         return self

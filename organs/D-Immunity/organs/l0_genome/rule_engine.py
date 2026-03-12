@@ -9,6 +9,8 @@ Version: 1.0.0
 Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -17,7 +19,6 @@ Authority: organs/D-Immunity/AGENTS.md
 # 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, RuleEngine)}
 # 功能 ⊢ {Rule_Engine, Init_Rule, Validate_Engine}
 # =============================================================================
-
 import logging
 import re
 import threading

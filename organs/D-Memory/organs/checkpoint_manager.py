@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+from __future__ import annotations
 
 import copy
 import json
@@ -92,7 +93,7 @@ class SessionCheckpoint:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "SessionCheckpoint":
+    def from_dict(cls, data: dict[str, Any]) -> SessionCheckpoint:
         created_at = data.get("created_at")
         if created_at:
             if isinstance(created_at, str):

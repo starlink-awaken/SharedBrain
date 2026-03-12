@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+from __future__ import annotations
 
 import json
 import logging
@@ -493,7 +494,7 @@ class MemoryManager(_BaseMembrane):
         self._private_pool.close_all()
         self._shared_pool.close_all()
 
-    def __enter__(self) -> "MemoryManager":
+    def __enter__(self) -> MemoryManager:
         return self
 
     def __exit__(self, *args: Any) -> None:

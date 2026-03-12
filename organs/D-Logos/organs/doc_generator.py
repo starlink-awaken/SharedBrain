@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+from __future__ import annotations
 
 import ast
 import hashlib
@@ -104,7 +105,7 @@ class ParsedEntity:
     returns: str | None = None
     decorators: list[str] = field(default_factory=list)
     bases: list[str] = field(default_factory=list)
-    methods: list["ParsedEntity"] = field(default_factory=list)
+    methods: list[ParsedEntity] = field(default_factory=list)
 
 
 @dataclass

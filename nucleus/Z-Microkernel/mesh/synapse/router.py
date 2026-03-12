@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -58,7 +60,7 @@ _log = logging.getLogger(__name__)
 # against envelope.payload["capabilities"] items and payload["content"].
 # ---------------------------------------------------------------------------
 # NOTE: forward-reference — populated after RoutingStrategy is defined below.
-_INFER_RULES: "list[tuple[str, RoutingStrategy]]" = []  # filled after RoutingStrategy
+_INFER_RULES: list[tuple[str, RoutingStrategy]] = []  # filled after RoutingStrategy
 
 
 class RoutingStrategy(Enum):
@@ -237,7 +239,7 @@ class SynapseRouter:
     # Thread-local envelope helpers (replaces instance-level _pending_envelope)
     # ------------------------------------------------------------------
 
-    def _set_pending_envelope(self, envelope: "MessageEnvelope | None") -> None:
+    def _set_pending_envelope(self, envelope: MessageEnvelope | None) -> None:
         """Store *envelope* in thread-local storage for use by :meth:`_sort_by_strategy`.
 
         Args:
@@ -248,7 +250,7 @@ class SynapseRouter:
         """
         self._local.pending_envelope = envelope
 
-    def _get_pending_envelope(self) -> "MessageEnvelope | None":
+    def _get_pending_envelope(self) -> MessageEnvelope | None:
         """Retrieve the envelope stored by :meth:`_set_pending_envelope` for this thread.
 
         Returns:
@@ -262,7 +264,7 @@ class SynapseRouter:
 
     def _validate_worker_capabilities(
         self,
-        worker_card: "AgentCard",
+        worker_card: AgentCard,
         required_capabilities: list[str],
     ) -> bool:
         """Verify worker has all required capabilities from the envelope.
@@ -291,7 +293,7 @@ class SynapseRouter:
             return False
         return True
 
-    def _check_eu_budget(self, envelope: "MessageEnvelope") -> tuple[bool, str]:
+    def _check_eu_budget(self, envelope: MessageEnvelope) -> tuple[bool, str]:
         """Check if envelope's EU budget allows routing.
 
         A budget of exactly zero is treated as exhausted because

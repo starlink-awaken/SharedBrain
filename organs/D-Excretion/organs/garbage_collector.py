@@ -13,6 +13,7 @@ Tags:
 Authority: organs/D-Excretion/AGENTS.md
 ---
 """
+from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -22,7 +23,6 @@ Authority: organs/D-Excretion/AGENTS.md
 # 外延 ≝ {e | e ∈ D-Excretion ∧ implements(e, GarbageCollector)}
 # 功能 ⊢ {Garbage_Collector, Init_Garbage, Validate_Collector}
 # =============================================================================
-
 import logging
 import os
 import sqlite3

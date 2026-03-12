@@ -7,6 +7,8 @@ Authority: organs/D-Gateway/AGENTS.md
 Layer: L3
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -267,7 +269,7 @@ class APIRequest:
     path_params: dict[str, str] = field(default_factory=dict)
 
     @classmethod
-    def from_aiohttp(cls, request: web.Request) -> "APIRequest":
+    def from_aiohttp(cls, request: web.Request) -> APIRequest:
         """从 aiohttp 请求创建"""
         return cls(
             method=HTTPMethod[request.method],
@@ -296,7 +298,7 @@ class APIResponse:
     headers: dict[str, str] = field(default_factory=dict)
 
     @classmethod
-    def ok(cls, data: Any, status_code: int = 200, message: str = "OK") -> "APIResponse":
+    def ok(cls, data: Any, status_code: int = 200, message: str = "OK") -> APIResponse:
         """成功响应"""
         return cls(
             status_code=status_code, body={"success": True, "message": message, "data": data}
@@ -310,7 +312,7 @@ class APIResponse:
         code: str = None,
         details: dict = None,
         trace_id: str = None,
-    ) -> "APIResponse":
+    ) -> APIResponse:
         """Return a standardised error response.
 
         The body always includes ``status``, ``error_code``, ``message``,
@@ -725,7 +727,7 @@ class APIGateway(BaseMembrane):
             "Access-Control-Max-Age": "86400",
         }
 
-    async def handshake_handler(self, request: "APIRequest") -> APIResponse:
+    async def handshake_handler(self, request: APIRequest) -> APIResponse:
         """处理来自其他节点的灵魂握手请求 (Phase 1 Task 2)"""
         try:
             from .soul_handshake import SoulHandshake
@@ -743,7 +745,7 @@ class APIGateway(BaseMembrane):
             return APIResponse.error(str(e), status_code=500)
 
 
-    async def task_dispatch_handler(self, request: 'APIRequest') -> APIResponse:
+    async def task_dispatch_handler(self, request: APIRequest) -> APIResponse:
         """Handle a task delegated from a remote node.
 
         Authenticates the caller using the ``BOS_CLUSTER_KEY`` env var via a
@@ -781,7 +783,7 @@ class APIGateway(BaseMembrane):
             return APIResponse.error(str(e), status_code=500, code="internal_error")
 
 
-    async def fact_graph_query_handler(self, request: 'APIRequest') -> APIResponse:
+    async def fact_graph_query_handler(self, request: APIRequest) -> APIResponse:
         """Handle a federated FactGraph query from a remote node.
 
         Authenticates using ``BOS_CLUSTER_KEY`` (timing-safe comparison) and
@@ -830,7 +832,7 @@ class APIGateway(BaseMembrane):
             return APIResponse.error(str(e), status_code=500, code="internal_error")
 
 
-    async def swarm_nodes_handler(self, request: 'APIRequest') -> APIResponse:
+    async def swarm_nodes_handler(self, request: APIRequest) -> APIResponse:
         """返回本地 NodeRegistry 中发现的节点列表"""
         try:
             import os

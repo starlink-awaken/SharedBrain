@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+from __future__ import annotations
 
 import logging
 import time
@@ -412,7 +413,7 @@ class AtomicStateManager(BaseMembrane):
 def create_atomic_manager(
     use_persistent_storage: bool = False,
     db_path: str = ".bos_atomic_states.db",
-) -> "AtomicStateManager":
+) -> AtomicStateManager:
     """
     创建原子状态管理器
 

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -155,7 +157,7 @@ class HarnessConfig:
     @classmethod
     def load(
         cls, config_path: str | Path | None = None, env_prefix: str = "HARNESS_"
-    ) -> "HarnessConfig":
+    ) -> HarnessConfig:
         """
         Load configuration from YAML file with environment variable override.
 

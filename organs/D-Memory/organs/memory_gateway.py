@@ -9,6 +9,7 @@ Summary: Memory gateway with HMAC token-based access control
 Authority: AGENTS.md
 ---
 """
+from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝

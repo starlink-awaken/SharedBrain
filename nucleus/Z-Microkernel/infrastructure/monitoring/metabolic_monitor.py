@@ -15,6 +15,8 @@ Tags:
 - scaling
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,11 +25,8 @@ Tags:
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, MetabolicMonitor)}
 # 功能 ⊢ {Metabolic_Monitor, Init_Metabolic, Validate_Monitor}
 # =============================================================================
-
-
 # 📈 MetabolicMonitor - The metabolic monitoring system
 # Purpose: Monitor resource consumption and metabolic rates in the microkernel
-
 import logging
 import os
 import sys

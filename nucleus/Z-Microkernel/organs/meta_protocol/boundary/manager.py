@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 Layer: L3
 ---
 """
+from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝

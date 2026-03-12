@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+from __future__ import annotations
 
 """
 ---
@@ -279,7 +280,7 @@ class AgentDaemonBase(ISynapseWorker):
 
     # ── ISynapseWorker contract ─────────────────────────────────────────
 
-    def describe(self) -> "SynapseAgentCard":
+    def describe(self) -> SynapseAgentCard:
         """Return this daemon's AgentCard describing its capabilities and identity.
 
         Part of the ISynapseWorker contract. Called by SynapseRegistry on registration.
@@ -297,7 +298,7 @@ class AgentDaemonBase(ISynapseWorker):
             max_eu_budget=self.current_eu,
         )
 
-    def accept(self, envelope: "MessageEnvelope") -> "Receipt | None":
+    def accept(self, envelope: MessageEnvelope) -> Receipt | None:
         """Accept a task envelope for execution and return a Receipt.
 
         Validates EU budget before acceptance. If budget insufficient, raises
@@ -486,7 +487,7 @@ class AgentDaemonBase(ISynapseWorker):
         for env in envelopes or []:
             self._process_envelope(env)
 
-    def _process_envelope(self, env: "MessageEnvelope") -> None:
+    def _process_envelope(self, env: MessageEnvelope) -> None:
         """Process a single incoming envelope through the full audit/sandbox pipeline.
 
         Extracted from ``_poll_mcp`` to reduce nesting depth and improve
@@ -571,7 +572,7 @@ class AgentDaemonBase(ISynapseWorker):
             self.current_load = max(0, self.current_load - 1)
 
     def _send_handover_reply(
-        self, env: "MessageEnvelope", result: dict, original_summary: str
+        self, env: MessageEnvelope, result: dict, original_summary: str
     ) -> None:
         """Send an automatic handover reply envelope after successful task execution.
 
@@ -604,7 +605,7 @@ class AgentDaemonBase(ISynapseWorker):
         result: dict,
         *,
         duration: float = 0.0,
-        payload: "dict | None" = None,
+        payload: dict | None = None,
         eu_budget: float = 0.0,
     ) -> None:
         """Report task result or error to the D-Execution arterial database.
@@ -624,7 +625,7 @@ class AgentDaemonBase(ISynapseWorker):
         self._report_experience(task_id, result, duration, payload=payload, eu_budget=eu_budget)
 
     def _handle_task_rejection(
-        self, msg_id: str, reason: str, payload: "dict | None" = None
+        self, msg_id: str, reason: str, payload: dict | None = None
     ) -> None:
         """Log rejection, record experience, and acknowledge the MCP message.
 

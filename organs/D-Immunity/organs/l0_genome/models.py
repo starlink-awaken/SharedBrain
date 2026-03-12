@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import logging
 import uuid
 from dataclasses import dataclass, field
@@ -98,7 +100,7 @@ class Action:
     intent: str | None = None
 
     @classmethod
-    def from_request(cls, request: Any) -> "Action":
+    def from_request(cls, request: Any) -> Action:
         """从 HTTP 请求创建动作"""
         return cls(
             type=getattr(request, "method", "UNKNOWN"),
@@ -146,7 +148,7 @@ class Rule:
     forbidden_targets: list[str] = field(default_factory=list)
 
     @classmethod
-    def from_yaml(cls, yaml_path: str) -> "Rule":
+    def from_yaml(cls, yaml_path: str) -> Rule:
         """从 YAML 文件加载规则"""
         path = Path(yaml_path)
         if not path.exists():

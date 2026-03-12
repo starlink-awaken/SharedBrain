@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+from __future__ import annotations
 
 import logging
 from dataclasses import asdict, dataclass, field
@@ -134,7 +135,7 @@ class RoleProfile:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> "RoleProfile":
+    def from_dict(cls, data: dict) -> RoleProfile:
         """从字典创建"""
         # Parse nested objects
         personality = Personality(**data["personality"])

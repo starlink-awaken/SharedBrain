@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -63,7 +65,7 @@ class MemoryItem:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> "MemoryItem":
+    def from_dict(cls, data: dict) -> MemoryItem:
         return cls(
             memory_id=data["memory_id"],
             role_id=data["role_id"],

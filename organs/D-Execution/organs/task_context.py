@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
@@ -136,7 +137,7 @@ class TaskContext:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "TaskContext":
+    def from_dict(cls, data: dict[str, Any]) -> TaskContext:
         deadline = data.get("deadline")
         if deadline:
             if deadline.endswith("Z"):

@@ -13,6 +13,8 @@ Tags:
 - excretion
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,7 +23,6 @@ Tags:
 # 外延 ≝ {e | e ∈ D-Excretion ∧ implements(e, LysosomeProtocol)}
 # 功能 ⊢ {Lysosome_Protocol, Init_Lysosome, Validate_Protocol}
 # =============================================================================
-
 import hashlib
 import json
 import logging

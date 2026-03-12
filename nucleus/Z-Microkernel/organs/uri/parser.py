@@ -12,6 +12,8 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -85,11 +87,11 @@ class ValidationResult:
     warnings: list[str]
 
     @classmethod
-    def success(cls) -> "ValidationResult":
+    def success(cls) -> ValidationResult:
         return cls(is_valid=True, errors=[], warnings=[])
 
     @classmethod
-    def failure(cls, errors: list[str], warnings: list[str] = None) -> "ValidationResult":
+    def failure(cls, errors: list[str], warnings: list[str] = None) -> ValidationResult:
         return cls(is_valid=False, errors=errors, warnings=warnings or [])
 
 

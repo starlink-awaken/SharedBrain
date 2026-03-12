@@ -5,9 +5,9 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+from __future__ import annotations
 
 # mypy: disable-error-code=no-redef
-
 import logging
 import os
 import shutil

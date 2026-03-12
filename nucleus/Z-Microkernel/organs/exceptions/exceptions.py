@@ -12,6 +12,8 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -93,7 +95,7 @@ class ErrorContext:
             "causation_id": self.causation_id,
         }
 
-    def with_context(self, **kwargs) -> "ErrorContext":
+    def with_context(self, **kwargs) -> ErrorContext:
         """链式添加上下文，返回新的 ErrorContext 实例"""
         new_details = {**self.details, **kwargs}
         return ErrorContext(
@@ -145,7 +147,7 @@ class SharedBrainException(Exception):
             error_code=self._error_code,
         )
 
-    def with_context(self, **kwargs) -> "SharedBrainException":
+    def with_context(self, **kwargs) -> SharedBrainException:
         """链式添加上下文"""
         for key, value in kwargs.items():
             self.context.details[key] = value

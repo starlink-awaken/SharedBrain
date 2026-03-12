@@ -15,6 +15,8 @@ Tags:
 - certificates
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,11 +25,8 @@ Tags:
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, SecurityManager)}
 # 功能 ⊢ {Security_Manager, Init_Security, Validate_Manager}
 # =============================================================================
-
-
 # 🔒 SecurityManager - The security management system
 # Purpose: Manage security validation and protect against supply chain attacks
-
 import hashlib
 import json
 import logging

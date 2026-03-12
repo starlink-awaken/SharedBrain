@@ -10,6 +10,8 @@ Summary: '分布式节点注册表 - 跟踪集群内的活跃 B-OS 节点'
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -18,7 +20,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, NodeRegistry)}
 # 功能 ⊢ {Node_Registry, Init_Node, Validate_Registry}
 # =============================================================================
-
 import json
 import logging
 import os

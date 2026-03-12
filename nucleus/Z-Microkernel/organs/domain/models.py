@@ -12,6 +12,8 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -109,7 +111,7 @@ class DomainMessage:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "DomainMessage":
+    def from_dict(cls, data: dict[str, Any]) -> DomainMessage:
         """从字典创建"""
         return cls(
             id=data.get("id", str(uuid.uuid4())),
@@ -127,17 +129,17 @@ class DomainMessage:
             ttl_seconds=data.get("ttl_seconds", 300),
         )
 
-    def with_correlation(self, correlation_id: str) -> "DomainMessage":
+    def with_correlation(self, correlation_id: str) -> DomainMessage:
         """设置关联 ID"""
         self.correlation_id = correlation_id
         return self
 
-    def with_causation(self, causation_id: str) -> "DomainMessage":
+    def with_causation(self, causation_id: str) -> DomainMessage:
         """设置原因 ID"""
         self.causation_id = causation_id
         return self
 
-    def with_metadata(self, key: str, value: Any) -> "DomainMessage":
+    def with_metadata(self, key: str, value: Any) -> DomainMessage:
         """添加元数据"""
         self.metadata[key] = value
         return self

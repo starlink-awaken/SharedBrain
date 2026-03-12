@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+from __future__ import annotations
 
 import enum
 import json
@@ -170,7 +171,7 @@ class GroundTruth:
         version: str,
         files: dict[str, Any],
         expected_alignment: dict[str, Any],
-    ) -> "GroundTruth":
+    ) -> GroundTruth:
         """从人工审核创建基准真值"""
         return cls(
             id=f"GT-{int(time.time())}",

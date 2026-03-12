@@ -12,6 +12,8 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -31,7 +33,6 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from threading import RLock
-from typing import Optional
 
 from .exceptions import RouteConflictError
 
@@ -115,7 +116,7 @@ class IRouteRegistry(ABC):
         pass
 
     @abstractmethod
-    def resolve(self, uri: str) -> Optional["Target"]:
+    def resolve(self, uri: str) -> Target | None:
         """
         解析 URI 到目标处理器
 

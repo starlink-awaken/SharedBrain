@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import logging
 from dataclasses import dataclass, field
 from enum import Enum
@@ -200,7 +202,7 @@ class WorkerAbstract(BaseMembrane):
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "WorkerAbstract":
+    def from_dict(cls, data: dict[str, Any]) -> WorkerAbstract:
         """从字典创建实例"""
         capabilities = [
             WorkerCapability(

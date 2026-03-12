@@ -19,13 +19,12 @@ persistence, breach detection, and alert callbacks.
 
 from __future__ import annotations
 
+import logging
 import sqlite3
 import threading
 import time
 from collections.abc import Callable
 from pathlib import Path
-
-import logging
 
 _log = logging.getLogger(__name__)
 

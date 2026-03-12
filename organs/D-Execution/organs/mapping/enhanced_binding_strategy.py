@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+from __future__ import annotations
 
 import logging
 from abc import ABC, abstractmethod
@@ -78,7 +79,7 @@ class BindingWeights:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, float]) -> "BindingWeights":
+    def from_dict(cls, data: dict[str, float]) -> BindingWeights:
         return cls(**data)
 
 

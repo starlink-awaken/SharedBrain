@@ -46,12 +46,12 @@ import threading
 import time
 import uuid
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 
 _log = logging.getLogger(__name__)
 
-class RFCState(str, Enum):
+class RFCState(StrEnum):
     DRAFT = "DRAFT"
     VOTING = "VOTING"
     ENFORCED = "ENFORCED"

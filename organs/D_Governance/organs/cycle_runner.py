@@ -17,6 +17,7 @@ Composes Committee + ExecutionStrategy + GateReview into one coherent pipeline:
   plan() → dispatch() → gate_review() → retrospective() → archive()
 """
 
+import logging
 import re
 import subprocess
 import time
@@ -31,8 +32,6 @@ from .phase_manager import (
     WorkstreamSpec,
     WorkstreamStatus,
 )
-
-import logging
 
 _log = logging.getLogger(__name__)
 

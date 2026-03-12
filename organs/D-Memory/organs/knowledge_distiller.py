@@ -10,8 +10,9 @@ Constraint: "[!!] LLM_DRIVEN_DISTILLATION"
 Summary: '知识提纯器 (重构版)：利用大模型将原始任务日志与系统快照提炼为长期记忆与进化报告。'
 ---
 """
-# 🧠 知识提纯器 (Knowledge Distiller - KD-01)
+from __future__ import annotations
 
+# 🧠 知识提纯器 (Knowledge Distiller - KD-01)
 import logging
 import os
 import time

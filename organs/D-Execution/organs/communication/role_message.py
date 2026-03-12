@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import json
 import logging
 import uuid
@@ -73,7 +75,7 @@ class RoleMessage:
         priority: MessagePriority = MessagePriority.NORMAL,
         correlation_id: str | None = None,
         metadata: dict = None,
-    ) -> "RoleMessage":
+    ) -> RoleMessage:
         return cls(
             message_id=str(uuid.uuid4()),
             sender_role_id=sender_id,
@@ -102,7 +104,7 @@ class RoleMessage:
         )
 
     @classmethod
-    def from_json(cls, json_str: str) -> "RoleMessage":
+    def from_json(cls, json_str: str) -> RoleMessage:
         data = json.loads(json_str)
         return cls(
             message_id=data["id"],

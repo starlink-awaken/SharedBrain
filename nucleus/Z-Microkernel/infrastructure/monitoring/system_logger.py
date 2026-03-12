@@ -15,6 +15,8 @@ Tags:
 - observability
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,11 +25,8 @@ Tags:
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, SystemLogger)}
 # 功能 ⊢ {System_Logger, Init_System, Validate_Logger}
 # =============================================================================
-
-
 # 📝 SystemLogger - The structured logging system
 # Purpose: Provide structured JSON logging for the microkernel
-
 import json
 import logging
 import os

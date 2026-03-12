@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+from __future__ import annotations
 
 import logging
 import os
@@ -103,8 +104,8 @@ class SelfHealer(BaseMembrane):
 
     def scan_and_heal(
         self,
-        root: "str | None" = None,
-        patterns: "list[str] | None" = None,
+        root: str | None = None,
+        patterns: list[str] | None = None,
     ) -> dict:
         """Scan files under *root* and call :meth:`heal_file` on each.
 

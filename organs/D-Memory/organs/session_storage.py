@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+from __future__ import annotations
 
 import json
 import logging
@@ -109,7 +110,7 @@ class RoleWorkerSession:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> "RoleWorkerSession":
+    def from_dict(cls, data: dict) -> RoleWorkerSession:
         """从字典格式创建实例"""
         started_at = data.get("started_at")
         if isinstance(started_at, str):

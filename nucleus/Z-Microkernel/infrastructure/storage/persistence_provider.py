@@ -12,6 +12,8 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,8 +22,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, PersistenceProvider)}
 # 功能 ⊢ {Persistence_Provider, Init_Persistence, Validate_Provider}
 # =============================================================================
-
-
 # persistence_provider.py
 import atexit
 import logging

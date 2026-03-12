@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+from __future__ import annotations
 
 import logging
 import uuid
@@ -76,7 +77,7 @@ class MemorySnapshot:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> "MemorySnapshot":
+    def from_dict(cls, data: dict) -> MemorySnapshot:
         return cls(
             working_memory=data.get("working_memory", {}),
             episodic_memory=data.get("episodic_memory", []),
@@ -139,7 +140,7 @@ class EnhancedSession:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "EnhancedSession":
+    def from_dict(cls, data: dict[str, Any]) -> EnhancedSession:
         started_at = data.get("started_at")
         if started_at:
             if started_at.endswith("Z"):

@@ -7,6 +7,8 @@ Authority: organs/D-Execution/AGENTS.md
 Layer: L3
 ---
 """
+from __future__ import annotations
+
 import json
 import logging
 import os
@@ -235,7 +237,7 @@ class PerceptionManager(BaseMembrane):
             class FileChangeHandler(FileSystemEventHandler):
                 def __init__(
                     self,
-                    manager: "PerceptionManager",
+                    manager: PerceptionManager,
                     monitor_id: str,
                     path: str,
                     callback: Callable,

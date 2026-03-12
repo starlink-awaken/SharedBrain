@@ -12,6 +12,8 @@ Tags:
 - models
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,8 +22,6 @@ Tags:
 # 外延 ≝ {e | e ∈ D-Logos ∧ implements(e, PipelineModels)}
 # 功能 ⊢ {Pipeline_Models, Init_Pipeline, Validate_Models}
 # =============================================================================
-
-
 import json
 import uuid
 from dataclasses import dataclass, field
@@ -140,7 +140,7 @@ class PipelineState:
             )
 
     @classmethod
-    def load(cls, checkpoint_path: Path) -> "PipelineState":
+    def load(cls, checkpoint_path: Path) -> PipelineState:
         """从 checkpoint 文件加载状态"""
         data = json.loads(checkpoint_path.read_text(encoding="utf-8"))
         steps = {}
@@ -182,7 +182,7 @@ class BatchItem:
     status: StepStatus = StepStatus.PENDING
 
     @classmethod
-    def from_paths(cls, paths: list[Path]) -> list["BatchItem"]:
+    def from_paths(cls, paths: list[Path]) -> list[BatchItem]:
         """从路径列表创建批量项"""
         items = []
         for path in paths:

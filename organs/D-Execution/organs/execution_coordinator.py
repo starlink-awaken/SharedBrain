@@ -7,6 +7,7 @@ Authority: organs/D-Execution/AGENTS.md
 Layer: L3
 ---
 """
+from __future__ import annotations
 
 import asyncio
 import logging

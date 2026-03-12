@@ -7,6 +7,7 @@ Summary: Real-time EU balance monitoring with configurable alert thresholds.
 Authority: organs/D-Economy/AGENTS.md
 ---
 """
+from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -16,7 +17,6 @@ Authority: organs/D-Economy/AGENTS.md
 # 外延 ≝ {m | m ∈ D-Economy ∧ monitors(m, EU_Balances)}
 # 功能 ⊢ {StartMonitor, CheckBalances, FireAlerts, GetRecentAlerts}
 # =============================================================================
-
 import logging
 import os
 import threading

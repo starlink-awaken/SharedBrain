@@ -9,6 +9,8 @@ Version: 1.0.0
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -17,7 +19,6 @@ Authority: organs/D-Execution/AGENTS.md
 # 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, SwarmLifecycleManager)}
 # 功能 ⊢ {Swarm_Lifecycle, Lifecycle_Manager, Manager_Init}
 # =============================================================================
-
 import logging
 import time
 import uuid

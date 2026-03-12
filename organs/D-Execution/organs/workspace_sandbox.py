@@ -10,6 +10,7 @@ Constraint: "[!] COPY_ON_WRITE_SANDBOX_PROTOCOL"
 Summary: 'WorkspaceSandbox: Copy-on-Write 工作空间沙盒，支持 Agent 独立工作空间隔离'
 ---
 """
+from __future__ import annotations
 
 import hashlib
 import json
@@ -258,7 +259,7 @@ class WorkspaceSandbox(BaseMembrane):
 
     # ── 核心接口 ─────────────────────────────────────────────────
 
-    def enter(self) -> "WorkspaceSandbox":
+    def enter(self) -> WorkspaceSandbox:
         """
         创建私有工作空间（Copy-on-Write）。
         - 可写文件：复制到私有空间

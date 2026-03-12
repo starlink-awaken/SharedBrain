@@ -7,6 +7,8 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 Layer: L3
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -35,7 +37,7 @@ Implements 7 core cognitive operations as a Z-Microkernel layer service.
 import logging
 import threading
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import yaml
 
@@ -62,11 +64,11 @@ class MetaProtocolService:
     All domain organs can call these operations to enhance their decision-making.
     """
 
-    _instance: Optional['MetaProtocolService'] = None
+    _instance: MetaProtocolService | None = None
     _lock = threading.Lock()
 
     @classmethod
-    def get_instance(cls) -> 'MetaProtocolService':
+    def get_instance(cls) -> MetaProtocolService:
         """Get the singleton instance of MetaProtocolService.
 
         Thread-safe lazy initialization.

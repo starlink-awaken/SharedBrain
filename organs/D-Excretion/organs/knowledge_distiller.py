@@ -13,6 +13,8 @@ Tags:
 Authority: organs/D-Excretion/AGENTS.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,7 +23,6 @@ Authority: organs/D-Excretion/AGENTS.md
 # 外延 ≝ {e | e ∈ D-Excretion ∧ implements(e, KnowledgeDistiller)}
 # 功能 ⊢ {Knowledge_Distiller, Init_Knowledge, Validate_Distiller}
 # =============================================================================
-
 import hashlib
 import json
 import logging

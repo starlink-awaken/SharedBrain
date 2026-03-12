@@ -9,6 +9,8 @@ Version: 1.0.0
 Authority: nucleus/Z-Microkernel/AGENTS.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -17,7 +19,6 @@ Authority: nucleus/Z-Microkernel/AGENTS.md
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Provider)}
 # 功能 ⊢ {Init_Provider, Execute_Provider, Validate_Provider}
 # =============================================================================
-
 from abc import ABC, abstractmethod
 from typing import Any
 

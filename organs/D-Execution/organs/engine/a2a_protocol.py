@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+from __future__ import annotations
 
 import importlib.util
 import json
@@ -268,7 +269,7 @@ class A2AProtocol(BaseMembrane):
 
         return best_inst
 
-    def frame_to_envelope(self, frame: dict[str, Any]) -> "Any":
+    def frame_to_envelope(self, frame: dict[str, Any]) -> Any:
         """将 A2A JSON-RPC 帧转换为 MessageEnvelope（供 SynapseRouter 使用）。
 
         返回 MessageEnvelope 实例，或在无法导入时返回 None。
@@ -291,7 +292,7 @@ class A2AProtocol(BaseMembrane):
             eu_budget=meta.get("eu_budget", 0.0),
         )
 
-    def _route_via_synapse(self, envelope: "Any") -> tuple[bool, Any]:
+    def _route_via_synapse(self, envelope: Any) -> tuple[bool, Any]:
         """尝试通过 SynapseRouter 路由 MessageEnvelope。
 
         Returns:

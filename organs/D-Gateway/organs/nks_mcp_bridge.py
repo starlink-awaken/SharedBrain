@@ -13,6 +13,8 @@ Tags:
 - gateway
 ---
 """
+from __future__ import annotations
+
 import sys
 from pathlib import Path as P
 from typing import Any
@@ -58,9 +60,9 @@ class NKSMCPBridge(BaseMembrane):
 
     def __init__(
         self,
-        graph_store: "GraphStore | None" = None,
-        query_engine: "GraphQueryEngine | None" = None,
-        impact_analyzer: "ImpactAnalyzer | None" = None,
+        graph_store: GraphStore | None = None,
+        query_engine: GraphQueryEngine | None = None,
+        impact_analyzer: ImpactAnalyzer | None = None,
     ):
         """
         Initialize NKSMCPBridge.
@@ -238,7 +240,7 @@ class NKSMCPBridge(BaseMembrane):
                 "message": f"Tool execution failed: {str(e)}",
             }
 
-    def _entity_to_dict(self, entity: "Entity") -> dict[str, Any]:
+    def _entity_to_dict(self, entity: Entity) -> dict[str, Any]:
         """Convert Entity to dictionary."""
         return {
             "entity_id": entity.entity_id,

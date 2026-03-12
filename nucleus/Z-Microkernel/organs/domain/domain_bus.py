@@ -9,6 +9,8 @@ Summary: Domain Bus - Inter-Domain Communication Bus (pub/sub + RPC)
 Authority: AGENTS.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -98,7 +100,7 @@ class Event:
         )
 
     @classmethod
-    def from_message(cls, message: DomainMessage) -> "Event":
+    def from_message(cls, message: DomainMessage) -> Event:
         """从 DomainMessage 创建"""
         return cls(
             id=message.id,
@@ -127,7 +129,7 @@ class Subscription:
 
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
     domain: str = ""
-    handler: Callable[["Event"], Any] = None  # sync or async callable
+    handler: Callable[[Event], Any] = None  # sync or async callable
     event_filter: EventType | None = None
     active: bool = True
 
@@ -156,7 +158,7 @@ class IDomainBus(ABC):
     """域总线接口定义 (Abstract Base Class)"""
 
     @abstractmethod
-    async def publish(self, domain: str, event: "Event") -> bool:
+    async def publish(self, domain: str, event: Event) -> bool:
         """向指定领域发布一条事件。
 
         Args:
@@ -174,8 +176,8 @@ class IDomainBus(ABC):
 
     @abstractmethod
     def subscribe(
-        self, domain: str, handler: Callable, event_filter: "EventType | None" = None
-    ) -> "Subscription":
+        self, domain: str, handler: Callable, event_filter: EventType | None = None
+    ) -> Subscription:
         """订阅指定领域的事件。
 
         Args:
@@ -193,7 +195,7 @@ class IDomainBus(ABC):
     @abstractmethod
     async def request(
         self, domain: str, action: str, payload: dict[str, Any], timeout: float = 30.0
-    ) -> "Response":
+    ) -> Response:
         """向领域发送请求并等待响应（请求-响应模式）。
 
         Args:
@@ -212,7 +214,7 @@ class IDomainBus(ABC):
         """
 
     @abstractmethod
-    def unsubscribe(self, subscription: "Subscription") -> bool:
+    def unsubscribe(self, subscription: Subscription) -> bool:
         """取消订阅
 
         Args:
@@ -226,7 +228,7 @@ class IDomainBus(ABC):
         """
 
     @abstractmethod
-    def get_event_history(self, domain: "str | None" = None, limit: int = 100) -> "list[Event]":
+    def get_event_history(self, domain: str | None = None, limit: int = 100) -> list[Event]:
         """获取事件历史
 
         Args:
@@ -249,7 +251,7 @@ class IDomainBus(ABC):
         """
 
     @abstractmethod
-    async def emit(self, event_type: "EventType", payload: dict[str, Any]) -> dict[str, bool]:
+    async def emit(self, event_type: EventType, payload: dict[str, Any]) -> dict[str, bool]:
         """广播事件到所有已注册的域 (全局 emit)
 
         Args:
@@ -285,7 +287,7 @@ class IDomainBus(ABC):
         target: str,
         method: str,
         payload: dict[str, Any],
-        timeout: "float | None" = None,
+        timeout: float | None = None,
     ) -> Any:
         """同步 RPC 调用：调用 target 上注册的 method，返回结果
 

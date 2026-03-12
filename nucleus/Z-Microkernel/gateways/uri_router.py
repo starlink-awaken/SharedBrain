@@ -15,6 +15,8 @@ Tags:
 - holographic
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,11 +25,8 @@ Tags:
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, UriRouter)}
 # 功能 ⊢ {Uri_Router, Init_Uri, Validate_Router}
 # =============================================================================
-
-
 # URIRouter - The URI routing system
 # Purpose: Implement holographic topology routing with performance monitoring
-
 import logging
 import os
 import sys

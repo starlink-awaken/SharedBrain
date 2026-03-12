@@ -10,6 +10,8 @@ Summary: 'Backward-compat re-export shim for MetabolicWatchdog'
 Authority: organs/D-Economy/AGENTS.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -18,8 +20,6 @@ Authority: organs/D-Economy/AGENTS.md
 # 外延 ≝ {e | e ∈ D-Economy ∧ implements(e, MetabolicWatchdog)}
 # 功能 ⊢ {Metabolic_Watchdog, Init_Metabolic, Validate_Watchdog}
 # =============================================================================
-
-
 # =============================================================================
 # Backward-compat re-export shim
 # =============================================================================
@@ -29,7 +29,6 @@ Authority: organs/D-Economy/AGENTS.md
 # continue to work unchanged.
 # DO NOT add new logic here — extend nucleus.Z_Microkernel.organs.metabolic_watchdog instead.
 # =============================================================================
-
 import logging
 
 from nucleus.Z_Microkernel.organs.metabolic_watchdog import (  # noqa: F401

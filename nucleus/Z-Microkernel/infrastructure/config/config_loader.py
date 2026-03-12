@@ -15,6 +15,8 @@ Tags:
 - loader
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,11 +25,8 @@ Tags:
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, ConfigLoader)}
 # 功能 ⊢ {Config_Loader, Init_Config, Validate_Loader}
 # =============================================================================
-
-
 # ⚙️ ConfigLoader - The configuration loading system
 # Purpose: Manage microkernel configuration with 12-Factor app compliance
-
 import logging
 import os
 import re
@@ -91,7 +90,7 @@ class MicrokernelConfig:
     @classmethod
     def load(
         cls, config_path: str | Path | None = None, env_prefix: str = "MICROKERNEL_"
-    ) -> "MicrokernelConfig":
+    ) -> MicrokernelConfig:
         """
         Load configuration from YAML file with environment variable override.
 

@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+from __future__ import annotations
 
 import logging
 import time
@@ -77,7 +78,7 @@ class WorkerCapability:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> "WorkerCapability":
+    def from_dict(cls, data: dict) -> WorkerCapability:
         return cls(**data)
 
 
@@ -103,7 +104,7 @@ class WorkerMetrics:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> "WorkerMetrics":
+    def from_dict(cls, data: dict) -> WorkerMetrics:
         return cls(**data)
 
 

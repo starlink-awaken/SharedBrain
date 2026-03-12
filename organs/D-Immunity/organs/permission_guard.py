@@ -7,6 +7,8 @@ Authority: organs/D-Immunity/AGENTS.md
 Layer: L3
 ---
 """
+from __future__ import annotations
+
 """
 Permission Guard — Unified permission checking and audit for B-OS.
 

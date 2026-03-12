@@ -9,6 +9,8 @@ Version: 1.1.0
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+from __future__ import annotations
+
 import logging
 import os
 import threading

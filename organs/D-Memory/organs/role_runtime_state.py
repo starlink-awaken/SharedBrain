@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
@@ -78,7 +79,7 @@ class RoleRuntimeState:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "RoleRuntimeState":
+    def from_dict(cls, data: dict[str, Any]) -> RoleRuntimeState:
         last_active = data["last_active"]
         if isinstance(last_active, str):
             if last_active.endswith("Z"):
@@ -298,7 +299,7 @@ class RoleCheckpointStorage:
             conn.execute("CREATE INDEX IF NOT EXISTS idx_cp_role_id ON role_checkpoints(role_id)")
             conn.commit()
 
-    def save_checkpoint(self, state: "RoleRuntimeState") -> str:
+    def save_checkpoint(self, state: RoleRuntimeState) -> str:
         """保存快照，返回 checkpoint_id（UUID）。"""
         import json
         import sqlite3
@@ -315,7 +316,7 @@ class RoleCheckpointStorage:
             )
         return checkpoint_id
 
-    def restore_from_checkpoint(self, checkpoint_id: str) -> "RoleRuntimeState | None":
+    def restore_from_checkpoint(self, checkpoint_id: str) -> RoleRuntimeState | None:
         """从快照 ID 恢复 RoleRuntimeState；找不到返回 None。"""
         import json
         import sqlite3

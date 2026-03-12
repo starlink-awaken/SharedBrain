@@ -9,6 +9,8 @@ Version: 1.0.0
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -17,7 +19,6 @@ Authority: organs/D-Gateway/AGENTS.md
 # 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, RateLimiter)}
 # 功能 ⊢ {Rate_Limiter, Init_Rate, Validate_Limiter}
 # =============================================================================
-
 import logging
 import threading
 import time

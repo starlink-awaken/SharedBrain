@@ -9,6 +9,8 @@ Version: 1.0.0
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -17,7 +19,6 @@ Authority: organs/D-Gateway/AGENTS.md
 # 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, P2pDiscovery)}
 # 功能 ⊢ {P2p_Discovery, Init_P2p, Validate_Discovery}
 # =============================================================================
-
 import asyncio
 import json
 import logging
@@ -213,7 +214,7 @@ class P2PDiscovery(BaseMembrane):
 # P2PDiscovery → SynapseLink bridge (M3)
 # ---------------------------------------------------------------------------
 
-def bridge_discovery_to_synapse(discovery: "P2PDiscovery", synapse: "Any") -> None:
+def bridge_discovery_to_synapse(discovery: P2PDiscovery, synapse: Any) -> None:
     """Register a callback so UDP-discovered nodes are auto-added to SynapseLink.
 
     Patches ``discovery._handle_new_node`` to also call

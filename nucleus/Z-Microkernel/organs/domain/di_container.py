@@ -12,6 +12,8 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -66,7 +68,7 @@ class IDIContainer(ABC):
         pass
 
     @abstractmethod
-    def lifecycle(self, scope: str) -> "LifecycleManager":
+    def lifecycle(self, scope: str) -> LifecycleManager:
         """获取生命周期管理器"""
         pass
 
@@ -90,7 +92,7 @@ class LifecycleManager(ABC):
     """生命周期管理器"""
 
     @abstractmethod
-    def __enter__(self) -> "LifecycleManager":
+    def __enter__(self) -> LifecycleManager:
         pass
 
     @abstractmethod
@@ -160,7 +162,7 @@ class DIContainer(IDIContainer):
 
     def register(
         self, service: str, impl: Any, lifecycle: Lifecycle = Lifecycle.TRANSIENT
-    ) -> "DIContainer":
+    ) -> DIContainer:
         """
         注册服务
 
@@ -195,7 +197,7 @@ class DIContainer(IDIContainer):
 
     def register_factory(
         self, service: str, factory: Callable, lifecycle: Lifecycle = Lifecycle.TRANSIENT
-    ) -> "DIContainer":
+    ) -> DIContainer:
         """
         注册工厂函数
 
@@ -209,7 +211,7 @@ class DIContainer(IDIContainer):
         """
         return self.register(service, factory, lifecycle)
 
-    def register_instance(self, service: str, instance: Any) -> "DIContainer":
+    def register_instance(self, service: str, instance: Any) -> DIContainer:
         """
         注册实例
 
@@ -282,7 +284,7 @@ class DIContainer(IDIContainer):
         except KeyError:
             return default
 
-    def lifecycle(self, scope: str) -> "ScopedLifecycleManager":
+    def lifecycle(self, scope: str) -> ScopedLifecycleManager:
         """
         获取生命周期管理器
 
@@ -466,7 +468,7 @@ class ScopedLifecycleManager(LifecycleManager):
         self._scope = scope
         self._previous_scope: str | None = None
 
-    def __enter__(self) -> "ScopedLifecycleManager":
+    def __enter__(self) -> ScopedLifecycleManager:
         self._previous_scope = self._container._current_scope
         self._container._current_scope = self._scope
         return self

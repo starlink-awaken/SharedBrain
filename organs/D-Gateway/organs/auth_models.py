@@ -9,6 +9,8 @@ Version: 1.0.0
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+from __future__ import annotations
+
 import secrets
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -217,7 +219,7 @@ class JWTClaims:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> "JWTClaims":
+    def from_dict(cls, data: dict) -> JWTClaims:
         """从字典创建"""
         return cls(
             iss=data["iss"],

@@ -15,6 +15,7 @@ Tags:
 - collection
 ---
 """
+from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -24,11 +25,8 @@ Tags:
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, MetricsCollector)}
 # 功能 ⊢ {Metrics_Collector, Init_Metrics, Validate_Collector}
 # =============================================================================
-
-
 # 📊 MetricsCollector - The metrics collection system
 # Purpose: Collect and expose Prometheus metrics for the microkernel
-
 import functools
 import logging
 import os

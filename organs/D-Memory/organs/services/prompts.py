@@ -9,6 +9,7 @@ Summary: "Shared prompt templates for the D-Memory cognitive sifter."
 Authority: AGENTS.md
 ---
 """
+from __future__ import annotations
 
 # Memory Sifter Prompts
 

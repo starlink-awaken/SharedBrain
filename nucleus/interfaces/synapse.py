@@ -15,6 +15,7 @@ MessageEnvelope protocol:
 - payload: arbitrary JSON-serializable dict
 - TTL is not enforced at interface level; workers must check timestamp
 """
+from __future__ import annotations
 
 __all__ = ["ISynapseWorker", "AgentCard", "MessageEnvelope", "Receipt", "VALID_TYPES"]
 
@@ -249,7 +250,7 @@ class ISynapseWorker(ABC):
             No exceptions should be raised by this method.
         """
 
-    async def execute(self, envelope: "MessageEnvelope") -> "MessageEnvelope":
+    async def execute(self, envelope: MessageEnvelope) -> MessageEnvelope:
         """Execute a task asynchronously and return a result envelope.
 
         Optional async counterpart to :meth:`accept`.  The default

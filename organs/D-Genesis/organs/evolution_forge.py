@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+from __future__ import annotations
 
 import logging
 import os
@@ -198,7 +199,7 @@ class EvolutionForge(BaseMembrane):
         source: str,
         content: str,
         consumed_eu: float,
-        trace_ctx: "TraceContext | None" = None,
+        trace_ctx: TraceContext | None = None,
     ) -> None:
         """Score a completed task and enqueue its metrics for persistence.
 

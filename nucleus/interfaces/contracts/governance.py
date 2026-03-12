@@ -10,6 +10,7 @@ Keywords: [governance, adr, cognitive-loop, contract]
 ---
 D-Governance API Contracts — authoritative signatures for governance organs.
 """
+from __future__ import annotations
 
 # ---------------------------------------------------------------------------
 # ADR Status — valid string values for transition()

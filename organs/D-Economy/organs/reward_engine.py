@@ -12,6 +12,8 @@ Constraint: "[!!] MODEL_DRIVEN_REWARD"
 Summary: '奖惩引擎 v2.0：基于 MEMRL 模型的价值反馈处理，实现任务执行质量与节点信誉的深度闭环。'
 ---
 """
+from __future__ import annotations
+
 # 🎁 奖惩引擎 v2.0 (Reward & Reputation Engine - RR-01)
 # 职责: 基于物理 Experience，动态计算 Utility 并调整 Worker 权重。
 

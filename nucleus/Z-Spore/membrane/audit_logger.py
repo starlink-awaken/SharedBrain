@@ -12,6 +12,8 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -87,7 +89,7 @@ class AuditEvent:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> "AuditEvent":
+    def from_dict(cls, data: dict) -> AuditEvent:
         """从字典创建"""
         timestamp = data.get("timestamp", datetime.now())
         if isinstance(timestamp, str):
@@ -114,7 +116,7 @@ class AuditEvent:
         return json.dumps(self.to_dict(), ensure_ascii=False)
 
     @classmethod
-    def from_json(cls, json_str: str) -> "AuditEvent":
+    def from_json(cls, json_str: str) -> AuditEvent:
         """从 JSON 字符串创建"""
         return cls.from_dict(json.loads(json_str))
 
