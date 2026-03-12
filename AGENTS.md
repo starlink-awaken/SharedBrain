@@ -62,7 +62,7 @@ organs/D-* → nucleus/Z-Microkernel → nucleus/Z-Core → nucleus/Z-Spore
 
 - `BOS_API_PORT=7420`  — FastAPI RPC
 - `BOS_HEALTH_PORT=8080` — health/metrics
-- `BOS_MCP_SSE_PORT=7421` — MCP HTTP/SSE for external CLI agents
+- `BOS_MCP_PORT=7421` — MCP HTTP/SSE for external CLI agents
 - Symlinks: `organs/D_*→D-*`, `nucleus/Z_Core→Z-Core`, `nucleus/Z_Microkernel→Z-Microkernel`, `nucleus/Z_Spore→Z-Spore`
 
 ## ⚡ Mandatory commands

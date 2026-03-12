@@ -132,7 +132,7 @@ def _ensure_router_loaded() -> tuple[bool, Any]:
 # Port configuration
 # ---------------------------------------------------------------------------
 BOS_API_PORT: int = int(os.environ.get("BOS_API_PORT", "7420"))
-BOS_MCP_PORT: int = int(os.environ.get("BOS_MCP_PORT", "7433"))
+BOS_MCP_PORT: int = int(os.environ.get("BOS_MCP_PORT", "7421"))
 
 # ---------------------------------------------------------------------------
 # Version & startup tracking

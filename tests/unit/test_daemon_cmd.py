@@ -173,6 +173,16 @@ def test_daemon_start_launches_api_and_health_processes(tmp_path):
     assert "mgr.stop()" in popen_calls[2][2]
 
 
+def test_daemon_cmd_default_mcp_port_matches_status_module() -> None:
+    """CLI daemon and status views must agree on the default MCP port."""
+    daemon_cmd = _import_daemon_cmd()
+
+    from bin.bos_cli import status as status_module
+
+    assert daemon_cmd.BOS_MCP_PORT == 7421
+    assert status_module._MCP_PORT == daemon_cmd.BOS_MCP_PORT
+
+
 # ===========================================================================
 # Test 5 — daemon_stop: no PID file
 # ===========================================================================
