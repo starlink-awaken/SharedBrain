@@ -742,16 +742,3 @@ bos results show <task_id>             # show full output for a task
 | `list` | List all stored task results |
 | `show` | Display full output for a specific task |
 
----
-
-## bos dashboard
-
-Display the real-time SLO and system health dashboard in the terminal.
-
-```bash
-bos dashboard                          # show live dashboard
-```
-
-Shows active SLO windows, health metrics, agent activity, and EU usage across all domains.
-Equivalent to `bos status` with richer SLO detail.
-
