@@ -20,9 +20,7 @@ import os
 import re
 from pathlib import Path
 
-from organs.D_Execution.organs.engine.archetype_distiller import Distiller
 
-# =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
 # Microkernel_Component ≡ System_Bus
@@ -63,6 +61,7 @@ class RefinementDaemon:
                 src_path, category = match.groups()
                 _log.info("  ✨ 识别到进化候选者: {src_path} -> {category}")
                 # 执行物理萃取
+from organs.D_Execution.organs.engine.archetype_distiller import Distiller  # noqa: PLC0415
                 Distiller.distill(src_path, category)
                 return True
 

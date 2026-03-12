@@ -620,4 +620,70 @@ complete when all injected tasks reach the `synthesized` stage.
 
 ---
 
+## 11. Smoke Testing
+
+Run these commands after every fresh deployment to verify the system is
+operational end-to-end.
+
+### 11.1 Docker Compose deployment
+
+```bash
+# Start the stack
+docker compose up -d
+
+# Wait for daemon to become healthy (up to 60 s)
+timeout 60 bash -c 'until curl -sf http://localhost:7420/health/simple; do sleep 2; done'
+
+# Verify health endpoint returns status
+curl -s http://localhost:7420/health | python3 -m json.tool
+
+# Verify readiness probe (returns 200 when fully initialised)
+curl -sf http://localhost:7420/ready && echo "READY"
+
+# Quick RPC smoke call
+curl -s -X POST http://localhost:7420/bos/rpc \
+  -H "Content-Type: application/json" \
+  -d '{"method":"ping","params":{}}' | python3 -m json.tool
+
+# Check metrics endpoint is reachable
+curl -sf http://localhost:7420/metrics | head -5
+
+# Tear down
+docker compose down
+```
+
+### 11.2 Kubernetes deployment
+
+```bash
+# Apply manifests
+kubectl apply -f deployment/k8s/
+
+# Wait for pod to be ready
+kubectl wait --for=condition=ready pod -l app=sharedbrain-bos --timeout=120s
+
+# Port-forward and smoke-test
+kubectl port-forward svc/sharedbrain-bos 7420:7420 &
+PF_PID=$!
+sleep 3
+
+curl -s http://localhost:7420/health | python3 -m json.tool
+curl -sf http://localhost:7420/ready && echo "READY"
+
+kill $PF_PID
+```
+
+### 11.3 Automated smoke test via pytest
+
+The contract test suite validates the API surface without requiring a running
+server — safe to execute in CI immediately after install:
+
+```bash
+python3 -m pytest tests/unit/nucleus/Z-Microkernel/ \
+  -q --override-ini="addopts=" --tb=short -v
+```
+
+Expected output: all tests pass or skip (no failures).
+
+---
+
 *Last updated: 2026-01-15 | Maintainer: @Prime | Version: 2.0.0*

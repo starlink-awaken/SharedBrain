@@ -108,6 +108,7 @@ class BOSJsonFormatter(logging.Formatter):
         timestamp = ts.strftime("%Y-%m-%dT%H:%M:%S.") + f"{ts.microsecond // 1000:03d}Z"
 
         payload: dict[str, Any] = {
+            "schema_version": "1.0",
             "timestamp": timestamp,
             "level": record.levelname,
             "message": record.getMessage(),

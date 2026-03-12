@@ -63,6 +63,7 @@ except ImportError:
     class _JSONFormatter(logging.Formatter):
         def format(self, record: logging.LogRecord) -> str:  # type: ignore[override]
             return json.dumps({
+                "schema_version": "1.0",
                 "time": self.formatTime(record),
                 "level": record.levelname,
                 "name": record.name,
