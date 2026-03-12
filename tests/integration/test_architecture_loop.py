@@ -18,33 +18,12 @@ from __future__ import annotations
 # 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
 # =============================================================================
 import os
-import sys
-from pathlib import Path
 
-# Setup paths like daemon
-BOS_ROOT = Path(os.getcwd())
-os.environ["BOS_ROOT"] = str(BOS_ROOT)
+from nucleus.Z_Microkernel.mesh.synapse.hub import SynapseHub
+from organs.D_Economy.organs.energy_ledger import EnergyLedger
 
-try:
-    # 尝试从 engine 包导入 (如果 organs/D-Execution/organs 在 sys.path)
-    from energy_ledger import EnergyLedger
-    from engine.synapse_hub import SynapseHub
-except ImportError:
-    # 兼容性回退
-    root_path = Path(__file__).parent.parent.parent.parent
-
-    # organs/D-Execution/organs/engine
-    engine_path = root_path / "organs/D-Execution/organs/engine"
-    if str(engine_path) not in sys.path:
-        sys.path.insert(0, str(engine_path))
-
-    # organs/D-Economy/organs
-    economy_path = root_path / "organs/D-Economy/organs"
-    if str(economy_path) not in sys.path:
-        sys.path.insert(0, str(economy_path))
-
-    from energy_ledger import EnergyLedger
-    from synapse_hub import SynapseHub
+BOS_ROOT = os.getcwd()
+os.environ["BOS_ROOT"] = BOS_ROOT
 
 
 def test_loop():

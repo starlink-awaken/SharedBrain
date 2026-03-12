@@ -384,3 +384,16 @@
   - `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_integration.py`
   - 共 `19 passed in 0.27s`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_usage.py` 从 `sys.path` 注入与裸 `synapse_hub` 导入收敛到 canonical `nucleus.Z_Microkernel.mesh.synapse.hub`
+- 已新增 `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_usage_import_hygiene.py`，锁定不再允许 `sys.path.insert` 与裸 `from synapse_hub import ...`
+- 已将 `tests/integration/test_architecture_loop.py` 从 `try/except + sys.path` 兼容导入收敛到 canonical：
+  - `from organs.D_Economy.organs.energy_ledger import EnergyLedger`
+  - `from nucleus.Z_Microkernel.mesh.synapse.hub import SynapseHub`
+- 已新增 `tests/integration/test_architecture_loop_import_hygiene.py`，锁定上述 canonical import 约束
+- 已验证：
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_usage_import_hygiene.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_usage.py`
+  - `tests/integration/test_architecture_loop_import_hygiene.py`
+  - `tests/integration/test_architecture_loop.py`
+  - 共 `4 passed in 0.20s`
+  - 上述目标文件 `ruff check` 全绿

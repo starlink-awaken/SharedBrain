@@ -17,18 +17,10 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestSynapseUsage)}
 # 功能 ⊢ {Test_Synapse, Synapse_Usage, Usage_Init}
 # =============================================================================
-import os
-import sys
 import unittest
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-# --- 🚀 B-OS 环境神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs/engine"))
-
-from synapse_hub import SynapseHub
+from nucleus.Z_Microkernel.mesh.synapse.hub import SynapseHub
 
 
 class TestSynapseUsage(unittest.TestCase):
