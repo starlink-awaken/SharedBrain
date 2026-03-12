@@ -17,7 +17,7 @@ __all__ = ["BosDaemon", "metrics"]
 def __getattr__(name: str):
     """Lazy export to avoid pre-importing ``bos_daemon.main`` during ``-m`` runs."""
     if name in {"BosDaemon", "metrics"}:
-        from bos_daemon.main import BosDaemon, metrics
+        from .main import BosDaemon, metrics
 
         exports = {"BosDaemon": BosDaemon, "metrics": metrics}
         return exports[name]

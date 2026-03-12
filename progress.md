@@ -490,3 +490,13 @@
   - `tests/unit/nucleus/test_m20_synapse_coverage.py`
   - 共 `55 passed in 0.54s`
   - 上述目标文件 `ruff check` 全绿
+- 已修复 `nucleus/Z-Microkernel/infrastructure/bos_daemon/__init__.py` 的真实 canonical import 回归：
+  - `__getattr__` 不再使用短模块名 `from bos_daemon.main import ...`
+  - 当前改为包内相对导入 `from .main import BosDaemon, metrics`
+  - 这修复了 `from nucleus.Z_Microkernel.infrastructure.bos_daemon import BosDaemon` 直接触发 `ModuleNotFoundError: No module named 'bos_daemon'` 的问题
+- 已扩展 `tests/unit/nucleus/bos_daemon/test_package_imports.py`，新增 canonical package lazy import 回归用例
+- 已验证：
+  - `tests/unit/nucleus/bos_daemon/test_package_imports.py`
+  - `from nucleus.Z_Microkernel.infrastructure.bos_daemon import BosDaemon`
+  - 共 `2 passed in 0.18s`
+  - 上述目标文件 `ruff check` 全绿
