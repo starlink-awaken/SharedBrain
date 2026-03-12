@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 import os
-import sys
+
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -68,18 +68,7 @@ Tags:
 _log = logging.getLogger(__name__)
 BOS_ROOT = Path(__file__).parent.parent.parent.parent
 
-# Setup paths
-BOS_ROOT = Path(__file__).parent.parent.parent.parent
-sys.path.insert(0, str(BOS_ROOT))
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "core"))
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "interfaces"))
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "organs"))
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "engine"))
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "config"))
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "security"))
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "metrics"))
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "logging"))
-sys.path.insert(0, str(BOS_ROOT / "organs" / "D-Execution" / "organs"))
+# BOS_ROOT available for downstream absolute-import bootstrap when needed
 
 # Import Harness V2 components
 _log = logging.getLogger(__name__)
