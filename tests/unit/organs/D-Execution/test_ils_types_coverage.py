@@ -5,8 +5,8 @@ Tests all enums, dataclasses, properties, and exception types.
 """
 from __future__ import annotations
 
-import sys
 import os
+import sys
 import time
 import unittest
 
@@ -17,17 +17,17 @@ _ORGANS_DIR = os.path.join(
 sys.path.insert(0, os.path.abspath(_ORGANS_DIR))
 
 from ils_types import (
-    DecisionEnum,
-    RiskLevel,
-    EventType,
     ActionIntent,
-    AuthorizationResult,
-    GovernanceDecision,
-    ValidationResult,
-    RiskAssessment,
-    Event,
     AuthorizationError,
+    AuthorizationResult,
+    DecisionEnum,
+    Event,
+    EventType,
+    GovernanceDecision,
+    RiskAssessment,
+    RiskLevel,
     ValidationError,
+    ValidationResult,
 )
 
 

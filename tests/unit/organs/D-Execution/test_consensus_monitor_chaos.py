@@ -42,7 +42,8 @@ def _import_cm():
         from organs.D_Execution.organs.engine.consensus_monitor import ConsensusMonitor
         return ConsensusMonitor
     except ImportError:
-        import sys, os
+        import os
+        import sys
         sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../../organs/D-Execution/organs/engine"))
         from consensus_monitor import ConsensusMonitor  # type: ignore[no-redef]
         return ConsensusMonitor
@@ -100,7 +101,7 @@ class TestConsensusMonitorChaos(unittest.TestCase):
         monitor = self._make_monitor()
         worker_ids = self._worker_ids(N_WORKERS)
 
-        group = monitor.create_group("chaos-early-stop", worker_ids, threshold=THRESHOLD)
+        _group = monitor.create_group("chaos-early-stop", worker_ids, threshold=THRESHOLD)
 
         early_stop_at: list[int] = []
         results_fed = 0
@@ -228,7 +229,7 @@ class TestConsensusMonitorChaos(unittest.TestCase):
                 consensus_reached_at = i + 1
                 break  # Stop once consensus fires
 
-        status = monitor.get_group_status("chaos-failure")
+        _status = monitor.get_group_status("chaos-failure")
 
         # With 60 % failure rate, failure-side consensus should trigger early
         if consensus_reached_at is not None:

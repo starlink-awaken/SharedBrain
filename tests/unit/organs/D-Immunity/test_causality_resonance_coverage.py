@@ -18,14 +18,22 @@ _ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../.."))
 sys.path.insert(0, _ROOT)
 
 from organs.D_Immunity.organs.causality_resonance_engine import (
-    _CausalityResonanceEngine,
     CRE,
-    verify_authority_chain as fn_verify,
-    emit_ripple as fn_emit,
-    verify_chain_depth as fn_depth,
-    scan_orphan_nodes as fn_scan,
-    _find_event_db,
+    _CausalityResonanceEngine,
     _ensure_event_table,
+    _find_event_db,
+)
+from organs.D_Immunity.organs.causality_resonance_engine import (
+    emit_ripple as fn_emit,
+)
+from organs.D_Immunity.organs.causality_resonance_engine import (
+    scan_orphan_nodes as fn_scan,
+)
+from organs.D_Immunity.organs.causality_resonance_engine import (
+    verify_authority_chain as fn_verify,
+)
+from organs.D_Immunity.organs.causality_resonance_engine import (
+    verify_chain_depth as fn_depth,
 )
 
 
@@ -161,13 +169,12 @@ class TestEmitRipple(unittest.TestCase):
 
     def test_emit_with_tmp_db(self):
         """emit_ripple with a writable DB should insert a row."""
-        import sqlite3
         with tempfile.TemporaryDirectory() as tmp:
             db_path = os.path.join(tmp, "event_log.db")
             # Pre-create the DB and table
             _ensure_event_table(Path(db_path))
             # Patch the DB path via environment
-            old = os.environ.get("BOS_ROOT")
+            _old = os.environ.get("BOS_ROOT")
             # Emit ripple without BOS_ROOT override — just ensure no raise
             self.engine.emit_ripple("/path/to/file.md", "CRE_TEST")
 

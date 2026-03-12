@@ -149,19 +149,17 @@ class URIRouter:
         self._active_routes.set(total_routes)
 
     def _auto_register_execution_organs(self):
-        """Auto-register D-Execution organs."""
+        """Auto-register D-Execution organs via proper package imports."""
         try:
-            sys.path.insert(0, "organs/D-Execution/organs")
-
-            from execution_coordinator import Coordinator
+            from organs.D_Execution.organs.execution_coordinator import Coordinator  # noqa: PLC0415
 
             self.register("execution", "coordinator", Coordinator.call)
 
-            from agent_orchestrator import Orchestrator
+            from organs.D_Execution.organs.agent_orchestrator import Orchestrator  # noqa: PLC0415
 
             self.register("agent", "orchestrator", Orchestrator)
 
-            from tool_dispatcher import Dispatcher
+            from organs.D_Execution.organs.tool_dispatcher import Dispatcher  # noqa: PLC0415
 
             self.register("tool", "dispatcher", Dispatcher.call)
 

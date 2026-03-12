@@ -35,21 +35,16 @@ if str(ROOT) not in sys.path:
 try:
     from organs.D_Governance.organs.committee import (
         Committee,
-        CommitteeCharter,
-        CommitteeFactory,
-        CommitteeRole,
-        DecisionAuthority,
-        RoleType,
-    )
+            CommitteeFactory,
+            DecisionAuthority,
+        )
     _HAS_COMMITTEE = True
 except ImportError:
     _HAS_COMMITTEE = False
 
 try:
     from organs.D_Governance.organs.adr_storage import (
-        ADR_ACCEPTED,
-        ADR_DECIDED,
-        ADR_DRAFT,
+                ADR_DRAFT,
         ADR_REVIEW,
         ADR_SUPERSEDED,
         ADRRecord,
@@ -62,8 +57,7 @@ except ImportError:
 try:
     from organs.D_Governance.organs.cognitive_loop import (
         CognitiveLoop,
-        CognitiveLoopPhase,
-        LoopIteration,
+            LoopIteration,
     )
     _HAS_LOOP = True
 except ImportError:
@@ -72,8 +66,7 @@ except ImportError:
 try:
     from organs.D_Governance.organs.execution_strategy import (
         StrategyContext,
-        StrategyMode,
-        StrategySelector,
+            StrategySelector,
     )
     _HAS_STRATEGY = True
 except ImportError:
@@ -84,18 +77,15 @@ try:
         GateReview,
         WorkflowEngine,
         WorkflowPhase,
-        WorkstreamSpec,
-    )
+        )
     _HAS_WORKFLOW = True
 except ImportError:
     _HAS_WORKFLOW = False
 
 try:
     from organs.D_Governance.organs.audit_query import (
-        SEVERITY_ERROR,
-        SEVERITY_INFO,
-        SEVERITY_WARN,
-        AuditEvent,
+            SEVERITY_INFO,
+            AuditEvent,
         AuditQueryEngine,
     )
     _HAS_AUDIT = True

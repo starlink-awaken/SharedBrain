@@ -10,7 +10,7 @@ Authority: docs/AGENTS.md
 **Prerequisites:** Python 3.13+, the repo cloned and core dependencies installed.
 
 ```bash
-cd /Volumes/Model/Workspace/SharedBrain
+cd "$(git rev-parse --show-toplevel)"  # or: cd /path/to/SharedBrain
 python3.13 -m venv .venv && source .venv/bin/activate
 pip install -r requirements/core.txt
 ```

@@ -29,7 +29,7 @@ from nucleus.interfaces.structured_errors import (
 # ---------------------------------------------------------------------------
 
 def _make_base(**kwargs) -> StructuredError:
-    defaults = dict(code="TEST_CODE", message="test message", domain="test-domain")
+    defaults = dict(code="TEST_CODE", message="test message", domain="test-domain")  # noqa: C408
     defaults.update(kwargs)
     return StructuredError(**defaults)
 

@@ -36,9 +36,7 @@ if str(ROOT) not in sys.path:
 try:
     from organs.D_Monitoring.organs.prometheus_bridge import (
         PrometheusBridge,
-        _MetricDescriptor,
-        _MetricSample,
-    )
+            )
     _HAS_BRIDGE = True
 except ImportError:
     _HAS_BRIDGE = False
@@ -252,7 +250,7 @@ class TestTraceIntegratorMocked:
         mock_tc.return_value = mock_tc
         mock_span.return_value = mock_span
 
-        patches = {
+        _patches = {
             "nucleus.interfaces.trace_context.TraceContext": mock_tc,
             "nucleus.interfaces.trace_context.TraceSpan": mock_span,
         }

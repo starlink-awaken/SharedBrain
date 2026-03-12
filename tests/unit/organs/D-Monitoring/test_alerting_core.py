@@ -73,7 +73,7 @@ except ImportError:
 
 # AuditQueryEngine lives in D_Governance but is cross-domain
 try:
-    from organs.D_Governance.organs.audit_query import AuditQueryEngine
+    # AuditQueryEngine import removed (unused)
     _HAS_AUDIT = True
 except ImportError:
     _HAS_AUDIT = False
