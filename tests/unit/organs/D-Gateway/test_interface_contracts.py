@@ -31,7 +31,6 @@ declared Protocols, and verify the version-header middleware.
 """
 
 import os
-from unittest.mock import MagicMock
 
 import pytest
 
@@ -48,7 +47,7 @@ from organs.D_Gateway.organs.rate_limiter import RateLimiter
 # ---------------------------------------------------------------------------
 
 def _make_oauth2() -> OAuth2Server:
-    return OAuth2Server(jwt_secret="contract-test-secret")
+    return OAuth2Server(jwt_secret="contract-test-secret-key-32-bytes!!")
 
 def _make_rate_limiter() -> RateLimiter:
     return RateLimiter(cleanup_interval=999999)
@@ -118,23 +117,35 @@ def test_api_gateway_accepts_mock_satisfying_ioauth2server():
     """APIGateway constructor accepts any mock that satisfies IOAuth2Server."""
     from organs.D_Gateway.organs.api_gateway import APIGateway
 
-    mock_oauth2 = MagicMock(spec=["validate_token", "issue_token", "list_clients"])
-    mock_oauth2.list_clients.return_value = []
+    class OAuth2Stub:
+        def validate_token(self, token):  # noqa: ANN001
+            return None
+
+        def issue_token(self, *args, **kwargs):  # noqa: ANN002, ANN003
+            return None
+
+        def list_clients(self):
+            return []
+
     limiter = _make_rate_limiter()
 
     # Should construct without error
-    gw = APIGateway(oauth2_server=mock_oauth2, rate_limiter=limiter)
+    gw = APIGateway(oauth2_server=OAuth2Stub(), rate_limiter=limiter)
     assert gw is not None
 
 def test_api_gateway_accepts_mock_satisfying_irate_limiter():
     """APIGateway constructor accepts any mock that satisfies IRateLimiter."""
     from organs.D_Gateway.organs.api_gateway import APIGateway
 
-    oauth2 = _make_oauth2()
-    mock_limiter = MagicMock(spec=["is_allowed"])
-    mock_limiter._buckets = {}  # health_check accesses this
+    class RateLimiterStub:
+        def __init__(self) -> None:
+            self._buckets = {}
 
-    gw = APIGateway(oauth2_server=oauth2, rate_limiter=mock_limiter)
+        def is_allowed(self, client_ip, route_path, config):  # noqa: ANN001
+            return True
+
+    oauth2 = _make_oauth2()
+    gw = APIGateway(oauth2_server=oauth2, rate_limiter=RateLimiterStub())
     assert gw is not None
 
 # ---------------------------------------------------------------------------

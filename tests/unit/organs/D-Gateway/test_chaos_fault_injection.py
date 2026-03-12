@@ -48,7 +48,7 @@ from organs.D_Gateway.organs.rate_limiter import RateLimitConfig, RateLimiter, T
 # ---------------------------------------------------------------------------
 
 def _make_fresh_oauth2() -> OAuth2Server:
-    return OAuth2Server(jwt_secret="test-secret-key-for-chaos-tests")
+    return OAuth2Server(jwt_secret="test-secret-key-for-chaos-tests-32!!")
 
 def _open_breaker(cb: _CircuitBreaker) -> None:
     for _ in range(cb.FAILURE_THRESHOLD):
@@ -264,7 +264,7 @@ def test_api_gateway_health_check_with_no_nodes_returns_valid_dict():
     from organs.D_Gateway.organs.rate_limiter import RateLimiter
 
     gw = APIGateway(
-        oauth2_server=OAuth2Server(jwt_secret="test-key"),
+        oauth2_server=OAuth2Server(jwt_secret="test-key-with-32-bytes-minimum!!"),
         rate_limiter=RateLimiter(cleanup_interval=999999),
     )
 
@@ -282,11 +282,18 @@ def test_api_gateway_health_check_oauth2_raises_records_degraded():
     from organs.D_Gateway.organs.api_gateway import APIGateway
     from organs.D_Gateway.organs.rate_limiter import RateLimiter
 
-    bad_oauth2 = MagicMock()
-    bad_oauth2.list_clients = MagicMock(side_effect=RuntimeError("oauth2 unavailable"))
+    class BadOAuth2Stub:
+        def validate_token(self, token):  # noqa: ANN001
+            return None
+
+        def issue_token(self, *args, **kwargs):  # noqa: ANN002, ANN003
+            return None
+
+        def list_clients(self):
+            raise RuntimeError("oauth2 unavailable")
 
     gw = APIGateway(
-        oauth2_server=bad_oauth2,
+        oauth2_server=BadOAuth2Stub(),
         rate_limiter=RateLimiter(cleanup_interval=999999),
     )
 

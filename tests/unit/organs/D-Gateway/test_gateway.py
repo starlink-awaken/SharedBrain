@@ -226,7 +226,7 @@ class TestOAuth2Server(unittest.TestCase):
     def setUp(self):
         """测试前准备"""
         self.server = OAuth2Server(
-            jwt_secret="test-secret-key", jwt_issuer="test-gateway", access_token_lifetime=3600
+            jwt_secret="test-secret-key-for-gateway-tests!!", jwt_issuer="test-gateway", access_token_lifetime=3600
         )
 
         # 注册测试客户端
@@ -363,7 +363,7 @@ class TestOAuth2Server(unittest.TestCase):
         """ISC-43: TestOAuth2Server validates expired token returns 401"""
         # 创建已过期服务器
         expired_server = OAuth2Server(
-            jwt_secret="test-secret",
+            jwt_secret="test-secret-key-with-32-bytes!!!",
             access_token_lifetime=-1,  # 立即过期
         )
 
@@ -527,7 +527,7 @@ class TestAPIGateway(unittest.TestCase):
 
     def test_api_gateway_registration(self):
         """ISC-17: APIGateway class with register_route method"""
-        oauth_server = OAuth2Server(jwt_secret="test-secret")
+        oauth_server = OAuth2Server(jwt_secret="test-secret-key-with-32-bytes!!!")
         rate_limiter = RateLimiter()
         gateway = APIGateway(oauth_server, rate_limiter)
 
@@ -678,7 +678,7 @@ class TestWSServerMock(unittest.TestCase):
 
     def setUp(self):
         """测试前准备"""
-        self.oauth_server = OAuth2Server(jwt_secret="test-secret")
+        self.oauth_server = OAuth2Server(jwt_secret="test-secret-key-with-32-bytes!!!")
 
         # 注册测试客户端
         client = OAuth2Client(grant_types=[GrantType.CLIENT_CREDENTIALS], scopes={"read", "write"})
@@ -851,7 +851,7 @@ class TestIntegration(unittest.TestCase):
     def test_full_oauth2_flow(self):
         """完整 OAuth2 流程测试"""
         # 创建服务器
-        server = OAuth2Server(jwt_secret="integration-test-secret")
+        server = OAuth2Server(jwt_secret="integration-test-secret-key-32!!")
 
         # 注册客户端
         client = OAuth2Client(
@@ -888,7 +888,7 @@ class TestIntegration(unittest.TestCase):
     def test_gateway_with_oauth2(self):
         """API 网关与 OAuth2 集成测试"""
         # 创建组件
-        oauth_server = OAuth2Server(jwt_secret="test-secret")
+        oauth_server = OAuth2Server(jwt_secret="test-secret-key-with-32-bytes!!!")
         rate_limiter = RateLimiter()
         gateway = APIGateway(oauth_server, rate_limiter)
 
