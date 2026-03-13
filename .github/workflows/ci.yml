@@ -89,6 +89,12 @@ jobs:
           name: ruff-report
           path: /tmp/ruff_report.json
 
+      - name: Type check (mypy)
+        continue-on-error: true
+        run: |
+          pip install mypy --quiet
+          python3 -m mypy nucleus/ organs/ --ignore-missing-imports --no-error-summary --python-version=3.13 2>&1 | tail -5
+
   security-scan:
     name: Dependency Security Scan
     runs-on: ubuntu-latest
