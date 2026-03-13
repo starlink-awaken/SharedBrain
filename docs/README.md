@@ -110,3 +110,23 @@ Governance records, architectural decision records (ADRs), technical debt ledger
 
 **Maintainer**: Architecture team
 **Last reviewed**: 2026-03-07
+
+---
+
+## 🌐 Documentation Language Policy
+
+All **user-facing documentation** in this repository is written in **English**.
+This includes all files under `docs/`, the root `README.md`, `CHANGELOG.md`,
+`CONTRIBUTING.md`, and any public-facing guides.
+
+Internal developer notes, inline code comments, and retrospective process
+documents (e.g., files under `docs/90-internal/`) may contain Chinese
+annotations where the original author wrote in Chinese. New contributions must
+use English for all documentation outside `docs/90-internal/`.
+
+| Context | Language requirement |
+|---------|---------------------|
+| User guides, API docs, architecture docs | **English only** |
+| Code comments (`# …`) | English preferred; Chinese permitted |
+| `docs/90-internal/` process notes | English preferred; Chinese permitted |
+| Commit messages | **English only** |

@@ -32,6 +32,7 @@ not present.
 """
 
 import asyncio
+import importlib
 import json
 import logging
 import os
@@ -203,9 +204,26 @@ async def heartbeat_loop() -> None:
         await asyncio.sleep(15)
 
 
+def _register_rate_limiter() -> None:
+    """Wire the D-Immunity PersistentRateLimiter into the nucleus registry (TD-023).
+
+    Uses dynamic import to avoid a nucleus → organs layer violation.
+    If the organ is unavailable the daemon continues without rate limiting.
+    """
+    try:
+        mod = importlib.import_module("organs.D_Immunity.organs.persistent_rate_limiter")
+        from nucleus.interfaces.rate_limiter import register_rate_limiter  # noqa: PLC0415
+
+        register_rate_limiter(mod.PersistentRateLimiter())
+        _log.info("✅ [Daemon] Rate limiter registered (PersistentRateLimiter).")
+    except Exception:  # noqa: BLE001
+        _log.warning("⚠️ [Daemon] Rate limiter unavailable, running without rate limiting.")
+
+
 @asynccontextmanager
 async def _lifespan(application: FastAPI):  # noqa: ARG001
     """FastAPI lifespan context — starts the heartbeat task on startup."""
+    _register_rate_limiter()
     task = asyncio.create_task(heartbeat_loop())
     _log.info("🚀 [Daemon] B-OS Heartbeat activated.")
     try:

@@ -536,7 +536,7 @@ all BOS-URI endpoints.
 
 - [GETTING_STARTED.md](./GETTING_STARTED.md) — installation and first steps
 - [ARCHITECTURE_SIMPLIFIED.md](./ARCHITECTURE_SIMPLIFIED.md) — plain-English architecture
-- [DEPLOYMENT.md](./DEPLOYMENT.md) — production configuration
+- [Deployment Guide](../40-operations/42-deployment-guide.md) — production configuration
 - [20-architecture/30-bos-uri-contract-protocol.md](./20-architecture/30-bos-uri-contract-protocol.md) — full BOS-URI specification
 
 ---

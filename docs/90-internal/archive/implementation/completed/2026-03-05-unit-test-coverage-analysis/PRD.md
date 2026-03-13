@@ -161,7 +161,7 @@ Authority: docs/AGENTS.md
 |------|--------|--------|-------------|
 | immunity_guard.py | 318 | 32% | 103-153, 229-285, 553-578, 582-606, 610-628 |
 | syntax_auditor.py | 178 | 0% | 27-378 (全部) |
-| secret_shield.py | TBD | TBD | 需要创建测试文件 |
+| secret_shield.py | N/A | Not yet covered | Test file not yet created |
 
 ### 5. 建议优先补充的测试用例
 

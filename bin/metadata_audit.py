@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Metadata audit — checks YAML frontmatter presence on B-OS Python modules.
 
+Also performs topology checks:
+  - Cross-organ imports (organs.D_X importing from organs.D_Y)
+  - Non-canonical BaseMembrane import paths
+  - Missing BaseMembrane inheritance for registered organ classes
+
 Usage:
     python3 bin/metadata_audit.py              # scan all, report
     python3 bin/metadata_audit.py --fix        # add skeleton frontmatter to files missing it
@@ -9,6 +14,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import re
 from pathlib import Path
 
 import click
@@ -24,6 +30,31 @@ Layer: L3
 ---
 \"\"\"
 """
+
+# Canonical import path for BaseMembrane
+CANONICAL_BASE_MEMBRANE = "nucleus.Z_Microkernel.gateways.base_membrane"
+
+# Non-canonical patterns that are violations
+_NON_CANONICAL_MEMBRANE_RE = re.compile(
+    r"from\s+(?!nucleus\.Z_Microkernel\.gateways\.base_membrane\b)"
+    r"(?:\S+)\s+import\s+[^#\n]*\bBaseMembrane\b"
+)
+_BARE_MEMBRANE_RE = re.compile(r"from\s+base_membrane\s+import\s+[^#\n]*\bBaseMembrane\b")
+
+# Cross-organ import: from organs.<D_X>... where source file is in a *different* D_Y
+_CROSS_ORGAN_RE = re.compile(r"from\s+organs\.(D[_\-]\w+)")
+
+# Classes in organs/ that should inherit BaseMembrane
+_ORGAN_CLASS_RE = re.compile(
+    r"^class\s+(\w+(?:Gateway|Organ|Node|Manager))\s*\(([^)]*)\)"
+    , re.MULTILINE
+)
+
+
+def _domain_key(path: str) -> str:
+    """Normalise domain name: D-Economy → deconomy."""
+    m = re.search(r"[/\\](D[_\-]\w+)[/\\]", path)
+    return re.sub(r"[-_]", "", m.group(1)).lower() if m else ""
 
 
 def has_frontmatter(path: Path) -> bool:
@@ -69,6 +100,113 @@ def scan_root() -> list[Path]:
     return unauthorized
 
 
+# ---------------------------------------------------------------------------
+# Topology checks
+# ---------------------------------------------------------------------------
+
+def check_cross_organ_imports(scan_dirs: list[str]) -> list[str]:
+    """Return violation strings for direct cross-organ imports.
+
+    A violation is a file in organs/D_X/ that contains
+    ``from organs.D_Y...`` where D_Y (normalised) != D_X.
+    Same-organ internal imports are allowed.
+    """
+    violations: list[str] = []
+    base = Path("organs")
+    if not base.exists():
+        return violations
+    for f in base.rglob("*.py"):
+        if f.name.startswith("_") or f.name.startswith("test_"):
+            continue
+        src_domain = _domain_key(str(f))
+        if not src_domain:
+            continue
+        try:
+            text = f.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for lineno, line in enumerate(text.splitlines(), 1):
+            m = _CROSS_ORGAN_RE.search(line)
+            if not m:
+                continue
+            imp_domain = re.sub(r"[-_]", "", m.group(1)).lower()
+            if imp_domain != src_domain:
+                violations.append(
+                    f"{f}:{lineno}: cross-organ import "
+                    f"({src_domain} → {imp_domain}): {line.strip()}"
+                )
+    return violations
+
+
+def check_non_canonical_membrane_imports(scan_dirs: list[str]) -> list[str]:
+    """Return violation strings for non-canonical BaseMembrane imports.
+
+    The canonical path is ``nucleus.Z_Microkernel.gateways.base_membrane``.
+    Any other path (e.g. ``from base_membrane import``) is a violation.
+    """
+    violations: list[str] = []
+    for d in scan_dirs:
+        base = Path(d)
+        if not base.exists():
+            continue
+        for f in base.rglob("*.py"):
+            if f.name.startswith("test_"):
+                continue
+            try:
+                text = f.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            for lineno, line in enumerate(text.splitlines(), 1):
+                # Only check lines that import BaseMembrane
+                if "BaseMembrane" not in line or "import" not in line:
+                    continue
+                # Allow canonical path
+                if CANONICAL_BASE_MEMBRANE in line:
+                    continue
+                # Bare import or other non-canonical path → violation
+                if re.search(r"\bimport\b.*\bBaseMembrane\b", line):
+                    violations.append(
+                        f"{f}:{lineno}: non-canonical BaseMembrane import: {line.strip()}"
+                    )
+    return violations
+
+
+def check_missing_base_membrane(scan_dirs: list[str]) -> list[str]:
+    """Return violation strings for organ classes not inheriting BaseMembrane.
+
+    Classes named *Gateway, *Organ, *Node, *Manager in organs/ must
+    inherit (directly or indirectly) from BaseMembrane.
+    Protocol classes, Exception subclasses, and Error classes are excluded.
+    """
+    violations: list[str] = []
+    base = Path("organs")
+    if not base.exists():
+        return violations
+    for f in base.rglob("*.py"):
+        if f.name.startswith("_") or f.name.startswith("test_"):
+            continue
+        try:
+            text = f.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for m in _ORGAN_CLASS_RE.finditer(text):
+            class_name = m.group(1)
+            bases = m.group(2)
+            # Skip Protocol, ABC-only, Exception, and Error hierarchies
+            if any(
+                excl in bases
+                for excl in ("Protocol", "Exception", "Error", "ABC", "abc.ABC")
+            ):
+                continue
+            if "BaseMembrane" not in bases and "_BaseMembrane" not in bases:
+                lineno = text[: m.start()].count("\n") + 1
+                violations.append(
+                    f"{f}:{lineno}: class {class_name} does not inherit BaseMembrane "
+                    f"(bases: {bases.strip() or 'none'})"
+                )
+    return violations
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="B-OS metadata audit")
     parser.add_argument("--fix", action="store_true", help="Add skeleton frontmatter to files missing it")
@@ -100,7 +238,41 @@ def main() -> None:
                 add_skeleton(f)
             click.echo(f"\n✅ Added skeleton frontmatter to {len(missing)} files")
 
-    if args.strict and (missing or unauthorized_root):
+    # ------------------------------------------------------------------
+    # Topology checks
+    # ------------------------------------------------------------------
+    click.echo("\nTopology Checks:")
+
+    cross_organ = check_cross_organ_imports(SCAN_DIRS)
+    click.echo(f"  {'❌' if cross_organ else '✅'} Cross-organ imports: {len(cross_organ)}")
+    for v in cross_organ[:10]:
+        click.echo(f"    - {v}")
+    if len(cross_organ) > 10:
+        click.echo(f"    ... and {len(cross_organ) - 10} more")
+
+    non_canonical = check_non_canonical_membrane_imports(SCAN_DIRS)
+    click.echo(
+        f"  {'❌' if non_canonical else '✅'} Non-canonical BaseMembrane imports: {len(non_canonical)}"
+    )
+    for v in non_canonical[:10]:
+        click.echo(f"    - {v}")
+    if len(non_canonical) > 10:
+        click.echo(f"    ... and {len(non_canonical) - 10} more")
+
+    missing_membrane = check_missing_base_membrane(SCAN_DIRS)
+    click.echo(
+        f"  {'❌' if missing_membrane else '✅'} Organ classes missing BaseMembrane: {len(missing_membrane)}"
+    )
+    for v in missing_membrane[:10]:
+        click.echo(f"    - {v}")
+    if len(missing_membrane) > 10:
+        click.echo(f"    ... and {len(missing_membrane) - 10} more")
+
+    topology_violations = len(cross_organ) + len(non_canonical) + len(missing_membrane)
+    click.echo(f"\nTopology violations total: {topology_violations}")
+
+    any_violation = bool(missing or unauthorized_root or topology_violations)
+    if args.strict and any_violation:
         raise SystemExit(1)
 
 

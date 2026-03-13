@@ -717,3 +717,22 @@
   - `nucleus/Z-Microkernel/organs/meta_protocol/test_basic.py`
   - `tests/unit/nucleus/Z-Microkernel/organs/meta_protocol/test_import_hygiene.py`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `nucleus/Z-Spore/init/bootloader.py` 的短模块 `from env_resolver import Config` 收敛到 canonical `nucleus.Z_Spore.engine.env_resolver`
+- 已将 `nucleus/Z-Spore/archetypes/life/grand_cycle.py` 的 `sys.path.append(...)` 和裸导入收敛到 canonical / lazy import：
+  - `nucleus.Z_Spore.init.bootloader`
+  - `nucleus.Z_Spore.engine.env_resolver`
+  - `organs.D_Genesis.organs.life_compiler`
+  - `organs.D_Genesis.organs.primordial_toolkit`
+  - `organs.D_Execution.organs.engine.refinement_daemon`
+- 已新增 `tests/unit/nucleus/test_spore_life_import_hygiene.py`，锁定 `bootloader.py` 和 `grand_cycle.py` 不再回退到 `sys.path.append` / 短模块导入
+- 已验证：
+  - `tests/unit/nucleus/test_spore_life_import_hygiene.py`
+  - `tests/unit/nucleus/test_m22_security_smoke.py -k "spore_life or bootloader"`
+  - 共 `3 passed, 11 deselected in 0.04s`
+  - import smoke:
+    - `nucleus.Z_Spore.init.bootloader`
+    - 共 `1 OK`
+  - `nucleus/Z-Spore/init/bootloader.py`
+  - `nucleus/Z-Spore/archetypes/life/grand_cycle.py`
+  - `tests/unit/nucleus/test_spore_life_import_hygiene.py`
+  - 上述目标文件 `ruff check` 全绿

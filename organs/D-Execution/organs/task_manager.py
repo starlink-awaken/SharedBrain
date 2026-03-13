@@ -140,5 +140,5 @@ class TaskManager(BaseMembrane):
 
 try:
     TM = TaskManager()
-except (OSError, ValueError, Exception):
+except (OSError, ValueError, Exception):  # noqa: BLE001
     TM = None

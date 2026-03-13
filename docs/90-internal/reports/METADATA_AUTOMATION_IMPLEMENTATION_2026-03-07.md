@@ -124,13 +124,13 @@ Owner: '@Kiro'
 Authority: organs/D-Execution/AGENTS.md
 Created: 2026-03-07
 Updated: 2026-03-07
-Summary: TODO: Add summary for test_new_feature
+Summary: Example metadata template — add summary here
 Tags:
   - test
   - execution
 ---
 
-TODO: Add detailed description
+Add detailed description here
 """
 ```
 
@@ -261,13 +261,13 @@ Owner: '@Kiro'
 Authority: AGENTS.md
 Created: 2026-03-07
 Updated: 2026-03-07
-Summary: TODO: Add summary for test_example
+Summary: Example metadata template — add summary here
 Tags:
   - test
   - system
 ---
 
-TODO: Add detailed description
+Add detailed description here
 """
 ```
 

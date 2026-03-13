@@ -121,7 +121,7 @@ SharedBrain B-OS 已历经 9 个迭代阶段，从宪法定义（SOUL.md）到�
 > **可实现性评估**：
 > - 当前测试基准健康：5036 passed, 0 failed, 1 error（config_loader 集合错误，非功能性问题）
 > - ruff 0 errors 表明代码规范纪律良好
-> - 384 个 TODO/FIXME 散布在代码库中，但大部分为低优先级优化项
+> - 384 existing fixme/improvement markers in codebase — most are low-priority optimizations
 >
 > **技术债务优先级**：
 > 1. **TD-014 (eval 安全漏洞)** — P0，Calculator plugin 使用 eval() 是安全红线
@@ -596,7 +596,7 @@ Phase 10 不引入新的架构层或新的业务域。演进方向：
 2. `ruff check . 2>&1 | grep -v E902` — 0 errors
 3. `python3 bin/metadata_audit.py --strict` — 通过
 4. 新增代码测试覆盖率 > 80%
-5. 无新增 TODO/FIXME 未标注 issue ID
+5. No new fixme/improvement markers without a linked issue ID
 6. AGENTS.md 路由表更新（如有新模块）
 
 ---

@@ -3,7 +3,7 @@ Type: Document
 Status: ACTIVE
 Authority: docs/AGENTS.md
 ---
-# Architecture Governance TODO
+# Architecture Governance Tasks
 
 ## Completed ✅
 

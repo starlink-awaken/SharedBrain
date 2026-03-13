@@ -536,9 +536,12 @@ class URIRouter:
                         return handler(uri, params)
                     else:
                         return handler(uri)
-            except ImportError as e:
+            except (ImportError, KeyError) as e:
                 _error = str(e)
                 return {"status": "error", "message": f"Failed to resolve URI: {str(e)}"}
+            except Exception as e:  # noqa: BLE001
+                _error = str(e)
+                return {"status": "error", "message": f"Handler raised exception: {str(e)}"}
 
         finally:
             # --- AOP: SLO recording (TD-015) ---

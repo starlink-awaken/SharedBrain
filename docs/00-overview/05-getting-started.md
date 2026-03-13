@@ -307,7 +307,7 @@ Once you're comfortable with the basics, explore these guides:
 |---|---|
 | [CLI_GUIDE.md](./CLI_GUIDE.md) | Full CLI reference — every command, flag, and example |
 | [ARCHITECTURE_SIMPLIFIED.md](./ARCHITECTURE_SIMPLIFIED.md) | Plain-English deep-dive into each layer |
-| [DEPLOYMENT.md](./DEPLOYMENT.md) | Production deployment, config, health checks |
+| [Deployment Guide](../40-operations/42-deployment-guide.md) | Production deployment, config, health checks |
 | [20-architecture/21-b-os-architecture.md](./20-architecture/21-b-os-architecture.md) | Full architectural spec |
 | [SOUL.md](../SOUL.md) | The system constitution — read this before making any architectural changes |
 | [00-overview/03-contributing.md](./00-overview/03-contributing.md) | How to contribute code, RFCs, and archetypes |
@@ -324,4 +324,4 @@ Once you're comfortable with the basics, explore these guides:
 | Daemon starts then crashes | Port 7420 in use | `lsof -i :7420` then kill the conflicting process |
 | `Permission denied` on `bin/bos` | Not executable | `chmod +x bin/bos` |
 
-See [DEPLOYMENT.md](./DEPLOYMENT.md) for a full troubleshooting section.
+See the [Deployment Guide](../40-operations/42-deployment-guide.md) for a full troubleshooting section.

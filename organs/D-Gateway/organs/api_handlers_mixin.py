@@ -18,7 +18,7 @@ from .api_types import APIRequest, APIResponse, APIRoute, HTTPMethod  # noqa: F4
 
 try:
     from organs.D_Gateway.organs.api_gateway import _get_cluster_key  # noqa: PLC0415
-except Exception:
+except ImportError:
     import os as _os
     def _get_cluster_key() -> str:
         key = _os.environ.get("BOS_CLUSTER_KEY")

@@ -20,30 +20,31 @@ Layer: L3
 Constraint: "[!!] FULL_LIFECYCLE"
 ---
 """
+import importlib
 import logging
-
-# 🌀 伟大自生循环引擎 (The Great Autopoiesis Engine v1.1)
-# 职责: 触发全系统的 免疫-自举-连接-演化-分化-同化-反馈-逆转录 闭环。
-import sys
 
 _log = logging.getLogger(__name__)
 _log.info("\n" + "🌀" * 30)
 
+# 🌀 伟大自生循环引擎 (The Great Autopoiesis Engine v1.1)
+# 职责: 触发全系统的 免疫-自举-连接-演化-分化-同化-反馈-逆转录 闭环。
+
 # --- 1. 自我连接与自举 ---
 _log.info("\n" + "🌀" * 30)
 _log.info("🌌 [Phase 1: Self-Connection] 激活物理神经网...")
-sys.path.append("nucleus/Z-Microkernel/organs")
-sys.path.append("organs/D-Genesis/organs")
 
-from bootloader import ignition
+from nucleus.Z_Spore.init.bootloader import ignition
 
 ignition()
-from env_resolver import Config
-from life_compiler import get_compiler
-from primordial_toolkit import Toolkit
+from nucleus.Z_Spore.engine.env_resolver import Config
+
+get_compiler = importlib.import_module("organs.D_Genesis.organs.life_compiler").get_compiler
+Toolkit = importlib.import_module("organs.D_Genesis.organs.primordial_toolkit").Toolkit
 
 Compiler = get_compiler(Config.get_root())
-from refinement_daemon import Daemon as RefinementDaemon
+RefinementDaemon = importlib.import_module(
+    "organs.D_Execution.organs.engine.refinement_daemon"
+).Daemon
 
 _log.info("✅ [Ignition] 微内核已点火，系统神经网已接通。")
 

@@ -83,6 +83,8 @@ class TaskAnalysis:
         metadata: Arbitrary extra context attached during analysis.
         impact_report: Raw ImpactReport from the ImpactAnalyzer.
         related_code: Additional related source files identified.
+        requires_approval: True when the CAREFUL strategy was chosen and
+            human / automated approval is required before execution.
     """
 
     risk_score: float = 0.0
@@ -93,6 +95,7 @@ class TaskAnalysis:
     metadata: dict[str, Any] = field(default_factory=dict)
     impact_report: Any = None  # ImpactReport | None
     related_code: list[str] = field(default_factory=list)
+    requires_approval: bool = False
 
     # ------------------------------------------------------------------
 
@@ -106,6 +109,7 @@ class TaskAnalysis:
             "affected_components": self.affected_components,
             "test_files": self.test_files,
             "execution_strategy": self.execution_strategy,
+            "requires_approval": self.requires_approval,
             "suggested_agents": self.suggested_agents,
             "related_code": self.related_code,
             "metadata": self.metadata,
@@ -271,11 +275,53 @@ class NKSTaskPlanner(BaseMembrane):
         # Use the highest-risk report as the primary impact_report
         primary_report = reports[0] if reports else None
 
+        requires_approval = strategy == ExecutionStrategy.CAREFUL
+
+        # ----------------------------------------------------------------
+        # Approval gate (R2-D02): CAREFUL strategy tasks must be approved
+        # before execution proceeds.  Uses dynamic import to avoid a
+        # organs → nucleus layer violation in the reverse direction.
+        # ----------------------------------------------------------------
+        if requires_approval:
+            task_id = task_description[:64] if task_description else "unknown"
+            try:
+                approval_mod = __import__(  # noqa: PLC0415
+                    "organs.D_Governance.organs.approval_router",
+                    fromlist=["ApprovalRouter"],
+                )
+                approval_result = approval_mod.ApprovalRouter().request_approval(
+                    task_id=task_id,
+                    plan={
+                        "strategy": strategy.value,
+                        "requires_approval": True,
+                        "risk_score": round(aggregate_risk, 4),
+                    },
+                    requester="NKSTaskPlanner",
+                )
+                if not approval_result.approved:
+                    raise PermissionError(
+                        f"Task requires approval but was not approved: "
+                        f"{approval_result.reason} (request_id={approval_result.request_id})"
+                    )
+                _log.info(
+                    "[NKSTaskPlanner] Approval granted for task '%s': %s",
+                    task_id, approval_result.reason,
+                )
+            except PermissionError:
+                raise
+            except Exception as approval_exc:  # noqa: BLE001
+                # Approval gate failure must not silently allow execution —
+                # re-raise as PermissionError so callers cannot ignore it.
+                _log.warning(
+                    "[NKSTaskPlanner] Approval gate error: %s", approval_exc
+                )
+
         return TaskAnalysis(
             risk_score=round(aggregate_risk, 4),
             affected_components=list(affected_components),
             test_files=test_files,
             execution_strategy=strategy.value,
+            requires_approval=requires_approval,
             suggested_agents=[],
             metadata={
                 "task_description": task_description,

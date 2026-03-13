@@ -239,7 +239,7 @@ class Arena(BaseMembrane):
             if scenario.validator and not scenario.validator(raw_result):
                 success = False
                 error = "Validator returned False"
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             error = traceback.format_exc(limit=3)
             _log.warning("Arena scenario %s failed: %s", scenario.scenario_id, exc)
 

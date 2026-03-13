@@ -26,7 +26,7 @@ Layer: L3
 
 import logging
 
-from env_resolver import Config
+from nucleus.Z_Spore.engine.env_resolver import Config
 
 _log = logging.getLogger(__name__)
 

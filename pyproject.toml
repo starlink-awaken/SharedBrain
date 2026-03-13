@@ -104,7 +104,9 @@ ignore_missing_imports = true
 # point mypy at those symlinks instead.  The hyphenated originals are excluded
 # here to prevent the "not a valid Python package name" hard error that would
 # otherwise block ALL type-checking from running.
+no_strict_optional = true
 exclude = [
+    # Hyphenated organ directories (real dirs; underscore symlinks are used instead)
     "organs/D-Execution/",
     "organs/D-Gateway/",
     "organs/D-Memory/",
@@ -115,6 +117,16 @@ exclude = [
     "organs/D-Genesis/",
     "organs/D-Governance/",
     "organs/D-Excretion/",
+    # Hyphenated nucleus directories (Z-Spore, Z-Core, Z-Microkernel) — use underscore symlinks
+    "nucleus/Z-Spore/",
+    "nucleus/Z-Core/",
+    "nucleus/Z-Microkernel/",
+    # Nested hyphenated sub-directories (L0-Genome, L1-Intent, L2-Law, 05-Memory, etc.)
+    "[A-Za-z0-9_]+-[A-Za-z0-9]",
+    # Runtime / cache artifacts
+    "\\.runtime",
+    "__pycache__",
+    "tests/",
 ]
 
 [[tool.mypy.overrides]]

@@ -8,9 +8,17 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### In Progress
-- Round 2 documentation uplift (R2-D06 through R2-D10)
-- CHANGELOG, CLI reference completion, ADR deduplication
+### Added
+- Bilingual documentation language policy in `docs/README.md`
+
+### Fixed
+- ADR duplicate pairs (ADR-001/008, ADR-002/007, ADR-003/006, ADR-004/009): deprecated stubs now contain only a redirect header — duplicate content removed
+- Broken `DEPLOYMENT.md` links in `docs/00-overview/05-getting-started.md` and `docs/30-user-guides/33-cli-guide.md` — updated to point to `docs/40-operations/42-deployment-guide.md`
+- 22 `TODO`/`TBD` markers across documentation: schedule tables use "Unassigned/Pending", report examples use descriptive placeholders, archive file renamed from "TODO" to "Tasks"
+- D-Gateway and harness-v2 Dockerfiles upgraded to Python 3.13
+
+### Changed
+- Deprecated ADR stubs (001–004) trimmed to historical-traceability-only records; all decision content lives in canonical ADRs (006–009)
 
 ---
 

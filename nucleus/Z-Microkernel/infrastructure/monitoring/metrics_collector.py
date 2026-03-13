@@ -33,13 +33,46 @@ import time
 from collections.abc import Callable
 from typing import TypeVar
 
-from prometheus_client import Counter, Gauge, Histogram
+# prometheus_client is an optional dependency — use stubs when unavailable so
+# the module can be imported without it (the daemon's /metrics endpoint uses
+# bos_daemon/metrics.py which is the authoritative Prometheus exposition path).
+try:
+    from prometheus_client import Counter, Gauge, Histogram  # type: ignore[import]
+
+    _PROMETHEUS_AVAILABLE = True
+except ImportError:  # pragma: no cover
+    _PROMETHEUS_AVAILABLE = False
+
+    class _MockMetric:  # type: ignore[no-redef]
+        """Stub metric that silently discards all operations."""
+
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
+        def labels(self, **kwargs) -> "_MockMetric":
+            return self
+
+        def inc(self, amount: float = 1) -> None:
+            pass
+
+        def set(self, value: float) -> None:
+            pass
+
+        def observe(self, value: float) -> None:
+            pass
+
+    class Counter(_MockMetric):  # type: ignore[no-redef]
+        pass
+
+    class Gauge(_MockMetric):  # type: ignore[no-redef]
+        pass
+
+    class Histogram(_MockMetric):  # type: ignore[no-redef]
+        pass
 
 _log = logging.getLogger(__name__)
 
 from nucleus.interfaces import IOrgan
-
-_log = logging.getLogger(__name__)
 
 
 # Define Prometheus metrics

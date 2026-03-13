@@ -21,7 +21,7 @@ try:
         start_trace,
     )
     _TRACING_AVAILABLE = True
-except Exception:
+except ImportError:
     TraceContext = None  # type: ignore[assignment,misc]
     def start_trace(name="root"):  # type: ignore[misc]
         return None
@@ -156,7 +156,7 @@ class _APIRoutingMixin:
 
             except web.HTTPException:
                 raise
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 self._inc("requests_error")
                 self._record_latency((_time_module.monotonic() - _t0) * 1000)
                 _log.exception(f"Handler exception: {e}")
@@ -180,7 +180,7 @@ class _APIRoutingMixin:
                 return await handler(request)
             except web.HTTPException:
                 raise
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 _log.exception(f"Unhandled exception in middleware: {e}")
                 return APIResponse.error(
                     "Internal Server Error",
