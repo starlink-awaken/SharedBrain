@@ -393,7 +393,12 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
         sum(_coerce_int(d["maturity_pct"]) for d in live_domain_maturity.values())
         / max(len(live_domain_maturity), 1)
     )
-    overall_health = "HEALTHY" if avg_maturity >= 50 else "DEGRADED"
+    daemon_status = str(daemon_data.get("status", "")).upper()
+    if daemon_online:
+        overall_health = daemon_status if daemon_status in {"HEALTHY", "DEGRADED", "UNHEALTHY"} else "HEALTHY"
+    else:
+        # Runtime health should reflect the live system, not repository file counts.
+        overall_health = "DEGRADED"
 
     domains_detail: list[dict[str, object]] = [
         {
