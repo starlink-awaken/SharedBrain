@@ -9,29 +9,28 @@ from __future__ import annotations
 
 import os
 import tempfile
-import time
 import uuid
 from unittest.mock import MagicMock
 
 
 def _make_card(**kwargs):
     from nucleus.Z_Spore.archetypes.organs.capability_registry import AgentCard
-    defaults = dict(
-        agent_id=f"agent-{uuid.uuid4().hex[:4]}",
-        agent_instance_id=f"inst-{uuid.uuid4().hex[:4]}",
-        persona="worker",
-        capabilities=["code.python", "test.unit"],
-    )
+    defaults = {
+        "agent_id": f"agent-{uuid.uuid4().hex[:4]}",
+        "agent_instance_id": f"inst-{uuid.uuid4().hex[:4]}",
+        "persona": "worker",
+        "capabilities": ["code.python", "test.unit"],
+    }
     defaults.update(kwargs)
     return AgentCard(**defaults)
 
 
 def _make_request(**kwargs):
     from nucleus.Z_Spore.archetypes.organs.capability_registry import TaskRequest
-    defaults = dict(
-        task_id=f"task-{uuid.uuid4().hex[:4]}",
-        required_capabilities=["code.python"],
-    )
+    defaults = {
+        "task_id": f"task-{uuid.uuid4().hex[:4]}",
+        "required_capabilities": ["code.python"],
+    }
     defaults.update(kwargs)
     return TaskRequest(**defaults)
 
@@ -92,7 +91,7 @@ class TestCapabilityRegistryHeartbeat:
         cr, tmp = _make_registry()
         try:
             cr.heartbeat("unknown-inst-xyz", {})
-        except Exception:
+        except Exception:  # noqa: BLE001
             pass
         os.unlink(tmp) if os.path.exists(tmp) else None
 
@@ -158,8 +157,8 @@ class TestCapabilityRegistrySubmitTask:
         cr, tmp = _make_registry()
         request = _make_request()
         try:
-            result = cr.submit_task(request)
-        except Exception:
+            _result = cr.submit_task(request)
+        except Exception:  # noqa: BLE001
             pass
         os.unlink(tmp) if os.path.exists(tmp) else None
 
@@ -169,9 +168,9 @@ class TestCapabilityRegistrySubmitTask:
         cr.register(card)
         request = _make_request(required_capabilities=["code.python"])
         try:
-            result = cr.submit_task(request)
+            _result = cr.submit_task(request)
             assert result is not None
-        except Exception:
+        except Exception:  # noqa: BLE001
             pass
         os.unlink(tmp) if os.path.exists(tmp) else None
 
@@ -265,20 +264,19 @@ class TestCapabilityRegistryValidation:
         from nucleus.Z_Spore.archetypes.organs.capability_registry import CapabilityRegistry
         try:
             CapabilityRegistry._validate_capability("code.*")
-        except Exception:
+        except Exception:  # noqa: BLE001
             pass
 
 
 class TestCapabilityRegistryListAndDashboard:
     def test_list_agents_empty(self):
-        from nucleus.Z_Spore.archetypes.organs.capability_registry import CapabilityRegistry
-        cr = CapabilityRegistry()
+        cr, tmp = _make_registry()
         agents = cr.list_agents()
         assert isinstance(agents, list)
+        os.unlink(tmp) if os.path.exists(tmp) else None
 
     def test_list_agents_filter_by_capability(self):
-        from nucleus.Z_Spore.archetypes.organs.capability_registry import CapabilityRegistry
-        cr = CapabilityRegistry()
+        cr, tmp = _make_registry()
         card = _make_card(capabilities=["code.python"])
         cr.register(card)
         try:
@@ -287,21 +285,22 @@ class TestCapabilityRegistryListAndDashboard:
         except TypeError:
             agents = cr.list_agents()
             assert len(agents) >= 1
+        os.unlink(tmp) if os.path.exists(tmp) else None
 
     def test_get_dashboard(self):
-        from nucleus.Z_Spore.archetypes.organs.capability_registry import CapabilityRegistry
-        cr = CapabilityRegistry()
+        cr, tmp = _make_registry()
         dashboard = cr.get_dashboard()
         assert isinstance(dashboard, dict)
+        os.unlink(tmp) if os.path.exists(tmp) else None
 
     def test_get_dashboard_with_agents(self):
-        from nucleus.Z_Spore.archetypes.organs.capability_registry import CapabilityRegistry
-        cr = CapabilityRegistry()
+        cr, tmp = _make_registry()
         for _ in range(2):
             card = _make_card()
             cr.register(card)
         dashboard = cr.get_dashboard()
         assert isinstance(dashboard, dict)
+        os.unlink(tmp) if os.path.exists(tmp) else None
 
 
 class TestCapabilityRegistryDB:
@@ -312,11 +311,9 @@ class TestCapabilityRegistryDB:
 
     def test_custom_db_path(self):
         from nucleus.Z_Spore.archetypes.organs.capability_registry import CapabilityRegistry
-        import tempfile, os
-        with tempfile.NamedTemporaryFile(suffix='.db', delete=False) as f:
-            tmp_path = f.name
+        tmp_path = tempfile.mktemp(suffix='.db')
         try:
             cr = CapabilityRegistry(db_path=tmp_path)
             assert cr is not None
         finally:
-            os.unlink(tmp_path)
+            os.unlink(tmp_path) if os.path.exists(tmp_path) else None

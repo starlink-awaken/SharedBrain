@@ -157,7 +157,7 @@ class EnergyLedger(BaseMembrane):
                         ),
                     )
                 conn.commit()
-            except Exception:
+            except Exception:  # noqa: BLE001
                 conn.rollback()
                 raise
 
@@ -207,7 +207,7 @@ class EnergyLedger(BaseMembrane):
                 )
                 conn.commit()
                 return new_balance
-            except Exception:
+            except Exception:  # noqa: BLE001
                 conn.rollback()
                 raise
 
@@ -227,7 +227,7 @@ class EnergyLedger(BaseMembrane):
                 )
                 conn.commit()
                 return new_balance
-            except Exception:
+            except Exception:  # noqa: BLE001
                 conn.rollback()
                 raise
 

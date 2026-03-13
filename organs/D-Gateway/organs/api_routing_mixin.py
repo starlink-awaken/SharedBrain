@@ -230,7 +230,7 @@ class _APIRoutingMixin:
                 if trace_ctx is not None:
                     response.headers["X-Trace-ID"] = trace_ctx.to_header()
                 return response
-            except Exception:
+            except Exception:  # noqa: BLE001
                 _log.exception(f"Request failed: {request.method} {request.path}")
                 raise
             finally:

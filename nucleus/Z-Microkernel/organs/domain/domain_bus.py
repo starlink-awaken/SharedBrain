@@ -677,7 +677,7 @@ class DomainBus(IDomainBus):
         """
         try:
             handler(event)
-        except Exception:
+        except Exception:  # noqa: BLE001
             raise
         finally:
             _log.debug(

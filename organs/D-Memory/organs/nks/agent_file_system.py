@@ -191,7 +191,7 @@ class AgentFileSystem(BaseMembrane):
         try:
             yield conn
             conn.commit()
-        except Exception:
+        except Exception:  # noqa: BLE001
             conn.rollback()
             raise
         finally:

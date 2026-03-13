@@ -71,7 +71,8 @@ CREATE INDEX IF NOT EXISTS idx_metrics_endpoint_time
 class MetricsCollector(BaseMembrane):
     """Collects TraceContext observations and persists them to SQLite.
 
-    Provides P50/P95/P99 aggregation over a configurable rolling window.
+    Provides P50/P95/P99 aggregation over a configurable rolling window,
+    and in-process Prometheus text-format counters for daemon-level metrics.
 
     Args:
         db_path: Path to the SQLite database file. The parent directory is
@@ -87,6 +88,13 @@ class MetricsCollector(BaseMembrane):
         _db_file = Path(db_path)
         _db_file.parent.mkdir(parents=True, exist_ok=True)
         self._init_db()
+        # Prometheus-style in-process counters / gauges
+        self._rpc_calls_total: int = 0
+        self._rpc_errors_total: int = 0
+        self._agent_spawns_total: int = 0
+        self._agent_spawn_failures_total: int = 0
+        self._active_agents_count: int = 0
+        self._rpc_latency_p99_seconds: float = 0.0
 
     # ------------------------------------------------------------------
     # DB bootstrap

@@ -15,12 +15,12 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
 # =============================================================================
-# 0. 形式化摘要 ≝
+# 0. Formal Summary
 # =============================================================================
 # Bos_Daemon ≡ Script
-# 内涵 ≝ {Bos, Daemon}
-# 外延 ≝ {e | e ∈ Bin ∧ implements(e, BosDaemon)}
-# 功能 ⊢ {Start_Daemon, Stop_Daemon, Check_Port, Handle_Signal}
+# Intension: {Bos, Daemon}
+# Extension: {e | e ∈ Bin ∧ implements(e, BosDaemon)}
+# Functions: {Start_Daemon, Stop_Daemon, Check_Port, Handle_Signal}
 # =============================================================================
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ from pathlib import Path
 from typing import Any
 
 # =============================================================================
-# 配置常量
+# Configuration constants
 # =============================================================================
 
 DEFAULT_HOST = "127.0.0.1"
@@ -47,18 +47,18 @@ DEFAULT_API_PORT = 7420
 DEFAULT_HEALTH_PORT = 8080
 DEFAULT_MCP_PORT = 7421
 
-# 获取仓库根目录
+# Get repository root directory
 SCRIPT_DIR = Path(__file__).parent.resolve()
 REPO_ROOT = SCRIPT_DIR.parent
 INFRA_PATH = REPO_ROOT / "nucleus" / "Z-Microkernel" / "infrastructure"
 __path__ = [str(SCRIPT_DIR / "bos_daemon")]
 
-# PID 和日志文件路径
+# PID and log file paths
 PID_FILE = REPO_ROOT / ".bos_daemon.pid"
 LOG_DIR = REPO_ROOT / "logs"
 LOG_FILE = LOG_DIR / "bos_daemon.log"
 
-# 配置日志
+# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s",
@@ -68,7 +68,7 @@ _log = logging.getLogger(__name__)
 
 
 # =============================================================================
-# 辅助函数
+# Helper functions
 # =============================================================================
 
 
@@ -131,7 +131,7 @@ def _read_pid() -> int | None:
             pid = int(data.get("api_pid", 0))
         else:
             pid = int(payload)
-        os.kill(pid, 0)  # 检查进程是否存在
+        os.kill(pid, 0)  # Check if process exists
         return pid
     except (FileNotFoundError, ValueError, ProcessLookupError, PermissionError, json.JSONDecodeError):
         return None
@@ -221,7 +221,7 @@ def _print_log_tail(lines: int = 20) -> None:
 
 
 # =============================================================================
-# 信号处理器
+# Signal handlers
 # =============================================================================
 
 _shutdown_requested = False
@@ -239,7 +239,7 @@ def _signal_handler(signum: int, frame: Any) -> None:
 
 
 # =============================================================================
-# 主要功能函数
+# Main functions
 # =============================================================================
 
 
@@ -283,24 +283,24 @@ def start_daemon(
             _log.error("   Set %s_PORT=<other_port> to use a different port", name.upper())
             return False
 
-    # 构建 PYTHONPATH
+    # Build PYTHONPATH
     extra_paths = [str(REPO_ROOT), str(INFRA_PATH)]
     env = os.environ.copy()
     existing_path = env.get("PYTHONPATH", "")
     env["PYTHONPATH"] = ":".join(filter(None, extra_paths + [existing_path]))
     env["BOS_ROOT"] = str(REPO_ROOT)
 
-    # 确保日志目录存在
+    # Ensure log directory exists
     LOG_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 启动进程
+    # Start processes
     # NOTE: use `with` to guarantee the file handle is closed on any exception,
     # including PermissionError / OSError beyond FileNotFoundError.
     # Popen() duplicates the fd internally, so closing log_fh after spawn is safe.
     with open(LOG_FILE, "a") as log_fh:  # noqa: WPS515
         _spawned: list[subprocess.Popen] = []
         try:
-            # API 服务器
+            # API server
             _spawned.append(subprocess.Popen(
                 [
                     sys.executable,
@@ -320,7 +320,7 @@ def start_daemon(
                 start_new_session=detach,
             ))
 
-            # Health 服务器
+            # Health server
             _spawned.append(subprocess.Popen(
                 [
                     sys.executable,
@@ -333,7 +333,7 @@ def start_daemon(
                 start_new_session=detach,
             ))
 
-            # MCP 服务器
+            # MCP server
             _spawned.append(subprocess.Popen(
                 [
                     sys.executable,
@@ -477,7 +477,7 @@ def logs_daemon(lines: int = 50) -> None:
 
 
 # =============================================================================
-# 主入口
+# Main entry point
 # =============================================================================
 
 
