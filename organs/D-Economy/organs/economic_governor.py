@@ -8,14 +8,12 @@ Layer: L3
 from __future__ import annotations
 
 import logging
-import os
 import sqlite3
-import sys
 import threading
 import time
 
 _log = logging.getLogger(__name__)
-
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -45,28 +43,6 @@ Tags:
 - m0
 ---
 """
-
-# ── sys.path injection ────────────────────────────────────────────────────────
-try:
-    _project_root = os.environ.get("BOS_ROOT")
-    if not _project_root:
-        _current = os.path.dirname(os.path.abspath(__file__))
-        while _current != "/":
-            if os.path.exists(os.path.join(_current, "nucleus")) and os.path.exists(
-                os.path.join(_current, "organs")
-            ):
-                _project_root = _current
-                break
-            _current = os.path.dirname(_current)
-    if _project_root and _project_root not in sys.path:
-        sys.path.insert(0, _project_root)
-except OSError:
-    pass
-
-try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-except ImportError:
-    BaseMembrane = object  # type: ignore[misc,assignment]
 
 _UNSET = object()
 
@@ -100,7 +76,7 @@ def _get_ledger() -> _EnergyLedger | None:
 CONSERVATION_RATIO_MAX: float = 0.70
 
 
-class EconomicGovernor(BaseMembrane if BaseMembrane is not object else object):
+class EconomicGovernor(BaseMembrane):
     """Monitors M0 (total EU in circulation) and conservation ratio.
 
     Responsibilities:
@@ -110,8 +86,7 @@ class EconomicGovernor(BaseMembrane if BaseMembrane is not object else object):
     """
 
     def __init__(self) -> None:
-        if BaseMembrane is not object:
-            super().__init__(metadata_path="D-Economy/organs/economic_governor.py")  # type: ignore[call-arg]
+        super().__init__(metadata_path="D-Economy/organs/economic_governor.py")
 
         self._lock = threading.Lock()
         self._warnings_issued: int = 0

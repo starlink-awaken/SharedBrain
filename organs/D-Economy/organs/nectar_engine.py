@@ -9,13 +9,12 @@ from __future__ import annotations
 
 import logging
 import math
-import os
-import sys
 import threading
 
 _log = logging.getLogger(__name__)
 
 from nucleus.interfaces.swarm import INectarEngine, TaskResult
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -45,28 +44,6 @@ Tags:
 - swarm
 ---
 """
-
-# ── sys.path injection ────────────────────────────────────────────────────────
-try:
-    _project_root = os.environ.get("BOS_ROOT")
-    if not _project_root:
-        _current = os.path.dirname(os.path.abspath(__file__))
-        while _current != "/":
-            if os.path.exists(os.path.join(_current, "nucleus")) and os.path.exists(
-                os.path.join(_current, "organs")
-            ):
-                _project_root = _current
-                break
-            _current = os.path.dirname(_current)
-    if _project_root and _project_root not in sys.path:
-        sys.path.insert(0, _project_root)
-except OSError:
-    pass
-
-try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-except ImportError:
-    BaseMembrane = object  # type: ignore[misc,assignment]
 
 _UNSET = object()
 
@@ -158,7 +135,7 @@ def _get_scorer() -> _UtilityScorer | None:
 
 class NectarEngine(
     INectarEngine,
-    BaseMembrane if BaseMembrane is not object else object,  # type: ignore[misc]
+    BaseMembrane,
 ):
     """Five-factor Nectar reward engine implementing INectarEngine.
 
@@ -178,8 +155,7 @@ class NectarEngine(
     CONSERVATION_RATIO: float = 0.70
 
     def __init__(self) -> None:
-        if BaseMembrane is not object:
-            super().__init__(metadata_path="D-Economy/organs/nectar_engine.py")  # type: ignore[call-arg]
+        super().__init__(metadata_path="D-Economy/organs/nectar_engine.py")
 
         self._lock = threading.Lock()
         self._session_nectar: float = 0.0

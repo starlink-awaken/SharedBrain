@@ -9,11 +9,11 @@ from __future__ import annotations
 
 import logging
 import os
-import sys
 import time
 from pathlib import Path
 
 from nucleus.interfaces.swarm import CrystalProposal, WorkerBundle
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -47,31 +47,7 @@ Tags:
 """
 
 _log = logging.getLogger(__name__)
-
-# ── sys.path injection ────────────────────────────────────────────────────────
-try:
-    _project_root = os.environ.get("BOS_ROOT")
-    if not _project_root:
-        _current = os.path.dirname(os.path.abspath(__file__))
-        while _current != "/":
-            if os.path.exists(os.path.join(_current, "nucleus")) and os.path.exists(
-                os.path.join(_current, "organs")
-            ):
-                _project_root = _current
-                break
-            _current = os.path.dirname(_current)
-    if _project_root and _project_root not in sys.path:
-        sys.path.insert(0, _project_root)
-except OSError:
-    pass
-
-_log = logging.getLogger(__name__)
-
-
-try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-except ImportError:
-    BaseMembrane = object  # type: ignore[misc,assignment]
+_PROJECT_ROOT = Path(os.environ.get("BOS_ROOT", os.getcwd()))
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -84,8 +60,7 @@ _MAX_FILES: int = 50
 
 def _resolve_archetype_dir() -> Path:
     """Return the absolute path to the archetypes/workers directory."""
-    root = _project_root or os.getcwd()
-    return Path(root) / _ARCHETYPE_DIR
+    return _PROJECT_ROOT / _ARCHETYPE_DIR
 
 
 def _omega_from_file(path: Path) -> float:

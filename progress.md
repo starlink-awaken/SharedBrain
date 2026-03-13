@@ -33,6 +33,8 @@
 - 已新增 `tests/unit/bin/test_bos_daemon_swarm_standby_import_hygiene.py`，锁定该 shim 不得回退到 import-time 路径黑魔法。
 - 已将 `bin/bos_daemon.py` 的 `_build_mcp_runner()` 从内联 `sys.path.insert(...)` runner 收敛为依赖已构建 `PYTHONPATH` 的 canonical organ import。
 - 已扩展 `tests/unit/bin/test_bos_daemon.py`，锁定 MCP runner bootstrap 不得回退到内联路径黑魔法。
+- 已将 `organs/D-Genesis/organs/performance_scorer.py`、`archetype_writer.py`、`organs/D-Economy/organs/quality_judge.py`、`nectar_engine.py`、`economic_governor.py` 的 `_project_root + sys.path.insert(...)` 老模板清零，统一接回 canonical `BaseMembrane` 导入。
+- 已新增 `tests/unit/test_genesis_economy_runtime_import_hygiene.py`，锁定上述 Genesis / Economy 运行时模块不得回退到路径注入。
 - 已完成验证：
   - `python3 -m pytest tests/integration/test_acceptance_matrix.py::test_ac8_agent_cli_hatcher_registered tests/integration/test_conductor_pipeline.py tests/integration/test_governance_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`47 passed`
   - `ruff check tests/integration/test_acceptance_matrix.py tests/integration/test_conductor_pipeline.py tests/integration/test_governance_import_hygiene.py`：通过
@@ -64,6 +66,8 @@
   - `ruff check bin/bos_daemon/swarm_standby.py tests/unit/bin/test_bos_daemon_swarm_standby_import_hygiene.py`：通过
   - `python3 -m pytest tests/unit/bin/test_bos_daemon.py -q --override-ini="addopts=" --tb=no`：`4 passed`
   - `ruff check bin/bos_daemon.py tests/unit/bin/test_bos_daemon.py`：通过
+  - `python3 -m pytest tests/integration/test_p_economy_flow.py tests/unit/organs/D-Economy/test_economic_governor_quality.py tests/unit/organs/D-Economy/test_nectar_engine.py tests/unit/test_genesis_economy_runtime_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`53 passed`
+  - `ruff check organs/D-Genesis/organs/performance_scorer.py organs/D-Genesis/organs/archetype_writer.py organs/D-Economy/organs/quality_judge.py organs/D-Economy/organs/nectar_engine.py organs/D-Economy/organs/economic_governor.py tests/unit/test_genesis_economy_runtime_import_hygiene.py`：通过
 
 ## 2026-03-12 治理专项重启
 

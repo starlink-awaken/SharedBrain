@@ -8,13 +8,12 @@ Layer: L3
 from __future__ import annotations
 
 import logging
-import os
 import re
-import sys
 
 _log = logging.getLogger(__name__)
 
 from nucleus.interfaces.swarm import TaskResult
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -44,28 +43,6 @@ Tags:
 - economy
 ---
 """
-
-# ── sys.path injection ────────────────────────────────────────────────────────
-try:
-    _project_root = os.environ.get("BOS_ROOT")
-    if not _project_root:
-        _current = os.path.dirname(os.path.abspath(__file__))
-        while _current != "/":
-            if os.path.exists(os.path.join(_current, "nucleus")) and os.path.exists(
-                os.path.join(_current, "organs")
-            ):
-                _project_root = _current
-                break
-            _current = os.path.dirname(_current)
-    if _project_root and _project_root not in sys.path:
-        sys.path.insert(0, _project_root)
-except OSError:
-    pass
-
-try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-except ImportError:
-    BaseMembrane = object  # type: ignore[misc,assignment]
 
 _UNSET = object()
 
@@ -121,7 +98,7 @@ _TEST_ERROR = re.compile(r"\bERROR\b", re.IGNORECASE)
 # ─────────────────────────────────────────────────────────────────────────────
 
 
-class QualityJudge(BaseMembrane if BaseMembrane is not object else object):
+class QualityJudge(BaseMembrane):
     """Three-layer quality judgment pyramid for Swarm task results."""
 
     # EU costs per layer
@@ -135,8 +112,7 @@ class QualityJudge(BaseMembrane if BaseMembrane is not object else object):
     W_L3: float = 0.30
 
     def __init__(self) -> None:
-        if BaseMembrane is not object:
-            super().__init__(metadata_path="D-Economy/organs/quality_judge.py")  # type: ignore[call-arg]
+        super().__init__(metadata_path="D-Economy/organs/quality_judge.py")
         self._total_eu_used: float = 0.0
 
     # ── Public API ────────────────────────────────────────────────────────────
