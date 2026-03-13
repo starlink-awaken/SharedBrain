@@ -10,16 +10,24 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-import sys
 import threading
 import time
 
-from Z_Microkernel.organs.bos_agent_router_bridge import agent_ack, agent_receive, agent_send
-from Z_Microkernel.organs.capability_registry import AgentCard as RegistryAgentCard
-from Z_Microkernel.organs.capability_registry import CapabilityRegistry
-
 from nucleus.interfaces.synapse import AgentCard as SynapseAgentCard
 from nucleus.interfaces.synapse import ISynapseWorker, MessageEnvelope, Receipt
+from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import (
+    agent_ack,
+    agent_receive,
+    agent_send,
+)
+from nucleus.Z_Microkernel.mesh.synapse.registry import get_synapse_registry
+from nucleus.Z_Microkernel.organs.capability_registry import (
+    AgentCard as RegistryAgentCard,
+)
+from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry
+from organs.D_Economy.organs.metabolism import MetabolicMonitor, StarvationError  # noqa: F401
+from organs.D_Execution.organs.engine.context_injector import ContextInjector
+from organs.D_Execution.organs.workspace_manager import WorkspaceManager
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -50,36 +58,7 @@ Tags:
 
 _log = logging.getLogger(__name__)
 
-try:
-    project_root = os.environ.get("BOS_ROOT")
-    if not project_root:
-        # Fallback to finding the root based on known directory structures
-        current_dir = os.path.dirname(os.path.abspath(__file__))
-        while current_dir != "/":
-            if os.path.exists(os.path.join(current_dir, "nucleus")) and os.path.exists(
-                os.path.join(current_dir, "organs")
-            ):
-                project_root = current_dir
-                break
-            current_dir = os.path.dirname(current_dir)
-
-    if project_root and project_root not in sys.path:
-        sys.path.insert(0, project_root)
-except OSError as e:
-    _log.error("%s: %s", type(e).__name__, e)
-    pass
-
-
-# Standard imports
-_log = logging.getLogger(__name__)
-
-# Import synapse registry
-try:
-    from synapse_registry import get_synapse_registry
-
-    HAS_SYNAPSE_REGISTRY = True
-except ImportError:
-    HAS_SYNAPSE_REGISTRY = False
+HAS_SYNAPSE_REGISTRY = True
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -222,25 +201,6 @@ class CliAvatarWorker(ISynapseWorker, BaseMembrane):
         """Spawn the CLI tool and inject the Holo-Context.
         Also handles MessageEnvelope from SynapseRegistry."""
         logger.info(f"[{self.worker_id}] Preparing HCI Context for Phase {msg.get('phase', 1)}...")
-
-        try:
-            import asyncio
-            import sys
-
-            from engine.context_injector import ContextInjector
-
-            sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
-            from D_Economy.organs.metabolism import MetabolicMonitor, StarvationError  # noqa: F401
-            from workspace_manager import WorkspaceManager
-        except ImportError:
-            import asyncio
-            import sys
-
-            sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
-            from engine.context_injector import ContextInjector
-
-            sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
-            from workspace_manager import WorkspaceManager
 
         # 1. Allocate Physical Sandbox (Workdir)
         from pathlib import Path

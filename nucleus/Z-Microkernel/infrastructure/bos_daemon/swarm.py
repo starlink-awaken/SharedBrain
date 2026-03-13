@@ -33,11 +33,9 @@ that lack the full nucleus/organs tree.
 import importlib
 import logging
 import multiprocessing
-import sys
 import threading
 import time
 from collections.abc import Callable
-from pathlib import Path
 
 logger = logging.getLogger("bos_daemon.swarm")
 
@@ -132,18 +130,17 @@ def start_swarm_standby_workers() -> None:
     """
     global _swarm_manager, _cli_workers  # noqa: PLW0603
 
-    _repo_root = Path(__file__).parent.parent
-    nucleus_path = str(_repo_root / "nucleus")
-    organs_path = str(_repo_root / "organs" / "D-Execution" / "organs")
-
-    for extra in (nucleus_path, organs_path):
-        if extra not in sys.path:
-            sys.path.insert(0, extra)
-
     try:
-        from bos_agent_router_bridge import agent_ack, agent_receive, agent_send
-        from capability_registry import AgentCard, CapabilityRegistry
-        from engine.cli_avatar_worker import CliAvatarWorker
+        from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import (
+            agent_ack,
+            agent_receive,
+            agent_send,
+        )
+        from nucleus.Z_Microkernel.organs.capability_registry import (
+            AgentCard,
+            CapabilityRegistry,
+        )
+        from organs.D_Execution.organs.engine.cli_avatar_worker import CliAvatarWorker
     except ImportError as exc:
         logger.error("Failed to import swarm dependencies: %s", exc)
         return

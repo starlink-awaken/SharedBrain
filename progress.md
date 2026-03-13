@@ -674,3 +674,31 @@
   - `nucleus/Z-Spore/archetypes/organs/{agent_daemon_base,task_manager,membrane_gateway,immunity_guard}.py`
   - `tests/unit/nucleus/test_archetype_organs_import_hygiene.py`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `organs/D-Execution/organs/engine/cli_avatar_worker.py` 从短模块 / 根路径注入收敛到 canonical import：
+  - `nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge`
+  - `nucleus.Z_Microkernel.mesh.synapse.registry`
+  - `nucleus.Z_Microkernel.organs.capability_registry`
+  - `organs.D_Execution.organs.engine.context_injector`
+  - `organs.D_Execution.organs.workspace_manager`
+  - `organs.D_Economy.organs.metabolism`
+- 已将 `nucleus/Z-Microkernel/infrastructure/bos_daemon/swarm.py` 的 `sys.path.insert(0, extra)` 和短模块导入收敛到 canonical import
+- 已将 `tests/integration/test_avatar.py` 收敛到 canonical `organs.D_Execution.organs.engine.cli_avatar_worker`
+- 已扩展护栏：
+  - `tests/unit/organs/D-Execution/test_import_hygiene_guardrails.py`
+  - `tests/unit/nucleus/bos_daemon/test_import_hygiene.py`
+- 已验证：
+  - `tests/integration/test_avatar.py`
+  - `tests/unit/organs/D-Execution/test_import_hygiene_guardrails.py`
+  - `tests/unit/nucleus/bos_daemon/test_import_hygiene.py`
+  - `tests/unit/nucleus/Z-Microkernel/infrastructure/bos_daemon/test_daemon_worker_process_pool.py`
+  - 共 `5 passed in 0.34s`
+  - import smoke:
+    - `organs.D_Execution.organs.engine.cli_avatar_worker`
+    - `nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm`
+    - 共 `2 OK`
+  - `organs/D-Execution/organs/engine/cli_avatar_worker.py`
+  - `nucleus/Z-Microkernel/infrastructure/bos_daemon/swarm.py`
+  - `tests/integration/test_avatar.py`
+  - `tests/unit/organs/D-Execution/test_import_hygiene_guardrails.py`
+  - `tests/unit/nucleus/bos_daemon/test_import_hygiene.py`
+  - 上述目标文件 `ruff check` 全绿

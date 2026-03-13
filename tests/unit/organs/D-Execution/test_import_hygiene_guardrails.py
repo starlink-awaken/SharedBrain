@@ -28,6 +28,7 @@ def test_dexecution_cleaned_test_modules_do_not_reintroduce_legacy_import_hacks(
         repo_root / "tests/unit/organs/D-Execution/test_spore_registry.py",
         repo_root / "tests/unit/organs/D-Execution/test_swarm_result_collector.py",
         repo_root / "tests/integration/test_ondemand.py",
+        repo_root / "tests/integration/test_avatar.py",
         repo_root / "tests/integration/test_symphony_protocol.py",
     ]
     forbidden = (
@@ -41,6 +42,7 @@ def test_dexecution_cleaned_test_modules_do_not_reintroduce_legacy_import_hacks(
         "from swarm_result_collector import",
         "from consensus_monitor import",
         "from engine.cli_avatar_worker import",
+        "from cli_avatar_worker import",
         "from base_membrane import",
     )
 

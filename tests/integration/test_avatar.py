@@ -20,23 +20,14 @@ Summary: Import-safe integration coverage for CliAvatarWorker message polling.
 from __future__ import annotations
 
 import asyncio
-import importlib
 import logging
-import sys
-from pathlib import Path
 
 import pytest
 
 logging.basicConfig(level=logging.INFO)
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(PROJECT_ROOT / "organs" / "D-Execution" / "organs" / "engine"))
-sys.path.insert(0, str(PROJECT_ROOT / "nucleus"))
-
-bridge = importlib.import_module("Z-Microkernel.organs.bos_agent_router_bridge")
-cli_avatar_module = importlib.import_module("cli_avatar_worker")
-
-from cli_avatar_worker import CliAvatarWorker
+import organs.D_Execution.organs.engine.cli_avatar_worker as cli_avatar_module
+from organs.D_Execution.organs.engine.cli_avatar_worker import CliAvatarWorker
 
 
 @pytest.mark.asyncio

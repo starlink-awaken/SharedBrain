@@ -31,6 +31,7 @@ def test_bos_daemon_contract_tests_use_canonical_imports() -> None:
     tracing_source = _source("tests/unit/nucleus/bos_daemon/test_tracing.py")
     health_contracts_source = _source("tests/unit/nucleus/test_health_contracts.py")
     daemon_api_source = _source("nucleus/Z-Microkernel/infrastructure/bos_daemon/api.py")
+    swarm_source = _source("nucleus/Z-Microkernel/infrastructure/bos_daemon/swarm.py")
 
     for source in (api_routes_source, tracing_source, health_contracts_source):
         assert "sys.path.insert" not in source
@@ -58,4 +59,17 @@ def test_bos_daemon_contract_tests_use_canonical_imports() -> None:
     assert (
         "from nucleus.Z_Microkernel.organs.uri_router import Router as router"
         in daemon_api_source
+    )
+    assert "sys.path.insert(0, extra)" not in swarm_source
+    assert "from bos_agent_router_bridge import" not in swarm_source
+    assert "from capability_registry import" not in swarm_source
+    assert "from engine.cli_avatar_worker import CliAvatarWorker" not in swarm_source
+    assert (
+        "from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import ("
+        in swarm_source
+    )
+    assert "from nucleius" not in swarm_source
+    assert (
+        "from organs.D_Execution.organs.engine.cli_avatar_worker import CliAvatarWorker"
+        in swarm_source
     )
