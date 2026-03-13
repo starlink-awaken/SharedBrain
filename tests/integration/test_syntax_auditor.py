@@ -25,27 +25,11 @@ from __future__ import annotations
 """
 
 import json
-import sys
-from pathlib import Path
 
 import pytest
 
-# ── 标准导入 ─────────────────────────────────────────────────
-
-try:
-    from audit_result import AuditResult
-    from syntax_auditor import SyntaxAuditor
-except ImportError:
-    # 兼容性回退
-    root_path = Path(__file__).parent.parent.parent.parent
-
-    # organs/D-Immunity/organs
-    immunity_path = root_path / "organs/D-Immunity/organs"
-    if str(immunity_path) not in sys.path:
-        sys.path.insert(0, str(immunity_path))
-
-    from audit_result import AuditResult
-    from syntax_auditor import SyntaxAuditor
+from organs.D_Immunity.organs.audit_result import AuditResult
+from organs.D_Immunity.organs.syntax_auditor import SyntaxAuditor
 
 # ════════════════════════════════════════════════════════════════
 # AuditResult 测试

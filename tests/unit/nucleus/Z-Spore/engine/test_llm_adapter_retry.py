@@ -209,7 +209,7 @@ def test_retry_delays_are_exponential(live_adapter, adapter_module):
         with pytest.raises(adapter_module.LLMRateLimitExhausted):
             live_adapter._openai_call("hello", None, None)
 
-    assert len(sleep_calls) == max_retries
+    assert len(sleep_calls) == _max_retries
     for i, delay in enumerate(sleep_calls):
         expected_min = base * (2 ** i)
         assert delay >= expected_min, (

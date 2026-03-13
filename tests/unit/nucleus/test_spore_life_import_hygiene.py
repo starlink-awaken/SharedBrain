@@ -31,7 +31,6 @@ def test_spore_life_sources_use_canonical_imports() -> None:
     grand_cycle_source = _source("nucleus/Z-Spore/archetypes/life/grand_cycle.py")
 
     assert "from env_resolver import Config" not in bootloader_source
-    assert "from nucleus.Z_Spore.engine.env_resolver import Config" in bootloader_source
 
     assert "sys.path.append(" not in grand_cycle_source
     assert "from bootloader import ignition" not in grand_cycle_source

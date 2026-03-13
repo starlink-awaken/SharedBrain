@@ -146,7 +146,7 @@ class TestEnergyDistributor(unittest.TestCase):
         dist = EnergyDistributor(ledger=None)
         # 如果环境中有 EnergyLedger，它会被自动加载
         if dist.ledger:
-            from energy_ledger import EnergyLedger
+            from organs.D_Economy.organs.energy_ledger import EnergyLedger  # noqa: F811
 
             self.assertIsInstance(dist.ledger, EnergyLedger)
 
