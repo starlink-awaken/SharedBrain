@@ -35,6 +35,7 @@ Run from repo root:
 
 import os
 import sys
+from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -68,7 +69,9 @@ class _TaskResult:
 def ledger(tmp_path):
     """Fresh EnergyLedger backed by an in-memory-equivalent temp DB."""
     db = str(tmp_path / "integration.db")
-    return EnergyLedger(db_path=db)
+    ledger = EnergyLedger(db_path=db)
+    yield ledger
+    ledger.close()
 
 
 @pytest.fixture
@@ -297,7 +300,7 @@ class TestEconomyLeverageIntegration:
 
         ledger.adjust_worker_leverage("W-ACCUM", 0.1)
         ledger.adjust_worker_leverage("W-ACCUM", 0.2)
-        with sqlite3.connect(ledger.db_path) as conn:
+        with closing(sqlite3.connect(ledger.db_path)) as conn:
             row = conn.execute(
                 "SELECT leverage_multiplier FROM worker_leverage WHERE worker_id=?", ("W-ACCUM",)
             ).fetchone()

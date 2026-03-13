@@ -34,6 +34,7 @@ import threading
 import time
 import uuid
 from collections.abc import Callable
+from contextlib import closing
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -95,7 +96,7 @@ class CapabilityRegistry(BaseMembrane):
         conn = sqlite3.connect(self.db_path, timeout=10)
         conn.execute("PRAGMA journal_mode=WAL")
         conn.row_factory = sqlite3.Row
-        return conn
+        return closing(conn)
 
     def initialize(self) -> None:
         with self._get_connection() as conn:

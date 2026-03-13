@@ -1,5 +1,51 @@
 # Progress Log
 
+## 2026-03-13 warning / resource lifecycle 收敛
+
+- 已按 `Unified-Workflow-Hub / FullCycleWorkflow` 连续推进 warning debt 收敛，不再只做单点修补，而是沿着 `HTTPError / sqlite / socket / file handle` 四类资源生命周期统一清扫。
+- 已完成产品代码修复：
+  - `bin/bos_cli.py`、`bin/bos_cli/api_client.py`、`bin/bos_cli/daemon_cmd.py`
+  - `organs/D-Gateway/organs/mcp_server.py`
+  - `organs/D-Immunity/organs/immunity_guard.py`、`audit_ledger.py`、`causality_resonance_engine.py`、`permission_checker.py`、`role_audit_logger.py`
+  - `organs/D-Memory/organs/role_runtime_state.py`、`role_runtime_state_sqlite.py`
+  - `organs/D-Execution/organs/engine/llm_adapter.py`、`organs/D-Execution/organs/distributed_message_janitor.py`
+  - `nucleus/Z-Spore/engine/llm_adapter.py`、`nucleus/Z-Spore/archetypes/organs/cognitive_gateway.py`
+  - `nucleus/Z-Microkernel/organs/event_store.py`、`metacognition_scheduler.py`
+  - `nucleus/Z-Core/L2-Law/rfc_pipeline.py`
+  - `organs/D-Economy/organs/federation_ledger.py`
+- 已完成测试壳/夹具收口：
+  - `tests/unit/organs/D-Gateway/test_mcp_server.py`
+  - `tests/unit/bin/test_bos_cli.py`
+  - `tests/unit/nucleus/Z-Spore/engine/test_llm_adapter_retry.py`
+  - `tests/unit/nucleus/test_llm_rate_limit.py`
+  - `tests/unit/organs/D-Immunity/test_audit_ledger.py`、`test_cidr_and_safeguards.py`、`test_immunity_guard.py`、`test_m2_security_reliability.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_registry_extra.py`、`test_synapse_registry_persistence.py`
+  - `tests/unit/nucleus/test_dashboard_enhancement.py`
+  - `tests/unit/test_m4_federation_router.py`
+- 已修复一个会阻断全量验证的测试语法问题：`tests/unit/nucleus/test_layer_enforcement.py` 的 `test_z_core_commit_count_frozen` 断言缩进已恢复，测试入口重新可执行。
+- 已完成的定向验证包括：
+  - `549 passed`：`tests/unit/organs/D-Immunity` + `llm_adapter` + `consensus_monitor` 相关 warning-enabled 子集
+  - `36 passed`：`distributed_components / dynamic_loader_helpers / synapse_registry / dashboard_enhancement`
+  - `70 passed`：`test_metacognition_scheduler.py` + `test_m4_federation_router.py`
+- 当前状态：
+  - 先前已确认并清掉的 residual bucket 包括：`HTTPError` cleanup、daemon `log_fh`、MCP socket、`AuditLedger`、`RoleCheckpointStorage`、`RFCPipeline`、`DistributedMessageJanitor`、`MetacognitionScheduler`、`FederationLedger`
+  - 之后用 full-suite `tracemalloc` 追出真实剩余 allocator，确认 GC 摘要挂在 `consensus_monitor` 只是“接锅点”，真实源头依次是：
+    - `nucleus/Z_Spore/archetypes/organs/capability_registry.py`
+    - `organs/D_Economy/organs/energy_ledger.py`
+    - `tests/unit/organs/D-Economy/test_energy_ledger.py`
+    - `tests/unit/organs/D-Economy/test_economy_leverage.py`
+    - `tests/unit/organs/D-Economy/test_economy_integration.py`
+    - `organs/D_Gateway/organs/mcp_server.py`
+  - 已完成最后一轮收尾：
+    - `CapabilityRegistry._get_connection()` 改为受管连接，消除 registry 初始化/注册/查询路径的 sqlite 泄漏
+    - `EnergyLedger` 为 `:memory:` 持久连接增加 `close()` + finalizer，收掉 `test_economy_behavioral` / `test_hatcher` 等长连接泄漏
+    - Economy 相关测试文件把残余 `with sqlite3.connect(...)` 改为显式关闭模式
+    - `mcp_server.py` 的 README 读取改成 `with open(...)`
+  - 最终验证结果：
+    - targeted warning 回归：`116 passed`
+    - full unit baseline：`8631 passed, 8 skipped, 5 subtests passed`
+    - `warnings summary` 已清零，当前这轮 `ResourceWarning` / resource-lifecycle debt 已完成收口
+
 ## 2026-03-13 集成测试壳治理续推进
 
 - 已将 `tests/integration/test_conductor_pipeline.py` 移除根路径注入，保持 canonical `organs.D_Governance.organs.*` 导入链。

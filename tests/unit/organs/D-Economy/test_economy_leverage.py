@@ -9,6 +9,12 @@ Layer: L3
 """
 from __future__ import annotations
 
+import os
+import sqlite3
+import sys
+import tempfile
+import unittest
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -17,11 +23,7 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Economy ∧ implements(e, TestEconomyLeverage)}
 # 功能 ⊢ {Test_Economy, Economy_Leverage, Leverage_Init}
 # =============================================================================
-import os
-import sqlite3
-import sys
-import tempfile
-import unittest
+from contextlib import closing
 from pathlib import Path
 
 # --- 🚀 B-OS 环境神经接驳 ---
@@ -40,6 +42,7 @@ class TestEconomyLeverage(unittest.TestCase):
         self.ledger = EnergyLedger(db_path=self.db_path)
 
     def tearDown(self):
+        self.ledger.close()
         self.test_dir.cleanup()
 
     def test_adjust_leverage(self):
@@ -47,7 +50,7 @@ class TestEconomyLeverage(unittest.TestCase):
         # 1. 第一次调整
         self.ledger.adjust_worker_leverage(worker_id, 0.1)
 
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn:
             row = conn.execute(
                 "SELECT leverage_multiplier FROM worker_leverage WHERE worker_id=?", (worker_id,)
             ).fetchone()
@@ -55,7 +58,7 @@ class TestEconomyLeverage(unittest.TestCase):
 
         # 2. 连续调整 (累加)
         self.ledger.adjust_worker_leverage(worker_id, 0.2)
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn:
             row = conn.execute(
                 "SELECT leverage_multiplier FROM worker_leverage WHERE worker_id=?", (worker_id,)
             ).fetchone()

@@ -71,7 +71,6 @@ from .plugin import (
 from .plugins import handle_plugin_demo, register_plugins_parser
 from .roles import handle_roles_info, handle_roles_list, register_roles_parser
 from .status import handle_bos_status  # Phase 10B global health dashboard
-from .task_watch import handle_task_list as handle_task_list_watch
 from .task_watch import handle_task_watch
 from .tenant import (
     handle_tenant_create,

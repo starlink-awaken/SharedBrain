@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import os
 import tempfile
+from contextlib import closing
 
 import pytest
 
@@ -49,7 +50,9 @@ class TestEnergyLedger:
     @pytest.fixture
     def ledger(self, db_path):
         """初始化EnergyLedger实例"""
-        return EnergyLedger(db_path)
+        ledger = EnergyLedger(db_path)
+        yield ledger
+        ledger.close()
 
     def test_initial_balance(self, ledger):
         """测试初始余额设置"""
@@ -142,7 +145,9 @@ class TestEnergyLedgerGetAllBalances:
 
     @pytest.fixture
     def ledger(self, db_path):
-        return EnergyLedger(db_path)
+        ledger = EnergyLedger(db_path)
+        yield ledger
+        ledger.close()
 
     def test_empty_ledger_returns_empty_dict(self, ledger):
         """No user transactions → balances only contain system-seeded entries."""
@@ -158,7 +163,7 @@ class TestEnergyLedgerGetAllBalances:
         import sqlite3
 
         # Insert synthetic ledger rows for 3 agents directly
-        with sqlite3.connect(db_path) as conn:
+        with closing(sqlite3.connect(db_path)) as conn:
             conn.execute(
                 "INSERT INTO eu_ledger (agent_id, operation, amount, balance_after, memo) "
                 "VALUES ('@Alice', 'CREDIT', 100.0, 100.0, 'setup')"
@@ -183,7 +188,7 @@ class TestEnergyLedgerGetAllBalances:
         import sqlite3
 
         # Insert two rows for @Alice — latest has balance 999.0
-        with sqlite3.connect(db_path) as conn:
+        with closing(sqlite3.connect(db_path)) as conn:
             conn.execute(
                 "INSERT INTO eu_ledger (agent_id, operation, amount, balance_after, memo) "
                 "VALUES ('@Alice', 'CREDIT', 500.0, 500.0, 'first')"
@@ -202,7 +207,7 @@ class TestEnergyLedgerGetAllBalances:
         """Values in the returned dict must be numeric (float/int)."""
         import sqlite3
 
-        with sqlite3.connect(db_path) as conn:
+        with closing(sqlite3.connect(db_path)) as conn:
             conn.execute(
                 "INSERT INTO eu_ledger (agent_id, operation, amount, balance_after, memo) "
                 "VALUES ('@X', 'CREDIT', 1.5, 1.5, 'test')"

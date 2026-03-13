@@ -1,3 +1,18 @@
+# ---
+# domain: D-Execution
+# layer: organ
+# status: active
+# ---
+# ---
+# domain: Z-Microkernel
+# layer: gateway
+# status: active
+# ---
+# ---
+# domain: Z-Spore
+# layer: engine
+# status: active
+# ---
 from __future__ import annotations
 
 import ast

@@ -634,7 +634,8 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
         uri = params.get("uri", "")
         if uri == "bos://memory/docs/readme":
             try:
-                content = open("README.md").read()  # noqa: SIM115
+                with open("README.md") as readme_file:
+                    content = readme_file.read()
             except OSError:
                 content = "README not found"
             return {"contents": [{"uri": uri, "mimeType": "text/markdown", "text": content}]}

@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 import os
 import sqlite3 as _sqlite3
+import weakref
 from enum import Enum
 from typing import Any
 
@@ -109,13 +110,22 @@ class EnergyLedger(BaseMembrane):
             _raw_conn = _sqlite3.connect(":memory:", check_same_thread=False)
             _raw_conn.row_factory = _sqlite3.Row
             self._mem_conn: Any = _PersistentConn(_raw_conn)
+            self._mem_conn_finalizer: weakref.finalize | None = weakref.finalize(
+                self, _raw_conn.close
+            )
             self.db_path = ":memory:"  # kept for informational purposes only
         else:
             self._mem_conn = None
+            self._mem_conn_finalizer = None
             self.db_path = raw_path
         super().__init__(metadata_path="D-Economy/organs/energy_ledger.py")
         self.mode = MetabolicMode(os.environ.get("BOS_METABOLIC_MODE", "strict").lower())
         self.initialize()
+
+    def close(self) -> None:
+        if self._mem_conn_finalizer is not None and self._mem_conn_finalizer.alive:
+            self._mem_conn_finalizer()
+        self._mem_conn = None
 
     def _get_connection(self) -> Any:
         if self._mem_conn is not None:
