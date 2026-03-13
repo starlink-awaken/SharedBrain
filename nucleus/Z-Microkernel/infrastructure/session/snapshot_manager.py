@@ -27,6 +27,8 @@ from __future__ import annotations
 # =============================================================================
 # 📸 SnapshotManager — Session state management
 # Canonical implementation in infrastructure/session layer after architecture consolidation
+import ast
+import json
 import logging
 import pickle
 import sqlite3
@@ -35,6 +37,8 @@ from datetime import datetime
 from enum import Enum
 from pathlib import Path
 from typing import Any
+
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 _log = logging.getLogger(__name__)
 
@@ -81,18 +85,33 @@ class OptimizedSnapshotManager:
         Path(self.storage_path).parent.mkdir(parents=True, exist_ok=True)
         db_path = f"{self.storage_path}.db"
 
-        conn = sqlite3.connect(db_path)
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS snapshots (
-                snapshot_id TEXT PRIMARY KEY,
-                timestamp TEXT NOT NULL,
-                size_bytes INTEGER NOT NULL,
-                data BLOB NOT NULL,
-                metadata TEXT
-            )
-        """)
-        conn.commit()
-        conn.close()
+        with managed_connection(sqlite3.connect(db_path)) as conn:
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS snapshots (
+                    snapshot_id TEXT PRIMARY KEY,
+                    timestamp TEXT NOT NULL,
+                    size_bytes INTEGER NOT NULL,
+                    data BLOB NOT NULL,
+                    metadata TEXT
+                )
+            """)
+
+    @staticmethod
+    def _serialize_metadata(metadata: dict[str, Any] | None) -> str:
+        return json.dumps(metadata or {})
+
+    @staticmethod
+    def _deserialize_metadata(raw_metadata: str | None) -> dict[str, Any]:
+        if not raw_metadata:
+            return {}
+        try:
+            parsed = json.loads(raw_metadata)
+        except json.JSONDecodeError:
+            try:
+                parsed = ast.literal_eval(raw_metadata)
+            except (SyntaxError, ValueError):
+                return {}
+        return parsed if isinstance(parsed, dict) else {}
 
     def save_snapshot(self, snapshot_id: str, data: Any, metadata: dict[str, Any] | None = None) -> SnapshotInfo:
         """Save a snapshot"""
@@ -102,13 +121,17 @@ class OptimizedSnapshotManager:
 
         if self.backend == StorageBackend.SQLITE:
             db_path = f"{self.storage_path}.db"
-            conn = sqlite3.connect(db_path)
-            conn.execute(
-                "INSERT OR REPLACE INTO snapshots (snapshot_id, timestamp, size_bytes, data, metadata) VALUES (?, ?, ?, ?, ?)",
-                (snapshot_id, timestamp.isoformat(), size, serialized, str(metadata or {}))
-            )
-            conn.commit()
-            conn.close()
+            with managed_connection(sqlite3.connect(db_path)) as conn:
+                conn.execute(
+                    "INSERT OR REPLACE INTO snapshots (snapshot_id, timestamp, size_bytes, data, metadata) VALUES (?, ?, ?, ?, ?)",
+                    (
+                        snapshot_id,
+                        timestamp.isoformat(),
+                        size,
+                        serialized,
+                        self._serialize_metadata(metadata),
+                    ),
+                )
         elif self.backend == StorageBackend.FILE:
             file_path = Path(self.storage_path) / f"{snapshot_id}.snapshot"
             file_path.write_bytes(serialized)
@@ -127,10 +150,9 @@ class OptimizedSnapshotManager:
         """Load a snapshot"""
         if self.backend == StorageBackend.SQLITE:
             db_path = f"{self.storage_path}.db"
-            conn = sqlite3.connect(db_path)
-            cursor = conn.execute("SELECT data FROM snapshots WHERE snapshot_id = ?", (snapshot_id,))
-            row = cursor.fetchone()
-            conn.close()
+            with managed_connection(sqlite3.connect(db_path)) as conn:
+                cursor = conn.execute("SELECT data FROM snapshots WHERE snapshot_id = ?", (snapshot_id,))
+                row = cursor.fetchone()
 
             if not row:
                 raise KeyError(f"Snapshot {snapshot_id} not found")
@@ -150,12 +172,9 @@ class OptimizedSnapshotManager:
         """Delete a snapshot"""
         if self.backend == StorageBackend.SQLITE:
             db_path = f"{self.storage_path}.db"
-            conn = sqlite3.connect(db_path)
-            cursor = conn.execute("DELETE FROM snapshots WHERE snapshot_id = ?", (snapshot_id,))
-            deleted = cursor.rowcount > 0
-            conn.commit()
-            conn.close()
-            return deleted
+            with managed_connection(sqlite3.connect(db_path)) as conn:
+                cursor = conn.execute("DELETE FROM snapshots WHERE snapshot_id = ?", (snapshot_id,))
+                return cursor.rowcount > 0
         elif self.backend == StorageBackend.FILE:
             file_path = Path(self.storage_path) / f"{snapshot_id}.snapshot"
             if file_path.exists():
@@ -174,17 +193,16 @@ class OptimizedSnapshotManager:
 
         if self.backend == StorageBackend.SQLITE:
             db_path = f"{self.storage_path}.db"
-            conn = sqlite3.connect(db_path)
-            cursor = conn.execute("SELECT snapshot_id, timestamp, size_bytes, metadata FROM snapshots")
-            for row in cursor.fetchall():
-                snapshots.append(SnapshotInfo(
-                    snapshot_id=row[0],
-                    timestamp=datetime.fromisoformat(row[1]),
-                    size_bytes=row[2],
-                    backend=self.backend,
-                    metadata=eval(row[3]) if row[3] else {}
-                ))
-            conn.close()
+            with managed_connection(sqlite3.connect(db_path)) as conn:
+                cursor = conn.execute("SELECT snapshot_id, timestamp, size_bytes, metadata FROM snapshots")
+                for row in cursor.fetchall():
+                    snapshots.append(SnapshotInfo(
+                        snapshot_id=row[0],
+                        timestamp=datetime.fromisoformat(row[1]),
+                        size_bytes=row[2],
+                        backend=self.backend,
+                        metadata=self._deserialize_metadata(row[3]),
+                    ))
         elif self.backend == StorageBackend.FILE:
             for file_path in Path(self.storage_path).glob("*.snapshot"):
                 stat = file_path.stat()
