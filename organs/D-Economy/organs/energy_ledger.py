@@ -96,8 +96,10 @@ class EnergyLedger(BaseMembrane):
     )
 
     def __init__(self, db_path: str | None = None) -> None:
-        raw_path = db_path or os.environ.get(
-            "BOS_ECONOMY_DB", str(ProjectPaths.get_db_path("economy", "metabolic.db"))
+        # Use short-circuit evaluation to avoid eager filesystem calls when
+        # BOS_ECONOMY_DB is explicitly set (e.g. ":memory:" in tests).
+        raw_path = db_path or os.environ.get("BOS_ECONOMY_DB") or str(
+            ProjectPaths.get_db_path("economy", "metabolic.db")
         )
         # For :memory: databases, keep one persistent connection open for the
         # entire lifetime of this instance. sqlite3 plain ":memory:" creates

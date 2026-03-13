@@ -89,7 +89,7 @@ class DomainMessage:
     metadata: dict[str, Any] = field(default_factory=dict)
     ttl_seconds: int = 300
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         """后处理初始化"""
         if isinstance(self.timestamp, str):
             self.timestamp = datetime.fromisoformat(self.timestamp)

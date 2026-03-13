@@ -160,7 +160,7 @@ class RouteRegistry(IRouteRegistry):
     - 路由统计
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._routes: dict[str, RouteEntry] = {}
         self._lock = RLock()
         self._pattern_cache: dict[str, re.Pattern] = {}

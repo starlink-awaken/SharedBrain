@@ -408,6 +408,10 @@ def handle_health(args):  # noqa: C901
     t0 = time.monotonic()
     issues = []
 
+    # Show progress indicator; suppress it before final output
+    if getattr(args, "json", False) is not True:
+        print("Running health checks...", end="\r", flush=True)
+
     required_modules = ["yaml", "rich", "httpx"]
     for mod in required_modules:
         try:
@@ -425,6 +429,7 @@ def handle_health(args):  # noqa: C901
     # Check daemon reachability using the same BOS RPC path that daemon-backed
     # CLI commands depend on. The HTTP health endpoint can be slower than the
     # RPC plane, so probing RPC gives users a more truthful answer.
+    # Intermediate connection errors are suppressed — only the final result is shown.
     daemon_probe: dict[str, object] | None = None
     try:
         daemon_probe = make_request(
@@ -434,6 +439,7 @@ def handle_health(args):  # noqa: C901
         )
         daemon_ok = True
     except DaemonConnectionError:
+        # Suppress "Cannot connect" intermediate error; report only in final summary
         daemon_ok = False
 
     # Record the elapsed health-check latency into the SLO dashboard so that

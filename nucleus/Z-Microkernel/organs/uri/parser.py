@@ -380,7 +380,7 @@ class URIParser(IURIParser):
                 merged[key] = value
         return merged
 
-    def _validate_naming_constraints(self, organ: str, interface: str):
+    def _validate_naming_constraints(self, organ: str, interface: str) -> None:
         """验证命名约束"""
         from .exceptions import URISchemaViolation
 

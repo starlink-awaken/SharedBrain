@@ -46,9 +46,7 @@ import sys
 from pathlib import Path
 
 
-def ignition():
-    """点火：自动接驳全域分形子系统的器官神经"""
-    workspace = Path(Config.get_root())
+def ignition() -> None:
 
     # 核心接驳路径
     subsystem_organs = [

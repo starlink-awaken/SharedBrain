@@ -260,7 +260,7 @@ class DomainAPI(IDomainAPI):
         >>> result = api.route_request("POST", "/store", {"key": "test", "value": "data"})
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._api_specs: dict[str, dict[str, APISpec]] = {}
         self._routes: dict[str, Callable] = {}
         self._lock = threading.RLock()

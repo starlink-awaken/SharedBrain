@@ -151,7 +151,7 @@ class DIContainer(IDIContainer):
         >>> container.dispose()
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._services: dict[str, Any] = {}
         self._lifecycle: dict[str, Lifecycle] = {}
         self._singletons: dict[str, Any] = {}
