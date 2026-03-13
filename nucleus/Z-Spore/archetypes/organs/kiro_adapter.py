@@ -12,8 +12,8 @@ from __future__ import annotations
 """
 ---
 Type: Organ
-Status: ACTIVE
-Version: 1.0.0
+Status: SCAFFOLD  # 关键方法未实现，不可用于生产
+Version: 0.1.0
 Owner: '@Claude-Code'
 Authority: AGENTS.md
 Layer: L2
@@ -359,13 +359,29 @@ class BaseAdapterDaemon:
 
     @staticmethod
     def deliver_task(task: dict[str, Any]) -> None:
-        """将任务投递给目标 Agent"""
-        raise NotImplementedError("deliver_task is waiting for implementation.")
+        """将任务投递给目标 Agent
+        
+        未实现原因: 需要与 A2A 网络协议集成。
+        替代方案: 使用 KiroAdapterDaemon 类的 submit_task() 方法。
+        跟踪 Issue: https://github.com/xxx/issues/XXX
+        """
+        raise NotImplementedError(
+            "KiroAdapter.deliver_task 未实现。"
+            "请使用 KiroAdapterDaemon 类的 submit_task() 方法代替。"
+        )
 
     @staticmethod
     def poll_response(task_id: str, timeout: int) -> dict[str, Any]:
-        """轮询目标 Agent 的响应"""
-        raise NotImplementedError("poll_response is waiting for implementation.")
+        """轮询目标 Agent 的响应
+        
+        未实现原因: 需要与 A2A 网络协议集成。
+        替代方案: 使用 KiroAdapterDaemon 类的 get_result() 方法。
+        跟踪 Issue: https://github.com/xxx/issues/XXX
+        """
+        raise NotImplementedError(
+            "KiroAdapter.poll_response 未实现。"
+            "请使用 KiroAdapterDaemon 类的 get_result() 方法代替。"
+        )
 
 
 if __name__ == "__main__":
