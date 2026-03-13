@@ -89,7 +89,7 @@ class TestDocGeneratorParseFile:
         dg = _make_generator()
         tmp = _write_temp_file(SAMPLE_PYTHON)
         try:
-            _result = dg.parse_file(tmp)
+            result = dg.parse_file(tmp)
             assert result is not None
             assert len(result.classes) > 0
             assert len(result.functions) > 0
@@ -100,7 +100,7 @@ class TestDocGeneratorParseFile:
         dg = _make_generator()
         tmp = _write_temp_file(SAMPLE_COMPLEX)
         try:
-            _result = dg.parse_file(tmp)
+            result = dg.parse_file(tmp)
             assert result is not None
             assert len(result.classes) >= 2
         finally:
@@ -110,7 +110,7 @@ class TestDocGeneratorParseFile:
         dg = _make_generator()
         tmp = _write_temp_file(SAMPLE_PYTHON)
         try:
-            _result = dg.parse_file(str(tmp))
+            result = dg.parse_file(str(tmp))
             assert result is not None
         finally:
             os.unlink(tmp)
@@ -118,7 +118,7 @@ class TestDocGeneratorParseFile:
     def test_parse_file_nonexistent(self):
         dg = _make_generator()
         try:
-            _result = dg.parse_file("/tmp/nonexistent_xyz_12345.py")
+            result = dg.parse_file("/tmp/nonexistent_xyz_12345.py")  # noqa: F841
         except Exception:  # noqa: BLE001
             pass
 
@@ -126,7 +126,7 @@ class TestDocGeneratorParseFile:
         dg = _make_generator()
         tmp = _write_temp_file("")
         try:
-            _result = dg.parse_file(tmp)
+            result = dg.parse_file(tmp)
             assert result is not None
         finally:
             os.unlink(tmp)
@@ -135,7 +135,7 @@ class TestDocGeneratorParseFile:
         dg = _make_generator()
         tmp = _write_temp_file(SAMPLE_PYTHON)
         try:
-            _result = dg.parse_file(tmp)
+            result = dg.parse_file(tmp)
             cls = result.classes[0]
             assert cls.name == "MyClass"
             assert cls.type == "class"
@@ -147,7 +147,7 @@ class TestDocGeneratorParseFile:
         dg = _make_generator()
         tmp = _write_temp_file(SAMPLE_PYTHON)
         try:
-            _result = dg.parse_file(tmp)
+            result = dg.parse_file(tmp)
             func = result.functions[0]
             assert func.name == "standalone_func"
             assert len(func.parameters) >= 2
@@ -158,7 +158,7 @@ class TestDocGeneratorParseFile:
         dg = _make_generator()
         tmp = _write_temp_file(SAMPLE_COMPLEX)
         try:
-            _result = dg.parse_file(tmp)
+            result = dg.parse_file(tmp)
             child_cls = next((c for c in result.classes if c.name == "ChildClass"), None)
             assert child_cls is not None
             # Methods with decorators

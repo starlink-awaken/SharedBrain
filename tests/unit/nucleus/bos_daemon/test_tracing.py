@@ -12,6 +12,7 @@ Tests cover:
 """
 from __future__ import annotations
 
+import contextlib
 import importlib
 import sys
 
@@ -20,28 +21,34 @@ import pytest
 MODULE_NAME = "nucleus.Z_Microkernel.infrastructure.bos_daemon.tracing"
 
 
-def _load_tracing_fresh():
-    """Load tracing.py as an isolated canonical module (fresh each call)."""
-    sys.modules.pop(MODULE_NAME, None)
+@contextlib.contextmanager
+def _no_otel():
+    """Context manager: hide opentelemetry from sys.modules for the duration."""
+    backup = {k: v for k, v in sys.modules.items() if k.startswith("opentelemetry")}
+    for k in backup:
+        del sys.modules[k]
 
-    # Block opentelemetry imports so we always get the NoOp fallback
-    original_meta_path = sys.meta_path[:]
-
-    class _BlockOTel:
+    class _Blocker:
         def find_spec(self, fullname, path=None, target=None):  # noqa: ANN001
             if fullname.startswith("opentelemetry"):
                 raise ImportError(f"Blocked for test: {fullname}")
             return None
 
-    sys.meta_path.insert(0, _BlockOTel())
-    for k in list(sys.modules):
-        if k.startswith("opentelemetry"):
-            del sys.modules[k]
-
+    blocker = _Blocker()
+    sys.meta_path.insert(0, blocker)
     try:
-        mod = importlib.import_module(MODULE_NAME)
+        yield
     finally:
-        sys.meta_path[:] = original_meta_path
+        sys.meta_path.remove(blocker)
+        sys.modules.update(backup)
+
+
+def _load_tracing_fresh():
+    """Load tracing.py as an isolated canonical module (fresh each call)."""
+    sys.modules.pop(MODULE_NAME, None)
+
+    with _no_otel():
+        mod = importlib.import_module(MODULE_NAME)
 
     # Always start with a clean singleton
     mod._tracer = None
@@ -56,7 +63,8 @@ class TestGetTracerNoopFallback:
     def test_get_tracer_returns_noop_without_sdk(self):
         """get_tracer() must return a _NoOpTracer when SDK is absent."""
         mod = _load_tracing_fresh()
-        tracer = mod.get_tracer()
+        with _no_otel():
+            tracer = mod.get_tracer()
         assert isinstance(tracer, mod._NoOpTracer), (
             f"Expected _NoOpTracer, got {type(tracer).__name__}"
         )
@@ -116,15 +124,16 @@ class TestInitTracerNoEndpoint:
     def test_init_tracer_no_endpoint_returns_noop_without_sdk(self):
         """init_tracer() without endpoint returns _NoOpTracer when SDK absent."""
         mod = _load_tracing_fresh()
-        tracer = mod.init_tracer(service_name="test-svc")
+        with _no_otel():
+            tracer = mod.init_tracer(service_name="test-svc")
         assert isinstance(tracer, mod._NoOpTracer)
 
     def test_otel_service_name_env_override(self, monkeypatch):
         """OTEL_SERVICE_NAME env var overrides the service_name parameter."""
         mod = _load_tracing_fresh()
         monkeypatch.setenv("OTEL_SERVICE_NAME", "env-override-svc")
-        # Ensure it doesn't crash and returns _NoOpTracer when SDK absent
-        tracer = mod.init_tracer(service_name="ignored-svc")
+        with _no_otel():
+            tracer = mod.init_tracer(service_name="ignored-svc")
         assert isinstance(tracer, mod._NoOpTracer)
 
 
