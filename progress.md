@@ -7,11 +7,19 @@
 - 已新增 `tests/integration/test_governance_import_hygiene.py`，锁定上述两份治理/验收集成测试不得回退到 `sys.path.insert(...)`。
 - 已将 `tests/integration/test_z_spore_bootstrap.py` 的 `mutation_validator / llm_adapter` 测试从 `sys.path.insert + spec_from_file_location` 收敛到 canonical `importlib.import_module(...)` 包导入。
 - 已新增 `tests/integration/test_z_spore_bootstrap_import_hygiene.py`，锁定 Z-Spore bootstrap 集成测试不得回退到路径注入和物理文件加载。
+- 已将 `tests/integration/test_e2e_pipeline.py` 移除根路径注入和子进程 `read_worker_context` 的根目录注入，保留显式 `conftest_wave3` stub 作为唯一测试隔离入口；其中 `T2 mcp server` 仍受当前沙箱 `localhost bind` 权限限制。
+- 已新增 `tests/integration/test_e2e_pipeline_import_hygiene.py`，锁定 Wave 3 E2E 集成测试不得回退到 `sys.path.insert(...)`。
+- 已将 `tests/integration/test_bos_uri_cross_domain.py` 与 `tests/integration/test_security_manager.py` 的根路径注入清零。
+- 已新增 `tests/integration/test_domain_import_hygiene.py`，锁定域级集成测试不得回退到根路径注入。
 - 已完成验证：
   - `python3 -m pytest tests/integration/test_acceptance_matrix.py::test_ac8_agent_cli_hatcher_registered tests/integration/test_conductor_pipeline.py tests/integration/test_governance_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`47 passed`
   - `ruff check tests/integration/test_acceptance_matrix.py tests/integration/test_conductor_pipeline.py tests/integration/test_governance_import_hygiene.py`：通过
   - `python3 -m pytest tests/integration/test_z_spore_bootstrap.py tests/integration/test_z_spore_bootstrap_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`14 passed`
   - `ruff check tests/integration/test_z_spore_bootstrap.py tests/integration/test_z_spore_bootstrap_import_hygiene.py`：通过
+  - `python3 -m pytest tests/integration/test_e2e_pipeline.py -k "not test_mcp_server_cross_process_result_posting" tests/integration/test_e2e_pipeline_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`7 passed, 1 deselected`
+  - `ruff check tests/integration/test_e2e_pipeline.py tests/integration/test_e2e_pipeline_import_hygiene.py`：通过
+  - `python3 -m pytest tests/integration/test_bos_uri_cross_domain.py tests/integration/test_security_manager.py tests/integration/test_domain_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`52 passed`
+  - `ruff check tests/integration/test_bos_uri_cross_domain.py tests/integration/test_security_manager.py tests/integration/test_domain_import_hygiene.py`：通过
 
 ## 2026-03-12 治理专项重启
 

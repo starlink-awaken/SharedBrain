@@ -20,13 +20,12 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-_ROOT = Path(__file__).parents[2]
-sys.path.insert(0, str(_ROOT))
-
 # Apply BaseMembrane stub to break circular import chain
 from tests.integration.conftest_wave3 import inject_base_membrane_stub  # noqa: E402
 
 inject_base_membrane_stub()
+
+PROJECT_ROOT = Path(__file__).parents[2]
 
 # ---------------------------------------------------------------------------
 # Standard library
@@ -246,7 +245,6 @@ def test_worker_context_bootstrap_roundtrip(tmp_path):
     # Subprocess reads the file and prints the JSON
     reader_script = f"""
 import sys, json
-sys.path.insert(0, {str(_ROOT)!r})
 from nucleus.interfaces.worker_context import read_worker_context
 ctx = read_worker_context({ctx_file!r})
 import dataclasses
@@ -440,7 +438,7 @@ def test_knowledge_injector_static_roles():
 def test_full_pipeline_possess_classify_swarm_aggregate(tmp_path):
     """T7: Crown jewel — full Wave 3 pipeline without circular-import issues."""
     # ── Step 1: Load analyst.yaml and build mock soul_data ─────────────────
-    analyst_yaml = _ROOT / "config" / "roles" / "analyst.yaml"
+    analyst_yaml = PROJECT_ROOT / "config" / "roles" / "analyst.yaml"
     assert analyst_yaml.exists(), f"roles/analyst.yaml not found at {analyst_yaml}"
 
     # Parse YAML without PyYAML (simple key: value parser is fine for this file)

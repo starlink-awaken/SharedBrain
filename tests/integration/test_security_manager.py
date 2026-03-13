@@ -17,14 +17,7 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
 # 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
 # =============================================================================
-import sys
-from pathlib import Path
-
 import pytest
-
-ROOT_PATH = Path(__file__).parent.parent.parent
-if str(ROOT_PATH) not in sys.path:
-    sys.path.insert(0, str(ROOT_PATH))
 
 from organs.D_Immunity.organs.rbac import is_allowed
 from organs.D_Immunity.organs.security_manager import SecurityManager
