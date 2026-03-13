@@ -2,7 +2,7 @@
 # Harness V2 Docker 镜像
 # =============================================================================
 
-FROM python:3.11-slim as builder
+FROM python:3.13-slim as builder
 
 # 构建依赖
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -20,7 +20,7 @@ RUN pip install --no-cache-dir --user -r /tmp/requirements-core.txt
 # =============================================================================
 # 生产镜像
 # =============================================================================
-FROM python:3.11-slim as production
+FROM python:3.13-slim as production
 
 LABEL maintainer="sharedbrain@example.com"
 LABEL version="2.0.0"

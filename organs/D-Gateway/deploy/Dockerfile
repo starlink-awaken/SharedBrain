@@ -3,7 +3,7 @@
 #
 # Build:  docker build -f organs/D-Gateway/deploy/Dockerfile -t sharedbrain/bos-gateway:latest .
 # Run:    docker run -e BOS_CLUSTER_KEY=... -e SECRET_KEY=... -p 9000:9000 sharedbrain/bos-gateway:latest
-FROM python:3.11-slim
+FROM python:3.13-slim
 
 # Install curl for the healthcheck defined in docker-compose.yml
 RUN apt-get update && apt-get install -y --no-install-recommends curl \
