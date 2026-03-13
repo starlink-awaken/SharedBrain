@@ -702,3 +702,18 @@
   - `tests/unit/organs/D-Execution/test_import_hygiene_guardrails.py`
   - `tests/unit/nucleus/bos_daemon/test_import_hygiene.py`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `nucleus/Z-Microkernel/organs/meta_protocol/test_basic.py` 的根路径注入删除，改为真正的 canonical import smoke：
+  - `nucleus.Z_Microkernel.organs.meta_protocol.service`
+  - `nucleus.Z_Microkernel.organs.meta_protocol.worker`
+  - `nucleus.Z_Microkernel.organs.meta_protocol.boundary.manager`
+- 已修复 `test_basic.py` 两个真实测试质量问题：
+  - 失败分支不再 `return False` 假通过，改为 `pytest.fail(...)`
+  - `check_escalation_protocol()` 的过时 dict 断言已改为对象属性 `decision.requires_escalation`
+- 已新增 `tests/unit/nucleus/Z-Microkernel/organs/meta_protocol/test_import_hygiene.py`，锁定源码树 smoke test 不再回退到 `sys.path.insert`
+- 已验证：
+  - `nucleus/Z-Microkernel/organs/meta_protocol/test_basic.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/meta_protocol/test_import_hygiene.py`
+  - 共 `6 passed in 0.13s`
+  - `nucleus/Z-Microkernel/organs/meta_protocol/test_basic.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/meta_protocol/test_import_hygiene.py`
+  - 上述目标文件 `ruff check` 全绿

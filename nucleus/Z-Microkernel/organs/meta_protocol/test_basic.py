@@ -25,11 +25,9 @@ Basic verification script for Meta-Protocol Engine.
 Run this to verify the core implementation works.
 """
 
-import sys
-from pathlib import Path
+import importlib
 
-# Add parent directory to path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent.parent))
+import pytest
 
 
 def test_imports():
@@ -37,11 +35,12 @@ def test_imports():
     print("Testing imports...")
 
     try:
+        importlib.import_module("nucleus.Z_Microkernel.organs.meta_protocol.service")
+        importlib.import_module("nucleus.Z_Microkernel.organs.meta_protocol.worker")
+        importlib.import_module("nucleus.Z_Microkernel.organs.meta_protocol.boundary.manager")
         print("✅ All imports successful")
-        return True
     except Exception as e:  # noqa: BLE001
-        print(f"❌ Import failed: {e}")
-        return False
+        pytest.fail(f"Import failed: {e}")
 
 
 def test_service_singleton():
@@ -56,10 +55,8 @@ def test_service_singleton():
 
         assert instance1 is instance2, "Singleton pattern failed"
         print("✅ Singleton pattern works")
-        return True
     except Exception as e:  # noqa: BLE001
-        print(f"❌ Singleton test failed: {e}")
-        return False
+        pytest.fail(f"Singleton test failed: {e}")
 
 
 def test_operations():
@@ -141,13 +138,8 @@ def test_operations():
         assert result7.success, "op7 failed"
         assert "retrieved_knowledge" in result7.output_data
         print("✅ op7: Knowledge First works")
-
-        return True
     except Exception as e:  # noqa: BLE001
-        print(f"❌ Operations test failed: {e}")
-        import traceback
-        traceback.print_exc()
-        return False
+        pytest.fail(f"Operations test failed: {e}")
 
 
 def test_worker():
@@ -169,13 +161,8 @@ def test_worker():
         health = worker.heartbeat()
         assert health["status"] == "healthy"
         print("✅ Worker heartbeat() works")
-
-        return True
     except Exception as e:  # noqa: BLE001
-        print(f"❌ Worker test failed: {e}")
-        import traceback
-        traceback.print_exc()
-        return False
+        pytest.fail(f"Worker test failed: {e}")
 
 
 def test_boundary_protocols():
@@ -204,15 +191,10 @@ def test_boundary_protocols():
         # Test escalation protocol
         modification = {"target": "time_dimension"}
         decision = manager.check_escalation_protocol(modification)
-        assert decision["requires_escalation"], "Should require escalation for core modification"
+        assert decision.requires_escalation, "Should require escalation for core modification"
         print("✅ Escalation protocol works")
-
-        return True
     except Exception as e:  # noqa: BLE001
-        print(f"❌ Boundary protocols test failed: {e}")
-        import traceback
-        traceback.print_exc()
-        return False
+        pytest.fail(f"Boundary protocols test failed: {e}")
 
 
 def main():
