@@ -252,6 +252,24 @@ def test_uri_router_proxy_defers_singleton_construction(monkeypatch) -> None:
     assert callable(bound_call)
 
 
+def test_uri_router_loads_memory_registrar_via_dynamic_import(monkeypatch) -> None:
+    module = importlib.import_module("nucleus.Z_Microkernel.organs.uri_router")
+
+    registrar = Mock()
+
+    def _fake_import(name: str):
+        if name == "organs.D_Memory.organs.uri_registrar":
+            return types.SimpleNamespace(register_memory_routes=registrar)
+        raise AssertionError(name)
+
+    monkeypatch.setattr(module.importlib, "import_module", _fake_import)
+
+    router = object()
+    module._register_memory_domain_routes(router)
+
+    registrar.assert_called_once_with(router)
+
+
 def test_archetype_tool_dispatcher_loads_dispatcher_via_dynamic_import(monkeypatch) -> None:
     module = importlib.import_module("nucleus.Z_Spore.archetypes.organs.tool_dispatcher")
 
@@ -279,23 +297,12 @@ def test_archetype_uri_router_loads_inner_router_via_dynamic_import(monkeypatch)
     assert proxy._inner is inner
 
 
-def test_capability_registry_loads_models_via_dynamic_import(monkeypatch) -> None:
-    fake_agent = type("AgentCard", (), {})
-    fake_task = type("TaskRequest", (), {})
-    fake_module = types.SimpleNamespace(AgentCard=fake_agent, TaskRequest=fake_task)
-
-    real_import_module = importlib.import_module
-
-    def _fake_import(name: str):
-        if name == "organs.D_Execution.organs.engine._capability_models":
-            return fake_module
-        return real_import_module(name)
-
-    monkeypatch.setattr(importlib, "import_module", _fake_import)
-
+def test_capability_registry_resolves_canonical_authority() -> None:
     module = importlib.reload(importlib.import_module("nucleus.Z_Spore.engine.capability_registry"))
-    assert module.AgentCard is fake_agent
-    assert module.TaskRequest is fake_task
+    canonical = importlib.import_module("nucleus.Z_Microkernel.organs.capability_registry")
+
+    assert module.AgentCard is canonical.AgentCard
+    assert module.TaskRequest is canonical.TaskRequest
 
 
 def test_usage_syncer_loads_energy_ledger_via_dynamic_import(monkeypatch) -> None:

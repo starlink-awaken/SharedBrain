@@ -31,6 +31,7 @@ Keywords: [memory, knowledge, NKS, role, session, vector, embedding, unified-mem
 | `organs/embedding_engine.py` | 向量嵌入生成与管理 | 修改嵌入模型、向量化策略 |
 | `organs/knowledge_graph_engine.py` | 知识图谱引擎核心 | 修改图结构、关系推理 |
 | `organs/memory_gateway.py` | 记忆域统一入口 API | 修改对外存储接口 |
+| `organs/uri_registrar.py` | Memory 域自有 URI 注册接缝 | 调整 `bos://memory/*` 路由注册 |
 | `organs/memory_manager.py` | 记忆生命周期管理 | 修改记忆存取、淘汰策略 |
 | `organs/unified_memory_api.py` | 统一记忆 API 抽象 | 修改跨后端统一接口 |
 | `organs/vector_memory_gateway.py` | 向量记忆网关 | 修改向量检索、相似度搜索 |

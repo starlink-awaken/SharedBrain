@@ -53,6 +53,7 @@ SharedBrain/
 | 任务类型 | 目标文件 | 说明 |
 |----------|---------|------|
 | 统一记忆 API | `unified_memory_api.py` | **入口文件**，并行查询，Agentic 记忆管理 (forget, store) |
+| URI 注册接缝 | `uri_registrar.py` | `bos://memory/*` 路由由 D-Memory 自己注册 |
 | 记忆网关 | `memory_gateway.py` | 内部路由分发 |
 | 记忆管理器 | `memory_manager.py` | 生命周期管理（创建/读/写/过期） |
 | 向量记忆 | `vector_memory_gateway.py` | 向量相似度检索 |

@@ -67,6 +67,13 @@ def _get_trace_integrator() -> Any:
         _log.debug("[URIRouter] TraceIntegrator not available: %s", exc)
         _trace_integrator = False
     return None if _trace_integrator is False else _trace_integrator
+
+
+def _register_memory_domain_routes(router: Any) -> None:
+    """Delegate D-Memory route registration to the domain-owned registrar."""
+    registrar = importlib.import_module("organs.D_Memory.organs.uri_registrar")
+    registrar.register_memory_routes(router)
+
 # --- end D-Monitoring AOP ---
 
 try:
@@ -224,61 +231,10 @@ class URIRouter:
         Each stub attempts to lazily load the real handler at call time, and
         falls back to an error response if the target organ is unavailable.
         """
-        # ── memory domain ────────────────────────────────────────────────────
-        async def _memory_gateway_handler(uri: str, params: dict | None = None) -> Any:
-            """Lazy handler — routes to D-Memory/MemoryGateway."""
-            try:
-                import importlib
-                mod = importlib.import_module("organs.D_Memory.organs.memory_gateway")
-                gw = getattr(mod, "global_memory_gateway", None)
-                if gw is None:
-                    return {"status": "error", "message": "D-Memory gateway unavailable"}
-                parsed = BOSUri.parse(uri)
-                action = parsed.action or "default"
-                if action == "read" and params:
-                    return {"status": "ok", "data": gw.read_memory(params.get("uri", uri), params.get("token", ""))}
-                if action in ("write", "default") and params:
-                    mem_id = gw.write_memory(params.get("uri", uri), params.get("token", ""), params.get("content", ""))
-                    return {"status": "ok", "id": mem_id}
-                return {"status": "ok", "message": f"memory/{action} stub handled"}
-            except (ImportError, AttributeError, RuntimeError) as exc:  # optional D-Memory organ
-                return {"status": "error", "message": f"D-Memory stub error: {exc}"}
-
-        async def _memory_workspace_handler(uri: str, params: dict | None = None) -> Any:
-            """Stub for bos://memory/workspace/* (holographic blackboard)."""
-            try:
-                import importlib
-                hm_mod = importlib.import_module("organs.D_Memory.organs.holo_memory")
-                memory = hm_mod.HoloMemory()
-                action = (params or {}).get("action") or BOSUri.parse(uri).action or "write"
-                if action == "write" and params:
-                    memory.write(key=params.get("key", uri), value=params.get("value", ""), sacred=params.get("sacred", False))
-                    if params.get("consolidate"):
-                        memory.consolidate(params.get("key", uri))
-                    return {"status": "ok", "key": params.get("key", uri)}
-                return {"status": "ok", "message": "memory/workspace stub handled"}
-            except (ImportError, AttributeError, RuntimeError) as exc:  # optional D-Memory organ
-                return {"status": "error", "message": f"D-Memory workspace stub error: {exc}"}
-
-        self.register("memory", "gateway", _memory_gateway_handler)
-        self.register("memory", "workspace", _memory_workspace_handler)
-
-        # ── [RFC-003] Unified Memory API registration ────────────────────────
-        async def _memory_unified_handler(uri: str, params: dict | None = None) -> Any:
-            """Routes to D-Memory/MemoryController (UnifiedMemoryAPI)."""
-            try:
-                from organs.D_Memory.organs.main_controller import ctrl as memory_ctrl
-                parsed = BOSUri.parse(uri)
-                action = parsed.resource
-                # 兼容处理同步/异步调用
-                res = memory_ctrl.call(action, params or {})
-                import inspect
-                return await res if inspect.isawaitable(res) else res
-            except Exception as exc:  # noqa: BLE001 - BOS-URI stub must fold arbitrary organ failures into error payloads
-                return {"status": "error", "message": f"D-Memory unified handler error: {exc}"}
-
-        for res in ("write", "query", "forget", "resolve"):
-            self.register("memory", res, _memory_unified_handler)
+        try:
+            _register_memory_domain_routes(self)
+        except (ImportError, AttributeError, TypeError) as exc:
+            _log.warning("⚠️ [URIRouter] Failed to register D-Memory routes: %s", exc)
 
         # ── [RFC-004] Immunity Guard registration ───────────────────────────
         async def _immunity_handler(uri: str, params: dict | None = None) -> Any:
@@ -298,7 +254,7 @@ class URIRouter:
         for res in ("check_trace", "quarantine", "release"):
             self.register("immunity", res, _immunity_handler)
 
-        _log.info("[*] D-Memory and D-Immunity domain resources registered")
+        _log.info("[*] D-Immunity domain resources registered")
 
         # ── [RFC-007/014] Economy Extensions (Market & Reputation) ──────────
         async def _economy_extension_handler(uri: str, params: dict | None = None) -> Any:

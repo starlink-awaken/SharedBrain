@@ -1,5 +1,38 @@
 # Progress Log
 
+## 2026-03-13 router seam：D-Memory route registration 下放到 domain registrar
+
+- 已继续完成 `nucleus/Z-Microkernel/organs/uri_router.py` 的下一条高杠杆 runtime-boundary 切片，先收口 D-Memory registration seam。
+- 改动结果：
+  - 新增 `organs/D-Memory/organs/uri_registrar.py`，由 D-Memory 自己持有 `bos://memory/*` 路由注册逻辑；
+  - `uri_router.py` 不再直接内嵌 D-Memory 的 `main_controller` / `fact_graph` / `holo_memory` / `memory_gateway` 具体导入；
+  - 改为通过 `_register_memory_domain_routes()` 在运行时动态加载 `organs.D_Memory.organs.uri_registrar`，把注册动作委托给 domain-owned seam。
+- 保持兼容的路由面：
+  - `bos://memory/gateway`
+  - `bos://memory/workspace`
+  - `bos://memory/fact`
+  - `bos://memory/write`
+  - `bos://memory/query`
+  - `bos://memory/forget`
+  - `bos://memory/resolve`
+- 已补充 / 更新回归护栏：
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_dynamic_loader_helpers.py`
+    - 新增断言：`uri_router` 通过动态 import 加载 D-Memory registrar
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_uri_router_modern_registration.py`
+    - 新增断言：router 仍注册全部 memory routes
+    - 新增源码护栏：`uri_router.py` 不得回退到直接导入 `main_controller` / `fact_graph`
+  - `tests/unit/organs/D-Memory/test_uri_registrar.py`
+    - 新增 registrar 自身的注册回归测试
+- 同步更新文档导航：
+  - `organs/D-Memory/AGENTS.md`
+  - `organs/D-Memory/organs/AGENTS.md`
+- 已完成定向验证：
+  - `ruff check nucleus/Z-Microkernel/organs/uri_router.py organs/D-Memory/organs/uri_registrar.py tests/unit/nucleus/Z-Microkernel/organs/test_dynamic_loader_helpers.py tests/unit/nucleus/Z-Microkernel/organs/test_uri_router_modern_registration.py tests/unit/organs/D-Memory/test_uri_registrar.py organs/D-Memory/AGENTS.md organs/D-Memory/organs/AGENTS.md 2>&1 | grep -v E902`：通过
+  - `python3 -m pytest tests/unit/nucleus/Z-Microkernel/organs/test_dynamic_loader_helpers.py tests/unit/nucleus/Z-Microkernel/organs/test_uri_router_modern_registration.py tests/unit/organs/D-Memory/test_uri_registrar.py tests/unit/nucleus/Z-Microkernel/organs/test_uri_router.py -q --override-ini="addopts=" --timeout=60`：`32 passed`
+- 当前结论：
+  - `uri_router.py` 的 D-Memory concrete registration seam 已收口；
+  - 下一条若继续，应优先评估同文件里的 D-Immunity / D-Economy registration seam 是否也值得下放到各自 domain-owned registrar。
+
 ## 2026-03-13 authority recovery：BaseMembrane 与 capability_registry 收口
 
 - 已继续完成两条 authority-level 架构债：
