@@ -67,6 +67,7 @@ select = [
     "C4",  # flake8-comprehensions
     "UP",  # pyupgrade
     "BLE", # flake8-blind-except: ban bare `except Exception` (R1-D06)
+    "TID251", # flake8-tidy-imports: banned API paths
 ]
 ignore = [
     "E501", # line too long (handled by formatter)
@@ -75,6 +76,10 @@ ignore = [
     "E402", # module-import-not-at-top-of-file (intentional: _auto_ignite() path setup)
     "F821", # undefined-name: intentional in auto-ignite blocks where os/sys imported after use
 ]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"nucleus.Z_Microkernel.gateways.base_membrane" = {msg = "Use nucleus.Z_Microkernel.organs.base_membrane"}
+"nucleus.Z_Spore.init.base_membrane" = {msg = "Use nucleus.Z_Microkernel.organs.base_membrane"}
 
 [tool.ruff.lint.per-file-ignores]
 # output_reshaper.py has intentional sys.path manipulation for legacy import compat
