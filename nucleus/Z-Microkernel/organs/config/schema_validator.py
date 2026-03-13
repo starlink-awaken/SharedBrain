@@ -70,7 +70,7 @@ class ValidationResult:
     errors: list[ValidationError] = field(default_factory=list)
     warnings: list[ValidationError] = field(default_factory=list)
 
-    def add_error(self, field: str, message: str, rule: str = None, value: Any = None):
+    def add_error(self, field: str, message: str, rule: str = None, value: Any = None) -> None:
         self.errors.append(ValidationError(field, message, ValidationSeverity.ERROR, rule, value))
         self.valid = False
 

@@ -296,7 +296,14 @@ def register_membrane_runtime_hook(hook: Callable[[str, str, str], None]) -> Non
     _MEMBRANE_RUNTIME_HOOK = hook
 
 
-class BaseMembrane(IOrgan):
+# ── Mixin imports (decomposed from god-class — see ADR-010 refactor) ──────────
+from nucleus.Z_Spore.init.lifecycle_mixin import LifecycleMixin  # noqa: E402
+from nucleus.Z_Spore.init.metadata_mixin import MetadataLoaderMixin  # noqa: E402
+from nucleus.Z_Spore.init.registry_mixin import RegistryClientMixin  # noqa: E402
+# ──────────────────────────────────────────────────────────────────────────────
+
+
+class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOrgan):
     """
     所有 B-OS 器官的基础膜层。
     实现 IOrgan 接口，提供生命周期管理、安全沙盒和能量计量。

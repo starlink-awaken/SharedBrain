@@ -30,10 +30,11 @@ import json
 import logging
 import os
 from pathlib import Path
+from typing import Any
 
 _log = logging.getLogger(__name__)
 
-def _load_gateway_class():
+def _load_gateway_class() -> Any:
     module = importlib.import_module("nucleus.Z_Microkernel.gateways.cognitive_gateway")
     if not hasattr(module, "Gateway"):
         raise ImportError("cognitive_gateway_missing_Gateway")
@@ -41,7 +42,7 @@ def _load_gateway_class():
 
 
 class _GatewayProxy:
-    def __getattr__(self, name: str):
+    def __getattr__(self, name: str) -> Any:
         return getattr(_load_gateway_class(), name)
 
 
@@ -54,7 +55,7 @@ class RuleInterceptor:
         self.matrix_path = self.root / "nucleus/Z-Microkernel/data/rule_matrix.json"
         self.rules = self._load_matrix()
 
-    def _load_matrix(self):
+    def _load_matrix(self) -> list:
         if self.matrix_path.exists():
             try:
                 with open(self.matrix_path, encoding="utf-8") as f:
@@ -64,7 +65,7 @@ class RuleInterceptor:
                 return []
         return []
 
-    def _match_rules_for_action(self, action_name: str, context: dict):
+    def _match_rules_for_action(self, action_name: str, context: dict) -> list:
         matched = []
         action_lower = action_name.lower()
         for rule in self.rules:
@@ -152,7 +153,7 @@ class RuleInterceptor:
 interceptor_instance = RuleInterceptor()
 
 
-def sovereign_audit(action_name: str):
+def sovereign_audit(action_name: str) -> Any:
     def decorator(func):
         @functools.wraps(func)
         def wrapper(self, *args, **kwargs):
@@ -176,11 +177,11 @@ def sovereign_audit(action_name: str):
 if __name__ == "__main__":
 
     class MockWorker:
-        def __init__(self):
+        def __init__(self) -> None:
             self.agent_id = "@Test-Worker"
 
         @sovereign_audit("delete_core_dna")
-        def run(self):
+        def run(self) -> bool:
             return True
 
     worker = MockWorker()

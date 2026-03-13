@@ -517,7 +517,7 @@ class NKSTaskPlanner(BaseMembrane):
                         call_graphs[file_path] = [
                             getattr(n[0], "entity_id", str(n[0])) if isinstance(n, tuple) else getattr(n, "entity_id", str(n)) for n in neighbors
                         ]
-                except (KeyError, AttributeError, TypeError) as e:
+                except (KeyError, AttributeError, TypeError, ValueError) as e:
                     _log.warning("call graph neighbor lookup failed: %s", e)
 
         # Aggregate risk for the files

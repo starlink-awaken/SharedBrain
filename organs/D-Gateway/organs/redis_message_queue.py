@@ -127,7 +127,7 @@ class RedisMessageQueue(BaseMembrane):
         try:
             self._redis.lpush(key, json.dumps(message))
             return True
-        except (json.JSONDecodeError, ValueError) as exc:
+        except Exception as exc:
             _log.error("Redis enqueue failed: %s", exc)
             return False
 
@@ -149,7 +149,7 @@ class RedisMessageQueue(BaseMembrane):
             if result:
                 _, data = result
                 return json.loads(data)
-        except (json.JSONDecodeError, ValueError, TypeError) as exc:
+        except Exception as exc:
             _log.error("Redis dequeue failed: %s", exc)
         return None
 
@@ -165,5 +165,5 @@ class RedisMessageQueue(BaseMembrane):
         try:
             key = f"{REDIS_QUEUE_PREFIX}{self._queue_name}"
             return int(self._redis.llen(key))
-        except (ValueError, TypeError):
+        except Exception:
             return -1

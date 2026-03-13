@@ -76,7 +76,7 @@ class Subscription:
         self.once = once  # 是否只执行一次
         self.cancelled = False
 
-    def execute(self, event: Event):
+    def execute(self, event: Event) -> None:
         """执行处理器"""
         if self.cancelled:
             return
