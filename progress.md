@@ -31,6 +31,8 @@
 - 已将 `bin/bos_cli/main.py` 的 `bos mcp start` 从手搓 `python -c + sys.path.insert(...)` 子进程启动脚本收敛到 canonical `python -m organs.D_Gateway.organs.mcp_server <port>` 模块入口。
 - 已将 `bin/bos_daemon/swarm_standby.py` 从 import-time `sys.path.insert(...)` shim 收敛为“仅在直接按文件执行时自举”的兼容入口；常规导入现直接走 canonical `nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm`。
 - 已新增 `tests/unit/bin/test_bos_daemon_swarm_standby_import_hygiene.py`，锁定该 shim 不得回退到 import-time 路径黑魔法。
+- 已将 `bin/bos_daemon.py` 的 `_build_mcp_runner()` 从内联 `sys.path.insert(...)` runner 收敛为依赖已构建 `PYTHONPATH` 的 canonical organ import。
+- 已扩展 `tests/unit/bin/test_bos_daemon.py`，锁定 MCP runner bootstrap 不得回退到内联路径黑魔法。
 - 已完成验证：
   - `python3 -m pytest tests/integration/test_acceptance_matrix.py::test_ac8_agent_cli_hatcher_registered tests/integration/test_conductor_pipeline.py tests/integration/test_governance_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`47 passed`
   - `ruff check tests/integration/test_acceptance_matrix.py tests/integration/test_conductor_pipeline.py tests/integration/test_governance_import_hygiene.py`：通过
@@ -60,6 +62,8 @@
   - `ruff check bin/bos_cli/main.py tests/unit/bin/test_cli_import_topology.py`：通过
   - `python3 -m pytest tests/unit/bin/test_bos_daemon_swarm_standby_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`1 passed`
   - `ruff check bin/bos_daemon/swarm_standby.py tests/unit/bin/test_bos_daemon_swarm_standby_import_hygiene.py`：通过
+  - `python3 -m pytest tests/unit/bin/test_bos_daemon.py -q --override-ini="addopts=" --tb=no`：`4 passed`
+  - `ruff check bin/bos_daemon.py tests/unit/bin/test_bos_daemon.py`：通过
 
 ## 2026-03-12 治理专项重启
 
