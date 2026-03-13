@@ -229,3 +229,68 @@ class MetricsCollector(BaseMembrane):
             sample_count=n,
             window_start=window_start,
         )
+
+    # ------------------------------------------------------------------
+    # Prometheus counter helpers
+    # ------------------------------------------------------------------
+
+    def increment_rpc_calls(self, error: bool = False) -> None:
+        """Increment RPC call counters. Pass error=True for failed calls."""
+        self._rpc_calls_total += 1
+        if error:
+            self._rpc_errors_total += 1
+
+    def increment_agent_spawns(self, failure: bool = False) -> None:
+        """Increment agent spawn counters. Pass failure=True on spawn error."""
+        self._agent_spawns_total += 1
+        if failure:
+            self._agent_spawn_failures_total += 1
+
+    def set_active_agents(self, count: int) -> None:
+        """Set the current number of active agents (gauge)."""
+        self._active_agents_count = max(0, count)
+
+    def set_rpc_latency_p99(self, seconds: float) -> None:
+        """Update the last-observed P99 RPC latency in seconds (gauge)."""
+        self._rpc_latency_p99_seconds = max(0.0, seconds)
+
+    # ------------------------------------------------------------------
+    # Prometheus text exposition
+    # ------------------------------------------------------------------
+
+    def get_prometheus_text(self) -> str:
+        """Return in-process counters and gauges in Prometheus text format.
+
+        Emits the following metrics:
+
+        * ``bos_rpc_calls_total`` — cumulative RPC call count (counter)
+        * ``bos_rpc_errors_total`` — cumulative RPC error count (counter)
+        * ``bos_agent_spawns_total`` — cumulative agent spawn count (counter)
+        * ``bos_agent_spawn_failures_total`` — cumulative spawn failures (counter)
+        * ``bos_active_agents_count`` — current active agent count (gauge)
+        * ``bos_rpc_latency_p99_seconds`` — last P99 latency observation (gauge)
+
+        Returns:
+            Multi-line string in Prometheus text exposition format 0.0.4.
+        """
+        lines: list[str] = [
+            "# HELP bos_rpc_calls_total Total RPC calls received",
+            "# TYPE bos_rpc_calls_total counter",
+            f"bos_rpc_calls_total {self._rpc_calls_total}",
+            "# HELP bos_rpc_errors_total Total RPC errors",
+            "# TYPE bos_rpc_errors_total counter",
+            f"bos_rpc_errors_total {self._rpc_errors_total}",
+            "# HELP bos_agent_spawns_total Total agent spawn attempts",
+            "# TYPE bos_agent_spawns_total counter",
+            f"bos_agent_spawns_total {self._agent_spawns_total}",
+            "# HELP bos_agent_spawn_failures_total Total agent spawn failures",
+            "# TYPE bos_agent_spawn_failures_total counter",
+            f"bos_agent_spawn_failures_total {self._agent_spawn_failures_total}",
+            "# HELP bos_active_agents_count Number of currently active agents",
+            "# TYPE bos_active_agents_count gauge",
+            f"bos_active_agents_count {self._active_agents_count}",
+            "# HELP bos_rpc_latency_p99_seconds P99 RPC latency in seconds",
+            "# TYPE bos_rpc_latency_p99_seconds gauge",
+            f"bos_rpc_latency_p99_seconds {self._rpc_latency_p99_seconds}",
+        ]
+        return "\n".join(lines) + "\n"
