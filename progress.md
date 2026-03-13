@@ -21,6 +21,9 @@
 - 已新增 `tests/integration/domains/test_daemon_import_hygiene.py`，锁定 daemon 域集成测试不得回退到 `sys.path.append(...)` 与文件直装。
 - 已将 `tests/integration/domains/test_metabolism_smoke.py` 的 organ 路径注入清零，改为 canonical `organs.D_Execution.organs.intent_digestor.Digestor` 导入。
 - 已新增 `tests/integration/domains/test_metabolism_import_hygiene.py`，锁定 metabolism 域集成测试不得回退到 `sys.path.append(...)`。
+- 已将 `organs/D-Genesis/organs/exploration_engine.py`、`learning_orchestrator.py`、`meta_learning_engine.py`、`reinforcement_learning_engine.py` 的裸 `BaseMembrane` 导入与 `sys.path.insert(...)` 清零，统一接回 canonical `nucleus.Z_Microkernel.gateways.base_membrane.BaseMembrane`。
+- 已将 `tests/integration/test_p12_dgenesis_evolution.py` 从 `D-Genesis` 目录注入 + 裸模块导入收敛到 canonical `organs.D_Genesis.organs.*` 包导入。
+- 已新增 `tests/integration/test_genesis_import_hygiene.py`，锁定 P12 D-Genesis 集成测试不得回退到路径注入；由于该测试刻意在 `sys.modules` mock 之后延迟导入，已对该文件增加定向 `ruff I001` 豁免。
 - 已完成验证：
   - `python3 -m pytest tests/integration/test_acceptance_matrix.py::test_ac8_agent_cli_hatcher_registered tests/integration/test_conductor_pipeline.py tests/integration/test_governance_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`47 passed`
   - `ruff check tests/integration/test_acceptance_matrix.py tests/integration/test_conductor_pipeline.py tests/integration/test_governance_import_hygiene.py`：通过
@@ -40,6 +43,8 @@
   - `ruff check tests/integration/domains/test_pulsar_daemon_health.py tests/integration/domains/test_daemon_import_hygiene.py`：通过
   - `python3 -m pytest tests/integration/domains/test_metabolism_smoke.py tests/integration/domains/test_metabolism_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`1 passed, 1 xfailed`
   - `ruff check tests/integration/domains/test_metabolism_smoke.py tests/integration/domains/test_metabolism_import_hygiene.py`：通过
+  - `python3 -m pytest tests/integration/test_p12_dgenesis_evolution.py tests/integration/test_genesis_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`53 passed`
+  - `ruff check organs/D-Genesis/organs/exploration_engine.py organs/D-Genesis/organs/learning_orchestrator.py organs/D-Genesis/organs/meta_learning_engine.py organs/D-Genesis/organs/reinforcement_learning_engine.py tests/integration/test_p12_dgenesis_evolution.py tests/integration/test_genesis_import_hygiene.py`：通过
 
 ## 2026-03-12 治理专项重启
 

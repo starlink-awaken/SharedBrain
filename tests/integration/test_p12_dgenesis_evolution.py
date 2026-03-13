@@ -21,6 +21,8 @@ Tags:
 """
 from __future__ import annotations
 
+# ruff: noqa: I001
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -39,16 +41,6 @@ from unittest.mock import MagicMock, patch
 BOS_ROOT = Path(__file__).parent.parent.parent.resolve()
 os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
 
-_DEP_PATHS = [
-    BOS_ROOT,
-    BOS_ROOT / "nucleus" / "Z-Microkernel" / "organs",
-    BOS_ROOT / "organs" / "D-Genesis" / "organs",
-]
-for _p in _DEP_PATHS:
-    _s = str(_p)
-    if _s not in sys.path:
-        sys.path.insert(0, _s)
-
 # ── Pre-mock ImmunityGuard (activates sqlite3 audit hooks that fail in tests) ──
 _IMMUNITY_MOCK_KEYS = [
     "organs.D_Immunity",
@@ -60,14 +52,6 @@ for _k in _IMMUNITY_MOCK_KEYS:
     sys.modules[_k] = MagicMock()
 
 # ── Imports ────────────────────────────────────────────────────────────────────
-from archetype_extractor import ArchetypeExtractor  # noqa: E402
-from autonomous_evolver import AutonomousEvolver  # noqa: E402
-from crystallization_gate import CrystallizationGate  # noqa: E402
-from exploration_engine import ExplorationEngine  # noqa: E402
-from learning_orchestrator import LearningOrchestrator  # noqa: E402
-from meta_learning_engine import MetaLearningEngine  # noqa: E402
-from reinforcement_learning_engine import ReinforcementLearningEngine  # noqa: E402
-
 from nucleus.interfaces.swarm import (  # noqa: E402
     CrystalProposal,
     TaskResult,
@@ -75,6 +59,13 @@ from nucleus.interfaces.swarm import (  # noqa: E402
     WorkerHandle,
     WorkerState,
 )
+from organs.D_Genesis.organs.archetype_extractor import ArchetypeExtractor  # noqa: E402
+from organs.D_Genesis.organs.autonomous_evolver import AutonomousEvolver  # noqa: E402
+from organs.D_Genesis.organs.crystallization_gate import CrystallizationGate  # noqa: E402
+from organs.D_Genesis.organs.exploration_engine import ExplorationEngine  # noqa: E402
+from organs.D_Genesis.organs.learning_orchestrator import LearningOrchestrator  # noqa: E402
+from organs.D_Genesis.organs.meta_learning_engine import MetaLearningEngine  # noqa: E402
+from organs.D_Genesis.organs.reinforcement_learning_engine import ReinforcementLearningEngine  # noqa: E402
 
 # Restore saved ImmunityGuard modules
 for _k in _IMMUNITY_MOCK_KEYS:

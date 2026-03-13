@@ -18,14 +18,14 @@ from __future__ import annotations
 # 功能 ⊢ {Exploration_Engine, Init_Exploration, Validate_Engine}
 # =============================================================================
 import logging
-import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import numpy as np
-from base_membrane import BaseMembrane
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 """
 ---
@@ -43,12 +43,6 @@ Tags:
 - rl
 - bandit
 """
-# 注入路径
-sys.path.insert(
-    0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
-)
-sys.path.insert(0, str(Path(__file__).parent.parent.parent / "nucleus" / "Z-Spore" / "init"))
-
 _log = logging.getLogger(__name__)
 
 

@@ -19,13 +19,11 @@ from __future__ import annotations
 # =============================================================================
 import json
 import logging
-import sys
 from dataclasses import dataclass, field
 from datetime import datetime
-from pathlib import Path
 from typing import Any
 
-from base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 """
 ---
@@ -43,12 +41,6 @@ Tags:
 - rl
 - meta-learning
 """
-# 注入路径
-sys.path.insert(
-    0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
-)
-sys.path.insert(0, str(Path(__file__).parent.parent.parent / "nucleus" / "Z-Spore" / "init"))
-
 _log = logging.getLogger(__name__)
 
 
