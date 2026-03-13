@@ -63,14 +63,28 @@ from .meta_evolve import (
     UpdateType,
 )
 from .meta_validate import (
-    BenchmarkResult,
-    ConfidenceScore,
-    FalseNegative,
-    FalsePositive,
-    GroundTruth,
     MetaValidateEngine,
-    ValidationStatus,
-    ValidationVerification,
+    MetaValidationReport,
+    ValidationResult,
+)
+from .document import (
+    DocumentFactory,
+    DocumentMetadata,
+    DocumentType,
+    IDocument,
+    MarkdownDocument,
+    PythonDocument,
+    Reference,
+    open_document,
+)
+from .config_manager import (
+    GovernanceConfig,
+    get_config,
+    QualityConfig,
+    AutoFixConfig,
+    MetaValidateConfig,
+    AuthorityGraphConfig,
+    BenchmarkConfig,
 )
 from .pipeline import (
     AlignStep,
