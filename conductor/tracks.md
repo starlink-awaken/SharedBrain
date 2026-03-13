@@ -92,3 +92,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [ ] **Track: Epoch Delta/Zeta: 运行时解耦、向量性能优化与本能动机闭环**
 *Link: [./tracks/epoch_delta_zeta_evolution_20260313/](./tracks/epoch_delta_zeta_evolution_20260313/)*
+
+---
+
+- [ ] **Track: Epoch Zeta: 运行时解耦与认知生命周期集成演进**
+*Link: [./tracks/epoch_zeta_integrated_evolution_20260313/](./tracks/epoch_zeta_integrated_evolution_20260313/)*
