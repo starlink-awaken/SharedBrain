@@ -168,12 +168,11 @@ class EgoEngine(BaseMembrane):
         state = params.get("state")
         if not state:
             # 如果未提供 state，则触发本地感知
-            import asyncio
             # 注意: 此处为同步 handler 被 BaseMembrane.call 调用
             # 如果感知是异步的，我们需要特别处理
             # 简化方案：motivation 评估通常基于快照
             return {"status": "error", "message": "State required for evaluate action"}
-            
+
         motivation = self._evaluate_motivation(state)
         return {
             "status": "success",
