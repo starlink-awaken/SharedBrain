@@ -43,10 +43,7 @@ async def test_worker_process_crash_resilience():
 @pytest.mark.asyncio
 async def test_ipc_gateway_connectivity():
     """验证 AsyncIPCGateway 的基本连接性。"""
-    try:
-        from nucleus.Z_Microkernel.infrastructure.ipc.gateway import AsyncIPCGateway
-    except ImportError:
-        pytest.fail("AsyncIPCGateway not implemented yet. (Expected failure in TDD Red Phase)")
+    from nucleus.Z_Microkernel.infrastructure.ipc.gateway import AsyncIPCGateway
         
     gateway = AsyncIPCGateway(socket_path="/tmp/bos_test.sock")
     await gateway.start()
