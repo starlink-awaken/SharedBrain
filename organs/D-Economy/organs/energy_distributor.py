@@ -5,7 +5,7 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
-from base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 """
 ---
@@ -39,7 +39,7 @@ class EnergyDistributor(BaseMembrane):
 
         if self.ledger is None:
             try:
-                from energy_ledger import EnergyLedger
+                from organs.D_Economy.organs.energy_ledger import EnergyLedger
 
                 self.ledger = EnergyLedger()
             except ImportError:

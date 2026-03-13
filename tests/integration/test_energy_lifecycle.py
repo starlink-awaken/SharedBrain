@@ -19,18 +19,15 @@ Layer: L3
 # =============================================================================
 
 import os
-import sys
 import unittest
 from pathlib import Path
 
-# --- 🚀 B-OS 环境神经接驳 ---
 BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Economy/organs"))
 
-from energy_distributor import EnergyDistributor
-from intent_digestor import IntentDigestor
+from organs.D_Economy.organs.energy_distributor import EnergyDistributor
+from organs.D_Execution.organs.intent_digestor import IntentDigestor
+
+BOS_ROOT = Path(os.getcwd())
 
 
 class TestEnergyLifecycle(unittest.TestCase):

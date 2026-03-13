@@ -53,7 +53,7 @@ class LRUCache:
                 self._misses += 1
                 return None
 
-    def put(self, key: str, value: Callable):
+    def put(self, key: str, value: Callable) -> None:
         """Put a route handler in cache."""
         with self._lock:
             if key in self._cache:
@@ -64,13 +64,13 @@ class LRUCache:
 
             self._cache[key] = value
 
-    def invalidate(self, key: str):
+    def invalidate(self, key: str) -> None:
         """Remove a route handler from cache."""
         with self._lock:
             if key in self._cache:
                 del self._cache[key]
 
-    def clear(self):
+    def clear(self) -> None:
         """Clear the entire cache."""
         with self._lock:
             self._cache.clear()

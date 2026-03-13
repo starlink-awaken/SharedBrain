@@ -17,15 +17,11 @@ from __future__ import annotations
 # 功能: 测试真实LLM集成、验证复杂意图拆解、检查任务依赖拓扑
 # =============================================================================
 import os
-import sys
 from pathlib import Path
 
-# --- 🚀 B-OS 环境神经接驳 ---
 BOS_ROOT = Path(os.getcwd())
-sys.path.append(os.path.join(BOS_ROOT, "nucleus/Z-Microkernel/organs"))
-sys.path.append(os.path.join(BOS_ROOT, "organs/D-Execution/organs"))
 
-from intent_digestor import Digestor
+from organs.D_Execution.organs.intent_digestor import Digestor
 
 
 def run_real_digestion():

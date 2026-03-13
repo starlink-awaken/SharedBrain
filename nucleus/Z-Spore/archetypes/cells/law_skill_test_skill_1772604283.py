@@ -26,5 +26,5 @@ from __future__ import annotations
 
 
 
-def generic_skill():
+def generic_skill() -> None:
     pass

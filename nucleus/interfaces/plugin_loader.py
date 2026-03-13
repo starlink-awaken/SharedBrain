@@ -148,6 +148,7 @@ class PluginLoader:
                 loop.run_until_complete(instance.cleanup())
         except Exception as exc:  # noqa: BLE001 — asyncio loop state and plugin cleanup() may raise unpredictably; best-effort
             logger.warning("cleanup() failed for plugin %r: %s", name, exc)
+        return True
 
     def list_loaded(self) -> list[str]:
         """Return names of all currently loaded plugins."""

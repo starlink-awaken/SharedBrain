@@ -76,7 +76,7 @@ class OptimizedSnapshotManager:
         elif backend == StorageBackend.FILE:
             Path(self.storage_path).mkdir(parents=True, exist_ok=True)
 
-    def _init_sqlite(self):
+    def _init_sqlite(self) -> None:
         """Initialize SQLite storage"""
         Path(self.storage_path).parent.mkdir(parents=True, exist_ok=True)
         db_path = f"{self.storage_path}.db"

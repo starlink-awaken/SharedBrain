@@ -689,7 +689,7 @@ class LLMProviderFactory:
         >>> factory.register("custom", MyCustomProvider)
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize factory with empty registry."""
         self._providers: dict[str, type[LLMProvider]] = {}
         self._register_builtin_providers()

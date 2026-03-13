@@ -82,7 +82,7 @@ class ErrorRecord:
     audit_id: str | None = None
 
 
-def _get_attr(obj, key: str, default=""):
+def _get_attr(obj, key: str, default="") -> Any:
     """Get attribute from dict or object."""
     if isinstance(obj, dict):
         return obj.get(key, default)
@@ -92,7 +92,7 @@ def _get_attr(obj, key: str, default=""):
 class ErrorTracker:
     """Tracks errors to detect patterns and trigger fuses."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize error tracker."""
         self.error_history: list[ErrorRecord] = []
         self.consecutive_errors: dict[str, int] = {}
@@ -166,7 +166,7 @@ class PermissionManager:
         "reflexivity",
     ]
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize permission manager."""
         self.permission_requests: list[dict] = []
 

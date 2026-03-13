@@ -33,7 +33,7 @@ _log = logging.getLogger(__name__)
 from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
 
 
-def _load_standard_adapter_class():
+def _load_standard_adapter_class() -> Any:
     """Resolve the canonical StandardAdapter implementation lazily."""
     for module_name in (
         "nucleus.Z_Spore.engine.llm_adapter",

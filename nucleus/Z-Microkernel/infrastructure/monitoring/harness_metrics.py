@@ -68,10 +68,10 @@ except ImportError:
         def set(self, *args, **kwargs):
             pass
 
-        def labels(self, *args, **kwargs):
+        def labels(self, *args, **kwargs) -> "_NullMetric":
             return self
 
-        def time(self):
+        def time(self) -> "_NullContextManager":
             return _NullContextManager()
 
     class _NullContextManager:

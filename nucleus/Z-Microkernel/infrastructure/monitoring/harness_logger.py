@@ -474,7 +474,7 @@ class HarnessLogger:
         extra: dict[str, Any] | None = None,
         log_start: bool = True,
         log_end: bool = True,
-    ):
+    ) -> "_OperationContext":
         """
         操作上下文管理器，自动记录操作开始和结束
 

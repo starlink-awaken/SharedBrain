@@ -748,3 +748,23 @@
   - `tests/integration/domains/test_cross_domain_uri_calls.py`
   - `tests/integration/domains/test_uri_import_hygiene.py`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `organs/D-Economy/organs/energy_distributor.py` 从裸 `base_membrane` / `energy_ledger` 导入收敛到 canonical：
+  - `nucleus.Z_Microkernel.gateways.base_membrane`
+  - `organs.D_Economy.organs.energy_ledger`
+- 已将 `tests/integration/test_real_digestion.py` 和 `tests/integration/test_energy_lifecycle.py` 的根路径注入收敛到 canonical import：
+  - `organs.D_Execution.organs.intent_digestor`
+  - `organs.D_Economy.organs.energy_distributor`
+- 已新增 `tests/integration/test_metabolism_import_hygiene.py`，锁定这组代谢集成测试与 `EnergyDistributor` 源码不再回退到 `sys.path.insert/append` 和裸导入
+- 已验证：
+  - `tests/integration/test_energy_lifecycle.py`
+  - `tests/integration/test_metabolism_import_hygiene.py`
+  - 共 `3 passed in 0.21s`
+  - import smoke:
+    - `organs.D_Economy.organs.energy_distributor`
+    - `organs.D_Execution.organs.intent_digestor`
+    - 共 `2 OK`
+  - `organs/D-Economy/organs/energy_distributor.py`
+  - `tests/integration/test_real_digestion.py`
+  - `tests/integration/test_energy_lifecycle.py`
+  - `tests/integration/test_metabolism_import_hygiene.py`
+  - 上述目标文件 `ruff check` 全绿

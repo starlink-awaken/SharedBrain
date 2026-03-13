@@ -402,7 +402,7 @@ class LinkManager:
             )
 
 
-def genesis_reboot() -> None:
+def genesis_reboot() -> int:
     """Z-Spore 基因自举：初始化解剖学架构的符号链接映射"""
     # 强制获取项目根目录 (BOS_ROOT)
     # 如果未设置，假设当前工作目录的父目录或当前目录

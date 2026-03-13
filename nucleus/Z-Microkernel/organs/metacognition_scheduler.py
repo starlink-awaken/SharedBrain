@@ -447,14 +447,14 @@ class MetacognitionScheduler:
     # Internal: lazy dependency resolution
     # ------------------------------------------------------------------
 
-    def _get_slo_recorder(self):
+    def _get_slo_recorder(self) -> Any:
         if self._slo_recorder is None:
             self._slo_recorder = importlib.import_module(
                 "organs.D_Monitoring.organs.slo_recorder"
             ).SLORecorder()
         return self._slo_recorder
 
-    def _get_audit_engine(self):
+    def _get_audit_engine(self) -> Any:
         if self._audit_engine is None:
             self._audit_engine = importlib.import_module(
                 "organs.D_Governance.organs.audit_query"

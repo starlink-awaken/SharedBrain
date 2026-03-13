@@ -89,6 +89,7 @@ def _get_connection(max_retries=5) -> sqlite3.Connection:
                 time.sleep(sleep_time)
                 continue
             raise  # If it's not a lock, or we ran out of retries, crash loud.
+    raise sqlite3.OperationalError(f"Database locked after {max_retries} retries")
 
 
 @mcp.tool()
