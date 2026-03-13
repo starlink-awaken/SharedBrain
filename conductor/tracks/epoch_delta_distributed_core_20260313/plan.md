@@ -1,0 +1,27 @@
+# Implementation Plan: Epoch Delta Core: 分布式自主核心
+
+## Phase 1: 多进程沙盒与 AsyncIPC 基础设施 (P0)
+- [ ] **Task: 编写多进程隔离失败测试**
+    - [ ] 创建 `tests/unit/nucleus/test_process_isolation.py`
+- [ ] **Task: 实现 AsyncIPCGateway (Unix Sockets)**
+    - [ ] 在 `nucleus/Z-Microkernel/infrastructure/ipc/` 下构建异步 Socket 服务端
+- [ ] **Task: 实现 WorkerProcessPool 与 Supervisor**
+    - [ ] 封装 `subprocess.Popen` 管理 Agent 生命周期
+- [ ] **Task: Conductor - User Manual Verification 'Phase 1: 多进程编排' (Protocol in workflow.md)**
+
+## Phase 2: Hybrid-DHT P2P 发现机制 (P1)
+- [ ] **Task: 实现 Kademlia 核心路由表**
+- [ ] **Task: 实现 Gossip 状态广播协议**
+- [ ] **Task: P2P 物理通信层 (UDP/Crypto)**
+- [ ] **Task: Conductor - User Manual Verification 'Phase 2: P2P 联邦' (Protocol in workflow.md)**
+
+## Phase 3: AMM 动态定价与负载感知 (P1)
+- [ ] **Task: 实现负载感应器（Load Sensors）**
+- [ ] **Task: 实现 AMM 定价计算逻辑**
+- [ ] **Task: Conductor - User Manual Verification 'Phase 3: 动态定价' (Protocol in workflow.md)**
+
+## Phase 4: 全量集成与平滑更新 (P2)
+- [ ] **Task: 实现 LegacyBridge 适配器**
+- [ ] **Task: 编写全链路端到端集成测试**
+- [ ] **Task: 更新全局 AGENTS.md 导航体系**
+- [ ] **Task: Conductor - User Manual Verification 'Phase 4: 全量验证' (Protocol in workflow.md)**

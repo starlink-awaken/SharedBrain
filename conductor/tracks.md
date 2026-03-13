@@ -42,3 +42,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [ ] **Track: Eternal Pulse — Immunity Hardening & Resource Shield (TRK-004-IMM)**
 *Link: [./tracks/ep-004-immunity/plan.md](./tracks/ep-004-immunity/plan.md)*
+
+---
+
+- [ ] **Track: Epoch Delta Core: 分布式自主核心 (IPC, Hybrid-DHT & AMM)**
+*Link: [./tracks/epoch_delta_distributed_core_20260313/](./tracks/epoch_delta_distributed_core_20260313/)*
