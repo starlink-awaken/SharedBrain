@@ -2033,7 +2033,7 @@ def main():
         if args.task_cmd == "submit":
             handle_task_submit(args)
         elif args.task_cmd == "list":
-            handle_task_list_watch(args)
+            handle_task_list(args)
         elif args.task_cmd == "watch":
             handle_task_watch(args)
         elif args.command == "task" and args.task_cmd == "status":
