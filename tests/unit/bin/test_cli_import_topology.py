@@ -54,3 +54,6 @@ def test_cli_main_prefers_canonical_runtime_imports_for_optional_organs() -> Non
     assert "_bos_root_slo not in _sys.path" not in source
     assert "_organ_path not in _sys.path" not in source
     assert "_organ_root not in _sys.path" not in source
+    assert '"-m",' in source
+    assert '"organs.D_Gateway.organs.mcp_server"' in source
+    assert "sys.path.insert(0, {repr(bos_root)})" not in source

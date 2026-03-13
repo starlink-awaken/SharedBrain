@@ -1495,15 +1495,9 @@ def handle_mcp(args):
 
         cmd = [
             sys.executable,
-            "-c",
-            f"import sys, os, threading\n"
-            f"sys.path.insert(0, {repr(bos_root)})\n"
-            f"os.environ['BOS_ROOT'] = {repr(bos_root)}\n"
-            f"from organs.D_Gateway.organs.mcp_server import MCPServerManager\n"
-            f"mgr = MCPServerManager()\n"
-            f"mgr.start(port={port})\n"
-            f"with open({repr(pid_file)}, 'w') as _f: _f.write(str(os.getpid()))\n"
-            f"threading.Event().wait()\n",
+            "-m",
+            "organs.D_Gateway.organs.mcp_server",
+            str(port),
         ]
         import time as _time
 
@@ -1512,6 +1506,7 @@ def handle_mcp(args):
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             start_new_session=True,
+            env={**os.environ, "BOS_ROOT": bos_root},
         )
         _time.sleep(0.8)
         with open(pid_file, "w") as f:
