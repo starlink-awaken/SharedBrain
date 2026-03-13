@@ -240,6 +240,25 @@ async def _lifespan(application: FastAPI):  # noqa: ARG001
 # Application
 # ---------------------------------------------------------------------------
 
+_OPENAPI_TAGS = [
+    {
+        "name": "RPC",
+        "description": "BOS-URI RPC dispatch endpoints for cross-domain organ calls.",
+    },
+    {
+        "name": "Sessions",
+        "description": "Agent session lifecycle: create, retrieve, and manage SOUL-bound sessions.",
+    },
+    {
+        "name": "Health",
+        "description": "Liveness, readiness, and status probes for daemon and Kubernetes integrations.",
+    },
+    {
+        "name": "Observability",
+        "description": "Prometheus metrics scrape endpoint and real-time SSE event stream.",
+    },
+]
+
 app = FastAPI(
     title="SharedBrain B-OS Daemon API",
     description=(
@@ -247,7 +266,8 @@ app = FastAPI(
         "Exposes BOS-URI routing, session management, health checks, "
         "real-time SSE observability, and Prometheus metrics."
     ),
-    version="5.4.1",
+    version=_VERSION,
+    openapi_tags=_OPENAPI_TAGS,
     docs_url="/docs",
     redoc_url="/redoc",
     lifespan=_lifespan,

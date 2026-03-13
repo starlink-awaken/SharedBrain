@@ -73,55 +73,55 @@ _log = logging.getLogger(__name__)
 
 
 def get_repo_root() -> Path:
-    """获取仓库根目录的绝对路径。"""
+    """Return the absolute path to the repository root."""
     return REPO_ROOT
 
 
 def check_port_available(port: int, host: str = "127.0.0.1") -> bool:
-    """检查指定端口是否可用。
+    """Check whether a TCP port is available for binding.
 
     Args:
-        port: 要检查的端口号
-        host: 主机地址
+        port: Port number to check.
+        host: Host address to probe.
 
     Returns:
-        True 表示端口可用，False 表示端口已被占用
+        True if the port is free, False if already in use.
     """
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
             sock.settimeout(0.5)
             result = sock.connect_ex((host, port))
-            return result != 0  # 如果连接失败，端口可用
+            return result != 0  # connection failure means port is available
     except OSError:
         return True
 
 
 def find_available_port(start_port: int, host: str = "127.0.0.1", max_attempts: int = 100) -> int:
-    """查找可用端口。
+    """Find a free TCP port starting at *start_port*.
 
-    从 start_port 开始向上查找，直到找到可用端口。
+    Scans upward from start_port until a free port is found.
 
     Args:
-        start_port: 起始端口号
-        host: 主机地址
-        max_attempts: 最大尝试次数
+        start_port: First port to try.
+        host: Host address to probe.
+        max_attempts: Maximum number of ports to scan.
 
     Returns:
-        第一个可用的端口号
+        The first available port number.
 
     Raises:
-        RuntimeError: 如果在 max_attempts 次尝试内找不到可用端口
+        RuntimeError: If no free port is found within *max_attempts* tries.
     """
     for port in range(start_port, start_port + max_attempts):
         if check_port_available(port, host):
             return port
     raise RuntimeError(
-        f"无法在 {start_port}-{start_port + max_attempts - 1} 范围内找到可用端口"
+        f"No available port in range {start_port}-{start_port + max_attempts - 1}"
     )
 
 
 def _read_pid() -> int | None:
-    """从 PID 文件读取守护进程 PID。"""
+    """Read the daemon PID from the PID file."""
     try:
         payload = PID_FILE.read_text().strip()
         if not payload:
@@ -138,7 +138,7 @@ def _read_pid() -> int | None:
 
 
 def _read_pid_bundle() -> dict[str, int] | None:
-    """读取 PID bundle（包含多个进程的 PID）。"""
+    """Read the PID bundle (multi-process PID map) from the PID file."""
     try:
         payload = PID_FILE.read_text().strip()
         if not payload:
@@ -163,7 +163,7 @@ def _read_pid_bundle() -> dict[str, int] | None:
 
 
 def _health_check(port: int, timeout_s: float = 2.0) -> bool:
-    """检查 API 健康端点是否响应。"""
+    """Return True if the API health endpoint responds on *port*."""
     url = f"http://127.0.0.1:{port}/health"
     try:
         with urllib.request.urlopen(url, timeout=timeout_s):
@@ -173,7 +173,7 @@ def _health_check(port: int, timeout_s: float = 2.0) -> bool:
 
 
 def _wait_for_health(api_port: int, health_port: int, mcp_port: int, max_wait_s: int = 15, interval_s: float = 0.5) -> bool:
-    """等待所有健康端点响应。"""
+    """Poll all health endpoints until they respond or *max_wait_s* elapses."""
     deadline = time.monotonic() + max_wait_s
     while time.monotonic() < deadline:
         api_ok = _health_check(api_port)
@@ -186,7 +186,7 @@ def _wait_for_health(api_port: int, health_port: int, mcp_port: int, max_wait_s:
 
 
 def _build_mcp_runner(mcp_port: int, bos_root: Path) -> str:
-    """构建 MCP 服务器运行器代码。"""
+    """Build the inline Python code that runs the MCP server subprocess."""
     return "\n".join(
         [
             "import os",
@@ -208,16 +208,16 @@ def _build_mcp_runner(mcp_port: int, bos_root: Path) -> str:
 
 
 def _print_log_tail(lines: int = 20) -> None:
-    """打印日志文件的最后 N 行。"""
+    """Print the last *lines* lines of the daemon log file."""
     if not LOG_FILE.exists():
-        _log.info("日志文件不存在: %s", LOG_FILE)
+        _log.info("Log file not found: %s", LOG_FILE)
         return
     try:
         all_lines = LOG_FILE.read_text(errors="replace").splitlines()
         tail = all_lines[-lines:] if len(all_lines) > lines else all_lines
         print("\n".join(tail))
     except OSError as exc:
-        _log.error("读取日志失败: %s", exc)
+        _log.error("Failed to read log file: %s", exc)
 
 
 # =============================================================================
@@ -228,12 +228,12 @@ _shutdown_requested = False
 
 
 def _signal_handler(signum: int, frame: Any) -> None:
-    """处理关闭信号。"""
+    """Handle shutdown signal."""
     global _shutdown_requested
     if _shutdown_requested:
         return
     _shutdown_requested = True
-    _log.info("收到信号 %d，正在关闭守护进程...", signum)
+    _log.info("Received signal %d, shutting down daemon...", signum)
     stop_daemon()
     sys.exit(0)
 
@@ -249,29 +249,29 @@ def start_daemon(
     detach: bool = True,
     log_level: str = "info",
 ) -> bool:
-    """启动 B-OS 守护进程。
+    """Start the B-OS daemon.
 
     Args:
-        port: API 端口号（默认从环境变量或 7420）
-        host: 绑定的主机地址
-        detach: 是否在后台运行
-        log_level: 日志级别
+        port: API port number (defaults to env var or 7420).
+        host: Host address to bind.
+        detach: Whether to run in the background.
+        log_level: Logging level.
 
     Returns:
-        True 表示启动成功，False 表示启动失败
+        True on successful start, False otherwise.
     """
-    # 确定端口
+    # Determine ports
     api_port = port or int(os.environ.get("BOS_API_PORT", DEFAULT_API_PORT))
     health_port = int(os.environ.get("BOS_HEALTH_PORT", DEFAULT_HEALTH_PORT))
     mcp_port = int(os.environ.get("BOS_MCP_PORT", DEFAULT_MCP_PORT))
 
-    # 检查是否已运行
+    # Check if already running
     existing_pid = _read_pid()
     if existing_pid is not None:
-        _log.warning("守护进程已在运行 (PID %d)，端口 %d", existing_pid, api_port)
+        _log.warning("Daemon already running (PID %d), port %d", existing_pid, api_port)
         return True
 
-    # 检查端口冲突
+    # Check for port conflicts
     ports_to_check = [
         ("API", api_port),
         ("Health", health_port),
@@ -279,8 +279,8 @@ def start_daemon(
     ]
     for name, p in ports_to_check:
         if not check_port_available(p, host):
-            _log.error("%s 端口 %d 已被占用", name, p)
-            _log.error("   设置环境变量 %s_PORT=<其他端口> 以使用不同端口", name.upper())
+            _log.error("%s port %d is already in use", name, p)
+            _log.error("   Set %s_PORT=<other_port> to use a different port", name.upper())
             return False
 
     # 构建 PYTHONPATH
@@ -347,7 +347,7 @@ def start_daemon(
             ))
 
         except OSError as exc:
-            _log.error("守护进程启动失败: %s — 正在清理已启动子进程", exc)
+            _log.error("Daemon start failed: %s — cleaning up spawned processes", exc)
             for _p in _spawned:
                 try:
                     _p.terminate()
@@ -357,7 +357,7 @@ def start_daemon(
 
         api_proc, health_proc, mcp_proc = _spawned
 
-        # 保存 PID
+        # Save PIDs
         PID_FILE.write_text(
             json.dumps(
                 {
@@ -369,7 +369,7 @@ def start_daemon(
         )
 
         _log.info(
-            "正在启动 B-OS 守护进程 (API PID %d, Health PID %d, MCP PID %d) 端口 %d/%d/%d",
+            "Starting B-OS daemon (API PID %d, Health PID %d, MCP PID %d) ports %d/%d/%d",
             api_proc.pid,
             health_proc.pid,
             mcp_proc.pid,
@@ -378,40 +378,40 @@ def start_daemon(
             mcp_port,
         )
 
-        # 等待健康检查
+        # Wait for health checks
         if _wait_for_health(api_port, health_port, mcp_port):
-            _log.info("守护进程已启动，端口 %d", api_port)
+            _log.info("Daemon started on port %d", api_port)
             return True
         else:
             log_fh.flush()
-            _log.error("守护进程在 15 秒内未变为健康状态")
+            _log.error("Daemon did not become healthy within 15 seconds")
             _print_log_tail(lines=20)
-            _log.error("   查看完整日志: %s", LOG_FILE)
+            _log.error("   View full log: %s", LOG_FILE)
             return False
 
 
 def stop_daemon() -> bool:
-    """停止 B-OS 守护进程。
+    """Stop the B-OS daemon.
 
     Returns:
-        True 表示停止成功，False 表示停止失败
+        True on success, False otherwise.
     """
     pid = _read_pid()
     if pid is None:
-        _log.info("守护进程未运行（无 PID 文件或 PID 已过期）")
+        _log.info("Daemon not running (no PID file or PID expired)")
         return True
 
     pid_bundle = _read_pid_bundle() or {"api_pid": pid}
 
-    # 发送 SIGTERM
+    # Send SIGTERM
     for name, target_pid in pid_bundle.items():
-        _log.info("发送 SIGTERM 到 %s PID %d", name, target_pid)
+        _log.info("Sending SIGTERM to %s PID %d", name, target_pid)
         try:
             os.kill(target_pid, signal.SIGTERM)
         except ProcessLookupError:
-            _log.info("进程 %d 已不存在", target_pid)
+            _log.info("Process %d no longer exists", target_pid)
 
-    # 等待优雅关闭
+    # Wait for graceful shutdown
     deadline = time.monotonic() + 5.0
     remaining = dict(pid_bundle)
     while time.monotonic() < deadline and remaining:
@@ -423,24 +423,24 @@ def stop_daemon() -> bool:
         if remaining:
             time.sleep(0.25)
 
-    # 强制终止残留进程
+    # Force-kill stragglers
     for name, target_pid in remaining.items():
-        _log.warning("进程 %d (%s) 未在 5 秒内退出，发送 SIGKILL", target_pid, name)
+        _log.warning("Process %d (%s) did not exit within 5 seconds, sending SIGKILL", target_pid, name)
         try:
             os.kill(target_pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
 
     PID_FILE.unlink(missing_ok=True)
-    _log.info("守护进程已停止")
+    _log.info("Daemon stopped")
     return True
 
 
 def status_daemon() -> dict[str, Any]:
-    """获取守护进程状态。
+    """Return a status snapshot of the running daemon.
 
     Returns:
-        包含状态信息的字典
+        Dict with online, pid, api_port, and optional uptime/version.
     """
     pid = _read_pid()
     api_port = int(os.environ.get("BOS_API_PORT", DEFAULT_API_PORT))
@@ -453,7 +453,6 @@ def status_daemon() -> dict[str, Any]:
     }
 
     if online:
-        # 获取详细健康信息
         try:
             url = f"http://127.0.0.1:{api_port}/health"
             with urllib.request.urlopen(url, timeout=2.0) as resp:
@@ -467,12 +466,12 @@ def status_daemon() -> dict[str, Any]:
 
 
 def logs_daemon(lines: int = 50) -> None:
-    """显示守护进程日志。"""
+    """Print the last *lines* lines from the daemon log."""
     if not LOG_FILE.exists():
-        _log.info("日志文件不存在: %s", LOG_FILE)
-        _log.info("   先启动守护进程: bos daemon start")
+        _log.info("Log file not found: %s", LOG_FILE)
+        _log.info("   Start the daemon first: bos daemon start")
         return
-    _log.info("最后 %d 行日志 (%s):", lines, LOG_FILE)
+    _log.info("Last %d log lines (%s):", lines, LOG_FILE)
     print("─" * 60)
     _print_log_tail(lines=lines)
 
@@ -483,87 +482,87 @@ def logs_daemon(lines: int = 50) -> None:
 
 
 def main() -> int:
-    """主入口函数。"""
+    """B-OS daemon entry point."""
     parser = argparse.ArgumentParser(
-        description="B-OS 守护进程一键启动脚本",
+        description="B-OS daemon one-click start/stop script",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
-            "示例:\n"
-            "  python3 bin/bos_daemon.py start              # 启动守护进程\n"
-            "  python3 bin/bos_daemon.py start --port 8080  # 使用自定义端口\n"
-            "  python3 bin/bos_daemon.py stop               # 停止守护进程\n"
-            "  python3 bin/bos_daemon.py status             # 查看状态\n"
-            "  python3 bin/bos_daemon.py logs               # 查看日志\n"
+            "Examples:\n"
+            "  python3 bin/bos_daemon.py start              # start the daemon\n"
+            "  python3 bin/bos_daemon.py start --port 8080  # use a custom port\n"
+            "  python3 bin/bos_daemon.py stop               # stop the daemon\n"
+            "  python3 bin/bos_daemon.py status             # show status\n"
+            "  python3 bin/bos_daemon.py logs               # view log tail\n"
         ),
     )
 
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    # start 子命令
+    # start subcommand
     start_p = subparsers.add_parser(
         "start",
-        help="启动 B-OS 守护进程",
-        description="在后台启动 B-OS 守护进程，包括 API、Health 和 MCP 服务器",
+        help="Start the B-OS daemon",
+        description="Launch the B-OS daemon in the background, including API, Health, and MCP servers",
     )
     start_p.add_argument(
         "--port",
         type=int,
         default=None,
-        help=f"API 端口号（默认: {DEFAULT_API_PORT}）",
+        help=f"API port number (default: {DEFAULT_API_PORT})",
     )
     start_p.add_argument(
         "--host",
         default=DEFAULT_HOST,
-        help=f"绑定主机地址（默认: {DEFAULT_HOST}）",
+        help=f"Host address to bind (default: {DEFAULT_HOST})",
     )
     start_p.add_argument(
         "--detach",
         action="store_true",
         default=True,
-        help="在后台运行（默认: True）",
+        help="Run in the background (default: True)",
     )
     start_p.add_argument(
         "--log-level",
         default="info",
         choices=["debug", "info", "warning", "error", "critical"],
-        help="日志级别（默认: info）",
+        help="Logging level (default: info)",
     )
 
-    # stop 子命令
+    # stop subcommand
     subparsers.add_parser(
         "stop",
-        help="停止 B-OS 守护进程",
-        description="优雅地停止正在运行的 B-OS 守护进程",
+        help="Stop the B-OS daemon",
+        description="Gracefully stop the running B-OS daemon",
     )
 
-    # status 子命令
+    # status subcommand
     status_p = subparsers.add_parser(
         "status",
-        help="查看守护进程状态",
-        description="显示守护进程的运行状态、PID 和健康信息",
+        help="Show daemon status",
+        description="Display daemon running state, PID, and health information",
     )
     status_p.add_argument(
         "--json",
         action="store_true",
-        help="以 JSON 格式输出",
+        help="Output in JSON format",
     )
 
-    # logs 子命令
+    # logs subcommand
     logs_p = subparsers.add_parser(
         "logs",
-        help="查看守护进程日志",
-        description="显示守护进程日志文件的最后几行",
+        help="View daemon log tail",
+        description="Display the last N lines of the daemon log file",
     )
     logs_p.add_argument(
         "--lines",
         type=int,
         default=50,
-        help="显示的日志行数（默认: 50）",
+        help="Number of log lines to show (default: 50)",
     )
 
     args = parser.parse_args()
 
-    # 设置信号处理器
+    # Register signal handlers
     signal.signal(signal.SIGTERM, _signal_handler)
     signal.signal(signal.SIGINT, _signal_handler)
 
@@ -587,21 +586,21 @@ def main() -> int:
         else:
             if status["online"]:
                 pid_info = f" (PID {status['pid']})" if status.get("pid") else ""
-                _log.info("守护进程在线%s — 端口 %d", pid_info, status["api_port"])
+                _log.info("Daemon online%s — port %d", pid_info, status["api_port"])
                 if "uptime_seconds" in status:
-                    _log.info("   运行时间: %ss", status["uptime_seconds"])
+                    _log.info("   Uptime: %ss", status["uptime_seconds"])
                 if "version" in status:
-                    _log.info("   版本: %s", status["version"])
+                    _log.info("   Version: %s", status["version"])
             else:
                 if status.get("pid"):
                     _log.warning(
-                        "PID 文件存在 (PID %d) 但守护进程未响应端口 %d",
+                        "PID file exists (PID %d) but daemon not responding on port %d",
                         status["pid"],
                         status["api_port"],
                     )
                 else:
-                    _log.info("守护进程离线")
-                _log.info("   运行: bos daemon start")
+                    _log.info("Daemon offline")
+                _log.info("   Run: bos daemon start")
         return 0 if status["online"] else 1
 
     elif args.command == "logs":
