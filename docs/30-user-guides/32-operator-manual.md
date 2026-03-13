@@ -3,8 +3,10 @@ Type: Documentation
 Status: ACTIVE
 Version: 2.0.0
 Owner: '@Prime'
+Updated: '2026-03-14'
 Layer: L4
-Summary: 'SharedBrain B-OS Operator Manual - daily operations, incident response, and troubleshooting'
+Summary: SharedBrain B-OS Operator Manual - daily operations, incident response, and
+  troubleshooting
 Tags:
 - operator-manual
 - operations
@@ -17,24 +19,6 @@ Authority: docs/AGENTS.md
 Version 2.0.0 | Covers B-OS v5.4.x (Epoch Beta, Phase Immune and Dreaming)
 
 *"你的意图，是它进化的唯一动力。"*
-
----
-
-## Table of Contents
-
-1. Core Philosophy
-2. Feeding Intent
-3. Daily Health Check Procedure
-4. Port Reference Table
-5. Log Monitoring and Alerting Thresholds
-6. Capacity Thresholds
-7. Backup and Restore for SQLite Databases
-8. Incident Response Runbook
-9. Common Troubleshooting
-10. Phagocytosis Control
-
----
-
 ## 1. Core Philosophy
 
 In SharedBrain B-OS you are **@Prime** — the intent-giver, not the code-writer.
@@ -47,68 +31,6 @@ and executes tasks. Your role is to:
 - Maintain data integrity via periodic backups
 
 The system is alive. Treat it accordingly.
-
----
-
-## 2. Feeding Intent
-
-### 2.1 CLI (preferred)
-
-```bash
-# Submit intent
-./bin/bos intent "Refactor D-Memory to optimise EU consumption"
-
-# Check active metabolic particles
-./bin/bos tasks
-
-# View system status dashboard
-./bin/bos status
-```
-
-### 2.2 Direct BOS-URI call
-
-```bash
-# Digest an intent
-./bin/bos call bos://execution/intent/digest \
-  '{"raw_intent": "Optimise EU consumption in D-Memory", "priority": "high"}'
-
-# Query EU balance
-./bin/bos call bos://economy/ledger/balance '{}'
-
-# Query swarm radar
-./bin/bos call bos://execution/swarm/radar '{}'
-
-# Query fact graph
-./bin/bos call bos://memory/fact_graph/query '{"query": "architecture decisions"}'
-```
-
-### 2.3 Intent digestion modes
-
-| Mode | Trigger keywords | LLM used |
-|------|-----------------|----------|
-| **Static** | `architecture`, `refactor`, `restructure` | Preset Symphony template |
-| **Dynamic** | Complex or ambiguous intent | `qwen3-coder` or `llama3` via Ollama |
-
-### 2.4 Task lifecycle
-
-The lifecycle for every metabolic particle is:
-
-    SUBMITTED -> DIGESTED -> QUEUED -> EXECUTING -> SYNTHESIZED
-                                          |
-                                       FAILED  (see section 8)
-
-Query the task ledger directly:
-
-```bash
-sqlite3 organs/D-Execution/data/tasks.db \
-  "SELECT id, stage, intent_raw, created_at
-   FROM metabolic_particles
-   WHERE stage != 'synthesized'
-   ORDER BY created_at DESC LIMIT 20;"
-```
-
----
-
 ## 3. Daily Health Check Procedure
 
 Run this procedure at the start of each working session before submitting new intent.
@@ -175,32 +97,6 @@ indicates a swarm startup failure.
 ```
 
 The same error appearing 3+ times indicates a systemic issue requiring action.
-
----
-
-## 4. Port Reference Table
-
-| Port | Service | Env override | Protocol | Notes |
-|------|---------|-------------|----------|-------|
-| **7420** | B-OS REST API | `BOS_API_PORT` | HTTP/JSON | Primary interface for all BOS-URI calls |
-| **8080** | Health server | `BOS_HEALTH_PORT` | HTTP/JSON | Liveness probe; `GET /health` |
-| **7421** | MCP SSE server | `BOS_MCP_PORT` | HTTP + SSE | Model Context Protocol for AI clients |
-
-All ports bind to `127.0.0.1` by default. Set `BOS_API_HOST=0.0.0.0` to expose
-externally — only behind a reverse proxy with authentication.
-
-**Port conflict resolution:**
-
-```bash
-# Check what process owns port 7420
-lsof -i :7420
-
-# Override to a free port for this session
-BOS_API_PORT=7425 ./bin/bos daemon start
-```
-
----
-
 ## 5. Log Monitoring and Alerting Thresholds
 
 ### Log locations
@@ -233,58 +129,6 @@ tail -f logs/bos_daemon.log | grep -E "ERROR|CRITICAL|FAILED"
 | Health endpoint unhealthy | — | Any occurrence | Immediate incident response |
 | CRITICAL log entry | — | Any occurrence | Immediate investigation |
 | Disk usage of `data/` | > 80% | > 95% | Archive old databases |
-
----
-
-## 6. Capacity Thresholds
-
-### Worker pool
-
-Default: **4 concurrent workers** (configurable via `BOS_WORKER_COUNT`).
-
-| Metric | Healthy | Warning | Action |
-|--------|---------|---------|--------|
-| `active_workers` | 1 to 8 | 0 with tasks queued | Restart swarm |
-| `active_workers` | — | == `max_workers` for 5+ min | Scale up or reduce load |
-| Worker crash rate | 0 | > 2 per hour | Check worker logs |
-
-```bash
-# Check current worker state
-./bin/bos call bos://execution/swarm/radar '{}'
-
-# Check environment override
-echo "Worker count: ${BOS_WORKER_COUNT:-4 (default)}"
-```
-
-### Task queue depth
-
-| Queue depth | Status | Action |
-|-------------|--------|--------|
-| 0 to 10 | Normal | None |
-| 11 to 50 | Busy | Monitor; consider scaling workers |
-| 51 to 200 | Overloaded | Pause intent submission; scale workers |
-| Over 200 | Critical | Emergency: drain queue, investigate root cause |
-
-### Memory and disk usage
-
-```bash
-# Check daemon process memory (RSS column)
-ps aux | grep uvicorn
-
-# Check SQLite database sizes
-du -sh organs/D-Execution/data/*.db
-du -sh organs/D-Memory/data/*.db
-```
-
-| Resource | Warning | Critical |
-|----------|---------|---------|
-| Daemon RSS | > 1 GB | > 3 GB |
-| `tasks.db` | > 500 MB | > 2 GB |
-| `fact_graph.db` | > 1 GB | > 5 GB |
-| Total `data/` tree | > 10 GB | > 50 GB |
-
----
-
 ## 7. Backup and Restore for SQLite Databases
 
 B-OS state lives in SQLite databases distributed across domain `data/`
@@ -372,145 +216,6 @@ rm -f organs/D-Execution/data/tasks.db-shm
 # Keep only the last 30 days of backups
 0 3 * * 0 find $HOME/bos-backups -maxdepth 1 -type d -mtime +30 -exec rm -rf {} +
 ```
-
----
-
-## 8. Incident Response Runbook
-
-### 8.1 Daemon crash: restart and verify
-
-**Symptoms**: `./bin/bos status` shows all ports as not OK.
-`curl http://127.0.0.1:7420/health` returns `Connection refused`.
-
-```bash
-# 1. Confirm daemon is not running
-pgrep -a -f uvicorn | grep bos_daemon || echo "Daemon not found - safe to restart"
-
-# 2. Check for orphan processes holding ports
-lsof -i :7420
-lsof -i :8080
-lsof -i :7421
-
-# 3. Terminate any orphan process (use the PID from lsof output above)
-#    Example: kill 12345
-
-# 4. Read the crash log to understand what failed
-tail -50 logs/bos_daemon.log
-
-# 5. Restart the daemon
-./bin/bos daemon start
-
-# 6. Wait for startup (typically 5 to 15 seconds)
-sleep 10
-
-# 7. Verify all services are healthy
-./bin/bos status
-curl -s http://127.0.0.1:7420/health | python3 -m json.tool
-
-# 8. Confirm task queue is intact
-./bin/bos tasks
-```
-
-**If daemon crashes again on restart**, run these diagnostics:
-
-```bash
-# Check for broken Python dependencies
-pip check
-
-# Check database integrity
-sqlite3 organs/D-Execution/data/tasks.db "PRAGMA integrity_check;"
-
-# Run daemon in foreground with verbose output
-BOS_LOG_LEVEL=DEBUG python3 -m uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
-```
-
-### 8.2 MCP connection refused
-
-**Symptoms**: AI client (Claude Desktop, Cursor, etc.) cannot connect to
-the MCP server at `http://localhost:7421/mcp`.
-
-```bash
-# Check MCP health directly
-curl -s http://127.0.0.1:7421/health
-
-# Check which port MCP is configured on
-echo "MCP port: ${BOS_MCP_PORT:-7421}"
-
-# Check for a process already using that port
-lsof -i :7421
-
-# Restart MCP server
-./bin/bos mcp stop
-sleep 2
-./bin/bos mcp start
-sleep 5
-
-# Verify
-./bin/bos mcp status
-```
-
-### 8.3 Worker pool unresponsive
-
-**Symptoms**: Tasks show `QUEUED` but never transition to `EXECUTING`.
-Swarm radar shows `active_workers: 0`.
-
-```bash
-# Confirm swarm state
-./bin/bos call bos://execution/swarm/radar '{}'
-
-# Find tasks stuck executing for more than 30 minutes
-sqlite3 organs/D-Execution/data/tasks.db \
-  "SELECT id, stage, updated_at FROM metabolic_particles
-   WHERE stage = 'executing'
-   AND updated_at < datetime('now', '-30 minutes');"
-
-# Reset stuck tasks back to QUEUED
-sqlite3 organs/D-Execution/data/tasks.db \
-  "UPDATE metabolic_particles SET stage = 'queued', worker_id = NULL
-   WHERE stage = 'executing'
-   AND updated_at < datetime('now', '-30 minutes');"
-
-# Restart daemon to reinitialise the worker pool
-./bin/bos daemon stop
-sleep 3
-./bin/bos daemon start
-```
-
-### 8.4 EU balance exhausted
-
-**Symptoms**: New tasks fail immediately with `InsufficientFundsError`.
-EU balance shows zero or near-zero.
-
-```bash
-# Check current balance
-./bin/bos call bos://economy/ledger/balance '{}'
-
-# List running tasks to find top EU consumer
-./bin/bos tasks
-
-# Cancel a specific task by its ID
-./bin/bos call bos://execution/task/cancel '{"task_id": "<TASK-ID>"}'
-```
-
-### 8.5 Database corruption detected
-
-```bash
-# Check integrity (expected healthy output: "ok")
-sqlite3 organs/D-Execution/data/tasks.db "PRAGMA integrity_check;"
-
-# If corrupted, restore from backup
-./bin/bos daemon stop
-
-cp "$HOME/bos-backups/<latest>/tasks.db" organs/D-Execution/data/tasks.db
-rm -f organs/D-Execution/data/tasks.db-wal
-rm -f organs/D-Execution/data/tasks.db-shm
-
-./bin/bos daemon start
-./bin/bos status
-```
-
----
-
 ## 9. Common Troubleshooting
 
 ### 9.1 Daemon will not start
@@ -591,35 +296,6 @@ Wrong:   bos://execution/intent/digest/  (trailing slash)
 # Cancel the offending task
 ./bin/bos call bos://execution/task/cancel '{"task_id": "<ID>"}'
 ```
-
----
-
-## 10. Phagocytosis Control
-
-The phagocytosis pipeline absorbs legacy code assets and integrates their logic
-into the current B-OS structure.
-
-```bash
-# Place assets in the intake directory
-mv old_module.py support/trash/
-
-# Trigger phagocytosis (process up to 10 files per run)
-python3 -m bin.total_phagocytosis --limit 10
-```
-
-**Pipeline stages**: Scan → Extract logic → L3 refactor → Immunity audit → Archive
-
-Monitor progress in the task queue:
-
-```bash
-./bin/bos tasks
-```
-
-Look for tasks whose intent contains `phagocyte` or `absorb`. The run is
-complete when all injected tasks reach the `synthesized` stage.
-
----
-
 ## 11. Smoke Testing
 
 Run these commands after every fresh deployment to verify the system is

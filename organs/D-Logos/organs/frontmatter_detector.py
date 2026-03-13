@@ -58,7 +58,7 @@ class FrontmatterBlock:
             'end_char': self.end_char,
             'content_preview': self.content[:100] if len(self.content) > 100 else self.content,
             'is_valid': self.is_valid,
-            'fields': list(self.parsed_data.keys()) if self.parsed_data else [],
+            'fields': list(self.parsed_data.keys()) if isinstance(self.parsed_data, dict) else [],
             'error_message': self.error_message
         }
 

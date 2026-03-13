@@ -3,9 +3,10 @@ Type: Documentation
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
+Updated: '2026-03-14'
 Layer: L4
 Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for tasks.md'
+Summary: Auto-generated metadata for tasks.md
 Tags:
 - auto-metadata
 Authority: docs/AGENTS.md
@@ -145,24 +146,6 @@ class EnhancedSession:
 - `state.last_active`
 - `state.session_count`
 - `state.status`
-
----
-
-## Phase 2: 绑定策略增强
-
-### 任务列表
-
-| ID | 任务 | 优先级 | 状态 | 负责人 |
-|----|------|--------|------|--------|
-| 2.1 | 实现 MultiDimensionBindingStrategy | P0 | ⬜ | @Architect |
-| 2.2 | 实现 SmartBindingStrategy | P0 | ⬜ | @Architect |
-| 2.3 | 集成 Symphony Phase 匹配 | P0 | ⬜ | @Architect |
-| 2.4 | 添加 Worker 锁机制 | P0 | ⬜ | @Devil |
-| 2.5 | 更新 RoleWorkerMapper | P1 | ⬜ | @Devil |
-| 2.6 | 性能测试 | P1 | ⬜ | @Sage |
-
----
-
 ## Phase 3: 状态管理原子化
 
 ### 任务列表
@@ -174,23 +157,6 @@ class EnhancedSession:
 | 3.3 | 实现检查点机制 | P1 | ⬜ | @Devil |
 | 3.4 | 集成 D-Economy 能量核算 | P1 | ⬜ | @Keeper |
 | 3.5 | 故障恢复测试 | P0 | ⬜ | @Sage |
-
----
-
-## Phase 4: 内存推送增强
-
-### 任务列表
-
-| ID | 任务 | 优先级 | 状态 | 负责人 |
-|----|------|--------|------|--------|
-| 4.1 | 定义 WorkerMemoryInterface | P0 | ⬜ | @Architect |
-| 4.2 | 实现 MemoryPushService | P0 | ⬜ | @Devil |
-| 4.3 | 实现增量同步 | P1 | ⬜ | @Devil |
-| 4.4 | 内存验证机制 | P1 | ⬜ | @Sage |
-| 4.5 | 集成 D-Memory | P0 | ⬜ | @Devil |
-
----
-
 ## Phase 5: 安全与审计
 
 ### 任务列表

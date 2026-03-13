@@ -1,19 +1,19 @@
 ---
 Type: Report
 Status: ACTIVE
-Layer: L4-Operations
 Version: 1.0.0
 Owner: '@Kiro'
+Updated: 2026-03-07
+Layer: L4-Operations
 Authority: AGENTS.md
 Created: 2026-03-07
-Updated: 2026-03-07
 Summary: 元数据自动化工具实施报告 — Pre-commit Hook、模板生成器、审计工具的完整实现
 Tags:
-  - report
-  - implementation
-  - metadata
-  - automation
-  - devtools
+- report
+- implementation
+- metadata
+- automation
+- devtools
 ---
 
 ## 0. 形式化摘要 ≝
@@ -137,23 +137,7 @@ python3 bin/devtools/templates/generate_metadata.py \
 **输出格式**:
 
 ```python
-"""
----
-Type: Test
-Status: ACTIVE
-Layer: L3-Execution
-Version: 1.0.0
-Owner: '@Kiro'
-Authority: organs/D-Execution/AGENTS.md
-Created: 2026-03-07
-Updated: 2026-03-07
-Summary: Example metadata template — add summary here
-Tags:
-  - test
-  - execution
----
-
-Add detailed description here
+"""Add detailed description here
 """
 ```
 
@@ -274,23 +258,7 @@ python3 bin/devtools/audit/metadata_audit.py \
 
 ```bash
 $ python3 bin/devtools/templates/generate_metadata.py --file test_example.py
-"""
----
-Type: Test
-Status: ACTIVE
-Layer: L3
-Version: 1.0.0
-Owner: '@Kiro'
-Authority: AGENTS.md
-Created: 2026-03-07
-Updated: 2026-03-07
-Summary: Example metadata template — add summary here
-Tags:
-  - test
-  - system
----
-
-Add detailed description here
+"""Add detailed description here
 """
 ```
 

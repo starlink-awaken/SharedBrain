@@ -1,19 +1,19 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+Authority: docs/AGENTS.md
+task: 从 Agent 视角分析项目文档体系
+slug: 20260305-164500_analyze-docs-from-agent-perspective
+effort: extended
+phase: verify
+progress: 18/18
+mode: interactive
+started: '2026-03-05T16:45:00+08:00'
+updated: '2026-03-05T17:10:00+08:00'
 ---
-
 
 ## 0. 形式化摘要 ≝
 
@@ -35,35 +35,6 @@ Constraint: "[!!]" (关键约束)
 >
 > **禁止行为**:
 > - [禁止事项 1 - 待补充]
-
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
-Type: Unknown
----
-
----
-task: 从 Agent 视角分析项目文档体系
-slug: 20260305-164500_analyze-docs-from-agent-perspective
-effort: extended
-phase: verify
-progress: 18/18
-mode: interactive
-started: '2026-03-05T16:45:00+08:00'
-updated: '2026-03-05T17:10:00+08:00'
-Authority: docs/AGENTS.md
----
 
 ## Context
 

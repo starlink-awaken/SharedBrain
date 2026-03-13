@@ -1,33 +1,13 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Type: Report
 Status: ACTIVE
-Layer: L4
-Summary: D-Execution import hygiene policy and enforcement mechanism for runtime and test modules.
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L4
+Summary: D-Execution import hygiene policy and enforcement mechanism for runtime and
+  test modules.
 ---
 
 ## 0. 形式化摘要 ≝

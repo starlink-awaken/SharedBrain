@@ -1,16 +1,19 @@
 ---
 Type: Index
 Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-07'
 Layer: L1
 Class: Gene
 Created: '2026-03-07'
-Updated: '2026-03-07'
-Summary: SharedBrain B-OS documentation master index — 8 sections, 3 doc types, layered information architecture
+Summary: SharedBrain B-OS documentation master index — 8 sections, 3 doc types, layered
+  information architecture
 Tags:
-  - index
-  - navigation
-  - master
-  - documentation
+- index
+- navigation
+- master
+- documentation
 Authority: docs/AGENTS.md
 ---
 
@@ -105,14 +108,6 @@ Governance records, architectural decision records (ADRs), technical debt ledger
 | API reference | [60-api/nks-api-reference.md](60-api/nks-api-reference.md) |
 | Naming standards | [50-reference/standards/01-naming-convention.md](50-reference/standards/01-naming-convention.md) |
 | Contributing | [00-overview/03-contributing.md](00-overview/03-contributing.md) |
-
----
-
-**Maintainer**: Architecture team
-**Last reviewed**: 2026-03-07
-
----
-
 ## 🌐 Documentation Language Policy
 
 All **user-facing documentation** in this repository is written in **English**.

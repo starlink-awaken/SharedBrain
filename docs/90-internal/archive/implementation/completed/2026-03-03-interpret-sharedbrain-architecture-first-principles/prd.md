@@ -1,19 +1,19 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+Authority: docs/AGENTS.md
+task: Interpret SharedBrain architecture from first principles deeply systematically
+slug: 20260303-202736_interpret-sharedbrain-architecture-first-principles
+effort: extended
+phase: complete
+progress: 20/20
+mode: interactive
+started: 2026-03-03T20:27:36+0800
+updated: 2026-03-03T20:36:24+0800
 ---
-
 
 ## 0. 形式化摘要 ≝
 
@@ -35,35 +35,6 @@ Constraint: "[!!]" (关键约束)
 >
 > **禁止行为**:
 > - [禁止事项 1 - 待补充]
-
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
-Type: Unknown
----
-
----
-task: Interpret SharedBrain architecture from first principles deeply systematically
-slug: 20260303-202736_interpret-sharedbrain-architecture-first-principles
-effort: extended
-phase: complete
-progress: 20/20
-mode: interactive
-started: 2026-03-03T20:27:36+0800
-updated: 2026-03-03T20:36:24+0800
-Authority: docs/AGENTS.md
----
 
 ## Context
 You are analyzing SharedBrain B-OS and want a deep, systematic, first-principles interpretation of its architecture.

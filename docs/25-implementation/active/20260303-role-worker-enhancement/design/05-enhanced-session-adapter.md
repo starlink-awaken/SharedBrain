@@ -3,9 +3,10 @@ Type: Documentation
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
+Updated: '2026-03-14'
 Layer: L4
 Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 05-enhanced-session-adapter.md'
+Summary: Auto-generated metadata for 05-enhanced-session-adapter.md
 Tags:
 - auto-metadata
 Authority: docs/AGENTS.md
@@ -214,17 +215,7 @@ class SQLiteSessionStorageAdapter:
 **文件**: `organs/D-Memory/organs/session_adapter.py`
 
 ```python
-"""
----
-Type: Infrastructure
-Status: EXPERIMENTAL
-Version: 1.0.0
-Owner: '@Devil'
-Layer: L3
-Constraint: "[!!] ADAPTER_PATTERN"
-Summary: 'EnhancedSession ↔ RoleWorkerSession 双向适配器'
----
-"""
+""""""
 
 import uuid
 from dataclasses import dataclass, field

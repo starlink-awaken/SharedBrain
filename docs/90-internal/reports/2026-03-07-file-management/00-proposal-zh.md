@@ -1,41 +1,12 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-{}
----
-
----
-Owner: '@Unassigned'
----
-
----
+Status: ACTIVE
 Version: 1.0.0
----
-
----
-Type: Internal
-Status: PROPOSAL
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+Authority: docs/AGENTS.md
 Created: '2026-03-07'
 Summary: 文件管理架构方案 - 中文总结版
-Authority: docs/AGENTS.md
 ---
 
 ## 0. 形式化摘要 ≝

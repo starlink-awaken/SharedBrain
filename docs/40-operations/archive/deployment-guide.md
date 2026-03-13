@@ -1,11 +1,12 @@
 ---
 Type: Document
 Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2025-03-07'
 Layer: L4
 Summary: SharedBrain B-OS 完整部署指南 — 涵盖 Docker Compose、systemd、macOS launchd 三种部署方式及备份恢复操作
-Updated: '2025-03-07'
 Authority: docs/AGENTS.md
-Version: 1.0.0
 ---
 
 # SharedBrain B-OS 部署指南
@@ -13,21 +14,6 @@ Version: 1.0.0
 > **适用版本**：B-OS v1.x+
 > **受众**：运维工程师、系统管理员
 > **前置条件**：已完成 [40-prerequisites.md](./40-prerequisites.md) 中的环境准备
-
----
-
-## 概述
-
-SharedBrain B-OS 支持三种部署模式：
-
-| 模式 | 适用场景 | 推荐程度 |
-|------|---------|---------|
-| [Docker Compose](#1-docker-compose-部署) | 快速启动、开发测试、容器化环境 | ⭐⭐⭐⭐⭐ |
-| [systemd](#2-systemd-部署linux) | Linux 生产环境、服务器部署 | ⭐⭐⭐⭐ |
-| [launchd](#3-macos-launchd-部署) | macOS 本地开发、Apple Silicon | ⭐⭐⭐ |
-
----
-
 ## 快速开始
 
 ```bash
@@ -46,86 +32,6 @@ docker compose up -d          # Docker 方式
 # 4. 验证
 curl http://localhost:7420/health
 ```
-
----
-
-## 1. Docker Compose 部署
-
-### 1.1 前置要求
-
-- Docker ≥ 24.0
-- Docker Compose v2 (`docker compose` 命令可用)
-- 推荐 4GB+ 内存
-
-### 1.2 目录结构
-
-```
-SharedBrain/
-├── bin/ops/deployments/
-│   └── docker-compose.yml    # Docker 编排文件
-├── .env                      # 环境变量（不提交 git）
-├── data/                     # SQLite 数据库持久化目录
-└── logs/                     # 日志输出目录
-```
-
-### 1.3 配置环境变量
-
-```bash
-cp config/templates/.env.template .env
-```
-
-**最小必填配置**：
-
-```bash
-# .env 最小配置
-SHAREDBRAIN_SOVEREIGN_KEY=your-32-char-random-key-here-!!!
-BOS_LLM_BACKEND=ollama
-BOS_OLLAMA_URL=http://host.docker.internal:11434  # Docker 内访问宿主机 Ollama
-```
-
-**使用 Anthropic 云端 LLM**：
-
-```bash
-BOS_LLM_BACKEND=anthropic
-BOS_ANTHROPIC_KEY=sk-ant-xxxxxxxxxxxx
-BOS_LLM_MODEL=claude-3-5-sonnet-20241022
-```
-
-### 1.4 启动服务
-
-```bash
-# 首次启动（前台，查看日志）
-docker compose -f bin/ops/deployments/docker-compose.yml up
-
-# 后台运行
-docker compose -f bin/ops/deployments/docker-compose.yml up -d
-
-# 查看状态
-docker compose -f bin/ops/deployments/docker-compose.yml ps
-
-# 查看日志
-docker compose -f bin/ops/deployments/docker-compose.yml logs -f bos-daemon
-
-# 停止服务
-docker compose -f bin/ops/deployments/docker-compose.yml down
-```
-
-### 1.5 数据持久化
-
-Docker Compose 默认将 `data/` 和 `logs/` 挂载为宿主机卷：
-
-```yaml
-# docker-compose.yml 中的卷挂载（参考）
-volumes:
-  - ./data:/app/data
-  - ./logs:/app/logs
-  - ./.env:/app/.env:ro
-```
-
-> ⚠️ **重要**：升级前务必执行备份，参见[备份操作](#备份与恢复)
-
----
-
 ## 2. systemd 部署（Linux）
 
 ### 2.1 前置要求
@@ -227,109 +133,6 @@ sudo systemctl stop sharedbrain-bos
 # 修改 .env 后，重启服务使变量生效
 sudo systemctl restart sharedbrain-bos
 ```
-
----
-
-## 3. macOS launchd 部署
-
-### 3.1 前置要求
-
-- macOS 12 Monterey+（推荐 macOS 14 Sonoma+）
-- Python 3.11+（推荐通过 Homebrew 安装）
-- 项目路径：`/Users/<username>/SharedBrain`（或自定义）
-
-### 3.2 创建 launchd plist
-
-```bash
-# 替换 YOUR_USERNAME 为实际用户名
-USERNAME=$(whoami)
-PROJECT_PATH="/Users/${USERNAME}/SharedBrain"   # 修改为实际路径
-
-mkdir -p ~/Library/LaunchAgents
-
-cat > ~/Library/LaunchAgents/com.sharedbrain.bos.plist << EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
-  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>Label</key>
-    <string>com.sharedbrain.bos</string>
-
-    <key>ProgramArguments</key>
-    <array>
-        <string>/usr/bin/python3</string>
-        <string>${PROJECT_PATH}/bin/ops/run_bos.py</string>
-        <string>start</string>
-    </array>
-
-    <key>WorkingDirectory</key>
-    <string>${PROJECT_PATH}</string>
-
-    <key>EnvironmentVariables</key>
-    <dict>
-        <key>BOS_ROOT</key>
-        <string>${PROJECT_PATH}</string>
-        <key>BOS_LOG_LEVEL</key>
-        <string>INFO</string>
-    </dict>
-
-    <!-- 日志输出 -->
-    <key>StandardOutPath</key>
-    <string>${PROJECT_PATH}/logs/bos-daemon.log</string>
-    <key>StandardErrorPath</key>
-    <string>${PROJECT_PATH}/logs/bos-daemon-error.log</string>
-
-    <!-- 崩溃后自动重启 -->
-    <key>KeepAlive</key>
-    <dict>
-        <key>Crashed</key>
-        <true/>
-    </dict>
-
-    <!-- 登录后延迟 5s 启动 -->
-    <key>RunAtLoad</key>
-    <true/>
-    <key>StartInterval</key>
-    <integer>5</integer>
-
-    <key>ThrottleInterval</key>
-    <integer>30</integer>
-</dict>
-</plist>
-EOF
-```
-
-### 3.3 加载与管理
-
-```bash
-# 加载服务
-launchctl load ~/Library/LaunchAgents/com.sharedbrain.bos.plist
-
-# 或（macOS 12+）
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.sharedbrain.bos.plist
-
-# 查看状态
-launchctl list | grep sharedbrain
-
-# 启动
-launchctl start com.sharedbrain.bos
-
-# 停止
-launchctl stop com.sharedbrain.bos
-
-# 卸载服务（不删除 plist）
-launchctl unload ~/Library/LaunchAgents/com.sharedbrain.bos.plist
-
-# 查看日志
-tail -f ~/SharedBrain/logs/bos-daemon.log
-```
-
-> **注意**：launchd `EnvironmentVariables` 不支持从 `.env` 文件加载。
-> 推荐方式：在 plist 中显式列出关键变量，或在 `ProgramArguments` 中使用包装脚本先 `source .env`。
-
----
-
 ## 环境变量配置说明
 
 ### 必填变量
@@ -361,60 +164,6 @@ openssl rand -hex 32
 # 生成 BOS_FERNET_KEY（Fernet 格式）
 python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
 ```
-
----
-
-## 备份与恢复
-
-### 执行备份
-
-```bash
-# 标准备份（备份 data/ 目录下所有 .db 文件）
-./bin/ops/backup.sh
-
-# 自定义路径
-BOS_DATA_DIR=/custom/data BACKUP_DIR=/nas/backups ./bin/ops/backup.sh
-
-# 定时备份（crontab，每天凌晨 2 点）
-0 2 * * * cd /opt/sharedbrain && ./bin/ops/backup.sh >> logs/backup.log 2>&1
-```
-
-备份文件存储于 `backups/` 目录，命名格式：`{db_name}_{YYYYMMDD}_{HHMMSS}.db`
-
-默认保留最近 **7 份**备份（可通过 `BACKUP_RETENTION=N` 调整）。
-
-### 执行恢复
-
-```bash
-# 列出可用备份
-ls -lt backups/*.db | head -20
-
-# 恢复指定备份（交互式确认）
-./bin/ops/restore.sh backups/registry_20240315_143022.db
-
-# 非交互式恢复（CI/CD 场景）
-echo "y" | ./bin/ops/restore.sh backups/registry_20240315_143022.db
-```
-
-恢复流程：
-1. 验证 SHA256 校验和
-2. 检查备份文件 SQLite 完整性
-3. 优雅停止 BOS Daemon
-4. 替换数据库文件（原文件保存为 `.pre-restore.*`）
-5. 验证恢复后数据库完整性
-6. 输出恢复状态报告
-
-恢复完成后，**手动重启 BOS Daemon**：
-
-```bash
-./bin/ops/run_bos.py start
-# 或
-sudo systemctl start sharedbrain-bos   # systemd
-launchctl start com.sharedbrain.bos    # launchd
-```
-
----
-
 ## 首次启动步骤
 
 ### 完整初始化流程
@@ -446,39 +195,6 @@ curl -s http://localhost:7420/health | python3 -m json.tool
 # 8. 查看系统日志
 tail -f logs/bos-daemon.log
 ```
-
----
-
-## 常见问题排查（FAQ）
-
-### Q1：启动后 `/health` 返回 503 或连接拒绝
-
-**症状**：`curl: (7) Failed to connect to localhost port 7420: Connection refused`
-
-**排查步骤**：
-
-```bash
-# 检查进程是否在运行
-pgrep -f "run_bos|bos_daemon" | xargs ps -p
-
-# 检查端口占用
-lsof -i :7420
-
-# 查看启动日志
-tail -50 logs/bos-daemon.log
-tail -50 logs/bos-daemon-error.log
-
-# 检查 BOS_API_PORT 是否被其他程序占用
-lsof -i :7420 | grep LISTEN
-```
-
-**常见原因**：
-- `SHAREDBRAIN_SOVEREIGN_KEY` 未设置或长度不足 32 字符
-- 端口 7420 被占用（修改 `BOS_API_PORT`）
-- LLM 后端连接失败（检查 `BOS_OLLAMA_URL`）
-
----
-
 ### Q2：SQLite 数据库错误 `database is locked`
 
 **症状**：日志出现 `OperationalError: database is locked`
@@ -500,31 +216,6 @@ kill -9 <PID>
 # 若数据库损坏，执行完整性检查
 sqlite3 data/registry.db "PRAGMA integrity_check;"
 ```
-
----
-
-### Q3：备份脚本报错 `sqlite3: not found`
-
-**症状**：`./bin/ops/backup.sh` 执行失败，提示 `sqlite3: not found`
-
-**解决方案**：
-
-```bash
-# macOS（Homebrew）
-brew install sqlite
-
-# Ubuntu / Debian
-sudo apt-get install -y sqlite3
-
-# RHEL / CentOS
-sudo yum install -y sqlite
-
-# 验证安装
-sqlite3 --version
-```
-
----
-
 ### Q4：Docker 容器内无法连接宿主机 Ollama
 
 **症状**：`Connection refused` 访问 `http://localhost:11434`
@@ -543,36 +234,6 @@ BOS_OLLAMA_URL=http://172.17.0.1:11434   # Docker 默认网桥 IP
 # 或获取实际网桥 IP
 docker network inspect bridge | grep Gateway
 ```
-
----
-
-### Q5：launchd 服务启动后立即退出
-
-**症状**：`launchctl list | grep sharedbrain` 显示最后退出码非 0
-
-**排查步骤**：
-
-```bash
-# 查看系统日志
-log show --predicate 'subsystem == "com.apple.launchd"' --last 10m | grep sharedbrain
-
-# 检查 plist 语法
-plutil -lint ~/Library/LaunchAgents/com.sharedbrain.bos.plist
-
-# 手动测试启动命令（前台运行）
-cd ~/SharedBrain && source .env && python3 bin/ops/run_bos.py start
-
-# 检查日志文件
-cat ~/SharedBrain/logs/bos-daemon-error.log
-```
-
-**常见原因**：
-- plist 中 `WorkingDirectory` 路径不存在
-- Python 路径不正确（`which python3` 获取正确路径）
-- `.env` 变量未在 `EnvironmentVariables` 中配置
-
----
-
 ## 升级指南
 
 ```bash

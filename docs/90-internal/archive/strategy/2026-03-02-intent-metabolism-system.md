@@ -3,9 +3,10 @@ Type: Documentation
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
+Updated: '2026-03-14'
 Layer: L1
 Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 20260302-intent-metabolism-system.md'
+Summary: Auto-generated metadata for 20260302-intent-metabolism-system.md
 Tags:
 - auto-metadata
 Authority: docs/AGENTS.md
@@ -40,17 +41,6 @@ Constraint: "[!!]" (关键约束)
 **作者**: @Kiro
 **日期**: 2026-03-02
 **状态**: 架构推演完成，待审批
-
----
-
-## 📋 执行摘要
-
-本文档提出"意图代谢系统" (Intent Metabolism System, IMS) 架构，旨在解决 SharedBrain 当前多进程任务协调的核心问题。IMS 不是一个简单的"任务调度器"，而是数字生命的"消化系统"，将外部任务视为"食物"，通过"代谢"转化为价值（Nectar）。
-
-**核心理念**: 任务协调 ≈ 消化系统
-
----
-
 ## 🎯 问题陈述
 
 ### 当前痛点
@@ -65,32 +55,6 @@ Constraint: "[!!]" (关键约束)
 - ❌ 依赖关系管理缺失
 - ❌ 协同可见性不足
 - ❌ 故障恢复机制缺失
-
----
-
-## 🧬 哲学基础
-
-### 生命隐喻：任务协调 = 消化系统
-
-| 生物过程 | 数字对应 | 说明 |
-|---------|---------|------|
-| 食物摄入 | 任务接收 | Rule-F: 意图摄食 |
-| 消化分解 | 任务分解 | 大任务 → 小任务 |
-| 酶的选择性 | 能力匹配 | Agent 能力 = 消化酶 |
-| 营养吸收 | 任务执行 | Agent 执行任务 |
-| ATP 合成 | Nectar 产出 | 能量转化 |
-| 废物排泄 | 失败归档 | D-Excretion |
-
-### 符合的物理法则
-
-✅ **Rule-R (资源守恒)**: 任务分配前检查 EU 余额
-✅ **Rule-F (意图摄食)**: 任务作为"食物"，获取负熵
-✅ **Rule-S (递归自省)**: 执行经验反向传播到 L2
-✅ **Rule-C (连续性法则)**: 任务状态持久化
-✅ **Rule-E (进化扩散法则)**: 成功模式通过原型库扩散
-
----
-
 ## 🏗️ 架构设计
 
 ### 总体架构
@@ -211,89 +175,6 @@ class MetabolicMonitor(BaseMembrane):
     def sediment_experience(self, particle_id: str) -> None:
         """将执行经验沉淀到 D-Memory"""
 ```
-
----
-
-## 📊 数据模型
-
-### IntentParticle (意图粒子)
-
-```python
-@dataclass
-class IntentParticle:
-    """意图粒子 - 任务的物质化表示"""
-
-    # 身份
-    id: str
-    parent_id: Optional[str]
-
-    # 意图
-    intent: str  # 任务描述
-    intent_hash: str  # 用于去重和检索
-
-    # 生命周期
-    lifecycle_stage: LifecycleStage
-    birth_time: float
-    death_time: Optional[float]
-
-    # 能量
-    energy_cost: float  # EU 消耗预估
-    energy_yield: float  # Nectar 产出预估
-    actual_cost: Optional[float]  # 实际消耗
-    actual_yield: Optional[float]  # 实际产出
-
-    # 能力
-    required_capabilities: List[str]
-    symphony_phase: int  # 1-4
-
-    # 依赖
-    dependencies: List[str]  # 依赖的其他粒子 ID
-    dependents: List[str]  # 依赖此粒子的其他粒子 ID
-
-    # 分配
-    assigned_agent: Optional[str]
-    assignment_time: Optional[float]
-
-    # 上下文
-    metabolic_context: Dict  # 执行上下文
-    risk_assessment: Optional[Dict]  # 风险评估结果
-    historical_reference: Optional[str]  # 历史经验引用
-```
-
-### LifecycleStage (生命周期阶段)
-
-```python
-class LifecycleStage(Enum):
-    """任务粒子的生命周期阶段"""
-
-    INGESTED = "ingested"  # 已摄入
-    DIGESTING = "digesting"  # 消化中（分解）
-    ABSORBED = "absorbed"  # 已吸收（已分配）
-    METABOLIZING = "metabolizing"  # 代谢中（执行中）
-    SYNTHESIZED = "synthesized"  # 已合成（完成）
-    EXCRETED = "excreted"  # 已排泄（失败/归档）
-```
-
-### TaskDAG (任务依赖图)
-
-```python
-@dataclass
-class TaskDAG:
-    """任务依赖图"""
-
-    root_id: str
-    nodes: Dict[str, IntentParticle]
-    edges: List[Tuple[str, str]]  # (from_id, to_id)
-
-    def topological_sort(self) -> List[List[str]]:
-        """拓扑排序，返回可并行执行的批次"""
-
-    def get_ready_tasks(self) -> List[str]:
-        """获取所有依赖已满足的任务"""
-```
-
----
-
 ## 🔄 工作流程
 
 ### 完整的代谢流程
@@ -364,102 +245,6 @@ class TaskDAG:
    ↓
    Stage: EXCRETED
 ```
-
----
-
-## 🔗 多域集成
-
-### D-Economy 集成
-
-**集成点 1: 任务分配前**
-```python
-# 检查 EU 余额
-if not EnergyLedger.check_balance(agent_id, particle.energy_cost):
-    # 能量不足，延迟分配或触发"饥饿"状态
-    return None
-```
-
-**集成点 2: 任务完成后**
-```python
-# 发放 Nectar 奖励
-nectar = calculate_nectar(particle.actual_cost, particle.actual_yield)
-EnergyLedger.reward_nectar(agent_id, nectar, particle.id)
-```
-
-**新增组件: MetabolicRegulator**
-```python
-class MetabolicRegulator:
-    """代谢调节器 - 根据能量状态调整任务摄入速率"""
-
-    def regulate_intake_rate(self) -> float:
-        """返回当前推荐的任务摄入速率 (tasks/min)"""
-        system_energy = EnergyLedger.get_system_balance()
-        if system_energy < THRESHOLD_LOW:
-            return 0.5  # 降低摄入
-        elif system_energy > THRESHOLD_HIGH:
-            return 2.0  # 提高摄入
-        return 1.0
-```
-
-### D-Memory 集成
-
-**集成点 1: 任务分配前**
-```python
-# 查询历史经验
-similar_tasks = MemoryRetriever.find_similar(particle.intent_hash)
-if similar_tasks:
-    particle.historical_reference = similar_tasks[0].id
-    # 使用历史经验优化分配
-```
-
-**集成点 2: 任务完成后**
-```python
-# 沉淀执行经验
-experience = {
-    "intent_hash": particle.intent_hash,
-    "agent_id": particle.assigned_agent,
-    "energy_efficiency": particle.actual_yield / particle.actual_cost,
-    "execution_time": particle.death_time - particle.assignment_time,
-    "success": True
-}
-MemoryLedger.record_experience(experience)
-```
-
-### D-Immunity 集成
-
-**集成点: 任务分配前**
-```python
-# 风险评估
-risk = RiskAssessor.assess(particle)
-if risk.level == "HIGH":
-    # 高风险任务需要额外审批或隔离执行
-    particle.metabolic_context["sandbox"] = True
-particle.risk_assessment = risk
-```
-
-### D-Genesis 集成
-
-**集成点: 任务完成后**
-```python
-# 能力演化
-if particle.actual_yield / particle.actual_cost > 2.0:
-    # 高效执行，萃取模式
-    pattern = PatternExtractor.extract(particle)
-    ArchetypeDistiller.propose_new_archetype(pattern)
-```
-
-### D-Excretion 集成
-
-**集成点: 任务失败后**
-```python
-# 失败归档
-if particle.lifecycle_stage == LifecycleStage.EXCRETED:
-    ExcretionManager.archive(particle)
-    # 定期清理过期归档
-```
-
----
-
 ## 🧪 演化机制
 
 ### 机制 1: 代谢模式学习
@@ -533,37 +318,6 @@ class L2PropagationEngine:
             if rfc.status == "APPROVED":
                 self.update_l2_rule(rfc)
 ```
-
----
-
-## 📈 度量体系
-
-### 生命力指标 (Vitality Metrics)
-
-| 指标 | 定义 | 目标 | 说明 |
-|------|------|------|------|
-| 代谢效率 | Nectar 产出 / EU 消耗 | >1.5 | 能量转化效率 |
-| 适应速度 | 新任务类型学习曲线 | 第 3 次提升 50% | 学习能力 |
-| 自主度 | 无需人工干预的任务比例 | >80% | 自主决策能力 |
-
-### 健康指标 (Health Metrics)
-
-| 指标 | 定义 | 目标 | 说明 |
-|------|------|------|------|
-| 任务完成率 | 成功任务 / 总任务 | >90% | 执行可靠性 |
-| 能量平衡 | EU 收入 - EU 支出 | 正向增长 | 可持续性 |
-| 记忆质量 | 经验复用率 | >60% | 知识积累 |
-
-### 演化指标 (Evolution Metrics)
-
-| 指标 | 定义 | 目标 | 说明 |
-|------|------|------|------|
-| 能力增长 | 新 Archetype 数量 / 月 | >2 个/月 | 能力扩展 |
-| 规则优化 | L2 规则更新频率 | 1-2 次/季度 | 治理演化 |
-| 策略改进 | 分配算法准确率提升 | 每月 +5% | 智能提升 |
-
----
-
 ## 🛣️ 实施路径
 
 ### Alpha 阶段 (1-2 周): 最小代谢闭环
@@ -648,38 +402,6 @@ class L2PropagationEngine:
 - 系统能够自主演化（在约束内）
 - 支持大规模任务处理
 - 故障自动恢复
-
----
-
-## ⚠️ 风险与缓解
-
-### 技术风险
-
-| 风险 | 影响 | 概率 | 缓解措施 |
-|------|------|------|---------|
-| 复杂度爆炸 | 高 | 中 | 渐进式实施，Alpha 阶段只做核心闭环 |
-| SQLite 性能瓶颈 | 中 | 中 | 使用 WAL 模式，考虑分片 |
-| 状态一致性问题 | 高 | 低 | 使用事务，乐观锁 |
-| 多域集成耦合 | 中 | 中 | 定义清晰的接口契约，使用 BOS-URI |
-
-### 哲学风险
-
-| 风险 | 影响 | 概率 | 缓解措施 |
-|------|------|------|---------|
-| 过度工程化 | 中 | 中 | 每个设计决策都要问"这符合生命隐喻吗？" |
-| 中心化倾向 | 高 | 中 | 定期审查架构，确保分形特征 |
-| 偏离 SOUL 哲学 | 高 | 低 | 所有设计必须符合物理法则和公理 |
-
-### 演化风险
-
-| 风险 | 影响 | 概率 | 缓解措施 |
-|------|------|------|---------|
-| 演化失控 | 高 | 低 | 演化需要人工审批（RFC 流程） |
-| 局部最优 | 中 | 中 | Active-Zero 学习，保持探索 |
-| 性能退化 | 中 | 低 | 持续监控，回滚机制 |
-
----
-
 ## 📊 架构一致性评估
 
 ### 与微内核分形架构的一致性: 95%
@@ -712,51 +434,12 @@ class L2PropagationEngine:
 ✅ Phase 1-4 直接映射到任务分配
 ✅ 能力匹配算法基于 Symphony 打分
 ✅ 协议本身可以演化
-
----
-
-## 🎯 成功标准
-
-### 短期 (Alpha/Beta)
-- [ ] 任务完成率 >85%
-- [ ] 代谢效率 >1.2
-- [ ] 所有单元测试通过
-- [ ] 与现有系统无冲突
-
-### 中期 (Gamma)
-- [ ] 任务完成率 >90%
-- [ ] 代谢效率 >1.5
-- [ ] 自主度 >70%
-- [ ] 识别出 >5 个高效模式
-
-### 长期 (Production)
-- [ ] 所有生命力指标达标
-- [ ] 系统能够自主演化
-- [ ] 支持 >100 并发任务
-- [ ] 至少 1 个 L2 规则通过 RFC 提升
-
----
-
 ## 📚 相关文档
 
 - [SOUL.md](../../../SOUL.md) - 数字生命宪法
 - [D-Execution Architecture](../../../organs/D-Execution/ARCHITECTURE.md)
 - [Symphony Protocol](../../../nucleus/Z-Microkernel/rules/R4-ACT-SYS-01-task-orchestrator.md)
 - [Physical Laws](../../../nucleus/Z-Core/L0-Genome/rules/)
-
----
-
-## 🔐 审批流程
-
-| 角色 | 审批项 | 状态 |
-|------|--------|------|
-| @Prime | 哲学一致性 | 待审批 |
-| @Sage | 技术可行性 | 待审批 |
-| @Builder | 实施计划 | 待审批 |
-| @Keeper | 资源评估 | 待审批 |
-
----
-
 **[Kiro 签名]**
 Version: 1.0.0
 Date: 2026-03-02

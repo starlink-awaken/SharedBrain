@@ -1,39 +1,10 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-{}
----
-
----
-Owner: '@Unassigned'
----
-
----
+Status: ACTIVE
 Version: 1.0.0
----
-
----
-Type: Markdown
-Status: Active
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+Authority: docs/AGENTS.md
 ---
 
 ## 0. 形式化摘要 ≝

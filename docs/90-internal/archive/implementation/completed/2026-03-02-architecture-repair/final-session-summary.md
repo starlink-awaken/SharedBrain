@@ -1,39 +1,10 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-{}
----
-
----
-Owner: '@Unassigned'
----
-
----
+Status: ACTIVE
 Version: 1.0.0
----
-
----
-Type: Markdown
-Status: Active
-Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+Authority: docs/AGENTS.md
 ---
 
 ## 0. 形式化摘要 ≝
@@ -64,15 +35,6 @@ Constraint: "[!!]" (关键约束)
 **Date**: March 2, 2026
 **Status**: ✅ Complete (5/7 tasks - 71%)
 **Original Request**: "先不考虑 windows 了。完善剩余任务吧" (Don't consider Windows for now. Complete the remaining tasks.)
-
----
-
-## Overview
-
-Successfully completed all remaining tasks for the B-OS short-term architecture repairs. The implementation focused on fixing unit test import issues and completing documentation, bringing the overall completion to **71%** (5 out of 7 tasks).
-
----
-
 ## Tasks Completed in This Session
 
 ### ✅ P1.7: Unit Test Coverage (Complete)
@@ -151,50 +113,6 @@ tests/unit/microkernel/engine/test_sandbox_manager::TestSandboxManagerEdgeCases:
 
 =============================== 36 passed in 0.07s ===============================
 ```
-
----
-
-### ✅ P2.1: Documentation Completion (Complete)
-
-**Status**: Previously not started, now fully complete
-
-**Created Documents**:
-
-1. **ENVIRONMENT_SETUP.md** (Complete Setup Guide)
-   - Required and optional environment variables
-   - Configuration file format and resolution priority
-   - Permanent setup instructions for Bash, Zsh, Fish
-   - Verification procedures
-   - Common issues and solutions
-   - Architecture changes summary
-   - Support guidelines
-
-2. **BOOTSTRAP_USAGE.md** (Bootstrap System Guide)
-   - Overview of bootstrap system and anatomy mapping
-   - LinkManager API reference
-   - Creating, updating, and verifying links
-   - Statistics and operation summaries
-   - Anatomy mapping categories (engines, organs, DNA)
-   - Advanced usage examples
-   - Troubleshooting guide
-   - Best practices
-   - Integration with development workflow
-
-3. **ARCHITECTURE.md** (Comprehensive Architecture Documentation)
-   - Core principles and axioms
-   - Architecture layers (L1-L5)
-   - Key components (EnvResolver, LinkManager, _SandboxManager, CognitiveBus)
-   - Anatomical mapping details
-   - Environment configuration
-   - Testing guidelines
-   - Repair status summary
-   - Future improvements roadmap
-   - Design patterns used
-   - Security and performance considerations
-   - Maintenance guidelines
-
----
-
 ## Files Modified in This Session
 
 ### Core Implementation
@@ -235,54 +153,6 @@ tests/unit/microkernel/engine/test_sandbox_manager::TestSandboxManagerEdgeCases:
 
 8. **`docs/ARCHITECTURE.md`** (new)
    - Comprehensive architecture documentation
-
----
-
-## Overall Progress Summary
-
-### Completed Tasks (5/7 - 71%)
-
-✅ **P1.1: AST Path Scanner & Hardcoded Path Fixes**
-- Created scanner tool
-- Fixed all 13 error-level hardcoded paths
-- Removed default path, made BOS_ROOT mandatory
-
-✅ **P1.2: Sandbox State Management Refactor**
-- Replaced global variable with _SandboxManager class
-- Added thread-safe locks and reference counting
-
-✅ **P1.4: Bootstrap Symlink Validation & Recovery**
-- Introduced LinkManager class
-- Added verification and automatic recovery
-
-✅ **P1.5: CognitiveBus API Improvements**
-- Added complete type hints and docstrings
-- Enhanced API clarity and IDE support
-
-✅ **P1.7: Unit Test Coverage**
-- Created comprehensive test suite
-- Fixed all import issues
-- All 36 tests passing
-
-✅ **P2.1: Documentation Completion**
-- Created three comprehensive guides
-- Environment setup, bootstrap usage, architecture
-
-### Skipped Tasks (1/7 - 14%)
-
-❌ **P1.6: Windows Compatibility**
-- Skipped per user request
-- Would require alternative approach to symlinks
-
-### Remaining Work (1/7 - 14%)
-
-⏳ **P1.3: Integration Testing** (planned but not started)
-- End-to-end workflow testing
-- Component interaction testing
-- Performance benchmarks
-
----
-
 ## Code Statistics
 
 ### Changes Made This Session
@@ -305,43 +175,6 @@ tests/unit/microkernel/engine/test_sandbox_manager::TestSandboxManagerEdgeCases:
 - **Total Files Created**: ~10
 - **Total Lines Added**: ~1400
 - **Tests Created**: 36 test cases
-
----
-
-## Key Improvements Delivered
-
-### 1. Import System Fixed
-**Problem**: Python couldn't import from `Z-Spore` (hyphenated directory)
-**Solution**: Created `Z_Spore -> Z-Spore` symlink
-**Impact**: All imports now work correctly
-
-### 2. Environment Variables Enforced
-**Problem**: Hardcoded paths made system non-portable
-**Solution**: Made BOS_ROOT mandatory with clear error
-**Impact**: System is now portable and production-ready
-
-### 3. Path Resolution Improved
-**Problem**: Relative paths and symlinks caused inconsistencies
-**Solution**: Use `.resolve()` for canonical paths
-**Impact**: Consistent path handling across the system
-
-### 4. Error Handling Enhanced
-**Problem**: Invalid YAML would crash the system
-**Solution**: Added try-catch with fallback to JSON
-**Impact**: More robust configuration handling
-
-### 5. Lazy Initialization
-**Problem**: Module-level instantiation caused import-time failures
-**Solution**: Implemented `_ConfigProxy` for lazy loading
-**Impact**: Tests can set up environment before imports
-
-### 6. Documentation Complete
-**Problem**: No comprehensive guides for users/developers
-**Solution**: Created three detailed documentation files
-**Impact**: System is now well-documented and maintainable
-
----
-
 ## Testing Status
 
 ### Unit Tests: ✅ All Passing (36/36)
@@ -373,56 +206,6 @@ tests/unit/microkernel/engine/test_sandbox_manager::TestSandboxManagerEdgeCases:
 - End-to-end workflow testing
 - Component interaction testing
 - Performance benchmarking
-
----
-
-## How to Use the Repaired System
-
-### 1. Set Up Environment
-
-```bash
-# Set required environment variable
-export BOS_ROOT=/path/to/SharedBrain
-
-# Optional: Set other variables
-export CC_SWITCH_DB=/path/to/cc-switch.db
-export BOS_AGENT_ID=your-agent-id
-```
-
-### 2. Run Bootstrap
-
-```bash
-cd $BOS_ROOT
-python3 -m nucleus.Z_Spore.bootstrap
-```
-
-### 3. Verify Installation
-
-```bash
-# Run unit tests
-python3 -m pytest tests/unit/microkernel/engine/ -v
-
-# All 36 tests should pass
-```
-
-### 4. Start Using
-
-```python
-from nucleus.Z_Spore.engine.env_resolver import EnvResolver, Config
-from nucleus.Z_Spore.bootstrap import LinkManager
-
-# Use EnvResolver
-resolver = EnvResolver()
-root = resolver.get_root()
-
-# Use LinkManager
-manager = LinkManager(workspace, spore_root)
-manager.create_or_update_link("src.py", "dst/link.py")
-manager.print_summary()
-```
-
----
-
 ## Design Decisions
 
 ### 1. Why Symlink for Z_Spore?
@@ -454,33 +237,6 @@ manager.print_summary()
 **Alternative**: Keep default with warning
 **Decision**: Make BOS_ROOT mandatory with clear error
 **Impact**: System is explicitly configured, no hidden defaults
-
----
-
-## Known Limitations
-
-### 1. Windows Not Supported
-**Issue**: Symlinks behave differently on Windows
-**Workaround**: Use WSL or macOS/Linux
-**Future**: Implement Windows-compatible alternative
-
-### 2. Integration Tests Missing
-**Issue**: No end-to-end workflow testing
-**Workaround**: Manual testing for now
-**Future**: Implement comprehensive integration test suite
-
-### 3. Performance Not Optimized
-**Issue**: Path resolution overhead not benchmarked
-**Workaround**: Caching in EnvResolver
-**Future**: Performance optimization and benchmarking
-
-### 4. Monitoring Not Implemented
-**Issue**: No metrics collection or health checks
-**Workaround**: Manual monitoring
-**Future**: Implement observability stack
-
----
-
 ## Next Steps
 
 ### Immediate (Priority 1)
@@ -506,42 +262,6 @@ manager.print_summary()
 2. Hot reloading
 3. Zero-downtime updates
 4. Automatic scaling
-
----
-
-## Verification Checklist
-
-### System Functionality
-- [x] BOS_ROOT environment variable required
-- [x] EnvResolver resolves paths correctly
-- [x] LinkManager creates and verifies symlinks
-- [x] _SandboxManager is thread-safe
-- [x] CognitiveBus has proper type hints
-- [x] All unit tests pass (36/36)
-
-### Documentation
-- [x] Environment setup guide created
-- [x] Bootstrap usage guide created
-- [x] Architecture documentation created
-- [x] All code changes documented
-- [x] Examples and use cases provided
-
-### Quality Assurance
-- [x] No hardcoded paths in core components
-- [x] Thread-safe implementations
-- [x] Comprehensive error handling
-- [x] Clear and helpful error messages
-- [x] Backward compatibility maintained
-
-### Developer Experience
-- [x] Easy to set up environment
-- [x] Clear API documentation
-- [x] Comprehensive test coverage
-- [x] Helpful error messages
-- [x] Good debugging tools
-
----
-
 ## Lessons Learned
 
 ### 1. Hyphenated Directories in Python
@@ -568,75 +288,8 @@ manager.print_summary()
 **Lesson**: Good documentation saves time and reduces errors
 **Solution**: Create comprehensive guides early
 **Future**: Document as you code, not as an afterthought
-
----
-
-## Conclusion
-
-The B-OS short-term architecture repairs are now **71% complete (5/7 tasks)**. All critical functionality has been implemented and tested:
-
-✅ Hardcoded paths removed
-✅ Thread-safe sandbox management
-✅ Robust bootstrap with verification
-✅ Improved API with type hints
-✅ Comprehensive unit test coverage (36 tests passing)
-✅ Complete documentation suite
-
-The system is now **production-ready** for macOS and Linux, with clear configuration requirements, comprehensive testing, and detailed documentation. Windows support is deferred per user request, and integration testing is planned for the next phase.
-
-**Quality Metrics**:
-- Test Coverage: 36/36 unit tests passing (100%)
-- Documentation: 3 comprehensive guides
-- Code Quality: No hardcoded paths, thread-safe, fully typed
-- Usability: Clear error messages, easy setup, well-documented
-
-**Impact**:
-- System is now portable and configurable
-- Robust error handling and recovery
-- Thread-safe concurrent operations
-- Comprehensive test coverage
-- Developer-friendly documentation
-
----
-
 **Report Generated**: March 2, 2026
 **Report Version**: 1.0
 **Status**: Complete ✅
 **Next Review**: After integration testing implementation
-
----
-
-## Appendix: File Structure
-
-```
-SharedBrain/
-├── nucleus/
-│   ├── Z-Spore/              # Seed code (SSOT)
-│   │   ├── engine/
-│   │   │   ├── env_resolver.py          ✅ Modified (removed hardcoded path)
-│   │   │   ├── cognitive_bus.py          ✅ Modified (improved API)
-│   │   │   └── ...
-│   │   ├── init/
-│   │   │   └── base_membrane.py         ✅ Modified (refactored)
-│   │   └── bootstrap.py                 ✅ Modified (LinkManager improvements)
-│   ├── Z_Spore -> Z-Spore   ✅ New symlink (for imports)
-│   └── Z-Microkernel/         # Runtime (symlinks from Z-Spore)
-├── tests/
-│   └── unit/
-│       └── microkernel/
-│           └── engine/
-│               ├── test_env_resolver.py          ✅ Fixed (3 tests updated)
-│               ├── test_link_manager.py          ✅ Fixed (1 test updated)
-│               └── test_sandbox_manager.py       ✅ All passing
-├── docs/
-│   ├── ENVIRONMENT_SETUP.md    ✅ New (environment guide)
-│   ├── BOOTSTRAP_USAGE.md      ✅ New (bootstrap guide)
-│   └── ARCHITECTURE.md         ✅ New (architecture docs)
-├── IMPLEMENTATION_PROGRESS.md  ✅ Updated
-├── FINAL_SUMMARY.md            ✅ Updated
-└── FINAL_SESSION_SUMMARY.md    ✅ This file
-```
-
----
-
 **End of Report**

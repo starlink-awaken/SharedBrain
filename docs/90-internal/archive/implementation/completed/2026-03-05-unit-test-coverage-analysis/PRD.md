@@ -1,19 +1,19 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+Authority: docs/AGENTS.md
+task: 单元测试覆盖率分析与缺口识别
+slug: 20260305-081403_unit-test-coverage-analysis
+effort: extended
+phase: complete
+progress: 16/16
+mode: interactive
+started: 2026-03-05 08:14:03+08:00
+updated: 2026-03-05 08:30:00+08:00
 ---
-
 
 ## 0. 形式化摘要 ≝
 
@@ -35,35 +35,6 @@ Constraint: "[!!]" (关键约束)
 >
 > **禁止行为**:
 > - [禁止事项 1 - 待补充]
-
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
-Type: Unknown
----
-
----
-task: 单元测试覆盖率分析与缺口识别
-slug: 20260305-081403_unit-test-coverage-analysis
-effort: extended
-phase: complete
-progress: 16/16
-mode: interactive
-started: 2026-03-05T08:14:03+08:00
-updated: 2026-03-05T08:30:00+08:00
-Authority: docs/AGENTS.md
----
 
 ## Context
 

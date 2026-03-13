@@ -3,9 +3,10 @@ Type: Documentation
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
+Updated: '2026-03-14'
 Layer: L4
 Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 46-health-check-guide.md'
+Summary: Auto-generated metadata for 46-health-check-guide.md
 Tags:
 - auto-metadata
 Authority: docs/AGENTS.md
@@ -39,18 +40,6 @@ Constraint: "[!!]" (关键约束)
 > **文档类型**: P0 - 健康检查标准
 > **最后更新**: 2026-03-05
 > **适用版本**: Harness V2 (2.0.0+)
-
----
-
-## 📋 目录
-
-1. [健康检查端点](#健康检查端点)
-2. [组件健康检查](#组件健康检查)
-3. [健康检查脚本](#健康检查脚本)
-4. [告警阈值](#告警阈值)
-
----
-
 ## 健康检查端点
 
 ### `/health` - 整体健康检查
@@ -117,51 +106,6 @@ GET http://localhost:8000/live
 ```json
 {"alive": true}
 ```
-
----
-
-## 组件健康检查
-
-### 数据库检查
-
-```bash
-# PostgreSQL 连接测试
-docker compose exec postgres psql -U bos -d sharedbrain -c "SELECT 1"
-
-# 连接数检查
-docker compose exec postgres psql -U bos -d sharedbrain -c "SELECT count(*) FROM pg_stat_activity"
-
-# 慢查询检查
-docker compose exec postgres psql -U bos -d sharedbrain -c "SELECT * FROM pg_stat_statements ORDER BY mean_exec_time DESC LIMIT 5"
-```
-
-### Redis 检查
-
-```bash
-# Redis ping 测试
-docker compose exec redis redis-cli ping
-
-# 内存使用检查
-docker compose exec redis redis-cli INFO memory | grep used_memory_human
-
-# 连接数检查
-docker compose exec redis redis-cli CLIENT LIST | wc -l
-```
-
-### LLM API 检查
-
-```bash
-# Anthropic API 测试
-curl -X POST https://api.anthropic.com/v1/messages \
-  -H "Authorization: Bearer $ANTHROPIC_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"model": "claude-3-5-sonnet-20241022", "max_tokens": 10, "messages": [{"role": "user", "content": "Hi"}]}'
-
-# 预期响应应包含 "content" 字段
-```
-
----
-
 ## 健康检查脚本
 
 ### 自动化检查脚本
@@ -238,38 +182,6 @@ readinessProbe:
   timeoutSeconds: 3
   failureThreshold: 3
 ```
-
----
-
-## 告警阈值
-
-### P0 - 严重告警
-
-| 指标 | 阈值 | 动作 |
-|------|------|------|
-| 服务不可用 | `/health` 返回非 200 | 立即通知 |
-| 数据库不可用 | `components.database.status != healthy` | 立即通知 |
-| Redis 不可用 | `components.redis.status != healthy` | 立即通知 |
-| LLM API 不可用 | 连续 5 次请求失败 | 立即通知 |
-
-### P1 - 高优先级告警
-
-| 指标 | 阈值 | 动作 |
-|------|------|------|
-| 响应延迟 | P99 > 5s | 30 分钟内响应 |
-| 错误率 | > 5% | 30 分钟内响应 |
-| 内存使用 | > 90% | 30 分钟内响应 |
-
-### P2 - 中优先级告警
-
-| 指标 | 阈值 | 动作 |
-|------|------|------|
-| CPU 使用 | > 80% 持续 5 分钟 | 4 小时内响应 |
-| 磁盘使用 | > 75% | 4 小时内响应 |
-| 连接数 | > 80% 最大连接数 | 4 小时内响应 |
-
----
-
 ## 健康检查频率
 
 | 检查类型 | 频率 | 超时 |
@@ -278,38 +190,6 @@ readinessProbe:
 | Readiness Probe | 每 5 秒 | 3 秒 |
 | 组件健康检查 | 每 30 秒 | 10 秒 |
 | 完整健康检查 | 每 5 分钟 | 30 秒 |
-
----
-
-## 故障诊断流程
-
-```
-健康检查失败
-    │
-    ▼
-检查 HTTP 状态码
-    │
-    ├── 5xx → 检查应用日志
-    ├── 4xx → 检查请求配置
-    └── 0xx → 检查网络连通性
-    │
-    ▼
-检查组件状态
-    │
-    ├── Database → 检查 PostgreSQL
-    ├── Redis → 检查 Redis
-    └── LLM API → 检查 API 密钥/网络
-    │
-    ▼
-查看监控指标
-    │
-    ├── CPU/Memory → 资源瓶颈
-    ├── Request/Response → 性能问题
-    └── Error Rate → 错误分析
-```
-
----
-
 ## 相关文档
 
 - [部署步骤](./45-detailed-deployment.md)

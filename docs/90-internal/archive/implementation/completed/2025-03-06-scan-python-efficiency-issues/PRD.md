@@ -3,10 +3,17 @@ Type: Unknown
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Unassigned'
-Authority: docs/AGENTS.md
 Updated: '2026-03-13'
+Authority: docs/AGENTS.md
+task: Scan Python code for efficiency issues
+slug: 20250306-000000_scan-python-efficiency-issues
+effort: standard
+phase: observe
+progress: 0/0
+mode: interactive
+started: 2025-03-06 00:00:00+00:00
+updated: 2025-03-06 00:00:00+00:00
 ---
-
 
 ## 0. 形式化摘要 ≝
 
@@ -29,19 +36,3 @@ Constraint: "[!!]" (关键约束)
 > **禁止行为**:
 > - [禁止事项 1 - 待补充]
 
-
----
-task: Scan Python code for efficiency issues
-slug: 20250306-000000_scan-python-efficiency-issues
-effort: standard
-phase: observe
-progress: 0/0
-mode: interactive
-started: 2025-03-06 00:00:00+00:00
-updated: 2025-03-06 00:00:00+00:00
-Authority: docs/AGENTS.md
-Type: Unknown
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Unassigned'
----

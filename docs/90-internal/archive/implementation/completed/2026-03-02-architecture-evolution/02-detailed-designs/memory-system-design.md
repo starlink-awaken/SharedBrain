@@ -3,9 +3,10 @@ Type: Documentation
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
+Updated: '2026-03-14'
 Layer: L4
 Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for memory-system-design.md'
+Summary: Auto-generated metadata for memory-system-design.md
 Tags:
 - auto-metadata
 Authority: docs/AGENTS.md
@@ -40,15 +41,6 @@ Constraint: "[!!]" (关键约束)
 **作者**: @Kiro
 **日期**: 2026-03-02
 **状态**: 详细设计，待审批
-
----
-
-## 📋 概述
-
-本文档详细描述 SharedBrain 的六层记忆管理系统，包括基因记忆、临时记忆、私有记忆、共享记忆、共识记忆和集体记忆的设计与实现。
-
----
-
 ## 🧠 生物学隐喻
 
 人类记忆系统的层次：
@@ -57,22 +49,6 @@ Constraint: "[!!]" (关键约束)
 - 短期记忆（分钟-小时）：临时存储
 - 长期记忆（天-年）：持久化知识
 - 共享记忆（文化/语言）：群体共识
-
----
-
-## 📊 SharedBrain 的六层记忆
-
-| 记忆类型 | 生命周期 | 可见性 | 存储位置 | 用途 |
-|---------|---------|--------|---------|------|
-| **基因记忆** | 永久（进化） | 所有 Agents | Archetypes | 先天能力 |
-| **临时记忆** | 任务执行期间 | 单个 Agent | 进程内存 | 执行上下文 |
-| **私有记忆** | Agent 生命周期 | 单个 Agent | Agent DB | 个人经验 |
-| **共享记忆** | 任务生命周期 | 任务内 Agents | 任务 DB | 协作空间 |
-| **共识记忆** | 永久 | 所有 Agents | D-Memory (多模态) | 验证知识 |
-| **集体记忆** | 永久 | 所有 Agents | L2 规则 (多模态) | 系统公理 |
-
----
-
 ## 🧬 记忆层次详解
 
 ### 0. 基因记忆 (Genetic Memory)
@@ -123,34 +99,6 @@ capabilities = archetype.get("capabilities")
 - 成功的 Agent 行为模式 → 提炼为新的 Archetype
 - 通过 RFC 流程审批
 - 由 D-Genesis 域管理演化
-
----
-
-### 1. 临时记忆 (Transient Memory)
-
-**特征**：
-- 存储：Python 字典或进程内存
-- 生命周期：任务开始到结束
-- 清理：任务完成后自动清除
-
-**用途**：
-- 执行过程中的临时变量
-- 中间计算结果
-- 上下文状态
-
-**示例**：
-```python
-# Agent 执行过程中
-transient_memory = {
-    "current_file": "main.py",
-    "line_number": 42,
-    "temp_result": [1, 2, 3]
-}
-# 任务完成后自动清除
-```
-
----
-
 ### 2. 私有记忆 (Private Memory)
 
 **特征**：
@@ -173,34 +121,6 @@ CREATE TABLE private_memory (
     access_count INTEGER
 );
 ```
-
----
-
-### 3. 共享记忆 (Shared Memory)
-
-**特征**：
-- 存储：`/tmp/sharedbrain/memory/task_{task_id}.db` (SQLite)
-- 生命周期：任务开始到结束
-- 可见性：参与该任务的所有 Agents
-
-**用途**：
-- Agent 间的协作信息交换
-- 中间结果共享
-- 任务状态同步
-
-**Schema**：
-```sql
-CREATE TABLE shared_memory (
-    key TEXT PRIMARY KEY,
-    value TEXT,  -- JSON
-    writer_agent TEXT,
-    created_at REAL,
-    updated_at REAL
-);
-```
-
----
-
 ### 4. 共识记忆 (Consensus Memory) - 多模态存储
 
 **特征**：
@@ -295,27 +215,6 @@ class ConsensusMemorySynchronizer:
         # 2. 更新向量数据库
         self._update_vector_store(event)
 ```
-
----
-
-### 5. 集体记忆 (Collective Memory) - 多模态存储
-
-**特征**：
-- 存储：L2 规则文件（多模态：Markdown + 知识图谱 + 向量数据库）
-- 生命周期：永久
-- 可见性：所有 Agents（只读）
-
-**用途**：
-- 系统公理和规则
-- 协调协议
-- 物理法则
-
-**更新方式**：
-- 只能通过 RFC 流程
-- 需要 @Prime 审批
-
----
-
 ## 🔄 记忆层次总结
 
 **六层记忆的生命周期流**：
@@ -333,139 +232,6 @@ class ConsensusMemorySynchronizer:
   ↓ RFC 流程                                        │
 集体记忆 (Collective) ──→ 永久保存 ──────────────────┘
 ```
-
----
-
-## 💻 MemoryManager 实现
-
-```python
-class MemoryManager(BaseMembrane):
-    """记忆管理器 - 六层记忆的统一接口"""
-
-    def __init__(self):
-        super().__init__(metadata_path="D-Execution/organs/memory_manager.py")
-        self.transient_stores = {}  # {agent_id: dict}
-        self.private_dbs = {}  # {agent_id: sqlite_connection}
-        self.shared_dbs = {}  # {task_id: sqlite_connection}
-
-        # 多模态存储组件
-        self.knowledge_graph = KnowledgeGraphManager()
-        self.vector_store = VectorStoreManager()
-
-    # === 基因记忆接口 ===
-
-    def read_genetic(self, agent_id: str) -> Dict:
-        """读取基因记忆（Agent 原型）"""
-        from archetypes import ArchetypeLoader
-        return ArchetypeLoader.load(agent_id)
-
-    # === 写入接口 ===
-
-    def write_transient(self, agent_id: str, key: str, value: Any) -> None:
-        """写入临时记忆"""
-        if agent_id not in self.transient_stores:
-            self.transient_stores[agent_id] = {}
-        self.transient_stores[agent_id][key] = value
-
-    def write_private(self, agent_id: str, key: str, value: Any) -> None:
-        """写入私有记忆"""
-        db = self._get_private_db(agent_id)
-        db.execute(
-            "INSERT OR REPLACE INTO private_memory VALUES (?, ?, ?, ?, ?)",
-            (key, json.dumps(value), time.time(), time.time(), 1)
-        )
-        db.commit()
-
-    def write_shared(self, task_id: str, key: str, value: Any,
-                    writer_agent: str) -> None:
-        """写入共享记忆"""
-        db = self._get_shared_db(task_id)
-        db.execute(
-            "INSERT OR REPLACE INTO shared_memory VALUES (?, ?, ?, ?, ?)",
-            (key, json.dumps(value), writer_agent, time.time(), time.time())
-        )
-        db.commit()
-
-    def write_consensus(self, key: str, value: Any, proof: Dict,
-                       use_multimodal: bool = True) -> None:
-        """写入共识记忆（需要审计证明，支持多模态）"""
-        # 验证 proof
-        if not self._verify_proof(proof):
-            raise ValueError("Invalid proof for consensus memory")
-
-        # 1. 写入主存储（D-Memory）
-        from memory_ledger import MemoryLedger
-        MemoryLedger.record_consensus(key, value, proof)
-
-        # 2. 如果启用多模态，同步到知识图谱和向量数据库
-        if use_multimodal:
-            self._sync_to_knowledge_graph(key, value, "consensus")
-            self._sync_to_vector_store(key, value, "consensus")
-
-    # === 读取接口（增强版，支持多模态） ===
-
-    def read_memory(self, agent_id: str, task_id: Optional[str],
-                   key: str, mode: str = "auto") -> Optional[Any]:
-        """
-        读取记忆（自动查找合适的层级）
-
-        mode:
-            - "auto": 自动选择（默认）
-            - "exact": 精确查询
-            - "semantic": 语义检索
-            - "graph": 关系探索
-        """
-        # 1. 尝试临时记忆
-        if agent_id in self.transient_stores:
-            if key in self.transient_stores[agent_id]:
-                return self.transient_stores[agent_id][key]
-
-        # 2. 尝试共享记忆（如果有 task_id）
-        if task_id:
-            db = self._get_shared_db(task_id)
-            result = db.execute(
-                "SELECT value FROM shared_memory WHERE key = ?", (key,)
-            ).fetchone()
-            if result:
-                return json.loads(result[0])
-
-        # 3. 尝试私有记忆
-        db = self._get_private_db(agent_id)
-        result = db.execute(
-            "SELECT value FROM private_memory WHERE key = ?", (key,)
-        ).fetchone()
-        if result:
-            return json.loads(result[0])
-
-        # 4. 尝试共识记忆（支持多模态）
-        if mode == "semantic":
-            # 语义检索
-            return self.vector_store.search(key, top_k=5)
-        elif mode == "graph":
-            # 关系探索
-            return self.knowledge_graph.query_neighbors(key)
-        else:
-            # 精确查询
-            from memory_ledger import MemoryLedger
-            return MemoryLedger.query_consensus(key)
-
-    # === 清理接口 ===
-
-    def clear_transient(self, agent_id: str) -> None:
-        """清理临时记忆"""
-        if agent_id in self.transient_stores:
-            del self.transient_stores[agent_id]
-
-    def clear_shared(self, task_id: str) -> None:
-        """清理共享记忆"""
-        if task_id in self.shared_dbs:
-            self.shared_dbs[task_id].close()
-            os.remove(f"/tmp/sharedbrain/memory/task_{task_id}.db")
-            del self.shared_dbs[task_id]
-```
-
----
-
 ## 🔧 多模态存储辅助类
 
 ### KnowledgeGraphManager

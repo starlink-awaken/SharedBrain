@@ -3,9 +3,10 @@ Type: Documentation
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
+Updated: '2026-03-14'
 Layer: L4
 Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 25-architecture-verification.md'
+Summary: Auto-generated metadata for 25-architecture-verification.md
 Tags:
 - auto-metadata
 Authority: docs/AGENTS.md
@@ -39,17 +40,6 @@ Constraint: "[!!]" (关键约束)
 **日期**: 2026-03-04
 **验证者**: @Prime
 **状态**: ✅ 已完成
-
----
-
-## 1. 验证目标
-
-验证两个关键架构能力:
-1. **动态突触发现** - 运行时注册/发现/访问多种突触类型
-2. **角色执行** - Role系统具备完整的执行逻辑，不只是定义
-
----
-
 ## 2. 关键发现
 
 ### 2.1 原始架构缺口
@@ -131,42 +121,6 @@ release_role()
   → 保存记忆
   → 销毁会话
 ```
-
----
-
-## 3. Worker集成更新
-
-### ✅ InternalLlmWorker (`organs/D-Execution/organs/engine/internal_llm_worker.py`)
-
-**更新**:
-- 自动注册到SynapseRegistry
-- 支持MessageEnvelope直接处理
-- 优雅注销
-
-**AgentCard**:
-```python
-capabilities=["llm", "text_generation"]
-cost_class="low"
-mode="active"
-max_eu_budget=50.0
-```
-
-### ✅ CliAvatarWorker (`organs/D-Execution/organs/engine/cli_avatar_worker.py`)
-
-**更新**:
-- 自动注册到SynapseRegistry
-- 与CapabilityRegistry双重注册
-
-**AgentCard**:
-```python
-capabilities=["cli", "external", "shell"]
-cost_class="medium"
-mode="passive"
-max_eu_budget=300.0
-```
-
----
-
 ## 4. 演示验证
 
 ### 4.1 运行演示
@@ -218,67 +172,6 @@ python3 demos/synapse_registry_demo.py
 | 熔断器 | ✅ | CircuitBreaker实现完成 |
 | 会话管理 | ✅ | Role会话创建/追踪/销毁工作 |
 | 上下文合成 | ✅ | 人格+记忆整合到任务 |
-
----
-
-## 5. 架构对比
-
-### 5.1 之前 (问题)
-
-```
-┌─────────────┐     ┌─────────────┐
-│  RoleSystem │────→│ RoleWorker  │  (只有映射，无执行)
-│             │     │ Mapper      │
-└─────────────┘     └──────┬──────┘
-                           │
-                    ❌ 无路由层
-                           │
-┌─────────────┐     ┌──────▼──────┐
-│ SynapseHub  │     │ Worker      │  (静态YAML，无动态注册)
-│ (静态YAML)  │     │ Registry    │  (只支持WorkerAbstract)
-└─────────────┘     └─────────────┘
-```
-
-### 5.2 之后 (解决)
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    RoleExecutionEngine                      │
-│  ┌─────────────┐    ┌──────────────┐    ┌──────────────┐   │
-│  │ assume_role │───→│   execute    │───→│ release_role │   │
-│  │             │    │   _task      │    │              │   │
-│  └─────────────┘    └──────┬───────┘    └──────────────┘   │
-└────────────────────────────┼────────────────────────────────┘
-                             │
-                             ▼ MessageEnvelope
-┌─────────────────────────────────────────────────────────────┐
-│                    SynapseRouter                            │
-│  ┌─────────────┐    ┌──────────────┐    ┌──────────────┐   │
-│  │  Routing    │───→│   Circuit    │───→│   Retry      │   │
-│  │  Strategy   │    │   Breaker    │    │   Logic      │   │
-│  └─────────────┘    └──────────────┘    └──────────────┘   │
-└────────────────────────────┬────────────────────────────────┘
-                             │
-                             ▼ Discovery & Selection
-┌─────────────────────────────────────────────────────────────┐
-│                    SynapseRegistry                          │
-│  ┌─────────────┐    ┌──────────────┐    ┌──────────────┐   │
-│  │  Register   │───→│   Discover   │───→│   Health     │   │
-│  │  ISynapse   │    │   (动态发现)  │    │   Monitor    │   │
-│  │  Worker     │    │              │    │              │   │
-│  └─────────────┘    └──────────────┘    └──────────────┘   │
-└─────────────────────────────────────────────────────────────┘
-         ▲                           ▲
-         │                           │
-┌────────┴────────┐         ┌───────┴────────┐
-│ InternalLlm     │         │ CliAvatar      │
-│ Worker          │         │ Worker         │
-│ (low cost)      │         │ (medium cost)  │
-└─────────────────┘         └────────────────┘
-```
-
----
-
 ## 6. 双轨架构协调
 
 ### 6.1 继承关系
@@ -299,50 +192,6 @@ Symphony → CapabilityRegistry → WorkerRegistry → AgentDaemonBase.process_t
 ```
 RoleExecutionEngine → SynapseRouter → SynapseRegistry → ISynapseWorker.accept()
 ```
-
----
-
-## 7. 配置文件整合建议
-
-当前配置分散在多个文件:
-- `nucleus/Z-Spore/archetypes/workers/*.yaml` (Worker定义)
-- `nucleus/Z-Spore/archetypes/synapses/*.yaml` (Synapse静态定义)
-- `configs/unified/*.yaml` (统一配置)
-
-**建议**: 创建统一的Worker/Synapse注册表配置:
-
-```yaml
-# configs/unified/synapse_registry.yaml
-synapses:
-  internal_llm:
-    type: InternalLlmWorker
-    capabilities: [llm, text_generation]
-    cost_class: low
-    max_eu_budget: 50
-    auto_start: true
-
-  cli_avatar:
-    type: CliAvatarWorker
-    cli_command: ["claude", "-p"]
-    capabilities: [cli, external]
-    cost_class: medium
-    max_eu_budget: 300
-    auto_start: false
-
-routing_rules:
-  code_review:
-    required_capabilities: [code]
-    preferred_cost_class: low
-    timeout: 30
-
-  complex_implementation:
-    required_capabilities: [code, architecture]
-    preferred_cost_class: medium
-    timeout: 120
-```
-
----
-
 ## 8. 后续工作
 
 ### 8.1 短期 (已完成 ✅)
@@ -365,25 +214,6 @@ routing_rules:
 - [ ] 突触性能分析 - 历史效率统计
 - [ ] A/B测试框架 - 新突触效果验证
 - [ ] 全局优化器 - 跨任务EU分配优化
-
----
-
-## 9. 结论
-
-✅ **动态突触发现**: 完全实现
-✅ **角色执行**: 完全实现
-
-新的三层架构 (Registry → Router → Engine) 成功解决了原始架构的静态限制，实现了：
-
-1. **运行时动态性** - 突触可随时注册/注销
-2. **智能路由** - 基于任务特性和EU预算选择最优路径
-3. **角色完整执行** - 从身份映射到实际任务执行的全链路
-4. **双轨协调** - AgentDaemonBase和ISynapseWorker架构和谐共存
-
-架构验证完成，系统已具备完整的动态突触发现和角色执行能力。
-
----
-
 ## 参考文件
 
 - `nucleus/interfaces/synapse.py` - 接口定义

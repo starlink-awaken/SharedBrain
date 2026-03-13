@@ -1,33 +1,13 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Type: Index
 Status: ACTIVE
-Layer: L4
-Summary: Archive of historical planning documents, reorganization plans, and completed analysis that is no longer actively referenced.
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L4
+Summary: Archive of historical planning documents, reorganization plans, and completed
+  analysis that is no longer actively referenced.
 ---
 
 ## 0. 形式化摘要 ≝

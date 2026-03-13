@@ -1,32 +1,12 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Type: Document
 Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```logic
@@ -114,23 +94,6 @@ def get(self, key: str, default=None):
             return default
     return value
 ```
-
----
-
-## 快速修复命令
-
-```bash
-cd /Volumes/Model/Workspace/SharedBrain
-
-# 运行测试查看具体问题
-python -m pytest tests/harness/test_harness_v2.py -v --tb=short
-
-# 修复后重新运行
-python -m pytest tests/harness/test_harness_v2.py -v
-```
-
----
-
 ## 修复优先级
 
 1. **P0** - SnapshotManager参数名 (影响多个测试)

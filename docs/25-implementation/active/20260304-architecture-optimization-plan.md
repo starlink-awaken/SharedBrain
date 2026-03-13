@@ -3,9 +3,10 @@ Type: Documentation
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
+Updated: '2026-03-14'
 Layer: L4
 Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 20260304-architecture-optimization-plan.md'
+Summary: Auto-generated metadata for 20260304-architecture-optimization-plan.md
 Tags:
 - auto-metadata
 Authority: docs/AGENTS.md
@@ -40,33 +41,6 @@ Constraint: "[!!]" (关键约束)
 **制定依据**: 架构评审报告 (docs/25-implementation/archived-plans/20260304-architecture-review-report.md)
 **优化周期**: 8 周 (阶段式推进)
 **目标状态**: 从 EPOCH BETA → EPOCH PRODUCTION
-
----
-
-## 执行摘要
-
-### 优化愿景
-
-将 SharedBrain 从**架构设计卓越但实现不完整**的 EPOCH BETA 状态，演进为**架构与实现完全对齐**的 EPOCH PRODUCTION 状态。
-
-### 优化目标
-
-| 维度 | 当前 | 目标 | 提升 |
-|------|------|------|------|
-| 整体评分 | 7.5/10 | 9.0/10 | +20% |
-| 文档对齐 | 6/10 | 9/10 | +50% |
-| 协议完整性 | 6/10 | 9/10 | +50% |
-| 微内核边界 | 6.5/10 | 8.5/10 | +31% |
-
-### 优化投资
-
-- **总周期**: 8 周
-- **阶段数**: 3 个阶段 (紧急修复 → 架构强化 → 能力提升)
-- **工作包**: 11 个风险项 × 优化措施
-- **关键里程碑**: 3 个阶段评审点
-
----
-
 ## 第一部分：优化全景图
 
 ### 优化领域地图
@@ -114,54 +88,6 @@ graph TD
     G --> H[L0 规则引擎]
     H --> I[D-Gateway 增强]
 ```
-
----
-
-## 第二部分：详细优化措施
-
-### O1: 原型库配置驱动增强 (Z-Spore)
-
-**对应风险**: R05 - 原型库配置驱动不完整
-
-**问题现状**:
-- workers 和 tools 的 YAML 配置未实现动态加载
-- 配置变更需要重启系统
-- 缺少配置验证和热更新机制
-
-**优化措施**:
-
-```yaml
-# 1. 完善配置 Schema 定义
-nucleus/Z-Spore/archetypes/workers/schema.yaml:
-  - 定义 Worker 配置验证规则
-  - 定义 Tool 配置验证规则
-  - 定义配置变更通知协议
-
-# 2. 实现配置热加载引擎
-nucleus/Z-Spore/engine/config_loader.py:
-  - ConfigLoader 类：负责配置加载和验证
-  - ConfigWatcher 类：监听配置文件变更
-  - HotReloadManager 类：管理热更新流程
-
-# 3. 配置变更通知总线
-nucleus/Z-Spore/engine/config_bus.py:
-  - 发布/订阅模式
-  - 配置变更事件广播
-  - 订阅者回调注册
-```
-
-**验收标准**:
-- [ ] 支持 YAML 配置热加载（无需重启）
-- [ ] 配置变更自动触发 Worker 重新注册
-- [ ] 配置验证失败阻止加载并告警
-- [ ] 配置变更历史记录可追溯
-
-**优先级**: P1 (阶段 2)
-**预计工时**: 3 天
-**负责人**: Z-Spore 团队
-
----
-
 ### O2: L0-Genome 规则执行引擎 (Z-Core)
 
 **对应风险**: R04 - L0-Genome 空心化
@@ -210,71 +136,6 @@ nucleus/Z-Microkernel/organs/sovereign_shield/rule_interceptor.py:
 **优先级**: P1 (阶段 2)
 **预计工时**: 5 天
 **负责人**: Z-Core 团队
-
----
-
-### O3: 微内核精简计划 (Z-Microkernel)
-
-**对应风险**: R02 - Z-Microkernel 职责边界模糊
-
-**问题现状**:
-- 大量业务逻辑在 microkernel 中
-- 违反"微内核最小化"原则
-- 难以维护和测试
-
-**优化措施**:
-
-```markdown
-# 1. 职责边界定义
-
-## Z-Microkernel 核心职责 (保留)
-- URI 路由 (uri_router.py)
-- Worker 注册 (worker_registry.py)
-- 能力匹配 (capability_matcher.py)
-- 认知总线 (cognitive_bus.py)
-- BaseMembrane 沙盒 (base_membrane.py)
-- SovereignShield 规则拦截 (sovereign_shield/)
-- ILS 引擎 (ils_engine.py)
-
-## 需迁移的职责 (移出)
-| 模块 | 迁移目标 | 优先级 |
-|------|---------|--------|
-| 业务逻辑处理 | D-Execution | P0 |
-| 代谢监控 | D-Economy | P0 |
-| 记忆管理 | D-Memory | P0 |
-| 审计功能 | D-Immunity | P0 |
-| 演化逻辑 | D-Genesis | P1 |
-
-# 2. 迁移路线图
-
-Phase 1: 识别和标记 (Week 1)
-  - 审计所有模块职责
-  - 标记需迁移的模块
-  - 定义迁移接口
-
-Phase 2: 分步迁移 (Week 2-3)
-  - 优先级 P0 模块迁移
-  - 更新导入和依赖
-  - 运行回归测试
-
-Phase 3: 精简验证 (Week 4)
-  - 验证微内核职责纯粹性
-  - 运行架构一致性测试
-  - 更新文档
-```
-
-**验收标准**:
-- [ ] 输出微内核职责边界文档
-- [ ] 完成 P0 模块迁移
-- [ ] 架构一致性测试通过
-- [ ] 代码行数减少 30%+
-
-**优先级**: P0 (阶段 1)
-**预计工时**: 10 天
-**负责人**: 架构团队 + Z-Microkernel 团队
-
----
-
 ### O4: 域间解耦 (D-Domains)
 
 **对应风险**: R06 - 域间耦合
@@ -316,73 +177,6 @@ nucleus/Z-Microkernel/organs/di_container.py:
 **优先级**: P1 (阶段 2)
 **预计工时**: 5 天
 **负责人**: D-Domains 团队
-
----
-
-### O5: Symphony Protocol 完整实现 (D-Execution)
-
-**对应风险**: R01 - Symphony Protocol 实现不完整
-
-**问题现状**:
-- Phase 1-2 部分实现，Phase 4 不完整
-- 缺少阶段转换自动化触发器
-- Agent 能力与阶段匹配算法简单
-
-**优化措施**:
-
-```python
-# 1. 阶段管理器
-organs/D-Execution/organs/symphony/stage_manager.py:
-  class SymphonyStageManager:
-      - Stage 1: Anchoring
-          * 强制上下文注入
-          * 基准真理锁定
-          * 模糊性消除验证
-
-      - Stage 2: Scaffolding
-          * 架构边界自动推导
-          * 接口契约生成
-          * 依赖图构建
-
-      - Stage 3: Implementation
-          * Agent 并行注入
-          * 实时冲突检测
-          * 增量集成验证
-
-      - Stage 4: Polishing
-          * 自博弈审查
-          * 测试覆盖率验证
-          * 性能基准测试
-
-      - transition_to(stage: Stage)  # 阶段转换
-      - get_stage_status() -> StageStatus  # 状态查询
-
-# 2. 阶段转换触发器
-organs/D-Execution/organs/symphony/triggers.py:
-  - Anchoring → Scaffolding: 上下文完整度>95%
-  - Scaffolding → Implementation: 架构契约签署
-  - Implementation → Polishing: 代码覆盖率>80%
-  - Polishing → Complete: 所有测试通过
-
-# 3. Agent 能力匹配算法
-organs/D-Execution/organs/symphony/agent_matcher.py:
-  - 基于能力标签的匹配
-  - 历史绩效加权
-  - 负载均衡考虑
-```
-
-**验收标准**:
-- [ ] 4 个阶段全部自动化
-- [ ] 阶段转换触发器正常工作
-- [ ] Agent 匹配准确率>90%
-- [ ] Symphony 测试覆盖>80%
-
-**优先级**: P0 (阶段 1)
-**预计工时**: 7 天
-**负责人**: D-Execution 团队
-
----
-
 ### O6: 文档对齐战役
 
 **对应风险**: R03 - 文档与实现差异约 30%
@@ -432,55 +226,6 @@ organs/D-Execution/organs/symphony/agent_matcher.py:
 **优先级**: P0 (阶段 1)
 **预计工时**: 10 天
 **负责人**: 技术写作团队 + 开发团队
-
----
-
-### O7: Membrane Protocol 运行时验证
-
-**对应风险**: R07 - Membrane Protocol 无运行时验证
-
-**问题现状**:
-- Membrane 规范只在文档中
-- 缺少运行时验证器
-- 触发器机制未实现
-
-**优化措施**:
-
-```python
-# 1. Membrane 验证器
-nucleus/Z-Spore/membrane/membrane_validator.py:
-  class MembraneValidator:
-      - load_membrane_spec() -> MembraneSpec
-      - validate_operation(op: Operation) -> ValidationResult
-      - check_trigger_condition(trigger: str) -> bool
-
-# 2. 触发器执行引擎
-nucleus/Z-Spore/membrane/trigger_engine.py:
-  class TriggerEngine:
-      - ON_ACCESS: 验证访问权限
-      - PRE_WRITE: 预写验证
-      - POST_WRITE: 后写审计
-      - TRIGGER: 条件触发
-
-# 3. BaseMembrane 增强
-nucleus/Z-Microkernel/organs/base_membrane.py:
-  - 集成 MembraneValidator
-  - 拦截违规操作
-  - 记录 Membrane 事件
-```
-
-**验收标准**:
-- [ ] Membrane 规范可执行
-- [ ] 触发器机制正常工作
-- [ ] 违规操作自动拦截
-- [ ] Membrane 事件审计日志
-
-**优先级**: P1 (阶段 2)
-**预计工时**: 4 天
-**负责人**: D-Immunity 团队
-
----
-
 ### O8: D-Gateway 增强
 
 **对应风险**: R08 - D-Gateway 实现薄弱
@@ -523,55 +268,6 @@ organs/D-Gateway/organs/integrations/:
 **优先级**: P2 (阶段 3)
 **预计工时**: 5 天
 **负责人**: D-Gateway 团队
-
----
-
-### O9: URI 统一解析器
-
-**对应风险**: BOS-URI 实现分散
-
-**问题现状**:
-- Z-Microkernel 和 D-Execution 各有 uri_router.py
-- 缺少统一解析器和验证器
-
-**优化措施**:
-
-```python
-# 1. 统一 URI 解析器
-nucleus/Z-Microkernel/organs/uri_parser.py:
-  class URIParser:
-      - parse(uri: str) -> ParsedURI
-      - validate(uri: str) -> ValidationResult
-      - normalize(uri: str) -> str
-
-# 2. URI Schema 定义
-nucleus/Z-Microkernel/organs/uri_schema.yaml:
-  pattern: "bos://{ring}/{domain}/{organ}:{interface}"
-  constraints:
-    - ring: R0-R5
-    - domain: sys|l0|l1|l2|l3|l4
-    - organ: [a-z_]+
-    - interface: [a-z_]+
-
-# 3. 路由注册中心
-nucleus/Z-Microkernel/organs/route_registry.py:
-  - 统一路由注册
-  - 路由冲突检测
-  - 路由查询 API
-```
-
-**验收标准**:
-- [ ] 单一 URI 解析入口
-- [ ] URI 验证器工作正常
-- [ ] 路由冲突检测
-- [ ] 废弃重复的 uri_router.py
-
-**优先级**: P2 (阶段 3)
-**预计工时**: 3 天
-**负责人**: Z-Microkernel 团队
-
----
-
 ### O10: 自定义异常体系
 
 **对应风险**: 错误处理不统一
@@ -626,54 +322,6 @@ nucleus/Z-Microkernel/organs/error_boundary.py:
 **优先级**: P2 (阶段 3)
 **预计工时**: 3 天
 **负责人**: 全团队
-
----
-
-### O11: 架构治理机制
-
-**对应风险**: 长期架构退化风险
-
-**问题现状**:
-- 缺少持续的架构治理机制
-- 架构决策记录不完整
-- 技术债务管理不足
-
-**优化措施**:
-
-```markdown
-# 1. 架构决策记录 (ADR)
-docs/90-internal/governance/adr/:
-  - ADR-0001: 微内核分形架构
-  - ADR-0002: Symphony Protocol
-  - ADR-0003: BOS-URI 路由
-  - 新增 ADR 模板和流程
-
-# 2. 架构评审委员会
-docs/90-internal/governance/architecture_board.md:
-  - 委员会组成
-  - 评审频率（双周）
-  - 评审范围
-  - 决策流程
-
-# 3. 技术债务管理
-docs/90-internal/governance/tech_debt.md:
-  - 技术债务登记册
-  - 债务优先级评估
-  - 还债计划跟踪
-```
-
-**验收标准**:
-- [ ] ADR 完整记录
-- [ ] 架构评审委员会成立
-- [ ] 技术债务登记册建立
-- [ ] 定期架构评审机制
-
-**优先级**: P1 (阶段 2)
-**预计工时**: 2 天
-**负责人**: 架构团队
-
----
-
 ## 第三部分：实施计划
 
 ### 阶段 1：紧急修复 (周 1-2) 🔴
@@ -688,27 +336,6 @@ docs/90-internal/governance/tech_debt.md:
 - [ ] 微内核职责边界清晰
 - [ ] Symphony Protocol 完整运行
 - [ ] 文档 - 实现差异显著降低
-
----
-
-### 阶段 2：架构强化 (周 3-4) 🟡
-
-| 任务 ID | 任务名称 | 负责人 | 工时 | 验收标准 |
-|--------|---------|--------|------|---------|
-| O1 | 原型库配置驱动增强 | Z-Spore | 3 天 | YAML 热加载 + 自动重新注册 |
-| O2 | L0-Genome 规则执行引擎 | Z-Core | 5 天 | 规则可执行 + 违规拦截 |
-| O4 | 域间解耦 | D-Domains | 5 天 | 消除直接跨域 import |
-| O7 | Membrane 运行时验证 | D-Immunity | 4 天 | 触发器机制 + 违规拦截 |
-| O11 | 架构治理机制 | 架构团队 | 2 天 | ADR + 评审委员会 |
-
-**阶段 2 里程碑评审** (Week 4 结束):
-- [ ] L0 规则可执行
-- [ ] 域间依赖解耦
-- [ ] Membrane 协议运行时验证
-- [ ] 架构治理机制建立
-
----
-
 ### 阶段 3：能力提升 (周 5-8) 🟢
 
 | 任务 ID | 任务名称 | 负责人 | 工时 | 验收标准 |
@@ -721,35 +348,6 @@ docs/90-internal/governance/tech_debt.md:
 - [ ] D-Gateway 能力完整
 - [ ] URI 解析统一
 - [ ] 异常体系健全
-
----
-
-## 第四部分：风险管理
-
-### 优化风险矩阵
-
-| 风险 | 概率 | 影响 | 缓解措施 |
-|------|------|------|---------|
-| R1: 阶段 1 延期 | 中 | 高 | 优先保障 O3+O5+O6 |
-| R2: 微内核迁移破坏现有功能 | 中 | 高 | 完整回归测试 + 灰度发布 |
-| R3: 文档对齐工作量大超预期 | 高 | 中 | 自动化扫描 + 分批处理 |
-| R4: Symphony 重构影响 Agent 协同 | 低 | 高 | 向后兼容 + 双轨运行 |
-| R5: 域间解耦引入性能开销 | 中 | 中 | DomainBus 性能优化 |
-
-### 风险应对策略
-
-```
-风险触发条件 → 响应行动
-──────────────────────────────
-阶段 1 延期>3 天 → 削减阶段 3 范围
-迁移破坏功能 → 立即回滚 + 重新评估
-文档工作量超 2 倍 → 外包部分文档
-Symphony 破坏协同 → 启用旧版本兼容
-性能下降>10% → 优化 DomainBus
-```
-
----
-
 ## 第五部分：成功度量
 
 ### 架构健康度指标
@@ -777,31 +375,6 @@ Symphony 破坏协同 → 启用旧版本兼容
 - 整体评分: 7.5/10 → 9.0/10
 - 异常体系: 6.5/10 → 9/10
 - URI 统一: 7/10 → 9/10
-
----
-
-## 第六部分：资源需求
-
-### 人力资源
-
-| 角色 | 人数 | 投入度 | 阶段 |
-|------|------|--------|------|
-| 架构师 | 1 | 100% | 全程 |
-| Z-Spore 开发 | 1 | 50% | 阶段 2 |
-| Z-Core 开发 | 1 | 50% | 阶段 2 |
-| Z-Microkernel 开发 | 1 | 100% | 阶段 1,3 |
-| D-Domains 开发 | 2 | 75% | 阶段 1,2 |
-| 技术写作 | 1 | 50% | 阶段 1 |
-
-### 工具资源
-
-- 架构分析工具：语义代码分析
-- 文档验证工具：文档 - 实现映射扫描
-- 测试基础设施：混沌测试环境
-- CI/CD: 文档验证集成
-
----
-
 ## 第七部分：沟通计划
 
 ### 干系人沟通
@@ -818,39 +391,6 @@ Symphony 破坏协同 → 启用旧版本兼容
 - **看板**: 任务状态实时追踪
 - **燃尽图**: 工作量完成情况
 - **风险看板**: 风险状态和应对进展
-
----
-
-## 第八部分：附录
-
-### A. 术语表
-
-| 术语 | 定义 |
-|------|------|
-| Z-Spore | 生命种子层，包含 DNA 和原型库 |
-| Z-Core | 绝对集权层，包含意图和法律 |
-| Z-Microkernel | 微内核层，负责调度和路由 |
-| D-Domains | 功能域层，6 大功能器官 |
-| Symphony Protocol | 四阶段 Agent 协同协议 |
-| BOS-URI | 全息拓扑路由协议 |
-| Membrane Protocol | 细胞膜沙盒协议 |
-
-### B. 参考文档
-
-- [架构评审报告](./20260304-architecture-review-report.md)
-- [SOUL.md](../../SOUL.md)
-- [README.md](../../README.md)
-- [Symphony Protocol](../../docs/50-reference/deep-dive/31-symphony-protocol.md)
-- [BOS-URI Routing](../../docs/50-reference/deep-dive/30-bos-uri-routing.md)
-
-### C. 变更历史
-
-| 版本 | 日期 | 变更内容 | 作者 |
-|------|------|---------|------|
-| 1.0.0 | 2026-03-04 | 初始版本 | architecture-review team |
-
----
-
 **批准签名**:
 
 | 角色 | 姓名 | 日期 |

@@ -1,19 +1,19 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+Authority: docs/AGENTS.md
+task: 撰写 O4/O7/O8 域架构技术方案
+slug: 20260304-093000_o4-o7-o8-architecture-technical-packages
+effort: extended
+phase: build
+progress: 28/36
+mode: interactive
+started: 2026-03-04 09:30:00+08:00
+updated: 2026-03-04 10:10:00+08:00
 ---
-
 
 ## 0. 形式化摘要 ≝
 
@@ -35,35 +35,6 @@ Constraint: "[!!]" (关键约束)
 >
 > **禁止行为**:
 > - [禁止事项 1 - 待补充]
-
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
-Type: Unknown
----
-
----
-task: 撰写 O4/O7/O8 域架构技术方案
-slug: 20260304-093000_o4-o7-o8-architecture-technical-packages
-effort: extended
-phase: build
-progress: 28/36
-mode: interactive
-started: 2026-03-04T09:30:00+08:00
-updated: 2026-03-04T10:10:00+08:00
-Authority: docs/AGENTS.md
----
 
 ## Context
 

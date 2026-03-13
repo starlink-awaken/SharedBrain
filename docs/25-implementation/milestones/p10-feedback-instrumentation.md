@@ -1,21 +1,23 @@
 ---
 Type: Document
 Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Updated: '2026-03-14'
 Layer: L3
 Authority: bos_daemon/metrics.py
-Owner: '@Prime'
 Created: 2026-06-10
-Version: 1.0.0
 Phase: 10
-Summary: >
-  User feedback loops and telemetry instrumentation plan for B-OS P10.
-  Wires existing Prometheus metrics, SQLite log, evolution_metrics, and
-  a new ./bos feedback command into a closed product feedback loop.
+Summary: 'User feedback loops and telemetry instrumentation plan for B-OS P10. Wires
+  existing Prometheus metrics, SQLite log, evolution_metrics, and a new ./bos feedback
+  command into a closed product feedback loop.
+
+  '
 Tags:
-  - telemetry
-  - feedback-loops
-  - instrumentation
-  - metrics
+- telemetry
+- feedback-loops
+- instrumentation
+- metrics
 ---
 
 # B-OS P10 — User Feedback Loops & Instrumentation Plan
@@ -25,35 +27,6 @@ Tags:
 >
 > **Design constraint**: No external services, no user PII, no network egress.
 > All signals captured on-node in Prometheus format and SQLite.
-
----
-
-## 1. Instrumentation Architecture
-
-B-OS already ships three telemetry layers. P10 connects them into one loop:
-
-```
-Layer 1 — Emission (what happened)
-  bos_daemon/metrics.py          Prometheus counters/gauges (in-memory)
-  bin/bos_cli/status.py          CLI invocation counters
-  demos/*.py                     Demo execution signals
-
-          ↓ every 30s (bos_monitor.py)
-
-Layer 2 — Persistence (what we remember)
-  data/db/core/metrics.db        SQLite rolling 30-day log
-  data/feedback/YYYY-MM-DD.jsonl Qualitative feedback entries
-
-          ↓ weekly (./bos committee evolution-report)
-
-Layer 3 — Signal (what we learn)
-  organs/D_Governance/organs/evolution_metrics.py
-  organs/D_Governance/organs/retrospective.py
-  conductor/tracks/<week>/       Human-readable pulse notes
-```
-
----
-
 ## 2. New Metrics for P10 (6 additions)
 
 Add these to `_METRIC_META` in `bos_daemon/metrics.py`:
@@ -100,85 +73,6 @@ _METRIC_META: dict[str, tuple[str, str]] = {
 | `bos_cli_command_total` | `bin/bos_cli/main.py` | Wrap `main()` router | `metrics.inc("bos_cli_command_total", labels={"command": cmd, "outcome": outcome})` |
 | `bos_feedback_score` | `bin/bos_cli/feedback.py` | On each `./bos feedback` write | `metrics.set("bos_feedback_score", rolling_avg)` |
 | `bos_wow_event_total` | Various organs | On wow event emission | `metrics.inc("bos_wow_event_total", labels={"type": "self_heal"})` |
-
----
-
-## 3. Metrics Persistence (`bos_monitor.py` upgrade)
-
-`bin/ops/bos_monitor.py` currently polls daemon health. P10 extends it to scrape
-`/metrics` and write to SQLite:
-
-```python
-# bin/ops/bos_monitor.py  (P10 additions)
-
-import sqlite3
-from pathlib import Path
-
-DB_PATH = Path("data/db/core/metrics.db")
-
-def _ensure_schema(conn: sqlite3.Connection) -> None:
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS metrics_log (
-            id          INTEGER PRIMARY KEY AUTOINCREMENT,
-            ts          INTEGER NOT NULL,
-            metric_name TEXT NOT NULL,
-            labels      TEXT,
-            value       REAL NOT NULL
-        )
-    """)
-    conn.execute("""
-        CREATE INDEX IF NOT EXISTS idx_metrics_log_ts_name
-        ON metrics_log (ts, metric_name)
-    """)
-    conn.commit()
-
-def scrape_and_persist(interval_seconds: int = 30) -> None:
-    """Scrape /metrics and append to metrics.db every interval_seconds."""
-    # Parse Prometheus text format, insert rows
-    # Purge rows older than 30 days
-    pass  # full impl in bos_monitor.py
-```
-
-**Schema design**:
-- `ts`: Unix timestamp (INTEGER, indexed)
-- `metric_name`: metric name string
-- `labels`: JSON string of label key-value pairs (nullable)
-- `value`: float value
-
-**Retention**: rolling 30-day window. Rows older than `now - 30*86400` are deleted
-in the same transaction as the insert.
-
-**Query examples** (for `./bos committee evolution-report`):
-
-```sql
--- CLI command frequency (last 7 days)
-SELECT labels, SUM(value) AS calls
-FROM metrics_log
-WHERE metric_name = 'bos_cli_command_total'
-  AND ts >= strftime('%s', 'now', '-7 days')
-GROUP BY labels
-ORDER BY calls DESC;
-
--- Activation funnel conversion (last 30 days)
-SELECT
-  json_extract(labels, '$.step') AS step,
-  SUM(value) AS count
-FROM metrics_log
-WHERE metric_name = 'bos_activation_step_total'
-GROUP BY step;
-
--- EU balance trend (hourly last 24h)
-SELECT
-  strftime('%Y-%m-%dT%H:00:00', ts, 'unixepoch') AS hour,
-  AVG(value) AS avg_eu
-FROM metrics_log
-WHERE metric_name = 'bos_eu_balance'
-  AND ts >= strftime('%s', 'now', '-1 day')
-GROUP BY hour;
-```
-
----
-
 ## 4. Qualitative Feedback: `./bos feedback`
 
 ### 4.1 Command Spec
@@ -235,90 +129,6 @@ User Feedback (last 7 days)
   • "EU earn notification felt great" [score:5]
   • "governance commands still undiscoverable" [score:2]
 ```
-
----
-
-## 5. Wow Event Instrumentation
-
-Wow events are the highest-signal feedback data. Each organ emits them; the CLI surfaces
-them. Full mapping:
-
-### 5.1 Self-Heal Event
-
-**Emitted by**: `organs/D-Immunity/organs/monitoring/alert_manager.py`
-
-```python
-# After auto-remediation succeeds:
-get_metrics_collector().inc(
-    "bos_wow_event_total",
-    labels={"type": "self_heal"}
-)
-logger.info("⚕️ Auto-healed: %s in %s", violation_type, domain)
-```
-
-**Surfaced by**: `./bos status` → `Wow events (24h): 1 (self-heal: 1)`
-
-### 5.2 Energy Earn Event
-
-**Emitted by**: `organs/D-Economy/organs/reward_engine.py`
-
-```python
-# When nectar > eu_spent for a task:
-if nectar_earned > eu_spent:
-    get_metrics_collector().inc(
-        "bos_wow_event_total",
-        labels={"type": "energy_earn"}
-    )
-    # CLI will print: 🍯 +N EU Nectar (efficiency: X%)
-```
-
-### 5.3 Memory Recall Event
-
-**Emitted by**: `organs/D-Memory/organs/nks/` — when a query hits prior session data
-
-```python
-get_metrics_collector().inc(
-    "bos_wow_event_total",
-    labels={"type": "memory_recall"}
-)
-```
-
-### 5.4 Genesis Trigger Event
-
-**Emitted by**: `organs/D-Genesis/organs/autonomous_evolver.py`
-
-```python
-get_metrics_collector().inc(
-    "bos_wow_event_total",
-    labels={"type": "genesis_trigger"}
-)
-```
-
-### 5.5 Federation Handshake Event
-
-**Emitted by**: `organs/D-Gateway/organs/node_identity.py` or P2P discovery code
-
-```python
-get_metrics_collector().inc(
-    "bos_wow_event_total",
-    labels={"type": "federation_handshake"}
-)
-```
-
-### 5.6 Committee Decision Event
-
-**Emitted by**: `organs/D_Governance/organs/committee.py`
-
-```python
-# When a committee vote reaches quorum:
-get_metrics_collector().inc(
-    "bos_wow_event_total",
-    labels={"type": "committee_decision"}
-)
-```
-
----
-
 ## 6. Evolution Metrics Integration
 
 `organs/D_Governance/organs/evolution_metrics.py` already models system growth.
@@ -387,45 +197,6 @@ Monday 00:00  ./bos committee evolution-report  →  reads weekly_summary.json
   }
 }
 ```
-
----
-
-## 7. Activation Funnel Measurement
-
-The activation funnel is the primary product health signal. Measure it:
-
-```
-Step            Metric label          Expected conversion
-─────────────────────────────────────────────────────────
-Clone           (not measured)        100%
-Install         boot                  90%  (some fail pip install)
-./bos boot      boot → doctor         85%
-./bos doctor    doctor → quickstart   80%
-./bos quickstart quickstart → first   75%
-First DONE task first_task → dashboard 70%
-./bos dashboard  dashboard            50%
-```
-
-Query to get current funnel in SQLite:
-
-```sql
-WITH funnel AS (
-  SELECT
-    json_extract(labels, '$.step') AS step,
-    SUM(value) AS count
-  FROM metrics_log
-  WHERE metric_name = 'bos_activation_step_total'
-    AND ts >= strftime('%s', 'now', '-30 days')
-  GROUP BY step
-)
-SELECT step, count,
-  ROUND(100.0 * count / (SELECT MAX(count) FROM funnel), 1) AS pct_of_top
-FROM funnel
-ORDER BY count DESC;
-```
-
----
-
 ## 8. Monitoring Dashboard Integration
 
 `./bos dashboard` (TUI) gains a "Feedback" panel in P10:
@@ -441,27 +212,6 @@ ORDER BY count DESC;
 ```
 
 The Feedback panel reads from `data/feedback/` directly (no daemon call needed).
-
----
-
-## 9. Privacy & Data Governance
-
-- All data stored in `data/` (already in `.gitignore` for sensitive content)
-- `data/feedback/` should be added to `.gitignore`
-- `data/db/core/metrics.db` is local-only, no sync
-- No metric label contains user input text (only command names, bundle names, event types)
-- `./bos feedback --note` text is stored locally only
-- Running `./bos feedback --purge` deletes all feedback files (user control)
-
-Add to `.gitignore`:
-```
-data/feedback/
-data/db/core/metrics.db
-data/db/core/weekly_summary.json
-```
-
----
-
 ## 10. Implementation Checklist
 
 | Item | File | Complexity | Week |

@@ -1,11 +1,12 @@
 ---
 Type: Document
 Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Updated: '2026-03-14'
 Layer: L1
 Authority: nucleus/Z-Core/L1-Intent/
-Owner: '@Prime'
 Created: 2026-03-07
-Version: 1.0.0
 Summary: SharedBrain B-OS 项目执行委员会章程 — 角色、职责与协作规范
 ---
 
@@ -36,29 +37,6 @@ Constraint: "[!!]" (关键约束)
 
 > *多角色协同，有品味地推进蓝图落地。*
 > *最大化并行执行，保持架构一致性。*
-
----
-
-## 委员会成员
-
-### @Prime — CTO / 架构总监
-
-**职责域**：
-- 技术架构最终裁决（ADR 审批权）
-- 跨里程碑技术债务优先级
-- 代码质量标准（Ruff / 分层约束 / 测试覆盖）
-- Agent 可读性原则（ADR-015）的落地监督
-
-**决策权限**：
-- 所有 ADR 最终通过权（一票裁决）
-- 技术方案选型（当 @Prime/@Nyx 意见分歧时）
-
-**每阶段输出**：
-- 架构评审报告（阶段结束前 3 天）
-- 关键 ADR 更新（随 PR 提交）
-
----
-
 ### @Nyx — CPO / 产品总监
 
 **职责域**：
@@ -74,27 +52,6 @@ Constraint: "[!!]" (关键约束)
 **每阶段输出**：
 - 产品验收报告（阶段完成后 2 天内）
 - 用户反馈整理（如有外部测试者）
-
----
-
-### @Omega — CGO / 增长总监
-
-**职责域**：
-- 外部生态整合（MCP 生态、CrewAI 适配器、LangChain 集成）
-- 开发者体验（插件 SDK、公共 API）
-- 增长指标追踪（月活节点、SDK 下载量）
-- 竞品对标与差异化策略
-
-**决策权限**：
-- 外部集成优先级
-- 生态扩张节奏
-
-**每阶段输出**：
-- 生态进展报告（每季度）
-- 竞品动态简报
-
----
-
 ### @Guardian — QA Champion / 质量护卫
 
 **职责域**：
@@ -110,27 +67,6 @@ Constraint: "[!!]" (关键约束)
 **每阶段输出**：
 - 质量报告（阶段结束时）
 - 测试覆盖率趋势图
-
----
-
-### @Forge — Lead Engineer / 首席工程师
-
-**职责域**：
-- 具体功能实现协调（分配 Agent/工程师 Workstream）
-- PR 审查（非 ADR 类改动）
-- 并行任务调度（识别依赖 → 最大化并行）
-- 技术债清理执行（GC Agent 触发）
-
-**决策权限**：
-- 实现方案选型（当不涉及架构原则时）
-- Workstream 内任务优先级
-
-**每阶段输出**：
-- 实现进度周报（每周五）
-- 并行执行矩阵更新
-
----
-
 ## 协作规范
 
 ### 决策流程
@@ -182,26 +118,4 @@ PENDING ──→ KICKOFF ──→ IN_PROGRESS ──→ GATE_REVIEW ──→ 
 3. **Learnings → Principles** — 提炼可沉淀的原则（更新 SOUL.md 或 ADR）
 4. **Tech Debt Register** — 新增技术债录入 `tech-debt-tracker.md`
 5. **Next Phase Calibration** — 基于实际进度调整下阶段计划
-
----
-
-## Agent 角色映射
-
-在 AI Agent 执行模式下，委员会成员对应以下 Agent 类型：
-
-| 委员会角色 | Agent 类型 | 职责 |
-|-----------|-----------|------|
-| @Prime | `Architect` | 架构设计、ADR 起草 |
-| @Nyx | `general-purpose` (CPO 视角) | 产品验收、US 评估 |
-| @Omega | `general-purpose` (CGO 视角) | 生态策略 |
-| @Guardian | `code-review` | 代码质量审查 |
-| @Forge | `Engineer` × N | 并行 Workstream 实现 |
-
-**并行执行原则**：
-- 独立 Workstream → 同时派发多个 `Engineer` Agent
-- 依赖关系 → 串行，上游完成后下游立即启动
-- 质量门禁 → `code-review` Agent 所有 Workstream 完成后统一审查
-
----
-
 *本章程 v1.0.0 由 @Prime 于 2026-03-07 建立。章程修订须经委员会 3:2 多数通过。*

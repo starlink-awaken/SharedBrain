@@ -1,49 +1,21 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-{}
----
-
----
-Owner: '@Unassigned'
----
-
----
+Status: ACTIVE
 Version: 1.0.0
----
-
----
-Type: ADR
-Status: Deprecated
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+Authority: docs/AGENTS.md
 Layer: L1
 Phase: 1-5
 Date: 2024-01-01
-Authority: '@Prime, Architecture Committee'
-Summary: nucleus/ uses symlinks into organs/D-Execution to grant the kernel visibility of engine and gateway code without duplicating source files.
+Summary: nucleus/ uses symlinks into organs/D-Execution to grant the kernel visibility
+  of engine and gateway code without duplicating source files.
 Tags:
-  - symlinks
-  - kernel-visibility
-  - layer-architecture
-  - load-bearing
-  - retrospective
+- symlinks
+- kernel-visibility
+- layer-architecture
+- load-bearing
+- retrospective
 ---
 
 > **DEPRECATED — Superseded by [ADR-009](./ADR-009-symlink-architecture.md)**

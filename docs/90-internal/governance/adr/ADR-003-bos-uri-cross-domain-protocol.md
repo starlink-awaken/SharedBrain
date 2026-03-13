@@ -1,49 +1,21 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-{}
----
-
----
-Owner: '@Unassigned'
----
-
----
+Status: ACTIVE
 Version: 1.0.0
----
-
----
-Type: ADR
-Status: Deprecated
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+Authority: docs/AGENTS.md
 Layer: L2
 Phase: 1-5
 Date: 2024-01-01
-Authority: '@Prime, Architecture Committee'
-Summary: Cross-domain calls must use the BOS-URI scheme (bos://domain/resource/action); direct cross-domain Python imports are prohibited.
+Summary: Cross-domain calls must use the BOS-URI scheme (bos://domain/resource/action);
+  direct cross-domain Python imports are prohibited.
 Tags:
-  - bos-uri
-  - cross-domain
-  - routing
-  - loose-coupling
-  - retrospective
+- bos-uri
+- cross-domain
+- routing
+- loose-coupling
+- retrospective
 ---
 
 > **DEPRECATED — Superseded by [ADR-006](./ADR-006-bos-uri-protocol.md)**

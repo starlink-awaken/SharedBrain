@@ -1,33 +1,14 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Type: Index
 Status: ACTIVE
-Layer: L4
-Summary: Architecture Decision Records — log of significant architectural choices and their rationale.
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L4
+Summary: Architecture Decision Records — log of significant architectural choices
+  and their rationale.
+Date: YYYY-MM-DD
 ---
 
 ## 0. 形式化摘要 ≝
@@ -67,16 +48,7 @@ Example: `0001-use-bos-uri-routing.md`
 
 ## Template
 
-```markdown
----
-Type: ADR
-Status: PROPOSED | ACCEPTED | DEPRECATED | SUPERSEDED
-Layer: L2
-Summary: One-sentence summary of the decision.
-Date: YYYY-MM-DD
----
-
-# ADR-NNNN: Title
+```markdown# ADR-NNNN: Title
 
 ## Status
 ACCEPTED

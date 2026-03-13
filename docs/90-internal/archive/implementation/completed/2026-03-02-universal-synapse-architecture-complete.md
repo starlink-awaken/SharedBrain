@@ -3,9 +3,10 @@ Type: Documentation
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
+Updated: '2026-03-14'
 Layer: L4
 Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 26-universal-synapse-architecture-complete.md'
+Summary: Auto-generated metadata for 26-universal-synapse-architecture-complete.md
 Tags:
 - auto-metadata
 Authority: docs/AGENTS.md
@@ -39,56 +40,6 @@ Constraint: "[!!]" (关键约束)
 **版本**: 1.0.0
 **日期**: 2026-03-04
 **状态**: ✅ 生产就绪
-
----
-
-## 1. 架构总览
-
-Universal Synapse Architecture (通用突触架构) 是B-OS的核心执行层，提供：
-
-- **统一Worker接口** - 所有Worker实现ISynapseWorker接口
-- **消息总线** - MessageEnvelope标准消息格式
-- **动态发现** - 运行时Worker注册和发现
-- **智能路由** - 基于EU预算和能力的任务分发
-- **能量代谢** - EU预算追踪和限制
-
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                      UNIVERSAL SYNAPSE ARCHITECTURE                          │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                             │
-│  ┌─────────────────────────────────────────────────────────────────────┐   │
-│  │                     WORKER ECOSYSTEM                                 │   │
-│  │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐              │   │
-│  │  │ Internal │ │  Cli     │ │   Hitl   │ │  Sensor  │  ...         │   │
-│  │  │   LLM    │ │  Avatar  │ │  Worker  │ │  Worker  │              │   │
-│  │  └────┬─────┘ └────┬─────┘ └────┬─────┘ └────┬─────┘              │   │
-│  │       │            │            │            │                     │   │
-│  │       └────────────┴────────────┴────────────┘                     │   │
-│  │                    ISynapseWorker Interface                        │   │
-│  └────────────────────────────────┬───────────────────────────────────┘   │
-│                                   │                                         │
-│  ┌────────────────────────────────▼───────────────────────────────────┐   │
-│  │                    MESSAGE BUS LAYER                               │   │
-│  │        bos_agent_router_bridge.py (SQLite-backed)                  │   │
-│  │  - agent_send_envelope() / agent_receive_envelopes()               │   │
-│  │  - MessageEnvelope: type, payload, eu_budget, ttl, context_hash   │   │
-│  └────────────────────────────────┬───────────────────────────────────┘   │
-│                                   │                                         │
-│  ┌────────────────────────────────▼───────────────────────────────────┐   │
-│  │                 ORCHESTRATION LAYER                                │   │
-│  │  ┌────────────────┐  ┌────────────────┐  ┌────────────────┐       │   │
-│  │  │  Agent         │  │  Synapse       │  │  Synapse       │       │   │
-│  │  │  Orchestrator  │  │  Registry      │  │  Router        │       │   │
-│  │  │  (Symphony)    │  │  (Discovery)   │  │  (Routing)     │       │   │
-│  │  └────────────────┘  └────────────────┘  └────────────────┘       │   │
-│  └───────────────────────────────────────────────────────────────────┘   │
-│                                                                             │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
-
----
-
 ## 2. Worker类型
 
 ### 2.1 InternalLlmWorker
@@ -172,48 +123,6 @@ worker.run()
 - Mode: `active`
 - 后台线程监控目录
 - 自动发送EVENT信封
-
----
-
-## 3. 消息总线API
-
-### 3.1 发送MessageEnvelope
-
-```python
-from bos_agent_router_bridge import agent_send_envelope
-from nucleus.interfaces.synapse import MessageEnvelope
-
-envelope = MessageEnvelope(
-    source="my_agent",
-    target="target_worker",
-    type="COMMAND",  # or "EVENT", "RESPONSE"
-    payload={
-        "content": "Task description",
-        "summary": "Brief summary"
-    },
-    eu_budget=50.0,
-    ttl=300,  # 5 minutes
-    context_hash="abc123"
-)
-
-msg_id = agent_send_envelope(envelope)
-```
-
-### 3.2 接收MessageEnvelopes
-
-```python
-from bos_agent_router_bridge import agent_receive_envelopes
-
-envelopes = agent_receive_envelopes(target="my_agent")
-for env in envelopes:
-    print(f"From: {env.source}")
-    print(f"Type: {env.type}")
-    print(f"Payload: {env.payload}")
-    print(f"EU Budget: {env.eu_budget}")
-```
-
----
-
 ## 4. 动态发现与路由
 
 ### 4.1 SynapseRegistry
@@ -275,49 +184,6 @@ success, result = router.route(
 | `code_generation` | llm, code | PERFORMANCE | 120s |
 | `external_cli_task` | cli, external | CAPABILITY_MATCH | 300s |
 | `symphony_orchestration` | orchestration | PERFORMANCE | 600s |
-
----
-
-## 5. EU代谢系统
-
-### 5.1 Worker EU预算
-
-每个Worker有自己的EU预算和消耗追踪：
-
-```python
-class MyWorker(AgentDaemonBase, ISynapseWorker):
-    def __init__(self, ...):
-        super().__init__(...)
-        self.current_eu = 100.0  # 初始预算
-
-    def accept(self, envelope: MessageEnvelope) -> Receipt:
-        # 验证EU预算
-        if envelope.eu_budget > self.describe().max_eu_budget:
-            raise ValueError("EU budget exceeds maximum")
-
-        if self.current_eu < envelope.eu_budget:
-            raise ValueError(f"Insufficient EU: need {envelope.eu_budget}")
-
-        # 扣除EU
-        self.current_eu -= envelope.eu_budget
-
-        return Receipt(
-            envelope_id=envelope.id,
-            estimated_eu=envelope.eu_budget
-        )
-```
-
-### 5.2 Worker EU配置
-
-| Worker | Max EU | Cost Class |
-|--------|--------|------------|
-| InternalLlmWorker | 50 | low |
-| CliAvatarWorker | 300 | medium |
-| HitlWorker | 100 | high |
-| SensorWorker | 10 | low |
-
----
-
 ## 6. 使用模式
 
 ### 6.1 模式1: 直接使用Worker
@@ -377,45 +243,6 @@ result = executor.execute(
 
 executor.logout(session_id)
 ```
-
----
-
-## 7. 演示脚本
-
-### 7.1 HITL Worker演示
-
-```bash
-python3 bin/examples/run_hitl_worker_demo.py
-```
-
-演示人机交互流程，自动模拟输入"approve"。
-
-### 7.2 Sensor Worker演示
-
-```bash
-python3 bin/examples/run_sensor_worker_demo.py
-```
-
-演示文件监控和EVENT信封发送。
-
-### 7.3 Metabolism演示
-
-```bash
-python3 bin/examples/run_metabolism_demo.py
-```
-
-演示EU预算不足时的任务拒绝。
-
-### 7.4 Synapse Registry演示
-
-```bash
-python3 demos/synapse_registry_demo.py
-```
-
-演示动态注册、发现和智能路由。
-
----
-
 ## 8. 文件清单
 
 ### 核心接口
@@ -444,54 +271,6 @@ python3 demos/synapse_registry_demo.py
 
 ### 测试
 - `tests/test_synapse_registry.py` - Registry单元测试
-
----
-
-## 9. 故障排除
-
-### 9.1 ImportError
-
-**问题**: 无法导入synapse_registry或其他模块
-
-**解决**: 确保路径正确设置
-
-```python
-import sys
-sys.path.insert(0, "nucleus/Z-Microkernel/organs")
-from synapse_registry import get_synapse_registry
-```
-
-### 9.2 EU预算拒绝
-
-**问题**: Task被拒绝，EU不足
-
-**解决**: 增加envelope.eu_budget或减少Worker消耗
-
-```python
-envelope = MessageEnvelope(
-    ...,
-    eu_budget=100.0  # 增加预算
-)
-```
-
-### 9.3 消息未送达
-
-**问题**: Worker未收到消息
-
-**检查**:
-1. Worker已启动并注册
-2. target字段匹配Worker ID
-3. 消息状态为"pending"
-
-```python
-# 检查消息状态
-import sqlite3
-conn = sqlite3.connect("messages.db")
-rows = conn.execute("SELECT * FROM messages WHERE target=?", ("worker_id",)).fetchall()
-```
-
----
-
 ## 10. 后续增强
 
 ### 10.1 计划功能
@@ -505,24 +284,6 @@ rows = conn.execute("SELECT * FROM messages WHERE target=?", ("worker_id",)).fet
 - [ ] ApiWorker - REST API调用
 - [ ] WebhookWorker - Webhook接收
 - [ ] ScheduleWorker - 定时任务
-
----
-
-## 11. 总结
-
-Universal Synapse Architecture现已**完全实现**，提供：
-
-✅ **4种Worker类型** - LLM、CLI、HITL、Sensor
-✅ **统一消息格式** - MessageEnvelope
-✅ **动态发现** - SynapseRegistry
-✅ **智能路由** - SynapseRouter
-✅ **能量代谢** - EU预算追踪
-✅ **完整编排** - Symphony协议
-
-架构已验证通过所有演示脚本和单元测试，可投入生产使用。
-
----
-
 **参考文档**:
 - `AGENTS.md` - 智能体生存指南
 - `MEMORY/2026-03-04-universal-synapse-architecture-integration.md` - 整合报告

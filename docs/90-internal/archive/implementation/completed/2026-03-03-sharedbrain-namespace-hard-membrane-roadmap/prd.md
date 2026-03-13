@@ -1,19 +1,19 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+Authority: docs/AGENTS.md
+task: Roadmap to standard namespaces and hard sandboxing integration
+slug: 20260303-203331_sharedbrain-namespace-hard-membrane-roadmap
+effort: advanced
+phase: complete
+progress: 30/30
+mode: interactive
+started: 2026-03-03 20:34:13+08:00
+updated: 2026-03-03 20:39:54+08:00
 ---
-
 
 ## 0. 形式化摘要 ≝
 
@@ -36,34 +36,6 @@ Constraint: "[!!]" (关键约束)
 > **禁止行为**:
 > - [禁止事项 1 - 待补充]
 
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
-Type: Unknown
----
-
----
-task: Roadmap to standard namespaces and hard sandboxing integration
-slug: 20260303-203331_sharedbrain-namespace-hard-membrane-roadmap
-effort: advanced
-phase: complete
-progress: 30/30
-mode: interactive
-started: 2026-03-03T20:34:13+08:00
-updated: 2026-03-03T20:39:54+08:00
-Authority: docs/AGENTS.md
----
 ## Context
 
 You identified two architectural risks:

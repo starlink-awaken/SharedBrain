@@ -3,9 +3,11 @@ Type: Architecture
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
+Updated: '2026-03-14'
 Layer: L2
-Constraint: "Must align with 7-Chakra Microkernel Fractal Architecture"
-Summary: "Detailed functional decomposition of SharedBrain B-OS by Domain, Organ, and Module."
+Constraint: Must align with 7-Chakra Microkernel Fractal Architecture
+Summary: Detailed functional decomposition of SharedBrain B-OS by Domain, Organ, and
+  Module.
 Tags:
 - architecture
 - functional-map
@@ -42,45 +44,6 @@ Constraint: "[!!]" (关键约束)
 > **版本**: 1.0.0
 
 本文档对 SharedBrain B-OS 进行正交分解，展示其从核心（Nucleus）到功能域（Organs）的完整功能架构。
-
----
-
-## 1. Nucleus (核心层)
-
-Nucleus 是系统的不可变核心，负责定义生命本质、治理规则和基础神经反射。
-
-### 1.1 Z-Spore (生命种子)
-> **职责**: 提供系统的真值源（DNA）、原型定义（Archetypes）和启动引擎。
-
-| 模块 (Module)         | 功能描述 (Description)              | 关键组件 (Components)                                               |
-| :-------------------- | :---------------------------------- | :------------------------------------------------------------------ |
-| **DNA Repository**    | 存储系统公理、标准和本体论          | `Prime Axiom`, `Architecture Standard`, `Ontology`                  |
-| **Archetype Library** | 定义 Worker, Cell, Organ 的标准模板 | `cli_agents.yaml`, `core_tools.yaml`, `worker_node.py`              |
-| **Bootstrap Engine**  | 系统引导与初始化                    | `bootloader.py`, `base_membrane.py`                                 |
-| **Core Engine**       | 基础通用能力实现                    | `universal_worker.py`, `context_compressor.py`, `vector_indexer.py` |
-
-### 1.2 Z-Core (脑干治理)
-> **职责**: 维护系统宪法、战略意图和法律体系。
-
-| 模块 (Module) | 功能描述 (Description)         | 关键组件 (Components)                                         |
-| :------------ | :----------------------------- | :------------------------------------------------------------ |
-| **L0-Genome** | 基因组层，定义不可违背的元规则 | `R0-ACT-SYS-AX*` (Axioms), `R0-ACT-SYS-ST*` (Standards)       |
-| **L1-Intent** | 意图层，定义长期愿景和路线图   | `Master Roadmap`, `Vision Statement`, `Strategic Evolution`   |
-| **L2-Law**    | 法律层，定义操作级协议和约束   | `Symphony Protocol`, `Security Protocols`, `Operational Laws` |
-
-### 1.3 Z-Microkernel (神经微内核)
-> **职责**: 提供极简的路由、编排和认知中枢，连接各功能域。
-
-| 模块 (Module)          | 功能描述 (Description)      | 关键组件 (Components)                      |
-| :--------------------- | :-------------------------- | :----------------------------------------- |
-| **Holographic Router** | 基于 BOS-URI 的全息资源路由 | `uri_router.py`                            |
-| **Cognitive Bus**      | 语义理解与意图分发总线      | `semantic_index.py`, `semantic_matcher.py` |
-| **Workflow Engine**    | 跨域工作流编排              | `workflow_engine_v4.py`                    |
-| **Sovereign Shield**   | 规则拦截与主权保护          | `sovereign_shield/`, `rule_interceptor.py` |
-| **Cortex**             | 混合智能处理中枢            | `cortex/hybrid/`                           |
-
----
-
 ## 2. D-Domains (功能域层)
 
 D-Domains 是挂载在微内核上的独立器官，负责具体的生命活动。

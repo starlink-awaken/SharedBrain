@@ -1,32 +1,12 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Type: Document
 Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```logic
@@ -55,69 +35,6 @@ Constraint: "[!!]" (关键约束)
 This document explains which top-level directories are part of the B-OS product/runtime
 model and which ones are local tool state, external agent integrations, or machine-local
 artifacts that contributors may safely ignore.
-
----
-
-## Boundary Classes
-
-### Core Runtime
-
-Product and runtime code belongs here:
-
-- `nucleus/`
-- `organs/`
-- `bin/`
-- `config/`
-- `data/`
-- `tests/`
-- `deployment/`
-- `demos/`
-
-### Governance and Documentation
-
-Project guidance and design truth live here:
-
-- `docs/`
-- `SOUL.md`
-- `AGENTS.md`
-- `README.md`
-- `conductor/`
-
-### Local / External Agent Workflow State
-
-These directories are not canonical product modules. They usually store local configuration,
-agent prompts, session state, generated planning files, or external tool integration assets.
-
-| Path | Classification | What it contains | Safe default |
-|---|---|---|---|
-| `.agent/` | local/external agent assets | agent personas, prompts, shared helper assets | Ignore unless working on agent workflow integration |
-| `.claude/` | external tool config | Claude-local settings | Ignore |
-| `.gemini/` | external tool config | Gemini CLI context and settings | Ignore unless debugging Gemini workflow |
-| `.kiro/` | external tool workflow/spec state | Kiro governance specs and design artifacts | Treat as workflow evidence, not runtime |
-| `.omc/` | local session state | project memory, sessions, replay/checkpoint files | Ignore |
-| `.plan/` | local planning state | plan scratchpads and task notes | Ignore |
-| `.serena/` | tool integration state | Serena project config, cache, memories | Ignore unless maintaining Serena integration |
-| `.sisyphus/` | local planning/evidence state | debt plans, evidence artifacts | Ignore unless reviewing historical workflow output |
-| `.crush/` | external/local workflow assets | command/init/log folders for local tooling | Ignore |
-
-### Machine-local / Ephemeral Runtime State
-
-These are generated or environment-specific and should not be treated as architecture layers:
-
-| Path | Classification | What it contains | Safe default |
-|---|---|---|---|
-| `.runtime/` | generated runtime state | pid files, temp data, workspaces, locks | Do not treat as source code |
-| `.benchmarks/` | generated benchmark workspace | benchmark artifacts | Ignore |
-| `.venv/` | local Python environment | interpreter and installed packages | Ignore |
-| `.pytest_cache/` | test cache | pytest cache data | Ignore |
-| `.ruff_cache/` | lint cache | Ruff cache files | Ignore |
-| `.hypothesis/` | test data cache | Hypothesis example database | Ignore |
-| `logs/` | generated runtime logs | daemon and operation logs | Read only when debugging |
-| `tmp/`, `tmp_*` | temporary workspaces | scratch data and test artifacts | Ignore unless debugging a specific run |
-| `__pycache__/` | Python bytecode cache | `.pyc` outputs | Ignore |
-
----
-
 ## Contributor Rules
 
 1. New runtime or product code goes into `nucleus/`, `organs/`, `bin/`, or `config/`.

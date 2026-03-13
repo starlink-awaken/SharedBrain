@@ -1,32 +1,12 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Type: Document
 Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```logic
@@ -55,83 +35,6 @@ Constraint: "[!!]" (关键约束)
 > **Version**: 5.4.1  
 > **Audience**: Developers and operators deploying SharedBrain B-OS  
 > **Prerequisites**: Complete [GETTING_STARTED.md](../00-overview/05-getting-started.md) first
-
----
-
-## Development (Local)
-
-The fastest way to run B-OS locally for development or experimentation.
-
-### 1. Install dependencies
-
-```bash
-cd /path/to/SharedBrain
-pip install -r requirements/core.txt
-pip install -r requirements/dev.txt       # linting and testing
-pip install -r requirements/memory.txt   # vector search (optional)
-```
-
-### 2. Set up environment
-
-Create a `.env` file from the provided template:
-
-```bash
-cp .env.example .env
-# Then edit .env and fill in your values (API keys, paths, cluster config)
-```
-
-> **Reference**: `.env.example` at the project root documents every supported
-> environment variable with its default value and a short description. Always
-> start from this template — it is kept in sync with the codebase.
-
-The minimal dev overrides look like:
-
-```bash
-# .env — development settings
-export BOS_ROOT="$(pwd)"
-export BOS_AGENT_ID="dev-local-$(hostname)"
-export BOS_CLUSTER_KEY="dev-insecure-key-change-in-prod"
-export BOS_LOG_LEVEL="DEBUG"
-export BOS_DEBUG="1"
-```
-
-Load it:
-
-```bash
-source .env
-# or: set -a; source .env; set +a
-```
-
-### 3. Start the daemon
-
-```bash
-PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" \
-uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
-# Listens on http://127.0.0.1:7420
-```
-
-Leave this running. Open a second terminal for CLI commands.
-
-### 4. Verify the system
-
-```bash
-bin/bos status
-```
-
-All components should show `ACTIVE`. If any show a non-active state, check daemon logs.
-
-### 5. Run the test suite
-
-```bash
-pytest tests/ -q
-# Skip tests requiring a live daemon:
-pytest tests/ -q -m "not requires_daemon"
-# Skip tests requiring Ollama:
-pytest tests/ -q -m "not ollama"
-```
-
----
-
 ## Configuration
 
 ### Key Environment Variables
@@ -175,56 +78,6 @@ The daemon also reads YAML config files found relative to `BOS_ROOT`:
 | `nucleus/Z-Spore/archetypes/synapses/*.yaml` | Tool definitions |
 
 Environment variables always take precedence over values in YAML config files.
-
----
-
-## Multi-Node / Distributed Deployment
-
-For a swarm with multiple machines, each node runs its own daemon. They discover each other
-via D-Gateway's P2P protocol.
-
-### Requirements per node
-
-- Same `BOS_CLUSTER_KEY` (shared secret for trust verification)
-- Unique `BOS_AGENT_ID` per node
-- Network reachability between nodes on port 7420 and 8080
-
-### Startup sequence
-
-```bash
-# Node 1 (primary)
-export BOS_ROOT=/opt/sharedbrain
-export BOS_AGENT_ID=node-primary
-export BOS_CLUSTER_KEY=your-production-secret
-PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" \
-uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
-
-# Node 2 (secondary)
-export BOS_ROOT=/opt/sharedbrain
-export BOS_AGENT_ID=node-secondary
-export BOS_CLUSTER_KEY=your-production-secret   # same key
-PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" \
-uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
-
-# Verify from any node
-bin/bos swarm nodes
-```
-
-After a few seconds, D-Gateway's heartbeat loop will register both nodes and they will
-appear in `bos swarm nodes` output.
-
-### Cross-node BOS-URI calls
-
-Once nodes are discovered, you can route to them explicitly:
-
-```bash
-bin/bos call bos://node-secondary/execution/status
-bin/bos call bos://node-primary/memory/fact_graph/query \
-  --payload '{"entity": "SharedBrain"}'
-```
-
----
-
 ## Health Monitoring
 
 ### CLI health check
@@ -298,36 +151,6 @@ sudo systemctl enable bos-daemon
 sudo systemctl start bos-daemon
 sudo systemctl status bos-daemon
 ```
-
----
-
-## Troubleshooting
-
-### Common Issues
-
-#### 1. `Could not connect to B-OS Daemon`
-
-```
-DaemonConnectionError: Could not connect to B-OS Daemon at http://127.0.0.1:7420
-```
-
-**Cause**: The daemon is not running, or is listening on a different address.
-
-**Fix**:
-```bash
-# Start the daemon in another terminal
-PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" \
-uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
-
-# Or check if something else is on port 7420
-lsof -i :7420
-
-# Or set a custom daemon URL
-export BOS_DAEMON_URL=http://127.0.0.1:7420
-```
-
----
-
 #### 2. `ModuleNotFoundError` on startup
 
 ```
@@ -345,26 +168,6 @@ python3 -m pip list | grep fastapi
 # Re-install deps
 pip install -r requirements/core.txt
 ```
-
----
-
-#### 3. `BOS_CLUSTER_KEY must be set in production`
-
-```
-ConfigValidationError: BOS_CLUSTER_KEY must be set in production
-```
-
-**Cause**: `BOS_STRICT_CONFIG=true` and `BOS_CLUSTER_KEY` is empty.
-
-**Fix**:
-```bash
-export BOS_CLUSTER_KEY="your-strong-secret-key-here"
-# For dev only, you can disable strict mode:
-export BOS_STRICT_CONFIG=false
-```
-
----
-
 #### 4. Port 7420 already in use
 
 ```
@@ -383,32 +186,6 @@ kill <PID>
 PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" \
 uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
 ```
-
----
-
-#### 5. Worker stuck in `PENDING` state
-
-A task submitted via `bos task submit` remains in `PENDING` indefinitely.
-
-**Cause**: No worker is registered or all workers have exhausted their EU budget.
-
-**Fix**:
-```bash
-# Check worker states
-bin/bos swarm radar
-
-# If all workers show 0 EU budget remaining, they need to be recharged
-bin/bos call bos://economy/ledger/balance
-
-# Check D-Execution logs in daemon terminal for orchestration errors
-# Increase verbosity:
-export BOS_LOG_LEVEL=DEBUG
-PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" \
-uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
-```
-
----
-
 ### Diagnostic Commands
 
 ```bash

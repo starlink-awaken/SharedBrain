@@ -1,50 +1,22 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-{}
----
-
----
-Owner: '@Unassigned'
----
-
----
+Status: ACTIVE
 Version: 1.0.0
----
-
----
-Type: ADR
-Status: DECIDED
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+Authority: docs/AGENTS.md
 Layer: L2
 Phase: 10
 Decision: D-P10-005
 Vote: 5/7
 Date: 2026-03-08
-Authority: Product-Committee
-Summary: CognitiveLoop (OBSERVE→THINK→ACT→LEARN) placed in D-Governance domain as cognitive orchestration organ.
+Summary: CognitiveLoop (OBSERVE→THINK→ACT→LEARN) placed in D-Governance domain as
+  cognitive orchestration organ.
 Tags:
-  - cognitive-loop
-  - d-governance
-  - architecture
-  - phase-10b
+- cognitive-loop
+- d-governance
+- architecture
+- phase-10b
 ---
 
 ## 0. 形式化摘要 ≝

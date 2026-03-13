@@ -3,6 +3,7 @@ Type: Implementation Report
 Status: COMPLETE
 Version: 1.0.0
 Owner: '@Builder'
+Updated: '2026-03-14'
 Date: 2026-03-05
 Authority: docs/AGENTS.md
 ---
@@ -18,36 +19,6 @@ Authority: docs/AGENTS.md
 | **测试覆盖** | 36 个单元测试 (100% 通过) |
 | **文档产出** | API 文档 + 示例代码 |
 | **验证状态** | 所有组件通过测试 |
-
----
-
-## 产出物清单
-
-### 核心组件 (4 个)
-
-| 文件 | 行数 | 功能 |
-|------|------|------|
-| `organs/D-Memory/organs/nks/tree_sitter_extractor.py` | 784 | AST 代码提取 (Python/JS/TS) |
-| `organs/D-Memory/organs/nks/query_engine.py` | 768 | 图查询引擎 (路径/调用图/中心性) |
-| `organs/D-Memory/organs/nks/impact_analyzer.py` | 684 | 变更影响分析 + 风险评分 |
-| `organs/D-Gateway/organs/nks_mcp_bridge.py` | 595 | MCP 协议桥接 |
-
-### 测试与示例 (2 个)
-
-| 文件 | 行数 | 功能 |
-|------|------|------|
-| `tests/unit/organs/D-Memory/nks/test_enhanced_nks.py` | 900 | 36 个单元测试 |
-| `bin/examples/nks_demo.py` | 1,002 | 完整功能演示 |
-
-### 文档 (2 个)
-
-| 文件 | 行数 | 功能 |
-|------|------|------|
-| `docs/60-api/nks-api-reference.md` | 1,342 | 完整 API 参考 |
-| `requirements/memory.txt` | - | 依赖更新 (tree-sitter) |
-
----
-
 ## 功能验证结果
 
 ### 1. TreeSitterExtractor ✅
@@ -111,58 +82,6 @@ capped at 1.0
 | `nks_analyze_change_impact` | 变更影响分析 |
 | `nks_get_file_architecture` | 文件架构摘要 |
 | `nks_find_related_entities` | 相关实体查找 |
-
----
-
-## 测试结果
-
-### 单元测试
-
-```
-============================= test session ==============================
-platform darwin -- Python 3.13.12
-pytest 9.0.2
-
-tests/unit/organs/D-Memory/nks/test_enhanced_nks.py
-
-TestTreeSitterExtractor::test_extract_simple_class PASSED
-TestTreeSitterExtractor::test_extract_function_with_decorators PASSED
-TestTreeSitterExtractor::test_extract_inheritance PASSED
-TestTreeSitterExtractor::test_extract_function_calls PASSED
-TestTreeSitterExtractor::test_fallback_when_tree_sitter_unavailable PASSED
-...
-
-36 passed in 1.69s
-```
-
-**测试覆盖**:
-- TreeSitterExtractor: 10 个测试
-- GraphQueryEngine: 11 个测试
-- ImpactAnalyzer: 9 个测试
-- Integration: 3 个测试
-- Edge Cases: 3 个测试
-
-### 集成验证
-
-**Demo 运行结果** (9 个能力全部验证通过):
-
-```
-✅ All NKS capabilities demonstrated successfully!
-
-Key capabilities shown:
-  1. ✅ AST-based code extraction (Tree-sitter)
-  2. ✅ Knowledge graph construction (GraphStore + Fusion)
-  3. ✅ Entity search and filtering
-  4. ✅ Call graph analysis
-  5. ✅ Centrality analysis (most connected entities)
-  6. ✅ Dead code detection (orphans)
-  7. ✅ Change impact analysis
-  8. ✅ MCP bridge integration
-  9. ✅ Path finding between entities
-```
-
----
-
 ## 与 GitNexus 能力对比
 
 | 能力 | B-OS NKS (增强后) | GitNexus | 状态 |
@@ -178,30 +97,6 @@ Key capabilities shown:
 | 架构集成 | ✅ 深度集成 | ❌ 独立工具 | 优势 |
 
 **结论**: B-OS NKS 已达到 GitNexus 核心能力水平，并在架构集成方面有优势。
-
----
-
-## BOS-URI 新增端点
-
-```
-# 实体查询
-bos://memory/nks/query?name_pattern=%extract%&type=function&limit=10
-
-# 调用图获取
-bos://memory/nks/call_graph?entity_id=abc123&depth=3&direction=both
-
-# 影响分析
-bos://memory/nks/impact?changed_files=file1.py,file2.py
-
-# 文件架构
-bos://memory/nks/file_arch?path=organs/D-Memory/organs/nks/graph_store.py
-
-# 图谱统计
-bos://memory/nks/stats
-```
-
----
-
 ## 使用示例
 
 ### 示例 1: 分析变更影响
@@ -245,20 +140,6 @@ result = bridge.execute_tool("nks_get_call_graph", {
     "direction": "both"
 })
 ```
-
----
-
-## 已知限制
-
-| 限制 | 说明 | 缓解措施 |
-|------|------|----------|
-| Tree-sitter 可选依赖 | 未安装时回退到 Regex | 自动 fallback，无需干预 |
-| 多语言支持有限 | 目前仅 Python/JS/TS | 架构支持扩展，按需添加 |
-| 图算法复杂度 | SQLite 上的图遍历 | 适用于中小规模，大数据量考虑 KuzuDB |
-| 增量索引 | 当前全量重建 | Phase 2 优化 |
-
----
-
 ## 下一步建议
 
 ### 短期 (1-2 周)
@@ -291,21 +172,6 @@ result = bridge.execute_tool("nks_get_call_graph", {
    - 基于历史数据的 ML 风险预测
    - 自动测试选择优化
    - 代码变更推荐
-
----
-
-## 资源消耗
-
-| 操作 | EU 消耗 | 说明 |
-|------|---------|------|
-| 单文件提取 | 5 | Tree-sitter 解析 |
-| 批量索引 | 80 | 100 文件批次 |
-| 路径查询 | 5 | 深度 ≤ 5 |
-| 影响分析 | 20 | 完整分析 |
-| MCP 工具调用 | 2 | 每次调用 |
-
----
-
 ## 签名
 
 **实施完成确认**:

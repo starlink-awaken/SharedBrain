@@ -1,49 +1,21 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-{}
----
-
----
-Owner: '@Unassigned'
----
-
----
+Status: ACTIVE
 Version: 1.0.0
----
-
----
-Type: ADR
-Status: Deprecated
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+Authority: docs/AGENTS.md
 Layer: L1
 Phase: 1-5
 Date: 2024-01-01
-Authority: '@Prime, Architecture Committee'
-Summary: All organs must subclass BaseMembrane to gain uniform lifecycle, domain metadata, and health-reporting; direct instantiation of BaseMembrane is forbidden.
+Summary: All organs must subclass BaseMembrane to gain uniform lifecycle, domain metadata,
+  and health-reporting; direct instantiation of BaseMembrane is forbidden.
 Tags:
-  - base-membrane
-  - lifecycle
-  - health
-  - organ-contract
-  - retrospective
+- base-membrane
+- lifecycle
+- health
+- organ-contract
+- retrospective
 ---
 
 > **DEPRECATED — Superseded by [ADR-007](./ADR-007-base-membrane-organ-pattern.md)**

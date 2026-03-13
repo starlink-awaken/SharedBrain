@@ -1,44 +1,18 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-{}
----
-
----
+Status: ACTIVE
+Version: 1.0.0
 Owner: '@Unassigned'
----
-
----
-Type: Index
-Status: COMPLETE
+Updated: '2026-03-07'
+Authority: docs/AGENTS.md
 Layer: L4
 Summary: Code Cleanup Project - Deprecated Files and Compatibility Layers
 Created: '2026-03-07'
-Updated: '2026-03-07'
 Tags:
-  - cleanup
-  - deprecated
-  - compatibility
-  - completed
-Authority: docs/AGENTS.md
+- cleanup
+- deprecated
+- compatibility
+- completed
 ---
 
 ## 0. 形式化摘要 ≝

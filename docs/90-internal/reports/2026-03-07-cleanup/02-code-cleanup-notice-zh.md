@@ -1,44 +1,18 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-{}
----
-
----
+Status: ACTIVE
+Version: 1.0.0
 Owner: '@Unassigned'
----
-
----
-Type: Internal
-Status: COMPLETED
+Updated: '2026-03-07'
+Authority: docs/AGENTS.md
 Layer: L4
 Summary: Deprecated 代码清理完成通知
 Created: '2026-03-07'
-Updated: '2026-03-07'
 Tags:
-  - cleanup
-  - deprecated
-  - completion
-  - chinese
-Authority: docs/AGENTS.md
+- cleanup
+- deprecated
+- completion
+- chinese
 ---
 
 ## 0. 形式化摘要 ≝

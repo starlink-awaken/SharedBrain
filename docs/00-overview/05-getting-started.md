@@ -1,32 +1,12 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Type: Document
 Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```logic
@@ -60,33 +40,6 @@ SharedBrain B-OS is a self-sustaining Digital Lifeform OS built on a 7-Chakra Mi
 Fractal Architecture. Unlike a typical application, B-OS is a persistent daemon with a CLI
 front-end, a BOS-URI routing layer, and autonomous organ subsystems. This guide gets you
 running in three steps.
-
----
-
-## Prerequisites (2 minutes)
-
-| Requirement | Minimum | Recommended |
-|---|---|---|
-| Python | 3.13 | 3.13.x |
-| RAM | 4 GB | 8 GB |
-| Disk | 2 GB free | 10 GB free |
-| OS | macOS / Linux | macOS 14+ / Ubuntu 22.04+ |
-
-**Optional but useful:**
-
-- [Ollama](https://ollama.ai) — for local LLM support (D-Memory semantic search)
-- Docker — for containerised deployment
-- `rich` Python library (installed automatically with core deps)
-
-Check your Python version:
-
-```bash
-python3 --version
-# Expected: Python 3.13.x
-```
-
----
-
 ## Installation (3 minutes)
 
 ### 1. Clone the repository
@@ -127,77 +80,6 @@ full whitelist and boundary rules, see [`08-repository-boundaries.md`](./08-repo
 ```bash
 python3 -c "import fastapi, psutil, yaml; print('✅ Core deps OK')"
 ```
-
----
-
-## Your First Commands (5 minutes)
-
-B-OS has two paths you interact with:
-
-1. **Offline CLI** (`bin/bos`) — gives you init, status, and health checks without a daemon
-2. **The Daemon** (`bos_daemon`) — optional for RPC-backed workflows such as `task`, `call`, and `swarm`
-
-### Step 1 — Prove the CLI works locally
-
-```bash
-bin/bos init
-bin/bos status
-bin/bos health --verbose
-```
-
-Expected outcome:
-- the onboarding wizard completes
-- `bin/bos status` renders the offline dashboard
-- `bin/bos health --verbose` reports local readiness and whether the daemon is reachable
-
-### Step 2 — Start the daemon
-
-Open a **dedicated terminal** and keep it running:
-
-```bash
-PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" \
-uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
-```
-
-You'll see the daemon register itself and start listening on `http://127.0.0.1:7420`.
-
-### Step 3 — Check daemon-backed workflows (new terminal)
-
-```bash
-bin/bos task list
-```
-
-Expected output (abbreviated):
-
-```
-No tasks recorded yet.
-```
-
-### Step 4 — Submit your first intent
-
-```bash
-# Quick inline intent
-bin/bos task submit --intent "Summarise the last 3 git commits in this repo"
-
-# Or from a YAML file (for complex intents)
-bin/bos task submit --file examples/intent_sample.yaml
-```
-
-### Step 5 — Watch the live dashboard
-
-```bash
-bin/bos dashboard
-# Press Ctrl+C to exit
-```
-
-### Step 6 — Query the memory graph
-
-```bash
-bin/bos memory query "SharedBrain" --depth 2
-```
-
----
-
 ## Understanding the Architecture (5 minutes)
 
 B-OS is built around **five plain ideas**:
@@ -252,75 +134,6 @@ D-Exec    D-Memory   D-Economy  D-Immunity  … (7 organs)
 Z-Spore/archetypes   Z-Core/L0-Genome
   (workers, tools)     (laws, axioms)
 ```
-
----
-
-## Common Operations
-
-### Health & monitoring
-
-```bash
-# Overall system status
-bin/bos status
-
-# Live TUI dashboard (auto-refreshes)
-bin/bos dashboard
-
-# Check active workers in the local swarm
-bin/bos swarm radar
-
-# List discovered remote P2P nodes
-bin/bos swarm nodes
-```
-
-### Task management
-
-```bash
-# Submit a text intent
-bin/bos task submit --intent "Your goal here"
-
-# Submit a YAML intent file
-bin/bos task submit --file path/to/intent.yaml
-
-# List all running/recent tasks
-bin/bos task list
-
-# Get status of a specific task
-bin/bos task status <task-id>
-```
-
-### BOS-URI direct calls
-
-```bash
-# Query the economy ledger balance
-bin/bos call bos://economy/ledger/balance
-
-# Get execution system status
-bin/bos call bos://execution/status
-
-# Pass JSON payload
-bin/bos call bos://memory/fact_graph/query --payload '{"entity": "SharedBrain"}'
-```
-
-### Memory & knowledge
-
-```bash
-# Query the FactGraph for an entity
-bin/bos memory query "D-Execution"
-
-# Deeper traversal (depth 2)
-bin/bos memory query "@Prime" --depth 2
-```
-
-### Soul / Role management
-
-```bash
-# Load an agent role from a soul file
-bin/bos possess nucleus/Z-Spore/archetypes/workers/cli_agents.yaml
-```
-
----
-
 ## Environment Variables
 
 Set these before starting the daemon to customise behaviour:
@@ -343,24 +156,6 @@ export BOS_LOG_LEVEL="DEBUG"
 PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" \
 uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
 ```
-
----
-
-## Next Steps
-
-Once you're comfortable with the basics, explore these guides:
-
-| Guide | What you'll learn |
-|---|---|
-| [CLI_GUIDE.md](./CLI_GUIDE.md) | Full CLI reference — every command, flag, and example |
-| [ARCHITECTURE_SIMPLIFIED.md](./ARCHITECTURE_SIMPLIFIED.md) | Plain-English deep-dive into each layer |
-| [Deployment Guide](../40-operations/42-deployment-guide.md) | Production deployment, config, health checks |
-| [20-architecture/21-b-os-architecture.md](./20-architecture/21-b-os-architecture.md) | Full architectural spec |
-| [SOUL.md](../SOUL.md) | The system constitution — read this before making any architectural changes |
-| [00-overview/03-contributing.md](./00-overview/03-contributing.md) | How to contribute code, RFCs, and archetypes |
-
----
-
 ## Troubleshooting Quick Reference
 
 | Symptom | Likely cause | Fix |

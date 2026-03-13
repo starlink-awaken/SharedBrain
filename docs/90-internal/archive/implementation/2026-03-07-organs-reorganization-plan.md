@@ -1,19 +1,20 @@
 ---
 Type: Documentation
 Status: ARCHIVED
-Layer: L4-Operations
 Version: 1.0.0
 Owner: '@Kiro'
+Updated: 2026-03-07
+Layer: L4-Operations
 Authority: AGENTS.md
 Created: 2026-03-07
-Updated: 2026-03-07
-Summary: Organs directory reorganization plan — Phase 1 cleanup completed, standardization phases pending
+Summary: Organs directory reorganization plan — Phase 1 cleanup completed, standardization
+  phases pending
 Tags:
-  - documentation
-  - archive
-  - reorganization
-  - cleanup
-  - implementation-plan
+- documentation
+- archive
+- reorganization
+- cleanup
+- implementation-plan
 ---
 
 # Organs Directory Reorganization Plan
@@ -21,31 +22,6 @@ Tags:
 > **状态**: Phase 1 已完成 (2026-03-07)  
 > **原始位置**: `organs/REORGANIZATION_PLAN.md`  
 > **相关修复**: [2026-03-07-invalid-organ-directories](../reports/2026-03-07-invalid-organ-directories/)
-
----
-
-## 完成状态
-
-### ✅ Phase 1: Cleanup Artifacts (已完成 - 2026-03-07)
-
-**完成的工作**:
-- ✅ 删除了 26 个 orphaned artifact 目录 (`organs/*.py/`)
-- ✅ 修复了 `BaseMembrane._ensure_data_directory()` 根本原因
-- ✅ 创建了清理脚本 `bin/devtools/cleanup/remove_invalid_organ_directories.py`
-- ✅ 所有测试通过
-
-**详细报告**: `docs/90-internal/reports/2026-03-07-invalid-organ-directories/`
-
-### ⏸️ Phase 2: Standardize Domain Structure (待定)
-
-标准化各个 Domain 的内部结构，建立统一的组织模式。
-
-### ⏸️ Phase 3: File Classification (待定)
-
-按职责重新分类和组织文件。
-
----
-
 ## Current State Analysis
 
 ### Directory Structure

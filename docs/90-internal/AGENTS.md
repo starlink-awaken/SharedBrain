@@ -1,33 +1,23 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
+Status: ACTIVE
+Version: 1.0.0
 Owner: '@Unassigned'
----
-
----
-Type: ModuleNavigator
+Updated: 2026-03-07
+Authority: docs/AGENTS.md
 Layer: L2
 Domain: docs
 Module: 90-internal
-Status: ACTIVE
-Updated: 2026-03-07
-Authority: 3
-Compiled-From: [docs/README.md, docs/90-internal/README.md]
-Keywords: [internal, ADR, architecture-decision, debt, retrospective, 90-internal]
+Compiled-From:
+- docs/README.md
+- docs/90-internal/README.md
+Keywords:
+- internal
+- ADR
+- architecture-decision
+- debt
+- retrospective
+- 90-internal
 ---
 
 ## 0. 形式化摘要 ≝

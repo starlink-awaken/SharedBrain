@@ -1,21 +1,23 @@
 ---
 Type: Document
 Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Updated: '2026-03-14'
 Layer: L1
 Authority: nucleus/Z-Core/L1-Intent/
-Owner: '@Prime'
 Created: 2026-06-10
-Version: 1.0.0
 Phase: 10
-Summary: >
-  Non-enterprise product operations plan for B-OS P10 (Synaptic Consolidation) —
-  covering user activation, documentation, examples, demos, release rituals, and
+Summary: 'Non-enterprise product operations plan for B-OS P10 (Synaptic Consolidation)
+  — covering user activation, documentation, examples, demos, release rituals, and
   committee cadence to maximize usability gains and perceived polish.
+
+  '
 Tags:
-  - product-ops
-  - activation
-  - usability
-  - release-cadence
+- product-ops
+- activation
+- usability
+- release-cadence
 ---
 
 # B-OS P10 — Product Operations Plan
@@ -27,26 +29,6 @@ Tags:
 >
 > **Not covered here**: Technical P10 implementation plan (see `Phase-10-Consolidation.md`)
 > and detailed instrumentation wiring (see `p10-feedback-instrumentation.md`).
-
----
-
-## Part 1 — Operational Plan: P10 Product Operations
-
-### 1.1 The Activation Problem
-
-At v5.4.1 the system is functionally complete at ~72/100. The gap to perceived polish is
-not feature-missing — it is **time-to-wow**. A fresh clone takes >10 minutes before the
-user sees anything satisfying. The activation funnel is:
-
-```
-Clone → Install → Start daemon → See status → Submit task → Get result → Feel the magic
-  ✅       ✅        ⚠️ complex     ⚠️ noisy      ⚠️ opaque     ⚠️ raw        ❌ rare
-```
-
-P10 product ops targets every `⚠️` and `❌` above.
-
----
-
 ### 1.2 Activation Milestones
 
 | ID | Milestone | Definition of Done | Owner |
@@ -56,35 +38,6 @@ P10 product ops targets every `⚠️` and `❌` above.
 | A3 | **Demo suite green** | `demos/RUN_ALL.sh` passes all 14 scenario bundles with no manual intervention | @Omega |
 | A4 | **Docs cover every CLI command** | `docs/30-user-guides/33-cli-guide.md` has a working example for every `./bos` subcommand | @Nyx |
 | A5 | **One-line health signal** | `./bos status` renders a single-line "System OK / degraded / down" verdict before the full report | @Prime |
-
----
-
-### 1.3 User Activation Flow
-
-The canonical first-run experience for P10:
-
-```
-Step 0  git clone + venv + requirements/core.txt            [<2 min]
-Step 1  ./bos boot                                          [<1 min]
-        → starts daemon, checks ports 7420/8080
-        → runs ./bos doctor (auto-fix mode)
-        → prints: "🐋 B-OS v5.4.1 ready — 9 domains online"
-
-Step 2  ./bos quickstart                                    [<2 min]
-        → runs demo_01_system_boot.py silently
-        → submits a "Hello, B-OS" task
-        → streams the agent execution trace
-        → prints energy balance delta (EU consumed/earned)
-
-Step 3  ./bos dashboard                                     [ongoing]
-        → live TUI: workers, tasks, EU balance, domain health
-```
-
-**Key activation instrument**: `./bos quickstart` command (new in P10).
-See Part 2 for the demo package that backs it.
-
----
-
 ### 1.4 Seven Operations Tracks for P10
 
 #### Track OPS-1 — Boot Polish
@@ -171,83 +124,6 @@ Each P10 PR checklist (in addition to existing test/ruff/metadata gates):
 - [ ] Does this change surface something new to the user? If yes, is it in the CLI guide?
 - [ ] Does this change touch the EU flow? If yes, is the delta visible in status output?
 - [ ] Does this change add a new metric? If yes, is it registered in `_METRIC_META` in `bos_daemon/metrics.py`?
-
----
-
-## Part 2 — Doc / Example / Demo Package
-
-### 2.1 Documentation Package (P10)
-
-**Priority-ordered delivery sequence:**
-
-```
-Week 1  docs/00-overview/02-quick-start.md          REWRITE (narrative walkthrough)
-Week 1  docs/30-user-guides/33-cli-guide.md         COMPLETE (all commands)
-Week 2  docs/30-user-guides/34-monitoring-guide.md  NEW
-Week 2  docs/30-user-guides/35-governance-guide.md  NEW
-Week 3  docs/00-overview/TROUBLESHOOTING.md         NEW (top-10 errors)
-Week 3  docs/50-reference/metrics-reference.md      NEW (all Prometheus metrics)
-Week 4  docs/00-overview/01-product-overview.md     REFRESH (Epoch Gamma narrative)
-```
-
-**Template for every new guide** (enforced via `config/templates/`):
-```markdown
-## What this guide covers  [1 sentence]
-## Prerequisites           [bullet list, include env vars needed]
-## Walkthrough             [narrative, not just code blocks]
-## Common errors           [table: symptom → cause → fix]
-## Reference               [link to CLI guide / API docs]
-```
-
-### 2.2 Example Package (P10)
-
-Three new example files to ship with P10:
-
-**`demos/examples/activation_demo.py`** — The "wow in 60 seconds" demo:
-```
-1. Check daemon health (port 8080)
-2. Submit "Hello, B-OS" task via port 7420 API
-3. Poll until DONE
-4. Print trace hops + EU consumed + Nectar earned
-5. Query NKS for the stored result
-Total: ~50 lines, zero LLM key required
-```
-
-**`demos/examples/feedback_loop_demo.py`** — Shows the closed loop:
-```
-1. Submit task
-2. Read evolution metrics from D-Governance
-3. Print system "before/after" fingerprint
-4. Show committee deliberation triggered by task outcome
-Total: ~80 lines
-```
-
-**`demos/examples/committee_flow_demo.py`** — Governance in action:
-```
-1. Create a proposal via ./bos committee create
-2. Add deliberation items
-3. Trigger vote
-4. Print ADR output
-Total: ~60 lines, uses bin/bos_cli/committee.py
-```
-
-### 2.3 Demo Bundle Upgrades (P10)
-
-| Bundle | P10 Change | Rationale |
-|--------|-----------|-----------|
-| `01-quickstart` | Add daemon health pre-check + graceful skip if down | Eliminates #1 user frustration (demo fails if daemon not running) |
-| `02-core-scenarios` | Wire `MessageEnvelope` flow to live SynapseRouter | Demonstrates actual ISynapseWorker contract |
-| `05-benchmark` | Output CSV + compare to `/metrics` baseline | Makes EU efficiency tangible |
-| `06-business-scenarios` | Add `--dry-run` flag | Works without LLM key |
-| `08-troubleshooting` | Convert to runnable repair scripts | Turns docs into tools |
-
-**`demos/RUN_ALL.sh` upgrades:**
-- Pre-flight check: verifies daemon running and `./bos doctor` clean
-- Per-bundle pass/fail with EU consumed per demo
-- Final summary: `14/14 passed | 342 EU consumed | 18s total`
-
----
-
 ## Part 3 — User Feedback Loops & Instrumentation
 
 *(Full wiring spec in `p10-feedback-instrumentation.md`)*
@@ -331,96 +207,6 @@ To stay lean:
 - ❌ No user identity tracking
 - ❌ No remote telemetry
 - ❌ No Grafana / Prometheus server (single-node JSONL log is sufficient)
-
----
-
-## Part 4 — Release / Cadence Model
-
-*(Full schedule in `p10-release-cadence.md`)*
-
-### 4.1 Iteration Rhythm
-
-B-OS runs on a **4-week iteration cycle** (one "phase" per iteration, e.g., P10):
-
-```
-Week 1  Sprint: 4 focus tracks, team executes in parallel
-Week 2  Sprint: continue + mid-point health check (./bos doctor)
-Week 3  Stabilization: freeze features, fix + polish + document
-Week 4  Release: ritual, committee reviews, tag + announce
-```
-
-### 4.2 Product Committee Cadence
-
-**Weekly Product Pulse** (30 min, async-first):
-- Input: `./bos committee evolution-report` output
-- Format: Each committee member (@Prime/@Nyx/@Omega) posts a 3-line async note
-- Decision gate: any item that needs real-time sync gets a 15-min call
-- Output: `conductor/tracks/` entry with week number and decisions
-
-**Monthly Product Review** (60 min, synchronous):
-- Input: 4 weekly pulses + metrics trend from `data/db/core/metrics.db`
-- Format: structured agenda (see template in `config/templates/monthly-review.md`)
-- Output: iteration retrospective → new conductor track → ADR if needed
-
-### 4.3 Execution Committee Cadence
-
-**Daily**: CI green or blocked? `ruff check . | pytest tests/unit/ -q`
-**Weekly**: OPS tracks progress, blockers, EU budget check
-**End-of-iteration**: Retrospective → `./bos committee retrospective --phase P10`
-
-### 4.4 Release Ritual (End of Each Phase)
-
-```
-Day 1 of Release Week
-  1. Freeze: no new features merged
-  2. Run: python3 -m pytest tests/ -q --timeout=60
-  3. Run: ruff check . 2>&1 | grep -v E902
-  4. Run: python3 bin/metadata_audit.py --strict
-  5. Run: demos/RUN_ALL.sh
-  Report: all 5 must pass
-
-Day 2
-  6. Update version.json (patch/minor/major by change scope)
-  7. Write CHANGELOG.md entry (template below)
-  8. Committee review: @Prime approves architecture, @Nyx approves UX, @Omega approves docs
-  9. `git tag -s vX.Y.Z -m "Phase N: <theme>"`
-
-Day 3
-  10. Post evolution digest: ./bos committee evolution-report
-  11. Update README.md version badge + epoch name
-  12. Commit: "release: vX.Y.Z Phase N — <theme>"
-      (with Co-authored-by trailer)
-```
-
-**CHANGELOG entry template:**
-```markdown
-## [vX.Y.Z] — Phase N: <Theme> — YYYY-MM-DD
-
-### Highlights
-- [1-line wow statement — what's the headline capability?]
-
-### Activation
-- [What changed in the first-run experience?]
-
-### Domains
-- D-Monitoring: [change]
-- D-Governance: [change]
-- ...
-
-### Metrics
-- Tasks completed this phase: N
-- EU efficiency: N Nectar/EU
-- Test count: N passed
-
-### Breaking Changes
-- [If any — else omit section]
-
-### Tech Debt
-- [What TD items were paid down]
-```
-
----
-
 ## Part 5 — Measures for Wow and Usability Improvement
 
 ### 5.1 Usability Scorecard (P10 Baseline → Target)
@@ -477,23 +263,6 @@ Ordered by user pain × implementation cost:
 
 This is the single number the P10 committee aligns on. Every OPS track decision should
 be evaluated against: "does this reduce TTW?"
-
----
-
-## Appendix A — P10 OPS Track Summary
-
-| Track | Owner | Week | Definition of Done |
-|-------|-------|------|--------------------|
-| OPS-1 Boot Polish | @Prime | W1 | `./bos boot` works, daemon PID in data/run/ |
-| OPS-2 CLI Signal Quality | @Nyx | W1-W2 | No raw JSON, no raw stack traces to user |
-| OPS-3 Documentation Completeness | @Nyx | W1-W3 | All 7 doc items delivered |
-| OPS-4 Example Hardening | @Omega | W2-W3 | demos/RUN_ALL.sh passes, 3 new examples |
-| OPS-5 D-Monitoring Activation | @Prime | W2 | /metrics feeds metrics.db feeds dashboard |
-| OPS-6 Energy Visibility | @Prime | W2 | EU delta in status, task submit, dashboard |
-| OPS-7 Constitutional Hygiene | All | W1-W4 | PR checklist enforced on every merge |
-
----
-
 ## Appendix B — File Change Map
 
 Files that need to change for P10 ops (not counting new files):

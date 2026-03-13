@@ -1,19 +1,19 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+Authority: docs/AGENTS.md
+task: Add metrics instrumentation to URIRouter
+slug: 20260303-120000_uri-router-metrics-instrumentation
+effort: standard
+phase: complete
+progress: 10/10
+mode: interactive
+started: 2026-03-03 12:00:00+08:00
+updated: 2026-03-03 12:00:00+08:00
 ---
-
 
 ## 0. 形式化摘要 ≝
 
@@ -35,35 +35,6 @@ Constraint: "[!!]" (关键约束)
 >
 > **禁止行为**:
 > - [禁止事项 1 - 待补充]
-
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
-Type: Unknown
----
-
----
-task: Add metrics instrumentation to URIRouter
-slug: 20260303-120000_uri-router-metrics-instrumentation
-effort: standard
-phase: complete
-progress: 10/10
-mode: interactive
-started: 2026-03-03T12:00:00+08:00
-updated: 2026-03-03T12:00:00+08:00
-Authority: docs/AGENTS.md
----
 
 ## Context
 

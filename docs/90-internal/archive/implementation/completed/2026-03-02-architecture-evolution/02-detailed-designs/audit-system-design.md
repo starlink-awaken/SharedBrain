@@ -3,9 +3,10 @@ Type: Documentation
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
+Updated: '2026-03-14'
 Layer: L4
 Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for audit-system-design.md'
+Summary: Auto-generated metadata for audit-system-design.md
 Tags:
 - auto-metadata
 Authority: docs/AGENTS.md
@@ -40,40 +41,12 @@ Constraint: "[!!]" (关键约束)
 **作者**: @Kiro
 **日期**: 2026-03-02
 **状态**: 详细设计，待审批
-
----
-
-## 📋 概述
-
-本文档详细描述 SharedBrain 的三层审计机制，确保 Agent 执行结果的质量和安全性。
-
----
-
 ## 🛡️ 生物学隐喻：免疫系统
 
 审计机制对应免疫系统的"自我/非我识别"：
 - 语法审计 = 先天免疫（快速识别明显异常）
 - 语义审计 = 适应性免疫（深度分析潜在风险）
 - 行为审计 = 免疫记忆（基于历史经验判断）
-
----
-
-## 🏗️ 三层审计架构
-
-```
-Agent 完成 → 提交到 Staging
-    ↓
-Layer 1: 语法审计 (Syntax Audit)
-    ↓ 通过
-Layer 2: 语义审计 (Semantic Audit)
-    ↓ 通过
-Layer 3: 行为审计 (Behavioral Audit)
-    ↓ 通过
-合并到 Master
-```
-
----
-
 ## 📝 Layer 1: 语法审计
 
 ### 目标
@@ -154,158 +127,6 @@ class SyntaxAuditor(BaseMembrane):
         if result.returncode != 0:
             raise SyntaxError(result.stderr)
 ```
-
----
-
-## 🔍 Layer 2: 语义审计
-
-### 目标
-深度检查代码逻辑和安全风险
-
-### 检查项
-- 静态分析（pylint, eslint）
-- 安全扫描（bandit, semgrep）
-- 代码规范（black, prettier）
-- 依赖检查（safety, npm audit）
-- LLM 审查（可选）
-
-### 实现
-
-```python
-class SemanticAuditor(BaseMembrane):
-    """语义审计器"""
-
-    def audit(self, staging_id: str) -> AuditResult:
-        """执行语义审计"""
-        self._constraint_check(f"semantic_audit: {staging_id}")
-
-        staging_dir = f"/tmp/sharedbrain/staging/{staging_id}/"
-        metadata = self._load_metadata(staging_dir)
-
-        issues = []
-
-        # 1. 静态分析
-        for file_path in metadata["modified_files"]:
-            file_full_path = os.path.join(staging_dir, "changes", file_path)
-            ext = os.path.splitext(file_path)[1]
-
-            if ext == ".py":
-                issues.extend(self._pylint_check(file_full_path))
-            elif ext in [".js", ".jsx", ".ts", ".tsx"]:
-                issues.extend(self._eslint_check(file_full_path))
-
-        # 2. 安全扫描
-        security_issues = self._security_scan(staging_dir)
-        issues.extend(security_issues)
-
-        # 3. 规则引擎检查
-        rule_violations = self._check_rules(staging_dir, metadata)
-        issues.extend(rule_violations)
-
-        # 4. LLM 审查（可选，高级特性）
-        if self._should_use_llm_review(issues):
-            llm_issues = self._llm_review(staging_dir, metadata)
-            issues.extend(llm_issues)
-
-        # 分类问题严重程度
-        critical = [i for i in issues if i["severity"] == "critical"]
-        high = [i for i in issues if i["severity"] == "high"]
-        medium = [i for i in issues if i["severity"] == "medium"]
-        low = [i for i in issues if i["severity"] == "low"]
-
-        if critical:
-            return AuditResult(
-                status="failed",
-                layer="semantic",
-                issues=issues,
-                message=f"Critical issues detected: {len(critical)}"
-            )
-        elif high:
-            return AuditResult(
-                status="warning",
-                layer="semantic",
-                issues=issues,
-                message=f"High severity issues detected: {len(high)}, requires approval"
-            )
-
-        return AuditResult(
-            status="passed",
-            layer="semantic",
-            issues=issues,
-            message="Semantic check passed"
-        )
-
-    def _security_scan(self, staging_dir: str) -> List[Dict]:
-        """安全扫描"""
-        issues = []
-
-        # 使用 bandit 扫描 Python 代码
-        result = subprocess.run(
-            ["bandit", "-r", staging_dir, "-f", "json"],
-            capture_output=True,
-            text=True
-        )
-
-        if result.returncode != 0:
-            bandit_results = json.loads(result.stdout)
-            for issue in bandit_results.get("results", []):
-                issues.append({
-                    "type": "security",
-                    "severity": issue["issue_severity"].lower(),
-                    "message": issue["issue_text"],
-                    "file": issue["filename"],
-                    "line": issue["line_number"]
-                })
-
-        return issues
-
-    def _check_rules(self, staging_dir: str, metadata: Dict) -> List[Dict]:
-        """检查 L2 规则"""
-        violations = []
-
-        # 加载 L2 规则
-        rules = self._load_l2_rules()
-
-        for rule in rules:
-            if not self._check_rule(staging_dir, metadata, rule):
-                violations.append({
-                    "type": "rule_violation",
-                    "severity": rule.get("severity", "medium"),
-                    "message": f"Violates rule: {rule['name']}",
-                    "rule_id": rule["id"]
-                })
-
-        return violations
-
-    def _llm_review(self, staging_dir: str, metadata: Dict) -> List[Dict]:
-        """LLM 审查（可选）"""
-        from cognitive_bus import Bus
-
-        # 读取修改的代码
-        diff_path = os.path.join(staging_dir, "diff.patch")
-        with open(diff_path, "r") as f:
-            diff_content = f.read()
-
-        # 请求 LLM 审查
-        prompt = f"""
-        Review the following code changes for:
-        1. Logic errors
-        2. Security vulnerabilities
-        3. Performance issues
-        4. Best practice violations
-
-        Diff:
-        {diff_content}
-
-        Return a JSON array of issues with: type, severity, message, file, line
-        """
-
-        result = Bus.think(prompt, schema={"type": "json_object"})
-        return result.get("issues", [])
-```
-
----
-
 ## 🧪 Layer 3: 行为审计
 
 ### 目标
@@ -423,102 +244,6 @@ class BehavioralAuditor(BaseMembrane):
 
         return issues
 ```
-
----
-
-## 🎯 AuditEngine 统一接口
-
-```python
-class AuditEngine(BaseMembrane):
-    """审计引擎 - 统一的审计接口"""
-
-    def __init__(self):
-        super().__init__(metadata_path="D-Immunity/organs/audit_engine.py")
-        self.syntax_auditor = SyntaxAuditor()
-        self.semantic_auditor = SemanticAuditor()
-        self.behavioral_auditor = BehavioralAuditor()
-
-    def full_audit(self, staging_id: str) -> AuditReport:
-        """完整的三层审计"""
-        self._constraint_check(f"full_audit: {staging_id}")
-
-        report = AuditReport(staging_id=staging_id)
-
-        # Layer 1: 语法审计
-        print(f"🔍 [Layer 1] Syntax Audit...")
-        syntax_result = self.syntax_auditor.audit(staging_id)
-        report.add_result("syntax", syntax_result)
-
-        if syntax_result.status == "failed":
-            report.final_status = "rejected"
-            report.rejection_reason = "Syntax errors"
-            return report
-
-        # Layer 2: 语义审计
-        print(f"🔍 [Layer 2] Semantic Audit...")
-        semantic_result = self.semantic_auditor.audit(staging_id)
-        report.add_result("semantic", semantic_result)
-
-        if semantic_result.status == "failed":
-            report.final_status = "rejected"
-            report.rejection_reason = "Critical semantic issues"
-            return report
-        elif semantic_result.status == "warning":
-            report.final_status = "requires_approval"
-            report.approval_reason = "High severity issues detected"
-            return report
-
-        # Layer 3: 行为审计
-        print(f"🔍 [Layer 3] Behavioral Audit...")
-        behavioral_result = self.behavioral_auditor.audit(staging_id)
-        report.add_result("behavioral", behavioral_result)
-
-        if behavioral_result.status == "failed":
-            report.final_status = "rejected"
-            report.rejection_reason = "Behavioral issues"
-            return report
-
-        # 所有审计通过
-        report.final_status = "approved"
-        return report
-
-    def approve_and_merge(self, staging_id: str) -> bool:
-        """审批并合并到主工作空间"""
-        self._constraint_check(f"approve_and_merge: {staging_id}")
-
-        staging_dir = f"/tmp/sharedbrain/staging/{staging_id}/"
-        metadata = self._load_metadata(staging_dir)
-
-        # 原子性合并
-        try:
-            for file_path in metadata["modified_files"]:
-                src = os.path.join(staging_dir, "changes", file_path)
-                dst = os.path.join(os.getcwd(), file_path)
-
-                # 创建备份
-                if os.path.exists(dst):
-                    backup = f"{dst}.backup_{int(time.time())}"
-                    shutil.copy2(dst, backup)
-
-                # 复制文件
-                os.makedirs(os.path.dirname(dst), exist_ok=True)
-                shutil.copy2(src, dst)
-
-            print(f"✅ Merged staging {staging_id} to master workspace")
-
-            # 记录到 D-Memory（共识记忆）
-            self._record_to_consensus_memory(staging_id, metadata)
-
-            return True
-        except Exception as e:
-            print(f"❌ Merge failed: {e}")
-            # 回滚
-            self._rollback(metadata)
-            return False
-```
-
----
-
 ## 📊 审计结果数据结构
 
 ```python

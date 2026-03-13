@@ -1,32 +1,12 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Type: Document
 Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```logic
@@ -55,15 +35,6 @@ Constraint: "[!!]" (关键约束)
 **Date:** 2026-03-06  
 **Status:** ✅ Complete  
 **Compliance Improvement:** 0% → 50%
-
----
-
-## Executive Summary
-
-This document summarizes the architecture cleanup operations performed to achieve compliance with the Microkernel Fractal Axioms. The cleanup was executed in three phases (P0, P1, P2) with comprehensive validation, testing, and rollback capabilities.
-
----
-
 ## Phase P0: Critical Operations
 
 **Status:** ✅ Complete  
@@ -93,90 +64,6 @@ This document summarizes the architecture cleanup operations performed to achiev
 - `5ba60b46a` - Before delete: Remove empty organs/organs/
 - `e8c7f9d12` - Before merge: Merge organs/organs/D-Logos
 - `fb9f8241f` - Before delete: Remove nucleus/organs/D-Execution
-
----
-
-## Phase P1: Important Operations
-
-**Status:** ✅ Complete  
-**Operations:** 8  
-**Git Checkpoints:** 8  
-**Compliance:** 25% → 50%
-
-### Operations Performed
-
-1. **Move `shared/router/` → `mesh/routing/`**
-   - Migrated routing components to mesh layer
-   - Created redirect with deprecation warning
-   - Updated 5 source files with new import paths
-
-2. **Delete `shared/` directory**
-   - Removed after router migration
-   - Recreated as redirect module for compatibility
-
-3. **Merge `config/` → `infrastructure/config/`**
-   - Consolidated configuration management
-   - Created redirect for backward compatibility
-
-4. **Merge `logging/` → `infrastructure/monitoring/`**
-   - Unified logging with monitoring infrastructure
-   - Created redirect for backward compatibility
-
-5. **Merge `metrics/` → `infrastructure/monitoring/`**
-   - Consolidated metrics collection
-   - Created redirect for backward compatibility
-
-6. **Move `security/` → `syscall/security/`**
-   - Relocated security to syscall layer
-   - Created redirect for backward compatibility
-
-7. **Move `interfaces/` → `nucleus/interfaces/microkernel/`**
-   - Moved microkernel interfaces to nucleus
-   - Created redirect for backward compatibility
-
-8. **Delete `rules/` directory**
-   - Removed documentation-only directory
-
-### Git Checkpoints
-- `fb9f8241f` - Before move: Migrate shared/router to mesh/routing
-- `f516f387b` - Before delete: Remove empty shared/ directory
-- `7439404ef` - Before merge: Merge config/ into infrastructure/config/
-- `32b065611` - Before merge: Merge logging/ into infrastructure/monitoring/
-- `029c60e76` - Before merge: Merge metrics/ into infrastructure/monitoring/
-- `8514533f4` - Before move: Move security/ to syscall/security/
-- `1e2025674` - Before move: Move interfaces to nucleus/interfaces/microkernel/
-- `3986af9c2` - Before delete: Remove rules/ directory
-
-### Redirects Created
-
-All redirects include:
-- YAML frontmatter with deprecation status
-- DeprecationWarning on import
-- Migration timeline (2025-Q1 redirects, 2025-Q2 removal)
-- Code examples for updating imports
-
-**Redirect Modules:**
-1. `nucleus/Z-Microkernel/shared/__init__.py` → `mesh/routing`
-2. `nucleus/Z-Microkernel/shared/router/__init__.py` → `mesh/routing`
-3. `nucleus/Z-Microkernel/config/__init__.py` → `infrastructure/config`
-4. `nucleus/Z-Microkernel/config/harness_config.py` → `infrastructure/config/harness_config`
-5. `nucleus/Z-Microkernel/logging/__init__.py` → `infrastructure/monitoring`
-6. `nucleus/Z-Microkernel/metrics/__init__.py` → `infrastructure/monitoring`
-7. `nucleus/Z-Microkernel/security/__init__.py` → `syscall/security`
-8. `nucleus/Z-Microkernel/interfaces/__init__.py` → `nucleus/interfaces/microkernel`
-9. `nucleus/Z-Microkernel/interfaces/storage/__init__.py` → `nucleus/interfaces/microkernel/storage`
-
-### Source Files Updated
-
-Updated imports in the following files:
-1. `demos/examples/harness_v2/demo_basic.py`
-2. `nucleus/Z_Spore/engine/uri_router.py`
-3. `nucleus/Z-Microkernel/organs/uri_router.py`
-4. `tests/contracts/test_storage_interfaces.py`
-5. `nucleus/Z-Microkernel/gateways/uri_router.py`
-
----
-
 ## Phase P2: Nice-to-have Operations
 
 **Status:** ✅ Complete  
@@ -221,91 +108,6 @@ Deleted 12 empty test directories with `.py/` naming convention:
 - `D-Economy/`
 - `D-Execution/`
 - `D-Test/`
-
----
-
-## Final Directory Structure
-
-### Before Cleanup
-
-```
-nucleus/Z-Microkernel/
-├── config/                    # ❌ Should be in infrastructure/
-├── data/
-├── gateways/
-├── infrastructure/
-├── interfaces/                # ❌ Should be in nucleus/interfaces/
-├── logging/                   # ❌ Should be in infrastructure/monitoring/
-├── mesh/
-├── metrics/                   # ❌ Should be in infrastructure/monitoring/
-├── orchestrator/
-├── organs/
-├── rules/                     # ❌ Documentation only
-├── security/                  # ❌ Should be in syscall/
-├── shared/                    # ❌ Deprecated location
-│   └── router/               # ❌ Should be in mesh/routing/
-├── syscall/
-└── utilities/
-
-nucleus/organs/
-└── D-Execution/              # ❌ Should be in organs/
-
-organs/
-├── organs/                   # ❌ Nested directory
-│   └── D-Logos/
-└── cognitive_gateway.py/     # ❌ Empty directory
-
-tests/organs/
-├── arbitrator.py/            # ❌ Empty
-├── capability_matcher.py/    # ❌ Empty
-├── (10 more empty .py/ dirs)
-└── D-Execution/
-```
-
-### After Cleanup
-
-```
-nucleus/Z-Microkernel/
-├── data/
-├── gateways/                  # ✅ Core
-├── infrastructure/            # ✅ Core
-│   ├── config/               # ✅ Consolidated
-│   ├── monitoring/           # ✅ Consolidated (logging + metrics)
-│   ├── session/
-│   └── storage/
-├── mesh/                      # ✅ Core
-│   └── routing/              # ✅ Migrated from shared/router/
-├── orchestrator/              # ✅ Core
-├── organs/                    # ✅ Core
-├── syscall/                   # ✅ Core
-│   └── security/             # ✅ Migrated from security/
-└── utilities/                 # ✅ Core
-
-# Backward compatibility redirects (temporary)
-├── config/                    # 🔄 Redirect → infrastructure/config/
-├── interfaces/                # 🔄 Redirect → nucleus/interfaces/microkernel/
-├── logging/                   # 🔄 Redirect → infrastructure/monitoring/
-├── metrics/                   # 🔄 Redirect → infrastructure/monitoring/
-├── security/                  # 🔄 Redirect → syscall/security/
-└── shared/                    # 🔄 Redirect → mesh/routing/
-
-nucleus/interfaces/
-├── microkernel/              # ✅ Migrated from Z-Microkernel/interfaces/
-│   ├── storage/
-│   └── llm_provider.py
-└── (other interfaces)
-
-organs/
-└── D-*/                      # ✅ All organs in correct location
-
-tests/organs/
-├── D-Economy/                # ✅ Valid test directory
-├── D-Execution/              # ✅ Valid test directory
-└── D-Test/                   # ✅ Valid test directory
-```
-
----
-
 ## Metrics
 
 ### Operations
@@ -339,24 +141,6 @@ tests/organs/
 - **Improvement:** +50%
 
 **Note:** Remaining violations are primarily the temporary redirect directories, which are intentional for backward compatibility during the migration period (2025-Q1 to 2025-Q2).
-
----
-
-## Migration Timeline
-
-### 2025-Q1 (Current)
-- ✅ All redirects active
-- ✅ Deprecation warnings issued on import
-- ✅ Old import paths still work
-- 📝 Teams should update imports to new paths
-
-### 2025-Q2
-- ⚠️ Redirects will be removed
-- ⚠️ Old import paths will break
-- ✅ All imports must use new paths
-
----
-
 ## Migration Guide
 
 ### Updating Imports
@@ -421,39 +205,6 @@ grep -r "from nucleus.Z_Microkernel.security" . --include="*.py"
 grep -r "from nucleus.Z_Microkernel.shared" . --include="*.py"
 grep -r "from nucleus.Z_Microkernel.interfaces" . --include="*.py"
 ```
-
----
-
-## Rollback Procedures
-
-Each operation has a Git checkpoint. To rollback:
-
-### Rollback to Before P2
-```bash
-git reset --hard 3986af9c2  # Last P1 checkpoint
-```
-
-### Rollback to Before P1
-```bash
-git reset --hard 215cd33be  # Last P0 checkpoint
-```
-
-### Rollback to Before P0
-```bash
-git reset --hard <commit-before-cleanup>
-```
-
-### Rollback Single Operation
-```bash
-# Find the checkpoint for the operation
-git log --oneline | grep "CLEANUP-"
-
-# Reset to that checkpoint
-git reset --hard <checkpoint-hash>
-```
-
----
-
 ## Validation
 
 ### Architecture Compliance
@@ -471,31 +222,6 @@ git reset --hard <checkpoint-hash>
 - ✅ All old imports work with deprecation warnings
 - ✅ No breaking changes for existing code
 - ✅ Migration path clearly documented
-
----
-
-## Lessons Learned
-
-### What Went Well
-1. **Phased approach** - Breaking cleanup into P0/P1/P2 made it manageable
-2. **Git checkpoints** - One checkpoint per operation enabled precise rollback
-3. **Redirects** - Backward compatibility prevented breaking existing code
-4. **Dry-run mode** - Validated operations before execution
-5. **Automated tool** - Python script handled complex operations reliably
-
-### Challenges
-1. **Circular imports** - Redirects initially caused circular dependencies
-2. **Module-level imports** - Required creating submodule redirects, not just `__getattr__`
-3. **Validator accuracy** - Compliance validator detected redirects as violations
-
-### Improvements for Future
-1. Add import updater to automatically fix source files
-2. Improve validator to distinguish redirects from violations
-3. Add test for redirect functionality
-4. Create migration script for teams
-
----
-
 ## References
 
 - **Spec:** `.kiro/specs/architecture-final-cleanup/`

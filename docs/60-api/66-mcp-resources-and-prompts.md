@@ -1,31 +1,16 @@
+---
+Type: Unknown
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+---
+
 # MCP Resources, Prompts & Tools API Reference
 
 > **Domain**: `D-Gateway` | **Layer**: L3 | **Status**: ACTIVE  
 > **Source**: `organs/D_Gateway/organs/mcp_server.py`  
 > **Default Port**: `7421` (env: `BOS_MCP_PORT`)
-
----
-
-## Overview
-
-The B-OS MCP (Model Context Protocol) server exposes SharedBrain capabilities
-to any MCP-compatible AI client (Claude Desktop, Cursor, custom integrations).
-
-It speaks **JSON-RPC 2.0** over HTTP and implements three MCP capability
-namespaces:
-
-| Namespace   | Methods                           | Purpose                                    |
-|-------------|-----------------------------------|--------------------------------------------|
-| `resources` | `resources/list`, `resources/read` | Expose B-OS data as readable documents     |
-| `prompts`   | `prompts/list`, `prompts/get`      | Pre-built prompt templates with arguments  |
-| `tools`     | `tools/list`, `tools/call`         | Invoke registered B-OS tools directly      |
-
-### Protocol Version
-
-The server negotiates `MCP 2024-11-05` (JSON-RPC 2.0 transport).
-
----
-
 ## Connection
 
 ### Start the MCP Server
@@ -83,101 +68,6 @@ bos mcp status
   "params": {}
 }
 ```
-
----
-
-## Resources
-
-Resources expose B-OS data as readable documents. They are identified by
-`bos://` URIs and available to MCP clients as context.
-
-### `resources/list`
-
-Enumerate all available B-OS resources.
-
-**Request**:
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "resources/list",
-  "params": {}
-}
-```
-
-**Response**:
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "result": {
-    "resources": [
-      {
-        "uri": "bos://memory/docs/readme",
-        "name": "B-OS README",
-        "description": "Project overview and quick start",
-        "mimeType": "text/markdown"
-      },
-      {
-        "uri": "bos://execution/workers/status",
-        "name": "Worker Pool Status",
-        "description": "Current worker pool metrics",
-        "mimeType": "application/json"
-      },
-      {
-        "uri": "bos://governance/roles/list",
-        "name": "Role Definitions",
-        "description": "Available B-OS roles",
-        "mimeType": "application/json"
-      }
-    ]
-  }
-}
-```
-
-### `resources/read`
-
-Fetch the content of a specific resource by URI.
-
-**Request**:
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 2,
-  "method": "resources/read",
-  "params": {
-    "uri": "bos://memory/docs/readme"
-  }
-}
-```
-
-**Response**:
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 2,
-  "result": {
-    "contents": [
-      {
-        "uri": "bos://memory/docs/readme",
-        "mimeType": "text/markdown",
-        "text": "# SharedBrain B-OS\n..."
-      }
-    ]
-  }
-}
-```
-
-### Available Resource URIs
-
-| URI                              | MIME Type          | Content                                |
-|----------------------------------|--------------------|----------------------------------------|
-| `bos://memory/docs/readme`       | `text/markdown`    | Full `README.md` content               |
-| `bos://execution/workers/status` | `application/json` | Current worker pool metrics            |
-| `bos://governance/roles/list`    | `application/json` | Available B-OS role definitions        |
-
----
-
 ## Prompts
 
 Prompts are named, parameterised prompt templates. MCP clients use them to
@@ -279,85 +169,6 @@ Retrieve a specific prompt template with arguments substituted.
 | `analyze_code` | `code`        | `language`    | Code quality, bugs, and improvements     |
 | `debug_error`  | `error`       | `context`     | Debug an error with additional context   |
 | `bos_query`    | `query`       | —             | Natural-language B-OS system query       |
-
----
-
-## Tools
-
-Tools allow MCP clients to invoke registered B-OS capabilities as function
-calls. The tool registry is populated from `organs/D_Execution/organs/tool_registry.py`.
-
-### `tools/list`
-
-List all registered tools in Anthropic tool-call format.
-
-**Request**:
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 5,
-  "method": "tools/list",
-  "params": {}
-}
-```
-
-**Response** (abbreviated):
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 5,
-  "result": {
-    "tools": [
-      {
-        "name": "bos_status",
-        "description": "Get the current B-OS system status",
-        "input_schema": {
-          "type": "object",
-          "properties": {},
-          "required": []
-        }
-      }
-    ]
-  }
-}
-```
-
-### `tools/call`
-
-Invoke a registered tool by name with the given arguments.
-
-**Request**:
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 6,
-  "method": "tools/call",
-  "params": {
-    "name": "bos_status",
-    "arguments": {}
-  }
-}
-```
-
-**Response**:
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 6,
-  "result": {
-    "content": [
-      {
-        "type": "text",
-        "text": "{\"status\": \"ok\", \"domains\": 7, \"workers\": 4}"
-      }
-    ],
-    "isError": false
-  }
-}
-```
-
----
-
 ## Client Connection Example
 
 Using the `mcp` Python package:
@@ -401,24 +212,6 @@ prompt = rpc("prompts/get", {
 }, req_id=3)
 print(prompt["result"]["messages"][0]["content"]["text"])
 ```
-
----
-
-## CLI Management
-
-```bash
-# Start the MCP server in the background
-bos mcp start
-
-# Check status (port / uptime)
-bos mcp status
-
-# Stop the server
-bos mcp stop
-```
-
----
-
 ## Error Codes
 
 | Code    | Meaning                                             |

@@ -1,43 +1,17 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-{}
----
-
----
+Status: ACTIVE
+Version: 1.0.0
 Owner: '@Unassigned'
----
-
----
-Type: Internal
-Status: COMPLETE
+Updated: '2026-03-07'
+Authority: docs/AGENTS.md
 Layer: L4
 Summary: 清理工作完成通知 - 所有兼容层和数据库迁移已完成
 Created: '2026-03-07'
-Updated: '2026-03-07'
 Tags:
-  - cleanup
-  - completion
-  - chinese
-Authority: docs/AGENTS.md
+- cleanup
+- completion
+- chinese
 ---
 
 ## 0. 形式化摘要 ≝

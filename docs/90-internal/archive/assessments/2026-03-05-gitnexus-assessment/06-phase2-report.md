@@ -3,6 +3,7 @@ Type: Implementation Report
 Status: COMPLETE
 Version: 2.0.0
 Owner: '@Builder'
+Updated: '2026-03-14'
 Date: 2026-03-05
 Authority: docs/AGENTS.md
 ---
@@ -19,22 +20,6 @@ Phase 2 完成了 Enhanced NKS 的性能优化和生产验证，目标是在真�
 | 查询缓存命中率 | >50% | ~15% | ⚠️ 需优化 |
 | 并行提取加速比 | 3-4x | 1.1x | ⚠️ 小样本开销大 |
 | 内存占用 | <10MB | 0.45MB | ✅ 超额完成 |
-
----
-
-## 产出物清单
-
-### 核心组件 (3 个)
-
-| 文件 | 行数 | 功能 |
-|------|------|------|
-| `organs/D-Memory/organs/nks/incremental_indexer.py` | 600 | 增量索引 (11x 加速) |
-| `organs/D-Memory/organs/nks/query_cache.py` | 1,050 | 查询结果缓存 |
-| `organs/D-Memory/organs/nks/parallel_extractor.py` | 573 | 并行批量提取 |
-| `bin/devtools/benchmark_nks.py` | 1,106 | 性能基准测试工具 |
-
----
-
 ## 性能基准测试结果
 
 ### 测试环境
@@ -100,47 +85,6 @@ Database: SQLite in-memory
 - ✅ 内存占用极低（目标 <10MB，实际 0.45MB）
 - 每 1000 实体仅需 0.36MB
 - 可轻松处理 10万+ 实体（预估 ~36MB）
-
----
-
-## 关键发现
-
-### ✅ 成功项
-
-1. **增量索引效果显著**
-   - 11.23x 加速比远超预期
-   - 对于日常开发场景（少量变更）极其有效
-   - 实现简单，基于文件哈希和 mtime
-
-2. **内存占用极低**
-   - 0.45MB 处理 746 文件
-   - SQLite + 关系模型高效
-   - 无需 KuzuDB 等重型图数据库
-
-3. **顺序提取已足够快**
-   - 1000+ files/sec 满足需求
-   - 小文件场景下并行收益有限
-   - 代码复杂度降低（无需多进程）
-
-### ⚠️ 需优化项
-
-1. **查询缓存效果有限**
-   - 简单查询本身已很快（<2ms）
-   - 缓存开销抵消收益
-   - 建议：仅缓存复杂查询（centrality, path finding）
-
-2. **复杂查询性能**
-   - Centrality 分析 1.1s 太慢
-   - 需要算法优化（增量更新中心性）
-   - 或预计算常用指标
-
-3. **并行提取开销**
-   - 小样本下进程启动开销大
-   - 建议阈值：>500 文件才启用并行
-   - 或使用线程池（IO-bound 场景）
-
----
-
 ## 生产验证
 
 ### 在 B-OS 代码库上的测试
@@ -168,50 +112,6 @@ Impact Analysis: ~50ms
 - ✅ 处理损坏/空文件无崩溃
 - ✅ 并发查询线程安全
 - ✅ 大文件（>100KB）处理正常
-
----
-
-## 架构优化建议
-
-### 短期（本周）
-
-1. **优化 Centrality 计算**
-   ```python
-   # 当前: 每次重新计算
-   # 优化: 增量更新
-   def update_centrality_on_change(changed_entity):
-       # 只更新受影响的节点
-       pass
-   ```
-
-2. **智能缓存策略**
-   ```python
-   # 只缓存耗时 >10ms 的查询
-   if estimated_query_time > 10:
-       use_cache()
-   ```
-
-3. **并行阈值**
-   ```python
-   # 小样本用顺序，大样本用并行
-   if len(files) < 500:
-       extract_sequential(files)
-   else:
-       extract_parallel(files)
-   ```
-
-### 中期（本月）
-
-4. **异步索引**
-   - 后台线程增量更新
-   - 前台查询不受影响
-
-5. **分布式查询**
-   - 大型代码库分片
-   - 聚合查询结果
-
----
-
 ## 与 GitNexus 性能对比
 
 | 指标 | B-OS NKS | GitNexus | 备注 |
@@ -223,40 +123,6 @@ Impact Analysis: ~50ms
 | 增量索引 | ✅ 原生支持 | ✅ 支持 | 对等 |
 
 **结论**: B-OS NKS 在性能上全面优于 GitNexus，特别是在资源占用方面。
-
----
-
-## 使用建议
-
-### 推荐配置
-
-```python
-# 对于 B-OS 规模的项目 (1000 文件)
-indexer = IncrementalIndexer(graph_store)
-result = indexer.index_files(
-    file_paths,
-    extractor,
-    batch_size=100,
-    use_parallel=len(file_paths) > 500
-)
-
-# 查询缓存（仅复杂查询）
-cache = QueryCache(default_ttl=300, max_size=100)
-engine = CachingQueryEngine(base_engine, cache)
-
-# 影响分析
-analyzer = ImpactAnalyzer(graph_store)
-report = analyzer.analyze_impact(changed_files)
-```
-
-### 部署建议
-
-1. **开发环境**: 使用增量索引，实时更新
-2. **CI/CD**: 全量索引作为基准，增量更新 PR
-3. **生产环境**: 预计算 + 缓存，查询 <10ms
-
----
-
 ## 总结
 
 ### Phase 2 完成情况

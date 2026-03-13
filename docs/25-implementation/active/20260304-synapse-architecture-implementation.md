@@ -3,9 +3,10 @@ Type: Documentation
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
+Updated: '2026-03-14'
 Layer: L4
 Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 20260304-synapse-architecture-implementation.md'
+Summary: Auto-generated metadata for 20260304-synapse-architecture-implementation.md
 Tags:
 - auto-metadata
 Authority: docs/AGENTS.md
@@ -39,15 +40,6 @@ Constraint: "[!!]" (关键约束)
 **日期**: 2026-03-04
 **作者**: @Prime
 **类型**: 架构增强
-
----
-
-## 概述
-
-成功实现了B-OS的动态突触发现和角色执行架构，解决了原始系统中静态配置和执行路径缺失的关键问题。
-
----
-
 ## 新增核心组件
 
 ### 1. SynapseRegistry (`nucleus/Z-Microkernel/organs/synapse_registry.py`)
@@ -113,66 +105,12 @@ session_id = executor.login("developer", eu_budget=200)
 result = executor.execute(session_id, "Review this code")
 executor.logout(session_id)
 ```
-
----
-
-## Worker集成更新
-
-### InternalLlmWorker
-- ✅ 自动注册到SynapseRegistry
-- ✅ 支持MessageEnvelope直接处理
-- ✅ 优雅注销
-
-### CliAvatarWorker
-- ✅ 自动注册到SynapseRegistry
-- ✅ 与CapabilityRegistry双重注册
-
----
-
 ## 接口更新
 
 ### Receipt类 (`nucleus/interfaces/synapse.py`)
 新增字段:
 - `reason`: 拒绝原因
 - `estimated_eu`: 预估EU消耗
-
----
-
-## 验证结果
-
-### 演示验证
-```bash
-python3 demos/synapse_registry_demo.py
-```
-
-**结果**: ✅ 全部通过
-- 动态注册/注销
-- 能力发现
-- 成本过滤
-- EU预算检查
-- 智能路由
-- 策略选择
-- 会话管理
-
-### 单元测试
-```bash
-pytest tests/test_synapse_registry.py -v
-```
-
-**结果**: ✅ 10/10 通过
-- test_register_synapse
-- test_unregister_synapse
-- test_discover_by_cost_class
-- test_discover_by_capabilities
-- test_discover_by_eu_budget
-- test_select_for_task
-- test_health_check
-- test_list_synapses
-- test_record_task_result
-- test_singleton
-
----
-
 ## 架构演进
 
 ### 之前
@@ -188,16 +126,6 @@ RoleExecutionEngine → SynapseRouter → SynapseRegistry
        ↓
    ISynapseWorker (动态注册/发现)
 ```
-
----
-
-## 文档更新
-
-- ✅ `AGENTS.md` - 添加新架构组件说明 (v1.1.0)
-- ✅ `docs/25-architecture-verification.md` - 完整验证报告
-
----
-
 ## 后续工作
 
 ### 短期 (已完成)
@@ -217,31 +145,6 @@ RoleExecutionEngine → SynapseRouter → SynapseRegistry
 - [ ] 突触性能分析
 - [ ] A/B测试框架
 - [ ] 全局优化器
-
----
-
-## 文件清单
-
-### 新增文件
-```
-nucleus/Z-Microkernel/organs/synapse_registry.py      (17,374 bytes)
-nucleus/Z-Microkernel/organs/synapse_router.py        (16,415 bytes)
-organs/D-Execution/organs/engine/role_execution_engine.py  (16,628 bytes)
-demos/synapse_registry_demo.py                        (11,416 bytes)
-tests/test_synapse_registry.py                        (7,380 bytes)
-docs/25-architecture-verification.md                  (12,155 bytes)
-```
-
-### 修改文件
-```
-nucleus/interfaces/synapse.py                         (Receipt类增强)
-organs/D-Execution/organs/engine/internal_llm_worker.py  (注册集成)
-organs/D-Execution/organs/engine/cli_avatar_worker.py    (注册集成)
-AGENTS.md                                             (v1.0.0 → v1.1.0)
-```
-
----
-
 ## 结论
 
 ✅ **动态突触发现**: 完全实现

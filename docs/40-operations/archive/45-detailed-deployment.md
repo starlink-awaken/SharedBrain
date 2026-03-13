@@ -3,9 +3,10 @@ Type: Documentation
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
+Updated: '2026-03-14'
 Layer: L4
 Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 45-detailed-deployment.md'
+Summary: Auto-generated metadata for 45-detailed-deployment.md
 Tags:
 - auto-metadata
 Authority: docs/AGENTS.md
@@ -39,19 +40,6 @@ Constraint: "[!!]" (关键约束)
 > **文档类型**: P0 - 生产部署指南
 > **最后更新**: 2026-03-05
 > **适用版本**: Harness V2 (2.0.0+)
-
----
-
-## 📋 目录
-
-1. [部署概览](#部署概览)
-2. [Docker Compose 部署](#docker-compose-部署)
-3. [Kubernetes 部署](#kubernetes-部署)
-4. [部署后验证](#部署后验证)
-5. [日常运维](#日常运维)
-
----
-
 ## 部署概览
 
 ### 部署架构图
@@ -79,80 +67,6 @@ Constraint: "[!!]" (关键约束)
 |------|---------|---------|
 | Docker Compose | 开发/测试/小规模生产 | 单机 |
 | Kubernetes | 大规模生产 | 集群 |
-
----
-
-## Docker Compose 部署
-
-### 步骤 1: 克隆代码
-
-```bash
-# 克隆仓库
-git clone <repository-url>
-cd SharedBrain
-
-# 切换到稳定分支
-git checkout main
-```
-
-### 步骤 2: 配置环境
-
-```bash
-# 复制环境配置模板
-cp .env.example .env
-
-# 编辑环境变量
-vim .env
-# 或使用编辑器修改
-```
-
-**关键配置项**:
-```bash
-# 必需配置
-BOS_ENV=production
-ANTHROPIC_API_KEY=sk-ant-xxx
-DATABASE_URL=postgresql://bos:password@postgres:5432/sharedbrain
-REDIS_URL=redis://redis:6379/0
-```
-
-### 步骤 3: 启动服务
-
-```bash
-cd deployments/harness-v2
-
-# 启动所有服务（后台运行）
-docker compose up -d
-
-# 查看启动日志
-docker compose logs -f
-```
-
-### 步骤 4: 验证部署
-
-```bash
-# 检查服务状态
-docker compose ps
-
-# 应看到以下服务:
-# - harness-core (healthy)
-# - postgres (healthy)
-# - redis (healthy)
-# - prometheus (healthy)
-# - grafana (healthy)
-```
-
-### 步骤 5: 数据库初始化
-
-```bash
-# 运行数据库迁移
-docker compose exec harness-core python3 -m bos.db.migrate
-
-# 验证数据表
-docker compose exec postgres psql -U bos -d sharedbrain -c "\dt"
-```
-
----
-
 ## Kubernetes 部署
 
 ### 前提条件
@@ -230,49 +144,6 @@ kubectl apply -f hpa.yml
 # 验证 HPA
 kubectl get hpa -n bos-system
 ```
-
----
-
-## 部署后验证
-
-### 健康检查
-
-```bash
-# API 健康检查
-curl http://localhost:8000/health
-
-# 预期响应:
-# {"status": "healthy", "components": {...}}
-```
-
-### 功能验证
-
-```bash
-# 1. 验证 API 响应
-curl http://localhost:8000/api/v1/status
-
-# 2. 验证 WebSocket 连接
-# 使用 wscat 或浏览器连接 ws://localhost:8000/ws
-
-# 3. 验证任务提交
-curl -X POST http://localhost:8000/api/v1/tasks \
-  -H "Content-Type: application/json" \
-  -d '{"intent": "测试任务"}'
-```
-
-### 监控验证
-
-```bash
-# 访问 Prometheus
-open http://localhost:9090
-
-# 访问 Grafana
-open http://localhost:3000
-# 默认账号：admin/admin
-```
-
----
-
 ## 日常运维
 
 ### 日志查看
@@ -322,39 +193,6 @@ docker compose up -d --scale harness-core=3
 # Kubernetes 扩容
 kubectl scale deployment harness-core -n bos-system --replicas=3
 ```
-
----
-
-## 回滚步骤
-
-### Docker Compose 回滚
-
-```bash
-# 1. 停止当前版本
-docker compose down
-
-# 2. 切换到之前的版本
-git checkout <previous-tag>
-
-# 3. 重新启动
-docker compose up -d
-```
-
-### Kubernetes 回滚
-
-```bash
-# 查看回滚历史
-kubectl rollout history deployment/harness-core -n bos-system
-
-# 回滚到上一个版本
-kubectl rollout undo deployment/harness-core -n bos-system
-
-# 回滚到特定版本
-kubectl rollout undo deployment/harness-core -n bos-system --to-revision=2
-```
-
----
-
 ## 常见问题
 
 ### Q: 服务启动失败
@@ -395,19 +233,6 @@ docker compose logs postgres
 #         limits:
 #           memory: 4G
 ```
-
----
-
-## 下一步
-
-部署完成后，继续:
-
-1. [健康检查指南](./46-health-check-guide.md)
-2. [监控配置指南](./47-monitoring-setup.md)
-3. [故障排查指南](../../troubleshooting/60-troubleshooting-guide.md)
-
----
-
 **签署**: @Prime
 **日期**: 2026-03-05
 **版本**: 1.0.0

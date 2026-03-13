@@ -1,19 +1,19 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+Authority: docs/AGENTS.md
+task: Create enhanced URIRouter implementation
+slug: 20260303-120000_create-uri-router-enhancement
+effort: extended
+phase: complete
+progress: 16/16
+mode: interactive
+started: 2026-03-03 12:00:00+00:00
+updated: 2026-03-03 12:00:09+00:00
 ---
-
 
 ## 0. 形式化摘要 ≝
 
@@ -35,35 +35,6 @@ Constraint: "[!!]" (关键约束)
 >
 > **禁止行为**:
 > - [禁止事项 1 - 待补充]
-
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
-Type: Unknown
----
-
----
-task: Create enhanced URIRouter implementation
-slug: 20260303-120000_create-uri-router-enhancement
-effort: extended
-phase: complete
-progress: 16/16
-mode: interactive
-started: 2026-03-03T12:00:00Z
-updated: 2026-03-03T12:00:09Z
-Authority: docs/AGENTS.md
----
 
 ## Context
 

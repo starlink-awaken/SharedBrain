@@ -1,19 +1,19 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+Authority: docs/AGENTS.md
+task: Implement O8 D-Gateway OAuth2/JWT enhancement
+slug: 20260304-151716-o8-gateway-enhancement
+effort: advanced
+phase: complete
+progress: 57/57
+mode: interactive
+started: 2026-03-04 15:17:16+00:00
+updated: 2026-03-04 16:30:00+00:00
 ---
-
 
 ## 0. 形式化摘要 ≝
 
@@ -35,35 +35,6 @@ Constraint: "[!!]" (关键约束)
 >
 > **禁止行为**:
 > - [禁止事项 1 - 待补充]
-
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
-Type: Unknown
----
-
----
-task: Implement O8 D-Gateway OAuth2/JWT enhancement
-slug: 20260304-151716-o8-gateway-enhancement
-effort: advanced
-phase: complete
-progress: 57/57
-mode: interactive
-started: 2026-03-04T15:17:16Z
-updated: 2026-03-04T16:30:00Z
-Authority: docs/AGENTS.md
----
 
 ## Context
 

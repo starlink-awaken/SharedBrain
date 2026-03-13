@@ -3,12 +3,15 @@ Type: Documentation
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
+Updated: '2026-03-14'
 Layer: L4
 Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 20260303-holographic-registry-design.md'
+Summary: Auto-generated metadata for 20260303-holographic-registry-design.md
 Tags:
 - auto-metadata
 Authority: docs/AGENTS.md
+Domain: execution
+Resource: coordinator
 ---
 
 ## 0. 形式化摘要 ≝
@@ -42,14 +45,7 @@ The Holographic Registry decouples physical module paths from logical `bos://` U
 ## 2. Metadata Schema
 Every Organ module must include a YAML frontmatter block:
 ```python
-"""
----
-Type: Organ
-Domain: execution
-Resource: coordinator
-Version: 1.0.0
----
-"""
+""""""
 ```
 
 ## 3. Registry Logic

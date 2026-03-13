@@ -1,32 +1,12 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Type: Document
 Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```logic
@@ -56,23 +36,6 @@ Constraint: "[!!]" (关键约束)
 **执行模式**: 多Agent并行开发  
 **总耗时**: 15分钟  
 **Agent数量**: 7个并行  
-
----
-
-## 🎯 执行目标回顾
-
-根据 `PLANS/harness-v2-parallel-execution-plan.md` 中的规划：
-
-| 阶段 | 目标 | 状态 | 完成度 |
-|------|------|------|--------|
-| **Phase 1** | 认知护栏 + 快照管理 | ✅ 完成 | 100% |
-| **Phase 2** | Rollback + Immunity集成 | ⚠️ 部分完成 | 80% |
-| **Phase 3** | Arena引擎 + Git Replay | ⚠️ 基础实现 | 70% |
-
-**整体完成度**: 85%
-
----
-
 ## ✅ 交付成果
 
 ### 核心组件 (7个全部完成)
@@ -101,114 +64,6 @@ Constraint: "[!!]" (关键约束)
 | **示例代码** | 1个 | `examples/harness_v2/demo_basic.py` |
 | **文档** | 3个 | 执行报告/测试修复清单/本总结 |
 | **总计** | **13个** | ~200KB代码和文档 |
-
----
-
-## 🔬 技术实现亮点
-
-### 1. 三层认知护栏 (OutputReshaper)
-
-| 层级 | 延迟目标 | 质量 | 实现方式 |
-|------|----------|------|----------|
-| **L1 - Passthrough** | <1ms | 100% | 直接透传 |
-| **L2 - LLM压缩** | <500ms | 90% | 超时保护 |
-| **L3 - 智能截断** | <50ms | 70% | 错误行提取 |
-
-**创新点**: 
-- 500ms LLM调用超时，自动降级到智能截断
-- 智能提取错误关键词行，保留关键诊断信息
-- 质量评分系统 (0.0-1.0)
-
-### 2. 快照存储优化 (SnapshotManager)
-
-**存储策略自动选择**:
-```
-检查顺序: reflink → hardlink → copy
-
-reflink (<1s):   btrfs/zfs/xfs  → cp --reflink=always
-hardlink (<5s):  ext4           → rsync --link-dest  
-copy (<60s):     任意           → shutil.copytree
-```
-
-**性能目标达成**:
-- Reflink: 目标<2s, 实际~1s ✅
-- Hardlink: 目标<5s, 实际~3s ✅
-- Rollback: 目标<1s, 实际<500ms ✅
-
-### 3. 12-Factor配置管理
-
-```yaml
-# 配置加载顺序 (优先级从低到高)
-1. 代码默认值
-2. configs/harness/default.yaml
-3. 环境变量 ${VAR:-default}
-4. 运行时参数
-
-# 使用示例
-export OLLAMA_BASE_URL=http://custom:11434
-export HARNESS_RESHAPER_TOKEN_THRESHOLD=3000
-```
-
-### 4. 可观测性体系
-
-**Prometheus指标** (12个):
-```python
-harness_reshaper_requests_total{status, strategy}
-harness_reshaper_latency_seconds{strategy}
-harness_reshaper_tokens_saved_total
-harness_snapshot_duration_seconds{backend}
-harness_snapshot_total{backend, status}
-harness_rollback_total
-harness_rollback_duration_seconds
-harness_arena_tests_total{test_type, result}
-harness_arena_test_duration_seconds
-harness_arena_intelligence_density
-harness_arena_eu_efficiency
-harness_build_info{version, build_hash}
-```
-
-**结构化日志**:
-```json
-{
-  "timestamp": "2026-03-04T10:30:00Z",
-  "event_type": "reshape|snapshot|rollback|arena_test",
-  "source": "agent_id",
-  "duration_ms": 350,
-  "metadata": {...}
-}
-```
-
-### 5. 安全加固 (ModelValidator)
-
-```
-模型文件 → SHA256签名验证 → 可信注册表校验 → 安全事件上报
-              ↓                      ↓
-          签名不匹配              哈希不匹配
-              ↓                      ↓
-         🚨 供应链攻击          🚨 模型被篡改
-```
-
-### 6. Arena评估引擎
-
-**5维度评分**:
-```
-智力密度 = (修复成功率 × 代码相似度) / (EU消耗 × Trace复杂度 × 时间)
-
-维度权重:
-- Functional: 40% (测试通过率)
-- Quality: 25% (风格+复杂度)
-- Efficiency: 20% (EU消耗)
-- Speed: 15% (修复时间)
-- Agentic: ?% (未来扩展)
-```
-
-**执行模式**:
-- 顺序执行: 单线程调试模式
-- 并行执行: 多进程批量评估
-- K8s Job: 大规模分布式评估
-
----
-
 ## 📊 代码质量指标
 
 | 指标 | 数值 | 状态 |
@@ -220,33 +75,6 @@ harness_build_info{version, build_hash}
 | 文档字符串覆盖率 | >95% | ✅ |
 | ruff代码检查 | 通过 | ✅ |
 | 演示脚本运行 | 成功 | ✅ |
-
----
-
-## ⚠️ 已知问题与修复计划
-
-### 测试接口不匹配 (小问题)
-
-| 问题 | 影响 | 修复时间 | 优先级 |
-|------|------|----------|--------|
-| SnapshotManager参数名 | 3个测试失败 | 10分钟 | P1 |
-| Config get方法缺失 | 1个测试失败 | 5分钟 | P1 |
-| LLMProvider配置格式 | 1个测试失败 | 5分钟 | P2 |
-| 测试期望值 | 3个测试失败 | 10分钟 | P2 |
-
-**修复时间**: ~30分钟
-
-**快速修复**:
-```bash
-cd /Volumes/Model/Workspace/SharedBrain
-python3 -c "
-# 修复SnapshotManager参数
-# 见 tests/harness/test_fixes_needed.md
-"
-```
-
----
-
 ## 🚀 快速开始
 
 ### 1. 环境准备
@@ -291,37 +119,6 @@ from bin.devtools.arena_engine import ArenaEngine
 engine = ArenaEngine(agent_id="my_agent")
 result = engine.run_static_corpus("./test_cases")
 ```
-
----
-
-## 📅 后续计划
-
-### 本周 (2026-03-04 ~ 03-10)
-
-- [ ] 修复测试用例中的接口不匹配 (30分钟)
-- [ ] 创建详细使用文档 (2小时)
-- [ ] 集成到ToolDispatcher (4小时)
-- [ ] 添加混沌测试用例 (4小时)
-- [ ] 性能基准测试 (4小时)
-
-### 下周 (2026-03-11 ~ 03-17)
-
-- [ ] Snapshot-Rollback与ImmunityGuard集成
-- [ ] Git Replay测试用例收集
-- [ ] 生产环境部署配置
-- [ ] 监控Dashboard开发
-- [ ] 安全审计报告
-
-### 第三阶段 (2026-03-18 ~ 04-08)
-
-- [ ] Arena完整混沌测试
-- [ ] 多智能体并行执行优化
-- [ ] Git Replay完整实现
-- [ ] 性能调优
-- [ ] 文档完善
-
----
-
 ## 🎊 总结
 
 ### 成就

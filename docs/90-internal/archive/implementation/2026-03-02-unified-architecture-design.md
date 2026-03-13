@@ -3,12 +3,107 @@ Type: Documentation
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
+Updated: '2026-03-14'
 Layer: L4
 Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 33-unified-architecture-design.md'
+Summary: Auto-generated metadata for 33-unified-architecture-design.md
 Tags:
 - auto-metadata
 Authority: docs/AGENTS.md
+id: claude-code-primary
+type: ai_coding_tool_worker
+display_name: Claude Code Primary Instance
+description: 主要的Claude Code实例，处理复杂编码任务
+platform: CLI
+version: 2.0.0
+cli_config:
+  command:
+  - claude
+  - code
+  - --headless
+  headless_flags:
+  - --batch
+  - --no-interactive
+  config_flags:
+  - --config
+  - ~/.claude/config.json
+environment:
+  CLAUDE_HEADLESS_MODE: 'true'
+  MCP_SERVER_URL: bos-mcp-server
+  CLAUDE_WORKSPACE_PATH: '{{BOS_WORKSPACE}}'
+capabilities:
+  coding:
+    implementation: 95
+    review: 90
+    debugging: 85
+    optimization: 80
+    documentation: 88
+    testing: 82
+  architecture:
+    analysis: 70
+runtime_config:
+  max_concurrency: 3
+  timeout_seconds: 600
+  retry_attempts: 3
+  resource_limits:
+    memory_mb: 2048
+    cpu_percent: 50
+  priority_affinity:
+  - 1
+  - 2
+  - 3
+  heartbeat_interval: 10.0
+  poll_interval: 2.0
+mcp_config:
+  enabled: true
+  endpoint: claude-code-cli
+  supported_actions:
+  - execute_task
+  - analyze_code
+  - generate_code
+  - review_code
+tool_specific:
+  supported_languages:
+  - python
+  - javascript
+  - typescript
+  - go
+  - rust
+  - java
+  - cpp
+  - c
+  file_extensions:
+  - .py
+  - .js
+  - .ts
+  - .go
+  - .rs
+  - .java
+  - .cpp
+  - .c
+  initialization_commands:
+  - claude config set default-model claude-3-opus-20240229
+  health_check:
+    path: --version
+    interval: 60
+    timeout: 10
+handler:
+  type: mcp_bridge
+  endpoint: claude-code-cli
+metadata:
+  role: 'Phase 3: Implementation'
+  trust_circle: Circle 4
+  symphony_phase: 3
+  enhanced_features:
+  - multi_language
+  - context_aware
+  - batch_processing
+discovery_config:
+  auto_discovery: true
+  discovery_tags:
+  - ai_coding
+  - claude
+  - headless
 ---
 
 ## 0. 形式化摘要 ≝
@@ -751,106 +846,7 @@ class ComponentFactory:
 ### 5.1 统一配置文件示例
 
 ```yaml
-# configs/unified/ai_coding_tools.yaml
----
-# Claude Code 配置
-id: "claude-code-primary"
-type: "ai_coding_tool_worker"
-display_name: "Claude Code Primary Instance"
-description: "主要的Claude Code实例，处理复杂编码任务"
-
-platform: "CLI"
-version: "2.0.0"
-
-cli_config:
-  command: ["claude", "code", "--headless"]
-  headless_flags: ["--batch", "--no-interactive"]
-  config_flags: ["--config", "~/.claude/config.json"]
-
-environment:
-  CLAUDE_HEADLESS_MODE: "true"
-  MCP_SERVER_URL: "bos-mcp-server"
-  CLAUDE_WORKSPACE_PATH: "{{BOS_WORKSPACE}}"
-
-capabilities:
-  coding:
-    implementation: 95
-    review: 90
-    debugging: 85
-    optimization: 80
-    documentation: 88
-    testing: 82
-  architecture:
-    analysis: 70
-
-runtime_config:
-  max_concurrency: 3
-  timeout_seconds: 600
-  retry_attempts: 3
-  resource_limits:
-    memory_mb: 2048
-    cpu_percent: 50
-  priority_affinity: [1, 2, 3]
-  heartbeat_interval: 10.0
-  poll_interval: 2.0
-
-mcp_config:
-  enabled: true
-  endpoint: "claude-code-cli"
-  supported_actions:
-    - "execute_task"
-    - "analyze_code"
-    - "generate_code"
-    - "review_code"
-
-tool_specific:
-  supported_languages:
-    - "python"
-    - "javascript"
-    - "typescript"
-    - "go"
-    - "rust"
-    - "java"
-    - "cpp"
-    - "c"
-  file_extensions:
-    - ".py"
-    - ".js"
-    - ".ts"
-    - ".go"
-    - ".rs"
-    - ".java"
-    - ".cpp"
-    - ".c"
-  initialization_commands:
-    - "claude config set default-model claude-3-opus-20240229"
-  health_check:
-    path: "--version"
-    interval: 60
-    timeout: 10
-
-handler:
-  type: "mcp_bridge"
-  endpoint: "claude-code-cli"
-
-metadata:
-  role: "Phase 3: Implementation"
-  trust_circle: "Circle 4"
-  symphony_phase: 3
-  enhanced_features:
-    - "multi_language"
-    - "context_aware"
-    - "batch_processing"
-
-discovery_config:
-  auto_discovery: true
-  discovery_tags:
-    - "ai_coding"
-    - "claude"
-    - "headless"
-
----
-# Claude Code Synapse 配置
+# configs/unified/ai_coding_tools.yaml# Claude Code Synapse 配置
 synapse_id: "claude-code-synapse"
 type: "ai_coding_tool_synapse"
 display_name: "Claude Code Synapse Interface"

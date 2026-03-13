@@ -1,3 +1,10 @@
+---
+Type: Unknown
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+---
 
 ## 0. 形式化摘要 ≝
 
@@ -30,27 +37,6 @@ Constraint: "[!!]" (关键约束)
 **Context**: Cross-organ imports in Python create AST-visible violations that the import
 topology checker (enforced via `ruff` and custom layer-arrow guards) flags as architectural
 boundary breaches.
-
----
-
-## Context
-
-The SharedBrain nucleus is divided into organs (e.g., `D_Gateway`, `E_Cognitive`,
-`A_Memory`) that are permitted to communicate only through well-defined contracts.
-Naïve top-level `import` statements between organs produce two problems:
-
-1. **AST topology violations** — the import-graph walker sees a direct cross-organ
-   dependency edge and fails the boundary check.
-2. **Circular import risk** — at Python startup, importing organ A may trigger organ B's
-   module-level code before B's dependencies are ready.
-
-We need a pattern that:
-- Keeps the type checker (mypy / pyright) fully informed.
-- Produces **zero** cross-organ edges in the AST topology report.
-- Makes runtime organ-to-organ calls explicit and observable.
-
----
-
 ## Decision
 
 Three complementary techniques are combined, chosen by call-site context:
@@ -95,27 +81,6 @@ result = await self.call_uri("bos://D-Gateway/mcp/route", params)
 boundary in production flow). BOS-URI routing is the canonical A2A transport: calls are
 dispatched through the registered `Router`, logged at DEBUG level, and observable via
 `/bos/events`.
-
----
-
-## Consequences
-
-### Positive
-- AST topology checker reports **0 cross-organ violations** for guarded imports.
-- Type checkers retain full type information — no `Any` escape hatches needed.
-- Runtime coupling is explicit and traceable via BOS-URI logs and SSE events.
-- Deferred imports eliminate a class of circular-import startup crashes.
-
-### Negative / Trade-offs
-- `__import__()` syntax is less familiar than standard `import`; reviewers must
-  understand the pattern.
-- BOS-URI calls add a small dispatch overhead (~0.1 ms) compared to direct method
-  calls; acceptable for inter-organ communication but not for tight inner loops.
-- `TYPE_CHECKING` guards require `from __future__ import annotations` to avoid
-  `NameError` at runtime when annotation strings are evaluated eagerly.
-
----
-
 ## Compliance
 
 All new cross-organ references MUST follow one of the three patterns above.

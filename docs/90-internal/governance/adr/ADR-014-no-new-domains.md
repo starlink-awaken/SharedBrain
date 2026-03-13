@@ -1,50 +1,22 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-{}
----
-
----
-Owner: '@Unassigned'
----
-
----
+Status: ACTIVE
 Version: 1.0.0
----
-
----
-Type: ADR
-Status: DECIDED
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+Authority: docs/AGENTS.md
 Layer: L2
 Phase: 10
 Decision: D-P10-004
 Vote: 7/7
 Date: 2026-03-08
-Authority: Product-Committee
-Summary: B-OS domain count sealed at 10. No new D-* domains will be created in Phase 10 or subsequent phases without a constitutional amendment.
+Summary: B-OS domain count sealed at 10. No new D-* domains will be created in Phase
+  10 or subsequent phases without a constitutional amendment.
 Tags:
-  - domain-sealing
-  - architecture
-  - constitutional
-  - phase-10
+- domain-sealing
+- architecture
+- constitutional
+- phase-10
 ---
 
 ## 0. 形式化摘要 ≝

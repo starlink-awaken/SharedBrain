@@ -1,33 +1,23 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
+Status: ACTIVE
+Version: 1.0.0
 Owner: '@Unassigned'
----
-
----
-Type: ModuleNavigator
+Updated: 2026-03-07
+Authority: docs/AGENTS.md
 Layer: L2
 Domain: docs
 Module: 50-reference
-Status: ACTIVE
-Updated: 2026-03-07
-Authority: 3
-Compiled-From: [docs/README.md, docs/50-reference/README.md]
-Keywords: [reference, catalog, API, devtools, index, 50-reference]
+Compiled-From:
+- docs/README.md
+- docs/50-reference/README.md
+Keywords:
+- reference
+- catalog
+- API
+- devtools
+- index
+- 50-reference
 ---
 
 ## 0. 形式化摘要 ≝

@@ -1,49 +1,22 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-{}
----
-
----
-Owner: '@Unassigned'
----
-
----
+Status: ACTIVE
 Version: 1.0.0
----
-
----
-Type: ADR
-Status: Accepted
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+Authority: docs/AGENTS.md
 Supersedes: ADR-002
 Layer: L3
 Phase: 6-9
 Date: 2026-01-15
-Authority: '@Prime, @Architect'
-Summary: All B-OS organs must inherit BaseMembrane; never instantiate BaseMembrane directly. The base class enforces metabolic tax, sandbox validation, lifecycle management, and audit logging.
+Summary: All B-OS organs must inherit BaseMembrane; never instantiate BaseMembrane
+  directly. The base class enforces metabolic tax, sandbox validation, lifecycle management,
+  and audit logging.
 Tags:
-  - base-membrane
-  - organ-pattern
-  - architecture
-  - phase-6-9
+- base-membrane
+- organ-pattern
+- architecture
+- phase-6-9
 ---
 
 ## 0. 形式化摘要 ≝
@@ -75,24 +48,6 @@ Constraint: "[!!]" (关键约束)
 **Date:** 2026-01-15
 **Deciders:** @Prime, @Architect
 **Supersedes:** [ADR-002](./ADR-002-base-membrane-pattern.md) — BaseMembrane Pattern (retrospective)
-
----
-
-## Context
-
-As B-OS accumulated more domain organs (`D-Execution`, `D-Memory`, `D-Economy`,
-`D-Gateway`, `D-Immunity`, `D-Logos`, etc.), duplicated concerns appeared across
-implementations: each organ independently tracked its own state, managed data
-directories, implemented ad-hoc health checks, and inconsistently charged energy
-units (EU). There was no uniform way to introspect "what organs are alive" or
-enforce system-wide policies like metabolic taxation or audit logging.
-
-Additionally, the microkernel needed a contract it could depend on for lifecycle
-management (`initialize()`, `shutdown()`) and sandboxed execution without knowing
-the concrete organ type.
-
----
-
 ## Decision
 
 All B-OS organs **must** inherit `BaseMembrane`, defined in:
@@ -136,31 +91,6 @@ class MyOrgan(BaseMembrane):
     def __init__(self):
         super().__init__(metadata_path="organs/D-Domain/organs/my_organ.py")
 ```
-
----
-
-## Rationale
-
-**Uniformity**: Every organ exposes the same introspection surface. The
-microkernel can call `organ.initialize()`, `organ.shutdown()`, and charge EU
-without knowing the concrete type.
-
-**Non-bypassable enforcement**: Metabolic tax and sandbox validation live in
-`BaseMembrane.handle()` and cannot be skipped by subclasses that forget to
-implement them — the base executes them before delegating.
-
-**Testability**: Unit tests (e.g., `tests/unit/organs/D-Execution/conftest.py`)
-stub `BaseMembrane` as a minimal class without importing the full microkernel.
-This keeps domain test suites isolated. Tests in
-`tests/unit/organs/D-Memory/test_memory_coverage_boost.py` verify the full
-inheritance sweep via `TestBaseMembraneSweep`.
-
-**Data locality**: The auto-created `data/` directory convention is enforced
-implicitly — any organ following the standard `organs/D-Domain/organs/file.py`
-path gets its directory created on first instantiation.
-
----
-
 ## Consequences
 
 ### Positive

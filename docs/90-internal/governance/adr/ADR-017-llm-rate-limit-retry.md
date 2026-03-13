@@ -1,3 +1,10 @@
+---
+Type: Unknown
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+---
 
 ## 0. 形式化摘要 ≝
 
@@ -30,30 +37,6 @@ Constraint: "[!!]" (关键约束)
 **Context**: Production LLM calls (OpenAI, Anthropic) regularly encounter HTTP 429
 rate-limit responses under load, causing agent tasks to fail silently or propagate
 exceptions to callers with no recovery path.
-
----
-
-## Context
-
-The SharedBrain cognitive loop issues LLM API calls through multiple organs
-(e.g., `E_Cognitive`, orchestrator tasks). Under sustained load — or when the
-shared API-key rate-limit window is exhausted — providers return:
-
-- `HTTP 429 Too Many Requests`
-- Exception class names containing `"RateLimit"` (e.g., `openai.RateLimitError`,
-  `anthropic.RateLimitError`)
-- `urllib.error.HTTPError` with `code == 429`
-
-Without a consistent retry strategy, a single rate-limit burst causes cascading
-failures across all concurrent agent tasks. We need a retry policy that:
-
-1. Automatically recovers from transient 429s without operator intervention.
-2. Applies exponential back-off with jitter to avoid thundering-herd re-tries.
-3. Surfaces exhausted retries as a typed exception for graceful degradation.
-4. Is observable: all retry attempts are logged at WARNING level.
-
----
-
 ## Decision
 
 ### Constants
@@ -123,18 +106,6 @@ try:
 except LLMRateLimitExhausted:
     result = _fallback_response()
 ```
-
----
-
-## Environment Flag: `BOS_AUTO_APPROVE`
-
-| Value | Strategy | Effect |
-|-------|----------|--------|
-| `true` (default in CI) | `PERMISSIVE` | No human confirmation gate; retry immediately. |
-| `false` (production default) | `CAREFUL` | Confirmation gate before high-cost LLM calls; reduces accidental burst. |
-
----
-
 ## Consequences
 
 ### Positive

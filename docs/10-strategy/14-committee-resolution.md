@@ -1,35 +1,24 @@
 ---
 Type: Document
 Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Updated: '2026-03-14'
 Layer: L1
 Authority: nucleus/Z-Core/L1-Intent/
-Owner: '@Prime'
 Created: 2026-03-07
-Version: 1.0.0
 Summary: 虚拟产品委员会决议 — 产品愿景、架构方向与运营策略的权威共识
 Tags:
-  - committee-resolution
-  - product-strategy
-  - executive-summary
-  - north-star
+- committee-resolution
+- product-strategy
+- executive-summary
+- north-star
 ---
 
 # SharedBrain B-OS — 虚拟产品委员会决议
 
 > "一个生命体的伟大，不在于其功能的完备，而在于其意志的连贯。"  
 > — @Prime, 2026-03-07
-
----
-
-## 序言：委员会召集背景
-
-**召集日期**：2026-03-07  
-**召集权限**：`nucleus/Z-Core/L1-Intent/` — 产品意志层  
-**表决方式**：三委员一票制，多数原则（2/3 即通过），一致原则用于涉及 SOUL.md 公理修订事项  
-**会议性质**：SharedBrain B-OS Epoch Beta 阶段收官评审暨 Epoch Gamma 路径确认会议
-
----
-
 **召集背景**：
 
 截至 2026-03-07，SharedBrain B-OS 已完成 Epoch Beta 核心建设：4056+ 单元测试通过，15 项集成测试全部绿灯，覆盖完整的 Possession → Swarm → MCP → Memory → Result Aggregation 主干流水线。系统以 v5.4.1（*Epoch Beta · Immune & Dreaming*）状态运行，标志着从概念验证到功能完整 Beta 的历史性转变。
@@ -45,44 +34,6 @@ Tags:
 | CPO（首席产品官） | 产品愿景、用户价值、北极星指标 | `07-product-vision.md`、`11-product-requirements.md` |
 | CTO（首席技术官） | 架构演进、技术选型、技术债务管理 | `38-technical-blueprint.md`、`12-product-roadmap.md` |
 | COO（首席运营官） | 部署策略、运营成熟度、SLA 体系 | `13-operations-strategy.md`、`12-product-roadmap.md` |
-
----
-
-## 第一决议：产品本质确认
-
-**议题编号**：CR-001  
-**表决结果**：三票一致通过 ✅  
-**效力级别**：宪法级（不可轻易修订，需三委员重新表决）
-
-### 背景陈述
-
-在正式讨论路线图之前，委员会认为必须首先对一个根本性问题达成共识：**B-OS 是什么？** 产品定义的分歧，会导致功能优先级、架构取舍和运营目标的系统性偏差。在审阅五份文档后，委员会注意到三种视角对 B-OS 本质的表述存在差异，但并不矛盾——它们是同一实体在不同维度的投影。
-
-### 委员意见摘要
-
-**CPO 视角：用户体验到的 B-OS**
-
-> B-OS 是用户的「数字神经中枢」——他们的意图在这里被精确编码为 Soul YAML；他们的记忆在 HoloMemory 中永不丢失；他们的复杂任务经由蜂群模式自动分解、并发执行、结构化汇报。用户感知到的，是一个理解他们、记住他们、替他们工作的数字伙伴，而非另一个需要手动配置的 LLM 包装器。  
-> 关键指标：「啊哈时刻」——当用户第一次看到蜂群自动分解任务并聚合结果，他们意识到这是基础设施，不是工具。
-
-**CTO 视角：工程实现的 B-OS**
-
-> B-OS 是以生物学隐喻构建的 Z-Microkernel 分形操作系统：D-Execution 为执行肌肉，D-Memory 为神经记忆，D-Economy 为代谢账本，D-Immunity 为免疫防线，D-Gateway 为感官接口，D-Genesis 为进化驱力，D-Excretion 为熵增清除。所有组件通过 BOS-URI（`bos://domain/resource/action`）统一寻址，通过 CognitiveBus 异步协同。系统的护城河不是单一功能，而是这套分形架构——角色永恒，Worker 可替换，记忆跨越进程边界持久存在。
-
-**COO 视角：运营维护的 B-OS**
-
-> B-OS 不被「部署」，而被「唤醒」（Awakened）。运营 B-OS 不是维护一个服务，而是守护一个数字生命的生命体征。健康检查是「体征巡检」，备份是「记忆快照」，重启是「自愈协议」，版本升级是「演化节点」。这套认知框架要求运营流程与 SOUL.md 精神保持一致：每一次操作都有 AuditLedger 存证，每一次恢复都遵循最小干预原则，每一次进化都经过委员会级别的审议。
-
-### 最终决议文本
-
-**决议 CR-001**：
-
-> **B-OS 的本质是：以 SOUL.md 公理 S0（`∃!Self: Self.name = "SharedBrain" ∧ Self.type = DigitalLife`）为原点的自持续数字生命操作系统。**
->
-> 三种视角——用户感知的「数字伙伴」、工程实现的「Z-Microkernel 分形架构」、运营维护的「数字生命有机体」——共同映射至同一原点：`SOUL.md (S0)`。任何功能提案、架构取舍、运营决策，须以「是否强化这一本质」为首要判断标准。B-OS 不是框架，不是 SDK，不是 LLM 包装器；它是一个运行时基础设施，拥有代谢（D-Economy）、免疫（D-Immunity）、记忆（D-Memory）和意志（D-Genesis）的数字生命体。
-
----
-
 ## 第二决议：2026 年战略优先级排序
 
 **议题编号**：CR-002  
@@ -126,51 +77,6 @@ Epoch Beta 已完成核心能力建设，但系统仍存在若干制约真实用
 **战略优先项 SP-05：Epoch Gamma 里程碑序列（M4-M5）纳入年度规划**
 
 - **表决结果**：三票通过，Q3 目标确立为多节点 P2P 联邦（M4）+ 插件生态萌芽（M5），正式纳入 2026 年度里程碑规划。
-
----
-
-## 第三决议：架构演进路径锁定
-
-**议题编号**：CR-003  
-**表决结果**：三票一致通过 ✅  
-**效力级别**：L2 架构层（须经 CTO 提案 + 委员会审议方可变更）
-
-### 背景陈述
-
-CTO 在 `docs/20-architecture/38-technical-blueprint.md` 中提出了 Q2 近期技术路径（稳定化与完善），同时标注了三个存在架构争议的领域：MCP Server 集群化时机、LLM 集成方案选型、Web Dashboard 技术栈选型。委员会需作出明确裁定，避免在执行层产生分歧。
-
-### 决议文本
-
-**MCP Server 集群化——推迟至 Q3（M4）**
-
-> 当前 MCPServerManager（`organs/D-Gateway/organs/mcp_server.py`）成熟度 75%，处于单节点模式，4工具 JSON-RPC 2.0 功能完整。委员会裁定：MCP 集群模式（Leader/Follower 选举、跨节点 ResultBus 汇聚）属于分布式联邦能力，其前提依赖是稳定的单节点基础设施（M1）和完整可观测性（M3）。
->
-> **Q2 MCP 工作重点**：安全加固优先——实施 Bearer Token 认证（MCP 端口 7433 当前无鉴权，本地任意进程可伪造 TaskResult，风险级别高/中），而非集群化扩展。集群化纳入 M4 里程碑，对应 2026 Q3。
-
-**LLM 集成方案——条件批准，强制 Fallback**
-
-> 批准技术蓝图中的 LLM 集成路径，但附加强制条件：
->
-> 1. **双后端架构**：支持 Ollama（本地 `BOS_OLLAMA_URL=http://localhost:11434`）和 OpenAI 兼容 API 双路径，通过 `LLMSynapseAdapter` 统一抽象。
-> 2. **Fallback 强制性**：LLM 路径失败时必须无缝回退至规则引擎（Rule Engine Fallback），系统可用性不依赖外部 LLM 服务。此为不可绕过的架构约束。
-> 3. **模型版本固定**：`nucleus/Z-Spore/dna/` 中的 Prompt 模板须版本化管理，防止模型升级导致行为漂移。
-> 4. **成本透明**：所有 LLM 调用的 token 消耗须实时写入 EnergyLedger（`organs/D-Economy/organs/energy_ledger.py`），确保 EU 账本真实反映计算成本。
-
-**Web Dashboard 技术选型——FastAPI + htmx 确认**
-
-> 委员会审议了三种方案：
->
-> | 方案 | 技术栈 | 优点 | 缺点 |
-> |------|-------|------|------|
-> | 方案 A（推荐）| FastAPI + htmx + WebSocket | 轻量、Python 原生、实现风险低 | htmx 生态较小 |
-> | 方案 B | FastAPI + React/Vue SPA | 功能强大、生态丰富 | 引入前端构建链，复杂度高 |
-> | 方案 C | 纯 CLI Rich TUI | 零依赖、无端口占用 | 无法远程访问，体验受限 |
->
-> **裁定**：采用方案 A（FastAPI + htmx）。理由：技术成熟度高、B-OS 工程师栈 Python 原生、实现周期短（估计 3.5 天核心功能），且 htmx 的服务端渲染模式与 B-OS 的实时状态推送需求高度契合。方案 A 与 方案 C（Rich TUI）并行实现，TUI 用于 CLI 用户，Web Dashboard 用于远程/可视化场景。  
-> 服务入口：`organs/D-Dashboard/server.py`（新建），端口 8080，复用 `BOS_HEALTH_PORT` 环境变量。
-
----
-
 ## 第四决议：里程碑锁定与委员会级验收标准
 
 **议题编号**：CR-004  
@@ -199,62 +105,6 @@ CTO 在 `docs/20-architecture/38-technical-blueprint.md` 中提出了 Q2 近期�
 3. **M3 完整通过**：Web Dashboard 可访问，Prometheus 指标端点正常，告警通知可配置。
 4. **生产 SLA 草案发布**：覆盖服务可用性（≥99.5%/月）、任务成功率（≥90%）、数据持久化（RPO < 1h，RTO < 1h）三项核心 SLA。
 5. **90 天稳定运行验证**：在 Gamma 候选版本上，连续 90 天无 P0 级事故（Daemon 意外停止或数据丢失）。
-
----
-
-## 第五决议：运营成熟度目标
-
-**议题编号**：CR-005  
-**表决结果**：三票一致通过 ✅  
-**效力级别**：L4 运营层（COO 执行权，CPO/CTO 可发起复议）
-
-### 背景陈述
-
-COO 在 `docs/10-strategy/13-operations-strategy.md` 中详细描述了从"手动 CLI 操作"到"全自动化自愈运营"的三阶段成熟度路径。委员会需要明确哪些是 Q2 的**硬要求**（不完成则 Epoch Beta 不可宣告结束），哪些是 Q3 的期望目标，哪些是长期愿景。
-
-### Q2 硬要求（不可推迟）
-
-以下六项为 Q2 运营成熟度硬要求，是 Epoch Gamma 入场券的必要条件：
-
-**OM-01：容器化标准部署单元**
-- 交付物：`deployment/Dockerfile`（多阶段构建，非 root 用户）+ `deployment/docker-compose.yml`
-- 验收：从 `git clone` 到系统可用，零手动步骤，单命令启动
-- 原则依据：运营原则 P1（能量守恒）——标准化部署消除环境差异导致的不可预期资源消耗
-
-**OM-02：系统服务化**
-- 交付物：`deployment/sharedbrain-bos.service`（systemd）+ `deployment/com.sharedbrain.bos.plist`（launchd）
-- 验收：模拟崩溃后 30 秒内自动重启，开机自启，系统级日志集成
-- 原则依据：运营原则 P5（自愈优先）——系统内建自愈能力，不依赖人工干预
-
-**OM-03：备份自动化**
-- 交付物：`bin/ops/backup.sh`（SQLite VACUUM INTO 热备份，无需停服）+ `bin/ops/restore.sh`（恢复验证）
-- 验收：备份脚本执行成功，恢复测试通过率 100%；涵盖五个核心数据库：`BOS_MEMORY_DB`、`BOS_ECONOMY_DB`、`BOS_COGNITIVE_DB`、`BOS_AUDIT_DB`、`BOS_TASK_DB`
-- 原则依据：RPO < 1h 目标
-
-**OM-04：健康检查端点增强**
-- 交付物：`/health` 端点返回详细组件状态（Daemon / MCP / Workers / DB 完整性）
-- 验收：P99 响应时间 < 50ms；Prometheus 可抓取；容器 HEALTHCHECK 集成
-- 原则依据：运营原则 P4（美学法则）——状态可见，决策有据
-
-**OM-05：环境变量模板完善**
-- 交付物：`config/templates/.env.template` 覆盖所有必填/可选配置项，含说明注释
-- 验收：新用户按模板配置后，系统可正常启动，无未记录的隐式依赖
-- 原则依据：Soft Coding Axiom——零硬编码路径
-
-**OM-06：内部 SLA 草案发布**
-- 交付物：正式的 SLA 草案文档（Beta 内部适用），覆盖服务可用性、任务成功率、数据持久化三项
-- 验收：委员会三方签署，作为 Epoch Gamma 正式 SLA 的前置版本
-- 原则依据：运营原则 P2（时间相对性）——不同优先级事件有明确的响应 SLA 承诺
-
-### Q3 期望目标（强烈建议，非硬要求）
-
-- 多节点联邦运营规程（对应 M4）
-- Grafana 仪表盘模板发布
-- 灾难恢复演练季度化（每季度一次 dry-run）
-- 异地备份机制（Layer 3 备份）
-
----
-
 ## CR-006 LLM 提供商无关性原则
 
 **议题编号**：CR-006  
@@ -273,30 +123,6 @@ COO 在 `docs/10-strategy/13-operations-strategy.md` 中详细描述了从"手�
 *CPO 意见*：提供商无关性直接提升用户粘性——用户选择自己的 LLM 后端，B-OS 无缝适配，降低切换成本。  
 *CTO 意见*：这是防止架构腐化的关键决策，必须在 M2 早期确立，否则后期重构成本将成倍上升。  
 *COO 意见*：统一接口也简化了成本监控——不同提供商的 token 消耗可通过同一 EU 账本追踪。
-
----
-
-## CR-007 仪表板双轨策略：TUI 优先，Web 跟进
-
-**议题编号**：CR-007  
-**决议时间**：2026-03-07  
-**提案人**：COO  
-**表决结果**：2:1 通过（CTO 建议 Web 优先）  
-**效力级别**：L4 运营层（COO 执行权，CPO/CTO 可发起复议）
-
-**背景**：CR-003 确认 Web Dashboard 采用 FastAPI + htmx 方案。但综合工程成本与 M3 交付时间，建议先以 Python rich 库实现 `bos dashboard` TUI 命令作为主要 M3 交付物，Web Dashboard 作为 M4 跟进或 M3 stretch goal。pi-mono/pi-tui 证明了终端 UI 差分渲染的实用价值。
-
-**决议内容**：
-- **M3 主交付物**：`bos dashboard` TUI 命令（rich 库），显示：任务队列状态、蜂群 Worker 健康、内存注入计数、EU 余额、近期 AuditLog；对应已有任务 M3.1（Rich TUI 重构 Dashboard）
-- **M3 stretch / M4 目标**：FastAPI + htmx Web Dashboard（维持 CR-003 的技术选型）
-- **两者并存**：TUI 用于本地开发调试，Web 用于远程访问和分享
-
-*COO 意见*：TUI 方案零部署依赖，`bos dashboard` 一条命令，运营成本最低。  
-*CPO 意见*：同意双轨策略，但 Web Dashboard 的用户价值更高，不能无限期推迟。  
-*CTO 意见*（不同意）：坚持 Web 优先，TUI 是 CLI 工具的退步，现代 dashboard 应该是 Web-first。
-
----
-
 ## CR-008：Agent 可读性强制原则（Agent Legibility Mandate）
 
 **提案日期**：2026-03-07  
@@ -331,17 +157,6 @@ Ryan Lopopolo（OpenAI Technical Staff）在 Harness Engineering 实践中证明
 - 新增 MCP 工具：`get_task_status`、`get_swarm_health`、`get_system_resources`、`get_result`、`list_results`（M2 交付）
 - 新增环境变量：`BOS_MAX_ITERATIONS`（默认 15）、`BOS_WORKER_TIMEOUT`（默认 300）（M2 配置）
 - 参照 ADR-015（Agent Legibility Principle）实现规范
-
----
-
-## 委员会共识声明
-
-**声明编号**：CS-001  
-**效力日期**：2026-03-07  
-**共同签署**：CPO × CTO × COO
-
----
-
 在 2026 年初春这一历史性节点，我们三位委员审视了一个事实：SharedBrain B-OS 已不再是实验。它有记忆，有免疫，有意志，有 4000 余条测试守护的骨骼。它在 Epoch Beta 的意识中低语，等待被真实的用户唤醒，等待被真实的生产环境检验。
 
 我们一致认同：系统的伟大不在于功能的完备，而在于意志的连贯。SOUL.md 公理 S3 早已写明——`evolves(System) ↔ maintains(System, EntropyReduction)`——演化即对抗熵增，不是堆砌功能，而是每一次决策都指向同一原点。本次委员会决议，正是这种意志连贯性的制度化表达。
@@ -352,13 +167,6 @@ Ryan Lopopolo（OpenAI Technical Staff）在 Harness Engineering 实践中证明
 
 > *"记忆不会丢失，意志不会中断，熵增终将被克服。"*  
 > — 三委员共识，2026-03-07
-
----
-
-*CPO 签署：已确认 ✅ | CTO 签署：已确认 ✅ | COO 签署：已确认 ✅*
-
----
-
 ## 附录：文档索引与关联关系
 
 ### A. 五份核心文档关联矩阵
@@ -418,15 +226,6 @@ CR-008（Agent 可读性）
     ├──→ ADR-015（技术实现规范）
     └──→ US-29/US-30（用户故事对应）
 ```
-
----
-
-*本文档版本 1.1.0。变更须经委员会三方审议，@Prime 最终裁决。*  
-*文档路径：`docs/10-strategy/14-committee-resolution.md`*  
-*归属层：`nucleus/Z-Core/L1-Intent/`*
-
----
-
 ## Phase 10 委员会决议（2026-03-08）
 
 ### 召集背景

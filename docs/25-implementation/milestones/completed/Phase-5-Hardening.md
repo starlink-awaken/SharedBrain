@@ -1,43 +1,17 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-{}
----
-
----
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
----
-
----
-Type: ExecutionPlan
-Status: DONE
 Phase: 5
 Milestone: M12
-Owner: '@Forge'
 Reviewers: '@Prime, @Guardian'
 Created: 2026-03-07
 Completed: 2026-03-07
 Gate: 4619 unit tests passed
-Version: 1.0.0
-Summary: "Phase 5 — RBAC+审计日志+bos doctor+TD清零+E2E Demo ✅ DONE"
+Summary: Phase 5 — RBAC+审计日志+bos doctor+TD清零+E2E Demo ✅ DONE
 ---
 
 ## 0. 形式化摘要 ≝
@@ -66,22 +40,6 @@ Constraint: "[!!]" (关键约束)
 # Phase 5 复盘: 系统加固与完整性验证 (Hardening & Completeness)
 
 > Gate Review: **2026-03-07** — 4619 unit tests passed (+113 vs Phase 4), ruff 0 errors
-
----
-
-## 交付物汇总
-
-| WS | 核心交付 | Tests | Commit |
-|----|---------|-------|--------|
-| WS-U | RBAC (Permission/RBACManager/AccessDeniedError) + AuditLog (.jsonl持久化) | 37 | `a58ebdbb` |
-| WS-V | SystemDoctor (12内置检查) + `bos doctor --json/--fail-fast` | 24 | `fcd10f44b` |
-| WS-W | TD-010 sandbox memory limit (Linux RLIMIT_AS) + TD-014 calculator fuzz + TD-015 SLO recording | 38 | `c38cf3c77` |
-| WS-X | `demos/bos_demo.py` (7个section全通过) + TD-002 type annotations | 14 | `a51ce89e7` |
-
-**总计: +113 tests → 4619 unit tests**
-
----
-
 ## 技术债务最终状态
 
 | TD | 描述 | 状态 |
@@ -102,25 +60,6 @@ Constraint: "[!!]" (关键约束)
 | TD-015 | SLO无真实记录 | ✅ RESOLVED (Phase 5 WS-W) |
 
 **TD 清零率: 10/15 resolved (TD-001/004/005/006/007 低优先级维护项)**
-
----
-
-## 经验教训 (Principles P-5-0x)
-
-### P-5-01: 探针优先于模板
-实现前必须运行活体探针 (`getattr(obj, '__init__')`, `dir(module)`) 确认真实API。
-Calculator 的 `execute()` 是 async；`NodeIdentityManager.load_or_create()` 不是 `get_identity()`。
-
-### P-5-02: 平台兼容性标注
-涉及 `resource.RLIMIT_AS`, `signal.SIGALRM` 等OS特定功能，必须：
-1. 包含 `platform.system()` 检查  2. 文档说明"Linux only / best-effort on macOS"
-
-### P-5-03: RBAC与审计日志解耦
-`RBACManager` 不直接记录审计日志 — 调用者决定何时调用 `audit_log.record()`。
-两个单例独立，避免循环依赖。
-
----
-
 ## Gate Review 检查清单
 
 - [x] RBAC: `require_permission()` 超限正确抛 `AccessDeniedError` (37 tests)

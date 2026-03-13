@@ -3,9 +3,10 @@ Type: Documentation
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
+Updated: '2026-03-14'
 Layer: L4
 Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for security-reliability-summary.md'
+Summary: Auto-generated metadata for security-reliability-summary.md
 Tags:
 - auto-metadata
 Authority: docs/AGENTS.md
@@ -40,15 +41,6 @@ Constraint: "[!!]" (关键约束)
 **作者**: @Kiro
 **日期**: 2026-03-02
 **状态**: 设计摘要
-
----
-
-## 📋 概述
-
-本文档总结了 IMS 架构中遗漏的安全性、可靠性和资源管理增强设计，确保系统在生产环境中的稳定运行。
-
----
-
 ## 🔍 遗漏点分析
 
 通过 10 步 sequential thinking 系统性审视整个架构，发现了以下遗漏点：
@@ -65,50 +57,6 @@ Constraint: "[!!]" (关键约束)
 ### 低优先级
 6. **用户体验**：错误提示、进度反馈
 7. **演化性**：插件机制、扩展点
-
----
-
-## 🛡️ 安全增强设计
-
-### 1. 权限控制（RBAC）
-
-**角色定义**：
-- admin: 所有权限
-- developer: 读写代码、读记忆
-- reviewer: 读代码、审计
-- executor: 执行任务、写临时记忆
-
-**权限矩阵**：
-```python
-PERMISSIONS = {
-    "admin": ["*"],
-    "developer": ["file:read", "file:write", "memory:read", "memory:write"],
-    "reviewer": ["file:read", "audit:read", "audit:write"],
-    "executor": ["task:execute", "memory:write:transient"]
-}
-```
-
-### 2. 敏感信息过滤
-
-**检测模式**：
-- password, api_key, secret, token
-- 邮箱、电话、地址等 PII
-
-**处理方式**：
-- 替换为 [REDACTED]
-- 记录过滤日志
-- 审计时检查
-
-### 3. 沙盒安全
-
-**防护措施**：
-- 符号链接目标检查（防止逃逸）
-- 文件路径白名单
-- 磁盘配额强制执行
-- 系统调用监控
-
----
-
 ## 🔄 可靠性增强设计
 
 ### 1. 备份策略（3-2-1）
@@ -149,59 +97,6 @@ PERMISSIONS = {
 - 主存储 = 单一真相源
 - 知识图谱和向量库 = 索引（可重建）
 - 定期一致性检查
-
----
-
-## 📊 资源管理增强设计
-
-### 1. 配额控制
-
-**资源限制**：
-- 磁盘：每个 Agent 1GB
-- 内存：每个 Agent 512MB
-- 连接：每个 Agent 10 个数据库连接
-- 并发：最多 20 个 Agent 同时运行
-
-**强制执行**：
-```python
-def enforce_quota(agent_id: str) -> bool:
-    """强制配额"""
-    usage = get_resource_usage(agent_id)
-
-    if usage["disk"] > 1 * GB:
-        return False
-    if usage["memory"] > 512 * MB:
-        return False
-    if usage["connections"] > 10:
-        return False
-
-    return True
-```
-
-### 2. 连接池管理
-
-**SQLite 连接池**：
-- 最多 50 个连接
-- 连接超时：30 秒
-- 连接复用
-- 连接泄漏检测
-
-### 3. 自动清理策略
-
-**清理规则**：
-- Sandbox: 7 天后清理
-- Staging: 30 天后清理
-- 临时文件: 1 天后清理
-- 备份: 90 天后归档
-
-**清理流程**：
-1. 扫描过期资源
-2. 归档重要数据
-3. 删除临时文件
-4. 记录清理日志
-
----
-
 ## 📈 可观测性设计
 
 ### 1. 监控指标
@@ -236,42 +131,6 @@ def enforce_quota(agent_id: str) -> bool:
 - 结构化日志（JSON）
 - 包含 Trace ID
 - 包含上下文信息
-
----
-
-## 🔐 数据治理设计
-
-### 1. 数据保留策略（TTL）
-
-| 数据类型 | 保留时间 | 清理方式 |
-|---------|---------|---------|
-| 临时记忆 | 任务完成后立即删除 | 自动 |
-| 私有记忆 | Agent 停止后 30 天 | 自动 |
-| 共享记忆 | 任务完成后 7 天 | 自动 |
-| Sandbox | 7 天 | 自动 |
-| Staging | 30 天 | 自动 |
-| 备份 | 90 天后归档，1 年后删除 | 自动 |
-| 审计日志 | 永久保留 | 手动 |
-
-### 2. 隐私保护
-
-**PII 识别**：
-- 姓名、邮箱、电话、地址
-
-**脱敏方法**：
-- 替换：[NAME], [EMAIL], [PHONE]
-- 哈希：SHA256(data)
-- 加密：AES-256
-
-### 3. 审计日志防篡改
-
-**Merkle Tree 结构**：
-- 每条日志计算哈希
-- 定期生成 Merkle Root
-- 验证日志完整性
-
----
-
 ## 📊 实施优先级
 
 ### Alpha 阶段（1-2 周）
@@ -293,29 +152,6 @@ def enforce_quota(agent_id: str) -> bool:
 - ✅ 监控告警系统
 - ✅ 数据治理
 - ✅ 完整的可观测性
-
----
-
-## 🎯 度量指标
-
-### 安全指标
-- 权限检查性能 < 5ms
-- 敏感信息过滤率 > 95%
-- 沙盒逃逸事件 = 0
-
-### 可靠性指标
-- 系统可用性 > 99.9%
-- 平均故障间隔（MTBF） > 720 小时
-- 平均恢复时间（MTTR） < 5 分钟
-- 数据丢失率 = 0%
-
-### 资源管理指标
-- 配额强制执行率 = 100%
-- 连接泄漏 = 0
-- 自动清理成功率 > 99%
-
----
-
 ## 🎯 结论
 
 这些增强设计填补了 IMS 架构中的关键遗漏点，确保系统在生产环境中的：

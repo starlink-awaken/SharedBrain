@@ -1,16 +1,21 @@
 ---
 Type: Guide
 Status: ACTIVE
-Layer: L4
-Summary: Complete organization guide for docs/90-internal - naming conventions, structure, and rules
-Created: '2026-03-07'
+Version: 1.0.0
+Owner: '@Unassigned'
 Updated: '2026-03-07'
+Layer: L4
+Summary: Complete organization guide for docs/90-internal - naming conventions, structure,
+  and rules
+Created: '2026-03-07'
 Tags:
-  - organization
-  - guide
-  - standards
-  - conventions
+- organization
+- guide
+- standards
+- conventions
 Authority: docs/AGENTS.md
+Priority:
+  NN: null
 ---
 
 # 90-internal 文档组织规范
@@ -296,14 +301,7 @@ governance/
 mkdir -p docs/90-internal/reports/YYYY-MM-DD-{task-name}
 
 # 2. 创建 README.md
-cat > docs/90-internal/reports/YYYY-MM-DD-{task-name}/README.md << 'EOF'
----
-Type: Index
-Status: COMPLETE
-Summary: {Task description}
-Created: 'YYYY-MM-DD'
----
-# {Task Name}
+cat > docs/90-internal/reports/YYYY-MM-DD-{task-name}/README.md << 'EOF'# {Task Name}
 ...
 EOF
 
@@ -316,13 +314,7 @@ EOF
 
 ```bash
 # 直接在 plans/ 目录创建
-cat > docs/90-internal/plans/YYYY-MM-DD-{plan-name}.md << 'EOF'
----
-Type: Plan
-Status: ACTIVE
-Created: 'YYYY-MM-DD'
----
-# {Plan Name}
+cat > docs/90-internal/plans/YYYY-MM-DD-{plan-name}.md << 'EOF'# {Plan Name}
 ...
 EOF
 ```
@@ -334,13 +326,7 @@ EOF
 # strategy/, architecture-process/, assessments/, implementation/
 
 # 创建文件
-cat > docs/90-internal/archive/{category}/YYYY-MM-DD-{doc-name}.md << 'EOF'
----
-Type: Archive
-Status: ARCHIVED
-Created: 'YYYY-MM-DD'
----
-# {Document Name}
+cat > docs/90-internal/archive/{category}/YYYY-MM-DD-{doc-name}.md << 'EOF'# {Document Name}
 ...
 EOF
 ```
@@ -352,13 +338,7 @@ EOF
 NEXT_NUM=$(ls docs/90-internal/governance/adr/ADR-*.md 2>/dev/null | wc -l | xargs printf "%03d")
 
 # 创建 ADR
-cat > docs/90-internal/governance/adr/ADR-${NEXT_NUM}-{title}.md << 'EOF'
----
-Type: ADR
-Status: PROPOSED
-Created: 'YYYY-MM-DD'
----
-# ADR-{NNN}: {Title}
+cat > docs/90-internal/governance/adr/ADR-${NEXT_NUM}-{title}.md << 'EOF'# ADR-{NNN}: {Title}
 
 ## Status
 PROPOSED
@@ -378,14 +358,7 @@ EOF
 
 ```bash
 # 按优先级编号 (01=最高)
-cat > docs/90-internal/governance/debt/{NN}-{topic}.md << 'EOF'
----
-Type: Debt
-Priority: {NN}
-Status: OPEN
-Created: 'YYYY-MM-DD'
----
-# {Topic}
+cat > docs/90-internal/governance/debt/{NN}-{topic}.md << 'EOF'# {Topic}
 
 ## Description
 ...
@@ -433,19 +406,7 @@ EOF
 
 所有文档必须包含 YAML front matter:
 
-```yaml
----
-Type: {Document Type}
-Status: {Status}
-Layer: {Layer}  # 可选
-Summary: {One-line description}
-Created: 'YYYY-MM-DD'
-Updated: 'YYYY-MM-DD'  # 可选
-Tags:  # 可选
-  - tag1
-  - tag2
----
-```
+```yaml```
 
 ### Type 类型
 

@@ -1,32 +1,23 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
+Status: ACTIVE
+Version: 1.0.0
 Owner: '@Unassigned'
----
-
----
-Type: DomainNavigator
+Updated: 2026-03-09
+Authority: docs/AGENTS.md
 Layer: L1
 Domain: docs
-Status: ACTIVE
-Updated: 2026-03-09
-Authority: 3
-Compiled-From: [docs/README.md]
-Keywords: [docs, documentation, architecture, guide, reference, ADR, internal, sections]
+Compiled-From:
+- docs/README.md
+Keywords:
+- docs
+- documentation
+- architecture
+- guide
+- reference
+- ADR
+- internal
+- sections
 ---
 
 ## 0. 形式化摘要 ≝

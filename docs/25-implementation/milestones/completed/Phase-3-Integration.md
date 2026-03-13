@@ -1,42 +1,16 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-{}
----
-
----
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
----
-
----
-Type: ExecutionPlan
-Status: COMPLETED
 Phase: 3
 Milestones: M6, M7, M8
-Owner: '@Forge'
 Reviewers: '@Prime, @Nyx, @Guardian'
 Created: 2026-03-07
 Completed: 2026-03-07
-Version: 1.1.0
-Summary: "Phase 3 DONE — 4395 unit tests, M6 MCP集成+鉴权, M7 Plugin Market, M8 TraceContext+SLO"
+Summary: Phase 3 DONE — 4395 unit tests, M6 MCP集成+鉴权, M7 Plugin Market, M8 TraceContext+SLO
 GateReview: PASSED
 TestCount: 4395
 ---
@@ -68,21 +42,6 @@ Constraint: "[!!]" (关键约束)
 
 > **北极星指标**: *「Phase 2 的所有组件形成可运行的完整系统：两节点握手可工作，插件可安装可运行，系统全面可观测」*
 > **Epoch 目标**: 组件就绪 → 系统可用
-
----
-
-## 阶段概述
-
-Phase 2 交付了所有组件的实现，但存在关键集成缺口：
-- Synapse Link 握手端点未注册到 MCP server（TD-009）
-- 握手无 SOVEREIGN_KEY 鉴权（TD-008）
-- 无跨模块集成测试框架
-- 插件系统缺乏端到端流程验证
-
-Phase 3 修复这些缺口，使系统从「组件就绪」进化到「系统可用」。
-
----
-
 ## Workstream 分解
 
 ### WS-M: Synapse Link MCP 集成 + 鉴权 (M6)
@@ -124,24 +83,6 @@ Phase 3 修复这些缺口，使系统从「组件就绪」进化到「系统可
 | P3 | SLO 仪表盘面板 | `organs/D-Monitoring/slo_dashboard.py` | 99th percentile latency 实时显示 |
 | P4 | `bos health --verbose` | `bin/bos_cli/main.py` | 显示所有组件健康状态 + 延迟 |
 | P5 | ≥ 12 测试 | `tests/unit/test_m8_observability.py` | trace ID / SLO 计算验证 |
-
----
-
-## Gate Review 验收标准
-
-```
-Phase 3 Gate Review:
-  □ /synapse/hello + /synapse/ping 通过 MCP server 可访问
-  □ SOVEREIGN_KEY 验证: 非法请求被拒绝
-  □ tests/integration/ 目录存在且可运行
-  □ 示例插件 web_search 可安装并执行
-  □ bos health --verbose 展示所有组件状态
-  □ 总测试数 > 4400
-  □ 所有新文件 ruff 0 错误
-```
-
----
-
 ## 阶段复盘 (Phase Retrospective)
 
 *Gate Review 通过: 2026-03-07 | 4395 unit tests passed, +63 vs Phase 2*

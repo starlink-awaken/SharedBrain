@@ -1,35 +1,17 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-Owner: '@Unassigned'
----
-
----
-Type: Internal
 Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-07'
+Authority: docs/AGENTS.md
 Layer: L4
 Summary: 最终清理计划 - 兼容层清理 + 数据库/配置/日志迁移评估
 Created: '2026-03-07'
-Updated: '2026-03-07'
 Tags:
-  - cleanup
-  - planning
-  - migration
-Authority: docs/AGENTS.md
+- cleanup
+- planning
+- migration
 ---
 
 ## 0. 形式化摘要 ≝

@@ -313,17 +313,29 @@ def main():
         fixed = sum(1 for r in results if r['fixed'])
         
         print(f"Total Processed: {total}")
-        print(f"Successfully Fixed: {fixed} ({fixed/total*100:.1f}%)")
-        
-        if results:
+        if total > 0:
+            print(f"Successfully Fixed: {fixed} ({fixed/total*100:.1f}%)")
             avg_duration = sum(r['duration_ms'] for r in results) / len(results)
             print(f"Avg Duration: {avg_duration:.1f}ms")
+        else:
+            print("No files needed fixing (all files already have valid single frontmatter)")
     
     if args.output:
+        # Convert results to JSON-serializable format
+        json_results = []
+        for r in results:
+            r_copy = r.copy()
+            # Convert merged_frontmatter values to strings
+            if r_copy.get('merged_frontmatter'):
+                for k, v in r_copy['merged_frontmatter'].items():
+                    if hasattr(v, 'isoformat'):  # date/datetime object
+                        r_copy['merged_frontmatter'][k] = v.isoformat()
+            json_results.append(r_copy)
+        
         output_data = {
             'timestamp': datetime.now().isoformat(),
             'mode': 'apply' if not dry_run else 'dry-run',
-            'results': results
+            'results': json_results
         }
         
         output_path = Path(args.output)

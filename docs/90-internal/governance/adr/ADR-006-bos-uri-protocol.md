@@ -1,49 +1,21 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-{}
----
-
----
-Owner: '@Unassigned'
----
-
----
+Status: ACTIVE
 Version: 1.0.0
----
-
----
-Type: ADR
-Status: Accepted
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+Authority: docs/AGENTS.md
 Layer: L2
 Phase: 6-9
 Date: 2026-01-15
-Authority: '@Prime, @Architect'
-Summary: BOS-URI (bos://domain/resource/action) adopted as the canonical cross-domain communication protocol to enforce layer purity and decouple organs.
+Summary: BOS-URI (bos://domain/resource/action) adopted as the canonical cross-domain
+  communication protocol to enforce layer purity and decouple organs.
 Tags:
-  - bos-uri
-  - cross-domain
-  - routing
-  - architecture
-  - phase-6-9
+- bos-uri
+- cross-domain
+- routing
+- architecture
+- phase-6-9
 ---
 
 ## 0. 形式化摘要 ≝
@@ -75,26 +47,6 @@ Constraint: "[!!]" (关键约束)
 **Date:** 2026-01-15
 **Deciders:** @Prime, @Architect
 **Supersedes:** [ADR-003](./ADR-003-bos-uri-cross-domain-protocol.md) — BOS-URI Cross-Domain Protocol (retrospective)
-
----
-
-## Context
-
-B-OS is structured as a set of independent biological domains (`D-Execution`,
-`D-Memory`, `D-Economy`, `D-Gateway`, `D-Immunity`, etc.), each encapsulating
-its own organs and internal state. As the system grew beyond a single domain,
-inter-domain communication became necessary — workers in `D-Execution` needed
-to debit energy from `D-Economy`; planners needed to query facts from
-`D-Memory`; organs needed to trigger governance checks in `D-Immunity`.
-
-The naive approach of direct Python imports across domain boundaries creates
-coupling, makes unit testing painful (mocking an entire domain), and forecloses
-future possibilities like remote execution or async dispatch. We needed a
-uniform, introspectable protocol that treats each domain as a black box
-accessible only through its published surface area.
-
----
-
 ## Decision
 
 Adopt the **BOS-URI scheme** for all cross-domain calls:
@@ -127,30 +79,6 @@ For cross-node federation, `CrossNodeURIRouter` extends this with the form:
 
 At the CLI layer, `bos_call()` in `bin/bos_cli/` wraps HTTP `POST` to the
 daemon's REST gateway, which then resolves the BOS-URI internally.
-
----
-
-## Rationale
-
-**Layer purity**: No organ in `D-Execution` imports directly from `D-Memory`.
-Every cross-domain call goes through a URI string resolved at runtime, so the
-import graph stays acyclic and testable.
-
-**Testability**: Unit tests can mock `BosURIRouter.dispatch()` rather than
-importing an entire domain. Domain tests in `tests/unit/organs/` confirm this
-pattern — conftest fixtures provide `BaseMembrane` without triggering transitive
-domain imports.
-
-**Introspectability**: Every dispatch is a named URI. AOP wrappers (e.g.,
-`TraceIntegrator` — see ADR P10-003) can intercept all cross-domain calls at a
-single choke point in `uri_router.py`.
-
-**Future remote execution**: The URI scheme maps cleanly to HTTP, gRPC, or
-message queue dispatch. Changing the transport does not require changing
-any call-site code.
-
----
-
 ## Consequences
 
 ### Positive

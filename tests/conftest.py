@@ -117,7 +117,7 @@ def _restore_singletons(monkeypatch):
 
 def reset_bos_singletons() -> None:
     """[Mechanism] 强制重置系统内所有已加载的单例状态。
-    
+
     此函数可在测试用例中手动调用，或由 _restore_singletons fixture 自动调用。
     """
     # 0. ProjectPaths 重置 (必须最先执行)
@@ -136,6 +136,14 @@ def reset_bos_singletons() -> None:
     reg_mod = sys.modules.get("nucleus.Z_Microkernel.mesh.synapse.registry")
     if reg_mod:
         reg_mod._global_registry = None
+
+    router_singleton_mod = sys.modules.get("nucleus.Z_Microkernel.mesh.synapse.router")
+    if router_singleton_mod:
+        router_singleton_mod._global_router = None
+
+    node_registry_mod = sys.modules.get("nucleus.Z_Microkernel.mesh.discovery.node_registry")
+    if node_registry_mod:
+        node_registry_mod._registry_instance = None
 
     # 3. FactGraph 重置
     graph_mod = sys.modules.get("fact_graph")

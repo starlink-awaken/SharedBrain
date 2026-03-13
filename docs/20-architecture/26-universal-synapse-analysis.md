@@ -3,9 +3,10 @@ Type: Documentation
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
+Updated: '2026-03-14'
 Layer: L1
 Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 26-universal-synapse-analysis.md'
+Summary: Auto-generated metadata for 26-universal-synapse-analysis.md
 Tags:
 - auto-metadata
 Authority: docs/AGENTS.md
@@ -39,22 +40,6 @@ Constraint: "[!!]" (关键约束)
 **Date**: 2026-03-04
 **Reviewer**: Sisyphus-Junior (@Senior Engineer)
 **Scope**: Integration of PAI implementation (MessageEnvelope, HitlWorker, SensorWorker, EU Metabolism) with Prime architecture (SynapseRegistry, SynapseRouter, RoleExecutionEngine).
-
----
-
-## 1. Architecture Overview
-
-The Universal Synapse Architecture is a well‑designed, layered execution system:
-
-- **Layer 1 (Interfaces)**: `ISynapseWorker`, `AgentCard`, `MessageEnvelope`, `Receipt`
-- **Layer 2 (Orchestration & Routing)**: `SynapseRegistry`, `SynapseRouter`, `RoleExecutionEngine`
-- **Layer 3 (Message Bus)**: SQLite‑backed `bos_agent_router_bridge.py`
-- **Layer 4 (Workers)**: Four concrete worker types (`InternalLlmWorker`, `CliAvatarWorker`, `HitlWorker`, `SensorWorker`)
-
-The integration between **PAI** (providing base worker classes, message bus, and EU metabolism) and **Prime** (providing dynamic discovery, intelligent routing, and role execution) is clean and follows the Symphony protocol.
-
----
-
 ## 2. Integration Analysis
 
 ### Strengths
@@ -68,32 +53,6 @@ The integration between **PAI** (providing base worker classes, message bus, and
 - **Polling‑Based Messaging**: Workers poll the SQLite bus every 2 s, introducing latency and CPU overhead.
 - **Isolated EU Pools**: Worker EU is not connected to the global `D-Economy` ledger, limiting energy‑aware scheduling and cross‑worker transfers.
 - **SQLite Scalability**: The message bus uses a single table with no indexes, no connection pooling, and no automatic cleanup.
-
----
-
-## 3. Scalability & Performance Evaluation
-
-### SQLite Message Bus (`bos_agent_router_bridge.py`)
-- **Current State**: Simple table with columns for both Symphony hand‑over messages and `MessageEnvelope` fields. No indexes, no connection pooling, no message expiration.
-- **Bottlenecks**:
-  1. Single‑writer lock under high concurrency.
-  2. Queries scan the full table (`WHERE target=? AND status IN ('pending','read')`).
-  3. Each call opens/closes a new SQLite connection.
-  4. Processed messages accumulate indefinitely.
-- **Risk**: Under moderate load (>100 messages/second), latency will increase and the database file will grow without bound.
-
-### SynapseRegistry & SynapseRouter
-- **Registry**: In‑memory cache backed by SQLite for persistence. Uses fine‑grained locking, health checks, and circuit breakers.
-- **Router**: Implements multiple routing strategies, retries, and failure handling.
-- **Limitation**: Registry only stores metadata; worker instances must be re‑registered after a restart. No automatic worker scaling or load‑based provisioning.
-
-### EU Metabolism
-- **Per‑Worker Budget**: Each worker starts with 100 EU and deducts per‑task budgets.
-- **No Replenishment**: EU is not refilled over time, nor is it tied to a global energy ledger.
-- **Consequence**: Long‑running workers may exhaust their budget and stop accepting tasks, with no mechanism to request more energy.
-
----
-
 ## 4. Proposed Optimizations
 
 ### 4.1 Unify Registries
@@ -123,48 +82,6 @@ The integration between **PAI** (providing base worker classes, message bus, and
 - **Abstract Message Bus**: Define a `MessageBus` interface with SQLite and Redis implementations.
 - **Node Discovery**: Extend `SynapseRegistry` to support workers on remote nodes (using HTTP/gRPC).
 - **Federation**: Allow multiple B‑OS instances to share workers and tasks.
-
----
-
-## 5. High‑Level Implementation Plan
-
-### Phase 1 – Immediate Improvements (1‑2 weeks)
-1. **Add SQLite Indexes and Connection Pooling**
-   - Modify `bos_agent_router_bridge.py` to create indexes on critical columns.
-   - Implement a simple connection pool (context manager).
-2. **Implement Message Cleanup**
-   - Add a background thread that deletes expired (`ttl`) and processed messages older than 24 h.
-3. **Unify Registries (Proof of Concept)**
-   - Create a new `UnifiedRegistry` that can register both `ISynapseWorker` and `AgentDaemonBase`.
-   - Update existing workers to use the unified registry (optional registration).
-
-### Phase 2 – Energy Ledger Integration (2‑3 weeks)
-1. **Connect to D-Economy**
-   - Modify `AgentDaemonBase` to query `EnergyLedger` for EU balance instead of local `current_eu`.
-   - Update `accept()` to reserve EU from the ledger (transactional).
-2. **Update Routing Strategies**
-   - Extend `SynapseRouter` to consider ledger balance when selecting workers.
-3. **Add EU Replenishment**
-   - Define a simple replenishment policy (e.g., +10 EU per minute of idle time).
-
-### Phase 3 – Event‑Driven Messaging (3‑4 weeks)
-1. **Introduce Asyncio Event Loop**
-   - Refactor `AgentDaemonBase.run()` to use `asyncio` and non‑blocking message reception.
-2. **Add Notification Mechanism**
-   - Implement a simple `MessageNotifier` that signals workers when new messages arrive.
-3. **Benchmark and Compare**
-   - Measure latency and CPU usage before/after the change.
-
-### Phase 4 – Advanced Features (Future)
-1. **Worker Supervisor**
-   - Build a monitoring daemon that restarts failed workers and scales based on load.
-2. **Distributed Messaging Backend**
-   - Implement a Redis‑backed message bus for multi‑node deployments.
-3. **Adaptive Routing Learning**
-   - Use historical task success/failure data to improve routing decisions.
-
----
-
 ## 6. Conclusion
 
 The Universal Synapse Architecture is **solid, production‑ready, and well‑integrated**. The identified issues are not critical for current workloads but represent opportunities for enhanced scalability, performance, and alignment with B‑OS’s energy‑conservation philosophy.

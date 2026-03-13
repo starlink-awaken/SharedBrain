@@ -1,32 +1,24 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+Authority: docs/AGENTS.md
 title: SLO Baseline
 domain: operations
 layer: L4
 status: active
 version: 1.0.0
 authority: ops/AGENTS.md
-keywords: [slo, alerting, availability, latency, error-rate, prometheus]
-summary: "Service Level Objectives and alerting rules for B-OS daemon endpoints"
+keywords:
+- slo
+- alerting
+- availability
+- latency
+- error-rate
+- prometheus
+summary: Service Level Objectives and alerting rules for B-OS daemon endpoints
 ---
 
 ## 0. 形式化摘要 ≝
@@ -137,22 +129,6 @@ The live Prometheus alert rules that implement these SLOs are in
 [`deployment/alert_rules.yaml`](../../deployment/alert_rules.yaml).
 Each alert carries a `runbook:` annotation pointing to an anchor in this
 document. The sections below provide the diagnosis steps for each tier.
-
----
-
-## P1: All Endpoints Down {#p1-all-endpoints-down}
-
-*Fires when `up{job="bos-api"} == 0` for > 1 minute (`BOSHealthEndpointDown`).*
-
-- **Check daemon process:** `bos status` — confirm the process is alive.
-- **Inspect recent logs:** `tail -100 logs/bos.log` — look for panic, OOM, or
-  import errors at startup.
-- **Restart & verify:** `bos daemon restart`, then `curl http://localhost:7420/health`.
-- **Escalate** if not resolved within 15 minutes; open a P1 incident and page
-  the on-call engineer.
-
----
-
 ## P2: Readiness Failing {#p2-readiness-failing}
 
 *Fires when `probe_success{job="bos-readiness"} == 0` for > 5 minutes
@@ -167,25 +143,6 @@ document. The sections below provide the diagnosis steps for each tier.
   import paths are intact; run `bos doctor --json`.
 - **RPC errors:** correlate with recent deploys or config changes in
   `config/`; roll back if needed.
-
----
-
-## P3: Latency Degraded {#p3-latency-degraded}
-
-*Fires when `/health` P99 > 100 ms for > 5 minutes (`BOSHealthLatencyHigh`)
-or daemon RSS > 1 GB for > 15 minutes (`BOSDaemonMemoryHigh`).*
-
-- **Baseline comparison:** check Prometheus dashboard for latency trend over
-  the last 24 h — distinguish a spike from a gradual drift.
-- **Memory pressure:** `ps aux | grep bos` — if RSS is climbing, look for
-  leaked caches or session objects in `bos doctor --json`.
-- **External dependencies:** test upstream tool latency individually; slow
-  organ responses will back-pressure `/health`.
-- **Scheduled review:** if no immediate cause is found, file a ticket for
-  next-business-hour profiling; P3 does not require an on-call page.
-
----
-
 ## Reference
 
 - Health endpoint implementation: `nucleus/Z-Microkernel/infrastructure/bos_daemon/api.py`

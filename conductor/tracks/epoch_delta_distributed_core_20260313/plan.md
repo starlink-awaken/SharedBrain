@@ -21,7 +21,7 @@
 - [x] **Task: Conductor - User Manual Verification 'Phase 3: 动态定价' (Protocol in workflow.md)**
 
 ## Phase 4: 全量集成与平滑更新 (P2)
-- [ ] **Task: 实现 LegacyBridge 适配器**
-- [ ] **Task: 编写全链路端到端集成测试**
-- [ ] **Task: 更新全局 AGENTS.md 导航体系**
-- [ ] **Task: Conductor - User Manual Verification 'Phase 4: 全量验证' (Protocol in workflow.md)**
+ - [x] **Task: 实现 LegacyBridge 适配器**
+ - [x] **Task: 编写全链路端到端集成测试**
+ - [x] **Task: 更新全局 AGENTS.md 导航体系**
+ - [x] **Task: Conductor - User Manual Verification 'Phase 4: 全量验证' (Protocol in workflow.md)**

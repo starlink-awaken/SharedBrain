@@ -1,49 +1,22 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-{}
----
-
----
-Owner: '@Unassigned'
----
-
----
+Status: ACTIVE
 Version: 1.0.0
----
-
----
-Type: ADR
-Status: Accepted
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+Authority: docs/AGENTS.md
 Layer: L1
 Phase: 4-6
 Date: 2026-01-15
-Authority: '@Prime, @Architect'
-Summary: Python cannot import from hyphenated directory names. Load-bearing symlinks (D_*→D-*, Z_*→Z-*) bridge the canonical hyphenated names to importable underscore aliases. Never delete these symlinks.
+Summary: Python cannot import from hyphenated directory names. Load-bearing symlinks
+  (D_*→D-*, Z_*→Z-*) bridge the canonical hyphenated names to importable underscore
+  aliases. Never delete these symlinks.
 Tags:
-  - symlinks
-  - python-import
-  - naming-convention
-  - architecture
-  - phase-4-6
+- symlinks
+- python-import
+- naming-convention
+- architecture
+- phase-4-6
 ---
 
 ## 0. 形式化摘要 ≝
@@ -75,28 +48,6 @@ Constraint: "[!!]" (关键约束)
 **Date:** 2026-01-15
 **Deciders:** @Prime, @Architect
 **Supersedes:** [ADR-004](./ADR-004-symlink-architecture-kernel-visibility.md) — Symlink Architecture for Kernel Visibility (retrospective)
-
----
-
-## Context
-
-B-OS biological naming uses hyphens for domain and nucleus layer directories:
-`D-Execution`, `D-Memory`, `D-Economy`, `D-Gateway`, `D-Genesis`, `D-Immunity`,
-`D-Logos`, `D-Excretion`, `D-Monitoring`, and the nucleus layers `Z-Microkernel`,
-`Z-Core`, `Z-Spore`.
-
-Hyphens are meaningful in the B-OS ontology — they signal a "domain boundary
-marker" in the directory name. Biological nomenclature (`D-` = domain, `Z-` =
-layer) was established in the Phase 4 architecture spec and appears throughout
-documentation, READMEs, and spec files.
-
-**The problem**: Python's import system treats directory names as package names.
-Package names must be valid Python identifiers. Hyphens are not valid in Python
-identifiers — `import organs.D-Execution.organs.worker_pool` raises a
-`SyntaxError` at parse time, before even reaching the file system.
-
----
-
 ## Decision
 
 Create **load-bearing symlinks** alongside every hyphenated directory, providing
@@ -151,29 +102,6 @@ names**. Python source code uses the **underscore symlink aliases**.
 `bin/devtools/cleanup/remove_invalid_organ_directories.py` explicitly knows
 about this convention and must never remove `D_*` or `Z_*` symlinks, even
 though they appear to be "duplicate" directories.
-
----
-
-## Rationale
-
-**Minimal change principle**: Renaming all hyphenated directories to underscored
-ones would require updating hundreds of documentation references, spec files,
-README headers, and git history. The symlink approach preserves the canonical
-names while making Python happy.
-
-**Transparency**: `ls -la organs/` immediately shows which entries are symlinks
-and what they point to. There is no hidden magic — anyone can verify the mapping
-with a single command.
-
-**OS support**: macOS (HFS+, APFS) and Linux (ext4) both support symlinks natively.
-The CI environment (GitHub Actions / macOS runner) resolves symlinks correctly
-for Python imports.
-
-**No runtime overhead**: Python resolves symlinks once at import time via the
-file system. There is no per-call indirection cost after the first import.
-
----
-
 ## Consequences
 
 ### Positive

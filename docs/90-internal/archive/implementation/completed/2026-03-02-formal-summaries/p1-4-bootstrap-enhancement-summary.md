@@ -3,9 +3,10 @@ Type: Documentation
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Sisyphus'
+Updated: '2026-03-14'
 Layer: L4
 Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for p1-4-bootstrap-enhancement-summary.md'
+Summary: Auto-generated metadata for p1-4-bootstrap-enhancement-summary.md
 Tags:
 - auto-metadata
 Authority: docs/AGENTS.md
@@ -43,71 +44,6 @@ Constraint: "[!!]" (关键约束)
 **日期**: 2026-03-02
 
 **状态**: ✅ 已完成
-
----
-
-## 原始设计的问题
-
-### 原始代码
-
-**文件**: `nucleus/Z-Spore/bootstrap.py`
-
-```python
-def genesis_reboot():
-    WORKSPACE = Path(os.environ.get("BOS_ROOT", os.getcwd()))
-    SPORE_ROOT = WORKSPACE / "nucleus/Z-Spore"
-
-    # ... 定义 engines 列表 ...
-
-    for src, dst in engines:
-        src_abs = SPORE_ROOT / src
-        dst_abs = WORKSPACE / dst
-
-        os.makedirs(dst_abs.parent, exist_ok=True)
-
-        # 清理旧链接
-        if dst_abs.exists() or dst_abs.is_symlink():
-            dst_abs.unlink()
-
-        if src_abs.exists():
-            rel_src = os.path.relpath(src_abs, dst_abs.parent)
-            dst_abs.symlink_to(rel_src)
-            print(f"  🔗 [Link] {dst} -> {src}")
-        else:
-            print(f"  ⚠️ [Skip] Source missing: {src}")
-
-    print("\n✨ [Z-Spore] 全域解剖学神经接驳完成。系统已实现高保真分层。")
-```
-
-### 识别的问题
-
-#### 1. 缺少验证机制
-- **问题**: 创建符号链接后没有验证是否正确
-- **影响**: 可能创建损坏的链接，导致运行时错误
-- **场景**: 源文件被移动或删除后，旧的符号链接仍然存在但指向错误位置
-
-#### 2. 缺少恢复机制
-- **问题**: 检测到损坏的链接时，没有自动恢复
-- **影响**: 系统启动后可能因为损坏的链接而失败
-- **场景**: 文件系统操作、Git 操作、或意外删除导致链接断裂
-
-#### 3. 缺少详细的日志
-- **问题**: 没有操作摘要，难以追踪问题
-- **影响**: 调试困难，无法了解系统状态
-- **场景**: 多次运行后无法知道哪些链接创建成功、哪些失败
-
-#### 4. 错误处理不完善
-- **问题**: 只是在标准输出打印信息，没有使用标准错误流
-- **影响**: 错误信息容易被忽略或丢失
-- **场景**: 脚本输出被重定向到日志文件时，警告信息可能被淹没
-
-#### 5. 缺少 BOS_ROOT 验证
-- **问题**: 没有验证 BOS_ROOT 是否有效
-- **影响**: 可能在错误的目录下创建链接
-- **场景**: 用户忘记设置 BOS_ROOT 环境变量
-
----
-
 ## 修复方案
 
 ### 设计原则
@@ -274,62 +210,6 @@ def genesis_reboot():
         print("⚠️  [Z-Spore] 神经接驳完成，但存在问题，请检查上述警告。", file=sys.stderr)
         return 1
 ```
-
----
-
-## 测试结果
-
-### 语法验证
-```bash
-python3 -m py_compile nucleus/Z-Spore/bootstrap.py
-```
-
-结果: ✅ 语法正确
-
-### 功能测试
-```bash
-cd /Users/xiamingxing/SharedBrain && python3 nucleus/Z-Spore/bootstrap.py
-```
-
-**输出示例**:
-```
-⚠️  警告: BOS_ROOT 环境变量未设置，使用当前工作目录。
-   建议设置: export BOS_ROOT=/path/to/SharedBrain
-  ⚠️  [Skip] Source missing: engine/claude_worker.py
-
-🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀
-🌌 [Z-Spore] 正在启动解剖学架构自举 (Genesis Cycle v5.1)...
-🏠 工作目录: /Volumes/Model/Workspace/SharedBrain
-🧬 Spore 根目录: /Volumes/Model/Workspace/SharedBrain/nucleus/Z-Spore
-🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀🌀
-
-🔗 [Step 1] 开始创建/更新符号链接...
-  ✓ [Verify] nucleus/Z-Microkernel/organs/bootloader.py -> init/bootloader.py
-  ✓ [Verify] nucleus/Z-Microkernel/organs/env_resolver.py -> engine/env_resolver.py
-  ✓ [Verify] nucleus/Z-Microkernel/organs/llm_adapter.py -> engine/llm_adapter.py
-  ... (共 22 个验证通过的链接)
-
-============================================================
-📊 [LinkManager] 操作摘要
-============================================================
-  总处理数: 23
-  新建链接: 0
-  更新链接: 0
-  验证通过: 22
-  跳过:     1
-  失败:     0
-============================================================
-```
-
-**结果分析**:
-- ✅ 正确检测到 BOS_ROOT 未设置
-- ✅ 验证了 22 个现有链接
-- ✅ 跳过了 1 个源文件缺失的链接
-- ✅ 没有失败的链接
-- ✅ 提供了清晰的操作摘要
-
----
-
 ## 优势
 
 ### ✅ 验证机制
@@ -361,33 +241,6 @@ cd /Users/xiamingxing/SharedBrain && python3 nucleus/Z-Spore/bootstrap.py
 - 功能完全兼容原有设计
 - 支持相同的链接列表
 - 输出格式保持一致（增强版）
-
----
-
-## 符合的设计原则
-
-### ✅ 渐进式重构
-- 保持现有功能不变
-- 增强而不是替换
-- 对调用方透明
-
-### ✅ 防御性编程
-- 验证所有输入
-- 捕获所有异常
-- 提供有意义的错误消息
-
-### ✅ 可观测性
-- 详细的日志输出
-- 清晰的操作摘要
-- 便于调试和监控
-
-### ✅ 自动化
-- 自动验证链接
-- 自动恢复损坏的链接
-- 减少手动操作
-
----
-
 ## 使用建议
 
 ### 正常使用
@@ -422,45 +275,6 @@ find nucleus/Z-Microkernel/organs -type l | while read link; do
     fi
 done
 ```
-
----
-
-## 相关文件
-
-### 已修改的文件
-- `nucleus/Z-Spore/bootstrap.py`
-
-### 相关链接
-所有由 bootstrap.py 管理的符号链接（23 个）：
-
-**内核层 (Nucleus)**:
-- `nucleus/Z-Microkernel/organs/bootloader.py`
-- `nucleus/Z-Microkernel/organs/env_resolver.py`
-- `nucleus/Z-Microkernel/organs/llm_adapter.py`
-- `nucleus/Z-Microkernel/organs/base_membrane.py`
-- `nucleus/Z-Microkernel/organs/cognitive_bus.py`
-- `nucleus/Z-Microkernel/organs/archetype_distiller.py`
-- `nucleus/Z-Microkernel/organs/membrane_gateway.py`
-- `nucleus/Z-Microkernel/organs/capability_registry.py`
-- `nucleus/Z-Microkernel/organs/a2a_protocol.py`
-- `nucleus/Z-Microkernel/organs/synapse_hub.py`
-- `nucleus/Z-Microkernel/organs/cognitive_gateway.py`
-- `nucleus/Z-Microkernel/organs/refinement_daemon.py`
-- `nucleus/Z-Microkernel/organs/agent_daemon_base.py`
-- `nucleus/Z-Microkernel/organs/kiro_adapter.py`
-- `nucleus/Z-Microkernel/organs/opencode_worker.py`
-- `nucleus/Z-Microkernel/organs/gemini_worker.py`
-- `nucleus/Z-Microkernel/organs/copilot_worker.py`
-- `nucleus/Z-Microkernel/organs/leviathan_dashboard.py`
-- `nucleus/Z-Microkernel/organs/compute_harvester.py`
-
-**器官层 (Organs)**:
-- `organs/D-Genesis/organs/primordial_toolkit.py`
-- `organs/D-Immunity/organs/resource_telemetry.py`
-- `organs/D-Economy/organs/sync_usage_to_eu.py`
-
----
-
 ## 下一步
 
 **P1.5**: 修复 CognitiveBus API 不一致问题
@@ -474,23 +288,6 @@ done
 2. 实现 `PossessionRequest` 占位对象
 3. 更新所有调用方以正确处理返回值
 4. 添加测试验证 API 一致性
-
----
-
-## 验证清单
-
-- ✅ 分析原始设计的问题
-- ✅ 设计 LinkManager 类
-- ✅ 实现符号链接验证机制
-- ✅ 实现自动恢复机制
-- ✅ 添加详细日志和摘要
-- ✅ 改进错误处理
-- ✅ 验证 Python 语法
-- ✅ 测试功能正确性
-- ✅ 创建实施总结文档
-
----
-
 ## 作者说明
 
 本次重构显著改善了 bootstrap.py 的可靠性。通过引入验证和自动恢复机制，系统现在能够：

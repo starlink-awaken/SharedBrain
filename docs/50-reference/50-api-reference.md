@@ -1,32 +1,12 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Type: Document
 Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
 ---
+
 ## 0. 形式化摘要 ≝
 
 ```logic
@@ -59,39 +39,6 @@ interfaces that define the message-passing contract, through the Synapse mesh in
 that routes work between workers, to the Domain Organs that provide memory, security, execution,
 and economic services. All classes follow the Seven-Chakra architecture; each section notes
 which layer a class belongs to.
-
----
-
-## Table of Contents
-
-1. [Core Interfaces (`nucleus/interfaces/`)](#core-interfaces)
-   - [MessageEnvelope](#messageenvelope)
-   - [AgentCard](#agentcard)
-   - [Receipt](#receipt)
-   - [ISynapseWorker](#isynapseworker)
-   - [BOSUri](#bosuri)
-   - [Exception Hierarchy](#exception-hierarchy)
-2. [Synapse Infrastructure (`nucleus/Z-Microkernel/mesh/synapse/`)](#synapse-infrastructure)
-   - [SynapseRegistry](#synapseregistry)
-   - [SynapseRouter](#synapserouter)
-3. [Domain Organs](#domain-organs)
-   - [D-Immunity: ImmunityGuard](#d-immunity-immunityguard)
-   - [D-Memory: HoloMemory](#d-memory-holomemory)
-   - [D-Memory: MemoryGateway](#d-memory-memorygateway)
-   - [D-Execution: ExecutionScheduler](#d-execution-executionscheduler)
-   - [D-Economy: NectarEngine](#d-economy-nectarengine)
-   - [D-Gateway: FederationRouter](#d-gateway-federationrouter)
-   - [D-Genesis: OrganIncubator](#d-genesis-organincubator)
-   - [D-Excretion: ArchiveManager](#d-excretion-archivemanager)
-4. [CLI Toolchain (`bin/bos_cli/`)](#cli-toolchain)
-   - [bos-cli Commands](#bos-cli-commands)
-   - [Exit Codes](#exit-codes)
-   - [Environment Variables](#environment-variables)
-5. [Factory Functions](#factory-functions)
-6. [Constants & Enumerations](#constants--enumerations)
-
----
-
 ## Core Interfaces
 
 **Module path:** `nucleus/interfaces/`
@@ -99,89 +46,6 @@ which layer a class belongs to.
 These interfaces define the foundational contracts for every component in B-OS. All workers,
 organs, and routing infrastructure communicate exclusively through `MessageEnvelope` objects
 and are identified by `AgentCard` descriptors.
-
----
-
-### `MessageEnvelope`
-
-**File:** `nucleus/interfaces/synapse.py`
-
-The universal message type that flows through the Synapse mesh. Every task, event, command,
-query, result, and heartbeat is wrapped in a `MessageEnvelope`. The `__post_init__` validator
-rejects unknown `type` values against `VALID_TYPES`.
-
-#### Constructor
-
-```python
-MessageEnvelope(
-    id: str,
-    source: str,
-    target: str,
-    type: str,
-    payload: dict,
-    context_hash: str,
-    eu_budget: float = 0.0,
-    ttl: int = 0,
-)
-```
-
-#### Attributes
-
-| Attribute      | Type    | Required | Description                                              |
-|---------------|---------|----------|----------------------------------------------------------|
-| `id`           | `str`   | Yes      | Unique envelope identifier (UUID recommended)            |
-| `source`       | `str`   | Yes      | BOS-URI or worker-id of the sender                       |
-| `target`       | `str`   | Yes      | BOS-URI or worker-id of the intended recipient           |
-| `type`         | `str`   | Yes      | One of `VALID_TYPES` (see below)                         |
-| `payload`      | `dict`  | Yes      | Arbitrary message body                                   |
-| `context_hash` | `str`   | Yes      | SHA of the conversation/session context                  |
-| `eu_budget`    | `float` | No       | Energy Unit budget allocated for handling this message   |
-| `ttl`          | `int`   | No       | Time-to-live in seconds; 0 means no expiry               |
-
-#### Valid Types
-
-```python
-VALID_TYPES = frozenset({
-    "COMMAND", "EVENT", "RECEIPT", "RESULT", "ERROR",
-    "task", "query", "response", "broadcast", "heartbeat",
-})
-```
-
-#### Properties
-
-| Property     | Returns | Description                                    |
-|-------------|---------|------------------------------------------------|
-| `is_expired` | `bool`  | `True` when `ttl > 0` and the TTL has elapsed  |
-
-#### Example
-
-```python
-import uuid
-from nucleus.interfaces.synapse import MessageEnvelope
-
-envelope = MessageEnvelope(
-    id=str(uuid.uuid4()),
-    source="bos://orchestrator/planner/dispatch",
-    target="bos://workers/summarizer/run",
-    type="task",
-    payload={"text": "Summarize the quarterly report.", "max_tokens": 256},
-    context_hash="sha256:abc123",
-    eu_budget=25.0,
-    ttl=120,
-)
-
-if envelope.is_expired:
-    print("Envelope expired — dropping.")
-else:
-    print(f"Envelope {envelope.id} routed {envelope.source} → {envelope.target}")
-```
-
-#### Errors
-
-- `ValueError` — raised in `__post_init__` when `type` is not in `VALID_TYPES`.
-
----
-
 ### `AgentCard`
 
 **File:** `nucleus/interfaces/synapse.py`
@@ -223,54 +87,6 @@ card = AgentCard(
 print(card.capabilities)   # ['summarize', 'translate']
 print(card.max_eu_budget)  # 50.0
 ```
-
----
-
-### `Receipt`
-
-**File:** `nucleus/interfaces/synapse.py`
-
-An acknowledgement returned by `ISynapseWorker.accept()`. The router uses the `status` field
-to decide whether to commit the dispatch or try another worker.
-
-#### Constructor
-
-```python
-Receipt(
-    envelope_id: str,
-    status: str = "ACCEPTED",
-    timestamp: float,
-    reason: str = "",
-    estimated_eu: float = 0.0,
-)
-```
-
-#### Attributes
-
-| Attribute      | Type    | Description                                              |
-|---------------|---------|----------------------------------------------------------|
-| `envelope_id`  | `str`   | Matches the `id` of the envelope being acknowledged      |
-| `status`       | `str`   | `"ACCEPTED"` or `"REJECTED"`                             |
-| `timestamp`    | `float` | Unix epoch time of the acceptance decision               |
-| `reason`       | `str`   | Human-readable rejection reason (empty when accepted)    |
-| `estimated_eu` | `float` | Worker's estimate of EU cost to execute                  |
-
-#### Example
-
-```python
-import time
-from nucleus.interfaces.synapse import Receipt
-
-receipt = Receipt(
-    envelope_id="env-001",
-    status="ACCEPTED",
-    timestamp=time.time(),
-    estimated_eu=12.5,
-)
-```
-
----
-
 ### `ISynapseWorker`
 
 **File:** `nucleus/interfaces/synapse.py`
@@ -330,75 +146,6 @@ class EchoWorker(ISynapseWorker):
             eu_budget=0.0,
         )
 ```
-
----
-
-### `BOSUri`
-
-**File:** `nucleus/interfaces/bos_uri.py`
-
-A Pydantic model representing a B-OS routing address. URIs take the form:
-
-```
-bos://domain/resource/action?param=value&trace_id=xxx&span_id=yyy
-```
-
-`BOSUri` is used everywhere a routing address is needed — message sources/targets,
-memory URIs, organ identifiers.
-
-#### Constructor
-
-```python
-BOSUri(
-    scheme: str,        # always "bos"
-    domain: str,        # e.g. "workers", "organs/D-Memory"
-    resource: str,      # e.g. "holo_memory"
-    action: str,        # e.g. "read"
-    query: dict,        # arbitrary query params
-    trace_id: str,      # distributed trace identifier
-    span_id: str,       # current span identifier
-)
-```
-
-#### Class Methods
-
-| Method                                        | Returns  | Description                                              |
-|----------------------------------------------|----------|----------------------------------------------------------|
-| `BOSUri.parse(uri_str: str)`                  | `BOSUri` | Parse a URI string into a `BOSUri` instance              |
-
-#### Instance Methods
-
-| Method                                                               | Returns  | Description                                                   |
-|--------------------------------------------------------------------|----------|---------------------------------------------------------------|
-| `spawn_child(new_domain, new_resource, new_action)`                  | `BOSUri` | Create a child URI inheriting the current `trace_id`          |
-| `to_canonical()`                                                     | `str`    | Return routing path without query string                      |
-| `__str__()`                                                          | `str`    | Full URI string including trace params                        |
-
-#### Example
-
-```python
-from nucleus.interfaces.bos_uri import BOSUri
-
-# Parse an incoming URI
-uri = BOSUri.parse("bos://organs/D-Memory/holo_memory/read?key=project_plan")
-print(uri.domain)       # "organs/D-Memory"
-print(uri.resource)     # "holo_memory"
-print(uri.action)       # "read"
-print(uri.to_canonical())  # "bos://organs/D-Memory/holo_memory/read"
-
-# Spawn a child span for downstream calls
-child = uri.spawn_child(
-    new_domain="organs/D-Execution",
-    new_resource="execution_scheduler",
-    new_action="submit_task",
-)
-print(child.trace_id == uri.trace_id)  # True — trace propagated
-print(str(child))
-# bos://organs/D-Execution/execution_scheduler/submit_task?trace_id=...&span_id=...
-```
-
----
-
 ### Exception Hierarchy
 
 **File:** `nucleus/interfaces/exceptions.py`
@@ -462,18 +209,6 @@ except EntityNotFoundError as e:
 except BosError as e:
     print("Generic BOS error:", e)
 ```
-
----
-
-## Synapse Infrastructure
-
-**Module path:** `nucleus/Z-Microkernel/mesh/synapse/`
-
-The Synapse mesh is the neural routing layer of B-OS. The registry tracks live workers;
-the router selects and dispatches to them using pluggable strategies.
-
----
-
 ### `SynapseRegistry`
 
 **File:** `nucleus/Z-Microkernel/mesh/synapse/registry.py`
@@ -547,177 +282,10 @@ registry.update_heartbeat(synapse_id)
 # Clean deregister
 registry.unregister(synapse_id)
 ```
-
----
-
-### `SynapseRouter`
-
-**File:** `nucleus/Z-Microkernel/mesh/synapse/router.py`
-
-Intelligent routing layer above the registry. Implements EU budget gating, circuit breakers,
-per-worker retry logic, and pluggable routing strategies.
-
-#### Constructor
-
-```python
-SynapseRouter(registry: SynapseRegistry | None = None)
-```
-
-| Parameter  | Description                                           |
-|-----------|-------------------------------------------------------|
-| `registry` | Registry to route against. `None` uses global singleton. |
-
-#### `RoutingStrategy` Enum
-
-| Value               | Description                                                  |
-|--------------------|--------------------------------------------------------------|
-| `COST_OPTIMIZED`    | Prefer lowest-cost workers (default)                         |
-| `ROUND_ROBIN`       | Cycle through available workers evenly                       |
-| `LEAST_LOADED`      | Route to the worker reporting lowest current load            |
-| `CAPABILITY_FIRST`  | Rank by capability coverage before cost                      |
-
-#### Public Methods
-
-| Method | Signature | Returns | Description |
-|--------|-----------|---------|-------------|
-| `route` | `(envelope, task_type=None, strategy=None) → tuple[bool, dict]` | `(success, result)` | Route with EU gating + circuit breaker |
-| `broadcast` | `(envelope, required_capabilities=None) → dict[str, result]` | `dict` | Fan-out to all matching workers |
-| `register_rule` | `(rule: RoutingRule) → None` | `None` | Register a custom routing rule |
-| `get_routing_stats` | `() → dict` | `dict` | Health, strategy stats, circuit breaker states |
-
-#### `CircuitBreaker` Behaviour
-
-Each worker has its own circuit breaker:
-- **CLOSED** (normal): calls pass through.
-- **OPEN** (tripped): after **5 consecutive failures**, the breaker opens for **30 seconds**.
-- **HALF-OPEN**: after the cooldown, one probe call is allowed; success closes, failure re-opens.
-
-#### Example
-
-```python
-import uuid
-from nucleus.interfaces.synapse import MessageEnvelope
-from nucleus.Z-Microkernel.mesh.synapse.router import SynapseRouter, RoutingStrategy
-
-router = SynapseRouter()
-
-envelope = MessageEnvelope(
-    id=str(uuid.uuid4()),
-    source="bos://orchestrator/core/dispatch",
-    target="bos://workers/echo/run",
-    type="task",
-    payload={"task": "echo hello"},
-    context_hash="sha256:deadbeef",
-    eu_budget=10.0,
-    ttl=60,
-)
-
-success, result = router.route(
-    envelope,
-    task_type="echo",
-    strategy=RoutingStrategy.COST_OPTIMIZED,
-)
-
-if success:
-    print("Routed OK:", result)
-else:
-    print("Routing failed:", result.get("error"))
-
-# Stats snapshot
-stats = router.get_routing_stats()
-print(stats["circuit_breakers"])
-```
-
-#### Broadcast Example
-
-```python
-results = router.broadcast(
-    envelope,
-    required_capabilities=["echo"],
-)
-for synapse_id, res in results.items():
-    print(f"{synapse_id}: {res}")
-```
-
----
-
 ## Domain Organs
 
 Domain organs are specialised subsystems providing the body functions of B-OS. Each organ
 lives under `organs/<D-Name>/organs/` and follows the `BaseMembrane` lifecycle protocol.
-
----
-
-### D-Immunity: `ImmunityGuard`
-
-**File:** `organs/D-Immunity/organs/immunity_guard.py`
-
-Security organ. Enforces permissions, logs threats, quarantines misbehaving organs, manages
-safe mode, and tracks EU deductions for policy violations. Inherits `BaseMembrane` and
-`ISecurity`.
-
-#### Constructor
-
-```python
-ImmunityGuard(db_path: str | None = None)
-```
-
-#### Public Methods
-
-| Method | Signature | Returns | Description |
-|--------|-----------|---------|-------------|
-| `check_permission` | `(subject, action, resource) → bool` | `bool` | ACL check |
-| `log_threat` | `(...)` | `None` | Record a threat event to the audit log |
-| `quarantine_organ` | `(organ_path, reason) → bool` | `bool` | Isolate a misbehaving organ |
-| `attempt_self_heal` | `(...)` | `None` | Try automated recovery |
-| `enter_safe_mode` | `(reason: str)` | `None` | Lock down the system |
-| `exit_safe_mode` | `(authorized_agent: str) → bool` | `bool` | Restore normal operation |
-| `assess_threat_level` | `(window_s: int) → int` | `int` | 0–5 threat score for recent window |
-| `respond_to_threat` | `(...)` | `None` | Automated threat response |
-| `generate_threat_report` | `() → str` | `str` | Human-readable threat summary |
-| `get_audit_log` | `(limit=100) → list` | `list[dict]` | Recent audit events |
-| `issue_repair_token` | `(agent_id, target_path, duration=3600) → str` | `str` | Temporary repair authorisation token |
-| `revoke_repair_token` | `(token_id) → bool` | `bool` | Cancel a repair token |
-| `get_violation_score` | `(agent_id) → float` | `float` | Cumulative violation weight |
-| `deduct_eu` | `(agent_id, operation, amount)` | `None` | Charge EU for policy violation |
-| `get_current_threat_level` | `() → int` | `int` | Current 0–5 threat level |
-
-#### Properties
-
-| Property       | Type   | Description                            |
-|---------------|--------|----------------------------------------|
-| `is_safe_mode` | `bool` | Whether the system is in safe mode     |
-
-#### Example
-
-```python
-from organs.D-Immunity.organs.immunity_guard import ImmunityGuard
-
-guard = ImmunityGuard()
-
-# Check whether agent may write to memory
-allowed = guard.check_permission(
-    subject="agent:planner-01",
-    action="write",
-    resource="bos://organs/D-Memory/holo_memory/write",
-)
-if not allowed:
-    guard.log_threat(
-        source="agent:planner-01",
-        action="unauthorized_write_attempt",
-        severity=2,
-    )
-
-# Emergency lock-down
-threat = guard.assess_threat_level(window_s=300)
-if threat >= 4:
-    guard.enter_safe_mode(reason="High threat density in last 5 minutes")
-
-print(guard.generate_threat_report())
-```
-
----
-
 ### D-Memory: `HoloMemory`
 
 **File:** `organs/D-Memory/organs/holo_memory.py`
@@ -788,64 +356,6 @@ print(f"Stored {n} facts")
 stats = mem.run_gc()
 print(stats)
 ```
-
----
-
-### D-Memory: `MemoryGateway`
-
-**File:** `organs/D-Memory/organs/memory_gateway.py`
-
-Token-based access control layer in front of `HoloMemory`. External agents must hold a
-valid access token to read or write memory through this gateway.
-
-#### Constructor
-
-```python
-MemoryGateway()
-```
-
-#### Public Methods
-
-| Method | Signature | Returns | Description |
-|--------|-----------|---------|-------------|
-| `issue_access_pass` | `(worker_id, role) → tuple[str, str]` | `(token_id, token)` | Issue a bearer token for a worker |
-| `read_memory` | `(uri, token, limit=10) → list[dict]` | `list` | Read memory records matching URI |
-| `write_memory` | `(uri, token, content) → str` | `str` | Write content; returns written key |
-| `revoke_token` | `(token) → bool` | `bool` | Invalidate a token |
-
-#### Example
-
-```python
-from organs.D-Memory.organs.memory_gateway import MemoryGateway
-
-gw = MemoryGateway()
-
-# Issue token to a planner agent
-token_id, token = gw.issue_access_pass(
-    worker_id="agent:planner-01",
-    role="read_write",
-)
-
-# Write via gateway
-key = gw.write_memory(
-    uri="bos://organs/D-Memory/holo_memory/write",
-    token=token,
-    content="Plan v2 approved by stakeholders.",
-)
-
-# Read back
-records = gw.read_memory(
-    uri="bos://organs/D-Memory/holo_memory/read",
-    token=token,
-    limit=5,
-)
-
-# Revoke when done
-gw.revoke_token(token)
-```
-
----
-
 ### D-Execution: `ExecutionScheduler`
 
 **File:** `organs/D-Execution/organs/execution_scheduler.py`
@@ -926,85 +436,6 @@ print(f"Status: {status}")
 # After completion
 scheduler.cleanup_sandbox(task_id, archive=True)
 ```
-
----
-
-### D-Economy: `NectarEngine`
-
-**File:** `organs/D-Economy/organs/nectar_engine.py`
-
-Reward calculation engine that converts task outcomes into Nectar (the B-OS reward currency).
-Uses a five-factor formula weighted by intent quality, coherence, utility, efficiency, and
-innovation.
-
-#### Constructor
-
-```python
-NectarEngine()
-```
-
-#### Constants
-
-| Constant             | Description                                          |
-|---------------------|------------------------------------------------------|
-| `CONSERVATION_RATIO` | Ceiling constant for session-level Nectar accumulation |
-
-#### Properties
-
-| Property            | Type    | Description                                  |
-|--------------------|---------|----------------------------------------------|
-| `session_nectar`    | `float` | Total Nectar earned this session              |
-| `session_eu`        | `float` | Total EU consumed this session                |
-| `conservation_ratio`| `float` | `session_nectar / session_eu` efficiency ratio |
-
-#### Public Methods
-
-| Method | Signature | Returns | Description |
-|--------|-----------|---------|-------------|
-| `calculate_reward_factors` | `(intent_quality, experience_coherence, utility_delivered, efficiency_ratio, innovation_bonus=0.0) → float` | `float` | Compute raw five-factor reward |
-| `calculate_reward` | `(result: TaskResult, task_budget: float) → float` | `float` | Full reward from a TaskResult |
-| `distribute` | `(worker_id, nectar: float)` | `None` | Credit Nectar to worker ledger |
-| `reset_session` | `()` | `None` | Reset session accumulators |
-
-#### Five-Factor Formula
-
-```
-reward = (
-    intent_quality       * w_intent
-  + experience_coherence * w_coherence
-  + utility_delivered    * w_utility
-  + efficiency_ratio     * w_efficiency
-  + innovation_bonus     * w_innovation
-)
-```
-
-All factor values are in `[0.0, 1.0]`; `innovation_bonus` defaults to `0.0`.
-
-#### Example
-
-```python
-from organs.D-Economy.organs.nectar_engine import NectarEngine
-
-engine = NectarEngine()
-
-nectar = engine.calculate_reward_factors(
-    intent_quality=0.9,
-    experience_coherence=0.85,
-    utility_delivered=0.95,
-    efficiency_ratio=0.7,
-    innovation_bonus=0.1,
-)
-print(f"Raw nectar reward: {nectar:.4f}")
-
-# Distribute to worker ledger
-engine.distribute(worker_id="agent:summarizer-01", nectar=nectar)
-
-print(f"Session total: {engine.session_nectar:.4f}")
-print(f"Conservation ratio: {engine.conservation_ratio:.4f}")
-```
-
----
-
 ### D-Gateway: `FederationRouter`
 
 **File:** `organs/D-Gateway/organs/federation_router.py`
@@ -1059,77 +490,6 @@ envelope = MessageEnvelope(
 result = router.route_to_node_sync("node-eu-west-1", envelope)
 print(result)
 ```
-
----
-
-### D-Genesis: `OrganIncubator`
-
-**File:** `organs/D-Genesis/organs/organ_incubator.py`
-
-Lifecycle manager for Domain Organs. Registers organ classes, instantiates them on demand,
-tracks their state, and provides health monitoring.
-
-#### Constructor
-
-```python
-OrganIncubator()
-```
-
-#### `OrganState` Enum
-
-| Value          | Description                                 |
-|---------------|---------------------------------------------|
-| `REGISTERED`   | Class registered, not yet instantiated      |
-| `INITIALIZING` | `__init__` / `start()` in progress          |
-| `RUNNING`      | Healthy and serving requests                |
-| `STOPPED`      | Cleanly shut down                           |
-| `FAILED`       | Threw an unrecoverable exception            |
-| `DISPOSED`     | Resources released; cannot be restarted     |
-
-#### Public Methods
-
-| Method | Signature | Returns | Description |
-|--------|-----------|---------|-------------|
-| `register` | `(organ_id, organ_class, metadata=None)` | `None` | Register an organ class |
-| `incubate` | `(organ_id, **kwargs) → object \| None` | `object` or `None` | Instantiate and start organ |
-| `get_status` | `(organ_id) → OrganState \| None` | `OrganState` or `None` | Current state |
-| `list_organs` | `() → list[dict]` | `list` | All registered organs with metadata |
-| `dispose` | `(organ_id) → bool` | `bool` | Cleanly dispose organ |
-| `health_check` | `(organ_id) → dict` | `dict` | Health report for a single organ |
-
-#### Example
-
-```python
-from organs.D-Genesis.organs.organ_incubator import OrganIncubator, OrganState
-from organs.D-Memory.organs.holo_memory import HoloMemory
-
-incubator = OrganIncubator()
-
-# Register the HoloMemory organ class
-incubator.register(
-    organ_id="holo_memory",
-    organ_class=HoloMemory,
-    metadata={"description": "Two-tier memory organ"},
-)
-
-# Instantiate
-mem = incubator.incubate("holo_memory", db_path="/data/memory.db")
-assert incubator.get_status("holo_memory") == OrganState.RUNNING
-
-# Health check
-report = incubator.health_check("holo_memory")
-print(report)
-
-# List all organs
-for organ in incubator.list_organs():
-    print(organ["organ_id"], organ["state"])
-
-# Dispose when done
-incubator.dispose("holo_memory")
-```
-
----
-
 ### D-Excretion: `ArchiveManager`
 
 **File:** `organs/D-Excretion/organs/archive_manager.py`
@@ -1182,19 +542,6 @@ print(f"Purged {deleted} expired records")
 for record in mgr.list_archives():
     print(record["key"], record["stored_at"])
 ```
-
----
-
-## CLI Toolchain
-
-**Module path:** `bin/bos_cli/`  
-**Entry point:** `python3 -m bin.bos_cli.main` (or `./bos` from repo root)
-
-The `bos-cli` is the primary human-facing interface to the B-OS platform. It communicates
-with the B-OS daemon over HTTP and renders output using Rich terminal UI.
-
----
-
 ### `bos-cli` Commands
 
 #### `status`
@@ -1313,20 +660,6 @@ bos dashboard
 ```
 
 Press `Ctrl+C` to exit.
-
----
-
-### Exit Codes
-
-| Code | Meaning |
-|------|---------|
-| `0` | Success |
-| `1` | Runtime or daemon error |
-| `2` | Usage / argument error (bad input) |
-| `130` | Interrupted by `Ctrl+C` |
-
----
-
 ### Environment Variables
 
 | Variable | Default | Purpose |
@@ -1335,29 +668,6 @@ Press `Ctrl+C` to exit.
 | `BOS_GATEWAY_URL` | `http://127.0.0.1:8080` | D-Gateway base URL |
 | `BOS_DEBUG` | unset | Print full tracebacks on CLI errors |
 | `TERM` | terminal | Set to `dumb` to disable Rich colours (useful in CI) |
-
----
-
-## Factory Functions
-
-B-OS provides module-level factory functions that return the global singleton instances.
-Prefer these over constructing instances directly in application code.
-
-| Function | Module | Returns |
-|----------|--------|---------|
-| `get_synapse_registry()` | `nucleus.Z-Microkernel.mesh.synapse.registry` | `SynapseRegistry` |
-| `get_synapse_router()` | `nucleus.Z-Microkernel.mesh.synapse.router` | `SynapseRouter` |
-
-```python
-from nucleus.Z-Microkernel.mesh.synapse.registry import get_synapse_registry
-from nucleus.Z-Microkernel.mesh.synapse.router import get_synapse_router
-
-registry = get_synapse_registry()  # global singleton
-router   = get_synapse_router()    # global singleton, references same registry
-```
-
----
-
 ## Constants & Enumerations
 
 ### `VALID_TYPES`

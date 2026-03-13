@@ -1,43 +1,12 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
+Type: Unknown
 Status: ACTIVE
----
-
----
-Type: Unknown
----
-
----
-{}
----
-
----
-Authority: docs/AGENTS.md
----
-
----
 Version: 1.0.0
----
-
----
-Type: Unknown
----
-
----
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+Authority: docs/AGENTS.md
 RFC-ID: RFC-2026-001
 Title: BOS-URI Holographic Tracing Protocol v1
-Status: PROPOSED
 Author: '@Prime'
 Created: '2026-03-13'
 ---

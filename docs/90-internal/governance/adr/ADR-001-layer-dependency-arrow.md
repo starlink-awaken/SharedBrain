@@ -1,48 +1,20 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-{}
----
-
----
-Owner: '@Unassigned'
----
-
----
+Status: ACTIVE
 Version: 1.0.0
----
-
----
-Type: ADR
-Status: Deprecated
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+Authority: docs/AGENTS.md
 Layer: L1
 Phase: 1-5
 Date: 2024-01-01
-Authority: '@Prime, Architecture Committee'
-Summary: Unidirectional dependency arrow — organs/D-* → Z-Microkernel → Z-Core → Z-Spore — established as the single permitted import direction across all layers.
+Summary: Unidirectional dependency arrow — organs/D-* → Z-Microkernel → Z-Core → Z-Spore
+  — established as the single permitted import direction across all layers.
 Tags:
-  - layer-arrow
-  - dependency-direction
-  - architecture
-  - retrospective
+- layer-arrow
+- dependency-direction
+- architecture
+- retrospective
 ---
 
 > **DEPRECATED — Superseded by [ADR-008](./ADR-008-layer-arrow-enforcement.md)**

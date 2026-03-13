@@ -1,37 +1,16 @@
 ---
-Authority: docs/AGENTS.md
----
-
----
-Version: 1.0.0
----
-
----
-Status: ACTIVE
----
-
----
 Type: Unknown
----
-
----
-Owner: '@Unassigned'
----
-
----
-Version: 1.0.0
----
-
----
-Type: Document
 Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+Authority: docs/AGENTS.md
 Layer: L4
 Summary: Feature maturity matrix - track implementation status and usage recommendations
 Tags:
 - maturity
 - stability
 - transparency
-Authority: docs/AGENTS.md
 ---
 
 ## 0. 形式化摘要 ≝
@@ -69,45 +48,6 @@ Constraint: "[!!]" (关键约束)
 | 🔶 Beta | 测试中 | 基本功能完整, 但可能有 API 变更 | 测试环境可使用, 反馈问题 | 用于测试和预生产环境 |
 | 🟡 Alpha | 开发中 | 核心功能可用, 但接口可能大幅变更 | 仅限开发测试 | 仅供参考, 不建议生产使用 |
 | 🔵 Planned | 计划中 | 尚未实现, 仅在路线图中 | 不可用 | 用于了解未来规划 |
-
----
-
-## D-Domain 成熟度矩阵
-
-| 模块 | 成熟度 | 说明 |
-|------|--------|------|
-| **D-Execution** | | |
-| 任务生命周期管理 | ✅ Stable | 完整的任务创建、提交、取消、状态查询 |
-| URI Router | 🔶 Beta | 基本路由功能可用, IURIRouter 接口有 NotImplementedError 待实现 |
-| Worker Pool | ✅ Stable | 动态工作进程池管理完善 |
-| LLM Provider | ✅ Stable | 多模型支持 (Anthropic/OpenAI/Gemini/Ollama) |
-| Symphony Protocol | 🔶 Beta | 4 阶段协同框架完成, 细节仍在优化 |
-| KiroAdapter | 🟡 Alpha | A2A 适配器核心方法 (deliver_task/poll_response) 未实现 |
-| **D-Memory** | | |
-| HoloMemory API | ✅ Stable | 工作记忆和长期记忆 API 稳定 |
-| FactGraph | ✅ Stable | 结构化事实图谱功能完善 |
-| 语义搜索 | 🟡 Alpha | 基本功能可用, 性能优化中 |
-| NKS (Neural Knowledge Store) | 🔶 Beta | AST 提取和图谱功能可用, 性能待优化 |
-| **D-Economy** | | |
-| EU Ledger | ✅ Stable | 能量单位追踪完整 |
-| Nectar Market | ✅ Stable | 奖励分配机制完善 |
-| Utility Scorer | ✅ Stable | 效用评分功能完善 |
-| **D-Immunity** | | |
-| RBAC | ✅ Stable | 角色权限控制完善 |
-| Audit Ledger | ✅ Stable | 审计日志功能稳定 |
-| 威胁检测 | 🟡 Alpha | 基本检测功能可用, 规则仍在丰富 |
-| Plugin Sandbox | 🔶 Beta | 沙盒隔离功能可用, 资源限制仍在完善 |
-| **D-Gateway** | | |
-| MCP Server | ✅ Stable | MCP 协议实现完整 |
-| P2P Discovery | 🟡 Alpha | 基本发现功能可用, 验证机制仍在开发 |
-| Federation Router | 🟡 Alpha | 跨节点路由功能基础可用, 稳定性待验证 |
-| **D-Genesis** | | |
-| Organ Incubator | ✅ Stable | 器官孵化功能完善 |
-| Evolution Scheduler | 🟡 Alpha | 基本调度功能可用, 学习算法仍在开发 |
-| MEMRL Engine | 🟡 Alpha | Q-Learning 框架完成, 算法仍在优化 |
-
----
-
 ## CLI 命令成熟度
 
 | 模块 | 成熟度 | 说明 |
@@ -129,26 +69,6 @@ Constraint: "[!!]" (关键约束)
 | `bos swarm radar` | ✅ Stable | Worker 监控功能完善 |
 | `bos swarm nodes` | 🟡 Alpha | 节点发现功能基础可用 |
 | `bos swarm halt` | ✅ Stable | 紧急停止功能完善 |
-
----
-
-## API 端点成熟度
-
-| 模块 | 成熟度 | 说明 |
-|------|--------|------|
-| **核心 API** | | |
-| `/health` | ✅ Stable | 健康检查端点稳定 |
-| `/task/*` | ✅ Stable | 任务相关 API 稳定 |
-| `/memory/*` | 🔶 Beta | 记忆 API 基本稳定, 性能待优化 |
-| `/economy/*` | ✅ Stable | 经济 API 稳定 |
-| **MCP 工具** | | |
-| `call_bos_uri` | ✅ Stable | BOS-URI 调用工具稳定 |
-| `query_memory` | 🔶 Beta | 记忆查询工具可用 |
-| `store_memory` | 🔶 Beta | 记忆存储工具可用 |
-| `nks_*` | 🟡 Alpha | NKS 相关工具仍在开发 |
-
----
-
 ## 使用建议
 
 ### 生产环境推荐
@@ -178,16 +98,4 @@ Constraint: "[!!]" (关键约束)
 - 🔵 自主演化决策
 - 🔵 跨节点一致性协议
 - 🔵 高级威胁检测规则
-
----
-
-## 贡献指南
-
-如果您发现某个功能的实际成熟度与本文档不符, 请通过以下方式更新:
-1. 在 GitHub Issues 中报告
-2. 提交 PR 更新本文档
-3. 在代码中添加成熟度注解
-
----
-
 **维护者**: 产品团队 | **更新频率**: 每个里程碑后

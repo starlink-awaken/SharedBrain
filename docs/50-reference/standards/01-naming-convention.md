@@ -1,17 +1,20 @@
 ---
 Type: Reference
 Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-07'
 Layer: L3
 Class: Gene
 Created: '2026-03-07'
-Updated: '2026-03-07'
-Summary: Naming conventions for files, directories, and frontmatter in the SharedBrain B-OS documentation corpus
+Summary: Naming conventions for files, directories, and frontmatter in the SharedBrain
+  B-OS documentation corpus
 Tags:
-  - standards
-  - naming
-  - conventions
-  - frontmatter
-  - reference
+- standards
+- naming
+- conventions
+- frontmatter
+- reference
 Authority: docs/AGENTS.md
 ---
 
@@ -96,19 +99,7 @@ Legacy files like `ARCHITECTURE_AUDIT.md` use UPPER_SNAKE_CASE. New files must n
 
 Every `.md` document must begin with YAML frontmatter:
 
-```yaml
----
-Type: <State|Reference|Process|Internal|Index|Law>
-Status: <ACTIVE|DRAFT|DEPRECATED|ARCHIVED>
-Layer: <L1|L2|L3|L4|L5>
-Summary: '<one-sentence description — used by AI agents for navigation>'
-Created: 'YYYY-MM-DD'
-Updated: 'YYYY-MM-DD'
-Tags:
-  - kebab-tag
-  - another-tag
----
-```
+```yaml```
 
 ### Required Fields
 

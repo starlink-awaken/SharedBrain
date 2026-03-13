@@ -1,17 +1,9 @@
 ---
-Type: ADR
-Status: Accepted
-Layer: L2
-Phase: 6-9
-Date: 2026-01-15
-Authority: '@Prime, @Architect'
-Summary: Import arrows must flow strictly organs→microkernel→core→spore. No reverse imports. Cross-domain calls within organs use lazy imports guarded by `# noqa: PLC0415`.
-Tags:
-  - layer-architecture
-  - import-discipline
-  - dependency-inversion
-  - architecture
-  - phase-6-9
+Type: Unknown
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
 ---
 
 ## 0. 形式化摘要 ≝
@@ -43,30 +35,6 @@ Constraint: "[!!]" (关键约束)
 **Date:** 2026-01-15
 **Deciders:** @Prime, @Architect
 **Supersedes:** [ADR-001](./ADR-001-layer-dependency-arrow.md) — Layer Dependency Arrow (retrospective)
-
----
-
-## Context
-
-B-OS has a four-layer nucleus:
-
-```
-organs/          ← L4: domain implementations (D-Execution, D-Memory, …)
-nucleus/Z-Microkernel/   ← L3: routing, scheduling, base membrane
-nucleus/Z-Core/          ← L2: interfaces, laws, authority chain
-nucleus/Z-Spore/         ← L1: genome, bootstrap, archetypes
-```
-
-Early development allowed free imports between layers. Circular imports began
-appearing: `base_membrane.py` importing from `D-Execution`, `D-Execution`
-importing from `base_membrane`, tests requiring full daemon initialisation just
-to import a single organ. Import-time coupling made unit tests slow and brittle.
-
-The system also needed a lint-enforced rule, not just a convention, because
-review fatigue meant convention drift went unnoticed.
-
----
-
 ## Decision
 
 **The single-direction rule:**
@@ -134,31 +102,6 @@ if TYPE_CHECKING:
 
 These imports are erased at runtime (never execute) and exist only for IDE
 type checking and mypy/pyright analysis.
-
----
-
-## Rationale
-
-**Prevents circular imports**: If `Z-Microkernel` imported `organs` at module
-level, and `organs` imported `Z-Microkernel`, Python's import system would
-raise `ImportError` or produce partially initialised modules. The layer arrow
-rule makes this structurally impossible.
-
-**Unit test isolation**: Domain tests in `tests/unit/organs/D-Execution/` can
-import a single organ file without triggering the full microkernel initialization.
-`conftest.py` stubs only `BaseMembrane`; no other layers are loaded.
-
-**Audit trail**: Every deliberate boundary crossing is tagged `# noqa: PLC0415`,
-creating a machine-readable index of all cross-domain dependencies. The
-governance tooling in `bin/devtools/governance/` can scan these to produce
-dependency graphs.
-
-**Future extractability**: Because each layer only depends on layers below it,
-any layer can in principle be extracted into a separate package without
-modifying its dependents.
-
----
-
 ## Consequences
 
 ### Positive

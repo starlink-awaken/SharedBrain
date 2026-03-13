@@ -1,3 +1,11 @@
+---
+Type: Unknown
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Updated: '2026-03-14'
+---
+
 # B-OS Operations Runbook
 
 **Audience**: SRE / On-call engineer  
@@ -5,22 +13,6 @@
 **Namespace**: `sharedbrain` (production), `bos-system` (alerting resources)  
 **Metrics port**: `7420/metrics`  
 **Health port**: `8080/health`
-
----
-
-## Quick Reference
-
-| Command | Purpose |
-|---|---|
-| `kubectl get pods -n sharedbrain -l app=sharedbrain-bos` | List daemon pods |
-| `kubectl logs -n sharedbrain -l app=sharedbrain-bos --tail=100` | Tail daemon logs |
-| `curl http://bos:7420/health` | Full health check |
-| `curl http://bos:8080/health/simple` | Liveness probe (fast) |
-| `curl http://bos:7420/metrics` | Prometheus metrics |
-| `bos daemon status` | CLI status summary |
-
----
-
 ## Backup Restore Procedure
 
 **Trigger**: Data corruption detected, or explicit restore request.
@@ -60,45 +52,6 @@
    kubectl scale deploy/sharedbrain-bos -n sharedbrain --replicas=1
    kubectl rollout status deploy/sharedbrain-bos -n sharedbrain
    ```
-
----
-
-## SIGTERM / Pod Killed
-
-**Trigger**: `BOSDaemonDown` alert fires, or pod restart detected.
-
-1. Check if shutdown was graceful:
-   ```bash
-   kubectl logs -n sharedbrain -l app=sharedbrain-bos --previous | grep -i "graceful\|shutdown\|SIGTERM"
-   ```
-
-2. Check for OOMKill:
-   ```bash
-   kubectl describe pod -n sharedbrain -l app=sharedbrain-bos | grep -A5 "Last State\|OOMKilled"
-   ```
-
-3. If not graceful, check for data corruption:
-   ```bash
-   kubectl exec -n sharedbrain $(kubectl get pod -n sharedbrain -l app=sharedbrain-bos -o name) -- \
-     python3 -c "
-   import sqlite3, sys
-   con = sqlite3.connect('/app/data/discovery.db')
-   rows = con.execute('PRAGMA integrity_check').fetchall()
-   ok = len(rows) == 1 and rows[0][0] == 'ok'
-   print('Integrity:', rows[0][0])
-   sys.exit(0 if ok else 1)
-   "
-   ```
-
-4. Review recent OTel traces in Jaeger/Tempo for the span immediately before crash.
-
-5. If repeated restarts (`RESTARTS > 3`), check resource limits:
-   ```bash
-   kubectl top pod -n sharedbrain -l app=sharedbrain-bos
-   ```
-
----
-
 ## Backup Failure Response
 
 **Alert**: `BOSBackupFailed` fires after backup CronJob hasn't run in 25 hours.
@@ -130,51 +83,6 @@
    ```bash
    kubectl exec -n sharedbrain bos-backup-pod -- ls -lh /backup/ | tail -5
    ```
-
----
-
-## Domain Restart
-
-Restart a specific B-OS domain by name:
-
-```bash
-bos domain restart D-<Name>
-## 0. 形式化摘要 ≝
-
-```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
-```
-
-## 🤖 AI Semantic Context
-
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
->
-> **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
->
-> **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
-
-# Example:
-bos domain restart D-Execution
-bos domain restart D-Memory
-```
-
-To restart all domains gracefully:
-```bash
-kubectl rollout restart deploy/sharedbrain-bos -n sharedbrain
-kubectl rollout status deploy/sharedbrain-bos -n sharedbrain
-```
-
----
-
 ## Config Reload (SIGHUP)
 
 Reload daemon configuration without a full restart:
@@ -197,50 +105,6 @@ Verify reload via logs:
 ```bash
 kubectl logs -n sharedbrain -l app=sharedbrain-bos --tail=20 | grep -i "reload\|config"
 ```
-
----
-
-## High Latency Investigation
-
-**Alert**: `BOSHighLatency` — p95 > 2s for 10 minutes.
-
-1. Check current p95 latency from Prometheus:
-   ```bash
-   curl -s http://bos:7420/metrics | grep "bos_http_request_duration_seconds"
-   ```
-
-2. Identify the slowest endpoints:
-   ```bash
-   curl -s http://bos:7420/metrics | grep 'bos_http_request_duration' | sort -t= -k2 -rn | head -10
-   ```
-
-3. Check worker pool saturation:
-   ```bash
-   bos worker status
-   # or
-   curl -s http://bos:7420/health | python3 -m json.tool | grep -A5 '"workers"'
-   ```
-
-4. Check active/stalled tasks:
-   ```bash
-   bos task list --status=running
-   bos task list --status=pending
-   ```
-
-5. Check OTel traces in Jaeger/Grafana Tempo for `bos.rpc_dispatch` spans with `duration > 2s`.
-
-6. Check database health (slow SQLite PRAGMA):
-   ```bash
-   curl -s http://bos:7420/health | python3 -m json.tool | grep -A5 '"database"'
-   ```
-
-7. If worker pool is saturated, scale up temporarily:
-   ```bash
-   kubectl scale deploy/sharedbrain-bos -n sharedbrain --replicas=3
-   ```
-
----
-
 ## Structured Log Access
 
 Logs are emitted as JSON Lines (JSONL) to both stderr and file.
@@ -275,23 +139,6 @@ Override log directory:
 # Set BOS_LOG_DIR env var in deployment to point to PVC
 env BOS_LOG_DIR=/app/logs bos daemon start
 ```
-
----
-
-## OTel Traces
-
-Traces are exported to the OTLP collector configured via `OTEL_EXPORTER_OTLP_ENDPOINT`.  
-Key spans to watch:
-
-| Span | Description |
-|---|---|
-| `bos.health_check` | Full health check duration + component status |
-| `bos.rpc_dispatch` | RPC route dispatch — includes `rpc.uri` attribute |
-| `bos.session_create` | Session creation — includes `session.role_id` |
-| HTTP auto-spans | All routes auto-instrumented by FastAPIInstrumentor |
-
----
-
 ## Escalation
 
 1. **P0** (daemon down, backup failed): Page on-call immediately
