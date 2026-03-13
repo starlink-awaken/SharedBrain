@@ -28,13 +28,13 @@ def register_economy_routes(router: Any) -> None:
             parsed = BOSUri.parse(uri)
             if parsed.resource == "market":
                 mod = importlib.import_module("organs.D_Economy.organs.energy_ledger")
-                get_ledger = getattr(mod, "get_ledger")
+                get_ledger = mod.get_ledger
                 ledger = get_ledger()
                 action = f"market_{parsed.action}" if parsed.action else "market_status"
                 return ledger.call(action, params or {})
             elif parsed.resource == "reputation":
                 mod = importlib.import_module("organs.D_Economy.organs.reputation_ledger")
-                ledger_cls = getattr(mod, "ReputationLedger")
+                ledger_cls = mod.ReputationLedger
                 ledger = ledger_cls()
                 if parsed.action == "report":
                     return ledger.report_outcome(
@@ -73,21 +73,21 @@ def register_economy_routes(router: Any) -> None:
                 return {"status": "ok", "action": "deduct"}
             if action == "adjust_leverage" and params:
                 adjust_fn = getattr(ledger, "adjust_worker_leverage", None) or \
-                            getattr(mod, "Ledger", type("X", (), {"adjust_worker_leverage": lambda *a: None})).adjust_worker_leverage
+                            getattr(mod, "Ledger", type("X", (), {"adjust_worker_leverage": lambda *a: None})).adjust_worker_leverage  # type: ignore[arg-type]
                 if callable(adjust_fn):
                     adjust_fn(params.get("worker_id", ""), params.get("delta", 0))
                 return {"status": "ok", "action": "adjust_leverage"}
-            
+
             # 兼容 EnergyLedger._handle_* 模式
             if hasattr(ledger, "call"):
                 return ledger.call(action, params or {})
-                
+
             return {"status": "ok", "message": f"economy/ledger/{action} stub handled"}
         except (ImportError, AttributeError, RuntimeError) as exc:  # optional D-Economy organ
             return {"status": "error", "message": f"D-Economy stub error: {exc}"}
 
     router.register("economy", "ledger", _economy_ledger_handler)
-    
+
     # ── [Evolution V4] Shortcuts ──
     for res in ("consume", "balance", "query_by_ref"):
         router.register("economy", res, _economy_ledger_handler)

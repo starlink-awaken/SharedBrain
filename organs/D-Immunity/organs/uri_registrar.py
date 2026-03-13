@@ -26,11 +26,11 @@ def register_immunity_routes(router: Any) -> None:
         """Routes to D-Immunity/ImmunityGuard."""
         try:
             mod = importlib.import_module("organs.D_Immunity.organs.immunity_guard")
-            guard_cls = getattr(mod, "ImmunityGuard")
+            guard_cls = mod.ImmunityGuard
             guard = guard_cls()
             parsed = BOSUri.parse(uri)
             action = parsed.resource
-            
+
             # 兼容处理同步/异步调用
             res = guard.call(action, params or {})
             return await res if inspect.isawaitable(res) else res
