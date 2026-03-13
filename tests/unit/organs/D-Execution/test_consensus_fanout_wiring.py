@@ -6,11 +6,7 @@
 """Tests for ConsensusMonitor fanout via record_task_result()."""
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 from unittest.mock import MagicMock
-import time
-
-import pytest
 
 
 def _make_slm():
@@ -53,8 +49,9 @@ def _build_result(worker_id: str = "w1", success: bool = True):
 class TestConsensusFanoutWiring:
     def _slm_with_worker(self, worker_id: str = "w1"):
         """Return an SLM instance with one worker pre-registered."""
-        from organs.D_Execution.organs.swarm_lifecycle_manager import SwarmLifecycleManager
         import threading
+
+        from organs.D_Execution.organs.swarm_lifecycle_manager import SwarmLifecycleManager
 
         slm = object.__new__(SwarmLifecycleManager)
         slm._lock = threading.RLock()
