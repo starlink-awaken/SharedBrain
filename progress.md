@@ -736,3 +736,15 @@
   - `nucleus/Z-Spore/archetypes/life/grand_cycle.py`
   - `tests/unit/nucleus/test_spore_life_import_hygiene.py`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `tests/integration/domains/test_bos_uri_routing.py` 和 `tests/integration/domains/test_cross_domain_uri_calls.py` 从根路径注入 + 裸 `uri_router` 导入收敛到 canonical `nucleus.Z_Microkernel.organs.uri_router`
+- 已新增 `tests/integration/domains/test_uri_import_hygiene.py`，锁定这两份跨域 URI 集成测试不再回退到 `sys.path.insert` / `from uri_router import ...`
+- 已验证：
+  - `tests/integration/domains/test_bos_uri_routing.py`
+  - `tests/integration/domains/test_cross_domain_uri_calls.py`
+  - `tests/integration/domains/test_uri_import_hygiene.py`
+  - 共 `5 passed, 14 xfailed in 0.22s`
+  - 仍存在 `URIRouter.resolve/call` 的未 await warning，这属于现存 `TD-012`（同步测试壳对 async API 的历史债），本轮未扩大范围修复
+  - `tests/integration/domains/test_bos_uri_routing.py`
+  - `tests/integration/domains/test_cross_domain_uri_calls.py`
+  - `tests/integration/domains/test_uri_import_hygiene.py`
+  - 上述目标文件 `ruff check` 全绿
