@@ -207,6 +207,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
     def initialize(self) -> None:
         super().initialize()
         logger.info("[SwarmLifecycleManager] Initialized.")
+        self._emit_lifecycle_event("swarm.started", {"status": "initialized"})
 
     def shutdown(self) -> None:
         """Reap all active workers on shutdown."""
@@ -229,6 +230,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             except (TypeError, ValueError, AttributeError) as exc:
                 logger.debug(f"[SwarmLifecycleManager] Watchdog shutdown error: {exc}")
         super().shutdown()
+        self._emit_lifecycle_event("swarm.stopped", {"status": "shutdown"})
 
     def _ensure_watchdog(self) -> None:
         """Lazily start MetabolicWatchdog only when worker lifecycle tracking is needed."""
@@ -477,6 +479,10 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
                 "running without early stopping."
             )
 
+        self._emit_lifecycle_event(
+            "dispatch.parallel.started",
+            {"batch_id": batch_id, "worker_count": len(handles)},
+        )
         return handles
 
     def set_soul_context(self, soul_context: dict | None) -> None:
@@ -656,6 +662,10 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         logger.debug(
             f"[SwarmLifecycleManager] Task result recorded for '{result.worker_id}': "
             f"success={result.success} eu={result.eu_consumed:.2f}"
+        )
+        self._emit_lifecycle_event(
+            "task.result.recorded",
+            {"worker_id": result.worker_id, "success": result.success, "eu": result.eu_consumed},
         )
 
     def touch_heartbeat(self, worker_id: str) -> None:

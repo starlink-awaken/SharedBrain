@@ -74,6 +74,19 @@ _log = logging.getLogger(__name__)
 
 logger = logging.getLogger(__name__)
 
+
+def _emit_hatcher_event(event_type: str, payload: dict) -> None:
+    """Emit a best-effort EventBus event from Hatcher — never raises."""
+    try:
+        import importlib as _il  # noqa: PLC0415
+
+        _eb = _il.import_module("organs.D_Execution.organs.engine.event_bus")
+        _eb.EventBus.get_instance().publish(
+            _eb.make_event(event_type, "hatcher", payload)
+        )
+    except Exception:  # noqa: BLE001
+        pass
+
 # ─── Constants ────────────────────────────────────────────────────────────────
 
 _DEFAULT_HATCH_TIMEOUT_S: float = 30.0
@@ -218,6 +231,7 @@ class Hatcher(BaseMembrane):
     def initialize(self) -> None:
         super().initialize()
         logger.info("[Hatcher] Initialized.")
+        _emit_hatcher_event("hatcher.initialized", {"status": "ready"})
 
     def shutdown(self) -> None:
         """Terminate all managed workers on shutdown."""
@@ -230,6 +244,7 @@ class Hatcher(BaseMembrane):
                         f"[Hatcher] Shutdown cleanup error for {handle.worker_id}: {exc}"
                     )
         super().shutdown()
+        _emit_hatcher_event("hatcher.shutdown", {"status": "terminated"})
 
     # ─── Public API ───────────────────────────────────────────────────────────
 
@@ -575,6 +590,7 @@ class Hatcher(BaseMembrane):
             f"[Hatcher] ✅ Worker '{worker_id}' hatched successfully "
             f"(pid={process.pid}, eu_budget={eu_budget})"
         )
+        _emit_hatcher_event("hatcher.worker.hatched", {"worker_id": worker_id, "pid": process.pid, "handler": "cli_subprocess"})
         return handle
 
     def _hatch_internal_thread(
@@ -664,6 +680,7 @@ class Hatcher(BaseMembrane):
             f"[Hatcher] ✅ Internal thread worker '{worker_id}' hatched "
             f"(thread_ident={thread.ident}, eu_budget={eu_budget})"
         )
+        _emit_hatcher_event("hatcher.worker.hatched", {"worker_id": worker_id, "handler": "internal_thread"})
         return handle
 
     # ─── Identity injection (all three handler types) ─────────────────────────
@@ -921,6 +938,7 @@ class Hatcher(BaseMembrane):
             f"[Hatcher] ✅ agent_cli worker '{worker_id}' hatched "
             f"(pid={process.pid}, eu_budget={eu_budget}, context_file='{context_file}')"
         )
+        _emit_hatcher_event("hatcher.worker.hatched", {"worker_id": worker_id, "pid": process.pid, "handler": "agent_cli"})
         return handle
 
     def _terminate_thread(self, worker_id: str, reason: str) -> None:
@@ -961,6 +979,7 @@ class Hatcher(BaseMembrane):
                 handle.state = WorkerState.REAPED
 
         logger.info(f"[Hatcher] Thread worker '{worker_id}' terminated (reason='{reason}').")
+        _emit_hatcher_event("hatcher.worker.terminated", {"worker_id": worker_id, "reason": reason, "handler": "internal_thread"})
 
     def _terminate_process(self, handle: WorkerHandle, reason: str) -> None:
         """SIGTERM → 5s grace period → SIGKILL sequence."""
@@ -1000,6 +1019,7 @@ class Hatcher(BaseMembrane):
         with self._lock:
             if handle.worker_id in self._handles:
                 self._handles[handle.worker_id].state = WorkerState.REAPED
+        _emit_hatcher_event("hatcher.worker.terminated", {"worker_id": handle.worker_id, "reason": reason, "handler": "cli_subprocess"})
 
     # ─── BaseMembrane.call dispatch ───────────────────────────────────────────
 

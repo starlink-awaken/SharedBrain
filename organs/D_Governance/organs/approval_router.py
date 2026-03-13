@@ -45,6 +45,19 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
+
+def _emit_governance_event(event_type: str, payload: dict) -> None:
+    """Emit a best-effort EventBus event from ApprovalRouter — never raises."""
+    try:
+        import importlib as _il  # noqa: PLC0415
+
+        _eb = _il.import_module("organs.D_Execution.organs.engine.event_bus")
+        _eb.EventBus.get_instance().publish(
+            _eb.make_event(event_type, "approval_router", payload)
+        )
+    except Exception:  # noqa: BLE001
+        pass
+
 # ---------------------------------------------------------------------------
 # BaseMembrane — try both known import paths, fall back to plain object
 # ---------------------------------------------------------------------------
@@ -247,6 +260,10 @@ class ApprovalRouter(BaseMembrane):
                 self._db_insert_request(req)
 
         _log.debug("Submitted request %s type=%s requester=%s", req.id, request_type, requester)
+        _emit_governance_event(
+            "approval.requested",
+            {"request_id": req.id, "type": request_type, "requester": requester},
+        )
         return req
 
     def route_to_committee(self, request_id: str, committee_id: str) -> bool:
@@ -370,6 +387,11 @@ class ApprovalRouter(BaseMembrane):
 
         _log.debug(
             "Decision recorded for %s: %s by %s", request_id, decision, approver
+        )
+        event_name = "approval.granted" if decision == STATUS_APPROVED else "approval.denied"
+        _emit_governance_event(
+            event_name,
+            {"request_id": request_id, "decision": decision, "approver": approver},
         )
         return True
 
