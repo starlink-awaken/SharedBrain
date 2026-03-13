@@ -13,6 +13,10 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 
 from __future__ import annotations
 
+import sqlite3
+import threading
+import time
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -22,9 +26,6 @@ from __future__ import annotations
 # 功能 ⊢ {Test_Synapse, Synapse_Registry, Registry_Init}
 # =============================================================================
 from contextlib import closing
-import sqlite3
-import threading
-import time
 
 import pytest
 

@@ -9,6 +9,9 @@ Layer: L3
 """
 from __future__ import annotations
 
+import os
+import sqlite3
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -18,8 +21,6 @@ from __future__ import annotations
 # 功能 ⊢ {Test_Dashboard, Dashboard_Enhancement, Enhancement_Init}
 # =============================================================================
 from contextlib import closing
-import os
-import sqlite3
 from unittest.mock import patch
 
 from nucleus.Z_Microkernel.organs.leviathan_dashboard import LeviathanDashboard
@@ -40,6 +41,7 @@ def test_dashboard_render_contains_soul_and_symphony(tmp_path):
         conn.execute(
             'INSERT OR IGNORE INTO sessions (session_id, soul_data) VALUES (\'sess_001\', \'{"identity": {"role_id": "Architect"}}\')'
         )
+        conn.commit()
 
 
     # Mock rendering output

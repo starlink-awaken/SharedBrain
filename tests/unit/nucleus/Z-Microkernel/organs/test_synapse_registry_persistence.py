@@ -29,9 +29,9 @@ Covers:
   - Persisted record survives a fresh registry initialisation
 """
 
-from contextlib import closing
 import json
 import sqlite3
+from contextlib import closing
 from unittest.mock import patch
 
 import pytest

@@ -31,6 +31,13 @@ This scheduler:
 
 from __future__ import annotations
 
+import importlib
+import json
+import logging
+import sqlite3
+import threading
+import uuid
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -40,12 +47,6 @@ from __future__ import annotations
 # 功能 ⊢ {Reflect, GatherStats, StoreInsights, ScheduleCycle}
 # =============================================================================
 from contextlib import closing
-import importlib
-import json
-import logging
-import sqlite3
-import threading
-import uuid
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path

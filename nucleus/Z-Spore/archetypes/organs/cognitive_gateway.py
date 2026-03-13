@@ -24,12 +24,12 @@ Summary: 'HRAM v2.0 cognitive gateway — Synapse → Provider → Model three-l
 # 🧠 认知网关 (Cognitive Gateway v2.2.0 - Leviathan Edition)
 # 职责: 执行 HRAM v2.0 协议，实现 [Synapse -> Provider -> Model] 三层映射与动态套利。
 
-from contextlib import closing
 import json
 import logging
 import os
 import sqlite3
 import time
+from contextlib import closing
 from dataclasses import dataclass
 from typing import Any
 
