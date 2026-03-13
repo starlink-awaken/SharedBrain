@@ -1,3 +1,12 @@
+---
+Type: Unknown
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Unassigned'
+Authority: docs/AGENTS.md
+Updated: '2026-03-13'
+---
+
 
 ## 0. 形式化摘要 ≝
 

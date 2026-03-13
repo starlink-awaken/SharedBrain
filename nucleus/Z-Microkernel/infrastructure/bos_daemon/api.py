@@ -521,7 +521,11 @@ def _check_workers() -> dict[str, Any]:
     """Return active worker count from the discovery DB."""
     try:
         if not _DISCOVERY_DB.exists():
-            return {"status": "healthy", "active_count": 0}
+            return {
+                "status": "unavailable",
+                "active_count": 0,
+                "detail": "discovery database missing",
+            }
 
         with managed_connection(
             sqlite3.connect(f"file:{_DISCOVERY_DB}?mode=ro", uri=True, timeout=2.0)
@@ -537,7 +541,11 @@ def _check_workers() -> dict[str, Any]:
                 ).fetchone()
             except sqlite3.OperationalError as exc:
                 if "no such table" in str(exc).lower():
-                    return {"status": "healthy", "active_count": 0}
+                    return {
+                        "status": "unavailable",
+                        "active_count": 0,
+                        "detail": "service_nodes table missing",
+                    }
                 raise
         count = int(row[0]) if row else 0
         return {"status": "healthy", "active_count": count}
@@ -545,12 +553,26 @@ def _check_workers() -> dict[str, Any]:
         return {"status": "unknown", "active_count": 0}
 
 
+def _check_daemon_runtime(uptime_seconds: int) -> dict[str, Any]:
+    """Report daemon runtime health based on core serving dependencies."""
+    router_ready, _ = _ensure_router_loaded()
+    router_status = "ok" if router_ready else "unavailable"
+    session_status = "ok" if _session_manager_available else "unavailable"
+    status = "healthy" if router_ready and _session_manager_available else "degraded"
+    return {
+        "status": status,
+        "uptime_seconds": uptime_seconds,
+        "router": router_status,
+        "session_manager": session_status,
+    }
+
+
 def _overall_status(components: dict[str, dict[str, Any]]) -> str:
     """Derive overall health from component statuses."""
     statuses = {v.get("status") for v in components.values()}
     if "error" in statuses:
         return "unhealthy"
-    if "unavailable" in statuses or "unknown" in statuses:
+    if "degraded" in statuses or "unavailable" in statuses or "unknown" in statuses:
         return "degraded"
     return "healthy"
 
@@ -581,7 +603,7 @@ async def health_endpoint() -> dict[str, Any]:
         span.set_attribute("bos.uptime_seconds", uptime)
 
         components: dict[str, Any] = {
-            "daemon": {"status": "healthy", "uptime_seconds": uptime},
+            "daemon": _check_daemon_runtime(uptime),
             "mcp_server": _check_mcp_server(),
             "database": _check_database(),
             "workers": _check_workers(),

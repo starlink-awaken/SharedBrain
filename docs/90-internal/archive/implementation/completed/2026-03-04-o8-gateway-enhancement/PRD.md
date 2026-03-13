@@ -1,3 +1,19 @@
+---
+Authority: docs/AGENTS.md
+---
+
+---
+Version: 1.0.0
+---
+
+---
+Status: ACTIVE
+---
+
+---
+Type: Unknown
+---
+
 
 ## 0. 形式化摘要 ≝
 

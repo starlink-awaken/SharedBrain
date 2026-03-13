@@ -1,0 +1,1561 @@
+{
+  "timestamp": "2026-03-13T23:59:24.974185",
+  "duration_seconds": 0.3,
+  "parameters": {
+    "dry_run": false,
+    "min_score": 70.0
+  },
+  "statistics": {
+    "total_scanned": 96,
+    "total_issues_found": 437,
+    "total_issues_fixed": 38,
+    "files_modified": 95,
+    "files_skipped": 190,
+    "auto_fix_success_rate": 8.755760368663594
+  },
+  "top_improvements": [
+    {
+      "file_path": "docs/90-internal/archive/implementation/completed/2025-03-06-scan-python-efficiency-issues/PRD.md",
+      "pre_score": 65,
+      "post_score": 95,
+      "issues_before": 2,
+      "issues_after": 1,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "naming"
+      ]
+    },
+    {
+      "file_path": "docs/00-overview/04-code-of-conduct.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/25-implementation/active/20260303-holo-swarm-evolution/README.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/25-implementation/milestones/completed/Phase-1-Foundation.md",
+      "pre_score": 45,
+      "post_score": 60,
+      "issues_before": 7,
+      "issues_after": 6,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "naming",
+        "naming"
+      ]
+    },
+    {
+      "file_path": "docs/25-implementation/milestones/completed/Phase-6-Completion.md",
+      "pre_score": 45,
+      "post_score": 60,
+      "issues_before": 7,
+      "issues_after": 6,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "naming",
+        "naming"
+      ]
+    },
+    {
+      "file_path": "docs/25-implementation/milestones/completed/Phase-2-Federation.md",
+      "pre_score": 45,
+      "post_score": 60,
+      "issues_before": 7,
+      "issues_after": 6,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "naming",
+        "naming"
+      ]
+    },
+    {
+      "file_path": "docs/25-implementation/milestones/completed/Phase-5-Hardening.md",
+      "pre_score": 45,
+      "post_score": 60,
+      "issues_before": 7,
+      "issues_after": 6,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "naming",
+        "naming"
+      ]
+    },
+    {
+      "file_path": "docs/25-implementation/milestones/completed/Phase-3-Integration.md",
+      "pre_score": 45,
+      "post_score": 60,
+      "issues_before": 7,
+      "issues_after": 6,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "naming",
+        "naming"
+      ]
+    },
+    {
+      "file_path": "docs/50-reference/technical-reserve/README.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/50-reference/technical-notes/README.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    }
+  ],
+  "all_results": [
+    {
+      "file_path": "docs/AGENTS.md",
+      "pre_score": 55,
+      "post_score": 65,
+      "issues_before": 5,
+      "issues_after": 5,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "naming"
+      ]
+    },
+    {
+      "file_path": "docs/30-user-guides/33-cli-guide.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/40-operations/42-deployment-guide.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/00-overview/06-roadmap.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/00-overview/05-agents.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/00-overview/05-getting-started.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/00-overview/08-repository-boundaries.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/00-overview/04-code-of-conduct.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/00-overview/feature-maturity.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/00-overview/02-quick-start.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/00-overview/03-contributing.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/AGENTS.md",
+      "pre_score": 55,
+      "post_score": 65,
+      "issues_before": 5,
+      "issues_after": 5,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "naming"
+      ]
+    },
+    {
+      "file_path": "docs/50-reference/52-devtools-catalog.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/50-reference/50-api-reference.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/50-reference/51-developer-guide.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/50-reference/AGENTS.md",
+      "pre_score": 55,
+      "post_score": 65,
+      "issues_before": 5,
+      "issues_after": 5,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "naming"
+      ]
+    },
+    {
+      "file_path": "docs/50-reference/53-architecture-simplified.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/25-implementation/milestones/2026-03-07-final-cleanup-plan.md",
+      "pre_score": 55,
+      "post_score": 65,
+      "issues_before": 5,
+      "issues_after": 5,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "naming"
+      ]
+    },
+    {
+      "file_path": "docs/25-implementation/active/20260303-120000-create-uri-router-enhancement-prd.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/25-implementation/active/20260303-holo-swarm-evolution/README.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/25-implementation/milestones/completed/Phase-1-Foundation.md",
+      "pre_score": 45,
+      "post_score": 60,
+      "issues_before": 7,
+      "issues_after": 6,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "naming",
+        "naming"
+      ]
+    },
+    {
+      "file_path": "docs/25-implementation/milestones/completed/Phase-6-Completion.md",
+      "pre_score": 45,
+      "post_score": 60,
+      "issues_before": 7,
+      "issues_after": 6,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "naming",
+        "naming"
+      ]
+    },
+    {
+      "file_path": "docs/25-implementation/milestones/completed/Phase-2-Federation.md",
+      "pre_score": 45,
+      "post_score": 60,
+      "issues_before": 7,
+      "issues_after": 6,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "naming",
+        "naming"
+      ]
+    },
+    {
+      "file_path": "docs/25-implementation/milestones/completed/Phase-5-Hardening.md",
+      "pre_score": 45,
+      "post_score": 60,
+      "issues_before": 7,
+      "issues_after": 6,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "naming",
+        "naming"
+      ]
+    },
+    {
+      "file_path": "docs/25-implementation/milestones/completed/Phase-3-Integration.md",
+      "pre_score": 45,
+      "post_score": 60,
+      "issues_before": 7,
+      "issues_after": 6,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "naming",
+        "naming"
+      ]
+    },
+    {
+      "file_path": "docs/50-reference/technical-reserve/reserve-alma-metamemory.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/50-reference/technical-reserve/reserve-thinking-states.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/50-reference/technical-reserve/README.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/50-reference/technical-reserve/reserve-leakage-controller.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/50-reference/technical-notes/README.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/50-reference/standards/README.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/2026-03-01-organization-summary-zh.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/README.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/README.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/reports/2026-03-07-file-management/04-completion-notice-zh.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/reports/2026-03-07-file-management/01-implementation-report.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/reports/2026-03-07-file-management/03-summary-zh.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/reports/2026-03-07-file-management/README.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/reports/2026-03-07-file-management/00-proposal-zh.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/reports/2026-03-07-file-management/02-final-migration-report.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/reports/2026-03-07-cleanup/01-deprecated-files-cleanup.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/reports/2026-03-07-cleanup/03-compatibility-cleanup.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/reports/2026-03-07-cleanup/04-cleanup-completion-notice-zh.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/reports/2026-03-07-cleanup/README.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/reports/2026-03-07-cleanup/02-code-cleanup-notice-zh.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/adr/ADR-001-layer-dependency-arrow.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/adr/ADR-009-symlink-architecture.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/adr/ADR-011-cognitive-loop.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/adr/ADR-004-symlink-architecture-kernel-visibility.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/adr/ADR-002-base-membrane-pattern.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/adr/ADR-003-bos-uri-cross-domain-protocol.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/adr/ADR-007-base-membrane-organ-pattern.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/adr/ADR-014-no-new-domains.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/adr/README.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/adr/ADR-005-underscore-alias-import-convention.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/adr/ADR-013-monitoring-aop.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/adr/ADR-012-structured-errors.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/adr/ADR-006-bos-uri-protocol.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/debt/01-test-fixes-needed.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/debt/README.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/rfc/RFC-2026-001-URI-Tracing.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/reports/2026-03-04-file-organization.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/reports/2026-03-11-dexecution-import-hygiene-policy.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/reports/2026-03-11-product-user-gap-review.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/reports/2026-03-11-stability-governance-charter.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/reports/2026-03-04-phase4-remediation.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/reports/2026-03-04-governance-progress.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/governance/reports/2026-03-04-governance-complete.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/architecture-process/2026-03-01-reorganization-complete.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/architecture-process/2026-03-02-architecture-consolidation-summary.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/architecture-process/2026-03-01-scripts-bin-merge-plan.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/architecture-process/2026-03-02-architecture-cleanup-summary.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/architecture-process/2026-03-01-architecture-audit.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/architecture-process/2026-03-01-file-management-architecture.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/architecture-process/2026-03-02-architecture-consolidation-plan.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/architecture-process/2026-03-01-root-reorganization-plan.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/architecture-process/2026-03-01-reorganization-plan.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/architecture-process/2026-03-02-architecture-todo.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/implementation/completed/2026-03-02-harness-v2-completion-summary.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/implementation/completed/2026-03-02-formal-summaries/p1-1-ast-path-scanner-summary.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/implementation/completed/2026-03-05-unit-test-coverage-analysis/coverage_analysis_report.md",
+      "pre_score": 55,
+      "post_score": 65,
+      "issues_before": 5,
+      "issues_after": 5,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "naming"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/implementation/completed/2026-03-05-unit-test-coverage-analysis/PRD.md",
+      "pre_score": 55,
+      "post_score": 65,
+      "issues_before": 5,
+      "issues_after": 5,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "naming"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/implementation/completed/2026-03-05-analyze-docs-agent-perspective/PRD.md",
+      "pre_score": 55,
+      "post_score": 65,
+      "issues_before": 5,
+      "issues_after": 5,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "naming"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/implementation/completed/2026-03-02-architecture-repair/final-session-summary.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/implementation/completed/2026-03-02-architecture-repair/implementation-progress.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/implementation/completed/2026-03-02-architecture-repair/final-summary.md",
+      "pre_score": 55,
+      "post_score": 70,
+      "issues_before": 5,
+      "issues_after": 4,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/implementation/completed/2026-03-03-interpret-sharedbrain-architecture-first-principles/prd.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/implementation/completed/2025-03-06-scan-python-efficiency-issues/PRD.md",
+      "pre_score": 65,
+      "post_score": 95,
+      "issues_before": 2,
+      "issues_after": 1,
+      "issues_fixed": 1,
+      "fixable_issues": [
+        "frontmatter",
+        "naming"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/implementation/completed/architecture/02-final-consolidation-summary.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/implementation/completed/architecture/01-consolidation-report.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/implementation/completed/architecture/03-import-fix-summary.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/implementation/completed/2026-03-03-uri-router-metrics-instrumentation/prd.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/implementation/completed/2026-03-04-o8-gateway-enhancement/PRD.md",
+      "pre_score": 55,
+      "post_score": 65,
+      "issues_before": 5,
+      "issues_after": 5,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "naming"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/implementation/completed/2026-03-03-sharedbrain-namespace-hard-membrane-roadmap/prd.md",
+      "pre_score": 60,
+      "post_score": 70,
+      "issues_before": 4,
+      "issues_after": 4,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter"
+      ]
+    },
+    {
+      "file_path": "docs/90-internal/archive/implementation/completed/2026-03-04-o4-o7-o8-architecture-packages/PRD.md",
+      "pre_score": 55,
+      "post_score": 65,
+      "issues_before": 5,
+      "issues_after": 5,
+      "issues_fixed": 0,
+      "fixable_issues": [
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "frontmatter",
+        "naming"
+      ]
+    }
+  ]
+}

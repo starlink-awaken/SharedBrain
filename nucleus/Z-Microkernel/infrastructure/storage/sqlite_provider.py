@@ -23,6 +23,7 @@ import logging
 import os
 import sqlite3
 import threading
+from contextlib import contextmanager
 from typing import Any
 
 from nucleus.interfaces.storage import IRelationalProvider
@@ -131,4 +132,21 @@ class SQLiteRelationalPlugin(IRelationalProvider):
             raise TransactionFailedError(f"Query one failed: {e}") from e
 
     def begin_transaction(self) -> Any:
-        return self._get_conn()
+        @contextmanager
+        def _transaction() -> Any:
+            conn = self._get_conn()
+            try:
+                yield conn
+                conn.commit()
+            except Exception:
+                conn.rollback()
+                raise
+            finally:
+                try:
+                    conn.close()
+                except sqlite3.Error as e:
+                    _log.warning("db connection close failed: %s", e)
+                finally:
+                    self._local.conn = None
+
+        return _transaction()

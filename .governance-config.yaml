@@ -1,0 +1,234 @@
+# D-Logos Governance Configuration
+# 文档治理系统配置文件
+
+version: "2.0"
+last_updated: 2026-03-13
+
+# =============================================================================
+# Quality Probe Configuration
+# =============================================================================
+quality:
+  # 评分权重
+  weights:
+    critical: 15
+    major: 10
+    minor: 5
+    info: 1
+  
+  # 通过阈值
+  pass_threshold: 85.0
+  warning_threshold: 70.0
+  
+  # 必需字段
+  required_fields:
+    markdown:
+      - Type
+      - Status
+      - Version
+      - Owner
+      - Authority
+    python:
+      - Type
+      - Status
+  
+  # 替代字段（用于兼容性）
+  alternative_fields:
+    Version: [Updated, Created]
+    Owner: [Author, Maintainer]
+  
+  # 启用的检查项
+  enabled_checks:
+    - frontmatter
+    - naming
+    - formal_summary
+    - ai_context
+  
+  # 命名规范
+  naming:
+    pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*\\.md$"
+    description: "小写字母、数字、连字符"
+
+# =============================================================================
+# Auto-Fix Engine Configuration
+# =============================================================================
+auto_fix:
+  # 默认干跑模式
+  dry_run_by_default: true
+  
+  # 修复前备份
+  backup_before_fix: true
+  backup_dir: ".backup/auto-fix"
+  
+  # 启用的修复策略
+  enabled_strategies:
+    - frontmatter
+    - formal_summary
+    - ai_context
+  
+  # 自动填充值
+  default_values:
+    Status: "ACTIVE"
+    Version: "1.0.0"
+    Owner: "@Unassigned"
+  
+  # 跳过自动修复的文件模式
+  skip_patterns:
+    - "**/archive/**"
+    - "**/deprecated/**"
+    - "**/*.bak"
+
+# =============================================================================
+# Meta-Validate Configuration
+# =============================================================================
+meta_validate:
+  # 验证样本大小
+  sample_size: 30
+  min_sample_size: 10
+  max_sample_size: 100
+  
+  # 阈值配置
+  thresholds:
+    accuracy: 0.85
+    precision: 0.80
+    recall: 0.80
+    max_false_positive_rate: 0.10
+    max_false_negative_rate: 0.15
+  
+  # 手动验证规则（简化版）
+  manual_checks:
+    frontmatter: "starts_with_---"
+    formal_summary: "contains_形式化摘要"
+    ai_context: "contains_AI_Semantic_Context"
+
+# =============================================================================
+# Authority Graph Configuration
+# =============================================================================
+authority_graph:
+  # 分析选项
+  detect_cycles: true
+  detect_orphans: true
+  detect_broken_links: true
+  
+  # 图分析深度
+  max_depth: 10
+  
+  # 影响力计算权重
+  influence_weights:
+    referenced_by: 2.0
+    references: 1.0
+  
+  # 可视化选项
+  visualization:
+    format: "ascii"  # ascii, dot, json
+    max_nodes: 100   # 超过此数量只显示部分
+
+# =============================================================================
+# Benchmark Suite Configuration
+# =============================================================================
+benchmark:
+  # 数据保留
+  history_retention: 100
+  data_dir: "logs/benchmarks"
+  
+  # 性能阈值
+  performance:
+    min_scan_speed: 1000  # docs/s
+    max_scan_time: 500    # ms (for full scan)
+  
+  # 质量告警
+  alerts:
+    on_score_regression: true
+    regression_threshold: -5.0  # 分数下降超过 5 分告警
+    on_pass_rate_drop: true
+    pass_rate_drop_threshold: -10.0  # 通过率下降超过 10% 告警
+  
+  # 报告生成
+  report:
+    auto_generate: true
+    formats: ["json", "markdown"]
+    include_trends: true
+    trend_periods: ["7d", "30d", "90d"]
+
+# =============================================================================
+# CI/CD Integration Configuration
+# =============================================================================
+ci_cd:
+  # GitHub Action 配置
+  github_actions:
+    enabled: true
+    workflow_file: ".github/workflows/docs-quality-gate.yml"
+    
+    # 触发条件
+    triggers:
+      pull_request:
+        paths:
+          - "docs/**/*.md"
+          - "nucleus/**/*.md"
+          - "organs/**/*.md"
+      push:
+        branches: ["main"]
+        paths: ["docs/**/*.md"]
+    
+    # 质量门禁
+    quality_gates:
+      min_average_score: 75.0
+      max_critical_issues: 0
+      max_major_issues: 5
+  
+  # PR 评论
+  pr_comments:
+    enabled: true
+    header: "docs-quality-report"
+    hide_old_comments: true
+
+# =============================================================================
+# Extension Points (未来 Code 文档支持)
+# =============================================================================
+extensions:
+  # 支持的语言
+  languages:
+    - markdown
+    - python
+    # 未来扩展
+    # - typescript
+    # - go
+    # - rust
+  
+  # Python 文档特定配置
+  python:
+    extract_docstrings: true
+    extract_imports: true
+    extract_classes: true
+    extract_functions: true
+    
+    # Docstring 风格
+    docstring_style: "google"  # google, numpy, sphinx
+  
+  # 跨文档引用追踪
+  cross_references:
+    enabled: true
+    track_markdown_to_code: true
+    track_code_to_markdown: true
+    
+    # 断裂链接检查
+    check_broken_refs: true
+    auto_fix_broken_refs: false
+
+# =============================================================================
+# Logging and Debugging
+# =============================================================================
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  
+  # 文件日志
+  file_logging:
+    enabled: true
+    path: "logs/governance.log"
+    max_size_mb: 10
+    backup_count: 3
+  
+  # 详细输出
+  verbose:
+    show_timings: true
+    show_memory_usage: false

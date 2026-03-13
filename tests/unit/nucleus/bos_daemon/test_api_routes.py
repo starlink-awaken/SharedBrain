@@ -89,6 +89,27 @@ class TestHealthEndpoint:
         assert daemon["status"] == "healthy"
         assert "uptime_seconds" in daemon
 
+    def test_health_daemon_component_degrades_when_router_unavailable(self, client, monkeypatch):
+        import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as _api_mod
+
+        monkeypatch.setattr(_api_mod, "_check_mcp_server", lambda: {"status": "healthy", "port": 7421})
+        monkeypatch.setattr(
+            _api_mod,
+            "_check_database",
+            lambda: {"status": "healthy", "path": str(_api_mod._DISCOVERY_DB)},
+        )
+        monkeypatch.setattr(_api_mod, "_check_workers", lambda: {"status": "healthy", "active_count": 1})
+        monkeypatch.setattr(_api_mod, "_ensure_router_loaded", lambda: (False, None))
+        monkeypatch.setattr(_api_mod, "_session_manager_available", False)
+
+        data = client.get("/health").json()
+        daemon = data["components"]["daemon"]
+
+        assert daemon["status"] == "degraded"
+        assert daemon["router"] == "unavailable"
+        assert daemon["session_manager"] == "unavailable"
+        assert data["status"] == "degraded"
+
     def test_health_has_timestamp(self, client):
         data = client.get("/health").json()
         assert "timestamp" in data
@@ -104,7 +125,7 @@ class TestHealthEndpoint:
         assert db_path.endswith("/data/discovery.db")
         assert "/nucleus/Z-Microkernel/infrastructure/data/" not in db_path
 
-    def test_check_workers_without_service_nodes_table_returns_healthy_zero(self, tmp_path):
+    def test_check_workers_without_service_nodes_table_returns_unavailable_zero(self, tmp_path):
         import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as _api_mod
 
         db_path = tmp_path / "discovery.db"
@@ -117,7 +138,23 @@ class TestHealthEndpoint:
         finally:
             _api_mod._DISCOVERY_DB = original
 
-        assert result == {"status": "healthy", "active_count": 0}
+        assert result["status"] == "unavailable"
+        assert result["active_count"] == 0
+
+    def test_check_workers_without_discovery_db_returns_unavailable_zero(self, tmp_path):
+        import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as _api_mod
+
+        db_path = tmp_path / "missing-discovery.db"
+
+        original = _api_mod._DISCOVERY_DB
+        _api_mod._DISCOVERY_DB = db_path
+        try:
+            result = _api_mod._check_workers()
+        finally:
+            _api_mod._DISCOVERY_DB = original
+
+        assert result["status"] == "unavailable"
+        assert result["active_count"] == 0
 
 
 # =============================================================================

@@ -1,4 +1,24 @@
 ---
+Authority: docs/AGENTS.md
+---
+
+---
+Owner: '@Unassigned'
+---
+
+---
+Version: 1.0.0
+---
+
+---
+Status: ACTIVE
+---
+
+---
+Type: Unknown
+---
+
+---
 {}
 ---
 

@@ -1,0 +1,171 @@
+HEALTH/STATUS/METRICS AUDIT — EVIDENCE CHECKLIST
+================================================
+
+EVIDENCE ITEM 1: Daemon Always Reports "Healthy"
+File: nucleus/Z-Microkernel/infrastructure/bos_daemon/api.py
+Lines: 583-588
+Code:
+  components: dict[str, Any] = {
+      "daemon": {"status": "healthy", "uptime_seconds": uptime},  # ← HARDCODED
+      "mcp_server": _check_mcp_server(),
+      "database": _check_database(),
+      "workers": _check_workers(),
+  }
+Verification:
+  ✓ Grepped for "daemon.*healthy" — found only one assignment
+  ✓ No conditional logic that could change daemon status to "degraded"/"unhealthy"
+  ✓ Compare to other components: mcp_server, database, workers have dynamic checks
+  ✓ Test confirms: test_health_endpoint.py:54-58 asserts daemon is always healthy
+
+---
+
+EVIDENCE ITEM 2: Workers Report "Healthy" When DB Missing
+File: nucleus/Z-Microkernel/infrastructure/bos_daemon/api.py
+Lines: 520-545 (_check_workers function)
+Code:
+  if not _DISCOVERY_DB.exists():
+      return {"status": "healthy", "active_count": 0}
+  ...
+  except sqlite3.OperationalError as exc:
+      if "no such table" in str(exc).lower():
+          return {"status": "healthy", "active_count": 0}
+Verification:
+  ✓ Line 523: DB doesn't exist → returns "healthy"
+  ✓ Line 540: DB exists but table missing → returns "healthy"
+  ✓ Line 544: DB error → returns "unknown"
+  ✓ Inconsistency confirmed: same symptom (no workers) returns both "healthy" and "unknown"
+
+---
+
+EVIDENCE ITEM 3: EU Balance Hardcoded to Environment Variable
+File: nucleus/Z-Microkernel/infrastructure/bos_daemon/api.py
+Lines: 726-731 (metrics_endpoint function)
+Code:
+  try:
+      eu_balance = float(os.environ.get("BOS_EU_BALANCE", "0"))
+  except ValueError:
+      eu_balance = 0.0
+  collector.set("bos_eu_balance", eu_balance)
+Verification:
+  ✓ Line 728: Reads from BOS_EU_BALANCE env var only
+  ✓ No code path to query EnergyLedger or accounting system
+  ✓ Default value "0" will be used if env var not set
+  ✓ No test sets BOS_EU_BALANCE, so all CI runs default to 0
+  ✓ Alert rule references eu_balance but it never changes from 0
+
+---
+
+EVIDENCE ITEM 4: CLI Subsystem Checks Are Filesystem-Only
+File: bin/bos_cli/status.py
+Functions: _probe_metrics, _probe_alerts, _probe_workers, _probe_evolution
+Evidence:
+  _probe_metrics (line 247):
+    ✓ Calls _module_source_exists("organs.D_Monitoring.organs.metrics_collector")
+    ✓ Returns {"available": True} if module file exists
+    ✓ Comments say "mode": "passive" — doesn't actually verify operation
+  
+  _probe_alerts (line 263):
+    ✓ Checks if organs.D_Monitoring.organs.alert_router file exists
+    ✓ Returns {"available": True} without trying to import or instantiate
+    ✓ Hard-codes "active_count": 0 regardless
+  
+  _probe_workers (line 279):
+    ✓ Comments state: "Avoid instantiating WorkerRegistry because that import 
+       path currently drags in runtime membranes and security side effects"
+    ✓ Never tries to get real worker count
+    ✓ Returns "count": 0 always
+Verification:
+  ✓ Grepped all three functions: no import attempts
+  ✓ No runtime verification of module functionality
+  ✓ Only filesystem checks: .exists() on module paths
+
+---
+
+EVIDENCE ITEM 5: Alert Rules Reference Non-Existent Metrics
+File: config/alerts.yaml
+Alerts that cannot trigger:
+  1. eu_balance_low: condition "eu_balance < 100"
+     → eu_balance always 0 (from env var default)
+     → This rule would only trigger if BOS_EU_BALANCE env var set AND < 100
+     → No CI/test sets this var
+     → ALERT NEVER TRIGGERS
+  
+  2. worker_crash: condition "worker_error_rate > 0.5"
+     → Grepped codebase: no code sets "worker_error_rate" metric
+     → metrics_collector has no worker_error_rate counter
+     → ALERT NEVER TRIGGERS
+  
+  3. high_latency: condition "p99_latency_ms > 2000"
+     → metrics middleware records durations as observations
+     → No p99 percentile calculation in metrics_endpoint
+     → Only raw histogram stored, not computed percentiles
+     → ALERT NEVER TRIGGERS
+Verification:
+  ✓ grep -r "worker_error_rate" nucleus/ → 0 results
+  ✓ grep -r "p99_latency" nucleus/ → 0 results
+  ✓ grep -r "daemon_healthy" nucleus/ → 0 results (alert rule references this too)
+  ✓ Only "eu_balance" is recorded, and always as 0 in tests
+
+---
+
+EVIDENCE ITEM 6: Tests Verify Schema, Not Truthfulness
+File: tests/unit/test_health_endpoint.py
+Test: test_health_daemon_always_healthy (lines 54-58)
+Code:
+  def test_health_daemon_always_healthy() -> None:
+      """daemon component must always report healthy."""
+      response = client.get("/health")
+      daemon = response.json()["components"]["daemon"]
+      assert daemon["status"] == "healthy"
+Verification:
+  ✓ Test passes because code is hardcoded to "healthy"
+  ✓ Docstring says "must always report healthy" — this is by design (wrong design)
+  ✓ No scenario where test would catch daemon reporting something else
+  ✓ Test doesn't mock _router_available=False to verify degradation
+
+File: tests/unit/nucleus/test_health_contracts.py
+Tests: test_health_response_is_json, test_health_validates_formal_schema
+Verification:
+  ✓ Schema validation (JSON structure) passes
+  ✓ Status enum validation passes
+  ✓ No tests verify that status value reflects actual system state
+  ✓ No tests mock component failures to verify degraded/unhealthy responses
+
+---
+
+EVIDENCE ITEM 7: Inconsistent Status Field Types
+Files showing different conventions:
+  1. api.py:592: `"status": overall` where overall is string "healthy"/"degraded"/"unhealthy"
+  2. organs/D-Immunity/organs/health_check.py:249: `"status": overall_status.value` where HealthStatus is Enum
+  3. nucleus/Z-Microkernel/orchestrator/lifecycle/health_monitor.py:134: `"status": status` string
+  4. bin/bos_cli/status.py:550: Returns human text "✅ online" vs "○ offline"
+Verification:
+  ✓ Multiple status field representations exist
+  ✓ Aggregation code must normalize between formats
+  ✓ Risk of silent type conversion errors
+
+---
+
+EVIDENCE ITEM 8: No Runtime Operational Verification in CLI
+File: bin/bos_cli/status.py
+Comment at _probe_workers (line 279):
+  """Passively detect worker subsystem availability.
+  
+  Avoid instantiating WorkerRegistry because that import path currently
+  drags in runtime membranes and security side effects."""
+Verification:
+  ✓ Developers intentionally avoided runtime checks to prevent side effects
+  ✓ This is a design decision, but consequence is: status is unreliable
+  ✓ "passive" mode never answers "is this actually working?" question
+  ✓ Same applies to metrics, alerts, evolution probes
+
+---
+
+SUMMARY OF VERIFICATION
+
+Total Issues Found: 8
+All Evidence: Code inspection verified
+Confidence Level: 95%+ (code is directly readable)
+Deployment Risk: MEDIUM (users see "HEALTHY" when subsystems offline)
+Estimated Fix Time: 2-3 developer days (5 fixes, each 4-12 hours)
+

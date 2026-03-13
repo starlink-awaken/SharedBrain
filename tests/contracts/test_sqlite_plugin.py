@@ -62,6 +62,13 @@ class TestSQLiteRelationalPlugin(unittest.TestCase):
         results = self.provider.query("SELECT * FROM test_tbl WHERE name=?", ("Dave",))
         self.assertEqual(len(results), 0)
 
+    def test_begin_transaction_closes_connection_on_exit(self):
+        with self.provider.begin_transaction() as conn:
+            conn.execute("INSERT INTO test_tbl (name) VALUES (?)", ("Eve",))
+
+        with self.assertRaisesRegex(Exception, "closed"):
+            conn.execute("SELECT 1")
+
     def test_exception_wrapping(self):
         with self.assertRaises(TransactionFailedError):
             self.provider.execute("SELECT * FROM non_existent_table")
