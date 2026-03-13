@@ -16,12 +16,12 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 from __future__ import annotations
 
 # =============================================================================
-# 0. 形式化摘要 ≝
+# 0. Formal Summary
 # =============================================================================
 # Main ≡ Module
-# 内涵 ≝ {Main}
-# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Main)}
-# 功能 ⊢ {Init_Main, Execute_Main, Validate_Main}
+# Extension  : {Main}
+# Supersets  : {e | e ∈ Bin ∧ implements(e, Main)}
+# Functions  : {Init_Main, Execute_Main, Validate_Main}
 # =============================================================================
 
 if __name__ == "__main__" and __package__ is None:
@@ -473,6 +473,8 @@ def handle_health(args):  # noqa: C901
             sys.exit(EXIT_ERROR)
         return
 
+    # Clear progress indicator before final output
+    print(" " * 30, end="\r", flush=True)
     console.rule("[bold cyan]B-OS CLI Health Check")
 
     if issues:
@@ -1596,7 +1598,47 @@ def handle_mcp(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(
+    # -------------------------------------------------------------------------
+    # _BosParser — argparse subclass that surfaces "did you mean?" suggestions
+    # when the user types an unknown command.
+    # -------------------------------------------------------------------------
+    import difflib as _difflib
+
+    class _BosParser(argparse.ArgumentParser):
+        """ArgumentParser that prints "did you mean?" hints on typos."""
+
+        # Populated after subparsers are registered (see below)
+        _valid_commands: list[str] = []
+
+        def error(self, message: str) -> None:  # type: ignore[override]
+            # Try to extract the unknown token from the argparse error string.
+            # argparse messages look like: "argument command: invalid choice: 'typo' …"
+            unknown = None
+            for prefix in ("invalid choice: ", "unrecognized arguments: "):
+                if prefix in message:
+                    rest = message.split(prefix, 1)[1]
+                    unknown = rest.split()[0].strip("'\"")
+                    break
+
+            if unknown and self._valid_commands:
+                close = _difflib.get_close_matches(
+                    unknown, self._valid_commands, n=3, cutoff=0.55
+                )
+                if close:
+                    suggestions = "  ".join(close)
+                    sys.stderr.write(
+                        f"bos: unknown command '{unknown}'.\n"
+                        f"Did you mean one of these?  {suggestions}\n\n"
+                    )
+                else:
+                    sys.stderr.write(f"bos: unknown command '{unknown}'.\n\n")
+                sys.stderr.write(
+                    "Run 'bos --help' to see all available commands.\n"
+                )
+                sys.exit(EXIT_USAGE)
+            super().error(message)
+
+    parser = _BosParser(
         description="SharedBrain B-OS Command Line Interface",
         formatter_class=argparse.RawTextHelpFormatter,
         epilog=(
@@ -1998,6 +2040,9 @@ def main():
 
     # UX-01: daemon — process lifecycle management (start/stop/status/logs)
     register_daemon_parser(subparsers)
+
+    # Populate did-you-mean list from all registered subcommands
+    _BosParser._valid_commands = list(subparsers.choices.keys())
 
     args = parser.parse_args()
 

@@ -16,12 +16,12 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
 # =============================================================================
-# 0. 形式化摘要 ≝
+# 0. Formal Summary
 # =============================================================================
 # Status_CLI ≡ Module
-# 内涵 ≝ {handle_bos_status, register_status_parser, collect_system_status}
-# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Status_CLI)}
-# 功能 ⊢ {System_Health, Domain_Maturity, Alert_Summary}
+# Extension  : {handle_bos_status, register_status_parser, collect_system_status}
+# Supersets  : {e | e ∈ Bin ∧ implements(e, Status_CLI)}
+# Functions  : {System_Health, Domain_Maturity, Alert_Summary}
 # =============================================================================
 """bos status — offline global health dashboard (no daemon required)."""
 
