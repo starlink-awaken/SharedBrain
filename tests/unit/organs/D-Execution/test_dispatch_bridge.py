@@ -21,8 +21,11 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # 功能 ⊢ {Dispatch_To_Swarm, Get_Results, Wait_For_Swarm, ResultBus}
 # =============================================================================
 
+import asyncio
+import sqlite3
 import sys
 import threading
+import types
 import uuid
 from unittest.mock import MagicMock, patch
 
@@ -95,6 +98,15 @@ def _make_orchestrator() -> ArterialOrchestrator:
     """Create a fresh ArterialOrchestrator with SQLite stubbed out."""
     with patch("sqlite3.connect", return_value=_sqlite_mock):
         return ArterialOrchestrator()
+
+
+def _register_module(monkeypatch: pytest.MonkeyPatch, name: str, **attrs: object) -> types.ModuleType:
+    """Install a synthetic module for lazy imports used by the orchestrator."""
+    module = types.ModuleType(name)
+    for key, value in attrs.items():
+        setattr(module, key, value)
+    monkeypatch.setitem(sys.modules, name, module)
+    return module
 
 
 # ===========================================================================
@@ -334,6 +346,106 @@ class TestWaitForSwarm:
         bundle = orch.wait_for_swarm("any-worker", timeout_s=5.0)
         assert bundle is not None
         assert call_count == 3
+
+
+class TestExceptionBoundaries:
+    """Unexpected programmer errors should surface instead of being silently swallowed."""
+
+    @pytest.mark.asyncio
+    async def test_handle_spawn_propagates_unexpected_runtime_error(self, monkeypatch: pytest.MonkeyPatch):
+        orch = _make_orchestrator()
+        monkeypatch.setattr(orch, "receive_vision", lambda _intent: "VIS-RED")
+        task_calls: list[object] = []
+
+        def _discard_task(coro):
+            task_calls.append(coro)
+            coro.close()
+            return MagicMock()
+
+        monkeypatch.setattr(asyncio, "create_task", _discard_task)
+
+        class BrokenGraph:
+            @staticmethod
+            def add_fact(*_args, **_kwargs) -> None:
+                raise RuntimeError("graph exploded")
+
+        _register_module(
+            monkeypatch,
+            "organs.D_Memory.organs.fact_graph",
+            Graph=BrokenGraph,
+        )
+
+        with pytest.raises(RuntimeError, match="graph exploded"):
+            await orch._handle_spawn({"intent": "repair memory", "parent_id": "VIS-PARENT"})
+
+        assert task_calls == []
+
+    @pytest.mark.asyncio
+    async def test_handover_baton_propagates_unexpected_top_node_error(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        orch = _make_orchestrator()
+
+        class BrokenRouter:
+            @staticmethod
+            async def call(*_args, **_kwargs):
+                raise RuntimeError("top-node lookup exploded")
+
+        _register_module(
+            monkeypatch,
+            "nucleus.Z_Microkernel.organs.uri_router",
+            Router=BrokenRouter,
+        )
+
+        with pytest.raises(RuntimeError, match="top-node lookup exploded"):
+            await orch.handover_baton("VIS-RED")
+
+    @pytest.mark.asyncio
+    async def test_execute_symphony_propagates_unexpected_reputation_report_error(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        orch = _make_orchestrator()
+        orch._arena = MagicMock()
+        orch._arena.perform_final_review.return_value = {"verdict": "PASSED"}
+        orch._evolver = None
+
+        async def _noop_phase(_vision_id: str) -> None:
+            return None
+
+        async def _approve(*_args, **_kwargs) -> bool:
+            return True
+
+        monkeypatch.setattr(orch, "_phase_anchoring", _noop_phase)
+        monkeypatch.setattr(orch, "_phase_scaffolding", _noop_phase)
+        monkeypatch.setattr(orch, "_phase_implementation", _noop_phase)
+        monkeypatch.setattr(orch, "_phase_polishing", _noop_phase)
+        monkeypatch.setattr(orch, "_master_approve", _approve)
+        monkeypatch.setattr(orch, "_recruit_symphony_master", lambda _vision_id: None)
+        monkeypatch.setattr(orch, "checkpoint_vision", lambda *_args, **_kwargs: None)
+
+        db_conn = MagicMock()
+        db_conn.execute.return_value.fetchone.return_value = {
+            "current_phase": "COMPLETED",
+            "context_snapshot": "{}",
+        }
+        db_conn.row_factory = sqlite3.Row
+        monkeypatch.setattr(sqlite3, "connect", lambda *_args, **_kwargs: db_conn)
+
+        class BrokenRouter:
+            @staticmethod
+            async def call(*_args, **_kwargs):
+                raise RuntimeError("reputation report exploded")
+
+        _register_module(
+            monkeypatch,
+            "nucleus.Z_Microkernel.organs.uri_router",
+            Router=BrokenRouter,
+        )
+
+        with pytest.raises(RuntimeError, match="reputation report exploded"):
+            await orch.execute_symphony("VIS-RED")
 
 
 # ===========================================================================

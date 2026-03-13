@@ -52,6 +52,10 @@ class HarnessConfig(BaseMembrane):
             node = node.get(part, default)
         return node if node is not None else default
 
+    def to_dict(self) -> dict[str, Any]:
+        """返回配置数据的字典副本。"""
+        return self._data.copy()
+
     def _apply_env_overrides(self) -> None:
         output_reshaper = self._data.setdefault("output_reshaper", {})
         llm_provider = os.environ.get("LLM_PROVIDER")

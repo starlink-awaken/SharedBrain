@@ -169,7 +169,7 @@ class ArterialOrchestrator(BaseMembrane):
             eu_cost REAL DEFAULT 0.0, feedback TEXT,
             created_at REAL, updated_at REAL)"""
         )
-        
+
         # 2. Schema 迁移: 如果存在旧表，自动增补 [RFC-013] 扩展字段
         try:
             conn.execute("ALTER TABLE visions ADD COLUMN current_phase TEXT DEFAULT 'ANCHORING'")
@@ -180,7 +180,7 @@ class ArterialOrchestrator(BaseMembrane):
             conn.execute("ALTER TABLE visions ADD COLUMN context_snapshot TEXT")
         except sqlite3.OperationalError:
             pass
-            
+
         try:
             conn.execute("ALTER TABLE visions ADD COLUMN handover_count INTEGER DEFAULT 0")
         except sqlite3.OperationalError:
@@ -243,27 +243,35 @@ class ArterialOrchestrator(BaseMembrane):
         """
         intent = params.get("intent")
         parent_id = params.get("parent_id") or params.get("_task_id")
-        
+
         if not intent:
             return {"status": "error", "message": "Missing 'intent' param for spawn"}
 
         # 1. 创建子愿景
         vision_id = self.receive_vision(intent)
-        
+
         # 2. 建立父子关系 (记录到 FactGraph)
         if parent_id:
             try:
                 # 异步记录关联事实
                 Graph = __import__("organs.D_Memory.organs.fact_graph", fromlist=["Graph"]).Graph
                 Graph.add_fact(parent_id, "spawned", vision_id, {"timestamp": time.time()})
-                
+
                 # 关联到 tasks 数据库
                 conn = sqlite3.connect(self.db_path)
                 conn.execute(
                     "UPDATE visions SET id = id WHERE id = ?", (vision_id,)
                 ) # Placeholder for more complex mapping if needed
                 conn.close()
-            except Exception as e:
+            except (
+                ImportError,
+                ModuleNotFoundError,
+                AttributeError,
+                TypeError,
+                ValueError,
+                OSError,
+                sqlite3.Error,
+            ) as e:
                 _log.warning(f"[Orchestrator] Failed to record spawn link: {e}")
 
         # 3. 异步启动 Symphony 协议 (不阻塞当前调用)
@@ -300,7 +308,7 @@ class ArterialOrchestrator(BaseMembrane):
             asyncio.create_task(self.execute_symphony(task_id))
 
             return {"status": "success", "message": f"Task {task_id} rolled back to {to_phase}"}
-        
+
         return {"status": "error", "message": "Rollback failed"}
 
     def checkpoint_vision(self, vision_id: str, phase: str, context: dict[str, Any]) -> None:
@@ -320,7 +328,6 @@ class ArterialOrchestrator(BaseMembrane):
         content = params.get("content")
         phase = params.get("phase", "ANCHORING")
         context = params.get("context", {})
-        trace_id = params.get("trace_id")
 
         if not vision_id or not content:
             return {"status": "error", "message": "vision_id and content required for handover"}
@@ -355,7 +362,16 @@ class ArterialOrchestrator(BaseMembrane):
                     # 排除自己（这里假设 node_id 不等于 LOCAL-NODE）
                     target_node_id = top_nodes[0].get("node_id")
                     _log.info(f"🏆 [Reputation] Selected top node {target_node_id} for handover.")
-            except Exception as e:
+            except (
+                ImportError,
+                ModuleNotFoundError,
+                AttributeError,
+                TypeError,
+                ValueError,
+                OSError,
+                TimeoutError,
+                ConnectionError,
+            ) as e:
                 _log.warning(f"Failed to fetch top nodes for handover: {e}")
 
         if not target_node_id:
@@ -396,9 +412,19 @@ class ArterialOrchestrator(BaseMembrane):
                 conn.close()
                 _log.info(f"✈️ [Orchestrator] Vision {vision_id} handed over to reputable node {target_node_id}.")
                 return True
-        except Exception as e:
+        except (
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            TimeoutError,
+            ConnectionError,
+            sqlite3.Error,
+        ) as e:
             _log.error(f"❌ [Orchestrator] Handover failed: {e}")
-        
+
         return False
 
     def _recruit_symphony_master(self, vision_id: str) -> str | None:
@@ -468,7 +494,7 @@ class ArterialOrchestrator(BaseMembrane):
 
         current_phase = row["current_phase"]
         context = json.loads(row["context_snapshot"]) if row["context_snapshot"] else {}
-        
+
         self._master_worker = self._recruit_symphony_master(vision_id)
 
         # ─── Phase 1: Anchoring ───────────────────────────────────────────────
@@ -509,7 +535,7 @@ class ArterialOrchestrator(BaseMembrane):
         if self._arena:
             review_report = self._arena.perform_final_review(vision_id)
             verdict = review_report.get("verdict", "FAILED")
-            
+
             # 向声誉账本反馈 (RFC-014)
             try:
                 from nucleus.Z_Microkernel.organs.uri_router import Router
@@ -518,7 +544,16 @@ class ArterialOrchestrator(BaseMembrane):
                     "success": (verdict == "PASSED"),
                     "quality": 1.0 if verdict == "PASSED" else 0.2
                 })
-            except Exception as e:
+            except (
+                ImportError,
+                ModuleNotFoundError,
+                AttributeError,
+                TypeError,
+                ValueError,
+                OSError,
+                TimeoutError,
+                ConnectionError,
+            ) as e:
                 _log.warning(f"Reputation report failed: {e}")
 
             # --- 自动触发知识固化 (Phase 4 Task 2) ---

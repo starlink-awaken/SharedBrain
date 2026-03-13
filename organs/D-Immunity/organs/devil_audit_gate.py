@@ -4,13 +4,7 @@ import logging
 from pathlib import Path
 from typing import Any
 
-try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-except ImportError:
-    try:
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-    except ImportError:
-        BaseMembrane = object  # type: ignore[misc,assignment]
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 """
 ---

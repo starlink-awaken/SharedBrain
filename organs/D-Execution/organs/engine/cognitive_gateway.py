@@ -410,14 +410,27 @@ class CognitiveGateway(BaseMembrane):
                     if node.name == symbol:
                         # 获取代码行
                         lines = code.splitlines()
-                        # 简单获取前 20 行作为上下文
                         start = node.lineno - 1
-                        end = min(len(lines), start + 20)
-                        snippet = "\n".join(lines[start:end])
+                        
+                        # [Evolution V4] 尝试获取精确的结束行 (Python 3.8+)
+                        if hasattr(node, "end_lineno") and node.end_lineno:
+                            end = node.end_lineno
+                        else:
+                            # 回退到简单的前 20 行
+                            end = min(len(lines), start + 20)
+                            
+                        # 限制最大长度，防止单次注入过大
+                        if end - start > 100:
+                            end = start + 100
+                            suffix = "\n... (代码过长，已截断)"
+                        else:
+                            suffix = ""
+                            
+                        snippet = "\n".join(lines[start:end]) + suffix
                         rel_path = os.path.relpath(filepath, _PROJECT_ROOT)
                         return f"Code Symbol: {symbol} (in {rel_path})\n```python\n{snippet}\n```"
         except (OSError, AttributeError, IndexError, ValueError, SyntaxError):
-            # File read/AST parse errors during symbol search — non-fatal, return None
+            # AST 解析失败通常是因为语法不兼容或非 Python 文件
             pass
         return None
 

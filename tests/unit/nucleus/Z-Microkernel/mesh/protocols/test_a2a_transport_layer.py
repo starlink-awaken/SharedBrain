@@ -222,7 +222,10 @@ def test_send_request_await_delivers_inprocess():
         assert delivery_result["method"] == "task.execute"
 
         # Awaiting it must deliver via transport
-        response = _run(delivery_result)
+        async def _await_it():
+            return await delivery_result
+
+        response = _run(_await_it())
         assert response.get("result", {}).get("status") == "delivered"
     finally:
         message_transport.unregister_agent(target)

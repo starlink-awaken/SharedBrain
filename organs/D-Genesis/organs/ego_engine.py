@@ -13,8 +13,8 @@ Summary: 'EgoEngine — Provides intrinsic motivation and autonomous vision gene
 from __future__ import annotations
 
 import logging
-import time
 import random
+import time
 from typing import Any
 
 try:
@@ -43,10 +43,10 @@ class EgoEngine(BaseMembrane):
             "failed_tasks_count": 0,
             "load_factor": 0.5
         }
-        
+
         try:
-            from nucleus.Z_Microkernel.organs.uri_router import Router
-            
+            __import__("nucleus.Z_Microkernel.organs.uri_router", fromlist=["Router"])
+
             # 1. 探知经济状态
             try:
                 # 为了原型演示，我们这里通过查询 D-Economy 的 ledger
@@ -57,7 +57,15 @@ class EgoEngine(BaseMembrane):
                 balance = ledger.get_balance("system")
                 if balance is not None:
                     state["eu_balance"] = float(balance)
-            except Exception as e:
+            except (
+                ImportError,
+                ModuleNotFoundError,
+                AttributeError,
+                LookupError,
+                OSError,
+                TypeError,
+                ValueError,
+            ) as e:
                 _log.debug(f"[EgoEngine] Failed to read economy: {e}")
 
             # 2. 探知记忆/创伤状态
@@ -67,19 +75,27 @@ class EgoEngine(BaseMembrane):
                 # 查询最近失败的记录数
                 failed_facts = graph.query(pred="failed_with")
                 state["failed_tasks_count"] = len(failed_facts)
-            except Exception as e:
+            except (
+                ImportError,
+                ModuleNotFoundError,
+                AttributeError,
+                LookupError,
+                OSError,
+                TypeError,
+                ValueError,
+            ) as e:
                 _log.debug(f"[EgoEngine] Failed to read memory graph: {e}")
 
         except ImportError:
             pass
-            
+
         return state
 
     def _evaluate_motivation(self, state: dict[str, Any]) -> str:
         """基于感知到的状态，推导当前的底层动机。"""
         eu = state.get("eu_balance", 0.0)
         failed = state.get("failed_tasks_count", 0)
-        
+
         if eu < 20.0:
             return "SURVIVE"  # 极度缺钱，寻求赚取 EU 的任务
         elif failed > 3:
@@ -93,7 +109,7 @@ class EgoEngine(BaseMembrane):
         """将底层动机具象化为一个自然语言意图 (Intent)。"""
         if motivation == "IDLE":
             return None
-            
+
         templates = {
             "SURVIVE": [
                 "Scan the federation for high-reward, low-effort bounty tasks.",
@@ -109,11 +125,11 @@ class EgoEngine(BaseMembrane):
                 "Review the system architecture and propose a new Epoch evolution plan."
             ]
         }
-        
+
         options = templates.get(motivation, [])
         if not options:
             return None
-            
+
         return random.choice(options)
 
     async def spark(self, force: bool = False, injected_state: dict = None) -> dict[str, Any]:
@@ -122,30 +138,30 @@ class EgoEngine(BaseMembrane):
         """
         if not self.is_active:
             return {"status": "skipped", "reason": "EgoEngine is deactivated"}
-            
+
         now = time.time()
         if not force and (now - self.last_spark_time) < self.cooldown_s:
             return {"status": "skipped", "reason": "In cooldown period"}
-            
+
         self.last_spark_time = now
-        
+
         # 1. 感知
         state = injected_state if injected_state else await self._sense_state()
-        
+
         # 2. 动机评估
         motivation = self._evaluate_motivation(state)
         _log.info(f"🧠 [EgoEngine] Evaluated motivation: {motivation}")
-        
+
         if motivation == "IDLE":
             return {"status": "idle", "motivation": motivation}
-            
+
         # 3. 愿景生成
         intent = self._generate_intent(motivation)
         if not intent:
             return {"status": "error", "reason": "Failed to generate intent"}
-            
+
         _log.info(f"✨ [EgoEngine] Spontaneous Genesis triggered! Intent: '{intent}'")
-        
+
         # 4. 触发执行 (通过微内核路由注入主循环)
         try:
             from nucleus.Z_Microkernel.organs.uri_router import Router
@@ -161,7 +177,16 @@ class EgoEngine(BaseMembrane):
                 "intent": intent,
                 "spawn_result": spawn_res
             }
-        except Exception as e:
+        except (
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            ConnectionError,
+            OSError,
+            TimeoutError,
+            TypeError,
+            ValueError,
+        ) as e:
             _log.error(f"❌ [EgoEngine] Failed to spawn autonomous task: {e}")
             return {"status": "error", "reason": str(e)}
 

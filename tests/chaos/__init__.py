@@ -316,8 +316,9 @@ class TimeoutInjector(FaultInjector):
         """注入超时故障"""
         start_time = time.perf_counter()
 
+        # [Evolution V4] 使用显著更长的休眠以确保触发 signal.alarm
         def slow_wrapper(*args, **kwargs):
-            time.sleep(timeout * 10)  # 比超时时间长
+            time.sleep(max(2.0, timeout * 20))  # 确保比 alarm 触发晚得多
             return target(*args, **kwargs)
 
         try:
@@ -328,7 +329,9 @@ class TimeoutInjector(FaultInjector):
                 raise TimeoutError("Operation timed out")
 
             old_handler = signal.signal(signal.SIGALRM, handler)
-            signal.alarm(int(timeout) + 1)
+            # signal.alarm 仅支持整数，向上取整并加 1 以确保安全
+            alarm_duration = int(timeout) + 1
+            signal.alarm(alarm_duration)
 
             try:
                 slow_wrapper()

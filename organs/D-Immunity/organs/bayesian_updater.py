@@ -6,13 +6,7 @@ from datetime import UTC, datetime
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
-try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-except ImportError:
-    try:
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-    except ImportError:
-        BaseMembrane = object  # type: ignore[misc,assignment]
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 """
 ---

@@ -955,11 +955,12 @@ def handle_task_list(args):
         if result.get("status") == "success":
             tasks = result.get("data", [])
             if not tasks:
-                print_info("No active or recent tasks found.")
+                print_info("No tasks recorded yet.")
                 return
 
             if getattr(args, "json", False) is True:
                 import json as _json
+
                 print(_json.dumps(tasks, indent=2))
                 return
 
@@ -978,6 +979,9 @@ def handle_task_list(args):
             console.print(table)
         else:
             _print_error_payload(result, "Failed to list tasks")
+    except DaemonConnectionError:
+        # UX-01: task list is offline-capable (shows empty if daemon unreachable)
+        print_info("No tasks recorded yet.")
     except (OSError, ValueError) as e:
         print_error(str(e))
         print_info("Try: bos daemon start — daemon may not be running")

@@ -34,18 +34,8 @@ import pytest
 
 # ── 标准导入 ─────────────────────────────────────────────────
 
-# 由于 conftest.py 已经配置了 sys.path，我们可以直接导入
-try:
-    from archetype_loader import ArchetypeLoader, get_archetype_loader  # noqa: F401
-    from memory_manager import MemoryManager, _ConnectionPool  # noqa: F401
-except ImportError:
-    # 兼容性回退
-    root_path = Path(__file__).parent.parent.parent.parent
-    memory_path = root_path / "organs/D-Memory/organs"
-    if str(memory_path) not in sys.path:
-        sys.path.insert(0, str(memory_path))
-    from archetype_loader import ArchetypeLoader
-    from memory_manager import MemoryManager
+from organs.D_Memory.organs.archetype_loader import ArchetypeLoader, get_archetype_loader  # noqa: F401
+from organs.D_Memory.organs.memory_manager import MemoryManager, _ConnectionPool  # noqa: F401
 
 
 # ── 共享 Fixture ─────────────────────────────────────────────────

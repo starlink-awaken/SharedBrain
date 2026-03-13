@@ -34,23 +34,24 @@ def _safe_stub(name: str, classes: dict):
         _STUBBED_MODULES.append(name)
 
 # Minimal stubs used by workflow_engine_v4
-_safe_stub("bayesian_updater", {
-    "BayesianUpdater": {
-        "__init__": lambda self: None,
-        "record_performance": lambda self, *a, **kw: None,
-    }
-})
-_safe_stub("crystallization_engine", {
-    "CrystallizationEngine": {
-        "__init__": lambda self: None,
-    }
-})
-_safe_stub("semantic_matcher", {
-    "SemanticMatcher": {
-        "__init__": lambda self: None,
-        "match_role_for_need": lambda self, x: MagicMock(role_id="r1"),
-    }
-})
+# [Evolution V4] Removed sys.modules pollution — real modules are now used
+# _safe_stub("bayesian_updater", {
+#     "BayesianUpdater": {
+#         "__init__": lambda self: None,
+#         "record_performance": lambda self, *a, **kw: None,
+#     }
+# })
+# _safe_stub("crystallization_engine", {
+#     "CrystallizationEngine": {
+#         "__init__": lambda self: None,
+#     }
+# })
+# _safe_stub("semantic_matcher", {
+#     "SemanticMatcher": {
+#         "__init__": lambda self: None,
+#         "match_role_for_need": lambda self, x: MagicMock(role_id="r1"),
+#     }
+# })
 
 # ---------------------------------------------------------------------------
 # Actual imports

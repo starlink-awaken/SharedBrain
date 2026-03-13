@@ -81,6 +81,30 @@ class BOSUri(BaseModel):
             span_id=span_id,
         )
 
+    def to_canonical(self) -> str:
+        """返回规范化的路径字符串（不含 scheme, query 或 trace IDs）。"""
+        res = f"{self.domain}/{self.resource}"
+        if self.action:
+            res += f"/{self.action}"
+        return res
+
+    def spawn_child(
+        self,
+        domain: str,
+        resource: str,
+        action: str | None = None,
+        query: dict[str, str] | None = None,
+    ) -> BOSUri:
+        """创建一个子跨度 URI，继承当前 trace_id。"""
+        return BOSUri(
+            domain=domain,
+            resource=resource,
+            action=action,
+            query=query or {},
+            trace_id=self.trace_id,
+            span_id=uuid.uuid4().hex[:16],
+        )
+
     def __str__(self) -> str:
         base = f"bos://{self.domain}/{self.resource}"
         if self.action:

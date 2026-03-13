@@ -26,6 +26,7 @@ Health Check 冒烟测试
 
 import importlib.util
 import os
+import sys
 from pathlib import Path
 
 # Add project root
@@ -36,6 +37,8 @@ hc_spec = importlib.util.spec_from_file_location(
     "health_check", str(BOS_ROOT / "organs/D-Immunity/organs/health_check.py")
 )
 health_check_module = importlib.util.module_from_spec(hc_spec)
+# [Fix] Register module in sys.modules so dataclasses can find its namespace during execution
+sys.modules["health_check"] = health_check_module
 hc_spec.loader.exec_module(health_check_module)
 
 HealthCheck = health_check_module.HealthCheck

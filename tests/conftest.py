@@ -110,7 +110,16 @@ def bos_sandbox(global_test_root, monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _restore_singletons(monkeypatch):
-    """强制重置单例状态"""
+    """强制重置单例状态的 fixture"""
+    reset_bos_singletons()
+    yield
+
+
+def reset_bos_singletons() -> None:
+    """[Mechanism] 强制重置系统内所有已加载的单例状态。
+    
+    此函数可在测试用例中手动调用，或由 _restore_singletons fixture 自动调用。
+    """
     # 0. ProjectPaths 重置 (必须最先执行)
     paths_mod = sys.modules.get("nucleus.Z_Microkernel.organs.paths")
     if paths_mod:
@@ -136,7 +145,7 @@ def _restore_singletons(monkeypatch):
 
             graph_mod.Graph = FactGraph()
 
-    # 4. ExecutionCoordinator 重置
+    # 4. ExecutionCoordinator & Router 重置
     router_mod = sys.modules.get("uri_router")
     if router_mod and hasattr(router_mod, "Router"):
         from uri_router import URIRouter
@@ -155,7 +164,23 @@ def _restore_singletons(monkeypatch):
         if hasattr(pp_mod, "PersistenceProvider"):
             pp_mod.PersistenceProvider.reset_queues()
 
-    yield
+    # 6. EnvResolver 重置
+    env_res_mod = sys.modules.get("nucleus.Z_Microkernel.engine.env_resolver")
+    if env_res_mod:
+        if hasattr(env_res_mod, "EnvResolver"):
+            env_res_mod.EnvResolver._instance = None
+
+    # 7. MetaProtocolService 重置
+    mps_mod = sys.modules.get("nucleus.Z_Microkernel.organs.dynamic_loader_helpers")
+    if mps_mod:
+        if hasattr(mps_mod, "MetaProtocolService"):
+            mps_mod.MetaProtocolService._instance = None
+
+    # 8. EnergyLedger 重置
+    ledger_mod = sys.modules.get("organs.D_Economy.organs.energy_ledger")
+    if ledger_mod:
+        if hasattr(ledger_mod, "reset_ledger"):
+            ledger_mod.reset_ledger()
 
 
 # ---------------------------------------------------------------------------

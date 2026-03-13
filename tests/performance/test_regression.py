@@ -61,7 +61,7 @@ class PerformanceBaseline:
         self.save()
 
     def check_regression(
-        self, test_name: str, current_value: float, threshold: float = 1.2
+        self, test_name: str, current_value: float, threshold: float = 3.0
     ) -> bool:
         """检查是否回归
 

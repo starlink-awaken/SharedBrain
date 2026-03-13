@@ -25,6 +25,7 @@ BaseMembrane 集成测试
 """
 
 import pytest
+from unittest.mock import MagicMock, patch
 
 from nucleus.Z_Spore.membrane.audit_logger import AuditLogger
 from nucleus.Z_Spore.membrane.membrane_validator import MembraneValidator
@@ -38,7 +39,7 @@ class TestBaseMembraneIntegration:
     @pytest.fixture
     def initialized_membrane_system(self):
         """初始化的膜系统"""
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+        from nucleus.Z_Spore.init.base_membrane import BaseMembrane
 
         # 创建验证器
         validator = MembraneValidator()
@@ -73,7 +74,9 @@ class TestBaseMembraneIntegration:
             spec_paths=[],
         )
 
-        yield BaseMembrane
+        # Mock 能量上报，防止触发嵌套的 Ledger 验证
+        with patch.object(BaseMembrane, "_report_to_economy", return_value=None):
+            yield BaseMembrane
 
         # 清理
         BaseMembrane._validator = None

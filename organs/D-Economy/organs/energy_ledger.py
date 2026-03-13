@@ -137,7 +137,7 @@ class EnergyLedger(BaseMembrane):
             return self._mem_conn
         return PersistenceProvider.get_connection(self.db_path)
 
-    def initialize(self, initial_balance: float = 100_000.0) -> None:
+    def initialize(self, initial_balance: float = 100_000.0, force: bool = False) -> None:
         """初始化账本数据库。"""
         schema = """
         CREATE TABLE IF NOT EXISTS eu_ledger (
@@ -166,6 +166,11 @@ class EnergyLedger(BaseMembrane):
         try:
             # FIRST: create schema so the table exists before any SELECT
             conn.executescript(schema)
+
+            # [Evolution V4] 支持强制重置（用于测试隔离）
+            if force:
+                conn.execute("DELETE FROM eu_ledger")
+
             # THEN: inject genesis Nectar if the ledger is empty
             cursor = conn.execute("SELECT COUNT(*) FROM eu_ledger")
             if cursor.fetchone()[0] == 0:
@@ -520,7 +525,15 @@ def get_ledger() -> EnergyLedger:
     return _LEDGER_SINGLETON
 
 
-class _LedgerProxy(BaseMembrane):
+def reset_ledger() -> None:
+    """[Test Helper] 强制重置 Ledger 单例。"""
+    global _LEDGER_SINGLETON
+    if _LEDGER_SINGLETON:
+        _LEDGER_SINGLETON.close()
+    _LEDGER_SINGLETON = None
+
+
+class _LedgerProxy:
     def __getattr__(self, name: str) -> Any:
         return getattr(get_ledger(), name)
 

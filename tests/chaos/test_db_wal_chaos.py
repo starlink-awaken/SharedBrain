@@ -34,6 +34,10 @@ class TestDBWALChaos(unittest.TestCase):
     def setUp(self):
         root = os.environ.get("BOS_ROOT", ".")
         self.db_path = os.path.join(root, self.TEST_DB)
+        
+        # Ensure parent directory exists
+        os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
+        
         if os.path.exists(self.db_path):
             os.remove(self.db_path)
 
@@ -60,11 +64,11 @@ class TestDBWALChaos(unittest.TestCase):
         """并发写入 worker"""
         try:
             conn = PersistenceProvider.get_connection(self.db_path)
-            for _ in range(count):
-                with conn:
+            with conn:
+                for _ in range(count):
                     conn.execute("INSERT INTO chaos_events (thread_id) VALUES (?)", (thread_id,))
-                # 模拟轻微延迟
-                time.sleep(0.01)
+                    # 模拟轻微延迟
+                    time.sleep(0.01)
             conn.close()
             results.append(True)
         except Exception as e:  # noqa: BLE001

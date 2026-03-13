@@ -23,7 +23,6 @@ End-to-end tests for BosURIRouter and AtomicStateManager SQLite persistence.
 """
 
 import os
-import tempfile
 from unittest.mock import MagicMock
 
 from organs.D_Execution.organs.atomic_state_manager import (
@@ -31,6 +30,7 @@ from organs.D_Execution.organs.atomic_state_manager import (
     create_atomic_manager,
 )
 from organs.D_Execution.organs.uri_router import BosURIRouter, IURIRouter
+
 
 # ---------------------------------------------------------------------------
 # BosURIRouter tests
@@ -88,57 +88,42 @@ def test_create_atomic_manager_memory():
 
 
 def test_create_atomic_manager_sqlite():
-    with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as f:
-        db_path = f.name
-
-    try:
-        mgr = create_atomic_manager(use_persistent_storage=True, db_path=db_path)
-        assert isinstance(mgr, AtomicStateManager)
-        # Verify the SQLite file was created
-        assert os.path.exists(db_path)
-    finally:
-        os.unlink(db_path)
+    db_path = os.path.join(os.environ["BOS_ROOT"], "test_atomic.db")
+    mgr = create_atomic_manager(use_persistent_storage=True, db_path=db_path)
+    assert isinstance(mgr, AtomicStateManager)
+    # Verify the SQLite file was created
+    assert os.path.exists(db_path)
 
 
 def test_sqlite_state_manager_save_and_version():
-    with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as f:
-        db_path = f.name
+    db_path = os.path.join(os.environ["BOS_ROOT"], "test_save.db")
+    mgr = create_atomic_manager(use_persistent_storage=True, db_path=db_path)
+    storage = mgr.role_state_storage
 
-    try:
-        mgr = create_atomic_manager(use_persistent_storage=True, db_path=db_path)
-        storage = mgr.role_state_storage
+    # Initial version should be 0
+    assert storage.get_version("role-abc") == 0
 
-        # Initial version should be 0
-        assert storage.get_version("role-abc") == 0
+    # Save state
+    ok = storage.save({"role_id": "role-abc", "version": 1, "data": "hello"})
+    assert ok is True
 
-        # Save state
-        ok = storage.save({"role_id": "role-abc", "version": 1, "data": "hello"})
-        assert ok is True
-
-        # Version should be updated
-        assert storage.get_version("role-abc") == 1
-    finally:
-        os.unlink(db_path)
+    # Version should be updated
+    assert storage.get_version("role-abc") == 1
 
 
 def test_sqlite_state_manager_atomic_save_version_conflict():
-    with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as f:
-        db_path = f.name
+    db_path = os.path.join(os.environ["BOS_ROOT"], "test_conflict.db")
+    mgr = create_atomic_manager(use_persistent_storage=True, db_path=db_path)
+    storage = mgr.role_state_storage
 
-    try:
-        mgr = create_atomic_manager(use_persistent_storage=True, db_path=db_path)
-        storage = mgr.role_state_storage
+    storage.save({"role_id": "role-xyz", "version": 5, "data": "first"})
 
-        storage.save({"role_id": "role-xyz", "version": 5, "data": "first"})
+    # atomic_save with wrong expected version should fail
+    success, err = storage.atomic_save("role-xyz", {"version": 6, "data": "second"}, expected_version=3)
+    assert success is False
+    assert err is not None
 
-        # atomic_save with wrong expected version should fail
-        success, err = storage.atomic_save("role-xyz", {"version": 6, "data": "second"}, expected_version=3)
-        assert success is False
-        assert err is not None
-
-        # atomic_save with correct expected version should succeed
-        success, err = storage.atomic_save("role-xyz", {"version": 6, "data": "updated"}, expected_version=5)
-        assert success is True
-        assert err is None
-    finally:
-        os.unlink(db_path)
+    # atomic_save with correct expected version should succeed
+    success, err = storage.atomic_save("role-xyz", {"version": 6, "data": "updated"}, expected_version=5)
+    assert success is True
+    assert err is None

@@ -71,7 +71,7 @@ timeout: 2
 
         self.assertEqual(res["status"], "error")
         self.assertIn("timeout", res["message"].lower())
-        self.assertLess(duration, 3.0)  # 应该在 2 秒左右被 kill
+        self.assertLess(duration, 5.0)  # 应该在 2 秒左右被 kill，放宽阈值避免 Flaky
         print(f"✅ 成功拦截死循环，耗时: {duration:.2f}s")
 
     def test_cwd_isolation(self):

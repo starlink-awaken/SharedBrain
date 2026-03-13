@@ -48,11 +48,16 @@ class TestOmniEvolutionFullCycle(unittest.TestCase):
         # 配置专属的 Merger
         self.merger = StructuralMerger(master_root=self.master_dir)
 
-        # 重置账本为极低能量 (5 EU)
+        # 强制重置单例并配置极低能量
+        from organs.D_Economy.organs.energy_ledger import reset_ledger
         self.db_path = self.test_root / "test_ledger.db"
+        
+        import os
+        os.environ["BOS_ECONOMY_DB"] = str(self.db_path)
+        reset_ledger()
+
         self.ledger = Ledger
-        self.ledger.db_path = str(self.db_path)
-        self.ledger.initialize(initial_balance=5.0)
+        self.ledger.initialize(initial_balance=5.0, force=True)
         self.ledger.mode = MetabolicMode.STRICT
 
     def tearDown(self):
