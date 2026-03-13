@@ -446,11 +446,6 @@ def handle_health(args):  # noqa: C901
     # --verbose can surface real P50/P95/P99 values (TD-015).
     _elapsed_ms = (time.monotonic() - t0) * 1000
     try:
-        import sys as _sys
-
-        _bos_root_slo = os.environ.get("BOS_ROOT", os.getcwd())
-        if _bos_root_slo not in _sys.path:
-            _sys.path.insert(0, _bos_root_slo)
         from organs.D_Monitoring.slo_dashboard import (
             get_slo_dashboard as _get_slo,  # type: ignore[import]
         )
@@ -518,11 +513,6 @@ def handle_health(args):  # noqa: C901
 
     # SLO dashboard summary (in-process singleton)
     try:
-        import sys as _sys
-
-        _bos_root = os.environ.get("BOS_ROOT", os.getcwd())
-        if _bos_root not in _sys.path:
-            _sys.path.insert(0, _bos_root)
         from organs.D_Monitoring.slo_dashboard import get_slo_dashboard  # type: ignore[import]
 
         dashboard = get_slo_dashboard()
@@ -897,13 +887,7 @@ def handle_task_submit(args):
     # ── IntentClassifier: determine complexity before submission ───────────
     intent_text = intent_data.get("goal", "") or ""
     try:
-        import os as _os
-        import sys as _sys
-
-        _organ_path = _os.path.join(_os.path.dirname(__file__), "../../organs/D-Execution/organs")
-        if _organ_path not in _sys.path:
-            _sys.path.insert(0, _organ_path)
-        from intent_classifier import IntentClassifier
+        from organs.D_Execution.organs.intent_classifier import IntentClassifier
 
         _clf = IntentClassifier()
         _result = _clf.classify(intent_text)
@@ -1107,12 +1091,6 @@ def handle_dashboard(args):  # noqa: C901
 
     # Lazy-import the visualizer (graceful if organ not on path)
     try:
-        import pathlib as _pl
-        import sys as _sys
-
-        _organ_root = str(_pl.Path(__file__).parents[2])
-        if _organ_root not in _sys.path:
-            _sys.path.insert(0, _organ_root)
         from organs.D_Economy.organs.eu_visualizer import (
             EUVisualizer as _EUViz,  # type: ignore[import]
         )
@@ -1464,13 +1442,7 @@ def handle_results_show(args):
 
     # ── Aggregate and render via ResultAggregator ─────────────────────────────
     try:
-        import os as _os
-        import sys as _sys
-
-        _organ_path = _os.path.join(_os.path.dirname(__file__), "../../organs/D-Execution/organs")
-        if _organ_path not in _sys.path:
-            _sys.path.insert(0, _organ_path)
-        from result_aggregator import ResultAggregator
+        from organs.D_Execution.organs.result_aggregator import ResultAggregator
 
         aggregator = ResultAggregator()
         report = aggregator.aggregate(task_results, task_id=task_id)

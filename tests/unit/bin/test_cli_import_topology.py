@@ -42,3 +42,15 @@ def test_cli_modules_use_shared_bootstrap_instead_of_inline_sys_path_mutation() 
         assert "sys.path.insert(0, str(_project_root))" not in source
         assert "from .bootstrap import" in source
         assert "ensure_project_root_on_sys_path()" in source
+
+
+def test_cli_main_prefers_canonical_runtime_imports_for_optional_organs() -> None:
+    source = (_CLI_ROOT / "main.py").read_text(encoding="utf-8")
+
+    assert 'from organs.D_Monitoring.slo_dashboard import (' in source
+    assert 'from organs.D_Execution.organs.intent_classifier import IntentClassifier' in source
+    assert 'from organs.D_Economy.organs.eu_visualizer import (' in source
+    assert 'from organs.D_Execution.organs.result_aggregator import ResultAggregator' in source
+    assert "_bos_root_slo not in _sys.path" not in source
+    assert "_organ_path not in _sys.path" not in source
+    assert "_organ_root not in _sys.path" not in source
