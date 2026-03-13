@@ -668,6 +668,13 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             {"worker_id": result.worker_id, "success": result.success, "eu": result.eu_consumed},
         )
 
+        # Feed result into ConsensusMonitor for early-stopping (Parallel-Probe fanout)
+        if self._consensus_monitor is not None:
+            try:
+                self._consensus_monitor.on_result(result)
+            except Exception:  # noqa: BLE001
+                pass
+
     def touch_heartbeat(self, worker_id: str) -> None:
         """Update last_heartbeat timestamp for a worker (called by the worker itself).
 
