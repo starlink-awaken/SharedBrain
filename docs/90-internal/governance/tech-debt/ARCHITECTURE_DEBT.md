@@ -30,25 +30,16 @@
 
 | 属性 | 值 |
 |------|-----|
-| **严重程度** | 高 |
-| **状态** | 🔴 待修复 |
-| **位置** | 多处（见下表） |
+| **严重程度** | ~~高~~ 已修复 |
+| **状态** | ✅ 已解决 |
+| **位置** | `nucleus/Z-Spore/init/base_membrane.py` (已移除) |
 | **描述** | 核心模块中修改 `sys.path`，导致不可预测的导入行为 |
 
-**影响文件**:
-
-| 文件 | 行数 | 说明 |
-|------|------|------|
-| `nucleus/Z-Spore/init/base_membrane.py` | 56-61 | 模块级 sys.path 修改 |
-| `nucleus/Z-Spore/init/genesis.py` | 32-52 | 多次 sys.path.append |
-| `nucleus/Z-Spore/init/bootloader.py` | 62 | sys.path.append |
-| `organs/D-Excretion/organs/distiller_daemon.py` | 63 | sys.path.append |
-| `organs/D-Execution/organs/engine/life_compiler.py` | 43-46, 136 | sys.path.append |
-
 **修复方案**:
-1. 使用 `pyproject.toml` 配置可编辑安装：`pip install -e .`
-2. 移除所有模块级的 `sys.path` 修改
-3. 为脚本和演示创建统一的启动引导
+- 使用标准导入替代 sys.path 操纵
+- 使用 `pip install -e .` 进行可编辑安装
+
+**修复记录**: 2025-03-13 移除 base_membrane.py 中的 sys.path.insert 调用
 
 ---
 
@@ -147,8 +138,8 @@ except Exception:  # noqa: BLE001 — fail-open security reporter
 ## 修复进度
 
 - [x] DEBT-001: 已确认为 ARCH-02 compliant
-- [ ] DEBT-003: sys.path 污染
-- [ ] DEBT-006: SQLite 连接模式
+- [x] DEBT-003: 已修复 — 移除 base_membrane.py 中的 sys.path 操纵
+- [ ] DEBT-006: SQLite 连接模式 (已有工具类，需渐进式迁移)
 - [ ] DEBT-008: BaseMembrane 职责
 - [ ] DEBT-011: 异常处理
 

@@ -207,9 +207,8 @@ def _report_threat(event_type: str, source: str, detail: str, level: int = 1) ->
             (event_type, source, detail, level),
         )
         db.disconnect()
-    except Exception:  # noqa: BLE001 — fail-open security reporter; DB may be unavailable at any time
-        if os.environ.get("BOS_DEBUG"):
-            _log.info("⚠️ [BaseMembrane] Failed to report threat: {e}")
+    except OSError as e:  # DEBT-011-fix: Specific exception type for DB operations
+        _log.warning("⚠️ [BaseMembrane] Security event DB error: %s", e)
 
 
 def membrane_audit_hook(event: str, args: tuple[Any, ...]) -> None:
@@ -252,7 +251,7 @@ if not hasattr(sys, "_membrane_hook_installed"):
     try:
         sys.addaudithook(membrane_audit_hook)
         sys._membrane_hook_installed = True  # type: ignore[attr-defined]
-    except Exception:  # noqa: BLE001 — sys.addaudithook raises RuntimeError once hooks are frozen; cannot narrow further
+    except RuntimeError:  # DEBT-011-fix: sys.addaudithook raises RuntimeError when hooks are frozen
         pass
 
 # Membrane 验证系统导入
@@ -369,8 +368,8 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
                         ).version,
                         spec_path=spec_path,
                     )
-                except Exception:  # noqa: BLE001 — spec loader is third-party/dynamic; catch-all is intentional
-                    _log.info("⚠️ [BaseMembrane] Failed to load spec {spec_path}: {e}")
+                except (ImportError, OSError, ValueError) as e:  # DEBT-011-fix: Specific exception types
+                    _log.warning("⚠️ [BaseMembrane] Failed to load spec %s: %s", spec_path, e)
 
         cls._validator = validator
         cls._trigger_engine = trigger_engine
@@ -485,7 +484,8 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
             handler = getattr(self, handler_name)
             try:
                 return handler(params or {})
-            except Exception as e:  # noqa: BLE001 — calls user-defined subclass handler; cannot predict exception types
+            except Exception as e:  # DEBT-011-doc: Subclass handler may raise any exception
+                _log.debug("[BaseMembrane] Handler error for action '%s': %s", action, e)
                 return {"status": "error", "message": f"Handler error: {str(e)}"}
         return {
             "status": "error",
@@ -545,8 +545,8 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
             try:
                 agent_id = getattr(self, 'organ_id', 'UNKNOWN')
                 _MEMBRANE_RUNTIME_HOOK(self.organ_name, str(agent_id), operation)
-            except Exception:  # noqa: BLE001 — runtime hook is injected externally; cannot predict its exception types
-                pass  # Never let monitoring break the membrane
+            except (AttributeError, TypeError) as e:  # DEBT-011-fix: Specific exception types for runtime hook
+                _log.debug("[BaseMembrane] Runtime hook error (non-fatal): %s", e)
 
     _reporting_energy = False
 
@@ -612,13 +612,11 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
                         loop.create_task(result)
                     else:
                         loop.run_until_complete(result)
-                except Exception:  # noqa: BLE001 — asyncio loop state is unpredictable; broad catch protects the main flow
-                    result.close()
+                except (RuntimeError, asyncio.CancelledError) as e:  # DEBT-011-fix: Specific asyncio exceptions
+                    _log.debug("[BaseMembrane] Async call cancelled: %s", e)
 
-        except Exception:  # noqa: BLE001 — energy reporting is best-effort; must not interrupt main business flow
-            # 能量上报失败不应中断主业务流程，仅做记录
-            if os.environ.get("BOS_DEBUG"):
-                _log.info("⚠️ [BaseMembrane] Failed to report energy: {e}")
+        except (ConnectionError, OSError) as e:  # DEBT-011-fix: Network exceptions
+            _log.warning("[BaseMembrane] Network error in energy report: %s", e)
 
     def _pre_write_check(self, operation: str, payload: dict[str, Any]) -> bool:
         """
@@ -721,6 +719,5 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
                 detail=result.message,
                 level=2 if result.severity == "warning" else 3,
             )
-        except Exception:  # noqa: BLE001 — immunity reporting is best-effort; DB or network may be unavailable
-            if os.environ.get("BOS_DEBUG"):
-                _log.info("⚠️ [BaseMembrane] Failed to report to immunity: {e}")
+        except (sqlite3.Error, OSError) as e:  # DEBT-011-fix: DB/IO exceptions
+            _log.warning("[BaseMembrane] Failed to report to immunity: %s", e)
