@@ -74,7 +74,6 @@ _log = logging.getLogger(__name__)
 
 from nucleus.interfaces import IOrgan
 
-
 # Define Prometheus metrics
 # Core system metrics
 CORE_REQUESTS = Counter(

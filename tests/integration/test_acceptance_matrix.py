@@ -16,11 +16,9 @@ from __future__ import annotations
 # ---------------------------------------------------------------------------
 # Stub injection MUST run before any organ imports
 # ---------------------------------------------------------------------------
-import sys
 from pathlib import Path
 
 _ROOT = Path(__file__).parents[2]
-sys.path.insert(0, str(_ROOT))
 
 from tests.integration.conftest_wave3 import inject_base_membrane_stub  # noqa: E402
 
@@ -31,6 +29,7 @@ inject_base_membrane_stub()
 # ---------------------------------------------------------------------------
 import json
 import subprocess
+import sys
 import urllib.request
 
 import pytest

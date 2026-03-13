@@ -8,9 +8,7 @@ Layer: L3
 from __future__ import annotations
 
 import hmac
-import json
 import logging
-import time as _time_module
 
 from aiohttp import web
 

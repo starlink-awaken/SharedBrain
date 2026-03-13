@@ -22,7 +22,6 @@ from organs.D_Execution.organs.nks_task_planner import (
 )
 from organs.D_Governance.organs.approval_router import ApprovalResult
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------

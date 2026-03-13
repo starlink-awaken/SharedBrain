@@ -12,7 +12,7 @@ import logging
 import os
 import subprocess
 import time
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from dataclasses import dataclass
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane

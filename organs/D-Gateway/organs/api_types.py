@@ -17,6 +17,7 @@ from aiohttp import web
 
 from .rate_limiter import RateLimitConfig
 
+
 class HTTPMethod(Enum):
     """HTTP 方法"""
 

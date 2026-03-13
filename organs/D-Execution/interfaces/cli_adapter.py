@@ -11,7 +11,7 @@ Created: '2026-03-09'
 from __future__ import annotations
 
 import subprocess
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from typing import Any
 
 try:

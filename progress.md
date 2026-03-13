@@ -1,5 +1,14 @@
 # Progress Log
 
+## 2026-03-13 集成测试壳治理续推进
+
+- 已将 `tests/integration/test_conductor_pipeline.py` 移除根路径注入，保持 canonical `organs.D_Governance.organs.*` 导入链。
+- 已将 `tests/integration/test_acceptance_matrix.py` 移除根路径注入，保留 `conftest_wave3.inject_base_membrane_stub()` 作为显式测试隔离入口；同时补回 `sys` 标准库导入，修复 `AC8 agent_cli hatcher` 用例的真实 `NameError` 回归。
+- 已新增 `tests/integration/test_governance_import_hygiene.py`，锁定上述两份治理/验收集成测试不得回退到 `sys.path.insert(...)`。
+- 已完成验证：
+  - `python3 -m pytest tests/integration/test_acceptance_matrix.py::test_ac8_agent_cli_hatcher_registered tests/integration/test_conductor_pipeline.py tests/integration/test_governance_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`47 passed`
+  - `ruff check tests/integration/test_acceptance_matrix.py tests/integration/test_conductor_pipeline.py tests/integration/test_governance_import_hygiene.py`：通过
+
 ## 2026-03-12 治理专项重启
 
 - 已按 `Unified-Workflow-Hub / FullCycleWorkflow` 重新进入专项执行模式，不再停留在纯审计视角。

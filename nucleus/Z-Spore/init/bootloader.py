@@ -26,8 +26,6 @@ Layer: L3
 
 import logging
 
-from nucleus.Z_Spore.engine.env_resolver import Config
-
 _log = logging.getLogger(__name__)
 
 """
@@ -43,7 +41,6 @@ Layer: L3
 # 🚀 B-OS 微内核点火器 (Microkernel Bootloader)
 
 import sys
-from pathlib import Path
 
 
 def ignition() -> None:

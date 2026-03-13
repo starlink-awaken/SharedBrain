@@ -83,7 +83,7 @@ class LLMResponse:
         }
 
 
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane

@@ -10,7 +10,7 @@ from __future__ import annotations
 import fnmatch
 import logging
 import re
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane

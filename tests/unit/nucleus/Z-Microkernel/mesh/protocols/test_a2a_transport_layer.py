@@ -39,9 +39,6 @@ Verifies the multi-tier delivery pipeline:
 import asyncio
 from unittest.mock import AsyncMock, patch
 
-import pytest
-
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------

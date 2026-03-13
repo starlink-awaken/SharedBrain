@@ -48,19 +48,12 @@ Path parameters are validated against the allowlist pattern
 ``^[A-Za-z0-9_\\-./]+$`` via ``_sanitize_path_param()`` before use.
 """
 import asyncio
-import hmac
-import json
 import logging
 import os
 import re
-import socket
 import threading
 import time as _time_module
 from collections import deque
-from collections.abc import Callable
-from dataclasses import dataclass, field
-from enum import Enum
-from typing import Any
 
 _log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)
@@ -73,10 +66,9 @@ logging.basicConfig(
 
 from aiohttp import web
 
-from .auth_models import AuthenticatedUser, AuthenticationError
 from .interfaces import IOAuth2Server, IRateLimiter  # Protocol checks
 from .oauth2_server import OAuth2Server
-from .rate_limiter import RateLimitConfig, RateLimiter
+from .rate_limiter import RateLimiter
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -185,10 +177,10 @@ def _sanitize_path_param(value: str) -> str:
     return value
 
 
-from .api_types import APIRequest, APIResponse, APIRoute, HTTPMethod  # noqa: F401
-from .api_routing_mixin import _APIRoutingMixin
-from .api_handlers_mixin import _APIHandlersMixin
 from .api_docs_mixin import _APIDocsMixin
+from .api_handlers_mixin import _APIHandlersMixin
+from .api_routing_mixin import _APIRoutingMixin
+from .api_types import APIRequest, APIResponse, APIRoute, HTTPMethod  # noqa: F401
 
 
 class APIGateway(_APIRoutingMixin, _APIHandlersMixin, _APIDocsMixin, BaseMembrane):

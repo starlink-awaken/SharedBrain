@@ -10,7 +10,6 @@ from __future__ import annotations
 import logging
 import time as _time_module
 from collections.abc import Callable
-from typing import Any
 
 from aiohttp import web
 
@@ -30,7 +29,7 @@ except ImportError:
     _TRACING_AVAILABLE = False
 
 from .api_types import APIRequest, APIResponse, APIRoute, HTTPMethod  # noqa: F401
-from .auth_models import AuthenticatedUser, AuthenticationError
+from .auth_models import AuthenticationError
 
 _log = logging.getLogger(__name__)
 _tracing_available = _TRACING_AVAILABLE

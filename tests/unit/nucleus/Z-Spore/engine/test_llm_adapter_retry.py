@@ -18,7 +18,7 @@ from __future__ import annotations
 import importlib
 import urllib.error
 from io import BytesIO
-from unittest.mock import MagicMock, call, patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
