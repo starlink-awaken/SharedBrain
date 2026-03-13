@@ -226,7 +226,7 @@ def daemon_start() -> None:
     BOS_LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
 
     # 5. Launch API + standalone health server + MCP server in the background
-    log_fh = open(BOS_LOG_FILE, "a")  # noqa: WPS515 — intentional; closed by child
+    log_fh = open(BOS_LOG_FILE, "a")
     try:
         api_proc = subprocess.Popen(
             [
@@ -295,6 +295,7 @@ def daemon_start() -> None:
 
     # 7. Wait for health
     if _wait_for_health():
+        log_fh.close()
         _log.info("Daemon started on port %d", BOS_API_PORT)
     else:
         # Try to read tail of log for diagnostics
@@ -302,6 +303,7 @@ def daemon_start() -> None:
         _log.error("Daemon did not become healthy within 15 s.")
         _print_log_tail(lines=20)
         _log.error("   Check full log: %s", BOS_LOG_FILE)
+        log_fh.close()
 
 
 def daemon_stop() -> None:

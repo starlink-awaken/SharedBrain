@@ -8,6 +8,7 @@ Layer: L3
 from __future__ import annotations
 
 import logging
+from contextlib import closing
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -287,7 +288,7 @@ class RoleCheckpointStorage:
         os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
         self._db_path = db_path
 
-        with sqlite3.connect(self._db_path) as conn:
+        with closing(sqlite3.connect(self._db_path)) as conn:
             conn.execute(
                 """CREATE TABLE IF NOT EXISTS role_checkpoints (
                     id TEXT PRIMARY KEY,
@@ -309,11 +310,12 @@ class RoleCheckpointStorage:
         checkpoint_id = str(uuid.uuid4())
         now = datetime.now(UTC).isoformat()
 
-        with sqlite3.connect(self._db_path) as conn:
+        with closing(sqlite3.connect(self._db_path)) as conn:
             conn.execute(
                 "INSERT INTO role_checkpoints(id, role_id, state_json, created_at) VALUES(?,?,?,?)",
                 (checkpoint_id, state.role_id, json.dumps(state.to_dict(), default=str), now),
             )
+            conn.commit()
         return checkpoint_id
 
     def restore_from_checkpoint(self, checkpoint_id: str) -> RoleRuntimeState | None:
@@ -321,7 +323,7 @@ class RoleCheckpointStorage:
         import json
         import sqlite3
 
-        with sqlite3.connect(self._db_path) as conn:
+        with closing(sqlite3.connect(self._db_path)) as conn:
             row = conn.execute(
                 "SELECT state_json FROM role_checkpoints WHERE id=?", (checkpoint_id,)
             ).fetchone()
@@ -334,7 +336,7 @@ class RoleCheckpointStorage:
         """列出某 role 的所有快照（按 created_at 倒序）。"""
         import sqlite3
 
-        with sqlite3.connect(self._db_path) as conn:
+        with closing(sqlite3.connect(self._db_path)) as conn:
             rows = conn.execute(
                 "SELECT id, role_id, created_at FROM role_checkpoints "
                 "WHERE role_id=? ORDER BY created_at DESC",
@@ -346,6 +348,7 @@ class RoleCheckpointStorage:
         """删除快照；返回是否实际删除。"""
         import sqlite3
 
-        with sqlite3.connect(self._db_path) as conn:
+        with closing(sqlite3.connect(self._db_path)) as conn:
             res = conn.execute("DELETE FROM role_checkpoints WHERE id=?", (checkpoint_id,))
+            conn.commit()
         return res.rowcount > 0

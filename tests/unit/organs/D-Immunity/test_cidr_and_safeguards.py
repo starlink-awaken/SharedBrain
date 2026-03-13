@@ -20,6 +20,7 @@ from __future__ import annotations
 import os
 import sqlite3
 import tempfile
+from contextlib import closing
 
 import pytest
 
@@ -215,7 +216,7 @@ class TestRestoreSafeModeFromDb:
 
         # Pre-populate the safe_mode DB with an active record
         safe_mode_db = os.path.join(data_dir, "safe_mode.db")
-        with sqlite3.connect(safe_mode_db) as conn:
+        with closing(sqlite3.connect(safe_mode_db)) as conn:
             conn.execute(
                 """CREATE TABLE safe_mode_state (
                     active INTEGER NOT NULL,
@@ -321,7 +322,7 @@ class TestLoadWhitelistFromDb:
         os.makedirs(data_dir, exist_ok=True)
 
         wl_db = os.path.join(data_dir, "whitelist.db")
-        with sqlite3.connect(wl_db) as conn:
+        with closing(sqlite3.connect(wl_db)) as conn:
             conn.execute(
                 "CREATE TABLE agent_whitelist (agent_id TEXT, allowed_calls TEXT)"
             )

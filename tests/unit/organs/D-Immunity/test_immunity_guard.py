@@ -15,8 +15,10 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 from __future__ import annotations
 
 import os
+import sqlite3
 import tempfile
 import time as _time
+from contextlib import closing
 
 import pytest
 
@@ -60,11 +62,9 @@ def test_guard_creation(db_path, create_test_db):
 
 def test_database_initialization(guard, create_test_db):
     """测试数据库初始化"""
-    import sqlite3
-
     assert os.path.exists(guard.db_path), "数据库文件应该存在"
 
-    with sqlite3.connect(guard.db_path) as conn:
+    with closing(sqlite3.connect(guard.db_path)) as conn:
         # 验证audit_logs表
         cursor = conn.execute("PRAGMA table_info(audit_logs)")
         audit_columns = {col[1] for col in cursor.fetchall()}
@@ -149,9 +149,7 @@ def test_revoke_repair_token(guard, create_test_db):
     assert success is True, "撤销应该成功"
 
     # 验证令牌已被撤销
-    import sqlite3
-
-    with sqlite3.connect(guard.db_path) as conn:
+    with closing(sqlite3.connect(guard.db_path)) as conn:
         cursor = conn.execute("SELECT revoked FROM repair_tokens WHERE token_id = ?", (token_id,))
         revoked = cursor.fetchone()
         assert revoked is not None, "令牌应被标记为已撤销"
@@ -396,9 +394,8 @@ class TestCleanupQuarantine:
 
     def _insert_quarantine_row(self, db_path, qid: str, original_path: str, age_seconds: float):
         """Helper: insert a row with explicit timestamp into quarantine_registry."""
-        import sqlite3
         ts = _time.time() - age_seconds
-        with sqlite3.connect(db_path) as conn:
+        with closing(sqlite3.connect(db_path)) as conn:
             conn.execute(
                 "INSERT INTO quarantine_registry (original_path, quarantine_id, reason, timestamp)"
                 " VALUES (?, ?, ?, ?)",

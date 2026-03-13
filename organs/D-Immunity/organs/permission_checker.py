@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import logging
 import sqlite3
+from contextlib import closing
 
 from .role_permissions import Effect, RolePolicy
 
@@ -80,7 +81,7 @@ class RolePermissionManager(BaseMembrane):
         if role_id in self._cache:
             return self._cache[role_id]
 
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT policy_json FROM role_policies WHERE role_id = ?", (role_id,))
             row = cursor.fetchone()
@@ -95,7 +96,7 @@ class RolePermissionManager(BaseMembrane):
 
     def save_policy(self, policy: RolePolicy):
         """Save policy for a role"""
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn:
             conn.execute(
                 """
                 INSERT OR REPLACE INTO role_policies (role_id, parent_role_id, policy_json)

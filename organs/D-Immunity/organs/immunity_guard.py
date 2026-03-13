@@ -7,13 +7,15 @@ Layer: L3
 """
 from __future__ import annotations
 
-# mypy: disable-error-code=no-redef
 import logging
 import os
 import sqlite3
 import sys
 import threading
 import time
+
+# mypy: disable-error-code=no-redef
+from contextlib import AbstractContextManager
 from typing import Any
 
 from nucleus.interfaces import ISecurity
@@ -141,9 +143,6 @@ class ImmunityGuard(_ImmunityGuardAuditMixin, _ImmunityGuardThreatMixin, _BaseMe
         if self.quarantine_dir:
             os.makedirs(self.quarantine_dir, exist_ok=True)
 
-        # Per-thread connection cache
-        self._thread_local = threading.local()
-
         # 审计事件去重缓存
         self._audit_cache: dict[str, float] = {}
         self._audit_cache_ts: dict[str, float] = {}
@@ -268,16 +267,8 @@ class ImmunityGuard(_ImmunityGuardAuditMixin, _ImmunityGuardThreatMixin, _BaseMe
     # Database connection & schema
     # ------------------------------------------------------------------
 
-    def _get_connection(self) -> sqlite3.Connection:
-        """Return a thread-local SQLite connection, creating one if needed."""
-        cached: sqlite3.Connection | None = getattr(self._thread_local, "conn", None)
-        if cached is not None:
-            try:
-                cached.execute("SELECT 1")
-                return cached
-            except sqlite3.ProgrammingError:
-                self._thread_local.conn = None
-
+    def _get_connection(self) -> AbstractContextManager[sqlite3.Connection]:
+        """Return a managed SQLite connection for a single operation."""
         should_init = not os.path.exists(self.db_path) or os.path.getsize(self.db_path) == 0
 
         if not should_init and self.db_path != ":memory:":
@@ -309,7 +300,6 @@ class ImmunityGuard(_ImmunityGuardAuditMixin, _ImmunityGuardThreatMixin, _BaseMe
         if should_init:
             self._init_tables(conn)
 
-        self._thread_local.conn = conn
         return managed_connection(conn)
 
     def _init_tables(self, conn: sqlite3.Connection) -> None:

@@ -31,6 +31,7 @@ import os
 import sys
 import tempfile
 import time
+from contextlib import closing
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../../.."))
@@ -77,8 +78,9 @@ def test_audit_ledger_tampered_entry_detected():
         ledger.log_action("bob",   "UPDATE", "res", "SUCCESS", {})
 
         # Tamper: overwrite actor of first row
-        with sqlite3.connect(str(ledger.db_path)) as conn:
+        with closing(sqlite3.connect(str(ledger.db_path))) as conn:
             conn.execute("UPDATE audit_log SET actor='HACKER' WHERE id=1")
+            conn.commit()
 
         ok, errs = ledger.verify_integrity()
         assert ok is False
@@ -94,8 +96,9 @@ def test_audit_ledger_cascade_tamper():
         for i in range(5):
             ledger.log_action("a", "ACT", f"res/{i}", "OK", {})
 
-        with sqlite3.connect(str(ledger.db_path)) as conn:
+        with closing(sqlite3.connect(str(ledger.db_path))) as conn:
             conn.execute("UPDATE audit_log SET actor='EVIL' WHERE id=1")
+            conn.commit()
 
         ok, errs = ledger.verify_integrity()
         assert ok is False
@@ -322,7 +325,7 @@ def test_metabolic_watchdog_write_postmortem():
         wd = MetabolicWatchdog.__new__(MetabolicWatchdog)
         wd._postmortem_db = db_path
         # Init table
-        with sqlite3.connect(db_path) as conn:
+        with closing(sqlite3.connect(db_path)) as conn:
             conn.execute(
                 """CREATE TABLE IF NOT EXISTS postmortem_log (
                     id TEXT PRIMARY KEY,
@@ -335,7 +338,7 @@ def test_metabolic_watchdog_write_postmortem():
 
         wd._write_postmortem("agent-001", "EU_EXHAUSTED", {"eu_budget": 100})
 
-        with sqlite3.connect(db_path) as conn:
+        with closing(sqlite3.connect(db_path)) as conn:
             rows = conn.execute("SELECT agent_id, reason FROM postmortem_log").fetchall()
         assert len(rows) == 1
         assert rows[0][0] == "agent-001"

@@ -889,12 +889,16 @@ class MCPServerManager(BaseMembrane):
         if not self._running:
             return
         self._running = False
-        if self._server:
-            self._server.shutdown()
-            self._server = None
-        if self._thread:
-            self._thread.join(timeout=5)
-            self._thread = None
+        server = self._server
+        thread = self._thread
+        self._server = None
+        self._thread = None
+        if server:
+            server.shutdown()
+        if thread:
+            thread.join(timeout=5)
+        if server:
+            server.server_close()
         _log.info("[MCPServerManager] Stopped.")
 
     def is_running(self) -> bool:

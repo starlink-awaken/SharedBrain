@@ -8,15 +8,20 @@ from __future__ import annotations
 
 import subprocess
 import sys
+from os import environ
 from pathlib import Path
 
 _CLI = Path(__file__).parents[3] / "bin" / "bos_cli.py"
 
 
-def _run(*args: str) -> subprocess.CompletedProcess:
+def _run(*args: str, env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
+    child_env = dict(environ)
+    if env:
+        child_env.update(env)
     return subprocess.run(
         [sys.executable, str(_CLI), *args],
         capture_output=True,
+        env=child_env,
         text=True,
     )
 
@@ -36,7 +41,7 @@ def test_cli_version_exits_zero() -> None:
 
 def test_cli_status_offline() -> None:
     """status exits nonzero when daemon is unreachable."""
-    result = _run("status")
+    result = _run("status", env={"BOS_DAEMON_URL": "http://127.0.0.1:19999"})
     assert result.returncode != 0
     assert "ERROR" in result.stderr
 

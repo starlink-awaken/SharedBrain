@@ -23,6 +23,7 @@ import os
 import sqlite3
 import sys
 import time
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -49,7 +50,9 @@ def tmp_db(tmp_path):
 @pytest.fixture
 def ledger(tmp_db):
     """Return an AuditLedger backed by a fresh DB (no signing key)."""
-    return AuditLedger(db_path=tmp_db)
+    instance = AuditLedger(db_path=tmp_db)
+    yield instance
+    instance.close()
 
 
 @pytest.fixture
@@ -61,7 +64,9 @@ def signed_ledger(tmp_db, monkeypatch):
 
     import audit_ledger as al_mod
     importlib.reload(al_mod)
-    return al_mod.AuditLedger(db_path=tmp_db)
+    instance = al_mod.AuditLedger(db_path=tmp_db)
+    yield instance
+    instance.close()
 
 
 # ---------------------------------------------------------------------------
@@ -70,7 +75,7 @@ def signed_ledger(tmp_db, monkeypatch):
 
 
 def _fetch_rows(db_path):
-    with sqlite3.connect(str(db_path)) as conn:
+    with closing(sqlite3.connect(str(db_path))) as conn:
         rows = conn.execute(
             "SELECT id, chain_hash, actor, action, resource, result, details, prev_hash, timestamp "
             "FROM audit_log ORDER BY id ASC"
@@ -184,7 +189,7 @@ class TestChainIntegrity:
         ledger.log_action("@a", "delete", "/z", "SUCCESS")
 
         # Tamper with the first record's actor field directly in the DB
-        with sqlite3.connect(str(tmp_db)) as conn:
+        with closing(sqlite3.connect(str(tmp_db))) as conn:
             conn.execute("UPDATE audit_log SET actor = '@tampered' WHERE id = 1")
             conn.commit()
 
@@ -200,7 +205,7 @@ class TestChainIntegrity:
         ledger.log_action("@a", "op2", "/b", "SUCCESS")
         ledger.log_action("@a", "op3", "/c", "SUCCESS")
 
-        with sqlite3.connect(str(tmp_db)) as conn:
+        with closing(sqlite3.connect(str(tmp_db))) as conn:
             conn.execute("UPDATE audit_log SET result = 'FAKED' WHERE id = 2")
             conn.commit()
 

@@ -207,6 +207,25 @@ class AuditLedger(BaseMembrane):
             self._local.conn = sqlite3.connect(str(self.db_path), check_same_thread=False)
         return self._local.conn
 
+    def close(self) -> None:
+        """Close the thread-local SQLite connection if it exists."""
+        if not hasattr(self, "_local"):
+            return
+        conn = getattr(self._local, "conn", None)
+        if conn is None:
+            return
+        try:
+            conn.close()
+        finally:
+            self._local.conn = None
+
+    def __del__(self) -> None:
+        """Best-effort cleanup for fixture and process teardown paths."""
+        try:
+            self.close()
+        except sqlite3.Error:
+            _log.debug("AuditLedger.__del__ cleanup skipped due to sqlite close error", exc_info=True)
+
     def _init_db(self) -> None:
         """Create the ``audit_log`` table if it does not already exist."""
         self.db_path.parent.mkdir(parents=True, exist_ok=True)

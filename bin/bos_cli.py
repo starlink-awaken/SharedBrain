@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import urllib.error
 import urllib.request
@@ -26,7 +27,8 @@ def _load_version() -> str:
 
 def _get(path: str, port: int = 7420) -> dict:
     """Make a GET request to the BOS daemon."""
-    url = f"http://127.0.0.1:{port}{path}"
+    base = os.environ.get("BOS_DAEMON_URL", f"http://127.0.0.1:{port}")
+    url = f"{base}{path}"
     try:
         with urllib.request.urlopen(url, timeout=5) as resp:  # noqa: S310
             return json.loads(resp.read())

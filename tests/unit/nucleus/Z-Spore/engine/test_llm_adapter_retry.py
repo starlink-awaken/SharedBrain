@@ -94,14 +94,18 @@ def test_openai_retries_then_succeeds(live_adapter, adapter_module, caplog):
     """Adapter retries once after 429, then succeeds on 2nd call."""
     import logging
 
-    side_effects = [_http_error(429), _success_urlopen("ok")]
+    rate_err = _http_error(429)
+    side_effects = [rate_err, _success_urlopen("ok")]
 
-    with (
-        patch("urllib.request.urlopen", side_effect=side_effects),
-        patch("time.sleep"),  # don't actually sleep
-        caplog.at_level(logging.WARNING),
-    ):
-        result = live_adapter._openai_call("hello", None, None)
+    try:
+        with (
+            patch("urllib.request.urlopen", side_effect=side_effects),
+            patch("time.sleep"),  # don't actually sleep
+            caplog.at_level(logging.WARNING),
+        ):
+            result = live_adapter._openai_call("hello", None, None)
+    finally:
+        rate_err.close()
 
     assert result["response"] == "ok"
     assert any("rate limited" in r.message.lower() for r in caplog.records)
@@ -114,13 +118,17 @@ def test_openai_retries_then_succeeds(live_adapter, adapter_module, caplog):
 def test_openai_exhausts_retries(live_adapter, adapter_module):
     """After _RATE_LIMIT_MAX_RETRIES+1 consecutive 429s, LLMRateLimitExhausted is raised."""
     _max_retries = adapter_module._RATE_LIMIT_MAX_RETRIES
+    rate_err = _http_error(429)
 
-    with (
-        patch("urllib.request.urlopen", side_effect=_http_error(429)),
-        patch("time.sleep"),
-    ):
-        with pytest.raises(adapter_module.LLMRateLimitExhausted):
-            live_adapter._openai_call("hello", None, None)
+    try:
+        with (
+            patch("urllib.request.urlopen", side_effect=rate_err),
+            patch("time.sleep"),
+        ):
+            with pytest.raises(adapter_module.LLMRateLimitExhausted):
+                live_adapter._openai_call("hello", None, None)
+    finally:
+        rate_err.close()
 
 
 # ---------------------------------------------------------------------------
@@ -130,18 +138,22 @@ def test_openai_exhausts_retries(live_adapter, adapter_module):
 def test_openai_non_rate_limit_no_retry(live_adapter, adapter_module):
     """A 500 error must raise RuntimeError immediately without retrying."""
     call_count = 0
+    server_err = _http_error(500)
 
     def side_effect(*args, **kwargs):
         nonlocal call_count
         call_count += 1
-        raise _http_error(500)
+        raise server_err
 
-    with (
-        patch("urllib.request.urlopen", side_effect=side_effect),
-        patch("time.sleep"),
-    ):
-        with pytest.raises(RuntimeError, match="500"):
-            live_adapter._openai_call("hello", None, None)
+    try:
+        with (
+            patch("urllib.request.urlopen", side_effect=side_effect),
+            patch("time.sleep"),
+        ):
+            with pytest.raises(RuntimeError, match="500"):
+                live_adapter._openai_call("hello", None, None)
+    finally:
+        server_err.close()
 
     assert call_count == 1, "500 error should not trigger any retry"
 
@@ -153,11 +165,17 @@ def test_openai_non_rate_limit_no_retry(live_adapter, adapter_module):
 def test_is_rate_limit_error_covers_variants(adapter_module):
     fn = adapter_module._is_rate_limit_error
 
-    # urllib HTTPError 429
-    assert fn(_http_error(429)) is True
+    err_429 = _http_error(429)
+    err_500 = _http_error(500)
+    try:
+        # urllib HTTPError 429
+        assert fn(err_429) is True
 
-    # Non-429 HTTPError
-    assert fn(_http_error(500)) is False
+        # Non-429 HTTPError
+        assert fn(err_500) is False
+    finally:
+        err_429.close()
+        err_500.close()
 
     # Exception with status_code attribute
     exc_with_status = Exception("rate limited")
@@ -180,12 +198,16 @@ def test_is_rate_limit_error_covers_variants(adapter_module):
 
 def test_anthropic_exhausts_retries(anthropic_adapter, adapter_module):
     """Anthropic path also exhausts retries and raises LLMRateLimitExhausted."""
-    with (
-        patch("urllib.request.urlopen", side_effect=_http_error(429)),
-        patch("time.sleep"),
-    ):
-        with pytest.raises(adapter_module.LLMRateLimitExhausted):
-            anthropic_adapter._anthropic_call("hello", None)
+    rate_err = _http_error(429)
+    try:
+        with (
+            patch("urllib.request.urlopen", side_effect=rate_err),
+            patch("time.sleep"),
+        ):
+            with pytest.raises(adapter_module.LLMRateLimitExhausted):
+                anthropic_adapter._anthropic_call("hello", None)
+    finally:
+        rate_err.close()
 
 
 # ---------------------------------------------------------------------------
@@ -202,12 +224,16 @@ def test_retry_delays_are_exponential(live_adapter, adapter_module):
     def capture_sleep(delay: float) -> None:
         sleep_calls.append(delay)
 
-    with (
-        patch("urllib.request.urlopen", side_effect=_http_error(429)),
-        patch("time.sleep", side_effect=capture_sleep),
-    ):
-        with pytest.raises(adapter_module.LLMRateLimitExhausted):
-            live_adapter._openai_call("hello", None, None)
+    rate_err = _http_error(429)
+    try:
+        with (
+            patch("urllib.request.urlopen", side_effect=rate_err),
+            patch("time.sleep", side_effect=capture_sleep),
+        ):
+            with pytest.raises(adapter_module.LLMRateLimitExhausted):
+                live_adapter._openai_call("hello", None, None)
+    finally:
+        rate_err.close()
 
     assert len(sleep_calls) == _max_retries
     for i, delay in enumerate(sleep_calls):

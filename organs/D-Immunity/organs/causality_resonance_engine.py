@@ -22,6 +22,7 @@ import logging
 import os
 import re
 import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -85,7 +86,7 @@ def _find_event_db() -> Path | None:
 
 def _ensure_event_table(db_path: Path) -> None:
     try:
-        with sqlite3.connect(str(db_path)) as conn:
+        with closing(sqlite3.connect(str(db_path))) as conn:
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS events (
@@ -190,7 +191,7 @@ class _CausalityResonanceEngine(BaseMembrane):
         )
 
         try:
-            with sqlite3.connect(str(db_path)) as conn:
+            with closing(sqlite3.connect(str(db_path))) as conn:
                 conn.execute(
                     "INSERT INTO events (timestamp, event_type, source, payload) VALUES (?, ?, ?, ?)",
                     (datetime.now(UTC).isoformat(), "CRE_RIPPLE", source_path, payload),

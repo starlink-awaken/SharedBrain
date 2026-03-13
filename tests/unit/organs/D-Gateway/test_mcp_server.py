@@ -112,6 +112,7 @@ class TestMCPServerManagerLifecycle:
 
     def test_context_manager_starts_and_stops(self):
         mgr = MCPServerManager()
+        mgr.start(port=0)
         with mgr:
             assert mgr.is_running()
         assert not mgr.is_running()
@@ -127,10 +128,8 @@ class TestMCPServerManagerLifecycle:
         mgr = MCPServerManager()
         mgr.start(port=0)
         try:
-            resp = urllib.request.urlopen(
-                f"http://localhost:{mgr.actual_port}/health", timeout=3
-            )
-            assert resp.status == 200
+            with urllib.request.urlopen(f"http://localhost:{mgr.actual_port}/health", timeout=3) as resp:
+                assert resp.status == 200
         finally:
             mgr.stop()
 
@@ -143,8 +142,8 @@ class TestMCPServerManagerLifecycle:
 class TestHealthEndpoint:
     def test_health_returns_200(self, server):
         url = f"http://localhost:{server.actual_port}/health"
-        resp = urllib.request.urlopen(url, timeout=5)
-        assert resp.status == 200
+        with urllib.request.urlopen(url, timeout=5) as resp:
+            assert resp.status == 200
 
     def test_health_body_has_status_ok(self, server):
         url = f"http://localhost:{server.actual_port}/health"
@@ -355,8 +354,11 @@ class TestErrorHandling:
                 body = json.loads(resp.read())
             assert body.get("error", {}).get("code") == -32700
         except urllib.request.HTTPError as e:
-            body = json.loads(e.read())
-            assert body.get("error", {}).get("code") == -32700
+            try:
+                body = json.loads(e.read())
+                assert body.get("error", {}).get("code") == -32700
+            finally:
+                e.close()
 
     def test_unknown_method_returns_method_not_found(self, server):
         resp = _raw_rpc(server.get_endpoint(), "nonexistent_method", {})
@@ -374,7 +376,10 @@ class TestErrorHandling:
             urllib.request.urlopen(req, timeout=5)
             pytest.fail("Expected HTTP error")
         except urllib.request.HTTPError as e:
-            assert e.code == 405
+            try:
+                assert e.code == 405
+            finally:
+                e.close()
 
     def test_invalid_jsonrpc_version_is_handled(self, server):
         payload = json.dumps({"jsonrpc": "1.0", "id": 1, "method": "ping", "params": {}}).encode()
@@ -388,8 +393,8 @@ class TestErrorHandling:
                 body = json.loads(resp.read())
             # May succeed (tolerant) or return error
             assert "result" in body or "error" in body
-        except urllib.request.HTTPError:
-            pass  # also acceptable
+        except urllib.request.HTTPError as e:
+            e.close()  # also acceptable
 
     def test_missing_method_field_returns_invalid_request(self, server):
         payload = json.dumps({"jsonrpc": "2.0", "id": 1, "params": {}}).encode()
@@ -403,8 +408,11 @@ class TestErrorHandling:
                 body = json.loads(resp.read())
             assert "error" in body
         except urllib.request.HTTPError as e:
-            body = json.loads(e.read())
-            assert "error" in body
+            try:
+                body = json.loads(e.read())
+                assert "error" in body
+            finally:
+                e.close()
 
     def test_unknown_path_returns_404(self, server):
         url = f"http://localhost:{server.actual_port}/unknown_path"
@@ -412,7 +420,10 @@ class TestErrorHandling:
             urllib.request.urlopen(url, timeout=5)
             pytest.fail("Expected HTTP error")
         except urllib.request.HTTPError as e:
-            assert e.code == 404
+            try:
+                assert e.code == 404
+            finally:
+                e.close()
 
 
 # ===========================================================================

@@ -189,6 +189,8 @@ class StandardAdapter(BaseMembrane):
                 }
             except (json.JSONDecodeError, ValueError, OSError) as exc:
                 if _is_rate_limit_error(exc):
+                    if isinstance(exc, urllib.error.HTTPError):
+                        exc.close()
                     if attempt < _RATE_LIMIT_MAX_RETRIES:
                         delay = _RATE_LIMIT_BASE_DELAY * (2 ** attempt) + random.uniform(0, 0.5)
                         _log.warning(
@@ -202,7 +204,10 @@ class StandardAdapter(BaseMembrane):
                     ) from exc
                 # Non-rate-limit HTTP errors — re-raise with context
                 if isinstance(exc, urllib.error.HTTPError):
-                    error_body = exc.read().decode("utf-8", errors="replace")
+                    try:
+                        error_body = exc.read().decode("utf-8", errors="replace")
+                    finally:
+                        exc.close()
                     raise RuntimeError(f"[LA-01] OpenAI API Error {exc.code}: {error_body}") from exc
                 raise
         # Should never reach here — loop always returns or raises
@@ -257,6 +262,8 @@ class StandardAdapter(BaseMembrane):
                 }
             except (json.JSONDecodeError, ValueError, OSError) as exc:
                 if _is_rate_limit_error(exc):
+                    if isinstance(exc, urllib.error.HTTPError):
+                        exc.close()
                     if attempt < _RATE_LIMIT_MAX_RETRIES:
                         delay = _RATE_LIMIT_BASE_DELAY * (2 ** attempt) + random.uniform(0, 0.5)
                         _log.warning(
@@ -269,7 +276,10 @@ class StandardAdapter(BaseMembrane):
                         f"[LA-01] LLM rate limit exhausted after {_RATE_LIMIT_MAX_RETRIES} retries"
                     ) from exc
                 if isinstance(exc, urllib.error.HTTPError):
-                    error_body = exc.read().decode("utf-8", errors="replace")
+                    try:
+                        error_body = exc.read().decode("utf-8", errors="replace")
+                    finally:
+                        exc.close()
                     raise RuntimeError(f"[LA-01] Anthropic API Error {exc.code}: {error_body}") from exc
                 raise
         raise RuntimeError("[LA-01] Unexpected exit from retry loop")  # pragma: no cover

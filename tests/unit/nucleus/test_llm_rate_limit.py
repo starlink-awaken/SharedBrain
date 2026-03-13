@@ -89,10 +89,13 @@ def test_openai_retries_then_succeeds(live_adapter, adapter_module, caplog):
             raise rate_err
         return _success_response()
 
-    with patch("urllib.request.urlopen", side_effect=fake_urlopen):
-        with patch("time.sleep"):  # avoid actual delays
-            with caplog.at_level(logging.WARNING):
-                result = live_adapter._openai_call("ping", None, None)
+    try:
+        with patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            with patch("time.sleep"):  # avoid actual delays
+                with caplog.at_level(logging.WARNING):
+                    result = live_adapter._openai_call("ping", None, None)
+    finally:
+        rate_err.close()
 
     assert call_count == 3, f"Expected 3 calls, got {call_count}"
     assert result["response"] == "hello"
@@ -115,10 +118,13 @@ def test_openai_exhausts_retries(live_adapter, adapter_module):
         call_count += 1
         raise rate_err
 
-    with patch("urllib.request.urlopen", side_effect=fake_urlopen):
-        with patch("time.sleep"):
-            with pytest.raises(adapter_module.LLMRateLimitExhausted):
-                live_adapter._openai_call("ping", None, None)
+    try:
+        with patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            with patch("time.sleep"):
+                with pytest.raises(adapter_module.LLMRateLimitExhausted):
+                    live_adapter._openai_call("ping", None, None)
+    finally:
+        rate_err.close()
 
     # _RATE_LIMIT_MAX_RETRIES=3 → 1 initial + 3 retries = 4 total calls
     assert call_count == 4, f"Expected 4 calls (1 + 3 retries), got {call_count}"
@@ -138,9 +144,12 @@ def test_openai_non_rate_limit_no_retry(live_adapter, adapter_module):
         call_count += 1
         raise server_err
 
-    with patch("urllib.request.urlopen", side_effect=fake_urlopen):
-        with pytest.raises(RuntimeError, match="OpenAI API Error 500"):
-            live_adapter._openai_call("ping", None, None)
+    try:
+        with patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            with pytest.raises(RuntimeError, match="OpenAI API Error 500"):
+                live_adapter._openai_call("ping", None, None)
+    finally:
+        server_err.close()
 
     assert call_count == 1, f"Expected 1 call (no retry), got {call_count}"
 
@@ -152,11 +161,17 @@ def test_openai_non_rate_limit_no_retry(live_adapter, adapter_module):
 def test_is_rate_limit_error_covers_variants(adapter_module):
     fn = adapter_module._is_rate_limit_error
 
-    # urllib HTTPError with code 429
-    assert fn(_http_error(429)) is True
+    err_429 = _http_error(429)
+    err_500 = _http_error(500)
+    try:
+        # urllib HTTPError with code 429
+        assert fn(err_429) is True
 
-    # urllib HTTPError with code 500 → not a rate-limit
-    assert fn(_http_error(500)) is False
+        # urllib HTTPError with code 500 → not a rate-limit
+        assert fn(err_500) is False
+    finally:
+        err_429.close()
+        err_500.close()
 
     # Exception whose class name contains "RateLimit"
     class RateLimitError(Exception):
@@ -196,9 +211,12 @@ def test_anthropic_exhausts_retries(anthropic_adapter, adapter_module):
         call_count += 1
         raise rate_err
 
-    with patch("urllib.request.urlopen", side_effect=fake_urlopen):
-        with patch("time.sleep"):
-            with pytest.raises(adapter_module.LLMRateLimitExhausted):
-                anthropic_adapter._anthropic_call("ping", None)
+    try:
+        with patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            with patch("time.sleep"):
+                with pytest.raises(adapter_module.LLMRateLimitExhausted):
+                    anthropic_adapter._anthropic_call("ping", None)
+    finally:
+        rate_err.close()
 
     assert call_count == 4

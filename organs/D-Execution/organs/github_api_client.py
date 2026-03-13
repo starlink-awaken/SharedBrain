@@ -15,7 +15,7 @@ import os
 import time
 from typing import Any
 
-from nucleus.Z_Microkernel.organs import BaseMembrane
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝

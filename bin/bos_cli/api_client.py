@@ -184,6 +184,8 @@ def make_request(path: str, method: str = "GET", payload: dict = None) -> dict:
                 detail={"http_status": e.code},
                 component="bos_daemon.http",
             )
+        finally:
+            e.close()
     except urllib.error.URLError as e:
         raise DaemonConnectionError(
             f"Could not connect to B-OS Daemon at {DAEMON_URL}. Is it running?",
