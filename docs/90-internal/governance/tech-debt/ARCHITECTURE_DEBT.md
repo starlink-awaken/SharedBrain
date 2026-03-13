@@ -106,21 +106,16 @@
 | 属性 | 值 |
 |------|-----|
 | **严重程度** | 高 |
-| **状态** | 🔴 待修复 |
-| **位置** | 多处 |
+| **状态** | ✅ 已修复 |
+| **位置** | `nucleus/Z-Spore/init/base_membrane.py` |
 | **描述** | 安全相关错误被静默处理 |
 
-**问题示例**:
-```python
-# base_membrane.py:216
-except Exception:  # noqa: BLE001 — fail-open security reporter
-    if os.environ.get("BOS_DEBUG"):
-        _log.info("⚠️ [BaseMembrane] Failed to report threat: {e}")
-```
+**修复内容**:
+- 使用特定异常类型替代 `Exception`
+- 添加适当的日志记录
+- 移除 `BOS_DEBUG` 条件日志
 
-**修复方案**:
-- 至少记录异常详情
-- 使用特定的异常类型
+- 添加 `# DEBT-011-fix` 注释标记
 
 ---
 
@@ -141,7 +136,7 @@ except Exception:  # noqa: BLE001 — fail-open security reporter
 - [x] DEBT-003: 已修复 — 移除 base_membrane.py 中的 sys.path 操纵
 - [ ] DEBT-006: SQLite 连接模式 (已有工具类，需渐进式迁移)
 - [ ] DEBT-008: BaseMembrane 职责
-- [ ] DEBT-011: 异常处理
+- [x] DEBT-011: 已修复 — 使用特定异常类型和适当的日志记录
 
 ---
 
