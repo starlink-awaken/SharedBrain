@@ -9,7 +9,7 @@ import logging
 import os
 import subprocess
 
-from nucleus.Z_Spore.engine.agent_daemon_base import AgentDaemonBase
+from nucleus.Z_Microkernel.organs.agent_daemon_base import AgentDaemonBase
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane

@@ -8,7 +8,7 @@ from __future__ import annotations
 import logging
 import os
 
-from nucleus.Z_Spore.engine.agent_daemon_base import (
+from nucleus.Z_Microkernel.organs.agent_daemon_base import (
     AgentDaemonBase,  # noqa: E402  (Z-Spore direct — approved for worker-layer bootstrap)
 )
 
