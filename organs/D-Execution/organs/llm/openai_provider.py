@@ -10,12 +10,12 @@
 # ---
 from __future__ import annotations
 
+import importlib as _importlib
 import logging
 import os
 from collections.abc import AsyncIterator
 
 from organs.D_Execution.organs.llm.provider import LLMProvider, LLMRequest, LLMResponse
-import importlib as _importlib
 
 try:
     _llm_retry_mod = _importlib.import_module("organs.D_Immunity.organs.llm_retry")
