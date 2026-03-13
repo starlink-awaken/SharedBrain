@@ -44,7 +44,7 @@ except ImportError:
         def inc(self, val=1):
             self._value += val
 
-        def get(self):
+        def get(self) -> int:
             return self._value
 
     class Histogram:
@@ -54,7 +54,7 @@ except ImportError:
         def observe(self, val):
             self._values.append(val)
 
-        def get_stats(self):
+        def get_stats(self) -> dict:
             if not self._values:
                 return {
                     "count": 0,
@@ -86,7 +86,7 @@ except ImportError:
     def histogram(*args, **kwargs):
         return Histogram(*args, **kwargs)
 
-    def get_registry():
+    def get_registry() -> None:
         return None
 
 
@@ -402,7 +402,7 @@ class LinkManager:
             )
 
 
-def genesis_reboot():
+def genesis_reboot() -> None:
     """Z-Spore 基因自举：初始化解剖学架构的符号链接映射"""
     # 强制获取项目根目录 (BOS_ROOT)
     # 如果未设置，假设当前工作目录的父目录或当前目录

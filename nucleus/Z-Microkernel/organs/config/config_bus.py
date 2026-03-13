@@ -87,7 +87,7 @@ class Subscription:
         except Exception as e:  # noqa: BLE001
             logger.error(f"Subscription handler error: {e}")
 
-    def cancel(self):
+    def cancel(self) -> None:
         """取消订阅"""
         self.cancelled = True
 
@@ -128,7 +128,7 @@ class ConfigBus:
         if self.async_mode:
             self._start_worker()
 
-    def publish(self, event: Event):
+    def publish(self, event: Event) -> None:
         """
         发布事件
 
@@ -165,12 +165,12 @@ class ConfigBus:
         logger.info(f"Subscribed to topic: {topic}")
         return subscription
 
-    def unsubscribe(self, subscription: Subscription):
+    def unsubscribe(self, subscription: Subscription) -> None:
         """取消订阅"""
         subscription.cancel()
         logger.info(f"Unsubscribed from topic: {subscription.topic}")
 
-    def _dispatch_event(self, event: Event):
+    def _dispatch_event(self, event: Event) -> None:
         """分发事件给订阅者"""
         with self._lock:
             subscriptions = self._subscriptions.get(event.topic, []).copy()
@@ -183,11 +183,11 @@ class ConfigBus:
             if not subscription.cancelled:
                 subscription.execute(event)
 
-    def _start_worker(self):
+    def _start_worker(self) -> None:
         """启动后台工作线程"""
         self._running = True
 
-        def worker():
+        def worker() -> None:
             while self._running:
                 try:
                     event = self._event_queue.get(timeout=0.1)
@@ -201,7 +201,7 @@ class ConfigBus:
         self._worker_thread.start()
         logger.info("ConfigBus worker started")
 
-    def stop(self):
+    def stop(self) -> None:
         """停止总线"""
         self._running = False
         if self._worker_thread:

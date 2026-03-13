@@ -29,18 +29,9 @@ BOS-URI 路由集成测试 (P5③)
 - list_routes() 返回完整路由表
 """
 
-import sys
-from pathlib import Path
-
 import pytest
 
-BOS_ROOT = Path(__file__).parent.parent.parent.parent
-# Z-Microkernel must come FIRST — it contains the concrete URIRouter class.
-# D-Execution only has IURIRouter (abstract interface).
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-
-from uri_router import URIRouter  # noqa: E402
+from nucleus.Z_Microkernel.organs.uri_router import URIRouter
 
 
 class TestBosUriRouting:

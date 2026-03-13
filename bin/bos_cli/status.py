@@ -421,7 +421,7 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
     try:
         _vpath = PROJECT_ROOT / "version.json"
         _version_str = _json.loads(_vpath.read_text()).get("version", "?")
-    except (json.JSONDecodeError, ValueError):
+    except (json.JSONDecodeError, ValueError, OSError):
         pass
 
     status: dict[str, object] = {
@@ -630,7 +630,12 @@ def handle_bos_status(args: argparse.Namespace) -> None:
     output_json: bool = getattr(args, "json", False)
     verbose: bool = getattr(args, "verbose", False)
 
+    if not output_json:
+        print("Checking system status...", end="\r", flush=True)
     data = collect_system_status(verbose=verbose)
+    if not output_json:
+        # Clear the progress line before rendering the dashboard
+        print(" " * 30, end="\r", flush=True)
 
     if output_json:
         print(json.dumps(data, indent=2, default=str))

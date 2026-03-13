@@ -177,7 +177,7 @@ class TestEnvInjection:
                 captured_env.update(env)
             return mock_proc
 
-        with patch.dict(os.environ, {"MY_SECRET": "secret_value", "BOS_ROOT": "/test"}):
+        with patch.dict(os.environ, {"MY_SECRET": "secret_value", "BOS_ROOT": "/test", "BOS_ECONOMY_DB": ":memory:"}):
             with patch("subprocess.Popen", side_effect=capture_popen):
                 hatcher.hatch(
                     _spore(env_whitelist=["BOS_ROOT"]),

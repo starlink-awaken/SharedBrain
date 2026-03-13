@@ -74,12 +74,12 @@ class ValidationResult:
         self.errors.append(ValidationError(field, message, ValidationSeverity.ERROR, rule, value))
         self.valid = False
 
-    def add_warning(self, field: str, message: str, rule: str = None, value: Any = None):
+    def add_warning(self, field: str, message: str, rule: str = None, value: Any = None) -> None:
         self.warnings.append(
             ValidationError(field, message, ValidationSeverity.WARNING, rule, value)
         )
 
-    def merge(self, other: ValidationResult):
+    def merge(self, other: ValidationResult) -> None:
         """合并另一个验证结果"""
         self.errors.extend(other.errors)
         self.warnings.extend(other.warnings)
@@ -154,7 +154,7 @@ class SchemaValidator:
 
         return result
 
-    def _validate_field(self, field_name: str, value: Any, rules: dict, result: ValidationResult):
+    def _validate_field(self, field_name: str, value: Any, rules: dict, result: ValidationResult) -> None:
         """验证单个字段"""
         # 类型检查
         expected_type = rules.get("type")
@@ -248,7 +248,7 @@ class SchemaValidator:
             return True  # 未知类型时跳过检查
         return isinstance(value, expected_python_type)
 
-    def _validate_top_level_rule(self, config: dict, rule_def: dict, result: ValidationResult):
+    def _validate_top_level_rule(self, config: dict, rule_def: dict, result: ValidationResult) -> None:
         """验证顶层规则"""
         rule_name = rule_def.get("name", "unknown")
         rule_check = rule_def.get("check")

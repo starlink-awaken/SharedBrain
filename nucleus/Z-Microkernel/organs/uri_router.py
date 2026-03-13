@@ -503,6 +503,8 @@ class URIRouter:
                 params["_auth_soul"] = "verified"
 
             # 特殊处理: 如果是 execution coordinator，直接调用
+            # Falls through to generic resolve when coordinator is unavailable so that
+            # individually-registered handlers (e.g. bos://execution/task) still work.
             if (
                 uri.startswith("bos://execution/")
                 or uri.startswith("bos://agent/")
@@ -514,12 +516,14 @@ class URIRouter:
                         handler = await self.resolve("bos://execution/coordinator")
                         return await handler(uri, params)
 
-                    from execution_coordinator import Coordinator
+                    from execution_coordinator import Coordinator  # noqa: PLC0415
 
                     return await Coordinator.call(uri, params)
-                except ImportError:
-                    _error = str(e)
-                    return {"status": "error", "message": f"Router.call execution error: {str(e)}"}
+                except (ImportError, KeyError):
+                    # Coordinator not registered / not available — fall through to
+                    # generic resource resolve so specific handlers can still serve
+                    # the request (e.g. a registered bos://execution/task handler).
+                    pass
 
             # 否则解析并调用
             try:

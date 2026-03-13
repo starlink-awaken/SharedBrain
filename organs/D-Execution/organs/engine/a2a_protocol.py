@@ -63,15 +63,24 @@ class DeliveryResult(dict, BaseMembrane):
         return self._deliver().__await__()
 
     async def _deliver(self) -> dict[str, Any]:
-        """Attempt to deliver this frame via the asyncio queue transport."""
-        try:
-            from nucleus.Z_Spore.engine.message_transport import deliver  # noqa: PLC0415
+        """Deliver this frame via the A2A multi-tier transport layer.
 
-            delivered = await deliver(self._target_id, dict(self))
-            if delivered:
+        Delegates to ``nucleus.Z_Spore.engine.a2a_transport.deliver_frame`` which
+        tries delivery tiers in order:
+          1. In-process asyncio queue (same-process registered agents)
+          2. HTTP POST to a registered remote endpoint (cross-process/cross-node)
+          3. Returns the raw frame when no transport route is found
+
+        Never raises; transport errors are best-effort and logged internally.
+        """
+        try:
+            from nucleus.Z_Spore.engine.a2a_transport import deliver_frame  # noqa: PLC0415
+
+            result = await deliver_frame(self._target_id, dict(self))
+            if result.get("status") == "delivered":
                 return {
                     "jsonrpc": "2.0",
-                    "result": {"status": "delivered", "target": self._target_id},
+                    "result": result,
                     "id": self.get("id"),
                 }
         except Exception:  # noqa: BLE001 — transport is best-effort, never block callers

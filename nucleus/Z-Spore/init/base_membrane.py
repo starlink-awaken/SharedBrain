@@ -304,9 +304,16 @@ from nucleus.Z_Spore.init.registry_mixin import RegistryClientMixin  # noqa: E40
 
 
 class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOrgan):
-    """
+    """Thin composition base — all organ logic lives in mixins.
+
     所有 B-OS 器官的基础膜层。
     实现 IOrgan 接口，提供生命周期管理、安全沙盒和能量计量。
+
+    责任分配 (decomposed per ADR-010 refactor):
+    - LifecycleMixin        → initialize() / shutdown() / _discover_security_gateway()
+    - MetadataLoaderMixin   → _load_metadata() / _parse_frontmatter()
+    - RegistryClientMixin   → _register_with_coordinator()
+    - BaseMembrane (here)   → membrane validation, metabolic tax, constraint checking
 
     增强功能 (O7 Membrane 运行时验证):
     1. 集成 MembraneValidator 进行运行时验证
@@ -466,52 +473,8 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
             conn.execute(f"ALTER TABLE {table_name} ADD COLUMN {column_name} {column_def}")
             _log.info("✅ [BaseMembrane] Added column {column_name} to table {table_name}")
 
-    def initialize(self) -> None:
-        """IOrgan.initialize implementation"""
-        self.status = "ACTIVE"
-        # 尝试连接安全网关 (动态发现, M2-T4)
-        try:
-            self._security_gateway = self._discover_security_gateway()
-        except Exception as exc:  # noqa: BLE001 — dynamic security gateway discovery (3-phase); discovery chain may raise unpredictably
-            _log.info("⚠️ [BaseMembrane] Failed to connect security gateway: %s", exc)
-
-    def _discover_security_gateway(self):
-        """三阶段安全网关发现:
-        1. 环境变量 BOS_SECURITY_GATEWAY (覆盖所有自动发现)
-        2. SynapseRegistry.discover(capabilities=["security.gateway"])
-        3. None (降级运行，跳过网关校验)
-        """
-        import os
-
-        # 1. 环境变量
-        gw_env = os.environ.get("BOS_SECURITY_GATEWAY")
-        if gw_env:
-            _log.debug("[BaseMembrane] Security gateway from env: %s", gw_env)
-            return gw_env
-
-        # 2. SynapseRegistry 动态发现
-        try:
-            from nucleus.Z_Microkernel.organs.synapse_registry import get_synapse_registry
-
-            registry = get_synapse_registry()
-            if registry is None:
-                _log.debug("[BaseMembrane] Registry not available (stub/None)")
-            else:
-                records = registry.discover(required_capabilities=["security.gateway"])
-                if records:
-                    gw = records[0].synapse_id
-                    _log.debug("[BaseMembrane] Security gateway discovered via registry: %s", gw)
-                    return gw
-        except Exception as exc:  # noqa: BLE001 — registry discovery is non-fatal
-            _log.debug("[BaseMembrane] Registry discovery failed (non-fatal): %s", exc)
-
-        # 3. None — 降级运行
-        _log.debug("[BaseMembrane] No security gateway found, running without")
-        return None
-
-    def shutdown(self) -> None:
-        """IOrgan.shutdown implementation"""
-        self.status = "SHUTDOWN"
+    # initialize(), _discover_security_gateway(), and shutdown() are provided
+    # by LifecycleMixin (see nucleus/Z-Spore/init/lifecycle_mixin.py).
 
     def call(self, action: str, params: dict[str, Any] = None) -> dict[str, Any]:
         """

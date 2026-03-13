@@ -43,7 +43,7 @@ try:
     from .metrics import get_registry
 except ImportError:
 
-    def get_registry():  # type: ignore[misc]
+    def get_registry() -> Any:  # type: ignore[misc]
         class _NoopCounter:
             def inc(self, *a, **kw):
                 pass
@@ -51,27 +51,27 @@ except ImportError:
             def dec(self, *a, **kw):
                 pass
 
-            def get(self):
+            def get(self) -> int:
                 return 0
 
         class _NoopGauge:
-            def set(self, *a, **kw):
+            def set(self, *a, **kw) -> None:
                 pass
 
-            def inc(self, *a, **kw):
+            def inc(self, *a, **kw) -> None:
                 pass
 
-            def dec(self, *a, **kw):
+            def dec(self, *a, **kw) -> None:
                 pass
 
-            def get(self):
+            def get(self) -> int:
                 return 0
 
         class _NoopHistogram:
-            def observe(self, *a, **kw):
+            def observe(self, *a, **kw) -> None:
                 pass
 
-            def get_stats(self):
+            def get_stats(self) -> dict:
                 return {"count": 0, "sum": 0, "avg": 0}
 
         class _NoopRegistry:
@@ -90,7 +90,7 @@ except ImportError:
 class EnvResolver:
     _instance = None
 
-    def __new__(cls):
+    def __new__(cls) -> "EnvResolver":
         if cls._instance is None:
             cls._instance = super().__new__(cls)
             cls._instance._load_config()
@@ -118,7 +118,7 @@ class EnvResolver:
             "env_resolver_cache_clears_total", "Total number of cache clears"
         )
 
-    def _load_config(self):
+    def _load_config(self) -> None:
         # 读取 BOS_ROOT 环境变量
         bos_root = os.environ.get("BOS_ROOT")
         if not bos_root:
@@ -227,7 +227,7 @@ class EnvResolver:
             "keys": list(self._cache.keys()),
         }
 
-    def get_root(self):
+    def get_root(self) -> "Path":
         return self.root
 
     def get_threshold(self, key, default=None):

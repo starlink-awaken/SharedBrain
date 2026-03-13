@@ -29,17 +29,9 @@ BOS-URI 跨域调用链集成测试 (P6④)
 - 完整 URI 三段式解析 (domain/resource/action)
 """
 
-import sys
-from pathlib import Path
-
 import pytest
 
-BOS_ROOT = Path(__file__).parent.parent.parent.parent
-# Z-Microkernel 必须在 D-Execution 之前 (具体实现 vs 接口)
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Execution/organs"))
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-
-from uri_router import Router  # noqa: E402
+from nucleus.Z_Microkernel.organs.uri_router import Router
 
 _XFAIL_REASON = (
     "URIRouter.call() is async; these tests use synchronous API "

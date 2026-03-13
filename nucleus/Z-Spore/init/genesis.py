@@ -85,13 +85,13 @@ class CurrentLLMWorker(WorkerAbstract):
         self.status = WorkerStatus.IDLE
         self.metrics = None  # Will be populated by get_metrics
 
-    def initialize(self):
+    def initialize(self) -> bool:
         return True
 
-    def shutdown(self):
+    def shutdown(self) -> bool:
         return True
 
-    def health_check(self):
+    def health_check(self) -> bool:
         return True
 
     def get_metrics(self):

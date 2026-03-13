@@ -41,12 +41,12 @@ _log = logging.getLogger(__name__)
 from nucleus.interfaces.synapse import MessageEnvelope
 
 
-def _get_synapse_registry_factory():
+def _get_synapse_registry_factory() -> Any:
     module = importlib.import_module("nucleus.Z_Microkernel.mesh.synapse.registry")
     return module.get_synapse_registry
 
 
-def _get_synapse_router_factory():
+def _get_synapse_router_factory() -> Any:
     module = importlib.import_module("nucleus.Z_Microkernel.mesh.synapse.router")
     return module.get_synapse_router
 
@@ -99,7 +99,7 @@ class RoleExecutionEngine:
     - Return structured ExecutionResult with EU accounting
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._sessions: dict[str, RoleSession] = {}
         self._default_eu_cost = 1.0  # EU per task
 
@@ -251,7 +251,7 @@ class SimpleRoleExecutor:
         executor.logout(session_id)
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._engine = RoleExecutionEngine()
 
     def login(self, role_id: str, eu_budget: float = 100.0) -> str:
