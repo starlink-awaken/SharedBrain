@@ -108,9 +108,9 @@ class FrontmatterMerger:
             if key == 'Status' and isinstance(value, str):
                 value = value.upper()
             elif key == 'Owner' and isinstance(value, str) and '@' in value:
-                # 确保 @username 加引号
-                if not (value.startswith("'") and value.endswith("'")):
-                    value = f"'{value}'"
+                # 不要手动加引号 - yaml.dump() 会自动处理
+                # 只需确保值是字符串
+                value = str(value).strip()
             
             normalized[key] = value
         
@@ -140,12 +140,12 @@ class FrontmatterMerger:
         """
         content = path.read_text(encoding='utf-8')
         
-        # 移除所有现有 frontmatter
+        # 移除所有现有 frontmatter - 使用 MULTILINE 确保匹配所有块
         content_no_fm = re.sub(
             r'(?:^|\n)---\s*\n.*?\n---\s*(?:\n|$)',
             '',
             content,
-            flags=re.DOTALL
+            flags=re.DOTALL | re.MULTILINE
         )
         
         # 去除开头的多余空行

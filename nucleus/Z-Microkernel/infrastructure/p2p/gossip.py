@@ -6,9 +6,10 @@ Version: 1.0.0
 Summary: Gossip Protocol for node state broadcast.
 ---
 """
+from __future__ import annotations
 import asyncio
 import random
-from typing import Dict, Set
+from typing import Dict, Set, Any
 
 class GossipProtocol:
     """[PB-5] 实现基于反熵的 Gossip 状态同步协议。"""
