@@ -31,10 +31,11 @@ Authority: docs/AGENTS.md
 |------|--------|------|
 | **D-Execution** | | |
 | 任务生命周期管理 | ✅ Stable | 完整的任务创建、提交、取消、状态查询 |
-| URI Router | 🔶 Beta | 基本路由功能可用, 跨节点路由仍在优化 |
+| URI Router | 🔶 Beta | 基本路由功能可用, IURIRouter 接口有 NotImplementedError 待实现 |
 | Worker Pool | ✅ Stable | 动态工作进程池管理完善 |
 | LLM Provider | ✅ Stable | 多模型支持 (Anthropic/OpenAI/Gemini/Ollama) |
 | Symphony Protocol | 🔶 Beta | 4 阶段协同框架完成, 细节仍在优化 |
+| KiroAdapter | 🟡 Alpha | A2A 适配器核心方法 (deliver_task/poll_response) 未实现 |
 | **D-Memory** | | |
 | HoloMemory API | ✅ Stable | 工作记忆和长期记忆 API 稳定 |
 | FactGraph | ✅ Stable | 结构化事实图谱功能完善 |
