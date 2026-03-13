@@ -41,18 +41,16 @@ class TestEnergyOptimizer:
 
     def test_optimization_suggestion_instantiation(self):
         from organs.D_Economy.organs.energy_optimizer import OptimizationSuggestion
-        try:
-            sug = OptimizationSuggestion(
-                category="reduce_calls",
-                description="Batch API calls",
-                potential_savings=0.05,
-            )
-            assert sug is not None
-        except TypeError:
-            sug = OptimizationSuggestion("reduce_calls", "Batch API calls", 0.05)
-            assert sug is not None
-        except Exception:  # noqa: BLE001
-            pass
+        sug = OptimizationSuggestion(
+            type="cache",
+            priority="high",
+            message="Batch API calls",
+            potential_saving_eu=0.05,
+            affected_operations=["op1"],
+            implementation_hint="Use batch endpoint",
+        )
+        assert sug is not None
+        assert sug.type == "cache"
 
     def test_energy_optimizer_instantiation(self):
         from organs.D_Economy.organs.energy_optimizer import EnergyOptimizer
