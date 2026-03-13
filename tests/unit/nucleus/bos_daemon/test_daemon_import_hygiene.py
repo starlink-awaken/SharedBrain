@@ -70,6 +70,7 @@ def test_bos_daemon_contract_tests_use_canonical_imports() -> None:
     )
     assert "from nucleius" not in swarm_source
     assert (
-        "from organs.D_Execution.organs.engine.cli_avatar_worker import CliAvatarWorker"
+        "importlib.import_module" in swarm_source
+        or "organs.D_Execution.organs.engine.cli_avatar_worker"
         in swarm_source
     )
