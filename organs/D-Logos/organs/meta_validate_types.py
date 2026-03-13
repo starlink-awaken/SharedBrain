@@ -130,7 +130,7 @@ class BenchmarkResult:
     passed_tests: int
     failed_tests: int
     pass_rate: float
-    details: list[dict]
+    details: list[dict[str, Any]]
     duration: float
 
 

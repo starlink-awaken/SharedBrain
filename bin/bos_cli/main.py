@@ -69,6 +69,7 @@ from .plugin import (
     register_plugin_parser,
 )
 from .plugins import handle_plugin_demo, register_plugins_parser
+from .pulse import handle_pulse, register_pulse_parser  # RFC-001: URI pulse monitor
 from .roles import handle_roles_info, handle_roles_list, register_roles_parser
 from .status import handle_bos_status  # Phase 10B global health dashboard
 from .task_watch import handle_task_watch
@@ -2007,6 +2008,9 @@ def main():
     # UX-01: daemon — process lifecycle management (start/stop/status/logs)
     register_daemon_parser(subparsers)
 
+    # RFC-001: pulse — real-time URI holographic pulse monitor
+    register_pulse_parser(subparsers)
+
     # Populate did-you-mean list from all registered subcommands
     _BosParser._valid_commands = list(subparsers.choices.keys())
 
@@ -2039,6 +2043,8 @@ def main():
             handle_task_status(args)
     elif args.command == "dashboard":
         handle_dashboard(args)
+    elif args.command == "pulse":
+        handle_pulse(args)
     elif args.command == "memory":
         if hasattr(args, "func"):
             args.func(args)

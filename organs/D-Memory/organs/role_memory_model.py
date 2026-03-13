@@ -53,7 +53,7 @@ class MemoryItem:
     updated_at: datetime
     metadata: dict[str, Any] = field(default_factory=dict)
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "memory_id": self.memory_id,
             "role_id": self.role_id,
@@ -65,7 +65,7 @@ class MemoryItem:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> MemoryItem:
+    def from_dict(cls, data: dict[str, Any]) -> MemoryItem:
         return cls(
             memory_id=data["memory_id"],
             role_id=data["role_id"],
@@ -90,7 +90,7 @@ class RoleMemoryContext:
     relevant_semantic: list[MemoryItem] = field(default_factory=list)
     active_procedural: list[MemoryItem] = field(default_factory=list)
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "role_id": self.role_id,
             "working_memory": [m.to_dict() for m in self.working_memory],

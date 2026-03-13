@@ -466,7 +466,7 @@ class ThinkingPathLibrary:
             "complex_system": cls.systems_thinking,
         }
         factory = dispatch.get(problem_type, cls.council)
-        return factory()  # type: ignore[operator]
+        return factory()
 
     @classmethod
     def from_mode(cls, mode: str) -> ThinkingPath | None:

@@ -41,7 +41,7 @@ _log = logging.getLogger(__name__)
 __all__ = ["QueueFullError", "ExecutionScheduler"]
 # 必须继承基础物理沙盒膜
 
-from nucleus.Z_Spore.init.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 
 class QueueFullError(Exception):

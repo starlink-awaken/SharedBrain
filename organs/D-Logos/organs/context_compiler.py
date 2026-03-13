@@ -33,6 +33,7 @@ import hashlib
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 # ---------------------------------------------------------------------------
 # Schema constants
@@ -110,7 +111,7 @@ class AgentContextFile:
     """Parsed representation of an AGENTS.md file."""
 
     path: Path
-    frontmatter: dict
+    frontmatter: dict[str, Any]
     sections: list[str]
     content_hash: str
 
@@ -148,7 +149,8 @@ def parse_agents_file(path: Path) -> AgentContextFile | None:
     content_hash = hashlib.sha256(content.encode()).hexdigest()[:16]
 
     # Parse YAML frontmatter (simple key: value, no nested structures)
-    frontmatter: dict = {}
+    frontmatter: dict[str, Any] = {}
+    sections: list[str] = []
     if content.startswith("---"):
         end = content.find("---", 3)
         if end != -1:

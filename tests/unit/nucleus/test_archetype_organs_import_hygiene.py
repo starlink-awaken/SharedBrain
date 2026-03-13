@@ -87,7 +87,10 @@ def test_selected_archetype_organs_use_canonical_basemembrane_import() -> None:
             )
             continue
 
-        assert "from nucleus.Z_Spore.init.base_membrane import BaseMembrane" in source
+        assert (
+            "from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane"
+            in source
+        )
 
     synapse_ollama_source = (
         PROJECT_ROOT / "nucleus/Z-Spore/archetypes/organs/synapse_ollama.py"

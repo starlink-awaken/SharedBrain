@@ -75,7 +75,7 @@ BaseMembrane.initialize_membrane_system(
 The canonical import path is:
 
 ```python
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 class MyOrgan(BaseMembrane):
     def __init__(self):

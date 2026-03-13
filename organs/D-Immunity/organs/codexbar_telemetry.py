@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 import random
 
-from base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝

@@ -22,6 +22,7 @@ Two complementary strategy models are unified here:
 
 import time
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
@@ -259,9 +260,9 @@ class AgileSprintStrategy(ExecutionStrategy):
     def __init__(self, sprint_capacity: int = 3) -> None:
         self.sprint_capacity = sprint_capacity
 
-    def plan(self, ctx: StrategyContext) -> list[dict]:  # type: ignore[type-arg]
+    def plan(self, ctx: StrategyContext) -> list[dict[str, Any]]:
         backlog = sorted(ctx.workstreams, key=lambda w: w.get("priority", 5))
-        sprints = []
+        sprints: list[dict[str, Any]] = []
         for i in range(0, len(backlog), self.sprint_capacity):
             sprint_items = backlog[i : i + self.sprint_capacity]
             sprints.extend(
@@ -567,7 +568,7 @@ class ExecutionStrategyLibrary:
 
     @classmethod
     def from_name(cls, name: str) -> ExecutionPlan | None:
-        mapping = {
+        mapping: dict[str, Callable[[], ExecutionPlan]] = {
             "parallel_workstream": cls.parallel_workstream,
             "agile_sprint": cls.agile_sprint,
             "kanban": cls.kanban,

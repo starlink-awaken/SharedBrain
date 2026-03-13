@@ -68,7 +68,7 @@ class StepResult:
     items_processed: int = 0
     items_failed: int = 0
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "step_name": self.step_name,
             "status": self.status.value,
@@ -98,7 +98,7 @@ class ProgressInfo:
             return 0.0
         return (self.completed / self.total) * 100
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "total": self.total,
             "completed": self.completed,
@@ -120,9 +120,9 @@ class PipelineState:
     steps: dict[str, StepResult] = field(default_factory=dict)
     progress: ProgressInfo = field(default_factory=ProgressInfo)
     checkpoint_path: Path | None = None
-    metadata: dict = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
-    def save(self):
+    def save(self) -> None:
         """保存状态到 checkpoint 文件"""
         if self.checkpoint_path:
             data = {
@@ -176,7 +176,7 @@ class BatchItem:
     path: Path
     doc_path: Path | None = None
     code_path: Path | None = None
-    metadata: dict = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
     result: Any = None
     error: str | None = None
     status: StepStatus = StepStatus.PENDING
@@ -207,7 +207,7 @@ class BatchResult:
     results: list[BatchItem]
     duration: float = 0.0
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "total": self.total,
             "completed": self.completed,

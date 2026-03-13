@@ -79,7 +79,7 @@ All source code imports via the underscore alias:
 
 ```python
 # ✅ Correct — uses symlink alias
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from organs.D_Execution.organs.uri_router import BosURIRouter
 from organs.D_Memory.organs.fact_graph import FactGraph
 from organs.D_Economy.organs.energy_ledger import EnergyLedger

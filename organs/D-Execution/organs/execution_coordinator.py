@@ -187,6 +187,17 @@ class ExecutionCoordinator(BaseMembrane):
                 except (TypeError, ValueError, AttributeError):
                     _log.info("⚠️ [Coordinator] Failed to allocate workspace for {task_id}: {e}")
 
+        # 注入全息追踪上下文 (RFC-001)
+        if params is None:
+            params = {}
+        if isinstance(params, dict) and "_trace_context" not in params:
+            params["_trace_context"] = {
+                "trace_id": parsed.trace_id,
+                "span_id": parsed.span_id,
+                "parent_span_id": params.get("_parent_span_id"),
+                "origin_uri": uri,
+            }
+
         log_entry = {
             "timestamp": start_time,
             "uri": uri,
@@ -212,6 +223,19 @@ class ExecutionCoordinator(BaseMembrane):
             result = {"status": "error", "message": str(e)}
             log_entry["result"] = result
             log_entry["status"] = "error"
+
+        # 代谢消耗闭环 (RFC-001 refinement)
+        if domain != "economy":  # 避免对经济域本身的调用产生二次追踪（防止死锁）
+            try:
+                # 异步拉取该 trace_id 产生的总消耗
+                eco_res = await self._handle_economy_call(
+                    "ledger", "query_by_ref", {"trace_id": parsed.trace_id}
+                )
+                if eco_res.get("status") == "success":
+                    result["eu_consumed"] = eco_res.get("total_consumed", 0.0)
+                    log_entry["result"]["eu_consumed"] = result["eu_consumed"]
+            except Exception as e:
+                _log.debug("[Coordinator] Failed to fetch EU consumption for %s: %s", parsed.trace_id, e)
 
         # 记录全链路追踪 (Async)
         try:
@@ -270,6 +294,10 @@ class ExecutionCoordinator(BaseMembrane):
     ) -> dict[str, Any]:
         if resource == "intent" and action == "digest":
             return self._compat_intent_digest(params)
+        elif resource == "task" and action == "spawn":
+            return await self.agent_orchestrator._handle_spawn(params or {})
+        elif resource == "task" and action == "rollback":
+            return await self.agent_orchestrator._handle_rollback(params or {})
         elif resource == "task" and action == "list":
             return self._compat_task_list()
         elif resource == "task" and action == "status":

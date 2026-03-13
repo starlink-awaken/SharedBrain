@@ -38,7 +38,7 @@ class TestBaseMembraneIntegration:
     @pytest.fixture
     def initialized_membrane_system(self):
         """初始化的膜系统"""
-        from nucleus.Z_Spore.init.base_membrane import BaseMembrane
+        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
         # 创建验证器
         validator = MembraneValidator()

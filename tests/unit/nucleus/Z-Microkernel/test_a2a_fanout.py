@@ -47,10 +47,7 @@ def _install_base_membrane_stub() -> None:
     This mirrors the strategy used in D-Execution's conftest and prevents
     a2a_protocol.py from attempting real filesystem sys.path surgery.
     """
-    if (
-        "base_membrane" in sys.modules
-        and "nucleus.Z_Spore.init.base_membrane" in sys.modules
-    ):
+    if "nucleus.Z_Microkernel.gateways.base_membrane" in sys.modules:
         return  # already stubbed in this process
 
     stub_mod = types.ModuleType("base_membrane")
@@ -66,8 +63,7 @@ def _install_base_membrane_stub() -> None:
             pass
 
     stub_mod.BaseMembrane = _BaseMembrane  # type: ignore[attr-defined]
-    sys.modules["base_membrane"] = stub_mod
-    sys.modules["nucleus.Z_Spore.init.base_membrane"] = stub_mod
+    sys.modules["nucleus.Z_Microkernel.gateways.base_membrane"] = stub_mod
 
 
 _install_base_membrane_stub()

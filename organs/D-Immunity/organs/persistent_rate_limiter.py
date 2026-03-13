@@ -17,7 +17,7 @@ from threading import Lock
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 try:
-    from base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
     try:
         from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane

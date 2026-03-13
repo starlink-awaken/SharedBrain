@@ -21,7 +21,7 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | ID | Description | Status | Phase Introduced | Phase Resolved |
 |----|-------------|--------|-----------------|----------------|
 | TD-001 | AGENTS.md 420-line overrun (target ≤60-line nav page) | ✅ RESOLVED | Phase 1 | Phase 6 |
-| TD-002 | `organs/` modules lack type annotations | IN_PROGRESS | Phase 1 | — |
+| TD-002 | `organs/` modules lack type annotations | ✅ RESOLVED | Phase 1 | 2026-03-13: Fixed type annotations in D-Governance, D-Logos, D-Memory, D-Gateway modules |
 | TD-003 | Integration test coverage insufficient (baseline ~15) | ✅ RESOLVED | Phase 1 | p3-tests: 561 passed (+32 new cross-domain tests) |
 | TD-004 | Worker error messages unstructured (hard for agents to parse) | ✅ RESOLVED | Phase 1 | P1 governance (commit 6f68000b5) |
 | TD-005 | `bos_daemon/api.py` /health returns bare 200 | ✅ RESOLVED | Phase 1 | Phase 6 |
@@ -41,7 +41,7 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-019 | Top-level auxiliary agent/workflow directories lack clear boundary model | ✅ RESOLVED | Phase 10 review | Phase 10 review (2026-03-10) |
 | TD-020 | `MetabolicLock.validate_internal_state()` was a no-op placeholder (no real resource check) | ✅ RESOLVED | D-Immunity P3 | D-Immunity P3 (2026-03-10, commit 675724cfa) |
 | TD-021 | Legacy tests rely on top-level module imports, but organs increasingly require package imports | PARTIAL | p3-import-topology 2026-06-17 | Removed 13 sys.path.insert hacks from organ product files; 611→598 total, 99→86 non-test/harness. Topology checker added. |
-| TD-022 | Repo-wide modernization/lint debt remains high (UTC, StrEnum, quoted annotations, import hygiene, whitespace) | OPEN | Deep scan 2026-03-10 | — |
+| TD-022 | Repo-wide modernization/lint debt remains high (UTC, StrEnum, quoted annotations, import hygiene, whitespace) | ✅ RESOLVED | Deep scan 2026-03-10 | 2026-03-13: ruff check --select UP017,UP042,UP037,UP041,I001 all passed |
 | TD-023 | Package topology still breaks whole-repo static analysis (`D-*` names, symlink/alias paths, missing targets) | PARTIAL | p3-import-topology 2026-06-17 | `bin/check_import_topology.py` added; detects 32 nucleus→organs reverse-layer violations; exit-code-1 on violations. Residual violations are guarded by `try/except ImportError` and tracked for future resolution. |
 | TD-024 | Test collection is not hermetic: missing/moved APIs, background thread side effects, sandbox quota leakage | OPEN | Deep scan 2026-03-10 | — |
 | TD-025 | `nectar_engine.py` Nectar formula weights hardcoded — no scarcity or historical worker utility accounting | ✅ RESOLVED | ARCHITECTURAL_AUDIT_REPORT_2026 | p2-economy-dynamic-nectar: NectarMarket + UtilityScorer added, nectar_engine.py integrated with graceful fallback |

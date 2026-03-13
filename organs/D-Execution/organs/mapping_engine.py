@@ -9,7 +9,7 @@ from typing import Any
 
 import numpy as np
 
-from nucleus.Z_Microkernel.organs import BaseMembrane
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 """
 ---

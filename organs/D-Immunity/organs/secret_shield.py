@@ -11,8 +11,9 @@ import logging
 import os
 from pathlib import Path
 
-from base_membrane import BaseMembrane
 from cryptography.fernet import Fernet
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝

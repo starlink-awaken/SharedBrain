@@ -137,7 +137,7 @@ def _auto_ignite():
 _auto_ignite()
 # ----------------------------------------------
 
-from base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from env_resolver import Config
 
 _log = logging.getLogger(__name__)

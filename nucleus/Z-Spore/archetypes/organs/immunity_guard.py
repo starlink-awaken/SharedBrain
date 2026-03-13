@@ -41,7 +41,7 @@ __all__ = ["ImmunityGuard"]
 
 # 必须继承基础物理沙盒膜
 
-from nucleus.Z_Spore.init.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 # 威胁等级响应动作
 THREAT_RESPONSES = {

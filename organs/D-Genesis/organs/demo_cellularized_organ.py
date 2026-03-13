@@ -33,12 +33,12 @@ _log = logging.getLogger(__name__)
 
 try:
     # 尝试直接导入
-    from base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
     # 动态添加路径
     root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../.."))
     sys.path.append(os.path.join(root, "nucleus/Z-Microkernel/organs"))
-    from base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 
 # 模拟装饰器

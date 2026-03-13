@@ -32,8 +32,8 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, Protocol, runtime_checkable
 
-from nucleus.Z_Microkernel.organs.async_utils import run_sync
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.async_utils import run_sync
 
 _log = logging.getLogger(__name__)
 

@@ -31,8 +31,8 @@ import urllib.error
 import urllib.request
 from typing import Any
 
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Spore.archetypes.organs.cognitive_gateway import Gateway
-from nucleus.Z_Spore.init.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 

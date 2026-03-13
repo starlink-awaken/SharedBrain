@@ -57,3 +57,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [~] **Track: 稳定性与可用性治理专项 (Stability Governance Program)**
 *Link: [./tracks/stability_governance_20260311/](./tracks/stability_governance_20260311/)*
+
+---
+
+- [ ] **Track: Eternal Pulse — Observability & Holographic Tracing (TRK-001-OBS)**
+*Link: [./tracks/ep-001-observability/plan.md](./tracks/ep-001-observability/plan.md)*

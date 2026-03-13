@@ -207,6 +207,73 @@ class ArterialOrchestrator(BaseMembrane):
         _log.info("🎭 [Orchestrator] 已接纳新愿景: {vision_id}")
         return vision_id
 
+    async def _handle_spawn(self, params: dict[str, Any]) -> dict[str, Any]:
+        """
+        [Recursive Symphony] 处理嵌套任务请求。
+        参数: intent, parent_id (可选), inherit_workspace (可选)
+        """
+        intent = params.get("intent")
+        parent_id = params.get("parent_id") or params.get("_task_id")
+        
+        if not intent:
+            return {"status": "error", "message": "Missing 'intent' param for spawn"}
+
+        # 1. 创建子愿景
+        vision_id = self.receive_vision(intent)
+        
+        # 2. 建立父子关系 (记录到 FactGraph)
+        if parent_id:
+            try:
+                # 异步记录关联事实
+                from organs.D_Memory.organs.fact_graph import Graph
+                Graph.add_fact(parent_id, "spawned", vision_id, {"timestamp": time.time()})
+                
+                # 关联到 tasks 数据库
+                conn = sqlite3.connect(self.db_path)
+                conn.execute(
+                    "UPDATE visions SET id = id WHERE id = ?", (vision_id,)
+                ) # Placeholder for more complex mapping if needed
+                conn.close()
+            except Exception as e:
+                _log.warning(f"[Orchestrator] Failed to record spawn link: {e}")
+
+        # 3. 异步启动 Symphony 协议 (不阻塞当前调用)
+        asyncio.create_task(self.execute_symphony(vision_id))
+
+        return {
+            "status": "success",
+            "vision_id": vision_id,
+            "message": f"Symphony spawned for vision {vision_id}"
+        }
+
+    async def _handle_rollback(self, params: dict[str, Any]) -> dict[str, Any]:
+        """
+        [Resilient Symphony] 处理任务回溯请求。
+        参数: task_id, to_phase (默认 "Scaffolding")
+        """
+        task_id = params.get("task_id") or params.get("vision_id")
+        to_phase = params.get("to_phase", "Scaffolding")
+
+        if not task_id:
+            return {"status": "error", "message": "task_id required for rollback"}
+
+        success = await self.perform_rollback(task_id, to_phase)
+        if success:
+            # 更新数据库状态
+            conn = sqlite3.connect(self.db_path)
+            status_map = {"Anchoring": "PENDING", "Scaffolding": "DECOMPOSED", "Implementation": "ACTIVE"}
+            new_status = status_map.get(to_phase, "PENDING")
+            conn.execute("UPDATE visions SET status = ? WHERE id = ?", (new_status, task_id))
+            conn.commit()
+            conn.close()
+
+            # 重新启动 Symphony 循环 (从回溯点开始)
+            asyncio.create_task(self.execute_symphony(task_id))
+
+            return {"status": "success", "message": f"Task {task_id} rolled back to {to_phase}"}
+        
+        return {"status": "error", "message": "Rollback failed"}
+
     def _recruit_symphony_master(self, vision_id: str) -> str | None:
         """
         通过 CapabilityMatcher 招募具备 'symphony_master' 能力的虚拟角色。

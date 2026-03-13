@@ -32,7 +32,7 @@ Tags:
 # =============================================================================
 
 
-def migrate(db_path):
+def migrate(db_path: str) -> None:
     """
     Apply the roles schema to the database.
     """

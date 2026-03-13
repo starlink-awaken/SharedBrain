@@ -59,7 +59,7 @@ class Personality:
     expertise_areas: list[str]  # 专长领域
     work_style: str  # 工作风格
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
 
@@ -72,7 +72,7 @@ class Permissions:
     resource_quota: dict[str, int]  # 资源配额
     domain_access: list[str]  # 可访问的域
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
 
@@ -86,7 +86,7 @@ class RoleState:
     session_count: int  # 会话计数
     status: str  # 状态: active/idle/hibernated
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
         # 确保使用 UTC 时间
         if self.last_active.tzinfo is None:
@@ -119,7 +119,7 @@ class RoleProfile:
     # 元数据
     metadata: dict[str, Any] = field(default_factory=dict)  # 扩展元数据
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         """转换为字典"""
         return {
             "role_id": self.role_id,
@@ -135,7 +135,7 @@ class RoleProfile:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> RoleProfile:
+    def from_dict(cls, data: dict[str, Any]) -> RoleProfile:
         """从字典创建"""
         # Parse nested objects
         personality = Personality(**data["personality"])

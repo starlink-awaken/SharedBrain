@@ -1,5 +1,34 @@
 # Progress Log
 
+## 2026-03-13 BaseMembrane import cleanup 回归收口
+
+- 已完成 repo 级 `BaseMembrane` import debt 的最终收口，不再只停留在 `metadata_audit` 通过，而是把 import cleanup 引出的测试回归一并压平。
+- 已确认 canonical 规则：
+  - 产品 archetype / organ 代码继续使用 `from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane`
+  - `tests/unit/nucleus/Z-Spore/membrane/` 这类 shell 测试保留 `nucleus.Z_Spore.init.base_membrane`，用于约束 Z-Spore membrane 行为层
+- 已修复的回归点包括：
+  - `tests/unit/nucleus/test_archetype_organs_import_hygiene.py` 与 `tests/unit/nucleus/test_membrane_shell_import_hygiene.py` 的断言分层不一致
+  - `tests/unit/nucleus/Z-Spore/membrane/test_membrane_energy_loop.py` / `test_membrane_persistence.py` 的导入路径漂移
+  - `tests/unit/nucleus/Z-Microkernel/test_a2a_fanout.py` 的 `base_membrane` stub 污染范围（此前已收窄到只覆盖 `nucleus.Z_Microkernel.gateways.base_membrane`）
+  - `organs/D-Execution/organs/engine/hatcher.py` 的 EU pre-deduction 误走 `EnergyLedger.call()`，触发额外膜税 / async economy 上报链，导致：
+    - env whitelist 测试在 `/test` 只读根上打开 trace DB 失败
+    - timeout 测试里的 `time.monotonic` mock 被 `asyncio.run()` 额外消费，出现 `StopIteration`
+- 已将 `Hatcher` 的预扣 EU 改为直接使用 `EnergyLedger._handle_consume(...)`，并在完成后显式 `close()`，避免把非关键 bookkeeping 误升级成跨膜递归调用。
+- 已完成的定向验证：
+  - `python3 -m pytest tests/unit/nucleus/test_archetype_organs_import_hygiene.py::test_selected_archetype_organs_use_canonical_basemembrane_import tests/unit/nucleus/test_membrane_shell_import_hygiene.py::test_membrane_shell_tests_use_canonical_imports tests/unit/nucleus/Z-Spore/membrane/test_membrane_energy_loop.py::test_membrane_reports_energy_consumption tests/unit/organs/D-Execution/test_hatcher.py::TestEnvInjection::test_only_whitelisted_env_vars_are_passed tests/unit/organs/D-Execution/test_hatcher.py::TestHatchErrors::test_hatch_times_out_raises_hatch_timeout_error -q --override-ini="addopts=" --timeout=60 -W default -vv`：`5 passed`
+  - `python3 -m pytest tests/unit/organs/D-Execution/test_hatcher.py::TestEnvInjection::test_only_whitelisted_env_vars_are_passed tests/unit/organs/D-Execution/test_hatcher.py::TestHatchErrors::test_hatch_times_out_raises_hatch_timeout_error -q --override-ini="addopts=" --timeout=60 -W default -vv`：`2 passed`
+- 最终验收结果：
+  - `python3 bin/metadata_audit.py --strict`：`621 files scanned`, `0 topology violations`
+  - `python3 -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" -W default`：`8631 passed, 8 skipped, 5 subtests passed`
+  - 本轮 import cleanup 回归已收口，full unit 与 metadata audit 同时恢复全绿
+  - 后续继续收口 repo-wide lint debt：
+    - 三份 `base_membrane` 的 `BLE001` 已改为带理由的定向豁免，保留 `call()` 将任意 handler 失败包装成结构化 error 的 API 合约
+    - `organs/D_Governance/organs/execution_strategy.py` 的 `UP035` 已修复，`Callable` 迁移至 `collections.abc`
+  - 继续验证结果：
+    - `ruff check . 2>&1 | grep -v E902`：通过
+    - `python3 -m pytest tests/unit/nucleus/Z-Spore/test_base_membrane.py tests/unit/nucleus/Z-Spore/test_base_membrane_core.py -q --override-ini="addopts=" --timeout=60`：`48 passed`
+    - `python3 -m pytest tests/unit/test_conductor_strategy.py tests/unit/test_m10_governance_strategy.py -q --override-ini="addopts=" --timeout=60`：`74 passed`
+
 ## 2026-03-13 warning / resource lifecycle 收敛
 
 - 已按 `Unified-Workflow-Hub / FullCycleWorkflow` 连续推进 warning debt 收敛，不再只做单点修补，而是沿着 `HTTPError / sqlite / socket / file handle` 四类资源生命周期统一清扫。

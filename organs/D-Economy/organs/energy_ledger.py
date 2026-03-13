@@ -91,7 +91,12 @@ class EnergyLedger(BaseMembrane):
     """能量代谢的物理执行器官。"""
 
     TAX_RATE_DEFAULT: float = 1.0
-    TAX_RATES: dict = {"MEMBRANE_CROSS": 0.5, "INTRA_DOMAIN": 0.1, "SYSTEM": 0.0}
+    TAX_RATES: dict = {
+        "MEMBRANE_CROSS": 0.5,
+        "INTRA_DOMAIN": 0.1,
+        "SYSTEM": 0.0,
+        "query_by_ref": 0.0,  # 系统内部追踪，不计费 (RFC-001)
+    }
     EMERGENCY_ELIGIBLE_OPS: frozenset = frozenset(
         ["EVOLUTION_COMMIT", "GENESIS_REBOOT", "IMMUNITY_AUDIT", "CORE_BOOT"]
     )
@@ -185,6 +190,7 @@ class EnergyLedger(BaseMembrane):
         amount = params.get("amount", 0.0)
         operation = params.get("operation", "PHYSICAL_TAX")
         memo = params.get("reason", "")
+        ref_id = params.get("ref_id") or params.get("trace_id")  # 支持 ref_id 或 trace_id
 
         try:
             conn = self._get_connection()
@@ -205,8 +211,8 @@ class EnergyLedger(BaseMembrane):
 
                     new_balance = current_balance - amount
                     conn.execute(
-                        "INSERT INTO eu_ledger (agent_id, operation, amount, balance_after, memo) VALUES (?, ?, ?, ?, ?)",
-                        (agent_id, operation, -amount, new_balance, memo),
+                        "INSERT INTO eu_ledger (agent_id, operation, amount, balance_after, memo, ref_id) VALUES (?, ?, ?, ?, ?, ?)",
+                        (agent_id, operation, -amount, new_balance, memo, ref_id),
                     )
                 return {
                     "status": "success",
@@ -214,6 +220,7 @@ class EnergyLedger(BaseMembrane):
                     "amount": amount,
                     "balance": new_balance,
                     "consumed": amount,
+                    "ref_id": ref_id,
                 }
             finally:
                 conn.close()
@@ -230,6 +237,27 @@ class EnergyLedger(BaseMembrane):
         except (OSError, ValueError, RuntimeError) as e:
             _log.error("deduct_eu failed: %s", e, exc_info=True)
             return {"success": False, "status": "error", "message": str(e)}
+
+    def _handle_query_by_ref(self, params: dict[str, Any]) -> dict[str, Any]:
+        """根据 ref_id (trace_id) 查询消耗的总能量。"""
+        ref_id = params.get("ref_id") or params.get("trace_id")
+        if not ref_id:
+            return {"status": "error", "message": "ref_id/trace_id required"}
+
+        try:
+            conn = self._get_connection()
+            try:
+                # 统计该 ref_id 下所有扣费记录的总和（注意 amount 是负数表示支出）
+                row = conn.execute(
+                    "SELECT SUM(ABS(amount)) as total_consumed FROM eu_ledger WHERE ref_id = ?",
+                    (ref_id,),
+                ).fetchone()
+                total = row["total_consumed"] if row and row["total_consumed"] else 0.0
+                return {"status": "success", "total_consumed": total, "ref_id": ref_id}
+            finally:
+                conn.close()
+        except Exception as e:
+            return {"status": "error", "message": str(e)}
 
     def deduct_usage(
         self,

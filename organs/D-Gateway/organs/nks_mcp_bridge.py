@@ -24,7 +24,7 @@ sys.path.insert(0, str(P(__file__).parent.parent.parent.parent / "nucleus" / "Z-
 sys.path.insert(0, str(P(__file__).parent.parent.parent.parent / "organs" / "D-Memory" / "organs" / "nks"))
 
 try:
-    from base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
     class BaseMembrane:  # type: ignore[no-redef]
         """Stub for environments without base_membrane installed."""
@@ -37,10 +37,10 @@ try:
     from impact_analyzer import ImpactAnalyzer
     from query_engine import GraphQueryEngine
 except ImportError:
-    GraphStore = None  # type: ignore[assignment,misc]
-    Entity = None  # type: ignore[assignment,misc]
-    GraphQueryEngine = None  # type: ignore[assignment,misc]
-    ImpactAnalyzer = None  # type: ignore[assignment,misc]
+    GraphStore = None
+    Entity = None
+    GraphQueryEngine = None
+    ImpactAnalyzer = None
 
 
 class NKSMCPBridge(BaseMembrane):
@@ -546,7 +546,7 @@ class NKSMCPBridge(BaseMembrane):
             return {"status": "error", "message": str(e)}
 
         # Group by relation type
-        by_relation: dict[str, list[dict]] = {}
+        by_relation: dict[str, list[dict[str, Any]]] = {}
         related_entities = []
 
         for neighbor_entity, relation in neighbors:

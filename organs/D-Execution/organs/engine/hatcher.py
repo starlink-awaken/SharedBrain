@@ -509,18 +509,34 @@ class Hatcher(BaseMembrane):
 
         # ── EU pre-deduction from EnergyLedger (non-blocking; failure is non-fatal) ─
         try:
-            EnergyLedger = __import__("organs.D_Economy.organs.energy_ledger", fromlist=["EnergyLedger"]).EnergyLedger
+            import sqlite3  # noqa: PLC0415
+
+            EnergyLedger = __import__(
+                "organs.D_Economy.organs.energy_ledger",
+                fromlist=["EnergyLedger"],
+            ).EnergyLedger
             _ledger = EnergyLedger()
-            _ledger.call(
-                "consume",
-                {
-                    "agent_id": worker_id,
-                    "amount": eu_budget,
-                    "reason": f"swarm_hatch:{spore_id}",
-                },
-            )
+            try:
+                _ledger._handle_consume(
+                    {
+                        "agent_id": worker_id,
+                        "amount": eu_budget,
+                        "reason": f"swarm_hatch:{spore_id}",
+                    },
+                )
+            finally:
+                if hasattr(_ledger, "close"):
+                    _ledger.close()
             logger.info(f"[Hatcher] Pre-deducted {eu_budget} EU for worker '{worker_id}'")
-        except (ImportError, KeyError, AttributeError) as exc:
+        except (
+            ImportError,
+            KeyError,
+            AttributeError,
+            OSError,
+            RuntimeError,
+            ValueError,
+            sqlite3.Error,
+        ) as exc:
             logger.warning(f"[Hatcher] EU pre-deduction skipped (non-fatal): {exc}")
 
         # ── Launch process ────────────────────────────────────────────────────

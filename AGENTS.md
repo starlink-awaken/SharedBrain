@@ -92,7 +92,9 @@ No reverse imports.
 python3 -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=no
 ruff check . 2>&1 | grep -v E902
 python3 bin/metadata_audit.py --strict
+./bin/bos pulse --limit 10  # RFC-001: 实时监控系统脉冲流
 git -c core.hooksPath=/dev/null commit -m "type: message
+```
 
 Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
 ```

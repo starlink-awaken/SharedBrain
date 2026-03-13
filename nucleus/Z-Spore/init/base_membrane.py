@@ -31,11 +31,15 @@ import sys
 import threading
 import time
 import uuid
+from contextvars import ContextVar
 from typing import TYPE_CHECKING, Any
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)
+
+# 全球追踪上下文 (RFC-001)
+_TRACE_CONTEXT: ContextVar[dict[str, Any] | None] = ContextVar("_trace_context", default=None)
 
 
 # ── Economy coordinator — single boundary-crossing point (ARCH-02) ──────────────
@@ -475,22 +479,31 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
         统一的动作调用接口。
         子类应实现 _handle_{action} 方法。
         """
-        # 执行代谢检查 (跨膜税)
-        self._constraint_check(f"action_call: {action}")
+        # 绑定追踪上下文 (RFC-001)
+        token = None
+        if params and isinstance(params, dict) and "_trace_context" in params:
+            token = _TRACE_CONTEXT.set(params["_trace_context"])
 
-        # 动态分发到子类处理方法
-        handler_name = f"_handle_{action}"
-        if hasattr(self, handler_name):
-            handler = getattr(self, handler_name)
-            try:
-                return handler(params or {})
-            except Exception as e:  # DEBT-011-doc: Subclass handler may raise any exception
-                _log.debug("[BaseMembrane] Handler error for action '%s': %s", action, e)
-                return {"status": "error", "message": f"Handler error: {str(e)}"}
-        return {
-            "status": "error",
-            "message": f"Action '{action}' not implemented in {self.organ_name}",
-        }
+        try:
+            # 执行代谢检查 (跨膜税)
+            self._constraint_check(f"action_call: {action}")
+
+            # 动态分发到子类处理方法
+            handler_name = f"_handle_{action}"
+            if hasattr(self, handler_name):
+                handler = getattr(self, handler_name)
+                try:
+                    return handler(params or {})
+                except Exception as e:  # noqa: BLE001 - action dispatch must convert arbitrary organ handler failures into structured error payloads
+                    _log.debug("[BaseMembrane] Handler error for action '%s': %s", action, e)
+                    return {"status": "error", "message": f"Handler error: {str(e)}"}
+            return {
+                "status": "error",
+                "message": f"Action '{action}' not implemented in {self.organ_name}",
+            }
+        finally:
+            if token:
+                _TRACE_CONTEXT.reset(token)
 
     def _constraint_check(self, operation: str = "unknown") -> None:
         """
@@ -602,18 +615,25 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
                 "reason": f"Dynamic metabolic tax for {self.organ_name}",
             }
 
+            # 注入追踪上下文 (RFC-001)
+            ctx = _TRACE_CONTEXT.get()
+            if ctx:
+                params["trace_id"] = ctx.get("trace_id")
+                params["origin_uri"] = ctx.get("origin_uri")
+
             import asyncio
             import inspect
             result = Coordinator.call(uri, params)
             if inspect.iscoroutine(result):
                 try:
-                    loop = asyncio.get_event_loop()
-                    if loop.is_running():
-                        loop.create_task(result)
-                    else:
-                        loop.run_until_complete(result)
-                except (RuntimeError, asyncio.CancelledError) as e:  # DEBT-011-fix: Specific asyncio exceptions
-                    _log.debug("[BaseMembrane] Async call cancelled: %s", e)
+                    loop = asyncio.get_running_loop()
+                except RuntimeError:
+                    try:
+                        asyncio.run(result)
+                    except asyncio.CancelledError as e:  # DEBT-011-fix: Specific asyncio exceptions
+                        _log.debug("[BaseMembrane] Async call cancelled: %s", e)
+                else:
+                    loop.create_task(result)
 
         except (ConnectionError, OSError) as e:  # DEBT-011-fix: Network exceptions
             _log.warning("[BaseMembrane] Network error in energy report: %s", e)
