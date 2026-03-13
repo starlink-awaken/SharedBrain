@@ -15,6 +15,8 @@
 - 已新增 `tests/integration/test_monitoring_import_hygiene.py`，锁定 P15 SLA 集成测试不得回退到 `sys.path.insert(...)`。
 - 已将 `tests/integration/test_membrane_integration.py` 的根路径注入清零。
 - 已新增 `tests/integration/test_membrane_import_hygiene.py`，锁定膜层集成测试不得回退到根路径注入。
+- 已将 `tests/integration/test_syntax_auditor.py` 从 `audit_result / syntax_auditor` 裸导入 + `D-Immunity` 目录注入收敛到 canonical `organs.D_Immunity.organs.*` 包导入。
+- 已新增 `tests/integration/test_immunity_import_hygiene.py`，锁定 D-Immunity 集成测试不得回退到路径注入和物理文件加载。
 - 已完成验证：
   - `python3 -m pytest tests/integration/test_acceptance_matrix.py::test_ac8_agent_cli_hatcher_registered tests/integration/test_conductor_pipeline.py tests/integration/test_governance_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`47 passed`
   - `ruff check tests/integration/test_acceptance_matrix.py tests/integration/test_conductor_pipeline.py tests/integration/test_governance_import_hygiene.py`：通过
@@ -28,6 +30,8 @@
   - `ruff check tests/integration/test_p15_sla_integration.py tests/integration/test_monitoring_import_hygiene.py`：通过
   - `python3 -m pytest tests/integration/test_membrane_integration.py tests/integration/test_membrane_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`11 passed`
   - `ruff check tests/integration/test_membrane_integration.py tests/integration/test_membrane_import_hygiene.py`：通过
+  - `python3 -m pytest tests/integration/test_syntax_auditor.py tests/integration/test_immunity_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`28 passed`
+  - `ruff check tests/integration/test_syntax_auditor.py tests/integration/test_immunity_import_hygiene.py`：通过
 
 ## 2026-03-12 治理专项重启
 
