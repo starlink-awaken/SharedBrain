@@ -118,7 +118,8 @@ class VectorMemoryGateway(BaseMembrane):
             db = lancedb.connect(db_path)
 
             # Define schema if table doesn't exist
-            if "memories" not in db.table_names():
+            # [Evolution V4] Fixed DeprecationWarning: use list_tables()
+            if "memories" not in db.list_tables():
                 import pyarrow as pa
 
                 # The model all-MiniLM-L6-v2 produces 384-dimensional vectors
@@ -137,6 +138,26 @@ class VectorMemoryGateway(BaseMembrane):
             self._db_cache[safe_role] = table
 
         return self._db_cache[safe_role]
+
+    def _ensure_index(self, table: Any) -> None:
+        """根据数据规模自动应用/更新 IVF-PQ 索引 (PB-5)."""
+        count = table.count_rows()
+        # 阈值设定为 1000 条记录
+        if count >= 1000:
+            try:
+                # 检查是否已有索引
+                # LanceDB 目前不直接暴露简单的 check_index，我们尝试创建，已有则跳过或覆盖
+                # 为 384 维向量优化：num_partitions=256, num_sub_vectors=96 (384/4)
+                logger.info(f"⚡ [D-Memory-VSS] Optimizing index for {count} records...")
+                table.create_index(
+                    metric="L2",
+                    num_partitions=256,
+                    num_sub_vectors=96,
+                    replace=True
+                )
+                logger.info("✅ [D-Memory-VSS] IVF-PQ index created/updated.")
+            except Exception as e:  # noqa: BLE001 - Index creation failures should be logged but not crash the gateway
+                logger.warning(f"Failed to create index: {e}")
 
     def _generate_token(self, worker_id: str, role: str) -> str:
         payload = f"{worker_id}:{role}:{time.time()}"
@@ -190,6 +211,9 @@ class VectorMemoryGateway(BaseMembrane):
         table = self._get_table(session["role"])
 
         table.add([{"id": mem_id, "vector": vector, "content": content, "timestamp": time.time()}])
+
+        # [Evolution V4] 自动应用/更新索引
+        self._ensure_index(table)
 
         return mem_id
 

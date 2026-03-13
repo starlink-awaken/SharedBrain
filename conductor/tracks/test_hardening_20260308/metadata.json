@@ -1,8 +1,0 @@
-{
-  "track_id": "test_hardening_20260308",
-  "type": "refactor",
-  "status": "new",
-  "created_at": "2026-03-08T00:00:00Z",
-  "updated_at": "2026-03-08T00:00:00Z",
-  "description": "测试基建加固与系统功能闭环: Implement test isolation sandbox, singleton reset engine, and complete functional TODOs in D-Execution and Kernel Gateway."
-}

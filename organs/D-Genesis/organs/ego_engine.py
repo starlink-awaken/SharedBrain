@@ -49,12 +49,10 @@ class EgoEngine(BaseMembrane):
 
             # 1. 探知经济状态
             try:
-                # 为了原型演示，我们这里通过查询 D-Economy 的 ledger
+                # [Evolution V4] 修复: get_ledger().get_balance() 不带参数
                 EnergyLedgerMod = __import__("organs.D_Economy.organs.energy_ledger", fromlist=["get_ledger"])
                 ledger = EnergyLedgerMod.get_ledger()
-                # 假设系统初始总供给约为 10000.0，扣除消耗的即为余额
-                # 我们简化为获取系统的整体负荷或固定账号余额
-                balance = ledger.get_balance("system")
+                balance = ledger.get_balance()
                 if balance is not None:
                     state["eu_balance"] = float(balance)
             except (
@@ -131,6 +129,32 @@ class EgoEngine(BaseMembrane):
             return None
 
         return random.choice(options)
+
+    def _handle_evaluate(self, params: dict[str, Any]) -> dict[str, Any]:
+        """[Evolution V4] 处理动机评估请求。"""
+        state = params.get("state")
+        if not state:
+            # 如果未提供 state，则触发本地感知
+            import asyncio
+            # 注意: 此处为同步 handler 被 BaseMembrane.call 调用
+            # 如果感知是异步的，我们需要特别处理
+            # 简化方案：motivation 评估通常基于快照
+            return {"status": "error", "message": "State required for evaluate action"}
+            
+        motivation = self._evaluate_motivation(state)
+        return {
+            "status": "success",
+            "motivation": motivation,
+            "state": state
+        }
+
+    async def _handle_sense(self, params: dict[str, Any]) -> dict[str, Any]:
+        """[Evolution V4] 处理感知请求。"""
+        state = await self._sense_state()
+        return {
+            "status": "success",
+            "state": state
+        }
 
     async def spark(self, force: bool = False, injected_state: dict = None) -> dict[str, Any]:
         """

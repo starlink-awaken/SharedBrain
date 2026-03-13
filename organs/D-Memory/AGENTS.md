@@ -32,6 +32,8 @@ Keywords: [memory, knowledge, NKS, role, session, vector, embedding, unified-mem
 | `organs/knowledge_graph_engine.py` | 知识图谱引擎核心 | 修改图结构、关系推理 |
 | `organs/memory_gateway.py` | 记忆域统一入口 API | 修改对外存储接口 |
 | `organs/uri_registrar.py` | Memory 域自有 URI 注册接缝 | 调整 `bos://memory/*` 路由注册 |
+| `organs/lifecycle_engine.py` | 记忆生命周期引擎 | 实现基于遗忘曲线的自动遗忘与固化 |
+| `organs/archiver.py` | 记忆归档器 | 实现热数据 (LanceDB) 到冷数据 (Git) 的迁移 |
 | `organs/memory_manager.py` | 记忆生命周期管理 | 修改记忆存取、淘汰策略 |
 | `organs/unified_memory_api.py` | 统一记忆 API 抽象 | 修改跨后端统一接口 |
 | `organs/vector_memory_gateway.py` | 向量记忆网关 | 修改向量检索、相似度搜索 |
@@ -54,7 +56,9 @@ Keywords: [memory, knowledge, NKS, role, session, vector, embedding, unified-mem
 | `organs/knowledge_distiller.py` | 知识蒸馏器 | 修改知识提炼、压缩逻辑 |
 | `organs/smart_cache.py` | 智能缓存 | 修改缓存策略、失效规则 |
 | `organs/sync_engine.py` | 数据同步引擎 | 修改记忆同步协议 |
-| `organs/version_control.py` | 记忆版本控制 | 修改知识版本管理 |
+| `organs/core/crdt.py` | CRDT 记忆同步核心 | 为跨节点一致性提供 LWW-Element-Set |
+| `organs/version_control.py` | 记忆版本控制 | 知识版本管理 |
+
 | `organs/information_pipeline.py` | 信息处理管道 | 修改信息流转逻辑 |
 | `organs/output_reshaper.py` | 输出格式重塑器 | 修改记忆输出格式 |
 | `organs/config.py` | 域配置 | 修改记忆域配置参数 |

@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "<string>", line 16, in <module>
+  File "/Volumes/Work/Workspace/SharedBrain/organs/D_Logos/organs/quality_probe.py", line 153, in scan_directory
+    result = self.scan(file_path)
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/Work/Workspace/SharedBrain/organs/D_Logos/organs/quality_probe.py", line 121, in scan
+    found_issues = check_func(path)
+                   ^^^^^^^^^^^^^^^^
+  File "/Volumes/Work/Workspace/SharedBrain/organs/D_Logos/organs/quality_probe.py", line 218, in _check_frontmatter
+    owner = fm.get('Owner', '')
+            ^^^^^^
+AttributeError: 'str' object has no attribute 'get'
+======================================================================
+BASELINE SCAN - ALL DOCUMENTS
+======================================================================
+Start time: 2026-03-13 23:00:47
+

@@ -60,7 +60,7 @@ class FactGraph(BaseMembrane):
         return managed_connection(conn)
 
     def _init_db(self):
-        """初始化三元组存储表"""
+        """初始化三元组存储表 (PB-5: 增加生命周期元数据与平滑迁移)"""
         schema = """
         CREATE TABLE IF NOT EXISTS fact_triples (
             id TEXT PRIMARY KEY,
@@ -69,6 +69,8 @@ class FactGraph(BaseMembrane):
             obj TEXT NOT NULL,
             metadata TEXT,
             timestamp REAL DEFAULT (unixepoch('now', 'subsec')),
+            importance REAL DEFAULT 1.0,
+            access_count INTEGER DEFAULT 0,
             UNIQUE(sub, pred, obj) ON CONFLICT REPLACE
         );
         CREATE INDEX IF NOT EXISTS idx_sub ON fact_triples(sub);
@@ -77,6 +79,31 @@ class FactGraph(BaseMembrane):
         """
         with self._get_connection() as conn:
             conn.executescript(schema)
+
+            # --- 平滑迁移逻辑 ---
+            cursor = conn.execute("PRAGMA table_info(fact_triples)")
+            columns = [row["name"] for row in cursor.fetchall()]
+
+            if "importance" not in columns:
+                _log.info("[FactGraph] Migrating: Adding 'importance' column")
+                conn.execute("ALTER TABLE fact_triples ADD COLUMN importance REAL DEFAULT 1.0")
+
+            if "access_count" not in columns:
+                _log.info("[FactGraph] Migrating: Adding 'access_count' column")
+                conn.execute("ALTER TABLE fact_triples ADD COLUMN access_count INTEGER DEFAULT 0")
+
+            # --- 创建复合索引 (在列确保存在后) ---
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_lifecycle ON fact_triples(importance, timestamp)")
+
+            conn.commit()
+
+    def record_access(self, fact_id: str):
+        """记录事实被访问的频率，用于热度计算。"""
+        with self._get_connection() as conn:
+            conn.execute(
+                "UPDATE fact_triples SET access_count = access_count + 1 WHERE id = ?",
+                (fact_id,)
+            )
             conn.commit()
 
     def add_fact(self, sub: str, pred: str, obj: str, metadata: dict[str, Any] = None) -> str:

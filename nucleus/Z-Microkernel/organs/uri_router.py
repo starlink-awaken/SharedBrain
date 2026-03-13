@@ -74,6 +74,24 @@ def _register_memory_domain_routes(router: Any) -> None:
     registrar = importlib.import_module("organs.D_Memory.organs.uri_registrar")
     registrar.register_memory_routes(router)
 
+
+def _register_immunity_domain_routes(router: Any) -> None:
+    """Delegate D-Immunity route registration to the domain-owned registrar."""
+    registrar = importlib.import_module("organs.D_Immunity.organs.uri_registrar")
+    registrar.register_immunity_routes(router)
+
+
+def _register_economy_domain_routes(router: Any) -> None:
+    """Delegate D-Economy route registration to the domain-owned registrar."""
+    registrar = importlib.import_module("organs.D_Economy.organs.uri_registrar")
+    registrar.register_economy_routes(router)
+
+
+def _register_genesis_domain_routes(router: Any) -> None:
+    """Delegate D-Genesis route registration to the domain-owned registrar."""
+    registrar = importlib.import_module("organs.D_Genesis.organs.uri_registrar")
+    registrar.register_genesis_routes(router)
+
 # --- end D-Monitoring AOP ---
 
 try:
@@ -221,132 +239,29 @@ class URIRouter:
         _log.info("[*] D-Execution organs registered")
 
     def _register_cross_domain_stubs(self) -> None:
-        """注册跨域 BOS-URI stub 处理器 (PB-4).
+        """注册跨域 BOS-URI 处理器 (PB-4).
 
-        Registers lazy-loading stub handlers for cross-domain calls so that
-        bos://memory/*, bos://economy/*, bos://genesis/*, bos://immunity/*,
-        bos://logos/* and bos://governance/* URIs can be routed without
-        hard-coding domain-specific imports at startup.
-
-        Each stub attempts to lazily load the real handler at call time, and
-        falls back to an error response if the target organ is unavailable.
+        Registers dynamic registrars for cross-domain calls.
         """
         try:
             _register_memory_domain_routes(self)
         except (ImportError, AttributeError, TypeError) as exc:
             _log.warning("⚠️ [URIRouter] Failed to register D-Memory routes: %s", exc)
 
-        # ── [RFC-004] Immunity Guard registration ───────────────────────────
-        async def _immunity_handler(uri: str, params: dict | None = None) -> Any:
-            """Routes to D-Immunity/ImmunityGuard."""
-            try:
-                from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
-                guard = ImmunityGuard()
-                parsed = BOSUri.parse(uri)
-                action = parsed.resource
-                # 兼容处理同步/异步调用
-                res = guard.call(action, params or {})
-                import inspect
-                return await res if inspect.isawaitable(res) else res
-            except Exception as exc:  # noqa: BLE001 - BOS-URI stub must fold arbitrary organ failures into error payloads
-                return {"status": "error", "message": f"D-Immunity handler error: {exc}"}
+        try:
+            _register_immunity_domain_routes(self)
+        except (ImportError, AttributeError, TypeError) as exc:
+            _log.warning("⚠️ [URIRouter] Failed to register D-Immunity routes: %s", exc)
 
-        for res in ("check_trace", "quarantine", "release"):
-            self.register("immunity", res, _immunity_handler)
+        try:
+            _register_economy_domain_routes(self)
+        except (ImportError, AttributeError, TypeError) as exc:
+            _log.warning("⚠️ [URIRouter] Failed to register D-Economy routes: %s", exc)
 
-        _log.info("[*] D-Immunity domain resources registered")
-
-        # ── [RFC-007/014] Economy Extensions (Market & Reputation) ──────────
-        async def _economy_extension_handler(uri: str, params: dict | None = None) -> Any:
-            """Routes to D-Economy market/reputation functions."""
-            try:
-                parsed = BOSUri.parse(uri)
-                if parsed.resource == "market":
-                    from organs.D_Economy.organs.energy_ledger import get_ledger
-                    ledger = get_ledger()
-                    action = f"market_{parsed.action}" if parsed.action else "market_status"
-                    return ledger.call(action, params or {})
-                elif parsed.resource == "reputation":
-                    from organs.D_Economy.organs.reputation_ledger import ReputationLedger
-                    ledger = ReputationLedger()
-                    if parsed.action == "report":
-                        return ledger.report_outcome(
-                            params.get("node_id"),
-                            params.get("success", True),
-                            params.get("quality", 0.5)
-                        )
-                    elif parsed.action == "get":
-                        return ledger.get_reputation(params.get("node_id"))
-                    elif parsed.action == "top":
-                        return ledger.list_top_nodes(params.get("limit", 10))
-                return {"status": "error", "message": f"Unknown economy extension: {parsed.resource}/{parsed.action}"}
-            except Exception as exc:  # noqa: BLE001 - BOS-URI stub must fold arbitrary organ failures into error payloads
-                return {"status": "error", "message": f"Economy extension handler error: {exc}"}
-
-        self.register("economy", "market", _economy_extension_handler)
-        self.register("economy", "reputation", _economy_extension_handler)
-
-        # ── economy domain ────────────────────────────────────────────────────
-        async def _economy_ledger_handler(uri: str, params: dict | None = None) -> Any:
-            """Lazy handler — routes to D-Economy/EnergyLedger."""
-            try:
-                import importlib
-                mod = importlib.import_module("organs.D_Economy.organs.energy_ledger")
-                ledger_cls = getattr(mod, "EnergyLedger", None) or getattr(mod, "Ledger", None)
-                if ledger_cls is None:
-                    return {"status": "error", "message": "D-Economy ledger unavailable"}
-                ledger = ledger_cls()
-                parsed = BOSUri.parse(uri)
-                action = parsed.action or "default"
-                if action == "deduct" and params:
-                    ledger.deduct_eu(
-                        params.get("agent_id", "unknown"),
-                        params.get("operation", ""),
-                        ref_id=params.get("ref_id", ""),
-                    )
-                    return {"status": "ok", "action": "deduct"}
-                if action == "adjust_leverage" and params:
-                    adjust_fn = getattr(ledger, "adjust_worker_leverage", None) or \
-                                getattr(mod, "Ledger", type("X", (), {"adjust_worker_leverage": lambda *a: None})).adjust_worker_leverage
-                    if callable(adjust_fn):
-                        adjust_fn(params.get("worker_id", ""), params.get("delta", 0))
-                    return {"status": "ok", "action": "adjust_leverage"}
-                return {"status": "ok", "message": f"economy/ledger/{action} stub handled"}
-            except (ImportError, AttributeError, RuntimeError) as exc:  # optional D-Economy organ
-                return {"status": "error", "message": f"D-Economy stub error: {exc}"}
-
-        self.register("economy", "ledger", _economy_ledger_handler)
-        _log.info("[*] D-Economy domain stubs registered")
-
-        # ── genesis domain ────────────────────────────────────────────────────
-        async def _genesis_archetype_handler(uri: str, params: dict | None = None) -> Any:
-            """Lazy handler — routes to D-Genesis/EvolutionForge & EgoEngine."""
-            try:
-                parsed = BOSUri.parse(uri)
-                if parsed.resource == "ego":
-                    from organs.D_Genesis.organs.ego_engine import ego_engine
-                    if parsed.action == "spark":
-                        return await ego_engine.spark(
-                            force=params.get("force", False),
-                            injected_state=params.get("state")
-                        )
-                elif parsed.resource == "archetype":
-                    import importlib
-                    mod = importlib.import_module("organs.D_Genesis.organs.evolution_forge")
-                    forge = getattr(mod, "global_forge", None)
-                    if forge is None:
-                        return {"status": "error", "message": "D-Genesis forge unavailable"}
-                    action = parsed.action or "distill"
-                    if action == "distill":
-                        result = forge._handle_archetype_distill(params or {})
-                        return result if isinstance(result, dict) else {"status": "ok", "result": result}
-                return {"status": "ok", "message": f"genesis/{parsed.resource}/{parsed.action} stub handled"}
-            except (ImportError, AttributeError, RuntimeError) as exc:
-                return {"status": "error", "message": f"D-Genesis stub error: {exc}"}
-
-        self.register("genesis", "archetype", _genesis_archetype_handler)
-        self.register("genesis", "ego", _genesis_archetype_handler)
-        _log.info("[*] D-Genesis domain stubs registered")
+        try:
+            _register_genesis_domain_routes(self)
+        except (ImportError, AttributeError, TypeError) as exc:
+            _log.warning("⚠️ [URIRouter] Failed to register D-Genesis routes: %s", exc)
 
 
 

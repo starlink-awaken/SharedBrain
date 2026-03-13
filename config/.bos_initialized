@@ -1,0 +1,21 @@
+{
+  "initialized_at": "2026-03-13T15:20:35Z",
+  "context": {
+    "domain_count": 10,
+    "role_count": 10,
+    "plugin_count": 3,
+    "domains": [
+      "D-Economy",
+      "D-Excretion",
+      "D-Execution",
+      "D-Gateway",
+      "D-Genesis",
+      "D-Immunity",
+      "D-Logos",
+      "D-Memory",
+      "D-Monitoring",
+      "D-Test"
+    ]
+  },
+  "doctor_status": "warn"
+}

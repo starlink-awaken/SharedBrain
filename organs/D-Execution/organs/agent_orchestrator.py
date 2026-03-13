@@ -482,6 +482,27 @@ class ArterialOrchestrator(BaseMembrane):
         """Execute the full Symphony Protocol workflow with checkpoint and reputation support."""
         _log.info(f"🎵 [Orchestrator] Running Symphony Protocol for Vision: {vision_id}")
 
+        # --- [Evolution V4] EgoEngine Active Intervention ---
+        try:
+            from nucleus.Z_Microkernel.organs.uri_router import Router
+            
+            sense_res = await Router.call("bos://genesis/ego/sense")
+            if sense_res.get("status") == "success":
+                state = sense_res["state"]
+                eval_res = await Router.call("bos://genesis/ego/evaluate", {"state": state})
+                
+                if eval_res.get("status") == "success":
+                    motivation = eval_res["motivation"]
+                    
+                    if motivation == "SURVIVE":
+                        # 低能量模式：仅允许核心系统任务继续
+                        _log.warning(f"⚠️ [Orchestrator] System in SURVIVE mode (EU={state['eu_balance']:.2f}). Intervening...")
+                        # 强制等待/降频
+                        await asyncio.sleep(2.0)
+        except Exception as e:
+            _log.debug(f"[Orchestrator] Ego intervention skipped: {e}")
+        # --- End Intervention ---
+
         # 1. 恢复状态 (RFC-013)
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row

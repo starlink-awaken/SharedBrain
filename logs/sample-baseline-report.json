@@ -1,0 +1,46 @@
+{
+  "scan_timestamp": "2026-03-13T23:04:53.121855",
+  "sample_size": 39,
+  "summary": {
+    "total_issues": 117,
+    "average_score": 68.6923076923077,
+    "severity_distribution": {
+      "minor": 79,
+      "critical": 18,
+      "info": 1,
+      "major": 19
+    },
+    "type_distribution": {
+      "frontmatter": 44,
+      "formal_summary": 35,
+      "ai_context": 38
+    }
+  },
+  "lowest_scoring": [
+    {
+      "file": "docs/20-architecture/29-universal-synapse-architecture.md",
+      "score": 50,
+      "issues_count": 3
+    },
+    {
+      "file": "docs/20-architecture/32-rule-layer-restructuring.md",
+      "score": 50,
+      "issues_count": 3
+    },
+    {
+      "file": "docs/20-architecture/33-role-worker-decoupling.md",
+      "score": 50,
+      "issues_count": 3
+    },
+    {
+      "file": "docs/20-architecture/20-system-architecture.md",
+      "score": 50,
+      "issues_count": 3
+    },
+    {
+      "file": "docs/20-architecture/README.md",
+      "score": 50,
+      "issues_count": 3
+    }
+  ]
+}
