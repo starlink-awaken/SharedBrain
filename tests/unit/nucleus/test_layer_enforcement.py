@@ -134,8 +134,6 @@ def test_no_nucleus_module_level_organ_imports() -> None:
 # Approved call-site fingerprints per ADR-010 — must not grow without ADR amendment.
 _APPROVED_SYSPATH_SITES: frozenset[str] = frozenset(
     [
-        "nucleus/Z-Spore/init/base_membrane.py:59",
-        "nucleus/Z-Spore/init/base_membrane.py:61",
         "nucleus/Z-Spore/engine/universal_worker.py:48",
         "nucleus/Z-Spore/engine/universal_worker.py:50",
         "nucleus/Z-Spore/engine/agent_daemon_base.py:115",
