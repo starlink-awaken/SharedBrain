@@ -17,6 +17,10 @@
 - 已新增 `tests/integration/test_membrane_import_hygiene.py`，锁定膜层集成测试不得回退到根路径注入。
 - 已将 `tests/integration/test_syntax_auditor.py` 从 `audit_result / syntax_auditor` 裸导入 + `D-Immunity` 目录注入收敛到 canonical `organs.D_Immunity.organs.*` 包导入。
 - 已新增 `tests/integration/test_immunity_import_hygiene.py`，锁定 D-Immunity 集成测试不得回退到路径注入和物理文件加载。
+- 已将 `tests/integration/domains/test_pulsar_daemon_health.py` 从 organ 目录注入 + `spec_from_file_location(bin/bos_daemon/main.py)` 收敛到 canonical `nucleus.Z_Microkernel.infrastructure.bos_daemon.api` 包导入。
+- 已新增 `tests/integration/domains/test_daemon_import_hygiene.py`，锁定 daemon 域集成测试不得回退到 `sys.path.append(...)` 与文件直装。
+- 已将 `tests/integration/domains/test_metabolism_smoke.py` 的 organ 路径注入清零，改为 canonical `organs.D_Execution.organs.intent_digestor.Digestor` 导入。
+- 已新增 `tests/integration/domains/test_metabolism_import_hygiene.py`，锁定 metabolism 域集成测试不得回退到 `sys.path.append(...)`。
 - 已完成验证：
   - `python3 -m pytest tests/integration/test_acceptance_matrix.py::test_ac8_agent_cli_hatcher_registered tests/integration/test_conductor_pipeline.py tests/integration/test_governance_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`47 passed`
   - `ruff check tests/integration/test_acceptance_matrix.py tests/integration/test_conductor_pipeline.py tests/integration/test_governance_import_hygiene.py`：通过
@@ -32,6 +36,10 @@
   - `ruff check tests/integration/test_membrane_integration.py tests/integration/test_membrane_import_hygiene.py`：通过
   - `python3 -m pytest tests/integration/test_syntax_auditor.py tests/integration/test_immunity_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`28 passed`
   - `ruff check tests/integration/test_syntax_auditor.py tests/integration/test_immunity_import_hygiene.py`：通过
+  - `python3 -m pytest tests/integration/domains/test_pulsar_daemon_health.py tests/integration/domains/test_daemon_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`1 passed, 9 xfailed`
+  - `ruff check tests/integration/domains/test_pulsar_daemon_health.py tests/integration/domains/test_daemon_import_hygiene.py`：通过
+  - `python3 -m pytest tests/integration/domains/test_metabolism_smoke.py tests/integration/domains/test_metabolism_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`1 passed, 1 xfailed`
+  - `ruff check tests/integration/domains/test_metabolism_smoke.py tests/integration/domains/test_metabolism_import_hygiene.py`：通过
 
 ## 2026-03-12 治理专项重启
 

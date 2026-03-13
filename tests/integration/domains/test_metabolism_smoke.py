@@ -24,25 +24,11 @@ from pathlib import Path
 import pytest
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from organs.D_Execution.organs.intent_digestor import Digestor
 
 # --- 🚀 B-OS 环境神经接驳 ---
 BOS_ROOT = Path(__file__).parent.parent.parent.parent.resolve()
 os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
-
-_ORGAN_PATHS = [
-    BOS_ROOT / "nucleus/Z-Microkernel/organs",
-    BOS_ROOT / "organs/D-Economy/organs",
-    BOS_ROOT / "organs/D-Memory/organs",
-    BOS_ROOT / "organs/D-Immunity/organs",
-    BOS_ROOT / "organs/D-Execution/organs",
-    BOS_ROOT / "organs/D-Genesis/organs",
-]
-for _p in _ORGAN_PATHS:
-    _s = str(_p)
-    if _s not in sys.path:
-        sys.path.append(_s)
-
-from intent_digestor import Digestor
 
 
 @pytest.mark.xfail(

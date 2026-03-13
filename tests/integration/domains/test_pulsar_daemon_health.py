@@ -28,28 +28,12 @@ Neural-Pulsar Daemon 健康检查测试 (P5④)
 - /call 能通过 BOS-URI 调用 execution/coordinator
 """
 
-import importlib.util
 import os
-import sys
 from pathlib import Path
 
 import pytest
 
 BOS_ROOT = Path(__file__).parent.parent.parent.parent.resolve()
-
-# 注入 organ 路径 (Z-Microkernel 必须在 D-Execution 之前以保证正确导入 URIRouter)
-_ORGAN_PATHS = [
-    BOS_ROOT / "nucleus/Z-Microkernel/organs",
-    BOS_ROOT / "organs/D-Economy/organs",
-    BOS_ROOT / "organs/D-Memory/organs",
-    BOS_ROOT / "organs/D-Immunity/organs",
-    BOS_ROOT / "organs/D-Execution/organs",
-    BOS_ROOT / "organs/D-Genesis/organs",
-]
-for _p in _ORGAN_PATHS:
-    _s = str(_p)
-    if _s not in sys.path:
-        sys.path.append(_s)
 
 os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
 
@@ -57,12 +41,9 @@ os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
 @pytest.fixture(scope="module")
 def daemon_app():
     """加载 bos_daemon FastAPI app (不启动真实 HTTP 服务)"""
-    spec = importlib.util.spec_from_file_location(
-        "bos_daemon_test", BOS_ROOT / "bin/bos_daemon/main.py"
-    )
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+    from nucleus.Z_Microkernel.infrastructure.bos_daemon import api
+
+    return api
 
 
 @pytest.fixture(scope="module")
