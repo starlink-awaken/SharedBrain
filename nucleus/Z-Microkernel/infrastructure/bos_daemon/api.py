@@ -183,7 +183,8 @@ def _normalize_error_result(result: dict[str, Any], *, component: str) -> dict[s
 
 
 async def heartbeat_loop() -> None:
-    """Periodically register this node with the local Discovery DB."""
+    """Periodically register this node with the local Discovery DB and trigger EgoEngine pulse."""
+    ego_pulse_counter = 0
     while True:
         try:
             cpu = psutil.cpu_percent()
@@ -199,6 +200,18 @@ async def heartbeat_loop() -> None:
                     caps,
                     load,
                 )
+
+            # [RFC-017] EgoEngine Neural Pulse (每 20 次心跳，即 300 秒触发一次)
+            ego_pulse_counter += 1
+            if ego_pulse_counter >= 20:
+                ego_pulse_counter = 0
+                try:
+                    from nucleus.Z_Microkernel.organs.uri_router import Router
+                    # 静默触发 EgoEngine，不需要强制，让它自己判断冷却和状态
+                    asyncio.create_task(Router.call("bos://genesis/ego/spark", {"force": False}))
+                except Exception as e:
+                    _log.debug(f"EgoEngine pulse failed: {e}")
+
         except (OSError, ValueError) as exc:
             _log.warning("⚠️ [Daemon Heartbeat] %s", exc)
         await asyncio.sleep(15)

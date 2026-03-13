@@ -503,7 +503,7 @@ class ExecutionCoordinator(BaseMembrane):
             # 使用单例或按需创建（这里假设 UnifiedMemoryAPI 需要初始化参数，但我们使用其类方法或内部实例）
             # 注意：实际项目中可能有一个 global_memory 实例
             try:
-                from organs.D_Memory.organs.main_controller import ctrl as memory_ctrl
+                memory_ctrl = __import__("organs.D_Memory.organs.main_controller", fromlist=["ctrl"]).ctrl
                 return await memory_ctrl.call(handler_action, params or {})
             except (ImportError, AttributeError):
                 # Fallback to direct class call if controller not ready

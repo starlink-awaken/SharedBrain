@@ -97,3 +97,60 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
             return {"status": "error", "message": f"Action '{action}' not implemented"}
         finally:
             if token: _TRACE_CONTEXT.reset(token)
+
+
+# --- Test compatibility exports ---
+# These classes/functions are used by unit tests for internal testing of membrane functionality
+
+membrane_audit_hook = _membrane_audit_hook
+
+class _SandboxManager:
+    """Internal sandbox manager for testing membrane isolation behavior."""
+
+    def __init__(self) -> None:
+        self._active_sandboxes: dict[str, Any] = {}
+        self._lock = threading.Lock()
+
+    def create_sandbox(self, sandbox_id: str) -> dict[str, Any]:
+        """Create a new sandbox context."""
+        with self._lock:
+            self._active_sandboxes[sandbox_id] = {"id": sandbox_id, "status": "active"}
+            return self._active_sandboxes[sandbox_id]
+
+    def get_sandbox(self, sandbox_id: str) -> dict[str, Any] | None:
+        """Get sandbox by ID."""
+        with self._lock:
+            return self._active_sandboxes.get(sandbox_id)
+
+    def destroy_sandbox(self, sandbox_id: str) -> bool:
+        """Destroy sandbox and cleanup resources."""
+        with self._lock:
+            if sandbox_id in self._active_sandboxes:
+                del self._active_sandboxes[sandbox_id]
+                return True
+            return False
+
+
+class _AuditCacheManager:
+    """Internal audit cache manager for testing audit trail functionality."""
+
+    def __init__(self) -> None:
+        self._cache: dict[str, Any] = {}
+        self._lock = threading.Lock()
+
+    def record(self, event_type: str, data: dict[str, Any]) -> str:
+        """Record an audit event."""
+        with self._lock:
+            event_id = str(uuid.uuid4())
+            self._cache[event_id] = {"type": event_type, "data": data, "timestamp": time.time()}
+            return event_id
+
+    def get(self, event_id: str) -> dict[str, Any] | None:
+        """Get audit event by ID."""
+        with self._lock:
+            return self._cache.get(event_id)
+
+    def clear(self) -> None:
+        """Clear all cached audit events."""
+        with self._lock:
+            self._cache.clear()

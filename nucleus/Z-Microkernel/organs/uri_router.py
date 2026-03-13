@@ -271,8 +271,8 @@ class URIRouter:
                     ledger = ReputationLedger()
                     if parsed.action == "report":
                         return ledger.report_outcome(
-                            params.get("node_id"), 
-                            params.get("success", True), 
+                            params.get("node_id"),
+                            params.get("success", True),
                             params.get("quality", 0.5)
                         )
                     elif parsed.action == "get":
@@ -280,7 +280,7 @@ class URIRouter:
                     elif parsed.action == "top":
                         return ledger.list_top_nodes(params.get("limit", 10))
                 return {"status": "error", "message": f"Unknown economy extension: {parsed.resource}/{parsed.action}"}
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - BOS-URI stub must fold arbitrary organ failures into error payloads
                 return {"status": "error", "message": f"Economy extension handler error: {exc}"}
 
         self.register("economy", "market", _economy_extension_handler)
@@ -320,23 +320,32 @@ class URIRouter:
 
         # ── genesis domain ────────────────────────────────────────────────────
         async def _genesis_archetype_handler(uri: str, params: dict | None = None) -> Any:
-            """Lazy handler — routes to D-Genesis/EvolutionForge."""
+            """Lazy handler — routes to D-Genesis/EvolutionForge & EgoEngine."""
             try:
-                import importlib
-                mod = importlib.import_module("organs.D_Genesis.organs.evolution_forge")
-                forge = getattr(mod, "global_forge", None)
-                if forge is None:
-                    return {"status": "error", "message": "D-Genesis forge unavailable"}
                 parsed = BOSUri.parse(uri)
-                action = parsed.action or "distill"
-                if action == "distill":
-                    result = forge._handle_archetype_distill(params or {})
-                    return result if isinstance(result, dict) else {"status": "ok", "result": result}
-                return {"status": "ok", "message": f"genesis/archetype/{action} stub handled"}
-            except (ImportError, AttributeError, RuntimeError) as exc:  # optional D-Genesis organ
+                if parsed.resource == "ego":
+                    from organs.D_Genesis.organs.ego_engine import ego_engine
+                    if parsed.action == "spark":
+                        return await ego_engine.spark(
+                            force=params.get("force", False),
+                            injected_state=params.get("state")
+                        )
+                elif parsed.resource == "archetype":
+                    import importlib
+                    mod = importlib.import_module("organs.D_Genesis.organs.evolution_forge")
+                    forge = getattr(mod, "global_forge", None)
+                    if forge is None:
+                        return {"status": "error", "message": "D-Genesis forge unavailable"}
+                    action = parsed.action or "distill"
+                    if action == "distill":
+                        result = forge._handle_archetype_distill(params or {})
+                        return result if isinstance(result, dict) else {"status": "ok", "result": result}
+                return {"status": "ok", "message": f"genesis/{parsed.resource}/{parsed.action} stub handled"}
+            except (ImportError, AttributeError, RuntimeError) as exc:
                 return {"status": "error", "message": f"D-Genesis stub error: {exc}"}
 
         self.register("genesis", "archetype", _genesis_archetype_handler)
+        self.register("genesis", "ego", _genesis_archetype_handler)
         _log.info("[*] D-Genesis domain stubs registered")
 
 

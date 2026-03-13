@@ -90,3 +90,62 @@ class BOSUri(BaseModel):
         full_query["span_id"] = self.span_id
         q_str = "&".join([f"{k}={v}" for k, v in full_query.items()])
         return f"{base}?{q_str}"
+
+
+def parse_bos_uri(uri: str) -> ParsedBOSURI:
+    """Parse bos://[node-id/]domain/resource[/action][?params].
+
+    Parameters
+    ----------
+    uri:
+        The raw BOS URI string.
+
+    Returns
+    -------
+    ParsedBOSURI
+        Parsed components. ``node_id`` is ``None`` for local URIs.
+    """
+    if not uri.startswith("bos://"):
+        raise ValueError(f"Invalid BOS URI scheme — expected bos://, got: {uri!r}")
+
+    raw = uri
+    path_part = uri[len("bos://"):]
+
+    # Split off query string
+    params: dict[str, str] = {}
+    if "?" in path_part:
+        path_part, query_part = path_part.split("?", 1)
+        for pair in query_part.split("&"):
+            if "=" in pair:
+                k, v = pair.split("=", 1)
+                params[k.strip()] = v.strip()
+
+    segments = [s for s in path_part.strip("/").split("/") if s]
+
+    if len(segments) < 2:
+        raise ValueError(f"BOS URI requires at least domain/resource — got: {uri!r}")
+
+    # Detect node-id: 4+ segments ⟹ node_id present
+    def _looks_like_node_id(segment: str) -> bool:
+        return segment.count("-") >= 2 or segment.startswith("node-")
+
+    node_id: str | None = None
+    if len(segments) >= 4:
+        node_id = segments[0]
+        segments = segments[1:]
+    elif len(segments) == 3 and _looks_like_node_id(segments[0]):
+        node_id = segments[0]
+        segments = segments[1:]
+
+    domain = segments[0]
+    resource = segments[1] if len(segments) > 1 else ""
+    action = segments[2] if len(segments) > 2 else "default"
+
+    return ParsedBOSURI(
+        node_id=node_id,
+        domain=domain,
+        resource=resource,
+        action=action,
+        params=params,
+        raw=raw,
+    )

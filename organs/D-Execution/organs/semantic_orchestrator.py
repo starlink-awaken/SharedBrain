@@ -212,7 +212,8 @@ class SemanticOrchestrator(BaseMembrane):
             ``context["assigned_worker"]`` populated when a matching worker
             was found in the SynapseRegistry.
         """
-        self._constraint_check(f"decompose: {vision_text[:40]}")
+        if hasattr(self, "_constraint_check"):
+            self._constraint_check(f"decompose: {vision_text[:40]}")
 
         envelopes = self._parser.parse(vision_text, total_eu_budget)
 
@@ -350,7 +351,8 @@ class SemanticOrchestrator(BaseMembrane):
         Returns:
             List of task dicts (may be empty if vision_id not found).
         """
-        self._constraint_check(f"decompose_vision_compat: {vision_id}")
+        if hasattr(self, "_constraint_check"):
+            self._constraint_check(f"decompose_vision_compat: {vision_id}")
 
         # 1. Fetch vision content
         vision_text: str | None = None

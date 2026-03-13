@@ -153,18 +153,14 @@ class ArterialOrchestrator(BaseMembrane):
             logger.warning(f"⚠️ [Orchestrator] AutonomousEvolver 注入失败: {e}")
 
     def _ensure_schema(self) -> None:
-        """确保数据库 schema 存在（幂等）"""
+        """确保数据库 schema 存在并支持轻量级向后兼容（自动增加缺失列）"""
+        import os
+        os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         conn = sqlite3.connect(self.db_path)
-        # [RFC-013] 扩展 visions 表，支持阶段快照和交接元数据
+        # 1. 基础表结构
         conn.execute(
             """CREATE TABLE IF NOT EXISTS visions (
-            id TEXT PRIMARY KEY, 
-            content TEXT, 
-            status TEXT, 
-            current_phase TEXT DEFAULT 'ANCHORING',
-            context_snapshot TEXT,
-            handover_count INTEGER DEFAULT 0,
-            created_at REAL)"""
+            id TEXT PRIMARY KEY, content TEXT, status TEXT, created_at REAL)"""
         )
         conn.execute(
             """CREATE TABLE IF NOT EXISTS tasks (
@@ -173,6 +169,23 @@ class ArterialOrchestrator(BaseMembrane):
             eu_cost REAL DEFAULT 0.0, feedback TEXT,
             created_at REAL, updated_at REAL)"""
         )
+        
+        # 2. Schema 迁移: 如果存在旧表，自动增补 [RFC-013] 扩展字段
+        try:
+            conn.execute("ALTER TABLE visions ADD COLUMN current_phase TEXT DEFAULT 'ANCHORING'")
+        except sqlite3.OperationalError:
+            pass  # 列已存在
+
+        try:
+            conn.execute("ALTER TABLE visions ADD COLUMN context_snapshot TEXT")
+        except sqlite3.OperationalError:
+            pass
+            
+        try:
+            conn.execute("ALTER TABLE visions ADD COLUMN handover_count INTEGER DEFAULT 0")
+        except sqlite3.OperationalError:
+            pass
+
         conn.commit()
         conn.close()
 
@@ -206,13 +219,21 @@ class ArterialOrchestrator(BaseMembrane):
         """接收并存储原始愿景"""
         vision_id = f"VIS-{uuid.uuid4().hex[:8].upper()}"
         conn = sqlite3.connect(self.db_path)
-        conn.execute(
-            "INSERT INTO visions (id, content, status, created_at) VALUES (?, ?, ?, ?)",
-            (vision_id, content, "PENDING", time.time()),
-        )
+        # [RFC-013] 兼容扩展的表结构
+        try:
+            conn.execute(
+                "INSERT INTO visions (id, content, status, current_phase, context_snapshot, handover_count, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (vision_id, content, "PENDING", "ANCHORING", "{}", 0, time.time()),
+            )
+        except sqlite3.OperationalError:
+            # Fallback for old schema if not migrated
+            conn.execute(
+                "INSERT INTO visions (id, content, status, created_at) VALUES (?, ?, ?, ?)",
+                (vision_id, content, "PENDING", time.time()),
+            )
         conn.commit()
         conn.close()
-        _log.info("🎭 [Orchestrator] 已接纳新愿景: {vision_id}")
+        _log.info(f"🎭 [Orchestrator] 已接纳新愿景: {vision_id}")
         return vision_id
 
     async def _handle_spawn(self, params: dict[str, Any]) -> dict[str, Any]:
@@ -233,7 +254,7 @@ class ArterialOrchestrator(BaseMembrane):
         if parent_id:
             try:
                 # 异步记录关联事实
-                from organs.D_Memory.organs.fact_graph import Graph
+                Graph = __import__("organs.D_Memory.organs.fact_graph", fromlist=["Graph"]).Graph
                 Graph.add_fact(parent_id, "spawned", vision_id, {"timestamp": time.time()})
                 
                 # 关联到 tasks 数据库
@@ -360,7 +381,7 @@ class ArterialOrchestrator(BaseMembrane):
 
         # 3. 通过联邦路由器发送
         try:
-            from organs.D_Gateway.organs.federation_router import FederationRouter
+            FederationRouter = __import__("organs.D_Gateway.organs.federation_router", fromlist=["FederationRouter"]).FederationRouter
             router = FederationRouter()
             res = await router.route_to_node(target_node_id, {
                 "uri": "bos://execution/symphony/handover",

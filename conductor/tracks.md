@@ -80,5 +80,15 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: Epoch Epsilon — Federated Inference: Knowledge Routing (TRK-015-INF)**
+- [x] **Track: Epoch Epsilon — Federated Inference: Knowledge Routing (TRK-015-INF)**
 *Link: [./tracks/trk-015-inference/plan.md](./tracks/trk-015-inference/plan.md)*
+
+---
+
+- [x] **Track: Epoch Zeta — Autonomous Genesis: Spontaneous Visions (TRK-016-EGO)**
+*Link: [./tracks/trk-016-ego/plan.md](./tracks/trk-016-ego/plan.md)*
+
+---
+
+- [ ] **Track: Epoch Zeta — Resource-Driven Motivation: Real-time Sensors (TRK-017-MOT)**
+*Link: [./tracks/trk-017-motivation/plan.md](./tracks/trk-017-motivation/plan.md)*

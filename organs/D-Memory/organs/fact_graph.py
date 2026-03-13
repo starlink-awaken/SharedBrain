@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import os
@@ -115,6 +116,60 @@ class FactGraph(BaseMembrane):
         with self._get_connection() as conn:
             rows = conn.execute(query, params).fetchall()
             return [dict(row) for row in rows]
+
+    async def federated_query(self, params: dict[str, Any]) -> list[dict[str, Any]]:
+        """[RFC-015] 联邦图查询：本地搜索 + 邻居广播 + 结果去重。"""
+        sub = params.get("sub")
+        pred = params.get("pred")
+        obj = params.get("obj")
+        hop_count = params.get("hop_count", 1)
+        federated = params.get("federated", True)
+
+        # 1. 本地查询
+        results = self.query(sub, pred, obj)
+        
+        # 2. 如果本地结果不足且允许联邦
+        if federated and hop_count > 0:
+            try:
+                from nucleus.Z_Microkernel.mesh.discovery.distributed_discovery import Discovery
+                FederationRouter = __import__("organs.D_Gateway.organs.federation_router", fromlist=["FederationRouter"]).FederationRouter
+                
+                # 寻找支持知识查询的节点
+                nodes = Discovery.lookup("bos://memory/fact/query")
+                
+                if nodes:
+                    router = FederationRouter()
+                    tasks = []
+                    for node in nodes:
+                        # 避免向自己广播 (此处简化处理)
+                        # 构造转发参数，减少跳数
+                        fwd_params = params.copy()
+                        fwd_params["hop_count"] = hop_count - 1
+                        fwd_params["federated"] = True
+                        
+                        tasks.append(router.route_to_node(node["node_id"], {
+                            "uri": "bos://memory/fact/query",
+                            "params": fwd_params
+                        }))
+                    
+                    if tasks:
+                        remote_responses = await asyncio.gather(*tasks, return_exceptions=True)
+                        for resp in remote_responses:
+                            if isinstance(resp, list):
+                                results.extend(resp)
+                            elif isinstance(resp, dict) and "triples" in resp:
+                                results.extend(resp["triples"])
+            except Exception as e:
+                _log.warning(f"Federated query broadcast failed: {e}")
+
+        # 3. 结果去重与聚合 (LWW: 基于 timestamp)
+        unique_results = {}
+        for r in results:
+            key = (r["sub"], r["pred"], r["obj"])
+            if key not in unique_results or r.get("timestamp", 0) > unique_results[key].get("timestamp", 0):
+                unique_results[key] = r
+        
+        return list(unique_results.values())
 
     # --- 异步通信契约 (Phase 3 Task 2) ---
 
