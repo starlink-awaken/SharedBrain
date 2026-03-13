@@ -25,7 +25,6 @@ from nucleus.Z_Microkernel.organs.capability_registry import (
     AgentCard as RegistryAgentCard,
 )
 from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry
-from organs.D_Economy.organs.metabolism import MetabolicMonitor, StarvationError  # noqa: F401
 from organs.D_Execution.organs.engine.context_injector import ContextInjector
 from organs.D_Execution.organs.workspace_manager import WorkspaceManager
 

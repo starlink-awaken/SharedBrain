@@ -211,6 +211,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="B-OS metadata audit")
     parser.add_argument("--fix", action="store_true", help="Add skeleton frontmatter to files missing it")
     parser.add_argument("--strict", action="store_true", help="Exit 1 if any violations found")
+    parser.add_argument("--max-violations", type=int, default=None, metavar="N",
+                        help="Exit 1 only when total topology violations exceed N (overrides --strict threshold)")
     args = parser.parse_args()
 
     ok, missing = scan_files(SCAN_DIRS)
@@ -272,7 +274,11 @@ def main() -> None:
     click.echo(f"\nTopology violations total: {topology_violations}")
 
     any_violation = bool(missing or unauthorized_root or topology_violations)
-    if args.strict and any_violation:
+    if args.max_violations is not None:
+        if topology_violations > args.max_violations:
+            click.echo(f"❌ Violations ({topology_violations}) exceed --max-violations={args.max_violations}")
+            raise SystemExit(1)
+    elif args.strict and any_violation:
         raise SystemExit(1)
 
 

@@ -15,6 +15,14 @@ import os
 from collections.abc import AsyncIterator
 
 from organs.D_Execution.organs.llm.provider import LLMProvider, LLMRequest, LLMResponse
+import importlib as _importlib
+
+try:
+    _llm_retry_mod = _importlib.import_module("organs.D_Immunity.organs.llm_retry")
+    with_llm_retry = _llm_retry_mod.with_llm_retry
+except ImportError:
+    def with_llm_retry(fn, **kwargs):  # type: ignore[misc]
+        return fn()
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -104,11 +112,15 @@ class AnthropicProvider(LLMProvider, BaseMembrane):
                 {"role": "user", "content": request.prompt}
             ]
             model = request.model or self.default_model
-            response = client.messages.create(  # type: ignore[attr-defined]
-                model=model,
-                max_tokens=request.max_tokens,
-                system=request.system or "You are a helpful assistant.",
-                messages=messages,
+            response = with_llm_retry(
+                lambda: client.messages.create(  # type: ignore[attr-defined]
+                    model=model,
+                    max_tokens=request.max_tokens,
+                    system=request.system or "You are a helpful assistant.",
+                    messages=messages,
+                ),
+                max_retries=3,
+                base_delay=1.0,
             )
             content: str = response.content[0].text if response.content else ""
             return LLMResponse(

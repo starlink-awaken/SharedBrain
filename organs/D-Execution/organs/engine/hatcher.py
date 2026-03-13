@@ -775,8 +775,9 @@ class Hatcher(BaseMembrane):
 
         **Posting results back**::
 
-            from organs.D_Gateway.organs.mcp_server import MCPClient
-            MCPClient(ctx["mcp_endpoint"]).post_result(
+            import importlib
+            _mcp = importlib.import_module("organs.D_Gateway.organs.mcp_server")
+            _mcp.MCPClient(ctx["mcp_endpoint"]).post_result(
                 ctx["task_id"], ctx["worker_id"], success=True, output="..."
             )
 

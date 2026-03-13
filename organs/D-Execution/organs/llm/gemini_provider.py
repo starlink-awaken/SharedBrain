@@ -14,6 +14,14 @@ import logging
 import os
 
 from organs.D_Execution.organs.llm.provider import LLMProvider, LLMRequest, LLMResponse
+import importlib as _importlib
+
+try:
+    _llm_retry_mod = _importlib.import_module("organs.D_Immunity.organs.llm_retry")
+    with_llm_retry = _llm_retry_mod.with_llm_retry
+except ImportError:
+    def with_llm_retry(fn, **kwargs):  # type: ignore[misc]
+        return fn()
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -85,7 +93,11 @@ class GeminiProvider(LLMProvider, BaseMembrane):
             genai.configure(api_key=self._api_key)
             model_name = request.model or self.available_models[0]
             model = genai.GenerativeModel(model_name)
-            response = model.generate_content(request.prompt)
+            response = with_llm_retry(
+                lambda: model.generate_content(request.prompt),
+                max_retries=3,
+                base_delay=1.0,
+            )
             return LLMResponse(
                 content=response.text,
                 model=model_name,
