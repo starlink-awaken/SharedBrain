@@ -24,7 +24,7 @@ import subprocess
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, *args, **kwargs): pass
@@ -59,8 +59,15 @@ class ComputeHarvester(BaseMembrane):
     def __init__(self, cognitive_db=str(ProjectPaths.get_core_db_path("cognitive.db"))):
         super().__init__()
         self.cognitive_db = cognitive_db
-        self.cc_switch_db = os.environ.get("BOS_CC_SWITCH_DB", "/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedConf/CC_Switch/cc-switch.db")
-        self.antigravity_cfg = os.environ.get("BOS_ANTIGRAVITY_CFG", "/Users/xiamingxing/.antigravity_tools/accounts.json")
+        # 使用环境变量，无默认值（必须在运行时配置）
+        self.cc_switch_db = os.environ.get("BOS_CC_SWITCH_DB", "")
+        self.antigravity_cfg = os.environ.get("BOS_ANTIGRAVITY_CFG", "")
+
+        # 警告：如果环境变量未设置，相关功能将不可用
+        if not self.cc_switch_db:
+            _log.warning("BOS_CC_SWITCH_DB 环境变量未设置，cc-switch 资产抓取功能将不可用")
+        if not self.antigravity_cfg:
+            _log.warning("BOS_ANTIGRAVITY_CFG 环境变量未设置，antigravity 账号池抓取功能将不可用")
 
     def harvest_all(self):
         """全量收割并同步"""

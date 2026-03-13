@@ -34,14 +34,16 @@ import tempfile
 from pathlib import Path
 
 try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
     BaseMembrane = object  # type: ignore[misc,assignment]
 
 _log = logging.getLogger(__name__)
 
 # 切换到 organs 目录
-os.chdir("/Users/xiamingxing/Workspace/SharedBrain/organs")
+# 切换到项目根目录（使用相对路径，可移植）
+_repo_root = Path(__file__).parent.parent.parent  # 从 organs/D-Logos 回到项目根
+os.chdir(_repo_root / "organs")
 
 print("=" * 70)
 print("🎯 D-Logos 完整流程演示")

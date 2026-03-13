@@ -35,8 +35,8 @@ from pathlib import Path
 
 _log = logging.getLogger(__name__)
 
-# 切换到 organs 目录
-os.chdir("/Users/xiamingxing/Workspace/SharedBrain/organs")
+# 切换到 organs 目录（使用相对路径）
+os.chdir(Path(__file__).parent.parent / "organs")
 
 print("=" * 60)
 print("D-Logos 全面测试")

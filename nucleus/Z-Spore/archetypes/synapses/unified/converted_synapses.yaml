@@ -265,14 +265,14 @@ version: 1.0.0
 actions:
   get_pricing:
     advanced_features: []
-    command: sqlite3 '/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedConf/CC_Switch/cc-switch.db'
+    command: sqlite3 "$BOS_CC_SWITCH_DB"
       'SELECT * FROM model_pricing'
     desc: 获取模型定价元数据
     input_schema: {}
     output_schema: {}
   list_mcp_servers:
     advanced_features: []
-    command: sqlite3 '/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedConf/CC_Switch/cc-switch.db'
+    command: sqlite3 "$BOS_CC_SWITCH_DB"
       'SELECT id, name, server_config FROM mcp_servers WHERE enabled_claude=1 OR enabled_gemini=1'
     desc: 列出 cc-switch 中激活的 MCP 服务器配置
     input_schema: {}
@@ -298,11 +298,11 @@ error_handling:
 legacy_config:
   actions:
     get_pricing:
-      command: sqlite3 '/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedConf/CC_Switch/cc-switch.db'
+      command: sqlite3 "$BOS_CC_SWITCH_DB"
         'SELECT * FROM model_pricing'
       desc: 获取模型定价元数据
     list_mcp_servers:
-      command: sqlite3 '/Users/xiamingxing/Library/Mobile Documents/com~apple~CloudDocs/SharedConf/CC_Switch/cc-switch.db'
+      command: sqlite3 "$BOS_CC_SWITCH_DB"
         'SELECT id, name, server_config FROM mcp_servers WHERE enabled_claude=1 OR
         enabled_gemini=1'
       desc: 列出 cc-switch 中激活的 MCP 服务器配置
@@ -334,7 +334,7 @@ version: 1.0.0
 actions:
   list_accounts:
     advanced_features: []
-    command: cat '/Users/xiamingxing/.antigravity_tools/accounts.json'
+    command: cat "$BOS_ANTIGRAVITY_CFG"
     desc: 读取 Antigravity 账号全集
     input_schema: {}
     output_schema: {}
@@ -359,7 +359,7 @@ error_handling:
 legacy_config:
   actions:
     list_accounts:
-      command: cat '/Users/xiamingxing/.antigravity_tools/accounts.json'
+      command: cat "$BOS_ANTIGRAVITY_CFG"
       desc: 读取 Antigravity 账号全集
   binary_path: cat
   capabilities:
