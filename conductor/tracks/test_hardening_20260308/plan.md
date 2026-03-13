@@ -18,3 +18,4 @@
 - [x] Task: 执行 `pytest tests/` 全量回归，确保通过率 100% 且无资源泄露告警。
 - [x] Task: Conductor - User Manual Verification 'Phase 3: 脆弱用例清理与全量回归' (Protocol in workflow.md)
 
+\n## Phase: Review Fixes\n- [x] Task: Apply review suggestions 5f8850a2c
