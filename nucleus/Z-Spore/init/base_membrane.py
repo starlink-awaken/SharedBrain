@@ -53,14 +53,21 @@ def _load_coordinator_class():
 # ──────────────────────────────────────────────────────────────────────────────────
 
 # Import Interface
-if "BOS_ROOT" in os.environ:
-    _bos_root = os.environ.get("BOS_ROOT", "")
-    if _bos_root:
-        sys.path.insert(0, _bos_root)
-else:
-    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../")))
-
-from nucleus.interfaces import IOrgan
+# NOTE: Try standard import first; fall back to sys.path manipulation only if needed.
+# This supports both pip-installed and direct-run scenarios.
+_IOrgan = None
+try:
+    from nucleus.interfaces import IOrgan
+except ImportError:
+    # DEBT-003: sys.path fallback for non-standard installations
+    # TODO: Remove this block once all scripts use `pip install -e .`
+    if "BOS_ROOT" in os.environ:
+        _bos_root = os.environ.get("BOS_ROOT", "")
+        if _bos_root:
+            sys.path.insert(0, _bos_root)
+    else:
+        sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../")))
+    from nucleus.interfaces import IOrgan
 
 # 导入读写锁
 try:
