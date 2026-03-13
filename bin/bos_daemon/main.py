@@ -27,11 +27,14 @@ This file is kept for backward compatibility so existing imports of the form
 
 # ruff: noqa: F401
 
-import sys
-from pathlib import Path
+if __name__ == "__main__" and __package__ is None:
+    import os as _os
+    import runpy as _runpy
+    import sys as _sys
 
-_REPO_ROOT = Path(__file__).parent.parent.parent
-sys.path.insert(0, str(_REPO_ROOT))
-sys.path.insert(0, str(_REPO_ROOT / "nucleus/Z-Microkernel/infrastructure"))
+    _repo = _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+    _sys.path.insert(0, _repo)
+    _runpy.run_module("bin.bos_daemon.main", run_name="__main__", alter_sys=True)
+    raise SystemExit(0)
 
-from bos_daemon.api import app  # noqa: F401 — re-exported for backward compat
+from nucleus.Z_Microkernel.infrastructure.bos_daemon.api import app  # noqa: F401
