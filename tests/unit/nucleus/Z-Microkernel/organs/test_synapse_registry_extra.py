@@ -21,6 +21,7 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestSynapseRegistryExtra)}
 # 功能 ⊢ {Test_Synapse, Synapse_Registry, Registry_Init}
 # =============================================================================
+from contextlib import closing
 import sqlite3
 import threading
 import time
@@ -231,7 +232,7 @@ def test_sqlite_persistence_survives_restart(tmp_path) -> None:
     sid = r1.register(worker)
 
     # Confirm it's healthy in DB
-    with sqlite3.connect(db_path) as conn:
+    with closing(sqlite3.connect(db_path)) as conn:
         row = conn.execute(
             "SELECT status FROM synapses WHERE synapse_id = ?", (sid,)
         ).fetchone()

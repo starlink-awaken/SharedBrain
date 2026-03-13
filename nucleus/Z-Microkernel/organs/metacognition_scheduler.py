@@ -39,6 +39,7 @@ from __future__ import annotations
 # 外延 ≝ {s | s ∈ Z-Microkernel ∧ implements(s, RuleS)}
 # 功能 ⊢ {Reflect, GatherStats, StoreInsights, ScheduleCycle}
 # =============================================================================
+from contextlib import closing
 import importlib
 import json
 import logging
@@ -420,13 +421,13 @@ class MetacognitionScheduler:
     # ------------------------------------------------------------------
 
     def _init_db(self) -> None:
-        with sqlite3.connect(self._db_path) as conn:
+        with closing(sqlite3.connect(self._db_path)) as conn:
             conn.executescript(_DDL)
 
     def _persist_report(self, report: ReflectionReport) -> None:
         """Write the report to the insights SQLite table."""
         d = report.to_dict()
-        with sqlite3.connect(self._db_path) as conn:
+        with closing(sqlite3.connect(self._db_path)) as conn:
             conn.execute(
                 """
                 INSERT INTO reflection_insights

@@ -12,6 +12,7 @@ import os
 import sqlite3
 import threading
 import time
+from contextlib import closing
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
@@ -99,7 +100,7 @@ class DistributedMessageJanitor(BaseMembrane):
     def _ensure_coordination_table(self):
         """确保协调表存在（用于Leader选举）"""
         try:
-            with sqlite3.connect(DB_PATH, timeout=10) as conn:
+            with closing(sqlite3.connect(DB_PATH, timeout=10)) as conn:
                 conn.execute("PRAGMA journal_mode=WAL")
                 conn.execute(
                     """
@@ -132,7 +133,7 @@ class DistributedMessageJanitor(BaseMembrane):
             True if successfully became leader
         """
         try:
-            with sqlite3.connect(DB_PATH, timeout=5) as conn:
+            with closing(sqlite3.connect(DB_PATH, timeout=5)) as conn:
                 conn.execute("PRAGMA journal_mode=WAL")
                 now = time.time()
 
@@ -196,7 +197,7 @@ class DistributedMessageJanitor(BaseMembrane):
             return False
 
         try:
-            with sqlite3.connect(DB_PATH, timeout=5) as conn:
+            with closing(sqlite3.connect(DB_PATH, timeout=5)) as conn:
                 now = time.time()
                 cursor = conn.execute(
                     """
@@ -228,7 +229,7 @@ class DistributedMessageJanitor(BaseMembrane):
             return
 
         try:
-            with sqlite3.connect(DB_PATH, timeout=5) as conn:
+            with closing(sqlite3.connect(DB_PATH, timeout=5)) as conn:
                 conn.execute(
                     """
                     UPDATE janitor_coordination

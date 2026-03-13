@@ -29,6 +29,7 @@ Covers:
   - Persisted record survives a fresh registry initialisation
 """
 
+from contextlib import closing
 import json
 import sqlite3
 from unittest.mock import patch
@@ -88,7 +89,7 @@ def test_offline_worker_tracked_in_db_after_unregister(db_path):
     assert removed is True
 
     # Verify the DB row was updated to OFFLINE
-    with sqlite3.connect(db_path) as conn:
+    with closing(sqlite3.connect(db_path)) as conn:
         row = conn.execute(
             "SELECT status FROM synapses WHERE synapse_id = ?", (synapse_id,)
         ).fetchone()
@@ -139,7 +140,7 @@ def test_persisted_record_logged_on_fresh_init(db_path, caplog):
     synapse_id = r1.register(synapse)
 
     # Confirm it's persisted as healthy
-    with sqlite3.connect(db_path) as conn:
+    with closing(sqlite3.connect(db_path)) as conn:
         row = conn.execute(
             "SELECT status FROM synapses WHERE synapse_id = ?", (synapse_id,)
         ).fetchone()
@@ -168,7 +169,7 @@ def test_quarantine_persists_offline_status_to_db(db_path):
     assert result is True
 
     # Check DB
-    with sqlite3.connect(db_path) as conn:
+    with closing(sqlite3.connect(db_path)) as conn:
         row = conn.execute(
             "SELECT status, metadata FROM synapses WHERE synapse_id = ?", (synapse_id,)
         ).fetchone()

@@ -17,6 +17,7 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestDashboardEnhancement)}
 # 功能 ⊢ {Test_Dashboard, Dashboard_Enhancement, Enhancement_Init}
 # =============================================================================
+from contextlib import closing
 import os
 import sqlite3
 from unittest.mock import patch
@@ -32,7 +33,7 @@ def test_dashboard_render_contains_soul_and_symphony(tmp_path):
 
     session_db = root / str(ProjectPaths.get_core_db_path("sessions.db"))
     session_db.parent.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(session_db) as conn:
+    with closing(sqlite3.connect(session_db)) as conn:
         conn.execute(
             "CREATE TABLE IF NOT EXISTS sessions (session_id TEXT, soul_data TEXT, created_at DATETIME, updated_at DATETIME)"
         )
