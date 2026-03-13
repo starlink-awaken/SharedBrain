@@ -20,13 +20,12 @@ from unittest.mock import MagicMock
 @pytest.mark.asyncio
 async def test_worker_process_crash_resilience():
     """验证 Worker 进程崩溃不影响系统稳定性。"""
-    # 这里我们通过 importlib 尝试导入，如果不存在则跳过或手动定义 Mock 接口进行失败验证
-    try:
-        from nucleus.Z_Microkernel.infrastructure.ipc.process_pool import WorkerProcessPool
-    except ImportError:
-        pytest.fail("WorkerProcessPool not implemented yet. (Expected failure in TDD Red Phase)")
-
+    from nucleus.Z_Microkernel.infrastructure.ipc.process_pool import WorkerProcessPool, ProcessSupervisor
+    
     pool = WorkerProcessPool()
+    supervisor = ProcessSupervisor(pool)
+    await supervisor.start()
+    
     worker_id = await pool.spawn_worker("test_agent")
     
     # 获取 PID 并强行 kill
@@ -39,6 +38,9 @@ async def test_worker_process_crash_resilience():
     # 验证系统状态
     assert pool.is_worker_alive(worker_id) is False
     assert pool.get_system_status() == "HEALTHY"
+    
+    await supervisor.stop()
+    await pool.cleanup()
 
 @pytest.mark.asyncio
 async def test_ipc_gateway_connectivity():
