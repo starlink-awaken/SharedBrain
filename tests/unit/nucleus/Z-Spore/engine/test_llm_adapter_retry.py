@@ -113,7 +113,7 @@ def test_openai_retries_then_succeeds(live_adapter, adapter_module, caplog):
 
 def test_openai_exhausts_retries(live_adapter, adapter_module):
     """After _RATE_LIMIT_MAX_RETRIES+1 consecutive 429s, LLMRateLimitExhausted is raised."""
-    max_retries = adapter_module._RATE_LIMIT_MAX_RETRIES
+    _max_retries = adapter_module._RATE_LIMIT_MAX_RETRIES
 
     with (
         patch("urllib.request.urlopen", side_effect=_http_error(429)),
@@ -195,7 +195,7 @@ def test_anthropic_exhausts_retries(anthropic_adapter, adapter_module):
 def test_retry_delays_are_exponential(live_adapter, adapter_module):
     """Each retry delay must be ≥ base * 2^attempt (exponential growth)."""
     base = adapter_module._RATE_LIMIT_BASE_DELAY
-    max_retries = adapter_module._RATE_LIMIT_MAX_RETRIES
+    _max_retries = adapter_module._RATE_LIMIT_MAX_RETRIES
 
     sleep_calls: list[float] = []
 

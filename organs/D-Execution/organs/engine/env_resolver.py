@@ -90,7 +90,7 @@ except ImportError:
 class EnvResolver:
     _instance = None
 
-    def __new__(cls) -> "EnvResolver":
+    def __new__(cls) -> EnvResolver:
         if cls._instance is None:
             cls._instance = super().__new__(cls)
             cls._instance._load_config()
@@ -227,7 +227,7 @@ class EnvResolver:
             "keys": list(self._cache.keys()),
         }
 
-    def get_root(self) -> "Path":
+    def get_root(self) -> Path:
         return self.root
 
     def get_threshold(self, key, default=None):

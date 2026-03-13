@@ -192,7 +192,7 @@ class RuntimeCallTracker(BaseMembrane):
                 "[RuntimeCallTracker] ImmunityGuard unavailable; cannot freeze agent=%s",
                 agent_id,
             )
-        except (ImportError, RuntimeError, OSError, ValueError, AttributeError) as exc:
+        except (RuntimeError, OSError, ValueError, AttributeError) as exc:
             _log.debug(
                 "[RuntimeCallTracker] _trigger_freeze failed for agent=%s: %s",
                 agent_id,

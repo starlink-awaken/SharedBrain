@@ -49,7 +49,7 @@ except ImportError:  # pragma: no cover
         def __init__(self, *args, **kwargs) -> None:
             pass
 
-        def labels(self, **kwargs) -> "_MockMetric":
+        def labels(self, **kwargs) -> _MockMetric:
             return self
 
         def inc(self, amount: float = 1) -> None:
