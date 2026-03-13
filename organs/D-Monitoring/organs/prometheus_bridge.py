@@ -81,6 +81,21 @@ class PrometheusBridge(BaseMembrane):
         self._namespace = namespace
         self._metrics: dict[str, _MetricDescriptor] = {}
         self._lock = threading.Lock()
+        self._daemon_collector: object | None = None  # lazy-loaded
+
+    def _get_daemon_collector(self) -> object | None:
+        """Lazy-load the daemon MetricsCollector for secondary emission."""
+        if self._daemon_collector is not None:
+            return self._daemon_collector
+        try:
+            import importlib
+            mod = importlib.import_module(
+                "nucleus.Z_Microkernel.infrastructure.bos_daemon.metrics"
+            )
+            self._daemon_collector = mod.MetricsCollector()
+        except Exception:  # noqa: BLE001
+            self._daemon_collector = None
+        return self._daemon_collector
 
     # ------------------------------------------------------------------
     # Internal helpers
@@ -190,6 +205,13 @@ class PrometheusBridge(BaseMembrane):
         key = desc._label_key(label_values)
         with self._lock:
             desc.samples[key] = _MetricSample(labels=label_values, value=value)
+        # Secondary emit to daemon MetricsCollector (best-effort)
+        try:
+            col = self._get_daemon_collector()
+            if col is not None:
+                col.set(self._full_name(name), value)  # type: ignore[attr-defined]
+        except Exception:  # noqa: BLE001
+            pass
 
     def increment_counter(
         self,
@@ -220,6 +242,13 @@ class PrometheusBridge(BaseMembrane):
             existing = desc.samples.get(key)
             prev = existing.value if existing else 0.0
             desc.samples[key] = _MetricSample(labels=label_values, value=prev + amount)
+        # Secondary emit to daemon MetricsCollector (best-effort)
+        try:
+            col = self._get_daemon_collector()
+            if col is not None:
+                col.inc(self._full_name(name), amount)  # type: ignore[attr-defined]
+        except Exception:  # noqa: BLE001
+            pass
 
     # ------------------------------------------------------------------
     # Public API — exposition

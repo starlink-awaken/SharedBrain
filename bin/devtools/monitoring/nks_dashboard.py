@@ -72,16 +72,25 @@ sys.path.insert(0, str(ROOT / "nucleus" / "Z-Microkernel" / "organs"))
 # NKS imports (direct to avoid __init__ dependencies)
 from graph_store import Entity, GraphStore, Relation
 from query_engine import CentralityScore, GraphQueryEngine
-from rich import box
-from rich.align import Align
-from rich.console import Console
-from rich.layout import Layout
-from rich.live import Live
-from rich.panel import Panel
-from rich.progress import BarColumn, Progress, TextColumn
-from rich.table import Table
-from rich.text import Text
-from rich.tree import Tree
+
+try:
+    from rich import box
+    from rich.align import Align
+    from rich.console import Console
+    from rich.layout import Layout
+    from rich.live import Live
+    from rich.panel import Panel
+    from rich.progress import BarColumn, Progress, TextColumn
+    from rich.table import Table
+    from rich.text import Text
+    from rich.tree import Tree
+    _RICH_AVAILABLE = True
+except ImportError:  # pragma: no cover
+    _RICH_AVAILABLE = False
+    box = None  # type: ignore[assignment]
+    Align = Console = Layout = Live = Panel = None  # type: ignore[assignment,misc]
+    BarColumn = Progress = TextColumn = None  # type: ignore[assignment,misc]
+    Table = Text = Tree = None  # type: ignore[assignment,misc]
 
 
 @dataclass

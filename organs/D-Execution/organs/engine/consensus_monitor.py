@@ -194,12 +194,9 @@ class ConsensusMonitor(BaseMembrane):
         effective_threshold: float = threshold if threshold is not None else self.threshold
 
         if len(worker_ids) > self.max_agents:
-            _log.warning(
-                "[ConsensusMonitor] Group '%s' has %d workers which exceeds max_agents=%d. "
-                "Proceeding, but consider raising max_agents.",
-                group_id,
-                len(worker_ids),
-                self.max_agents,
+            raise ValueError(
+                f"[ConsensusMonitor] Group '{group_id}' has {len(worker_ids)} workers "
+                f"but max_agents={self.max_agents}. Reduce the batch size or raise max_agents."
             )
 
         group = ConsensusGroup(

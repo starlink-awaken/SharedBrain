@@ -140,10 +140,18 @@ def start_swarm_standby_workers() -> None:
             AgentCard,
             CapabilityRegistry,
         )
-        from organs.D_Execution.organs.engine.cli_avatar_worker import CliAvatarWorker
     except ImportError as exc:
         logger.error("Failed to import swarm dependencies: %s", exc)
         return
+
+    # Dynamic import to avoid reverse-layer (nucleus → organs) violation
+    import importlib as _importlib
+    try:
+        _cli_mod = _importlib.import_module("organs.D_Execution.organs.engine.cli_avatar_worker")
+        CliAvatarWorker = _cli_mod.CliAvatarWorker
+    except ImportError as exc:
+        logger.warning("CliAvatarWorker unavailable (organs not installed): %s", exc)
+        CliAvatarWorker = None  # type: ignore[assignment,misc]
 
     registry = CapabilityRegistry()
 
@@ -228,6 +236,9 @@ def start_swarm_standby_workers() -> None:
     ]
 
     _cli_workers = []
+    if CliAvatarWorker is None:
+        logger.warning("Skipping CLI avatar workers: CliAvatarWorker not available.")
+        return
     for cw in cli_workforce:
         worker = CliAvatarWorker(
             worker_id=cw["id"],

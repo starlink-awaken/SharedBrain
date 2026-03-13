@@ -85,7 +85,7 @@ class TestConsensusMonitorChaos(unittest.TestCase):
     # ── Helper ────────────────────────────────────────────────────────────────
 
     def _make_monitor(self) -> Any:
-        return self.ConsensusMonitor(hatcher=self.mock_hatcher)
+        return self.ConsensusMonitor(hatcher=self.mock_hatcher, max_agents=100)
 
     def _worker_ids(self, n: int) -> list[str]:
         return [f"worker-{i:04d}" for i in range(n)]
