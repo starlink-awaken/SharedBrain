@@ -24,13 +24,7 @@ BaseMembrane 集成测试
 测试 Membrane 验证系统与 BaseMembrane 的集成
 """
 
-import os
-import sys
-
 import pytest
-
-# 添加项目路径
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../")))
 
 from nucleus.Z_Spore.membrane.audit_logger import AuditLogger
 from nucleus.Z_Spore.membrane.membrane_validator import MembraneValidator

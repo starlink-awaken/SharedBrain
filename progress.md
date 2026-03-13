@@ -11,6 +11,10 @@
 - 已新增 `tests/integration/test_e2e_pipeline_import_hygiene.py`，锁定 Wave 3 E2E 集成测试不得回退到 `sys.path.insert(...)`。
 - 已将 `tests/integration/test_bos_uri_cross_domain.py` 与 `tests/integration/test_security_manager.py` 的根路径注入清零。
 - 已新增 `tests/integration/test_domain_import_hygiene.py`，锁定域级集成测试不得回退到根路径注入。
+- 已将 `tests/integration/test_p15_sla_integration.py` 的监控域路径 bootstrap 清零。
+- 已新增 `tests/integration/test_monitoring_import_hygiene.py`，锁定 P15 SLA 集成测试不得回退到 `sys.path.insert(...)`。
+- 已将 `tests/integration/test_membrane_integration.py` 的根路径注入清零。
+- 已新增 `tests/integration/test_membrane_import_hygiene.py`，锁定膜层集成测试不得回退到根路径注入。
 - 已完成验证：
   - `python3 -m pytest tests/integration/test_acceptance_matrix.py::test_ac8_agent_cli_hatcher_registered tests/integration/test_conductor_pipeline.py tests/integration/test_governance_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`47 passed`
   - `ruff check tests/integration/test_acceptance_matrix.py tests/integration/test_conductor_pipeline.py tests/integration/test_governance_import_hygiene.py`：通过
@@ -20,6 +24,10 @@
   - `ruff check tests/integration/test_e2e_pipeline.py tests/integration/test_e2e_pipeline_import_hygiene.py`：通过
   - `python3 -m pytest tests/integration/test_bos_uri_cross_domain.py tests/integration/test_security_manager.py tests/integration/test_domain_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`52 passed`
   - `ruff check tests/integration/test_bos_uri_cross_domain.py tests/integration/test_security_manager.py tests/integration/test_domain_import_hygiene.py`：通过
+  - `python3 -m pytest tests/integration/test_p15_sla_integration.py tests/integration/test_monitoring_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`19 passed`
+  - `ruff check tests/integration/test_p15_sla_integration.py tests/integration/test_monitoring_import_hygiene.py`：通过
+  - `python3 -m pytest tests/integration/test_membrane_integration.py tests/integration/test_membrane_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`11 passed`
+  - `ruff check tests/integration/test_membrane_integration.py tests/integration/test_membrane_import_hygiene.py`：通过
 
 ## 2026-03-12 治理专项重启
 

@@ -21,19 +21,9 @@ Covers:
 
 from __future__ import annotations
 
-import os
-import sys
 from pathlib import Path
 
 import pytest
-
-# ---------------------------------------------------------------------------
-# Path bootstrap (mirrors existing integration test pattern)
-# ---------------------------------------------------------------------------
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Monitoring/organs"))
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
