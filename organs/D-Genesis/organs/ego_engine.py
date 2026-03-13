@@ -103,6 +103,39 @@ class EgoEngine(BaseMembrane):
         else:
             return "IDLE"     # 维持现状，不产生新愿景
 
+    def compute_intervention_weight(self, state: dict[str, Any] | None = None) -> float:
+        """
+        [RFC-017] 计算干预权重 - 用于 Symphony Protocol 的任务调度降级。
+
+        干预权重范围 [0.0, 1.0]:
+        - 0.0 = 无干预（资源充足，系统健康）
+        - 1.0 = 最大干预（资源枯竭，系统危险）
+
+        Args:
+            state: 系统状态快照（如果为 None 则使用默认值）
+
+        Returns:
+            干预权重 float
+        """
+        if state is None:
+            return 0.0
+
+        eu = state.get("eu_balance", 100.0)
+        failed = state.get("failed_tasks_count", 0)
+        load = state.get("load_factor", 0.5)
+
+        # EU 权重（40%）：EU 越低干预权重越高
+        eu_weight = 0.0 if eu > 200.0 else (1.0 - eu / 200.0)
+
+        # 失败权重（35%）：失败越多干预权重越高
+        failed_weight = min(1.0, failed / 5.0)
+
+        # 负载权重（25%）：负载越高干预权重越高
+        load_weight = load
+
+        intervention = eu_weight * 0.40 + failed_weight * 0.35 + load_weight * 0.25
+        return max(0.0, min(1.0, intervention))
+
     def _generate_intent(self, motivation: str) -> str | None:
         """将底层动机具象化为一个自然语言意图 (Intent)。"""
         if motivation == "IDLE":

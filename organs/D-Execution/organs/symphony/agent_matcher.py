@@ -76,10 +76,18 @@ class AgentMatcher(BaseMembrane):
     - 最大化能力匹配度
     - 最大化历史绩效
     - 最小化当前负载
+
+    [RFC-017] 干预权重集成:
+    - 当 EgoEngine 计算高干预权重时 (>0.7)，自动降级 COMPLEX 任务
+    - 低 EU 场景下，优先匹配低成本 Agent
     """
 
-    def __init__(self):
-        """初始化 Agent 匹配器"""
+    def __init__(self, intervention_weight: float = 0.0):
+        """初始化 Agent 匹配器
+
+        Args:
+            intervention_weight: 干预权重 [0.0, 1.0]，从 EgoEngine 获取
+        """
         super().__init__(metadata_path="organs/D-Execution/organs/symphony/agent_matcher.py")
         self._capability_weights = {
             AgentCapability.CODE_GENERATION: 0.30,
@@ -97,6 +105,81 @@ class AgentMatcher(BaseMembrane):
             "load": 0.15,  # 负载均衡 15%
             "specialization": 0.10,  # 专业匹配 10%
         }
+
+        # [RFC-017] 干预权重 - 从 EgoEngine 获取
+        self._intervention_weight = max(0.0, min(1.0, intervention_weight))
+
+    def set_intervention_weight(self, weight: float) -> None:
+        """
+        [RFC-017] 设置干预权重
+
+        Args:
+            weight: 干预权重 [0.0, 1.0]
+        """
+        self._intervention_weight = max(0.0, min(1.0, weight))
+        logger.info(f"[RFC-017] 干预权重已更新：{self._intervention_weight:.2f}")
+
+    def apply_task_degradation(self, task: TaskRequirement) -> TaskRequirement:
+        """
+        [RFC-017] 应用任务降级 - 低 EU 时自动降低 COMPLEX 任务优先级
+
+        降级规则:
+        - intervention_weight > 0.7: COMPLEX 任务 (complexity >= 7) 降级为 DEFERRED
+        - intervention_weight > 0.5: 高复杂度任务优先级 -2
+        - intervention_weight > 0.3: 中等复杂度任务优先级 -1
+
+        Args:
+            task: 原始任务需求
+
+        Returns:
+            降级后的任务需求
+        """
+        if self._intervention_weight < 0.3:
+            return task  # 干预权重低，不降级
+
+        complexity = task.complexity
+        original_priority = task.priority
+
+        if self._intervention_weight > 0.7 and complexity >= 7:
+            # 极度缺钱/系统危险：高复杂任务直接延期
+            logger.warning(
+                f"[RFC-017] 任务降级：{task.task_id} COMPLEX->DEFERRED "
+                f"(intervention={self._intervention_weight:.2f}, complexity={complexity})"
+            )
+            # 返回新任务，优先级设为最低
+            return TaskRequirement(
+                task_id=task.task_id,
+                required_capabilities=task.required_capabilities,
+                complexity=task.complexity,
+                priority=1,  # 最低优先级
+            )
+        elif self._intervention_weight > 0.5 and complexity >= 5:
+            # 中等危险：高复杂任务优先级 -2
+            new_priority = max(1, original_priority - 2)
+            logger.info(
+                f"[RFC-017] 任务降级：{task.task_id} priority {original_priority}->{new_priority} "
+                f"(intervention={self._intervention_weight:.2f})"
+            )
+            return TaskRequirement(
+                task_id=task.task_id,
+                required_capabilities=task.required_capabilities,
+                complexity=task.complexity,
+                priority=new_priority,
+            )
+        elif complexity >= 3:
+            # 轻度干预：中等复杂任务优先级 -1
+            new_priority = max(1, original_priority - 1)
+            logger.debug(
+                f"[RFC-017] 任务降级：{task.task_id} priority {original_priority}->{new_priority}"
+            )
+            return TaskRequirement(
+                task_id=task.task_id,
+                required_capabilities=task.required_capabilities,
+                complexity=task.complexity,
+                priority=new_priority,
+            )
+
+        return task  # 低复杂度任务不降级
 
     def match(
         self, task: TaskRequirement, agents: list[AgentProfile]
@@ -117,10 +200,13 @@ class AgentMatcher(BaseMembrane):
         if not agents:
             raise ValueError("Agent 池为空")
 
+        # [RFC-017] 应用任务降级
+        adjusted_task = self.apply_task_degradation(task)
+
         scores = []
 
         for agent in agents:
-            score, breakdown = self._calculate_match_score(task, agent)
+            score, breakdown = self._calculate_match_score(adjusted_task, agent)
             scores.append((agent, score, breakdown))
 
         # 按评分排序
@@ -130,14 +216,15 @@ class AgentMatcher(BaseMembrane):
         best_agent, best_score, best_breakdown = scores[0]
 
         result = MatchResult(
-            task_id=task.task_id,
+            task_id=adjusted_task.task_id,
             agent_id=best_agent.agent_id,
             score=best_score,
             score_breakdown=best_breakdown,
         )
 
         logger.info(
-            f"Agent 匹配：{task.task_id} -> {best_agent.agent_id} " f"(score: {best_score:.3f})"
+            f"Agent 匹配：{adjusted_task.task_id} -> {best_agent.agent_id} "
+            f"(score: {best_score:.3f}, intervention: {self._intervention_weight:.2f})"
         )
 
         return best_agent, result
