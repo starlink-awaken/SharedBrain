@@ -591,6 +591,10 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             f"tasks={bundle.total_tasks} success={bundle.successful_tasks} "
             f"eu={bundle.total_eu_consumed:.1f}"
         )
+        self._emit_lifecycle_event(
+            "worker.terminated",
+            {"worker_id": worker_id, "reason": reason, "tasks": bundle.total_tasks},
+        )
         return bundle
 
     def update_state(self, worker_id: str, new_state: WorkerState) -> None:
@@ -765,7 +769,24 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             f"[SwarmLifecycleManager] ✅ Spawned worker='{handle.worker_id}' "
             f"spore='{spore_id}' pid={handle.pid}"
         )
+        self._emit_lifecycle_event(
+            "worker.spawned",
+            {"worker_id": handle.worker_id, "spore_id": spore_id, "pid": handle.pid},
+        )
         return handle
+
+    def _emit_lifecycle_event(self, event_type: str, payload: dict) -> None:
+        """Emit a lifecycle event on the EventBus. Best-effort; never disrupts core logic."""
+        try:
+            from organs.D_Execution.organs.engine.event_bus import (  # noqa: PLC0415
+                EventBus,
+                make_event,
+            )
+
+            bus = EventBus.get_instance()
+            bus.publish(make_event(event_type, "swarm_lifecycle_manager", payload))
+        except Exception:  # noqa: BLE001
+            pass
 
     def _transition_state(
         self,

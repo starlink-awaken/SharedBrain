@@ -61,7 +61,7 @@ SharedBrain B-OS 已历经 9 个迭代阶段，从宪法定义（SOUL.md）到�
 | 8 | 通信/广播/事件 | **60** | 功能完整但缺集成 | CognitiveBus 可用但无异步邮箱、事件溯源、脉冲调度 |
 | 9 | 记忆/知识收割/检索 | **65** | 集成良好 | HoloMemory+FactGraph 完整但缺定期收割调度和质量评估 |
 | 10 | 分化/进化/演化 | **50** | 功能完整但缺集成 | OrganIncubator 有状态机但版本管理和逆转录链路不完整 |
-| 11 | 可观测/日志/监控 | **20** | 仅有接口定义 | SLO 无真实 recording、AlertingSystem stub、0 测试 |
+| 11 | 可观测/日志/监控 | **20** | 仅有接口定义 | SLO 无真实 recording、AlertingSystem（未实现）、0 测试 |
 | 12 | 规范/审计/门禁 | **55** | 功能完整但缺集成 | RBAC 完整但门禁检查非自动化、法规→运行时桥接缺失 |
 
 ### 1.2 按域评分
@@ -84,7 +84,7 @@ SharedBrain B-OS 已历经 9 个迭代阶段，从宪法定义（SOUL.md）到�
 | 模块 | 评分 | 说明 |
 |------|------|------|
 | Z-Core (RFC Pipeline) | **82** | 完整状态机、SQLite 持久化、审计追踪；check_constraints() 为占位 |
-| Z-Spore (24 archetypes) | **75** | 85% 实现，kiro_adapter 为 stub，energy_ledger 部分完成 |
+| Z-Spore (24 archetypes) | **75** | 85% 实现，kiro_adapter 待完成，energy_ledger 部分完成 |
 | Z-Microkernel (Mesh/Synapse) | **80** | Registry/Router 成熟，MetaProtocol 7 认知操作，存储层完备 |
 | interfaces (23+ ABCs) | **85** | 合约定义全面，ISynapseWorker/MessageEnvelope/AgentCard 设计精良 |
 

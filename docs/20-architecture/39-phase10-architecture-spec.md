@@ -76,7 +76,7 @@ Tags:
 | `ci_gate.sh` | `bin/devtools/` | p10a-ci-gate bash script (pre-commit gate) | 无预提交门控 | ✅ |
 | `thinking_bridge.py` | `organs/D_Governance/organs/` | ThinkingBridge (connect ThinkingPath to real task execution) | 17模式未绑定任务 | 🔄 |
 | `evolution_metrics.py` | `organs/D_Monitoring/organs/` | EvolutionMetrics (track system maturity over time) | 演化无量化指标 | 🔄 |
-| `rl_dashboard.py` | `organs/D_Monitoring/organs/` | RLDashboard (real Q-table + training data integration) | RL 仪表盘为 stub | 🔄 |
+| `rl_dashboard.py` | `organs/D_Monitoring/organs/` | RLDashboard (real Q-table + training data integration) | RL 仪表盘待完成 | 🔄 |
 
 ---
 

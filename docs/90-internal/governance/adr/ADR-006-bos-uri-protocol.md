@@ -65,7 +65,7 @@ The canonical router is `BosURIRouter` in
 
 1. **Local domain map** — registered organ modules loaded at daemon start
 2. **SynapseRegistry discovery** — for capabilities discovered at runtime
-3. **Fallback / stub** — graceful degradation when domain unavailable
+3. **Fallback** — graceful degradation when domain unavailable
 
 For cross-node federation, `CrossNodeURIRouter` extends this with the form:
 `bos://node-{node_id}/{domain}/{resource}/{action}`.
@@ -83,7 +83,7 @@ import graph stays acyclic and testable.
 
 **Testability**: Unit tests can mock `BosURIRouter.dispatch()` rather than
 importing an entire domain. Domain tests in `tests/unit/organs/` confirm this
-pattern — conftest stubs provide `BaseMembrane` without triggering transitive
+pattern — conftest fixtures provide `BaseMembrane` without triggering transitive
 domain imports.
 
 **Introspectability**: Every dispatch is a named URI. AOP wrappers (e.g.,

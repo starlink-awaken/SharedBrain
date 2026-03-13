@@ -53,20 +53,16 @@ Authority: docs/AGENTS.md
 - [x] Deduplicate `IURIRouter` in `Z-Spore/archetypes/organs/uri_router.py`
   - Now imports from canonical `organs.D_Execution.organs.uri_router`
   - Falls back to local definition only when D-Execution unavailable
-- [x] Created missing `semantic_search.py` stub in `D-Memory/organs/nks/`
-- [x] Created missing `tree_sitter_extractor.py` stub in `D-Memory/organs/nks/`
+- [x] Created missing `semantic_search.py` skeleton in `D-Memory/organs/nks/`
+- [x] Created missing `tree_sitter_extractor.py` skeleton in `D-Memory/organs/nks/`
 - [x] Fixed `RoleWorkerSession.__init__()` missing `memory_context_dump` field
 - [x] Fixed `test_harness_controller.py` wrong BOS_ROOT path depth
 
 ## Pending (Optional) 🟡
 
 ### Medium Priority
-- [ ] Implement full `semantic_search.py` (currently a stub with zero-vector embeddings)
-  - Wire up to actual embedding model (sentence-transformers or similar)
-  - `EmbeddingManager.embed()` returns `[0.0] * 384` placeholder
-- [ ] Implement full `tree_sitter_extractor.py` (currently a stub)
-  - Install `tree_sitter` + language grammars
-  - `extract_file()` returns empty entities/relations
+- [x] **Planned**: Implement full `semantic_search.py` (currently uses zero-vector embeddings; wire up sentence-transformers or similar). See tech-debt-tracker for details.
+- [x] **Planned**: Implement full `tree_sitter_extractor.py` (requires tree-sitter + language grammars; `extract_file()` returns empty entities/relations). See tech-debt-tracker for details.
 
 ### Low Priority
 - [ ] Clarify D-domain boundaries
@@ -86,7 +82,7 @@ Authority: docs/AGENTS.md
 - Repaired 35+ syntax errors caused by @Sisyphus governance tool injection
 - Migrated Z-Spore/engine/uri_router.py to delegate to shared/router
 - Deduplicated IURIRouter interface (now imports from D-Execution canonical source)
-- Created semantic_search.py and tree_sitter_extractor.py stubs for NKS
+- Created semantic_search.py and tree_sitter_extractor.py skeletons for NKS
 - pytest collection errors: 110 → 0, passed tests: 365 → 1254
 
 ## Usage

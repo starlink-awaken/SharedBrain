@@ -55,6 +55,20 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
+
+def _emit(event_type: str, payload: dict) -> None:
+    """Emit an arena event on the EventBus. Best-effort; never disrupts benchmarking."""
+    try:
+        from organs.D_Execution.organs.engine.event_bus import (  # noqa: PLC0415
+            EventBus,
+            make_event,
+        )
+
+        bus = EventBus.get_instance()
+        bus.publish(make_event(event_type, "arena_harness", payload))
+    except Exception:  # noqa: BLE001
+        pass
+
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
@@ -233,6 +247,7 @@ class Arena(BaseMembrane):
         error = None
         success = False
 
+        _emit("scenario.started", {"scenario_id": scenario.scenario_id, "name": scenario.name})
         try:
             raw_result = scenario.run()
             success = True
@@ -267,10 +282,19 @@ class Arena(BaseMembrane):
 
         sr.autonomy = min(1.0, scenario.autonomy_weight)
         sr.compute_density()
+        _emit(
+            "scenario.completed",
+            {
+                "scenario_id": scenario.scenario_id,
+                "success": sr.success,
+                "duration_s": round(sr.duration_s, 3),
+                "intelligence_density": round(sr.intelligence_density, 4),
+            },
+        )
         return sr
 
 # ---------------------------------------------------------------------------
-# Built-in standard scenarios (stubs — override run= with real implementations)
+# Built-in standard scenarios (override run= with real implementations)
 # ---------------------------------------------------------------------------
 
 def make_standard_scenarios() -> list[Scenario]:

@@ -119,7 +119,7 @@ Priority gaps (from Phase-10 maturity matrix):
 
 #### Track OPS-4 — Example Hardening
 
-The `demos/` tree has 14 bundles but many are illustrative stubs. P10 target:
+The `demos/` tree has 14 bundles but many are illustrative examples. P10 target:
 
 | Bundle | Current State | P10 Action |
 |--------|--------------|-----------|

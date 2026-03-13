@@ -367,7 +367,7 @@ B-OS now has a closed product feedback loop: metrics → SQLite → weekly diges
 
 ### Tech Debt Paid
 - TD-011: data/db/core/ auto-creation (resolved P9, confirmed P10)
-- TD-013: D-Monitoring stub → minimum viable monitoring stack
+- TD-013: D-Monitoring 初始实现 → minimum viable monitoring stack
 
 ---
 

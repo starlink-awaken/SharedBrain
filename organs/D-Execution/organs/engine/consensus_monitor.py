@@ -345,6 +345,15 @@ class ConsensusMonitor(BaseMembrane):
                 if getattr(r, "success", False) is True
             )
         _emit(
+            "consensus.reached",
+            {
+                "group_id": group_id,
+                "threshold": group.threshold,
+                "success_count": _es_success,
+                "cancelled_workers": cancelled,
+            },
+        )
+        _emit(
             "consensus.early_stop",
             {
                 "group_id": group_id,

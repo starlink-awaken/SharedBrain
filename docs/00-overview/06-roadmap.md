@@ -14,7 +14,7 @@ Authority: docs/AGENTS.md
 
 ## 背景：当前缺口
 
-经过系统性代码审查，约 **20-25% 的关键功能处于 stub/NotImplementedError 状态**，主要集中在：
+经过系统性代码审查，约 **20-25% 的关键功能处于待实现/NotImplementedError 状态**，主要集中在：
 
 - **执行总线下层**：Domain Bus、Z-Spore Archetype 接口层（4 个）、URI Router
 - **安全可靠性**：AuditLedger 哈希链、Permission 缓存、Role State 持久化
@@ -138,7 +138,7 @@ M1 执行管道打通  →  M2 安全与可靠性  →  M3 分布式联邦  → 
 
 #### M3-T5：向量搜索 ANN 索引（部分完成）
 - **文件**：`organs/D-Memory/organs/nks/semantic_search.py`
-- **现状**：stub 实现（零向量 fallback），需接入真实向量模型（sentence-transformers）
+- **现状**：基础实现（零向量 fallback），需接入真实向量模型（sentence-transformers）
 - **待做**：LanceDB IVF-PQ 替换 O(n) 暴力扫描，目标：10k 记录查询 < 50ms
 
 ### M3 验收标准

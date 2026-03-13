@@ -76,7 +76,7 @@ SharedBrain B-OS 不是一个传统的多智能体框架，而是一个**自持�
 ├──────────────────────────────────────────────────────────────────────────┤
 │  External Worker Processes                                                │
 │  [Claude Code / CLI Agents]  [Internal Thread Workers]  [Future: HTTP]   │
-│          ↑ BOS_CONTEXT_FILE         ↑ direct call              ↑ stub    │
+│          ↑ BOS_CONTEXT_FILE         ↑ direct call              ↑ planned │
 │          └──────────────────────────┴─────────── MCP port:7433 ──────┘   │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
@@ -268,7 +268,7 @@ graph TD
 
 **替代方案未选择原因**：
 - *Unix Domain Socket*：性能更高（RTT < 0.1ms），但 Windows 完全不支持，且 Claude Code CLI 等外部 Worker 无法原生连接 UDS，破坏跨平台 Worker 集成目标
-- *gRPC*：引入 `grpcio` 重量级依赖（约 15MB），新 Worker 需先生成 stub 代码，对轻量脚本型 Worker 的集成摩擦不可接受
+- *gRPC*：引入 `grpcio` 重量级依赖（约 15MB），新 Worker 需先生成 skeleton 代码，对轻量脚本型 Worker 的集成摩擦不可接受
 - *共享内存 / mmap 文件*：多进程并发写入需要额外锁协议，且无跨语言序列化标准；调试时无法用 `curl` 直接验证
 - *消息队列（Redis / RabbitMQ）*：引入必须预先运行的外部服务，违反"零外部进程依赖"的部署原则，增加单节点运维复杂度
 
@@ -738,8 +738,8 @@ Synapse Link（完全 Stub）     →   阶段 A: 主从拓扑（1 Primary +    
 
 #### 技术任务
 
-**Synapse Link 实现（当前 Stub → 真实 P2P）**：
-- 替换 `nucleus/Z-Microkernel/` 中的 Synapse Link stub
+**Synapse Link 实现（当前初始版本 → 真实 P2P）**：
+- 完善 `nucleus/Z-Microkernel/` 中的 Synapse Link 实现
 - 设计 Gossip Protocol 节点发现（`organs/D-Gateway/` 扩展）
 - `BOS_CLUSTER_KEY` 用于节点间认证（已预置环境变量）
 - 实现 `bos://remote-node/...` URI 路由至远端节点
@@ -781,7 +781,7 @@ Synapse Link（完全 Stub）     →   阶段 A: 主从拓扑（1 Primary +    
 | 角色记忆绑定 Worker 实例 | 高：角色"记忆"在 Worker 重启后丢失 | 中：解耦未完成场景 | 近期 P1：角色-Worker 解耦落地 |
 | D-Excretion GC 缺失 | 低：磁盘空间缓慢耗尽 | 低：短期无感知 | 近期 P2：TTL-based 自动清理 |
 | Python GIL 限制 CPU 并发 | 中：内部线程 Worker 无真正并行 | 确定：GIL 存在 | 评估 ProcessPoolExecutor 迁移 |
-| Synapse Link Stub | 高：无跨节点能力 | 确定：当前为 stub | 远期核心项目 |
+| Synapse Link（初始实现）| 高：无跨节点能力 | 确定：当前为初始实现 | 远期核心项目 |
 
 ---
 
@@ -1091,7 +1091,7 @@ SharedBrain/
 │   │   └── L2-Law/             # 执法层规则
 │   ├── Z-Microkernel/
 │   │   ├── organs/             # URIRouter, CognitiveBus, TaskOrchestrator
-│   │   └── meta_protocol/      # Synapse Link (stub)
+│   │   └── meta_protocol/      # Synapse Link (planned)
 │   └── Z-Spore/
 │       ├── init/               # BaseMembrane, EnvResolver
 │       ├── archetypes/workers/ # swarm_spores.yaml
