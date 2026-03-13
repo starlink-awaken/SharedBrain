@@ -282,6 +282,16 @@ class EnergyLedger(BaseMembrane):
             amount = self.TAX_RATES.get(operation, self.TAX_RATE_DEFAULT)
         else:
             amount = total_tokens * cost_per_token
+
+        # [PB-5] 尝试接入 AMM 动态溢价
+        try:
+            from organs.D_Economy.organs.amm_controller import DynamicPricingEngine
+            premium = DynamicPricingEngine.get_current_unit_price()
+            # 最终消耗 = 基础消耗 * AMM 溢价因子
+            amount = round(amount * premium, 4)
+        except ImportError:
+            pass
+
         # 余额不足时直接抛出 InsufficientEnergyError，让调用方感知
         current = self.get_balance()
         if (
