@@ -20,8 +20,8 @@ from __future__ import annotations
 
 """tests/test_z_spore_bootstrap.py — Z-Spore genesis_reboot 引擎链接审计测试"""
 
+import importlib
 import os
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent.parent
@@ -45,32 +45,17 @@ MICROKERNEL_ORGANS = (
 engine_dir = ZS / "engine" if (ZS / "engine").exists() else DEXEC_ENGINE
 
 
+def _import_engine_module(z_spore_name: str, dexec_name: str):
+    try:
+        return importlib.import_module(f"nucleus.Z_Spore.engine.{z_spore_name}")
+    except ImportError:
+        return importlib.import_module(f"organs.D_Execution.organs.engine.{dexec_name}")
+
+
 def test_mutation_validator_no_syntax_errors():
     """mutation_validator.py must be importable without SyntaxError"""
-    sys.path.insert(0, str(ZS / "engine" if (ZS / "engine").exists() else DEXEC_ENGINE))
-    sys.path.insert(0, str(ZS / "init"))
-    import importlib
-    import importlib.util
-
-    # Force fresh load of mutation_validator from Z-Spore engine or D-Execution engine
-    for mod in list(sys.modules):
-        if mod == "mutation_validator":
-            del sys.modules[mod]
-    mv_path = (
-        (ZS / "engine" / "mutation_validator.py")
-        if (ZS / "engine" / "mutation_validator.py").exists()
-        else (DEXEC_ENGINE / "mutation_validator.py")
-    )
-    spec = importlib.util.spec_from_file_location("mutation_validator", str(mv_path))
-    if spec is None or spec.loader is None:
-        raise FileNotFoundError(
-            "Could not find mutation_validator.py in Z-Spore or D-Execution locations"
-        )
-    mv = importlib.util.module_from_spec(spec)
-    sys.modules["mutation_validator"] = mv
-    spec.loader.exec_module(mv)
-
-    assert True
+    mv = _import_engine_module("mutation_validator", "mutation_validator")
+    assert mv is not None
 
 
 def test_no_economy_seed_in_genesis_reboot_engines():
@@ -249,20 +234,7 @@ def test_archetype_distiller_symlink_exists():
 
 def test_llm_adapter_importable():
     """llm_adapter must be importable and expose StandardAdapter + get_default_adapter"""
-    # Load llm_adapter from Z-Spore engine if present, else from D-Execution engine
-    import importlib.util
-
-    la_path = (
-        (ZS / "engine" / "llm_adapter.py")
-        if (ZS / "engine" / "llm_adapter.py").exists()
-        else (DEXEC_ENGINE / "llm_adapter.py")
-    )
-    spec = importlib.util.spec_from_file_location("llm_adapter", str(la_path))
-    if spec is None or spec.loader is None:
-        raise FileNotFoundError("Could not find llm_adapter.py in Z-Spore or D-Execution locations")
-    la = importlib.util.module_from_spec(spec)
-    sys.modules["llm_adapter"] = la
-    spec.loader.exec_module(la)
+    la = _import_engine_module("llm_adapter", "llm_adapter")
 
     adapter = la.get_default_adapter()
     assert hasattr(adapter, "chat")
@@ -271,20 +243,9 @@ def test_llm_adapter_importable():
 
 def test_llm_adapter_mock_mode_returns_response():
     """StandardAdapter in mock mode (no BOS_LLM_KEY) must return a dict with 'response' key"""
-    import importlib.util
     import os
 
-    la_path = (
-        (ZS / "engine" / "llm_adapter.py")
-        if (ZS / "engine" / "llm_adapter.py").exists()
-        else (DEXEC_ENGINE / "llm_adapter.py")
-    )
-    spec = importlib.util.spec_from_file_location("llm_adapter", str(la_path))
-    if spec is None or spec.loader is None:
-        raise FileNotFoundError("Could not find llm_adapter.py in Z-Spore or D-Execution locations")
-    la = importlib.util.module_from_spec(spec)
-    sys.modules["llm_adapter"] = la
-    spec.loader.exec_module(la)
+    la = _import_engine_module("llm_adapter", "llm_adapter")
 
     orig = os.environ.pop("BOS_LLM_KEY", None)
     try:
