@@ -27,7 +27,7 @@ import time
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 if TYPE_CHECKING:
     from rich.panel import Panel

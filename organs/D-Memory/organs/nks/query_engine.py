@@ -7,7 +7,7 @@ from collections import deque
 from dataclasses import dataclass, field
 from typing import Any
 
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 from .graph_store import Entity, GraphStore, Relation
 

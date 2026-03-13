@@ -27,7 +27,7 @@ from __future__ import annotations
 # BaseMembrane (real or stub — conftest adds nucleus to sys.path)
 # ---------------------------------------------------------------------------
 try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as _BaseMembrane
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane
 except ImportError:
     # In test isolation, fall back to the stub exposed by each module
     _BaseMembrane = None

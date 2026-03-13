@@ -191,7 +191,7 @@ except (ImportError, AssertionError, AttributeError, RuntimeError) as e:
     traceback.print_exc()
 
 try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
     BaseMembrane = object  # type: ignore[misc,assignment]
 

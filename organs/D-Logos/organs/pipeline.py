@@ -69,7 +69,7 @@ from .pipeline_steps import (
 )
 
 try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""

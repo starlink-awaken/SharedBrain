@@ -16,7 +16,7 @@ from organs.D_Execution.organs.engine.agent_daemon_base import AgentDaemonBase
 from organs.D_Execution.organs.engine.llm_adapter import get_default_adapter
 
 try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
     BaseMembrane = object  # type: ignore[misc,assignment]
 

@@ -25,7 +25,7 @@ from typing import Any
 _log = logging.getLogger(__name__)
 
 # Use proper package imports instead of raw file-loading (fixes Python 3.14 @dataclass issue)
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as _BaseMembrane
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane
 from nucleus.Z_Microkernel.organs.metrics import get_registry
 
 

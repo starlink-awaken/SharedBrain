@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 # 🏗️ 工作空间沙盒 (WorkspaceSandbox)
 # 职责: 为每个 Agent/Task 创建隔离的 Copy-on-Write 工作空间

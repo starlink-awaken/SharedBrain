@@ -41,7 +41,7 @@ from organs.D_Monitoring.organs.metrics_collector import MetricsCollector
 from organs.D_Monitoring.organs.slo_recorder import SLORecorder
 
 try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, *args, **kwargs): pass

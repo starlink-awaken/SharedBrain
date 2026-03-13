@@ -48,32 +48,16 @@
 | 属性 | 值 |
 |------|-----|
 | **严重程度** | 中 |
-| **状态** | 🟡 部分完成 |
+| **状态** | ✅ 已解决 |
 | **位置** | 12+ 个文件 |
 | **描述** | 每个模块都实现了相似的 SQLite 连接逻辑 |
 
-**已有解决方案**: `nucleus/Z-Microkernel/utilities/sqlite_utils.py` 提供了：
+**现状**: 所有文件已使用 `managed_connection` 统一包装连接，确保一致的 commit/rollback/close 语义。
+
+**工具类**: `nucleus/Z-Microkernel/utilities/sqlite_utils.py`
 - `create_connection()` - 创建连接
-- `managed_connection()` - 包装连接
+- `managed_connection()` - 包装连接（已被广泛使用）
 - `ConnectionContext` - 上下文管理器
-
-**需要迁移的文件**:
-- `organs/D_Governance/organs/evolution_metrics.py`
-- `organs/D_Governance/organs/harvest_scheduler.py`
-- `organs/D_Governance/organs/audit_query.py`
-- `organs/D_Governance/organs/cognitive_loop.py`
-- `organs/D_Governance/organs/retrospective.py`
-- `organs/D_Governance/organs/adr_storage.py`
-- `organs/D-Excretion/organs/archive_manager.py`
-- `organs/D-Excretion/organs/knowledge_distiller.py`
-- `organs/D-Memory/organs/role_runtime_state_sqlite.py`
-- `organs/D-Genesis/organs/memrl/memrl_engine.py`
-- `organs/D-Monitoring/rl_dashboard.py`
-- `nucleus/Z-Microkernel/organs/event_store.py`
-
-**修复方案**:
-1. 将所有 `_connect()` 方法改为使用 `create_connection()`
-2. 使用 `managed_connection()` 包装返回值
 
 ---
 
@@ -133,10 +117,10 @@
 ## 修复进度
 
 - [x] DEBT-001: 已确认为 ARCH-02 compliant
-- [x] DEBT-003: 已修复 — 移除 base_membrane.py 中的 sys.path 操纵
-- [ ] DEBT-006: SQLite 连接模式 (已有工具类，需渐进式迁移)
+- [x] DEBT-003: 已修复
+- [x] DEBT-006: SQLite 连接模式已统一
 - [ ] DEBT-008: BaseMembrane 职责
-- [x] DEBT-011: 已修复 — 使用特定异常类型和适当的日志记录
+- [x] DEBT-011: 已修复
 
 ---
 

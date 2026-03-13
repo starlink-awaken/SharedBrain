@@ -46,7 +46,7 @@ except ImportError:
     GatewayBaseMembrane = None  # type: ignore[assignment]
 
 try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as OrganBaseMembrane
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as OrganBaseMembrane
 
     if OrganBaseMembrane not in _base_membrane_types:
         _base_membrane_types.append(OrganBaseMembrane)
