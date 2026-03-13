@@ -20,7 +20,9 @@ module therefore catch ``Exception`` (not just ``ImportError``) and skip when
 the environment cannot satisfy the dep — this is intentional for smoke tests.
 """
 
+import importlib
 import os
+import sys
 from pathlib import Path
 
 import pytest
@@ -250,6 +252,27 @@ def test_bootloader_has_ignition():
     assert callable(getattr(bootloader, "ignition", None))
 
 
+def test_bootloader_ignition_does_not_mutate_sys_path(tmp_path, monkeypatch):
+    """ignition() should validate bootstrap paths without injecting sys.path."""
+    from nucleus.Z_Spore.init import bootloader
+
+    for rel_path in (
+        "nucleus/Z-Microkernel/organs",
+        "organs/D-Genesis/organs",
+        "organs/D-Immunity/organs",
+        "organs/D-Memory/organs",
+        "organs/D-Economy/organs",
+        "organs/D-Execution/organs",
+        "organs/D-Excretion/organs",
+    ):
+        (tmp_path / rel_path).mkdir(parents=True, exist_ok=True)
+
+    monkeypatch.setenv("BOS_ROOT", str(tmp_path))
+    before = list(sys.path)
+    bootloader.ignition()
+    assert sys.path == before
+
+
 # ---------------------------------------------------------------------------
 # Z-Spore genesis  (import-only — heavy runtime deps injected via sys.path)
 # ---------------------------------------------------------------------------
@@ -262,3 +285,12 @@ def test_genesis_importable():
     except Exception as exc:  # noqa: BLE001
         pytest.skip(f"Optional dep missing: {exc}")
     assert genesis is not None
+
+
+def test_genesis_import_does_not_mutate_sys_path():
+    """genesis import should not rely on top-level sys.path mutation."""
+    sys.modules.pop("nucleus.Z_Spore.init.genesis", None)
+    before = list(sys.path)
+    genesis = importlib.import_module("nucleus.Z_Spore.init.genesis")
+    assert genesis is not None
+    assert sys.path == before

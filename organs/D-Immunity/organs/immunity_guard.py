@@ -162,6 +162,34 @@ class ImmunityGuard(_ImmunityGuardAuditMixin, _ImmunityGuardThreatMixin, _BaseMe
                 self._install_audit_hook()
                 ImmunityGuard._audit_hook_installed = True
 
+        # [RFC-004] Trace Analysis Integration
+        try:
+            from organs.D_Immunity.organs.trace_analyzer import analyzer
+            self.analyzer = analyzer
+        except ImportError:
+            self.analyzer = None
+
+    def _handle_check_trace(self, params: dict[str, Any]) -> dict[str, Any]:
+        """检查 Trace 健康状态。"""
+        trace_id = params.get("trace_id")
+        if not trace_id or not self.analyzer:
+            return {"status": "success", "is_healthy": True}
+        
+        is_healthy = self.analyzer.record_call(trace_id)
+        return {
+            "status": "success",
+            "is_healthy": is_healthy,
+            "is_quarantined": self.analyzer.is_quarantined(trace_id)
+        }
+
+    def _handle_quarantine(self, params: dict[str, Any]) -> dict[str, Any]:
+        """手动隔离 Trace。"""
+        trace_id = params.get("trace_id")
+        if trace_id and self.analyzer:
+            for _ in range(60): self.analyzer.record_call(trace_id)
+            return {"status": "success", "message": f"Trace {trace_id} quarantined."}
+        return {"status": "error", "message": "Analyzer unavailable"}
+
     # ------------------------------------------------------------------
     # Permission checking (RBAC + sacred paths)
     # ------------------------------------------------------------------

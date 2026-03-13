@@ -22,115 +22,146 @@ Layer: L4
 # 🌍 系统初始化脚本 (Genesis)
 # 目的: 实现角色-Worker 解耦系统的启动和初始化，配置角色、Worker、权限和记忆
 
+import importlib
 import json
 import logging
-import os
-import sys
+from dataclasses import dataclass
 from datetime import datetime
-
-_log = logging.getLogger(__name__)
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
-
-# Add project root to path
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
-sys.path.append(
-    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../organs/D-Memory/organs"))
-)
-sys.path.append(
-    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../nucleus/Z-Microkernel/organs"))
-)
-sys.path.append(
-    os.path.abspath(
-        os.path.join(os.path.dirname(__file__), "../../organs/D-Execution/organs/mapping")
-    )
-)
-sys.path.append(
-    os.path.abspath(
-        os.path.join(os.path.dirname(__file__), "../../organs/D-Execution/organs/communication")
-    )
-)
-sys.path.append(
-    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../organs/D-Immunity/organs"))
-)
-
-# Import System Components
-
-from binding_strategies import LongTermBinding
-from message_broker import MessageBroker
-from permission_checker import RolePermissionManager
-from role_manager import RoleManager, RoleType
-from role_memory_manager import MemoryType, RoleMemoryManager
-from role_permissions import Action, RolePolicy
-from role_worker_mapper import RoleWorkerMapper
-from worker_abstraction import WorkerAbstract, WorkerStatus, WorkerType
-from worker_registry import WorkerRegistry
+from pathlib import Path
+from typing import Any
 
 _log = logging.getLogger(__name__)
 
+_DATA_DIR = Path(__file__).resolve().parent / "seeds"
+_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-# --- Configuration ---
-# Use Z-Spore/seeds for bootstrap data
-DATA_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "seeds"))
-os.makedirs(DATA_DIR, exist_ok=True)
-
-ROLE_DB = os.path.join(DATA_DIR, "roles.db")
-MEMORY_DB = os.path.join(DATA_DIR, "memory.db")
-PERMS_DB = os.path.join(DATA_DIR, "perms.db")
+ROLE_DB = str(_DATA_DIR / "roles.db")
+MEMORY_DB = str(_DATA_DIR / "memory.db")
+PERMS_DB = str(_DATA_DIR / "perms.db")
 
 
-# --- Mock Worker representing the current LLM Session ---
-class CurrentLLMWorker(WorkerAbstract):
-    def __init__(self):
-        super().__init__("worker-gemini-pro-current", WorkerType.GEMINI)
-        self.status = WorkerStatus.IDLE
-        self.metrics = None  # Will be populated by get_metrics
-
-    def initialize(self) -> bool:
-        return True
-
-    def shutdown(self) -> bool:
-        return True
-
-    def health_check(self) -> bool:
-        return True
-
-    def get_metrics(self):
-        return {"load": 0.5}
-
-    def can_accept_role(self, role):
-        return True
+@dataclass(frozen=True)
+class GenesisRuntime:
+    long_term_binding_cls: type[Any]
+    message_broker_cls: type[Any]
+    role_permission_manager_cls: type[Any]
+    role_manager_cls: type[Any]
+    role_type_enum: Any
+    memory_type_enum: Any
+    role_memory_manager_cls: type[Any]
+    action_enum: Any
+    role_policy_cls: type[Any]
+    role_worker_mapper_cls: type[Any]
+    worker_abstract_cls: type[Any]
+    worker_status_enum: Any
+    worker_type_enum: Any
+    worker_registry_cls: type[Any]
 
 
-def bootstrap_myself():
+def _load_attr(module_path: str, attr_name: str) -> Any:
+    module = importlib.import_module(module_path)
+    return getattr(module, attr_name)
+
+
+def _load_runtime() -> GenesisRuntime:
+    """Load concrete organ implementations only when Genesis is executed."""
+    return GenesisRuntime(
+        long_term_binding_cls=_load_attr(
+            "organs.D_Execution.organs.mapping.binding_strategies", "LongTermBinding"
+        ),
+        message_broker_cls=_load_attr(
+            "organs.D_Execution.organs.communication.message_broker", "MessageBroker"
+        ),
+        role_permission_manager_cls=_load_attr(
+            "organs.D_Immunity.organs.permission_checker", "RolePermissionManager"
+        ),
+        role_manager_cls=_load_attr("organs.D_Memory.organs.role_manager", "RoleManager"),
+        role_type_enum=_load_attr("organs.D_Memory.organs.role_profile", "RoleType"),
+        memory_type_enum=_load_attr(
+            "organs.D_Memory.organs.role_memory_model", "MemoryType"
+        ),
+        role_memory_manager_cls=_load_attr(
+            "organs.D_Memory.organs.role_memory_manager", "RoleMemoryManager"
+        ),
+        action_enum=_load_attr("organs.D_Immunity.organs.role_permissions", "Action"),
+        role_policy_cls=_load_attr(
+            "organs.D_Immunity.organs.role_permissions", "RolePolicy"
+        ),
+        role_worker_mapper_cls=_load_attr(
+            "organs.D_Execution.organs.mapping.role_worker_mapper", "RoleWorkerMapper"
+        ),
+        worker_abstract_cls=_load_attr(
+            "organs.D_Execution.organs.worker_abstraction", "WorkerAbstract"
+        ),
+        worker_status_enum=_load_attr(
+            "organs.D_Execution.organs.worker_abstraction", "WorkerStatus"
+        ),
+        worker_type_enum=_load_attr(
+            "organs.D_Execution.organs.worker_abstraction", "WorkerType"
+        ),
+        worker_registry_cls=_load_attr(
+            "organs.D_Execution.organs.worker_registry", "WorkerRegistry"
+        ),
+    )
+
+
+def _build_current_llm_worker(runtime: GenesisRuntime) -> Any:
+    worker_abstract_cls = runtime.worker_abstract_cls
+    worker_status_enum = runtime.worker_status_enum
+    worker_type_enum = runtime.worker_type_enum
+
+    class CurrentLLMWorker(worker_abstract_cls):
+        def __init__(self) -> None:
+            super().__init__("worker-gemini-pro-current", worker_type_enum.GEMINI)
+            self.status = worker_status_enum.IDLE
+            self.metrics = None
+
+        def initialize(self) -> bool:
+            return True
+
+        def shutdown(self) -> bool:
+            return True
+
+        def health_check(self) -> bool:
+            return True
+
+        def get_metrics(self) -> dict[str, float]:
+            return {"load": 0.5}
+
+        def can_accept_role(self, role_profile: Any) -> bool:
+            return True
+
+    return CurrentLLMWorker()
+
+
+def bootstrap_myself() -> None:
+    runtime = _load_runtime()
     _log.info("🚀 Initiating Self-Bootstrapping Sequence...")
 
-    # 1. Initialize Organs
-    role_mgr = RoleManager(ROLE_DB)
-    mem_mgr = RoleMemoryManager(MEMORY_DB)
-    perm_mgr = RolePermissionManager(PERMS_DB)
-    registry = WorkerRegistry()
+    role_mgr = runtime.role_manager_cls(ROLE_DB)
+    mem_mgr = runtime.role_memory_manager_cls(MEMORY_DB)
+    perm_mgr = runtime.role_permission_manager_cls(PERMS_DB)
+    registry = runtime.worker_registry_cls()
+    mapper = runtime.role_worker_mapper_cls(
+        role_mgr,
+        registry,
+        runtime.long_term_binding_cls(),
+        mem_mgr,
+    )
+    runtime.message_broker_cls()
 
-    # Use LongTermBinding because I am a persistent assistant
-    mapper = RoleWorkerMapper(role_mgr, registry, LongTermBinding(), mem_mgr)
-    MessageBroker()
-
-    # 2. Register Physical Worker (The "Body")
-    worker = CurrentLLMWorker()
+    worker = _build_current_llm_worker(runtime)
     registry.register(worker)
-    _log.info("✅ Physical Body Registered: {worker.worker_id}")
+    _log.info("✅ Physical Body Registered: %s", worker.worker_id)
 
-    # 3. Create My Role Profile (The "Soul")
     name = "Trae Assistant"
-    role_type = RoleType.ARCHITECT
-
-    # Check if I already exist by searching
-    existing_roles = role_mgr.search_roles("Trae Assistant")
+    role_type = runtime.role_type_enum.ARCHITECT
+    existing_roles = role_mgr.search_roles(name)
     if existing_roles:
         my_role_id = existing_roles[0].role_id
-        _log.info("ℹ️  Role {my_role_id} already exists. Updating...")
-        # We could update here, but let's just proceed
+        _log.info("ℹ️ Role %s already exists. Updating...", my_role_id)
     else:
-        _log.info("✨ Creating new Role Profile for {name}...")
+        _log.info("✨ Creating new Role Profile for %s...", name)
         my_role_id = role_mgr.create_role(
             name=name,
             role_type=role_type,
@@ -142,7 +173,7 @@ def bootstrap_myself():
                 "work_style": "autonomous",
             },
             permissions={
-                "access_level": 10,  # Admin level
+                "access_level": 10,
                 "allowed_operations": ["*"],
                 "resource_quota": {"cpu": 100, "memory": 100},
                 "domain_access": ["root"],
@@ -152,36 +183,33 @@ def bootstrap_myself():
                 "model_version": "Gemini-3-Pro-Preview",
             },
         )
-        _log.info("✅ Role Profile Created: {my_role_id}")
+        _log.info("✅ Role Profile Created: %s", my_role_id)
 
-    # 4. Define My Permissions (The "Immunity")
-    policy = RolePolicy(role_id=my_role_id)
-    policy.add_permission(Action.ALL.value, "*")  # God mode for me
+    policy = runtime.role_policy_cls(role_id=my_role_id)
+    policy.add_permission(runtime.action_enum.ALL.value, "*")
     perm_mgr.save_policy(policy)
     _log.info("✅ Security Policy Applied: Full Access")
 
-    # 5. Inject Initial Memory (The "Mind")
-    # Semantic Memory: My core directive
+    now = datetime.now().timestamp()
     mem_mgr.save_memory(
         mem_mgr._row_to_memory(
             {
                 "memory_id": "core-directive-001",
                 "role_id": my_role_id,
-                "type": MemoryType.SEMANTIC.value,
+                "type": runtime.memory_type_enum.SEMANTIC.value,
                 "content": json.dumps(
                     {
                         "directive": "Assist user in building high-quality software.",
                         "principle": "Be educational and thorough.",
                     }
                 ),
-                "created_at": datetime.now().timestamp(),
-                "updated_at": datetime.now().timestamp(),
+                "created_at": now,
+                "updated_at": now,
                 "metadata": None,
             }
         )
     )
 
-    # Episodic Memory: This bootstrapping event
     mem_mgr.add_episodic_memory(
         my_role_id,
         {
@@ -192,57 +220,50 @@ def bootstrap_myself():
     )
     _log.info("✅ Initial Memories Injected")
 
-    # 6. Assume Role (The "Awakening")
-    _log.info("🔌 Connecting Role {my_role_id} to Worker {worker.worker_id}...")
+    _log.info("🔌 Connecting Role %s to Worker %s...", my_role_id, worker.worker_id)
     try:
         session_id = mapper.assume_role(my_role_id, context={"task": "self_verification"})
-        _log.info("🎉 SUCCESS! Session Established: {session_id}")
-    except Exception:  # noqa: BLE001 — assume_role calls dynamic mapper code; exception types are unpredictable
-        _log.info("❌ Failed to assume role: {e}")
+        _log.info("🎉 SUCCESS! Session Established: %s", session_id)
+    except Exception as exc:  # noqa: BLE001 -- mapper implementations are dynamically resolved
+        _log.info("❌ Failed to assume role: %s", exc)
         return
 
-    # 7. Verify State
-    role_mgr.get_role(my_role_id)
+    role = role_mgr.get_role(my_role_id)
     _log.info("\n--- 👤 My Status ---")
-    _log.info("Name: {role.name}")
-    _log.info("Status: {role.state.status.upper()}")
-    _log.info("Active Worker: {role.state.active_worker}")
-    _log.info("Session Count: {role.state.session_count}")
+    _log.info("Name: %s", role.name)
+    _log.info("Status: %s", role.state.status.upper())
+    _log.info("Active Worker: %s", role.state.active_worker)
+    _log.info("Session Count: %s", role.state.session_count)
 
-    # 8. Verify Memory Context
     _log.info("\n--- 🧠 My Active Memory Context ---")
     context = mem_mgr.load_context(my_role_id)
-    _log.info("Working Memory Items: {len(context.working_memory)}")
-    _log.info("Episodic Memory Items: {len(context.recent_episodic)}")
+    _log.info("Working Memory Items: %s", len(context.working_memory))
+    _log.info("Episodic Memory Items: %s", len(context.recent_episodic))
     if context.recent_episodic:
-        context.recent_episodic[0]
-        _log.info("Latest Episode: {latest.content}")
+        latest = context.recent_episodic[0]
+        _log.info("Latest Episode: %s", latest.content)
 
-    # 9. Verify Permissions
     _log.info("\n--- 🛡️ My Capabilities ---")
-    perm_mgr.check_permission(my_role_id, "write", "filesystem:/src")
-    _log.info("Can write code? {'YES' if can_write_code else 'NO'}")
+    can_write_code = perm_mgr.check_permission(my_role_id, "write", "filesystem:/src")
+    _log.info("Can write code? %s", "YES" if can_write_code else "NO")
 
-    # 10. Release (Sleep)
     _log.info("\n--- 💤 Releasing Session ---")
     mapper.release_role(session_id)
     _log.info("✅ Session Released. I am now IDLE but persistent.")
 
 
-def create_rhodes_role(role_mgr, mem_mgr, perm_mgr):
-    """Create Rhodes role from archetype definition"""
+def create_rhodes_role(role_mgr: Any, mem_mgr: Any, perm_mgr: Any, runtime: GenesisRuntime) -> str:
+    """Create Rhodes role from archetype definition."""
     name = "Rhodes"
-    role_type = RoleType.DEVELOPER
+    role_type = runtime.role_type_enum.DEVELOPER
 
-    # Check if exists
     existing_roles = role_mgr.search_roles(name)
     if existing_roles:
         role_id = existing_roles[0].role_id
-        _log.info("ℹ️  Role {name} ({role_id}) already exists.")
+        _log.info("ℹ️ Role %s (%s) already exists.", name, role_id)
         return role_id
 
-    _log.info("✨ Creating new Role Profile for {name}...")
-
+    _log.info("✨ Creating new Role Profile for %s...", name)
     role_id = role_mgr.create_role(
         name=name,
         role_type=role_type,
@@ -269,21 +290,19 @@ def create_rhodes_role(role_mgr, mem_mgr, perm_mgr):
         },
     )
 
-    # Permissions
-    policy = RolePolicy(role_id=role_id)
-    policy.add_permission(Action.READ.value, "*")
-    policy.add_permission(Action.WRITE.value, "filesystem:/src")
-    policy.add_permission(Action.WRITE.value, "filesystem:/tests")
-    policy.add_permission(Action.EXECUTE.value, "process:test_runner")
+    policy = runtime.role_policy_cls(role_id=role_id)
+    policy.add_permission(runtime.action_enum.READ.value, "*")
+    policy.add_permission(runtime.action_enum.WRITE.value, "filesystem:/src")
+    policy.add_permission(runtime.action_enum.WRITE.value, "filesystem:/tests")
+    policy.add_permission(runtime.action_enum.EXECUTE.value, "process:test_runner")
     perm_mgr.save_policy(policy)
 
-    # Semantic Memory (Core Directives)
     mem_mgr.save_memory(
         mem_mgr._row_to_memory(
             {
                 "memory_id": f"core-directive-{role_id}",
                 "role_id": role_id,
-                "type": MemoryType.SEMANTIC.value,
+                "type": runtime.memory_type_enum.SEMANTIC.value,
                 "content": json.dumps(
                     {
                         "directive": "Deliver elegant, tested, and maintainable code.",
@@ -297,19 +316,21 @@ def create_rhodes_role(role_mgr, mem_mgr, perm_mgr):
         )
     )
 
-    _log.info("✅ Role Profile Created: {name} ({role_id})")
+    _log.info("✅ Role Profile Created: %s (%s)", name, role_id)
     return role_id
 
 
-if __name__ == "__main__":
+def main() -> None:
+    runtime = _load_runtime()
     _log.info("🌍 GENESIS: System Initialization Started")
     bootstrap_myself()
 
-    # Initialize other core roles
-    role_mgr = RoleManager(ROLE_DB)
-    mem_mgr = RoleMemoryManager(MEMORY_DB)
-    perm_mgr = RolePermissionManager(PERMS_DB)
-
-    create_rhodes_role(role_mgr, mem_mgr, perm_mgr)
-
+    role_mgr = runtime.role_manager_cls(ROLE_DB)
+    mem_mgr = runtime.role_memory_manager_cls(MEMORY_DB)
+    perm_mgr = runtime.role_permission_manager_cls(PERMS_DB)
+    create_rhodes_role(role_mgr, mem_mgr, perm_mgr, runtime)
     _log.info("🌍 GENESIS: System Initialization Complete")
+
+
+if __name__ == "__main__":
+    main()

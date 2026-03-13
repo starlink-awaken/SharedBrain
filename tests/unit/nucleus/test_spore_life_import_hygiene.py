@@ -40,6 +40,8 @@ def test_spore_life_sources_use_canonical_imports() -> None:
     assert "from refinement_daemon import Daemon as RefinementDaemon" not in grand_cycle_source
     assert "from nucleus.Z_Spore.init.bootloader import ignition" in grand_cycle_source
     assert "from nucleus.Z_Spore.engine.env_resolver import Config" in grand_cycle_source
+    assert "def run_grand_cycle() -> None:" in grand_cycle_source
+    assert 'if __name__ == "__main__":' in grand_cycle_source
     assert '"organs.D_Genesis.organs.life_compiler"' in grand_cycle_source
     assert '"organs.D_Genesis.organs.primordial_toolkit"' in grand_cycle_source
     assert '"organs.D_Execution.organs.engine.refinement_daemon"' in grand_cycle_source

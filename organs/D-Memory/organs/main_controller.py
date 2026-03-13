@@ -55,9 +55,22 @@ _log = logging.getLogger(__name__)
 class MemoryController(BaseMembrane):
     def __init__(self):
         super().__init__(metadata_path="D-Memory/organs/main_controller.py")
+        self._api = None
         _log.info("✨ [Organ] Memory Controller activated.")
+
+    def _get_api(self):
+        if self._api is None:
+            from organs.D_Memory.organs.unified_memory_api import UnifiedMemoryAPI
+            self._api = UnifiedMemoryAPI()
+        return self._api
+
+    async def call(self, action: str, params: dict = None) -> dict:
+        return await self._get_api().call(action, params or {})
 
     def validate_internal_state(self): return True
 
+# 全局单例
+ctrl = MemoryController()
+
 if __name__ == "__main__":
-    ctrl = MemoryController()
+    pass

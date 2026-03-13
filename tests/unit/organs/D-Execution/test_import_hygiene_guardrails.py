@@ -50,3 +50,14 @@ def test_dexecution_cleaned_test_modules_do_not_reintroduce_legacy_import_hacks(
         content = path.read_text(encoding="utf-8")
         for needle in forbidden:
             assert needle not in content, f"{path.name} regressed to legacy import hack: {needle}"
+
+
+def test_output_reshaper_shim_avoids_file_loader_hacks() -> None:
+    repo_root = Path(__file__).resolve().parents[4]
+    source = (
+        repo_root / "organs/D-Execution/organs/output_reshaper.py"
+    ).read_text(encoding="utf-8")
+
+    assert "spec_from_file_location" not in source
+    assert "_output_reshaper_core" not in source
+    assert "from nucleus.Z_Microkernel.utilities.output_reshaper import (" in source

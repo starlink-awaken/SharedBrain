@@ -1,11 +1,33 @@
 from __future__ import annotations
 
-import importlib.util
 import logging
 import re
-import sys
-from pathlib import Path
 from typing import Any
+
+from nucleus.Z_Microkernel.utilities.output_reshaper import (
+    MAX_OUTPUT_TOKENS as MAX_OUTPUT_TOKENS,
+)
+from nucleus.Z_Microkernel.utilities.output_reshaper import (
+    TOKEN_THRESHOLD as TOKEN_THRESHOLD,
+)
+from nucleus.Z_Microkernel.utilities.output_reshaper import (
+    TRUNCATE_THRESHOLD as TRUNCATE_THRESHOLD,
+)
+from nucleus.Z_Microkernel.utilities.output_reshaper import (
+    OutputReshaper as OutputReshaper,
+)
+from nucleus.Z_Microkernel.utilities.output_reshaper import (
+    PerformanceMetrics as PerformanceMetrics,
+)
+from nucleus.Z_Microkernel.utilities.output_reshaper import (
+    ReshapeResult as ReshapeResult,
+)
+from nucleus.Z_Microkernel.utilities.output_reshaper import (
+    Strategy as Strategy,
+)
+from nucleus.Z_Microkernel.utilities.output_reshaper import (
+    estimate_tokens as estimate_tokens,
+)
 
 """
 ---
@@ -33,32 +55,6 @@ Authority: organs/D-Execution/AGENTS.md
 
 # output_reshaper.py — thin shim, re-exports full core API + backward-compat Reshaper
 _log = logging.getLogger(__name__)
-_BOS_ROOT = Path(__file__).parent.parent.parent.parent
-_core_file = _BOS_ROOT / "nucleus" / "Z-Microkernel" / "utilities" / "output_reshaper.py"
-
-
-_BOS_ROOT = Path(__file__).parent.parent.parent.parent
-_core_file = _BOS_ROOT / "nucleus" / "Z-Microkernel" / "utilities" / "output_reshaper.py"
-
-# Load core module under unique key to bypass stale sys.modules cache
-_CORE_KEY = "_output_reshaper_core"
-if _CORE_KEY not in sys.modules:
-    _spec = importlib.util.spec_from_file_location(_CORE_KEY, str(_core_file))
-    _mod = importlib.util.module_from_spec(_spec)
-    sys.modules[_CORE_KEY] = _mod
-    _spec.loader.exec_module(_mod)
-else:
-    _mod = sys.modules[_CORE_KEY]
-
-# Re-export full core public API
-Strategy = _mod.Strategy
-ReshapeResult = _mod.ReshapeResult
-PerformanceMetrics = _mod.PerformanceMetrics
-OutputReshaper = _mod.OutputReshaper
-estimate_tokens = _mod.estimate_tokens
-TOKEN_THRESHOLD = _mod.TOKEN_THRESHOLD
-TRUNCATE_THRESHOLD = _mod.TRUNCATE_THRESHOLD
-MAX_OUTPUT_TOKENS = _mod.MAX_OUTPUT_TOKENS
 
 
 try:
@@ -156,5 +152,23 @@ class _LegacyReshaper(BaseMembrane):
         return f"{head}\n\n... [COGNITIVE GUARDRAIL: Output truncated. {omitted} characters omitted for context safety] ...\n\n{tail}"
 
 
-# Backward-compat singleton for tool_dispatcher
-Reshaper = _LegacyReshaper()
+_legacy_reshaper: _LegacyReshaper | None = None
+
+
+def get_legacy_reshaper() -> _LegacyReshaper:
+    """Return the backward-compatible reshaper, instantiating it lazily."""
+    global _legacy_reshaper
+    if _legacy_reshaper is None:
+        _legacy_reshaper = _LegacyReshaper()
+    return _legacy_reshaper
+
+
+class _LazyLegacyReshaperProxy:
+    """Compatibility proxy preserving the historic `Reshaper` export."""
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(get_legacy_reshaper(), name)
+
+
+# Backward-compat export for tool_dispatcher and tests
+Reshaper = _LazyLegacyReshaperProxy()

@@ -203,6 +203,55 @@ def test_uri_router_loaders_use_dynamic_import(monkeypatch) -> None:
     assert module._load_trace_integrator() is trace_integrator
 
 
+def test_uri_router_trace_integrator_is_instantiated_lazily(monkeypatch) -> None:
+    module = importlib.import_module("nucleus.Z_Microkernel.organs.uri_router")
+
+    class _TraceIntegrator:
+        instances = 0
+
+        def __init__(self) -> None:
+            type(self).instances += 1
+
+    def _fake_import(name: str):
+        if name == "organs.D_Monitoring.organs.trace_integrator":
+            return types.SimpleNamespace(TraceIntegrator=_TraceIntegrator)
+        raise AssertionError(name)
+
+    module._trace_integrator = None
+    monkeypatch.setattr(module.importlib, "import_module", _fake_import)
+
+    first = module._get_trace_integrator()
+    second = module._get_trace_integrator()
+
+    assert isinstance(first, _TraceIntegrator)
+    assert first is second
+    assert _TraceIntegrator.instances == 1
+
+
+def test_uri_router_proxy_defers_singleton_construction(monkeypatch) -> None:
+    module = importlib.import_module("nucleus.Z_Microkernel.organs.uri_router")
+
+    created: list[object] = []
+
+    class _FakeRouter:
+        def __init__(self) -> None:
+            created.append(self)
+
+        async def call(self, uri: str, params: dict | None = None) -> dict[str, object]:
+            return {"uri": uri, "params": params or {}}
+
+    module._router_singleton = None
+    monkeypatch.setattr(module, "URIRouter", _FakeRouter)
+
+    proxy = module._LazyRouterProxy()
+    assert created == []
+
+    bound_call = proxy.call
+
+    assert created and created[0] is module._router_singleton
+    assert callable(bound_call)
+
+
 def test_archetype_tool_dispatcher_loads_dispatcher_via_dynamic_import(monkeypatch) -> None:
     module = importlib.import_module("nucleus.Z_Spore.archetypes.organs.tool_dispatcher")
 

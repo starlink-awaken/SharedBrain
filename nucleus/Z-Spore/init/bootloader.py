@@ -25,6 +25,8 @@ Layer: L3
 # =============================================================================
 
 import logging
+import os
+from pathlib import Path
 
 _log = logging.getLogger(__name__)
 
@@ -40,30 +42,49 @@ Layer: L3
 """
 # 🚀 B-OS 微内核点火器 (Microkernel Bootloader)
 
-import sys
+_SUBSYSTEM_ORGANS = (
+    "nucleus/Z-Microkernel/organs",
+    "organs/D-Genesis/organs",
+    "organs/D-Immunity/organs",
+    "organs/D-Memory/organs",
+    "organs/D-Economy/organs",
+    "organs/D-Execution/organs",
+    "organs/D-Excretion/organs",
+)
+
+
+def _resolve_workspace() -> Path:
+    """Resolve the repository root used for bootstrap validation."""
+    configured_root = os.environ.get("BOS_ROOT")
+    if configured_root:
+        return Path(configured_root).expanduser().resolve()
+    return Path(__file__).resolve().parents[3]
 
 
 def ignition() -> None:
+    """Validate that the expected bootstrap subsystems exist under the repo root.
 
-    # 核心接驳路径
-    subsystem_organs = [
-        "nucleus/Z-Microkernel/organs",
-        "organs/D-Genesis/organs",
-        "organs/D-Immunity/organs",
-        "organs/D-Memory/organs",
-        "organs/D-Economy/organs",
-        "organs/D-Execution/organs",
-        "organs/D-Excretion/organs",
-    ]
+    Historically this function mutated ``sys.path`` at runtime. That behavior
+    makes initialization order implicit and brittle, so ignition is now a pure
+    bootstrap validation step.
+    """
+    workspace = _resolve_workspace()
+    connected: list[str] = []
+    missing: list[str] = []
 
-    for rel_path in subsystem_organs:
+    for rel_path in _SUBSYSTEM_ORGANS:
         full_path = workspace / rel_path
-        if full_path.exists() and str(full_path) not in sys.path:
-            sys.path.append(str(full_path))
-            # _log.info("🔌 [Ignition] 已接驳神经元: {rel_path}")
+        if full_path.exists():
+            connected.append(rel_path)
+        else:
+            missing.append(rel_path)
 
-    # 环境验证
-    # _log.info("🔥 [Ignition] 微内核点火成功。系统进入全息运行态。")
+    _log.debug(
+        "[Ignition] workspace=%s connected=%d missing=%d",
+        workspace,
+        len(connected),
+        len(missing),
+    )
 
 
 if __name__ == "__main__":

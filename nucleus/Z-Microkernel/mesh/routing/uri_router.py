@@ -172,7 +172,18 @@ class URIRouter:
 
             self.register("tool", "dispatcher", Dispatcher.call)
 
-            _log.info("[*] D-Execution organs registered")
+            # Auto-register D-Memory (M3-T4)
+            try:
+                memory_ctrl_module = importlib.import_module("organs.D_Memory.organs.main_controller")
+                memory_ctrl = memory_ctrl_module.ctrl
+                self.register("memory", "write", memory_ctrl.call)
+                self.register("memory", "query", memory_ctrl.call)
+                self.register("memory", "forget", memory_ctrl.call)
+                self.register("memory", "resolve", memory_ctrl.call)
+            except (ImportError, AttributeError):
+                _log.warning("⚠️ [URIRouter] D-Memory controller unavailable for auto-registration")
+
+            _log.info("[*] D-Execution and D-Memory organs registered")
 
         except ImportError as e:
             _log.warning(f"⚠️ [URIRouter] Failed to auto-register organs: {e}")

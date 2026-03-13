@@ -53,11 +53,20 @@ def _load_trace_integrator():
     return importlib.import_module("organs.D_Monitoring.organs.trace_integrator").TraceIntegrator
 
 
-try:
-    _trace_integrator: Any = _load_trace_integrator()()
-except (ImportError, AttributeError, TypeError) as _exc:  # optional D-Monitoring dependency
-    _log.debug("[URIRouter] TraceIntegrator not available: %s", _exc)
-    _trace_integrator = None
+_trace_integrator: Any = None
+
+
+def _get_trace_integrator() -> Any:
+    """Instantiate TraceIntegrator lazily to avoid import-time side effects."""
+    global _trace_integrator
+    if _trace_integrator is not None:
+        return _trace_integrator
+    try:
+        _trace_integrator = _load_trace_integrator()()
+    except (ImportError, AttributeError, TypeError) as exc:  # optional D-Monitoring dependency
+        _log.debug("[URIRouter] TraceIntegrator not available: %s", exc)
+        _trace_integrator = False
+    return None if _trace_integrator is False else _trace_integrator
 # --- end D-Monitoring AOP ---
 
 try:
@@ -253,7 +262,43 @@ class URIRouter:
 
         self.register("memory", "gateway", _memory_gateway_handler)
         self.register("memory", "workspace", _memory_workspace_handler)
-        _log.info("[*] D-Memory domain stubs registered")
+
+        # ── [RFC-003] Unified Memory API registration ────────────────────────
+        async def _memory_unified_handler(uri: str, params: dict | None = None) -> Any:
+            """Routes to D-Memory/MemoryController (UnifiedMemoryAPI)."""
+            try:
+                from organs.D_Memory.organs.main_controller import ctrl as memory_ctrl
+                parsed = BOSUri.parse(uri)
+                action = parsed.resource
+                # 兼容处理同步/异步调用
+                res = memory_ctrl.call(action, params or {})
+                import inspect
+                return await res if inspect.isawaitable(res) else res
+            except Exception as exc:  # noqa: BLE001 - BOS-URI stub must fold arbitrary organ failures into error payloads
+                return {"status": "error", "message": f"D-Memory unified handler error: {exc}"}
+
+        for res in ("write", "query", "forget", "resolve"):
+            self.register("memory", res, _memory_unified_handler)
+
+        # ── [RFC-004] Immunity Guard registration ───────────────────────────
+        async def _immunity_handler(uri: str, params: dict | None = None) -> Any:
+            """Routes to D-Immunity/ImmunityGuard."""
+            try:
+                from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
+                guard = ImmunityGuard()
+                parsed = BOSUri.parse(uri)
+                action = parsed.resource
+                # 兼容处理同步/异步调用
+                res = guard.call(action, params or {})
+                import inspect
+                return await res if inspect.isawaitable(res) else res
+            except Exception as exc:  # noqa: BLE001 - BOS-URI stub must fold arbitrary organ failures into error payloads
+                return {"status": "error", "message": f"D-Immunity handler error: {exc}"}
+
+        for res in ("check_trace", "quarantine", "release"):
+            self.register("immunity", res, _immunity_handler)
+
+        _log.info("[*] D-Memory and D-Immunity domain resources registered")
 
         # ── economy domain ────────────────────────────────────────────────────
         async def _economy_ledger_handler(uri: str, params: dict | None = None) -> Any:
@@ -484,10 +529,11 @@ class URIRouter:
         # --- end SLO start ---
 
         # --- AOP: D-Monitoring trace start ---
+        trace_integrator = _get_trace_integrator()
         _trace = None
-        if _trace_integrator is not None:
+        if trace_integrator is not None:
             try:
-                _trace = _trace_integrator.on_request_start(str(uuid.uuid4()), uri)
+                _trace = trace_integrator.on_request_start(str(uuid.uuid4()), uri)
             except (AttributeError, RuntimeError):  # AOP is best-effort, never block routing
                 pass
         _error: str | None = None
@@ -558,9 +604,9 @@ class URIRouter:
             # --- end SLO recording ---
 
             # --- AOP: D-Monitoring trace end ---
-            if _trace_integrator is not None and _trace is not None:
+            if trace_integrator is not None and _trace is not None:
                 try:
-                    _trace_integrator.on_request_end(_trace, _error is None, _error)
+                    trace_integrator.on_request_end(_trace, _error is None, _error)
                 except (AttributeError, RuntimeError):  # AOP trace end is best-effort
                     pass
 
@@ -601,5 +647,26 @@ class URIRouter:
         return self._route_cache.get_stats()
 
 
-# 全局单例
-Router = URIRouter()
+_router_singleton: URIRouter | None = None
+
+
+def get_router() -> URIRouter:
+    """Return the shared router instance, creating it only on first use."""
+    global _router_singleton
+    if _router_singleton is None:
+        _router_singleton = URIRouter()
+    return _router_singleton
+
+
+class _LazyRouterProxy:
+    """Compatibility proxy that preserves the historic `Router` export."""
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(get_router(), name)
+
+    def __repr__(self) -> str:
+        return repr(get_router())
+
+
+# 全局兼容导出：保留 Router 名称，但延后真实实例化
+Router = _LazyRouterProxy()

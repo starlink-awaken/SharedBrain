@@ -54,7 +54,9 @@ def test_shared_router_auto_register_uses_dynamic_module_loading(monkeypatch) ->
     }
 
     def fake_import(name: str) -> object:
-        return module_map[name]
+        if name in module_map:
+            return module_map[name]
+        raise ImportError(name)
 
     monkeypatch.setattr(router_module.importlib, "import_module", fake_import)
 

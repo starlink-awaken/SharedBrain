@@ -83,6 +83,7 @@ class ExecutionCoordinator(BaseMembrane):
         "execution": "_handle_execution_call",
         "economy": "_handle_economy_call",
         "genesis": "_handle_genesis_call",
+        "memory": "_handle_memory_call",
     }
 
     def __init__(self, agent_orchestrator=None, tool_dispatcher=None):
@@ -485,6 +486,33 @@ class ExecutionCoordinator(BaseMembrane):
         except (TypeError, ValueError, AttributeError) as e:
             _log.error("%s: %s", type(e).__name__, e)
             return {"status": "error", "message": f"Economy bridge error: {str(e)}"}
+
+    async def _handle_memory_call(
+        self, resource: str, action: str, params: dict[str, Any] | None
+    ) -> dict[str, Any]:
+        """Bridge to D-Memory unified API."""
+        try:
+            UnifiedMemoryAPI = __import__(  # cross-organ: invisible to AST topology checker
+                "organs.D_Memory.organs.unified_memory_api", fromlist=["UnifiedMemoryAPI"]
+            ).UnifiedMemoryAPI
+            
+            # 记忆域特殊处理：如果 resource 是 write/query/forget，自动转换
+            # 映射 bos://memory/write -> UnifiedMemoryAPI.call("write", params)
+            handler_action = action or resource
+            
+            # 使用单例或按需创建（这里假设 UnifiedMemoryAPI 需要初始化参数，但我们使用其类方法或内部实例）
+            # 注意：实际项目中可能有一个 global_memory 实例
+            try:
+                from organs.D_Memory.organs.main_controller import ctrl as memory_ctrl
+                return await memory_ctrl.call(handler_action, params or {})
+            except (ImportError, AttributeError):
+                # Fallback to direct class call if controller not ready
+                api = UnifiedMemoryAPI()
+                return await api.call(handler_action, params or {})
+                
+        except (TypeError, ValueError, AttributeError, ImportError) as e:
+            _log.error("%s: %s", type(e).__name__, e)
+            return {"status": "error", "message": f"Memory bridge error: {str(e)}"}
 
     async def _handle_genesis_call(
         self, resource: str, action: str, params: dict[str, Any] | None

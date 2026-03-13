@@ -60,5 +60,10 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: Eternal Pulse — Observability & Holographic Tracing (TRK-001-OBS)**
+- [x] **Track: Eternal Pulse — Observability & Holographic Tracing (TRK-001-OBS)**
 *Link: [./tracks/ep-001-observability/plan.md](./tracks/ep-001-observability/plan.md)*
+
+---
+
+- [ ] **Track: Eternal Pulse — Immunity Hardening & Resource Shield (TRK-004-IMM)**
+*Link: [./tracks/ep-004-immunity/plan.md](./tracks/ep-004-immunity/plan.md)*

@@ -24,6 +24,7 @@ from __future__ import annotations
 # 职责: 提供统一的跨记忆查询接口，并行查询 HoloMemory / FactGraph / NKS，
 #       合并、去重、排序结果，向调用方隐藏底层记忆子系统差异。
 import asyncio
+import json
 import logging
 import time
 from dataclasses import dataclass, field
@@ -32,8 +33,9 @@ from typing import Any, Protocol, runtime_checkable
 from nucleus.Z_Microkernel.organs.async_utils import run_sync
 
 try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import _TRACE_CONTEXT, BaseMembrane
 except ImportError:
+    _TRACE_CONTEXT = None # Fallback
     try:
         from nucleus.Z_Microkernel.gateways.base_membrane import (
             BaseMembrane,  # type: ignore[no-redef]
@@ -385,10 +387,37 @@ class UnifiedMemoryAPI(BaseMembrane):
         tags: list[str] | None = None,
     ) -> None:
         """
-        Store a memory fragment into the primary memory store (HoloMemory WM).
+        Store a memory fragment with consensus checking (RFC-003).
         """
         if self._holo is not None:
             loop = asyncio.get_running_loop()
+            
+            # 1. 冲突检测逻辑 (Consensus Check)
+            try:
+                # HoloMemory.read 返回的是 str | None (真值内容)
+                old_value = await loop.run_in_executor(None, self._holo.read, key)
+                
+                if old_value is not None and old_value != value:
+                    # 获取旧分（默认为 0.5，HoloMemory 并不直接返回分值给 read 调用，需要单独获取或使用约定）
+                    # 简化逻辑：内容不同即触发冲突，除非新值声明为 sacred
+                    if not sacred:
+                        _log.warning("⚠️ [Memory] Conflict detected for key '%s'.", key)
+                        conflict_data = {
+                            "key": key,
+                            "old_value": old_value,
+                            "new_value": value,
+                            "timestamp": time.time(),
+                            "trace_id": _TRACE_CONTEXT.get().get("trace_id") if (_TRACE_CONTEXT and _TRACE_CONTEXT.get()) else None
+                        }
+                        # 记录冲突项
+                        conflict_key = f"conflict:{key}"
+                        await self.store(conflict_key, json.dumps(conflict_data), importance=1.0, sacred=True)
+                        await self.consolidate(conflict_key) # 显式持久化到 LTM 以便搜索
+                        return # 挂起写入
+            except Exception as e:
+                _log.debug("[Memory] Consensus check error (fail-safe to write): %s", e)
+
+            # 2. 正式写入
             await loop.run_in_executor(
                 None,
                 lambda: self._holo.write(
@@ -400,6 +429,68 @@ class UnifiedMemoryAPI(BaseMembrane):
                     tags=tags,
                 ),
             )
+
+    async def _handle_write(self, params: dict[str, Any]) -> dict[str, Any]:
+        """处理记忆写入请求。"""
+        key = params.get("key")
+        value = params.get("value")
+        if not key or value is None:
+            return {"status": "error", "message": "key and value are required"}
+        
+        await self.store(
+            key=key,
+            value=value,
+            importance=params.get("importance", 0.5),
+            ttl=params.get("ttl", 3600.0),
+            sacred=params.get("sacred", False),
+            tags=params.get("tags"),
+        )
+        return {"status": "success", "key": key}
+
+    async def _handle_query(self, params: dict[str, Any]) -> dict[str, Any]:
+        """处理记忆查询请求。"""
+        q = params.get("q")
+        if not q:
+            return {"status": "error", "message": "query 'q' is required"}
+        
+        result = await self.query(
+            q=q,
+            memory_types=params.get("memory_types"),
+            limit=params.get("limit", 10),
+        )
+        return {
+            "status": "success",
+            "items": [item.__dict__ for item in result.items],
+            "total": result.total,
+            "elapsed_ms": result.elapsed_ms,
+        }
+
+    async def _handle_forget(self, params: dict[str, Any]) -> dict[str, Any]:
+        """处理记忆删除请求。"""
+        key = params.get("key")
+        if not key:
+            return {"status": "error", "message": "key is required"}
+        
+        success = await self.forget(key)
+        return {"status": "success" if success else "error", "key": key}
+
+    async def _handle_resolve(self, params: dict[str, Any]) -> dict[str, Any]:
+        """[RFC-003] 处理记忆冲突调解接口。"""
+        key = params.get("key")
+        winner_value = params.get("winner_value")
+        reason = params.get("reason", "Manual adjudication")
+
+        if not key or winner_value is None:
+            return {"status": "error", "message": "key and winner_value are required"}
+
+        # 1. 写入优胜值（强制覆盖）
+        await self.store(key, winner_value, importance=1.0, sacred=True)
+        
+        # 2. 清除冲突记录
+        await self.forget(f"conflict:{key}")
+        
+        _log.info("✅ [Memory] Conflict for key '%s' resolved. Reason: %s", key, reason)
+        return {"status": "success", "message": f"Conflict for '{key}' resolved."}
 
     async def update(
         self,

@@ -1,5 +1,62 @@
 # Progress Log
 
+## 2026-03-13 架构债再评估与 bootstrap 第一切片
+
+- 已按 `Unified-Workflow-Hub` 重新切换到 architecture-execution 模式，不再把重点放在 warning / lint / import hygiene 的尾项，而是转向 runtime boundary 与 bootstrap debt。
+- 已综合最新 repo 直查、explore 扫描与 `Architect` 复评结论，确认当前阶段的核心问题已从“静态拓扑失稳”转为“运行时边界不纯”：
+  - 静态分层已显著改善，最新 Architect 复评未再发现 static `nucleus -> organs` 依赖；
+  - 但 runtime 仍存在动态反向加载、import-time side effects、duplicate authority 与少量 organ-to-organ breach。
+- 已锁定新的四条 workstream：
+  - `arch-bootstrap-chain`：`genesis.py` / `grand_cycle.py` / boot surfaces
+  - `arch-singleton-sideeffects`：router / discovery / workspace / membrane gateway 的 import-time globals
+  - `arch-loader-boundaries`：`spec_from_file_location(...)` / fallback stub / file-loader shim
+  - `arch-delivery-hygiene`：plan / progress / verification 对齐，并规避 dirty worktree 干扰
+- 已完成本轮第一条可验证切片：`nucleus/Z-Spore/init/bootloader.py`
+  - 修复了 `ignition()` 中未定义 `workspace` 的 runtime defect；
+  - 移除了 `ignition()` 里的 `sys.path` mutation；
+  - 将 bootloader 从“路径注入器”收敛为“bootstrap 根目录解析 + 子系统路径校验器”，优先使用 `BOS_ROOT`，否则回退到 repo root 推导。
+- 已继续完成同一条 bootstrap 主线上的后两刀：
+  - `nucleus/Z-Spore/init/genesis.py`
+    - 清除了模块导入期的 `sys.path.append(...)`；
+    - 移除了裸模块导入，改为显式 runtime loader；
+    - 将 organ wiring 延后到 `bootstrap_myself()` / `main()` 执行期，模块导入不再改写解释器状态。
+  - `nucleus/Z-Spore/archetypes/life/grand_cycle.py`
+    - 清除了 import-time `ignition()` / dynamic import / lifecycle execution；
+    - 改为显式 `run_grand_cycle()` 入口，仅在调用时执行自生循环。
+- 已补充回归护栏：
+  - `tests/unit/nucleus/test_m22_security_smoke.py` 新增断言，锁定 `bootloader.ignition()` 不得回退到修改 `sys.path`。
+  - `tests/unit/nucleus/test_m22_security_smoke.py` 新增断言，锁定 `genesis` 导入不得回退到顶层 `sys.path` mutation。
+  - `tests/unit/nucleus/test_spore_life_import_hygiene.py` 新增源码护栏，锁定 `grand_cycle.py` 保留显式 `run_grand_cycle()` / `__main__` 入口。
+- 已完成定向验证：
+  - `ruff check nucleus/Z-Spore/init/bootloader.py tests/unit/nucleus/test_m22_security_smoke.py 2>&1 | grep -v E902`：通过
+  - `python3 -m pytest tests/unit/nucleus/test_m22_security_smoke.py -q --override-ini="addopts=" --timeout=60`：`13 passed, 1 skipped`
+  - `ruff check nucleus/Z-Spore/init/bootloader.py nucleus/Z-Spore/init/genesis.py nucleus/Z-Spore/archetypes/life/grand_cycle.py tests/unit/nucleus/test_m22_security_smoke.py tests/unit/nucleus/test_spore_life_import_hygiene.py 2>&1 | grep -v E902`：通过
+  - `python3 -m pytest tests/unit/nucleus/test_m22_security_smoke.py tests/unit/nucleus/test_spore_life_import_hygiene.py -q --override-ini="addopts=" --timeout=60`：`16 passed`
+- 已继续完成 runtime-boundary / loader-boundary 的两条高杠杆切片：
+  - `nucleus/Z-Microkernel/organs/uri_router.py`
+    - 将 import-time `TraceIntegrator()` 改为 lazy `_get_trace_integrator()`；
+    - 将 eager `Router = URIRouter()` 改为兼容现有导入面的 lazy proxy + `get_router()`；
+    - 保留 `Router` 名称兼容，避免打断现有性能/集成调用方。
+  - `organs/D-Execution/organs/output_reshaper.py`
+    - 删除 `spec_from_file_location(...)` file-loader shim；
+    - 改为 canonical `nucleus.Z_Microkernel.utilities.output_reshaper` re-export；
+    - 将 eager `Reshaper = _LegacyReshaper()` 收敛为 lazy compatibility proxy。
+- 已补充并通过新的护栏验证：
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_dynamic_loader_helpers.py`：新增 trace integrator lazy-instantiation 与 router proxy 延迟构造断言；
+  - `tests/unit/organs/D-Execution/test_import_hygiene_guardrails.py`：新增 `output_reshaper` 不得回退到 file-loader hack 的源码护栏；
+  - 组合验证：
+    - `ruff check nucleus/Z-Microkernel/organs/uri_router.py tests/unit/nucleus/Z-Microkernel/organs/test_dynamic_loader_helpers.py tests/unit/nucleus/Z-Microkernel/organs/test_uri_router_modern_registration.py tests/unit/test_distributed_routing.py organs/D-Execution/organs/output_reshaper.py tests/unit/organs/D-Execution/test_import_hygiene_guardrails.py tests/unit/organs/D-Execution/test_execution_coverage_boost.py tests/unit/test_cognitive_guardrails.py 2>&1 | grep -v E902`：通过
+    - `python3 -m pytest tests/unit/nucleus/Z-Microkernel/organs/test_dynamic_loader_helpers.py tests/unit/nucleus/Z-Microkernel/organs/test_uri_router_modern_registration.py tests/unit/test_distributed_routing.py tests/unit/organs/D-Execution/test_import_hygiene_guardrails.py tests/unit/organs/D-Execution/test_execution_coverage_boost.py tests/unit/test_cognitive_guardrails.py -q --override-ini="addopts=" --timeout=60`：`97 passed`
+- 最新架构结论：
+  - 当前仓库已从“广泛结构性熵增”进入“少数高杠杆 runtime 设计泄漏”阶段；
+  - bootstrap path mutation / import-time execution 已完成第一波收口；
+  - runtime side effects 与 loader boundary 也已从“普遍存在”收敛到“少数剩余热点”，下一批最高优先级文件为：
+    - `nucleus/Z-Microkernel/infrastructure/bos_daemon/swarm.py`
+    - `nucleus/Z-Microkernel/infrastructure/session/workspace_manager.py`
+    - `nucleus/Z-Microkernel/engine/workspace_manager.py`
+    - `organs/D-Execution/organs/agent_orchestrator.py`
+    - `nucleus/interfaces/plugin_loader.py`
+
 ## 2026-03-13 BaseMembrane import cleanup 回归收口
 
 - 已完成 repo 级 `BaseMembrane` import debt 的最终收口，不再只停留在 `metadata_audit` 通过，而是把 import cleanup 引出的测试回归一并压平。
@@ -969,3 +1026,26 @@
   - `tests/unit/organs/D-Economy/test_economy_synapse_adapter.py`
   - `tests/unit/test_genesis_economy_runtime_import_hygiene.py`
   - 上述目标文件 `ruff check` 全绿
+
+## 2026-03-13 “永恒脉冲 (Eternal Pulse)” 基础设施闭环 (RFC-001/002/003)
+
+- 已完成“永恒脉冲”长期迭代机制的首个实施单元，打通了从观测到编排再到记忆的全链路。
+- **全链路追踪 (RFC-001)**:
+  - 实现了 `BOS-URI` trace_id 在 `BaseMembrane` 与 `ExecutionCoordinator` 间的自动透传。
+  - 在 `D-Economy` 中引入了 `query_by_ref` 接口，实现了执行结果与代谢开销的异步闭环展示。
+- **Symphony v2 (RFC-002)**:
+  - 扩展了 `ArterialOrchestrator`，支持递归子任务启动 (`task/spawn`) 与阶段非线性回溯 (`task/rollback`)。
+  - 解决了由于线性协议硬化导致的“方案失效即僵死”债务。
+- **认知一致性 (RFC-003)**:
+  - 在 `UnifiedMemoryAPI` 中实现了记忆写入的冲突检测，并引入了标准的调解接口 (`memory/resolve`)。
+  - 统一了 `URIRouter` 对 `D-Memory` 域资源的注册，补全了核心路由缺位。
+- **观测工具交付**:
+  - 开发并上线了 `bin/bos pulse` 实时 TUI 监控工具，支持全息追踪流展示。
+- 已完成全链路集成验证：
+  - `bos://execution/task/spawn` -> 成功触发嵌套 Symphony。
+  - `bos://execution/task/rollback` -> 成功重置任务状态并重入引擎循环。
+  - `bos://memory/write` (冲突) -> 成功产生 `conflict:{key}` 持久化存证。
+- **资源熔断 (RFC-004)**:
+  - 交付了 `TraceAnalyzer` 实时监控组件。
+  - 成功实装 `BaseMembrane` 资源盾，实现了基于 `trace_id` 的秒级故障隔离。
+  - 验证成功：受隔离 Trace 的所有后续 `bos://` 调用将被物理阻断。
