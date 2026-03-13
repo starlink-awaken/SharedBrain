@@ -15,6 +15,11 @@ Authority: organs/D-Execution/AGENTS.md
 """
 from __future__ import annotations
 
+import importlib
+import logging
+
+_log = logging.getLogger(__name__)
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -38,3 +43,16 @@ __all__ = [
     "ToolSchema",
     "make_standard_scenarios",
 ]
+
+
+def _init_rate_limiter() -> None:
+    """Initialize rate limiter for execution pipeline at module startup."""
+    try:
+        rl_mod = importlib.import_module("organs.D_Immunity.organs.persistent_rate_limiter")
+        rl_mod.get_rate_limiter()
+        _log.debug("[D-Execution] PersistentRateLimiter initialized via organs.D_Immunity")
+    except Exception:  # noqa: BLE001
+        _log.debug("[D-Execution] PersistentRateLimiter unavailable, skipping rate limiter init")
+
+
+_init_rate_limiter()

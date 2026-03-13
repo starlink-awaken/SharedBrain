@@ -19,6 +19,7 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, SwarmLifecycleManager)}
 # 功能 ⊢ {Swarm_Lifecycle, Lifecycle_Manager, Manager_Init}
 # =============================================================================
+import importlib
 import logging
 import time
 import uuid
@@ -722,6 +723,29 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
                 f"spore='{spore_id}'. Cannot hatch another worker."
             )
 
+        # Approval gate — enforced when spore metadata declares requires_approval
+        if spore_config.get("requires_approval", False):
+            try:
+                approval_mod = importlib.import_module("organs.D_Governance.organs.approval_router")
+                router = approval_mod.ApprovalRouter()
+                result = router.request_approval(
+                    task_id=spore_id,
+                    plan=spore_config,
+                    requester="SwarmLifecycleManager",
+                )
+                if not result.approved:
+                    raise PermissionError(
+                        f"[SwarmLifecycleManager] Worker hatch denied by ApprovalRouter: "
+                        f"spore='{spore_id}' reason='{result.reason}'"
+                    )
+                _log.info(
+                    "[SwarmLifecycleManager] Approval granted for spore='%s' req_id='%s'",
+                    spore_id,
+                    result.request_id,
+                )
+            except (ImportError, AttributeError) as exc:
+                _log.debug("[SwarmLifecycleManager] ApprovalRouter unavailable, skipping: %s", exc)
+
         # Register a placeholder in HATCHING state
         placeholder_id = f"worker_{spore_id}_{uuid.uuid4().hex[:8]}"
         placeholder = WorkerHandle(
@@ -773,7 +797,47 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             "worker.spawned",
             {"worker_id": handle.worker_id, "spore_id": spore_id, "pid": handle.pid},
         )
+
+        # Wire bos://D-Memory/store — persist agent metadata cross-domain.
+        # Uses importlib so D-Memory remains an optional dependency.
+        self._store_agent_metadata_via_bos(handle.worker_id, spore_id, handle.pid)
+
         return handle
+
+    def _store_agent_metadata_via_bos(
+        self, worker_id: str, spore_id: str, pid: int
+    ) -> None:
+        """Persist spawned-worker metadata via bos://D-Memory/store.
+
+        Uses importlib so that D-Memory is a soft dependency; any failure is
+        silently swallowed so the hatch path is never disrupted.
+        """
+        try:
+            import importlib as _il  # noqa: PLC0415
+
+            _mem = _il.import_module("organs.D_Memory.organs.unified_memory_api")
+            _api_cls = _mem.UnifiedMemoryAPI
+            import asyncio as _asyncio  # noqa: PLC0415
+            import json as _json  # noqa: PLC0415
+
+            key = f"bos://D-Memory/agent/{worker_id}/metadata"
+            value = _json.dumps(
+                {"worker_id": worker_id, "spore_id": spore_id, "pid": pid}
+            )
+
+            try:
+                loop = _asyncio.get_running_loop()
+                # Running inside an async context — schedule as a fire-and-forget task
+                loop.create_task(
+                    _api_cls().store(key=key, value=value, importance=0.3, ttl=3600.0)
+                )
+            except RuntimeError:
+                # No running event loop — run synchronously in a new loop
+                _asyncio.run(
+                    _api_cls().store(key=key, value=value, importance=0.3, ttl=3600.0)
+                )
+        except Exception:  # noqa: BLE001
+            pass
 
     def _emit_lifecycle_event(self, event_type: str, payload: dict) -> None:
         """Emit a lifecycle event on the EventBus. Best-effort; never disrupts core logic."""
