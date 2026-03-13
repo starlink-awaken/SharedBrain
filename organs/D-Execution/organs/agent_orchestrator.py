@@ -115,10 +115,11 @@ def _load_holo_memory():
 
 
 class ArterialOrchestrator(BaseMembrane):
-    db_path: str = str(ProjectPaths.get_db_path("execution", "tasks.db"))
+    DEFAULT_DB_PATH: str = str(ProjectPaths.get_db_path("execution", "tasks.db"))
 
-    def __init__(self) -> None:
+    def __init__(self, db_path: str | None = None) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/agent_orchestrator.py")
+        self.db_path = db_path or self.DEFAULT_DB_PATH
         self.hifi_path = os.environ.get("BOS_HIFI_PATH", "support/docs/full_system.hifi.json")
         # 微内核能力注册表 —— 动态路由的唯一真值源 (Surgery 2)
         self._registry = CapabilityRegistry()
@@ -154,9 +155,16 @@ class ArterialOrchestrator(BaseMembrane):
     def _ensure_schema(self) -> None:
         """确保数据库 schema 存在（幂等）"""
         conn = sqlite3.connect(self.db_path)
+        # [RFC-013] 扩展 visions 表，支持阶段快照和交接元数据
         conn.execute(
             """CREATE TABLE IF NOT EXISTS visions (
-            id TEXT PRIMARY KEY, content TEXT, status TEXT, created_at REAL)"""
+            id TEXT PRIMARY KEY, 
+            content TEXT, 
+            status TEXT, 
+            current_phase TEXT DEFAULT 'ANCHORING',
+            context_snapshot TEXT,
+            handover_count INTEGER DEFAULT 0,
+            created_at REAL)"""
         )
         conn.execute(
             """CREATE TABLE IF NOT EXISTS tasks (
@@ -274,6 +282,104 @@ class ArterialOrchestrator(BaseMembrane):
         
         return {"status": "error", "message": "Rollback failed"}
 
+    def checkpoint_vision(self, vision_id: str, phase: str, context: dict[str, Any]) -> None:
+        """[RFC-013] 将愿景状态持久化，准备交接或恢复。"""
+        conn = sqlite3.connect(self.db_path)
+        conn.execute(
+            "UPDATE visions SET current_phase = ?, context_snapshot = ? WHERE id = ?",
+            (phase, json.dumps(context), vision_id)
+        )
+        conn.commit()
+        conn.close()
+        _log.info(f"💾 [Orchestrator] Vision {vision_id} checkpointed at phase {phase}.")
+
+    async def _handle_handover(self, params: dict[str, Any]) -> dict[str, Any]:
+        """[RFC-013] 接收来自其他节点的编排接力棒。"""
+        vision_id = params.get("vision_id")
+        content = params.get("content")
+        phase = params.get("phase", "ANCHORING")
+        context = params.get("context", {})
+        trace_id = params.get("trace_id")
+
+        if not vision_id or not content:
+            return {"status": "error", "message": "vision_id and content required for handover"}
+
+        # 1. 在本地数据库重建愿景
+        conn = sqlite3.connect(self.db_path)
+        conn.execute(
+            "INSERT OR REPLACE INTO visions (id, content, status, current_phase, context_snapshot, handover_count, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (vision_id, content, "ACTIVE", phase, json.dumps(context), params.get("handover_count", 0), time.time())
+        )
+        conn.commit()
+        conn.close()
+
+        # 2. 异步启动编排
+        asyncio.create_task(self.execute_symphony(vision_id))
+
+        _log.info(f"🤝 [Orchestrator] Handover ACCEPTED for vision {vision_id} at phase {phase}.")
+        return {
+            "status": "success",
+            "message": f"Handover accepted. Now orchestrating {vision_id} locally.",
+            "vision_id": vision_id
+        }
+
+    async def handover_baton(self, vision_id: str, target_node_id: str | None = None) -> bool:
+        """[RFC-013/014] 将愿景执行权移交给另一个节点。若未指定目标，则选择声誉最高的节点。"""
+        # 1. 择优选择 (TRK-014)
+        if not target_node_id:
+            try:
+                from nucleus.Z_Microkernel.organs.uri_router import Router
+                top_nodes = await Router.call("bos://economy/reputation/top", {"limit": 1})
+                if top_nodes and isinstance(top_nodes, list):
+                    # 排除自己（这里假设 node_id 不等于 LOCAL-NODE）
+                    target_node_id = top_nodes[0].get("node_id")
+                    _log.info(f"🏆 [Reputation] Selected top node {target_node_id} for handover.")
+            except Exception as e:
+                _log.warning(f"Failed to fetch top nodes for handover: {e}")
+
+        if not target_node_id:
+            _log.warning("No target node available for handover.")
+            return False
+
+        # 2. 获取当前快照
+        conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
+        row = conn.execute("SELECT * FROM visions WHERE id = ?", (vision_id,)).fetchone()
+        conn.close()
+
+        if not row: return False
+
+        baton = {
+            "vision_id": row["id"],
+            "content": row["content"],
+            "phase": row["current_phase"],
+            "context": json.loads(row["context_snapshot"]) if row["context_snapshot"] else {},
+            "trace_id": self.get_trace_id(),
+            "handover_count": row["handover_count"] + 1
+        }
+
+        # 3. 通过联邦路由器发送
+        try:
+            from organs.D_Gateway.organs.federation_router import FederationRouter
+            router = FederationRouter()
+            res = await router.route_to_node(target_node_id, {
+                "uri": "bos://execution/symphony/handover",
+                "params": baton
+            })
+
+            if res.get("status") == "success":
+                # 4. 本地标记为已转手
+                conn = sqlite3.connect(self.db_path)
+                conn.execute("UPDATE visions SET status = 'HANDED_OVER' WHERE id = ?", (vision_id,))
+                conn.commit()
+                conn.close()
+                _log.info(f"✈️ [Orchestrator] Vision {vision_id} handed over to reputable node {target_node_id}.")
+                return True
+        except Exception as e:
+            _log.error(f"❌ [Orchestrator] Handover failed: {e}")
+        
+        return False
+
     def _recruit_symphony_master(self, vision_id: str) -> str | None:
         """
         通过 CapabilityMatcher 招募具备 'symphony_master' 能力的虚拟角色。
@@ -326,45 +432,76 @@ class ArterialOrchestrator(BaseMembrane):
             return True # Fallback to true to avoid deadlocks in this prototype
 
     async def execute_symphony(self, vision_id: str):
-        """Execute the full Symphony Protocol workflow controlled by a Master Role."""
-        _log.info(f"🎵 [Orchestrator] Starting Symphony Protocol for Vision: {vision_id}")
+        """Execute the full Symphony Protocol workflow with checkpoint and reputation support."""
+        _log.info(f"🎵 [Orchestrator] Running Symphony Protocol for Vision: {vision_id}")
 
-        # --- 招募 Master 角色进行全流程推进 (Phase 3 Task 1) ---
+        # 1. 恢复状态 (RFC-013)
+        conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
+        row = conn.execute("SELECT * FROM visions WHERE id = ?", (vision_id,)).fetchone()
+        conn.close()
+
+        if not row:
+            logger.error(f"Vision {vision_id} not found in database.")
+            return
+
+        current_phase = row["current_phase"]
+        context = json.loads(row["context_snapshot"]) if row["context_snapshot"] else {}
+        
         self._master_worker = self._recruit_symphony_master(vision_id)
 
-        # Phase 1: Anchoring (Master 介入立项)
-        await self._phase_anchoring(vision_id)
-        if not await self._master_approve("Anchoring", vision_id):
-            logger.error("🛑 [Orchestrator] Symphony aborted at Anchoring by Master.")
-            return
+        # ─── Phase 1: Anchoring ───────────────────────────────────────────────
+        if current_phase == "ANCHORING":
+            await self._phase_anchoring(vision_id)
+            if not await self._master_approve("Anchoring", vision_id):
+                return
+            current_phase = "SCAFFOLDING"
+            self.checkpoint_vision(vision_id, current_phase, context)
 
-        # Phase 2: Scaffolding (Master 架构确认)
-        await self._phase_scaffolding(vision_id)
-        if not await self._master_approve("Scaffolding", vision_id):
-            logger.error("🛑 [Orchestrator] Symphony aborted at Scaffolding by Master.")
-            return
+        # ─── Phase 2: Scaffolding ─────────────────────────────────────────────
+        if current_phase == "SCAFFOLDING":
+            await self._phase_scaffolding(vision_id)
+            if not await self._master_approve("Scaffolding", vision_id):
+                return
+            current_phase = "IMPLEMENTATION"
+            self.checkpoint_vision(vision_id, current_phase, context)
 
-        # Phase 3: Implementation (Master 监控执行)
-        await self._phase_implementation(vision_id)
-        if not await self._master_approve("Implementation", vision_id):
-            logger.error("🛑 [Orchestrator] Symphony aborted at Implementation by Master.")
-            return
+        # ─── Phase 3: Implementation ──────────────────────────────────────────
+        if current_phase == "IMPLEMENTATION":
+            await self._phase_implementation(vision_id)
+            if not await self._master_approve("Implementation", vision_id):
+                return
+            current_phase = "POLISHING"
+            self.checkpoint_vision(vision_id, current_phase, context)
 
-        # Phase 4: Polishing (Master 验收复盘)
-        await self._phase_polishing(vision_id)
-        if not await self._master_approve("Polishing", vision_id):
-            logger.error("🛑 [Orchestrator] Symphony aborted at Polishing by Master.")
-            return
+        # ─── Phase 4: Polishing ───────────────────────────────────────────────
+        if current_phase == "POLISHING":
+            await self._phase_polishing(vision_id)
+            if not await self._master_approve("Polishing", vision_id):
+                return
+            current_phase = "COMPLETED"
+            self.checkpoint_vision(vision_id, current_phase, context)
 
-        # 记录 Master 的终态反馈
-        logger.info(f"✅ [Orchestrator] Symphony Protocol finalized by Master: {self._master_worker}")
+        logger.info(f"✅ [Orchestrator] Symphony Protocol finalized for {vision_id}.")
 
-        # --- 触发 B-OS Arena 全局审议 (Phase 4 Task 1) ---
+        # --- [TRK-014] 触发 B-OS Arena 全局审议与声誉上报 ---
         if self._arena:
             review_report = self._arena.perform_final_review(vision_id)
+            verdict = review_report.get("verdict", "FAILED")
+            
+            # 向声誉账本反馈 (RFC-014)
+            try:
+                from nucleus.Z_Microkernel.organs.uri_router import Router
+                await Router.call("bos://economy/reputation/report", {
+                    "node_id": "LOCAL-NODE", # 在真实场景中应为执行本阶段的节点 ID
+                    "success": (verdict == "PASSED"),
+                    "quality": 1.0 if verdict == "PASSED" else 0.2
+                })
+            except Exception as e:
+                _log.warning(f"Reputation report failed: {e}")
 
             # --- 自动触发知识固化 (Phase 4 Task 2) ---
-            if self._evolver and review_report.get("verdict") == "PASSED":
+            if self._evolver and verdict == "PASSED":
                 self._evolver.solidify_knowledge_to_archetype(review_report)
 
             # --- 联动 D-Economy 调整权重 (Phase 4 Task 3) ---

@@ -1,5 +1,29 @@
 # Progress Log
 
+## 2026-03-13 authority recovery：BaseMembrane 与 capability_registry 收口
+
+- 已继续完成两条 authority-level 架构债：
+  - `nucleus/Z-Spore/init/base_membrane.py`
+  - `organs/D-Execution/organs/engine/capability_registry.py`
+- `BaseMembrane`
+  - 先排查出一个容易误判的 repo 事实：`nucleus/Z-Microkernel/{organs,gateways}/base_membrane.py` 不是两份独立实现，而是 load-bearing symlink，统一指向 `nucleus/Z-Spore/init/base_membrane.py`；
+  - 随后发现当前 worktree 里真正的问题不是“多份 authority”，而是 `nucleus/Z-Spore/init/base_membrane.py` 已退化成 self-import shim，导致 `BaseMembrane` / `_SandboxManager` 等核心符号存在坏态风险；
+  - 已从最近健康 revision 恢复 canonical `BaseMembrane` 实现，恢复 `_load_coordinator_class()`、`_SandboxManager` 与核心 runtime behavior。
+- `capability_registry`
+  - 将 `organs/D-Execution/organs/engine/capability_registry.py` 从第二份独立实现收敛为 compatibility alias；
+  - D-Execution 旧 import 面保持不变，但 runtime authority 统一落到 `nucleus.Z_Microkernel.organs.capability_registry`；
+  - 同步升级护栏，不再只测“字段结构等价”，而是锁定 shim 与 canonical 指向同一 authority。
+- 已补充 / 更新回归护栏：
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_synapse_integration.py`
+  - `tests/unit/nucleus/Z-Microkernel/organs/test_capability_registry.py`
+- 已完成定向验证：
+  - `ruff check organs/D-Execution/organs/engine/capability_registry.py tests/unit/nucleus/Z-Microkernel/organs/test_synapse_integration.py tests/unit/nucleus/Z-Microkernel/organs/test_synapse_integration_import_hygiene.py tests/unit/nucleus/Z-Microkernel/organs/test_capability_registry.py 2>&1 | grep -v E902`：通过
+  - `python3 -m pytest tests/unit/nucleus/Z-Microkernel/organs/test_synapse_integration.py tests/unit/nucleus/Z-Microkernel/organs/test_synapse_integration_import_hygiene.py tests/unit/nucleus/Z-Microkernel/organs/test_capability_registry.py tests/unit/nucleus/Z-Microkernel/test_a2a_fanout.py tests/unit/nucleus/Z-Spore/test_base_membrane_core.py -q --override-ini="addopts=" --timeout=60`：`94 passed`
+- 当前结论：
+  - `plugin_registry` / `swarm` / `capability_registry` 三条 authority-boundary 尾项已完成；
+  - `BaseMembrane` 当前不再是“重复 authority”问题，真实风险已修正为 canonical implementation recovery；
+  - 下一条最高杠杆候选已收敛到 `nucleus/Z-Microkernel/organs/uri_router.py` 的 concrete domain registration seam。
+
 ## 2026-03-13 架构债再评估与 bootstrap 第一切片
 
 - 已按 `Unified-Workflow-Hub` 重新切换到 architecture-execution 模式，不再把重点放在 warning / lint / import hygiene 的尾项，而是转向 runtime boundary 与 bootstrap debt。

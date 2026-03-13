@@ -257,6 +257,20 @@ def test_capability_registry_source_uses_canonical_base_membrane_import() -> Non
     assert "from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane" in source
 
 
+def test_dexecution_capability_registry_is_alias_shim() -> None:
+    source = (
+        PROJECT_ROOT / "organs/D-Execution/organs/engine/capability_registry.py"
+    ).read_text(encoding="utf-8")
+
+    assert "_capability_models" not in source
+    assert "class CapabilityRegistry(" not in source
+    assert (
+        "from nucleus.Z_Microkernel.organs import capability_registry as "
+        "_canonical_capability_registry"
+    ) in source
+    assert "sys.modules[__name__] = _canonical_capability_registry" in source
+
+
 # ── Fixtures ─────────────────────────────────────────────────
 
 

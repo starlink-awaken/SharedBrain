@@ -300,6 +300,36 @@ class URIRouter:
 
         _log.info("[*] D-Memory and D-Immunity domain resources registered")
 
+        # ── [RFC-007/014] Economy Extensions (Market & Reputation) ──────────
+        async def _economy_extension_handler(uri: str, params: dict | None = None) -> Any:
+            """Routes to D-Economy market/reputation functions."""
+            try:
+                parsed = BOSUri.parse(uri)
+                if parsed.resource == "market":
+                    from organs.D_Economy.organs.energy_ledger import get_ledger
+                    ledger = get_ledger()
+                    action = f"market_{parsed.action}" if parsed.action else "market_status"
+                    return ledger.call(action, params or {})
+                elif parsed.resource == "reputation":
+                    from organs.D_Economy.organs.reputation_ledger import ReputationLedger
+                    ledger = ReputationLedger()
+                    if parsed.action == "report":
+                        return ledger.report_outcome(
+                            params.get("node_id"), 
+                            params.get("success", True), 
+                            params.get("quality", 0.5)
+                        )
+                    elif parsed.action == "get":
+                        return ledger.get_reputation(params.get("node_id"))
+                    elif parsed.action == "top":
+                        return ledger.list_top_nodes(params.get("limit", 10))
+                return {"status": "error", "message": f"Unknown economy extension: {parsed.resource}/{parsed.action}"}
+            except Exception as exc:
+                return {"status": "error", "message": f"Economy extension handler error: {exc}"}
+
+        self.register("economy", "market", _economy_extension_handler)
+        self.register("economy", "reputation", _economy_extension_handler)
+
         # ── economy domain ────────────────────────────────────────────────────
         async def _economy_ledger_handler(uri: str, params: dict | None = None) -> Any:
             """Lazy handler — routes to D-Economy/EnergyLedger."""

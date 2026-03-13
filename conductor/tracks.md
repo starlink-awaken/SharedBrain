@@ -67,3 +67,18 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [ ] **Track: Eternal Pulse — Immunity Hardening & Resource Shield (TRK-004-IMM)**
 *Link: [./tracks/ep-004-immunity/plan.md](./tracks/ep-004-immunity/plan.md)*
+
+---
+
+- [x] **Track: Epoch Epsilon — Hive Symphony: Cross-Node Phase Handover (TRK-013-HIV)**
+*Link: [./tracks/trk-013-hive/plan.md](./tracks/trk-013-hive/plan.md)*
+
+---
+
+- [x] **Track: Epoch Epsilon — Reputation & Staking: Trust-based Handover (TRK-014-REP)**
+*Link: [./tracks/trk-014-reputation/plan.md](./tracks/trk-014-reputation/plan.md)*
+
+---
+
+- [ ] **Track: Epoch Epsilon — Federated Inference: Knowledge Routing (TRK-015-INF)**
+*Link: [./tracks/trk-015-inference/plan.md](./tracks/trk-015-inference/plan.md)*

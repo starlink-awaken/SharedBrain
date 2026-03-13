@@ -252,14 +252,11 @@ def test_capability_registry_shim_exports_same_symbols():
 
 
 def test_capability_registry_shim_same_class_as_canonical():
-    """D-Execution AgentCard must be the same class as Z-Microkernel's AgentCard."""
-    # D-Execution shim intentionally re-exports the canonical models.
-    # Verify structural equivalence instead of relying on physical file loads.
-    shim_fields = {f.name for f in dexec_capability_registry.AgentCard.__dataclass_fields__.values()}
-    canon_fields = {
-        f.name for f in canonical_capability_registry.AgentCard.__dataclass_fields__.values()
-    }
-    assert shim_fields == canon_fields, (
-        "D-Execution AgentCard fields differ from Z-Microkernel AgentCard fields! "
-        f"shim={shim_fields}, canon={canon_fields}"
+    """D-Execution capability_registry must alias the canonical authority."""
+    assert dexec_capability_registry is canonical_capability_registry
+    assert dexec_capability_registry.AgentCard is canonical_capability_registry.AgentCard
+    assert dexec_capability_registry.TaskRequest is canonical_capability_registry.TaskRequest
+    assert (
+        dexec_capability_registry.CapabilityRegistry
+        is canonical_capability_registry.CapabilityRegistry
     )
