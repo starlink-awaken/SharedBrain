@@ -13,8 +13,7 @@ import os
 import subprocess
 import time
 
-from base_membrane import BaseMembrane
-
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # =============================================================================
@@ -111,7 +110,7 @@ class UsageToEUSyncer(BaseMembrane):
     def _deduct_from_ledger(self, provider: str, amount: float, delta: float):
         """在 EnergyLedger 中留下物理痕迹"""
         try:
-            from energy_ledger import EnergyLedger
+            from organs.D_Economy.organs.energy_ledger import EnergyLedger
 
             ledger = EnergyLedger()
             ledger.deduct_eu(

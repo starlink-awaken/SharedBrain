@@ -21,15 +21,9 @@ from __future__ import annotations
 """Unit tests for EconomySynapseAdapter — ISynapseWorker contract compliance
 and EnergyLedger routing (Part 2, 8+ tests).
 """
-import os
-import sys
 from unittest.mock import MagicMock
 
 import pytest
-
-# ── path bootstrap ────────────────────────────────────────────────────────────
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../.."))
-sys.path.insert(0, "organs/D-Economy/organs")
 
 from nucleus.interfaces.synapse import (  # noqa: E402
     AgentCard,
@@ -37,7 +31,7 @@ from nucleus.interfaces.synapse import (  # noqa: E402
     MessageEnvelope,
     Receipt,
 )
-from organs.D_Economy.organs.economy_synapse_adapter import (  # noqa: E402
+from organs.D_Economy.organs.economy_synapse_adapter import (
     _CAPABILITIES,
     EconomySynapseAdapter,
 )

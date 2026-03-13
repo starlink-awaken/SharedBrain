@@ -17,22 +17,9 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
 # 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
 # =============================================================================
-import sys
 import unittest
-from pathlib import Path
 
-# ── 标准导入 ─────────────────────────────────────────────────
-
-# 由于 conftest.py 已经配置了 sys.path，我们可以直接导入
-try:
-    from refactoring_engine import RefactoringEngine
-except ImportError:
-    # 兼容性回退
-    root_path = Path(__file__).parent.parent.parent.parent.parent
-    genesis_path = root_path / "organs/D-Genesis/organs"
-    if str(genesis_path) not in sys.path:
-        sys.path.insert(0, str(genesis_path))
-    from refactoring_engine import RefactoringEngine
+from organs.D_Genesis.organs.refactoring_engine import RefactoringEngine
 
 
 class TestRefactoringEngine(unittest.TestCase):

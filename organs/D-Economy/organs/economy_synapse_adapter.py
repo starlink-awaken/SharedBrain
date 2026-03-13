@@ -26,46 +26,10 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
 _log = logging.getLogger(__name__)
-
-try:
-    from nucleus.interfaces.synapse import (
-        AgentCard,
-        ISynapseWorker,
-        MessageEnvelope,
-        Receipt,
-    )
-except ImportError:
-    import os
-    import sys
-
-    sys.path.insert(0, os.path.join(os.getcwd(), "nucleus/interfaces"))
-    from synapse import (  # type: ignore[no-redef]
-        AgentCard,
-        ISynapseWorker,
-        MessageEnvelope,
-        Receipt,
-    )
-
-try:
-    from organs.D_Economy.organs.energy_ledger import EnergyLedger
-except ImportError:
-    try:
-        import os
-        import sys
-
-        sys.path.insert(0, os.path.join(os.getcwd(), "organs/D-Economy/organs"))
-        from energy_ledger import EnergyLedger  # type: ignore[no-redef]
-    except ImportError:
-        EnergyLedger = None  # type: ignore[assignment,misc]
-
-try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-except ImportError:
-    try:
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-    except ImportError:
-        BaseMembrane = object  # type: ignore[misc,assignment]
 
 
 # ── Supported capabilities ────────────────────────────────────────────────────
@@ -110,8 +74,8 @@ class EconomySynapseAdapter(ISynapseWorker, BaseMembrane):
 
     def _get_ledger(self) -> EnergyLedger:
         if self._ledger is None:
-            if EnergyLedger is None:
-                raise RuntimeError("EnergyLedger is not available in this environment")
+            from organs.D_Economy.organs.energy_ledger import EnergyLedger
+
             self._ledger = EnergyLedger()
         return self._ledger
 

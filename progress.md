@@ -860,3 +860,37 @@
   - `tests/unit/organs/D-Genesis/test_p12_evolution_loop.py`
   - `tests/unit/test_genesis_economy_runtime_import_hygiene.py`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `organs/D-Genesis/organs/refactoring_engine.py` 的模板输出和 `Gateway` 解析收敛到 canonical：
+  - 模板内 `BaseMembrane` 现在固定来自 `nucleus.Z_Microkernel.gateways.base_membrane`
+  - `perform_surgery()` 现在优先解析 `nucleus.Z_Microkernel.gateways.cognitive_gateway.Gateway`
+- 已将 `organs/D-Economy/organs/sync_usage_to_eu.py` 从裸 `BaseMembrane` / `energy_ledger` 导入收敛到 canonical：
+  - `nucleus.Z_Microkernel.gateways.base_membrane`
+  - `organs.D_Economy.organs.energy_ledger`
+- 已将 `organs/D-Economy/organs/economy_synapse_adapter.py` 清掉 `nucleus/interfaces` 与 `organs/D-Economy/organs` 的路径注入 fallback，改为 canonical synapse import + lazy canonical ledger import
+- 已将 `organs/D-Execution/organs/intent_digestor.py` 和 `organs/D-Execution/organs/metabolic_monitor.py` 的 `BaseMembrane` 来源拨正到 canonical gateway 实现，修复 `NoneType takes no arguments` 的收集期导入炸点
+- 已将 `tests/unit/organs/D-Genesis/test_refactoring_engine.py`、`tests/unit/organs/D-Genesis/test_logic_surgery.py`、`tests/unit/organs/D-Economy/test_economy_synapse_adapter.py` 收敛到 canonical import，并扩展 `tests/unit/test_genesis_economy_runtime_import_hygiene.py`
+- 已验证：
+  - `tests/unit/organs/D-Genesis/test_refactoring_engine.py`
+  - `tests/unit/organs/D-Genesis/test_logic_surgery.py`
+  - `tests/unit/organs/D-Economy/test_economy_synapse_adapter.py`
+  - `tests/unit/test_genesis_economy_runtime_import_hygiene.py`
+  - `tests/unit/organs/D-Execution/test_runtime_import_hygiene.py`
+  - `tests/integration/test_leviathan_evolution_full.py`
+  - 共 `23 passed in 0.31s`
+  - import smoke:
+    - `organs.D_Genesis.organs.refactoring_engine`
+    - `organs.D_Economy.organs.sync_usage_to_eu`
+    - `organs.D_Economy.organs.economy_synapse_adapter`
+    - `organs.D_Execution.organs.intent_digestor`
+    - `organs.D_Execution.organs.metabolic_monitor`
+    - 共 `5 OK`
+  - `organs/D-Genesis/organs/refactoring_engine.py`
+  - `organs/D-Economy/organs/sync_usage_to_eu.py`
+  - `organs/D-Economy/organs/economy_synapse_adapter.py`
+  - `organs/D-Execution/organs/intent_digestor.py`
+  - `organs/D-Execution/organs/metabolic_monitor.py`
+  - `tests/unit/organs/D-Genesis/test_refactoring_engine.py`
+  - `tests/unit/organs/D-Genesis/test_logic_surgery.py`
+  - `tests/unit/organs/D-Economy/test_economy_synapse_adapter.py`
+  - `tests/unit/test_genesis_economy_runtime_import_hygiene.py`
+  - 上述目标文件 `ruff check` 全绿

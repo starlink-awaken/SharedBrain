@@ -53,7 +53,7 @@ Constraint: "[!!] AUTO_SYNTHESIZED"
 Summary: '{{ summary }}'
 ---
 \"\"\"
-from base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 
@@ -85,7 +85,7 @@ class {{ class_name }}(BaseMembrane):
         """
         if not gateway:
             try:
-                from cognitive_gateway import Gateway
+                from nucleus.Z_Microkernel.gateways.cognitive_gateway import Gateway
 
                 gateway = Gateway
             except ImportError:
