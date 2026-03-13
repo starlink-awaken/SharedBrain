@@ -45,5 +45,7 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: Epoch Delta Core: 分布式自主核心 (IPC, Hybrid-DHT & AMM)**
+- [~] **Track: Epoch Delta Core: 分布式自主核心 (IPC, Hybrid-DHT & AMM)**
 *Link: [./tracks/epoch_delta_distributed_core_20260313/](./tracks/epoch_delta_distributed_core_20260313/)*
+  - [x] Phase 1: 运行时解耦 - URI 路由注册下放完成
+  - [x] Phase 2: TRK-017-MOT 资源驱动动机实现 - EgoEngine 干预权重集成完成
