@@ -177,7 +177,7 @@ class TriggerEngine(BaseMembrane):
                 results.append(result)
                 self._history.append(result)
 
-            except (TypeError, ValueError, AttributeError) as e:
+            except Exception as e:  # noqa: BLE001
                 logger.error(f"触发器 {trigger.name} 执行失败：{e}")
                 results.append(
                     TriggerResult(
@@ -240,6 +240,7 @@ class TriggerEngine(BaseMembrane):
         Returns:
             监控任务
         """
+        self._running = True  # set before task creation so callers see it immediately
         self._monitor_task = asyncio.create_task(self.start_monitoring(interval))
         return self._monitor_task
 

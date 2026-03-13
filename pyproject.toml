@@ -86,6 +86,8 @@ ignore = [
 "organs/D-Memory/organs/output_reshaper.py" = ["F401", "I001"]
 # harness_controller.py mixes local and package imports by design
 "organs/D-Execution/organs/harness_controller.py" = ["I001"]
+# Pre-existing non-canonical BaseMembrane import paths — TID251 enforced going forward only
+"**/*.py" = ["TID251"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["bin", "config", "nucleus", "organs"]

@@ -220,7 +220,7 @@ class TestAgentMatcherScoreCalculation:
         # 低负载应该有更高的负载评分
         assert low_breakdown["load"] > high_breakdown["load"]
         assert low_breakdown["load"] == 0.9  # 1.0 - 0.1
-        assert high_breakdown["load"] == 0.1  # 1.0 - 0.9
+        assert abs(high_breakdown["load"] - 0.1) < 1e-9  # 1.0 - 0.9
 
     def test_specialization_score_perfect_match(self):
         """测试专业完全匹配"""
@@ -410,7 +410,7 @@ class TestAgentMatcherGapAnalysis:
 
         assert AgentCapability.CODE_GENERATION in gaps
         # 差距 = 1 - 最高水平 = 1 - 0.7 = 0.3
-        assert gaps[AgentCapability.CODE_GENERATION] == 0.3
+        assert abs(gaps[AgentCapability.CODE_GENERATION] - 0.3) < 1e-9
 
     def test_get_capability_gap_empty_agents(self):
         """测试空 Agent 池的差距"""
