@@ -837,3 +837,26 @@
   - `tests/integration/test_energy_lifecycle.py`
   - `tests/integration/test_metabolism_import_hygiene.py`
   - 上述目标文件 `ruff check` 全绿
+- 已将 `organs/D-Genesis/organs/crystallization_gate.py` 的根路径注入 `_project_root/sys.path.insert` 收敛到基于 `BOS_ROOT` 的 `_PROJECT_ROOT`，不再在模块导入时篡改 `sys.path`
+- 已将 `organs/D-Economy/organs/energy_optimizer.py` 从裸 `from base_membrane import BaseMembrane` + `sys.path.insert(...)` 收敛到 canonical `nucleus.Z_Microkernel.gateways.base_membrane`
+- 已将 `tests/unit/organs/D-Genesis/test_crystallization_gate.py` 和 `tests/unit/organs/D-Genesis/test_p12_evolution_loop.py` 的历史路径注入与裸模块导入收敛到 canonical `organs.D_Genesis.organs.*`
+- 已扩展 `tests/unit/test_genesis_economy_runtime_import_hygiene.py`，将 `crystallization_gate.py` 和 `energy_optimizer.py` 纳入持续护栏
+- 已验证：
+  - `tests/unit/organs/D-Genesis/test_crystallization_gate.py`
+  - `tests/unit/organs/D-Genesis/test_p12_evolution_loop.py`
+  - `tests/unit/test_genesis_economy_runtime_import_hygiene.py`
+  - `tests/integration/test_p12_dgenesis_evolution.py`
+  - `tests/unit/organs/D-Economy/test_economic_governor_quality.py`
+  - `tests/unit/organs/D-Economy/test_nectar_engine.py`
+  - `tests/integration/test_p_economy_flow.py`
+  - 共 `147 passed in 0.50s`
+  - import smoke:
+    - `organs.D_Genesis.organs.crystallization_gate`
+    - `organs.D_Economy.organs.energy_optimizer`
+    - 共 `2 OK`
+  - `organs/D-Genesis/organs/crystallization_gate.py`
+  - `organs/D-Economy/organs/energy_optimizer.py`
+  - `tests/unit/organs/D-Genesis/test_crystallization_gate.py`
+  - `tests/unit/organs/D-Genesis/test_p12_evolution_loop.py`
+  - `tests/unit/test_genesis_economy_runtime_import_hygiene.py`
+  - 上述目标文件 `ruff check` 全绿

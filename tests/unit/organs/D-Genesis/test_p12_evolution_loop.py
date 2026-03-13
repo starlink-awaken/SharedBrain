@@ -35,19 +35,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock
 
-# ── B-OS path injection ────────────────────────────────────────────────────────
 BOS_ROOT = Path(__file__).parent.parent.parent.parent.parent.resolve()
 os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
-
-_DEP_PATHS = [
-    BOS_ROOT,
-    BOS_ROOT / "nucleus" / "Z-Microkernel" / "organs",
-    BOS_ROOT / "organs" / "D-Genesis" / "organs",
-]
-for _p in _DEP_PATHS:
-    _s = str(_p)
-    if _s not in sys.path:
-        sys.path.insert(0, _s)
 
 # ── Pre-mock ImmunityGuard ─────────────────────────────────────────────────────
 _IMMUNITY_MOCK_KEYS = [
@@ -59,17 +48,21 @@ _saved = {k: sys.modules[k] for k in _IMMUNITY_MOCK_KEYS if k in sys.modules}
 for _k in _IMMUNITY_MOCK_KEYS:
     sys.modules[_k] = MagicMock()
 
-from archetype_extractor import ArchetypeExtractor  # noqa: E402
-from autonomous_evolver import AutonomousEvolver  # noqa: E402
-from crystallization_gate import CrystallizationGate, _build_fingerprint  # noqa: E402
-from meta_learning_engine import MetaLearningEngine  # noqa: E402
-from reinforcement_learning_engine import ReinforcementLearningEngine  # noqa: E402
-
 from nucleus.interfaces.swarm import (  # noqa: E402
     TaskResult,
     WorkerBundle,
     WorkerHandle,
     WorkerState,
+)
+from organs.D_Genesis.organs.archetype_extractor import ArchetypeExtractor  # noqa: E402
+from organs.D_Genesis.organs.autonomous_evolver import AutonomousEvolver  # noqa: E402
+from organs.D_Genesis.organs.crystallization_gate import (  # noqa: E402
+    CrystallizationGate,
+    _build_fingerprint,
+)
+from organs.D_Genesis.organs.meta_learning_engine import MetaLearningEngine  # noqa: E402
+from organs.D_Genesis.organs.reinforcement_learning_engine import (  # noqa: E402
+    ReinforcementLearningEngine,
 )
 
 for _k in _IMMUNITY_MOCK_KEYS:

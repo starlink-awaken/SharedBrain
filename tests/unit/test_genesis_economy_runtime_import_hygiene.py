@@ -24,9 +24,11 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 TARGETS = [
     "organs/D-Genesis/organs/performance_scorer.py",
     "organs/D-Genesis/organs/archetype_writer.py",
+    "organs/D-Genesis/organs/crystallization_gate.py",
     "organs/D-Economy/organs/quality_judge.py",
     "organs/D-Economy/organs/nectar_engine.py",
     "organs/D-Economy/organs/economic_governor.py",
+    "organs/D-Economy/organs/energy_optimizer.py",
 ]
 
 

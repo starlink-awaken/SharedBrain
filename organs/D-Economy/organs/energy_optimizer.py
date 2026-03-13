@@ -13,17 +13,14 @@ import json
 import logging
 import os
 import sqlite3
-import sys
 import time
 from dataclasses import dataclass, field
 from typing import Any
 
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 _log = logging.getLogger(__name__)
-
-
-from base_membrane import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -58,8 +55,6 @@ Energy Optimizer - 能量优化器
 日期: 2026-03-03
 状态: 生产就绪
 """
-
-sys.path.insert(0, "nucleus/Z-Microkernel/organs")
 
 @dataclass
 class EnergyRecord:

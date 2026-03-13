@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import os
-import sys
+from pathlib import Path
 
 from nucleus.interfaces.swarm import (
     CrystalProposal,
@@ -58,22 +58,7 @@ Tags:
 
 _log = logging.getLogger(__name__)
 
-# ── sys.path injection ────────────────────────────────────────────────────────
-try:
-    _project_root = os.environ.get("BOS_ROOT")
-    if not _project_root:
-        _current = os.path.dirname(os.path.abspath(__file__))
-        while _current != "/":
-            if os.path.exists(os.path.join(_current, "nucleus")) and os.path.exists(
-                os.path.join(_current, "organs")
-            ):
-                _project_root = _current
-                break
-            _current = os.path.dirname(_current)
-    if _project_root and _project_root not in sys.path:
-        sys.path.insert(0, _project_root)
-except OSError:
-    pass
+_PROJECT_ROOT = Path(os.environ.get("BOS_ROOT", os.getcwd()))
 
 _log = logging.getLogger(__name__)
 
@@ -215,9 +200,9 @@ class CrystallizationGate(
             )
 
         # ── Validate target path is within archetypes tree ────────────────────
-        root = _project_root or ""
-        abs_target = os.path.normpath(os.path.join(root, proposal.target_path))
-        abs_allowed = os.path.normpath(os.path.join(root, _ARCHETYPE_BASE))
+        root = _PROJECT_ROOT
+        abs_target = os.path.normpath(str(root / proposal.target_path))
+        abs_allowed = os.path.normpath(str(root / _ARCHETYPE_BASE))
         if not abs_target.startswith(abs_allowed):
             raise PermissionError(
                 f"Target path '{proposal.target_path}' is outside the "
@@ -275,8 +260,8 @@ class CrystallizationGate(
         if not proposal.approved:
             raise ValueError(f"CrystalProposal {proposal.proposal_id} is not approved.")
 
-        abs_target = os.path.normpath(os.path.join(_project_root or "", proposal.target_path))
-        abs_allowed = os.path.normpath(os.path.join(_project_root or "", _ARCHETYPE_BASE))
+        abs_target = os.path.normpath(str(_PROJECT_ROOT / proposal.target_path))
+        abs_allowed = os.path.normpath(str(_PROJECT_ROOT / _ARCHETYPE_BASE))
         if not abs_target.startswith(abs_allowed):
             raise PermissionError(
                 f"Target path '{proposal.target_path}' is outside the " f"allowed archetypes tree."

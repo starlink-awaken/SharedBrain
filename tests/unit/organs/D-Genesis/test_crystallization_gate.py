@@ -31,11 +31,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-# ── B-OS path injection ────────────────────────────────────────────────────────
 BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT))
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Genesis/organs"))
 os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
 
 # ── Mock ImmunityGuard BEFORE importing crystallization_gate ──────────────────
@@ -53,8 +49,11 @@ _saved_modules = {k: sys.modules[k] for k in _IMMUNITY_MOCK_KEYS if k in sys.mod
 for _k in _IMMUNITY_MOCK_KEYS:
     sys.modules[_k] = _mock_guard_module
 
-import crystallization_gate as _cgate  # noqa: E402
-from crystallization_gate import CrystallizationGate, _build_fingerprint  # noqa: E402
+import organs.D_Genesis.organs.crystallization_gate as _cgate  # noqa: E402
+from organs.D_Genesis.organs.crystallization_gate import (  # noqa: E402
+    CrystallizationGate,
+    _build_fingerprint,
+)
 
 # Restore real D-Immunity modules (or remove mocks) so later tests are unaffected
 for _k in _IMMUNITY_MOCK_KEYS:
