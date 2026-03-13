@@ -230,7 +230,7 @@ class MetacognitionScheduler:
 
     def list_stored_insights(self, limit: int = 20) -> list[dict[str, Any]]:
         """Return the most recent stored insight records from SQLite."""
-        with sqlite3.connect(self._db_path) as conn:
+        with closing(sqlite3.connect(self._db_path)) as conn:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
                 "SELECT * FROM reflection_insights ORDER BY cycle_at DESC LIMIT ?",
@@ -424,6 +424,7 @@ class MetacognitionScheduler:
     def _init_db(self) -> None:
         with closing(sqlite3.connect(self._db_path)) as conn:
             conn.executescript(_DDL)
+            conn.commit()
 
     def _persist_report(self, report: ReflectionReport) -> None:
         """Write the report to the insights SQLite table."""
@@ -444,6 +445,7 @@ class MetacognitionScheduler:
                     json.dumps(d),
                 ),
             )
+            conn.commit()
 
     # ------------------------------------------------------------------
     # Internal: lazy dependency resolution

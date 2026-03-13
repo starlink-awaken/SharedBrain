@@ -331,7 +331,11 @@ class TestMemorySyncManager:
 @pytest.fixture()
 def ledger(tmp_path):
     db = str(tmp_path / "federation.db")
-    return FederationLedger(db_path=db)
+    instance = FederationLedger(db_path=db)
+    try:
+        yield instance
+    finally:
+        instance.close()
 
 
 class TestFederationLedger:

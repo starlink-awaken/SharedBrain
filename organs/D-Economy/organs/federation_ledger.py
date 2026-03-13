@@ -102,6 +102,15 @@ class FederationLedger(BaseMembrane):
         self._conn.execute(_CREATE_TABLE)
         self._conn.commit()
 
+    def close(self) -> None:
+        self._conn.close()
+
+    def __del__(self) -> None:
+        try:
+            self.close()
+        except sqlite3.Error:
+            pass
+
     # ── Public API ────────────────────────────────────────────────────────────
 
     def record_transfer(self, transfer: FederationTransfer) -> None:
@@ -177,10 +186,6 @@ class FederationLedger(BaseMembrane):
             )
             for row in rows
         ]
-
-    def close(self) -> None:
-        """Close the underlying SQLite connection."""
-        self._conn.close()
 
     # ── Factory helpers ───────────────────────────────────────────────────────
 
