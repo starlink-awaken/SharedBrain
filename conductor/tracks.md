@@ -40,7 +40,7 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 测试基建加固与系统功能闭环 (Test Hardening & Functional Closure)**
+- [x] **Track: 测试基建加固与系统功能闭环 (Test Hardening & Functional Closure)**
 *Link: [./tracks/test_hardening_20260308/](./tracks/test_hardening_20260308/)*
 
 ---
