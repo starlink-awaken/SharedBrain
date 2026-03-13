@@ -3,14 +3,13 @@
 Type: Organ
 Status: ACTIVE
 Owner: "@Prime"
---- 
+---
 """
 from __future__ import annotations
 
 import logging
 import time
 from collections import defaultdict, deque
-from typing import Any
 
 _log = logging.getLogger(__name__)
 
@@ -23,7 +22,7 @@ class TraceAnalyzer:
     def __init__(self, window_seconds: float = 1.0, max_calls_per_second: int = 50):
         self.window_seconds = window_seconds
         self.max_calls_per_second = max_calls_per_second
-        
+
         # 滑动窗口: trace_id -> deque of timestamps
         self._history: dict[str, deque[float]] = defaultdict(lambda: deque())
         self._quarantined: set[str] = set()
@@ -35,26 +34,26 @@ class TraceAnalyzer:
         """
         if not trace_id:
             return True
-            
+
         if trace_id in self._quarantined:
             return False
 
         now = time.time()
         window = self._history[trace_id]
-        
+
         # 1. 清理过期数据
         while window and window[0] < now - self.window_seconds:
             window.popleft()
-            
+
         # 2. 增加新记录
         window.append(now)
-        
+
         # 3. 阈值检查
         if len(window) > self.max_calls_per_second:
             _log.error("🚨 [Immunity] METABOLIC STORM detected for trace %s! Calls: %d/s", trace_id, len(window))
             self._quarantined.add(trace_id)
             return False
-            
+
         return True
 
     def is_quarantined(self, trace_id: str) -> bool:

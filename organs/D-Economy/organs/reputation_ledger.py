@@ -13,9 +13,9 @@ Summary: 'Decentralized reputation tracking for federation nodes.'
 from __future__ import annotations
 
 import logging
+import os
 import sqlite3
 import time
-from typing import Any
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -56,7 +56,7 @@ class ReputationLedger(BaseMembrane):
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             row = conn.execute("SELECT * FROM reputation_nodes WHERE node_id = ?", (node_id,)).fetchone()
-            
+
             if not row:
                 # 新节点初始状态
                 attempted = 1
@@ -70,26 +70,26 @@ class ReputationLedger(BaseMembrane):
             # 计算新声誉: 简单移动平均 (SMA) 思想，可后续引入贝叶斯平滑
             success_rate = completed / attempted
             avg_quality = quality_sum / completed if completed > 0 else 0.5
-            
+
             # Reputation = (Success_Rate * 0.7) + (Avg_Quality * 0.3)
             new_reputation = (success_rate * 0.7) + (avg_quality * 0.3)
             # 限制在 [0.0, 1.0]
             new_reputation = max(0.0, min(1.0, new_reputation))
 
             conn.execute("""
-                INSERT OR REPLACE INTO reputation_nodes 
+                INSERT OR REPLACE INTO reputation_nodes
                 (node_id, tasks_attempted, tasks_completed, total_quality, reputation, last_updated)
                 VALUES (?, ?, ?, ?, ?, ?)
             """, (node_id, attempted, completed, quality_sum, new_reputation, now))
             conn.commit()
-            
+
             return new_reputation
 
     def get_reputation(self, node_id: str) -> float:
         """获取特定节点的声誉值。"""
         with sqlite3.connect(self.db_path) as conn:
             row = conn.execute("SELECT reputation FROM reputation_nodes WHERE node_id = ?", (node_id,)).fetchone()
-            return row[0] if row else 0.5 # 默认中庸分
+            return row[0] if row else 0.5  # 默认中庸分
 
     def list_top_nodes(self, limit: int = 10) -> list[dict]:
         """返回声誉最高的 N 个节点。"""
@@ -97,6 +97,3 @@ class ReputationLedger(BaseMembrane):
             conn.row_factory = sqlite3.Row
             cursor = conn.execute("SELECT * FROM reputation_nodes ORDER BY reputation DESC LIMIT ?", (limit,))
             return [dict(row) for row in cursor.fetchall()]
-
-# 导入 os
-import os

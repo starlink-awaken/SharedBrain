@@ -127,16 +127,17 @@ class FactGraph(BaseMembrane):
 
         # 1. 本地查询
         results = self.query(sub, pred, obj)
-        
+
         # 2. 如果本地结果不足且允许联邦
         if federated and hop_count > 0:
             try:
                 from nucleus.Z_Microkernel.mesh.discovery.distributed_discovery import Discovery
+
                 FederationRouter = __import__("organs.D_Gateway.organs.federation_router", fromlist=["FederationRouter"]).FederationRouter
-                
+
                 # 寻找支持知识查询的节点
                 nodes = Discovery.lookup("bos://memory/fact/query")
-                
+
                 if nodes:
                     router = FederationRouter()
                     tasks = []
@@ -146,12 +147,12 @@ class FactGraph(BaseMembrane):
                         fwd_params = params.copy()
                         fwd_params["hop_count"] = hop_count - 1
                         fwd_params["federated"] = True
-                        
+
                         tasks.append(router.route_to_node(node["node_id"], {
                             "uri": "bos://memory/fact/query",
                             "params": fwd_params
                         }))
-                    
+
                     if tasks:
                         remote_responses = await asyncio.gather(*tasks, return_exceptions=True)
                         for resp in remote_responses:
@@ -159,8 +160,17 @@ class FactGraph(BaseMembrane):
                                 results.extend(resp)
                             elif isinstance(resp, dict) and "triples" in resp:
                                 results.extend(resp["triples"])
-            except Exception as e:
-                _log.warning(f"Federated query broadcast failed: {e}")
+            except (
+                ImportError,
+                AttributeError,
+                TypeError,
+                ValueError,
+                KeyError,
+                TimeoutError,
+                OSError,
+                ConnectionError,
+            ) as exc:
+                _log.warning("Federated query broadcast failed: %s", exc)
 
         # 3. 结果去重与聚合 (LWW: 基于 timestamp)
         unique_results = {}
@@ -168,7 +178,7 @@ class FactGraph(BaseMembrane):
             key = (r["sub"], r["pred"], r["obj"])
             if key not in unique_results or r.get("timestamp", 0) > unique_results[key].get("timestamp", 0):
                 unique_results[key] = r
-        
+
         return list(unique_results.values())
 
     # --- 异步通信契约 (Phase 3 Task 2) ---

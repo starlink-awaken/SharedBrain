@@ -209,8 +209,8 @@ async def heartbeat_loop() -> None:
                     from nucleus.Z_Microkernel.organs.uri_router import Router
                     # 静默触发 EgoEngine，不需要强制，让它自己判断冷却和状态
                     asyncio.create_task(Router.call("bos://genesis/ego/spark", {"force": False}))
-                except Exception as e:
-                    _log.debug(f"EgoEngine pulse failed: {e}")
+                except (ImportError, AttributeError, RuntimeError, TypeError, ValueError) as exc:
+                    _log.debug("EgoEngine pulse failed: %s", exc)
 
         except (OSError, ValueError) as exc:
             _log.warning("⚠️ [Daemon Heartbeat] %s", exc)

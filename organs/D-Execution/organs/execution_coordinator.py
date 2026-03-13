@@ -235,8 +235,12 @@ class ExecutionCoordinator(BaseMembrane):
                 if eco_res.get("status") == "success":
                     result["eu_consumed"] = eco_res.get("total_consumed", 0.0)
                     log_entry["result"]["eu_consumed"] = result["eu_consumed"]
-            except Exception as e:
-                _log.debug("[Coordinator] Failed to fetch EU consumption for %s: %s", parsed.trace_id, e)
+            except (ImportError, TypeError, ValueError, AttributeError, KeyError) as exc:
+                _log.debug(
+                    "[Coordinator] Failed to fetch EU consumption for %s: %s",
+                    parsed.trace_id,
+                    exc,
+                )
 
         # 记录全链路追踪 (Async)
         try:
@@ -495,11 +499,11 @@ class ExecutionCoordinator(BaseMembrane):
             UnifiedMemoryAPI = __import__(  # cross-organ: invisible to AST topology checker
                 "organs.D_Memory.organs.unified_memory_api", fromlist=["UnifiedMemoryAPI"]
             ).UnifiedMemoryAPI
-            
+
             # 记忆域特殊处理：如果 resource 是 write/query/forget，自动转换
             # 映射 bos://memory/write -> UnifiedMemoryAPI.call("write", params)
             handler_action = action or resource
-            
+
             # 使用单例或按需创建（这里假设 UnifiedMemoryAPI 需要初始化参数，但我们使用其类方法或内部实例）
             # 注意：实际项目中可能有一个 global_memory 实例
             try:
@@ -509,7 +513,7 @@ class ExecutionCoordinator(BaseMembrane):
                 # Fallback to direct class call if controller not ready
                 api = UnifiedMemoryAPI()
                 return await api.call(handler_action, params or {})
-                
+
         except (TypeError, ValueError, AttributeError, ImportError) as e:
             _log.error("%s: %s", type(e).__name__, e)
             return {"status": "error", "message": f"Memory bridge error: {str(e)}"}

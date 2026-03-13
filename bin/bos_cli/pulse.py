@@ -9,10 +9,10 @@ Summary: Real-time BOS-URI pulse monitor (RFC-001).
 ---
 """
 import time
-from typing import Any
 
-from .api_client import bos_call
+from .api_client import DaemonConnectionError, bos_call
 from .ui import console, create_table, print_error
+
 
 def register_pulse_parser(subparsers):
     parser = subparsers.add_parser(
@@ -52,24 +52,24 @@ def handle_pulse(args):
                 # Create a unique ID for the entry to avoid duplicates in follow mode
                 # Use timestamp + uri as a simple proxy if no unique log id exists
                 entry_id = f"{entry.get('timestamp')}-{entry.get('uri')}"
-                
+
                 if entry_id in seen_ids and args.follow:
                     continue
-                
+
                 seen_ids.add(entry_id)
                 new_entries = True
 
                 ts = time.strftime("%H:%M:%S", time.localtime(entry.get("timestamp", 0)))
-                
+
                 # Extract trace_id from params if present (RFC-001)
                 params = entry.get("params", {}) or {}
                 trace_ctx = params.get("_trace_context", {}) if isinstance(params, dict) else {}
                 trace_id = trace_ctx.get("trace_id", "—")[:8]
-                
+
                 uri = entry.get("uri", "—")
                 status = entry.get("status", "unknown")
                 status_fmt = f"[green]{status}[/]" if status == "success" else f"[red]{status}[/]"
-                
+
                 # Try to get EU cost from result if coordinated
                 res_data = entry.get("result", {}) or {}
                 eu_cost = "—"
@@ -81,8 +81,8 @@ def handle_pulse(args):
             if new_entries:
                 console.print(table)
             return True
-        except Exception as e:
-            print_error(f"Pulse error: {e}")
+        except (DaemonConnectionError, OSError, ValueError, TypeError, AttributeError) as exc:
+            print_error(f"Pulse error: {exc}")
             return False
 
     if not args.follow:
