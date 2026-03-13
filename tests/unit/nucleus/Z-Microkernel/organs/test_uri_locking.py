@@ -115,7 +115,13 @@ class TestURILocking(unittest.TestCase):
 
         res = asyncio.run(self.coordinator.call("bos://tool/my-tool/run", {"p": 1}))
         self.assertEqual(res["status"], "success")
-        self.mock_dispatcher.call.assert_called_with("my-tool", "run", {"p": 1})
+        self.mock_dispatcher.call.assert_called_once()
+        tool_id, action, params = self.mock_dispatcher.call.call_args.args
+        self.assertEqual(tool_id, "my-tool")
+        self.assertEqual(action, "run")
+        self.assertEqual(params["p"], 1)
+        self.assertEqual(params["_trace_context"]["origin_uri"], "bos://tool/my-tool/run")
+        self.assertIn("trace_id", params["_trace_context"])
 
     def test_call_invalid_uri(self):
         """测试非法 URI"""

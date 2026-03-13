@@ -38,9 +38,14 @@ def client():
     """
     from fastapi.testclient import TestClient
 
-    # Evict any stale bos_daemon modules so we get a clean app instance
+    # Evict bos_daemon plus router/coordinator singletons so the app fixture is hermetic
+    stale_modules = {
+        "nucleus.Z_Microkernel.infrastructure.bos_daemon.api",
+        "nucleus.Z_Microkernel.organs.uri_router",
+        "organs.D_Execution.organs.execution_coordinator",
+    }
     for mod in list(sys.modules.keys()):
-        if mod == "nucleus.Z_Microkernel.infrastructure.bos_daemon.api":
+        if mod in stale_modules:
             del sys.modules[mod]
 
     module = importlib.import_module("nucleus.Z_Microkernel.infrastructure.bos_daemon.api")

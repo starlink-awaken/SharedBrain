@@ -26,6 +26,7 @@ energy deduction, constraint checks, and membrane system initialization.
 """
 
 import os
+import warnings
 from unittest.mock import MagicMock, patch
 
 from nucleus.Z_Spore.init.base_membrane import (
@@ -160,6 +161,26 @@ def test_deduct_metabolic_tax_accumulates(tmp_path):
         assert organ.energy_consumed > first
 
 
+def test_report_to_economy_closes_async_call_when_no_event_loop(tmp_path):
+    os.environ["BOS_ROOT"] = str(tmp_path)
+    organ = _ConcreteOrgan()
+
+    class _AsyncCoordinator:
+        @staticmethod
+        async def call(uri: str, params: dict) -> dict:
+            return {"status": "success", "uri": uri, "params": params}
+
+    with (
+        patch("nucleus.Z_Spore.init.base_membrane._load_coordinator_class", return_value=_AsyncCoordinator),
+        patch("asyncio.get_event_loop", side_effect=RuntimeError("no current event loop")),
+        warnings.catch_warnings(record=True) as caught,
+    ):
+        warnings.simplefilter("always")
+        organ._report_to_economy(1.0)
+
+    assert not any("never awaited" in str(w.message) for w in caught)
+
+
 # ---------------------------------------------------------------------------
 # _AuditCacheManager
 # ---------------------------------------------------------------------------
@@ -286,3 +307,23 @@ def test_audit_hook_noop_when_sandbox_inactive():
     bm._sandbox_active = False
     # Should not raise
     membrane_audit_hook("subprocess.Popen", ("ls",))
+
+
+def test_audit_hook_allows_tmp_pyproject_outside_bos_root(tmp_path, monkeypatch):
+    outside_root = tmp_path / "outside"
+    outside_root.mkdir()
+    monkeypatch.setenv("BOS_ROOT", str(tmp_path / "bos-root"))
+
+    temp_pyproject = outside_root / "pyproject.toml"
+
+    membrane_audit_hook("open", (str(temp_pyproject), "w"))
+
+
+def test_audit_hook_allows_subprocess_in_test_mode(monkeypatch):
+    monkeypatch.setenv("BOS_TEST_MODE", "1")
+
+    class _Frame:
+        filename = "/tmp/plain_test.py"
+
+    with patch("traceback.extract_stack", return_value=[_Frame()]):
+        membrane_audit_hook("subprocess.Popen", ("echo", "hello"))

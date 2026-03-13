@@ -5,6 +5,9 @@ Phase 1 Workstream B — B4
 """
 from __future__ import annotations
 
+import time
+
+import pytest
 from bos_daemon.api import app
 from fastapi.testclient import TestClient
 
@@ -76,10 +79,19 @@ def test_health_simple_returns_ok() -> None:
     assert response.json() == {"status": "ok"}
 
 
-def test_health_simple_is_fast(benchmark) -> None:  # type: ignore[no-untyped-def]
-    """GET /health/simple must respond quickly (benchmark guard)."""
-    result = benchmark(lambda: client.get("/health/simple"))
+def test_health_simple_is_fast(request: pytest.FixtureRequest) -> None:
+    """GET /health/simple must respond quickly, with or without pytest-benchmark."""
+    if request.config.pluginmanager.hasplugin("benchmark"):
+        benchmark = request.getfixturevalue("benchmark")
+        result = benchmark(lambda: client.get("/health/simple"))
+        assert result.status_code == 200
+        return
+
+    start = time.perf_counter()
+    result = client.get("/health/simple")
+    elapsed = time.perf_counter() - start
     assert result.status_code == 200
+    assert elapsed < 0.5, f"/health/simple took {elapsed:.3f}s without benchmark plugin"
 
 
 # ---------------------------------------------------------------------------
