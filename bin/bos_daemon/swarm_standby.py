@@ -24,11 +24,16 @@ The canonical swarm worker bootstrap now lives at ``bos_daemon/swarm.py``.
 This file is kept for backward compatibility.
 """
 
-import sys
-from pathlib import Path
+if __name__ == "__main__" and __package__ is None:
+    import os as _os
+    import runpy as _runpy
+    import sys as _sys
 
-_REPO_ROOT = Path(__file__).parent.parent.parent
-sys.path.insert(0, str(_REPO_ROOT))
-sys.path.insert(0, str(_REPO_ROOT / "nucleus/Z-Microkernel/infrastructure"))
+    _repo = _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+    _sys.path.insert(0, _repo)
+    _runpy.run_module("bin.bos_daemon.swarm_standby", run_name="__main__", alter_sys=True)
+    raise SystemExit(0)
 
-from bos_daemon.swarm import start_swarm_standby_workers  # noqa: F401
+from nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm import (  # noqa: F401
+    start_swarm_standby_workers,
+)

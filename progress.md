@@ -28,6 +28,8 @@
 - 已新增 `tests/unit/bin/test_bos_daemon_main_import_hygiene.py`，锁定该 shim 不得回退到 import-time 路径黑魔法。
 - 已将 `bin/bos_cli/main.py` 中 SLO dashboard、IntentClassifier、EUVisualizer、ResultAggregator 四个运行时可选导入分支从动态 `sys.path.insert(...)` 收敛到 canonical package import。
 - 已扩展 `tests/unit/bin/test_cli_import_topology.py`，锁定 `bos_cli/main.py` 不得在上述运行时可选导入分支回退到路径黑魔法。
+- 已将 `bin/bos_daemon/swarm_standby.py` 从 import-time `sys.path.insert(...)` shim 收敛为“仅在直接按文件执行时自举”的兼容入口；常规导入现直接走 canonical `nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm`。
+- 已新增 `tests/unit/bin/test_bos_daemon_swarm_standby_import_hygiene.py`，锁定该 shim 不得回退到 import-time 路径黑魔法。
 - 已完成验证：
   - `python3 -m pytest tests/integration/test_acceptance_matrix.py::test_ac8_agent_cli_hatcher_registered tests/integration/test_conductor_pipeline.py tests/integration/test_governance_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`47 passed`
   - `ruff check tests/integration/test_acceptance_matrix.py tests/integration/test_conductor_pipeline.py tests/integration/test_governance_import_hygiene.py`：通过
@@ -53,6 +55,8 @@
   - `ruff check bin/bos_daemon/main.py tests/unit/bin/test_bos_daemon_main_import_hygiene.py`：通过
   - `python3 -m pytest tests/unit/bin/test_cli_import_topology.py tests/unit/test_m10b_status_cli.py tests/unit/test_m8_observability.py -q --override-ini="addopts=" --tb=no`：`56 passed`
   - `ruff check bin/bos_cli/main.py tests/unit/bin/test_cli_import_topology.py`：通过
+  - `python3 -m pytest tests/unit/bin/test_bos_daemon_swarm_standby_import_hygiene.py -q --override-ini="addopts=" --tb=no`：`1 passed`
+  - `ruff check bin/bos_daemon/swarm_standby.py tests/unit/bin/test_bos_daemon_swarm_standby_import_hygiene.py`：通过
 
 ## 2026-03-12 治理专项重启
 
