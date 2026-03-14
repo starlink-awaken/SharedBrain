@@ -54,16 +54,17 @@ class SelfHealer:
         try:
             from organs.D_Genesis.organs.evolution_forge import global_forge
             
-            # 模拟策略生成
-            strategy = {
-                "action": "AUTO_FIX_METADATA",
-                "target": slow_endpoints[0],
-                "reason": f"Latency threshold breached: {slo_report[0]['p99']}ms"
-            }
-            _log.info(f"🧪 [D-Genesis] Strategy generated: {strategy['action']} for {strategy['target']}")
+            # [PB-5] 调用真实的 LLM 分析逻辑 (Phase 2 Task 1)
+            strategy = global_forge.analyze_and_propose_healing(score, context)
             
-        except ImportError:
-            _log.warning("⚠️ [SelfHealer] D-Genesis unavailable.")
+            if not strategy:
+                _log.warning("[SelfHealer] D-Genesis failed to produce a healing strategy.")
+                return
+
+            _log.info(f"🧪 [D-Genesis] Strategy generated: {strategy.get('action')} for {strategy.get('target')}")
+            
+        except (ImportError, AttributeError) as e:
+            _log.warning(f"⚠️ [SelfHealer] D-Genesis interaction failed: {e}")
             return
 
         # 2. 联动 D-Logos 执行自动修复

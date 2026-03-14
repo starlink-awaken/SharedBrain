@@ -160,7 +160,7 @@ class EvolutionForge(BaseMembrane):
         if not component_name or not sample_codes:
             return {"status": "error", "message": "Missing component_name or sample_codes"}
 
-        _log.info("🧬 [Genesis] 接收到技能回馈: {component_name}。启动原型提取...")
+        _log.info(f"🧬 [Genesis] 接收到技能回馈: {component_name}。启动原型提取...")
 
         try:
             from organs.D_Genesis.organs.archetype_extractor import ArchetypeExtractor
@@ -202,15 +202,7 @@ class EvolutionForge(BaseMembrane):
         consumed_eu: float,
         trace_ctx: TraceContext | None = None,
     ) -> None:
-        """Score a completed task and enqueue its metrics for persistence.
-
-        Args:
-            msg_id:      Unique message/task identifier.
-            source:      Role/agent that produced the content.
-            content:     Task output (used for ROI heuristics).
-            consumed_eu: Energy units consumed by the task.
-            trace_ctx:   Optional TraceContext for distributed tracing propagation.
-        """
+        """Score a completed task and enqueue its metrics for persistence."""
         # Attach a trace span for this evolution event.
         _effective_trace: TraceContext | None = trace_ctx or get_current_trace()
         _span = None
@@ -228,6 +220,51 @@ class EvolutionForge(BaseMembrane):
                 "[D-Genesis] trace=%s evaluated msg=%s roi=%.2f",
                 _effective_trace.trace_id[:8], msg_id, roi,
             )
+
+    def analyze_and_propose_healing(self, health_score: float, context: dict) -> dict[str, Any]:
+        """[PB-5] 调用 LLM 分析系统瓶颈并提出自愈策略。"""
+        _log.info(f"🧠 [D-Genesis] Analyzing system health (Score: {health_score*100:.1f}/100)...")
+        
+        try:
+            from organs.D_Execution.organs.llm_provider import LLMProviderFactory
+            factory = LLMProviderFactory()
+            llm = factory.create("ollama") # 默认尝试 ollama
+            
+            prompt = f"""
+            System Health Analysis Request:
+            Current Health Score: {health_score}
+            SLO Report: {context.get('slo_report', [])}
+            
+            Task: Identify the most critical performance bottleneck and propose a 'Self-Healing' action.
+            Response format (JSON):
+            {{
+                "action": "AUTO_FIX_SQL_INDEX" | "AUTO_FIX_METADATA" | "REFACTOR_SUGGESTION",
+                "target": "identifier_of_the_bottleneck",
+                "reason": "concise explanation",
+                "command": "optional executable command"
+            }}
+            """
+            
+            response = llm.generate(prompt)
+            # 模拟解析 LLM 返回的 JSON
+            import json
+            try:
+                # 如果是 StubProvider 或者是模拟返回，构造默认策略
+                if not response.text or "Ollama response" in response.text:
+                    return {
+                        "action": "AUTO_FIX_METADATA",
+                        "target": context.get("slo_report", [{}])[0].get("endpoint", "unknown"),
+                        "reason": "Mocked LLM diagnosis: Latency detected.",
+                        "command": None
+                    }
+                return json.loads(response.text)
+            except json.JSONDecodeError:
+                _log.warning("[D-Genesis] Failed to parse LLM JSON response.")
+                return {}
+                
+        except (ImportError, Exception) as e:
+            _log.warning(f"⚠️ [D-Genesis] LLM healing analysis failed: {e}")
+            return {}
 
 
 # Singleton for use in orchestrator
