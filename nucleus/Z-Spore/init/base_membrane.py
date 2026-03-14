@@ -475,6 +475,9 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
         统一的动作调用接口。
         子类应实现 _handle_{action} 方法。
         """
+        # [PB-5] 物理限流检查 (RPS Protection)
+        self._check_rate_limit()
+
         # 执行代谢检查 (跨膜税)
         self._constraint_check(f"action_call: {action}")
 
@@ -552,6 +555,34 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
     _load_cache = (0.0, 0.0) # (load, timestamp)
     _energy_acc: dict[str, float] = {} # {organ_id: total_accumulated}
     _acc_lock = threading.Lock()
+
+    # [PB-5] 限流令牌桶 (Token Bucket)
+    _rate_limiter_buckets: dict[str, dict[str, float]] = {} # {organ_id: {"tokens": float, "last_refill": float}}
+    _bucket_lock = threading.Lock()
+    _DEFAULT_RATE = 10.0 # 每秒生成的令牌数 (RPS)
+    _DEFAULT_CAPACITY = 20.0 # 桶容量
+
+    def _check_rate_limit(self) -> None:
+        """[PB-5] 执行令牌桶限流检查。"""
+        now = time.time()
+        with BaseMembrane._bucket_lock:
+            bucket = BaseMembrane._rate_limiter_buckets.get(self.organ_id)
+            if bucket is None:
+                bucket = {"tokens": self._DEFAULT_CAPACITY, "last_refill": now}
+                BaseMembrane._rate_limiter_buckets[self.organ_id] = bucket
+            
+            # 1. 回补令牌
+            elapsed = now - bucket["last_refill"]
+            refill_amount = elapsed * self._DEFAULT_RATE
+            bucket["tokens"] = min(self._DEFAULT_CAPACITY, bucket["tokens"] + refill_amount)
+            bucket["last_refill"] = now
+            
+            # 2. 消耗令牌 (每次 call 消耗 1 个令牌)
+            if bucket["tokens"] >= 1.0:
+                bucket["tokens"] -= 1.0
+            else:
+                _log.warning(f"🛑 [Membrane Shield] Rate limit exceeded for {self.organ_name}")
+                raise PermissionError(f"Rate limit exceeded for organ {self.organ_name} ({self.organ_id[:8]})")
 
     def _deduct_metabolic_tax(self, amount: float = 0.1) -> None:
         """扣除代谢能量税（引入性能缓存与分批上报优化）"""
