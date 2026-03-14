@@ -9,14 +9,14 @@
     - [x] 实装“受激同步”逻辑：本地写入 Fact 时触发邻近节点广播。
 - [x] Task: Conductor - User Manual Verification 'Phase 1: 共同记忆' (Protocol in workflow.md)
 
-## Phase 2: AI 驱动的架构自愈 (HEAL)
-- [ ] Task: LLM 诊断管道
-    - [ ] 升级 `SelfHealer`，调用 `D-Execution` 的 `call_llm` 接口解析 SLO 报告。
-    - [ ] 编写 Prompt 模板，用于 SQL 瓶颈诊断。
-- [ ] Task: 自动化执行链路
-    - [ ] 实装 SQL 索引自动下发逻辑。
-    - [ ] 对接 `AutoFixEngine` 进行元数据强制对齐。
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: AI 智能' (Protocol in workflow.md)
+## Phase 2: AI 驱动的架构自愈 (HEAL) [checkpoint: heal-live]
+- [x] Task: LLM 诊断管道 4250195
+    - [x] 升级 `SelfHealer`，调用 `D-Genesis` 的 `analyze_and_propose_healing` (内含 LLM 分析)。
+    - [x] 编写 Prompt 模板，用于 SQL 与元数据瓶颈诊断。
+- [x] Task: 自动化执行链路 968288d
+    - [x] 实装 SQL 索引自动下发逻辑 (FactGraph.create_index)。
+    - [x] 对接 `AutoFixEngine` 进行元数据强制对齐 (AutoFixEngine.fix_metadata)。
+- [x] Task: Conductor - User Manual Verification 'Phase 2: AI 智能' (Protocol in workflow.md)
 
 ## Phase 3: Eternal Pulse 物理盾 (SHIELD)
 - [ ] Task: 细胞膜限流器
