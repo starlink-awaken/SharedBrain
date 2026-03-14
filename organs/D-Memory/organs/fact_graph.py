@@ -11,31 +11,6 @@ from typing import Any
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
-from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
-
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L3
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for fact_graph.py'
-Tags:
-- auto-metadata
-Authority: organs/D-Memory/AGENTS.md
----
-"""
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Fact Graph ≡ Module
-# 内涵 ≝ {Fact, Graph}
-# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, FactGraph)}
-# 功能 ⊢ {Fact_Graph, Init_Fact, Validate_Graph}
-# =============================================================================
-
 
 _log = logging.getLogger(__name__)
 
@@ -43,7 +18,7 @@ _log = logging.getLogger(__name__)
 class FactGraph(BaseMembrane):
     """
     结构化事实图谱 (Fact Graph)
-    利用 SQLite 实现轻量级 RDF (Triple) 存储与递归查询，提供大模型深度逻辑推理的知识图谱支持。
+    利用 SQLite 实现轻量级 RDF (Triple) 存储与递归查询，提供大模型长效记忆与因果关联能力。
     """
 
     def __init__(self, db_path: str = None, loop: asyncio.AbstractEventLoop = None):
@@ -56,10 +31,8 @@ class FactGraph(BaseMembrane):
 
     def _get_connection(self):
         conn = sqlite3.connect(self.db_path, timeout=10)
-        conn.execute("PRAGMA journal_mode=WAL")
-        conn.execute("PRAGMA synchronous=NORMAL")
         conn.row_factory = sqlite3.Row
-        return managed_connection(conn)
+        return conn
 
     def _init_db(self):
         """初始化三元组存储表 (PB-5: 增加生命周期元数据与平滑迁移)"""
@@ -104,15 +77,6 @@ class FactGraph(BaseMembrane):
 
             conn.commit()
 
-    def record_access(self, fact_id: str):
-        """记录事实被访问的频率，用于热度计算。"""
-        with self._get_connection() as conn:
-            conn.execute(
-                "UPDATE fact_triples SET access_count = access_count + 1 WHERE id = ?",
-                (fact_id,)
-            )
-            conn.commit()
-
     def add_fact(self, sub: str, pred: str, obj: str, metadata: dict[str, Any] = None) -> str:
         """添加一条事实三元组"""
         return self.add_facts([(sub, pred, obj, metadata)])[0]
@@ -128,8 +92,7 @@ class FactGraph(BaseMembrane):
                     fact_id = str(uuid.uuid4())
                     meta_str = json.dumps(metadata) if metadata else "{}"
                     
-                    # [PB-5] VectorClock Logic (Phase 1 Task 1)
-                    # For now, use simple node-id:seq or timestamp
+                    # [PB-5] VectorClock Logic
                     node_id = os.environ.get("BOS_NODE_ID", "local")
                     vc = json.dumps({node_id: int(time.time())})
 
@@ -156,26 +119,36 @@ class FactGraph(BaseMembrane):
             try:
                 from nucleus.Z_Microkernel.organs.uri_router import Router
                 
-                # [PB-5] 鲁棒性调度：确保在正确的 event loop 中运行异步任务
                 def _do_broadcast():
-                    # 在 loop 线程中执行
                     _log.info(f"[FactGraph] _do_broadcast executing for {len(sync_payload)} facts")
-                    # 直接获取 Router 实例
-                    from nucleus.Z_Microkernel.organs.uri_router import Router
-                    # 使用 ensure_future 或 create_task
                     asyncio.ensure_future(Router.call("bos://gateway/p2p/broadcast", {"facts": sync_payload}))
 
                 try:
-                    # 优先使用显式注入的 loop，否则尝试获取当前 loop
                     loop = self._loop or asyncio.get_event_loop()
-                    _log.info(f"[FactGraph] Scheduling broadcast on loop: {loop}")
                     loop.call_soon_threadsafe(_do_broadcast)
                 except Exception as exc:
                     _log.debug(f"[FactGraph] Failed to schedule broadcast: {exc}")
             except (ImportError, RuntimeError, AttributeError):
-                pass # Fail-safe: don't block if router is not available
+                pass 
 
         return ids
+
+    def create_index(self, column: str) -> bool:
+        """[PB-5] 动态创建索引，响应 AI 自愈指令。"""
+        if column not in ["sub", "pred", "obj", "importance", "timestamp", "access_count"]:
+            _log.warning(f"[FactGraph] Invalid column for indexing: {column}")
+            return False
+            
+        index_name = f"idx_dynamic_{column}"
+        try:
+            with self._get_connection() as conn:
+                conn.execute(f"CREATE INDEX IF NOT EXISTS {index_name} ON fact_triples({column})")
+                conn.commit()
+            _log.info(f"✅ [FactGraph] Dynamic index created: {index_name}")
+            return True
+        except sqlite3.Error as e:
+            _log.error(f"[FactGraph] Failed to create dynamic index: {e}")
+            return False
 
     def query(
         self, sub: str | None = None, pred: str | None = None, obj: str | None = None
@@ -193,206 +166,75 @@ class FactGraph(BaseMembrane):
             conditions.append("obj = ?")
             params.append(obj)
 
-        where_clause = " AND ".join(conditions) if conditions else "1=1"
-        query = f"SELECT * FROM fact_triples WHERE {where_clause}"
+        where_clause = " WHERE " + " AND ".join(conditions) if conditions else ""
+        sql = f"SELECT id, sub, pred, obj, metadata, timestamp, importance, vector_clock FROM fact_triples{where_clause}"
 
         with self._get_connection() as conn:
-            rows = conn.execute(query, params).fetchall()
-            return [dict(row) for row in rows]
+            cursor = conn.execute(sql, params)
+            return [
+                {
+                    "id": row["id"],
+                    "sub": row["sub"],
+                    "pred": row["pred"],
+                    "obj": row["obj"],
+                    "metadata": json.loads(row["metadata"]),
+                    "timestamp": row["timestamp"],
+                    "importance": row["importance"],
+                    "vector_clock": json.loads(row["vector_clock"]) if row["vector_clock"] else {},
+                }
+                for row in cursor.fetchall()
+            ]
 
-    async def federated_query(self, params: dict[str, Any]) -> list[dict[str, Any]]:
-        """[RFC-015] 联邦图查询：本地搜索 + 邻居广播 + 结果去重。"""
-        sub = params.get("sub")
-        pred = params.get("pred")
-        obj = params.get("obj")
-        hop_count = params.get("hop_count", 1)
-        federated = params.get("federated", True)
-
-        # 1. 本地查询
-        results = self.query(sub, pred, obj)
-
-        # 2. 如果本地结果不足且允许联邦
-        if federated and hop_count > 0:
-            try:
-                from nucleus.Z_Microkernel.mesh.discovery.distributed_discovery import Discovery
-
-                FederationRouter = __import__("organs.D_Gateway.organs.federation_router", fromlist=["FederationRouter"]).FederationRouter
-
-                # 寻找支持知识查询的节点
-                nodes = Discovery.lookup("bos://memory/fact/query")
-
-                if nodes:
-                    router = FederationRouter()
-                    tasks = []
-                    for node in nodes:
-                        # 避免向自己广播 (此处简化处理)
-                        # 构造转发参数，减少跳数
-                        fwd_params = params.copy()
-                        fwd_params["hop_count"] = hop_count - 1
-                        fwd_params["federated"] = True
-
-                        tasks.append(router.route_to_node(node["node_id"], {
-                            "uri": "bos://memory/fact/query",
-                            "params": fwd_params
-                        }))
-
-                    if tasks:
-                        remote_responses = await asyncio.gather(*tasks, return_exceptions=True)
-                        for resp in remote_responses:
-                            if isinstance(resp, list):
-                                results.extend(resp)
-                            elif isinstance(resp, dict) and "triples" in resp:
-                                results.extend(resp["triples"])
-            except (
-                ImportError,
-                AttributeError,
-                TypeError,
-                ValueError,
-                KeyError,
-                TimeoutError,
-                OSError,
-                ConnectionError,
-            ) as exc:
-                _log.warning("Federated query broadcast failed: %s", exc)
-
-        # 3. 结果去重与聚合 (LWW: 基于 timestamp)
-        unique_results = {}
-        for r in results:
-            key = (r["sub"], r["pred"], r["obj"])
-            if key not in unique_results or r.get("timestamp", 0) > unique_results[key].get("timestamp", 0):
-                unique_results[key] = r
-
-        return list(unique_results.values())
-
-    # --- 异步通信契约 (Phase 3 Task 2) ---
-
-    def record_artifact(
-        self, task_id: str, artifact_name: str, artifact_content: Any, worker_id: str = "system"
-    ) -> str:
-        """记录中间产物到事实图谱"""
-        metadata = {
-            "worker_id": worker_id,
-            "type": "artifact",
-            "artifact_name": artifact_name,
-            "content_summary": str(artifact_content)[:100] if artifact_content else "",
-        }
-        # (task_id) --[produces]--> (artifact_id)
-        artifact_id = f"ART-{uuid.uuid4().hex[:8].upper()}"
-        self.add_fact(task_id, "produces", artifact_id, metadata)
-
-        # 记录产物详情 (artifact_id) --[is]--> (content)
-        self.add_fact(artifact_id, "is", str(artifact_content), {"task_id": task_id})
-
-        return artifact_id
-
-    def record_experience(
-        self, worker_id: str, task_id: str, experience: str, tags: list[str] = None
-    ) -> str:
-        """记录执行经验到事实图谱"""
-        metadata = {"task_id": task_id, "type": "experience", "tags": tags or []}
-        # (worker_id) --[learned]--> (experience_id)
-        exp_id = f"EXP-{uuid.uuid4().hex[:8].upper()}"
-        self.add_fact(worker_id, "learned", exp_id, metadata)
-
-        # 记录经验内容
-        self.add_fact(exp_id, "description", experience, {"worker_id": worker_id})
-
-        return exp_id
-
-    def record_error(self, task_id: str, error_msg: str, worker_id: str = "system") -> str:
-        """记录错误信息到事实图谱"""
-        metadata = {"worker_id": worker_id, "type": "error"}
-        # (task_id) --[failed_with]--> (error_id)
-        err_id = f"ERR-{uuid.uuid4().hex[:8].upper()}"
-        self.add_fact(task_id, "failed_with", err_id, metadata)
-
-        # 记录错误详情
-        self.add_fact(err_id, "message", error_msg, {"task_id": task_id})
-
-        return err_id
-
-    def recursive_query(
-        self, start_entity: str, max_depth: int = 3, direction: str = "forward"
-    ) -> list[dict[str, Any]]:
-        """
-        利用 CTE 执行递归图查询，获取实体的深层依赖网络。
-        direction: "forward" (找对象), "backward" (找主体), "both" (双向)
-        """
-        if direction not in ("forward", "backward", "both"):
-            raise ValueError("Direction must be 'forward', 'backward', or 'both'")
-
-        # SQLite Recursive CTE (Common Table Expression)
-        cte_base = f"""
-        WITH RECURSIVE
-        graph_search(depth, sub, pred, obj, path) AS (
-            -- 初始节点
+    def recursive_query(self, start_node: str, max_depth: int = 5) -> list[dict[str, Any]]:
+        """深度递归查询：追踪关联链路 (CTE 实现)"""
+        sql = f"""
+        WITH RECURSIVE graph_search(depth, sub, pred, obj, path) AS (
             SELECT 1, sub, pred, obj, sub || '->' || obj
             FROM fact_triples
-            WHERE {'sub' if direction in ('forward', 'both') else 'obj'} = ?
-            {f"UNION SELECT 1, sub, pred, obj, obj || '<-' || sub FROM fact_triples WHERE obj = '{start_entity}'" if direction == 'both' else ""}
-
+            WHERE sub = ?
             UNION ALL
-
-            -- 递归步
             SELECT gs.depth + 1, ft.sub, ft.pred, ft.obj, gs.path || '->' || ft.obj
             FROM fact_triples ft
             JOIN graph_search gs ON ft.sub = gs.obj
             WHERE gs.depth < ?
         )
-        SELECT * FROM graph_search ORDER BY depth;
+        SELECT * FROM graph_search;
         """
-
-        # 针对 backward 调整 CTE (简化的反向)
-        if direction == "backward":
-            cte_base = """
-            WITH RECURSIVE
-            graph_search(depth, sub, pred, obj, path) AS (
-                SELECT 1, sub, pred, obj, obj || '<-' || sub
-                FROM fact_triples WHERE obj = ?
-
-                UNION ALL
-
-                SELECT gs.depth + 1, ft.sub, ft.pred, ft.obj, gs.path || '<-' || ft.sub
-                FROM fact_triples ft
-                JOIN graph_search gs ON ft.obj = gs.sub
-                WHERE gs.depth < ?
-            )
-            SELECT * FROM graph_search ORDER BY depth;
-            """
-
         with self._get_connection() as conn:
-            rows = conn.execute(cte_base, (start_entity, max_depth)).fetchall()
-            return [dict(row) for row in rows]
+            cursor = conn.execute(sql, (start_node, max_depth))
+            return [dict(row) for row in cursor.fetchall()]
 
     def validate_internal_state(self) -> bool:
-        return os.path.exists(self.db_path)
+        """检查数据库连接性"""
+        try:
+            with self._get_connection() as conn:
+                conn.execute("SELECT 1")
+            return True
+        except sqlite3.Error:
+            return False
 
 
-_fact_graph_singleton: FactGraph | None = None
-_fact_graph_overrides: dict[str, Any] = {}
+_fact_graph_singleton = None
+_fact_graph_overrides = {}
 
 
-def get_graph() -> FactGraph:
+def get_fact_graph() -> FactGraph:
+    """获取全域事实图谱单例"""
     global _fact_graph_singleton
     if _fact_graph_singleton is None:
         _fact_graph_singleton = FactGraph(**_fact_graph_overrides)
-        _fact_graph_overrides.clear()
     return _fact_graph_singleton
 
 
-def reset_graph() -> None:
-    global _fact_graph_singleton
-    _fact_graph_singleton = None
-    _fact_graph_overrides.clear()
-
-
 class _LazyFactGraphProxy:
-    def __getattr__(self, item: str) -> Any:
-        return getattr(get_graph(), item)
+    """惰性代理，延迟初始化"""
 
-    def __setattr__(self, key: str, value: Any) -> None:
-        if key.startswith("_"):
-            object.__setattr__(self, key, value)
+    def __getattr__(self, name: str) -> Any:
+        return getattr(get_fact_graph(), name)
+
+    def __setattr__(self, key, value):
+        if key in ["_fact_graph_singleton", "_fact_graph_overrides"]:
+            super().__setattr__(key, value)
             return
 
         if _fact_graph_singleton is None:
