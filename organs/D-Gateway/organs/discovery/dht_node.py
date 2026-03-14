@@ -1,11 +1,21 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Authority: organs/D-Gateway/AGENTS.md
+Layer: L3
+Domain: D-Gateway
+Summary: "Kademlia DHT node for decentralized discovery and fact relay."
+---
+"""
 
 import asyncio
 import json
 import logging
-import socket
-import time
-from typing import Any, Dict, List, Optional
-from .dht_routing import DHTRoutingTable, xor_distance
+from typing import Any
+
+from .dht_routing import DHTRoutingTable
 
 _log = logging.getLogger(__name__)
 
@@ -20,8 +30,8 @@ class DHTNode:
         self.host = host
         self.port = port
         self.routing_table = DHTRoutingTable(node_id, k=k)
-        self.data_store: Dict[str, Any] = {}
-        self.server: Optional[asyncio.AbstractServer] = None
+        self.data_store: dict[str, Any] = {}
+        self.server: asyncio.AbstractServer | None = None
         self.running = False
 
     async def start(self):
@@ -51,7 +61,7 @@ class DHTNode:
             sender_id = request.get("sender_id")
             sender_host = request.get("sender_host")
             sender_port = request.get("sender_port")
-            
+
             # Update routing table with sender info (Kademlia requirement)
             if sender_id and sender_host and sender_port:
                 self.routing_table.add_peer(sender_id, sender_host, sender_port)
@@ -60,19 +70,19 @@ class DHTNode:
 
             if rpc_type == "PING":
                 response = {"status": "success", "echo": "PONG", "node_id": self.node_id}
-            
+
             elif rpc_type == "STORE":
                 key = request.get("key")
                 value = request.get("value")
                 if key:
                     self.data_store[key] = value
                     response = {"status": "success"}
-            
+
             elif rpc_type == "FIND_NODE":
                 target_id = request.get("target_id")
                 closest = self.routing_table.find_closest(target_id)
                 response = {"status": "success", "nodes": closest}
-            
+
             elif rpc_type == "FIND_VALUE":
                 key = request.get("key")
                 if key in self.data_store:
@@ -80,6 +90,15 @@ class DHTNode:
                 else:
                     closest = self.routing_table.find_closest(key)
                     response = {"status": "success", "nodes": closest}
+
+            elif rpc_type == "SYNC_FACTS":
+                facts = request.get("facts", [])
+                # [PB-5] In a real scenario, this would call D-Memory URI bos://memory/fact/write
+                # For now, we store in DHT local data_store as a cache/relay
+                for fact in facts:
+                    key = f"{fact['sub']}|{fact['pred']}|{fact['obj']}"
+                    self.data_store[key] = fact
+                response = {"status": "success", "received": len(facts)}
 
             writer.write(json.dumps(response).encode())
             await writer.drain()
@@ -89,28 +108,28 @@ class DHTNode:
             writer.close()
             await writer.wait_closed()
 
-    async def call_rpc(self, host: str, port: int, rpc_data: dict) -> Optional[dict]:
+    async def call_rpc(self, host: str, port: int, rpc_data: dict) -> dict | None:
         """Client-side helper to call a remote RPC."""
         try:
             # Inject local info
             rpc_data["sender_id"] = self.node_id
             rpc_data["sender_host"] = self.host
             rpc_data["sender_port"] = self.port
-            
+
             reader, writer = await asyncio.open_connection(host, port)
             writer.write(json.dumps(rpc_data).encode())
             await writer.drain()
-            
+
             data = await reader.read(4096)
             writer.close()
             await writer.wait_closed()
-            
+
             return json.loads(data.decode()) if data else None
         except Exception as e:
             _log.debug(f"[DHT] Failed to call RPC {rpc_data.get('rpc')} on {host}:{port}: {e}")
             return None
 
-    async def bootstrap(self, seeds: List[Dict[str, Any]]):
+    async def bootstrap(self, seeds: list[dict[str, Any]]):
         """Join the network by bootstrapping from seed nodes and performing recursive lookup."""
         success = False
         for seed in seeds:
@@ -119,26 +138,26 @@ class DHTNode:
                 # Contacted a node, add it
                 self.routing_table.add_peer(res["node_id"], seed["host"], seed["port"])
                 success = True
-        
+
         if success:
             # Perform recursive FIND_NODE for ourselves to populate routing table
             await self.recursive_find_node(self.node_id)
-            _log.info(f"✅ [DHT] Bootstrapped and populated routing table.")
-        
+            _log.info("✅ [DHT] Bootstrapped and populated routing table.")
+
         return success
 
-    async def recursive_find_node(self, target_id: str) -> List[Dict[str, Any]]:
+    async def recursive_find_node(self, target_id: str) -> list[dict[str, Any]]:
         """[PB-5] Recursive Kademlia node discovery."""
         closest = self.routing_table.find_closest(target_id)
         visited = {self.node_id}
-        
+
         while True:
             added_any = False
             # Pick top 3 closest nodes we haven't visited
             to_query = [n for n in closest if n["peer_id"] not in visited][:3]
             if not to_query:
                 break
-                
+
             tasks = []
             for node in to_query:
                 visited.add(node["peer_id"])
@@ -146,7 +165,7 @@ class DHTNode:
                     "rpc": "FIND_NODE",
                     "target_id": target_id
                 }))
-            
+
             responses = await asyncio.gather(*tasks)
             for res in responses:
                 if res and res.get("status") == "success":
@@ -154,10 +173,27 @@ class DHTNode:
                         if new_node["peer_id"] != self.node_id:
                             self.routing_table.add_peer(new_node["peer_id"], new_node["address"], new_node["port"])
                             added_any = True
-            
+
             if not added_any:
                 break
             # Refresh closest list
             closest = self.routing_table.find_closest(target_id)
-            
+
         return closest
+
+    async def broadcast_facts(self, facts: list[dict[str, Any]]):
+        """[PB-5] Broadcast facts to known neighbors."""
+        peers = self.routing_table.get_all_peers()
+        if not peers:
+            return
+
+        tasks = []
+        for peer in peers:
+            tasks.append(self.call_rpc(peer["address"], peer["port"], {
+                "rpc": "SYNC_FACTS",
+                "facts": facts
+            }))
+
+        if tasks:
+            await asyncio.gather(*tasks)
+            _log.info(f"📤 [DHT] Broadcasted {len(facts)} facts to {len(peers)} peers.")

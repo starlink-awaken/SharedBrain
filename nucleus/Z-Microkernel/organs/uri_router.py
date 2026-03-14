@@ -26,6 +26,7 @@ import logging
 import time
 import time as _time
 import uuid
+import inspect
 from collections.abc import Callable
 from typing import Any
 
@@ -173,6 +174,29 @@ class URIRouter:
         # 注册跨域 stub handlers (PB-4: BOS-URI cross-domain coverage)
         self._register_cross_domain_stubs()
 
+        # [PB-5] 注册 P2P 广播路由 (Domain: gateway, Resource: p2p, Action: broadcast)
+        def _p2p_broadcast_handler(uri: str, params: dict):
+            _log.info(f"[URIRouter] _p2p_broadcast_handler invoked for {uri}")
+            try:
+                p2p_module = importlib.import_module("organs.D_Gateway.organs.p2p_discovery")
+                p2p = p2p_module.get_p2p()
+                if p2p is None:
+                    _log.warning("[URIRouter] get_p2p() returned None")
+                    return None
+                _log.info(f"[URIRouter] Calling p2p.broadcast_facts with {len(params.get('facts', []))} facts")
+                # 这是一个 async 方法，call() 会负责调度它
+                return p2p.broadcast_facts(params.get("facts", []))
+            except Exception as exc:
+                _log.warning(f"P2P broadcast handler failed: {exc}")
+                return None
+
+        # 核心：使用 action 细分资源
+        if "gateway" not in self.routes:
+            self.routes["gateway"] = {}
+        self.routes["gateway"]["p2p/broadcast"] = _p2p_broadcast_handler
+        # 兼容旧式解析逻辑
+        self.routes["gateway"]["p2p"] = _p2p_broadcast_handler
+
         _log.info(
             "[*] URIRouter (Enhanced) initialized with performance monitoring, fast path caching, and metrics collection"
         )
@@ -239,10 +263,7 @@ class URIRouter:
         _log.info("[*] D-Execution organs registered")
 
     def _register_cross_domain_stubs(self) -> None:
-        """注册跨域 BOS-URI 处理器 (PB-4).
-
-        Registers dynamic registrars for cross-domain calls.
-        """
+        """注册跨域 BOS-URI 处理器 (PB-4)."""
         try:
             _register_memory_domain_routes(self)
         except (ImportError, AttributeError, TypeError) as exc:
@@ -272,24 +293,24 @@ class URIRouter:
         # Try fast path cache first
         cached_result = self._route_cache.get(uri)
         if cached_result is not None:
+            _log.info(f"[URIRouter] Cache hit for {uri}")
             self._cache_hits.inc()
             self._resolve_success.inc()
             duration_ms = (time.time() - start_time) * 1000
             self._resolve_duration.observe(duration_ms)
             return cached_result
 
+        _log.info(f"[URIRouter] Resolving {uri}...")
         self._cache_misses.inc()
         self._resolve_total.inc()
 
         try:
             # 使用 BOSUri 进行严谨解析
             parsed = BOSUri.parse(uri)
-            domain = parsed.domain
-            resource = parsed.resource
-
+            
             # 1. 优先查找本地路由
-            if domain in self.routes and resource in self.routes[domain]:
-                handler = self.routes[domain][resource]
+            handler = self._get_handler(parsed)
+            if handler:
                 self._route_cache.put(uri, handler)
                 self._resolve_success.inc()
                 duration_ms = (time.time() - start_time) * 1000
@@ -302,21 +323,17 @@ class URIRouter:
 
                 remote_nodes = Discovery.lookup(uri)
                 if remote_nodes:
-                    # 简单实现：取负载最低且状态健康的第一个节点
                     node = remote_nodes[0]
                     endpoint = node["endpoint"]
 
-                    # 定义一个异步 HTTP 代理处理器
                     async def http_proxy_handler(_uri: str, _params: dict = None) -> Any:
                         from nucleus.Z_Microkernel.mesh.protocols.http_rpc_relay import HttpRPCRelay
-
                         return await HttpRPCRelay.call_remote(endpoint, _uri, _params)
 
-                    # 记录缓存并返回
                     self._route_cache.put(uri, http_proxy_handler)
                     self._resolve_success.inc()
                     _log.info(
-                        f"📡 [Router] Routed {uri} to remote node (Async): {node['node_id']} ({endpoint}) | Load: {node.get('load_score', 'N/A')}"
+                        f"📡 [Router] Routed {uri} to remote node (Async): {node['node_id']} ({endpoint})"
                     )
                     return http_proxy_handler
             except ImportError:
@@ -324,30 +341,42 @@ class URIRouter:
 
             # 3. 彻底未找到
             raise KeyError(
-                f"Resource '{resource}' not found locally or in discovery for domain '{domain}'"
+                f"Resource '{parsed.resource}' not found locally or in discovery for domain '{parsed.domain}'"
             )
 
         except Exception as e:
-            # Increment error counter
             self._resolve_error.inc()
-
             duration_ms = (time.time() - start_time) * 1000
             self._resolve_duration.observe(duration_ms)
-
             raise e
+
+    def _get_handler(self, parsed: Any) -> Callable | None:
+        """从内部路由表提取处理器"""
+        domain = parsed.domain
+        resource = parsed.resource
+        action = getattr(parsed, "action", None)
+        
+        domain_routes = self.routes.get(domain, {})
+        
+        # 1. 尝试全路径匹配 (resource/action)
+        if action:
+            full_key = f"{resource}/{action}"
+            handler = domain_routes.get(full_key)
+            if handler:
+                return handler
+        
+        # 2. 尝试基础资源匹配
+        handler = domain_routes.get(resource)
+        
+        if not handler:
+            _log.warning(f"[URIRouter] No handler for bos://{domain}/{resource}/{action}")
+        return handler
 
     def register(self, domain: str, resource: str, handler: Callable) -> None:
         """
         注册新的 URI 处理器 (增强版)
-
-        - 更新指标
-        - 清除相关缓存条目
-
-        Args:
-            domain: 域名 (如 'agent', 'tool')
-            resource: 资源名称 (如 'kiro-cli', 'docker')
-            handler: 处理器函数
         """
+        _log.info(f"[URIRouter] Registering bos://{domain}/{resource}")
         if domain not in self.routes:
             self.routes[domain] = {}
 
@@ -357,145 +386,100 @@ class URIRouter:
         total_routes = sum(len(domain_routes) for domain_routes in self.routes.values())
         self._active_routes.set(total_routes)
 
-        # Clear any cached entries that might be affected
+        # Clear cache
         self._route_cache.clear()
-
-        # Increment registration counter
         self._register_total.inc()
-
         _log.info(f"✅ [URIRouter] Registered: bos://{domain}/{resource}")
 
     def unregister(self, domain: str, resource: str) -> bool:
-        """
-        注销 URI 处理器 (增强版)
-
-        - 更新指标
-        - 清除相关缓存条目
-
-        Args:
-            domain: 域名
-            resource: 资源名称
-
-        Returns:
-            success: 是否成功注销
-        """
-        if domain not in self.routes:
-            return False
-
-        if resource not in self.routes[domain]:
+        """注销 URI 处理器"""
+        if domain not in self.routes or resource not in self.routes[domain]:
             return False
 
         del self.routes[domain][resource]
-
-        # Update active routes count
-        total_routes = sum(len(domain_routes) for domain_routes in self.routes.values())
-        self._active_routes.set(total_routes)
-
-        # Clear any cached entries that might be affected
+        self._active_routes.set(sum(len(d) for d in self.routes.values()))
         self._route_cache.clear()
-
-        # Increment unregistration counter
         self._unregister_total.inc()
-
-        _log.info(f"[*] Unregistered: bos://{domain}/{resource}")
         return True
 
     def list_routes(self) -> dict[str, Any]:
-        """
-        列出所有已注册的路由
-
-        Returns:
-            routes: {
-                'agent': [...],
-                'tool': [...],
-                'execution': [...],
-                'microkernel': [...]
-            }
-        """
-        result = {}
-        for domain, resources in self.routes.items():
-            result[domain] = list(resources.keys())
-        return result
+        """列出所有已注册的路由"""
+        return {domain: list(res.keys()) for domain, res in self.routes.items()}
 
     async def call(
         self, uri: str, params: dict[str, Any] | None = None, _token: str | None = None
     ) -> Any:
-        """
-        (Async) 通过 URI 调用资源 (增强版 - Phase 3 Task 3)
-
-        Args:
-            uri: BOS-URI 字符串
-            params: 调用参数
-            _token: 可选的 Soul Token 或 JWT 用于跨域/外部代理鉴权
-
-        Returns:
-            result: 调用结果
-        """
-        # --- AOP: SLO timing start (TD-015) ---
+        """(Async) 通过 URI 调用资源 (增强版)"""
+        _log.info(f"[URIRouter] call() invoked for: {uri}")
         global _slo_recorder
         if _slo_recorder is None:
             _slo_recorder = _get_slo_recorder()
         _slo_start = _time.monotonic()
-        # --- end SLO start ---
 
-        # --- AOP: D-Monitoring trace start ---
         trace_integrator = _get_trace_integrator()
         _trace = None
         if trace_integrator is not None:
             try:
                 _trace = trace_integrator.on_request_start(str(uuid.uuid4()), uri)
-            except (AttributeError, RuntimeError):  # AOP is best-effort, never block routing
+            except (AttributeError, RuntimeError):
                 pass
         _error: str | None = None
-        # --- end AOP start ---
 
         try:
             if _token:
-                _log.info(
-                    f"🔐 [Router] Authenticating external agent request with token: {_token[:8]}..."
-                )
-                if params is None:
-                    params = {}
+                if params is None: params = {}
                 params["_auth_soul"] = "verified"
 
-            # 特殊处理: 如果是 execution coordinator，直接调用
-            # Falls through to generic resolve when coordinator is unavailable so that
-            # individually-registered handlers (e.g. bos://execution/task) still work.
+            # 特殊处理核心域
             if (
                 uri.startswith("bos://execution/")
                 or uri.startswith("bos://agent/")
                 or uri.startswith("bos://tool/")
             ):
                 try:
-                    # 尝试从已注册的路由中直接获取，而不是硬编码导入
                     if uri.startswith("bos://execution/"):
                         handler = await self.resolve("bos://execution/coordinator")
                         return await handler(uri, params)
-
-                    from execution_coordinator import Coordinator  # noqa: PLC0415
-
+                    from organs.D_Execution.organs.execution_coordinator import Coordinator  # noqa: PLC0415
                     return await Coordinator.call(uri, params)
                 except (ImportError, KeyError):
-                    # Coordinator not registered / not available — fall through to
-                    # generic resource resolve so specific handlers can still serve
-                    # the request (e.g. a registered bos://execution/task handler).
                     pass
 
             # 否则解析并调用
+            _log.info(f"[URIRouter] Resolving {uri}...")
             try:
                 handler = await self.resolve(uri)
-                import inspect
+                _log.info(f"[URIRouter] Resolved handler for {uri}: {handler}")
+                
+                if handler is None:
+                    _error = f"Resource not found for URI: {uri}"
+                    return {"status": "error", "message": _error}
 
-                if inspect.iscoroutinefunction(handler):
-                    if params:
-                        return await handler(uri, params)
+                # [PB-5] Robust execution
+                _log.info(f"[URIRouter] Executing handler for {uri}...")
+                try:
+                    # Detect if handler expects (uri, params) or just (params)
+                    sig = inspect.signature(handler)
+                    if len(sig.parameters) == 1:
+                        res = handler(params)
+                    elif len(sig.parameters) == 2:
+                        res = handler(uri, params)
                     else:
-                        return await handler(uri)
-                else:
-                    if params:
-                        return handler(uri, params)
-                    else:
-                        return handler(uri)
+                        # Fallback for bound methods or complex sigs
+                        if params is not None:
+                            res = handler(uri, params)
+                        else:
+                            res = handler(uri)
+                    
+                    _log.info(f"[URIRouter] Handler returned type: {type(res)}")
+                    if inspect.isawaitable(res):
+                        _log.info(f"[URIRouter] Awaiting result for {uri}")
+                        return await res
+                    return res
+                except Exception as exc:
+                    _log.error(f"[URIRouter] Error executing handler for {uri}: {exc}", exc_info=True)
+                    raise exc
+
             except (ImportError, KeyError) as e:
                 _error = str(e)
                 return {"status": "error", "message": f"Failed to resolve URI: {str(e)}"}
@@ -504,31 +488,21 @@ class URIRouter:
                 return {"status": "error", "message": f"Handler raised exception: {str(e)}"}
 
         finally:
-            # --- AOP: SLO recording (TD-015) ---
             if _slo_recorder is not None:
                 try:
                     _elapsed_ms = (_time.monotonic() - _slo_start) * 1000
                     _slo_recorder.record(uri, _elapsed_ms, _error is None)
-                except Exception:  # noqa: BLE001  # Never let monitoring break routing
-                    pass  # Never let monitoring break routing
-            # --- end SLO recording ---
-
-            # --- AOP: D-Monitoring trace end ---
+                except Exception:
+                    pass
             if trace_integrator is not None and _trace is not None:
                 try:
                     trace_integrator.on_request_end(_trace, _error is None, _error)
-                except (AttributeError, RuntimeError):  # AOP trace end is best-effort
+                except (AttributeError, RuntimeError):
                     pass
 
     def get_metrics(self) -> dict[str, Any]:
-        """
-        获取路由性能指标
-
-        Returns:
-            dict: 包含各种性能指标的数据
-        """
+        """获取路由性能指标"""
         cache_stats = self._route_cache.get_stats()
-
         return {
             "uri_router": {
                 "resolve_total": self._resolve_total.get(),
@@ -538,8 +512,6 @@ class URIRouter:
                 "unregister_total": self._unregister_total.get(),
                 "active_routes": self._active_routes.get(),
                 "cache": {
-                    "size": cache_stats["size"],
-                    "max_size": cache_stats["max_size"],
                     "hits": self._cache_hits.get(),
                     "misses": self._cache_misses.get(),
                     "hit_rate": cache_stats["hit_rate"],
@@ -548,12 +520,7 @@ class URIRouter:
         }
 
     def get_route_cache_stats(self) -> dict[str, Any]:
-        """
-        获取路由缓存统计信息
-
-        Returns:
-            dict: 缓存统计信息
-        """
+        """获取路由缓存统计信息"""
         return self._route_cache.get_stats()
 
 

@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import sqlite3
+import time
 import uuid
 from typing import Any
 
@@ -45,10 +46,11 @@ class FactGraph(BaseMembrane):
     利用 SQLite 实现轻量级 RDF (Triple) 存储与递归查询，提供大模型深度逻辑推理的知识图谱支持。
     """
 
-    def __init__(self, db_path: str = None):
+    def __init__(self, db_path: str = None, loop: asyncio.AbstractEventLoop = None):
         super().__init__(metadata_path="organs/D-Memory/organs/fact_graph.py")
         root = os.environ.get("BOS_ROOT", os.getcwd())
         self.db_path = db_path or os.path.join(root, str(ProjectPaths.get_db_path("memory", "fact_graph.db")))
+        self._loop = loop
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         self._init_db()
 
@@ -116,27 +118,63 @@ class FactGraph(BaseMembrane):
         return self.add_facts([(sub, pred, obj, metadata)])[0]
 
     def add_facts(self, facts: list[tuple[str, str, str, dict[str, Any] | None]]) -> list[str]:
-        """[PB-5] 批量添加事实三元组，优化写入性能。"""
+        """[PB-5] 批量添加事实三元组，优化写入性能，并触发 P2P 同步。"""
         ids = []
+        sync_payload = []
         with self._get_connection() as conn:
             conn.execute("BEGIN TRANSACTION")
             try:
                 for sub, pred, obj, metadata in facts:
                     fact_id = str(uuid.uuid4())
                     meta_str = json.dumps(metadata) if metadata else "{}"
+                    
+                    # [PB-5] VectorClock Logic (Phase 1 Task 1)
+                    # For now, use simple node-id:seq or timestamp
+                    node_id = os.environ.get("BOS_NODE_ID", "local")
+                    vc = json.dumps({node_id: int(time.time())})
+
                     conn.execute(
                         """
-                        INSERT INTO fact_triples (id, sub, pred, obj, metadata)
-                        VALUES (?, ?, ?, ?, ?)
+                        INSERT INTO fact_triples (id, sub, pred, obj, metadata, vector_clock)
+                        VALUES (?, ?, ?, ?, ?, ?)
                         """,
-                        (fact_id, sub, pred, obj, meta_str),
+                        (fact_id, sub, pred, obj, meta_str, vc),
                     )
                     ids.append(fact_id)
+                    sync_payload.append({
+                        "sub": sub, "pred": pred, "obj": obj, 
+                        "metadata": metadata, "vector_clock": vc
+                    })
                 conn.commit()
             except Exception as e:
                 conn.rollback()
                 _log.error(f"[FactGraph] Batch insert failed: {e}")
                 raise e
+        
+        # [PB-5] 触发受激同步 (Stimulated Sync)
+        if sync_payload:
+            try:
+                from nucleus.Z_Microkernel.organs.uri_router import Router
+                
+                # [PB-5] 鲁棒性调度：确保在正确的 event loop 中运行异步任务
+                def _do_broadcast():
+                    # 在 loop 线程中执行
+                    _log.info(f"[FactGraph] _do_broadcast executing for {len(sync_payload)} facts")
+                    # 直接获取 Router 实例
+                    from nucleus.Z_Microkernel.organs.uri_router import Router
+                    # 使用 ensure_future 或 create_task
+                    asyncio.ensure_future(Router.call("bos://gateway/p2p/broadcast", {"facts": sync_payload}))
+
+                try:
+                    # 优先使用显式注入的 loop，否则尝试获取当前 loop
+                    loop = self._loop or asyncio.get_event_loop()
+                    _log.info(f"[FactGraph] Scheduling broadcast on loop: {loop}")
+                    loop.call_soon_threadsafe(_do_broadcast)
+                except Exception as exc:
+                    _log.debug(f"[FactGraph] Failed to schedule broadcast: {exc}")
+            except (ImportError, RuntimeError, AttributeError):
+                pass # Fail-safe: don't block if router is not available
+
         return ids
 
     def query(

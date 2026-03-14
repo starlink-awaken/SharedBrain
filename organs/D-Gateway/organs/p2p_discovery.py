@@ -26,6 +26,7 @@ import os
 import socket
 import threading
 import time
+import uuid
 from typing import Any
 
 _log = logging.getLogger(__name__)
@@ -46,18 +47,23 @@ _NODE_EXPIRY_SECONDS: float = 10.0  # remove nodes not seen for this long
 
 class P2PDiscovery(BaseMembrane):
     """
-    基于 UDP 广播的 P2P 节点发现机制 (Phase 1 Task 1)
+    基于 UDP 广播与 Kademlia DHT 的 P2P 节点发现机制
     """
 
-    def __init__(self, node_id: str, port: int, broadcast_port: int = 49152, interval: float = 3.0):
+    def __init__(self, node_id: str = None, port: int = 7420, broadcast_port: int = 49152, interval: float = 3.0):
         super().__init__(metadata_path="organs/D-Gateway/organs/p2p_discovery.py")
-        self.node_id = node_id
+        self.node_id = node_id or f"node-{uuid.uuid4().hex[:8]}"
         self.port = port
         self.broadcast_port = broadcast_port
         self.interval = interval
         self.running = False
         self._thread_broadcast = None
         self._thread_listen = None
+        self._dht_task = None
+
+        # DHT 核心 (Phase 1 Task 2)
+        from .discovery.dht_node import DHTNode
+        self.dht = DHTNode(self.node_id, "0.0.0.0", port + 1)
 
         self.discovered_nodes: dict[str, dict[str, Any]] = {}
         self.lock = threading.RLock()
@@ -68,6 +74,14 @@ class P2PDiscovery(BaseMembrane):
             return
 
         self.running = True
+
+        # 启动 DHT 服务器
+        def run_dht():
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            loop.run_until_complete(self.dht.start())
+        
+        threading.Thread(target=run_dht, daemon=True).start()
 
         # 启动监听线程
         self._thread_listen = threading.Thread(target=self._listen_loop, daemon=True)
@@ -86,10 +100,7 @@ class P2PDiscovery(BaseMembrane):
         self.running = False
         if self._thread_broadcast:
             self._thread_broadcast.join(timeout=1.0)
-        if self._thread_listen:
-            # 停止接收可能需要发个 dummy message 让 recvfrom 解阻塞，但作为 daemon 随主进程退出也行
-            pass
-
+        
         logger.info(f"🛑 [P2PDiscovery] Node {self.node_id} stopped.")
 
     def _broadcast_loop(self):  # pragma: no cover
@@ -119,7 +130,10 @@ class P2PDiscovery(BaseMembrane):
         """Listen for broadcast announcements from peer nodes."""
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         # 允许多个实例绑定同一端口 (以便在同一台机器上测试)
-        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+        try:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+        except (AttributeError, OSError):
+            pass # fallback for systems without SO_REUSEPORT
 
         try:
             sock.bind(("", self.broadcast_port))
@@ -143,7 +157,7 @@ class P2PDiscovery(BaseMembrane):
                             loop.run_until_complete(self._handle_new_node(node_id, address[0], message.get("service_port")))
                             loop.close()
                         threading.Thread(target=run_handshake, daemon=True).start()
-            except TimeoutError:
+            except (TimeoutError, socket.timeout):
                 pass
             except json.JSONDecodeError:
                 pass
@@ -203,27 +217,22 @@ class P2PDiscovery(BaseMembrane):
 
         return active
 
+    async def broadcast_facts(self, facts: list[dict[str, Any]]):
+        """[PB-5] 广播事实到 P2P 网络"""
+        if hasattr(self, "dht") and self.dht:
+            await self.dht.broadcast_facts(facts)
+
 
 # ---------------------------------------------------------------------------
 # P2PDiscovery → SynapseLink bridge (M3)
 # ---------------------------------------------------------------------------
 
 def bridge_discovery_to_synapse(discovery: P2PDiscovery, synapse: Any) -> None:
-    """Register a callback so UDP-discovered nodes are auto-added to SynapseLink.
-
-    Patches ``discovery._handle_new_node`` to also call
-    ``synapse.add_node()`` for each newly discovered peer.
-
-    Args:
-        discovery: A running :class:`P2PDiscovery` instance.
-        synapse:   A :class:`~organs.synapse_link.SynapseLink` instance whose
-                   ``add_node()`` method will be called for each new peer.
-    """
+    """Register a callback so UDP-discovered nodes are auto-added to SynapseLink."""
     _original_handle = discovery._handle_new_node
 
     async def _bridged_handle(node_id: str, ip: str, port: int) -> None:
         await _original_handle(node_id, ip, port)
-        # Import here to avoid circular imports at module load time
         try:
             from .synapse_link import NodeStatus, RemoteNode
             node = synapse.get_node(node_id)
@@ -242,3 +251,23 @@ def bridge_discovery_to_synapse(discovery: P2PDiscovery, synapse: Any) -> None:
             logger.warning("bridge_discovery_to_synapse: could not add node %s: %s", node_id, exc)
 
     discovery._handle_new_node = _bridged_handle  # type: ignore[method-assign]
+
+
+# 全局单例
+_global_p2p: P2PDiscovery | None = None
+
+
+def get_p2p() -> P2PDiscovery:
+    global _global_p2p
+    if _global_p2p is None:
+        # 从环境变量或配置获取默认端口
+        port = int(os.environ.get("BOS_API_PORT", 7420))
+        node_id = os.environ.get("BOS_NODE_ID")
+        _global_p2p = P2PDiscovery(node_id=node_id, port=port)
+    return _global_p2p
+
+
+def set_p2p(instance: P2PDiscovery):
+    """[PB-5] 手动设置 P2P 单例（主要用于测试）"""
+    global _global_p2p
+    _global_p2p = instance
