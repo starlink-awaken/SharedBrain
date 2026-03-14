@@ -21,7 +21,9 @@ Authority: organs/D-Execution/AGENTS.md
 # =============================================================================
 
 import logging
+import sqlite3
 import threading
+import time
 from collections.abc import Callable
 from typing import ClassVar
 
@@ -38,6 +40,8 @@ try:
 except (ImportError, ModuleNotFoundError):
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, *args, **kwargs): pass
+
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 
 class ResultBus(BaseMembrane):
@@ -66,6 +70,8 @@ class ResultBus(BaseMembrane):
         # worker_id → list[Callable[[TaskResult], None]]
         self._callbacks: dict[str, list[Callable]] = {}
         self._rlock = threading.RLock()
+        self._db_path = ProjectPaths.get_db_path("execution", "tasks.db")
+        self._ensure_schema()
 
     # ─── Singleton factory ────────────────────────────────────────────────────
 
@@ -110,6 +116,7 @@ class ResultBus(BaseMembrane):
             callbacks = list(self._callbacks.get(worker_id, []))
 
         _log.debug("[ResultBus] Posted result for worker='%s'.", worker_id)
+        self._persist_result(self._serialize_result(result))
 
         for cb in callbacks:
             try:
@@ -150,6 +157,25 @@ class ResultBus(BaseMembrane):
         with self._rlock:
             return self._pending.pop(worker_id, [])
 
+    def list_results(self) -> list[dict[str, object]]:
+        """Return a non-destructive snapshot of all buffered results.
+
+        This provides the minimal read model needed by CLI/daemon compatibility
+        layers that want to expose already-posted worker results without
+        consuming them from the in-process bus.
+        """
+        persisted = self._load_persisted_results()
+        if persisted:
+            return persisted
+
+        with self._rlock:
+            snapshot = [
+                result
+                for worker_results in self._pending.values()
+                for result in worker_results
+            ]
+        return [self._serialize_result(result) for result in snapshot]
+
     def clear(self, worker_id: str) -> None:
         """Remove all buffered results *and* callbacks for a completed worker.
 
@@ -162,3 +188,82 @@ class ResultBus(BaseMembrane):
             self._pending.pop(worker_id, None)
             self._callbacks.pop(worker_id, None)
         _log.debug("[ResultBus] State cleared for worker='%s'.", worker_id)
+
+    @staticmethod
+    def _serialize_result(result: object) -> dict[str, object]:
+        return {
+            "task_id": str(getattr(result, "task_id", "")),
+            "worker_id": str(getattr(result, "worker_id", "")),
+            "success": bool(getattr(result, "success", False)),
+            "output": str(getattr(result, "output", "")),
+            "eu_consumed": float(getattr(result, "eu_consumed", 0.0)),
+            "duration_s": float(getattr(result, "duration_s", 0.0)),
+            "quality_score": float(getattr(result, "quality_score", 0.0)),
+            "error": str(getattr(result, "error", "")),
+        }
+
+    def _ensure_schema(self) -> None:
+        with sqlite3.connect(self._db_path) as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS task_results (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    task_id TEXT NOT NULL,
+                    worker_id TEXT NOT NULL,
+                    success INTEGER NOT NULL,
+                    output TEXT NOT NULL,
+                    eu_consumed REAL NOT NULL,
+                    duration_s REAL NOT NULL,
+                    quality_score REAL NOT NULL,
+                    error TEXT NOT NULL,
+                    created_at REAL NOT NULL
+                )
+                """
+            )
+
+    def _persist_result(self, result: dict[str, object]) -> None:
+        with sqlite3.connect(self._db_path) as conn:
+            conn.execute(
+                """
+                INSERT INTO task_results (
+                    task_id, worker_id, success, output, eu_consumed,
+                    duration_s, quality_score, error, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    result["task_id"],
+                    result["worker_id"],
+                    int(bool(result["success"])),
+                    result["output"],
+                    result["eu_consumed"],
+                    result["duration_s"],
+                    result["quality_score"],
+                    result["error"],
+                    time.time(),
+                ),
+            )
+
+    def _load_persisted_results(self) -> list[dict[str, object]]:
+        with sqlite3.connect(self._db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            rows = conn.execute(
+                """
+                SELECT task_id, worker_id, success, output, eu_consumed,
+                       duration_s, quality_score, error
+                FROM task_results
+                ORDER BY created_at DESC, id DESC
+                """
+            ).fetchall()
+        return [
+            {
+                "task_id": row["task_id"],
+                "worker_id": row["worker_id"],
+                "success": bool(row["success"]),
+                "output": row["output"],
+                "eu_consumed": float(row["eu_consumed"]),
+                "duration_s": float(row["duration_s"]),
+                "quality_score": float(row["quality_score"]),
+                "error": row["error"],
+            }
+            for row in rows
+        ]

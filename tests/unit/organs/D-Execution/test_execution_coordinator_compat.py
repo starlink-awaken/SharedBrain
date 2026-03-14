@@ -11,7 +11,6 @@ Layer: L3
 from __future__ import annotations
 
 import importlib
-import os
 import sqlite3
 import sys
 import types
@@ -19,19 +18,37 @@ from types import SimpleNamespace
 
 import pytest
 
-os.environ.setdefault("BOS_ROOT", "/tmp/sharedbrain-test")
-os.makedirs("/tmp/sharedbrain-test/data/db/organs/execution", exist_ok=True)
+from nucleus.interfaces.swarm import TaskResult
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from organs.D_Execution.organs.engine.result_bus import ResultBus
 
 
 class _OrchestratorStub:
-    db_path = "/tmp/sharedbrain-test/data/db/organs/execution/tasks.db"
-
     def __init__(self):
         self._swarm_manager = None
+        self.db_path = str(ProjectPaths.get_db_path("execution", "tasks.db"))
         conn = sqlite3.connect(self.db_path)
         conn.execute(
             "CREATE TABLE IF NOT EXISTS visions (id TEXT PRIMARY KEY, content TEXT, status TEXT, created_at REAL)"
         )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS task_results (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                task_id TEXT NOT NULL,
+                worker_id TEXT NOT NULL,
+                success INTEGER NOT NULL,
+                output TEXT NOT NULL,
+                eu_consumed REAL NOT NULL,
+                duration_s REAL NOT NULL,
+                quality_score REAL NOT NULL,
+                error TEXT NOT NULL,
+                created_at REAL NOT NULL
+            )
+            """
+        )
+        conn.execute("DELETE FROM visions")
+        conn.execute("DELETE FROM task_results")
         conn.commit()
         conn.close()
 
@@ -109,11 +126,62 @@ async def test_compat_task_status_returns_task_payload(coordinator):
 
 
 @pytest.mark.asyncio
-async def test_compat_results_list_returns_data_list(coordinator):
+async def test_compat_results_list_returns_result_bus_records(coordinator):
+    ResultBus.reset_instance()
+    ResultBus.get_instance().post_result(
+        TaskResult(
+            task_id="task-001",
+            worker_id="worker-A",
+            success=True,
+            output="done",
+            eu_consumed=1.25,
+            duration_s=0.5,
+            quality_score=0.9,
+        )
+    )
+
     result = await coordinator.call("bos://execution/results/list")
 
     assert result["status"] == "success"
-    assert result["data"] == []
+    assert result["data"] == [
+        {
+            "task_id": "task-001",
+            "worker_id": "worker-A",
+            "success": True,
+            "output": "done",
+            "eu_consumed": 1.25,
+            "duration_s": 0.5,
+            "quality_score": 0.9,
+            "error": "",
+        }
+    ]
+
+
+@pytest.mark.asyncio
+async def test_compat_results_list_survives_result_bus_reset(coordinator):
+    ResultBus.reset_instance()
+    ResultBus.get_instance().post_result(
+        TaskResult(
+            task_id="task-persisted",
+            worker_id="worker-B",
+            success=True,
+            output="persist me",
+            eu_consumed=2.0,
+            duration_s=1.0,
+            quality_score=0.75,
+        )
+    )
+    ResultBus.reset_instance()
+
+    result = await coordinator.call("bos://execution/results/list")
+
+    assert result["status"] == "success"
+    assert any(
+        row["task_id"] == "task-persisted"
+        and row["worker_id"] == "worker-B"
+        and row["output"] == "persist me"
+        for row in result["data"]
+    )
 
 
 @pytest.mark.asyncio

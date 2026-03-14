@@ -131,6 +131,23 @@ bin/bos task list
 bin/bos status
 ```
 
+### 无 Key 的 Hello-World 演示
+
+```bash
+python3 demos/examples/cli_mock_hello_world.py
+```
+
+这条脚本会在临时 `BOS_ROOT` 下走完一条可重复的 mock 主链路：
+
+- `bos init`
+- 启动真实 `uvicorn` daemon
+- `bos task submit --yes`
+- `bos task status`
+- `bos results list`
+- `bos results show`
+
+其中结果由 demo 预置到 `tasks.db`，因此 **不需要 LLM key**，但仍然验证真实 CLI / daemon / SQLite 交互面。
+
 说明：
 
 - `bin/bos status` 和 `bin/bos health --verbose` 属于离线路径，不依赖 daemon

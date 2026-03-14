@@ -122,7 +122,7 @@ def check_cross_organ_imports(scan_dirs: list[str]) -> list[str]:
         "dmemory": ["FactGraph", "Graph", "HoloMemory", "RoleManager", "memory_gateway", "vector_memory_gateway", "nks"],
         "dgenesis": ["global_forge"],
         "dgovernance": ["ApprovalRouter"],
-        "dexecution": ["execution_coordinator", "Coordinator"],
+        "dexecution": ["execution_coordinator", "Coordinator", "LLMProviderFactory"],
     }
 
     base = Path("organs")

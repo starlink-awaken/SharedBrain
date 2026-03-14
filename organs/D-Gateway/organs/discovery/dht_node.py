@@ -102,7 +102,15 @@ class DHTNode:
 
             writer.write(json.dumps(response).encode())
             await writer.drain()
-        except Exception as e:
+        except (
+            json.JSONDecodeError,
+            UnicodeDecodeError,
+            ConnectionError,
+            OSError,
+            KeyError,
+            TypeError,
+            ValueError,
+        ) as e:
             _log.error(f"[DHT] RPC Error: {e}")
         finally:
             writer.close()
@@ -125,7 +133,14 @@ class DHTNode:
             await writer.wait_closed()
 
             return json.loads(data.decode()) if data else None
-        except Exception as e:
+        except (
+            json.JSONDecodeError,
+            UnicodeDecodeError,
+            ConnectionError,
+            OSError,
+            TypeError,
+            ValueError,
+        ) as e:
             _log.debug(f"[DHT] Failed to call RPC {rpc_data.get('rpc')} on {host}:{port}: {e}")
             return None
 

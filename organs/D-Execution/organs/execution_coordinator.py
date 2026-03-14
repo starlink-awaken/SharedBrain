@@ -430,7 +430,47 @@ class ExecutionCoordinator(BaseMembrane):
         return {"status": "error", "message": f"Task '{task_id}' not found"}
 
     def _compat_results_list(self) -> dict[str, Any]:
-        return {"status": "success", "data": []}
+        db_path = getattr(self.agent_orchestrator, "db_path", None)
+        if db_path:
+            try:
+                conn = sqlite3.connect(db_path)
+                conn.row_factory = sqlite3.Row
+                rows = conn.execute(
+                    """
+                    SELECT task_id, worker_id, success, output, eu_consumed,
+                           duration_s, quality_score, error
+                    FROM task_results
+                    ORDER BY created_at DESC, id DESC
+                    LIMIT 50
+                    """
+                ).fetchall()
+                conn.close()
+                return {
+                    "status": "success",
+                    "data": [
+                        {
+                            "task_id": row["task_id"],
+                            "worker_id": row["worker_id"],
+                            "success": bool(row["success"]),
+                            "output": row["output"],
+                            "eu_consumed": float(row["eu_consumed"]),
+                            "duration_s": float(row["duration_s"]),
+                            "quality_score": float(row["quality_score"]),
+                            "error": row["error"],
+                        }
+                        for row in rows
+                    ],
+                }
+            except (sqlite3.Error, KeyError, AttributeError, OSError):
+                pass
+
+        try:
+            from organs.D_Execution.organs.engine.result_bus import ResultBus
+
+            results = ResultBus.get_instance().list_results()
+        except (ImportError, AttributeError, TypeError, ValueError):
+            results = []
+        return {"status": "success", "data": results}
 
     def _compat_swarm_radar(self) -> dict[str, Any]:
         swarm = getattr(self.agent_orchestrator, "_swarm_manager", None)

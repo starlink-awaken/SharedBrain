@@ -13,12 +13,8 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 """
 from __future__ import annotations
 
-import os
-import sys
 import time
 from datetime import UTC, datetime
-
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
 
 from organs.D_Execution.organs.plugin_base import BosPlugin
 

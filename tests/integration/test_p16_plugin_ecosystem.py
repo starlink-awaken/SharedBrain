@@ -237,6 +237,11 @@ class TestPluginDiscovery:
         assert stats["load_from_directory_calls"] == 1
         assert stats["total_registered"] >= 10
 
+    def test_example_plugins_do_not_use_sys_path_hacks(self):
+        for py_file in Path(_EXAMPLES).glob("*.py"):
+            source = py_file.read_text(encoding="utf-8")
+            assert "sys.path.insert" not in source, f"{py_file.name} should use canonical imports"
+
     def test_greeting_plugin_functional(self, loaded_registry):
         loaded_registry.activate("greeting")
         plugin = loaded_registry.get("greeting")

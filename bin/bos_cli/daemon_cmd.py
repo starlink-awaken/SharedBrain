@@ -40,13 +40,14 @@ BOS_API_PORT = int(os.environ.get("BOS_API_PORT", "7420"))
 BOS_HEALTH_PORT = int(os.environ.get("BOS_HEALTH_PORT", "8080"))
 BOS_MCP_PORT = int(os.environ.get("BOS_MCP_PORT", "7421"))
 _BOS_ROOT = Path(os.environ.get("BOS_ROOT", Path(__file__).resolve().parents[2]))
+_CODE_ROOT = Path(__file__).resolve().parents[2]
 BOS_PID_FILE = _BOS_ROOT / ".bos_daemon.pid"
 BOS_LOG_FILE = _BOS_ROOT / "logs" / "bos_daemon.log"
 
 _log = logging.getLogger(__name__)
 
-# PYTHONPATH includes both repo root and bos_daemon infrastructure package
-_INFRA_PATH = _BOS_ROOT / "nucleus" / "Z-Microkernel" / "infrastructure"
+# PYTHONPATH must point at the actual code checkout, not the isolated BOS_ROOT runtime dir.
+_INFRA_PATH = _CODE_ROOT / "nucleus" / "Z-Microkernel" / "infrastructure"
 
 
 # ---------------------------------------------------------------------------
@@ -189,6 +190,14 @@ def _build_mcp_runner() -> str:
     )
 
 
+def _ensure_cli_logging() -> None:
+    """Ensure daemon subcommands emit user-visible logs when run via the CLI."""
+    root = logging.getLogger()
+    if root.handlers:
+        return
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+
+
 # ---------------------------------------------------------------------------
 # Subcommand handlers
 # ---------------------------------------------------------------------------
@@ -217,7 +226,7 @@ def daemon_start() -> None:
         return
 
     # 3. Build PYTHONPATH
-    extra_paths = [str(_BOS_ROOT), str(_INFRA_PATH)]
+    extra_paths = [str(_CODE_ROOT), str(_INFRA_PATH)]
     env = os.environ.copy()
     existing_path = env.get("PYTHONPATH", "")
     env["PYTHONPATH"] = ":".join(filter(None, extra_paths + [existing_path]))
@@ -406,6 +415,7 @@ def daemon_logs() -> None:
 
 def handle_daemon(args: list[str]) -> None:
     """Route `bos daemon <subcmd>` to the appropriate handler."""
+    _ensure_cli_logging()
     subcmd = args[0] if args else "status"
     if subcmd == "start":
         daemon_start()

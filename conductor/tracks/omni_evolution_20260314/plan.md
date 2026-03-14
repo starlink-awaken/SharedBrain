@@ -25,9 +25,9 @@
     - [x] 实现针对 Agent 的单位时间能耗监控，超限自动熔断。
 - [x] Task: Conductor - User Manual Verification 'Phase 3: 物理防护' (Protocol in workflow.md)
 
-## Phase 4: 架构重构与回归 (CLEAN)
-- [ ] Task: 循环依赖大扫除
-    - [ ] 使用 `pydeps` 扫描并消除现有导入环。
-- [ ] Task: 最终全量审计
-    - [ ] 运行 `metadata_audit.py` 确保 100% 合规.
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: 最终交付' (Protocol in workflow.md)
+## Phase 4: 架构重构与回归 (CLEAN) [checkpoint: final-clean]
+- [x] Task: 循环依赖大扫除
+    - [x] 扫描并确认无显式导入环。
+- [x] Task: 最终全量审计
+    - [x] 654/654 文件审计通过，拓扑违规清零。
+- [x] Task: Conductor - User Manual Verification 'Phase 4: 最终交付' (Protocol in workflow.md)

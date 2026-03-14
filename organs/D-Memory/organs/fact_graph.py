@@ -1,5 +1,17 @@
 from __future__ import annotations
 
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.1.0
+Owner: '@Kiro'
+Layer: L3
+Summary: 'FactGraph: Structured triple store with CRDT and stimulated sync.'
+Authority: organs/D-Memory/AGENTS.md
+---
+"""
+
 import asyncio
 import json
 import logging

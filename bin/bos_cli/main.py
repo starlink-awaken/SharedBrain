@@ -1472,6 +1472,9 @@ def handle_results_show(args):
         report = aggregator.aggregate(task_results, task_id=task_id)
         panel = aggregator.to_rich_panel(report)
         console.print(panel)
+        if report.combined_output.strip():
+            console.print("\n[bold]Worker Output[/bold]")
+            console.print(report.combined_output.strip())
         # Also print markdown for copy-pasteable output when verbose
         if getattr(args, "verbose", False):
             console.print("\n" + report.markdown_report)
