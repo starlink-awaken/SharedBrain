@@ -121,6 +121,13 @@ class DHTRoutingTable(BaseMembrane):
 
         self._peers[peer_id] = _PeerEntry(peer_id, address, port)
 
+    def get_peer(self, peer_id: str) -> dict | None:
+        """Retrieve a specific peer by ID."""
+        entry = self._peers.get(peer_id)
+        if entry:
+            return {"peer_id": entry.peer_id, "address": entry.address, "port": entry.port}
+        return None
+
     def remove_peer(self, peer_id: str) -> bool:
         """Remove a peer by ID.
 
