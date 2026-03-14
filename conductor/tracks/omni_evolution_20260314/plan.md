@@ -18,12 +18,12 @@
     - [x] 对接 `AutoFixEngine` 进行元数据强制对齐 (AutoFixEngine.fix_metadata)。
 - [x] Task: Conductor - User Manual Verification 'Phase 2: AI 智能' (Protocol in workflow.md)
 
-## Phase 3: Eternal Pulse 物理盾 (SHIELD)
-- [ ] Task: 细胞膜限流器
-    - [ ] 在 `BaseMembrane` 中集成令牌桶 (Token Bucket) 算法。
-- [ ] Task: EU 熔断机制
-    - [ ] 实现针对 Agent 的单位时间能耗监控，超限自动熔断。
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: 物理防护' (Protocol in workflow.md)
+## Phase 3: Eternal Pulse 物理盾 (SHIELD) [checkpoint: shield-live]
+- [x] Task: 细胞膜限流器 7129c7c
+    - [x] 在 `BaseMembrane` 中集成令牌桶 (Token Bucket) 算法。
+- [x] Task: EU 熔断机制 66d9e71
+    - [x] 实现针对 Agent 的单位时间能耗监控，超限自动熔断。
+- [x] Task: Conductor - User Manual Verification 'Phase 3: 物理防护' (Protocol in workflow.md)
 
 ## Phase 4: 架构重构与回归 (CLEAN)
 - [ ] Task: 循环依赖大扫除
