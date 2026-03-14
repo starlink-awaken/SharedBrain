@@ -24,7 +24,10 @@
     - [x] 联动 `D-Execution` 的 `ToolRegistry` 动态注册生成的工具。
 - [x] Task: Conductor - User Manual Verification 'Phase 3: 功能生长' (Protocol in workflow.md)
 
-## Phase 4: 全局稳定性与演化测试 (P2)
-- [~] Task: 模拟“饥饿”与“生长”压力测试
-- [ ] Task: 更新架构事实 NKS
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: 最终交付' (Protocol in workflow.md)
+## Phase 4: 全局稳定性与演化测试 (P2) [checkpoint: final]
+- [x] Task: 模拟“饥饿”与“生长”压力测试
+    - [x] 运行了 `tests/integration/test_growth_and_shield.py`，顺利拦截意图漂移并自动生成热加载工具。
+- [x] Task: 更新架构事实 NKS
+    - [x] 5 项新演化能力成功结晶。
+- [x] Task: Conductor - User Manual Verification 'Phase 4: 最终交付' (Protocol in workflow.md)
+
