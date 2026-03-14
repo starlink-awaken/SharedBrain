@@ -31,3 +31,4 @@
     - [x] 5 项新演化能力成功结晶。
 - [x] Task: Conductor - User Manual Verification 'Phase 4: 最终交付' (Protocol in workflow.md)
 
+\n## Phase: Review Fixes\n- [x] Task: Apply review suggestions (RLock, get_peer, baseline update)
