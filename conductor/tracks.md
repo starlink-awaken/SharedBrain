@@ -65,3 +65,8 @@ This file tracks all major tracks for the project. Each track has its own detail
   - [x] Phase 2: AI 驱动自愈 (LLM) 完成
   - [x] Phase 3: 物理资源盾 (RateLimit/Breaker) 完成
   - [x] Phase 4: 架构重构与合规性清理完成
+
+---
+
+- [ ] **Track: 全域架构治理、Mock 清理与资产同步 (Grand Cleanup)**
+*Link: [./tracks/grand_cleanup_20260314/](./tracks/grand_cleanup_20260314/)*
