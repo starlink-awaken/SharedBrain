@@ -477,6 +477,9 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
         """
         # [PB-5] 物理限流检查 (RPS Protection)
         self._check_rate_limit()
+        
+        # [PB-5] 能耗熔断检查 (EU Protection)
+        self._check_circuit_breaker()
 
         # 执行代谢检查 (跨膜税)
         self._constraint_check(f"action_call: {action}")
@@ -562,6 +565,27 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
     _DEFAULT_RATE = 10.0 # 每秒生成的令牌数 (RPS)
     _DEFAULT_CAPACITY = 20.0 # 桶容量
 
+    # [PB-5] EU 熔断器 (Circuit Breaker)
+    _energy_windows: dict[str, list[tuple[float, float]]] = {} # {organ_id: [(timestamp, amount)]}
+    _MAX_EU_PER_WINDOW = 50.0 # 窗口内最大能耗
+    _WINDOW_SIZE_S = 60.0 # 窗口大小 (秒)
+
+    def _check_circuit_breaker(self) -> None:
+        """[PB-5] 检查是否触发能耗熔断。"""
+        now = time.time()
+        with BaseMembrane._acc_lock:
+            history = BaseMembrane._energy_windows.get(self.organ_id, [])
+            # 1. 清理过期记录
+            history = [h for h in history if now - h[0] <= self._WINDOW_SIZE_S]
+            
+            # 2. 计算当前窗口总能耗
+            total_eu = sum(h[1] for h in history)
+            if total_eu > self._MAX_EU_PER_WINDOW:
+                _log.critical(f"🔥 [Circuit Breaker] Tripped for {self.organ_name}! Total EU in window: {total_eu:.2f}")
+                raise PermissionError(f"Circuit breaker tripped for {self.organ_name}. Energy starvation guard active.")
+            
+            BaseMembrane._energy_windows[self.organ_id] = history
+
     def _check_rate_limit(self) -> None:
         """[PB-5] 执行令牌桶限流检查。"""
         now = time.time()
@@ -604,7 +628,13 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
         tax = round(amount * multiplier, 4)
         self.energy_consumed += tax
 
-        # 3. 累积上报 (Throttling: 每累积 1.0 EU 或每 5s 上报一次)
+        # 3. 记录到熔断器流水
+        with BaseMembrane._acc_lock:
+            if self.organ_id not in BaseMembrane._energy_windows:
+                BaseMembrane._energy_windows[self.organ_id] = []
+            BaseMembrane._energy_windows[self.organ_id].append((now, tax))
+
+        # 4. 累积上报 (Throttling: 每累积 1.0 EU 或每 5s 上报一次)
         with BaseMembrane._acc_lock:
             acc = BaseMembrane._energy_acc.get(self.organ_id, 0.0) + tax
             BaseMembrane._energy_acc[self.organ_id] = acc
