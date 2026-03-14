@@ -27,6 +27,13 @@ class HealthThresholdTrigger:
     """
 
     def __init__(self, threshold: float = 0.8, check_interval: float = 60.0):
+        """
+        Initialize the trigger.
+
+        Args:
+            threshold: Health score threshold (0.0 - 1.0).
+            check_interval: Seconds between checks.
+        """
         self.oracle = MetricsOracle()
         self.threshold = threshold
         self.check_interval = check_interval
@@ -35,6 +42,12 @@ class HealthThresholdTrigger:
         self._task: Optional[asyncio.Task] = None
 
     def add_handler(self, handler: Callable[[float, dict], Any]):
+        """
+        Register a new recovery handler.
+
+        Args:
+            handler: Callable taking (score, context).
+        """
         self.handlers.append(handler)
 
     async def start(self):

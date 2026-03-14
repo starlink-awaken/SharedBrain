@@ -24,11 +24,23 @@ class SelfHealer:
     """
 
     def __init__(self, trigger: HealthThresholdTrigger):
+        """
+        Initialize healer with a trigger.
+
+        Args:
+            trigger: HealthThresholdTrigger instance.
+        """
         self.trigger = trigger
         self.trigger.add_handler(self.heal)
 
     async def heal(self, score: float, context: dict):
-        """核心自愈逻辑"""
+        """
+        核心自愈逻辑.
+
+        Args:
+            score: Current health score.
+            context: Dictionary with slo_report and other metrics.
+        """
         _log.info(f"🚑 [SelfHealer] Initiating recovery sequence (Score: {score*100:.1f}/100)")
         
         slo_report = context.get("slo_report", [])
