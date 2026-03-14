@@ -33,9 +33,9 @@ To cultivate a self-sustaining, autonomous Digital Lifeform OS (B-OS) that opera
 8. **D-Domains (Organs)**:
    - **D-Execution**: Task orchestration, parallel symphony execution, and intent-to-action mapping. Featuring **Master Role Governance** for multi-stage approval, **Task Workspace Isolation (Git Worktree)**, and AST-based structural merging.
    - **D-Economy**: Resource management with physical grounding (CPU/IO mapping) and metabolic starvation circuit breakers.
-   - **D-Immunity**: Semantic auditing and physical boundary enforcement. Featuring dynamic agent freezing and auto-triggering self-heal loops based on violation frequency.
-   - **D-Memory**: Multi-tiered knowledge retention including a **Structured Blackboard (Fact Graph)** for deep logical reasoning and semantic indexing.
-   - **D-Genesis**: Archetype extraction and **Autonomous Evolution (Genesis Recursion)**, enabling the solidification of successful project workflows into permanent `Z-Spore` archetypes.
+   - **D-Immunity**: Semantic auditing and physical boundary enforcement. Featuring dynamic agent freezing, auto-triggering self-heal loops based on violation frequency, and **Sovereign Shield Intent Auditing**, which actively detects and blocks agents exhibiting "Intent Drift".
+   - **D-Memory**: Multi-tiered knowledge retention including a **Structured Blackboard (Fact Graph)** for deep logical reasoning and semantic indexing, backed by a **Distributed Intelligence Matrix** for streaming federated queries across the P2P swarm via CRDT.
+   - **D-Genesis**: Archetype extraction and **Autonomous Evolution (Genesis Recursion)**, enabling the solidification of successful project workflows into permanent `Z-Spore` archetypes, powered by a **Neural Growth Circuit (Tool Factory)** that autonomously synthesizes, validates, and hot-reloads missing Python tools.
    - **D-Excretion**: Garbage collection and history archiving.
 9. **B-OS Daemon & CLI**: A continuous heartbeat process (`bos_daemon`) serving API requests from a lightweight, rich-text terminal client (`bos_cli`) equipped with live TUI dashboards, task intention spinners, and Swarm P2P node visualizers.
 
