@@ -75,3 +75,8 @@ This file tracks all major tracks for the project. Each track has its own detail
   - [x] Phase 3: 资产与文档全量同步完成
   - [x] Phase 4: 质量回归与合规收官完成
 
+---
+
+- [ ] **Track: 产品全功能“极客”审计与修复 (Geek Audit & Fix)**
+*Link: [./tracks/geek_audit_20260314/](./tracks/geek_audit_20260314/)*
+
