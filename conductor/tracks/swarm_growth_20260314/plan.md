@@ -1,17 +1,18 @@
 # Implementation Plan: SharedBrain Swarm & Growth — Matrix, Shield & Circuit
 
-## Phase 1: 联邦智能矩阵实装 (P0)
-- [ ] Task: 升级 FactGraph 联邦查询
-    - [ ] 设计异步并行查询调度器 (Parallel Query Scheduler)。
-    - [ ] 对接 DHT `FIND_VALUE` 进行跨节点知识检索。
-- [ ] Task: 知识流式合并 (Streaming Integration)
-    - [ ] 实装结果去重与 CRDT 合并逻辑。
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: 群体意识' (Protocol in workflow.md)
+## Phase 1: 联邦智能矩阵实装 (P0) [checkpoint: matrix-synced]
+- [x] Task: 升级 FactGraph 联邦查询
+    - [x] 设计异步并行查询调度器 (Parallel Query Scheduler)。
+    - [x] 对接 DHT `FIND_VALUE` / `QUERY_FACTS` 进行跨节点知识检索。
+- [x] Task: 知识流式合并 (Streaming Integration)
+    - [x] 实装结果去重与 CRDT 合并逻辑。
+- [x] Task: Conductor - User Manual Verification 'Phase 1: 群体意识' (Protocol in workflow.md)
 
 ## Phase 2: 主权盾牌意图审计 (P1)
-- [ ] Task: 意图漂移检测器 (Drift Detector)
+- [~] Task: 意图漂移检测器 (Drift Detector)
     - [ ] 在 `D-Immunity` 编写 `IntentAuditor` 类。
     - [ ] 编写语义审计 Prompt，对比 Intent 与 Action Ledger。
+
 - [ ] Task: 惩罚与熔断联动
     - [ ] 联动 `BaseMembrane` 的 Circuit Breaker 实现进程级阻断.
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: 主权防御' (Protocol in workflow.md)

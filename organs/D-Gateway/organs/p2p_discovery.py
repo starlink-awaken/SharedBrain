@@ -222,6 +222,11 @@ class P2PDiscovery(BaseMembrane):
         if hasattr(self, "dht") and self.dht:
             await self.dht.broadcast_facts(facts)
 
+    async def query_facts(self, query_params: dict[str, Any]) -> list[dict[str, Any]]:
+        """向 P2P 邻居广播查询请求并收集事实"""
+        if hasattr(self, "dht") and self.dht:
+            return await self.dht.query_facts(query_params)
+        return []
 
 # ---------------------------------------------------------------------------
 # P2PDiscovery → SynapseLink bridge (M3)

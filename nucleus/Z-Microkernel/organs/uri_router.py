@@ -93,6 +93,12 @@ def _register_genesis_domain_routes(router: Any) -> None:
     registrar = importlib.import_module("organs.D_Genesis.organs.uri_registrar")
     registrar.register_genesis_routes(router)
 
+
+def _register_gateway_domain_routes(router: Any) -> None:
+    """Delegate D-Gateway route registration to the domain-owned registrar."""
+    registrar = importlib.import_module("organs.D_Gateway.organs.uri_registrar")
+    registrar.register_gateway_routes(router)
+
 # --- end D-Monitoring AOP ---
 
 try:
@@ -174,28 +180,11 @@ class URIRouter:
         # 注册跨域 stub handlers (PB-4: BOS-URI cross-domain coverage)
         self._register_cross_domain_stubs()
 
-        # [PB-5] 注册 P2P 广播路由 (Domain: gateway, Resource: p2p, Action: broadcast)
-        def _p2p_broadcast_handler(uri: str, params: dict):
-            _log.info(f"[URIRouter] _p2p_broadcast_handler invoked for {uri}")
-            try:
-                p2p_module = importlib.import_module("organs.D_Gateway.organs.p2p_discovery")
-                p2p = p2p_module.get_p2p()
-                if p2p is None:
-                    _log.warning("[URIRouter] get_p2p() returned None")
-                    return None
-                _log.info(f"[URIRouter] Calling p2p.broadcast_facts with {len(params.get('facts', []))} facts")
-                # 这是一个 async 方法，call() 会负责调度它
-                return p2p.broadcast_facts(params.get("facts", []))
-            except Exception as exc:
-                _log.warning(f"P2P broadcast handler failed: {exc}")
-                return None
-
-        # 核心：使用 action 细分资源
-        if "gateway" not in self.routes:
-            self.routes["gateway"] = {}
-        self.routes["gateway"]["p2p/broadcast"] = _p2p_broadcast_handler
-        # 兼容旧式解析逻辑
-        self.routes["gateway"]["p2p"] = _p2p_broadcast_handler
+        # Delegate to domain-owned registrars
+        try:
+            _register_gateway_domain_routes(self)
+        except (ImportError, Exception) as exc:
+            _log.debug("[URIRouter] Gateway domain skipped: %s", exc)
 
         _log.info(
             "[*] URIRouter (Enhanced) initialized with performance monitoring, fast path caching, and metrics collection"

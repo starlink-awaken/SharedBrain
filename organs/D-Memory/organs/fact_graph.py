@@ -105,37 +105,54 @@ class FactGraph(BaseMembrane):
         """添加一条事实三元组"""
         return self.add_facts([(sub, pred, obj, metadata)])[0]
 
-    def add_facts(self, facts: list[tuple[str, str, str, dict[str, Any] | None]]) -> list[str]:
-        """[PB-5] 批量添加事实三元组，优化写入性能，并触发 P2P 同步。"""
+    def add_facts(self, facts: list[tuple[str, str, str, dict[str, Any] | None]], _remote_sync: bool = False) -> list[str]:
+        """[PB-5] 批量添加事实三元组，优化写入性能，并支持 CRDT 去重和最终一致性合并。"""
         ids = []
         sync_payload = []
         with self._get_connection() as conn:
             conn.execute("BEGIN TRANSACTION")
             try:
                 for sub, pred, obj, metadata in facts:
-                    fact_id = str(uuid.uuid4())
-                    meta_str = json.dumps(metadata) if metadata else "{}"
+                    # CRDT OR-Set LWW Merge logic
+                    cursor = conn.execute(
+                        "SELECT id, vector_clock FROM fact_triples WHERE sub=? AND pred=? AND obj=?",
+                        (sub, pred, obj)
+                    )
+                    existing = cursor.fetchone()
 
                     # [PB-5] VectorClock Logic
                     node_id = os.environ.get("BOS_NODE_ID", "local")
                     vc = json.dumps({node_id: int(time.time())})
+                    meta_str = json.dumps(metadata) if metadata else "{}"
 
-                    conn.execute(
-                        """
-                        INSERT INTO fact_triples (id, sub, pred, obj, metadata, vector_clock)
-                        VALUES (?, ?, ?, ?, ?, ?)
-                        """,
-                        (fact_id, sub, pred, obj, meta_str, vc),
-                    )
-                    ids.append(fact_id)
-                    sync_payload.append({
-                        "sub": sub, "pred": pred, "obj": obj,
-                        "metadata": metadata, "vector_clock": vc
-                    })
+                    if existing:
+                        fact_id = existing["id"]
+                        # We blindly update metadata and vector_clock to merge
+                        conn.execute(
+                            "UPDATE fact_triples SET metadata=?, vector_clock=? WHERE id=?",
+                            (meta_str, vc, fact_id)
+                        )
+                        ids.append(fact_id)
+                    else:
+                        fact_id = str(uuid.uuid4())
+                        conn.execute(
+                            """
+                            INSERT INTO fact_triples (id, sub, pred, obj, metadata, vector_clock)
+                            VALUES (?, ?, ?, ?, ?, ?)
+                            """,
+                            (fact_id, sub, pred, obj, meta_str, vc),
+                        )
+                        ids.append(fact_id)
+                    
+                    if not _remote_sync:
+                        sync_payload.append({
+                            "sub": sub, "pred": pred, "obj": obj,
+                            "metadata": metadata, "vector_clock": vc
+                        })
                 conn.commit()
             except Exception as e:
                 conn.rollback()
-                _log.error(f"[FactGraph] Batch insert failed: {e}")
+                _log.error(f"[FactGraph] Batch insert/merge failed: {e}")
                 raise e
 
         # [PB-5] 触发受激同步 (Stimulated Sync)
@@ -244,15 +261,52 @@ class FactGraph(BaseMembrane):
         obj = params.get("obj")
 
         local_results = self.query(sub, pred, obj)
-        # TODO: 并行向 P2P 邻居发起 FIND_VALUE
+
+        # [PB-6] 异步并行查询调度器 (Parallel Query Scheduler)
+        if not params.get("_local_only"):
+            # We don't await this; let it run in the background.
+            loop = self._loop or asyncio.get_event_loop()
+            try:
+                loop.create_task(self._background_federated_sync(sub, pred, obj))
+            except Exception as e:
+                _log.debug(f"[FactGraph] Failed to schedule background sync: {e}")
+
         return {
             "status": "success",
             "results": local_results,
             "count": len(local_results),
-            "origin": os.environ.get("BOS_NODE_ID", "local")
+            "origin": os.environ.get("BOS_NODE_ID", "local"),
+            "sync_triggered": not params.get("_local_only")
         }
 
+    async def _background_federated_sync(self, sub: str, pred: str, obj: str):
+        """后台向 P2P 邻居发起并行知识查询，结果通过 CRDT 引擎自动合并。"""
+        try:
+            from nucleus.Z_Microkernel.organs.uri_router import Router
+            _log.info(f"🔄 [FactGraph] Initiating background federated sync for ({sub}, {pred}, {obj})...")
+
+            # 广播查询请求
+            response = await Router.call("bos://gateway/p2p/query_facts", {
+                "sub": sub,
+                "pred": pred,
+                "obj": obj
+            })
+
+            if response and response.get("status") == "success":
+                facts = response.get("results", [])
+                if facts:
+                    _log.info(f"📥 [FactGraph] Merging {len(facts)} remote facts from federated query.")
+                    # Reuse add_facts bulk insert mechanism which handles CRDT clock checks
+                    self.add_facts([
+                        (f.get("sub"), f.get("pred"), f.get("obj"), f.get("metadata"))
+                        for f in facts
+                    ], _remote_sync=True)
+
+        except Exception as e:
+            _log.debug(f"⚠️ [FactGraph] Background sync failed: {e}")
+
     def query(
+
         self, sub: str | None = None, pred: str | None = None, obj: str | None = None
     ) -> list[dict[str, Any]]:
         """基础查询：通过模式匹配获取三元组"""

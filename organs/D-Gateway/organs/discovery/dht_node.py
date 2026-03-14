@@ -114,6 +114,19 @@ class DHTNode:
                 
                 response = {"status": "success", "received": len(facts), "persisted": success_count}
 
+            elif rpc_type == "QUERY_FACTS":
+                params = request.get("query", {})
+                from nucleus.Z_Microkernel.organs.uri_router import Router
+                try:
+                    params["_local_only"] = True
+                    # Retrieve local results to serve back to requester
+                    res = await Router.call("bos://memory/fact/query", params)
+                    results = res.get("results", []) if isinstance(res, dict) else []
+                    response = {"status": "success", "facts": results}
+                except Exception as exc:
+                    _log.debug(f"[DHT] Failed to query local facts: {exc}")
+                    response = {"status": "error", "message": str(exc)}
+
             writer.write(json.dumps(response).encode())
             await writer.drain()
         except (
@@ -226,3 +239,25 @@ class DHTNode:
         if tasks:
             await asyncio.gather(*tasks)
             _log.info(f"📤 [DHT] Broadcasted {len(facts)} facts to {len(peers)} peers.")
+
+    async def query_facts(self, query_params: dict[str, Any]) -> list[dict[str, Any]]:
+        """[PB-5] Query facts from known neighbors."""
+        peers = self.routing_table.get_all_peers()
+        if not peers:
+            return []
+
+        tasks = []
+        for peer in peers:
+            tasks.append(self.call_rpc(peer["address"], peer["port"], {
+                "rpc": "QUERY_FACTS",
+                "query": query_params
+            }))
+
+        responses = await asyncio.gather(*tasks, return_exceptions=True)
+        all_facts = []
+        for res in responses:
+            if isinstance(res, dict) and res.get("status") == "success":
+                all_facts.extend(res.get("facts", []))
+        
+        _log.info(f"🔍 [DHT] Queried {len(peers)} peers, found {len(all_facts)} remote facts.")
+        return all_facts
