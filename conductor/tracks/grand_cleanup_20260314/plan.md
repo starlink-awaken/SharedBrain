@@ -1,12 +1,13 @@
 # Implementation Plan: 全域架构治理、Mock 清理与资产同步 (Grand Cleanup)
 
-## Phase 1: 全域审计与负债识别 (P0)
-- [ ] Task: 全量 Mock/TODO 扫描与识别
-    - [ ] 编写扫描脚本，定位所有包含 "mock"、"TODO"、"fake" 的代码。
-    - [ ] 导出审计清单，分类为“待真实化”或“待记录负债”。
-- [ ] Task: 近期音轨回归 Review
-    - [ ] 针对 `Global Stability Cleanup` 和 `Omni-Evolution` 的代码进行二次对齐检查。
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: 审计与识别' (Protocol in workflow.md)
+## Phase 1: 全域审计与负债识别 (P0) [checkpoint: 5ea51fc]
+- [x] Task: 全量 Mock/TODO 扫描与识别
+    - [x] 编写并运行 `bin/devtools/governance/scan_debts.py`。
+    - [x] 导出 `DEBT_AUDIT_LIST.md`，识别出 320 处实现层负债。
+- [x] Task: 近期音轨回归 Review
+    - [x] 针对 `Global Stability Cleanup` 和 `Omni-Evolution` 的代码进行二次对齐检查。
+    - [x] 识别出 SelfHealer、EvolutionForge 和 P2P Sync 中的残留 Mock。
+- [x] Task: Conductor - User Manual Verification 'Phase 1: 审计与识别' (Protocol in workflow.md)
 
 ## Phase 2: Mock 真实化与逻辑加固 (P1)
 - [ ] Task: LLM 诊断与策略真实化
