@@ -9,15 +9,18 @@
     - [x] 识别出 SelfHealer、EvolutionForge 和 P2P Sync 中的残留 Mock。
 - [x] Task: Conductor - User Manual Verification 'Phase 1: 审计与识别' (Protocol in workflow.md)
 
-## Phase 2: Mock 真实化与逻辑加固 (P1)
-- [ ] Task: LLM 诊断与策略真实化
-    - [ ] 替换 `SelfHealer` 中的 Mock 策略生成为真实的 `D-Execution` LLM 调用。
-    - [ ] 替换 `EvolutionForge` 中的模拟逻辑。
-- [ ] Task: 确定性逻辑加固
-    - [ ] 将临时 Stub 函数改为符合架构预期的确定性实现。
-- [ ] Task: 债务正式追踪
-    - [ ] 更新 `TECHNICAL_DEBT.md`，录入无法立即修复的问题。
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Mock 真实化' (Protocol in workflow.md)
+## Phase 2: Mock 真实化与逻辑加固 (P1) [checkpoint: f76a7f0]
+- [x] Task: LLM 诊断与策略真实化 4250195
+    - [x] 替换 `SelfHealer` 中的 Mock 策略生成为真实的 `D-Execution` LLM 调用。
+    - [x] 替换 `EvolutionForge` 中的模拟逻辑（实装 LLM-ROI 评分）。
+    - [x] 修正了 `llm_provider` 在 `D-Execution` 中的 Mock 实现。
+- [x] Task: 确定性逻辑加固 f76a7f0
+    - [x] 升级 `swarm.py` 移除模拟执行休眠。
+    - [x] 升级 `peer_discovery.py` 将模拟 ping 替换为真 DHT RPC 调用。
+    - [x] 联动 `DHTNode` 与 `D-Memory` 实现真实 Facts 同步。
+- [x] Task: 债务正式追踪 f76a7f0
+    - [x] 建立 `TECHNICAL_DEBT.md` 并录入 4 项长期追踪债务。
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Mock 真实化' (Protocol in workflow.md)
 
 ## Phase 3: 资产与文档全量同步 (P1)
 - [ ] Task: NKS 事实同步 (Crystallization)
