@@ -1,13 +1,13 @@
 # Implementation Plan: SharedBrain Omni-Evolution — Memory, Intelligence & Shield
 
-## Phase 1: 分布式知识同步 (SYNC)
+## Phase 1: 分布式知识同步 (SYNC) [checkpoint: sync-ready]
 - [x] Task: CRDT 核心实装 cee64c5
     - [x] 在 `organs/D-Memory/organs/core/` 实现 `crdt_engine.py` (OR-Set)。
     - [x] 为 `FactGraph` 增加 `VectorClock` 字段。
-- [ ] Task: P2P 广播联动
-    - [ ] 扩展 `DHTNode` 支持 `SYNC_FACTS` RPC。
-    - [ ] 实装“受激同步”逻辑：本地写入 Fact 时触发邻近节点广播。
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: 共同记忆' (Protocol in workflow.md)
+- [x] Task: P2P 广播联动 5554f94
+    - [x] 扩展 `DHTNode` 支持 `SYNC_FACTS` RPC。
+    - [x] 实装“受激同步”逻辑：本地写入 Fact 时触发邻近节点广播。
+- [x] Task: Conductor - User Manual Verification 'Phase 1: 共同记忆' (Protocol in workflow.md)
 
 ## Phase 2: AI 驱动的架构自愈 (HEAL)
 - [ ] Task: LLM 诊断管道
