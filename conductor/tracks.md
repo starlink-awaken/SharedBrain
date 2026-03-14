@@ -75,12 +75,3 @@ This file tracks all major tracks for the project. Each track has its own detail
   - [x] Phase 3: 资产与文档全量同步完成
   - [x] Phase 4: 质量回归与合规收官完成
 
----
-
-- [x] **Track: SharedBrain 全域进阶 — 群体智能、主权审计与神经生长 (Swarm & Growth)**
-*Link: [./tracks/swarm_growth_20260314/](./tracks/swarm_growth_20260314/)*
-  - [x] Phase 1: 联邦智能矩阵实装完成
-  - [x] Phase 2: 主权盾牌意图审计完成
-  - [x] Phase 3: 神经生长回路完成
-  - [x] Phase 4: 全局稳定性与演化测试完成
-
