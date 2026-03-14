@@ -167,15 +167,11 @@ def agent_receive(target: str, mark_read: bool = True) -> str:
     return "\n".join(output)
 
 
+# [PB-5] Canonical import — no more sys.path hacks.
 try:
-    import os
-    import sys
-
-    _project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
-    sys.path.insert(0, _project_root)
-    global_forge = __import__("organs.D_Genesis.organs.evolution_forge", fromlist=["global_forge"]).global_forge  # noqa: F401
+    from organs.D_Genesis.organs.evolution_forge import global_forge
 except ImportError:
-    pass
+    global_forge = None
 
 
 @mcp.tool()
@@ -284,7 +280,7 @@ def workflow_status() -> str:
 def read_memory(uri: str, token: str) -> str:
     """Read long-term memory for your specific role. Requires cryptographic token."""
     try:
-        global_memory_gateway = __import__("organs.D_Memory.organs.memory_gateway", fromlist=["global_memory_gateway"]).global_memory_gateway
+        from organs.D_Memory.organs.memory_gateway import global_memory_gateway
 
         memories = global_memory_gateway.read_memory(uri, token)
         if not memories:
@@ -294,7 +290,7 @@ def read_memory(uri: str, token: str) -> str:
         for m in memories:
             output.append(f"[{m['timestamp']}] {m['content']}")
         return "\n".join(output)
-    except PermissionError as e:
+    except (PermissionError, ImportError) as e:
         return f"CRITICAL SECURITY ALERT: {e}"
     except (TypeError, ValueError, OSError, RuntimeError) as e:
         return f"Error: {e}"
@@ -305,16 +301,16 @@ def write_memory(uri: str, token: str, content: str) -> str:
     """Write to your role's long-term memory. Requires cryptographic token."""
     try:
         if "vss" in uri:
-            global_vector_gateway = __import__("organs.D_Memory.organs.vector_memory_gateway", fromlist=["global_vector_gateway"]).global_vector_gateway
+            from organs.D_Memory.organs.vector_memory_gateway import global_vector_gateway
 
             mem_id = global_vector_gateway.write_memory(uri, token, content)
             return f"Vector Memory successfully crystallized. ID: {mem_id}"
         else:
-            global_memory_gateway = __import__("organs.D_Memory.organs.memory_gateway", fromlist=["global_memory_gateway"]).global_memory_gateway
+            from organs.D_Memory.organs.memory_gateway import global_memory_gateway
 
             mem_id = global_memory_gateway.write_memory(uri, token, content)
             return f"Memory successfully crystallized. ID: {mem_id}"
-    except PermissionError as e:
+    except (PermissionError, ImportError) as e:
         return f"CRITICAL SECURITY ALERT: {e}"
     except (TypeError, ValueError, OSError, RuntimeError) as e:
         return f"Error: {e}"
@@ -327,7 +323,7 @@ def search_memory(uri: str, token: str, query: str, limit: int = 3) -> str:
     Requires cryptographic token. Use this to find relevant past experiences or codebase context.
     """
     try:
-        global_vector_gateway = __import__("organs.D_Memory.organs.vector_memory_gateway", fromlist=["global_vector_gateway"]).global_vector_gateway
+        from organs.D_Memory.organs.vector_memory_gateway import global_vector_gateway
 
         memories = global_vector_gateway.search_memory(uri, token, query, limit)
         if not memories:
@@ -338,7 +334,7 @@ def search_memory(uri: str, token: str, query: str, limit: int = 3) -> str:
             score = round((1.0 - m["distance"]) * 100, 2)  # rough percentage
             output.append(f"[{m['timestamp']}] [Match: {score}%] {m['content']}")
         return "\n".join(output)
-    except PermissionError as e:
+    except (PermissionError, ImportError) as e:
         return f"CRITICAL SECURITY ALERT: {e}"
     except (TypeError, ValueError, OSError, RuntimeError) as e:
         return f"Error: {e}"
@@ -351,17 +347,7 @@ def read_bos_memory(uri: str) -> str:
     URI format: bos://memory/workspace/{task_id}/{artifact_name}
     """
     try:
-        import os
-        import sys
-
-        _project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-        if _project_root not in sys.path:
-            sys.path.insert(0, _project_root)
-        _memory_path = os.path.join(_project_root, "organs", "D-Memory", "organs")
-        if _memory_path not in sys.path:
-            sys.path.insert(0, _memory_path)
-
-        from holo_memory import HoloMemory
+        from organs.D_Memory.organs.holo_memory import HoloMemory
 
         memory = HoloMemory()
         content = memory.read(uri)
@@ -379,17 +365,7 @@ def write_bos_memory(uri: str, content: str) -> str:
     URI format: bos://memory/workspace/{task_id}/{artifact_name}
     """
     try:
-        import os
-        import sys
-
-        _project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-        if _project_root not in sys.path:
-            sys.path.insert(0, _project_root)
-        _memory_path = os.path.join(_project_root, "organs", "D-Memory", "organs")
-        if _memory_path not in sys.path:
-            sys.path.insert(0, _memory_path)
-
-        from holo_memory import HoloMemory
+        from organs.D_Memory.organs.holo_memory import HoloMemory
 
         memory = HoloMemory()
         # Write to working memory, then consolidate to LTM
@@ -421,13 +397,7 @@ def governance_submit(
         dict with 'request_id', 'status', and 'message'
     """
     try:
-        import sys
-
-        _project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-        if _project_root not in sys.path:
-            sys.path.insert(0, _project_root)
-
-        ApprovalRouter = __import__("organs.D_Governance.organs.approval_router", fromlist=["ApprovalRouter"]).ApprovalRouter  # noqa: PLC0415
+        from organs.D_Governance.organs.approval_router import ApprovalRouter
 
         router = ApprovalRouter()
         enriched_payload = {

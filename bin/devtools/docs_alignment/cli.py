@@ -42,8 +42,7 @@ from pathlib import Path
 
 import click
 
-# 添加父目录到路径以便导入
-sys.path.insert(0, str(Path(__file__).parent))
+# [PB-5] # [PB-5] sys.path.insert removed. Use PYTHONPATH=. or bin/bos to run.
 
 
 def main():

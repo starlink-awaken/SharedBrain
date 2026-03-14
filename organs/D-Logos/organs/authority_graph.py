@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# ---
+# Type: Module
+# Status: ACTIVE
+# Layer: L3
+# ---
 """
 Authority Graph - 文档权威引用图谱
 
@@ -36,7 +41,7 @@ except ImportError:
     nx = None  # type: ignore
 
 # Add project root to path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+# [PB-5] sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 logging.basicConfig(
     level=logging.INFO,

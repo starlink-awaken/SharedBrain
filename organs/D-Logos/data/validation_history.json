@@ -1,11 +1,11 @@
 {
   "validations": [
     {
-      "id": "VFV-1773415218",
-      "status": "partial",
+      "id": "VV-0001",
+      "status": "valid",
       "confidence": 0.8,
-      "verified_at": 1773415218.8360908
+      "verified_at": 1773449648.502549
     }
   ],
-  "updated_at": 1773415218.836106
+  "updated_at": 1773449648.502558
 }

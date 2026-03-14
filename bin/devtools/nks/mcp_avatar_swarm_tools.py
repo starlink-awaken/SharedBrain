@@ -28,8 +28,8 @@ import sys
 import click
 
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-sys.path.insert(0, os.path.join(project_root, "nucleus"))
-sys.path.insert(0, os.path.join(project_root, "organs", "D-Execution", "organs"))
+# [PB-5] sys.path.insert(0, os.path.join(project_root, "nucleus"))
+# [PB-5] sys.path.insert(0, os.path.join(project_root, "organs", "D-Execution", "organs"))
 
 try:
     import importlib

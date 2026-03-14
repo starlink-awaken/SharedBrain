@@ -34,6 +34,12 @@ Constraint: "[!!]" (关键约束)
 
 > **Navigation guide for `bin/devtools/`** — organized by category.
 > Quick entry point: `bin/bos-dev --help`
+
+## Unified Entry Point
+
+Use `bin/bos-dev` as the primary entry point for developer workflows such as
+linting, testing, health checks, and workspace diagnostics.
+
 ## B-OS Runtime
 
 Core entry points and runtime components.
@@ -44,6 +50,15 @@ Core entry points and runtime components.
 |-----------|------|---------|
 | `bos` | `bin/bos` | Bash wrapper — resolves Python and delegates to `bos_cli.main` |
 | `bos-dev` | `bin/bos-dev` | Unified developer entry point (lint, test, check, health, …) |
+
+## Architecture
+
+The devtools surface spans four layers:
+
+- runtime entry points in `bin/`
+- dev-only utilities in `bin/devtools/`
+- operational scripts in `bin/ops/`
+- governance and metadata checks such as `bin/metadata_audit.py`
 
 ### `bin/bos_cli/` — CLI Client
 
@@ -94,6 +109,15 @@ Core entry points and runtime components.
 | `scan_hardcoded_paths.py` | `python bin/devtools/scan_hardcoded_paths.py --help` | Scan Python source for hardcoded absolute paths |
 | `scan_organs_metadata.py` | `python bin/devtools/scan_organs_metadata.py [--verbose] [--fix]` | Scan all `organs/` `.md` files for YAML metadata compliance |
 | `mcp_avatar_swarm_tools.py` | `python bin/devtools/mcp_avatar_swarm_tools.py` | Swarm discovery, orchestration, and MCP Avatar utilities |
+
+## Testing
+
+Use the runtime and devtools entry points together:
+
+- `bin/bos-dev test` for the unified developer test flow
+- `bash bin/ops/run-tests.sh` for scripted batch execution
+- `python bin/metadata_audit.py --strict` for metadata/topology validation
+
 ## Setup & Metadata Management
 
 | Tool | Command | Purpose |

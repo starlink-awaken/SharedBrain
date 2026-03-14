@@ -177,19 +177,13 @@ class P2PDiscovery(BaseMembrane):
                 self.discovered_nodes[node_id]["handshake_status"] = "COMPLETED"
                 self.discovered_nodes[node_id]["capabilities"] = result.get("capabilities")
 
-            # 注册到微内核 NodeRegistry
+            # [PB-5] Register to Kernel NodeRegistry via canonical import.
             try:
-                import sys
-
-                root = os.environ.get("BOS_ROOT", os.getcwd())
-                kernel_path = os.path.join(root, "nucleus/Z-Microkernel/organs")
-                if kernel_path not in sys.path:
-                    sys.path.insert(0, kernel_path)
-                from node_registry import Registry
+                from nucleus.Z_Microkernel.organs.node_registry import Registry
 
                 Registry.register_node(node_id, ip, port, result.get("capabilities"), verified=True)
             except (ImportError, TypeError, AttributeError, RuntimeError) as e:
-                logger.error(f"Failed to register node in Kernel: {e}")
+                logger.error(f"Failed to register node in Kernel via canonical path: {e}")
 
     def get_discovered_nodes(self) -> dict[str, dict]:
         """获取当前发现的活跃节点 (滤除过期节点)"""

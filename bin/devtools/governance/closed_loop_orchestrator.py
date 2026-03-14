@@ -26,7 +26,7 @@ import sys
 import os
 
 # Add project root to path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+# [PB-5] sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 logging.basicConfig(
     level=logging.INFO,

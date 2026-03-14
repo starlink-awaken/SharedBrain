@@ -15,13 +15,11 @@ Tags:
 """
 from __future__ import annotations
 
-import sys
+import logging
 from pathlib import Path as P
 from typing import Any
 
-# Inject paths
-sys.path.insert(0, str(P(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"))
-sys.path.insert(0, str(P(__file__).parent.parent.parent.parent / "organs" / "D-Memory" / "organs" / "nks"))
+_log = logging.getLogger(__name__)
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -33,10 +31,11 @@ except ImportError:
             pass
 
 try:
-    from graph_store import Entity, GraphStore
-    from impact_analyzer import ImpactAnalyzer
-    from query_engine import GraphQueryEngine
+    from organs.D_Memory.organs.nks.graph_store import Entity, GraphStore
+    from organs.D_Memory.organs.nks.impact_analyzer import ImpactAnalyzer
+    from organs.D_Memory.organs.nks.query_engine import GraphQueryEngine
 except ImportError:
+    _log.warning("NKS core modules unavailable via canonical import path.")
     GraphStore = None
     Entity = None
     GraphQueryEngine = None

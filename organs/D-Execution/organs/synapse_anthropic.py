@@ -109,11 +109,7 @@ class AnthropicSynapse(BaseMembrane):
             model_list = ["claude-3-5-sonnet-20240620", "claude-3-opus-20240229"]
 
         try:
-            import sys
-            _gateway_path = os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs")
-            if _gateway_path not in sys.path:
-                sys.path.insert(0, _gateway_path)
-            from cognitive_gateway import Gateway
+            from nucleus.Z_Microkernel.gateways.cognitive_gateway import Gateway
 
             for m in model_list:
                 # 基础打分逻辑

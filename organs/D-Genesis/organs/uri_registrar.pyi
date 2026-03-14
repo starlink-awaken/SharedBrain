@@ -1,0 +1,3 @@
+from typing import Any
+
+def register_genesis_routes(router: Any) -> None: ...

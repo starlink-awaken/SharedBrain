@@ -75,17 +75,12 @@ class CrossNodeRouter(BaseMembrane):
         super().__init__(metadata_path="organs/D-Gateway/organs/cross_node_router.py")
         self.registry = node_registry
         if not self.registry:
-            # 动态加载 Z-Microkernel 的 NodeRegistry
+            # [PB-5] Canonical import — no more sys.path hacks.
             try:
-                import sys
-                root = os.environ.get("BOS_ROOT", os.getcwd())
-                kernel_path = os.path.join(root, "nucleus/Z-Microkernel/organs")
-                if kernel_path not in sys.path:
-                    sys.path.insert(0, kernel_path)
-                from node_registry import Registry
+                from nucleus.Z_Microkernel.organs.node_registry import Registry
                 self.registry = Registry
             except ImportError as e:
-                logger.error(f"Failed to load NodeRegistry: {e}")
+                logger.error(f"Failed to load NodeRegistry via canonical path: {e}")
 
     async def dispatch_to_remote(self, task_payload: dict[str, Any], required_capability: str) -> dict[str, Any] | None:
         """

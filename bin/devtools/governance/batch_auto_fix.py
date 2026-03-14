@@ -24,8 +24,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-# Add project root to path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+# [PB-5] # [PB-5] sys.path.insert removed.
 
 from organs.D_Logos.organs.quality_probe import QualityProbe, ScanResult, Severity
 from organs.D_Logos.organs.auto_fix_engine import AutoFixEngine, FixType

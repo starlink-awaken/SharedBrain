@@ -227,11 +227,8 @@ class GovernanceOrchestrator:
         """Diagnose an issue."""
         # Import impact tracker if available
         try:
-            import sys
-            from pathlib import Path
-
-            sys.path.insert(0, str(Path(__file__).parent.parent))
-            from impact_tracker import ImpactTracker
+            # [PB-5] Canonical import — no more sys.path hacks.
+            from bin.devtools.monitoring.impact_tracker import ImpactTracker
 
             # Run impact analysis
             tracker = ImpactTracker(Path.cwd())

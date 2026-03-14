@@ -64,14 +64,10 @@ from typing import Any
 
 # Setup paths
 ROOT = Path(__file__).parent.parent.parent
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "organs" / "D-Memory" / "organs" / "nks"))
-sys.path.insert(0, str(ROOT / "nucleus" / "Z-Microkernel" / "organs"))
 
-# Third-party imports
-# NKS imports (direct to avoid __init__ dependencies)
-from graph_store import Entity, GraphStore, Relation
-from query_engine import CentralityScore, GraphQueryEngine
+# [PB-5] Canonical imports — no more sys.path hacks.
+from organs.D_Memory.organs.nks.graph_store import Entity, GraphStore, Relation
+from organs.D_Memory.organs.nks.query_engine import CentralityScore, GraphQueryEngine
 
 try:
     from rich import box

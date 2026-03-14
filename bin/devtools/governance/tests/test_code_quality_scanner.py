@@ -34,8 +34,6 @@ from pathlib import Path
 
 # Make sure we can import from bin.devtools
 repo_root = Path(__file__).parent.parent.parent.parent
-if str(repo_root) not in sys.path:
-    sys.path.insert(0, str(repo_root))
 
 from bin.devtools.governance import ScanContext
 from bin.devtools.governance.scanners.code_quality_scanner import CodeQualityScanner

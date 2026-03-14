@@ -50,7 +50,9 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 全面执行：深度治理、SLO 真实化与逻辑闭环**
+- [x] **Track: 全面执行：深度治理、SLO 真实化与逻辑闭环**
 *Link: [./tracks/global_stability_cleanup_20260313/](./tracks/global_stability_cleanup_20260313/)*
-  - [x] Phase 1: 运行时解耦 - URI 路由注册下放完成
-  - [x] Phase 2: TRK-017-MOT 资源驱动动机实现 - EgoEngine 干预权重集成完成
+  - [x] Phase 1: 基础设施真实化与 SLO 接入完成
+  - [x] Phase 2: 导入债务清理与类型加固完成
+  - [x] Phase 3: D-Logos 闭环与逻辑补全完成
+  - [x] Phase 4: 全量回归与资产归档完成

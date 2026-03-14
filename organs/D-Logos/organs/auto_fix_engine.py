@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# ---
+# Type: Module
+# Status: ACTIVE
+# Layer: L3
+# ---
 """
 Auto-Fix Engine - 文档问题自动修复引擎
 
@@ -34,8 +39,7 @@ except ImportError:
     yaml = None  # type: ignore
 
 # Import QualityIssue from quality_probe
-sys.path.insert(0, str(Path(__file__).parent))
-from quality_probe import QualityIssue, Severity
+from .quality_probe import QualityIssue, Severity
 
 _log = logging.getLogger(__name__)
 
@@ -87,9 +91,74 @@ class AutoFixEngine:
             FixType.FRONTMATTER: self._fix_frontmatter,
             FixType.FORMAL_SUMMARY: self._add_formal_summary_stub,
             FixType.AI_CONTEXT: self._add_ai_context_stub,
+            FixType.AUTHORITY: self._fix_authority,
         }
         
         _log.info("Auto-Fix Engine initialized")
+    
+    def fix_metadata(self, path: Path, suggested_metadata: Dict[str, Any], dry_run: bool = True) -> AutoFixResult:
+        """[PB-5] 专项修复元数据逻辑"""
+        start_time = time.time()
+        content = path.read_text(encoding='utf-8')
+        before_content = content
+        
+        # 构造一个模拟的 Issue 用于复用 _fix_frontmatter
+        from .quality_probe import QualityIssue
+        mock_issue = QualityIssue(
+            file_path=path,
+            check_type='frontmatter',
+            severity=Severity.HIGH,
+            message="Repairing metadata via fix_metadata",
+            auto_fixable=True,
+            context={'suggested_metadata': suggested_metadata, 'missing': 'entire_frontmatter'}
+        )
+        
+        # 增强型 frontmatter 修复：直接合并建议的元数据
+        if yaml is None:
+            raise ImportError("PyYAML required for metadata fix")
+            
+        match = re.search(r'^---\s*\n(.*?)\n---\s*$', content, re.DOTALL)
+        fm = yaml.safe_load(match.group(1)) if match else {}
+        fm.update(suggested_metadata)
+        fm['Updated'] = datetime.now().strftime('%Y-%m-%d')
+        
+        fm_yaml = yaml.dump(fm, default_flow_style=False, allow_unicode=True, sort_keys=False)
+        if match:
+            after_content = content.replace(match.group(0), f'---\n{fm_yaml}---')
+        else:
+            after_content = f'---\n{fm_yaml}---\n\n{content}'
+            
+        if not dry_run and after_content != before_content:
+            path.write_text(after_content, encoding='utf-8')
+            
+        return AutoFixResult(
+            file_path=path,
+            fix_type=FixType.FRONTMATTER,
+            success=after_content != before_content,
+            before=before_content,
+            after=after_content,
+            confidence=1.0,
+            requires_review=False,
+            duration_ms=(time.time() - start_time) * 1000
+        )
+
+    def _fix_authority(self, path: Path, issue: QualityIssue, content: str) -> str:
+        """修复 Authority 字段错误"""
+        suggested_auth = issue.context.get('suggested_authority', 'docs/AGENTS.md')
+        return self._update_frontmatter_field(content, 'Authority', suggested_auth)
+
+    def _update_frontmatter_field(self, content: str, field: str, value: Any) -> str:
+        """更新 frontmatter 中的单个字段"""
+        if yaml is None: return content
+        match = re.search(r'^---\s*\n(.*?)\n---\s*$', content, re.DOTALL)
+        if not match: return content
+        
+        fm = yaml.safe_load(match.group(1))
+        fm[field] = value
+        fm['Updated'] = datetime.now().strftime('%Y-%m-%d')
+        
+        fm_yaml = yaml.dump(fm, default_flow_style=False, allow_unicode=True, sort_keys=False)
+        return content.replace(match.group(0), f'---\n{fm_yaml}---')
     
     def auto_fix(self, issue: QualityIssue, 
                  content: Optional[str] = None) -> AutoFixResult:

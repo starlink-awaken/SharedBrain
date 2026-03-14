@@ -30,7 +30,7 @@ from pathlib import Path
 
 # Project root
 ROOT = Path(__file__).parent.parent.parent.parent
-sys.path.insert(0, str(ROOT))
+# [PB-5] sys.path.insert(0, str(ROOT))
 
 import click
 

@@ -53,10 +53,18 @@ class MarketAnalyzer:
         except (AttributeError, OSError):
             pass
 
-        # 2. 深度影响 (由调用方传入 Depth，这里只做系统级全局基础调节)
-        # TODO: 从 D-Execution 获取当前活跃任务数
+        # 2. 任务压力影响 (Execution Load Scarcity)
+        try:
+            from organs.D_Execution.organs.execution_coordinator import Coordinator
+            active_tasks = len(Coordinator.list_active_sessions()) if hasattr(Coordinator, "list_active_sessions") else 0
+            # 每 5 个活跃任务增加 10% 溢价
+            task_impact = (active_tasks // 5) * 0.1
+            multiplier += task_impact
+        except (ImportError, AttributeError):
+            active_tasks = 0
         
-        _log.debug("[Market] Current EU Multiplier calculated: %.2f (Load: %.2f)", multiplier, load1 if 'load1' in locals() else 0)
+        _log.debug("[Market] Current EU Multiplier calculated: %.2f (Load: %.2f, ActiveTasks: %d)", 
+                  multiplier, load1 if 'load1' in locals() else 0, active_tasks)
         return round(multiplier, 2)
 
 # 全局单例

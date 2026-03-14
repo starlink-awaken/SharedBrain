@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# ---
+# Type: Module
+# Status: ACTIVE
+# Layer: L3
+# ---
 """
 Frontmatter Merger - 合并多个 frontmatter 块
 
@@ -31,7 +36,7 @@ except ImportError:
     yaml = None  # type: ignore
 
 # Import detector
-sys.path.insert(0, str(Path(__file__).parent))
+# [PB-5] sys.path.insert(0, str(Path(__file__).parent))
 from frontmatter_detector import FrontmatterDetector, DetectionResult
 
 logging.basicConfig(

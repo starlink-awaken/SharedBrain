@@ -118,14 +118,8 @@ class _APIHandlersMixin:
             return APIResponse.error("Invalid Cluster Key", status_code=401, code="auth_failed")
 
         try:
-            # Dynamically load D-Memory FactGraph
-            import sys
-            root = os.environ.get("BOS_ROOT", os.getcwd())
-            memory_path = os.path.join(root, "organs/D-Memory/organs")
-            if memory_path not in sys.path:
-                sys.path.insert(0, memory_path)
-
-            from fact_graph import FactGraph
+            # Dynamically load D-Memory FactGraph via canonical import
+            from organs.D_Memory.organs.fact_graph import FactGraph
             fg = FactGraph()
 
             entity = request.query_params.get("entity", "")
@@ -146,13 +140,7 @@ class _APIHandlersMixin:
     async def swarm_nodes_handler(self, request: APIRequest) -> APIResponse:
         """返回本地 NodeRegistry 中发现的节点列表"""
         try:
-            import os
-            import sys
-            root = os.environ.get("BOS_ROOT", os.getcwd())
-            kernel_path = os.path.join(root, "nucleus/Z-Microkernel/organs")
-            if kernel_path not in sys.path:
-                sys.path.insert(0, kernel_path)
-            from node_registry import Registry
+            from nucleus.Z_Microkernel.organs.node_registry import Registry
 
             nodes = Registry.get_active_nodes()
             return APIResponse.ok({"nodes": nodes})

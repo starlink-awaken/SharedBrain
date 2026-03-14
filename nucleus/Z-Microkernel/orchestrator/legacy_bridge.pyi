@@ -1,0 +1,6 @@
+from _typeshed import Incomplete
+
+class LegacyBridge:
+    use_distributed: Incomplete
+    def __init__(self, use_distributed: bool = None) -> None: ...
+    async def dispatch(self, capability: str, params: dict) -> dict: ...

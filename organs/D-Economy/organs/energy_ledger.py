@@ -261,7 +261,7 @@ class EnergyLedger(BaseMembrane):
                 return {"status": "success", "total_consumed": total, "ref_id": ref_id}
             finally:
                 conn.close()
-        except Exception as e:
+        except (_sqlite3.Error, OSError, ValueError) as e:
             return {"status": "error", "message": str(e)}
 
     def deduct_usage(
@@ -271,6 +271,7 @@ class EnergyLedger(BaseMembrane):
         ref_id: str = "",
         usage: dict | None = None,
         cost_per_token: float = 0.001,
+        apply_dynamic_pricing: bool = False,
     ) -> dict[str, Any]:
         """按 token 用量扣费。usage = {prompt_tokens, completion_tokens}
         若无 token 用量（usage 为空），则退化为固定税率（TAX_RATES 查表）。
@@ -283,14 +284,14 @@ class EnergyLedger(BaseMembrane):
         else:
             amount = total_tokens * cost_per_token
 
-        # [PB-5] 尝试接入 AMM 动态溢价
-        try:
-            from organs.D_Economy.organs.amm_controller import DynamicPricingEngine
-            premium = DynamicPricingEngine.get_current_unit_price()
-            # 最终消耗 = 基础消耗 * AMM 溢价因子
-            amount = round(amount * premium, 4)
-        except ImportError:
-            pass
+        if apply_dynamic_pricing:
+            # [PB-5] 显式开启时接入 AMM 动态溢价，默认保持固定扣费契约。
+            try:
+                from organs.D_Economy.organs.amm_controller import DynamicPricingEngine
+                premium = DynamicPricingEngine.get_current_unit_price()
+                amount = round(amount * premium, 4)
+            except ImportError:
+                pass
 
         # 余额不足时直接抛出 InsufficientEnergyError，让调用方感知
         current = self.get_balance()

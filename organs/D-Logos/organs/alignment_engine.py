@@ -55,14 +55,6 @@ Authority: organs/D-Logos/AGENTS.md
 
 _log = logging.getLogger(__name__)
 
-# Inject nucleus paths
-sys.path.insert(
-    0, str(Path(__file__).parent.parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
-)
-_log = logging.getLogger(__name__)
-
-
-
 class AlignmentSeverity(Enum):
     """对齐问题严重程度"""
 

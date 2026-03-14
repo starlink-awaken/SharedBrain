@@ -33,7 +33,7 @@ import click
 
 # 添加项目根目录到路径
 PROJECT_ROOT = Path(__file__).parent.parent
-sys.path.insert(0, str(PROJECT_ROOT))
+# [PB-5] sys.path.insert(0, str(PROJECT_ROOT))
 
 
 class ArchitectureConsolidator:

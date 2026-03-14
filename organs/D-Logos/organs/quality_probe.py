@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# ---
+# Type: Module
+# Status: ACTIVE
+# Layer: L3
+# ---
 """
 Quality Probe - 文档质量探针
 

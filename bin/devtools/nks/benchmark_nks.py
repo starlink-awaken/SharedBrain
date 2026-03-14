@@ -61,10 +61,10 @@ from typing import Any
 
 # Setup paths
 ROOT = Path(__file__).parent.parent.parent
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "organs" / "D-Memory" / "organs" / "nks"))
-sys.path.insert(0, str(ROOT / "nucleus" / "Z-Microkernel" / "organs"))
-sys.path.insert(0, str(ROOT / "nucleus" / "Z-Spore" / "init"))
+# [PB-5] sys.path.insert(0, str(ROOT))
+# [PB-5] sys.path.insert(0, str(ROOT / "organs" / "D-Memory" / "organs" / "nks"))
+# [PB-5] sys.path.insert(0, str(ROOT / "nucleus" / "Z-Microkernel" / "organs"))
+# [PB-5] sys.path.insert(0, str(ROOT / "nucleus" / "Z-Spore" / "init"))
 
 # NKS Imports
 import click

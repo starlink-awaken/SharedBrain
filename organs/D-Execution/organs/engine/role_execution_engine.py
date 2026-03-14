@@ -1,3 +1,14 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: "@Prime"
+Layer: L3
+Summary: RoleExecutionEngine - Central engine for executing role-specific tasks and synthesizing results.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+---
+"""
 from __future__ import annotations
 
 import logging
@@ -9,28 +20,9 @@ from threading import Lock
 from typing import Any
 
 
-# ---------------------------------------------------------------------------
-# Path bootstrap – consolidate sys.path manipulation into one place so that
-# modules can be found regardless of the working directory.  We only insert
-# each path once to keep sys.path clean.
-# ---------------------------------------------------------------------------
-def _ensure_paths() -> None:
-    _root = Path(__file__).parent.parent.parent.parent.parent  # SharedBrain root
-    _entries = [
-        str(_root / "nucleus" / "interfaces"),
-        str(_root / "nucleus" / "Z-Microkernel" / "organs"),
-        str(_root / "organs" / "D-Memory" / "organs"),
-        str(Path(__file__).parent.parent / "mapping"),
-    ]
-    for _entry in _entries:
-        if _entry not in sys.path:
-            sys.path.insert(0, _entry)
-
-_ensure_paths()
-
-from synapse import MessageEnvelope
-from synapse_registry import SynapseRegistry, get_synapse_registry
-from synapse_router import SynapseRouter, get_synapse_router
+from nucleus.interfaces.synapse import MessageEnvelope
+from nucleus.Z_Microkernel.organs.synapse_registry import SynapseRegistry, get_synapse_registry
+from nucleus.Z_Microkernel.organs.synapse_router import SynapseRouter, get_synapse_router
 
 # =============================================================================
 # 0. 形式化摘要 ≝

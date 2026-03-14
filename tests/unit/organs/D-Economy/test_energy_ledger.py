@@ -17,6 +17,7 @@ from __future__ import annotations
 import os
 import tempfile
 from contextlib import closing
+from unittest.mock import patch
 
 import pytest
 
@@ -131,6 +132,22 @@ class TestEnergyLedger:
 
         assert len(history) >= 1
         assert history[0]["operation"] == "EVOLUTION_COMMIT"
+
+    def test_deduct_usage_applies_dynamic_pricing_only_when_enabled(self, ledger):
+        """动态溢价必须显式开启，默认扣费契约保持固定。"""
+        start = ledger.get_balance()
+
+        with patch(
+            "organs.D_Economy.organs.amm_controller.DynamicPricingEngine.get_current_unit_price",
+            return_value=2.0,
+        ):
+            ledger.deduct_usage(
+                "@test_user",
+                "MEMBRANE_CROSS",
+                apply_dynamic_pricing=True,
+            )
+
+        assert ledger.get_balance() == pytest.approx(start - 1.0)
 
 
 class TestEnergyLedgerGetAllBalances:

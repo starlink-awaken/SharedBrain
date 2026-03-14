@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 # Add project root to path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+# [PB-5] sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from organs.D_Logos.organs.quality_probe import QualityProbe, ScanResult
 from organs.D_Logos.organs.authority_graph import AuthorityGraph

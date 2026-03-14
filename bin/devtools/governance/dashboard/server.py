@@ -40,7 +40,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 # Add parent directories to path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
+# [PB-5] sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
 from bin.devtools.governance import ScanContext
 from bin.devtools.governance.auditors import AuditFilters

@@ -1,0 +1,22 @@
+from _typeshed import Incomplete
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.traced_decorator import traced as traced
+from nucleus.interfaces.trace_context import TraceContext
+
+logger: Incomplete
+
+class AsyncWriteQueue(BaseMembrane):
+    db_path: Incomplete
+    q: Incomplete
+    worker: Incomplete
+    def __init__(self, db_path) -> None: ...
+    def submit(self, msg_id, source, content, consumed_eu, roi) -> None: ...
+
+class EvolutionForge(BaseMembrane):
+    db_path: Incomplete
+    roles_dir: Incomplete
+    writer_queue: Incomplete
+    def __init__(self) -> None: ...
+    def evaluate_and_update_roster(self, msg_id: str, source: str, content: str, consumed_eu: float, trace_ctx: TraceContext | None = None) -> None: ...
+
+global_forge: Incomplete

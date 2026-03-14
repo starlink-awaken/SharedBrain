@@ -46,18 +46,12 @@ import os
 import sys
 from pathlib import Path
 
-# Inject paths
-sys.path.insert(
-    0, str(Path(__file__).parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs")
-)
-sys.path.insert(
-    0, str(Path(__file__).parent.parent.parent / "organs" / "D-Memory" / "organs" / "nks")
-)
+# [PB-5] Canonical imports — no more sys.path hacks.
+from organs.D_Memory.organs.nks.graph_store import GraphStore
+from organs.D_Memory.organs.nks.query_engine import GraphQueryEngine
+from organs.D_Memory.organs.nks.smart_test_selector import SmartTestSelector
 
 import click
-from graph_store import GraphStore
-from query_engine import GraphQueryEngine
-from smart_test_selector import SmartTestSelector
 
 
 def get_default_paths():

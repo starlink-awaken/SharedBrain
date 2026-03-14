@@ -160,14 +160,7 @@ class WorkerAbstract(ABC):
     def _get_fact_graph(self):
         """获取事实图谱单例 (Phase 3 Task 2)"""
         try:
-            import os
-            import sys
-
-            root = os.environ.get("BOS_ROOT", os.getcwd())
-            memory_path = os.path.join(root, "organs/D-Memory/organs")
-            if memory_path not in sys.path:
-                sys.path.insert(0, memory_path)
-            from fact_graph import Graph
+            from organs.D_Memory.organs.fact_graph import Graph
 
             return Graph
         except ImportError:

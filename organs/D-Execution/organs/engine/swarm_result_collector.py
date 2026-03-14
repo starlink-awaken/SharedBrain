@@ -152,17 +152,7 @@ class SwarmResultCollector(BaseMembrane):
         so unrelated traffic routed to this inbox is benign.
         """
         # Resolve TaskResult – deferred import to avoid circular dependencies
-        try:
-            from nucleus.interfaces.swarm import TaskResult
-        except ImportError:
-            import os
-            import sys
-
-            sys.path.insert(
-                0,
-                os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")),
-            )
-            from nucleus.interfaces.swarm import TaskResult
+        from nucleus.interfaces.swarm import TaskResult
 
         content = msg.get("content", "")
         payload: dict = {}
