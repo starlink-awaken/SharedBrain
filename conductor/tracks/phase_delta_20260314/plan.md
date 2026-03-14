@@ -33,3 +33,6 @@
 - [x] **Task: 更新架构文档 ARCHITECTURAL_AUDIT**
     - [x] 确认性能红点已清除，P2P 协议正式上线。
 - [x] **Task: Conductor - User Manual Verification 'Phase 4: 最终交付' (Protocol in workflow.md)**
+
+## Phase: Review Fixes
+- [x] Task: Apply review suggestions 5ec5ab3
