@@ -16,16 +16,15 @@
     - [x] 联动 `BaseMembrane` 的 Circuit Breaker 实现进程级阻断。
 - [x] Task: Conductor - User Manual Verification 'Phase 2: 主权防御' (Protocol in workflow.md)
 
-## Phase 3: 神经生长回路 (P1)
-- [~] Task: 演化需求提取
-    - [ ] 扩展 `EvolutionForge`，分析 `failures.db` 识别缺失能力。
-
-- [ ] Task: 自动化工具工场 (Tool Factory)
-    - [ ] 联动 `D-Logos` 调用 LLM 生成 Python 工具代码。
-    - [ ] 实现代码沙箱校验与热加载机制。
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: 功能生长' (Protocol in workflow.md)
+## Phase 3: 神经生长回路 (P1) [checkpoint: growth-circuit]
+- [x] Task: 演化需求提取
+    - [x] 扩展 `EvolutionForge`，分析 `FactGraph` 错误记录识别缺失能力。
+- [x] Task: 自动化工具工场 (Tool Factory)
+    - [x] 在 `D-Logos` 创建 `ToolFactory`，实现代码沙箱校验与热加载机制。
+    - [x] 联动 `D-Execution` 的 `ToolRegistry` 动态注册生成的工具。
+- [x] Task: Conductor - User Manual Verification 'Phase 3: 功能生长' (Protocol in workflow.md)
 
 ## Phase 4: 全局稳定性与演化测试 (P2)
-- [ ] Task: 模拟“饥饿”与“生长”压力测试
+- [~] Task: 模拟“饥饿”与“生长”压力测试
 - [ ] Task: 更新架构事实 NKS
 - [ ] Task: Conductor - User Manual Verification 'Phase 4: 最终交付' (Protocol in workflow.md)
