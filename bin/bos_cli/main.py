@@ -514,24 +514,44 @@ def handle_health(args):  # noqa: C901
     # SLO dashboard summary (in-process singleton)
     try:
         from organs.D_Monitoring.slo_dashboard import get_slo_dashboard  # type: ignore[import]
+        from nucleus.Z_Microkernel.engine.metrics_oracle import MetricsOracle
 
         dashboard = get_slo_dashboard()
+        oracle = MetricsOracle()
+        
         # Show bos_health window with real percentiles
         _win = dashboard.get_window("bos_health")
         if _win and _win.count > 0:
-            console.print("\n[bold]SLO Health-Check Latency:[/]")
+            console.print("\n[bold]Current Session Latency (bos_health):[/]")
             console.print(
                 f"  P50: {_win.p50:.1f} ms  |  P95: {_win.p95:.1f} ms  |  P99: {_win.p99:.1f} ms  |  N={_win.count}"
             )
-        summary = dashboard.summary()
-        if summary:
-            console.print("\n[bold]SLO Latency Summary:[/]")
-            console.print(dashboard.render_panel())
+        
+        # Show real system-wide metrics from Oracle
+        success_rate = oracle.get_api_success_rate()
+        health_score = oracle.get_system_health_score()
+        console.print(f"\n[bold]System Performance Oracle:[/]")
+        console.print(f"  API Success Rate: [bold green]{success_rate*100:.2f}%[/]")
+        console.print(f"  System Health Score: [bold cyan]{health_score*100:.1f}/100[/]")
+
+        slo_report = oracle.get_slo_report()
+        if slo_report:
+            console.print("\n[bold]Global SLO Latency (All Endpoints):[/]")
+            from rich.table import Table
+            table = Table(box=None)
+            table.add_column("Endpoint", style="dim")
+            table.add_column("P50", justify="right")
+            table.add_column("P99", justify="right")
+            table.add_column("Samples", justify="right")
+            for item in slo_report[:10]: # Top 10
+                table.add_row(item["endpoint"], f"{item['p50']}ms", f"{item['p99']}ms", str(item["count"]))
+            console.print(table)
         else:
-            console.print("[info]SLO:[/] no latency data recorded yet")
+            console.print("[info]SLO:[/] no persistent latency data found in DB")
+            
     except ImportError as exc:
         console.print(f"[info]SLO:[/] unavailable ({exc})")
-        print_info("Hint: SLO module may not be installed — check organs/D_Monitoring/")
+        print_info("Hint: SLO module or MetricsOracle may not be accessible.")
 
     # Alert status via alerting module
     try:

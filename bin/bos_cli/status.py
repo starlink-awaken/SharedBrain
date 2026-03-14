@@ -429,8 +429,21 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
     except (json.JSONDecodeError, ValueError, OSError):
         pass
 
+    # Load real system metrics from MetricsOracle
+    health_score = 0.0
+    api_success_rate = 1.0
+    try:
+        from nucleus.Z_Microkernel.engine.metrics_oracle import MetricsOracle
+        oracle = MetricsOracle()
+        health_score = oracle.get_system_health_score()
+        api_success_rate = oracle.get_api_success_rate()
+    except (ImportError, AttributeError):
+        pass
+
     status: dict[str, object] = {
         "health": overall_health,
+        "health_score": health_score,
+        "api_success_rate": api_success_rate,
         "daemon_online": daemon_online,
         "version": {"version": _version_str},
         "domains_configured": configured_domains,
@@ -518,9 +531,13 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     mcp_listening = bool(mcp_port.get("listening", False)) if isinstance(mcp_port, dict) else False
     hlt_listening = bool(hlt_port.get("listening", False)) if isinstance(hlt_port, dict) else False
 
+    health_score = float(data.get("health_score", 0.0))
+    api_success = float(data.get("api_success_rate", 1.0))
+
     console.rule("[bold cyan]B-OS System Status")
     print("══════════════════════════════════════")
-    print(f"Health:      {health_icon} {health}")
+    print(f"Health:      {health_icon} {health} ([bold]{health_score*100:.1f}/100[/])")
+    print(f"API Success: [bold green]{api_success*100:.2f}%[/]")
     print(f"Daemon:      {daemon_indicator}")
     print(f"Domains:     {active_domains}/{configured_domains} configured  (organs/D-* dirs)")
     print(f"API Port:    {_port_indicator(api_listening, _API_PORT)}")
