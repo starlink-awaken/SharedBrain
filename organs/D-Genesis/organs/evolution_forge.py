@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 import os
 import queue
+import re
 import sqlite3
 import threading
 from typing import Any
@@ -181,18 +182,46 @@ class EvolutionForge(BaseMembrane):
             return {"status": "error", "message": f"Distillation process failed: {str(e)}"}
 
     def _calculate_roi(self, content: str, consumed_eu: float) -> float:
+        """[PB-5] 实装基于 LLM 的 ROI 评分 (Phase 2 Task 1 Cleanup)"""
         if "EXECUTION FAILED" in content or "StarvationError" in content:
             return 0.0
-        base_value = 10.0
-        if "{" in content and "}" in content:
-            base_value += 20.0
-        if "def " in content or "class " in content or "import " in content:
-            base_value += 30.0
-        if "✅" in content or "success" in content.lower():
-            base_value += 40.0
+            
+        try:
+            from organs.D_Execution.organs.llm_provider import LLMProviderFactory
+            llm = LLMProviderFactory().create("ollama")
+            
+            prompt = f"""
+            [SYSTEM: EVALUATOR_MODE]
+            Evaluate the value of the following agent output.
+            OUTPUT: {content[:1000]}
+            
+            Instruction: Provide a score between 0.0 and 100.0 based on technical depth, correctness, and structural integrity.
+            RESPONSE MUST BE A SINGLE FLOAT NUMBER ONLY.
+            """
+            
+            res = llm.generate(prompt)
+            # Try to extract a float
+            match = re.search(r"(\d+\.\d+|\d+)", res.text)
+            if match:
+                base_value = float(match.group(1))
+            else:
+                # Fallback to legacy heuristic if LLM fails
+                base_value = self._heuristic_roi(content)
+                
+        except Exception:
+            base_value = self._heuristic_roi(content)
+
         if consumed_eu <= 0:
             consumed_eu = 0.5
         return round(base_value / consumed_eu, 2)
+
+    def _heuristic_roi(self, content: str) -> float:
+        """Legacy heuristic ROI calculation as fallback."""
+        val = 10.0
+        if "{" in content and "}" in content: val += 20.0
+        if "def " in content or "class " in content: val += 30.0
+        if "✅" in content or "success" in content.lower(): val += 40.0
+        return val
 
     def evaluate_and_update_roster(
         self,
@@ -224,44 +253,58 @@ class EvolutionForge(BaseMembrane):
     def analyze_and_propose_healing(self, health_score: float, context: dict) -> dict[str, Any]:
         """[PB-5] 调用 LLM 分析系统瓶颈并提出自愈策略。"""
         _log.info(f"🧠 [D-Genesis] Analyzing system health (Score: {health_score*100:.1f}/100)...")
-        
+
         try:
+            # [PB-5] Using canonical D-Execution provider
             from organs.D_Execution.organs.llm_provider import LLMProviderFactory
             factory = LLMProviderFactory()
-            llm = factory.create("ollama") # 默认尝试 ollama
-            
+            llm = factory.create("ollama")
+
+            # Structured Prompt for reliable JSON output
             prompt = f"""
-            System Health Analysis Request:
-            Current Health Score: {health_score}
-            SLO Report: {context.get('slo_report', [])}
-            
-            Task: Identify the most critical performance bottleneck and propose a 'Self-Healing' action.
-            Response format (JSON):
+            [SYSTEM: ARCHITECT_MODE]
+            Analyze the following B-OS system health metrics and identify the PRIMARY bottleneck.
+            Propose an automated remediation strategy.
+
+            METRICS:
+            - System Health Score: {health_score}
+            - SLO Violations: {context.get('slo_report', [])}
+
+            STRATEGY OPTIONS:
+            1. AUTO_FIX_SQL_INDEX: Use if high latency is detected on database-backed URIs.
+            2. AUTO_FIX_METADATA: Use if frontmatter issues or registration errors are suspected.
+            3. REFACTOR_SUGGESTION: Use for complex logic bottlenecks.
+
+            RESPONSE MUST BE JSON ONLY:
             {{
                 "action": "AUTO_FIX_SQL_INDEX" | "AUTO_FIX_METADATA" | "REFACTOR_SUGGESTION",
-                "target": "identifier_of_the_bottleneck",
-                "reason": "concise explanation",
-                "command": "optional executable command"
+                "target": "URI_OR_COLUMN_NAME",
+                "reason": "Detailed explanation of the diagnosis",
+                "confidence": 0.0-1.0
             }}
             """
-            
+
             response = llm.generate(prompt)
-            # 模拟解析 LLM 返回的 JSON
-            import json
-            try:
-                # 如果是 StubProvider 或者是模拟返回，构造默认策略
-                if not response.text or "Ollama response" in response.text:
-                    return {
-                        "action": "AUTO_FIX_METADATA",
-                        "target": context.get("slo_report", [{}])[0].get("endpoint", "unknown"),
-                        "reason": "Mocked LLM diagnosis: Latency detected.",
-                        "command": None
-                    }
-                return json.loads(response.text)
-            except json.JSONDecodeError:
-                _log.warning("[D-Genesis] Failed to parse LLM JSON response.")
+            if not response.text:
+                _log.warning("[D-Genesis] LLM returned empty response.")
                 return {}
-                
+
+            import json
+            # Attempt to extract JSON if LLM wraps it in markdown blocks
+            text = response.text
+            if "```json" in text:
+                text = text.split("```json")[1].split("```")[0]
+            elif "```" in text:
+                text = text.split("```")[1].split("```")[0]
+            
+            try:
+                strategy = json.loads(text.strip())
+                _log.info(f"✅ [D-Genesis] LLM Strategy generated with confidence {strategy.get('confidence', 0)}")
+                return strategy
+            except json.JSONDecodeError:
+                _log.error(f"[D-Genesis] LLM returned unparsable JSON: {response.text}")
+                return {}
+
         except (ImportError, Exception) as e:
             _log.warning(f"⚠️ [D-Genesis] LLM healing analysis failed: {e}")
             return {}

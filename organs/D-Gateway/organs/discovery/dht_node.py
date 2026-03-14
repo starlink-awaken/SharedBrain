@@ -93,12 +93,26 @@ class DHTNode:
 
             elif rpc_type == "SYNC_FACTS":
                 facts = request.get("facts", [])
-                # [PB-5] In a real scenario, this would call D-Memory URI bos://memory/fact/write
-                # For now, we store in DHT local data_store as a cache/relay
+                # [PB-5] Canonical implementation: Write facts to D-Memory (Phase 2 Task 1 Cleanup)
+                from nucleus.Z_Microkernel.organs.uri_router import Router
+                
+                success_count = 0
                 for fact in facts:
-                    key = f"{fact['sub']}|{fact['pred']}|{fact['obj']}"
-                    self.data_store[key] = fact
-                response = {"status": "success", "received": len(facts)}
+                    try:
+                        # Convert back to triple format for add_fact
+                        await Router.call("bos://memory/fact/write", {
+                            "sub": fact.get("sub"),
+                            "pred": fact.get("pred"),
+                            "obj": fact.get("obj"),
+                            "metadata": fact.get("metadata"),
+                            "vector_clock": fact.get("vector_clock"),
+                            "_remote_sync": True # Avoid recursive broadcast
+                        })
+                        success_count += 1
+                    except Exception as exc:
+                        _log.debug(f"[DHT] Failed to relay fact to memory: {exc}")
+                
+                response = {"status": "success", "received": len(facts), "persisted": success_count}
 
             writer.write(json.dumps(response).encode())
             await writer.drain()

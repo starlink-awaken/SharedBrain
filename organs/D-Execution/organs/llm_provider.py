@@ -120,14 +120,56 @@ class OllamaProvider(LLMProvider, BaseMembrane):
         self._config = config
 
     def generate(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> LLMResponse:
-        return LLMResponse(
-            text=f"Ollama response to: {prompt[:20]}...",
-            provider="ollama",
-            model=self._config.model,
-        )
+        """[PB-5] 实装 Ollama 真实调用"""
+        import httpx
+        import time
+
+        url = f"{self._config.base_url}/api/generate"
+        payload = {
+            "model": self._config.model,
+            "prompt": prompt,
+            "stream": False,
+            "options": {
+                "num_predict": max_tokens or self._config.max_tokens,
+                "temperature": self._config.temperature,
+            },
+        }
+        
+        start_time = time.time()
+        try:
+            with httpx.Client(timeout=self._config.timeout) as client:
+                response = client.post(url, json=payload)
+                response.raise_for_status()
+                data = response.json()
+                
+                text = data.get("response", "")
+                tokens = data.get("eval_count", 0)
+                
+                return LLMResponse(
+                    text=text,
+                    tokens_used=tokens,
+                    latency_ms=(time.time() - start_time) * 1000,
+                    provider="ollama",
+                    model=self._config.model,
+                )
+        except Exception as e:
+            _log.error(f"[OllamaProvider] Generation failed: {e}")
+            return LLMResponse(
+                text="",
+                provider="ollama",
+                model=self._config.model,
+                finish_reason="error",
+                metadata={"error": str(e)}
+            )
 
     def health_check(self) -> bool:
-        return True
+        import httpx
+        try:
+            with httpx.Client(timeout=2) as client:
+                res = client.get(f"{self._config.base_url}/api/tags")
+                return res.status_code == 200
+        except Exception:
+            return False
 
 
 class _StubProvider(LLMProvider, BaseMembrane):

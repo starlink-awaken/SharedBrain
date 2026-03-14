@@ -1,3 +1,15 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Authority: organs/D-Memory/AGENTS.md
+Layer: L3
+Domain: D-Memory
+Summary: "Structured fact graph backed by SQLite triples with lifecycle metadata."
+---
+"""
+
 from __future__ import annotations
 
 """
@@ -103,7 +115,7 @@ class FactGraph(BaseMembrane):
                 for sub, pred, obj, metadata in facts:
                     fact_id = str(uuid.uuid4())
                     meta_str = json.dumps(metadata) if metadata else "{}"
-                    
+
                     # [PB-5] VectorClock Logic
                     node_id = os.environ.get("BOS_NODE_ID", "local")
                     vc = json.dumps({node_id: int(time.time())})
@@ -117,7 +129,7 @@ class FactGraph(BaseMembrane):
                     )
                     ids.append(fact_id)
                     sync_payload.append({
-                        "sub": sub, "pred": pred, "obj": obj, 
+                        "sub": sub, "pred": pred, "obj": obj,
                         "metadata": metadata, "vector_clock": vc
                     })
                 conn.commit()
@@ -125,12 +137,12 @@ class FactGraph(BaseMembrane):
                 conn.rollback()
                 _log.error(f"[FactGraph] Batch insert failed: {e}")
                 raise e
-        
+
         # [PB-5] 触发受激同步 (Stimulated Sync)
         if sync_payload:
             try:
                 from nucleus.Z_Microkernel.organs.uri_router import Router
-                
+
                 def _do_broadcast():
                     _log.info(f"[FactGraph] _do_broadcast executing for {len(sync_payload)} facts")
                     asyncio.ensure_future(Router.call("bos://gateway/p2p/broadcast", {"facts": sync_payload}))
@@ -138,10 +150,10 @@ class FactGraph(BaseMembrane):
                 try:
                     loop = self._loop or asyncio.get_event_loop()
                     loop.call_soon_threadsafe(_do_broadcast)
-                except Exception as exc:
+                except (RuntimeError, AttributeError, OSError) as exc:
                     _log.debug(f"[FactGraph] Failed to schedule broadcast: {exc}")
             except (ImportError, RuntimeError, AttributeError):
-                pass 
+                pass
 
         return ids
 
@@ -150,7 +162,7 @@ class FactGraph(BaseMembrane):
         if column not in ["sub", "pred", "obj", "importance", "timestamp", "access_count"]:
             _log.warning(f"[FactGraph] Invalid column for indexing: {column}")
             return False
-            
+
         index_name = f"idx_dynamic_{column}"
         try:
             with self._get_connection() as conn:
@@ -199,7 +211,7 @@ class FactGraph(BaseMembrane):
 
     def recursive_query(self, start_node: str, max_depth: int = 5) -> list[dict[str, Any]]:
         """深度递归查询：追踪关联链路 (CTE 实现)"""
-        sql = f"""
+        sql = """
         WITH RECURSIVE graph_search(depth, sub, pred, obj, path) AS (
             SELECT 1, sub, pred, obj, sub || '->' || obj
             FROM fact_triples

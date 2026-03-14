@@ -86,10 +86,30 @@ class SelfHealer:
                 from pathlib import Path
                 engine = AutoFixEngine()
                 
-                # 尝试根据 endpoint 推断文件路径 (此处为简化逻辑)
-                file_path = Path(target.replace("bos://", "").replace("/", "_") + ".py")
-                if not file_path.exists():
-                    # 回退到 SLO 报告中第一个慢端点对应的文件 (模拟)
+                # [PB-5] Enhanced URI -> File mapping
+                URI_MAP = {
+                    "bos://memory/fact/write": "organs/D-Memory/organs/fact_graph.py",
+                    "bos://gateway/p2p/broadcast": "organs/D-Gateway/organs/p2p_discovery.py",
+                    "bos://execution/task/list": "organs/D-Execution/organs/execution_coordinator.py",
+                    "bos://genesis/ego/spark": "organs/D-Genesis/organs/ego_engine.py",
+                }
+                
+                file_path = None
+                if target in URI_MAP:
+                    file_path = Path(URI_MAP[target])
+                else:
+                    # Heuristic: try to find the module path
+                    clean_target = target.replace("bos://", "")
+                    # e.g., memory/fact -> organs/D-Memory/organs/fact_graph.py
+                    parts = clean_target.split("/")
+                    if len(parts) >= 2:
+                        domain = parts[0].capitalize()
+                        potential = Path(f"organs/D-{domain}/organs/{parts[1]}.py")
+                        if potential.exists():
+                            file_path = potential
+                
+                if not file_path or not file_path.exists():
+                    # Fallback to fact_graph if everything else fails (legacy)
                     file_path = Path("organs/D-Memory/organs/fact_graph.py")
                 
                 _log.info(f"🛠️ [D-Logos] Executing auto-fix for {file_path}...")

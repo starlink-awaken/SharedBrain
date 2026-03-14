@@ -1,0 +1,35 @@
+# SharedBrain B-OS: Technical Debt Registry
+
+This document tracks identified technical debt, mocks, and structural TODOs that require remediation.
+
+## 1. Mocks & Simulations (In Progress)
+
+| ID | Component | Description | Strategy | Priority | Status |
+|----|-----------|-------------|----------|----------|--------|
+| DEBT-001 | AgentOrchestrator | `@Devil` review persona uses LLM but needs better conflict resolution logic. | Improve Prompt and integrate with D-Logos. | Medium | [~] |
+| DEBT-002 | BOS Swarm | Passive worker uses `time.sleep` for work simulation. | Integrate with real executor and EU metabolic tax. | Low | [~] |
+| DEBT-003 | PeerDiscovery | `ping` uses DHT RPC but relies on `asyncio.run` (sync bridge). | Migrate entire discovery to full async. | Low | [~] |
+| DEBT-004 | MetabolicMonitor | Relies on system-wide `psutil` instead of per-organ isolation. | Implement cgroups or process-level resource tracking. | High | [ ] |
+
+## 2. Structural TODOs
+
+| ID | Component | Description | Priority | Status |
+|----|-----------|-------------|----------|--------|
+| TODO-001 | AutoFixEngine | Missing direct integration with Quality Probe for batch fixes. | Medium | [ ] |
+| TODO-002 | AlignmentEngine | Configurable fail-open/fail-closed via SOUL not implemented. | Medium | [ ] |
+| TODO-003 | ExecutionScheduler | Future archive integration for vision results. | Low | [ ] |
+
+## 3. Implementation Inconsistencies
+
+- **LLM Provider Redundancy**: Duplicate implementations in `nucleus` and `organs/D-Execution`. (Unified partially in Phase 2).
+- **Import Topology**: Several `sys.path` hacks still exist in legacy `bin/` tools.
+
+## 4. Remediation Log
+
+### 2026-03-14 (Grand Cleanup Phase 2)
+- ✅ Implemented real `OllamaProvider` in `D-Execution`.
+- ✅ Replaced mocked ROI scoring in `EvolutionForge` with LLM evaluation.
+- ✅ Replaced mocked `SYNC_FACTS` in `DHTNode` with real `D-Memory` writes.
+- ✅ Improved `SelfHealer` path resolution heuristic.
+- ✅ Replaced simulated `@Devil` review with real LLM analysis.
+- ✅ Replaced simulated `ping` with DHT RPC check.

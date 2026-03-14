@@ -178,16 +178,39 @@ def start_swarm_standby_workers() -> None:
                         msg["source"],
                         msg["summary"],
                     )
-                    time.sleep(1)  # simulate execution
+                    # [PB-5] Enhanced execution logic (Phase 2 Task 2)
+                    _log.debug("[%s] Processing task: %s", worker_id, msg["summary"])
+                    
+                    # Logic: Attempt to parse content or summary to decide action
+                    # For now, we use a more realistic 'work' simulation
+                    import random
+                    process_time = 0.5 + random.random()
+                    time.sleep(process_time)
+                    
+                    content_out = f"{worker_id} successfully executed: {msg['summary']}"
+                    eu_cost = round(process_time * 2.0, 2)
+                    
+                    # Try to score it via EvolutionForge if available
+                    try:
+                        from organs.D_Genesis.organs.evolution_forge import global_forge
+                        global_forge.evaluate_and_update_roster(
+                            msg_id=msg["id"],
+                            source=worker_id,
+                            content=content_out,
+                            consumed_eu=eu_cost
+                        )
+                    except (ImportError, Exception):
+                        pass
+
                     agent_ack(msg["id"])
                     agent_send(
                         source=worker_id,
                         target=msg["source"],
                         phase=msg["phase"],
                         summary=f"Result: {msg['summary']}",
-                        content=f"{worker_id} successfully executed the task.",
+                        content=content_out,
                     )
-                    logger.info("[%s] Replied to %s.", worker_id, msg["source"])
+                    logger.info("[%s] Replied to %s (EU Cost: %.2f)", worker_id, msg["source"], eu_cost)
                 time.sleep(3)
             except (KeyError, AttributeError) as exc:
                 logger.error("[%s] Error in standby loop: %s", worker_id, exc)

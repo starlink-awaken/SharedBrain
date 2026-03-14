@@ -73,10 +73,17 @@ def register_memory_routes(router: Any) -> None:
     async def _fact_graph_handler(uri: str, params: dict | None = None) -> Any:
         try:
             fact_graph = importlib.import_module("organs.D_Memory.organs.fact_graph")
-            graph = fact_graph.get_graph()
+            graph = fact_graph.get_fact_graph()
             parsed = BOSUri.parse(uri)
             if parsed.action == "query":
                 return await graph.federated_query(params or {})
+            if parsed.action == "write" and params:
+                # Handle stimulated sync or direct write
+                sub = params.get("sub")
+                pred = params.get("pred")
+                obj = params.get("obj")
+                if sub and pred and obj:
+                    return graph.add_fact(sub, pred, obj, params.get("metadata"))
             return {"status": "error", "message": f"Unknown fact action: {parsed.action}"}
         except Exception as exc:  # noqa: BLE001 - BOS-URI stub must fold arbitrary organ failures into error payloads
             return {"status": "error", "message": f"D-Memory fact stub error: {exc}"}
