@@ -56,3 +56,8 @@ This file tracks all major tracks for the project. Each track has its own detail
   - [x] Phase 2: 导入债务清理与类型加固完成
   - [x] Phase 3: D-Logos 闭环与逻辑补全完成
   - [x] Phase 4: 全量回归与资产归档完成
+
+---
+
+- [ ] **Track: SharedBrain 全域演化 — 共同记忆、AI 自愈与资源盾 (Omni-Evolution)**
+*Link: [./tracks/omni_evolution_20260314/](./tracks/omni_evolution_20260314/)*

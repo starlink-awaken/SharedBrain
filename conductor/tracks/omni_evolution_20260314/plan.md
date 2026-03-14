@@ -1,0 +1,33 @@
+# Implementation Plan: SharedBrain Omni-Evolution — Memory, Intelligence & Shield
+
+## Phase 1: 分布式知识同步 (SYNC)
+- [ ] Task: CRDT 核心实装
+    - [ ] 在 `organs/D-Memory/organs/core/` 实现 `crdt_engine.py` (OR-Set)。
+    - [ ] 为 `FactGraph` 增加 `VectorClock` 字段。
+- [ ] Task: P2P 广播联动
+    - [ ] 扩展 `DHTNode` 支持 `SYNC_FACTS` RPC。
+    - [ ] 实装“受激同步”逻辑：本地写入 Fact 时触发邻近节点广播。
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: 共同记忆' (Protocol in workflow.md)
+
+## Phase 2: AI 驱动的架构自愈 (HEAL)
+- [ ] Task: LLM 诊断管道
+    - [ ] 升级 `SelfHealer`，调用 `D-Execution` 的 `call_llm` 接口解析 SLO 报告。
+    - [ ] 编写 Prompt 模板，用于 SQL 瓶颈诊断。
+- [ ] Task: 自动化执行链路
+    - [ ] 实装 SQL 索引自动下发逻辑。
+    - [ ] 对接 `AutoFixEngine` 进行元数据强制对齐。
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: AI 智能' (Protocol in workflow.md)
+
+## Phase 3: Eternal Pulse 物理盾 (SHIELD)
+- [ ] Task: 细胞膜限流器
+    - [ ] 在 `BaseMembrane` 中集成令牌桶 (Token Bucket) 算法。
+- [ ] Task: EU 熔断机制
+    - [ ] 实现针对 Agent 的单位时间能耗监控，超限自动熔断。
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: 物理防护' (Protocol in workflow.md)
+
+## Phase 4: 架构重构与回归 (CLEAN)
+- [ ] Task: 循环依赖大扫除
+    - [ ] 使用 `pydeps` 扫描并消除现有导入环。
+- [ ] Task: 最终全量审计
+    - [ ] 运行 `metadata_audit.py` 确保 100% 合规.
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: 最终交付' (Protocol in workflow.md)
