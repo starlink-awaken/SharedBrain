@@ -1,34 +1,39 @@
 ---
-Type: Unknown
+Type: Reference
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L4
+Summary: Plain-English architecture guide for developers new to SharedBrain B-OS.
+Tags:
+- reference
+- architecture
+- onboarding
+- plain-english
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(ArchitectureGuidePlainEnglish) :
+    Define(Goal)    : 用更易读的方式解释 SharedBrain B-OS 架构设计原因
+    Define(Scope)   : 微内核、organs、路由、运行模型与设计动机
+□ (Architecture_Guide_Clear ↔ New_readers_can_understand_why_the_system_is_structured_this_way)
+Constraint: "[!!] Plain-English docs must stay consistent with the canonical architecture guides"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当用户需要“通俗版架构解释”时，优先用本页，再补充正式架构文档链接。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 新开发者理解系统结构时
+> 2. 需要非形式化架构说明时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要让本页与正式架构文档出现语义冲突
 
 # Architecture Guide (Plain English)
 

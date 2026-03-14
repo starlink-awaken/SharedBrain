@@ -1,36 +1,39 @@
 ---
-Type: Documentation
+Type: State
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Layer: L1
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for Evolution_Roadmap_2026.md'
+Constraint: '[!!] Roadmap documents future direction and must not be mistaken for shipped capability'
+Summary: Strategic evolution roadmap for SharedBrain B-OS in 2026.
 Tags:
-- auto-metadata
+- strategy
+- roadmap
+- evolution
+- planning
 Authority: docs/AGENTS.md
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(EvolutionRoadmap2026) :
+    Define(Goal)    : 描述 2026 年 SharedBrain B-OS 的战略演进方向与阶段目标
+    Define(Scope)   : 里程碑、阶段目标、关卡与资源分配
+□ (Roadmap_Interpretable ↔ Readers_can_distinguish_directional_strategy_from_current_runtime_state)
+Constraint: "[!!] Roadmap entries are strategic targets, not production guarantees"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 回答长期愿景、阶段性战略和技术演进方向时，可参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 需要解释 B-OS 长期路线图时
+> 2. 需要将当前工作映射到更长期阶段目标时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
+> - 不要把本页中的路线图目标描述成当前已交付功能
 
 
 

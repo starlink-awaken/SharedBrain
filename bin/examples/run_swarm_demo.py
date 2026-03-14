@@ -25,25 +25,15 @@ from __future__ import annotations
 # =============================================================================
 import os
 import sqlite3
-import sys
 import time
 import uuid
 
-# Ensure the root of the project is in the path
-project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
-sys.path.insert(0, os.path.join(project_root, "nucleus"))
-sys.path.insert(0, os.path.join(project_root, "nucleus/Z-Microkernel/organs"))
-
-try:
-    import bos_agent_router_bridge
-
-    agent_send = bos_agent_router_bridge.agent_send
-    agent_receive = bos_agent_router_bridge.agent_receive
-    agent_ack = bos_agent_router_bridge.agent_ack
-    DB_PATH = bos_agent_router_bridge.DB_PATH
-except ImportError as e:
-    print(f"Failed to import routing bridge: {e}")
-    sys.exit(1)
+from nucleus.Z_Microkernel.organs.bos_agent_router_bridge import (
+    DB_PATH,
+    agent_ack,
+    agent_receive,
+    agent_send,
+)
 
 
 def setup_db():

@@ -1,32 +1,34 @@
 ---
-Type: Unknown
+Type: Guide
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L1
+Summary: Extended onboarding guide for developers and operators starting with SharedBrain B-OS.
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(GettingStarted) :
+    Define(Goal)    : 帮助新开发者理解安装、架构与首次交互路径
+    Define(Scope)   : 环境准备、架构入门、CLI / daemon 基础理解
+□ (Onboarding_Clear ↔ Reader_can_install_and_navigate_the_system_safely)
+Constraint: "[!!] Prefer verified bootstrap paths over aspirational workflows"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当用户不只想“跑通”，而是想理解系统整体结构与进入路径时，优先使用本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 新开发者需要更完整的入门路径时
+> 2. README quick start 之后需要进一步解释时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
+> - 不要把本页当成生产部署手册；部署请转到 `docs/40-operations/`
 
 
 

@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Architecture
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L1
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for Microkernel_Decoupling_Design.md'
-Tags:
-- auto-metadata
+Owner: '@Prime'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L2
+Summary: Decoupling design between the microkernel safety layer and execution implementations.
+Tags:
+- architecture
+- microkernel
+- decoupling
+- execution
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(MicrokernelDecouplingDesign) :
+    Define(Goal)    : 说明微内核安全层如何与具体执行实现解耦
+    Define(Scope)   : BaseMembrane、ExecutionCoordinator 依赖边界与隔离原则
+□ (Decoupling_Design_Clear ↔ Readers_can_identify_hidden_runtime_coupling_and_its_remedy)
+Constraint: "[!!] Decoupling docs must preserve the layer arrow and avoid legitimizing reverse dependencies"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及内核/执行层耦合、BaseMembrane 边界或依赖倒灌时，使用本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 审视微内核与 organ 执行边界时
+> 2. 分析 BaseMembrane 依赖风险时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把临时兼容手段写成架构长期目标
 
 # Microkernel & Domain Decoupling Design
 

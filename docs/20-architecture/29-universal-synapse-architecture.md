@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Architecture
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L1
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 29-universal-synapse-architecture.md'
-Tags:
-- auto-metadata
+Owner: '@Prime'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L2
+Summary: Core architecture document for the Universal Synapse model in SharedBrain B-OS.
+Tags:
+- architecture
+- synapse
+- orchestration
+- protocols
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(UniversalSynapseArchitecture) :
+    Define(Goal)    : 说明“万物皆突触”模型如何统一系统内外部能力编排
+    Define(Scope)   : 黑盒状态机、统一突触抽象、调度与交互模型
+□ (Universal_Synapse_Clear ↔ Readers_can_trace_how_diverse_capabilities_share_a_common_interface)
+Constraint: "[!!] Universal synapse docs must distinguish architecture model from concrete transport adapters"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务需要解释统一能力抽象、调度哲学或跨边界交互时，优先使用本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 说明内外部能力为何被统一建模时
+> 2. 分析调度器面对不同执行体的抽象方式时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把抽象层定义误写成某个 transport 的实现细节
 
 # SharedBrain B-OS: Universal Synapse Architecture (USA)
 

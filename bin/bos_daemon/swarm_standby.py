@@ -25,12 +25,11 @@ This file is kept for backward compatibility.
 """
 
 if __name__ == "__main__" and __package__ is None:
-    import os as _os
     import runpy as _runpy
-    import sys as _sys
 
-    _repo = _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
-    _sys.path.insert(0, _repo)
+    from bootstrap import ensure_project_root_on_sys_path as _ensure_project_root_on_sys_path
+
+    _ensure_project_root_on_sys_path()
     _runpy.run_module("bin.bos_daemon.swarm_standby", run_name="__main__", alter_sys=True)
     raise SystemExit(0)
 

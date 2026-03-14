@@ -2,8 +2,8 @@
 Type: Index
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
-Updated: '2026-03-07'
+Owner: '@Prime'
+Updated: '2026-03-14'
 Layer: L1
 Class: Gene
 Created: '2026-03-07'

@@ -1,40 +1,39 @@
 ---
-Type: Documentation
+Type: Guide
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Updated: '2026-03-14'
-Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: Auto-generated metadata for 60-troubleshooting-guide.md
-Tags:
-- auto-metadata
 Authority: docs/AGENTS.md
+Layer: L3
+Summary: Troubleshooting workflow and diagnostics checklist for SharedBrain B-OS.
+Tags:
+- operations
+- troubleshooting
+- diagnostics
+- recovery
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(TroubleshootingGuide) :
+    Define(Goal)    : 提供统一的问题定位方法论和常见故障处理路径
+    Define(Scope)   : 诊断流程、信息收集、临时缓解和永久修复
+□ (Troubleshooting_Clear ↔ Operators_can_move_from_symptom_to_root_cause)
+Constraint: "[!!] Troubleshooting guidance must separate diagnosis from remediation"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当用户遇到部署、运行或 CLI 异常时，可先用本页组织排查顺序。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 需要系统性排查故障时
+> 2. 需要整理 incident postmortem 的分析路径时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
-
+> - 不要跳过信息收集直接给结论式修复建议
 # 故障排查指南
 
 > **文档类型**: P0 - 故障排查标准

@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Reference
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L1
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 40-ssot-governance-strategy.md'
-Tags:
-- auto-metadata
+Owner: '@Prime'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L4
+Summary: Technical note on SSOT governance strategy between Z-Spore and Z-Core.
+Tags:
+- reference
+- ssot
+- governance
+- z-spore
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(SSOTGovernanceStrategy) :
+    Define(Goal)    : 解释 Z-Spore 与 Z-Core 之间的单一真相源治理策略
+    Define(Scope)   : 物理同步、权威来源、治理约束与演进权衡
+□ (SSOT_Strategy_Clear ↔ Readers_can_reason_about_how_truth_is_managed_across_law_layers)
+Constraint: "[!!] SSOT notes must make the authoritative source explicit and avoid ambiguous ownership"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 需要讨论 SSOT、规则同步或 Z-Spore/Z-Core 权威关系时，使用本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 分析规则真相源治理时
+> 2. 评估同步策略和法律层边界时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把同步工具实现误读为权威来源本身
 
 # SSOT Governance Strategy: Z-Spore vs Z-Core
 

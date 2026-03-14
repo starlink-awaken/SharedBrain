@@ -46,6 +46,8 @@ Tags:
 >
 > [Quick Start](docs/00-overview/02-quick-start.md) | [Architecture](docs/20-architecture/) | [API Reference](docs/60-api/) | [CLI Guide](docs/30-user-guides/33-cli-guide.md)
 
+> [Contributing](CONTRIBUTING.md) | [Code of Conduct](CODE_OF_CONDUCT.md) | [Security](SECURITY.md) | [Support](SUPPORT.md) | [Changelog](CHANGELOG.md)
+
 > **自持续数字生命操作系统** — 对抗熵增，追求永恒价值传递
 
 ---
@@ -83,6 +85,16 @@ Tags:
 | **开发者** | [CLI 指南](docs/30-user-guides/33-cli-guide.md) — 完整命令参考 |
 | **运维人员** | [部署指南](docs/40-operations/42-deployment-guide.md) — 生产部署 |
 | **架构师** | [架构概览](docs/20-architecture/) — 深入理解设计 |
+
+---
+
+## 🤝 社区与项目治理
+
+- [Contributing](CONTRIBUTING.md) — 开发环境、验证命令、PR 约束
+- [Code of Conduct](CODE_OF_CONDUCT.md) — 社区协作与行为边界
+- [Security](SECURITY.md) — 漏洞披露与安全报告流程
+- [Support](SUPPORT.md) — 问题求助、bug report 与功能请求入口
+- [Changelog](CHANGELOG.md) — 版本与变更记录
 
 ---
 
@@ -151,7 +163,8 @@ python3 demos/examples/cli_mock_hello_world.py
 说明：
 
 - `bin/bos status` 和 `bin/bos health --verbose` 属于离线路径，不依赖 daemon
-- `bin/bos task *`、`bin/bos call`、`bin/bos swarm *` 属于 daemon-backed 路径，需要 7420 RPC daemon 可达
+- `bin/bos task submit`、`bin/bos task status`、`bin/bos call`、`bin/bos swarm *` 属于 daemon-backed 路径，需要 7420 RPC daemon 可达
+- `bin/bos task list` 当前支持离线兜底：daemon 不可达时会显示空任务列表
 
 ### AI Agent 快速定位
 

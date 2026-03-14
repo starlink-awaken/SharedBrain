@@ -1,36 +1,39 @@
 ---
-Type: Unknown
+Type: Index
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
-Layer: 50
-Summary: Technical notes covering cross-cutting governance and integration strategies
+Layer: L4
+Summary: Index of technical reference notes for cross-cutting SharedBrain engineering topics.
+Tags:
+- reference
+- index
+- technical-notes
+- governance
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(TechnicalNotesIndex) :
+    Define(Goal)    : 为跨切面的技术备忘录提供清晰索引与使用入口
+    Define(Scope)   : 治理、闭环、持久化韧性等专题技术说明
+□ (Technical_Notes_Discoverable ↔ Engineers_can_find_the_right_note_for_a_specific_concern)
+Constraint: "[!!] Index pages must point to active technical notes rather than process artifacts"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当需要深入一个窄主题但不适合查 API 文档时，先用本页定位对应 technical note。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 需要跨切面技术说明时
+> 2. 在治理、韧性、闭环机制间查找专题文档时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把 technical notes 当成过程归档或临时讨论纪要
 
 # Technical Notes
 

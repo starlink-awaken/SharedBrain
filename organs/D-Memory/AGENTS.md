@@ -4,10 +4,10 @@ Layer: L2
 Domain: organs
 Module: D-Memory
 Status: ACTIVE
-Updated: 2026-03-07
+Updated: 2026-03-14
 Authority: 3
 Compiled-From: []
-Keywords: [memory, knowledge, NKS, role, session, vector, embedding, unified-memory-api]
+Keywords: [memory, knowledge, NKS, CRDT, ORSet, FactGraph, sync]
 ---
 
 # 🧠 D-Memory — 知识存储与检索域
@@ -15,20 +15,24 @@ Keywords: [memory, knowledge, NKS, role, session, vector, embedding, unified-mem
 ## ⚡ 快查
 
 - 统一记忆操作入口 → `organs/unified_memory_api.py`
+- 分布式一致性 (CRDT) → `organs/core/crdt_engine.py` (OR-Set)
+- 事实图同步 (P2P) → `organs/fact_graph.py` (Stimulated Sync)
 - 向量语义检索 → `organs/vector_memory_gateway.py`
-- 角色记忆管理 → `organs/role_memory_manager.py`
-- 会话存储 → `organs/session_storage.py`
 - 知识图谱 → `organs/knowledge_graph_engine.py`
 
 ## 🗺️ 位置与职责
 
-> `organs/D-Memory/` 是 B-OS 的记忆层，管理知识图谱（Neural Knowledge Store）、向量嵌入与语义检索、角色记忆、事实图以及会话状态持久化。
+> `organs/D-Memory/` 是 B-OS 的记忆层，管理知识图谱 (NKS)、分布式无冲突事实同步 (CRDT)、向量检索、事实图以及会话持久化。
 
 ## 📁 路由表
 
 | 路径 | 职责 | 何时进入 |
 |------|------|---------|
+| `organs/fact_graph.py` | 事实图：支持受激同步 (Stimulated Sync)，自动通过 P2P 广播 Fact | 修改事实存储、同步触发 |
+| `organs/core/crdt_engine.py` | CRDT 核心：实装 OR-Set 算法，确保跨节点知识最终一致性 | 修改冲突合并逻辑 |
+| `organs/core/crdt.py` | 基础 CRDT：提供 LWW-Element-Set 原始实现 | 使用简单 LWW 逻辑 |
 | `organs/embedding_engine.py` | 向量嵌入生成与管理 | 修改嵌入模型、向量化策略 |
+
 | `organs/knowledge_graph_engine.py` | 知识图谱引擎核心 | 修改图结构、关系推理 |
 | `organs/memory_gateway.py` | 记忆域统一入口 API | 修改对外存储接口 |
 | `organs/uri_registrar.py` | Memory 域自有 URI 注册接缝 | 调整 `bos://memory/*` 路由注册 |

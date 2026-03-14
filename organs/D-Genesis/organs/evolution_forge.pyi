@@ -2,6 +2,7 @@ from _typeshed import Incomplete
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.traced_decorator import traced as traced
 from nucleus.interfaces.trace_context import TraceContext
+from typing import Any
 
 logger: Incomplete
 
@@ -18,5 +19,6 @@ class EvolutionForge(BaseMembrane):
     writer_queue: Incomplete
     def __init__(self) -> None: ...
     def evaluate_and_update_roster(self, msg_id: str, source: str, content: str, consumed_eu: float, trace_ctx: TraceContext | None = None) -> None: ...
+    def analyze_and_propose_healing(self, health_score: float, context: dict) -> dict[str, Any]: ...
 
 global_forge: Incomplete

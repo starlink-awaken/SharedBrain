@@ -22,18 +22,20 @@
     - [x] 建立 `TECHNICAL_DEBT.md` 并录入 4 项长期追踪债务。
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Mock 真实化' (Protocol in workflow.md)
 
-## Phase 3: 资产与文档全量同步 (P1)
-- [ ] Task: NKS 事实同步 (Crystallization)
-    - [ ] 将 P2P、CRDT 及自愈闭环的相关事实写入 NKS 数据库。
-- [ ] Task: 全量类型存根 (.pyi) 再生
-    - [ ] 运行 `stubgen` 更新所有 D-* 和 Z-* 域的类型描述。
-- [ ] Task: 全量文档传播更新
-    - [ ] 扫描并更新所有 `AGENTS.md`，确保与最新导入路径及功能一致。
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: 资产同步' (Protocol in workflow.md)
+## Phase 3: 资产与文档全量同步 (P1) [checkpoint: assets-synced]
+- [x] Task: NKS 事实同步 (Crystallization)
+    - [x] 将 P2P、CRDT 及自愈闭环的相关事实写入 NKS 事实图谱。
+- [x] Task: 全量类型存根 (.pyi) 再生
+    - [x] 运行 `stubgen` 更新所有 D-* 和 Z-* 域的类型描述（含 200+ 模块）。
+- [x] Task: 全量文档传播更新
+    - [x] 扫描并更新了 `D-Gateway`, `D-Memory`, `Z-Microkernel` 的 `AGENTS.md`。
+- [x] Task: Conductor - User Manual Verification 'Phase 3: 资产同步' (Protocol in workflow.md)
 
-## Phase 4: 质量回归与合规收官 (P2)
-- [ ] Task: Metadata Audit 最终清零
-    - [ ] 运行 `bin/metadata_audit.py`，修复剩余的所有跨域导入或 frontmatter 错误。
-- [ ] Task: 核心测试集全量回归
-    - [ ] 执行 `nucleus/` 和核心器官的所有单元测试。
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: 治理收官' (Protocol in workflow.md)
+## Phase 4: 质量回归与合规收官 (P2) [checkpoint: cleanup-final]
+- [x] Task: Metadata Audit 最终清零
+    - [x] 654/654 文件审计通过，拓扑违规清零。
+- [x] Task: 核心测试集全量回归
+    - [x] 修复了 `FactGraph` 的兼容性马甲（get_graph, reset_graph）及 4 个核心方法。
+    - [x] 验证了 `nucleus`, `D-Gateway`, `D-Memory` 单元测试全部通过。
+- [x] Task: Conductor - User Manual Verification 'Phase 4: 治理收官' (Protocol in workflow.md)
+

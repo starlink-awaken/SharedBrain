@@ -1,39 +1,39 @@
 ---
-Type: Documentation
+Type: Reference
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Updated: '2026-03-14'
-Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: Auto-generated metadata for 60-bos-capabilities-catalog.md
-Tags:
-- auto-metadata
 Authority: docs/AGENTS.md
+Layer: L4
+Summary: Public catalog of SharedBrain B-OS capabilities, access surfaces, and BOS-URI patterns.
+Tags:
+- api
+- capabilities
+- bos-uri
+- integration
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(BOSCapabilitiesCatalog) :
+    Define(Goal)    : 说明系统可对外访问的能力入口与能力边界
+    Define(Scope)   : BOS-URI、HTTP API、CLI、MCP 与主要业务流程入口
+□ (Capability_Catalog_Useful ↔ Integrators_can_choose_the_right_surface_for_each_task)
+Constraint: "[!!] Public capability claims must remain aligned with current runtime and docs"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当外部集成者需要先理解 B-OS 有哪些入口和能力面时，优先使用本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 做系统集成或能力发现时
+> 2. 需要从 BOS-URI / HTTP / CLI / MCP 中选择接入方式时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把内部实验能力描述成稳定对外接口
 
 # SharedBrain B-OS 核心能力与业务流程总览
 

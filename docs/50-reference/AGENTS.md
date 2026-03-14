@@ -1,13 +1,14 @@
 ---
-Type: Unknown
+Type: Guide
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
-Updated: 2026-03-07
+Owner: '@Prime'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
 Layer: L2
 Domain: docs
 Module: 50-reference
+Summary: Navigator and operating rules for the docs/50-reference reference documentation domain.
 Compiled-From:
 - docs/README.md
 - docs/50-reference/README.md
@@ -23,23 +24,23 @@ Keywords:
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(ReferenceNavigator) :
+    Define(Goal)    : 为 docs/50-reference/ 的稳定参考资料提供导航与操作边界
+    Define(Scope)   : 开发者指南、工具目录、标准、技术笔记、技术储备与白皮书
+□ (Navigation_Clear ↔ Agents_and_contributors_can_find_the_correct_reference_surface_quickly)
+Constraint: "[!!] Reference navigators must point to canonical, relatively stable documentation surfaces"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务需要稳定参考资料，而不是实现细节或阶段计划时，应优先参考本目录导航。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 需要在 `docs/50-reference/` 中定位正确文档时
+> 2. 需要区分标准、技术说明、技术储备与白皮书时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
+> - 不要把技术储备或白皮书内容误表述为当前实现承诺
 
 
 

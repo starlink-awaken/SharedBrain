@@ -1,10 +1,39 @@
 ---
-Type: Unknown
+Type: Guide
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
+Authority: docs/AGENTS.md
+Layer: L3
+Summary: On-call runbook for SharedBrain B-OS incidents, backups, and service recovery.
+Tags:
+- operations
+- runbook
+- incident-response
+- recovery
 ---
+
+## 0. 形式化摘要 ≝
+
+```logic
+Document(OperationsRunbook) :
+    Define(Goal)    : 为值班工程师提供可执行的恢复与应急流程
+    Define(Scope)   : 备份恢复、故障响应、服务重启与运行验证
+□ (Runbook_Usable ↔ Oncall_can_follow_a_stepwise_recovery_path)
+Constraint: "[!!] Runbook steps must remain operationally actionable"
+```
+
+## 🤖 AI Semantic Context
+
+> **AI 指引**: 当用户需要值班处理流程、恢复步骤或事故响应路径时，优先使用本页。
+>
+> **使用时机**:
+> 1. 发生备份、恢复或线上故障事件时
+> 2. 需要制定值班手册或应急响应脚本时
+>
+> **禁止行为**:
+> - 不要把策略性建议替代为可执行步骤；runbook 必须保留操作顺序
 
 # B-OS Operations Runbook
 

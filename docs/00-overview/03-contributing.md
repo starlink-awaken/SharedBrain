@@ -1,42 +1,46 @@
 ---
-Type: Unknown
+Type: Guide
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
-Layer: D-<Domain>
-Constraint: <CONSTRAINT_CODE>
-Summary: Brief summary of organ purpose.
+Layer: L1
+Constraint: "[!!] Root CONTRIBUTING.md is the canonical GitHub community entrypoint"
+Summary: Contributor workflow, validation commands, and contribution boundaries for SharedBrain B-OS.
 Tags:
-- tag1
-- tag2
+- contributing
+- workflow
+- tdd
+- validation
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(ContributingGuide) :
+    Define(Goal)    : 帮助贡献者按项目约束准备环境、开发、验证并提交变更
+    Define(Scope)   : 代码、测试、文档、运维脚本与 PR 工作流
+□ (Contribution_Ready ↔ Contributor_can_change_code_and_verify_safely)
+Constraint: "[!!] Root CONTRIBUTING.md remains canonical for repository community tooling"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 需要解释本项目贡献流程时，可先给出 root `CONTRIBUTING.md`，本页作为 docs 内导航副本与延伸说明。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 贡献者准备开发环境和验证命令时
+> 2. 需要从 docs 导航到贡献规范时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
+> - 不要把过期脚本、历史路径或未验证命令写成贡献标准
 
 
 
 # Contributing to SharedBrain B-OS
+
+> Canonical repository community entrypoint: [`/CONTRIBUTING.md`](../../CONTRIBUTING.md)
 
 Welcome. This guide covers how to contribute code, scripts, organs, and documentation to the SharedBrain B-OS project.
 ## Quick Start

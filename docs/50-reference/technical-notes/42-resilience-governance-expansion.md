@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Reference
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L1
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 42-resilience-governance-expansion.md'
-Tags:
-- auto-metadata
+Owner: '@Prime'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L4
+Summary: Technical note on resilience and governance expansion through WAL and RBAC evolution.
+Tags:
+- reference
+- resilience
+- governance
+- wal
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(ResilienceGovernanceExpansion) :
+    Define(Goal)    : 说明 WAL 与 RBAC v2.0 如何提升系统韧性与治理成熟度
+    Define(Scope)   : 状态持久化、崩溃恢复、权限边界与治理扩展策略
+□ (Resilience_Strategy_Clear ↔ Readers_can_link_durability_and_governance_controls)
+Constraint: "[!!] Resilience notes must separate current safeguards from planned governance expansion"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及持久化韧性、权限治理或 crash-survivability 时，应参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 讨论 WAL 与 durability 设计时
+> 2. 分析 RBAC 扩展与治理控制时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把未来治理扩展直接当成当前已全面启用的安全控制
 
 # Resilience & Governance Expansion: WAL and RBAC v2.0
 

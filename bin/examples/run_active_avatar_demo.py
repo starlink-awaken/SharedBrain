@@ -33,25 +33,11 @@ from D-Execution, which relies on `CapabilityRegistry` to find our passive
 workers and sends messages over the `bos-agent-router` (SQLite bus).
 """
 
-import os
-import sys
 import time
 
-project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-sys.path.insert(0, os.path.join(project_root, "nucleus"))
-
-# Important: Setup paths to load D-Execution correctly
-sys.path.insert(0, os.path.join(project_root, "organs", "D-Execution", "organs"))
-
-try:
-    import importlib
-
-    bridge = importlib.import_module("Z-Microkernel.organs.bos_agent_router_bridge")
-    registry_mod = importlib.import_module("Z-Microkernel.organs.capability_registry")
-    from agent_orchestrator import ArterialOrchestrator
-except ImportError as e:
-    print(f"Failed to load dependencies: {e}")
-    sys.exit(1)
+from nucleus.Z_Microkernel.mesh.discovery import CapabilityRegistry
+from nucleus.Z_Microkernel.organs.bos_agent_router_bridge import agent_ack, agent_receive
+from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
 
 
 def main():
@@ -62,7 +48,7 @@ def main():
     avatar_id = "Orchestrator"  # Sisyphus runs the Orchestrator
 
     # Check online agents in the Registry
-    registry = registry_mod.CapabilityRegistry()
+    registry = CapabilityRegistry()
     agents = registry.list_agents(state="ONLINE")
 
     print(f"[{avatar_id}] Scanning CapabilityRegistry for online nodes...")
@@ -93,13 +79,13 @@ def main():
     print(f"\n[{avatar_id}] Waiting for swarm to execute tasks...")
     max_retries = 15
     for _i in range(max_retries):
-        replies = bridge.agent_receive(target=avatar_id)
+        replies = agent_receive(target=avatar_id)
         if replies:
             for r in replies:
                 print(f"\n[{avatar_id}] Result received from {r['source']}:")
                 print(f"   Summary: {r['summary']}")
                 print(f"   Content: {r['content']}")
-                bridge.agent_ack(r["id"])
+                agent_ack(r["id"])
         print(".", end="", flush=True)
         time.sleep(2)
 

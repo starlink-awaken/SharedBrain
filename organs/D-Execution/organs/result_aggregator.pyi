@@ -1,0 +1,27 @@
+import time
+from dataclasses import dataclass, field
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from rich.panel import Panel as Panel
+
+@dataclass
+class AggregatedReport:
+    task_id: str
+    total_workers: int
+    successful: int
+    failed: int
+    success_rate: float
+    avg_quality: float
+    combined_output: str
+    markdown_report: str
+    key_findings: list[str] = field(default_factory=list)
+    errors: list[str] = field(default_factory=list)
+    eu_consumed: float = ...
+    duration_s: float = ...
+    created_at: float = field(default_factory=time.time)
+
+class ResultAggregator(BaseMembrane):
+    def __init__(self) -> None: ...
+    def aggregate(self, results: list, task_id: str = '') -> AggregatedReport: ...
+    def to_markdown(self, report: AggregatedReport) -> str: ...
+    def extract_key_findings(self, outputs: list[str]) -> list[str]: ...
+    def to_rich_panel(self, report: AggregatedReport) -> Panel: ...

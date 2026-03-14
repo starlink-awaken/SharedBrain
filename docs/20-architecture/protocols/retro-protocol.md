@@ -1,34 +1,39 @@
 ---
-Type: Unknown
+Type: Protocol
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Authority: docs/AGENTS.md
-Updated: '2026-03-13'
+Updated: '2026-03-14'
+Layer: L2
+Summary: Retrospective protocol for extracting durable lessons from completed phases.
+Tags:
+- protocol
+- retrospective
+- learning
+- governance
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(RetrospectiveProtocol) :
+    Define(Goal)    : 规范阶段结束后的结构化复盘与经验沉淀输出
+    Define(Scope)   : retrospective sections、durable principles 与 AGENTS.md 回流
+□ (Retro_Protocol_Clear ↔ Teams_can_convert_work_history_into_reusable_operating_principles)
+Constraint: "[!!] Retrospectives must produce durable learning rather than narrative-only summaries"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务需要从已完成阶段提炼长期适用原则时，优先参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 执行阶段复盘时
+> 2. 将经验回流到 AGENTS.md / 规范体系时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把 retrospective 退化为仅记录过程而不沉淀原则
 
 # Retrospective Protocol
 

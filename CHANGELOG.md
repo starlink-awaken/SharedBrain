@@ -18,6 +18,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `ConsensusMonitor` now raises `ValueError` when workers exceed `max_agents`
 - Z-Core commit guard CI workflow
 - Bilingual documentation language policy in `docs/README.md`
+- Root-level open-source community files: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`
+- Root-level `SUPPORT.md` plus README community navigation
 
 ### Changed
 - All CI workflows upgraded to Python 3.13
@@ -25,6 +27,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `swarm.py` `CliAvatarWorker` loaded via `importlib` (eliminates reverse-layer violation)
 - Cross-organ imports in `hatcher.py` and `cli_avatar_worker.py` replaced with `importlib`
 - Deprecated ADR stubs (001–004) trimmed to historical-traceability-only records; all decision content lives in canonical ADRs (006–009)
+- README now surfaces community entrypoints and changelog links for contributors and maintainers
+- Overview/docs metadata cleaned: removed placeholder headers from onboarding, roadmap, boundaries, maturity, CLI, and operations entry docs
 
 ### Fixed
 - `nks_dashboard.py` rich dependency now optional (`try/except ImportError`)

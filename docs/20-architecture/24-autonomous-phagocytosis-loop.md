@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Architecture
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L1
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 24-autonomous-phagocytosis-loop.md'
-Tags:
-- auto-metadata
+Owner: '@Prime'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L2
+Summary: Architecture loop for autonomous debt absorption and refactoring in SharedBrain B-OS.
+Tags:
+- architecture
+- refactoring
+- debt
+- evolution
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(AutonomousPhagocytosisLoop) :
+    Define(Goal)    : 描述系统如何吸收遗留资产并把其重构为架构合规能力
+    Define(Scope)   : 技术债吞噬、结构重组、演化式重构闭环
+□ (Phagocytosis_Loop_Clear ↔ Readers_can_explain_how_legacy_assets_are_transformed)
+Constraint: "[!!] Refactoring loop docs must distinguish vision-state metabolism from current implementation guarantees"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及技术债吸收、遗留迁移或自治重构机制时，使用本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 分析 legacy code 吸收路径时
+> 2. 讨论自演化式重构机制时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把这里的演化叙事误读为所有重构步骤都已自动化落地
 
 # 🦠 自主吞噬与重构循环 (Autonomous Phagocytosis)
 

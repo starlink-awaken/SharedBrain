@@ -102,8 +102,8 @@ bin/bos-dev --help            # full usage
 
 ```bash
 # Monitor a running B-OS system
-python3 bin/ops/bos_monitor.py
-python3 bin/ops/bos_monitor.py --help
+python3 -m bin.ops.bos_monitor
+python3 -m bin.ops.bos_monitor --help
 ```
 
 ---

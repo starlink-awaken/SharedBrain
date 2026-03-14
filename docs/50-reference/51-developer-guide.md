@@ -1,36 +1,39 @@
 ---
-Type: Unknown
+Type: Reference
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
-Layer: L0-L7
-Summary: One sentence describing this module.
+Layer: L4
+Summary: Developer reference guide for extending, deploying, and maintaining SharedBrain B-OS.
+Tags:
+- reference
+- developer
+- setup
+- workflows
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(DeveloperGuide) :
+    Define(Goal)    : 为工程师提供稳定的开发、扩展与维护参考
+    Define(Scope)   : 安装、开发工作流、架构规则与常见工程入口
+□ (Developer_Guide_Useful ↔ Engineers_can_start_work_with_verified_expectations)
+Constraint: "[!!] Developer guide must stay aligned with canonical repo commands and structure"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当开发者需要较稳定的工程实践说明时，优先使用本页而不是临时计划文档。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 新开发者准备开始编码时
+> 2. 需要查标准开发工作流时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把历史脚本或弃用路径写成开发标准
 
 # SharedBrain B-OS Developer Guide
 

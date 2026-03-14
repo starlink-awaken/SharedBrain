@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Reference
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L1
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for Omni-Evolution_Whitepaper.md'
-Tags:
-- auto-metadata
+Owner: '@Prime'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L4
+Summary: Whitepaper describing the strategic omni-evolution vision for SharedBrain B-OS in 2026.
+Tags:
+- reference
+- whitepaper
+- strategy
+- evolution
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(OmniEvolutionWhitepaper) :
+    Define(Goal)    : 描述 SharedBrain 在 2026 年向成熟数字生命体演进的战略愿景
+    Define(Scope)   : SSOT、协作闭环、持久状态与自治演化所需的系统级补全
+□ (Whitepaper_Useful ↔ Readers_can_connect_strategic_vision_to_foundational_capability_gaps)
+Constraint: "[!!] Whitepapers must remain strategic and avoid overstating currently delivered maturity"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务需要从战略愿景视角理解系统演进方向时，可使用本白皮书。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 讨论长期产品/架构愿景时
+> 2. 分析从当前能力到成熟数字生命体的演进路径时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把白皮书中的愿景性表述当成当前已完全达成的现实状态
 
 # SharedBrain B-OS: Omni-Evolution Whitepaper (Strategic Vision 2026)
 

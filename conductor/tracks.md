@@ -68,5 +68,10 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 全域架构治理、Mock 清理与资产同步 (Grand Cleanup)**
+- [x] **Track: 全域架构治理、Mock 清理与资产同步 (Grand Cleanup)**
 *Link: [./tracks/grand_cleanup_20260314/](./tracks/grand_cleanup_20260314/)*
+  - [x] Phase 1: 全域审计与负债识别完成
+  - [x] Phase 2: Mock 真实化与逻辑加固完成
+  - [x] Phase 3: 资产与文档全量同步完成
+  - [x] Phase 4: 质量回归与合规收官完成
+

@@ -1,10 +1,39 @@
 ---
-Type: Unknown
+Type: Reference
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
+Authority: docs/AGENTS.md
+Layer: L4
+Summary: API reference for tool registration, schema definition, and model-agnostic tool calling.
+Tags:
+- api
+- tool-calling
+- registry
+- execution
 ---
+
+## 0. 形式化摘要 ≝
+
+```logic
+Document(ToolRegistryAPI) :
+    Define(Goal)    : 解释 ToolRegistry 的数据模型、注册流程与调用契约
+    Define(Scope)   : schema、tool call payload、provider conversion 与注册示例
+□ (Tool_API_Clear ↔ Developers_can_register_and_invoke_tools_consistently)
+Constraint: "[!!] Tool-calling examples must stay model-agnostic and contract-focused"
+```
+
+## 🤖 AI Semantic Context
+
+> **AI 指引**: 当任务涉及工具注册、schema 设计或 LLM tool calling 适配时优先使用本页。
+>
+> **使用时机**:
+> 1. 为 agent 增加新工具时
+> 2. 解释 ToolRegistry / ToolSchema 契约时
+>
+> **禁止行为**:
+> - 不要把 provider-specific 细节写成通用契约
 
 # Tool Registry & Tool Calling API Reference
 
@@ -82,29 +111,6 @@ registry = ToolRegistry()
 ### Register a tool
 
 ```python
-## 0. 形式化摘要 ≝
-
-```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
-```
-
-## 🤖 AI Semantic Context
-
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
->
-> **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
->
-> **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
-
 # Full registration with pre-built schema
 registry.register(schema: ToolSchema, handler: Callable[..., Any]) -> None
 

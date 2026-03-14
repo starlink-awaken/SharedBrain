@@ -1,12 +1,12 @@
 ---
-Type: Unknown
+Type: State
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
-Layer: L4
-Summary: Feature maturity matrix - track implementation status and usage recommendations
+Layer: L1
+Summary: Feature maturity matrix tracking supported, beta, and planned SharedBrain B-OS capabilities.
 Tags:
 - maturity
 - stability
@@ -16,23 +16,23 @@ Tags:
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(FeatureMaturityMatrix) :
+    Define(Goal)    : 对外透明展示功能成熟度与使用建议
+    Define(Scope)   : CLI 能力、核心域能力、生产 / 测试 / 开发建议
+□ (Maturity_Transparent ↔ Users_can_distinguish_stable_beta_and_planned_surfaces)
+Constraint: "[!!] Maturity claims must stay aligned with tests, demos, and current docs"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当需要回答“这个功能现在能不能用”时使用本页，但要与 README、tests、demo 交叉验证。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 对外说明功能成熟度时
+> 2. 评估稳定 / beta / alpha 边界时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
+> - 不要把 Planned 或 Alpha 功能描述成生产就绪
 
 
 

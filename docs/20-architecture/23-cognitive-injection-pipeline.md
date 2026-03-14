@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Architecture
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L1
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 23-cognitive-injection-pipeline.md'
-Tags:
-- auto-metadata
+Owner: '@Prime'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L2
+Summary: Architecture description of cognitive injection and context compression in SharedBrain B-OS.
+Tags:
+- architecture
+- cognition
+- context
+- compression
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(CognitiveInjectionPipeline) :
+    Define(Goal)    : 说明高价值上下文如何被压缩、编排并注入执行回路
+    Define(Scope)   : .hifi 语义编译、上下文压缩与认知注入链路
+□ (Injection_Pipeline_Clear ↔ Readers_can_trace_how_context_is_prepared_for_agents)
+Constraint: "[!!] Conceptual injection flow must stay distinct from provider-specific implementation details"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及上下文压缩、语义编译或认知注入时，优先参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 分析长上下文压缩与注入链路时
+> 2. 讨论 agent 如何获得高价值上下文时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把概念流程直接当成某一实现模块的逐函数契约
 
 # 💉 认知注入与上下文压缩流程 (Cognitive Injection)
 

@@ -1,10 +1,39 @@
 ---
-Type: Unknown
+Type: Reference
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
+Authority: docs/AGENTS.md
+Layer: L4
+Summary: API reference for monitoring, metrics collection, and observability surfaces in D-Monitoring.
+Tags:
+- api
+- monitoring
+- observability
+- metrics
 ---
+
+## 0. 形式化摘要 ≝
+
+```logic
+Document(MonitoringObservabilityAPI) :
+    Define(Goal)    : 描述监控与观测接口的用途、输入输出与运维意义
+    Define(Scope)   : metrics collection、trace context、统计查询与告警数据来源
+□ (Observability_Usable ↔ Operators_and_integrators_can_query_monitoring_surfaces_correctly)
+Constraint: "[!!] Monitoring docs must reflect current runtime metrics surfaces"
+```
+
+## 🤖 AI Semantic Context
+
+> **AI 指引**: 当用户需要理解监控 API、指标采集或可观测性接口时，优先使用本页。
+>
+> **使用时机**:
+> 1. 配置监控数据接入时
+> 2. 查询某个指标接口或观测对象时
+>
+> **禁止行为**:
+> - 不要把示例统计值当成 SLA/SLO 承诺
 
 # D-Monitoring: Observability & Alerting API Reference
 

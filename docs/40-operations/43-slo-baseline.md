@@ -1,49 +1,39 @@
 ---
-Type: Unknown
+Type: Reference
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
-title: SLO Baseline
-domain: operations
-layer: L4
-status: active
-version: 1.0.0
-authority: ops/AGENTS.md
-keywords:
+Layer: L3
+Summary: Service level objectives and alerting baseline for SharedBrain B-OS runtime surfaces.
+Tags:
+- operations
 - slo
 - alerting
-- availability
-- latency
-- error-rate
-- prometheus
-summary: Service Level Objectives and alerting rules for B-OS daemon endpoints
+- monitoring
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(SLOBaseline) :
+    Define(Goal)    : 定义关键运行端点的可用性、延迟与错误率基线
+    Define(Scope)   : health、ready、RPC 与相关告警规则
+□ (SLO_Baseline_Usable ↔ Operators_can_map_alerts_to_runtime_expectations)
+Constraint: "[!!] SLO claims must remain aligned with current endpoints and monitoring docs"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当用户需要 SLO、告警和观测性目标时，优先用本页做基线解释。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 设计监控与告警策略时
+> 2. 评估服务健康目标和值班阈值时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
-
+> - 不要把示例告警规则误写成唯一生产配置来源
 # SLO Baseline
 
 ## Service Level Objectives

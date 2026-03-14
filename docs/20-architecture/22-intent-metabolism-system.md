@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Architecture
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L1
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 22-intent-metabolism-system.md'
-Tags:
-- auto-metadata
+Owner: '@Prime'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L2
+Summary: Architecture deep dive for the Intent Metabolism System (IMS).
+Tags:
+- architecture
+- ims
+- intent
+- metabolism
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(IntentMetabolismSystem) :
+    Define(Goal)    : 描述 IMS 的职责、核心组件与循环机制
+    Define(Scope)   : IntentParticle、代谢阶段、能量与奖励耦合逻辑
+□ (IMS_Architecture_Clear ↔ Readers_can_trace_intent_to_execution_flow)
+Constraint: "[!!] IMS docs must separate conceptual metabolism from implementation details"
 ```
 
-## 🤖 AI Semantic Context
+## �� AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当需要理解意图如何转化为执行任务和系统代谢时，优先参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 分析 intent-to-task 主链路时
+> 2. 讨论 IMS 的设计边界与演进方向时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把概念性粒子模型直接当作具体 API 契约
 
 # 🧠 意图代谢系统 (IMS) 深度解析
 

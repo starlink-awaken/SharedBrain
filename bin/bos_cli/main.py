@@ -25,12 +25,11 @@ from __future__ import annotations
 # =============================================================================
 
 if __name__ == "__main__" and __package__ is None:
-    import os as _os
     import runpy as _runpy
-    import sys as _sys
-    # main.py lives at <repo>/bin/bos_cli/main.py — repo root is 3 levels up
-    _repo = _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
-    _sys.path.insert(0, _repo)
+
+    from bootstrap import ensure_project_root_on_sys_path as _ensure_project_root_on_sys_path
+
+    _ensure_project_root_on_sys_path()
     _runpy.run_module("bin.bos_cli.main", run_name="__main__", alter_sys=True)
 
 import argparse

@@ -1,32 +1,34 @@
 ---
-Type: Unknown
+Type: State
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L1
+Summary: Milestone roadmap and sequencing assumptions for SharedBrain B-OS delivery.
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(Roadmap) :
+    Define(Goal)    : 对外说明项目里程碑、依赖关系与阶段性交付重点
+    Define(Scope)   : M1–M4 里程碑、验收标准与阶段关系
+□ (Roadmap_Clear ↔ Readers_can_distinguish_done_work_from_future_plans)
+Constraint: "[!!] Roadmap is directional guidance, not a runtime guarantee"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 需要回答“接下来做什么”或“长期方向是什么”时使用本页，但不要把它当作当前功能可用性证明。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 规划后续工作或解释里程碑关系时
+> 2. 对齐产品愿景与交付顺序时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
+> - 不要把路线图中的计划能力描述成已交付能力
 
 
 

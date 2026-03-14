@@ -1,40 +1,39 @@
 ---
-Type: Documentation
+Type: Guide
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Updated: '2026-03-14'
-Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: Auto-generated metadata for 40-prerequisites.md
-Tags:
-- auto-metadata
 Authority: docs/AGENTS.md
+Layer: L3
+Summary: Deployment prerequisites and environment requirements for SharedBrain B-OS.
+Tags:
+- operations
+- deployment
+- prerequisites
+- environment
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(Prerequisites) :
+    Define(Goal)    : 明确部署前必须满足的环境、依赖和资源要求
+    Define(Scope)   : 硬件、系统依赖、网络和基础设施检查项
+□ (Deployable ↔ Environment_meets_documented_prerequisites)
+Constraint: "[!!] Prerequisites must be actionable and operator-facing"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当用户准备部署或排查环境不满足条件时，先使用本页确认前置要求。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 首次部署前做环境核查时
+> 2. 排查安装和部署前置依赖问题时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
-
+> - 不要把本页当成详细部署步骤；具体流程请转到 deployment guide
 # 环境要求和前置条件
 
 > **文档类型**: P0 - 生产部署前置条件

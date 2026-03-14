@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Reference
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L1
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 41-symphony-loop-closure.md'
-Tags:
-- auto-metadata
+Owner: '@Prime'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L4
+Summary: Technical note on closing the Symphony loop with structural merge and @Devil integration.
+Tags:
+- reference
+- symphony
+- loop-closure
+- governance
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(SymphonyLoopClosure) :
+    Define(Goal)    : 描述 Symphony 协议从文档 polishing 到代码落地的闭环补全
+    Define(Scope)   : structural merge、@Devil 集成与从 staging 到 master 的过渡
+□ (Loop_Closure_Clear ↔ Readers_can_explain_how_symphony_results_become_runtime_changes)
+Constraint: "[!!] Closure notes must distinguish governance stages from actual merge automation guarantees"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及 Symphony 闭环、结构合并或治理到代码的落地桥接时，参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 讨论 staging→master 收口机制时
+> 2. 解释 @Devil 在结构闭环中的角色时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把闭环提案表述成完全自动、无人工判断的流程
 
 # Symphony Loop Closure: Structural Merger & @Devil Integration
 

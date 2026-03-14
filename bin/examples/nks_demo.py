@@ -36,151 +36,43 @@ Demonstrates the complete NKS workflow:
 5. MCP bridge integration
 
 Usage:
-    python3 bin/examples/nks_demo.py
+    python3 -m bin.examples.nks_demo
 """
 
 import hashlib
 import os
-import sys
 import tempfile
 import time
 from pathlib import Path
 from typing import Any
 
 # =============================================================================
-# Setup paths for B-OS imports
+# Canonical NKS imports
 # =============================================================================
 PROJECT_ROOT = Path(__file__).parent.parent.parent
-sys.path.insert(0, str(PROJECT_ROOT))
-sys.path.insert(0, str(PROJECT_ROOT / "nucleus" / "Z-Microkernel" / "organs"))
-sys.path.insert(0, str(PROJECT_ROOT / "organs" / "D-Memory" / "organs" / "nks"))
-sys.path.insert(0, str(PROJECT_ROOT / "organs" / "D-Gateway" / "organs"))
 
+try:
+    from organs.D_Gateway.organs.nks_mcp_bridge import NKSMCPBridge
+    from organs.D_Memory.organs.nks.graph_store import (
+        Entity,
+        GraphStore,
+        Relation,
+    )
+    from organs.D_Memory.organs.nks.graphusion_engine import GraphusionEngine
+    from organs.D_Memory.organs.nks.impact_analyzer import ImpactAnalyzer
+    from organs.D_Memory.organs.nks.query_engine import GraphQueryEngine
+    from organs.D_Memory.organs.nks.tree_sitter_extractor import (
+        TreeSitterExtractionResult,
+        TreeSitterExtractor,
+    )
 
-# =============================================================================
-# Import NKS components
-# =============================================================================
-def import_nks_components():
-    """Import NKS components with proper package context."""
-    try:
-        import importlib.util
-        from types import ModuleType
+    NKS_AVAILABLE = True
+except (ImportError, AttributeError) as e:
+    print(f"⚠️  Failed to import NKS components: {e}")
+    import traceback
 
-        nks_path = PROJECT_ROOT / "organs" / "D-Memory" / "organs" / "nks"
-        gateway_path = PROJECT_ROOT / "organs" / "D-Gateway" / "organs"
-
-        # Create package structure to support relative imports
-        # Create 'nks' package
-        nks_pkg = ModuleType("nks")
-        nks_pkg.__path__ = [str(nks_path)]
-        sys.modules["nks"] = nks_pkg
-
-        # Create parent packages
-        organs_pkg = ModuleType("organs")
-        sys.modules["organs"] = organs_pkg
-
-        d_memory_pkg = ModuleType("organs.D_Memory")
-        d_memory_pkg.__path__ = [str(PROJECT_ROOT / "organs" / "D-Memory" / "organs")]
-        sys.modules["organs.D_Memory"] = d_memory_pkg
-
-        d_memory_organs = ModuleType("organs.D_Memory.organs")
-        d_memory_organs.__path__ = [str(PROJECT_ROOT / "organs" / "D-Memory" / "organs")]
-        sys.modules["organs.D_Memory.organs"] = d_memory_organs
-
-        d_gateway_organs = ModuleType("organs.D_Gateway")
-        d_gateway_organs.__path__ = [str(PROJECT_ROOT / "organs" / "D-Gateway")]
-        sys.modules["organs.D_Gateway"] = d_gateway_organs
-
-        d_gateway_organs_organs = ModuleType("organs.D_Gateway.organs")
-        d_gateway_organs_organs.__path__ = [str(gateway_path)]
-        sys.modules["organs.D_Gateway.organs"] = d_gateway_organs_organs
-
-        # Helper to load module from path
-        def load_module(path, name, package=None):
-            spec = importlib.util.spec_from_file_location(
-                name, str(path), submodule_search_locations=None
-            )
-            mod = importlib.util.module_from_spec(spec)
-            if package:
-                mod.__package__ = package
-            sys.modules[name] = mod
-            spec.loader.exec_module(mod)
-            return mod
-
-        # Load base_membrane first (dependency for all)
-        base_membrane_path = (
-            PROJECT_ROOT / "nucleus" / "Z-Microkernel" / "organs" / "base_membrane.py"
-        )
-        if base_membrane_path.exists():
-            load_module(base_membrane_path, "base_membrane")
-
-        # Load graph_store
-        gs_mod = load_module(nks_path / "graph_store.py", "nks.graph_store", "nks")
-
-        # Load tree_sitter_extractor (depends on graph_store)
-        ts_mod = load_module(
-            nks_path / "tree_sitter_extractor.py", "nks.tree_sitter_extractor", "nks"
-        )
-
-        # Load query_engine
-        query_mod = load_module(nks_path / "query_engine.py", "nks.query_engine", "nks")
-
-        # Load impact_analyzer
-        impact_mod = load_module(nks_path / "impact_analyzer.py", "nks.impact_analyzer", "nks")
-
-        # Load graphusion_engine
-        fusion_mod = load_module(nks_path / "graphusion_engine.py", "nks.graphusion_engine", "nks")
-
-        # Load nks_mcp_bridge
-        mcp_mod = load_module(
-            gateway_path / "nks_mcp_bridge.py",
-            "organs.D_Gateway.organs.nks_mcp_bridge",
-            "organs.D_Gateway.organs",
-        )
-
-        return {
-            "TreeSitterExtractor": ts_mod.TreeSitterExtractor,
-            "TreeSitterExtractionResult": ts_mod.TreeSitterExtractionResult,
-            "GraphStore": gs_mod.GraphStore,
-            "Entity": gs_mod.Entity,
-            "Relation": gs_mod.Relation,
-            "CandidateEntity": gs_mod.CandidateEntity,
-            "CandidateRelation": gs_mod.CandidateRelation,
-            "GraphQueryEngine": query_mod.GraphQueryEngine,
-            "PathResult": query_mod.PathResult,
-            "CallGraphNode": query_mod.CallGraphNode,
-            "ImpactAnalyzer": impact_mod.ImpactAnalyzer,
-            "ImpactReport": impact_mod.ImpactReport,
-            "GraphusionEngine": fusion_mod.GraphusionEngine,
-            "NKSMCPBridge": mcp_mod.NKSMCPBridge,
-        }
-    except (ImportError, AttributeError) as e:
-        print(f"⚠️  Failed to import NKS components: {e}")
-        import traceback
-
-        traceback.print_exc()
-        return None
-
-
-# Try to import components
-_nks_components = import_nks_components()
-NKS_AVAILABLE = _nks_components is not None
-
-if NKS_AVAILABLE:
-    TreeSitterExtractor = _nks_components["TreeSitterExtractor"]
-    TreeSitterExtractionResult = _nks_components["TreeSitterExtractionResult"]
-    GraphStore = _nks_components["GraphStore"]
-    Entity = _nks_components["Entity"]
-    Relation = _nks_components["Relation"]
-    CandidateEntity = _nks_components["CandidateEntity"]
-    CandidateRelation = _nks_components["CandidateRelation"]
-    GraphQueryEngine = _nks_components["GraphQueryEngine"]
-    PathResult = _nks_components["PathResult"]
-    CallGraphNode = _nks_components["CallGraphNode"]
-    ImpactAnalyzer = _nks_components["ImpactAnalyzer"]
-    ImpactReport = _nks_components["ImpactReport"]
-    GraphusionEngine = _nks_components["GraphusionEngine"]
-    NKSMCPBridge = _nks_components["NKSMCPBridge"]
+    traceback.print_exc()
+    NKS_AVAILABLE = False
 
 
 # =============================================================================

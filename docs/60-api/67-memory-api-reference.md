@@ -1,10 +1,39 @@
 ---
-Type: Unknown
+Type: Reference
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
+Authority: docs/AGENTS.md
+Layer: L4
+Summary: API reference for UnifiedMemoryAPI and its memory subsystem integration points.
+Tags:
+- api
+- memory
+- unified-memory
+- d-memory
 ---
+
+## 0. 形式化摘要 ≝
+
+```logic
+Document(MemoryAPIReference) :
+    Define(Goal)    : 描述 UnifiedMemoryAPI 的能力、注入方式与调用契约
+    Define(Scope)   : store/query/search 与 HoloMemory、FactGraph、NKS 的协作关系
+□ (Memory_API_Clear ↔ Developers_can_wire_and_call_unified_memory_surfaces_safely)
+Constraint: "[!!] Memory API docs must separate optional integrations from required wiring"
+```
+
+## 🤖 AI Semantic Context
+
+> **AI 指引**: 当用户需要了解 UnifiedMemoryAPI 的装配、可选依赖与调用方式时，优先使用本页。
+>
+> **使用时机**:
+> 1. 开发者接入 D-Memory 能力时
+> 2. 解释统一记忆接口的最小 wiring 路径时
+>
+> **禁止行为**:
+> - 不要把可选子系统描述成强制依赖
 
 # Unified Memory API Reference
 
@@ -18,29 +47,6 @@ construction time. Subsystems not provided are silently skipped.
 
 ```python
 from organs.D_Memory.organs.unified_memory_api import UnifiedMemoryAPI
-
-## 0. 形式化摘要 ≝
-
-```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
-```
-
-## 🤖 AI Semantic Context
-
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
->
-> **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
->
-> **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
 
 # Minimal: only HoloMemory available
 from organs.D_Memory.organs.holo_memory.holo_memory import HoloMemory

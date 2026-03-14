@@ -660,9 +660,26 @@ class ArterialOrchestrator(BaseMembrane):
             conn.close()
             return
 
-        # 3. Simulate @Devil Review Process
-        _log.info("😈 [Orchestrator] Invoking @Devil persona for code review and conflict resolution...")
-        await asyncio.sleep(0.5) # Simulate review time
+        # 3. Real @Devil Review Process (Phase 2 Task 1 Cleanup)
+        _log.info("😈 [Orchestrator] Invoking @Devil persona for code review...")
+        
+        try:
+            from .llm_provider import LLMProviderFactory
+            llm = LLMProviderFactory().create("ollama")
+            
+            review_prompt = f"""
+            [PERSONA: @Devil - The Critic]
+            You are the critical reviewer for SharedBrain B-OS. 
+            Analyze the implementation of Vision {vision_id}.
+            Tasks completed: {[t[1] for t in tasks]}
+            
+            Instruction: Provide a ruthlessly honest 1-sentence assessment of the task alignment.
+            If anything seems inconsistent, mention it.
+            """
+            review_res = llm.generate(review_prompt)
+            _log.info(f"😈 [@Devil Assessment]: {review_res.text}")
+        except Exception as e:
+            _log.warning(f"⚠️ [Orchestrator] @Devil review failed: {e}")
 
         # 4. Mark Polishing tasks as completed
         for t in tasks:

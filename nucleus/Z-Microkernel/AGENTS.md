@@ -4,25 +4,24 @@ Layer: L2
 Domain: nucleus
 Module: Z-Microkernel
 Status: ACTIVE
-Updated: 2026-03-07
+Updated: 2026-03-14
 Authority: 3
 Compiled-From: []
-Keywords: [microkernel, syscall, cognitive-bus, task-orchestrator, routing, dispatch]
+Keywords: [microkernel, self-healing, metrics-oracle, routing, dht, crdt]
 ---
 
 # ⚙️ Z-Microkernel — 微内核运行时引擎
 
 ## ⚡ 快查
 
-- 修改任务调度/分发 → `organs/task_orchestrator.py` 或 `organs/dispatcher.py`
-- 修改认知总线 → `organs/cognitive_bus.py`
-- 修改跨域路由 → `organs/uri_router.py`
-- 修改 syscall 网关 → `organs/syscall_gateway.py`
+- 修改指标与自愈触发 → `engine/metrics_oracle.py` 或 `engine/health_trigger.py`
+- 修改自愈协调逻辑 → `engine/self_healer.py`
+- 修改跨域路由 → `organs/uri_router.py` (注: P9 期间 `gateways/uri_router.py` 已迁至 `organs/uri_router.py`)
 - ⚠️ 此层改动影响全系统，需要充分测试
 
 ## 🗺️ 位置与职责
 
-> `Z-Microkernel/` 是 SharedBrain B-OS 的**运行时路由与调度引擎**。负责 BOS-URI 消息分发、Agent 会话生命周期管理、意图解析与分发、系统调用接口、以及分布式 Mesh 路由。它是 nucleus 中唯一直接处理运行时请求的模块；`organs/D-*` 域通过 BOS-URI 与它交互，不直接 import 其内部实现。
+> `Z-Microkernel/` 是 SharedBrain B-OS 的**运行时路由、调度与自愈引擎**。负责全息路由分发、基于真实指标的自主健康监控与自愈、Agent 会话生命周期管理、以及 P2P Mesh 拓扑维护。
 
 ---
 
@@ -30,8 +29,12 @@ Keywords: [microkernel, syscall, cognitive-bus, task-orchestrator, routing, disp
 
 | 路径 | 职责 | 何时进入 |
 |------|------|---------|
-| `engine/` | 微内核引擎核心：HTTP RPC 中继、会话管理、工作区管理、持久化提供者、追踪提供者 | 修改请求分发逻辑、会话生命周期、RPC 端点行为 |
-| `gateways/` | 路由网关：`base_membrane.py`, `cognitive_gateway.py`, `membrane_gateway.py`, `uri_router.py` | 添加新路由类型、修改膜协议、调整认知网关策略 |
+| `engine/metrics_oracle.py` | 系统指标先知：对接 D-Immunity 审计账本提供真实健康分 | 修改指标统计逻辑 |
+| `engine/health_trigger.py` | 健康阈值触发器：监控评分并在劣化时发起自愈信号 | 修改报警阈值 (默认 0.8) |
+| `engine/self_healer.py` | 自愈协调器：联动 D-Genesis (策略) 与 D-Logos (执行) | 修改自动化修复链路 |
+| `organs/uri_router.py` | URI 路由器核心：支持 action 级路由与 P2P 广播 | 添加新路由、修改分发策略 |
+| `mesh/` | 分布式 Mesh：含 Kademlia DHT 实现 (`D-Gateway` 同步) | 修改 P2P 发现算法 |
+
 | `mesh/` | 分布式 Mesh：`bus/`, `data/`, `discovery/`, `protocols/`, `routing/`, `synapse/` | 修改 P2P 发现、跨节点路由、Synapse 链路 |
 | `orchestrator/` | 任务编排：`agent_daemon_base.py`, `lifecycle/`, `workers/`, `role_execution_engine.py` | 修改 Agent 生命周期、Worker 角色执行、任务调度 |
 | `syscall/` | 系统调用接口：`permissions/`, `security/`, `security_manager.py`, `sovereign_shield.py` | 添加新系统调用、修改权限策略、安全管控 |

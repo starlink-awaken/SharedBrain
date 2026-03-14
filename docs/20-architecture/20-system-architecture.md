@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Architecture
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L1
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 20-system-architecture.md'
-Tags:
-- auto-metadata
+Owner: '@Prime'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L2
+Summary: High-level system architecture overview for SharedBrain B-OS.
+Tags:
+- architecture
+- overview
+- layers
+- system
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(SystemArchitecture) :
+    Define(Goal)    : 解释 SharedBrain 的整体分层、核心组件与关系模型
+    Define(Scope)   : nucleus、organs、分形架构与系统级交互
+□ (Architecture_Overview_Clear ↔ Readers_can_explain_the_main_system_shape)
+Constraint: "[!!] High-level architecture docs must remain consistent with active runtime layering"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当需要先理解系统全貌而不是局部实现时，优先使用本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 新成员或 agent 需要理解系统总体架构时
+> 2. 解释分层模型和顶层组件关系时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把这里的概览描述替代更细的协议或组件契约
 
 # SharedBrain 系统架构
 

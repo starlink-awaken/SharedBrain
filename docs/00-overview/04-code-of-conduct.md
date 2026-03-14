@@ -1,36 +1,40 @@
 ---
-Type: Unknown
+Type: Policy
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L1
+Summary: Community participation standards and escalation boundaries for SharedBrain B-OS.
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(CodeOfConduct) :
+    Define(Goal)    : 明确社区协作边界、行为标准与处理原则
+    Define(Scope)   : issues、pull requests、代码评审、讨论与维护者处理流程
+□ (Community_Safety ↔ Contributors_know_expected_behavior_and_reporting_path)
+Constraint: "[!!] Root CODE_OF_CONDUCT.md is the canonical community entrypoint"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 解释社区行为边界时优先指向 root `CODE_OF_CONDUCT.md`，本页用于 docs 目录内导航与引用。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 需要了解仓库协作行为标准时
+> 2. 需要在 docs 中链接行为准则时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
+> - 不要把漏洞披露流程写到本页；安全事件应转到 `SECURITY.md`
 
 
 
 # Code of Conduct (The B-OS Community Covenant)
+
+> Canonical repository community entrypoint: [`/CODE_OF_CONDUCT.md`](../../CODE_OF_CONDUCT.md)
 
 As builders of the SharedBrain (B-OS) digital ecosystem, we pledge to maintain a space that is focused, rigorous, and respectful.
 

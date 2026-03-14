@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Architecture
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L1
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for Rule_Layer_Restructuring.md'
-Tags:
-- auto-metadata
+Owner: '@Prime'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L2
+Summary: Architecture strategy for restructuring and distilling the rule layer.
+Tags:
+- architecture
+- rules
+- restructuring
+- governance
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(RuleLayerRestructuring) :
+    Define(Goal)    : 说明如何收敛规则爆炸并蒸馏为更可执行的治理层结构
+    Define(Scope)   : rule explosion、冗余治理文件、蒸馏策略与合规延迟问题
+□ (Rule_Restructuring_Clear ↔ Readers_can_reason_about_how_rule_complexity_should_be_reduced)
+Constraint: "[!!] Rule restructuring docs must preserve authority semantics while simplifying rule surface area"
 ```
 
-## 🤖 AI Semantic Context
+## �� AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及规则层瘦身、治理文件去冗余或 compliance latency 时，参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 分析规则层复杂度问题时
+> 2. 设计 rule distillation / restructuring 路线时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把规则收敛理解为降低治理强度或绕过权威链
 
 # Rule Layer Restructuring & Distillation
 

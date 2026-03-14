@@ -4,10 +4,10 @@ Layer: L2
 Domain: organs
 Module: D-Gateway
 Status: ACTIVE
-Updated: 2026-03-07
+Updated: 2026-03-14
 Authority: 3
 Compiled-From: []
-Keywords: [gateway, API, REST, FastAPI, auth, P2P, network, BOS_API_PORT, 7420]
+Keywords: [gateway, API, REST, FastAPI, auth, P2P, Kademlia, DHT, BOS_API_PORT, 7420]
 ---
 
 # 🚪 D-Gateway — API 网关联邦域
@@ -16,31 +16,25 @@ Keywords: [gateway, API, REST, FastAPI, auth, P2P, network, BOS_API_PORT, 7420]
 
 - 新增 REST 端点 → `organs/routers/` 或 `organs/api/`
 - 修改认证逻辑 → `organs/auth/`
-- 修改 P2P 发现 → `organs/discovery/` 或 `organs/synapse_link.py`
-- 端口配置：API=7420，Health=8080
+- 修改 P2P 发现 (Kademlia DHT) → `organs/discovery/dht_node.py` 或 `organs/p2p_discovery.py`
+- 端口配置：API=7420, DHT/RPC=7421, Health=8080
 - BOS-URI 网关路由 → `organs/uri_gateway.py`
 
 ## 🗺️ 位置与职责
 
-> `organs/D-Gateway/` 是 B-OS 的对外通信层，提供 FastAPI-based HTTP 网关、OAuth2/JWT 认证、令牌桶限流、跨节点联邦路由、WebSocket 连接管理和 Prometheus 可观测性。
+> `organs/D-Gateway/` 是 B-OS 的对外通信层，提供 FastAPI-based HTTP 网关、基于 Kademlia 算法的去中心化 P2P 发现 (DHT)、OAuth2/JWT 认证、令牌桶限流、跨节点联邦路由以及 Facts 事实同步。
 
-**端口**: `BOS_API_PORT=7420`（HTTP API）, `BOS_HEALTH_PORT=8080`（健康检查）
+**端口**: `BOS_API_PORT=7420`（HTTP API）, `DHT_PORT=7421`（Kademlia RPC）, `BOS_HEALTH_PORT=8080`（健康检查）
 
 ## 📁 路由表
 
 | 路径 | 职责 | 何时进入 |
 |------|------|---------|
-| `organs/api_gateway.py` | RESTful 网关核心：路由、OAuth2/JWT 验证、限流、CORS、错误处理 | 修改 HTTP 端点、认证逻辑 |
-| `organs/oauth2_server.py` | OAuth2 令牌签发与验证；auth rate limiting (5/60s) | 修改 token 生命周期、OAuth2 流程 |
-| `organs/rate_limiter.py` | 令牌桶限流器 | 修改限流策略 |
-| `organs/federation_router.py` | 跨节点路由 + 熔断器 (CLOSED/OPEN/HALF-OPEN) | 修改联邦路由、熔断逻辑 |
-| `organs/cross_node_router.py` | 跨节点 HTTP dispatch + 指数退避重试（3次） | 修改节点间通信 |
-| `organs/cross_node_synapse.py` | 跨节点突触连接 | 修改节点间同步协议 |
-| `organs/ws_server.py` | WebSocket 连接管理 | 修改实时双向通信 |
-| `organs/auth_models.py` | 认证数据模型（OAuth2Client, AuthenticatedUser） | 修改认证数据结构 |
-| `organs/interfaces.py` | Protocol ABCs（IOAuth2Server, IRateLimiter, IFederationRouter） | 修改接口约定 |
-| `organs/soul_handshake.py` | 节点身份握手协议 | 修改节点注册/发现 |
-| `organs/p2p_discovery.py` | P2P 节点发现 | 修改 P2P 网络拓扑 |
+| `organs/api_gateway.py` | RESTful 网关核心：路由、认证、限流 | 修改 HTTP 端点 |
+| `organs/p2p_discovery.py` | P2P 门面：联动 UDP 广播与 DHT 核心 | 修改网络拓扑、节点握手 |
+| `organs/discovery/dht_node.py` | Kademlia DHT 核心：Ping, Store, Find_Node, SYNC_FACTS | 修改 P2P 协议核心、数据中继 |
+| `organs/discovery/dht_routing.py` | XOR 距离度量与路由表 (K-Buckets) | 修改路由选择算法 |
+| `organs/federation_router.py` | 跨节点路由 + 熔断器 | 修改联邦分发逻辑 |
 | `organs/nks_mcp_bridge.py` | NKS ↔ MCP 协议桥 | 修改 NKS-MCP 集成 |
 | `organs/integrations.py` | 外部系统集成适配 | 修改第三方集成 |
 | `organs/redis_message_queue.py` | Redis 消息队列 | 修改异步消息处理 |

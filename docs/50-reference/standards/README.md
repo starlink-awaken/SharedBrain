@@ -1,37 +1,39 @@
 ---
-Type: Unknown
+Type: Index
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
-Layer: L2
-Summary: Standards index — canonical rules for naming, formatting, and document structure
-  in SharedBrain.
+Layer: L4
+Summary: Index of canonical standards governing naming, formatting, and structure in SharedBrain.
+Tags:
+- reference
+- standards
+- index
+- governance
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(StandardsIndex) :
+    Define(Goal)    : 为 SharedBrain 的命名、格式和结构标准提供统一入口
+    Define(Scope)   : standards 子目录中的规范文档与检索导航
+□ (Standards_Discoverable ↔ Contributors_can_find_the_canonical_rule_before_editing)
+Constraint: "[!!] Standards indexes must point to canonical rules rather than transient preferences"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及命名、格式或结构规范时，先从本页进入对应标准文档。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 编辑文档或新增文件前查规范时
+> 2. 需要区分项目标准与临时约定时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把团队临时偏好写成 canonical standard
 
 # Standards
 

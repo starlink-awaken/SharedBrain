@@ -1,34 +1,39 @@
 ---
-Type: Unknown
+Type: Protocol
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Authority: docs/AGENTS.md
-Updated: '2026-03-13'
+Updated: '2026-03-14'
+Layer: L2
+Summary: Formal gate review protocol for phase completion and handoff quality control.
+Tags:
+- protocol
+- governance
+- review
+- handoff
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(GateReviewProtocol) :
+    Define(Goal)    : 规范阶段结束前的 gate review 检查与交接门禁
+    Define(Scope)   : phase 完成判定、handoff 质量控制与阻断条件
+□ (Gate_Review_Clear ↔ Teams_can_prevent_false_done_handoffs)
+Constraint: "[!!] Gate review protocol must preserve evidence-before-completion discipline"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及阶段门禁、交付验收或 handoff 质量控制时，参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 定义 phase 完成条件时
+> 2. 防止“看似完成、实际不可交付”的交接时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要在没有验证证据的情况下跳过 gate review
 
 # Gate Review Protocol
 

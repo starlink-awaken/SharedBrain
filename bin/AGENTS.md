@@ -83,7 +83,7 @@ Keywords: [bin, CLI, bos, bos-dev, devtools, entry-point, scripts, tools]
 - **对外接口**:
   - `./bin/bos <command>` — CLI 客户端
   - `./bin/bos-dev <command>` — 开发工具统一入口
-  - `python3 bin/ops/bos_monitor.py` — 运维监控
+  - `python3 -m bin.ops.bos_monitor` — 运维监控
 
 ## ✅ 验证与测试
 

@@ -1,10 +1,39 @@
 ---
-Type: Unknown
+Type: Reference
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
+Authority: docs/AGENTS.md
+Layer: L4
+Summary: API reference for MCP tools, resources, prompts, and connection surfaces in D-Gateway.
+Tags:
+- api
+- mcp
+- gateway
+- prompts
 ---
+
+## 0. 形式化摘要 ≝
+
+```logic
+Document(MCPAPIReference) :
+    Define(Goal)    : 说明 MCP server 的连接方式、工具面与资源提示词接口
+    Define(Scope)   : 启动方式、HTTP surface、resources/prompts/tools 能力
+□ (MCP_Docs_Usable ↔ Integrators_can_connect_and_call_the_MCP_surface_correctly)
+Constraint: "[!!] MCP docs must align with supported ports and startup entrypoints"
+```
+
+## 🤖 AI Semantic Context
+
+> **AI 指引**: 当外部 AI 工具需要接入 B-OS MCP server 时，优先使用本页。
+>
+> **使用时机**:
+> 1. 配置 MCP client 或 server 连接时
+> 2. 解释 MCP tools/resources/prompts 能力时
+>
+> **禁止行为**:
+> - 不要把内部调试入口写成默认推荐路径
 
 # MCP Resources, Prompts & Tools API Reference
 
@@ -16,29 +45,6 @@ Updated: '2026-03-14'
 ### Start the MCP Server
 
 ```bash
-## 0. 形式化摘要 ≝
-
-```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
-```
-
-## 🤖 AI Semantic Context
-
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
->
-> **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
->
-> **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
-
 # Via CLI (recommended)
 bos mcp start
 

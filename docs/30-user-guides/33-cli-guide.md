@@ -1,35 +1,39 @@
 ---
-Type: Unknown
+Type: Reference
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L3
+Summary: Canonical CLI command reference for SharedBrain B-OS.
+Tags:
+- cli
+- commands
+- bos
+- operator
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(CLIReference) :
+    Define(Goal)    : 提供可执行、可验证的 `bos` CLI 命令参考
+    Define(Scope)   : 命令能力、离线/daemon 边界、示例用法与行为说明
+□ (CLI_Truthful ↔ Documented_commands_match_current_runtime_behavior)
+Constraint: "[!!] Availability claims must match tested CLI behavior"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当用户问具体 `bos` 命令怎么用时优先参考本页，并与 README / 测试行为保持一致。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 解释 CLI 子命令、参数和可用性矩阵时
+> 2. 判断某个命令是否需要 daemon 时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
-
+> - 不要把未验证的子命令描述成稳定能力
 # CLI Command Reference
 
 > **Binary**: `bin/bos` or `python3 -m bin.bos_cli.main`

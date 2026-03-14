@@ -1,32 +1,39 @@
 ---
-Type: Unknown
+Type: Guide
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L1
+Summary: Five-minute quick start for the first successful SharedBrain B-OS workflow.
+Tags:
+- quickstart
+- onboarding
+- cli
+- daemon
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(QuickStart) :
+    Define(Goal)    : 帮助新用户在最短路径内完成首次成功 CLI / daemon 体验
+    Define(Scope)   : 安装依赖、初始化工作区、验证本地 CLI 与 daemon 主链路
+□ (First_Success ↔ User_can_init_and_observe_a_real_BOS_workflow)
+Constraint: "[!!] Prefer verified commands over aspirational examples"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当用户要“快速跑通”项目时优先使用本页，再跳转到 CLI Guide 或 Deployment Guide 获取细节。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 新用户首次上手项目
+> 2. 需要复现 README 中的最短成功路径
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
+> - 不要把本页当作完整命令参考；复杂参数请转到 CLI 文档
 
 
 

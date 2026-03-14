@@ -6,31 +6,35 @@ Layer: L2
 Owner: '@Architect'
 Created: 2026-03-06
 Authority: docs/AGENTS.md
-Updated: 2026-03-13
+Updated: '2026-03-14'
+Summary: RFC proposing a universal data access layer to decouple storage consumers from physical engines.
+Tags:
+- architecture
+- rfc
+- storage
+- dal
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(RFC003UniversalStorageDAL) :
+    Define(Goal)    : 提议以统一 DAL 解除应用层与底层存储引擎的物理绑定
+    Define(Scope)   : PersistenceProvider 演进、分布式存储适配与跨节点持久化抽象
+□ (RFC_003_Clear ↔ Readers_can_evaluate_the_case_for_a_universal_storage_contract)
+Constraint: "[!!] RFCs must state motivation and proposal clearly without implying acceptance as current architecture"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及存储抽象、DAL 契约或分布式持久化演进路线时，可参考本 RFC。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 分析单机 SQLite 绑定问题时
+> 2. 讨论未来分布式存储演化路径时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把 RFC 提案内容直接当作当前已实现的持久化架构
 
 # 1. 摘要 (Summary)
 SharedBrain B-OS 在 Epoch Gamma 阶段正式确立了多节点 P2P 联邦网络（Synapse Link）。然而，目前的持久化系统严重依赖分散各处的单机 SQLite 实例（由 `PersistenceProvider` 提供基础包装），这种高度物理耦合阻止了我们无缝挂载真正的分布式数据库引擎（如 TiDB, Redis Cluster, 或 rqlite）。

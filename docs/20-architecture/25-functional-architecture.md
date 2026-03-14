@@ -4,39 +4,37 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Updated: '2026-03-14'
+Authority: docs/AGENTS.md
 Layer: L2
 Constraint: Must align with 7-Chakra Microkernel Fractal Architecture
-Summary: Detailed functional decomposition of SharedBrain B-OS by Domain, Organ, and
-  Module.
+Summary: Functional decomposition of SharedBrain B-OS by domain, organ, and module.
 Tags:
 - architecture
 - functional-map
 - decomposition
-Authority: docs/AGENTS.md
+- domains
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(FunctionalArchitecture) :
+    Define(Goal)    : 从功能视角拆解 SharedBrain 的 domain、organ 与 module 责任
+    Define(Scope)   : 七大域能力、器官划分与功能边界映射
+□ (Functional_Map_Clear ↔ Readers_can_locate_capabilities_by_domain_and_module)
+Constraint: "[!!] Functional decomposition must remain consistent with canonical layer and domain boundaries"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当你需要回答“某个能力应该属于哪个 domain / organ”时，先查本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 进行功能归属分析时
+> 2. 设计或评审模块职责边界时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要让功能映射文档与当前 canonical 目录边界冲突
 
 # 🗺️ SharedBrain B-OS Functional Architecture Breakdown
 

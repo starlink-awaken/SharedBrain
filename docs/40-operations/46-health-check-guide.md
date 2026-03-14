@@ -1,40 +1,39 @@
 ---
-Type: Documentation
+Type: Guide
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Updated: '2026-03-14'
-Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: Auto-generated metadata for 46-health-check-guide.md
-Tags:
-- auto-metadata
 Authority: docs/AGENTS.md
+Layer: L3
+Summary: Health-check verification patterns for SharedBrain B-OS services and dependencies.
+Tags:
+- operations
+- health
+- probes
+- verification
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(HealthCheckGuide) :
+    Define(Goal)    : 指导运维人员验证系统健康、就绪与依赖状态
+    Define(Scope)   : 健康端点、探针语义、诊断与验收步骤
+□ (Health_Verified ↔ Operators_can_distinguish_liveness_readiness_and_dependency_failures)
+Constraint: "[!!] Probe semantics must stay consistent with current runtime contracts"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及健康检查、探针或部署后验收时，优先参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 配置 liveness/readiness 健康检查时
+> 2. 部署后做服务验收和健康验证时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
-
+> - 不要把示例响应结构当作未经验证的接口承诺扩写到其他文档
 # 健康检查验证指南
 
 > **文档类型**: P0 - 健康检查标准

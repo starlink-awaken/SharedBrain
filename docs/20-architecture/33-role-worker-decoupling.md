@@ -1,39 +1,39 @@
 ---
-Type: Documentation
+Type: Architecture
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Updated: '2026-03-14'
-Layer: L1
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: Auto-generated metadata for 27-role-worker-decoupling.md
-Tags:
-- auto-metadata
 Authority: docs/AGENTS.md
+Layer: L2
+Summary: Architectural analysis of role and worker decoupling in SharedBrain B-OS.
+Tags:
+- architecture
+- roles
+- workers
+- decoupling
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(RoleWorkerDecoupling) :
+    Define(Goal)    : 解释角色定义与 worker 执行体解耦的动机、边界与收益
+    Define(Scope)   : role spec、worker runtime、组合关系与能力复用
+□ (Role_Worker_Decoupling_Clear ↔ Readers_can_distinguish_policy_identity_from_execution_vehicle)
+Constraint: "[!!] Decoupling analysis must not blur role policy with worker implementation responsibilities"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及角色系统、worker 运行体或两者的边界设计时，优先参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 设计 role catalog 与 worker runtime 关系时
+> 2. 评审角色/执行体耦合问题时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要将角色定义直接固化为单一 worker 实现
 
 # 角色-Worker 解耦架构分析
 

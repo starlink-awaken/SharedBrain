@@ -2,13 +2,12 @@
 Type: Reference
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
-Updated: '2026-03-07'
+Owner: '@Prime'
+Updated: '2026-03-14'
 Layer: L3
 Class: Gene
 Created: '2026-03-07'
-Summary: Naming conventions for files, directories, and frontmatter in the SharedBrain
-  B-OS documentation corpus
+Summary: Naming conventions for files, directories, and frontmatter in the SharedBrain B-OS documentation corpus.
 Tags:
 - standards
 - naming
@@ -17,6 +16,27 @@ Tags:
 - reference
 Authority: docs/AGENTS.md
 ---
+
+## 0. 形式化摘要 ≝
+
+```logic
+Document(NamingConventions) :
+    Define(Goal)    : 规范 SharedBrain 中文件、目录与 frontmatter 的命名规则
+    Define(Scope)   : 编号目录、kebab-case、RFC 编号与状态类命名模式
+□ (Naming_Rules_Clear ↔ Contributors_can_name_artifacts_consistently_and_unambiguously)
+Constraint: "[!!] Naming standards must remain normative and machine-enforceable where possible"
+```
+
+## 🤖 AI Semantic Context
+
+> **AI 指引**: 当任务涉及命名新文档、目录或 frontmatter 字段时，优先参考本页。
+>
+> **使用时机**:
+> 1. 新增文件或目录时
+> 2. 校验命名是否符合 repo 规范时
+>
+> **禁止行为**:
+> - 不要引入模糊、不可分类或与标准冲突的命名模式
 
 # 📐 Naming Conventions
 

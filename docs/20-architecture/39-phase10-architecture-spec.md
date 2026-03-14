@@ -3,12 +3,12 @@ Type: Architecture
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Updated: 2026-03-13
 Authority: docs/AGENTS.md
+Updated: '2026-03-14'
 Layer: L2
 Created: 2026-03-08
 Phase: 10
-Summary: Phase 10 架构方案 — 补全 D-Monitoring、打通认知闭环、修复 NotImplementedError、引入结构化错误体系
+Summary: Phase 10 architecture specification for monitoring, cognitive closure, and structured errors.
 Tags:
 - phase-10
 - architecture
@@ -20,25 +20,23 @@ Tags:
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(Phase10ArchitectureSpec) :
+    Define(Goal)    : 记录 Phase 10 的关键架构补全点与集成目标
+    Define(Scope)   : D-Monitoring、认知闭环、NotImplementedError 收敛与结构化错误体系
+□ (Phase10_Spec_Clear ↔ Readers_can_connect_phase_workstreams_to_runtime_architecture_changes)
+Constraint: "[!!] Phase specs must distinguish milestone scope from broader platform guarantees"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务需要回溯 Phase 10 架构目标或验证其设计边界时，使用本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 评审 Phase 10 相关设计时
+> 2. 对照监控、闭环、错误体系的阶段目标时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把阶段性设计规格误表述成整个系统的永久总规范
 
 # Phase 10 架构方案：Synaptic Consolidation
 

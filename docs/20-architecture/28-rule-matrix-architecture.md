@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Architecture
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L1
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 28-rule-matrix-architecture.md'
-Tags:
-- auto-metadata
+Owner: '@Prime'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L2
+Summary: Dynamic rule matrix and holographic interceptor architecture strategy.
+Tags:
+- architecture
+- governance
+- rules
+- interceptors
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(RuleMatrixArchitecture) :
+    Define(Goal)    : 解释规则矩阵如何降低执行层认知负担并提供治理拦截
+    Define(Scope)   : DNA 公理、治理法律、动态规则矩阵与全息拦截器
+□ (Rule_Matrix_Clear ↔ Readers_can_explain_how_rules_are_projected_into_execution)
+Constraint: "[!!] Governance projection docs must not bypass canonical authority chain semantics"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及规则投影、治理拦截或执行层认知减负时，参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 讨论 rule matrix / interceptor 机制时
+> 2. 设计治理约束如何作用到 worker 时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把规则矩阵当作可以绕过权威链的捷径
 
 # 📜 动态规则矩阵与全息拦截器架构战略 (Rule Matrix & Interceptor Architecture)
 

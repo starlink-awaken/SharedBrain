@@ -1,34 +1,39 @@
 ---
-Type: Unknown
+Type: Reference
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L4
+Summary: Catalog of developer tooling and entrypoints for SharedBrain B-OS workflows.
+Tags:
+- reference
+- devtools
+- tooling
+- workflows
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(DevtoolsCatalog) :
+    Define(Goal)    : 汇总项目开发工具与入口命令，降低工程操作成本
+    Define(Scope)   : bos-dev、runtime entrypoints、检查工具与开发辅助脚本
+□ (Devtools_Discoverable ↔ Contributors_can_find_the_right_tool_for_each_workflow)
+Constraint: "[!!] Devtools catalog must point to live, maintained entrypoints"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当需要回答“项目里有什么开发工具”或“应该跑哪个命令”时，优先参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 选择 lint/test/check/audit 工具时
+> 2. 查找开发入口命令时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把一次性脚本或 archive 工具列为首选入口
 
 # 🛠️ SharedBrain B-OS Devtools Catalog
 
@@ -79,7 +84,7 @@ The devtools surface spans four layers:
 
 | Tool | Command | Purpose |
 |------|---------|---------|
-| `ops/bos_monitor.py` | `python bin/ops/bos_monitor.py` | CLI monitoring & system diagnostics |
+| `ops/bos_monitor.py` | `python -m bin.ops.bos_monitor` | CLI monitoring & system diagnostics |
 | `ops/run_bos.py` | `python bin/ops/run_bos.py` | System ignition — bootstraps full B-OS |
 | `ops/start_passive_workers.py` | `python bin/ops/start_passive_workers.py` | Spawn passive worker agents |
 | `ops/scale_swarm.sh` | `bash bin/ops/scale_swarm.sh` | Scale the swarm horizontally |

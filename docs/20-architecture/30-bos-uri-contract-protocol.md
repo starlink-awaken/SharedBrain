@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Architecture
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L1
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for BOS-URI_Contract_Protocol.md'
-Tags:
-- auto-metadata
+Owner: '@Prime'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L2
+Summary: Contract protocol for BOS-URI addressing and invocation semantics.
+Tags:
+- architecture
+- bos-uri
+- protocol
+- contracts
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(BOSURIContractProtocol) :
+    Define(Goal)    : 规范 BOS-URI 的寻址语义、调用契约与协议边界
+    Define(Scope)   : URI 形式定义、资源定位、调用约束与版本化语义
+□ (BOS_URI_Contract_Clear ↔ Readers_can_use_and_reason_about_BOS_URI_safely)
+Constraint: "[!!] BOS-URI protocol docs must remain contract-first and avoid transport-specific leakage"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 涉及 `bos://` 设计、资源寻址或跨域调用契约时，应优先查看本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 解释 `bos://domain/resource/action` 语义时
+> 2. 设计或验证 URI 调用契约时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把某个具体实现适配层限制写进 BOS-URI 通用契约
 
 # BOS-URI Contract Protocol (v1.0)
 

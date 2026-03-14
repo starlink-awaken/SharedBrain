@@ -20,7 +20,11 @@ Authority: docs/AGENTS.md
 | [03-contributing.md](03-contributing.md) | 贡献指南——如何为项目做出贡献 |
 | [04-code-of-conduct.md](04-code-of-conduct.md) | 行为准则 |
 | [05-agents.md](05-agents.md) | Agent 架构参考——ISynapseWorker 接口、代码规范、集成架构、测试命令 |
+| [05-getting-started.md](05-getting-started.md) | 入门指南——安装、架构理解与首条主路径 |
 | [06-roadmap.md](06-roadmap.md) | 实施路线图——M1–M4 里程碑任务清单与验收标准 |
+| [07-product-vision.md](07-product-vision.md) | 产品愿景——系统目标与长期方向 |
+| [08-repository-boundaries.md](08-repository-boundaries.md) | 仓库边界——产品代码、工具状态与可忽略目录 |
+| [feature-maturity.md](feature-maturity.md) | 功能成熟度矩阵——Stable / Beta / Alpha / Planned 透明说明 |
 
 ## 文档结构 (Full Docs Tree)
 

@@ -1,37 +1,40 @@
 ---
-Type: Architecture
+Type: Index
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Updated: 2026-03-13
+Updated: '2026-03-14'
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
-Layer: 20
+Layer: L2
 Constraint: '[!!] System_View_Complete'
-Summary: Active architecture state documents for SharedBrain
+Summary: Index of current, active architecture state documents for SharedBrain B-OS.
+Tags:
+- architecture
+- index
+- system-view
+- navigation
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(ArchitectureIndex) :
+    Define(Goal)    : 为读者和 agent 提供当前架构状态文档的统一入口
+    Define(Scope)   : 逻辑、物理、开发和场景四类架构视图
+□ (Architecture_Navigation_Clear ↔ Readers_can_find_the_right_architecture_view_quickly)
+Constraint: "[!!] Architecture index must point only to active state documents"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务需要系统设计、层级边界或协议理解时，先从本页进入对应架构视图。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 需要定位权威架构文档时
+> 2. 需要区分 active architecture docs 与 archive 时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把归档过程文档当成当前架构规范
 
 # System Architecture (`docs/20-architecture/`)
 

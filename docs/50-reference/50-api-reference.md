@@ -1,34 +1,39 @@
 ---
-Type: Unknown
+Type: Reference
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L4
+Summary: Cross-layer API reference for core SharedBrain B-OS interfaces and public classes.
+Tags:
+- reference
+- api
+- interfaces
+- contracts
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(CrossLayerAPIReference) :
+    Define(Goal)    : 汇总跨层公共接口与核心类型的参考信息
+    Define(Scope)   : nucleus interfaces、mesh、domain organ public classes
+□ (API_Reference_Useful ↔ Developers_can_find_core_contracts_without_source_diving)
+Constraint: "[!!] Reference docs must describe contracts, not unstable implementation trivia"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当用户需要查接口定义或核心类型时，可先使用本页，再跳到更细的 60-api 文档。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 查跨层公共 API 时
+> 2. 解释系统核心接口之间的关系时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把过期实现细节当成稳定 API 合同
 
 # SharedBrain B-OS API Reference
 

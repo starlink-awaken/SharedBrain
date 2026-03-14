@@ -1,0 +1,82 @@
+---
+Type: Guide
+Status: ACTIVE
+Version: 1.0.0
+Owner: "@Prime"
+Updated: "2026-03-14"
+Authority: AGENTS.md
+Layer: L-1
+Summary: How to contribute code, tests, docs, and architecture-safe changes to SharedBrain B-OS.
+---
+
+# Contributing to SharedBrain B-OS
+
+Thanks for helping improve SharedBrain B-OS.
+
+This project is an AI agent orchestration platform with a strict layered architecture. Contributions are welcome across runtime code, tests, docs, demos, and operational tooling, but every change must preserve the repository's architectural rules and verification standards.
+
+## Quick start
+
+```bash
+git clone <repo-url> SharedBrain
+cd SharedBrain
+
+python3.13 -m venv .venv
+source .venv/bin/activate
+
+pip install -r requirements/core.txt
+pip install -r requirements/dev.txt
+```
+
+## Daily verification commands
+
+Run these before opening or updating a pull request:
+
+```bash
+python3 -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=no
+ruff check . 2>&1 | grep -v E902
+python3 bin/metadata_audit.py --strict
+```
+
+You can also use the project devtool entrypoint:
+
+```bash
+bin/bos-dev lint
+bin/bos-dev test
+bin/bos-dev check
+bin/bos-dev health
+```
+
+## Contribution workflow
+
+1. Start from a clear problem statement or issue.
+2. Follow TDD: write a failing test first, then implement the smallest safe fix.
+3. Keep changes surgical and architecture-safe.
+4. Re-run the relevant validation commands.
+5. Update user-facing docs when behavior changes.
+6. Open a PR with a concise summary, evidence, and rollout notes.
+
+## Architecture rules that contributors must keep
+
+- Respect the dependency arrow: `organs/D-* -> nucleus/Z-Microkernel -> nucleus/Z-Core -> nucleus/Z-Spore`
+- Do not remove architecture symlinks such as `D_*` or `Z_*`
+- Do not add new product path hacks like `sys.path.insert(...)`
+- New Python files must include YAML frontmatter
+- Cross-domain runtime calls should prefer `bos://` dispatch over direct coupling
+
+## Pull request checklist
+
+- Tests added or updated for the behavior change
+- `ruff check` passes for touched files
+- `python3 bin/metadata_audit.py --strict` stays green
+- README, CLI docs, or operator docs updated if needed
+- No unrelated refactors bundled into the PR
+
+## Where to go next
+
+- `README.md` for the product overview and quick start
+- `AGENTS.md` for repository rules and validation commands
+- `SOUL.md` for system constitution and non-negotiable constraints
+- `docs/20-architecture/` for deep architecture context
+- `docs/30-user-guides/33-cli-guide.md` for CLI behavior and user workflows
+

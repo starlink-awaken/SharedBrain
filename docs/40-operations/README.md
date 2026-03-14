@@ -19,9 +19,9 @@ Authority: docs/AGENTS.md
 |------|------|
 | [41-bootstrap-usage.md](41-bootstrap-usage.md) | Bootstrap 使用指南——系统初始化与自举流程 |
 | [40-prerequisites.md](40-prerequisites.md) | 部署前置条件——环境要求、依赖安装、系统检查 |
-| [45-detailed-deployment.md](45-detailed-deployment.md) | 详细部署流程——分步骤部署说明与配置 |
+| [42-deployment-guide.md](42-deployment-guide.md) | 部署指南——当前推荐的完整部署流程 |
 | [46-health-check-guide.md](46-health-check-guide.md) | 健康检查指南——服务健康验证、状态监控 |
-| [50-deployment-guide.md](50-deployment-guide.md) | 部署指南——完整部署流程（推荐入口） |
+| [43-slo-baseline.md](43-slo-baseline.md) | SLO 基线——关键端点目标与告警基线 |
 | [60-troubleshooting-guide.md](60-troubleshooting-guide.md) | 故障排查指南——常见问题、诊断流程、应急响应 |
 | [build-tools/makefile](build-tools/makefile) | Makefile——构建自动化工具配置 |
 
@@ -29,11 +29,11 @@ Authority: docs/AGENTS.md
 
 **首次部署**:
 1. [40-prerequisites.md](40-prerequisites.md) — 确认环境满足要求
-2. [50-deployment-guide.md](50-deployment-guide.md) — 执行标准部署
+2. [42-deployment-guide.md](42-deployment-guide.md) — 执行标准部署
 3. [46-health-check-guide.md](46-health-check-guide.md) — 验证部署成功
 
 **深度部署 / 定制**:
-1. [45-detailed-deployment.md](45-detailed-deployment.md) — 分步骤详细配置
+1. [46-runbook.md](46-runbook.md) — 查看恢复、备份与值班处理流程
 
 **系统自举**:
 1. [41-bootstrap-usage.md](41-bootstrap-usage.md)

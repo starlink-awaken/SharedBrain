@@ -1,35 +1,39 @@
 ---
-Type: Unknown
+Type: Guide
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L3
+Summary: Recommended deployment path for SharedBrain B-OS operators and maintainers.
+Tags:
+- operations
+- deployment
+- daemon
+- production
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(DeploymentGuide) :
+    Define(Goal)    : 提供当前推荐的 SharedBrain B-OS 部署路径
+    Define(Scope)   : 环境变量、端口、配置文件、健康检查和监控入口
+□ (Deployment_Runnable ↔ Operators_can_boot_and_verify_a_daemonized_system)
+Constraint: "[!!] Deployment docs must point to current file names and supported entrypoints"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 需要解释如何部署、配置 daemon 或接入监控时优先使用本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 开发者或运维人员准备部署系统时
+> 2. 需要了解部署后健康验证与配置入口时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
-
+> - 不要引用历史归档文件作为推荐部署入口
 # Deployment Guide
 
 > **Version**: 5.4.1  
