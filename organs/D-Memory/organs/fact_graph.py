@@ -71,6 +71,7 @@ class FactGraph(BaseMembrane):
             timestamp REAL DEFAULT (unixepoch('now', 'subsec')),
             importance REAL DEFAULT 1.0,
             access_count INTEGER DEFAULT 0,
+            vector_clock TEXT,
             UNIQUE(sub, pred, obj) ON CONFLICT REPLACE
         );
         CREATE INDEX IF NOT EXISTS idx_sub ON fact_triples(sub);
@@ -91,6 +92,10 @@ class FactGraph(BaseMembrane):
             if "access_count" not in columns:
                 _log.info("[FactGraph] Migrating: Adding 'access_count' column")
                 conn.execute("ALTER TABLE fact_triples ADD COLUMN access_count INTEGER DEFAULT 0")
+
+            if "vector_clock" not in columns:
+                _log.info("[FactGraph] Migrating: Adding 'vector_clock' column")
+                conn.execute("ALTER TABLE fact_triples ADD COLUMN vector_clock TEXT")
 
             # --- 创建复合索引 (在列确保存在后) ---
             conn.execute("CREATE INDEX IF NOT EXISTS idx_lifecycle ON fact_triples(importance, timestamp)")
