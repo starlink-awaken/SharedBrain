@@ -37,7 +37,22 @@ def register_immunity_routes(router: Any) -> None:
         except Exception as exc:  # noqa: BLE001 - BOS-URI stub must fold arbitrary organ failures into error payloads
             return {"status": "error", "message": f"D-Immunity handler error: {exc}"}
 
+    async def _intent_audit_handler(uri: str, params: dict | None = None) -> Any:
+        try:
+            mod = importlib.import_module("organs.D_Immunity.organs.intent_auditor")
+            auditor = mod.IntentAuditor()
+            p = params or {}
+            return auditor.audit_agent(
+                agent_id=p.get("agent_id", "unknown"),
+                declared_intent=p.get("declared_intent", ""),
+                action_ledger=p.get("action_ledger", [])
+            )
+        except Exception as exc:
+            return {"status": "error", "message": f"IntentAuditor error: {exc}"}
+
     for res in ("check_trace", "quarantine", "release"):
         router.register("immunity", res, _immunity_handler)
+        
+    router.register("immunity", "audit_intent", _intent_audit_handler)
 
     _log.info("[*] D-Immunity domain resources registered")

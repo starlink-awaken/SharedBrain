@@ -681,6 +681,32 @@ class ArterialOrchestrator(BaseMembrane):
         except Exception as e:
             _log.warning(f"⚠️ [Orchestrator] @Devil review failed: {e}")
 
+        # 3.5 Sovereign Shield Intent Audit
+        try:
+            from nucleus.Z_Microkernel.organs.uri_router import Router
+            v_record = conn.execute("SELECT objective FROM visions WHERE id=?", (vision_id,)).fetchone()
+            declared_intent = v_record[0] if v_record else "Unknown Intent"
+            action_ledger = [t[1] for t in tasks]
+            
+            import asyncio
+            # Call intent auditor via Router
+            def _run_audit():
+                try:
+                    res = asyncio.run(Router.call("bos://immunity/audit_intent", {
+                        "agent_id": f"VisionOwner-{vision_id}",
+                        "declared_intent": declared_intent,
+                        "action_ledger": action_ledger
+                    }))
+                    if res and res.get("blocked"):
+                        _log.critical(f"🛑 [Orchestrator] Vision {vision_id} blocked by Sovereign Shield!")
+                except Exception as exc:
+                    _log.debug(f"[Orchestrator] Intent audit skipped/failed: {exc}")
+            
+            import threading
+            threading.Thread(target=_run_audit, daemon=True).start()
+        except Exception as e:
+            _log.warning(f"⚠️ [Orchestrator] Failed to trigger intent audit: {e}")
+
         # 4. Mark Polishing tasks as completed
         for t in tasks:
             if t[1] == 'Review & Polish':
