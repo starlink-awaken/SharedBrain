@@ -15,8 +15,6 @@ import logging
 import os
 import signal
 import subprocess
-import time
-from typing import Any, Dict, List, Optional
 
 _log = logging.getLogger(__name__)
 
@@ -24,16 +22,16 @@ class WorkerProcessPool:
     """[PB-5] Agent 进程池，负责物理隔离的进程生命周期管理。"""
 
     def __init__(self):
-        self._workers: Dict[str, subprocess.Popen] = {}
-        self._statuses: Dict[str, str] = {}
+        self._workers: dict[str, subprocess.Popen] = {}
+        self._statuses: dict[str, str] = {}
         self._lock = asyncio.Lock()
         self._system_status = "HEALTHY"
 
-    async def spawn_worker(self, agent_id: str, command: Optional[List[str]] = None) -> str:
+    async def spawn_worker(self, agent_id: str, command: list[str] | None = None) -> str:
         """启动一个新的 Worker 进程。"""
         # 默认使用 mock 命令以便通过测试，真实场景下会是 bin/bos 相关指令
         cmd = command or ["python3", "-c", "import time; time.sleep(3600)"]
-        
+
         async with self._lock:
             _log.info(f"[*] Spawning worker for agent {agent_id}: {cmd}")
             proc = subprocess.Popen(
@@ -58,7 +56,7 @@ class WorkerProcessPool:
         proc = self._workers.get(agent_id)
         if not proc:
             return False
-        
+
         # poll() 返回 None 表示进程仍在运行
         return proc.poll() is None
 
@@ -85,7 +83,7 @@ class ProcessSupervisor:
     def __init__(self, pool: WorkerProcessPool):
         self.pool = pool
         self._running = False
-        self._task: Optional[asyncio.Task] = None
+        self._task: asyncio.Task | None = None
 
     async def start(self):
         """启动监控任务。"""
@@ -112,5 +110,5 @@ class ProcessSupervisor:
                     if self.pool._statuses.get(agent_id) == "ALIVE":
                         _log.warning(f"⚠️ [Supervisor] Worker {agent_id} has exited unexpectedly!")
                         self.pool._statuses[agent_id] = "DEAD"
-            
+
             await asyncio.sleep(0.5)

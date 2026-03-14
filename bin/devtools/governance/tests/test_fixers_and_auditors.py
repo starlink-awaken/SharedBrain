@@ -29,7 +29,6 @@ from __future__ import annotations
 Test script for all governance fixers and auditors with orchestrator.
 """
 
-import sys
 from pathlib import Path
 
 # Make sure we can import from bin.devtools

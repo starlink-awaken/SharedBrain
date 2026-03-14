@@ -24,6 +24,7 @@ from __future__ import annotations
 # Target: first "wow" moment ≤60 seconds
 # =============================================================================
 import json
+import os
 import time
 from pathlib import Path
 
@@ -32,7 +33,7 @@ import click
 # ---------------------------------------------------------------------------
 # Module-level root / marker — tests may monkeypatch these
 # ---------------------------------------------------------------------------
-PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
+PROJECT_ROOT: Path = Path(os.environ.get("BOS_ROOT", Path(__file__).resolve().parents[2]))
 MARKER_FILE: Path = PROJECT_ROOT / "config" / ".bos_initialized"
 
 

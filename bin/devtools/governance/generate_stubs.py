@@ -1,6 +1,6 @@
-import os
 import subprocess
 from pathlib import Path
+
 
 def generate_stubs():
     print("Generating type stubs for D-* symlink directories...")
@@ -20,7 +20,7 @@ def generate_stubs():
                 "-o", ".", # Output into current directory so organs/D_xxx gets populated
                 "--ignore-errors"
             ])
-            
+
     # Also for nucleus/Z_*
     nucleus_dir = Path("nucleus")
     if nucleus_dir.exists():

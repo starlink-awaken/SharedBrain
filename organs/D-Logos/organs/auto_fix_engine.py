@@ -25,13 +25,13 @@ import argparse
 import json
 import logging
 import re
-import sys
 import time
-from dataclasses import dataclass, field
+from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any
 
 try:
     import yaml
@@ -39,7 +39,7 @@ except ImportError:
     yaml = None  # type: ignore
 
 # Import QualityIssue from quality_probe
-from .quality_probe import QualityIssue, Severity
+from .quality_probe import QualityIssue
 
 _log = logging.getLogger(__name__)
 
@@ -64,8 +64,8 @@ class AutoFixResult:
     confidence: float
     requires_review: bool
     duration_ms: float = 0.0
-    error_message: Optional[str] = None
-    
+    error_message: str | None = None
+
     def to_dict(self) -> dict:
         """转换为字典"""
         return {
@@ -81,56 +81,45 @@ class AutoFixResult:
 
 class AutoFixEngine:
     """自动修复引擎"""
-    
-    def __init__(self, config_path: Optional[str] = None):
+
+    def __init__(self, config_path: str | None = None):
         self.config = self._load_config(config_path)
-        
+
         # 注册修复策略
-        self.fix_strategies: Dict[FixType, Callable] = {
+        self.fix_strategies: dict[FixType, Callable] = {
             FixType.NAMING: self._fix_naming,
             FixType.FRONTMATTER: self._fix_frontmatter,
             FixType.FORMAL_SUMMARY: self._add_formal_summary_stub,
             FixType.AI_CONTEXT: self._add_ai_context_stub,
             FixType.AUTHORITY: self._fix_authority,
         }
-        
+
         _log.info("Auto-Fix Engine initialized")
-    
-    def fix_metadata(self, path: Path, suggested_metadata: Dict[str, Any], dry_run: bool = True) -> AutoFixResult:
+
+    def fix_metadata(self, path: Path, suggested_metadata: dict[str, Any], dry_run: bool = True) -> AutoFixResult:
         """[PB-5] 专项修复元数据逻辑"""
         start_time = time.time()
         content = path.read_text(encoding='utf-8')
         before_content = content
-        
-        # 构造一个模拟的 Issue 用于复用 _fix_frontmatter
-        from .quality_probe import QualityIssue
-        mock_issue = QualityIssue(
-            file_path=path,
-            check_type='frontmatter',
-            severity=Severity.HIGH,
-            message="Repairing metadata via fix_metadata",
-            auto_fixable=True,
-            context={'suggested_metadata': suggested_metadata, 'missing': 'entire_frontmatter'}
-        )
-        
+
         # 增强型 frontmatter 修复：直接合并建议的元数据
         if yaml is None:
             raise ImportError("PyYAML required for metadata fix")
-            
+
         match = re.search(r'^---\s*\n(.*?)\n---\s*$', content, re.DOTALL)
         fm = yaml.safe_load(match.group(1)) if match else {}
         fm.update(suggested_metadata)
         fm['Updated'] = datetime.now().strftime('%Y-%m-%d')
-        
+
         fm_yaml = yaml.dump(fm, default_flow_style=False, allow_unicode=True, sort_keys=False)
         if match:
             after_content = content.replace(match.group(0), f'---\n{fm_yaml}---')
         else:
             after_content = f'---\n{fm_yaml}---\n\n{content}'
-            
+
         if not dry_run and after_content != before_content:
             path.write_text(after_content, encoding='utf-8')
-            
+
         return AutoFixResult(
             file_path=path,
             fix_type=FixType.FRONTMATTER,
@@ -152,19 +141,19 @@ class AutoFixEngine:
         if yaml is None: return content
         match = re.search(r'^---\s*\n(.*?)\n---\s*$', content, re.DOTALL)
         if not match: return content
-        
+
         fm = yaml.safe_load(match.group(1))
         fm[field] = value
         fm['Updated'] = datetime.now().strftime('%Y-%m-%d')
-        
+
         fm_yaml = yaml.dump(fm, default_flow_style=False, allow_unicode=True, sort_keys=False)
         return content.replace(match.group(0), f'---\n{fm_yaml}---')
-    
-    def auto_fix(self, issue: QualityIssue, 
-                 content: Optional[str] = None) -> AutoFixResult:
+
+    def auto_fix(self, issue: QualityIssue,
+                 content: str | None = None) -> AutoFixResult:
         """自动修复单个问题"""
         start_time = time.time()
-        
+
         if not issue.auto_fixable:
             return AutoFixResult(
                 file_path=issue.file_path,
@@ -177,17 +166,17 @@ class AutoFixEngine:
                 duration_ms=0,
                 error_message="Issue is not auto-fixable"
             )
-        
+
         # 读取内容
         if content is None:
             content = issue.file_path.read_text(encoding='utf-8')
-        
+
         before_content = content
-        
+
         try:
             # 获取修复策略
             strategy = self.fix_strategies.get(FixType(issue.check_type))
-            
+
             if not strategy:
                 return AutoFixResult(
                     file_path=issue.file_path,
@@ -200,18 +189,18 @@ class AutoFixEngine:
                     duration_ms=(time.time() - start_time) * 1000,
                     error_message=f"No strategy for {issue.check_type}"
                 )
-            
+
             # 执行修复
             content = strategy(issue.file_path, issue, content)
-            
+
             # 计算置信度
             confidence = self._calculate_confidence(issue, before_content, content)
-            
+
             # 判断是否需要人工审查
             requires_review = self._requires_human_review(issue, before_content, content)
-            
+
             success = (before_content != content)
-            
+
             result = AutoFixResult(
                 file_path=issue.file_path,
                 fix_type=FixType(issue.check_type),
@@ -222,11 +211,11 @@ class AutoFixEngine:
                 requires_review=requires_review,
                 duration_ms=(time.time() - start_time) * 1000
             )
-            
+
             _log.info(f"Fixed {issue.check_type} in {issue.file_path}: {success}")
             return result
-            
-        except Exception as e:
+
+        except (ImportError, OSError, RuntimeError, TypeError, ValueError, KeyError) as e:
             _log.error(f"Auto-fix failed for {issue.file_path}: {e}")
             return AutoFixResult(
                 file_path=issue.file_path,
@@ -239,53 +228,53 @@ class AutoFixEngine:
                 duration_ms=(time.time() - start_time) * 1000,
                 error_message=str(e)
             )
-    
-    def fix_all(self, issues: List[QualityIssue], 
-                dry_run: bool = True) -> List[AutoFixResult]:
+
+    def fix_all(self, issues: list[QualityIssue],
+                dry_run: bool = True) -> list[AutoFixResult]:
         """批量自动修复"""
         results = []
-        
+
         # 按文件分组问题
-        issues_by_file: Dict[Path, List[QualityIssue]] = {}
+        issues_by_file: dict[Path, list[QualityIssue]] = {}
         for issue in issues:
             if issue.auto_fixable:
                 if issue.file_path not in issues_by_file:
                     issues_by_file[issue.file_path] = []
                 issues_by_file[issue.file_path].append(issue)
-        
+
         _log.info(f"Processing {len(issues_by_file)} files with auto-fixable issues")
-        
+
         # 逐个文件修复
         for file_path, file_issues in issues_by_file.items():
             try:
                 original_content = file_path.read_text(encoding='utf-8')
                 new_content = original_content
-                
+
                 file_results = []
                 for issue in file_issues:
                     result = self.auto_fix(issue, new_content)
                     if result.success:
                         new_content = result.after
                     file_results.append(result)
-                
+
                 # 如果内容有变化且不是 dry-run，写入文件
                 if new_content != original_content and not dry_run:
                     file_path.write_text(new_content, encoding='utf-8')
                     _log.info(f"Updated {file_path}")
-                
+
                 results.extend(file_results)
-                
-            except Exception as e:
+
+            except (OSError, RuntimeError, TypeError, ValueError, KeyError) as e:
                 _log.error(f"Failed to process {file_path}: {e}")
-        
+
         return results
-    
+
     # ========== 修复策略实现 ==========
-    
+
     def _fix_naming(self, path: Path, issue: QualityIssue, content: str) -> str:
         """修复命名违规"""
         filename = path.name
-        
+
         # 策略 1: 全大写转小写
         if filename.isupper():
             new_filename = filename.lower().replace('_', '-')
@@ -293,14 +282,14 @@ class AutoFixEngine:
             _log.warning(f"Suggest rename: {filename} → {new_filename}")
             # 注意：实际重命名需要文件系统操作，这里只返回建议
             return content
-        
+
         # 策略 2: 下划线转连字符
         if '_' in filename and not filename.startswith('__'):
             new_filename = filename.replace('_', '-').lower()
             issue.context['suggested_name'] = new_filename
             _log.warning(f"Suggest rename: {filename} → {new_filename}")
             return content
-        
+
         # 策略 3: 添加日期前缀（针对 Process 文档）
         if issue.context.get('needs_date_prefix'):
             today = datetime.now().strftime('%Y%m%d')
@@ -308,23 +297,23 @@ class AutoFixEngine:
             issue.context['suggested_name'] = new_filename
             _log.warning(f"Suggest rename: {filename} → {new_filename}")
             return content
-        
+
         return content
-    
+
     def _fix_frontmatter(self, path: Path, issue: QualityIssue, content: str) -> str:
         """修复 Frontmatter 缺失"""
         if yaml is None:
             _log.error("PyYAML not available, skipping frontmatter fix")
             return content
-        
+
         # 解析现有 frontmatter
         match = re.search(r'^---\s*\n(.*?)\n---\s*$', content, re.DOTALL)
-        
+
         if match:
             fm = yaml.safe_load(match.group(1))
         else:
             fm = {}
-        
+
         # 补充缺失字段
         required_fields = {
             'Type': issue.context.get('suggested_type', 'Unknown'),
@@ -334,27 +323,27 @@ class AutoFixEngine:
             'Authority': 'docs/AGENTS.md',
             'Updated': datetime.now().strftime('%Y-%m-%d')
         }
-        
+
         missing_field = issue.context.get('missing_field')
         if missing_field and missing_field not in fm:
             fm[missing_field] = required_fields[missing_field]
-        
+
         # 如果是整个 frontmatter 缺失
         if issue.context.get('missing') == 'entire_frontmatter':
             for key, value in required_fields.items():
                 if key not in fm:
                     fm[key] = value
-        
+
         # 重建 frontmatter
         fm_yaml = yaml.dump(fm, default_flow_style=False, allow_unicode=True, sort_keys=False)
-        
+
         if match:
             content = content.replace(match.group(0), f'---\n{fm_yaml}---')
         else:
             content = f'---\n{fm_yaml}---\n\n{content}'
-        
+
         return content
-    
+
     def _add_formal_summary_stub(self, path: Path, issue: QualityIssue, content: str) -> str:
         """添加形式化摘要模板"""
         stub = """
@@ -376,9 +365,9 @@ Constraint: "[!!]" (关键约束)
         else:
             # 如果没有一级标题，添加到开头
             content = stub + content
-        
+
         return content
-    
+
     def _add_ai_context_stub(self, path: Path, issue: QualityIssue, content: str) -> str:
         """添加 AI Semantic Context 模板"""
         stub = """
@@ -407,16 +396,16 @@ Constraint: "[!!]" (关键约束)
         else:
             # 如果没有形式化摘要，添加到开头
             content = stub + content
-        
+
         return content
-    
+
     # ========== 辅助方法 ==========
-    
-    def _calculate_confidence(self, issue: QualityIssue, 
+
+    def _calculate_confidence(self, issue: QualityIssue,
                               before: str, after: str) -> float:
         """计算修复置信度"""
         base_confidence = 0.85
-        
+
         # 根据修复类型调整
         if issue.check_type == 'naming':
             return 0.95  # 命名修复很可靠
@@ -424,35 +413,35 @@ Constraint: "[!!]" (关键约束)
             return 0.80  # frontmatter 修复需要人工确认 Owner
         elif issue.check_type in ['formal_summary', 'ai_context']:
             return 0.75  # 模板插入较可靠，但内容需要填充
-        
+
         return base_confidence
-    
+
     def _requires_human_review(self, issue: QualityIssue,
                                  before: str, after: str) -> bool:
         """判断是否需要人工审查"""
         # Owner 修改、Authority 修改等需要人工确认
         if issue.check_type == 'frontmatter':
             return True
-        
+
         # 低置信度修复需要审查
         confidence = self._calculate_confidence(issue, before, after)
         if confidence < 0.7:
             return True
-        
+
         return False
-    
-    def _load_config(self, config_path: Optional[str]) -> dict:
+
+    def _load_config(self, config_path: str | None) -> dict:
         """加载配置文件"""
         default_config = {
             'auto_fix_enabled': True,
             'require_review_for': ['authority_change', 'owner_change'],
             'min_confidence': 0.7,
         }
-        
+
         if config_path and Path(config_path).exists():
-            with open(config_path, 'r') as f:
+            with open(config_path) as f:
                 default_config.update(json.load(f))
-        
+
         return default_config
 
 
@@ -466,31 +455,30 @@ def main():
     parser.add_argument('--dry-run', action='store_true', help='Show what would be fixed without making changes')
     parser.add_argument('--output', type=str, help='Output JSON report file')
     parser.add_argument('--verbose', '-v', action='store_true', help='Verbose output')
-    
+
     args = parser.parse_args()
-    
+
     if args.verbose:
         logging.basicConfig(level=logging.DEBUG)
-    
-    engine = AutoFixEngine()
+
     path = Path(args.path)
-    
+
     print(f"\n{'='*60}")
-    print(f"AUTO-FIX ENGINE")
+    print("AUTO-FIX ENGINE")
     print(f"{'='*60}")
     print(f"Target: {path}")
     print(f"Dry run: {args.dry_run}")
-    
+
     # TODO: 集成 Quality Probe 扫描并执行修复
     print("\nNote: Full integration with Quality Probe pending...")
     print("For now, use programmatically:")
     print("""
     from organs.D_Logos.organs.auto_fix_engine import AutoFixEngine
     from organs.D_Logos.organs.quality_probe import QualityProbe
-    
+
     probe = QualityProbe()
     engine = AutoFixEngine()
-    
+
     issues = probe.scan(path).issues
     results = engine.fix_all(issues, dry_run=args.dry_run)
     """)

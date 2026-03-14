@@ -29,7 +29,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 
 from __future__ import annotations
 
-import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -41,7 +40,6 @@ from fastapi.templating import Jinja2Templates
 
 # Add parent directories to path
 # [PB-5] sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
-
 from bin.devtools.governance import ScanContext
 from bin.devtools.governance.auditors import AuditFilters
 from bin.devtools.governance.auditors.action_auditor import ActionAuditor

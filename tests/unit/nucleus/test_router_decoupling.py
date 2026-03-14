@@ -7,38 +7,38 @@ Layer: L3
 Summary: Tests for URIRouter decoupling — ensures domains can register routes dynamically.
 ---
 """
+
 import pytest
-from unittest.mock import MagicMock
-import importlib
+
 from nucleus.Z_Microkernel.organs.uri_router import URIRouter
+
 
 class TestRouterDecoupling:
     @pytest.mark.asyncio
     async def test_router_resolves_dynamic_routes(self):
         """验证 Router 能够解析动态注册的路由（模拟解耦后的行为）。"""
         router = URIRouter()
-        
+
         # 模拟一个动态注册的处理器
         async def mock_handler(uri, params=None):
             return {"status": "ok", "source": "dynamic"}
-            
+
         router.register("test_domain", "action", mock_handler)
-        
+
         handler = await router.resolve("bos://test_domain/action")
         assert handler == mock_handler
-        
+
         result = await router.call("bos://test_domain/action")
         assert result["source"] == "dynamic"
 
     def test_router_static_imports_cleanliness(self):
         """[Decoupling Check] 验证 uri_router.py 源码中不包含具体的 domain 静态导入。
         """
-        import os
         import re
         router_path = "nucleus/Z-Microkernel/organs/uri_router.py"
-        with open(router_path, "r", encoding="utf-8") as f:
+        with open(router_path, encoding="utf-8") as f:
             content = f.read()
-            
+
         # 查找静态导入：^from organs.D_... 或 ^import organs.D_...
         static_import_patterns = [
             r"^from\s+organs\.D_Immunity",
@@ -48,12 +48,12 @@ class TestRouterDecoupling:
             r"^from\s+organs\.D_Genesis",
             r"^import\s+organs\.D_Genesis",
         ]
-        
+
         found = []
         for pattern in static_import_patterns:
             if re.search(pattern, content, re.MULTILINE):
                 found.append(pattern)
-        
+
         if found:
             pytest.fail(f"Decoupling failed: Found static coupled imports {found}")
         else:

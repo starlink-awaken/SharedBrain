@@ -33,7 +33,6 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple
 
 try:
     import networkx as nx
@@ -58,15 +57,15 @@ class DocumentNode:
     status: str = "unknown"
     authority: str = ""
     layer: str = ""
-    
+
     # 引用关系
-    references: Set[str] = field(default_factory=set)  # 引用的文档
-    referenced_by: Set[str] = field(default_factory=set)  # 被谁引用
-    
+    references: set[str] = field(default_factory=set)  # 引用的文档
+    referenced_by: set[str] = field(default_factory=set)  # 被谁引用
+
     # 元数据
     word_count: int = 0
     last_updated: str = ""
-    
+
     def to_dict(self) -> dict:
         return {
             'file_path': str(self.file_path),
@@ -86,14 +85,14 @@ class GraphAnalysis:
     """图谱分析结果"""
     total_nodes: int
     total_edges: int
-    orphan_docs: List[str]  # 孤立文档
-    broken_links: List[Tuple[str, str]]  # (source, target) 断裂链接
-    circular_dependencies: List[List[str]]  # 循环依赖
-    root_documents: List[str]  # 根文档 (高影响力)
-    leaf_documents: List[str]  # 叶文档 (只被引用，不引用别人)
+    orphan_docs: list[str]  # 孤立文档
+    broken_links: list[tuple[str, str]]  # (source, target) 断裂链接
+    circular_dependencies: list[list[str]]  # 循环依赖
+    root_documents: list[str]  # 根文档 (高影响力)
+    leaf_documents: list[str]  # 叶文档 (只被引用，不引用别人)
     avg_references_per_doc: float
     max_depth: int
-    
+
     def to_dict(self) -> dict:
         return {
             'total_nodes': self.total_nodes,
@@ -110,49 +109,49 @@ class GraphAnalysis:
 
 class AuthorityGraph:
     """文档权威引用图谱"""
-    
+
     def __init__(self):
-        self.nodes: Dict[str, DocumentNode] = {}
+        self.nodes: dict[str, DocumentNode] = {}
         self.graph = nx.DiGraph() if nx else None
-        self.all_files: Set[str] = set()
-    
-    def build(self, scan_dir: Path, pattern: str = "**/*.md") -> 'AuthorityGraph':
+        self.all_files: set[str] = set()
+
+    def build(self, scan_dir: Path, pattern: str = "**/*.md") -> AuthorityGraph:
         """构建图谱"""
         start_time = time.time()
         _log.info(f"Building authority graph from {scan_dir}")
-        
+
         # 1. 收集所有文档
         all_files = list(scan_dir.glob(pattern))
         self.all_files = {str(f.relative_to(scan_dir.parent.parent)) for f in all_files}
         _log.info(f"Found {len(all_files)} documents")
-        
+
         # 2. 解析每个文档的元数据和引用
         for file_path in all_files:
             node = self._parse_document(file_path, scan_dir)
             rel_path = str(file_path.relative_to(scan_dir.parent.parent))
             self.nodes[rel_path] = node
-            
+
             if self.graph:
                 self.graph.add_node(rel_path, **node.to_dict())
-        
+
         # 3. 构建引用关系
         self._build_relationships()
-        
+
         duration = time.time() - start_time
         _log.info(f"Built graph with {len(self.nodes)} nodes in {duration:.2f}s")
-        
+
         return self
-    
+
     def _parse_document(self, file_path: Path, base_dir: Path) -> DocumentNode:
         """解析单个文档"""
         content = file_path.read_text(encoding='utf-8')
         lines = content.split('\n')
-        
+
         node = DocumentNode(
             file_path=file_path,
             word_count=len(content.split())
         )
-        
+
         # 解析 frontmatter
         in_frontmatter = False
         frontmatter_lines = []
@@ -164,10 +163,10 @@ class AuthorityGraph:
                     break
             elif in_frontmatter:
                 frontmatter_lines.append(line)
-        
+
         # 提取字段
         fm_text = '\n'.join(frontmatter_lines)
-        
+
         for field_pattern in [
             (r'Type:\s*(.+)', 'doc_type'),
             (r'Status:\s*(.+)', 'status'),
@@ -179,7 +178,7 @@ class AuthorityGraph:
             if match:
                 value = match.group(1).strip().strip('"\'')
                 setattr(node, field_pattern[1], value)
-        
+
         # 提取引用（Markdown 链接和显式引用）
         # 模式 1: [text](path.md)
         link_pattern = r'\[([^\]]+)\]\(([^)]+\.md)\)'
@@ -189,13 +188,13 @@ class AuthorityGraph:
             if not ref_path.startswith('/'):
                 ref_path = str(file_path.parent / ref_path)
             node.references.add(ref_path)
-        
+
         # 模式 2: Authority 字段引用
         if node.authority and not node.authority.startswith('http'):
             node.references.add(node.authority)
-        
+
         return node
-    
+
     def _build_relationships(self) -> None:
         """构建引用关系"""
         # 建立反向引用索引
@@ -203,25 +202,25 @@ class AuthorityGraph:
             for ref in node.references:
                 if ref in self.nodes:
                     self.nodes[ref].referenced_by.add(rel_path)
-                    
+
                     if self.graph:
                         self.graph.add_edge(rel_path, ref)
-    
+
     def analyze(self) -> GraphAnalysis:
         """分析图谱"""
         _log.info("Analyzing authority graph")
-        
+
         if not self.graph or nx is None:
             return self._simple_analysis()
-        
+
         # 孤立文档：没有引用也没有被引用
         orphan_docs = []
-        for node_id, node_data in self.graph.nodes(data=True):
+        for node_id, _node_data in self.graph.nodes(data=True):
             in_degree = self.graph.in_degree(node_id)
             out_degree = self.graph.out_degree(node_id)
             if in_degree == 0 and out_degree == 0:
                 orphan_docs.append(node_id)
-        
+
         # 断裂链接：引用不存在的节点
         broken_links = []
         for source, data in self.graph.nodes(data=True):
@@ -229,10 +228,10 @@ class AuthorityGraph:
             for ref in refs:
                 if ref not in self.graph.nodes:
                     broken_links.append((source, ref))
-        
+
         # 循环依赖
         circular_deps = [list(cycle) for cycle in nx.simple_cycles(self.graph)]
-        
+
         # 根文档：入度高，出度也高（影响力大）
         root_docs = sorted(
             [(n, d) for n, d in self.graph.nodes(data=True)],
@@ -240,7 +239,7 @@ class AuthorityGraph:
             reverse=True
         )[:10]
         root_docs = [n for n, _ in root_docs]
-        
+
         # 叶文档：只被引用，不引用别人
         leaf_docs = []
         for node_id in self.graph.nodes:
@@ -248,17 +247,17 @@ class AuthorityGraph:
             out_deg = self.graph.out_degree(node_id)
             if in_deg > 0 and out_deg == 0:
                 leaf_docs.append(node_id)
-        
+
         # 平均引用数
         total_refs = sum(len(self.nodes[n].references) for n in self.nodes)
         avg_refs = total_refs / len(self.nodes) if self.nodes else 0
-        
+
         # 最大深度
         try:
             max_depth = nx.dag_longest_path_length(self.graph)
         except nx.NetworkXUnbounded:
             max_depth = -1  # 有环
-        
+
         return GraphAnalysis(
             total_nodes=len(self.nodes),
             total_edges=self.graph.number_of_edges(),
@@ -270,23 +269,23 @@ class AuthorityGraph:
             avg_references_per_doc=avg_refs,
             max_depth=max_depth
         )
-    
+
     def _simple_analysis(self) -> GraphAnalysis:
         """简化分析（无 networkx）"""
         orphan_docs = []
         broken_links = []
-        
+
         for rel_path, node in self.nodes.items():
             if not node.references and not node.referenced_by:
                 orphan_docs.append(rel_path)
-            
+
             for ref in node.references:
                 if ref not in self.nodes:
                     broken_links.append((rel_path, ref))
-        
+
         total_refs = sum(len(n.references) for n in self.nodes.values())
         avg_refs = total_refs / len(self.nodes) if self.nodes else 0
-        
+
         return GraphAnalysis(
             total_nodes=len(self.nodes),
             total_edges=sum(len(n.references) for n in self.nodes.values()),
@@ -298,21 +297,21 @@ class AuthorityGraph:
             avg_references_per_doc=avg_refs,
             max_depth=-1
         )
-    
+
     def get_influence_score(self, doc_path: str) -> float:
         """计算文档影响力分数"""
         if doc_path not in self.nodes:
             return 0.0
-        
+
         node = self.nodes[doc_path]
-        
+
         # 简单算法：被引用次数 * 2 + 引用次数
         score = len(node.referenced_by) * 2 + len(node.references)
-        
+
         # 归一化到 0-100
         max_possible = len(self.nodes) * 3
         return min(100.0, (score / max_possible) * 100) if max_possible > 0 else 0
-    
+
     def export_json(self, output_path: Path) -> None:
         """导出 JSON"""
         data = {
@@ -321,36 +320,36 @@ class AuthorityGraph:
             'documents': {k: v.to_dict() for k, v in self.nodes.items()},
             'analysis': self.analyze().to_dict()
         }
-        
+
         output_path.parent.mkdir(parents=True, exist_ok=True)
         with open(output_path, 'w', encoding='utf-8') as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
-        
+
         _log.info(f"Exported graph to {output_path}")
-    
+
     def visualize_ascii(self) -> str:
         """ASCII 可视化"""
         lines = []
         lines.append("="*80)
         lines.append("AUTHORITY GRAPH VISUALIZATION")
         lines.append("="*80)
-        
+
         analysis = self.analyze()
         lines.append(f"Total Documents: {analysis.total_nodes}")
         lines.append(f"Total References: {analysis.total_edges}")
         lines.append(f"Orphan Docs: {len(analysis.orphan_docs)}")
         lines.append(f"Broken Links: {len(analysis.broken_links)}")
         lines.append("")
-        
+
         # Top 10 根文档
         lines.append("Top 10 Root Documents (Most Referenced):")
         for i, doc in enumerate(analysis.root_documents[:10], 1):
             node = self.nodes.get(doc)
             ref_count = len(node.referenced_by) if node else 0
             lines.append(f"  {i:2d}. [{ref_count:3d} refs] {doc}")
-        
+
         lines.append("")
-        
+
         # 孤立文档
         if analysis.orphan_docs:
             lines.append(f"Orphan Documents ({len(analysis.orphan_docs)}):")
@@ -358,9 +357,9 @@ class AuthorityGraph:
                 lines.append(f"  - {doc}")
             if len(analysis.orphan_docs) > 10:
                 lines.append(f"  ... and {len(analysis.orphan_docs) - 10} more")
-        
+
         lines.append("="*80)
-        
+
         return '\n'.join(lines)
 
 
@@ -373,39 +372,39 @@ def main():
     parser.add_argument('--check-orphans', action='store_true', help='Check for orphan documents')
     parser.add_argument('--check-broken-links', action='store_true', help='Check for broken links')
     parser.add_argument('--pattern', type=str, default='**/*.md', help='File pattern')
-    
+
     args = parser.parse_args()
-    
+
     scan_dir = Path(args.scan)
     if not scan_dir.exists():
         _log.error(f"Directory not found: {scan_dir}")
         sys.exit(1)
-    
+
     # 构建图谱
     graph = AuthorityGraph()
     graph.build(scan_dir, pattern=args.pattern)
-    
+
     # 分析
     analysis = graph.analyze()
-    
+
     # 输出
     if args.visualize:
         print(graph.visualize_ascii())
-    
+
     if args.check_orphans:
         print(f"\nOrphan Documents: {len(analysis.orphan_docs)}")
         for doc in analysis.orphan_docs[:20]:
             print(f"  - {doc}")
-    
+
     if args.check_broken_links:
         print(f"\nBroken Links: {len(analysis.broken_links)}")
         for source, target in analysis.broken_links[:20]:
             print(f"  - {source} → {target}")
-    
+
     if args.output:
         graph.export_json(Path(args.output))
         print(f"\nGraph exported to: {args.output}")
-    
+
     # 打印摘要
     print("\n" + "="*80)
     print("GRAPH SUMMARY")

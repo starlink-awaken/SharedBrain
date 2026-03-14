@@ -7,7 +7,7 @@ Summary: Kademlia Routing Table for structured P2P node lookup.
 ---
 """
 import hashlib
-from typing import List, Optional
+
 
 class KNode:
     def __init__(self, node_id: str, ip: str, port: int):
@@ -33,14 +33,14 @@ class KademliaRoutingTable:
         distance = self._xor_distance(self.local_id_int, node.id_int)
         bucket_index = distance.bit_length() - 1
         if bucket_index < 0: bucket_index = 0
-        
+
         bucket = self.buckets[bucket_index]
         # 简化逻辑：如果不在桶里且桶未满，则添加
         if not any(n.node_id == node.node_id for n in bucket):
             if len(bucket) < self.k:
                 bucket.append(node)
 
-    def find_nearest_nodes(self, target_id: str, count: int = 10) -> List[KNode]:
+    def find_nearest_nodes(self, target_id: str, count: int = 10) -> list[KNode]:
         target_int = int(hashlib.sha1(target_id.encode()).hexdigest(), 16)
         all_nodes = [node for bucket in self.buckets for node in bucket]
         all_nodes.sort(key=lambda n: self._xor_distance(n.id_int, target_int))

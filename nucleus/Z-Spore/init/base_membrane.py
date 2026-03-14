@@ -549,40 +549,45 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
                 _log.debug("[BaseMembrane] Runtime hook error (non-fatal): %s", e)
 
     _reporting_energy = False
+    _load_cache = (0.0, 0.0) # (load, timestamp)
+    _energy_acc: dict[str, float] = {} # {organ_id: total_accumulated}
+    _acc_lock = threading.Lock()
 
     def _deduct_metabolic_tax(self, amount: float = 0.1) -> None:
-        """扣除代谢能量税（基于物理资源开销动态调整）"""
-
-        # 基础税率
-        tax = amount
-
-        # 动态调整：基于 CPU 负载和进程资源使用
-        try:
-            import os
-            import resource
-
-            # 1. 获取系统平均负载 (1分钟)
-            load1, _, _ = os.getloadavg()
-            # 2. 获取当前进程的资源使用 (用户态+内核态 CPU 时间)
-            usage = resource.getrusage(resource.RUSAGE_SELF)
-            cpu_time = usage.ru_utime + usage.ru_stime
-
-            # 动态罚分公式：基础税 * (1 + 系统负载因子 + 资源密集度因子)
-            # 简化版：负载越高，扣费越狠
-            multiplier = 1.0 + (load1 / 4.0) + (cpu_time / 1000.0)
-            tax = round(amount * multiplier, 4)
-        except (ImportError, AttributeError, OSError):
-            pass
-
+        """扣除代谢能量税（引入性能缓存与分批上报优化）"""
+        now = time.time()
+        
+        # 1. 缓存系统负载获取 (1s 精度)
+        with BaseMembrane._acc_lock:
+            load_val, last_time = BaseMembrane._load_cache
+            if now - last_time > 1.0:
+                try:
+                    load_val = os.getloadavg()[0]
+                    BaseMembrane._load_cache = (load_val, now)
+                except (OSError, AttributeError):
+                    load_val = 0.5
+        
+        # 2. 动态调整税率
+        # 简化计算：避免每次调用 getrusage
+        multiplier = 1.0 + (load_val / 4.0)
+        tax = round(amount * multiplier, 4)
         self.energy_consumed += tax
 
-        # 防止递归上报 (Metabolic Loop Recursion Guard)
-        if not BaseMembrane._reporting_energy:
-            BaseMembrane._reporting_energy = True
-            try:
-                self._report_to_economy(tax)
-            finally:
-                BaseMembrane._reporting_energy = False
+        # 3. 累积上报 (Throttling: 每累积 1.0 EU 或每 5s 上报一次)
+        with BaseMembrane._acc_lock:
+            acc = BaseMembrane._energy_acc.get(self.organ_id, 0.0) + tax
+            BaseMembrane._energy_acc[self.organ_id] = acc
+            
+            should_report = acc >= 1.0 or (now % 5.0 < 0.1) # 简单取模节流
+            
+            if should_report and not BaseMembrane._reporting_energy:
+                BaseMembrane._reporting_energy = True
+                try:
+                    to_report = acc
+                    BaseMembrane._energy_acc[self.organ_id] = 0.0
+                    self._report_to_economy(to_report)
+                finally:
+                    BaseMembrane._reporting_energy = False
 
     def _report_to_economy(self, amount: float) -> None:
         """上报能量消耗到 D-Economy"""

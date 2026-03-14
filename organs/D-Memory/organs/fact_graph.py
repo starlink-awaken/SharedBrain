@@ -108,18 +108,31 @@ class FactGraph(BaseMembrane):
 
     def add_fact(self, sub: str, pred: str, obj: str, metadata: dict[str, Any] = None) -> str:
         """添加一条事实三元组"""
-        fact_id = str(uuid.uuid4())
-        meta_str = json.dumps(metadata) if metadata else "{}"
+        return self.add_facts([(sub, pred, obj, metadata)])[0]
+
+    def add_facts(self, facts: list[tuple[str, str, str, dict[str, Any] | None]]) -> list[str]:
+        """[PB-5] 批量添加事实三元组，优化写入性能。"""
+        ids = []
         with self._get_connection() as conn:
-            conn.execute(
-                """
-                INSERT INTO fact_triples (id, sub, pred, obj, metadata)
-                VALUES (?, ?, ?, ?, ?)
-                """,
-                (fact_id, sub, pred, obj, meta_str),
-            )
-            conn.commit()
-        return fact_id
+            conn.execute("BEGIN TRANSACTION")
+            try:
+                for sub, pred, obj, metadata in facts:
+                    fact_id = str(uuid.uuid4())
+                    meta_str = json.dumps(metadata) if metadata else "{}"
+                    conn.execute(
+                        """
+                        INSERT INTO fact_triples (id, sub, pred, obj, metadata)
+                        VALUES (?, ?, ?, ?, ?)
+                        """,
+                        (fact_id, sub, pred, obj, meta_str),
+                    )
+                    ids.append(fact_id)
+                conn.commit()
+            except Exception as e:
+                conn.rollback()
+                _log.error(f"[FactGraph] Batch insert failed: {e}")
+                raise e
+        return ids
 
     def query(
         self, sub: str | None = None, pred: str | None = None, obj: str | None = None

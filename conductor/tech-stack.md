@@ -15,12 +15,18 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
     *   *Rationale:* Provides a high-performance, asynchronous foundation for the `bos_daemon` to serve as the system's heartbeat and API gateway.
 *   **Networking:** httpx (HTTP/RPC)
     *   *Rationale:* Enables transparent cross-node `bos://` URI routing and distributed task execution.
+*   **P2P Discovery:** Kademlia DHT (XOR Metric)
+    *   *Rationale:* Provides a decentralized, robust node discovery mechanism without relying on local broadcast or static registries.
+*   **Autonomous Monitoring:** HealthThresholdTrigger & MetricsOracle
+    *   *Rationale:* Bridges real-time observability with automated recovery, enabling the D-Genesis -> D-Logos self-healing loop.
 *   **TUI Framework:** Textual & Plotext
     *   *Rationale:* Powers the Holographic Dashboard for real-time visualization of life-signs (EU, Traces, Immune Logs).
 *   **Architecture Pattern:** Microkernel / Multi-Agent System (Symphony Protocol)
     *   *Rationale:* Enables high modularity, fault isolation, and specialized agent collaboration.
 *   **Concurrency Management:** Python asyncio & Two-level Resource Locking (asyncio.Lock + SQLite WAL)
     *   *Rationale:* Facilitates high-concurrency agent dispatching while maintaining atomic resource integrity and non-blocking I/O.
+*   **Performance Optimization:** Throttled Metabolic Reporting & Load Caching
+    *   *Rationale:* Minimizes overhead on the critical path by reducing OS syscall frequency and batching economy updates.
 *   **Storage Chakras:** SQLite with AsyncDBQueue (Batch Writing)
     *   *Rationale:* Eliminates "database is locked" errors during high-frequency trace and audit logging via background write-ahead queues.
 *   **Universal Storage DAL:** IRelationalProvider, IKVProvider, IBlobProvider interfaces

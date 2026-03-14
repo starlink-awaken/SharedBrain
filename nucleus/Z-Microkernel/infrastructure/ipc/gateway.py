@@ -14,7 +14,8 @@ import asyncio
 import json
 import logging
 import os
-from typing import Any, Callable, Dict
+from collections.abc import Callable
+from typing import Any
 
 _log = logging.getLogger(__name__)
 
@@ -24,8 +25,8 @@ class AsyncIPCGateway:
     def __init__(self, socket_path: str = "/tmp/bos_ipc.sock"):
         self.socket_path = socket_path
         self._server: asyncio.AbstractServer | None = None
-        self._connections: Dict[str, asyncio.StreamWriter] = {}
-        self._handlers: Dict[str, Callable] = {
+        self._connections: dict[str, asyncio.StreamWriter] = {}
+        self._handlers: dict[str, Callable] = {
             "ping": self._handle_ping
         }
 
@@ -46,7 +47,7 @@ class AsyncIPCGateway:
         if self._server:
             self._server.close()
             await self._server.wait_closed()
-        
+
         if os.path.exists(self.socket_path):
             os.unlink(self.socket_path)
         _log.info("[*] AsyncIPCGateway stopped")
@@ -59,7 +60,7 @@ class AsyncIPCGateway:
                 data = await reader.read(4096)
                 if not data:
                     break
-                
+
                 message = json.loads(data.decode())
                 method = message.get("method")
                 params = message.get("params", {})
@@ -74,7 +75,7 @@ class AsyncIPCGateway:
 
                 writer.write(json.dumps(response).encode())
                 await writer.drain()
-        except Exception as e:
+        except (ConnectionError, OSError, ValueError, TypeError, json.JSONDecodeError) as e:
             _log.error(f"Error handling IPC client: {e}")
         finally:
             writer.close()
@@ -82,13 +83,13 @@ class AsyncIPCGateway:
 
     async def call(self, method: str, params: dict = None) -> Any:
         """[Mockable for tests] 本地或跨进程调用接口。
-        
+
         由于真正的跨进程调度需要 Worker 已经连上，这里暂时提供一个本地 Mock 实现，
         待 Phase 1 下一任务实装时扩展为真实的进程间派发。
         """
         if method == "ping":
             return "pong"
-        
+
         # 预留给真实进程调度的入口
         return {"status": "error", "message": "Real cross-process call not fully implemented"}
 

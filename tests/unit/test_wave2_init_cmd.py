@@ -9,7 +9,9 @@ Layer: L3
 """
 from __future__ import annotations
 
+import importlib
 import json
+import sys
 from unittest.mock import MagicMock, patch
 
 # ---------------------------------------------------------------------------
@@ -66,6 +68,28 @@ class TestHandleInitFirstRun:
                 init_mod.handle_init(_make_args())
 
         assert marker.exists(), "Marker file should have been created"
+
+    def test_handle_init_honors_bos_root_on_fresh_import(self, tmp_path, monkeypatch):
+        """Fresh CLI imports must resolve init marker paths from BOS_ROOT."""
+        monkeypatch.setenv("BOS_ROOT", str(tmp_path))
+        sys.modules.pop("bin.bos_cli.init_cmd", None)
+        init_mod = importlib.import_module("bin.bos_cli.init_cmd")
+
+        fake_diag = MagicMock()
+        mock_report = MagicMock()
+        mock_report.overall_status.value = "pass"
+        mock_report.passed = 1
+        mock_report.warned = 0
+        mock_report.failed = 0
+        fake_diag.get_system_doctor.return_value.run.return_value = mock_report
+
+        with patch.dict("sys.modules", {"nucleus.interfaces.diagnostics": fake_diag}):
+            init_mod.handle_init(_make_args())
+
+        marker = tmp_path / "config" / ".bos_initialized"
+        assert init_mod.PROJECT_ROOT == tmp_path
+        assert init_mod.MARKER_FILE == marker
+        assert marker.exists(), "Marker file should be created under BOS_ROOT"
 
     def test_welcome_banner_contains_vision(self, capsys):
         """_print_welcome_banner must include the B-OS vision statement."""

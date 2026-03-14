@@ -11,7 +11,7 @@ Summary: CRDT (Conflict-free Replicated Data Type) implementation for FactGraph 
 from __future__ import annotations
 
 import time
-from typing import Any, Dict, Set, Tuple
+
 
 class LWWElementSet:
     """Last-Write-Wins Element Set (CRDT).
@@ -19,8 +19,8 @@ class LWWElementSet:
     """
     def __init__(self):
         # 存储格式: { (sub, pred, obj): (timestamp, is_removed) }
-        self.add_set: Dict[Tuple[str, str, str], float] = {}
-        self.remove_set: Dict[Tuple[str, str, str], float] = {}
+        self.add_set: dict[tuple[str, str, str], float] = {}
+        self.remove_set: dict[tuple[str, str, str], float] = {}
 
     def add(self, sub: str, pred: str, obj: str, timestamp: float = None):
         ts = timestamp or time.time()
@@ -51,7 +51,7 @@ class LWWElementSet:
             if key not in self.remove_set or ts > self.remove_set[key]:
                 self.remove_set[key] = ts
 
-    def get_active_triples(self) -> Set[Tuple[str, str, str]]:
+    def get_active_triples(self) -> set[tuple[str, str, str]]:
         """获取当前有效的全部三元组。"""
         active = set()
         for key in self.add_set:

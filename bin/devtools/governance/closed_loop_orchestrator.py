@@ -4,7 +4,7 @@ Closed-Loop Orchestrator - 多任务并行编排器
 
 启动方式:
     python3 bin/devtools/governance/closed_loop_orchestrator.py --parallel
-    
+
 功能:
 - 多进程并行执行 Phase 1 任务
 - 实时监控进度和指标
@@ -16,14 +16,12 @@ import argparse
 import json
 import logging
 import multiprocessing as mp
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Dict, List, Optional, Callable
-import time
-import sys
-import os
 
 # Add project root to path
 # [PB-5] sys.path.insert(0, str(Path(__file__).parent.parent.parent))
@@ -44,11 +42,11 @@ class TaskSpec:
     module_path: str
     function_name: str
     estimated_hours: float
-    dependencies: List[str] = field(default_factory=list)
+    dependencies: list[str] = field(default_factory=list)
     status: str = "pending"  # pending, running, completed, failed
-    started_at: Optional[datetime] = None
-    completed_at: Optional[datetime] = None
-    error_message: Optional[str] = None
+    started_at: datetime | None = None
+    completed_at: datetime | None = None
+    error_message: str | None = None
     retry_count: int = 0
     max_retries: int = 3
 
@@ -67,18 +65,18 @@ class ProgressReport:
 
 class ClosedLoopOrchestrator:
     """闭环系统编排器"""
-    
-    def __init__(self, config_path: Optional[str] = None):
+
+    def __init__(self, config_path: str | None = None):
         self.config = self._load_config(config_path)
         self.tasks = self._initialize_tasks()
-        self.task_results: Dict[str, dict] = {}
+        self.task_results: dict[str, dict] = {}
         self.start_time = datetime.now()
-        
+
         # 进程池配置
         self.max_workers = self.config.get('max_workers', mp.cpu_count())
         _log.info(f"Initialized orchestrator with {self.max_workers} workers")
-    
-    def _load_config(self, config_path: Optional[str]) -> dict:
+
+    def _load_config(self, config_path: str | None) -> dict:
         """加载配置"""
         default_config = {
             'max_workers': mp.cpu_count(),
@@ -87,14 +85,14 @@ class ClosedLoopOrchestrator:
             'progress_report_interval_minutes': 15,
             'output_dir': 'logs/closed-loop-orchestrator',
         }
-        
+
         if config_path and Path(config_path).exists():
             with open(config_path) as f:
                 default_config.update(json.load(f))
-        
+
         return default_config
-    
-    def _initialize_tasks(self) -> List[TaskSpec]:
+
+    def _initialize_tasks(self) -> list[TaskSpec]:
         """初始化 Phase 1 所有任务"""
         tasks = [
             # Week 1: Quality Gate
@@ -138,7 +136,7 @@ class ClosedLoopOrchestrator:
                 estimated_hours=8,
                 dependencies=["W1T2", "W1T3"]
             ),
-            
+
             # Week 2: Meta-Validate
             TaskSpec(
                 task_id="W2T1",
@@ -170,7 +168,7 @@ class ClosedLoopOrchestrator:
                 estimated_hours=8,
                 dependencies=["W2T1"]
             ),
-            
+
             # Week 3: Authority Graph
             TaskSpec(
                 task_id="W3T1",
@@ -202,7 +200,7 @@ class ClosedLoopOrchestrator:
                 estimated_hours=8,
                 dependencies=["W3T1"]
             ),
-            
+
             # Week 4: Dashboard & Integration
             TaskSpec(
                 task_id="W4T1",
@@ -225,45 +223,45 @@ class ClosedLoopOrchestrator:
                 dependencies=["W4T1"]
             ),
         ]
-        
+
         _log.info(f"Initialized {len(tasks)} tasks for Phase 1")
         return tasks
-    
+
     def execute_task(self, task: TaskSpec) -> dict:
         """执行单个任务（在实际进程中运行）"""
         _log.info(f"Starting task {task.task_id}: {task.name}")
         task.status = "running"
         task.started_at = datetime.now()
-        
+
         try:
             # 动态导入模块
             module = __import__(task.module_path, fromlist=[task.function_name])
             func = getattr(module, task.function_name)
-            
+
             # 执行任务函数
             result = func()
-            
+
             task.status = "completed"
             task.completed_at = datetime.now()
-            
+
             _log.info(f"Completed task {task.task_id} in {(task.completed_at - task.started_at).total_seconds()/60:.1f} minutes")
-            
+
             return {
                 'task_id': task.task_id,
                 'status': 'completed',
                 'duration_minutes': (task.completed_at - task.started_at).total_seconds() / 60,
                 'result': result
             }
-            
+
         except Exception as e:
             task.error_message = str(e)
             task.retry_count += 1
-            
+
             if task.retry_count >= task.max_retries:
                 task.status = "failed"
                 task.completed_at = datetime.now()
                 _log.error(f"Task {task.task_id} failed after {task.retry_count} retries: {e}")
-                
+
                 return {
                     'task_id': task.task_id,
                     'status': 'failed',
@@ -273,26 +271,26 @@ class ClosedLoopOrchestrator:
             else:
                 _log.warning(f"Task {task.task_id} failed, will retry ({task.retry_count}/{task.max_retries}): {e}")
                 raise  # Re-raise for retry logic
-    
-    def get_ready_tasks(self) -> List[TaskSpec]:
+
+    def get_ready_tasks(self) -> list[TaskSpec]:
         """获取可执行的任务（依赖已满足）"""
         ready = []
         for task in self.tasks:
             if task.status != "pending":
                 continue
-            
+
             # 检查依赖
             deps_met = all(
-                any(t.task_id == dep and t.status == "completed" 
+                any(t.task_id == dep and t.status == "completed"
                     for t in self.tasks)
                 for dep in task.dependencies
             )
-            
+
             if deps_met:
                 ready.append(task)
-        
+
         return ready
-    
+
     def generate_progress_report(self) -> ProgressReport:
         """生成进度报告"""
         total = len(self.tasks)
@@ -300,19 +298,19 @@ class ClosedLoopOrchestrator:
         failed = sum(1 for t in self.tasks if t.status == "failed")
         running = sum(1 for t in self.tasks if t.status == "running")
         pending = sum(1 for t in self.tasks if t.status == "pending")
-        
+
         progress = completed / total if total > 0 else 0
-        
+
         # 估算完成时间
         elapsed = (datetime.now() - self.start_time).total_seconds() / 3600  # hours
         velocity = completed / elapsed if elapsed > 0 else 0
         remaining_tasks = total - completed - failed
         estimated_hours_remaining = remaining_tasks / velocity if velocity > 0 else 999
         estimated_completion = datetime.now() + timedelta(hours=estimated_hours_remaining)
-        
+
         # 计算质量评分
         quality_score = self._calculate_quality_score()
-        
+
         return ProgressReport(
             total_tasks=total,
             completed_tasks=completed,
@@ -324,23 +322,23 @@ class ClosedLoopOrchestrator:
             current_velocity=velocity,
             quality_score=quality_score
         )
-    
+
     def _calculate_quality_score(self) -> float:
         """计算当前质量评分"""
         # TODO: 实际扫描文档计算质量
         return 88.0  # 基线分数
-    
+
     def run_parallel(self) -> bool:
         """并行执行所有任务"""
         _log.info("=" * 80)
         _log.info("Starting Closed-Loop System Phase 1 - Parallel Execution Mode")
         _log.info("=" * 80)
-        
+
         max_concurrent = min(self.max_workers, 4)  # 最多 4 个并发
-        
+
         with ProcessPoolExecutor(max_workers=max_concurrent) as executor:
             futures = {}
-            
+
             while True:
                 # 提交就绪任务
                 ready_tasks = self.get_ready_tasks()
@@ -350,7 +348,7 @@ class ClosedLoopOrchestrator:
                         future = executor.submit(self.execute_task, task)
                         futures[future] = task
                         _log.info(f"Queued task {task.task_id}")
-                
+
                 # 处理完成的任务
                 done_futures = [f for f in futures if f.done()]
                 for future in done_futures:
@@ -358,7 +356,7 @@ class ClosedLoopOrchestrator:
                     try:
                         result = future.result(timeout=self.config['task_timeout_seconds'])
                         self.task_results[task.task_id] = result
-                        
+
                         if result['status'] == 'failed':
                             # 重试逻辑
                             if task.retry_count < task.max_retries:
@@ -366,29 +364,38 @@ class ClosedLoopOrchestrator:
                                 _log.info(f"Scheduled retry for {task.task_id}")
                             else:
                                 _log.error(f"Task {task.task_id} permanently failed")
-                    
-                    except Exception as e:
+
+                    except (
+                        AttributeError,
+                        FileNotFoundError,
+                        ImportError,
+                        OSError,
+                        RuntimeError,
+                        TimeoutError,
+                        TypeError,
+                        ValueError,
+                    ) as e:
                         _log.error(f"Task {task.task_id} exception: {e}")
                         task.status = "failed"
-                
+
                 # 检查是否全部完成
                 all_done = all(
-                    t.status in ['completed', 'failed'] 
+                    t.status in ['completed', 'failed']
                     for t in self.tasks
                 )
-                
+
                 if all_done:
                     break
-                
+
                 # 等待一段时间
                 time.sleep(5)
-            
+
             # 最终报告
             report = self.generate_progress_report()
             self._print_final_report(report)
-            
+
             return report.failed_tasks == 0
-    
+
     def _print_final_report(self, report: ProgressReport):
         """打印最终报告"""
         print("\n" + "=" * 80)
@@ -402,11 +409,11 @@ class ClosedLoopOrchestrator:
         print(f"🎯 Quality Score: {report.quality_score:.2f}/100")
         print(f"⏰ Estimated Completion: {report.estimated_completion.strftime('%Y-%m-%d %H:%M')}")
         print("=" * 80)
-        
+
         # 保存报告
         output_dir = Path(self.config['output_dir'])
         output_dir.mkdir(parents=True, exist_ok=True)
-        
+
         report_file = output_dir / f"phase1-final-report-{datetime.now().strftime('%Y%m%d-%H%M%S')}.json"
         with open(report_file, 'w') as f:
             json.dump({
@@ -417,7 +424,7 @@ class ClosedLoopOrchestrator:
                 'completion_time': report.estimated_completion.isoformat(),
                 'task_results': self.task_results
             }, f, indent=2)
-        
+
         _log.info(f"Final report saved to {report_file}")
 
 
@@ -426,14 +433,14 @@ def main():
     parser.add_argument('--parallel', action='store_true', help='Run in parallel mode')
     parser.add_argument('--config', type=str, help='Config file path')
     parser.add_argument('--workers', type=int, help='Number of worker processes')
-    
+
     args = parser.parse_args()
-    
+
     orchestrator = ClosedLoopOrchestrator(config_path=args.config)
-    
+
     if args.workers:
         orchestrator.max_workers = args.workers
-    
+
     if args.parallel:
         success = orchestrator.run_parallel()
         sys.exit(0 if success else 1)

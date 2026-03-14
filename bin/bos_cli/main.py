@@ -513,12 +513,12 @@ def handle_health(args):  # noqa: C901
 
     # SLO dashboard summary (in-process singleton)
     try:
-        from organs.D_Monitoring.slo_dashboard import get_slo_dashboard  # type: ignore[import]
         from nucleus.Z_Microkernel.engine.metrics_oracle import MetricsOracle
+        from organs.D_Monitoring.slo_dashboard import get_slo_dashboard  # type: ignore[import]
 
         dashboard = get_slo_dashboard()
         oracle = MetricsOracle()
-        
+
         # Show bos_health window with real percentiles
         _win = dashboard.get_window("bos_health")
         if _win and _win.count > 0:
@@ -526,11 +526,11 @@ def handle_health(args):  # noqa: C901
             console.print(
                 f"  P50: {_win.p50:.1f} ms  |  P95: {_win.p95:.1f} ms  |  P99: {_win.p99:.1f} ms  |  N={_win.count}"
             )
-        
+
         # Show real system-wide metrics from Oracle
         success_rate = oracle.get_api_success_rate()
         health_score = oracle.get_system_health_score()
-        console.print(f"\n[bold]System Performance Oracle:[/]")
+        console.print("\n[bold]System Performance Oracle:[/]")
         console.print(f"  API Success Rate: [bold green]{success_rate*100:.2f}%[/]")
         console.print(f"  System Health Score: [bold cyan]{health_score*100:.1f}/100[/]")
 
@@ -548,7 +548,7 @@ def handle_health(args):  # noqa: C901
             console.print(table)
         else:
             console.print("[info]SLO:[/] no persistent latency data found in DB")
-            
+
     except ImportError as exc:
         console.print(f"[info]SLO:[/] unavailable ({exc})")
         print_info("Hint: SLO module or MetricsOracle may not be accessible.")

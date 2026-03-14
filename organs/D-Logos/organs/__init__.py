@@ -31,6 +31,15 @@ from .alignment_engine import (
     EnhancedDiffReport,
     ScanResult,
 )
+from .config_manager import (
+    AuthorityGraphConfig,
+    AutoFixConfig,
+    BenchmarkConfig,
+    GovernanceConfig,
+    MetaValidateConfig,
+    QualityConfig,
+    get_config,
+)
 from .diff_analyzer import DiffAnalyzer, DiffReport, DiffType, MatchConfidence, MatchResult
 from .doc_extractor import (
     Declaration,
@@ -44,6 +53,16 @@ from .doc_generator import (
     ParsedEntity,
     ParsedModule,
     generate_doc,
+)
+from .document import (
+    DocumentFactory,
+    DocumentMetadata,
+    DocumentType,
+    IDocument,
+    MarkdownDocument,
+    PythonDocument,
+    Reference,
+    open_document,
 )
 from .impl_scanner import CodeEntity, ImplementationManifest, ImplementationScanner
 from .meta_evolve import (
@@ -63,29 +82,16 @@ from .meta_evolve import (
     UpdateType,
 )
 from .meta_validate import (
+    BenchmarkResult,
+    ConfidenceScore,
+    GroundTruth,
     MetaValidateEngine,
     MetaValidationReport,
     ValidationResult,
+    ValidationStatus,
+    ValidationVerification,
 )
-from .document import (
-    DocumentFactory,
-    DocumentMetadata,
-    DocumentType,
-    IDocument,
-    MarkdownDocument,
-    PythonDocument,
-    Reference,
-    open_document,
-)
-from .config_manager import (
-    GovernanceConfig,
-    get_config,
-    QualityConfig,
-    AutoFixConfig,
-    MetaValidateConfig,
-    AuthorityGraphConfig,
-    BenchmarkConfig,
-)
+from .meta_validate_types import FalseNegative, FalsePositive
 from .pipeline import (
     AlignStep,
     BatchAlignStep,
@@ -168,6 +174,8 @@ __all__ = [
     "TraceabilityMatrix",
     # Meta-Validate
     "MetaValidateEngine",
+    "MetaValidationReport",
+    "ValidationResult",
     "ValidationStatus",
     "FalsePositive",
     "FalseNegative",
@@ -175,6 +183,23 @@ __all__ = [
     "BenchmarkResult",
     "ValidationVerification",
     "ConfidenceScore",
+    # Document abstraction
+    "DocumentFactory",
+    "DocumentMetadata",
+    "DocumentType",
+    "IDocument",
+    "MarkdownDocument",
+    "PythonDocument",
+    "Reference",
+    "open_document",
+    # Governance config
+    "GovernanceConfig",
+    "get_config",
+    "QualityConfig",
+    "AutoFixConfig",
+    "MetaValidateConfig",
+    "AuthorityGraphConfig",
+    "BenchmarkConfig",
     # Meta-Evolve
     "MetaEvolveEngine",
     "ChangeSemanticsAnalyzer",

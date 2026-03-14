@@ -20,18 +20,15 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-import sys
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 # Add project root to path
 # [PB-5] sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-
-from organs.D_Logos.organs.quality_probe import QualityProbe, ScanResult
-from organs.D_Logos.organs.authority_graph import AuthorityGraph
+from organs.D_Logos.organs.quality_probe import QualityProbe
 
 logging.basicConfig(
     level=logging.INFO,
@@ -48,8 +45,8 @@ class PerformanceMetrics:
     min_scan_time_ms: float
     max_scan_time_ms: float
     fix_speed_issues_per_second: float
-    memory_usage_mb: Optional[float] = None
-    
+    memory_usage_mb: float | None = None
+
     def to_dict(self) -> dict:
         return {
             'scan_speed_docs_per_second': round(self.scan_speed_docs_per_second, 2),
@@ -68,11 +65,11 @@ class QualityMetrics:
     average_score: float
     median_score: float
     std_deviation: float
-    score_distribution: Dict[str, int]  # 分数段分布
+    score_distribution: dict[str, int]  # 分数段分布
     pass_rate_85: float
     pass_rate_70: float
-    top_issues: List[Dict[str, Any]]
-    
+    top_issues: list[dict[str, Any]]
+
     def to_dict(self) -> dict:
         return {
             'total_documents': self.total_documents,
@@ -93,9 +90,9 @@ class BenchmarkReport:
     benchmark_version: str
     performance: PerformanceMetrics
     quality: QualityMetrics
-    historical_comparison: Optional[Dict[str, float]] = None
-    recommendations: List[str] = field(default_factory=list)
-    
+    historical_comparison: dict[str, float] | None = None
+    recommendations: list[str] = field(default_factory=list)
+
     def to_dict(self) -> dict:
         return {
             'timestamp': self.timestamp,
@@ -109,41 +106,41 @@ class BenchmarkReport:
 
 class BenchmarkSuite:
     """基准测试套件"""
-    
+
     VERSION = "1.0.0"
-    
+
     def __init__(self, data_dir: Path):
         self.data_dir = data_dir
         self.history_file = data_dir / "benchmark_history.json"
         self.probe = QualityProbe()
-        
+
         # 确保数据目录存在
         self.data_dir.mkdir(parents=True, exist_ok=True)
-    
+
     def run_performance_benchmark(self, scan_dir: Path) -> PerformanceMetrics:
         """运行性能基准测试"""
         _log.info("Running performance benchmark")
-        
+
         all_files = list(scan_dir.glob("**/*.md"))
         scan_times = []
-        
+
         # 多次扫描取平均
-        for i in range(3):
+        for _i in range(3):
             start = time.time()
-            results = self.probe.scan_directory(scan_dir)
+            self.probe.scan_directory(scan_dir)
             duration = time.time() - start
             scan_times.append(duration * 1000)  # ms
-        
+
         avg_time = sum(scan_times) / len(scan_times)
         docs_per_second = len(all_files) / (avg_time / 1000)
-        
+
         # 估算修复速度（模拟）
         fix_start = time.time()
         # TODO: 实际修复测试
         fix_duration = time.time() - fix_start
         issues_fixed = 0  # 模拟
         fix_speed = issues_fixed / fix_duration if fix_duration > 0 else 0
-        
+
         return PerformanceMetrics(
             scan_speed_docs_per_second=docs_per_second,
             avg_scan_time_ms=avg_time,
@@ -151,14 +148,14 @@ class BenchmarkSuite:
             max_scan_time_ms=max(scan_times),
             fix_speed_issues_per_second=fix_speed
         )
-    
+
     def run_quality_benchmark(self, scan_dir: Path) -> QualityMetrics:
         """运行质量基准测试"""
         _log.info("Running quality benchmark")
-        
+
         results = self.probe.scan_directory(scan_dir)
         scores = [r.score for r in results]
-        
+
         if not scores:
             return QualityMetrics(
                 total_documents=0,
@@ -170,13 +167,13 @@ class BenchmarkSuite:
                 pass_rate_70=0,
                 top_issues=[]
             )
-        
+
         # 计算统计
         import statistics
         avg_score = statistics.mean(scores)
         median_score = statistics.median(scores)
         std_dev = statistics.stdev(scores) if len(scores) > 1 else 0
-        
+
         # 分数分布
         distribution = {
             '90-100': sum(1 for s in scores if s >= 90),
@@ -184,23 +181,23 @@ class BenchmarkSuite:
             '70-84': sum(1 for s in scores if 70 <= s < 85),
             'below_70': sum(1 for s in scores if s < 70)
         }
-        
+
         # 通过率
         pass_85 = sum(1 for s in scores if s >= 85) / len(scores) * 100
         pass_70 = sum(1 for s in scores if s >= 70) / len(scores) * 100
-        
+
         # Top 问题
         issue_counts = {}
         for result in results:
             for issue in result.issues:
                 key = issue.check_type
                 issue_counts[key] = issue_counts.get(key, 0) + 1
-        
+
         top_issues = [
             {'type': k, 'count': v}
             for k, v in sorted(issue_counts.items(), key=lambda x: -x[1])
         ]
-        
+
         return QualityMetrics(
             total_documents=len(results),
             average_score=avg_score,
@@ -211,61 +208,61 @@ class BenchmarkSuite:
             pass_rate_70=pass_70,
             top_issues=top_issues
         )
-    
-    def load_history(self) -> List[Dict]:
+
+    def load_history(self) -> list[dict]:
         """加载历史数据"""
         if not self.history_file.exists():
             return []
-        
-        with open(self.history_file, 'r') as f:
+
+        with open(self.history_file) as f:
             return json.load(f)
-    
+
     def save_report(self, report: BenchmarkReport) -> None:
         """保存报告到历史"""
         history = self.load_history()
         history.append(report.to_dict())
-        
+
         # 保留最近 100 次
         if len(history) > 100:
             history = history[-100:]
-        
+
         with open(self.history_file, 'w', encoding='utf-8') as f:
             json.dump(history, f, indent=2, ensure_ascii=False)
-    
-    def generate_recommendations(self, perf: PerformanceMetrics, qual: QualityMetrics) -> List[str]:
+
+    def generate_recommendations(self, perf: PerformanceMetrics, qual: QualityMetrics) -> list[str]:
         """生成改进建议"""
         recs = []
-        
+
         # 性能建议
         if perf.scan_speed_docs_per_second < 100:
             recs.append(f"⚡ Scan speed is low ({perf.scan_speed_docs_per_second:.1f} docs/s). Consider parallel processing.")
-        
+
         if perf.avg_scan_time_ms > 1000:
             recs.append(f"⏱️ Average scan time is high ({perf.avg_scan_time_ms:.1f}ms). Optimize regex patterns.")
-        
+
         # 质量建议
         if qual.pass_rate_85 < 50:
-            recs.append(f"📈 Less than 50% documents pass threshold. Run batch auto-fix campaign.")
-        
+            recs.append("📈 Less than 50% documents pass threshold. Run batch auto-fix campaign.")
+
         if qual.score_distribution.get('below_70', 0) > qual.total_documents * 0.3:
-            recs.append(f"🔴 More than 30% documents score below 70. Prioritize critical fixes.")
-        
+            recs.append("🔴 More than 30% documents score below 70. Prioritize critical fixes.")
+
         if qual.top_issues and qual.top_issues[0]['count'] > qual.total_documents * 0.5:
             recs.append(f"🎯 Most common issue ({qual.top_issues[0]['type']}) affects >50% of docs. Fix systematically.")
-        
+
         if not recs:
             recs.append("✅ All metrics are healthy. Continue monitoring.")
-        
+
         return recs
-    
+
     def run_full_benchmark(self, scan_dir: Path) -> BenchmarkReport:
         """运行完整基准测试"""
         start_time = time.time()
-        
+
         perf = self.run_performance_benchmark(scan_dir)
         qual = self.run_quality_benchmark(scan_dir)
         recs = self.generate_recommendations(perf, qual)
-        
+
         # 历史对比
         history = self.load_history()
         comparison = None
@@ -276,7 +273,7 @@ class BenchmarkSuite:
                 'pass_rate_delta': qual.pass_rate_85 - last['quality']['pass_rate_85'],
                 'days_since_last': (datetime.now() - datetime.fromisoformat(last['timestamp'])).days
             }
-        
+
         report = BenchmarkReport(
             timestamp=datetime.now().isoformat(),
             benchmark_version=self.VERSION,
@@ -285,15 +282,15 @@ class BenchmarkSuite:
             historical_comparison=comparison,
             recommendations=recs
         )
-        
+
         # 保存
         self.save_report(report)
-        
+
         duration = time.time() - start_time
         _log.info(f"Benchmark complete in {duration:.2f}s")
-        
+
         return report
-    
+
     def print_report(self, report: BenchmarkReport) -> None:
         """打印报告"""
         print("\n" + "="*80)
@@ -302,50 +299,50 @@ class BenchmarkSuite:
         print(f"Timestamp: {report.timestamp}")
         print(f"Version: {report.benchmark_version}")
         print()
-        
+
         print("PERFORMANCE METRICS:")
         print(f"  Scan Speed: {report.performance.scan_speed_docs_per_second:.1f} docs/s")
         print(f"  Avg Scan Time: {report.performance.avg_scan_time_ms:.1f}ms")
         print(f"  Min/Max Time: {report.performance.min_scan_time_ms:.1f}/{report.performance.max_scan_time_ms:.1f}ms")
         print()
-        
+
         print("QUALITY METRICS:")
         print(f"  Total Documents: {report.quality.total_documents}")
         print(f"  Average Score: {report.quality.average_score:.2f}/100")
         print(f"  Median Score: {report.quality.median_score:.2f}")
         print(f"  Std Deviation: {report.quality.std_deviation:.2f}")
         print()
-        
+
         print("SCORE DISTRIBUTION:")
         for range_name, count in report.quality.score_distribution.items():
             pct = count / report.quality.total_documents * 100 if report.quality.total_documents > 0 else 0
             bar = '█' * int(pct / 5)
             print(f"  {range_name:12s}: {count:4d} ({pct:5.1f}%) {bar}")
         print()
-        
+
         print("PASS RATES:")
         print(f"  ≥85 (Target): {report.quality.pass_rate_85:.1f}%")
         print(f"  ≥70 (Minimum): {report.quality.pass_rate_70:.1f}%")
         print()
-        
+
         if report.historical_comparison:
             print("HISTORICAL COMPARISON:")
             delta = report.historical_comparison['score_delta']
             sign = '+' if delta > 0 else ''
             print(f"  Score Change: {sign}{delta:.2f}")
-            
+
             delta_pass = report.historical_comparison['pass_rate_delta']
             sign = '+' if delta_pass > 0 else ''
             print(f"  Pass Rate Change: {sign}{delta_pass:.1f}%")
-            
+
             days = report.historical_comparison['days_since_last']
             print(f"  Days Since Last: {days}")
             print()
-        
+
         print("RECOMMENDATIONS:")
         for rec in report.recommendations:
             print(f"  {rec}")
-        
+
         print("="*80)
 
 
@@ -358,32 +355,32 @@ def main():
     parser.add_argument('--scan', type=str, default='docs/', help='Directory to scan')
     parser.add_argument('--data-dir', type=str, default='logs/benchmarks', help='Data directory')
     parser.add_argument('--output', type=str, help='Output JSON file')
-    
+
     args = parser.parse_args()
-    
+
     scan_dir = Path(args.scan)
     data_dir = Path(args.data_dir)
-    
+
     suite = BenchmarkSuite(data_dir)
-    
+
     if args.run_all or (not args.performance and not args.quality):
         report = suite.run_full_benchmark(scan_dir)
         suite.print_report(report)
-        
+
         if args.output:
             with open(args.output, 'w') as f:
                 json.dump(report.to_dict(), f, indent=2)
             print(f"\nReport saved to: {args.output}")
-    
+
     elif args.performance:
         perf = suite.run_performance_benchmark(scan_dir)
-        print(f"\nPerformance Benchmark:")
+        print("\nPerformance Benchmark:")
         print(f"  Scan Speed: {perf.scan_speed_docs_per_second:.1f} docs/s")
         print(f"  Avg Time: {perf.avg_scan_time_ms:.1f}ms")
-    
+
     elif args.quality:
         qual = suite.run_quality_benchmark(scan_dir)
-        print(f"\nQuality Benchmark:")
+        print("\nQuality Benchmark:")
         print(f"  Total Docs: {qual.total_documents}")
         print(f"  Avg Score: {qual.average_score:.2f}")
         print(f"  Pass Rate (≥85): {qual.pass_rate_85:.1f}%")

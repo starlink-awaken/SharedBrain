@@ -35,14 +35,24 @@ class EgoEngine(BaseMembrane):
         self.last_spark_time = 0.0
         self.cooldown_s = 60.0  # 默认 60 秒冷却，防止愿景风暴
         self.is_active = True
+        # [PB-5] 状态缓存，减少重复感知开销 (RCA-02)
+        self._state_cache: dict[str, Any] | None = None
+        self._cache_time = 0.0
+        self._cache_ttl = 10.0 # 10s 缓存
 
     async def _sense_state(self) -> dict[str, Any]:
         """[RFC-017] 真实感知当前系统的内外状态。"""
+        now = time.time()
+        if self._state_cache and (now - self._cache_time) < self._cache_ttl:
+            return self._state_cache
+
         state = {
             "eu_balance": 100.0,
             "failed_tasks_count": 0,
             "load_factor": 0.5
         }
+        
+        # ... (rest of the sensing logic)
 
         try:
             __import__("nucleus.Z_Microkernel.organs.uri_router", fromlist=["Router"])
@@ -87,6 +97,8 @@ class EgoEngine(BaseMembrane):
         except ImportError:
             pass
 
+        self._state_cache = state
+        self._cache_time = now
         return state
 
     def _evaluate_motivation(self, state: dict[str, Any]) -> str:
