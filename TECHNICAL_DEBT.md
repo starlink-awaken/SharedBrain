@@ -33,3 +33,8 @@ This document tracks identified technical debt, mocks, and structural TODOs that
 - ✅ Improved `SelfHealer` path resolution heuristic.
 - ✅ Replaced simulated `@Devil` review with real LLM analysis.
 - ✅ Replaced simulated `ping` with DHT RPC check.
+
+### 2026-03-14 (Geek Audit Phase 3)
+- [ ] **CLI Fragmentation**: Current system has `bin/bos_cli.py` (simple) and `bin/bos_cli/main.py` (advanced). Need to unify into a single high-performance `bos` entrypoint.
+- [ ] **Registry Cold Start**: Daemon startup fails if registries (Synapse, etc.) are unavailable. Need a "fail-soft" discovery mode.
+- [ ] **P2P Query Congestion**: Concurrent `query_facts` lacks rate-limiting across the swarm. Potential for broadcast storms.
