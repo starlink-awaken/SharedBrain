@@ -88,3 +88,8 @@ This file tracks all major tracks for the project. Each track has its own detail
   - [x] Phase 3: 全链路可视化闭环完成
   - [x] Phase 4: 体系化文档与结项完成
 
+---
+
+- [ ] **Track: 极致演化 — 从顶尖极客与数字生命视角重塑全域架构与交互体验 (Apex Evolution)**
+*Link: [./tracks/apex_evolution_20260315/](./tracks/apex_evolution_20260315/)*
+
