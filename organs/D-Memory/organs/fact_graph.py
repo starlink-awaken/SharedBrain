@@ -379,6 +379,29 @@ class FactGraph(BaseMembrane):
             cursor = conn.execute(sql, (start_node, max_depth))
             return [dict(row) for row in cursor.fetchall()]
 
+    def causal_query(self, start_node: str, max_depth: int = 5) -> list[dict[str, Any]]:
+        """[REQ-L1] 因果链递归查询：优先追踪 results_in, caused_by, leads_to 等因果谓词。"""
+        causal_preds = "('results_in', 'caused_by', 'leads_to', 'produces', 'triggers')"
+        
+        sql = f"""
+        WITH RECURSIVE causal_chain(depth, sub, pred, obj, path, score) AS (
+            SELECT 1, sub, pred, obj, sub || '->' || obj,
+                   CASE WHEN pred IN {causal_preds} THEN 1.0 ELSE 0.5 END
+            FROM fact_triples
+            WHERE sub = ?
+            UNION ALL
+            SELECT cc.depth + 1, ft.sub, ft.pred, ft.obj, cc.path || '->' || ft.obj,
+                   cc.score + CASE WHEN ft.pred IN {causal_preds} THEN 1.0 ELSE 0.5 END
+            FROM fact_triples ft
+            JOIN causal_chain cc ON ft.sub = cc.obj
+            WHERE cc.depth < ?
+        )
+        SELECT * FROM causal_chain ORDER BY score DESC, depth ASC;
+        """
+        with self._get_connection() as conn:
+            cursor = conn.execute(sql, (start_node, max_depth))
+            return [dict(row) for row in cursor.fetchall()]
+
     def validate_internal_state(self) -> bool:
         """检查数据库连接性"""
         try:

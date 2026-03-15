@@ -28,6 +28,7 @@ Tags:
 from __future__ import annotations
 
 import asyncio
+import importlib
 import logging
 import time
 import uuid
@@ -300,8 +301,35 @@ class WorkerPool(BaseMembrane):
                         "error": "Task exceeded worker_timeout",
                     }
                 except Exception as exc:  # noqa: BLE001
-                    logger.error("Slot %d task %s error: %s", slot_id, task_id, exc)
-                    self._results[task_id] = {"status": "error", "error": str(exc)}
+                    # [REQ-L2] Autonomous Self-Healing Attempt
+                    logger.warning("Task %s failed: %s — initiating self-healing...", task_id, exc)
+                    try:
+                        Healer = importlib.import_module(
+                            "organs.D_Immunity.organs.healer"
+                        ).Healer
+                        healing_result = Healer.heal_task(task_id, task.get("intent", ""), str(exc))
+
+                        if healing_result.get("can_heal"):
+                            logger.info("🩹 Task %s healed! Retrying with new intent...", task_id)
+                            # Update task intent and retry once
+                            task["intent"] = healing_result["new_intent"]
+                            result = await self._execute_task(task)
+                            self._results[task_id] = {"status": "done", "result": result, "healed": True}
+                        else:
+                            self._results[task_id] = {
+                                "status": "error",
+                                "error": f"Failed and unhealable: {exc} (Reason: {healing_result.get('reason')})"
+                            }
+                    except (
+                        ImportError,
+                        AttributeError,
+                        OSError,
+                        TypeError,
+                        ValueError,
+                        RuntimeError,
+                    ) as healer_exc:
+                        logger.error("Self-healing failed for task %s: %s", task_id, healer_exc)
+                        self._results[task_id] = {"status": "error", "error": str(exc)}
                 finally:
                     self._processed_total += 1
                     self._queue.task_done()
