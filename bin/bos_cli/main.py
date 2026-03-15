@@ -1038,6 +1038,24 @@ def handle_task_status(args):
         sys.exit(EXIT_ERROR)
 
 
+def handle_vision(args):
+    """Submit a high-level vision to the swarm."""
+    try:
+        result = bos_call("bos://execution/vision/submit", {"objective": args.objective})
+        if result.get("status") == "success":
+            print_info(f"✅ Vision submitted successfully. Task ID: {result.get('task_id')}")
+        else:
+            _print_error_payload(result, "Failed to submit vision")
+            sys.exit(EXIT_ERROR)
+    except DaemonConnectionError as e:
+        _print_error_payload(e.to_payload(), "Daemon unreachable")
+        print_info("Try: bos daemon start — then retry bos vision '<objective>'")
+        sys.exit(EXIT_ERROR)
+    except Exception as e:
+        print_error(f"Error submitting vision: {e}")
+        sys.exit(EXIT_ERROR)
+
+
 def handle_memory_query(args):
     try:
         from rich.tree import Tree
@@ -1792,6 +1810,14 @@ def main():
     # RFC-001: pulse — real-time URI holographic pulse monitor
     register_pulse_parser(subparsers)
 
+    # vision (Audit FIX-01)
+    vision_parser = subparsers.add_parser(
+        "vision",
+        help="Submit a high-level goal to the swarm (Apex Evolution)",
+        description="Submit a strategic vision to the B-OS mesh for autonomous decomposition and execution.",
+    )
+    vision_parser.add_argument("objective", help="The strategic goal or objective")
+
     # help (Audit FIX-01)
     help_parser = subparsers.add_parser("help", help="Show detailed help for a command")
     help_parser.add_argument("topic", nargs="?", help="Command to show help for")
@@ -1836,6 +1862,8 @@ def main():
             handle_task_watch(args)
         elif args.command == "task" and args.task_cmd == "status":
             handle_task_status(args)
+    elif args.command == "vision":
+        handle_vision(args)
     elif args.command == "dashboard":
         handle_dashboard(args)
     elif args.command == "pulse":
