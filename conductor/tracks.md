@@ -90,10 +90,4 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [x] **Track: 极致演化 — 从顶尖极客与数字生命视角重塑全域架构与交互体验 (Apex Evolution)**
-*Link: [./tracks/apex_evolution_20260315/](./tracks/apex_evolution_20260315/)*
-  - [x] Phase 1: 全域审计完成
-  - [x] Phase 2: 极客 UX 重塑完成
-  - [x] Phase 3: 生命基座加固完成
-  - [x] Phase 4: 全场景穿透与演化总结完成
 
