@@ -35,11 +35,6 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [~] **Track: Implement Epoch Delta Core: DHT Node Discovery, CRDT Knowledge Sync, and Dynamic Metabolic Pricing with Multi-Process Support.**
-*Link: [./tracks/epoch_delta_core_20260310/](./tracks/epoch_delta_core_20260310/)*
-
----
-
 - [ ] **Track: Eternal Pulse — Immunity Hardening & Resource Shield (TRK-004-IMM)**
 *Link: [./tracks/ep-004-immunity/plan.md](./tracks/ep-004-immunity/plan.md)*
 
