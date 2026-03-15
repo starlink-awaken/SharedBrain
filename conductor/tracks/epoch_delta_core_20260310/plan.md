@@ -39,3 +39,6 @@ Verify the entire swarm behaves as a single cohesive lifeform.
 - [ ] Task: Validate e2e: Task submission on Node A -> Execution on Node B -> Memory sync to Node C.
 - [ ] Task: Perform Rule-A aesthetics and metadata audit for all new components.
 - [ ] Task: Conductor - User Manual Verification 'Phase 5: Final Validation' (Protocol in workflow.md)
+
+## Phase: Review Fixes
+- [x] Task: Apply review suggestions 48f40bb73
