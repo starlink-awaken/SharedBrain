@@ -7,14 +7,14 @@
     - 遍历 `organs/` 下的所有 L3 模块，提取包含 TODO、FIXME 或暂时模拟的逻辑。
 - [x] Task: Conductor - User Manual Verification 'Phase 1: 全域审计' (Protocol in workflow.md)
 
-## Phase 2: 极客级交互重塑 (P1)
-- [ ] Task: 实现 CLI 亚秒级响应 (REQ-G1)
+## Phase 2: 极客级交互重塑 (P1) [checkpoint: geek-ux-prime]
+- [x] Task: 实现 CLI 亚秒级响应 (REQ-G1)
     - 优化 `bos_cli` 启动时的 import 链，使用延迟加载。
-- [ ] Task: 开发全息 TUI 实时拓扑视图 (REQ-G2)
+- [x] Task: 开发全息 TUI 实时拓扑视图 (REQ-G2)
     - 在 `bos dashboard` 中引入 `Graph` 渲染，展示 P2P 节点间的实时心跳。
-- [ ] Task: 实装统一语义错误提示 (REQ-G3)
+- [x] Task: 实装统一语义错误提示 (REQ-G3)
     - 定义 `BOS_ERROR_SCHEMA`，替代原始的 Traceback 报错。
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: 极客优化' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: 极客优化' (Protocol in workflow.md)
 
 ## Phase 3: 数字生命基座加固 (P1)
 - [ ] Task: NKS 事实因果链检索 (REQ-L1)
