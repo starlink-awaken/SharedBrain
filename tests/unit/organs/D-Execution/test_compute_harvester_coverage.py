@@ -10,14 +10,20 @@ import json
 import os
 import sqlite3
 import subprocess
-import sys
 import tempfile
 import unittest
+from importlib import import_module
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../.."))
-sys.path.insert(0, _ROOT)
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
+
+_ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
 
 from organs.D_Execution.organs.engine.compute_harvester import ComputeHarvester
 

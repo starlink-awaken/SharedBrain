@@ -56,6 +56,8 @@ not running, those commands fail with a structured connection error and a startu
 | `task list` | List all active and recent tasks |
 | `task status` | Get status of a specific task |
 | `memory query` | Query the FactGraph knowledge graph |
+| `vision` | Submit a high-level goal to the swarm |
+| `help` | Show detailed help for a command |
 | `swarm radar` | Show active workers and EU usage (local) |
 | `swarm nodes` | List discovered P2P nodes (global) |
 

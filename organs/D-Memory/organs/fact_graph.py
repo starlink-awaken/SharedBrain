@@ -33,8 +33,7 @@ import time
 import uuid
 from typing import Any
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 
 _log = logging.getLogger(__name__)
 
@@ -47,8 +46,7 @@ class FactGraph(BaseMembrane):
 
     def __init__(self, db_path: str = None, loop: asyncio.AbstractEventLoop = None):
         super().__init__(metadata_path="organs/D-Memory/organs/fact_graph.py")
-        root = os.environ.get("BOS_ROOT", os.getcwd())
-        self.db_path = db_path or os.path.join(root, str(ProjectPaths.get_db_path("memory", "fact_graph.db")))
+        self.db_path = db_path or PathResolver.resolve_db("memory", "fact_graph.db")
         self._loop = loop
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         self._init_db()

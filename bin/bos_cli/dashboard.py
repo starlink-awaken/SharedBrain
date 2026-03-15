@@ -1,0 +1,178 @@
+"""
+---
+Type: Tool
+Status: ACTIVE
+Version: 1.0.0
+Owner: "@Builder"
+Layer: L0
+Summary: Advanced TUI Dashboard for B-OS lifecycle visualization.
+---
+"""
+from __future__ import annotations
+
+import datetime
+import time
+import json
+from typing import Any
+
+from rich.console import RenderableType
+from rich.layout import Layout
+from rich.panel import Panel
+from rich.table import Table
+from rich.text import Text
+from rich.live import Live
+
+from .api_client import bos_call, make_request
+from .ui import console
+
+class Dashboard:
+    def __init__(self):
+        self._eu_history: list[float] = []
+        self._nectar_history: list[float] = []
+        self._vision_cache: list[dict] = []
+
+    def _panel_vitals(self, status_data: dict) -> Panel:
+        table = Table.grid(expand=True)
+        table.add_column(justify="left", style="cyan")
+        table.add_column(justify="right", style="white")
+
+        status = status_data.get("status", "OFFLINE")
+        color = "green" if status == "healthy" else "yellow" if status == "degraded" else "red"
+        
+        table.add_row("System Status", f"[{color}]{status.upper()}[/]")
+        table.add_row("Version", status_data.get("version", "unknown"))
+        
+        comps = status_data.get("components", {})
+        for name, info in comps.items():
+            c_status = info.get("status", "unknown")
+            c_color = "green" if c_status in ("healthy", "ok") else "red"
+            table.add_row(f" • {name.capitalize()}", f"[{c_color}]{c_status}[/]")
+
+        return Panel(table, title="[bold cyan]VITALS[/]", border_style="cyan")
+
+    def _panel_vision_pipeline(self) -> Panel:
+        """[PROD-08] Vision to Task dynamic chain visualization."""
+        try:
+            # Fetch latest visions and their tasks
+            res = bos_call("bos://execution/task/list", {"limit": 5})
+            tasks = res.get("data", []) if isinstance(res, dict) else []
+            
+            table = Table(box=None, expand=True)
+            table.add_column("Vision/Task", style="bold magenta")
+            table.add_column("Status", justify="center")
+            table.add_column("Progress", justify="right")
+
+            for t in tasks[:6]:
+                status = t.get("status", "PENDING")
+                color = "green" if status == "COMPLETED" else "yellow" if status == "IN_PROGRESS" else "dim"
+                # Simple tree-like indent for tasks
+                prefix = "🔭 " if t.get("type") == "vision" else "  ↳ ⚙️ "
+                table.add_row(
+                    f"{prefix}{t.get('summary', t.get('intent', 'unknown'))[:30]}",
+                    f"[{color}]{status}[/]",
+                    f"{t.get('progress', 0)}%"
+                )
+            
+            if not tasks:
+                return Panel(Text("(No active visions)", style="dim"), title="[bold magenta]VISION PIPELINE[/]", border_style="magenta")
+                
+            return Panel(table, title="[bold magenta]VISION PIPELINE[/]", border_style="magenta")
+        except Exception:
+            return Panel(Text("Pipeline Unavailable", style="red"), title="[bold magenta]VISION PIPELINE[/]", border_style="magenta")
+
+    def _panel_economics(self, eu_data: dict) -> Panel:
+        """[PROD-09] Dynamic EU and Nectar Price visualization."""
+        balance = float(eu_data.get("balance", 0))
+        price = float(eu_data.get("nectar_price", 1.0))
+        
+        self._eu_history.append(balance)
+        self._nectar_history.append(price)
+        if len(self._eu_history) > 40: self._eu_history.pop(0)
+        if len(self._nectar_history) > 40: self._nectar_history.pop(0)
+
+        table = Table.grid(expand=True)
+        table.add_row(f"EU Balance: [bold yellow]{balance:.2f}[/]")
+        table.add_row(f"Nectar Price: [bold green]{price:.4f} EU/N[/]")
+        
+        # Simple text-based sparkline simulation
+        def get_spark(hist):
+            if not hist: return ""
+            chars = " ▂▃▄▅▆▇█"
+            m = max(hist) if max(hist) > 0 else 1
+            return "".join(chars[int((v/m)*7)] for v in hist[-20:])
+
+        table.add_row(f"EU Trend: [yellow]{get_spark(self._eu_history)}[/]")
+        table.add_row(f"Price Trend: [green]{get_spark(self._nectar_history)}[/]")
+
+        return Panel(table, title="[bold yellow]METABOLIC ECONOMY[/]", border_style="yellow")
+
+    def _panel_logs(self) -> Panel:
+        try:
+            logs_raw = bos_call("bos://execution/log", {"limit": 10})
+            log_entries = logs_raw.get("logs", []) if isinstance(logs_raw, dict) else []
+            
+            lines = []
+            for entry in log_entries:
+                lvl = entry.get("level", "INFO")
+                msg = entry.get("message", "")[:60]
+                color = "red" if lvl == "ERROR" else "yellow" if lvl == "WARN" else "dim"
+                lines.append(f"[{color}]{lvl:5}[/] {msg}")
+            
+            return Panel("\n".join(lines), title="[bold white]AUDIT LOG[/]", border_style="white")
+        except Exception:
+            return Panel("Logs Unavailable", title="[bold white]AUDIT LOG[/]", border_style="white")
+
+    def build_layout(self) -> Layout:
+        try:
+            status_data = make_request("/health")
+        except Exception:
+            status_data = {"status": "OFFLINE"}
+
+        try:
+            eu_raw = bos_call("bos://economy/ledger/balance")
+            eu_data = eu_raw.get("data", eu_raw) if isinstance(eu_raw, dict) else {}
+        except Exception:
+            eu_data = {}
+
+        layout = Layout()
+        layout.split(
+            Layout(name="header", size=3),
+            Layout(name="body"),
+        )
+        layout["body"].split_row(
+            Layout(name="left", ratio=1),
+            Layout(name="right", ratio=2),
+        )
+        layout["left"].split(
+            Layout(name="vitals", ratio=1),
+            Layout(name="econ", ratio=1),
+        )
+        layout["right"].split(
+            Layout(name="pipeline", ratio=3),
+            Layout(name="logs", ratio=2),
+        )
+
+        now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        header_text = Text.assemble(
+            ("🧠 SharedBrain B-OS Dashboard  ", "bold white"),
+            (f"  {now}", "dim cyan"),
+            ("  [q: quit]", "dim")
+        )
+        
+        layout["header"].update(Panel(header_text, border_style="bright_black"))
+        layout["vitals"].update(self._panel_vitals(status_data))
+        layout["econ"].update(self._panel_economics(eu_data))
+        layout["pipeline"].update(self._panel_vision_pipeline())
+        layout["logs"].update(self._panel_logs())
+
+        return layout
+
+def run_dashboard():
+    db = Dashboard()
+    with Live(db.build_layout(), refresh_per_second=2, screen=True) as live:
+        try:
+            while True:
+                time.sleep(0.5)
+                live.update(db.build_layout())
+        except KeyboardInterrupt:
+            pass

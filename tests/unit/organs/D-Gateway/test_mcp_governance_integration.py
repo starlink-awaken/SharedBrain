@@ -16,13 +16,19 @@ Covers:
 from __future__ import annotations
 
 import sys
+from importlib import import_module
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
 
-# Ensure project root is importable
-_ROOT = Path(__file__).parents[5]
-sys.path.insert(0, str(_ROOT))
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
+
+_ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
 
 # ---------------------------------------------------------------------------
 # Import the function under test

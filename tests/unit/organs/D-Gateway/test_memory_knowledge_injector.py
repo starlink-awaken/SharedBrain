@@ -9,21 +9,18 @@ Coverage:
 from __future__ import annotations
 
 import json
-import sys
+from importlib import import_module
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-# ---------------------------------------------------------------------------
-# Path bootstrap — ensure project root is importable
-# ---------------------------------------------------------------------------
-_project_root = Path(__file__).resolve()
-for _ in range(10):
-    _project_root = _project_root.parent
-    if (_project_root / "nucleus").exists() and (_project_root / "organs").exists():
-        break
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
 
-if str(_project_root) not in sys.path:
-    sys.path.insert(0, str(_project_root))
+ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
 
 from organs.D_Gateway.organs.holo_memory_injector import HoloMemoryInjector, MemorySlice
 from organs.D_Gateway.organs.knowledge_injector import KnowledgeInjector, KnowledgeSlice

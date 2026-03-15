@@ -14,13 +14,18 @@ Coverage Target: >85%
 """
 
 # Import Quality Probe
-import sys
 import tempfile
 from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from tests.unit.organs.d_logos.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
+
 from organs.D_Logos.organs.quality_probe import QualityIssue, QualityProbe, ScanResult, Severity
 
 

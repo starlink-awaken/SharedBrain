@@ -16,8 +16,19 @@ import threading
 import time
 import unittest
 from dataclasses import dataclass
+from importlib import import_module
+from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
+
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
 
 # ---------------------------------------------------------------------------
 # Lightweight result stub — avoids importing nucleus.interfaces.swarm
@@ -38,15 +49,9 @@ class _FakeResult:
 # ---------------------------------------------------------------------------
 
 def _import_cm():
-    try:
-        from organs.D_Execution.organs.engine.consensus_monitor import ConsensusMonitor
-        return ConsensusMonitor
-    except ImportError:
-        import os
-        import sys
-        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../../organs/D-Execution/organs/engine"))
-        from consensus_monitor import ConsensusMonitor  # type: ignore[no-redef]
-        return ConsensusMonitor
+    from organs.D_Execution.organs.engine.consensus_monitor import ConsensusMonitor
+
+    return ConsensusMonitor
 
 
 # ─── Tests ────────────────────────────────────────────────────────────────────

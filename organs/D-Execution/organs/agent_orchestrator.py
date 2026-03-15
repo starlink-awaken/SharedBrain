@@ -21,7 +21,7 @@ from typing import Any
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.mesh.protocols import bos_agent_router_bridge
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 from organs.D_Execution.organs.engine.capability_registry import (  # noqa: PLC0415 same-domain
     CapabilityRegistry,
     TaskRequest,
@@ -115,7 +115,9 @@ def _load_holo_memory():
 
 
 class ArterialOrchestrator(BaseMembrane):
-    DEFAULT_DB_PATH: str = str(ProjectPaths.get_db_path("execution", "tasks.db"))
+    @property
+    def DEFAULT_DB_PATH(self) -> str:
+        return PathResolver.resolve_db("execution", "tasks.db")
 
     def __init__(self, db_path: str | None = None) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/agent_orchestrator.py")

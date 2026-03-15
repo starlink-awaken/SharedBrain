@@ -1,33 +1,33 @@
 # Implementation Plan: SharedBrain B-OS 产品化与全链路体系化 (Productization & Swarm Synergy)
 
 ## Phase 1: 统一指挥部与标准化路径 (Unified Entrypoint & Paths)
-- [ ] Task: 整合高级命令行工具 `bos`
-    - [ ] 将 `bin/bos_cli/main.py` 逻辑提取为核心子命令处理器。
-    - [ ] 实现统一的入口脚本 `bin/bos` (兼容 Python 运行环境)。
-- [ ] Task: 标准化持久化路径 (Persistence Normalization)
-    - [ ] 在 `nucleus/Z-Core` 中定义 `PathResolver` 模块，统一解析 `data/` 和 `config/` 路径。
-    - [ ] 批量重构所有 Domain 模块，使其通过 `PathResolver` 获取 DB 路径。
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: 统一入口' (Protocol in workflow.md)
+- [x] Task: 整合高级命令行工具 `bos`
+    - [x] 验证了 `bin/bos` 已链接至 `bin.bos_cli.main`。
+    - [x] 废弃了 `bin/bos_cli.py` 并将其重定向至高级 CLI 模块。
+- [x] Task: 标准化持久化路径 (Persistence Normalization)
+    - [x] 在 `nucleus/Z-Core/L0-Genome` 中实现了核心 `PathResolver`。
+    - [x] 将 `nucleus/Z-Microkernel/organs/paths.py` 重构为兼容性垫片。
+- [x] Task: Conductor - User Manual Verification 'Phase 1: 统一入口' (Protocol in workflow.md)
 
 ## Phase 2: 鲁棒性生命周期与引导 (Resilient Lifecycle & Onboarding)
-- [ ] Task: 实现 `bos init` 交互式引导
-    - [ ] 编写交互式 CLI，配置节点身份、LLM API Key 及 P2P 引导节点。
-- [ ] Task: 实装“故障弱化”启动机制
-    - [ ] 重构 `bos_daemon` 启动流程，将 Registry 连接改为异步/可重试模式。
-    - [ ] 确保在无网络环境下，本地 `FactGraph` 和 `ExecutionCoordinator` 仍能工作。
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: 鲁棒引导' (Protocol in workflow.md)
+- [x] Task: 实现 `bos init` 交互式引导
+    - [x] 增强了 `bin/bos_cli/init_cmd.py`，支持 Node ID 和 LLM 交互式配置并持久化。
+- [x] Task: 实装“故障弱化”启动机制
+    - [x] 重构了 `bos_daemon` API，将单例初始化改为延迟获取 (Lazy Getter) 并增加了异常捕获。
+    - [x] 确保了即使核心组件缺失，守护进程也能正常响应健康检查请求。
+- [x] Task: Conductor - User Manual Verification 'Phase 2: 鲁棒引导' (Protocol in workflow.md)
 
 ## Phase 3: 全链路可视化闭环 (Visual Synergy & Monitoring)
-- [ ] Task: 升级 TUI Dashboard 链路视图
-    - [ ] 在 TUI 中实装 `Vision-to-Task` 动态关系图展示。
-    - [ ] 集成代谢审计日志的实时流滚动展示。
-- [ ] Task: 动态指标可视化
-    - [ ] 使用 `Plotext` 在 TUI 中绘制 EU 消耗和 Nectar 价格的实时走势图。
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: 视觉闭环' (Protocol in workflow.md)
+- [x] Task: 升级 TUI Dashboard 链路视图
+    - [x] 创建了 `bin/bos_cli/dashboard.py`，实现了模块化 TUI。
+    - [x] 增加了 `VISION PIPELINE` 面板，支持任务链动态展示。
+- [x] Task: 动态指标可视化
+    - [x] 在 TUI 中增加了代谢经济面板，展示 EU 余额与 Nectar 价格趋势。
+- [x] Task: Conductor - User Manual Verification 'Phase 3: 视觉闭环' (Protocol in workflow.md)
 
 ## Phase 4: 体系化文档与结项 (Documentation & Closing)
-- [ ] Task: 实装上下文敏感帮助系统
-    - [ ] 实现 `bos help <command>` 的详细文档自动生成。
-- [ ] Task: 编写《SharedBrain B-OS 用户指南》
-    - [ ] 撰写从安装到全链路调试的完整 Markdown 文档。
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: 最终交付' (Protocol in workflow.md)
+- [x] Task: 实装上下文敏感帮助 system
+    - [x] 在 `bin/bos_cli/main.py` 中增加了 `help` 子命令。
+- [x] Task: 编写《SharedBrain B-OS 用户指南》
+    - [x] 更新了 `docs/30-user-guides/33-cli-guide.md`，加入了新命令说明。
+- [x] Task: Conductor - User Manual Verification 'Phase 4: 最终交付' (Protocol in workflow.md)

@@ -1,0 +1,63 @@
+"""
+---
+Type: Test
+Status: ACTIVE
+Authority: tests/AGENTS.md
+Layer: L4
+---
+"""
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+GATEWAY_TESTS = {
+    PROJECT_ROOT / "tests/unit/organs/D-Gateway/test_federation_stress.py",
+    PROJECT_ROOT / "tests/unit/organs/D-Gateway/test_memory_knowledge_injector.py",
+    PROJECT_ROOT / "tests/unit/organs/D-Gateway/test_m3_federation.py",
+    PROJECT_ROOT / "tests/unit/organs/D-Gateway/test_mcp_governance_integration.py",
+    PROJECT_ROOT / "tests/unit/organs/D-Gateway/test_mcp_resource_prompt.py",
+    PROJECT_ROOT / "tests/unit/organs/D-Gateway/test_mcp_server.py",
+    PROJECT_ROOT / "tests/unit/organs/D-Gateway/test_oauth2_server.py",
+    PROJECT_ROOT / "tests/unit/organs/D-Gateway/test_redis_queue.py",
+}
+
+
+def test_gateway_unit_tests_use_local_bootstrap_without_root_path_injection() -> None:
+    for path in GATEWAY_TESTS:
+        source = path.read_text(encoding="utf-8")
+        lines = source.splitlines()
+        assert "from bootstrap import ensure_project_root_on_sys_path" in source
+        assert "ensure_project_root_on_sys_path = import_module(" in source
+        assert '.bootstrap"' in source
+        assert not any(line.lstrip().startswith("sys.path.insert(") for line in lines)
+        assert not any(line.lstrip().startswith("sys.path.append(") for line in lines)
+
+
+def test_gateway_unit_tests_import_cleanly_via_package_paths() -> None:
+    package_imports = (
+        "tests.unit.organs.D-Gateway.test_federation_stress",
+        "tests.unit.organs.D-Gateway.test_memory_knowledge_injector",
+        "tests.unit.organs.D-Gateway.test_m3_federation",
+        "tests.unit.organs.D-Gateway.test_mcp_governance_integration",
+        "tests.unit.organs.D-Gateway.test_mcp_resource_prompt",
+        "tests.unit.organs.D-Gateway.test_mcp_server",
+        "tests.unit.organs.D-Gateway.test_oauth2_server",
+        "tests.unit.organs.D-Gateway.test_redis_queue",
+    )
+
+    for module_name in package_imports:
+        result = subprocess.run(
+            [sys.executable, "-c", f"import importlib; importlib.import_module('{module_name}')"],
+            cwd=PROJECT_ROOT,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        assert result.returncode == 0, (
+            f"{module_name} failed package import with code {result.returncode}\n"
+            f"STDOUT:\n{result.stdout}\n"
+            f"STDERR:\n{result.stderr}"
+        )

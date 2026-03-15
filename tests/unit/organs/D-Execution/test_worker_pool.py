@@ -29,16 +29,19 @@ Tags:
 import asyncio
 import sys
 import types
+from importlib import import_module
 from pathlib import Path
 
 import pytest
 
-# ---------------------------------------------------------------------------
-# Path bootstrap — ensures the project root is importable without installing
-# ---------------------------------------------------------------------------
-_PROJECT_ROOT = Path(__file__).resolve().parents[4]  # …/SharedBrain
-if str(_PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(_PROJECT_ROOT))
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
+
+_PROJECT_ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
 
 # ---------------------------------------------------------------------------
 # Stub nucleus.Z_Microkernel.gateways.base_membrane before importing target

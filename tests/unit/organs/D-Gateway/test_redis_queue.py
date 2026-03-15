@@ -25,18 +25,21 @@ TDD-compliant: all tests are written before (or alongside) the implementation
 as per the Nine Articles, Article III.
 """
 
-import os
 import sys
+from importlib import import_module
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
 
-# ---------------------------------------------------------------------------
-# Ensure workspace root on sys.path so imports resolve
-# ---------------------------------------------------------------------------
-_WORKSPACE = os.path.join(os.path.dirname(__file__), "../../../../..")
-if _WORKSPACE not in sys.path:
-    sys.path.insert(0, _WORKSPACE)
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
 
 # Delay actual imports until after env manipulation so env patching works
 # correctly in each test.

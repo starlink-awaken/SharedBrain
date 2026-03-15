@@ -5,18 +5,21 @@ Tests all enums, dataclasses, properties, and exception types.
 """
 from __future__ import annotations
 
-import os
-import sys
 import time
 import unittest
+from importlib import import_module
+from pathlib import Path
 
-# Make organs/D-Execution/organs importable
-_ORGANS_DIR = os.path.join(
-    os.path.dirname(__file__), "../../../../organs/D-Execution/organs"
-)
-sys.path.insert(0, os.path.abspath(_ORGANS_DIR))
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
 
-from ils_types import (
+ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
+
+from organs.D_Execution.organs.ils_types import (
     ActionIntent,
     AuthorizationError,
     AuthorizationResult,

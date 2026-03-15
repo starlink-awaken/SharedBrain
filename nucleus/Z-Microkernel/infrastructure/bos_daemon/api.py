@@ -54,8 +54,33 @@ from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 from .metrics import get_metrics_collector
 
-_REPO_ROOT = Path(__file__).resolve().parents[4]
+from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
+_REPO_ROOT = PathResolver.get_root()
 _log = logging.getLogger(__name__)
+
+# ---------------------------------------------------------------------------
+# Load Node Identity (Audit FIX-01)
+# ---------------------------------------------------------------------------
+_NODE_ID: str = socket.gethostname()
+_OLLAMA_URL: str = "http://localhost:11434"
+
+try:
+    _id_file = PathResolver.resolve_config("core", "node_identity.json")
+    if os.path.exists(_id_file):
+        with open(_id_file, "r") as f:
+            _id_data = json.load(f)
+            _NODE_ID = _id_data.get("node_id", _NODE_ID)
+            _OLLAMA_URL = _id_data.get("ollama_url", _OLLAMA_URL)
+            _log.info(f"🆔 [Daemon] Loaded identity: {_NODE_ID} (LLM: {_OLLAMA_URL})")
+    else:
+        _log.warning(f"⚠️ [Daemon] Identity file missing at {_id_file}. Using defaults.")
+except Exception as e:
+    _log.error(f"❌ [Daemon] Failed to load node identity: {e}")
+
+# Apply identity to environment so other components can pick it up
+os.environ["OLLAMA_BASE_URL"] = _OLLAMA_URL
+os.environ["BOS_NODE_ID"] = _NODE_ID
 
 # ---------------------------------------------------------------------------
 # Nucleus imports — guarded so the module degrades gracefully when the full
@@ -88,30 +113,47 @@ except ImportError:
     _router_available = False
 
 # ---------------------------------------------------------------------------
-# Module-level singletons (only instantiated when the underlying class loaded)
+# Module-level singletons (initialized lazily or with fallbacks)
 # ---------------------------------------------------------------------------
-_session_manager: Any = _SessionManager() if _session_manager_available else None
-_router_import_error: str = ""
+_session_manager: Any = None
+_router_instance: Any = None
+_discovery_instance: Any = None
 
-
-def _ensure_router_loaded() -> tuple[bool, Any]:
-    """Best-effort lazy router import for environments with transient import order issues."""
-    global _Router, _router_available, _router_import_error
-    if _router_available and _Router is not None:
-        return True, _Router
-
+def _get_session_manager() -> Any:
+    global _session_manager
+    if _session_manager is not None:
+        return _session_manager
     try:
-        from nucleus.Z_Microkernel.organs.uri_router import Router as router
+        from nucleus.Z_Microkernel.infrastructure.session.session_manager import SessionManager
+        _session_manager = SessionManager()
+        return _session_manager
+    except Exception as e:
+        _log.warning(f"⚠️ [Daemon] SessionManager unavailable: {e}")
+        return None
 
-        _Router = router
-        _router_available = True
-        _router_import_error = ""
-        return True, _Router
-    except ImportError as exc:
-        _Router = None  # type: ignore[assignment,misc]
-        _router_available = False
-        _router_import_error = str(exc)
-        return False, None
+def _get_router() -> Any:
+    global _router_instance
+    if _router_instance is not None:
+        return _router_instance
+    try:
+        from nucleus.Z_Microkernel.organs.uri_router import Router
+        _router_instance = Router
+        return _router_instance
+    except Exception as e:
+        _log.warning(f"⚠️ [Daemon] Router unavailable: {e}")
+        return None
+
+def _get_discovery() -> Any:
+    global _discovery_instance
+    if _discovery_instance is not None:
+        return _discovery_instance
+    try:
+        from nucleus.Z_Microkernel.mesh.discovery.distributed_discovery import Discovery
+        _discovery_instance = Discovery
+        return _discovery_instance
+    except Exception as e:
+        _log.warning(f"⚠️ [Daemon] Discovery subsystem unavailable: {e}")
+        return None
 
 # ---------------------------------------------------------------------------
 # Port configuration
@@ -138,9 +180,7 @@ def _load_version() -> str:
 _VERSION: str = _load_version()
 
 # Primary Discovery DB used by the daemon heartbeat
-_DISCOVERY_DB: Path = Path(
-    os.environ.get("BOS_DISCOVERY_DB", str(_REPO_ROOT / "data" / "discovery.db"))
-)
+_DISCOVERY_DB: Path = Path(PathResolver.resolve_db("core", "discovery.db"))
 
 
 def _error_response(
@@ -193,8 +233,9 @@ async def heartbeat_loop() -> None:
 
             caps: dict[str, Any] = {"arch": "mac", "llm_capable": True}
 
-            if _discovery_available and _Discovery is not None:
-                _Discovery.register(
+            discovery = _get_discovery()
+            if discovery is not None:
+                discovery.register(
                     "bos://test/remote",
                     f"http://localhost:{BOS_API_PORT}",
                     caps,
@@ -206,9 +247,10 @@ async def heartbeat_loop() -> None:
             if ego_pulse_counter >= 20:
                 ego_pulse_counter = 0
                 try:
-                    from nucleus.Z_Microkernel.organs.uri_router import Router
-                    # 静默触发 EgoEngine，不需要强制，让它自己判断冷却和状态
-                    asyncio.create_task(Router.call("bos://genesis/ego/spark", {"force": False}))
+                    router = _get_router()
+                    if router is not None:
+                        # 静默触发 EgoEngine，不需要强制，让它自己判断冷却和状态
+                        asyncio.create_task(router.call("bos://genesis/ego/spark", {"force": False}))
                 except (ImportError, AttributeError, RuntimeError, TypeError, ValueError) as exc:
                     _log.debug("EgoEngine pulse failed: %s", exc)
 
@@ -359,14 +401,13 @@ async def _dispatch_rpc(req: RpcRequest) -> dict[str, Any]:
     """Forward a ``bos://`` URI call through the organ router."""
     _log.debug("📥 [Daemon] Received RPC: %s", req.uri)
     try:
-        router_ready, router = _ensure_router_loaded()
-        if not router_ready or router is None:
+        router = _get_router()
+        if router is None:
             return _error_response(
                 "router_unavailable",
                 "Router subsystem unavailable",
                 component="bos_daemon.rpc",
-                hint="Start the daemon with the full runtime environment so the router can load.",
-                detail={"import_error": _router_import_error} if _router_import_error else None,
+                hint="Verify ProjectPaths and core nucleus availability.",
             )
         params = req.params or req.payload or {}
         result: Any = await router.call(req.uri, params)
@@ -433,14 +474,15 @@ async def create_session(req: SessionCreateRequest) -> dict[str, Any]:
     with _tracer.start_as_current_span("bos.session_create") as span:
         span.set_attribute("session.role_id", str(role_id or "unknown"))
         try:
-            if _session_manager is None:
+            session_manager = _get_session_manager()
+            if session_manager is None:
                 span.set_attribute("session.error", "session_manager_unavailable")
                 return _error_response(
                     "session_manager_unavailable",
                     "SessionManager unavailable",
                     component="bos_daemon.session",
                 )
-            session_id: str = _session_manager.create_session(req.soul_data)
+            session_id: str = session_manager.create_session(req.soul_data)
             span.set_attribute("session.id", session_id)
             return {"status": "success", "session_id": session_id}
         except (sqlite3.Error, OSError, ValueError) as exc:
@@ -465,13 +507,14 @@ async def create_session(req: SessionCreateRequest) -> dict[str, Any]:
 )
 async def get_session(session_id: str) -> dict[str, Any]:
     """Return information about an existing agent session."""
-    if _session_manager is None:
+    session_manager = _get_session_manager()
+    if session_manager is None:
         return _error_response(
             "session_manager_unavailable",
             "SessionManager unavailable",
             component="bos_daemon.session",
         )
-    role = _session_manager.get_current_role(session_id)
+    role = session_manager.get_current_role(session_id)
     if role:
         return {"status": "success", "soul": role.soul.__dict__}
     return _error_response(
@@ -555,10 +598,11 @@ def _check_workers() -> dict[str, Any]:
 
 def _check_daemon_runtime(uptime_seconds: int) -> dict[str, Any]:
     """Report daemon runtime health based on core serving dependencies."""
-    router_ready, _ = _ensure_router_loaded()
-    router_status = "ok" if router_ready else "unavailable"
-    session_status = "ok" if _session_manager_available else "unavailable"
-    status = "healthy" if router_ready and _session_manager_available else "degraded"
+    router = _get_router()
+    router_status = "ok" if router is not None else "unavailable"
+    session_manager = _get_session_manager()
+    session_status = "ok" if session_manager is not None else "unavailable"
+    status = "healthy" if router is not None and session_manager is not None else "degraded"
     return {
         "status": status,
         "uptime_seconds": uptime_seconds,
@@ -671,13 +715,14 @@ async def readiness_endpoint():  # noqa: ANN201
         all_ok = False
 
     # Check 2: Router subsystem loaded
-    router_ready, _ = _ensure_router_loaded()
-    checks["router"] = "ok" if router_ready else "unavailable"
-    if not router_ready:
+    router = _get_router()
+    checks["router"] = "ok" if router is not None else "unavailable"
+    if router is None:
         all_ok = False
 
     # Check 3: Session manager loaded
-    checks["session_manager"] = "ok" if _session_manager_available else "unavailable"
+    session_manager = _get_session_manager()
+    checks["session_manager"] = "ok" if session_manager is not None else "unavailable"
     # session_manager being absent is non-fatal for readiness
 
     if not all_ok:

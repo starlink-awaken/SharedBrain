@@ -16,17 +16,19 @@ from __future__ import annotations
 # Unit tests for organs/D_Governance — critical coverage (TEST-01)
 # Target: 16+ tests
 # =============================================================================
-import sys
+from importlib import import_module
 from pathlib import Path
 
 import pytest
 
-# ---------------------------------------------------------------------------
-# Path setup — ensure repo root is on sys.path
-# ---------------------------------------------------------------------------
-ROOT = Path(__file__).parent.parent.parent.parent.parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
+
+ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
 
 # ---------------------------------------------------------------------------
 # Conditional imports — skip individual test classes gracefully if module

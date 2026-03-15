@@ -15,19 +15,22 @@ from __future__ import annotations
 # Tests for organs/D_Governance/organs/approval_router.py
 # Target: 25+ tests covering submit, route, decide, list, history
 # =============================================================================
-import sys
 import tempfile
 import time
 import uuid
+from importlib import import_module
 from pathlib import Path
 
 import pytest
 
-# ---------------------------------------------------------------------------
-# Path setup — add repo root so we can import organs.*
-# ---------------------------------------------------------------------------
-ROOT = Path(__file__).parent.parent.parent.parent.parent
-sys.path.insert(0, str(ROOT))
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
+
+ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
 
 from organs.D_Governance.organs.approval_router import (
     STATUS_APPROVED,

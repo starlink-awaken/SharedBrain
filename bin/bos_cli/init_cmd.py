@@ -124,8 +124,30 @@ def handle_init(args) -> None:  # noqa: ANN001
     # ── First run ────────────────────────────────────────────────────────────
     _print_welcome_banner()
 
-    # Step 1 – Detect project context
-    click.echo("🔍 Detecting project context...")
+    # Step 1 – Interactive Config
+    click.echo("⚙️  Initial Configuration:")
+    
+    # 1.1 Node Identity
+    import socket
+    default_node_id = f"node-{socket.gethostname()}-{os.getpid()}"
+    node_id = click.prompt("   • Enter Node ID", default=default_node_id)
+    
+    # 1.2 LLM Configuration
+    ollama_url = click.prompt("   • Enter Ollama API URL", default="http://localhost:11434")
+    
+    config_data = {
+        "node_id": node_id,
+        "ollama_url": ollama_url,
+        "configured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    }
+    
+    config_file = PROJECT_ROOT / "config" / "node_identity.json"
+    config_file.parent.mkdir(parents=True, exist_ok=True)
+    config_file.write_text(json.dumps(config_data, indent=2))
+    click.echo(f"   ✅ Configuration saved to config/node_identity.json")
+    click.echo()
+
+    # Step 2 – Detect project context
     ctx = _detect_project_context()
     domain_preview = ", ".join(ctx["domains"][:3])
     if ctx["domain_count"] > 3:

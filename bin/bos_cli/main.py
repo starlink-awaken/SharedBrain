@@ -1083,265 +1083,12 @@ def handle_memory_query(args):
         print_info("Try: bos daemon start — or verify entity name with bos memory --help")
 
 
-def handle_dashboard(args):  # noqa: C901
-    """Launch 4-panel Rich TUI dashboard (2 fps, q/Ctrl-C to exit)."""
+def handle_dashboard(args):  # noqa: ARG001
+    """Launch the enhanced modular TUI dashboard."""
     try:
-        import datetime
-        import time
-
-        from rich.layout import Layout
-        from rich.live import Live
-        from rich.panel import Panel
-        from rich.table import Table
-        from rich.text import Text
-    except ImportError:
-        print_error("Rich library required: pip install rich")
-        return
-
-    # Load version once
-    _version = "unknown"
-    try:
-        import pathlib
-
-        _vpath = pathlib.Path(__file__).parents[2] / "version.json"
-        with _vpath.open() as _f:
-            _version = json.load(_f).get("version", "unknown")
-    except (OSError, KeyError, ValueError):  # version.json absent/malformed
-        pass  # _version stays at default "unknown"
-
-    # EU balance history for sparkline (ring-buffer, 60 samples)
-    _eu_history: list[float] = []
-
-    # Lazy-import the visualizer (graceful if organ not on path)
-    try:
-        from organs.D_Economy.organs.eu_visualizer import (
-            EUVisualizer as _EUViz,  # type: ignore[import]
-        )
-
-        _viz = _EUViz()
-    except (ImportError, AttributeError):  # optional D-Economy visualizer
-        _viz = None  # type: ignore[assignment]
-
-    # ------------------------------------------------------------------
-    # Panel builders
-    # ------------------------------------------------------------------
-
-    def _panel_vitals(status_data: dict) -> Panel:
-        mk = status_data.get("microkernel", {})
-        sys_status = mk.get("status", "OFFLINE")
-        comps = status_data.get("components", {})
-
-        daemon_ok = sys_status not in ("OFFLINE", "UNKNOWN")
-        daemon_color = "green" if daemon_ok else "red"
-        daemon_dot = "●" if daemon_ok else "○"
-
-        lines: list[str] = [
-            f"[{daemon_color}]{daemon_dot}[/] Daemon:  [{daemon_color}]{sys_status}[/{daemon_color}]",
-        ]
-
-        for name, info in comps.items():
-            s = info.get("status", "UNKNOWN") if isinstance(info, dict) else str(info)
-            c = "green" if s in ("ACTIVE", "healthy", "ok") else "yellow"
-            lines.append(f"[{c}]●[/] {name[:12]:<12} [{c}]{s}[/{c}]")
-
-        uptime = status_data.get("uptime_seconds")
-        if uptime is not None:
-            hrs, rem = divmod(int(uptime), 3600)
-            mins = rem // 60
-            lines.append("")
-            lines.append(f"[dim]Uptime: {hrs}h {mins:02d}m[/]")
-
-        return Panel(
-            "\n".join(lines),
-            title="[bold cyan]SYSTEM VITALS[/]",
-            border_style="cyan",
-        )
-
-    def _panel_workers(radar_data: list) -> Panel:
-        if not radar_data:
-            return Panel(
-                "[dim]Workers: N/A (daemon offline)[/]",
-                title="[bold magenta]ACTIVE WORKERS[/]",
-                border_style="magenta",
-            )
-
-        tbl = Table.grid(padding=(0, 1))
-        tbl.add_column(width=12)  # id
-        tbl.add_column(width=10)  # role
-        tbl.add_column(width=12)  # bar
-        tbl.add_column(width=5)  # pct
-
-        for w in radar_data[:8]:  # cap at 8 rows
-            wid = str(w.get("worker_id", "?"))[:12]
-            role = str(w.get("role", w.get("type", "worker")))[:10]
-            budget = float(w.get("eu_budget", 100) or 100)
-            consumed = float(w.get("eu_consumed", 0) or 0)
-            pct = min(consumed / budget, 1.0) if budget > 0 else 0.0
-
-            bar_len = 10
-            filled = round(bar_len * pct)
-            bar = "[blue]" + "█" * filled + "[/]" + "[dim]" + "░" * (bar_len - filled) + "[/]"
-
-            state = w.get("state", "")
-            state_color = "green" if state in ("ACTIVE", "running") else "yellow"
-
-            tbl.add_row(
-                f"[{state_color}]{wid}[/]",
-                f"[dim]{role}[/]",
-                bar,
-                f"[bold]{pct * 100:.0f}%[/]",
-            )
-
-        count = len(radar_data)
-        return Panel(
-            tbl,
-            title=f"[bold magenta]ACTIVE WORKERS[/] [dim]({count})[/]",
-            border_style="magenta",
-        )
-
-    def _panel_eu(eu_data: dict, history: list[float]) -> Panel:
-        balance = float(eu_data.get("balance", eu_data.get("total_eu", 0)) or 0)
-        spent = float(eu_data.get("spent", eu_data.get("eu_spent", 0)) or 0)
-        max_bal = float(eu_data.get("max_balance", 1000.0) or 1000.0)
-
-        if _viz is not None:
-            bal_str = _viz.format_balance(balance, max_balance=max_bal)
-            spark = _viz.sparkline(history, width=20) if history else "  (no data)"
-            rate = _viz.rate_of_change(history, window=5) if len(history) >= 2 else 0.0
-        else:
-            pct = balance / max_bal if max_bal > 0 else 0
-            color = "green" if pct > 0.5 else "yellow" if pct > 0.2 else "red"
-            bal_str = f"[{color}]{balance:.1f} EU[/{color}]"
-            spark = "  (visualizer unavailable)"
-            rate = 0.0
-
-        rate_color = "green" if rate >= 0 else "red"
-        lines = [
-            f"Balance: {bal_str}",
-            f"Spent:   [dim]{spent:.1f} EU[/]",
-            "",
-            f"[bold]{spark}[/]  trend",
-            "",
-            f"Rate: [{rate_color}]{rate:+.2f} EU/min[/{rate_color}]",
-        ]
-
-        return Panel(
-            "\n".join(lines),
-            title="[bold yellow]EU BALANCE & TREND[/]",
-            border_style="yellow",
-        )
-
-    def _panel_logs(log_data: list) -> Panel:
-        if not log_data:
-            log_data = [{"timestamp": "—", "level": "INFO", "message": "(no recent logs)"}]
-
-        lines: list[str] = []
-        for entry in log_data[-8:]:
-            ts = str(entry.get("timestamp", entry.get("ts", "?")))[-8:]
-            lvl = str(entry.get("level", "INFO")).upper()[:4]
-            msg = str(entry.get("message", entry.get("msg", "")))[:50]
-            lvl_color = {"WARN": "yellow", "ERROR": "red", "CRIT": "bold red"}.get(lvl, "dim")
-            lines.append(f"[dim]{ts}[/] [{lvl_color}]{lvl}[/{lvl_color}] {msg}")
-
-        return Panel(
-            "\n".join(lines),
-            title="[bold white]RECENT LOGS[/]",
-            border_style="white",
-        )
-
-    # ------------------------------------------------------------------
-    # Layout assembler
-    # ------------------------------------------------------------------
-
-    def _build_layout() -> Layout:  # noqa: C901
-        nonlocal _eu_history
-
-        # ── Fetch data (all failures are safe) ─────────────────────────
-        try:
-            status_data: dict = make_request("/health")
-        except (OSError, ConnectionError, RuntimeError, AttributeError):  # daemon unreachable
-            status_data = {"status": "OFFLINE", "components": {}}
-
-        try:
-            radar_raw = bos_call("bos://execution/swarm/radar")
-            radar_data: list = radar_raw.get("data", radar_raw.get("workers", []))
-            if not isinstance(radar_data, list):
-                radar_data = []
-        except (OSError, ConnectionError, RuntimeError, AttributeError):  # bos_call best-effort
-            radar_data = []
-
-        try:
-            eu_raw = bos_call("bos://economy/ledger/balance")
-            if isinstance(eu_raw, dict) and isinstance(eu_raw.get("data"), dict):
-                eu_data = eu_raw["data"]
-            else:
-                eu_data = eu_raw if isinstance(eu_raw, dict) else {}
-        except (OSError, ConnectionError, RuntimeError, AttributeError):  # bos_call best-effort
-            eu_data = {}
-
-        try:
-            logs_raw = bos_call("bos://execution/log", {"limit": 8})
-            log_entries = logs_raw.get("logs", []) if isinstance(logs_raw, dict) else []
-        except (OSError, ConnectionError, RuntimeError, AttributeError):  # bos_call best-effort
-            log_entries = []
-
-        # Update EU history ring-buffer
-        balance = float(eu_data.get("balance", eu_data.get("total_eu", 0)) or 0)
-        if balance > 0 or _eu_history:
-            _eu_history.append(balance)
-            if len(_eu_history) > 60:
-                _eu_history = _eu_history[-60:]
-
-        # ── Header ─────────────────────────────────────────────────────
-        now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        sys_status = status_data.get("status", "OFFLINE")
-        hdr_color = "bold green" if sys_status not in ("OFFLINE", "UNKNOWN") else "bold red"
-        header_text = Text.assemble(
-            ("🧠 SharedBrain B-OS  ", "bold white"),
-            (f"v{_version}", "dim"),
-            ("    ", ""),
-            (now, "dim cyan"),
-            ("    ", ""),
-            ("[q: quit]", "dim"),
-        )
-
-        # ── Layout assembly ────────────────────────────────────────────
-        layout = Layout()
-        layout.split(
-            Layout(name="header", size=3),
-            Layout(name="body"),
-        )
-        layout["body"].split_row(
-            Layout(name="left", ratio=1),
-            Layout(name="right", ratio=2),
-        )
-        layout["left"].split(
-            Layout(name="vitals", ratio=1),
-            Layout(name="eu", ratio=1),
-        )
-        layout["right"].split(
-            Layout(name="workers", ratio=1),
-            Layout(name="logs", ratio=1),
-        )
-
-        layout["header"].update(Panel(header_text, style=hdr_color, border_style="bright_black"))
-        layout["vitals"].update(_panel_vitals(status_data))
-        layout["workers"].update(_panel_workers(radar_data))
-        layout["eu"].update(_panel_eu(eu_data, _eu_history))
-        layout["logs"].update(_panel_logs(log_entries))
-
-        return layout
-
-    # ── Main live loop ──────────────────────────────────────────────────
-    try:
-        with Live(_build_layout(), refresh_per_second=2, screen=True) as live:
-            try:
-                while True:
-                    time.sleep(0.5)
-                    live.update(_build_layout())
-            except KeyboardInterrupt:
-                pass
-    except (OSError, AttributeError, RuntimeError) as e:
+        from .dashboard import run_dashboard
+        run_dashboard()
+    except Exception as e:
         print_error(f"Dashboard error: {e}")
         print_info("Try: bos daemon restart — or check system load with bos doctor")
 
@@ -2037,10 +1784,24 @@ def main():
     # RFC-001: pulse — real-time URI holographic pulse monitor
     register_pulse_parser(subparsers)
 
+    # help (Audit FIX-01)
+    help_parser = subparsers.add_parser("help", help="Show detailed help for a command")
+    help_parser.add_argument("topic", nargs="?", help="Command to show help for")
+
     # Populate did-you-mean list from all registered subcommands
     _BosParser._valid_commands = list(subparsers.choices.keys())
 
     args = parser.parse_args()
+
+    if args.command == "help":
+        if args.topic:
+            if args.topic in subparsers.choices:
+                subparsers.choices[args.topic].print_help()
+            else:
+                print_error(f"Unknown command: {args.topic}")
+        else:
+            parser.print_help()
+        return EXIT_OK
 
     if args.command == "status":
         handle_bos_status(args)

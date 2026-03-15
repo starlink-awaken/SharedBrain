@@ -25,17 +25,21 @@ TDD-compliant per Nine Articles, Article III.
 Covers: issuance, validation, expiry, revocation, cleanup, thread safety.
 """
 
-import os
-import sys
 import threading
 import time
+from importlib import import_module
+from pathlib import Path
 
 import pytest
 
-# Ensure workspace root on sys.path
-_WORKSPACE = os.path.join(os.path.dirname(__file__), "../../../../..")
-if _WORKSPACE not in sys.path:
-    sys.path.insert(0, _WORKSPACE)
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
 
 from organs.D_Gateway.organs.auth_models import (
     AuthenticatedUser,

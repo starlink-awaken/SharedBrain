@@ -26,11 +26,18 @@ Covers:
   - M3-T3: CrossNodeURIRouter bos://node-X/... routing
   - M3-T4: UnifiedMemoryAPI parallel query + dedup + merge
 """
-import os
-import sys
+from importlib import import_module
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../../.."))
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
 
 import pytest
 

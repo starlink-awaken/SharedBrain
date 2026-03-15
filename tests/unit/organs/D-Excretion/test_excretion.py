@@ -15,10 +15,9 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 from __future__ import annotations
 
 import os
-import sys
+import tempfile
 
-sys.path.insert(0, "organs/D-Excretion/organs")
-
+import pytest
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -29,14 +28,8 @@ sys.path.insert(0, "organs/D-Excretion/organs")
 # 功能 ⊢ {CleanResources, ArchiveData, PurgeObsolete}
 # =============================================================================
 
-"""
-Excretion 单元测试
-测试归档、垃圾回收与知识蒸馏机制
-"""
-
-import tempfile
-
-import pytest
+# Excretion 单元测试
+# 测试归档、垃圾回收与知识蒸馏机制
 
 
 class TestExcretion:
