@@ -753,20 +753,18 @@ def handle_call(args):
         try:
             payload = json.loads(args.payload)
         except json.JSONDecodeError as e:
-            print_error(f"Invalid JSON payload: {e}")
-            print_info('Usage: bos call <uri> --payload \'{"key": "value"}\'')
+            _print_error_payload({"error": {"code": "invalid_json", "message": str(e), "hint": "Check single/double quotes in your shell command"}}, "Input Error")
             sys.exit(EXIT_USAGE)
     try:
         result = bos_call(args.uri, payload)
         if result.get("status") == "error":
-            _print_error_payload(result, "Call failed")
+            _print_error_payload(result, f"Call to {args.uri} failed")
             sys.exit(EXIT_ERROR)
         console.print_json(data=result)
     except DaemonConnectionError as e:
         _print_error_payload(e.to_payload(), "Daemon unreachable")
-        print_info("Try: bos daemon start — daemon must be running for bos call")
         sys.exit(EXIT_ERROR)
-    except (OSError, ValueError) as e:
+        _print_error_payload(e.to_payload(), "Daemon unreachable")
         print_error(str(e))
         print_info("Hint: verify the BOS URI format — use bos call --help for examples")
         sys.exit(EXIT_ERROR)

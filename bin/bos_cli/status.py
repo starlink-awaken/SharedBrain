@@ -540,7 +540,11 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     tests_note = str(data.get("tests_note", "")).strip()
     tests_discovered = data.get("tests_discovered", "?")
     daemon_online: bool = bool(data.get("daemon_online", False))
-    daemon_indicator = "✅ online" if daemon_online else "○ offline  (run: bos daemon start)"
+    if daemon_online:
+        daemon_indicator = "✅ [bold green]online[/]"
+    else:
+        # UX Lubrication: Provide exact command to fix
+        daemon_indicator = "○ [bold yellow]offline[/]  [dim](Fix: run [white]bos daemon start[/])"
 
     # UX-03: port status from real socket probes
     ports_data = data.get("ports", {})
