@@ -20,19 +20,12 @@ from __future__ import annotations
 
 """Unit tests for MetaLearningEngine."""
 
-import os
-import sys
 import time
 from pathlib import Path
 
 import pytest
 
-# ── path setup ────────────────────────────────────────────────────────────────
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Genesis/organs"))
-
-from meta_learning_engine import (  # noqa: E402
+from organs.D_Genesis.organs.meta_learning_engine import (
     MAMLLearner,
     MetaLearningEngine,
     MetaPolicy,

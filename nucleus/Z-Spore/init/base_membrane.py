@@ -557,7 +557,7 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
     _reporting_energy = False
     _load_cache = (0.0, 0.0) # (load, timestamp)
     _energy_acc: dict[str, float] = {} # {organ_id: total_accumulated}
-    _acc_lock = threading.Lock()
+    _acc_lock = threading.RLock() # [PB-6] Use RLock to prevent deadlocks on nested calls
 
     # [PB-5] 限流令牌桶 (Token Bucket)
     _rate_limiter_buckets: dict[str, dict[str, float]] = {} # {organ_id: {"tokens": float, "last_refill": float}}

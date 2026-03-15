@@ -1,39 +1,39 @@
 ---
-Type: Documentation
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
-Updated: '2026-03-14'
+Owner: '@Prime'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: Auto-generated metadata for tasks.md
-Tags:
-- auto-metadata
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Summary: Task breakdown for the role-worker collaboration enhancement project.
+Tags:
+- implementation
+- tasks
+- roles
+- workers
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(RoleWorkerEnhancementTasks) :
+    Define(Goal)    : 拆解 role-worker 协作增强项目的执行任务与验收路径
+    Define(Scope)   : 任务顺序、实现检查点、验收标准与推进依赖
+□ (Task_Breakdown_Clear ↔ Contributors_can_execute_the_project_without_missing_key_steps)
+Constraint: "[!!] Task lists must stay execution-oriented and reflect real project sequencing"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务需要具体执行顺序或验收点时，优先参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 安排 enhancement 项目执行顺序时
+> 2. 对照任务与验收路径时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把任务清单写成没有顺序和验收边界的概念列表
 
 # Role-Worker 协作机制增强 - 任务清单
 

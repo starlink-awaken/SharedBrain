@@ -29,13 +29,9 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 """元验证引擎测试"""
 
 import logging
-import sys
-from pathlib import Path
 from unittest import TestCase
 
 _log = logging.getLogger(__name__)
-
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
 from organs.D_Logos.organs.meta_validate import (
     ConfidenceScore,

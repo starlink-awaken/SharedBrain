@@ -1,12 +1,14 @@
 ---
-Type: Unknown
+Type: Report
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
-Updated: '2026-03-07'
+Owner: '@Prime'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
 Layer: L4
-Summary: Deprecated files cleanup report - 14 files removed, 2 imports updated
+Domain: reports
+Module: cleanup
+Summary: Deprecated files cleanup report covering removals, import updates, and migration impact.
 Created: '2026-03-07'
 Tags:
 - cleanup
@@ -18,25 +20,23 @@ Tags:
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(DeprecatedFilesCleanupReport) :
+    Define(Goal)    : 记录 deprecated 文件清理的范围、影响与结果
+    Define(Scope)   : 文件删除、引用更新、迁移注意事项与验证结果
+□ (Cleanup_Report_Traceable ↔ Future_maintainers_can_understand_what_was_removed_and_why)
+Constraint: "[!!] Cleanup reports must preserve both deletions and the compatibility implications of those deletions"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 将本页作为 deprecated 文件清理的内部结案报告来使用，重点读取删除对象与迁移影响。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 需要回顾哪些 deprecated 文件被移除时
+> 2. 需要判断旧引用为何要更新时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要在不了解正文影响范围的情况下恢复已清理文件或兼容层
 
 # Deprecated Files Cleanup Report
 

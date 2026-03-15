@@ -1,36 +1,37 @@
 ---
-Type: Unknown
+Type: Proposal
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L4
+Domain: reports
+Module: file-management
 Created: '2026-03-07'
-Summary: 文件管理架构方案 - 中文总结版
+Summary: 文件管理架构方案中文总结，用于解释统一路径、存储分层与迁移目标。
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(FileManagementProposalZh) :
+    Define(Goal)    : 以中文总结文件管理架构方案的目标、原则与迁移方向
+    Define(Scope)   : 统一路径配置、数据库/日志/运行时目录分层与实施建议
+□ (Proposal_Usable ↔ Readers_can_understand_the_target_file_management_model_before_implementation)
+Constraint: "[!!] Proposal docs must preserve intent and target structure, not just migration mechanics"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 将本页视为 file-management 方案的中文 proposal，重点理解目标结构与设计理由。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 需要用中文说明为什么要做文件管理架构统一时
+> 2. 需要在读实施报告前先理解目标方案时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把 proposal 中的建议直接当作所有实现细节都已落地的事实
 
 # 文件管理架构方案（中文总结）
 

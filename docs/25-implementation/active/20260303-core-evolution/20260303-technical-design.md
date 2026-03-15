@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 20260303-technical-design.md'
-Tags:
-- auto-metadata
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Summary: Technical design for namespace convergence and holographic registry evolution.
+Tags:
+- implementation
+- core-evolution
+- technical-design
+- registry
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(CoreEvolutionTechnicalDesign) :
+    Define(Goal)    : 说明 namespace 收敛与 holographic registry 的技术设计路径
+    Define(Scope)   : path hacks 问题、namespace 方案、registry 设计与实现边界
+□ (Technical_Design_Clear ↔ Contributors_can_trace_the_target_architecture_and_migration_pressure)
+Constraint: "[!!] Technical design docs must connect current problems to implementable architectural remedies"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及 core-evolution 的总体技术设计时，优先参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 分析 path hacks 到 namespace 的迁移目标时
+> 2. 理解 registry 与 namespace 的整体设计关系时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把技术设计文档退化为仅记录现状问题的报告
 
 # TECHNICAL DESIGN: SharedBrain B-OS Namespace & Holographic Registry
 

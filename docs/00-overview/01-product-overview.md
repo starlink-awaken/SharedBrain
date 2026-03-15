@@ -2,7 +2,7 @@
 Type: Law
 Status: ACTIVE
 Version: 2.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-02'
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L2

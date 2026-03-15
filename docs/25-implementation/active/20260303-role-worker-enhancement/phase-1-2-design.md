@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for phase-1-2-design.md'
-Tags:
-- auto-metadata
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Summary: Phase 1 and 2 design for role-worker collaboration enhancement.
+Tags:
+- implementation
+- design
+- phase-1
+- phase-2
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(RoleWorkerEnhancementPhase12Design) :
+    Define(Goal)    : 描述 role-worker 协作增强项目 Phase 1 与 Phase 2 的设计路径
+    Define(Scope)   : 基础兼容、状态拆分、协作机制与早期实现边界
+□ (Phase12_Design_Clear ↔ Contributors_can_execute_the_first_two_phases_without_ambiguity)
+Constraint: "[!!] Multi-phase design docs must preserve sequencing and dependency clarity"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务进入该项目早期 phase 设计或实现时，参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 规划 Phase 1/2 的设计与实现时
+> 2. 评估早期阶段依赖与边界时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要跳过 Phase 1/2 依赖直接实现后续能力
 
 # Role-Worker 协作机制增强 - Phase 1 & 2 设计
 

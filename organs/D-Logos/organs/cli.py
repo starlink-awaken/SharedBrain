@@ -46,12 +46,6 @@ Usage:
 """
 
 _log = logging.getLogger(__name__)
-# 添加父目录到路径以便导入
-# [PB-5] sys.path.insert(0, str(Path(__file__).parent))
-
-
-# 添加父目录到路径以便导入
-# [PB-5] sys.path.insert(0, str(Path(__file__).parent))
 
 
 def main():

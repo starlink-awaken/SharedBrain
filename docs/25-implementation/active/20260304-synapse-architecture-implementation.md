@@ -1,39 +1,39 @@
 ---
-Type: Documentation
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: Auto-generated metadata for 20260304-synapse-architecture-implementation.md
-Tags:
-- auto-metadata
 Authority: docs/AGENTS.md
+Summary: Active implementation plan for the synapse architecture rollout.
+Tags:
+- implementation
+- synapse
+- rollout
+- architecture
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(SynapseArchitectureImplementation) :
+    Define(Goal)    : 说明 synapse architecture 的具体实施路径与交付边界
+    Define(Scope)   : rollout 工作项、阶段实现与相关依赖面
+□ (Implementation_Path_Clear ↔ Contributors_can_follow_the_rollout_plan_consistently)
+Constraint: "[!!] Implementation docs must stay execution-oriented and avoid collapsing into abstract architecture prose"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务需要查看 synapse architecture 的执行路径，而非概念说明时，应参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 规划 rollout 和阶段实施时
+> 2. 审视实现依赖和交付边界时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要将执行计划与高层架构文档混写
 
 # 突触架构实现摘要
 

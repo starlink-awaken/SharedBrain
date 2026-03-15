@@ -1,32 +1,42 @@
 ---
-Type: Unknown
+Type: Review
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L4
+Domain: governance
+Module: reports
+Summary: Internal review of product, architecture, and user-experience gaps between SharedBrain vision and present delivery.
+Keywords:
+- governance
+- product-review
+- user-gap
+- architecture-gap
+- internal-review
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(ProductUserGapReview) :
+    Define(Goal)    : 识别 SharedBrain 在产品主路径、用户体验与架构承诺之间的差距
+    Define(Scope)   : product surface、delivery closure、runtime truth、docs promise 与 user journey
+□ (Gap_Assessment_Usable ↔ Team_can_prioritize_remediation_against_real_user-facing_gaps)
+Constraint: "[!!] Gap reviews must stay evidence-based and not drift into aspirational marketing language"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 将本页视为内部差距审查材料，用于帮助团队识别“愿景强、交付弱”的具体落差。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 需要为下一轮产品或功能闭环排序时
+> 2. 需要核对用户视角下最关键的缺口时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
+> - 不要把文中的 gap 结论脱离时间背景，直接当成所有后续轮次都不变的事实
 
 
 

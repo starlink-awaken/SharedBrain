@@ -9,6 +9,7 @@ Layer: L3
 ---
 """
 from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -25,12 +26,11 @@ Demo 11-14: 核心场景演示合集
 运行时间：10 分钟
 """
 
-import sys
-from pathlib import Path
+from bootstrap import ensure_project_root_on_sys_path
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+ensure_project_root_on_sys_path()
 
-from tests.factories import (
+from tests.fixtures import (
     AgentCardFactory,
     EconomyFactory,
     ImmunityFactory,

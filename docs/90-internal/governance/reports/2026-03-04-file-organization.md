@@ -1,32 +1,42 @@
 ---
-Type: Unknown
+Type: Report
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L4
+Domain: governance
+Module: reports
+Summary: Internal report describing the file-organization cleanup and its resulting repository structure.
+Keywords:
+- governance
+- repository-structure
+- file-organization
+- cleanup
+- report
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(FileOrganizationCleanupReport) :
+    Define(Goal)    : 总结文件组织整理动作、迁移结果与仓库结构收敛状态
+    Define(Scope)   : 目录归类、文件移动、组织原则与后续维护建议
+□ (Organization_Changes_Traceable ↔ Team_can_reconstruct_why_files_were_relocated)
+Constraint: "[!!] Organization reports must preserve the rationale behind structural moves"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 把本页用作仓库整理行动的内部记录，重点读取“为什么这样组织”而不只是看最终结果。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 需要回顾文件重组背景与决策时
+> 2. 需要继续推进相邻目录治理时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
+> - 不要把其中的历史迁移动作直接当作当前唯一允许的未来演进方式
 
 
 

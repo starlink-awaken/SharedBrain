@@ -16,36 +16,14 @@ from __future__ import annotations
 import argparse
 import asyncio
 import sys
-from pathlib import Path
 
-# Ensure repo root is in sys.path
-REPO_ROOT = Path(__file__).parent.parent
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+if __package__ in {None, ""}:
+    from bootstrap import configure_demo_imports
+else:
+    from .bootstrap import configure_demo_imports
 
-# Add config/ to sys.path so plugins.examples.* can still be imported
-_config_path = str(REPO_ROOT / "config")
-if _config_path not in sys.path:
-    sys.path.insert(0, _config_path)
 
-# Add domain 'organs' subfolders to sys.path for internal domain imports
-for domain in [
-    "D-Economy",
-    "D-Execution",
-    "D-Genesis",
-    "D-Immunity",
-    "D-Memory",
-    "D-Excretion",
-    "D-Gateway",
-]:
-    _domain_organs_path = str(REPO_ROOT / "organs" / domain / "organs")
-    if _domain_organs_path not in sys.path:
-        sys.path.insert(0, _domain_organs_path)
-
-# Add underscored alias for nucleus imports
-_nucleus_path = str(REPO_ROOT / "nucleus")
-if _nucleus_path not in sys.path:
-    sys.path.insert(0, _nucleus_path)
+REPO_ROOT = configure_demo_imports()
 
 
 def demo_plugin_system() -> None:

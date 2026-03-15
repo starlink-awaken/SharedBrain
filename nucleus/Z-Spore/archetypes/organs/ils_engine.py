@@ -35,6 +35,7 @@ Split-from: ils_core.py lines 288-1344
 """
 
 import fnmatch
+import importlib
 import json
 import logging
 import os
@@ -157,28 +158,18 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
         self.ledger = None
         self.taste_scanner = None
         try:
-            from energy_ledger import EnergyLedger  # type: ignore[import]
-            from taste_scanner import TasteScanner  # type: ignore[import]
-
-            self.ledger = EnergyLedger(
+            energy_module = importlib.import_module("organs.D_Economy.organs.energy_ledger")
+            self.ledger = energy_module.EnergyLedger(
                 db_path=str(self._root_dir / "07-memory/02-state/energy_ledger.db")
             )
-            self.taste_scanner = TasteScanner()
-        except ImportError:
-            try:
-                import sys
+        except (ImportError, AttributeError):
+            self.ledger = None
 
-                sys.path.append(str(self._root_dir / "08-infrastructure/03-core/Cost"))
-                sys.path.append(str(self._root_dir / "08-infrastructure/02-systems/matrix"))
-                from energy_ledger import EnergyLedger  # type: ignore[import]
-                from taste_scanner import TasteScanner  # type: ignore[import]
-
-                self.ledger = EnergyLedger(
-                    db_path=str(self._root_dir / "07-memory/02-state/energy_ledger.db")
-                )
-                self.taste_scanner = TasteScanner()
-            except ImportError:
-                _log.info("WARNING: Aesthetic Economy components not loaded: {e}")
+        try:
+            taste_module = importlib.import_module("organs.D_Economy.organs.taste_scanner")
+            self.taste_scanner = taste_module.TasteScanner()
+        except (ImportError, AttributeError):
+            _log.info("WARNING: Aesthetic Economy components not loaded")
 
     def _load_elevations(self) -> dict[str, Any]:
         if not self._elevation_path.exists():

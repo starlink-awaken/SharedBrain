@@ -62,9 +62,6 @@ except (ModuleNotFoundError, ImportError):
         def status(self, v):
             self._status = v
 
-# Add project root to path
-# [PB-5] sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-
 from organs.D_Logos.organs.doc_type_validator import DocTypeValidator
 from organs.D_Logos.organs.meta_validate_benchmark import _MetaBenchmarkMixin
 from organs.D_Logos.organs.meta_validate_persist import _MetaPersistenceMixin

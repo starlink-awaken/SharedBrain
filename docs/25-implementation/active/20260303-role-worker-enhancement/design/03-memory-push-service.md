@@ -1,38 +1,40 @@
 ---
-Type: Documentation
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 03-memory-push-service.md'
-Tags:
-- auto-metadata
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Summary: MemoryPushService 方案 for the role-worker collaboration enhancement project.
+Tags:
+- implementation
+- design
+- roles
+- workers
+- memory-push
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(RoleWorkerEnhancementMemoryPush) :
+    Define(Goal)    : 描述 MemoryPushService 的设计方案与职责
+    Define(Scope)   : 记忆推送、服务边界与与协作流程集成
+□ (Component_Design_Clear ↔ Contributors_can_implement_the_component_with_clear_design_boundaries)
+Constraint: "[!!] Detailed design docs must keep component boundaries, dependencies, and assumptions explicit"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及《MemoryPushService 方案》对应的组件或方案时，参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 需要理解该组件/方案的实现边界时
+> 2. 评审该组件的实现边界和依赖时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把详细设计退化成仅有愿景、没有实现约束的说明
 
 # MemoryPushService 方案
 

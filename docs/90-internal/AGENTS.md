@@ -1,13 +1,14 @@
 ---
-Type: Unknown
+Type: Guide
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
-Updated: 2026-03-07
+Owner: '@Prime'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
 Layer: L2
 Domain: docs
 Module: 90-internal
+Summary: Navigator and operating guide for internal governance, ADR, debt, and report documents.
 Compiled-From:
 - docs/README.md
 - docs/90-internal/README.md
@@ -23,23 +24,23 @@ Keywords:
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(InternalGovernanceNavigator) :
+    Define(Goal)    : 为 docs/90-internal/ 提供内部治理文档导航与访问边界
+    Define(Scope)   : ADR、技术债、内部计划、报告、回顾与组织规范
+□ (Internal_Navigation_Clear ↔ Core_team_members_and_agents_can_enter_the_correct_internal_surface_deliberately)
+Constraint: "[!!] Internal navigators must make access boundaries and governance intent explicit"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务明确需要进入内部治理文档域时，先使用本页确定正确入口与边界。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 需要在 ADR、技术债、reports、plans 之间定位时
+> 2. 需要确认哪些内容属于 internal-only governance docs 时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
+> - 不要在未被明确要求时默认深入 internal 治理文档域
 
 
 

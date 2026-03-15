@@ -8,6 +8,7 @@ Layer: L3
 from __future__ import annotations
 
 import datetime
+import importlib
 import logging
 import os
 import re
@@ -67,14 +68,11 @@ class PrimordialSoil(BaseMembrane if BaseMembrane is not object else object):
         """延迟加载语义总线以避免循环引用"""
         if self._bus is None:
             try:
-                import sys
-
-                sys.path.append(str(self.root / "nucleus/Z-Microkernel/organs"))
-                from cognitive_bus import Bus
-
-                self._bus = Bus
+                module = importlib.import_module("organs.D_Execution.organs.engine.cognitive_bus")
+                self._bus = module.Bus
             except (ImportError, AttributeError):
                 _log.debug("CognitiveBus not available; proceeding without it", exc_info=True)
+        return self._bus
 
     # --- 1. 元数据与 Frontmatter (SSOT) ---
     def get_node_metadata(self, rel_path):

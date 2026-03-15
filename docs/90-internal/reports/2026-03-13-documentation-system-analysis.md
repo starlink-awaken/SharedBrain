@@ -2,7 +2,7 @@
 Type: Analysis Report
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-13'
 Layer: L5
 Class: Gene

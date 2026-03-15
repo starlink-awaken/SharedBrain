@@ -7,12 +7,11 @@ Layer: L3
 """
 from __future__ import annotations
 
+import importlib
+import logging
 import os
 import re
-import sys
 from pathlib import Path
-
-from primordial_toolkit import Toolkit
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -37,14 +36,11 @@ Constraint: "[!!] ARCHETYPE_AWARE_COMPILER"
 # 🧬 全息原型编译器 (Archetype-Aware Compiler - LC-03.4.1)
 # 职责: 执行从 DNA -> Archetypes -> Live_Organs 的全链路物理分化，并支持异步认知批量处理(TSK-401)。
 
-import logging
-
 _log = logging.getLogger(__name__)
-sys.path.append(str(Path(__file__).parent))
 
-# 加载工具箱
-sys.path.append(str(Path(__file__).parent))
-_log = logging.getLogger(__name__)
+
+def _get_toolkit():
+    return importlib.import_module("organs.D_Genesis.organs.primordial_toolkit").Toolkit
 
 
 class LifeCompiler:
@@ -57,20 +53,20 @@ class LifeCompiler:
         self.l0_rules = self.workspace / "Z-Core/L0-Genome/rules"
         self.l1_rules = self.workspace / "Z-Core/L1-Intent/rules"
         self.l2_rules = self.workspace / "Z-Core/L2-Law/rules"
-        Toolkit.set_root(workspace_root)
+        _get_toolkit().set_root(workspace_root)
 
     def transcribe_genome(self):
         _log.info("🧬 [Compiler] 正在执行全息基因转录 (异步认知)...")
         self.l0_rules.mkdir(parents=True, exist_ok=True)
         for dna_file in self.spore_dna.glob("*.md"):
             content = dna_file.read_text(encoding="utf-8")
-            Toolkit.write_hifi_node(
+            _get_toolkit().write_hifi_node(
                 f"Z-Core/L0-Genome/rules/{dna_file.name}", content, {}, defer_cognition=True
             )
 
     def express_intent(self):
         _log.info("🎯 [Compiler] 正在执行愿景表达...")
-        Toolkit.write_hifi_node(
+        _get_toolkit().write_hifi_node(
             "Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-bootstrap_vision.md",
             "# 🌟 原初愿景\n实现全息自洽。",
             {"Type": "Vision"},
@@ -105,7 +101,7 @@ class LifeCompiler:
 
                     # 3. 高保真转录 (异步认知)
                     meta = {"Archetype_Source": str(src_p.relative_to(self.workspace))}
-                    Toolkit.write_hifi_node(
+                    _get_toolkit().write_hifi_node(
                         rel_target, distilled_content, meta, defer_cognition=True
                     )
                     # _log.info("  └─ 已分化原型: {new_name}")
@@ -113,7 +109,7 @@ class LifeCompiler:
     def generate_portals(self):
         _log.info("🚪 [Compiler] 正在生成各层级 README 门户...")
         for p in ["Z-Core", "Z-Core/L0-Genome", "Z-Core/L1-Intent", "Z-Core/L2-Law"]:
-            Toolkit.write_hifi_node(
+            _get_toolkit().write_hifi_node(
                 f"{p}/README.md",
                 f"# {p.split('/')[-1]} Portal",
                 {"Type": "Portal"},
@@ -124,21 +120,8 @@ class LifeCompiler:
         _log.info("🌱 [Compiler] 正在分化领域 D-{domain_name}...")
         rel_path = f"D-{domain_name}/organs/main_controller.py"
         code = f"""
-# --- 🚀 B-OS 神经自动接驳块 (Auto-Ignition) ---
-import sys, os
-from pathlib import Path
-
-_log = logging.getLogger(__name__)
-def _auto_ignite():
-    root = os.environ.get("BOS_ROOT", "{self.workspace}")
-    paths = [os.path.join(root, "nucleus/Z-Microkernel/organs"), os.path.join(root, "organs/D-Genesis/organs")]
-    for p in paths:
-        if p not in sys.path: sys.path.append(p)
-_auto_ignite()
-# ----------------------------------------------
-
+import logging
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-from env_resolver import Config
 
 _log = logging.getLogger(__name__)
 
@@ -153,7 +136,7 @@ class {domain_name.capitalize()}Controller(BaseMembrane):
 if __name__ == "__main__":
     ctrl = {domain_name.capitalize()}Controller()
 """
-        Toolkit.write_hifi_node(
+        _get_toolkit().write_hifi_node(
             rel_path, code, {"Type": "Organ", "Layer": "L4"}, defer_cognition=True
         )
 

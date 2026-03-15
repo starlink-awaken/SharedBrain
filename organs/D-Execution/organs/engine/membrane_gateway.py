@@ -12,9 +12,8 @@ Constraint: "[!!] OMNI_BUS_ENFORCER"
 
 from __future__ import annotations
 
+import importlib
 import logging
-import os
-import sys
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -46,23 +45,17 @@ class MembraneGateway(BaseMembrane):
 
     def _get_toolkit(self):
         if self._toolkit is None:
-            from primordial_toolkit import Toolkit
-
-            self._toolkit = Toolkit
+            module = importlib.import_module("organs.D_Execution.organs.engine.primordial_toolkit")
+            self._toolkit = module.Toolkit
         return self._toolkit
 
     def _get_ledger(self):
         """[TSK-402] 获取能量账本接口"""
         if self._ledger is None:
             try:
-                # 尝试从 D-Economy 加载
-                sys.path.append(
-                    os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Economy/organs")
-                )
-                from energy_ledger import Ledger
-
-                self._ledger = Ledger
-            except (TypeError, ValueError, AttributeError):
+                module = importlib.import_module("organs.D_Economy.organs.energy_ledger")
+                self._ledger = module.Ledger
+            except (ImportError, AttributeError):
                 _log.info("⚠️ [Gateway] 警告: 无法连接 EnergyLedger，代谢税暂缓征收。")
         return self._ledger
 

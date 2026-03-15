@@ -16,7 +16,7 @@ Tags:
 Harness V2 基础功能演示
 
 使用方法:
-    python examples/harness_v2/demo_basic.py
+    python3 demos/examples/harness_v2/demo_basic.py
 
 依赖:
     - Python 3.10+
@@ -25,16 +25,13 @@ Harness V2 基础功能演示
 """
 from __future__ import annotations
 
-import sys
-from pathlib import Path
+from bootstrap import ensure_project_root_on_sys_path
 
-# 添加项目路径
-ROOT = Path(__file__).parent.parent.parent
-sys.path.insert(0, str(ROOT))
+ROOT = ensure_project_root_on_sys_path()
 
 # 导入组件
 from nucleus.Z_Microkernel.infrastructure.config.harness_config import HarnessConfig
-from nucleus.Z_Microkernel.organs.output_reshaper import OutputReshaper
+from nucleus.Z_Microkernel.utilities.output_reshaper import OutputReshaper
 
 
 def demo_config():

@@ -29,14 +29,11 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 """需求管理器测试"""
 
 import logging
-import sys
 import tempfile
 from pathlib import Path
 from unittest import TestCase
 
 _log = logging.getLogger(__name__)
-
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
 from organs.D_Logos.organs.req_manager import (
     RequirementManager,
@@ -171,8 +168,6 @@ class TestRequirementManager(TestCase):
 
 
 if __name__ == "__main__":
-    import sys
     import unittest
 
-    sys.path.insert(0, str(Path(__file__).parent.parent.parent))
     unittest.main()

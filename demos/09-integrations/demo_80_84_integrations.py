@@ -9,6 +9,7 @@ Layer: L3
 ---
 """
 from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -26,12 +27,11 @@ Demo 80-84: 工具集成演示
 前置条件：已完成故障排查 Demo
 """
 
-import sys
-from pathlib import Path
+from bootstrap import ensure_project_root_on_sys_path
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+ensure_project_root_on_sys_path()
 
-from tests.factories import AgentCardFactory
+from tests.fixtures import AgentCardFactory
 
 
 def print_header(text: str):
@@ -53,7 +53,7 @@ def demo_80_cli_integration():
 
     cli_agent = AgentCardFactory.create(
         persona="CLI Agent",
-        capabilities=["cli.execute", "shell.run"]
+        capabilities=["cli.execute", "shell.run"],
     )
 
     print(f"  ✅ CLI Agent: {cli_agent.agent_id}")
@@ -85,7 +85,7 @@ def demo_81_github_integration():
 
     github_agent = AgentCardFactory.create(
         persona="GitHub Agent",
-        capabilities=["github.pr", "github.issue", "github.action"]
+        capabilities=["github.pr", "github.issue", "github.action"],
     )
 
     print(f"  ✅ GitHub Agent: {github_agent.agent_id}")
@@ -117,7 +117,7 @@ def demo_82_docker_integration():
 
     docker_agent = AgentCardFactory.create(
         persona="Docker Agent",
-        capabilities=["docker.run", "docker.build", "docker.deploy"]
+        capabilities=["docker.run", "docker.build", "docker.deploy"],
     )
 
     print(f"  ✅ Docker Agent: {docker_agent.agent_id}")
@@ -154,7 +154,7 @@ def demo_83_llm_integration():
 
     llm_agent = AgentCardFactory.create(
         persona="LLM Agent",
-        capabilities=["llm.chat", "llm.complete", "llm.embed"]
+        capabilities=["llm.chat", "llm.complete", "llm.embed"],
     )
 
     print(f"  ✅ LLM Agent: {llm_agent.agent_id}")
@@ -192,7 +192,7 @@ def demo_84_monitoring_integration():
 
     monitor_agent = AgentCardFactory.create(
         persona="Monitoring Agent",
-        capabilities=["monitor.metrics", "monitor.alert", "monitor.dashboard"]
+        capabilities=["monitor.metrics", "monitor.alert", "monitor.dashboard"],
     )
 
     print(f"  ✅ Monitoring Agent: {monitor_agent.agent_id}")

@@ -1,44 +1,42 @@
 ---
-Type: Unknown
+Type: Report
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
-? The remediation focused on eliminating false positives rather than fixing actual
-  violations. This demonstrates the importance of
-: null
-1. **Context-Aware Validation**: Tools in `bin/devtools/` should not be treated as
-  redirect modules or test files
-2. **Precise Pattern Matching**: Checking for actual import statements, not just string
-  occurrences
-3. **Path Handling**: Properly handling both absolute and relative paths
-The improved validation logic now correctly:
-- Distinguishes between test files and test runner tools
-- Identifies redirect modules without false positives
-- Handles edge cases in path resolution
+Layer: L4
+Domain: governance
+Module: reports
+Summary: Remediation report for phase-4 governance validation false positives and rule precision fixes.
+Keywords:
+- governance
+- remediation
+- validation
+- false-positive
+- report
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(Phase4GovernanceRemediationReport) :
+    Define(Goal)    : 记录 Phase 4 治理修复中对误报、路径解析与规则精度的收敛结果
+    Define(Scope)   : validator 规则、路径匹配、redirect/test 判定与修复经验
+□ (Remediation_Context_Clear ↔ Future_maintainers_can_understand_what_was_fixed_and_why)
+Constraint: "[!!] Remediation reports must distinguish true violations from validator false positives"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 以“治理规则修复记录”方式使用本页，关注误报消除与规则边界，而不是把它当作通用架构文档。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 需要理解 Phase 4 remediation 具体解决了哪些 false positive 时
+> 2. 需要调整同类 validator / topology rule 时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
+> - 不要跳过正文上下文，直接把其中的局部规则外推到所有目录
 
 
 

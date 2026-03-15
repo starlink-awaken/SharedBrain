@@ -305,7 +305,7 @@ class ArchetypeExtractor(BaseMembrane if BaseMembrane is not object else object)
 
         if not gateway:
             try:
-                from cognitive_gateway import Gateway
+                from nucleus.Z_Microkernel.gateways.cognitive_gateway import Gateway
 
                 gateway = Gateway
             except ImportError:

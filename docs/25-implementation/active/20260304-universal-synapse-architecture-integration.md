@@ -1,39 +1,39 @@
 ---
-Type: Documentation
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: Auto-generated metadata for 20260304-universal-synapse-architecture-integration.md
-Tags:
-- auto-metadata
 Authority: docs/AGENTS.md
+Summary: Active integration report for implementing the Universal Synapse architecture.
+Tags:
+- implementation
+- synapse
+- integration
+- architecture
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(UniversalSynapseIntegration) :
+    Define(Goal)    : 记录 Universal Synapse 架构从设计到实现整合的推进情况
+    Define(Scope)   : 架构集成、实现闭环与相关补全项
+□ (Integration_Status_Clear ↔ Contributors_can_map_architecture_intent_to_implementation_work)
+Constraint: "[!!] Integration reports must distinguish completed integration from pending follow-up work"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及 Universal Synapse 从架构到实现的落地过程时，参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 回顾 synapse architecture integration 时
+> 2. 对照设计目标与当前实现状态时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把整合报告中的未完项表述为已全部完成
 
 # Universal Synapse Architecture 完整实现整合报告
 

@@ -9,6 +9,7 @@ Layer: L3
 ---
 """
 from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -18,26 +19,25 @@ from __future__ import annotations
 # 功能 ⊢ {Demo_Uri, Uri_Router, Router_Init}
 # =============================================================================
 
-"""Test script for URIRouter metrics integration"""
+"""Test script for URIRouter metrics integration."""
 
+import asyncio
 import sys
-from pathlib import Path
 
 import pytest
+from bootstrap import ensure_project_root_on_sys_path
 
 pytestmark = pytest.mark.skip(
     reason="diagnostic script — run manually for URIRouter metrics validation"
 )
 
-# Add paths
-BOS_ROOT = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
+ensure_project_root_on_sys_path()
 
-from metrics import get_registry, print_metrics
-from uri_router import URIRouter
+from nucleus.Z_Microkernel.organs.uri_router import URIRouter
+from nucleus.Z_Spore.engine.metrics import get_registry, print_metrics
 
 
-def dummy_handler(*args, **kwargs):
+def dummy_handler(*_args, **_kwargs):
     """Simple test handler"""
     return {"status": "ok"}
 
@@ -64,10 +64,8 @@ def test_uri_router_metrics():
     # Test 2: Resolve some URIs
     print("\n[2] Testing resolve()...")
     for i in range(5):
-        try:
-            router.resolve("bos://test/resource1")
-        except Exception as e:
-            print(f"  Resolve attempt {i + 1}: {e}")
+        handler = asyncio.run(router.resolve("bos://test/resource1"))
+        print(f"  Resolve attempt {i + 1}: {type(handler).__name__}")
 
     # Test 3: Unregister
     print("\n[3] Testing unregister()...")
@@ -76,10 +74,8 @@ def test_uri_router_metrics():
     # Test 4: More resolves
     print("\n[4] Testing more resolves...")
     for i in range(3):
-        try:
-            router.resolve("bos://agent/test-agent")
-        except Exception as e:
-            print(f"  Resolve attempt {i + 1}: {e}")
+        handler = asyncio.run(router.resolve("bos://agent/test-agent"))
+        print(f"  Resolve attempt {i + 1}: {type(handler).__name__}")
 
     # Print metrics
     print("\n" + "=" * 80)

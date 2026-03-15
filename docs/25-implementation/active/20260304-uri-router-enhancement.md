@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 20260304-uri-router-enhancement.md'
-Tags:
-- auto-metadata
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Summary: Active implementation note for URIRouter performance monitoring and fast-path enhancement.
+Tags:
+- implementation
+- uri-router
+- performance
+- routing
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(URIRouterEnhancementPlan) :
+    Define(Goal)    : 记录 URIRouter 增强项的实现范围与目标收益
+    Define(Scope)   : 性能监控、fast path 与相关实现补全
+□ (Enhancement_Scope_Clear ↔ Contributors_can_trace_the_intended_router_changes)
+Constraint: "[!!] Implementation plans must distinguish planned enhancement scope from already-shipped behavior"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及 URIRouter 性能增强或 fast-path 改进时，参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 规划或审视 URI router enhancement 时
+> 2. 对照架构演进计划与实现范围时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把计划中的性能特性表述为已全面落地
 
 # URIRouter Enhancement
 

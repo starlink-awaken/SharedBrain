@@ -35,9 +35,10 @@ try:
 except ImportError:
     yaml = None  # type: ignore
 
-# Import detector
-# [PB-5] sys.path.insert(0, str(Path(__file__).parent))
-from frontmatter_detector import FrontmatterDetector
+if __package__ in {None, ""}:
+    from frontmatter_detector import FrontmatterDetector
+else:
+    from .frontmatter_detector import FrontmatterDetector
 
 logging.basicConfig(
     level=logging.INFO,

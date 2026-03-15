@@ -1,39 +1,40 @@
 ---
-Type: Documentation
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
-Updated: '2026-03-14'
+Owner: '@Prime'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: Auto-generated metadata for tasks.md
-Tags:
-- auto-metadata
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Summary: 角色交互协议 phase 任务清单 for the role-worker decoupling project.
+Tags:
+- implementation
+- roles
+- workers
+- interaction
+- tasks
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(RoleWorkerPhase5InteractionTasks) :
+    Define(Goal)    : 拆解 角色交互协议 阶段的执行任务
+    Define(Scope)   : 角色交互协议 phase 的任务项、顺序与验收点
+□ (Phase_Artifact_Clear ↔ Contributors_can_execute_the_phase_work_without_guessing_missing_steps)
+Constraint: "[!!] Phase task lists must remain execution-oriented and reflect real sequencing constraints"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务进入 角色交互协议 阶段的 任务分解 时，参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 查看 角色交互协议 phase 的当前 任务分解时
+> 2. 安排 phase 执行顺序和验收时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把 task 清单写成无顺序、无验收点的愿望列表
 
 # Phase 5: 角色交互协议 - 任务清单
 

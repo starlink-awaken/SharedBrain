@@ -42,13 +42,9 @@ Covers quality dimensions: Observability, Contract Adherence, Error Handling,
 and Integration for key D-Logos organs.
 """
 
-import os
-import sys
 import time
 
 import pytest
-
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../.."))
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 1. MetaValidateEngine — health_check / describe / heartbeat

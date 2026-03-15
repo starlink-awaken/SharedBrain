@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 20260304-duplicate-components-resolution.md'
-Tags:
-- auto-metadata
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Summary: Active resolution plan for duplicate rule and component surfaces in SharedBrain B-OS.
+Tags:
+- implementation
+- cleanup
+- components
+- consolidation
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(DuplicateComponentsResolution) :
+    Define(Goal)    : 收敛重复组件与重复规则面，降低实现歧义与维护成本
+    Define(Scope)   : duplicate rules、duplicate components 与 consolidation 路线
+□ (Resolution_Path_Clear ↔ Contributors_can_identify_what_should_be_merged_or_removed)
+Constraint: "[!!] Resolution plans must preserve canonical sources while removing duplicates"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及重复组件、重复规则或 consolidation 时，应参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 审视 duplicate surfaces 时
+> 2. 规划 merge/remove 的收敛步骤时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要为消除重复而破坏单一权威源
 
 # Duplicate Components Resolution
 

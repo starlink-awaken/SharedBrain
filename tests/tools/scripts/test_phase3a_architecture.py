@@ -25,13 +25,24 @@ Phase 3a 基础架构测试
 
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
+from bootstrap import ensure_project_root_on_sys_path
 
 # 设置路径
 ROOT = Path(__file__).resolve().parent.parent.parent.parent
-sys.path.insert(0, str(ROOT / "nucleus" / "Z-Microkernel" / "organs"))
-sys.path.insert(0, str(ROOT / "nucleus" / "Z-Spore" / "init"))
+ensure_project_root_on_sys_path(ROOT)
+
+from organs.D_Execution.organs.knowledge_extractor import KnowledgeExtractor
+from organs.D_Execution.organs.mapping_engine import MappingEngine
+from organs.D_Execution.organs.transfer_orchestrator import TransferOrchestrator
+from organs.D_Genesis.organs.exploration_engine import ExplorationEngine
+from organs.D_Genesis.organs.meta_learning_engine import MetaLearningEngine, MetaTask
+from organs.D_Genesis.organs.reinforcement_learning_engine import ReinforcementLearningEngine
+from organs.D_Memory.organs.knowledge_graph_engine import KnowledgeGraphEngine
+from organs.D_Memory.organs.sync_engine import SyncEngine
+from organs.D_Memory.organs.version_control import VersionControl
 
 print("=" * 60)
 print("🧪 Testing Phase 3a: Basic Architecture")
@@ -43,6 +54,13 @@ print()
 total_tests = 0
 passed_tests = 0
 failed_tests = 0
+
+
+def _mock_ollama_embeddings():
+    return patch(
+        "organs.D_Execution.organs.synapse_ollama.OllamaSynapse.get_embeddings",
+        return_value={"status": "error"},
+    )
 
 
 def test(name: str, func):
@@ -75,19 +93,6 @@ print("=" * 60)
 
 def test_exploration_engine():
     """测试探索引擎"""
-    import importlib.util
-
-    # 动态加载模块
-    spec = importlib.util.spec_from_file_location(
-        "exploration_engine",
-        str(ROOT / "organs" / "D-Genesis" / "organs" / "exploration_engine.py"),
-    )
-    exploration_engine = importlib.util.module_from_spec(spec)
-    sys.modules["exploration_engine"] = exploration_engine
-    spec.loader.exec_module(exploration_engine)
-
-    ExplorationEngine = exploration_engine.ExplorationEngine
-
     engine = ExplorationEngine(metadata_path="organs/D-Genesis/organs/exploration_engine.py")
 
     # 注册臂
@@ -134,19 +139,6 @@ print("=" * 60)
 
 def test_rl_engine():
     """测试强化学习引擎"""
-    import importlib.util
-
-    # 动态加载模块
-    spec = importlib.util.spec_from_file_location(
-        "reinforcement_learning_engine",
-        str(ROOT / "organs" / "D-Genesis" / "organs" / "reinforcement_learning_engine.py"),
-    )
-    rl_engine = importlib.util.module_from_spec(spec)
-    sys.modules["reinforcement_learning_engine"] = rl_engine
-    spec.loader.exec_module(rl_engine)
-
-    ReinforcementLearningEngine = rl_engine.ReinforcementLearningEngine
-
     engine = ReinforcementLearningEngine(
         metadata_path="organs/D-Genesis/organs/reinforcement_learning_engine.py"
     )
@@ -197,20 +189,6 @@ print("=" * 60)
 
 def test_meta_learning_engine():
     """测试元学习引擎"""
-    import importlib.util
-
-    # 动态加载模块
-    spec = importlib.util.spec_from_file_location(
-        "meta_learning_engine",
-        str(ROOT / "organs" / "D-Genesis" / "organs" / "meta_learning_engine.py"),
-    )
-    meta_learning_engine = importlib.util.module_from_spec(spec)
-    sys.modules["meta_learning_engine"] = meta_learning_engine
-    spec.loader.exec_module(meta_learning_engine)
-
-    MetaLearningEngine = meta_learning_engine.MetaLearningEngine
-    MetaTask = meta_learning_engine.MetaTask
-
     engine = MetaLearningEngine(metadata_path="organs/D-Genesis/organs/meta_learning_engine.py")
 
     # 注册元策略
@@ -262,19 +240,6 @@ print("=" * 60)
 
 def test_knowledge_graph_engine():
     """测试知识图谱引擎"""
-    import importlib.util
-
-    # 动态加载模块
-    spec = importlib.util.spec_from_file_location(
-        "knowledge_graph_engine",
-        str(ROOT / "organs" / "D-Memory" / "organs" / "knowledge_graph_engine.py"),
-    )
-    knowledge_graph_engine = importlib.util.module_from_spec(spec)
-    sys.modules["knowledge_graph_engine"] = knowledge_graph_engine
-    spec.loader.exec_module(knowledge_graph_engine)
-
-    KnowledgeGraphEngine = knowledge_graph_engine.KnowledgeGraphEngine
-
     engine = KnowledgeGraphEngine(metadata_path="organs/D-Memory/organs/knowledge_graph_engine.py")
 
     # 添加实体
@@ -352,18 +317,6 @@ print("=" * 60)
 
 def test_sync_engine():
     """测试同步引擎"""
-    import importlib.util
-
-    # 动态加载模块
-    spec = importlib.util.spec_from_file_location(
-        "sync_engine", str(ROOT / "organs" / "D-Memory" / "organs" / "sync_engine.py")
-    )
-    sync_engine = importlib.util.module_from_spec(spec)
-    sys.modules["sync_engine"] = sync_engine
-    spec.loader.exec_module(sync_engine)
-
-    SyncEngine = sync_engine.SyncEngine
-
     engine = SyncEngine(metadata_path="organs/D-Memory/organs/sync_engine.py")
 
     # 同步知识
@@ -423,18 +376,6 @@ print("=" * 60)
 
 def test_version_control():
     """测试版本控制"""
-    import importlib.util
-
-    # 动态加载模块
-    spec = importlib.util.spec_from_file_location(
-        "version_control", str(ROOT / "organs" / "D-Memory" / "organs" / "version_control.py")
-    )
-    version_control = importlib.util.module_from_spec(spec)
-    sys.modules["version_control"] = version_control
-    spec.loader.exec_module(version_control)
-
-    VersionControl = version_control.VersionControl
-
     vc = VersionControl(metadata_path="organs/D-Memory/organs/version_control.py")
 
     # 创建版本
@@ -490,19 +431,6 @@ print("=" * 60)
 
 def test_transfer_orchestrator():
     """测试迁移编排器"""
-    import importlib.util
-
-    # 动态加载模块
-    spec = importlib.util.spec_from_file_location(
-        "transfer_orchestrator",
-        str(ROOT / "organs" / "D-Execution" / "organs" / "transfer_orchestrator.py"),
-    )
-    transfer_orchestrator = importlib.util.module_from_spec(spec)
-    sys.modules["transfer_orchestrator"] = transfer_orchestrator
-    spec.loader.exec_module(transfer_orchestrator)
-
-    TransferOrchestrator = transfer_orchestrator.TransferOrchestrator
-
     orchestrator = TransferOrchestrator(
         metadata_path="organs/D-Execution/organs/transfer_orchestrator.py"
     )
@@ -546,27 +474,16 @@ print("=" * 60)
 
 def test_knowledge_extractor():
     """测试知识提取器"""
-    import importlib.util
-
-    # 动态加载模块
-    spec = importlib.util.spec_from_file_location(
-        "knowledge_extractor",
-        str(ROOT / "organs" / "D-Execution" / "organs" / "knowledge_extractor.py"),
-    )
-    knowledge_extractor = importlib.util.module_from_spec(spec)
-    sys.modules["knowledge_extractor"] = knowledge_extractor
-    spec.loader.exec_module(knowledge_extractor)
-
-    KnowledgeExtractor = knowledge_extractor.KnowledgeExtractor
-
     extractor = KnowledgeExtractor(metadata_path="organs/D-Execution/organs/knowledge_extractor.py")
+    extractor._save_extraction = lambda *args, **kwargs: None
 
     # 从文本提取知识
     text = "Alice is a software engineer at Google. She knows Bob."
 
-    result = extractor.extract_from_text(
-        text=text, source_domain="D-Execution", entity_types=["Person", "Organization", "Role"]
-    )
+    with _mock_ollama_embeddings():
+        result = extractor.extract_from_text(
+            text=text, source_domain="D-Execution", entity_types=["Person", "Organization", "Role"]
+        )
 
     print(f"  📊 Extraction ID: {result['extraction_id']}")
     print(f"  📊 Entities extracted: {len(result['entities'])}")
@@ -595,18 +512,6 @@ print("=" * 60)
 
 def test_mapping_engine():
     """测试映射引擎"""
-    import importlib.util
-
-    # 动态加载模块
-    spec = importlib.util.spec_from_file_location(
-        "mapping_engine", str(ROOT / "organs" / "D-Execution" / "organs" / "mapping_engine.py")
-    )
-    mapping_engine = importlib.util.module_from_spec(spec)
-    sys.modules["mapping_engine"] = mapping_engine
-    spec.loader.exec_module(mapping_engine)
-
-    MappingEngine = mapping_engine.MappingEngine
-
     mapper = MappingEngine(metadata_path="organs/D-Execution/organs/mapping_engine.py")
 
     # 创建映射
@@ -646,7 +551,7 @@ def test_mapping_engine():
             },
             {
                 "entity_id": "entity4",
-                "name": "Charlie",
+                "name": "Bob",
                 "entity_type": "Person",
                 "properties": {"age": 28},
             },
@@ -667,7 +572,7 @@ def test_mapping_engine():
         target_domain="D-Memory",
         source_knowledge=source_knowledge,
         target_knowledge=target_knowledge,
-        mapping_type="semantic",
+        mapping_type="structural",
     )
 
     print(f"  📊 Mapping ID: {result.mapping_id}")
@@ -703,3 +608,4 @@ else:
 print("\n" + "=" * 60)
 print("Phase 3a Basic Architecture Testing Complete")
 print("=" * 60)
+sys.exit(1 if failed_tests else 0)

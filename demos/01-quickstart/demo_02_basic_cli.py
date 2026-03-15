@@ -9,6 +9,7 @@ Layer: L3
 ---
 """
 from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -26,11 +27,11 @@ Demo 02: 基础 CLI 操作演示
 前置条件：已完成系统启动
 """
 
-import sys
 import time
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+from bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 
 def print_header(text: str):
@@ -91,7 +92,7 @@ class MyOrgan(BaseMembrane):
     # 步骤 3: 数据工厂演示
     print_step(3, "测试数据工厂演示")
 
-    from tests.factories import (
+    from tests.fixtures import (
         AgentCardFactory,
         EconomyFactory,
         ImmunityFactory,

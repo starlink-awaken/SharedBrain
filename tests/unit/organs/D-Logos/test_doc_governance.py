@@ -57,12 +57,9 @@ Coverage matrix
 30. LAYER_AUTHORITY constant — present in pipeline module with expected keys
 """
 
-import sys
 import tempfile
 from pathlib import Path
 from unittest import TestCase
-
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
 from organs.D_Logos.organs.alignment_engine import (
     AlignmentCategory,

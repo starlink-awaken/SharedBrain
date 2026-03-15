@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for data-models.md'
-Tags:
-- auto-metadata
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Summary: Data model specification for the role-worker decoupling implementation project.
+Tags:
+- implementation
+- data-models
+- roles
+- workers
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(RoleWorkerDataModels) :
+    Define(Goal)    : 约束 role-worker decoupling 项目的核心数据模型
+    Define(Scope)   : 实体结构、状态关系、持久化字段与模型边界
+□ (Data_Model_Clear ↔ Contributors_can_reason_about_storage_and_runtime_shape_consistently)
+Constraint: "[!!] Data model specs must stay consistent with implementation boundaries and persistence semantics"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及 role-worker 数据结构、持久化模型或对象关系时，参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 设计数据模型时
+> 2. 评审字段、状态和关系约束时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要让模型文档与 API 文档或实现状态出现明显冲突
 
 # 数据模型技术规格
 

@@ -25,20 +25,12 @@ Covers: init, engine registration, task lifecycle (create/execute/complete),
 session management, delegation to sub-engines, and statistics.
 """
 import os
-import sys
 import tempfile
 import unittest
-from pathlib import Path
 from unittest.mock import MagicMock
 
-# ── B-OS path injection ────────────────────────────────────────────────────────
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT))
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Genesis/organs"))
-os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
-
-from learning_orchestrator import (  # noqa: E402
+from organs.D_Genesis.organs.exploration_engine import ExplorationEngine
+from organs.D_Genesis.organs.learning_orchestrator import (
     LearningOrchestrator,
     LearningPolicy,
     LearningSession,
@@ -181,8 +173,6 @@ class TestExecuteWithExplorationEngine(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.orch = _make_orchestrator(self.tmp.name)
         # Build a minimal real ExplorationEngine
-        sys.path.insert(0, str(BOS_ROOT / "organs/D-Genesis/organs"))
-        from exploration_engine import ExplorationEngine
         organs_dir = os.path.join(self.tmp.name, "organs")
         data_dir = os.path.join(self.tmp.name, "data")
         os.makedirs(organs_dir, exist_ok=True)

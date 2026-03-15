@@ -1,34 +1,38 @@
 ---
-Type: Documentation
+Type: Index
 Status: ACTIVE
 Version: 2.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Layer: L4
 Authority: docs/AGENTS.md
+Summary: Index of currently active implementation projects and execution plans.
+Tags:
+- implementation
+- active
+- index
+- execution
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(ActiveImplementationIndex) :
+    Define(Goal)    : 为进行中的实施项目提供统一入口与状态导览
+    Define(Scope)   : active 目录下的根级计划、项目目录与执行跟踪文档
+□ (Active_Work_Discoverable ↔ Contributors_can_find_current_execution_artifacts_quickly)
+Constraint: "[!!] Active implementation indexes must separate ongoing work from archived history"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及当前正在推进的实施计划，而不是历史归档时，优先从本页进入。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 查找进行中的项目和执行计划时
+> 2. 区分 active work 与 archive implementation docs 时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把已归档或已完成项目误标为 active work
 
 # 进行中的项目
 

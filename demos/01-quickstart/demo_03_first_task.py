@@ -9,6 +9,7 @@ Layer: L3
 ---
 """
 from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -26,11 +27,11 @@ Demo 03: 第一个任务执行演示
 前置条件：已完成系统启动和 CLI 配置
 """
 
-import sys
 import time
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+from bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 
 def print_header(text: str):
@@ -49,7 +50,7 @@ def main():
     # 步骤 1: 创建任务
     print_step(1, "创建任务")
 
-    from tests.factories import AgentCardFactory, TaskRequestFactory
+    from tests.fixtures import AgentCardFactory, TaskRequestFactory
 
     # 创建 Agent
     agent = AgentCardFactory.create(
@@ -109,7 +110,7 @@ def main():
     # 步骤 4: 经济代谢
     print_step(4, "经济代谢")
 
-    from tests.factories import EconomyFactory
+    from tests.fixtures import EconomyFactory
 
     # 创建经济账户
     economy = EconomyFactory.create(initial_balance=100000.0)
@@ -145,7 +146,7 @@ def main():
     # 步骤 5: 记忆记录
     print_step(5, "记忆记录")
 
-    from tests.factories import MemoryFactory
+    from tests.fixtures import MemoryFactory
 
     # 记录到情景记忆 (使用 create 方法)
     episodic = MemoryFactory.create(layer="private")
@@ -169,7 +170,7 @@ def main():
     # 步骤 6: 免疫扫描
     print_step(6, "免疫扫描")
 
-    from tests.factories import ImmunityFactory
+    from tests.fixtures import ImmunityFactory
 
     # 扫描执行过程
     immunity = ImmunityFactory.clean_agent()

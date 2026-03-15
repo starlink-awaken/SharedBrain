@@ -2,7 +2,7 @@
 Type: Guide
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-07'
 Layer: L4
 Summary: Complete organization guide for docs/90-internal - naming conventions, structure,

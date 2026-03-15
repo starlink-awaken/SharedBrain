@@ -33,27 +33,50 @@ Phase 3b: 核心功能集成测试
 
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
+from bootstrap import ensure_project_root_on_sys_path
 
 # 设置路径
 ROOT = Path(__file__).resolve().parent.parent.parent.parent
-sys.path.insert(0, str(ROOT / "nucleus" / "Z-Microkernel" / "organs"))
-sys.path.insert(0, str(ROOT / "nucleus" / "Z-Spore" / "init"))
+ensure_project_root_on_sys_path(ROOT)
 
 
 import numpy as np
 
+from organs.D_Execution.organs.knowledge_extractor import KnowledgeExtractor
+from organs.D_Execution.organs.mapping_engine import MappingEngine
+from organs.D_Genesis.organs.meta_learning_engine import MetaLearningEngine
+from organs.D_Genesis.organs.reinforcement_learning_engine import ReinforcementLearningEngine
+from organs.D_Memory.organs.sync_engine import SyncEngine
+from organs.D_Memory.organs.version_control import VersionControl
+
+total_tests = 0
+passed_tests = 0
+failed_tests = 0
+
+
+def _mock_ollama_embeddings():
+    return patch(
+        "organs.D_Execution.organs.synapse_ollama.OllamaSynapse.get_embeddings",
+        return_value={"status": "error"},
+    )
+
 
 def run_test(name, func):
     """运行测试"""
+    global total_tests, passed_tests, failed_tests
+    total_tests += 1
     print(f"\n📋 Test: {name}")
     print("-" * 60)
     try:
         func()
+        passed_tests += 1
         print("✅ PASSED")
         return True
     except Exception as e:  # noqa: BLE001
+        failed_tests += 1
         print(f"❌ FAILED: {str(e)}")
         import traceback
 
@@ -69,19 +92,6 @@ print("=" * 60)
 
 def test_policy_gradient():
     """测试 Policy Gradient 算法"""
-    import importlib.util
-
-    # 动态加载模块
-    spec = importlib.util.spec_from_file_location(
-        "reinforcement_learning_engine",
-        str(ROOT / "organs" / "D-Genesis" / "organs" / "reinforcement_learning_engine.py"),
-    )
-    rl_engine = importlib.util.module_from_spec(spec)
-    sys.modules["reinforcement_learning_engine"] = rl_engine
-    spec.loader.exec_module(rl_engine)
-
-    ReinforcementLearningEngine = rl_engine.ReinforcementLearningEngine
-
     # 创建引擎
     engine = ReinforcementLearningEngine(
         metadata_path="organs/D-Genesis/organs/reinforcement_learning_engine.py"
@@ -134,18 +144,6 @@ print("=" * 60)
 
 def test_maml_optimization():
     """测试 MAML 优化循环"""
-    import importlib.util
-
-    spec = importlib.util.spec_from_file_location(
-        "meta_learning_engine",
-        str(ROOT / "organs" / "D-Genesis" / "organs" / "meta_learning_engine.py"),
-    )
-    meta_engine = importlib.util.module_from_spec(spec)
-    sys.modules["meta_learning_engine"] = meta_engine
-    spec.loader.exec_module(meta_engine)
-
-    MetaLearningEngine = meta_engine.MetaLearningEngine
-
     # 创建引擎
     engine = MetaLearningEngine(metadata_path="organs/D-Genesis/organs/meta_learning_engine.py")
 
@@ -198,17 +196,6 @@ print("=" * 60)
 
 def test_raft_consensus():
     """测试 RAFT 共识协议"""
-    import importlib.util
-
-    spec = importlib.util.spec_from_file_location(
-        "sync_engine", str(ROOT / "organs" / "D-Memory" / "organs" / "sync_engine.py")
-    )
-    sync_engine = importlib.util.module_from_spec(spec)
-    sys.modules["sync_engine"] = sync_engine
-    spec.loader.exec_module(sync_engine)
-
-    SyncEngine = sync_engine.SyncEngine
-
     # 创建引擎
     engine = SyncEngine(metadata_path="organs/D-Memory/organs/sync_engine.py")
 
@@ -247,17 +234,6 @@ print("=" * 60)
 
 def test_branch_management():
     """测试知识分支管理"""
-    import importlib.util
-
-    spec = importlib.util.spec_from_file_location(
-        "version_control", str(ROOT / "organs" / "D-Memory" / "organs" / "version_control.py")
-    )
-    vc = importlib.util.module_from_spec(spec)
-    sys.modules["version_control"] = vc
-    spec.loader.exec_module(vc)
-
-    VersionControl = vc.VersionControl
-
     # 创建版本控制
     vc = VersionControl(metadata_path="organs/D-Memory/organs/version_control.py")
 
@@ -303,26 +279,16 @@ print("=" * 60)
 @pytest.mark.ollama
 def test_semantic_reasoning():
     """测试语义推理能力"""
-    import importlib.util
-
-    spec = importlib.util.spec_from_file_location(
-        "knowledge_extractor",
-        str(ROOT / "organs" / "D-Execution" / "organs" / "knowledge_extractor.py"),
-    )
-    extractor = importlib.util.module_from_spec(spec)
-    sys.modules["knowledge_extractor"] = extractor
-    spec.loader.exec_module(extractor)
-
-    KnowledgeExtractor = extractor.KnowledgeExtractor
-
     # 创建提取器
     extractor = KnowledgeExtractor(metadata_path="organs/D-Execution/organs/knowledge_extractor.py")
+    extractor._save_extraction = lambda *args, **kwargs: None
 
     # 提取知识
     text = (
         "Alice works for Google Inc, which is located in Mountain View. Bob is a partner of Alice."
     )
-    result = extractor.extract_from_text(text, "D-Execution")
+    with _mock_ollama_embeddings():
+        result = extractor.extract_from_text(text, "D-Execution")
     print(f"  📊 Extraction result: {result}")
 
     # 检查推理结果
@@ -350,17 +316,6 @@ print("=" * 60)
 
 def test_context_aware_mapping():
     """测试上下文感知映射"""
-    import importlib.util
-
-    spec = importlib.util.spec_from_file_location(
-        "mapping_engine", str(ROOT / "organs" / "D-Execution" / "organs" / "mapping_engine.py")
-    )
-    mapper = importlib.util.module_from_spec(spec)
-    sys.modules["mapping_engine"] = mapper
-    spec.loader.exec_module(mapper)
-
-    MappingEngine = mapper.MappingEngine
-
     # 创建映射引擎
     mapper = MappingEngine(metadata_path="organs/D-Execution/organs/mapping_engine.py")
 
@@ -370,17 +325,17 @@ def test_context_aware_mapping():
 
     context = {"confidence_boost": 0.1, "domain_similarity": 0.8}
 
-    mapping_id = mapper.create_mapping(
+    mapping_result = mapper.create_mapping(
         source_domain="D-Execution",
         target_domain="D-Memory",
         source_knowledge={"entities": source_entities, "relations": source_relations},
         target_knowledge={},
         context=context,
     )
-    print(f"  📊 Mapping created: {mapping_id}")
+    print(f"  📊 Mapping created: {mapping_result.mapping_id}")
 
     # 获取映射详情
-    mapping_details = mapper.get_mapping(mapping_id)
+    mapping_details = mapper.get_mapping(mapping_result)
     print(f"  📊 Mapping details: {mapping_details}")
 
     # 统计
@@ -397,15 +352,17 @@ run_test("Context-Aware Mapping", test_context_aware_mapping)
 print("\n" + "=" * 60)
 print("📊 Test Summary")
 print("=" * 60)
-print("  All Phase 3b tests completed!")
-print("  Testing advanced features:")
-print("    ✓ Policy Gradient algorithm")
-print("    ✓ MAML optimization loop")
-print("    ✓ RAFT consensus protocol")
-print("    ✓ Knowledge branch management")
-print("    ✓ Semantic reasoning")
-print("    ✓ Context-aware mapping")
+print(f"  Total tests: {total_tests}")
+print(f"  Passed: {passed_tests} ✅")
+print(f"  Failed: {failed_tests} ❌")
+print()
+
+if failed_tests == 0:
+    print("🎉 All tests passed!")
+else:
+    print(f"⚠️  {failed_tests} test(s) failed")
 
 print("\n" + "=" * 60)
 print("Phase 3b Core Feature Integration Testing Complete")
 print("=" * 60)
+sys.exit(1 if failed_tests else 0)

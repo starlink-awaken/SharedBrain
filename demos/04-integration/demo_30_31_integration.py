@@ -9,6 +9,7 @@ Layer: L3
 ---
 """
 from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -25,13 +26,12 @@ Demo 30-31: 集成测试演示
 运行时间：20 分钟
 """
 
-import sys
-from pathlib import Path
+from bootstrap import ensure_project_root_on_sys_path
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+ensure_project_root_on_sys_path()
 
 from tests.e2e import IntentToCompletionJourney, MultiAgentCollaborationJourney
-from tests.factories import HighLoadFactory
+from tests.fixtures import HighLoadFactory
 
 
 def print_header(text: str):
@@ -73,24 +73,22 @@ def demo_31_stress_test():
 
     # 并发测试
     print("\n  运行并发测试...")
-    import threading
+    from concurrent.futures import ThreadPoolExecutor
 
     errors = []
-    lock = threading.Lock()
 
-    def worker(thread_id):
-        try:
-            for _ in range(50):
-                HighLoadFactory.many_agents(1)
-        except Exception as e:
-            with lock:
+    def worker(thread_id: int):
+        del thread_id
+        for _ in range(50):
+            HighLoadFactory.many_agents(1)
+
+    with ThreadPoolExecutor(max_workers=5) as executor:
+        futures = [executor.submit(worker, i) for i in range(5)]
+        for future in futures:
+            try:
+                future.result()
+            except (RuntimeError, TypeError, ValueError) as e:
                 errors.append(e)
-
-    threads = [threading.Thread(target=worker, args=(i,)) for i in range(5)]
-    for t in threads:
-        t.start()
-    for t in threads:
-        t.join()
 
     print("  ✅ 并发线程：5")
     print(f"  ✅ 错误数：{len(errors)}")

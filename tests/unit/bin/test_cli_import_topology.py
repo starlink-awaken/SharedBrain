@@ -57,3 +57,12 @@ def test_cli_main_prefers_canonical_runtime_imports_for_optional_organs() -> Non
     assert '"-m",' in source
     assert '"organs.D_Gateway.organs.mcp_server"' in source
     assert "sys.path.insert(0, {repr(bos_root)})" not in source
+
+
+def test_ops_start_passive_workers_prefers_canonical_runtime_imports() -> None:
+    source = (_PROJECT_ROOT / "bin/ops/start_passive_workers.py").read_text(encoding="utf-8")
+
+    assert "from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import (" in source
+    assert "from nucleus.Z_Microkernel.organs.capability_registry import AgentCard, CapabilityRegistry" in source
+    assert "from bos_agent_router_bridge import" not in source
+    assert "from capability_registry import" not in source

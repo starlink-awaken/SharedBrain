@@ -1,35 +1,42 @@
 ---
-Type: Unknown
+Type: Charter
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
 Layer: L4
-Summary: Stability governance charter for continuous remediation of usability, quality,
-  and architecture debt.
+Domain: governance
+Module: reports
+Summary: Stability governance charter for continuous remediation of usability, quality, and architecture debt.
+Keywords:
+- governance
+- stability
+- charter
+- usability
+- quality
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(StabilityGovernanceCharter) :
+    Define(Goal)    : 定义稳定性与可用性治理专项的目标、范围、责任与持续推进方式
+    Define(Scope)   : usability、quality、architecture debt、truthfulness 与 remediation cadence
+□ (Charter_Operational ↔ Team_can_use_it_to_drive_continuous_stability_work)
+Constraint: "[!!] Governance charters must make scope, cadence, and accountability explicit"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 把本页作为稳定性治理专项章程来使用，优先关注治理目标、责任边界与执行节奏。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 需要确认稳定性治理专项的职责和范围时
+> 2. 需要让后续修复批次与治理章程保持一致时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
+> - 不要把章程文本直接当作完成报告；它定义的是持续机制，不是已完成清单
 
 
 

@@ -9,6 +9,7 @@ Layer: L3
 ---
 """
 from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -26,10 +27,9 @@ Demo 70-74: 故障排查与最佳实践演示
 前置条件：已完成行业解决方案 Demo
 """
 
-import sys
-from pathlib import Path
+from bootstrap import ensure_project_root_on_sys_path
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+ensure_project_root_on_sys_path()
 
 from tests.chaos import ChaosScenario, CPUOverloadInjector, ResilienceValidator
 

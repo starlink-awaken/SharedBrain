@@ -11,6 +11,15 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 """
 from __future__ import annotations
 
+if __name__ == "__main__" and __package__ is None:
+    import runpy as _runpy
+
+    from bootstrap import ensure_project_root_on_sys_path as _ensure_project_root_on_sys_path
+
+    _ensure_project_root_on_sys_path()
+    _runpy.run_module("bin.ops.start_passive_workers", run_name="__main__", alter_sys=True)
+    raise SystemExit(0)
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -24,20 +33,23 @@ import sys
 import threading
 import time
 
-# Setup paths
-BOS_ROOT = os.getcwd()
-sys.path.append(os.path.join(BOS_ROOT, "nucleus"))
-sys.path.append(os.path.join(BOS_ROOT, "organs"))
-sys.path.append(os.path.join(BOS_ROOT, "nucleus/Z-Microkernel/organs"))
+import click
+
+from bin.ops.bootstrap import ensure_project_root_on_sys_path
+from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import (
+    _ensure_db as ensure_bridge_db,
+)
+from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import (
+    register_node,
+)
+from nucleus.Z_Microkernel.organs.capability_registry import AgentCard, CapabilityRegistry
+
+BOS_ROOT = str(ensure_project_root_on_sys_path())
 
 # Force DB paths to local to avoid SMB I/O errors with WAL mode
 # Use absolute paths to avoid os.makedirs("") error
 os.environ["BOS_REGISTRY_DB"] = os.path.join(BOS_ROOT, "registry.db")
 os.environ["BOS_MESSAGES_DB"] = os.path.join(BOS_ROOT, "messages.db")
-
-import click
-from bos_agent_router_bridge import register_node
-from capability_registry import AgentCard, CapabilityRegistry
 
 
 def run_passive_worker(instance_id, persona, capabilities):
@@ -73,21 +85,7 @@ if __name__ == "__main__":
         os.remove(db_path)
 
     # Init schemas
-    try:
-        from Z_Microkernel.organs.bos_agent_router_bridge import _ensure_db as ensure_db_func
-
-        ensure_db_func()
-    except ImportError:
-        try:
-            import os
-            import sys
-
-            sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))
-            from bos_agent_router_bridge import _ensure_db as ensure_db_func
-
-            ensure_db_func()
-        except (OSError, ImportError):
-            pass
+    ensure_bridge_db()
 
     registry = CapabilityRegistry()
     registry.initialize()

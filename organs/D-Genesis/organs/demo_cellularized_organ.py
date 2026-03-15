@@ -12,8 +12,8 @@ Layer: L4
 from __future__ import annotations
 
 import logging
-import os
-import sys
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -28,17 +28,6 @@ import sys
 
 # 接入微内核底座
 _log = logging.getLogger(__name__)
-    # 尝试直接导入
-
-
-try:
-    # 尝试直接导入
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-except ImportError:
-    # 动态添加路径
-    root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../.."))
-    sys.path.append(os.path.join(root, "nucleus/Z-Microkernel/organs"))
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 
 # 模拟装饰器

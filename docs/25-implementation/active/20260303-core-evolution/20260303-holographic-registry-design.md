@@ -1,41 +1,39 @@
 ---
-Type: Documentation
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
-Updated: '2026-03-14'
+Owner: '@Prime'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: Auto-generated metadata for 20260303-holographic-registry-design.md
-Tags:
-- auto-metadata
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
-Domain: execution
-Resource: coordinator
+Summary: Holographic registry design for decoupled component discovery in core evolution.
+Tags:
+- implementation
+- core-evolution
+- registry
+- discovery
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(CoreEvolutionHolographicRegistryDesign) :
+    Define(Goal)    : 说明 holographic registry 如何支撑解耦发现与演化式注册
+    Define(Scope)   : 组件发现、注册抽象、解耦加载与相关设计边界
+□ (Registry_Design_Clear ↔ Contributors_can_explain_how_registry_abstractions_replace_fragile_coupling)
+Constraint: "[!!] Registry design docs must keep discovery abstractions distinct from concrete bootstrap hacks"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及组件发现、注册机制或解耦式加载时，参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 设计 registry 能力时
+> 2. 评审 registry 与 namespace 的协同关系时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把临时导入补丁重新包装成 registry 设计
 
 # Holographic Registry Design
 

@@ -1,32 +1,42 @@
 ---
-Type: Unknown
+Type: Report
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Layer: L4
+Domain: governance
+Module: reports
+Summary: Progress report for the architecture governance implementation rollout and remaining follow-up work.
+Keywords:
+- governance
+- progress
+- architecture
+- rollout
+- report
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(GovernanceImplementationProgressReport) :
+    Define(Goal)    : 跟踪架构治理实施过程中的阶段进展、验证动作与剩余工作
+    Define(Scope)   : progress milestones、validation commands、violation handling 与 rollout state
+□ (Progress_Traceable ↔ Readers_can_place_follow-up_work_against_the_original_governance_rollout)
+Constraint: "[!!] Progress reports must preserve what was completed versus what remained open"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 使用本页理解治理 rollout 进度与阶段边界，而不是把它当作最终完成态文档。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 需要确认某次治理推进处于哪个阶段时
+> 2. 需要复用当时的验证命令或检查流程时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
+> - 不要忽略文中的时间语境，把 progress 结论直接等同于当前仓库状态
 
 
 

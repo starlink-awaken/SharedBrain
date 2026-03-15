@@ -9,6 +9,7 @@ Layer: L3
 ---
 """
 from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -26,12 +27,11 @@ Demo 50-54: 业务场景演示合集
 前置条件：已完成核心场景 Demo
 """
 
-import sys
-from pathlib import Path
+from bootstrap import ensure_project_root_on_sys_path
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+ensure_project_root_on_sys_path()
 
-from tests.factories import AgentCardFactory, TaskRequestFactory
+from tests.fixtures import AgentCardFactory, TaskRequestFactory
 
 
 def print_header(text: str):
@@ -53,7 +53,7 @@ def demo_50_dev_workflow():
 
     requirement_agent = AgentCardFactory.create(
         persona="Requirement Analyst",
-        capabilities=["requirement.analysis", "task.breakdown"]
+        capabilities=["requirement.analysis", "task.breakdown"],
     )
     print(f"  ✅ 需求分析师：{requirement_agent.agent_id}")
 
@@ -64,7 +64,7 @@ def demo_50_dev_workflow():
     for i in range(5):
         task = TaskRequestFactory.create(
             required_capabilities=["code.develop"],
-            priority=1 if i < 2 else 2
+            priority=1 if i < 2 else 2,
         )
         tasks.append(task)
         print(f"  ✅ 任务 {i+1}: {task.task_id}")
@@ -74,11 +74,11 @@ def demo_50_dev_workflow():
 
     dev_agent = AgentCardFactory.create(
         persona="Developer",
-        capabilities=["code.develop", "code.review"]
+        capabilities=["code.develop", "code.review"],
     )
     print(f"  ✅ 开发者：{dev_agent.agent_id}")
 
-    for i, task in enumerate(tasks[:3]):
+    for i, _task in enumerate(tasks[:3]):
         print(f"  ✅ 开发任务 {i+1}: 完成")
 
     # 阶段 4: 测试验证
@@ -86,7 +86,7 @@ def demo_50_dev_workflow():
 
     test_agent = AgentCardFactory.create(
         persona="Test Engineer",
-        capabilities=["test.execute", "bug.report"]
+        capabilities=["test.execute", "bug.report"],
     )
     print(f"  ✅ 测试工程师：{test_agent.agent_id}")
 
@@ -98,7 +98,7 @@ def demo_50_dev_workflow():
 
     ops_agent = AgentCardFactory.create(
         persona="DevOps Engineer",
-        capabilities=["deploy.execute", "monitor.setup"]
+        capabilities=["deploy.execute", "monitor.setup"],
     )
     print(f"  ✅ 运维工程师：{ops_agent.agent_id}")
     print("  ✅ 部署状态：成功")

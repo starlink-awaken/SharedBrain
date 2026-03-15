@@ -1,39 +1,39 @@
 ---
-Type: Documentation
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
-Updated: '2026-03-14'
+Owner: '@Prime'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: Auto-generated metadata for technical-spec.md
-Tags:
-- auto-metadata
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Summary: Technical specification for the role-worker collaboration enhancement project.
+Tags:
+- implementation
+- technical-spec
+- roles
+- workers
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(RoleWorkerEnhancementTechnicalSpec) :
+    Define(Goal)    : 说明 role-worker 协作增强的核心技术方案与实现约束
+    Define(Scope)   : 运行时状态拆分、持久化、交互机制与扩展能力
+□ (Technical_Spec_Clear ↔ Contributors_can_align_implementation_with_the_intended_system_changes)
+Constraint: "[!!] Technical specs must preserve stable intent while allowing detailed implementation planning"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及 role-worker 协作增强的总体技术方案时，优先参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 对照项目技术目标与实现面时
+> 2. 评审跨模块技术变更时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把细节子设计与总技术规格互相替代
 
 # Role-Worker 协作机制增强技术方案
 

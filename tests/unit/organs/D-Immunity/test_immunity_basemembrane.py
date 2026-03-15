@@ -21,6 +21,7 @@ from __future__ import annotations
 # Tests that D-Immunity organs inherit BaseMembrane correctly
 import os
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -54,6 +55,7 @@ except ImportError:
     OrganBaseMembrane = None  # type: ignore[assignment]
 
 BASE_MEMBRANE_TYPES = tuple(_base_membrane_types) or (object,)
+PROJECT_ROOT = Path(__file__).resolve().parents[4]
 
 
 def _assert_base_membrane_instance(obj, organ_label: str) -> None:
@@ -219,6 +221,25 @@ class TestRolePermissionManagerBaseMembrane:
         from organs.D_Immunity.organs.permission_checker import RolePermissionManager
         obj = RolePermissionManager(db_path=tmp_db)
         _assert_base_membrane_instance(obj, "RolePermissionManager")
+
+
+class TestImmunityControllerBaseMembrane:
+    def test_immunity_controller_is_base_membrane(self):
+        from organs.D_Immunity.organs.main_controller import ImmunityController
+
+        obj = ImmunityController()
+        _assert_base_membrane_instance(obj, "ImmunityController")
+
+    def test_immunity_controller_validate_internal_state(self):
+        from organs.D_Immunity.organs.main_controller import ImmunityController
+
+        assert ImmunityController().validate_internal_state() is True
+
+
+def test_immunity_main_controller_source_avoids_path_injection() -> None:
+    source = (PROJECT_ROOT / "organs/D-Immunity/organs/main_controller.py").read_text(encoding="utf-8")
+    assert "sys.path.insert" not in source
+    assert "sys.path.append" not in source
 
     def test_has_metadata_path(self, tmp_db):
         from organs.D_Immunity.organs.permission_checker import RolePermissionManager

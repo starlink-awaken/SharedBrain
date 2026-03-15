@@ -15,10 +15,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 from __future__ import annotations
 
 import os
-import sys
-
-sys.path.insert(0, "organs/D-Genesis/organs")
-
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -52,7 +48,7 @@ class TestGenesis:
     @pytest.fixture
     def genesis(self, db_path):
         """初始化Genesis实例"""
-        from demo_cellularized_organ import DemoCellularizedOrgan
+        from organs.D_Genesis.organs.demo_cellularized_organ import DemoCellularizedOrgan
 
         return DemoCellularizedOrgan(db_path)
 

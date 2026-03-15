@@ -1,14 +1,8 @@
 from __future__ import annotations
 
 import logging
-import os
-import sys
-from pathlib import Path
 
-try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-except ImportError:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # type: ignore[no-redef]
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 
@@ -58,21 +52,13 @@ Authority: organs/D-Economy/AGENTS.md
 # 功能 ⊢ {EU_Management, Nectar_Rewarding, Resource_Quoting}
 # ```
 
-# --- 🚀 B-OS 神经自动接驳块 (Auto-Ignition) ---
-def _auto_ignite():
-    root = os.environ.get("BOS_ROOT", os.getcwd())
-    paths = [os.path.join(root, "nucleus/Z-Microkernel/organs"), os.path.join(root, "organs/D-Genesis/organs")]
-    for p in paths:
-        if p not in sys.path: sys.path.append(p)
-_auto_ignite()
-# ----------------------------------------------
-
 class EconomyController(BaseMembrane):
     def __init__(self, db_path: str | None = None) -> None:  # db_path accepted for test compat
         super().__init__(metadata_path="D-Economy/organs/main_controller.py")
         _log.info("✨ [Organ] Economy Controller activated.")
 
-    def validate_internal_state(self) -> bool: return True
+    def validate_internal_state(self) -> bool:
+        return True
 
 if __name__ == "__main__":
     ctrl = EconomyController()

@@ -14,6 +14,8 @@ from __future__ import annotations
 # Verifies that all converted service classes properly inherit and initialise
 # BaseMembrane, AND that core D-Excretion functionality is intact.
 # =============================================================================
+from pathlib import Path
+
 import pytest
 
 # ---------------------------------------------------------------------------
@@ -69,6 +71,9 @@ def _assert_membrane_attrs(obj) -> None:
     assert hasattr(obj, "metadata_path"), f"{cls} missing metadata_path"
     assert isinstance(obj.organ_id, str) and len(obj.organ_id) > 0
     assert isinstance(obj.organ_name, str) and len(obj.organ_name) > 0
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[4]
 
 
 # ===========================================================================
@@ -161,6 +166,46 @@ class TestDistillerDaemonCompliance:
     def test_call_returns_dict(self, distiller_daemon):
         result = distiller_daemon.call("distill")
         assert isinstance(result, dict)
+
+    def test_source_uses_canonical_ledger_imports(self):
+        source = (
+            PROJECT_ROOT / "organs/D-Excretion/organs/distiller_daemon.py"
+        ).read_text(encoding="utf-8")
+        assert "sys.path.append" not in source
+        assert "from energy_ledger import Ledger" not in source
+        assert 'importlib.import_module("organs.D_Economy.organs.energy_ledger")' in source
+
+    def test_run_cycle_sleeps_when_eu_is_low(self, distiller_daemon, monkeypatch):
+        class FakeLedger:
+            def get_balance(self):
+                return 100.0
+
+        monkeypatch.setattr(distiller_daemon, "_ledger", FakeLedger())
+        assert distiller_daemon.run_cycle() is False
+
+    def test_run_cycle_records_metabolism_when_eu_is_high(self, distiller_daemon, monkeypatch):
+        calls = []
+
+        class FakeLedger:
+            def get_balance(self):
+                return 5000.0
+
+            def deduct_eu(self, **kwargs):
+                calls.append(("deduct", kwargs))
+                return {"status": "success", "success": True, "balance": 4980.0}
+
+            def credit_eu(self, amount, memo=""):
+                calls.append(("credit", {"amount": amount, "memo": memo}))
+                return {"status": "success", "success": True, "balance": 4982.0}
+
+        monkeypatch.setattr(distiller_daemon, "_ledger", FakeLedger())
+
+        assert distiller_daemon.run_cycle() is True
+        assert calls[0][0] == "deduct"
+        assert calls[0][1]["operation"] == "DISTILLER_DAEMON"
+        assert calls[1][0] == "credit"
+        assert calls[1][1]["amount"] == 2.0
+        assert "Daemon performed background knowledge cleanup." in calls[1][1]["memo"]
 
 
 # ===========================================================================

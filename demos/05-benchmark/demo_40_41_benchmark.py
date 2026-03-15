@@ -9,6 +9,7 @@ Layer: L3
 ---
 """
 from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -25,14 +26,18 @@ Demo 40-41: 性能基准演示
 运行时间：10 分钟
 """
 
-import sys
 import time
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+from bootstrap import ensure_project_root_on_sys_path
 
-from tests.benchmark.test_regression import PerformanceBaseline, measure_latency, measure_throughput
-from tests.factories import AgentCardFactory, EconomyFactory, HighLoadFactory, MemoryFactory
+ensure_project_root_on_sys_path()
+
+from tests.fixtures import AgentCardFactory, EconomyFactory, HighLoadFactory, MemoryFactory
+from tests.performance.test_regression import (
+    PerformanceBaseline,
+    measure_latency,
+    measure_throughput,
+)
 
 
 def print_header(text: str):
@@ -88,7 +93,7 @@ def demo_41_throughput():
     print(f"  ✅ Agent 创建吞吐量：{agent_tps} ops/s")
 
     # Task 创建吞吐量
-    from tests.factories import TaskRequestFactory
+    from tests.fixtures import TaskRequestFactory
 
     def create_task():
         return TaskRequestFactory.create()

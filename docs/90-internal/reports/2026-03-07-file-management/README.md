@@ -1,12 +1,14 @@
 ---
-Type: Unknown
+Type: Index
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
-Updated: '2026-03-07'
+Owner: '@Prime'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
 Layer: L4
-Summary: File Management Architecture Implementation - Complete 5-Phase Project
+Domain: reports
+Module: file-management
+Summary: Index for the file-management architecture implementation wave and its proposal, implementation, migration, and completion reports.
 Created: '2026-03-07'
 Tags:
 - file-management
@@ -18,25 +20,23 @@ Tags:
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(FileManagementReportIndex) :
+    Define(Goal)    : 为文件管理架构实施波次提供导航入口与报告分层说明
+    Define(Scope)   : proposal、implementation、final migration、summary 与 completion notice
+□ (Report_Set_Navigable ↔ Contributors_can_find_the_right_file_management_record_quickly)
+Constraint: "[!!] Index docs must clarify the report set structure before readers descend into individual records"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 先通过本页确定 file-management 子报告的职责，再进入具体明细文档。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 需要快速了解文件管理架构这一波次包含哪些报告时
+> 2. 需要定位 proposal、实施报告或完成通知时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把索引页中的概览信息误当成每份子报告的完整细节
 
 # File Management Architecture Implementation
 

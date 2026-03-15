@@ -6,23 +6,8 @@
 from __future__ import annotations
 
 import logging
-import os
-import sys
-from typing import Any
 
-# mypy: disable-error-code=no-redef
-
-try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane
-except ImportError:
-    class _BaseMembrane(BaseMembrane):
-        def __init__(self, metadata_path: str = "unknown", **kwargs: Any) -> None:
-            super().__init__()
-            pass
-
-        def validate_internal_state(self) -> bool:
-            return True
-
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 """
 ---
@@ -69,24 +54,10 @@ Authority: organs/D-Immunity/AGENTS.md
 # 功能 ⊢ {ScanThreats, QuarantineEvents, HealSystem}
 # ```
 
-# --- 🚀 B-OS 神经自动接驳块 (Auto-Ignition) ---
-_log = logging.getLogger(__name__)
-def _auto_ignite() -> None:
-    root = os.environ.get("BOS_ROOT", os.getcwd())
-    paths = [
-        os.path.join(root, "nucleus/Z-Microkernel/organs"),
-        os.path.join(root, "organs/D-Genesis/organs"),
-    ]
-    for p in paths:
-        if p not in sys.path:
-            sys.path.append(p)
-_auto_ignite()
-# ----------------------------------------------
-
 _log = logging.getLogger(__name__)
 
 
-class ImmunityController(_BaseMembrane):
+class ImmunityController(BaseMembrane):
     def __init__(self) -> None:
         super().__init__(metadata_path="D-Immunity/organs/main_controller.py")
         _log.info("✨ [Organ] Immunity Controller activated.")

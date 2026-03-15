@@ -9,6 +9,7 @@ Layer: L3
 ---
 """
 from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -18,34 +19,25 @@ from __future__ import annotations
 # 功能 ⊢ {Demo_Enhanced, Enhanced_Uri, Uri_Init}
 # =============================================================================
 
-"""
-Test script to validate the enhanced URIRouter functionality
-"""
+"""Test script to validate the enhanced URIRouter functionality."""
 
+import asyncio
+import logging
 import sys
-from pathlib import Path
 
 import pytest
+from bootstrap import ensure_project_root_on_sys_path
 
 pytestmark = pytest.mark.skip(
     reason="diagnostic script — run manually for enhanced URIRouter validation"
 )
 
-# Use dynamic path; load from canonical location
-_MICROKERNEL_PATH = str(
-    Path(__file__).resolve().parent.parent.parent / "nucleus" / "Z-Microkernel" / "organs"
-)
-if _MICROKERNEL_PATH not in sys.path:
-    sys.path.insert(0, _MICROKERNEL_PATH)
+ensure_project_root_on_sys_path()
 
-# Remove stale cached module so we always get the enhanced version
-if "uri_router" in sys.modules:
-    del sys.modules["uri_router"]
-
-from uri_router import URIRouter
+from nucleus.Z_Microkernel.organs.uri_router import URIRouter
 
 
-def dummy_handler(*args, **kwargs):
+def dummy_handler(*_args, **_kwargs):
     """Simple test handler"""
     return {"status": "ok", "result": "dummy_handler_called"}
 
@@ -81,11 +73,8 @@ def test_enhanced_features():
     # Test 3: Test route resolution with performance monitoring
     print("\n[3] Testing route resolution with performance monitoring...")
     for i in range(3):
-        try:
-            result = router.resolve("bos://test/handler1")
-            print(f"   Resolution attempt {i + 1}: Success - {type(result).__name__}")
-        except Exception as e:
-            print(f"   Resolution attempt {i + 1}: Failed - {e}")
+        result = asyncio.run(router.resolve("bos://test/handler1"))
+        print(f"   Resolution attempt {i + 1}: Success - {type(result).__name__}")
 
     # Check metrics after resolution
     metrics_after_resolve = router.get_metrics()
@@ -100,10 +89,8 @@ def test_enhanced_features():
 
     # Multiple resolves of the same URI should increase cache hits
     for i in range(5):
-        try:
-            router.resolve("bos://cache/test-handler")
-        except Exception as e:
-            print(f"   Cache resolve attempt {i + 1}: Failed - {e}")
+        asyncio.run(router.resolve("bos://cache/test-handler"))
+        print(f"   Cache resolve attempt {i + 1}: Success")
 
     cache_stats_after = router.get_route_cache_stats()
     print(f"   Cache stats after resolves: {cache_stats_after}")
@@ -111,11 +98,16 @@ def test_enhanced_features():
     # Test 5: Test error handling and error metrics
     print("\n[5] Testing error handling and error metrics...")
     initial_error_count = metrics_after_resolve["uri_router"]["resolve_error"]
+    router_logger = logging.getLogger("nucleus.Z_Microkernel.organs.uri_router")
+    was_disabled = router_logger.disabled
     try:
-        router.resolve("bos://nonexistent/domain")  # This should raise an error
+        router_logger.disabled = True
+        asyncio.run(router.resolve("bos://nonexistent/domain"))  # This should raise an error
         print("   ERROR: Expected exception was not raised")
-    except Exception as e:
+    except KeyError as e:
         print(f"   Correctly caught exception: {type(e).__name__}: {e}")
+    finally:
+        router_logger.disabled = was_disabled
 
     metrics_after_error = router.get_metrics()
     print(

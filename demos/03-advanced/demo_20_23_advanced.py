@@ -9,6 +9,7 @@ Layer: L3
 ---
 """
 from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -25,14 +26,13 @@ Demo 20-23: 高级功能演示合集
 运行时间：15 分钟
 """
 
-import sys
-from pathlib import Path
+from bootstrap import ensure_project_root_on_sys_path
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+ensure_project_root_on_sys_path()
 
 from tests.chaos import ChaosScenario, CPUOverloadInjector, ResilienceValidator
 from tests.e2e import IntentToCompletionJourney
-from tests.factories import LargeScaleFactory, LifecycleScenarioFactory
+from tests.fixtures import LargeScaleFactory, LifecycleScenarioFactory
 
 
 def print_header(text: str):
@@ -92,6 +92,7 @@ def demo_23_chaos_resilience():
 
     class MockSystem:
         healthy = True
+
         def health_check(self):
             return "healthy" if self.healthy else "failed"
 

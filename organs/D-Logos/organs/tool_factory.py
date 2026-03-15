@@ -10,10 +10,11 @@ Summary: 'Neural Growth Circuit - Tool Factory for autonomous code generation, v
 """
 from __future__ import annotations
 
+import importlib
+import importlib.util
 import logging
 import os
 import sys
-import importlib.util
 from typing import Any
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -41,7 +42,8 @@ class ToolFactory(BaseMembrane):
         
         # 1. Call D-Genesis to synthesize the code
         try:
-            from organs.D_Genesis.organs.evolution_forge import global_forge
+            forge_module = importlib.import_module("organs.D_Genesis.organs.evolution_forge")
+            global_forge = forge_module.global_forge
             synthesis_result = global_forge.synthesize_new_tool(tool_name, failure_context)
             
             if synthesis_result.get("status") != "success":
@@ -83,9 +85,9 @@ class ToolFactory(BaseMembrane):
                 
             # 3. Register tool globally (Integration with D-Execution ToolRegistry)
             try:
-                from organs.D_Execution.organs.tool_registry import ToolRegistry
-                registry = ToolRegistry()
-                registry.register_tool(
+                registry_module = importlib.import_module("organs.D_Execution.organs.tool_registry")
+                registry = registry_module.ToolRegistry()
+                registry.register_function(
                     name=tool_name,
                     description=f"Autonomously generated tool: {tool_name}",
                     handler=module.execute_tool

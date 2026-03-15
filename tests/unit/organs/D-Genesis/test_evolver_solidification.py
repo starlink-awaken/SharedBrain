@@ -19,18 +19,10 @@ from __future__ import annotations
 # =============================================================================
 import json
 import os
-import sys
 import tempfile
 import unittest
-from pathlib import Path
 
-# --- 🚀 B-OS 环境神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT))
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Genesis/organs"))
-
-from autonomous_evolver import AutonomousEvolver
+from organs.D_Genesis.organs.autonomous_evolver import AutonomousEvolver
 
 
 class TestEvolverSolidification(unittest.TestCase):

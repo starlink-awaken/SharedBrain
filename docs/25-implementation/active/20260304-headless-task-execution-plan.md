@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
+Updated: '2026-03-14'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 20260304-headless-task-execution-plan.md'
-Tags:
-- auto-metadata
 Authority: docs/AGENTS.md
+Summary: Active implementation plan for headless task execution workflows.
+Tags:
+- implementation
+- headless
+- task-execution
+- workflows
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(HeadlessTaskExecutionPlan) :
+    Define(Goal)    : 规划 headless task execution 的实现路径与运行边界
+    Define(Scope)   : 无头任务执行、调度工作流与相关系统约束
+□ (Headless_Plan_Clear ↔ Contributors_can_understand_the_target_execution_flow_without_ui_dependencies)
+Constraint: "[!!] Headless execution plans must make runtime assumptions and operator boundaries explicit"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及无头任务执行、后台调度或非交互式工作流时，参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 设计 headless task flows 时
+> 2. 审视非交互运行边界和依赖时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要将 headless 计划与交互式 CLI 假设混在一起
 
 # Plan: Implement Headless Task Execution for Multiple AI Coding Tools
 

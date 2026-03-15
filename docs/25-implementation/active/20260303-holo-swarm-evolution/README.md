@@ -1,35 +1,35 @@
 ---
-Type: Unknown
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
 Author: Sisyphus (@Prime Avatar)
 Date: 2026-03-03
-Summary: 'Holo-Swarm 3.0: 架构演进与全息数字生命体的落地实现'
+Summary: Holo-Swarm 3.0 architecture evolution and implementation landing plan.
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(HoloSwarmEvolutionPlan) :
+    Define(Goal)    : 描述 Holo-Swarm 3.0 的架构演进目标与落地实现方向
+    Define(Scope)   : 群体调度、记忆隔离、算力代谢与自我演化能力的实现规划
+□ (Plan_Clear ↔ Readers_can_connect_the_holo_swarm_vision_to_the_target_implementation_scope)
+Constraint: "[!!] Evolution plans must distinguish strategic capability targets from already delivered runtime behavior"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及 Holo-Swarm 3.0 的演进方向或实现规划时，参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 评估群体智能架构演进时
+> 2. 连接 role-worker 解耦与 swarm 调度能力时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
+> - 不要把演进方案里的愿景能力表述为当前默认可用功能
 
 
 

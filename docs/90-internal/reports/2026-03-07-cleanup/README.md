@@ -1,12 +1,14 @@
 ---
-Type: Unknown
+Type: Index
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
-Updated: '2026-03-07'
+Owner: '@Prime'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
 Layer: L4
-Summary: Code Cleanup Project - Deprecated Files and Compatibility Layers
+Domain: reports
+Module: cleanup
+Summary: Index and overview for the 2026-03-07 cleanup project covering deprecated files and compatibility-layer removal.
 Created: '2026-03-07'
 Tags:
 - cleanup
@@ -18,25 +20,23 @@ Tags:
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(CleanupProjectIndex) :
+    Define(Goal)    : 为 2026-03-07 cleanup 项目的报告集提供导航与上下文入口
+    Define(Scope)   : deprecated 文件清理、兼容层清理、完成通知与迁移说明
+□ (Cleanup_Report_Set_Navigable ↔ Readers_can_locate_the_correct_cleanup_record_without_manual_search)
+Constraint: "[!!] Report indexes must clarify the scope and boundaries of the cleanup wave they summarize"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 先通过本索引确认 cleanup 项目的子报告分工，再进入具体报告。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 需要快速定位 deprecated / compatibility cleanup 具体结案文档时
+> 2. 需要理解这轮 cleanup 项目包含哪些交付面时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要绕过索引直接推断所有 cleanup 文档都表达同一种结论
 
 # Code Cleanup Project
 

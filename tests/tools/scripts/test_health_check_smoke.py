@@ -24,26 +24,18 @@ Health Check 冒烟测试
 验证 Phase 2 健康检查和 metrics 集成是否正常工作
 """
 
-import importlib.util
-import os
-import sys
 from pathlib import Path
 
-# Add project root
-BOS_ROOT = Path(os.getcwd())
+from bootstrap import ensure_project_root_on_sys_path
 
-# Import using importlib to handle hyphenated directory names
-hc_spec = importlib.util.spec_from_file_location(
-    "health_check", str(BOS_ROOT / "organs/D-Immunity/organs/health_check.py")
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+ensure_project_root_on_sys_path(PROJECT_ROOT)
+
+from organs.D_Immunity.organs.health_check import (
+    HealthCheck,
+    HealthStatus,
+    get_health_check,
 )
-health_check_module = importlib.util.module_from_spec(hc_spec)
-# [Fix] Register module in sys.modules so dataclasses can find its namespace during execution
-sys.modules["health_check"] = health_check_module
-hc_spec.loader.exec_module(health_check_module)
-
-HealthCheck = health_check_module.HealthCheck
-HealthStatus = health_check_module.HealthStatus
-get_health_check = health_check_module.get_health_check
 
 print("=" * 80)
 print("🏥 Phase 2 - Health Check & Metrics Integration Smoke Test")
@@ -51,7 +43,8 @@ print("=" * 80)
 
 # Test 1: Initialization
 print("\n[1/6] 测试 HealthCheck 初始化...")
-hc = HealthCheck()
+hc = get_health_check()
+assert isinstance(hc, HealthCheck)
 print("   ✅ HealthCheck 初始化成功")
 
 # Test 2: Component Registration
@@ -114,7 +107,7 @@ print("  ✓ get_component_status() - 返回组件状态")
 print("  ✓ health_check_endpoint() - 完整健康检查响应")
 print("  ✓ 集成现有的 metrics 系统 (nucleus/Z-Spore/engine/metrics.py)")
 print("\n📁 文件位置:")
-print("  - 健康检查模块: nucleus/Z-Microkernel/organs/health_check.py")
-print("  - 健康检查测试: tests/unit/Z-Microkernel/organs/test_health_check.py")
-print("  - 集成测试: tests/unit/Z-Microkernel/organs/test_metrics_integration.py")
+print("  - 健康检查模块: organs/D-Immunity/organs/health_check.py")
+print("  - 健康检查测试: tests/unit/nucleus/Z-Microkernel/organs/test_health_check.py")
+print("  - 集成测试: tests/unit/nucleus/Z-Microkernel/organs/test_health_metrics_import_hygiene.py")
 print("=" * 80)

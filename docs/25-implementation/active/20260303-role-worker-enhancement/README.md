@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for README.md'
-Tags:
-- auto-metadata
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Summary: Project index for the role-worker collaboration enhancement initiative.
+Tags:
+- implementation
+- roles
+- workers
+- collaboration
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(RoleWorkerEnhancementProject) :
+    Define(Goal)    : 统筹 role-worker 协作机制增强项目的设计、评审与任务执行入口
+    Define(Scope)   : 技术方案、phase 设计、任务清单、review 与子设计文档
+□ (Project_Navigation_Clear ↔ Contributors_can_find_the_right_enhancement_artifact_without_context_loss)
+Constraint: "[!!] Project indexes must preserve the relationship between design, review, and execution artifacts"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及 role-worker 协作机制增强项目整体结构时，先从本页进入。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 查找 enhancement 项目的设计、review 或任务文档时
+> 2. 需要理解项目分层结构与推进顺序时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把 review、design、tasks 三类文档混为同一种 artifact
 
 # Role-Worker 协作机制增强项目
 

@@ -9,6 +9,7 @@ Layer: L3
 ---
 """
 from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -26,25 +27,24 @@ Demo 50-54: 真实业务场景演示
 前置条件：已完成核心场景 Demo
 """
 
-import sys
-from pathlib import Path
+from bootstrap import ensure_project_root_on_sys_path
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+ensure_project_root_on_sys_path()
 
-from tests.benchmark.test_regression import measure_latency
 from tests.contracts import (
     BOSURIContractValidator,
     MembraneContractValidator,
     SymphonyContractValidator,
 )
 from tests.e2e import MultiAgentCollaborationJourney
-from tests.factories import (
+from tests.fixtures import (
     AgentCardFactory,
     EconomyFactory,
     ImmunityFactory,
     MemoryFactory,
     TaskRequestFactory,
 )
+from tests.performance.test_regression import measure_latency
 
 
 def print_header(text: str):
@@ -67,7 +67,7 @@ def demo_50_real_dev_workflow():
     requirement_agent = AgentCardFactory.create(
         persona="Requirement Analyst",
         capabilities=["requirement.analysis", "task.breakdown"],
-        agent_id="req-analyst-001"
+        agent_id="req-analyst-001",
     )
 
     # 真实验证 Agent 创建
@@ -83,7 +83,7 @@ def demo_50_real_dev_workflow():
         task = TaskRequestFactory.create(
             task_id=f"task-{i:03d}",
             required_capabilities=["code.develop"],
-            priority=1 if i < 2 else 2
+            priority=1 if i < 2 else 2,
         )
         tasks.append(task)
         # 真实验证
@@ -101,14 +101,14 @@ def demo_50_real_dev_workflow():
             "type": "debit",
             "amount": -10.0,
             "task_id": task.task_id,
-            "operation": "TASK_EXECUTION"
+            "operation": "TASK_EXECUTION",
         })
 
     # 真实奖励 Nectar
     economy.transactions.append({
         "type": "credit",
         "amount": 100.0,
-        "memo": "Sprint completion"
+        "memo": "Sprint completion",
     })
 
     final_balance = economy.initial_balance + sum(t["amount"] for t in economy.transactions)
@@ -183,7 +183,7 @@ class CI_Pipeline(BaseMembrane):
     def create_ci_agent():
         return AgentCardFactory.create(
             persona="CI Runner",
-            capabilities=["ci.run", "test.execute"]
+            capabilities=["ci.run", "test.execute"],
         )
 
     latency = measure_latency(create_ci_agent, iterations=100)
@@ -210,7 +210,7 @@ def demo_52_real_team_collab():
     for role, persona in roles.items():
         agent = AgentCardFactory.create(
             persona=persona,
-            agent_id=f"team-{role}"
+            agent_id=f"team-{role}",
         )
         team_agents[role] = agent
         # 真实验证
@@ -224,12 +224,12 @@ def demo_52_real_team_collab():
     for i, (role, agent) in enumerate(team_agents.items()):
         task = TaskRequestFactory.create(
             task_id=f"team-task-{i:03d}",
-            required_capabilities=agent.capabilities[:1]
+            required_capabilities=agent.capabilities[:1],
         )
         assignments.append({
             "task": task,
             "assignee": agent,
-            "role": role
+            "role": role,
         })
         print(f"  ✅ {role}: {task.task_id}")
 
@@ -253,7 +253,7 @@ def demo_52_real_team_collab():
             "type": "credit",
             "amount": 100.0 * (i + 1),
             "agent_id": assignment["assignee"].agent_id,
-            "memo": f"Task {i} completion"
+            "memo": f"Task {i} completion",
         })
 
     total_earnings = sum(t["amount"] for t in team_economy.transactions if t["type"] == "credit")

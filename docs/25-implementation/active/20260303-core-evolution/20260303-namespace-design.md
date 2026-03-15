@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 20260303-namespace-design.md'
-Tags:
-- auto-metadata
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Summary: Namespace design proposal for converging SharedBrain B-OS toward a PEP 420 model.
+Tags:
+- implementation
+- core-evolution
+- namespace
+- pep-420
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(CoreEvolutionNamespaceDesign) :
+    Define(Goal)    : 描述 SharedBrain 向 PEP 420 namespace 结构演进的设计方案
+    Define(Scope)   : 物理结构、包命名、迁移目标与导入边界
+□ (Namespace_Design_Clear ↔ Contributors_can_reason_about_the_target_package_topology)
+Constraint: "[!!] Namespace design docs must preserve canonical import boundaries while removing path hacks"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及 namespace 结构、包拓扑或导入边界时，参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 设计新的包命名与目录拓扑时
+> 2. 评审 path hack 替代方案时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要让 namespace 设计引入新的边界反转
 
 # SharedBrain B-OS Namespace Design (PEP 420)
 

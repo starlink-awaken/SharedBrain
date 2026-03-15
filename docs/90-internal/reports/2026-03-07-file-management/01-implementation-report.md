@@ -1,13 +1,14 @@
 ---
-Type: Unknown
+Type: Report
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
-Updated: '2026-03-07'
+Owner: '@Prime'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
 Layer: L4
-Summary: File Management Architecture Implementation Report - All 5 Phases Complete
-  (21 databases migrated, 42 files updated, full automation)
+Domain: reports
+Module: file-management
+Summary: File-management architecture implementation report covering all five phases, migrations, and automation work.
 Created: '2026-03-07'
 Tags:
 - implementation
@@ -19,25 +20,23 @@ Tags:
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(FileManagementImplementationReport) :
+    Define(Goal)    : 记录文件管理架构实施过程、迁移规模与自动化落地情况
+    Define(Scope)   : five-phase rollout、数据库迁移、文件更新、自动化脚本与验证结果
+□ (Implementation_Context_Preserved ↔ Team_can_reconstruct_how_the_file_management_wave_was_executed)
+Constraint: "[!!] Implementation reports must capture both rollout mechanics and validation evidence"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 使用本页时，重点关注 file-management 方案是如何被实施和验证的。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 需要回顾五阶段实施波次做了什么时
+> 2. 需要复用迁移和自动化落地方法时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要在未核对当前仓库状态的情况下，把历史实施规模当作当前实时统计
 
 # File Management Architecture Implementation Report
 

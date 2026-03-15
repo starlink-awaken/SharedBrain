@@ -24,15 +24,9 @@ Validates parsing, schema enforcement, and missing-context detection
 for AGENTS.md files.
 """
 
-import sys
 from pathlib import Path
 
-# Ensure repo root is importable regardless of where pytest is invoked from.
-_REPO_ROOT = Path(__file__).parent.parent.parent.parent.parent
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
-
-from organs.D_Logos.organs.context_compiler import (  # noqa: E402
+from organs.D_Logos.organs.context_compiler import (
     ValidationResult,
     find_missing_contexts,
     parse_agents_file,

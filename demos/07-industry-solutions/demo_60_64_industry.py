@@ -9,6 +9,7 @@ Layer: L3
 ---
 """
 from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -26,12 +27,11 @@ Demo 60-64: 行业解决方案演示
 前置条件：已完成业务场景 Demo
 """
 
-import sys
-from pathlib import Path
+from bootstrap import ensure_project_root_on_sys_path
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+ensure_project_root_on_sys_path()
 
-from tests.factories import AgentCardFactory
+from tests.fixtures import AgentCardFactory
 
 
 def print_header(text: str):
@@ -53,7 +53,7 @@ def demo_60_finance():
 
     risk_agent = AgentCardFactory.create(
         persona="Risk Analyst",
-        capabilities=["risk.assessment", "fraud.detection"]
+        capabilities=["risk.assessment", "fraud.detection"],
     )
 
     print(f"  ✅ 风险评估 Agent: {risk_agent.agent_id}")
@@ -65,7 +65,7 @@ def demo_60_finance():
 
     trade_agent = AgentCardFactory.create(
         persona="Trading Agent",
-        capabilities=["trade.execute", "market.analysis"]
+        capabilities=["trade.execute", "market.analysis"],
     )
 
     print(f"  ✅ 交易 Agent: {trade_agent.agent_id}")
@@ -91,7 +91,7 @@ def demo_61_ecommerce():
 
     recommend_agent = AgentCardFactory.create(
         persona="Recommendation Agent",
-        capabilities=["recommendation.ml", "user.analysis"]
+        capabilities=["recommendation.ml", "user.analysis"],
     )
 
     print(f"  ✅ 推荐 Agent: {recommend_agent.agent_id}")
@@ -103,7 +103,7 @@ def demo_61_ecommerce():
 
     order_agent = AgentCardFactory.create(
         persona="Order Processing Agent",
-        capabilities=["order.process", "inventory.check"]
+        capabilities=["order.process", "inventory.check"],
     )
 
     print(f"  ✅ 订单 Agent: {order_agent.agent_id}")
@@ -129,7 +129,7 @@ def demo_62_data_analytics():
 
     data_agent = AgentCardFactory.create(
         persona="Data Engineer",
-        capabilities=["data.collect", "etl.process"]
+        capabilities=["data.collect", "etl.process"],
     )
 
     print(f"  ✅ 数据 Agent: {data_agent.agent_id}")
@@ -141,7 +141,7 @@ def demo_62_data_analytics():
 
     analytics_agent = AgentCardFactory.create(
         persona="Data Analyst",
-        capabilities=["data.analyze", "insight.generate"]
+        capabilities=["data.analyze", "insight.generate"],
     )
 
     print(f"  ✅ 分析 Agent: {analytics_agent.agent_id}")
@@ -167,7 +167,7 @@ def demo_63_iot():
 
     iot_agent = AgentCardFactory.create(
         persona="IoT Manager",
-        capabilities=["device.manage", "sensor.read"]
+        capabilities=["device.manage", "sensor.read"],
     )
 
     print(f"  ✅ IoT Agent: {iot_agent.agent_id}")

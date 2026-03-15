@@ -1,12 +1,14 @@
 ---
-Type: Unknown
+Type: Notice
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
-Updated: '2026-03-07'
+Owner: '@Prime'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
 Layer: L4
-Summary: Deprecated 代码清理完成通知
+Domain: reports
+Module: cleanup
+Summary: 中文通知，说明 deprecated 代码清理已完成、迁移建议与后续动作。
 Created: '2026-03-07'
 Tags:
 - cleanup
@@ -18,25 +20,23 @@ Tags:
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(DeprecatedCodeCleanupNoticeZh) :
+    Define(Goal)    : 以中文通知形式说明 deprecated 代码清理完成情况与迁移建议
+    Define(Scope)   : 清理结果、推荐新用法、旧接口替代方式与后续维护动作
+□ (Cleanup_Notice_Actionable ↔ Readers_can_follow_the_notice_to_finish_remaining_migration_work)
+Constraint: "[!!] Completion notices must keep migration guidance explicit and operational"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 将本页作为中文完成通知阅读，重点关注对旧 API 使用者的迁移指引。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 需要用中文向协作者说明这轮 deprecated cleanup 已完成时
+> 2. 需要查找旧接口对应的新写法时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要只读取通知标题就假设所有兼容迁移已在全部调用点完成
 
 # 🎉 Deprecated 代码清理完成通知
 

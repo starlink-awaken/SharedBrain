@@ -17,7 +17,9 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 OVERVIEW_DOCS = [
+    "docs/AGENTS.md",
     "docs/README.md",
+    "docs/00-overview/01-product-overview.md",
     "docs/00-overview/02-quick-start.md",
     "docs/00-overview/03-contributing.md",
     "docs/00-overview/04-code-of-conduct.md",

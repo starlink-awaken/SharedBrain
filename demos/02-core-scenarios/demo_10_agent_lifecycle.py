@@ -9,6 +9,7 @@ Layer: L3
 ---
 """
 from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -26,11 +27,11 @@ Demo 10: Agent 生命周期演示
 前置条件：已完成快速开始 Demo
 """
 
-import sys
 import time
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+from bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 
 def print_header(text: str):
@@ -46,7 +47,7 @@ def print_step(step: int, text: str):
 def main():
     print_header("🤖 Agent 生命周期演示")
 
-    from tests.factories import AgentCardFactory, EconomyFactory, ImmunityFactory
+    from tests.fixtures import AgentCardFactory, EconomyFactory, ImmunityFactory
 
     # 步骤 1: Agent 创建
     print_step(1, "Agent 创建")
@@ -55,7 +56,7 @@ def main():
         agent_id="lifecycle-agent-001",
         persona="Lifecycle Demo Agent",
         capabilities=["task.execute", "lifecycle.demo"],
-        max_concurrency=3
+        max_concurrency=3,
     )
 
     print(f"  ✅ Agent ID: {agent.agent_id}")
@@ -72,7 +73,7 @@ def main():
         "instance_id": agent.agent_instance_id,
         "registered_at": time.time(),
         "status": "registered",
-        "capabilities": agent.capabilities
+        "capabilities": agent.capabilities,
     }
 
     print(f"  ✅ 注册时间：{registration['registered_at']}")
@@ -94,7 +95,7 @@ def main():
             "task_id": f"task-{i}",
             "start": task_start,
             "end": time.time(),
-            "status": "completed"
+            "status": "completed",
         })
 
         print(f"  ✅ 任务 {i}: 完成 ({execution_log[-1]['end'] - execution_log[-1]['start']:.3f}s)")
@@ -112,7 +113,7 @@ def main():
             "amount": 10.0,
             "agent_id": agent.agent_id,
             "memo": f"Task {i} reward",
-            "timestamp": task["end"]
+            "timestamp": task["end"],
         })
 
     total_earnings = sum(t["amount"] for t in economy.transactions)
@@ -143,8 +144,8 @@ def main():
         "final_stats": {
             "total_tasks": total_tasks,
             "total_earnings": total_earnings,
-            "total_time": total_time
-        }
+            "total_time": total_time,
+        },
     }
 
     print(f"  ✅ 注销时间：{deregistration['deregistered_at']}")

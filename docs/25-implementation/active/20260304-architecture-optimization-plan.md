@@ -1,39 +1,39 @@
 ---
-Type: Documentation
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: Auto-generated metadata for 20260304-architecture-optimization-plan.md
-Tags:
-- auto-metadata
 Authority: docs/AGENTS.md
+Summary: Active optimization plan for SharedBrain architecture convergence and cleanup.
+Tags:
+- implementation
+- optimization
+- architecture
+- convergence
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(ArchitectureOptimizationPlan) :
+    Define(Goal)    : 规划当前架构优化与收敛工作的实施路线
+    Define(Scope)   : convergence、cleanup、性能与结构优化项
+□ (Optimization_Work_Clear ↔ Contributors_can_prioritize_and_execute_the_right_optimization_steps)
+Constraint: "[!!] Optimization plans must retain execution order and not overstate completed convergence"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及架构收敛、性能优化或结构性 cleanup 时，使用本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 规划 architecture optimization 工作时
+> 2. 评估 convergence 进度与剩余项时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把待优化项描述为已经解决
 
 # SharedBrain 全面深度架构优化方案
 

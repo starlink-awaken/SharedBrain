@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for summary.md'
-Tags:
-- auto-metadata
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Summary: Summary of the role-worker decoupling project outcomes and completion state.
+Tags:
+- implementation
+- summary
+- roles
+- workers
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(RoleWorkerDecouplingSummary) :
+    Define(Goal)    : 汇总角色-Worker 解耦项目的交付结果与阶段结论
+    Define(Scope)   : 项目成果、完成状态与关键设计结论
+□ (Summary_Clear ↔ Readers_can_understand_what_the_project_delivered_and_what_it_changed)
+Constraint: "[!!] Summary docs must distinguish concluded work from still-active follow-up items"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当需要快速理解 role-worker decoupling 项目的结论时，参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 回顾项目成果时
+> 2. 需要从详细 phase 文档跳回整体结论时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把总结页替代具体 phase 设计和任务文档
 
 # Role-Worker Decoupling Project Summary
 

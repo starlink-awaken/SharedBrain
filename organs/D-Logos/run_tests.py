@@ -27,16 +27,33 @@ from __future__ import annotations
 
 """D-Logos 测试脚本 - 直接导入模块"""
 
-import logging
-import os
+import inspect
 import shutil
 import tempfile
 from pathlib import Path
 
-_log = logging.getLogger(__name__)
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from .bootstrap import ensure_project_root_on_sys_path
 
-# 切换到 organs 目录（使用相对路径）
-os.chdir(Path(__file__).parent.parent / "organs")
+ensure_project_root_on_sys_path()
+
+import organs.D_Logos.organs.cli as logos_cli
+from organs.D_Logos.organs.meta_evolve import (
+    ChangeSemanticsAnalyzer,
+    ChangeType,
+    ImpactLevel,
+    MetaEvolveEngine,
+)
+from organs.D_Logos.organs.meta_validate import MetaValidateEngine, ValidationStatus
+from organs.D_Logos.organs.req_manager import (
+    RequirementManager,
+    RequirementStatus,
+    RequirementType,
+)
+
+ORGANS_ROOT = Path(__file__).resolve().parents[1]
 
 print("=" * 60)
 print("D-Logos 全面测试")
@@ -45,17 +62,6 @@ print("=" * 60)
 # 1. 测试需求管理器
 print("\n[1] 测试需求管理器...")
 try:
-    # 直接导入模块文件
-    import importlib.util
-
-    spec = importlib.util.spec_from_file_location("req_manager", "D-Logos/organs/req_manager.py")
-    req_manager = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(req_manager)
-
-    RequirementManager = req_manager.RequirementManager
-    RequirementType = req_manager.RequirementType
-    RequirementStatus = req_manager.RequirementStatus
-
     print("  ✅ 导入成功")
 
     # 创建测试
@@ -108,19 +114,9 @@ except (ImportError, AssertionError, AttributeError, RuntimeError) as e:
 # 2. 测试元验证引擎
 print("\n[2] 测试元验证引擎...")
 try:
-    spec = importlib.util.spec_from_file_location(
-        "meta_validate", "D-Logos/organs/meta_validate.py"
-    )
-    meta_validate = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(meta_validate)
-
-    MetaValidateEngine = meta_validate.MetaValidateEngine
-    ValidationStatus = meta_validate.ValidationStatus
-    GroundTruth = meta_validate.GroundTruth
-
     print("  ✅ 导入成功")
 
-    engine = MetaValidateEngine(Path("."))
+    engine = MetaValidateEngine(ORGANS_ROOT)
 
     # 测试基准测试 - tiny
     result = engine.run_benchmark("tiny")
@@ -189,15 +185,6 @@ except (ImportError, AssertionError, AttributeError, RuntimeError) as e:
 # 3. 测试元演化引擎
 print("\n[3] 测试元演化引擎...")
 try:
-    spec = importlib.util.spec_from_file_location("meta_evolve", "D-Logos/organs/meta_evolve.py")
-    meta_evolve = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(meta_evolve)
-
-    MetaEvolveEngine = meta_evolve.MetaEvolveEngine
-    ChangeSemanticsAnalyzer = meta_evolve.ChangeSemanticsAnalyzer
-    ChangeType = meta_evolve.ChangeType
-    ImpactLevel = meta_evolve.ImpactLevel
-
     print("  ✅ 导入成功")
 
     analyzer = ChangeSemanticsAnalyzer()
@@ -257,7 +244,7 @@ try:
     print(f"  ✅ 影响级别: {impact.value} (破坏性: {breaking})")
 
     # 测试完整分析
-    engine = MetaEvolveEngine(Path("."))
+    engine = MetaEvolveEngine()
     semantics = engine.analyze_code_changes("", after, "test.py")
     assert semantics.change_type == ChangeType.API_ADD
     assert semantics.confidence >= 0
@@ -265,7 +252,8 @@ try:
 
     # 测试影响预测
     impact_pred = engine.predict_impact(semantics)
-    assert impact_pred.priority in ["P0", "P1", "P2"]
+    assert impact_pred.priority in ["low", "normal", "high", "critical"]
+    assert impact_pred.estimated_effort in ["low", "medium", "high"]
     print(f"  ✅ 影响预测: {impact_pred.priority}, 工作量 {impact_pred.estimated_effort}")
 
     print("  ✅ 元演化引擎测试通过!")
@@ -279,23 +267,17 @@ except (ImportError, AssertionError, AttributeError, RuntimeError) as e:
 # 4. 测试 CLI 模块
 print("\n[4] 测试 CLI 模块...")
 try:
-    spec = importlib.util.spec_from_file_location("cli", "D-Logos/organs/cli.py")
-    cli = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(cli)
-
     print("  ✅ 导入成功")
 
-    assert hasattr(cli, "fix_type_a")
-    assert hasattr(cli, "fix_type_c")
+    assert hasattr(logos_cli, "fix_type_a")
+    assert hasattr(logos_cli, "fix_type_c")
     print("  ✅ CLI 函数存在")
 
-    import inspect
-
-    sig = inspect.signature(cli.fix_type_a)
+    sig = inspect.signature(logos_cli.fix_type_a)
     assert "rec" in sig.parameters
     print("  ✅ fix_type_a 函数签名正确")
 
-    sig = inspect.signature(cli.fix_type_c)
+    sig = inspect.signature(logos_cli.fix_type_c)
     assert "rec" in sig.parameters
     print("  ✅ fix_type_c 函数签名正确")
 

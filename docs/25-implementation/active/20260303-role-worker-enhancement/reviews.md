@@ -1,39 +1,39 @@
 ---
-Type: Documentation
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
-Updated: '2026-03-14'
+Owner: '@Prime'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: Auto-generated metadata for reviews.md
-Tags:
-- auto-metadata
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Summary: Multi-role review notes for the role-worker collaboration enhancement project.
+Tags:
+- implementation
+- review
+- roles
+- workers
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(RoleWorkerEnhancementReviews) :
+    Define(Goal)    : 汇总多角色 review 对 enhancement 方案的反馈与修正建议
+    Define(Scope)   : review 结论、修订意见、风险点与设计反馈
+□ (Review_Output_Clear ↔ Contributors_can_apply_feedback_without_losing_original_context)
+Constraint: "[!!] Review docs must preserve feedback provenance and not masquerade as final design truth"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务需要理解多角色 review 意见或反馈分歧时，参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 应用 review 反馈时
+> 2. 理解为何设计发生调整时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把 review 记录直接当成已经批准的最终方案
 
 # Role-Worker 协作机制增强 - 多角色 Review
 

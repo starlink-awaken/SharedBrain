@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import logging
 
-from env_resolver import Config
-from primordial_toolkit import Toolkit
+from nucleus.Z_Spore.engine.env_resolver import Config
+from organs.D_Genesis.organs.primordial_toolkit import Toolkit
 
 # =============================================================================
 # 0. 形式化摘要 ≝

@@ -1,35 +1,42 @@
 ---
-Type: Unknown
+Type: Policy
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
+Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
 Layer: L4
-Summary: D-Execution import hygiene policy and enforcement mechanism for runtime and
-  test modules.
+Domain: governance
+Module: reports
+Summary: D-Execution import hygiene policy and enforcement mechanism for runtime and test modules.
+Keywords:
+- governance
+- import-hygiene
+- D-Execution
+- policy
+- runtime-boundary
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(DExecutionImportHygienePolicy) :
+    Define(Goal)    : 为 D-Execution 建立可验证的导入卫生规则与 enforcement 机制
+    Define(Scope)   : runtime modules、test modules、canonical imports 与 boundary exceptions
+□ (Import_Policy_Usable ↔ Contributors_can_apply_and_verify_DExecution_import_rules_consistently)
+Constraint: "[!!] Import hygiene policies must state both allowed patterns and explicit exceptions"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 使用本页时，重点读取 D-Execution 导入边界、allowed patterns 与 enforcement expectation。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 修改 D-Execution 导入路径或兼容层时
+> 2. 为导入卫生测试、lint 或 metadata audit 增加约束时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
+> - 不要绕过 policy 直接引入临时 path hack 或多重 fallback import
 
 
 

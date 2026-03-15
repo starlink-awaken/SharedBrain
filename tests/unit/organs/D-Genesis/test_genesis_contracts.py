@@ -29,19 +29,13 @@ from __future__ import annotations
 # 功能 ⊢ {Test_Genesis, Genesis_Contracts, Contracts_Init}
 # =============================================================================
 import os
-import sys
 import tempfile
 import time
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-# ── Path setup ────────────────────────────────────────────────────────────────
-_BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(_BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(_BOS_ROOT / "organs/D-Genesis/organs"))
-
-from archetype_extractor import ArchetypeExtractor
+from organs.D_Genesis.organs.archetype_extractor import ArchetypeExtractor
 
 # =============================================================================
 # Helpers

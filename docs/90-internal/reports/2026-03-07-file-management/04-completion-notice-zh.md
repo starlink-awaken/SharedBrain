@@ -1,12 +1,14 @@
 ---
-Type: Unknown
+Type: Notice
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
-Updated: '2026-03-07'
+Owner: '@Prime'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
 Layer: L4
-Summary: 文件管理架构实施项目完成通知
+Domain: reports
+Module: file-management
+Summary: 中文完成通知，说明文件管理架构实施已完成并给出后续运维提醒。
 Created: '2026-03-07'
 Tags:
 - completion
@@ -17,25 +19,23 @@ Tags:
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(FileManagementCompletionNoticeZh) :
+    Define(Goal)    : 以中文通知说明文件管理架构实施项目已完成及其协作后续事项
+    Define(Scope)   : completion state、运维提醒、使用迁移与协作建议
+□ (Completion_Notice_Actionable ↔ Team_members_can_adjust_their_operating_behavior_after_the_rollout)
+Constraint: "[!!] Completion notices must highlight what changes for operators and contributors after rollout"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 将本页作为中文完成通知来读取，重点关注项目完成后的运维和协作动作。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 需要确认 file-management 实施项目是否已进入完成态时
+> 2. 需要向团队同步 rollout 后的新操作方式时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要只根据通知文本就跳过对实际运行路径和脚本行为的验证
 
 # 🎉 文件管理架构实施项目完成通知
 

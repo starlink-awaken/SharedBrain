@@ -9,6 +9,7 @@ Layer: L3
 ---
 """
 from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -27,10 +28,10 @@ Demo 01: 系统启动演示
 """
 
 import sys
-from pathlib import Path
 
-# 添加项目路径
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+from bootstrap import ensure_project_root_on_sys_path
+
+PROJECT_ROOT = ensure_project_root_on_sys_path()
 
 
 def print_header(text: str):
@@ -56,8 +57,6 @@ def main():
 
     # 步骤 2: 检查项目结构
     print_step(2, "检查项目结构")
-    root = Path(__file__).parent.parent.parent
-
     required_dirs = [
         "nucleus/Z-Spore",
         "nucleus/Z-Core",
@@ -69,7 +68,7 @@ def main():
     ]
 
     for dir_path in required_dirs:
-        full_path = root / dir_path
+        full_path = PROJECT_ROOT / dir_path
         exists = "✅" if full_path.exists() else "❌"
         print(f"  {exists} {dir_path}")
 
@@ -77,7 +76,7 @@ def main():
     print_step(3, "导入核心模块")
 
     try:
-        from tests.factories import AgentCardFactory, EconomyFactory
+        from tests.fixtures import AgentCardFactory, EconomyFactory
 
         print("  ✅ 测试数据工厂")
     except ImportError as e:
@@ -93,20 +92,20 @@ def main():
             print("  ✅ 契约测试框架")
         else:
             print("  ⚠️ 契约测试框架未安装；跳过")
-    except Exception as e:
+    except (ImportError, ModuleNotFoundError, ValueError) as e:
         print(f"  ❌ 契约测试框架检查失败：{e}")
 
     # 步骤 4: 演示基础功能
     print_step(4, "演示基础功能")
 
     # 创建 Agent Card
-    from tests.factories import AgentCardFactory
+    from tests.fixtures import AgentCardFactory
 
     agent = AgentCardFactory.create(agent_id="demo-agent-001", persona="Demo Agent")
     print(f"  ✅ 创建 Agent: {agent.agent_id}")
 
     # 创建经济数据
-    from tests.factories import EconomyFactory
+    from tests.fixtures import EconomyFactory
 
     economy = EconomyFactory.create(initial_balance=100000.0)
     print(f"  ✅ 创建经济账户：余额={economy.initial_balance} EU")

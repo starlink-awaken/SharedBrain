@@ -1,12 +1,13 @@
 ---
-Type: Unknown
+Type: Guide
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
-Updated: 2026-03-09
+Owner: '@Prime'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
 Layer: L1
 Domain: docs
+Summary: Root navigator and operating guide for the documentation domain.
 Compiled-From:
 - docs/README.md
 Keywords:
@@ -23,23 +24,23 @@ Keywords:
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(DocsDomainNavigator) :
+    Define(Goal)    : 为 docs/ 目录提供统一导航、分类边界与操作约束
+    Define(Scope)   : overview、strategy、architecture、implementation、guides、operations、reference、api、internal
+□ (Docs_Navigation_Clear ↔ Agents_and_contributors_can_enter_the_right_docs_section_quickly)
+Constraint: "[!!] Docs navigation must preserve SSOT and route readers to the canonical section for each fact"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务发生在文档域内、但尚未确定应进入哪个分区时，先使用本页做路由。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 需要在 `docs/` 各编号分区间定位正确入口时
+> 2. 需要区分 public docs、reference docs 与 internal governance docs 时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
+> - 不要把同一系统事实复制到多个编号分区里形成多处权威源
 
 
 

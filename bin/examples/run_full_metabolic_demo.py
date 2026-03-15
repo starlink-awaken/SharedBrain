@@ -14,6 +14,15 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 """
 from __future__ import annotations
 
+if __name__ == "__main__" and __package__ is None:
+    import runpy as _runpy
+
+    from bootstrap import ensure_project_root_on_sys_path as _ensure_project_root_on_sys_path
+
+    _ensure_project_root_on_sys_path()
+    _runpy.run_module("bin.examples.run_full_metabolic_demo", run_name="__main__", alter_sys=True)
+    raise SystemExit(0)
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,31 +32,19 @@ from __future__ import annotations
 # 功能 ⊢ {Run_Full, Full_Metabolic, Metabolic_Init}
 # =============================================================================
 import os
-import sys
 from pathlib import Path
 
+from bin.examples.bootstrap import ensure_project_root_on_sys_path
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from organs.D_Economy.organs.energy_ledger import EnergyLedger
+from organs.D_Execution.organs.intent_digestor import Digestor
+from organs.D_Execution.organs.intent_particle import MetabolicStage
+from organs.D_Execution.organs.metabolic_monitor import MetabolicMonitor
+from organs.D_Execution.organs.role_matcher import CapabilityMatcher
+from organs.D_Memory.organs.role_manager import RoleManager
 
-# --- 🚀 B-OS 神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
+BOS_ROOT = Path(ensure_project_root_on_sys_path())
 os.environ["BOS_ROOT"] = str(BOS_ROOT)
-
-_DEP_PATHS = [
-    BOS_ROOT / "nucleus/Z-Microkernel/organs",
-    BOS_ROOT / "nucleus/Z-Spore/engine",
-    BOS_ROOT / "organs/D-Execution/organs",
-    BOS_ROOT / "organs/D-Economy/organs",
-    BOS_ROOT / "organs/D-Memory/organs",
-]
-for p in _DEP_PATHS:
-    if str(p) not in sys.path:
-        sys.path.append(str(p))
-
-from capability_matcher import CapabilityMatcher
-from intent_digestor import Digestor
-from intent_particle import MetabolicStage
-from metabolic_monitor import MetabolicMonitor
-from role_manager import RoleManager
 
 
 def run_demo():
@@ -85,8 +82,6 @@ def run_demo():
     # --- Step 4: 结算 (Settlement) ---
     print("\n💰 [Phase 4: 结算] 模拟物理执行后的能量反馈...")
     # 我们实例化一个真实的监控器
-    from energy_ledger import EnergyLedger
-
     ledger = EnergyLedger()
     monitor = MetabolicMonitor(ledger)
 

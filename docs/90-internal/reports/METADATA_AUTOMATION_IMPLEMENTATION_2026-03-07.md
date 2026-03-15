@@ -3,10 +3,12 @@ Type: Report
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Kiro'
-Updated: 2026-03-07
-Layer: L4-Operations
-Authority: AGENTS.md
-Created: 2026-03-07
+Updated: '2026-03-14'
+Layer: L4
+Authority: docs/AGENTS.md
+Created: '2026-03-07'
+Domain: reports
+Module: metadata-automation
 Summary: 元数据自动化工具实施报告 — Pre-commit Hook、模板生成器、审计工具的完整实现
 Tags:
 - report
@@ -19,25 +21,23 @@ Tags:
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(MetadataAutomationImplementationReport) :
+    Define(Goal)    : 记录元数据自动化工具链的实施结果、覆盖范围与落地方式
+    Define(Scope)   : pre-commit hook、模板生成器、审计工具与仓库级文档治理自动化
+□ (Automation_Report_Usable ↔ Team_can_replay_or_extend_metadata_automation_without_reconstructing_context)
+Constraint: "[!!] Implementation reports must preserve what was delivered and how it integrates into workflow"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 将本页视为元数据自动化体系的实施记录，重点读取能力边界、集成点与使用方式。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 需要理解 metadata automation 已经落地了哪些工具时
+> 2. 需要扩展 pre-commit / generator / audit workflow 时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把该报告中的实施结论脱离当时的工具版本与仓库结构直接泛化
 
 # 元数据自动化工具实施报告
 

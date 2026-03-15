@@ -14,10 +14,10 @@ import types
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
-# Minimal BaseMembrane stub — avoids circular import cycle
+# Minimal BaseMembrane stub — only used if the real module is unavailable
 # ---------------------------------------------------------------------------
 
-class _BaseMembrane:
+class BaseMembrane:
     """
     Lightweight stub for BaseMembrane used only in unit tests.
     Provides the minimal interface that Hatcher, SporeRegistry, and
@@ -143,6 +143,27 @@ def _inject_stubs() -> None:
     # resolve correctly during test collection regardless of working directory.
     os.environ.setdefault("BOS_ROOT", root_str)
 
+    real_microkernel_modules = (
+        "nucleus.Z_Microkernel",
+        "nucleus.Z_Microkernel.gateways",
+        "nucleus.Z_Microkernel.gateways.base_membrane",
+        "nucleus.Z_Microkernel.organs",
+        "nucleus.Z_Microkernel.organs.paths",
+    )
+    try:
+        for module_name in real_microkernel_modules:
+            importlib.import_module(module_name)
+    except Exception:  # noqa: BLE001
+        pass
+    else:
+        if "nucleus.interfaces" not in sys.modules:
+            importlib.import_module("nucleus.interfaces")
+        try:
+            importlib.import_module("organs.D_Immunity.organs.syntax_auditor")
+        except Exception:  # noqa: BLE001
+            pass
+        return
+
     # ── 1. nucleus.Z_Microkernel (top-level namespace) ─────────────────────
     if "nucleus.Z_Microkernel" not in sys.modules:
         pkg = types.ModuleType("nucleus.Z_Microkernel")
@@ -155,13 +176,13 @@ def _inject_stubs() -> None:
         gw = types.ModuleType("nucleus.Z_Microkernel.gateways")
         gw.__path__ = [str(_PROJECT_ROOT / "nucleus" / "Z_Microkernel" / "gateways")]
         gw.__package__ = "nucleus.Z_Microkernel.gateways"
-        gw.BaseMembrane = _BaseMembrane
+        gw.BaseMembrane = BaseMembrane
         sys.modules["nucleus.Z_Microkernel.gateways"] = gw
 
     # ── 3. nucleus.Z_Microkernel.gateways.base_membrane ────────────────────
     if "nucleus.Z_Microkernel.gateways.base_membrane" not in sys.modules:
         bm = types.ModuleType("nucleus.Z_Microkernel.gateways.base_membrane")
-        bm.BaseMembrane = _BaseMembrane
+        bm.BaseMembrane = BaseMembrane
         sys.modules["nucleus.Z_Microkernel.gateways.base_membrane"] = bm
 
     # ── 4. nucleus.Z_Microkernel.organs namespace ────────────────────────────
@@ -169,7 +190,7 @@ def _inject_stubs() -> None:
         organs = types.ModuleType("nucleus.Z_Microkernel.organs")
         organs.__path__ = [str(_PROJECT_ROOT / "nucleus" / "Z_Microkernel" / "organs")]
         organs.__package__ = "nucleus.Z_Microkernel.organs"
-        organs.BaseMembrane = _BaseMembrane
+        organs.BaseMembrane = BaseMembrane
         sys.modules["nucleus.Z_Microkernel.organs"] = organs
 
     # ── 5. nucleus.Z_Microkernel.organs.paths ───────────────────────────────

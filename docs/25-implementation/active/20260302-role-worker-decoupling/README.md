@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for README.md'
-Tags:
-- auto-metadata
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Summary: Active implementation plan for the role-worker decoupling project.
+Tags:
+- implementation
+- roles
+- workers
+- decoupling
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(RoleWorkerDecouplingPlan) :
+    Define(Goal)    : 统筹角色定义与 worker 执行体解耦项目的实施路径
+    Define(Scope)   : phase 分解、技术规格、执行任务与项目边界
+□ (Project_Structure_Clear ↔ Contributors_can_navigate_the_decoupling_project_by_phase_and_artifact_type)
+Constraint: "[!!] Active project plans must preserve phase boundaries and implementation sequencing"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及 role-worker decoupling 项目整体结构时，先从本页进入。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 查找该项目的 phase 文档或技术规格时
+> 2. 理解项目总目标与分阶段实施结构时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要跳过 phase 边界直接混写不同阶段的设计与任务
 
 # 角色-Worker 解耦实施计划
 

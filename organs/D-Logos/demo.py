@@ -26,12 +26,25 @@ Authority: organs/D-Logos/AGENTS.md
 
 """D-Logos 完整流程演示"""
 
-import importlib.util
 import logging
-import os
 import shutil
 import tempfile
 from pathlib import Path
+
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from .bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
+
+from organs.D_Logos.organs.meta_evolve import MetaEvolveEngine
+from organs.D_Logos.organs.meta_validate import MetaValidateEngine
+from organs.D_Logos.organs.req_manager import (
+    RequirementManager,
+    RequirementStatus,
+    RequirementType,
+)
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -39,11 +52,7 @@ except (ImportError, ModuleNotFoundError):
     BaseMembrane = object  # type: ignore[misc,assignment]
 
 _log = logging.getLogger(__name__)
-
-# 切换到 organs 目录
-# 切换到项目根目录（使用相对路径，可移植）
-_repo_root = Path(__file__).parent.parent.parent  # 从 organs/D-Logos 回到项目根
-os.chdir(_repo_root / "organs")
+ORGANS_ROOT = Path(__file__).resolve().parents[1]
 
 print("=" * 70)
 print("🎯 D-Logos 完整流程演示")
@@ -54,14 +63,6 @@ print("=" * 70)
 # ============================================================
 print("\n📋 步骤 1: 初始化需求管理器")
 print("-" * 50)
-
-spec = importlib.util.spec_from_file_location("req_manager", "D-Logos/organs/req_manager.py")
-req_manager_mod = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(req_manager_mod)
-
-RequirementManager = req_manager_mod.RequirementManager
-RequirementType = req_manager_mod.RequirementType
-RequirementStatus = req_manager_mod.RequirementStatus
 
 # 创建临时目录用于演示
 temp_dir = tempfile.mkdtemp()
@@ -185,14 +186,7 @@ for req_id, req in manager2.requirements.items():
 # ============================================================
 print("\n🧪 步骤 8: 元验证引擎演示")
 print("-" * 50)
-
-spec = importlib.util.spec_from_file_location("meta_validate", "D-Logos/organs/meta_validate.py")
-meta_validate_mod = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(meta_validate_mod)
-
-MetaValidateEngine = meta_validate_mod.MetaValidateEngine
-
-meta_engine = MetaValidateEngine(Path("."))
+meta_engine = MetaValidateEngine(ORGANS_ROOT)
 
 # 运行基准测试
 print("  运行基准测试...")
@@ -226,14 +220,7 @@ print(f"    漏报数: {len(verification.false_negatives)}")
 # ============================================================
 print("\n🔮 步骤 9: 元演化引擎演示")
 print("-" * 50)
-
-spec = importlib.util.spec_from_file_location("meta_evolve", "D-Logos/organs/meta_evolve.py")
-meta_evolve_mod = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(meta_evolve_mod)
-
-MetaEvolveEngine = meta_evolve_mod.MetaEvolveEngine
-
-evolve_engine = MetaEvolveEngine(Path("."))
+evolve_engine = MetaEvolveEngine()
 
 # 模拟代码变更
 before_code = """
@@ -272,15 +259,15 @@ suggestions = evolve_engine.generate_update_suggestions(semantics, "")
 print(f"\n  文档更新建议: {len(suggestions)} 条")
 
 for i, sug in enumerate(suggestions[:3], 1):
-    print(f"    {i}. [{sug.confidence:.2f}] {sug.type.value}: {sug.description}")
+    print(f"    {i}. [P{sug.priority}] {sug.update_type.value}: {sug.description}")
+    print(f"       理由: {sug.rationale}")
 
 # 预测影响
 impact = evolve_engine.predict_impact(semantics)
 print("\n  影响预测:")
 print(f"    预计工作量: {impact.estimated_effort}")
 print(f"    优先级: {impact.priority}")
-print(f"    受影响文档: {len(impact.affected_docs)} 个")
-print(f"    受影响章节: {len(impact.affected_sections)} 个")
+print(f"    受影响章节: {len(impact.affected_doc_sections)} 个")
 
 # ============================================================
 # 清理
@@ -313,7 +300,7 @@ print(
 3. 元演化
    - 代码变更分析 (函数签名变化)
    - 文档更新建议生成
-   - 影响预测 (medium工作量, P1优先级)
+   - 影响预测 (生成工作量与优先级评估)
 
 🎯 D-Logos 已达到生产就绪状态!
 """

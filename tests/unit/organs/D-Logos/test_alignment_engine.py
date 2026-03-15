@@ -54,14 +54,11 @@ Coverage matrix
 """
 
 import json
-import sys
 import tempfile
 import threading
 from pathlib import Path
 from unittest import TestCase
 from unittest.mock import MagicMock, patch
-
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
 from organs.D_Logos.organs.alignment_engine import (
     AlignmentEngine,

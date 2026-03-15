@@ -39,9 +39,6 @@ try:
 except ImportError:
     nx = None  # type: ignore
 
-# Add project root to path
-# [PB-5] sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'

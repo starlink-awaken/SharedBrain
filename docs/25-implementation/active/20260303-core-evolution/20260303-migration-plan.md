@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 20260303-migration-plan.md'
-Tags:
-- auto-metadata
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Summary: Migration plan for moving SharedBrain from path hacks to namespace-based imports.
+Tags:
+- implementation
+- core-evolution
+- migration
+- imports
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(CoreEvolutionMigrationPlan) :
+    Define(Goal)    : 规划从 path hacks 迁移到 namespace imports 的实施路线
+    Define(Scope)   : 迁移步骤、阶段门禁、兼容性策略与风险控制
+□ (Migration_Plan_Clear ↔ Contributors_can_execute_the_transition_without_ambiguous_dependency_breaks)
+Constraint: "[!!] Migration plans must make sequencing, compatibility windows, and rollback boundaries explicit"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及导入迁移、兼容窗口或渐进式切换时，参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 制定或审视 migration steps 时
+> 2. 评估从 path hacks 到 namespace imports 的风险时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把迁移计划写成无顺序、无回退边界的抽象意图
 
 # SharedBrain B-OS Migration Plan: From Path Hacks to Namespaces
 

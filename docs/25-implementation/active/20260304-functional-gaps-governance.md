@@ -1,36 +1,39 @@
 ---
-Type: Documentation
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for 20260304-functional-gaps-governance.md'
+Updated: '2026-03-14'
+Summary: Governance program for closing core functional gaps in SharedBrain B-OS.
 Tags:
-- auto-metadata
+- implementation
+- governance
+- gap-closure
+- functionality
 Authority: docs/AGENTS.md
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(FunctionalGapsGovernancePlan) :
+    Define(Goal)    : 规划 SharedBrain 核心功能断层的治理与迭代路径
+    Define(Scope)   : 核心能力缺口、治理机制、优先级和收敛方案
+□ (Gap_Governance_Clear ↔ Contributors_can_map_each_functional_gap_to_an_execution_path)
+Constraint: "[!!] Gap governance plans must connect aspirational completeness to concrete, staged remediation work"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及核心功能缺口、治理补强或迭代优先级时，优先参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 分析系统距离“完全体”愿景的关键断层时
+> 2. 规划 gap closure 与治理迭代顺序时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
+> - 不要把 gap 治理方案中的目标状态误写成当前已达成状态
 
 
 

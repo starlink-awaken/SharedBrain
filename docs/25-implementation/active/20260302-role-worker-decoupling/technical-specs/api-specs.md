@@ -1,38 +1,39 @@
 ---
-Type: Documentation
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for api-specs.md'
-Tags:
-- auto-metadata
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Summary: API specification for the role-worker decoupling implementation project.
+Tags:
+- implementation
+- api
+- roles
+- workers
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(RoleWorkerAPISpecs) :
+    Define(Goal)    : 约束 role-worker decoupling 项目的 API 交互面
+    Define(Scope)   : Role Manager 相关接口、请求响应结构与实现契约
+□ (API_Spec_Clear ↔ Contributors_can_build_or_review_against_a_stable_interface_definition)
+Constraint: "[!!] Implementation API specs must remain contract-oriented and avoid drifting into transport trivia"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务涉及 role-worker 项目的接口设计或对接面时，参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 设计或审查 API 契约时
+> 2. 将实现与接口定义对齐时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把临时实现细节当成长期 API 契约
 
 # Role Manager API 规格
 

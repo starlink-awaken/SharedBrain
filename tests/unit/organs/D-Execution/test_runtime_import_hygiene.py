@@ -8,6 +8,7 @@ Layer: L4
 """
 from __future__ import annotations
 
+import inspect
 from pathlib import Path
 
 from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
@@ -45,6 +46,14 @@ from organs.D_Execution.organs.tool_dispatcher import ToolDispatcher
 from organs.D_Execution.organs.transfer_orchestrator import TransferOrchestrator
 
 
+def test_execution_conftest_prefers_real_base_membrane_module() -> None:
+    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+    assert BaseMembrane.__name__ == "BaseMembrane"
+    assert BaseMembrane.__module__ == "nucleus.Z_Microkernel.gateways.base_membrane"
+    assert inspect.getsourcefile(BaseMembrane).endswith("nucleus/Z_Microkernel/gateways/base_membrane.py")
+
+
 def test_execution_runtime_entrypoints_do_not_use_legacy_path_hacks() -> None:
     repo_root = Path(__file__).resolve().parents[4]
     targets = [
@@ -58,6 +67,7 @@ def test_execution_runtime_entrypoints_do_not_use_legacy_path_hacks() -> None:
         repo_root / "organs/D-Execution/organs/metabolic_monitor.py",
         repo_root / "organs/D-Execution/organs/transfer_orchestrator.py",
         repo_root / "organs/D-Execution/organs/knowledge_extractor.py",
+        repo_root / "organs/D-Execution/organs/ils_engine.py",
         repo_root / "organs/D-Execution/organs/base_synapse.py",
         repo_root / "organs/D-Execution/organs/intent_digestor.py",
         repo_root / "organs/D-Execution/organs/mapping_engine.py",
@@ -74,16 +84,21 @@ def test_execution_runtime_entrypoints_do_not_use_legacy_path_hacks() -> None:
         repo_root / "organs/D-Execution/organs/engine/hitl_worker.py",
         repo_root / "organs/D-Execution/organs/engine/internal_llm_worker.py",
         repo_root / "organs/D-Execution/organs/engine/kiro_adapter.py",
+        repo_root / "organs/D-Execution/organs/engine/life_compiler.py",
+        repo_root / "organs/D-Execution/organs/engine/membrane_gateway.py",
         repo_root / "organs/D-Execution/organs/engine/notifier_worker.py",
         repo_root / "organs/D-Execution/organs/engine/opencode_worker.py",
         repo_root / "organs/D-Execution/organs/engine/sensor_worker.py",
+        repo_root / "organs/D-Execution/organs/engine/vision_parser.py",
         repo_root / "organs/D-Execution/organs/engine/web_scraper_worker.py",
     ]
     forbidden = (
         "sys.path.insert",
         "sys.path.append",
         "from base_membrane import",
+        "from cognitive_bus import",
         "from env_resolver import",
+        "from primordial_toolkit import",
         "from intent_particle import",
         "from cognitive_gateway import",
         "from metabolic_lock import",

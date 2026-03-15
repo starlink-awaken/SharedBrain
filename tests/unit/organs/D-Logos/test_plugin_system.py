@@ -29,18 +29,11 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 """插件系统测试"""
 
 import logging
-import os
-import sys
 import tempfile
 from pathlib import Path
 from unittest import TestCase
 
 _log = logging.getLogger(__name__)
-
-# 设置 PYTHONPATH
-ROOT = Path(__file__).parent.parent.parent.parent
-sys.path.insert(0, str(ROOT))
-os.environ["PYTHONPATH"] = str(ROOT)
 
 from organs.D_Logos.organs.plugin_system import (
     JsonProcessor,

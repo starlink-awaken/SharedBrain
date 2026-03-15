@@ -1,41 +1,42 @@
 ---
-Type: Unknown
+Type: Notice
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Unassigned'
-Updated: '2026-03-07'
+Owner: '@Prime'
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
 Layer: L4
-Summary: 清理工作完成通知 - 所有兼容层和数据库迁移已完成
+Domain: reports
+Module: cleanup
+Summary: 中文完成通知，说明兼容层清理与数据库迁移已结束并给出协作提醒。
 Created: '2026-03-07'
 Tags:
 - cleanup
 - completion
+- migration
 - chinese
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(CleanupCompletionNoticeZh) :
+    Define(Goal)    : 以中文通知说明 cleanup wave 已完成并提醒协作者后续动作
+    Define(Scope)   : 兼容层清理完成态、数据库迁移完成态与通知性指引
+□ (Completion_Notice_Clear ↔ Team_members_can_understand_what_is_done_and_what_behavior_should_change)
+Constraint: "[!!] Completion notices must state completion scope without erasing historical context"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 把本页作为中文完成通知阅读，关注完成范围与协作侧需要调整的行为。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 需要向中文读者同步 cleanup 项目已完成时
+> 2. 需要确认兼容层与迁移层面已进入什么状态时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要只根据通知文本就移除仍被真实调用的安全兼容路径
 
 # 清理工作完成通知
 

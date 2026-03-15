@@ -54,6 +54,9 @@ TARGETS = {
     "nucleus/Z-Spore/archetypes/organs/immunity_guard.py": (
         "nucleus.Z_Spore.archetypes.organs.immunity_guard"
     ),
+    "nucleus/Z-Spore/archetypes/organs/ils_engine.py": (
+        "nucleus.Z_Spore.archetypes.organs.ils_engine"
+    ),
     "nucleus/Z-Spore/archetypes/organs/kiro_adapter.py": (
         "nucleus.Z_Spore.archetypes.organs.kiro_adapter"
     ),
@@ -85,6 +88,20 @@ def test_selected_archetype_organs_use_canonical_basemembrane_import() -> None:
                 "from nucleus.Z_Spore.engine.membrane_gateway import Gateway, MembraneGateway"
                 in source
             )
+            continue
+
+        if rel_path.endswith("ils_engine.py"):
+            assert (
+                'importlib.import_module("organs.D_Economy.organs.energy_ledger")'
+                in source
+            )
+            assert (
+                'importlib.import_module("organs.D_Economy.organs.taste_scanner")'
+                in source
+            )
+            assert "from energy_ledger import" not in source
+            assert "from taste_scanner import" not in source
+            assert "sys.path.append(" not in source
             continue
 
         assert (

@@ -30,10 +30,18 @@ import logging
 import sys
 from pathlib import Path
 
-_log = logging.getLogger(__name__)
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from .bootstrap import ensure_project_root_on_sys_path
 
-# 添加项目根目录
-# [PB-5] sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+ensure_project_root_on_sys_path()
+
+import organs.D_Logos.organs.cli as logos_cli
+
+_log = logging.getLogger(__name__)
+DOMAIN_ROOT = Path(__file__).resolve().parent
+ORGANS_ROOT = DOMAIN_ROOT / "organs"
 
 print("=" * 60)
 print("D-Logos 成熟度验证")
@@ -42,7 +50,7 @@ print("=" * 60)
 # 1. 验证所有 TODO 已补全
 print("\n1. 检查 TODO 注释...")
 todo_files = []
-for py_file in Path("organs/D-Logos/organs").glob("*.py"):
+for py_file in ORGANS_ROOT.glob("*.py"):
     content = py_file.read_text(encoding="utf-8")
     if "TODO" in content:
         todo_files.append(py_file.name)
@@ -117,7 +125,7 @@ except (ImportError, AssertionError, AttributeError, RuntimeError) as e:
 # 4. 验证 MetaValidateEngine
 print("\n4. 验证 MetaValidateEngine...")
 try:
-    engine = MetaValidateEngine()
+    engine = MetaValidateEngine(root=DOMAIN_ROOT)
 
     # 测试基准测试
     result = engine.run_benchmark("tiny")
@@ -125,7 +133,7 @@ try:
     print(f"   ✅ 通过率: {result.pass_rate:.1%}")
 
     # 测试语法验证
-    class MockReport(BaseMembrane):
+    class MockReport:
         total_declarations = 10
         total_entities = 15
         matched_count = 8
@@ -178,7 +186,8 @@ except (ImportError, AssertionError, AttributeError, RuntimeError) as e:
 # 6. 验证 CLI 修复函数
 print("\n6. 验证 CLI 修复函数...")
 try:
-    # 验证导入（函数已在 cli.py 中）
+    assert hasattr(logos_cli, "fix_type_a")
+    assert hasattr(logos_cli, "fix_type_c")
 
     print("   ✅ fix_type_a 函数存在")
     print("   ✅ fix_type_c 函数存在")
@@ -190,21 +199,16 @@ except (ImportError, AssertionError, AttributeError, RuntimeError) as e:
 
     traceback.print_exc()
 
-try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    BaseMembrane = object  # type: ignore[misc,assignment]
-
 # 7. 验证文档更新
 print("\n7. 验证文档更新...")
 try:
-    readme = Path("organs/D-Logos/README.md").read_text(encoding="utf-8")
+    readme = (DOMAIN_ROOT / "README.md").read_text(encoding="utf-8")
     if "Version: 2.1.0" in readme:
         print("   ✅ README 版本已更新")
     else:
         print("   ⚠️  README 版本可能需要更新")
 
-    tech_reserves = Path("organs/D-Logos/TECH_RESERVES.md").read_text(encoding="utf-8")
+    tech_reserves = (DOMAIN_ROOT / "TECH_RESERVES.md").read_text(encoding="utf-8")
     if "成熟度优化" in tech_reserves:
         print("   ✅ TECH_RESERVES 已更新")
     else:

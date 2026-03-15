@@ -1,38 +1,40 @@
 ---
-Type: Documentation
+Type: Implementation
 Status: ACTIVE
 Version: 1.0.0
-Owner: '@Sisyphus'
+Owner: '@Prime'
 Layer: L4
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for design.md'
-Tags:
-- auto-metadata
+Updated: '2026-03-14'
 Authority: docs/AGENTS.md
+Summary: 迁移与优化 phase 设计文档 for the role-worker decoupling project.
+Tags:
+- implementation
+- roles
+- workers
+- migration
+- design
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+Document(RoleWorkerPhase6MigrationDesign) :
+    Define(Goal)    : 描述 迁移与优化 阶段的实现方案
+    Define(Scope)   : 迁移与优化 phase 的设计边界与依赖
+□ (Phase_Artifact_Clear ↔ Readers_can_follow_the_design_boundary_and_phase_dependencies)
+Constraint: "[!!] Phase design docs must stay solution-oriented and preserve phase boundaries"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
+> **AI 指引**: 当任务进入 迁移与优化 阶段的 设计方案 时，参考本页。
 >
 > **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
+> 1. 查看 迁移与优化 phase 的当前 设计方案时
+> 2. 评审 phase 设计边界时
 >
 > **禁止行为**:
-> - [禁止事项 1 - 待补充]
-
-
+> - 不要把 design 文档写成泛化愿景说明
 
 # Phase 6: 迁移与优化 - 设计文档
 

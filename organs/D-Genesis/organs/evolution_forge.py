@@ -7,6 +7,7 @@ Layer: L3
 """
 from __future__ import annotations
 
+import importlib
 import logging
 import os
 import queue
@@ -361,7 +362,8 @@ class EvolutionForge(BaseMembrane):
         """[PB-6] Analyzes recent errors from FactGraph and triggers ToolFactory if missing tools are detected."""
         _log.info("🧠 [D-Genesis] Analyzing recent failures for potential neural growth...")
         try:
-            from organs.D_Memory.organs.fact_graph import get_fact_graph
+            fact_graph_module = importlib.import_module("organs.D_Memory.organs.fact_graph")
+            get_fact_graph = fact_graph_module.get_fact_graph
             graph = get_fact_graph()
             
             # Fetch recent errors
@@ -373,8 +375,8 @@ class EvolutionForge(BaseMembrane):
             context = "\\n".join(error_msgs)
             
             if "missing tool" in context.lower() or "not found" in context.lower() or "AttributeError" in context:
-                from organs.D_Logos.organs.tool_factory import ToolFactory
-                factory = ToolFactory()
+                tool_factory_module = importlib.import_module("organs.D_Logos.organs.tool_factory")
+                factory = tool_factory_module.ToolFactory()
                 
                 # Use a generic name for now, in a real system the LLM would name it
                 tool_name = "auto_healed_utility"

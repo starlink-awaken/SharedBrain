@@ -17,25 +17,17 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, TestArchetypeExtractor)}
 # 功能 ⊢ {Test_Archetype, Archetype_Extractor, Extractor_Init}
 # =============================================================================
-import os
-import sys
 import unittest
-from pathlib import Path
 from unittest.mock import patch
 
-# --- 🚀 B-OS 环境神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Genesis/organs"))
-
-from archetype_extractor import ArchetypeExtractor
+from organs.D_Genesis.organs.archetype_extractor import ArchetypeExtractor
 
 
 class TestArchetypeExtractor(unittest.TestCase):
     def setUp(self):
         self.extractor = ArchetypeExtractor()
 
-    @patch("cognitive_gateway.Gateway.call")
+    @patch("nucleus.Z_Microkernel.gateways.cognitive_gateway.Gateway.call")
     def test_extract_pattern(self, mock_gateway):
         """测试模式提取逻辑"""
         mock_gateway.return_value = {"status": "success", "content": "class CommonPattern: pass"}
@@ -53,7 +45,7 @@ class TestArchetypeExtractor(unittest.TestCase):
         with self.assertRaises((ValueError, TypeError)):
             self.extractor.distill_archetype([], "EmptyCase")
 
-    @patch("cognitive_gateway.Gateway.call")
+    @patch("nucleus.Z_Microkernel.gateways.cognitive_gateway.Gateway.call")
     def test_extract_pattern_error_response(self, mock_gateway):
         """Gateway error propagates correctly"""
         mock_gateway.return_value = {"status": "error", "content": ""}
@@ -61,7 +53,7 @@ class TestArchetypeExtractor(unittest.TestCase):
         # Should still return a string (empty or with stub)
         self.assertIsInstance(result, str)
 
-    @patch("cognitive_gateway.Gateway.call")
+    @patch("nucleus.Z_Microkernel.gateways.cognitive_gateway.Gateway.call")
     def test_extract_multiple_patterns(self, mock_gateway):
         """Larger code list produces non-empty archetype"""
         mock_gateway.return_value = {"status": "success", "content": "class Archetype: pass"}
@@ -70,7 +62,7 @@ class TestArchetypeExtractor(unittest.TestCase):
         self.assertIsInstance(result, str)
         self.assertGreater(len(result), 0)
 
-    @patch("cognitive_gateway.Gateway.call")
+    @patch("nucleus.Z_Microkernel.gateways.cognitive_gateway.Gateway.call")
     def test_generate_fix_patch_success(self, mock_gateway):
         """generate_fix_patch returns a patch dict on success"""
         mock_gateway.return_value = {
@@ -80,7 +72,7 @@ class TestArchetypeExtractor(unittest.TestCase):
         result = self.extractor.generate_fix_patch("TypeError in line 5", "def broken(): pass")
         self.assertIn("status", result)
 
-    @patch("cognitive_gateway.Gateway.call")
+    @patch("nucleus.Z_Microkernel.gateways.cognitive_gateway.Gateway.call")
     def test_generate_fix_patch_error_context(self, mock_gateway):
         """generate_fix_patch handles error context without crashing"""
         mock_gateway.return_value = {"status": "success", "content": ""}
@@ -92,14 +84,14 @@ class TestArchetypeExtractor(unittest.TestCase):
         # Should not raise
         self.assertIsNotNone(self.extractor)
 
-    @patch("cognitive_gateway.Gateway.call")
+    @patch("nucleus.Z_Microkernel.gateways.cognitive_gateway.Gateway.call")
     def test_archetype_name_in_prompt(self, mock_gateway):
         """Component name is forwarded to the gateway prompt"""
         mock_gateway.return_value = {"status": "success", "content": "class X: pass"}
         self.extractor.distill_archetype(["pass"], "SpecialName")
         mock_gateway.assert_called()
 
-    @patch("cognitive_gateway.Gateway.call")
+    @patch("nucleus.Z_Microkernel.gateways.cognitive_gateway.Gateway.call")
     def test_distill_returns_string(self, mock_gateway):
         """Return type is always str"""
         mock_gateway.return_value = {"status": "success", "content": "result code"}

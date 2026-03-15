@@ -11,6 +11,15 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 """
 from __future__ import annotations
 
+if __name__ == "__main__" and __package__ is None:
+    import runpy as _runpy
+
+    from bootstrap import ensure_project_root_on_sys_path as _ensure_project_root_on_sys_path
+
+    _ensure_project_root_on_sys_path()
+    _runpy.run_module("bin.examples.run_sensor_worker_demo", run_name="__main__", alter_sys=True)
+    raise SystemExit(0)
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,24 +29,21 @@ from __future__ import annotations
 # 功能 ⊢ {Run_Sensor, Sensor_Worker, Worker_Init}
 # =============================================================================
 import os
-import sys
 import threading
 import time
 
-# Setup paths
-BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
-sys.path.append(os.path.join(BOS_ROOT, "nucleus"))
-sys.path.append(os.path.join(BOS_ROOT, "organs"))
-sys.path.append(os.path.join(BOS_ROOT, "nucleus/Z-Microkernel/organs"))
-sys.path.append(os.path.join(BOS_ROOT, "organs/D-Execution/organs/engine"))
+from bin.examples.bootstrap import ensure_project_root_on_sys_path
+from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import (
+    _ensure_db,
+    agent_receive_envelopes,
+)
+from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry
+from organs.D_Execution.organs.engine.sensor_worker import SensorWorker
 
-# Force DB paths to local to avoid SMB I/O errors with WAL mode
+BOS_ROOT = str(ensure_project_root_on_sys_path())
+
 os.environ["BOS_REGISTRY_DB"] = os.path.join(BOS_ROOT, "registry.db")
 os.environ["BOS_ROUTER_DB"] = os.path.join(BOS_ROOT, "messages.db")
-
-from bos_agent_router_bridge import _ensure_db, agent_receive_envelopes
-from capability_registry import CapabilityRegistry
-from sensor_worker import SensorWorker
 
 WATCH_DIR = os.path.join(BOS_ROOT, "tmp", "sensor_watch")
 

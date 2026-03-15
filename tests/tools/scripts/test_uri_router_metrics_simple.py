@@ -25,12 +25,12 @@ import sys
 import time
 from pathlib import Path
 
-# Add paths
-BOS_ROOT = Path(__file__).parent
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Spore/engine"))
+from bootstrap import ensure_project_root_on_sys_path
 
-# Import metrics module directly
-from metrics import MetricsRegistry
+ROOT = ensure_project_root_on_sys_path()
+
+from nucleus.Z_Spore.engine import uri_router as uri_router_module
+from nucleus.Z_Spore.engine.metrics import MetricsRegistry
 
 
 def test_metrics_classes():
@@ -151,40 +151,29 @@ def test_uri_router_import():
     print("=" * 80)
 
     try:
-        # Import without triggering the singleton
-        import importlib.util
-
-        spec = importlib.util.spec_from_file_location(
-            "uri_router_mod", str(BOS_ROOT / "nucleus/Z-Spore/engine/uri_router.py")
-        )
-        importlib.util.module_from_spec(spec)
-
-        # Don't execute the module yet - just verify it loads
+        assert hasattr(uri_router_module, "URIRouter")
+        assert hasattr(uri_router_module, "Router")
         print("✓ URIRouter module can be loaded")
 
-        # Check that the code has the metrics methods
-        source = Path(BOS_ROOT / "nucleus/Z-Spore/engine/uri_router.py").read_text()
+        source = Path(uri_router_module.__file__).read_text(encoding="utf-8")
+        lines = source.splitlines()
 
         checks = [
-            "_init_metrics" in source,
-            "_update_active_routes_gauge" in source,
-            "uri_router_resolve_total" in source,
-            "uri_router_resolve_duration_ms" in source,
-            "uri_router_active_routes" in source,
-            "uri_router_register_total" in source,
-            "time.perf_counter" in source,
-            "from .metrics import get_registry" in source,
+            'from nucleus.Z_Microkernel.mesh.routing.uri_router import Router, URIRouter' in source,
+            "shared.router.uri_router" in source,
+            not any(line.lstrip().startswith("sys.path.insert(") for line in lines),
+            '__all__ = ["URIRouter", "Router"]' in source,
         ]
 
         if all(checks):
-            print("✓ All metrics instrumentation found in source code")
+            print("✓ Canonical URI router delegation found in source code")
             return True
         else:
-            print("✗ Some metrics instrumentation missing")
+            print("✗ URI router delegation wiring missing")
             print(f"  Checks: {checks}")
             return False
 
-    except Exception as e:  # noqa: BLE001
+    except (ImportError, AttributeError, OSError, AssertionError) as e:
         print(f"✗ URIRouter import failed: {e}")
         return False
 

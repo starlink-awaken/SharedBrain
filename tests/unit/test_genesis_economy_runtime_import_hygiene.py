@@ -25,7 +25,13 @@ TARGETS = [
     "organs/D-Genesis/organs/refactoring_engine.py",
     "organs/D-Genesis/organs/performance_scorer.py",
     "organs/D-Genesis/organs/archetype_writer.py",
+    "organs/D-Genesis/organs/archetype_extractor.py",
     "organs/D-Genesis/organs/crystallization_gate.py",
+    "organs/D-Genesis/organs/demo_cellularized_organ.py",
+    "organs/D-Genesis/organs/gene_stitcher.py",
+    "organs/D-Genesis/organs/phagocyte.py",
+    "organs/D-Genesis/organs/primordial_toolkit.py",
+    "organs/D-Economy/organs/main_controller.py",
     "organs/D-Economy/organs/quality_judge.py",
     "organs/D-Economy/organs/nectar_engine.py",
     "organs/D-Economy/organs/economic_governor.py",
@@ -34,10 +40,44 @@ TARGETS = [
     "organs/D-Economy/organs/economy_synapse_adapter.py",
 ]
 
+CANONICAL_RUNTIME_IMPORT_TARGETS = {
+    "organs/D-Genesis/organs/phagocyte.py": [
+        "from nucleus.Z_Spore.engine.env_resolver import Config",
+        "from organs.D_Genesis.organs.primordial_toolkit import Toolkit",
+    ],
+    "organs/D-Genesis/organs/primordial_toolkit.py": [
+        'importlib.import_module("organs.D_Execution.organs.engine.cognitive_bus")',
+    ],
+}
+
+TOPOLOGY_IMPORT_TARGETS = {
+    "organs/D-Logos/organs/tool_factory.py": {
+        "forbidden": [
+            "from organs.D_Genesis.organs.evolution_forge import",
+            "from organs.D_Execution.organs.tool_registry import",
+        ],
+        "required": [
+            'importlib.import_module("organs.D_Genesis.organs.evolution_forge")',
+            'importlib.import_module("organs.D_Execution.organs.tool_registry")',
+        ],
+    },
+    "organs/D-Genesis/organs/evolution_forge.py": {
+        "forbidden": [
+            "from organs.D_Memory.organs.fact_graph import",
+            "from organs.D_Logos.organs.tool_factory import",
+        ],
+        "required": [
+            'importlib.import_module("organs.D_Memory.organs.fact_graph")',
+            'importlib.import_module("organs.D_Logos.organs.tool_factory")',
+        ],
+    },
+}
+
 CANONICAL_BASE_MEMBRANE_TARGETS = [
     "organs/D-Genesis/organs/performance_scorer.py",
     "organs/D-Genesis/organs/archetype_writer.py",
     "organs/D-Genesis/organs/crystallization_gate.py",
+    "organs/D-Economy/organs/main_controller.py",
     "organs/D-Economy/organs/quality_judge.py",
     "organs/D-Economy/organs/nectar_engine.py",
     "organs/D-Economy/organs/economic_governor.py",
@@ -51,9 +91,32 @@ def test_genesis_and_economy_runtime_modules_avoid_path_injection() -> None:
     for relative_path in TARGETS:
         source = (PROJECT_ROOT / relative_path).read_text(encoding="utf-8")
         assert "sys.path.insert" not in source, relative_path
+        assert "sys.path.append" not in source, relative_path
 
 
 def test_genesis_and_economy_organs_use_canonical_base_membrane_imports() -> None:
     for relative_path in CANONICAL_BASE_MEMBRANE_TARGETS:
         source = (PROJECT_ROOT / relative_path).read_text(encoding="utf-8")
         assert "from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane" in source
+
+
+def test_selected_runtime_modules_use_canonical_imports() -> None:
+    for relative_path, expected_snippets in CANONICAL_RUNTIME_IMPORT_TARGETS.items():
+        source = (PROJECT_ROOT / relative_path).read_text(encoding="utf-8")
+        for expected in expected_snippets:
+            assert expected in source, relative_path
+
+
+def test_selected_modules_avoid_direct_cross_organ_imports() -> None:
+    for relative_path, expectations in TOPOLOGY_IMPORT_TARGETS.items():
+        source = (PROJECT_ROOT / relative_path).read_text(encoding="utf-8")
+        for forbidden in expectations["forbidden"]:
+            assert forbidden not in source, relative_path
+        for required in expectations["required"]:
+            assert required in source, relative_path
+
+
+def test_gene_stitcher_avoids_missing_legacy_backend_imports() -> None:
+    source = (PROJECT_ROOT / "organs/D-Genesis/organs/gene_stitcher.py").read_text(encoding="utf-8")
+    assert "from entropy_monitor import" not in source
+    assert "from os_proxy.syscall_gateway import" not in source

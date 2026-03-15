@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib
 import json
 import logging
 import re
@@ -47,7 +48,9 @@ _log = logging.getLogger(__name__)
 
 # ── Optional CognitiveBus import ──────────────────────────────────────────────
 try:
-    from cognitive_bus import CognitiveBus  # type: ignore[import]
+    CognitiveBus = importlib.import_module(
+        "organs.D_Execution.organs.engine.cognitive_bus"
+    ).CognitiveBus
 
     HAS_COGNITIVE_BUS = True
 except ImportError:
