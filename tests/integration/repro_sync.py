@@ -1,31 +1,33 @@
-
 import asyncio
-import os
-import sys
 import logging
+import os
 from pathlib import Path
 from unittest.mock import patch
 
-# Setup paths globally
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from tests.integration.bootstrap import ensure_project_root_on_sys_path
+
+PROJECT_ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
 os.environ["BOS_ROOT"] = str(PROJECT_ROOT)
 
 broadcast_called = None
+
 
 async def side_effect(uri, params):
     print(f"  [DHT] P2PDiscovery.broadcast_facts called via GLOBAL patch! URI={uri}")
     if broadcast_called:
         broadcast_called.set()
 
+
 async def run_test():
     global broadcast_called
     logging.basicConfig(level=logging.INFO)
     print("--- [Standalone] Stimulated Sync Test ---")
-    
-    from organs.D_Gateway.organs.p2p_discovery import get_p2p, set_p2p, P2PDiscovery
-    from nucleus.Z_Microkernel.organs.uri_router import get_router, Router
+
+    from nucleus.Z_Microkernel.organs.uri_router import get_router
+    from organs.D_Gateway.organs.p2p_discovery import P2PDiscovery, get_p2p, set_p2p
     from organs.D_Memory.organs.fact_graph import FactGraph
 
     # 1. Setup Mock
@@ -40,14 +42,14 @@ async def run_test():
     # The registration might still fail if it's hitting a different Router class/singleton
     router.register("gateway", "p2p/broadcast", p2p.broadcast_facts)
     p2p.start()
-    
+
     loop = asyncio.get_running_loop()
     fg = FactGraph(db_path="data/db/organs/memory/test_sync_repro.db", loop=loop)
-    
+
     # 3. Action
     print("  Triggering add_fact...")
     await loop.run_in_executor(None, fg.add_fact, "standalone_test", "type", "repro")
-    
+
     # 4. Wait
     try:
         # [PB-5] Wait a bit longer and more explicitly
@@ -55,15 +57,16 @@ async def run_test():
             await asyncio.sleep(0.2)
             if broadcast_called.is_set():
                 break
-        
+
         await asyncio.wait_for(broadcast_called.wait(), timeout=1.0)
         print("✅ SUCCESS: Stimulated Sync verified.")
-    except asyncio.TimeoutError:
+    except TimeoutError:
         print("❌ FAILURE: Broadcast not triggered.")
-        sys.exit(1)
+        raise SystemExit(1) from None
     finally:
         p2p.stop()
         patcher.stop()
+
 
 if __name__ == "__main__":
     asyncio.run(run_test())

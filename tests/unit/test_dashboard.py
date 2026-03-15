@@ -11,16 +11,17 @@ Covers:
 """
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 from unittest.mock import patch  # noqa: F401 (used in monkeypatch tests)
 
 import pytest
 
-# Ensure bin/ is importable so `bos_cli` resolves correctly
-_BIN_DIR = str(Path(__file__).parents[2] / "bin")
-if _BIN_DIR not in sys.path:
-    sys.path.append(_BIN_DIR)  # append to avoid shadowing nucleus/bos_daemon
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
 
 from organs.D_Economy.organs.eu_visualizer import EUVisualizer  # type: ignore[import]
 
@@ -151,16 +152,16 @@ def test_trend_panel_empty_history_returns_no_data() -> None:
 
 
 def test_handle_dashboard_exists_in_main() -> None:
-    """handle_dashboard should be importable from bos_cli.main."""
+    """handle_dashboard should be importable from bin.bos_cli.main."""
     # We import the function attribute without calling it
-    from bos_cli import main as cli_main  # noqa: PLC0415
+    from bin.bos_cli import main as cli_main  # noqa: PLC0415
     assert hasattr(cli_main, "handle_dashboard"), "handle_dashboard missing from bos_cli.main"
     assert callable(cli_main.handle_dashboard)
 
 
 def test_handle_dashboard_is_callable() -> None:
     """handle_dashboard callable object check."""
-    import bos_cli.main as m  # noqa: PLC0415
+    import bin.bos_cli.main as m  # noqa: PLC0415
     assert callable(m.handle_dashboard)
 
 
@@ -172,7 +173,7 @@ def test_handle_dashboard_is_callable() -> None:
 def test_layout_build_with_offline_daemon(monkeypatch: pytest.MonkeyPatch) -> None:
     """_build_layout equivalent should not raise when daemon is offline."""
     # Simulate all API calls failing
-    import bos_cli.main as m  # noqa: PLC0415
+    import bin.bos_cli.main as m  # noqa: PLC0415
 
     def _fail(*_a: object, **_kw: object) -> dict:
         raise ConnectionRefusedError("daemon offline")

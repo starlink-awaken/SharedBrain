@@ -26,7 +26,10 @@ Health Check 冒烟测试
 
 from pathlib import Path
 
-from bootstrap import ensure_project_root_on_sys_path
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from tests.tools.scripts.bootstrap import ensure_project_root_on_sys_path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 ensure_project_root_on_sys_path(PROJECT_ROOT)

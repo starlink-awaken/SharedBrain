@@ -38,3 +38,9 @@ This document tracks identified technical debt, mocks, and structural TODOs that
 - [ ] **CLI Fragmentation**: Current system has `bin/bos_cli.py` (simple) and `bin/bos_cli/main.py` (advanced). Need to unify into a single high-performance `bos` entrypoint.
 - [ ] **Registry Cold Start**: Daemon startup fails if registries (Synapse, etc.) are unavailable. Need a "fail-soft" discovery mode.
 - [ ] **P2P Query Congestion**: Concurrent `query_facts` lacks rate-limiting across the swarm. Potential for broadcast storms.
+
+### 2026-03-14 (Omni-Debt Audit Phase 2)
+- [ ] **Import Hygiene (Critical)**: 12 legacy `sys.path.insert` points found in `bin/` tools must be converted to `bootstrap.py`.
+- [ ] **Docstring Coverage**: 45% of L3 method documentation gap.
+- [ ] **AGENTS.md Divergence**: `D-Gateway` and `D-Memory` documentation synchronization.
+- [ ] **LLM Logic Bloat**: Duplicate provider abstractions between kernel and execution domains.

@@ -22,24 +22,17 @@ from __future__ import annotations
 D-Execution HarnessController 单元测试
 """
 
-import sys
 import tempfile
-from pathlib import Path
-
-# Setup paths
-BOS_ROOT = Path(__file__).parent.parent.parent.parent
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "core"))
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "engine"))
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "config"))
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "security"))
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "logging"))
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "metrics"))
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "interfaces"))
-sys.path.insert(0, str(BOS_ROOT / "organs" / "D-Execution" / "organs"))
-sys.path.insert(0, str(BOS_ROOT / "tests" / "organs"))
 
 import pytest
-from harness_controller import HarnessController, reset_harness_controller
+
+from organs.D_Execution.organs.harness_controller import (
+    HarnessController,
+    reset_harness_controller,
+)
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 
 class TestHarnessController:

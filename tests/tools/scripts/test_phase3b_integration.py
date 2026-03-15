@@ -36,7 +36,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from bootstrap import ensure_project_root_on_sys_path
+
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from tests.tools.scripts.bootstrap import ensure_project_root_on_sys_path
 
 # 设置路径
 ROOT = Path(__file__).resolve().parent.parent.parent.parent

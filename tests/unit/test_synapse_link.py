@@ -12,20 +12,22 @@ Authority: tests/AGENTS.md
 from __future__ import annotations
 
 import asyncio
-import sys
 from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import patch
 
 import yaml
 
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
 # ---------------------------------------------------------------------------
 # Ensure project root is on the path so imports work without installation
 # ---------------------------------------------------------------------------
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
+_REPO_ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
 
 from organs.D_Gateway.organs.node_identity import NodeIdentity, NodeIdentityManager  # noqa: E402
 from organs.D_Gateway.organs.synapse_link import NodeStatus, RemoteNode, SynapseLink  # noqa: E402

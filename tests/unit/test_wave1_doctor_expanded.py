@@ -31,15 +31,16 @@ from __future__ import annotations
 # 7. _check_daemon_port_config returns FAIL for invalid port
 # 8. _check_daemon_port_config uses env var when set
 # =============================================================================
-import sys
 from pathlib import Path
 
 import pytest
 
-# Ensure project root importable
-_project_root = Path(__file__).resolve().parents[2]
-if str(_project_root) not in sys.path:
-    sys.path.insert(0, str(_project_root))
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+_project_root = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
 
 from nucleus.interfaces.diagnostics import (
     CheckStatus,

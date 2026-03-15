@@ -237,7 +237,11 @@ def test_uri_router_proxy_defers_singleton_construction(monkeypatch) -> None:
         def __init__(self) -> None:
             created.append(self)
 
+        def _register_domain_routes(self) -> None:
+            pass
+
         async def call(self, uri: str, params: dict | None = None) -> dict[str, object]:
+
             return {"uri": uri, "params": params or {}}
 
     module._router_singleton = None

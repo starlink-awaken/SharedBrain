@@ -35,8 +35,11 @@ def test_domain_integration_tests_avoid_root_path_injection() -> None:
     growth_source = (
         PROJECT_ROOT / "tests/integration/test_growth_and_shield.py"
     ).read_text(encoding="utf-8")
+    repro_sync_source = (
+        PROJECT_ROOT / "tests/integration/repro_sync.py"
+    ).read_text(encoding="utf-8")
 
-    for source in (bos_uri_source, security_source, vision_source, growth_source):
+    for source in (bos_uri_source, security_source, vision_source, growth_source, repro_sync_source):
         assert "sys.path.insert" not in source
 
     assert "from nucleus.Z_Microkernel.organs.uri_router import URIRouter" in (
@@ -50,3 +53,10 @@ def test_domain_integration_tests_avoid_root_path_injection() -> None:
     assert "from bootstrap import ensure_project_root_on_sys_path" in growth_source
     assert 'import_module("organs.D_Immunity.organs.intent_auditor").IntentAuditor' in growth_source
     assert 'import_module("organs.D_Logos.organs.tool_factory").ToolFactory' in growth_source
+    assert "from tests.integration.bootstrap import ensure_project_root_on_sys_path" in (
+        repro_sync_source
+    )
+    assert "from organs.D_Gateway.organs.p2p_discovery import get_p2p, set_p2p, P2PDiscovery" in (
+        repro_sync_source
+    )
+    assert "from nucleus.Z_Microkernel.organs.uri_router import get_router" in repro_sync_source

@@ -14,17 +14,16 @@ Tags:
 """
 from __future__ import annotations
 
-import sys
 from dataclasses import fields
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-# ---------------------------------------------------------------------------
-# Path bootstrap
-# ---------------------------------------------------------------------------
-_PROJECT_ROOT = Path(__file__).resolve().parents[2]
-if str(_PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(_PROJECT_ROOT))
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+_PROJECT_ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
 
 from bin.devtools.gate_review import GateCheckResult, GateReviewer  # noqa: E402
 

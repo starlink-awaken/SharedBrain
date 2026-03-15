@@ -25,21 +25,22 @@ from __future__ import annotations
 针对 bin/devtools/rule_validator.py 中的 RuleValidator 类进行单元测试。
 """
 
-# 导入被测试的模块
-import sys
 import tempfile
 from pathlib import Path
 
-# 修正路径：从 tests/tools/devtools 回溯到项目根目录
-# Path(__file__) -> tests/tools/devtools/test_rule_validator.py
-# .parent -> tests/tools/devtools
-# .parent -> tests/tools
-# .parent -> tests
-# .parent -> Project Root
-project_root = Path(__file__).parent.parent.parent.parent
-sys.path.append(str(project_root / "bin" / "devtools"))
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from tests.tools.devtools.bootstrap import ensure_project_root_on_sys_path
 
-from rule_validator import RuleLayer, RuleMetadata, RuleStatus, RuleValidator
+project_root = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[3])
+
+from bin.devtools.rules.rule_validator import (
+    RuleLayer,
+    RuleMetadata,
+    RuleStatus,
+    RuleValidator,
+)
 
 
 class TestRuleValidator:

@@ -32,6 +32,7 @@ def test_uri_router_metrics_tool_script_uses_canonical_bootstrap() -> None:
     assert "spec_from_file_location" not in source
     assert "from nucleus.Z_Spore.engine.metrics import MetricsRegistry" in source
     assert "from nucleus.Z_Spore.engine import uri_router as uri_router_module" in source
+    assert "from tests.tools.scripts.bootstrap import ensure_project_root_on_sys_path" in source
 
 
 def test_phase3_tool_scripts_use_shared_bootstrap_and_canonical_imports() -> None:
@@ -80,6 +81,31 @@ def test_health_smoke_tool_script_uses_shared_bootstrap_and_canonical_imports() 
     assert "HealthCheck" in source
     assert "HealthStatus" in source
     assert "get_health_check" in source
+    assert "from tests.tools.scripts.bootstrap import ensure_project_root_on_sys_path" in source
+
+
+def test_tool_scripts_import_cleanly_via_package_paths() -> None:
+    package_imports = (
+        "tests.tools.scripts.test_phase3a_architecture",
+        "tests.tools.scripts.test_phase3b_integration",
+        "tests.tools.scripts.test_health_check_smoke",
+        "tests.tools.scripts.test_uri_router_metrics_simple",
+    )
+
+    for module_name in package_imports:
+        result = subprocess.run(
+            [sys.executable, "-c", f"import importlib; importlib.import_module('{module_name}')"],
+            cwd=PROJECT_ROOT,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+
+        assert result.returncode == 0, (
+            f"{module_name} failed package import with code {result.returncode}\n"
+            f"STDOUT:\n{result.stdout}\n"
+            f"STDERR:\n{result.stderr}"
+        )
 
 
 def test_phase3_tool_scripts_still_run_cleanly_as_standalone_scripts() -> None:

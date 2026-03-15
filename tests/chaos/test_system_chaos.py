@@ -17,12 +17,14 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestSystemChaos)}
 # 功能 ⊢ {Test_System, System_Chaos, Chaos_Init}
 # =============================================================================
-import sys
 from pathlib import Path
 
-# Add project root to sys.path
-ROOT = Path(__file__).parent.parent.parent
-sys.path.insert(0, str(ROOT))
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from tests.chaos.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
 
 # Import actual system components
 from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator

@@ -34,15 +34,16 @@ from __future__ import annotations
 import argparse
 import json
 import sqlite3
-import sys
 from pathlib import Path
 
 import pytest
 
-# Ensure project root importable
-_project_root = Path(__file__).resolve().parents[2]
-if str(_project_root) not in sys.path:
-    sys.path.insert(0, str(_project_root))
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+_project_root = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
 
 from bin.bos_cli.memory import (
     _OfflineMemoryReader,

@@ -1,24 +1,13 @@
-from _typeshed import Incomplete
 from collections.abc import Callable as Callable
-from model_validator import ValidationResult as ValidationResult
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-from snapshot_manager import SnapshotInfo as SnapshotInfo
 from typing import Any
 
-BOS_ROOT: Incomplete
+from _typeshed import Incomplete
 
-class BaseMembrane:
-    metadata_path: Incomplete
-    organ_name: Incomplete
-    organ_id: str
-    def __init__(self, metadata_path: str = 'unknown') -> None: ...
-    def initialize(self) -> None: ...
-    def shutdown(self) -> None: ...
-    def call(self, *a, **kw): ...
-    @property
-    def status(self): ...
-    @status.setter
-    def status(self, v) -> None: ...
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from organs.D_Execution.organs.model_validator import ValidationResult as ValidationResult
+from organs.D_Execution.organs.snapshot_manager import SnapshotInfo as SnapshotInfo
+
+BOS_ROOT: Incomplete
 
 class HarnessController(BaseMembrane):
     metadata_path: str

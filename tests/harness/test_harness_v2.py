@@ -36,22 +36,19 @@ Harness V2 集成测试套件
 """
 
 import shutil
-import sys
 import tempfile
 import time
 from pathlib import Path
-
-# Setup paths
-BOS_ROOT = Path(__file__).parent.parent.parent
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "interfaces"))
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "organs"))
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "engine"))
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "config"))
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "security"))
-
 from unittest.mock import Mock
 
 import pytest
+
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from tests.harness.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
 
 # =============================================================================
 # Fixtures
@@ -185,7 +182,10 @@ class TestSnapshotManager:
 
     def test_detect_storage_backend(self, temp_dir):
         """测试自动检测存储后端"""
-        from snapshot_manager import OptimizedSnapshotManager, StorageBackend
+        from organs.D_Execution.organs.snapshot_manager import (
+            OptimizedSnapshotManager,
+            StorageBackend,
+        )
 
         manager = OptimizedSnapshotManager(base_path=temp_dir)
 
@@ -198,7 +198,10 @@ class TestSnapshotManager:
 
     def test_create_snapshot_copy(self, temp_dir):
         """测试创建全拷贝快照"""
-        from snapshot_manager import OptimizedSnapshotManager, StorageBackend
+        from organs.D_Execution.organs.snapshot_manager import (
+            OptimizedSnapshotManager,
+            StorageBackend,
+        )
 
         manager = OptimizedSnapshotManager(base_path=temp_dir)
         manager.backend = StorageBackend.COPY  # 强制使用拷贝
@@ -216,7 +219,7 @@ class TestSnapshotManager:
 
     def test_rollback(self, temp_dir):
         """测试状态回滚"""
-        from snapshot_manager import OptimizedSnapshotManager
+        from organs.D_Execution.organs.snapshot_manager import OptimizedSnapshotManager
 
         manager = OptimizedSnapshotManager(base_path=temp_dir)
 
@@ -251,7 +254,10 @@ class TestLLMProvider:
 
     def test_provider_factory_create(self):
         """测试工厂创建提供商"""
-        from llm_provider import LLMProviderFactory, OllamaProvider
+        from organs.D_Execution.organs.llm_provider import (
+            LLMProviderFactory,
+            OllamaProvider,
+        )
 
         factory = LLMProviderFactory()
 
@@ -263,7 +269,11 @@ class TestLLMProvider:
 
     def test_provider_factory_register(self):
         """测试工厂动态注册"""
-        from llm_provider import LLMProvider, LLMProviderFactory, LLMResponse
+        from organs.D_Execution.organs.llm_provider import (
+            LLMProvider,
+            LLMProviderFactory,
+            LLMResponse,
+        )
 
         # 创建自定义提供商
         class CustomProvider(LLMProvider):
@@ -293,7 +303,7 @@ class TestConfigManagement:
 
     def test_config_loading(self, temp_dir):
         """测试配置加载"""
-        from harness_config import HarnessConfig
+        from organs.D_Execution.organs.harness_config import HarnessConfig
 
         # 创建测试配置文件
         config_file = Path(temp_dir) / "test.yaml"
@@ -316,7 +326,7 @@ harness:
 
     def test_env_override(self, monkeypatch):
         """测试环境变量覆盖"""
-        from harness_config import HarnessConfig
+        from organs.D_Execution.organs.harness_config import HarnessConfig
 
         # 设置环境变量
         monkeypatch.setenv("LLM_PROVIDER", "openai")
@@ -340,7 +350,10 @@ class TestSecurity:
 
     def test_model_validation_success(self, temp_dir):
         """测试模型验证通过"""
-        from model_validator import ModelValidator, ValidationStatus
+        from organs.D_Execution.organs.model_validator import (
+            ModelValidator,
+            ValidationStatus,
+        )
 
         # 创建测试模型文件
         model_file = Path(temp_dir) / "model.pkl"
@@ -361,7 +374,10 @@ class TestSecurity:
 
     def test_model_validation_failure(self, temp_dir):
         """测试模型验证失败"""
-        from model_validator import ModelValidator, ValidationStatus
+        from organs.D_Execution.organs.model_validator import (
+            ModelValidator,
+            ValidationStatus,
+        )
 
         model_file = Path(temp_dir) / "model.pkl"
         model_file.write_text("tampered content")
@@ -386,7 +402,7 @@ class TestIntegration:
     def test_full_harness_flow(self, temp_dir):
         """测试完整的Harness流程"""
         # 1. 加载配置
-        from harness_config import HarnessConfig
+        from organs.D_Execution.organs.harness_config import HarnessConfig
 
         HarnessConfig()
 
@@ -396,7 +412,7 @@ class TestIntegration:
         reshaper = OutputReshaper(llm_provider=Mock())
 
         # 3. 创建SnapshotManager
-        from snapshot_manager import OptimizedSnapshotManager
+        from organs.D_Execution.organs.snapshot_manager import OptimizedSnapshotManager
 
         snapshot_mgr = OptimizedSnapshotManager(base_path=temp_dir)
 

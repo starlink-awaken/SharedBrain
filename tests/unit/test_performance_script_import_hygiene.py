@@ -15,6 +15,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 URI_ROUTER_PERF_SCRIPT = PROJECT_ROOT / "tests" / "performance" / "test_uri_router_performance.py"
+REPRO_STANDALONE_SCRIPT = PROJECT_ROOT / "tests" / "performance" / "repro_standalone.py"
 
 
 def test_uri_router_performance_script_uses_local_bootstrap_and_canonical_imports() -> None:
@@ -27,3 +28,14 @@ def test_uri_router_performance_script_uses_local_bootstrap_and_canonical_import
     assert "from uri_router import URIRouter" not in source
     assert 'import_module("nucleus.Z_Spore.engine.performance_benchmark")' in source
     assert 'import_module("nucleus.Z_Microkernel.organs.uri_router").URIRouter' in source
+
+
+def test_repro_standalone_script_uses_local_bootstrap_and_package_imports() -> None:
+    source = REPRO_STANDALONE_SCRIPT.read_text(encoding="utf-8")
+    lines = source.splitlines()
+
+    assert "ensure_project_root_on_sys_path" in source
+    assert not any(line.lstrip().startswith("sys.path.insert(") for line in lines)
+    assert "from tests.performance.bootstrap import ensure_project_root_on_sys_path" in source
+    assert "from nucleus.Z_Microkernel.engine.metrics_oracle import MetricsOracle" in source
+    assert "from organs.D_Memory.organs.fact_graph import FactGraph" in source

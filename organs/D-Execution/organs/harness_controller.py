@@ -18,13 +18,13 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     pass  # cross-organ type refs removed; annotations are lazy via PEP-563
 
-from harness_config import HarnessConfig
-from harness_logger import HarnessLogger
-from harness_metrics import HarnessMetrics
-from llm_provider import LLMConfig, LLMProviderFactory
-from model_validator import ModelValidator, ValidationResult
-from snapshot_manager import OptimizedSnapshotManager, SnapshotInfo
-from tool_dispatcher import ToolDispatcher
+from organs.D_Execution.organs.harness_config import HarnessConfig
+from organs.D_Execution.organs.harness_logger import HarnessLogger
+from organs.D_Execution.organs.harness_metrics import HarnessMetrics
+from organs.D_Execution.organs.llm_provider import LLMConfig, LLMProviderFactory
+from organs.D_Execution.organs.model_validator import ModelValidator, ValidationResult
+from organs.D_Execution.organs.snapshot_manager import OptimizedSnapshotManager, SnapshotInfo
+from organs.D_Execution.organs.tool_dispatcher import ToolDispatcher
 
 # =============================================================================
 # 0. 形式化摘要 ≝

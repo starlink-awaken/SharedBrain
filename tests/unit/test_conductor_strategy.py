@@ -1,11 +1,14 @@
 """Unit tests for conductor/execution_strategy.py (WS-β)."""
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
-# Ensure repo root is importable when running directly with pytest
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
 
 import pytest
 

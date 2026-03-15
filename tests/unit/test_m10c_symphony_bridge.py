@@ -7,16 +7,17 @@ Feature: M10C-1 SymphonyThinkingBridge
 """
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
-# Ensure project root is in path
-_ROOT = Path(__file__).resolve().parents[2]
-if str(_ROOT) not in sys.path:
-    sys.path.insert(0, str(_ROOT))
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+_ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
 
 
 # ---------------------------------------------------------------------------

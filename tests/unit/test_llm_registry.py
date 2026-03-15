@@ -26,16 +26,17 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Tests ∧ validates(e, LlmRegistry)}
 # 功能 ⊢ {Test_Registry, Test_Providers, Test_Classifier, Test_Router, Test_Bounds}
 # =============================================================================
-import os
-import sys
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
 
-# ---------------------------------------------------------------------------
-# Ensure project root is on sys.path
-# ---------------------------------------------------------------------------
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
 
 # ---------------------------------------------------------------------------
 # Imports under test

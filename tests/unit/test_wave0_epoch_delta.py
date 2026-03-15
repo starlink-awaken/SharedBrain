@@ -26,13 +26,14 @@ from __future__ import annotations
 # 2. doctor_roles_check — SystemDoctor._check_roles_path returns PASS
 # 3. axiom_footer  — _daily_axiom() returns a non-empty SOUL.md axiom
 # =============================================================================
-import sys
 from pathlib import Path
 
-# ── ensure project root is importable ──────────────────────────────────────
-_project_root = Path(__file__).resolve().parents[2]
-if str(_project_root) not in sys.path:
-    sys.path.insert(0, str(_project_root))
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+_project_root = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
 
 
 # ---------------------------------------------------------------------------

@@ -8,16 +8,15 @@ Covers:
 - LatencyWindow / SLODashboard (slo_dashboard module)
 """
 
-import sys
 import time
 from pathlib import Path
 
-# ---------------------------------------------------------------------------
-# Path bootstrap — allow imports from repo root without installation
-# ---------------------------------------------------------------------------
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+_REPO_ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
 
 import pytest
 

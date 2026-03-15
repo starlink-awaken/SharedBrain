@@ -25,15 +25,18 @@ from __future__ import annotations
 Week 3 交付物: 配置验证层测试
 """
 
-import sys
 from pathlib import Path
 
-# 修正路径：从 tests/tools/devtools 回溯到项目根目录
-BOS_ROOT = Path(__file__).parent.parent.parent.parent
-sys.path.append(str(BOS_ROOT / "bin/devtools"))
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from tests.tools.devtools.bootstrap import ensure_project_root_on_sys_path
+
+BOS_ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[3])
 
 import pytest
-from rule_models import (
+
+from bin.devtools.rules.rule_models import (
     RuleLayer,
     RuleMetadata,
     RuleStatus,

@@ -11,11 +11,14 @@ Summary: MetricsOracle — Unified gateway for system-wide SLO and health metric
 
 from __future__ import annotations
 
+import logging
 import os
 import sqlite3
 import time
 from pathlib import Path
 from typing import Any
+
+_log = logging.getLogger(__name__)
 
 
 class MetricsOracle:
@@ -57,7 +60,7 @@ class MetricsOracle:
         """从 D-Monitoring SLO 数据库提取全量端点延迟指标。"""
         conn = self._get_conn(self.slo_db)
         if not conn:
-            print(f"[DEBUG] SLO DB not found at {self.slo_db}")
+            _log.debug("SLO DB not found at %s", self.slo_db)
             return []
 
         try:
@@ -72,7 +75,7 @@ class MetricsOracle:
                 """
             )
             rows = cursor.fetchall()
-            print(f"[DEBUG] Found {len(rows)} endpoints in SLO DB")
+            _log.debug("Found %d endpoints in SLO DB", len(rows))
             return [
                 {
                     "endpoint": row[0],

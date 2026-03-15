@@ -40,18 +40,17 @@ HarnessController 集成测试套件
 """
 
 import shutil
-import sys
 import tempfile
 from pathlib import Path
 
-# Setup paths
-BOS_ROOT = Path(__file__).parent.parent.parent
-sys.path.insert(0, str(BOS_ROOT))
-sys.path.insert(0, str(BOS_ROOT / "nucleus" / "Z-Microkernel" / "organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs" / "D-Execution" / "organs"))
-
-
 import pytest
+
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from tests.harness.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
 
 
 @pytest.fixture
@@ -65,7 +64,7 @@ def temp_dir():
 @pytest.fixture
 def harness_controller(temp_dir):
     """创建 HarnessController 实例"""
-    from harness_controller import HarnessController
+    from organs.D_Execution.organs.harness_controller import HarnessController
 
     controller = HarnessController(
         snapshot_base_dir=temp_dir,
@@ -146,7 +145,10 @@ class TestHarnessController:
 
     def test_singleton_pattern(self, temp_dir):
         """测试单例模式"""
-        from harness_controller import get_harness_controller, reset_harness_controller
+        from organs.D_Execution.organs.harness_controller import (
+            get_harness_controller,
+            reset_harness_controller,
+        )
 
         # 重置单例
         reset_harness_controller()

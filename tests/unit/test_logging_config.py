@@ -16,11 +16,14 @@ import asyncio
 import io
 import json
 import logging
-import os
-import sys
+from pathlib import Path
 
-# Ensure project root is on sys.path when running directly
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
 
 from nucleus.interfaces.logging_config import (
     BOSContextFilter,

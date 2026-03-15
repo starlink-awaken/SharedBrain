@@ -9,14 +9,15 @@
 """
 from __future__ import annotations
 
-import sys
 import time
 from pathlib import Path
 
-# Ensure project root on path
-_root = Path(__file__).resolve().parents[2]
-if str(_root) not in sys.path:
-    sys.path.insert(0, str(_root))
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+_root = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
 
 from organs.D_Governance.organs.collab_protocol import (
     ADRRecord,

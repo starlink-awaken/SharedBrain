@@ -9,6 +9,8 @@ Layer: L4
 from __future__ import annotations
 
 import inspect
+import subprocess
+import sys
 from pathlib import Path
 
 from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
@@ -61,6 +63,23 @@ def test_legacy_role_execution_engine_shims_to_canonical_module() -> None:
     assert LegacyRoleExecutionEngine.__module__ == "nucleus.Z_Microkernel.orchestrator.role_execution_engine"
 
 
+def test_harness_controller_imports_cleanly_via_canonical_package_path() -> None:
+    repo_root = Path(__file__).resolve().parents[4]
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import importlib; importlib.import_module('organs.D_Execution.organs.harness_controller'); print('ok')",
+        ],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "ok"
+
+
 def test_execution_runtime_entrypoints_do_not_use_legacy_path_hacks() -> None:
     repo_root = Path(__file__).resolve().parents[4]
     targets = [
@@ -83,6 +102,7 @@ def test_execution_runtime_entrypoints_do_not_use_legacy_path_hacks() -> None:
         repo_root / "organs/D-Execution/organs/agent_orchestrator.py",
         repo_root / "organs/D-Execution/organs/agent_orchestrator_impl.py",
         repo_root / "organs/D-Execution/organs/execution_scheduler.py",
+        repo_root / "organs/D-Execution/organs/harness_controller.py",
         repo_root / "organs/D-Execution/organs/synapse_ollama.py",
         repo_root / "organs/D-Execution/organs/engine/claude_worker.py",
         repo_root / "organs/D-Execution/organs/engine/copilot_worker.py",
@@ -112,6 +132,13 @@ def test_execution_runtime_entrypoints_do_not_use_legacy_path_hacks() -> None:
         "from metabolic_lock import",
         "from energy_distributor import",
         "from energy_ledger import",
+        "from harness_config import",
+        "from harness_logger import",
+        "from harness_metrics import",
+        "from llm_provider import",
+        "from model_validator import",
+        "from snapshot_manager import",
+        "from tool_dispatcher import",
         "from meta_evolve import",
         "from role_manager import",
     )

@@ -25,7 +25,10 @@ import sys
 import time
 from pathlib import Path
 
-from bootstrap import ensure_project_root_on_sys_path
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from tests.tools.scripts.bootstrap import ensure_project_root_on_sys_path
 
 ROOT = ensure_project_root_on_sys_path()
 
