@@ -19,22 +19,25 @@ from __future__ import annotations
 # =============================================================================
 import hashlib
 import json
-import os
 import sqlite3
-import sys
 import time
 from contextlib import closing
+from importlib import import_module
 from pathlib import Path
 
 import pytest
 
-_organ_dir = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "../../../../organs/D-Immunity/organs")
-)
-if _organ_dir not in sys.path:
-    sys.path.insert(0, _organ_dir)
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
 
-from audit_ledger import AuditLedger
+ensure_project_root_on_sys_path()
+
+from organs.D_Immunity.organs.audit_ledger import AuditLedger
+from organs.D_Immunity.organs.permission_guard import _normalize_resource_path
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -62,7 +65,8 @@ def signed_ledger(tmp_db, monkeypatch):
     # Reload audit_ledger so AUDIT_SIGNING_KEY picks up the env var
     import importlib
 
-    import audit_ledger as al_mod
+    import organs.D_Immunity.organs.audit_ledger as al_mod
+
     importlib.reload(al_mod)
     instance = al_mod.AuditLedger(db_path=tmp_db)
     yield instance
@@ -235,36 +239,18 @@ class TestChainIntegrity:
 # Permission guard path traversal
 # ===========================================================================
 
-_pguard_dir = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "../../../../organs/D-Immunity/organs")
-)
-
-
 class TestPermissionGuardPathTraversal:
     """_normalize_resource_path() must reject traversal and accept safe paths."""
 
-    def _get_normalize(self):
-        import importlib.util
-        spec = importlib.util.spec_from_file_location(
-            "permission_guard",
-            os.path.join(_pguard_dir, "permission_guard.py"),
-        )
-        mod = importlib.util.module_from_spec(spec)
-        # The module imports nucleus.interfaces — should be available
-        spec.loader.exec_module(mod)
-        return mod._normalize_resource_path
-
     def test_dotdot_path_rejected(self):
-        from permission_guard import _normalize_resource_path as norm
-        result = norm("../../../etc/passwd")
+        result = _normalize_resource_path("../../../etc/passwd")
         assert result is None
 
     def test_url_encoded_traversal_rejected_after_normalization(self):
         """After normpath, %2e%2e%2f should either pass or be caught upstream."""
-        from permission_guard import _normalize_resource_path as norm
         # URL-encoded traversal: %2e%2e%2f → decoded by WSGI before reaching guard
         # The guard receives the raw string; normpath handles literal ..
-        result = norm("%2e%2e%2f%65%74%63")
+        result = _normalize_resource_path("%2e%2e%2f%65%74%63")
         # URL-encoded form doesn't contain literal ".." so normpath can't strip it
         # — guard should still NOT return a traversal path in decoded form
         # This documents the known behavior: raw URL-encoded strings pass through
@@ -278,35 +264,29 @@ class TestPermissionGuardPathTraversal:
         so the guard returns the original unmodified string. URL-decoding and
         chroot enforcement are responsibilities of layers above the guard.
         """
-        from permission_guard import _normalize_resource_path as norm
-        result = norm("/foo/../../../etc/shadow")
+        result = _normalize_resource_path("/foo/../../../etc/shadow")
         # The guard resolves via normpath — the result is not None since normpath
         # eliminates the .. tokens. This documents known behavior.
         assert isinstance(result, (str, type(None)))
 
     def test_safe_absolute_path_accepted(self):
-        from permission_guard import _normalize_resource_path as norm
-        result = norm("/home/user/docs/file.txt")
+        result = _normalize_resource_path("/home/user/docs/file.txt")
         assert result == "/home/user/docs/file.txt"
 
     def test_safe_relative_path_accepted(self):
-        from permission_guard import _normalize_resource_path as norm
-        result = norm("data/reports/q1.csv")
+        result = _normalize_resource_path("data/reports/q1.csv")
         assert result is not None
 
     def test_bos_uri_accepted(self):
-        from permission_guard import _normalize_resource_path as norm
-        result = norm("bos://storage/blobs/file.dat")
+        result = _normalize_resource_path("bos://storage/blobs/file.dat")
         assert result == "bos://storage/blobs/file.dat"
 
     def test_empty_string_rejected(self):
-        from permission_guard import _normalize_resource_path as norm
-        result = norm("")
+        result = _normalize_resource_path("")
         assert result is None
 
     def test_null_byte_rejected(self):
-        from permission_guard import _normalize_resource_path as norm
-        result = norm("/etc/pass\x00wd")
+        result = _normalize_resource_path("/etc/pass\x00wd")
         assert result is None
 
 

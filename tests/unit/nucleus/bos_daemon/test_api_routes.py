@@ -99,8 +99,8 @@ class TestHealthEndpoint:
             lambda: {"status": "healthy", "path": str(_api_mod._DISCOVERY_DB)},
         )
         monkeypatch.setattr(_api_mod, "_check_workers", lambda: {"status": "healthy", "active_count": 1})
-        monkeypatch.setattr(_api_mod, "_ensure_router_loaded", lambda: (False, None))
-        monkeypatch.setattr(_api_mod, "_session_manager_available", False)
+        monkeypatch.setattr(_api_mod, "_get_router", lambda: None)
+        monkeypatch.setattr(_api_mod, "_get_session_manager", lambda: None)
 
         data = client.get("/health").json()
         daemon = data["components"]["daemon"]
@@ -122,7 +122,7 @@ class TestHealthEndpoint:
     def test_health_database_path_uses_repo_root_data_dir(self, client):
         data = client.get("/health").json()
         db_path = data["components"]["database"]["path"]
-        assert db_path.endswith("/data/discovery.db")
+        assert db_path.endswith("/data/db/organs/core/discovery.db")
         assert "/nucleus/Z-Microkernel/infrastructure/data/" not in db_path
 
     def test_check_workers_without_service_nodes_table_returns_unavailable_zero(self, tmp_path):

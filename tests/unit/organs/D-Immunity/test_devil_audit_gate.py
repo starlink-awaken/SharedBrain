@@ -24,16 +24,18 @@ Authority: organs/D-Immunity/AGENTS.md
 # 功能 ⊢ {ValidateConvergence, ValidateACL, ValidateBatch}
 # =============================================================================
 
-import os
-import sys
+from importlib import import_module
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../..")))
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
 
-try:
-    from organs.D_Immunity.organs.devil_audit_gate import DevilAuditGate
-except ImportError:
-    from organs.D_Immunity.organs.devil_audit_gate import DevilAuditGate  # type: ignore
+ensure_project_root_on_sys_path()
 
+from organs.D_Immunity.organs.devil_audit_gate import DevilAuditGate
 
 # ---------------------------------------------------------------------------
 # Helpers

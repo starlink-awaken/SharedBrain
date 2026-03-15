@@ -45,16 +45,23 @@ Unit tests for SoulHandshake P2P federation extensions:
   - SoulHandshake.get_cluster_status()
   - SoulHandshake.sync_state() (HTTP mocked)
 """
-import os
-import sys
 import time
 import unittest.mock as mock
+from importlib import import_module
 
 import pytest
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "organs", "D-Gateway", "organs"))
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
 
-from soul_handshake import ClusterRegistry, SoulHandshake
+ensure_project_root_on_sys_path()
+
+import organs.D_Gateway.organs.soul_handshake as soul_handshake_module
+from organs.D_Gateway.organs.soul_handshake import ClusterRegistry, SoulHandshake
 
 # ---------------------------------------------------------------------------
 # ClusterRegistry tests
@@ -82,7 +89,7 @@ class TestClusterRegistry:
 
         # Shift time.time() forward so node appears stale
         future = time.time() + 10.0
-        monkeypatch.setattr("soul_handshake.time.time", lambda: future)
+        monkeypatch.setattr(soul_handshake_module.time, "time", lambda: future)
 
         assert reg.get_alive_nodes() == []
         assert reg.size() == 0
@@ -93,7 +100,7 @@ class TestClusterRegistry:
 
         # Only 1 second later — still alive
         slightly_later = time.time() + 1.0
-        monkeypatch.setattr("soul_handshake.time.time", lambda: slightly_later)
+        monkeypatch.setattr(soul_handshake_module.time, "time", lambda: slightly_later)
 
         assert len(reg.get_alive_nodes()) == 1
 
@@ -113,7 +120,7 @@ class TestClusterRegistry:
 
         # Fast-forward 8 seconds (within TTL)
         t8 = time.time() + 8.0
-        monkeypatch.setattr("soul_handshake.time.time", lambda: t8)
+        monkeypatch.setattr(soul_handshake_module.time, "time", lambda: t8)
 
         # Heartbeat at t=8 (resets registered_at to t8)
         # We need to actually set the registered_at, so we call heartbeat
@@ -123,7 +130,7 @@ class TestClusterRegistry:
 
         # Now move 8 seconds past the heartbeat — still within TTL
         t_check = time.time() + 8.0
-        monkeypatch.setattr("soul_handshake.time.time", lambda: t_check)
+        monkeypatch.setattr(soul_handshake_module.time, "time", lambda: t_check)
         assert len(reg.get_alive_nodes()) == 1
 
     def test_get_node_returns_none_for_unknown(self):
@@ -257,7 +264,7 @@ class TestSyncState:
 
     def test_sync_state_returns_correct_shape(self):
         hs = self._setup_hs_with_peer()
-        with mock.patch("soul_handshake.httpx.post") as mock_post:
+        with mock.patch(f"{soul_handshake_module.__name__}.httpx.post") as mock_post:
             mock_post.return_value = mock.MagicMock(status_code=200)
             result = hs.sync_state({"key": "value"})
 
@@ -268,7 +275,7 @@ class TestSyncState:
 
     def test_sync_state_success_adds_to_synced(self):
         hs = self._setup_hs_with_peer()
-        with mock.patch("soul_handshake.httpx.post") as mock_post:
+        with mock.patch(f"{soul_handshake_module.__name__}.httpx.post") as mock_post:
             mock_post.return_value = mock.MagicMock(status_code=200)
             result = hs.sync_state({"tick": 1})
 
@@ -277,7 +284,10 @@ class TestSyncState:
 
     def test_sync_state_http_error_adds_to_failed(self):
         hs = self._setup_hs_with_peer()
-        with mock.patch("soul_handshake.httpx.post", side_effect=httpx_connect_error()):
+        with mock.patch(
+            f"{soul_handshake_module.__name__}.httpx.post",
+            side_effect=httpx_connect_error(),
+        ):
             result = hs.sync_state({"tick": 1})
 
         assert result["synced_peers"] == []
@@ -286,7 +296,10 @@ class TestSyncState:
     def test_sync_state_timeout_adds_to_failed(self):
         hs = self._setup_hs_with_peer()
         import httpx as _httpx
-        with mock.patch("soul_handshake.httpx.post", side_effect=_httpx.TimeoutException("timeout")):
+        with mock.patch(
+            f"{soul_handshake_module.__name__}.httpx.post",
+            side_effect=_httpx.TimeoutException("timeout"),
+        ):
             result = hs.sync_state({"tick": 1})
 
         assert result["synced_peers"] == []
@@ -301,7 +314,7 @@ class TestSyncState:
             captured["timeout"] = timeout
             return mock.MagicMock(status_code=200)
 
-        with mock.patch("soul_handshake.httpx.post", side_effect=fake_post):
+        with mock.patch(f"{soul_handshake_module.__name__}.httpx.post", side_effect=fake_post):
             hs.sync_state({"foo": "bar"})
 
         assert captured["url"] == "http://10.0.0.2:9000/api/v1/state_sync"

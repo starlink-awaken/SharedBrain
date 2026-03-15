@@ -31,14 +31,20 @@ Covers:
 """
 
 import asyncio
-import os
-import sys
 import time
+from importlib import import_module
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../../.."))
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 from organs.D_Gateway.organs.federation_router import (
     FederationRouter,

@@ -10,11 +10,16 @@ Summary: 'Unit tests for the enhanced SelfHealer organ.'
 """
 from __future__ import annotations
 
-import os
-import sys
+from importlib import import_module
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../..")))
-sys.path.insert(0, "organs/D-Immunity/organs")
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 import pytest
 
@@ -29,7 +34,8 @@ def healer(tmp_path, monkeypatch):
     # Re-import so BOS_ROOT is picked up fresh
     import importlib
 
-    import self_healer as sh_mod
+    import organs.D_Immunity.organs.self_healer as sh_mod
+
     importlib.reload(sh_mod)
     h = sh_mod.SelfHealer()
     h.root = tmp_path

@@ -129,11 +129,17 @@ def handle_init(args) -> None:  # noqa: ANN001
     
     # 1.1 Node Identity
     import socket
-    default_node_id = f"node-{socket.gethostname()}-{os.getpid()}"
-    node_id = click.prompt("   • Enter Node ID", default=default_node_id)
+    default_node_id = os.environ.get("BOS_NODE_ID") or f"node-{socket.gethostname()}-{os.getpid()}"
     
-    # 1.2 LLM Configuration
-    ollama_url = click.prompt("   • Enter Ollama API URL", default="http://localhost:11434")
+    if os.environ.get("BOS_NON_INTERACTIVE") == "1":
+        node_id = default_node_id
+        ollama_url = os.environ.get("OLLAMA_BASE_URL") or "http://localhost:11434"
+        click.echo(f"   • Node ID: {node_id} (Non-interactive)")
+        click.echo(f"   • Ollama:  {ollama_url} (Non-interactive)")
+    else:
+        node_id = click.prompt("   • Enter Node ID", default=default_node_id)
+        # 1.2 LLM Configuration
+        ollama_url = click.prompt("   • Enter Ollama API URL", default="http://localhost:11434")
     
     config_data = {
         "node_id": node_id,

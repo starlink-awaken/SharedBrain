@@ -33,6 +33,7 @@ import time
 import uuid
 from typing import Any
 
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 
 _log = logging.getLogger(__name__)
@@ -340,17 +341,36 @@ class FactGraph(BaseMembrane):
             ]
 
 
-    def recursive_query(self, start_node: str, max_depth: int = 5) -> list[dict[str, Any]]:
+    def recursive_query(self, start_node: str, max_depth: int = 5, direction: str = "forward") -> list[dict[str, Any]]:
         """深度递归查询：追踪关联链路 (CTE 实现)"""
-        sql = """
+        
+        # Determine join column based on direction
+        if direction == "backward":
+            # Search where OBJ matches, then join FT.OBJ = GS.SUB
+            anchor_col = "obj"
+            join_clause = "ft.obj = gs.sub"
+        else:
+            # Default to forward
+            anchor_col = "sub"
+            join_clause = "ft.sub = gs.obj"
+
+        sql = f"""
         WITH RECURSIVE graph_search(depth, sub, pred, obj, path) AS (
-            SELECT 1, sub, pred, obj, sub || '->' || obj
+            SELECT 1, sub, pred, obj, 
+                   CASE 
+                     WHEN '{direction}' == 'backward' THEN obj || '<-' || sub
+                     ELSE sub || '->' || obj
+                   END
             FROM fact_triples
-            WHERE sub = ?
+            WHERE {anchor_col} = ?
             UNION ALL
-            SELECT gs.depth + 1, ft.sub, ft.pred, ft.obj, gs.path || '->' || ft.obj
+            SELECT gs.depth + 1, ft.sub, ft.pred, ft.obj, 
+                   CASE 
+                     WHEN '{direction}' == 'backward' THEN gs.path || '<-' || ft.sub
+                     ELSE gs.path || '->' || ft.obj
+                   END
             FROM fact_triples ft
-            JOIN graph_search gs ON ft.sub = gs.obj
+            JOIN graph_search gs ON {join_clause}
             WHERE gs.depth < ?
         )
         SELECT * FROM graph_search;

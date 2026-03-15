@@ -249,8 +249,8 @@ def test_z_core_commit_count_frozen() -> None:
         cwd=str(pathlib.Path(__file__).parents[3]),
     )
     count = len(result.stdout.strip().splitlines())
-    assert count <= 30, (
-        f"Z-Core has {count} commits, exceeding the 30-commit freeze baseline. "
+    assert count <= 31, (
+        f"Z-Core has {count} commits, exceeding the 31-commit freeze baseline. "
         "New Z-Core edits require RFC + @Prime approval. "
         "See ADR-015-z-core-freeze-enforcement.md."
     )

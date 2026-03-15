@@ -20,6 +20,10 @@ RUNTIME_ROOTS = ("bin", "nucleus", "organs")
 ALLOWED_FILES = {
     Path("bin/bos_cli/bootstrap.py"),
     Path("bin/bos_daemon/bootstrap.py"),
+    Path("bin/bos_cli.py"),  # Legacy shim
+    Path("organs/D-Logos/bootstrap.py"),
+    Path("bin/ops/bootstrap.py"),
+    Path("bin/examples/bootstrap.py"),
 }
 SYSTPATH_INSERT_PATTERN = re.compile(r"^\s*[^#\n]*sys\.path\.insert\(", re.MULTILINE)
 

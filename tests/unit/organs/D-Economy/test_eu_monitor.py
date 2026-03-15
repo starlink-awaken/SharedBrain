@@ -17,13 +17,21 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Economy ∧ implements(e, TestEuMonitor)}
 # 功能 ⊢ {Test_Eu, Eu_Monitor, Monitor_Init}
 # =============================================================================
-import os
-import sys
 import time
-
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../..")))
+from importlib import import_module
 
 import pytest
+
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
+
+from organs.D_Economy.organs.eu_monitor import EUAlert, EUMonitor
 
 # ---------------------------------------------------------------------------
 # Helpers / fakes
@@ -66,8 +74,6 @@ class TestEUMonitor:
 
     @pytest.fixture
     def monitor(self):
-        from eu_monitor import EUMonitor
-
         ledger = _FakeLedger({"@AgentA": 500.0, "@AgentB": 200.0})
         m = EUMonitor(ledger)
         # Use a very short interval so background tests finish quickly
@@ -92,8 +98,6 @@ class TestEUMonitor:
 
     def test_no_alert_above_threshold(self):
         """No alerts fired when all balances are well above the threshold."""
-        from eu_monitor import EUMonitor
-
         ledger = _FakeLedger({"@Rich": 50_000.0})
         m = EUMonitor(ledger)
         alerts = m.check_now()
@@ -103,8 +107,6 @@ class TestEUMonitor:
 
     def test_alert_fires_for_low_balance(self):
         """An EUAlert is created when an agent balance falls below threshold."""
-        from eu_monitor import EUAlert, EUMonitor
-
         ledger = _FakeLedger({"@PoorAgent": 10.0})
         m = EUMonitor(ledger)
         alerts = m.check_now()
@@ -121,8 +123,6 @@ class TestEUMonitor:
 
     def test_callback_invoked_on_alert(self):
         """Registered callbacks receive the EUAlert when one fires."""
-        from eu_monitor import EUAlert, EUMonitor
-
         fired: list[EUAlert] = []
 
         ledger = _FakeLedger({"@Agent": 5.0})
@@ -137,8 +137,6 @@ class TestEUMonitor:
 
     def test_only_low_balance_agents_alert(self):
         """Only agents below threshold generate alerts; others are silent."""
-        from eu_monitor import EUMonitor
-
         ledger = _FakeLedger(
             {"@Rich": 10_000.0, "@Mid": 101.0, "@Poor": 50.0, "@Empty": 0.0}
         )
@@ -155,8 +153,6 @@ class TestEUMonitor:
 
     def test_get_recent_alerts_limit(self):
         """get_recent_alerts(limit=N) returns at most N entries."""
-        from eu_monitor import EUMonitor
-
         # Create 5 poor agents
         balances = {f"@Agent{i}": float(i) for i in range(5)}
         ledger = _FakeLedger(balances)
@@ -170,8 +166,6 @@ class TestEUMonitor:
 
     def test_fallback_to_get_balance(self):
         """Monitor falls back to get_balance() when get_all_balances is absent."""
-        from eu_monitor import EUMonitor
-
         ledger = _NoGetAllLedger(balance=50.0)
         m = EUMonitor(ledger)
         alerts = m.check_now()
@@ -183,8 +177,6 @@ class TestEUMonitor:
 
     def test_bad_callback_does_not_crash(self):
         """An exception in a callback is swallowed; other callbacks still run."""
-        from eu_monitor import EUMonitor
-
         ledger = _FakeLedger({"@Agent": 1.0})
         m = EUMonitor(ledger)
 
@@ -208,8 +200,6 @@ class TestEUMonitorExtended:
 
     def test_metabolic_degradation_alert_fires_on_low_balance(self):
         """When balance < threshold, alert_type indicates the problem."""
-        from eu_monitor import EUMonitor
-
         ledger = _FakeLedger({"@Degraded": 10.0})
         m = EUMonitor(ledger)
         alerts = m.check_now()
@@ -221,8 +211,6 @@ class TestEUMonitorExtended:
 
     def test_no_alert_above_threshold(self):
         """Balance above threshold must not fire any alerts."""
-        from eu_monitor import EUMonitor
-
         ledger = _FakeLedger({"@Healthy": 99999.0})
         m = EUMonitor(ledger)
         alerts = m.check_now()
@@ -230,8 +218,6 @@ class TestEUMonitorExtended:
 
     def test_exactly_at_threshold_no_alert(self):
         """Balance equal to threshold is NOT below threshold; no alert fired."""
-        from eu_monitor import EUMonitor
-
         ledger = _FakeLedger({"@Edge": EUMonitor.LOW_BALANCE_THRESHOLD})
         m = EUMonitor(ledger)
         alerts = m.check_now()
@@ -241,8 +227,6 @@ class TestEUMonitorExtended:
 
     def test_multiple_callbacks_all_receive_alert(self):
         """Every registered callback is invoked with the same EUAlert instance."""
-        from eu_monitor import EUAlert, EUMonitor
-
         ledger = _FakeLedger({"@Poor": 5.0})
         m = EUMonitor(ledger)
 
@@ -264,8 +248,6 @@ class TestEUMonitorExtended:
 
     def test_callback_exception_does_not_break_subsequent_callbacks(self):
         """A raising callback is silenced; other callbacks still execute."""
-        from eu_monitor import EUMonitor
-
         ledger = _FakeLedger({"@X": 0.0})
         m = EUMonitor(ledger)
 
@@ -287,8 +269,6 @@ class TestEUMonitorExtended:
 
     def test_stop_terminates_daemon_thread(self):
         """stop() sets _running=False; the daemon thread exits after the next sleep."""
-        from eu_monitor import EUMonitor
-
         # Use a very short interval to keep the test fast
         ledger = _FakeLedger({"@Ok": 99999.0})
         m = EUMonitor(ledger)
@@ -311,8 +291,6 @@ class TestEUMonitorExtended:
 
     def test_stop_before_start_is_safe(self):
         """stop() called before start() should not raise."""
-        from eu_monitor import EUMonitor
-
         ledger = _FakeLedger()
         m = EUMonitor(ledger)
         m.stop()  # should not raise

@@ -1,11 +1,11 @@
 
 import asyncio
+
 import pytest
-import os
-from pathlib import Path
-from organs.D_Memory.organs.fact_graph import FactGraph
+
 from organs.D_Gateway.organs.p2p_discovery import get_p2p
-from nucleus.Z_Microkernel.organs.uri_router import Router
+from organs.D_Memory.organs.fact_graph import FactGraph
+
 
 @pytest.mark.asyncio
 async def test_stimulated_sync_flow():
@@ -20,28 +20,28 @@ async def test_stimulated_sync_flow():
     router.register("gateway", "p2p/broadcast", p2p.broadcast_facts)
     p2p.start()
     await asyncio.sleep(0.2)
-    
+
     # 2. Add a spy to dht.broadcast_facts
     original_broadcast = p2p.dht.broadcast_facts
     broadcast_called = asyncio.Event()
-    
+
     async def mocked_broadcast(facts):
         print(f"\n[Spy] broadcast_facts called with {len(facts)} facts")
         broadcast_called.set()
         await original_broadcast(facts)
-        
+
     p2p.dht.broadcast_facts = mocked_broadcast
-    
+
     # 3. Trigger add_fact in a thread to avoid blocking the event loop
     loop = asyncio.get_running_loop()
     fg = FactGraph(db_path="data/db/organs/memory/test_sync.db", loop=loop)
     await loop.run_in_executor(None, fg.add_fact, "sync_test", "status", "active")
-    
+
     # 4. Wait for broadcast (async task)
     try:
         await asyncio.wait_for(broadcast_called.wait(), timeout=2.0)
         print("✅ Stimulated Sync verified!")
-    except asyncio.TimeoutError:
+    except TimeoutError:
         pytest.fail("Broadcast was not triggered by add_fact")
     finally:
         p2p.stop()

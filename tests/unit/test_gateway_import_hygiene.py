@@ -14,6 +14,9 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 GATEWAY_TESTS = {
+    PROJECT_ROOT / "tests/unit/organs/D-Gateway/test_dht_routing.py",
+    PROJECT_ROOT / "tests/unit/organs/D-Gateway/test_dht_routing_table.py",
+    PROJECT_ROOT / "tests/unit/organs/D-Gateway/test_federation_router.py",
     PROJECT_ROOT / "tests/unit/organs/D-Gateway/test_federation_stress.py",
     PROJECT_ROOT / "tests/unit/organs/D-Gateway/test_memory_knowledge_injector.py",
     PROJECT_ROOT / "tests/unit/organs/D-Gateway/test_m3_federation.py",
@@ -21,7 +24,9 @@ GATEWAY_TESTS = {
     PROJECT_ROOT / "tests/unit/organs/D-Gateway/test_mcp_resource_prompt.py",
     PROJECT_ROOT / "tests/unit/organs/D-Gateway/test_mcp_server.py",
     PROJECT_ROOT / "tests/unit/organs/D-Gateway/test_oauth2_server.py",
+    PROJECT_ROOT / "tests/unit/organs/D-Gateway/test_p2p_discovery.py",
     PROJECT_ROOT / "tests/unit/organs/D-Gateway/test_redis_queue.py",
+    PROJECT_ROOT / "tests/unit/organs/D-Gateway/test_soul_handshake_federation.py",
 }
 
 
@@ -38,6 +43,9 @@ def test_gateway_unit_tests_use_local_bootstrap_without_root_path_injection() ->
 
 def test_gateway_unit_tests_import_cleanly_via_package_paths() -> None:
     package_imports = (
+        "tests.unit.organs.D-Gateway.test_dht_routing",
+        "tests.unit.organs.D-Gateway.test_dht_routing_table",
+        "tests.unit.organs.D-Gateway.test_federation_router",
         "tests.unit.organs.D-Gateway.test_federation_stress",
         "tests.unit.organs.D-Gateway.test_memory_knowledge_injector",
         "tests.unit.organs.D-Gateway.test_m3_federation",
@@ -45,7 +53,9 @@ def test_gateway_unit_tests_import_cleanly_via_package_paths() -> None:
         "tests.unit.organs.D-Gateway.test_mcp_resource_prompt",
         "tests.unit.organs.D-Gateway.test_mcp_server",
         "tests.unit.organs.D-Gateway.test_oauth2_server",
+        "tests.unit.organs.D-Gateway.test_p2p_discovery",
         "tests.unit.organs.D-Gateway.test_redis_queue",
+        "tests.unit.organs.D-Gateway.test_soul_handshake_federation",
     )
 
     for module_name in package_imports:

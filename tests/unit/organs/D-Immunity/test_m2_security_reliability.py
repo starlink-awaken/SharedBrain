@@ -28,6 +28,7 @@ Covers:
   - M2-T5: MetabolicWatchdog _write_postmortem + _freeze_agent
 """
 import os
+import sys
 import tempfile
 import time
 from contextlib import closing
@@ -35,14 +36,14 @@ from importlib import import_module
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-if __package__ in (None, ""):
+if __package__ in {None, ""}:
     from bootstrap import ensure_project_root_on_sys_path
 else:
     ensure_project_root_on_sys_path = import_module(
         f"{__package__}.bootstrap"
     ).ensure_project_root_on_sys_path
 
-ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
+ensure_project_root_on_sys_path()
 
 
 

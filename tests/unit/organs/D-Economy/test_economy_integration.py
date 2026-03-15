@@ -33,20 +33,22 @@ Run from repo root:
     python3 -m pytest tests/unit/organs/D-Economy/test_economy_integration.py -v
 """
 
-import os
-import sys
 from contextlib import closing
 from dataclasses import dataclass
-from pathlib import Path
+from importlib import import_module
 
 import pytest
 
-# ── path bootstrap ────────────────────────────────────────────────────────────
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT))
-sys.path.insert(0, str(BOS_ROOT / "organs" / "D-Economy" / "organs"))
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
 
-from energy_ledger import EnergyLedger, InsufficientEnergyError
+ensure_project_root_on_sys_path()
+
+from organs.D_Economy.organs.energy_ledger import EnergyLedger, InsufficientEnergyError
 
 
 # Minimal TaskResult stub matching nucleus.interfaces.swarm.TaskResult fields
@@ -77,7 +79,7 @@ def ledger(tmp_path):
 @pytest.fixture
 def nectar_engine():
     """Fresh NectarEngine with clean session accumulators."""
-    from nectar_engine import NectarEngine
+    from organs.D_Economy.organs.nectar_engine import NectarEngine
 
     eng = NectarEngine()
     eng.reset_session()

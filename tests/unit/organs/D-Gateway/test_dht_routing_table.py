@@ -19,20 +19,21 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestDHTRoutingTable)}
 # 功能 ⊢ {Test_XOR, Test_KBucket, Test_RoutingTable, Test_Discovery}
 # =============================================================================
-import os
-import sys
 import time
-from pathlib import Path
+from importlib import import_module
 
-# --- B-OS path wiring ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT))
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Gateway/organs"))
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 
-from dht_routing_table import DHTNode, DHTRoutingTable, KBucket
-from peer_discovery import PeerDiscovery
+from organs.D_Gateway.organs.dht_routing_table import DHTNode, DHTRoutingTable, KBucket
+from organs.D_Gateway.organs.peer_discovery import PeerDiscovery
 
 # ---------------------------------------------------------------------------
 # Helpers

@@ -62,3 +62,8 @@ class ProjectPaths:
     def ensure_directories(cls) -> None:
         """Handled by PathResolver automatically."""
         pass
+
+    @classmethod
+    def reset(cls) -> None:
+        """Reset path state (stateless in current implementation)."""
+        pass

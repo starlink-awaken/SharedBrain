@@ -24,6 +24,8 @@ def _free_port() -> int:
 
 
 def _run_cli(repo_root: Path, env: dict[str, str], *args: str) -> str:
+    env = env.copy()
+    env.setdefault("BOS_NON_INTERACTIVE", "1")
     result = subprocess.run(
         [sys.executable, "-m", "bin.bos_cli.main", *args],
         cwd=str(repo_root),

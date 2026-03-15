@@ -26,3 +26,4 @@
 - [x] Task: 更新负债账本
     - [x] 将 CLI 碎片化、冷启动异常和 P2P 拥塞风险录入 `TECHNICAL_DEBT.md`。
 - [x] Task: Conductor - User Manual Verification 'Phase 3: 最终结项' (8e28e2414) (Protocol in workflow.md)
+\n## Phase: Review Fixes\n- [x] Task: Apply review suggestions (Recursive Query, CLI Shim, Test Suite alignment)

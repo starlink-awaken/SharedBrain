@@ -20,16 +20,18 @@ from __future__ import annotations
 # =============================================================================
 # Tests that D-Economy organs inherit BaseMembrane correctly
 import os
-import sys
+from importlib import import_module
 
 import pytest
 
-# Add organ dirs to path
-_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../.."))
-_economy_organs = os.path.join(_root, "organs/D-Economy/organs")
-for _p in [_root, _economy_organs]:
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 
 # ---------------------------------------------------------------------------
@@ -45,6 +47,14 @@ except ImportError:
     except ImportError:
         BaseMembrane = object  # type: ignore[misc,assignment]
 
+from organs.D_Economy.organs.economy_synapse_adapter import EconomySynapseAdapter
+from organs.D_Economy.organs.energy_ledger import EnergyLedger
+from organs.D_Economy.organs.eu_monitor import EUMonitor
+from organs.D_Economy.organs.eu_visualizer import EUVisualizer
+from organs.D_Economy.organs.federation_ledger import FederationLedger
+from organs.D_Economy.organs.main_controller import EconomyController
+from organs.D_Economy.organs.metabolism import MetabolicMonitor
+from organs.D_Economy.organs.reward_engine import RewardEngine
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -64,7 +74,6 @@ def tmp_db(tmp_path):
 
 class TestEUMonitorBaseMembrane:
     def test_is_instance_of_base_membrane(self):
-        from eu_monitor import EUMonitor
         # Use a minimal mock ledger
         class _FakeLedger:
             def get_balance(self):
@@ -73,7 +82,6 @@ class TestEUMonitorBaseMembrane:
         assert isinstance(obj, BaseMembrane), "EUMonitor must inherit BaseMembrane"
 
     def test_has_metadata_path(self):
-        from eu_monitor import EUMonitor
         class _FakeLedger:
             def get_balance(self):
                 return 500.0
@@ -82,7 +90,6 @@ class TestEUMonitorBaseMembrane:
         assert "eu_monitor" in obj.metadata_path
 
     def test_has_organ_name(self):
-        from eu_monitor import EUMonitor
         class _FakeLedger:
             def get_balance(self):
                 return 500.0
@@ -93,24 +100,20 @@ class TestEUMonitorBaseMembrane:
 
 class TestEUVisualizerBaseMembrane:
     def test_is_instance_of_base_membrane(self):
-        from eu_visualizer import EUVisualizer
         obj = EUVisualizer()
         assert isinstance(obj, BaseMembrane), "EUVisualizer must inherit BaseMembrane"
 
     def test_has_metadata_path(self):
-        from eu_visualizer import EUVisualizer
         obj = EUVisualizer()
         assert hasattr(obj, "metadata_path")
         assert "eu_visualizer" in obj.metadata_path
 
     def test_has_organ_name(self):
-        from eu_visualizer import EUVisualizer
         obj = EUVisualizer()
         assert hasattr(obj, "organ_name")
         assert obj.organ_name == "eu_visualizer"
 
     def test_existing_functionality_intact(self):
-        from eu_visualizer import EUVisualizer
         viz = EUVisualizer()
         spark = viz.sparkline([1.0, 2.0, 3.0, 4.0, 5.0])
         assert isinstance(spark, str)
@@ -119,20 +122,17 @@ class TestEUVisualizerBaseMembrane:
 
 class TestFederationLedgerBaseMembrane:
     def test_is_instance_of_base_membrane(self, tmp_db):
-        from federation_ledger import FederationLedger
         obj = FederationLedger(db_path=tmp_db)
         assert isinstance(obj, BaseMembrane), "FederationLedger must inherit BaseMembrane"
         obj.close()
 
     def test_has_metadata_path(self, tmp_db):
-        from federation_ledger import FederationLedger
         obj = FederationLedger(db_path=tmp_db)
         assert hasattr(obj, "metadata_path")
         assert "federation_ledger" in obj.metadata_path
         obj.close()
 
     def test_has_organ_name(self, tmp_db):
-        from federation_ledger import FederationLedger
         obj = FederationLedger(db_path=tmp_db)
         assert hasattr(obj, "organ_name")
         assert obj.organ_name == "federation_ledger"
@@ -141,24 +141,15 @@ class TestFederationLedgerBaseMembrane:
 
 class TestMetabolicMonitorBaseMembrane:
     def test_is_instance_of_base_membrane(self):
-        import os
-
-        from metabolism import MetabolicMonitor
         obj = MetabolicMonitor(pid=os.getpid(), worker_id="test", budget_eu=60.0)
         assert isinstance(obj, BaseMembrane), "MetabolicMonitor must inherit BaseMembrane"
 
     def test_has_metadata_path(self):
-        import os
-
-        from metabolism import MetabolicMonitor
         obj = MetabolicMonitor(pid=os.getpid(), worker_id="test", budget_eu=60.0)
         assert hasattr(obj, "metadata_path")
         assert "metabolism" in obj.metadata_path
 
     def test_has_organ_name(self):
-        import os
-
-        from metabolism import MetabolicMonitor
         obj = MetabolicMonitor(pid=os.getpid(), worker_id="test", budget_eu=60.0)
         assert hasattr(obj, "organ_name")
         assert obj.organ_name == "metabolism"
@@ -166,24 +157,20 @@ class TestMetabolicMonitorBaseMembrane:
 
 class TestEconomySynapseAdapterBaseMembrane:
     def test_is_instance_of_base_membrane(self):
-        from economy_synapse_adapter import EconomySynapseAdapter
         obj = EconomySynapseAdapter()
         assert isinstance(obj, BaseMembrane), "EconomySynapseAdapter must inherit BaseMembrane"
 
     def test_has_metadata_path(self):
-        from economy_synapse_adapter import EconomySynapseAdapter
         obj = EconomySynapseAdapter()
         assert hasattr(obj, "metadata_path")
         assert "economy_synapse_adapter" in obj.metadata_path
 
     def test_has_organ_name(self):
-        from economy_synapse_adapter import EconomySynapseAdapter
         obj = EconomySynapseAdapter()
         assert hasattr(obj, "organ_name")
         assert obj.organ_name == "economy_synapse_adapter"
 
     def test_isynapse_worker_interface_intact(self):
-        from economy_synapse_adapter import EconomySynapseAdapter
         obj = EconomySynapseAdapter()
         # Verify ISynapseWorker methods still exist
         assert hasattr(obj, "describe")
@@ -199,7 +186,6 @@ class TestExistingEconomyClassesSmoke:
     def test_energy_ledger_is_base_membrane(self, tmp_db):
         """Smoke: EnergyLedger should still inherit BaseMembrane."""
         try:
-            from energy_ledger import EnergyLedger
             obj = EnergyLedger(db_path=tmp_db)
             assert isinstance(obj, BaseMembrane)
         except (ImportError, Exception):  # noqa: BLE001
@@ -208,7 +194,6 @@ class TestExistingEconomyClassesSmoke:
     def test_reward_engine_is_base_membrane(self, tmp_db):
         """Smoke: RewardEngine should still inherit BaseMembrane."""
         try:
-            from reward_engine import RewardEngine
             obj = RewardEngine(db_path=tmp_db)
             assert isinstance(obj, BaseMembrane)
         except (ImportError, Exception):  # noqa: BLE001
@@ -217,7 +202,6 @@ class TestExistingEconomyClassesSmoke:
     def test_economy_controller_is_base_membrane(self):
         """Smoke: EconomyController should still inherit BaseMembrane."""
         try:
-            from main_controller import EconomyController
             obj = EconomyController()
             assert isinstance(obj, BaseMembrane)
         except (ImportError, Exception):  # noqa: BLE001
@@ -225,13 +209,9 @@ class TestExistingEconomyClassesSmoke:
 
     def test_all_new_converts_have_metadata_path(self):
         """All new PA-2 economy converts must have metadata_path set."""
-        from eu_visualizer import EUVisualizer
-
         class _FakeLedger:
             def get_balance(self):
                 return 100.0
-
-        from eu_monitor import EUMonitor
 
         targets = [
             EUVisualizer(),
@@ -243,13 +223,9 @@ class TestExistingEconomyClassesSmoke:
 
     def test_all_new_converts_have_organ_name(self):
         """All new PA-2 economy converts must have organ_name set."""
-        from eu_visualizer import EUVisualizer
-
         class _FakeLedger:
             def get_balance(self):
                 return 100.0
-
-        from eu_monitor import EUMonitor
 
         targets = [
             EUVisualizer(),

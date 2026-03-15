@@ -21,20 +21,19 @@ from __future__ import annotations
 # 外延 ≝ {t | t ∈ Tests ∧ covers(t, D-Economy)}
 # 功能 ⊢ {Lifecycle, Methods, EdgeCases}
 # =============================================================================
-import os
-import sys
 import time
+from importlib import import_module
 
 import pytest
 
-# ---------------------------------------------------------------------------
-# Path setup — mirror the pattern used by existing D-Economy test files
-# ---------------------------------------------------------------------------
-_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../.."))
-_economy_organs = os.path.join(_root, "organs/D-Economy/organs")
-for _p in [_root, _economy_organs]:
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 # ---------------------------------------------------------------------------
 # Imports under test

@@ -1,7 +1,9 @@
 
 import os
-import pytest
 from pathlib import Path
+
+import pytest
+
 from nucleus.Z_Microkernel.engine.metrics_oracle import MetricsOracle
 
 # [PB-5] Set BOS_ROOT to the real project root
@@ -15,9 +17,9 @@ def test_no_extreme_latencies():
     """
     oracle = MetricsOracle()
     report = oracle.get_slo_report()
-    
+
     slow_endpoints = [item for item in report if item["p99"] > 5000]
-    
+
     if slow_endpoints:
         msg = "Extreme latencies detected:\n"
         for ep in slow_endpoints:
@@ -30,6 +32,6 @@ def test_no_mock_data():
     """
     oracle = MetricsOracle()
     report = oracle.get_slo_report()
-    
+
     fake_data = [item for item in report if item["p99"] == 999999.0]
     assert not fake_data, f"Fake mock data found: {fake_data}"

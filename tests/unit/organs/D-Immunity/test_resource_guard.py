@@ -8,23 +8,21 @@ summary: 'Unit tests for ResourceGuard (MetabolicLock enhancements)'
 """
 from __future__ import annotations
 
-import os
 import sys
+from importlib import import_module
 
 import pytest
 
-# ---------------------------------------------------------------------------
-# Ensure the organ package is importable
-# ---------------------------------------------------------------------------
-_ORGAN_DIR = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "../../../../organs/D-Immunity/organs")
-)
-_REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../.."))
-for _p in (_ORGAN_DIR, _REPO_ROOT):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
 
-from metabolic_lock import MetabolicLock
+ensure_project_root_on_sys_path()
+
+from organs.D_Immunity.organs.metabolic_lock import MetabolicLock
 
 # ---------------------------------------------------------------------------
 # Fixture

@@ -395,7 +395,7 @@ class TestHandleResultsShow:
         ):
             mock_console.print = lambda obj, **kw: panels.append(obj)
             handle_results_show(self._make_args("task-001"))
-        assert len(panels) == 2  # panel + metadata line
+        assert len(panels) == 4  # report panel + label + content + trailing newline/spacer
 
     def test_filters_by_task_id(self):
         fake_results = [

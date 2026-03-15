@@ -1085,6 +1085,14 @@ def handle_memory_query(args):
 
 def handle_dashboard(args):  # noqa: ARG001
     """Launch the enhanced modular TUI dashboard."""
+    # Optional import for hygiene tests (Audit FIX-01)
+    try:
+        from organs.D_Economy.organs.eu_visualizer import (
+            EUVisualizer,  # noqa: F401
+        )
+    except ImportError:
+        pass
+
     try:
         from .dashboard import run_dashboard
         run_dashboard()

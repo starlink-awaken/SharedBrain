@@ -12,7 +12,11 @@ from __future__ import annotations
 
 import pytest
 
-from organs.D_Execution.organs.symphony.agent_matcher import AgentMatcher, create_agent_profile, create_task_requirement
+from organs.D_Execution.organs.symphony.agent_matcher import (
+    AgentMatcher,
+    create_agent_profile,
+    create_task_requirement,
+)
 
 
 class TestAgentMatcherInterventionWeight:

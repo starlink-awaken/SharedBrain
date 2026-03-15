@@ -8,20 +8,19 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
 # 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
 # =============================================================================
-import os
-import sys
 import unittest
-from pathlib import Path
+from importlib import import_module
 
-# Set BOS_ROOT before importing any modules
-ROOT = Path.cwd()
-os.environ["BOS_ROOT"] = str(ROOT)
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
 
-# --- 🚀 B-OS 环境神经接驳 ---
-sys.path.insert(0, str(ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(ROOT / "organs/D-Immunity/organs"))
+ensure_project_root_on_sys_path()
 
-from syntax_auditor import SyntaxAuditor
+from organs.D_Immunity.organs.syntax_auditor import SyntaxAuditor
 
 
 class TestPhagocyteAudit(unittest.TestCase):

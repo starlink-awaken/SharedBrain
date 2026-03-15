@@ -24,8 +24,9 @@ BaseMembrane 集成测试
 测试 Membrane 验证系统与 BaseMembrane 的集成
 """
 
+from unittest.mock import patch
+
 import pytest
-from unittest.mock import MagicMock, patch
 
 from nucleus.Z_Spore.membrane.audit_logger import AuditLogger
 from nucleus.Z_Spore.membrane.membrane_validator import MembraneValidator

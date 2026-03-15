@@ -56,7 +56,8 @@ def test_domain_integration_tests_avoid_root_path_injection() -> None:
     assert "from tests.integration.bootstrap import ensure_project_root_on_sys_path" in (
         repro_sync_source
     )
-    assert "from organs.D_Gateway.organs.p2p_discovery import get_p2p, set_p2p, P2PDiscovery" in (
+    assert "from organs.D_Gateway.organs.p2p_discovery import P2PDiscovery, get_p2p, set_p2p" in (
         repro_sync_source
     )
+
     assert "from nucleus.Z_Microkernel.organs.uri_router import get_router" in repro_sync_source

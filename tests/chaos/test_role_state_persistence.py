@@ -36,10 +36,10 @@ class TestRoleStatePersistence(unittest.TestCase):
     def setUp(self):
         root = os.environ.get("BOS_ROOT", ".")
         self.full_db_path = os.path.join(root, self.DB_PATH)
-        
+
         # Ensure parent directory exists
         os.makedirs(os.path.dirname(self.full_db_path), exist_ok=True)
-        
+
         if os.path.exists(self.full_db_path):
             os.remove(self.full_db_path)
 

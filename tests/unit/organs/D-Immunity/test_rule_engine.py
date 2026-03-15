@@ -9,6 +9,10 @@ Layer: L3
 """
 from __future__ import annotations
 
+import logging
+import time
+from datetime import datetime, timedelta
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -17,16 +21,19 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, TestRuleEngine)}
 # 功能 ⊢ {Test_Rule, Rule_Engine, Engine_Init}
 # =============================================================================
-import logging
-import sys
-import time
-from datetime import datetime, timedelta
+from importlib import import_module
 from pathlib import Path
 
 import pytest
 
-# 添加项目路径
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 from organs.D_Immunity.organs.l0_genome.interceptor import RuleInterceptor
 from organs.D_Immunity.organs.l0_genome.models import (

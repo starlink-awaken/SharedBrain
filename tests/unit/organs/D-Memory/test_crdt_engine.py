@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import pytest
 from organs.D_Memory.organs.core.crdt_engine import ORSet
+
 
 def test_orset_add():
     orset = ORSet()
@@ -28,10 +28,10 @@ def test_orset_merge_concurrent_add():
     set_a = ORSet()
     set_b = ORSet()
     triple = ("alice", "knows", "bob")
-    
+
     set_a.add(*triple)
     set_b.add(*triple)
-    
+
     set_a.merge(set_b)
     assert set_a.lookup(*triple) is True
     # Verify we have multiple tags
@@ -41,13 +41,13 @@ def test_orset_merge_add_remove():
     set_a = ORSet()
     set_b = ORSet()
     triple = ("alice", "knows", "bob")
-    
+
     set_a.add(*triple)
     # set_b knows about the add (via some sync)
     set_b.merge(set_a)
     # set_b removes it
     set_b.remove(*triple)
-    
+
     # Merge back to A
     set_a.merge(set_b)
     assert set_a.lookup(*triple) is False
@@ -63,11 +63,11 @@ def test_orset_concurrent_add_remove():
     set_a = ORSet()
     set_b = ORSet()
     triple = ("alice", "knows", "bob")
-    
+
     set_a.add(*triple)
     set_b.add(*triple)
-    
+
     set_a.remove(*triple)
-    
+
     set_a.merge(set_b)
     assert set_a.lookup(*triple) is True

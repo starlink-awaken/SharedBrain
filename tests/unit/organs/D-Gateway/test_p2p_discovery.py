@@ -14,6 +14,10 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 """
 from __future__ import annotations
 
+import logging
+import time
+import unittest
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -22,25 +26,22 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestP2pDiscovery)}
 # 功能 ⊢ {Test_P2p, P2p_Discovery, Discovery_Init}
 # =============================================================================
-import logging
-import os
-import sys
-import time
-import unittest
-from pathlib import Path
+from importlib import import_module
 
 _log = logging.getLogger(__name__)
 
 
-# --- 🚀 B-OS 环境神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT))
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Gateway/organs"))
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
 
-# 假设我们要创建 p2p_discovery.py
+ensure_project_root_on_sys_path()
+
 try:
-    from p2p_discovery import P2PDiscovery
+    from organs.D_Gateway.organs.p2p_discovery import P2PDiscovery
 except ImportError:
     P2PDiscovery = None
 

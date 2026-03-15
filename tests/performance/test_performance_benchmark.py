@@ -25,17 +25,13 @@ SharedBrain B-OS 性能基准测试
 所有性能测试都应 < 100ms 延迟。
 """
 
-import sys
 import time
-from pathlib import Path
 
 import pytest
 
 # ── 标准导入 ─────────────────────────────────────────────────
-
 from organs.D_Memory.organs.archetype_loader import ArchetypeLoader
 from organs.D_Memory.organs.memory_manager import MemoryManager
-
 
 # ── Fixtures ─────────────────────────────────────────────────
 

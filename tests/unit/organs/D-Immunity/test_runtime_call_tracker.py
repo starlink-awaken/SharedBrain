@@ -10,27 +10,26 @@ Summary: Unit tests for RuntimeCallTracker — per-agent sliding-window call fre
 """
 from __future__ import annotations
 
-import os
-import sys
 import time
+from importlib import import_module
 from unittest.mock import MagicMock, patch
 
 import pytest
 
-# ---------------------------------------------------------------------------
-# Path bootstrap — ensure D-Immunity organs are importable
-# ---------------------------------------------------------------------------
-_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../.."))
-_ORGANS_PATH = os.path.join(_ROOT, "organs", "D-Immunity", "organs")
-for _p in (_ROOT, _ORGANS_PATH):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 # ---------------------------------------------------------------------------
 # Import the module under test
 # ---------------------------------------------------------------------------
-import runtime_call_tracker as rct
-from runtime_call_tracker import (
+import organs.D_Immunity.organs.runtime_call_tracker as rct
+from organs.D_Immunity.organs.runtime_call_tracker import (
     CallRecord,
     RuntimeCallTracker,
     get_tracker,

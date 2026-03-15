@@ -17,12 +17,18 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Economy ∧ implements(e, TestNectarEngine)}
 # 功能 ⊢ {Test_Nectar, Nectar_Engine, Engine_Init}
 # =============================================================================
-import os
-import sys
-
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../..")))
+from importlib import import_module
 
 import pytest
+
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 
 class TestNectarEngineFiveFactorFormula:
@@ -30,7 +36,7 @@ class TestNectarEngineFiveFactorFormula:
 
     @pytest.fixture
     def engine(self):
-        from nectar_engine import NectarEngine
+        from organs.D_Economy.organs.nectar_engine import NectarEngine
 
         return NectarEngine()
 

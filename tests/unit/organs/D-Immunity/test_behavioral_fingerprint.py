@@ -8,25 +8,23 @@ summary: 'Unit tests for BehavioralFingerprintEngine'
 """
 from __future__ import annotations
 
-import os
 import sys
 import time
+from importlib import import_module
 
 import pytest
 
-# ---------------------------------------------------------------------------
-# Ensure the organ package is importable
-# ---------------------------------------------------------------------------
-_ORGAN_DIR = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "../../../../organs/D-Immunity/organs")
-)
-_REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../.."))
-for _p in (_ORGAN_DIR, _REPO_ROOT):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
 
-import behavioral_fingerprint as _bfm
-from behavioral_fingerprint import (
+ensure_project_root_on_sys_path()
+
+import organs.D_Immunity.organs.behavioral_fingerprint as _bfm
+from organs.D_Immunity.organs.behavioral_fingerprint import (
     ANOMALY_STRIKES_TO_FREEZE,
     WARMUP_SAMPLES,
     AgentFingerprint,

@@ -30,8 +30,8 @@ class TestImmunityRouteRegistrationFailure:
         mock_router = MagicMock()
         register_immunity_routes(mock_router)
 
-        # 3 routes always get registered (check_trace, quarantine, release)
-        assert mock_router.register.call_count == 3
+        # 4 routes always get registered (check_trace, quarantine, release, audit_intent)
+        assert mock_router.register.call_count == 4
         calls = mock_router.register.call_args_list
         assert calls[0][0] == ("immunity", "check_trace", calls[0][0][2])
         assert calls[1][0] == ("immunity", "quarantine", calls[1][0][2])
@@ -50,8 +50,8 @@ class TestImmunityRouteRegistrationFailure:
         with patch.object(importlib, 'import_module', return_value=mock_module):
             register_immunity_routes(mock_router)
 
-        # Verify routes were still registered (handler exists, but may fail at runtime)
-        assert mock_router.register.call_count == 3  # check_trace, quarantine, release
+        # Verify 4 routes registered (check_trace, quarantine, release, audit_intent)
+        assert mock_router.register.call_count == 4
 
     def test_register_immunity_routes_success(self):
         """Test successful route registration."""
@@ -74,8 +74,8 @@ class TestImmunityRouteRegistrationFailure:
 
                 register_immunity_routes(mock_router)
 
-        # Verify 3 routes registered
-        assert mock_router.register.call_count == 3
+        # Verify 4 routes registered
+        assert mock_router.register.call_count == 4
         calls = mock_router.register.call_args_list
         assert calls[0][0][0] == "immunity"  # domain
         assert calls[0][0][1] == "check_trace"  # resource

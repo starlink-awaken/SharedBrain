@@ -28,20 +28,22 @@ Run from repo root:
     python3 -m pytest tests/unit/organs/D-Economy/test_metabolic_model.py -v
 """
 
-import os
-import sys
 from dataclasses import dataclass
-from pathlib import Path
+from importlib import import_module
 
 import pytest
 
-# ── path bootstrap ────────────────────────────────────────────────────────────
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT))
-sys.path.insert(0, str(BOS_ROOT / "organs" / "D-Economy" / "organs"))
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 # ── imports ───────────────────────────────────────────────────────────────────
-from metabolic_models import Experience, Intent, UtilityLedger
+from organs.D_Economy.organs.metabolic_models import Experience, Intent, UtilityLedger
 
 
 # Minimal stub for TaskResult so we don't need the full nucleus import tree
@@ -187,7 +189,7 @@ class TestNectarEngine:
 
     @pytest.fixture
     def engine(self):
-        from nectar_engine import NectarEngine
+        from organs.D_Economy.organs.nectar_engine import NectarEngine
 
         eng = NectarEngine()
         eng.reset_session()
@@ -230,7 +232,7 @@ class TestNectarEngine:
 
     def test_calculate_reward_is_deterministic(self):
         """Same input on two identically-initialised engines yields the same reward."""
-        from nectar_engine import NectarEngine
+        from organs.D_Economy.organs.nectar_engine import NectarEngine
 
         result = self._result()
 
@@ -288,7 +290,7 @@ class TestMetabolicMonitorConstruction:
 
     def test_monitor_initializes_with_budget(self):
         """MetabolicMonitor stores budget and remaining_eu on init."""
-        from metabolism import MetabolicMonitor
+        from organs.D_Economy.organs.metabolism import MetabolicMonitor
 
         mon = MetabolicMonitor(pid=99999, worker_id="W-TEST", budget_eu=10.0)
         assert mon.budget_eu == 10.0
@@ -296,14 +298,14 @@ class TestMetabolicMonitorConstruction:
 
     def test_monitor_nonexistent_pid_sets_process_none(self):
         """PID that does not exist → process attribute is None."""
-        from metabolism import MetabolicMonitor
+        from organs.D_Economy.organs.metabolism import MetabolicMonitor
 
         mon = MetabolicMonitor(pid=999999999, worker_id="W-GHOST", budget_eu=5.0)
         assert mon.process is None
 
     def test_monitor_start_no_crash_on_missing_pid(self):
         """start() on a missing PID must not raise; logs warning instead."""
-        from metabolism import MetabolicMonitor
+        from organs.D_Economy.organs.metabolism import MetabolicMonitor
 
         mon = MetabolicMonitor(pid=999999999, worker_id="W-GHOST2", budget_eu=5.0)
         mon.start()  # must not raise
@@ -312,7 +314,7 @@ class TestMetabolicMonitorConstruction:
     @pytest.mark.parametrize("budget", [1.0, 10.0, 100.0, 9999.0])
     def test_monitor_accepts_various_budgets(self, budget):
         """MetabolicMonitor accepts a range of EU budget values."""
-        from metabolism import MetabolicMonitor
+        from organs.D_Economy.organs.metabolism import MetabolicMonitor
 
         mon = MetabolicMonitor(pid=999999999, worker_id="W-PARAM", budget_eu=budget)
         assert mon.budget_eu == budget

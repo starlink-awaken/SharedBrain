@@ -34,10 +34,10 @@ class TestDBWALChaos(unittest.TestCase):
     def setUp(self):
         root = os.environ.get("BOS_ROOT", ".")
         self.db_path = os.path.join(root, self.TEST_DB)
-        
+
         # Ensure parent directory exists
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
-        
+
         if os.path.exists(self.db_path):
             os.remove(self.db_path)
 

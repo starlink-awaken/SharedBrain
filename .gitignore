@@ -134,6 +134,7 @@ tool_integration_analysis.md
 *.db
 *.sqlite
 *.sqlite3
+/*memory:
 *.pid
 organs/*/data/*.db
 nucleus/*/data/*.db

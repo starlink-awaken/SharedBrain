@@ -27,6 +27,7 @@ class CLITestBase:
         self.env["BOS_DAEMON_URL"] = "http://127.0.0.1:49999"
         self.env["TERM"] = "dumb"
         self.env["PYTHONPATH"] = os.getcwd()
+        self.env["BOS_NON_INTERACTIVE"] = "1"
 
     def run_cli(self, *args: str, input_text: str | None = None) -> subprocess.CompletedProcess[str]:
         cmd = ["python3", "-m", "bin.bos_cli.main", *args]
@@ -45,6 +46,10 @@ class CLITestBase:
         cwd: Path,
         input_text: str | None = None,
     ) -> subprocess.CompletedProcess[str]:
+        # Ensure non-interactive mode for all integration tests
+        env = env.copy()
+        env.setdefault("BOS_NON_INTERACTIVE", "1")
+
         cmd = [sys.executable, "-m", "bin.bos_cli.main", *args]
         return subprocess.run(
             cmd,

@@ -26,22 +26,22 @@ Authority: organs/D-Immunity/AGENTS.md
 
 import sqlite3
 import time
+from importlib import import_module
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
-try:
-    from organs.D_Immunity.organs.bayesian_updater import BayesianUpdater
-except ImportError:
-    try:
-        from organs.D_Immunity.organs.bayesian_updater import BayesianUpdater
-    except ImportError:
-        import os
-        import sys
-        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../.."))
-        from organs.D_Immunity.organs.bayesian_updater import BayesianUpdater  # type: ignore
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
 
+ensure_project_root_on_sys_path()
+
+from organs.D_Immunity.organs.bayesian_updater import BayesianUpdater
 
 # ---------------------------------------------------------------------------
 # Helpers

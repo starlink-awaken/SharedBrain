@@ -25,18 +25,17 @@ from __future__ import annotations
 """
 
 import json
-import sys
 import threading
 import time
-from pathlib import Path
 
 import pytest
 
 # ── 标准导入 ─────────────────────────────────────────────────
-
-from organs.D_Memory.organs.archetype_loader import ArchetypeLoader, get_archetype_loader  # noqa: F401
+from organs.D_Memory.organs.archetype_loader import (  # noqa: F401
+    ArchetypeLoader,
+    get_archetype_loader,
+)
 from organs.D_Memory.organs.memory_manager import MemoryManager, _ConnectionPool  # noqa: F401
-
 
 # ── 共享 Fixture ─────────────────────────────────────────────────
 

@@ -57,9 +57,10 @@ def test_bos_daemon_contract_tests_use_canonical_imports() -> None:
 
     assert "from uri_router import Router as router" not in daemon_api_source
     assert (
-        "from nucleus.Z_Microkernel.organs.uri_router import Router as router"
+        "from nucleus.Z_Microkernel.organs.uri_router import Router as _Router"
         in daemon_api_source
     )
+
     assert "sys.path.insert(0, extra)" not in swarm_source
     assert "from bos_agent_router_bridge import" not in swarm_source
     assert "from capability_registry import" not in swarm_source

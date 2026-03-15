@@ -18,16 +18,20 @@ from __future__ import annotations
 # 功能 ⊢ {Test_Token, Token_Ledger, Ledger_Init}
 # =============================================================================
 import os
-import sys
 import tempfile
 import unittest
-from pathlib import Path
+from importlib import import_module
 
-# --- 🚀 B-OS 环境神经接驳 ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Economy/organs"))
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
 
-from energy_ledger import EnergyLedger, InsufficientEnergyError
+ensure_project_root_on_sys_path()
+
+from organs.D_Economy.organs.energy_ledger import EnergyLedger, InsufficientEnergyError
 
 
 class TestTokenLedger(unittest.TestCase):

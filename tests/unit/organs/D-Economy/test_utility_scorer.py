@@ -8,14 +8,18 @@ Summary: 'Unit tests for UtilityScorer marginal utility functions.'
 """
 from __future__ import annotations
 
-import os
-import sys
+from importlib import import_module
 
 import pytest
 
-_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../.."))
-if _root not in sys.path:
-    sys.path.insert(0, _root)
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 from organs.D_Economy.organs.utility_scorer import UtilityScorer
 

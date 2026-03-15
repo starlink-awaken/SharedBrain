@@ -25,20 +25,20 @@ Authority: organs/D-Gateway/AGENTS.md
 # 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, discovery)}
 # 功能 ⊢ {routing, xor_distance, peer_count, announcements, ping}
 # =============================================================================
+from importlib import import_module
 
-import os
-import sys
-from pathlib import Path
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
 
-# --- B-OS path wiring ---
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Gateway/organs"))
-sys.path.insert(0, str(BOS_ROOT / "organs/D-Gateway/organs/discovery"))
+ensure_project_root_on_sys_path()
 
 
-from discovery.dht_routing import DHTRoutingTable, xor_distance
-from discovery.peer_discovery import PeerDiscovery
+from organs.D_Gateway.organs.discovery.dht_routing import DHTRoutingTable, xor_distance
+from organs.D_Gateway.organs.discovery.peer_discovery import PeerDiscovery
 
 # ===========================================================================
 # Helpers
@@ -227,8 +227,9 @@ class TestPeerDiscovery:
         pd.announce("svc", {"v": "2"})
         assert len(pd.get_announcements("svc")) == 2
 
-    def test_ping_returns_true_for_known_peer(self):
-        """ping returns True for a peer that is in the routing table."""
+    def test_ping_returns_true_for_known_peer(self, monkeypatch):
+        """ping falls back to routing-table reachability when no live P2P instance exists."""
+        monkeypatch.setattr("organs.D_Gateway.organs.p2p_discovery.get_p2p", lambda: None)
         pd = self._make_pd()
         pd.bootstrap([{"peer_id": "known-peer", "address": "1.2.3.4", "port": 9999}])
         assert pd.ping("known-peer") is True

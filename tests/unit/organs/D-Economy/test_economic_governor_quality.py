@@ -28,21 +28,27 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Economy ∧ implements(e, TestEconomicGovernorQuality)}
 # 功能 ⊢ {Test_Economic, Economic_Governor, Governor_Init}
 # =============================================================================
-import os
-import sys
 import threading
 import time
-from pathlib import Path
+from importlib import import_module
 from unittest.mock import patch
 
 import pytest
 
-# ── path bootstrap ────────────────────────────────────────────────────────────
-BOS_ROOT = Path(os.getcwd())
-sys.path.insert(0, str(BOS_ROOT))
-sys.path.insert(0, str(BOS_ROOT / "organs" / "D-Economy" / "organs"))
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
 
-from economic_governor import CONSERVATION_RATIO_MAX, EconomicGovernor
+ensure_project_root_on_sys_path()
+
+import organs.D_Economy.organs.economic_governor as economic_governor_module
+from organs.D_Economy.organs.economic_governor import (
+    CONSERVATION_RATIO_MAX,
+    EconomicGovernor,
+)
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -51,7 +57,7 @@ from economic_governor import CONSERVATION_RATIO_MAX, EconomicGovernor
 @pytest.fixture
 def gov() -> EconomicGovernor:
     """Fresh EconomicGovernor per test (no live DB needed)."""
-    with patch("economic_governor._ledger", None):
+    with patch.object(economic_governor_module, "_ledger", None):
         g = EconomicGovernor.__new__(EconomicGovernor)
         g._lock = threading.Lock()
         g._warnings_issued = 0
@@ -154,8 +160,7 @@ class TestHealthCheck:
 
     def test_health_check_degraded_when_no_ledger(self, monkeypatch):
         """Without a ledger, status should be degraded."""
-        import economic_governor as _mod
-        monkeypatch.setattr(_mod, "_ledger", None)
+        monkeypatch.setattr(economic_governor_module, "_ledger", None)
         g = EconomicGovernor.__new__(EconomicGovernor)
         g._lock = threading.Lock()
         g._warnings_issued = 0

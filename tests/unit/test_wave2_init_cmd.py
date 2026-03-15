@@ -54,18 +54,19 @@ class TestHandleInitFirstRun:
         mock_doctor.run.return_value = mock_report
 
         with patch("bin.bos_cli.init_cmd.get_system_doctor", return_value=mock_doctor, create=True):
-            # Also patch the lazy import inside the function
-            with patch.dict("sys.modules", {}):
-                # Patch nucleus.interfaces.diagnostics at call time
-                import sys
+            with patch("click.prompt", side_effect=lambda msg, default=None: default):
+                # Also patch the lazy import inside the function
+                with patch.dict("sys.modules", {}):
+                    # Patch nucleus.interfaces.diagnostics at call time
+                    import sys
 
-                fake_diag = MagicMock()
-                fake_diag.get_system_doctor.return_value = mock_doctor
-                sys.modules.setdefault("nucleus", MagicMock())
-                sys.modules.setdefault("nucleus.interfaces", MagicMock())
-                sys.modules["nucleus.interfaces.diagnostics"] = fake_diag
+                    fake_diag = MagicMock()
+                    fake_diag.get_system_doctor.return_value = mock_doctor
+                    sys.modules.setdefault("nucleus", MagicMock())
+                    sys.modules.setdefault("nucleus.interfaces", MagicMock())
+                    sys.modules["nucleus.interfaces.diagnostics"] = fake_diag
 
-                init_mod.handle_init(_make_args())
+                    init_mod.handle_init(_make_args())
 
         assert marker.exists(), "Marker file should have been created"
 
@@ -84,7 +85,8 @@ class TestHandleInitFirstRun:
         fake_diag.get_system_doctor.return_value.run.return_value = mock_report
 
         with patch.dict("sys.modules", {"nucleus.interfaces.diagnostics": fake_diag}):
-            init_mod.handle_init(_make_args())
+            with patch("click.prompt", side_effect=lambda msg, default=None: default):
+                init_mod.handle_init(_make_args())
 
         marker = tmp_path / "config" / ".bos_initialized"
         assert init_mod.PROJECT_ROOT == tmp_path
@@ -116,7 +118,8 @@ class TestHandleInitFirstRun:
         fake_diag.get_system_doctor.return_value.run.return_value = mock_report
 
         with patch.dict("sys.modules", {"nucleus.interfaces.diagnostics": fake_diag}):
-            init_mod.handle_init(_make_args())
+            with patch("click.prompt", side_effect=lambda msg, default=None: default):
+                init_mod.handle_init(_make_args())
 
         content = json.loads(marker.read_text())
         assert isinstance(content, dict), "Marker must be a JSON object"
@@ -138,7 +141,8 @@ class TestHandleInitFirstRun:
         fake_diag.get_system_doctor.return_value.run.return_value = mock_report
 
         with patch.dict("sys.modules", {"nucleus.interfaces.diagnostics": fake_diag}):
-            init_mod.handle_init(_make_args())
+            with patch("click.prompt", side_effect=lambda msg, default=None: default):
+                init_mod.handle_init(_make_args())
 
         content = json.loads(marker.read_text())
         ts = content.get("initialized_at", "")
@@ -167,7 +171,8 @@ class TestHandleInitFirstRun:
         fake_diag.get_system_doctor.return_value = mock_doctor
 
         with patch.dict("sys.modules", {"nucleus.interfaces.diagnostics": fake_diag}):
-            init_mod.handle_init(_make_args())
+            with patch("click.prompt", side_effect=lambda msg, default=None: default):
+                init_mod.handle_init(_make_args())
 
         # Doctor.run() must have been called at least once
         mock_doctor.run.assert_called_once()

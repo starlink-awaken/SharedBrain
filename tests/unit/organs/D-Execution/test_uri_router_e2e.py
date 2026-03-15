@@ -31,7 +31,6 @@ from organs.D_Execution.organs.atomic_state_manager import (
 )
 from organs.D_Execution.organs.uri_router import BosURIRouter, IURIRouter
 
-
 # ---------------------------------------------------------------------------
 # BosURIRouter tests
 # ---------------------------------------------------------------------------

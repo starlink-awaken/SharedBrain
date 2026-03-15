@@ -31,8 +31,7 @@ class _RouterStub:
 
 
 def test_legacy_call_endpoint_accepts_payload(monkeypatch):
-    monkeypatch.setattr(daemon_api, "_router_available", True)
-    monkeypatch.setattr(daemon_api, "_Router", _RouterStub)
+    monkeypatch.setattr(daemon_api, "_get_router", lambda: _RouterStub)
 
     client = TestClient(daemon_api.app)
     response = client.post(
@@ -47,8 +46,7 @@ def test_legacy_call_endpoint_accepts_payload(monkeypatch):
 
 
 def test_bos_rpc_endpoint_still_accepts_params(monkeypatch):
-    monkeypatch.setattr(daemon_api, "_router_available", True)
-    monkeypatch.setattr(daemon_api, "_Router", _RouterStub)
+    monkeypatch.setattr(daemon_api, "_get_router", lambda: _RouterStub)
 
     client = TestClient(daemon_api.app)
     response = client.post(
@@ -68,8 +66,7 @@ def test_bos_rpc_error_payload_is_normalized(monkeypatch):
         async def call(cls, uri: str, params: dict | None = None):
             raise ValueError("Invalid URI supplied")
 
-    monkeypatch.setattr(daemon_api, "_router_available", True)
-    monkeypatch.setattr(daemon_api, "_Router", _FailingRouter)
+    monkeypatch.setattr(daemon_api, "_get_router", lambda: _FailingRouter)
 
     client = TestClient(daemon_api.app)
     response = client.post(

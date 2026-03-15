@@ -6,13 +6,14 @@ Version: 1.0.0
 Summary: Integration tests for Phase 2 (P2P) and Phase 3 (AMM).
 ---
 """
+
 import pytest
-import asyncio
-from nucleus.Z_Microkernel.infrastructure.p2p.kademlia import KademliaRoutingTable, KNode
-from nucleus.Z_Microkernel.infrastructure.p2p.gossip import GossipProtocol
-from nucleus.Z_Microkernel.infrastructure.p2p.transport import P2PTransport
+
 from nucleus.Z_Microkernel.engine.load_oracle import LoadOracle
+from nucleus.Z_Microkernel.infrastructure.p2p.kademlia import KademliaRoutingTable, KNode
+from nucleus.Z_Microkernel.infrastructure.p2p.transport import P2PTransport
 from organs.D_Economy.organs.amm_controller import DynamicPricingEngine
+
 
 class TestDistributedCore:
     def test_kademlia_routing(self):
@@ -27,7 +28,7 @@ class TestDistributedCore:
         price = DynamicPricingEngine.get_current_unit_price()
         # 负载 0.0 时单价为 1.0，负载 1.0 时单价为 3.0 (Base=1, Alpha=2)
         assert 1.0 <= price <= 3.0
-        
+
         report = DynamicPricingEngine.get_market_report()
         assert "current_price" in report
         assert report["currency"] == "Nectar"
