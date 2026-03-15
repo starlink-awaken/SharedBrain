@@ -78,3 +78,8 @@ This file tracks all major tracks for the project. Each track has its own detail
   - [x] Phase 2: 快速修复与逻辑补完完成
   - [x] Phase 3: 架构核查与负债归档完成
 
+---
+
+- [ ] **Track: 分析项目中存在的产品债务 功能债 架构债 技术债 质量债 文档债 体验债，制定债务解决方案**
+*Link: [./tracks/omni_debt_audit_20260314/](./tracks/omni_debt_audit_20260314/)*
+
