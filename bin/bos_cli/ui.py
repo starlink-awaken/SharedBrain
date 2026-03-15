@@ -79,6 +79,10 @@ def format_error_payload(payload: dict[str, Any], context: str = "Operation fail
         formatted += f"\n  [green]💡 Hint:[/] {hint}"
     return formatted
 
+def print_error_payload(payload: dict[str, Any], context: str = "Operation failed") -> None:
+    """[REQ-G3] Print Standardized Error Schema."""
+    console.print(format_error_payload(payload, context))
+
 def create_table(title: str, columns: list):
     from rich.table import Table
     table = Table(title=title, title_style="bold magenta", show_header=True, header_style="bold cyan")

@@ -32,7 +32,7 @@ class TestHybridUXTask:
         
         errors = []
         with patch("bin.bos_cli.task_cmd.bos_call", return_value=mock_res), \
-             patch("bin.bos_cli.task_cmd._print_error_payload", side_effect=lambda p, c=None: errors.append(p)), \
+             patch("bin.bos_cli.task_cmd.print_error_payload", side_effect=lambda p, c=None: errors.append(p)), \
              pytest.raises(SystemExit):
             handle_task_status(args)
             

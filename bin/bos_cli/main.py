@@ -79,7 +79,7 @@ from .tenant import (
     handle_tenant_set_quota,
     register_tenant_parser,
 )
-from .ui import console, create_table, print_error, print_info, print_success, print_warning
+from .ui import console, create_table, print_error, print_info, print_success, print_warning, print_error_payload
 from .workflow_cmd import handle_workflow, register_workflow_parser
 
 __version__ = "1.2.0"
@@ -112,10 +112,7 @@ def _extract_error_hint(payload: dict[str, object]) -> str | None:
     return None
 
 
-def _print_error_payload(payload: dict[str, object], context: str = "Operation failed") -> None:
-    """[REQ-G3] Standardized error reporting using BOS Error Schema."""
-    from .ui import format_error_payload
-    console.print(format_error_payload(payload, context))
+
 
 
 def handle_version(args) -> None:  # noqa: ARG001
@@ -141,7 +138,7 @@ def handle_status(args):
     try:
         data = make_request("/health")
         if data.get("status") == "error":
-            _print_error_payload(data, "Failed to fetch daemon health")
+            print_error_payload(data, "Failed to fetch daemon health")
             return
 
         if getattr(args, "json", False) is True:
@@ -168,7 +165,7 @@ def handle_status(args):
         console.print(table)
 
     except DaemonConnectionError as e:
-        _print_error_payload(e.to_payload(), "Daemon unreachable")
+        print_error_payload(e.to_payload(), "Daemon unreachable")
         print_info("Ensure the daemon is running: bos daemon start")
         print_info("Check logs at logs/bos.log for details")
         print_info("Try: bos doctor — for automated diagnostics and dependency checks")
@@ -752,18 +749,18 @@ def handle_call(args):
         try:
             payload = json.loads(args.payload)
         except json.JSONDecodeError as e:
-            _print_error_payload({"error": {"code": "invalid_json", "message": str(e), "hint": "Check single/double quotes in your shell command"}}, "Input Error")
+            print_error_payload({"error": {"code": "invalid_json", "message": str(e), "hint": "Check single/double quotes in your shell command"}}, "Input Error")
             sys.exit(EXIT_USAGE)
     try:
         result = bos_call(args.uri, payload)
         if result.get("status") == "error":
-            _print_error_payload(result, f"Call to {args.uri} failed")
+            print_error_payload(result, f"Call to {args.uri} failed")
             sys.exit(EXIT_ERROR)
         console.print_json(data=result)
     except DaemonConnectionError as e:
-        _print_error_payload(e.to_payload(), "Daemon unreachable")
+        print_error_payload(e.to_payload(), "Daemon unreachable")
         sys.exit(EXIT_ERROR)
-        _print_error_payload(e.to_payload(), "Daemon unreachable")
+        print_error_payload(e.to_payload(), "Daemon unreachable")
         print_error(str(e))
         print_info("Hint: verify the BOS URI format — use bos call --help for examples")
         sys.exit(EXIT_ERROR)
@@ -797,10 +794,10 @@ def handle_swarm_radar(args):
                 )
             console.print(table)
         else:
-            _print_error_payload(result, "Failed to fetch swarm radar")
+            print_error_payload(result, "Failed to fetch swarm radar")
             sys.exit(EXIT_ERROR)
     except DaemonConnectionError as e:
-        _print_error_payload(e.to_payload(), "Daemon unreachable")
+        print_error_payload(e.to_payload(), "Daemon unreachable")
         print_info("Try: bos daemon start — swarm radar requires a live daemon connection")
         sys.exit(EXIT_ERROR)
     except (OSError, ValueError) as e:
@@ -883,10 +880,10 @@ def handle_vision(args):
         if result.get("status") == "success":
             print_info(f"✅ Vision submitted successfully. Task ID: {result.get('task_id')}")
         else:
-            _print_error_payload(result, "Failed to submit vision")
+            print_error_payload(result, "Failed to submit vision")
             sys.exit(EXIT_ERROR)
     except DaemonConnectionError as e:
-        _print_error_payload(e.to_payload(), "Daemon unreachable")
+        print_error_payload(e.to_payload(), "Daemon unreachable")
         print_info("Try: bos daemon start — then retry bos vision '<objective>'")
         sys.exit(EXIT_ERROR)
 
@@ -930,7 +927,7 @@ def handle_memory_query(args):
 
             console.print(tree)
         else:
-            _print_error_payload(result, "Failed to query FactGraph")
+            print_error_payload(result, "Failed to query FactGraph")
     except ImportError as e:
         print_error(str(e))
         print_info("Try: bos daemon start — or verify entity name with bos memory --help")
@@ -1103,100 +1100,6 @@ def handle_results_show(args):
 # =============================================================================
 # A4 — bos mcp start / stop / status
 # =============================================================================
-
-
-def handle_mcp(args):
-    """Handle 'bos mcp start|stop|status' subcommands."""
-    import signal
-    import urllib.request
-
-    bos_root = os.environ.get("BOS_ROOT", os.getcwd())
-    pid_file = os.path.join(bos_root, ".bos_mcp.pid")
-    port = int(os.environ.get("BOS_MCP_PORT", "7421"))
-
-    if args.mcp_cmd == "start":
-        # Check if already running
-        if os.path.exists(pid_file):
-            try:
-                with open(pid_file) as f:
-                    existing_pid = int(f.read().strip())
-                os.kill(existing_pid, 0)  # Raises if not alive
-                print_warning(f"MCP server already running (PID {existing_pid}) on port {port}")
-                return
-            except (ProcessLookupError, ValueError):
-                os.remove(pid_file)  # Stale PID file
-
-        import subprocess
-
-        cmd = [
-            sys.executable,
-            "-m",
-            "organs.D_Gateway.organs.mcp_server",
-            str(port),
-        ]
-        import time as _time
-
-        proc = subprocess.Popen(
-            cmd,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            start_new_session=True,
-            env={**os.environ, "BOS_ROOT": bos_root},
-        )
-        _time.sleep(0.8)
-        with open(pid_file, "w") as f:
-            f.write(str(proc.pid))
-        print_success(f"MCP server started on http://localhost:{port}/mcp (PID {proc.pid})")
-
-    elif args.mcp_cmd == "stop":
-        if not os.path.exists(pid_file):
-            print_warning("MCP server is not running (no PID file found)")
-            return
-        try:
-            with open(pid_file) as f:
-                pid = int(f.read().strip())
-            os.kill(pid, signal.SIGTERM)
-            os.remove(pid_file)
-            print_success(f"MCP server (PID {pid}) stopped")
-        except ProcessLookupError:
-            os.remove(pid_file)
-            print_warning("MCP server process not found — cleaned up stale PID file")
-        except (OSError, ValueError, TypeError) as e:
-            print_error(f"Failed to stop MCP server: {e}")
-            print_info("Try: check file permissions or kill the MCP process manually with kill <pid>")
-
-    elif args.mcp_cmd == "status":
-        running = False
-        pid = None
-        uptime = None
-
-        if os.path.exists(pid_file):
-            try:
-                with open(pid_file) as f:
-                    pid = int(f.read().strip())
-                os.kill(pid, 0)
-                running = True
-            except (ProcessLookupError, ValueError):
-                pass
-
-        try:
-            with urllib.request.urlopen(f"http://localhost:{port}/health", timeout=2.0) as resp:
-                data = json.loads(resp.read())
-                uptime = data.get("uptime")
-                running = True
-        except (OSError, TimeoutError, ValueError, json.JSONDecodeError):  # daemon not responding
-            pass
-
-        if running:
-            pid_str = f" (PID {pid})" if pid else ""
-            uptime_str = f", uptime {uptime:.1f}s" if uptime is not None else ""
-            print_success(
-                f"MCP server is RUNNING on http://localhost:{port}/mcp{pid_str}{uptime_str}"
-            )
-        else:
-            print_warning(f"MCP server is NOT running on port {port}")
-    else:
-        print_error(f"Unknown mcp subcommand: {args.mcp_cmd}")
 
 
 def main():
@@ -1473,29 +1376,8 @@ def main():
     results_show.add_argument("task_id", help="Task ID to inspect")
 
     # mcp
-    mcp_parser = subparsers.add_parser(
-        "mcp",
-        help="Manage the cross-process MCP server",
-        description=(
-            "Manage the B-OS Model Context Protocol (MCP) server.\n\n"
-            "The MCP server enables cross-process context sharing between agents\n"
-            "and external tools via a long-running background process.\n\n"
-            "  start   — launch MCP server in the background\n"
-            "  stop    — stop the running MCP server\n"
-            "  status  — show current port and uptime\n"
-        ),
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=(
-            "Examples:\n"
-            "  bos mcp start               # launch MCP server\n"
-            "  bos mcp status              # check port and uptime\n"
-            "  bos mcp stop                # graceful shutdown\n"
-        ),
-    )
-    mcp_subparsers = mcp_parser.add_subparsers(dest="mcp_cmd", required=True)
-    mcp_subparsers.add_parser("start", help="Start MCP server in the background")
-    mcp_subparsers.add_parser("stop", help="Stop the running MCP server")
-    mcp_subparsers.add_parser("status", help="Show MCP server status (port / uptime)")
+    from .mcp_cmd import register_mcp_parser
+    register_mcp_parser(subparsers)
 
     # migrate
     register_migrate_parser(subparsers)
@@ -1635,6 +1517,7 @@ def main():
         elif args.results_cmd == "show":
             handle_results_show(args)
     elif args.command == "mcp":
+        from .mcp_cmd import handle_mcp
         handle_mcp(args)
     elif args.command == "migrate":
         handle_migrate(args)
@@ -1650,20 +1533,8 @@ def main():
         elif args.federation_cmd == "disconnect":
             handle_federation_disconnect(args)
     elif args.command == "plugin":
-        if args.plugin_cmd == "list":
-            handle_plugin_list(args)
-        elif args.plugin_cmd == "install":
-            handle_plugin_install(args)
-        elif args.plugin_cmd == "remove":
-            handle_plugin_remove(args)
-        elif args.plugin_cmd == "info":
-            handle_plugin_info(args)
-        elif args.plugin_cmd == "search":
-            handle_plugin_search(args)
-        elif args.plugin_cmd == "publish":
-            handle_plugin_publish(args)
-        elif args.plugin_cmd == "demo":
-            handle_plugin_demo(args)
+        from .plugin import handle_plugin
+        handle_plugin(args)
     elif args.command == "roles":
         if args.roles_cmd == "list":
             handle_roles_list(args)

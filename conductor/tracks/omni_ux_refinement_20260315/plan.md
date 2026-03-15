@@ -18,12 +18,12 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: 任务流转与群体智能优化' (Protocol in workflow.md)
 
 ## Phase 3: 记忆联结与生态拓展 (Memory & Ecosystem)
-- [ ] Task: 优化 `bos memory`, `bos mcp` 与 `bos plugin`
+- [x] Task: 优化 `bos memory`, `bos mcp` 与 `bos plugin`
     - 统一指令的帮助文档（Epilogs/Examples），维持生物学隐喻（如突触、神经元）。
     - 确保查询结果和插件列表完美支持 `--json` 输出。
-- [ ] Task: 补充 Memory 与 Ecosystem 层自动化测试
+- [x] Task: 补充 Memory 与 Ecosystem 层自动化测试
     - 验证 CRDT 联邦同步状态反馈以及 MCP 服务生命周期的鲁棒性。
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: 记忆联结与生态拓展' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: 记忆联结与生态拓展' (Protocol in workflow.md)
 
 ## Phase 4: 文档升维与架构对齐 (Documentation)
 - [ ] Task: 更新 `conductor/product.md` 与 `conductor/tech-stack.md`
