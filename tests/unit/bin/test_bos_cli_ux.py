@@ -20,7 +20,10 @@ import os
 import sys
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from bin.bos_cli.main import (
+    DaemonConnectionError,
     _cap_to_commands,
     _parse_role_meta,
     _print_capability_guidance,
@@ -29,6 +32,7 @@ from bin.bos_cli.main import (
     handle_results_list,
     handle_results_show,
     handle_status,
+    handle_vision,
     main,
 )
 
@@ -470,14 +474,38 @@ class TestHandleStatusErrors:
 
         with (
             patch("bin.bos_cli.main.make_request", return_value=result),
-            patch("bin.bos_cli.main.print_error", side_effect=errors.append),
-            patch("bin.bos_cli.main.print_info", side_effect=infos.append),
+            patch("bin.bos_cli.main._print_error_payload", side_effect=lambda p, c=None: errors.append(p)),
             patch("bin.bos_cli.main.console"),
         ):
             handle_status(MagicMock())
 
-        assert errors == ["Daemon health check failed"]
-        assert infos == ['Run `PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420` in another terminal.']
+        assert len(errors) == 1
+        assert errors[0] == result
+
+
+class TestHandleVision:
+    def test_daemon_disconnect_exits_with_guidance(self):
+        args = MagicMock(objective="Improve throughput")
+        errors = []
+
+        with (
+            patch("bin.bos_cli.main.bos_call", side_effect=DaemonConnectionError("offline")),
+            patch("bin.bos_cli.main._print_error_payload", side_effect=lambda p, c=None: errors.append(p)),
+        ):
+            with pytest.raises(SystemExit) as exc_info:
+                handle_vision(args)
+
+        assert exc_info.value.code == 1
+        # Check that error was dispatched to the payload printer
+        assert len(errors) == 1
+        assert errors[0]["error"]["code"].upper() == "DAEMON_UNREACHABLE"
+
+    def test_unexpected_runtime_error_bubbles(self):
+        args = MagicMock(objective="Improve throughput")
+
+        with patch("bin.bos_cli.main.bos_call", side_effect=RuntimeError("boom")):
+            with pytest.raises(RuntimeError, match="boom"):
+                handle_vision(args)
 
 
 class TestHandleHealth:
