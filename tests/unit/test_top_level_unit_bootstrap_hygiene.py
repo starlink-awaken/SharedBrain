@@ -17,7 +17,6 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 def test_top_level_unit_scripts_use_shared_bootstrap_and_package_imports() -> None:
     targets = {
-        PROJECT_ROOT / "tests/unit/test_daemon_cmd.py",
         PROJECT_ROOT / "tests/unit/test_conductor_strategy.py",
         PROJECT_ROOT / "tests/unit/test_dashboard.py",
         PROJECT_ROOT / "tests/unit/test_llm_registry.py",
@@ -37,7 +36,6 @@ def test_top_level_unit_scripts_use_shared_bootstrap_and_package_imports() -> No
         PROJECT_ROOT / "tests/unit/test_m10b_conductor_cli.py",
         PROJECT_ROOT / "tests/unit/test_m10b_status_cli.py",
     }
-
     for path in targets:
         source = path.read_text(encoding="utf-8")
         lines = source.splitlines()
@@ -48,7 +46,6 @@ def test_top_level_unit_scripts_use_shared_bootstrap_and_package_imports() -> No
 
 def test_top_level_unit_scripts_import_cleanly_via_package_paths() -> None:
     package_imports = (
-        "tests.unit.test_daemon_cmd",
         "tests.unit.test_conductor_strategy",
         "tests.unit.test_dashboard",
         "tests.unit.test_llm_registry",
@@ -68,7 +65,6 @@ def test_top_level_unit_scripts_import_cleanly_via_package_paths() -> None:
         "tests.unit.test_m10b_conductor_cli",
         "tests.unit.test_m10b_status_cli",
     )
-
     for module_name in package_imports:
         result = subprocess.run(
             [sys.executable, "-c", f"import importlib; importlib.import_module('{module_name}')"],

@@ -12,6 +12,7 @@ Covers:
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch  # noqa: F401 (used in monkeypatch tests)
 
 import pytest
@@ -185,3 +186,75 @@ def test_layout_build_with_offline_daemon(monkeypatch: pytest.MonkeyPatch) -> No
     # We can't run the Live loop, but we can verify the function itself
     # doesn't blow up at import or attribute access time.
     assert callable(m.handle_dashboard)
+
+
+def test_dashboard_panel_vision_falls_back_on_daemon_disconnect(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Vision panel should degrade gracefully when the daemon is offline."""
+    import bin.bos_cli.dashboard as dashboard_mod  # noqa: PLC0415
+    from bin.bos_cli.api_client import DaemonConnectionError  # noqa: PLC0415
+
+    dash = dashboard_mod.Dashboard()
+
+    def _offline(*_a: object, **_kw: object) -> dict:
+        raise DaemonConnectionError("offline")
+
+    monkeypatch.setattr(dashboard_mod, "bos_call", _offline)
+
+    panel = dash._panel_vision_pipeline()
+    assert "Pipeline Unavailable" in str(panel.renderable)
+
+
+def test_dashboard_build_layout_falls_back_on_daemon_disconnect(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """build_layout should keep rendering when health/economy calls disconnect."""
+    import bin.bos_cli.dashboard as dashboard_mod  # noqa: PLC0415
+    from bin.bos_cli.api_client import DaemonConnectionError  # noqa: PLC0415
+
+    dash = dashboard_mod.Dashboard()
+
+    def _offline(*_a: object, **_kw: object) -> dict:
+        raise DaemonConnectionError("offline")
+
+    monkeypatch.setattr(dashboard_mod, "make_request", _offline)
+    monkeypatch.setattr(dashboard_mod, "bos_call", _offline)
+
+    layout = dash.build_layout()
+    assert layout["vitals"].renderable is not None
+    assert layout["pipeline"].renderable is not None
+    assert layout["logs"].renderable is not None
+
+
+def test_dashboard_panel_vision_bubbles_unexpected_runtime_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Unexpected runtime bugs must not be masked as daemon-offline fallbacks."""
+    import bin.bos_cli.dashboard as dashboard_mod  # noqa: PLC0415
+
+    dash = dashboard_mod.Dashboard()
+
+    def _boom(*_a: object, **_kw: object) -> dict:
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(dashboard_mod, "bos_call", _boom)
+
+    with pytest.raises(RuntimeError, match="boom"):
+        dash._panel_vision_pipeline()
+
+
+def test_handle_dashboard_bubbles_unexpected_runtime_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """CLI wrapper must not mask runtime bugs from run_dashboard()."""
+    import bin.bos_cli.dashboard as dashboard_mod  # noqa: PLC0415
+    import bin.bos_cli.main as cli_main  # noqa: PLC0415
+
+    def _boom() -> None:
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(dashboard_mod, "run_dashboard", _boom)
+
+    with pytest.raises(RuntimeError, match="boom"):
+        cli_main.handle_dashboard(SimpleNamespace())

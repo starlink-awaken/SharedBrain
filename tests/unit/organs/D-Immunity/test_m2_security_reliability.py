@@ -28,12 +28,10 @@ Covers:
   - M2-T5: MetabolicWatchdog _write_postmortem + _freeze_agent
 """
 import os
-import sys
 import tempfile
 import time
 from contextlib import closing
 from importlib import import_module
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 if __package__ in {None, ""}:

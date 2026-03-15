@@ -1,6 +1,7 @@
 import multiprocessing
-from _typeshed import Incomplete
 from collections.abc import Callable as Callable
+
+from _typeshed import Incomplete
 
 logger: Incomplete
 

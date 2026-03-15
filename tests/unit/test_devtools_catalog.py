@@ -157,6 +157,82 @@ def test_metadata_audit_help_describes_purpose() -> None:
 
 
 # ---------------------------------------------------------------------------
+# 3b. generate_final_report.py --help
+# ---------------------------------------------------------------------------
+
+
+def test_generate_final_report_help_exits_zero() -> None:
+    """generate_final_report.py --help exits with code 0."""
+    script = DEVTOOLS_DIR / "audit/validation/generate_final_report.py"
+    if not script.exists():
+        import pytest
+
+        pytest.skip(f"{script} not found")
+    result = subprocess.run(
+        [PYTHON, str(script), "--help"],
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    assert result.returncode == 0
+
+
+def test_generate_final_report_help_describes_purpose() -> None:
+    """generate_final_report.py --help mentions report or migration."""
+    script = DEVTOOLS_DIR / "audit/validation/generate_final_report.py"
+    if not script.exists():
+        import pytest
+
+        pytest.skip(f"{script} not found")
+    result = subprocess.run(
+        [PYTHON, str(script), "--help"],
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    combined = result.stdout + result.stderr
+    assert "report" in combined.lower() or "migration" in combined.lower()
+
+
+# ---------------------------------------------------------------------------
+# 3c. smart_test_runner.py --help
+# ---------------------------------------------------------------------------
+
+
+def test_smart_test_runner_help_exits_zero() -> None:
+    """smart_test_runner.py --help exits with code 0."""
+    script = DEVTOOLS_DIR / "testing/smart_test_runner.py"
+    if not script.exists():
+        import pytest
+
+        pytest.skip(f"{script} not found")
+    result = subprocess.run(
+        [PYTHON, str(script), "--help"],
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    assert result.returncode == 0
+
+
+def test_smart_test_runner_help_describes_purpose() -> None:
+    """smart_test_runner.py --help mentions tests or selection."""
+    script = DEVTOOLS_DIR / "testing/smart_test_runner.py"
+    if not script.exists():
+        import pytest
+
+        pytest.skip(f"{script} not found")
+    result = subprocess.run(
+        [PYTHON, str(script), "--help"],
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    combined = result.stdout + result.stderr
+    assert "test" in combined.lower() or "select" in combined.lower()
+
+
+# ---------------------------------------------------------------------------
 # 4. devtools directory sanity
 # ---------------------------------------------------------------------------
 

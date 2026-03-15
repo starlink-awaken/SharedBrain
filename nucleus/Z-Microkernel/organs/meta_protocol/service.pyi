@@ -1,6 +1,13 @@
-from _typeshed import Incomplete
-from nucleus.Z_Microkernel.organs.meta_protocol.operations.base import CognitiveResult as CognitiveResult, TransparencyAnnotation as TransparencyAnnotation
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.organs.meta_protocol.operations.base import (
+    CognitiveResult as CognitiveResult,
+)
+from nucleus.Z_Microkernel.organs.meta_protocol.operations.base import (
+    TransparencyAnnotation as TransparencyAnnotation,
+)
 
 class MetaProtocolService:
     @classmethod

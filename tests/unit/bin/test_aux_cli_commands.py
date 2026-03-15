@@ -12,11 +12,23 @@ Summary: Regression guards for user-adjacent auxiliary CLI modules.
 from __future__ import annotations
 
 import argparse
+import os
 from types import SimpleNamespace
+from unittest.mock import MagicMock
 
 import pytest
 
-from bin.bos_cli import committee, conductor_cmd, migrate, roles, tenant, workflow_cmd
+from bin.bos_cli import (
+    committee,
+    conductor_cmd,
+    health,
+    migrate,
+    roles,
+    tenant,
+    vision,
+    workflow_cmd,
+)
+from bin.bos_cli.api_client import DaemonConnectionError
 
 
 def test_workflow_parser_registers_recommend_subcommand() -> None:
@@ -148,3 +160,83 @@ def test_handle_migrate_dispatches_status_and_exits(monkeypatch: pytest.MonkeyPa
 
     assert exc_info.value.code == 0
     assert called["db_path"] == migrate._DEFAULT_DB
+
+
+def test_vision_module_unexpected_runtime_error_bubbles(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "bin.bos_cli.api_client.bos_call",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(RuntimeError("boom")),
+    )
+
+    with pytest.raises(RuntimeError, match="boom"):
+        vision.handle_vision(SimpleNamespace(objective="Improve throughput"))
+
+
+def test_vision_module_daemon_disconnect_exits_with_guidance(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    errors: list[str] = []
+    infos: list[str] = []
+
+    def _raise_disconnect(*_args, **_kwargs):
+        raise DaemonConnectionError("offline")
+
+    monkeypatch.setattr("bin.bos_cli.api_client.bos_call", _raise_disconnect)
+    monkeypatch.setattr("bin.bos_cli.ui.print_error", errors.append)
+    monkeypatch.setattr("bin.bos_cli.ui.print_info", infos.append)
+
+    with pytest.raises(SystemExit) as exc_info:
+        vision.handle_vision(SimpleNamespace(objective="Improve throughput"))
+
+    assert exc_info.value.code == 1
+    assert errors == ["Daemon unreachable"]
+    assert any("bos daemon start" in msg for msg in infos)
+
+
+def test_health_module_verbose_bubbles_metrics_runtime_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class _FakeWindow:
+        count = 1
+        p50 = 1.0
+        p95 = 2.0
+        p99 = 3.0
+
+    class _FakeDashboard:
+        def record(self, *_args, **_kwargs) -> None:
+            return None
+
+        def get_window(self, _name: str) -> _FakeWindow:
+            return _FakeWindow()
+
+    class _FakeOracle:
+        def get_api_success_rate(self) -> float:
+            return 1.0
+
+        def get_system_health_score(self) -> float:
+            return 1.0
+
+        def get_slo_report(self) -> list[dict[str, object]]:
+            raise RuntimeError("oracle boom")
+
+    monkeypatch.setenv("BOS_ROOT", os.getcwd())
+    monkeypatch.setattr(
+        "bin.bos_cli.api_client.make_request",
+        lambda *_args, **_kwargs: {"status": "success", "data": []},
+    )
+    monkeypatch.setattr("bin.bos_cli.ui.console", MagicMock())
+    monkeypatch.setattr("bin.bos_cli.ui.print_success", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr("bin.bos_cli.ui.print_warning", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(
+        "organs.D_Monitoring.slo_dashboard.get_slo_dashboard",
+        lambda: _FakeDashboard(),
+    )
+    monkeypatch.setattr(
+        "nucleus.Z_Microkernel.engine.metrics_oracle.MetricsOracle",
+        _FakeOracle,
+    )
+
+    with pytest.raises(RuntimeError, match="oracle boom"):
+        health.handle_health(SimpleNamespace(verbose=True, json=False))

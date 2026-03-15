@@ -1,7 +1,11 @@
-from _typeshed import Incomplete
-from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import PersistenceProvider as PersistenceProvider
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths as ProjectPaths
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import (
+    PersistenceProvider as PersistenceProvider,
+)
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths as ProjectPaths
 
 class TraceProvider:
     DB_PATH: Incomplete

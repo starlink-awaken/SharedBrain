@@ -24,13 +24,20 @@ Generate Final Migration Report
 
 Generates a comprehensive report of the file management architecture implementation.
 """
-import sys
+if __name__ == "__main__" and __package__ is None:
+    import sys as _sys
+    from pathlib import Path as _Path
+
+    _project_root = _Path(__file__).resolve().parents[4]
+    _project_root_str = str(_project_root)
+    if _project_root_str not in _sys.path:
+        _sys.path.insert(0, _project_root_str)
+
 from datetime import datetime
 from pathlib import Path
 
 # Project root
-ROOT = Path(__file__).parent.parent.parent.parent
-# [PB-5] sys.path.insert(0, str(ROOT))
+ROOT = Path(__file__).resolve().parents[4]
 
 import click
 
@@ -69,9 +76,20 @@ def count_files(path: Path, pattern: str = '**/*') -> int:
         return 0
 
 
+def format_location(path: Path) -> str:
+    """Return a repo-relative path when possible, otherwise an absolute path."""
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
 def generate_report():
     """Generate final migration report."""
     report_lines = []
+    db_root = ProjectPaths.DB
+    logs_root = ROOT / "logs"
+    runtime_root = ROOT / ".runtime"
 
     report_lines.append("=" * 80)
     report_lines.append("FILE MANAGEMENT ARCHITECTURE - FINAL MIGRATION REPORT")
@@ -103,12 +121,12 @@ def generate_report():
     report_lines.append("=" * 80)
 
     # Database statistics
-    db_count = count_files(ProjectPaths.DB_ROOT, '**/*.db')
-    db_size = get_directory_size(ProjectPaths.DB_ROOT)
+    db_count = count_files(db_root, '**/*.db')
+    db_size = get_directory_size(db_root)
     report_lines.append("\nDatabases:")
     report_lines.append(f"  Total files: {db_count}")
     report_lines.append(f"  Total size: {format_size(db_size)}")
-    report_lines.append(f"  Location: {ProjectPaths.DB_ROOT.relative_to(ROOT)}")
+    report_lines.append(f"  Location: {format_location(db_root)}")
 
     # Core databases
     core_db_count = count_files(ProjectPaths.DB_CORE, '*.db')
@@ -125,18 +143,18 @@ def generate_report():
                 report_lines.append(f"  {organ_dir.name}: {organ_count} files ({format_size(organ_size)})")
 
     # Log statistics
-    log_count = count_files(ProjectPaths.LOGS_ROOT, '**/*.log')
-    log_size = get_directory_size(ProjectPaths.LOGS_ROOT)
+    log_count = count_files(logs_root, '**/*.log')
+    log_size = get_directory_size(logs_root)
     report_lines.append("\nLogs:")
     report_lines.append(f"  Total files: {log_count}")
     report_lines.append(f"  Total size: {format_size(log_size)}")
-    report_lines.append(f"  Location: {ProjectPaths.LOGS_ROOT.relative_to(ROOT)}")
+    report_lines.append(f"  Location: {format_location(logs_root)}")
 
     # Runtime statistics
-    runtime_size = get_directory_size(ProjectPaths.RUNTIME_ROOT)
+    runtime_size = get_directory_size(runtime_root)
     report_lines.append("\nRuntime:")
     report_lines.append(f"  Total size: {format_size(runtime_size)}")
-    report_lines.append(f"  Location: {ProjectPaths.RUNTIME_ROOT.relative_to(ROOT)}")
+    report_lines.append(f"  Location: {format_location(runtime_root)}")
 
     # Code migration statistics
     report_lines.append("\n" + "=" * 80)
@@ -272,7 +290,7 @@ Tags:
         f.write("# File Management Architecture - Final Migration Report\n\n")
         f.write(report)
 
-    click.echo(f"\n📝 Report saved to: {report_path.relative_to(ROOT)}")
+    click.echo(f"\n📝 Report saved to: {format_location(report_path)}")
 
 
 if __name__ == "__main__":

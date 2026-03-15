@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+IMMUNITY_CONFTEST = PROJECT_ROOT / "tests/unit/organs/D-Immunity/conftest.py"
 IMMUNITY_SAFE_TESTS = {
     PROJECT_ROOT / "tests/unit/organs/D-Immunity/test_audit_ledger.py",
     PROJECT_ROOT / "tests/unit/organs/D-Immunity/test_bayesian_updater.py",
@@ -29,6 +30,17 @@ IMMUNITY_SAFE_TESTS = {
     PROJECT_ROOT / "tests/unit/organs/D-Immunity/test_self_healer.py",
     PROJECT_ROOT / "tests/unit/organs/D-Immunity/test_m2_security_reliability.py",
 }
+
+
+def test_immunity_conftest_uses_local_bootstrap_without_root_path_injection() -> None:
+    source = IMMUNITY_CONFTEST.read_text(encoding="utf-8")
+    lines = source.splitlines()
+
+    assert "from bootstrap import ensure_project_root_on_sys_path" in source
+    assert "ensure_project_root_on_sys_path = import_module(" in source
+    assert '.bootstrap"' in source
+    assert not any(line.lstrip().startswith("sys.path.insert(") for line in lines)
+    assert not any(line.lstrip().startswith("sys.path.append(") for line in lines)
 
 
 def test_immunity_safe_unit_tests_use_local_bootstrap_without_root_path_injection() -> None:

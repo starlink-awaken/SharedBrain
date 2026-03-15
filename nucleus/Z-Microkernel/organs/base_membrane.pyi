@@ -1,19 +1,21 @@
 import threading
 import types
-from ..infrastructure.storage.persistence_provider import PersistenceProvider as PersistenceProvider
-from ..utilities.rwlock import RWLock as RWLock
-from _typeshed import Incomplete
+from collections.abc import Callable
 from contextlib import AbstractContextManager as ContextManager
+from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.interfaces import IOrgan as IOrgan
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths as ProjectPaths
 from nucleus.Z_Spore.init.lifecycle_mixin import LifecycleMixin as LifecycleMixin
 from nucleus.Z_Spore.init.metadata_mixin import MetadataLoaderMixin as MetadataLoaderMixin
 from nucleus.Z_Spore.init.registry_mixin import RegistryClientMixin as RegistryClientMixin
 from nucleus.Z_Spore.membrane.audit_logger import AuditLogger as AuditLogger
-from nucleus.Z_Spore.membrane.exceptions import MembraneViolationError as MembraneViolationError
-from nucleus.Z_Spore.membrane.membrane_validator import MembraneValidator as MembraneValidator, Operation as Operation
-from nucleus.Z_Spore.membrane.trigger_engine import HookPhase as HookPhase, TriggerEngine as TriggerEngine
-from nucleus.interfaces import IOrgan as IOrgan
-from typing import Any
+from nucleus.Z_Spore.membrane.membrane_validator import MembraneValidator as MembraneValidator
+from nucleus.Z_Spore.membrane.membrane_validator import Operation as Operation
+from nucleus.Z_Spore.membrane.trigger_engine import HookPhase as HookPhase
+from nucleus.Z_Spore.membrane.trigger_engine import TriggerEngine as TriggerEngine
 
 class PersistenceProvider:
     @staticmethod
@@ -72,5 +74,5 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
     organ_id: Incomplete
     status: str
     energy_consumed: float
-    def __init__(self, metadata_path: str = 'unknown') -> None: ...
-    def call(self, action: str, params: dict[str, Any] = None) -> dict[str, Any]: ...
+    def __init__(self, metadata_path: str = "unknown") -> None: ...
+    def call(self, action: str, params: dict[str, Any] | None = None) -> dict[str, Any]: ...

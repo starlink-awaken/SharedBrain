@@ -1,6 +1,8 @@
-from .metrics import get_registry as get_registry
-from _typeshed import Incomplete
 from pathlib import Path
+
+from _typeshed import Incomplete
+
+from .metrics import get_registry as get_registry
 
 class EnvResolver:
     def __new__(cls) -> EnvResolver: ...

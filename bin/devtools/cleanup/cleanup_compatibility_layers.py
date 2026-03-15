@@ -25,7 +25,6 @@ Cleanup Compatibility Layers
 This script removes all compatibility layers and updates code to use new APIs.
 """
 import re
-import sys
 from pathlib import Path
 
 import click

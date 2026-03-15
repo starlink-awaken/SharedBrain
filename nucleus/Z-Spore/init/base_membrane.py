@@ -477,7 +477,7 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
         """
         # [PB-5] 物理限流检查 (RPS Protection)
         self._check_rate_limit()
-        
+
         # [PB-5] 能耗熔断检查 (EU Protection)
         self._check_circuit_breaker()
 
@@ -577,13 +577,13 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
             history = BaseMembrane._energy_windows.get(self.organ_id, [])
             # 1. 清理过期记录
             history = [h for h in history if now - h[0] <= self._WINDOW_SIZE_S]
-            
+
             # 2. 计算当前窗口总能耗
             total_eu = sum(h[1] for h in history)
             if total_eu > self._MAX_EU_PER_WINDOW:
                 _log.critical(f"🔥 [Circuit Breaker] Tripped for {self.organ_name}! Total EU in window: {total_eu:.2f}")
                 raise PermissionError(f"Circuit breaker tripped for {self.organ_name}. Energy starvation guard active.")
-            
+
             BaseMembrane._energy_windows[self.organ_id] = history
 
     def _check_rate_limit(self) -> None:
@@ -594,13 +594,13 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
             if bucket is None:
                 bucket = {"tokens": self._DEFAULT_CAPACITY, "last_refill": now}
                 BaseMembrane._rate_limiter_buckets[self.organ_id] = bucket
-            
+
             # 1. 回补令牌
             elapsed = now - bucket["last_refill"]
             refill_amount = elapsed * self._DEFAULT_RATE
             bucket["tokens"] = min(self._DEFAULT_CAPACITY, bucket["tokens"] + refill_amount)
             bucket["last_refill"] = now
-            
+
             # 2. 消耗令牌 (每次 call 消耗 1 个令牌)
             if bucket["tokens"] >= 1.0:
                 bucket["tokens"] -= 1.0
@@ -609,9 +609,9 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
                 raise PermissionError(f"Rate limit exceeded for organ {self.organ_name} ({self.organ_id[:8]})")
 
     def _deduct_metabolic_tax(self, amount: float = 0.1) -> None:
-        """扣除代谢能量税（引入性能缓存与分批上报优化）"""
+        """[REQ-L3] 扣除代谢能量税（微欧级精细计量）。"""
         now = time.time()
-        
+
         # 1. 缓存系统负载获取 (1s 精度)
         with BaseMembrane._acc_lock:
             load_val, last_time = BaseMembrane._load_cache
@@ -621,11 +621,10 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
                     BaseMembrane._load_cache = (load_val, now)
                 except (OSError, AttributeError):
                     load_val = 0.5
-        
-        # 2. 动态调整税率
-        # 简化计算：避免每次调用 getrusage
+
+        # 2. 动态调整税率 (微欧级精度: 6位小数)
         multiplier = 1.0 + (load_val / 4.0)
-        tax = round(amount * multiplier, 4)
+        tax = round(amount * multiplier, 6)
         self.energy_consumed += tax
 
         # 3. 记录到熔断器流水
@@ -638,9 +637,13 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
         with BaseMembrane._acc_lock:
             acc = BaseMembrane._energy_acc.get(self.organ_id, 0.0) + tax
             BaseMembrane._energy_acc[self.organ_id] = acc
-            
-            should_report = acc >= 1.0 or (now % 5.0 < 0.1) # 简单取模节流
-            
+
+            # [REQ-L3] 如果单次税额 > 0.5 (Heavy Call), 记录微欧流水
+            if tax > 0.05:
+                _log.debug(f"🔋 [Metabolism] micro-tax: {tax:.6f} EU for {self.organ_name}")
+
+            should_report = acc >= 1.0 or (now % 5.0 < 0.1)
+
             if should_report and not BaseMembrane._reporting_energy:
                 BaseMembrane._reporting_energy = True
                 try:

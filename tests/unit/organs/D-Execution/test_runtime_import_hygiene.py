@@ -59,6 +59,18 @@ def test_execution_conftest_prefers_real_base_membrane_module() -> None:
     assert inspect.getsourcefile(BaseMembrane).endswith("nucleus/Z_Microkernel/gateways/base_membrane.py")
 
 
+def test_execution_conftest_uses_shared_bootstrap_for_project_root() -> None:
+    repo_root = Path(__file__).resolve().parents[4]
+    conftest_source = (
+        repo_root / "tests/unit/organs/D-Execution/conftest.py"
+    ).read_text(encoding="utf-8")
+
+    assert "from bootstrap import ensure_project_root_on_sys_path" in conftest_source
+    assert "ensure_project_root_on_sys_path = importlib.import_module(" in conftest_source
+    assert '.bootstrap"' in conftest_source
+    assert "sys.path.insert(0, root_str)" not in conftest_source
+
+
 def test_legacy_role_execution_engine_shims_to_canonical_module() -> None:
     assert LegacyRoleExecutionEngine.__module__ == "nucleus.Z_Microkernel.orchestrator.role_execution_engine"
 

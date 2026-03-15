@@ -1,5 +1,4 @@
-__all__ = ['BosDaemon', 'metrics']
+from .main import BosDaemon as BosDaemon
+from .main import metrics as metrics
 
-# Names in __all__ with no definition:
-#   BosDaemon
-#   metrics
+__all__ = ['BosDaemon', 'metrics']

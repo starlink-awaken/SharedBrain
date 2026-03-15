@@ -29,7 +29,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 import json
 import subprocess
 import sys
-from pathlib import Path
 
 
 def test_bos_status_json_schema():
@@ -76,7 +75,7 @@ def test_bos_version_offline():
 
 def test_bos_memory_tiers_offline():
     """bos memory tiers works in offline mode."""
-    result = subprocess.run([
+    subprocess.run([
         sys.executable, "-m", "bin.bos_cli.main", "memory", "tiers"
     ], capture_output=True, text=True, timeout=10)
 
@@ -90,7 +89,7 @@ def test_bos_memory_tiers_offline():
 
 def test_bos_memory_stats_offline():
     """bos memory stats works in offline mode."""
-    result = subprocess.run([
+    subprocess.run([
         sys.executable, "-m", "bin.bos_cli.main", "memory", "stats"
     ], capture_output=True, text=True, timeout=10)
 

@@ -179,17 +179,17 @@ def start_swarm_standby_workers() -> None:
                         msg["summary"],
                     )
                     # [PB-5] Enhanced execution logic (Phase 2 Task 2)
-                    _log.debug("[%s] Processing task: %s", worker_id, msg["summary"])
-                    
+                    logger.debug("[%s] Processing task: %s", worker_id, msg["summary"])
+
                     # Logic: Attempt to parse content or summary to decide action
                     # For now, we use a more realistic 'work' simulation
                     import random
                     process_time = 0.5 + random.random()
                     time.sleep(process_time)
-                    
+
                     content_out = f"{worker_id} successfully executed: {msg['summary']}"
                     eu_cost = round(process_time * 2.0, 2)
-                    
+
                     # Try to score it via EvolutionForge if available
                     try:
                         from organs.D_Genesis.organs.evolution_forge import global_forge
@@ -199,7 +199,7 @@ def start_swarm_standby_workers() -> None:
                             content=content_out,
                             consumed_eu=eu_cost
                         )
-                    except (ImportError, Exception):
+                    except ImportError:
                         pass
 
                     agent_ack(msg["id"])

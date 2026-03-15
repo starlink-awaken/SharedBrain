@@ -1,8 +1,11 @@
 import sqlite3
-from ...utilities.sqlite_utils import create_connection as create_connection, wrap_connection as wrap_connection
+
+from _typeshed import Incomplete
+
+from ...utilities.sqlite_utils import create_connection as create_connection
+from ...utilities.sqlite_utils import wrap_connection as wrap_connection
 from .local_blob_provider import LocalFSBlobPlugin as LocalFSBlobPlugin
 from .sqlite_provider import SQLiteRelationalPlugin as SQLiteRelationalPlugin
-from _typeshed import Incomplete
 
 class AsyncDBQueue:
     db_path: Incomplete

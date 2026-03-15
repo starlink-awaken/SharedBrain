@@ -1,5 +1,8 @@
 from _typeshed import Incomplete
-from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import PersistenceProvider as PersistenceProvider
+
+from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import (
+    PersistenceProvider as PersistenceProvider,
+)
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths as ProjectPaths
 
 class DistributedDiscovery:

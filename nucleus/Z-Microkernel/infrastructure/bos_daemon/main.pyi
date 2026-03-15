@@ -1,6 +1,7 @@
 import logging
-from _typeshed import Incomplete
 from http.server import BaseHTTPRequestHandler
+
+from _typeshed import Incomplete
 
 class _JSONFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str: ...

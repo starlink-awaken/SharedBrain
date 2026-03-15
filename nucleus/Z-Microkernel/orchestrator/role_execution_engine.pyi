@@ -1,8 +1,10 @@
 import time
-from _typeshed import Incomplete
 from dataclasses import dataclass, field
-from nucleus.interfaces.synapse import MessageEnvelope as MessageEnvelope
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.interfaces.synapse import MessageEnvelope as MessageEnvelope
 
 @dataclass
 class RoleSession:

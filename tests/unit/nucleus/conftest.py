@@ -13,11 +13,15 @@ real ``nucleus`` package when pytest runs in prepend-import mode.
 """
 from __future__ import annotations
 
+import importlib
 import logging
-import sys
 from pathlib import Path
 
 _log = logging.getLogger(__name__)
+
+ensure_nucleus_paths_on_sys_path = importlib.import_module(
+    "tests.unit.bootstrap"
+).ensure_nucleus_paths_on_sys_path
 
 # Repo root: tests/unit/nucleus/conftest.py → ../../../../
 _root = Path(__file__).resolve().parent.parent.parent.parent
@@ -25,12 +29,6 @@ _root = Path(__file__).resolve().parent.parent.parent.parent
 # Inject canonical paths at the FRONT of sys.path so the real nucleus package
 # takes priority over the tests/unit/nucleus/ shadow package that pytest's
 # prepend-import mode creates.
-for _path in [
-    str(_root),
-    str(_root / "nucleus" / "Z-Microkernel"),
-    str(_root / "nucleus" / "Z-Microkernel" / "infrastructure"),
-]:
-    if _path not in sys.path:
-        sys.path.insert(0, _path)
+ensure_nucleus_paths_on_sys_path(_root)
 
 _log.debug("nucleus conftest: sys.path prepended with %s", _root)

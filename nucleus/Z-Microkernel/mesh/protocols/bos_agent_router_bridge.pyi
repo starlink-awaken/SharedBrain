@@ -1,4 +1,5 @@
 from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection as managed_connection
 
 BOS_ROOT: Incomplete

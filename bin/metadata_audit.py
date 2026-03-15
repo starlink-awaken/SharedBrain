@@ -110,13 +110,13 @@ def check_cross_organ_imports(scan_dirs: list[str]) -> list[str]:
     A violation is a file in organs/D_X/ that contains
     ``from organs.D_Y...`` where D_Y (normalised) != D_X.
     Same-organ internal imports are allowed.
-    
+
     [PB-5] UPDATE: Explicitly allowed canonical cross-organ imports
     for established shared interfaces (FactGraph, RoleManager, etc.)
     provided they use the underscore package alias.
     """
     violations: list[str] = []
-    
+
     # Established stable cross-organ shared services
     ALLOWED_SHARED = {
         "dmemory": ["FactGraph", "Graph", "HoloMemory", "RoleManager", "memory_gateway", "vector_memory_gateway", "nks"],
@@ -143,7 +143,7 @@ def check_cross_organ_imports(scan_dirs: list[str]) -> list[str]:
             if not m:
                 continue
             imp_domain = re.sub(r"[-_]", "", m.group(1)).lower()
-            
+
             if imp_domain != src_domain:
                 # Check if this specific import is in the allowed list
                 is_allowed = False
@@ -152,7 +152,7 @@ def check_cross_organ_imports(scan_dirs: list[str]) -> list[str]:
                         if shared in line:
                             is_allowed = True
                             break
-                
+
                 if not is_allowed:
                     violations.append(
                         f"{f}:{lineno}: cross-organ import "

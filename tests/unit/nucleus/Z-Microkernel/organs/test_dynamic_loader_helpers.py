@@ -149,6 +149,55 @@ def test_swarm_loads_lifecycle_manager_via_dynamic_import(monkeypatch) -> None:
     assert module._load_swarm_lifecycle_manager_class() is lifecycle
 
 
+def test_daemon_api_loads_session_manager_via_dynamic_import(monkeypatch) -> None:
+    module = importlib.import_module("nucleus.Z_Microkernel.infrastructure.bos_daemon.api")
+
+    session_manager = type("SessionManager", (), {})
+    fake_module = types.SimpleNamespace(SessionManager=session_manager)
+
+    monkeypatch.setattr(module.importlib, "import_module", lambda name: fake_module)
+
+    assert module._load_session_manager_class() is session_manager
+
+
+def test_daemon_api_get_session_manager_degrades_on_runtime_error(monkeypatch) -> None:
+    module = importlib.import_module("nucleus.Z_Microkernel.infrastructure.bos_daemon.api")
+
+    class _BrokenSessionManager:
+        def __init__(self) -> None:
+            raise RuntimeError("session manager boom")
+
+    fake_module = types.SimpleNamespace(SessionManager=_BrokenSessionManager)
+    monkeypatch.setattr(module.importlib, "import_module", lambda name: fake_module)
+    module._session_manager = None
+
+    assert module._get_session_manager() is None
+
+
+def test_daemon_api_get_router_degrades_on_runtime_error(monkeypatch) -> None:
+    module = importlib.import_module("nucleus.Z_Microkernel.infrastructure.bos_daemon.api")
+
+    def _broken_import(_name: str) -> object:
+        raise RuntimeError("router boom")
+
+    monkeypatch.setattr(module.importlib, "import_module", _broken_import)
+    module._router_instance = None
+
+    assert module._get_router() is None
+
+
+def test_daemon_api_get_discovery_degrades_on_runtime_error(monkeypatch) -> None:
+    module = importlib.import_module("nucleus.Z_Microkernel.infrastructure.bos_daemon.api")
+
+    def _broken_import(_name: str) -> object:
+        raise RuntimeError("discovery boom")
+
+    monkeypatch.setattr(module.importlib, "import_module", _broken_import)
+    module._discovery_instance = None
+
+    assert module._get_discovery() is None
+
+
 def test_meta_protocol_service_loads_memory_via_dynamic_import(monkeypatch) -> None:
     module = importlib.import_module("nucleus.Z_Microkernel.organs.meta_protocol.service")
 

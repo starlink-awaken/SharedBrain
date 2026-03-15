@@ -41,7 +41,7 @@ def test_membrane_reports_energy_consumption():
         # 强制设置累积能量超过阈值 (0.1) 以触发立即报告
         BaseMembrane._energy_acc[organ.organ_id] = 1.0
         BaseMembrane._load_cache = (0.0, 0.0)
-        
+
         organ._constraint_check("test_op")
 
         # 验证是否调用了报告方法

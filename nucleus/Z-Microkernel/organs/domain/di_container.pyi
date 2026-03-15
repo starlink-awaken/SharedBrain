@@ -1,10 +1,11 @@
 import abc
 import types
-from _typeshed import Incomplete
 from abc import ABC, abstractmethod
 from collections.abc import Callable as Callable
 from enum import Enum
 from typing import Any, TypeVar
+
+from _typeshed import Incomplete
 
 logger: Incomplete
 T = TypeVar('T')

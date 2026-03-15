@@ -1,8 +1,9 @@
-from _typeshed import Incomplete
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+
+from _typeshed import Incomplete
 
 __all__ = ['ConfigLoader', 'ConfigSchema', 'ConfigValidationError', 'Config', 'FileConfigLoader', 'ValidationError', 'ValidationResult']
 

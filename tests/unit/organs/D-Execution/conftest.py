@@ -13,6 +13,13 @@ import sys
 import types
 from pathlib import Path
 
+if __package__ in {None, ""}:
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = importlib.import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
+
 # ---------------------------------------------------------------------------
 # Minimal BaseMembrane stub — only used if the real module is unavailable
 # ---------------------------------------------------------------------------
@@ -132,10 +139,8 @@ def _inject_stubs() -> None:
     BaseMembrane`` will pull from our stub and skip the circular chain.
     """
 
-    _PROJECT_ROOT = Path(__file__).parents[4]  # tests/unit/organs/D-Execution → project root
+    _PROJECT_ROOT = ensure_project_root_on_sys_path()
     root_str = str(_PROJECT_ROOT)
-    if root_str not in sys.path:
-        sys.path.insert(0, root_str)
 
     # Ensure BOS_ROOT points to the real project root so that modules that
     # use os.environ.get("BOS_ROOT", os.getcwd()) to locate source files

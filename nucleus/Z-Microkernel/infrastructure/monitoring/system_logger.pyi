@@ -1,8 +1,10 @@
 import logging
-from _typeshed import Incomplete
-from nucleus.interfaces import IOrgan as IOrgan
 from pathlib import Path
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.interfaces import IOrgan as IOrgan
 
 class StructuredLogFormatter(logging.Formatter):
     indent: Incomplete

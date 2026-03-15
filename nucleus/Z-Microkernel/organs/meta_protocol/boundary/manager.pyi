@@ -1,6 +1,7 @@
-from _typeshed import Incomplete
 from dataclasses import dataclass, field
 from datetime import datetime
+
+from _typeshed import Incomplete
 
 @dataclass
 class FuseAction:

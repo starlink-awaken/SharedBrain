@@ -11,9 +11,10 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 """
 from __future__ import annotations
 
-import os
 from pathlib import Path
+
 from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
 
 class _classproperty(property):
     def __get__(self, obj, owner):

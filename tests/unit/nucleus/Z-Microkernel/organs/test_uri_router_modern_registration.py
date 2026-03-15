@@ -16,9 +16,12 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 
 from __future__ import annotations
 
+import asyncio
 import importlib
 import types
 from pathlib import Path
+
+import pytest
 
 from nucleus.Z_Microkernel.organs.uri_router import URIRouter
 
@@ -87,3 +90,51 @@ def test_router_source_delegates_memory_registration_to_registrar() -> None:
     assert "organs.D_Memory.organs.main_controller" not in source
     assert "organs.D_Memory.organs.fact_graph" not in source
     assert "organs.D_Memory.organs.uri_registrar" in source
+
+
+def test_router_domain_registration_skips_optional_gateway_import_failures(monkeypatch) -> None:
+    module = importlib.import_module("nucleus.Z_Microkernel.organs.uri_router")
+
+    def _missing_gateway(_router: object) -> None:
+        raise ImportError("gateway registrar unavailable")
+
+    monkeypatch.setattr(module, "_register_gateway_domain_routes", _missing_gateway)
+
+    router = module.URIRouter()
+    router._register_domain_routes()
+
+
+def test_router_domain_registration_bubbles_unexpected_gateway_runtime_errors(monkeypatch) -> None:
+    module = importlib.import_module("nucleus.Z_Microkernel.organs.uri_router")
+
+    def _broken_gateway(_router: object) -> None:
+        raise RuntimeError("gateway registration boom")
+
+    monkeypatch.setattr(module, "_register_gateway_domain_routes", _broken_gateway)
+
+    router = module.URIRouter()
+    with pytest.raises(RuntimeError, match="gateway registration boom"):
+        router._register_domain_routes()
+
+
+def test_router_call_ignores_slo_recorder_runtime_errors(monkeypatch) -> None:
+    module = importlib.import_module("nucleus.Z_Microkernel.organs.uri_router")
+
+    class _BrokenRecorder:
+        def record(self, *_args: object, **_kwargs: object) -> None:
+            raise RuntimeError("slo recorder boom")
+
+    async def _handler(_uri: str, _params: dict[str, object] | None = None) -> dict[str, str]:
+        return {"status": "ok"}
+
+    router = module.URIRouter()
+    router.register("safe", "handler", _handler)
+
+    module._slo_recorder = _BrokenRecorder()
+    module._trace_integrator = None
+    try:
+        result = asyncio.run(router.call("bos://safe/handler", {}))
+    finally:
+        module._slo_recorder = None
+
+    assert result == {"status": "ok"}

@@ -50,11 +50,10 @@ from fastapi import FastAPI, Request
 from fastapi.responses import PlainTextResponse, StreamingResponse
 from pydantic import BaseModel
 
+from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 from .metrics import get_metrics_collector
-
-from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 
 _REPO_ROOT = PathResolver.get_root()
 _log = logging.getLogger(__name__)
@@ -68,14 +67,14 @@ _OLLAMA_URL: str = "http://localhost:11434"
 try:
     _id_file = PathResolver.resolve_config("core", "node_identity.json")
     if os.path.exists(_id_file):
-        with open(_id_file, "r") as f:
+        with open(_id_file) as f:
             _id_data = json.load(f)
             _NODE_ID = _id_data.get("node_id", _NODE_ID)
             _OLLAMA_URL = _id_data.get("ollama_url", _OLLAMA_URL)
             _log.info(f"🆔 [Daemon] Loaded identity: {_NODE_ID} (LLM: {_OLLAMA_URL})")
     else:
         _log.warning(f"⚠️ [Daemon] Identity file missing at {_id_file}. Using defaults.")
-except Exception as e:
+except (OSError, TypeError, ValueError, json.JSONDecodeError) as e:
     _log.error(f"❌ [Daemon] Failed to load node identity: {e}")
 
 # Apply identity to environment so other components can pick it up
@@ -119,39 +118,54 @@ _session_manager: Any = None
 _router_instance: Any = None
 _discovery_instance: Any = None
 
+
+def _load_session_manager_class() -> Any:
+    module = importlib.import_module("nucleus.Z_Microkernel.infrastructure.session.session_manager")
+    return module.SessionManager
+
+
+def _load_router_proxy() -> Any:
+    module = importlib.import_module("nucleus.Z_Microkernel.organs.uri_router")
+    return module.Router
+
+
+def _load_discovery_proxy() -> Any:
+    module = importlib.import_module("nucleus.Z_Microkernel.mesh.discovery.distributed_discovery")
+    return module.Discovery
+
+
 def _get_session_manager() -> Any:
     global _session_manager
     if _session_manager is not None:
         return _session_manager
     try:
-        from nucleus.Z_Microkernel.infrastructure.session.session_manager import SessionManager
-        _session_manager = SessionManager()
+        _session_manager = _load_session_manager_class()()
         return _session_manager
-    except Exception as e:
+    except (ImportError, AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
         _log.warning(f"⚠️ [Daemon] SessionManager unavailable: {e}")
         return None
+
 
 def _get_router() -> Any:
     global _router_instance
     if _router_instance is not None:
         return _router_instance
     try:
-        from nucleus.Z_Microkernel.organs.uri_router import Router
-        _router_instance = Router
+        _router_instance = _load_router_proxy()
         return _router_instance
-    except Exception as e:
+    except (ImportError, AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
         _log.warning(f"⚠️ [Daemon] Router unavailable: {e}")
         return None
+
 
 def _get_discovery() -> Any:
     global _discovery_instance
     if _discovery_instance is not None:
         return _discovery_instance
     try:
-        from nucleus.Z_Microkernel.mesh.discovery.distributed_discovery import Discovery
-        _discovery_instance = Discovery
+        _discovery_instance = _load_discovery_proxy()
         return _discovery_instance
-    except Exception as e:
+    except (ImportError, AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
         _log.warning(f"⚠️ [Daemon] Discovery subsystem unavailable: {e}")
         return None
 

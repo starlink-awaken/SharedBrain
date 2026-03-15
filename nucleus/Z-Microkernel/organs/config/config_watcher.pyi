@@ -1,11 +1,13 @@
 import types
-from _typeshed import Incomplete
 from collections.abc import Callable as Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from watchdog.events import FileSystemEvent as FileSystemEvent, FileSystemEventHandler
+
+from _typeshed import Incomplete
+from watchdog.events import FileSystemEvent as FileSystemEvent
+from watchdog.events import FileSystemEventHandler
 
 class ChangeType(Enum):
     CREATED = 'created'

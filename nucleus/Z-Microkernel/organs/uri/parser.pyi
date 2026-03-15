@@ -1,8 +1,9 @@
 import abc
-from _typeshed import Incomplete
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import Enum
+
+from _typeshed import Incomplete
 
 class URing(Enum):
     R0 = 'R0'

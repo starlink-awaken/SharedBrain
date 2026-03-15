@@ -22,11 +22,11 @@ Constraint: "[!!] URI_ROUTER_HOLOGRAPHIC"
 """
 
 import importlib
+import inspect
 import logging
 import time
 import time as _time
 import uuid
-import inspect
 from collections.abc import Callable
 from typing import Any
 
@@ -96,12 +96,8 @@ def _register_genesis_domain_routes(router: Any) -> None:
 
 def _register_gateway_domain_routes(router: Any) -> None:
     """Delegate D-Gateway route registration to the domain-owned registrar."""
-    try:
-        registrar = importlib.import_module("organs.D_Gateway.organs.uri_registrar")
-        registrar.register_gateway_routes(router)
-    except Exception as e:
-        _log.warning(f"⚠️ [URIRouter] D-Gateway registration FAILED: {e}")
-        raise e
+    registrar = importlib.import_module("organs.D_Gateway.organs.uri_registrar")
+    registrar.register_gateway_routes(router)
 
 # --- end D-Monitoring AOP ---
 
@@ -193,7 +189,7 @@ class URIRouter:
         # Delegate to domain-owned registrars
         try:
             _register_gateway_domain_routes(self)
-        except (ImportError, Exception) as exc:
+        except (ImportError, AttributeError, TypeError) as exc:
             _log.debug("[URIRouter] Gateway domain skipped: %s", exc)
 
     def _setup_metrics(self):
@@ -302,7 +298,7 @@ class URIRouter:
         try:
             # 使用 BOSUri 进行严谨解析
             parsed = BOSUri.parse(uri)
-            
+
             # 1. 优先查找本地路由
             handler = self._get_handler(parsed)
             if handler:
@@ -350,19 +346,19 @@ class URIRouter:
         domain = parsed.domain
         resource = parsed.resource
         action = getattr(parsed, "action", None)
-        
+
         domain_routes = self.routes.get(domain, {})
-        
+
         # 1. 尝试全路径匹配 (resource/action)
         if action:
             full_key = f"{resource}/{action}"
             handler = domain_routes.get(full_key)
             if handler:
                 return handler
-        
+
         # 2. 尝试基础资源匹配
         handler = domain_routes.get(resource)
-        
+
         if not handler:
             _log.warning(f"[URIRouter] No handler for bos://{domain}/{resource}/{action}")
         return handler
@@ -377,7 +373,7 @@ class URIRouter:
 
         # Log exact registration
         _log.info(f"✅ [URIRouter] Binding bos://{domain}/{resource} to {handler}")
-        
+
         self.routes[domain][resource] = handler
 
         # Update active routes count
@@ -437,7 +433,10 @@ class URIRouter:
                     if uri.startswith("bos://execution/"):
                         handler = await self.resolve("bos://execution/coordinator")
                         return await handler(uri, params)
-                    from organs.D_Execution.organs.execution_coordinator import Coordinator  # noqa: PLC0415
+                    coordinator_module = importlib.import_module(
+                        "organs.D_Execution.organs.execution_coordinator"
+                    )
+                    Coordinator = coordinator_module.Coordinator
                     return await Coordinator.call(uri, params)
                 except (ImportError, KeyError):
                     pass
@@ -447,7 +446,7 @@ class URIRouter:
             try:
                 handler = await self.resolve(uri)
                 _log.info(f"[URIRouter] Resolved handler for {uri}: {handler}")
-                
+
                 if handler is None:
                     _error = f"Resource not found for URI: {uri}"
                     return {"status": "error", "message": _error}
@@ -467,7 +466,7 @@ class URIRouter:
                             res = handler(uri, params)
                         else:
                             res = handler(uri)
-                    
+
                     _log.info(f"[URIRouter] Handler returned type: {type(res)}")
                     if inspect.isawaitable(res):
                         _log.info(f"[URIRouter] Awaiting result for {uri}")
@@ -489,7 +488,7 @@ class URIRouter:
                 try:
                     _elapsed_ms = (_time.monotonic() - _slo_start) * 1000
                     _slo_recorder.record(uri, _elapsed_ms, _error is None)
-                except Exception:
+                except (AttributeError, RuntimeError, TypeError, ValueError):
                     pass
             if trace_integrator is not None and _trace is not None:
                 try:

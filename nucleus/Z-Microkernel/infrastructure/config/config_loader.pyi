@@ -1,8 +1,10 @@
-from _typeshed import Incomplete
 from dataclasses import dataclass, field
-from nucleus.interfaces import IOrgan as IOrgan
 from pathlib import Path
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.interfaces import IOrgan as IOrgan
 
 @dataclass
 class MicrokernelConfig:

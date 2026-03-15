@@ -80,7 +80,7 @@ class P2PDiscovery(BaseMembrane):
             loop = asyncio.new_event_loop()
             asyncio.set_event_loop(loop)
             loop.run_until_complete(self.dht.start())
-        
+
         threading.Thread(target=run_dht, daemon=True).start()
 
         # 启动监听线程
@@ -100,7 +100,7 @@ class P2PDiscovery(BaseMembrane):
         self.running = False
         if self._thread_broadcast:
             self._thread_broadcast.join(timeout=1.0)
-        
+
         logger.info(f"🛑 [P2PDiscovery] Node {self.node_id} stopped.")
 
     def _broadcast_loop(self):  # pragma: no cover
@@ -157,7 +157,7 @@ class P2PDiscovery(BaseMembrane):
                             loop.run_until_complete(self._handle_new_node(node_id, address[0], message.get("service_port")))
                             loop.close()
                         threading.Thread(target=run_handshake, daemon=True).start()
-            except (TimeoutError, socket.timeout):
+            except TimeoutError:
                 pass
             except json.JSONDecodeError:
                 pass

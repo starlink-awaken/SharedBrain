@@ -61,3 +61,16 @@ def test_domain_integration_tests_avoid_root_path_injection() -> None:
     )
 
     assert "from nucleus.Z_Microkernel.organs.uri_router import get_router" in repro_sync_source
+
+
+def test_integration_conftest_files_use_shared_bootstrap() -> None:
+    conftest_source = (PROJECT_ROOT / "tests/integration/conftest.py").read_text(
+        encoding="utf-8"
+    )
+    wave3_source = (PROJECT_ROOT / "tests/integration/conftest_wave3.py").read_text(
+        encoding="utf-8"
+    )
+
+    for source in (conftest_source, wave3_source):
+        assert "from tests.integration.bootstrap import ensure_project_root_on_sys_path" in source
+        assert "sys.path.insert(0" not in source

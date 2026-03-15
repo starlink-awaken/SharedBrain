@@ -26,3 +26,19 @@ def ensure_project_root_on_sys_path(project_root: Path | str | None = None) -> P
         sys.path.insert(0, project_root_str)
     os.environ.setdefault("BOS_ROOT", project_root_str)
     return resolved_root
+
+
+def ensure_nucleus_paths_on_sys_path(project_root: Path | str | None = None) -> tuple[Path, Path, Path]:
+    """Front-load canonical nucleus paths so tests don't shadow the real nucleus package."""
+    resolved_root = ensure_project_root_on_sys_path(project_root)
+    paths = (
+        resolved_root,
+        resolved_root / "nucleus" / "Z-Microkernel",
+        resolved_root / "nucleus" / "Z-Microkernel" / "infrastructure",
+    )
+    for path in paths:
+        path_str = str(path)
+        if path_str in sys.path:
+            sys.path.remove(path_str)
+        sys.path.insert(0, path_str)
+    return paths

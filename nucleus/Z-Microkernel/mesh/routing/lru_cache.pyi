@@ -1,6 +1,7 @@
-from _typeshed import Incomplete
 from collections.abc import Callable as Callable
 from typing import Any
+
+from _typeshed import Incomplete
 
 class LRUCache:
     max_size: Incomplete

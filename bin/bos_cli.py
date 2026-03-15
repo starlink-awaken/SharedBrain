@@ -5,29 +5,30 @@
 # status: DEPRECATED
 # ---
 """
-B-OS CLI — Legacy shim. 
+B-OS CLI — Legacy shim.
 DEPRECATED: Use 'bin/bos' or 'python3 -m bin.bos_cli.main' instead.
 """
 from __future__ import annotations
 
-import sys
-import runpy
 import os
+import runpy
+import sys
 
-def main():
+
+def main() -> None:
     print("⚠️  WARNING: 'bin/bos_cli.py' is deprecated and will be removed.")
     print("👉 Use 'bin/bos' or 'python3 -m bin.bos_cli.main' for the full-featured CLI.\n")
-    
+
     # Bootstrap logic similar to the main CLI
-    BOS_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    if BOS_ROOT not in sys.path:
-        sys.path.insert(0, BOS_ROOT)
-    
+    bos_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if bos_root not in sys.path:
+        sys.path.insert(0, bos_root)
+
     # Redirect to the advanced CLI module
     try:
         runpy.run_module("bin.bos_cli.main", run_name="__main__", alter_sys=True)
-    except Exception as e:
-        print(f"❌ Error redirecting to advanced CLI: {e}")
+    except ImportError as exc:
+        print(f"❌ Error redirecting to advanced CLI: {exc}")
         sys.exit(1)
 
 if __name__ == "__main__":

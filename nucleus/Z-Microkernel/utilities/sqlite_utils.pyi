@@ -1,8 +1,9 @@
 import sqlite3
-from _typeshed import Incomplete
 from collections.abc import Generator
 from contextlib import contextmanager
 from typing import Any
+
+from _typeshed import Incomplete
 
 class ManagedSQLiteConnection:
     def __init__(self, conn: sqlite3.Connection) -> None: ...

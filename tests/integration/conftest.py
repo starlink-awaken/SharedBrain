@@ -7,18 +7,18 @@ Note: These tests are intentionally excluded from the default testpaths
 """
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import pytest
+
+from tests.integration.bootstrap import ensure_project_root_on_sys_path
 
 # ---------------------------------------------------------------------------
 # Ensure repo root is importable
 # ---------------------------------------------------------------------------
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
+ensure_project_root_on_sys_path(_REPO_ROOT)
 
 
 # ---------------------------------------------------------------------------

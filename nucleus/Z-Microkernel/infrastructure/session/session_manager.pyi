@@ -1,8 +1,10 @@
+from typing import Any
+
 from _typeshed import Incomplete
+
+from nucleus.interfaces.role import Role as Role
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths as ProjectPaths
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection as managed_connection
-from nucleus.interfaces.role import Role as Role
-from typing import Any
 
 class SessionManager:
     storage_path: Incomplete

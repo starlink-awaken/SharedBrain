@@ -14,8 +14,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 """
 from __future__ import annotations
 
-import sys
-from pathlib import Path
+from importlib import import_module
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -26,20 +25,11 @@ from pathlib import Path
 # 功能 ⊢ {ManageEU, TrackNectar, AllocateQuota}
 # =============================================================================
 
-"""
-测试配置
+if __package__ in {None, ""}:
+    from bootstrap import ensure_economy_organs_on_sys_path
+else:
+    ensure_economy_organs_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_economy_organs_on_sys_path
 
-D-Economy test isolation: ensure the D-Economy organs directory sits at the
-FRONT of sys.path so that flat ``import main_controller`` resolves to
-``organs/D-Economy/organs/main_controller.py``, not to the identically-named
-module inside D-Memory (which is inserted AFTER D-Economy by the global
-conftest loop, and therefore ends up at a lower sys.path index).
-"""
-
-_PROJECT_ROOT = Path(__file__).resolve().parents[4]
-_ECONOMY_ORGANS = str(_PROJECT_ROOT / "organs" / "D-Economy" / "organs")
-
-# Remove any existing entry for the same path so we can move it to the front.
-if _ECONOMY_ORGANS in sys.path:
-    sys.path.remove(_ECONOMY_ORGANS)
-sys.path.insert(0, _ECONOMY_ORGANS)
+ensure_economy_organs_on_sys_path()

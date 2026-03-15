@@ -1,4 +1,3 @@
-__all__ = ['ConflictArbitrator']
+from organs.D_Execution.organs.arbitrator import ConflictArbitrator as ConflictArbitrator
 
-# Names in __all__ with no definition:
-#   ConflictArbitrator
+__all__ = ['ConflictArbitrator']

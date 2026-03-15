@@ -1,7 +1,5 @@
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as BaseMembrane
 from nucleus.Z_Microkernel.organs.agent_daemon_base import AgentDaemonBase as AgentDaemonBase
-
-BaseMembrane = object
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as BaseMembrane
 
 class CopilotWorker(AgentDaemonBase, BaseMembrane):
     def __init__(self, **kwargs) -> None: ...

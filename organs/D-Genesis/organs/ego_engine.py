@@ -51,7 +51,7 @@ class EgoEngine(BaseMembrane):
             "failed_tasks_count": 0,
             "load_factor": 0.5
         }
-        
+
         # ... (rest of the sensing logic)
 
         try:

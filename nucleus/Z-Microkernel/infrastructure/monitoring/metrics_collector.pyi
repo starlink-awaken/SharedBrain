@@ -1,9 +1,10 @@
 import types
-from _typeshed import Incomplete
 from collections.abc import Callable
+from typing import Any, TypeVar
+
+from _typeshed import Incomplete
+
 from nucleus.interfaces import IOrgan as IOrgan
-from prometheus_client import Counter, Histogram
-from typing import TypeVar
 
 class _MockMetric:
     def __init__(self, *args, **kwargs) -> None: ...
@@ -20,7 +21,7 @@ CORE_REQUESTS: Incomplete
 CORE_LATENCY: Incomplete
 CORE_OPERATIONS: Incomplete
 HEALTH_STATUS: Incomplete
-F = TypeVar('F', bound=Callable[..., any])
+F = TypeVar("F", bound=Callable[..., Any])
 
 class MetricsCollector(IOrgan):
     metadata_path: str
@@ -28,7 +29,7 @@ class MetricsCollector(IOrgan):
     organ_id: Incomplete
     status: str
     config: Incomplete
-    def __init__(self, config: dict[str, any] | None = None) -> None: ...
+    def __init__(self, config: dict[str, Any] | None = None) -> None: ...
     def initialize(self) -> None: ...
     def shutdown(self) -> None: ...
     def record_operation(self, component: str, operation: str) -> None: ...
@@ -37,7 +38,7 @@ class MetricsCollector(IOrgan):
     def update_health_status(self, component: str, status: int) -> None: ...
 
 def measure_latency(histogram: Histogram, label_value: str | None = None, label_getter: Callable[..., str] | None = None) -> Callable[[F], F]: ...
-def count_requests(counter: Counter, label_values: dict | None = None, label_getter: Callable[..., dict] | None = None) -> Callable[[F], F]: ...
+def count_requests(counter: Counter, label_values: dict[str, Any] | None = None, label_getter: Callable[..., dict[str, Any]] | None = None) -> Callable[[F], F]: ...
 
 class LatencyContext:
     histogram: Incomplete
@@ -47,4 +48,4 @@ class LatencyContext:
     def __enter__(self): ...
     def __exit__(self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: types.TracebackType | None) -> None: ...
 
-def get_metrics_collector(config: dict[str, any] | None = None) -> MetricsCollector: ...
+def get_metrics_collector(config: dict[str, Any] | None = None) -> MetricsCollector: ...

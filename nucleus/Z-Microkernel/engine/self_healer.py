@@ -13,10 +13,11 @@ Summary: SelfHealer - Orchestrates D-Genesis and D-Logos for autonomous recovery
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict
+
 from .health_trigger import HealthThresholdTrigger
 
 _log = logging.getLogger(__name__)
+
 
 class SelfHealer:
     """
@@ -33,7 +34,7 @@ class SelfHealer:
         self.trigger = trigger
         self.trigger.add_handler(self.heal)
 
-    async def heal(self, score: float, context: dict):
+    async def heal(self, score: float, context: dict[str, object]) -> None:
         """
         核心自愈逻辑.
 
@@ -42,10 +43,10 @@ class SelfHealer:
             context: Dictionary with slo_report and other metrics.
         """
         _log.info(f"🚑 [SelfHealer] Initiating recovery sequence (Score: {score*100:.1f}/100)")
-        
+
         slo_report = context.get("slo_report", [])
         slow_endpoints = [r["endpoint"] for r in slo_report if r["p99"] > 1000]
-        
+
         if not slow_endpoints:
             _log.info("[SelfHealer] No specific slow endpoints identified for auto-fix.")
             return
@@ -53,16 +54,16 @@ class SelfHealer:
         # 1. 联动 D-Genesis 生成自愈策略
         try:
             from organs.D_Genesis.organs.evolution_forge import global_forge
-            
+
             # [PB-5] 调用真实的 LLM 分析逻辑 (Phase 2 Task 1)
             strategy = global_forge.analyze_and_propose_healing(score, context)
-            
+
             if not strategy:
                 _log.warning("[SelfHealer] D-Genesis failed to produce a healing strategy.")
                 return
 
             _log.info(f"🧪 [D-Genesis] Strategy generated: {strategy.get('action')} for {strategy.get('target')}")
-            
+
         except (ImportError, AttributeError) as e:
             _log.warning(f"⚠️ [SelfHealer] D-Genesis interaction failed: {e}")
             return
@@ -70,10 +71,11 @@ class SelfHealer:
         # 2. 联动相关器官执行自动修复 (Phase 2 Task 2)
         action = strategy.get("action")
         target = strategy.get("target")
-        
+
         try:
             if action == "AUTO_FIX_SQL_INDEX":
                 from organs.D_Memory.organs.fact_graph import Graph
+
                 # 假设 target 是列名
                 success = Graph.create_index(target)
                 if success:
@@ -82,10 +84,12 @@ class SelfHealer:
                     _log.warning(f"❌ [SelfHealer] Failed to create SQL Index '{target}'.")
 
             elif action == "AUTO_FIX_METADATA":
-                from organs.D_Logos.organs.auto_fix_engine import AutoFixEngine
                 from pathlib import Path
+
+                from organs.D_Logos.organs.auto_fix_engine import AutoFixEngine
+
                 engine = AutoFixEngine()
-                
+
                 # [PB-5] Enhanced URI -> File mapping
                 URI_MAP = {
                     "bos://memory/fact/write": "organs/D-Memory/organs/fact_graph.py",
@@ -93,7 +97,7 @@ class SelfHealer:
                     "bos://execution/task/list": "organs/D-Execution/organs/execution_coordinator.py",
                     "bos://genesis/ego/spark": "organs/D-Genesis/organs/ego_engine.py",
                 }
-                
+
                 file_path = None
                 if target in URI_MAP:
                     file_path = Path(URI_MAP[target])
@@ -107,16 +111,16 @@ class SelfHealer:
                         potential = Path(f"organs/D-{domain}/organs/{parts[1]}.py")
                         if potential.exists():
                             file_path = potential
-                
+
                 if not file_path or not file_path.exists():
                     # Fallback to fact_graph if everything else fails (legacy)
                     file_path = Path("organs/D-Memory/organs/fact_graph.py")
-                
+
                 _log.info(f"🛠️ [D-Logos] Executing auto-fix for {file_path}...")
                 # 使用 Phase 3 实装的 fix_metadata
                 suggested = {"Status": "ACTIVE", "AutoHealed": "True"}
                 result = engine.fix_metadata(file_path, suggested, dry_run=False)
-                
+
                 if result.success:
                     _log.info(f"✅ [SelfHealer] Metadata for {file_path} repaired.")
                 else:
@@ -126,6 +130,5 @@ class SelfHealer:
                 _log.info(f"💡 [SelfHealer] Strategy '{action}' requires manual intervention or is just a suggestion.")
 
             _log.info("✅ [SelfHealer] Recovery sequence cycle completed.")
-            
-        except (ImportError, Exception) as e:
+        except (ImportError, OSError) as e:
             _log.error(f"⚠️ [SelfHealer] Execution of healing strategy failed: {e}")

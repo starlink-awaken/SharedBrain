@@ -1,8 +1,10 @@
-from .exceptions import ExecutionException as ExecutionException, SharedBrainException as SharedBrainException
 from collections.abc import Callable as Callable
 from dataclasses import dataclass, field
 from threading import local
 from typing import Any
+
+from .exceptions import ExecutionException as ExecutionException
+from .exceptions import SharedBrainException as SharedBrainException
 
 @dataclass
 class Result[T]:

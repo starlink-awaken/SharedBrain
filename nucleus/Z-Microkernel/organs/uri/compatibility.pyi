@@ -1,7 +1,11 @@
-from .parser import ParsedURI as ParsedURI, URIParser as URIParser
-from .registry import RouteRegistry as RouteRegistry, Target as Target
-from _typeshed import Incomplete
 from collections.abc import Callable as Callable
+
+from _typeshed import Incomplete
+
+from .parser import ParsedURI as ParsedURI
+from .parser import URIParser as URIParser
+from .registry import RouteRegistry as RouteRegistry
+from .registry import Target as Target
 
 class UnifiedURIRouter:
     parser: Incomplete

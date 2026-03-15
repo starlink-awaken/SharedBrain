@@ -1,8 +1,9 @@
 import abc
-from _typeshed import Incomplete
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
+
+from _typeshed import Incomplete
 
 @dataclass
 class LLMResponse:

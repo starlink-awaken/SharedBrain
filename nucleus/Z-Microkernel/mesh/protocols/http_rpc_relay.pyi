@@ -1,5 +1,6 @@
-from nucleus.Z_Microkernel.organs.async_utils import run_sync as run_sync
 from typing import Any
+
+from nucleus.Z_Microkernel.organs.async_utils import run_sync as run_sync
 
 HTTPX_AVAILABLE: bool
 

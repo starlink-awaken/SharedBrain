@@ -1,8 +1,15 @@
-from _typeshed import Incomplete
 from dataclasses import dataclass, field
-from nucleus.Z_Microkernel.organs.meta_protocol.service import MetaProtocolService as MetaProtocolService
-from nucleus.interfaces import AgentCard as _BaseAgentCard, ISynapseWorker as ISynapseWorker, MessageEnvelope as MessageEnvelope, Receipt as _BaseReceipt
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.interfaces import AgentCard as _BaseAgentCard
+from nucleus.interfaces import ISynapseWorker as ISynapseWorker
+from nucleus.interfaces import MessageEnvelope as MessageEnvelope
+from nucleus.interfaces import Receipt as _BaseReceipt
+from nucleus.Z_Microkernel.organs.meta_protocol.service import (
+    MetaProtocolService as MetaProtocolService,
+)
 
 @dataclass
 class AgentCard(_BaseAgentCard):

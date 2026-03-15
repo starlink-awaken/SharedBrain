@@ -40,18 +40,27 @@ This tool uses the NKS SmartTestSelector to intelligently select tests
 based on code changes, avoiding the need to run the entire test suite.
 """
 
+if __name__ == "__main__" and __package__ is None:
+    import sys as _sys
+    from pathlib import Path as _Path
+
+    _project_root = _Path(__file__).resolve().parents[3]
+    _project_root_str = str(_project_root)
+    if _project_root_str not in _sys.path:
+        _sys.path.insert(0, _project_root_str)
+
 import argparse
 import json
 import os
 import sys
 from pathlib import Path
 
+import click
+
 # [PB-5] Canonical imports — no more sys.path hacks.
 from organs.D_Memory.organs.nks.graph_store import GraphStore
 from organs.D_Memory.organs.nks.query_engine import GraphQueryEngine
 from organs.D_Memory.organs.nks.smart_test_selector import SmartTestSelector
-
-import click
 
 
 def get_default_paths():

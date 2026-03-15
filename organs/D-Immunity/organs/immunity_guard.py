@@ -10,7 +10,6 @@ from __future__ import annotations
 import logging
 import os
 import sqlite3
-import sys
 import threading
 import time
 
@@ -174,7 +173,7 @@ class ImmunityGuard(_ImmunityGuardAuditMixin, _ImmunityGuardThreatMixin, _BaseMe
         trace_id = params.get("trace_id")
         if not trace_id or not self.analyzer:
             return {"status": "success", "is_healthy": True}
-        
+
         is_healthy = self.analyzer.record_call(trace_id)
         return {
             "status": "success",

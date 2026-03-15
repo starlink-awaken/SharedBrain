@@ -1,9 +1,11 @@
-from _typeshed import Incomplete
 from dataclasses import dataclass, field
 from enum import Enum
-from nucleus.interfaces import IOrgan as IOrgan
 from pathlib import Path
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.interfaces import IOrgan as IOrgan
 
 class ValidationStatus(Enum):
     VALID = 'valid'

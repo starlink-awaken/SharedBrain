@@ -1,11 +1,13 @@
 import socket
 import threading
-from _typeshed import Incomplete
 from collections.abc import Callable as Callable
 from dataclasses import dataclass
 from enum import Enum
-from nucleus.interfaces import IOrgan as IOrgan
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.interfaces import IOrgan as IOrgan
 
 class MessageType(Enum):
     REQUEST = 'request'

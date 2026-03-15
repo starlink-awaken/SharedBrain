@@ -1,8 +1,10 @@
-from _typeshed import Incomplete
 from dataclasses import dataclass, field
 from enum import Enum
-from nucleus.interfaces.synapse import AgentCard, ISynapseWorker
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.interfaces.synapse import AgentCard, ISynapseWorker
 
 __all__ = ['SynapseStatus', 'SynapseRecord', 'SynapseRegistry', 'get_synapse_registry']
 

@@ -1,13 +1,15 @@
 import abc
 import queue as queue_module
-from .models import DomainMessage
-from _typeshed import Incomplete
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from typing import Any
+
+from _typeshed import Incomplete
+
+from .models import DomainMessage
 
 __all__ = ['EventType', 'Event', 'Subscription', 'Response', 'IDomainBus', 'DomainBus']
 

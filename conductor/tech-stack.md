@@ -19,8 +19,8 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
     *   *Rationale:* Provides a decentralized, robust node discovery mechanism without relying on local broadcast or static registries.
 *   **Autonomous Monitoring:** HealthThresholdTrigger & MetricsOracle
     *   *Rationale:* Bridges real-time observability with automated recovery, enabling the D-Genesis -> D-Logos self-healing loop.
-*   **TUI Framework:** Textual & Plotext
-    *   *Rationale:* Powers the Holographic Dashboard for real-time visualization of life-signs (EU, Traces, Immune Logs).
+*   **CLI & TUI Framework:** argparse, Rich, Textual & Plotext
+    *   *Rationale:* Powers the Omni-UX paradigm. `argparse` is heavily refactored for sub-second lazy loading, while `Rich` provides fallback aesthetics. `Textual/Plotext` power the Holographic Dashboard for real-time visualization of life-signs (EU, Traces, Immune Logs). All outputs guarantee programmatic consistency via `--json`.
 *   **Architecture Pattern:** Microkernel / Multi-Agent System (Symphony Protocol)
     *   *Rationale:* Enables high modularity, fault isolation, and specialized agent collaboration.
 *   **Concurrency Management:** Python asyncio & Two-level Resource Locking (asyncio.Lock + SQLite WAL)

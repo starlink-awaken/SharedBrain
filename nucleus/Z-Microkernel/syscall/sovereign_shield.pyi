@@ -1,8 +1,12 @@
-from _typeshed import Incomplete
 from collections.abc import Callable as Callable
-from nucleus.Z_Microkernel.organs.sovereign_shield.rule_interceptor import interceptor_instance as interceptor_instance
-from nucleus.interfaces import IOrgan as IOrgan
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.interfaces import IOrgan as IOrgan
+from nucleus.Z_Microkernel.organs.sovereign_shield.rule_interceptor import (
+    interceptor_instance as interceptor_instance,
+)
 
 RuleInterceptor: Incomplete
 

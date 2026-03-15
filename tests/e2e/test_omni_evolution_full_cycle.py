@@ -51,7 +51,7 @@ class TestOmniEvolutionFullCycle(unittest.TestCase):
         # 强制重置单例并配置极低能量
         from organs.D_Economy.organs.energy_ledger import reset_ledger
         self.db_path = self.test_root / "test_ledger.db"
-        
+
         import os
         os.environ["BOS_ECONOMY_DB"] = str(self.db_path)
         reset_ledger()

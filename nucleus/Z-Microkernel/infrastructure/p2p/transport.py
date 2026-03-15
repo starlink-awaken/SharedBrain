@@ -8,17 +8,16 @@ Summary: UDP Transport layer for P2P communication.
 """
 import asyncio
 import logging
-from typing import Optional
 
 _log = logging.getLogger(__name__)
 
 class P2PTransport:
     """[PB-5] 基于 UDP 的 P2P 物理传输层。"""
-    
+
     def __init__(self, host: str = "0.0.0.0", port: int = 7421):
         self.host = host
         self.port = port
-        self._transport: Optional[asyncio.DatagramTransport] = None
+        self._transport: asyncio.DatagramTransport | None = None
 
     async def start(self):
         loop = asyncio.get_event_loop()

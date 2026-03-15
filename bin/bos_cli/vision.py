@@ -32,9 +32,9 @@ def handle_vision(args: argparse.Namespace) -> None:
         if result.get("status") == "success":
             print_info(f"✅ Vision submitted successfully. Task ID: {result.get('task_id')}")
         else:
-            from .main import _print_error_payload
+            from .ui import print_error_payload
 
-            _print_error_payload(result, "Failed to submit vision")
+            print_error_payload(result, "Failed to submit vision")
             sys.exit(1)
     except DaemonConnectionError:
         print_error("Daemon unreachable")

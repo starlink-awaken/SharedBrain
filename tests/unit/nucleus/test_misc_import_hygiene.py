@@ -38,3 +38,12 @@ def test_misc_nucleus_shell_tests_use_canonical_imports() -> None:
     assert "sys.path.insert" not in link_manager_source
     assert "except ImportError" not in link_manager_source
     assert "from nucleus.Z_Spore.bootstrap import LinkManager" in link_manager_source
+
+
+def test_nucleus_conftest_uses_shared_bootstrap_for_shadow_package_priority() -> None:
+    conftest_source = _source("tests/unit/nucleus/conftest.py")
+
+    assert "importlib.import_module(" in conftest_source
+    assert '"tests.unit.bootstrap"' in conftest_source
+    assert "ensure_nucleus_paths_on_sys_path" in conftest_source
+    assert "sys.path.insert(0" not in conftest_source

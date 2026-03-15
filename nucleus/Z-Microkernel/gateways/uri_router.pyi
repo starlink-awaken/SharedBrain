@@ -1,8 +1,10 @@
-from _typeshed import Incomplete
 from collections.abc import Callable as Callable
-from nucleus.Z_Microkernel.mesh.routing import LRUCache as LRUCache
-from nucleus.interfaces import IOrgan as IOrgan
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.interfaces import IOrgan as IOrgan
+from nucleus.Z_Microkernel.mesh.routing import LRUCache as LRUCache
 
 class URIRouter(IOrgan):
     metadata_path: str

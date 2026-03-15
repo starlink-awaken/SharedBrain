@@ -25,7 +25,6 @@ Cleanup Deprecated Files
 This script removes all deprecated redirect files and updates imports throughout the codebase.
 """
 import re
-import sys
 from pathlib import Path
 
 import click

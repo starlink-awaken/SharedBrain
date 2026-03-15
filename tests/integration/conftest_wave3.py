@@ -14,6 +14,8 @@ import sys
 import types
 from pathlib import Path
 
+from tests.integration.bootstrap import ensure_project_root_on_sys_path
+
 _PROJECT_ROOT = Path(__file__).parents[2]  # tests/integration → project root
 
 
@@ -85,9 +87,7 @@ def inject_base_membrane_stub() -> None:
     class _IOrgan:
         pass
 
-    root_str = str(_PROJECT_ROOT)
-    if root_str not in sys.path:
-        sys.path.insert(0, root_str)
+    ensure_project_root_on_sys_path(_PROJECT_ROOT)
 
     def _ensure(name: str, factory):
         if name not in sys.modules:

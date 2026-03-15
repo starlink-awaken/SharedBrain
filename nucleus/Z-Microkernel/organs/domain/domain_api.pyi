@@ -1,10 +1,11 @@
 import abc
-from _typeshed import Incomplete
 from abc import ABC, abstractmethod
 from collections.abc import Callable as Callable
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
+
+from _typeshed import Incomplete
 
 logger: Incomplete
 

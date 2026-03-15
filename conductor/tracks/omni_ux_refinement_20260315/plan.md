@@ -26,10 +26,10 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 3: 记忆联结与生态拓展' (Protocol in workflow.md)
 
 ## Phase 4: 文档升维与架构对齐 (Documentation)
-- [ ] Task: 更新 `conductor/product.md` 与 `conductor/tech-stack.md`
+- [x] Task: 更新 `conductor/product.md` 与 `conductor/tech-stack.md`
     - 将本次混合 UX 范式与架构淬炼的成果写入产品定义与技术栈文档。
-- [ ] Task: 撰写/更新《B-OS 用户操作手册 (User Manual)》
+- [x] Task: 撰写/更新《B-OS 用户操作手册 (User Manual)》
     - 在 `docs/` 下整合所有 CLI 指令的最佳实践和错误恢复指南。
-- [ ] Task: 全量系统回归测试
+- [x] Task: 全量系统回归测试
     - 运行所有测试并确保 100% 通过。
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: 文档升维与架构对齐' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 4: 文档升维与架构对齐' (Protocol in workflow.md)

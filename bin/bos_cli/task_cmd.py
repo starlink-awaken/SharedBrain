@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from .api_client import DaemonConnectionError, bos_call
-from .main import _print_error_payload
+from .ui import print_error_payload
 from .ui import console, create_table, print_error, print_info, print_success, print_warning
 
 _log = logging.getLogger(__name__)
@@ -60,7 +60,7 @@ def handle_task_submit(args: argparse.Namespace) -> None:
             if is_json:
                 print(json.dumps({"status": "error", "message": f"Failed to read intent file: {e}"}))
             else:
-                _print_error_payload({"error": {"code": "invalid_yaml", "message": str(e), "hint": "verify the file path exists and contains valid YAML"}}, "Input Error")
+                print_error_payload({"error": {"code": "invalid_yaml", "message": str(e), "hint": "verify the file path exists and contains valid YAML"}}, "Input Error")
             return
     elif args.intent:
         intent_data = {"goal": args.intent}
@@ -68,7 +68,7 @@ def handle_task_submit(args: argparse.Namespace) -> None:
         if is_json:
             print(json.dumps({"status": "error", "message": "You must provide either --file or --intent"}))
         else:
-            _print_error_payload({"error": {"code": "missing_argument", "message": "You must provide either --file or --intent", "hint": "bos task submit --intent 'Do something'"}}, "Usage Error")
+            print_error_payload({"error": {"code": "missing_argument", "message": "You must provide either --file or --intent", "hint": "bos task submit --intent 'Do something'"}}, "Usage Error")
         return
 
     # ── IntentClassifier ───────────
@@ -103,7 +103,7 @@ def handle_task_submit(args: argparse.Namespace) -> None:
 
     if not args.yes and not is_json:
         if not sys.stdin.isatty():
-            _print_error_payload({"error": {"code": "non_interactive", "message": "Non-interactive session detected.", "hint": "Re-run with --yes to skip confirmation."}}, "Usage Error")
+            print_error_payload({"error": {"code": "non_interactive", "message": "Non-interactive session detected.", "hint": "Re-run with --yes to skip confirmation."}}, "Usage Error")
             sys.exit(EXIT_USAGE)
         if not Confirm.ask("Do you want to submit this intent to the Swarm?"):
             print_warning("Aborted.")
@@ -121,13 +121,13 @@ def handle_task_submit(args: argparse.Namespace) -> None:
         if is_json:
             print(json.dumps({"status": "error", "message": "Daemon unreachable"}))
         else:
-            _print_error_payload({"error": {"code": "daemon_unreachable", "message": "Daemon unreachable", "hint": "Try: bos daemon start — then retry bos task submit"}}, "Daemon unreachable")
+            print_error_payload({"error": {"code": "daemon_unreachable", "message": "Daemon unreachable", "hint": "Try: bos daemon start — then retry bos task submit"}}, "Daemon unreachable")
         sys.exit(EXIT_ERROR)
     except (OSError, ValueError) as e:
         if is_json:
             print(json.dumps({"status": "error", "message": str(e)}))
         else:
-            _print_error_payload({"error": {"code": "invalid_payload", "message": str(e), "hint": "check your intent payload — use bos task submit --help for usage"}}, "Submission Error")
+            print_error_payload({"error": {"code": "invalid_payload", "message": str(e), "hint": "check your intent payload — use bos task submit --help for usage"}}, "Submission Error")
         sys.exit(EXIT_ERROR)
 
     if result.get("status") == "success":
@@ -139,7 +139,7 @@ def handle_task_submit(args: argparse.Namespace) -> None:
         if is_json:
             print(json.dumps(result))
         else:
-            _print_error_payload(result, "Task submission failed")
+            print_error_payload(result, "Task submission failed")
         sys.exit(EXIT_ERROR)
 
 
@@ -181,7 +181,7 @@ def handle_task_list(args: argparse.Namespace) -> None:
             if is_json:
                 print(json.dumps(result))
             else:
-                _print_error_payload(result, "Failed to list tasks")
+                print_error_payload(result, "Failed to list tasks")
     except DaemonConnectionError:
         if is_json:
             print(json.dumps([]))
@@ -191,7 +191,7 @@ def handle_task_list(args: argparse.Namespace) -> None:
         if is_json:
             print(json.dumps({"status": "error", "message": str(e)}))
         else:
-            _print_error_payload({"error": {"code": "daemon_error", "message": str(e), "hint": "Try: bos daemon start — daemon may not be running"}}, "List Error")
+            print_error_payload({"error": {"code": "daemon_error", "message": str(e), "hint": "Try: bos daemon start — daemon may not be running"}}, "List Error")
 
 
 def handle_task_status(args: argparse.Namespace) -> None:
@@ -222,7 +222,7 @@ def handle_task_status(args: argparse.Namespace) -> None:
                 print(json.dumps(result))
             else:
                 # Add "Did you mean?" diagnostic hint
-                _print_error_payload({"error": {
+                print_error_payload({"error": {
                     "code": result.get("error", {}).get("code", "unknown"),
                     "message": result.get("message", "Failed to get task status"),
                     "hint": "Check if the task ID is correct. Did you mean to run 'bos task list'?"
@@ -232,13 +232,13 @@ def handle_task_status(args: argparse.Namespace) -> None:
         if is_json:
             print(json.dumps({"status": "error", "message": "Daemon unreachable"}))
         else:
-            _print_error_payload({"error": {"code": "daemon_unreachable", "message": "Daemon unreachable", "hint": f"Try: bos daemon start — then retry bos task status {args.task_id}"}}, "Daemon Error")
+            print_error_payload({"error": {"code": "daemon_unreachable", "message": "Daemon unreachable", "hint": f"Try: bos daemon start — then retry bos task status {args.task_id}"}}, "Daemon Error")
         sys.exit(EXIT_ERROR)
     except (ValueError, TypeError) as e:
         if is_json:
             print(json.dumps({"status": "error", "message": str(e)}))
         else:
-            _print_error_payload({"error": {"code": "invalid_args", "message": str(e), "hint": "verify the task ID — use bos task list to see active tasks"}}, "Input Error")
+            print_error_payload({"error": {"code": "invalid_args", "message": str(e), "hint": "verify the task ID — use bos task list to see active tasks"}}, "Input Error")
         sys.exit(EXIT_ERROR)
 
 
@@ -254,7 +254,7 @@ def handle_task_watch(args: argparse.Namespace) -> None:
         if is_json:
             print(json.dumps({"status": "error", "message": "task_id is required"}))
         else:
-            _print_error_payload({"error": {"code": "missing_arg", "message": "task_id is required for watch command.", "hint": "bos task watch <task_id>"}}, "Usage Error")
+            print_error_payload({"error": {"code": "missing_arg", "message": "task_id is required for watch command.", "hint": "bos task watch <task_id>"}}, "Usage Error")
         return
 
     if is_json:
@@ -313,7 +313,7 @@ def handle_task(args: argparse.Namespace) -> None:
         if getattr(args, "json", False):
             print(json.dumps({"status": "error", "message": f"Unknown task subcommand: {subcmd}"}))
         else:
-            _print_error_payload({"error": {"code": "unknown_command", "message": f"Unknown task subcommand: {subcmd}", "hint": "Valid subcommands: submit | list | status | watch"}}, "Usage Error")
+            print_error_payload({"error": {"code": "unknown_command", "message": f"Unknown task subcommand: {subcmd}", "hint": "Valid subcommands: submit | list | status | watch"}}, "Usage Error")
 
 def register_task_parser(subparsers: argparse._SubParsersAction) -> None:
     task_parser = subparsers.add_parser("task", help="Manage and monitor B-OS tasks")

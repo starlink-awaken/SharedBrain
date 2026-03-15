@@ -15,6 +15,7 @@ To cultivate a self-sustaining, autonomous Digital Lifeform OS (B-OS) that opera
 ## Core Value Proposition
 - **Self-Sustaining Architecture**: Unlike traditional software, B-OS is designed as a living entity with metabolic (D-Economy), immune (D-Immunity), and memory (D-Memory) systems.
 - **Unified Product Surface**: Users interact with a single `bos` command that manages the entire lifecycle—from initialization and daemon management to vision submission and holographic visualization.
+- **Omni-UX Hybrid Paradigm**: The CLI seamlessly supports both human-first 'Geek Aesthetic' TUIs and machine-first `--json` structures, strictly adhering to a standardized `BOS Error Schema` for intelligent fault recovery ("Did you mean?").
 - **Holographic Routing**: Employs a decentralized `bos://` URI protocol to decouple resources from their physical locations, featuring a **P2P Swarm Mind** for automatic node discovery and transparent load balancing.
 - **Absolute Core Stability**: Centralized truth and axiomatic rules reside in `Z-Core` and `Z-Spore`, protecting the system's foundational DNA via strict zero-tolerance governance.
 

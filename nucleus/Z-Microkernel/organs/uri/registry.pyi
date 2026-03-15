@@ -1,10 +1,12 @@
 import abc
-from .exceptions import RouteConflictError as RouteConflictError
-from _typeshed import Incomplete
 from abc import ABC, abstractmethod
 from collections.abc import Callable as Callable
 from dataclasses import dataclass, field
 from datetime import datetime
+
+from _typeshed import Incomplete
+
+from .exceptions import RouteConflictError as RouteConflictError
 
 @dataclass
 class RouteEntry:
