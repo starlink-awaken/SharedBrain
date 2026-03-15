@@ -14,7 +14,7 @@ import logging
 import importlib
 from typing import Any
 
-from nucleus.Z_Microkernel.organs.bos_uri import BOSUri
+from nucleus.interfaces.bos_uri import BOSUri
 
 _log = logging.getLogger(__name__)
 
@@ -42,4 +42,6 @@ def register_gateway_routes(router: Any) -> None:
 
     # Register routes
     router.register("gateway", "p2p", _p2p_handler)
+    router.register("gateway", "p2p/broadcast", _p2p_handler)
+    router.register("gateway", "p2p/query_facts", _p2p_handler)
     _log.info("[*] D-Gateway domain resources registered")

@@ -299,6 +299,13 @@ class ExecutionCoordinator(BaseMembrane):
     ) -> dict[str, Any]:
         if resource == "intent" and action == "digest":
             return self._compat_intent_digest(params)
+        elif resource == "vision" and action == "submit":
+            # Direct mapping to Receive Vision (Audit FIX-01)
+            goal = (params or {}).get("objective")
+            if not goal:
+                return {"status": "error", "message": "vision objective required"}
+            task_id = self.agent_orchestrator.receive_vision(goal)
+            return {"status": "success", "task_id": task_id}
         elif resource == "task" and action == "spawn":
             return await self.agent_orchestrator._handle_spawn(params or {})
         elif resource == "task" and action == "rollback":

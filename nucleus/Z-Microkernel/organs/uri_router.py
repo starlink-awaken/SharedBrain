@@ -96,8 +96,12 @@ def _register_genesis_domain_routes(router: Any) -> None:
 
 def _register_gateway_domain_routes(router: Any) -> None:
     """Delegate D-Gateway route registration to the domain-owned registrar."""
-    registrar = importlib.import_module("organs.D_Gateway.organs.uri_registrar")
-    registrar.register_gateway_routes(router)
+    try:
+        registrar = importlib.import_module("organs.D_Gateway.organs.uri_registrar")
+        registrar.register_gateway_routes(router)
+    except Exception as e:
+        _log.warning(f"⚠️ [URIRouter] D-Gateway registration FAILED: {e}")
+        raise e
 
 # --- end D-Monitoring AOP ---
 
@@ -180,15 +184,17 @@ class URIRouter:
         # 注册跨域 stub handlers (PB-4: BOS-URI cross-domain coverage)
         self._register_cross_domain_stubs()
 
+        _log.info(
+            "[*] URIRouter (Enhanced) base initialized."
+        )
+
+    def _register_domain_routes(self):
+        """Perform deferred registration of domain-owned routes to break circular dependencies."""
         # Delegate to domain-owned registrars
         try:
             _register_gateway_domain_routes(self)
         except (ImportError, Exception) as exc:
             _log.debug("[URIRouter] Gateway domain skipped: %s", exc)
-
-        _log.info(
-            "[*] URIRouter (Enhanced) initialized with performance monitoring, fast path caching, and metrics collection"
-        )
 
     def _setup_metrics(self):
         """Setup performance metrics."""
@@ -365,20 +371,22 @@ class URIRouter:
         """
         注册新的 URI 处理器 (增强版)
         """
-        _log.info(f"[URIRouter] Registering bos://{domain}/{resource}")
+        # Ensure domain exists
         if domain not in self.routes:
             self.routes[domain] = {}
 
+        # Log exact registration
+        _log.info(f"✅ [URIRouter] Binding bos://{domain}/{resource} to {handler}")
+        
         self.routes[domain][resource] = handler
 
         # Update active routes count
         total_routes = sum(len(domain_routes) for domain_routes in self.routes.values())
         self._active_routes.set(total_routes)
 
-        # Clear cache
+        # Clear cache to ensure new route is picked up immediately
         self._route_cache.clear()
         self._register_total.inc()
-        _log.info(f"✅ [URIRouter] Registered: bos://{domain}/{resource}")
 
     def unregister(self, domain: str, resource: str) -> bool:
         """注销 URI 处理器"""
@@ -520,7 +528,11 @@ def get_router() -> URIRouter:
     """Return the shared router instance, creating it only on first use."""
     global _router_singleton
     if _router_singleton is None:
-        _router_singleton = URIRouter()
+        instance = URIRouter()
+        _router_singleton = instance
+        # Now that singleton is set, we can safely perform domain registrations
+        # which might call get_router() recursively.
+        instance._register_domain_routes()
     return _router_singleton
 
 
