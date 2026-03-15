@@ -87,3 +87,8 @@ This file tracks all major tracks for the project. Each track has its own detail
   - [x] Phase 3: 自动化治理与资产修复完成
   - [x] Phase 4: 全量回归与结项完成
 
+---
+
+- [ ] **Track: SharedBrain B-OS 产品化与全链路体系化 (Productization & Swarm Synergy)**
+*Link: [./tracks/product_synergy_20260315/](./tracks/product_synergy_20260315/)*
+
