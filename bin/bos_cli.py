@@ -74,6 +74,31 @@ def cmd_metrics(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_vision(args: argparse.Namespace) -> int:
+    """Submit a vision to the system."""
+    payload = {"objective": args.objective}
+    # Direct URI call via API
+    url = f"http://127.0.0.1:7420/call"
+    data = json.dumps({
+        "uri": "bos://execution/vision/submit",
+        "params": payload
+    }).encode()
+    
+    try:
+        req = urllib.request.Request(url, data=data, headers={'Content-Type': 'application/json'})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            result = json.loads(resp.read())
+            if result.get("status") == "success":
+                print(f"✅ Vision submitted successfully. Task ID: {result.get('task_id')}")
+                return 0
+            else:
+                print(f"❌ Submission failed: {result.get('message')}")
+                return 1
+    except Exception as e:
+        print(f"❌ Connection error: {e}")
+        return 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         prog="bos-cli",
@@ -94,6 +119,10 @@ def main() -> int:
 
     p_metrics = sub.add_parser("metrics", help="Show Prometheus metrics summary")
     p_metrics.set_defaults(func=cmd_metrics)
+
+    p_vision = sub.add_parser("vision", help="Submit a high-level vision (Audit FIX-01)")
+    p_vision.add_argument("objective", help="The goal of the vision")
+    p_vision.set_defaults(func=cmd_vision)
 
     args = parser.parse_args()
     if not hasattr(args, "func"):
