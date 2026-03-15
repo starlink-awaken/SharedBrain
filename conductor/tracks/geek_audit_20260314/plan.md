@@ -1,15 +1,14 @@
 # Implementation Plan: 全功能极客审计与修复 (Geek Audit & Fix)
 
 ## Phase 1: 全链路穿透与卡点识别 (P0)
-- [ ] Task: 模拟完整 Vision 生命周期
-    - [ ] 启动 `bos_daemon`。
-    - [ ] 使用 `bos_cli` 发起测试 Vision（如“生成一个圆周率计算工具”）。
-    - [ ] 监控分解、派发、执行、审计的 Trace 全路径。
-- [ ] Task: 识别并记录“卡点”与“断点”
-    - [ ] 评估 CLI 交互反馈感。
-    - [ ] 评估 P2P 同步实时性。
-    - [ ] 评估 AI 决策的合理性。
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: 审计与识别' (Protocol in workflow.md)
+- [x] Task: 模拟完整 Vision 生命周期
+    - [x] 修复了 `ExecutionCoordinator` 缺失的 `vision/submit` 路由。
+    - [x] 修复了 `URIRouter` 的循环依赖递归问题。
+    - [x] 修正了 `D-Gateway` 注册器中过时的 `BOSUri` 导入路径。
+- [x] Task: 识别并记录“卡点”与“断点”
+    - [x] 发现了 CLI (`bos_cli.py`) 与守护进程 (`bos_daemon.py`) 之间的功能脱节。
+    - [x] 发现了 `URIRouter` 路由发现逻辑中的日志可见性不足。
+- [x] Task: Conductor - User Manual Verification 'Phase 1: 审计与识别' (158d16152) (Protocol in workflow.md)
 
 ## Phase 2: 快速修复与逻辑补完 (P1)
 - [ ] Task: 修复识别出的轻量级问题
