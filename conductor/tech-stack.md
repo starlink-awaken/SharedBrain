@@ -25,7 +25,8 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
     *   *Rationale:* Enables high modularity, fault isolation, and specialized agent collaboration.
 *   **Concurrency Management:** Python asyncio & Two-level Resource Locking (asyncio.Lock + SQLite WAL)
     *   *Rationale:* Facilitates high-concurrency agent dispatching while maintaining atomic resource integrity and non-blocking I/O.
-*   **Performance Optimization:** Throttled Metabolic Reporting & Load Caching
+*   **Performance Optimization**: Throttled Metabolic Reporting & Load Caching. Features **Micro-EU Precision** (10^-6) for granular resource accounting.
+
     *   *Rationale:* Minimizes overhead on the critical path by reducing OS syscall frequency and batching economy updates.
 *   **Storage Chakras:** SQLite with AsyncDBQueue (Batch Writing)
     *   *Rationale:* Eliminates "database is locked" errors during high-frequency trace and audit logging via background write-ahead queues.
