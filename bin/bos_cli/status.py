@@ -26,15 +26,33 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 """bos status — offline global health dashboard (no daemon required)."""
 
 import argparse
-import hashlib
 import json
 import os
-import sys
-from datetime import date
 from pathlib import Path
-from typing import Any
 
 from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
+
+
+# Defer heavy imports
+def _get_hashlib():
+    import hashlib
+    return hashlib
+
+def _get_json():
+    import json
+    return json
+
+def _get_date():
+    from datetime import date
+    return date
+
+def _get_ui():
+    from . import ui
+    return ui
+
+_API_PORT = int(os.environ.get("BOS_API_PORT", "7420"))
+_MCP_PORT = int(os.environ.get("BOS_MCP_PORT", "7421"))
+_HEALTH_PORT = int(os.environ.get("BOS_HEALTH_PORT", "8080"))
 
 # ---------------------------------------------------------------------------
 # SOUL.md constitutional axioms — rotated daily in the Axiom Footer
@@ -55,8 +73,10 @@ _SOUL_AXIOMS: list[str] = [
 
 def _daily_axiom() -> str:
     """Return a deterministic but daily-rotating axiom from SOUL.md."""
-    day_key = date.today().isoformat().encode()
-    idx = int(hashlib.md5(day_key).hexdigest(), 16) % len(_SOUL_AXIOMS)  # noqa: S324
+    date_cls = _get_date()
+    hashlib_mod = _get_hashlib()
+    day_key = date_cls.today().isoformat().encode()
+    idx = int(hashlib_mod.md5(day_key).hexdigest(), 16) % len(_SOUL_AXIOMS)  # noqa: S324
     return _SOUL_AXIOMS[idx]
 
 
@@ -67,31 +87,31 @@ _MCP_PORT = int(os.environ.get("BOS_MCP_PORT", "7421"))
 _HEALTH_PORT = int(os.environ.get("BOS_HEALTH_PORT", "8080"))
 
 # ---------------------------------------------------------------------------
-# Optional rich console (graceful fallback)
+# Optional rich console (lazy proxy)
 # ---------------------------------------------------------------------------
-console: Any
+class _UIProxy:
+    def __getattr__(self, name):
+        return getattr(_get_ui().console, name)
+    def __repr__(self):
+        return repr(_get_ui().console)
 
-try:
-    from .ui import console as rich_console
-    from .ui import print_error, print_info, print_success
+console = _UIProxy()
 
-    console = rich_console
-    _RICH = True
-except ImportError:
-    import types
+def _get_print_error():
+    return _get_ui().print_error
 
-    console = types.SimpleNamespace(print=print, rule=lambda *a, **kw: None)
-    _RICH = False
+def _get_print_info():
+    return _get_ui().print_info
 
-    def print_error(msg: str) -> None:
-        print(f"[ERROR] {msg}", file=sys.stderr)
+def _get_print_success():
+    return _get_ui().print_success
 
-    def print_info(msg: str) -> None:
-        print(f"[INFO] {msg}")
-
-    def print_success(msg: str) -> None:
-        print(f"[OK] {msg}")
-
+def _is_rich():
+    try:
+        from rich.console import Console
+        return True
+    except ImportError:
+        return False
 
 def _coerce_int(value: object, default: int = 0) -> int:
     """Best-effort integer coercion for mixed probe payloads."""
@@ -622,7 +642,7 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     domains_t = data.get("domains_configured", data.get("domains_total", "?"))
     tests_n = data.get("tests_discovered", "?")
     print()
-    if _RICH and console is not None:
+    if _is_rich():
         try:
             from rich.text import Text
 

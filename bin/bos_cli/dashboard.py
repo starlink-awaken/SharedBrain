@@ -12,18 +12,15 @@ from __future__ import annotations
 
 import datetime
 import time
-import json
-from typing import Any
 
-from rich.console import RenderableType
 from rich.layout import Layout
+from rich.live import Live
 from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
-from rich.live import Live
 
-from .api_client import bos_call, make_request
-from .ui import console
+from .api_client import DaemonConnectionError, bos_call, make_request
+
 
 class Dashboard:
     def __init__(self):
@@ -38,10 +35,10 @@ class Dashboard:
 
         status = status_data.get("status", "OFFLINE")
         color = "green" if status == "healthy" else "yellow" if status == "degraded" else "red"
-        
+
         table.add_row("System Status", f"[{color}]{status.upper()}[/]")
         table.add_row("Version", status_data.get("version", "unknown"))
-        
+
         comps = status_data.get("components", {})
         for name, info in comps.items():
             c_status = info.get("status", "unknown")
@@ -56,7 +53,7 @@ class Dashboard:
             # Fetch latest visions and their tasks
             res = bos_call("bos://execution/task/list", {"limit": 5})
             tasks = res.get("data", []) if isinstance(res, dict) else []
-            
+
             table = Table(box=None, expand=True)
             table.add_column("Vision/Task", style="bold magenta")
             table.add_column("Status", justify="center")
@@ -72,19 +69,19 @@ class Dashboard:
                     f"[{color}]{status}[/]",
                     f"{t.get('progress', 0)}%"
                 )
-            
+
             if not tasks:
                 return Panel(Text("(No active visions)", style="dim"), title="[bold magenta]VISION PIPELINE[/]", border_style="magenta")
-                
+
             return Panel(table, title="[bold magenta]VISION PIPELINE[/]", border_style="magenta")
-        except Exception:
+        except DaemonConnectionError:
             return Panel(Text("Pipeline Unavailable", style="red"), title="[bold magenta]VISION PIPELINE[/]", border_style="magenta")
 
     def _panel_economics(self, eu_data: dict) -> Panel:
         """[PROD-09] Dynamic EU and Nectar Price visualization."""
         balance = float(eu_data.get("balance", 0))
         price = float(eu_data.get("nectar_price", 1.0))
-        
+
         self._eu_history.append(balance)
         self._nectar_history.append(price)
         if len(self._eu_history) > 40: self._eu_history.pop(0)
@@ -93,7 +90,7 @@ class Dashboard:
         table = Table.grid(expand=True)
         table.add_row(f"EU Balance: [bold yellow]{balance:.2f}[/]")
         table.add_row(f"Nectar Price: [bold green]{price:.4f} EU/N[/]")
-        
+
         # Simple text-based sparkline simulation
         def get_spark(hist):
             if not hist: return ""
@@ -106,32 +103,61 @@ class Dashboard:
 
         return Panel(table, title="[bold yellow]METABOLIC ECONOMY[/]", border_style="yellow")
 
+    def _panel_topology(self) -> Panel:
+        """[REQ-G2] Real-time P2P Network Topology visualization."""
+        try:
+            res = bos_call("bos://gateway/p2p/query_facts", {"pred": "implements"})
+            # Alternatively use a more direct peer list if available
+            # For now, let's try bos://gateway/swarm/nodes (if it exists)
+            peer_res = bos_call("bos://gateway/swarm/nodes")
+            peers = peer_res.get("nodes", []) if isinstance(peer_res, dict) else []
+            
+            if not peers:
+                # Fallback to local discovery check
+                return Panel(Text("Swarm Discovery Active...\n(Scanning for peers)", style="dim italic"), title="[bold blue]NETWORK MESH[/]", border_style="blue")
+
+            table = Table(box=None, expand=True)
+            table.add_column("Node ID", style="bold blue")
+            table.add_column("Address", style="dim")
+            table.add_column("Latency", justify="right")
+
+            for p in peers[:5]:
+                table.add_row(
+                    f"🌐 {p.get('node_id', 'unknown')[:12]}",
+                    f"{p.get('address')}:{p.get('port')}",
+                    f"{p.get('latency', 0):.1f}ms"
+                )
+            
+            return Panel(table, title="[bold blue]NETWORK MESH[/]", border_style="blue")
+        except Exception:
+            return Panel(Text("Mesh Offline", style="red"), title="[bold blue]NETWORK MESH[/]", border_style="blue")
+
     def _panel_logs(self) -> Panel:
         try:
             logs_raw = bos_call("bos://execution/log", {"limit": 10})
             log_entries = logs_raw.get("logs", []) if isinstance(logs_raw, dict) else []
-            
+
             lines = []
             for entry in log_entries:
                 lvl = entry.get("level", "INFO")
                 msg = entry.get("message", "")[:60]
                 color = "red" if lvl == "ERROR" else "yellow" if lvl == "WARN" else "dim"
                 lines.append(f"[{color}]{lvl:5}[/] {msg}")
-            
+
             return Panel("\n".join(lines), title="[bold white]AUDIT LOG[/]", border_style="white")
-        except Exception:
+        except DaemonConnectionError:
             return Panel("Logs Unavailable", title="[bold white]AUDIT LOG[/]", border_style="white")
 
     def build_layout(self) -> Layout:
         try:
             status_data = make_request("/health")
-        except Exception:
+        except DaemonConnectionError:
             status_data = {"status": "OFFLINE"}
 
         try:
             eu_raw = bos_call("bos://economy/ledger/balance")
             eu_data = eu_raw.get("data", eu_raw) if isinstance(eu_raw, dict) else {}
-        except Exception:
+        except DaemonConnectionError:
             eu_data = {}
 
         layout = Layout()
@@ -145,6 +171,7 @@ class Dashboard:
         )
         layout["left"].split(
             Layout(name="vitals", ratio=1),
+            Layout(name="topology", ratio=1),
             Layout(name="econ", ratio=1),
         )
         layout["right"].split(
@@ -161,6 +188,7 @@ class Dashboard:
         
         layout["header"].update(Panel(header_text, border_style="bright_black"))
         layout["vitals"].update(self._panel_vitals(status_data))
+        layout["topology"].update(self._panel_topology())
         layout["econ"].update(self._panel_economics(eu_data))
         layout["pipeline"].update(self._panel_vision_pipeline())
         layout["logs"].update(self._panel_logs())

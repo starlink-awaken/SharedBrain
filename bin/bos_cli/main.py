@@ -113,11 +113,10 @@ def _extract_error_hint(payload: dict[str, object]) -> str | None:
     return None
 
 
-def _print_error_payload(payload: dict[str, object], default: str = "Unknown error") -> None:
-    print_error(_extract_error_message(payload, default))
-    hint = _extract_error_hint(payload)
-    if hint:
-        print_info(hint)
+def _print_error_payload(payload: dict[str, object], context: str = "Operation failed") -> None:
+    """[REQ-G3] Standardized error reporting using BOS Error Schema."""
+    from .ui import format_error_payload
+    console.print(format_error_payload(payload, context))
 
 
 def handle_version(args) -> None:  # noqa: ARG001
@@ -1051,9 +1050,6 @@ def handle_vision(args):
         _print_error_payload(e.to_payload(), "Daemon unreachable")
         print_info("Try: bos daemon start — then retry bos vision '<objective>'")
         sys.exit(EXIT_ERROR)
-    except Exception as e:
-        print_error(f"Error submitting vision: {e}")
-        sys.exit(EXIT_ERROR)
 
 
 def handle_memory_query(args):
@@ -1113,9 +1109,10 @@ def handle_dashboard(args):  # noqa: ARG001
 
     try:
         from .dashboard import run_dashboard
+
         run_dashboard()
-    except Exception as e:
-        print_error(f"Dashboard error: {e}")
+    except ImportError as e:
+        print_error(f"Dashboard unavailable: {e}")
         print_info("Try: bos daemon restart — or check system load with bos doctor")
 
 
@@ -1811,16 +1808,12 @@ def main():
     register_pulse_parser(subparsers)
 
     # vision (Audit FIX-01)
-    vision_parser = subparsers.add_parser(
-        "vision",
-        help="Submit a high-level goal to the swarm (Apex Evolution)",
-        description="Submit a strategic vision to the B-OS mesh for autonomous decomposition and execution.",
-    )
-    vision_parser.add_argument("objective", help="The strategic goal or objective")
+    from .vision import register_vision_parser
+    register_vision_parser(subparsers)
 
     # help (Audit FIX-01)
-    help_parser = subparsers.add_parser("help", help="Show detailed help for a command")
-    help_parser.add_argument("topic", nargs="?", help="Command to show help for")
+    from .help_cmd import register_help_parser
+    register_help_parser(subparsers)
 
     # Populate did-you-mean list from all registered subcommands
     _BosParser._valid_commands = list(subparsers.choices.keys())
@@ -1828,14 +1821,8 @@ def main():
     args = parser.parse_args()
 
     if args.command == "help":
-        if args.topic:
-            if args.topic in subparsers.choices:
-                subparsers.choices[args.topic].print_help()
-            else:
-                print_error(f"Unknown command: {args.topic}")
-        else:
-            parser.print_help()
-        return EXIT_OK
+        from .help_cmd import handle_help
+        return handle_help(parser, subparsers, args)
 
     if args.command == "status":
         handle_bos_status(args)
@@ -1863,6 +1850,7 @@ def main():
         elif args.command == "task" and args.task_cmd == "status":
             handle_task_status(args)
     elif args.command == "vision":
+        from .vision import handle_vision
         handle_vision(args)
     elif args.command == "dashboard":
         handle_dashboard(args)

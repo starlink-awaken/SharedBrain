@@ -23,21 +23,33 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, Ui)}
 # 功能 ⊢ {Init_Ui, Execute_Ui, Validate_Ui}
 # =============================================================================
-from rich.console import Console
-from rich.table import Table
-from rich.theme import Theme
+_console = None
 
-custom_theme = Theme({
-    "info": "cyan",
-    "warning": "yellow",
-    "danger": "bold red",
-    "success": "bold green"
-})
+def get_console():
+    global _console
+    if _console is None:
+        from rich.console import Console
+        from rich.theme import Theme
+        custom_theme = Theme({
+            "info": "cyan",
+            "warning": "yellow",
+            "danger": "bold red",
+            "success": "bold green"
+        })
+        _console = Console(theme=custom_theme)
+    return _console
 
-console = Console(theme=custom_theme)
+# Backward compatibility proxy
+class _ConsoleProxy:
+    def __getattr__(self, name):
+        return getattr(get_console(), name)
+    def __repr__(self):
+        return repr(get_console())
+
+console = _ConsoleProxy()
 
 def print_error(msg: str):
-    console.print(f"[danger]❌ ERROR:[/danger] {msg}", )
+    console.print(f"[danger]❌ ERROR:[/danger] {msg}")
 
 def print_warning(msg: str):
     console.print(f"[warning]⚠️ WARNING:[/warning] {msg}")
@@ -48,7 +60,27 @@ def print_success(msg: str):
 def print_info(msg: str):
     console.print(f"[info]ℹ️ INFO:[/info] {msg}")
 
-def create_table(title: str, columns: list) -> Table:
+def format_error_payload(payload: dict[str, Any], context: str = "Operation failed") -> str:
+    """[REQ-G3] Standardized BOS Error Schema formatter."""
+    err_data = payload.get("error", {})
+    if not isinstance(err_data, dict):
+        # Fallback for plain string errors
+        return f"[bold red]{context}:[/] {payload.get('message', 'Unknown error')}"
+    
+    code = err_data.get("code", "unknown_error").upper()
+    msg = payload.get("message") or err_data.get("message", "No details provided")
+    comp = err_data.get("component", "B-OS")
+    hint = err_data.get("hint")
+    
+    formatted = f"[bold red]{context}[/] [[bold yellow]{code}[/]]\n"
+    formatted += f"  [dim]Source:[/] {comp}\n"
+    formatted += f"  [red]Detail:[/] {msg}"
+    if hint:
+        formatted += f"\n  [green]💡 Hint:[/] {hint}"
+    return formatted
+
+def create_table(title: str, columns: list):
+    from rich.table import Table
     table = Table(title=title, title_style="bold magenta", show_header=True, header_style="bold cyan")
     for col in columns:
         table.add_column(col)
