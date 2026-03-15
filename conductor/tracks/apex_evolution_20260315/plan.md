@@ -16,14 +16,14 @@
     - 定义 `BOS_ERROR_SCHEMA`，替代原始的 Traceback 报错。
 - [x] Task: Conductor - User Manual Verification 'Phase 2: 极客优化' (Protocol in workflow.md)
 
-## Phase 3: 数字生命基座加固 (P1)
-- [ ] Task: NKS 事实因果链检索 (REQ-L1)
+## Phase 3: 数字生命基座加固 (P1) [checkpoint: lifeform-hardened]
+- [x] Task: NKS 事实因果链检索 (REQ-L1)
     - 在 `FactGraph` 中实装基于谓词权重的路径搜索算法。
-- [ ] Task: 实现 Agent 执行的断点自愈 (REQ-L2)
+- [x] Task: 实现 Agent 执行的断点自愈 (REQ-L2)
     - 联动 `D-Immunity` 自动重试被阻断的良性任务。
-- [ ] Task: 微欧 (micro-EU) 计量实装 (REQ-L3)
+- [x] Task: 微欧 (micro-EU) 计量实装 (REQ-L3)
     - 精细化 `BaseMembrane` 的能量税逻辑，支持小数点后 6 位的动态计算。
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: 生命加固' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: 生命加固' (Protocol in workflow.md)
 
 ## Phase 4: 全场景穿透与演化总结 (P2)
 - [ ] Task: 执行全场景 Vision-to-Action 压力测试
