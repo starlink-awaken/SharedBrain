@@ -88,9 +88,4 @@ This file tracks all major tracks for the project. Each track has its own detail
   - [x] Phase 3: 全链路可视化闭环完成
   - [x] Phase 4: 体系化文档与结项完成
 
----
-
-- [x] **Track: 全域体验升维与架构淬炼 (Omni-UX & Architecture Refinement)**
-*Link: [./tracks/omni_ux_refinement_20260315/](./tracks/omni_ux_refinement_20260315/)*
-
 
