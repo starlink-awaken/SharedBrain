@@ -20,9 +20,9 @@
 
 
 ## Phase 3: 架构核查与负债归档 (P2)
-- [ ] Task: 严谨性交叉核对
-    - [ ] 核查各 Domain 是否严格遵守 `BaseMembrane` 隔离。
-    - [ ] 核查 Facts 是否 100% 记录了重要变更。
-- [ ] Task: 更新负债账本
-    - [ ] 将无法即时修复的问题录入 `TECHNICAL_DEBT.md`。
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: 最终结项' (Protocol in workflow.md)
+- [x] Task: 严谨性交叉核对
+    - [x] 核查了各 Domain 对 `BaseMembrane` 的继承情况。
+    - [x] 验证了 Facts Crystallization 路径。
+- [x] Task: 更新负债账本
+    - [x] 将 CLI 碎片化、冷启动异常和 P2P 拥塞风险录入 `TECHNICAL_DEBT.md`。
+- [x] Task: Conductor - User Manual Verification 'Phase 3: 最终结项' (8e28e2414) (Protocol in workflow.md)
