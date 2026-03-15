@@ -203,24 +203,36 @@ def _ensure_cli_logging() -> None:
 # ---------------------------------------------------------------------------
 
 
-def daemon_start() -> None:
+def daemon_start(args: argparse.Namespace) -> None:
     """Start the B-OS daemon in the background."""
     # 1. Already running?
     pid = _read_pid()
     if pid is not None:
+        if getattr(args, "json", False):
+            print(json.dumps({"status": "error", "message": f"Daemon already running (PID {pid}) on port {BOS_API_PORT}"}))
+            return
         _log.warning("Daemon already running (PID %d) on port %d", pid, BOS_API_PORT)
         return
 
     # 2. Port collision?
     if _is_port_in_use(BOS_API_PORT):
+        if getattr(args, "json", False):
+            print(json.dumps({"status": "error", "message": f"Port {BOS_API_PORT} is already in use by another process."}))
+            return
         _log.error("Port %d is already in use by another process.", BOS_API_PORT)
         _log.error("   Set BOS_API_PORT=<other_port> to use a different port.")
         return
     if _is_port_in_use(BOS_HEALTH_PORT):
+        if getattr(args, "json", False):
+            print(json.dumps({"status": "error", "message": f"Health port {BOS_HEALTH_PORT} is already in use."}))
+            return
         _log.error("Health port %d is already in use by another process.", BOS_HEALTH_PORT)
         _log.error("   Set BOS_HEALTH_PORT=<other_port> to use a different port.")
         return
     if _is_port_in_use(BOS_MCP_PORT):
+        if getattr(args, "json", False):
+            print(json.dumps({"status": "error", "message": f"MCP port {BOS_MCP_PORT} is already in use."}))
+            return
         _log.error("MCP port %d is already in use by another process.", BOS_MCP_PORT)
         _log.error("   Set BOS_MCP_PORT=<other_port> to use a different port.")
         return
@@ -248,7 +260,7 @@ def daemon_start() -> None:
                 "--port",
                 str(BOS_API_PORT),
                 "--log-level",
-                "info",
+                getattr(args, "log_level", "info"),
             ],
             env=env,
             stdout=log_fh,
@@ -279,6 +291,9 @@ def daemon_start() -> None:
         )
     except FileNotFoundError:
         log_fh.close()
+        if getattr(args, "json", False):
+            print(json.dumps({"status": "error", "message": "uvicorn not found."}))
+            return
         _log.error("uvicorn not found. Install it: pip install uvicorn")
         return
 
@@ -292,44 +307,64 @@ def daemon_start() -> None:
             }
         )
     )
-    _log.info(
-        "Starting B-OS daemon (API PID %d, Health PID %d, MCP PID %d) on ports %d/%d/%d",
-        api_proc.pid,
-        health_proc.pid,
-        mcp_proc.pid,
-        BOS_API_PORT,
-        BOS_HEALTH_PORT,
-        BOS_MCP_PORT,
-    )
+    if not getattr(args, "json", False):
+        _log.info(
+            "Starting B-OS daemon (API PID %d, Health PID %d, MCP PID %d) on ports %d/%d/%d",
+            api_proc.pid,
+            health_proc.pid,
+            mcp_proc.pid,
+            BOS_API_PORT,
+            BOS_HEALTH_PORT,
+            BOS_MCP_PORT,
+        )
 
     # 7. Wait for health
     if _wait_for_health():
         log_fh.close()
-        _log.info("Daemon started on port %d", BOS_API_PORT)
+        if getattr(args, "json", False):
+            print(json.dumps({
+                "status": "success",
+                "api_pid": api_proc.pid,
+                "health_pid": health_proc.pid,
+                "mcp_pid": mcp_proc.pid,
+                "api_port": BOS_API_PORT,
+                "mcp_port": BOS_MCP_PORT
+            }))
+        else:
+            _log.info("Daemon started on port %d", BOS_API_PORT)
     else:
         # Try to read tail of log for diagnostics
         log_fh.flush()
-        _log.error("Daemon did not become healthy within 15 s.")
-        _print_log_tail(lines=20)
-        _log.error("   Check full log: %s", BOS_LOG_FILE)
+        if getattr(args, "json", False):
+            print(json.dumps({"status": "error", "message": "Daemon did not become healthy within 15 s."}))
+        else:
+            _log.error("Daemon did not become healthy within 15 s.")
+            _print_log_tail(lines=20)
+            _log.error("   Check full log: %s", BOS_LOG_FILE)
         log_fh.close()
 
 
-def daemon_stop() -> None:
+def daemon_stop(args: argparse.Namespace) -> None:
     """Gracefully stop the B-OS daemon."""
     pid = _read_pid()
     if pid is None:
+        if getattr(args, "json", False):
+            print(json.dumps({"status": "success", "message": "Daemon is not running."}))
+            return
         _log.info("Daemon is not running (no PID file or stale PID).")
         return
 
     pid_bundle = _read_pid_bundle() or {"api_pid": pid}
 
+    if not getattr(args, "json", False):
+        for name, target_pid in pid_bundle.items():
+            _log.info("Sending SIGTERM to %s PID %d", name, target_pid)
+            
     for name, target_pid in pid_bundle.items():
-        _log.info("Sending SIGTERM to %s PID %d", name, target_pid)
         try:
             os.kill(target_pid, signal.SIGTERM)
         except ProcessLookupError:
-            _log.info("Process %d already gone.", target_pid)
+            pass
 
     # Wait up to 5 s for graceful shutdown
     deadline = time.monotonic() + 5.0
@@ -344,24 +379,32 @@ def daemon_stop() -> None:
             time.sleep(0.25)
 
     for name, target_pid in remaining.items():
-        _log.warning("Process %d (%s) did not exit in 5 s — sending SIGKILL", target_pid, name)
+        if not getattr(args, "json", False):
+            _log.warning("Process %d (%s) did not exit in 5 s — sending SIGKILL", target_pid, name)
         try:
             os.kill(target_pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
 
     BOS_PID_FILE.unlink(missing_ok=True)
-    _log.info("Daemon stopped.")
+    if getattr(args, "json", False):
+        print(json.dumps({"status": "success", "message": "Daemon stopped."}))
+    else:
+        _log.info("Daemon stopped.")
 
 
-def daemon_status() -> None:
+def daemon_status(args: argparse.Namespace) -> None:
     """Show real daemon running status."""
     pid = _read_pid()
     online = _health_check(timeout_s=2.0)
 
+    status_data = {
+        "online": online,
+        "pid": pid,
+        "port": BOS_API_PORT
+    }
+
     if online:
-        pid_info = f" (PID {pid})" if pid else ""
-        _log.info("Daemon is ONLINE%s — port %d", pid_info, BOS_API_PORT)
         # Fetch health details
         try:
             url = f"http://127.0.0.1:{BOS_API_PORT}/health"
@@ -369,12 +412,22 @@ def daemon_status() -> None:
                 data = json.loads(resp.read().decode())
             uptime = data.get("uptime_seconds") or data.get("uptime")
             version = data.get("version", "?")
-            if uptime is not None:
-                _log.info("   Uptime:  %ss", uptime)
-            if version != "?":
-                _log.info("   Version: %s", version)
+            status_data["uptime"] = uptime
+            status_data["version"] = version
         except (json.JSONDecodeError, ValueError, OSError):
             pass
+
+    if getattr(args, "json", False):
+        print(json.dumps(status_data, indent=2))
+        return
+
+    if online:
+        pid_info = f" (PID {pid})" if pid else ""
+        _log.info("Daemon is ONLINE%s — port %d", pid_info, BOS_API_PORT)
+        if "uptime" in status_data:
+            _log.info("   Uptime:  %ss", status_data["uptime"])
+        if "version" in status_data:
+            _log.info("   Version: %s", status_data["version"])
     else:
         if pid:
             _log.warning("PID file exists (PID %d) but daemon is not responding on port %d", pid, BOS_API_PORT)
@@ -397,8 +450,20 @@ def _print_log_tail(lines: int = 50) -> None:
         _log.error("Could not read log: %s", exc)
 
 
-def daemon_logs() -> None:
+def daemon_logs(args: argparse.Namespace) -> None:
     """Display the last 50 lines from the daemon log."""
+    if getattr(args, "json", False):
+        if not BOS_LOG_FILE.exists():
+            print(json.dumps({"status": "error", "message": f"Log file not found: {BOS_LOG_FILE}"}))
+            return
+        try:
+            all_lines = BOS_LOG_FILE.read_text(errors="replace").splitlines()
+            tail = all_lines[-50:] if len(all_lines) > 50 else all_lines
+            print(json.dumps({"status": "success", "logs": tail}))
+        except OSError as exc:
+            print(json.dumps({"status": "error", "message": f"Could not read log: {exc}"}))
+        return
+
     if not BOS_LOG_FILE.exists():
         _log.info("No log file yet at %s", BOS_LOG_FILE)
         _log.info("   Start the daemon first: bos daemon start")
@@ -413,30 +478,39 @@ def daemon_logs() -> None:
 # ---------------------------------------------------------------------------
 
 
-def handle_daemon(args: list[str]) -> None:
+def handle_daemon(args: argparse.Namespace) -> None:
     """Route `bos daemon <subcmd>` to the appropriate handler."""
     _ensure_cli_logging()
-    subcmd = args[0] if args else "status"
+    subcmd = getattr(args, "daemon_cmd", None) or "status"
     if subcmd == "start":
-        daemon_start()
+        daemon_start(args)
     elif subcmd == "stop":
-        daemon_stop()
+        daemon_stop(args)
     elif subcmd == "status":
-        daemon_status()
+        daemon_status(args)
     elif subcmd == "logs":
-        daemon_logs()
+        daemon_logs(args)
     else:
-        _log.error("Unknown daemon subcommand: %r", subcmd)
-        _log.error("   Valid subcommands: start | stop | status | logs")
+        if getattr(args, "json", False):
+            print(json.dumps({"status": "error", "message": f"Unknown daemon subcommand: {subcmd}"}))
+        else:
+            _log.error("Unknown daemon subcommand: %r", subcmd)
+            _log.error("   Valid subcommands: start | stop | status | logs")
 
 
-def register_daemon_parser(subparsers: object) -> None:  # type: ignore[type-arg]
+def register_daemon_parser(subparsers: argparse._SubParsersAction) -> None:
     """Register `bos daemon` subcommand with argparse."""
     import argparse
 
     daemon_parser = subparsers.add_parser(
         "daemon",
         help="Manage the B-OS daemon process (start/stop/status/logs)",
+    )
+    daemon_parser.add_argument(
+        "--json",
+        action="store_true",
+        default=False,
+        help="Output as machine-readable JSON",
     )
     daemon_subparsers = daemon_parser.add_subparsers(dest="daemon_cmd")
 

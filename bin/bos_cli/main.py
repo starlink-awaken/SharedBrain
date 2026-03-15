@@ -1797,6 +1797,12 @@ def main():
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
+    init_p.add_argument(
+        "--json",
+        action="store_true",
+        default=False,
+        help="Output as machine-readable JSON",
+    )
     _ = init_p  # noqa: F841
 
     # UX-01: daemon — process lifecycle management (start/stop/status/logs)

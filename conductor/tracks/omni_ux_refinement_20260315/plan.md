@@ -1,13 +1,13 @@
 # Implementation Plan: 全域体验升维与架构淬炼 (Omni-UX & Architecture Refinement)
 
 ## Phase 1: 基础设施层与 Lifecycle 淬炼 (Daemon & Init)
-- [ ] Task: 深入重构 `bos daemon` 和 `bos init`
+- [x] Task: 深入重构 `bos daemon` 和 `bos init`
     - 补全所有核心函数的 Type Hints。
     - 增强异常捕获，提供统一的 Hybrid UX (`--json` 与交互式 TUI 支持)。
     - 消除现有代码中的 `TODO`/`FIXME` 技术债。
-- [ ] Task: 编写与完善 Lifecycle 测试用例
+- [x] Task: 编写与完善 Lifecycle 测试用例
     - 为冷启动和节点恢复场景编写自动化测试。
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: 基础设施层与 Lifecycle 淬炼' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: 基础设施层与 Lifecycle 淬炼' (Protocol in workflow.md)
 
 ## Phase 2: 任务流转与群体智能优化 (Swarm & Task)
 - [ ] Task: 升级 `bos task` 与 `bos vision` 交互
