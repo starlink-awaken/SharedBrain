@@ -15,6 +15,15 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 """
 from __future__ import annotations
 
+if __name__ == "__main__" and __package__ is None:
+    import runpy as _runpy
+
+    from bootstrap import ensure_project_root_on_sys_path as _ensure_project_root_on_sys_path
+
+    _ensure_project_root_on_sys_path()
+    _runpy.run_module("bin.ops.run_bos", run_name="__main__", alter_sys=True)
+    raise SystemExit(0)
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,24 +32,19 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ bin ∧ executes(e, CLI_Task)}
 # 功能 ⊢ {ExecuteCommand, ParseArgs, SystemOperation}
 # =============================================================================
-import sys
+import os
 import time
 from pathlib import Path
 
 import click
 
-# --- 环境设置与路由注册 ---
-BOS_ROOT = Path(__file__).parent.parent.absolute()
-sys.path.extend(
-    [
-        str(BOS_ROOT / "nucleus/Z-Microkernel/organs"),
-        str(BOS_ROOT / "organs/D-Economy/organs"),
-        str(BOS_ROOT / "organs/D-Memory/organs"),
-        str(BOS_ROOT / "organs/D-Immunity/organs"),
-        str(BOS_ROOT / "organs/D-Execution/organs"),
-        str(BOS_ROOT / "organs/D-Genesis/organs"),
-    ]
-)
+from bin.ops.bootstrap import ensure_project_root_on_sys_path
+from nucleus.Z_Microkernel.organs.capability_registry import AgentCard, CapabilityRegistry
+from organs.D_Economy.organs.energy_ledger import EnergyLedger
+from organs.D_Execution.organs.engine.synapse_hub import Hub
+
+BOS_ROOT = Path(ensure_project_root_on_sys_path())
+os.environ["BOS_ROOT"] = str(BOS_ROOT)
 
 
 def ignite_system():
@@ -50,8 +54,6 @@ def ignite_system():
 
     # 1. 唤醒代谢层 (D-Economy)
     try:
-        from energy_ledger import EnergyLedger
-
         ledger = EnergyLedger()
         click.echo(f"  ✅ [D-Economy] 在线。可用能量: {ledger.get_balance()} EU")
     except ImportError as e:
@@ -65,9 +67,6 @@ def ignite_system():
 
     # 3. 唤醒通用突触中枢 (Z-Microkernel)
     try:
-        from capability_registry import AgentCard, CapabilityRegistry
-        from synapse_hub import Hub
-
         registry = CapabilityRegistry()
 
         click.echo(f"  ✅ [SynapseHub] 在线。已成功挂载 {len(Hub.drivers)} 个物理突触。")

@@ -25,15 +25,20 @@ URI Router 性能基准测试
 Week 3-4 交付物: 性能基准测试
 """
 
-import sys
+from importlib import import_module
 from pathlib import Path
 
-BOS_ROOT = Path(__file__).parent.parent.parent
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(BOS_ROOT / "nucleus/Z-Spore/engine"))
+if __package__ in (None, ""):
+    from bootstrap import ensure_project_root_on_sys_path
+else:
+    from tests.performance.bootstrap import ensure_project_root_on_sys_path
 
-from performance_benchmark import PerformanceBenchmark, benchmark
-from uri_router import URIRouter
+BOS_ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
+
+performance_benchmark_module = import_module("nucleus.Z_Spore.engine.performance_benchmark")
+PerformanceBenchmark = performance_benchmark_module.PerformanceBenchmark
+benchmark = performance_benchmark_module.benchmark
+URIRouter = import_module("nucleus.Z_Microkernel.organs.uri_router").URIRouter
 
 
 def dummy_handler(*args, **kwargs):

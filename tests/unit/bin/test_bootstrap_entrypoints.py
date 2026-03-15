@@ -47,7 +47,12 @@ def test_ops_script_uses_local_bootstrap_helper() -> None:
     bootstrap_content = bootstrap.read_text(encoding="utf-8")
     assert "def ensure_project_root_on_sys_path" in bootstrap_content
 
-    content = (PROJECT_ROOT / "bin/ops/start_passive_workers.py").read_text(encoding="utf-8")
-    assert "from bin.ops.bootstrap import ensure_project_root_on_sys_path" in content
-    assert '_runpy.run_module("bin.ops.start_passive_workers"' in content
-    assert "sys.path.append(" not in content
+    for relative_path, module_name in (
+        ("bin/ops/start_passive_workers.py", "bin.ops.start_passive_workers"),
+        ("bin/ops/run_bos.py", "bin.ops.run_bos"),
+    ):
+        content = (PROJECT_ROOT / relative_path).read_text(encoding="utf-8")
+        assert "from bin.ops.bootstrap import ensure_project_root_on_sys_path" in content
+        assert f'_runpy.run_module("{module_name}"' in content
+        assert "sys.path.append(" not in content
+        assert "sys.path.extend(" not in content

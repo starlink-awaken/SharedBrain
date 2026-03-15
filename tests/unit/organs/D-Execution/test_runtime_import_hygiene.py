@@ -27,6 +27,9 @@ from organs.D_Execution.organs.engine.internal_llm_worker import InternalLlmWork
 from organs.D_Execution.organs.engine.kiro_adapter import KiroCLI
 from organs.D_Execution.organs.engine.notifier_worker import NotifierWorker
 from organs.D_Execution.organs.engine.opencode_worker import OpenCodeWorker
+from organs.D_Execution.organs.engine.role_execution_engine import (
+    RoleExecutionEngine as LegacyRoleExecutionEngine,
+)
 from organs.D_Execution.organs.engine.sensor_worker import SensorWorker
 from organs.D_Execution.organs.engine.web_scraper_worker import WebScraperWorker
 from organs.D_Execution.organs.execution_coordinator import ExecutionCoordinator
@@ -52,6 +55,10 @@ def test_execution_conftest_prefers_real_base_membrane_module() -> None:
     assert BaseMembrane.__name__ == "BaseMembrane"
     assert BaseMembrane.__module__ == "nucleus.Z_Microkernel.gateways.base_membrane"
     assert inspect.getsourcefile(BaseMembrane).endswith("nucleus/Z_Microkernel/gateways/base_membrane.py")
+
+
+def test_legacy_role_execution_engine_shims_to_canonical_module() -> None:
+    assert LegacyRoleExecutionEngine.__module__ == "nucleus.Z_Microkernel.orchestrator.role_execution_engine"
 
 
 def test_execution_runtime_entrypoints_do_not_use_legacy_path_hacks() -> None:
@@ -88,6 +95,7 @@ def test_execution_runtime_entrypoints_do_not_use_legacy_path_hacks() -> None:
         repo_root / "organs/D-Execution/organs/engine/membrane_gateway.py",
         repo_root / "organs/D-Execution/organs/engine/notifier_worker.py",
         repo_root / "organs/D-Execution/organs/engine/opencode_worker.py",
+        repo_root / "organs/D-Execution/organs/engine/role_execution_engine.py",
         repo_root / "organs/D-Execution/organs/engine/sensor_worker.py",
         repo_root / "organs/D-Execution/organs/engine/vision_parser.py",
         repo_root / "organs/D-Execution/organs/engine/web_scraper_worker.py",
@@ -105,6 +113,7 @@ def test_execution_runtime_entrypoints_do_not_use_legacy_path_hacks() -> None:
         "from energy_distributor import",
         "from energy_ledger import",
         "from meta_evolve import",
+        "from role_manager import",
     )
 
     for path in targets:

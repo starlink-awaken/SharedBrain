@@ -38,11 +38,11 @@ Summary: '能力撮合器 (CapabilityMatcher)：负责将任务粒子的能力�
 
 _log = logging.getLogger(__name__)
 # 延迟导入以避免循环依赖，或者假设调用者传入 RoleManager
-# from role_manager import RoleManager
+# from organs.D_Memory.organs.role_manager import RoleManager
 
 
 # 延迟导入以避免循环依赖，或者假设调用者传入 RoleManager
-# from role_manager import RoleManager
+# from organs.D_Memory.organs.role_manager import RoleManager
 # from role_profile import RoleProfile
 # from organs.D_Execution.organs.intent_particle import IntentParticle
 

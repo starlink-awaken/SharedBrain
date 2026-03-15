@@ -49,29 +49,29 @@ timeout: 60
 capabilities: ["api.github", "api.npm", "api.pypi"]
 actions:
   call_github:
-    command: "python3 -c 'import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get(\"BOS_ROOT\", \".\"), \"organs/D-Execution/organs\")); from github_api_client import GitHubAPIClient; client = GitHubAPIClient(); result = client.get_repository({{endpoint}}.split(\"/\")[0], {{endpoint}}.split(\"/\")[1]); print(json.dumps(result))'"
+    command: "python3 -c 'import json; from organs.D_Execution.organs.github_api_client import GitHubAPIClient; client = GitHubAPIClient(); result = client.get_repository({{endpoint}}.split(\"/\")[0], {{endpoint}}.split(\"/\")[1]); print(json.dumps(result))'"
     desc: "调用 GitHub API（获取仓库信息）"
   call_github_issues:
-    command: "python3 -c 'import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get(\"BOS_ROOT\", \".\"), \"organs/D-Execution/organs\")); from github_api_client import GitHubAPIClient; client = GitHubAPIClient(); result = client.get_all_issues({{owner}}, {{repo}}, \"open\", {{max_count}}); print(json.dumps({\"status\": \"success\", \"data\": result}))'"
+    command: "python3 -c 'import json; from organs.D_Execution.organs.github_api_client import GitHubAPIClient; client = GitHubAPIClient(); result = client.get_all_issues({{owner}}, {{repo}}, \"open\", {{max_count}}); print(json.dumps({\"status\": \"success\", \"data\": result}))'"
     desc: "调用 GitHub API（获取 Issues）"
   call_github_prs:
-    command: "python3 -c 'import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get(\"BOS_ROOT\", \".\"), \"organs/D-Execution/organs\")); from github_api_client import GitHubAPIClient; client = GitHubAPIClient(); result = client.get_all_pull_requests({{owner}}, {{repo}}, \"open\", {{max_count}}); print(json.dumps({\"status\": \"success\", \"data\": result}))'"
+    command: "python3 -c 'import json; from organs.D_Execution.organs.github_api_client import GitHubAPIClient; client = GitHubAPIClient(); result = client.get_all_pull_requests({{owner}}, {{repo}}, \"open\", {{max_count}}); print(json.dumps({\"status\": \"success\", \"data\": result}))'"
     desc: "调用 GitHub API（获取 PRs）"
   call_npm:
-    command: "python3 -c 'import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get(\"BOS_ROOT\", \".\"), \"organs/D-Execution/organs\")); from npm_api_client import NPMAPIClient; client = NPMAPIClient(); result = client.get_package({{package}}); print(json.dumps(result))'"
+    command: "python3 -c 'import json; from organs.D_Execution.organs.npm_api_client import NPMAPIClient; client = NPMAPIClient(); result = client.get_package({{package}}); print(json.dumps(result))'"
     desc: "调用 NPM API（获取包信息）"
   call_npm_versions:
-    command: "python3 -c 'import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get(\"BOS_ROOT\", \".\"), \"organs/D-Execution/organs\")); from npm_api_client import NPMAPIClient; client = NPMAPIClient(); result = client.get_versions({{package}}); print(json.dumps({\"status\": \"success\", \"data\": result}))'"
+    command: "python3 -c 'import json; from organs.D_Execution.organs.npm_api_client import NPMAPIClient; client = NPMAPIClient(); result = client.get_versions({{package}}); print(json.dumps({\"status\": \"success\", \"data\": result}))'"
     desc: "调用 NPM API（获取版本列表）"
   call_npm_search:
-    command: "python3 -c 'import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get(\"BOS_ROOT\", \".\"), \"organs/D-Execution/organs\")); from npm_api_client import NPMAPIClient; client = NPMAPIClient(); result = client.search_packages({{query}}, {{size}}); print(json.dumps(result))'"
+    command: "python3 -c 'import json; from organs.D_Execution.organs.npm_api_client import NPMAPIClient; client = NPMAPIClient(); result = client.search_packages({{query}}, {{size}}); print(json.dumps(result))'"
     desc: "调用 NPM API（搜索包）"
   call_pypi:
-    command: "python3 -c 'import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get(\"BOS_ROOT\", \".\"), \"organs/D-Execution/organs\")); from pypi_api_client import PyPIAPIClient; client = PyPIAPIClient(); result = client.get_package({{package}}); print(json.dumps(result))'"
+    command: "python3 -c 'import json; from organs.D_Execution.organs.pypi_api_client import PyPIAPIClient; client = PyPIAPIClient(); result = client.get_package({{package}}); print(json.dumps(result))'"
     desc: "调用 PyPI API（获取包信息）"
   call_pypi_versions:
-    command: "python3 -c 'import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get(\"BOS_ROOT\", \".\"), \"organs/D-Execution/organs\")); from pypi_api_client import PyPIAPIClient; client = PyPIAPIClient(); result = client.get_versions({{package}}); print(json.dumps({\"status\": \"success\", \"data\": result}))'"
+    command: "python3 -c 'import json; from organs.D_Execution.organs.pypi_api_client import PyPIAPIClient; client = PyPIAPIClient(); result = client.get_versions({{package}}); print(json.dumps({\"status\": \"success\", \"data\": result}))'"
     desc: "调用 PyPI API（获取版本列表）"
   call_pypi_search:
-    command: "python3 -c 'import sys, os, json; sys.path.insert(0, os.path.join(os.environ.get(\"BOS_ROOT\", \".\"), \"organs/D-Execution/organs\")); from pypi_api_client import PyPIAPIClient; client = PyPIAPIClient(); result = client.search_packages({{query}}, {{page}}, {{per_page}}); print(json.dumps(result))'"
+    command: "python3 -c 'import json; from organs.D_Execution.organs.pypi_api_client import PyPIAPIClient; client = PyPIAPIClient(); result = client.search_packages({{query}}, {{page}}, {{per_page}}); print(json.dumps(result))'"
     desc: "调用 PyPI API（搜索包）"

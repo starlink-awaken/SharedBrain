@@ -66,3 +66,16 @@ def test_ops_start_passive_workers_prefers_canonical_runtime_imports() -> None:
     assert "from nucleus.Z_Microkernel.organs.capability_registry import AgentCard, CapabilityRegistry" in source
     assert "from bos_agent_router_bridge import" not in source
     assert "from capability_registry import" not in source
+
+
+def test_ops_run_bos_prefers_canonical_runtime_imports() -> None:
+    source = (_PROJECT_ROOT / "bin/ops/run_bos.py").read_text(encoding="utf-8")
+
+    assert "from bin.ops.bootstrap import ensure_project_root_on_sys_path" in source
+    assert "from organs.D_Economy.organs.energy_ledger import EnergyLedger" in source
+    assert "from nucleus.Z_Microkernel.organs.capability_registry import AgentCard, CapabilityRegistry" in source
+    assert "from organs.D_Execution.organs.engine.synapse_hub import Hub" in source
+    assert "from energy_ledger import EnergyLedger" not in source
+    assert "from capability_registry import AgentCard, CapabilityRegistry" not in source
+    assert "from synapse_hub import Hub" not in source
+    assert "sys.path.extend(" not in source
