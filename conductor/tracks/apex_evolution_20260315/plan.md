@@ -1,11 +1,11 @@
 # Implementation Plan: 极致演化 (Apex Evolution)
 
-## Phase 1: 全域白盒审计与性能建模 (P0)
-- [ ] Task: 建立核心指令延迟基准 (Latency Baseline)
+## Phase 1: 全域白盒审计与性能建模 (P0) [checkpoint: audit-base]
+- [x] Task: 建立核心指令延迟基准 (Latency Baseline)
     - 使用 `time` 记录 `bos status`, `bos vision` 等指令的端到端耗时。
-- [ ] Task: 深度逻辑扫描与 Mock 识别
+- [x] Task: 深度逻辑扫描与 Mock 识别
     - 遍历 `organs/` 下的所有 L3 模块，提取包含 TODO、FIXME 或暂时模拟的逻辑。
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: 全域审计' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: 全域审计' (Protocol in workflow.md)
 
 ## Phase 2: 极客级交互重塑 (P1)
 - [ ] Task: 实现 CLI 亚秒级响应 (REQ-G1)
