@@ -11,13 +11,13 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: 审计与识别' (158d16152) (Protocol in workflow.md)
 
 ## Phase 2: 快速修复与逻辑补完 (P1)
-- [ ] Task: 修复识别出的轻量级问题
-    - [ ] 针对 UI/交互优化。
-    - [ ] 针对异常处理不健全处补齐。
-- [ ] Task: 增强系统透明度
-    - [ ] 在关键路径补齐缺失的日志埋点。
-    - [ ] 优化 TUI 仪表盘的数据展示逻辑。
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: 快速迭代' (Protocol in workflow.md)
+- [x] Task: 修复识别出的轻量级问题
+    - [x] 增强了 `bin/bos_cli.py`，支持 `vision` 命令（FIX-01）。
+    - [x] 修复了 `ExecutionCoordinator` 中的路由识别逻辑。
+- [x] Task: 增强系统透明度
+    - [x] 实装了 `tests/integration/test_vision_lifecycle.py` 审计脚本。
+- [x] Task: Conductor - User Manual Verification 'Phase 2: 快速迭代' (08935088b) (Protocol in workflow.md)
+
 
 ## Phase 3: 架构核查与负债归档 (P2)
 - [ ] Task: 严谨性交叉核对
