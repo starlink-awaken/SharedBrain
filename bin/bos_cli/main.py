@@ -71,7 +71,6 @@ from .plugins import handle_plugin_demo, register_plugins_parser
 from .pulse import handle_pulse, register_pulse_parser  # RFC-001: URI pulse monitor
 from .roles import handle_roles_info, handle_roles_list, register_roles_parser
 from .status import handle_bos_status  # Phase 10B global health dashboard
-from .task_watch import handle_task_watch
 from .tenant import (
     handle_tenant_create,
     handle_tenant_info,
@@ -877,164 +876,6 @@ def handle_swarm_nodes(args):
         sys.exit(EXIT_ERROR)
 
 
-def handle_task_submit(args):
-    import time
-
-    import yaml
-    from rich.live import Live
-    from rich.prompt import Confirm
-    from rich.spinner import Spinner
-
-    intent_data = {}
-    if args.file:
-        try:
-            with open(args.file) as f:
-                intent_data = yaml.safe_load(f)
-        except (yaml.YAMLError, ValueError, OSError) as e:
-            print_error(f"Failed to read intent file: {e}")
-            print_info("Hint: verify the file path exists and contains valid YAML")
-            return
-    elif args.intent:
-        intent_data = {"goal": args.intent}
-    else:
-        print_error("You must provide either --file or --intent")
-        return
-
-    # ── IntentClassifier: determine complexity before submission ───────────
-    intent_text = intent_data.get("goal", "") or ""
-    try:
-        from organs.D_Execution.organs.intent_classifier import IntentClassifier
-
-        _clf = IntentClassifier()
-        _result = _clf.classify(intent_text)
-        _swarm_flag = (
-            "triggering swarm mode" if _result.level.value != "SIMPLE" else "direct execution"
-        )
-        console.print(
-            f"🔍 [bold]Intent complexity:[/bold] {_result.level.value} "
-            f"(confidence: {_result.confidence:.2f}) — "
-            f"{_swarm_flag} with {_result.suggested_swarm_size} worker(s)"
-        )
-        intent_data["_classification"] = {
-            "level": _result.level.value,
-            "confidence": _result.confidence,
-            "rationale": _result.rationale,
-            "suggested_swarm_size": _result.suggested_swarm_size,
-            "suggested_roles": _result.suggested_roles,
-        }
-    except (OSError, ImportError, KeyError, AttributeError) as _clf_err:
-        print_warning(f"IntentClassifier unavailable (non-fatal): {_clf_err}")
-    # ──────────────────────────────────────────────────────────────────────
-
-    console.print(
-        f"📄 [bold cyan]Intent Payload:[/bold cyan]\n{yaml.dump(intent_data, default_flow_style=False)}"
-    )
-
-    if not args.yes:
-        if not sys.stdin.isatty():
-            print_error("Non-interactive session detected. Re-run with --yes to skip confirmation.")
-            sys.exit(EXIT_USAGE)
-        if not Confirm.ask("Do you want to submit this intent to the Swarm?"):
-            print_warning("Aborted.")
-            return
-
-    with Live(
-        Spinner("dots", text="Submitting intent to Z-Microkernel..."), transient=True
-    ) as live:
-        try:
-            result = bos_call("bos://execution/intent/digest", intent_data)
-            time.sleep(0.5)  # UX delay
-        except DaemonConnectionError as e:
-            live.stop()
-            _print_error_payload(e.to_payload(), "Daemon unreachable")
-            print_info("Try: bos daemon start — then retry bos task submit")
-            sys.exit(EXIT_ERROR)
-        except (OSError, ValueError) as e:
-            live.stop()
-            print_error(str(e))
-            print_info("Hint: check your intent payload — use bos task submit --help for usage")
-            sys.exit(EXIT_ERROR)
-
-    if result.get("status") == "success":
-        print_success(
-            f"Intent accepted! Task ID: {result.get('data', {}).get('task_id', 'unknown')}"
-        )
-    else:
-        _print_error_payload(result, "Task submission failed")
-        sys.exit(EXIT_ERROR)
-
-
-def handle_task_list(args):
-    try:
-        # Assuming there is a list endpoint or we route through D-Execution
-        result = bos_call("bos://execution/task/list")
-        if result.get("status") == "success":
-            tasks = result.get("data", [])
-            if not tasks:
-                print_info("No tasks recorded yet.")
-                return
-
-            if getattr(args, "json", False) is True:
-                import json as _json
-
-                print(_json.dumps(tasks, indent=2))
-                return
-
-            table = create_table("B-OS Swarm Tasks", ["Task ID", "Status", "Phase", "Progress"])
-            for t in tasks:
-                status = t.get("status", "UNKNOWN")
-                status_fmt = (
-                    f"[green]{status}[/]" if status == "COMPLETED" else f"[yellow]{status}[/]"
-                )
-                table.add_row(
-                    t.get("task_id", "N/A"),
-                    status_fmt,
-                    t.get("phase", "N/A"),
-                    f"{t.get('progress', 0)}%",
-                )
-            console.print(table)
-        else:
-            _print_error_payload(result, "Failed to list tasks")
-    except DaemonConnectionError:
-        # UX-01: task list is offline-capable (shows empty if daemon unreachable)
-        print_info("No tasks recorded yet.")
-    except (OSError, ValueError) as e:
-        print_error(str(e))
-        print_info("Try: bos daemon start — daemon may not be running")
-
-
-def handle_task_status(args):
-    try:
-        result = bos_call("bos://execution/task/status", {"task_id": args.task_id})
-        if result.get("status") == "success":
-            data = result.get("data", {})
-            console.rule(f"[bold magenta]Task Status: {args.task_id}")
-            console.print(f"**Intent**: {data.get('intent', 'N/A')}")
-            console.print(f"**Phase**: {data.get('phase', 'N/A')}")
-            console.print(f"**Worker**: {data.get('assigned_worker', 'Unassigned')}")
-
-            # Simple progress bar
-            progress = data.get("progress", 0)
-            bar_len = 40
-            filled = int(bar_len * progress / 100)
-            bar = "█" * filled + "░" * (bar_len - filled)
-            console.print(f"**Progress**: [{bar}] {progress}%")
-
-            if data.get("error"):
-                console.print(f"[red]**Error**:[/] {data.get('error')}")
-        else:
-            _print_error_payload(result, "Failed to get task status")
-            sys.exit(EXIT_ERROR)
-    except DaemonConnectionError as e:
-        _print_error_payload(e.to_payload(), "Daemon unreachable")
-        print_info("Try: bos daemon start — then retry bos task status <task_id>")
-        sys.exit(EXIT_ERROR)
-    except (ValueError, TypeError) as e:
-        print_error(str(e))
-        print_info("Hint: verify the task ID — use bos task list to see active tasks")
-        sys.exit(EXIT_ERROR)
-
-
 def handle_vision(args):
     """Submit a high-level vision to the swarm."""
     try:
@@ -1583,84 +1424,8 @@ def main():
     swarm_subparsers.add_parser("nodes", help="List discovered P2P nodes (Global)")
 
     # tasks
-    task_parser = subparsers.add_parser(
-        "task",
-        help="Manage Swarm intents and tasks",
-        description=(
-            "Submit intents to the B-OS mesh and track their lifecycle.\n"
-            "Tasks are processed asynchronously by SynapseWorkers — use\n"
-            "'task status <id>' or 'task watch <id>' to monitor progress."
-        ),
-        formatter_class=argparse.RawTextHelpFormatter,
-        epilog=(
-            "Examples:\n"
-            "  bos task submit --intent 'summarise docs'\n"
-            "  bos task list\n"
-            "  bos task status <task-id>\n"
-            "  bos task watch <task-id> --follow\n"
-        ),
-    )
-    task_subparsers = task_parser.add_subparsers(dest="task_cmd", required=True)
-
-    task_submit = task_subparsers.add_parser(
-        "submit",
-        help="Submit a new intent",
-        epilog=(
-            "Examples:\n"
-            "  bos task submit --intent 'summarize the last 10 commits'\n"
-            "  bos task submit --file tasks/refactor_plan.yaml --yes\n"
-            "\nTrack progress: bos task list"
-        ),
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-    )
-    task_submit.add_argument("--file", "-f", help="Path to YAML/JSON intent file")
-    task_submit.add_argument("--intent", "-i", help="Direct text intent")
-    task_submit.add_argument(
-        "--yes",
-        action="store_true",
-        default=False,
-        help="Skip interactive confirmation and submit immediately",
-    )
-
-    task_list_p = task_subparsers.add_parser(
-        "list",
-        help="List recent BOS tasks and their status",
-        epilog=(
-            "Examples:\n"
-            "  bos task list          # last 20 tasks\n"
-            "  bos task list --all    # include private/governance tasks\n"
-            "  bos task list --json   # machine-readable JSON output\n"
-        ),
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-    )
-    task_list_p.add_argument(
-        "--all", action="store_true", dest="all", help="Show private tasks with audit notice"
-    )
-    task_list_p.add_argument(
-        "--json",
-        action="store_true",
-        default=False,
-        help="Output as machine-readable JSON for scripted consumers",
-    )
-
-    task_status = task_subparsers.add_parser("status", help="Get specific task status")
-    task_status.add_argument("task_id", help="Task ID")
-
-    # PRD-005: bos task watch — real-time task lifecycle monitor
-    task_watch_p = task_subparsers.add_parser(
-        "watch",
-        help="Watch task execution in real-time",
-        epilog=(
-            "Examples:\n"
-            "  bos task watch <task_id>           # one-shot status snapshot\n"
-            "  bos task watch <task_id> --follow  # poll until done/failed\n"
-        ),
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-    )
-    task_watch_p.add_argument("task_id", nargs="?", help="Task ID to watch")
-    task_watch_p.add_argument(
-        "--follow", action="store_true", help="Poll indefinitely until task done/failed"
-    )
+    from .task_cmd import register_task_parser
+    register_task_parser(subparsers)
 
     # memory — PRD-006 offline three-tier HoloMemory surface
     register_memory_parser(subparsers)
@@ -1845,14 +1610,8 @@ def main():
     elif args.command == "call":
         handle_call(args)
     elif args.command == "task":
-        if args.task_cmd == "submit":
-            handle_task_submit(args)
-        elif args.task_cmd == "list":
-            handle_task_list(args)
-        elif args.task_cmd == "watch":
-            handle_task_watch(args)
-        elif args.command == "task" and args.task_cmd == "status":
-            handle_task_status(args)
+        from .task_cmd import handle_task
+        handle_task(args)
     elif args.command == "vision":
         from .vision import handle_vision
         handle_vision(args)

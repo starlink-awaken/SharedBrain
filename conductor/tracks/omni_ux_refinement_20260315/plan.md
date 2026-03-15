@@ -10,12 +10,12 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: 基础设施层与 Lifecycle 淬炼' (Protocol in workflow.md)
 
 ## Phase 2: 任务流转与群体智能优化 (Swarm & Task)
-- [ ] Task: 升级 `bos task` 与 `bos vision` 交互
+- [x] Task: 升级 `bos task` 与 `bos vision` 交互
     - 细化任务状态流转的 CLI 输出，确保在交互模式下具备美学反馈。
     - 增强容错机制：当任务提交失败时提供 "Did you mean?" 或诊断建议。
-- [ ] Task: 补充 Swarm 层自动化测试
+- [x] Task: 补充 Swarm 层自动化测试
     - 覆盖任务提交、失败自愈、状态查询的单元与集成测试。
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: 任务流转与群体智能优化' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: 任务流转与群体智能优化' (Protocol in workflow.md)
 
 ## Phase 3: 记忆联结与生态拓展 (Memory & Ecosystem)
 - [ ] Task: 优化 `bos memory`, `bos mcp` 与 `bos plugin`
