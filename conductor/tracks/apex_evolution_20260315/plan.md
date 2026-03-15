@@ -26,6 +26,6 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 3: 生命加固' (Protocol in workflow.md)
 
 ## Phase 4: 全场景穿透与演化总结 (P2)
-- [ ] Task: 执行全场景 Vision-to-Action 压力测试
-- [ ] Task: 生成《SharedBrain B-OS 演化审计报告》
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: 最终结项' (Protocol in workflow.md)
+- [x] Task: 执行全场景 Vision-to-Action 压力测试
+- [x] Task: 生成《SharedBrain B-OS 演化审计报告》
+- [x] Task: Conductor - User Manual Verification 'Phase 4: 最终结项' (Protocol in workflow.md)
