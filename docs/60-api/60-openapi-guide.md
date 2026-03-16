@@ -213,8 +213,79 @@ API versioning follows semantic versioning (MAJOR.MINOR.PATCH):
 
 Check the current version in the API info section and plan for compatibility when integrating.
 
+## E2E Testing with API
+
+### API E2E Journey Tests
+
+Example E2E journey tests for API endpoints:
+
+```python
+from playwright.async_api import async_playwright
+
+async def test_complete_api_user_journey(page):
+    """Test complete user journey through API."""
+    # Start MCP server
+    await page.goto("http://localhost:7420/docs")
+
+    # List tools
+    tools_response = await page.request.get("http://localhost:7420/tools/list")
+    assert tools_response.status == 200
+    tools_data = await tools_response.json()
+
+    # Execute a tool
+    execute_response = await page.request.post(
+        "http://localhost:7420/tools/call",
+        data={
+            "name": "memory_query",
+            "arguments": "{\"sub\": \"test\"}"
+        }
+    )
+    assert execute_response.status == 200
+    execute_data = await execute_response.json()
+    assert execute_data["success"] is True
+
+    # Check health status
+    health_response = await page.request.get("http://localhost:7420/rpc/health")
+    assert health_response.status == 200
+    health_data = await health_response.json()
+    assert health_data["status"] == "healthy"
+```
+
+### Testing SSE Events with E2E
+
+```python
+async def test_sse_event_delivery(page):
+    """Test SSE events deliver to frontend."""
+    event_received = []
+
+    # Setup SSE listener
+    await page.evaluate("""
+        const eventSource = new EventSource('/sse/events');
+        eventSource.onmessage = (event) => {
+            window.e2eEvents = window.e2eEvents || [];
+            window.e2eEvents.push(JSON.parse(event.data));
+        };
+    """)
+
+    # Trigger event via API
+    await page.request.post(
+        "http://localhost:7420/rpc/execute",
+        data={"task_id": "test_task", "params": {"action": "trigger_event"}}
+    )
+
+    # Wait for event
+    await page.wait_for_timeout(2000)
+
+    # Verify event received
+    events = await page.evaluate("window.e2eEvents")
+    assert len(events) > 0
+    assert events[0]["event"] in ["task_completed", "agent_spawned"]
+```
+
 ## Additional Resources
 
 - [Main API Reference](./60-bos-capabilities-catalog.md) - BOS capabilities
 - [Developer Guide](../../50-reference/51-developer-guide.md) - Development workflow
 - [Testing Guide](../../50-reference/60-testing-guide.md) - Testing philosophy and patterns
+- [E2E Testing](../../50-reference/60-testing-guide.md#e2e-testing) - End-to-end testing patterns
+- [E2E User Journeys](../../tests/e2e/test_user_journeys.py) - Example E2E test suites
