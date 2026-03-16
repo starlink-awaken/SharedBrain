@@ -9,6 +9,12 @@ Layer: L3
 from __future__ import annotations
 
 import logging
+import os
+import platform
+import sys
+from typing import Any
+
+import psutil
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from organs.D_Execution.organs.intent_particle import IntentParticle, MetabolicStage
@@ -19,19 +25,19 @@ from organs.D_Execution.organs.intent_particle import IntentParticle, MetabolicS
 # Execution_Organ ≡ Task_Executor
 # 内涵 ≝ {Execute, Orchestrate, Manage}
 # 外延 ≝ {e | e ∈ D-Execution ∧ executes(e, Tasks)}
-# 功能 ⊢ {ExecuteTasks, ManageWorkspace, OrchestrateAgents}
+# 功能 ⊢ {ExecuteTasks, ManageWorkspace, OrchestrateAgents, ResourceShield}
 # =============================================================================
 
 """
 ---
 Type: Organ
 Status: BETA
-Version: 1.0.0
+Version: 1.1.0
 Owner: '@Architect'
 Authority: organs/D-Execution/AGENTS.md
 Layer: L3
 Constraint: "[!!] METABOLIC_MONITOR_SETTLEMENT"
-Summary: '代谢监控器 (MetabolicMonitor)：负责追踪意图粒子的生命周期，并触发能量结算。'
+Summary: '代谢监控器 (MetabolicMonitor)：负责追踪意图粒子的生命周期，并触发能量结算与物理资源隔离。'
 ---
 """
 
@@ -43,16 +49,51 @@ class MetabolicMonitor(BaseMembrane):
     def __init__(self, energy_ledger):
         super().__init__(metadata_path="organs/D-Execution/organs/metabolic_monitor.py")
         self.energy_ledger = energy_ledger
+        self._os_type = platform.system()
+
+    def apply_shield(self, particle: IntentParticle, cpu_limit: float = 1.0) -> bool:
+        """
+        为指定的粒子进程实装物理资源盾 (Resource Shield)。
+        
+        Args:
+            particle: 包含 PID 的意图粒子
+            cpu_limit: CPU 占用上限 (0.0 - 1.0)
+            
+        Returns:
+            是否成功实装
+        """
+        pid = getattr(particle, "pid", None)
+        if not pid:
+            _log.debug(f"[MetabolicMonitor] No PID found for particle {particle.id}, skipping shield.")
+            return False
+
+        try:
+            p = psutil.Process(pid)
+            
+            # 1. 跨平台优先级调整 (Nice)
+            # 在资源受限时，优先调低后台 Swarm 任务的优先级
+            if self._os_type in ("Darwin", "Linux"):
+                # 将 nice 值设为 10 (低优先级)
+                p.nice(10)
+                _log.info(f"🛡️ [MetabolicMonitor] Applied Nice Shield to PID {pid}")
+
+            # 2. Linux 特有：Cgroups 隔离 (RFC-019)
+            if self._os_type == "Linux":
+                self._apply_linux_cgroup(pid, cpu_limit)
+
+            return True
+        except (psutil.NoSuchProcess, psutil.AccessDenied, PermissionError) as e:
+            _log.warning(f"❌ [MetabolicMonitor] Failed to apply shield to PID {pid}: {e}")
+            return False
+
+    def _apply_linux_cgroup(self, pid: int, cpu_limit: float):
+        """[Placeholder] 未来实装 Linux cgroups v2 接口。"""
+        # TODO: 真正写入 /sys/fs/cgroup/sharedbrain/...
+        _log.debug(f"[MetabolicMonitor] Linux cgroup stub for PID {pid} (limit={cpu_limit})")
 
     def settle(self, particle: IntentParticle) -> bool:
         """
         对已完成或已排泄的粒子进行能量结算。
-
-        Args:
-            particle: IntentParticle 实例
-
-        Returns:
-            结算是否成功
         """
         if not particle.assigned_role:
             return False
@@ -81,14 +122,9 @@ class MetabolicMonitor(BaseMembrane):
                 )
 
             return True
-        except (TypeError, ValueError, AttributeError):
-            _log.info("⚠️ [MetabolicMonitor] Settlement failed for {particle.id}: {e}")
+        except (TypeError, ValueError, AttributeError) as e:
+            _log.info(f"⚠️ [MetabolicMonitor] Settlement failed for {particle.id}: {e}")
             return False
 
     def validate_internal_state(self) -> bool:
-        """验证监控器内部状态。
-
-        Returns:
-            如果能量账本已初始化则返回 True。
-        """
         return self.energy_ledger is not None
