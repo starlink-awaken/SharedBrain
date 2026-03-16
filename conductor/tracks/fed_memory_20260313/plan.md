@@ -11,10 +11,10 @@
 - [x] Task: Implement the Hybrid Sync Protocol supporting Eager, Lazy, and On-Demand patterns.
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Vectorized Incremental Sync Engine' (Protocol in workflow.md)
 
-## Phase 3: Conflict Resolution & Privacy
-- [ ] Task: Build the "Comprehensive Judgment" engine to handle multi-node fact conflicts using weighted consensus.
-- [ ] Task: Implement tag-based Privacy Filters to restrict `LOCAL` knowledge from being synchronized.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Conflict Resolution & Privacy' (Protocol in workflow.md)
+## Phase 3: Conflict Resolution & Privacy [checkpoint: 78c9ef3]
+- [x] Task: Build the "Comprehensive Judgment" engine to handle multi-node fact conflicts using weighted consensus.
+- [x] Task: Implement tag-based Privacy Filters to restrict `LOCAL` knowledge from being synchronized.
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Conflict Resolution & Privacy' (Protocol in workflow.md)
 
 ## Phase 4: Observability & Daemon Integration
 - [ ] Task: Develop the `sync-status` TUI panel within the `bos memory` dashboard.
