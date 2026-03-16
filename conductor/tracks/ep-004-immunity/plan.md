@@ -2,7 +2,7 @@
 
 ## 1. 感知：全链路异常识别 (Sense)
 - [x] 在 `D-Immunity` 中实现 `TraceAnalyzer` 类。 bfac25c
-- [ ] 订阅 `ExecutionCoordinator` 的执行流日志。
+- [x] 订阅 `ExecutionCoordinator` 的执行流日志。 b667fc2
 - [ ] 定义“代谢风暴 (Metabolic Storm)”检测启发式规则。
 
 ## 2. 建模：熔断协议 (Scaffolding)
