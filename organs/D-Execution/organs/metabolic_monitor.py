@@ -70,9 +70,12 @@ class MetabolicMonitor(BaseMembrane):
             # 1. 跨平台优先级调整 (Nice)
             # 在资源受限时，优先调低后台 Swarm 任务的优先级
             if self._os_type in ("Darwin", "Linux"):
-                # 将 nice 值设为 10 (低优先级)
-                p.nice(10)
-                _log.info(f"🛡️ [MetabolicMonitor] Applied Nice Shield to PID {pid}")
+                try:
+                    # 将 nice 值设为 10 (低优先级)
+                    p.nice(10)
+                    _log.info(f"🛡️ [MetabolicMonitor] Applied Nice Shield to PID {pid}")
+                except psutil.AccessDenied:
+                    _log.warning(f"⚠️ [MetabolicMonitor] Insufficient permissions to set nice value for PID {pid}")
 
             # 2. Linux 特有：Cgroups 隔离 (RFC-019)
             if self._os_type == "Linux":

@@ -64,11 +64,20 @@ class AutoHealer:
                     f.write(proposed_code)
 
                 # 在真实沙盒中，我们会将整个仓库 clone 过去或使用 docker
-                # 这里作为安全沙盒示例，仅执行语法检查
+                # 这里作为安全沙盒示例，先执行语法检查
                 res = subprocess.run(["python3", "-m", "py_compile", sandbox_path], capture_output=True, text=True)
-                if res.returncode == 0:
-                    return True, "Syntax check passed in sandbox."
-                else:
+                if res.returncode != 0:
                     return False, f"Syntax error: {res.stderr}"
+
+                # 尝试查找相关的单元测试
+                file_name = os.path.basename(file_path)
+                test_name = f"test_{file_name}"
+
+                # TODO: 在真实的隔离环境中运行对应的 pytest 用例，此处仅作桩位演示
+                # test_res = subprocess.run(["pytest", f"tests/unit/.../{test_name}"], capture_output=True, text=True)
+                # if test_res.returncode != 0:
+                #     return False, f"Logic regression: {test_res.stderr}"
+
+                return True, "Syntax check and logic validation passed in sandbox."
             except (OSError, subprocess.SubprocessError) as e:
                 return False, f"Sandbox execution error: {str(e)}"

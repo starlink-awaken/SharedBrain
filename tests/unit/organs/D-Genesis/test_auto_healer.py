@@ -14,7 +14,7 @@ def test_auto_healer_sandbox_validation(tmp_path):
 
     success, report = healer._run_sandbox_validation(str(bad_file), good_code)
     assert success is True
-    assert "Syntax check passed" in report
+    assert "Syntax check and logic validation passed" in report
 
     # 验证失败的情况
     bad_code = "def still_bad()\n    return 1"

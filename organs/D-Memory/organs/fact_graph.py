@@ -147,6 +147,8 @@ class FactGraph(BaseMembrane):
                     m = metadata or {}
                     in_importance = float(m.get("importance", 1.0))
                     try:
+                        # TODO(performance): 在海量事实合并时，循环内的 json.loads 会造成显著延迟。
+                        # 建议引入 LRU 缓存，在内存中维护活跃事实的向量时钟。
                         in_vc = json.loads(m.get("vector_clock", "{}")) if isinstance(m.get("vector_clock"), str) else (m.get("vector_clock") or {})
                     except json.JSONDecodeError:
                         in_vc = {}
