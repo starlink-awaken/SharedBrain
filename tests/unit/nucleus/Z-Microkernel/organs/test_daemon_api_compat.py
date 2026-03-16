@@ -128,7 +128,7 @@ def test_bos_rpc_execution_denied_by_control_plane_gate(monkeypatch):
     )
 
     payload = response.json()
-    assert response.status_code == 200
+    assert response.status_code == 403
     assert payload["status"] == "error"
     assert payload["error"]["code"] == "role_policy_denied"
     assert payload["error"]["detail"]["effect"] == "deny"
@@ -156,15 +156,18 @@ def test_bos_rpc_execution_returns_approval_required(monkeypatch):
     )
 
     payload = response.json()
-    assert response.status_code == 200
-    assert payload["status"] == "error"
-    assert payload["error"]["code"] == "approval_required"
-    assert payload["error"]["detail"]["approval_type"] == "operations"
+    assert response.status_code == 202
+    assert payload["status"] == "approval_required"
+    assert "proposal_id" in payload
+    assert payload["approval_type"] == "operations"
     assert _RouterStub.last_uri is None
     outbox = bridge.list_outbox(source_id="control-plane:daemon-gate")
-    assert len(outbox) == 1
-    assert outbox[0]["topic"] == "control_plane.gate.approval_required"
-    assert outbox[0]["payload"]["decision"]["approval_type"] == "operations"
+    gate_records = [r for r in outbox if r["topic"] == "control_plane.gate.approval_required"]
+    proposal_records = [r for r in outbox if r["topic"] == "control_plane.proposals"]
+    assert len(gate_records) == 1
+    assert gate_records[0]["payload"]["decision"]["approval_type"] == "operations"
+    assert len(proposal_records) == 1
+    assert proposal_records[0]["payload"]["proposal_id"] == payload["proposal_id"]
 
 
 def test_bos_rpc_execution_allows_and_strips_control_plane_metadata(monkeypatch):

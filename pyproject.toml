@@ -143,6 +143,22 @@ module = ["nucleus.*", "organs.*", "bin.*", "config.*"]
 strict = true
 disallow_untyped_defs = true
 
+# Syscall boundary — strictest checking; this is the kernel ABI surface.
+[[tool.mypy.overrides]]
+module = ["nucleus.Z_Microkernel.syscall.*"]
+strict = true
+disallow_untyped_defs = true
+disallow_any_generics = true
+warn_unreachable = true
+
+# Interface contracts — public API surface, must be fully typed.
+[[tool.mypy.overrides]]
+module = ["nucleus.interfaces.contracts.*"]
+strict = true
+disallow_untyped_defs = true
+disallow_any_generics = true
+warn_unreachable = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
@@ -175,7 +191,9 @@ omit = [
 ]
 
 [tool.coverage.report]
-fail_under = 55
+# Infrastructure project minimum — raised from 55% (M10 hardening).
+# Next target: 80% once stub organs are fully implemented.
+fail_under = 70
 exclude_lines = [
     "pragma: no cover",
     "if TYPE_CHECKING:",

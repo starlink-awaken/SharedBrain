@@ -41,7 +41,7 @@ jobs:
 
       - name: Run Core Diagnostics (Pytest)
         run: |
-          python3 -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=short --cov=. --cov-fail-under=55
+          python3 -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=short --cov=. --cov-fail-under=70
 
   governance-health-check:
     name: Governance & Architecture Review
@@ -93,7 +93,7 @@ jobs:
           path: /tmp/ruff_report.json
 
       - name: Type check (mypy)
-        continue-on-error: true
+        continue-on-error: false
         run: |
           pip install mypy --quiet
           python3 -m mypy nucleus/ organs/ --ignore-missing-imports --no-error-summary --python-version=3.13 2>&1 | tail -5

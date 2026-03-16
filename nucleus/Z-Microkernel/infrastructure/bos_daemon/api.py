@@ -41,17 +41,22 @@ import socket
 import sqlite3
 import sys
 import time
+import uuid
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import psutil
 from fastapi import FastAPI, Request
-from fastapi.responses import PlainTextResponse, StreamingResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 from pydantic import BaseModel
 
 from nucleus.interfaces.contracts import RoleBindingStateRecord, RolePolicyRecord
+from nucleus.interfaces.contracts.control_plane_work_items import (
+    DecisionProposalRecord,
+    DecisionRecord,
+)
 from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 from nucleus.Z_Microkernel.syscall import DurableMessageBridge, RolePolicyGate
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
@@ -301,7 +306,7 @@ def _record_control_plane_gate_decision(
 def _maybe_gate_control_plane_execution(
     uri: str,
     params: dict[str, Any],
-) -> dict[str, Any] | None:
+) -> JSONResponse | dict[str, Any] | None:
     """Apply an optional control-plane role gate for execution URIs.
 
     The gate is deliberately opt-in: only requests targeting ``bos://execution/*``
@@ -375,23 +380,56 @@ def _maybe_gate_control_plane_execution(
     except (OSError, RuntimeError, TypeError, ValueError, sqlite3.Error) as exc:
         _log.warning("Failed to record control-plane gate decision for %s: %s", uri, exc)
 
-    return _error_response(
-        "approval_required" if decision.requires_approval else "role_policy_denied",
-        decision.reason,
-        component="bos_daemon.rpc",
-        hint=(
-            f"Submit {decision.approval_type} approval before retrying."
-            if decision.requires_approval and decision.approval_type
-            else ""
+    if decision.requires_approval:
+        proposal_id = str(uuid.uuid4())
+        now = datetime.now(UTC).isoformat()
+        proposal: DecisionProposalRecord = {
+            "proposal_id": proposal_id,
+            "work_id": f"gate:{uri}",
+            "requested_by": role_state.get("current_worker", "unknown"),
+            "summary": f"Approval required for {action} on {uri}",
+            "created_at": now,
+            "payload": {
+                "uri": uri,
+                "params": dict(params),
+                "action": action,
+                "role_state": dict(role_state),
+            },
+            "approval_required": True,
+        }
+        try:
+            _get_control_plane_bridge().stage_delivery(
+                source_id="control-plane:daemon-gate",
+                target_id="governance:approval-router",
+                topic="control_plane.proposals",
+                payload=dict(proposal),
+                correlation_id=role_state.get("session_id") or "",
+            )
+        except (OSError, RuntimeError, TypeError, ValueError, sqlite3.Error) as exc:
+            _log.warning("Failed to stage approval proposal for %s: %s", uri, exc)
+
+        return JSONResponse(
+            status_code=202,
+            content={
+                "status": "approval_required",
+                "proposal_id": proposal_id,
+                "approval_type": decision.approval_type,
+            },
+        )
+
+    return JSONResponse(
+        status_code=403,
+        content=_error_response(
+            "role_policy_denied",
+            decision.reason,
+            component="bos_daemon.rpc",
+            detail={
+                "uri": uri,
+                "action": action,
+                "effect": decision.effect,
+                "role_id": role_state.get("role_id"),
+            },
         ),
-        detail={
-            "uri": uri,
-            "action": action,
-            "effect": decision.effect,
-            "role_id": role_state.get("role_id"),
-            "requires_approval": decision.requires_approval,
-            "approval_type": decision.approval_type,
-        },
     )
 
 # ---------------------------------------------------------------------------
@@ -500,6 +538,10 @@ _OPENAPI_TAGS = [
         "name": "Observability",
         "description": "Prometheus metrics scrape endpoint and real-time SSE event stream.",
     },
+    {
+        "name": "Governance",
+        "description": "Control-plane approval and governance decision endpoints.",
+    },
 ]
 
 app = FastAPI(
@@ -578,6 +620,13 @@ class RpcRequest(BaseModel):
 
 class SessionCreateRequest(BaseModel):
     soul_data: dict[str, Any]
+
+
+class ApprovalSubmitRequest(BaseModel):
+    proposal_id: str
+    decision: Literal["approve", "deny"]
+    approver: str
+    reason: str
 
 
 # ---------------------------------------------------------------------------
@@ -728,6 +777,124 @@ async def get_session(session_id: str) -> dict[str, Any]:
         "Session not found",
         component="bos_daemon.session",
         detail={"session_id": session_id},
+    )
+
+
+# ---------------------------------------------------------------------------
+# Approval submission
+# ---------------------------------------------------------------------------
+
+
+def _retrieve_proposal(proposal_id: str) -> dict[str, Any] | None:
+    """Look up a pending approval proposal by ID from the durable message bridge."""
+    bridge = _get_control_plane_bridge()
+    for record in bridge.list_outbox(source_id="control-plane:daemon-gate"):
+        if (
+            record.get("topic") == "control_plane.proposals"
+            and record.get("payload", {}).get("proposal_id") == proposal_id
+        ):
+            return record["payload"]
+    return None
+
+
+@app.post(
+    "/approval/submit",
+    summary="Submit an approval or denial for a pending proposal",
+    description=(
+        "Resolve a pending control-plane proposal created when an RPC request "
+        "triggered a ``require_approval`` gate decision (HTTP 202). "
+        "On approval the original request is executed and its result returned. "
+        "On denial a rejection record is persisted and the caller receives a "
+        "denial acknowledgement."
+    ),
+    tags=["Governance"],
+)
+async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
+    """Accept or reject a pending approval proposal."""
+    proposal_data = _retrieve_proposal(req.proposal_id)
+    if proposal_data is None:
+        return JSONResponse(
+            status_code=404,
+            content=_error_response(
+                "proposal_not_found",
+                f"No pending proposal with id '{req.proposal_id}'",
+                component="bos_daemon.approval",
+            ),
+        )
+
+    bridge = _get_control_plane_bridge()
+    now = datetime.now(UTC).isoformat()
+    decision_id = str(uuid.uuid4())
+
+    decision_record: DecisionRecord = {
+        "decision_id": decision_id,
+        "proposal_id": req.proposal_id,
+        "work_id": proposal_data.get("work_id", ""),
+        "outcome": "approved" if req.decision == "approve" else "rejected",
+        "approver": req.approver,
+        "reason": req.reason,
+        "decided_at": now,
+    }
+
+    try:
+        bridge.stage_delivery(
+            source_id=f"approver:{req.approver}",
+            target_id="control-plane:daemon-gate",
+            topic="control_plane.decisions",
+            payload=dict(decision_record),
+        )
+    except (OSError, RuntimeError, TypeError, ValueError, sqlite3.Error) as exc:
+        _log.warning("Failed to record approval decision: %s", exc)
+
+    if req.decision == "approve":
+        original = proposal_data.get("payload", {})
+        uri = original.get("uri", "")
+        params = original.get("params", {})
+
+        router = _get_router()
+        if router is None:
+            return JSONResponse(
+                status_code=503,
+                content=_error_response(
+                    "router_unavailable",
+                    "Router subsystem unavailable",
+                    component="bos_daemon.approval",
+                    hint="Verify ProjectPaths and core nucleus availability.",
+                ),
+            )
+
+        try:
+            result = router.call(uri, params)
+            if inspect.isawaitable(result):
+                result = await result
+        except Exception as exc:  # noqa: BLE001
+            return JSONResponse(
+                status_code=500,
+                content=_error_response(
+                    "approval_execution_error",
+                    str(exc),
+                    component="bos_daemon.approval",
+                    detail={"uri": uri, "proposal_id": req.proposal_id},
+                ),
+            )
+
+        return JSONResponse(
+            status_code=200,
+            content={
+                "status": "approved",
+                "proposal_id": req.proposal_id,
+                "decision_id": decision_id,
+                "result": result if isinstance(result, dict) else {"raw": str(result)},
+            },
+        )
+
+    return JSONResponse(
+        status_code=200,
+        content={
+            "status": "denied",
+            "proposal_id": req.proposal_id,
+            "decision_id": decision_id,
+        },
     )
 
 

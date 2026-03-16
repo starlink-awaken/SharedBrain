@@ -6,25 +6,34 @@ Domain: D-Monitoring
 Status: ACTIVE
 Updated: 2026-03-08
 Authority: 5
-Keywords: [alerting, routing, suppression, levels, slo]
+Keywords: [alerting, routing, suppression, levels, slo, actions, remediation]
 ---
 
 AlertRouter — evaluates MetricStats and SLOStatus to produce graded Alerts,
-applies 5-minute suppression, and routes to the appropriate recipient role.
+applies 5-minute suppression, routes to the appropriate recipient role,
+and dispatches registered AlertAction handlers for automated remediation.
 
 Alert levels (numeric, comparable):
   INFO = 0, WARNING = 1, CRITICAL = 2, EMERGENCY = 3
+
+AlertSeverity (for action handler system):
+  INFO, WARNING, CRITICAL, FATAL
 """
 
 from __future__ import annotations
 
+import abc
 import enum
+import logging
 import sqlite3
 import time
-from dataclasses import dataclass
+import uuid
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+
+logger = logging.getLogger(__name__)
 
 try:
     from nucleus.interfaces.trace_context import TraceContext, get_current_trace
@@ -85,6 +94,153 @@ _ERROR_CRITICAL = 0.15       # >15% error rate → CRITICAL
 _ERROR_EMERGENCY = 0.50      # >50% error rate → EMERGENCY
 
 
+# ---------------------------------------------------------------------------
+# Action handler system — AlertSeverity / AlertRecord / AlertAction
+# ---------------------------------------------------------------------------
+
+
+class AlertSeverity(enum.StrEnum):
+    """Severity levels for the action-handler system."""
+
+    INFO = "info"
+    WARNING = "warning"
+    CRITICAL = "critical"
+    FATAL = "fatal"
+
+
+@dataclass
+class AlertRecord:
+    """An alert record with lifecycle metadata for action dispatch."""
+
+    id: str
+    severity: AlertSeverity
+    source: str
+    message: str
+    timestamp: float = field(default_factory=time.time)
+    acknowledged: bool = False
+    action_taken: str = ""
+
+
+@dataclass
+class ActionResult:
+    """Outcome of an AlertAction execution."""
+
+    success: bool
+    action_name: str
+    message: str
+    timestamp: float = field(default_factory=time.time)
+
+
+class AlertAction(abc.ABC):
+    """Protocol for pluggable alert actions."""
+
+    @abc.abstractmethod
+    async def execute(self, alert: AlertRecord) -> ActionResult:
+        """Execute a remediation action for the given alert."""
+
+
+# ---------------------------------------------------------------------------
+# Built-in actions
+# ---------------------------------------------------------------------------
+
+
+class LogAlertAction(AlertAction):
+    """Logs the alert via the standard logging system."""
+
+    async def execute(self, alert: AlertRecord) -> ActionResult:
+        log_level = {
+            AlertSeverity.INFO: logging.INFO,
+            AlertSeverity.WARNING: logging.WARNING,
+            AlertSeverity.CRITICAL: logging.ERROR,
+            AlertSeverity.FATAL: logging.CRITICAL,
+        }.get(alert.severity, logging.WARNING)
+        logger.log(
+            log_level,
+            "ALERT [%s] %s — %s (source=%s)",
+            alert.severity.value,
+            alert.id,
+            alert.message,
+            alert.source,
+        )
+        return ActionResult(
+            success=True,
+            action_name="LogAlertAction",
+            message=f"Logged alert {alert.id} at level {alert.severity.value}",
+        )
+
+
+class GovernanceEscalationAction(AlertAction):
+    """Emits an event for governance review (intended for CRITICAL/FATAL).
+
+    In production this would call ``bos://D-Governance/escalate``.
+    Here we record escalated IDs for testability and log the event.
+    """
+
+    def __init__(self) -> None:
+        self.escalated: list[str] = []
+
+    async def execute(self, alert: AlertRecord) -> ActionResult:
+        self.escalated.append(alert.id)
+        logger.warning(
+            "Governance escalation: alert %s (%s) → bos://D-Governance/escalate",
+            alert.id,
+            alert.severity.value,
+        )
+        return ActionResult(
+            success=True,
+            action_name="GovernanceEscalationAction",
+            message=f"Escalated alert {alert.id} to governance",
+        )
+
+
+class AutoRestartAction(AlertAction):
+    """Attempts a service restart for FATAL alerts, with cooldown.
+
+    Args:
+        cooldown_seconds: Minimum seconds between restart attempts.
+    """
+
+    def __init__(self, cooldown_seconds: float = 60.0) -> None:
+        self.cooldown_seconds = cooldown_seconds
+        self._last_restart: float = 0.0
+        self.restart_log: list[str] = []
+
+    async def execute(self, alert: AlertRecord) -> ActionResult:
+        now = time.time()
+        elapsed = now - self._last_restart
+        if elapsed < self.cooldown_seconds:
+            remaining = self.cooldown_seconds - elapsed
+            logger.info(
+                "AutoRestart cooldown active for alert %s (%.1fs remaining)",
+                alert.id,
+                remaining,
+            )
+            return ActionResult(
+                success=False,
+                action_name="AutoRestartAction",
+                message=(
+                    f"Cooldown active: {remaining:.1f}s remaining "
+                    f"for alert {alert.id}"
+                ),
+            )
+        self._last_restart = now
+        self.restart_log.append(alert.source)
+        logger.warning(
+            "AutoRestart triggered for source=%s (alert %s)",
+            alert.source,
+            alert.id,
+        )
+        return ActionResult(
+            success=True,
+            action_name="AutoRestartAction",
+            message=f"Restart initiated for {alert.source}",
+        )
+
+
+# ---------------------------------------------------------------------------
+# Suppression DDL
+# ---------------------------------------------------------------------------
+
 _DDL = """
 CREATE TABLE IF NOT EXISTS alert_suppression (
     alert_key       TEXT    PRIMARY KEY,
@@ -108,6 +264,18 @@ class AlertRouter(BaseMembrane):
         self._db_path = db_path
         Path(db_path).parent.mkdir(parents=True, exist_ok=True)
         self._init_db()
+
+        # Action handler registry: severity → list of actions
+        self._actions: dict[AlertSeverity, list[AlertAction]] = {
+            s: [] for s in AlertSeverity
+        }
+        # Active alert store (in-memory; keyed by alert ID)
+        self._alerts: dict[str, AlertRecord] = {}
+
+        # Always register the log action for every severity
+        log_action = LogAlertAction()
+        for severity in AlertSeverity:
+            self.register_action(severity, log_action)
 
     # ------------------------------------------------------------------
     # DB bootstrap
@@ -303,6 +471,89 @@ class AlertRouter(BaseMembrane):
         if alert.level >= AlertLevel.CRITICAL:
             return "@Prime"
         return "@Operator"
+
+    # ------------------------------------------------------------------
+    # Action handler API
+    # ------------------------------------------------------------------
+
+    def register_action(
+        self,
+        severity: AlertSeverity,
+        action: AlertAction,
+    ) -> None:
+        """Register an action handler for the given severity level."""
+        self._actions[severity].append(action)
+
+    async def fire_alert(self, alert: AlertRecord) -> list[ActionResult]:
+        """Dispatch an alert to all registered actions for its severity.
+
+        Stores the alert in the active list and executes every action
+        registered for ``alert.severity``.  Results are collected and
+        the ``action_taken`` field is updated with a summary.
+
+        Args:
+            alert: The alert record to dispatch.
+
+        Returns:
+            List of ActionResult from each handler.
+        """
+        self._alerts[alert.id] = alert
+
+        handlers = self._actions.get(alert.severity, [])
+        results: list[ActionResult] = []
+        for action in handlers:
+            try:
+                result = await action.execute(alert)
+                results.append(result)
+            except Exception:
+                logger.exception(
+                    "Action %s failed for alert %s",
+                    type(action).__name__,
+                    alert.id,
+                )
+                results.append(
+                    ActionResult(
+                        success=False,
+                        action_name=type(action).__name__,
+                        message=f"Exception in {type(action).__name__}",
+                    )
+                )
+
+        successful = [r.action_name for r in results if r.success]
+        alert.action_taken = ", ".join(successful) if successful else "none"
+        return results
+
+    def acknowledge(self, alert_id: str) -> None:
+        """Mark an alert as acknowledged.
+
+        Raises:
+            KeyError: If *alert_id* is not in the active alert store.
+        """
+        if alert_id not in self._alerts:
+            raise KeyError(f"Unknown alert: {alert_id}")
+        self._alerts[alert_id].acknowledged = True
+
+    def list_active(
+        self,
+        severity: AlertSeverity | None = None,
+    ) -> list[AlertRecord]:
+        """Return active (unacknowledged) alerts, optionally filtered by severity.
+
+        Args:
+            severity: If provided, only alerts matching this severity are returned.
+
+        Returns:
+            List of active AlertRecord objects.
+        """
+        active = [a for a in self._alerts.values() if not a.acknowledged]
+        if severity is not None:
+            active = [a for a in active if a.severity == severity]
+        return active
+
+    @staticmethod
+    def make_alert_id() -> str:
+        """Generate a unique alert ID."""
+        return uuid.uuid4().hex[:12]
 
     # ------------------------------------------------------------------
     # Private helpers

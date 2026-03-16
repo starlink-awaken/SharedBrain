@@ -23,6 +23,11 @@ from typing import Any
 
 from nucleus.interfaces.swarm import TaskResult, WorkerHandle, WorkerState
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from organs.D_Execution.organs.engine.retry_policy import (
+    RetryExhaustedError,
+    RetryPolicy,
+    RetryState,
+)
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -224,6 +229,9 @@ class Hatcher(BaseMembrane):
         # Internal-thread tracking (separate from subprocess handles)
         self._threads: dict[str, threading.Thread] = {}
         self._cancel_events: dict[str, threading.Event] = {}
+        # Retry state tracking
+        self._retry_states: dict[str, RetryState] = {}
+        self._retry_policy: RetryPolicy | None = None
         self.initialize()
 
     # ─── IOrgan ───────────────────────────────────────────────────────────────
@@ -254,6 +262,7 @@ class Hatcher(BaseMembrane):
         task_prompt: str,
         eu_budget: float,
         soul_context: dict | None = None,
+        retry_policy: RetryPolicy | None = None,
     ) -> WorkerHandle:
         """Spawn a new Worker subprocess from a spore template.
 
@@ -268,6 +277,9 @@ class Hatcher(BaseMembrane):
                            ``BOS_SOUL_ROLE_ID``, ``BOS_SOUL_PERSONA``,
                            ``BOS_SOUL_CAPABILITIES``, ``BOS_SOUL_CONSTRAINTS``,
                            ``BOS_SOUL_CONTEXT``.
+            retry_policy:  Optional retry policy for automatic retries on failure.
+                           When provided, failed workers are re-spawned with
+                           exponential backoff until ``max_attempts`` is exhausted.
 
         Returns:
             A :class:`WorkerHandle` with ``state=ACTIVE`` and a live ``.process``.
@@ -280,11 +292,46 @@ class Hatcher(BaseMembrane):
         spore_id = spore_config.get("id", "unknown")
         handler_type = spore_config.get("handler_type", "cli_subprocess")
         hatch_timeout = float(spore_config.get("hatch_timeout_s", _DEFAULT_HATCH_TIMEOUT_S))
+        effective_policy = retry_policy or self._retry_policy
 
         logger.info(
             f"[Hatcher] Hatching spore='{spore_id}' handler='{handler_type}' eu={eu_budget}"
         )
 
+        try:
+            handle = self._dispatch_hatch(
+                handler_type, spore_config, task_prompt, eu_budget, hatch_timeout, soul_context
+            )
+        except (HatchError, HatchTimeoutError) as exc:
+            if effective_policy is not None:
+                return self._handle_hatch_failure(
+                    str(exc), spore_config, task_prompt, eu_budget, soul_context, effective_policy
+                )
+            raise
+
+        # Store retry context so future failures can be retried
+        if effective_policy is not None:
+            with self._lock:
+                self._retry_states[handle.worker_id] = RetryState(
+                    attempt_count=0,
+                    last_error="",
+                    spore_config=dict(spore_config),
+                    task_prompt=task_prompt,
+                    eu_budget=eu_budget,
+                    soul_context=soul_context,
+                )
+        return handle
+
+    def _dispatch_hatch(
+        self,
+        handler_type: str,
+        spore_config: dict[str, Any],
+        task_prompt: str,
+        eu_budget: float,
+        hatch_timeout: float,
+        soul_context: dict | None,
+    ) -> WorkerHandle:
+        """Route to the correct handler-type spawner."""
         if handler_type == "cli_subprocess":
             return self._hatch_cli_subprocess(
                 spore_config, task_prompt, eu_budget, hatch_timeout, soul_context=soul_context
@@ -298,6 +345,7 @@ class Hatcher(BaseMembrane):
                 spore_config, task_prompt, eu_budget, soul_context=soul_context
             )
         else:
+            spore_id = spore_config.get("id", "unknown")
             raise ValueError(
                 f"[Hatcher] Unsupported handler_type='{handler_type}' for spore '{spore_id}'. "
                 f"Supported types: 'cli_subprocess', 'internal_thread', 'agent_cli'."
@@ -957,6 +1005,103 @@ class Hatcher(BaseMembrane):
         _emit_hatcher_event("hatcher.worker.hatched", {"worker_id": worker_id, "pid": process.pid, "handler": "agent_cli"})
         return handle
 
+    # ─── Retry logic ──────────────────────────────────────────────────────────
+
+    def _handle_hatch_failure(
+        self,
+        error: str,
+        spore_config: dict[str, Any],
+        task_prompt: str,
+        eu_budget: float,
+        soul_context: dict | None,
+        policy: RetryPolicy,
+    ) -> WorkerHandle:
+        """Attempt retries with backoff after an initial hatch failure.
+
+        Called when hatch() catches a HatchError/HatchTimeoutError and a
+        retry policy is active.  Performs synchronous sleep-and-retry up
+        to ``policy.max_attempts`` times.
+
+        Returns the handle from the first successful retry; raises
+        :class:`RetryExhaustedError` if all attempts fail.
+        """
+        spore_id = spore_config.get("id", "unknown")
+        handler_type = spore_config.get("handler_type", "cli_subprocess")
+        hatch_timeout = float(spore_config.get("hatch_timeout_s", _DEFAULT_HATCH_TIMEOUT_S))
+        last_error = error
+
+        for attempt in range(1, policy.max_attempts + 1):
+            delay = policy.delay_for_attempt(attempt)
+            logger.warning(
+                "[Hatcher] Worker for spore '%s' failed (attempt %d/%d). "
+                "Retrying in %.2fs — %s",
+                spore_id, attempt, policy.max_attempts, delay, last_error,
+            )
+            _emit_hatcher_event("hatcher.worker.retry_scheduled", {
+                "spore_id": spore_id,
+                "attempt": attempt,
+                "max_attempts": policy.max_attempts,
+                "delay_s": round(delay, 2),
+                "error": last_error,
+            })
+
+            time.sleep(delay)
+
+            try:
+                handle = self._dispatch_hatch(
+                    handler_type, spore_config, task_prompt, eu_budget,
+                    hatch_timeout, soul_context,
+                )
+                logger.info(
+                    "[Hatcher] ✅ Retry succeeded for spore '%s' on attempt %d.",
+                    spore_id, attempt,
+                )
+                # Store retry state so callers can inspect history
+                with self._lock:
+                    self._retry_states[handle.worker_id] = RetryState(
+                        attempt_count=attempt,
+                        last_error=last_error,
+                        spore_config=dict(spore_config),
+                        task_prompt=task_prompt,
+                        eu_budget=eu_budget,
+                        soul_context=soul_context,
+                    )
+                return handle
+            except (HatchError, HatchTimeoutError) as exc:
+                last_error = str(exc)
+
+        # All retries exhausted
+        self._on_retry_exhausted(spore_id, policy.max_attempts, last_error)
+        raise RetryExhaustedError(spore_id, policy.max_attempts, last_error)
+
+    def _schedule_retry(self, worker_id: str, policy: RetryPolicy) -> float:
+        """Compute the next retry delay for *worker_id* and update its state.
+
+        Returns the delay in seconds.  The caller is responsible for
+        actually sleeping / scheduling.
+        """
+        with self._lock:
+            state = self._retry_states.get(worker_id)
+            if state is None:
+                return 0.0
+            state.attempt_count += 1
+            delay = policy.delay_for_attempt(state.attempt_count)
+            state.next_retry_at = time.monotonic() + delay
+            return delay
+
+    def _on_retry_exhausted(self, worker_id: str, attempts: int, last_error: str) -> None:
+        """Emit a dead-letter event and log when all retries are used up."""
+        logger.warning(
+            "[Hatcher] 💀 Retries exhausted for '%s' after %d attempts. "
+            "Last error: %s — sending to dead-letter.",
+            worker_id, attempts, last_error,
+        )
+        _emit_hatcher_event("hatcher.worker.dead_letter", {
+            "worker_id": worker_id,
+            "attempts": attempts,
+            "last_error": last_error,
+        })
+
     def _terminate_thread(self, worker_id: str, reason: str) -> None:
         """Signal a thread worker to stop via its cancellation Event.
 
@@ -1044,15 +1189,24 @@ class Hatcher(BaseMembrane):
         task_prompt = params.get("task_prompt", "")
         eu_budget = float(params.get("eu_budget", 1000.0))
         soul_context = params.get("soul_context", None)
+        retry_policy_raw = params.get("retry_policy", None)
+        retry_policy: RetryPolicy | None = None
+        if isinstance(retry_policy_raw, dict):
+            retry_policy = RetryPolicy(**retry_policy_raw)
+        elif isinstance(retry_policy_raw, RetryPolicy):
+            retry_policy = retry_policy_raw
         try:
-            handle = self.hatch(spore_config, task_prompt, eu_budget, soul_context=soul_context)
+            handle = self.hatch(
+                spore_config, task_prompt, eu_budget,
+                soul_context=soul_context, retry_policy=retry_policy,
+            )
             return {
                 "status": "ok",
                 "worker_id": handle.worker_id,
                 "pid": handle.pid,
                 "state": handle.state.value,
             }
-        except (HatchError, HatchTimeoutError, ValueError) as exc:
+        except (HatchError, HatchTimeoutError, RetryExhaustedError, ValueError) as exc:
             logger.error(f"[Hatcher] Hatch failed: {exc}")
             raise
 

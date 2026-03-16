@@ -96,6 +96,38 @@ class NectarMarket:
             return self.base_weights
         return (w1 / total, w2 / total, w3 / total, w4 / total)
 
+    # ── AMM integration ──────────────────────────────────────────────────────
+
+    def get_eu_reputation_quote(
+        self,
+        eu_amount: float,
+        pool: object | None = None,
+    ) -> dict[str, float]:
+        """Return a price quote for swapping *eu_amount* EU → Reputation.
+
+        If *pool* (an ``AMMPool`` instance) is provided the quote uses the
+        constant-product formula.  Otherwise falls back to a simple 1:1
+        estimate.
+
+        Returns:
+            Dict with ``estimated_reputation``, ``spot_price``, and
+            ``price_impact``.
+        """
+        if pool is not None:
+            fee = eu_amount * pool.fee_rate
+            net_in = eu_amount - fee
+            est = pool.quote(net_in, pool.reserve_eu, pool.reserve_reputation)
+            return {
+                "estimated_reputation": est,
+                "spot_price": pool.spot_price_rep_per_eu,
+                "price_impact": net_in / (pool.reserve_eu + net_in),
+            }
+        return {
+            "estimated_reputation": eu_amount,
+            "spot_price": 1.0,
+            "price_impact": 0.0,
+        }
+
     # ── Serialization ─────────────────────────────────────────────────────────
 
     def to_dict(self) -> dict[str, object]:
