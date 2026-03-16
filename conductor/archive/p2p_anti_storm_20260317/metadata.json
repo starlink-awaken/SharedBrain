@@ -1,0 +1,8 @@
+{
+  "track_id": "p2p_anti_storm_20260317",
+  "type": "feature",
+  "status": "in_progress",
+  "created_at": "2026-03-17T11:00:00Z",
+  "updated_at": "2026-03-17T11:00:00Z",
+  "description": "P2P 网络风暴抑制：引入全局 Rate-Limiting 与熔断器，防止 Swarm 节点的并发广播风暴。"
+}
