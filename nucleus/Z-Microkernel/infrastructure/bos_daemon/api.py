@@ -1181,32 +1181,25 @@ async def metrics_endpoint() -> str:
 # SSE Events endpoints (Feature 2 — real-time observability)
 # ---------------------------------------------------------------------------
 
+_SSE_HEARTBEAT_INTERVAL: float = 15.0  # seconds between heartbeat comments
+_SSE_POLL_INTERVAL: float = 0.1  # non-blocking poll interval
+
 
 @app.get(
     "/bos/events",
-    summary="Real-time SSE event stream",
+    summary="Real-time SSE event stream (legacy)",
     description=(
         "Server-Sent Events (SSE) stream for real-time agent observability. Each frame is a "
         "JSON-encoded ``BOSEvent`` object: ``{event_type, source, payload, timestamp, event_id}``. "
         "Opens with a ``connected`` handshake event carrying a ``listener_id``. Compatible with "
         "the browser ``EventSource`` API and ``curl --no-buffer``. Degrades gracefully to a "
-        "single ``error`` event if the EventBus organ is unavailable."
+        "single ``error`` event if the EventBus organ is unavailable. "
+        "Prefer ``/events/stream`` for new integrations (adds heartbeat + filter support)."
     ),
     tags=["Observability"],
 )
 async def sse_events_endpoint(request: Request):
-    """Server-Sent Events stream for real-time agent observability.
-
-    Streams :class:`BOSEvent` objects as SSE-format text frames::
-
-        data: {"event_type": "agent_completed", "payload": {...}, ...}\\n\\n
-
-    Compatible with the browser ``EventSource`` API, Golutra, and ``curl``.
-    The stream opens with a ``connected`` event carrying the ``listener_id``.
-
-    The endpoint degrades gracefully: if the EventBus organ is unavailable
-    it emits a single ``error`` event and closes the stream.
-    """
+    """Server-Sent Events stream for real-time agent observability (legacy path)."""
 
     async def event_generator():  # noqa: ANN202
         from nucleus.Z_Microkernel.infrastructure.bos_daemon.event_interface import (
@@ -1223,7 +1216,6 @@ async def sse_events_endpoint(request: Request):
         bus = EventBus.get_instance()
         listener_id = bus.add_listener()
         try:
-            # Handshake: let the client know the stream is live
             yield (
                 f"data: {json.dumps({'event_type': 'connected', 'listener_id': listener_id, 'timestamp': time.time()})}\n\n"
             )
@@ -1242,7 +1234,88 @@ async def sse_events_endpoint(request: Request):
                     }
                     yield f"data: {json.dumps(frame)}\n\n"
                 if not events:
-                    await asyncio.sleep(0.1)  # non-blocking poll interval
+                    await asyncio.sleep(_SSE_POLL_INTERVAL)
+        except asyncio.CancelledError:
+            pass
+        finally:
+            bus.remove_listener(listener_id)
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
+@app.get(
+    "/events/stream",
+    summary="Real-time SSE event stream with heartbeat and filtering",
+    description=(
+        "Server-Sent Events (SSE) stream for real-time agent observability. "
+        "Supports optional ``?filter=<task_id>`` to receive only events for a "
+        "specific task. Sends ``:heartbeat`` comments every 15 s to keep the "
+        "connection alive through proxies. Opens with a ``connected`` handshake."
+    ),
+    tags=["Observability"],
+)
+async def sse_events_stream_endpoint(
+    request: Request,
+    filter: str | None = None,  # noqa: A002
+):
+    """Enhanced SSE stream with heartbeat keep-alive and task_id filtering.
+
+    Query params:
+        filter: Optional task_id. When set, only events whose
+                ``payload.task_id`` matches are forwarded to the client.
+    """
+
+    async def event_generator():  # noqa: ANN202
+        from nucleus.Z_Microkernel.infrastructure.bos_daemon.event_interface import (
+            _load_event_bus_class,
+        )
+
+        EventBus = _load_event_bus_class()
+        if EventBus is None:
+            yield 'data: {"event_type": "error", "payload": {"msg": "EventBus unavailable"}}\n\n'
+            return
+
+        bus = EventBus.get_instance()
+        listener_id = bus.add_listener()
+        try:
+            yield (
+                f"data: {json.dumps({'event_type': 'connected', 'listener_id': listener_id, 'timestamp': time.time()})}\n\n"
+            )
+
+            last_heartbeat = time.monotonic()
+            while True:
+                if await request.is_disconnected():
+                    break
+
+                events = bus.get_events(listener_id)
+                for ev in events:
+                    if filter and ev.payload.get("task_id") != filter:
+                        continue
+                    frame = {
+                        "event_type": ev.event_type,
+                        "source": ev.source,
+                        "payload": ev.payload,
+                        "timestamp": ev.timestamp,
+                        "event_id": ev.event_id,
+                    }
+                    yield f"data: {json.dumps(frame)}\n\n"
+
+                now = time.monotonic()
+                if now - last_heartbeat >= _SSE_HEARTBEAT_INTERVAL:
+                    yield ":heartbeat\n\n"
+                    last_heartbeat = now
+
+                if not events:
+                    await asyncio.sleep(_SSE_POLL_INTERVAL)
+        except asyncio.CancelledError:
+            pass
         finally:
             bus.remove_listener(listener_id)
 

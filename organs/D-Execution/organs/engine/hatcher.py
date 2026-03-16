@@ -28,6 +28,7 @@ from organs.D_Execution.organs.engine.retry_policy import (
     RetryPolicy,
     RetryState,
 )
+from organs.D_Execution.organs.engine.task_store import TaskState, TaskStore
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -221,7 +222,7 @@ class Hatcher(BaseMembrane):
         audit hook's authorized-path check passes for ``subprocess.Popen`` calls.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, task_store: TaskStore | None = None) -> None:
         super().__init__(metadata_path="D-Execution/organs/engine/hatcher.py")
         self._lock = RLock()
         # worker_id → WorkerHandle for all hatched workers this instance manages
@@ -232,6 +233,7 @@ class Hatcher(BaseMembrane):
         # Retry state tracking
         self._retry_states: dict[str, RetryState] = {}
         self._retry_policy: RetryPolicy | None = None
+        self._task_store: TaskStore | None = task_store
         self.initialize()
 
     # ─── IOrgan ───────────────────────────────────────────────────────────────
@@ -446,6 +448,78 @@ class Hatcher(BaseMembrane):
             self._terminate_thread(worker_id, reason=reason)
         else:
             self._terminate_process(handle, reason=reason)
+
+    # ─── Cancellation & drain ────────────────────────────────────────────────
+
+    def cancel(self, worker_id: str) -> bool:
+        """Request cancellation for a managed worker.
+
+        Sets the cancel event (for thread workers), terminates the process (for
+        subprocess workers), marks the :class:`WorkerHandle` as ``REAPED``, and
+        persists a ``cancelled`` state in the :class:`TaskStore` when available.
+
+        Returns ``True`` if the worker existed and was cancelled, ``False`` if
+        the *worker_id* was unknown.
+        """
+        with self._lock:
+            handle = self._handles.get(worker_id)
+        if handle is None:
+            return False
+
+        # Set cancel event if this is a thread worker
+        with self._lock:
+            cancel_event = self._cancel_events.get(worker_id)
+        if cancel_event is not None:
+            cancel_event.set()
+
+        try:
+            self.terminate(worker_id, reason="cancel")
+        except KeyError:
+            pass
+
+        # Persist cancellation in TaskStore
+        if self._task_store is not None:
+            task_id = f"T-{worker_id[:8]}"
+            try:
+                self._task_store.transition(task_id, TaskState.cancelled)
+            except KeyError:
+                pass
+
+        _emit_hatcher_event(
+            "hatcher.worker.cancelled", {"worker_id": worker_id}
+        )
+        return True
+
+    def drain_all(self, timeout: float = 30.0) -> None:
+        """Cancel every managed worker and wait for completion.
+
+        Args:
+            timeout: Maximum wall-clock seconds to wait for all workers to
+                     finish after cancellation signals are sent.
+        """
+        with self._lock:
+            worker_ids = list(self._handles.keys())
+
+        for wid in worker_ids:
+            self.cancel(wid)
+
+        deadline = time.monotonic() + timeout
+        for wid in worker_ids:
+            remaining = max(0.0, deadline - time.monotonic())
+            if remaining <= 0:
+                break
+            with self._lock:
+                thread = self._threads.get(wid)
+            if thread is not None and thread.is_alive():
+                thread.join(timeout=remaining)
+
+        _emit_hatcher_event(
+            "hatcher.drain_all",
+            {"worker_count": len(worker_ids), "timeout": timeout},
+        )
+        logger.info(
+            "[Hatcher] drain_all complete — %d worker(s) cancelled.", len(worker_ids)
+        )
 
     # ─── Internal helpers ─────────────────────────────────────────────────────
 

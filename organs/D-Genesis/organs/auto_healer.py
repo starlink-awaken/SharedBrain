@@ -71,10 +71,10 @@ class AutoHealer:
 
                 # 尝试查找相关的单元测试
                 file_name = os.path.basename(file_path)
-                test_name = f"test_{file_name}"
+                _test_name = f"test_{file_name}"  # noqa: F841 — reserved for future pytest invocation
 
                 # TODO: 在真实的隔离环境中运行对应的 pytest 用例，此处仅作桩位演示
-                # test_res = subprocess.run(["pytest", f"tests/unit/.../{test_name}"], capture_output=True, text=True)
+                # test_res = subprocess.run(["pytest", f"tests/unit/.../{_test_name}"], capture_output=True, text=True)
                 # if test_res.returncode != 0:
                 #     return False, f"Logic regression: {test_res.stderr}"
 
