@@ -35,7 +35,7 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [~] **Track: Eternal Pulse — Immunity Hardening & Resource Shield (TRK-004-IMM)**
+- [x] **Track: Eternal Pulse — Immunity Hardening & Resource Shield (TRK-004-IMM)**
 *Link: [./tracks/ep-004-immunity/plan.md](./tracks/ep-004-immunity/plan.md)*
 
 ---
