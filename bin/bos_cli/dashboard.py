@@ -156,6 +156,27 @@ class Dashboard:
         except DaemonConnectionError:
             return Panel("Logs Unavailable", title="[bold white]AUDIT LOG[/]", border_style="white")
 
+    def _panel_federated_memory(self) -> Panel:
+        """[RFC-015] Federated Memory status visualization."""
+        try:
+            res = bos_call("bos://memory/fact/digest")
+            if not isinstance(res, dict) or res.get("status") != "success":
+                return Panel(Text("Memory Offline", style="dim"), title="[bold magenta]FEDERATED MEMORY[/]", border_style="magenta")
+
+            stats = res.get("stats", {})
+            table = Table.grid(expand=True)
+            table.add_row(f"Local Facts: [bold cyan]{stats.get('total_count', 0)}[/]")
+            table.add_row(f"Max Lamport: [bold green]{stats.get('max_lamport', 0)}[/]")
+            
+            # Simple health check based on facts
+            status = "Synced" if stats.get('total_count', 0) > 0 else "Empty"
+            color = "green" if status == "Synced" else "yellow"
+            table.add_row(f"Sync Status: [{color}]{status}[/]")
+
+            return Panel(table, title="[bold magenta]FEDERATED MEMORY[/]", border_style="magenta")
+        except DaemonConnectionError:
+            return Panel(Text("Memory Unavailable", style="red"), title="[bold magenta]FEDERATED MEMORY[/]", border_style="magenta")
+
     def build_layout(self) -> Layout:
         try:
             status_data = make_request("/health")
@@ -187,6 +208,7 @@ class Dashboard:
             Layout(name="vitals", ratio=1),
             Layout(name="topology", ratio=1),
             Layout(name="econ", ratio=1),
+            Layout(name="memory", ratio=1),
         )
         layout["right"].split(
             Layout(name="pipeline", ratio=3),
@@ -204,6 +226,7 @@ class Dashboard:
         layout["vitals"].update(self._panel_vitals(status_data, immunity_data))
         layout["topology"].update(self._panel_topology())
         layout["econ"].update(self._panel_economics(eu_data))
+        layout["memory"].update(self._panel_federated_memory())
         layout["pipeline"].update(self._panel_vision_pipeline())
         layout["logs"].update(self._panel_logs())
 

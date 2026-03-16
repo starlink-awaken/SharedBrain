@@ -252,8 +252,9 @@ async def _fallback_execution_dispatch(uri: str, params: dict[str, Any]) -> dict
 
 
 async def heartbeat_loop() -> None:
-    """Periodically register this node with the local Discovery DB and trigger EgoEngine pulse."""
+    """Periodically register this node with the local Discovery DB and trigger system pulses."""
     ego_pulse_counter = 0
+    memory_sync_counter = 0
     while True:
         try:
             cpu = psutil.cpu_percent()
@@ -271,17 +272,27 @@ async def heartbeat_loop() -> None:
                     load,
                 )
 
-            # [RFC-017] EgoEngine Neural Pulse (每 20 次心跳，即 300 秒触发一次)
-            ego_pulse_counter += 1
-            if ego_pulse_counter >= 20:
-                ego_pulse_counter = 0
-                try:
-                    router = _get_router()
-                    if router is not None:
+            router = _get_router()
+            if router is not None:
+                # [RFC-017] EgoEngine Neural Pulse (每 20 次心跳，即 300 秒触发一次)
+                ego_pulse_counter += 1
+                if ego_pulse_counter >= 20:
+                    ego_pulse_counter = 0
+                    try:
                         # 静默触发 EgoEngine，不需要强制，让它自己判断冷却和状态
                         asyncio.create_task(router.call("bos://genesis/ego/spark", {"force": False}))
-                except (ImportError, AttributeError, RuntimeError, TypeError, ValueError) as exc:
-                    _log.debug("EgoEngine pulse failed: %s", exc)
+                    except (ImportError, AttributeError, RuntimeError, TypeError, ValueError) as exc:
+                        _log.debug("EgoEngine pulse failed: %s", exc)
+
+                # [RFC-015] Federated Memory Sync (每 40 次心跳，即 600 秒触发一次)
+                memory_sync_counter += 1
+                if memory_sync_counter >= 40:
+                    memory_sync_counter = 0
+                    try:
+                        _log.info("📡 [Heartbeat] Triggering background Federated Memory Sync...")
+                        asyncio.create_task(router.call("bos://memory/fact/sync_trigger"))
+                    except (ImportError, AttributeError, RuntimeError, TypeError, ValueError) as exc:
+                        _log.debug("Memory Sync pulse failed: %s", exc)
 
         except (OSError, ValueError) as exc:
             _log.warning("⚠️ [Daemon Heartbeat] %s", exc)

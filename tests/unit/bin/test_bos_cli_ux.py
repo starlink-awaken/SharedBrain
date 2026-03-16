@@ -39,3 +39,19 @@ def test_dashboard_build_layout_fetches_immunity():
         # Check if bos_call was invoked for immunity status
         any_immunity_call = any("immunity/status" in call.args[0] for call in mock_call.call_args_list)
         assert any_immunity_call is True
+        
+        # Check if bos_call was invoked for memory digest
+        any_memory_call = any("memory/fact/digest" in call.args[0] for call in mock_call.call_args_list)
+        assert any_memory_call is True
+
+def test_dashboard_memory_panel():
+    db = Dashboard()
+    
+    with patch("bin.bos_cli.dashboard.bos_call") as mock_call:
+        mock_call.return_value = {
+            "status": "success",
+            "stats": {"total_count": 42, "max_lamport": 7}
+        }
+        
+        panel = db._panel_federated_memory()
+        assert panel.title == "[bold magenta]FEDERATED MEMORY[/]"
