@@ -10,7 +10,7 @@
 - [x] 定义 `BOS-Immunity-Shield` 响应头。 5c30cf0
 
 ## 3. 实现：护栏实装 (Implementation)
-- [ ] **递归护栏**：在 `ExecutionCoordinator` 中实现 `X-BOS-Depth` 检测。
+- [x] **递归护栏**：在 `ExecutionCoordinator` 中实现 `X-BOS-Depth` 检测。 c4f4b4f
 - [ ] **动态熔断**：实现 `ImmunityGuard` 的 `quarantine_trace(trace_id)` 方法。
 - [ ] **拦截器更新**：增强 `BaseMembrane._constraint_check`，检查当前 Trace 是否处于隔离状态。
 
