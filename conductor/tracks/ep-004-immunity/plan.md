@@ -19,5 +19,5 @@
 - [x] 验证系统是否能在 1 秒内自动切断异常 Trace。 92ac8bf
 
 ## 5. 进化与沉淀 (Evolve)
-- [ ] 将“自动隔离”机制沉淀为 `ImmunityArchetype`。
+- [x] 将“自动隔离”机制沉淀为 `ImmunityArchetype`。 c1a38c9
 - [ ] 在 `bin/bos pulse` 中增加“隔离状态”标识。
