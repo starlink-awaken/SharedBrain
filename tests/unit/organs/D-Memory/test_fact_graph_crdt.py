@@ -92,3 +92,47 @@ async def test_fact_graph_digest(tmp_path):
     
     # Fingerprint should be present
     assert "fingerprint" in digest
+
+def test_fact_graph_comprehensive_resolution(tmp_path):
+    db_file = str(tmp_path / "resolution_test.db")
+    graph = FactGraph(db_path=db_file)
+    
+    # 1. Add initial fact
+    os.environ["BOS_NODE_ID"] = "node-low"
+    graph.add_fact("Project", "status", "Alpha", {"importance": 1.0, "lamport_clock": 1})
+    
+    # 2. Conflict: Higher Importance wins
+    graph.add_facts([
+        ("Project", "status", "Alpha", {"importance": 2.0, "lamport_clock": 1, "source_node_id": "node-high"})
+    ], _remote_sync=True)
+    
+    res = graph.query(sub="Project")
+    assert res[0]["importance"] == 2.0
+    assert res[0]["source_node_id"] == "node-high"
+    
+    # 3. Conflict: Higher Lamport wins
+    graph.add_facts([
+        ("Project", "status", "Alpha", {"importance": 1.0, "lamport_clock": 5, "source_node_id": "node-future"})
+    ], _remote_sync=True)
+    
+    res = graph.query(sub="Project")
+    assert res[0]["lamport_clock"] == 5
+    assert res[0]["source_node_id"] == "node-future"
+
+def test_fact_graph_privacy_filter(tmp_path):
+    db_file = str(tmp_path / "privacy_test.db")
+    graph = FactGraph(db_path=db_file)
+    
+    # 1. Add a global fact
+    graph.add_fact("Global", "is", "Public", {"visibility": "global"})
+    
+    # 2. Add a local fact
+    graph.add_fact("Secret", "is", "Private", {"visibility": "local"})
+    
+    # 3. Get diff
+    diff = graph.get_diff({"since_lamport": 0})
+    
+    # 4. Verify only global fact is returned
+    assert diff["count"] == 1
+    assert diff["facts"][0]["sub"] == "Global"
+    assert not any(f["sub"] == "Secret" for f in diff["facts"])
