@@ -9,62 +9,55 @@ Compiled-From: []
 Keywords: [bin, CLI, bos, bos-dev, devtools, entry-point, scripts, tools]
 ---
 
-# 🚀 bin — 可执行入口点与开发者工具层
+# 🚀 bin — 统一 B-OS 命令行入口
 
 ## ⚡ 快查
 
-- 运行系统 → `./bos` 或 `./bos_cli`
-- 开发工具/质量检查 → `bos-dev`（或 `python3 bin/bos-dev`）
-- 新增 CLI 命令 → `bos_cli/commands/` 或 `bos_cli/`
-- 新增开发工具 → `bin/devtools/`（见 devtools/AGENTS.md）
-- 运维脚本 → `ops/`
+- 全功能入口 → `./bin/bos`
+- 开发工具 → `bos dev`（取代旧版 `bos-dev`）
+- 实时看板 → `bos monitor`（取代旧版 `pulse`）
+- 系统状态 → `bos status`
+- 守护进程 → `bos daemon`
 
 ## 🗺️ 位置与职责
 
-> `bin/` 是 B-OS 所有**可执行脚本、CLI 客户端、开发工具和运维脚本**的统一入口层。它不包含业务逻辑，仅负责分发调用：入口点委托给 `bos_daemon/`（包），工具委托给 `devtools/`，运维脚本在 `ops/`。
+> `bin/` 提供了 SharedBrain B-OS 的**单体化 CLI 入口**。通过 `./bin/bos`，用户可以管理系统生命周期、执行开发任务、监控全域脉冲以及与分布式蜂群交互。
 
 ## 📁 路由表
 
 | 路径 | 职责 | 何时进入 |
 |------|------|---------|
-| `bos-dev` | 统一开发者入口（Python 脚本）；`lint` `test` `check` `health` `audit` `scan` `validate` 等所有日常开发任务 | 执行任何开发或治理任务时的第一入口 |
-| `bos` | BOS CLI 启动器（bash wrapper → `bos_cli`） | 与运行中的守护进程交互时 |
-| `bos_cli/` | CLI 客户端实现：`api_client.py`（HTTP 客户端）、`main.py`（命令实现）、`ui.py`（TUI 工具） | 修改 CLI 命令、HTTP 客户端行为或 TUI 时 |
-| `bos_daemon/` | **薄 SHIM 层**，仅委托给根目录 `bos_daemon/` 包 | 查看 shim 结构时；**勿在此添加逻辑** |
-| `bos_daemon/main.py` | Shim：`from bos_daemon.api import app` | — |
-| `bos_daemon/swarm_standby.py` | Shim：`from bos_daemon.swarm import start_swarm_standby_workers` | — |
-| `devtools/` | 开发与治理工具集合（架构检查、测试、基准、NKS、工作空间映射等） | 添加新开发/治理工具时 → 见 `devtools/AGENTS.md` |
-| `examples/` | 使用示例和参考 demo | 查阅 API 用法示例时 |
-| `ops/` | 运维脚本：部署、监控、worker 启动、swarm 扩缩容 | 部署、扩缩容、监控运行系统时 |
+| `bos` | **唯一入口**：自动处理自举、路径设置与命令分发 | 执行任何操作时的首选入口 |
+| `bos dev` | 统一开发者入口：`lint` `test` `check` `audit` `validate` 等 | 执行开发、测试或治理任务时 |
+| `bos monitor` | 实时 TUI 看板：展示 Trace 流、EU 余额与内稳态动机 | 观察系统实时运行状态时 |
+| `bos_cli/` | CLI 核心实现：包含 `dev_cmd.py`, `pulse.py`, `status.py` 等模块 | 扩展 CLI 命令或修改交互逻辑时 |
+| `bos-dev` | (DEPRECATED) 旧版开发入口，已重定向至 `bos dev` | 维护遗留脚本时 |
+| `bos_daemon.py` | (DEPRECATED) 旧版启动脚本，已重定向至 `bos daemon` | — |
+| `devtools/` | 底层治理工具实现 | 添加新原子工具时 → 见 `devtools/AGENTS.md` |
+| `ops/` | 运维与部署脚本 | 生产环境管理与监控 |
 
 ## ✍️ 操作规范
 
 ### 命名规范
 
-- 可执行脚本：`kebab-case`（如 `bos-dev`、`bos`）
-- Python 模块目录：`snake_case`（如 `bos_cli/`、`bos_daemon/`）
-- devtools 脚本：`snake_case.py`（如 `health_dashboard.py`）
-- ops 脚本：`snake_case.py` 或 `.sh`
+- 顶层入口：保持 `bos`
+- Python 模块：`snake_case.py` (位于 `bos_cli/`)
+- 命令分发：使用 `argparse` subparsers 注册
 
 ### 约束
 
-- **bin/bos_daemon/ 只放 shim**：绝不在 `bin/bos_daemon/` 中添加业务逻辑
-- **bos_cli/ 只放 CLI 逻辑**：API 逻辑属于 `bos_daemon/api.py`
-- 所有脚本通过 `BOS_ROOT` 环境变量（由 `bos-dev` 自动设置）定位仓库根目录
-- 新工具必须注册到 `bos-dev` 分发表 **并** 更新 `docs/50-reference/52-devtools-catalog.md`
+- **单一入口原则**：所有新功能必须作为 `bos` 的子命令实现。
+- **自举透明性**：`bin/bos` 必须自动处理 `PYTHONPATH`，无需用户手动配置。
+- **BOS-URI 优先**：CLI 命令应尽可能通过 `bos_call` 与系统交互，实现联邦透明。
 
-### 关键 bos-dev 命令
+### 关键命令
 
 ```bash
-./bin/bos-dev lint       # ruff check + auto-fix
-./bin/bos-dev test       # pytest tests/unit/
-./bin/bos-dev check      # governance + architecture review
-./bin/bos-dev health     # live TUI health dashboard
-./bin/bos-dev audit      # authority-chain audit
-./bin/bos-dev scan       # 扫描硬编码路径
-./bin/bos-dev validate   # 验证 L2-Law 规则
-./bin/bos-dev catalog    # 打开 devtools 目录
-./bin/bos-dev --help     # 完整用法
+./bin/bos dev lint       # 质量审计
+./bin/bos dev test       # 运行 Pytest
+./bin/bos monitor        # 启动实时 TUI 看板
+./bin/bos daemon start   # 启动 B-OS 守护进程
+./bin/bos status         # 离线健康检查
 ```
 
 ### 环境变量

@@ -34,6 +34,7 @@ Keywords: [genesis, bootstrap, evolution, organ-lifecycle, archetype, differenti
 | 路径 | 职责 | 何时进入 |
 |------|------|---------|
 | `organ_incubator.py` | 器官生命周期核心管理器（注册/孵化/健康检查/销毁） | 注册新器官类、实例化器官、查询健康状态、销毁器官时 |
+| `ego_engine.py` | **自我意识引擎**：提供生存动机、资源感知与自愈决策 | 评估系统内稳态、生成自主愿景、触发基于失败模式的自修复时 |
 | `life_compiler.py` | 生命编译器，将器官描述编译为可执行实例 | 从声明式描述动态构建器官时 |
 | `evolution_forge.py` | 进化熔炉，驱动器官版本演化 | 触发器官能力升级或结构重构时 |
 | `gene_stitcher.py` | 基因拼接器，组合多个器官特征 | 创建混合型器官（多特征融合）时 |
@@ -117,7 +118,8 @@ Keywords: [genesis, bootstrap, evolution, organ-lifecycle, archetype, differenti
 - **对外接口**:
   - `organ_incubator.py` — 器官生命周期管理主 API
   - `evolution_forge.py` — 触发器官演化 API
-  - BOS-URI: `bos://genesis/incubator/*`, `bos://genesis/evolution/*`
+  - `ego_engine.py` — 自我意识与内稳态决策 API
+  - BOS-URI: `bos://genesis/incubator/*`, `bos://genesis/evolution/*`, `bos://genesis/ego/*`
 
 ---
 
