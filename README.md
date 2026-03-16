@@ -266,7 +266,7 @@ organs/D-* → nucleus/Z-Microkernel → nucleus/Z-Core → nucleus/Z-Spore
    (业务)        (路由)                (法律)          (基因)
 ```
 
-**详细架构** → [docs/ARCHITECTURE_SIMPLIFIED.md](./docs/ARCHITECTURE_SIMPLIFIED.md)
+**详细架构** → [ARCHITECTURE.md](./ARCHITECTURE.md)
 
 ---
 
