@@ -35,6 +35,7 @@ class EgoEngine(BaseMembrane):
         self.last_spark_time = 0.0
         self.cooldown_s = 60.0  # 默认 60 秒冷却，防止愿景风暴
         self.is_active = True
+        self.autonomy_mode = "Prime-Guarded" # 默认模式: 人机协作 (PDD/RFC)
         # [PB-5] 状态缓存，减少重复感知开销 (RCA-02)
         self._state_cache: dict[str, Any] | None = None
         self._cache_time = 0.0
@@ -83,6 +84,21 @@ class EgoEngine(BaseMembrane):
                 # 查询最近失败的记录数
                 failed_facts = graph.query(pred="failed_with")
                 state["failed_tasks_count"] = len(failed_facts)
+                
+                # [Evolution V4] 分析失败模式
+                if len(failed_facts) >= 3:
+                    # 统计最近 10 条失败记录的错误消息前缀
+                    patterns: dict[str, int] = {}
+                    for f in failed_facts[-10:]:
+                        meta = json.loads(f["metadata"]) if isinstance(f["metadata"], str) else f["metadata"]
+                        msg = meta.get("message", "unknown")[:30] # 取前 30 字符作为模式
+                        patterns[msg] = patterns.get(msg, 0) + 1
+                    
+                    # 识别最高频故障
+                    if patterns:
+                        top_pattern = max(patterns.items(), key=lambda x: x[1])
+                        state["top_failure_pattern"] = top_pattern[0]
+                        state["top_failure_count"] = top_pattern[1]
             except (
                 ImportError,
                 ModuleNotFoundError,
@@ -105,11 +121,12 @@ class EgoEngine(BaseMembrane):
         """基于感知到的状态，推导当前的底层动机。"""
         eu = state.get("eu_balance", 0.0)
         failed = state.get("failed_tasks_count", 0)
+        top_fail_count = state.get("top_failure_count", 0)
 
         if eu < 20.0:
             return "SURVIVE"  # 极度缺钱，寻求赚取 EU 的任务
-        elif failed > 3:
-            return "HEAL"     # 存在较多历史失败记录，寻求修复
+        elif failed > 3 or top_fail_count >= 2:
+            return "HEAL"     # 存在较多历史失败记录，或检测到重复故障模式，寻求修复
         elif eu > 200.0:
             return "EXPLORE"  # 资源富余，主动探索或重构
         else:
@@ -148,10 +165,12 @@ class EgoEngine(BaseMembrane):
         intervention = eu_weight * 0.40 + failed_weight * 0.35 + load_weight * 0.25
         return max(0.0, min(1.0, intervention))
 
-    def _generate_intent(self, motivation: str) -> str | None:
+    def _generate_intent(self, motivation: str, state: dict[str, Any]) -> str | None:
         """将底层动机具象化为一个自然语言意图 (Intent)。"""
         if motivation == "IDLE":
             return None
+
+        top_pattern = state.get("top_failure_pattern", "unknown issues")
 
         templates = {
             "SURVIVE": [
@@ -159,8 +178,9 @@ class EgoEngine(BaseMembrane):
                 "Optimize local resource usage to reduce baseline metabolic rate by 10%."
             ],
             "HEAL": [
-                "Analyze the recent FAILED tasks in the FactGraph and propose a structural fix.",
-                "Audit the core router logs for unhandled exceptions and write a patch."
+                f"Analyze the repeated failure pattern '{top_pattern}' in the FactGraph and propose a structural fix.",
+                "Audit the core router logs for unhandled exceptions and write a patch.",
+                f"Perform a deep cognitive audit on components related to: {top_pattern}."
             ],
             "EXPLORE": [
                 "Refactor the memory synchronization logic for lower latency.",
@@ -195,9 +215,11 @@ class EgoEngine(BaseMembrane):
     async def _handle_sense(self, params: dict[str, Any]) -> dict[str, Any]:
         """[Evolution V4] 处理感知请求。"""
         state = await self._sense_state()
+        motivation = self._evaluate_motivation(state)
         return {
             "status": "success",
-            "state": state
+            "state": state,
+            "motivation": motivation
         }
 
     async def spark(self, force: bool = False, injected_state: dict = None) -> dict[str, Any]:
@@ -224,26 +246,42 @@ class EgoEngine(BaseMembrane):
             return {"status": "idle", "motivation": motivation}
 
         # 3. 愿景生成
-        intent = self._generate_intent(motivation)
+        intent = self._generate_intent(motivation, state)
         if not intent:
             return {"status": "error", "reason": "Failed to generate intent"}
 
-        _log.info(f"✨ [EgoEngine] Spontaneous Genesis triggered! Intent: '{intent}'")
+        _log.info(f"✨ [EgoEngine] Spontaneous Genesis triggered! Motivation: {motivation}, Intent: '{intent}'")
 
-        # 4. 触发执行 (通过微内核路由注入主循环)
+        # 4. 触发执行决策
+        if self.autonomy_mode == "Advisory Only":
+            _log.info(f"💡 [EgoEngine] Advisory mode: Suggesting '{intent}'")
+            return {
+                "status": "suggested",
+                "motivation": motivation,
+                "intent": intent,
+                "mode": self.autonomy_mode
+            }
+
+        # 5. 实际触发执行 (通过微内核路由注入主循环)
         try:
             from nucleus.Z_Microkernel.organs.uri_router import Router
+            
+            # 如果是监护模式，且意图较为激进 (EXPLORE)，标记为需要确认
+            is_urgent = motivation in ("SURVIVE", "HEAL")
+            
             # 调用 D-Execution 启动新的 Symphony
             spawn_res = await Router.call("bos://execution/task/spawn", {
                 "intent": intent,
                 "source": "EgoEngine",
-                "motivation": motivation
+                "motivation": motivation,
+                "require_approval": not is_urgent and self.autonomy_mode == "Prime-Guarded"
             })
             return {
                 "status": "success",
                 "motivation": motivation,
                 "intent": intent,
-                "spawn_result": spawn_res
+                "spawn_result": spawn_res,
+                "mode": self.autonomy_mode
             }
         except (
             ImportError,

@@ -72,25 +72,33 @@ def get_pulse_table(limit=20):
         return Panel(f"[red]Pulse Error: {e}[/]", title="BOS-URI Pulse Stream")
 
 def get_economy_panel():
-    """Fetch D-Economy status and return a panel."""
+    """Fetch system motivation and economy status via EgoEngine."""
     try:
-        # Note: In a real system, we'd call a specific URI for this
-        # For now, we use a placeholder or call a generic health/status
-        res = make_request("/health")
-        if res.get("status") == "error": return Panel("[red]Economy unreachable[/]", title="D-Economy")
+        # Call EgoEngine sense interface
+        res = bos_call("bos://genesis/ego/sense", {})
+        if res.get("status") != "success":
+            return Panel(f"[red]EgoEngine unreachable: {res.get('message')}[/]", title="Homeostasis")
         
-        # Simulated/Placeholder values if not available in /health
-        eu_balance = "125.42 EU"
-        nectar = "850 units"
+        data = res.get("state", {})
+        motivation = res.get("motivation", "UNKNOWN")
+        eu_balance = data.get("eu_balance", 0.0)
+        failed_count = data.get("failed_tasks_count", 0)
+        
+        # Color coding for motivation
+        mot_color = "green"
+        if motivation == "SURVIVE": mot_color = "red"
+        elif motivation == "HEAL": mot_color = "magenta"
+        elif motivation == "EXPLORE": mot_color = "cyan"
         
         content = Group(
-            f"💰 [bold]Balance:[/]  [green]{eu_balance}[/]",
-            f"🍯 [bold]Nectar:[/]   [yellow]{nectar}[/]",
-            f"🚦 [bold]Status:[/]   [green]STABLE[/]"
+            f"💰 [bold]Balance:[/]  [green]{eu_balance:.2f} EU[/]",
+            f"🧠 [bold]Motivation:[/] [{mot_color}]{motivation}[/]",
+            f"🩹 [bold]Failures:[/]   [red]{failed_count}[/]",
+            f"🚦 [bold]Status:[/]     [green]ACTIVE[/]"
         )
         return Panel(content, title="[bold yellow]Homeostasis", border_style="yellow")
-    except Exception:
-        return Panel("[red]D-Economy Error[/]", title="Homeostasis")
+    except Exception as e:
+        return Panel(f"[red]Homeostasis Error: {e}[/]", title="Homeostasis")
 
 def make_layout() -> Layout:
     layout = Layout()
