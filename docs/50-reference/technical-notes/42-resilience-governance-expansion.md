@@ -54,7 +54,7 @@ To achieve "Digital Life" durability, the microkernel must survive process crash
 Moving from hardcoded roles to a dynamic permission mesh.
 
 ### 2.1 Role-Agent Binding
-- **Storage**: `organs/D-Memory/data/roles.db`.
+- **Storage**: `data/organs/memory/roles.db`.
 - **Schema**: `bindings(agent_id, role_name, expires_at)`.
 
 ### 2.2 BOS-URI Permission Scopes

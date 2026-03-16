@@ -272,7 +272,7 @@ bos://logos/index/meta
 
 ### 对齐配置
 
-对齐配置位于 `organs/D-Logos/data/alignment_config.json`：
+对齐配置位于 `data/organs/logos/alignment_config.json`：
 
 ```json
 {

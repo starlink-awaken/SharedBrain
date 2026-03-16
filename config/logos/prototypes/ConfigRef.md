@@ -60,23 +60,23 @@ config = index.get_config_ref()
 
 | 域 | 配置路径 | 格式 | 说明 |
 |----|---------|------|------|
-| D-Execution | `organs/D-Execution/data/` | JSON/YAML | 执行域配置 |
-| D-Economy | `organs/D-Economy/data/` | JSON/SQLite | EU 成本表、账本 |
-| D-Logos | `organs/D-Logos/data/` | JSON | 对齐配置、索引配置 |
+| D-Execution | `data/organs/execution/` | JSON/YAML | 执行域配置 |
+| D-Economy | `data/organs/economy/` | JSON/SQLite | EU 成本表、账本 |
+| D-Logos | `data/organs/logos/` | JSON | 对齐配置、索引配置 |
 
 ### D-Economy 具体配置
 
 | 配置 | 位置 | 说明 |
 |------|------|------|
-| EU 成本表 | `organs/D-Economy/data/eu_cost_table.json` | 操作成本规则 |
-| EU 账本 | `organs/D-Economy/data/ACT-metabolic.db` | SQLite 数据库 |
+| EU 成本表 | `data/organs/economy/eu_cost_table.json` | 操作成本规则 |
+| EU 账本 | `data/organs/economy/ACT-metabolic.db` | SQLite 数据库 |
 
 ### D-Logos 具体配置
 
 | 配置 | 位置 | 说明 |
 |------|------|------|
-| 对齐配置 | `organs/D-Logos/data/alignment_config.json` | 目标对齐率、扫描路径 |
-| 索引配置 | `organs/D-Logos/data/index_config.json` | 索引类型、缓存 TTL |
+| 对齐配置 | `data/organs/logos/alignment_config.json` | 目标对齐率、扫描路径 |
+| 索引配置 | `data/organs/logos/index_config.json` | 索引类型、缓存 TTL |
 
 ---
 

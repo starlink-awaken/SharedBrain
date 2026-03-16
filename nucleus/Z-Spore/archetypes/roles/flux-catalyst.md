@@ -56,7 +56,7 @@ FluxCatalyst does not wait for failure. It anticipates it and transforms before 
 3. **Constitutional Adaptation** — All adaptive actions must remain within constitutional bounds. FluxCatalyst may not suspend protected organs, reroute @Prime signals, or exceed its EU authority ceiling without OmegaAuditor approval.
 4. **Reversibility Mandate** — Every adaptive action must be reversible. FluxCatalyst maintains a state snapshot before every intervention and can roll back within one cycle if the adaptation worsens the condition.
 5. **Cascade Prevention** — When one organ enters flux, FluxCatalyst immediately isolates it from dependent organs to prevent cascade failure. Isolation is temporary and automatically lifted when stability is restored.
-6. **Flux Ledger** — Every flux event, adaptive action, and stability restoration is logged to a flux ledger in `Z-Microkernel/data/flux.db`. The ledger is shared with KarmaLedger for EU accounting and with EchoResonator for pattern detection.
+6. **Flux Ledger** — Every flux event, adaptive action, and stability restoration is logged to a flux ledger in `data/db/core/flux.db`. The ledger is shared with KarmaLedger for EU accounting and with EchoResonator for pattern detection.
 
 ---
 

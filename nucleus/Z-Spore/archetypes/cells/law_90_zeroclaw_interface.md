@@ -48,7 +48,7 @@ State ⊢ Digital_Mirror
 | `HAPTIC_FEEDBACK` | 触觉反馈 (仅限支持设备) | `{"pattern": "alert"}` |
 
 ## 2. 状态映射 (State Mapping)
-硬件状态必须在 `06-Excrete/zeroclaw_physical_state.json` 中实时同步镜像，确保 Matrix 能够扫描物理态一致性。
+硬件状态必须在 `data/archive/zeroclaw_physical_state.json` 中实时同步镜像，确保 Matrix 能够扫描物理态一致性。
 
 ## 3. 安全约束
 - 任何写操作必须通过 `AuthorityManager` 校验。

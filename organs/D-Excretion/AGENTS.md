@@ -146,7 +146,7 @@ python3 -m pytest tests/unit/organs/D-Excretion/ -q --override-ini="addopts=" --
 ## 📚 文档位置
 
 - `organs/D-Excretion/README.md` — 完整架构设计与 API 参考
-- `organs/D-Excretion/data/` — 保留策略和 GC 阈值配置文件
+- `data/organs/excretion/` — 保留策略和 GC 阈值配置文件
 - `docs/` — B-OS 系统废物管理与知识积累架构文档
 
 ---

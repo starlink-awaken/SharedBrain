@@ -133,7 +133,7 @@ RECOMMENDATIONS
 
 3. Remove Old Database Files:
    After verifying the system works correctly, remove old database files:
-   - nucleus/Z-Microkernel/data/*.db
+   - nucleus/data/db/core/*.db
    - organs/D-*/data/*.db
 
 4. Monitor System:

@@ -78,8 +78,8 @@ Constraint: "[!!]" (关键约束)
 
 #### 1. 数据库文件分散（TL4 - 高优先级）
 **问题**: 38 个数据库文件分散在多个目录
-- `organs/D-Economy/data/ACT-metabolic.db` (137.44 MB) - 最大
-- `organs/D-Immunity/data/audit_log.db` (7.13 MB)
+- `data/organs/economy/ACT-metabolic.db` (137.44 MB) - 最大
+- `data/organs/immunity/audit_log.db` (7.13 MB)
 - `.crush/crush.db-wal` (1.73 MB) - 不应该在根目录
 - 多个器官的 data/ 目录中都有数据库
 
@@ -611,11 +611,11 @@ ARCHIVE_RULES = {
    python3 bin/devtools/migration/migrate_databases.py
    
    # 迁移映射
-   organs/D-Economy/data/*.db → data/db/organs/economy/
-   organs/D-Immunity/data/*.db → data/db/organs/immunity/
-   organs/D-Memory/data/*.db → data/db/organs/memory/
-   organs/D-Execution/data/*.db → data/db/organs/execution/
-   nucleus/Z-Microkernel/data/*.db → data/db/core/
+   data/organs/economy/*.db → data/db/organs/economy/
+   data/organs/immunity/*.db → data/db/organs/immunity/
+   data/organs/memory/*.db → data/db/organs/memory/
+   data/organs/execution/*.db → data/db/organs/execution/
+   nucleus/data/db/core/*.db → data/db/core/
    ```
 
 2. **迁移配置文件**

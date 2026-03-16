@@ -47,7 +47,7 @@ domain_dir = parts[1]  # "arbitrator.py" ❌
 # 当 metadata_path = "organs/D-Economy/organs/energy_ledger.py" 时
 parts = ["organs", "D-Economy", "organs", "energy_ledger.py"]
 domain_dir = parts[1]  # "D-Economy" ✅
-# 创建: organs/D-Economy/data/ ✅
+# 创建: data/organs/economy/ ✅
 ```
 
 ## 修复方案
@@ -91,11 +91,11 @@ $ ls -d organs/*.py/ 2>/dev/null | wc -l
 ### 正常目录保留
 ```bash
 $ ls -d organs/D-*/data/
-organs/D-Economy/data/
-organs/D-Execution/data/
+data/organs/economy/
+data/organs/execution/
 organs/D-Genesis/data/
-organs/D-Immunity/data/
-organs/D-Memory/data/
+data/organs/immunity/
+data/organs/memory/
 ... (所有 D-Domain 目录正常)
 ```
 

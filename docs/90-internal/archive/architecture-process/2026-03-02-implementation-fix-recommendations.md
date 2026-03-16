@@ -40,7 +40,7 @@ Constraint: "[!!]" (关键约束)
 
 ### 1.1 The Patching Pipeline
 1. **Extraction**: `WorkspaceSandbox.exit()` produces a `SandboxDiff` object.
-2. **Buffering**: Diffs are stored in `organs/D-Execution/data/staging/{task_id}/`.
+2. **Buffering**: Diffs are stored in `data/organs/execution/staging/{task_id}/`.
 3. **Consolidation**: `StructuralMerger` executes a 3-way merge:
    - `Base`: Master file content.
    - `New_A`: Change from Agent A.
@@ -64,7 +64,7 @@ class StructuralMerger:
 Static imports like `from execution_coordinator import Coordinator` break layer isolation and fractal scaling.
 
 ### 2.2 Solution: The Registry DB
-- **File**: `nucleus/Z-Microkernel/data/services.db`
+- **File**: `nucleus/data/db/core/services.db`
 - **Logic**:
   1. `bootloader.py` clears the registry on start.
   2. Every organ, in its `initialize()` method, calls `bos://microkernel/registry/register`.

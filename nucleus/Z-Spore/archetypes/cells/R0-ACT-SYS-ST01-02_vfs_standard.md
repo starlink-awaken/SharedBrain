@@ -63,8 +63,8 @@ Constraint: "[!!]" (Directory_Consolidation_Only)
     - `02-Law/` ≝ Nomos (L2)
     - `03-Organs/` ≝ Soma (L3)
     - `04-Action/` ≝ Praxis (L4)
-    - `05-Memory/` ≝ Mnemosyne (L4)
-    - `06-Excrete/` ≝ Apoptosis (L4)
+    - `data/organs/memory/` ≝ Mnemosyne (L4)
+    - `data/archive/` ≝ Apoptosis (L4)
 
 ## 3. 寻址协议
 所有系统调用必须通过 `sys://` 协议进行逻辑寻址，由 `syscall_gateway` 负责将逻辑路径转译为物理路径。

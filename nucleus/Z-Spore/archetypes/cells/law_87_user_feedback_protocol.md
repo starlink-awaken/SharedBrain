@@ -8,7 +8,7 @@ Created: 2026-02-28
 Layer: L2
 Maturity: 80
 Constraint: REQUIRED
-Meta-Mechanism: 05-Memory/05-knowledge/distilled/sealed/pack--egmp-meta-mechanisms--20260216
+Meta-Mechanism: data/organs/memory/05-knowledge/distilled/sealed/pack--egmp-meta-mechanisms--20260216
 Protection: SACRED
 Membrane:
   Protocol: Constitutional_Contract_v1
@@ -109,7 +109,7 @@ Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 ### 2. 内部反馈文件
 **适用**: 快速反馈、临时想法
 
-**位置**: `05-Memory/09-audit/feedback/user-feedback-YYYYMMDD.md`
+**位置**: `data/organs/memory/09-audit/feedback/user-feedback-YYYYMMDD.md`
 
 **格式**:
 ```markdown
@@ -204,7 +204,7 @@ Priority: P0 | P1 | P2 | P3
 - 响应时间分析
 - 关闭率
 
-**输出**: `05-Memory/09-audit/feedback/weekly-analysis-YYYYMMDD.md`
+**输出**: `data/organs/memory/09-audit/feedback/weekly-analysis-YYYYMMDD.md`
 
 ### 趋势分析
 **频率**: 每月
@@ -215,7 +215,7 @@ Priority: P0 | P1 | P2 | P3
 - 改进机会识别
 - 系统健康度评估
 
-**输出**: `05-Memory/09-audit/feedback/monthly-trends-YYYYMM.md`
+**输出**: `data/organs/memory/09-audit/feedback/monthly-trends-YYYYMM.md`
 
 ---
 
@@ -385,7 +385,7 @@ Priority: P0 | P1 | P2 | P3
 
 ## 相关文档
 
-- [RFC 流程](../../05-Memory/03-areas/rfc/rfc-lifecycle.md)
+- [RFC 流程](../../data/organs/memory/03-areas/rfc/rfc-lifecycle.md)
 - [文档演化协议](./documentation-evolution-protocol.md)
 - [治理标准](../03-standards/)
 

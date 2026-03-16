@@ -245,7 +245,7 @@ MSG-{YYYYMMDD}-{序号}
 
 ```
 Phase 3: 状态恢复 (State Recovery) — 扩展
-    → 读 05-Memory/02-state/ — 系统当前状态
+    → 读 data/organs/memory/02-state/ — 系统当前状态
     → 读 DISPATCH.md — 调度状态
     → 【新增】读 Hive/Bulletin.md — 全局公告（扫描 PENDING 消息）
     → 【新增】读 Hive/Inbox/{自己的RoleID}.md — 个人收件箱（处理 UNREAD 消息）
@@ -537,7 +537,7 @@ Hive 协议要求在冷启动 Phase 3 中增加 Bulletin 和 Inbox 读取。具�
 
 ```
 Phase 3: 状态恢复 (State Recovery)
-    → 读 05-Memory/02-state/ — 系统当前状态
+    → 读 data/organs/memory/02-state/ — 系统当前状态
     → 读 DISPATCH.md — 调度状态
     → 【C-Hive §3.2】读 Hive/Bulletin.md — 扫描 PENDING 消息
     → 【C-Hive §3.2】读 Hive/Inbox/{自己的RoleID}.md — 处理 UNREAD 消息

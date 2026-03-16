@@ -88,11 +88,11 @@ Constraint: "[!!] Compatibility cleanup reports must keep migration state and bo
 
 **旧文件清理**:
 - ✅ 删除 `data/db/core/cognitive.db`
-- ✅ 删除 `nucleus/Z-Microkernel/data/discovery.db`
+- ✅ 删除 `nucleus/data/db/core/discovery.db`
 - ✅ 删除 `data/db/core/registry.db`
 
 **目录状态**:
-- ✅ `nucleus/Z-Microkernel/data/` - 只保留 schema 子目录
+- ✅ `nucleus/data/db/core/` - 只保留 schema 子目录
 - ✅ `data/db/core/` - 包含所有活跃数据库文件
 
 ### 3. URI 兼容性层清理 (已完成)

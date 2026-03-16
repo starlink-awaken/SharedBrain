@@ -44,7 +44,7 @@ Constraint: "[!!]" (关键约束)
 
 例如：
 - 错误路径：`D-Economy/data/ACT-metabolic.db`
-- 正确路径：`organs/D-Economy/data/ACT-metabolic.db`
+- 正确路径：`data/organs/economy/ACT-metabolic.db`
 
 ## 修复范围
 
@@ -52,36 +52,36 @@ Constraint: "[!!]" (关键约束)
 
 #### D-Economy (能量账本)
 - `nucleus/Z-Spore/archetypes/organs/energy_ledger.py`
-  - 默认路径：`D-Economy/data/ACT-metabolic.db` → `organs/D-Economy/data/ACT-metabolic.db`
+  - 默认路径：`D-Economy/data/ACT-metabolic.db` → `data/organs/economy/ACT-metabolic.db`
 - `organs/D-Economy/organs/energy_ledger.py`
-  - 默认路径：`D-Economy/data/ACT-metabolic.db` → `organs/D-Economy/data/ACT-metabolic.db`
-  - 税率表路径：`D-Economy/data/eu_cost_table.json` → `organs/D-Economy/data/eu_cost_table.json`
+  - 默认路径：`D-Economy/data/ACT-metabolic.db` → `data/organs/economy/ACT-metabolic.db`
+  - 税率表路径：`D-Economy/data/eu_cost_table.json` → `data/organs/economy/eu_cost_table.json`
 
 #### D-Memory (记忆系统)
 - `nucleus/Z-Spore/archetypes/organs/holo_memory.py`
-  - 默认路径：`D-Memory/data/ACT-memory.db` → `organs/D-Memory/data/ACT-memory.db`
+  - 默认路径：`D-Memory/data/ACT-memory.db` → `data/organs/memory/ACT-memory.db`
 - `organs/D-Memory/organs/holo_memory.py`
-  - 默认路径：`D-Memory/data/ACT-memory.db` → `organs/D-Memory/data/ACT-memory.db`
+  - 默认路径：`D-Memory/data/ACT-memory.db` → `data/organs/memory/ACT-memory.db`
 
 #### D-Immunity (免疫系统)
 - `nucleus/Z-Spore/archetypes/organs/immunity_guard.py`
-  - 审计日志：`D-Immunity/data/audit_log.db` → `organs/D-Immunity/data/audit_log.db`
-  - 隔离区：`D-Immunity/data/quarantine/` → `organs/D-Immunity/data/quarantine/`
+  - 审计日志：`D-Immunity/data/audit_log.db` → `data/organs/immunity/audit_log.db`
+  - 隔离区：`D-Immunity/data/quarantine/` → `data/organs/immunity/quarantine/`
 - `organs/D-Immunity/organs/immunity_guard.py`
-  - 审计日志：`D-Immunity/data/audit_log.db` → `organs/D-Immunity/data/audit_log.db`
-  - 隔离区：`D-Immunity/data/quarantine/` → `organs/D-Immunity/data/quarantine/`
+  - 审计日志：`D-Immunity/data/audit_log.db` → `data/organs/immunity/audit_log.db`
+  - 隔离区：`D-Immunity/data/quarantine/` → `data/organs/immunity/quarantine/`
 - `nucleus/Z-Spore/init/base_membrane.py`
-  - 威胁数据库：`D-Immunity/data/threats.db` → `organs/D-Immunity/data/threats.db`
+  - 威胁数据库：`D-Immunity/data/threats.db` → `data/organs/immunity/threats.db`
 - `nucleus/Z-Microkernel/organs/base_membrane.py`
-  - 威胁数据库：`D-Immunity/data/threats.db` → `organs/D-Immunity/data/threats.db`
+  - 威胁数据库：`D-Immunity/data/threats.db` → `data/organs/immunity/threats.db`
 
 #### D-Execution (执行系统)
 - `nucleus/Z-Spore/archetypes/organs/execution_scheduler.py`
-  - 任务数据库：`D-Execution/data/task_state.db` → `organs/D-Execution/data/task_state.db`
-  - 沙盒目录：`D-Execution/data/sandboxes/` → `organs/D-Execution/data/sandboxes/`
+  - 任务数据库：`D-Execution/data/task_state.db` → `data/organs/execution/task_state.db`
+  - 沙盒目录：`D-Execution/data/sandboxes/` → `data/organs/execution/sandboxes/`
 - `organs/D-Execution/organs/execution_scheduler.py`
-  - 任务数据库：`D-Execution/data/task_state.db` → `organs/D-Execution/data/task_state.db`
-  - 沙盒目录：`D-Execution/data/sandboxes/` → `organs/D-Execution/data/sandboxes/`
+  - 任务数据库：`D-Execution/data/task_state.db` → `data/organs/execution/task_state.db`
+  - 沙盒目录：`D-Execution/data/sandboxes/` → `data/organs/execution/sandboxes/`
 
 ### 2. 环境变量配置修复
 
@@ -93,9 +93,9 @@ PATHS:
     CORE_INTENT: "nucleus/Z-Core/L1-Intent/rules"
     CORE_LAW: "nucleus/Z-Core/L2-Law/rules"
     KERNEL_ORGANS: "nucleus/Z-Microkernel/organs"
-    MEMORY_DB: "organs/D-Memory/data/ACT-memory.db"
-    ECONOMY_DB: "organs/D-Economy/data/ACT-metabolic.db"
-    INBOX_DIR: "organs/D-Memory/data/ACT-inbox"
+    MEMORY_DB: "data/organs/memory/ACT-memory.db"
+    ECONOMY_DB: "data/organs/economy/ACT-metabolic.db"
+    INBOX_DIR: "data/organs/memory/ACT-inbox"
 ```
 
 ### 3. sys.path 路径修复
@@ -196,10 +196,10 @@ subsystem_organs = [
 
 - 所有数据文件应存放在：`organs/D-*/data/`
 - 例如：
-  - `organs/D-Economy/data/ACT-metabolic.db`
-  - `organs/D-Memory/data/ACT-memory.db`
-  - `organs/D-Immunity/data/audit_log.db`
-  - `organs/D-Execution/data/task_state.db`
+  - `data/organs/economy/ACT-metabolic.db`
+  - `data/organs/memory/ACT-memory.db`
+  - `data/organs/immunity/audit_log.db`
+  - `data/organs/execution/task_state.db`
 
 ## 后续建议
 
@@ -230,10 +230,10 @@ subsystem_organs = [
 ## 验证清单
 
 - [ ] 删除错误的根目录下的 D-* 目录
-- [ ] 确认 `organs/D-Economy/data/ACT-metabolic.db` 正确创建
-- [ ] 确认 `organs/D-Memory/data/ACT-memory.db` 正确创建
-- [ ] 确认 `organs/D-Immunity/data/audit_log.db` 正确创建
-- [ ] 确认 `organs/D-Execution/data/task_state.db` 正确创建
+- [ ] 确认 `data/organs/economy/ACT-metabolic.db` 正确创建
+- [ ] 确认 `data/organs/memory/ACT-memory.db` 正确创建
+- [ ] 确认 `data/organs/immunity/audit_log.db` 正确创建
+- [ ] 确认 `data/organs/execution/task_state.db` 正确创建
 - [ ] 运行测试套件，确认所有测试通过
 - [ ] 检查系统日志，确认无路径错误
 

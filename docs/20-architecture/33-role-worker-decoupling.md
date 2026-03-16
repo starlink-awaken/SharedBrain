@@ -230,7 +230,7 @@ class RoleWorkerMapper:
 1. 角色档案数据模型 (`organs/D-Memory/organs/role_profile.py`)
 2. 角色存储引擎 (`organs/D-Memory/organs/role_storage.py`)
 3. 基础 CRUD API
-4. 数据库 Schema (`organs/D-Memory/data/roles.db`)
+4. 数据库 Schema (`data/organs/memory/roles.db`)
 
 **验收标准**：
 - 可以创建、读取、更新、删除角色档案

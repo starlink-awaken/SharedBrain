@@ -151,7 +151,7 @@ Devil: "为什么你觉得这个假设不成立？有什么反例吗？"
 
 | 类型         | 路径                             | 说明       |
 | :----------- | :------------------------------- | :--------- |
-| 知识文档     | `05-Memory/05-knowledge/`            | 刻蚀的知识 |
+| 知识文档     | `data/organs/memory/05-knowledge/`            | 刻蚀的知识 |
 | Pattern 捕获 | `Memories/Learnings/Patterns.md` | 识别的模式 |
 | Gap 记录     | `Tasks/Active_Sprint.md`         | 未解决问题 |
 

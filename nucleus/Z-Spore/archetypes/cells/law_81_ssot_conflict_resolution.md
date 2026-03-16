@@ -53,7 +53,7 @@ Ssot conflict resolution ≝ { ... }
 
 | 冲突类型 | 默认动作 | 解决逻辑 |
 | :--- | :--- | :--- |
-| **Orphan** | `QUARANTINE` | 将孤岛资产移动至 `06-Excrete/02-archive/orphans/`，并发出警报。 |
+| **Orphan** | `QUARANTINE` | 将孤岛资产移动至 `data/archive/02-archive/orphans/`，并发出警报。 |
 | **Missing** | `ALERT` | 标记资产为 `LOST`，请求 @Prime 确认是否从备份恢复。 |
 | **Mismatch** | `FORCE_ALIGN` | 以 `.layermap.yaml` 为准，自动更新文件 Frontmatter。 |
 
@@ -68,4 +68,4 @@ Ssot conflict resolution ≝ { ... }
 
 ## 元机制族引用
 
-- 元机制族引用：`05-Memory/05-knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`
+- 元机制族引用：`data/organs/memory/05-knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`

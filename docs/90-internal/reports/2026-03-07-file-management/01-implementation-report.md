@@ -113,10 +113,10 @@ Constraint: "[!!] Implementation reports must capture both rollout mechanics and
 **迁移详情**：
 
 #### 核心数据库（9个）
-- ✅ `nucleus/Z-Microkernel/data/sessions.db` → `data/db/core/sessions.db`
+- ✅ `nucleus/data/db/core/sessions.db` → `data/db/core/sessions.db`
 - ✅ `data/db/core/registry.db` → `data/db/core/registry.db`
-- ✅ `nucleus/Z-Microkernel/data/synapse_registry.db` → `data/db/core/synapse_registry.db`
-- ✅ `nucleus/Z-Microkernel/data/discovery.db` → `data/db/core/discovery.db`
+- ✅ `nucleus/data/db/core/synapse_registry.db` → `data/db/core/synapse_registry.db`
+- ✅ `nucleus/data/db/core/discovery.db` → `data/db/core/discovery.db`
 - ✅ `data/db/core/cognitive.db` → `data/db/core/cognitive.db`
 - ✅ `nucleus/Z_Microkernel/mesh/data/synapse_registry.db` → `data/db/core/synapse_registry_mesh.db`
 - ✅ `.crush/crush.db` → `data/db/core/crush.db` (+ WAL + SHM)
@@ -281,7 +281,7 @@ from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 **核心数据库更新**：
 ```python
 # 更新前
-db_path = "nucleus/Z-Microkernel/data/sessions.db"
+db_path = "nucleus/data/db/core/sessions.db"
 
 # 更新后
 db_path = str(ProjectPaths.get_core_db_path("sessions.db"))
@@ -290,7 +290,7 @@ db_path = str(ProjectPaths.get_core_db_path("sessions.db"))
 **器官数据库更新**：
 ```python
 # 更新前
-db_path = "organs/D-Economy/data/ACT-metabolic.db"
+db_path = "data/organs/economy/ACT-metabolic.db"
 
 # 更新后
 db_path = str(ProjectPaths.get_db_path("economy", "metabolic.db"))
@@ -525,7 +525,7 @@ crontab -e
 
 ### 3. 清理旧数据库文件（可选）
 验证系统正常运行后，可以删除旧位置的数据库文件：
-- `nucleus/Z-Microkernel/data/*.db`
+- `nucleus/data/db/core/*.db`
 - `organs/D-*/data/*.db`
 
 ### 4. 定期监控

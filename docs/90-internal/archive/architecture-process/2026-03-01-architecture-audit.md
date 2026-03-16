@@ -110,10 +110,10 @@ tests/unit/D-Execution/test_safety_tasks.db
 
 **发现的空 data/ 目录**:
 ```
-tests/nucleus/Z-Microkernel/data/
-tests/organs/D-Economy/data/
-tests/organs/D-Execution/data/
-tests/organs/D-Memory/data/
+tests/nucleus/data/db/core/
+tests/data/organs/economy/
+tests/data/organs/execution/
+tests/data/organs/memory/
 tests/organs/D-Test/data/
 tests/organs/arbitrator.py/data/
 tests/organs/capability_matcher.py/data/

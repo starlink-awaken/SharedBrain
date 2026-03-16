@@ -81,5 +81,5 @@ Layer: L2
 ## 5. 接管流程 (Handover Process)
 
 1.  **状态封存**: PAO 保存当前所有堆栈、内存变量和 Event Log。
-2.  **中断广播**: 在 `05-Memory/02-state/bulletin.md` 发布最高优先级的 **TAKEOVER** 消息。
+2.  **中断广播**: 在 `data/organs/memory/02-state/bulletin.md` 发布最高优先级的 **TAKEOVER** 消息。
 3.  **强制静默**: PAO 停止所有自驱动进程，进入 Read-only 模式，等待 INT0 指令。

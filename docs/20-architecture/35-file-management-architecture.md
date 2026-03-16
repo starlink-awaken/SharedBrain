@@ -48,7 +48,7 @@ Constraint: "[!!]" (Zero_Manual_Maintenance + Layered_Storage + Lifecycle_Automa
 
 **P1 - 数据库文件分散** (TL4)
 - 38个数据库文件分散在多个目录
-- 最大文件: `organs/D-Economy/data/ACT-metabolic.db` (137.44 MB)
+- 最大文件: `data/organs/economy/ACT-metabolic.db` (137.44 MB)
 - 影响: 备份困难、数据迁移复杂、无法统一管理
 
 **P2 - 配置文件组织混乱** (TL3)

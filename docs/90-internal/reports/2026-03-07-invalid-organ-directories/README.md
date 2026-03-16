@@ -74,11 +74,11 @@ $ find organs -maxdepth 1 -type d -name "*.py" | wc -l
 
 # 确认正常目录存在
 $ ls -d organs/D-*/data/
-organs/D-Economy/data/
-organs/D-Execution/data/
+data/organs/economy/
+data/organs/execution/
 organs/D-Genesis/data/
-organs/D-Immunity/data/
-organs/D-Memory/data/
+data/organs/immunity/
+data/organs/memory/
 ...
 
 # 测试通过

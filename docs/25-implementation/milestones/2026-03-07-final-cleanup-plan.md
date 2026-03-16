@@ -116,7 +116,7 @@ Constraint: "[!!]" (关键约束)
 
 **当前状态**:
 ```
-旧位置: nucleus/Z-Microkernel/data/*.db
+旧位置: nucleus/data/db/core/*.db
 新位置: data/db/core/*.db
 ```
 
@@ -145,7 +145,7 @@ Constraint: "[!!]" (关键约束)
 3. **验证功能** - 确保所有功能正常
 4. **同步数据** - 将旧位置的最新数据同步到新位置
 5. **删除旧文件** - 删除旧位置的数据库文件
-6. **删除旧目录** - 删除 `nucleus/Z-Microkernel/data/` 目录
+6. **删除旧目录** - 删除 `nucleus/data/db/core/` 目录
 
 ### 2.2 配置文件迁移
 

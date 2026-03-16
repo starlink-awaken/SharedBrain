@@ -72,7 +72,7 @@ Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 
 ### Step 7: 认知总结 (Summary)
 - **动作**: 记录演化过程中的关键启发与阻碍。
-- **存储**: `05-Memory/06-learnings/`。
+- **存储**: `data/organs/memory/06-learnings/`。
 
 ### Step 8: 公理提炼 (Refine)
 - **动作**: 通过反向传播将成功的修正模式固化为治理标准。

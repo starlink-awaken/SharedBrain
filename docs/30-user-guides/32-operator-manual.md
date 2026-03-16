@@ -139,11 +139,11 @@ up safely while the daemon is running using `sqlite3 .backup`.
 
 | Path | Contents |
 |------|----------|
-| `organs/D-Execution/data/tasks.db` | All task history, stages, and results |
-| `organs/D-Execution/data/execution.db` | Worker assignments and runs |
-| `organs/D-Memory/data/fact_graph.db` | Persistent knowledge facts |
+| `data/organs/execution/tasks.db` | All task history, stages, and results |
+| `data/organs/execution/execution.db` | Worker assignments and runs |
+| `data/organs/memory/fact_graph.db` | Persistent knowledge facts |
 | `data/db/organs/memory/nks_graph.db` | Neuro-knowledge structure |
-| `organs/D-Memory/data/traces.db` | Execution trace history |
+| `data/organs/memory/traces.db` | Execution trace history |
 | `data/sessions.db` | Session history |
 | `data/discovery.db` | Node discovery records |
 
@@ -161,11 +161,11 @@ mkdir -p "$BACKUP_DIR"
 BOS_ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 
 DATABASES=(
-  "organs/D-Execution/data/tasks.db"
-  "organs/D-Execution/data/execution.db"
-  "organs/D-Memory/data/fact_graph.db"
+  "data/organs/execution/tasks.db"
+  "data/organs/execution/execution.db"
+  "data/organs/memory/fact_graph.db"
   "data/db/organs/memory/nks_graph.db"
-  "organs/D-Memory/data/traces.db"
+  "data/organs/memory/traces.db"
   "data/sessions.db"
   "data/discovery.db"
 )
@@ -193,11 +193,11 @@ can produce a corrupt backup.
 ./bin/bos daemon stop
 
 # Step 2: Copy the backup file into place
-cp "$HOME/bos-backups/<timestamp>/tasks.db" organs/D-Execution/data/tasks.db
+cp "$HOME/bos-backups/<timestamp>/tasks.db" data/organs/execution/tasks.db
 
 # Step 3: Remove stale WAL/SHM files (they belong to the previous session)
-rm -f organs/D-Execution/data/tasks.db-wal
-rm -f organs/D-Execution/data/tasks.db-shm
+rm -f data/organs/execution/tasks.db-wal
+rm -f data/organs/execution/tasks.db-shm
 
 # Step 4: Restart
 ./bin/bos daemon start

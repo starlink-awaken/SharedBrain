@@ -193,7 +193,7 @@ DK-SI03:
     - "BaseMembrane: authorized_locations list for subprocess calls"
     - "Capability restrictions: disable dangerous stdlib functions"
     - "Quarantine directory: data/organs/immunity/quarantine/"
-    - "Audit log: append-only SQLite at organs/D-Immunity/data/audit_log.db"
+    - "Audit log: append-only SQLite at data/organs/immunity/audit_log.db"
   source_roles: ["SandboxWarden", "MutationAlchemist"]
   tags: ["sandbox", "isolation", "audit-hooks"]
 
@@ -235,7 +235,7 @@ DK-E01:
     - "Metabolic tax: every BaseMembrane operation deducts EU"
     - "BaseMembrane._deduct_metabolic_tax(eu_cost) method"
     - "Budget allocation: organs receive EU budgets per cycle"
-    - "EU ledger: append-only SQLite at organs/D-Economy/data/"
+    - "EU ledger: append-only SQLite at data/organs/economy/"
   source_roles: ["EnergyForecaster", "EnergyAuditor"]
   tags: ["eu-accounting", "metabolic-tax", "energy"]
 

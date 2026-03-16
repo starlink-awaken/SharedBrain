@@ -73,10 +73,10 @@ errors = index.get_error_codes()
 
 | 域 | 日志位置 | 说明 |
 |----|---------|------|
-| D-Execution | `organs/D-Execution/data/execution.log` | 执行日志，Agent 启动/停止、Tool 调用 |
-| D-Economy | `organs/D-Economy/data/economy.log` | 经济日志，EU 扣费/充值、奖惩 |
-| D-Immunity | `organs/D-Immunity/data/threats.log` | 安全日志，威胁检测 |
-| D-Logos | `organs/D-Logos/data/alignment.log` | 对齐日志，扫描/差异分析 |
+| D-Execution | `data/organs/execution/execution.log` | 执行日志，Agent 启动/停止、Tool 调用 |
+| D-Economy | `data/organs/economy/economy.log` | 经济日志，EU 扣费/充值、奖惩 |
+| D-Immunity | `data/organs/immunity/threats.log` | 安全日志，威胁检测 |
+| D-Logos | `data/organs/logos/alignment.log` | 对齐日志，扫描/差异分析 |
 
 ### 日志格式示例
 

@@ -558,7 +558,7 @@ python3 D-Immunity/tests/test_immunity_guard.py
 import os
 state_file = os.path.join(
     os.environ.get("BOS_ROOT", "."),
-    "organs/D-Immunity/data/safe_mode.flag"
+    "data/organs/immunity/safe_mode.flag"
 )
 
 if os.path.exists(state_file):

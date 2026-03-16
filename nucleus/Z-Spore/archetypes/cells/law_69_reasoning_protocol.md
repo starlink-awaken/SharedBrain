@@ -215,7 +215,7 @@ Worker 执行 Protocol-T 时应使用标准模板：
 
 - **模板位置**: `03-Organs/stem_cell/incubation/templates/ten-pillar-template.md`
 - **使用方式**: 复制模板，填写各柱分析，计算覆盖度
-- **输出位置**: 嵌入任务交付文件或独立存档至 `05-Memory/09-audit/feedback/`
+- **输出位置**: 嵌入任务交付文件或独立存档至 `data/organs/memory/09-audit/feedback/`
 
 ---
 

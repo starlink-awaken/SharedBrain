@@ -61,7 +61,7 @@ Constraint: "[!!]" (关键约束)
 - 共删除 **18 个** 空的 `data/` 目录
 - 包括：
   - `tests/organs/*/data/` (16 个)
-  - `tests/organs/D-Economy/data/`
+  - `tests/data/organs/economy/`
   - `tests/organs/D-Test/data/`
 
 #### 删除的运行时目录

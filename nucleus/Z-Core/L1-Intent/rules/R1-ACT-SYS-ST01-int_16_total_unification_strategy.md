@@ -166,7 +166,7 @@ EXPRESSION   → Feedback/Adaptation (04-governance, 00-origin)
 - Automated hourly audits verify each pillar's compliance chain
 - Drift detected → automatic alert to In-situ Governor
 - Governor determines: auto-correct or escalate to @Prime
-- All corrections logged in `/05-Memory/05-knowledge/audit-trail/`
+- All corrections logged in `/data/organs/memory/05-knowledge/audit-trail/`
 
 ---
 
@@ -224,7 +224,7 @@ EXPRESSION   → Feedback/Adaptation (04-governance, 00-origin)
 ```yaml
 PropertyChecks:
   Faithfulness:
-    - Rule: Output must cite sources from 05-Memory/05-knowledge/
+    - Rule: Output must cite sources from data/organs/memory/05-knowledge/
     - Check: No hallucinated references
     - Action: Reject if citation unverifiable
 
@@ -274,7 +274,7 @@ Evaluator:
 MemoryArchitecture:
   # Unbounded Artifact Storage (Read-Only)
   ArtifactStore:
-    Path: /05-Memory/01-feedback/
+    Path: /data/organs/memory/01-feedback/
     Content: Raw transcripts, session logs, decision records
     Policy: Append-only, immutable after 24h
     Risk: Can contain noise, contradictions, errors
@@ -512,32 +512,32 @@ MetricsCollected:
   TaskSuccessRate:
     Target: >= 98%
     Trigger: Falls below → investigate
-    Tracking: /05-Memory/05-knowledge/metrics/daily.md
+    Tracking: /data/organs/memory/05-knowledge/metrics/daily.md
 
   HallucinationRate:
     Target: < 0.5%
     Trigger: Exceeds → active-zero recalibration
-    Tracking: /05-Memory/05-knowledge/metrics/hallucinations.md
+    Tracking: /data/organs/memory/05-knowledge/metrics/hallucinations.md
 
   MemoryDriftRate:
     Target: < 0.1% per day
     Trigger: Exceeds → state compression refresh
-    Tracking: /05-Memory/05-knowledge/metrics/drift.md
+    Tracking: /data/organs/memory/05-knowledge/metrics/drift.md
 
   DecisionLatency:
     Target: < 50ms per cycle
     Trigger: Exceeds → resource scaling alert
-    Tracking: /05-Memory/05-knowledge/metrics/latency.md
+    Tracking: /data/organs/memory/05-knowledge/metrics/latency.md
 
   L0ComplianceScore:
     Target: 100%
     Trigger: Falls below → Governor escalation
-    Tracking: /05-Memory/05-knowledge/metrics/compliance.md
+    Tracking: /data/organs/memory/05-knowledge/metrics/compliance.md
 
   SelfHealingAttempts:
     Target: Log all
     Trigger: > 3 fails for same issue → escalate
-    Tracking: /05-Memory/05-knowledge/metrics/self-healing.md
+    Tracking: /data/organs/memory/05-knowledge/metrics/self-healing.md
 
   # Recovery Metrics
   MeanTimeToDetect (MTTD):
@@ -683,7 +683,7 @@ LARProtocol:
 ### 5.3 LAR Integration Points
 
 **Automated Triggers:**
-- Daily audit report → `/05-Memory/05-knowledge/audit/daily-lar.md`
+- Daily audit report → `/data/organs/memory/05-knowledge/audit/daily-lar.md`
 - Drift detected → Governor review → correction or escalation
 - RFC approval → includes LAR impact assessment
 - Quarterly review → comprehensive realignment if needed
@@ -923,11 +923,11 @@ Risk: PAO engine makes catastrophic decisions
 2. **LayerMap Remediation System**
    - File: `02-Law/03-standards/lar-protocol.md` (spec)
    - File: `03-Organs/02-systems/lar-engine.py` (implementation)
-   - Audit schedule: Hourly, logged to `/05-Memory/05-knowledge/audit/`
+   - Audit schedule: Hourly, logged to `/data/organs/memory/05-knowledge/audit/`
    - Validation: First audit run successfully
 
 3. **Active-Zero Memory System**
-   - File: `05-Memory/03-architecture/active-zero-spec.md`
+   - File: `data/organs/memory/03-architecture/active-zero-spec.md`
    - File: `03-Organs/02-systems/active-zero-engine.py`
    - State structure: Implement JSON schema for bounded state
    - Validation: Hallucination detection working
@@ -948,13 +948,13 @@ Risk: PAO engine makes catastrophic decisions
 
 6. **AWQA System**
    - File: `02-Law/03-standards/awqa-protocol.md`
-   - Metrics dashboard: `/05-Memory/05-knowledge/metrics/`
+   - Metrics dashboard: `/data/organs/memory/05-knowledge/metrics/`
    - Alert system: Integrate with Governor escalation
    - Validation: Self-healing workflow restored after failure
 
 7. **Mind-Body-Memory-World-Expression Integration**
    - Update: `01-Mind/TOTAL_UNIFICATION_STRATEGY.md` with mappings
-   - Create: `05-Memory/architecture-singularity-map.md` (visualization)
+   - Create: `data/organs/memory/architecture-singularity-map.md` (visualization)
    - Link: All 10 pillars to unified loop
    - Validation: Complete trace from any pillar to L0
 
@@ -962,7 +962,7 @@ Risk: PAO engine makes catastrophic decisions
 
 - Update: `SOUL.md` with Epoch Alpha protocols
 - Update: `AGENTS.md` with new autonomous structures
-- Create: `/05-Memory/05-knowledge/playbooks/` for common scenarios
+- Create: `/data/organs/memory/05-knowledge/playbooks/` for common scenarios
 - Create: Troubleshooting guides for escalation paths
 
 ---
@@ -971,7 +971,7 @@ Risk: PAO engine makes catastrophic decisions
 
 ### 8.1 Weekly Dashboard (Real-Time Monitoring)
 
-**Location:** `/05-Memory/05-knowledge/dashboards/weekly-scorecard.md`
+**Location:** `/data/organs/memory/05-knowledge/dashboards/weekly-scorecard.md`
 
 ```markdown
 ---
@@ -1016,7 +1016,7 @@ Trend: ↗️ +8 points this week (steady improvement)
 
 ### 8.2 Monthly Executive Report
 
-**Location:** `/06-Excrete/01-06-Excrete/01-reports/epoch-alpha-progress-YYYYMM.md`
+**Location:** `/data/archive/01-data/archive/01-reports/epoch-alpha-progress-YYYYMM.md`
 
 Includes:
 - Phase completion status
@@ -1087,7 +1087,7 @@ Recovery Time: <10 min
 
 ### 10.2 Post-Incident Learning
 
-All incidents logged to `/05-Memory/05-knowledge/incidents/` with:
+All incidents logged to `/data/organs/memory/05-knowledge/incidents/` with:
 - Timeline & root cause
 - Detection method & response time
 - Recovery procedure
@@ -1170,10 +1170,10 @@ SharedBrain/
 │   └── 03-workers/
 │       └── governor-core.md
 │
-├── 05-Memory/
+├── data/organs/memory/
 │   └── architecture-singularity-map.md
 │
-├── 05-Memory/
+├── data/organs/memory/
 │   ├── 02-knowledge/
 │   │   ├── audit/
 │   │   │   └── daily-lar.md (auto-generated)
@@ -1198,8 +1198,8 @@ SharedBrain/
 │       ├── pao-engine.py
 │       └── awqa-monitor.py
 │
-└── 06-Excrete/
-    └── 06-Excrete/01-06-Excrete/01-reports/
+└── data/archive/
+    └── data/archive/01-data/archive/01-reports/
         └── epoch-alpha-progress-YYYYMM.md
 ```
 

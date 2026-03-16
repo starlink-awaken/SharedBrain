@@ -44,7 +44,7 @@ SharedBrain B-OS 在 Epoch Gamma 阶段正式确立了多节点 P2P 联邦网络
 目前代码库中存在大量类似以下的硬编码：
 ```python
 import sqlite3
-db_path = os.path.join(os.environ.get("BOS_ROOT", "."), "organs/D-Memory/data/fact_graph.db")
+db_path = os.path.join(os.environ.get("BOS_ROOT", "."), "data/organs/memory/fact_graph.db")
 conn = sqlite3.connect(db_path)
 ```
 **问题点：**

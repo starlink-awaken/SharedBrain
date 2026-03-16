@@ -90,7 +90,7 @@ def _ensure_data_directory(self) -> None:
 1. 分割路径：`["organs", "D-Economy", "organs", "energy_ledger.py"]`
 2. 找到第一个 `"organs"` 的索引：`0`
 3. 取 `idx + 1` 位置的值作为 `domain_dir`：`"D-Economy"` ✅
-4. 创建目录：`organs/D-Economy/data/` ✅
+4. 创建目录：`data/organs/economy/` ✅
 
 ### 4. 历史遗留问题
 
@@ -204,14 +204,14 @@ $ ls -d organs/*.py/ 2>/dev/null | wc -l
 
 ```bash
 $ ls -d organs/D-*/data/
-organs/D-Economy/data/
-organs/D-Excretion/data/
-organs/D-Execution/data/
+data/organs/economy/
+data/organs/excretion/
+data/organs/execution/
 organs/D-Gateway/data/
 organs/D-Genesis/data/
-organs/D-Immunity/data/
-organs/D-Logos/data/
-organs/D-Memory/data/
+data/organs/immunity/
+data/organs/logos/
+data/organs/memory/
 ```
 
 ## 影响范围

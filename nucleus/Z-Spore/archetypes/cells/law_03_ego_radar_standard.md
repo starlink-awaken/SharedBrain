@@ -39,7 +39,7 @@ Tags:
 Ego_Radar ≝ { Dimensions, Metric_Logic, Persistence }
 Dimensions ≝ { Cognition, Execution, Governance, Metabolism, Proactivity, ... }
 Metric_Logic ≝ EXP_System ∧ Auto_Level_Up
-Persistence ≝ fs://05-Memory/02-state/ego-radar.json
+Persistence ≝ fs://data/organs/memory/02-state/ego-radar.json
 □ (System_Action → Σ EXP_Gain)
 Constraint: "[!!] (No_Unrecorded_Growth)"
 ```

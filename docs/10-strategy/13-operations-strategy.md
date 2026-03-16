@@ -79,7 +79,7 @@ export BOS_LLM_MODEL="gpt-4o-mini"
 | `/tmp/sharedbrain/shared` | `BOS_SHARED_DIR` | 跨 Worker 共享数据 |
 | `/tmp/sharedbrain/staging` | `BOS_STAGING_DIR` | 待审任务暂存 |
 | `/tmp/sharedbrain/quarantine` | `BOS_QUARANTINE_DIR` | 隔离异常 Worker |
-| `organs/D-Immunity/data/ACT-audit.db` | `BOS_AUDIT_DB` | 审计日志 SQLite |
+| `data/organs/immunity/ACT-audit.db` | `BOS_AUDIT_DB` | 审计日志 SQLite |
 
 > ⚠️ **注意**: `/tmp/` 目录在系统重启后会被清空。生产环境必须将这些路径更改为持久化存储目录。
 

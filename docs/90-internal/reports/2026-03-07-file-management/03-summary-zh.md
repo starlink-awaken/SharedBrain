@@ -265,7 +265,7 @@ from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 **2. 核心数据库路径**：
 ```python
 # 旧代码
-db_path = "nucleus/Z-Microkernel/data/sessions.db"
+db_path = "nucleus/data/db/core/sessions.db"
 
 # 新代码
 db_path = str(ProjectPaths.get_core_db_path("sessions.db"))
@@ -274,7 +274,7 @@ db_path = str(ProjectPaths.get_core_db_path("sessions.db"))
 **3. 器官数据库路径**：
 ```python
 # 旧代码
-db_path = "organs/D-Economy/data/ACT-metabolic.db"
+db_path = "data/organs/economy/ACT-metabolic.db"
 
 # 新代码
 db_path = str(ProjectPaths.get_db_path("economy", "metabolic.db"))
@@ -397,7 +397,7 @@ crontab -e
 
 ### 3. 清理旧数据库文件（可选）
 验证系统正常运行后，可以删除旧位置的数据库文件：
-- `nucleus/Z-Microkernel/data/*.db`
+- `nucleus/data/db/core/*.db`
 - `organs/D-*/data/*.db`
 
 ### 4. 定期监控

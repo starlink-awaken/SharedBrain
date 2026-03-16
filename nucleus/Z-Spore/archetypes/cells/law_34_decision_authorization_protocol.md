@@ -25,7 +25,7 @@ Tags:
 - system-core
 ---
 
-> Meta-Mechanism Reference: 05-Memory/05-knowledge/distilled/active/rfc-discussion-to-protocol-mechanism-20260216.md
+> Meta-Mechanism Reference: data/organs/memory/05-knowledge/distilled/active/rfc-discussion-to-protocol-mechanism-20260216.md
 
 ## 0. 形式化摘要 ≝
 
@@ -82,9 +82,9 @@ The Decision Authorization Protocol (DAP) implements the Decision Transparency S
 In emergency situations (System Collapse, Security Breach):
 1.  **Trigger**: @Prime or @Board (Unanimous).
 2.  **Action**: Suspend normal protocols.
-3.  **Record**: Log "Override Event" in `05-Memory/02-state/bulletin.md`.
+3.  **Record**: Log "Override Event" in `data/organs/memory/02-state/bulletin.md`.
 4.  **Restore**: Return to normal state ASAP.
 
 ## 元机制族引用
 
-- 元机制族引用：`05-Memory/05-knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`
+- 元机制族引用：`data/organs/memory/05-knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`

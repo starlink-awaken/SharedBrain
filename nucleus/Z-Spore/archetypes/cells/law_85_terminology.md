@@ -99,7 +99,7 @@ Terminology : Standard
   - `ask` 指令: 1.0 EU/次
   - 高负载操作: 动态计费
   - 后台脉冲: 0.1 EU/5min
-- **引用**: ``05-Memory/05-knowledge/distilled/active/rfc-034-agent-economy-protocol-20260227.md``
+- **引用**: ``data/organs/memory/05-knowledge/distilled/active/rfc-034-agent-economy-protocol-20260227.md``
 
 #### Nectar (奖励积分)
 - **定义**: 高质量交付的奖励积分，用于能力晋升
@@ -189,13 +189,13 @@ Terminology : Standard
 - **定义**: 提案驱动开发，所有重大变更必须通过 RFC
 - **流程**: 提案 → 审议 → 实施 → 复盘
 - **工具**: `./brain pdd-status`, `./brain propose`, `./brain close`
-- **引用**: ``05-Memory/05-knowledge/distilled/active/rfc-020-pdd-engine.md``
+- **引用**: ``data/organs/memory/05-knowledge/distilled/active/rfc-020-pdd-engine.md``
 
 #### HIVE_CORE
 - **定义**: 核心数据库，存储系统状态和元数据
 - **位置**: `03-Organs/01-hive/HIVE_CORE.db`
 - **内容**: RFC 状态、任务追踪、事件日志、能力注册
-- **备份**: 自动备份至 `05-Memory/11-backups/`
+- **备份**: 自动备份至 `data/organs/memory/11-backups/`
 
 #### Pro-GENE (Procedural Gene)
 - **定义**: 逻辑基因，可复用的系统逻辑片段
@@ -203,7 +203,7 @@ Terminology : Standard
   - 自包含（Self-contained）
   - 可组合（Composable）
   - 可演化（Evolvable）
-- **存储**: `05-Memory/06-genes/`
+- **存储**: `data/organs/memory/06-genes/`
 - **引用**: ``02-Law/02-protocols/pro-gene-protocol.md``
 
 ---
@@ -283,14 +283,14 @@ Terminology : Standard
 #### L3 (Execution Layer)
 - **名称**: 执行层
 - **内容**: 角色、上下文、活跃项目
-- **目录**: `04-Action/`, `05-Memory/`
+- **目录**: `04-Action/`, `data/organs/memory/`
 - **约束**: 实施层，频繁变更
 - **成熟度**: 88-92%
 
 #### L4 (Operational Layer)
 - **名称**: 运营层
 - **内容**: 记忆、基础设施、输出、支持
-- **目录**: `05-Memory/`, `03-Organs/`, `06-Excrete/`, `03-Organs/`
+- **目录**: `data/organs/memory/`, `03-Organs/`, `data/archive/`, `03-Organs/`
 - **约束**: 持久化层，最灵活
 - **成熟度**: 75-95%
 
@@ -520,4 +520,4 @@ Terminology : Standard
 _"术语是思想的容器，定义是理解的起点。"_
 
 ---
-*Meta-Mechanism: 05-Memory/05-knowledge/distilled/sealed/pack--egmp-meta-mechanisms--20260216**
+*Meta-Mechanism: data/organs/memory/05-knowledge/distilled/sealed/pack--egmp-meta-mechanisms--20260216**

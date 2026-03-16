@@ -402,4 +402,4 @@ AGENT wants to modify system_config.yaml
 
 ## 元机制族引用
 
-- 元机制族引用：`05-Memory/05-knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`
+- 元机制族引用：`data/organs/memory/05-knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`

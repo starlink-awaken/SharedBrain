@@ -65,4 +65,4 @@ SharedBrain 的交互应具备“呼吸感”与“对称性”，拒绝机械�
 
 ## 元机制族引用
 
-- 元机制族引用：`05-Memory/05-knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`
+- 元机制族引用：`data/organs/memory/05-knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`

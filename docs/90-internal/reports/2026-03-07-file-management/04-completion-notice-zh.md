@@ -122,11 +122,11 @@ crontab -e
 验证系统正常运行后，可以删除旧位置的数据库文件：
 ```bash
 # 备份后删除
-rm -f nucleus/Z-Microkernel/data/*.db*
-rm -f organs/D-Economy/data/*.db*
-rm -f organs/D-Immunity/data/*.db*
-rm -f organs/D-Memory/data/*.db*
-rm -f organs/D-Execution/data/*.db*
+rm -f nucleus/data/db/core/*.db*
+rm -f data/organs/economy/*.db*
+rm -f data/organs/immunity/*.db*
+rm -f data/organs/memory/*.db*
+rm -f data/organs/execution/*.db*
 ```
 
 ### 4. 定期监控（推荐）

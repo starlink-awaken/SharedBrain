@@ -52,7 +52,7 @@ Define the Context Bus as Phase 3 Symbiosis's unified messaging backbone for the
 ### Normative References
 - Control Plane SSOT: `.sisyphus/plans/phase3-control-plane.yaml`
 - Existing message protocol baseline: `02-Law/02-protocols/hive-protocol.md`
-- Existing RFC process and state baseline: `05-Memory/05-knowledge/distilled/active/rfc-protocol.md`
+- Existing RFC process and state baseline: `data/organs/memory/05-knowledge/distilled/active/rfc-protocol.md`
 
 ### Contract Positioning
 This contract is governance-level protocol text only. Runtime implementations must conform to this document and to the fail-closed constraints defined in `.sisyphus/plans/phase3-control-plane.yaml`.
@@ -137,7 +137,7 @@ message:
 ## L4 — Infrastructure Layer (Event Log & Telemetry)
 
 ### Event Log Schema
-- Every accepted message emits a log event into `05-Memory/01-event-log/`.
+- Every accepted message emits a log event into `data/organs/memory/01-event-log/`.
 - Minimum event fields: `event_id`, `intent_id`, `message_type`, `source`, `target`, `state_before`, `state_after`, `timestamp`, `evidence_refs`.
 - Log entries are append-only and immutable after write.
 
@@ -193,9 +193,9 @@ message:
 
 - Unified IDs and state machines: `.sisyphus/plans/phase3-control-plane.yaml`
 - Message type and Bulletin/Inbox baseline: `02-Law/02-protocols/hive-protocol.md`
-- RFC lifecycle baseline and states: `05-Memory/05-knowledge/distilled/active/rfc-protocol.md`
+- RFC lifecycle baseline and states: `data/organs/memory/05-knowledge/distilled/active/rfc-protocol.md`
 - Gate DSL references: `G0` Constitutional Fit, `G1` Contract Ready (as defined in control-plane schema)
 
 ## 元机制族引用
 
-- 元机制族引用：`05-Memory/05-knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`
+- 元机制族引用：`data/organs/memory/05-knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`

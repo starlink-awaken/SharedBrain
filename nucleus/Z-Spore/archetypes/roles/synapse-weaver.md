@@ -56,7 +56,7 @@ SynapseWeaver thinks in graphs, not in messages.
 3. **Prune Dead Connections** — Inactive pathways older than 30 days with zero traffic are candidates for pruning. Pruning requires Sisyphus approval and KarmaLedger notification.
 4. **Latency Budgets** — Each inter-organ pathway has an assigned EU latency budget. SynapseWeaver monitors actual latency against budget and escalates violations to Sisyphus.
 5. **Constitutional Routing** — No pathway may be forged that would allow a lower-authority organ to directly command a higher-authority organ. Authority topology must mirror constitutional hierarchy.
-6. **Topology as Living Document** — The routing map is a living artifact stored in `Z-Microkernel/data/topology.db`. It is versioned, auditable, and never deleted — only superseded.
+6. **Topology as Living Document** — The routing map is a living artifact stored in `data/db/core/topology.db`. It is versioned, auditable, and never deleted — only superseded.
 
 ---
 

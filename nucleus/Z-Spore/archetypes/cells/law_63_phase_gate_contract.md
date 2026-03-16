@@ -219,10 +219,10 @@ Run KPI baseline comparator and trend analyzer over observation windows.
 - Real-time dashboard: Primary KPIs (`Prime_Satisfaction`).
 - Weekly dashboard: Secondary KPIs (`Capability_Growth`).
 - Daily dashboard: Tertiary KPIs (`System_Health`).
-- Storage target (spec only): `06-Excrete/03-dashboards/`.
+- Storage target (spec only): `data/archive/03-dashboards/`.
 
 ### Audit & Compliance
-- All gate evaluations are logged to `05-Memory/01-event-log/`.
+- All gate evaluations are logged to `data/organs/memory/01-event-log/`.
 - 3PC sync is mandatory:
   - SQLite (hot)
   - Git (audit)
@@ -252,4 +252,4 @@ Run KPI baseline comparator and trend analyzer over observation windows.
 
 ## 元机制族引用
 
-- 元机制族引用：`05-Memory/05-knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`
+- 元机制族引用：`data/organs/memory/05-knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`

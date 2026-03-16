@@ -44,7 +44,7 @@ class TestRoleStorage(unittest.TestCase):
 
         # Create schema manually since we don't have the migration script hooked up in the class
         # But we can use the schema file
-        schema_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../organs/D-Memory/data/schema/roles_schema.sql"))
+        schema_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../data/organs/memory/schema/roles_schema.sql"))
 
         with open(schema_path) as f:
             schema_sql = f.read()

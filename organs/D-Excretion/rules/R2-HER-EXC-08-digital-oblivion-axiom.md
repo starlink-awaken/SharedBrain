@@ -31,7 +31,7 @@ Constraint: "[!!] (No_Infinite_Accumulation)"
 
 ## 2. 裁剪协议 (Pruning Protocol)
 - **活跃度衰减**: 知识节点（Knowledge Node）自生成起拥有初始活跃度。每次被 `ThoughtDistiller` 或 `WorkerOrchestrator` 引用时增加活跃度。随时间推移，活跃度按指数衰减。
-- **冷归档 (Cold Storage)**: 当活跃度低于阈值，资产被转移至 `06-Excrete/02-archive/deep_frozen/`。
+- **冷归档 (Cold Storage)**: 当活跃度低于阈值，资产被转移至 `data/archive/02-archive/deep_frozen/`。
 - **二次浓缩 (Secondary Distillation)**: 对于同类别的冷归档知识，触发后台 Daemon 进行高比例压缩合成，释放物理空间。
 - **[!] 豁免权**: 带有 `Protection: SACRED` 或属于 `00-Soul`, `01-Mind`, `02-Law` 核心架构的资产，永远豁免于遗忘曲线。
 

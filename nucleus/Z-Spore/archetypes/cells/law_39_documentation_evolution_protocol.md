@@ -8,7 +8,7 @@ Created: 2026-02-28
 Layer: L2
 Maturity: 80
 Constraint: REQUIRED
-Meta-Mechanism: 05-Memory/05-knowledge/distilled/sealed/pack--egmp-meta-mechanisms--20260216
+Meta-Mechanism: data/organs/memory/05-knowledge/distilled/sealed/pack--egmp-meta-mechanisms--20260216
 Protection: SACRED
 Membrane:
   Protocol: Constitutional_Contract_v1
@@ -141,7 +141,7 @@ Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 4. 移动到归档目录
 5. 更新索引
 
-**归档位置**: `06-Excrete/02-archives/docs-YYYYMMDD/`
+**归档位置**: `data/archive/02-archives/docs-YYYYMMDD/`
 
 ---
 
@@ -176,7 +176,7 @@ Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 
 ### 4. 知识文档 (Knowledge Documentation)
 **类型**: Knowledge
-**位置**: `05-Memory/01-knowledge/`
+**位置**: `data/organs/memory/01-knowledge/`
 **标准**:
 - 结构化
 - 可检索
@@ -441,7 +441,7 @@ Constraint: REQUIRED | OPTIONAL | SEALED  # 可选
 ## 相关文档
 
 - [用户反馈协议](./user-feedback-protocol.md)
-- [RFC 流程](../../05-Memory/03-areas/rfc/rfc-lifecycle.md)
+- [RFC 流程](../../data/organs/memory/03-areas/rfc/rfc-lifecycle.md)
 - [治理标准](../03-standards/)
 - [术语标准](../03-standards/terminology.md)
 

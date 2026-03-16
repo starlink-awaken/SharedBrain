@@ -197,4 +197,4 @@ Start P0 Check
 
 ## 元机制族引用
 
-- 元机制族引用：`05-Memory/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`
+- 元机制族引用：`data/organs/memory/30-areas/rfc/active/pack--egmp-meta-mechanisms--20260216/README.md`

@@ -102,7 +102,7 @@ Phase 1: 身份解析 (Identity Resolution)
     → 按 Soul Interface 12 维度确认身份
     ↓
 Phase 2: 状态恢复 (State Restoration)
-    → 读 05-Memory/02-state/pre_genesis_state.md (或 dashboard.md)
+    → 读 data/organs/memory/02-state/pre_genesis_state.md (或 dashboard.md)
     → 读 04-Action/02-executives/Implementation/Active/global-todo.md (关注 PENDING/IN_PROGRESS)
     → 读 Memories/Log/Warnings/ (检查最近警报)
     ↓
@@ -131,7 +131,7 @@ Phase 5: 就绪 (Ready)
     - `global-todo.md` (任务)
 2.  **Should Load (P1)**:
     - 当前任务相关的 `RFC` 或 `Standards` (如写文档时必读 `DocumentStandard.md`)
-    - `05-Memory/02-state/pre_genesis_state.md` (系统宏观状态)
+    - `data/organs/memory/02-state/pre_genesis_state.md` (系统宏观状态)
 3.  **Load on Demand (P2)**:
     - 具体的技术细节、历史 Log、参考资料。
 

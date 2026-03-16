@@ -62,7 +62,7 @@ Constraint: "[!!]" (关键约束)
     *   解决 `sentence-transformers` 等冲突，锁定核心版本。
 *   **T1.2 目录结构清理**:
     *   移除项目根目录下的临时脚本 (`scripts/`, 散落的 `test_*.py`)。
-    *   强制归档旧文档与临时数据到 `organs/D-Excretion/data/archive/`。
+    *   强制归档旧文档与临时数据到 `data/organs/excretion/archive/`。
 *   **T1.3 统一接口定义**:
     *   在 `nucleus/` 下创建 `interfaces/` 包（作为 `Z-Microkernel` 的逻辑延伸但物理分离）。
     *   定义 `IWorker`, `IRole`, `IMemory`, `ISecurity` 等核心 ABC。

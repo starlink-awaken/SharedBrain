@@ -78,7 +78,7 @@ CommandStandard : Protocol
 - **CLI Gateway**: `./brain` script is the ONLY permitted entry point for system operations
 - **No Direct Calls**: Never invoke internal systems directly (e.g., `python 03-Organs/...`)
 - **Authorization Check**: Every command passes through `in-situ-governor` before execution
-- **Audit Trail**: All commands logged to `05-Memory/02-state/event_log.db`
+- **Audit Trail**: All commands logged to `data/organs/memory/02-state/event_log.db`
 
 ---
 
@@ -155,7 +155,7 @@ Every command must pass:
 2. **物理审计** (Physical Audit): Violates R/T/I rules? Check against Rule-R/T/I in `in_situ_governor.py`
 3. **可逆性评估** (Reversibility Assessment): Destructive actions controlled? Check `reversibility-matrix.md`
 4. **层级对齐** (Layer Alignment): No privilege escalation? Check `layer-hierarchy.md`
-5. **先例比对** (Precedent Comparison): Repeated known errors? Check `05-Memory/03-knowledge/failure-cases.md`
+5. **先例比对** (Precedent Comparison): Repeated known errors? Check `data/organs/memory/03-knowledge/failure-cases.md`
 
 ### 3.2 Execution State Machine
 
@@ -290,7 +290,7 @@ All new commands must:
 
 ## 元机制族引用
 
-- 元机制族引用：`05-Memory/05-knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`
+- 元机制族引用：`data/organs/memory/05-knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`
 
 #### ./brain gcpp
 - **作用**: 触发全域相干性传播引擎 (GCPP)。

@@ -121,7 +121,7 @@ graph LR
 
 ## 3. 产出物
 
-- **决策备忘录 (Decision Memo)**: 存入 `05-Memory/05-knowledge/Decisions/`。
+- **决策备忘录 (Decision Memo)**: 存入 `data/organs/memory/05-knowledge/Decisions/`。
 - **RFC (Request for Comments)**: 如果决策涉及标准变更，产出 RFC。
 - **任务清单 (Task List)**: 后续执行的 Action Items。
 
