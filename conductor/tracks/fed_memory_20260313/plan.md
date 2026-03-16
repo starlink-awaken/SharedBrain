@@ -1,9 +1,9 @@
 # Implementation Plan: Federated Memory Realization (TRK-FED-MEM)
 
-## Phase 1: Foundation & Schema Extension
+## Phase 1: Foundation & Schema Extension [checkpoint: c6ece68]
 - [x] Task: Extend SQLite `FactGraph` schema to support CRDT metadata (e.g., lamport clocks, source node IDs, and update vectors).
-- [~] Task: Implement foundational `bos://memory/fact/sync` and `bos://memory/fact/diff` URI routes.
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Foundation & Schema Extension' (Protocol in workflow.md)
+- [x] Task: Implement foundational `bos://memory/fact/sync` and `bos://memory/fact/diff` URI routes.
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Foundation & Schema Extension' (Protocol in workflow.md)
 
 ## Phase 2: Vectorized Incremental Sync Engine
 - [ ] Task: Implement vector-based diffing logic to efficiently identify knowledge gaps between nodes.
