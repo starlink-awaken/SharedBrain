@@ -158,7 +158,7 @@ class FactGraph(BaseMembrane):
                     else:
                         in_lamport = (existing["lamport_clock"] or 0) + 1 if existing else 1
                         in_node_id = os.environ.get("BOS_NODE_ID", "local")
-                        
+
                         # 本地写入时，时钟滴答
                         in_vc[in_node_id] = in_vc.get(in_node_id, 0) + 1
 
@@ -179,7 +179,7 @@ class FactGraph(BaseMembrane):
                         ex_dominates = all(ex_vc.get(k, 0) >= in_vc.get(k, 0) for k in all_keys) and any(ex_vc.get(k, 0) > in_vc.get(k, 0) for k in all_keys)
 
                         apply_update = False
-                        
+
                         if in_dominates:
                             apply_update = True  # 新数据是因果上的后来者
                         elif not ex_dominates:
@@ -229,7 +229,7 @@ class FactGraph(BaseMembrane):
                     if not _remote_sync:
                         sync_payload.append({
                             "sub": sub, "pred": pred, "obj": obj,
-                            "metadata": metadata, 
+                            "metadata": metadata,
                             "vector_clock": json.dumps(final_vc),
                             "lamport_clock": in_lamport or 1,
                             "source_node_id": in_node_id,

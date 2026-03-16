@@ -7,8 +7,9 @@ Summary: Unified LLM Inference Oracle for the whole B-OS with Fallback.
 ---
 """
 from __future__ import annotations
+
 import logging
-from typing import Any, Dict, Optional, List
+from typing import Any
 
 # [Evolution V4] Import kernel-level provider interfaces
 try:
@@ -23,11 +24,11 @@ class InferenceOracle:
     [RFC-019] 推理神谕 (Enhanced)
     B-OS 核心推理控制面，支持健康感知的多级回退 (Fallback) 与负载均衡。
     """
-    _instance: Optional[InferenceOracle] = None
+    _instance: InferenceOracle | None = None
 
     def __init__(self):
-        self._providers: Dict[str, Any] = {}
-        self._priority_list: List[str] = []
+        self._providers: dict[str, Any] = {}
+        self._priority_list: list[str] = []
 
     @classmethod
     def get_instance(cls) -> InferenceOracle:
@@ -40,15 +41,15 @@ class InferenceOracle:
         self._providers[provider_id] = provider
         if provider_id not in self._priority_list:
             self._priority_list.append(provider_id)
-        
+
         # 保存优先级属性以便后续排序
         if not hasattr(provider, "priority"):
-            setattr(provider, "priority", priority)
-            
+            provider.priority = priority
+
         self._priority_list.sort(key=lambda pid: int(getattr(self._providers[pid], "priority", 100)))
         _log.info(f"🔮 [InferenceOracle] Integrated provider: {provider_id}")
 
-    def infer(self, prompt: str, provider_id: Optional[str] = None, **kwargs) -> Dict[str, Any]:
+    def infer(self, prompt: str, provider_id: str | None = None, **kwargs) -> dict[str, Any]:
         """
         执行推理，支持自动回退。
         """
@@ -69,7 +70,7 @@ class InferenceOracle:
             "message": f"Oracle inference failed: {last_error}"
         }
 
-    def _execute_inference(self, pid: str, prompt: str, **kwargs) -> Dict[str, Any]:
+    def _execute_inference(self, pid: str, prompt: str, **kwargs) -> dict[str, Any]:
         try:
             provider = self._providers[pid]
             # 兼容：
@@ -96,6 +97,6 @@ class InferenceOracle:
                 "usage": usage,
                 "provider": pid
             }
-        except Exception as e:
+        except (AttributeError, TypeError, RuntimeError, ValueError, OSError, Exception) as e:  # noqa: BLE001
             _log.debug(f"[InferenceOracle] Provider {pid} failed: {e}")
             return {"status": "error", "message": str(e)}

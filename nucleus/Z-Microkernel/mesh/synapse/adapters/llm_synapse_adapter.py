@@ -23,7 +23,6 @@ from __future__ import annotations
 # 功能 ⊢ {Llm_Synapse, Synapse_Adapter, Adapter_Init}
 # =============================================================================
 # 🔌 LLM Synapse Adapter — bridges LLM capability into the Synapse bus
-import importlib
 import logging
 import threading
 from typing import Any
@@ -32,6 +31,7 @@ _log = logging.getLogger(__name__)
 
 from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
 from nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle import InferenceOracle
+
 
 class LLMSynapseAdapter(ISynapseWorker):
     """
@@ -111,17 +111,17 @@ class LLMSynapseAdapter(ISynapseWorker):
             res = self._oracle.infer(prompt=prompt, context=context)
             if res.get("status") != "success":
                 raise RuntimeError(res.get("message"))
-                
+
             self._call_count += 1
             self._deduct_eu(self.COST_PER_CALL)
-            
+
             # Map back to legacy response format
             result = {
                 "response": res.get("content"),
                 "model": res.get("model", self.model_name),
                 "usage": res.get("usage", {})
             }
-            
+
             return MessageEnvelope(
                 source="llm-synapse",
                 target=envelope.source,

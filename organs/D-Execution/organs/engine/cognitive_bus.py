@@ -163,9 +163,9 @@ class CognitiveBus(BaseMembrane):
             kwargs = {}
             if context: kwargs["context"] = context
             if schema: kwargs["schema"] = schema
-            
+
             res = oracle.infer(prompt, **kwargs)
-            
+
             if res.get("status") == "success":
                 return {
                     "response": res.get("content"),
