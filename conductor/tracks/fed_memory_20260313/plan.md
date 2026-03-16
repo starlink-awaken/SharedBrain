@@ -16,7 +16,7 @@
 - [x] Task: Implement tag-based Privacy Filters to restrict `LOCAL` knowledge from being synchronized.
 - [x] Task: Conductor - User Manual Verification 'Phase 3: Conflict Resolution & Privacy' (Protocol in workflow.md)
 
-## Phase 4: Observability & Daemon Integration
-- [ ] Task: Develop the `sync-status` TUI panel within the `bos memory` dashboard.
-- [ ] Task: Integrate the Federated Sync heartbeat into the core `bos_daemon` lifecycle.
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Observability & Daemon Integration' (Protocol in workflow.md)
+## Phase 4: Observability & Daemon Integration [checkpoint: 084b29e]
+- [x] Task: Develop the `sync-status` TUI panel within the `bos memory` dashboard.
+- [x] Task: Integrate the Federated Sync heartbeat into the core `bos_daemon` lifecycle.
+- [x] Task: Conductor - User Manual Verification 'Phase 4: Observability & Daemon Integration' (Protocol in workflow.md)
