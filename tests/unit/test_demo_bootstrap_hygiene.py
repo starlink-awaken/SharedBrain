@@ -20,76 +20,76 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEMO_BOOTSTRAP_CASES = {
     PROJECT_ROOT / "demos" / "bos_demo.py": "from bootstrap import configure_demo_imports",
     PROJECT_ROOT / "demos" / "01-quickstart" / "demo_01_system_boot.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "01-quickstart" / "demo_02_basic_cli.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "01-quickstart" / "demo_03_first_task.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "02-core-scenarios" / "demo_10_agent_lifecycle.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "02-core-scenarios" / "demo_11_14_core_scenarios.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "03-advanced" / "demo_20_23_advanced.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "04-integration" / "demo_30_31_integration.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "05-benchmark" / "demo_40_41_benchmark.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "07-industry-solutions" / "demo_60_64_industry.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "08-troubleshooting" / "demo_70_74_troubleshooting.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "09-integrations" / "demo_80_84_integrations.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "10-enterprise-solutions" / "demo_90_94_enterprise.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "11-startup-solutions" / "demo_100_104_startup.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "12-research-solutions" / "demo_110_114_research.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "13-government-solutions" / "demo_120_124_government.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "14-education-solutions" / "demo_130_134_education.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "06-business-scenarios" / "demo_50_54_business.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "06-business-scenarios" / "demo_50_54_business_real.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "06-business-scenarios" / "demo_real_execution.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "06-business-scenarios" / "demo_swarm_evolution.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "uri_router" / "demo_uri_router_metrics.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "uri_router" / "demo_enhanced_uri_router.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "04-integration" / "demo_p2p_swarm.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "examples" / "harness_v2" / "demo_basic.py": (
-        "from bootstrap import ensure_project_root_on_sys_path"
+        'with_name("bootstrap.py")'
     ),
 }
 QUICKSTART_DEMOS = [
@@ -135,6 +135,9 @@ def test_demo_entrypoints_use_shared_bootstrap_helpers() -> None:
     for demo_script, expected_import in DEMO_BOOTSTRAP_CASES.items():
         content = demo_script.read_text(encoding="utf-8")
         assert expected_import in content, demo_script.as_posix()
+        if demo_script.name != "bos_demo.py":
+            assert "spec_from_file_location(" in content, demo_script.as_posix()
+            assert "from bootstrap import ensure_project_root_on_sys_path" not in content, demo_script.as_posix()
         assert "sys.path.insert(" not in content, demo_script.as_posix()
         assert "tests.factories" not in content, demo_script.as_posix()
         assert "tests.benchmark.test_regression" not in content, demo_script.as_posix()

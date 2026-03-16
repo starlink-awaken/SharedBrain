@@ -27,9 +27,17 @@ Demo 03: 第一个任务执行演示
 前置条件：已完成系统启动和 CLI 配置
 """
 
+import importlib.util
 import time
+from pathlib import Path
 
-from bootstrap import ensure_project_root_on_sys_path
+bootstrap_path = Path(__file__).with_name("bootstrap.py")
+spec = importlib.util.spec_from_file_location("demos_bootstrap", bootstrap_path)
+if spec is None or spec.loader is None:
+    raise ImportError(f"Cannot load bootstrap helper from {bootstrap_path}")
+bootstrap_module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(bootstrap_module)
+ensure_project_root_on_sys_path = bootstrap_module.ensure_project_root_on_sys_path
 
 ensure_project_root_on_sys_path()
 
