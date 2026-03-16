@@ -14,7 +14,7 @@
 - [x] **动态熔断**：实现 `ImmunityGuard` 的 `quarantine_trace(trace_id)` 方法。 7483ad8
 - [x] **拦截器更新**：增强 `BaseMembrane._constraint_check`，检查当前 Trace 是否处于隔离状态。 4f1f7fc
 
-## 4. 验证与审计 (Validate)
+## 4. 验证与审计 (Validate) [checkpoint: b3233f2]
 - [x] 编写攻击脚本模拟“递归炸弹”。 92ac8bf
 - [x] 验证系统是否能在 1 秒内自动切断异常 Trace。 92ac8bf
 
