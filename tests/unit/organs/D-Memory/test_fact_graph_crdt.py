@@ -32,4 +32,45 @@ def test_fact_graph_schema_extension(tmp_path):
     assert fact["lamport_clock"] == 2
     assert json.loads(fact["metadata"])["updated"] is True
 
+def test_fact_graph_diff_and_sync(tmp_path):
+    db_a = str(tmp_path / "node_a.db")
+    db_b = str(tmp_path / "node_b.db")
+    
+    graph_a = FactGraph(db_path=db_a)
+    graph_b = FactGraph(db_path=db_b)
+    
+    # 1. Node A adds facts
+    os.environ["BOS_NODE_ID"] = "node-a"
+    graph_a.add_fact("Alice", "is", "Architect")
+    graph_a.add_fact("Bob", "is", "Builder")
+    
+    # 2. Get diff from Node A
+    # Use a very large timestamp to only rely on lamport clock for now
+    diff = graph_a.get_diff({"since_timestamp": 0.0, "since_lamport": 0})
+    assert diff["count"] == 2
+    
+    # 3. Apply diff to Node B
+    res = graph_b.apply_sync({"facts": diff["facts"]})
+    assert res["applied_count"] == 2
+    
+    # 4. Verify Node B has the facts
+    results = graph_b.query()
+    assert len(results) == 2
+    assert any(f["sub"] == "Alice" for f in results)
+    assert any(f["sub"] == "Bob" for f in results)
+    
+    # Capture current timestamp for incremental sync
+    current_ts = diff["current_timestamp"]
+    
+    # 5. Incremental sync
+    time.sleep(0.1) # Ensure timestamp increases
+    graph_a.add_fact("Charlie", "is", "Coder")
+    
+    # Get facts since previous max timestamp AND max lamport
+    inc_diff = graph_a.get_diff({"since_timestamp": current_ts, "since_lamport": 2})
+    assert inc_diff["count"] == 1
+    assert inc_diff["facts"][0]["sub"] == "Charlie"
+
+import time
+
 import json

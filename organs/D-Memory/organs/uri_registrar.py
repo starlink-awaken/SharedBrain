@@ -77,6 +77,10 @@ def register_memory_routes(router: Any) -> None:
             parsed = BOSUri.parse(uri)
             if parsed.action == "query":
                 return await graph.federated_query(params or {})
+            if parsed.action == "diff":
+                return graph.get_diff(params or {})
+            if parsed.action == "sync":
+                return graph.apply_sync(params or {})
             if parsed.action == "write" and params:
                 # Handle stimulated sync or direct write
                 sub = params.get("sub")

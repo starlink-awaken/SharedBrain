@@ -25,6 +25,7 @@ Authority: organs/D-Memory/AGENTS.md
 """
 
 import asyncio
+import inspect
 import json
 import logging
 import os
@@ -179,7 +180,9 @@ class FactGraph(BaseMembrane):
 
                 def _do_broadcast():
                     _log.info(f"[FactGraph] _do_broadcast executing for {len(sync_payload)} facts")
-                    asyncio.ensure_future(Router.call("bos://gateway/p2p/broadcast", {"facts": sync_payload}))
+                    result = Router.call("bos://gateway/p2p/broadcast", {"facts": sync_payload})
+                    if inspect.isawaitable(result):
+                        asyncio.create_task(result)
 
                 try:
                     loop = self._loop or asyncio.get_event_loop()
@@ -331,6 +334,80 @@ class FactGraph(BaseMembrane):
             ConnectionError,
         ) as e:
             _log.debug(f"⚠️ [FactGraph] Background sync failed: {e}")
+
+    def get_diff(self, params: dict[str, Any]) -> dict[str, Any]:
+        """
+        [RFC-015] 获取增量差异：返回自给定时间戳或 Lamport 时钟以来更新的所有事实。
+        """
+        since_ts = params.get("since_timestamp", 0.0)
+        since_lamport = params.get("since_lamport", 0)
+
+        sql = """
+            SELECT id, sub, pred, obj, metadata, timestamp, importance, vector_clock, lamport_clock, source_node_id
+            FROM fact_triples
+            WHERE timestamp > ? OR lamport_clock > ?
+        """
+
+        with self._get_connection() as conn:
+            cursor = conn.execute(sql, (since_ts, since_lamport))
+            facts = [
+                {
+                    "id": row["id"],
+                    "sub": row["sub"],
+                    "pred": row["pred"],
+                    "obj": row["obj"],
+                    "metadata": json.loads(row["metadata"]) if row["metadata"] else {},
+                    "timestamp": row["timestamp"],
+                    "importance": row["importance"],
+                    "vector_clock": json.loads(row["vector_clock"]) if row["vector_clock"] else {},
+                    "lamport_clock": row["lamport_clock"],
+                    "source_node_id": row["source_node_id"],
+                }
+                for row in cursor.fetchall()
+            ]
+
+        return {
+            "status": "success",
+            "facts": facts,
+            "count": len(facts),
+            "current_timestamp": time.time(),
+            "max_lamport": max([f["lamport_clock"] for f in facts]) if facts else since_lamport
+        }
+
+    def apply_sync(self, params: dict[str, Any]) -> dict[str, Any]:
+        """
+        [RFC-015] 应用来自远程节点的同步数据。
+        使用 CRDT LWW (Last-Write-Wins) 逻辑合并事实。
+        """
+        remote_facts = params.get("facts", [])
+        if not remote_facts:
+            return {"status": "success", "applied_count": 0}
+
+        applied = 0
+        skipped = 0
+
+        # 准备批量添加的元组列表
+        facts_to_add = []
+        for rf in remote_facts:
+            # 在这里我们可以执行更复杂的 CRDT 冲突检测
+            # 目前 add_facts 已经具备了基本的 LWW 覆盖逻辑
+            facts_to_add.append((
+                rf["sub"],
+                rf["pred"],
+                rf["obj"],
+                rf.get("metadata")
+            ))
+            applied += 1
+
+        if facts_to_add:
+            # 调用 add_facts，设置 _remote_sync=True 避免循环广播
+            self.add_facts(facts_to_add, _remote_sync=True)
+
+        return {
+            "status": "success",
+            "applied_count": applied,
+            "skipped_count": skipped
+        }
 
     def query(
 
