@@ -100,5 +100,3 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [x] **Track: SharedBrain Omni-Blueprint Realization & Arch Optimization (TRK-019-OMEGA)**
-*Link: [./tracks/omni_blueprint_optimization_20260316/](./tracks/omni_blueprint_optimization_20260316/)*
