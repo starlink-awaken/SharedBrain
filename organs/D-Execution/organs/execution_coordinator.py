@@ -199,6 +199,17 @@ class ExecutionCoordinator(BaseMembrane):
                 "origin_uri": uri,
             }
 
+        # [RFC-004] 订阅执行流日志: 通知 TraceAnalyzer 记录本次调用
+        try:
+            TraceAnalyzer = __import__(
+                "organs.D_Immunity.organs.trace_analyzer", fromlist=["analyzer"]
+            ).analyzer
+            if not TraceAnalyzer.record_call(parsed.trace_id):
+                _log.warning("🛑 [Coordinator] Trace %s is QUARANTINED. Request may be restricted.", parsed.trace_id)
+                # Note: We don't block here yet, just log. Implementation Phase 3 will add blocking.
+        except ImportError:
+            pass
+
         log_entry = {
             "timestamp": start_time,
             "uri": uri,
