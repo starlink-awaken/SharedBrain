@@ -9,9 +9,13 @@ Provides :func:`emit_step_event` — a thin convenience wrapper around
 :meth:`EventBus.publish` that enforces a consistent event schema for
 worker step lifecycle events (``step_started``, ``step_completed``,
 ``step_failed``, ``task_output``).
+
+Also provides :func:`stream_worker_event` for higher-level worker
+lifecycle event streaming (spawn, start, complete, fail, cancel).
 """
 from __future__ import annotations
 
+import enum
 import time
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
@@ -24,6 +28,18 @@ from organs.D_Execution.organs.engine.event_bus import BOSEvent
 VALID_STEP_EVENT_TYPES = frozenset(
     {"step_started", "step_completed", "step_failed", "task_output"}
 )
+
+WORKER_LIFECYCLE_TOPIC = "worker.lifecycle"
+
+
+class WorkerEventType(enum.Enum):
+    """High-level worker lifecycle event types."""
+
+    worker_spawned = "worker_spawned"
+    worker_started = "worker_started"
+    worker_completed = "worker_completed"
+    worker_failed = "worker_failed"
+    worker_cancelled = "worker_cancelled"
 
 
 def emit_step_event(
@@ -63,6 +79,50 @@ def emit_step_event(
         event_type=status,
         source="worker",
         payload=payload,
+        timestamp=time.time(),
+        event_id=str(uuid4())[:8],
+    )
+    event_bus.publish(event)
+    return event
+
+
+def stream_worker_event(
+    event_bus: EventBus,
+    event_type: WorkerEventType,
+    worker_id: str,
+    payload: dict[str, Any] | None = None,
+) -> BOSEvent:
+    """Publish a structured worker lifecycle event to the EventBus.
+
+    Args:
+        event_bus: The :class:`EventBus` singleton to publish through.
+        event_type: A :class:`WorkerEventType` enum member.
+        worker_id: Identifier of the worker.
+        payload: Optional extra payload merged into the event.
+
+    Returns:
+        The :class:`BOSEvent` that was published.
+
+    Raises:
+        TypeError: If *event_type* is not a :class:`WorkerEventType`.
+    """
+    if not isinstance(event_type, WorkerEventType):
+        raise TypeError(
+            f"event_type must be a WorkerEventType, got {type(event_type).__name__}"
+        )
+
+    event_payload: dict[str, Any] = {
+        "topic": WORKER_LIFECYCLE_TOPIC,
+        "worker_id": worker_id,
+        "event": event_type.value,
+    }
+    if payload:
+        event_payload.update(payload)
+
+    event = BOSEvent(
+        event_type=event_type.value,
+        source="hatcher",
+        payload=event_payload,
         timestamp=time.time(),
         event_id=str(uuid4())[:8],
     )
