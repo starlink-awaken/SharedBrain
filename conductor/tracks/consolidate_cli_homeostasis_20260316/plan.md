@@ -2,12 +2,12 @@
 
 ## Phase 1: 统一 CLI 交互层 (Consolidated Interaction)
 ### 任务 1.1: 统一命令入口集成
-- [ ] Task: 整合 bin/bos_cli.py 与 bin/bos_cli/main.py 至 bin/bos。
+- [x] Task: 整合 bin/bos_cli.py 与 bin/bos_cli/main.py 至 bin/bos。 (3c6931c)
 - [ ] Sub-task: 建立统一的 Command Dispatcher，适配 task, swarm, memory, monitor 子命令。
 - [ ] Sub-task: 移除 bin/ 下的遗留脚本 symlink，引导至 bin/bos。
 
 ### 任务 1.2: Pulse TUI 基础开发
-- [ ] Task: 使用 Rich 或 Textual 库实现 bos monitor 仪表盘。
+- [x] Task: 使用 Rich 或 Textual 库实现 bos monitor 仪表盘。 (918dbb9)
 - [ ] Sub-task: 开发实时 Trace 追踪面板 (BOS-URI Flow)。
 - [ ] Sub-task: 集成 D-Economy 余额与 Nectar 实时看板。
 

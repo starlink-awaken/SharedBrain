@@ -58,6 +58,7 @@ htmlcov/
 .claude/
 .sisyphus/
 .agent/
+.qoder/
 .hypothesis/
 .gemini/
 .plan/

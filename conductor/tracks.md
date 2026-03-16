@@ -95,5 +95,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: B-OS CLI Consolidation & Homeostasis (TRK-018-EVO)**
+- [~] **Track: B-OS CLI Consolidation & Homeostasis (TRK-018-EVO)**
 *Link: [./tracks/consolidate_cli_homeostasis_20260316/](./tracks/consolidate_cli_homeostasis_20260316/)*

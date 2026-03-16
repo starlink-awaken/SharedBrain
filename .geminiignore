@@ -20,10 +20,10 @@ __pycache__/
 .brain/
 .agent/
 .gemini/
+.qoder/
 .serena/
 .crush/
 .claude/
 .sisyphus/
 .smart-env/
 .synapse/
-
