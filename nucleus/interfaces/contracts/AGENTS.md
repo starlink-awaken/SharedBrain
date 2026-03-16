@@ -35,6 +35,10 @@ Keywords: [contracts, api, interface, specification, governance, monitoring, sto
 | `storage.py` | `StorageContract` Protocol — 标准 `record / list / get` 接口，所有存储器官必须满足 | 定义新的存储接口、修改记录结构 |
 | `governance.py` | `GovernanceContract` — ADR 状态枚举、转换映射、`SQLiteADRStorage`、`CognitiveLoop`、`CommitteeFactory` | 修改治理逻辑、ADR 工作流 |
 | `monitoring.py` | `MonitoringContract` — `SLORecorder`、`AlertRouter`、`MetricStats`、`RLTrainingHistory` | 修改监控指标、SLO 跟踪 |
+| `control_plane_events.py` | `ControlPlaneEventContract` — 统一事件信封、关联键、兼容别名 | 定义跨域事件/追踪契约 |
+| `control_plane_messaging.py` | `ControlPlaneMessagingContract` — inbox/outbox/retry/dead-letter 最小耐久语义 | 定义耐久消息与失败处理契约 |
+| `control_plane_work_items.py` | `ControlPlaneWorkItemContract` — WorkItem/Deliverable/Decision/Verification/Remediation 证据链 | 定义任务闭环与治理证据结构 |
+| `control_plane_roles.py` | `ControlPlaneRoleContract` — RoleProfile/Capability/RuntimeState/Policy | 定义角色运行时与策略契约 |
 
 ## 📁 Files
 
@@ -43,6 +47,10 @@ Keywords: [contracts, api, interface, specification, governance, monitoring, sto
 | `storage.py` | `StorageContract` Protocol — standard `record / list / get` interface all storage organs must satisfy |
 | `governance.py` | `GovernanceContract` — ADR status enums, transition map, `SQLiteADRStorage`, `CognitiveLoop`, `CommitteeFactory` |
 | `monitoring.py` | `MonitoringContract` — `SLORecorder`, `AlertRouter`, `MetricStats`, `RLTrainingHistory` |
+| `control_plane_events.py` | `ControlPlaneEventContract` — canonical event envelope, correlation keys, compatibility aliases |
+| `control_plane_messaging.py` | `ControlPlaneMessagingContract` — inbox/outbox/retry/dead-letter records and compatibility hints |
+| `control_plane_work_items.py` | `ControlPlaneWorkItemContract` — work item, deliverable, decision, verification, remediation records |
+| `control_plane_roles.py` | `ControlPlaneRoleContract` — role profile, capability, runtime binding state, policy records |
 
 ## ✍️ 操作规范
 
@@ -63,13 +71,13 @@ Keywords: [contracts, api, interface, specification, governance, monitoring, sto
 
 - **依赖于**: `nucleus/Z-Core` (L1) — 法律层
 - **被依赖于**: `organs/D-*` (L3) — 实现这些契约
-- **对外接口**: `StorageContract`, `GovernanceContract`, `MonitoringContract` Protocol
+- **对外接口**: `StorageContract`, `GovernanceContract`, `MonitoringContract`, `ControlPlaneEventContract`, `ControlPlaneMessagingContract`, `ControlPlaneWorkItemContract`, `ControlPlaneRoleContract`
 
 ## ✅ 验证与测试
 
 ```bash
 # Import smoke test
-python3 -c "from nucleus.interfaces.contracts import StorageContract, GovernanceContract, MonitoringContract; print('OK')"
+python3 -c "from nucleus.interfaces.contracts import StorageContract, GovernanceContract, MonitoringContract, ControlPlaneEventContract, ControlPlaneMessagingContract, ControlPlaneWorkItemContract, ControlPlaneRoleContract; print('OK')"
 
 # Full unit suite (no regressions)
 python3 -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=no -x
@@ -106,7 +114,7 @@ python3 -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --contin
 
 验证：
 ```bash
-python3 -c "from nucleus.interfaces.contracts import StorageContract, GovernanceContract, MonitoringContract; print('OK')"
+python3 -c "from nucleus.interfaces.contracts import StorageContract, GovernanceContract, MonitoringContract, ControlPlaneEventContract, ControlPlaneMessagingContract, ControlPlaneWorkItemContract, ControlPlaneRoleContract; print('OK')"
 ```
 
 ## 🗺️ Layer Position

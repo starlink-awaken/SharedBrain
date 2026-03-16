@@ -1,6 +1,6 @@
 # Implementation Plan: B-OS CLI Consolidation & Homeostasis (TRK-018-EVO)
 
-## Phase 1: 统一 CLI 交互层 (Consolidated Interaction)
+## Phase 1: 统一 CLI 交互层 (Consolidated Interaction) [checkpoint: 436c99f]
 ### 任务 1.1: 统一命令入口集成
 - [x] Task: 整合 bin/bos_cli.py 与 bin/bos_cli/main.py 至 bin/bos。 (3c6931c)
 - [ ] Sub-task: 建立统一的 Command Dispatcher，适配 task, swarm, memory, monitor 子命令。
@@ -12,16 +12,16 @@
 - [ ] Sub-task: 集成 D-Economy 余额与 Nectar 实时看板。
 
 ### 任务 1.3: 架构验证
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: CLI Consolidation' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: CLI Consolidation' (Protocol in workflow.md) (436c99f)
 
 ## Phase 2: 内稳态动机模型 (Homeostasis Motivation)
 ### 任务 2.1: EgoEngine 经济感知实装
-- [ ] Task: 完善 EgoEngine 对 D-Economy 余额的感知接口。
+- [x] Task: 完善 EgoEngine 对 D-Economy 余额的感知接口。 (22ea881)
 - [ ] Sub-task: 实现“饥饿模型”：EU < 10% 时，自动触发 MetabolicLock 挂起后台同步，并优先提交收益型任务。
 - [ ] Sub-task: 实现“盈余模型”：EU > 80% 时，自动触发 Genesis 知识图谱压缩与垃圾回收。
 
 ### 任务 2.2: 失败反馈与自修复逻辑
-- [ ] Task: 建立 D-Logos 故障率监控闭环。
+- [x] Task: 建立 D-Logos 故障率监控闭环。 (22ea881)
 - [ ] Sub-task: 连续 3 次相同 Trace 失败时，触发 D-Genesis 生成 RefactoringProposal。
 - [ ] Sub-task: 实现三档自主权模式切换接口 (bos config set autonomy.mode).
 
