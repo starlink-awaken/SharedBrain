@@ -378,6 +378,7 @@ class FactGraph(BaseMembrane):
         if direction == "backward":
             # Search where OBJ matches, then join FT.OBJ = GS.SUB
             anchor_col = "obj"
+            join_clause = "ft.obj = gs.sub"
         else:
             # Default to forward
             anchor_col = "sub"
