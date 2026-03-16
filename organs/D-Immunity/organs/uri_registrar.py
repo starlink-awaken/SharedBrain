@@ -50,7 +50,7 @@ def register_immunity_routes(router: Any) -> None:
         except Exception as exc:
             return {"status": "error", "message": f"IntentAuditor error: {exc}"}
 
-    for res in ("check_trace", "quarantine", "release"):
+    for res in ("check_trace", "quarantine", "release", "status"):
         router.register("immunity", res, _immunity_handler)
 
     router.register("immunity", "audit_intent", _intent_audit_handler)

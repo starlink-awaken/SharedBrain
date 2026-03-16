@@ -181,6 +181,18 @@ class ImmunityGuard(_ImmunityGuardAuditMixin, _ImmunityGuardThreatMixin, _BaseMe
             "is_quarantined": self.analyzer.is_quarantined(trace_id)
         }
 
+    def _handle_status(self, params: dict[str, Any]) -> dict[str, Any]:
+        """[RFC-004] 获取免疫系统整体状态。"""
+        q_count = 0
+        if self.analyzer:
+            q_count = len(self.analyzer._quarantined)
+        
+        return {
+            "status": "healthy" if q_count == 0 else "degraded",
+            "quarantined_count": q_count,
+            "safe_mode": self._safe_mode_active
+        }
+
     def _handle_quarantine(self, params: dict[str, Any]) -> dict[str, Any]:
         """手动隔离 Trace。"""
         trace_id = params.get("trace_id")

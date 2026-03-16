@@ -20,4 +20,4 @@
 
 ## 5. 进化与沉淀 (Evolve)
 - [x] 将“自动隔离”机制沉淀为 `ImmunityArchetype`。 c1a38c9
-- [ ] 在 `bin/bos pulse` 中增加“隔离状态”标识。
+- [~] 在 `bin/bos pulse` 中增加“隔离状态”标识。

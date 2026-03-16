@@ -16,6 +16,12 @@ import sqlite3
 import time
 from typing import Any
 
+from organs.D_Immunity.organs.immunity_guard_constants import (
+    SHIELD_QUARANTINED,
+    X_BOS_DEPTH,
+    X_BOS_IMMUNITY_SHIELD,
+)
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 # =============================================================================
@@ -222,8 +228,12 @@ class ExecutionCoordinator(BaseMembrane):
             ).analyzer
             
             if not TraceAnalyzer.record_call(parsed.trace_id, metadata={"depth": depth}):
-                _log.warning("🛑 [Coordinator] Trace %s is QUARANTINED. Request may be restricted.", parsed.trace_id)
-                # Note: We don't block here yet, just log. Implementation Phase 3 will add blocking.
+                _log.critical("🛡️ [Coordinator] Trace %s is QUARANTINED. Physical block active.", parsed.trace_id)
+                return {
+                    "status": "error", 
+                    "message": f"Immunity Shield: Trace {parsed.trace_id} is quarantined.",
+                    "headers": {X_BOS_IMMUNITY_SHIELD: SHIELD_QUARANTINED}
+                }
         except ImportError:
             pass
 
