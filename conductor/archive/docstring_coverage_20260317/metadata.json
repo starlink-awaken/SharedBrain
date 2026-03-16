@@ -1,0 +1,8 @@
+{
+  "track_id": "docstring_coverage_20260317",
+  "type": "chore",
+  "status": "in_progress",
+  "created_at": "2026-03-17T10:00:00Z",
+  "updated_at": "2026-03-17T10:00:00Z",
+  "description": "全域认知补全：补齐 45% 的 L3 器官 Docstring 缺口，同步 AGENTS.md。"
+}
