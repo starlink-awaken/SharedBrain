@@ -5,7 +5,7 @@
 - [x] 订阅 `ExecutionCoordinator` 的执行流日志。 b667fc2
 - [x] 定义“代谢风暴 (Metabolic Storm)”检测启发式规则。 e9622d8
 
-## 2. 建模：熔断协议 (Scaffolding)
+## 2. 建模：熔断协议 (Scaffolding) [checkpoint: 87b8102]
 - [x] 起草 `RFC-2026-004-Resource-Quarantine.md`。 45e4804
 - [x] 定义 `BOS-Immunity-Shield` 响应头。 5c30cf0
 
