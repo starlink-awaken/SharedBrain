@@ -10,9 +10,9 @@ from pathlib import Path
 import pytest
 import yaml
 
-_ORGANS_DIR = Path(__file__).parents[4] / "organs" / "D-Monitoring" / "organs"
-_ALERT_RULES = _ORGANS_DIR / "alert_rules.yaml"
-_SLO_DEFS = _ORGANS_DIR / "slo_definitions.yaml"
+_CONFIG_DIR = Path(__file__).parents[4] / "config" / "monitoring"
+_ALERT_RULES = _CONFIG_DIR / "alert_rules.yaml"
+_SLO_DEFS = _CONFIG_DIR / "slo_definitions.yaml"
 
 
 # ---------------------------------------------------------------------------

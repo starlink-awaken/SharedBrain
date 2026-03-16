@@ -22,6 +22,7 @@ import shutil
 import tempfile
 import unittest
 from datetime import datetime
+from pathlib import Path
 
 from organs.D_Memory.organs.role_profile import (
     Permissions,
@@ -44,7 +45,14 @@ class TestRoleStorage(unittest.TestCase):
 
         # Create schema manually since we don't have the migration script hooked up in the class
         # But we can use the schema file
-        schema_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../data/organs/memory/schema/roles_schema.sql"))
+        schema_path = (
+            Path(__file__).resolve().parents[4]
+            / "organs"
+            / "D-Memory"
+            / "data"
+            / "schema"
+            / "roles_schema.sql"
+        )
 
         with open(schema_path) as f:
             schema_sql = f.read()

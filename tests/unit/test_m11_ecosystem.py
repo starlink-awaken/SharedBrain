@@ -33,13 +33,13 @@ class TestFileReaderPlugin:
 
     @pytest.fixture()
     def plugin(self):
-        from plugins.examples.file_reader import FileReaderPlugin
+        from config.plugins.examples.file_reader import FileReaderPlugin
 
         return FileReaderPlugin()
 
     @pytest.fixture()
     def initialized_plugin(self, tmp_path):
-        from plugins.examples.file_reader import FileReaderPlugin
+        from config.plugins.examples.file_reader import FileReaderPlugin
 
         p = FileReaderPlugin()
         p.initialize({"base_path": str(tmp_path)})

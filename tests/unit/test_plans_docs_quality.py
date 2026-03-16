@@ -15,17 +15,16 @@ from __future__ import annotations
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-
-PLAN_DOCS = [
-    "docs/plans/2026-03-10-codex-agent-setup.md",
-    "docs/plans/2026-03-10-architecture-convergence.md",
-    "docs/plans/2026-03-10-technical-debt-remediation.md",
-]
+PLANS_DIR = PROJECT_ROOT / "docs" / "plans"
 
 
 def test_plan_docs_have_real_metadata() -> None:
-    for relative_path in PLAN_DOCS:
-        content = (PROJECT_ROOT / relative_path).read_text(encoding="utf-8")
+    plan_docs = sorted(PLANS_DIR.glob("*.md"))
+    assert plan_docs, f"No plan docs found under {PLANS_DIR}"
+
+    for plan_doc in plan_docs:
+        relative_path = plan_doc.relative_to(PROJECT_ROOT)
+        content = plan_doc.read_text(encoding="utf-8")
         assert "[待补充" not in content, relative_path
         assert "Type: Unknown" not in content, relative_path
         assert "Owner: '@Unassigned'" not in content, relative_path
