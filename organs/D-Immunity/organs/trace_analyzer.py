@@ -86,6 +86,12 @@ class TraceAnalyzer:
     def is_quarantined(self, trace_id: str) -> bool:
         return trace_id in self._quarantined
 
+    def quarantine(self, trace_id: str, reason: str = "Manual quarantine"):
+        """正式将 Trace 隔离。"""
+        if trace_id:
+            self._quarantined.add(trace_id)
+            _log.warning("🚨 [Immunity] Trace %s formally QUARANTINED. Reason: %s", trace_id, reason)
+
     def release(self, trace_id: str):
         if trace_id in self._quarantined:
             self._quarantined.remove(trace_id)

@@ -184,10 +184,17 @@ class ImmunityGuard(_ImmunityGuardAuditMixin, _ImmunityGuardThreatMixin, _BaseMe
     def _handle_quarantine(self, params: dict[str, Any]) -> dict[str, Any]:
         """手动隔离 Trace。"""
         trace_id = params.get("trace_id")
-        if trace_id and self.analyzer:
-            for _ in range(60): self.analyzer.record_call(trace_id)
+        reason = params.get("reason", "Manual trigger via URI")
+        if self.quarantine_trace(trace_id, reason):
             return {"status": "success", "message": f"Trace {trace_id} quarantined."}
-        return {"status": "error", "message": "Analyzer unavailable"}
+        return {"status": "error", "message": "Failed to quarantine trace (analyzer unavailable or missing ID)"}
+
+    def quarantine_trace(self, trace_id: str | None, reason: str = "Anomaly detected") -> bool:
+        """[RFC-004] 隔离特定的 Trace ID。"""
+        if trace_id and self.analyzer:
+            self.analyzer.quarantine(trace_id, reason)
+            return True
+        return False
 
     # ------------------------------------------------------------------
     # Permission checking (RBAC + sacred paths)

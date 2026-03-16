@@ -53,11 +53,18 @@ def guard(db_path, tmp_path, monkeypatch):
     return ImmunityGuard(db_path)
 
 
-def test_guard_creation(db_path, create_test_db):
-    """测试ImmunityGuard实例创建"""
-    guard = ImmunityGuard(db_path)
-    assert guard is not None, "ImmunityGuard实例应该被创建"
-    assert guard.db_path is not None, "数据库路径应该被设置"
+def test_quarantine_trace(guard):
+    """测试手动隔离 Trace ID"""
+    trace_id = "test-manual-q"
+    assert guard.quarantine_trace(trace_id, reason="Test") is True
+    assert guard.analyzer.is_quarantined(trace_id) is True
+
+def test_handle_quarantine(guard):
+    """测试通过路由处理器隔离 Trace"""
+    params = {"trace_id": "route-q", "reason": "Request trigger"}
+    res = guard._handle_quarantine(params)
+    assert res["status"] == "success"
+    assert guard.analyzer.is_quarantined("route-q") is True
 
 
 def test_database_initialization(guard, create_test_db):
