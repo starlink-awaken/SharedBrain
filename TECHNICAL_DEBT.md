@@ -22,7 +22,7 @@ This document tracks identified technical debt, mocks, and structural TODOs that
 ## 3. Implementation Inconsistencies
 
 - **LLM Provider Redundancy**: Duplicate implementations in `nucleus` and `organs/D-Execution`. (Unified partially in Phase 2).
-- **Import Topology**: Several `sys.path` hacks still exist in legacy `bin/` tools.
+- **Import Topology**: Active `bin/` entrypoints now route direct-mode path setup through local `bootstrap.py` helpers; remaining `sys.path` mutation is centralized there.
 
 ## 4. Remediation Log
 
@@ -40,7 +40,11 @@ This document tracks identified technical debt, mocks, and structural TODOs that
 - [ ] **P2P Query Congestion**: Concurrent `query_facts` lacks rate-limiting across the swarm. Potential for broadcast storms.
 
 ### 2026-03-14 (Omni-Debt Audit Phase 2)
-- [ ] **Import Hygiene (Critical)**: 12 legacy `sys.path.insert` points found in `bin/` tools must be converted to `bootstrap.py`.
+- [x] **Import Hygiene (Critical)**: Legacy active `sys.path.insert` points in `bin/` tools were converted to local `bootstrap.py` helpers and are now guarded by unit tests.
+
+### 2026-03-16 (Bootstrap Hygiene Closure)
+- ✅ Centralized direct-run `bin/` path setup in local `bootstrap.py` helpers.
+- ✅ Added regression coverage to keep active `sys.path` mutation limited to shared bootstrap helpers.
 - [ ] **Docstring Coverage**: 45% of L3 method documentation gap.
 - [ ] **AGENTS.md Divergence**: `D-Gateway` and `D-Memory` documentation synchronization.
 - [ ] **LLM Logic Bloat**: Duplicate provider abstractions between kernel and execution domains.

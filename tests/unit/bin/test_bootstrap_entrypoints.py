@@ -15,6 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
+BIN_ROOT = PROJECT_ROOT / "bin"
 
 
 def test_cli_main_uses_shared_bootstrap_helper() -> None:
@@ -56,3 +57,29 @@ def test_ops_script_uses_local_bootstrap_helper() -> None:
         assert f'_runpy.run_module("{module_name}"' in content
         assert "sys.path.append(" not in content
         assert "sys.path.extend(" not in content
+
+
+def test_bin_python_sources_limit_active_sys_path_mutation_to_bootstrap_helpers() -> None:
+    allowed_paths = {
+        BIN_ROOT / "bos_cli" / "bootstrap.py",
+        BIN_ROOT / "bos_daemon" / "bootstrap.py",
+        BIN_ROOT / "devtools" / "bootstrap.py",
+        BIN_ROOT / "examples" / "bootstrap.py",
+        BIN_ROOT / "ops" / "bootstrap.py",
+    }
+
+    offenders: list[str] = []
+    for path in BIN_ROOT.rglob("*.py"):
+        source = path.read_text(encoding="utf-8")
+        lines = source.splitlines()
+        has_active_sys_path_mutation = any(
+            line.lstrip().startswith(("sys.path.insert(", "sys.path.append("))
+            for line in lines
+        )
+        if has_active_sys_path_mutation and path not in allowed_paths:
+            offenders.append(str(path.relative_to(PROJECT_ROOT)))
+
+    assert not offenders, (
+        "Only shared bootstrap helpers may mutate sys.path in bin/. "
+        f"Unexpected active sys.path mutations found in: {offenders}"
+    )
