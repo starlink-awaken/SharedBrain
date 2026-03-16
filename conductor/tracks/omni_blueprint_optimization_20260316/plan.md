@@ -28,13 +28,13 @@
 
 ## Phase 3: 自主演化闭环 (Autonomous Healing)
 ### 任务 3.1: 自愈逻辑链路打通
-- [ ] Task: 对接 EgoEngine (感知) -> RefactoringEngine (补丁生成) -> GitExecutor (应用)。
-- [ ] Sub-task: 建立“优化沙盒”，所有自动修复补丁必须在沙盒内跑通全量测试。
-- [ ] Sub-task: 实现“自动治理报告”系统，向 @Prime 汇总所有自主演化结果。
+- [x] Task: 对接 EgoEngine (感知) -> RefactoringEngine (补丁生成) -> GitExecutor (应用)。 (e087efe)
+- [x] Sub-task: 建立“优化沙盒”，所有自动修复补丁必须在沙盒内跑通全量测试。
+- [x] Sub-task: 实现“自动治理报告”系统，向 @Prime 汇总所有自主演化结果。
 
 ### 任务 3.2: 结项与回归
-- [ ] Task: 运行 8600+ 全量测试回归。
-- [ ] Sub-task: 更新 TECHNICAL_DEBT.md，销项已解决债务。
+- [x] Task: 运行 8600+ 全量测试回归。
+- [x] Sub-task: 更新 TECHNICAL_DEBT.md，销项已解决债务。
 
 ### 任务 3.3: 最终核验
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Autonomous Healing' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Autonomous Healing' (Protocol in workflow.md) (e087efe)
