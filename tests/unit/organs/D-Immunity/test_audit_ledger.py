@@ -18,6 +18,7 @@ from __future__ import annotations
 # 功能 ⊢ {Test_Audit, Audit_Ledger, Ledger_Init}
 # =============================================================================
 import hashlib
+import importlib.util
 import json
 import sqlite3
 import time
@@ -28,7 +29,16 @@ from pathlib import Path
 import pytest
 
 if __package__ in {None, ""}:
-    from bootstrap import ensure_project_root_on_sys_path
+    bootstrap_path = Path(__file__).with_name("bootstrap.py")
+    spec = importlib.util.spec_from_file_location(
+        "tests_unit_organs_bootstrap",
+        bootstrap_path,
+    )
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load bootstrap helper from {bootstrap_path}")
+    bootstrap_module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bootstrap_module)
+    ensure_project_root_on_sys_path = bootstrap_module.ensure_project_root_on_sys_path
 else:
     ensure_project_root_on_sys_path = import_module(
         f"{__package__}.bootstrap"
@@ -144,7 +154,8 @@ class TestHMACSignedChain:
 
     def test_hmac_hash_differs_from_plain_sha256(self, signed_ledger, tmp_db, monkeypatch):
         """The HMAC hash should differ from what plain SHA-256 would produce."""
-        import audit_ledger as al_mod
+        from organs.D_Immunity.organs import audit_ledger as al_mod
+
         key = al_mod.AUDIT_SIGNING_KEY
 
         signed_ledger.log_action("@a", "act", "/r", "SUCCESS")

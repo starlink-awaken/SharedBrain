@@ -26,12 +26,22 @@ Covers:
   - M3-T3: CrossNodeURIRouter bos://node-X/... routing
   - M3-T4: UnifiedMemoryAPI parallel query + dedup + merge
 """
+import importlib.util
 from importlib import import_module
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
-if __package__ in (None, ""):
-    from bootstrap import ensure_project_root_on_sys_path
+if __package__ in {None, ""}:
+    bootstrap_path = Path(__file__).with_name("bootstrap.py")
+    spec = importlib.util.spec_from_file_location(
+        "tests_unit_organs_bootstrap",
+        bootstrap_path,
+    )
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load bootstrap helper from {bootstrap_path}")
+    bootstrap_module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bootstrap_module)
+    ensure_project_root_on_sys_path = bootstrap_module.ensure_project_root_on_sys_path
 else:
     ensure_project_root_on_sys_path = import_module(
         f"{__package__}.bootstrap"

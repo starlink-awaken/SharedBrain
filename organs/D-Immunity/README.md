@@ -593,7 +593,7 @@ print(report)
 
 ```python
 import os
-quarantine_dir = "organs/D-Immunity/data/quarantine/"
+quarantine_dir = "data/organs/immunity/quarantine/"
 
 if os.path.exists(quarantine_dir):
     files = os.listdir(quarantine_dir)

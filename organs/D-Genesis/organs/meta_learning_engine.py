@@ -253,11 +253,8 @@ class MetaLearningEngine(BaseMembrane):
         """初始化数据库"""
         import sqlite3
 
-        db_path = str(
-            Path(self.metadata_path).parent.parent
-            / "data"
-            / (Path(self.metadata_path).stem + ".db")
-        )
+                from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+        db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)
         conn.execute("PRAGMA journal_mode=WAL")
@@ -548,11 +545,8 @@ class MetaLearningEngine(BaseMembrane):
         """保存策略到数据库"""
         import sqlite3
 
-        db_path = str(
-            Path(self.metadata_path).parent.parent
-            / "data"
-            / (Path(self.metadata_path).stem + ".db")
-        )
+                from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+        db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)
 
@@ -583,11 +577,8 @@ class MetaLearningEngine(BaseMembrane):
         """保存任务到数据库"""
         import sqlite3
 
-        db_path = str(
-            Path(self.metadata_path).parent.parent
-            / "data"
-            / (Path(self.metadata_path).stem + ".db")
-        )
+                from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+        db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)
 
@@ -616,11 +607,8 @@ class MetaLearningEngine(BaseMembrane):
         import sqlite3
         import uuid
 
-        db_path = str(
-            Path(self.metadata_path).parent.parent
-            / "data"
-            / (Path(self.metadata_path).stem + ".db")
-        )
+                from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+        db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)
 

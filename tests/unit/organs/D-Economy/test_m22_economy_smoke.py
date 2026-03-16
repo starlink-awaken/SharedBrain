@@ -5,29 +5,33 @@
 # ---
 from __future__ import annotations
 
-"""Smoke tests for zero-coverage D-Economy modules (Wave 22).
+"""Smoke tests for zero-coverage D-Economy modules (Wave 22)."""
 
-Covers import + instantiation of the main Economy organ classes:
-- EconomyController (main_controller / economy_controller)
-- EnergyLedger
-- EnergyDistributor
-- EconomicGovernor
-- EUMonitor
-- EUVisualizer
-
-IMPORTANT: We import modules DIRECTLY via their flat names (not via the
-``organs.D_Economy`` package namespace) to avoid the cascade through
-``organs/D_Economy/__init__.py`` → ``nucleus/Z_Microkernel/organs/__init__.py``
-which triggers a module-level ``CognitiveGateway()`` singleton construction
-that has a pre-existing ``NameError: uuid`` bug.  The global conftest already
-adds ``organs/D-Economy/organs/`` to sys.path, so flat imports resolve
-correctly — exactly as production code expects.
-"""
-
+import importlib.util
 import os
 import tempfile
+from importlib import import_module
+from pathlib import Path
 
 import pytest
+
+if __package__ in {None, ""}:
+    bootstrap_path = Path(__file__).with_name("bootstrap.py")
+    spec = importlib.util.spec_from_file_location(
+        "tests_unit_organs_bootstrap",
+        bootstrap_path,
+    )
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load bootstrap helper from {bootstrap_path}")
+    bootstrap_module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bootstrap_module)
+    ensure_project_root_on_sys_path = bootstrap_module.ensure_project_root_on_sys_path
+else:
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -38,24 +42,28 @@ def _skip(exc: Exception) -> None:
     pytest.skip(f"Module unavailable in test sandbox: {exc}")
 
 
+def _import_economy_module(name: str):
+    return import_module(f"organs.D_Economy.organs.{name}")
+
+
 # ---------------------------------------------------------------------------
 # EconomyController — main_controller.py
 # ---------------------------------------------------------------------------
 
 
 def test_economy_main_controller_importable():
-    """main_controller module must be importable via direct sys.path import."""
+    """main_controller module must be importable."""
     try:
-        import main_controller  # noqa: F401
+        main_controller = _import_economy_module("main_controller")
     except Exception as exc:  # noqa: BLE001
         _skip(exc)
-    assert main_controller is not None  # type: ignore[name-defined]
+    assert main_controller is not None
 
 
 def test_economy_main_controller_instantiable():
     """EconomyController (main_controller) must instantiate with in-memory DB."""
     try:
-        from main_controller import EconomyController  # type: ignore[import]
+        EconomyController = _import_economy_module("main_controller").EconomyController
     except Exception as exc:  # noqa: BLE001
         _skip(exc)
 
@@ -66,7 +74,7 @@ def test_economy_main_controller_instantiable():
 def test_economy_main_controller_validate():
     """EconomyController.validate_internal_state() must return True."""
     try:
-        from main_controller import EconomyController  # type: ignore[import]
+        EconomyController = _import_economy_module("main_controller").EconomyController
     except Exception as exc:  # noqa: BLE001
         _skip(exc)
 
@@ -82,16 +90,16 @@ def test_economy_main_controller_validate():
 def test_economy_controller_importable():
     """economy_controller module must be importable."""
     try:
-        import economy_controller  # noqa: F401
+        economy_controller = _import_economy_module("economy_controller")
     except Exception as exc:  # noqa: BLE001
         _skip(exc)
-    assert economy_controller is not None  # type: ignore[name-defined]
+    assert economy_controller is not None
 
 
 def test_economy_controller_instantiable():
     """EconomyController (economy_controller) must instantiate with in-memory DB."""
     try:
-        from economy_controller import EconomyController  # type: ignore[import]
+        EconomyController = _import_economy_module("economy_controller").EconomyController
     except Exception as exc:  # noqa: BLE001
         _skip(exc)
 
@@ -107,16 +115,16 @@ def test_economy_controller_instantiable():
 def test_energy_ledger_importable():
     """energy_ledger module must be importable."""
     try:
-        import energy_ledger  # noqa: F401
+        energy_ledger = _import_economy_module("energy_ledger")
     except Exception as exc:  # noqa: BLE001
         _skip(exc)
-    assert energy_ledger is not None  # type: ignore[name-defined]
+    assert energy_ledger is not None
 
 
 def test_energy_ledger_instantiable_with_tempfile():
     """EnergyLedger must initialise with a real (temp) SQLite DB path."""
     try:
-        from energy_ledger import EnergyLedger  # type: ignore[import]
+        EnergyLedger = _import_economy_module("energy_ledger").EnergyLedger
     except Exception as exc:  # noqa: BLE001
         _skip(exc)
 
@@ -134,16 +142,16 @@ def test_energy_ledger_instantiable_with_tempfile():
 def test_energy_distributor_importable():
     """energy_distributor module must be importable."""
     try:
-        import energy_distributor  # noqa: F401
+        energy_distributor = _import_economy_module("energy_distributor")
     except Exception as exc:  # noqa: BLE001
         _skip(exc)
-    assert energy_distributor is not None  # type: ignore[name-defined]
+    assert energy_distributor is not None
 
 
 def test_energy_distributor_instantiable_no_ledger():
     """EnergyDistributor must instantiate gracefully with ledger=None."""
     try:
-        from energy_distributor import EnergyDistributor  # type: ignore[import]
+        EnergyDistributor = _import_economy_module("energy_distributor").EnergyDistributor
     except Exception as exc:  # noqa: BLE001
         _skip(exc)
 
@@ -159,16 +167,16 @@ def test_energy_distributor_instantiable_no_ledger():
 def test_economic_governor_importable():
     """economic_governor module must be importable."""
     try:
-        import economic_governor  # noqa: F401
+        economic_governor = _import_economy_module("economic_governor")
     except Exception as exc:  # noqa: BLE001
         _skip(exc)
-    assert economic_governor is not None  # type: ignore[name-defined]
+    assert economic_governor is not None
 
 
 def test_economic_governor_instantiable():
     """EconomicGovernor must instantiate without arguments."""
     try:
-        from economic_governor import EconomicGovernor  # type: ignore[import]
+        EconomicGovernor = _import_economy_module("economic_governor").EconomicGovernor
     except Exception as exc:  # noqa: BLE001
         _skip(exc)
 
@@ -179,7 +187,7 @@ def test_economic_governor_instantiable():
 def test_economic_governor_check_conservation_trivial():
     """check_conservation returns True when session_eu <= 0 (nothing consumed)."""
     try:
-        from economic_governor import EconomicGovernor  # type: ignore[import]
+        EconomicGovernor = _import_economy_module("economic_governor").EconomicGovernor
     except Exception as exc:  # noqa: BLE001
         _skip(exc)
 
@@ -190,7 +198,7 @@ def test_economic_governor_check_conservation_trivial():
 def test_economic_governor_check_conservation_safe_ratio():
     """check_conservation returns True for a ratio well below 0.70."""
     try:
-        from economic_governor import EconomicGovernor  # type: ignore[import]
+        EconomicGovernor = _import_economy_module("economic_governor").EconomicGovernor
     except Exception as exc:  # noqa: BLE001
         _skip(exc)
 
@@ -207,16 +215,16 @@ def test_economic_governor_check_conservation_safe_ratio():
 def test_eu_monitor_importable():
     """eu_monitor module must be importable."""
     try:
-        import eu_monitor  # noqa: F401
+        eu_monitor = _import_economy_module("eu_monitor")
     except Exception as exc:  # noqa: BLE001
         _skip(exc)
-    assert eu_monitor is not None  # type: ignore[name-defined]
+    assert eu_monitor is not None
 
 
 def test_eu_monitor_instantiable_with_mock_ledger():
     """EUMonitor must instantiate gracefully when ledger is a MagicMock."""
     try:
-        from eu_monitor import EUMonitor  # type: ignore[import]
+        EUMonitor = _import_economy_module("eu_monitor").EUMonitor
     except Exception as exc:  # noqa: BLE001
         _skip(exc)
     from unittest.mock import MagicMock
@@ -233,16 +241,16 @@ def test_eu_monitor_instantiable_with_mock_ledger():
 def test_eu_visualizer_importable():
     """eu_visualizer module must be importable."""
     try:
-        import eu_visualizer  # noqa: F401
+        eu_visualizer = _import_economy_module("eu_visualizer")
     except Exception as exc:  # noqa: BLE001
         _skip(exc)
-    assert eu_visualizer is not None  # type: ignore[name-defined]
+    assert eu_visualizer is not None
 
 
 def test_eu_visualizer_instantiable():
     """EUVisualizer must instantiate with no arguments."""
     try:
-        from eu_visualizer import EUVisualizer  # type: ignore[import]
+        EUVisualizer = _import_economy_module("eu_visualizer").EUVisualizer
     except Exception as exc:  # noqa: BLE001
         _skip(exc)
 

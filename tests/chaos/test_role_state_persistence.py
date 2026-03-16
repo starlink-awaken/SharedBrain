@@ -31,7 +31,7 @@ from organs.D_Memory.organs.role_runtime_state import (
 class TestRoleStatePersistence(unittest.TestCase):
     """测试角色状态持久化与崩溃恢复"""
 
-    DB_PATH = "organs/D-Memory/data/persistence_test.db"
+    DB_PATH = "data/db/organs/memory/persistence_test.db"
 
     def setUp(self):
         root = os.environ.get("BOS_ROOT", ".")

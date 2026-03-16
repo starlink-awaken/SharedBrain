@@ -14,10 +14,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 """
 from __future__ import annotations
 
-import logging
-import time
-import unittest
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -26,13 +22,27 @@ import unittest
 # 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestP2pDiscovery)}
 # 功能 ⊢ {Test_P2p, P2p_Discovery, Discovery_Init}
 # =============================================================================
+import importlib.util
+import logging
+import time
+import unittest
 from importlib import import_module
+from pathlib import Path
 
 _log = logging.getLogger(__name__)
 
 
 if __package__ in {None, ""}:
-    from bootstrap import ensure_project_root_on_sys_path
+    bootstrap_path = Path(__file__).with_name("bootstrap.py")
+    spec = importlib.util.spec_from_file_location(
+        "tests_unit_organs_bootstrap",
+        bootstrap_path,
+    )
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load bootstrap helper from {bootstrap_path}")
+    bootstrap_module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bootstrap_module)
+    ensure_project_root_on_sys_path = bootstrap_module.ensure_project_root_on_sys_path
 else:
     ensure_project_root_on_sys_path = import_module(
         f"{__package__}.bootstrap"

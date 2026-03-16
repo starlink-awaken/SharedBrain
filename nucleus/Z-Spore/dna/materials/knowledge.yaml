@@ -192,7 +192,7 @@ DK-SI03:
     - "Python sys.addaudithook: intercept subprocess, os.system, file ops"
     - "BaseMembrane: authorized_locations list for subprocess calls"
     - "Capability restrictions: disable dangerous stdlib functions"
-    - "Quarantine directory: organs/D-Immunity/data/quarantine/"
+    - "Quarantine directory: data/organs/immunity/quarantine/"
     - "Audit log: append-only SQLite at organs/D-Immunity/data/audit_log.db"
   source_roles: ["SandboxWarden", "MutationAlchemist"]
   tags: ["sandbox", "isolation", "audit-hooks"]

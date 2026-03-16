@@ -103,11 +103,8 @@ class ExplorationEngine(BaseMembrane):
         """初始化数据库"""
         import sqlite3
 
-        db_path = str(
-            Path(self.metadata_path).parent.parent
-            / "data"
-            / (Path(self.metadata_path).stem + ".db")
-        )
+                from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+        db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)
         conn.execute("PRAGMA journal_mode=WAL")
@@ -349,11 +346,8 @@ class ExplorationEngine(BaseMembrane):
         """保存臂到数据库"""
         import sqlite3
 
-        db_path = str(
-            Path(self.metadata_path).parent.parent
-            / "data"
-            / (Path(self.metadata_path).stem + ".db")
-        )
+                from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+        db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)
 
@@ -373,11 +367,8 @@ class ExplorationEngine(BaseMembrane):
         """更新臂"""
         import sqlite3
 
-        db_path = str(
-            Path(self.metadata_path).parent.parent
-            / "data"
-            / (Path(self.metadata_path).stem + ".db")
-        )
+                from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+        db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)
 
@@ -397,11 +388,8 @@ class ExplorationEngine(BaseMembrane):
         """保存动作到数据库"""
         import sqlite3
 
-        db_path = str(
-            Path(self.metadata_path).parent.parent
-            / "data"
-            / (Path(self.metadata_path).stem + ".db")
-        )
+                from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+        db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)
 

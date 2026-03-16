@@ -98,7 +98,7 @@ class SmartCacheManager(BaseMembrane):
             max_size_mb: 最大缓存大小（MB）
         """
         super().__init__(metadata_path="D-Memory/organs/smart_cache.py")
-        self.db_path = db_path or os.environ.get("BOS_MEMORY_DB", "organs/D-Memory/data/memory.db")
+        self.db_path = db_path or os.environ.get("BOS_MEMORY_DB", "data/db/organs/memory/memory.db")
         self.max_size_bytes = max_size_mb * 1024 * 1024
         self._cache: dict[str, CacheEntry] = {}
         self._total_size = 0

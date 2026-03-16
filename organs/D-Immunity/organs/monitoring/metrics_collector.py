@@ -62,19 +62,13 @@ class MetricsCollector(BaseMembrane):
 
     def __init__(self, db_path: str | None = None):
         """
-        super().__init__()
         初始化指标采集器
 
         Args:
-            db_path: 时序数据库路径，默认使用 traces.db
+            db_path: 时序数据库路径
         """
-        if db_path is None:
-            db_path = str(Path(__file__).parent.parent / "data" / "traces.db")
-
-        self._db_path = db_path
-        # Ensure the data directory exists before opening the database
-        db_dir = Path(self._db_path).parent
-        db_dir.mkdir(parents=True, exist_ok=True)
+        from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+        self._db_path = db_path or PathResolver.resolve_db("immunity", "traces.db")
         self._init_db()
 
     def _init_db(self) -> None:

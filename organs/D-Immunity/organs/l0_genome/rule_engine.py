@@ -67,7 +67,7 @@ class RuleEngine:
     性能目标：验证延迟 < 10ms
     """
 
-    def __init__(self, rules_directory: str = "organs/D-Immunity/data/rules"):
+    def __init__(self, rules_directory: str = "config/immunity/rules"):
         self._rules: dict[str, Rule] = {}
         self._rules_directory = Path(rules_directory)
         self._violations: list[RuleViolation] = []

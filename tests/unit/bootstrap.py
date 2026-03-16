@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_LEGACY_TEST_DOMAINS: tuple[str, ...] = ()
 
 
 def ensure_project_root_on_sys_path(project_root: Path | str | None = None) -> Path:
@@ -26,6 +27,15 @@ def ensure_project_root_on_sys_path(project_root: Path | str | None = None) -> P
         sys.path.insert(0, project_root_str)
     os.environ.setdefault("BOS_ROOT", project_root_str)
     return resolved_root
+
+
+def _move_path_to_front(path: Path) -> Path:
+    resolved_path = path.resolve()
+    path_str = str(resolved_path)
+    if path_str in sys.path:
+        sys.path.remove(path_str)
+    sys.path.insert(0, path_str)
+    return resolved_path
 
 
 def ensure_nucleus_paths_on_sys_path(project_root: Path | str | None = None) -> tuple[Path, Path, Path]:
@@ -42,3 +52,21 @@ def ensure_nucleus_paths_on_sys_path(project_root: Path | str | None = None) -> 
             sys.path.remove(path_str)
         sys.path.insert(0, path_str)
     return paths
+
+
+def ensure_legacy_test_paths_on_sys_path(
+    project_root: Path | str | None = None,
+    *,
+    domains: tuple[str, ...] = DEFAULT_LEGACY_TEST_DOMAINS,
+) -> tuple[Path, ...]:
+    """Preserve the legacy tests/ sys.path contract via a single helper."""
+    resolved_root = ensure_project_root_on_sys_path(project_root)
+    static_paths = [
+        resolved_root,
+    ]
+    domain_paths = [resolved_root / "organs" / domain / "organs" for domain in domains]
+
+    ordered_inputs = [*static_paths, *domain_paths]
+    for path in reversed(ordered_inputs):
+        _move_path_to_front(path)
+    return tuple(path.resolve() for path in ordered_inputs)

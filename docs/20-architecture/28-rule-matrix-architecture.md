@@ -52,7 +52,7 @@ Constraint: "[!!] Governance projection docs must not bypass canonical authority
   - **Frontmatter**: 提取 `Layer`, `Authority`, `Constraint`。
   - **形式化逻辑**: 提取 `≝` 符号后的核心逻辑。
   - **约束矩阵**: 提取 `Constraint Matrix` 或 `约束矩阵` 表格，转化为 JSON 对象 (Identifier, Description, Level)。
-- **输出**: `nucleus/Z-Microkernel/data/rule_matrix.json` (轻量级的全域法则索引)。
+- **输出**: `config/core/rule_matrix.json` (轻量级的全域法则索引)。
 
 ### 2.2 运行时: 拦截器与处理器 (Interceptors & Processors)
 在微内核的最高防御域 `Z-Microkernel/organs/sovereign_shield/` 建立统一的拦截器 `rule_interceptor.py`。

@@ -80,7 +80,7 @@ class TestDigitalOblivion(unittest.TestCase):
 
         # 2: Trash 是否压缩并清理
         self.assertEqual(len(list(self.trash_dir.iterdir())), 0)
-        archives = list((self.test_root / "organs/D-Excretion/data/archives").iterdir())
+        archives = list((self.test_root / "data/db/organs/excretion/archives").iterdir())
         self.assertGreater(len(archives), 0)
         self.assertTrue(archives[0].name.endswith(".tar.gz"))
         print(f"✅ 成功验证 Trash 归档并清理: {archives[0].name}")

@@ -1088,11 +1088,11 @@ Controls:
         # Find database
         db_path = args.db
         if not db_path:
-            # Try to find default database
+            # Try to find default database using Genomic Path Resolution
+            from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
             possible_paths = [
-                ROOT / "organs" / "D-Memory" / "data" / "nks_graph.db",
+                Path(PathResolver.resolve_db("memory", "nks_graph.db")),
                 ROOT / "data" / "nks_graph.db",
-                ROOT / "nks.db",
             ]
             for path in possible_paths:
                 if path.exists():

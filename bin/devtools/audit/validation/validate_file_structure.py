@@ -109,6 +109,10 @@ class FileStructureValidator:
             ROOT / 'organs/D-Immunity/data',
             ROOT / 'organs/D-Memory/data',
             ROOT / 'organs/D-Execution/data',
+            ROOT / 'organs/D-Logos/data',
+            ROOT / 'organs/D-Genesis/data',
+            ROOT / '05-Memory',
+            ROOT / '06-Excrete',
         ]
 
         for location in old_locations:

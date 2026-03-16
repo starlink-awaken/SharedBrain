@@ -53,12 +53,13 @@ Constraint: "[!!] CAUSALITY_KERNEL_PRIMITIVE"
 # 层级: L3 (微内核原语)，仅供 SyscallGateway / CapabilityMesh / WorkerOrchestrator 调用。
 
 _log = logging.getLogger(__name__)
-_BOS_ROOT = Path(os.environ.get("BOS_ROOT", Path(__file__).resolve().parent.parent.parent))
-_BOS_ROOT = Path(os.environ.get("BOS_ROOT", Path(__file__).resolve().parent.parent.parent))
-_EVENT_DB_CANDIDATES = [
-    _BOS_ROOT / "05-Memory" / "02-state" / "event_log.db",
-    _BOS_ROOT / "07-memory" / "02-state" / "event_log.db",  # 旧路径兜底
-]
+
+from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
+def _find_event_db() -> Path:
+    """[REQ-L1] Resolves canonical event log path."""
+    return Path(PathResolver.resolve_db("memory", "event_log.db"))
+
 _FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---", re.DOTALL)
 _AUTHORITY_RE = re.compile(r"^Authority:\s*(.+)$", re.MULTILINE)
 

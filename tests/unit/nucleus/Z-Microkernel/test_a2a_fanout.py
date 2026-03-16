@@ -473,3 +473,5 @@ def test_a2a_protocol_source_uses_package_imports_without_path_mutation() -> Non
     assert "from base_membrane import BaseMembrane" not in source
     assert 'from energy_ledger import EnergyLedger' not in source
     assert 'from capability_registry import CapabilityRegistry' not in source
+    assert "from synapse_router import get_synapse_router" not in source
+    assert "from nucleus.Z_Microkernel.organs.synapse_router import get_synapse_router" in source

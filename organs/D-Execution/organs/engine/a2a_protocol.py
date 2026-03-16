@@ -365,7 +365,7 @@ class A2AProtocol(BaseMembrane):
         if envelope is None:
             return False, None
         try:
-            from synapse_router import get_synapse_router
+            from nucleus.Z_Microkernel.organs.synapse_router import get_synapse_router
 
             router = get_synapse_router()
             return router.route(envelope)

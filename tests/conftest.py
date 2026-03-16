@@ -10,41 +10,20 @@ Summary: 'Global pytest configuration and fixtures for test isolation, singleton
 """
 from __future__ import annotations
 
+import importlib
 import os
+import sqlite3
 import sys
 from pathlib import Path
 
 import pytest
 
-# Add project root to sys.path
 PROJECT_ROOT = Path(__file__).parent.parent
-sys.path.insert(0, str(PROJECT_ROOT))
+ensure_legacy_test_paths_on_sys_path = importlib.import_module(
+    "tests.unit.bootstrap"
+).ensure_legacy_test_paths_on_sys_path
 
-# Add underscored alias for imports
-sys.path.insert(0, str(PROJECT_ROOT / "nucleus"))
-
-# Add nucleus/organs to sys.path for legacy imports
-sys.path.insert(0, str(PROJECT_ROOT / "nucleus/Z-Microkernel/organs"))
-sys.path.insert(0, str(PROJECT_ROOT / "nucleus/Z-Microkernel/infrastructure"))
-sys.path.insert(0, str(PROJECT_ROOT / "nucleus/Z-Spore/init"))
-sys.path.insert(0, str(PROJECT_ROOT / "nucleus/Z-Spore/engine"))
-
-# Add config/ to sys.path
-sys.path.insert(0, str(PROJECT_ROOT / "config"))
-
-# Add devtools rules to path
-sys.path.insert(0, str(PROJECT_ROOT / "bin/devtools/rules"))
-
-for domain in [
-    "D-Economy",
-    "D-Execution",
-    "D-Genesis",
-    "D-Immunity",
-    "D-Memory",
-    "D-Excretion",
-    "D-Gateway",
-]:
-    sys.path.insert(0, str(PROJECT_ROOT / "organs" / domain / "organs"))
+ensure_legacy_test_paths_on_sys_path(PROJECT_ROOT)
 
 # ---------------------------------------------------------------------------
 # Pre-cache real nucleus packages so pytest's prepend-import mode cannot shadow
@@ -95,11 +74,11 @@ def bos_sandbox(global_test_root, monkeypatch):
 
     # 创建标准子目录结构
     required_dirs = [
-        "nucleus/Z-Microkernel/data",
-        "organs/D-Memory/data",
-        "organs/D-Economy/data",
-        "organs/D-Execution/data",
-        "organs/D-Gateway/data",
+        "data/db/core",
+        "data/db/organs",
+        "data/organs",
+        "data/archive",
+        "config/core",
         "logs",
     ]
     for d in required_dirs:
@@ -145,44 +124,137 @@ def reset_bos_singletons() -> None:
     if node_registry_mod:
         node_registry_mod._registry_instance = None
 
-    # 3. FactGraph 重置
-    graph_mod = sys.modules.get("fact_graph")
-    if graph_mod:
-        if hasattr(graph_mod, "Graph"):
-            from fact_graph import FactGraph
+    def _resolve_runtime_attr(module_names: tuple[str, ...], attr_name: str) -> object | None:
+        for module_name in module_names:
+            try:
+                module = importlib.import_module(module_name)
+            except ImportError:
+                continue
+            attr = getattr(module, attr_name, None)
+            if attr is not None:
+                return attr
+        return None
 
-            graph_mod.Graph = FactGraph()
+    def _reset_runtime_singleton(
+        target_modules: tuple[str, ...],
+        target_attr: str,
+        provider_modules: tuple[str, ...],
+        provider_attr: str,
+    ) -> None:
+        targets = [
+            module
+            for module_name in target_modules
+            if (module := sys.modules.get(module_name)) is not None
+            and hasattr(module, target_attr)
+        ]
+        if not targets:
+            return
 
-    # 4. ExecutionCoordinator & Router 重置
-    router_mod = sys.modules.get("uri_router")
-    if router_mod and hasattr(router_mod, "Router"):
-        from uri_router import URIRouter
+        factory = _resolve_runtime_attr(provider_modules, provider_attr)
+        if factory is None:
+            return
 
-        router_mod.Router = URIRouter()
+        replacement = factory()
+        for module in targets:
+            setattr(module, target_attr, replacement)
 
-    coord_mod = sys.modules.get("execution_coordinator")
-    if coord_mod and hasattr(coord_mod, "Coordinator"):
-        from execution_coordinator import ExecutionCoordinator
+    def _reset_class_singleton_attr(
+        module_names: tuple[str, ...],
+        class_name: str,
+        singleton_attr: str = "_instance",
+    ) -> None:
+        for module_name in module_names:
+            module = sys.modules.get(module_name)
+            if module is None:
+                continue
+            cls = getattr(module, class_name, None)
+            if cls is None or not hasattr(cls, singleton_attr):
+                continue
+            setattr(cls, singleton_attr, None)
 
-        coord_mod.Coordinator = ExecutionCoordinator()
+    def _clear_module_dict_attr(
+        module_names: tuple[str, ...],
+        attr_name: str,
+        *,
+        close_sqlite_connections: bool = False,
+    ) -> None:
+        for module_name in module_names:
+            module = sys.modules.get(module_name)
+            if module is None:
+                continue
+            mapping = getattr(module, attr_name, None)
+            if not isinstance(mapping, dict):
+                continue
+            if close_sqlite_connections:
+                for value in list(mapping.values()):
+                    if isinstance(value, sqlite3.Connection):
+                        try:
+                            value.close()
+                        except sqlite3.Error:
+                            pass
+            mapping.clear()
+
+    # 3. FactGraph / Router / Coordinator 重置
+    _reset_runtime_singleton(
+        ("fact_graph", "organs.D_Memory.organs.fact_graph"),
+        "Graph",
+        ("organs.D_Memory.organs.fact_graph",),
+        "FactGraph",
+    )
+    _reset_runtime_singleton(
+        ("execution_coordinator", "organs.D_Execution.organs.execution_coordinator"),
+        "Coordinator",
+        ("organs.D_Execution.organs.execution_coordinator",),
+        "ExecutionCoordinator",
+    )
+    _reset_runtime_singleton(
+        (
+            "uri_router",
+            "nucleus.Z_Spore.engine.uri_router",
+            "nucleus.Z_Microkernel.mesh.routing.uri_router",
+            "nucleus.Z_Microkernel.organs.uri_router",
+        ),
+        "Router",
+        (
+            "nucleus.Z_Microkernel.mesh.routing.uri_router",
+            "nucleus.Z_Spore.engine.uri_router",
+            "nucleus.Z_Microkernel.organs.uri_router",
+        ),
+        "URIRouter",
+    )
 
     # 5. PersistenceProvider 队列重置
     pp_mod = sys.modules.get("nucleus.Z_Microkernel.infrastructure.storage.persistence_provider")
     if pp_mod:
         if hasattr(pp_mod, "PersistenceProvider"):
             pp_mod.PersistenceProvider.reset_queues()
+    _clear_module_dict_attr(
+        ("nucleus.Z_Microkernel.engine.persistence_provider",),
+        "_queues",
+    )
+    _clear_module_dict_attr(
+        ("nucleus.Z_Microkernel.engine.persistence_provider",),
+        "_MEMORY_CONNECTIONS",
+        close_sqlite_connections=True,
+    )
 
     # 6. EnvResolver 重置
-    env_res_mod = sys.modules.get("nucleus.Z_Microkernel.engine.env_resolver")
-    if env_res_mod:
-        if hasattr(env_res_mod, "EnvResolver"):
-            env_res_mod.EnvResolver._instance = None
+    _reset_class_singleton_attr(
+        (
+            "nucleus.Z_Spore.engine.env_resolver",
+            "nucleus.Z_Microkernel.engine.env_resolver",
+        ),
+        "EnvResolver",
+    )
 
     # 7. MetaProtocolService 重置
-    mps_mod = sys.modules.get("nucleus.Z_Microkernel.organs.dynamic_loader_helpers")
-    if mps_mod:
-        if hasattr(mps_mod, "MetaProtocolService"):
-            mps_mod.MetaProtocolService._instance = None
+    _reset_class_singleton_attr(
+        (
+            "nucleus.Z_Microkernel.organs.meta_protocol.service",
+            "nucleus.Z_Microkernel.organs.dynamic_loader_helpers",
+        ),
+        "MetaProtocolService",
+    )
 
     # 8. EnergyLedger 重置
     ledger_mod = sys.modules.get("organs.D_Economy.organs.energy_ledger")

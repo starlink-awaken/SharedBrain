@@ -26,7 +26,7 @@ class MetricsOracle:
 
     def __init__(self):
         self.root = Path(os.environ.get("BOS_ROOT", os.getcwd()))
-        self.audit_db = self.root / "organs/D-Immunity/data/audit.db"
+        self.audit_db = self.root / "data/db/organs/immunity/audit.db"
         self.slo_db = self.root / "data/db/organs/monitoring/slo.db"
 
     def _get_conn(self, db_path: Path) -> sqlite3.Connection | None:

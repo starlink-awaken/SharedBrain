@@ -19,33 +19,31 @@ from __future__ import annotations
 # =============================================================================
 import importlib.util
 import os
-import sys
+from importlib import import_module
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
-# ── 强制加载模块 (解决路径冲突) ──────────────────────────────────
-
-
-def load_module_from_path(name, path):
-    spec = importlib.util.spec_from_file_location(name, str(path))
+if __package__ in {None, ""}:
+    bootstrap_path = Path(__file__).with_name("bootstrap.py")
+    spec = importlib.util.spec_from_file_location(
+        "tests_unit_organs_bootstrap",
+        bootstrap_path,
+    )
     if spec is None or spec.loader is None:
-        raise ImportError(f"Cannot load module {name} from {path}")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-root_path = Path.cwd()
-me_path = root_path / "organs/D-Execution/organs/mapping_engine.py"
-
-if me_path.exists():
-    MappingEngine = load_module_from_path("mapping_engine", me_path).MappingEngine
+        raise ImportError(f"Cannot load bootstrap helper from {bootstrap_path}")
+    bootstrap_module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bootstrap_module)
+    ensure_project_root_on_sys_path = bootstrap_module.ensure_project_root_on_sys_path
 else:
-    # Fallback
-    from mapping_engine import MappingEngine
+    ensure_project_root_on_sys_path = import_module(
+        f"{__package__}.bootstrap"
+    ).ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
+
+from organs.D_Execution.organs.mapping_engine import MappingEngine
 
 
 @pytest.fixture
@@ -70,7 +68,10 @@ def test_mapping_semantic_similarity(mapper):
             return {"status": "success", "embedding": [0.85, 0.15]}
         return {"status": "error"}
 
-    with patch("synapse_ollama.OllamaSynapse.get_embeddings", side_effect=mock_get_embeddings):
+    with patch(
+        "organs.D_Execution.organs.synapse_ollama.OllamaSynapse.get_embeddings",
+        side_effect=mock_get_embeddings,
+    ):
         mappings = mapper._map_entities_context_aware(
             source_entities, target_entities, "semantic", {}
         )

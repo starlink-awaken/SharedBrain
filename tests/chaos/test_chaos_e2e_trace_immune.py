@@ -1,3 +1,4 @@
+from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 """
 ---
 Type: Module
@@ -43,8 +44,8 @@ class TestChaosE2E(unittest.IsolatedAsyncioTestCase):
         self.test_root.mkdir()
 
         # 建立目录结构
-        (self.test_root / "organs/D-Immunity/data").mkdir(parents=True)
-        (self.test_root / "organs/D-Memory/data").mkdir(parents=True)
+        Path(PathResolver.resolve_db("immunity", ".")).parent.mkdir(parents=True, exist_ok=True)
+        Path(PathResolver.resolve_db("memory", ".")).parent.mkdir(parents=True, exist_ok=True)
 
         os.environ["BOS_ROOT"] = str(self.test_root)
         os.environ["BOS_AGENT_ID"] = "agent-chaos-test"
@@ -94,7 +95,7 @@ class TestChaosE2E(unittest.IsolatedAsyncioTestCase):
             )
 
         # 3. 验证是否触发了冻结
-        frozen_db = self.test_root / "organs/D-Immunity/data/frozen_agents.db"
+        frozen_db = self.test_root / "data/db/organs/immunity/frozen_agents.db"
         self.assertTrue(frozen_db.exists(), "frozen_agents.db 应该已创建")
 
         conn = sqlite3.connect(str(frozen_db))

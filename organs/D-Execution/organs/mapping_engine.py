@@ -594,7 +594,8 @@ class MappingEngine(BaseMembrane):
             # 向量相似度
             try:
                 import numpy as np
-                from synapse_ollama import OllamaSynapse
+
+                from organs.D_Execution.organs.synapse_ollama import OllamaSynapse
 
                 synapse = OllamaSynapse()
                 res_s = synapse.get_embeddings(model="bge-m3", prompt=source_name)

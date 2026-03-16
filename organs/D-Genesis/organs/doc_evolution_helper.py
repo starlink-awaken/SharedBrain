@@ -20,38 +20,46 @@ from pathlib import Path
 
 _log = logging.getLogger(__name__)
 
-ROOT = Path(__file__).resolve().parent.parent.parent
+from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
+_log = logging.getLogger(__name__)
 
 TYPES = {
-    "protocol": {"layer": "L2", "dir": "02-Law/02-protocols"},
-    "standard": {"layer": "L2", "dir": "02-Law/03-standards"},
-    "knowledge": {"layer": "L3", "dir": "05-Memory"},
-    "index": {"layer": "L1", "dir": "01-Mind"},
+    "protocol": {"layer": "L2"},
+    "standard": {"layer": "L2"},
+    "knowledge": {"layer": "L3"},
+    "index": {"layer": "L1"},
 }
 
 
 def create_doc(doc_type: str, title: str, custom_dir: str | None = None) -> None:
-    config = TYPES.get(doc_type, {"layer": "L4", "dir": "06-Excrete"})
+    config = TYPES.get(doc_type, {"layer": "L4"})
     date = datetime.now().strftime("%Y-%m-%d")
-
-    target_dir = custom_dir if custom_dir else config["dir"]
-    output_dir = ROOT / target_dir
-    output_dir.mkdir(parents=True, exist_ok=True)
 
     filename = title.lower().replace(" ", "-").replace("(", "").replace(")", "").replace("/", "-") + ".md"
     if doc_type == "index":
         filename = "README.md"
 
-    filepath = output_dir / filename
+    # ── Resolve Output Path ──────────
+    if custom_dir:
+        output_path = Path(PathResolver.get_root()) / custom_dir / filename
+    elif doc_type == "protocol":
+        output_path = Path(PathResolver.resolve_protocol(filename))
+    elif doc_type == "standard":
+        output_path = Path(PathResolver.resolve_standard(filename))
+    elif doc_type == "knowledge":
+        output_path = Path(PathResolver.resolve_data("memory", f"knowledge/{filename}"))
+    else:
+        # Fallback to archive
+        output_path = Path(PathResolver.get_data_dir()) / "archive" / "docs" / filename
 
-    layer = "L4"
-    if "00-Soul" in target_dir:
-        layer = "L-2"
-    elif "01-Mind" in target_dir:
-        layer = "L1"
-    elif "02-Law" in target_dir:
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    layer = config["layer"]
+    # Dynamic layer detection based on target path
+    if "L2-Law" in str(output_path):
         layer = "L2"
-    elif "Z-Microkernel/organs" in target_dir:
+    elif "data/organs/memory" in str(output_path):
         layer = "L3"
 
     content = f"""---
@@ -67,8 +75,8 @@ Summary: '{title}'
 # {title}
 
 """
-    filepath.write_text(content, encoding="utf-8")
-    _log.info("✅ Created: %s", filepath.relative_to(ROOT))
+    output_path.write_text(content, encoding="utf-8")
+    _log.info("✅ Created: %s", output_path.relative_to(PathResolver.get_root()))
 
 
 if __name__ == "__main__":

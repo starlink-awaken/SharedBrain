@@ -156,9 +156,12 @@ class MetaValidateEngine(BaseMembrane, _MetaVerifyMixin, _MetaBenchmarkMixin, _M
     """元验证引擎"""
 
     def __init__(self, root: Path | str | None = None, config_path: str | None = None):
+        from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
         super().__init__(metadata_path="organs/D-Logos/organs/meta_validate.py")
         self.root = Path(root) if root is not None else Path("organs/D-Logos")
-        self.data_dir = self.root / "data"
+        
+        # Use canonical data directory via PathResolver
+        self.data_dir = Path(PathResolver.resolve_data("logos", "ground_truths.json")).parent
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.config = self._load_config(config_path)
         self.probe = QualityProbe()

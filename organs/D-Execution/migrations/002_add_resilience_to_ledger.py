@@ -32,7 +32,7 @@ _log = logging.getLogger(__name__)
 
 def migrate():
     """Adds retry columns to the metabolic_particles table."""
-    db_path = "organs/D-Execution/data/tasks.db"
+    db_path = "data/db/organs/execution/tasks.db"
 
     conn = sqlite3.connect(db_path)
     try:

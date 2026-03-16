@@ -66,7 +66,7 @@ class GarbageCollector(BaseMembrane):
     def __init__(self, root: Path | None = None) -> None:
         super().__init__(metadata_path="organs/D-Excretion/organs/garbage_collector.py")
         self.root = Path(root or os.environ.get("BOS_ROOT", "."))
-        self.archive_dir = self.root / "organs/D-Excretion/data/archives"
+        self.archive_dir = self.root / "data/db/organs/excretion/archives"
         self.archive_dir.mkdir(parents=True, exist_ok=True)
 
         self._lock = threading.Lock()
@@ -88,7 +88,7 @@ class GarbageCollector(BaseMembrane):
             "D-Memory": self.root / str(ProjectPaths.get_db_path("memory", "traces.db")),
             "D-Economy": self.root / str(ProjectPaths.get_db_path("economy", "metabolic.db")),
             "D-Immunity": self.root / str(ProjectPaths.get_db_path("immunity", "audit_log.db")),
-            "D-Excretion": self.root / "organs/D-Excretion/data/archives.db",
+            "D-Excretion": self.root / "data/db/organs/excretion/archives.db",
         }
         return [db_map[d] for d in domains if d in db_map and db_map[d].exists()]
 

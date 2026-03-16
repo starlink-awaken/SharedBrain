@@ -335,18 +335,22 @@ class TestExcretionUUIDUniqueness:
 
 class TestExcretionBasemembraneInheritance:
     def test_garbage_collector_is_basemembrane(self, garbage_collector):
-        from garbage_collector import BaseMembrane, GarbageCollector
+        from organs.D_Excretion.organs.garbage_collector import BaseMembrane, GarbageCollector
+
         assert isinstance(garbage_collector, BaseMembrane)
         assert issubclass(GarbageCollector, BaseMembrane)
 
     def test_lysosome_protocol_is_basemembrane(self, lysosome_protocol):
-        from lysosome_protocol import BaseMembrane
+        from organs.D_Excretion.organs.lysosome_protocol import BaseMembrane
+
         assert isinstance(lysosome_protocol, BaseMembrane)
 
     def test_archive_manager_is_basemembrane(self, archive_manager):
-        from archive_manager import BaseMembrane
+        from organs.D_Excretion.organs.archive_manager import BaseMembrane
+
         assert isinstance(archive_manager, BaseMembrane)
 
     def test_lysosome_is_basemembrane(self, lysosome):
-        from lysosome import BaseMembrane
+        from organs.D_Excretion.organs.lysosome import BaseMembrane
+
         assert isinstance(lysosome, BaseMembrane)

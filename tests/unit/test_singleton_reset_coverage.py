@@ -6,6 +6,11 @@
 from __future__ import annotations
 
 import importlib
+import sqlite3
+import sys
+from types import ModuleType
+
+import pytest
 
 from tests.conftest import reset_bos_singletons
 
@@ -26,3 +31,135 @@ def test_reset_bos_singletons_clears_node_registry_singleton() -> None:
     reset_bos_singletons()
 
     assert registry_module._registry_instance is None
+
+
+def test_reset_bos_singletons_resets_fact_graph_aliases_for_flat_and_canonical_modules(
+    monkeypatch,
+) -> None:
+    provider_module = ModuleType("organs.D_Memory.organs.fact_graph")
+
+    class _FactGraph:
+        pass
+
+    provider_module.FactGraph = _FactGraph
+    provider_module.Graph = object()
+    legacy_module = ModuleType("fact_graph")
+    legacy_module.Graph = object()
+
+    monkeypatch.setitem(sys.modules, "organs.D_Memory.organs.fact_graph", provider_module)
+    monkeypatch.setitem(sys.modules, "fact_graph", legacy_module)
+
+    reset_bos_singletons()
+
+    assert isinstance(provider_module.Graph, _FactGraph)
+    assert isinstance(legacy_module.Graph, _FactGraph)
+
+
+def test_reset_bos_singletons_resets_router_aliases_for_flat_and_canonical_modules(
+    monkeypatch,
+) -> None:
+    provider_module = ModuleType("nucleus.Z_Microkernel.mesh.routing.uri_router")
+
+    class _URIRouter:
+        pass
+
+    provider_module.URIRouter = _URIRouter
+    provider_module.Router = object()
+    legacy_module = ModuleType("uri_router")
+    legacy_module.Router = object()
+
+    monkeypatch.setitem(
+        sys.modules,
+        "nucleus.Z_Microkernel.mesh.routing.uri_router",
+        provider_module,
+    )
+    monkeypatch.setitem(sys.modules, "uri_router", legacy_module)
+
+    reset_bos_singletons()
+
+    assert isinstance(provider_module.Router, _URIRouter)
+    assert isinstance(legacy_module.Router, _URIRouter)
+
+
+def test_reset_bos_singletons_resets_execution_coordinator_aliases_for_flat_and_canonical_modules(
+    monkeypatch,
+) -> None:
+    provider_module = ModuleType("organs.D_Execution.organs.execution_coordinator")
+
+    class _ExecutionCoordinator:
+        def call(self, *_args, **_kwargs):
+            return {"status": "ok"}
+
+    provider_module.ExecutionCoordinator = _ExecutionCoordinator
+    provider_module.Coordinator = object()
+    legacy_module = ModuleType("execution_coordinator")
+    legacy_module.Coordinator = object()
+
+    monkeypatch.setitem(
+        sys.modules,
+        "organs.D_Execution.organs.execution_coordinator",
+        provider_module,
+    )
+    monkeypatch.setitem(sys.modules, "execution_coordinator", legacy_module)
+
+    reset_bos_singletons()
+
+    assert isinstance(provider_module.Coordinator, _ExecutionCoordinator)
+    assert isinstance(legacy_module.Coordinator, _ExecutionCoordinator)
+
+
+def test_reset_bos_singletons_resets_spore_env_resolver_singleton(monkeypatch) -> None:
+    env_module = ModuleType("nucleus.Z_Spore.engine.env_resolver")
+
+    class _EnvResolver:
+        _instance = object()
+
+    env_module.EnvResolver = _EnvResolver
+    monkeypatch.setitem(sys.modules, "nucleus.Z_Spore.engine.env_resolver", env_module)
+
+    reset_bos_singletons()
+
+    assert env_module.EnvResolver._instance is None
+
+
+def test_reset_bos_singletons_resets_meta_protocol_service_singleton(monkeypatch) -> None:
+    service_module = ModuleType("nucleus.Z_Microkernel.organs.meta_protocol.service")
+
+    class _MetaProtocolService:
+        _instance = object()
+
+    service_module.MetaProtocolService = _MetaProtocolService
+    monkeypatch.setitem(
+        sys.modules,
+        "nucleus.Z_Microkernel.organs.meta_protocol.service",
+        service_module,
+    )
+
+    reset_bos_singletons()
+
+    assert service_module.MetaProtocolService._instance is None
+
+
+def test_reset_bos_singletons_clears_engine_persistence_provider_state(monkeypatch) -> None:
+    provider_module = ModuleType("nucleus.Z_Microkernel.engine.persistence_provider")
+    connection = sqlite3.connect(":memory:")
+    provider_module._queues = {"demo": object()}
+    provider_module._MEMORY_CONNECTIONS = {":memory:": connection}
+    monkeypatch.setitem(
+        sys.modules,
+        "nucleus.Z_Microkernel.engine.persistence_provider",
+        provider_module,
+    )
+
+    try:
+        reset_bos_singletons()
+
+        assert provider_module._queues == {}
+        assert provider_module._MEMORY_CONNECTIONS == {}
+        with pytest.raises(sqlite3.ProgrammingError):
+            connection.execute("SELECT 1")
+    finally:
+        try:
+            connection.close()
+        except sqlite3.ProgrammingError:
+            pass

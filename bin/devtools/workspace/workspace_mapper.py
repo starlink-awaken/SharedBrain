@@ -31,9 +31,10 @@ import click
 
 class WorkspaceMapper:
     def __init__(self, root_dir="~/Workspace"):
+        from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
         self.root = Path(os.path.expanduser(root_dir))
-        self.map_file_md = Path(os.getcwd()) / "support/docs/WORKSPACE_COGNITIVE_MAP.md"
-        self.map_file_json = Path(os.getcwd()) / "nucleus/Z-Microkernel/data/workspace_graph.json"
+        self.map_file_md = PathResolver.get_root() / "docs" / "WORKSPACE_COGNITIVE_MAP.md"
+        self.map_file_json = Path(PathResolver.resolve_core_data("workspace_graph.json"))
         self.projects = []
 
     def scan(self):

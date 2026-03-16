@@ -29,7 +29,7 @@ from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import Pe
 class TestDBWALChaos(unittest.TestCase):
     """混沌测试：验证 SQLite WAL 模式下的并发写入稳定性"""
 
-    TEST_DB = "organs/D-Immunity/data/chaos_test.db"
+    TEST_DB = "data/db/organs/immunity/chaos_test.db"
 
     def setUp(self):
         root = os.environ.get("BOS_ROOT", ".")

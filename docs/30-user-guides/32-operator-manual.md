@@ -142,7 +142,7 @@ up safely while the daemon is running using `sqlite3 .backup`.
 | `organs/D-Execution/data/tasks.db` | All task history, stages, and results |
 | `organs/D-Execution/data/execution.db` | Worker assignments and runs |
 | `organs/D-Memory/data/fact_graph.db` | Persistent knowledge facts |
-| `organs/D-Memory/data/nks_graph.db` | Neuro-knowledge structure |
+| `data/db/organs/memory/nks_graph.db` | Neuro-knowledge structure |
 | `organs/D-Memory/data/traces.db` | Execution trace history |
 | `data/sessions.db` | Session history |
 | `data/discovery.db` | Node discovery records |
@@ -164,7 +164,7 @@ DATABASES=(
   "organs/D-Execution/data/tasks.db"
   "organs/D-Execution/data/execution.db"
   "organs/D-Memory/data/fact_graph.db"
-  "organs/D-Memory/data/nks_graph.db"
+  "data/db/organs/memory/nks_graph.db"
   "organs/D-Memory/data/traces.db"
   "data/sessions.db"
   "data/discovery.db"

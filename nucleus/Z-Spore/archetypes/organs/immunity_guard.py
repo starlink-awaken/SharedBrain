@@ -79,7 +79,7 @@ class ImmunityGuard(BaseMembrane):
             "BOS_AUDIT_DB", str(ProjectPaths.get_db_path("immunity", "audit_log.db"))
         )
         self.quarantine_dir = os.environ.get(
-            "BOS_QUARANTINE_DIR", "organs/D-Immunity/data/quarantine/"
+            "BOS_QUARANTINE_DIR", "data/organs/immunity/quarantine/"
         )
 
         # 确保目录存在

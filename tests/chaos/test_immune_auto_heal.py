@@ -35,7 +35,7 @@ class TestImmuneAutoHeal(unittest.TestCase):
         os.environ["BOS_ROOT"] = os.path.abspath(self.test_root)
 
         self.db_path = os.path.join(self.test_root, "audit.db")
-        self.frozen_db = os.path.join(self.test_root, "organs/D-Immunity/data/frozen_agents.db")
+        self.frozen_db = os.path.join(self.test_root, "data/db/organs/immunity/frozen_agents.db")
 
         self.guard = ImmunityGuard(db_path=self.db_path)
         # 调低阈值以便测试

@@ -25,6 +25,7 @@ Covers: BaseMembrane lifecycle, sandbox management, audit cache,
 energy deduction, constraint checks, and membrane system initialization.
 """
 
+import importlib
 import os
 import warnings
 from unittest.mock import MagicMock, patch
@@ -270,7 +271,7 @@ def test_initialize_membrane_system_sets_flag(tmp_path):
     mock_trigger = MagicMock()
     mock_audit = MagicMock()
 
-    import base_membrane as bm
+    bm = importlib.import_module("nucleus.Z_Spore.init.base_membrane")
 
     # Force membrane validation enabled so initialize_membrane_system proceeds
     with patch.object(bm, "_MEMBRANE_VALIDATION_ENABLED", True):
@@ -303,7 +304,7 @@ def test_membrane_system_accessors_before_init():
 
 def test_audit_hook_noop_when_sandbox_inactive():
     """Should return early without error when sandbox is not active."""
-    import base_membrane as bm
+    bm = importlib.import_module("nucleus.Z_Spore.init.base_membrane")
     bm._sandbox_active = False
     # Should not raise
     membrane_audit_hook("subprocess.Popen", ("ls",))

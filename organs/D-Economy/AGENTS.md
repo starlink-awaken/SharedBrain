@@ -151,7 +151,7 @@ python3 -m pytest tests/unit/organs/D-Economy/ -q --override-ini="addopts=" --ti
 ## 📚 文档位置
 
 - `organs/D-Economy/README.md` — 完整 EU 数学模型和 API 参考
-- `organs/D-Economy/data/eu_cost_table.json` — 操作成本配置表
+- `data/organs/economy/eu_cost_table.json` — 操作成本配置表
 - `docs/` — B-OS 能量经济系统架构文档
 
 ---

@@ -68,7 +68,10 @@ except ImportError:
 
 # ── Optional SynapseRegistry ──────────────────────────────────────────────────
 try:
-    from synapse_registry import SynapseRegistry, get_synapse_registry  # type: ignore[import]
+    from nucleus.Z_Microkernel.organs.synapse_registry import (
+        SynapseRegistry,
+        get_synapse_registry,
+    )
 
     HAS_SYNAPSE_REGISTRY = True
 except ImportError:

@@ -48,7 +48,7 @@ class KnowledgeDistiller(BaseMembrane):
     def __init__(self):
         super().__init__(metadata_path="organs/D-Memory/organs/knowledge_distiller.py")
         self.root = Path(os.environ.get("BOS_ROOT", os.getcwd()))
-        self.output_dir = self.root / "organs/D-Memory/data/distilled"
+        self.output_dir = self.root / "data/organs/memory/distilled"
         os.makedirs(self.output_dir, exist_ok=True)
 
     def distill_intelligence(self, context: str, source_type: str = "general") -> str:

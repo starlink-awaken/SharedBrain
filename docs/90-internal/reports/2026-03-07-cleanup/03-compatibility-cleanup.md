@@ -87,9 +87,9 @@ Constraint: "[!!] Compatibility cleanup reports must keep migration state and bo
   - 以及其他 40+ 个文件
 
 **旧文件清理**:
-- ✅ 删除 `nucleus/Z-Microkernel/data/cognitive.db`
+- ✅ 删除 `data/db/core/cognitive.db`
 - ✅ 删除 `nucleus/Z-Microkernel/data/discovery.db`
-- ✅ 删除 `nucleus/Z-Microkernel/data/registry.db`
+- ✅ 删除 `data/db/core/registry.db`
 
 **目录状态**:
 - ✅ `nucleus/Z-Microkernel/data/` - 只保留 schema 子目录

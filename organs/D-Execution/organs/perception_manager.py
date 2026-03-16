@@ -70,7 +70,7 @@ class PerceptionManager(BaseMembrane):
         """
         super().__init__(metadata_path="D-Execution/organs/perception_manager.py")
         self.db_path = db_path or os.environ.get(
-            "BOS_EXECUTION_DB", "organs/D-Execution/data/execution.db"
+            "BOS_EXECUTION_DB", "data/db/organs/execution/execution.db"
         )
         self._monitors: dict[str, dict] = {}  # path -> monitor_config
         self._events: list[dict] = []  # 事件队列

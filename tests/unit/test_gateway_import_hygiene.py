@@ -34,9 +34,11 @@ def test_gateway_unit_tests_use_local_bootstrap_without_root_path_injection() ->
     for path in GATEWAY_TESTS:
         source = path.read_text(encoding="utf-8")
         lines = source.splitlines()
-        assert "from bootstrap import ensure_project_root_on_sys_path" in source
+        assert 'with_name("bootstrap.py")' in source
+        assert "spec_from_file_location(" in source
         assert "ensure_project_root_on_sys_path = import_module(" in source
         assert '.bootstrap"' in source
+        assert "from bootstrap import ensure_project_root_on_sys_path" not in source
         assert not any(line.lstrip().startswith("sys.path.insert(") for line in lines)
         assert not any(line.lstrip().startswith("sys.path.append(") for line in lines)
 

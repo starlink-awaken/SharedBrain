@@ -129,7 +129,7 @@ class AuditLedger(BaseMembrane):
         ok, errors = ledger.verify_integrity()
     """
 
-    def __init__(self, db_path: str = "organs/D-Immunity/data/audit.db"):
+    def __init__(self, db_path: str = "data/db/organs/immunity/audit.db"):
         super().__init__(metadata_path="organs/D-Immunity/organs/audit_ledger.py")
         self.db_path = Path(os.environ.get("BOS_ROOT", os.getcwd())) / db_path
         self._local = threading.local()

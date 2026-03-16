@@ -81,7 +81,7 @@ class BosConfig(BaseMembrane):
     COGNITIVE_DB: str = os.environ.get(
         "BOS_COGNITIVE_DB", str(ProjectPaths.get_core_db_path("cognitive.db"))
     )
-    AUDIT_DB: str = os.environ.get("BOS_AUDIT_DB", "organs/D-Immunity/data/ACT-audit.db")
+    AUDIT_DB: str = os.environ.get("BOS_AUDIT_DB", "data/db/organs/immunity/ACT-audit.db")
     TASK_DB: str = os.environ.get("BOS_TASK_DB", str(ProjectPaths.get_db_path("execution", "task_state.db")))
 
     # ── Runtime directories (absolute, default under /tmp) ────────────────

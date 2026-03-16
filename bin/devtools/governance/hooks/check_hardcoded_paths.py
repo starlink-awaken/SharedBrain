@@ -32,6 +32,9 @@ import click
 HARDCODED_PATTERNS = [
     r'["\']organs/D-\w+/data/[^"\']+\.db["\']',
     r'["\']nucleus/Z-Microkernel/data/[^"\']+\.db["\']',
+    r'["\']05-Memory/[^"\']+["\']',
+    r'["\']06-Excrete/[^"\']+["\']',
+    r'["\']Z-Microkernel/data/[^"\']+["\']',
     r'["\']\.crush/crush\.db["\']',
 ]
 
@@ -49,8 +52,8 @@ def check_file(file_path: Path) -> list:
             if line.strip().startswith('#'):
                 continue
 
-            # Skip if already using ProjectPaths
-            if 'ProjectPaths' in line:
+            # Skip if already using proper resolvers
+            if 'ProjectPaths' in line or 'PathResolver' in line:
                 continue
 
             # Check for hardcoded patterns

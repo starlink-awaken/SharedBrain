@@ -70,15 +70,15 @@ class RuleMatrixCompiler(BaseMembrane):
             for md_file in rule_dir.rglob("*.md"):
                 self._parse_rule_file(md_file)
 
-        out_dir = self.root / "nucleus/Z-Microkernel/data"
-        out_dir.mkdir(parents=True, exist_ok=True)
-        out_path = out_dir / "rule_matrix.json"
+        from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+        out_path = Path(PathResolver.resolve_config("core", "rule_matrix.json"))
+        out_path.parent.mkdir(parents=True, exist_ok=True)
 
         with open(out_path, "w", encoding="utf-8") as f:
             json.dump(self.matrix, f, ensure_ascii=False, indent=2)
 
-        _log.info("✅ [RuleMatrix] 编译完成，萃取 {len(self.matrix['rules'])} 条核心法则。")
-        _log.info("  └─ 存储坐标: {out_path.relative_to(self.root)}")
+        _log.info(f"✅ [RuleMatrix] 编译完成，萃取 {len(self.matrix['rules'])} 条核心法则。")
+        _log.info(f"  └─ 存储坐标: {out_path.relative_to(self.root)}")
 
     def _parse_rule_file(self, md_file: Path):
         content = md_file.read_text(encoding="utf-8", errors="ignore")

@@ -393,7 +393,7 @@ POST Body: {
 
 ### 物理成本表
 
-物理成本表位于 `organs/D-Economy/data/eu_cost_table.json`，定义不同操作类型的 EU 消耗：
+物理成本表位于 `data/organs/economy/eu_cost_table.json`，定义不同操作类型的 EU 消耗：
 
 ```json
 {
@@ -531,7 +531,7 @@ else:
 ```python
 # 检查是否有创世记录
 import sqlite3
-conn = sqlite3.connect("organs/D-Economy/data/ACT-metabolic.db")
+conn = sqlite3.connect("data/db/organs/economy/ACT-metabolic.db")
 cursor = conn.execute("SELECT * FROM eu_ledger WHERE operation = 'GENESIS_INJECTION'")
 print(cursor.fetchall())
 ```

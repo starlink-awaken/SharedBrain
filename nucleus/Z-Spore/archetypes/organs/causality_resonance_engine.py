@@ -35,31 +35,15 @@ import sqlite3
 from datetime import datetime
 from pathlib import Path
 
+from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
 _log = logging.getLogger(__name__)
 
 __all__ = ["CRE"]
 
-_BOS_ROOT = Path(os.environ.get("BOS_ROOT", Path(__file__).resolve().parent.parent.parent))
-_BOS_ROOT = Path(os.environ.get("BOS_ROOT", Path(__file__).resolve().parent.parent.parent))
-_EVENT_DB_CANDIDATES = [
-    _BOS_ROOT / "05-Memory" / "02-state" / "event_log.db",
-    _BOS_ROOT / "07-memory" / "02-state" / "event_log.db",  # 旧路径兜底
-]
-_FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---", re.DOTALL)
-_AUTHORITY_RE = re.compile(r"^Authority:\s*(.+)$", re.MULTILINE)
-
-
-def _find_event_db() -> Path | None:
-    for candidate in _EVENT_DB_CANDIDATES:
-        if candidate.exists():
-            return candidate
-    # 尝试创建到第一个候选路径
-    first = _EVENT_DB_CANDIDATES[0]
-    try:
-        first.parent.mkdir(parents=True, exist_ok=True)
-        return first
-    except OSError:
-        return None
+def _find_event_db() -> Path:
+    """[REQ-L1] Resolves canonical event log path."""
+    return Path(PathResolver.resolve_db("memory", "event_log.db"))
 
 
 def _ensure_event_table(db_path: Path) -> None:

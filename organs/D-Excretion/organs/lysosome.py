@@ -63,10 +63,11 @@ class Lysosome(BaseMembrane):
 
     def __init__(self, root=None):
         super().__init__(metadata_path="organs/D-Excretion/organs/lysosome.py")
+        from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
         self.root = Path(root or os.environ.get("BOS_ROOT", os.getcwd()))
-        self.excrete_dir = self.root / "06-Excrete/02-archive/digested_legacy"
+        self.excrete_dir = Path(PathResolver.get_data_dir() / "archive" / "digested_legacy")
         self.excrete_dir.mkdir(parents=True, exist_ok=True)
-        self.state_file = self.root / "05-Memory/02-state/digestion_state.json"
+        self.state_file = Path(PathResolver.resolve_data("memory", "digestion_state.json"))
         self._init_state()
 
     def _init_state(self):
@@ -84,7 +85,7 @@ class Lysosome(BaseMembrane):
         legacy_files = []
         # 这里我们避免扫描已经被明确为 V5+ 标准的文件，寻找旧文件
         for file_path in target_path.rglob("*.md"):
-            if "06-Excrete" in str(file_path):
+            if "data/archive" in str(file_path):
                 continue
 
             try:

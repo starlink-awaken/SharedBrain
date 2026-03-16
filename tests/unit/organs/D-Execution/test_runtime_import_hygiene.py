@@ -65,7 +65,8 @@ def test_execution_conftest_uses_shared_bootstrap_for_project_root() -> None:
         repo_root / "tests/unit/organs/D-Execution/conftest.py"
     ).read_text(encoding="utf-8")
 
-    assert "from bootstrap import ensure_project_root_on_sys_path" in conftest_source
+    assert 'with_name("bootstrap.py")' in conftest_source
+    assert "spec_from_file_location(" in conftest_source
     assert "ensure_project_root_on_sys_path = importlib.import_module(" in conftest_source
     assert '.bootstrap"' in conftest_source
     assert "sys.path.insert(0, root_str)" not in conftest_source
@@ -150,6 +151,7 @@ def test_execution_runtime_entrypoints_do_not_use_legacy_path_hacks() -> None:
         "from llm_provider import",
         "from model_validator import",
         "from snapshot_manager import",
+        "from synapse_ollama import",
         "from tool_dispatcher import",
         "from meta_evolve import",
         "from role_manager import",

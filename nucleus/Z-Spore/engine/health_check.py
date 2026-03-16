@@ -339,7 +339,7 @@ def check_database() -> HealthCheck:
 
     try:
         bos_root = os.environ.get("BOS_ROOT", ".")
-        db_path = os.path.join(bos_root, "organs/D-Immunity/data/threats.db")
+        db_path = os.path.join(bos_root, "data/db/organs/immunity/threats.db")
 
         if not os.path.exists(db_path):
             return HealthCheck(

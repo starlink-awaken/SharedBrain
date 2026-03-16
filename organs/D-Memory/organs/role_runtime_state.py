@@ -176,7 +176,7 @@ class InMemoryRoleRuntimeStateStorage(RoleRuntimeStateStorage):
 class SQLiteRoleRuntimeStateStorage(RoleRuntimeStateStorage):
     """基于 SQLite 的角色运行时状态持久化存储"""
 
-    def __init__(self, db_path: str = "organs/D-Memory/data/role_state.db"):
+    def __init__(self, db_path: str = "data/db/organs/memory/role_state.db"):
         import os
 
         self.db_path = os.path.abspath(os.path.join(os.environ.get("BOS_ROOT", "."), db_path))
@@ -283,7 +283,7 @@ class RoleCheckpointStorage:
 
         if db_path is None:
             root = os.environ.get("BOS_ROOT", ".")
-            db_path = os.path.join(root, "organs/D-Memory/data/checkpoints.db")
+            db_path = os.path.join(root, "data/db/organs/memory/checkpoints.db")
 
         os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
         self._db_path = db_path

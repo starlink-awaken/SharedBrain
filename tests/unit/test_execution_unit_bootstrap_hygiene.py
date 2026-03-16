@@ -17,6 +17,7 @@ EXECUTION_TESTS = {
     PROJECT_ROOT / "tests/unit/organs/D-Execution/test_compute_harvester_coverage.py",
     PROJECT_ROOT / "tests/unit/organs/D-Execution/test_consensus_monitor_chaos.py",
     PROJECT_ROOT / "tests/unit/organs/D-Execution/test_ils_types_coverage.py",
+    PROJECT_ROOT / "tests/unit/organs/D-Execution/test_mapping_engine_semantic.py",
     PROJECT_ROOT / "tests/unit/organs/D-Execution/test_m20_compute_harvester.py",
     PROJECT_ROOT / "tests/unit/organs/D-Execution/test_message_janitor_coverage.py",
     PROJECT_ROOT / "tests/unit/organs/D-Execution/test_worker_pool.py",
@@ -27,9 +28,11 @@ def test_execution_unit_tests_use_local_bootstrap_and_canonical_imports() -> Non
     for path in EXECUTION_TESTS:
         source = path.read_text(encoding="utf-8")
         lines = source.splitlines()
-        assert "from bootstrap import ensure_project_root_on_sys_path" in source
+        assert 'with_name("bootstrap.py")' in source
+        assert "spec_from_file_location(" in source
         assert "ensure_project_root_on_sys_path = import_module(" in source
         assert '.bootstrap"' in source
+        assert "from bootstrap import ensure_project_root_on_sys_path" not in source
         assert not any(line.lstrip().startswith("sys.path.insert(") for line in lines)
         assert not any(line.lstrip().startswith("sys.path.append(") for line in lines)
 
@@ -45,6 +48,7 @@ def test_execution_unit_tests_import_cleanly_via_package_paths() -> None:
         "tests.unit.organs.D-Execution.test_compute_harvester_coverage",
         "tests.unit.organs.D-Execution.test_consensus_monitor_chaos",
         "tests.unit.organs.D-Execution.test_ils_types_coverage",
+        "tests.unit.organs.D-Execution.test_mapping_engine_semantic",
         "tests.unit.organs.D-Execution.test_m20_compute_harvester",
         "tests.unit.organs.D-Execution.test_message_janitor_coverage",
         "tests.unit.organs.D-Execution.test_worker_pool",

@@ -114,10 +114,10 @@ Constraint: "[!!] Implementation reports must capture both rollout mechanics and
 
 #### 核心数据库（9个）
 - ✅ `nucleus/Z-Microkernel/data/sessions.db` → `data/db/core/sessions.db`
-- ✅ `nucleus/Z-Microkernel/data/registry.db` → `data/db/core/registry.db`
+- ✅ `data/db/core/registry.db` → `data/db/core/registry.db`
 - ✅ `nucleus/Z-Microkernel/data/synapse_registry.db` → `data/db/core/synapse_registry.db`
 - ✅ `nucleus/Z-Microkernel/data/discovery.db` → `data/db/core/discovery.db`
-- ✅ `nucleus/Z-Microkernel/data/cognitive.db` → `data/db/core/cognitive.db`
+- ✅ `data/db/core/cognitive.db` → `data/db/core/cognitive.db`
 - ✅ `nucleus/Z_Microkernel/mesh/data/synapse_registry.db` → `data/db/core/synapse_registry_mesh.db`
 - ✅ `.crush/crush.db` → `data/db/core/crush.db` (+ WAL + SHM)
 

@@ -68,7 +68,7 @@ class InformationPipeline(BaseMembrane):
             db_path: 数据库路径
         """
         super().__init__(metadata_path="D-Memory/organs/information_pipeline.py")
-        self.db_path = db_path or os.environ.get("BOS_MEMORY_DB", "organs/D-Memory/data/memory.db")
+        self.db_path = db_path or os.environ.get("BOS_MEMORY_DB", "data/db/organs/memory/memory.db")
         self._energy_cost_per_kb = 0.1  # 每KB信息的能量成本
         self._quality_threshold = 0.8  # 默认质量阈值
         self.initialize()

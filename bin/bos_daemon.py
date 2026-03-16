@@ -53,9 +53,11 @@ REPO_ROOT = SCRIPT_DIR.parent
 INFRA_PATH = REPO_ROOT / "nucleus" / "Z-Microkernel" / "infrastructure"
 __path__ = [str(SCRIPT_DIR / "bos_daemon")]
 
+from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
 # PID and log file paths
-PID_FILE = REPO_ROOT / ".bos_daemon.pid"
-LOG_DIR = REPO_ROOT / "logs"
+PID_FILE = PathResolver.get_runtime_dir() / "bos_daemon.pid"
+LOG_DIR = PathResolver.get_log_dir()
 LOG_FILE = LOG_DIR / "bos_daemon.log"
 
 # Configure logging

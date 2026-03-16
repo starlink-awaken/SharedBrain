@@ -11,6 +11,7 @@ Summary: 'ConsensusMonitor chaos/load tests — 50+ workers, early-stopping, fai
 """
 from __future__ import annotations
 
+import importlib.util
 import random
 import threading
 import time
@@ -21,8 +22,17 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
 
-if __package__ in (None, ""):
-    from bootstrap import ensure_project_root_on_sys_path
+if __package__ in {None, ""}:
+    bootstrap_path = Path(__file__).with_name("bootstrap.py")
+    spec = importlib.util.spec_from_file_location(
+        "tests_unit_organs_bootstrap",
+        bootstrap_path,
+    )
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load bootstrap helper from {bootstrap_path}")
+    bootstrap_module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bootstrap_module)
+    ensure_project_root_on_sys_path = bootstrap_module.ensure_project_root_on_sys_path
 else:
     ensure_project_root_on_sys_path = import_module(
         f"{__package__}.bootstrap"

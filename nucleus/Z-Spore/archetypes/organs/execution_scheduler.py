@@ -60,7 +60,7 @@ class ExecutionScheduler(BaseMembrane):
             "BOS_TASK_DB", str(ProjectPaths.get_db_path("execution", "task_state.db"))
         )
         self.sandbox_root = sandbox_root or os.environ.get(
-            "BOS_SANDBOX_DIR", "organs/D-Execution/data/sandboxes/"
+            "BOS_SANDBOX_DIR", "data/organs/execution/sandboxes/"
         )
 
         # 确保目录存在
