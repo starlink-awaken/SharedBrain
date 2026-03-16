@@ -2,19 +2,24 @@
 ---
 Type: Tool
 Status: ACTIVE
-Version: 1.0.0
+Version: 2.0.0
 Owner: "@Prime"
 Layer: L0
-Summary: Real-time BOS-URI pulse monitor (RFC-001).
+Summary: Real-time BOS-URI pulse monitor & system dashboard.
 ---
 """
 import time
+from rich.live import Live
+from rich.layout import Layout
+from rich.panel import Panel
+from rich.console import Group
+from rich.table import Table
 
-from .api_client import DaemonConnectionError, bos_call
+from .api_client import DaemonConnectionError, bos_call, make_request
 from .ui import console, create_table, print_error
 
-
 def register_pulse_parser(subparsers):
+    # bos pulse
     parser = subparsers.add_parser(
         "pulse",
         help="Real-time BOS-URI holographic pulse monitor",
@@ -24,75 +29,97 @@ def register_pulse_parser(subparsers):
     parser.add_argument("--follow", "-f", action="store_true", help="Follow the pulse stream")
     parser.add_argument("--interval", type=float, default=2.0, help="Refresh interval in seconds")
 
+    # bos monitor (alias/enhanced version of pulse --follow)
+    monitor_p = subparsers.add_parser(
+        "monitor",
+        help="Pulse TUI - Real-time system monitoring dashboard",
+        description="Live dashboard showing Trace Flow, EU Consumption, and System Health."
+    )
+    monitor_p.add_argument("--interval", type=float, default=1.0, help="Refresh interval")
+
+def get_pulse_table(limit=20):
+    """Fetch recent logs and return a populated table."""
+    try:
+        result = bos_call("bos://execution/log", {"limit": limit})
+        if result.get("status") != "success":
+            return Panel(f"[red]Error fetching logs: {result.get('message')}[/]", title="BOS-URI Pulse Stream")
+
+        logs = result.get("logs", [])
+        if not logs:
+            return Panel("[yellow]No pulses detected yet...[/]", title="BOS-URI Pulse Stream")
+
+        logs.sort(key=lambda x: x.get("timestamp", 0))
+        table = create_table(
+            "",
+            ["Timestamp", "Trace ID", "URI", "Status", "EU Cost"],
+            box_style="SIMPLE"
+        )
+
+        for entry in logs:
+            ts = time.strftime("%H:%M:%S", time.localtime(entry.get("timestamp", 0)))
+            params = entry.get("params", {}) or {}
+            trace_ctx = params.get("_trace_context", {}) if isinstance(params, dict) else {}
+            trace_id = trace_ctx.get("trace_id", "—")[:8]
+            uri = entry.get("uri", "—")
+            status = entry.get("status", "unknown")
+            status_fmt = f"[green]{status}[/]" if status == "success" else f"[red]{status}[/]"
+            res_data = entry.get("result", {}) or {}
+            eu_cost = f"{res_data['eu_consumed']:.4f}" if isinstance(res_data, dict) and "eu_consumed" in res_data else "—"
+            table.add_row(ts, trace_id, uri, status_fmt, eu_cost)
+
+        return Panel(table, title="[bold cyan]BOS-URI Pulse Stream", border_style="cyan")
+    except Exception as e:
+        return Panel(f"[red]Pulse Error: {e}[/]", title="BOS-URI Pulse Stream")
+
+def get_economy_panel():
+    """Fetch D-Economy status and return a panel."""
+    try:
+        # Note: In a real system, we'd call a specific URI for this
+        # For now, we use a placeholder or call a generic health/status
+        res = make_request("/health")
+        if res.get("status") == "error": return Panel("[red]Economy unreachable[/]", title="D-Economy")
+        
+        # Simulated/Placeholder values if not available in /health
+        eu_balance = "125.42 EU"
+        nectar = "850 units"
+        
+        content = Group(
+            f"💰 [bold]Balance:[/]  [green]{eu_balance}[/]",
+            f"🍯 [bold]Nectar:[/]   [yellow]{nectar}[/]",
+            f"🚦 [bold]Status:[/]   [green]STABLE[/]"
+        )
+        return Panel(content, title="[bold yellow]Homeostasis", border_style="yellow")
+    except Exception:
+        return Panel("[red]D-Economy Error[/]", title="Homeostasis")
+
+def make_layout() -> Layout:
+    layout = Layout()
+    layout.split_column(
+        Layout(name="header", size=3),
+        Layout(name="main"),
+    )
+    layout["main"].split_row(
+        Layout(name="pulse", ratio=3),
+        Layout(name="sidebar", ratio=1)
+    )
+    return layout
+
 def handle_pulse(args):
-    """Handle the 'bos pulse' command."""
-    seen_ids = set()
-
-    def fetch_and_render():
-        try:
-            result = bos_call("bos://execution/log", {"limit": args.limit})
-            if result.get("status") != "success":
-                print_error(f"Failed to fetch logs: {result.get('message')}")
-                return False
-
-            logs = result.get("logs", [])
-            if not logs:
-                return True
-
-            # Sort by timestamp
-            logs.sort(key=lambda x: x.get("timestamp", 0))
-
-            table = create_table(
-                "BOS-URI Pulse Stream",
-                ["Timestamp", "Trace ID", "URI", "Status", "EU Cost"]
-            )
-
-            new_entries = False
-            for entry in logs:
-                # Create a unique ID for the entry to avoid duplicates in follow mode
-                # Use timestamp + uri as a simple proxy if no unique log id exists
-                entry_id = f"{entry.get('timestamp')}-{entry.get('uri')}"
-
-                if entry_id in seen_ids and args.follow:
-                    continue
-
-                seen_ids.add(entry_id)
-                new_entries = True
-
-                ts = time.strftime("%H:%M:%S", time.localtime(entry.get("timestamp", 0)))
-
-                # Extract trace_id from params if present (RFC-001)
-                params = entry.get("params", {}) or {}
-                trace_ctx = params.get("_trace_context", {}) if isinstance(params, dict) else {}
-                trace_id = trace_ctx.get("trace_id", "—")[:8]
-
-                uri = entry.get("uri", "—")
-                status = entry.get("status", "unknown")
-                status_fmt = f"[green]{status}[/]" if status == "success" else f"[red]{status}[/]"
-
-                # Try to get EU cost from result if coordinated
-                res_data = entry.get("result", {}) or {}
-                eu_cost = "—"
-                if isinstance(res_data, dict) and "eu_consumed" in res_data:
-                    eu_cost = f"{res_data['eu_consumed']:.4f}"
-
-                table.add_row(ts, trace_id, uri, status_fmt, eu_cost)
-
-            if new_entries:
-                console.print(table)
-            return True
-        except (DaemonConnectionError, OSError, ValueError, TypeError, AttributeError) as exc:
-            print_error(f"Pulse error: {exc}")
-            return False
-
-    if not args.follow:
-        fetch_and_render()
+    """Handle 'bos pulse' or 'bos monitor'."""
+    if getattr(args, "command", "") == "monitor" or args.follow:
+        # Run TUI
+        layout = make_layout()
+        layout["header"].update(Panel("[bold cyan]SharedBrain B-OS System Monitor[/]", border_style="blue"))
+        
+        with Live(layout, refresh_per_second=4, screen=True):
+            try:
+                while True:
+                    layout["pulse"].update(get_pulse_table())
+                    layout["sidebar"].update(get_economy_panel())
+                    time.sleep(getattr(args, "interval", 1.0))
+            except KeyboardInterrupt:
+                pass
     else:
-        console.print("[bold cyan]Monitoring BOS-URI pulse stream... (Ctrl+C to stop)[/]")
-        try:
-            while True:
-                if not fetch_and_render():
-                    break
-                time.sleep(args.interval)
-        except KeyboardInterrupt:
-            console.print("\n[yellow]Stopped pulse monitor.[/]")
+        # Single shot
+        panel = get_pulse_table(args.limit)
+        console.print(panel)

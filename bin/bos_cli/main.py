@@ -1514,7 +1514,7 @@ def main():
         handle_vision(args)
     elif args.command == "dashboard":
         handle_dashboard(args)
-    elif args.command == "pulse":
+    elif args.command == "pulse" or args.command == "monitor":
         handle_pulse(args)
     elif args.command == "memory":
         if hasattr(args, "func"):
