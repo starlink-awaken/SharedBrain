@@ -1,0 +1,21 @@
+# Implementation Plan: Federated Memory Realization (TRK-FED-MEM)
+
+## Phase 1: Foundation & Schema Extension
+- [ ] Task: Extend SQLite `FactGraph` schema to support CRDT metadata (e.g., lamport clocks, source node IDs, and update vectors).
+- [ ] Task: Implement foundational `bos://memory/fact/sync` and `bos://memory/fact/diff` URI routes.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Foundation & Schema Extension' (Protocol in workflow.md)
+
+## Phase 2: Vectorized Incremental Sync Engine
+- [ ] Task: Implement vector-based diffing logic to efficiently identify knowledge gaps between nodes.
+- [ ] Task: Implement the Hybrid Sync Protocol supporting Eager, Lazy, and On-Demand patterns.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Vectorized Incremental Sync Engine' (Protocol in workflow.md)
+
+## Phase 3: Conflict Resolution & Privacy
+- [ ] Task: Build the "Comprehensive Judgment" engine to handle multi-node fact conflicts using weighted consensus.
+- [ ] Task: Implement tag-based Privacy Filters to restrict `LOCAL` knowledge from being synchronized.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Conflict Resolution & Privacy' (Protocol in workflow.md)
+
+## Phase 4: Observability & Daemon Integration
+- [ ] Task: Develop the `sync-status` TUI panel within the `bos memory` dashboard.
+- [ ] Task: Integrate the Federated Sync heartbeat into the core `bos_daemon` lifecycle.
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Observability & Daemon Integration' (Protocol in workflow.md)
