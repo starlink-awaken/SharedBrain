@@ -1,19 +1,53 @@
-#!/bin/bash
-# bin/bos — SharedBrain B-OS CLI entry-point
-#
-# Automatically sets PYTHONPATH to include:
-#   - REPO_ROOT (e.g. /path/to/SharedBrain)
-#   - Z-Microkernel infrastructure package
-# so that `bos` works correctly from any directory without manual setup.
-#
-# Supported commands include:
-#   daemon start|stop|status|logs — Manage the B-OS daemon process
-#   status, health, possess, call, swarm, task, memory, etc.
+#!/usr/bin/env python3
+"""
+---
+Type: Tool
+Status: ACTIVE
+Version: 2.0.0
+Owner: "@Builder"
+Layer: L0
+Summary: SharedBrain B-OS unified CLI entry-point.
+Tags:
+  - cli
+  - entrypoint
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+---
+"""
+import os
+import sys
+from pathlib import Path
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-INFRA_PATH="$REPO_ROOT/nucleus/Z-Microkernel/infrastructure"
+def bootstrap():
+    """设置项目根目录到 sys.path 并启动 CLI。"""
+    # 1. 确定项目根目录
+    script_path = Path(__file__).resolve()
+    repo_root = script_path.parent.parent
+    
+    # 2. 设置 PYTHONPATH 环境变量（兼容子进程）
+    infra_path = repo_root / "nucleus" / "Z-Microkernel" / "infrastructure"
+    existing_pythonpath = os.environ.get("PYTHONPATH", "")
+    new_pythonpath = f"{repo_root}:{infra_path}"
+    if existing_pythonpath:
+        new_pythonpath = f"{new_pythonpath}:{existing_pythonpath}"
+    os.environ["PYTHONPATH"] = new_pythonpath
+    
+    # 3. 设置当前解释器的 sys.path
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
+    if str(infra_path) not in sys.path:
+        sys.path.insert(1, str(infra_path))
+        
+    # 4. 执行 CLI 主逻辑
+    try:
+        from bin.bos_cli.main import main
+        main()
+    except ImportError as e:
+        print(f"Error: Failed to load B-OS CLI components. {e}")
+        print(f"Debug: sys.path = {sys.path}")
+        sys.exit(1)
+    except KeyboardInterrupt:
+        print("\n[yellow]Operation cancelled by user.[/]")
+        sys.exit(130)
 
-export PYTHONPATH="$REPO_ROOT:$INFRA_PATH${PYTHONPATH:+:$PYTHONPATH}"
-
-exec python3 -m bin.bos_cli.main "$@"
+if __name__ == "__main__":
+    bootstrap()

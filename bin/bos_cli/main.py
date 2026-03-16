@@ -46,6 +46,7 @@ from .ask import handle_ask, register_ask_parser
 from .committee import handle_committee, register_committee_parser
 from .conductor_cmd import handle_conductor, register_conductor_parser
 from .daemon_cmd import register_daemon_parser  # UX-01: bos daemon subcommand
+from .dev_cmd import handle_dev, register_dev_parser  # TRK-018: Unified dev toolbox
 from .doctor import handle_doctor, register_doctor_parser
 from .federation import (
     handle_federation_connect,
@@ -1338,6 +1339,9 @@ def main():
     from .task_cmd import register_task_parser
     register_task_parser(subparsers)
 
+    # dev — TRK-018: Unified developer toolbox
+    register_dev_parser(subparsers)
+
     # memory — PRD-006 offline three-tier HoloMemory surface
     register_memory_parser(subparsers)
 
@@ -1502,6 +1506,9 @@ def main():
     elif args.command == "task":
         from .task_cmd import handle_task
         handle_task(args)
+    elif args.command == "dev":
+        from .dev_cmd import handle_dev
+        handle_dev(args)
     elif args.command == "vision":
         from .vision import handle_vision
         handle_vision(args)
