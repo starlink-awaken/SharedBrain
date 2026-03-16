@@ -228,7 +228,7 @@ class TestCalculatorPluginInterface:
         import inspect  # noqa: PLC0415
         import re  # noqa: PLC0415
 
-        from plugins.examples import calculator  # noqa: PLC0415
+        from config.plugins.examples import calculator  # noqa: PLC0415
 
         source = inspect.getsource(calculator)
         # Detect the dangerous pattern: bare eval( not prefixed with safe_
