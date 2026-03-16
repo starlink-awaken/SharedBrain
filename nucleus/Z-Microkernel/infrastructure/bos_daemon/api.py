@@ -441,25 +441,38 @@ async def heartbeat_loop() -> None:
     """Periodically register this node with the local Discovery DB and trigger system pulses."""
     ego_pulse_counter = 0
     memory_sync_counter = 0
+    is_standalone = False
     while True:
         try:
             cpu = psutil.cpu_percent()
             mem = psutil.virtual_memory().percent
             load = (cpu + mem) / 200.0  # normalise to 0.0–1.0
 
-            caps: dict[str, Any] = {"arch": "mac", "llm_capable": True}
+            caps: dict[str, Any] = {"arch": "mac", "llm_capable": True, "standalone": is_standalone}
 
             discovery = _get_discovery()
             if discovery is not None:
-                discovery.register(
-                    "bos://test/remote",
-                    f"http://localhost:{BOS_API_PORT}",
-                    caps,
-                    load,
-                )
+                try:
+                    discovery.register(
+                        "bos://test/remote",
+                        f"http://localhost:{BOS_API_PORT}",
+                        caps,
+                        load,
+                    )
+                except Exception as exc:
+                    _log.debug("Local discovery registration failed: %s", exc)
 
             router = _get_router()
             if router is not None:
+                # [Evolution V4] 检测联邦连通性
+                try:
+                    p2p_status = await router.call("bos://gateway/p2p/status")
+                    is_standalone = p2p_status.get("node_count", 0) == 0
+                except Exception:
+                    is_standalone = True
+
+                if is_standalone:
+                    _log.debug("📡 [Heartbeat] Running in STANDALONE mode (No peers detected)")
                 # [RFC-017] EgoEngine Neural Pulse (每 20 次心跳，即 300 秒触发一次)
                 ego_pulse_counter += 1
                 if ego_pulse_counter >= 20:

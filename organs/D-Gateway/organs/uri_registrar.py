@@ -35,6 +35,8 @@ def register_gateway_routes(router: Any) -> None:
             elif parsed.action == "query_facts":
                 results = await p2p.query_facts(params or {})
                 return {"status": "success", "results": results}
+            elif parsed.action == "status":
+                return await p2p._handle_status(params or {})
 
             return {"status": "error", "message": f"Unknown action: {parsed.action}"}
         except (

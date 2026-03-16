@@ -228,6 +228,17 @@ class P2PDiscovery(BaseMembrane):
             return await self.dht.query_facts(query_params)
         return []
 
+    async def _handle_status(self, params: dict[str, Any]) -> dict[str, Any]:
+        """[Evolution V4] 处理状态查询请求。"""
+        nodes = self.get_discovered_nodes()
+        return {
+            "status": "success",
+            "node_id": self.node_id,
+            "node_count": len(nodes),
+            "nodes": nodes,
+            "dht_running": self.dht.running if hasattr(self, "dht") else False
+        }
+
 # ---------------------------------------------------------------------------
 # P2PDiscovery → SynapseLink bridge (M3)
 # ---------------------------------------------------------------------------

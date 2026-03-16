@@ -23,6 +23,7 @@ from uuid import uuid4
 if TYPE_CHECKING:
     from organs.D_Execution.organs.engine.event_bus import EventBus
 
+from nucleus.Z_Microkernel.syscall.trace_context import get_current_trace
 from organs.D_Execution.organs.engine.event_bus import BOSEvent
 
 VALID_STEP_EVENT_TYPES = frozenset(
@@ -116,6 +117,10 @@ def stream_worker_event(
         "worker_id": worker_id,
         "event": event_type.value,
     }
+    # Auto-attach trace_id from thread-local trace context if active.
+    _trace = get_current_trace()
+    if _trace is not None:
+        event_payload["trace_id"] = _trace.trace_id
     if payload:
         event_payload.update(payload)
 

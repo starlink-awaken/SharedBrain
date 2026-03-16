@@ -40,6 +40,15 @@ from nucleus.Z_Microkernel.syscall.role_policy_gate import (
 )
 from nucleus.Z_Microkernel.syscall.security_manager import SecurityManager
 from nucleus.Z_Microkernel.syscall.sovereign_shield import SovereignShield
+from nucleus.Z_Microkernel.syscall.trace_context import (
+    TraceContext,
+    child_span,
+    from_header,
+    get_current_trace,
+    new_trace,
+    set_current_trace,
+    trace_header,
+)
 
 __all__ = [
     "DurableMessageBridge",
@@ -47,4 +56,11 @@ __all__ = [
     "RolePolicyGate",
     "SecurityManager",
     "SovereignShield",
+    "TraceContext",
+    "child_span",
+    "from_header",
+    "get_current_trace",
+    "new_trace",
+    "set_current_trace",
+    "trace_header",
 ]
