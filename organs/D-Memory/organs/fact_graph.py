@@ -138,7 +138,7 @@ class FactGraph(BaseMembrane):
             try:
                 for sub, pred, obj, metadata in facts:
                     cursor = conn.execute(
-                        "SELECT id, importance, lamport_clock, source_node_id FROM fact_triples WHERE sub=? AND pred=? AND obj=?",
+                        "SELECT id, importance, lamport_clock, source_node_id, vector_clock FROM fact_triples WHERE sub=? AND pred=? AND obj=?",
                         (sub, pred, obj)
                     )
                     existing = cursor.fetchone()
@@ -146,6 +146,10 @@ class FactGraph(BaseMembrane):
                     # 提取传入的事实元数据
                     m = metadata or {}
                     in_importance = float(m.get("importance", 1.0))
+                    try:
+                        in_vc = json.loads(m.get("vector_clock", "{}")) if isinstance(m.get("vector_clock"), str) else (m.get("vector_clock") or {})
+                    except json.JSONDecodeError:
+                        in_vc = {}
 
                     # [RFC-015] 如果是本地写，Lamport Clock 自增；如果是远程同步，使用传入值
                     if _remote_sync:
@@ -154,64 +158,79 @@ class FactGraph(BaseMembrane):
                     else:
                         in_lamport = (existing["lamport_clock"] or 0) + 1 if existing else 1
                         in_node_id = os.environ.get("BOS_NODE_ID", "local")
+                        
+                        # 本地写入时，时钟滴答
+                        in_vc[in_node_id] = in_vc.get(in_node_id, 0) + 1
 
                     if existing:
                         fact_id = existing["id"]
                         ex_importance = existing["importance"]
                         ex_lamport = existing["lamport_clock"]
                         ex_node_id = existing["source_node_id"]
+                        try:
+                            ex_vc = json.loads(existing["vector_clock"] or "{}")
+                        except json.JSONDecodeError:
+                            ex_vc = {}
 
-                        # --- 综合判定逻辑 (RFC-015) ---
-                        # 1. 优先比对 Lamport Clock (因果顺序)
-                        # 2. 如果 Clock 相同，比对 Importance (业务权重)
-                        # 3. 如果 Importance 相同，比对 Source Reputation (来源信用)
-                        # 4. 最后兜底：LWW (时间戳) 或 Node ID 排序
+                        # --- CRDT 向量时钟合并与因果判定 (RFC-019) ---
+                        # 判断 in_vc 是否严格主导 ex_vc (in_vc >= ex_vc 且 至少有一个 key 严格大于)
+                        all_keys = set(in_vc.keys()) | set(ex_vc.keys())
+                        in_dominates = all(in_vc.get(k, 0) >= ex_vc.get(k, 0) for k in all_keys) and any(in_vc.get(k, 0) > ex_vc.get(k, 0) for k in all_keys)
+                        ex_dominates = all(ex_vc.get(k, 0) >= in_vc.get(k, 0) for k in all_keys) and any(ex_vc.get(k, 0) > in_vc.get(k, 0) for k in all_keys)
 
                         apply_update = False
-                        if in_lamport > ex_lamport:
-                            apply_update = True
-                        elif in_lamport == ex_lamport:
-                            if in_importance > ex_importance:
+                        
+                        if in_dominates:
+                            apply_update = True  # 新数据是因果上的后来者
+                        elif not ex_dominates:
+                            # 发生并发冲突 (Concurrent)，进入仲裁
+                            if in_lamport > ex_lamport:
                                 apply_update = True
-                            elif in_importance == ex_importance:
-                                # 比对声誉
-                                in_rep = reputation_ledger.get_reputation(in_node_id) if reputation_ledger else 0.5
-                                ex_rep = reputation_ledger.get_reputation(ex_node_id) if reputation_ledger else 0.5
-                                if in_rep > ex_rep:
+                            elif in_lamport == ex_lamport:
+                                if in_importance > ex_importance:
                                     apply_update = True
-                                elif in_rep == ex_rep:
-                                    # Node ID 兜底防止震荡
-                                    if in_node_id > str(ex_node_id):
+                                elif in_importance == ex_importance:
+                                    # 比对声誉
+                                    in_rep = reputation_ledger.get_reputation(in_node_id) if reputation_ledger else 0.5
+                                    ex_rep = reputation_ledger.get_reputation(ex_node_id) if reputation_ledger else 0.5
+                                    if in_rep > ex_rep:
                                         apply_update = True
+                                    elif in_rep == ex_rep:
+                                        # Node ID 兜底防止震荡
+                                        if in_node_id > str(ex_node_id):
+                                            apply_update = True
 
                         if apply_update:
-                            node_id = os.environ.get("BOS_NODE_ID", "local")
-                            vc = json.dumps({node_id: int(time.time())})
+                            # 合并 Vector Clock
+                            merged_vc = {k: max(in_vc.get(k, 0), ex_vc.get(k, 0)) for k in all_keys}
+                            vc_str = json.dumps(merged_vc)
                             meta_str = json.dumps(metadata) if metadata else "{}"
                             conn.execute(
                                 "UPDATE fact_triples SET metadata=?, vector_clock=?, lamport_clock=?, source_node_id=?, importance=? WHERE id=?",
-                                (meta_str, vc, in_lamport, in_node_id, in_importance, fact_id)
+                                (meta_str, vc_str, in_lamport, in_node_id, in_importance, fact_id)
                             )
                         ids.append(fact_id)
+                        final_vc = merged_vc if apply_update else ex_vc
                     else:
                         # 新增事实
                         fact_id = str(uuid.uuid4())
-                        node_id = os.environ.get("BOS_NODE_ID", "local")
-                        vc = json.dumps({node_id: int(time.time())})
+                        vc_str = json.dumps(in_vc)
                         meta_str = json.dumps(metadata) if metadata else "{}"
                         conn.execute(
                             """
                             INSERT INTO fact_triples (id, sub, pred, obj, metadata, vector_clock, lamport_clock, source_node_id, importance)
                             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                             """,
-                            (fact_id, sub, pred, obj, meta_str, vc, in_lamport or 1, in_node_id, in_importance),
+                            (fact_id, sub, pred, obj, meta_str, vc_str, in_lamport or 1, in_node_id, in_importance),
                         )
                         ids.append(fact_id)
+                        final_vc = in_vc
 
                     if not _remote_sync:
                         sync_payload.append({
                             "sub": sub, "pred": pred, "obj": obj,
-                            "metadata": metadata, "vector_clock": vc if 'vc' in locals() else "{}",
+                            "metadata": metadata, 
+                            "vector_clock": json.dumps(final_vc),
                             "lamport_clock": in_lamport or 1,
                             "source_node_id": in_node_id,
                             "importance": in_importance
