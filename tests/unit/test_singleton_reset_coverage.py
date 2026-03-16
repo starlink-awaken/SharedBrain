@@ -81,6 +81,17 @@ def test_reset_bos_singletons_resets_router_aliases_for_flat_and_canonical_modul
     assert isinstance(legacy_module.Router, _URIRouter)
 
 
+def test_reset_bos_singletons_restores_canonical_uri_router_lazy_proxy() -> None:
+    router_module = importlib.import_module("nucleus.Z_Microkernel.organs.uri_router")
+    router_module._router_singleton = object()
+    router_module.Router = object()
+
+    reset_bos_singletons()
+
+    assert router_module._router_singleton is None
+    assert router_module.Router.__class__.__name__ == "_LazyRouterProxy"
+
+
 def test_reset_bos_singletons_resets_execution_coordinator_aliases_for_flat_and_canonical_modules(
     monkeypatch,
 ) -> None:

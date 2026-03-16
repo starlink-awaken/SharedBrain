@@ -1,10 +1,17 @@
 
 import asyncio
+import socket
 
 import pytest
 
-from organs.D_Gateway.organs.p2p_discovery import get_p2p
+from organs.D_Gateway.organs.p2p_discovery import P2PDiscovery, set_p2p
 from organs.D_Memory.organs.fact_graph import FactGraph
+
+
+def _find_free_port() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("", 0))
+        return sock.getsockname()[1]
 
 
 @pytest.mark.asyncio
@@ -15,7 +22,12 @@ async def test_stimulated_sync_flow():
     # 1. Setup local P2P and Register Route
     from nucleus.Z_Microkernel.organs.uri_router import get_router
     router = get_router()
-    p2p = get_p2p()
+    p2p = P2PDiscovery(
+        node_id="stim-sync-test",
+        port=_find_free_port(),
+        broadcast_port=_find_free_port(),
+    )
+    set_p2p(p2p)
     # Explicitly register because auto-discovery might not have happened in test env
     router.register("gateway", "p2p/broadcast", p2p.broadcast_facts)
     p2p.start()

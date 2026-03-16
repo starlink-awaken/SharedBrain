@@ -207,12 +207,18 @@ def reset_bos_singletons() -> None:
         ("organs.D_Execution.organs.execution_coordinator",),
         "ExecutionCoordinator",
     )
+    router_module = sys.modules.get("nucleus.Z_Microkernel.organs.uri_router")
+    if router_module is not None:
+        if hasattr(router_module, "_router_singleton"):
+            router_module._router_singleton = None
+        lazy_router_proxy = getattr(router_module, "_LazyRouterProxy", None)
+        if lazy_router_proxy is not None:
+            router_module.Router = lazy_router_proxy()
     _reset_runtime_singleton(
         (
             "uri_router",
             "nucleus.Z_Spore.engine.uri_router",
             "nucleus.Z_Microkernel.mesh.routing.uri_router",
-            "nucleus.Z_Microkernel.organs.uri_router",
         ),
         "Router",
         (
