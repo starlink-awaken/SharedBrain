@@ -1,6 +1,6 @@
 # Implementation Plan: SharedBrain Omni-Blueprint Realization (TRK-019-OMEGA)
 
-## Phase 1: 物理内核加固 (Physical & Kernel Hardening)
+## Phase 1: 物理内核加固 (Physical ## Phase 1: 物理内核加固 (Physical & Kernel Hardening) Kernel Hardening) [checkpoint: 78df4e2]
 ### 任务 1.1: 实装 Cgroups 资源盾
 - [x] Task: 在 MetabolicMonitor 中引入真实的进程资源限制。 (358b421)
 - [ ] Sub-task: 针对 Linux 实装 cgroups 控制器；针对 Darwin/Windows 实装进程优先级配额。
@@ -12,16 +12,16 @@
 - [x] Sub-task: 移除遗留的 Provider Mock 代码。 (f2ef575)
 
 ### 任务 1.3: 核验
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Physical & Kernel' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Physical - [ ] Task: Conductor - User Manual Verification 'Phase 1: Physical & Kernel' (Protocol in workflow.md) Kernel' (Protocol in workflow.md) (78df4e2)
 
 ## Phase 2: 分布式意识一致性 (Distributed Consistency)
 ### 任务 2.1: CRDT 算法深度加固
-- [ ] Task: 引入更鲁棒的 Lamport Clock 与 Vector Clock 复合校验逻辑。
-- [ ] Sub-task: 解决 FactGraph 在并发写入下的“脑裂”数据合并冲突。
-- [ ] Sub-task: 实现主动增量同步 (Push-Pull)，将一致性延迟降至秒级。
+- [x] Task: 引入更鲁棒的 Lamport Clock 与 Vector Clock 复合校验逻辑。 (b0d608e)
+- [x] Sub-task: 解决 FactGraph 在并发写入下的“脑裂”数据合并冲突。
+- [x] Sub-task: 实现主动增量同步 (Push-Pull)，将一致性延迟降至秒级。
 
 ### 任务 2.2: 联邦压测
-- [ ] Task: 在真实 P2P 网络环境下运行一致性验证套件。
+- [x] Task: 在真实 P2P 网络环境下运行一致性验证套件。 (b0d608e)
 
 ### 任务 2.3: 核验
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Distributed Consistency' (Protocol in workflow.md)
