@@ -2,9 +2,8 @@ from __future__ import annotations
 
 import logging
 
-from bayesian_updater import BayesianUpdater
-from crystallization_engine import CrystallizationEngine
-from semantic_matcher import SemanticMatcher
+from organs.D_Execution.organs.crystallization_engine import CrystallizationEngine
+from organs.D_Execution.organs.semantic_matcher import SemanticMatcher
 
 """
 ---
@@ -56,11 +55,27 @@ except (ModuleNotFoundError, ImportError):
         def status(self, v): self._status = v
 
 
+class _WorkflowPerformanceRecorder:
+    """Keep workflow execution scoring local to D-Execution."""
+
+    def __init__(self) -> None:
+        self._history: list[dict[str, object]] = []
+
+    def record_performance(self, role_id: str, material_ids: list[str], score: float) -> None:
+        self._history.append(
+            {
+                "role_id": role_id,
+                "material_ids": list(material_ids),
+                "score": score,
+            }
+        )
+
+
 class WorkflowEngineV4(BaseMembrane):
     def __init__(self):
         super().__init__(metadata_path="organs/D-Execution/organs/workflow_engine_v4.py")
         self.matcher = SemanticMatcher()
-        self.updater = BayesianUpdater()
+        self.updater = _WorkflowPerformanceRecorder()
         self.engine = CrystallizationEngine()
         logger.info("WorkflowEngine V4 initialized")
 

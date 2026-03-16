@@ -30,12 +30,14 @@ class TestImmunityRouteRegistrationFailure:
         mock_router = MagicMock()
         register_immunity_routes(mock_router)
 
-        # 4 routes always get registered (check_trace, quarantine, release, audit_intent)
-        assert mock_router.register.call_count == 4
+        # 5 routes always get registered (check_trace, quarantine, release, status, audit_intent)
+        assert mock_router.register.call_count == 5
         calls = mock_router.register.call_args_list
         assert calls[0][0] == ("immunity", "check_trace", calls[0][0][2])
         assert calls[1][0] == ("immunity", "quarantine", calls[1][0][2])
         assert calls[2][0] == ("immunity", "release", calls[2][0][2])
+        assert calls[3][0] == ("immunity", "status", calls[3][0][2])
+        assert calls[4][0] == ("immunity", "audit_intent", calls[4][0][2])
 
     def test_register_immunity_routes_with_missing_guard_class(self):
         """Test route registration handles missing guard class gracefully."""
@@ -50,8 +52,8 @@ class TestImmunityRouteRegistrationFailure:
         with patch.object(importlib, 'import_module', return_value=mock_module):
             register_immunity_routes(mock_router)
 
-        # Verify 4 routes registered (check_trace, quarantine, release, audit_intent)
-        assert mock_router.register.call_count == 4
+        # Verify 5 routes registered (check_trace, quarantine, release, status, audit_intent)
+        assert mock_router.register.call_count == 5
 
     def test_register_immunity_routes_success(self):
         """Test successful route registration."""
@@ -74,8 +76,8 @@ class TestImmunityRouteRegistrationFailure:
 
                 register_immunity_routes(mock_router)
 
-        # Verify 4 routes registered
-        assert mock_router.register.call_count == 4
+        # Verify 5 routes registered
+        assert mock_router.register.call_count == 5
         calls = mock_router.register.call_args_list
         assert calls[0][0][0] == "immunity"  # domain
         assert calls[0][0][1] == "check_trace"  # resource

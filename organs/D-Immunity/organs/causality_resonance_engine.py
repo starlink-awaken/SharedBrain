@@ -19,6 +19,7 @@ Layer: L3
 
 import json
 import logging
+import os
 import re
 import sqlite3
 from contextlib import closing
@@ -55,6 +56,8 @@ _log = logging.getLogger(__name__)
 
 from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 
+_BOS_ROOT = Path(os.environ.get("BOS_ROOT", ".")).resolve()
+
 
 def _find_event_db() -> Path:
     """[REQ-L1] Resolves canonical event log path."""
@@ -70,19 +73,6 @@ except ImportError:
         from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # noqa: F811
     except ImportError:
         BaseMembrane = object  # type: ignore[misc,assignment]
-
-
-def _find_event_db() -> Path | None:
-    for candidate in _EVENT_DB_CANDIDATES:
-        if candidate.exists():
-            return candidate
-    # 尝试创建到第一个候选路径
-    first = _EVENT_DB_CANDIDATES[0]
-    try:
-        first.parent.mkdir(parents=True, exist_ok=True)
-        return first
-    except OSError:
-        return None
 
 
 def _ensure_event_table(db_path: Path) -> None:

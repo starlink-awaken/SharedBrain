@@ -35,7 +35,11 @@ from pathlib import Path
 import pytest
 
 from organs.D_Memory.organs.nks.graph_store import CandidateEntity, GraphStore
-from organs.D_Memory.organs.nks.incremental_indexer import FileSignature, IncrementalIndexer
+from organs.D_Memory.organs.nks.incremental_indexer import (
+    FileSignature,
+    IncrementalIndexer,
+    IndexingResult,
+)
 
 
 # Mock TreeSitterExtractor for testing
@@ -307,7 +311,6 @@ class TestIncrementalIndexer:
 
     def test_indexing_result_dataclass(self):
         """Test IndexingResult dataclass."""
-        from nks.incremental_indexer import IndexingResult
 
         result = IndexingResult(
             files_processed=10,

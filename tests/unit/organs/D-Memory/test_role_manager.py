@@ -21,6 +21,7 @@ import os
 import shutil
 import tempfile
 import unittest
+from pathlib import Path
 
 from organs.D_Memory.organs.role_manager import RoleManager
 from organs.D_Memory.organs.role_profile import RoleType
@@ -32,10 +33,13 @@ class TestRoleManager(unittest.TestCase):
         self.db_path = os.path.join(self.test_dir, "test_roles_mgr.db")
 
         # Initialize schema
-        schema_path = os.path.abspath(
-            os.path.join(
-                os.path.dirname(__file__), "../../../../data/organs/memory/schema/roles_schema.sql"
-            )
+        schema_path = (
+            Path(__file__).resolve().parents[4]
+            / "organs"
+            / "D-Memory"
+            / "data"
+            / "schema"
+            / "roles_schema.sql"
         )
         with open(schema_path) as f:
             schema_sql = f.read()
