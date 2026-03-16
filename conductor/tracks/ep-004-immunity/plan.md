@@ -7,7 +7,7 @@
 
 ## 2. 建模：熔断协议 (Scaffolding)
 - [x] 起草 `RFC-2026-004-Resource-Quarantine.md`。 45e4804
-- [ ] 定义 `BOS-Immunity-Shield` 响应头。
+- [x] 定义 `BOS-Immunity-Shield` 响应头。 5c30cf0
 
 ## 3. 实现：护栏实装 (Implementation)
 - [ ] **递归护栏**：在 `ExecutionCoordinator` 中实现 `X-BOS-Depth` 检测。
