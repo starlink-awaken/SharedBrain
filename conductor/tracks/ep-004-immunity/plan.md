@@ -6,7 +6,7 @@
 - [x] 定义“代谢风暴 (Metabolic Storm)”检测启发式规则。 e9622d8
 
 ## 2. 建模：熔断协议 (Scaffolding)
-- [ ] 起草 `RFC-2026-004-Resource-Quarantine.md`。
+- [x] 起草 `RFC-2026-004-Resource-Quarantine.md`。 45e4804
 - [ ] 定义 `BOS-Immunity-Shield` 响应头。
 
 ## 3. 实现：护栏实装 (Implementation)
