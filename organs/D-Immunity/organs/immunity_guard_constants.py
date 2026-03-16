@@ -56,6 +56,18 @@ _TL_WARN: int = 2    # threat_level >= _TL_WARN  → action = WARNED
 _TL_DYNAMIC: int = 3  # threat_level >= _TL_DYNAMIC → apply dynamic strategy
 
 # ===========================================================================
+# BOS Protocol Headers (Immunity & Execution)
+# ===========================================================================
+X_BOS_IMMUNITY_SHIELD = "X-BOS-Immunity-Shield"
+"""Response header indicating an immunity action (e.g., QUARANTINED)."""
+
+X_BOS_DEPTH = "X-BOS-Depth"
+"""Request/Response header indicating the current recursion depth of a trace."""
+
+SHIELD_QUARANTINED = "QUARANTINED"
+"""Value for X-BOS-Immunity-Shield when a trace is isolated."""
+
+# ===========================================================================
 # Module-level path constants — avoid hard-coded paths scattered through code
 # ===========================================================================
 _IMMUNITY_DATA_DIR = "organs/D-Immunity/data"
