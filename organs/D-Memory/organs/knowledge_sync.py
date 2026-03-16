@@ -13,13 +13,13 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import time
-from typing import Any
+import sqlite3
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.uri_router import Router
 
 _log = logging.getLogger(__name__)
+
 
 class KnowledgeSynchronizer(BaseMembrane):
     """
@@ -57,7 +57,15 @@ class KnowledgeSynchronizer(BaseMembrane):
         while self.is_running:
             try:
                 await self.perform_lazy_sync()
-            except Exception as e:
+            except (
+                ImportError,
+                KeyError,
+                OSError,
+                RuntimeError,
+                TypeError,
+                ValueError,
+                sqlite3.Error,
+            ) as e:
                 _log.error(f"[KnowledgeSync] Lazy sync failed: {e}")
             await asyncio.sleep(self.sync_interval)
 
@@ -69,16 +77,18 @@ class KnowledgeSynchronizer(BaseMembrane):
         3. 请求邻居的 Diff。
         """
         _log.info("🔍 [KnowledgeSync] Starting periodic lazy sync...")
-        
+
         from .fact_graph import get_graph
+
         graph = get_graph()
         local_digest = graph.get_knowledge_digest()
-        
+
         # 寻找邻居 (通过 Discovery)
         from nucleus.Z_Microkernel.mesh.discovery.distributed_discovery import Discovery
+
         # 寻找支持 memory/fact/diff 的节点
         neighbors = Discovery.lookup("bos://memory/fact/diff")
-        
+
         if not neighbors:
             _log.debug("[KnowledgeSync] No neighbors found for sync.")
             return
@@ -86,24 +96,27 @@ class KnowledgeSynchronizer(BaseMembrane):
         for node in neighbors:
             if node["node_id"] == local_digest["node_id"]:
                 continue
-                
+
             _log.info(f"📡 [KnowledgeSync] Pulling diff from node: {node['node_id']}")
-            
+
             # 请求差异
             # 使用本地的最大 lamport 时钟作为起始点
             params = {
                 "since_lamport": local_digest["stats"]["max_lamport"],
-                "since_timestamp": local_digest["stats"]["last_updated"]
+                "since_timestamp": local_digest["stats"]["last_updated"],
             }
-            
-            from organs.D_Gateway.organs.federation_router import FederationRouter
-            router = FederationRouter()
-            
-            diff_res = await router.route_to_node(node["node_id"], {
-                "uri": "bos://memory/fact/diff",
-                "params": params
-            })
-            
+
+            diff_res = await Router.call(
+                "bos://gateway/federation/route_to_node",
+                {
+                    "node_id": node["node_id"],
+                    "envelope": {
+                        "uri": "bos://memory/fact/diff",
+                        "params": params,
+                    },
+                },
+            )
+
             if diff_res and isinstance(diff_res, dict) and diff_res.get("status") == "success":
                 remote_facts = diff_res.get("facts", [])
                 if remote_facts:
@@ -119,12 +132,14 @@ class KnowledgeSynchronizer(BaseMembrane):
         """
         from .fact_graph import get_graph
         graph = get_graph()
-        await graph.federated_query({
-            "sub": sub,
-            "pred": pred,
-            "obj": obj,
-            "_local_only": False # 强制触发联邦搜索
-        })
+        await graph.federated_query(
+            {
+                "sub": sub,
+                "pred": pred,
+                "obj": obj,
+                "_local_only": False,  # 强制触发联邦搜索
+            }
+        )
 
 # 单例
 global_sync = KnowledgeSynchronizer()

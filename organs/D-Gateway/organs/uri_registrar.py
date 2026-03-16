@@ -49,8 +49,30 @@ def register_gateway_routes(router: Any) -> None:
             _log.error(f"[D-Gateway URI] p2p_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
+    async def _federation_handler(uri: str, params: dict | None = None) -> Any:
+        try:
+            federation_module = importlib.import_module("organs.D_Gateway.organs.federation_router")
+            router_instance = federation_module.FederationRouter()
+            request = params or {}
+            node_id = request["node_id"]
+            envelope = request["envelope"]
+            return await router_instance.route_to_node(node_id, envelope)
+        except (
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            KeyError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+        ) as exc:
+            _log.error(f"[D-Gateway URI] federation_handler error: {exc}")
+            return {"status": "error", "message": str(exc)}
+
     # Register routes
     router.register("gateway", "p2p", _p2p_handler)
     router.register("gateway", "p2p/broadcast", _p2p_handler)
     router.register("gateway", "p2p/query_facts", _p2p_handler)
+    router.register("gateway", "federation/route_to_node", _federation_handler)
     _log.info("[*] D-Gateway domain resources registered")

@@ -25,13 +25,18 @@ Generate Final Migration Report
 Generates a comprehensive report of the file management architecture implementation.
 """
 if __name__ == "__main__" and __package__ is None:
-    import sys as _sys
+    import importlib.util as _importlib_util
     from pathlib import Path as _Path
 
-    _project_root = _Path(__file__).resolve().parents[4]
-    _project_root_str = str(_project_root)
-    if _project_root_str not in _sys.path:
-        _sys.path.insert(0, _project_root_str)
+    _bootstrap_path = _Path(__file__).resolve().parents[2] / "bootstrap.py"
+    _bootstrap_spec = _importlib_util.spec_from_file_location(
+        "bin_devtools_bootstrap",
+        _bootstrap_path,
+    )
+    assert _bootstrap_spec is not None and _bootstrap_spec.loader is not None
+    _bootstrap_module = _importlib_util.module_from_spec(_bootstrap_spec)
+    _bootstrap_spec.loader.exec_module(_bootstrap_module)
+    _bootstrap_module.ensure_project_root_on_sys_path()
 
 from datetime import datetime
 from pathlib import Path
