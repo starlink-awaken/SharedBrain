@@ -1,0 +1,170 @@
+openapi: 3.1.0
+info:
+  title: SharedBrain B-OS API
+  version: 2.4.0
+  description: Multi-domain AI agent orchestration platform API
+
+servers:
+  - url: http://localhost:7420/mcp
+    description: MCP Server (local development)
+  - url: http://localhost:7420/rpc
+    description: HTTP RPC API (local development)
+  - url: http://localhost:7420/sse
+    description: SSE Events (local development)
+
+tags:
+  - name: production
+    description: Production API endpoints
+
+paths:
+  # MCP Server Endpoints
+  /tools/list:
+    get:
+      summary: List available tools
+      operationId: listTools
+      responses:
+        "200":
+          description: Successfully retrieved tool list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                      example: "search"
+                    description:
+                      type: string
+                      example: "Search web using browser automation"
+                    input_schema:
+                      type: object
+                      example:
+                        type: string
+                        example: '{"query": "example search"}'
+
+  /tools/call:
+    post:
+      summary: Execute a tool
+      operationId: callTool
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - arguments
+              properties:
+                name:
+                  type: string
+                  example: "web_search"
+                arguments:
+                  type: object
+                  example: '{"query": "example"}'
+      responses:
+        "200":
+          description: Tool execution result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  result:
+                    type: object
+                    error:
+                      type: string
+                      example: ""
+
+  # HTTP RPC Endpoints
+  /rpc/health:
+    get:
+      summary: Get system health status
+      operationId: healthCheck
+      responses:
+        "200":
+          description: Health check response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "healthy"
+                  version:
+                    type: string
+                    example: "2.4.0"
+                  uptime:
+                    type: number
+                    example: 86400
+
+  /rpc/execute:
+    post:
+      summary: Execute an agent task
+      operationId: executeTask
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - task_id
+                - params
+              properties:
+                task_id:
+                  type: string
+                  example: "task-001"
+                params:
+                  type: object
+                  example: '{"action": "query", "query": "test"}'
+      responses:
+        "200":
+          description: Task execution response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    result:
+                      type: object
+                    error:
+                      type: string
+
+  # SSE Events Endpoint
+  /sse/events:
+    get:
+      summary: Subscribe to system events via Server-Sent Events
+      operationId: subscribeEvents
+      responses:
+        "200":
+          description: SSE stream connection
+          content:
+            text/event-stream:
+              schema:
+                type: object
+                properties:
+                  event:
+                    type: string
+                    example: "task_completed"
+                  data:
+                    type: object
+                    timestamp:
+                    type: string
+                      example: "2026-03-16T12:00:00Z"
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  security:
+  - BearerAuth: []
