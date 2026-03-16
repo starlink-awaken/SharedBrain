@@ -501,7 +501,17 @@ class ArterialOrchestrator(BaseMembrane):
                         _log.warning(f"⚠️ [Orchestrator] System in SURVIVE mode (EU={state['eu_balance']:.2f}). Intervening...")
                         # 强制等待/降频
                         await asyncio.sleep(2.0)
-        except Exception as e:
+        except (
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+            TimeoutError,
+            ConnectionError,
+        ) as e:
             _log.debug(f"[Orchestrator] Ego intervention skipped: {e}")
         # --- End Intervention ---
 
@@ -671,16 +681,24 @@ class ArterialOrchestrator(BaseMembrane):
 
             review_prompt = f"""
             [PERSONA: @Devil - The Critic]
-            You are the critical reviewer for SharedBrain B-OS. 
+            You are the critical reviewer for SharedBrain B-OS.
             Analyze the implementation of Vision {vision_id}.
             Tasks completed: {[t[1] for t in tasks]}
-            
+
             Instruction: Provide a ruthlessly honest 1-sentence assessment of the task alignment.
             If anything seems inconsistent, mention it.
             """
             review_res = llm.generate(review_prompt)
             _log.info(f"😈 [@Devil Assessment]: {review_res.text}")
-        except Exception as e:
+        except (
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+        ) as e:
             _log.warning(f"⚠️ [Orchestrator] @Devil review failed: {e}")
 
         # 3.5 Sovereign Shield Intent Audit
@@ -701,12 +719,28 @@ class ArterialOrchestrator(BaseMembrane):
                     }))
                     if res and res.get("blocked"):
                         _log.critical(f"🛑 [Orchestrator] Vision {vision_id} blocked by Sovereign Shield!")
-                except Exception as exc:
+                except (
+                    AttributeError,
+                    TypeError,
+                    ValueError,
+                    OSError,
+                    RuntimeError,
+                    TimeoutError,
+                    ConnectionError,
+                ) as exc:
                     _log.debug(f"[Orchestrator] Intent audit skipped/failed: {exc}")
 
             import threading
             threading.Thread(target=_run_audit, daemon=True).start()
-        except Exception as e:
+        except (
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+        ) as e:
             _log.warning(f"⚠️ [Orchestrator] Failed to trigger intent audit: {e}")
 
         # 4. Mark Polishing tasks as completed

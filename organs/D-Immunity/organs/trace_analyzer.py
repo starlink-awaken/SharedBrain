@@ -21,8 +21,8 @@ class TraceAnalyzer:
     """
 
     def __init__(
-        self, 
-        window_seconds: float = 1.0, 
+        self,
+        window_seconds: float = 1.0,
         max_calls_per_second: int = 50,
         max_burst: int = 20,
         burst_window: float = 0.1,
@@ -67,7 +67,7 @@ class TraceAnalyzer:
         window.append(now)
 
         # 4. 启发式检测: 代谢风暴 (Metabolic Storm)
-        
+
         # 4.1 RPS 检查
         if len(window) > self.max_calls_per_second:
             _log.error("🚨 [Immunity] METABOLIC STORM (RPS) detected for trace %s! Calls: %d/s", trace_id, len(window))

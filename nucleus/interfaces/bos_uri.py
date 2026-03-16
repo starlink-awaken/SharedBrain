@@ -24,7 +24,7 @@ _log = logging.getLogger(__name__)
 
 # --- [RFC-001/010] 全局追踪单例 (SSOT) ---
 # 必须下沉至此以确保跨进程/模块物理唯一性，避免循环导入。
-_TRACE_CONTEXT: ContextVar[dict[str, Any]] = ContextVar("bos_trace_context", default={})
+_TRACE_CONTEXT: ContextVar[dict[str, Any] | None] = ContextVar("bos_trace_context", default=None)
 
 @dataclass
 class ParsedBOSURI:

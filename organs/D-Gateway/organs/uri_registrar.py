@@ -37,7 +37,15 @@ def register_gateway_routes(router: Any) -> None:
                 return {"status": "success", "results": results}
 
             return {"status": "error", "message": f"Unknown action: {parsed.action}"}
-        except Exception as exc:
+        except (
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+        ) as exc:
             _log.error(f"[D-Gateway URI] p2p_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 

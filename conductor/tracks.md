@@ -90,5 +90,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 🥇 Campaign One: Federated Memory Realization (CRDT + P2P industrial-grade tempering)**
+- [~] **Track: 🥇 Campaign One: Federated Memory Realization (CRDT + P2P industrial-grade tempering)**
 *Link: [./tracks/fed_memory_20260313/](./tracks/fed_memory_20260313/)*

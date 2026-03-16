@@ -19,6 +19,7 @@ from __future__ import annotations
 import asyncio
 
 import pytest
+
 from config.plugins.examples.calculator import CalculatorPlugin, safe_eval
 
 # ---------------------------------------------------------------------------

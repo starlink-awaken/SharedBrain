@@ -47,8 +47,16 @@ def register_immunity_routes(router: Any) -> None:
                 declared_intent=p.get("declared_intent", ""),
                 action_ledger=p.get("action_ledger", [])
             )
-        except Exception as exc:
-            return {"status": "error", "message": f"IntentAuditor error: {exc}"}
+        except (
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+        ):
+            return {"status": "error", "message": "IntentAuditor error"}
 
     for res in ("check_trace", "quarantine", "release", "status"):
         router.register("immunity", res, _immunity_handler)

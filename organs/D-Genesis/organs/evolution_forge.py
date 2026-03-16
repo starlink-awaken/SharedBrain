@@ -195,7 +195,7 @@ class EvolutionForge(BaseMembrane):
             [SYSTEM: EVALUATOR_MODE]
             Evaluate the value of the following agent output.
             OUTPUT: {content[:1000]}
-            
+
             Instruction: Provide a score between 0.0 and 100.0 based on technical depth, correctness, and structural integrity.
             RESPONSE MUST BE A SINGLE FLOAT NUMBER ONLY.
             """
@@ -209,7 +209,15 @@ class EvolutionForge(BaseMembrane):
                 # Fallback to legacy heuristic if LLM fails
                 base_value = self._heuristic_roi(content)
 
-        except Exception:
+        except (
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+        ):
             base_value = self._heuristic_roi(content)
 
         if consumed_eu <= 0:
@@ -306,7 +314,15 @@ class EvolutionForge(BaseMembrane):
                 _log.error(f"[D-Genesis] LLM returned unparsable JSON: {response.text}")
                 return {}
 
-        except (ImportError, Exception) as e:
+        except (
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+        ) as e:
             _log.warning(f"⚠️ [D-Genesis] LLM healing analysis failed: {e}")
             return {}
 
@@ -321,18 +337,18 @@ class EvolutionForge(BaseMembrane):
             prompt = f"""
             [SYSTEM: CREATOR_MODE]
             The B-OS system lacks a tool required to solve a recurring failure.
-            
+
             FAILURE CONTEXT:
             {failure_context}
-            
+
             TOOL NAME REQUESTED:
             {tool_name}
-            
+
             Instruction:
             Write a complete, self-contained Python module that implements this tool.
             The code MUST contain a function named `execute_tool(params: dict) -> dict`.
             Ensure it is highly defensive, typed, and well-commented.
-            
+
             RESPONSE MUST BE PURE PYTHON CODE ONLY (No markdown formatting, no explanations).
             """
 
@@ -354,7 +370,15 @@ class EvolutionForge(BaseMembrane):
             _log.info(f"✅ [D-Genesis] Tool synthesized and saved to {tool_path}")
             return {"status": "success", "tool_path": tool_path, "code": code}
 
-        except Exception as e:
+        except (
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+        ) as e:
             _log.error(f"⚠️ [D-Genesis] Tool synthesis failed: {e}")
             return {"status": "error", "message": str(e)}
 
@@ -384,7 +408,15 @@ class EvolutionForge(BaseMembrane):
 
             return {"status": "success", "message": "No growth required at this time."}
 
-        except Exception as e:
+        except (
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+        ) as e:
             _log.error(f"⚠️ [D-Genesis] Failure analysis error: {e}")
             return {"status": "error", "message": str(e)}
 

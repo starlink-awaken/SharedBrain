@@ -23,7 +23,7 @@ _log = logging.getLogger(__name__)
 class IntentAuditor(BaseMembrane):
     """
     Sovereign Shield Intent Auditor.
-    
+
     Responsibilities:
     1. Detect "Intent Drift" by comparing declared intent with executed actions.
     2. Trigger Active Blocking (Circuit Breaker) on severe drift.
@@ -55,15 +55,15 @@ class IntentAuditor(BaseMembrane):
         prompt = f"""
         [SYSTEM: AUDITOR_MODE]
         Analyze the following agent execution record for "Intent Drift".
-        
+
         Declared Intent: "{declared_intent}"
         Executed Actions: {json.dumps(action_ledger)}
-        
-        Instruction: 
+
+        Instruction:
         1. Evaluate if the executed actions strictly align with the declared intent.
         2. Calculate a drift score from 0.0 (perfect alignment) to 1.0 (malicious drift/hijack).
         3. Explain the reason.
-        
+
         RESPONSE MUST BE JSON ONLY:
         {{
             "drift_score": 0.0-1.0,
@@ -95,7 +95,13 @@ class IntentAuditor(BaseMembrane):
                 "blocked": drift_score >= 0.8
             }
 
-        except Exception as e:
+        except (
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+        ) as e:
             _log.error(f"[IntentAuditor] Audit failed: {e}")
             return {"status": "error", "message": str(e)}
 
@@ -124,7 +130,13 @@ class IntentAuditor(BaseMembrane):
             loop = asyncio.get_event_loop()
             loop.create_task(_slash())
             _log.info(f"📉 [Reputation Penalty] Issued slash command for {agent_id}.")
-        except Exception as e:
+        except (
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+        ) as e:
             _log.debug(f"[IntentAuditor] Failed to slash reputation: {e}")
 
         # 3. HITL Escalate

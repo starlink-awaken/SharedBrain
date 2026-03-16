@@ -33,8 +33,8 @@ import time
 import uuid
 from typing import TYPE_CHECKING, Any
 
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from nucleus.interfaces.bos_uri import _TRACE_CONTEXT
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)
 

@@ -360,7 +360,7 @@ def daemon_stop(args: argparse.Namespace) -> None:
         for name, target_pid in pid_bundle.items():
             _log.info("Sending SIGTERM to %s PID %d", name, target_pid)
 
-    for name, target_pid in pid_bundle.items():
+    for _name, target_pid in pid_bundle.items():
         try:
             os.kill(target_pid, signal.SIGTERM)
         except ProcessLookupError:

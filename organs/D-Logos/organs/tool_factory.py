@@ -53,7 +53,15 @@ class ToolFactory(BaseMembrane):
             tool_path = synthesis_result["tool_path"]
             _log.info(f"✅ [ToolFactory] Code generated at {tool_path}")
 
-        except Exception as e:
+        except (
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+        ) as e:
             _log.error(f"⚠️ [ToolFactory] Failed to communicate with D-Genesis: {e}")
             return {"status": "error", "message": str(e)}
 
@@ -98,7 +106,15 @@ class ToolFactory(BaseMembrane):
 
             return {"status": "success", "module": module_name, "path": file_path}
 
-        except Exception as e:
+        except (
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+        ) as e:
             _log.error(f"⚠️ [ToolFactory] Validation/Hot-reload failed for {tool_name}: {e}")
             # Cleanup broken file to prevent future crashes
             if os.path.exists(file_path):

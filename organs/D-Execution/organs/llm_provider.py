@@ -153,7 +153,7 @@ class OllamaProvider(LLMProvider, BaseMembrane):
                     provider="ollama",
                     model=self._config.model,
                 )
-        except Exception as e:
+        except (httpx.HTTPError, TypeError, ValueError, OSError) as e:
             _log.error(f"[OllamaProvider] Generation failed: {e}")
             return LLMResponse(
                 text="",
@@ -169,7 +169,7 @@ class OllamaProvider(LLMProvider, BaseMembrane):
             with httpx.Client(timeout=2) as client:
                 res = client.get(f"{self._config.base_url}/api/tags")
                 return res.status_code == 200
-        except Exception:
+        except (httpx.HTTPError, OSError, ValueError, TypeError):
             return False
 
 

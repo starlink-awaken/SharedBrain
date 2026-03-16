@@ -176,7 +176,15 @@ class PeerDiscovery(BaseMembrane):
                 reachable = res is not None and res.get("status") == "success"
                 _log.debug("ping %s → %s (via global DHT)", peer_id[:8], reachable)
                 return reachable
-        except (ImportError, Exception):
+        except (
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+        ):
             pass
 
         # Fallback to simple table check if RPC fails or environment is not ready

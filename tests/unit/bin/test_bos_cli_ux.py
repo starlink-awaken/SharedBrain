@@ -1,30 +1,29 @@
-import pytest
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
+
 from bin.bos_cli.dashboard import Dashboard
+
 
 def test_dashboard_vitals_panel_with_quarantine():
     db = Dashboard()
     status_data = {"status": "healthy", "version": "1.0.0", "components": {}}
     immunity_data = {"quarantined_count": 3, "safe_mode": True}
-    
+
     panel = db._panel_vitals(status_data, immunity_data)
-    
+
     # We can't easily inspect the internal Renderable Table of a Panel
     # But we can check if it renders without error and title is correct
     assert panel.title == "[bold cyan]VITALS[/]"
-    
+
     # Use render to check if strings exist in output
-    from rich.console import Console
-    console = MagicMock()
     # Mocking console is complex, let's just do a smoke test call
     # If the logic in _panel_vitals was wrong (e.g. missing arg), it would have crashed above.
 
 def test_dashboard_build_layout_fetches_immunity():
     db = Dashboard()
-    
+
     with patch("bin.bos_cli.dashboard.make_request", return_value={"status": "healthy"}), \
          patch("bin.bos_cli.dashboard.bos_call") as mock_call:
-        
+
         # Configure mock_call to return different data based on URI
         def side_effect(uri, params=None):
             if "economy/ledger/balance" in uri:
@@ -32,11 +31,11 @@ def test_dashboard_build_layout_fetches_immunity():
             if "immunity/status" in uri:
                 return {"quarantined_count": 5, "safe_mode": False}
             return {}
-            
+
         mock_call.side_effect = side_effect
-        
-        layout = db.build_layout()
-        
+
+        db.build_layout()
+
         # Check if bos_call was invoked for immunity status
         any_immunity_call = any("immunity/status" in call.args[0] for call in mock_call.call_args_list)
         assert any_immunity_call is True

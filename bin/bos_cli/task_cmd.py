@@ -118,7 +118,7 @@ def handle_task_submit(args: argparse.Namespace) -> None:
     # Submission
     try:
         if not is_json:
-            with Live(Spinner("dots", text="Submitting intent to Z-Microkernel..."), transient=True) as live:
+            with Live(Spinner("dots", text="Submitting intent to Z-Microkernel..."), transient=True):
                 result = bos_call("bos://execution/intent/digest", intent_data)
                 time.sleep(0.5)
         else:
@@ -289,7 +289,7 @@ def handle_task_watch(args: argparse.Namespace) -> None:
             if status in ("COMPLETED", "FAILED", "ERROR"):
                 click.echo(f"✅ Task {task_id} finished with status: {status}")
                 break
-        except Exception:
+        except (DaemonConnectionError, OSError, ValueError):
             click.echo(f"Task connection lost for {task_id}")
             break
 

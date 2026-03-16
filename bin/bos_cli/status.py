@@ -26,6 +26,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 """bos status — offline global health dashboard (no daemon required)."""
 
 import argparse
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -107,11 +108,7 @@ def _get_print_success():
     return _get_ui().print_success
 
 def _is_rich():
-    try:
-        from rich.console import Console
-        return True
-    except ImportError:
-        return False
+    return importlib.util.find_spec("rich.console") is not None
 
 def _coerce_int(value: object, default: int = 0) -> int:
     """Best-effort integer coercion for mixed probe payloads."""

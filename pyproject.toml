@@ -53,6 +53,7 @@ line-length = 100
 target-version = "py313"
 # Exclude governance metadata files with YAML frontmatter (not pure Python)
 exclude = [
+    ".qoder/",
     "organs/*/organs/main_controller.py",
     "demos/",
 ]
@@ -88,6 +89,7 @@ ignore = [
 "organs/D-Execution/organs/harness_controller.py" = ["I001"]
 # Pre-existing non-canonical BaseMembrane import paths — TID251 enforced going forward only
 "**/*.py" = ["TID251"]
+"**/*.pyi" = ["F403", "F811", "TID251"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["bin", "config", "nucleus", "organs"]

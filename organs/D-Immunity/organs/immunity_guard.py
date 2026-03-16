@@ -186,7 +186,7 @@ class ImmunityGuard(_ImmunityGuardAuditMixin, _ImmunityGuardThreatMixin, _BaseMe
         q_count = 0
         if self.analyzer:
             q_count = len(self.analyzer._quarantined)
-        
+
         return {
             "status": "healthy" if q_count == 0 else "degraded",
             "quarantined_count": q_count,

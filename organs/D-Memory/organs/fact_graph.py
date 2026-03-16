@@ -70,6 +70,8 @@ class FactGraph(BaseMembrane):
             importance REAL DEFAULT 1.0,
             access_count INTEGER DEFAULT 0,
             vector_clock TEXT,
+            lamport_clock INTEGER DEFAULT 0,
+            source_node_id TEXT,
             UNIQUE(sub, pred, obj) ON CONFLICT REPLACE
         );
         CREATE INDEX IF NOT EXISTS idx_sub ON fact_triples(sub);
@@ -95,6 +97,14 @@ class FactGraph(BaseMembrane):
                 _log.info("[FactGraph] Migrating: Adding 'vector_clock' column")
                 conn.execute("ALTER TABLE fact_triples ADD COLUMN vector_clock TEXT")
 
+            if "lamport_clock" not in columns:
+                _log.info("[FactGraph] Migrating: Adding 'lamport_clock' column")
+                conn.execute("ALTER TABLE fact_triples ADD COLUMN lamport_clock INTEGER DEFAULT 0")
+
+            if "source_node_id" not in columns:
+                _log.info("[FactGraph] Migrating: Adding 'source_node_id' column")
+                conn.execute("ALTER TABLE fact_triples ADD COLUMN source_node_id TEXT")
+
             # --- 创建复合索引 (在列确保存在后) ---
             conn.execute("CREATE INDEX IF NOT EXISTS idx_lifecycle ON fact_triples(importance, timestamp)")
 
@@ -114,45 +124,53 @@ class FactGraph(BaseMembrane):
                 for sub, pred, obj, metadata in facts:
                     # CRDT OR-Set LWW Merge logic
                     cursor = conn.execute(
-                        "SELECT id, vector_clock FROM fact_triples WHERE sub=? AND pred=? AND obj=?",
+                        "SELECT id, vector_clock, lamport_clock FROM fact_triples WHERE sub=? AND pred=? AND obj=?",
                         (sub, pred, obj)
                     )
                     existing = cursor.fetchone()
 
                     # [PB-5] VectorClock Logic
                     node_id = os.environ.get("BOS_NODE_ID", "local")
-                    vc = json.dumps({node_id: int(time.time())})
+                    now_ts = int(time.time())
+                    vc = json.dumps({node_id: now_ts})
+
+                    # [RFC-015] Lamport Clock increment
+                    new_lamport = 1
+                    if existing:
+                        new_lamport = (existing["lamport_clock"] or 0) + 1
+
                     meta_str = json.dumps(metadata) if metadata else "{}"
 
                     if existing:
                         fact_id = existing["id"]
                         # We blindly update metadata and vector_clock to merge
                         conn.execute(
-                            "UPDATE fact_triples SET metadata=?, vector_clock=? WHERE id=?",
-                            (meta_str, vc, fact_id)
+                            "UPDATE fact_triples SET metadata=?, vector_clock=?, lamport_clock=?, source_node_id=? WHERE id=?",
+                            (meta_str, vc, new_lamport, node_id, fact_id)
                         )
                         ids.append(fact_id)
                     else:
                         fact_id = str(uuid.uuid4())
                         conn.execute(
                             """
-                            INSERT INTO fact_triples (id, sub, pred, obj, metadata, vector_clock)
-                            VALUES (?, ?, ?, ?, ?, ?)
+                            INSERT INTO fact_triples (id, sub, pred, obj, metadata, vector_clock, lamport_clock, source_node_id)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                             """,
-                            (fact_id, sub, pred, obj, meta_str, vc),
+                            (fact_id, sub, pred, obj, meta_str, vc, new_lamport, node_id),
                         )
                         ids.append(fact_id)
 
                     if not _remote_sync:
                         sync_payload.append({
                             "sub": sub, "pred": pred, "obj": obj,
-                            "metadata": metadata, "vector_clock": vc
+                            "metadata": metadata, "vector_clock": vc,
+                            "lamport_clock": new_lamport, "source_node_id": node_id
                         })
                 conn.commit()
-            except Exception as e:
+            except (sqlite3.Error, TypeError, ValueError, OSError) as e:
                 conn.rollback()
                 _log.error(f"[FactGraph] Batch insert/merge failed: {e}")
-                raise e
+                raise
 
         # [PB-5] 触发受激同步 (Stimulated Sync)
         if sync_payload:
@@ -267,7 +285,7 @@ class FactGraph(BaseMembrane):
             loop = self._loop or asyncio.get_event_loop()
             try:
                 loop.create_task(self._background_federated_sync(sub, pred, obj))
-            except Exception as e:
+            except (RuntimeError, AttributeError, OSError) as e:
                 _log.debug(f"[FactGraph] Failed to schedule background sync: {e}")
 
         return {
@@ -301,7 +319,17 @@ class FactGraph(BaseMembrane):
                         for f in facts
                     ], _remote_sync=True)
 
-        except Exception as e:
+        except (
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+            TimeoutError,
+            ConnectionError,
+        ) as e:
             _log.debug(f"⚠️ [FactGraph] Background sync failed: {e}")
 
     def query(
@@ -322,7 +350,7 @@ class FactGraph(BaseMembrane):
             params.append(obj)
 
         where_clause = " WHERE " + " AND ".join(conditions) if conditions else ""
-        sql = f"SELECT id, sub, pred, obj, metadata, timestamp, importance, vector_clock FROM fact_triples{where_clause}"
+        sql = f"SELECT id, sub, pred, obj, metadata, timestamp, importance, vector_clock, lamport_clock, source_node_id FROM fact_triples{where_clause}"
 
         with self._get_connection() as conn:
             cursor = conn.execute(sql, params)
@@ -336,6 +364,8 @@ class FactGraph(BaseMembrane):
                     "timestamp": row["timestamp"],
                     "importance": row["importance"],
                     "vector_clock": row["vector_clock"] if row["vector_clock"] else "{}",
+                    "lamport_clock": row["lamport_clock"],
+                    "source_node_id": row["source_node_id"],
                 }
                 for row in cursor.fetchall()
             ]
@@ -348,7 +378,6 @@ class FactGraph(BaseMembrane):
         if direction == "backward":
             # Search where OBJ matches, then join FT.OBJ = GS.SUB
             anchor_col = "obj"
-            join_clause = "ft.obj = gs.sub"
         else:
             # Default to forward
             anchor_col = "sub"
@@ -356,16 +385,16 @@ class FactGraph(BaseMembrane):
 
         sql = f"""
         WITH RECURSIVE graph_search(depth, sub, pred, obj, path) AS (
-            SELECT 1, sub, pred, obj, 
-                   CASE 
+            SELECT 1, sub, pred, obj,
+                   CASE
                      WHEN '{direction}' == 'backward' THEN obj || '<-' || sub
                      ELSE sub || '->' || obj
                    END
             FROM fact_triples
             WHERE {anchor_col} = ?
             UNION ALL
-            SELECT gs.depth + 1, ft.sub, ft.pred, ft.obj, 
-                   CASE 
+            SELECT gs.depth + 1, ft.sub, ft.pred, ft.obj,
+                   CASE
                      WHEN '{direction}' == 'backward' THEN gs.path || '<-' || ft.sub
                      ELSE gs.path || '->' || ft.obj
                    END

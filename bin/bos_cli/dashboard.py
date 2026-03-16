@@ -43,7 +43,7 @@ class Dashboard:
         q_count = immunity_data.get("quarantined_count", 0)
         q_color = "green" if q_count == 0 else "red"
         table.add_row("Quarantine", f"[{q_color}]{q_count}[/]")
-        
+
         if immunity_data.get("safe_mode"):
             table.add_row("🛡️ SAFE MODE", "[bold yellow]ACTIVE[/]")
 
@@ -114,7 +114,7 @@ class Dashboard:
     def _panel_topology(self) -> Panel:
         """[REQ-G2] Real-time P2P Network Topology visualization."""
         try:
-            res = bos_call("bos://gateway/p2p/query_facts", {"pred": "implements"})
+            bos_call("bos://gateway/p2p/query_facts", {"pred": "implements"})
             # Alternatively use a more direct peer list if available
             # For now, let's try bos://gateway/swarm/nodes (if it exists)
             peer_res = bos_call("bos://gateway/swarm/nodes")
@@ -137,7 +137,7 @@ class Dashboard:
                 )
 
             return Panel(table, title="[bold blue]NETWORK MESH[/]", border_style="blue")
-        except Exception:
+        except (DaemonConnectionError, OSError, TypeError, ValueError):
             return Panel(Text("Mesh Offline", style="red"), title="[bold blue]NETWORK MESH[/]", border_style="blue")
 
     def _panel_logs(self) -> Panel:

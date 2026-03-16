@@ -23,8 +23,8 @@ class TraceAnalyzerArchetype:
     """
 
     def __init__(
-        self, 
-        window_seconds: float = 1.0, 
+        self,
+        window_seconds: float = 1.0,
         max_calls_per_second: int = 50,
         max_burst: int = 20,
         burst_window: float = 0.1,

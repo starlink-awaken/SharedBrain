@@ -109,7 +109,15 @@ class DHTNode:
                             "_remote_sync": True # Avoid recursive broadcast
                         })
                         success_count += 1
-                    except Exception as exc:
+                    except (
+                        AttributeError,
+                        TypeError,
+                        ValueError,
+                        OSError,
+                        RuntimeError,
+                        TimeoutError,
+                        ConnectionError,
+                    ) as exc:
                         _log.debug(f"[DHT] Failed to relay fact to memory: {exc}")
 
                 response = {"status": "success", "received": len(facts), "persisted": success_count}
@@ -123,7 +131,15 @@ class DHTNode:
                     res = await Router.call("bos://memory/fact/query", params)
                     results = res.get("results", []) if isinstance(res, dict) else []
                     response = {"status": "success", "facts": results}
-                except Exception as exc:
+                except (
+                    AttributeError,
+                    TypeError,
+                    ValueError,
+                    OSError,
+                    RuntimeError,
+                    TimeoutError,
+                    ConnectionError,
+                ) as exc:
                     _log.debug(f"[DHT] Failed to query local facts: {exc}")
                     response = {"status": "error", "message": str(exc)}
 
