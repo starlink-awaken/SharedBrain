@@ -3,7 +3,7 @@ Type: Document
 Status: ACTIVE
 Version: 2.0.0
 Owner: '@Prime'
-Updated: '2026-03-14'
+Updated: '2026-03-16'
 Layer: L1
 Authority: nucleus/Z-Core/L1-Intent/
 Created: 2026-03-07
@@ -17,7 +17,7 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 ## 活跃债务 (Active)
 
 | ID | 描述 | 来源 | 优先级 | 影响面 | 状态 |
-|----|------|------|--------|--------|------|
+|----|------|--------|------|--------|------|
 | TD-001 | AGENTS.md 420行超限（目标≤60行导航页）| Lopopolo 反模式发现 | P1 | Agent上下文效率 | ✅ RESOLVED |
 | TD-002 | `organs/` 部分模块缺乏类型注解 | Ruff 静态分析 | P2 | 代码可维护性 | IN_PROGRESS |
 | TD-003 | 集成测试覆盖率不足（当前15个）| 质量uplift分析 | P1 | 系统稳定性 | ✅ RESOLVED (561 passed, +32 cross-domain) |
@@ -34,17 +34,19 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-018 | `conductor/` 文档边界与实际代码内容冲突 | 架构审查 2026-03-10 | P1 | 治理一致性 / 目录边界 | ✅ RESOLVED |
 | TD-019 | 根目录辅助 agent/workflow 目录边界不清 | 架构审查 2026-03-10 | P1 | 上手成本 / 维护复杂度 | ✅ RESOLVED |
 | TD-021 | 传统测试仍依赖顶层模块导入，但 organs 已逐步切到包内相对导入 | 深度扫描 2026-03-10 | P1 | 单元/集成测试收集稳定性 | PARTIAL — p3-import-topology 移除 13 处 organ product 文件中的 sys.path.insert |
-| TD-022 | 仓库级现代化/lint 债仍然很高（UTC/StrEnum/注解/导入/空白等） | 深度扫描 2026-03-10 | P2 | 代码一致性 / 维护成本 | OPEN |
+| TD-022 | 仓库级现代化/lint 基仍然很高（UTC/StrEnum/注解/导入/空白等） | 深度扫描 2026-03-10 | P2 | 代码一致性 / 维护成本 | IN_PROGRESS |
 | TD-023 | 包拓扑与别名目录仍阻塞全仓静态分析（`D-*` 命名、symlink 目标缺失、别名层） | 深度扫描 2026-03-10 | P1 | mypy/ruff 全量扫描可靠性 | PARTIAL — bin/check_import_topology.py 上线，检测到 32 处 nucleus→organs 反向引用 |
 | TD-024 | 测试收集环境不纯：缺失 API、后台线程副作用、磁盘配额泄漏 | 深度扫描 2026-03-10 | P1 | CI 稳定性 / 本地诊断效率 | OPEN |
+| TD-025 | config 包导入结构缺失导致测试失败 | 本次修复 | P0 | 测试可用性 / 系统稳定性 | ✅ RESOLVED |
+
 ## TD-002 阶段进展（2026-03-10）
 
 - 已统一根仓库 `pyproject.toml` 的 Python / Ruff / mypy 基线到 `py313`，并将 `TD-002` 状态从 `OPEN` 推进到 `IN_PROGRESS`
 - 已完成一批 `D-Execution` 类型/导入清理：`arena_harness.py`、`communication/message_broker.py`、`mapping/binding_strategies.py`、`mapping/role_worker_mapper.py`、`mapping/worker_registry.py`、`mapping/worker_abstraction.py`、`mapping/enhanced_binding_strategy.py`、`worker_registry.py`
 - 已完成一批 `D-Immunity` 类型/导入清理：`permission_checker.py`、`runtime_call_tracker.py`、`behavioral_fingerprint.py`、`bayesian_updater.py`、`permission_guard.py`、`immunity_guard.py`、`security_manager.py`、`reflection_engine.py`、`resource_telemetry.py`、`rbac.py`、`health_check.py`、`metabolic_lock.py`、`main_controller.py`
 - 已补充或稳定验证的关键测试包括：`tests/unit/nucleus/test_project_paths.py`、`tests/unit/organs/D-Governance/test_arena_harness_migration.py`、`tests/unit/organs/D-Immunity/test_behavioral_fingerprint.py`、`tests/integration/domains/test_end_to_end.py`
-- 已完成的验证方式：针对本轮目标文件多批次运行 `ruff check` 与 `python3 -m mypy ... --follow-imports=silent`，并对关键回归测试逐项执行
-- 剩余工作仍以“存量逐步修复”为主，后续优先继续清理 `organs/D-Immunity/` 与 `organs/D-Execution/` 中未覆盖的历史模块
+- 剩余工作仍以"存量逐步修复"为主，后续优先继续清理 `organs/D-Immunity/` 与 `organs/D-Execution/` 中未覆盖的历史模块
+
 ## 债务评估标准
 
 | 优先级 | 描述 | 目标偿还时间 |
@@ -53,6 +55,7 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | P1 | 影响开发效率或Agent可读性 | 下一里程碑内 |
 | P2 | 影响代码质量/可维护性 | 下一阶段内 |
 | P3 | 优化项 | 有空闲时处理 |
+
 ## GC Agent 自动扫描记录
 
 *由 M7.GC 垃圾回收 Agent 定期更新（待 M7 实现）*
@@ -60,6 +63,7 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | 扫描日期 | 发现问题数 | 自动修复数 | 需人工处理 |
 |---------|-----------|-----------|-----------|
 | — | — | — | — |
+
 ## Phase 10 偿还计划（2026-03-08 产品委员会决议）
 
 | TD | 描述 | Phase 10 优先级 | 目标阶段 | 解决方案 |
