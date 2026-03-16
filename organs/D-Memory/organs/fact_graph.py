@@ -75,6 +75,11 @@ class FactGraph(BaseMembrane):
             source_node_id TEXT,
             UNIQUE(sub, pred, obj) ON CONFLICT REPLACE
         );
+        CREATE TABLE IF NOT EXISTS fact_embeddings (
+            fact_id TEXT PRIMARY KEY,
+            embedding BLOB NOT NULL,
+            FOREIGN KEY(fact_id) REFERENCES fact_triples(id) ON DELETE CASCADE
+        );
         CREATE INDEX IF NOT EXISTS idx_sub ON fact_triples(sub);
         CREATE INDEX IF NOT EXISTS idx_pred ON fact_triples(pred);
         CREATE INDEX IF NOT EXISTS idx_obj ON fact_triples(obj);
@@ -173,20 +178,27 @@ class FactGraph(BaseMembrane):
                 _log.error(f"[FactGraph] Batch insert/merge failed: {e}")
                 raise
 
+        # [RFC-015] 触发向量嵌入更新 (后台)
+        if ids:
+            try:
+                loop = self._loop or asyncio.get_event_loop()
+                loop.run_in_executor(None, self._update_embeddings_background, ids)
+            except (RuntimeError, AttributeError, OSError):
+                pass
+
         # [PB-5] 触发受激同步 (Stimulated Sync)
         if sync_payload:
             try:
                 from nucleus.Z_Microkernel.organs.uri_router import Router
 
-                def _do_broadcast():
-                    _log.info(f"[FactGraph] _do_broadcast executing for {len(sync_payload)} facts")
-                    result = Router.call("bos://gateway/p2p/broadcast", {"facts": sync_payload})
-                    if inspect.isawaitable(result):
-                        asyncio.create_task(result)
-
                 try:
                     loop = self._loop or asyncio.get_event_loop()
-                    loop.call_soon_threadsafe(_do_broadcast)
+                    _log.info(f"[FactGraph] scheduling stimulated sync for {len(sync_payload)} facts")
+                    result = Router.call("bos://gateway/p2p/broadcast", {"facts": sync_payload})
+                    if inspect.isawaitable(result):
+                        asyncio.run_coroutine_threadsafe(result, loop)
+                    else:
+                        loop.call_soon_threadsafe(lambda: result)
                 except (RuntimeError, AttributeError, OSError) as exc:
                     _log.debug(f"[FactGraph] Failed to schedule broadcast: {exc}")
             except (ImportError, RuntimeError, AttributeError):
@@ -334,6 +346,65 @@ class FactGraph(BaseMembrane):
             ConnectionError,
         ) as e:
             _log.debug(f"⚠️ [FactGraph] Background sync failed: {e}")
+
+    def get_knowledge_digest(self) -> dict[str, Any]:
+        """
+        [RFC-015] 获取知识摘要：返回一个基于向量指纹的知识库快照。
+        用于快速识别不同节点间的知识密度差异。
+        """
+        import numpy as np
+        with self._get_connection() as conn:
+            # 获取所有嵌入并计算均值指纹
+            rows = conn.execute("SELECT embedding FROM fact_embeddings").fetchall()
+            
+            if not rows:
+                fingerprint = []
+            else:
+                # 将 blob 转换回 numpy 数组并计算平均向量
+                embeddings = [np.frombuffer(row["embedding"], dtype=np.float32) for row in rows]
+                fingerprint = np.mean(embeddings, axis=0).tolist()
+            
+            # 获取元数据统计
+            stats = conn.execute("""
+                SELECT 
+                    COUNT(*) as total_count,
+                    MAX(timestamp) as last_updated,
+                    MAX(lamport_clock) as max_lamport
+                FROM fact_triples
+            """).fetchone()
+            
+        return {
+            "status": "success",
+            "node_id": os.environ.get("BOS_NODE_ID", "local"),
+            "fingerprint": fingerprint,
+            "stats": {
+                "total_count": stats["total_count"],
+                "last_updated": stats["last_updated"],
+                "max_lamport": stats["max_lamport"]
+            }
+        }
+
+    def _update_embeddings_background(self, fact_ids: list[str]):
+        """后台更新事实的向量嵌入。"""
+        try:
+            from .embedding_engine import EmbeddingEngine
+            engine = EmbeddingEngine()
+            
+            with self._get_connection() as conn:
+                for fid in fact_ids:
+                    # 获取三元组文本
+                    row = conn.execute("SELECT sub, pred, obj FROM fact_triples WHERE id=?", (fid,)).fetchone()
+                    if row:
+                        text = f"{row['sub']} {row['pred']} {row['obj']}"
+                        vector = engine.get_embedding(text)
+                        if vector is not None:
+                            conn.execute(
+                                "INSERT OR REPLACE INTO fact_embeddings (fact_id, embedding) VALUES (?, ?)",
+                                (fid, vector.astype('float32').tobytes())
+                            )
+                conn.commit()
+        except Exception as e:
+            _log.debug(f"[FactGraph] Background embedding update failed: {e}")
 
     def get_diff(self, params: dict[str, Any]) -> dict[str, Any]:
         """
