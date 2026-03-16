@@ -92,3 +92,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: 🥇 Campaign One: Federated Memory Realization (CRDT + P2P industrial-grade tempering)**
 *Link: [./tracks/fed_memory_20260313/](./tracks/fed_memory_20260313/)*
+
+---
+
+- [ ] **Track: B-OS CLI Consolidation & Homeostasis (TRK-018-EVO)**
+*Link: [./tracks/consolidate_cli_homeostasis_20260316/](./tracks/consolidate_cli_homeostasis_20260316/)*
