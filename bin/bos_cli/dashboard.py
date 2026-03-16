@@ -167,7 +167,7 @@ class Dashboard:
             table = Table.grid(expand=True)
             table.add_row(f"Local Facts: [bold cyan]{stats.get('total_count', 0)}[/]")
             table.add_row(f"Max Lamport: [bold green]{stats.get('max_lamport', 0)}[/]")
-            
+
             # Simple health check based on facts
             status = "Synced" if stats.get('total_count', 0) > 0 else "Empty"
             color = "green" if status == "Synced" else "yellow"

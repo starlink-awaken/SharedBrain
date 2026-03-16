@@ -33,40 +33,31 @@ def _make_mock_standard_adapter(
     is_mock: bool = True,
     chat_response: dict | None = None,
 ) -> MagicMock:
-    """Build a fake StandardAdapter that matches the real API surface."""
-    adapter = MagicMock()
-    adapter.model_name = model_name
-    adapter.is_mock = is_mock
-    adapter.chat.return_value = chat_response or {
-        "response": "hello",
+    """Build a fake InferenceOracle that matches the real API surface."""
+    oracle = MagicMock()
+    oracle.model_name = model_name
+    oracle.is_mock = is_mock
+    oracle.infer.return_value = chat_response or {
+        "status": "success",
+        "content": "hello",
         "model": model_name,
         "usage": {"prompt_tokens": 5, "completion_tokens": 10},
     }
-    return adapter
+    return oracle
 
 
 def _make_adapter(mock_sa: MagicMock | None = None, eu_budget: float = 100.0):
-    """Instantiate LLMSynapseAdapter with a mocked StandardAdapter."""
+    """Instantiate LLMSynapseAdapter with a mocked InferenceOracle."""
     from nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter import LLMSynapseAdapter
 
     if mock_sa is None:
         mock_sa = _make_mock_standard_adapter()
 
-    # The real __init__ does a dynamic import of StandardAdapter inside __init__.
-    # We patch both possible import paths.
-    with patch.dict(
-        "sys.modules",
-        {
-            "llm_adapter": MagicMock(StandardAdapter=MagicMock(return_value=mock_sa)),
-        },
-    ):
-        adapter = LLMSynapseAdapter.__new__(LLMSynapseAdapter)
-        adapter._adapter = mock_sa
-        adapter._eu_remaining = eu_budget
-        import threading
-        adapter._eu_lock = threading.Lock()
+    with patch("nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter.InferenceOracle.get_instance", return_value=mock_sa):
+        adapter = LLMSynapseAdapter(model_name=mock_sa.model_name, eu_budget=eu_budget)
         adapter._call_count = 0
         adapter._error_count = 0
+        adapter.is_mock = mock_sa.is_mock
     return adapter
 
 
@@ -177,7 +168,7 @@ class TestLLMSynapseAdapterProcess(unittest.TestCase):
         self.assertEqual(result_env.type, "RESULT")
 
     def test_process_happy_path_payload_has_response(self) -> None:
-        mock_sa = _make_mock_standard_adapter(chat_response={"response": "world", "model": "m", "usage": {}})
+        mock_sa = _make_mock_standard_adapter(chat_response={"status": "success", "content": "world", "model": "m", "usage": {}})
         adapter = _make_adapter(mock_sa, eu_budget=100.0)
         env = _make_envelope(eu_budget=1.0)
         result_env = adapter.process(env)
@@ -192,7 +183,7 @@ class TestLLMSynapseAdapterProcess(unittest.TestCase):
 
     def test_process_llm_error_returns_error_envelope(self) -> None:
         mock_sa = _make_mock_standard_adapter()
-        mock_sa.chat.side_effect = RuntimeError("LLM offline")
+        mock_sa.infer.side_effect = RuntimeError("LLM offline")
         adapter = _make_adapter(mock_sa, eu_budget=100.0)
         env = _make_envelope(eu_budget=1.0)
         result_env = adapter.process(env)
@@ -200,7 +191,7 @@ class TestLLMSynapseAdapterProcess(unittest.TestCase):
 
     def test_process_llm_error_increments_error_count(self) -> None:
         mock_sa = _make_mock_standard_adapter()
-        mock_sa.chat.side_effect = ConnectionError("timeout")
+        mock_sa.infer.side_effect = ConnectionError("timeout")
         adapter = _make_adapter(mock_sa, eu_budget=100.0)
         env = _make_envelope(eu_budget=1.0)
         adapter.process(env)

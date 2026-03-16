@@ -2,12 +2,12 @@
 
 ## Phase 1: 物理内核加固 (Physical & Kernel Hardening)
 ### 任务 1.1: 实装 Cgroups 资源盾
-- [ ] Task: 在 MetabolicMonitor 中引入真实的进程资源限制。
+- [x] Task: 在 MetabolicMonitor 中引入真实的进程资源限制。 (358b421)
 - [ ] Sub-task: 针对 Linux 实装 cgroups 控制器；针对 Darwin/Windows 实装进程优先级配额。
 - [ ] Sub-task: 编写资源逃逸模拟测试，验证 MetabolicLock 的物理强制性。
 
 ### 任务 1.2: 统一推理 Oracle
-- [ ] Task: 合并 nucleus 与 D-Execution 的 Provider 抽象。
+- [~] Task: 合并 nucleus 与 D-Execution 的 Provider 抽象。
 - [ ] Sub-task: 迁移所有 Domain 至唯一的 InferenceOracle 单例。
 - [ ] Sub-task: 移除遗留的 Provider Mock 代码。
 

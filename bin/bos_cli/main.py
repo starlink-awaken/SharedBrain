@@ -46,7 +46,7 @@ from .ask import handle_ask, register_ask_parser
 from .committee import handle_committee, register_committee_parser
 from .conductor_cmd import handle_conductor, register_conductor_parser
 from .daemon_cmd import register_daemon_parser  # UX-01: bos daemon subcommand
-from .dev_cmd import handle_dev, register_dev_parser  # TRK-018: Unified dev toolbox
+from .dev_cmd import register_dev_parser  # TRK-018: Unified dev toolbox
 from .doctor import handle_doctor, register_doctor_parser
 from .federation import (
     handle_federation_connect,
@@ -754,14 +754,21 @@ def handle_unpossess(args):
 
 def handle_call(args):
     payload = {}
+    control_plane = None
     if args.payload:
         try:
             payload = json.loads(args.payload)
         except json.JSONDecodeError as e:
             print_error_payload({"error": {"code": "invalid_json", "message": str(e), "hint": "Check single/double quotes in your shell command"}}, "Input Error")
             sys.exit(EXIT_USAGE)
+    if getattr(args, "control_plane", None):
+        try:
+            control_plane = json.loads(args.control_plane)
+        except json.JSONDecodeError as e:
+            print_error_payload({"error": {"code": "invalid_json", "message": str(e), "hint": "Check single/double quotes in your shell command"}}, "Input Error")
+            sys.exit(EXIT_USAGE)
     try:
-        result = bos_call(args.uri, payload)
+        result = bos_call(args.uri, payload, control_plane=control_plane)
         if result.get("status") == "error":
             print_error_payload(result, f"Call to {args.uri} failed")
             sys.exit(EXIT_ERROR)
@@ -1306,11 +1313,16 @@ def main():
             "  bos call bos://economy/ledger/balance\n"
             "  bos call bos://execution/task/list\n"
             '  bos call bos://memory/holo/read --payload \'{"key": "project:status"}\'\n'
+            '  bos call bos://execution/status --control-plane \'{"role_state":{"role_id":"operator"},"policies":[] }\'\n'
             "\nTip: bos daemon start — ensure the daemon is running first.\n"
         ),
     )
     call_parser.add_argument("uri", help="The URI to call (e.g., bos://economy/ledger/balance)")
     call_parser.add_argument("--payload", help="JSON payload string (must be valid JSON)")
+    call_parser.add_argument(
+        "--control-plane",
+        help="Optional JSON control-plane envelope passed as _control_plane for execution RPCs",
+    )
 
     # swarm
     swarm_parser = subparsers.add_parser(

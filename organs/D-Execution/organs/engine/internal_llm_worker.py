@@ -11,9 +11,9 @@ from typing import Any
 
 from nucleus.interfaces.synapse import AgentCard as SynapseAgentCard
 from nucleus.interfaces.synapse import ISynapseWorker, MessageEnvelope, Receipt
+from nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle import InferenceOracle
 from nucleus.Z_Microkernel.mesh.synapse.registry import get_synapse_registry
 from organs.D_Execution.organs.engine.agent_daemon_base import AgentDaemonBase
-from organs.D_Execution.organs.engine.llm_adapter import get_default_adapter
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -54,7 +54,7 @@ class InternalLlmWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
             heartbeat_interval=10.0,
             poll_interval=2.0,
         )
-        self.llm = get_default_adapter()
+        self.oracle = InferenceOracle.get_instance()
         self.synapse_id = None
         self._register_with_registry()
 
@@ -137,8 +137,13 @@ class InternalLlmWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
                     "worker_type": "InternalLlmWorker",
                 }
 
-            # Call LLM
-            response = self.llm.chat(prompt=prompt, context=context)
+            # [Evolution V4] Call Unified InferenceOracle instead of local adapter
+            oracle_res = self.oracle.infer(prompt=prompt, context=context)
+
+            if oracle_res["status"] == "error":
+                return {"status": "ERROR", "error": oracle_res["message"], "worker_type": "InternalLlmWorker"}
+
+            response = oracle_res["content"]
 
             return {
                 "status": "SUCCESS",

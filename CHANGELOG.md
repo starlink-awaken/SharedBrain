@@ -207,7 +207,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-[Unreleased]: https://github.com/your-org/sharedbrain/compare/v5.4.1...HEAD
+[Unreleased]: https://github.com/starlink-awaken/SharedBrain/compare/v5.4.1...HEAD
 [5.4.1]: https://github.com/your-org/sharedbrain/compare/v5.4.0...v5.4.1
 [5.4.0]: https://github.com/your-org/sharedbrain/compare/v5.3.0...v5.4.0
 [5.3.0]: https://github.com/your-org/sharedbrain/compare/v5.2.0...v5.3.0

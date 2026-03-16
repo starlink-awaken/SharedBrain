@@ -41,6 +41,7 @@ DAEMON_START_HINT = (
     'PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" '
     "uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420"
 )
+_SESSION_FILE = ".bos_session"
 
 
 def _error_payload(
@@ -138,6 +139,119 @@ def daemon_guard(offline_ok: bool = False) -> Callable[[Any], Any]:
 
     return decorator
 
+
+def _load_active_session_metadata() -> dict[str, str] | None:
+    session_path = os.path.join(os.getcwd(), _SESSION_FILE)
+    try:
+        with open(session_path, encoding="utf-8") as handle:
+            raw = json.load(handle)
+    except (OSError, ValueError, json.JSONDecodeError):
+        return None
+    if not isinstance(raw, dict):
+        return None
+    session_id = raw.get("session_id")
+    role_id = raw.get("role_id")
+    if not isinstance(session_id, str) or not session_id:
+        return None
+    if not isinstance(role_id, str) or not role_id:
+        return None
+    return {"session_id": session_id, "role_id": role_id}
+
+
+def _derive_session_policies(role_id: str, soul: dict[str, Any] | None) -> list[dict[str, Any]]:
+    raw_constraints: list[Any] = []
+    if isinstance(soul, dict):
+        root_constraints = soul.get("constraints", [])
+        if isinstance(root_constraints, list):
+            raw_constraints.extend(root_constraints)
+        characteristics = soul.get("characteristics")
+        if isinstance(characteristics, dict):
+            nested_constraints = characteristics.get("constraints", [])
+            if isinstance(nested_constraints, list):
+                raw_constraints.extend(nested_constraints)
+
+    policies: list[dict[str, Any]] = []
+    for item in raw_constraints:
+        if not isinstance(item, dict):
+            continue
+        effect = item.get("effect")
+        if effect not in {"allow", "deny", "require_approval", "observe_only"}:
+            continue
+        resource = item.get("resource", "bos://execution/*")
+        if not isinstance(resource, str) or not resource:
+            continue
+        raw_actions = item.get("actions", item.get("action", ["call"]))
+        if isinstance(raw_actions, str):
+            actions = [raw_actions]
+        elif isinstance(raw_actions, list):
+            actions = [action for action in raw_actions if isinstance(action, str) and action]
+        else:
+            actions = ["call"]
+        if not actions:
+            actions = ["call"]
+        for action in actions:
+            policy = {
+                "role_id": role_id,
+                "resource": resource,
+                "action": action,
+                "effect": effect,
+                "reason": item.get("reason", "session-derived role policy"),
+            }
+            approval_type = item.get("required_approval_type")
+            if isinstance(approval_type, str) and approval_type:
+                policy["required_approval_type"] = approval_type
+            policies.append(policy)
+
+    if policies:
+        return policies
+
+    return [
+        {
+            "role_id": role_id,
+            "resource": "bos://execution/*",
+            "action": "call",
+            "effect": "allow",
+            "reason": "active possession session",
+        }
+    ]
+
+
+def _build_session_control_plane(uri: str) -> dict[str, Any] | None:
+    if not uri.startswith("bos://execution/"):
+        return None
+
+    session = _load_active_session_metadata()
+    if session is None:
+        return None
+
+    role_id = session["role_id"]
+    session_id = session["session_id"]
+    soul: dict[str, Any] | None = None
+    session_payload = make_request(f"/bos/session/{session_id}")
+    if isinstance(session_payload, dict) and session_payload.get("status") == "success":
+        maybe_soul = session_payload.get("soul")
+        if isinstance(maybe_soul, dict):
+            soul = maybe_soul
+            identity = soul.get("identity")
+            if isinstance(identity, dict):
+                remote_role_id = identity.get("role_id")
+                if isinstance(remote_role_id, str) and remote_role_id:
+                    role_id = remote_role_id
+
+    return {
+        "role_state": {
+            "role_id": role_id,
+            "binding_strategy": "on_demand",
+            "current_worker": None,
+            "current_task_id": None,
+            "session_id": session_id,
+            "last_active": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "accumulated_load": 0.0,
+            "version": 1,
+        },
+        "policies": _derive_session_policies(role_id, soul),
+    }
+
 def make_request(path: str, method: str = "GET", payload: dict = None) -> dict:
     url = f"{DAEMON_URL}{path}"
     data = None
@@ -201,5 +315,15 @@ def make_request(path: str, method: str = "GET", payload: dict = None) -> dict:
             component="bos_cli.api_client",
         )
 
-def bos_call(uri: str, payload: dict = None) -> dict:
-    return make_request("/bos/rpc", method="POST", payload={"uri": uri, "params": payload or {}})
+def bos_call(
+    uri: str,
+    payload: dict | None = None,
+    *,
+    control_plane: dict[str, Any] | None = None,
+) -> dict:
+    params = dict(payload or {})
+    if control_plane is None:
+        control_plane = _build_session_control_plane(uri)
+    if control_plane is not None:
+        params["_control_plane"] = control_plane
+    return make_request("/bos/rpc", method="POST", payload={"uri": uri, "params": params})

@@ -9,10 +9,7 @@ Layer: L3
 from __future__ import annotations
 
 import logging
-import os
 import platform
-import sys
-from typing import Any
 
 import psutil
 
@@ -54,11 +51,11 @@ class MetabolicMonitor(BaseMembrane):
     def apply_shield(self, particle: IntentParticle, cpu_limit: float = 1.0) -> bool:
         """
         为指定的粒子进程实装物理资源盾 (Resource Shield)。
-        
+
         Args:
             particle: 包含 PID 的意图粒子
             cpu_limit: CPU 占用上限 (0.0 - 1.0)
-            
+
         Returns:
             是否成功实装
         """
@@ -69,7 +66,7 @@ class MetabolicMonitor(BaseMembrane):
 
         try:
             p = psutil.Process(pid)
-            
+
             # 1. 跨平台优先级调整 (Nice)
             # 在资源受限时，优先调低后台 Swarm 任务的优先级
             if self._os_type in ("Darwin", "Linux"):

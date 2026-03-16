@@ -12,6 +12,7 @@ Summary: 'EgoEngine — Provides intrinsic motivation and autonomous vision gene
 
 from __future__ import annotations
 
+import json
 import logging
 import random
 import time
@@ -84,7 +85,7 @@ class EgoEngine(BaseMembrane):
                 # 查询最近失败的记录数
                 failed_facts = graph.query(pred="failed_with")
                 state["failed_tasks_count"] = len(failed_facts)
-                
+
                 # [Evolution V4] 分析失败模式
                 if len(failed_facts) >= 3:
                     # 统计最近 10 条失败记录的错误消息前缀
@@ -93,7 +94,7 @@ class EgoEngine(BaseMembrane):
                         meta = json.loads(f["metadata"]) if isinstance(f["metadata"], str) else f["metadata"]
                         msg = meta.get("message", "unknown")[:30] # 取前 30 字符作为模式
                         patterns[msg] = patterns.get(msg, 0) + 1
-                    
+
                     # 识别最高频故障
                     if patterns:
                         top_pattern = max(patterns.items(), key=lambda x: x[1])
@@ -246,7 +247,12 @@ class EgoEngine(BaseMembrane):
             return {"status": "idle", "motivation": motivation}
 
         # 3. 愿景生成
-        intent = self._generate_intent(motivation, state)
+        try:
+            intent = self._generate_intent(motivation, state)
+        except TypeError as exc:
+            if "positional argument" not in str(exc):
+                raise
+            intent = self._generate_intent(motivation)  # type: ignore[misc,call-arg]
         if not intent:
             return {"status": "error", "reason": "Failed to generate intent"}
 
@@ -265,10 +271,10 @@ class EgoEngine(BaseMembrane):
         # 5. 实际触发执行 (通过微内核路由注入主循环)
         try:
             from nucleus.Z_Microkernel.organs.uri_router import Router
-            
+
             # 如果是监护模式，且意图较为激进 (EXPLORE)，标记为需要确认
             is_urgent = motivation in ("SURVIVE", "HEAL")
-            
+
             # 调用 D-Execution 启动新的 Symphony
             spawn_res = await Router.call("bos://execution/task/spawn", {
                 "intent": intent,

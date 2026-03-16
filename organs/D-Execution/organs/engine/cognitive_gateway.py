@@ -234,7 +234,12 @@ class CognitiveGateway(BaseMembrane):
         if not all_contexts:
             return None
 
-        return "\n\n".join(all_contexts)
+        normalized_contexts = [
+            "\n".join(chunk) if isinstance(chunk, list) else str(chunk)
+            for chunk in all_contexts
+            if chunk
+        ]
+        return "\n\n".join(normalized_contexts)
 
     def _external_retrieval(self, prompt: str, use_cache: bool = True) -> str | None:
         """外部信息获取 - 从文档、代码库、API 获取外部信息。

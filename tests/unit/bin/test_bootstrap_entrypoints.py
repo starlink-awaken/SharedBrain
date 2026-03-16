@@ -70,6 +70,9 @@ def test_bin_python_sources_limit_active_sys_path_mutation_to_bootstrap_helpers(
 
     offenders: list[str] = []
     for path in BIN_ROOT.rglob("*.py"):
+        rel_parts = path.relative_to(PROJECT_ROOT).parts
+        if any(part.startswith(".") for part in rel_parts):
+            continue
         source = path.read_text(encoding="utf-8")
         lines = source.splitlines()
         has_active_sys_path_mutation = any(

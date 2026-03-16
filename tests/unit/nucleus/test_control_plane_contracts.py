@@ -6,11 +6,12 @@
 from __future__ import annotations
 
 from nucleus.interfaces.contracts import (
-    DeadLetterRecord,
+    CapabilityMatrixRecord,
     ControlPlaneEventContract,
     ControlPlaneMessagingContract,
     ControlPlaneRoleContract,
     ControlPlaneWorkItemContract,
+    DeadLetterRecord,
     DecisionProposalRecord,
     DecisionRecord,
     DeliverableRecord,
@@ -107,6 +108,11 @@ def test_role_contract_aligns_with_runtime_state_shape() -> None:
         "default_binding_strategy": "on_demand",
         "capabilities": [capability],
     }
+    matrix: CapabilityMatrixRecord = {
+        "matrix_id": "matrix-1",
+        "roles": {profile["role_id"]: profile["capabilities"]},
+        "created_at": "2026-03-16T12:08:30Z",
+    }
     runtime_state: RoleBindingStateRecord = {
         "role_id": profile["role_id"],
         "binding_strategy": "on_demand",
@@ -126,6 +132,7 @@ def test_role_contract_aligns_with_runtime_state_shape() -> None:
     }
 
     assert set(ControlPlaneRoleContract.REQUIRED_ROLE_PROFILE_FIELDS).issubset(profile)
+    assert set(ControlPlaneRoleContract.REQUIRED_CAPABILITY_MATRIX_FIELDS).issubset(matrix)
     assert set(ControlPlaneRoleContract.REQUIRED_RUNTIME_STATE_FIELDS).issubset(runtime_state)
     assert policy["effect"] in ControlPlaneRoleContract.POLICY_EFFECTS
 

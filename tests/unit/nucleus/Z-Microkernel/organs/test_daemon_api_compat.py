@@ -17,6 +17,8 @@ from fastapi.testclient import TestClient
 os.environ.setdefault("BOS_ROOT", "/tmp/sharedbrain-test")
 
 from nucleus.Z_Microkernel.infrastructure.bos_daemon import api as daemon_api
+from nucleus.Z_Microkernel.organs.event_store import EventStore
+from nucleus.Z_Microkernel.syscall.durable_message_bridge import DurableMessageBridge
 
 
 class _RouterStub:
@@ -28,6 +30,33 @@ class _RouterStub:
         cls.last_uri = uri
         cls.last_params = params
         return {"status": "success", "echo": {"uri": uri, "params": params or {}}}
+
+
+def _control_plane_envelope(effect: str) -> dict:
+    envelope = {
+        "role_state": {
+            "role_id": "execution-operator",
+            "binding_strategy": "on_demand",
+            "current_worker": "worker-1",
+            "current_task_id": "task-1",
+            "session_id": "session-1",
+            "last_active": "2026-03-16T00:00:00Z",
+            "accumulated_load": 0.1,
+            "version": 1,
+        },
+        "policies": [
+            {
+                "role_id": "execution-operator",
+                "resource": "bos://execution/*",
+                "action": "call",
+                "effect": effect,
+                "reason": "runtime policy decision",
+            }
+        ],
+    }
+    if effect == "require_approval":
+        envelope["policies"][0]["required_approval_type"] = "operations"
+    return envelope
 
 
 def test_legacy_call_endpoint_accepts_payload(monkeypatch):
@@ -80,3 +109,83 @@ def test_bos_rpc_error_payload_is_normalized(monkeypatch):
     assert payload["error"]["code"] == "rpc_dispatch_error"
     assert payload["error"]["component"] == "bos_daemon.rpc"
     assert payload["message"] == "Invalid URI supplied"
+
+
+def test_bos_rpc_execution_denied_by_control_plane_gate(monkeypatch):
+    monkeypatch.setattr(daemon_api, "_get_router", lambda: _RouterStub)
+    bridge = DurableMessageBridge(EventStore())
+    monkeypatch.setattr(daemon_api, "_get_control_plane_bridge", lambda: bridge)
+    _RouterStub.last_uri = None
+    _RouterStub.last_params = None
+
+    client = TestClient(daemon_api.app)
+    response = client.post(
+        "/bos/rpc",
+        json={
+            "uri": "bos://execution/task/list",
+            "params": {"_control_plane": _control_plane_envelope("deny")},
+        },
+    )
+
+    payload = response.json()
+    assert response.status_code == 200
+    assert payload["status"] == "error"
+    assert payload["error"]["code"] == "role_policy_denied"
+    assert payload["error"]["detail"]["effect"] == "deny"
+    assert _RouterStub.last_uri is None
+    outbox = bridge.list_outbox(source_id="control-plane:daemon-gate")
+    assert len(outbox) == 1
+    assert outbox[0]["topic"] == "control_plane.gate.denied"
+    assert outbox[0]["payload"]["decision"]["effect"] == "deny"
+
+
+def test_bos_rpc_execution_returns_approval_required(monkeypatch):
+    monkeypatch.setattr(daemon_api, "_get_router", lambda: _RouterStub)
+    bridge = DurableMessageBridge(EventStore())
+    monkeypatch.setattr(daemon_api, "_get_control_plane_bridge", lambda: bridge)
+    _RouterStub.last_uri = None
+    _RouterStub.last_params = None
+
+    client = TestClient(daemon_api.app)
+    response = client.post(
+        "/bos/rpc",
+        json={
+            "uri": "bos://execution/task/list",
+            "params": {"_control_plane": _control_plane_envelope("require_approval")},
+        },
+    )
+
+    payload = response.json()
+    assert response.status_code == 200
+    assert payload["status"] == "error"
+    assert payload["error"]["code"] == "approval_required"
+    assert payload["error"]["detail"]["approval_type"] == "operations"
+    assert _RouterStub.last_uri is None
+    outbox = bridge.list_outbox(source_id="control-plane:daemon-gate")
+    assert len(outbox) == 1
+    assert outbox[0]["topic"] == "control_plane.gate.approval_required"
+    assert outbox[0]["payload"]["decision"]["approval_type"] == "operations"
+
+
+def test_bos_rpc_execution_allows_and_strips_control_plane_metadata(monkeypatch):
+    monkeypatch.setattr(daemon_api, "_get_router", lambda: _RouterStub)
+    _RouterStub.last_uri = None
+    _RouterStub.last_params = None
+
+    client = TestClient(daemon_api.app)
+    response = client.post(
+        "/bos/rpc",
+        json={
+            "uri": "bos://execution/status",
+            "params": {
+                "limit": 3,
+                "_control_plane": _control_plane_envelope("allow"),
+            },
+        },
+    )
+
+    payload = response.json()
+    assert response.status_code == 200
+    assert payload["status"] == "success"
+    assert _RouterStub.last_uri == "bos://execution/status"
+    assert _RouterStub.last_params == {"limit": 3}

@@ -72,6 +72,15 @@ bin/bos-dev health
 - README, CLI docs, or operator docs updated if needed
 - No unrelated refactors bundled into the PR
 
+## Maintainer and OSS readiness references
+
+When you are preparing changes for external adopters, releases, or support handoff, use these docs together:
+
+- `docs/60-api/60-bos-capabilities-catalog.md` — public capability surfaces and integration entry points
+- `docs/40-operations/46-runbook.md` — operator recovery steps and on-call runbook
+- `docs/25-implementation/milestones/p10-release-cadence.md` — release cadence, gate criteria, and CHANGELOG rules
+- `CHANGELOG.md` — end-user visible release notes
+
 ## Where to go next
 
 - `README.md` for the product overview and quick start
@@ -79,4 +88,3 @@ bin/bos-dev health
 - `SOUL.md` for system constitution and non-negotiable constraints
 - `docs/20-architecture/` for deep architecture context
 - `docs/30-user-guides/33-cli-guide.md` for CLI behavior and user workflows
-

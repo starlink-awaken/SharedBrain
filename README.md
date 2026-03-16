@@ -85,6 +85,8 @@ Tags:
 | **开发者** | [CLI 指南](docs/30-user-guides/33-cli-guide.md) — 完整命令参考 |
 | **运维人员** | [部署指南](docs/40-operations/42-deployment-guide.md) — 生产部署 |
 | **架构师** | [架构概览](docs/20-architecture/) — 深入理解设计 |
+| **集成者** | [Capabilities Catalog](docs/60-api/60-bos-capabilities-catalog.md) — 选择 CLI / HTTP / MCP / BOS-URI 接入面 |
+| **维护者** | [Release Cadence](docs/25-implementation/milestones/p10-release-cadence.md) — 版本节奏、发布门槛与 CHANGELOG 约定 |
 
 ---
 
@@ -95,6 +97,9 @@ Tags:
 - [Security](SECURITY.md) — 漏洞披露与安全报告流程
 - [Support](SUPPORT.md) — 问题求助、bug report 与功能请求入口
 - [Changelog](CHANGELOG.md) — 版本与变更记录
+- [Capabilities Catalog](docs/60-api/60-bos-capabilities-catalog.md) — 对外能力入口、协议面与业务流程索引
+- [Operations Runbook](docs/40-operations/46-runbook.md) — 值班恢复、备份与事故处置路径
+- [Release Cadence](docs/25-implementation/milestones/p10-release-cadence.md) — 发布节奏、门槛与热修流程
 
 ---
 

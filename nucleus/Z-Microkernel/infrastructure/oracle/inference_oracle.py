@@ -3,30 +3,31 @@
 Type: Infrastructure
 Status: ACTIVE
 Layer: L1 (Kernel Infrastructure)
-Summary: Unified LLM Inference Oracle for the whole B-OS.
+Summary: Unified LLM Inference Oracle for the whole B-OS with Fallback.
 ---
 """
 from __future__ import annotations
 import logging
-from typing import Any, Dict, Optional, Protocol
+from typing import Any, Dict, Optional, List
+
+# [Evolution V4] Import kernel-level provider interfaces
+try:
+    from nucleus.Z_Microkernel.organs.microkernel.llm_provider import LLMProvider
+except ImportError:
+    class LLMProvider: pass # Stub for TDD
 
 _log = logging.getLogger(__name__)
 
-class ILLMProvider(Protocol):
-    """LLM Provider 必须遵循的协议。"""
-    def complete(self, prompt: str, **kwargs) -> Dict[str, Any]:
-        ...
-
 class InferenceOracle:
     """
-    [RFC-019] 推理神谕
-    B-OS 统一推理入口，负责多 Provider 调度、负载均衡与响应归一化。
+    [RFC-019] 推理神谕 (Enhanced)
+    B-OS 核心推理控制面，支持健康感知的多级回退 (Fallback) 与负载均衡。
     """
     _instance: Optional[InferenceOracle] = None
 
     def __init__(self):
-        self._providers: Dict[str, ILLMProvider] = {}
-        self._default_provider: Optional[str] = None
+        self._providers: Dict[str, Any] = {}
+        self._priority_list: List[str] = []
 
     @classmethod
     def get_instance(cls) -> InferenceOracle:
@@ -34,43 +35,67 @@ class InferenceOracle:
             cls._instance = cls()
         return cls._instance
 
-    def register_provider(self, provider_id: str, provider: ILLMProvider, is_default: bool = False):
-        """注册一个推理 Provider。"""
+    def register_provider(self, provider_id: str, provider: Any, priority: int = 100):
+        """注册 Provider 并指定优先级 (数字越小优先级越高)。"""
         self._providers[provider_id] = provider
-        if is_default or self._default_provider is None:
-            self._default_provider = provider_id
-        _log.info(f"🔮 [InferenceOracle] Registered provider: {provider_id}")
+        if provider_id not in self._priority_list:
+            self._priority_list.append(provider_id)
+        
+        # 保存优先级属性以便后续排序
+        if not hasattr(provider, "priority"):
+            setattr(provider, "priority", priority)
+            
+        self._priority_list.sort(key=lambda pid: int(getattr(self._providers[pid], "priority", 100)))
+        _log.info(f"🔮 [InferenceOracle] Integrated provider: {provider_id}")
 
     def infer(self, prompt: str, provider_id: Optional[str] = None, **kwargs) -> Dict[str, Any]:
         """
-        执行推理请求。
-        
-        Returns:
-            Dict 包含 status, content, usage 等标准字段。
+        执行推理，支持自动回退。
         """
-        pid = provider_id or self._default_provider
-        if not pid or pid not in self._providers:
-            return {
-                "status": "error",
-                "message": f"No inference provider available for id: {pid}"
-            }
+        # 如果指定了 PID，则强制使用
+        if provider_id:
+            return self._execute_inference(provider_id, prompt, **kwargs)
 
+        # 否则按优先级尝试
+        last_error = "No providers available"
+        for pid in self._priority_list:
+            res = self._execute_inference(pid, prompt, **kwargs)
+            if res["status"] == "success":
+                return res
+            last_error = res.get("message", "Unknown error")
+
+        return {
+            "status": "error",
+            "message": f"Oracle inference failed: {last_error}"
+        }
+
+    def _execute_inference(self, pid: str, prompt: str, **kwargs) -> Dict[str, Any]:
         try:
             provider = self._providers[pid]
-            # 执行底层调用
-            raw_res = provider.complete(prompt, **kwargs)
-            
-            # 归一化响应 (Evolution V4)
+            # 兼容：
+            # 1. 内核新版 LLMProvider.generate
+            # 2. 执行域桥接 OracleBridge.complete
+            if hasattr(provider, "generate"):
+                response = provider.generate(prompt, **kwargs)
+                content = response.text if hasattr(response, "text") else str(response)
+                usage = response.tokens_used if hasattr(response, "tokens_used") else {}
+            elif hasattr(provider, "complete"):
+                response = provider.complete(prompt, **kwargs)
+                if isinstance(response, dict):
+                    content = response.get("text") or response.get("content", "")
+                    usage = response.get("usage", {})
+                else:
+                    content = response.text if hasattr(response, "text") else ""
+                    usage = getattr(response, "tokens_used", 0)
+            else:
+                return {"status": "error", "message": f"Provider {pid} has no generate/complete method"}
+
             return {
                 "status": "success",
-                "content": raw_res.get("text") or raw_res.get("content", ""),
-                "usage": raw_res.get("usage", {}),
-                "model": kwargs.get("model", "unknown"),
+                "content": content,
+                "usage": usage,
                 "provider": pid
             }
         except Exception as e:
-            _log.error(f"❌ [InferenceOracle] Inference failed on {pid}: {e}")
-            return {
-                "status": "error",
-                "message": str(e)
-            }
+            _log.debug(f"[InferenceOracle] Provider {pid} failed: {e}")
+            return {"status": "error", "message": str(e)}

@@ -250,13 +250,18 @@ class TestRpcEndpoint:
         resp = client.post("/bos/rpc", json={"uri": "bos://test/ping", "params": {}})
         assert resp.status_code == 200
 
-    def test_rpc_execution_task_list_returns_success(self, client):
+    def test_rpc_execution_task_list_returns_success(self, client, monkeypatch):
+        import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as _api_mod
+
+        class _RouterStub:
+            @classmethod
+            async def call(cls, uri: str, params: dict | None = None):
+                return {"status": "success", "uri": uri, "params": params or {}}
+
+        monkeypatch.setattr(_api_mod, "_get_router", lambda: _RouterStub)
         resp = client.post("/bos/rpc", json={"uri": "bos://execution/task/list", "params": {}})
         assert resp.status_code == 200
         data = resp.json()
-        if data["status"] == "error":
-            assert data["error"]["code"] == "router_unavailable", data
-            return
         assert data["status"] == "success", data
 
     def test_rpc_response_has_status(self, client):

@@ -153,15 +153,30 @@ class CognitiveBus(BaseMembrane):
     def _call_internal_adapter(
         self, prompt: str, context: dict[str, Any] | None, schema: dict[str, Any] | None
     ) -> dict[str, Any]:
-        """Self 模式的内部 LLM 调用 — 通过 llm_adapter.StandardAdapter 执行。"""
-        _log.info("⚙️ [S-CPU] 发起 LLM 调用 [persona={self.active_persona}]...")
+        """Self 模式的内部 LLM 调用 — 通过 InferenceOracle 执行。"""
+        _log.info(f"⚙️ [S-CPU] 发起 LLM 调用 [persona={self.active_persona}]...")
         try:
-            from llm_adapter import get_default_adapter
+            from nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle import InferenceOracle
 
-            adapter = get_default_adapter()
-            return adapter.chat(prompt, context=context, schema=schema)
+            oracle = InferenceOracle.get_instance()
+            # 兼容旧版参数
+            kwargs = {}
+            if context: kwargs["context"] = context
+            if schema: kwargs["schema"] = schema
+            
+            res = oracle.infer(prompt, **kwargs)
+            
+            if res.get("status") == "success":
+                return {
+                    "response": res.get("content"),
+                    "status": "success",
+                    "usage": res.get("usage", {})
+                }
+            else:
+                _log.warning(f"⚠️ [S-CPU] Oracle inference failed: {res.get('message')}")
+                return {"status": "error", "response": f"[ERROR] {res.get('message')}"}
         except ImportError:
-            _log.info("⚠️ [S-CPU] llm_adapter 不可用，降级至 mock 响应。")
+            _log.info("⚠️ [S-CPU] InferenceOracle 不可用，降级至 mock 响应。")
             return {"status": "degraded", "response": f"[DEGRADED] {prompt[:60]}"}
 
 

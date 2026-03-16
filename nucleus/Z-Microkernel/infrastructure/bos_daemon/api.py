@@ -51,7 +51,9 @@ from fastapi import FastAPI, Request
 from fastapi.responses import PlainTextResponse, StreamingResponse
 from pydantic import BaseModel
 
+from nucleus.interfaces.contracts import RoleBindingStateRecord, RolePolicyRecord
 from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+from nucleus.Z_Microkernel.syscall import DurableMessageBridge, RolePolicyGate
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 from .metrics import get_metrics_collector
@@ -118,6 +120,7 @@ except ImportError:
 _session_manager: Any = None
 _router_instance: Any = None
 _discovery_instance: Any = None
+_control_plane_bridge: DurableMessageBridge | None = None
 
 
 def _load_session_manager_class() -> Any:
@@ -169,6 +172,14 @@ def _get_discovery() -> Any:
     except (ImportError, AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
         _log.warning(f"⚠️ [Daemon] Discovery subsystem unavailable: {e}")
         return None
+
+
+def _get_control_plane_bridge() -> DurableMessageBridge:
+    global _control_plane_bridge
+    if _control_plane_bridge is not None:
+        return _control_plane_bridge
+    _control_plane_bridge = DurableMessageBridge()
+    return _control_plane_bridge
 
 # ---------------------------------------------------------------------------
 # Port configuration
@@ -245,6 +256,143 @@ async def _fallback_execution_dispatch(uri: str, params: dict[str, Any]) -> dict
         return result
     except (ImportError, AttributeError, TypeError, ValueError, RuntimeError):
         return None
+
+
+def _record_control_plane_gate_decision(
+    *,
+    uri: str,
+    action: str,
+    role_state: RoleBindingStateRecord,
+    decision_effect: str,
+    decision_reason: str,
+    requires_approval: bool,
+    approval_type: str,
+) -> None:
+    target_id = (
+        "governance:approval-router"
+        if requires_approval
+        else f"role:{role_state.get('role_id', 'unknown')}"
+    )
+    topic = (
+        "control_plane.gate.approval_required"
+        if requires_approval
+        else "control_plane.gate.denied"
+    )
+    payload = {
+        "uri": uri,
+        "action": action,
+        "role_state": dict(role_state),
+        "decision": {
+            "effect": decision_effect,
+            "reason": decision_reason,
+            "requires_approval": requires_approval,
+            "approval_type": approval_type,
+        },
+    }
+    _get_control_plane_bridge().stage_delivery(
+        source_id="control-plane:daemon-gate",
+        target_id=target_id,
+        topic=topic,
+        payload=payload,
+        correlation_id=role_state.get("session_id") or "",
+    )
+
+
+def _maybe_gate_control_plane_execution(
+    uri: str,
+    params: dict[str, Any],
+) -> dict[str, Any] | None:
+    """Apply an optional control-plane role gate for execution URIs.
+
+    The gate is deliberately opt-in: only requests targeting ``bos://execution/*``
+    that carry a ``_control_plane`` envelope are evaluated. This preserves
+    backwards compatibility for all existing RPC callers.
+    """
+
+    if not uri.startswith("bos://execution/"):
+        return None
+
+    control_plane = params.pop("_control_plane", None)
+    if control_plane is None:
+        return None
+    if not isinstance(control_plane, dict):
+        return _error_response(
+            "control_plane_invalid",
+            "_control_plane must be an object",
+            component="bos_daemon.rpc",
+            detail={"uri": uri},
+        )
+
+    role_state = control_plane.get("role_state")
+    policies = control_plane.get("policies", [])
+    action = control_plane.get("action", "call")
+
+    if not isinstance(role_state, dict):
+        return _error_response(
+            "control_plane_invalid",
+            "_control_plane.role_state must be an object",
+            component="bos_daemon.rpc",
+            detail={"uri": uri},
+        )
+    if not isinstance(policies, list) or any(not isinstance(policy, dict) for policy in policies):
+        return _error_response(
+            "control_plane_invalid",
+            "_control_plane.policies must be a list of policy objects",
+            component="bos_daemon.rpc",
+            detail={"uri": uri},
+        )
+    if not isinstance(action, str) or not action:
+        return _error_response(
+            "control_plane_invalid",
+            "_control_plane.action must be a non-empty string",
+            component="bos_daemon.rpc",
+            detail={"uri": uri},
+        )
+
+    typed_role_state: RoleBindingStateRecord = role_state
+    typed_policies: list[RolePolicyRecord] = policies
+
+    gate = RolePolicyGate()
+    decision = gate.evaluate(
+        typed_role_state,
+        typed_policies,
+        resource=uri,
+        action=action,
+    )
+    if decision.allowed:
+        return None
+
+    try:
+        _record_control_plane_gate_decision(
+            uri=uri,
+            action=action,
+            role_state=typed_role_state,
+            decision_effect=decision.effect,
+            decision_reason=decision.reason,
+            requires_approval=decision.requires_approval,
+            approval_type=decision.approval_type,
+        )
+    except (OSError, RuntimeError, TypeError, ValueError, sqlite3.Error) as exc:
+        _log.warning("Failed to record control-plane gate decision for %s: %s", uri, exc)
+
+    return _error_response(
+        "approval_required" if decision.requires_approval else "role_policy_denied",
+        decision.reason,
+        component="bos_daemon.rpc",
+        hint=(
+            f"Submit {decision.approval_type} approval before retrying."
+            if decision.requires_approval and decision.approval_type
+            else ""
+        ),
+        detail={
+            "uri": uri,
+            "action": action,
+            "effect": decision.effect,
+            "role_id": role_state.get("role_id"),
+            "requires_approval": decision.requires_approval,
+            "approval_type": decision.approval_type,
+        },
+    )
 
 # ---------------------------------------------------------------------------
 # Lifespan
@@ -449,7 +597,10 @@ async def _dispatch_rpc(req: RpcRequest) -> dict[str, Any]:
                 component="bos_daemon.rpc",
                 hint="Verify ProjectPaths and core nucleus availability.",
             )
-        params = req.params or req.payload or {}
+        params = dict(req.params or req.payload or {})
+        gate_error = _maybe_gate_control_plane_execution(req.uri, params)
+        if gate_error is not None:
+            return gate_error
         dispatch_result = router.call(req.uri, params)
         result: Any
         if inspect.isawaitable(dispatch_result):

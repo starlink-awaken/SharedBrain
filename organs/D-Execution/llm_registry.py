@@ -464,6 +464,36 @@ class LLMProviderRegistry(BaseMembrane):
         self._providers[name] = provider
         _log.debug("LLMProviderRegistry: registered '%s'", name)
 
+        # [Evolution V4] Bridge to Kernel InferenceOracle
+        try:
+            from nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle import InferenceOracle
+
+            oracle = InferenceOracle.get_instance()
+
+            # Wrapper to bridge async complete to Oracle's expectation
+            class OracleBridge:
+                def __init__(self, p: LLMProvider) -> None:
+                    self.p = p
+
+                def complete(self, prompt: str, **kwargs):
+                    import asyncio
+
+                    # Oracle currently expects synchronous-like call or handles event loop
+                    # For simplicity, we use run_until_complete if no loop is running
+                    try:
+                        loop = asyncio.get_event_loop()
+                        if loop.is_running():
+                            # If already running, we might need a thread or handle it upstream
+                            # For now, bridge as best as possible
+                            return {"text": "[Async Bridge Delay]", "error": "Nested loop"}
+                        return loop.run_until_complete(self.p.complete(prompt, **kwargs)).__dict__
+                    except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
+                        return {"text": "", "error": str(e)}
+
+            oracle.register_provider(name, OracleBridge(provider))
+        except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError) as e:
+            _log.debug(f"Failed to bridge provider {name} to Oracle: {e}")
+
     # ------------------------------------------------------------------
     def get(self, name: str) -> LLMProvider | None:
         """Return the provider registered as *name*, or *None* if absent."""

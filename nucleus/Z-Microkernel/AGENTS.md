@@ -37,7 +37,7 @@ Keywords: [microkernel, self-healing, metrics-oracle, routing, dht, crdt]
 
 | `mesh/` | 分布式 Mesh：`bus/`, `data/`, `discovery/`, `protocols/`, `routing/`, `synapse/` | 修改 P2P 发现、跨节点路由、Synapse 链路 |
 | `orchestrator/` | 任务编排：`agent_daemon_base.py`, `lifecycle/`, `workers/`, `role_execution_engine.py` | 修改 Agent 生命周期、Worker 角色执行、任务调度 |
-| `syscall/` | 系统调用接口：`permissions/`, `security/`, `security_manager.py`, `sovereign_shield.py` | 添加新系统调用、修改权限策略、安全管控 |
+| `syscall/` | 系统调用接口：`security/`, `security_manager.py`, `sovereign_shield.py`, `role_policy_gate.py`, `durable_message_bridge.py` | 添加新系统调用、修改权限策略、安全管控 |
 | `infrastructure/` | 底层基础设施支撑 | 修改底层 I/O、连接池、基础设施组件 |
 | `utilities/` | 通用工具函数 | 添加内核级工具函数 |
 | `data/` | 运行时内核数据（临时状态、缓冲区）| 调试内核数据状态 |

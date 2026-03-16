@@ -11,12 +11,20 @@ Layer: L3
 from __future__ import annotations
 
 import io
+import json
 import urllib.error
 from unittest.mock import patch
 
+import pytest
 
-def test_bos_call_uses_bos_rpc_endpoint_and_params():
+
+def test_bos_call_uses_bos_rpc_endpoint_and_params(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path,
+):
     import bin.bos_cli.api_client as client
+
+    monkeypatch.chdir(tmp_path)
 
     with patch.object(client, "make_request", return_value={"status": "success"}) as mock_request:
         result = client.bos_call("bos://execution/status", {"limit": 3})
@@ -26,6 +34,129 @@ def test_bos_call_uses_bos_rpc_endpoint_and_params():
         "/bos/rpc",
         method="POST",
         payload={"uri": "bos://execution/status", "params": {"limit": 3}},
+    )
+
+
+def test_bos_call_can_include_control_plane_envelope(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path,
+):
+    import bin.bos_cli.api_client as client
+
+    monkeypatch.chdir(tmp_path)
+
+    envelope = {
+        "role_state": {"role_id": "operator"},
+        "policies": [{"role_id": "operator", "resource": "bos://execution/*", "action": "call", "effect": "allow"}],
+    }
+
+    with patch.object(client, "make_request", return_value={"status": "success"}) as mock_request:
+        result = client.bos_call(
+            "bos://execution/status",
+            {"limit": 3},
+            control_plane=envelope,
+        )
+
+    assert result == {"status": "success"}
+    mock_request.assert_called_once_with(
+        "/bos/rpc",
+        method="POST",
+        payload={
+            "uri": "bos://execution/status",
+            "params": {
+                "limit": 3,
+                "_control_plane": envelope,
+            },
+        },
+    )
+
+
+def test_bos_call_uses_active_possession_session_for_execution_calls(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path,
+):
+    import bin.bos_cli.api_client as client
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".bos_session").write_text(
+        json.dumps({"session_id": "session-123", "role_id": "engineer"})
+    )
+
+    captured: dict[str, object] = {}
+
+    def _fake_make_request(path: str, method: str = "GET", payload: dict | None = None) -> dict:
+        if path == "/bos/session/session-123":
+            return {
+                "status": "success",
+                "soul": {
+                    "identity": {"role_id": "engineer"},
+                    "capabilities": ["write_code"],
+                    "characteristics": {"constraints": []},
+                },
+            }
+        if path == "/bos/rpc":
+            captured["path"] = path
+            captured["method"] = method
+            captured["payload"] = payload
+            return {"status": "success"}
+        raise AssertionError(f"Unexpected path: {path}")
+
+    monkeypatch.setattr(client, "make_request", _fake_make_request)
+
+    result = client.bos_call("bos://execution/task/list", {"limit": 2})
+
+    assert result == {"status": "success"}
+    assert captured["path"] == "/bos/rpc"
+    assert captured["method"] == "POST"
+    rpc_payload = captured["payload"]
+    assert isinstance(rpc_payload, dict)
+    params = rpc_payload["params"]
+    assert params["limit"] == 2
+    envelope = params["_control_plane"]
+    assert envelope["role_state"]["role_id"] == "engineer"
+    assert envelope["role_state"]["session_id"] == "session-123"
+    assert envelope["policies"] == [
+        {
+            "role_id": "engineer",
+            "resource": "bos://execution/*",
+            "action": "call",
+            "effect": "allow",
+            "reason": "active possession session",
+        }
+    ]
+
+
+def test_explicit_control_plane_overrides_active_session(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path,
+):
+    import bin.bos_cli.api_client as client
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".bos_session").write_text(
+        json.dumps({"session_id": "session-123", "role_id": "engineer"})
+    )
+    explicit_envelope = {
+        "role_state": {"role_id": "operator"},
+        "policies": [
+            {"role_id": "operator", "resource": "bos://execution/*", "action": "call", "effect": "deny"}
+        ],
+    }
+
+    with patch.object(client, "make_request", return_value={"status": "success"}) as mock_request:
+        client.bos_call(
+            "bos://execution/status",
+            {"limit": 1},
+            control_plane=explicit_envelope,
+        )
+
+    mock_request.assert_called_once_with(
+        "/bos/rpc",
+        method="POST",
+        payload={
+            "uri": "bos://execution/status",
+            "params": {"limit": 1, "_control_plane": explicit_envelope},
+        },
     )
 
 

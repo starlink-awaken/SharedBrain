@@ -1,9 +1,12 @@
+import json
 import os
 import sqlite3
-import pytest
-import json
 import time
+
+import pytest
+
 from organs.D_Memory.organs.fact_graph import FactGraph
+
 
 def test_fact_graph_schema_extension(tmp_path):
     db_file = str(tmp_path / "test_fact_graph.db")
@@ -18,7 +21,7 @@ def test_fact_graph_schema_extension(tmp_path):
 
     # Test adding a fact and verifying data
     os.environ["BOS_NODE_ID"] = "test-node-001"
-    fact_id = graph.add_fact("Subject", "Predicate", "Object")
+    graph.add_fact("Subject", "Predicate", "Object")
 
     results = graph.query(sub="Subject")
     assert len(results) == 1
@@ -76,45 +79,45 @@ def test_fact_graph_diff_and_sync(tmp_path):
 async def test_fact_graph_digest(tmp_path):
     db_file = str(tmp_path / "digest_test.db")
     graph = FactGraph(db_path=db_file)
-    
+
     # 1. Add some facts
     graph.add_fact("X", "is", "Y")
     graph.add_fact("A", "is", "B")
-    
+
     # 2. Wait for background embedding update (simulated)
     # In unit tests, we can just call it directly to avoid thread race
     graph._update_embeddings_background(["X", "A"])
-    
+
     # 3. Get digest
     digest = graph.get_knowledge_digest()
     assert digest["status"] == "success"
     assert digest["stats"]["total_count"] == 2
-    
+
     # Fingerprint should be present
     assert "fingerprint" in digest
 
 def test_fact_graph_comprehensive_resolution(tmp_path):
     db_file = str(tmp_path / "resolution_test.db")
     graph = FactGraph(db_path=db_file)
-    
+
     # 1. Add initial fact
     os.environ["BOS_NODE_ID"] = "node-low"
     graph.add_fact("Project", "status", "Alpha", {"importance": 1.0, "lamport_clock": 1})
-    
+
     # 2. Conflict: Higher Importance wins
     graph.add_facts([
         ("Project", "status", "Alpha", {"importance": 2.0, "lamport_clock": 1, "source_node_id": "node-high"})
     ], _remote_sync=True)
-    
+
     res = graph.query(sub="Project")
     assert res[0]["importance"] == 2.0
     assert res[0]["source_node_id"] == "node-high"
-    
+
     # 3. Conflict: Higher Lamport wins
     graph.add_facts([
         ("Project", "status", "Alpha", {"importance": 1.0, "lamport_clock": 5, "source_node_id": "node-future"})
     ], _remote_sync=True)
-    
+
     res = graph.query(sub="Project")
     assert res[0]["lamport_clock"] == 5
     assert res[0]["source_node_id"] == "node-future"
@@ -122,16 +125,16 @@ def test_fact_graph_comprehensive_resolution(tmp_path):
 def test_fact_graph_privacy_filter(tmp_path):
     db_file = str(tmp_path / "privacy_test.db")
     graph = FactGraph(db_path=db_file)
-    
+
     # 1. Add a global fact
     graph.add_fact("Global", "is", "Public", {"visibility": "global"})
-    
+
     # 2. Add a local fact
     graph.add_fact("Secret", "is", "Private", {"visibility": "local"})
-    
+
     # 3. Get diff
     diff = graph.get_diff({"since_lamport": 0})
-    
+
     # 4. Verify only global fact is returned
     assert diff["count"] == 1
     assert diff["facts"][0]["sub"] == "Global"

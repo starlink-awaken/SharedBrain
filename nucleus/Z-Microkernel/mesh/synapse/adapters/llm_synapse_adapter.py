@@ -31,44 +31,25 @@ from typing import Any
 _log = logging.getLogger(__name__)
 
 from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
-
-
-def _load_standard_adapter_class() -> Any:
-    """Resolve the canonical StandardAdapter implementation lazily."""
-    for module_name in (
-        "nucleus.Z_Spore.engine.llm_adapter",
-        "organs.D_Execution.organs.engine.llm_adapter",
-    ):
-        try:
-            module = importlib.import_module(module_name)
-            return module.StandardAdapter
-        except (ImportError, AttributeError):
-            continue
-    raise ImportError("StandardAdapter is unavailable")
-
+from nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle import InferenceOracle
 
 class LLMSynapseAdapter(ISynapseWorker):
     """
-    Wraps the StandardAdapter (OpenAI-compatible LLM) as an ISynapseWorker.
+    Wraps the InferenceOracle as an ISynapseWorker.
 
     This allows LLM capability to be:
     - Registered in SynapseRegistry
     - Routed via SynapseRouter (with circuit breaker)
     - EU-budget tracked
     - Health-monitored via heartbeat
-
-    Capabilities exposed:
-      - llm.chat        : single-turn chat completion
-      - llm.embed       : text embeddings (if provider supports)
-      - llm.mock        : always available in mock mode
     """
 
     DEFAULT_EU_BUDGET = 200.0
     COST_PER_CALL = 1.0  # EU units per LLM call
 
     def __init__(self, model_name: str | None = None, eu_budget: float = DEFAULT_EU_BUDGET):
-        StandardAdapter = _load_standard_adapter_class()
-        self._adapter = StandardAdapter(model_name=model_name)
+        self._oracle = InferenceOracle.get_instance()
+        self.model_name = model_name or "default"
         self._eu_remaining = eu_budget
         self._eu_lock = threading.Lock()
         self._call_count = 0
@@ -85,12 +66,11 @@ class LLMSynapseAdapter(ISynapseWorker):
             return True
 
     def describe(self) -> AgentCard:
-        capabilities = (
-            ["llm.chat", "llm.mock"] if self._adapter.is_mock else ["llm.chat", "llm.embed"]
-        )
+        is_mock = getattr(self, "is_mock", False)
+        capabilities = ["llm.chat", "llm.mock"] if is_mock else ["llm.chat", "llm.embed"]
         return AgentCard(
             capabilities=capabilities,
-            cost_class="high" if not self._adapter.is_mock else "low",
+            cost_class="low" if is_mock else "high",
             mode="active",
             max_eu_budget=self._eu_remaining,
         )
@@ -105,12 +85,12 @@ class LLMSynapseAdapter(ISynapseWorker):
 
     def heartbeat(self) -> dict[str, Any]:
         return {
-            "agent_id": f"llm-synapse-{self._adapter.model_name}",
+            "agent_id": f"llm-synapse-{self.model_name}",
             "health": "healthy",
             "remaining_eu": self._eu_remaining,
             "load": 0,
-            "is_mock": self._adapter.is_mock,
-            "model": self._adapter.model_name,
+            "is_mock": False,
+            "model": self.model_name,
             "call_count": self._call_count,
             "error_count": self._error_count,
         }
@@ -128,9 +108,20 @@ class LLMSynapseAdapter(ISynapseWorker):
         context = envelope.payload.get("context")
 
         try:
-            result = self._adapter.chat(prompt=prompt, context=context)
+            res = self._oracle.infer(prompt=prompt, context=context)
+            if res.get("status") != "success":
+                raise RuntimeError(res.get("message"))
+                
             self._call_count += 1
             self._deduct_eu(self.COST_PER_CALL)
+            
+            # Map back to legacy response format
+            result = {
+                "response": res.get("content"),
+                "model": res.get("model", self.model_name),
+                "usage": res.get("usage", {})
+            }
+            
             return MessageEnvelope(
                 source="llm-synapse",
                 target=envelope.source,
@@ -145,7 +136,7 @@ class LLMSynapseAdapter(ISynapseWorker):
                 source="llm-synapse",
                 target=envelope.source,
                 type="ERROR",
-                payload={"error": str(e), "model": self._adapter.model_name},
+                payload={"error": str(e), "model": self.model_name},
                 eu_budget=0.0,
             )
 

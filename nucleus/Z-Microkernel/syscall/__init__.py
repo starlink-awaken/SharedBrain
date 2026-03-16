@@ -33,10 +33,18 @@ Syscall Gateway Module
 提供统一的系统调用入口和权限控制。
 """
 
+from nucleus.Z_Microkernel.syscall.durable_message_bridge import DurableMessageBridge
+from nucleus.Z_Microkernel.syscall.role_policy_gate import (
+    RolePolicyDecision,
+    RolePolicyGate,
+)
 from nucleus.Z_Microkernel.syscall.security_manager import SecurityManager
 from nucleus.Z_Microkernel.syscall.sovereign_shield import SovereignShield
 
 __all__ = [
+    "DurableMessageBridge",
+    "RolePolicyDecision",
+    "RolePolicyGate",
     "SecurityManager",
     "SovereignShield",
 ]

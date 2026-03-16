@@ -124,7 +124,7 @@ class FactGraph(BaseMembrane):
         """[PB-5/RFC-015] 批量添加/合并事实三元组。执行综合判定引擎 (Comprehensive Judgment)。"""
         ids = []
         sync_payload = []
-        
+
         # 加载声誉账本 (动态导入)
         reputation_ledger = None
         try:
@@ -146,7 +146,7 @@ class FactGraph(BaseMembrane):
                     # 提取传入的事实元数据
                     m = metadata or {}
                     in_importance = float(m.get("importance", 1.0))
-                    
+
                     # [RFC-015] 如果是本地写，Lamport Clock 自增；如果是远程同步，使用传入值
                     if _remote_sync:
                         in_lamport = int(m.get("lamport_clock", 0))
@@ -154,19 +154,19 @@ class FactGraph(BaseMembrane):
                     else:
                         in_lamport = (existing["lamport_clock"] or 0) + 1 if existing else 1
                         in_node_id = os.environ.get("BOS_NODE_ID", "local")
-                    
+
                     if existing:
                         fact_id = existing["id"]
                         ex_importance = existing["importance"]
                         ex_lamport = existing["lamport_clock"]
                         ex_node_id = existing["source_node_id"]
-                        
+
                         # --- 综合判定逻辑 (RFC-015) ---
                         # 1. 优先比对 Lamport Clock (因果顺序)
                         # 2. 如果 Clock 相同，比对 Importance (业务权重)
                         # 3. 如果 Importance 相同，比对 Source Reputation (来源信用)
                         # 4. 最后兜底：LWW (时间戳) 或 Node ID 排序
-                        
+
                         apply_update = False
                         if in_lamport > ex_lamport:
                             apply_update = True
@@ -212,7 +212,7 @@ class FactGraph(BaseMembrane):
                         sync_payload.append({
                             "sub": sub, "pred": pred, "obj": obj,
                             "metadata": metadata, "vector_clock": vc if 'vc' in locals() else "{}",
-                            "lamport_clock": in_lamport or 1, 
+                            "lamport_clock": in_lamport or 1,
                             "source_node_id": in_node_id,
                             "importance": in_importance
                         })
@@ -400,23 +400,23 @@ class FactGraph(BaseMembrane):
         with self._get_connection() as conn:
             # 获取所有嵌入并计算均值指纹
             rows = conn.execute("SELECT embedding FROM fact_embeddings").fetchall()
-            
+
             if not rows:
                 fingerprint = []
             else:
                 # 将 blob 转换回 numpy 数组并计算平均向量
                 embeddings = [np.frombuffer(row["embedding"], dtype=np.float32) for row in rows]
                 fingerprint = np.mean(embeddings, axis=0).tolist()
-            
+
             # 获取元数据统计
             stats = conn.execute("""
-                SELECT 
+                SELECT
                     COUNT(*) as total_count,
                     MAX(timestamp) as last_updated,
                     MAX(lamport_clock) as max_lamport
                 FROM fact_triples
             """).fetchone()
-            
+
         return {
             "status": "success",
             "node_id": os.environ.get("BOS_NODE_ID", "local"),
@@ -433,7 +433,7 @@ class FactGraph(BaseMembrane):
         try:
             from .embedding_engine import EmbeddingEngine
             engine = EmbeddingEngine()
-            
+
             with self._get_connection() as conn:
                 for fid in fact_ids:
                     # 获取三元组文本
@@ -447,7 +447,16 @@ class FactGraph(BaseMembrane):
                                 (fid, vector.astype('float32').tobytes())
                             )
                 conn.commit()
-        except Exception as e:
+        except (
+            ImportError,
+            AttributeError,
+            LookupError,
+            OSError,
+            RuntimeError,
+            TypeError,
+            ValueError,
+            sqlite3.Error,
+        ) as e:
             _log.debug(f"[FactGraph] Background embedding update failed: {e}")
 
     def get_diff(self, params: dict[str, Any]) -> dict[str, Any]:

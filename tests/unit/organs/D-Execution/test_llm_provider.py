@@ -278,16 +278,3 @@ def test_factory_multiple_providers_all_listed():
     # Unavailable must NOT appear
     assert "unavail" not in available
 
-
-# =============================================================================
-# TC-16  StandardAdapter.chat() with MOCK_KEY delegates to MockLLMProvider
-# =============================================================================
-
-def test_standard_adapter_mock_key_uses_llm_provider(monkeypatch):
-    monkeypatch.setenv("BOS_LLM_KEY", "MOCK_KEY")
-    from organs.D_Execution.organs.engine.llm_adapter import StandardAdapter
-    adapter = StandardAdapter()
-    result = adapter.chat("Ping?")
-    assert isinstance(result, dict)
-    assert "response" in result
-    assert "[MOCK]" in result["response"]

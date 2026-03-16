@@ -3,51 +3,51 @@
 ---
 Type: Tool
 Status: ACTIVE
-Version: 2.0.0
+Version: 2.1.0
 Owner: "@Builder"
 Layer: L0
-Summary: SharedBrain B-OS unified CLI entry-point.
+Summary: SharedBrain B-OS unified CLI entry-point, including daemon and dev subcommands.
 Tags:
   - cli
   - entrypoint
+  - daemon
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
-import os
-import sys
+from __future__ import annotations
+
+import importlib.util
+import runpy
 from pathlib import Path
 
-def bootstrap():
-    """设置项目根目录到 sys.path 并启动 CLI。"""
-    # 1. 确定项目根目录
-    script_path = Path(__file__).resolve()
-    repo_root = script_path.parent.parent
-    
-    # 2. 设置 PYTHONPATH 环境变量（兼容子进程）
-    infra_path = repo_root / "nucleus" / "Z-Microkernel" / "infrastructure"
-    existing_pythonpath = os.environ.get("PYTHONPATH", "")
-    new_pythonpath = f"{repo_root}:{infra_path}"
-    if existing_pythonpath:
-        new_pythonpath = f"{new_pythonpath}:{existing_pythonpath}"
-    os.environ["PYTHONPATH"] = new_pythonpath
-    
-    # 3. 设置当前解释器的 sys.path
-    if str(repo_root) not in sys.path:
-        sys.path.insert(0, str(repo_root))
-    if str(infra_path) not in sys.path:
-        sys.path.insert(1, str(infra_path))
-        
-    # 4. 执行 CLI 主逻辑
-    try:
-        from bin.bos_cli.main import main
-        main()
-    except ImportError as e:
-        print(f"Error: Failed to load B-OS CLI components. {e}")
-        print(f"Debug: sys.path = {sys.path}")
-        sys.exit(1)
-    except KeyboardInterrupt:
-        print("\n[yellow]Operation cancelled by user.[/]")
-        sys.exit(130)
 
-if __name__ == "__main__":
+def _load_bootstrap_helper():
+    bootstrap_path = Path(__file__).resolve().with_name('bos_cli').joinpath('bootstrap.py')
+    spec = importlib.util.spec_from_file_location('bos_cli_bootstrap', bootstrap_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f'Cannot load bootstrap helper from {bootstrap_path}')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.ensure_project_root_on_sys_path
+
+
+def bootstrap() -> None:
+    try:
+        ensure_project_root_on_sys_path = _load_bootstrap_helper()
+    except ImportError as exc:
+        print(f'Error: Failed to load B-OS CLI bootstrap helper. {exc}')
+        raise SystemExit(1) from exc
+
+    ensure_project_root_on_sys_path()
+    try:
+        runpy.run_module('bin.bos_cli.main', run_name='__main__', alter_sys=True)
+    except ImportError as exc:
+        print(f'Error: Failed to load B-OS CLI components. {exc}')
+        raise SystemExit(1) from exc
+    except KeyboardInterrupt:
+        print('\n[yellow]Operation cancelled by user.[/]')
+        raise SystemExit(130) from None
+
+
+if __name__ == '__main__':
     bootstrap()

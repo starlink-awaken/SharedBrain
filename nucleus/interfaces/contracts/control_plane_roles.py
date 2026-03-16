@@ -39,6 +39,14 @@ class RoleProfileRecord(TypedDict):
     description: NotRequired[str]
 
 
+class CapabilityMatrixRecord(TypedDict):
+    """Normalized capability matrix for one or more roles."""
+
+    matrix_id: str
+    roles: dict[str, list[RoleCapabilityRecord]]
+    created_at: str | float
+
+
 class RoleBindingStateRecord(TypedDict):
     """Runtime binding state compatible with D-Memory RoleRuntimeState."""
 
@@ -77,6 +85,12 @@ class ControlPlaneRoleContract:
         "capabilities",
     ]
 
+    REQUIRED_CAPABILITY_MATRIX_FIELDS: list[str] = [
+        "matrix_id",
+        "roles",
+        "created_at",
+    ]
+
     REQUIRED_RUNTIME_STATE_FIELDS: list[str] = [
         "role_id",
         "binding_strategy",
@@ -104,6 +118,7 @@ class ControlPlaneRoleContract:
 
 __all__ = [
     "BindingStrategyValue",
+    "CapabilityMatrixRecord",
     "ControlPlaneRoleContract",
     "PolicyEffectValue",
     "RoleBindingStateRecord",

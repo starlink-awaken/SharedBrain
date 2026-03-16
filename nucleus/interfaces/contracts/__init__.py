@@ -32,6 +32,7 @@ from nucleus.interfaces.contracts.control_plane_messaging import (
     RetryRecord,
 )
 from nucleus.interfaces.contracts.control_plane_roles import (
+    CapabilityMatrixRecord,
     ControlPlaneRoleContract,
     RoleBindingStateRecord,
     RoleCapabilityRecord,
@@ -56,6 +57,7 @@ __all__ = [
     "ControlPlaneMessagingContract",
     "ControlPlaneRoleContract",
     "ControlPlaneWorkItemContract",
+    "CapabilityMatrixRecord",
     "DeadLetterRecord",
     "DecisionProposalRecord",
     "DecisionRecord",

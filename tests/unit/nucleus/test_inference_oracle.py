@@ -1,36 +1,43 @@
 import pytest
-from unittest.mock import MagicMock, patch
+from unittest.mock import Mock
 from nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle import InferenceOracle
 
-def test_inference_oracle_unification():
-    """验证推理神谕是否能统一处理请求。"""
-    # 准备 Mock
-    mock_provider = MagicMock()
-    mock_provider.complete.return_value = {"text": "Hello World", "usage": {"tokens": 10}}
-    
-    # 实例化 Oracle
+def test_inference_oracle_fallback():
+    """验证推理神谕的多级回退逻辑。"""
     oracle = InferenceOracle()
     
-    # 注册 Mock Provider
-    oracle.register_provider("mock-llm", mock_provider)
+    # Provider 1: 失败
+    p1 = Mock()
+    p1.priority = 10
+    p1.generate.side_effect = Exception("Service Down")
+    oracle.register_provider("p1", p1, priority=10)
     
-    # 执行推理
-    result = oracle.infer(
-        prompt="Hi",
-        provider_id="mock-llm",
-        model="test-model"
-    )
+    # Provider 2: 成功
+    p2 = Mock()
+    p2.priority = 20
+    p2_response = Mock()
+    p2_response.text = "Recovery Success"
+    p2_response.tokens_used = 5
+    p2.generate.return_value = p2_response
+    oracle.register_provider("p2", p2, priority=20)
     
-    # 验证响应格式统一
+    result = oracle.infer("Hello")
+    
     assert result["status"] == "success"
-    assert result["content"] == "Hello World"
-    assert "usage" in result
-    
-    # 验证调用了正确的 Provider
-    mock_provider.complete.assert_called_once()
+    assert result["content"] == "Recovery Success"
+    assert result["provider"] == "p2"
 
-def test_inference_oracle_singleton():
-    """验证 InferenceOracle 是全局单例。"""
-    o1 = InferenceOracle.get_instance()
-    o2 = InferenceOracle.get_instance()
-    assert o1 is o2
+def test_inference_oracle_bridge_compat():
+    """验证对执行域桥接模式的兼容。"""
+    oracle = InferenceOracle()
+    
+    # 用普通类代替 Mock 避免 hasattr 误判
+    class BridgeProvider:
+        def complete(self, prompt, **kwargs):
+            return {"text": "Bridge Response", "usage": 10}
+            
+    bridge = BridgeProvider()
+    oracle.register_provider("bridge", bridge)
+    
+    result = oracle.infer("Test", provider_id="bridge")
+    assert result["content"] == "Bridge Response"

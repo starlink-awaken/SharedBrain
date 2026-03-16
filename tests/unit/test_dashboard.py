@@ -258,3 +258,64 @@ def test_handle_dashboard_bubbles_unexpected_runtime_error(
 
     with pytest.raises(RuntimeError, match="boom"):
         cli_main.handle_dashboard(SimpleNamespace())
+
+
+def test_handle_call_passes_control_plane_to_bos_call(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """handle_call should forward parsed control-plane JSON to bos_call."""
+    import bin.bos_cli.main as cli_main  # noqa: PLC0415
+
+    captured: dict[str, object] = {}
+
+    def _fake_bos_call(uri: str, payload: dict | None = None, *, control_plane=None):
+        captured["uri"] = uri
+        captured["payload"] = payload
+        captured["control_plane"] = control_plane
+        return {"status": "success", "data": {"ok": True}}
+
+    monkeypatch.setattr(cli_main, "bos_call", _fake_bos_call)
+    monkeypatch.setattr(cli_main.console, "print_json", lambda **_kwargs: None)
+
+    args = SimpleNamespace(
+        uri="bos://execution/status",
+        payload='{"limit": 3}',
+        control_plane='{"role_state":{"role_id":"operator"},"policies":[]}',
+    )
+    cli_main.handle_call(args)
+
+    assert captured == {
+        "uri": "bos://execution/status",
+        "payload": {"limit": 3},
+        "control_plane": {
+            "role_state": {"role_id": "operator"},
+            "policies": [],
+        },
+    }
+
+
+def test_handle_call_rejects_invalid_control_plane_json(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """handle_call should exit with usage error for invalid control-plane JSON."""
+    import bin.bos_cli.main as cli_main  # noqa: PLC0415
+
+    payloads: list[dict[str, object]] = []
+
+    def _capture_error(payload: dict[str, object], _title: str) -> None:
+        payloads.append(payload)
+
+    monkeypatch.setattr(cli_main, "print_error_payload", _capture_error)
+
+    args = SimpleNamespace(
+        uri="bos://execution/status",
+        payload=None,
+        control_plane="{invalid",
+    )
+
+    with pytest.raises(SystemExit) as exc_info:
+        cli_main.handle_call(args)
+
+    assert exc_info.value.code == cli_main.EXIT_USAGE
+    assert payloads
+    assert payloads[0]["error"]["code"] == "invalid_json"
