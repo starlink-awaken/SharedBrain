@@ -28,7 +28,7 @@ class Dashboard:
         self._nectar_history: list[float] = []
         self._vision_cache: list[dict] = []
 
-    def _panel_vitals(self, status_data: dict) -> Panel:
+    def _panel_vitals(self, status_data: dict, immunity_data: dict) -> Panel:
         table = Table.grid(expand=True)
         table.add_column(justify="left", style="cyan")
         table.add_column(justify="right", style="white")
@@ -38,6 +38,14 @@ class Dashboard:
 
         table.add_row("System Status", f"[{color}]{status.upper()}[/]")
         table.add_row("Version", status_data.get("version", "unknown"))
+
+        # [RFC-004] Immunity Summary
+        q_count = immunity_data.get("quarantined_count", 0)
+        q_color = "green" if q_count == 0 else "red"
+        table.add_row("Quarantine", f"[{q_color}]{q_count}[/]")
+        
+        if immunity_data.get("safe_mode"):
+            table.add_row("🛡️ SAFE MODE", "[bold yellow]ACTIVE[/]")
 
         comps = status_data.get("components", {})
         for name, info in comps.items():
@@ -160,6 +168,12 @@ class Dashboard:
         except DaemonConnectionError:
             eu_data = {}
 
+        try:
+            immunity_data = bos_call("bos://immunity/status")
+            if not isinstance(immunity_data, dict): immunity_data = {}
+        except DaemonConnectionError:
+            immunity_data = {}
+
         layout = Layout()
         layout.split(
             Layout(name="header", size=3),
@@ -187,7 +201,7 @@ class Dashboard:
         )
 
         layout["header"].update(Panel(header_text, border_style="bright_black"))
-        layout["vitals"].update(self._panel_vitals(status_data))
+        layout["vitals"].update(self._panel_vitals(status_data, immunity_data))
         layout["topology"].update(self._panel_topology())
         layout["econ"].update(self._panel_economics(eu_data))
         layout["pipeline"].update(self._panel_vision_pipeline())
