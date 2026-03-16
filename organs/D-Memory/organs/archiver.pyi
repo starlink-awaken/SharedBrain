@@ -1,5 +1,6 @@
-from .fact_graph import get_graph as get_graph
 from _typeshed import Incomplete
+
+from .fact_graph import get_graph as get_graph
 
 class MemoryArchiver:
     graph: Incomplete

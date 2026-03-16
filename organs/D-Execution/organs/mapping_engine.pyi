@@ -1,6 +1,7 @@
 from dataclasses import dataclass
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from typing import Any
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 @dataclass
 class EntityMapping:

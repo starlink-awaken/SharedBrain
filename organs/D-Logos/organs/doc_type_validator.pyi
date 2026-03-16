@@ -1,6 +1,11 @@
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-from organs.D_Logos.organs.meta_validate_types import DocType as DocType, ValidationIssue as ValidationIssue, ValidationIssueSeverity as ValidationIssueSeverity
 from pathlib import Path
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from organs.D_Logos.organs.meta_validate_types import DocType as DocType
+from organs.D_Logos.organs.meta_validate_types import ValidationIssue as ValidationIssue
+from organs.D_Logos.organs.meta_validate_types import (
+    ValidationIssueSeverity as ValidationIssueSeverity,
+)
 
 BaseMembrane = object
 

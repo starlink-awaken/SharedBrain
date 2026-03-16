@@ -1,9 +1,17 @@
+from typing import Any
+
+from _typeshed import Incomplete
+
 from ._shield_mixin import ShieldMixin
 from ._witness_mixin import WitnessMixin
 from .ils_plugins import AuthorizerPlugin, EventLoggerPlugin, HealthCheckerPlugin
-from .ils_types import ActionIntent, AuthorizationResult, GovernanceDecision, RiskAssessment, ValidationResult
-from _typeshed import Incomplete
-from typing import Any
+from .ils_types import (
+    ActionIntent,
+    AuthorizationResult,
+    GovernanceDecision,
+    RiskAssessment,
+    ValidationResult,
+)
 
 __all__ = ['ImmuneLawSystem']
 

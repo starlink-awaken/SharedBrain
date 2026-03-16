@@ -1,7 +1,9 @@
 import asyncio
-from _typeshed import Incomplete
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 class FactGraph(BaseMembrane):
     db_path: Incomplete

@@ -11,7 +11,7 @@ Summary: Advanced CRDT (Observed-Remove Set) for FactGraph synchronization.
 from __future__ import annotations
 
 import uuid
-from typing import Any, Dict, Set
+from typing import Any
 
 
 class ORSet:
@@ -45,11 +45,11 @@ class ORSet:
         element = (sub, pred, obj)
         if element not in self.add_set:
             return False
-        
+
         # 只要 add_set 中存在不在 remove_set 中的标签，即为存在
         if element not in self.remove_set:
             return True
-            
+
         remaining_tags = self.add_set[element] - self.remove_set[element]
         return len(remaining_tags) > 0
 
@@ -60,7 +60,7 @@ class ORSet:
             if element not in self.add_set:
                 self.add_set[element] = set()
             self.add_set[element].update(tags)
-            
+
         # 合并 remove_sets
         for element, tags in other.remove_set.items():
             if element not in self.remove_set:

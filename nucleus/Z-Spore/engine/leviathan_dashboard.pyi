@@ -1,4 +1,5 @@
 from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths as ProjectPaths
 

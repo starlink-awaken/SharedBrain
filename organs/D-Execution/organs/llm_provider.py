@@ -121,8 +121,9 @@ class OllamaProvider(LLMProvider, BaseMembrane):
 
     def generate(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> LLMResponse:
         """[PB-5] 实装 Ollama 真实调用"""
-        import httpx
         import time
+
+        import httpx
 
         url = f"{self._config.base_url}/api/generate"
         payload = {
@@ -134,17 +135,17 @@ class OllamaProvider(LLMProvider, BaseMembrane):
                 "temperature": self._config.temperature,
             },
         }
-        
+
         start_time = time.time()
         try:
             with httpx.Client(timeout=self._config.timeout) as client:
                 response = client.post(url, json=payload)
                 response.raise_for_status()
                 data = response.json()
-                
+
                 text = data.get("response", "")
                 tokens = data.get("eval_count", 0)
-                
+
                 return LLMResponse(
                     text=text,
                     tokens_used=tokens,

@@ -1,8 +1,9 @@
-from .membrane_validator import MembraneValidator as MembraneValidator
-from .models import Operation as Operation
 from collections.abc import Callable as Callable
 from dataclasses import dataclass
 from enum import Enum
+
+from .membrane_validator import MembraneValidator as MembraneValidator
+from .models import Operation as Operation
 
 class HookPhase(Enum):
     ON_ACCESS = 'on_access'

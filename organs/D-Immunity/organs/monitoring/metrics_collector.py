@@ -4,7 +4,6 @@ import json
 import logging
 import sqlite3
 import time
-from pathlib import Path
 from typing import Any
 
 try:

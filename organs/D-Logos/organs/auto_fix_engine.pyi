@@ -1,10 +1,12 @@
-from .quality_probe import QualityIssue as QualityIssue
-from _typeshed import Incomplete
 from collections.abc import Callable as Callable
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 from typing import Any
+
+from _typeshed import Incomplete
+
+from .quality_probe import QualityIssue as QualityIssue
 
 class FixType(Enum):
     NAMING = 'naming'

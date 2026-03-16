@@ -1,7 +1,11 @@
-from .graph_store import Entity as Entity, GraphStore as GraphStore, Relation as Relation
 from dataclasses import dataclass, field
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from typing import Any
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+from .graph_store import Entity as Entity
+from .graph_store import GraphStore as GraphStore
+from .graph_store import Relation as Relation
 
 @dataclass
 class PathNode:

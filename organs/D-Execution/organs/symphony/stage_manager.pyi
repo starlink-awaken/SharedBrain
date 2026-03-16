@@ -1,9 +1,15 @@
-from .models import StageHistoryEntry as StageHistoryEntry, StageOutput as StageOutput, SymphonyStage as SymphonyStage, TransitionResult as TransitionResult
-from .state_machine import SymphonyStateMachine as SymphonyStateMachine
-from _typeshed import Incomplete
 from collections.abc import Callable as Callable
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+from .models import StageHistoryEntry as StageHistoryEntry
+from .models import StageOutput as StageOutput
+from .models import SymphonyStage as SymphonyStage
+from .models import TransitionResult as TransitionResult
+from .state_machine import SymphonyStateMachine as SymphonyStateMachine
 
 logger: Incomplete
 

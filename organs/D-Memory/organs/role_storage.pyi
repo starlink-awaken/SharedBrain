@@ -1,6 +1,8 @@
 from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-from organs.D_Memory.organs.role_profile import RoleProfile as RoleProfile, RoleType as RoleType
+from organs.D_Memory.organs.role_profile import RoleProfile as RoleProfile
+from organs.D_Memory.organs.role_profile import RoleType as RoleType
 
 class BaseMembrane:
     def __init__(self, *args, **kwargs) -> None: ...

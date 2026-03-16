@@ -26,8 +26,14 @@ from pathlib import Path
 from typing import Any
 
 from .api_client import DaemonConnectionError, bos_call
-from .ui import print_error_payload
-from .ui import console, create_table, print_error, print_info, print_success, print_warning
+from .ui import (
+    console,
+    create_table,
+    print_error_payload,
+    print_info,
+    print_success,
+    print_warning,
+)
 
 _log = logging.getLogger(__name__)
 
@@ -51,7 +57,7 @@ def handle_task_submit(args: argparse.Namespace) -> None:
 
     is_json = getattr(args, "json", False)
     intent_data: dict[str, Any] = {}
-    
+
     if args.file:
         try:
             with open(args.file) as f:
@@ -117,7 +123,7 @@ def handle_task_submit(args: argparse.Namespace) -> None:
                 time.sleep(0.5)
         else:
             result = bos_call("bos://execution/intent/digest", intent_data)
-    except DaemonConnectionError as e:
+    except DaemonConnectionError:
         if is_json:
             print(json.dumps({"status": "error", "message": "Daemon unreachable"}))
         else:
@@ -228,7 +234,7 @@ def handle_task_status(args: argparse.Namespace) -> None:
                     "hint": "Check if the task ID is correct. Did you mean to run 'bos task list'?"
                 }}, "Status Error")
             sys.exit(EXIT_ERROR)
-    except DaemonConnectionError as e:
+    except DaemonConnectionError:
         if is_json:
             print(json.dumps({"status": "error", "message": "Daemon unreachable"}))
         else:
@@ -245,7 +251,7 @@ def handle_task_status(args: argparse.Namespace) -> None:
 def handle_task_watch(args: argparse.Namespace) -> None:
     """Watch running BOS task execution in real-time."""
     import click
-    
+
     task_id: str | None = getattr(args, "task_id", None)
     follow: bool = getattr(args, "follow", False)
     is_json = getattr(args, "json", False)
@@ -272,7 +278,7 @@ def handle_task_watch(args: argparse.Namespace) -> None:
             result = bos_call("bos://execution/task/status", {"task_id": task_id})
             data = result.get("data", {})
             status = data.get("status", "unknown")
-            
+
             if status != last_status:
                 ts = time.strftime("%H:%M:%S")
                 click.echo(f"  [{ts}] Status: {status}")

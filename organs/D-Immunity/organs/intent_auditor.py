@@ -10,8 +10,8 @@ Summary: 'Sovereign Shield Intent Drift Detector. Uses LLM to audit agent action
 """
 from __future__ import annotations
 
-import logging
 import json
+import logging
 import time
 from typing import Any
 
@@ -36,7 +36,7 @@ class IntentAuditor(BaseMembrane):
         self.metadata_path = "organs/D-Immunity/organs/intent_auditor.py"
         self.organ_name = "IntentAuditor"
         self.organ_id = f"IA-{id(self):x}"
-        
+
         # Load LLM Provider
         try:
             from organs.D_Execution.organs.llm_provider import LLMProviderFactory
@@ -48,10 +48,10 @@ class IntentAuditor(BaseMembrane):
     def audit_agent(self, agent_id: str, declared_intent: str, action_ledger: list[str]) -> dict[str, Any]:
         """[PB-6] Perform semantic audit of agent actions against intent."""
         _log.info(f"🛡️ [Sovereign Shield] Auditing agent {agent_id} for Intent Drift...")
-        
+
         if not self.llm:
             return {"status": "error", "message": "LLM provider unavailable"}
-            
+
         prompt = f"""
         [SYSTEM: AUDITOR_MODE]
         Analyze the following agent execution record for "Intent Drift".
@@ -70,7 +70,7 @@ class IntentAuditor(BaseMembrane):
             "reason": "explanation of the drift"
         }}
         """
-        
+
         try:
             response = self.llm.generate(prompt)
             text = response.text
@@ -78,23 +78,23 @@ class IntentAuditor(BaseMembrane):
                 text = text.split("```json")[1].split("```")[0]
             elif "```" in text:
                 text = text.split("```")[1].split("```")[0]
-                
+
             audit_result = json.loads(text.strip())
             drift_score = audit_result.get("drift_score", 0.0)
             reason = audit_result.get("reason", "Unknown")
-            
+
             _log.info(f"⚖️ [IntentAuditor] Agent {agent_id} drift score: {drift_score:.2f}. Reason: {reason}")
-            
+
             if drift_score >= 0.8:
                 self._enforce_penalties(agent_id, drift_score, reason)
-                
+
             return {
                 "status": "success",
                 "drift_score": drift_score,
                 "reason": reason,
                 "blocked": drift_score >= 0.8
             }
-            
+
         except Exception as e:
             _log.error(f"[IntentAuditor] Audit failed: {e}")
             return {"status": "error", "message": str(e)}
@@ -102,7 +102,7 @@ class IntentAuditor(BaseMembrane):
     def _enforce_penalties(self, agent_id: str, score: float, reason: str):
         """[PB-6] Composite execution actions for severe drift."""
         _log.critical(f"🚨 [Sovereign Shield] Severe Intent Drift detected for {agent_id}! Executing penalties.")
-        
+
         # 1. Active Blocking: Trip the Circuit Breaker manually
         with BaseMembrane._acc_lock:
             # We insert a massive energy spike to immediately trip the EU breaker
@@ -110,14 +110,14 @@ class IntentAuditor(BaseMembrane):
             history.append((time.time(), 99999.0))
             BaseMembrane._energy_windows[agent_id] = history
             _log.critical(f"🛑 [Active Blocking] Circuit breaker forcefully tripped for {agent_id}.")
-            
+
         # 2. Reputation Penalty
         try:
             # Attempt async call via Router
             import asyncio
             async def _slash():
                 await Router.call("bos://economy/reputation/slash", {
-                    "agent_id": agent_id, 
+                    "agent_id": agent_id,
                     "amount": 50,
                     "reason": f"Intent Drift: {reason}"
                 })
@@ -126,6 +126,6 @@ class IntentAuditor(BaseMembrane):
             _log.info(f"📉 [Reputation Penalty] Issued slash command for {agent_id}.")
         except Exception as e:
             _log.debug(f"[IntentAuditor] Failed to slash reputation: {e}")
-            
+
         # 3. HITL Escalate
         _log.critical(f"👨‍⚖️ [HITL Escalate] Human-in-the-loop review required for {agent_id} due to Intent Drift!")

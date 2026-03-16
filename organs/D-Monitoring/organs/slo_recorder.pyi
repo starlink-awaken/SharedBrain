@@ -1,7 +1,10 @@
-from _typeshed import Incomplete
 from dataclasses import dataclass
+
+from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-from organs.D_Monitoring.slo_dashboard import SLODashboard as SLODashboard, get_slo_dashboard as get_slo_dashboard
+from organs.D_Monitoring.slo_dashboard import SLODashboard as SLODashboard
+from organs.D_Monitoring.slo_dashboard import get_slo_dashboard as get_slo_dashboard
 
 class BaseMembrane:
     metadata_path: Incomplete

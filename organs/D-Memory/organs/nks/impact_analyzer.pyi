@@ -1,7 +1,11 @@
-from .graph_store import Entity as Entity, GraphStore as GraphStore
-from _typeshed import Incomplete
 from dataclasses import dataclass, field
+
+from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+from .graph_store import Entity as Entity
+from .graph_store import GraphStore as GraphStore
 
 @dataclass
 class ImpactReport:

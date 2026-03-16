@@ -1,9 +1,10 @@
 import abc
-from _typeshed import Incomplete
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
+
+from _typeshed import Incomplete
 
 __all__ = ['OrgForm', 'StrategyMode', 'StrategyType', 'ExecutionConfig', 'ExecutionPlan', 'StrategyContext', 'StrategyResult', 'AgileSprintStrategy', 'DebateCouncilStrategy', 'ExecutionStrategy', 'HarnessEvaluationStrategy', 'ParallelWorkstreamStrategy', 'StrategySelector', 'SwarmStrategy', 'WaterfallStrategy', 'ExecutionStrategyLibrary']
 

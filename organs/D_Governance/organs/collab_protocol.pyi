@@ -1,9 +1,10 @@
 import time
-from _typeshed import Incomplete
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
+
+from _typeshed import Incomplete
 
 __all__ = ['ProtocolStatus', 'ProtocolType', 'ChecklistItem', 'PhaseGateReview', 'PhaseHandoffProtocol', 'PhaseRetrospective', 'PrincipleExtractionProtocol', 'WorkstreamHandshakeProtocol', 'ADRRecord', 'CollabArtifact', 'CollabProtocolRegistry', 'GateReviewProtocol', 'RetrospectiveProtocol']
 

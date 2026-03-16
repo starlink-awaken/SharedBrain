@@ -13,7 +13,6 @@ from __future__ import annotations
 import logging
 import os
 import time
-from typing import Any
 
 _log = logging.getLogger(__name__)
 
@@ -42,7 +41,7 @@ class MarketAnalyzer:
         Multiplier = 1.0 (基础) + Load_Impact + Scarcity_Impact
         """
         multiplier = 1.0
-        
+
         # 1. CPU 负载影响 (Load Factor)
         try:
             load1, _, _ = os.getloadavg()
@@ -62,8 +61,8 @@ class MarketAnalyzer:
             multiplier += task_impact
         except (ImportError, AttributeError):
             active_tasks = 0
-        
-        _log.debug("[Market] Current EU Multiplier calculated: %.2f (Load: %.2f, ActiveTasks: %d)", 
+
+        _log.debug("[Market] Current EU Multiplier calculated: %.2f (Load: %.2f, ActiveTasks: %d)",
                   multiplier, load1 if 'load1' in locals() else 0, active_tasks)
         return round(multiplier, 2)
 

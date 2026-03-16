@@ -1,6 +1,10 @@
-from .metrics import counter as counter, get_registry as get_registry, histogram as histogram
-from _typeshed import Incomplete
 from pathlib import Path
+
+from _typeshed import Incomplete
+
+from .metrics import counter as counter
+from .metrics import get_registry as get_registry
+from .metrics import histogram as histogram
 
 class Counter:
     def __init__(self, *args, **kwargs) -> None: ...

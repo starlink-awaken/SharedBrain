@@ -1,9 +1,11 @@
 import time
-from _typeshed import Incomplete
 from dataclasses import dataclass, field
 from enum import Enum
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 class ValidationStatus(Enum):
     VALID = 'valid'

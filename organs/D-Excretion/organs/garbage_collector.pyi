@@ -1,6 +1,8 @@
-from _typeshed import Incomplete
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from pathlib import Path
+
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 class BaseMembrane:
     metadata_path: Incomplete

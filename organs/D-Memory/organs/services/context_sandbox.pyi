@@ -1,7 +1,9 @@
+from pathlib import Path
+
 from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from organs.D_Memory.organs.config import BosConfig as BosConfig
-from pathlib import Path
 
 class BaseMembrane:
     def __init__(self, *args, **kwargs) -> None: ...

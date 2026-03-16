@@ -59,15 +59,9 @@ from .init_cmd import handle_init
 from .memory import register_memory_parser
 from .migrate import handle_migrate, register_migrate_parser
 from .plugin import (
-    handle_plugin_info,
-    handle_plugin_install,
-    handle_plugin_list,
-    handle_plugin_publish,
-    handle_plugin_remove,
-    handle_plugin_search,
     register_plugin_parser,
 )
-from .plugins import handle_plugin_demo, register_plugins_parser
+from .plugins import register_plugins_parser
 from .pulse import handle_pulse, register_pulse_parser  # RFC-001: URI pulse monitor
 from .roles import handle_roles_info, handle_roles_list, register_roles_parser
 from .status import handle_bos_status  # Phase 10B global health dashboard
@@ -79,7 +73,15 @@ from .tenant import (
     handle_tenant_set_quota,
     register_tenant_parser,
 )
-from .ui import console, create_table, print_error, print_info, print_success, print_warning, print_error_payload
+from .ui import (
+    console,
+    create_table,
+    print_error,
+    print_error_payload,
+    print_info,
+    print_success,
+    print_warning,
+)
 from .workflow_cmd import handle_workflow, register_workflow_parser
 
 __version__ = "1.2.0"

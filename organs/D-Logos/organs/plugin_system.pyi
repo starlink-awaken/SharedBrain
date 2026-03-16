@@ -1,10 +1,12 @@
 import abc
-from _typeshed import Incomplete
 from abc import ABC
 from dataclasses import dataclass, field
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from pathlib import Path
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 class BaseMembrane:
     metadata_path: Incomplete

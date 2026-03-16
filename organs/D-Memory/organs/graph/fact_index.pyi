@@ -1,5 +1,6 @@
-from .closure_table_index import ClosureTableIndex as ClosureTableIndex
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+from .closure_table_index import ClosureTableIndex as ClosureTableIndex
 
 class BaseMembrane:
     def __init__(self, *args, **kwargs) -> None: ...

@@ -1,6 +1,8 @@
-from .role_profile import RoleProfile as RoleProfile
 from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+from .role_profile import RoleProfile as RoleProfile
 
 class BaseMembrane:
     def __init__(self, metadata_path: str = 'unknown', **kwargs) -> None: ...

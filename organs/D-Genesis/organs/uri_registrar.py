@@ -27,7 +27,7 @@ def register_genesis_routes(router: Any) -> None:
             parsed = BOSUri.parse(uri)
             if parsed.resource == "ego":
                 mod = importlib.import_module("organs.D_Genesis.organs.ego_engine")
-                ego_engine = getattr(mod, "ego_engine")
+                ego_engine = mod.ego_engine
                 if parsed.action == "spark":
                     return await ego_engine.spark(
                         force=params.get("force", False),

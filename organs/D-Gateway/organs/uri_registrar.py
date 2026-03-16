@@ -10,8 +10,9 @@ Authority: organs/D-Gateway/AGENTS.md
 ---
 """
 from __future__ import annotations
-import logging
+
 import importlib
+import logging
 from typing import Any
 
 from nucleus.interfaces.bos_uri import BOSUri
@@ -20,13 +21,13 @@ _log = logging.getLogger(__name__)
 
 def register_gateway_routes(router: Any) -> None:
     """Register all gateway endpoints locally to avoid direct import coupling."""
-    
+
     async def _p2p_handler(uri: str, params: dict | None = None) -> Any:
         try:
             p2p_module = importlib.import_module("organs.D_Gateway.organs.p2p_discovery")
             p2p = p2p_module.get_p2p()
             parsed = BOSUri.parse(uri)
-            
+
             if parsed.action == "broadcast":
                 facts = (params or {}).get("facts", [])
                 await p2p.broadcast_facts(facts)
@@ -34,7 +35,7 @@ def register_gateway_routes(router: Any) -> None:
             elif parsed.action == "query_facts":
                 results = await p2p.query_facts(params or {})
                 return {"status": "success", "results": results}
-                
+
             return {"status": "error", "message": f"Unknown action: {parsed.action}"}
         except Exception as exc:
             _log.error(f"[D-Gateway URI] p2p_handler error: {exc}")

@@ -1,10 +1,12 @@
-from _typeshed import Incomplete
 from collections.abc import Callable as Callable
 from dataclasses import dataclass, field
 from enum import Enum
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-from nucleus.interfaces import IOrgan as IOrgan
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.interfaces import IOrgan as IOrgan
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 BaseMembrane = object
 TOKEN_THRESHOLD: int

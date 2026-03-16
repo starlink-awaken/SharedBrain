@@ -1,6 +1,8 @@
-from _typeshed import Incomplete
 from dataclasses import dataclass
 from datetime import datetime
+
+from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 class BaseMembrane:

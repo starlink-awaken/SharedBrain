@@ -206,7 +206,7 @@ def handle_init(args: argparse.Namespace) -> None:
     marker_file.write_text(json.dumps(marker_data, indent=2))
 
     elapsed = time.monotonic() - t0
-    
+
     if is_json:
         print(json.dumps({
             "status": "success",

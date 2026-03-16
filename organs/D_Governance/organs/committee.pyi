@@ -1,9 +1,10 @@
 import time
-from _typeshed import Incomplete
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
+
+from _typeshed import Incomplete
 
 class RoleType(StrEnum):
     CTO = 'cto'

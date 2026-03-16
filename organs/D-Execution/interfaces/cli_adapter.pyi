@@ -1,8 +1,9 @@
 import abc
 import subprocess
 from abc import abstractmethod
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from typing import Any
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 BaseMembrane = object
 

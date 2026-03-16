@@ -1,4 +1,5 @@
 from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 root: Incomplete

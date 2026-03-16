@@ -157,3 +157,11 @@ def test_whitelist_has_prime_agent():
     from organs.D_Immunity.organs.immunity_guard import _DEFAULT_WHITELIST
 
     assert "@Prime" in _DEFAULT_WHITELIST
+
+def test_immunity_protocol_headers():
+    """Verify standard BOS protocol headers are defined."""
+    from organs.D_Immunity.organs.immunity_guard_constants import X_BOS_IMMUNITY_SHIELD, X_BOS_DEPTH, SHIELD_QUARANTINED
+    
+    assert X_BOS_IMMUNITY_SHIELD == "X-BOS-Immunity-Shield"
+    assert X_BOS_DEPTH == "X-BOS-Depth"
+    assert SHIELD_QUARANTINED == "QUARANTINED"

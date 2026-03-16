@@ -1,8 +1,12 @@
-from _typeshed import Incomplete
 from enum import StrEnum
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-from organs.D_Execution.organs.swarm_lifecycle_manager import SwarmLifecycleManager as SwarmLifecycleManager
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from organs.D_Execution.organs.swarm_lifecycle_manager import (
+    SwarmLifecycleManager as SwarmLifecycleManager,
+)
 
 class WorkerState(StrEnum):
     IDLE = 'IDLE'

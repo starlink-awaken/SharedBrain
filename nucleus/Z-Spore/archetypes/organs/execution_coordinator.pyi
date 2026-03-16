@@ -1,7 +1,8 @@
 import abc
-from _typeshed import Incomplete
 from abc import ABC, abstractmethod
 from typing import Any
+
+from _typeshed import Incomplete
 
 __all__ = ['IExecutionCoordinator', 'ExecutionCoordinatorProxy']
 

@@ -1,6 +1,8 @@
-from .role_message import RoleMessage as RoleMessage
 from collections.abc import Callable as Callable
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+from .role_message import RoleMessage as RoleMessage
 
 class BaseMembrane:
     def __init__(self, *args, **kwargs) -> None: ...

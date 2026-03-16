@@ -1,7 +1,9 @@
 import collections
-from _typeshed import Incomplete
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from typing import TypedDict
+
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 __all__ = ['MemoryGateway', 'TokenIssuanceError']
 

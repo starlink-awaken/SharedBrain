@@ -95,7 +95,7 @@ class DHTNode:
                 facts = request.get("facts", [])
                 # [PB-5] Canonical implementation: Write facts to D-Memory (Phase 2 Task 1 Cleanup)
                 from nucleus.Z_Microkernel.organs.uri_router import Router
-                
+
                 success_count = 0
                 for fact in facts:
                     try:
@@ -111,7 +111,7 @@ class DHTNode:
                         success_count += 1
                     except Exception as exc:
                         _log.debug(f"[DHT] Failed to relay fact to memory: {exc}")
-                
+
                 response = {"status": "success", "received": len(facts), "persisted": success_count}
 
             elif rpc_type == "QUERY_FACTS":
@@ -258,6 +258,6 @@ class DHTNode:
         for res in responses:
             if isinstance(res, dict) and res.get("status") == "success":
                 all_facts.extend(res.get("facts", []))
-        
+
         _log.info(f"🔍 [DHT] Queried {len(peers)} peers, found {len(all_facts)} remote facts.")
         return all_facts

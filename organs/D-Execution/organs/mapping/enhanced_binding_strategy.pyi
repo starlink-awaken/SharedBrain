@@ -1,10 +1,11 @@
 import abc
-from _typeshed import Incomplete
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum as Enum
 from typing import Any
+
+from _typeshed import Incomplete
 
 TaskContext = dict[str, Any]
 WorkerList = list[Any]

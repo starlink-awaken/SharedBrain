@@ -1,7 +1,9 @@
-import numpy as np
 from dataclasses import dataclass
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from typing import Any
+
+import numpy as np
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 @dataclass
 class Transition:

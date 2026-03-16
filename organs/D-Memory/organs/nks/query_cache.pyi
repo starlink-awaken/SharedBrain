@@ -1,10 +1,17 @@
 import time
-from .graph_store import Entity as Entity, Relation as Relation
-from .query_engine import CallGraphNode as CallGraphNode, CentralityScore as CentralityScore, GraphQueryEngine as GraphQueryEngine, PathResult as PathResult
-from _typeshed import Incomplete
 from dataclasses import dataclass, field
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+from .graph_store import Entity as Entity
+from .graph_store import Relation as Relation
+from .query_engine import CallGraphNode as CallGraphNode
+from .query_engine import CentralityScore as CentralityScore
+from .query_engine import GraphQueryEngine as GraphQueryEngine
+from .query_engine import PathResult as PathResult
 
 @dataclass
 class CacheEntry:

@@ -1,10 +1,12 @@
-from _typeshed import Incomplete
 from collections.abc import Callable as Callable
 from dataclasses import dataclass, field
+from typing import Any
+
+from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths as ProjectPaths
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection as managed_connection
-from typing import Any
 
 @dataclass
 class AgentCard:

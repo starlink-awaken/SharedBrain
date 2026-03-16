@@ -1,9 +1,10 @@
-from _typeshed import Incomplete
 from collections.abc import Callable as Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from typing import Any
+
+from _typeshed import Incomplete
 
 logger: Incomplete
 

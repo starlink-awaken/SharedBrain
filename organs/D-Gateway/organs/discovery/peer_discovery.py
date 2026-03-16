@@ -160,10 +160,10 @@ class PeerDiscovery(BaseMembrane):
         if not peer:
             _log.debug("ping %s → False (not in routing table)", peer_id[:8])
             return False
-            
+
         import asyncio
-        from .dht_node import DHTNode
-        
+
+
         # We need a temporary node to call the RPC if P2PDiscovery is not running in this process
         # or we can use the global P2P instance if it exists.
         try:

@@ -1,8 +1,10 @@
 import time
-from _typeshed import Incomplete
 from dataclasses import dataclass, field
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 __all__ = ['MNode', 'HoloMemory']
 

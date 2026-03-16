@@ -1,6 +1,8 @@
-from _typeshed import Incomplete
 from dataclasses import dataclass, field
 from enum import Enum
+
+from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 class AccessLevel(Enum):

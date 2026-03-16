@@ -1,9 +1,10 @@
 import abc
-from _typeshed import Incomplete
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import Enum
 from typing import Any
+
+from _typeshed import Incomplete
 
 class WorkerType(Enum):
     CLAUDE = 'claude'

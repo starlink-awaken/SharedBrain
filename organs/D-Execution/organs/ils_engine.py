@@ -102,6 +102,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin, BaseMembrane):
         # Load S5 Risk Engine
         try:
             from cedar import CedarEngine  # type: ignore[import]
+
             from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 
             _event_db = PathResolver.resolve_db("memory", "event_log.db")

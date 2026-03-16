@@ -1,9 +1,14 @@
 import abc
-from _typeshed import Incomplete
 from abc import abstractmethod
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-from organs.D_Execution.organs.engine.capability_registry import CapabilityRegistry as CapabilityRegistry, TaskRequest as TaskRequest
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from organs.D_Execution.organs.engine.capability_registry import (
+    CapabilityRegistry as CapabilityRegistry,
+)
+from organs.D_Execution.organs.engine.capability_registry import TaskRequest as TaskRequest
 
 logger: Incomplete
 

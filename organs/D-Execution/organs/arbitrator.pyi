@@ -1,7 +1,9 @@
+from typing import Any
+
 from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from organs.D_Execution.organs.intent_particle import IntentParticle as IntentParticle
-from typing import Any
 
 class ConflictArbitrator(BaseMembrane):
     role_manager: Incomplete

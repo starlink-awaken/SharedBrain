@@ -1,7 +1,8 @@
 from collections.abc import Callable as Callable
 from dataclasses import dataclass, field
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from typing import Any
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 class BaseMembrane:
     def __init__(self, *args: object, **kwargs: object) -> None: ...

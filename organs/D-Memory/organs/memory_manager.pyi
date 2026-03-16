@@ -1,11 +1,15 @@
 import sqlite3
-from .archetype_loader import ArchetypeLoader as ArchetypeLoader, get_archetype_loader as get_archetype_loader
-from _typeshed import Incomplete
 from collections.abc import Generator
 from contextlib import contextmanager
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane
 from pathlib import Path
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane
+
+from .archetype_loader import ArchetypeLoader as ArchetypeLoader
+from .archetype_loader import get_archetype_loader as get_archetype_loader
 
 class _ConnectionPool(_BaseMembrane):
     def __init__(self, db_path: str, max_size: int = ...) -> None: ...

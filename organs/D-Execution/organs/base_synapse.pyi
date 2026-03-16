@@ -1,7 +1,9 @@
 import abc
-from _typeshed import Incomplete
 from abc import abstractmethod
 from dataclasses import dataclass
+
+from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 @dataclass

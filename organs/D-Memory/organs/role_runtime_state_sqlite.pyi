@@ -1,6 +1,10 @@
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-from organs.D_Memory.organs.role_runtime_state import RoleRuntimeState as RoleRuntimeState, RoleRuntimeStateStorage as RoleRuntimeStateStorage
 from typing import Any
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from organs.D_Memory.organs.role_runtime_state import RoleRuntimeState as RoleRuntimeState
+from organs.D_Memory.organs.role_runtime_state import (
+    RoleRuntimeStateStorage as RoleRuntimeStateStorage,
+)
 
 BaseMembrane = object
 

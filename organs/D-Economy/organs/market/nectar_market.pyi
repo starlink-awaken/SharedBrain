@@ -1,7 +1,9 @@
-from _typeshed import Incomplete
 from dataclasses import dataclass
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 BaseMembrane = object
 

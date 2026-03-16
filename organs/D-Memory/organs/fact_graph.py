@@ -33,8 +33,8 @@ import time
 import uuid
 from typing import Any
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 
@@ -142,7 +142,7 @@ class FactGraph(BaseMembrane):
                             (fact_id, sub, pred, obj, meta_str, vc),
                         )
                         ids.append(fact_id)
-                    
+
                     if not _remote_sync:
                         sync_payload.append({
                             "sub": sub, "pred": pred, "obj": obj,
@@ -343,7 +343,7 @@ class FactGraph(BaseMembrane):
 
     def recursive_query(self, start_node: str, max_depth: int = 5, direction: str = "forward") -> list[dict[str, Any]]:
         """深度递归查询：追踪关联链路 (CTE 实现)"""
-        
+
         # Determine join column based on direction
         if direction == "backward":
             # Search where OBJ matches, then join FT.OBJ = GS.SUB
@@ -382,7 +382,7 @@ class FactGraph(BaseMembrane):
     def causal_query(self, start_node: str, max_depth: int = 5) -> list[dict[str, Any]]:
         """[REQ-L1] 因果链递归查询：优先追踪 results_in, caused_by, leads_to 等因果谓词。"""
         causal_preds = "('results_in', 'caused_by', 'leads_to', 'produces', 'triggers')"
-        
+
         sql = f"""
         WITH RECURSIVE causal_chain(depth, sub, pred, obj, path, score) AS (
             SELECT 1, sub, pred, obj, sub || '->' || obj,

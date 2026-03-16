@@ -1,5 +1,6 @@
-from _typeshed import Incomplete
 from dataclasses import dataclass
+
+from _typeshed import Incomplete
 
 BaseMembrane = object
 DEFAULT_ALPHA: float

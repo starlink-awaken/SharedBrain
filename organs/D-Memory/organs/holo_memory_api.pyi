@@ -1,8 +1,10 @@
+from typing import Any
+
 from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from organs.D_Memory.organs.fact_graph import FactGraph as FactGraph
 from organs.D_Memory.organs.holo_memory import HoloMemory as HoloMemory
-from typing import Any
 
 class BaseMembrane:
     def __init__(self, metadata_path: str = 'unknown', **kwargs) -> None: ...

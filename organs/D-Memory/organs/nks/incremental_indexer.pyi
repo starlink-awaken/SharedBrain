@@ -1,9 +1,13 @@
-from .graph_store import GraphStore as GraphStore
-from .tree_sitter_extractor import TreeSitterExtractionResult as TreeSitterExtractionResult, TreeSitterExtractor as TreeSitterExtractor
-from _typeshed import Incomplete
 from dataclasses import dataclass, field
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+from .graph_store import GraphStore as GraphStore
+from .tree_sitter_extractor import TreeSitterExtractionResult as TreeSitterExtractionResult
+from .tree_sitter_extractor import TreeSitterExtractor as TreeSitterExtractor
 
 @dataclass
 class FileSignature:

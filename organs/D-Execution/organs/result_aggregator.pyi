@@ -1,7 +1,9 @@
 import time
 from dataclasses import dataclass, field
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
 from rich.panel import Panel as Panel
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 @dataclass
 class AggregatedReport:

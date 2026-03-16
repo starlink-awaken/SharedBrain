@@ -39,50 +39,50 @@ class ToolFactory(BaseMembrane):
     def trigger_growth(self, tool_name: str, failure_context: str) -> dict[str, Any]:
         """[PB-6] Triggers the full Neural Growth Circuit for a specific tool."""
         _log.info(f"🌱 [ToolFactory] Initiating growth circuit for missing tool: {tool_name}")
-        
+
         # 1. Call D-Genesis to synthesize the code
         try:
             forge_module = importlib.import_module("organs.D_Genesis.organs.evolution_forge")
             global_forge = forge_module.global_forge
             synthesis_result = global_forge.synthesize_new_tool(tool_name, failure_context)
-            
+
             if synthesis_result.get("status") != "success":
                 _log.error(f"[ToolFactory] Synthesis failed: {synthesis_result.get('message')}")
                 return synthesis_result
-                
+
             tool_path = synthesis_result["tool_path"]
             _log.info(f"✅ [ToolFactory] Code generated at {tool_path}")
-            
+
         except Exception as e:
             _log.error(f"⚠️ [ToolFactory] Failed to communicate with D-Genesis: {e}")
             return {"status": "error", "message": str(e)}
-            
+
         # 2. Sandbox validation and hot-reloading
         return self._validate_and_load(tool_name, tool_path)
 
     def _validate_and_load(self, tool_name: str, file_path: str) -> dict[str, Any]:
         """Validates the generated python module and hot-reloads it."""
         module_name = f"dynamic_plugin_{os.path.basename(file_path).replace('.py', '')}"
-        
+
         try:
             # Dynamic Module Loading (Sandbox)
             spec = importlib.util.spec_from_file_location(module_name, file_path)
             if spec is None or spec.loader is None:
                 raise ImportError(f"Cannot create spec for {file_path}")
-                
+
             module = importlib.util.module_from_spec(spec)
             sys.modules[module_name] = module
             spec.loader.exec_module(module)
-            
+
             # Validation: Check for required 'execute_tool' entrypoint
             if not hasattr(module, 'execute_tool'):
                 raise AttributeError("Generated module lacks 'execute_tool(params: dict)' function.")
-                
+
             # Smoke test
             if callable(module.execute_tool):
                 # Try a dry-run invocation if possible, or just accept the binding
                 _log.info(f"✅ [ToolFactory] Module {module_name} validated successfully.")
-                
+
             # 3. Register tool globally (Integration with D-Execution ToolRegistry)
             try:
                 registry_module = importlib.import_module("organs.D_Execution.organs.tool_registry")
@@ -95,9 +95,9 @@ class ToolFactory(BaseMembrane):
                 _log.info(f"🚀 [ToolFactory] Hot-reloaded and registered {tool_name} into D-Execution.")
             except ImportError:
                 _log.warning("[ToolFactory] D-Execution ToolRegistry not found. Skipping auto-registration.")
-                
+
             return {"status": "success", "module": module_name, "path": file_path}
-            
+
         except Exception as e:
             _log.error(f"⚠️ [ToolFactory] Validation/Hot-reload failed for {tool_name}: {e}")
             # Cleanup broken file to prevent future crashes

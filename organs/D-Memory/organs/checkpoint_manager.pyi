@@ -1,9 +1,11 @@
-from _typeshed import Incomplete
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Any, Protocol
+
+from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from organs.D_Memory.organs.enhanced_session import EnhancedSession as EnhancedSession
-from typing import Any, Protocol
 
 class CheckpointPolicy(Protocol):
     def should_create_checkpoint(self, session: EnhancedSession) -> bool: ...

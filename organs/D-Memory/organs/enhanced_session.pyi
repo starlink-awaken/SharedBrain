@@ -1,9 +1,11 @@
-from _typeshed import Incomplete
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from typing import Any, Protocol
+
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 class BaseMembrane:
     def __init__(self, *args, **kwargs) -> None: ...

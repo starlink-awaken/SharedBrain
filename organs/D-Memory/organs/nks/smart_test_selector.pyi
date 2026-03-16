@@ -1,9 +1,14 @@
-from .graph_store import Entity as Entity, GraphStore as GraphStore
-from .impact_analyzer import ImpactAnalyzer as ImpactAnalyzer, ImpactReport as ImpactReport
-from .query_engine import GraphQueryEngine as GraphQueryEngine
-from _typeshed import Incomplete
 from dataclasses import dataclass
+
+from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+from .graph_store import Entity as Entity
+from .graph_store import GraphStore as GraphStore
+from .impact_analyzer import ImpactAnalyzer as ImpactAnalyzer
+from .impact_analyzer import ImpactReport as ImpactReport
+from .query_engine import GraphQueryEngine as GraphQueryEngine
 
 @dataclass
 class SelectionTestInfo:

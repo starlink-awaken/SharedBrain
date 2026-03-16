@@ -1,5 +1,6 @@
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as BaseMembrane
 from typing import Any
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as BaseMembrane
 
 class DeliveryResult(dict, BaseMembrane):
     def __init__(self, frame: dict[str, Any], target_id: str) -> None: ...

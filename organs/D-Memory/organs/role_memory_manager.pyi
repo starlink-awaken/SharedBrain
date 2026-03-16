@@ -1,7 +1,12 @@
-from .role_memory_model import MemoryItem as MemoryItem, MemoryType as MemoryType, RoleMemoryContext as RoleMemoryContext
-from _typeshed import Incomplete
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+from .role_memory_model import MemoryItem as MemoryItem
+from .role_memory_model import MemoryType as MemoryType
+from .role_memory_model import RoleMemoryContext as RoleMemoryContext
 
 class BaseMembrane:
     def __init__(self, metadata_path: str = 'unknown', **kwargs) -> None: ...

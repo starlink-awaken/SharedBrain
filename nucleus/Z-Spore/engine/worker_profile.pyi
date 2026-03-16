@@ -1,7 +1,8 @@
-from _typeshed import Incomplete
 from enum import StrEnum
-from pydantic import BaseModel
 from typing import Any
+
+from _typeshed import Incomplete
+from pydantic import BaseModel
 
 class PlatformType(StrEnum):
     IDE = 'IDE'

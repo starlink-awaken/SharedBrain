@@ -1,7 +1,10 @@
-from .holo_memory import HoloMemory as HoloMemory
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope as MessageEnvelope, Receipt
 from typing import Any
+
+from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, Receipt
+from nucleus.interfaces.synapse import MessageEnvelope as MessageEnvelope
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+from .holo_memory import HoloMemory as HoloMemory
 
 BaseMembrane = object
 

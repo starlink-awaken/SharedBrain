@@ -1,9 +1,16 @@
 import time
-from .graph_store import CandidateEntity as CandidateEntity, CandidateRelation as CandidateRelation, Entity as Entity, GraphStore as GraphStore, Relation as Relation
-from _typeshed import Incomplete
 from collections.abc import Callable as Callable
 from dataclasses import dataclass, field
+
+from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+from .graph_store import CandidateEntity as CandidateEntity
+from .graph_store import CandidateRelation as CandidateRelation
+from .graph_store import Entity as Entity
+from .graph_store import GraphStore as GraphStore
+from .graph_store import Relation as Relation
 
 @dataclass
 class FusionResult:

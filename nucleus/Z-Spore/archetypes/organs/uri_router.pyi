@@ -1,6 +1,7 @@
 import abc
-from _typeshed import Incomplete
 from abc import ABC, abstractmethod
+
+from _typeshed import Incomplete
 
 __all__ = ['IURIRouter', 'URIRouterProxy']
 

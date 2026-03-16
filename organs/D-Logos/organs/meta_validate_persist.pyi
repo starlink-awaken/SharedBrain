@@ -1,5 +1,6 @@
-from organs.D_Logos.organs.meta_validate_types import GroundTruth as GroundTruth
 from pathlib import Path
+
+from organs.D_Logos.organs.meta_validate_types import GroundTruth as GroundTruth
 
 class _MetaPersistenceMixin:
     def load_ground_truth_from_file(self, file_path: Path) -> int: ...

@@ -14,15 +14,13 @@ Examples:
     python .qoder/scripts/checklist.py . --url https://...  # With URL checks
 """
 
-import os
-import sys
-import subprocess
 import json
-from pathlib import Path
+import subprocess
+import sys
 from dataclasses import dataclass
-from enum import Enum
-from typing import List, Optional, Tuple
 from datetime import datetime
+from enum import Enum
+from pathlib import Path
 
 
 class Priority(Enum):
@@ -42,17 +40,17 @@ class CheckResult:
 
 
 class ChecklistRunner:
-    def __init__(self, project_path: str, url: Optional[str] = None):
+    def __init__(self, project_path: str, url: str | None = None):
         self.project_path = Path(project_path).resolve()
         self.url = url
-        self.results: List[CheckResult] = []
+        self.results: list[CheckResult] = []
         self.start_time = datetime.now()
-        
-    def run_check(self, name: str, priority: Priority, command: List[str], 
+
+    def run_check(self, name: str, priority: Priority, command: list[str],
                   timeout: int = 60) -> CheckResult:
         """Run a single check command."""
         start = datetime.now()
-        
+
         try:
             result = subprocess.run(
                 command,
@@ -61,10 +59,10 @@ class ChecklistRunner:
                 text=True,
                 timeout=timeout
             )
-            
+
             duration = int((datetime.now() - start).total_seconds() * 1000)
             passed = result.returncode == 0
-            
+
             return CheckResult(
                 name=name,
                 priority=priority,
@@ -72,7 +70,7 @@ class ChecklistRunner:
                 message=result.stdout[:500] if passed else result.stderr[:500],
                 duration_ms=duration
             )
-            
+
         except subprocess.TimeoutExpired:
             return CheckResult(
                 name=name,
@@ -89,11 +87,11 @@ class ChecklistRunner:
                 message=f"Tool not found: {e}",
                 duration_ms=0
             )
-    
+
     def check_security(self) -> CheckResult:
         """P0: Security scan."""
         script = self.project_path / ".qoder" / "skills" / "vulnerability-scanner" / "scripts" / "security_checklist.py"
-        
+
         if not script.exists():
             return CheckResult(
                 name="Security Scan",
@@ -101,14 +99,14 @@ class ChecklistRunner:
                 passed=True,
                 message="⚠️  Security script not found, skipping"
             )
-        
+
         return self.run_check(
             name="Security Scan",
             priority=Priority.P0_CRITICAL,
             command=[sys.executable, str(script), "--critical-only"],
             timeout=120
         )
-    
+
     def check_lint(self) -> CheckResult:
         """P1: Lint and code Quality."""
         # Try ruff first (faster)
@@ -118,7 +116,7 @@ class ChecklistRunner:
             command=["ruff", "check", "."],
             timeout=60
         )
-        
+
         if "not found" in result.message.lower() or "command not found" in result.message.lower():
             # Fallback to flake8
             result = self.run_check(
@@ -127,14 +125,14 @@ class ChecklistRunner:
                 command=["flake8", "."],
                 timeout=120
             )
-        
+
         return result
-    
+
     def check_schema(self) -> CheckResult:
         """P2: Database schema validation."""
         # Look for Alembic or custom schema validation
         alembic_ini = self.project_path / "alembic.ini"
-        
+
         if alembic_ini.exists():
             return self.run_check(
                 name="Alembic Schema Check",
@@ -142,14 +140,14 @@ class ChecklistRunner:
                 command=["alembic", "check"],
                 timeout=30
             )
-        
+
         return CheckResult(
             name="Schema Validation",
             priority=Priority.P2_MEDIUM,
             passed=True,
             message="No schema validation configured"
         )
-    
+
     def check_tests(self) -> CheckResult:
         """P2: Unit tests."""
         # Try pytest
@@ -157,13 +155,13 @@ class ChecklistRunner:
             self.project_path / "tests",
             self.project_path / "test",
         ]
-        
+
         test_path = None
         for td in test_dirs:
             if td.exists():
                 test_path = td
                 break
-        
+
         if test_path:
             return self.run_check(
                 name="Unit Tests",
@@ -175,20 +173,20 @@ class ChecklistRunner:
                 ],
                 timeout=300
             )
-        
+
         return CheckResult(
             name="Unit Tests",
             priority=Priority.P2_MEDIUM,
             passed=True,
             message="No tests directory found"
         )
-    
+
     def check_types(self) -> CheckResult:
         """P2: Type checking."""
         # Check if mypy.ini or pyproject.toml exists
         mypy_config = self.project_path / "mypy.ini"
         pyproject = self.project_path / "pyproject.toml"
-        
+
         if mypy_config.exists() or pyproject.exists():
             return self.run_check(
                 name="Type Check (mypy)",
@@ -196,14 +194,14 @@ class ChecklistRunner:
                 command=["mypy", "."],
                 timeout=120
             )
-        
+
         return CheckResult(
             name="Type Check",
             priority=Priority.P2_MEDIUM,
             passed=True,
             message="No type checking configured"
         )
-    
+
     def check_ux(self) -> CheckResult:
         """P3: UX audit (if applicable)."""
         # Placeholder for UX audit
@@ -213,7 +211,7 @@ class ChecklistRunner:
             passed=True,
             message="UX audit not configured"
         )
-    
+
     def check_seo(self) -> CheckResult:
         """P3: SEO check (if web project)."""
         # Only run if URL is provided
@@ -224,14 +222,14 @@ class ChecklistRunner:
                 passed=True,
                 message="Skip (no URL provided)"
             )
-        
+
         return CheckResult(
             name="SEO Check",
             priority=Priority.P3_LOW,
             passed=True,
             message="SEO check not implemented"
         )
-    
+
     def check_performance(self) -> CheckResult:
         """P2: Performance budget check."""
         if not self.url:
@@ -241,7 +239,7 @@ class ChecklistRunner:
                 passed=True,
                 message="Skip (no URL provided)"
             )
-        
+
         # Could integrate with Lighthouse CI
         return CheckResult(
             name="Performance Check",
@@ -249,8 +247,8 @@ class ChecklistRunner:
             passed=True,
             message="Performance check not implemented"
         )
-    
-    def run_all(self, security_only: bool = False) -> List[CheckResult]:
+
+    def run_all(self, security_only: bool = False) -> list[CheckResult]:
         """Run all checks in priority order."""
         print("\n" + "=" * 70)
         print("📋 PROJECT CHECKLIST RUNNER")
@@ -258,7 +256,7 @@ class ChecklistRunner:
         if self.url:
             print(f"🔗 URL: {self.url}")
         print("=" * 70)
-        
+
         checks = [
             self.check_security,      # P0
             self.check_lint,          # P1
@@ -269,39 +267,39 @@ class ChecklistRunner:
             self.check_ux,            # P3
             self.check_seo,           # P3
         ]
-        
+
         if security_only:
             checks = [self.check_security]
-        
+
         for i, check_func in enumerate(checks, 1):
             print(f"\n[{i}/{len(checks)}] Running {check_func.__name__}...")
             result = check_func()
             self.results.append(result)
-            
+
             status = "✅ PASS" if result.passed else "❌ FAIL"
             print(f"    {status}: {result.name} ({result.duration_ms}ms)")
-            
+
             if not result.passed and result.priority == Priority.P0_CRITICAL:
                 print(f"\n🚨 CRITICAL FAILURE: {result.message[:200]}")
                 break
-        
+
         return self.results
-    
+
     def print_summary(self):
         """Print final summary report."""
         total_duration = int((datetime.now() - self.start_time).total_seconds())
-        
+
         print("\n" + "=" * 70)
         print("📊 CHECKLIST SUMMARY")
         print("=" * 70)
-        
+
         passed = sum(1 for r in self.results if r.passed)
         failed = sum(1 for r in self.results if not r.passed)
-        
+
         print(f"Total: {len(self.results)} checks | ✅ {passed} passed | ❌ {failed} failed")
         print(f"Duration: {total_duration}s")
         print("=" * 70)
-        
+
         # Show failures
         failures = [r for r in self.results if not r.passed]
         if failures:
@@ -310,20 +308,20 @@ class ChecklistRunner:
                 print(f"  {result.priority.value}: {result.name}")
                 if result.message:
                     print(f"    └─ {result.message[:100]}")
-        
+
         # Show warnings (passed but with notes)
         warnings = [r for r in self.results if r.passed and "not found" in r.message.lower()]
         if warnings:
             print("\n⚠️  WARNINGS (tools not configured):")
             for result in warnings:
                 print(f"  {result.name}: {result.message}")
-        
+
         print("=" * 70)
-        
+
         # Final verdict
         critical_failures = [r for r in failures if r.priority == Priority.P0_CRITICAL]
         high_failures = [r for r in failures if r.priority == Priority.P1_HIGH]
-        
+
         if critical_failures:
             print("❌ DEPLOYMENT BLOCKED: Critical issues must be fixed")
             return 1
@@ -340,7 +338,7 @@ class ChecklistRunner:
 
 def main():
     import argparse
-    
+
     parser = argparse.ArgumentParser(
         description='Project Checklist Runner',
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -352,7 +350,7 @@ Examples:
   %(prog)s . --url https://app.com   # Include URL-based checks
         """
     )
-    
+
     parser.add_argument('path', nargs='?', default='.',
                        help='Project path to audit (default: current directory)')
     parser.add_argument('--security-only', action='store_true',
@@ -361,12 +359,12 @@ Examples:
                        help='URL for performance/SEO checks')
     parser.add_argument('--json', action='store_true',
                        help='Output results in JSON format')
-    
+
     args = parser.parse_args()
-    
+
     runner = ChecklistRunner(args.path, url=args.url)
     runner.run_all(security_only=args.security_only)
-    
+
     if args.json:
         output = {
             "summary": {

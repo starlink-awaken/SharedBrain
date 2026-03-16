@@ -1,5 +1,6 @@
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from pathlib import Path
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 BaseMembrane = object
 

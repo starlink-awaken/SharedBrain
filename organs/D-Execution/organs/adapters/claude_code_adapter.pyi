@@ -1,8 +1,10 @@
 import subprocess
+from typing import Any
+
 from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from organs.D_Execution.interfaces.cli_adapter import ICliAdapter as ICliAdapter
-from typing import Any
 
 Coordinator: Incomplete
 BaseMembrane = object

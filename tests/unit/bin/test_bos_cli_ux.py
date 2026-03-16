@@ -520,7 +520,6 @@ class TestJsonFlag:
 
     def test_status_json_flag_outputs_valid_json(self, capsys):
         """`bos status --json` emits JSON when daemon returns healthy data."""
-        from bin.bos_cli.main import handle_status
 
         daemon_data = {
             "status": "healthy",
@@ -540,7 +539,6 @@ class TestJsonFlag:
 
     def test_status_json_flag_not_set_renders_table(self, capsys):
         """`bos status` without --json renders Rich output (no raw JSON on stdout)."""
-        from bin.bos_cli.main import handle_status
 
         daemon_data = {"status": "healthy", "components": {}}
         args = MagicMock(json=False)

@@ -1,6 +1,7 @@
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 __all__ = ['RewardRecord', 'RewardBridge']

@@ -25,10 +25,8 @@ import subprocess
 import sys
 import time
 import urllib.request
-from pathlib import Path
 
-from .ui import print_error, print_info, print_success, print_warning
-from .ui import print_error_payload
+from .ui import print_error_payload, print_success, print_warning
 
 _log = logging.getLogger(__name__)
 
@@ -74,7 +72,7 @@ def handle_mcp(args: argparse.Namespace) -> None:
         time.sleep(0.8)
         with open(pid_file, "w") as f:
             f.write(str(proc.pid))
-            
+
         if is_json:
             print(json.dumps({"status": "success", "pid": proc.pid, "port": port}))
         else:
@@ -178,5 +176,5 @@ def register_mcp_parser(subparsers: argparse._SubParsersAction) -> None:
     mcp_subparsers.add_parser("start", help="Start MCP server in the background")
     mcp_subparsers.add_parser("stop", help="Stop the running MCP server")
     mcp_subparsers.add_parser("status", help="Show MCP server status (port / uptime)")
-    
+
     mcp_parser.set_defaults(func=handle_mcp)

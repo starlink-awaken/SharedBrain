@@ -1,8 +1,10 @@
+from typing import Any
+
 from _typeshed import Incomplete
+
+from nucleus.interfaces.trace_context import TraceContext
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.traced_decorator import traced as traced
-from nucleus.interfaces.trace_context import TraceContext
-from typing import Any
 
 logger: Incomplete
 

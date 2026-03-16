@@ -52,7 +52,7 @@ def register_immunity_routes(router: Any) -> None:
 
     for res in ("check_trace", "quarantine", "release"):
         router.register("immunity", res, _immunity_handler)
-        
+
     router.register("immunity", "audit_intent", _intent_audit_handler)
 
     _log.info("[*] D-Immunity domain resources registered")

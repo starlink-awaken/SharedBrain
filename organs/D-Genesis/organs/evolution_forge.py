@@ -186,11 +186,11 @@ class EvolutionForge(BaseMembrane):
         """[PB-5] 实装基于 LLM 的 ROI 评分 (Phase 2 Task 1 Cleanup)"""
         if "EXECUTION FAILED" in content or "StarvationError" in content:
             return 0.0
-            
+
         try:
             from organs.D_Execution.organs.llm_provider import LLMProviderFactory
             llm = LLMProviderFactory().create("ollama")
-            
+
             prompt = f"""
             [SYSTEM: EVALUATOR_MODE]
             Evaluate the value of the following agent output.
@@ -199,7 +199,7 @@ class EvolutionForge(BaseMembrane):
             Instruction: Provide a score between 0.0 and 100.0 based on technical depth, correctness, and structural integrity.
             RESPONSE MUST BE A SINGLE FLOAT NUMBER ONLY.
             """
-            
+
             res = llm.generate(prompt)
             # Try to extract a float
             match = re.search(r"(\d+\.\d+|\d+)", res.text)
@@ -208,7 +208,7 @@ class EvolutionForge(BaseMembrane):
             else:
                 # Fallback to legacy heuristic if LLM fails
                 base_value = self._heuristic_roi(content)
-                
+
         except Exception:
             base_value = self._heuristic_roi(content)
 
@@ -297,7 +297,7 @@ class EvolutionForge(BaseMembrane):
                 text = text.split("```json")[1].split("```")[0]
             elif "```" in text:
                 text = text.split("```")[1].split("```")[0]
-            
+
             try:
                 strategy = json.loads(text.strip())
                 _log.info(f"✅ [D-Genesis] LLM Strategy generated with confidence {strategy.get('confidence', 0)}")
@@ -313,11 +313,11 @@ class EvolutionForge(BaseMembrane):
     def synthesize_new_tool(self, tool_name: str, failure_context: str) -> dict[str, Any]:
         """[PB-6] Neural Growth Circuit: Generate a new tool implementation based on failure context."""
         _log.info(f"🌱 [D-Genesis] Synthesizing new tool '{tool_name}' due to failures: {failure_context[:50]}...")
-        
+
         try:
             from organs.D_Execution.organs.llm_provider import LLMProviderFactory
             llm = LLMProviderFactory().create("ollama")
-            
+
             prompt = f"""
             [SYSTEM: CREATOR_MODE]
             The B-OS system lacks a tool required to solve a recurring failure.
@@ -335,25 +335,25 @@ class EvolutionForge(BaseMembrane):
             
             RESPONSE MUST BE PURE PYTHON CODE ONLY (No markdown formatting, no explanations).
             """
-            
+
             response = llm.generate(prompt)
             code = response.text.replace("```python", "").replace("```", "").strip()
-            
+
             if not code or "def execute_tool" not in code:
                 return {"status": "error", "message": "Generated code is invalid or missing entrypoint."}
-            
+
             # Save the new tool to a dynamic plugins directory
             import os
             plugin_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "D-Execution", "organs", "plugins", "dynamic"))
             os.makedirs(plugin_dir, exist_ok=True)
-            
+
             tool_path = os.path.join(plugin_dir, f"{tool_name.lower().replace(' ', '_')}.py")
             with open(tool_path, "w", encoding="utf-8") as f:
                 f.write(code)
-                
+
             _log.info(f"✅ [D-Genesis] Tool synthesized and saved to {tool_path}")
             return {"status": "success", "tool_path": tool_path, "code": code}
-            
+
         except Exception as e:
             _log.error(f"⚠️ [D-Genesis] Tool synthesis failed: {e}")
             return {"status": "error", "message": str(e)}
@@ -365,25 +365,25 @@ class EvolutionForge(BaseMembrane):
             fact_graph_module = importlib.import_module("organs.D_Memory.organs.fact_graph")
             get_fact_graph = fact_graph_module.get_fact_graph
             graph = get_fact_graph()
-            
+
             # Fetch recent errors
             error_facts = graph.query(pred="has_error") or graph.query(pred="failed_with")
             if not error_facts:
                 return {"status": "success", "message": "No recent errors found."}
-                
+
             error_msgs = [f.get("metadata", {}).get("message", "") for f in error_facts[-10:] if "metadata" in f]
             context = "\\n".join(error_msgs)
-            
+
             if "missing tool" in context.lower() or "not found" in context.lower() or "AttributeError" in context:
                 tool_factory_module = importlib.import_module("organs.D_Logos.organs.tool_factory")
                 factory = tool_factory_module.ToolFactory()
-                
+
                 # Use a generic name for now, in a real system the LLM would name it
                 tool_name = "auto_healed_utility"
                 return factory.trigger_growth(tool_name, context)
-            
+
             return {"status": "success", "message": "No growth required at this time."}
-            
+
         except Exception as e:
             _log.error(f"⚠️ [D-Genesis] Failure analysis error: {e}")
             return {"status": "error", "message": str(e)}

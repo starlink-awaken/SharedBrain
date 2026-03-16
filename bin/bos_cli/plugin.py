@@ -23,8 +23,14 @@ import shutil
 import sys
 from pathlib import Path
 
-from .ui import console, create_table, print_error, print_info, print_success, print_warning
-from .ui import print_error_payload
+from .ui import (
+    console,
+    create_table,
+    print_error_payload,
+    print_info,
+    print_success,
+    print_warning,
+)
 
 _PLUGIN_HOME = Path.home() / ".sharedbrain" / "plugins"
 
@@ -148,11 +154,12 @@ def handle_plugin_remove(args: argparse.Namespace) -> None:
 def handle_plugin_search(args: argparse.Namespace) -> None:
     """Search the plugin registry: ``bos plugin search <query> [--tag TAG]``."""
     from pathlib import Path
+
     import yaml
 
     is_json = getattr(args, "json", False)
     registry_path = Path(__file__).resolve().parents[2] / "config" / "plugin_registry.yaml"
-    
+
     if not registry_path.is_file():
         if is_json:
             print(json.dumps({"status": "error", "message": f"Plugin registry not found at {registry_path}"}))
@@ -233,7 +240,7 @@ def handle_plugin_info(args: argparse.Namespace) -> None:
         sys.exit(1)
 
     meta = plugin.metadata
-    
+
     if is_json:
         print(json.dumps({
             "name": meta.name,
@@ -259,11 +266,12 @@ def handle_plugin_publish(args: argparse.Namespace) -> None:
     """Package plugin directory into a ``.bosplug`` ZIP archive."""
     import zipfile
     from pathlib import Path as _Path
+
     import yaml
 
     is_json = getattr(args, "json", False)
     src = _Path(args.plugin_dir).resolve()
-    
+
     if not src.exists():
         if is_json:
             print(json.dumps({"status": "error", "message": f"Directory not found: {args.plugin_dir}"}))
@@ -328,11 +336,11 @@ def register_plugin_parser(subparsers: argparse._SubParsersAction) -> None:
         )
     )
     plugin_parser.add_argument("--json", action="store_true", default=False, help="Output as machine-readable JSON")
-    
+
     plugin_subparsers = plugin_parser.add_subparsers(dest="plugin_cmd", required=True)
 
     plugin_subparsers.add_parser("list", help="List installed plugins")
-    
+
     install_p = plugin_subparsers.add_parser("install", help="Install a plugin from a local path")
     install_p.add_argument("source", help="Path to plugin directory")
 

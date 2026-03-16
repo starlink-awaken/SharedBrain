@@ -1,7 +1,10 @@
 import abc
-from .worker_abstraction import WorkerAbstract as WorkerAbstract, WorkerStatus as WorkerStatus
-from _typeshed import Incomplete
 from abc import ABC, abstractmethod
+
+from _typeshed import Incomplete
+
+from .worker_abstraction import WorkerAbstract as WorkerAbstract
+from .worker_abstraction import WorkerStatus as WorkerStatus
 
 class BindingStrategy(ABC, metaclass=abc.ABCMeta):
     @abstractmethod

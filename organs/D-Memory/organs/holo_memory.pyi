@@ -1,10 +1,13 @@
 import collections
 import time
-from .fact_graph import Graph as Graph
-from _typeshed import Incomplete
 from dataclasses import dataclass, field
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from typing import Any, NamedTuple
+
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+from .fact_graph import Graph as Graph
 
 class _Tombstone(NamedTuple):
     key: str

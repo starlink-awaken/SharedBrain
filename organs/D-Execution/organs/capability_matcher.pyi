@@ -1,9 +1,12 @@
 import time as _time
-from _typeshed import Incomplete
-from dataclasses import dataclass, field as _field
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-from nucleus.interfaces.swarm import WorkerHandle
+from dataclasses import dataclass
+from dataclasses import field as _field
 from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.interfaces.swarm import WorkerHandle
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 class WorkerState:
     ACTIVE: str

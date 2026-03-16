@@ -1,7 +1,8 @@
-from _typeshed import Incomplete
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+
+from _typeshed import Incomplete
 
 REQUIRED_SECTIONS: Incomplete
 REQUIRED_FRONTMATTER_KEYS: Incomplete

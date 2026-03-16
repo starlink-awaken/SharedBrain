@@ -1,6 +1,9 @@
-from .graph_store import CandidateEntity as CandidateEntity, CandidateRelation as CandidateRelation
 from dataclasses import dataclass, field
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+from .graph_store import CandidateEntity as CandidateEntity
+from .graph_store import CandidateRelation as CandidateRelation
 
 @dataclass
 class DocExtractionResult:

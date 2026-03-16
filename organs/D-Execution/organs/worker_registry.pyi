@@ -1,6 +1,10 @@
-from .worker_abstraction import WorkerAbstract as WorkerAbstract, WorkerStatus as WorkerStatus, WorkerType as WorkerType
 from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+from .worker_abstraction import WorkerAbstract as WorkerAbstract
+from .worker_abstraction import WorkerStatus as WorkerStatus
+from .worker_abstraction import WorkerType as WorkerType
 
 logger: Incomplete
 

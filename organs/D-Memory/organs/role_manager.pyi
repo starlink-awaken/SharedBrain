@@ -1,8 +1,15 @@
-from .role_cache import RoleCache as RoleCache
-from .role_profile import Permissions as Permissions, Personality as Personality, RoleProfile as RoleProfile, RoleState as RoleState, RoleType as RoleType
-from .role_storage import RoleStorage as RoleStorage, RoleStorageError as RoleStorageError
 from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+from .role_cache import RoleCache as RoleCache
+from .role_profile import Permissions as Permissions
+from .role_profile import Personality as Personality
+from .role_profile import RoleProfile as RoleProfile
+from .role_profile import RoleState as RoleState
+from .role_profile import RoleType as RoleType
+from .role_storage import RoleStorage as RoleStorage
+from .role_storage import RoleStorageError as RoleStorageError
 
 class BaseMembrane:
     def __init__(self, metadata_path: str = 'unknown', **kwargs) -> None: ...

@@ -34,6 +34,7 @@ import uuid
 from typing import TYPE_CHECKING, Any
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from nucleus.interfaces.bos_uri import _TRACE_CONTEXT
 
 _log = logging.getLogger(__name__)
 
@@ -542,6 +543,23 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
             if not result.success:
                 self._handle_violation(result, op)
                 return
+
+        # [RFC-004] Immunity Shield: 检查当前 Trace 是否处于隔离状态 (不可旁路)
+        try:
+            ctx = _TRACE_CONTEXT.get()
+            if ctx and "trace_id" in ctx:
+                trace_id = ctx["trace_id"]
+                # 动态导入 TraceAnalyzer 避免循环依赖
+                TraceAnalyzer = __import__(
+                    "organs.D_Immunity.organs.trace_analyzer", fromlist=["analyzer"]
+                ).analyzer
+                if TraceAnalyzer.is_quarantined(trace_id):
+                    _log.critical("🛡️ [Immunity Shield] Blocking request from QUARANTINED trace: %s", trace_id)
+                    raise PermissionError(
+                        f"Immunity Shield: Trace {trace_id} is quarantined. Operation {operation} blocked."
+                    )
+        except (ImportError, KeyError, AttributeError):
+            pass
 
         # 扣除代谢税
         self._deduct_metabolic_tax(0.1)

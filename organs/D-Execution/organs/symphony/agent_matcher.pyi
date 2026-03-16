@@ -1,6 +1,11 @@
-from .models import AgentCapability as AgentCapability, AgentProfile as AgentProfile, MatchResult as MatchResult, TaskRequirement as TaskRequirement
 from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+from .models import AgentCapability as AgentCapability
+from .models import AgentProfile as AgentProfile
+from .models import MatchResult as MatchResult
+from .models import TaskRequirement as TaskRequirement
 
 logger: Incomplete
 

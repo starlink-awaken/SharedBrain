@@ -19,7 +19,6 @@ Layer: L3
 
 import json
 import logging
-import os
 import re
 import sqlite3
 from contextlib import closing
@@ -55,6 +54,7 @@ Constraint: "[!!] CAUSALITY_KERNEL_PRIMITIVE"
 _log = logging.getLogger(__name__)
 
 from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
 
 def _find_event_db() -> Path:
     """[REQ-L1] Resolves canonical event log path."""

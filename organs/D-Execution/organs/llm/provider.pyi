@@ -1,9 +1,13 @@
 import abc
-from _typeshed import Incomplete
 from abc import ABC, abstractmethod
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
-from organs.D_Execution.organs.tool_registry import ToolCall as ToolCall, ToolResult as ToolResult, ToolSchema as ToolSchema
+
+from _typeshed import Incomplete
+
+from organs.D_Execution.organs.tool_registry import ToolCall as ToolCall
+from organs.D_Execution.organs.tool_registry import ToolResult as ToolResult
+from organs.D_Execution.organs.tool_registry import ToolSchema as ToolSchema
 
 logger: Incomplete
 

@@ -1,5 +1,6 @@
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from pathlib import Path as Path
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 class EconomyController(BaseMembrane):
     def __init__(self, db_path: str | None = None) -> None: ...

@@ -1,9 +1,11 @@
-from _typeshed import Incomplete
 from dataclasses import dataclass, field
 from enum import Enum
+from typing import Any
+
+from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from organs.D_Execution.organs.symphony.models import AgentProfile as AgentProfile
-from typing import Any
 
 class ExecutionStrategy(Enum):
     PARALLEL = 'parallel'

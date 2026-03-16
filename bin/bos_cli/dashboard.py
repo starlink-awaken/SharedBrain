@@ -111,7 +111,7 @@ class Dashboard:
             # For now, let's try bos://gateway/swarm/nodes (if it exists)
             peer_res = bos_call("bos://gateway/swarm/nodes")
             peers = peer_res.get("nodes", []) if isinstance(peer_res, dict) else []
-            
+
             if not peers:
                 # Fallback to local discovery check
                 return Panel(Text("Swarm Discovery Active...\n(Scanning for peers)", style="dim italic"), title="[bold blue]NETWORK MESH[/]", border_style="blue")
@@ -127,7 +127,7 @@ class Dashboard:
                     f"{p.get('address')}:{p.get('port')}",
                     f"{p.get('latency', 0):.1f}ms"
                 )
-            
+
             return Panel(table, title="[bold blue]NETWORK MESH[/]", border_style="blue")
         except Exception:
             return Panel(Text("Mesh Offline", style="red"), title="[bold blue]NETWORK MESH[/]", border_style="blue")
@@ -185,7 +185,7 @@ class Dashboard:
             (f"  {now}", "dim cyan"),
             ("  [q: quit]", "dim")
         )
-        
+
         layout["header"].update(Panel(header_text, border_style="bright_black"))
         layout["vitals"].update(self._panel_vitals(status_data))
         layout["topology"].update(self._panel_topology())

@@ -66,12 +66,12 @@ def format_error_payload(payload: dict[str, Any], context: str = "Operation fail
     if not isinstance(err_data, dict):
         # Fallback for plain string errors
         return f"[bold red]{context}:[/] {payload.get('message', 'Unknown error')}"
-    
+
     code = err_data.get("code", "unknown_error").upper()
     msg = payload.get("message") or err_data.get("message", "No details provided")
     comp = err_data.get("component", "B-OS")
     hint = err_data.get("hint")
-    
+
     formatted = f"[bold red]{context}[/] [[bold yellow]{code}[/]]\n"
     formatted += f"  [dim]Source:[/] {comp}\n"
     formatted += f"  [red]Detail:[/] {msg}"

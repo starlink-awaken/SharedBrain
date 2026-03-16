@@ -1,8 +1,12 @@
-import numpy as np
-from .graph_store import Entity as Entity, GraphStore as GraphStore
-from _typeshed import Incomplete
 from dataclasses import dataclass, field
+
+import numpy as np
+from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+from .graph_store import Entity as Entity
+from .graph_store import GraphStore as GraphStore
 
 HAS_SENTENCE_TRANSFORMERS: bool
 

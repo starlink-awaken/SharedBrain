@@ -1,9 +1,11 @@
 import time
-from .phase_manager import GateCriteria, PhasePlan, WorkstreamSpec
-from _typeshed import Incomplete
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+
+from _typeshed import Incomplete
+
+from .phase_manager import GateCriteria, PhasePlan, WorkstreamSpec
 
 __all__ = ['GateReviewResult', 'CycleRunner', 'get_cycle_runner']
 

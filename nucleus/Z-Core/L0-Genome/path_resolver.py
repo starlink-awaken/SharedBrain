@@ -14,6 +14,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+
 class PathResolver:
     """
     Standardizes how B-OS resolves all physical paths.
@@ -27,13 +28,13 @@ class PathResolver:
         root = os.environ.get("BOS_ROOT")
         if root:
             return Path(root).absolute()
-        
+
         # Heuristic: search up from this file
         current = Path(__file__).resolve()
         for parent in current.parents:
             if (parent / "nucleus").exists() or (parent / ".git").exists():
                 return parent
-        
+
         return Path(os.getcwd()).absolute()
 
     @classmethod

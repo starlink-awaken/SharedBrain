@@ -1,5 +1,7 @@
-from _typeshed import Incomplete
 from dataclasses import dataclass
+
+from _typeshed import Incomplete
+
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 __all__ = ['FederationTransfer', 'FederationLedger']

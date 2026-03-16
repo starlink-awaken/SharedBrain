@@ -1,9 +1,11 @@
-from _typeshed import Incomplete
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from typing import Literal
+
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 class BaseMembrane:
     def __init__(self, *args, **kwargs) -> None: ...

@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from typing import Any, Protocol
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 __all__ = ['UnifiedMemoryAPI', 'MemoryItem', 'QueryResult']
 

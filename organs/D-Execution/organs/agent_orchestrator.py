@@ -19,9 +19,9 @@ import uuid
 from abc import abstractmethod
 from typing import Any
 
+from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.mesh.protocols import bos_agent_router_bridge
-from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 from organs.D_Execution.organs.engine.capability_registry import (  # noqa: PLC0415 same-domain
     CapabilityRegistry,
     TaskRequest,
@@ -487,15 +487,15 @@ class ArterialOrchestrator(BaseMembrane):
         # --- [Evolution V4] EgoEngine Active Intervention ---
         try:
             from nucleus.Z_Microkernel.organs.uri_router import Router
-            
+
             sense_res = await Router.call("bos://genesis/ego/sense")
             if sense_res.get("status") == "success":
                 state = sense_res["state"]
                 eval_res = await Router.call("bos://genesis/ego/evaluate", {"state": state})
-                
+
                 if eval_res.get("status") == "success":
                     motivation = eval_res["motivation"]
-                    
+
                     if motivation == "SURVIVE":
                         # 低能量模式：仅允许核心系统任务继续
                         _log.warning(f"⚠️ [Orchestrator] System in SURVIVE mode (EU={state['eu_balance']:.2f}). Intervening...")
@@ -664,11 +664,11 @@ class ArterialOrchestrator(BaseMembrane):
 
         # 3. Real @Devil Review Process (Phase 2 Task 1 Cleanup)
         _log.info("😈 [Orchestrator] Invoking @Devil persona for code review...")
-        
+
         try:
             from .llm_provider import LLMProviderFactory
             llm = LLMProviderFactory().create("ollama")
-            
+
             review_prompt = f"""
             [PERSONA: @Devil - The Critic]
             You are the critical reviewer for SharedBrain B-OS. 
@@ -689,7 +689,7 @@ class ArterialOrchestrator(BaseMembrane):
             v_record = conn.execute("SELECT objective FROM visions WHERE id=?", (vision_id,)).fetchone()
             declared_intent = v_record[0] if v_record else "Unknown Intent"
             action_ledger = [t[1] for t in tasks]
-            
+
             import asyncio
             # Call intent auditor via Router
             def _run_audit():
@@ -703,7 +703,7 @@ class ArterialOrchestrator(BaseMembrane):
                         _log.critical(f"🛑 [Orchestrator] Vision {vision_id} blocked by Sovereign Shield!")
                 except Exception as exc:
                     _log.debug(f"[Orchestrator] Intent audit skipped/failed: {exc}")
-            
+
             import threading
             threading.Thread(target=_run_audit, daemon=True).start()
         except Exception as e:

@@ -1,8 +1,9 @@
 import time
-from _typeshed import Incomplete
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
+
+from _typeshed import Incomplete
 
 BaseMembrane = object
 

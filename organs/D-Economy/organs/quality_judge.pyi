@@ -1,6 +1,7 @@
 from _typeshed import Incomplete
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
 from nucleus.interfaces.swarm import TaskResult as TaskResult
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 class QualityJudge(BaseMembrane):
     EU_L1: float

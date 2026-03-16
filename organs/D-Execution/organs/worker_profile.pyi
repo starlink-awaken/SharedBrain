@@ -1,8 +1,10 @@
-from _typeshed import Incomplete
 from enum import StrEnum
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-from pydantic import BaseModel
 from typing import Any
+
+from _typeshed import Incomplete
+from pydantic import BaseModel
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 BaseMembrane = object
 
