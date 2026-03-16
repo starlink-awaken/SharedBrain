@@ -33,6 +33,7 @@ not present.
 
 import asyncio
 import importlib
+import inspect
 import json
 import logging
 import os
@@ -231,6 +232,20 @@ def _normalize_error_result(result: dict[str, Any], *, component: str) -> dict[s
         detail={"raw_result": result},
     )
 
+
+async def _fallback_execution_dispatch(uri: str, params: dict[str, Any]) -> dict[str, Any] | None:
+    """Call ExecutionCoordinator directly when execution route registration is degraded."""
+    try:
+        coordinator = importlib.import_module(
+            "organs.D_Execution.organs.execution_coordinator"
+        ).Coordinator
+        result = coordinator.call(uri, params)
+        if inspect.isawaitable(result):
+            return await result
+        return result
+    except (ImportError, AttributeError, TypeError, ValueError, RuntimeError):
+        return None
+
 # ---------------------------------------------------------------------------
 # Lifespan
 # ---------------------------------------------------------------------------
@@ -424,7 +439,22 @@ async def _dispatch_rpc(req: RpcRequest) -> dict[str, Any]:
                 hint="Verify ProjectPaths and core nucleus availability.",
             )
         params = req.params or req.payload or {}
-        result: Any = await router.call(req.uri, params)
+        dispatch_result = router.call(req.uri, params)
+        result: Any
+        if inspect.isawaitable(dispatch_result):
+            result = await dispatch_result
+        else:
+            result = dispatch_result
+        if (
+            isinstance(result, dict)
+            and result.get("status") == "error"
+            and req.uri.startswith("bos://execution/")
+        ):
+            message = str(result.get("message", ""))
+            if "Resource '" in message or message.startswith("Failed to resolve URI:"):
+                fallback = await _fallback_execution_dispatch(req.uri, params)
+                if fallback is not None:
+                    result = fallback
         if isinstance(result, dict):
             return _normalize_error_result(result, component="bos_daemon.rpc")
         return result  # type: ignore[return-value]

@@ -16,12 +16,6 @@ import sqlite3
 import time
 from typing import Any
 
-from organs.D_Immunity.organs.immunity_guard_constants import (
-    SHIELD_QUARANTINED,
-    X_BOS_DEPTH,
-    X_BOS_IMMUNITY_SHIELD,
-)
-
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 # =============================================================================
@@ -48,6 +42,10 @@ Execution Coordinator - 执行协调器 (异步增强版)
 """
 
 _log = logging.getLogger(__name__)
+
+# Keep wire-level immunity headers local to avoid a reverse domain dependency.
+_IMMUNITY_SHIELD_HEADER = "X-BOS-Immunity-Shield"
+_IMMUNITY_SHIELD_QUARANTINED = "QUARANTINED"
 
 
 class _FallbackAgentOrchestrator(BaseMembrane):
@@ -216,7 +214,7 @@ class ExecutionCoordinator(BaseMembrane):
                     depth = int(depth_val)
                 except (ValueError, TypeError):
                     depth = 0
-            
+
             # 如果是生成子任务，深度自增并向下传递
             if domain == "execution" and resource == "task" and action == "spawn":
                 depth += 1
@@ -226,13 +224,13 @@ class ExecutionCoordinator(BaseMembrane):
             TraceAnalyzer = __import__(
                 "organs.D_Immunity.organs.trace_analyzer", fromlist=["analyzer"]
             ).analyzer
-            
+
             if not TraceAnalyzer.record_call(parsed.trace_id, metadata={"depth": depth}):
                 _log.critical("🛡️ [Coordinator] Trace %s is QUARANTINED. Physical block active.", parsed.trace_id)
                 return {
-                    "status": "error", 
+                    "status": "error",
                     "message": f"Immunity Shield: Trace {parsed.trace_id} is quarantined.",
-                    "headers": {X_BOS_IMMUNITY_SHIELD: SHIELD_QUARANTINED}
+                    "headers": {_IMMUNITY_SHIELD_HEADER: _IMMUNITY_SHIELD_QUARANTINED},
                 }
         except ImportError:
             pass

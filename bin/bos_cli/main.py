@@ -415,12 +415,15 @@ def handle_health(args):  # noqa: C901
         except ImportError:
             issues.append(f"Missing dependency: {mod}")
 
-    # Check BOS_ROOT
+    # Check BOS_ROOT. In daemon-backed and test-isolated flows BOS_ROOT may point
+    # at a runtime workspace rather than the code checkout, so only treat missing
+    # source-tree dirs as fatal when RPC is also unreachable.
     bos_root = os.environ.get("BOS_ROOT", os.getcwd())
+    bos_root_issues: list[str] = []
     if not os.path.isdir(os.path.join(bos_root, "nucleus")):
-        issues.append(f"nucleus/ directory not found under BOS_ROOT={bos_root}")
+        bos_root_issues.append(f"nucleus/ directory not found under BOS_ROOT={bos_root}")
     if not os.path.isdir(os.path.join(bos_root, "organs")):
-        issues.append(f"organs/ directory not found under BOS_ROOT={bos_root}")
+        bos_root_issues.append(f"organs/ directory not found under BOS_ROOT={bos_root}")
 
     # Check daemon reachability using the same BOS RPC path that daemon-backed
     # CLI commands depend on. The HTTP health endpoint can be slower than the
@@ -437,6 +440,9 @@ def handle_health(args):  # noqa: C901
     except DaemonConnectionError:
         # Suppress "Cannot connect" intermediate error; report only in final summary
         daemon_ok = False
+
+    if not daemon_ok:
+        issues.extend(bos_root_issues)
 
     # Record the elapsed health-check latency into the SLO dashboard so that
     # --verbose can surface real P50/P95/P99 values (TD-015).

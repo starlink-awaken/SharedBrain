@@ -34,7 +34,7 @@ class TestDelegationHook(unittest.TestCase):
         self.mock_role_manager = MagicMock()
         self.arbitrator = ConflictArbitrator(role_manager=self.mock_role_manager)
 
-    @patch("intent_digestor.Digestor.ingest")
+    @patch("organs.D_Execution.organs.intent_digestor.Digestor.ingest")
     def test_trigger_arbitration_request(self, mock_ingest):
         """测试触发仲裁请求意图粒子"""
         # 强制触发委派 (通过 nucleus URI)
