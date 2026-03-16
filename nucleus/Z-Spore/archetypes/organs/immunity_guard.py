@@ -92,6 +92,13 @@ class ImmunityGuard(BaseMembrane):
             self._install_audit_hook()
             ImmunityGuard._audit_hook_installed = True
 
+        # [RFC-004] Trace Analysis Integration
+        try:
+            from .trace_analyzer import TraceAnalyzerArchetype
+            self.analyzer = TraceAnalyzerArchetype()
+        except ImportError:
+            self.analyzer = None
+
     def _get_connection(self):
         conn = sqlite3.connect(self.db_path, timeout=10)
         conn.execute("PRAGMA journal_mode=WAL")
