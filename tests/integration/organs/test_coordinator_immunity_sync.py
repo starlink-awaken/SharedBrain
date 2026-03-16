@@ -32,3 +32,43 @@ async def test_coordinator_calls_trace_analyzer():
         # It should have 1 record for the trace_id
         assert test_trace_id in analyzer._history
         assert len(analyzer._history[test_trace_id]) == 1
+
+@pytest.mark.asyncio
+async def test_coordinator_recursion_depth():
+    # Reset analyzer state
+    analyzer._history.clear()
+    analyzer._quarantined.clear()
+    analyzer.max_depth = 3 # Set a low threshold for testing
+    
+    mock_orchestrator = MagicMock()
+    mock_dispatcher = MagicMock()
+    coord = ExecutionCoordinator(agent_orchestrator=mock_orchestrator, tool_dispatcher=mock_dispatcher)
+    
+    trace_id = "recursion-trace"
+    
+    # 1. Normal call at depth 0
+    with patch.object(coord, "_handle_execution_call", return_value={"status": "success"}):
+        await coord.call(f"bos://execution/status?trace_id={trace_id}")
+        assert analyzer.is_quarantined(trace_id) is False
+    
+    # 2. Subtask spawn increments depth
+    # Mock _handle_spawn to simulate it not blocking
+    mock_orchestrator._handle_spawn = AsyncMock(return_value={"status": "success"})
+    
+    # Depth becomes 1
+    await coord.call(f"bos://execution/task/spawn?trace_id={trace_id}", params={"_depth": 0})
+    assert analyzer.is_quarantined(trace_id) is False
+    
+    # Depth becomes 2
+    await coord.call(f"bos://execution/task/spawn?trace_id={trace_id}", params={"_depth": 1})
+    assert analyzer.is_quarantined(trace_id) is False
+    
+    # Depth becomes 3 (limit is 3, so this should be the last allowed if we check BEFORE increment, or first blocked if check AFTER)
+    # TraceAnalyzer check: if depth > self.max_depth: return False.
+    # Current implementation in Coordinator: depth increments then calls record_call.
+    # So if depth was 3, it becomes 4, and record_call(metadata={"depth": 4}) returns False.
+    
+    await coord.call(f"bos://execution/task/spawn?trace_id={trace_id}", params={"_depth": 3})
+    assert analyzer.is_quarantined(trace_id) is True
+
+from unittest.mock import AsyncMock

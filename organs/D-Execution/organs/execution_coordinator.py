@@ -201,10 +201,27 @@ class ExecutionCoordinator(BaseMembrane):
 
         # [RFC-004] 订阅执行流日志: 通知 TraceAnalyzer 记录本次调用
         try:
+            # 提取递归深度 (RFC-004 Depth Guard)
+            depth = 0
+            if isinstance(params, dict):
+                # 优先从内部 params 获取，其次从 URI query 获取
+                depth_val = params.get("_depth") or parsed.query.get("depth", 0)
+                try:
+                    depth = int(depth_val)
+                except (ValueError, TypeError):
+                    depth = 0
+            
+            # 如果是生成子任务，深度自增并向下传递
+            if domain == "execution" and resource == "task" and action == "spawn":
+                depth += 1
+                if isinstance(params, dict):
+                    params["_depth"] = depth
+
             TraceAnalyzer = __import__(
                 "organs.D_Immunity.organs.trace_analyzer", fromlist=["analyzer"]
             ).analyzer
-            if not TraceAnalyzer.record_call(parsed.trace_id):
+            
+            if not TraceAnalyzer.record_call(parsed.trace_id, metadata={"depth": depth}):
                 _log.warning("🛑 [Coordinator] Trace %s is QUARANTINED. Request may be restricted.", parsed.trace_id)
                 # Note: We don't block here yet, just log. Implementation Phase 3 will add blocking.
         except ImportError:
