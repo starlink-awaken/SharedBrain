@@ -24,7 +24,7 @@ To cultivate a self-sustaining, autonomous Digital Lifeform OS (B-OS) that opera
 2. **Genomic Path Resolution**: Centralized authority (`PathResolver`) for all data and configuration layout, ensuring environment portability and resilient cold starts.
 3. **Z-Microkernel**: The minimalist neural center handling syscalls, cognitive routing, risk isolation, atomic state persistence (WAL), and holographic neural traceability.
 4. **Intent Metabolism System (IMS)**: The digestive engine that transforms high-level visions into trackable **VisionParticles**, enabling automated project decomposition.
-5. **D-Immunity**: Semantic auditing and physical boundary enforcement. Featuring **Sovereign Shield Intent Auditing** and **Immune Healer**, which actively detects drift and autonomously recalibrates blocked tasks.
+5. **D-Immunity**: Semantic auditing and physical boundary enforcement. Featuring **Sovereign Shield Intent Auditing**, **Immune Healer**, and **Trace Isolation Shield**. Actively detects "Metabolic Storms" and "Recursion Bombs" via real-time trace analysis, enforcing physical quarantine of abnormal execution paths.
 6. **D-Memory**: Multi-tiered knowledge retention including a **Causal Fact Graph** for weighted reasoning paths and distributed intelligence matrix via CRDT.
 
 7. **D-Genesis**: Powered by a **Neural Growth Circuit (Tool Factory)** that autonomously synthesizes, validates, and hot-reloads missing Python tools.
