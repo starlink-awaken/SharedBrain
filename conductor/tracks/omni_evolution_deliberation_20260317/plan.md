@@ -1,6 +1,6 @@
 # Implementation Plan: Omni-Sovereign Evolution & Deliberation (TRK-023-EVO)
 
-## Phase 1: 委员会与多角色审议中枢 (Deliberation Hub)
+## Phase 1: 委员会与多角色审议中枢 (Deliberation Hub) [checkpoint: 244230a]
 ### 任务 1.1: 实装委员会议事厅
 - [x] Task: 在 D-Governance 中创建 CommitteeHall 模块。 (808adfa)
 - [x] Sub-task: 定义 RFC (Request for Change) 标准协议。
@@ -11,7 +11,7 @@
 - [x] Sub-task: 建立“决策审计日志”，记录所有投票理由与过程。
 
 ### 任务 1.3: 核验
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Deliberation Hub' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Deliberation Hub' (Protocol in workflow.md) (244230a)
 
 ## Phase 2: 经济深化与自愈硬化 (Fed-Economy & Hardened Healing)
 ### 任务 2.1: D-Economy AMM 实装
