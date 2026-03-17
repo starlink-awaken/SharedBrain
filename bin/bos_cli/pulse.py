@@ -119,6 +119,24 @@ def get_economy_panel() -> Panel:
     return Panel(content, title="[bold yellow]Homeostasis", border_style="yellow")
 
 
+def get_topology_panel() -> Panel:
+    """Fetch neural topology facts and render ASCII graph."""
+    try:
+        res = bos_call("bos://gateway/p2p/query_facts", {"pred": "depends_on"})
+        facts = res.get("results", []) if isinstance(res, dict) else []
+        
+        if not facts:
+            return Panel("[dim italic]Discovery in progress...[/]", title="Neural Topology")
+
+        lines = []
+        for f in facts[:5]:
+            lines.append(f" {f.get('sub')} ➔ {f.get('obj')}")
+        
+        return Panel("\n".join(lines), title="[bold blue]Neural Topology", border_style="blue")
+    except (DaemonConnectionError, OSError, ValueError):
+        return Panel("[red]Topology Offline[/]", title="Neural Topology")
+
+
 def make_layout() -> Layout:
     layout = Layout()
     layout.split_column(
@@ -128,6 +146,10 @@ def make_layout() -> Layout:
     layout["main"].split_row(
         Layout(name="pulse", ratio=3),
         Layout(name="sidebar", ratio=1),
+    )
+    layout["sidebar"].split_column(
+        Layout(name="homeostasis", ratio=1),
+        Layout(name="topology", ratio=1),
     )
     return layout
 
@@ -145,7 +167,8 @@ def handle_pulse(args) -> None:
             try:
                 while True:
                     layout["pulse"].update(get_pulse_table())
-                    layout["sidebar"].update(get_economy_panel())
+                    layout["sidebar"]["homeostasis"].update(get_economy_panel())
+                    layout["sidebar"]["topology"].update(get_topology_panel())
                     time.sleep(getattr(args, "interval", 1.0))
             except KeyboardInterrupt:
                 pass
