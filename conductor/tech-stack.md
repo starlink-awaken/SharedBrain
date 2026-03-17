@@ -23,6 +23,8 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
     *   *Rationale:* Powers the Omni-UX paradigm. `argparse` is heavily refactored for sub-second lazy loading, while `Rich` provides fallback aesthetics. `Textual/Plotext` power the Holographic Dashboard for real-time visualization of life-signs (EU, Nectar, Quarantine status). All outputs guarantee programmatic consistency via `--json`.
 *   **Immunity Enforcement:** TraceAnalyzer & BaseMembrane Shield
     *   *Rationale:* Real-time, trace-based anomaly detection (RPS, Burst, Depth). Leverages the `BaseMembrane` interceptor to physically block quarantined execution paths using the `X-BOS-Immunity-Shield` protocol header.
+*   **Governance Engine:** CommitteeHall (Multi-Agent Deliberation)
+    *   *Rationale:* Facilitates formal RFC review and weighted voting among specialized agent roles, providing a structured consensus layer for autonomous architectural evolution.
 *   **Architecture Pattern:** Microkernel / Multi-Agent System (Symphony Protocol)
     *   *Rationale:* Enables high modularity, fault isolation, and specialized agent collaboration.
 *   **Concurrency Management:** Python asyncio & Two-level Resource Locking (asyncio.Lock + SQLite WAL)

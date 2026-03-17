@@ -25,6 +25,7 @@ Authority: organs/D-Memory/AGENTS.md
 """
 
 import asyncio
+import functools
 import inspect
 import json
 import logging
@@ -39,6 +40,9 @@ from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 
+@functools.lru_cache(maxsize=1024)
+def _json_loads_cached(s: str) -> dict:
+    return json.loads(s)
 
 class FactGraph(BaseMembrane):
     """
@@ -50,6 +54,7 @@ class FactGraph(BaseMembrane):
         super().__init__(metadata_path="organs/D-Memory/organs/fact_graph.py")
         self.db_path = db_path or PathResolver.resolve_db("memory", "fact_graph.db")
         self._loop = loop
+        self._vc_cache: dict[str, dict] = {} # [RFC-019] In-memory cache for vector clocks
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         self._init_db()
 
@@ -146,11 +151,14 @@ class FactGraph(BaseMembrane):
                     # 提取传入的事实元数据
                     m = metadata or {}
                     in_importance = float(m.get("importance", 1.0))
-                    try:
-                        # TODO(performance): 在海量事实合并时，循环内的 json.loads 会造成显著延迟。
-                        # 建议引入 LRU 缓存，在内存中维护活跃事实的向量时钟。
-                        in_vc = json.loads(m.get("vector_clock", "{}")) if isinstance(m.get("vector_clock"), str) else (m.get("vector_clock") or {})
-                    except json.JSONDecodeError:
+                    
+                    # [RFC-019] 性能优化：优先从元数据提取 VC，否则尝试缓存
+                    in_vc_raw = m.get("vector_clock")
+                    if isinstance(in_vc_raw, dict):
+                        in_vc = in_vc_raw
+                    elif isinstance(in_vc_raw, str):
+                        in_vc = _json_loads_cached(in_vc_raw)
+                    else:
                         in_vc = {}
 
                     # [RFC-015] 如果是本地写，Lamport Clock 自增；如果是远程同步，使用传入值
@@ -169,10 +177,15 @@ class FactGraph(BaseMembrane):
                         ex_importance = existing["importance"]
                         ex_lamport = existing["lamport_clock"]
                         ex_node_id = existing["source_node_id"]
-                        try:
-                            ex_vc = json.loads(existing["vector_clock"] or "{}")
-                        except json.JSONDecodeError:
-                            ex_vc = {}
+                        
+                        # [RFC-019] 优先从内存缓存获取向量时钟
+                        ex_vc = self._vc_cache.get(fact_id)
+                        if ex_vc is None:
+                            try:
+                                ex_vc = json.loads(existing["vector_clock"] or "{}")
+                                self._vc_cache[fact_id] = ex_vc
+                            except json.JSONDecodeError:
+                                ex_vc = {}
 
                         # --- CRDT 向量时钟合并与因果判定 (RFC-019) ---
                         # 判断 in_vc 是否严格主导 ex_vc (in_vc >= ex_vc 且 至少有一个 key 严格大于)
@@ -198,21 +211,23 @@ class FactGraph(BaseMembrane):
                                     if in_rep > ex_rep:
                                         apply_update = True
                                     elif in_rep == ex_rep:
-                                        # Node ID 兜底防止震荡
+                                        # Node ID 排序防止震荡 (LWW 兜底)
                                         if in_node_id > str(ex_node_id):
                                             apply_update = True
 
+                        final_vc = ex_vc
                         if apply_update:
                             # 合并 Vector Clock
-                            merged_vc = {k: max(in_vc.get(k, 0), ex_vc.get(k, 0)) for k in all_keys}
-                            vc_str = json.dumps(merged_vc)
+                            final_vc = {k: max(in_vc.get(k, 0), ex_vc.get(k, 0)) for k in all_keys}
+                            self._vc_cache[fact_id] = final_vc # 更新缓存
+                            
+                            vc_str = json.dumps(final_vc)
                             meta_str = json.dumps(metadata) if metadata else "{}"
                             conn.execute(
                                 "UPDATE fact_triples SET metadata=?, vector_clock=?, lamport_clock=?, source_node_id=?, importance=? WHERE id=?",
                                 (meta_str, vc_str, in_lamport, in_node_id, in_importance, fact_id)
                             )
                         ids.append(fact_id)
-                        final_vc = merged_vc if apply_update else ex_vc
                     else:
                         # 新增事实
                         fact_id = str(uuid.uuid4())
@@ -226,6 +241,7 @@ class FactGraph(BaseMembrane):
                             (fact_id, sub, pred, obj, meta_str, vc_str, in_lamport or 1, in_node_id, in_importance),
                         )
                         ids.append(fact_id)
+                        self._vc_cache[fact_id] = in_vc
                         final_vc = in_vc
 
                     if not _remote_sync:
@@ -660,6 +676,331 @@ class FactGraph(BaseMembrane):
         with self._get_connection() as conn:
             cursor = conn.execute(sql, (start_node, max_depth))
             return [dict(row) for row in cursor.fetchall()]
+
+    # ==========================================================================
+    # Phase 3: Adaptive Freshness (智能衰减算法)
+    # ==========================================================================
+
+    def compute_freshness_score(self, fact_id: str) -> float:
+        """
+        计算单个事实的新鲜度分数 (0.0 - 1.0)
+
+        新鲜度算法考虑:
+        - 时间衰减: 从创建时间开始按指数衰减
+        - 访问加成: 频繁访问的事实保持新鲜
+        - 重要性加权: 高重要性事实衰减更慢
+
+        Returns:
+            float: 新鲜度分数 (1.0 = 最新, 0.0 = 完全陈旧)
+        """
+        with self._get_connection() as conn:
+            cursor = conn.execute(
+                """SELECT timestamp, importance, access_count
+                   FROM fact_triples WHERE id = ?""",
+                (fact_id,)
+            )
+            row = cursor.fetchone()
+
+            if not row:
+                return 0.0
+
+            timestamp = row["timestamp"]
+            importance = row["importance"]
+            access_count = row["access_count"]
+
+        # 当前时间戳 (秒)
+        now = time.time()
+        age_seconds = now - timestamp
+        age_days = age_seconds / 86400  # 转换为天数
+
+        # 基础时间衰减 (指数衰减, 半衰期根据重要性调整)
+        half_life = 30 * importance  # 重要性越高, 半衰期越长 (30天 * importance)
+        time_decay = 2.0 ** (-age_days / half_life)
+
+        # 访问加成 (对数刻度, 防止过度加成)
+        access_bonus = min(0.3, 0.1 * (1 + access_count) ** 0.3)
+
+        # 综合新鲜度分数
+        freshness = time_decay + access_bonus
+        return max(0.0, min(1.0, freshness))
+
+    def apply_freshness_decay(
+        self, threshold_days: int = 90, decay_factor: float = 0.5
+    ) -> dict[str, int]:
+        """
+        批量应用新鲜度衰减, 降低陈旧事实的重要性
+
+        Args:
+            threshold_days: 衰减阈值天数 (默认90天)
+            decay_factor: 衰减系数 (默认0.5, 即重要性减半)
+
+        Returns:
+            dict: 包含 updated_count 和 skipped_count 的统计信息
+        """
+        threshold_timestamp = time.time() - (threshold_days * 86400)
+
+        with self._get_connection() as conn:
+            conn.execute("BEGIN TRANSACTION")
+            try:
+                # 查找需要衰减的事实
+                cursor = conn.execute(
+                    """SELECT id, importance, access_count
+                       FROM fact_triples
+                       WHERE timestamp < ? AND access_count < 5""",
+                    (threshold_timestamp,)
+                )
+                stale_facts = cursor.fetchall()
+
+                updated = 0
+                skipped = 0
+
+                for fact in stale_facts:
+                    fact_id = fact["id"]
+                    current_importance = fact["importance"]
+                    access_count = fact["access_count"]
+
+                    # 计算新的重要性
+                    new_importance = max(0.1, current_importance * decay_factor)
+
+                    # 更新数据库
+                    conn.execute(
+                        """UPDATE fact_triples
+                           SET importance = ?
+                           WHERE id = ?""",
+                        (new_importance, fact_id)
+                    )
+                    updated += 1
+
+                conn.commit()
+
+                _log.info(
+                    f"[FactGraph] Applied freshness decay: {updated} updated, {skipped} skipped"
+                )
+
+                return {"updated_count": updated, "skipped_count": skipped}
+
+            except sqlite3.Error as e:
+                conn.rollback()
+                _log.error(f"[FactGraph] Freshness decay failed: {e}")
+                raise
+
+    def query_by_freshness(
+        self, min_freshness: float = 0.5, limit: int = 100
+    ) -> list[dict[str, Any]]:
+        """
+        按新鲜度查询事实, 返回新鲜度高于阈值的事实
+
+        Args:
+            min_freshness: 最小新鲜度阈值 (0.0 - 1.0)
+            limit: 最大返回数量
+
+        Returns:
+            list: 包含 freshness_score 字段的事实列表
+        """
+        # 获取所有候选事实
+        with self._get_connection() as conn:
+            cursor = conn.execute(
+                """SELECT id, sub, pred, obj, metadata, timestamp,
+                          importance, access_count
+                   FROM fact_triples
+                   ORDER BY timestamp DESC
+                   LIMIT ?""",
+                (limit * 2,)  # 获取更多候选以进行过滤
+            )
+            candidates = cursor.fetchall()
+
+        # 计算新鲜度并过滤
+        results = []
+        for row in candidates:
+            fact_id = row["id"]
+            freshness = self.compute_freshness_score(fact_id)
+
+            if freshness >= min_freshness:
+                result = {
+                    "id": fact_id,
+                    "sub": row["sub"],
+                    "pred": row["pred"],
+                    "obj": row["obj"],
+                    "metadata": row["metadata"],
+                    "timestamp": row["timestamp"],
+                    "importance": row["importance"],
+                    "freshness_score": round(freshness, 3),
+                }
+                results.append(result)
+
+                if len(results) >= limit:
+                    break
+
+        # 按新鲜度排序
+        results.sort(key=lambda x: x["freshness_score"], reverse=True)
+        return results
+
+    # ==========================================================================
+    # Phase 3: CRDT Distributed Sync (分布式CRDT知识同步)
+    # ==========================================================================
+
+    def generate_sync_snapshot(
+        self, since_timestamp: float | None = None
+    ) -> dict[str, Any]:
+        """
+        生成知识同步快照, 用于分布式节点间同步
+
+        Args:
+            since_timestamp: 只包含此时间戳之后更新的事实 (可选)
+
+        Returns:
+            dict: 包含 facts, snapshot_metadata, node_info 的同步快照
+        """
+        with self._get_connection() as conn:
+            if since_timestamp:
+                cursor = conn.execute(
+                    """SELECT id, sub, pred, obj, metadata, vector_clock,
+                              lamport_clock, source_node_id, importance, timestamp
+                       FROM fact_triples
+                       WHERE timestamp >= ?
+                       ORDER BY timestamp ASC""",
+                    (since_timestamp,)
+                )
+            else:
+                cursor = conn.execute(
+                    """SELECT id, sub, pred, obj, metadata, vector_clock,
+                              lamport_clock, source_node_id, importance, timestamp
+                       FROM fact_triples
+                       ORDER BY timestamp ASC"""
+                )
+
+            facts = [dict(row) for row in cursor.fetchall()]
+
+        # 生成快照元数据
+        snapshot_metadata = {
+            "snapshot_id": str(uuid.uuid4()),
+            "generated_at": time.time(),
+            "node_id": os.environ.get("BOS_NODE_ID", "local"),
+            "fact_count": len(facts),
+            "since_timestamp": since_timestamp,
+        }
+
+        return {
+            "snapshot_metadata": snapshot_metadata,
+            "facts": facts,
+        }
+
+    def merge_remote_snapshot(
+        self, remote_snapshot: dict[str, Any]
+    ) -> dict[str, Any]:
+        """
+        合并远程知识快照, 使用 CRDT 冲突解决机制
+
+        Args:
+            remote_snapshot: 远程快照 (来自 generate_sync_snapshot)
+
+        Returns:
+            dict: 包含 applied_count, conflict_count, skipped_count 的合并统计
+        """
+        metadata = remote_snapshot.get("snapshot_metadata", {})
+        remote_facts = remote_snapshot.get("facts", [])
+        remote_node_id = metadata.get("node_id", "remote")
+
+        # 准备批量同步的事实
+        facts_to_sync = []
+        for fact in remote_facts:
+            facts_to_sync.append((
+                fact["sub"],
+                fact["pred"],
+                fact["obj"],
+                {
+                    "vector_clock": fact.get("vector_clock", "{}"),
+                    "lamport_clock": fact.get("lamport_clock", 0),
+                    "source_node_id": fact.get("source_node_id", remote_node_id),
+                    "importance": fact.get("importance", 1.0),
+                    # 不包含 metadata, 由 add_facts 处理
+                }
+            ))
+
+        # 使用现有的 add_facts 方法进行同步 (标记为远程同步)
+        try:
+            merged_ids = self.add_facts(facts_to_sync, _remote_sync=True)
+
+            # 记录同步日志
+            sync_log_id = str(uuid.uuid4())
+            _log.info(
+                f"[FactGraph] Merged remote snapshot from {remote_node_id}: "
+                f"{len(merged_ids)} facts processed"
+            )
+
+            return {
+                "sync_id": sync_log_id,
+                "applied_count": len(merged_ids),
+                "conflict_count": 0,  # CRDT 自动解决冲突
+                "skipped_count": 0,
+                "source_node": remote_node_id,
+            }
+
+        except Exception as e:
+            _log.error(f"[FactGraph] Remote snapshot merge failed: {e}")
+            return {
+                "sync_id": str(uuid.uuid4()),
+                "applied_count": 0,
+                "conflict_count": 0,
+                "skipped_count": len(remote_facts),
+                "error": str(e),
+            }
+
+    def get_sync_conflicts(
+        self, limit: int = 100
+    ) -> list[dict[str, Any]]:
+        """
+        获取同步冲突日志 (用于调试和监控)
+
+        Args:
+            limit: 最大返回数量
+
+        Returns:
+            list: 冲突记录列表
+        """
+        # 当前实现中, CRDT 自动解决冲突, 此方法为扩展预留
+        # 未来可以添加冲突日志表来记录无法自动解决的冲突
+        return []
+
+    def get_sync_status(self) -> dict[str, Any]:
+        """
+        获取当前同步状态
+
+        Returns:
+            dict: 包含节点信息、统计数据的同步状态
+        """
+        with self._get_connection() as conn:
+            # 获取事实统计
+            cursor = conn.execute(
+                """SELECT
+                    COUNT(*) as total_facts,
+                    COUNT(DISTINCT source_node_id) as node_count,
+                    MIN(timestamp) as oldest_timestamp,
+                    MAX(timestamp) as newest_timestamp
+                   FROM fact_triples"""
+            )
+            stats = cursor.fetchone()
+
+            # 获取各节点的贡献统计
+            cursor = conn.execute(
+                """SELECT source_node_id, COUNT(*) as fact_count
+                   FROM fact_triples
+                   GROUP BY source_node_id
+                   ORDER BY fact_count DESC"""
+            )
+            node_contributions = [
+                {"node_id": row["source_node_id"], "fact_count": row["fact_count"]}
+                for row in cursor.fetchall()
+            ]
+
+        return {
+            "current_node": os.environ.get("BOS_NODE_ID", "local"),
+            "total_facts": stats["total_facts"],
+            "contributing_nodes": stats["node_count"],
+            "oldest_fact_timestamp": stats["oldest_timestamp"],
+            "newest_fact_timestamp": stats["newest_timestamp"],
+            "node_contributions": node_contributions,
+        }
 
     def validate_internal_state(self) -> bool:
         """检查数据库连接性"""
