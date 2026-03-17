@@ -4,20 +4,23 @@ from __future__ import annotations
 ---
 Type: Module
 Status: ACTIVE
-Version: 1.1.0
+Version: 1.3.0 (Weighted)
 Owner: "@Builder"
 Layer: L3
 Summary: CommitteeHall — The sovereign deliberation hub for multi-agent governance and RFC management.
 ---
 """
 
+import logging
 import time
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from enum import StrEnum
-from typing import Any
+from typing import Any, Dict, List, Optional
 
 from .committee import Committee, CommitteeRole, DecisionAuthority, RoleType
+
+_log = logging.getLogger(__name__)
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Enums
@@ -52,9 +55,9 @@ class RFC:
     rfc_id: str = field(default_factory=lambda: str(uuid.uuid4())[:8])
     status: RFCStatus = RFCStatus.DRAFT
     created_at: float = field(default_factory=time.time)
-    metadata: dict[str, Any] = field(default_factory=dict)
-    votes: dict[str, str] = field(default_factory=dict)  # role_name -> vote (approve/reject/abstain)
-    perspectives: dict[str, str] = field(default_factory=dict)  # role_name -> comment
+    metadata: Dict[str, Any] = field(default_factory=dict)
+    votes: Dict[str, str] = field(default_factory=dict)  # role_name -> vote (approve/reject/abstain)
+    perspectives: Dict[str, str] = field(default_factory=dict)  # role_name -> comment
 
 # ─────────────────────────────────────────────────────────────────────────────
 # CommitteeHall
@@ -64,133 +67,113 @@ class CommitteeHall:
     """The central hub for multi-agent deliberation and RFC management."""
 
     def __init__(self):
-        # Create the sovereign committee with core LLM mirrors
         self._committee = Committee(
             name="Sovereign Evolution Committee",
             purpose="Govern the self-evolution and structural integrity of SharedBrain B-OS",
             domain="governance"
         )
         self._init_sovereign_roles()
-        self._rfcs: dict[str, RFC] = {}
-        self._audit_logs: dict[str, list[dict[str, Any]]] = {}
+        self._rfcs: Dict[str, RFC] = {}
+        self._audit_logs: Dict[str, List[Dict[str, Any]]] = {}
 
     def _init_sovereign_roles(self):
         """Initialise the trinity of sovereign roles: @Builder, @Devil, @Sage."""
-
-        # @Builder — Focus on Engineering & MVP
         self._committee.add_role(CommitteeRole(
-            name="@Builder",
-            archetype="CTO",
-            role_type=RoleType.TECH_LEAD,
-            responsibilities=[
-                "Engineering feasibility assessment",
-                "MVP definition and implementation path",
-                "Technical debt vs speed trade-offs"
-            ],
-            decision_weight=1.0,
-            authority=DecisionAuthority.CONSENSUS,
-            agent_prompt_hint="You are @Builder. You prioritize 'How' and 'MVP'. Focus on practical implementation."
+            name="@Builder", archetype="CTO", role_type=RoleType.TECH_LEAD,
+            responsibilities=["Engineering feasibility", "MVP definition"],
+            decision_weight=1.0, authority=DecisionAuthority.CONSENSUS,
+            agent_prompt_hint="You are @Builder."
+        ))
+        self._committee.add_role(CommitteeRole(
+            name="@Devil", archetype="QA", role_type=RoleType.DEVIL_ADVOCATE,
+            responsibilities=["Risk assessment", "Edge cases"],
+            decision_weight=1.0, authority=DecisionAuthority.CONSENSUS,
+            agent_prompt_hint="You are @Devil."
+        ))
+        self._committee.add_role(CommitteeRole(
+            name="@Sage", archetype="Architect", role_type=RoleType.CTO,
+            responsibilities=["Architectural alignment", "SOUL.md consistency"],
+            decision_weight=1.2, authority=DecisionAuthority.CONSENSUS,
+            agent_prompt_hint="You are @Sage."
         ))
 
-        # @Devil — Focus on Risk & Anti-fragility
-        self._committee.add_role(CommitteeRole(
-            name="@Devil",
-            archetype="QA",
-            role_type=RoleType.DEVIL_ADVOCATE,
-            responsibilities=[
-                "Edge case identification",
-                "Security and stability risk assessment",
-                "Challenging underlying assumptions"
-            ],
-            decision_weight=1.0,
-            authority=DecisionAuthority.CONSENSUS,
-            agent_prompt_hint="You are @Devil. You prioritize 'Risk' and 'ROI'. Focus on what could go wrong."
-        ))
-
-        # @Sage — Focus on Context & Essence
-        self._committee.add_role(CommitteeRole(
-            name="@Sage",
-            archetype="Architect",
-            role_type=RoleType.CTO,
-            responsibilities=[
-                "Architectural alignment with SOUL.md",
-                "Long-term system consistency",
-                "Holistic impact analysis"
-            ],
-            decision_weight=1.2,
-            authority=DecisionAuthority.CONSENSUS,
-            agent_prompt_hint="You are @Sage. You prioritize 'Context' and 'Essence'. Focus on the 'Why' and the 'Soul'."
-        ))
-
-    def get_role_names(self) -> list[str]:
-        """Return the names of all registered sovereign roles."""
+    def get_role_names(self) -> List[str]:
         return self._committee.role_names()
 
     def submit_rfc(self, rfc: RFC) -> str:
-        """Submit a new RFC to the hall."""
         self._rfcs[rfc.rfc_id] = rfc
         self._audit_logs[rfc.rfc_id] = []
         self._log_event(rfc.rfc_id, "RFC_SUBMITTED", f"RFC '{rfc.title}' submitted by {rfc.proposer}")
         return rfc.rfc_id
 
-    def get_rfc(self, rfc_id: str) -> RFC | None:
-        """Retrieve an RFC by its unique ID."""
+    def get_rfc(self, rfc_id: str) -> Optional[RFC]:
         return self._rfcs.get(rfc_id)
 
     def start_deliberation(self, rfc_id: str):
-        """Transition an RFC from DRAFT to DELIBERATING status."""
         rfc = self.get_rfc(rfc_id)
         if rfc:
             rfc.status = RFCStatus.DELIBERATING
-            self._log_event(rfc_id, "DELIBERATION_STARTED", "Deliberation hall opened for roles.")
+            self._log_event(rfc_id, "DELIBERATION_STARTED", "Deliberation hall opened.")
+
+    async def request_remote_deliberation(self, rfc_id: str):
+        rfc = self.get_rfc(rfc_id)
+        if not rfc: return
+        try:
+            from nucleus.Z_Microkernel.organs.uri_router import Router
+            fact = {"sub": f"rfc:{rfc_id}", "pred": "requires_deliberation", "obj": rfc.title, "metadata": asdict(rfc)}
+            res = await Router.call("bos://gateway/p2p/broadcast", {"facts": [fact]})
+            if res.get("status") == "success":
+                self._log_event(rfc_id, "REMOTE_DELIBERATION_REQUESTED", "Broadcasted RFC to federation.")
+        except Exception as e: _log.error(f"❌ [CommitteeHall] Failed to request remote deliberation: {e}")
 
     def cast_vote(self, rfc_id: str, role_name: str, vote: str, perspective: str):
-        """Cast a vote and provide a perspective for an RFC."""
         rfc = self.get_rfc(rfc_id)
-        if not rfc:
-            raise ValueError(f"RFC {rfc_id} not found")
-
+        if not rfc: raise ValueError(f"RFC {rfc_id} not found")
         rfc.votes[role_name] = vote
         rfc.perspectives[role_name] = perspective
         self._log_event(rfc_id, "VOTE_CAST", f"Role {role_name} voted {vote}: {perspective}")
 
-    def evaluate_rfc(self, rfc_id: str, mode: DecisionMode = DecisionMode.CONSENSUS) -> bool:
-        """Evaluate the RFC based on the chosen decision mode."""
+    async def evaluate_rfc_weighted(self, rfc_id: str) -> bool:
+        """[RFC-024] 执行基于声誉值的分布式加权决策。"""
         rfc = self.get_rfc(rfc_id)
-        if not rfc:
-            raise ValueError(f"RFC {rfc_id} not found")
-
-        active_roles = self.get_role_names()
-        votes = [rfc.votes.get(role) for role in active_roles if role in rfc.votes]
-
-        if len(votes) < len(active_roles):
-            self._log_event(rfc_id, "EVALUATION_FAILED", "Incomplete votes from sovereign roles.")
+        if not rfc: return False
+        
+        try:
+            from nucleus.Z_Microkernel.organs.uri_router import Router
+            total_weight = 0.0
+            score = 0.0
+            
+            for role, vote in rfc.votes.items():
+                # 调用 D-Economy 获取声誉权重
+                rep_res = await Router.call("bos://economy/reputation/get", {"agent_id": role})
+                weight = rep_res.get("reputation", 1.0) if rep_res.get("status") == "success" else 1.0
+                
+                vote_val = 1.0 if vote == "approve" else -1.0
+                score += weight * vote_val
+                total_weight += weight
+                
+            approved = score > 0
+            rfc.status = RFCStatus.APPROVED if approved else RFCStatus.REJECTED
+            self._log_event(rfc_id, "WEIGHTED_EVALUATION", f"Result: {rfc.status} (Score: {score:.2f})")
+            return approved
+        except Exception as e:
+            _log.error(f"❌ [CommitteeHall] Weighted evaluation failed: {e}")
             return False
 
-        approved = False
-        if mode == DecisionMode.CONSENSUS:
-            approved = all(v == "approve" for v in votes)
-        elif mode == DecisionMode.VOTING:
-            # Simple majority for now, could use decision_weight
-            approved = votes.count("approve") > len(votes) / 2
-
-        if approved:
-            rfc.status = RFCStatus.APPROVED
-            self._log_event(rfc_id, "RFC_APPROVED", f"RFC approved via {mode} mode.")
-        else:
-            rfc.status = RFCStatus.REJECTED
-            self._log_event(rfc_id, "RFC_REJECTED", f"RFC rejected via {mode} mode.")
-
+    def evaluate_rfc(self, rfc_id: str, mode: DecisionMode = DecisionMode.CONSENSUS) -> bool:
+        rfc = self.get_rfc(rfc_id)
+        if not rfc: return False
+        active_roles = self.get_role_names()
+        votes = [rfc.votes.get(role) for role in active_roles if role in rfc.votes]
+        if len(votes) < len(active_roles): return False
+        approved = all(v == "approve" for v in votes) if mode == DecisionMode.CONSENSUS else votes.count("approve") > len(votes) / 2
+        rfc.status = RFCStatus.APPROVED if approved else RFCStatus.REJECTED
+        self._log_event(rfc_id, "EVALUATION", f"Result: {rfc.status} (Mode: {mode})")
         return approved
 
-    def get_audit_logs(self, rfc_id: str) -> list[dict[str, Any]]:
-        """Return the deliberation audit trail for an RFC."""
+    def get_audit_logs(self, rfc_id: str) -> List[Dict[str, Any]]:
         return self._audit_logs.get(rfc_id, [])
 
     def _log_event(self, rfc_id: str, event_type: str, message: str):
         if rfc_id in self._audit_logs:
-            self._audit_logs[rfc_id].append({
-                "timestamp": time.time(),
-                "type": event_type,
-                "message": message
-            })
+            self._audit_logs[rfc_id].append({"timestamp": time.time(), "type": event_type, "message": message})

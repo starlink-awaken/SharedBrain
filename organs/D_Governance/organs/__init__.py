@@ -10,4 +10,5 @@ from .evolution_metrics import EvolutionMetrics, EvolutionSnapshot  # noqa: F401
 from .execution_strategy import *  # noqa: F401, F403
 from .phase_manager import *  # noqa: F401, F403
 from .thinking_paths import *  # noqa: F401, F403
+from .uri_registrar import register_governance_routes  # noqa: F401
 from .workflow_engine import *  # noqa: F401, F403
