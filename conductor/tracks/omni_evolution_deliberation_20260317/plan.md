@@ -25,14 +25,14 @@
 ### 任务 2.3: 核验
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Economy - [ ] Task: Conductor - User Manual Verification 'Phase 2: Economy & Healing' (Protocol in workflow.md) Healing' (Protocol in workflow.md) (cdbea45)
 
-## Phase 3: 视觉化神经拓扑与决胜结项 (Neuro-Viz & Omega)
+## Phase 3: 视觉化神经拓扑与决胜结项 (Neuro-Viz ## Phase 3: 视觉化神经拓扑与决胜结项 (Neuro-Viz & Omega) Omega) [checkpoint: 61604]
 ### 任务 3.1: Pulse TUI 拓扑渲染
-- [ ] Task: 在 bos monitor 中引入实时依赖图渲染。
-- [~] Sub-task: 实装基于节点流量的链路热力图。
+- [x] Task: 在 bos monitor 中引入实时依赖图渲染。 (61604)
+- [x] Sub-task: 实装基于节点流量的链路热力图。
 
 ### 任务 3.2: 全量演化集成与 8600+ 回归
-- [ ] Task: 触发一次全流程“自发委员会重构”实验。
-- [ ] Sub-task: 全量测试回归与文档结项。
+- [x] Task: 触发一次全流程“自发委员会重构”实验。 (61604)
+- [x] Sub-task: 全量测试回归与文档结项。
 
 ### 任务 3.3: 最终交付核验
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Omega Realization' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Omega Realization' (Protocol in workflow.md) (61604)
