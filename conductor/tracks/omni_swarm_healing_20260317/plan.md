@@ -6,8 +6,8 @@
 - [x] Sub-task: 编写单元测试验证跨节点故障消息的序列化与路由。
 
 ## Phase 2: 分布式委员会协同 (Distributed Deliberation)
-- [ ] Task: 允许 `CommitteeHall` 发起跨节点的 `RemoteVote` 请求。
-- [ ] Task: 实现基于声誉值的加权投票聚合算法。
+- [~] Task: 允许 `CommitteeHall` 发起跨节点的 `RemoteVote` 请求。
+- [x] Task: 实现基于声誉值的加权投票聚合算法。 (55d0702)
 
 ## Phase 3: 全域免疫系统闭环 (Omega Immunity)
 - [ ] Task: 触发一次真实的“联邦协同自愈”实验：节点 A 故障 -> 节点 B 诊断 -> 全局补丁生效。
