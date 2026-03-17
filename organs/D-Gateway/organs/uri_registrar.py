@@ -72,9 +72,25 @@ def register_gateway_routes(router: Any) -> None:
             _log.error(f"[D-Gateway URI] federation_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
+    async def _swarm_handler(uri: str, params: dict | None = None) -> Any:
+        try:
+            p2p_module = importlib.import_module("organs.D_Gateway.organs.p2p_discovery")
+            p2p = p2p_module.get_p2p()
+            parsed = BOSUri.parse(uri)
+
+            if parsed.action == "heal":
+                return await p2p._handle_swarm_heal(params or {})
+
+            return {"status": "error", "message": f"Unknown swarm action: {parsed.action}"}
+        except Exception as exc:
+            return {"status": "error", "message": str(exc)}
+
     # Register routes
     router.register("gateway", "p2p", _p2p_handler)
     router.register("gateway", "p2p/broadcast", _p2p_handler)
     router.register("gateway", "p2p/query_facts", _p2p_handler)
+    router.register("gateway", "p2p/status", _p2p_handler)
+    router.register("gateway", "swarm", _swarm_handler)
+    router.register("gateway", "swarm/heal", _swarm_handler)
     router.register("gateway", "federation/route_to_node", _federation_handler)
     _log.info("[*] D-Gateway domain resources registered")

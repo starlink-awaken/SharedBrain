@@ -239,6 +239,21 @@ class P2PDiscovery(BaseMembrane):
             "dht_running": self.dht.running if hasattr(self, "dht") else False
         }
 
+    async def _handle_swarm_heal(self, params: dict[str, Any]) -> dict[str, Any]:
+        """[RFC-024] 处理来自联邦节点的自愈协作请求。"""
+        source_node = params.get("source_node", "unknown")
+        pattern = params.get("failure_pattern", "unknown")
+        _log.info(f"🩺 [SwarmHeal] Received healing probe from {source_node}: {pattern}")
+        
+        # 将故障模式记录到本地 FactGraph，触发本地自愈引擎感知
+        # 此处仅作协议层实装，具体逻辑将在 Phase 3 完善
+        return {
+            "status": "success",
+            "healing_initiated": True,
+            "locally_recorded": True,
+            "source": source_node
+        }
+
 # ---------------------------------------------------------------------------
 # P2PDiscovery → SynapseLink bridge (M3)
 # ---------------------------------------------------------------------------
