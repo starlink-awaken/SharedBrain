@@ -22,14 +22,11 @@ Provides OpenTelemetry integration for B-OS distributed tracing:
 from __future__ import annotations
 
 import logging
-import time
-import uuid
 from contextvars import ContextVar
-from dataclasses import dataclass, field
-from pathlib import Path
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from nucleus.interfaces.trace_context import TraceContext, TraceSpan, get_current_trace
+from nucleus.interfaces.trace_context import TraceContext, get_current_trace
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -37,7 +34,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 # Context variable for storing the current OTel span
-_current_otel_span: ContextVar["OTelSpanContext | None"] = ContextVar(
+_current_otel_span: ContextVar[OTelSpanContext | None] = ContextVar(
     "_current_otel_span", default=None
 )
 
@@ -45,12 +42,12 @@ _current_otel_span: ContextVar["OTelSpanContext | None"] = ContextVar(
 _OPENTELEMETRY_AVAILABLE = False
 try:
     from opentelemetry import trace
+    from opentelemetry.context import Context
+    from opentelemetry.sdk.resources import Resource
     from opentelemetry.sdk.trace import TracerProvider
     from opentelemetry.sdk.trace.export import BatchSpanProcessor, ConsoleSpanExporter
-    from opentelemetry.sdk.resources import Resource
     from opentelemetry.trace import Status, StatusCode
     from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
-    from opentelemetry.context import Context
 
     _OPENTELEMETRY_AVAILABLE = True
 except ImportError:
@@ -64,9 +61,9 @@ class OTelSpanContext:
     Stores the OpenTelemetry span and carrier for context propagation.
     """
 
-    span: "trace.Span | None"
+    span: trace.Span | None
     carrier: dict[str, str]
-    context: "Context | None"
+    context: Context | None
 
     def to_header(self) -> str:
         """Serialize to trace parent header format."""
@@ -124,9 +121,9 @@ class DistributedTracing:
         """
         self._config = config or TracingConfig()
         self._initialized = False
-        self._tracer_provider: "trace.TracerProvider | None" = None
-        self._tracer: "trace.Tracer | None" = None
-        self._propagator: "TraceContextTextMapPropagator | None" = None
+        self._tracer_provider: trace.TracerProvider | None = None
+        self._tracer: trace.Tracer | None = None
+        self._propagator: TraceContextTextMapPropagator | None = None
 
         if _OPENTELEMETRY_AVAILABLE:
             self._initialize_otel()
@@ -177,7 +174,7 @@ class DistributedTracing:
             self._config.service_name,
         )
 
-    def _create_exporter(self) -> "trace.SpanExporter | None":
+    def _create_exporter(self) -> trace.SpanExporter | None:
         """Create span exporter based on configuration."""
         if not _OPENTELEMETRY_AVAILABLE:
             return None
@@ -219,7 +216,7 @@ class DistributedTracing:
         name: str,
         parent_trace: TraceContext | None = None,
         **attributes: str,
-    ) -> "OTelSpanContext":
+    ) -> OTelSpanContext:
         """Start a new OpenTelemetry span.
 
         Args:
@@ -327,7 +324,7 @@ class DistributedTracing:
 
         return carrier
 
-    def extract_trace_context(self, headers: dict[str, str]) -> tuple["Context | None", TraceContext | None]:
+    def extract_trace_context(self, headers: dict[str, str]) -> tuple[Context | None, TraceContext | None]:
         """Extract trace context from HTTP headers.
 
         Args:

@@ -124,7 +124,7 @@ class Tokenizer:
             tokens.extend(Tokenizer.WORD_PATTERN.findall(text))
 
         # 转小写并去重
-        return list(set(t.lower() for t in tokens if len(t) > 1))
+        return list({t.lower() for t in tokens if len(t) > 1})
 
     @staticmethod
     def extract_ngrams(tokens: list[str], n: int = 2) -> list[str]:
@@ -390,7 +390,7 @@ class ArchiveIndex(BaseMembrane):
                 self._sync_fts(document.doc_id)
 
                 # 更新元数据索引
-                conn.execute(f"DELETE FROM metadata_index WHERE doc_id = ?", (document.doc_id,))
+                conn.execute("DELETE FROM metadata_index WHERE doc_id = ?", (document.doc_id,))
                 for key, value in document.metadata.items():
                     conn.execute(
                         "INSERT INTO metadata_index (doc_id, key, value, value_type) VALUES (?, ?, ?, ?)",
@@ -398,7 +398,7 @@ class ArchiveIndex(BaseMembrane):
                     )
 
                 # 更新标签索引
-                conn.execute(f"DELETE FROM tag_index WHERE doc_id = ?", (document.doc_id,))
+                conn.execute("DELETE FROM tag_index WHERE doc_id = ?", (document.doc_id,))
                 for tag in document.tags:
                     conn.execute(
                         "INSERT INTO tag_index (doc_id, tag) VALUES (?, ?)",
@@ -545,7 +545,7 @@ class ArchiveIndex(BaseMembrane):
 
                 for key, value in filters.items():
                     where_clauses.append(
-                        f"d.doc_id IN (SELECT doc_id FROM metadata_index WHERE key = ? AND value = ?)"
+                        "d.doc_id IN (SELECT doc_id FROM metadata_index WHERE key = ? AND value = ?)"
                     )
                     params.extend([key, str(value)])
 

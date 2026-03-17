@@ -63,7 +63,7 @@ def register_economy_routes(router: Any) -> None:
             parsed = BOSUri.parse(uri)
             action = parsed.action or "status"
             return controller.call(action, params or {})
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             return {"status": "error", "message": f"AMM handler error: {exc}"}
 
     router.register("economy", "amm", _amm_handler)

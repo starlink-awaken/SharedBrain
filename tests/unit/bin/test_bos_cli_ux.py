@@ -55,3 +55,21 @@ def test_dashboard_memory_panel():
 
         panel = db._panel_federated_memory()
         assert panel.title == "[bold magenta]FEDERATED MEMORY[/]"
+
+def test_dashboard_topology_panel():
+    db = Dashboard()
+
+    with patch("bin.bos_cli.dashboard.bos_call") as mock_call:
+        mock_call.return_value = {
+            "status": "success",
+            "results": [
+                {"sub": "D-Memory", "pred": "depends_on", "obj": "Z-Core"},
+                {"sub": "D-Immunity", "pred": "depends_on", "obj": "Z-Core"}
+            ]
+        }
+
+        panel = db._panel_topology()
+        assert panel.title == "[bold blue]NEURAL TOPOLOGY[/]"
+        # Basic check that the text contains our nodes
+        assert "D-Memory" in str(panel.renderable)
+        assert "Z-Core" in str(panel.renderable)

@@ -27,16 +27,15 @@ import logging
 import sqlite3
 import time
 from collections import deque
-from dataclasses import dataclass, asdict
-from datetime import datetime
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from nucleus.membrane.base_membrane import BaseMembrane
 from nucleus.interfaces.managed_connection import managed_connection
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    pass
 
 logger = logging.getLogger(__name__)
 
@@ -206,7 +205,7 @@ class RealtimeDashboard(BaseMembrane):
             await self._ws_server.close()
 
         # Close all client connections
-        for client_id, queue in self._client_queues.items():
+        for _client_id, queue in self._client_queues.items():
             await queue.put(None)  # Signal closure
 
         self._clients.clear()

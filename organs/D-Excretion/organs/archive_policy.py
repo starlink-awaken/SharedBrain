@@ -24,7 +24,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Excretion ∧ implements(e, ArchivePolicy)}
 # 功能 ⊢ {Archive_Policy, Init_Policy, Validate_Engine}
 # =============================================================================
-import dataclasses
 import enum
 import logging
 import sqlite3
@@ -118,7 +117,7 @@ class PolicyRule:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "PolicyRule":
+    def from_dict(cls, data: dict[str, Any]) -> PolicyRule:
         """从字典反序列化规则。"""
         trigger = ArchiveTrigger(data["trigger"])
         return cls(

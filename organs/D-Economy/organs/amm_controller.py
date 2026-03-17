@@ -13,7 +13,7 @@ from __future__ import annotations
 import logging
 import math
 from dataclasses import dataclass
-from typing import Any, Dict, Optional
+from typing import Any
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
@@ -168,6 +168,30 @@ class AMMPool:
             fee=fee,
         )
 
+    # ── Liquidity provision ──────────────────────────────────────────────
+
+    def add_liquidity(self, eu: float, reputation: float) -> LPShare:
+        """Deposit *eu* and *reputation* into the pool, minting LP shares."""
+        if eu <= 0:
+            raise ValueError("EU deposit must be positive")
+        if reputation <= 0:
+            raise ValueError("Reputation deposit must be positive")
+
+        share_minted = self._total_lp_shares * min(
+            eu / self.reserve_eu,
+            reputation / self.reserve_reputation,
+        )
+        self.reserve_eu += eu
+        self.reserve_reputation += reputation
+        self._total_lp_shares += share_minted
+
+        return LPShare(
+            eu_deposited=eu,
+            reputation_deposited=reputation,
+            share_minted=share_minted,
+            total_shares=self._total_lp_shares,
+        )
+
     @staticmethod
     def _price_impact(net_in: float, reserve_in: float) -> float:
         """Approximate price impact as a fraction [0, 1)."""
@@ -179,11 +203,11 @@ class AMMPool:
 class AMMController(BaseMembrane):
     """[Evolution V4] Controller for AMM operations via BOS-URI."""
 
-    def __init__(self, energy_ledger: Optional[Any] = None):
+    def __init__(self, energy_ledger: Any | None = None):
         super().__init__(metadata_path="organs/D-Economy/organs/amm_controller.py")
         self.pool = AMMPool(energy_ledger=energy_ledger)
 
-    def call(self, action: str, params: Dict[str, Any]) -> Dict[str, Any]:
+    def call(self, action: str, params: dict[str, Any]) -> dict[str, Any]:
         """Handle BOS-URI calls."""
         try:
             if action == "swap":
@@ -193,18 +217,18 @@ class AMMController(BaseMembrane):
             elif action == "add_liquidity":
                 return self._handle_add_liquidity(params)
             return {"status": "error", "message": f"Unknown AMM action: {action}"}
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return {"status": "error", "message": str(e)}
 
-    def _handle_swap(self, params: Dict[str, Any]) -> Dict[str, Any]:
+    def _handle_swap(self, params: dict[str, Any]) -> dict[str, Any]:
         direction = params.get("direction", "eu_to_rep")
         amount = float(params.get("amount", 0.0))
-        
+
         if direction == "eu_to_rep":
             res = self.pool.swap_eu_for_reputation(amount)
         else:
             res = self.pool.swap_reputation_for_eu(amount)
-            
+
         return {
             "status": "success",
             "amount_in": res.amount_in,
@@ -213,7 +237,7 @@ class AMMController(BaseMembrane):
             "fee": res.fee
         }
 
-    def _handle_status(self, params: Dict[str, Any]) -> Dict[str, Any]:
+    def _handle_status(self, params: dict[str, Any]) -> dict[str, Any]:
         return {
             "status": "success",
             "reserve_eu": self.pool.reserve_eu,
@@ -222,7 +246,7 @@ class AMMController(BaseMembrane):
             "invariant": self.pool.invariant
         }
 
-    def _handle_add_liquidity(self, params: Dict[str, Any]) -> Dict[str, Any]:
+    def _handle_add_liquidity(self, params: dict[str, Any]) -> dict[str, Any]:
         eu = float(params.get("eu", 0.0))
         rep = float(params.get("reputation", 0.0))
         res = self.pool.add_liquidity(eu, rep)

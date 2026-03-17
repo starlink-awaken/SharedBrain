@@ -21,6 +21,13 @@ from organs.D_Governance.organs.cognitive_loop import (
     CognitiveLoopPhase,
     LoopIteration,
 )
+from organs.D_Governance.organs.consensus_mechanism import (
+    ConsensusMechanism,
+    ConsensusProposal,
+    ProposalStatus,
+    VoteTally,
+    VoteType,
+)
 from organs.D_Governance.organs.governance_engine import (
     ConflictResolution,
     GovernanceEngine,
@@ -28,13 +35,6 @@ from organs.D_Governance.organs.governance_engine import (
     PolicyStatus,
     PolicyType,
     Priority,
-)
-from organs.D_Governance.organs.consensus_mechanism import (
-    ConsensusMechanism,
-    ConsensusProposal,
-    ProposalStatus,
-    VoteTally,
-    VoteType,
 )
 from organs.D_Governance.organs.harvest_scheduler import HarvestEntry as HarvestEntry
 from organs.D_Governance.organs.harvest_scheduler import HarvestScheduler as HarvestScheduler

@@ -568,7 +568,7 @@ class AutoExecutor:
                 result.message,
             )
 
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             execution.status = ExecutionStatus.FAILED
             execution.error_message = str(exc)
             execution.completed_at = self._now()
@@ -618,7 +618,7 @@ class AutoExecutor:
 
             _log.info("[AutoExecutor] rolled back execution %s", execution_id)
 
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             _log.error("[AutoExecutor] rollback failed for execution %s: %s", execution_id, exc)
             execution.error_message = f"Rollback failed: {exc}"
 
@@ -696,7 +696,7 @@ class AutoExecutor:
                 message=f"Executed policy rule: {target}",
                 data=result,
             )
-        except Exception:
+        except Exception:  # noqa: BLE001
             # Not a policy, try other execution methods
             pass
 

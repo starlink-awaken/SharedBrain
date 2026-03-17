@@ -9,6 +9,8 @@ Authority: organs/D-Excretion/AGENTS.md
 """
 from __future__ import annotations
 
+from organs.D_Excretion.organs.archive_index import ArchiveIndex, IndexDocument, SearchResult
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,13 +21,17 @@ from __future__ import annotations
 # =============================================================================
 from organs.D_Excretion.organs.archive_manager import ArchiveManager
 from organs.D_Excretion.organs.archive_policy import ArchivePolicy
-from organs.D_Excretion.organs.archive_index import ArchiveIndex, IndexDocument, SearchResult
 from organs.D_Excretion.organs.garbage_collector import GarbageCollector
-from organs.D_Excretion.organs.incremental_gc import IncrementalGC, GCConfig, GCPhase, GCStats
+from organs.D_Excretion.organs.incremental_gc import GCConfig, GCPhase, GCStats, IncrementalGC
 from organs.D_Excretion.organs.knowledge_distiller import KnowledgeDistiller
-from organs.D_Excretion.organs.lifecycle_engine import LifecycleEngine, LifecycleItem, LifecyclePolicy, LifecycleState
+from organs.D_Excretion.organs.lifecycle_engine import (
+    LifecycleEngine,
+    LifecycleItem,
+    LifecyclePolicy,
+    LifecycleState,
+)
 from organs.D_Excretion.organs.lysosome_protocol import LysosomeProtocol
-from organs.D_Excretion.organs.tiered_storage import TieredStorage, StorageTier
+from organs.D_Excretion.organs.tiered_storage import StorageTier, TieredStorage
 
 __all__ = [
     "ArchiveManager",

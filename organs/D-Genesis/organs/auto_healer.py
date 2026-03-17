@@ -12,10 +12,10 @@ Summary: '自动化自愈闭环 (AutoHealer)：协调 EgoEngine, RefactoringEngi
 
 import logging
 import os
+import shutil
 import subprocess
 import tempfile
-import shutil
-from typing import Any, List, Optional
+from typing import Any
 
 from organs.D_Genesis.organs.refactoring_engine import RefactoringEngine
 
@@ -57,20 +57,20 @@ class AutoHealer:
             _log.warning(f"❌ [AutoHealer] Sandbox validation failed: {report}")
             return {"status": "failed", "report": report}
 
-    def _identify_related_tests(self, file_path: str) -> List[str]:
+    def _identify_related_tests(self, file_path: str) -> list[str]:
         """[Evolution V4] 使用 grep 搜索导入了该文件的测试。"""
         related = []
         base_name = os.path.basename(file_path)
         module_name = base_name.replace(".py", "")
-        
+
         project_root = self._get_repo_root()
         search_dir = os.path.join(project_root, "tests")
-        
+
         # 尝试通过文件名匹配
         test_file_name = f"test_{base_name}"
         # 特殊处理：如果原文件名带 dash，测试可能用 underscore
         alt_test_file_name = f"test_{base_name.replace('-', '_')}"
-        
+
         # 尝试通过 grep 搜索导入语句
         try:
             # 搜索 "import <module>" 或 "from <module> import"
@@ -79,17 +79,17 @@ class AutoHealer:
             related.extend(output)
         except subprocess.CalledProcessError:
             pass # No matches found
-            
+
         # 补充：如果文件名直接匹配也加上
         for root, _, files in os.walk(search_dir):
             if test_file_name in files:
                 related.append(os.path.join(root, test_file_name))
             elif alt_test_file_name in files:
                 related.append(os.path.join(root, alt_test_file_name))
-        
+
         return list(set(related)) # Deduplicate
 
-    def _run_sandbox_validation(self, file_path: str, proposed_code: str, related_tests: Optional[List[str]] = None) -> tuple[bool, str]:
+    def _run_sandbox_validation(self, file_path: str, proposed_code: str, related_tests: list[str] | None = None) -> tuple[bool, str]:
         """在隔离目录中运行语法检查和 Pytest。"""
         with tempfile.TemporaryDirectory() as sandbox:
             # 1. 写入修复后的代码
@@ -105,19 +105,27 @@ class AutoHealer:
 
             # 3. 运行关联测试 (如果提供)
             if related_tests:
-                # 强力注入：确保沙盒路径在 PYTHONPATH 最前面
-                env = os.environ.copy()
-                env["PYTHONPATH"] = f"{sandbox}:{env.get('PYTHONPATH', '')}"
-                
                 reports = []
                 for t in related_tests:
-                    _log.info(f"🧪 [AutoHealer] Running test: {os.path.basename(t)}")
-                    # 仅运行特定的测试文件
-                    test_res = subprocess.run(["pytest", t], capture_output=True, text=True, env=env)
+                    t_name = os.path.basename(t)
+                    sandbox_test = os.path.join(sandbox, t_name)
+                    # 将测试文件也拷贝到沙盒
+                    shutil.copy(t, sandbox_test)
+
+                    _log.info(f"🧪 [AutoHealer] Running test: {t_name}")
+                    # 在沙盒目录下运行 pytest，这样当前目录就是沙盒，方便 import
+                    test_res = subprocess.run(
+                        ["pytest", t_name],
+                        capture_output=True,
+                        text=True,
+                        cwd=sandbox
+                    )
+
                     if test_res.returncode != 0:
-                        return False, f"Pytest logic failure in {os.path.basename(t)}: {test_res.stdout}\n{test_res.stderr}"
-                    reports.append(f"Test {os.path.basename(t)} passed.")
-                
+                        return False, f"Pytest logic failure in {t_name}: {test_res.stdout}\n{test_res.stderr}"
+
+                    reports.append(f"Test {t_name} passed.")
+
                 return True, f"Syntax check and logic validation passed. Details: {'; '.join(reports)}"
 
             return True, "Syntax check passed (no related tests found)."

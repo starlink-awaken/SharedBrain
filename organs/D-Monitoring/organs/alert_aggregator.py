@@ -26,13 +26,12 @@ import logging
 import sqlite3
 import time
 from dataclasses import dataclass, field
-from datetime import datetime
 from enum import Enum
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from nucleus.membrane.base_membrane import BaseMembrane
 from nucleus.interfaces.managed_connection import managed_connection
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -274,7 +273,6 @@ class AlertAggregator(BaseMembrane):
 
     def _init_db(self) -> None:
         """Initialize the database schema."""
-        import json
 
         with managed_connection(sqlite3.connect(self._db_path)) as conn:
             conn.executescript(_DDL)
@@ -514,7 +512,6 @@ class AlertAggregator(BaseMembrane):
         Returns:
             True if silenced, False otherwise
         """
-        import json
 
         now = time.time()
         rules = self.list_silence_rules(active_only=True)

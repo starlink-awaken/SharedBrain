@@ -24,7 +24,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Excretion ∧ implements(e, IncrementalGC)}
 # 功能 ⊢ {Incremental_GC, Init_GC, Validate_Collector}
 # =============================================================================
-import asyncio
 import enum
 import logging
 import os
@@ -32,8 +31,7 @@ import sqlite3
 import threading
 import time
 from collections import deque
-from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
