@@ -2,19 +2,21 @@
 ---
 Type: Tool
 Status: ACTIVE
-Version: 2.0.0
+Version: 2.1.0
 Owner: "@Prime"
 Layer: L0
-Summary: Real-time BOS-URI pulse monitor & system dashboard.
+Summary: Real-time BOS-URI pulse monitor & system dashboard with Neuro-Viz.
 ---
 """
 import time
+from collections import Counter
 from collections.abc import Mapping
 
 from rich.console import Group
 from rich.layout import Layout
 from rich.live import Live
 from rich.panel import Panel
+from rich.table import Table
 
 from .api_client import DaemonConnectionError, bos_call
 from .ui import console, create_table
@@ -44,20 +46,21 @@ def register_pulse_parser(subparsers):
     monitor_p.add_argument("--interval", type=float, default=1.0, help="Refresh interval")
 
 
-def get_pulse_table(limit: int = 20) -> Panel:
-    """Fetch recent logs and return a populated table."""
+def get_pulse_table(limit: int = 20) -> tuple[Panel, Counter]:
+    """Fetch recent logs and return (table_panel, node_call_counter)."""
+    node_counter = Counter()
     try:
         result = bos_call("bos://execution/log", {"limit": limit})
     except (DaemonConnectionError, OSError, ValueError) as error:
-        return _panel_for_daemon_error("BOS-URI Pulse Stream", "Pulse Error", error)
+        return _panel_for_daemon_error("BOS-URI Pulse Stream", "Pulse Error", error), node_counter
 
     if not isinstance(result, Mapping) or result.get("status") != "success":
         message = result.get("message", "unknown error") if isinstance(result, Mapping) else "invalid response"
-        return Panel(f"[red]Error fetching logs: {message}[/]", title="BOS-URI Pulse Stream")
+        return Panel(f"[red]Error fetching logs: {message}[/]", title="BOS-URI Pulse Stream"), node_counter
 
     logs = result.get("logs", [])
     if not logs:
-        return Panel("[yellow]No pulses detected yet...[/]", title="BOS-URI Pulse Stream")
+        return Panel("[yellow]No pulses detected yet...[/]", title="BOS-URI Pulse Stream"), node_counter
 
     logs.sort(key=lambda x: x.get("timestamp", 0))
     table = create_table(
@@ -81,8 +84,13 @@ def get_pulse_table(limit: int = 20) -> Panel:
             else "—"
         )
         table.add_row(ts, trace_id, uri, status_fmt, eu_cost)
+        
+        # Extract target domain for topology
+        if "bos://" in uri:
+            domain = uri.split("://")[1].split("/")[0]
+            node_counter[domain] += 1
 
-    return Panel(table, title="[bold cyan]BOS-URI Pulse Stream", border_style="cyan")
+    return Panel(table, title="[bold cyan]BOS-URI Pulse Stream", border_style="cyan"), node_counter
 
 
 def get_economy_panel() -> Panel:
@@ -93,22 +101,17 @@ def get_economy_panel() -> Panel:
         return _panel_for_daemon_error("Homeostasis", "Homeostasis Error", error)
 
     if not isinstance(res, Mapping) or res.get("status") != "success":
-        message = res.get("message", "unknown error") if isinstance(res, Mapping) else "invalid response"
-        return Panel(f"[red]EgoEngine unreachable: {message}[/]", title="Homeostasis")
+        return Panel("[red]EgoEngine unreachable[/]", title="Homeostasis")
 
     data = res.get("state", {})
     motivation = res.get("motivation", "UNKNOWN")
     eu_balance = data.get("eu_balance", 0.0)
     failed_count = data.get("failed_tasks_count", 0)
 
-    # Color coding for motivation
     mot_color = "green"
-    if motivation == "SURVIVE":
-        mot_color = "red"
-    elif motivation == "HEAL":
-        mot_color = "magenta"
-    elif motivation == "EXPLORE":
-        mot_color = "cyan"
+    if motivation == "SURVIVE": mot_color = "red"
+    elif motivation == "HEAL": mot_color = "magenta"
+    elif motivation == "EXPLORE": mot_color = "cyan"
 
     content = Group(
         f"💰 [bold]Balance:[/]  [green]{eu_balance:.2f} EU[/]",
@@ -119,22 +122,26 @@ def get_economy_panel() -> Panel:
     return Panel(content, title="[bold yellow]Homeostasis", border_style="yellow")
 
 
-def get_topology_panel() -> Panel:
-    """Fetch neural topology facts and render ASCII graph."""
-    try:
-        res = bos_call("bos://gateway/p2p/query_facts", {"pred": "depends_on"})
-        facts = res.get("results", []) if isinstance(res, dict) else []
+def get_topology_panel(node_counter: Counter) -> Panel:
+    """Render a heatmap-based Neuro-Topology."""
+    core_domains = ["gateway", "execution", "memory", "genesis", "economy", "immunity"]
+    
+    lines = []
+    lines.append("[bold white]Nucleus Central[/]")
+    lines.append("   │")
+    
+    for domain in core_domains:
+        count = node_counter.get(domain, 0)
+        # Heatmap logic
+        color = "dim white"
+        if count > 10: color = "bold red"
+        elif count > 5: color = "bold yellow"
+        elif count > 0: color = "bold green"
         
-        if not facts:
-            return Panel("[dim italic]Discovery in progress...[/]", title="Neural Topology")
-
-        lines = []
-        for f in facts[:5]:
-            lines.append(f" {f.get('sub')} ➔ {f.get('obj')}")
+        indicator = "◈" if count > 0 else "◇"
+        lines.append(f"   └── [{color}]{indicator} {domain.upper():<10}[/] [dim]({count} pulses)[/]")
         
-        return Panel("\n".join(lines), title="[bold blue]Neural Topology", border_style="blue")
-    except (DaemonConnectionError, OSError, ValueError):
-        return Panel("[red]Topology Offline[/]", title="Neural Topology")
+    return Panel("\n".join(lines), title="[bold blue]Neuro-Topology Heatmap", border_style="blue")
 
 
 def make_layout() -> Layout:
@@ -149,7 +156,7 @@ def make_layout() -> Layout:
     )
     layout["sidebar"].split_column(
         Layout(name="homeostasis", ratio=1),
-        Layout(name="topology", ratio=1),
+        Layout(name="topology", ratio=2),
     )
     return layout
 
@@ -157,22 +164,21 @@ def make_layout() -> Layout:
 def handle_pulse(args) -> None:
     """Handle 'bos pulse' or 'bos monitor'."""
     if getattr(args, "command", "") == "monitor" or args.follow:
-        # Run TUI
         layout = make_layout()
         layout["header"].update(
-            Panel("[bold cyan]SharedBrain B-OS System Monitor[/]", border_style="blue")
+            Panel("[bold cyan]SharedBrain B-OS Sovereign Evolution Monitor[/]", border_style="blue")
         )
 
         with Live(layout, refresh_per_second=4, screen=True):
             try:
                 while True:
-                    layout["pulse"].update(get_pulse_table())
+                    pulse_panel, node_counter = get_pulse_table()
+                    layout["pulse"].update(pulse_panel)
                     layout["sidebar"]["homeostasis"].update(get_economy_panel())
-                    layout["sidebar"]["topology"].update(get_topology_panel())
+                    layout["sidebar"]["topology"].update(get_topology_panel(node_counter))
                     time.sleep(getattr(args, "interval", 1.0))
             except KeyboardInterrupt:
                 pass
     else:
-        # Single shot
-        panel = get_pulse_table(args.limit)
+        panel, _ = get_pulse_table(args.limit)
         console.print(panel)
