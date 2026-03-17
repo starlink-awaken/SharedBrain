@@ -4,7 +4,7 @@ from __future__ import annotations
 ---
 Type: Module
 Status: ACTIVE
-Version: 1.0.0
+Version: 1.1.0
 Owner: "@Builder"
 Layer: L3
 Summary: CommitteeHall — The sovereign deliberation hub for multi-agent governance and RFC management.
@@ -20,7 +20,7 @@ from typing import Any, Dict, List, Optional
 from .committee import Committee, CommitteeRole, DecisionAuthority, RoleType
 
 # ─────────────────────────────────────────────────────────────────────────────
-# RFC Protocol
+# Enums
 # ─────────────────────────────────────────────────────────────────────────────
 
 class RFCStatus(StrEnum):
@@ -30,6 +30,16 @@ class RFCStatus(StrEnum):
     REJECTED = "rejected"
     IMPLEMENTED = "implemented"
     CANCELLED = "cancelled"
+
+class DecisionMode(StrEnum):
+    CONSENSUS = "consensus"      # Everyone must approve
+    VOTING = "voting"            # Weighted majority
+    SIMULATION = "simulation"    # Compare sandbox results
+    STATIC_RULE = "static_rule"  # Rule-based validation (SOUL.md)
+
+# ─────────────────────────────────────────────────────────────────────────────
+# RFC Protocol
+# ─────────────────────────────────────────────────────────────────────────────
 
 @dataclass
 class RFC:
@@ -62,6 +72,7 @@ class CommitteeHall:
         )
         self._init_sovereign_roles()
         self._rfcs: Dict[str, RFC] = {}
+        self._audit_logs: Dict[str, List[Dict[str, Any]]] = {}
 
     def _init_sovereign_roles(self):
         """Initialise the trinity of sovereign roles: @Builder, @Devil, @Sage."""
@@ -118,6 +129,8 @@ class CommitteeHall:
     def submit_rfc(self, rfc: RFC) -> str:
         """Submit a new RFC to the hall."""
         self._rfcs[rfc.rfc_id] = rfc
+        self._audit_logs[rfc.rfc_id] = []
+        self._log_event(rfc.rfc_id, "RFC_SUBMITTED", f"RFC '{rfc.title}' submitted by {rfc.proposer}")
         return rfc.rfc_id
 
     def get_rfc(self, rfc_id: str) -> Optional[RFC]:
@@ -129,3 +142,55 @@ class CommitteeHall:
         rfc = self.get_rfc(rfc_id)
         if rfc:
             rfc.status = RFCStatus.DELIBERATING
+            self._log_event(rfc_id, "DELIBERATION_STARTED", "Deliberation hall opened for roles.")
+
+    def cast_vote(self, rfc_id: str, role_name: str, vote: str, perspective: str):
+        """Cast a vote and provide a perspective for an RFC."""
+        rfc = self.get_rfc(rfc_id)
+        if not rfc:
+            raise ValueError(f"RFC {rfc_id} not found")
+        
+        rfc.votes[role_name] = vote
+        rfc.perspectives[role_name] = perspective
+        self._log_event(rfc_id, "VOTE_CAST", f"Role {role_name} voted {vote}: {perspective}")
+
+    def evaluate_rfc(self, rfc_id: str, mode: DecisionMode = DecisionMode.CONSENSUS) -> bool:
+        """Evaluate the RFC based on the chosen decision mode."""
+        rfc = self.get_rfc(rfc_id)
+        if not rfc:
+            raise ValueError(f"RFC {rfc_id} not found")
+
+        active_roles = self.get_role_names()
+        votes = [rfc.votes.get(role) for role in active_roles if role in rfc.votes]
+        
+        if len(votes) < len(active_roles):
+            self._log_event(rfc_id, "EVALUATION_FAILED", "Incomplete votes from sovereign roles.")
+            return False
+
+        approved = False
+        if mode == DecisionMode.CONSENSUS:
+            approved = all(v == "approve" for v in votes)
+        elif mode == DecisionMode.VOTING:
+            # Simple majority for now, could use decision_weight
+            approved = votes.count("approve") > len(votes) / 2
+        
+        if approved:
+            rfc.status = RFCStatus.APPROVED
+            self._log_event(rfc_id, "RFC_APPROVED", f"RFC approved via {mode} mode.")
+        else:
+            rfc.status = RFCStatus.REJECTED
+            self._log_event(rfc_id, "RFC_REJECTED", f"RFC rejected via {mode} mode.")
+            
+        return approved
+
+    def get_audit_logs(self, rfc_id: str) -> List[Dict[str, Any]]:
+        """Return the deliberation audit trail for an RFC."""
+        return self._audit_logs.get(rfc_id, [])
+
+    def _log_event(self, rfc_id: str, event_type: str, message: str):
+        if rfc_id in self._audit_logs:
+            self._audit_logs[rfc_id].append({
+                "timestamp": time.time(),
+                "type": event_type,
+                "message": message
+            })
