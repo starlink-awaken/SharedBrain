@@ -53,6 +53,24 @@ def register_economy_routes(router: Any) -> None:
     router.register("economy", "market", _economy_extension_handler)
     router.register("economy", "reputation", _economy_extension_handler)
 
+    # ── [Evolution V4] AMM (Automated Market Maker) ──────────────────────────
+    async def _amm_handler(uri: str, params: dict | None = None) -> Any:
+        """Routes to D-Economy AMM functions."""
+        try:
+            mod = importlib.import_module("organs.D_Economy.organs.amm_controller")
+            # We use a singleton-like pattern or create a new one (BaseMembrane handles registration)
+            controller = mod.AMMController()
+            parsed = BOSUri.parse(uri)
+            action = parsed.action or "status"
+            return controller.call(action, params or {})
+        except Exception as exc:
+            return {"status": "error", "message": f"AMM handler error: {exc}"}
+
+    router.register("economy", "amm", _amm_handler)
+    router.register("economy", "amm/swap", _amm_handler)
+    router.register("economy", "amm/status", _amm_handler)
+    router.register("economy", "amm/add_liquidity", _amm_handler)
+
     # ── economy ledger domain ─────────────────────────────────────────────
     async def _economy_ledger_handler(uri: str, params: dict | None = None) -> Any:
         """Lazy handler — routes to D-Economy/EnergyLedger."""
