@@ -20,7 +20,7 @@
 
 ### 2.2: AutoHealer 生产级升级
 - [ ] Task: 对接真实测试运行器 (Pytest Runner) 进入自愈沙盒。
-- [ ] Sub-task: 实装“影响范围分析器”，自动定位受损代码的关联测试。
+- [x] Sub-task: 实装“影响范围分析器”，自动定位受损代码的关联测试。
 
 ### 任务 2.3: 核验
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Economy & Healing' (Protocol in workflow.md)
