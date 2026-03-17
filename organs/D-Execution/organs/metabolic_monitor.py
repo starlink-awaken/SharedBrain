@@ -87,9 +87,31 @@ class MetabolicMonitor(BaseMembrane):
             return False
 
     def _apply_linux_cgroup(self, pid: int, cpu_limit: float):
-        """[Placeholder] 未来实装 Linux cgroups v2 接口。"""
-        # TODO: 真正写入 /sys/fs/cgroup/sharedbrain/...
-        _log.debug(f"[MetabolicMonitor] Linux cgroup stub for PID {pid} (limit={cpu_limit})")
+        """[RFC-019] 尝试通过 Linux cgroups v2 施加硬隔离。"""
+        try:
+            # 假定系统使用 cgroup v2，并且有适当权限写入一个特定目录
+            cgroup_base = "/sys/fs/cgroup/sharedbrain"
+            
+            # 如果不存在基础目录，这可能需要 root 权限在初始化时创建，这里只做“尽力而为”的容错
+            if not os.path.exists(cgroup_base):
+                _log.debug(f"[MetabolicMonitor] Cgroup base {cgroup_base} not found. Skipping hard isolation.")
+                return
+
+            cgroup_path = os.path.join(cgroup_base, f"particle_{pid}")
+            os.makedirs(cgroup_path, exist_ok=True)
+            
+            # 将 PID 加入该 cgroup
+            with open(os.path.join(cgroup_path, "cgroup.procs"), "w") as f:
+                f.write(str(pid))
+                
+            # 限制 CPU 使用率 (e.g., 50% = 50000 100000)
+            quota = int(cpu_limit * 100000)
+            with open(os.path.join(cgroup_path, "cpu.max"), "w") as f:
+                f.write(f"{quota} 100000")
+                
+            _log.info(f"🛡️ [MetabolicMonitor] Applied cgroups hard shield to PID {pid} (limit={cpu_limit})")
+        except (OSError, PermissionError) as e:
+            _log.warning(f"⚠️ [MetabolicMonitor] Failed to apply cgroup limit to PID {pid}: {e}")
 
     def settle(self, particle: IntentParticle) -> bool:
         """

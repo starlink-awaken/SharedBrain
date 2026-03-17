@@ -62,7 +62,7 @@ Keywords: [execution, orchestration, worker, symphony, task, scheduling, intent,
 | `organs/snapshot_manager.py` | 快照管理器 | 修改执行态快照 |
 | `organs/structural_merger.py` | 结构合并器 | 修改结构化输出合并 |
 | `organs/output_reshaper.py` | 输出格式重塑器 | 修改执行结果格式化 |
-| `organs/metabolic_monitor.py` | 代谢监控器 | 修改资源消耗监控 |
+| `organs/metabolic_monitor.py` | 代谢监控器，管理进程隔离盾 (Cgroups/Nice) | 修改资源消耗监控与物理隔离逻辑时 |
 | `organs/nks_task_planner.py` | NKS 任务规划器 | 修改基于知识图的任务规划 |
 | `organs/main_controller.py` | 域主控制器 | 修改域级生命周期 |
 | `organs/workspace_manager.py` | 工作空间管理器 | 修改工作空间创建/隔离 |

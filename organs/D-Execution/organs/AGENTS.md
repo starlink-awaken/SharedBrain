@@ -65,7 +65,7 @@ SharedBrain/
 | 任务数据库 | `init_task_db.py`, `task_manager.py`, `task_context.py` | DB 初始化 → 管理 → 上下文 |
 | 语义处理 | `semantic_index.py`, `semantic_matcher.py`, `semantic_orchestrator.py` | 索引 → 匹配 → 编排 |
 | 感知层 | `perception_manager.py` | 环境感知入口 |
-| 代谢监控 | `metabolic_monitor.py` | 系统健康指标 |
+| 代谢监控 | `metabolic_monitor.py` | 系统健康指标与物理进程隔离 (Cgroups) |
 | 输出整形 | `output_reshaper.py` | 统一输出格式 |
 | 消息清理 | `message_janitor.py`, `distributed_message_janitor.py` | 本地 + 分布式 |
 | 蜂群生命周期 | `swarm_lifecycle_manager.py` | 多节点集群管理 |

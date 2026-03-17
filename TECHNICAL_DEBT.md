@@ -9,19 +9,19 @@ This document tracks identified technical debt, mocks, and structural TODOs that
 | DEBT-001 | AgentOrchestrator | `@Devil` review persona uses LLM but needs better conflict resolution logic. | Improve Prompt and integrate with D-Logos. | Medium | [~] |
 | DEBT-002 | BOS Swarm | Passive worker uses `time.sleep` for work simulation. | Integrate with real executor and EU metabolic tax. | Low | [~] |
 | DEBT-003 | PeerDiscovery | `ping` uses DHT RPC but relies on `asyncio.run` (sync bridge). | Migrate entire discovery to full async. | Low | [~] |
-| DEBT-004 | MetabolicMonitor | Relies on system-wide `psutil` instead of per-organ isolation. | Implement cgroups or process-level resource tracking. | High | [ ] |
+| DEBT-004 | MetabolicMonitor | Relies on system-wide `psutil` instead of per-organ isolation. | Implement cgroups or process-level resource tracking. | High | [x] (Resolved in TRK-019/Omega) |
 
 ## 2. Structural TODOs
 
 | ID | Component | Description | Priority | Status |
 |----|-----------|-------------|----------|--------|
-| TODO-001 | AutoFixEngine | Missing direct integration with Quality Probe for batch fixes. | Medium | [ ] |
+| TODO-001 | AutoFixEngine | Missing direct integration with Quality Probe for batch fixes. | Medium | [x] (Resolved via AutoHealer v2.1) |
 | TODO-002 | AlignmentEngine | Configurable fail-open/fail-closed via SOUL not implemented. | Medium | [ ] |
 | TODO-003 | ExecutionScheduler | Future archive integration for vision results. | Low | [ ] |
 
 ## 3. Implementation Inconsistencies
 
-- **LLM Provider Redundancy**: Duplicate implementations in `nucleus` and `organs/D-Execution`. (Unified partially in Phase 2).
+- **LLM Provider Redundancy**: Duplicate implementations in `nucleus` and `organs/D-Execution`. (Unified completely in TRK-019).
 - **Import Topology**: Active `bin/` entrypoints now route direct-mode path setup through local `bootstrap.py` helpers; remaining `sys.path` mutation is centralized there.
 
 ## 4. Remediation Log
@@ -35,7 +35,7 @@ This document tracks identified technical debt, mocks, and structural TODOs that
 - ✅ Replaced simulated `ping` with DHT RPC check.
 
 ### 2026-03-14 (Geek Audit Phase 3)
-- [ ] **CLI Fragmentation**: Current system has `bin/bos_cli.py` (simple) and `bin/bos_cli/main.py` (advanced). Need to unify into a single high-performance `bos` entrypoint.
+- [x] **CLI Fragmentation**: Current system has `bin/bos_cli.py` (simple) and `bin/bos_cli/main.py` (advanced). Need to unify into a single high-performance `bos` entrypoint. (Resolved in TRK-018)
 - [x] **Registry Cold Start**: Daemon startup fails if registries (Synapse, etc.) are unavailable. (Resolved in TRK-022 via Standalone Mode and Fail-soft Discovery)
 - [x] **P2P Query Congestion**: Concurrent `query_facts` lacks rate-limiting across the swarm. (Resolved in TRK-021 via Token Bucket & Circuit Breaker)
 
