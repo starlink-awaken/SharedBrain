@@ -1,31 +1,19 @@
 # Implementation Plan: Omni-Sovereign Swarm & Proactive Healing (TRK-024-EVO)
 
-## Phase 1: Swarm Infrastructure & Nectar AMM
-- [ ] Task: Implement `bos init --cluster` command logic for automated multi-node setup.
-    - [ ] Create CLI parser updates for the cluster flag.
-    - [ ] Implement automated P2P discovery and join sequence.
-- [ ] Task: Develop cross-node state synchronization protocol for Federated Memory.
-    - [ ] Implement incremental CRDT sync for cluster-wide consistency.
-- [ ] Task: Implement Nectar AMM core (Constant Product Market Maker) for autonomous EU trading.
-    - [ ] Create `NectarPool` logic for liquidity and price discovery.
-    - [ ] Integrate EU-to-Nectar exchange in the Federation Ledger.
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Swarm Infrastructure' (Protocol in workflow.md)
+## Phase 1: 联邦免疫协议实装 (Federated Immunity)
+- [~] Task: 在 `D-Gateway` 中实装 `bos://gateway/swarm/heal` 接口。
+- [ ] Task: 扩展 `AutoHealer`，支持将成功的修复结果发布为联邦事实 (Facts)。
+- [ ] Sub-task: 编写单元测试验证跨节点故障消息的序列化与路由。
 
-## Phase 2: Universal Storage & Physical Isolation
-- [ ] Task: Implement Universal Storage DAL (Relational, KV, Blob).
-    - [ ] Define `IStorageProvider` interfaces.
-    - [ ] Implement SQLiteRelationalProvider and FileBlobProvider.
-    - [ ] Refactor `FactGraph` to utilize the new DAL.
-- [ ] Task: Implement Cgroup-level physical resource isolation.
-    - [ ] Develop Linux-native Cgroup v2 controller for CPU/MEM limits.
-    - [ ] Implement cross-platform container-based isolation wrapper for Darwin support.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Storage & Isolation' (Protocol in workflow.md)
+## Phase 2: 分布式委员会协同 (Distributed Deliberation)
+- [ ] Task: 允许 `CommitteeHall` 发起跨节点的 `RemoteVote` 请求。
+- [ ] Task: 实现基于声誉值的加权投票聚合算法。
 
-## Phase 3: Predictive Healing & Spontaneous Evolution
-- [ ] Task: Integrate local ML anomaly detection for failure prediction.
-    - [ ] Implement time-series data collector for metabolic metrics.
-    - [ ] Integrate Ollama inference circuit for "Metabolic Storm" prediction.
-- [ ] Task: Establish "Spontaneous Evolution" protocols.
-    - [ ] Implement low-load detection and autonomous refactoring triggers.
-    - [ ] Integrate Committee deliberation for auto-generated refactoring RFCs.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Proactive Evolution' (Protocol in workflow.md)
+## Phase 3: 全域免疫系统闭环 (Omega Immunity)
+- [ ] Task: 触发一次真实的“联邦协同自愈”实验：节点 A 故障 -> 节点 B 诊断 -> 全局补丁生效。
+- [ ] Sub-task: 在 `bos monitor` 中展示跨节点的“治疗脉冲”。
+
+## Phase 4: 全量交付与 Epoch Omega 达成
+- [ ] Task: 运行全量回归测试。
+- [ ] Task: 更新 `SOUL.md` 和 `README.md`，宣告 Epoch Omega 达成。
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Epoch Omega' (Protocol in workflow.md)
