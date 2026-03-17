@@ -20,10 +20,9 @@ import threading
 import time
 import uuid
 from dataclasses import dataclass, field
-from typing import Any, Protocol, runtime_checkable, Callable, TypeVar, Coroutine
+from typing import Any, Protocol, runtime_checkable
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-from nucleus.Z_Microkernel.organs.async_utils import run_sync
 
 _log = logging.getLogger(__name__)
 
@@ -138,13 +137,31 @@ class NodeRecord:
     capabilities: list[str] = field(default_factory=list)
     registered_at: float = field(default_factory=time.time)
 
+
+@dataclass
+class RemoteNode:
+    """Lightweight representation of a remote federation peer."""
+    node_id: str
+    endpoint: str
+    online: bool = True
+    latency_ms: float = 50.0
+
+
+@dataclass
+class RoutingDecision:
+    """Outcome of a federation routing evaluation."""
+    local: bool
+    target_node: RemoteNode | NodeRecord | None
+    reason: str
+    estimated_latency_ms: float = 0.0
+
 @runtime_checkable
 class AsyncHTTPClient(Protocol):
     async def post(self, url: str, json: dict, timeout: float) -> Any: ...
     async def get(self, url: str, timeout: float) -> Any: ...
 
 class FederationRouter(BaseMembrane):
-    def __init__(self, http_client: AsyncHTTPClient | None = None, timeout_s: float = 10.0) -> None:
+    def __init__(self, http_client: AsyncHTTPClient | None = None, timeout_s: float = 10.0, max_retries: int = 3) -> None:
         super().__init__(metadata_path="organs/D-Gateway/organs/federation_router.py")
         self._nodes: dict[str, NodeRecord] = {}
         self._breakers: dict[str, _CircuitBreaker] = {}
@@ -152,15 +169,122 @@ class FederationRouter(BaseMembrane):
         self._limiter = TokenBucket(capacity=100, fill_rate=50)
         self._http = http_client
         self._timeout = timeout_s
+        self._max_retries = max_retries
 
     def register_node(self, node_id: str, endpoint: str, capabilities: list[str] | None = None) -> None:
         self._nodes[node_id] = NodeRecord(node_id=node_id, endpoint=endpoint.rstrip("/"), capabilities=capabilities or [])
         if node_id not in self._breakers:
             self._breakers[node_id] = _CircuitBreaker()
 
+    def unregister_node(self, node_id: str) -> bool:
+        """Remove a previously registered node. Returns True if found."""
+        removed = self._nodes.pop(node_id, None) is not None
+        self._breakers.pop(node_id, None)
+        return removed
+
+    def list_nodes(self) -> list[NodeRecord]:
+        """Return a snapshot of all registered nodes."""
+        return list(self._nodes.values())
+
+    async def health_check(self, node_id: str) -> bool:
+        """Probe a registered node's health endpoint. Returns False on any error."""
+        record = self._nodes.get(node_id)
+        if record is None:
+            return False
+        try:
+            if self._http is not None:
+                resp = await self._http.get(f"{record.endpoint}/health", timeout=self._timeout)
+                # Support both httpx-style (.status_code) and stdlib-style (.status)
+                for attr in ("status_code", "status"):
+                    code = getattr(resp, attr, None)
+                    if isinstance(code, int):
+                        return code == 200
+                # Mock/unknown client — treat non-exception as success
+                return True
+            # stdlib fallback
+            import urllib.request
+            req = urllib.request.Request(f"{record.endpoint}/health", method="GET")
+            with urllib.request.urlopen(req, timeout=self._timeout) as r:  # noqa: S310
+                return r.status == 200
+        except Exception:  # noqa: BLE001
+            breaker = self._breakers.get(node_id)
+            if breaker:
+                breaker.record_failure()
+            return False
+
+    def router_health_check(self) -> dict[str, Any]:
+        """Detailed health status across all registered nodes and breakers."""
+        cb_states: dict[str, str] = {}
+        degraded = False
+        for nid, breaker in self._breakers.items():
+            # Determine effective state from both _state and open_until
+            if breaker.open_until > 0 and breaker.open_until > time.monotonic():
+                cb_states[nid] = "open"
+                degraded = True
+            elif breaker.open_until > 0 and breaker.open_until <= time.monotonic():
+                cb_states[nid] = "half-open"
+            elif breaker._state == CBState.OPEN:  # noqa: SLF001
+                cb_states[nid] = "open"
+                degraded = True
+            elif breaker._state == CBState.HALF_OPEN:  # noqa: SLF001
+                cb_states[nid] = "half-open"
+            else:
+                cb_states[nid] = "closed"
+
+        status = "degraded" if degraded else "healthy"
+        redis_available: bool | None = None
+        mq = getattr(self, "_message_queue", None)
+        if mq is not None:
+            redis_available = getattr(mq, "is_available", False)
+
+        return {
+            "status": status,
+            "nodes_registered": len(self._nodes),
+            "circuit_breakers": cb_states,
+            "redis_available": redis_available,
+        }
+
+    def route(self, uri: Any) -> RoutingDecision:
+        """Evaluate routing for a parsed BOS-URI. Returns a RoutingDecision."""
+        node_id = getattr(uri, "node_id", None)
+        if node_id is None:
+            return RoutingDecision(local=True, target_node=None, reason="local_preferred")
+
+        record = self._nodes.get(node_id)
+        if record is None:
+            return RoutingDecision(local=True, target_node=None, reason="local_fallback")
+
+        cb = self._breakers.get(node_id)
+        if cb and not cb.can_execute():
+            return RoutingDecision(local=True, target_node=None, reason="local_fallback")
+
+        remote = RemoteNode(node_id=record.node_id, endpoint=record.endpoint, online=True)
+        return RoutingDecision(
+            local=False, target_node=remote, reason="remote_capable",
+            estimated_latency_ms=remote.latency_ms,
+        )
+
+    async def execute_remote(
+        self, node: RemoteNode, uri: Any, payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Forward execution to a remote node with one retry."""
+        url = f"{node.endpoint}/synapse/execute"
+        last_exc: Exception | None = None
+        for attempt in range(2):
+            try:
+                if self._http is not None:
+                    resp = await self._http.post(url, json=payload, timeout=self._timeout)
+                    return resp.json() if hasattr(resp, "json") else resp
+                return {"status": "error", "error": "no http client"}
+            except (TimeoutError, OSError, ConnectionError) as exc:
+                last_exc = exc
+                if attempt == 0:
+                    await asyncio.sleep(0.1)
+        return {"status": "error", "error": str(last_exc), "node_id": node.node_id}
+
     async def route_to_node(self, node_id: str, envelope: Any) -> dict[str, Any]:
         trace = _RequestTrace("route_to_node", node_id=node_id)
-        
+
         # 1. 限流保护
         if not self._limiter.consume():
             _log.warning("Anti-Storm: Rate limit exceeded for outgoing requests")
@@ -169,6 +293,7 @@ class FederationRouter(BaseMembrane):
 
         record = self._nodes.get(node_id)
         if record is None:
+            _metrics.increment("gateway.errors_total", labels={"type": "unknown_node"})
             return {"status": "error", "error": f"Unknown node: {node_id}"}
 
         # 2. 熔断保护
@@ -179,9 +304,9 @@ class FederationRouter(BaseMembrane):
 
         url = f"{record.endpoint}/synapse/accept"
         payload = self._serialise(envelope)
-        
+
         last_exc = None
-        for attempt in range(3):  # 默认 3 次尝试
+        for attempt in range(self._max_retries):  # 默认 3 次尝试
             try:
                 response = await self._post(url, payload)
                 cb.record_success()
@@ -191,11 +316,11 @@ class FederationRouter(BaseMembrane):
             except (TimeoutError, OSError, ConnectionError) as exc:
                 last_exc = exc
                 cb.record_failure()
-                if attempt < 2:  # 如果还有重试机会
+                if attempt < self._max_retries - 1:  # 如果还有重试机会
                     wait_s = (2 ** attempt) + 0.1
                     _log.debug(f"Retrying federation route to {node_id} in {wait_s}s (attempt {attempt+1})")
                     await asyncio.sleep(wait_s)
-        
+
         _metrics.increment("gateway.errors_total", labels={"type": "federation_exhausted"})
         trace.finish("error")
         return {"status": "error", "error": f"Max retries exceeded: {last_exc}"}
@@ -213,7 +338,7 @@ class FederationRouter(BaseMembrane):
             if method == "GET": resp = await self._http.get(url, timeout=self._timeout)
             else: resp = await self._http.post(url, json=payload, timeout=self._timeout)
             return resp.json() if hasattr(resp, "json") else resp
-        
+
         from concurrent.futures import ThreadPoolExecutor
         loop = asyncio.get_running_loop()
         with ThreadPoolExecutor(max_workers=1) as executor:

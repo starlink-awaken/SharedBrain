@@ -381,7 +381,7 @@ def _count_configured_domains() -> int:
 
 def _probe_federation() -> dict[str, Any]:
     """[Evolution V4] Probe P2P federation status via Daemon RPC."""
-    from .api_client import bos_call, DaemonConnectionError
+    from .api_client import DaemonConnectionError, bos_call
     try:
         res = bos_call("bos://gateway/p2p/status", {})
         if res.get("status") == "success":
@@ -391,12 +391,12 @@ def _probe_federation() -> dict[str, Any]:
                 "node_id": res.get("node_id", "?")
             }
         return {"online": False, "node_count": 0}
-    except (DaemonConnectionError, Exception):
+    except (DaemonConnectionError, Exception):  # noqa: BLE001
         return {"online": False, "node_count": 0}
 
 def _probe_federation() -> dict[str, object]:
     """[Evolution V4] Probe P2P federation status via Daemon RPC."""
-    from .api_client import bos_call, DaemonConnectionError
+    from .api_client import DaemonConnectionError, bos_call
     try:
         res = bos_call("bos://gateway/p2p/status", {})
         if res.get("status") == "success":
@@ -406,7 +406,7 @@ def _probe_federation() -> dict[str, object]:
                 "node_id": res.get("node_id", "?")
             }
         return {"online": False, "node_count": 0}
-    except (DaemonConnectionError, Exception):
+    except (DaemonConnectionError, Exception):  # noqa: BLE001
         return {"online": False, "node_count": 0}
 
 
@@ -605,7 +605,7 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
         node_id = fed.get("node_id", "?")
         print(f"Federation:  ● ONLINE ({nodes} nodes) [dim]ID: {node_id}[/]")
     else:
-        print(f"Federation:  ○ STANDALONE [dim](Offline/Local-only)[/]")
+        print("Federation:  ○ STANDALONE [dim](Offline/Local-only)[/]")
     print(f"Uptime:      {uptime}")
     tests_line = f"Tests:       {tests_discovered} discovered  (run status: {tests_status})"
     if tests_note:

@@ -459,7 +459,7 @@ async def heartbeat_loop() -> None:
                         caps,
                         load,
                     )
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001
                     _log.debug("Local discovery registration failed: %s", exc)
 
             router = _get_router()
@@ -468,7 +468,7 @@ async def heartbeat_loop() -> None:
                 try:
                     p2p_status = await router.call("bos://gateway/p2p/status")
                     is_standalone = p2p_status.get("node_count", 0) == 0
-                except Exception:
+                except Exception:  # noqa: BLE001
                     is_standalone = True
 
                 if is_standalone:

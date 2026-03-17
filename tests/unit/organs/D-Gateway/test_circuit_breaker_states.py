@@ -246,7 +246,7 @@ async def test_federation_router_records_failure_on_connection_error():
     """ConnectionError during routing increments the breaker failure count."""
     http = MagicMock()
     http.post = AsyncMock(side_effect=OSError("connection refused"))
-    router = FederationRouter(http_client=http)
+    router = FederationRouter(http_client=http, max_retries=1)
     router.register_node("nodeX", "http://10.0.0.99:9999")
     cb = router._breakers["nodeX"]
 

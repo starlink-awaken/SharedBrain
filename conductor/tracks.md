@@ -106,5 +106,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: Omni-Sovereign Evolution & Multi-Agent Deliberation (TRK-023-EVO)**
+- [~] **Track: Omni-Sovereign Evolution & Multi-Agent Deliberation (TRK-023-EVO)**
 *Link: [./tracks/omni_evolution_deliberation_20260317/](./tracks/omni_evolution_deliberation_20260317/)*

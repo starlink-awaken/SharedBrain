@@ -2,15 +2,16 @@ import ast
 import os
 import sys
 
+
 def check_docstrings(file_path):
-    with open(file_path, 'r', encoding='utf-8') as f:
+    with open(file_path, encoding='utf-8') as f:
         try:
             tree = ast.parse(f.read(), filename=file_path)
         except SyntaxError:
             return []
 
     missing = []
-    
+
     for node in tree.body:
         if isinstance(node, ast.ClassDef) and not node.name.startswith('_'):
             if not ast.get_docstring(node):
@@ -22,7 +23,7 @@ def check_docstrings(file_path):
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and not node.name.startswith('_'):
             if not ast.get_docstring(node):
                 missing.append(f"{file_path} - Function: {node.name}")
-                
+
     return missing
 
 def main():
@@ -34,10 +35,10 @@ def main():
                 full_path = os.path.join(root, file)
                 missing = check_docstrings(full_path)
                 all_missing.extend(missing)
-                
+
     for m in all_missing:
         print(m)
-        
+
     print(f"\nTotal missing docstrings: {len(all_missing)}")
     if len(all_missing) > 0:
         sys.exit(1)

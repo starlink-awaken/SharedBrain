@@ -15,7 +15,7 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from .committee import Committee, CommitteeRole, DecisionAuthority, RoleType
 
@@ -52,9 +52,9 @@ class RFC:
     rfc_id: str = field(default_factory=lambda: str(uuid.uuid4())[:8])
     status: RFCStatus = RFCStatus.DRAFT
     created_at: float = field(default_factory=time.time)
-    metadata: Dict[str, Any] = field(default_factory=dict)
-    votes: Dict[str, str] = field(default_factory=dict)  # role_name -> vote (approve/reject/abstain)
-    perspectives: Dict[str, str] = field(default_factory=dict)  # role_name -> comment
+    metadata: dict[str, Any] = field(default_factory=dict)
+    votes: dict[str, str] = field(default_factory=dict)  # role_name -> vote (approve/reject/abstain)
+    perspectives: dict[str, str] = field(default_factory=dict)  # role_name -> comment
 
 # ─────────────────────────────────────────────────────────────────────────────
 # CommitteeHall
@@ -71,12 +71,12 @@ class CommitteeHall:
             domain="governance"
         )
         self._init_sovereign_roles()
-        self._rfcs: Dict[str, RFC] = {}
-        self._audit_logs: Dict[str, List[Dict[str, Any]]] = {}
+        self._rfcs: dict[str, RFC] = {}
+        self._audit_logs: dict[str, list[dict[str, Any]]] = {}
 
     def _init_sovereign_roles(self):
         """Initialise the trinity of sovereign roles: @Builder, @Devil, @Sage."""
-        
+
         # @Builder — Focus on Engineering & MVP
         self._committee.add_role(CommitteeRole(
             name="@Builder",
@@ -122,7 +122,7 @@ class CommitteeHall:
             agent_prompt_hint="You are @Sage. You prioritize 'Context' and 'Essence'. Focus on the 'Why' and the 'Soul'."
         ))
 
-    def get_role_names(self) -> List[str]:
+    def get_role_names(self) -> list[str]:
         """Return the names of all registered sovereign roles."""
         return self._committee.role_names()
 
@@ -133,7 +133,7 @@ class CommitteeHall:
         self._log_event(rfc.rfc_id, "RFC_SUBMITTED", f"RFC '{rfc.title}' submitted by {rfc.proposer}")
         return rfc.rfc_id
 
-    def get_rfc(self, rfc_id: str) -> Optional[RFC]:
+    def get_rfc(self, rfc_id: str) -> RFC | None:
         """Retrieve an RFC by its unique ID."""
         return self._rfcs.get(rfc_id)
 
@@ -149,7 +149,7 @@ class CommitteeHall:
         rfc = self.get_rfc(rfc_id)
         if not rfc:
             raise ValueError(f"RFC {rfc_id} not found")
-        
+
         rfc.votes[role_name] = vote
         rfc.perspectives[role_name] = perspective
         self._log_event(rfc_id, "VOTE_CAST", f"Role {role_name} voted {vote}: {perspective}")
@@ -162,7 +162,7 @@ class CommitteeHall:
 
         active_roles = self.get_role_names()
         votes = [rfc.votes.get(role) for role in active_roles if role in rfc.votes]
-        
+
         if len(votes) < len(active_roles):
             self._log_event(rfc_id, "EVALUATION_FAILED", "Incomplete votes from sovereign roles.")
             return False
@@ -173,17 +173,17 @@ class CommitteeHall:
         elif mode == DecisionMode.VOTING:
             # Simple majority for now, could use decision_weight
             approved = votes.count("approve") > len(votes) / 2
-        
+
         if approved:
             rfc.status = RFCStatus.APPROVED
             self._log_event(rfc_id, "RFC_APPROVED", f"RFC approved via {mode} mode.")
         else:
             rfc.status = RFCStatus.REJECTED
             self._log_event(rfc_id, "RFC_REJECTED", f"RFC rejected via {mode} mode.")
-            
+
         return approved
 
-    def get_audit_logs(self, rfc_id: str) -> List[Dict[str, Any]]:
+    def get_audit_logs(self, rfc_id: str) -> list[dict[str, Any]]:
         """Return the deliberation audit trail for an RFC."""
         return self._audit_logs.get(rfc_id, [])
 

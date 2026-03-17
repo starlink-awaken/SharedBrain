@@ -44,7 +44,7 @@ from organs.D_Gateway.organs.auth_models import (
     AuthenticationError,
 )
 from organs.D_Gateway.organs.cross_node_router import _retry_with_backoff
-from organs.D_Gateway.organs.federation_router import FederationRouter, _CircuitBreaker
+from organs.D_Gateway.organs.federation_router import CBState, FederationRouter, _CircuitBreaker
 from organs.D_Gateway.organs.oauth2_server import OAuth2Server
 from organs.D_Gateway.organs.rate_limiter import RateLimitConfig, RateLimiter
 from organs.D_Gateway.organs.ws_server import (
@@ -221,6 +221,7 @@ class TestFederationRouterFailover:
         # Force n1 circuit breaker OPEN
         router._breakers["n1"].failure_count = _CircuitBreaker.FAILURE_THRESHOLD
         router._breakers["n1"].open_until = time.monotonic() + 60
+        router._breakers["n1"]._state = CBState.OPEN
 
         # n1 should be blocked
         result_n1 = await router.route_to_node("n1", {"type": "ping"})
