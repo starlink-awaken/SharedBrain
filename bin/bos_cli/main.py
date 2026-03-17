@@ -1474,6 +1474,20 @@ def main():
         default=False,
         help="Output as machine-readable JSON",
     )
+    init_p.add_argument(
+        "--cluster",
+        action="store_true",
+        default=False,
+        help="Initialize as cluster node with federation support",
+    )
+    init_p.add_argument(
+        "--bootstrap",
+        action="append",
+        default=[],
+        metavar="ADDR",
+        help="Bootstrap node address (can be specified multiple times). "
+             "Example: --bootstrap node1:7420 --bootstrap node2:7420",
+    )
     _ = init_p  # noqa: F841
 
     # UX-01: daemon — process lifecycle management (start/stop/status/logs)

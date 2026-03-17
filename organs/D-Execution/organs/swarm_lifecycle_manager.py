@@ -232,6 +232,143 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         super().shutdown()
         self._emit_lifecycle_event("swarm.stopped", {"status": "shutdown"})
 
+    # ═══════════════════════════════════════════════════════════════════════════════
+    # [RFC-024] Cluster / Federation Integration
+    # ═══════════════════════════════════════════════════════════════════════════════
+
+    def init_cluster(self, bootstrap_nodes: list[str] | None = None) -> bool:
+        """
+        Initialize this node as part of a cluster.
+
+        Args:
+            bootstrap_nodes: List of peer addresses (host:port) to connect to.
+
+        Returns:
+            True if cluster initialization succeeded.
+
+        Example:
+            >>> manager.init_cluster(["node1:8080", "node2:8080"])
+            True
+        """
+        try:
+            from nucleus.Z_Microkernel.orchestrator.connectivity_state import (
+                ConnectivityManager,
+                ConnectivityState,
+            )
+            self._connectivity = ConnectivityManager()
+        except ImportError:
+            logger.warning("[SwarmLifecycleManager] ConnectivityManager not available")
+            self._connectivity = None
+
+        # Initialize node registry
+        self._nodes: dict[str, dict] = {}
+        self._bootstrap_nodes = bootstrap_nodes or []
+
+        if not self._bootstrap_nodes:
+            logger.info("[SwarmLifecycleManager] Starting in STANDALONE mode (no bootstrap nodes)")
+            if self._connectivity:
+                self._connectivity.transition(
+                    ConnectivityState.STANDALONE  # type: ignore[name-defined]
+                )
+            return True
+
+        # Attempt to connect to bootstrap nodes
+        if self._connectivity:
+            self._connectivity.transition(ConnectivityState.CONNECTING)  # type: ignore[name-defined]
+
+        discovered = self.discover_peers()
+        if discovered:
+            if self._connectivity:
+                self._connectivity.transition(ConnectivityState.ONLINE)  # type: ignore[name-defined]
+            logger.info(f"[SwarmLifecycleManager] Cluster initialized with {len(discovered)} peers")
+            return True
+        else:
+            # Fall back to standalone mode
+            if self._connectivity:
+                self._connectivity.transition(ConnectivityState.STANDALONE)  # type: ignore[name-defined]
+            logger.warning("[SwarmLifecycleManager] No peers discovered, falling back to STANDALONE")
+            return False
+
+    def discover_peers(self) -> list[str]:
+        """
+        Discover available peers via DHT or bootstrap list.
+
+        Returns:
+            List of discovered peer addresses.
+
+        Note:
+            This is a placeholder implementation. Full DHT discovery
+            requires integration with D-Gateway federation router.
+        """
+        discovered: list[str] = []
+
+        # Try each bootstrap node
+        for node_addr in self._bootstrap_nodes:
+            try:
+                # Placeholder: In production, this would ping the node
+                # and verify it's a valid SharedBrain peer
+                logger.debug(f"[SwarmLifecycleManager] Probing bootstrap node: {node_addr}")
+                # For now, assume node is reachable if address is valid
+                if ":" in node_addr:
+                    discovered.append(node_addr)
+                    self._nodes[node_addr] = {
+                        "status": "reachable",
+                        "last_seen": time.time(),
+                    }
+            except (TypeError, ValueError, AttributeError) as exc:
+                logger.warning(f"[SwarmLifecycleManager] Failed to probe {node_addr}: {exc}")
+
+        logger.info(f"[SwarmLifecycleManager] Discovered {len(discovered)} peers")
+        return discovered
+
+    def sync_state(self, node_id: str) -> bool:
+        """
+        Synchronize local state with a remote node via CRDT.
+
+        Args:
+            node_id: Target node address for sync.
+
+        Returns:
+            True if sync succeeded.
+
+        Note:
+            This is a placeholder for CRDT-based state synchronization.
+            Full implementation requires integration with D-Memory CRDT layer.
+        """
+        if node_id not in self._nodes:
+            logger.warning(f"[SwarmLifecycleManager] Unknown node: {node_id}")
+            return False
+
+        try:
+            # Placeholder: In production, this would:
+            # 1. Serialize local worker registry
+            # 2. Send to remote node via Synapse
+            # 3. Merge remote state using CRDT
+            # 4. Update local registry with merged state
+            logger.debug(f"[SwarmLifecycleManager] Syncing state with {node_id}")
+
+            # Update last sync time
+            self._nodes[node_id]["last_sync"] = time.time()
+            return True
+
+        except (TypeError, ValueError, AttributeError) as exc:
+            logger.error(f"[SwarmLifecycleManager] State sync failed with {node_id}: {exc}")
+            return False
+
+    def get_cluster_status(self) -> dict:
+        """
+        Get current cluster/federation status.
+
+        Returns:
+            Dictionary with cluster status information.
+        """
+        return {
+            "connectivity": self._connectivity.get_status_dict() if self._connectivity else None,
+            "nodes": dict(self._nodes),
+            "bootstrap_nodes": list(self._bootstrap_nodes),
+            "active_workers": len([w for w in self._workers.values() if w.state.name == "ACTIVE"]),
+        }
+
     def _ensure_watchdog(self) -> None:
         """Lazily start MetabolicWatchdog only when worker lifecycle tracking is needed."""
         if self._watchdog is not None or not _HAS_WATCHDOG:

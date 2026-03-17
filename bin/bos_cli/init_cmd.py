@@ -101,6 +101,8 @@ def handle_init(args: argparse.Namespace) -> None:
     """Interactive B-OS onboarding wizard. Target: first wow ≤60s."""
     t0 = time.monotonic()
     is_json = getattr(args, "json", False)
+    is_cluster = getattr(args, "cluster", False)
+    bootstrap_nodes = getattr(args, "bootstrap", [])
 
     # Resolve marker path (supports monkeypatching MARKER_FILE in tests)
     marker_file: Path = MARKER_FILE
@@ -191,7 +193,38 @@ def handle_init(args: argparse.Namespace) -> None:
         click.echo("   • bos status        — Check system status")
         click.echo()
 
-    # Step 4 – Write marker file
+    # Step 4 – Cluster initialization (if --cluster flag)
+    cluster_status = None
+    if is_cluster:
+        if not is_json:
+            click.echo("🌐 Initializing cluster mode...")
+        try:
+            from organs.D_Execution.organs.swarm_lifecycle_manager import SwarmLifecycleManager  # noqa: PLC0415
+            manager = SwarmLifecycleManager()
+            success = manager.init_cluster(bootstrap_nodes if bootstrap_nodes else None)
+            cluster_status = manager.get_cluster_status()
+            if not is_json:
+                if success:
+                    connectivity = cluster_status.get("connectivity", {})
+                    state = connectivity.get("state", "unknown")
+                    click.echo(f"   ✅ Cluster initialized (state: {state.upper()})")
+                    if bootstrap_nodes:
+                        click.echo(f"   • Bootstrap nodes: {', '.join(bootstrap_nodes)}")
+                    discovered = cluster_status.get("nodes", {})
+                    if discovered:
+                        click.echo(f"   • Discovered peers: {len(discovered)}")
+                else:
+                    click.echo("   ⚠️  Cluster initialization failed")
+        except ImportError:
+            if not is_json:
+                click.echo("   ⚠️  SwarmLifecycleManager not available (cluster mode skipped)")
+        except Exception as exc:  # noqa: BLE001
+            if not is_json:
+                click.echo(f"   ⚠️  Cluster init error: {exc}")
+        if not is_json:
+            click.echo()
+
+    # Step 5 – Write marker file
     marker_file.parent.mkdir(parents=True, exist_ok=True)
     marker_data: dict = {
         "initialized_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -202,6 +235,8 @@ def handle_init(args: argparse.Namespace) -> None:
             "domains": ctx["domains"],
         },
         "doctor_status": report.overall_status.value if report is not None else "skipped",
+        "cluster_mode": is_cluster,
+        "bootstrap_nodes": bootstrap_nodes if is_cluster else [],
     }
     marker_file.write_text(json.dumps(marker_data, indent=2))
 

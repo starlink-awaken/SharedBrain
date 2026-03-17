@@ -599,6 +599,18 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     print(f"MCP Port:    {_port_indicator(mcp_listening, _MCP_PORT)}")
     print(f"Health Port: {_port_indicator(hlt_listening, _HEALTH_PORT)}")
 
+    # ── Connectivity State Display (RFC-022) ─────────────────────────────────────────────────────────────
+    connectivity_state = "STANDALONE"
+    try:
+        from nucleus.Z_Microkernel.orchestrator.connectivity_state import get_connectivity_status
+        conn_status = get_connectivity_status()
+        connectivity_state = conn_status.get("state", "standalone")
+    except (ImportError, AttributeError):
+        pass
+
+    print(f"Connectivity:   ● {connectivity_state.upper()}")
+    print()
+
     fed = data.get("federation", {})
     if isinstance(fed, dict) and fed.get("online"):
         nodes = fed.get("node_count", 0)
