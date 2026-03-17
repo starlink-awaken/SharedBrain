@@ -1,9 +1,9 @@
 """
 ---
 Type: Module
-Status: STUB
+Status: ACTIVE
 Layer: L4
-Summary: 'Tree-sitter based AST code extractor stub — full implementation pending.'
+Summary: 'Tree-sitter based AST code extractor with regex fallback for NKS pipeline.'
 Authority: organs/D-Memory/AGENTS.md
 ---
 """
