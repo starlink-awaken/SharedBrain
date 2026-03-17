@@ -7,8 +7,8 @@
 - [x] Sub-task: 实装基于 LLM 的角色镜像：@Builder (工程可行性), @Devil (风险审计), @Sage (架构对齐)。
 
 ### 任务 1.2: 动态决策博弈逻辑
-- [ ] Task: 实现多模式共识算法（投票、模拟对比、静态校验）。
-- [ ] Sub-task: 建立“决策审计日志”，记录所有投票理由与过程。
+- [x] Task: 实现多模式共识算法（投票、模拟对比、静态校验）。 (79601e6)
+- [x] Sub-task: 建立“决策审计日志”，记录所有投票理由与过程。
 
 ### 任务 1.3: 核验
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Deliberation Hub' (Protocol in workflow.md)
