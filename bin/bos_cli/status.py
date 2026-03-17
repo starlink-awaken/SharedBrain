@@ -394,6 +394,22 @@ def _probe_federation() -> dict[str, Any]:
     except (DaemonConnectionError, Exception):
         return {"online": False, "node_count": 0}
 
+def _probe_federation() -> dict[str, object]:
+    """[Evolution V4] Probe P2P federation status via Daemon RPC."""
+    from .api_client import bos_call, DaemonConnectionError
+    try:
+        res = bos_call("bos://gateway/p2p/status", {})
+        if res.get("status") == "success":
+            return {
+                "online": True,
+                "node_count": res.get("node_count", 0),
+                "node_id": res.get("node_id", "?")
+            }
+        return {"online": False, "node_count": 0}
+    except (DaemonConnectionError, Exception):
+        return {"online": False, "node_count": 0}
+
+
 def collect_system_status(verbose: bool = False) -> dict[str, object]:
     """Collect all system health data (always returns a dict, never raises).
 
@@ -406,6 +422,7 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
     gate = _probe_last_gate_review()
     evolution = _probe_evolution()
     discovered_tests = _discover_test_inventory()
+    federation = _probe_federation()
     federation = _probe_federation()
 
     # UX-03: quick daemon probe (non-blocking, 1.5 s timeout)
@@ -515,6 +532,7 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
             "success_rate_pct": evolution.get("success_rate_pct", 0.0),
             "knowledge_entries": evolution.get("knowledge_entries", 0),
         },
+        "federation": federation,
     }
 
     if verbose:
@@ -580,6 +598,14 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     print(f"API Port:    {_port_indicator(api_listening, _API_PORT)}")
     print(f"MCP Port:    {_port_indicator(mcp_listening, _MCP_PORT)}")
     print(f"Health Port: {_port_indicator(hlt_listening, _HEALTH_PORT)}")
+
+    fed = data.get("federation", {})
+    if isinstance(fed, dict) and fed.get("online"):
+        nodes = fed.get("node_count", 0)
+        node_id = fed.get("node_id", "?")
+        print(f"Federation:  ● ONLINE ({nodes} nodes) [dim]ID: {node_id}[/]")
+    else:
+        print(f"Federation:  ○ STANDALONE [dim](Offline/Local-only)[/]")
     print(f"Uptime:      {uptime}")
     tests_line = f"Tests:       {tests_discovered} discovered  (run status: {tests_status})"
     if tests_note:
