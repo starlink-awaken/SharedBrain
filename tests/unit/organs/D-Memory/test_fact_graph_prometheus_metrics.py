@@ -18,7 +18,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from prometheus_client import REGISTRY
+import pytest
+
+prometheus_client = pytest.importorskip("prometheus_client", reason="prometheus_client not installed")
+REGISTRY = prometheus_client.REGISTRY
 
 # Import the metrics and FactGraph
 from organs.D_Memory.organs.fact_graph import (

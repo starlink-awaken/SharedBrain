@@ -66,6 +66,7 @@ from .plugins import register_plugins_parser
 from .pulse import handle_pulse, register_pulse_parser  # RFC-001: URI pulse monitor
 from .roles import handle_roles_info, handle_roles_list, register_roles_parser
 from .status import handle_bos_status  # Phase 10B global health dashboard
+from .tutorial import register_tutorial_parser  # Interactive tutorial system
 from .tenant import (
     handle_tenant_create,
     handle_tenant_info,
@@ -1426,6 +1427,9 @@ def main():
 
     # conductor — cycle management and gate reviews
     register_conductor_parser(subparsers)
+
+    # learn — interactive tutorial system
+    register_tutorial_parser(subparsers)
 
     # workflow — execution strategies and thinking paths
     register_workflow_parser(subparsers)

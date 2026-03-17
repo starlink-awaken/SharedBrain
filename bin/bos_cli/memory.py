@@ -2,15 +2,17 @@
 ---
 Type: Tool
 Status: ACTIVE
-Version: 1.0.0
+Version: 2.0.0
 Owner: "@Builder"
 Layer: L0
-Summary: "bos memory — offline CLI surface for the three-tier HoloMemoryAPI (PRD-006)."
+Summary: "bos memory — CLI surface for HoloMemory + Knowledge Graph (PRD-006 + KG-UI)."
 Tags:
   - cli
   - memory
   - holo
   - tiered
+  - knowledge-graph
+  - semantic-search
   - p17
   - wave1b
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
@@ -23,13 +25,21 @@ from __future__ import annotations
 # PRD-006: Memory Surface CLI
 # Exposes hot/warm/cold memory tiers via offline SQLite reads.
 #
+# KG-UI: Knowledge Graph UI
+# Exposes NKS (Neural Knowledge Structure) capabilities via CLI:
+# - Semantic search with natural language queries
+# - Graph visualization and dependency analysis
+# - Knowledge export in multiple formats
+#
 # Security: bos memory query ONLY exposes shared (warm) and genetic (cold)
 # tiers by default. Private (hot/working-memory) is NEVER exposed without
 # the explicit --include-private flag. This is a Guardian security condition.
 # =============================================================================
 import argparse
 import json
+import os
 import sqlite3
+import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -44,6 +54,10 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[2]
 _HOT_DB_DEFAULT = _PROJECT_ROOT / "data" / "db" / "organs" / "memory" / "memory.db"
 _WARM_DB_DEFAULT = _PROJECT_ROOT / "data" / "db" / "memory" / "warm.db"
 _COLD_DB_DEFAULT = _PROJECT_ROOT / "data" / "db" / "organs" / "memory" / "fact_graph.db"
+# NKS Knowledge Graph database
+_KG_DB_DEFAULT = _PROJECT_ROOT / "organs" / "D-Memory" / "data" / "nks_graph.db"
+# Embedding cache for semantic search
+_EMBEDDING_CACHE_DEFAULT = _PROJECT_ROOT / "organs" / "D-Memory" / "data" / "embedding_cache.db"
 
 
 # ---------------------------------------------------------------------------
@@ -324,6 +338,420 @@ def handle_memory_query(args: argparse.Namespace) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Knowledge Graph Command Handlers (KG-UI)
+# ---------------------------------------------------------------------------
+
+
+class _KGReader:
+    """知识图谱读取器 - 直接读取NKS图数据库"""
+
+    def __init__(
+        self,
+        kg_db: Path = _KG_DB_DEFAULT,
+    ) -> None:
+        self.kg_db = kg_db
+
+    def _query(self, sql: str, params: tuple = ()) -> list[dict[str, Any]]:
+        """在知识图谱数据库上执行SQL查询"""
+        if not self.kg_db.exists():
+            return []
+        try:
+            conn = sqlite3.connect(f"file:{self.kg_db}?mode=ro", uri=True)
+            conn.row_factory = sqlite3.Row
+            try:
+                rows = conn.execute(sql, params).fetchall()
+                return [dict(r) for r in rows]
+            finally:
+                conn.close()
+        except sqlite3.OperationalError:
+            return []
+
+    def get_stats(self) -> dict[str, Any]:
+        """获取知识图谱统计信息"""
+        entity_count = self._query("SELECT COUNT(*) AS n FROM entities")
+        relation_count = self._query("SELECT COUNT(*) AS n FROM relations")
+        return {
+            "entity_count": entity_count[0]["n"] if entity_count else 0,
+            "relation_count": relation_count[0]["n"] if relation_count else 0,
+            "status": "available" if self.kg_db.exists() else "offline",
+        }
+
+    def search_entities(self, pattern: str, limit: int = 20) -> list[dict[str, Any]]:
+        """搜索实体
+
+        注意：由于中文在JSON中被转义为Unicode，需要先读取所有数据再进行过滤
+        """
+        # 先获取所有实体
+        all_rows = self._query(
+            """
+            SELECT entity_id, name, properties, source_files
+            FROM entities
+            WHERE is_canonical = 1
+            LIMIT 5000
+            """,
+        )
+
+        # 在内存中进行模式匹配
+        pattern_lower = pattern.lower()
+        results = []
+        for row in all_rows:
+            # 检查名称
+            if pattern_lower in row["name"].lower():
+                results.append(row)
+                continue
+
+            # 检查属性（需要解码JSON）
+            try:
+                props = row["properties"]
+                if isinstance(props, str):
+                    props_dict = json.loads(props)
+                    # 检查docstring和type字段
+                    docstring = props_dict.get("docstring", "")
+                    if pattern_lower in docstring.lower():
+                        results.append(row)
+                        continue
+                    entity_type = props_dict.get("type", "")
+                    if pattern_lower in entity_type.lower():
+                        results.append(row)
+                        continue
+            except (json.JSONDecodeError, TypeError):
+                pass
+
+        return results[:limit]
+
+    def get_entity_relations(self, entity_id: str) -> list[dict[str, Any]]:
+        """获取实体的关系"""
+        rows = self._query(
+            """
+            SELECT r.relation_id, r.source_id, r.target_id, r.relation_type,
+                   r.confidence, e1.name as source_name, e2.name as target_name
+            FROM relations r
+            JOIN entities e1 ON r.source_id = e1.entity_id
+            JOIN entities e2 ON r.target_id = e2.entity_id
+            WHERE r.is_canonical = 1 AND (r.source_id = ? OR r.target_id = ?)
+            LIMIT 100
+            """,
+            (entity_id, entity_id),
+        )
+        return rows
+
+    def get_top_entities(self, limit: int = 10) -> list[dict[str, Any]]:
+        """获取连接数最多的实体（中心度分析）"""
+        rows = self._query(
+            f"""
+            SELECT e.entity_id, e.name, e.properties,
+                   (SELECT COUNT(*) FROM relations r WHERE r.source_id = e.entity_id) +
+                   (SELECT COUNT(*) FROM relations r WHERE r.target_id = e.entity_id) as total_connections
+            FROM entities e
+            WHERE e.is_canonical = 1
+            ORDER BY total_connections DESC
+            LIMIT ?
+            """,
+            (limit,),
+        )
+        return rows
+
+    def get_all_entities(self, limit: int = 1000) -> list[dict[str, Any]]:
+        """获取所有实体（用于导出）"""
+        rows = self._query(
+            """
+            SELECT entity_id, name, properties, source_files
+            FROM entities
+            WHERE is_canonical = 1
+            LIMIT ?
+            """,
+            (limit,),
+        )
+        return rows
+
+    def get_all_relations(self, limit: int = 5000) -> list[dict[str, Any]]:
+        """获取所有关系（用于导出）"""
+        rows = self._query(
+            """
+            SELECT r.relation_id, r.source_id, r.target_id, r.relation_type,
+                   r.confidence, e1.name as source_name, e2.name as target_name
+            FROM relations r
+            JOIN entities e1 ON r.source_id = e1.entity_id
+            JOIN entities e2 ON r.target_id = e2.entity_id
+            WHERE r.is_canonical = 1
+            LIMIT ?
+            """,
+            (limit,),
+        )
+        return rows
+
+
+def handle_kg_search(args: argparse.Namespace) -> None:
+    """语义搜索知识图谱
+
+    使用自然语言查询知识实体，返回最相关的结果。
+    支持按实体类型过滤和结果排序优化。
+    """
+    query: str = args.query
+    limit: int = getattr(args, "limit", 20)
+    entity_types: list[str] | None = getattr(args, "entity_types", None)
+    as_json: bool = getattr(args, "json", False)
+
+    reader = _KGReader()
+
+    if not reader.kg_db.exists():
+        click.echo(f"[错误] 知识图谱数据库不存在: {reader.kg_db}")
+        click.echo("  提示: 请先运行代码索引以构建知识图谱")
+        return
+
+    # 执行搜索（使用LIKE进行简单匹配，语义搜索需要导入NKS模块）
+    results = reader.search_entities(query, limit)
+
+    # 按实体类型过滤
+    if entity_types:
+        filtered = []
+        for r in results:
+            props = r.get("properties", "{}")
+            try:
+                props_dict = json.loads(props) if isinstance(props, str) else props
+                if props_dict.get("type") in entity_types:
+                    filtered.append(r)
+            except json.JSONDecodeError:
+                pass
+        results = filtered
+
+    if as_json:
+        click.echo(json.dumps(results, indent=2, ensure_ascii=False))
+        return
+
+    if not results:
+        click.echo(f"未找到与 '{query}' 匹配的知识实体")
+        if entity_types:
+            click.echo(f"  (过滤类型: {', '.join(entity_types)})")
+        return
+
+    click.echo(f"知识图谱搜索: '{query}'  —  找到 {len(results)} 个结果")
+    click.echo()
+
+    for i, r in enumerate(results[:limit], 1):
+        name = r.get("name", "?")
+        entity_id = r.get("entity_id", "?")
+        props = r.get("properties", "{}")
+        try:
+            props_dict = json.loads(props) if isinstance(props, str) else props
+            entity_type = props_dict.get("type", "unknown")
+            docstring = props_dict.get("docstring", "")
+            if docstring:
+                docstring = docstring[:100] + "..." if len(docstring) > 100 else docstring
+        except json.JSONDecodeError:
+            entity_type = "unknown"
+            docstring = ""
+
+        click.echo(f"  [{i:2d}] {name} ({entity_type})")
+        click.echo(f"      ID: {entity_id}")
+        if docstring:
+            click.echo(f"      描述: {docstring}")
+        click.echo()
+
+
+def handle_kg_graph(args: argparse.Namespace) -> None:
+    """知识图谱依赖可视化
+
+    显示实体之间的依赖关系，支持:
+    - --show-deps: 显示依赖关系
+    - --entity-id: 显示特定实体的依赖
+    - --top: 显示连接数最多的实体
+    """
+    show_deps: bool = getattr(args, "show_deps", False)
+    entity_id: str | None = getattr(args, "entity_id", None)
+    top_n: int = getattr(args, "top", 10)
+    as_json: bool = getattr(args, "json", False)
+
+    reader = _KGReader()
+
+    if not reader.kg_db.exists():
+        click.echo(f"[错误] 知识图谱数据库不存在: {reader.kg_db}")
+        return
+
+    if entity_id:
+        # 显示特定实体的依赖关系
+        entity = reader._query(
+            "SELECT entity_id, name, properties FROM entities WHERE entity_id = ?",
+            (entity_id,)
+        )
+        if not entity:
+            click.echo(f"[错误] 未找到实体: {entity_id}")
+            return
+
+        entity = entity[0]
+        relations = reader.get_entity_relations(entity_id)
+
+        if as_json:
+            click.echo(json.dumps({
+                "entity": entity,
+                "relations": relations
+            }, indent=2, ensure_ascii=False))
+            return
+
+        click.echo(f"实体: {entity['name']}")
+        click.echo(f"ID: {entity['entity_id']}")
+        click.echo(f"依赖关系 ({len(relations)} 个):")
+        click.echo()
+
+        # 分类显示入边和出边
+        incoming = [r for r in relations if r["target_id"] == entity_id]
+        outgoing = [r for r in relations if r["source_id"] == entity_id]
+
+        if incoming:
+            click.echo("  被引用 (incoming):")
+            for r in incoming[:20]:
+                click.echo(f"    ← {r['source_name']}  --[{r['relation_type']}]-->  ")
+            click.echo()
+
+        if outgoing:
+            click.echo("  引用 (outgoing):")
+            for r in outgoing[:20]:
+                click.echo(f"    → {r['target_name']}  --[{r['relation_type']}]-->  ")
+            click.echo()
+
+    elif show_deps or top_n:
+        # 显示连接数最多的实体
+        top_entities = reader.get_top_entities(limit=top_n)
+
+        if as_json:
+            click.echo(json.dumps(top_entities, indent=2, ensure_ascii=False))
+            return
+
+        click.echo(f"知识图谱中心度分析 (Top {len(top_entities)})")
+        click.echo("=" * 50)
+        click.echo()
+
+        for i, e in enumerate(top_entities, 1):
+            name = e.get("name", "?")
+            conn = e.get("total_connections", 0)
+            props = e.get("properties", "{}")
+            try:
+                props_dict = json.loads(props) if isinstance(props, str) else props
+                entity_type = props_dict.get("type", "unknown")
+            except json.JSONDecodeError:
+                entity_type = "unknown"
+
+            click.echo(f"  [{i:2d}] {name} ({entity_type}) - {conn} 个连接")
+
+    else:
+        # 默认显示图谱统计
+        stats = reader.get_stats()
+        click.echo("知识图谱统计")
+        click.echo("=" * 30)
+        click.echo(f"  状态: {stats['status']}")
+        click.echo(f"  实体数: {stats['entity_count']}")
+        click.echo(f"  关系数: {stats['relation_count']}")
+
+
+def handle_kg_export(args: argparse.Namespace) -> None:
+    """导出知识图谱
+
+    支持多种格式:
+    - markdown: 导出为Markdown文档
+    - json: 导出为JSON格式
+    - csv: 导出为CSV表格
+    """
+    format_type: str = getattr(args, "format", "markdown")
+    output_file: str | None = getattr(args, "output", None)
+    limit: int = getattr(args, "limit", 1000)
+
+    reader = _KGReader()
+
+    if not reader.kg_db.exists():
+        click.echo(f"[错误] 知识图谱数据库不存在: {reader.kg_db}")
+        return
+
+    entities = reader.get_all_entities(limit=limit)
+    relations = reader.get_all_relations(limit=limit * 5)
+
+    if format_type == "json":
+        data = {
+            "entities": entities,
+            "relations": relations,
+            "stats": reader.get_stats(),
+        }
+        output = json.dumps(data, indent=2, ensure_ascii=False)
+
+    elif format_type == "markdown":
+        lines = [
+            "# 知识图谱导出",
+            "",
+            f"生成时间: {time.strftime('%Y-%m-%d %H:%M:%S')}",
+            f"实体数量: {len(entities)}",
+            f"关系数量: {len(relations)}",
+            "",
+            "## 实体列表",
+            "",
+        ]
+
+        for e in entities:
+            name = e.get("name", "?")
+            entity_id = e.get("entity_id", "?")
+            props = e.get("properties", "{}")
+            try:
+                props_dict = json.loads(props) if isinstance(props, str) else props
+                entity_type = props_dict.get("type", "unknown")
+                docstring = props_dict.get("docstring", "")[:200]
+            except json.JSONDecodeError:
+                entity_type = "unknown"
+                docstring = ""
+
+            lines.append(f"### {name}")
+            lines.append(f"- **ID**: `{entity_id}`")
+            lines.append(f"- **类型**: {entity_type}")
+            if docstring:
+                lines.append(f"- **描述**: {docstring}")
+            lines.append("")
+
+        lines.extend([
+            "## 关系列表",
+            "",
+        ])
+
+        for r in relations[:500]:  # 限制关系数量
+            source = r.get("source_name", "?")
+            target = r.get("target_name", "?")
+            rel_type = r.get("relation_type", "?")
+            confidence = r.get("confidence", 1.0)
+            lines.append(f"- {source} --[{rel_type}]--> {target} (置信度: {confidence:.2f})")
+
+        output = "\n".join(lines)
+
+    elif format_type == "csv":
+        # 导出实体CSV
+        lines = ["ID,Name,Type,Docstring"]
+        for e in entities:
+            entity_id = e.get("entity_id", "").replace(",", ";")
+            name = e.get("name", "").replace(",", ";")
+            props = e.get("properties", "{}")
+            try:
+                props_dict = json.loads(props) if isinstance(props, str) else props
+                entity_type = props_dict.get("type", "unknown").replace(",", ";")
+                docstring = props_dict.get("docstring", "").replace(",", ";").replace("\n", " ")[:200]
+            except json.JSONDecodeError:
+                entity_type = "unknown"
+                docstring = ""
+            lines.append(f'"{entity_id}","{name}","{entity_type}","{docstring}"')
+
+        output = "\n".join(lines)
+
+    else:
+        click.echo(f"[错误] 不支持的格式: {format_type}")
+        click.echo("  支持的格式: markdown, json, csv")
+        return
+
+    if output_file:
+        with open(output_file, "w", encoding="utf-8") as f:
+            f.write(output)
+        click.echo(f"已导出到: {output_file}")
+        click.echo(f"  格式: {format_type}")
+        click.echo(f"  实体数: {len(entities)}")
+        click.echo(f"  关系数: {len(relations)}")
+    else:
+        click.echo(output)
+
+
+# ---------------------------------------------------------------------------
 # Parser registration
 # ---------------------------------------------------------------------------
 
@@ -332,7 +760,7 @@ def register_memory_parser(subparsers: argparse._SubParsersAction) -> None:  # t
     """Register `bos memory` subcommand group."""
     mem = subparsers.add_parser(
         "memory",
-        help="Inspect and query the three-tier HoloMemory system (offline)",
+        help="Inspect and query the three-tier HoloMemory system and Knowledge Graph (offline)",
     )
     mem_sub = mem.add_subparsers(dest="memory_cmd", metavar="<command>")
     mem_sub.required = True
@@ -365,3 +793,68 @@ def register_memory_parser(subparsers: argparse._SubParsersAction) -> None:  # t
     p_query.add_argument("--limit", type=int, default=20, help="Maximum results per tier")
     p_query.add_argument("--json", action="store_true", help="Output as JSON")
     p_query.set_defaults(func=handle_memory_query)
+
+    # ========================================================================
+    # Knowledge Graph Commands (KG-UI)
+    # ========================================================================
+
+    # bos memory search - 语义搜索知识图谱
+    p_search = mem_sub.add_parser(
+        "search",
+        help="语义搜索知识图谱 - 使用自然语言查询知识实体",
+    )
+    p_search.add_argument("query", help="自然语言查询词")
+    p_search.add_argument(
+        "--entity-types",
+        nargs="+",
+        help="按实体类型过滤 (如: function class module)",
+    )
+    p_search.add_argument("--limit", type=int, default=20, help="最大结果数")
+    p_search.add_argument("--json", action="store_true", help="JSON格式输出")
+    p_search.set_defaults(func=handle_kg_search)
+
+    # bos memory graph - 知识图谱依赖可视化
+    p_graph = mem_sub.add_parser(
+        "graph",
+        help="知识图谱依赖可视化 - 显示实体间依赖关系",
+    )
+    p_graph.add_argument(
+        "--show-deps",
+        action="store_true",
+        help="显示依赖关系",
+    )
+    p_graph.add_argument(
+        "--entity-id",
+        help="显示特定实体的依赖关系",
+    )
+    p_graph.add_argument(
+        "--top",
+        type=int,
+        default=10,
+        help="显示连接数最多的N个实体",
+    )
+    p_graph.add_argument("--json", action="store_true", help="JSON格式输出")
+    p_graph.set_defaults(func=handle_kg_graph)
+
+    # bos memory export - 导出知识图谱
+    p_export = mem_sub.add_parser(
+        "export",
+        help="导出知识图谱 - 支持多种格式",
+    )
+    p_export.add_argument(
+        "--format",
+        choices=["markdown", "json", "csv"],
+        default="markdown",
+        help="导出格式 (默认: markdown)",
+    )
+    p_export.add_argument(
+        "--output",
+        help="输出文件路径 (默认: 输出到终端)",
+    )
+    p_export.add_argument(
+        "--limit",
+        type=int,
+        default=1000,
+        help="最大导出实体数",
+    )
+    p_export.set_defaults(func=handle_kg_export)

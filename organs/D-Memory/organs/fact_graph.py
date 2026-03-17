@@ -30,6 +30,7 @@ import inspect
 import json
 import logging
 import os
+import re
 import sqlite3
 import time
 import uuid
@@ -50,13 +51,32 @@ class FactGraph(BaseMembrane):
     利用 SQLite 实现轻量级 RDF (Triple) 存储与递归查询，提供大模型长效记忆与因果关联能力。
     """
 
+    # Alphanumeric, hyphens, dots, and underscores allowed (hostnames use dots)
+    _NODE_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
     def __init__(self, db_path: str = None, loop: asyncio.AbstractEventLoop = None):
         super().__init__(metadata_path="organs/D-Memory/organs/fact_graph.py")
+        node_id = os.environ.get("BOS_NODE_ID", "")
+        if node_id and not self._NODE_ID_PATTERN.match(node_id):
+            raise ValueError(
+                f"Invalid BOS_NODE_ID format: '{node_id}'. "
+                "Only alphanumeric characters and hyphens are allowed."
+            )
+        if not node_id:
+            _log.warning("[FactGraph] BOS_NODE_ID not set; defaulting to 'local'")
         self.db_path = db_path or PathResolver.resolve_db("memory", "fact_graph.db")
         self._loop = loop
         self._vc_cache: dict[str, dict] = {} # [RFC-019] In-memory cache for vector clocks
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         self._init_db()
+
+    def _validate_node_id(self) -> bool:
+        """Return True if the current BOS_NODE_ID is valid or absent (defaults to 'local')."""
+        node_id = os.environ.get("BOS_NODE_ID", "")
+        if not node_id:
+            _log.warning("[FactGraph] BOS_NODE_ID not set; defaulting to 'local'")
+            return True
+        return bool(self._NODE_ID_PATTERN.match(node_id))
 
     def _get_connection(self):
         conn = sqlite3.connect(self.db_path, timeout=10)

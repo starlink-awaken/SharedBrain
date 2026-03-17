@@ -70,19 +70,17 @@ class TestNodeIdValidation(unittest.TestCase):
                 FactGraph(db_path=self.db_path)
             self.assertIn("Invalid BOS_NODE_ID format", str(context.exception))
 
-    def test_invalid_node_id_with_underscore(self):
-        """Test invalid node ID with underscore (not in allowed pattern)."""
+    def test_valid_node_id_with_underscore(self):
+        """Test valid node ID with underscore (common in hostnames)."""
         with patch.dict(os.environ, {"BOS_NODE_ID": "node_123"}):
-            with self.assertRaises(ValueError) as context:
-                FactGraph(db_path=self.db_path)
-            self.assertIn("Invalid BOS_NODE_ID format", str(context.exception))
+            graph = FactGraph(db_path=self.db_path)
+            self.assertTrue(graph._validate_node_id())
 
-    def test_invalid_node_id_with_dots(self):
-        """Test invalid node ID with dots."""
-        with patch.dict(os.environ, {"BOS_NODE_ID": "node.123"}):
-            with self.assertRaises(ValueError) as context:
-                FactGraph(db_path=self.db_path)
-            self.assertIn("Invalid BOS_NODE_ID format", str(context.exception))
+    def test_valid_node_id_with_dots(self):
+        """Test valid node ID with dots (FQDN hostnames use dots)."""
+        with patch.dict(os.environ, {"BOS_NODE_ID": "node.123.local"}):
+            graph = FactGraph(db_path=self.db_path)
+            self.assertTrue(graph._validate_node_id())
 
     def test_invalid_empty_node_id(self):
         """Test empty node ID string."""

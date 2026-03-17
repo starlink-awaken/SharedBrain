@@ -1,31 +1,21 @@
-# Specification: Omni-Sovereign Swarm & Proactive Healing (TRK-024-EVO)
+# Track: Omni-Sovereign Swarm & Proactive Healing (TRK-024-EVO)
 
 ## Overview
-This track aims to elevate SharedBrain B-OS from a single-node productized beta to a globally aware, self-healing, and physically isolated digital lifeform. It addresses three critical bottlenecks: swarm scalability, proactive failure prevention, and underlying technical debt related to storage and resource isolation.
+SharedBrain 目前的自愈能力（AutoHealer）局限于本地节点。本 Track 旨在将其联邦化，通过 P2P 网络实现跨节点的主动故障感知与协同自愈。当一个节点发现重复失败模式时，它可以向联邦广播“免疫补丁”或请求周边节点的“架构算力”进行联合诊断。
 
 ## Functional Requirements
-1.  **Swarm Scaling & Nectar AMM**:
-    *   Implement `bos init --cluster` for automated multi-node setup using Pure P2P discovery.
-    *   Activate Dynamic Nectar AMM for cross-node resource trading (EU balance exchange).
-    *   Support external MCP plugin market integration for dynamic capability assembly.
-2.  **Predictive Governance & Auto-Healing**:
-    *   Implement ML-driven failure prediction (Anomaly Detection) using local Ollama models.
-    *   Establish "Spontaneous Evolution" protocols for autonomous architectural refactoring during low-load periods.
-3.  **Deep Tech-Debt Elimination**:
-    *   Implement a Universal Storage DAL (Relational, KV, Blob) to decouple from SQLite specifics.
-    *   Enforce physical resource isolation using Cgroup v2 (Linux) and container-based abstractions (Darwin/Cross-platform).
+### 1. 分布式免疫探针 (Proactive Probes)
+- 实装 `SwarmHealer` 协议，支持节点间交换 `FailurePattern` (创伤记忆)。
+- 建立“全域故障热力图”数据交换。
 
-## Non-Functional Requirements
-*   **Decentralization**: No centralized orchestrator; all nodes are peers in the discovery mesh.
-*   **Privacy & Sovereignty**: Local-first AI inference for governance tasks.
-*   **Resilience**: The cluster must remain functional even if 33% of nodes are isolated.
+### 2. 跨节点补丁分发 (Immunity Distribution)
+- 当一个节点成功自愈后，将补丁作为 `Fact` 广播至联邦。
+- 其他节点接收到相似 `FailurePattern` 时，优先匹配联邦补丁库。
+
+### 3. 协同诊断 (Swarm Deliberation)
+- 当本地 `@Devil` 或 `@Sage` 推理能力不足时，通过 `bos://gateway/p2p/call` 请求远程节点的委员会角色参与审议。
 
 ## Acceptance Criteria
-*   A 3-node cluster can be initialized and synchronized in < 60s using `bos init --cluster`.
-*   Cross-node EU trading via Nectar is successfully verified by the Federation Ledger.
-*   ML models correctly predict simulated "Metabolic Storms" (Resource Exhaustion) with > 70% accuracy.
-*   Physical resource limits (CPU/MEM) are strictly enforced and visualized in the Pulse Dashboard.
-
-## Out of Scope
-*   Public cloud marketplace (focus on local/private swarm plugin assembly).
-*   Support for kernels without Cgroup v2 or equivalent isolation mechanisms.
+- [ ] 节点 A 模拟逻辑故障，节点 B 感知到故障并生成诊断建议。
+- [ ] 联邦内至少两个节点能就同一个 RFC 提案完成跨节点加权投票。
+- [ ] 补丁信息能通过 `FactGraph` 的 CRDT 机制实现全局最终一致。

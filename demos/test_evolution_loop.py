@@ -55,7 +55,7 @@ async def run_evolution_experiment():
         with open(target_file, "r") as f:
             current_code = f.read()
             
-        res = healer.heal("Performance issue in VC parsing", target_file)
+        res = await healer.heal("Performance issue in VC parsing", target_file)
         
         if res["status"] == "success":
             print(f"✨ [Evolution] Evolution Successful! Report: {res['report']}")

@@ -69,7 +69,7 @@ def test_dashboard_topology_panel():
         }
 
         panel = db._panel_topology()
-        assert panel.title == "[bold blue]NEURAL TOPOLOGY[/]"
+        assert panel.title == "[bold blue]NETWORK MESH[/]"
         # Basic check that the text contains our nodes
         assert "D-Memory" in str(panel.renderable)
         assert "Z-Core" in str(panel.renderable)

@@ -2,14 +2,15 @@
 ---
 Type: Tool
 Status: ACTIVE
-Version: 1.1.0
+Version: 1.2.0
 Owner: "@Builder"
 Layer: L0
-Summary: bos task — Unified Swarm Task Lifecycle Management (submit, list, status, watch).
+Summary: bos task — Unified Swarm Task Lifecycle Management (submit, list, status, watch) + HEADLESS MODE.
 Tags:
   - cli
   - tasks
   - observability
+  - headless
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
@@ -49,7 +50,69 @@ EXIT_USAGE = 2
 # Handlers
 # ---------------------------------------------------------------------------
 
+def _handle_task_submit_headless(args: argparse.Namespace) -> None:
+    """
+    艹，无头模式处理器 - 无需 daemon 即可执行简单任务！
+
+    这个SB函数让用户不用等那个慢吞吞的daemon启动，
+    直接在本地执行简单任务，5秒搞定！
+
+    Args:
+        args: 命令行参数，必须包含 intent
+    """
+    from nucleus.Z_Microkernel.orchestrator.quick_exec import QuickExec, print_result
+
+    is_json = getattr(args, "json", False)
+
+    # 获取意图
+    intent_text = getattr(args, "intent", None)
+    if not intent_text:
+        if is_json:
+            print(json.dumps({"status": "error", "message": "--intent is required for headless mode"}))
+        else:
+            print_error_payload(
+                {"error": {"code": "missing_intent", "message": "--intent is required for headless mode"}},
+                "Usage Error"
+            )
+        sys.exit(EXIT_USAGE)
+
+    # 提取参数
+    params = {}
+    if hasattr(args, "file") and args.file:
+        params["path"] = args.file
+    if hasattr(args, "param"):
+        for p in args.param:
+            if "=" in p:
+                k, v = p.split("=", 1)
+                params[k] = v
+
+    # 执行
+    if not is_json:
+        console.print("⚡ [bold yellow]HEADLESS MODE[/bold yellow] - No daemon required!")
+        console.print(f"🎯 [bold]Intent:[/bold] {intent_text}")
+
+    exec = QuickExec(timeout=5.0)  # 5秒超时 - 验收标准
+    result = exec.execute(intent_text, params)
+
+    # 输出结果
+    print_result(result, is_json)
+
+    # 返回码
+    if result.status != "success":
+        sys.exit(EXIT_ERROR)
+
+
+
+
 def handle_task_submit(args: argparse.Namespace) -> None:
+    # 艹，无头模式检查 - 如果用户指定了 --headless，直接本地执行
+    headless = getattr(args, "headless", False)
+
+    if headless:
+        _handle_task_submit_headless(args)
+        return
+
+    # 原来的daemon模式逻辑
     import yaml
     from rich.live import Live
     from rich.prompt import Confirm
@@ -331,6 +394,11 @@ def register_task_parser(subparsers: argparse._SubParsersAction) -> None:
     submit_p.add_argument("--file", "-f", help="Path to a YAML intent specification")
     submit_p.add_argument("--yes", "-y", action="store_true", help="Skip confirmation prompt")
     submit_p.add_argument("--json", action="store_true", default=False, help="Output as machine-readable JSON")
+    # 艹，无头模式参数 - 无需启动daemon！
+    submit_p.add_argument("--headless", action="store_true", default=False,
+                        help="HEADLESS MODE: Execute without daemon (fast, 5s timeout for simple tasks)")
+    submit_p.add_argument("--param", action="append", default=[],
+                        help="Additional parameters (e.g., --param path=file.txt)")
 
     # list
     list_p = task_sub.add_parser("list", help="List recent BOS tasks and their status")

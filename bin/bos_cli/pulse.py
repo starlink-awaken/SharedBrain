@@ -36,6 +36,7 @@ def register_pulse_parser(subparsers):
     parser.add_argument("--limit", type=int, default=20, help="Number of recent pulses to show")
     parser.add_argument("--follow", "-f", action="store_true", help="Follow the pulse stream")
     parser.add_argument("--interval", type=float, default=2.0, help="Refresh interval in seconds")
+    parser.set_defaults(func=handle_pulse)
 
     # bos monitor (alias/enhanced version of pulse --follow)
     monitor_p = subparsers.add_parser(
@@ -44,6 +45,16 @@ def register_pulse_parser(subparsers):
         description="Live dashboard showing Trace Flow, EU Consumption, and System Health.",
     )
     monitor_p.add_argument("--interval", type=float, default=1.0, help="Refresh interval")
+    monitor_p.add_argument("--cluster", "-c", action="store_true",
+                          help="Launch cluster monitoring dashboard")
+
+    # Import cluster monitor handler
+    try:
+        from .cluster_monitor import handle_cluster_monitor
+        monitor_p.set_defaults(func=lambda args: handle_cluster_monitor(args) if getattr(args, 'cluster', False) else handle_pulse(args))
+    except ImportError:
+        # Fallback if cluster_monitor module is not available
+        monitor_p.set_defaults(func=handle_pulse)
 
 
 def get_pulse_table(limit: int = 20) -> tuple[Panel, Counter]:

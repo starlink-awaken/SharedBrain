@@ -1,8 +1,8 @@
 # Implementation Plan: Omni-Sovereign Swarm & Proactive Healing (TRK-024-EVO)
 
 ## Phase 1: 联邦免疫协议实装 (Federated Immunity)
-- [~] Task: 在 `D-Gateway` 中实装 `bos://gateway/swarm/heal` 接口。
-- [ ] Task: 扩展 `AutoHealer`，支持将成功的修复结果发布为联邦事实 (Facts)。
+- [x] Task: 在 `D-Gateway` 中实装 `bos://gateway/swarm/heal` 接口。 (76682c1)
+- [~] Task: 扩展 `AutoHealer`，支持将成功的修复结果发布为联邦事实 (Facts)。
 - [ ] Sub-task: 编写单元测试验证跨节点故障消息的序列化与路由。
 
 ## Phase 2: 分布式委员会协同 (Distributed Deliberation)
