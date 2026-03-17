@@ -13,7 +13,7 @@
 ### 任务 1.3: 核验
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Deliberation Hub' (Protocol in workflow.md) (244230a)
 
-## Phase 2: 经济深化与自愈硬化 (Fed-Economy & Hardened Healing)
+## Phase 2: 经济深化与自愈硬化 (Fed-Economy ## Phase 2: 经济深化与自愈硬化 (Fed-Economy & Hardened Healing) Hardened Healing) [checkpoint: cdbea45]
 ### 任务 2.1: D-Economy AMM 实装
 - [x] Task: 引入恒定乘积流动性池模型。 (cc7b2cd)
 - [x] Sub-task: 实现跨节点 EU 能量的自动兑换与结算。
@@ -23,7 +23,7 @@
 - [x] Sub-task: 实装“影响范围分析器”，自动定位受损代码的关联测试。
 
 ### 任务 2.3: 核验
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Economy & Healing' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Economy - [ ] Task: Conductor - User Manual Verification 'Phase 2: Economy & Healing' (Protocol in workflow.md) Healing' (Protocol in workflow.md) (cdbea45)
 
 ## Phase 3: 视觉化神经拓扑与决胜结项 (Neuro-Viz & Omega)
 ### 任务 3.1: Pulse TUI 拓扑渲染
