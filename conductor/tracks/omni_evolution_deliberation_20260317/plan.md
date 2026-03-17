@@ -15,8 +15,8 @@
 
 ## Phase 2: 经济深化与自愈硬化 (Fed-Economy & Hardened Healing)
 ### 任务 2.1: D-Economy AMM 实装
-- [ ] Task: 引入恒定乘积流动性池模型。
-- [ ] Sub-task: 实现跨节点 EU 能量的自动兑换与结算。
+- [x] Task: 引入恒定乘积流动性池模型。 (cc7b2cd)
+- [x] Sub-task: 实现跨节点 EU 能量的自动兑换与结算。
 
 ### 2.2: AutoHealer 生产级升级
 - [ ] Task: 对接真实测试运行器 (Pytest Runner) 进入自愈沙盒。
