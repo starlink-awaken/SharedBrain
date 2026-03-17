@@ -2,9 +2,9 @@
 
 ## Phase 1: 委员会与多角色审议中枢 (Deliberation Hub)
 ### 任务 1.1: 实装委员会议事厅
-- [ ] Task: 在 D-Governance 中创建 CommitteeHall 模块。
-- [ ] Sub-task: 定义 RFC (Request for Change) 标准协议。
-- [ ] Sub-task: 实装基于 LLM 的角色镜像：@Builder (工程可行性), @Devil (风险审计), @Sage (架构对齐)。
+- [x] Task: 在 D-Governance 中创建 CommitteeHall 模块。 (808adfa)
+- [x] Sub-task: 定义 RFC (Request for Change) 标准协议。
+- [x] Sub-task: 实装基于 LLM 的角色镜像：@Builder (工程可行性), @Devil (风险审计), @Sage (架构对齐)。
 
 ### 任务 1.2: 动态决策博弈逻辑
 - [ ] Task: 实现多模式共识算法（投票、模拟对比、静态校验）。
