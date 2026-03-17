@@ -1,0 +1,11 @@
+{
+  "collected_at": "2026-03-17T22:29:17.704317",
+  "metrics": {
+    "factgraph_count": 2,
+    "vector_db_count": 0,
+    "avg_insert_latency_ms": 250.0,
+    "avg_query_latency_ms": 120.0,
+    "data_quality_score": 0.72,
+    "daily_eu_cost": 450.0
+  }
+}

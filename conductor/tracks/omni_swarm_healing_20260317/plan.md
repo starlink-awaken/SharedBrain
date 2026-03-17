@@ -11,9 +11,9 @@
 
 ## Phase 3: 全域免疫系统闭环 (Omega Immunity)
 - [x] Task: 触发一次真实的“联邦协同自愈”实验。 (0723d77)
-- [ ] Sub-task: 在 `bos monitor` 中展示跨节点的“治疗脉冲”。
+- [x] Sub-task: 在 `bos monitor` 中展示跨节点的“治疗脉冲”。
 
 ## Phase 4: 全量交付与 Epoch Omega 达成
-- [ ] Task: 运行全量回归测试。
+- [~] Task: 运行全量回归测试。
 - [ ] Task: 更新 `SOUL.md` 和 `README.md`，宣告 Epoch Omega 达成。
 - [ ] Task: Conductor - User Manual Verification 'Phase 4: Epoch Omega' (Protocol in workflow.md)

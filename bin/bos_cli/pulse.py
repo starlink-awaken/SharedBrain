@@ -87,7 +87,18 @@ def get_pulse_table(limit: int = 20) -> tuple[Panel, Counter]:
         trace_id = trace_ctx.get("trace_id", "—")[:8]
         uri = entry.get("uri", "—")
         status = entry.get("status", "unknown")
+        
+        # [Evolution V4] Detect Healing Pulses
+        is_healing = False
+        if uri == "bos://gateway/p2p/broadcast":
+            facts = params.get("facts", [])
+            if any(f.get("pred") == "healed_by" for f in facts):
+                is_healing = True
+
         status_fmt = f"[green]{status}[/]" if status == "success" else f"[red]{status}[/]"
+        if is_healing:
+            status_fmt = "[bold reverse green] HEALING [/]"
+            
         res_data = entry.get("result", {}) or {}
         eu_cost = (
             f"{res_data['eu_consumed']:.4f}"
