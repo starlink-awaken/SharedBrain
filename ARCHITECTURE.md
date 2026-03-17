@@ -64,7 +64,7 @@ Runtime behavior derived from the combination of code and configuration working 
 | Domain | Purpose | Key Components |
 |---------|---------|---------------|
 | D-Execution | Agent orchestration | SwarmLifecycleManager, WorkerPool, A2A Protocol |
-| D-Memory | Knowledge management | FactGraph, SemanticSearch, InformationPipeline |
+| D-Memory | Knowledge management | FactGraph, SemanticSearch, InformationPipeline, Adaptive Freshness, CRDT Sync |
 | D-Economy | Resource allocation | EnergyLedger, EnergyOptimizer |
 | D-Gateway | External interfaces | MCP Server, HTTP RPC, Cognitive Gateway |
 | D-Immunity | Security & protection | ImmunityGuard, ResourceLock, RateLimiter |
@@ -101,3 +101,196 @@ This architecture is enforced through:
 - **Thread-Safe Primitives** - All concurrent operations use locks or async/await
 - **Materialization** - Behavior from code + configuration, never hardcoded
 - **Observability** - All operations produce metrics and health signals
+
+---
+
+## Phase 3: Advanced Knowledge Management
+
+### Overview
+
+Phase 3 introduces two advanced features to FactGraph (D-Memory):
+
+1. **Adaptive Freshness (智能衰减)** - Time-based knowledge aging with access patterns
+2. **CRDT Distributed Sync (分布式同步)** - Conflict-free multi-node replication
+
+### Adaptive Freshness Architecture
+
+```
+┌─────────────────────────────────────────────────────────┐
+│              Freshness Decay Pipeline                   │
+├─────────────────────────────────────────────────────────┤
+│  1. HarvestScheduler triggers decay task               │
+│     └─ Schedule: "0 2 * * *" (daily at 2 AM)           │
+│                                                         │
+│  2. FactGraph.apply_freshness_decay()                  │
+│     ├─ Find stale facts (threshold_days, access_count) │
+│     ├─ Calculate decay factor (importance * 0.5)       │
+│     └─ Update importance in transaction                │
+│                                                         │
+│  3. Prometheus metrics recorded                         │
+│     ├─ factgraph_freshness_decay_executions_total      │
+│     └─ factgraph_freshness_updated_facts              │
+│                                                         │
+│  4. Alerts triggered if failures detected              │
+│     └─ FreshnessDecayFailed [critical]                │
+└─────────────────────────────────────────────────────────┘
+```
+
+#### Freshness Score Formula
+
+```python
+# Time decay (exponential with importance-scaled half-life)
+half_life = FRESHNESS_HALF_LIFE_BASE_DAYS * importance  # 30 * importance
+time_decay = 2.0 ** (-age_days / half_life)
+
+# Access bonus (logarithmic scale, capped)
+access_bonus = min(FRESHNESS_ACCESS_BONUS_MAX,
+                   FRESHNESS_ACCESS_BONUS_BASE * (1 + access_count) ** 0.3)
+
+# Combined score (0.0 - 1.0)
+freshness = time_decay + access_bonus
+score = max(0.0, min(1.0, freshness))
+```
+
+#### Configuration Constants
+
+| Constant | Default | Description |
+|----------|---------|-------------|
+| `FRESHNESS_HALF_LIFE_BASE_DAYS` | 30 | Base half-life in days |
+| `FRESHNESS_ACCESS_BONUS_MAX` | 0.3 | Maximum access bonus |
+| `FRESHNESS_ACCESS_BONUS_BASE` | 0.1 | Access bonus multiplier |
+| `FRESHNESS_DECAY_THRESHOLD_DAYS_DEFAULT` | 90 | Days before decay applies |
+| `FRESHNESS_DECAY_FACTOR_DEFAULT` | 0.5 | Importance reduction factor |
+| `FRESHNESS_QUERY_CANDIDATE_MULTIPLIER` | 2 | Query optimization multiplier |
+
+### CRDT Distributed Sync Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│              CRDT Sync Flow                                 │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│  Node A                          Node B                     │
+│  ┌──────────────┐              ┌──────────────┐            │
+│  │ FactGraph    │              │ FactGraph    │            │
+│  │ - facts      │              │ - facts      │            │
+│  │ - vector_clks│              │ - vector_clks│            │
+│  └──────┬───────┘              └───────┬──────┘            │
+│         │                              │                    │
+│         │ 1. generate_sync_snapshot()  │                    │
+│         │    - Include vector_clock   │                    │
+│         │    - Include source_node_id  │                    │
+│         │    - Increment lamport_clk   │                    │
+│         │                              │                    │
+│         ├─────────────────────────────>│                    │
+│         │   2. HTTP/JSON Snapshot      │                    │
+│         │                              │                    │
+│         │                              │ 3. merge_remote_snapshot() │
+│         │                              │    - Compare vector_clocks │
+│         │                              │    - Apply causality rule  │
+│         │                              │    - Resolve conflicts    │
+│         │                              │    - Update vector_clock  │
+│         │                              │                    │
+│         │                              ├─ 4. Return sync_status │
+│         │                              │                    │
+│         │<─────────────────────────────┤                    │
+│         │   5. Sync Status (applied,   │                    │
+│         │      skipped, conflicts)     │                    │
+│         │                              │                    │
+│  ┌──────▼───────┐              ┌───────▼──────┐            │
+│  │ Prometheus   │              │ Prometheus   │            │
+│  │ - sync metrics             │ - sync metrics             │
+│  └──────────────┘              └──────────────┘            │
+│                                                             │
+└─────────────────────────────────────────────────────────────┘
+```
+
+#### Conflict Resolution Rules
+
+1. **Lamport Clock Ordering**: Higher clock value wins
+2. **Vector Clock Comparison**: Most recent wins
+3. **Source Node Tracking**: Track knowledge provenance
+4. **UNIQUE Constraint**: `(sub, pred, obj)` prevents duplicates
+
+#### CRDT Data Model
+
+```sql
+CREATE TABLE fact_triples (
+    id TEXT PRIMARY KEY,
+    sub TEXT NOT NULL,
+    pred TEXT NOT NULL,
+    obj TEXT NOT NULL,
+    metadata TEXT,
+    timestamp REAL DEFAULT (unixepoch('now', 'subsec')),
+    importance REAL DEFAULT 1.0,
+    access_count INTEGER DEFAULT 0,
+    vector_clock TEXT,      -- JSON: {"node1": 3, "node2": 5}
+    lamport_clock INTEGER DEFAULT 0,
+    source_node_id TEXT,
+    UNIQUE(sub, pred, obj) ON CONFLICT REPLACE
+);
+```
+
+### Monitoring and Alerting
+
+#### Prometheus Metrics
+
+| Metric | Type | Labels | Purpose |
+|--------|------|--------|---------|
+| `factgraph_freshness_decay_executions_total` | Counter | status | Decay execution tracking |
+| `factgraph_freshness_updated_facts` | Gauge | - | Facts updated per decay |
+| `factgraph_crdt_sync_snapshots_generated_total` | Counter | node_id, snapshot_type | Snapshot generation |
+| `factgraph_crdt_sync_snapshots_merged_total` | Counter | source_node, status | Snapshot merge tracking |
+| `factgraph_crdt_sync_facts_per_snapshot` | Histogram | - | Snapshot size distribution |
+| `factgraph_fact_freshness_score` | Gauge | age_bucket | Freshness distribution |
+
+#### Alert Rules
+
+See [monitoring/prometheus/alerts/phase3_rules.yml](monitoring/prometheus/alerts/phase3_rules.yml)
+
+**Critical Alerts**:
+- `FreshnessDecayFailed` - Decay operations failing
+- `CRDTSyncFailed` - Sync failure rate > 10%
+
+**Warning Alerts**:
+- `LargeSnapshotSize` - 95th percentile > 5000 facts
+- `StaleDataRatio` - 90+ day old facts > 30%
+
+**Info Alerts**:
+- `LowFreshnessDecayActivity` - No decay in 24h
+- `DefaultNodeIDInUse` - Using default "local" node ID
+
+### Configuration
+
+#### Environment Variables
+
+```bash
+# Required for production multi-node deployments
+export BOS_NODE_ID="node-$(hostname)-$(uuidgen | cut -c1-8)"
+```
+
+#### Harvest Scheduler Config
+
+```toml
+# /etc/b-os/harvest_scheduler.toml
+[hypothesis.phase3]
+enable_freshness_decay = true
+decay_schedule = "0 2 * * *"  # Daily at 2 AM
+threshold_days = 90
+decay_factor = 0.5
+
+[crdt_sync]
+enable = true
+remote_nodes = ["node1.example.com", "node2.example.com"]
+sync_interval_seconds = 300
+max_snapshot_size = 5000
+enable_incremental_sync = true
+```
+
+### Documentation References
+
+- [Phase 3 Operations Manual](docs/operations/phase3_operations_manual.md)
+- [Phase 3 Alert Runbook](docs/monitoring/phase3_alerts_runbook.md)
+- [Canary Deployment Plan](docs/deployment/phase3_canary_plan.md)
+- [Rollback Runbook](docs/deployment/phase3_rollback_runbook.md)
+- [Grafana Dashboard](monitoring/grafana/dashboards/phase3_overview.json)
