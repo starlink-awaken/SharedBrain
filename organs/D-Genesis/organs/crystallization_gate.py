@@ -128,6 +128,11 @@ class CrystallizationGate(
 
     # ── ICrystallizationEngine ────────────────────────────────────────────────
 
+    @property
+    def scorer(self) -> PerformanceScorer:
+        """Read-only access to the underlying PerformanceScorer."""
+        return self._scorer
+
     def evaluate(self, bundle: WorkerBundle) -> float:
         """Compute the Omega score for a completed WorkerBundle.
 

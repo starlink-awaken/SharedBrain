@@ -122,7 +122,7 @@ _VALID_TRANSITIONS: dict[WorkerState, set[WorkerState]] = {
     WorkerState.SPORE: {WorkerState.HATCHING},
     WorkerState.HATCHING: {WorkerState.ACTIVE, WorkerState.REAPED},
     WorkerState.ACTIVE: {WorkerState.STARVING, WorkerState.CRYSTALLIZING, WorkerState.REAPED},
-    WorkerState.STARVING: {WorkerState.REAPED, WorkerState.ACTIVE},
+    WorkerState.STARVING: {WorkerState.REAPED, WorkerState.ACTIVE, WorkerState.CRYSTALLIZING},
     WorkerState.CRYSTALLIZING: {WorkerState.REAPED},
     WorkerState.REAPED: set(),  # terminal
 }
@@ -548,9 +548,6 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         except (TypeError, ValueError, AttributeError) as exc:
             logger.warning(f"[SwarmLifecycleManager] Terminate error for '{worker_id}': {exc}")
 
-        # Transition state
-        self._transition_state(worker_id, WorkerState.REAPED, _from=None)
-
         # Unregister from SynapseRegistry
         self._synapse_unregister(worker_id)
 
@@ -578,20 +575,27 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             except (TypeError, ValueError, AttributeError) as exc:
                 logger.warning(f"[SwarmLifecycleManager] Nectar calculation skipped: {exc}")
 
-        # Evaluate worker bundle for crystallization
+        # Evaluate worker bundle for crystallization (before terminal REAPED state)
         if self._crystal_gate is not None:
             try:
-                omega = self._crystal_gate.evaluate(bundle)
-                if self._crystal_gate.scorer.meets_threshold(bundle):
-                    proposal = self._crystal_gate.propose(bundle)
+                self._transition_state(worker_id, WorkerState.CRYSTALLIZING, _from=None)
+            except (InvalidTransitionError, WorkerNotFoundError):
+                pass  # state not compatible — skip crystallization phase
+
+            try:
+                proposal = self._crystal_gate.propose(bundle)
+                if proposal.approved:
                     committed = self._crystal_gate.commit_with_bundle(proposal, bundle)
                     if committed:
                         logger.info(
                             f"[SwarmLifecycleManager] 💎 Worker '{worker_id}' "
-                            f"crystallized (Ω={omega:.3f})"
+                            f"crystallized (Ω={proposal.omega_score:.3f})"
                         )
             except (TypeError, ValueError, AttributeError) as exc:
                 logger.warning(f"[SwarmLifecycleManager] Crystallization skipped: {exc}")
+
+        # Terminal state — REAPED
+        self._transition_state(worker_id, WorkerState.REAPED, _from=None)
 
         logger.info(
             f"[SwarmLifecycleManager] ✅ Worker '{worker_id}' reaped. "

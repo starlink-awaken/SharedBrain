@@ -345,8 +345,9 @@ class TestLazyOptionalIntegrations:
         nectar = MagicMock()
         nectar.calculate_reward.return_value = 1.0
         crystal = MagicMock()
-        crystal.evaluate.return_value = 0.9
-        crystal.scorer.meets_threshold.return_value = False
+        proposal = MagicMock()
+        proposal.approved = False
+        crystal.propose.return_value = proposal
 
         with (
             patch(
@@ -367,7 +368,7 @@ class TestLazyOptionalIntegrations:
             manager.reap_by_id(handle.worker_id)
             nectar.calculate_reward.assert_called()
             nectar.distribute.assert_called_once()
-            crystal.evaluate.assert_called_once()
+            crystal.propose.assert_called_once()
 
 
 # ===========================================================================
@@ -641,3 +642,169 @@ class TestShutdown:
         """shutdown() with no active workers completes without error."""
         # Should not raise
         mgr.shutdown()
+
+
+# ===========================================================================
+# 8. Reap → Nectar → Crystallization integration
+# ===========================================================================
+
+
+class TestReapNectarCrystallizationPipeline:
+    """End-to-end tests for the reap → nectar → crystallize pipeline.
+
+    Validates that:
+    - NectarEngine.calculate_reward() is called for each task result
+    - NectarEngine.distribute() is called with total nectar
+    - CrystallizationGate.propose() is called with the bundle
+    - When proposal is approved, commit_with_bundle() is called
+    - Worker transitions through CRYSTALLIZING state before REAPED
+    """
+
+    @staticmethod
+    def _setup(
+        nectar_mock: MagicMock,
+        crystal_mock: MagicMock,
+    ) -> tuple[SwarmLifecycleManager, WorkerHandle]:
+        """Create a manager with injected reward engines and 6 task results."""
+        registry = MagicMock()
+        registry.get_spore.return_value = _make_spore_config()
+        hatcher = MagicMock()
+        handle = _make_handle()
+        hatcher.hatch.return_value = handle
+
+        mgr = SwarmLifecycleManager(spore_registry=registry, hatcher=hatcher)
+        # Inject mocked engines directly (bypass _ensure_reward_engines)
+        mgr._nectar_engine = nectar_mock
+        mgr._crystal_gate = crystal_mock
+
+        mgr.hatch("test-spore", "task", eu_budget=100.0)
+        for i in range(6):
+            mgr.record_task_result(
+                _make_task_result(
+                    worker_id=handle.worker_id,
+                    task_id=f"task-{i:03d}",
+                    eu_consumed=5.0 + i,
+                )
+            )
+        return mgr, handle
+
+    def test_reap_distributes_nectar_for_all_tasks(self):
+        """Nectar is calculated per task and distributed as a total."""
+        nectar = MagicMock()
+        nectar.calculate_reward.return_value = 2.5  # 2.5 per task × 6 = 15
+        crystal = MagicMock()
+        proposal = MagicMock()
+        proposal.approved = False
+        crystal.propose.return_value = proposal
+
+        mgr, handle = self._setup(nectar, crystal)
+        bundle = mgr.reap_by_id(handle.worker_id)
+
+        assert nectar.calculate_reward.call_count == 6
+        nectar.distribute.assert_called_once_with(handle.worker_id, 15.0)
+        assert bundle.nectar_earned == 15.0
+
+    def test_reap_crystallizes_approved_proposal(self):
+        """When proposal is approved, commit_with_bundle is called."""
+        nectar = MagicMock()
+        nectar.calculate_reward.return_value = 0.0  # no nectar
+        crystal = MagicMock()
+        proposal = MagicMock()
+        proposal.approved = True
+        proposal.omega_score = 0.88
+        crystal.propose.return_value = proposal
+        crystal.commit_with_bundle.return_value = True
+
+        mgr, handle = self._setup(nectar, crystal)
+        bundle = mgr.reap_by_id(handle.worker_id)
+
+        crystal.propose.assert_called_once_with(bundle)
+        crystal.commit_with_bundle.assert_called_once_with(proposal, bundle)
+
+    def test_reap_skips_commit_when_proposal_not_approved(self):
+        """When proposal is not approved, commit_with_bundle is NOT called."""
+        nectar = MagicMock()
+        nectar.calculate_reward.return_value = 0.0
+        crystal = MagicMock()
+        proposal = MagicMock()
+        proposal.approved = False
+        proposal.omega_score = 0.50
+        crystal.propose.return_value = proposal
+
+        mgr, handle = self._setup(nectar, crystal)
+        mgr.reap_by_id(handle.worker_id)
+
+        crystal.propose.assert_called_once()
+        crystal.commit_with_bundle.assert_not_called()
+
+    def test_reap_transitions_through_crystallizing_state(self):
+        """Worker passes through CRYSTALLIZING before reaching terminal REAPED."""
+        nectar = MagicMock()
+        nectar.calculate_reward.return_value = 0.0
+        crystal = MagicMock()
+        proposal = MagicMock()
+        proposal.approved = False
+        crystal.propose.return_value = proposal
+
+        states_seen: list[WorkerState] = []
+
+        mgr, handle = self._setup(nectar, crystal)
+
+        def _track(wid: str, old: WorkerState, new: WorkerState) -> None:
+            states_seen.append(new)
+
+        mgr.register_state_change_callback(_track)
+        mgr.reap_by_id(handle.worker_id)
+
+        assert WorkerState.CRYSTALLIZING in states_seen
+        assert states_seen[-1] == WorkerState.REAPED
+
+    def test_reap_terminal_reaped_when_no_crystal_gate(self):
+        """Without crystal_gate, worker goes directly to REAPED."""
+        registry = MagicMock()
+        registry.get_spore.return_value = _make_spore_config()
+        hatcher = MagicMock()
+        handle = _make_handle()
+        hatcher.hatch.return_value = handle
+
+        mgr = SwarmLifecycleManager(spore_registry=registry, hatcher=hatcher)
+        mgr.hatch("test-spore", "task", eu_budget=100.0)
+        bundle = mgr.reap_by_id(handle.worker_id)
+
+        assert mgr._workers[handle.worker_id].state == WorkerState.REAPED
+        assert isinstance(bundle, WorkerBundle)
+
+    def test_crystallization_error_does_not_prevent_reap(self):
+        """If crystallization raises a caught exception, the worker still reaches REAPED."""
+        nectar = MagicMock()
+        nectar.calculate_reward.return_value = 0.0
+        crystal = MagicMock()
+        crystal.propose.side_effect = AttributeError("scorer exploded")
+
+        mgr, handle = self._setup(nectar, crystal)
+        bundle = mgr.reap_by_id(handle.worker_id)
+
+        assert mgr._workers[handle.worker_id].state == WorkerState.REAPED
+        assert isinstance(bundle, WorkerBundle)
+
+    def test_nectar_and_crystal_both_execute(self):
+        """Both nectar distribution AND crystallization commit happen on same reap."""
+        nectar = MagicMock()
+        nectar.calculate_reward.return_value = 3.0
+        crystal = MagicMock()
+        proposal = MagicMock()
+        proposal.approved = True
+        proposal.omega_score = 0.92
+        crystal.propose.return_value = proposal
+        crystal.commit_with_bundle.return_value = True
+
+        mgr, handle = self._setup(nectar, crystal)
+        bundle = mgr.reap_by_id(handle.worker_id)
+
+        # Nectar distributed
+        assert bundle.nectar_earned == 18.0  # 3.0 × 6 tasks
+        nectar.distribute.assert_called_once()
+
+        # Crystallization committed
+        crystal.propose.assert_called_once()
+        crystal.commit_with_bundle.assert_called_once()

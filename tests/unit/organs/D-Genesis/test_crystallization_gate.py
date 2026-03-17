@@ -139,6 +139,11 @@ class TestCrystallizationGateInit(unittest.TestCase):
         gate = _make_gate()
         self.assertTrue(gate.validate_internal_state())
 
+    def test_scorer_property_exposes_internal_scorer(self):
+        scorer = MagicMock()
+        gate = CrystallizationGate(scorer=scorer, writer=MagicMock())
+        self.assertIs(gate.scorer, scorer)
+
 
 class TestEvaluate(unittest.TestCase):
     def setUp(self):
