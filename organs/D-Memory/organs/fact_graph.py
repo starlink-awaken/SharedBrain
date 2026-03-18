@@ -67,7 +67,11 @@ class FactGraph(BaseMembrane):
         self.db_path = db_path or PathResolver.resolve_db("memory", "fact_graph.db")
         self._loop = loop
         self._vc_cache: dict[str, dict] = {} # [RFC-019] In-memory cache for vector clocks
-        os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
+
+        # [TRK-024] Universal Storage DAL
+        from .storage_dal import SQLiteRelationalProvider
+        self._storage = SQLiteRelationalProvider(self.db_path)
+
         self._init_db()
 
     def _validate_node_id(self) -> bool:
@@ -79,9 +83,8 @@ class FactGraph(BaseMembrane):
         return bool(self._NODE_ID_PATTERN.match(node_id))
 
     def _get_connection(self):
-        conn = sqlite3.connect(self.db_path, timeout=10)
-        conn.row_factory = sqlite3.Row
-        return conn
+        """Deprecated: Use self._storage instead."""
+        return self._storage.execute("SELECT 1").connection # Hack for legacy code compatibility if needed
 
     def _init_db(self):
         """初始化三元组存储表 (PB-5: 增加生命周期元数据与平滑迁移)"""
@@ -109,7 +112,7 @@ class FactGraph(BaseMembrane):
         CREATE INDEX IF NOT EXISTS idx_pred ON fact_triples(pred);
         CREATE INDEX IF NOT EXISTS idx_obj ON fact_triples(obj);
         """
-        with self._get_connection() as conn:
+        with self._storage.execute("SELECT 1").connection as conn:
             conn.executescript(schema)
 
             # --- 平滑迁移逻辑 ---
@@ -158,7 +161,7 @@ class FactGraph(BaseMembrane):
         except (ImportError, AttributeError):
             pass
 
-        with self._get_connection() as conn:
+        with self._storage.execute("SELECT 1").connection as conn:
             conn.execute("BEGIN TRANSACTION")
             try:
                 for sub, pred, obj, metadata in facts:
@@ -171,13 +174,17 @@ class FactGraph(BaseMembrane):
                     # 提取传入的事实元数据
                     m = metadata or {}
                     in_importance = float(m.get("importance", 1.0))
-                    
+
                     # [RFC-019] 性能优化：优先从元数据提取 VC，否则尝试缓存
                     in_vc_raw = m.get("vector_clock")
                     if isinstance(in_vc_raw, dict):
                         in_vc = in_vc_raw
                     elif isinstance(in_vc_raw, str):
-                        in_vc = _json_loads_cached(in_vc_raw)
+                        try:
+                            in_vc = _json_loads_cached(in_vc_raw)
+                        except (json.JSONDecodeError, ValueError):
+                            _log.warning("[FactGraph] Invalid JSON vector_clock, using default: %s", in_vc_raw[:50])
+                            in_vc = {}
                     else:
                         in_vc = {}
 
@@ -197,7 +204,7 @@ class FactGraph(BaseMembrane):
                         ex_importance = existing["importance"]
                         ex_lamport = existing["lamport_clock"]
                         ex_node_id = existing["source_node_id"]
-                        
+
                         # [RFC-019] 优先从内存缓存获取向量时钟
                         ex_vc = self._vc_cache.get(fact_id)
                         if ex_vc is None:
@@ -240,7 +247,7 @@ class FactGraph(BaseMembrane):
                             # 合并 Vector Clock
                             final_vc = {k: max(in_vc.get(k, 0), ex_vc.get(k, 0)) for k in all_keys}
                             self._vc_cache[fact_id] = final_vc # 更新缓存
-                            
+
                             vc_str = json.dumps(final_vc)
                             meta_str = json.dumps(metadata) if metadata else "{}"
                             conn.execute(
@@ -315,7 +322,7 @@ class FactGraph(BaseMembrane):
 
         index_name = f"idx_dynamic_{column}"
         try:
-            with self._get_connection() as conn:
+            with self._storage.execute("SELECT 1").connection as conn:
                 conn.execute(f"CREATE INDEX IF NOT EXISTS {index_name} ON fact_triples({column})")
                 conn.commit()
             _log.info(f"✅ [FactGraph] Dynamic index created: {index_name}")
@@ -380,7 +387,7 @@ class FactGraph(BaseMembrane):
 
     def record_access(self, fact_id: str) -> None:
         """更新事实的访问计数。"""
-        with self._get_connection() as conn:
+        with self._storage.execute("SELECT 1").connection as conn:
             conn.execute(
                 "UPDATE fact_triples SET access_count = access_count + 1 WHERE id = ?",
                 (fact_id,),
@@ -454,7 +461,7 @@ class FactGraph(BaseMembrane):
         用于快速识别不同节点间的知识密度差异。
         """
         import numpy as np
-        with self._get_connection() as conn:
+        with self._storage.execute("SELECT 1").connection as conn:
             # 获取所有嵌入并计算均值指纹
             rows = conn.execute("SELECT embedding FROM fact_embeddings").fetchall()
 
@@ -491,7 +498,7 @@ class FactGraph(BaseMembrane):
             from .embedding_engine import EmbeddingEngine
             engine = EmbeddingEngine()
 
-            with self._get_connection() as conn:
+            with self._storage.execute("SELECT 1").connection as conn:
                 for fid in fact_ids:
                     # 获取三元组文本
                     row = conn.execute("SELECT sub, pred, obj FROM fact_triples WHERE id=?", (fid,)).fetchone()
@@ -529,7 +536,7 @@ class FactGraph(BaseMembrane):
             WHERE timestamp > ? OR lamport_clock > ?
         """
 
-        with self._get_connection() as conn:
+        with self._storage.execute("SELECT 1").connection as conn:
             cursor = conn.execute(sql, (since_ts, since_lamport))
             facts = []
             for row in cursor.fetchall():
@@ -617,7 +624,7 @@ class FactGraph(BaseMembrane):
         where_clause = " WHERE " + " AND ".join(conditions) if conditions else ""
         sql = f"SELECT id, sub, pred, obj, metadata, timestamp, importance, vector_clock, lamport_clock, source_node_id FROM fact_triples{where_clause}"
 
-        with self._get_connection() as conn:
+        with self._storage.execute("SELECT 1").connection as conn:
             cursor = conn.execute(sql, params)
             return [
                 {
@@ -670,7 +677,7 @@ class FactGraph(BaseMembrane):
         )
         SELECT * FROM graph_search;
         """
-        with self._get_connection() as conn:
+        with self._storage.execute("SELECT 1").connection as conn:
             cursor = conn.execute(sql, (start_node, max_depth))
             return [dict(row) for row in cursor.fetchall()]
 
@@ -693,7 +700,7 @@ class FactGraph(BaseMembrane):
         )
         SELECT * FROM causal_chain ORDER BY score DESC, depth ASC;
         """
-        with self._get_connection() as conn:
+        with self._storage.execute("SELECT 1").connection as conn:
             cursor = conn.execute(sql, (start_node, max_depth))
             return [dict(row) for row in cursor.fetchall()]
 
@@ -713,7 +720,7 @@ class FactGraph(BaseMembrane):
         Returns:
             float: 新鲜度分数 (1.0 = 最新, 0.0 = 完全陈旧)
         """
-        with self._get_connection() as conn:
+        with self._storage.execute("SELECT 1").connection as conn:
             cursor = conn.execute(
                 """SELECT timestamp, importance, access_count
                    FROM fact_triples WHERE id = ?""",
@@ -759,7 +766,7 @@ class FactGraph(BaseMembrane):
         """
         threshold_timestamp = time.time() - (threshold_days * 86400)
 
-        with self._get_connection() as conn:
+        with self._storage.execute("SELECT 1").connection as conn:
             conn.execute("BEGIN TRANSACTION")
             try:
                 # 查找需要衰减的事实
@@ -818,7 +825,7 @@ class FactGraph(BaseMembrane):
             list: 包含 freshness_score 字段的事实列表
         """
         # 获取所有候选事实
-        with self._get_connection() as conn:
+        with self._storage.execute("SELECT 1").connection as conn:
             cursor = conn.execute(
                 """SELECT id, sub, pred, obj, metadata, timestamp,
                           importance, access_count
@@ -871,7 +878,7 @@ class FactGraph(BaseMembrane):
         Returns:
             dict: 包含 facts, snapshot_metadata, node_info 的同步快照
         """
-        with self._get_connection() as conn:
+        with self._storage.execute("SELECT 1").connection as conn:
             if since_timestamp:
                 cursor = conn.execute(
                     """SELECT id, sub, pred, obj, metadata, vector_clock,
@@ -989,7 +996,7 @@ class FactGraph(BaseMembrane):
         Returns:
             dict: 包含节点信息、统计数据的同步状态
         """
-        with self._get_connection() as conn:
+        with self._storage.execute("SELECT 1").connection as conn:
             # 获取事实统计
             cursor = conn.execute(
                 """SELECT
@@ -1025,7 +1032,7 @@ class FactGraph(BaseMembrane):
     def validate_internal_state(self) -> bool:
         """检查数据库连接性"""
         try:
-            with self._get_connection() as conn:
+            with self._storage.execute("SELECT 1").connection as conn:
                 conn.execute("SELECT 1")
             return True
         except sqlite3.Error:

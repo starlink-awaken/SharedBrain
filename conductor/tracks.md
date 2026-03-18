@@ -111,6 +111,6 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: Omni-Sovereign Swarm & Proactive Healing (TRK-024-EVO)**
+- [x] **Track: Omni-Sovereign Swarm & Proactive Healing (TRK-024-EVO)**
 *Link: [./tracks/omni_swarm_healing_20260317/plan.md](./tracks/omni_swarm_healing_20260317/plan.md)*
 
