@@ -33,6 +33,55 @@ bos://node-{node_id}/domain/resource/action   # 跨节点
 - **NKS**: 语义检索、向量存储 — 见 [61-nks-api-reference.md](61-nks-api-reference.md)
 - **UnifiedMemoryAPI**: KV + 向量 + 图谱并行查询
 
+## Quick API Reference (curl examples)
+
+### Health Check
+```bash
+curl http://localhost:7420/health
+curl http://localhost:7420/health/simple
+curl http://localhost:8080/health
+```
+
+### BOS-URI RPC Call
+```bash
+# Check execution status
+curl -X POST http://localhost:7420/bos/rpc \
+  -H "Content-Type: application/json" \
+  -d '{"uri": "bos://execution/status/ping"}'
+
+# Query economy balance
+curl -X POST http://localhost:7420/bos/rpc \
+  -H "Content-Type: application/json" \
+  -d '{"uri": "bos://economy/ledger/balance"}'
+```
+
+### Session Management
+```bash
+# Create session
+curl -X POST http://localhost:7420/bos/session/create \
+  -H "Content-Type: application/json" \
+  -d '{"soul": "default"}'
+```
+
+### SSE Event Stream
+```bash
+curl -N http://localhost:7420/events/stream
+```
+
+### MCP Server
+```bash
+# Service discovery
+curl http://localhost:7421/
+
+# MCP health check
+curl http://localhost:7421/health
+
+# MCP JSON-RPC call
+curl -X POST http://localhost:7421/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc": "2.0", "id": 1, "method": "ping", "params": {}}'
+```
+
 ## 相关文档
 
 - [Agent 架构](../00-overview/05-agents.md) — ISynapseWorker 接口规范

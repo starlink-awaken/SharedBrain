@@ -80,7 +80,7 @@ sudo cp -r /path/to/SharedBrain /opt/sharedbrain
 sudo chown -R sharedbrain:sharedbrain /opt/sharedbrain
 
 # 3. Create virtualenv and install dependencies
-sudo -u sharedbrain python3.11 -m venv /opt/sharedbrain/.venv
+sudo -u sharedbrain python3.13 -m venv /opt/sharedbrain/.venv
 sudo -u sharedbrain /opt/sharedbrain/.venv/bin/pip install -r /opt/sharedbrain/requirements/core.txt
 
 # 4. Create data and log directories

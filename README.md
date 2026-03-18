@@ -13,12 +13,55 @@
 - **神经拓扑 (Neuro-Viz Dashboard)**: 实时渲染联邦节点间的交互脉冲与能量流向。
 - **联邦经济 (AMM Economy)**: 基于自动做市商算法的跨节点资源（EU）自动定价与分配。
 
-## 🚀 快速开始
+## 🚀 Quick Start
+
+### Prerequisites
+
+- Python ≥ 3.13
+- Git
+
+### Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/your-org/SharedBrain.git
+cd SharedBrain
+
+# Create virtual environment
+python3 -m venv .venv
+source .venv/bin/activate  # Linux/macOS
+# .venv\Scripts\activate   # Windows
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Verify installation
+bin/bos doctor
+bin/bos version
+```
+
+### 快速开始
 
 ```bash
 ./bin/bos init          # 初始化本地生命种子
 ./bin/bos daemon start  # 启动 B-OS 联邦守护进程
 ./bin/bos monitor       # 开启全域神经拓扑看板
+```
+
+### First Steps
+
+```bash
+# Initialize workspace
+bin/bos init
+
+# Check system status
+bin/bos status
+
+# Start the daemon
+bin/bos daemon start
+
+# View available tutorials
+bin/bos learn --list
 ```
 
 ## 🛠️ 核心架构

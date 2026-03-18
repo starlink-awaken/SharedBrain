@@ -400,6 +400,49 @@ def _handle_cycle(args: argparse.Namespace) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Status handler
+# ---------------------------------------------------------------------------
+
+
+def _handle_status(args: argparse.Namespace) -> None:
+    """Show current conductor/cycle status."""
+    output_json: bool = getattr(args, "json", False)
+
+    current_phase = "unknown"
+    phases_total = 0
+
+    try:
+        from organs.D_Governance.organs.phase_manager import PhaseManager
+
+        mgr = PhaseManager(project_name="SharedBrain")
+        mgr.build_from_history()
+        active = mgr.get_active_phase()
+        if active is None:
+            active = mgr.get_next_phase()
+        if active is not None:
+            current_phase = f"{active.phase_id} ({active.name})"
+        else:
+            current_phase = "no active phase"
+        roadmap = mgr.get_roadmap()
+        phases_total = len(roadmap) if isinstance(roadmap, list) else 0
+    except Exception:  # noqa: BLE001
+        current_phase = "unavailable (PhaseManager not loaded)"
+
+    status_data: dict[str, object] = {
+        "conductor": "active",
+        "current_phase": current_phase,
+        "phases_total": phases_total,
+    }
+
+    if output_json:
+        click.echo(json.dumps(status_data, indent=2))
+    else:
+        console.rule("[bold cyan]Conductor Status")
+        for k, v in status_data.items():
+            click.echo(f"  {k:<16} {v}")
+
+
+# ---------------------------------------------------------------------------
 # Main dispatcher
 # ---------------------------------------------------------------------------
 
@@ -416,8 +459,10 @@ def handle_conductor(args: argparse.Namespace) -> None:
         _handle_gate_review(args)
     elif cmd == "cycle":
         _handle_cycle(args)
+    elif cmd == "status":
+        _handle_status(args)
     else:
-        click.echo("Usage: bos conductor {phase-plan,cycle-run,gate-review} [options]")
+        click.echo("Usage: bos conductor {phase-plan,cycle-run,gate-review,status} [options]")
         click.echo("Run 'bos conductor --help' for more information.")
 
 
@@ -537,5 +582,17 @@ def register_conductor_parser(
     cycle_p.add_argument("--milestones", nargs="+", default=[], help="Milestone IDs")
     cycle_p.add_argument("--purpose", default="", help="Phase purpose")
     cycle_p.add_argument("--base-dir", default=str(PROJECT_ROOT), help="Project base directory")
+
+    # ── status ──────────────────────────────────────────────────────────────
+    status_p = sub.add_parser(
+        "status",
+        help="Show current conductor/cycle status",
+    )
+    status_p.add_argument(
+        "--json",
+        action="store_true",
+        default=False,
+        help="Output as JSON",
+    )
 
     parser.set_defaults(func=handle_conductor)

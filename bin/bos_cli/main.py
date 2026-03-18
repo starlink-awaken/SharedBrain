@@ -777,10 +777,6 @@ def handle_call(args):
     except DaemonConnectionError as e:
         print_error_payload(e.to_payload(), "Daemon unreachable")
         sys.exit(EXIT_ERROR)
-        print_error_payload(e.to_payload(), "Daemon unreachable")
-        print_error(str(e))
-        print_info("Hint: verify the BOS URI format — use bos call --help for examples")
-        sys.exit(EXIT_ERROR)
 
 
 def handle_swarm_radar(args):
@@ -1608,6 +1604,9 @@ def main():
         handle_version(args)
     elif args.command == "init":
         handle_init(args)
+    elif args.command == "learn":
+        if hasattr(args, "func"):
+            args.func(args)
     elif args.command == "harness":
         if hasattr(args, "func"):
             args.func(args)

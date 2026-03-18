@@ -226,12 +226,12 @@ class TutorialEngine:
 
 def handle_tutorial(args: argparse.Namespace) -> None:
     """处理 bos learn 命令"""
-    tutorial_id = getattr(args, "tutorial", "basic")
+    tutorial_id = getattr(args, "tutorial", None)
     reset = getattr(args, "reset", False)
     list_only = getattr(args, "list", False)
 
-    # 列出教程
-    if list_only:
+    # 列出教程 (default when no tutorial specified)
+    if list_only or tutorial_id is None:
         tutorials = list_tutorials()
         ui.console.rule("[bold cyan]可用教程")
         for t in tutorials:
@@ -282,8 +282,8 @@ def register_tutorial_parser(subparsers: argparse._SubParsersAction) -> None:  #
     tutorial_parser.add_argument(
         "tutorial",
         nargs="?",
-        default="basic",
-        help="教程ID（默认: basic）",
+        default=None,
+        help="教程ID（默认: 列出所有教程）",
     )
     tutorial_parser.add_argument(
         "--reset",

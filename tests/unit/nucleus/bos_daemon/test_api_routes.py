@@ -125,7 +125,7 @@ class TestHealthEndpoint:
         assert db_path.endswith("/data/db/organs/core/discovery.db")
         assert "/nucleus/Z-Microkernel/infrastructure/data/" not in db_path
 
-    def test_check_workers_without_service_nodes_table_returns_unavailable_zero(self, tmp_path):
+    def test_check_workers_without_service_nodes_table_returns_healthy_standalone(self, tmp_path):
         import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as _api_mod
 
         db_path = tmp_path / "discovery.db"
@@ -138,10 +138,11 @@ class TestHealthEndpoint:
         finally:
             _api_mod._DISCOVERY_DB = original
 
-        assert result["status"] == "unavailable"
+        assert result["status"] == "healthy"
         assert result["active_count"] == 0
+        assert "standalone" in result.get("detail", "")
 
-    def test_check_workers_without_discovery_db_returns_unavailable_zero(self, tmp_path):
+    def test_check_workers_without_discovery_db_returns_healthy_standalone(self, tmp_path):
         import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as _api_mod
 
         db_path = tmp_path / "missing-discovery.db"
@@ -153,8 +154,9 @@ class TestHealthEndpoint:
         finally:
             _api_mod._DISCOVERY_DB = original
 
-        assert result["status"] == "unavailable"
+        assert result["status"] == "healthy"
         assert result["active_count"] == 0
+        assert "standalone" in result.get("detail", "")
 
 
 # =============================================================================
