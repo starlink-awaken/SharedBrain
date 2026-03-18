@@ -107,6 +107,10 @@ This file tracks all major tracks for the project. Each track has its own detail
 ---
 
 - [x] **Track: Omni-Sovereign Evolution & Multi-Agent Deliberation (TRK-023-EVO)**
+*Link: [./tracks/omni_evolution_deliberation_20260317/](./tracks/omni_evolution_deliberation_20260317/)*
 
 ---
+
+- [ ] **Track: Omni-Sovereign Swarm & Proactive Healing (TRK-024-EVO)**
+*Link: [./tracks/omni_swarm_healing_20260317/plan.md](./tracks/omni_swarm_healing_20260317/plan.md)*
 

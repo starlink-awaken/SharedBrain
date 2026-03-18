@@ -51,14 +51,16 @@ class LPShare:
 # ── Constant-product AMM pool ────────────────────────────────────────────────
 
 class AMMPool:
-    """Constant-product (x·y = k) automated market maker for EU ⇄ Reputation.
+    """Constant-product (x·y = k) automated market maker.
 
     Parameters
     ----------
+    token_name : str
+        The name of the secondary token (e.g. "Reputation", "Nectar").
     reserve_eu : float
         Initial EU reserve in the pool.
-    reserve_reputation : float
-        Initial Reputation reserve in the pool.
+    reserve_token : float
+        Initial token reserve in the pool.
     fee_rate : float
         Swap fee as a fraction (default 0.003 = 0.3 %).
     energy_ledger : object | None
@@ -70,21 +72,23 @@ class AMMPool:
 
     def __init__(
         self,
+        token_name: str,
         reserve_eu: float = 10_000.0,
-        reserve_reputation: float = 10_000.0,
+        reserve_token: float = 10_000.0,
         fee_rate: float = DEFAULT_FEE_RATE,
         energy_ledger: object | None = None,
     ) -> None:
-        if reserve_eu <= 0 or reserve_reputation <= 0:
+        if reserve_eu <= 0 or reserve_token <= 0:
             raise ValueError("Initial reserves must be positive")
+        self.token_name = token_name
         self.reserve_eu = reserve_eu
-        self.reserve_reputation = reserve_reputation
+        self.reserve_token = reserve_token
         self.fee_rate = fee_rate
         self._energy_ledger = energy_ledger
-        self._total_lp_shares: float = math.sqrt(reserve_eu * reserve_reputation)
+        self._total_lp_shares: float = math.sqrt(reserve_eu * reserve_token)
         _log.info(
-            "AMMPool initialised  EU=%.2f  REP=%.2f  k=%.2f",
-            reserve_eu, reserve_reputation, self.invariant,
+            "AMMPool [%s] initialised  EU=%.2f  TOKEN=%.2f  k=%.2f",
+            token_name, reserve_eu, reserve_token, self.invariant,
         )
 
     # ── Read-only properties ──────────────────────────────────────────────
@@ -92,17 +96,17 @@ class AMMPool:
     @property
     def invariant(self) -> float:
         """Current constant-product invariant (k = x · y)."""
-        return self.reserve_eu * self.reserve_reputation
+        return self.reserve_eu * self.reserve_token
 
     @property
-    def spot_price_eu_per_rep(self) -> float:
-        """Marginal price: how many EU per 1 Reputation token."""
-        return self.reserve_eu / self.reserve_reputation
+    def spot_price_eu_per_token(self) -> float:
+        """Marginal price: how many EU per 1 token."""
+        return self.reserve_eu / self.reserve_token
 
     @property
-    def spot_price_rep_per_eu(self) -> float:
-        """Marginal price: how many Reputation per 1 EU."""
-        return self.reserve_reputation / self.reserve_eu
+    def spot_price_token_per_eu(self) -> float:
+        """Marginal price: how many tokens per 1 EU."""
+        return self.reserve_token / self.reserve_eu
 
     # ── Quoting ───────────────────────────────────────────────────────────
 
@@ -117,28 +121,29 @@ class AMMPool:
 
     # ── Swap execution ────────────────────────────────────────────────────
 
-    def swap_eu_for_reputation(self, amount: float) -> SwapResult:
-        """Trade *amount* EU for Reputation tokens."""
+    def swap_eu_for_token(self, amount: float) -> SwapResult:
+        """Trade *amount* EU for tokens."""
         if amount <= 0:
             raise ValueError("Swap amount must be positive")
 
         fee = amount * self.fee_rate
         net_in = amount - fee
 
-        amount_out = self.quote(net_in, self.reserve_eu, self.reserve_reputation)
+        amount_out = self.quote(net_in, self.reserve_eu, self.reserve_token)
         price_impact = self._price_impact(net_in, self.reserve_eu)
 
         # Optionally debit from energy ledger
         if self._energy_ledger is not None:
+            # Note: agent_id matches 'amm_pool' for backward compatibility in ledger audits
             self._energy_ledger.deduct_eu(
                 agent_id="amm_pool",
-                operation="AMM_SWAP_EU_IN",
+                operation=f"AMM_SWAP_EU_TO_{self.token_name.upper()}",
                 ref_id="",
                 amount=amount,
             )
 
         self.reserve_eu += net_in
-        self.reserve_reputation -= amount_out
+        self.reserve_token -= amount_out
 
         return SwapResult(
             amount_in=amount,
@@ -147,18 +152,18 @@ class AMMPool:
             fee=fee,
         )
 
-    def swap_reputation_for_eu(self, amount: float) -> SwapResult:
-        """Trade *amount* Reputation for EU tokens."""
+    def swap_token_for_eu(self, amount: float) -> SwapResult:
+        """Trade *amount* tokens for EU."""
         if amount <= 0:
             raise ValueError("Swap amount must be positive")
 
         fee = amount * self.fee_rate
         net_in = amount - fee
 
-        amount_out = self.quote(net_in, self.reserve_reputation, self.reserve_eu)
-        price_impact = self._price_impact(net_in, self.reserve_reputation)
+        amount_out = self.quote(net_in, self.reserve_token, self.reserve_eu)
+        price_impact = self._price_impact(net_in, self.reserve_token)
 
-        self.reserve_reputation += net_in
+        self.reserve_token += net_in
         self.reserve_eu -= amount_out
 
         return SwapResult(
@@ -170,24 +175,24 @@ class AMMPool:
 
     # ── Liquidity provision ──────────────────────────────────────────────
 
-    def add_liquidity(self, eu: float, reputation: float) -> LPShare:
-        """Deposit *eu* and *reputation* into the pool, minting LP shares."""
+    def add_liquidity(self, eu: float, tokens: float) -> LPShare:
+        """Deposit *eu* and *tokens* into the pool, minting LP shares."""
         if eu <= 0:
             raise ValueError("EU deposit must be positive")
-        if reputation <= 0:
-            raise ValueError("Reputation deposit must be positive")
+        if tokens <= 0:
+            raise ValueError("Token deposit must be positive")
 
         share_minted = self._total_lp_shares * min(
             eu / self.reserve_eu,
-            reputation / self.reserve_reputation,
+            tokens / self.reserve_token,
         )
         self.reserve_eu += eu
-        self.reserve_reputation += reputation
+        self.reserve_token += tokens
         self._total_lp_shares += share_minted
 
         return LPShare(
             eu_deposited=eu,
-            reputation_deposited=reputation,
+            reputation_deposited=tokens,
             share_minted=share_minted,
             total_shares=self._total_lp_shares,
         )
@@ -205,7 +210,8 @@ class AMMController(BaseMembrane):
 
     def __init__(self, energy_ledger: Any | None = None):
         super().__init__(metadata_path="organs/D-Economy/organs/amm_controller.py")
-        self.pool = AMMPool(energy_ledger=energy_ledger)
+        self.rep_pool = AMMPool("Reputation", energy_ledger=energy_ledger)
+        self.nectar_pool = AMMPool("Nectar", reserve_eu=5000.0, reserve_token=5000.0, energy_ledger=energy_ledger)
 
     def call(self, action: str, params: dict[str, Any]) -> dict[str, Any]:
         """Handle BOS-URI calls."""
@@ -221,16 +227,20 @@ class AMMController(BaseMembrane):
             return {"status": "error", "message": str(e)}
 
     def _handle_swap(self, params: dict[str, Any]) -> dict[str, Any]:
-        direction = params.get("direction", "eu_to_rep")
+        token = params.get("token", "reputation").lower()
+        direction = params.get("direction", "eu_to_token")
         amount = float(params.get("amount", 0.0))
 
-        if direction == "eu_to_rep":
-            res = self.pool.swap_eu_for_reputation(amount)
+        pool = self.nectar_pool if token == "nectar" else self.rep_pool
+
+        if direction == "eu_to_token":
+            res = pool.swap_eu_for_token(amount)
         else:
-            res = self.pool.swap_reputation_for_eu(amount)
+            res = pool.swap_token_for_eu(amount)
 
         return {
             "status": "success",
+            "token": pool.token_name,
             "amount_in": res.amount_in,
             "amount_out": res.amount_out,
             "price_impact": res.price_impact,
@@ -238,20 +248,35 @@ class AMMController(BaseMembrane):
         }
 
     def _handle_status(self, params: dict[str, Any]) -> dict[str, Any]:
-        return {
-            "status": "success",
-            "reserve_eu": self.pool.reserve_eu,
-            "reserve_reputation": self.pool.reserve_reputation,
-            "spot_price_eu_per_rep": self.pool.spot_price_eu_per_rep,
-            "invariant": self.pool.invariant
-        }
+        token = params.get("token", "all").lower()
+        
+        data = {}
+        if token in ("reputation", "all"):
+            data["reputation"] = {
+                "reserve_eu": self.rep_pool.reserve_eu,
+                "reserve_token": self.rep_pool.reserve_token,
+                "spot_price": self.rep_pool.spot_price_eu_per_token
+            }
+        if token in ("nectar", "all"):
+            data["nectar"] = {
+                "reserve_eu": self.nectar_pool.reserve_eu,
+                "reserve_token": self.nectar_pool.reserve_token,
+                "spot_price": self.nectar_pool.spot_price_eu_per_token
+            }
+            
+        return {"status": "success", "data": data}
 
     def _handle_add_liquidity(self, params: dict[str, Any]) -> dict[str, Any]:
+        token = params.get("token", "reputation").lower()
         eu = float(params.get("eu", 0.0))
-        rep = float(params.get("reputation", 0.0))
-        res = self.pool.add_liquidity(eu, rep)
+        tokens = float(params.get("tokens", 0.0))
+        
+        pool = self.nectar_pool if token == "nectar" else self.rep_pool
+        res = pool.add_liquidity(eu, tokens)
+        
         return {
             "status": "success",
+            "token": pool.token_name,
             "shares_minted": res.share_minted,
             "total_shares": res.total_shares
         }
