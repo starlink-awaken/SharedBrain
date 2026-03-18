@@ -323,16 +323,16 @@ class SystemDoctor:
         )
 
     def _check_symphony_module(self) -> CheckResult:
-        """Verify Symphony Protocol is importable."""
+        """Verify Symphony module is importable."""
         try:
-            importlib.import_module("organs.D_Execution.organs.symphony_protocol")
-            return CheckResult("symphony_module", CheckStatus.PASS, "symphony_protocol importable")
+            importlib.import_module("organs.D_Execution.organs.symphony")
+            return CheckResult("symphony_module", CheckStatus.PASS, "symphony module importable")
         except ImportError as e:
             return CheckResult(
                 "symphony_module",
                 CheckStatus.WARN,
                 str(e),
-                fix_hint="Check organs/D-Execution/organs/symphony_protocol.py exists",
+                fix_hint="Check organs/D-Execution/organs/symphony/ exists",
             )
 
     def _check_roles_path(self) -> CheckResult:

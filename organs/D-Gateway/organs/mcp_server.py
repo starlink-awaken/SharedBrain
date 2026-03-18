@@ -153,7 +153,18 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
             self._send_json({"error": "Not Found"}, status=404)
 
     def do_GET(self) -> None:  # noqa: N802
-        if self.path == "/health":
+        if self.path == "/":
+            self._send_json({
+                "service": "BOS MCP Server",
+                "protocol": "JSON-RPC 2.0 (Model Context Protocol)",
+                "version": "1.0.0",
+                "endpoints": {
+                    "/mcp": {"method": "POST", "description": "JSON-RPC 2.0 MCP handler"},
+                    "/health": {"method": "GET", "description": "Health check"},
+                },
+                "documentation": "https://modelcontextprotocol.io",
+            })
+        elif self.path == "/health":
             uptime = time.time() - self.__class__._start_time
             self._send_json({"status": "ok", "uptime": round(uptime, 3)})
         elif self.path == "/mcp":

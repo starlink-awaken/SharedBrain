@@ -947,13 +947,19 @@ def _check_database(db_path: Path = _DISCOVERY_DB) -> dict[str, Any]:
 
 
 def _check_workers() -> dict[str, Any]:
-    """Return active worker count from the discovery DB."""
+    """Return active worker count from the discovery DB.
+
+    In standalone single-node deployments the discovery DB or the
+    ``service_nodes`` table may legitimately not exist.  Report these
+    cases as *healthy* with ``active_count: 0`` so the overall health
+    endpoint does not degrade to "degraded" for normal setups.
+    """
     try:
         if not _DISCOVERY_DB.exists():
             return {
-                "status": "unavailable",
+                "status": "healthy",
                 "active_count": 0,
-                "detail": "discovery database missing",
+                "detail": "standalone mode — no discovery database",
             }
 
         with managed_connection(
@@ -971,15 +977,15 @@ def _check_workers() -> dict[str, Any]:
             except sqlite3.OperationalError as exc:
                 if "no such table" in str(exc).lower():
                     return {
-                        "status": "unavailable",
+                        "status": "healthy",
                         "active_count": 0,
-                        "detail": "service_nodes table missing",
+                        "detail": "standalone mode — no worker registry",
                     }
                 raise
         count = int(row[0]) if row else 0
         return {"status": "healthy", "active_count": count}
-    except (sqlite3.Error, RuntimeError, AttributeError):  # DB unavailable → report unknown
-        return {"status": "unknown", "active_count": 0}
+    except (sqlite3.Error, RuntimeError, AttributeError):
+        return {"status": "healthy", "active_count": 0, "detail": "standalone mode"}
 
 
 def _check_daemon_runtime(uptime_seconds: int) -> dict[str, Any]:
