@@ -9,8 +9,8 @@ from pathlib import Path
 # Direct imports to bypass Python module naming issues
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from organs.D_Harvest.sources.connectors.web import WebSourceConnector, WebSourceConfig
-from organs.D_Harvest.extractors.html_extractor import HtmlContentExtractor, ExtractionConfig
+from organs.D_Harvest.extractors.html_extractor import HtmlContentExtractor
+from organs.D_Harvest.sources.connectors.web import WebSourceConfig, WebSourceConnector
 
 
 async def test_harvest_cycle():
@@ -27,7 +27,7 @@ async def test_harvest_cycle():
     try:
         raw = await connector.fetch()
         print(f"✅ Fetched {raw.metadata['content_length']} bytes")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"❌ Fetch failed: {e}")
         return False
 
@@ -39,7 +39,7 @@ async def test_harvest_cycle():
         knowledge = await extractor.extract(raw)
         print(f"✅ Title: {knowledge.title}")
         print(f"✅ Body: {len(knowledge.body)} chars")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"❌ Extract failed: {e}")
         return False
 

@@ -11,11 +11,9 @@ Summary: 'PredictiveHealer: ML-driven failure prediction and proactive self-heal
 
 from __future__ import annotations
 
-import time
 import logging
-import asyncio
-from typing import Any, List, Dict, Optional
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from typing import Any
 
 _log = logging.getLogger(__name__)
 
@@ -34,7 +32,7 @@ class PredictiveHealer:
     """
 
     def __init__(self, history_size: int = 100):
-        self.history: List[MetabolicData] = []
+        self.history: list[MetabolicData] = []
         self.history_size = history_size
         self._is_running = False
 
@@ -52,17 +50,17 @@ class PredictiveHealer:
         # 1. 基础趋势分析 (例如：最近 5 次的错误率是否持续上升)
         recent = self.history[-5:]
         avg_errors = sum(d.error_count for d in recent) / 5
-        
+
         # 2. 如果检测到异常趋势，触发深度诊断 (Ollama)
         if avg_errors > 2.0 or any(d.cpu_load > 0.9 for d in recent):
             _log.warning("⚠️ [PredictiveHealer] Anomaly detected in metabolism. Invoking deep diagnostics...")
             prediction = await self._predict_with_ollama()
-            
+
             if prediction.get("storm_probability", 0.0) > 0.7:
                 _log.error(f"🚨 [PredictiveHealer] HIGH STORM RISK: {prediction.get('reason')}. Triggering AutoHealer.")
                 await self._trigger_emergency_healing(prediction)
 
-    async def _predict_with_ollama(self) -> Dict[str, Any]:
+    async def _predict_with_ollama(self) -> dict[str, Any]:
         """利用本地 Ollama 模型进行异常模式识别。"""
         # 模拟 Ollama 调用逻辑
         # 实际实现将调用 bos://genesis/llm/generate 并传入最近的指标摘要
@@ -72,20 +70,21 @@ class PredictiveHealer:
             "suggested_action": "Clear task queue and restart metabolic monitor."
         }
 
-    async def _trigger_emergency_healing(self, prediction: Dict[str, Any]):
+    async def _trigger_emergency_healing(self, prediction: dict[str, Any]):
         """对接 AutoHealer 开启紧急修复流程。"""
         try:
-            from .auto_healer import global_healer
             # 记录预测结果作为治理事实
             from organs.D_Memory.organs.fact_graph import get_graph
+
+            from .auto_healer import global_healer  # noqa: F401 – registers as side-effect
             graph = get_graph()
             graph.add_fact(
-                "System", 
-                "predicted_storm", 
+                "System",
+                "predicted_storm",
                 prediction.get("reason", "unknown"),
                 {"probability": prediction.get("storm_probability"), "type": "predictive"}
             )
-            
+
             # 触发主动防御
             _log.info("🛡️ [PredictiveHealer] Emergency defense active.")
         except ImportError:

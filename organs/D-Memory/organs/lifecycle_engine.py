@@ -86,6 +86,11 @@ class ActiveConsolidator:
                 stats["maintained"] += 1
 
             conn.commit()
+
+        # Invalidate edge cache since we modified facts via raw SQL
+        if hasattr(self.graph, '_edge_cache') and (stats["forgotten"] or stats["consolidated"]):
+            self.graph._edge_cache.invalidate_pattern("fact:")
+
         return stats
 
 # Global singleton

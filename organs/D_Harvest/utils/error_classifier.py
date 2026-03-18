@@ -4,9 +4,8 @@ Error Classification System
 Categorize errors for actionable response and recovery.
 """
 import logging
-from enum import Enum
-from typing import Type, Dict, Optional
 import traceback
+from enum import Enum
 
 _log = logging.getLogger(__name__)
 
@@ -25,7 +24,7 @@ class ErrorClassifier:
     """Classify errors for actionable response"""
 
     # Error type to category mapping
-    ERROR_MAPPING: Dict[Type[Exception], ErrorCategory] = {
+    ERROR_MAPPING: dict[type[Exception], ErrorCategory] = {
         TimeoutError: ErrorCategory.TRANSIENT,
         ConnectionError: ErrorCategory.TRANSIENT,
         # asyncio.TimeoutError handled separately
@@ -36,7 +35,7 @@ class ErrorClassifier:
     }
 
     def __init__(self):
-        self._classification_cache: Dict[str, ErrorCategory] = {}
+        self._classification_cache: dict[str, ErrorCategory] = {}
 
     def classify(self, error: Exception) -> ErrorCategory:
         """
@@ -157,7 +156,7 @@ class ErrorStatistics:
     """Track error statistics for monitoring"""
 
     def __init__(self):
-        self._counts: Dict[str, Dict[ErrorCategory, int]] = {}
+        self._counts: dict[str, dict[ErrorCategory, int]] = {}
 
     def record_error(self, source_id: str, category: ErrorCategory):
         """Record error occurrence"""
@@ -169,7 +168,7 @@ class ErrorStatistics:
 
         self._counts[source_id][category] += 1
 
-    def get_statistics(self, source_id: str) -> Dict[str, int]:
+    def get_statistics(self, source_id: str) -> dict[str, int]:
         """Get error statistics for a source"""
         if source_id not in self._counts:
             return {}

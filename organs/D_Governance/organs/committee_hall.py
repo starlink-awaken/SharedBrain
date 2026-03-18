@@ -16,7 +16,7 @@ import time
 import uuid
 from dataclasses import asdict, dataclass, field
 from enum import StrEnum
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from .committee import Committee, CommitteeRole, DecisionAuthority, RoleType
 
@@ -55,9 +55,9 @@ class RFC:
     rfc_id: str = field(default_factory=lambda: str(uuid.uuid4())[:8])
     status: RFCStatus = RFCStatus.DRAFT
     created_at: float = field(default_factory=time.time)
-    metadata: Dict[str, Any] = field(default_factory=dict)
-    votes: Dict[str, str] = field(default_factory=dict)  # role_name -> vote (approve/reject/abstain)
-    perspectives: Dict[str, str] = field(default_factory=dict)  # role_name -> comment
+    metadata: dict[str, Any] = field(default_factory=dict)
+    votes: dict[str, str] = field(default_factory=dict)  # role_name -> vote (approve/reject/abstain)
+    perspectives: dict[str, str] = field(default_factory=dict)  # role_name -> comment
 
 # ─────────────────────────────────────────────────────────────────────────────
 # CommitteeHall
@@ -73,8 +73,8 @@ class CommitteeHall:
             domain="governance"
         )
         self._init_sovereign_roles()
-        self._rfcs: Dict[str, RFC] = {}
-        self._audit_logs: Dict[str, List[Dict[str, Any]]] = {}
+        self._rfcs: dict[str, RFC] = {}
+        self._audit_logs: dict[str, list[dict[str, Any]]] = {}
 
     def _init_sovereign_roles(self):
         """Initialise the trinity of sovereign roles: @Builder, @Devil, @Sage."""
@@ -97,7 +97,7 @@ class CommitteeHall:
             agent_prompt_hint="You are @Sage."
         ))
 
-    def get_role_names(self) -> List[str]:
+    def get_role_names(self) -> list[str]:
         return self._committee.role_names()
 
     def submit_rfc(self, rfc: RFC) -> str:
@@ -106,7 +106,7 @@ class CommitteeHall:
         self._log_event(rfc.rfc_id, "RFC_SUBMITTED", f"RFC '{rfc.title}' submitted by {rfc.proposer}")
         return rfc.rfc_id
 
-    def get_rfc(self, rfc_id: str) -> Optional[RFC]:
+    def get_rfc(self, rfc_id: str) -> RFC | None:
         return self._rfcs.get(rfc_id)
 
     def start_deliberation(self, rfc_id: str):
@@ -124,7 +124,7 @@ class CommitteeHall:
             res = await Router.call("bos://gateway/p2p/broadcast", {"facts": [fact]})
             if res.get("status") == "success":
                 self._log_event(rfc_id, "REMOTE_DELIBERATION_REQUESTED", "Broadcasted RFC to federation.")
-        except Exception as e: _log.error(f"❌ [CommitteeHall] Failed to request remote deliberation: {e}")
+        except Exception as e: _log.error(f"❌ [CommitteeHall] Failed to request remote deliberation: {e}")  # noqa: BLE001
 
     def cast_vote(self, rfc_id: str, role_name: str, vote: str, perspective: str):
         rfc = self.get_rfc(rfc_id)
@@ -137,26 +137,26 @@ class CommitteeHall:
         """[RFC-024] 执行基于声誉值的分布式加权决策。"""
         rfc = self.get_rfc(rfc_id)
         if not rfc: return False
-        
+
         try:
             from nucleus.Z_Microkernel.organs.uri_router import Router
             total_weight = 0.0
             score = 0.0
-            
+
             for role, vote in rfc.votes.items():
                 # 调用 D-Economy 获取声誉权重
                 rep_res = await Router.call("bos://economy/reputation/get", {"agent_id": role})
                 weight = rep_res.get("reputation", 1.0) if rep_res.get("status") == "success" else 1.0
-                
+
                 vote_val = 1.0 if vote == "approve" else -1.0
                 score += weight * vote_val
                 total_weight += weight
-                
+
             approved = score > 0
             rfc.status = RFCStatus.APPROVED if approved else RFCStatus.REJECTED
             self._log_event(rfc_id, "WEIGHTED_EVALUATION", f"Result: {rfc.status} (Score: {score:.2f})")
             return approved
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.error(f"❌ [CommitteeHall] Weighted evaluation failed: {e}")
             return False
 
@@ -171,7 +171,7 @@ class CommitteeHall:
         self._log_event(rfc_id, "EVALUATION", f"Result: {rfc.status} (Mode: {mode})")
         return approved
 
-    def get_audit_logs(self, rfc_id: str) -> List[Dict[str, Any]]:
+    def get_audit_logs(self, rfc_id: str) -> list[dict[str, Any]]:
         return self._audit_logs.get(rfc_id, [])
 
     def _log_event(self, rfc_id: str, event_type: str, message: str):

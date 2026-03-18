@@ -249,7 +249,7 @@ class AMMController(BaseMembrane):
 
     def _handle_status(self, params: dict[str, Any]) -> dict[str, Any]:
         token = params.get("token", "all").lower()
-        
+
         data = {}
         if token in ("reputation", "all"):
             data["reputation"] = {
@@ -263,17 +263,17 @@ class AMMController(BaseMembrane):
                 "reserve_token": self.nectar_pool.reserve_token,
                 "spot_price": self.nectar_pool.spot_price_eu_per_token
             }
-            
+
         return {"status": "success", "data": data}
 
     def _handle_add_liquidity(self, params: dict[str, Any]) -> dict[str, Any]:
         token = params.get("token", "reputation").lower()
         eu = float(params.get("eu", 0.0))
         tokens = float(params.get("tokens", 0.0))
-        
+
         pool = self.nectar_pool if token == "nectar" else self.rep_pool
         res = pool.add_liquidity(eu, tokens)
-        
+
         return {
             "status": "success",
             "token": pool.token_name,

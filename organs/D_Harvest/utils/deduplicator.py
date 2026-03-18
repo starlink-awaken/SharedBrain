@@ -3,12 +3,10 @@ Content Deduplication
 
 Prevent harvesting duplicate content using SHA256 hashing.
 """
-import asyncio
 import hashlib
 import json
 import logging
 from pathlib import Path
-from typing import Optional, Set
 
 _log = logging.getLogger(__name__)
 
@@ -16,10 +14,10 @@ _log = logging.getLogger(__name__)
 class ContentDeduplicator:
     """Prevent harvesting duplicate content"""
 
-    def __init__(self, cache_dir: Optional[Path] = None):
+    def __init__(self, cache_dir: Path | None = None):
         self.cache_dir = cache_dir or Path(".omc/deduplication")
         self.cache_dir.mkdir(parents=True, exist_ok=True)
-        self._seen_hashes: Set[str] = set()
+        self._seen_hashes: set[str] = set()
         self._load_cache()
 
     def _load_cache(self):
@@ -30,7 +28,7 @@ class ContentDeduplicator:
                 with open(cache_file) as f:
                     self._seen_hashes = set(json.load(f))
                 _log.info(f"Loaded {len(self._seen_hashes)} seen hashes from cache")
-            except (json.JSONDecodeError, IOError) as e:
+            except (OSError, json.JSONDecodeError) as e:
                 _log.warning(f"Failed to load deduplication cache: {e}")
                 self._seen_hashes = set()
 
@@ -40,7 +38,7 @@ class ContentDeduplicator:
         try:
             with open(cache_file, 'w') as f:
                 json.dump(list(self._seen_hashes), f)
-        except IOError as e:
+        except OSError as e:
             _log.error(f"Failed to save deduplication cache: {e}")
 
     def compute_content_hash(self, content: str) -> str:

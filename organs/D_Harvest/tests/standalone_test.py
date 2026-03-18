@@ -9,7 +9,7 @@ from pathlib import Path
 
 def load_module_from_file(module_name, file_path):
     """Load a Python module from a file path using exec"""
-    with open(file_path, 'r') as f:
+    with open(file_path) as f:
         code = f.read()
 
     # Create module namespace
@@ -27,7 +27,6 @@ async def test_harvest_cycle():
     # Get correct paths
     test_dir = Path(__file__).parent
     harvest_root = test_dir.parent
-    project_root = test_dir.parent.parent.parent
 
     # Load base types first
     base_path = harvest_root / "extractors/base.py"
@@ -37,7 +36,7 @@ async def test_harvest_cycle():
     web_path = harvest_root / "sources/connectors/web.py"
 
     # Read and prepare web connector code (fix imports)
-    with open(web_path, 'r') as f:
+    with open(web_path) as f:
         web_code = f.read()
 
     # Replace relative imports with references to loaded modules
@@ -73,7 +72,7 @@ async def test_harvest_cycle():
         print(f"✅ Fetched {raw.metadata['content_length']} bytes")
         print(f"   Status: {raw.metadata['status_code']}")
         print(f"   Content-Type: {raw.content_type}")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"❌ Fetch failed: {e}")
         import traceback
         traceback.print_exc()
@@ -84,7 +83,7 @@ async def test_harvest_cycle():
 
     # Load HTML extractor
     extractor_path = harvest_root / "extractors/html_extractor.py"
-    with open(extractor_path, 'r') as f:
+    with open(extractor_path) as f:
         extractor_code = f.read()
 
     # Fix imports
@@ -106,7 +105,7 @@ async def test_harvest_cycle():
         print(f"✅ Title: {knowledge.title}")
         print(f"✅ Body length: {len(knowledge.body)} characters")
         print(f"   URI: {knowledge.uri}")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"❌ Extraction failed: {e}")
         import traceback
         traceback.print_exc()
@@ -129,7 +128,7 @@ async def test_quality_gate():
 
     # Load quality gate
     gate_path = harvest_root / "quality/gate.py"
-    with open(gate_path, 'r') as f:
+    with open(gate_path) as f:
         gate_code = f.read()
 
     # Fix imports
@@ -168,7 +167,7 @@ async def test_quality_gate():
         for v in validated:
             print(f"   - {v.knowledge.title}: quality={v.quality_score:.2f}")
         return len(validated) > 0
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"❌ Quality gate failed: {e}")
         import traceback
         traceback.print_exc()

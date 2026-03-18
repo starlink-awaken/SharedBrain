@@ -199,7 +199,9 @@ def handle_init(args: argparse.Namespace) -> None:
         if not is_json:
             click.echo("🌐 Initializing cluster mode...")
         try:
-            from organs.D_Execution.organs.swarm_lifecycle_manager import SwarmLifecycleManager  # noqa: PLC0415
+            from organs.D_Execution.organs.swarm_lifecycle_manager import (
+                SwarmLifecycleManager,  # noqa: PLC0415
+            )
             manager = SwarmLifecycleManager()
             success = manager.init_cluster(bootstrap_nodes if bootstrap_nodes else None)
             cluster_status = manager.get_cluster_status()

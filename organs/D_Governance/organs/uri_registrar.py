@@ -36,9 +36,9 @@ def register_governance_routes(router: Any) -> None:
             elif parsed.action == "vote":
                 # [RFC-024] Handle remote or local votes
                 hall.cast_vote(
-                    params["rfc_id"], 
-                    params["role_name"], 
-                    params["vote"], 
+                    params["rfc_id"],
+                    params["role_name"],
+                    params["vote"],
                     params["perspective"]
                 )
                 return {"status": "success"}
@@ -47,7 +47,7 @@ def register_governance_routes(router: Any) -> None:
                 return {"status": "success", "rfc": rfc.__dict__ if rfc else None}
 
             return {"status": "error", "message": f"Unknown committee action: {parsed.action}"}
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             _log.error(f"[D-Governance URI] committee_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
@@ -55,5 +55,5 @@ def register_governance_routes(router: Any) -> None:
     router.register("governance", "committee", _committee_handler)
     router.register("governance", "committee/vote", _committee_handler)
     router.register("governance", "committee/status", _committee_handler)
-    
+
     _log.info("[*] D-Governance domain resources registered")

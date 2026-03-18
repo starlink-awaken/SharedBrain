@@ -1,7 +1,7 @@
 # Implementation Plan: SporeDistiller — Autonomous Reverse Transcription (TRK-025-GEN)
 
 ## Phase 1: Foundation & Pattern Harvesting
-- [ ] Task: Create `SporeDistiller` organ class in `organs/D-Genesis/organs/spore_distiller.py`.
+- [~] Task: Create `SporeDistiller` organ class in `organs/D-Genesis/organs/spore_distiller.py`.
 - [ ] Task: Implement pattern harvesting logic to query `FactGraph` for high-utility triples.
     - [ ] Write unit tests for `_harvest_patterns` ensuring correct filtering of `access_count` and `importance`.
     - [ ] Implement query logic using `self._storage` (Universal DAL).

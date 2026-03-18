@@ -18,15 +18,13 @@ Keywords: [phase3, integration, adaptive-freshness, crdt-sync]
 
 from __future__ import annotations
 
-import time
-import tempfile
 import os
+import tempfile
+import time
 
 import pytest
 
 from organs.D_Memory.organs.fact_graph import FactGraph
-from organs.D_Governance.organs.harvest_scheduler import HarvestScheduler
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -38,7 +36,7 @@ def multi_node_setup():
     graphs = []
     db_paths = []
 
-    for i in range(3):
+    for _i in range(3):
         fd, db_path = tempfile.mkstemp(suffix=".db")
         os.close(fd)
         db_paths.append(db_path)
@@ -186,9 +184,9 @@ class TestCRDTSyncE2E:
         assert len(c_facts) >= 1
 
         # 验证总知识数至少包含所有原始知识
-        total_unique_a = set((f["sub"], f["pred"], f["obj"]) for f in a_facts)
-        total_unique_b = set((f["sub"], f["pred"], f["obj"]) for f in b_facts)
-        total_unique_c = set((f["sub"], f["pred"], f["obj"]) for f in c_facts)
+        total_unique_a = {(f["sub"], f["pred"], f["obj"]) for f in a_facts}
+        total_unique_b = {(f["sub"], f["pred"], f["obj"]) for f in b_facts}
+        total_unique_c = {(f["sub"], f["pred"], f["obj"]) for f in c_facts}
 
         # 至少应该包含3个原始知识
         assert len(total_unique_a) >= 3 or len(total_unique_b) >= 3 or len(total_unique_c) >= 3
@@ -497,7 +495,7 @@ class TestErrorHandling:
             if result["applied_count"] > 0:
                 facts = node.query(sub="GOOD")
                 assert len(facts) >= 1
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             # 如果抛出异常, 也是可接受的
             assert "BAD" in str(e) or "obj" in str(e).lower()
 

@@ -5,13 +5,11 @@ Implements distributed locking mechanism to ensure only one harvest
 operation can run per source at a time. Uses file-based locking with
 automatic timeout and cleanup.
 """
-import json
 import logging
 import os
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Optional
 
 _log = logging.getLogger(__name__)
 
@@ -20,8 +18,8 @@ _log = logging.getLogger(__name__)
 class LockResult:
     """Lock acquisition result"""
     acquired: bool
-    lock_id: Optional[str] = None
-    error: Optional[str] = None
+    lock_id: str | None = None
+    error: str | None = None
 
 
 class SourceLock:
@@ -32,7 +30,7 @@ class SourceLock:
     Each lock contains metadata about the holder and timestamp.
     """
 
-    def __init__(self, lock_dir: Optional[Path] = None, timeout_seconds: int = 3600):
+    def __init__(self, lock_dir: Path | None = None, timeout_seconds: int = 3600):
         """
         Initialize lock manager
 
@@ -64,7 +62,7 @@ class SourceLock:
         """
         try:
             mtime = lock_path.stat().st_mtime
-            age_seconds = (datetime.now(timezone.utc).timestamp() - mtime)
+            age_seconds = (datetime.now(UTC).timestamp() - mtime)
             return age_seconds > self.timeout_seconds
         except OSError:
             return False
@@ -91,7 +89,7 @@ class SourceLock:
                 lock_data = {
                     "source_id": source_id,
                     "holder_id": holder_id,
-                    "acquired_at": datetime.now(timezone.utc).isoformat(),
+                    "acquired_at": datetime.now(UTC).isoformat(),
                 }
 
                 with os.fdopen(fd, 'w') as f:
@@ -106,7 +104,7 @@ class SourceLock:
                     lock_id=f"{source_id}:{holder_id}"
                 )
 
-            except OSError as e:
+            except OSError:
                 os.close(fd)
                 raise
 

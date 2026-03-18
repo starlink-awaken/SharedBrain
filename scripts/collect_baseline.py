@@ -4,12 +4,10 @@
 Phase 0: 收集当前系统状态作为改进对比基线
 """
 
-import asyncio
 import sqlite3
-import time
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from dataclasses import dataclass
 
 PROJECT_ROOT = Path("/Volumes/Work/Workspace/SharedBrain")
 
@@ -41,7 +39,7 @@ class BaselineCollector:
             count = cursor.fetchone()[0]
             conn.close()
             return count
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             print(f"⚠️  无法获取FactGraph计数: {e}")
             return 0
 
@@ -73,7 +71,7 @@ class BaselineCollector:
     def collect(self) -> BaselineReport:
         """收集所有基线数据"""
         print("📊 开始收集基线数据...")
-        
+
         report = BaselineReport(
             collected_at=datetime.now().isoformat(),
             factgraph_count=self.collect_factgraph_count(),
@@ -114,7 +112,7 @@ def main():
     """主函数"""
     collector = BaselineCollector()
     report = collector.collect()
-    
+
     # 输出到控制台
     print("\n" + "="*60)
     print("📊 知识收割系统 - 基线数据报告")
@@ -127,7 +125,7 @@ def main():
     print(f"数据质量分数: {report.data_quality_score:.2f}")
     print(f"日均EU消耗: {report.daily_eu_cost:.0f} EU")
     print("="*60)
-    
+
     # 保存报告
     output_path = PROJECT_ROOT / "docs/25-implementation/baseline_report.json"
     collector.save_report(report, output_path)

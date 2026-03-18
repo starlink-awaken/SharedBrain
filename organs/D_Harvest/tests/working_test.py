@@ -11,7 +11,7 @@ project_root = Path(__file__).parent.parent.parent.parent
 sys.path.insert(0, str(project_root))
 
 # Use the import shim
-from organs.D_Harvest import WebSourceConnector, WebSourceConfig, HtmlContentExtractor, QualityGate, StructuredKnowledge
+from organs.D_Harvest import HtmlContentExtractor, QualityGate, WebSourceConfig, WebSourceConnector
 
 
 async def test_harvest_cycle():
@@ -30,7 +30,7 @@ async def test_harvest_cycle():
         print(f"✅ Fetched {raw.metadata['content_length']} bytes")
         print(f"   Content-Type: {raw.content_type}")
         print(f"   Status: {raw.metadata['status_code']}")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"❌ Fetch failed: {e}")
         import traceback
         traceback.print_exc()
@@ -45,7 +45,7 @@ async def test_harvest_cycle():
         print(f"✅ Title: {knowledge.title}")
         print(f"✅ Body: {len(knowledge.body)} characters")
         print(f"   URI: {knowledge.uri}")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"❌ Extraction failed: {e}")
         import traceback
         traceback.print_exc()
@@ -63,7 +63,7 @@ async def test_harvest_cycle():
             print(f"   Reasons: {', '.join(v.validation_reasons)}")
         else:
             print("⚠️  Content did not pass quality gate")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"❌ Quality validation failed: {e}")
         import traceback
         traceback.print_exc()
@@ -91,7 +91,7 @@ async def main():
 
         return 0 if success else 1
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"\n❌ Test execution failed: {e}")
         import traceback
         traceback.print_exc()

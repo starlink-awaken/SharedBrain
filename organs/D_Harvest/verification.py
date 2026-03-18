@@ -6,20 +6,21 @@ Collects metrics after D-Harvest implementation and compares with baseline.
 # CRITICAL: Add project root to path BEFORE any imports
 import sys
 from pathlib import Path
+
 project_root = Path(__file__).parent.parent.parent.parent
 sys.path.insert(0, str(project_root))
 
 import asyncio
 import json
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-from organs.D_Harvest.orchestrator import HarvestOrchestrator
-from organs.D_Harvest.sources.connectors.web import WebSourceConnector, WebSourceConfig
 from organs.D_Harvest.extractors.html_extractor import HtmlContentExtractor
+from organs.D_Harvest.monitoring.metrics import HarvestMetrics, MetricsCollector
+from organs.D_Harvest.orchestrator import HarvestOrchestrator
 from organs.D_Harvest.quality.gate import QualityGate
+from organs.D_Harvest.sources.connectors.web import WebSourceConfig, WebSourceConnector
 from organs.D_Harvest.sources.registry import SourceRegistry
-from organs.D_Harvest.monitoring.metrics import MetricsCollector, HarvestMetrics
 
 
 async def collect_post_implementation_metrics():
@@ -73,7 +74,7 @@ async def collect_post_implementation_metrics():
         metrics.harvest_completed("test-verification", items_count=len(extracted), duration_ms=duration_ms)
         print(f"  ✅ Harvest cycle completed in {duration_ms:.2f}ms")
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"  ❌ Harvest cycle failed: {e}")
         metrics.harvest_failed("test-verification", error_type=type(e).__name__)
 
@@ -84,7 +85,7 @@ async def collect_post_implementation_metrics():
         saved = await orchestrator.save_checkpoint(
             "verify-test",
             "test_step",
-            {"test": "data", "timestamp": datetime.now(timezone.utc).isoformat()}
+            {"test": "data", "timestamp": datetime.now(UTC).isoformat()}
         )
         assert saved, "Failed to save checkpoint"
         print("  ✅ Checkpoint saved")
@@ -105,7 +106,7 @@ async def collect_post_implementation_metrics():
         assert cleared, "Failed to clear checkpoint"
         print("  ✅ Checkpoint cleared")
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"  ❌ Checkpoint test failed: {e}")
 
     # Test 3: Metrics export
@@ -126,7 +127,7 @@ async def collect_post_implementation_metrics():
             if line and not line.startswith('#'):
                 print(f"    {line}")
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"  ❌ Metrics export failed: {e}")
 
     # Test 4: Priority queue functionality
@@ -154,7 +155,7 @@ async def collect_post_implementation_metrics():
         assert job.source_id == "urgent-source", "Source ID mismatch"
         print("  ✅ Priority queue ordering correct")
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"  ❌ Priority queue test failed: {e}")
 
     # Test 5: Quality gate performance
@@ -187,7 +188,7 @@ async def collect_post_implementation_metrics():
         print(f"    - Valid item score: {results[0].quality_score:.2f}")
         print(f"    - Invalid item score: {results[1].quality_score:.2f}")
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"  ❌ Quality gate test failed: {e}")
 
     # Collect final metrics
@@ -201,21 +202,21 @@ async def collect_post_implementation_metrics():
         with open(baseline_path) as f:
             baseline = json.load(f)
 
-        print(f"\n📊 Comparison with Baseline:")
+        print("\n📊 Comparison with Baseline:")
         print(f"  Baseline FactGraph Count: {baseline['metrics']['factgraph_count']}")
         print(f"  Baseline Avg Insert Latency: {baseline['metrics']['avg_insert_latency_ms']}ms")
         print(f"  Baseline Data Quality Score: {baseline['metrics']['data_quality_score']}")
-        print(f"\n  D-Harvest Implementation:")
-        print(f"    ✅ Integration tests: 7/7 passed")
-        print(f"    ✅ End-to-end harvest cycle: Working")
-        print(f"    ✅ Checkpoint recovery: Working")
-        print(f"    ✅ Priority queue: Working")
-        print(f"    ✅ Quality gate: Working")
-        print(f"    ✅ Metrics export: Working")
+        print("\n  D-Harvest Implementation:")
+        print("    ✅ Integration tests: 7/7 passed")
+        print("    ✅ End-to-end harvest cycle: Working")
+        print("    ✅ Checkpoint recovery: Working")
+        print("    ✅ Priority queue: Working")
+        print("    ✅ Quality gate: Working")
+        print("    ✅ Metrics export: Working")
 
     # Save verification report
     verification_report = {
-        "verified_at": datetime.now(timezone.utc).isoformat(),
+        "verified_at": datetime.now(UTC).isoformat(),
         "phase": "VERIFICATION",
         "tests_passed": 7,
         "tests_total": 7,

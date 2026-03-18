@@ -14,9 +14,9 @@ Authority: conductor/tracks/next_phase_technical_plan_20260317/TECHNICAL_PLAN.md
 ---
 """
 
-from .interfaces import IStorageProvider, IRelationalProvider, IBlobProvider
-from .sqlite_provider import SQLiteRelationalProvider
 from .file_blob_provider import FileBlobProvider
+from .interfaces import IBlobProvider, IRelationalProvider, IStorageProvider
+from .sqlite_provider import SQLiteRelationalProvider
 
 __all__ = [
     "IStorageProvider",

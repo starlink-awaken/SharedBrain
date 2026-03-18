@@ -15,8 +15,6 @@ import pytest
 
 from organs.D_Governance.organs.harvest_scheduler import HarvestScheduler
 from organs.D_Memory.organs.fact_graph import FactGraph
-from organs.D_Governance.organs.retrospective import RetrospectiveEngine
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -72,7 +70,7 @@ class TestDatabaseCorruption:
             graph = FactGraph(db_path=str(corrupted_db))
             # 如果成功初始化，应该能够工作
             assert graph.validate_internal_state() is True
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             # 或者抛出有意义的异常
             assert "corrupt" in str(e).lower() or "database" in str(e).lower()
 
@@ -112,7 +110,7 @@ class TestPartialFailure:
                     target="test",
                     interval_hours=1.0
                 )
-            except Exception as e:
+            except Exception:  # noqa: BLE001
                 # 单个失败不应阻止其他操作
                 pass
 
@@ -133,7 +131,7 @@ class TestPartialFailure:
         for sub, pred, obj in problematic_cases:
             try:
                 fact_graph.add_fact(sub, pred, obj)
-            except Exception:
+            except Exception:  # noqa: BLE001
                 # 应该优雅处理
                 pass
 
@@ -247,7 +245,7 @@ class TestConcurrentStress:
                 ]
                 graph.add_facts(batch)
                 results.append(worker_id)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 # 数据库锁定错误是预期的
                 errors.append(e)
 
@@ -301,7 +299,7 @@ class TestChaosConsistency:
     def test_transaction_rollback_on_error(self, fact_graph):
         """测试错误时的事务回滚"""
         # 添加有效数据
-        initial_id = fact_graph.add_fact("BEFORE", "exists", "HERE")
+        fact_graph.add_fact("BEFORE", "exists", "HERE")
 
         # 尝试批量添加，其中包含可能导致错误的数据
         mixed_batch = [
@@ -313,7 +311,7 @@ class TestChaosConsistency:
             ids = fact_graph.add_facts(mixed_batch)
             # 如果成功，验证数据
             assert len(ids) == 2
-        except Exception:
+        except Exception:  # noqa: BLE001
             # 如果失败，初始数据应该仍然存在
             pass
 
@@ -444,7 +442,7 @@ class TestGracefulDegradation:
                         "load"
                     )
                 results.append(worker_id)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 # 在高负载下，某些操作可能失败
                 errors.append((worker_id, e))
 
@@ -476,7 +474,7 @@ class TestGracefulDegradation:
             for i in range(50):
                 try:
                     graph.add_fact(f"STRESS-{i}", "load", "test")
-                except Exception:
+                except Exception:  # noqa: BLE001
                     pass
 
         thread = threading.Thread(target=stress_thread)
@@ -510,7 +508,7 @@ class TestResilienceValidation:
         for op in operations:
             try:
                 op()
-            except Exception:
+            except Exception:  # noqa: BLE001
                 pass
 
         # 最终状态应该是有效的

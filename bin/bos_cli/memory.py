@@ -37,9 +37,7 @@ from __future__ import annotations
 # =============================================================================
 import argparse
 import json
-import os
 import sqlite3
-import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -438,7 +436,7 @@ class _KGReader:
     def get_top_entities(self, limit: int = 10) -> list[dict[str, Any]]:
         """获取连接数最多的实体（中心度分析）"""
         rows = self._query(
-            f"""
+            """
             SELECT e.entity_id, e.name, e.properties,
                    (SELECT COUNT(*) FROM relations r WHERE r.source_id = e.entity_id) +
                    (SELECT COUNT(*) FROM relations r WHERE r.target_id = e.entity_id) as total_connections

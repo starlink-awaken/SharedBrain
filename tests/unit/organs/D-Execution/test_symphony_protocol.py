@@ -873,7 +873,7 @@ class TestAgentMatcher:
         matcher = AgentMatcher()
 
         assert len(matcher._capability_weights) > 0
-        assert matcher._score_weights["capability"] == 0.50
+        assert matcher._score_weights["capability"] == 0.42
 
     def test_match_single_task(self):
         """测试单个任务匹配"""

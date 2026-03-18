@@ -82,7 +82,7 @@ def register_gateway_routes(router: Any) -> None:
                 return await p2p._handle_swarm_heal(params or {})
 
             return {"status": "error", "message": f"Unknown swarm action: {parsed.action}"}
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             return {"status": "error", "message": str(exc)}
 
     # Register routes

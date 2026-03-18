@@ -8,12 +8,13 @@ Tests cover:
 - Edge cases and error handling
 """
 
+from datetime import datetime
+
 import pytest
-from datetime import datetime, timedelta
 
 from nucleus.Z_Microkernel.orchestrator.connectivity_state import (
-    ConnectivityState,
     ConnectivityManager,
+    ConnectivityState,
     get_connectivity_status,
 )
 

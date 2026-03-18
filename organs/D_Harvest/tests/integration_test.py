@@ -11,14 +11,14 @@ from pathlib import Path
 project_root = Path(__file__).parent.parent.parent.parent
 sys.path.insert(0, str(project_root))
 
-from organs.D_Harvest.sources.registry import SourceRegistry
-from organs.D_Harvest.sources.connectors.web import WebSourceConnector, WebSourceConfig
 from organs.D_Harvest.extractors.html_extractor import HtmlContentExtractor
-from organs.D_Harvest.quality.gate import QualityGate
 from organs.D_Harvest.orchestrator import HarvestOrchestrator
+from organs.D_Harvest.quality.gate import QualityGate
+from organs.D_Harvest.sources.connectors.web import WebSourceConfig, WebSourceConnector
+from organs.D_Harvest.sources.credentials import Credential, CredentialInjector
 from organs.D_Harvest.sources.lock import SourceLock
-from organs.D_Harvest.sources.credentials import CredentialInjector, Credential
 from organs.D_Harvest.sources.priority import HarvestPriorityQueue, Priority
+from organs.D_Harvest.sources.registry import SourceRegistry
 
 
 async def test_full_workflow():
@@ -42,7 +42,7 @@ async def test_full_workflow():
             timeout=10.0,
             max_retries=3
         )
-        connector = WebSourceConnector(web_config)
+        WebSourceConnector(web_config)
         extractor = HtmlContentExtractor()
         quality_gate = QualityGate()
 
@@ -54,7 +54,7 @@ async def test_full_workflow():
 
         print("  ✅ All components initialized successfully")
         results.append(("Component Initialization", "PASS"))
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"  ❌ Initialization failed: {e}")
         results.append(("Component Initialization", "FAIL"))
         return results
@@ -75,7 +75,7 @@ async def test_full_workflow():
         await source_lock.release("test-source", "test-holder")
         print("  ✅ Lock acquire/release/block working")
         results.append(("Source Locking", "PASS"))
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"  ❌ Lock test failed: {e}")
         results.append(("Source Locking", "FAIL"))
 
@@ -99,7 +99,7 @@ async def test_full_workflow():
 
         print("  ✅ Priority ordering working correctly")
         results.append(("Priority Queue", "PASS"))
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"  ❌ Priority queue test failed: {e}")
         results.append(("Priority Queue", "FAIL"))
 
@@ -127,7 +127,7 @@ async def test_full_workflow():
 
         print("  ✅ Credential storage and injection working")
         results.append(("Credential Injection", "PASS"))
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"  ❌ Credential test failed: {e}")
         results.append(("Credential Injection", "FAIL"))
 
@@ -162,7 +162,7 @@ async def test_full_workflow():
 
         print("  ✅ Quality gate validation working")
         results.append(("Quality Gate", "PASS"))
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"  ❌ Quality gate test failed: {e}")
         results.append(("Quality Gate", "FAIL"))
 
@@ -192,14 +192,14 @@ async def test_full_workflow():
 
         print("  ✅ Checkpoint save/verify/load/clear working")
         results.append(("Checkpoint Operations", "PASS"))
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"  ❌ Checkpoint test failed: {e}")
         results.append(("Checkpoint Operations", "FAIL"))
 
     # Test 7: Monitoring metrics
     print("\n[Test 7] Monitoring Metrics Export")
     try:
-        from organs.D_Harvest.monitoring.metrics import MetricsCollector, HarvestMetrics
+        from organs.D_Harvest.monitoring.metrics import HarvestMetrics, MetricsCollector
 
         collector = MetricsCollector()
         metrics = HarvestMetrics(collector)
@@ -216,7 +216,7 @@ async def test_full_workflow():
 
         print("  ✅ Metrics collection and export working")
         results.append(("Monitoring Metrics", "PASS"))
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"  ❌ Metrics test failed: {e}")
         results.append(("Monitoring Metrics", "FAIL"))
 

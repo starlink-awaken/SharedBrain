@@ -6,9 +6,7 @@ Metrics include insert latency, queue sizes, error rates, and harvest counts.
 """
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Optional
 
 # Component identifier
 COMPONENT = "d_harvest"
@@ -19,7 +17,7 @@ class Metric:
     """Prometheus metric"""
     name: str
     value: float
-    labels: Dict[str, str] = field(default_factory=dict)
+    labels: dict[str, str] = field(default_factory=dict)
     help_text: str = ""
     metric_type: str = "gauge"  # gauge, counter, histogram
 
@@ -53,10 +51,10 @@ class MetricsCollector:
 
     def __init__(self):
         """Initialize metrics collector"""
-        self._metrics: Dict[str, float] = {}
+        self._metrics: dict[str, float] = {}
         self._start_time = time.time()
 
-    def inc(self, name: str, value: float = 1.0, labels: Optional[Dict[str, str]] = None):
+    def inc(self, name: str, value: float = 1.0, labels: dict[str, str] | None = None):
         """
         Increment a counter metric
 
@@ -68,7 +66,7 @@ class MetricsCollector:
         key = self._make_key(name, labels)
         self._metrics[key] = self._metrics.get(key, 0.0) + value
 
-    def set(self, name: str, value: float, labels: Optional[Dict[str, str]] = None):
+    def set(self, name: str, value: float, labels: dict[str, str] | None = None):
         """
         Set a gauge metric
 
@@ -80,7 +78,7 @@ class MetricsCollector:
         key = self._make_key(name, labels)
         self._metrics[key] = value
 
-    def observe(self, name: str, value: float, labels: Optional[Dict[str, str]] = None):
+    def observe(self, name: str, value: float, labels: dict[str, str] | None = None):
         """
         Observe a histogram value
 
@@ -97,7 +95,7 @@ class MetricsCollector:
         self._metrics[count_key] = self._metrics.get(count_key, 0.0) + 1
         self._metrics[sum_key] = self._metrics.get(sum_key, 0.0) + value
 
-    def _make_key(self, name: str, labels: Optional[Dict[str, str]]) -> str:
+    def _make_key(self, name: str, labels: dict[str, str] | None) -> str:
         """Create unique key from name and labels"""
         if not labels:
             return name
@@ -105,7 +103,7 @@ class MetricsCollector:
         label_str = ",".join(f'{k}="{v}"' for k, v in sorted(labels.items()))
         return f"{name}{{{label_str}}}"
 
-    def get_metric(self, name: str, labels: Optional[Dict[str, str]] = None) -> Optional[float]:
+    def get_metric(self, name: str, labels: dict[str, str] | None = None) -> float | None:
         """
         Get metric value
 
@@ -188,7 +186,7 @@ class HarvestMetrics:
     Predefined metrics for common harvest operations.
     """
 
-    def __init__(self, collector: Optional[MetricsCollector] = None):
+    def __init__(self, collector: MetricsCollector | None = None):
         """
         Initialize harvest metrics
 

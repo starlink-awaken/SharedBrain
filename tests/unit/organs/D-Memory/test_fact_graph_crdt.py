@@ -3,8 +3,9 @@ import json
 from organs.D_Memory.organs.fact_graph import FactGraph
 
 
-def test_fact_graph_crdt_vector_clock_merge(tmp_path):
+def test_fact_graph_crdt_vector_clock_merge(tmp_path, monkeypatch):
     """验证 FactGraph 的 CRDT Vector Clock 合并逻辑。"""
+    monkeypatch.setenv("BOS_NODE_ID", "node_A")
     db_path = str(tmp_path / "test_crdt.db")
     graph = FactGraph(db_path=db_path)
 

@@ -1,26 +1,25 @@
 """
 知识收割编排器 - 支持故障恢复与生产级增强
 """
-import asyncio
 import json
 import logging
 import os
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
 if TYPE_CHECKING:
-    from ..sources.registry import SourceRegistry
-    from ..extractors.base import IContentExtractor, StructuredKnowledge
+    from ..extractors.base import IContentExtractor
     from ..quality.gate import QualityGate
-    from ..utils.retry import RetryExecutor
-    from ..utils.rate_limiter import RateLimiter
+    from ..sources.registry import SourceRegistry
     from ..utils.deduplicator import ContentDeduplicator
     from ..utils.error_classifier import ErrorClassifier
+    from ..utils.rate_limiter import RateLimiter
+    from ..utils.retry import RetryExecutor
     from ..utils.versioning import ContentVersionTracker
 
-utc = datetime.now(timezone.utc)
+utc = datetime.now(UTC)
 _log = logging.getLogger(__name__)
 
 
@@ -52,9 +51,9 @@ class HarvestResult:
     """收割结果"""
     success: bool
     items_count: int = 0
-    error: Optional[str] = None
-    error_type: Optional[str] = None
-    checkpoints: List[HarvestCheckpoint] = field(default_factory=list)
+    error: str | None = None
+    error_type: str | None = None
+    checkpoints: list[HarvestCheckpoint] = field(default_factory=list)
 
 
 class TemporaryError(Exception):
@@ -74,7 +73,7 @@ class HarvestOrchestrator:
                  source_registry: 'SourceRegistry',
                  content_extractor: 'IContentExtractor',
                  quality_gate: 'QualityGate',
-                 checkpoint_dir: Optional[Path] = None,
+                 checkpoint_dir: Path | None = None,
                  retry_executor: Optional['RetryExecutor'] = None,
                  rate_limiter: Optional['RateLimiter'] = None,
                  deduplicator: Optional['ContentDeduplicator'] = None,
@@ -101,10 +100,10 @@ class HarvestOrchestrator:
         self.checkpoint_dir.mkdir(parents=True, exist_ok=True)
 
         # Import enhancement modules
-        from ..utils.retry import RetryExecutor, RetryPolicy
-        from ..utils.rate_limiter import RateLimiter
         from ..utils.deduplicator import ContentDeduplicator
         from ..utils.error_classifier import ErrorClassifier
+        from ..utils.rate_limiter import RateLimiter
+        from ..utils.retry import RetryExecutor, RetryPolicy
         from ..utils.versioning import ContentVersionTracker
 
         # Production enhancements (dependency injection pattern)
@@ -146,7 +145,7 @@ class HarvestOrchestrator:
                     _fetch_with_retry,
                     source_id
                 )
-            except Exception as retry_error:
+            except Exception as retry_error:  # noqa: BLE001
                 # ISC-15/16/17: Classify error for recovery action
                 category = self.error_classifier.classify(retry_error)
                 should_retry = self.error_classifier.should_retry(category)
@@ -175,7 +174,7 @@ class HarvestOrchestrator:
             await self.version_tracker.record_version(
                 source_id=source_id,
                 content=content_str,
-                metadata={"harvested_at": datetime.now(timezone.utc).isoformat()}
+                metadata={"harvested_at": datetime.now(UTC).isoformat()}
             )
 
             # 6. 质量验证
@@ -201,7 +200,7 @@ class HarvestOrchestrator:
                 error_type="permanent"
             )
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return HarvestResult(
                 success=False,
                 error=f"Unexpected error: {e}",
@@ -226,7 +225,7 @@ class HarvestOrchestrator:
         """
         checkpoint = HarvestCheckpoint(
             step=step,
-            timestamp=datetime.now(timezone.utc).isoformat(),
+            timestamp=datetime.now(UTC).isoformat(),
             data=data,
             recoverable=True
         )
@@ -243,7 +242,7 @@ class HarvestOrchestrator:
                 os.fsync(f.fileno())
 
             # Verify written data can be read back
-            with open(temp_path, 'r') as f:
+            with open(temp_path) as f:
                 loaded = json.load(f)
                 # Verify structure
                 assert loaded['step'] == step
@@ -279,7 +278,7 @@ class HarvestOrchestrator:
             return False
 
         try:
-            with open(checkpoint_path, 'r') as f:
+            with open(checkpoint_path) as f:
                 data = json.load(f)
 
             # Verify required fields
@@ -303,7 +302,7 @@ class HarvestOrchestrator:
             _log.error(f"Checkpoint verification failed for {source_id}: {e}")
             return False
 
-    async def load_checkpoint(self, source_id: str) -> Optional[HarvestCheckpoint]:
+    async def load_checkpoint(self, source_id: str) -> HarvestCheckpoint | None:
         """
         Load checkpoint for recovery
 
@@ -319,7 +318,7 @@ class HarvestOrchestrator:
         checkpoint_path = self._get_checkpoint_path(source_id)
 
         try:
-            with open(checkpoint_path, 'r') as f:
+            with open(checkpoint_path) as f:
                 data = json.load(f)
 
             return HarvestCheckpoint.from_dict(data)

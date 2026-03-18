@@ -6,16 +6,15 @@
 
 from __future__ import annotations
 
-import time
-import tempfile
 import os
+import tempfile
+import time
 from pathlib import Path
 
 import pytest
 
 from organs.D_Governance.organs.harvest_scheduler import HarvestScheduler
 from organs.D_Memory.organs.fact_graph import FactGraph
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -155,7 +154,7 @@ class TestHarvestSchedulerPerformance:
 
         # 测试查询性能
         start = time.perf_counter()
-        fresh_entries = scheduler.get_fresh_knowledge()
+        scheduler.get_fresh_knowledge()
         duration = time.perf_counter() - start
 
         # 查询应该很快
@@ -171,8 +170,9 @@ class TestMemoryUsage:
 
     def test_memory_usage_under_load(self, performance_workspace):
         """测试负载下内存使用"""
-        import psutil
         import os
+
+        import psutil
 
         process = psutil.Process(os.getpid())
         initial_memory = process.memory_info().rss / 1024 / 1024  # MB
@@ -223,7 +223,7 @@ class TestConcurrentPerformance:
                     )
                 duration = time.perf_counter() - start
                 results.append((worker_id, duration))
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         # 启动 5 个并发 workers

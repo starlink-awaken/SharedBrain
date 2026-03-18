@@ -6,9 +6,7 @@ Implements token bucket algorithm for rate limiting harvest operations.
 import asyncio
 import logging
 import time
-from collections import defaultdict
 from dataclasses import dataclass
-from typing import Dict
 
 _log = logging.getLogger(__name__)
 
@@ -71,8 +69,8 @@ class RateLimiter:
     """Per-source rate limiting manager"""
 
     def __init__(self):
-        self._limiters: Dict[str, TokenBucket] = {}
-        self._config: Dict[str, dict] = {}
+        self._limiters: dict[str, TokenBucket] = {}
+        self._config: dict[str, dict] = {}
 
     def configure_source(self, source_id: str,
                          requests_per_second: float = 1.0,

@@ -1,0 +1,188 @@
+# Cognitive Functions Alert Rules
+# SharedBrain B-OS TRK-013 through TRK-017 Monitoring
+# Version: 1.0.0
+# Updated: 2026-03-18
+
+groups:
+  - name: cognitive_functions_cache
+    interval: 30s
+    rules:
+      - alert: LowCacheHitRate
+        expr: factgraph_cache_hit_rate < 0.7
+        for: 5m
+        labels:
+          severity: warning
+          component: D-Memory
+          track: TRK-015
+        annotations:
+          summary: "Cache hit rate below 70% threshold"
+          description: "Current cache hit rate is {{ $value | humanizePercentage }}, below the 70% threshold. Consider reviewing cache configuration or query patterns."
+          impact: "Increased query latency, higher load on FactGraph"
+          action: "Review cache invalidation patterns and query distribution"
+          runbook_url: "docs/operations/cognitive_functions_ops.md#cache-performance-monitoring"
+
+      - alert: CriticallyLowCacheHitRate
+        expr: factgraph_cache_hit_rate < 0.5
+        for: 10m
+        labels:
+          severity: critical
+          component: D-Memory
+          track: TRK-015
+        annotations:
+          summary: "Cache hit rate critically low"
+          description: "Cache hit rate has dropped to {{ $value | humanizePercentage }}, indicating serious performance degradation."
+          impact: "Query latency doubled or worse, high system load"
+          action: "Immediate investigation required - check cache flush patterns and TTL settings"
+
+  - name: cognitive_functions_circuit_breaker
+    interval: 30s
+    rules:
+      - alert: CircuitBreakerTripped
+        expr: circuit_breaker_state{state="open"} == 1
+        labels:
+          severity: warning
+          component: D-Economy
+          track: TRK-014
+        annotations:
+          summary: "Circuit breaker opened for node {{ $labels.node_id }}"
+          description: "Node {{ $labels.node_id }} has been isolated due to reputation dropping below 0.3 threshold."
+          impact: "Node excluded from task assignment until reputation recovers or manual reset"
+          action: "Review node performance logs, assess if manual reset is needed"
+          auto_recovery: "Node will auto-recover after 3600s if reputation improves"
+
+      - alert: MultipleCircuitBreakersTripped
+        expr: count(circuit_breaker_state{state="open"} == 1) > 3
+        for: 5m
+        labels:
+          severity: critical
+          component: D-Economy
+          track: TRK-014
+        annotations:
+          summary: "Multiple circuit breakers opened ({{ $value }} nodes)"
+          description: "More than 3 nodes are currently isolated, indicating systemic issues."
+          impact: "Significantly reduced task processing capacity"
+          action: "Investigate common cause (network, database, shared dependencies)"
+
+  - name: cognitive_functions_exploration
+    interval: 60s
+    rules:
+      - alert: ExplorationTaskFailed
+        expr: rate(ego_exploration_failed_total[5m]) > 0.5
+        for: 10m
+        labels:
+          severity: warning
+          component: D-Genesis
+          track: TRK-016
+        annotations:
+          summary: "High exploration task failure rate"
+          description: "Exploration tasks failing at rate of {{ $value }}/sec, indicating vision generation issues."
+          impact: "Reduced autonomous learning and self-improvement capability"
+          action: "Review EgoEngine logs, check knowledge graph connectivity"
+
+      - alert: ExplorationTaskStalled
+        expr: time() - ego_last_exploration_timestamp > 86400
+        labels:
+          severity: info
+          component: D-Genesis
+          track: TRK-016
+        annotations:
+          summary: "No exploration tasks in 24 hours"
+          description: "EgoEngine has not generated exploration tasks for over 24 hours."
+          impact: "Stagnation of autonomous learning and system evolution"
+          action: "Check boredom threshold and EgoEngine activation status"
+
+  - name: cognitive_functions_reputation
+    interval: 60s
+    rules:
+      - alert: ReputationAnomalyDetected
+        expr: reputation_anomaly_count > 0
+        labels:
+          severity: info
+          component: D-Economy
+          track: TRK-014
+        annotations:
+          summary: "Reputation anomaly detected for {{ $labels.node_id }}"
+          description: "Node {{ $labels.node_id }} reputation score ({{ $value }}) falls outside normal range (Q1-1.5×IQR or Q3+1.5×IQR)."
+          impact: "May indicate manipulation or exceptional performance"
+          action: "Manual review recommended to verify legitimacy"
+
+      - alert: HighNodeExclusionRate
+        expr: rate(agent_matcher_excluded_total[5m]) > 1.0
+        for: 10m
+        labels:
+          severity: warning
+          component: D-Execution
+          track: TRK-013
+        annotations:
+          summary: "High node exclusion rate ({{ $value }}/sec)"
+          description: "Nodes being excluded from matching at high rate due to low reputation or circuit breakers."
+          impact: "Reduced available worker pool, potential bottlenecks"
+          action: "Review reputation distribution and circuit breaker recovery"
+
+  - name: cognitive_functions_dopamine
+    interval: 60s
+    rules:
+      - alert: DopamineOveractive
+        expr: ego_dopamine_active == 1 and ego_consecutive_success_count > 5
+        for: 15m
+        labels:
+          severity: warning
+          component: D-Genesis
+          track: TRK-017
+        annotations:
+          summary: "Dopamine mechanism exceeded consecutive success limit"
+          description: "Consecutive success count ({{ $labels.value }}) exceeds maximum of 5, but dopamine still active."
+          impact: "Potential resource exhaustion from rapid exploration"
+          action: "Verify dopamine timeout mechanism is functioning"
+
+      - alert: DopamineEffectiveness
+        expr: rate(ego_exploration_success_total[10m]) / rate(ego_exploration_total[10m]) < 0.6
+        for: 30m
+        labels:
+          severity: info
+          component: D-Genesis
+          track: TRK-017
+        annotations:
+          summary: "Low exploration success rate despite dopamine"
+          description: "Only {{ $value | humanizePercentage }} of explorations succeed, suggesting dopamine threshold adjustments needed."
+          impact: "Wasted resources on failed explorations"
+          action: "Consider adjusting boredom threshold or exploration strategy"
+
+  - name: cognitive_functions_performance
+    interval: 60s
+    rules:
+      - alert: CacheLatencyDegraded
+        expr: histogram_quantile(0.95, rate(factgraph_query_duration_seconds_bucket[5m])) > 0.5
+        for: 10m
+        labels:
+          severity: warning
+          component: D-Memory
+          track: TRK-015
+        annotations:
+          summary: "P95 query latency exceeds 500ms"
+          description: "Cache query latency at P95 is {{ $value }}s, missing the 30% reduction target."
+          impact: "Degraded user experience, reduced system performance"
+          action: "Review cache effectiveness and query optimization"
+
+      - alert: AgentMatchingLatencyHigh
+        expr: histogram_quantile(0.95, rate(agent_match_duration_seconds_bucket[5m])) > 2.0
+        for: 10m
+        labels:
+          severity: warning
+          component: D-Execution
+          track: TRK-013
+        annotations:
+          summary: "Agent matching P95 latency exceeds 2 seconds"
+          description: "Agent matching taking too long at {{ $value }}s P95."
+          impact: "Delayed task assignment, reduced throughput"
+          action: "Review reputation query performance and candidate filtering"
+
+# Global configuration applied to all alerts
+# Configure these in Prometheus.yml:
+# alerting:
+#   alertmanagers:
+#     - static_configs:
+#         - targets:
+#             - localhost:9093
+# rule_files:
+#   - "alerts/cognitive-functions.yml"

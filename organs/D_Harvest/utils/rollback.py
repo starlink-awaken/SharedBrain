@@ -6,10 +6,9 @@ Preserves recent checkpoints to minimize data loss.
 """
 import json
 import logging
-import shutil
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 _log = logging.getLogger(__name__)
 
@@ -21,7 +20,7 @@ class RollbackManager:
     Provides incremental rollback preserving recent checkpoints.
     """
 
-    def __init__(self, backup_dir: Optional[Path] = None,
+    def __init__(self, backup_dir: Path | None = None,
                  max_backups: int = 5):
         """
         Initialize rollback manager
@@ -39,8 +38,8 @@ class RollbackManager:
         return self.backup_dir / f"{source_id}_{timestamp}.rollback.json"
 
     async def create_rollback_point(self, source_id: str,
-                                  harvested_items: List[Any],
-                                  checkpoint_data: Dict[str, Any]) -> bool:
+                                  harvested_items: list[Any],
+                                  checkpoint_data: dict[str, Any]) -> bool:
         """
         Create rollback point before harvest
 
@@ -52,7 +51,7 @@ class RollbackManager:
         Returns:
             True if rollback point created successfully
         """
-        timestamp = datetime.now(timezone.utc).isoformat()
+        timestamp = datetime.now(UTC).isoformat()
         rollback_path = self._get_rollback_path(source_id, timestamp)
 
         try:
@@ -78,7 +77,7 @@ class RollbackManager:
             return False
 
     async def rollback(self, source_id: str,
-                      preserve_recent: int = 1) -> Dict[str, Any]:
+                      preserve_recent: int = 1) -> dict[str, Any]:
         """
         Rollback to previous checkpoint
 
@@ -107,7 +106,7 @@ class RollbackManager:
         rollback_path = rollbacks[0]
 
         try:
-            with open(rollback_path, 'r') as f:
+            with open(rollback_path) as f:
                 rollback_data = json.load(f)
 
             # Preserve recent checkpoints by keeping newer ones
@@ -170,7 +169,7 @@ class RollbackManager:
             except OSError as e:
                 _log.warning(f"Failed to remove old backup {old_backup.name}: {e}")
 
-    async def list_rollback_points(self, source_id: str) -> List[Dict[str, Any]]:
+    async def list_rollback_points(self, source_id: str) -> list[dict[str, Any]]:
         """
         List available rollback points for a source
 
@@ -190,7 +189,7 @@ class RollbackManager:
 
         for rollback_path in rollbacks:
             try:
-                with open(rollback_path, 'r') as f:
+                with open(rollback_path) as f:
                     data = json.load(f)
 
                 points.append({
@@ -204,7 +203,7 @@ class RollbackManager:
 
         return points
 
-    async def get_rollback_plan(self, source_id: str) -> Dict[str, Any]:
+    async def get_rollback_plan(self, source_id: str) -> dict[str, Any]:
         """
         Get detailed rollback plan for a source
 

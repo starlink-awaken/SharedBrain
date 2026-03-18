@@ -119,10 +119,11 @@ def check_cross_organ_imports(scan_dirs: list[str]) -> list[str]:
 
     # Established stable cross-organ shared services
     ALLOWED_SHARED = {
-        "dmemory": ["FactGraph", "Graph", "HoloMemory", "RoleManager", "memory_gateway", "vector_memory_gateway", "nks"],
+        "dmemory": ["FactGraph", "Graph", "HoloMemory", "RoleManager", "RoleMemoryManager", "memory_gateway", "vector_memory_gateway", "nks", "get_graph", "fact_graph"],
         "dgenesis": ["global_forge"],
         "dgovernance": ["ApprovalRouter"],
         "dexecution": ["execution_coordinator", "Coordinator", "LLMProviderFactory"],
+        "dimmunity": ["DevilAuditGate"],
     }
 
     base = Path("organs")

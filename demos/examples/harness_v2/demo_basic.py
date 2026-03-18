@@ -128,7 +128,8 @@ def demo_metrics():
 
         print("✅ Prometheus指标创建成功")
         print(f"   Counter值: {counter._value.get()}")
-        print(f"   Histogram样本数: {histogram._count.get()}")
+        sample_count = sum(1 for _ in histogram.collect()[0].samples if _.name.endswith("_count"))
+        print(f"   Histogram样本数: {sample_count}")
     except ImportError:
         print("⚠️ prometheus_client未安装")
         print("   运行: pip install prometheus-client")

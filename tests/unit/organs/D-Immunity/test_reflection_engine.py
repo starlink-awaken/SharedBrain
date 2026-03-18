@@ -199,7 +199,7 @@ class TestReflectionConcurrency:
                     proposal={}
                 )
                 results.append(result)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         # 创建 10 个并发任务

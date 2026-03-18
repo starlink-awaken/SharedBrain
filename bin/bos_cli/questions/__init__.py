@@ -15,8 +15,9 @@ Authority: bin/bos_cli/tutorial.py
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any
 
 
 @dataclass
@@ -40,11 +41,11 @@ class TutorialStep:
 def _step_check_status() -> bool:
     """步骤1：检查系统状态"""
     try:
-        from bin.bos_cli.status import collect_system_status, _render_status_text
+        from bin.bos_cli.status import _render_status_text, collect_system_status
         data = collect_system_status(verbose=False)
         _render_status_text(data, verbose=False)
         return True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         # 降级：直接调用命令行
         import subprocess
         result = subprocess.run(
@@ -62,12 +63,13 @@ def _step_check_status() -> bool:
 def _step_run_doctor() -> bool:
     """步骤2：运行系统诊断"""
     try:
-        from bin.bos_cli.doctor import handle_doctor
         import argparse
+
+        from bin.bos_cli.doctor import handle_doctor
         args = argparse.Namespace(json=False, fail_fast=False)
         handle_doctor(args)
         return True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         # 降级：直接调用命令行
         import subprocess
         result = subprocess.run(
@@ -92,7 +94,7 @@ def _step_first_task() -> bool:
         print("\n🔍 B-OS 可用命令：")
         parser.print_help()
         return True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         import subprocess
         result = subprocess.run(
             ["python3", "-m", "bin.bos_cli.main", "--help"],

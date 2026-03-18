@@ -515,7 +515,7 @@ class StructuralMerger(BaseMembrane):
             try:
                 # Write the merged content back to the file
                 Path(file_path).write_text(content, encoding="utf-8")
-            except (OSError, IOError) as e:
+            except OSError as e:
                 _log.warning(f"[StructuralMerger] Failed to write {file_path}: {e}")
         else:
             _log.warning(f"[StructuralMerger] No content in change for {file_path}")
@@ -535,7 +535,7 @@ class StructuralMerger(BaseMembrane):
         best_content = None
         best_score = -1
 
-        for change in changes:
+        for _change in changes:
             try:
                 # 这里简化，实际应该从各自的 staging 获取内容
                 content = base_file.read_text(encoding="utf-8")

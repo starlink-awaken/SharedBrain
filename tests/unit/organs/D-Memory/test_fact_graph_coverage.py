@@ -8,10 +8,8 @@
 from __future__ import annotations
 
 import pytest
-import asyncio
 
 from organs.D_Memory.organs.fact_graph import FactGraph
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -20,8 +18,8 @@ from organs.D_Memory.organs.fact_graph import FactGraph
 @pytest.fixture
 def fact_graph():
     """FactGraph instance with isolated database."""
-    import tempfile
     import os
+    import tempfile
 
     fd, db_path = tempfile.mkstemp(suffix=".db")
     os.close(fd)
@@ -247,7 +245,7 @@ class TestImportEdgeCases:
             fact_id = fact_graph.add_fact("NEG-IMPORT", "has", "VALUE", metadata)
             # 如果接受，应该继续
             assert fact_id is not None
-        except Exception:
+        except Exception:  # noqa: BLE001
             # 如果拒绝，也是合理的行为
             pass
 
@@ -374,7 +372,7 @@ class TestErrorRecovery:
         try:
             # 尝试添加无效事实
             fact_graph.add_fact("INVALID", "has", "VALUE", {"importance": "bad"})
-        except Exception:
+        except Exception:  # noqa: BLE001
             pass  # 预期可能失败
 
         # 应该能继续添加

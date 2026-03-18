@@ -65,7 +65,6 @@ class LegacyBridge:
         try:
             from nucleus.Z_Microkernel.orchestrator.connectivity_state import (
                 ConnectivityManager,
-                ConnectivityState,
             )
             self._connectivity = ConnectivityManager()
             _log.info("[LegacyBridge] Connectivity manager initialized")
@@ -214,7 +213,7 @@ class LegacyBridge:
                 "error": "Local dispatch unavailable - URI registry not found",
                 "details": str(e),
             }
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.error(f"[LegacyBridge] Local dispatch failed: {e}")
             return {
                 "status": "error",
@@ -248,7 +247,7 @@ class LegacyBridge:
             _log.warning("[LegacyBridge] No dispatch_task method, using local fallback")
             return await self._dispatch_local(capability, params)
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.error(f"[LegacyBridge] Distributed dispatch failed: {e}")
             # Fallback to local on error
             return await self._dispatch_local(capability, params)
@@ -292,7 +291,7 @@ class LegacyBridge:
                 # For now, just log that we would process it
                 _log.info(f"[LegacyBridge] Would process queued task: {task.get('capability', 'unknown')}")
                 processed += 1
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 _log.error(f"[LegacyBridge] Failed to process queued task: {e}")
 
         return processed

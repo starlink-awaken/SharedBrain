@@ -26,6 +26,7 @@ def test_amm_controller_status():
     result = controller.call("status", {})
 
     assert result["status"] == "success"
-    assert "reserve_eu" in result
-    assert "reserve_reputation" in result
-    assert result["reserve_eu"] == 10000.0
+    assert "data" in result
+    data = result["data"]
+    assert "reputation" in data
+    assert data["reputation"]["reserve_eu"] == 10000.0

@@ -3,14 +3,12 @@ Content Versioning System
 
 Track content evolution over time with audit trail.
 """
-import asyncio
 import hashlib
 import json
 import logging
-from dataclasses import dataclass, asdict
-from datetime import datetime, timezone
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Optional, List
 
 _log = logging.getLogger(__name__)
 
@@ -19,7 +17,7 @@ _log = logging.getLogger(__name__)
 class ContentVersion:
     """Track content version history"""
     content_hash: str
-    previous_hash: Optional[str]
+    previous_hash: str | None
     version_number: int
     source_id: str
     harvested_at: str
@@ -39,7 +37,7 @@ class ContentVersion:
 class ContentVersionTracker:
     """Track content evolution over time"""
 
-    def __init__(self, storage_dir: Optional[Path] = None):
+    def __init__(self, storage_dir: Path | None = None):
         self.storage_dir = storage_dir or Path(".omc/versioning")
         self.storage_dir.mkdir(parents=True, exist_ok=True)
 
@@ -61,7 +59,7 @@ class ContentVersionTracker:
 
     async def record_version(self, source_id: str,
                             content: str,
-                            metadata: Optional[dict] = None) -> ContentVersion:
+                            metadata: dict | None = None) -> ContentVersion:
         """
         Record new version of harvested content
 
@@ -86,7 +84,7 @@ class ContentVersionTracker:
             previous_hash=previous_hash,
             version_number=version_number,
             source_id=source_id,
-            harvested_at=datetime.now(timezone.utc).isoformat(),
+            harvested_at=datetime.now(UTC).isoformat(),
             content_size=len(content),
             metadata=metadata or {}
         )
@@ -101,7 +99,7 @@ class ContentVersionTracker:
 
         return version
 
-    async def get_latest_version(self, source_id: str) -> Optional[ContentVersion]:
+    async def get_latest_version(self, source_id: str) -> ContentVersion | None:
         """
         Get latest version of content
 
@@ -122,13 +120,13 @@ class ContentVersionTracker:
                 lines = f.readlines()
                 if lines:
                     return ContentVersion.from_dict(json.loads(lines[-1]))
-        except (json.JSONDecodeError, IOError) as e:
+        except (OSError, json.JSONDecodeError) as e:
             _log.error(f"Failed to read version file for {source_id}: {e}")
 
         return None
 
     async def get_version_history(self, source_id: str,
-                                  limit: int = 10) -> List[ContentVersion]:
+                                  limit: int = 10) -> list[ContentVersion]:
         """
         Get version history for source
 
@@ -150,7 +148,7 @@ class ContentVersionTracker:
                 lines = f.readlines()
                 for line in reversed(lines[-limit:]):
                     versions.append(ContentVersion.from_dict(json.loads(line)))
-        except (json.JSONDecodeError, IOError) as e:
+        except (OSError, json.JSONDecodeError) as e:
             _log.error(f"Failed to read version history for {source_id}: {e}")
 
         return versions
@@ -167,7 +165,7 @@ class ContentVersionTracker:
         try:
             with open(version_file, 'a') as f:
                 f.write(json.dumps(version.to_dict()) + '\n')
-        except IOError as e:
+        except OSError as e:
             _log.error(f"Failed to write version log for {version.source_id}: {e}")
 
     async def compare_versions(self, source_id: str,
@@ -221,7 +219,7 @@ class ContentVersionTracker:
                     source_id = version_file.stem.replace('_versions.jsonl', '')
                     source_counts[source_id] = count
                     total_versions += count
-            except (IOError, json.JSONDecodeError):
+            except (OSError, json.JSONDecodeError):
                 pass
 
         return {

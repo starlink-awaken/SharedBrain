@@ -2,9 +2,9 @@
 数据源注册表
 """
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
-import yaml
 from pathlib import Path
+
+import yaml
 
 
 @dataclass
@@ -16,8 +16,8 @@ class DataSource:
     extractor_class: str
     schedule: str  # Cron 表达式
     enabled: bool = True
-    credentials_ref: Optional[str] = None
-    health_check_url: Optional[str] = None
+    credentials_ref: str | None = None
+    health_check_url: str | None = None
     metadata: dict = field(default_factory=dict)
     config: dict = field(default_factory=dict)
 
@@ -27,14 +27,14 @@ class SourceRegistry:
 
     def __init__(self, config_path: str = "organs/D-Harvest/sources/config/"):
         self.config_path = Path(config_path)
-        self.sources: Dict[str, DataSource] = {}
+        self.sources: dict[str, DataSource] = {}
         self._load_sources()
 
     def _load_sources(self):
         """从YAML配置文件加载数据源"""
         config_file = self.config_path / "sources.yaml"
         if config_file.exists():
-            with open(config_file, 'r', encoding='utf-8') as f:
+            with open(config_file, encoding='utf-8') as f:
                 config_data = yaml.safe_load(f)
 
             for source_data in config_data.get('sources', []):
@@ -75,11 +75,11 @@ class SourceRegistry:
         """注册新数据源"""
         self.sources[source.source_id] = source
 
-    def get_source(self, source_id: str) -> Optional[DataSource]:
+    def get_source(self, source_id: str) -> DataSource | None:
         """获取数据源配置"""
         return self.sources.get(source_id)
 
-    def get_healthy_sources(self) -> List[DataSource]:
+    def get_healthy_sources(self) -> list[DataSource]:
         """获取所有健康的数据源"""
         return [s for s in self.sources.values() if s.enabled and self._check_health(s)]
 
@@ -93,5 +93,5 @@ class SourceRegistry:
             async with httpx.AsyncClient(timeout=5) as client:
                 resp = await client.get(source.health_check_url)
                 return resp.status_code == 200
-        except Exception:
+        except Exception:  # noqa: BLE001
             return False

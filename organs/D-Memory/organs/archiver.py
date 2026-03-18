@@ -57,6 +57,10 @@ class MemoryArchiver:
                 conn.execute("DELETE FROM fact_triples WHERE id = ?", (fact["id"],))
             conn.commit()
 
+        # Invalidate edge cache after raw-SQL deletes
+        if hasattr(self.graph, '_edge_cache'):
+            self.graph._edge_cache.invalidate_pattern("fact:")
+
         # 触发 Git 提交 (冷存储持久化)
         self._git_commit(archive_path)
 

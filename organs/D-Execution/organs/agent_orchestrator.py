@@ -314,15 +314,58 @@ class ArterialOrchestrator(BaseMembrane):
         return {"status": "error", "message": "Rollback failed"}
 
     def checkpoint_vision(self, vision_id: str, phase: str, context: dict[str, Any]) -> None:
-        """[RFC-013] 将愿景状态持久化，准备交接或恢复。"""
+        """[TRK-013] 将愿景状态持久化，准备交接或恢复。
+
+        捕获:
+        - current_phase: 当前执行阶段
+        - executed_steps: 已执行的步骤数量
+        - resource_consumption: 资源消耗（EU 成本）
+        - context_variables: 上下文变量字典
+        """
         conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
+
+        # [TRK-013] 查询任务执行统计
+        try:
+            # 统计已完成的任务数量
+            completed_tasks = conn.execute(
+                "SELECT COUNT(*) as count FROM tasks WHERE parent_id = ? AND status = 'COMPLETED'",
+                (vision_id,)
+            ).fetchone()
+            executed_steps = completed_tasks["count"] if completed_tasks else 0
+
+            # 统计总资源消耗（EU 成本）
+            resource_query = conn.execute(
+                "SELECT SUM(eu_cost) as total_cost FROM tasks WHERE parent_id = ?",
+                (vision_id,)
+            ).fetchone()
+            resource_consumption = resource_query["total_cost"] if resource_query and resource_query["total_cost"] else 0.0
+
+            # 将执行统计添加到上下文快照
+            enhanced_context = {
+                **context,
+                "executed_steps": executed_steps,
+                "resource_consumption": resource_consumption,
+                "checkpoint_timestamp": time.time(),
+            }
+
+        except (sqlite3.Error, TypeError, ValueError) as e:
+            _log.warning(f"[TRK-013] 查询执行统计失败: {e}")
+            enhanced_context = context
+
+        # 更新愿景状态
         conn.execute(
             "UPDATE visions SET current_phase = ?, context_snapshot = ? WHERE id = ?",
-            (phase, json.dumps(context), vision_id)
+            (phase, json.dumps(enhanced_context), vision_id)
         )
         conn.commit()
         conn.close()
-        _log.info(f"💾 [Orchestrator] Vision {vision_id} checkpointed at phase {phase}.")
+
+        _log.info(
+            f"💾 [TRK-013] Vision {vision_id} checkpointed at phase {phase} "
+            f"(steps: {enhanced_context.get('executed_steps', '?')}, "
+            f"cost: {enhanced_context.get('resource_consumption', 0.0):.2f} EU)"
+        )
 
     async def _handle_handover(self, params: dict[str, Any]) -> dict[str, Any]:
         """[RFC-013] 接收来自其他节点的编排接力棒。"""

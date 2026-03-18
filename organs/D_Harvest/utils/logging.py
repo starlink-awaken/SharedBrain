@@ -7,9 +7,9 @@ All logs include timestamp, level, component, and contextual data.
 import json
 import logging
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any
 
 # Component identifiers for log attribution
 COMPONENT = "D-Harvest"
@@ -35,7 +35,7 @@ class JSONFormatter(logging.Formatter):
         - exception: Exception info (if exception occurred)
         """
         log_entry = {
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
             "level": record.levelname,
             "component": COMPONENT,
             "logger": record.name,
@@ -63,7 +63,7 @@ class HarvestLogger:
     Provides domain-specific logging methods with automatic context tracking.
     """
 
-    def __init__(self, name: str, log_file: Optional[Path] = None):
+    def __init__(self, name: str, log_file: Path | None = None):
         """
         Initialize harvest logger
 
@@ -92,33 +92,33 @@ class HarvestLogger:
             self._logger.addHandler(file_handler)
 
     def _log_with_context(self, level: int, message: str,
-                         context: Optional[Dict[str, Any]] = None):
+                         context: dict[str, Any] | None = None):
         """Log message with optional context"""
         extra = {'context': context} if context else {}
         self._logger.log(level, message, extra=extra)
 
-    def debug(self, message: str, context: Optional[Dict[str, Any]] = None):
+    def debug(self, message: str, context: dict[str, Any] | None = None):
         """Log debug message"""
         self._log_with_context(logging.DEBUG, message, context)
 
-    def info(self, message: str, context: Optional[Dict[str, Any]] = None):
+    def info(self, message: str, context: dict[str, Any] | None = None):
         """Log info message"""
         self._log_with_context(logging.INFO, message, context)
 
-    def warning(self, message: str, context: Optional[Dict[str, Any]] = None):
+    def warning(self, message: str, context: dict[str, Any] | None = None):
         """Log warning message"""
         self._log_with_context(logging.WARNING, message, context)
 
-    def error(self, message: str, context: Optional[Dict[str, Any]] = None,
-              exc_info: Optional[Any] = None):
+    def error(self, message: str, context: dict[str, Any] | None = None,
+              exc_info: Any | None = None):
         """Log error message"""
         if exc_info:
             self._logger.error(message, exc_info=exc_info, extra={'context': context} if context else {})
         else:
             self._log_with_context(logging.ERROR, message, context)
 
-    def critical(self, message: str, context: Optional[Dict[str, Any]] = None,
-                 exc_info: Optional[Any] = None):
+    def critical(self, message: str, context: dict[str, Any] | None = None,
+                 exc_info: Any | None = None):
         """Log critical message"""
         if exc_info:
             self._logger.critical(message, exc_info=exc_info, extra={'context': context} if context else {})
@@ -159,13 +159,13 @@ class HarvestLogger:
         self.debug(f"Source locked: {source_id} by {holder_id}",
                   context={"source_id": source_id, "holder_id": holder_id, "event": "source_locked"})
 
-    def rate_limit_exceeded(self, source_id: str, retry_after: Optional[int] = None):
+    def rate_limit_exceeded(self, source_id: str, retry_after: int | None = None):
         """Log rate limit exceeded"""
         self.warning(f"Rate limit exceeded for {source_id}",
                     context={"source_id": source_id, "retry_after": retry_after, "event": "rate_limited"})
 
 
-def get_logger(name: str, log_file: Optional[Path] = None) -> HarvestLogger:
+def get_logger(name: str, log_file: Path | None = None) -> HarvestLogger:
     """
     Get or create a structured logger for a module
 

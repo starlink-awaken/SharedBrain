@@ -3,9 +3,9 @@ HTML Content Extractor - Extracts structured knowledge from HTML
 Implements adaptive parsing with fallback strategies for diverse website structures
 """
 import re
-from typing import List, Optional
 from dataclasses import dataclass
 from html.parser import HTMLParser
+
 from .base import IContentExtractor, StructuredKnowledge
 
 
@@ -51,7 +51,7 @@ class TextExtractor(HTMLParser):
 class HtmlContentExtractor(IContentExtractor):
     """Extracts structured knowledge from HTML with adaptive parsing"""
 
-    def __init__(self, config: Optional[ExtractionConfig] = None):
+    def __init__(self, config: ExtractionConfig | None = None):
         self.config = config or ExtractionConfig()
 
     async def extract(self, raw) -> StructuredKnowledge:

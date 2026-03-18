@@ -3,9 +3,9 @@ Web Source Connector - Fetches content from web URLs
 Implements adaptive fetching with timeout, retries, and error handling
 """
 import asyncio
-import httpx
-from typing import Optional
 from dataclasses import dataclass
+
+import httpx
 
 try:
     from ..connectors import ISourceConnector, RawContent
@@ -77,7 +77,7 @@ class WebSourceConnector(ISourceConnector):
                     await asyncio.sleep(self.config.retry_delay * (2 ** attempt))
                 continue
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 last_error = e
                 if attempt < self.config.max_retries - 1:
                     await asyncio.sleep(self.config.retry_delay * (2 ** attempt))
@@ -97,7 +97,7 @@ class WebSourceConnector(ISourceConnector):
             ) as client:
                 response = await client.head(self.config.url)
                 return response.status_code < 500
-        except Exception:
+        except Exception:  # noqa: BLE001
             return False
 
     @property

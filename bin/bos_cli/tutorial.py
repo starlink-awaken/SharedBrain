@@ -18,17 +18,14 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
-from pathlib import Path
 from typing import Any
 
-from .bootstrap import PROJECT_ROOT
 from . import ui
+from .bootstrap import PROJECT_ROOT
 from .questions import (
-    BASIC_TUTORIAL_STEPS,
+    TutorialStep,
     get_tutorial,
     list_tutorials,
-    TutorialStep,
 )
 
 # ============================================================================
@@ -60,7 +57,7 @@ class ProgressTracker:
                 if data.get("tutorial_id") != self.tutorial_id:
                     return self._get_empty_state()
                 return data
-        except (json.JSONDecodeError, IOError):
+        except (OSError, json.JSONDecodeError):
             return self._get_empty_state()
 
     def _get_empty_state(self) -> dict[str, Any]:
@@ -87,7 +84,7 @@ class ProgressTracker:
             # 原子重命名（在POSIX系统上是原子的）
             temp_file.replace(self.progress_file)
             return True
-        except (IOError, OSError) as e:
+        except OSError as e:
             ui.print_error(f"保存进度失败: {e}")
             return False
 
@@ -177,7 +174,7 @@ class TutorialEngine:
             else:
                 ui.print_error("步骤执行失败")
             return success
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             ui.print_error(f"步骤执行出错: {e}")
             return False
 

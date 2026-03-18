@@ -282,7 +282,7 @@ class TestRealWorldScenarios:
         # 场景：任务失败，记录复盘，提取经验
 
         # 1. 记录失败复盘
-        retro_id = retro_engine.record(
+        retro_engine.record(
             iteration_id="TASK-FAIL-001",
             what_worked=["代码实现完成"],
             what_failed=["测试失败", "性能不达标"],
@@ -306,7 +306,7 @@ class TestRealWorldScenarios:
         """测试知识随迭代累积"""
         # 模拟多个迭代周期
         for i in range(5):
-            retro_id = retro_engine.record(
+            retro_engine.record(
                 iteration_id=f"ITER-{i}",
                 what_worked=[f"迭代 {i} 成功"],
                 what_failed=[],

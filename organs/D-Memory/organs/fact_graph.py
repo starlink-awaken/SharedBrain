@@ -41,6 +41,10 @@ from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 
+# [TRK-015] Edge caching for federated inference
+from .nks.query_cache import QueryCache
+
+
 @functools.lru_cache(maxsize=1024)
 def _json_loads_cached(s: str) -> dict:
     return json.loads(s)
@@ -71,6 +75,9 @@ class FactGraph(BaseMembrane):
         # [TRK-024] Universal Storage DAL
         from .storage_dal import SQLiteRelationalProvider
         self._storage = SQLiteRelationalProvider(self.db_path)
+
+        # [TRK-015] Edge cache for federated query optimization
+        self._edge_cache = QueryCache(default_ttl=300.0, max_size=500)
 
         self._init_db()
 
@@ -311,6 +318,10 @@ class FactGraph(BaseMembrane):
                     _log.debug(f"[FactGraph] Failed to schedule broadcast: {exc}")
             except (ImportError, RuntimeError, AttributeError):
                 pass
+
+        # [TRK-015] Invalidate cache for affected patterns (substring match)
+        for sub, pred, _obj, _metadata in facts:
+            self._edge_cache.invalidate_pattern(f"fact:{sub}:{pred}:")
 
         return ids
 
@@ -598,6 +609,9 @@ class FactGraph(BaseMembrane):
             # 调用 add_facts，设置 _remote_sync=True 避免循环广播
             self.add_facts(facts_to_add, _remote_sync=True)
 
+        # [TRK-015] Invalidate all fact cache after sync (substring match)
+        self._edge_cache.invalidate_pattern("fact:")
+
         return {
             "status": "success",
             "applied_count": applied,
@@ -608,7 +622,16 @@ class FactGraph(BaseMembrane):
 
         self, sub: str | None = None, pred: str | None = None, obj: str | None = None
     ) -> list[dict[str, Any]]:
-        """基础查询：通过模式匹配获取三元组"""
+        """[TRK-015] 基础查询：通过模式匹配获取三元组（带边缘缓存）"""
+        # [TRK-015] Generate cache key with "fact:" prefix for "fact:*" invalidation
+        cache_key = f"fact:{sub}:{pred}:{obj}"
+
+        # [TRK-015] Check cache first
+        cached_result = self._edge_cache.get(cache_key)
+        if cached_result is not None:
+            return cached_result
+
+        # Cache miss - execute query
         conditions = []
         params = []
         if sub:
@@ -626,7 +649,7 @@ class FactGraph(BaseMembrane):
 
         with self._storage.execute("SELECT 1").connection as conn:
             cursor = conn.execute(sql, params)
-            return [
+            result = [
                 {
                     "id": row["id"],
                     "sub": row["sub"],
@@ -642,6 +665,10 @@ class FactGraph(BaseMembrane):
                 for row in cursor.fetchall()
             ]
 
+        # [TRK-015] Cache result with 300s TTL
+        self._edge_cache.set(cache_key, result, ttl=300.0)
+
+        return result
 
     def recursive_query(self, start_node: str, max_depth: int = 5, direction: str = "forward") -> list[dict[str, Any]]:
         """深度递归查询：追踪关联链路 (CTE 实现)"""
@@ -784,7 +811,7 @@ class FactGraph(BaseMembrane):
                 for fact in stale_facts:
                     fact_id = fact["id"]
                     current_importance = fact["importance"]
-                    access_count = fact["access_count"]
+                    fact["access_count"]
 
                     # 计算新的重要性
                     new_importance = max(0.1, current_importance * decay_factor)
@@ -955,6 +982,9 @@ class FactGraph(BaseMembrane):
                 f"{len(merged_ids)} facts processed"
             )
 
+            # [TRK-015] Invalidate all fact cache after vector clock merge (substring match)
+            self._edge_cache.invalidate_pattern("fact:")
+
             return {
                 "sync_id": sync_log_id,
                 "applied_count": len(merged_ids),
@@ -963,7 +993,7 @@ class FactGraph(BaseMembrane):
                 "source_node": remote_node_id,
             }
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.error(f"[FactGraph] Remote snapshot merge failed: {e}")
             return {
                 "sync_id": str(uuid.uuid4()),
@@ -1028,6 +1058,15 @@ class FactGraph(BaseMembrane):
             "newest_fact_timestamp": stats["newest_timestamp"],
             "node_contributions": node_contributions,
         }
+
+    def get_cache_stats(self) -> dict[str, Any]:
+        """
+        [TRK-015] 获取边缘缓存统计信息
+
+        Returns:
+            dict: 包含缓存命中率、大小等指标的字典
+        """
+        return self._edge_cache.get_stats()
 
     def validate_internal_state(self) -> bool:
         """检查数据库连接性"""

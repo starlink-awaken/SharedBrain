@@ -16,7 +16,7 @@ import os
 import subprocess
 import tempfile
 from dataclasses import dataclass, field
-from typing import Any, List, Optional
+from typing import Any
 
 from organs.D_Genesis.organs.refactoring_engine import RefactoringEngine
 
@@ -51,8 +51,8 @@ class HealingResult:
     status: str  # success, failed, partial
     action_taken: str
     metrics: HealingMetrics
-    error_message: Optional[str] = None
-    patch_diff: Optional[str] = None
+    error_message: str | None = None
+    patch_diff: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         result = {
@@ -80,8 +80,8 @@ class AutoHealer:
         self,
         failure_pattern: str,
         target_file: str,
-        proposed_code: Optional[str] = None,
-        agent_id: Optional[str] = "auto_healer",
+        proposed_code: str | None = None,
+        agent_id: str | None = "auto_healer",
     ) -> dict[str, Any]:
         """
         触发基于故障模式的自动修复流程（v2.1 联邦增强版）。
@@ -126,16 +126,16 @@ class AutoHealer:
         if self.energy_ledger and agent_id:
             try:
                 self.energy_ledger.deduct_eu(agent_id=agent_id, operation="AUTO_HEALING", ref_id=f"heal_{target_file}")
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 _log.warning(f"⚠️ [AutoHealer] EU deduction failed: {e}")
 
         if success:
-            _log.info(f"✅ [AutoHealer] Healing successful!")
+            _log.info("✅ [AutoHealer] Healing successful!")
             patch_diff = self._generate_diff(source_code, proposed_code)
-            
+
             # [RFC-024] 联邦广播修复事实
             await self._broadcast_healing_fact(failure_pattern, patch_diff, metrics)
-            
+
             return HealingResult(
                 status="success",
                 action_taken="patch_applied",
@@ -150,7 +150,7 @@ class AutoHealer:
         """将成功的修复结果作为 Fact 广播至联邦网络。"""
         try:
             from nucleus.Z_Microkernel.organs.uri_router import Router
-            
+
             fact = {
                 "sub": f"pattern:{pattern[:30]}",
                 "pred": "healed_by",
@@ -162,17 +162,17 @@ class AutoHealer:
                     "source_node": os.environ.get("BOS_NODE_ID", "local-healer")
                 }
             }
-            
+
             # 调用 D-Gateway 发起广播
             res = await Router.call("bos://gateway/p2p/broadcast", {"facts": [fact]})
             if res.get("status") == "success":
                 _log.info("📡 [AutoHealer] Successfully broadcasted immunity fact to federation.")
             else:
                 _log.debug(f"⚠️ [AutoHealer] Broadcast failed: {res.get('message')}")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.debug(f"⚠️ [AutoHealer] Failed to broadcast healing fact: {e}")
 
-    def _identify_related_tests(self, file_path: str) -> List[str]:
+    def _identify_related_tests(self, file_path: str) -> list[str]:
         related = []
         base_name = os.path.basename(file_path)
         module_name = base_name.replace(".py", "")
@@ -184,13 +184,13 @@ class AutoHealer:
             cmd = ["grep", "-rlE", f"import .*{module_name}|from .*{module_name} import", search_dir]
             output = subprocess.check_output(cmd, text=True).splitlines()
             related.extend([f for f in output if f.endswith(".py") and os.path.basename(f).startswith("test_")])
-        except subprocess.CalledProcessError: pass 
+        except subprocess.CalledProcessError: pass
         for root, _, files in os.walk(search_dir):
             if test_file_name in files: related.append(os.path.join(root, test_file_name))
             elif alt_test_file_name in files: related.append(os.path.join(root, alt_test_file_name))
         return list(set(related))
 
-    def _run_sandbox_validation(self, file_path: str, proposed_code: str, related_tests: Optional[list[str]] = None, metrics: Optional[HealingMetrics] = None) -> tuple[bool, str]:
+    def _run_sandbox_validation(self, file_path: str, proposed_code: str, related_tests: list[str] | None = None, metrics: HealingMetrics | None = None) -> tuple[bool, str]:
         with tempfile.TemporaryDirectory() as sandbox:
             file_name = os.path.basename(file_path)
             sandbox_src = os.path.join(sandbox, file_name)
@@ -225,10 +225,10 @@ class AutoHealer:
                     if file.endswith(".py") and file != base_name:
                         file_path = os.path.join(root, file)
                         try:
-                            with open(file_path, "r", encoding="utf-8") as f:
+                            with open(file_path, encoding="utf-8") as f:
                                 if f"import {module_name}" in f.read(): impact_files.append(file_path)
-                        except Exception: pass
-        except Exception: pass
+                        except Exception: pass  # noqa: BLE001
+        except Exception: pass  # noqa: BLE001
         return list(set(impact_files))
 
     def _estimate_healing_cost(self, metrics: HealingMetrics) -> float:

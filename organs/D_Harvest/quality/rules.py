@@ -1,7 +1,6 @@
 """
 质量验证规则
 """
-from abc import ABC, abstractmethod
 from ..extractors.base import StructuredKnowledge
 
 

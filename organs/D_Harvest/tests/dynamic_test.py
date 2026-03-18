@@ -45,7 +45,7 @@ async def test_harvest_cycle():
         raw = await connector.fetch()
         print(f"✅ Fetched {raw.metadata['content_length']} bytes")
         print(f"   Status: {raw.metadata['status_code']}")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"❌ Fetch failed: {e}")
         return False
 
@@ -58,7 +58,7 @@ async def test_harvest_cycle():
         print(f"✅ Title: {knowledge.title}")
         print(f"✅ Body length: {len(knowledge.body)} characters")
         print(f"   URI: {knowledge.uri}")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"❌ Extraction failed: {e}")
         import traceback
         traceback.print_exc()

@@ -18,14 +18,13 @@ Keywords: [fact-graph, adaptive-freshness, phase3]
 
 from __future__ import annotations
 
-import time
-import tempfile
 import os
+import tempfile
+import time
 
 import pytest
 
 from organs.D_Memory.organs.fact_graph import FactGraph
-
 
 # ---------------------------------------------------------------------------
 # Fixtures

@@ -17,11 +17,11 @@ Keywords: [fact-graph, extended, coverage]
 """
 from __future__ import annotations
 
-import pytest
 from datetime import UTC, datetime
 
-from organs.D_Memory.organs.fact_graph import FactGraph
+import pytest
 
+from organs.D_Memory.organs.fact_graph import FactGraph
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -31,7 +31,6 @@ from organs.D_Memory.organs.fact_graph import FactGraph
 def fact_graph():
     """FactGraph instance with isolated database."""
     import tempfile
-    from pathlib import Path
 
     fd, db_path = tempfile.mkstemp(suffix=".db")
     import os

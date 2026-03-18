@@ -8,9 +8,9 @@ import asyncio
 import heapq
 import logging
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import IntEnum
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 _log = logging.getLogger(__name__)
 
@@ -29,11 +29,11 @@ class PriorityJob:
     priority: Priority
     timestamp: float  # For FIFO within same priority
     source_id: str
-    data: Dict[str, Any] = field(compare=False)
+    data: dict[str, Any] = field(compare=False)
 
-    def __init__(self, priority: Priority, source_id: str, data: Dict[str, Any]):
+    def __init__(self, priority: Priority, source_id: str, data: dict[str, Any]):
         self.priority = priority
-        self.timestamp = datetime.now(timezone.utc).timestamp()
+        self.timestamp = datetime.now(UTC).timestamp()
         self.source_id = source_id
         self.data = data
 
@@ -53,13 +53,13 @@ class HarvestPriorityQueue:
         Args:
             max_size: Maximum queue size (default: 10000)
         """
-        self._queue: List[PriorityJob] = []
+        self._queue: list[PriorityJob] = []
         self._max_size = max_size
         self._lock = asyncio.Lock()
-        self._processing: Dict[str, PriorityJob] = {}
+        self._processing: dict[str, PriorityJob] = {}
 
     async def enqueue(self, source_id: str, priority: Priority = Priority.NORMAL,
-                      data: Optional[Dict[str, Any]] = None) -> bool:
+                      data: dict[str, Any] | None = None) -> bool:
         """
         Add harvest job to queue
 
@@ -89,7 +89,7 @@ class HarvestPriorityQueue:
             _log.info(f"Enqueued {source_id} with priority {priority.name}")
             return True
 
-    async def dequeue(self) -> Optional[PriorityJob]:
+    async def dequeue(self) -> PriorityJob | None:
         """
         Get next job from queue (highest priority first)
 
@@ -109,7 +109,7 @@ class HarvestPriorityQueue:
             _log.info(f"Dequeued {job.source_id} with priority {job.priority.name}")
             return job
 
-    async def peek(self) -> Optional[PriorityJob]:
+    async def peek(self) -> PriorityJob | None:
         """
         Peek at next job without removing it
 
@@ -158,7 +158,7 @@ class HarvestPriorityQueue:
         """
         return source_id in self._processing
 
-    async def get_queue_size(self) -> Dict[Priority, int]:
+    async def get_queue_size(self) -> dict[Priority, int]:
         """
         Get queue size by priority level
 
@@ -166,7 +166,7 @@ class HarvestPriorityQueue:
             Dictionary mapping priority to count
         """
         async with self._lock:
-            counts = {p: 0 for p in Priority}
+            counts = dict.fromkeys(Priority, 0)
 
             for job in self._queue:
                 counts[job.priority] += 1
@@ -188,7 +188,7 @@ class HarvestPriorityQueue:
             _log.info(f"Cleared {count} jobs from queue")
             return count
 
-    def get_urgent_jobs(self) -> List[PriorityJob]:
+    def get_urgent_jobs(self) -> list[PriorityJob]:
         """
         Get all urgent jobs (for bypassing rate limits)
 
@@ -197,7 +197,7 @@ class HarvestPriorityQueue:
         """
         return [job for job in self._queue if job.priority == Priority.URGENT]
 
-    async def get_queue_status(self) -> Dict[str, int]:
+    async def get_queue_status(self) -> dict[str, int]:
         """
         Get queue status as string-keyed dictionary for testing
 

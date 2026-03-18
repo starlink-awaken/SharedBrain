@@ -5,8 +5,8 @@ Implements exponential backoff retry mechanism for harvest operations.
 """
 import asyncio
 import logging
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import Tuple, Type, Optional, Callable, Awaitable
 
 _log = logging.getLogger(__name__)
 
@@ -17,7 +17,7 @@ class RetryPolicy:
     max_attempts: int = 3
     backoff_multiplier: float = 2.0
     initial_delay: float = 1.0
-    retryable_errors: Tuple[Type[Exception], ...] = (
+    retryable_errors: tuple[type[Exception], ...] = (
         TimeoutError,
         ConnectionError,
         asyncio.TimeoutError,
@@ -27,14 +27,14 @@ class RetryPolicy:
 class RetryExecutor:
     """Execute operations with retry logic"""
 
-    def __init__(self, policy: Optional[RetryPolicy] = None):
+    def __init__(self, policy: RetryPolicy | None = None):
         self.policy = policy or RetryPolicy()
 
     async def execute_with_retry(
         self,
         operation: Callable[[str], Awaitable],
         source_id: str,
-        on_retry: Optional[Callable] = None
+        on_retry: Callable | None = None
     ):
         """
         Execute operation with exponential backoff retry
@@ -72,7 +72,7 @@ class RetryExecutor:
 
                     await asyncio.sleep(delay)
                 continue
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 # Non-retryable error, fail immediately
                 last_error = e
                 break

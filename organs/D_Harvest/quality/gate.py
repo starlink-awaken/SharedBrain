@@ -3,7 +3,6 @@
 """
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import List
 
 try:
     from ..extractors.base import StructuredKnowledge
@@ -16,7 +15,7 @@ class ValidatedKnowledge:
     """验证后的知识"""
     knowledge: StructuredKnowledge
     quality_score: float
-    validation_reasons: List[str] = None
+    validation_reasons: list[str] = None
     passed: bool = False
 
     def __post_init__(self):
@@ -46,24 +45,19 @@ class QualityGate:
     """质量门控"""
 
     def __init__(self):
-        self.rules: List[IQualityRule] = []
+        self.rules: list[IQualityRule] = []
         self._register_default_rules()
 
     def _register_default_rules(self):
         """注册默认质量规则"""
         try:
-            from .rules import (
-                LengthRule,
-                LanguageRule,
-                StructureRule,
-                EncodingRule
-            )
+            from .rules import EncodingRule, LanguageRule, LengthRule, StructureRule
         except ImportError:
             from organs.D_Harvest.quality.rules import (
-                LengthRule,
+                EncodingRule,
                 LanguageRule,
+                LengthRule,
                 StructureRule,
-                EncodingRule
             )
         self.rules.extend([
             LengthRule(),
@@ -72,7 +66,7 @@ class QualityGate:
             EncodingRule()
         ])
 
-    async def validate(self, items: List[StructuredKnowledge]) -> List[ValidatedKnowledge]:
+    async def validate(self, items: list[StructuredKnowledge]) -> list[ValidatedKnowledge]:
         """验证知识条目 - 返回所有项目的验证结果"""
         validated = []
 

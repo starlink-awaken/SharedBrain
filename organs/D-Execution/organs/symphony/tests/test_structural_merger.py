@@ -19,7 +19,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestStructuralMerger)}
 # 功能 ⊢ {Test_Merger, Test_Conflict, Test_Resolution}
 # =============================================================================
-
 import logging
 import sys
 import tempfile
@@ -32,8 +31,8 @@ if str(project_root) not in sys.path:
 
 from organs.D_Execution.organs.structural_merger import (
     AgentDiff,
-    MergeStrategy,
     MergeResult,
+    MergeStrategy,
     StructuralMerger,
     three_way_merge,
 )

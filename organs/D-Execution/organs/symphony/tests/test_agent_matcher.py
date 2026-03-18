@@ -43,10 +43,11 @@ class TestAgentMatcherInitialization:
     def test_initial_state(self):
         """测试初始状态"""
         matcher = AgentMatcher()
-        assert matcher._score_weights["capability"] == 0.50
-        assert matcher._score_weights["performance"] == 0.25
+        assert matcher._score_weights["capability"] == 0.42
+        assert matcher._score_weights["performance"] == 0.18
         assert matcher._score_weights["load"] == 0.15
         assert matcher._score_weights["specialization"] == 0.10
+        assert matcher._score_weights["reputation"] == 0.15
 
 
 class TestAgentMatcherMatch:

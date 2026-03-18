@@ -3,13 +3,13 @@
 """
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import List, TYPE_CHECKING
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from ..sources.connectors import RawContent
 
-utc = datetime.now(timezone.utc)
+utc = datetime.now(UTC)
 
 
 @dataclass
@@ -27,6 +27,6 @@ class IContentExtractor(ABC):
     """内容提取器接口"""
 
     @abstractmethod
-    async def extract(self, content: 'RawContent') -> List[StructuredKnowledge]:
+    async def extract(self, content: 'RawContent') -> list[StructuredKnowledge]:
         """提取结构化知识"""
         pass

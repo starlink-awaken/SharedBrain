@@ -1,4 +1,4 @@
-from unittest.mock import patch
+from collections import Counter
 
 from rich.panel import Panel
 
@@ -7,17 +7,12 @@ from bin.bos_cli.pulse import get_topology_panel, make_layout
 
 def test_topology_panel_rendering():
     """验证拓扑看板的渲染逻辑。"""
-    with patch("bin.bos_cli.pulse.bos_call") as mock_call:
-        mock_call.return_value = {
-            "status": "success",
-            "results": [{"sub": "D-Memory", "pred": "depends_on", "obj": "Nucleus"}]
-        }
-        panel = get_topology_panel()
-        assert isinstance(panel, Panel)
-        assert "Topology" in panel.title
-        # 验证是否包含核心节点描述
-        content = str(panel.renderable)
-        assert "Nucleus" in content or "D-" in content
+    node_counter = Counter({"memory": 3, "execution": 5, "gateway": 1})
+    panel = get_topology_panel(node_counter)
+    assert isinstance(panel, Panel)
+    assert "Topology" in panel.title or "Neuro" in panel.title
+    content = str(panel.renderable)
+    assert "MEMORY" in content or "Nucleus" in content
 
 def test_layout_includes_topology():
     """验证布局是否包含 topology 区域。"""

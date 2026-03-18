@@ -16,9 +16,7 @@ Platform: Linux only
 from __future__ import annotations
 
 import logging
-import os
 from pathlib import Path
-from typing import Any
 
 from .interfaces import IResourceController, ResourceLimits, ResourceUsage
 
@@ -96,7 +94,7 @@ class CgroupResourceController(IResourceController):
     def _get_current_cgroup(self) -> str | None:
         """Get the current process's cgroup."""
         try:
-            with open("/proc/self/cgroup", "r") as f:
+            with open("/proc/self/cgroup") as f:
                 for line in f:
                     # Format: hierarchy-ID:controller-list:cgroup-path
                     parts = line.strip().split(":")
@@ -280,7 +278,7 @@ class CgroupResourceController(IResourceController):
             if not stat_path.exists():
                 return None
 
-            stat = stat_path.read_text().split()
+            stat_path.read_text().split()
             status = status_path.read_text()
 
             # Parse CPU usage (requires calculating from utime/stime)

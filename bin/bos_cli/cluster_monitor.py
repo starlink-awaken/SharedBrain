@@ -28,12 +28,9 @@ Authority: TRK-024-EVO
 from __future__ import annotations
 
 import argparse
-import json
 import time
-from collections.abc import Mapping
 from typing import Any
 
-from rich.console import Group
 from rich.layout import Layout
 from rich.live import Live
 from rich.panel import Panel
@@ -41,8 +38,7 @@ from rich.table import Table
 from rich.text import Text
 
 from .api_client import DaemonConnectionError, bos_call
-from .ui import console, create_table
-
+from .ui import console
 
 # =============================================================================
 # 数据获取层 - Data Fetching Layer

@@ -28,22 +28,20 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, HeadlessExecution)}
 # 功能 ⊢ {Exec_Quick, Classify_Intent, Route_Local, Complete_In_5s}
 # =============================================================================
-
-import asyncio
 import logging
 import os
 import sys
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 # 路径hack - 确保能导入项目模块
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
+# Note: sys.path manipulation removed per ADR-010. Use proper imports.
 
 _log = logging.getLogger(__name__)
 
@@ -168,10 +166,10 @@ class LocalCapabilityRegistry:
             except ValueError:
                 return {"status": "error", "error": "path outside working directory"}
 
-            with open(resolved_path, "r") as f:
+            with open(resolved_path) as f:
                 content = f.read()
             return {"status": "success", "content": content[:1000]}
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return {"status": "error", "error": str(e)}
 
     def _fs_write(self, **params) -> dict:
@@ -194,7 +192,7 @@ class LocalCapabilityRegistry:
             with open(resolved_path, "w") as f:
                 f.write(content)
             return {"status": "success", "path": str(resolved_path)}
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return {"status": "error", "error": str(e)}
 
     def _fs_list(self, **params) -> dict:
@@ -213,7 +211,7 @@ class LocalCapabilityRegistry:
 
             entries = os.listdir(resolved_path)
             return {"status": "success", "entries": entries[:20]}
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return {"status": "error", "error": str(e)}
 
     def _code_analyze(self, **params) -> dict:
@@ -223,17 +221,17 @@ class LocalCapabilityRegistry:
             if not filepath:
                 return {"status": "error", "error": "path parameter required"}
             # 简单的代码统计
-            with open(filepath, "r") as f:
+            with open(filepath) as f:
                 lines = f.readlines()
             return {
                 "status": "success",
                 "analysis": {
                     "total_lines": len(lines),
-                    "code_lines": len([l for l in lines if l.strip() and not l.strip().startswith("#")]),
+                    "code_lines": len([ln for ln in lines if ln.strip() and not ln.strip().startswith("#")]),
                     "file": filepath
                 }
             }
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return {"status": "error", "error": str(e)}
 
     def _code_search(self, **params) -> dict:
@@ -242,9 +240,8 @@ class LocalCapabilityRegistry:
             pattern = params.get("pattern", "")
             path = params.get("path", ".")
             import os
-            import re
             results = []
-            for root, dirs, files in os.walk(path):
+            for root, _dirs, files in os.walk(path):
                 for file in files:
                     if file.endswith(".py"):
                         try:
@@ -258,12 +255,12 @@ class LocalCapabilityRegistry:
                                         })
                                         if len(results) >= 10:
                                             break
-                        except Exception:
+                        except Exception:  # noqa: BLE001
                             continue
                 if len(results) >= 10:
                     break
             return {"status": "success", "results": results}
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return {"status": "error", "error": str(e)}
 
     def _sys_info(self, **params) -> dict:
@@ -441,7 +438,7 @@ class QuickExec:
                 execution_time=ctx.elapsed,
                 mode=ExecutionMode.HEADLESS
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.error(f"[QuickExec] Execution failed: {e}")
             return ExecutionResult(
                 status="error",

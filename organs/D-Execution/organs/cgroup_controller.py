@@ -56,7 +56,7 @@ class LinuxCgroupProvider(IResourceProvider):
                 f.write(limit_str)
 
             return True
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.error(f"Failed to set cgroup limits: {e}")
             return False
 
@@ -69,7 +69,7 @@ class LinuxCgroupProvider(IResourceProvider):
             with open(os.path.join(self.CGROUP_ROOT, "memory.current")) as f:
                 usage["mem_usage"] = int(f.read().strip())
             # CPU usage requires more complex calculation in v2 (cpu.stat)
-        except Exception:
+        except Exception:  # noqa: BLE001
             pass
         return usage
 
@@ -91,7 +91,7 @@ class ProcessLevelProvider(IResourceProvider):
             try:
                 p.nice(10) # Lower priority
                 return True
-            except Exception:
+            except Exception:  # noqa: BLE001
                 pass
         return False
 

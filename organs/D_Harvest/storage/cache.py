@@ -8,9 +8,9 @@ import hashlib
 import json
 import logging
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 _log = logging.getLogger(__name__)
 
@@ -19,10 +19,10 @@ _log = logging.getLogger(__name__)
 class CachedEmbedding:
     """Cached vector embedding"""
     text_hash: str  # SHA256 hash of input text
-    embedding: List[float]  # Vector embedding
+    embedding: list[float]  # Vector embedding
     model: str  # Model name used
     cached_at: str  # ISO timestamp
-    metadata: Dict[str, Any] = None
+    metadata: dict[str, Any] = None
 
     def to_dict(self) -> dict:
         """Convert to dictionary for serialization"""
@@ -47,7 +47,7 @@ class EmbeddingCache:
     Reduces API calls and provides offline fallback.
     """
 
-    def __init__(self, cache_dir: Optional[Path] = None, max_size_mb: int = 1000):
+    def __init__(self, cache_dir: Path | None = None, max_size_mb: int = 1000):
         """
         Initialize embedding cache
 
@@ -58,7 +58,7 @@ class EmbeddingCache:
         self.cache_dir = cache_dir or Path(".omc/cache/embeddings")
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.max_size_mb = max_size_mb
-        self._memory_cache: Dict[str, CachedEmbedding] = {}
+        self._memory_cache: dict[str, CachedEmbedding] = {}
 
     def _hash_text(self, text: str) -> str:
         """
@@ -78,7 +78,7 @@ class EmbeddingCache:
         subdir = text_hash[:2]
         return self.cache_dir / subdir / f"{text_hash}.json"
 
-    async def get(self, text: str, model: str) -> Optional[List[float]]:
+    async def get(self, text: str, model: str) -> list[float] | None:
         """
         Get cached embedding if available
 
@@ -105,7 +105,7 @@ class EmbeddingCache:
             return None
 
         try:
-            with open(cache_path, 'r') as f:
+            with open(cache_path) as f:
                 data = json.load(f)
 
             cached = CachedEmbedding.from_dict(data)
@@ -123,8 +123,8 @@ class EmbeddingCache:
             _log.error(f"Failed to load cache for {text_hash[:16]}...: {e}")
             return None
 
-    async def set(self, text: str, embedding: List[float], model: str,
-                 metadata: Optional[Dict[str, Any]] = None) -> bool:
+    async def set(self, text: str, embedding: list[float], model: str,
+                 metadata: dict[str, Any] | None = None) -> bool:
         """
         Cache embedding for text
 
@@ -143,7 +143,7 @@ class EmbeddingCache:
             text_hash=text_hash,
             embedding=embedding,
             model=model,
-            cached_at=datetime.now(timezone.utc).isoformat(),
+            cached_at=datetime.now(UTC).isoformat(),
             metadata=metadata
         )
 
@@ -166,7 +166,7 @@ class EmbeddingCache:
             _log.error(f"Failed to cache embedding for {text_hash[:16]}...: {e}")
             return False
 
-    async def clear(self, older_than: Optional[str] = None) -> int:
+    async def clear(self, older_than: str | None = None) -> int:
         """
         Clear cached embeddings
 
@@ -208,7 +208,7 @@ class EmbeddingCache:
         _log.info(f"Cleared {cleared} cache entries")
         return cleared
 
-    async def get_stats(self) -> Dict[str, int]:
+    async def get_stats(self) -> dict[str, int]:
         """
         Get cache statistics
 

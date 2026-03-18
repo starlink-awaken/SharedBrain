@@ -74,6 +74,89 @@ Runtime behavior derived from the combination of code and configuration working 
 | D-Monitoring | Observability | MetricsCollector, AlertRouter, SLA Calculator |
 | D-Governance | Decision making | CognitiveLoop, HarvestScheduler, Evolution Metrics |
 
+## Cognitive Functions Architecture
+
+### Overview
+
+The Cognitive Functions architecture (TRK-013 through TRK-017) represents the evolution of SharedBrain B-OS from reactive automation to proactive intelligence. These five interconnected systems enable:
+
+- **Intelligent Decision Making**: Reputation-weighted agent selection prioritizes high-performing nodes
+- **Self-Protecting Isolation**: Circuit breaker pattern automatically quarantines underperforming nodes
+- **Efficient Knowledge Retrieval**: Edge caching reduces query latency by 30%
+- **Autonomous Exploration**: Boredom threshold triggers spontaneous discovery after inactivity
+- **Adaptive Motivation**: Dopamine mechanism reinforces successful behaviors with temporary threshold adjustments
+
+### Implementation Matrix
+
+| Track | Core File | Key Features | Integration Point |
+|-------|-----------|--------------|-------------------|
+| **TRK-013** | `organs/D-Execution/organs/symphony/agent_matcher.py` | Reputation-weighted matching (15%), circuit breaker exclusion | D-Execution ↔ D-Economy |
+| **TRK-014** | `organs/D-Economy/organs/reputation_ledger.py` | Auto-isolation at 0.3 threshold, time decay, IQR anomaly detection | D-Economy self-governance |
+| **TRK-015** | `organs/D-Memory/organs/fact_graph.py` | QueryCache edge layer (300s TTL, 500 entries), pattern invalidation | D-Memory query optimization |
+| **TRK-016** | `organs/D-Genesis/organs/ego_engine.py` | Boredom threshold (3600s), exploration history (20 entries), metacognition | D-Genesis autonomous exploration |
+| **TRK-017** | `organs/D-Genesis/organs/ego_engine.py` | Dopamine duration (300s), max consecutive success (5), adaptive thresholds | D-Genesis motivation reinforcement |
+
+### Cross-Domain Collaboration
+
+The cognitive functions form an interconnected intelligence system:
+
+```
+D-Economy (ReputationLedger)
+    │
+    │ get_reputation(node_id)
+    │ is_node_circuit_open(node_id)
+    ↓
+D-Execution (AgentMatcher) ──┐
+    │                         │
+    │ reputation_score (15%)  │
+    ↓                         │
+Agent Selection ──────────────┘
+    │
+    │ task assignment
+    ↓
+D-Genesis (EgoEngine) ───────┐
+    │                         │
+    │ autonomous exploration   │
+    ↓                         │
+Vision Generation ───────────┘
+    │
+    │ knowledge queries
+    ↓
+D-Memory (FactGraph)
+    │
+    │ cached results (300s TTL)
+    ↓
+Response (30% latency reduction)
+```
+
+**Data Flow**:
+1. **Reputation Query**: AgentMatcher queries ReputationLedger for candidate node scores
+2. **Circuit Check**: Nodes with `circuit_open=true` are excluded from matching
+3. **Task Assignment**: Selected agents receive tasks with reputation context
+4. **Autonomous Trigger**: EgoEngine monitors idle time, triggers exploration after 3600s
+5. **Knowledge Retrieval**: FactGraph serves cached results when available
+6. **Feedback Loop**: Task results update reputation scores, closing the loop
+
+### Design Principles
+
+1. **Reputation Weight**: 15% influence in agent matching (balanced with capability 42%, performance 18%, load 15%, specialization 10%)
+2. **Circuit Threshold**: Auto-isolation triggers at reputation < 0.3 with 3600s recovery duration
+3. **Cache Configuration**: 300-second TTL, 500-entry capacity, pattern-based invalidation on writes
+4. **Boredom Trigger**: 3600 seconds (1 hour) of inactivity before spontaneous exploration
+5. **Dopamine Duration**: 300 seconds of reduced cooldown (60s→30s) after successful tasks
+6. **Consecutive Limit**: Maximum 5 consecutive successes before mandatory rest period
+
+### Observability
+
+All cognitive functions emit Prometheus metrics:
+
+- **Reputation System**: `reputation_node_score`, `circuit_breaker_state`
+- **Agent Matching**: `agent_match_reputation_weight`, `candidates_excluded_count`
+- **Edge Caching**: `factgraph_cache_hit_rate`, `factgraph_cache_size`
+- **Ego Engine**: `ego_boredom_state`, `ego_exploration_count`, `ego_dopamine_active`
+
+See [Grafana Dashboard](monitoring/grafana/dashboards/cognitive-functions.json) for visualization.
+
 ## Related Documentation
 
 - [Quick Start](docs/00-overview/02-quick-start.md) - Get started with B-OS

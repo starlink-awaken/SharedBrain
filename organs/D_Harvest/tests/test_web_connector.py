@@ -10,8 +10,8 @@ from pathlib import Path
 organs_root = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(organs_root))
 
-from organs.D_Harvest.sources.connectors.web import WebSourceConnector, WebSourceConfig
-from organs.D_Harvest.extractors.html_extractor import HtmlContentExtractor, ExtractionConfig
+from organs.D_Harvest.extractors.html_extractor import ExtractionConfig, HtmlContentExtractor
+from organs.D_Harvest.sources.connectors.web import WebSourceConfig, WebSourceConnector
 
 
 async def test_end_to_end_harvest():
@@ -33,7 +33,7 @@ async def test_end_to_end_harvest():
         print(f"   Content-Type: {raw_content.content_type}")
         print(f"   Status: {raw_content.metadata['status_code']}")
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"❌ Fetch failed: {e}")
         return False
 
@@ -43,12 +43,12 @@ async def test_end_to_end_harvest():
 
     try:
         knowledge = await extractor.extract(raw_content)
-        print(f"✅ Extracted successfully")
+        print("✅ Extracted successfully")
         print(f"   Title: {knowledge.title}")
         print(f"   Body length: {len(knowledge.body)} chars")
         print(f"   URI: {knowledge.uri}")
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"❌ Extraction failed: {e}")
         return False
 
@@ -65,7 +65,6 @@ async def test_end_to_end_harvest():
 async def test_quality_gate():
     """Test quality gate validation"""
     from organs.D_Harvest.quality.gate import QualityGate
-    from organs.D_Harvest.quality.rules import LengthRule, LanguageRule
 
     print("\n🧪 Testing Quality Gate...")
 

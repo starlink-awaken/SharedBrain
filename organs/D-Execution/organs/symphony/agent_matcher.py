@@ -39,7 +39,6 @@ Symphony Protocol Agent 匹配器
 实现 Agent 能力画像、任务需求匹配和负载均衡算法。
 """
 
-_log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)
 
 
@@ -98,13 +97,18 @@ class AgentMatcher(BaseMembrane):
             AgentCapability.DOCUMENTATION: 0.10,
         }
 
-        # 匹配评分权重
+        # 匹配评分权重 [TRK-013] 更新: 添加声誉权重 15%
+        # 总权重为 100%: 42% + 18% + 15% + 10% + 15% = 100%
         self._score_weights = {
-            "capability": 0.50,  # 能力匹配度 50%
-            "performance": 0.25,  # 历史绩效 25%
+            "capability": 0.42,  # 能力匹配度 42% (从 50% 降低)
+            "performance": 0.18,  # 历史绩效 18% (从 25% 降低)
             "load": 0.15,  # 负载均衡 15%
             "specialization": 0.10,  # 专业匹配 10%
+            "reputation": 0.15,  # 节点声誉 15% [TRK-013]
         }
+
+        # [TRK-013] 声誉账本引用 - 延迟注入
+        self._reputation_ledger = None
 
         # [RFC-017] 干预权重 - 从 EgoEngine 获取
         self._intervention_weight = max(0.0, min(1.0, intervention_weight))
@@ -118,6 +122,16 @@ class AgentMatcher(BaseMembrane):
         """
         self._intervention_weight = max(0.0, min(1.0, weight))
         logger.info(f"[RFC-017] 干预权重已更新：{self._intervention_weight:.2f}")
+
+    def set_reputation_source(self, reputation_ledger) -> None:
+        """
+        [TRK-013] 设置声誉账本数据源
+
+        Args:
+            reputation_ledger: ReputationLedger 实例，提供 get_reputation(node_id) 方法
+        """
+        self._reputation_ledger = reputation_ledger
+        logger.info("[TRK-013] 声誉账本已注入到 AgentMatcher")
 
     def apply_task_degradation(self, task: TaskRequirement) -> TaskRequirement:
         """
@@ -203,9 +217,33 @@ class AgentMatcher(BaseMembrane):
         # [RFC-017] 应用任务降级
         adjusted_task = self.apply_task_degradation(task)
 
+        # [TRK-014] 熔断器过滤：排除熔断器已打开的节点
+        filtered_agents = []
+        excluded_nodes = []
+
+        if self._reputation_ledger is not None:
+            for agent in agents:
+                if self._reputation_ledger.is_node_circuit_open(agent.agent_id):
+                    excluded_nodes.append(agent.agent_id)
+                else:
+                    filtered_agents.append(agent)
+
+            if excluded_nodes:
+                logger.warning(
+                    f"[TRK-014] 熔断器排除：{len(excluded_nodes)} 个节点已隔离: {excluded_nodes}"
+                )
+        else:
+            filtered_agents = agents
+
+        if not filtered_agents:
+            logger.error(
+                f"[TRK-014] 所有节点均被熔断器隔离，任务 {task.task_id} 无法分配"
+            )
+            raise ValueError("所有 Agent 均被熔断器隔离")
+
         scores = []
 
-        for agent in agents:
+        for agent in filtered_agents:
             score, breakdown = self._calculate_match_score(adjusted_task, agent)
             scores.append((agent, score, breakdown))
 
@@ -307,10 +345,11 @@ class AgentMatcher(BaseMembrane):
         计算匹配评分
 
         评分组成:
-        - 能力匹配度 (50%)
-        - 历史绩效 (25%)
+        - 能力匹配度 (45%)
+        - 历史绩效 (20%)
         - 负载均衡 (15%)
         - 专业匹配 (10%)
+        - 节点声誉 (15%) [TRK-013]
 
         Args:
             task: 任务需求
@@ -319,10 +358,10 @@ class AgentMatcher(BaseMembrane):
         Returns:
             (总分，评分明细)
         """
-        # 1. 能力匹配度 (50%)
+        # 1. 能力匹配度 (45%)
         capability_score = self._calculate_capability_score(task, agent)
 
-        # 2. 历史绩效 (25%)
+        # 2. 历史绩效 (20%)
         performance_score = self._calculate_performance_score(agent)
 
         # 3. 负载均衡 (15%)
@@ -331,12 +370,16 @@ class AgentMatcher(BaseMembrane):
         # 4. 专业匹配 (10%)
         specialization_score = self._calculate_specialization_score(task, agent)
 
+        # 5. 节点声誉 (15%) [TRK-013]
+        reputation_score = self._calculate_reputation_score(agent)
+
         # 加权总分
         total_score = (
             capability_score * self._score_weights["capability"]
             + performance_score * self._score_weights["performance"]
             + load_score * self._score_weights["load"]
             + specialization_score * self._score_weights["specialization"]
+            + reputation_score * self._score_weights["reputation"]
         )
 
         breakdown = {
@@ -344,6 +387,7 @@ class AgentMatcher(BaseMembrane):
             "performance": performance_score,
             "load": load_score,
             "specialization": specialization_score,
+            "reputation": reputation_score,  # [TRK-013]
         }
 
         return total_score, breakdown
@@ -423,6 +467,29 @@ class AgentMatcher(BaseMembrane):
             return 0.7  # 专业部分相关
         else:
             return 0.3  # 专业不相关
+
+    def _calculate_reputation_score(self, agent: AgentProfile) -> float:
+        """
+        [TRK-013] 计算节点声誉评分
+
+        从 ReputationLedger 查询节点声誉值。
+        如果账本未注入，返回默认值 0.5。
+
+        Args:
+            agent: Agent 画像
+
+        Returns:
+            0.0-1.0 的声誉评分
+        """
+        if self._reputation_ledger is None:
+            # 账本未注入，返回默认值
+            return 0.5
+
+        try:
+            return self._reputation_ledger.get_reputation(agent.agent_id)
+        except Exception as e:  # noqa: BLE001
+            logger.debug(f"[TRK-013] 声誉查询失败 ({agent.agent_id}): {e}")
+            return 0.5  # 失败时返回默认值
 
     def get_agent_ranking(
         self, task: TaskRequirement, agents: list[AgentProfile]

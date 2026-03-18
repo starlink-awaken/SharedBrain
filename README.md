@@ -33,6 +33,10 @@ SharedBrain 采用 **7-Chakra 微内核分形架构**：
 - [宪法 (SOUL.md)](./SOUL.md) — 核心公理与主权承诺
 - [架构 (ARCHITECTURE.md)](./ARCHITECTURE.md) — 深度技术实现
 - [导航 (AGENTS.md)](./AGENTS.md) — 自动化目录寻址指南
+- [贡献 (CONTRIBUTING.md)](./CONTRIBUTING.md) — 如何参与项目开发
+- [安全 (SECURITY.md)](./SECURITY.md) — 安全策略与漏洞上报
+- [行为准则 (CODE_OF_CONDUCT.md)](./CODE_OF_CONDUCT.md) — 社区行为规范
+- [支持 (SUPPORT.md)](./SUPPORT.md) — 获取帮助与提交问题
 
 ---
 

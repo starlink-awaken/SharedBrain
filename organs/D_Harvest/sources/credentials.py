@@ -8,9 +8,9 @@ Credentials are never stored in YAML configuration files.
 import json
 import logging
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any
 
 _log = logging.getLogger(__name__)
 
@@ -20,8 +20,8 @@ class Credential:
     """Runtime credential with metadata"""
     credential_type: str  # e.g., "api_key", "oauth_token", "basic_auth"
     value: str
-    expires_at: Optional[str] = None  # ISO timestamp
-    metadata: Optional[Dict[str, Any]] = None
+    expires_at: str | None = None  # ISO timestamp
+    metadata: dict[str, Any] | None = None
 
     def is_valid(self) -> bool:
         """Check if credential is still valid"""
@@ -31,7 +31,7 @@ class Credential:
         if self.expires_at:
             try:
                 expiry = datetime.fromisoformat(self.expires_at)
-                return datetime.now(timezone.utc) < expiry
+                return datetime.now(UTC) < expiry
             except ValueError:
                 return False
 
@@ -56,7 +56,7 @@ class CredentialInjector:
     injected at harvest time.
     """
 
-    def __init__(self, credential_dir: Optional[Path] = None):
+    def __init__(self, credential_dir: Path | None = None):
         """
         Initialize credential injector
 
@@ -65,7 +65,7 @@ class CredentialInjector:
         """
         self.credential_dir = credential_dir or Path(".omc/credentials")
         self.credential_dir.mkdir(parents=True, exist_ok=True)
-        self._memory_cache: Dict[str, Credential] = {}
+        self._memory_cache: dict[str, Credential] = {}
 
     def _get_credential_path(self, source_id: str) -> Path:
         """Get credential file path for a source"""
@@ -98,7 +98,7 @@ class CredentialInjector:
             _log.error(f"Failed to store credential for {source_id}: {e}")
             return False
 
-    def get_credential(self, source_id: str) -> Optional[Credential]:
+    def get_credential(self, source_id: str) -> Credential | None:
         """
         Retrieve credential for a source
 
@@ -124,7 +124,7 @@ class CredentialInjector:
             return None
 
         try:
-            with open(credential_path, 'r') as f:
+            with open(credential_path) as f:
                 data = json.load(f)
 
             credential = Credential(

@@ -17,11 +17,10 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-import os
-import time
+from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 from .interfaces import IBlobProvider
 
@@ -200,7 +199,7 @@ class FileBlobProvider(IBlobProvider):
         try:
             self.upload(Path(key), value)
             return True
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.error(f"[FileBlobProvider] Write failed: {e}")
             return False
 

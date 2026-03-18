@@ -244,7 +244,7 @@ class P2PDiscovery(BaseMembrane):
         source_node = params.get("source_node", "unknown")
         pattern = params.get("failure_pattern", "unknown")
         _log.info(f"🩺 [SwarmHeal] Received healing probe from {source_node}: {pattern}")
-        
+
         # 将故障模式记录到本地 FactGraph，触发本地自愈引擎感知
         # 此处仅作协议层实装，具体逻辑将在 Phase 3 完善
         return {

@@ -19,14 +19,13 @@ Keywords: [fact-graph, crdt-sync, distributed, phase3]
 from __future__ import annotations
 
 import json
-import tempfile
 import os
+import tempfile
 import time
 
 import pytest
 
 from organs.D_Memory.organs.fact_graph import FactGraph
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -120,7 +119,7 @@ class TestSnapshotGeneration:
 
     def test_snapshot_includes_vector_clocks(self, local_graph):
         """测试快照包含向量时钟"""
-        fact_id = local_graph.add_fact("SYNC-TEST", "has", "VECTOR-CLOCK")
+        local_graph.add_fact("SYNC-TEST", "has", "VECTOR-CLOCK")
 
         snapshot = local_graph.generate_sync_snapshot()
 
@@ -293,11 +292,11 @@ class TestBidirectionalSync:
 
         # 本地 -> 远程同步
         local_snapshot = local_graph.generate_sync_snapshot()
-        remote_result = remote_graph.merge_remote_snapshot(local_snapshot)
+        remote_graph.merge_remote_snapshot(local_snapshot)
 
         # 远程 -> 本地同步
         remote_snapshot = remote_graph.generate_sync_snapshot()
-        local_result = local_graph.merge_remote_snapshot(remote_snapshot)
+        local_graph.merge_remote_snapshot(remote_snapshot)
 
         # 双方都应该有所有事实
         local_facts = local_graph.query()
@@ -309,7 +308,7 @@ class TestBidirectionalSync:
     def test_sync_with_common_ancestor(self, local_graph, remote_graph):
         """测试有共同祖先的同步"""
         # 双方都有相同事实
-        common_id = local_graph.add_fact("SHARED", "is", "COMMON")
+        local_graph.add_fact("SHARED", "is", "COMMON")
         remote_graph.add_fact("SHARED", "is", "COMMON")
 
         # 本地更新
@@ -498,7 +497,7 @@ class TestSyncEdgeCases:
             result = local_graph.merge_remote_snapshot(malformed_snapshot)
             # 如果成功, 验证结果
             assert "applied_count" in result
-        except Exception:
+        except Exception:  # noqa: BLE001
             # 如果抛出异常, 也是可接受的
             pass
 

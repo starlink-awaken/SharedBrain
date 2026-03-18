@@ -16,7 +16,6 @@ from rich.console import Group
 from rich.layout import Layout
 from rich.live import Live
 from rich.panel import Panel
-from rich.table import Table
 
 from .api_client import DaemonConnectionError, bos_call
 from .ui import console, create_table
@@ -87,7 +86,7 @@ def get_pulse_table(limit: int = 20) -> tuple[Panel, Counter]:
         trace_id = trace_ctx.get("trace_id", "—")[:8]
         uri = entry.get("uri", "—")
         status = entry.get("status", "unknown")
-        
+
         # [Evolution V4] Detect Healing Pulses
         is_healing = False
         if uri == "bos://gateway/p2p/broadcast":
@@ -98,7 +97,7 @@ def get_pulse_table(limit: int = 20) -> tuple[Panel, Counter]:
         status_fmt = f"[green]{status}[/]" if status == "success" else f"[red]{status}[/]"
         if is_healing:
             status_fmt = "[bold reverse green] HEALING [/]"
-            
+
         res_data = entry.get("result", {}) or {}
         eu_cost = (
             f"{res_data['eu_consumed']:.4f}"
@@ -106,7 +105,7 @@ def get_pulse_table(limit: int = 20) -> tuple[Panel, Counter]:
             else "—"
         )
         table.add_row(ts, trace_id, uri, status_fmt, eu_cost)
-        
+
         # Extract target domain for topology
         if "bos://" in uri:
             domain = uri.split("://")[1].split("/")[0]
@@ -147,11 +146,11 @@ def get_economy_panel() -> Panel:
 def get_topology_panel(node_counter: Counter) -> Panel:
     """Render a heatmap-based Neuro-Topology."""
     core_domains = ["gateway", "execution", "memory", "genesis", "economy", "immunity"]
-    
+
     lines = []
     lines.append("[bold white]Nucleus Central[/]")
     lines.append("   │")
-    
+
     for domain in core_domains:
         count = node_counter.get(domain, 0)
         # Heatmap logic
@@ -159,10 +158,10 @@ def get_topology_panel(node_counter: Counter) -> Panel:
         if count > 10: color = "bold red"
         elif count > 5: color = "bold yellow"
         elif count > 0: color = "bold green"
-        
+
         indicator = "◈" if count > 0 else "◇"
         lines.append(f"   └── [{color}]{indicator} {domain.upper():<10}[/] [dim]({count} pulses)[/]")
-        
+
     return Panel("\n".join(lines), title="[bold blue]Neuro-Topology Heatmap", border_style="blue")
 
 

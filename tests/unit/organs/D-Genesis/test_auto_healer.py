@@ -1,3 +1,5 @@
+import pytest
+
 from organs.D_Genesis.organs.auto_healer import AutoHealer
 
 
@@ -22,7 +24,9 @@ def test_auto_healer_sandbox_validation(tmp_path):
     assert success is False
     assert "SyntaxError" in report or "Syntax error" in report
 
-def test_auto_healer_file_not_found():
+
+@pytest.mark.asyncio
+async def test_auto_healer_file_not_found():
     healer = AutoHealer()
-    res = healer.heal("pattern", "nonexistent_file.py")
+    res = await healer.heal("pattern", "nonexistent_file.py")
     assert res["status"] == "error"

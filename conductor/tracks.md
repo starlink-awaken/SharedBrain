@@ -116,6 +116,6 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: SporeDistiller — Autonomous Reverse Transcription (TRK-025-GEN)**
+- [~] **Track: SporeDistiller — Autonomous Reverse Transcription (TRK-025-GEN)**
 *Link: [./tracks/spore_distiller_20260317/plan.md](./tracks/spore_distiller_20260317/plan.md)*
 

@@ -7,17 +7,17 @@ while preventing duplicate processing through source-level locking.
 import asyncio
 import logging
 from dataclasses import dataclass
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from datetime import UTC, datetime
+from typing import Any
 
 if __import__('importlib').util.find_spec('organs.D_Memory') is not None:
     from organs.D_Memory.organs.role_memory_manager import RoleMemoryManager
 else:
     RoleMemoryManager = None
 
+from ..orchestrator import HarvestOrchestrator, HarvestResult
 from ..sources.lock import SourceLock
 from ..sources.priority import HarvestPriorityQueue, Priority
-from ..orchestrator import HarvestOrchestrator, HarvestResult
 
 _log = logging.getLogger(__name__)
 
@@ -28,7 +28,7 @@ class ScheduledHarvest:
     source_id: str
     scheduled_at: str
     priority: Priority = Priority.NORMAL
-    metadata: Dict[str, Any] = None
+    metadata: dict[str, Any] = None
 
     def __post_init__(self):
         if self.metadata is None:
@@ -65,7 +65,7 @@ class HarvestScheduler:
 
     async def schedule_harvest(self, source_id: str,
                               priority: Priority = Priority.NORMAL,
-                              metadata: Optional[Dict[str, Any]] = None) -> bool:
+                              metadata: dict[str, Any] | None = None) -> bool:
         """
         Schedule a harvest for a source
 
@@ -94,7 +94,7 @@ class HarvestScheduler:
 
         return success
 
-    async def process_queue(self) -> List[HarvestResult]:
+    async def process_queue(self) -> list[HarvestResult]:
         """
         Process all queued harvest jobs
 
@@ -168,7 +168,7 @@ class HarvestScheduler:
                     success_count = sum(1 for r in results if r.success)
                     _log.info(f"Processed {len(results)} jobs, {success_count} successful")
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 _log.error(f"Error processing queue: {e}", exc_info=True)
 
             # Wait before next iteration
@@ -194,14 +194,14 @@ class HarvestScheduler:
         # Create urgent job
         job = ScheduledHarvest(
             source_id=source_id,
-            scheduled_at=datetime.now(timezone.utc).isoformat(),
+            scheduled_at=datetime.now(UTC).isoformat(),
             priority=Priority.URGENT
         )
 
         # Process immediately
         return await self._process_job(job)
 
-    async def get_queue_status(self) -> Dict[str, Any]:
+    async def get_queue_status(self) -> dict[str, Any]:
         """
         Get current queue status
 

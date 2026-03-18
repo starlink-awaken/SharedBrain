@@ -43,16 +43,16 @@ from organs.D_Economy.organs.amm_controller import AMMPool, LPShare, SwapResult
 @pytest.fixture
 def pool() -> AMMPool:
     """Balanced 10k/10k pool with default 0.3 % fee."""
-    return AMMPool(reserve_eu=10_000.0, reserve_reputation=10_000.0)
+    return AMMPool("Reputation", reserve_eu=10_000.0, reserve_token=10_000.0)
 
 
 @pytest.fixture
 def pool_with_ledger() -> AMMPool:
     """Pool wired to a mock EnergyLedger for debit verification."""
     ledger = MagicMock()
-    return AMMPool(
+    return AMMPool("Reputation",
         reserve_eu=10_000.0,
-        reserve_reputation=10_000.0,
+        reserve_token=10_000.0,
         energy_ledger=ledger,
     )
 
@@ -66,13 +66,13 @@ class TestInvariant:
 
     def test_invariant_preserved_after_swap_eu(self, pool: AMMPool) -> None:
         k_before = pool.invariant
-        pool.swap_eu_for_reputation(100.0)
+        pool.swap_eu_for_token(100.0)
         # After fees, k should *increase* slightly (fees stay in the pool)
         assert pool.invariant >= k_before
 
     def test_invariant_preserved_after_swap_rep(self, pool: AMMPool) -> None:
         k_before = pool.invariant
-        pool.swap_reputation_for_eu(100.0)
+        pool.swap_token_for_eu(100.0)
         assert pool.invariant >= k_before
 
     def test_invariant_grows_with_liquidity(self, pool: AMMPool) -> None:
@@ -115,7 +115,7 @@ class TestQuote:
 class TestSwap:
 
     def test_swap_eu_returns_swap_result(self, pool: AMMPool) -> None:
-        res = pool.swap_eu_for_reputation(100.0)
+        res = pool.swap_eu_for_token(100.0)
         assert isinstance(res, SwapResult)
         assert res.amount_in == 100.0
         assert res.amount_out > 0
@@ -123,38 +123,38 @@ class TestSwap:
         assert 0 < res.price_impact < 1
 
     def test_swap_rep_returns_swap_result(self, pool: AMMPool) -> None:
-        res = pool.swap_reputation_for_eu(100.0)
+        res = pool.swap_token_for_eu(100.0)
         assert isinstance(res, SwapResult)
         assert res.amount_in == 100.0
         assert res.amount_out > 0
 
     def test_swap_eu_updates_reserves(self, pool: AMMPool) -> None:
         eu_before = pool.reserve_eu
-        rep_before = pool.reserve_reputation
-        res = pool.swap_eu_for_reputation(500.0)
+        rep_before = pool.reserve_token
+        res = pool.swap_eu_for_token(500.0)
         assert pool.reserve_eu > eu_before
-        assert pool.reserve_reputation < rep_before
-        assert pool.reserve_reputation == pytest.approx(rep_before - res.amount_out)
+        assert pool.reserve_token < rep_before
+        assert pool.reserve_token == pytest.approx(rep_before - res.amount_out)
 
     def test_swap_rep_updates_reserves(self, pool: AMMPool) -> None:
         eu_before = pool.reserve_eu
-        rep_before = pool.reserve_reputation
-        res = pool.swap_reputation_for_eu(500.0)
-        assert pool.reserve_reputation > rep_before
+        rep_before = pool.reserve_token
+        res = pool.swap_token_for_eu(500.0)
+        assert pool.reserve_token > rep_before
         assert pool.reserve_eu < eu_before
         assert pool.reserve_eu == pytest.approx(eu_before - res.amount_out)
 
     def test_swap_fee_deducted(self, pool: AMMPool) -> None:
-        res = pool.swap_eu_for_reputation(1_000.0)
+        res = pool.swap_eu_for_token(1_000.0)
         assert res.fee == pytest.approx(1_000.0 * 0.003)
 
     def test_swap_zero_raises(self, pool: AMMPool) -> None:
         with pytest.raises(ValueError):
-            pool.swap_eu_for_reputation(0)
+            pool.swap_eu_for_token(0)
 
     def test_swap_negative_raises(self, pool: AMMPool) -> None:
         with pytest.raises(ValueError):
-            pool.swap_reputation_for_eu(-50)
+            pool.swap_token_for_eu(-50)
 
 
 # ── Price impact ──────────────────────────────────────────────────────────────
@@ -162,14 +162,14 @@ class TestSwap:
 class TestPriceImpact:
 
     def test_larger_trade_higher_impact(self, pool: AMMPool) -> None:
-        small = pool.swap_eu_for_reputation(10.0)
+        small = pool.swap_eu_for_token(10.0)
         # Re-create pool for a clean comparison
-        pool2 = AMMPool(reserve_eu=10_000.0, reserve_reputation=10_000.0)
-        large = pool2.swap_eu_for_reputation(5_000.0)
+        pool2 = AMMPool("Reputation", reserve_eu=10_000.0, reserve_token=10_000.0)
+        large = pool2.swap_eu_for_token(5_000.0)
         assert large.price_impact > small.price_impact
 
     def test_tiny_trade_negligible_impact(self, pool: AMMPool) -> None:
-        res = pool.swap_eu_for_reputation(0.01)
+        res = pool.swap_eu_for_token(0.01)
         assert res.price_impact < 0.001  # < 0.1 %
 
 
@@ -186,10 +186,10 @@ class TestAddLiquidity:
 
     def test_reserves_increase(self, pool: AMMPool) -> None:
         eu0 = pool.reserve_eu
-        rep0 = pool.reserve_reputation
+        rep0 = pool.reserve_token
         pool.add_liquidity(500.0, 500.0)
         assert pool.reserve_eu == eu0 + 500.0
-        assert pool.reserve_reputation == rep0 + 500.0
+        assert pool.reserve_token == rep0 + 500.0
 
     def test_proportional_shares(self, pool: AMMPool) -> None:
         lp1 = pool.add_liquidity(1_000.0, 1_000.0)
@@ -211,14 +211,14 @@ class TestAddLiquidity:
 class TestLedgerIntegration:
 
     def test_swap_eu_debits_ledger(self, pool_with_ledger: AMMPool) -> None:
-        pool_with_ledger.swap_eu_for_reputation(200.0)
+        pool_with_ledger.swap_eu_for_token(200.0)
         ledger = pool_with_ledger._energy_ledger
         ledger.deduct_eu.assert_called_once()
         call_kw = ledger.deduct_eu.call_args
         assert call_kw.kwargs["amount"] == 200.0
 
     def test_swap_rep_does_not_debit_ledger(self, pool_with_ledger: AMMPool) -> None:
-        pool_with_ledger.swap_reputation_for_eu(200.0)
+        pool_with_ledger.swap_token_for_eu(200.0)
         pool_with_ledger._energy_ledger.deduct_eu.assert_not_called()
 
     def test_ledger_deduct_failure_propagates(self) -> None:
@@ -227,13 +227,13 @@ class TestLedgerIntegration:
 
         ledger = MagicMock()
         ledger.deduct_eu.side_effect = InsufficientEnergyError(current=5.0, required=200.0)
-        pool = AMMPool(
+        pool = AMMPool("Reputation",
             reserve_eu=10_000.0,
-            reserve_reputation=10_000.0,
+            reserve_token=10_000.0,
             energy_ledger=ledger,
         )
         with pytest.raises(InsufficientEnergyError):
-            pool.swap_eu_for_reputation(200.0)
+            pool.swap_eu_for_token(200.0)
 
 
 # ── Constructor validation ────────────────────────────────────────────────────
@@ -242,18 +242,18 @@ class TestConstructor:
 
     def test_zero_reserve_raises(self) -> None:
         with pytest.raises(ValueError):
-            AMMPool(reserve_eu=0, reserve_reputation=10_000.0)
+            AMMPool("Reputation", reserve_eu=0, reserve_token=10_000.0)
 
     def test_negative_reserve_raises(self) -> None:
         with pytest.raises(ValueError):
-            AMMPool(reserve_eu=10_000.0, reserve_reputation=-1.0)
+            AMMPool("Reputation", reserve_eu=10_000.0, reserve_token=-1.0)
 
     def test_custom_fee_rate(self) -> None:
-        pool = AMMPool(reserve_eu=100.0, reserve_reputation=100.0, fee_rate=0.01)
-        res = pool.swap_eu_for_reputation(10.0)
+        pool = AMMPool("Reputation", reserve_eu=100.0, reserve_token=100.0, fee_rate=0.01)
+        res = pool.swap_eu_for_token(10.0)
         assert res.fee == pytest.approx(10.0 * 0.01)
 
     def test_initial_lp_shares(self) -> None:
-        pool = AMMPool(reserve_eu=400.0, reserve_reputation=900.0)
+        pool = AMMPool("Reputation", reserve_eu=400.0, reserve_token=900.0)
         expected_shares = math.sqrt(400.0 * 900.0)
         assert pool._total_lp_shares == pytest.approx(expected_shares)

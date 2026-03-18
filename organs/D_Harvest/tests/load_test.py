@@ -6,8 +6,8 @@ Tests sustained write performance to validate FactGraph can handle harvest load.
 import asyncio
 import logging
 import time
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from datetime import UTC, datetime
+from typing import Any
 
 _log = logging.getLogger(__name__)
 
@@ -44,7 +44,7 @@ class FactGraphLoadTest:
 
         return self._fact_graph
 
-    async def test_insert_batch(self, batch_size: int = 100) -> Dict[str, Any]:
+    async def test_insert_batch(self, batch_size: int = 100) -> dict[str, Any]:
         """
         Test batch insert performance
 
@@ -54,7 +54,7 @@ class FactGraphLoadTest:
         Returns:
             Test results dictionary
         """
-        fact_graph = self._get_fact_graph()
+        self._get_fact_graph()
 
         # Generate test facts
         facts = []
@@ -70,7 +70,7 @@ class FactGraphLoadTest:
 
         try:
             # Attempt batch insert (implementation dependent on FactGraph API)
-            for fact in facts:
+            for _fact in facts:
                 # This is a placeholder - actual implementation depends on FactGraph API
                 # await fact_graph.insert(fact['subject'], fact['predicate'], fact['object'])
                 pass
@@ -85,7 +85,7 @@ class FactGraphLoadTest:
                 "throughput_per_second": batch_size / elapsed
             }
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             elapsed = time.time() - start_time
             return {
                 "success": False,
@@ -95,7 +95,7 @@ class FactGraphLoadTest:
             }
 
     async def test_sustained_load(self, duration_seconds: int = 60,
-                                  target_rps: float = 10) -> Dict[str, Any]:
+                                  target_rps: float = 10) -> dict[str, Any]:
         """
         Test sustained load over time period
 
@@ -106,7 +106,7 @@ class FactGraphLoadTest:
         Returns:
             Test results with latency percentiles
         """
-        fact_graph = self._get_fact_graph()
+        self._get_fact_graph()
 
         latencies = []
         errors = 0
@@ -125,10 +125,10 @@ class FactGraphLoadTest:
 
             try:
                 # Insert test fact
-                fact = {
+                {
                     "subject": f"load_test_{int(time.time() * 1000)}",
                     "predicate": "timestamp",
-                    "object": datetime.now(timezone.utc).isoformat()
+                    "object": datetime.now(UTC).isoformat()
                 }
 
                 # Placeholder for actual insert
@@ -138,7 +138,7 @@ class FactGraphLoadTest:
                 latencies.append(latency)
                 total_inserted += 1
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors += 1
                 _log.error(f"Insert failed: {e}")
 
@@ -170,7 +170,7 @@ class FactGraphLoadTest:
 
     async def run_load_test(self, batch_size: int = 100,
                             duration_seconds: int = 60,
-                            target_rps: float = 10) -> Dict[str, Any]:
+                            target_rps: float = 10) -> dict[str, Any]:
         """
         Run complete load test suite
 

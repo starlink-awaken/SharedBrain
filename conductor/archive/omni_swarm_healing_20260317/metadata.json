@@ -1,8 +1,0 @@
-{
-  "track_id": "omni_swarm_healing_20260317",
-  "type": "feature",
-  "status": "new",
-  "created_at": "2026-03-17T14:00:00Z",
-  "updated_at": "2026-03-17T14:00:00Z",
-  "description": "全域联邦蜂群与主动自愈：实装跨节点的主动自愈探测，实现真正的分布式免疫系统。"
-}

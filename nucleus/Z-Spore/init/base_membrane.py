@@ -706,7 +706,7 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
                 else:
                     loop.create_task(result)
 
-        except (ConnectionError, OSError) as e:  # DEBT-011-fix: Network exceptions
+        except (ConnectionError, OSError, AttributeError) as e:  # DEBT-011-fix: Network + sentinel exceptions
             _log.warning("[BaseMembrane] Network error in energy report: %s", e)
 
     def _pre_write_check(self, operation: str, payload: dict[str, Any]) -> bool:

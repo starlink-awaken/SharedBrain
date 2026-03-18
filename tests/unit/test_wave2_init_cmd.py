@@ -20,11 +20,12 @@ from unittest.mock import MagicMock, patch
 
 
 def _make_args(**kwargs):
-    """Create a minimal argparse.Namespace-like object."""
-    args = MagicMock()
-    for k, v in kwargs.items():
-        setattr(args, k, v)
-    return args
+    """Create a minimal argparse.Namespace-like object with correct defaults."""
+    import argparse as _argparse
+
+    defaults = {"cluster": False, "bootstrap": [], "json": False}
+    defaults.update(kwargs)
+    return _argparse.Namespace(**defaults)
 
 
 # ---------------------------------------------------------------------------
