@@ -37,7 +37,7 @@ async def test_harvest_patterns_utility_threshold(distiller):
 
     with patch.object(distiller, "_storage", mock_storage):
         await distiller.harvest_patterns(importance_threshold=0.8, access_threshold=10)
-        
+
         # Verify fetch_all was called with correct SQL params
         args, _ = mock_storage.fetch_all.call_args
         assert args[1] == (0.8, 10)

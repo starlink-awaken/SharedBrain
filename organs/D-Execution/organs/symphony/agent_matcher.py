@@ -160,7 +160,7 @@ class AgentMatcher(BaseMembrane):
             self._reputation_cache = {node["node_id"]: node["reputation"] for node in all_nodes}
             self._reputation_cache_time = now
             logger.debug(f"[TRK-013] 批量预加载 {len(self._reputation_cache)} 个节点声誉")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             logger.warning(f"[TRK-013] 批量预加载失败: {e}")
             self._reputation_cache = {}
 

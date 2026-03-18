@@ -216,7 +216,7 @@ class MockAgentMatcher:
                 # Fallback: 如果没有list_all_nodes，使用get_reputation逐个查询
                 self._reputation_cache = {nid: self.reputation_source.get_reputation(nid) for nid in node_ids}
             self._reputation_cache_time = now
-        except Exception:
+        except Exception:  # noqa: BLE001
             self._reputation_cache = {}
 
     def match_candidates(self, candidates: list[dict]) -> list[dict]:
