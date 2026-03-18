@@ -126,6 +126,7 @@ _session_manager: Any = None
 _router_instance: Any = None
 _discovery_instance: Any = None
 _control_plane_bridge: DurableMessageBridge | None = None
+_local_worker: Any = None
 
 
 def _load_session_manager_class() -> Any:
@@ -514,11 +515,41 @@ def _register_rate_limiter() -> None:
         _log.warning("⚠️ [Daemon] Rate limiter unavailable, running without rate limiting.")
 
 
+def _start_local_worker() -> Any:
+    """Start the local task worker if D-Execution is available.
+
+    Uses dynamic import to avoid a nucleus → organs layer violation.
+    If the organ is unavailable the daemon continues without the worker.
+    """
+    global _local_worker  # noqa: PLW0603
+    try:
+        mod = importlib.import_module("organs.D_Execution.organs.engine.local_worker")
+        LocalWorker = mod.LocalWorker  # noqa: N806
+        LocalWorkerConfig = mod.LocalWorkerConfig  # noqa: N806
+        db_dir = os.path.join(os.environ.get("BOS_ROOT", "."), "data", "db", "execution")
+        os.makedirs(db_dir, exist_ok=True)
+        config = LocalWorkerConfig(
+            poll_interval=2.0,
+            max_concurrent=4,
+            task_timeout=120.0,
+            db_path=os.path.join(db_dir, "tasks.db"),
+        )
+        worker = LocalWorker(config)
+        asyncio.create_task(worker.start())
+        _local_worker = worker
+        _log.info("LocalWorker started (db=%s)", config.db_path)
+        return worker
+    except (ImportError, OSError) as exc:
+        _log.debug("LocalWorker not available: %s", exc)
+        return None
+
+
 @asynccontextmanager
 async def _lifespan(application: FastAPI):  # noqa: ARG001
     """FastAPI lifespan context — starts the heartbeat task on startup."""
     _register_rate_limiter()
     task = asyncio.create_task(heartbeat_loop())
+    worker = _start_local_worker()
     _log.info("🚀 [Daemon] B-OS Heartbeat activated.")
     try:
         yield
@@ -528,6 +559,8 @@ async def _lifespan(application: FastAPI):  # noqa: ARG001
             await task
         except asyncio.CancelledError:
             pass
+        if worker:
+            await worker.stop()
 
 
 # ---------------------------------------------------------------------------
@@ -954,38 +987,48 @@ def _check_workers() -> dict[str, Any]:
     cases as *healthy* with ``active_count: 0`` so the overall health
     endpoint does not degrade to "degraded" for normal setups.
     """
+    info: dict[str, Any]
     try:
         if not _DISCOVERY_DB.exists():
-            return {
+            info = {
                 "status": "healthy",
                 "active_count": 0,
                 "detail": "standalone mode — no discovery database",
             }
-
-        with managed_connection(
-            sqlite3.connect(f"file:{_DISCOVERY_DB}?mode=ro", uri=True, timeout=2.0)
-        ) as con:
-            try:
-                row = con.execute(
-                    """
-                    SELECT COUNT(*)
-                    FROM service_nodes
-                    WHERE status = 'ALIVE' AND last_seen > ?
-                    """,
-                    (time.time() - 30.0,),
-                ).fetchone()
-            except sqlite3.OperationalError as exc:
-                if "no such table" in str(exc).lower():
-                    return {
-                        "status": "healthy",
-                        "active_count": 0,
-                        "detail": "standalone mode — no worker registry",
-                    }
-                raise
-        count = int(row[0]) if row else 0
-        return {"status": "healthy", "active_count": count}
+        else:
+            with managed_connection(
+                sqlite3.connect(f"file:{_DISCOVERY_DB}?mode=ro", uri=True, timeout=2.0)
+            ) as con:
+                try:
+                    row = con.execute(
+                        """
+                        SELECT COUNT(*)
+                        FROM service_nodes
+                        WHERE status = 'ALIVE' AND last_seen > ?
+                        """,
+                        (time.time() - 30.0,),
+                    ).fetchone()
+                except sqlite3.OperationalError as exc:
+                    if "no such table" in str(exc).lower():
+                        info = {
+                            "status": "healthy",
+                            "active_count": 0,
+                            "detail": "standalone mode — no worker registry",
+                        }
+                    else:
+                        raise
+                else:
+                    count = int(row[0]) if row else 0
+                    info = {"status": "healthy", "active_count": count}
     except (sqlite3.Error, RuntimeError, AttributeError):
-        return {"status": "healthy", "active_count": 0, "detail": "standalone mode"}
+        info = {"status": "healthy", "active_count": 0, "detail": "standalone mode"}
+
+    if _local_worker is not None:
+        info["local_worker"] = {
+            "running": _local_worker._running,
+            "active_tasks": len(_local_worker._tasks),
+        }
+    return info
 
 
 def _check_daemon_runtime(uptime_seconds: int) -> dict[str, Any]:
