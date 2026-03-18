@@ -232,7 +232,7 @@ class TestCausalityResonanceEngineIntegration:
         db_path.parent.mkdir(parents=True, exist_ok=True)
 
         # Redirect CRE to use the temp event DB
-        monkeypatch.setattr(cre_module, "_EVENT_DB_CANDIDATES", [db_path])
+        monkeypatch.setattr(cre_module, "_find_event_db", lambda: db_path)
 
         cre_module.CRE.emit_ripple("test/source_file.md", "INTEGRATION_TEST_RIPPLE")
 

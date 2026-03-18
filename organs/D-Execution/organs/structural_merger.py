@@ -345,7 +345,7 @@ class StructuralMerger(BaseMembrane):
 
                     if nid in base_nodes:
                         # 节点已存在，比较详细程度
-                        if new_score > base_nodes[nid]["score"]:
+                        if new_score >= base_nodes[nid]["score"]:
                             # 新版本更详细，替换
                             base_nodes[nid] = {"node": node, "score": new_score}
                         # 否则保留 base 版本

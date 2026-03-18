@@ -562,7 +562,6 @@ def register_daemon_parser(subparsers: argparse._SubParsersAction) -> None:
     )
 
     def _dispatch(args: argparse.Namespace) -> None:
-        subcmd = getattr(args, "daemon_cmd", None) or "status"
-        handle_daemon([subcmd])
+        handle_daemon(args)
 
     daemon_parser.set_defaults(func=_dispatch)

@@ -344,11 +344,14 @@ class TestNetworkPartition:
         router = FederationRouter(http_client=mock_http)
         router.register_node(_NODE_A, _EP_A)
 
-        # Drive failures
+        # Drive failures — each route_to_node call retries up to max_retries
+        # times, and each failed attempt increments the breaker counter.
         for _ in range(3):
             asyncio.run(router.route_to_node(_NODE_A, {}))
 
-        assert router._breakers[_NODE_A].failure_count == 3
+        cb = router._breakers[_NODE_A]
+        assert cb.failure_count >= 5  # At least threshold reached
+        assert not cb.can_execute()  # Circuit breaker is open
 
     def test_health_check_returns_false_for_unreachable_node(self):
         """health_check returns False when the remote node is unreachable."""

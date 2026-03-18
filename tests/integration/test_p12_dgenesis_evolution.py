@@ -293,7 +293,7 @@ class TestArchetypeExtractorIntegration(unittest.TestCase):
 
     def test_generate_fix_patch_with_mocked_gateway(self) -> None:
         """generate_fix_patch returns a structured result when gateway is mocked."""
-        with patch("cognitive_gateway.Gateway.call") as mock_call:
+        with patch("nucleus.Z_Microkernel.gateways.cognitive_gateway.Gateway.call") as mock_call:
             mock_call.return_value = {
                 "status": "success",
                 "content": '{"modified_functions": {"broken_fn": "def broken_fn(): return 42"}}',
@@ -303,11 +303,11 @@ class TestArchetypeExtractorIntegration(unittest.TestCase):
                 source_code="def broken_fn(): return x",
             )
         self.assertIsInstance(result, dict)
-        self.assertIn("status", result)
+        self.assertIn("modified_functions", result)
 
     def test_distill_archetype_with_mocked_gateway(self) -> None:
         """distill_archetype returns string archetype code when gateway is mocked."""
-        with patch("cognitive_gateway.Gateway.call") as mock_call:
+        with patch("nucleus.Z_Microkernel.gateways.cognitive_gateway.Gateway.call") as mock_call:
             mock_call.return_value = {
                 "status": "success",
                 "content": "class EvolutionPattern:\n    def evolve(self): pass\n",
@@ -603,7 +603,7 @@ class TestEvolutionLoopSkeleton(unittest.TestCase):
 
         # Step 2: Extractor distills archetype (mocked LLM gateway)
         extractor = ArchetypeExtractor()
-        with patch("cognitive_gateway.Gateway.call") as mock_gw:
+        with patch("nucleus.Z_Microkernel.gateways.cognitive_gateway.Gateway.call") as mock_gw:
             mock_gw.return_value = {
                 "status": "success",
                 "content": "class EvolutionLoop:\n    def run(self): pass\n",

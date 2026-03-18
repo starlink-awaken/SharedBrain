@@ -210,6 +210,7 @@ class TestFederationRouter:
         import time  # noqa: PLC0415
 
         from organs.D_Gateway.organs.federation_router import (  # noqa: PLC0415
+            CBState,
             FederationRouter,
         )
 
@@ -220,6 +221,7 @@ class TestFederationRouter:
         # Force the circuit-breaker open (open_until = far future)
         cb = router._breakers[node_id]
         with cb._lock:
+            cb._state = CBState.OPEN
             cb.open_until = time.monotonic() + 9999
 
         uri = self._parse_uri(f"bos://{node_id}/memory/store/save")

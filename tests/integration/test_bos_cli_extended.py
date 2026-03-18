@@ -194,7 +194,7 @@ class TestCallValidation(CLITestBase):
     def test_call_bad_json_shows_error_message(self):
         result = self.run_cli("call", "bos://test/uri", "--payload", "{bad json}")
         combined = result.stdout + result.stderr
-        self.assertIn("Invalid JSON", combined)
+        self.assertIn("INVALID_JSON", combined)
 
     def test_call_daemon_down_exits_error(self):
         """Valid call but no daemon → exit code 1."""

@@ -269,11 +269,17 @@ class FederationRouter(BaseMembrane):
     ) -> dict[str, Any]:
         """Forward execution to a remote node with one retry."""
         url = f"{node.endpoint}/synapse/execute"
+        # Merge URI context into request body
+        request_body = dict(payload)
+        for attr in ("domain", "resource", "action"):
+            val = getattr(uri, attr, None)
+            if val is not None:
+                request_body[attr] = val
         last_exc: Exception | None = None
         for attempt in range(2):
             try:
                 if self._http is not None:
-                    resp = await self._http.post(url, json=payload, timeout=self._timeout)
+                    resp = await self._http.post(url, json=request_body, timeout=self._timeout)
                     return resp.json() if hasattr(resp, "json") else resp
                 return {"status": "error", "error": "no http client"}
             except (TimeoutError, OSError, ConnectionError) as exc:

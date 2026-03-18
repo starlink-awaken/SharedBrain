@@ -38,7 +38,10 @@ class TestChaosE2E(unittest.IsolatedAsyncioTestCase):
     """
 
     async def asyncSetUp(self):
-        from nucleus.Z_Microkernel.infrastructure.storage.trace_provider import Tracer
+        from nucleus.Z_Microkernel.infrastructure.storage.trace_provider import (
+            get_tracer,
+            reset_tracer,
+        )
 
         self.test_root = Path("tmp_chaos_e2e").absolute()
         if self.test_root.exists():
@@ -52,11 +55,14 @@ class TestChaosE2E(unittest.IsolatedAsyncioTestCase):
         os.environ["BOS_ROOT"] = str(self.test_root)
         os.environ["BOS_AGENT_ID"] = "agent-chaos-test"
 
-        # 初始化 Trace DB
+        # Reset tracer singleton so it picks up the new BOS_ROOT, then
+        # override db_path to point at the test-local DB.
+        reset_tracer()
         self.trace_db = self.test_root / "data/db/organs/memory/traces.db"
         self.trace_db.parent.mkdir(parents=True, exist_ok=True)
-        Tracer.db_path = str(self.trace_db)
-        Tracer._init_db()
+        tracer = get_tracer()
+        tracer.db_path = str(self.trace_db)
+        tracer._init_db()
 
         # 初始化 Immunity Guard
         self.audit_db = self.test_root / "data/db/organs/immunity/audit_log.db"
@@ -65,12 +71,14 @@ class TestChaosE2E(unittest.IsolatedAsyncioTestCase):
         self.guard._freeze_threshold = 2  # 调低阈值以便测试
 
     async def asyncTearDown(self):
+        from nucleus.Z_Microkernel.infrastructure.storage.trace_provider import reset_tracer
+        reset_tracer()
         if self.test_root.exists():
             shutil.rmtree(self.test_root)
 
     @unittest.skipIf(os.name == "nt", "Audit hooks behavior varies on Windows")
     async def test_full_incident_lifecycle(self):
-        from nucleus.Z_Microkernel.infrastructure.storage.trace_provider import Tracer
+        from nucleus.Z_Microkernel.infrastructure.storage.trace_provider import get_tracer
 
         print("\n🚀 [E2E Chaos] 启动架构迭代综合演练...")
 
@@ -83,15 +91,13 @@ class TestChaosE2E(unittest.IsolatedAsyncioTestCase):
             PersistenceProvider,
         )
 
-        queue = PersistenceProvider.get_async_queue(Tracer.db_path)
+        tracer = get_tracer()
+        queue = PersistenceProvider.get_async_queue(tracer.db_path)
         queue.shutdown()
 
         # 2. 模拟连续的违规操作
-        # 注意: 我们手动触发 log_threat 以模拟钩子捕获后的动作，
-        # 因为在同一个进程内 addaudithook 可能会导致递归死锁或测试中断。
         print("⚡ [E2E] 模拟连续越权行为记录...")
         for _i in range(3):
-            # 模拟系统调用拦截后的记录动作
             self.guard.log_threat(
                 "agent-chaos-test", "open", ("Z-Spore/dna/axiom.md", "w"), threat_level=3
             )
@@ -109,6 +115,8 @@ class TestChaosE2E(unittest.IsolatedAsyncioTestCase):
         print(f"❄️ [E2E] 验证成功: Agent 已被免疫系统自动冻结。原因: {row[2]}")
 
         # 4. 验证 Trace 链完整性
+        # Re-init to ensure table exists after async queue flush
+        tracer._init_db()
         conn = sqlite3.connect(str(self.trace_db))
         conn.row_factory = sqlite3.Row
         traces = conn.execute("SELECT * FROM neural_traces").fetchall()

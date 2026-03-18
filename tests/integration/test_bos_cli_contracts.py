@@ -116,8 +116,8 @@ class TestBosCliProductContracts(CLITestBase):
         combined = result.stdout + result.stderr
 
         assert result.returncode == 1
-        assert "Could not connect to B-OS Daemon" in combined
-        assert "uvicorn bos_daemon.api:app" in combined
+        assert "DAEMON_UNREACHABLE" in combined
+        assert "bos daemon start" in combined
 
     def test_swarm_radar_daemon_down_returns_runtime_error(self) -> None:
         result = self.run_cli("swarm", "radar")
@@ -139,8 +139,8 @@ class TestBosCliProductContracts(CLITestBase):
         combined = result.stdout + result.stderr
 
         assert result.returncode == 0
-        assert "Could not connect to B-OS Daemon" not in combined
-        assert "No tasks recorded yet." in combined
+        assert "DAEMON_UNREACHABLE" not in combined
+        assert "No tasks recorded yet" in combined
 
     def test_status_does_not_claim_passing_tests(self) -> None:
         result = self.run_cli("status")
@@ -171,8 +171,8 @@ class TestBosCliProductContracts(CLITestBase):
         combined = result.stdout + result.stderr
 
         assert result.returncode == 1
-        assert "Could not connect to B-OS Daemon" in combined
-        assert "uvicorn bos_daemon.api:app" in combined
+        assert "DAEMON_UNREACHABLE" in combined
+        assert "bos daemon start" in combined
 
 
 class TestBosCliLiveTaskFlow(CLITestBase):
