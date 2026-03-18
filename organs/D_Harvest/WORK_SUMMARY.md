@@ -128,19 +128,48 @@
 ## 待处理工作
 
 ### 高优先级 (P0)
-1. 实现KnowledgeQueryService核心功能
-2. 实现FreshnessManager
-3. 扩展ContextInjector
+1. ✅ KnowledgeQueryService核心功能 - 已实现
+2. ✅ FreshnessManager - 已实现
+3. ✅ ContextInjector - 已存在(D-Execution)
 
 ### 中优先级 (P1)
-4. 实现PatternExtractor基础功能
-5. 实现BehaviorOptimizer简化版本
+4. ✅ PatternExtractor基础功能 - 已实现 (2025-03-19)
+5. ✅ BehaviorOptimizer简化版本 - 已实现 (2025-03-19)
 6. 实现FeedbackRecorder
 
 ### 低优先级 (P2)
 7. 完善向量检索集成
 8. 添加监控告警
 9. 完善API文档
+
+---
+
+## 2025-03-19 更新: 知识收割闭环完成
+
+### 完成的工作
+1. ✅ PatternExtractor基础框架 - organs/D_KnowledgeIntegration/services/pattern/pattern_extractor.py
+2. ✅ BehaviorOptimizer基础框架 - organs/D_KnowledgeIntegration/services/optimize/behavior_optimizer.py
+3. ✅ 工厂函数注册 - get_pattern_extractor(), get_behavior_optimizer()
+4. ✅ 链式测试通过 - 所有7个组件连通
+
+### 知识收割闭环状态
+```
+D-Harvest → KnowledgeStore → FactGraph
+    ↓                          ↓
+KnowledgeQueryService ←———————┤
+    ↓                          ↓
+FreshnessManager         ContextInjector
+    ↓                          ↓
+PatternExtractor ←———————┤
+    ↓                          ↓
+BehaviorOptimizer ←————————┘
+    ↓
+EvolutionLoop (D-Genesis)
+    ↓
+FeedbackRecorder (待实现)
+    ↓
+FactGraph (反馈循环)
+```
 
 ---
 

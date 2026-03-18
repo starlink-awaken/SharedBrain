@@ -8,12 +8,9 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from datetime import datetime
-from typing import Any, AsyncGenerator
+from typing import Any
 
 from organs.D_Memory.organs.fact_graph import FactGraph
-from organs.D_Memory.organs.memory_gateway import MemoryGateway
-
 
 # ============================================================================
 # 数据模型
@@ -228,8 +225,8 @@ def get_knowledge_query_service(
     Returns:
         知识查询服务实例
     """
-    # TODO: 实现具体的KnowledgeQueryService类
-    raise NotImplementedError("KnowledgeQueryService未实现")
+    from organs.D_KnowledgeIntegration.services.knowledge_query_service import KnowledgeQueryService
+    return KnowledgeQueryService(factgraph)
 
 
 def get_freshness_manager(factgraph: FactGraph) -> IFreshnessManager:
@@ -242,8 +239,8 @@ def get_freshness_manager(factgraph: FactGraph) -> IFreshnessManager:
     Returns:
         时效性管理器实例
     """
-    # TODO: 实现具体的FreshnessManager类
-    raise NotImplementedError("FreshnessManager未实现")
+    from organs.D_KnowledgeIntegration.services.freshness.freshness_manager import FreshnessManager
+    return FreshnessManager(factgraph)
 
 
 def get_pattern_extractor(factgraph: FactGraph) -> IPatternExtractor:
@@ -256,5 +253,19 @@ def get_pattern_extractor(factgraph: FactGraph) -> IPatternExtractor:
     Returns:
         模式提取器实例
     """
-    # TODO: 实现具体的PatternExtractor类
-    raise NotImplementedError("PatternExtractor未实现")
+    from organs.D_KnowledgeIntegration.services.pattern.pattern_extractor import PatternExtractor
+    return PatternExtractor(factgraph)
+
+
+def get_behavior_optimizer(factgraph: FactGraph) -> IBehaviorOptimizer:
+    """
+    获取行为优化器实例
+
+    Args:
+        factgraph: FactGraph实例
+
+    Returns:
+        行为优化器实例
+    """
+    from organs.D_KnowledgeIntegration.services.optimize.behavior_optimizer import BehaviorOptimizer
+    return BehaviorOptimizer(factgraph)

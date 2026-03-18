@@ -3,9 +3,8 @@ Alembic迁移脚本 - D_KnowledgeIntegration数据库迁移
 
 使用alembic创建和管理数据库版本迁移。
 """
-from alembic import op
 import sqlalchemy as sa
-from sqlalchemy.dialects import sqlite3
+from alembic import op
 
 # revision identifiers, used by Alembic.
 revision = '001_initial'

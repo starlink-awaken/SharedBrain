@@ -34,8 +34,8 @@ pytest organs/D_KnowledgeIntegration/tests/ --cov=organs/D_KnowledgeIntegration 
 |------|------|--------|
 | 项目结构 | ✅ 完成 | - |
 | 测试框架 | ✅ 完成 | - |
-| KnowledgeQueryService | ⏳ 待实现 | P0 |
-| FreshnessManager | ⏳ 待实现 | P0 |
+| KnowledgeQueryService | ✅ 完成 | P0 |
+| FreshnessManager | ✅ 完成 | P0 |
 | EnhancedContextInjector | ⏳ 待实现 | P0 |
 | PatternExtractor | ⏳ 待实现 | P1 |
 | BehaviorOptimizer | ⏳ 待实现 | P1 |

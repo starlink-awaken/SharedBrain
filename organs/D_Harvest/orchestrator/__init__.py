@@ -127,7 +127,7 @@ class HarvestOrchestrator:
             Connector实例
         """
         from ..sources.connectors.api import ApiSourceConnector
-        from ..sources.connectors.web import WebSourceConnector
+        from ..sources.connectors.web import WebSourceConfig, WebSourceConnector
 
         connector_map = {
             'web': WebSourceConnector,
@@ -137,6 +137,11 @@ class HarvestOrchestrator:
         connector_class = connector_map.get(source.type)
         if not connector_class:
             raise ValueError(f"Unsupported source type: {source.type}")
+
+        # 将字典配置转换为配置对象
+        if source.type == 'web' and isinstance(source.config, dict):
+            config = WebSourceConfig(**source.config)
+            return connector_class(config)
 
         return connector_class(source.config)
 

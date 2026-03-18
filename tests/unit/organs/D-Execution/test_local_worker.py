@@ -1,0 +1,172 @@
+# ---
+# domain: D-Execution
+# layer: organ
+# status: active
+# ---
+from __future__ import annotations
+
+import asyncio
+import json
+
+import pytest
+
+from organs.D_Execution.organs.engine.local_worker import (
+    LocalWorker,
+    LocalWorkerConfig,
+)
+from organs.D_Execution.organs.engine.task_store import (
+    TaskRecord,
+    TaskState,
+    TaskStore,
+)
+
+# -- fixtures ---------------------------------------------------------------
+
+
+@pytest.fixture()
+def store():
+    s = TaskStore(db_path=":memory:")
+    yield s
+    s.close()
+
+
+@pytest.fixture()
+def worker(store):
+    cfg = LocalWorkerConfig(
+        poll_interval=0.1, max_concurrent=4, task_timeout=5.0,
+    )
+    w = LocalWorker(config=cfg)
+    w.store = store
+    return w
+
+
+def _submit(store: TaskStore, task_id: str, task_type: str, **payload) -> None:
+    """Helper: create a PENDING task with a JSON-encoded intent."""
+    payload["type"] = task_type
+    store.save(TaskRecord(task_id=task_id, intent=json.dumps(payload)))
+
+
+async def _drain(worker: LocalWorker) -> None:
+    """Wait for all in-flight worker tasks to finish."""
+    if worker._tasks:
+        await asyncio.gather(*worker._tasks, return_exceptions=True)
+
+
+# -- echo -------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_echo_execution(worker):
+    result = await worker._execute_echo("hello world")
+    assert result == {"echo": "hello world"}
+
+
+@pytest.mark.asyncio
+async def test_echo_round_trip(worker, store):
+    _submit(store, "echo-1", "echo", message="round-trip")
+    await worker._poll_and_execute()
+    await _drain(worker)
+
+    rec = store.get("echo-1")
+    assert rec is not None
+    assert rec.state == TaskState.completed
+    assert json.loads(rec.result)["echo"] == "round-trip"
+
+
+# -- shell ------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_shell_execution(worker):
+    result = await worker._execute_shell("echo hello", timeout=5.0)
+    assert result["stdout"] == "hello"
+    assert result["returncode"] == 0
+
+
+@pytest.mark.asyncio
+async def test_shell_round_trip(worker, store):
+    _submit(store, "sh-1", "shell", command="echo hi")
+    await worker._poll_and_execute()
+    await _drain(worker)
+
+    rec = store.get("sh-1")
+    assert rec is not None
+    assert rec.state == TaskState.completed
+    assert json.loads(rec.result)["stdout"] == "hi"
+
+
+# -- concurrency -----------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_concurrent_execution(worker, store):
+    for i in range(4):
+        _submit(store, f"c-{i}", "echo", message=f"msg-{i}")
+
+    await worker._poll_and_execute()
+    await _drain(worker)
+
+    for i in range(4):
+        rec = store.get(f"c-{i}")
+        assert rec is not None
+        assert rec.state == TaskState.completed
+
+
+# -- timeout ----------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_task_timeout(worker, store):
+    _submit(store, "to-1", "shell", command="sleep 60", timeout=0.5)
+    await worker._poll_and_execute()
+    await _drain(worker)
+
+    rec = store.get("to-1")
+    assert rec is not None
+    assert rec.state == TaskState.failed
+    assert "timed out" in rec.error.lower()
+
+
+# -- lifecycle --------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_start_stop(worker, store):
+    _submit(store, "lf-1", "echo", message="lifecycle")
+
+    await worker.start()
+    assert worker._running is True
+    await asyncio.sleep(0.3)
+    await worker.stop()
+    assert worker._running is False
+
+    rec = store.get("lf-1")
+    assert rec is not None
+    assert rec.state == TaskState.completed
+
+
+# -- failure ----------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_failed_task(worker, store):
+    _submit(store, "fail-1", "shell", command="false")
+    await worker._poll_and_execute()
+    await _drain(worker)
+
+    rec = store.get("fail-1")
+    assert rec is not None
+    assert rec.state == TaskState.failed
+    assert rec.error != ""
+
+
+@pytest.mark.asyncio
+async def test_unknown_task_type(worker, store):
+    _submit(store, "unk-1", "unknown_type")
+    await worker._poll_and_execute()
+    await _drain(worker)
+
+    rec = store.get("unk-1")
+    assert rec is not None
+    assert rec.state == TaskState.failed
+    assert "unknown task type" in rec.error.lower()
