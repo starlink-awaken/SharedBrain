@@ -99,6 +99,12 @@ def _register_gateway_domain_routes(router: Any) -> None:
     registrar = importlib.import_module("organs.D_Gateway.organs.uri_registrar")
     registrar.register_gateway_routes(router)
 
+
+def _register_governance_domain_routes(router: Any) -> None:
+    """Delegate D-Governance route registration to the domain-owned registrar."""
+    registrar = importlib.import_module("organs.D_Governance.organs.uri_registrar")
+    registrar.register_governance_routes(router)
+
 # --- end D-Monitoring AOP ---
 
 try:
@@ -177,20 +183,25 @@ class URIRouter:
         # 自动注册 D-Execution organs
         self._auto_register_execution_organs()
 
-        # 注册跨域 stub handlers (PB-4: BOS-URI cross-domain coverage)
-        self._register_cross_domain_stubs()
-
         _log.info(
             "[*] URIRouter (Enhanced) base initialized."
         )
 
     def _register_domain_routes(self):
-        """Perform deferred registration of domain-owned routes to break circular dependencies."""
-        # Delegate to domain-owned registrars
-        try:
-            _register_gateway_domain_routes(self)
-        except (ImportError, AttributeError, TypeError) as exc:
-            _log.debug("[URIRouter] Gateway domain skipped: %s", exc)
+        """Register all domain-owned routes via their dedicated registrars."""
+        domains = [
+            ("Gateway", _register_gateway_domain_routes),
+            ("Memory", _register_memory_domain_routes),
+            ("Immunity", _register_immunity_domain_routes),
+            ("Economy", _register_economy_domain_routes),
+            ("Genesis", _register_genesis_domain_routes),
+            ("Governance", _register_governance_domain_routes),
+        ]
+        for name, registrar_fn in domains:
+            try:
+                registrar_fn(self)
+            except (ImportError, AttributeError, TypeError) as exc:
+                _log.debug("[URIRouter] %s domain skipped: %s", name, exc)
 
     def _setup_metrics(self):
         """Setup performance metrics."""
@@ -254,26 +265,15 @@ class URIRouter:
         _log.info("[*] D-Execution organs registered")
 
     def _register_cross_domain_stubs(self) -> None:
-        """注册跨域 BOS-URI 处理器 (PB-4)."""
-        try:
-            _register_memory_domain_routes(self)
-        except (ImportError, AttributeError, TypeError) as exc:
-            _log.warning("⚠️ [URIRouter] Failed to register D-Memory routes: %s", exc)
-
-        try:
-            _register_immunity_domain_routes(self)
-        except (ImportError, AttributeError, TypeError) as exc:
-            _log.warning("⚠️ [URIRouter] Failed to register D-Immunity routes: %s", exc)
-
-        try:
-            _register_economy_domain_routes(self)
-        except (ImportError, AttributeError, TypeError) as exc:
-            _log.warning("⚠️ [URIRouter] Failed to register D-Economy routes: %s", exc)
-
-        try:
-            _register_genesis_domain_routes(self)
-        except (ImportError, AttributeError, TypeError) as exc:
-            _log.warning("⚠️ [URIRouter] Failed to register D-Genesis routes: %s", exc)
+        """Deprecated: use _register_domain_routes() which covers all domains."""
+        import warnings
+        warnings.warn(
+            "_register_cross_domain_stubs is deprecated; "
+            "use _register_domain_routes() instead",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        self._register_domain_routes()
 
 
 

@@ -75,6 +75,7 @@ def test_shared_router_auto_register_uses_dynamic_module_loading(monkeypatch) ->
 
 def test_router_registers_memory_routes_via_domain_registrar() -> None:
     router = URIRouter()
+    router._register_domain_routes()
     routes = router.list_routes()
 
     assert "memory" in routes
@@ -115,6 +116,78 @@ def test_router_domain_registration_bubbles_unexpected_gateway_runtime_errors(mo
     router = module.URIRouter()
     with pytest.raises(RuntimeError, match="gateway registration boom"):
         router._register_domain_routes()
+
+
+_ALL_DOMAIN_HELPERS = [
+    ("Gateway", "_register_gateway_domain_routes"),
+    ("Memory", "_register_memory_domain_routes"),
+    ("Immunity", "_register_immunity_domain_routes"),
+    ("Economy", "_register_economy_domain_routes"),
+    ("Genesis", "_register_genesis_domain_routes"),
+    ("Governance", "_register_governance_domain_routes"),
+]
+
+
+def test_register_domain_routes_calls_all_six_domains(monkeypatch) -> None:
+    """All 6 domain registrars are invoked by _register_domain_routes."""
+    module = importlib.import_module("nucleus.Z_Microkernel.organs.uri_router")
+
+    called: list[str] = []
+
+    def _make_spy(name: str):
+        def _spy(_router: object) -> None:
+            called.append(name)
+        return _spy
+
+    for domain_name, helper_attr in _ALL_DOMAIN_HELPERS:
+        monkeypatch.setattr(module, helper_attr, _make_spy(domain_name))
+
+    router = module.URIRouter()
+    called.clear()
+    router._register_domain_routes()
+
+    assert called == ["Gateway", "Memory", "Immunity", "Economy", "Genesis", "Governance"]
+
+
+def test_register_domain_routes_skips_failing_domain_without_blocking_others(monkeypatch) -> None:
+    """A single domain ImportError must not prevent subsequent domains from registering."""
+    module = importlib.import_module("nucleus.Z_Microkernel.organs.uri_router")
+
+    called: list[str] = []
+
+    def _make_spy(name: str):
+        def _spy(_router: object) -> None:
+            called.append(name)
+        return _spy
+
+    def _broken_memory(_router: object) -> None:
+        raise ImportError("memory unavailable")
+
+    for domain_name, helper_attr in _ALL_DOMAIN_HELPERS:
+        monkeypatch.setattr(module, helper_attr, _make_spy(domain_name))
+    monkeypatch.setattr(module, "_register_memory_domain_routes", _broken_memory)
+
+    router = module.URIRouter()
+    called.clear()
+    router._register_domain_routes()
+
+    assert "Memory" not in called
+    assert called == ["Gateway", "Immunity", "Economy", "Genesis", "Governance"]
+
+
+def test_register_cross_domain_stubs_emits_deprecation_warning() -> None:
+    """_register_cross_domain_stubs now delegates to _register_domain_routes with a warning."""
+    module = importlib.import_module("nucleus.Z_Microkernel.organs.uri_router")
+    router = module.URIRouter()
+
+    import warnings
+    with warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter("always")
+        router._register_cross_domain_stubs()
+
+    deprecation_msgs = [x for x in w if issubclass(x.category, DeprecationWarning)]
+    assert len(deprecation_msgs) >= 1
+    assert "_register_cross_domain_stubs" in str(deprecation_msgs[0].message)
 
 
 def test_router_call_ignores_slo_recorder_runtime_errors(monkeypatch) -> None:
