@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import time
 
 from .models import (
     AgentCapability,
@@ -109,6 +110,10 @@ class AgentMatcher(BaseMembrane):
 
         # [TRK-013] 声誉账本引用 - 延迟注入
         self._reputation_ledger = None
+        # [TRK-013] 声誉缓存 - 批量预加载优化
+        self._reputation_cache: dict[str, float] = {}
+        self._reputation_cache_time: float = 0.0
+        self._reputation_cache_ttl: float = 5.0  # 5秒缓存
 
         # [RFC-017] 干预权重 - 从 EgoEngine 获取
         self._intervention_weight = max(0.0, min(1.0, intervention_weight))
@@ -131,7 +136,33 @@ class AgentMatcher(BaseMembrane):
             reputation_ledger: ReputationLedger 实例，提供 get_reputation(node_id) 方法
         """
         self._reputation_ledger = reputation_ledger
+        self._reputation_cache.clear()  # 清除缓存
         logger.info("[TRK-013] 声誉账本已注入到 AgentMatcher")
+
+    def _preload_reputations(self, agent_ids: list[str]) -> None:
+        """
+        [TRK-013] 批量预加载节点声誉，优化查询性能
+
+        Args:
+            agent_ids: 需要查询声誉的节点ID列表
+        """
+        if self._reputation_ledger is None or not agent_ids:
+            return
+
+        now = time.time()
+        # 检查缓存是否仍然有效
+        if self._reputation_cache and (now - self._reputation_cache_time) < self._reputation_cache_ttl:
+            return
+
+        try:
+            # 批量查询所有节点声誉
+            all_nodes = self._reputation_ledger.list_all_nodes(sort_by="node_id")
+            self._reputation_cache = {node["node_id"]: node["reputation"] for node in all_nodes}
+            self._reputation_cache_time = now
+            logger.debug(f"[TRK-013] 批量预加载 {len(self._reputation_cache)} 个节点声誉")
+        except Exception as e:
+            logger.warning(f"[TRK-013] 批量预加载失败: {e}")
+            self._reputation_cache = {}
 
     def apply_task_degradation(self, task: TaskRequirement) -> TaskRequirement:
         """
@@ -216,6 +247,10 @@ class AgentMatcher(BaseMembrane):
 
         # [RFC-017] 应用任务降级
         adjusted_task = self.apply_task_degradation(task)
+
+        # [TRK-013] 预加载所有候选节点的声誉数据 (性能优化)
+        agent_ids = [agent.agent_id for agent in agents]
+        self._preload_reputations(agent_ids)
 
         # [TRK-014] 熔断器过滤：排除熔断器已打开的节点
         filtered_agents = []
@@ -470,9 +505,9 @@ class AgentMatcher(BaseMembrane):
 
     def _calculate_reputation_score(self, agent: AgentProfile) -> float:
         """
-        [TRK-013] 计算节点声誉评分
+        [TRK-013] 计算节点声誉评分 (使用缓存优化)
 
-        从 ReputationLedger 查询节点声誉值。
+        从缓存中获取节点声誉值，避免重复数据库查询。
         如果账本未注入，返回默认值 0.5。
 
         Args:
@@ -486,6 +521,10 @@ class AgentMatcher(BaseMembrane):
             return 0.5
 
         try:
+            # 优先从缓存读取
+            if agent.agent_id in self._reputation_cache:
+                return self._reputation_cache[agent.agent_id]
+            # 缓存未命中，查数据库
             return self._reputation_ledger.get_reputation(agent.agent_id)
         except Exception as e:  # noqa: BLE001
             logger.debug(f"[TRK-013] 声誉查询失败 ({agent.agent_id}): {e}")

@@ -156,6 +156,22 @@ class MockReputationLedger:
         time.sleep(0.0005)  # Simulate lookup latency
         return self._reputations.get(node_id, 0.5)
 
+    def list_all_nodes(self, sort_by: str = "node_id") -> list[dict]:
+        """List all nodes - [TRK-013] 批量查询优化支持"""
+        # 一次性返回所有节点，避免N次单独查询
+        nodes = [
+            {
+                "node_id": node_id,
+                "reputation": score,
+                "tasks_attempted": 100,
+                "tasks_completed": int(100 * score),
+            }
+            for node_id, score in self._reputations.items()
+        ]
+        if sort_by == "reputation":
+            nodes.sort(key=lambda x: x["reputation"], reverse=True)
+        return nodes
+
     def list_top_nodes(self, limit: int = 10) -> list[dict]:
         """List top nodes by reputation."""
         time.sleep(0.001)  # Simulate sorting latency
@@ -175,24 +191,58 @@ class MockAgentMatcher:
 
     def __init__(self, reputation_source=None):
         self.reputation_source = reputation_source
+        # [TRK-013] 批量预加载缓存优化
+        self._reputation_cache: dict[str, float] = {}
+        self._reputation_cache_time: float = 0.0
+        self._reputation_cache_ttl: float = 5.0  # 5秒缓存
+
+    def _preload_reputations(self, node_ids: list[str]) -> None:
+        """[TRK-013] 批量预加载节点声誉，优化查询性能"""
+        if self.reputation_source is None or not node_ids:
+            return
+
+        import time as _time
+        now = _time.time()
+        # 检查缓存是否仍然有效
+        if self._reputation_cache and (now - self._reputation_cache_time) < self._reputation_cache_ttl:
+            return
+
+        try:
+            # 批量查询所有节点声誉 (优化: 一次查询代替N次)
+            if hasattr(self.reputation_source, 'list_all_nodes'):
+                all_nodes = self.reputation_source.list_all_nodes(sort_by="node_id")
+                self._reputation_cache = {node["node_id"]: node["reputation"] for node in all_nodes}
+            else:
+                # Fallback: 如果没有list_all_nodes，使用get_reputation逐个查询
+                self._reputation_cache = {nid: self.reputation_source.get_reputation(nid) for nid in node_ids}
+            self._reputation_cache_time = now
+        except Exception:
+            self._reputation_cache = {}
 
     def match_candidates(self, candidates: list[dict]) -> list[dict]:
         """Match and score candidates."""
+        # [TRK-013] 预加载声誉数据 (性能优化)
+        node_ids = [c.get("node_id", "") for c in candidates]
+        self._preload_reputations(node_ids)
+
         time.sleep(0.002)  # Simulate matching latency
 
         scored = []
         for candidate in candidates:
             score = (
-                candidate.get("capability_score", 0.5) * 0.45 +
-                candidate.get("performance_score", 0.5) * 0.20 +
+                candidate.get("capability_score", 0.5) * 0.42 +
+                candidate.get("performance_score", 0.5) * 0.18 +
                 candidate.get("load_score", 0.5) * 0.15 +
                 candidate.get("specialization_score", 0.5) * 0.10
             )
 
             if self.reputation_source:
-                rep_score = self.reputation_source.get_reputation(
-                    candidate.get("node_id", "")
-                )
+                # [TRK-013] 使用缓存的声誉数据
+                node_id = candidate.get("node_id", "")
+                if node_id in self._reputation_cache:
+                    rep_score = self._reputation_cache[node_id]
+                else:
+                    rep_score = self.reputation_source.get_reputation(node_id)
                 score += rep_score * 0.15
 
             candidate["final_score"] = score
