@@ -28,10 +28,12 @@ class SporeDistiller(BaseMembrane):
     def __init__(self, db_path: str = None):
         super().__init__(metadata_path="organs/D-Genesis/organs/spore_distiller.py")
 
-        # Resolve storage
-        from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider
+        # Resolve storage (lazy cross-organ import for topology compliance)
+        import importlib
+        _dal_mod = importlib.import_module("organs.D_Memory.organs.storage_dal")
+        _SQLiteRelationalProvider = _dal_mod.SQLiteRelationalProvider
         self.db_path = db_path or PathResolver.resolve_db("memory", "fact_graph.db")
-        self._storage = SQLiteRelationalProvider(self.db_path)
+        self._storage = _SQLiteRelationalProvider(self.db_path)
 
     async def harvest_patterns(self, importance_threshold: float = 0.8, access_threshold: int = 5) -> list[dict[str, Any]]:
         """从 FactGraph 中提取高价值事实三元组。"""

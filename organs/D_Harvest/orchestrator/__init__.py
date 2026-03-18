@@ -73,6 +73,7 @@ class HarvestOrchestrator:
                  source_registry: 'SourceRegistry',
                  content_extractor: 'IContentExtractor',
                  quality_gate: 'QualityGate',
+                 knowledge_store: Optional['KnowledgeStore'] = None,
                  checkpoint_dir: Path | None = None,
                  retry_executor: Optional['RetryExecutor'] = None,
                  rate_limiter: Optional['RateLimiter'] = None,
@@ -86,6 +87,7 @@ class HarvestOrchestrator:
             source_registry: Source registry instance
             content_extractor: Content extractor instance
             quality_gate: Quality gate instance
+            knowledge_store: Optional knowledge store for persistence
             checkpoint_dir: Directory for checkpoint files (default: .omc/checkpoints/)
             retry_executor: Optional retry executor for transient failures
             rate_limiter: Optional rate limiter for per-source throttling
@@ -96,6 +98,7 @@ class HarvestOrchestrator:
         self.sources = source_registry
         self.extractor = content_extractor
         self.quality = quality_gate
+        self.knowledge_store = knowledge_store
         self.checkpoint_dir = checkpoint_dir or Path(".omc/checkpoints/harvest")
         self.checkpoint_dir.mkdir(parents=True, exist_ok=True)
 
@@ -112,6 +115,30 @@ class HarvestOrchestrator:
         self.deduplicator = deduplicator or ContentDeduplicator()
         self.error_classifier = error_classifier or ErrorClassifier()
         self.version_tracker = version_tracker or ContentVersionTracker()
+
+    def _get_connector(self, source: 'DataSource'):
+        """
+        获取数据源的connector实例
+
+        Args:
+            source: DataSource配置
+
+        Returns:
+            Connector实例
+        """
+        from ..sources.connectors.api import ApiSourceConnector
+        from ..sources.connectors.web import WebSourceConnector
+
+        connector_map = {
+            'web': WebSourceConnector,
+            'api': ApiSourceConnector
+        }
+
+        connector_class = connector_map.get(source.type)
+        if not connector_class:
+            raise ValueError(f"Unsupported source type: {source.type}")
+
+        return connector_class(source.config)
 
     async def harvest_cycle(self, source_id: str) -> HarvestResult:
         """执行单次收割周期 - 带生产级增强保护"""

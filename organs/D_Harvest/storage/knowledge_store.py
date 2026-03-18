@@ -1,0 +1,457 @@
+"""
+知识库存储层 - SQLite实现
+
+提供持久化知识存储，支持FactGraph集成和向量检索准备。
+遵循SOLID原则，简洁高效。
+"""
+import json
+import logging
+import sqlite3
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+_log = logging.getLogger(__name__)
+
+
+class KnowledgeStore:
+    """
+    知识库存储 - 使用SQLite提供高效持久化
+
+    职责：
+    - 存储验证后的知识条目
+    - 支持去重和查询
+    - 为FactGraph集成准备数据
+    - 为向量嵌入提供批量导出
+
+    遵循原则：
+    - KISS: 简单的SQLite存储，不过度设计
+    - SRP: 只负责存储，不负责提取或验证
+    - DRY: 复用D-Memory的SQLiteRelationalProvider模式
+    """
+
+    def __init__(self, db_path: Path | None = None):
+        """
+        初始化知识库存储
+
+        Args:
+            db_path: 数据库文件路径（默认: .omc/store/knowledge.db）
+        """
+        self.db_path = db_path or Path(".omc/store/knowledge.db")
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._conn: sqlite3.Connection | None = None
+
+        # 初始化数据库表
+        self._init_schema()
+
+    def _init_schema(self) -> None:
+        """初始化数据库表结构"""
+        conn = self._get_connection()
+        cursor = conn.cursor()
+
+        # 知识条目表 - 主存储
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS knowledge_items (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                uri TEXT NOT NULL,
+                title TEXT NOT NULL,
+                body TEXT NOT NULL,
+                metadata TEXT,
+                visibility TEXT DEFAULT 'private',
+                quality_score REAL DEFAULT 0.0,
+                harvested_at TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT (datetime('now')),
+                content_hash TEXT UNIQUE,
+                factgraph_synced BOOLEAN DEFAULT 0,
+                vector_synced BOOLEAN DEFAULT 0
+            )
+        """)
+
+        # 索引优化
+        cursor.execute("""
+            CREATE INDEX IF NOT EXISTS idx_uri
+            ON knowledge_items(uri)
+        """)
+        cursor.execute("""
+            CREATE INDEX IF NOT EXISTS idx_content_hash
+            ON knowledge_items(content_hash)
+        """)
+        cursor.execute("""
+            CREATE INDEX IF NOT EXISTS idx_quality_score
+            ON knowledge_items(quality_score)
+        """)
+        cursor.execute("""
+            CREATE INDEX IF NOT EXISTS idx_harvested_at
+            ON knowledge_items(harvested_at)
+        """)
+
+        # 来源统计表 - 用于监控
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS source_stats (
+                source_id TEXT PRIMARY KEY,
+                total_harvested INTEGER DEFAULT 0,
+                successful_harvests INTEGER DEFAULT 0,
+                failed_harvests INTEGER DEFAULT 0,
+                last_harvest_at TEXT,
+                last_harvest_status TEXT,
+                updated_at TEXT DEFAULT (datetime('now'))
+            )
+        """)
+
+        conn.commit()
+        _log.info(f"Knowledge store initialized at {self.db_path}")
+
+    def _get_connection(self) -> sqlite3.Connection:
+        """获取数据库连接（延迟连接）"""
+        if not self._conn:
+            self._conn = sqlite3.connect(
+                str(self.db_path),
+                timeout=10,
+                check_same_thread=False
+            )
+            self._conn.row_factory = sqlite3.Row
+        return self._conn
+
+    def _compute_content_hash(self, uri: str, title: str, body: str) -> str:
+        """
+        计算内容哈希用于去重
+
+        Args:
+            uri: 资源URI
+            title: 标题
+            body: 正文内容
+
+        Returns:
+            SHA256哈希值
+        """
+        import hashlib
+
+        content = f"{uri}|{title}|{body[:1000]}"  # 使用前1000字符计算哈希
+        return hashlib.sha256(content.encode('utf-8')).hexdigest()
+
+    async def store_knowledge(
+        self,
+        uri: str,
+        title: str,
+        body: str,
+        metadata: dict[str, Any] | None = None,
+        visibility: str = "private",
+        quality_score: float = 0.0,
+        harvested_at: str | None = None
+    ) -> int | None:
+        """
+        存储知识条目
+
+        Args:
+            uri: 资源URI
+            title: 标题
+            body: 正文内容
+            metadata: 元数据（JSON序列化）
+            visibility: 可见性（private/federated）
+            quality_score: 质量分数
+            harvested_at: 收割时间（ISO格式）
+
+        Returns:
+            插入的记录ID，如果已存在则返回None
+        """
+        conn = self._get_connection()
+        cursor = conn.cursor()
+
+        # 计算内容哈希
+        content_hash = self._compute_content_hash(uri, title, body)
+
+        # 检查是否已存在（去重）
+        cursor.execute(
+            "SELECT id FROM knowledge_items WHERE content_hash = ?",
+            (content_hash,)
+        )
+        if cursor.fetchone():
+            _log.debug(f"Duplicate knowledge item skipped: {uri}")
+            return None
+
+        # 插入新记录
+        harvested_at = harvested_at or datetime.now(UTC).isoformat()
+        metadata_json = json.dumps(metadata or {}, ensure_ascii=False)
+
+        try:
+            cursor.execute("""
+                INSERT INTO knowledge_items
+                (uri, title, body, metadata, visibility, quality_score,
+                 harvested_at, content_hash)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """, (uri, title, body, metadata_json, visibility,
+                  quality_score, harvested_at, content_hash))
+
+            conn.commit()
+            item_id = cursor.lastrowid
+            _log.info(f"Stored knowledge item #{item_id}: {uri}")
+            return item_id
+
+        except sqlite3.Error as e:
+            conn.rollback()
+            _log.error(f"Failed to store knowledge item: {e}")
+            return None
+
+    async def get_knowledge(self, item_id: int) -> dict[str, Any] | None:
+        """
+        获取单条知识
+
+        Args:
+            item_id: 知识条目ID
+
+        Returns:
+            知识条目字典，不存在则返回None
+        """
+        conn = self._get_connection()
+        cursor = conn.cursor()
+
+        cursor.execute(
+            "SELECT * FROM knowledge_items WHERE id = ?",
+            (item_id,)
+        )
+        row = cursor.fetchone()
+
+        if not row:
+            return None
+
+        return dict(row)
+
+    async def list_knowledge(
+        self,
+        limit: int = 100,
+        offset: int = 0,
+        min_quality: float = 0.0,
+        source_uri: str | None = None,
+        unsynced_to_factgraph: bool = False
+    ) -> list[dict[str, Any]]:
+        """
+        列出知识条目
+
+        Args:
+            limit: 返回数量限制
+            offset: 偏移量
+            min_quality: 最低质量分数
+            source_uri: 筛选特定来源URI（前缀匹配）
+            unsynced_to_factgraph: 仅返回未同步到FactGraph的条目
+
+        Returns:
+            知识条目列表
+        """
+        conn = self._get_connection()
+        cursor = conn.cursor()
+
+        # 构建查询
+        conditions = ["quality_score >= ?"]
+        params = [min_quality]
+
+        if source_uri:
+            conditions.append("uri LIKE ?")
+            params.append(f"{source_uri}%")
+
+        if unsynced_to_factgraph:
+            conditions.append("factgraph_synced = 0")
+
+        where_clause = " AND ".join(conditions)
+
+        query = f"""
+            SELECT * FROM knowledge_items
+            WHERE {where_clause}
+            ORDER BY harvested_at DESC
+            LIMIT ? OFFSET ?
+        """
+        params.extend([limit, offset])
+
+        cursor.execute(query, params)
+        rows = cursor.fetchall()
+
+        return [dict(row) for row in rows]
+
+    async def mark_factgraph_synced(self, item_ids: list[int]) -> int:
+        """
+        标记已同步到FactGraph
+
+        Args:
+            item_ids: 知识条目ID列表
+
+        Returns:
+            成功标记的数量
+        """
+        if not item_ids:
+            return 0
+
+        conn = self._get_connection()
+        cursor = conn.cursor()
+
+        placeholders = ",".join("?" * len(item_ids))
+        cursor.execute(f"""
+            UPDATE knowledge_items
+            SET factgraph_synced = 1
+            WHERE id IN ({placeholders})
+        """, item_ids)
+
+        conn.commit()
+        updated = cursor.rowcount
+        _log.info(f"Marked {updated} items as synced to FactGraph")
+        return updated
+
+    async def export_for_embedding(
+        self,
+        limit: int = 1000,
+        unsynced_only: bool = True
+    ) -> list[dict[str, Any]]:
+        """
+        导出待向量嵌入的知识条目
+
+        Args:
+            limit: 导出数量限制
+            unsynced_only: 是否仅导出未同步的条目
+
+        Returns:
+            待嵌入的知识条目列表
+        """
+        conn = self._get_connection()
+        cursor = conn.cursor()
+
+        condition = "vector_synced = 0" if unsynced_only else "1=1"
+
+        cursor.execute(f"""
+            SELECT id, title, body, uri
+            FROM knowledge_items
+            WHERE {condition} AND quality_score >= 0.6
+            ORDER BY quality_score DESC
+            LIMIT ?
+        """, (limit,))
+
+        rows = cursor.fetchall()
+        return [dict(row) for row in rows]
+
+    async def mark_vector_synced(self, item_ids: list[int]) -> int:
+        """
+        标记已生成向量嵌入
+
+        Args:
+            item_ids: 知识条目ID列表
+
+        Returns:
+            成功标记的数量
+        """
+        if not item_ids:
+            return 0
+
+        conn = self._get_connection()
+        cursor = conn.cursor()
+
+        placeholders = ",".join("?" * len(item_ids))
+        cursor.execute(f"""
+            UPDATE knowledge_items
+            SET vector_synced = 1
+            WHERE id IN ({placeholders})
+        """, item_ids)
+
+        conn.commit()
+        updated = cursor.rowcount
+        _log.info(f"Marked {updated} items as vector synced")
+        return updated
+
+    async def update_source_stats(
+        self,
+        source_id: str,
+        success: bool = True,
+        items_count: int = 0
+    ) -> None:
+        """
+        更新来源统计信息
+
+        Args:
+            source_id: 来源标识
+            success: 本次收割是否成功
+            items_count: 收割的知识条目数量
+        """
+        conn = self._get_connection()
+        cursor = conn.cursor()
+
+        now = datetime.now(UTC).isoformat()
+
+        # 尝试更新现有记录
+        cursor.execute("""
+            UPDATE source_stats
+            SET total_harvested = total_harvested + 1,
+                successful_harvests = successful_harvests + ?,
+                failed_harvests = failed_harvests + ?,
+                last_harvest_at = ?,
+                last_harvest_status = ?,
+                updated_at = ?
+            WHERE source_id = ?
+        """, (1 if success else 0, 0 if success else 1,
+              now, "success" if success else "failed", now, source_id))
+
+        # 如果没有更新任何行，则插入新记录
+        if cursor.rowcount == 0:
+            cursor.execute("""
+                INSERT INTO source_stats
+                (source_id, total_harvested, successful_harvests,
+                 failed_harvests, last_harvest_at, last_harvest_status)
+                VALUES (?, 1, ?, ?, ?, ?)
+            """, (source_id, 1 if success else 0,
+                  0 if success else 1, now,
+                  "success" if success else "failed"))
+
+        conn.commit()
+
+    async def get_stats(self) -> dict[str, Any]:
+        """
+        获取存储统计信息
+
+        Returns:
+            统计信息字典
+        """
+        conn = self._get_connection()
+        cursor = conn.cursor()
+
+        # 总条目数
+        cursor.execute("SELECT COUNT(*) FROM knowledge_items")
+        total_items = cursor.fetchone()[0]
+
+        # 平均质量分数
+        cursor.execute("SELECT AVG(quality_score) FROM knowledge_items")
+        avg_quality = cursor.fetchone()[0] or 0.0
+
+        # FactGraph同步状态
+        cursor.execute("""
+            SELECT
+                COUNT(*) FILTER (WHERE factgraph_synced = 1) as synced,
+                COUNT(*) FILTER (WHERE factgraph_synced = 0) as unsynced
+            FROM knowledge_items
+        """)
+        row = cursor.fetchone()
+        fg_synced, fg_unsynced = row[0], row[1]
+
+        # 向量同步状态
+        cursor.execute("""
+            SELECT
+                COUNT(*) FILTER (WHERE vector_synced = 1) as synced,
+                COUNT(*) FILTER (WHERE vector_synced = 0) as unsynced
+            FROM knowledge_items
+        """)
+        row = cursor.fetchone()
+        vec_synced, vec_unsynced = row[0], row[1]
+
+        return {
+            "total_items": total_items,
+            "average_quality_score": round(avg_quality, 3),
+            "factgraph": {
+                "synced": fg_synced,
+                "unsynced": fg_unsynced
+            },
+            "vector": {
+                "synced": vec_synced,
+                "unsynced": vec_unsynced
+            }
+        }
+
+    def close(self) -> None:
+        """关闭数据库连接"""
+        if self._conn:
+            self._conn.close()
+            self._conn = None
+            _log.info("Knowledge store connection closed")

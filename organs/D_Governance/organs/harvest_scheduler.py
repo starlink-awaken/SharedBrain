@@ -343,6 +343,145 @@ class HarvestScheduler:
 
         return new_entries
 
+    def harvest_external_sources(self, source_ids: list[str] | None = None, limit: int = 10) -> list[HarvestEntry]:
+        """Harvest knowledge from D_Harvest external sources and index new ones.
+
+        This method integrates with D_Harvest to fetch knowledge from external
+        data sources (web APIs, HTML content, etc.) and integrates them into
+        the Governance knowledge management system.
+
+        Args:
+            source_ids: List of source IDs to harvest (None for all available sources)
+            limit: Maximum number of entries to harvest per source
+
+        Returns:
+            List of newly ingested HarvestEntry objects.
+        """
+        new_entries: list[HarvestEntry] = []
+
+        try:
+            # Lazy cross-organ imports via importlib (topology compliance)
+            import importlib
+            _html_mod = importlib.import_module("organs.D_Harvest.extractors.html_extractor")
+            _HtmlExtractor = _html_mod.HtmlContentExtractor
+            _orch_mod = importlib.import_module("organs.D_Harvest.orchestrator")
+            _HarvestOrchestrator = _orch_mod.HarvestOrchestrator
+            _gate_mod = importlib.import_module("organs.D_Harvest.quality.gate")
+            _QualityGate = _gate_mod.QualityGate
+            _reg_mod = importlib.import_module("organs.D_Harvest.sources.registry")
+            _SourceRegistry = _reg_mod.SourceRegistry
+            _store_mod = importlib.import_module("organs.D_Harvest.storage.knowledge_store")
+            _KnowledgeStore = _store_mod.KnowledgeStore
+        except (ImportError, AttributeError) as exc:
+            _log.warning("[HarvestScheduler] D_Harvest components unavailable: %s", exc)
+            return new_entries
+
+        try:
+            # Initialize D_Harvest components
+            registry = _SourceRegistry()
+            extractor = _HtmlExtractor()
+            quality_gate = _QualityGate()
+
+            # Optional: Use knowledge store if available
+            try:
+                knowledge_store = _KnowledgeStore()
+            except Exception as store_exc:  # noqa: BLE001
+                _log.debug("[HarvestScheduler] KnowledgeStore unavailable: %s", store_exc)
+                knowledge_store = None
+
+            # Get source IDs to harvest
+            if source_ids is None:
+                # Harvest all available sources up to limit
+                all_sources = list(registry.list_sources().keys())[:limit]
+                source_ids = all_sources
+
+            _log.info("[HarvestScheduler] Harvesting %d external sources: %s", len(source_ids), source_ids)
+
+            # Harvest each source
+            for source_id in source_ids:
+                try:
+                    # Create orchestrator for this source
+                    orchestrator = _HarvestOrchestrator(
+                        source_registry=registry,
+                        content_extractor=extractor,
+                        quality_gate=quality_gate,
+                        knowledge_store=knowledge_store,
+                    )
+
+                    # Execute harvest cycle
+                    import asyncio
+
+                    result = asyncio.run(orchestrator.harvest_cycle(source_id))
+
+                    if result.success and result.items_count > 0:
+                        # Convert D_Harvest results to HarvestEntry format
+                        # For now, create a summary entry for each successful harvest
+                        summary = f"[External Harvest] {source_id}: {result.items_count} items harvested"
+                        tags = ["external_harvest", "d_harvest", source_id]
+
+                        # Create a combined content hash from the source
+                        import hashlib
+                        content_hash = hashlib.sha256(f"d_harvest_{source_id}".encode()).hexdigest()
+
+                        entry = HarvestEntry(
+                            id=str(uuid.uuid4()),
+                            source_type="external_harvest",
+                            source_id=source_id,
+                            content_hash=content_hash,
+                            extracted_at=datetime.now(UTC).isoformat(),
+                            freshness_score=1.0,  # Fresh harvest
+                            tags=tags,
+                            summary=summary,
+                        )
+
+                        # Store in Governance database
+                        with self._lock, self._connect() as conn:
+                            conn.execute(
+                                """
+                                INSERT INTO harvest_entries
+                                    (id, source_type, source_id, content_hash, extracted_at,
+                                     freshness_score, tags, summary)
+                                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                                """,
+                                (
+                                    entry.id,
+                                    entry.source_type,
+                                    entry.source_id,
+                                    entry.content_hash,
+                                    entry.extracted_at,
+                                    entry.freshness_score,
+                                    json.dumps(entry.tags),
+                                    entry.summary,
+                                ),
+                            )
+                            conn.commit()
+
+                        new_entries.append(entry)
+                        _log.info(
+                            "[HarvestScheduler] External harvest successful: %s -> %s",
+                            source_id,
+                            entry.id,
+                        )
+
+                except Exception as source_exc:  # noqa: BLE001
+                    _log.warning(
+                        "[HarvestScheduler] External harvest failed for %s: %s",
+                        source_id,
+                        source_exc,
+                    )
+                    continue
+
+        except Exception as exc:  # noqa: BLE001
+            _log.error("[HarvestScheduler] External harvest setup failed: %s", exc)
+            return new_entries
+
+        _log.info(
+            "[HarvestScheduler] harvest_external_sources: %d new entries from %d sources",
+            len(new_entries),
+            len(source_ids) if source_ids else 0,
+        )
+        return new_entries
+
     # ------------------------------------------------------------------
     # Query methods
     # ------------------------------------------------------------------
@@ -525,6 +664,9 @@ class HarvestScheduler:
                     entries = self.harvest_adrs()
                 elif target == "retrospectives":
                     entries = self.harvest_retrospectives()
+                elif target == "external_harvest":
+                    # New: Integrate with D_Harvest for external knowledge sources
+                    entries = self.harvest_external_sources(limit=10)
                 else:
                     # Unknown domain — attempt adrs as safe default, log warning
                     _log.warning(

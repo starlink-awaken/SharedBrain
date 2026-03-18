@@ -1,0 +1,156 @@
+# =============================================================================
+# SharedBrain D-Harvest - Docker Compose for Local Development
+# =============================================================================
+# 用途：本地开发和测试 D-Harvest 知识收割系统
+# 使用：docker-compose up -d
+# =============================================================================
+
+version: '3.8'
+
+services:
+  # -------------------------------------------------------------------------
+  # SharedBrain 主服务（包含 D-Harvest）
+  # -------------------------------------------------------------------------
+  sharedbrain:
+    build:
+      context: .
+      dockerfile: deployment/Dockerfile
+    image: sharedbrain:dev
+    container_name: sharedbrain-dev
+    restart: unless-stopped
+
+    # 环境变量
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+      - BOS_ROOT=/app/data
+      - BOS_LOG_LEVEL=INFO
+      - BOS_HEALTH_PORT=8080
+      - BOS_API_PORT=7420
+      - BOS_MCP_PORT=7421
+
+      # D-Harvest 特定配置
+      - DHARVEST_ENABLED=true
+      - DHARVEST_SCHEDULE_INTERVAL=300  # 5分钟
+      - DHARVEST_MAX_CONCURRENT=5
+      - DHARVEST_TIMEOUT=30
+
+    # 卷挂载
+    volumes:
+      # 持久化数据
+      - sharedbrain-data:/app/data
+      - sharedbrain-logs:/app/logs
+
+      # 开发时源码热重载（可选）
+      - ./organs:/app/organs:ro
+      - ./nucleus:/app/nucleus:ro
+
+    # 端口映射
+    ports:
+      - "7420:7420"  # FastAPI RPC
+      - "7421:7421"  # MCP Server
+      - "8080:8080"  # Health / Metrics
+
+    # 健康检查
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+    # 网络配置
+    networks:
+      - sharedbrain-net
+
+    # 资源限制
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+  # -------------------------------------------------------------------------
+  # Prometheus - 监控指标收集
+  # -------------------------------------------------------------------------
+  prometheus:
+    image: prom/prometheus:v2.48.0
+    container_name: prometheus-dev
+    restart: unless-stopped
+
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--web.enable-lifecycle'
+
+    volumes:
+      - ./organs/D_Harvest/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+
+    ports:
+      - "9090:9090"
+
+    networks:
+      - sharedbrain-net
+
+    depends_on:
+      - sharedbrain
+
+  # -------------------------------------------------------------------------
+  # Grafana - 监控可视化
+  # -------------------------------------------------------------------------
+  grafana:
+    image: grafana/grafana:10.2.0
+    container_name: grafana-dev
+    restart: unless-stopped
+
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_SERVER_ROOT_URL=http://localhost:3000
+
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./organs/D_Harvest/monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./organs/D_Harvest/monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+
+    ports:
+      - "3000:3000"
+
+    networks:
+      - sharedbrain-net
+
+    depends_on:
+      - prometheus
+
+# =============================================================================
+# Volumes - 数据持久化
+# =============================================================================
+volumes:
+  sharedbrain-data:
+    driver: local
+
+  sharedbrain-logs:
+    driver: local
+
+  prometheus-data:
+    driver: local
+
+  grafana-data:
+    driver: local
+
+# =============================================================================
+# Networks - 网络配置
+# =============================================================================
+networks:
+  sharedbrain-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16

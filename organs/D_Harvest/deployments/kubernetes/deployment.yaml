@@ -1,0 +1,233 @@
+# =============================================================================
+# SharedBrain D-Harvest - Kubernetes Deployment
+# =============================================================================
+# 用途：生产环境部署 D-Harvest 知识收割系统
+# 使用：kubectl apply -f organs/D_Harvest/deployments/kubernetes/
+# =============================================================================
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sharedbrain
+  labels:
+    app: sharedbrain
+    component: d-harvest
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dharvest-config
+  namespace: sharedbrain
+  labels:
+    app: sharedbrain
+    component: d-harvest
+data:
+  # D-Harvest 配置
+  DHARVEST_ENABLED: "true"
+  DHARVEST_SCHEDULE_INTERVAL: "300"
+  DHARVEST_MAX_CONCURRENT: "5"
+  DHARVEST_TIMEOUT: "30"
+  DHARVEST_RATE_LIMIT_RPM: "60"
+
+  # 日志配置
+  BOS_LOG_LEVEL: "INFO"
+  PYTHONUNBUFFERED: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: dharvest-secrets
+  namespace: sharedbrain
+  labels:
+    app: sharedbrain
+    component: d-harvest
+type: Opaque
+stringData:
+  # API 密钥（生产环境应该从外部密钥管理系统获取）
+  # 示例：DHARVEST_API_KEY: "your-api-key-here"
+  DHARVEST_API_KEY: ""
+  DHARVEST_ENCRYPTION_KEY: ""
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sharedbrain-dharvest
+  namespace: sharedbrain
+  labels:
+    app: sharedbrain
+    component: d-harvest
+    version: v5.4.1
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: sharedbrain
+      component: d-harvest
+  template:
+    metadata:
+      labels:
+        app: sharedbrain
+        component: d-harvest
+        version: v5.4.1
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: sharedbrain-dharvest
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        fsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+
+      # 容器配置
+      containers:
+      - name: sharedbrain
+        image: sharedbrain:5.4.1
+        imagePullPolicy: IfNotPresent
+
+        # 环境变量
+        env:
+        - name: BOS_ROOT
+          value: /app/data
+        - name: BOS_HEALTH_PORT
+          value: "8080"
+        - name: BOS_API_PORT
+          value: "7420"
+        - name: BOS_MCP_PORT
+          value: "7421"
+
+        # 从 ConfigMap 读取配置
+        envFrom:
+        - configMapRef:
+            name: dharvest-config
+
+        # 从 Secret 读取敏感信息
+        - name: DHARVEST_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: dharvest-secrets
+              key: DHARVEST_API_KEY
+              optional: true
+
+        # 端口配置
+        ports:
+        - name: health
+          containerPort: 8080
+          protocol: TCP
+        - name: api
+          containerPort: 7420
+          protocol: TCP
+        - name: mcp
+          containerPort: 7421
+          protocol: TCP
+
+        # 资源限制
+        resources:
+          requests:
+            cpu: 500m
+            memory: 512Mi
+          limits:
+            cpu: 2000m
+            memory: 2Gi
+
+        # 健康检查
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: health
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: health
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+
+        # 启动探针
+        startupProbe:
+          httpGet:
+            path: /health
+            port: health
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 30
+
+        # 卷挂载
+        volumeMounts:
+        - name: data
+          mountPath: /app/data
+        - name: logs
+          mountPath: /app/logs
+
+      # 卷配置
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: dharvest-data-pvc
+      - name: logs
+        emptyDir: {}
+
+      # 亲和性配置
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - sharedbrain
+                - key: component
+                  operator: In
+                  values:
+                  - d-harvest
+              topologyKey: kubernetes.io/hostname
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sharedbrain-dharvest
+  namespace: sharedbrain
+  labels:
+    app: sharedbrain
+    component: d-harvest
+automountServiceAccountToken: false
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: dharvest-data-pvc
+  namespace: sharedbrain
+  labels:
+    app: sharedbrain
+    component: d-harvest
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+  storageClassName: standard

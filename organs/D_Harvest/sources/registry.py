@@ -79,9 +79,14 @@ class SourceRegistry:
         """获取数据源配置"""
         return self.sources.get(source_id)
 
-    def get_healthy_sources(self) -> list[DataSource]:
+    async def get_healthy_sources(self) -> list[DataSource]:
         """获取所有健康的数据源"""
-        return [s for s in self.sources.values() if s.enabled and self._check_health(s)]
+        healthy = []
+        for s in self.sources.values():
+            if s.enabled:
+                if await self._check_health(s):
+                    healthy.append(s)
+        return healthy
 
     async def _check_health(self, source: DataSource) -> bool:
         """健康检查"""

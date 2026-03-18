@@ -1,0 +1,82 @@
+# D-Harvest 数据源配置文件
+# 用于测试WebSourceConnector和ApiSourceConnector集成
+
+sources:
+  # 测试用的Web数据源
+  - source_id: test-web-example
+    type: web
+    enabled: true
+    connector_class: organs.D_Harvest.sources.connectors.web:WebSourceConnector
+    extractor_class: organs.D_Harvest.extractors.html_extractor:HtmlContentExtractor
+    schedule: '0 */1 * * *'
+    config:
+      url: https://example.com
+      timeout: 10.0
+      max_retries: 3
+      retry_delay: 1.0
+      max_size: 1000000
+    metadata:
+      category: test
+      priority: low
+      description: Test web source for integration testing
+
+  # 真实的Web数据源 - 中文文档
+  - source_id: docs-python-zh
+    type: web
+    enabled: false
+    connector_class: organs.D_Harvest.sources.connectors.web:WebSourceConnector
+    extractor_class: organs.D_Harvest.extractors.html_extractor:HtmlContentExtractor
+    schedule: '0 */6 * * *'
+    config:
+      url: https://docs.python.org/zh-cn/3/
+      timeout: 15.0
+      max_retries: 3
+      max_size: 5000000
+    metadata:
+      category: documentation
+      priority: high
+      language: zh-CN
+
+  # 测试用的API数据源 - JSONPlaceholder (免费测试API)
+  - source_id: test-api-jsonplaceholder
+    type: api
+    enabled: true
+    connector_class: organs.D_Harvest.sources.connectors.api:ApiSourceConnector
+    extractor_class: organs.D_Harvest.extractors.json_extractor:JsonContentExtractor
+    schedule: '0 */2 * * *'
+    config:
+      url: https://jsonplaceholder.typicode.com/posts
+      method: GET
+      timeout: 10.0
+      max_retries: 3
+      auth_type: none
+      pagination_type: none
+      max_size: 5000000
+    metadata:
+      category: test
+      priority: low
+      description: Test API source using JSONPlaceholder
+
+  # GitHub API示例 - 需要token时启用
+  - source_id: github-api-example
+    type: api
+    enabled: false
+    connector_class: organs.D_Harvest.sources.connectors.api:ApiSourceConnector
+    extractor_class: organs.D_Harvest.extractors.json_extractor:JsonContentExtractor
+    schedule: '0 */4 * * *'
+    config:
+      url: https://api.github.com/repos/python/cpython/issues
+      method: GET
+      timeout: 15.0
+      max_retries: 3
+      auth_type: bearer
+      # auth_token通过环境变量注入: GITHUB_TOKEN
+      # 运行前设置: export GITHUB_TOKEN=your_actual_token
+      pagination_type: link
+      max_pages: 5
+      pagination_limit: 50
+      max_size: 10000000
+    metadata:
+      category: development
+      priority: medium
+      description: GitHub API for Python repository issues

@@ -1,0 +1,45 @@
+# =============================================================================
+# Prometheus Configuration for D-Harvest Monitoring
+# =============================================================================
+# 用途：收集 D-Harvest 的性能指标
+# 使用：docker-compose 启动时会自动挂载
+# =============================================================================
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'sharedbrain-dharvest'
+    environment: 'development'
+
+# 告警规则文件
+rule_files:
+  - 'alerts.yml'
+
+# 抓取配置
+scrape_configs:
+  # SharedBrain D-Harvest 主服务
+  - job_name: 'sharedbrain-dharvest'
+    static_configs:
+      - targets:
+          - 'sharedbrain:8080'
+        labels:
+          service: 'dharvest'
+          component: 'orchestrator'
+
+  # Prometheus 自身监控
+  - job_name: 'prometheus'
+    static_configs:
+      - targets:
+          - 'localhost:9090'
+
+# 告警管理器配置
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            # - 'alertmanager:9093'
+
+# 远程写入配置（可选，用于长期存储）
+# remote_write:
+#   - url: "http://thanos-receiver:19291/api/v1/receive"

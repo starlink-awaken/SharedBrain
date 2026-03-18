@@ -3,6 +3,7 @@ Error Classification System
 
 Categorize errors for actionable response and recovery.
 """
+import asyncio
 import logging
 import traceback
 from enum import Enum

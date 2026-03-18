@@ -1,0 +1,24 @@
+# D-Harvest Development Dependencies
+# Generated from pyproject.toml - Development and testing dependencies
+# Last updated: 2026-03-18
+
+-r requirements.txt
+
+# Testing (from pyproject.toml [dev] extras)
+pytest>=7.0
+pytest-asyncio>=0.23
+pytest-rerunfailures>=12.0
+
+# Code quality (from pyproject.toml [dev] extras)
+ruff>=0.1.0
+mypy>=1.0
+
+# Additional development tools
+coverage>=7.13.4
+pytest-benchmark>=5.2.3
+pytest-timeout>=2.4.0
+pytest-cov>=7.0.0
+
+# Type stubs
+types-PyYAML
+types-beautifulsoup4
