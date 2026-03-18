@@ -1,0 +1,8 @@
+{
+  "track_id": "spore_distiller_20260317",
+  "type": "feature",
+  "status": "new",
+  "created_at": "2026-03-17T15:00:00Z",
+  "updated_at": "2026-03-17T15:00:00Z",
+  "description": "Design and implement the SporeDistiller module to bridge Knowledge Harvesting and System Evolution by automating the extraction of successful patterns from FactGraph into Z-Spore Archetypes."
+}

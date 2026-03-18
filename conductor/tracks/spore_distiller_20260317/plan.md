@@ -1,0 +1,37 @@
+# Implementation Plan: SporeDistiller — Autonomous Reverse Transcription (TRK-025-GEN)
+
+## Phase 1: Foundation & Pattern Harvesting
+- [ ] Task: Create `SporeDistiller` organ class in `organs/D-Genesis/organs/spore_distiller.py`.
+- [ ] Task: Implement pattern harvesting logic to query `FactGraph` for high-utility triples.
+    - [ ] Write unit tests for `_harvest_patterns` ensuring correct filtering of `access_count` and `importance`.
+    - [ ] Implement query logic using `self._storage` (Universal DAL).
+- [ ] Task: Implement causal chain extraction for `AutoHealer` success patterns.
+    - [ ] Write tests for recursive causal tracing.
+    - [ ] Implement `_trace_causal_chains` in `SporeDistiller`.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Foundation & Harvesting' (Protocol in workflow.md)
+
+## Phase 2: Distillation & Integration
+- [ ] Task: Bridge `SporeDistiller` with `ArchetypeExtractor`.
+    - [ ] Write integration tests for data handover between distiller and extractor.
+    - [ ] Implement `distill_batch` logic.
+- [ ] Task: Refine LLM Prompts for reverse transcription.
+    - [ ] Define `REVERSE_TRANSCRIPTION_AXIOM` in `SporeDistiller`.
+    - [ ] Verify generated code quality in a sandbox.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Distillation & Integration' (Protocol in workflow.md)
+
+## Phase 3: Dynamic Governance & Persistence
+- [ ] Task: Implement "Multi-mode Governance Gate".
+    - [ ] Write unit tests for risk assessment logic (complexity vs. utility).
+    - [ ] Implement `_assess_risk` and delegation to `CommitteeHall`.
+- [ ] Task: Implement genomic persistence.
+    - [ ] Write tests for safe file writing to `nucleus/Z-Spore/archetypes/cells/`.
+    - [ ] Implement `_commit_to_genome` with `distilled_` prefix.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Governance & Persistence' (Protocol in workflow.md)
+
+## Phase 4: Autonomous Lifecycle
+- [ ] Task: Integrate `SporeDistiller` into the system heartbeat.
+    - [ ] Implement `MetabolicTrigger` logic (EU > 80% check).
+    - [ ] Register `bos://genesis/spore/distill` URI route.
+- [ ] Task: Full integration test - "The Self-Evolving Loop".
+    - [ ] Simulate 100+ fact writes, trigger high EU, verify new archetype generation.
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Autonomous Lifecycle' (Protocol in workflow.md)

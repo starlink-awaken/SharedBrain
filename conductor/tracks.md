@@ -114,3 +114,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 - [x] **Track: Omni-Sovereign Swarm & Proactive Healing (TRK-024-EVO)**
 *Link: [./tracks/omni_swarm_healing_20260317/plan.md](./tracks/omni_swarm_healing_20260317/plan.md)*
 
+---
+
+- [ ] **Track: SporeDistiller — Autonomous Reverse Transcription (TRK-025-GEN)**
+*Link: [./tracks/spore_distiller_20260317/plan.md](./tracks/spore_distiller_20260317/plan.md)*
+
