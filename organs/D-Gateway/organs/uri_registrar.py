@@ -85,6 +85,30 @@ def register_gateway_routes(router: Any) -> None:
         except Exception as exc:  # noqa: BLE001
             return {"status": "error", "message": str(exc)}
 
+    # ── [Omega] Federated Healing Coordinator ─────────────────────────────
+    async def _healing_handler(uri: str, params: dict | None = None) -> Any:
+        """Routes to FederatedHealingCoordinator via BaseMembrane.call()."""
+        try:
+            mod = importlib.import_module(
+                "organs.D_Gateway.organs.federated_healing_bridge",
+            )
+            coordinator = mod.FederatedHealingCoordinator()
+            parsed = BOSUri.parse(uri)
+            action = parsed.action or "pending"
+            return coordinator.call(action, params or {})
+        except (
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            KeyError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+        ) as exc:
+            _log.error("[D-Gateway URI] healing_handler error: %s", exc)
+            return {"status": "error", "message": str(exc)}
+
     # Register routes
     router.register("gateway", "p2p", _p2p_handler)
     router.register("gateway", "p2p/broadcast", _p2p_handler)
@@ -93,4 +117,10 @@ def register_gateway_routes(router: Any) -> None:
     router.register("gateway", "swarm", _swarm_handler)
     router.register("gateway", "swarm/heal", _swarm_handler)
     router.register("gateway", "federation/route_to_node", _federation_handler)
+    router.register("gateway", "healing/propose", _healing_handler)
+    router.register("gateway", "healing/vote", _healing_handler)
+    router.register("gateway", "healing/consensus", _healing_handler)
+    router.register("gateway", "healing/apply", _healing_handler)
+    router.register("gateway", "healing/pending", _healing_handler)
+    router.register("gateway", "healing/history", _healing_handler)
     _log.info("[*] D-Gateway domain resources registered")

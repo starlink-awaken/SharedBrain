@@ -151,6 +151,25 @@ class AutoHealer:
         try:
             from nucleus.Z_Microkernel.organs.uri_router import Router
 
+            # ── Step 1: Propose to federated healing coordinator ──────────
+            healing_proposal = {
+                "node_id": os.environ.get("BOS_NODE_ID", "local-healer"),
+                "failure_pattern": pattern,
+                "patch_diff": diff,
+                "validation_result": {"success_rate": metrics.to_dict()["success_rate"]},
+            }
+            try:
+                proposal_res = await Router.call(
+                    "bos://gateway/healing/propose", healing_proposal
+                )
+                _log.info(
+                    "🏥 [AutoHealer] Proposed healing to federation: %s",
+                    proposal_res.get("patch_id", "unknown"),
+                )
+            except Exception as e:  # noqa: BLE001
+                _log.debug("⚠️ [AutoHealer] Federation healing proposal failed: %s", e)
+
+            # ── Step 2: Broadcast fact via P2P ────────────────────────────
             fact = {
                 "sub": f"pattern:{pattern[:30]}",
                 "pred": "healed_by",

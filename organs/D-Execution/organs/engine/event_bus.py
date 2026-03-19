@@ -30,6 +30,7 @@ Constraint: "[!!] MUST NOT create circular imports with ResultBus — bridge loa
 # 功能 ⊢ {Publish, Subscribe, GetEvents, RemoveListener}
 # =============================================================================
 
+import importlib
 import logging
 import threading
 import time
@@ -113,6 +114,10 @@ class EventBus:
     # collect it (it's registered as a closure inside bridge_result_bus).
     _result_bridge: ClassVar[object] = None
 
+    # TopologyGraph bridge references (prevent GC)
+    _topology_graph: ClassVar[object] = None
+    _topology_bridge: ClassVar[object] = None
+
     # ── Instance construction ─────────────────────────────────────────────────
 
     def __init__(self) -> None:
@@ -141,6 +146,8 @@ class EventBus:
         with cls._class_lock:
             cls._instance = None
             cls._result_bridge = None
+            cls._topology_graph = None
+            cls._topology_bridge = None
 
     # ── Public API ────────────────────────────────────────────────────────────
 
@@ -221,6 +228,34 @@ class EventBus:
         """Return the number of currently active SSE connections."""
         with self._rlock:
             return len(self._listeners)
+
+    # ── TopologyGraph integration (optional) ────────────────────────────────
+
+    @classmethod
+    def bridge_topology_graph(cls) -> None:
+        """Subscribe EventBus to TopologyGraph via PulseEventBridge.
+
+        Uses lazy import to avoid circular dependencies.
+        Called during daemon startup to wire monitoring.
+        """
+        try:
+            module = importlib.import_module(
+                "organs.D_Monitoring.organs.topology_graph"
+            )
+            TopologyGraph = module.TopologyGraph
+            PulseEventBridge = module.PulseEventBridge
+
+            topo = TopologyGraph()
+            bridge = PulseEventBridge(topo)
+
+            bus = cls.get_instance()  # noqa: F841 — ensures singleton is live
+            # Store references to prevent GC
+            cls._topology_graph = topo
+            cls._topology_bridge = bridge
+
+            _log.info("🔗 [EventBus] TopologyGraph bridge activated")
+        except Exception as exc:  # noqa: BLE001
+            _log.debug("⚠️ [EventBus] TopologyGraph bridge unavailable: %s", exc)
 
     # ── ResultBus integration (optional) ─────────────────────────────────────
 

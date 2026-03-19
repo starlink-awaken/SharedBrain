@@ -110,4 +110,25 @@ def register_economy_routes(router: Any) -> None:
     for res in ("consume", "balance", "query_by_ref"):
         router.register("economy", res, _economy_ledger_handler)
 
+    # ── [Omega] Federated AMM ──────────────────────────────────────────────
+    async def _federated_amm_handler(uri: str, params: dict | None = None) -> Any:
+        """Routes to FederatedAMM via BaseMembrane.call()."""
+        try:
+            mod = importlib.import_module(
+                "organs.D_Economy.organs.federated_amm",
+            )
+            amm = mod.FederatedAMM()
+            parsed = BOSUri.parse(uri)
+            action = parsed.action or "federation_status"
+            return amm.call(action, params or {})
+        except Exception as exc:  # noqa: BLE001
+            return {"status": "error", "message": f"Federated AMM handler error: {exc}"}
+
+    router.register("economy", "federated_amm", _federated_amm_handler)
+    router.register("economy", "federated_amm/report_price", _federated_amm_handler)
+    router.register("economy", "federated_amm/receive_report", _federated_amm_handler)
+    router.register("economy", "federated_amm/consensus_price", _federated_amm_handler)
+    router.register("economy", "federated_amm/congestion", _federated_amm_handler)
+    router.register("economy", "federated_amm/arbitrage", _federated_amm_handler)
+
     _log.info("[*] D-Economy domain resources registered")

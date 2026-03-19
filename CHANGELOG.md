@@ -8,7 +8,23 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+---
+
+## [5.5.0] - 2026-03-19
+
 ### Added
+- **Federated Self-Healing Bridge** (`D-Gateway/federated_healing_bridge.py`): Quorum-based consensus healing with propose/vote/apply lifecycle
+- **Neural Topology Graph** (`D-Monitoring/topology_graph.py`): Real-time network topology visualization with PulseEventBridge
+- **Federated AMM Pricing** (`D-Economy/federated_amm.py`): Cross-node price discovery, congestion pricing, arbitrage detection
+- **Fault Tolerance Policy** (`D-Logos/fault_tolerance_policy.py`): Configurable FAIL_OPEN/FAIL_CLOSED/ADAPTIVE modes
+- URI route registration for D-Monitoring and D-Logos domains
+- BOS-URI routes for federated healing (`bos://gateway/healing/*`)
+- BOS-URI routes for federated AMM (`bos://economy/federated_amm/*`)
+- BOS-URI routes for topology graph (`bos://monitoring/topology/*`)
+- BOS-URI routes for fault tolerance (`bos://logos/fault_tolerance/*`)
+- EventBus → TopologyGraph PulseEventBridge wiring
+- AutoHealer → FederatedHealingCoordinator federation proposal integration
+- 153+ new unit tests for Omega modules
 - A2A transport layer with in-process asyncio `Queue` (D-Gateway, R1-D04)
 - EventBus lifecycle events: `worker.spawned`, `worker.terminated`, `consensus.reached`
 - LLM retry wiring via `importlib` in all three LLM provider adapters
@@ -22,6 +38,9 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Root-level `SUPPORT.md` plus README community navigation
 
 ### Changed
+- AlignmentEngine now uses FaultTolerancePolicy for `_check_doc_access()` instead of hardcoded fail-open
+- URI Router expanded from 6 to 8 registered domains (added Monitoring, Logos)
+- AutoHealer `_broadcast_healing_fact()` now proposes to federation before p2p broadcast
 - All CI workflows upgraded to Python 3.13
 - Coverage gate lowered to 55% (actual: 56%)
 - `swarm.py` `CliAvatarWorker` loaded via `importlib` (eliminates reverse-layer violation)
@@ -31,6 +50,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Overview/docs metadata cleaned: removed placeholder headers from onboarding, roadmap, boundaries, maturity, CLI, and operations entry docs
 
 ### Fixed
+- TODO-002 (AlignmentEngine fail-open/closed mode) resolved with FaultTolerancePolicy integration
 - `nks_dashboard.py` rich dependency now optional (`try/except ImportError`)
 - TID251 ruff rule added; existing code suppressed via per-file-ignores
 - Symphony `trigger_engine`: broad `Exception` catch; `_running` flag race condition
@@ -207,7 +227,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-[Unreleased]: https://github.com/starlink-awaken/SharedBrain/compare/v5.4.1...HEAD
+[Unreleased]: https://github.com/starlink-awaken/SharedBrain/compare/v5.5.0...HEAD
+[5.5.0]: https://github.com/starlink-awaken/SharedBrain/compare/v5.4.1...v5.5.0
 [5.4.1]: https://github.com/your-org/sharedbrain/compare/v5.4.0...v5.4.1
 [5.4.0]: https://github.com/your-org/sharedbrain/compare/v5.3.0...v5.4.0
 [5.3.0]: https://github.com/your-org/sharedbrain/compare/v5.2.0...v5.3.0
