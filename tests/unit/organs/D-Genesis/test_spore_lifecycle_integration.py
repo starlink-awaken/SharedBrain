@@ -17,7 +17,7 @@ from organs.D_Genesis.organs.evolution_scheduler import EvolutionScheduler, Evol
 
 @pytest.fixture
 def scheduler():
-
+    mock_orchestrator = MagicMock()
     return EvolutionScheduler(learning_orchestrator=mock_orchestrator)
 
 @pytest.mark.asyncio

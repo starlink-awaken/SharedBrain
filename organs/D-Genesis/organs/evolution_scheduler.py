@@ -193,7 +193,12 @@ class EvolutionScheduler(BaseMembrane):
             import asyncio
 
             from nucleus.Z_Microkernel.mesh.routing.uri_router import Router
-            asyncio.create_task(Router.call_async("bos://genesis/spore/distill"))
+            try:
+                loop = asyncio.get_running_loop()
+                loop.create_task(Router.call_async("bos://genesis/spore/distill"))
+            except RuntimeError:
+                # No running event loop — fire-and-forget not possible in sync context
+                logger.debug("No running event loop; spore distillation deferred")
 
             trigger.last_triggered = now
             trigger.trigger_count += 1

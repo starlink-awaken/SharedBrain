@@ -78,9 +78,10 @@ class TestEvolutionSchedulerBasics:
 
     def test_triggers_default(self):
         s = EvolutionScheduler()
-        assert len(s._triggers) == 2
+        assert len(s._triggers) == 3
         assert s._triggers[0].name == "rl_training"
         assert s._triggers[1].name == "archetype_distillation"
+        assert s._triggers[2].name == "spore_distillation"
 
     def test_check_without_orchestrator(self):
         s = EvolutionScheduler()
