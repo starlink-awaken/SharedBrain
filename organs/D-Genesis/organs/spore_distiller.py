@@ -2,7 +2,7 @@
 ---
 Type: Organ
 Status: ACTIVE
-Version: 1.1.0
+Version: 1.2.0
 Owner: '@Prime'
 Layer: L3
 Summary: 'SporeDistiller: Autonomous reverse transcription of runtime experience into Z-Spore DNA.'
@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import logging
+from pathlib import Path
 from typing import Any
 
 from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
@@ -128,3 +129,105 @@ class SporeDistiller(BaseMembrane):
             }
 
         return {"status": "error", "message": response.get("message")}
+
+    def _assess_risk(self, code: str, utility_score: float) -> dict[str, Any]:
+        """
+        评估提炼出的 Archetype 风险。
+        """
+        risk_level = "low"
+        reasons = []
+
+        # Heuristic 1: Complexity (Lines of Code)
+        loc = len(code.splitlines())
+        if loc > 100:
+            risk_level = "high"
+            reasons.append(f"High complexity (LOC: {loc})")
+
+        # Heuristic 2: Critical keywords
+        dangerous_keywords = ["eval(", "exec(", "os.system", "subprocess", "rm -rf"]
+        for kw in dangerous_keywords:
+            if kw in code:
+                risk_level = "high"
+                reasons.append(f"Dangerous keyword detected: {kw}")
+
+        # Heuristic 3: Low utility score
+        if utility_score < 0.5:
+            risk_level = "high"
+            reasons.append(f"Low utility score: {utility_score}")
+
+        return {
+            "risk_level": risk_level,
+            "requires_deliberation": risk_level == "high",
+            "reasons": reasons
+        }
+
+    def _commit_to_genome(self, code: str, component_name: str) -> str:
+        """
+        将代码持久化到 Z-Spore 基因组。
+        """
+        root = PathResolver.get_root()
+        cells_dir = Path(root) / "nucleus" / "Z-Spore" / "archetypes" / "cells"
+        cells_dir.mkdir(parents=True, exist_ok=True)
+
+        filename = f"distilled_{component_name.lower().replace('-', '_')}.py"
+        file_path = cells_dir / filename
+
+        metadata = (
+            '"""\n'
+            '---\n'
+            'Type: Archetype\n'
+            'Status: DRAFT\n'
+            'Origin: SporeDistiller\n'
+            f'Component: {component_name}\n'
+            '---\n'
+            '"""\n\n'
+        )
+
+        with open(file_path, "w") as f:
+            f.write(metadata + code)
+
+        _log.info("🧬 [Genesis] Archetype committed to genome: %s", file_path)
+        return str(file_path)
+
+    async def distill_with_governance(self, patterns: list[dict[str, Any]], component_name: str, utility_score: float = 1.0) -> dict[str, Any]:
+        """
+        全链路带治理的提炼流程。
+        """
+        # 1. Distill
+        distill_result = await self.distill_batch(patterns, component_name)
+        if distill_result["status"] != "success":
+            return distill_result
+
+        code = distill_result["content"]
+
+        # 2. Assess Risk
+        risk_report = self._assess_risk(code, utility_score)
+
+        # 3. Handle Governance
+        if risk_report["requires_deliberation"]:
+            try:
+                from organs.D_Governance.organs.committee_hall import CommitteeHall
+                committee = CommitteeHall()
+                rfc_id = committee.submit_rfc(
+                    title=f"SporeDistiller: New Archetype '{component_name}'",
+                    content=code,
+                    metadata={"risk_report": risk_report, "patterns_count": len(patterns)}
+                )
+                return {
+                    "status": "success",
+                    "governance": "deliberation_initiated",
+                    "rfc_id": rfc_id,
+                    "risk_report": risk_report
+                }
+            except ImportError:
+                _log.warning("⚠️ [Genesis] CommitteeHall unavailable, blocking high-risk distillation.")
+                return {"status": "blocked", "reason": "Governance layer unavailable for high-risk component"}
+
+        # 4. Commit
+        file_path = self._commit_to_genome(code, component_name)
+        return {
+            "status": "success",
+            "governance": "auto-approved",
+            "file_path": file_path,
+            "content": code
+        }
