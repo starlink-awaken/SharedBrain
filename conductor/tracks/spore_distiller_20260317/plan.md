@@ -2,13 +2,13 @@
 
 ## Phase 1: Foundation & Pattern Harvesting
 - [~] Task: Create `SporeDistiller` organ class in `organs/D-Genesis/organs/spore_distiller.py`.
-- [ ] Task: Implement pattern harvesting logic to query `FactGraph` for high-utility triples.
+- [x] Task: Implement pattern harvesting (c77a9ad) logic to query `FactGraph` for high-utility triples.
     - [ ] Write unit tests for `_harvest_patterns` ensuring correct filtering of `access_count` and `importance`.
     - [ ] Implement query logic using `self._storage` (Universal DAL).
-- [ ] Task: Implement causal chain extraction for `AutoHealer` success patterns.
+- [x] Task: Implement causal chain (c77a9ad) extraction for `AutoHealer` success patterns.
     - [ ] Write tests for recursive causal tracing.
     - [ ] Implement `_trace_causal_chains` in `SporeDistiller`.
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Foundation & Harvesting' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification .Phase 1: Foundation & Harvesting' (Protocol in workflow.md)
 
 ## Phase 2: Distillation & Integration
 - [ ] Task: Bridge `SporeDistiller` with `ArchetypeExtractor`.
