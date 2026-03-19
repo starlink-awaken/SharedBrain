@@ -11,13 +11,13 @@
 - [x] Task: Conductor - User Manual Verification .Phase 1: Foundation & Harvesting' (Protocol in workflow.md)
 
 ## Phase 2: Distillation & Integration
-- [ ] Task: Bridge `SporeDistiller` with `ArchetypeExtractor`.
+- [x] Task: Bridge `SporeDistiller` (86a2480) with `ArchetypeExtractor`.
     - [ ] Write integration tests for data handover between distiller and extractor.
     - [ ] Implement `distill_batch` logic.
-- [ ] Task: Refine LLM Prompts for reverse transcription.
+- [x] Task: Refine LLM Prompts (86a2480) for reverse transcription.
     - [ ] Define `REVERSE_TRANSCRIPTION_AXIOM` in `SporeDistiller`.
     - [ ] Verify generated code quality in a sandbox.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Distillation & Integration' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification .Phase 2: Distillation & Integration' (Protocol in workflow.md)
 
 ## Phase 3: Dynamic Governance & Persistence
 - [ ] Task: Implement "Multi-mode Governance Gate".
