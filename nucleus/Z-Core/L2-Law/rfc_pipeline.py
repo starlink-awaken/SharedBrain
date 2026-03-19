@@ -51,6 +51,8 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+
 _log = logging.getLogger(__name__)
 
 class RFCState(StrEnum):
@@ -91,7 +93,7 @@ class RFCPipeline:
 
     def __init__(self, db_path: str | None = None) -> None:
         if db_path is None:
-            db_path = str(Path.home() / ".sharedbrain" / "rfc_pipeline.db")
+            db_path = str(ProjectPaths.get_db_path("core", "rfc_pipeline.db"))
         Path(db_path).parent.mkdir(parents=True, exist_ok=True)
         self._db_path = db_path
         self._lock = threading.Lock()
