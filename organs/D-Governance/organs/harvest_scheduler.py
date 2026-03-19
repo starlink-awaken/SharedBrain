@@ -744,3 +744,95 @@ class HarvestScheduler:
         found = cursor.rowcount > 0
         _log.debug("[HarvestScheduler] enable_task id=%s found=%s", task_id, found)
         return found
+
+    # ------------------------------------------------------------------
+    # Auto-evolve: harvest → filter fresh → solidify via AutonomousEvolver
+    # ------------------------------------------------------------------
+
+    def _evolve_entries(
+        self,
+        entries: list[HarvestEntry],
+        freshness_threshold: float,
+    ) -> dict:
+        """Shared logic for harvest_and_evolve / harvest_and_evolve_adrs."""
+        import importlib
+
+        fresh = [e for e in entries if e.freshness_score >= freshness_threshold]
+        result: dict = {
+            "harvested": len(entries),
+            "fresh": len(fresh),
+            "evolved": [],
+        }
+        if not fresh:
+            _log.debug(
+                "[HarvestScheduler] no entries above threshold %.2f",
+                freshness_threshold,
+            )
+            return result
+
+        groups: dict[str, list[HarvestEntry]] = {}
+        for entry in fresh:
+            groups.setdefault(entry.source_type, []).append(entry)
+
+        try:
+            mod = importlib.import_module(
+                "organs.D_Genesis.organs.autonomous_evolver",
+            )
+            evolver = mod.AutonomousEvolver()
+        except Exception:  # noqa: BLE001
+            _log.exception("[HarvestScheduler] failed to load AutonomousEvolver")
+            return result
+
+        for source_type, group in groups.items():
+            avg_score = sum(e.freshness_score for e in group) / len(group)
+            review_report: dict = {
+                "vision_id": f"harvest_{source_type}_{uuid.uuid4().hex[:8]}",
+                "metrics": {
+                    "holographic_score": avg_score,
+                    "entry_count": len(group),
+                    "source_type": source_type,
+                },
+                "summaries": [e.summary for e in group],
+            }
+            try:
+                evolve_result = evolver.solidify_knowledge_to_archetype(review_report)
+                result["evolved"].append(evolve_result)
+                _log.info(
+                    "[HarvestScheduler] evolved %d %s entries (avg=%.2f)",
+                    len(group),
+                    source_type,
+                    avg_score,
+                )
+            except Exception:  # noqa: BLE001
+                _log.exception(
+                    "[HarvestScheduler] solidify failed for source_type=%s",
+                    source_type,
+                )
+
+        return result
+
+    def harvest_and_evolve(
+        self,
+        freshness_threshold: float = 0.8,
+        limit: int = 50,
+    ) -> dict:
+        """Harvest retrospectives and auto-evolve fresh entries.
+
+        Returns:
+            ``{"harvested": int, "fresh": int, "evolved": list}``
+        """
+        entries = self.harvest_retrospectives(limit)
+        return self._evolve_entries(entries, freshness_threshold)
+
+    def harvest_and_evolve_adrs(
+        self,
+        freshness_threshold: float = 0.8,
+        limit: int = 50,
+    ) -> dict:
+        """Harvest ADRs and auto-evolve fresh entries.
+
+        Returns:
+            ``{"harvested": int, "fresh": int, "evolved": list}``
+        """
+        entries = self.harvest_adrs(limit)
+        return self._evolve_entries(entries, freshness_threshold)

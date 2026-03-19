@@ -242,7 +242,7 @@ class MEMRLEngine(BaseMembrane if BaseMembrane is not object else object):
             success = extractor.commit_archetype(archetype_code, archetype_name)
             if not success:
                 _log.warning("MEMRL: archetype commit returned False for '%s'", archetype_name)
-        except Exception:
+        except Exception:  # noqa: BLE001
             _log.exception("MEMRL: failed to commit archetype '%s'", archetype_name)
             return {"status": "error", "reason": "commit failed"}
 

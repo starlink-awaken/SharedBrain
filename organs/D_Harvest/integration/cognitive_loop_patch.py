@@ -183,7 +183,9 @@ def patch_cognitive_loop() -> bool:
             from organs.D_Governance.organs.cognitive_loop import CognitiveLoop
         except ImportError:
             try:
-                from organs.D-Governance.organs.cognitive_loop import CognitiveLoop
+                import importlib
+                mod = importlib.import_module("organs.D_Governance.organs.cognitive_loop")
+                CognitiveLoop = mod.CognitiveLoop  # noqa: N806
             except ImportError:
                 _log.warning("[CognitivePatch] CognitiveLoop not found, skipping patch")
                 return False

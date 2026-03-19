@@ -126,7 +126,7 @@ class LearningEvolutionBridge(BaseMembrane):
 
             evolver = AutonomousEvolver()
             result: dict = evolver.solidify_knowledge_to_archetype(review_report)
-        except Exception:
+        except Exception:  # noqa: BLE001
             logger.exception("Failed to solidify knowledge to archetype")
             result = {"status": "error", "message": "AutonomousEvolver unavailable or failed"}
 
@@ -173,7 +173,7 @@ class LearningEvolutionBridge(BaseMembrane):
         try:
             eb_mod.EventBus.get_instance().publish(event)
             logger.info("Published archetype_solidified event: %s", result.get("archetype_id"))
-        except Exception:
+        except Exception:  # noqa: BLE001
             logger.exception("Failed to publish archetype_solidified event")
 
     def _prune_window(self, now: float) -> None:
