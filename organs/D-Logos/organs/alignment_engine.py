@@ -222,9 +222,28 @@ class AlignmentEngine(BaseMembrane):
             guard.check_permission(ctx)  # audit only — fail-open policy
             return True
         except (ImportError, KeyError, AttributeError):
-            # Fail-open: log and allow — establishes audit trail.
-            # TODO: make fail-open vs fail-closed configurable via SOUL.
-            return True
+            # Use FaultTolerancePolicy for configurable fail-open/fail-closed
+            try:
+                from organs.D_Logos.organs.fault_tolerance_policy import (
+                    FaultContext,
+                    FaultTolerancePolicy,
+                )
+                policy = FaultTolerancePolicy()
+                decision = policy.evaluate(FaultContext(
+                    operation="doc_access_check",
+                    severity="low",
+                    system_health=0.8,
+                    retry_count=0,
+                ))
+                _log.debug(
+                    "FaultTolerancePolicy decision: allow=%s reason=%s",
+                    decision.allow, decision.reason,
+                )
+                return decision.allow
+            except Exception:  # noqa: BLE001
+                # Ultimate fallback: fail-open for backward compatibility
+                _log.debug("FaultTolerancePolicy unavailable, defaulting to fail-open")
+                return True
 
     def scan(
         self,
