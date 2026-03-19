@@ -118,7 +118,7 @@ def _get_synapse_link() -> SynapseLink | None:
 # ---------------------------------------------------------------------------
 
 DEFAULT_PORT = int(os.environ.get("BOS_MCP_PORT", "7421"))
-_DEFAULT_DATA_DIR = str(Path(__file__).parents[3] / "data" / "bos_mcp")
+_DEFAULT_DATA_DIR = str(Path(__file__).parents[3] / "data" / "db" / "core" / "mcp")
 
 # JSON-RPC error codes
 _PARSE_ERROR = -32700

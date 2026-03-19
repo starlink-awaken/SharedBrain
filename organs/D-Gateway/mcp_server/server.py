@@ -14,6 +14,7 @@ import time
 import uuid
 
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)
 
@@ -61,7 +62,7 @@ except ImportError:
             raise RuntimeError("mcp[cli] is not installed. Run: pip install 'mcp[cli]>=1.3.0'")
 
 # Centralize the SQLite DB path for the entire B-OS Swarm
-DB_PATH = os.path.expanduser("~/.bos-mcp/messages.db")
+DB_PATH = str(ProjectPaths.get_db_path("core", "mcp_messages.db"))
 
 # Initialize FastMCP server
 mcp = FastMCP("bos-agent-router")

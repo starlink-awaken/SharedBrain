@@ -68,19 +68,22 @@ SHIELD_QUARANTINED = "QUARANTINED"
 """Value for X-BOS-Immunity-Shield when a trace is isolated."""
 
 # ===========================================================================
-# Module-level path constants — avoid hard-coded paths scattered through code
-# ===========================================================================
-_IMMUNITY_DATA_DIR = "organs/D-Immunity/data"
-"""D-Immunity 数据目录相对路径（基于 BOS_ROOT 或 CWD）。"""
+# Module-level path constants — unified via ProjectPaths
+# =========================================================================++
+from pathlib import Path
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
-_BOS_AUDIT_DB_DEFAULT = f"{_IMMUNITY_DATA_DIR}/audit_log.db"
+_IMMUNITY_DATA_DIR = Path(str(ProjectPaths.DB_ORGANS)) / "immunity"
+"""D-Immunity 数据目录路径（统一使用 ProjectPaths）。"""
+
+_BOS_AUDIT_DB_DEFAULT = str(ProjectPaths.get_db_path("immunity", "audit_log.db"))
 """审计日志 SQLite 数据库默认路径（可被 BOS_AUDIT_DB 环境变量覆盖）。"""
 
-_BOS_QUARANTINE_DIR_DEFAULT = f"{_IMMUNITY_DATA_DIR}/quarantine/"
+_BOS_QUARANTINE_DIR_DEFAULT = str(_IMMUNITY_DATA_DIR / "quarantine")
 """隔离区目录默认路径（可被 BOS_QUARANTINE_DIR 环境变量覆盖）。"""
 
-_BOS_FROZEN_AGENTS_DB = f"{_IMMUNITY_DATA_DIR}/frozen_agents.db"
-"""冻结 Agent 记录数据库路径（相对于 BOS_ROOT）。"""
+_BOS_FROZEN_AGENTS_DB = str(_IMMUNITY_DATA_DIR / "frozen_agents.db")
+"""冻结 Agent 记录数据库路径（使用 ProjectPaths 统一路径）。"""
 
-_BOS_SAFE_MODE_FLAG = f"{_IMMUNITY_DATA_DIR}/safe_mode.flag"
-"""Safe Mode 状态标志文件路径（相对于 BOS_ROOT），供跨进程感知。"""
+_BOS_SAFE_MODE_FLAG = str(_IMMUNITY_DATA_DIR / "safe_mode.flag")
+"""Safe Mode 状态标志文件路径，供跨进程感知。"""

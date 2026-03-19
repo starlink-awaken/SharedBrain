@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import Any
 
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -58,7 +59,7 @@ except (ModuleNotFoundError, ImportError):
 
 _log = logging.getLogger(__name__)
 
-DEFAULT_DB_PATH = Path.home() / ".bos" / "data" / "archive_index.db"
+DEFAULT_DB_PATH = ProjectPaths.get_db_path("excretion", "archive_index.db")
 
 
 class IndexType(Enum):

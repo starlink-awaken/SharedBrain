@@ -38,6 +38,7 @@ from pathlib import Path
 from typing import Any
 
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -59,8 +60,8 @@ except (ModuleNotFoundError, ImportError):
 
 _log = logging.getLogger(__name__)
 
-DEFAULT_DB_PATH = Path.home() / ".bos" / "data" / "tiered_storage.db"
-DEFAULT_ARCHIVE_ROOT = Path.home() / ".bos" / "data" / "cold_storage"
+DEFAULT_DB_PATH = ProjectPaths.get_db_path("excretion", "tiered_storage.db")
+DEFAULT_ARCHIVE_ROOT = ProjectPaths.DATA / "cold_storage"
 
 
 class StorageTier(enum.Enum):

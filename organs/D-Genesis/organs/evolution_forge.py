@@ -17,6 +17,7 @@ import threading
 from typing import Any
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 try:
     from nucleus.interfaces.trace_context import TraceContext, get_current_trace
@@ -135,7 +136,7 @@ class AsyncWriteQueue(BaseMembrane):
 class EvolutionForge(BaseMembrane):
     def __init__(self):
         super().__init__(metadata_path="organs/D-Genesis/organs/evolution_forge.py")
-        self.db_path = os.path.expanduser("~/.bos-mcp/messages.db")
+        self.db_path = str(ProjectPaths.get_db_path("core", "mcp_messages.db"))
         self.roles_dir = os.path.abspath(
             os.path.join(
                 os.path.dirname(__file__),

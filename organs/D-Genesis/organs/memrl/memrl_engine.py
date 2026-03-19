@@ -48,6 +48,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)
 
@@ -92,7 +93,7 @@ class MEMRLEngine(BaseMembrane if BaseMembrane is not object else object):
         self._lock = threading.Lock()
 
         if db_path is None:
-            db_path = str(Path.home() / ".sharedbrain" / "memrl.db")
+            db_path = str(ProjectPaths.get_db_path("genesis", "memrl.db"))
         Path(db_path).parent.mkdir(parents=True, exist_ok=True)
         self._db_path = db_path
         self._init_db()
