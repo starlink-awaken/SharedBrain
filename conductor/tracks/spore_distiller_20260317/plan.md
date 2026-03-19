@@ -29,9 +29,9 @@
 - [x] Task: Conductor - User Manual Verification .Phase 3: Governance & Persistence' (Protocol in workflow.md)
 
 ## Phase 4: Autonomous Lifecycle
-- [ ] Task: Integrate `SporeDistiller` into the system heartbeat.
+- [x] Task: Integrate `SporeDistiller` (2b51c2d) into the system heartbeat.
     - [ ] Implement `MetabolicTrigger` logic (EU > 80% check).
     - [ ] Register `bos://genesis/spore/distill` URI route.
-- [ ] Task: Full integration test - "The Self-Evolving Loop".
+- [x] Task: Full integration test (2b51c2d) - "The Self-Evolving Loop".
     - [ ] Simulate 100+ fact writes, trigger high EU, verify new archetype generation.
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Autonomous Lifecycle' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification .Phase 4: Autonomous Lifecycle' (Protocol in workflow.md)
