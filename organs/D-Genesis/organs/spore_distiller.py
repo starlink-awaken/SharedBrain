@@ -11,6 +11,7 @@ Summary: 'SporeDistiller: Autonomous reverse transcription of runtime experience
 
 from __future__ import annotations
 
+import json
 import logging
 from typing import Any
 
@@ -44,6 +45,44 @@ class SporeDistiller(BaseMembrane):
         """
         params = (importance_threshold, access_threshold)
         return self._storage.fetch_all(sql, params)
+
+    async def _trace_causal_chains(self, sub: str, pred: str, obj: str, depth: int = 3) -> list[dict[str, Any]]:
+        """
+        递归追溯因果链。
+        寻找 metadata 中包含 'cause' 字段的事实。
+        """
+        if depth <= 0:
+            return []
+
+        # Find the starting fact
+        sql = "SELECT sub, pred, obj, metadata FROM fact_triples WHERE sub = ? AND pred = ? AND obj = ?"
+        facts = self._storage.fetch_all(sql, (sub, pred, obj))
+        if not facts:
+            return []
+
+        current_fact = facts[0]
+        chain = [current_fact]
+
+        # Check for cause in metadata
+        metadata_str = current_fact.get("metadata", "{}")
+        try:
+            metadata = json.loads(metadata_str) if isinstance(metadata_str, str) else metadata_str
+            cause_sub = metadata.get("cause")
+            if cause_sub:
+                # Find the fact where this cause is the subject
+                # Heuristic: looking for the 'primary' action of that cause
+                cause_sql = "SELECT sub, pred, obj, metadata FROM fact_triples WHERE sub = ? LIMIT 1"
+                causes = self._storage.fetch_all(cause_sql, (cause_sub,))
+                if causes:
+                    cause_fact = causes[0]
+                    sub_chain = await self._trace_causal_chains(
+                        cause_fact["sub"], cause_fact["pred"], cause_fact["obj"], depth - 1
+                    )
+                    chain.extend(sub_chain)
+        except (json.JSONDecodeError, TypeError):
+            pass
+
+        return chain
 
     async def distill_batch(self, patterns: list[dict[str, Any]]) -> dict[str, Any]:
         """批量提炼模式 (Stub)."""
