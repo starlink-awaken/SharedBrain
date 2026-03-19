@@ -70,8 +70,9 @@ class EvolutionScheduler(BaseMembrane):
         self._triggers: list[EvolutionTrigger] = [
             EvolutionTrigger("rl_training", min_experiences=20, min_interval_seconds=1800),
             EvolutionTrigger("archetype_distillation", min_experiences=100, min_interval_seconds=7200),
+            EvolutionTrigger("spore_distillation", min_experiences=10, min_interval_seconds=3600),
         ]
-        self._stats = {"checks": 0, "trainings": 0, "distillations": 0, "errors": 0}
+        self._stats = {"checks": 0, "trainings": 0, "distillations": 0, "spore_distillations": 0, "errors": 0}
         if auto_start:
             self.start()
 
@@ -134,6 +135,14 @@ class EvolutionScheduler(BaseMembrane):
         ):
             self._fire_archetype_distillation(arch_trigger, now)
 
+        # Check spore distillation trigger (Reverse Transcription)
+        spore_trigger = self._triggers[2]
+        if (
+            exp_count >= spore_trigger.min_experiences
+            and now - spore_trigger.last_triggered >= spore_trigger.min_interval_seconds
+        ):
+            self._fire_spore_distillation(spore_trigger, now)
+
     def _get_experience_count(self) -> int:
         """Get current experience buffer size."""
         try:
@@ -175,6 +184,26 @@ class EvolutionScheduler(BaseMembrane):
             )
         except (KeyError, AttributeError) as exc:
             logger.warning("[EvolutionScheduler] Archetype distillation failed: %s", exc)
+
+    def _fire_spore_distillation(self, trigger: EvolutionTrigger, now: float) -> None:
+        """Trigger spore distillation (Reverse Transcription)."""
+        try:
+            # We fire this via BOS-URI to trigger the metabolic check and governance
+            # Fire and forget
+            import asyncio
+
+            from nucleus.Z_Microkernel.mesh.routing.uri_router import Router
+            asyncio.create_task(Router.call_async("bos://genesis/spore/distill"))
+
+            trigger.last_triggered = now
+            trigger.trigger_count += 1
+            self._stats["spore_distillations"] += 1
+            logger.info(
+                "[EvolutionScheduler] Spore distillation (Reverse Transcription) triggered (#%d)",
+                trigger.trigger_count,
+            )
+        except (KeyError, AttributeError, ImportError) as exc:
+            logger.warning("[EvolutionScheduler] Spore distillation failed: %s", exc)
 
     def notify_experience(self, experience_count: int) -> None:
         """

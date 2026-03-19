@@ -189,6 +189,34 @@ class SporeDistiller(BaseMembrane):
         _log.info("🧬 [Genesis] Archetype committed to genome: %s", file_path)
         return str(file_path)
 
+    async def metabolic_trigger(self, eu_threshold: float = 1000.0) -> dict[str, Any]:
+        """
+        代谢触发器：当系统能量 (EU) 充足时，自动启动提炼流程。
+        """
+        try:
+            from organs.D_Economy.organs.energy_ledger import EnergyLedger
+            ledger = EnergyLedger()
+            # 获取当前全局余额
+            current_eu = ledger.get_balance()
+            _log.info("🔋 [Genesis] Checking metabolic state: Current Balance: %.2f (Threshold: %.2f)", current_eu, eu_threshold)
+
+            if current_eu < eu_threshold:
+                return {"status": "skipped", "reason": f"Insufficient EU: {current_eu:.2f} < {eu_threshold:.2f}"}
+
+            # 1. Harvest
+            patterns = await self.harvest_patterns()
+            if not patterns:
+                return {"status": "skipped", "reason": "No high-utility patterns found"}
+
+            # 2. Distill with Governance
+            # Heuristic: Use the first pattern's subject as component name base
+            component_base = patterns[0]["sub"]
+            return await self.distill_with_governance(patterns, f"AutoDistilled_{component_base}")
+
+        except Exception as e:  # noqa: BLE001
+            _log.error("❌ [Genesis] Metabolic trigger failed: %s", e)
+            return {"status": "error", "message": str(e)}
+
     async def distill_with_governance(self, patterns: list[dict[str, Any]], component_name: str, utility_score: float = 1.0) -> dict[str, Any]:
         """
         全链路带治理的提炼流程。

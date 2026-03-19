@@ -42,12 +42,20 @@ def register_genesis_routes(router: Any) -> None:
                 if action == "distill":
                     result = forge._handle_archetype_distill(params or {})
                     return result if isinstance(result, dict) else {"status": "ok", "result": result}
+            elif parsed.resource == "spore":
+                mod = importlib.import_module("organs.D_Genesis.organs.spore_distiller")
+                distiller = mod.SporeDistiller()
+                if parsed.action == "distill":
+                    return await distiller.metabolic_trigger(
+                        eu_threshold=params.get("eu_threshold", 1000.0)
+                    )
             return {"status": "ok", "message": f"genesis/{parsed.resource}/{parsed.action} stub handled"}
         except (ImportError, AttributeError, RuntimeError) as exc:
             return {"status": "error", "message": f"D-Genesis stub error: {exc}"}
 
     router.register("genesis", "archetype", _genesis_archetype_handler)
     router.register("genesis", "ego", _genesis_archetype_handler)
+    router.register("genesis", "spore", _genesis_archetype_handler)
     for action in ("spark", "evaluate", "sense"):
         router.register("genesis", f"ego/{action}", _genesis_archetype_handler)
     _log.info("[*] D-Genesis domain resources registered")
