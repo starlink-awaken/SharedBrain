@@ -29,12 +29,14 @@ import sqlite3
 
 import requests
 
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+
 _log = logging.getLogger(__name__)
 
 class VectorIndexer:
     def __init__(self, hifi_path: str = "support/docs/full_system.hifi.json"):
         self.hifi_path = hifi_path
-        self.db_path = "data/organs/memory/semantic_index.db"
+        self.db_path = str(ProjectPaths.get_db_path("memory", "semantic_index.db"))
         self.ollama_url = "http://127.0.0.1:11434/api/embeddings"
         self._init_db()
 

@@ -17,6 +17,8 @@ from pathlib import Path
 
 import click
 
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+
 
 @click.group()
 @click.version_option(version="5.4.1")
@@ -202,7 +204,7 @@ async def _show_status(sources: bool, storage: bool, health: bool):
         click.echo("")
 
     if storage:
-        store_path = Path("data/harvest.db")
+        store_path = ProjectPaths.get_db_path("harvest", "harvest.db")
         if store_path.exists():
             try:
                 store = KnowledgeStore(str(store_path))
@@ -233,7 +235,7 @@ async def _run_harvest(source: str | None, limit: int):
         registry = SourceRegistry()
         extractor = HtmlContentExtractor()
         quality_gate = QualityGate()
-        store = KnowledgeStore("data/harvest.db")
+        store = KnowledgeStore(ProjectPaths.get_db_path("harvest", "harvest.db"))
 
         # 创建编排器
         orchestrator = HarvestOrchestrator(
@@ -271,7 +273,7 @@ async def _cleanup_old_data(days: int, dry_run: bool):
         click.echo("🔍 模拟运行 (不会实际删除)")
 
     try:
-        store = KnowledgeStore("data/harvest.db")
+        store = KnowledgeStore(ProjectPaths.get_db_path("harvest", "harvest.db"))
 
         if dry_run:
             # 只统计，不删除
@@ -298,7 +300,7 @@ async def _import_to_factgraph(limit: int, min_quality: float, dry_run: bool):
 
     try:
         # 初始化存储
-        store = KnowledgeStore("data/harvest.db")
+        store = KnowledgeStore(ProjectPaths.get_db_path("harvest", "harvest.db"))
         fact_graph = FactGraph()
 
         # 创建导入器

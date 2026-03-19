@@ -246,9 +246,9 @@ def main(argv=None):
 Requires the 'textual', 'plotext', and 'psutil' packages.
 
 The dashboard reads from three SQLite databases relative to $BOS_ROOT:
-  - organs/D-Economy/data/ACT-metabolic.db   (EU balance & metabolism)
-  - organs/D-Immunity/data/audit_log.db       (immune / threat events)
-  - organs/D-Memory/data/traces.db            (neural trace stream)
+  - data/db/organs/economy/metabolic.db       (EU balance & metabolism)
+  - data/db/organs/immunity/audit_log.db      (immune / threat events)
+  - data/db/organs/memory/traces.db           (neural trace stream)
 
 Examples:
   python bin/devtools/health_dashboard.py

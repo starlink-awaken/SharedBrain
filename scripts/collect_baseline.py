@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-PROJECT_ROOT = Path("/Volumes/Work/Workspace/SharedBrain")
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 
 @dataclass
@@ -28,7 +28,7 @@ class BaselineCollector:
     """基线数据收集器"""
 
     def __init__(self):
-        self.factgraph_db = PROJECT_ROOT / "organs/D-Memory/data/fact_graph.db"
+        self.factgraph_db = ProjectPaths.get_db_path("memory", "fact_graph.db")
 
     def collect_factgraph_count(self) -> int:
         """收集FactGraph条目数"""
@@ -87,7 +87,6 @@ class BaselineCollector:
     def save_report(self, report: BaselineReport, output_path: str):
         """保存基线报告"""
         import json
-        from pathlib import Path
 
         output_file = Path(output_path)
         output_file.parent.mkdir(parents=True, exist_ok=True)
@@ -127,7 +126,7 @@ def main():
     print("="*60)
 
     # 保存报告
-    output_path = PROJECT_ROOT / "docs/25-implementation/baseline_report.json"
+    output_path = str(ProjectPaths.root() / "docs/25-implementation/baseline_report.json")
     collector.save_report(report, output_path)
 
 
