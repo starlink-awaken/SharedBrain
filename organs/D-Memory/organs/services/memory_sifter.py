@@ -12,8 +12,11 @@ Authority: AGENTS.md
 
 from __future__ import annotations
 
+import importlib
 import logging
 import re
+import sqlite3
+import time
 
 import httpx
 
@@ -110,6 +113,37 @@ class MemorySifter(BaseMembrane):
             new_importance = min(1.0, max(0.0, node.importance * factor * reward))
             node.importance = round(new_importance, 3)
             _log.debug(f"Updated node {node.key} importance to {node.importance} based on outcome.")
+
+        # Trigger evolution for high-importance successful outcomes
+        if success:
+            high_importance = [n for n in nodes if n.importance >= 0.85]
+            if len(high_importance) >= 3:
+                self._trigger_evolution(high_importance)
+
+    def _trigger_evolution(self, nodes: list[MNode]) -> None:
+        """Trigger Genesis evolution for high-importance memory nodes."""
+        try:
+            mod = importlib.import_module("organs.D_Genesis.organs.autonomous_evolver")
+            evolver = mod.AutonomousEvolver()
+            review_report = {
+                "vision_id": f"memory-sifter-{int(time.time())}",
+                "metrics": {
+                    "holographic_score": max(n.importance for n in nodes),
+                },
+                "source": "memory_sifter",
+                "node_count": len(nodes),
+                "node_summaries": [
+                    {"key": n.key, "importance": n.importance}
+                    for n in nodes[:10]
+                ],
+            }
+            evolver.solidify_knowledge_to_archetype(review_report)
+            _log.info(
+                "Memory→Genesis bridge: triggered evolution for %d high-importance nodes",
+                len(nodes),
+            )
+        except Exception:  # noqa: BLE001
+            _log.debug("Memory→Genesis bridge: evolution trigger unavailable")
 
     def _parse_ranking(self, content: str) -> list[str]:
         match = re.search(r"<ranking>(.*?)</ranking>", content, re.DOTALL)
