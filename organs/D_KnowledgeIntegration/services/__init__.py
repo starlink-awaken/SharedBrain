@@ -2,6 +2,8 @@
 
 # 知识查询服务
 # 时效性管理服务
+# 反馈记录服务
+from organs.D_KnowledgeIntegration.services.feedback.feedback_recorder import FeedbackRecorder
 from organs.D_KnowledgeIntegration.services.freshness.freshness_manager import FreshnessManager
 from organs.D_KnowledgeIntegration.services.knowledge_query_service import KnowledgeQueryService
 
@@ -16,4 +18,5 @@ __all__ = [
     "FreshnessManager",
     "PatternExtractor",
     "BehaviorOptimizer",
+    "FeedbackRecorder",
 ]
