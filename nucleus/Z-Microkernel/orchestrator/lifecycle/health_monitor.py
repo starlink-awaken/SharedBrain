@@ -30,6 +30,7 @@ from __future__ import annotations
 import logging
 import threading
 import time
+import traceback
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -140,7 +141,7 @@ class HealthMonitor(IOrgan):
 
         except Exception as e:  # noqa: BLE001
             status = "unhealthy"
-            details = {"error": str(e), "traceback": __import__("traceback").format_exc()}
+            details = {"error": str(e), "traceback": traceback.format_exc()}
 
         duration_ms = (time.time() - start_time) * 1000
 

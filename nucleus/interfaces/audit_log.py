@@ -26,6 +26,13 @@ from collections import deque
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+# DI Container support
+try:
+    from nucleus.Z_Microkernel.infrastructure.di_container import DIContainer
+    HAS_DI_CONTAINER = True
+except ImportError:
+    HAS_DI_CONTAINER = False
+
 
 @dataclass
 class AuditEvent:
@@ -125,7 +132,29 @@ _audit_lock = threading.Lock()
 
 
 def get_audit_log() -> AuditLog:
+    """Get the singleton AuditLog instance.
+
+    Uses DI container if available, otherwise falls back to global singleton.
+
+    Returns:
+        The AuditLog singleton instance
+    """
     global _audit_log  # noqa: PLW0603
+
+    # Try DI container first
+    if HAS_DI_CONTAINER:
+        try:
+            container = DIContainer.get_instance()
+            if container.is_registered(AuditLog):
+                return container.resolve(AuditLog)
+            # Register and return
+            container.register_singleton(AuditLog, AuditLog)
+            return container.resolve(AuditLog)
+        except Exception:  # noqa: BLE001
+            # Fall back to global singleton on error
+            pass
+
+    # Legacy global singleton implementation
     with _audit_lock:
         if _audit_log is None:
             _audit_log = AuditLog()

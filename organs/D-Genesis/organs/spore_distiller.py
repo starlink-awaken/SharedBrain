@@ -131,6 +131,93 @@ class SporeDistiller(BaseMembrane):
 
         return {"status": "error", "message": response.get("message")}
 
+    async def distill_batch_with_fallback(
+        self,
+        patterns: list[dict[str, Any]],
+        component_name: str,
+        gateway: Any = None,
+    ) -> dict[str, Any]:
+        """Try LLM distillation first; fall back to rule-based templates."""
+        try:
+            result = await self.distill_batch(patterns, component_name, gateway)
+            if result.get("status") != "error":
+                return result
+            _log.warning(
+                "LLM distillation failed, using rule-based fallback: %s",
+                result.get("message", "unknown"),
+            )
+        except Exception as err:  # noqa: BLE001
+            _log.warning(
+                "LLM distillation failed, using rule-based fallback: %s", err,
+            )
+        return self._rule_based_distill(patterns, component_name)
+
+    def _rule_based_distill(
+        self,
+        patterns: list[dict[str, Any]],
+        component_name: str,
+    ) -> dict[str, Any]:
+        """Generate archetype code from patterns using templates (no LLM)."""
+        code_lines = [
+            "# ---",
+            "# domain: D-Genesis",
+            "# layer: archetype",
+            "# status: auto-generated",
+            "# source: spore_distiller_rule_based",
+            "# ---",
+            '"""',
+            f"Rule-based archetype: {component_name}",
+            f"Generated from {len(patterns)} harvested patterns.",
+            '"""',
+            "from __future__ import annotations",
+            "",
+            f'COMPONENT = "{component_name}"',
+            f"PATTERN_COUNT = {len(patterns)}",
+            "",
+        ]
+
+        # Group patterns by predicate
+        groups: dict[str, list[tuple[str, str]]] = {}
+        for p in patterns:
+            pred = p.get("pred", "unknown")
+            groups.setdefault(pred, []).append((p.get("sub", ""), p.get("obj", "")))
+
+        for predicate, pairs in groups.items():
+            safe_name = self._sanitize_identifier(predicate)
+            code_lines.append(f"# Pattern group: {predicate}")
+            code_lines.append(f"{safe_name}_PATTERNS = [")
+            for sub, obj in pairs:
+                code_lines.append(f"    ({sub!r}, {obj!r}),")
+            code_lines.append("]")
+            code_lines.append("")
+
+        # Lookup function
+        code_lines.append("")
+        code_lines.append("_PATTERN_REGISTRY: dict[str, list[tuple[str, str]]] = {")
+        for predicate in groups:
+            safe_name = self._sanitize_identifier(predicate)
+            code_lines.append(f"    {predicate!r}: {safe_name}_PATTERNS,")
+        code_lines.append("}")
+        code_lines.append("")
+        code_lines.append("")
+        code_lines.append("def get_patterns(predicate: str) -> list[tuple[str, str]]:")
+        code_lines.append('    """Return pattern tuples for *predicate*, or empty list."""')
+        code_lines.append("    return _PATTERN_REGISTRY.get(predicate, [])")
+        code_lines.append("")
+
+        return {
+            "status": "success",
+            "content": "\n".join(code_lines),
+            "count": len(patterns),
+            "method": "rule_based",
+        }
+
+    def _sanitize_identifier(self, name: str) -> str:
+        """Convert *name* to a valid Python identifier."""
+        cleaned = "".join(c if c.isalnum() else "_" for c in name)
+        cleaned = cleaned.lstrip("0123456789")
+        return cleaned or "_unnamed"
+
     def _assess_risk(self, code: str, utility_score: float) -> dict[str, Any]:
         """
         评估提炼出的 Archetype 风险。

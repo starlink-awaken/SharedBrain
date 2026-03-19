@@ -23,6 +23,13 @@ import threading
 from dataclasses import dataclass, field
 from enum import StrEnum
 
+# DI Container support
+try:
+    from nucleus.Z_Microkernel.infrastructure.di_container import DIContainer
+    HAS_DI_CONTAINER = True
+except ImportError:
+    HAS_DI_CONTAINER = False
+
 
 class Permission(StrEnum):
     # EU operations
@@ -203,7 +210,31 @@ _rbac_lock = threading.Lock()
 
 
 def get_rbac_manager() -> RBACManager:
+    """Get the singleton RBACManager instance.
+
+    Uses DI container if available, otherwise falls back to global singleton.
+
+    Returns:
+        The RBACManager singleton instance
+    """
     global _rbac_manager  # noqa: PLW0603
+
+    # Try DI container first
+    if HAS_DI_CONTAINER:
+        try:
+            container = DIContainer.get_instance()
+            if container.is_registered(RBACManager):
+                return container.resolve(RBACManager)
+            # Register and return
+            container.register_singleton(RBACManager, RBACManager)
+            manager = container.resolve(RBACManager)
+            _rbac_manager = manager  # Keep global reference for compatibility
+            return manager
+        except Exception:  # noqa: BLE001
+            # Fall back to global singleton on error
+            pass
+
+    # Legacy global singleton implementation
     with _rbac_lock:
         if _rbac_manager is None:
             _rbac_manager = RBACManager()

@@ -38,6 +38,7 @@ Usage::
     action = engine.select_action("task_complex")
 """
 
+import json
 import logging
 import random
 import sqlite3
@@ -208,9 +209,90 @@ class MEMRLEngine(BaseMembrane if BaseMembrane is not object else object):
             self._q.clear()
             self._replay_buffer.clear()
 
+    def export_policy_as_archetype(
+        self,
+        archetype_name: str = "memrl_policy",
+        top_k: int = 10,
+        min_q_value: float = 0.5,
+    ) -> dict:
+        """Serialize top Q-table strategies into an archetype and commit it.
+
+        Args:
+            archetype_name: Logical name for the generated archetype.
+            top_k: Number of top strategies to consider.
+            min_q_value: Minimum Q-value threshold for inclusion.
+
+        Returns:
+            Status dict with ``"status"`` key (``"committed"`` or ``"skipped"``).
+        """
+        strategies = self.top_strategies(top_k)
+        strategies = [s for s in strategies if s["q_value"] >= min_q_value]
+
+        if not strategies:
+            return {"status": "skipped", "reason": "no strategies above threshold"}
+
+        archetype_code = self._generate_archetype_code(archetype_name, strategies)
+
+        try:
+            import importlib
+            mod = importlib.import_module(
+                "organs.D_Genesis.organs.archetype_extractor",
+            )
+            extractor = mod.ArchetypeExtractor()
+            success = extractor.commit_archetype(archetype_code, archetype_name)
+            if not success:
+                _log.warning("MEMRL: archetype commit returned False for '%s'", archetype_name)
+        except Exception:
+            _log.exception("MEMRL: failed to commit archetype '%s'", archetype_name)
+            return {"status": "error", "reason": "commit failed"}
+
+        return {
+            "status": "committed",
+            "archetype_name": archetype_name,
+            "strategy_count": len(strategies),
+        }
+
     # ------------------------------------------------------------------
     # Internal
     # ------------------------------------------------------------------
+
+    def _generate_archetype_code(self, name: str, strategies: list[dict]) -> str:
+        """Generate Python archetype source encoding the learned policy."""
+        return (
+            f'# ---\n'
+            f'# domain: D-Genesis\n'
+            f'# layer: archetype\n'
+            f'# status: auto-generated\n'
+            f'# source: memrl_engine\n'
+            f'# ---\n'
+            f'"""Auto-generated RL policy archetype: {name}\n'
+            f'\n'
+            f'Generated from MEMRLEngine Q-table with {len(strategies)} top strategies.\n'
+            f'"""\n'
+            f'from __future__ import annotations\n'
+            f'\n'
+            f'POLICY_NAME = "{name}"\n'
+            f'STRATEGY_COUNT = {len(strategies)}\n'
+            f'\n'
+            f'# Learned state\u2192action mappings (sorted by Q-value descending)\n'
+            f'STRATEGIES: list[dict] = {json.dumps(strategies, indent=2)}\n'
+            f'\n'
+            f'\n'
+            f'def select_action(state: str, default: str = "explore") -> str:\n'
+            f'    """Select best action for given state based on learned policy."""\n'
+            f'    for s in STRATEGIES:\n'
+            f'        if s["state"] == state:\n'
+            f'            return s["action"]\n'
+            f'    return default\n'
+            f'\n'
+            f'\n'
+            f'def get_q_value(state: str, action: str) -> float:\n'
+            f'    """Get Q-value for a state-action pair."""\n'
+            f'    for s in STRATEGIES:\n'
+            f'        if s["state"] == state and s["action"] == action:\n'
+            f'            return s["q_value"]\n'
+            f'    return 0.0\n'
+        )
 
     def _get_q(self, state: str, action: str) -> float:
         return self._q.get(state, {}).get(action, 0.0)

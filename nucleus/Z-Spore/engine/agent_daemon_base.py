@@ -750,9 +750,9 @@ class AgentDaemonBase(ISynapseWorker):
             ImportError: If the canonical syntax_auditor module cannot be imported.
         """
         if self._syntax_auditor is None:
-            SyntaxAuditor = __import__(  # cross-layer: deferred to avoid nucleus→organ reverse import
-                "organs.D_Immunity.organs.syntax_auditor", fromlist=["SyntaxAuditor"]
-            ).SyntaxAuditor
+            # Cross-layer deferred import to avoid nucleus→organ reverse import
+            from organs.D_Immunity.organs.syntax_auditor import SyntaxAuditor
+
             self._syntax_auditor = SyntaxAuditor()
         return self._syntax_auditor
 

@@ -30,6 +30,13 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+# DI Container support
+try:
+    from nucleus.Z_Microkernel.infrastructure.di_container import DIContainer
+    HAS_DI_CONTAINER = True
+except ImportError:
+    HAS_DI_CONTAINER = False
+
 __all__ = ["AgentRole", "RoleRegistry", "get_role_registry"]
 
 _log = logging.getLogger(__name__)
@@ -301,6 +308,24 @@ _registry: RoleRegistry | None = None
 def get_role_registry() -> RoleRegistry:
     """Return (and lazily initialise) the process-level :class:`RoleRegistry` singleton."""
     global _registry  # noqa: PLW0603
+
+    # Try DI container first
+    if HAS_DI_CONTAINER:
+        try:
+            container = DIContainer.get_instance()
+            if container.is_registered(RoleRegistry):
+                return container.resolve(RoleRegistry)
+            # Register and return
+            container.register_singleton(RoleRegistry, RoleRegistry)
+            registry = container.resolve(RoleRegistry)
+            registry.load()
+            _registry = registry  # Keep global reference for compatibility
+            return registry
+        except Exception:  # noqa: BLE001
+            # Fall back to global singleton on error
+            pass
+
+    # Legacy global singleton implementation
     if _registry is None:
         _registry = RoleRegistry()
         _registry.load()

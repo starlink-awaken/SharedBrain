@@ -11,12 +11,6 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-# [Evolution V4] Import kernel-level provider interfaces
-try:
-    from nucleus.Z_Microkernel.organs.microkernel.llm_provider import LLMProvider
-except ImportError:
-    class LLMProvider: pass # Stub for TDD
-
 _log = logging.getLogger(__name__)
 
 class InferenceOracle:
