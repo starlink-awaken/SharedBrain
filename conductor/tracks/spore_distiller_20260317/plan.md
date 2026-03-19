@@ -20,13 +20,13 @@
 - [x] Task: Conductor - User Manual Verification .Phase 2: Distillation & Integration' (Protocol in workflow.md)
 
 ## Phase 3: Dynamic Governance & Persistence
-- [ ] Task: Implement "Multi-mode Governance Gate".
+- [x] Task: Implement "Multi-mode Governance Gate" (a1d6b52).
     - [ ] Write unit tests for risk assessment logic (complexity vs. utility).
     - [ ] Implement `_assess_risk` and delegation to `CommitteeHall`.
-- [ ] Task: Implement genomic persistence.
+- [x] Task: Implement genomic persistence (a1d6b52).
     - [ ] Write tests for safe file writing to `nucleus/Z-Spore/archetypes/cells/`.
     - [ ] Implement `_commit_to_genome` with `distilled_` prefix.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Governance & Persistence' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification .Phase 3: Governance & Persistence' (Protocol in workflow.md)
 
 ## Phase 4: Autonomous Lifecycle
 - [ ] Task: Integrate `SporeDistiller` into the system heartbeat.
