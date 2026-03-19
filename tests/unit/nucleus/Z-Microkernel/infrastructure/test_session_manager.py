@@ -3,14 +3,14 @@ Tests for nucleus.Z_Microkernel.infrastructure.session.session_manager
 """
 from __future__ import annotations
 
-import json
 import os
-import pytest
-import tempfile
 import shutil
+import tempfile
 
-from nucleus.Z_Microkernel.infrastructure.session.session_manager import SessionManager
+import pytest
+
 from nucleus.interfaces.role import Role
+from nucleus.Z_Microkernel.infrastructure.session.session_manager import SessionManager
 
 
 @pytest.fixture
@@ -33,7 +33,7 @@ class TestSessionManager:
 
     def test_init_creates_database_table(self, temp_db_path):
         """Test that initialization creates sessions table."""
-        manager = SessionManager(storage_path=temp_db_path)
+        _manager = SessionManager(storage_path=temp_db_path)  # noqa: F841
         # Verify table exists by trying to query it
         import sqlite3
         conn = sqlite3.connect(temp_db_path)
@@ -135,7 +135,7 @@ class TestSessionManagerIntegration:
             try:
                 sid = manager.create_session({"role": "test"})
                 session_ids.append(sid)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         threads = [threading.Thread(target=create_session) for _ in range(5)]

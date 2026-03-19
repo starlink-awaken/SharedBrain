@@ -262,7 +262,7 @@ class VectorSyncManager:
         # 这里是一个示例接口，实际实现取决于具体的向量数据库
         try:
             vectors = []
-            for item, embedding in zip(items, embeddings):
+            for item, embedding in zip(items, embeddings, strict=False):
                 vectors.append(
                     {
                         "id": f"knowledge_{item['id']}",
@@ -280,7 +280,7 @@ class VectorSyncManager:
             if hasattr(self.vector_db, "upsert"):
                 await self.vector_db.upsert(vectors)
             else:
-                _log.debug(f"[VectorSync] VectorDB upsert skipped (no upsert method)")
+                _log.debug("[VectorSync] VectorDB upsert skipped (no upsert method)")
 
         except Exception as e:  # noqa: BLE001
             _log.warning(f"[VectorSync] VectorDB storage failed: {e}")

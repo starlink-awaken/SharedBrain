@@ -15,7 +15,8 @@ from __future__ import annotations
 
 import logging
 import threading
-from typing import Any, Callable, Dict, Optional, Type, TypeVar
+from collections.abc import Callable
+from typing import Any, TypeVar
 
 _log = logging.getLogger(__name__)
 
@@ -35,19 +36,19 @@ class DIContainer:
         audit_log = container.resolve(AuditLog)
     """
 
-    _instance: Optional['DIContainer'] = None
+    _instance: DIContainer | None = None
     _class_lock: threading.Lock = threading.Lock()
 
     def __init__(self) -> None:
         """Private constructor - use get_instance() instead."""
         if not hasattr(self, '_initialized'):
-            self._registry: Dict[Type, object] = {}
-            self._factories: Dict[Type, Callable[[], object]] = {}
+            self._registry: dict[type, object] = {}
+            self._factories: dict[type, Callable[[], object]] = {}
             self._lock: threading.RLock = threading.RLock()
             self._initialized = True
 
     @classmethod
-    def get_instance(cls) -> 'DIContainer':
+    def get_instance(cls) -> DIContainer:
         """
         Get the singleton DIContainer instance.
 
@@ -77,7 +78,7 @@ class DIContainer:
                 cls._instance = None
                 _log.debug("DIContainer reset")
 
-    def register(self, interface: Type[T], implementation: T) -> None:
+    def register(self, interface: type[T], implementation: T) -> None:
         """
         Register a direct instance implementation.
 
@@ -96,7 +97,7 @@ class DIContainer:
 
     def register_singleton(
         self,
-        interface: Type[T],
+        interface: type[T],
         factory: Callable[[], T]
     ) -> None:
         """
@@ -117,7 +118,7 @@ class DIContainer:
             self._factories[interface] = factory
             _log.debug(f"Registered singleton factory for {interface.__name__}")
 
-    def resolve(self, interface: Type[T]) -> T:
+    def resolve(self, interface: type[T]) -> T:
         """
         Resolve an interface to its implementation.
 
@@ -154,7 +155,7 @@ class DIContainer:
                 f"Did you forget to call register() or register_singleton()?"
             )
 
-    def is_registered(self, interface: Type) -> bool:
+    def is_registered(self, interface: type) -> bool:
         """
         Check if an interface is registered.
 
@@ -167,7 +168,7 @@ class DIContainer:
         with self._lock:
             return interface in self._registry or interface in self._factories
 
-    def get_stats(self) -> Dict[str, Any]:
+    def get_stats(self) -> dict[str, Any]:
         """
         Get container statistics.
 
@@ -191,16 +192,16 @@ def get_container() -> DIContainer:
     return DIContainer.get_instance()
 
 
-def register_service(interface: Type[T], implementation: T) -> None:
+def register_service(interface: type[T], implementation: T) -> None:  # noqa: UP047
     """Register a service instance."""
     get_container().register(interface, implementation)
 
 
-def register_singleton_service(interface: Type[T], factory: Callable[[], T]) -> None:
+def register_singleton_service(interface: type[T], factory: Callable[[], T]) -> None:  # noqa: UP047
     """Register a singleton factory."""
     get_container().register_singleton(interface, factory)
 
 
-def resolve_service(interface: Type[T]) -> T:
+def resolve_service(interface: type[T]) -> T:  # noqa: UP047
     """Resolve a service interface."""
     return get_container().resolve(interface)

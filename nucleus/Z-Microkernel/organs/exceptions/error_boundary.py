@@ -33,7 +33,7 @@ from dataclasses import dataclass, field
 from threading import local
 from typing import Any
 
-# DI容器支持 - 老王我把这个SB全局变量改成DI
+# DI container support — lazy fallback to module-level singletons
 try:
     from nucleus.Z_Microkernel.infrastructure.di_container import get_container
     _di_container = get_container()
@@ -205,7 +205,7 @@ def _get_global_boundaries() -> dict[str, ErrorBoundary]:
     if _USE_DI:
         try:
             return _di_container.resolve(dict)  # type: ignore
-        except Exception:
+        except Exception:  # noqa: BLE001
             pass
     return _global_boundaries
 

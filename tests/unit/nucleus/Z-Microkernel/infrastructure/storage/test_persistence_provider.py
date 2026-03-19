@@ -4,12 +4,13 @@ Tests for nucleus.Z_Microkernel.infrastructure.storage.persistence_provider
 from __future__ import annotations
 
 import os
-import pytest
-import tempfile
 import shutil
-import time
-import threading
 import sqlite3
+import tempfile
+import threading
+import time
+
+import pytest
 
 from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import (
     AsyncDBQueue,
@@ -103,7 +104,7 @@ class TestAsyncDBQueue:
             try:
                 for i in range(5):
                     queue.execute_async("INSERT INTO test VALUES (?)", (f"{thread_id}_{i}",))
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         threads = [threading.Thread(target=write_tasks, args=(i,)) for i in range(3)]
@@ -229,7 +230,7 @@ class TestPersistenceProvider:
             try:
                 queue = PersistenceProvider.get_async_queue(temp_db_path)
                 assert queue is not None
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         threads = [threading.Thread(target=get_queue, args=(i,)) for i in range(5)]

@@ -15,7 +15,7 @@ Tags:
   - fast-start
 ---
 
-艹，老王我设计的这个SB模块让用户不用等那个慢吞吞的daemon启动！
+Quick executor — fast-start mode that bypasses full daemon startup.
 """
 
 from __future__ import annotations
@@ -451,7 +451,7 @@ class QuickExec:
         """
         从意图解析能力URI
 
-        简单的关键词匹配 - 老王我先用基础实现，后面可以搞个LLM增强版
+        简单的关键词匹配，后续可用 LLM 增强
         """
         intent_lower = intent.lower()
 
@@ -484,13 +484,16 @@ class QuickExec:
 
 
 # ---------------------------------------------------------------------------
-# 单例实例管理 - 老王我迁移到DI容器
+# Singleton management via DI container
 # ---------------------------------------------------------------------------
 
 def get_quick_exec() -> QuickExec:
-    """获取快速执行器单例 - 通过DI容器管理"""
+    """Return the QuickExec singleton via DI container."""
     # 延迟导入避免循环依赖
-    from nucleus.Z_Microkernel.infrastructure.di_container import register_singleton_service, resolve_service
+    from nucleus.Z_Microkernel.infrastructure.di_container import (
+        register_singleton_service,
+        resolve_service,
+    )
 
     try:
         return resolve_service(QuickExec)

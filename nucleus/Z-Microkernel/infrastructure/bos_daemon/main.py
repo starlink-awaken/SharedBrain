@@ -169,7 +169,7 @@ metrics = _Metrics()
 # Subsystem readiness checks
 # ---------------------------------------------------------------------------
 
-# DI容器支持 - 老王我把这个SB全局变量改成DI
+# DI container support — lazy fallback to module-level singletons
 try:
     from nucleus.Z_Microkernel.infrastructure.di_container import get_container
     _di_container = get_container()
@@ -184,7 +184,7 @@ def _get_health_checks() -> dict[str, bool]:
     if _USE_DI:
         try:
             return _di_container.resolve(dict)  # type: ignore
-        except Exception:
+        except Exception:  # noqa: BLE001
             pass
     return _health_checks
 

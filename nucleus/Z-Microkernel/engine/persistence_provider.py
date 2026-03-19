@@ -36,7 +36,7 @@ from collections.abc import Generator
 
 _log = logging.getLogger(__name__)
 
-# DI容器支持 - 老王我把这些SB全局变量改成DI
+# DI container support — lazy fallback to module-level singletons
 try:
     from nucleus.Z_Microkernel.infrastructure.di_container import get_container
     _di_container = get_container()
@@ -57,25 +57,25 @@ class _NoopQueue:
     def join(self) -> None:
         pass
 
-# 老王我用DI容器管理这些SB全局变量
+# Module-level singletons (fallback when DI container unavailable)
 _queues: dict[str, _NoopQueue] = {}
 _MEMORY_CONNECTIONS: dict[str, sqlite3.Connection] = {}
 
 def _get_queues() -> dict[str, _NoopQueue]:
-    """获取队列字典 - DI容器兼容层"""
+    """Queue dict accessor with DI fallback."""
     if _USE_DI:
         try:
             return _di_container.resolve(dict)  # type: ignore
-        except Exception:
+        except Exception:  # noqa: BLE001
             pass
     return _queues
 
 def _get_memory_connections() -> dict[str, sqlite3.Connection]:
-    """获取内存连接字典 - DI容器兼容层"""
+    """Memory connection dict accessor with DI fallback."""
     if _USE_DI:
         try:
             return _di_container.resolve(dict)  # type: ignore
-        except Exception:
+        except Exception:  # noqa: BLE001
             pass
     return _MEMORY_CONNECTIONS
 

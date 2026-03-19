@@ -35,7 +35,7 @@ import os
 import shutil
 import subprocess
 
-# DI Container support - 老王我把这个SB全局单例改成DI
+# DI Container support — prefer DI singleton over module-level global
 try:
     from nucleus.Z_Microkernel.infrastructure.di_container import DIContainer as _DIContainer
     HAS_DI_CONTAINER = True
@@ -154,7 +154,7 @@ class _ManagerFacade:
     _instance: WorkspaceManager | None = None
 
     def _get(self) -> WorkspaceManager:
-        # Try DI container first - 老王我优先用DI
+        # Try DI container first
         if HAS_DI_CONTAINER and DIContainer is not None:
             try:
                 container = DIContainer.get_instance()

@@ -5,8 +5,9 @@ Coverage for the lightweight DI container in infrastructure layer.
 """
 from __future__ import annotations
 
-import pytest
 import threading
+
+import pytest
 
 from nucleus.Z_Microkernel.infrastructure.di_container import (
     DIContainer,
@@ -15,7 +16,6 @@ from nucleus.Z_Microkernel.infrastructure.di_container import (
     register_singleton_service,
     resolve_service,
 )
-
 
 # =============================================================================
 # Test Fixtures
@@ -425,7 +425,7 @@ class TestThreadSafety:
         def register_service_thread(service_class):
             try:
                 container.register(service_class, service_class())
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         threads = [
@@ -452,7 +452,7 @@ class TestThreadSafety:
         def resolve_thread():
             try:
                 instances.append(container.resolve(MockService))
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         threads = [threading.Thread(target=resolve_thread) for _ in range(10)]

@@ -278,8 +278,11 @@ class SimpleRoleExecutor:
 
 def get_role_execution_engine() -> RoleExecutionEngine:
     """Return the global RoleExecutionEngine singleton via DI container."""
-    # 延迟导入避免循环依赖 - 老王我聪明吧！
-    from nucleus.Z_Microkernel.infrastructure.di_container import register_singleton_service, resolve_service
+    # Lazy import to avoid circular dependency
+    from nucleus.Z_Microkernel.infrastructure.di_container import (
+        register_singleton_service,
+        resolve_service,
+    )
 
     try:
         return resolve_service(RoleExecutionEngine)
