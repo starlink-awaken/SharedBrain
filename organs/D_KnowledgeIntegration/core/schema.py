@@ -1,3 +1,8 @@
+# ---
+# domain: D-KnowledgeIntegration
+# layer: organ
+# status: active
+# ---
 """
 数据库Schema定义模块
 

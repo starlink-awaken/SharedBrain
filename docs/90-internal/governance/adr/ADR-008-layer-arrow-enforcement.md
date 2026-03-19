@@ -64,7 +64,7 @@ from organs.D_Economy.organs.energy_ledger import EnergyLedger  # noqa: PLC0415
 # Or with TYPE_CHECKING guard for pure type hints:
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
-    from organs.D_Governance.organs.thinking_paths import ThinkingPath
+    from organs.D-Governance.organs.thinking_paths import ThinkingPath
 ```
 
 The `# noqa: PLC0415` suppressor marks every intentional cross-domain import,

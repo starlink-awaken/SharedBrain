@@ -147,7 +147,7 @@ mv D-Harvest D_Harvest
 ```python
 # Change all relative imports to absolute
 # From: from ..extractors.base import X
-# To: from organs.D_Harvest.extractors.base import X
+# To: from organs.D-Harvest.extractors.base import X
 # Breaks package portability
 ```
 

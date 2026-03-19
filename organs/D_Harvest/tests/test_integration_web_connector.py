@@ -1,3 +1,10 @@
+# ---
+# domain: D-Harvest
+# layer: organ
+# status: test
+# ---
+from __future__ import annotations
+
 """
 WebSourceConnector集成测试 - 验证orchestrator与connector的完整集成
 测试真正的端到端数据收割流程

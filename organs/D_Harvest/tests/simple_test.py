@@ -1,3 +1,10 @@
+# ---
+# domain: D-Harvest
+# layer: organ
+# status: test
+# ---
+from __future__ import annotations
+
 """
 Simple integration test for D-Harvest components
 Uses direct imports to avoid hyphenated directory name issues

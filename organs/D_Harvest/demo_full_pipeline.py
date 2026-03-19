@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# ---
+# domain: D-Harvest
+# layer: organ
+# status: demo
+# ---
+from __future__ import annotations
+
 """
 D-Harvest 知识收割系统 - 完整流程演示
 ======================

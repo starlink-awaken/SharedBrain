@@ -1,3 +1,10 @@
+# ---
+# domain: D-Harvest
+# layer: organ
+# status: active
+# ---
+from __future__ import annotations
+
 """
 HTML Content Extractor - Extracts structured knowledge from HTML
 Implements adaptive parsing with fallback strategies for diverse website structures

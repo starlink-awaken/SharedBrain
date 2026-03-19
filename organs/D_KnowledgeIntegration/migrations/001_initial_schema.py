@@ -1,3 +1,8 @@
+# ---
+# domain: D-KnowledgeIntegration
+# layer: organ
+# status: active
+# ---
 """
 Alembic迁移脚本 - D_KnowledgeIntegration数据库迁移
 

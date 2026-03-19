@@ -1,3 +1,8 @@
+# ---
+# domain: D-KnowledgeIntegration
+# layer: organ
+# status: active
+# ---
 """
 时效性管理服务实现
 

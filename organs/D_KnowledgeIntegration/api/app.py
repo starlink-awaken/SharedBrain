@@ -1,3 +1,8 @@
+# ---
+# domain: D-KnowledgeIntegration
+# layer: organ
+# status: active
+# ---
 """
 FastAPI应用框架 - D_KnowledgeIntegration API服务
 

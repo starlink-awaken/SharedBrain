@@ -1,3 +1,8 @@
+# ---
+# domain: D-KnowledgeIntegration
+# layer: organ
+# status: active
+# ---
 """
 行为优化器 - BehaviorOptimizer实现
 

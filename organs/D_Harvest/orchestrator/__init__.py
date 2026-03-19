@@ -1,3 +1,10 @@
+# ---
+# domain: D-Harvest
+# layer: organ
+# status: active
+# ---
+from __future__ import annotations
+
 """
 知识收割编排器 - 支持故障恢复与生产级增强
 """
@@ -7,7 +14,7 @@ import os
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from ..extractors.base import IContentExtractor
@@ -41,7 +48,7 @@ class HarvestCheckpoint:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> 'HarvestCheckpoint':
+    def from_dict(cls, data: dict) -> HarvestCheckpoint:
         """Create from dictionary"""
         return cls(**data)
 
@@ -70,16 +77,16 @@ class HarvestOrchestrator:
     """知识收割编排器 - 支持故障恢复与生产级增强"""
 
     def __init__(self,
-                 source_registry: 'SourceRegistry',
-                 content_extractor: 'IContentExtractor',
-                 quality_gate: 'QualityGate',
-                 knowledge_store: Optional['KnowledgeStore'] = None,
+                 source_registry: SourceRegistry,
+                 content_extractor: IContentExtractor,
+                 quality_gate: QualityGate,
+                 knowledge_store: KnowledgeStore | None = None,
                  checkpoint_dir: Path | None = None,
-                 retry_executor: Optional['RetryExecutor'] = None,
-                 rate_limiter: Optional['RateLimiter'] = None,
-                 deduplicator: Optional['ContentDeduplicator'] = None,
-                 error_classifier: Optional['ErrorClassifier'] = None,
-                 version_tracker: Optional['ContentVersionTracker'] = None):
+                 retry_executor: RetryExecutor | None = None,
+                 rate_limiter: RateLimiter | None = None,
+                 deduplicator: ContentDeduplicator | None = None,
+                 error_classifier: ErrorClassifier | None = None,
+                 version_tracker: ContentVersionTracker | None = None):
         """
         Initialize orchestrator with production enhancements
 
@@ -116,7 +123,7 @@ class HarvestOrchestrator:
         self.error_classifier = error_classifier or ErrorClassifier()
         self.version_tracker = version_tracker or ContentVersionTracker()
 
-    def _get_connector(self, source: 'DataSource'):
+    def _get_connector(self, source: DataSource):
         """
         获取数据源的connector实例
 

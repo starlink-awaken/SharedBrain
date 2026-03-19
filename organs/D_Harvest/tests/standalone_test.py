@@ -1,3 +1,10 @@
+# ---
+# domain: D-Harvest
+# layer: organ
+# status: test
+# ---
+from __future__ import annotations
+
 """
 Standalone integration test - bypasses all Python import issues
 Loads modules directly from files using exec()

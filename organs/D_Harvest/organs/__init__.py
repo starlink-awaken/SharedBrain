@@ -1,3 +1,10 @@
+# ---
+# domain: D-Harvest
+# layer: organ
+# status: active
+# ---
+from __future__ import annotations
+
 """
 D-Harvest Organs模块
 

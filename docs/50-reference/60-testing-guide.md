@@ -337,7 +337,7 @@ class TestE2EDomainIntegration:
 
     def test_governance_to_execution():
         """Test governance actions in E2E."""
-        from organs.D_Governance.organs.e2e_self_governance import SelfGovernance
+        from organs.D-Governance.organs.e2e_self_governance import SelfGovernance
 
         # Record governance decision
         governor = SelfGovernance(":governance:")

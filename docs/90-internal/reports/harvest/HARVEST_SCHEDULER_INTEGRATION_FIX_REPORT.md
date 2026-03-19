@@ -45,11 +45,11 @@ def harvest_external_sources(
 **核心逻辑**:
 ```python
 # 导入D_Harvest组件
-from organs.D_Harvest.orchestrator import HarvestOrchestrator
-from organs.D_Harvest.sources.registry import SourceRegistry
-from organs.D_Harvest.storage.knowledge_store import KnowledgeStore
-from organs.D_Harvest.extractors.html_extractor import HtmlContentExtractor
-from organs.D_Harvest.quality.gate import QualityGate
+from organs.D-Harvest.orchestrator import HarvestOrchestrator
+from organs.D-Harvest.sources.registry import SourceRegistry
+from organs.D-Harvest.storage.knowledge_store import KnowledgeStore
+from organs.D-Harvest.extractors.html_extractor import HtmlContentExtractor
+from organs.D-Harvest.quality.gate import QualityGate
 
 # 初始化组件并执行harvest
 orchestrator = HarvestOrchestrator(...)
@@ -106,8 +106,8 @@ assert 'source_ids' in sig.parameters
 assert 'limit' in sig.parameters
 
 # 3. D_Harvest组件导入验证
-from organs.D_Harvest.orchestrator import HarvestOrchestrator
-from organs.D_Harvest.sources.registry import SourceRegistry
+from organs.D-Harvest.orchestrator import HarvestOrchestrator
+from organs.D-Harvest.sources.registry import SourceRegistry
 # ... 所有组件导入成功
 
 # 4. 调度任务注册验证
@@ -148,7 +148,7 @@ pytest tests/unit/test_m11_harvest_scheduler_scheduling.py
 ### 基础使用
 
 ```python
-from organs.D_Governance.organs.harvest_scheduler import HarvestScheduler
+from organs.D-Governance.organs.harvest_scheduler import HarvestScheduler
 
 # 创建调度器实例
 scheduler = HarvestScheduler()

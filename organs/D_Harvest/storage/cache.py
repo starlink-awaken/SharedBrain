@@ -1,3 +1,10 @@
+# ---
+# domain: D-Harvest
+# layer: organ
+# status: active
+# ---
+from __future__ import annotations
+
 """
 Embedding cache layer to reduce API dependence
 
@@ -35,7 +42,7 @@ class CachedEmbedding:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> 'CachedEmbedding':
+    def from_dict(cls, data: dict) -> CachedEmbedding:
         """Create from dictionary"""
         return cls(**data)
 

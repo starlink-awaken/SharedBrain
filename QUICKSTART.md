@@ -23,7 +23,7 @@ cd SharedBrain
 pip install -r requirements.txt
 
 # 3. 验证安装
-python -c "from organs.D_Harvest.orchestrator import HarvestOrchestrator; print('✓ D-Harvest 安装成功')"
+python -c "from organs.D-Harvest.orchestrator import HarvestOrchestrator; print('✓ D-Harvest 安装成功')"
 ```
 
 ---
@@ -34,9 +34,9 @@ python -c "from organs.D_Harvest.orchestrator import HarvestOrchestrator; print(
 
 ```python
 import asyncio
-from organs.D_Harvest.sources.connectors import WebSourceConnector, WebSourceConfig
-from organs.D_Harvest.extractors.html import HtmlContentExtractor
-from organs.D_Harvest.storage.knowledge_store import KnowledgeStore
+from organs.D-Harvest.sources.connectors import WebSourceConnector, WebSourceConfig
+from organs.D-Harvest.extractors.html import HtmlContentExtractor
+from organs.D-Harvest.storage.knowledge_store import KnowledgeStore
 
 async def harvest_webpage():
     # 配置数据源
@@ -69,7 +69,7 @@ asyncio.run(harvest_webpage())
 ### 示例 2: 抓取 API 数据
 
 ```python
-from organs.D_Harvest.sources.connectors import ApiSourceConnector, ApiSourceConfig
+from organs.D-Harvest.sources.connectors import ApiSourceConnector, ApiSourceConfig
 
 async def harvest_api():
     # 配置 API 数据源
@@ -99,11 +99,11 @@ asyncio.run(harvest_api())
 ### 示例 3: 使用编排器
 
 ```python
-from organs.D_Harvest.orchestrator import HarvestOrchestrator
-from organs.D_Harvest.sources.registry import SourceRegistry
-from organs.D_Harvest.extractors.html import HtmlContentExtractor
-from organs.D_Harvest.quality.gate import QualityGate
-from organs.D_Harvest.storage.knowledge_store import KnowledgeStore
+from organs.D-Harvest.orchestrator import HarvestOrchestrator
+from organs.D-Harvest.sources.registry import SourceRegistry
+from organs.D-Harvest.extractors.html import HtmlContentExtractor
+from organs.D-Harvest.quality.gate import QualityGate
+from organs.D-Harvest.storage.knowledge_store import KnowledgeStore
 
 async def harvest_with_orchestrator():
     # 注册数据源

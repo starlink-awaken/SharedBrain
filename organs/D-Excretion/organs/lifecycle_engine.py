@@ -34,8 +34,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane

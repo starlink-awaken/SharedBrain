@@ -32,7 +32,7 @@
 def harvest_adrs(self, limit: int = 50) -> list[HarvestEntry]:
     """Harvest ADR records from SQLiteADRStorage and index new ones."""
     try:
-        from organs.D_Governance.organs.adr_storage import SQLiteADRStorage
+        from organs.D-Governance.organs.adr_storage import SQLiteADRStorage
         storage = _SQLiteADRStorage()
         adrs = storage.list()[:limit]
     except (ImportError, sqlite3.Error, OSError) as exc:
@@ -235,7 +235,7 @@ class KnowledgeFreshness:
    ```python
    # D_Governance.HarvestScheduler需要
    def harvest_external_sources(self):
-       from organs.D_Harvest import HarvestOrchestrator
+       from organs.D-Harvest import HarvestOrchestrator
        orchestrator = HarvestOrchestrator(...)
        # 调用D_Harvest获取外部数据
        external_knowledge = await orchestrator.harvest_cycle(source_id)
@@ -246,7 +246,7 @@ class KnowledgeFreshness:
    ```python
    # D_Memory.MemoryHarvestScheduler需要
    def consolidate_external_knowledge(self):
-       from organs.D_Harvest.organs.factgraph_importer import FactGraphImporter
+       from organs.D-Harvest.organs.factgraph_importer import FactGraphImporter
        importer = FactGraphImporter(fact_graph)
        # 将D_Harvest数据导入FactGraph
        result = await importer.import_recent_harvests(limit=100)

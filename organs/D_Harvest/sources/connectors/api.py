@@ -1,3 +1,10 @@
+# ---
+# domain: D-Harvest
+# layer: organ
+# status: active
+# ---
+from __future__ import annotations
+
 """
 API Source Connector - Fetches content from REST APIs
 Implements adaptive fetching with authentication, headers, pagination, and error handling
@@ -28,7 +35,7 @@ class HTTPClientPool:
     _pool: dict[str, httpx.AsyncClient] = {}
 
     @classmethod
-    def get_client(cls, config: 'ApiSourceConfig') -> httpx.AsyncClient:
+    def get_client(cls, config: ApiSourceConfig) -> httpx.AsyncClient:
         """
         获取或创建共享的HTTP客户端
 

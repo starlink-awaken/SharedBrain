@@ -13,8 +13,8 @@ import sqlite3
 import time
 import uuid
 
-from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 _log = logging.getLogger(__name__)
 

@@ -1,3 +1,10 @@
+# ---
+# domain: D-Harvest
+# layer: organ
+# status: active
+# ---
+from __future__ import annotations
+
 """
 Web Source Connector - Fetches content from web URLs
 Implements adaptive fetching with timeout, retries, and error handling
@@ -42,7 +49,7 @@ class HTTPClientPool:
     _lock: asyncio.Lock = asyncio.Lock()
 
     @classmethod
-    async def get_client(cls, config: 'WebSourceConfig') -> httpx.AsyncClient:
+    async def get_client(cls, config: WebSourceConfig) -> httpx.AsyncClient:
         """
         获取或创建HTTP客户端（连接池）
 

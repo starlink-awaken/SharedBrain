@@ -8,6 +8,7 @@ Layer: L3
 from __future__ import annotations
 
 import logging
+from abc import ABC, abstractmethod
 from contextlib import closing
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -119,24 +120,28 @@ class RoleRuntimeState:
 # =============================================================================
 
 
-class RoleRuntimeStateStorage:
+class RoleRuntimeStateStorage(ABC):
     """Role 运行时状态存储接口"""
 
+    @abstractmethod
     def get(self, role_id: str) -> RoleRuntimeState | None:
         """获取运行时状态"""
-        raise NotImplementedError
+        pass
 
+    @abstractmethod
     def save(self, state: RoleRuntimeState) -> bool:
         """保存运行时状态"""
-        raise NotImplementedError
+        pass
 
+    @abstractmethod
     def delete(self, role_id: str) -> bool:
         """删除运行时状态"""
-        raise NotImplementedError
+        pass
 
+    @abstractmethod
     def get_version(self, role_id: str) -> int:
         """获取版本号（用于乐观锁）"""
-        raise NotImplementedError
+        pass
 
 
 # =============================================================================

@@ -1,3 +1,10 @@
+# ---
+# domain: D-Harvest
+# layer: organ
+# status: test
+# ---
+from __future__ import annotations
+
 """
 质量门控集成测试 - 验证质量门控已正确集成到orchestrator数据流
 直接在D_Harvest目录下运行

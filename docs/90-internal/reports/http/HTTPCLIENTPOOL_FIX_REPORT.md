@@ -122,7 +122,7 @@ async def health_check(self) -> bool:
 
 ```bash
 # 1. HTTPClientPool类导入
-from organs.D_Harvest.sources.connectors.web import HTTPClientPool
+from organs.D-Harvest.sources.connectors.web import HTTPClientPool
 ✓ HTTPClientPool类导入成功
 
 # 2. 方法完整性验证

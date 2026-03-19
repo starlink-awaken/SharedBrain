@@ -1,3 +1,10 @@
+# ---
+# domain: D-Harvest
+# layer: organ
+# status: test
+# ---
+from __future__ import annotations
+
 """
 Integration tests for D-Harvest components
 Tests WebSourceConnector and HtmlContentExtractor together

@@ -461,12 +461,58 @@ class MembraneValidator:
         """
         评估条件表达式
 
-        使用安全的表达式评估方式
+        使用安全的表达式评估方式（AST解析+受限eval）
         """
         try:
-            # 安全评估条件表达式
-            # 实际实现应该使用更安全的表达式解析器
-            return eval(condition, {"__builtins__": {}}, context)
+            import ast
+
+            # 解析表达式为AST
+            try:
+                tree = ast.parse(condition, mode='eval')
+            except SyntaxError as e:
+                _log.error(f"Invalid condition syntax: {condition} - {e}")
+                return False
+
+            # 验证AST只包含安全的节点类型
+            allowed_nodes = (
+                ast.Expression, ast.Compare, ast.BoolOp, ast.BinOp,
+                ast.UnaryOp, ast.Name, ast.Constant, ast.Load,
+                ast.Eq, ast.NotEq, ast.Lt, ast.LtE, ast.Gt, ast.GtE,
+                ast.And, ast.Or, ast.Not, ast.Add, ast.Sub, ast.Mult,
+                ast.Div, ast.Mod, ast.Pow, ast.USub, ast.UAdd
+            )
+
+            for node in ast.walk(tree):
+                if not isinstance(node, allowed_nodes):
+                    _log.error(f"Unsafe node in condition: {type(node).__name__}")
+                    return False
+
+                # 检查函数调用（禁止）
+                if isinstance(node, ast.Call):
+                    _log.error("Function calls not allowed in conditions")
+                    return False
+
+                # 检查属性访问（禁止）
+                if isinstance(node, ast.Attribute):
+                    _log.error("Attribute access not allowed in conditions")
+                    return False
+
+            # 使用受限的环境进行eval
+            # 只允许布尔值和基本运算，不提供任何builtins
+            safe_globals = {
+                "__builtins__": {},
+                "True": True,
+                "False": False,
+                "None": None,
+            }
+
+            # 编译AST为代码对象并eval
+            code = compile(tree, '<string>', 'eval')
+            result = eval(code, safe_globals, context)
+
+            # 确保返回布尔值
+            return bool(result)
+
         except Exception as e:  # noqa: BLE001 — sandbox eval of user condition expression; eval may raise any exception
             _log.error(f"Failed to evaluate condition: {e}")
             return False

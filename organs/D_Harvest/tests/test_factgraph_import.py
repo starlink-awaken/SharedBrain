@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# ---
+# domain: D-Harvest
+# layer: organ
+# status: test
+# ---
+from __future__ import annotations
+
 """
 FactGraph知识导入测试
 

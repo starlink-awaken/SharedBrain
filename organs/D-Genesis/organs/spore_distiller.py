@@ -11,6 +11,7 @@ Summary: 'SporeDistiller: Autonomous reverse transcription of runtime experience
 
 from __future__ import annotations
 
+import importlib
 import json
 import logging
 from pathlib import Path
@@ -194,7 +195,8 @@ class SporeDistiller(BaseMembrane):
         代谢触发器：当系统能量 (EU) 充足时，自动启动提炼流程。
         """
         try:
-            from organs.D_Economy.organs.energy_ledger import EnergyLedger
+            _mod = importlib.import_module("organs.D_Economy.organs.energy_ledger")
+            EnergyLedger = _mod.EnergyLedger
             ledger = EnergyLedger()
             # 获取当前全局余额
             current_eu = ledger.get_balance()
@@ -234,7 +236,8 @@ class SporeDistiller(BaseMembrane):
         # 3. Handle Governance
         if risk_report["requires_deliberation"]:
             try:
-                from organs.D_Governance.organs.committee_hall import CommitteeHall
+                _mod = importlib.import_module("organs.D_Governance.organs.committee_hall")
+                CommitteeHall = _mod.CommitteeHall
                 committee = CommitteeHall()
                 rfc_id = committee.submit_rfc(
                     title=f"SporeDistiller: New Archetype '{component_name}'",

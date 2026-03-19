@@ -1,3 +1,10 @@
+# ---
+# domain: D-Harvest
+# layer: organ
+# status: active
+# ---
+from __future__ import annotations
+
 """
 API JSON Extractor - Extracts structured knowledge from API JSON responses
 Handles diverse JSON structures with configurable field mapping and nested data extraction
@@ -48,7 +55,7 @@ class JsonContentExtractor(IContentExtractor):
     def __init__(self, config: JsonExtractionConfig | None = None):
         self.config = config or JsonExtractionConfig()
 
-    async def extract(self, raw: 'RawContent') -> list[StructuredKnowledge]:
+    async def extract(self, raw: RawContent) -> list[StructuredKnowledge]:
         """从JSON内容中提取结构化知识"""
         # 解析JSON数据
         json_data = self._parse_json(raw)
@@ -60,7 +67,7 @@ class JsonContentExtractor(IContentExtractor):
         # 单个对象提取
         return [self._extract_single(json_data, raw)]
 
-    def _parse_json(self, raw: 'RawContent') -> Any:
+    def _parse_json(self, raw: RawContent) -> Any:
         """解析JSON数据"""
         if isinstance(raw.data, bytes):
             try:
@@ -87,7 +94,7 @@ class JsonContentExtractor(IContentExtractor):
 
         return False
 
-    def _extract_array(self, json_data: Any, raw: 'RawContent') -> list[StructuredKnowledge]:
+    def _extract_array(self, json_data: Any, raw: RawContent) -> list[StructuredKnowledge]:
         """从数组中提取多个知识对象"""
         items = json_data
 
@@ -116,7 +123,7 @@ class JsonContentExtractor(IContentExtractor):
     def _extract_single(
         self,
         json_data: dict,
-        raw: 'RawContent',
+        raw: RawContent,
         item_index: int | None = None
     ) -> StructuredKnowledge:
         """从单个JSON对象中提取知识"""
@@ -152,7 +159,7 @@ class JsonContentExtractor(IContentExtractor):
     def _extract_title(
         self,
         json_data: dict,
-        raw: 'RawContent',
+        raw: RawContent,
         item_index: int | None = None
     ) -> str:
         """提取标题"""
@@ -176,7 +183,7 @@ class JsonContentExtractor(IContentExtractor):
         # 从URI生成标题
         return self._title_from_uri(raw.uri)
 
-    def _extract_body(self, json_data: dict, raw: 'RawContent') -> str:
+    def _extract_body(self, json_data: dict, raw: RawContent) -> str:
         """提取正文内容"""
         # 优先使用配置的路径
         if self.config.field_mapping.body_path:
@@ -236,7 +243,7 @@ class JsonContentExtractor(IContentExtractor):
         else:
             return str(data)
 
-    def _extract_uri(self, json_data: dict, raw: 'RawContent') -> str:
+    def _extract_uri(self, json_data: dict, raw: RawContent) -> str:
         """提取URI"""
         # 优先使用配置的路径
         if self.config.field_mapping.uri_path:
@@ -257,7 +264,7 @@ class JsonContentExtractor(IContentExtractor):
     def _extract_metadata(
         self,
         json_data: dict,
-        raw: 'RawContent',
+        raw: RawContent,
         item_index: int | None = None
     ) -> dict:
         """提取元数据"""

@@ -37,9 +37,9 @@ D-Harvest系统已基本完成开发和集成，总体完成度达到**98%**。�
 **集成验证**:
 ```python
 # 三个调度器可以共存
-from organs.D_Governance.organs.harvest_scheduler import HarvestScheduler as GovHS
+from organs.D-Governance.organs.harvest_scheduler import HarvestScheduler as GovHS
 from organs.D_Memory.organs.harvest_scheduler import MemoryHarvestScheduler
-from organs.D_Harvest.scheduler import HarvestScheduler, HarvestSchedulerBridge
+from organs.D-Harvest.scheduler import HarvestScheduler, HarvestSchedulerBridge
 
 # 验证独立性
 assert GovHS is not MemoryHarvestScheduler

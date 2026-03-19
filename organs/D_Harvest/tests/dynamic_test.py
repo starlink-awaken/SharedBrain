@@ -1,3 +1,10 @@
+# ---
+# domain: D-Harvest
+# layer: organ
+# status: test
+# ---
+from __future__ import annotations
+
 """
 Dynamic import test for D-Harvest components
 Works around hyphenated directory names using importlib

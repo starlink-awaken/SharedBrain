@@ -1,3 +1,10 @@
+# ---
+# domain: D-Harvest
+# layer: organ
+# status: test
+# ---
+from __future__ import annotations
+
 """
 简单的WebSourceConnector fetch测试 - 测试基本的fetch功能
 """

@@ -1,3 +1,10 @@
+# ---
+# domain: D-Harvest
+# layer: organ
+# status: active
+# ---
+from __future__ import annotations
+
 """
 Content Versioning System
 
@@ -29,7 +36,7 @@ class ContentVersion:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, data: dict) -> 'ContentVersion':
+    def from_dict(cls, data: dict) -> ContentVersion:
         """Create from dictionary"""
         return cls(**data)
 

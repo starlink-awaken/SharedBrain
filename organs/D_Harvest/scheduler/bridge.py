@@ -1,3 +1,10 @@
+# ---
+# domain: D-Harvest
+# layer: organ
+# status: active
+# ---
+from __future__ import annotations
+
 """
 HarvestScheduler集成桥接层
 
@@ -31,7 +38,7 @@ class HarvestSchedulerBridge:
     """
 
     def __init__(self,
-                 d_harvest_orchestrator: 'HarvestOrchestrator',
+                 d_harvest_orchestrator: HarvestOrchestrator,
                  enable_governance_sync: bool = True,
                  enable_memory_sync: bool = True):
         """
@@ -82,7 +89,7 @@ class HarvestSchedulerBridge:
 
     async def sync_harvest_result(self,
                                   source_id: str,
-                                  result: 'HarvestResult') -> bool:
+                                  result: HarvestResult) -> bool:
         """
         将harvest结果同步到现有的知识管理系统
 
@@ -119,7 +126,7 @@ class HarvestSchedulerBridge:
 
     async def _sync_to_governance(self,
                                   source_id: str,
-                                  result: 'HarvestResult') -> None:
+                                  result: HarvestResult) -> None:
         """
         同步到Governance域的HarvestScheduler
 
@@ -179,7 +186,7 @@ class HarvestSchedulerBridge:
 
     async def _sync_to_memory(self,
                               source_id: str,
-                              result: 'HarvestResult') -> None:
+                              result: HarvestResult) -> None:
         """
         同步到Memory域的MemoryHarvestScheduler
 
@@ -199,7 +206,7 @@ class HarvestSchedulerBridge:
             _log.error(f"[HarvestSchedulerBridge] Memory同步失败: {e}")
             raise
 
-    def _compute_content_hash(self, source_id: str, result: 'HarvestResult') -> str:
+    def _compute_content_hash(self, source_id: str, result: HarvestResult) -> str:
         """计算harvest结果的content hash用于去重"""
         import hashlib
 

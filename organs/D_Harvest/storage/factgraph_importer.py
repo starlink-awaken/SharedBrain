@@ -1,3 +1,10 @@
+# ---
+# domain: D-Harvest
+# layer: organ
+# status: active
+# ---
+from __future__ import annotations
+
 """
 FactGraph知识导入器
 
@@ -33,7 +40,7 @@ class FactGraphImporter:
     NS_DC = "http://purl.org/dc/elements/1.1/"
     NS_RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
 
-    def __init__(self, knowledge_store: 'KnowledgeStore', fact_graph: 'FactGraph'):
+    def __init__(self, knowledge_store: KnowledgeStore, fact_graph: FactGraph):
         """
         初始化导入器
 

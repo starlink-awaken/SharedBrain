@@ -1,3 +1,10 @@
+# ---
+# domain: D-Harvest
+# layer: organ
+# status: active
+# ---
+from __future__ import annotations
+
 """
 内容提取器接口
 """
@@ -27,6 +34,6 @@ class IContentExtractor(ABC):
     """内容提取器接口"""
 
     @abstractmethod
-    async def extract(self, content: 'RawContent') -> list[StructuredKnowledge]:
+    async def extract(self, content: RawContent) -> list[StructuredKnowledge]:
         """提取结构化知识"""
         pass

@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# ---
+# domain: D-Harvest
+# layer: organ
+# status: test
+# ---
+from __future__ import annotations
+
 """
 Orchestrator端到端测试
 验证harvest()和harvest_all()方法的完整功能
