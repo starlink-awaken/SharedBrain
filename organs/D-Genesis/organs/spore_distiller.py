@@ -2,7 +2,7 @@
 ---
 Type: Organ
 Status: ACTIVE
-Version: 1.0.0
+Version: 1.1.0
 Owner: '@Prime'
 Layer: L3
 Summary: 'SporeDistiller: Autonomous reverse transcription of runtime experience into Z-Spore DNA.'
@@ -25,6 +25,13 @@ class SporeDistiller(BaseMembrane):
     [RFC-025] 孢子提炼器 (SporeDistiller)
     负责将 FactGraph 中的高频成功经验“逆转录”为 Z-Spore Archetypes。
     """
+
+    REVERSE_TRANSCRIPTION_AXIOM = (
+        "ACT-SYS-AX-RT-01: Reverse Transcription Axiom\n"
+        "1. Extract the core logic from runtime causal chains (facts).\n"
+        "2. Transform specific observations into reusable, decoupled Python archetypes.\n"
+        "3. Ensure the output follows the Z-Spore 'Cell' structure (DNA-compatible)."
+    )
 
     def __init__(self, db_path: str = None):
         super().__init__(metadata_path="organs/D-Genesis/organs/spore_distiller.py")
@@ -84,6 +91,40 @@ class SporeDistiller(BaseMembrane):
 
         return chain
 
-    async def distill_batch(self, patterns: list[dict[str, Any]]) -> dict[str, Any]:
-        """批量提炼模式 (Stub)."""
-        return {"status": "pending", "count": len(patterns)}
+    async def distill_batch(self, patterns: list[dict[str, Any]], component_name: str, gateway: Any = None) -> dict[str, Any]:
+        """
+        将提取的模式批量提炼为 Archetype 代码。
+        """
+        if not patterns:
+            return {"status": "skipped", "reason": "Empty patterns"}
+
+        if not gateway:
+            try:
+                from nucleus.Z_Microkernel.gateways.cognitive_gateway import Gateway
+                gateway = Gateway
+            except ImportError:
+                return {"status": "error", "message": "Gateway unavailable"}
+
+        _log.info("🧪 [Genesis] Distilling %d patterns into '%s'...", len(patterns), component_name)
+
+        # Format facts for prompt
+        facts_summary = "\n".join([f"- {p['sub']} {p['pred']} {p['obj']} (Meta: {p.get('metadata', '{}')})" for p in patterns])
+
+        prompt = (
+            f"{self.REVERSE_TRANSCRIPTION_AXIOM}\n\n"
+            f"Component: {component_name}\n"
+            f"Runtime Facts:\n{facts_summary}\n\n"
+            "Task: Generate a robust Python archetype that encapsulates this logic."
+        )
+
+        seeds = ["nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-16_archetype_library_axiom.md"]
+        response = gateway.call(prompt, iq_req=9.0, spec="geneticist", seed_node_ids=seeds)
+
+        if response.get("status") == "success":
+            return {
+                "status": "success",
+                "content": response["content"],
+                "count": len(patterns)
+            }
+
+        return {"status": "error", "message": response.get("message")}
