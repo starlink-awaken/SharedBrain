@@ -199,6 +199,40 @@ class KnowledgeStore:
             _log.error(f"Failed to store knowledge item: {e}")
             return None
 
+    async def search_knowledge(
+        self,
+        query: str,
+        limit: int = 20,
+        min_quality: float = 0.0
+    ) -> list[dict[str, Any]]:
+        """
+        搜索知识条目（简单文本匹配）
+
+        Args:
+            query: 搜索关键词
+            limit: 返回数量限制
+            min_quality: 最低质量分数
+
+        Returns:
+            匹配的知识条目列表
+        """
+        conn = self._get_connection()
+        cursor = conn.cursor()
+
+        # 简单文本搜索：标题或正文包含查询词
+        search_pattern = f"%{query}%"
+
+        cursor.execute("""
+            SELECT * FROM knowledge_items
+            WHERE quality_score >= ?
+            AND (title LIKE ? OR body LIKE ?)
+            ORDER BY quality_score DESC, harvested_at DESC
+            LIMIT ?
+        """, (min_quality, search_pattern, search_pattern, limit))
+
+        rows = cursor.fetchall()
+        return [dict(row) for row in rows]
+
     async def get_knowledge(self, item_id: int) -> dict[str, Any] | None:
         """
         获取单条知识

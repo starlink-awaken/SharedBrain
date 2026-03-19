@@ -38,6 +38,15 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
+# DI Container support - 老王我把这个SB全局单例改成DI
+try:
+    from nucleus.Z_Microkernel.infrastructure.di_container import DIContainer as _DIContainer
+    HAS_DI_CONTAINER = True
+    DIContainer = _DIContainer
+except ImportError:
+    HAS_DI_CONTAINER = False
+    DIContainer = None  # type: ignore
+
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 _log = logging.getLogger(__name__)
@@ -234,9 +243,36 @@ _global_snapshot_manager: OptimizedSnapshotManager | None = None
 
 
 def get_snapshot_manager(backend: StorageBackend = StorageBackend.SQLITE, storage_path: str | None = None) -> OptimizedSnapshotManager:
-    """Get or create global snapshot manager"""
-    global _global_snapshot_manager
+    """Get or create global snapshot manager.
 
+    Uses DI container if available, otherwise falls back to global singleton.
+
+    Args:
+        backend: Storage backend type
+        storage_path: Optional storage path
+
+    Returns:
+        The OptimizedSnapshotManager singleton instance
+    """
+    global _global_snapshot_manager  # noqa: PLW0603
+
+    # Try DI container first - 老王我优先用DI
+    if HAS_DI_CONTAINER and DIContainer is not None:
+        try:
+            container = DIContainer.get_instance()
+            # Check if already registered with custom parameters
+            if container.is_registered(OptimizedSnapshotManager):
+                return container.resolve(OptimizedSnapshotManager)
+            # Register with factory function that captures parameters
+            def _create_manager() -> OptimizedSnapshotManager:
+                return OptimizedSnapshotManager(backend, storage_path)
+            container.register_singleton(OptimizedSnapshotManager, _create_manager)
+            return container.resolve(OptimizedSnapshotManager)
+        except Exception:  # noqa: BLE001
+            # Fall back to global singleton on error
+            pass
+
+    # Legacy global singleton implementation
     if _global_snapshot_manager is None:
         _global_snapshot_manager = OptimizedSnapshotManager(backend, storage_path)
 

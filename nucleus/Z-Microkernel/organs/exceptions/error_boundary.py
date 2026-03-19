@@ -33,6 +33,14 @@ from dataclasses import dataclass, field
 from threading import local
 from typing import Any
 
+# DI容器支持 - 老王我把这个SB全局变量改成DI
+try:
+    from nucleus.Z_Microkernel.infrastructure.di_container import get_container
+    _di_container = get_container()
+    _USE_DI = True
+except ImportError:
+    _USE_DI = False
+
 from .exceptions import ExecutionException, SharedBrainException
 
 _log = logging.getLogger(__name__)
@@ -192,12 +200,21 @@ class ErrorBoundary:
 # 全局错误边界实例
 _global_boundaries: dict[str, ErrorBoundary] = {}
 
+def _get_global_boundaries() -> dict[str, ErrorBoundary]:
+    """获取全局边界字典 - DI容器兼容层"""
+    if _USE_DI:
+        try:
+            return _di_container.resolve(dict)  # type: ignore
+        except Exception:
+            pass
+    return _global_boundaries
 
 def get_boundary(name: str = "default") -> ErrorBoundary:
     """获取或创建全局错误边界"""
-    if name not in _global_boundaries:
-        _global_boundaries[name] = ErrorBoundary(name)
-    return _global_boundaries[name]
+    boundaries = _get_global_boundaries()
+    if name not in boundaries:
+        boundaries[name] = ErrorBoundary(name)
+    return boundaries[name]
 
 
 def error_from_exception(e: Exception) -> SharedBrainException:

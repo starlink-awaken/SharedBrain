@@ -274,14 +274,18 @@ class SimpleRoleExecutor:
         }
 
 
-# ── Module-level singleton ─────────────────────────────────────────────────
-
-_engine_instance: RoleExecutionEngine | None = None
-
+# ── Module-level singleton managed by DI ────────────────────────────────────
 
 def get_role_execution_engine() -> RoleExecutionEngine:
-    """Return the global RoleExecutionEngine singleton."""
-    global _engine_instance
-    if _engine_instance is None:
-        _engine_instance = RoleExecutionEngine()
-    return _engine_instance
+    """Return the global RoleExecutionEngine singleton via DI container."""
+    # 延迟导入避免循环依赖 - 老王我聪明吧！
+    from nucleus.Z_Microkernel.infrastructure.di_container import register_singleton_service, resolve_service
+
+    try:
+        return resolve_service(RoleExecutionEngine)
+    except ValueError:
+        # 首次调用时注册到DI容器
+        engine = RoleExecutionEngine()
+        register_singleton_service(RoleExecutionEngine, lambda: engine)
+        _log.info("RoleExecutionEngine registered to DI container")
+        return engine

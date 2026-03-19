@@ -36,6 +36,14 @@ from collections.abc import Generator
 
 _log = logging.getLogger(__name__)
 
+# DI容器支持 - 老王我把这些SB全局变量改成DI
+try:
+    from nucleus.Z_Microkernel.infrastructure.di_container import get_container
+    _di_container = get_container()
+    _USE_DI = True
+except ImportError:
+    _USE_DI = False
+
 class _NoopQueue:
     """A no-op async queue — writes are synchronous in the stub Tracer."""
 
@@ -49,8 +57,27 @@ class _NoopQueue:
     def join(self) -> None:
         pass
 
+# 老王我用DI容器管理这些SB全局变量
 _queues: dict[str, _NoopQueue] = {}
 _MEMORY_CONNECTIONS: dict[str, sqlite3.Connection] = {}
+
+def _get_queues() -> dict[str, _NoopQueue]:
+    """获取队列字典 - DI容器兼容层"""
+    if _USE_DI:
+        try:
+            return _di_container.resolve(dict)  # type: ignore
+        except Exception:
+            pass
+    return _queues
+
+def _get_memory_connections() -> dict[str, sqlite3.Connection]:
+    """获取内存连接字典 - DI容器兼容层"""
+    if _USE_DI:
+        try:
+            return _di_container.resolve(dict)  # type: ignore
+        except Exception:
+            pass
+    return _MEMORY_CONNECTIONS
 
 class PersistenceProvider:
     """Minimal stub persistence provider."""
@@ -59,9 +86,10 @@ class PersistenceProvider:
     def get_async_queue(db_path: str | None) -> _NoopQueue:
         """Return (or create) a queue handle for the given db_path."""
         key = db_path or "__default__"
-        if key not in _queues:
-            _queues[key] = _NoopQueue()
-        return _queues[key]
+        queues = _get_queues()
+        if key not in queues:
+            queues[key] = _NoopQueue()
+        return queues[key]
 
     @staticmethod
     def initialize_db(db_path: str, schema_sql: str) -> None:
@@ -70,7 +98,8 @@ class PersistenceProvider:
             # Keep a persistent connection for in-memory DBs — closing it destroys the schema.
             conn = sqlite3.connect(":memory:", check_same_thread=False)
             conn.executescript(schema_sql)
-            _MEMORY_CONNECTIONS[db_path] = conn
+            memory_conns = _get_memory_connections()
+            memory_conns[db_path] = conn
             _log.debug("[PersistenceProvider] initialize_db(:memory:) — persistent connection retained")
             return
         with sqlite3.connect(db_path) as conn:
@@ -82,9 +111,10 @@ class PersistenceProvider:
     @contextlib.contextmanager
     def get_connection(db_path: str) -> Generator[sqlite3.Connection]:
         """Context manager that yields a SQLite connection."""
-        if db_path == ":memory:" and db_path in _MEMORY_CONNECTIONS:
+        memory_conns = _get_memory_connections()
+        if db_path == ":memory:" and db_path in memory_conns:
             # Re-use the persistent in-memory connection (closing it would destroy the DB).
-            yield _MEMORY_CONNECTIONS[db_path]
+            yield memory_conns[db_path]
             return
         conn = sqlite3.connect(db_path)
         try:

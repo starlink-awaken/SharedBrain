@@ -35,6 +35,15 @@ import os
 import shutil
 import subprocess
 
+# DI Container support - 老王我把这个SB全局单例改成DI
+try:
+    from nucleus.Z_Microkernel.infrastructure.di_container import DIContainer as _DIContainer
+    HAS_DI_CONTAINER = True
+    DIContainer = _DIContainer
+except ImportError:
+    HAS_DI_CONTAINER = False
+    DIContainer = None  # type: ignore
+
 _log = logging.getLogger(__name__)
 
 _DEFAULT_WORKSPACES_DIR = ".runtime/workspaces"
@@ -145,6 +154,20 @@ class _ManagerFacade:
     _instance: WorkspaceManager | None = None
 
     def _get(self) -> WorkspaceManager:
+        # Try DI container first - 老王我优先用DI
+        if HAS_DI_CONTAINER and DIContainer is not None:
+            try:
+                container = DIContainer.get_instance()
+                if container.is_registered(WorkspaceManager):
+                    return container.resolve(WorkspaceManager)
+                # Register and return
+                container.register_singleton(WorkspaceManager, WorkspaceManager)
+                return container.resolve(WorkspaceManager)
+            except Exception:  # noqa: BLE001
+                # Fall back to global singleton on error
+                pass
+
+        # Legacy global singleton implementation
         if self._instance is None:
             self._instance = WorkspaceManager()
         return self._instance
@@ -160,3 +183,14 @@ class _ManagerFacade:
 
 
 Manager = _ManagerFacade()
+
+
+def get_workspace_manager() -> WorkspaceManager:
+    """Get the singleton WorkspaceManager instance.
+
+    Uses DI container if available, otherwise falls back to global singleton.
+
+    Returns:
+        The WorkspaceManager singleton instance
+    """
+    return Manager._get()

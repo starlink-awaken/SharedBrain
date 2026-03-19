@@ -484,18 +484,22 @@ class QuickExec:
 
 
 # ---------------------------------------------------------------------------
-# 单例实例
-# -------------------------------------------------------------------
-
-_default_exec: QuickExec | None = None
-
+# 单例实例管理 - 老王我迁移到DI容器
+# ---------------------------------------------------------------------------
 
 def get_quick_exec() -> QuickExec:
-    """获取快速执行器单例"""
-    global _default_exec
-    if _default_exec is None:
-        _default_exec = QuickExec()
-    return _default_exec
+    """获取快速执行器单例 - 通过DI容器管理"""
+    # 延迟导入避免循环依赖
+    from nucleus.Z_Microkernel.infrastructure.di_container import register_singleton_service, resolve_service
+
+    try:
+        return resolve_service(QuickExec)
+    except ValueError:
+        # 首次调用时注册到DI容器
+        exec = QuickExec()
+        register_singleton_service(QuickExec, lambda: exec)
+        _log.info("QuickExec registered to DI container")
+        return exec
 
 
 def execute_intent(intent: str, params: dict | None = None) -> ExecutionResult:

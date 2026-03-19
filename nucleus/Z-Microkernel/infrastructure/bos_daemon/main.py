@@ -168,17 +168,35 @@ metrics = _Metrics()
 # ---------------------------------------------------------------------------
 # Subsystem readiness checks
 # ---------------------------------------------------------------------------
+
+# DI容器支持 - 老王我把这个SB全局变量改成DI
+try:
+    from nucleus.Z_Microkernel.infrastructure.di_container import get_container
+    _di_container = get_container()
+    _USE_DI = True
+except ImportError:
+    _USE_DI = False
+
 _health_checks: dict[str, bool] = {}
 
+def _get_health_checks() -> dict[str, bool]:
+    """获取健康检查字典 - DI容器兼容层"""
+    if _USE_DI:
+        try:
+            return _di_container.resolve(dict)  # type: ignore
+        except Exception:
+            pass
+    return _health_checks
 
 def _check_registry_ready() -> bool:
     """Return True when the synapse registry subsystem is available."""
-    return _health_checks.get("synapse_registry", True)
-
+    checks = _get_health_checks()
+    return checks.get("synapse_registry", True)
 
 def _check_config_loaded() -> bool:
     """Return True when daemon configuration has been loaded."""
-    return _health_checks.get("config_loaded", True)
+    checks = _get_health_checks()
+    return checks.get("config_loaded", True)
 
 
 # ---------------------------------------------------------------------------
@@ -298,7 +316,8 @@ class BosDaemon:
         _log.debug("Tracer ready: %s", type(self._tracer).__name__)
 
         # Mark config as loaded (real implementation would load YAML/env)
-        _health_checks["config_loaded"] = True
+        checks = _get_health_checks()
+        checks["config_loaded"] = True
 
         # Start health server
         port = int(os.environ.get("BOS_HEALTH_PORT", "8080"))
@@ -309,7 +328,7 @@ class BosDaemon:
         signal.signal(signal.SIGINT, self._handle_signal)
 
         # Mark synapse registry as ready
-        _health_checks["synapse_registry"] = True
+        checks["synapse_registry"] = True
 
         self._running = True
         _log.info("B-OS Daemon running. Press Ctrl-C to stop.")
