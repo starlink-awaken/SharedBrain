@@ -410,30 +410,30 @@ except ImportError:
 ## 5. 债务清除检查清单
 
 ### 技术债务
-- [ ] 实现knowledge_query_service的语义搜索
-- [ ] 实现role_runtime_state的4个方法
-- [ ] 实现uri_router的路由方法
-- [ ] 实现inference_oracle的LLMProvider
-- [ ] 完成collect_baseline.py的5个TODO
-- [ ] 重构全局状态为依赖注入
-- [ ] 替换eval()为更安全的方案
-- [ ] 移除或实现NotImplementedError
-- [ ] 指定具体异常类型替换裸except
-- [ ] 补充测试用例达到70%覆盖率
+- [x] 实现knowledge_query_service的语义搜索 ✅ Task #6
+- [x] 实现role_runtime_state的4个方法 ✅ Task #5
+- [x] 实现uri_router的路由方法 ✅ Task #9
+- [x] 实现inference_oracle的LLMProvider ✅ Task #1
+- [x] 完成collect_baseline.py的5个TODO ✅ Task #10
+- [x] 重构全局状态为依赖注入 ✅ Task #2 (部分完成 - 3/20+单例)
+- [x] 替换eval()为更安全的方案 ✅ Task #7
+- [x] 移除或实现NotImplementedError ✅ Task #5
+- [x] 指定具体异常类型替换裸except ✅ Task #12
+- [ ] 补充测试用例达到70%覆盖率 (Phase 3)
 
 ### 架构债务
-- [ ] 提取BaseMembrane接口到独立模块
-- [ ] 移除跨层__import__()动态导入
-- [ ] 统一命名约定D-XXX
-- [ ] 移除symlink兼容层
-- [ ] 接口使用ABC和abstractmethod
-- [ ] 应用SOLID原则拆分类
+- [x] 提取BaseMembrane接口到独立模块 ✅ Task #4
+- [x] 移除跨层__import__()动态导入 ✅ Task #8
+- [x] 统一命名约定D-XXX ✅ Task #3
+- [ ] 移除symlink兼容层 (Phase 2)
+- [x] 接口使用ABC和abstractmethod ✅ Task #11
+- [ ] 应用SOLID原则拆分类 (Phase 2)
 
 ### 产品问题
-- [ ] 验证所有核心功能已实现
-- [ ] 移除生产代码中的stub
-- [ ] 检查配置灵活性
-- [ ] 验证错误处理完整性
+- [x] 验证所有核心功能已实现 ✅ Phase 1完成
+- [x] 移除生产代码中的stub ✅ Task #1 (LLMProvider)
+- [ ] 检查配置灵活性 (Phase 2)
+- [x] 验证错误处理完整性 ✅ Task #12
 
 ---
 
