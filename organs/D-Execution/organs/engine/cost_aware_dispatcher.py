@@ -1,0 +1,107 @@
+# ---
+# domain: D-Execution
+# layer: organ
+# status: active
+# ---
+from __future__ import annotations
+
+import logging
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from organs.D_Execution.organs.engine.task_store import TaskRecord
+
+_log = logging.getLogger(__name__)
+
+
+def _load_economy_controller() -> type:
+    """Lazy-import EconomyController to avoid cross-organ direct import."""
+    import importlib
+
+    mod = importlib.import_module("organs.D_Economy.organs.economy_controller")
+    return mod.EconomyController
+
+
+class CostAwareDispatcher:
+    """Routes tasks to cheapest capable worker, enforcing EU budgets."""
+
+    def __init__(self, economy: Any | None = None) -> None:
+        self._economy = economy
+        self._rr_index = 0
+
+    def dispatch(self, task: TaskRecord, candidates: list[str]) -> str | None:
+        """Select cheapest worker from candidates.
+
+        Returns worker_id or None if no budget / no candidates.
+        Falls back to round-robin when no EconomyController is wired.
+        """
+        if not candidates:
+            return None
+
+        if self._economy is None:
+            # Graceful degradation: round-robin across candidates
+            idx = self._rr_index % len(candidates)
+            self._rr_index += 1
+            return candidates[idx]
+
+        # 1. Check role budget
+        status = self._economy.get_budget_status(task.role_id)
+        if status["remaining"] < task.estimated_eu:
+            _log.warning(
+                "[CostAwareDispatcher] Insufficient budget for role=%s "
+                "(remaining=%.2f, estimated=%.2f)",
+                task.role_id,
+                status["remaining"],
+                task.estimated_eu,
+            )
+            return None
+
+        # 2. Select cheapest capable worker
+        worker_id = self._economy.get_cheapest_worker(
+            task.task_type, candidates,
+        )
+        if worker_id is None:
+            _log.warning(
+                "[CostAwareDispatcher] No eligible worker for task_type=%s",
+                task.task_type,
+            )
+            return None
+
+        # 3. Charge EU
+        charged = self._economy.charge_task(
+            task.role_id, task.task_id, task.estimated_eu,
+        )
+        if not charged:
+            _log.warning(
+                "[CostAwareDispatcher] charge_task failed for role=%s task=%s",
+                task.role_id,
+                task.task_id,
+            )
+            return None
+
+        _log.info(
+            "[CostAwareDispatcher] Dispatched task=%s → worker=%s (%.2f EU)",
+            task.task_id,
+            worker_id,
+            task.estimated_eu,
+        )
+        return worker_id
+
+    def report_outcome(
+        self,
+        task: TaskRecord,
+        worker_id: str,
+        success: bool,
+        actual_eu: float,
+    ) -> None:
+        """Report task completion for reputation update."""
+        if self._economy is None:
+            return
+        self._economy.record_task_outcome(worker_id, success, actual_eu)
+        _log.info(
+            "[CostAwareDispatcher] Outcome task=%s worker=%s success=%s eu=%.2f",
+            task.task_id,
+            worker_id,
+            success,
+            actual_eu,
+        )

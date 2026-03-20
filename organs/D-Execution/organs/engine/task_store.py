@@ -50,6 +50,9 @@ class TaskRecord:
     priority: int = 5
     deadline: float | None = None
     worker_id: str = ""
+    estimated_eu: float = 1.0
+    role_id: str = ""
+    task_type: str = ""
 
     def __post_init__(self) -> None:
         if not (1 <= self.priority <= 10):
@@ -79,6 +82,9 @@ class TaskRecord:
             priority=row.get("priority", 5),
             deadline=row.get("deadline"),
             worker_id=row.get("worker_id", ""),
+            estimated_eu=row.get("estimated_eu", 1.0),
+            role_id=row.get("role_id", ""),
+            task_type=row.get("task_type", ""),
         )
 
 
@@ -98,7 +104,10 @@ CREATE TABLE IF NOT EXISTS task_records (
     next_retry_at  REAL,
     priority       INTEGER NOT NULL DEFAULT 5,
     deadline       REAL,
-    worker_id      TEXT NOT NULL DEFAULT ''
+    worker_id      TEXT NOT NULL DEFAULT '',
+    estimated_eu   REAL NOT NULL DEFAULT 1.0,
+    role_id        TEXT NOT NULL DEFAULT '',
+    task_type      TEXT NOT NULL DEFAULT ''
 )
 """
 
@@ -110,6 +119,9 @@ _MIGRATE_COLUMNS = [
     ("priority", "INTEGER NOT NULL DEFAULT 5"),
     ("deadline", "REAL"),
     ("worker_id", "TEXT NOT NULL DEFAULT ''"),
+    ("estimated_eu", "REAL NOT NULL DEFAULT 1.0"),
+    ("role_id", "TEXT NOT NULL DEFAULT ''"),
+    ("task_type", "TEXT NOT NULL DEFAULT ''"),
 ]
 
 
@@ -150,12 +162,14 @@ class TaskStore:
                 (task_id, intent, state, created_at, updated_at,
                  result, error, retry_count,
                  max_retries, retry_delay, backoff_factor, next_retry_at,
-                 priority, deadline, worker_id)
+                 priority, deadline, worker_id,
+                 estimated_eu, role_id, task_type)
             VALUES
                 (:task_id, :intent, :state, :created_at, :updated_at,
                  :result, :error, :retry_count,
                  :max_retries, :retry_delay, :backoff_factor, :next_retry_at,
-                 :priority, :deadline, :worker_id)
+                 :priority, :deadline, :worker_id,
+                 :estimated_eu, :role_id, :task_type)
             ON CONFLICT(task_id) DO UPDATE SET
                 intent         = excluded.intent,
                 state          = excluded.state,
@@ -169,7 +183,10 @@ class TaskStore:
                 next_retry_at  = excluded.next_retry_at,
                 priority       = excluded.priority,
                 deadline       = excluded.deadline,
-                worker_id      = excluded.worker_id
+                worker_id      = excluded.worker_id,
+                estimated_eu   = excluded.estimated_eu,
+                role_id        = excluded.role_id,
+                task_type      = excluded.task_type
             """,
             row,
         )
