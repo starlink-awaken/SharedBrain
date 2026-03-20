@@ -17,7 +17,7 @@ This document tracks identified technical debt, mocks, and structural TODOs that
 |----|-----------|-------------|----------|--------|
 | TODO-001 | AutoFixEngine | Missing direct integration with Quality Probe for batch fixes. | Medium | [x] (Resolved via AutoHealer v2.1) |
 | TODO-002 | AlignmentEngine | Configurable fail-open/fail-closed via SOUL not implemented. | Medium | [x] (Resolved in Omega: FaultTolerancePolicy + SOUL integration) |
-| TODO-003 | ExecutionScheduler | Future archive integration for vision results. | Low | [ ] |
+| TODO-003 | ExecutionScheduler | Future archive integration for vision results. | Low | [x] Resolved (v5.5.0 — sandbox copytree archive) |
 
 ## 3. Implementation Inconsistencies
 
