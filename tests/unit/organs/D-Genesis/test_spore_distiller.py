@@ -1,73 +1,106 @@
-"""
----
-Type: Module
-Status: ACTIVE
-Version: 1.0.0
-Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
-Layer: L3
----
-"""
-from unittest.mock import MagicMock, patch
+# ---
+# domain: D-Genesis
+# layer: test
+# status: active
+# ---
+from __future__ import annotations
 
-import pytest
+import yaml
 
-from organs.D_Genesis.organs.spore_distiller import SporeDistiller
+from organs.D_Genesis.organs.spore_distiller import DistillResult, SporeDistiller
 
 
-@pytest.fixture
-def distiller():
-    return SporeDistiller()
+def _valid_archetype(name: str = "test-pattern") -> dict:
+    return {
+        "name": name,
+        "patterns": [{"type": "singleton", "description": "Single instance pattern"}],
+        "code_samples": "class Singleton: _instance = None",
+        "dependencies": ["threading"],
+        "constraints": {"max_instances": 1},
+    }
 
-def test_spore_distiller_initialization(distiller):
-    """Verify SporeDistiller initializes correctly."""
-    assert distiller is not None
-    assert hasattr(distiller, "harvest_patterns")
-    assert hasattr(distiller, "distill_batch")
 
-@pytest.mark.asyncio
-async def test_harvest_patterns_utility_threshold(distiller):
-    """Test that only high-utility facts are harvested."""
-    mock_storage = MagicMock()
-    # Mock facts: one should pass, one should be filtered by SQL params
-    mock_storage.fetch_all.return_value = [
-        {"sub": "A", "pred": "is", "obj": "X", "importance": 0.9, "access_count": 10},
-    ]
+class TestDistillSingle:
+    def test_distill_valid(self, tmp_path):
+        sd = SporeDistiller(output_dir=str(tmp_path / "dna"))
+        result = sd.distill("arch-001", _valid_archetype())
+        assert result.success is True
+        assert result.template_size > 0
+        assert (tmp_path / "dna" / "arch-001.yaml").exists()
 
-    with patch.object(distiller, "_storage", mock_storage):
-        results = await distiller.harvest_patterns(importance_threshold=0.8, access_threshold=5)
+    def test_distill_creates_output_dir(self, tmp_path):
+        out = tmp_path / "deep" / "nested" / "dna"
+        sd = SporeDistiller(output_dir=str(out))
+        result = sd.distill("arch-002", _valid_archetype())
+        assert result.success is True
+        assert out.exists()
 
-        # Verify SQL execution
-        args, _ = mock_storage.fetch_all.call_args
-        assert "importance >= ?" in args[0]
-        assert "access_count >= ?" in args[0]
-        assert args[1] == (0.8, 5)
-        assert len(results) == 1
-        assert results[0]["sub"] == "A"
 
-@pytest.mark.asyncio
-async def test_trace_causal_chains_logic(distiller):
-    """
-    Test recursive causal tracing from a success fact.
-    Success Fact: (AutoHealer, healed, Error-X) -> Cause Fact: (Index-Y, fixed, Latency-Z)
-    """
-    mock_storage = MagicMock()
-    # Mock recursive lookup:
-    # 1. First call: Find success fact (AutoHealer)
-    # 2. Second call: Find cause detail (Index-Y)
-    # 3. Third call: Find the cause fact (Index-Y) for the recursion
-    mock_storage.fetch_all.side_effect = [
-        [{"sub": "AutoHealer", "pred": "healed", "obj": "Error-X", "metadata": '{"cause": "Index-Y"}'}],
-        [{"sub": "Index-Y", "pred": "fixed", "obj": "Latency-Z", "metadata": '{}'}],
-        [{"sub": "Index-Y", "pred": "fixed", "obj": "Latency-Z", "metadata": '{}'}]
-    ]
+class TestDistillInvalid:
+    def test_missing_name(self, tmp_path):
+        sd = SporeDistiller(output_dir=str(tmp_path))
+        result = sd.distill("bad", {"patterns": [{"x": 1}]})
+        assert result.success is False
+        assert any("name" in e for e in result.errors)
 
-    with patch.object(distiller, "_storage", mock_storage):
-        # We expect this method to be implemented in the next step
-        if not hasattr(distiller, "_trace_causal_chains"):
-            pytest.fail("SporeDistiller is missing '_trace_causal_chains' method.")
+    def test_missing_patterns(self, tmp_path):
+        sd = SporeDistiller(output_dir=str(tmp_path))
+        result = sd.distill("bad", {"name": "x"})
+        assert result.success is False
+        assert any("patterns" in e for e in result.errors)
 
-        chains = await distiller._trace_causal_chains("AutoHealer", "healed", "Error-X")
+    def test_empty_patterns(self, tmp_path):
+        sd = SporeDistiller(output_dir=str(tmp_path))
+        result = sd.distill("bad", {"name": "x", "patterns": []})
+        assert result.success is False
 
-        assert len(chains) == 2
-        assert chains[0]["sub"] == "AutoHealer"
-        assert chains[1]["sub"] == "Index-Y"
+    def test_archetype_not_found(self, tmp_path):
+        sd = SporeDistiller(output_dir=str(tmp_path))
+        result = sd.distill("nonexistent")
+        assert result.success is False
+        assert "not found" in result.errors[0].lower()
+
+
+class TestBatchDistill:
+    def test_batch_with_dict(self, tmp_path):
+        sd = SporeDistiller(output_dir=str(tmp_path))
+        archetypes = {
+            "a1": _valid_archetype("one"),
+            "a2": _valid_archetype("two"),
+            "a3": _valid_archetype("three"),
+        }
+        results = sd.batch_distill(archetypes=archetypes)
+        assert len(results) == 3
+        assert all(r.success for r in results)
+
+    def test_batch_empty(self, tmp_path):
+        sd = SporeDistiller(output_dir=str(tmp_path))
+        results = sd.batch_distill(archetypes={})
+        assert results == []
+
+
+class TestDnaTemplateFormat:
+    def test_yaml_structure(self, tmp_path):
+        sd = SporeDistiller(output_dir=str(tmp_path))
+        sd.distill("fmt-test", _valid_archetype())
+        content = (tmp_path / "fmt-test.yaml").read_text()
+        data = yaml.safe_load(content)
+        tmpl = data["dna_template"]
+        assert tmpl["id"] == "fmt-test"
+        assert tmpl["source"] == "spore_distillation"
+        assert isinstance(tmpl["patterns"], list)
+        assert tmpl["version"]  # non-empty hash
+
+    def test_template_includes_dependencies(self, tmp_path):
+        sd = SporeDistiller(output_dir=str(tmp_path))
+        sd.distill("dep-test", _valid_archetype())
+        content = yaml.safe_load((tmp_path / "dep-test.yaml").read_text())
+        assert "threading" in content["dna_template"]["dependencies"]
+
+
+class TestDistillResult:
+    def test_defaults(self):
+        dr = DistillResult(archetype_id="x", success=True)
+        assert dr.output_path == ""
+        assert dr.errors == []
+        assert dr.template_size == 0

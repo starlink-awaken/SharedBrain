@@ -7,8 +7,12 @@ Layer: L3
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
 import shutil
+import time
+from dataclasses import dataclass, field
 from pathlib import Path
 
 try:
@@ -48,6 +52,31 @@ Constraint: "[!!] PRIMORDIAL_GENESIS"
 # 升级: 引入蓝图模板机制 (Blueprint-aware)
 
 _log = logging.getLogger(__name__)
+
+_VALID_SOURCES = {"evolution", "manual", "federation"}
+_VALID_UPDATE_TYPES = {"archetype", "dna_template", "rule"}
+
+
+@dataclass
+class GenomeUpdate:
+    """Payload for a genome write-back from the evolution pipeline."""
+
+    source: str          # "evolution" | "manual" | "federation"
+    update_type: str     # "archetype" | "dna_template" | "rule"
+    content: dict        # The actual update payload
+    author: str = ""
+    timestamp: float = field(default_factory=time.time)
+
+
+@dataclass
+class UpdateResult:
+    """Result of applying a GenomeUpdate."""
+
+    accepted: bool
+    genome_version: str = ""
+    affected_domains: list[str] = field(default_factory=list)
+    errors: list[str] = field(default_factory=list)
+
 
 class LifeCompiler(BaseMembrane if BaseMembrane is not object else object):
     def __init__(self, workspace_root, agent_id="@Sage"):
@@ -120,6 +149,131 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-01_prime_axiom.md
         path = self.workspace / f"D-{domain}/organs/{organ_name}.py"
         code = f"""# Differentiated by LifeCompiler\nclass {organ_name.capitalize()}: pass"""
         path.write_text(code, encoding="utf-8")
+
+    # ─── Write-back API ───────────────────────────────────────────────────
+
+    def accept_genome_update(self, update: GenomeUpdate) -> UpdateResult:
+        """Accept a genome update from the evolution pipeline.
+
+        Steps:
+        1. Validate update against current genome state
+        2. Apply update (merge into existing DNA)
+        3. Re-compile affected domains
+        4. Return result
+        """
+        errors = self._validate_update(update)
+        if errors:
+            return UpdateResult(accepted=False, errors=errors)
+
+        affected: list[str] = []
+        try:
+            if update.update_type == "dna_template":
+                self._apply_dna_template(update.content)
+                affected.append("L0-Genome")
+            elif update.update_type == "rule":
+                affected.extend(self._apply_rule(update.content))
+            elif update.update_type == "archetype":
+                self._apply_archetype(update.content)
+                affected.append("D-Genesis")
+        except Exception as exc:  # noqa: BLE001
+            _log.error("genome update failed: %s", exc)
+            return UpdateResult(accepted=False, errors=[str(exc)])
+
+        self._bump_genome_version(update)
+        _log.info(
+            "genome update accepted source=%s type=%s domains=%s",
+            update.source,
+            update.update_type,
+            affected,
+        )
+        return UpdateResult(
+            accepted=True,
+            genome_version=self.get_genome_version(),
+            affected_domains=affected,
+        )
+
+    def hot_reload_dna(self, dna_path: str) -> bool:
+        """Hot-reload a DNA template without full recompilation.
+
+        Returns True if successful.
+        """
+        src = Path(dna_path)
+        if not src.exists():
+            _log.warning("hot_reload_dna: path does not exist: %s", dna_path)
+            return False
+
+        try:
+            dest = self.spore_templates / src.name
+            self.spore_templates.mkdir(parents=True, exist_ok=True)
+            shutil.copy(src, dest)
+            self._bump_genome_version(
+                GenomeUpdate(source="manual", update_type="dna_template", content={"path": dna_path}),
+            )
+            _log.info("hot_reload_dna: reloaded %s -> %s", src, dest)
+            return True
+        except Exception as exc:  # noqa: BLE001
+            _log.error("hot_reload_dna failed: %s", exc)
+            return False
+
+    def get_genome_version(self) -> str:
+        """Return current genome version hash."""
+        if not hasattr(self, "_genome_version"):
+            return self._compute_genome_version()
+        return self._genome_version
+
+    # ─── Internal helpers ─────────────────────────────────────────────────
+
+    def _validate_update(self, update: GenomeUpdate) -> list[str]:
+        errors: list[str] = []
+        if update.source not in _VALID_SOURCES:
+            errors.append(f"invalid source: {update.source!r}")
+        if update.update_type not in _VALID_UPDATE_TYPES:
+            errors.append(f"invalid update_type: {update.update_type!r}")
+        if not update.content:
+            errors.append("content must be non-empty")
+        return errors
+
+    def _apply_dna_template(self, content: dict) -> None:
+        name = content.get("name", "unnamed_template")
+        body = content.get("body", "")
+        self.spore_templates.mkdir(parents=True, exist_ok=True)
+        dest = self.spore_templates / f"{name}.md"
+        dest.write_text(body, encoding="utf-8")
+
+    def _apply_rule(self, content: dict) -> list[str]:
+        layer = content.get("layer", "L0")
+        rule_id = content.get("rule_id", "unknown")
+        body = content.get("body", "")
+        affected: list[str] = []
+
+        layer_map = {"L0": self.l0_rules, "L1": self.l1_rules, "L2": self.l2_rules}
+        target_dir = layer_map.get(layer, self.l0_rules)
+        target_dir.mkdir(parents=True, exist_ok=True)
+        (target_dir / f"{rule_id}.md").write_text(body, encoding="utf-8")
+        affected.append(f"{layer}-Genome" if layer == "L0" else layer)
+        return affected
+
+    def _apply_archetype(self, content: dict) -> None:
+        arch_dir = self.workspace / "D-Genesis/archetypes"
+        arch_dir.mkdir(parents=True, exist_ok=True)
+        name = content.get("id", "unnamed")
+        (arch_dir / f"{name}.json").write_text(
+            json.dumps(content, ensure_ascii=False, indent=2), encoding="utf-8",
+        )
+
+    def _bump_genome_version(self, update: GenomeUpdate) -> None:
+        prev = getattr(self, "_genome_version", "")
+        seed = f"{prev}:{update.source}:{update.update_type}:{update.timestamp}"
+        self._genome_version = hashlib.sha256(seed.encode()).hexdigest()[:16]
+
+    def _compute_genome_version(self) -> str:
+        parts: list[str] = []
+        if self.spore_dna.exists():
+            for f in sorted(self.spore_dna.glob("*.md")):
+                parts.append(f.name)
+        h = hashlib.sha256(":".join(parts).encode()).hexdigest()[:16]
+        self._genome_version = h
+        return h
 
 
 def get_compiler(root):
