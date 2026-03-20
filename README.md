@@ -2,6 +2,7 @@
 
 > **分布式联邦主权操作系统 (Omni-Sovereign OS)** — 集成联邦自愈 (Federated Healing)、多角色共识审议 (Committee Deliberation) 与全域神经拓扑视觉 (Neuro-Viz)。
 
+[![Version](https://img.shields.io/badge/version-5.5.0-green.svg)](https://github.com/starlink-awaken/SharedBrain/releases)
 [![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-blue)](https://python.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Status: Omega](https://img.shields.io/badge/Epoch-Omega-green)](./SOUL.md)
