@@ -26,11 +26,13 @@
 ## ✨ Features
 
 - 🧬 **Constitutional AI** — SOUL.md governance with immutable axioms and sovereign commitments
-- 🔒 **12 Domain Organs** — Modular business logic (Execution, Memory, Gateway, Immunity, Economy, Genesis)
+- 🔒 **13 Domain Organs** — Modular business logic (Execution, Memory, Gateway, Immunity, Economy, Genesis, Governance, Harvest, KnowledgeIntegration, Logos, Monitoring, Excretion, Test)
 - ⚡ **URI-based Routing** — `bos://` protocol for unified resource addressing
 - 🛡️ **Immune System** — Self-healing & federated defense with cross-node patch broadcast
 - 📊 **Full Observability** — Real-time neuro-topology dashboard, tracing, metrics, and events
 - 🤖 **Multi-Agent Consensus** — Committee deliberation driven by `@Builder`, `@Devil`, `@Sage`
+- 🌾 **Knowledge Harvesting** — D-Harvest for automated web content extraction and knowledge graph building
+- 🔄 **Knowledge Pipeline** — D-Harvest → D-KnowledgeIntegration → D-Execution closed-loop system
 
 ## 🌌 Epoch Omega 特性
 
