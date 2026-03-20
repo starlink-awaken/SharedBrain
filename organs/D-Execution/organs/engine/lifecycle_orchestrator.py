@@ -1,0 +1,389 @@
+# ---
+# domain: D-Execution
+# layer: organ
+# status: active
+# ---
+from __future__ import annotations
+
+import collections.abc
+import enum
+import importlib
+import logging
+import threading
+import time
+import uuid
+from dataclasses import dataclass, field
+from typing import Any
+
+log = logging.getLogger(__name__)
+
+
+class LifecycleStage(enum.Enum):
+    """Stages of the B-OS lifecycle loop."""
+
+    BOOTSTRAP = "bootstrap"
+    EGO_SENSE = "ego_sense"
+    HARVEST = "harvest"
+    EVOLVE = "evolve"
+    RETROTRANSCRIBE = "retrotranscribe"
+
+
+@dataclass
+class StageResult:
+    """Result of executing a single lifecycle stage."""
+
+    stage: LifecycleStage
+    status: str  # "success" | "failed" | "skipped"
+    output: dict[str, Any]
+    duration_ms: float
+    error: str | None = None
+
+
+@dataclass
+class LifecycleResult:
+    """Aggregate result of a full lifecycle run."""
+
+    stages: list[StageResult]
+    total_duration_ms: float
+    completed_stages: int
+    failed_stage: LifecycleStage | None = None
+
+
+@dataclass
+class LifecycleConfig:
+    """Configuration for the lifecycle orchestrator."""
+
+    stage_timeouts: dict[LifecycleStage, float] = field(
+        default_factory=lambda: dict.fromkeys(LifecycleStage, 30.0),
+    )
+    enabled_stages: dict[LifecycleStage, bool] = field(
+        default_factory=lambda: dict.fromkeys(LifecycleStage, True),
+    )
+    stage_order: list[LifecycleStage] = field(
+        default_factory=lambda: list(LifecycleStage),
+    )
+    bootstrap_root: str | None = None
+    harvest_db_path: str | None = None
+    evolution_target: str | None = None
+    ego_config: dict[str, Any] | None = None
+    retro_config: dict[str, Any] | None = None
+
+
+class LifecycleOrchestrator:
+    """Chains the full B-OS lifecycle:
+
+    Bootstrap → EgoEngine(sense) → HarvestScheduler(harvest)
+    → EvolutionLoop(evolve) → RetrotranscriptionPipeline(retrotranscribe) → [loop]
+    """
+
+    def __init__(self, config: LifecycleConfig | None = None) -> None:
+        self._config = config or LifecycleConfig()
+        self._lock = threading.Lock()
+        self._stage_runners: dict[
+            LifecycleStage, collections.abc.Callable[[dict[str, Any]], dict[str, Any]]
+        ] = {
+            LifecycleStage.BOOTSTRAP: self._run_bootstrap,
+            LifecycleStage.EGO_SENSE: self._run_ego_sense,
+            LifecycleStage.HARVEST: self._run_harvest,
+            LifecycleStage.EVOLVE: self._run_evolve,
+            LifecycleStage.RETROTRANSCRIBE: self._run_retrotranscribe,
+        }
+
+    # ------------------------------------------------------------------
+    # Public API
+    # ------------------------------------------------------------------
+
+    def run_lifecycle(
+        self, seed_context: dict[str, Any] | None = None,
+    ) -> LifecycleResult:
+        """Run all enabled stages sequentially, fail-fast on error."""
+        with self._lock:
+            return self._execute_lifecycle(seed_context or {})
+
+    def run_stage(
+        self,
+        stage: LifecycleStage,
+        input_data: dict[str, Any] | None = None,
+    ) -> StageResult:
+        """Run a single stage in isolation."""
+        runner = self._stage_runners.get(stage)
+        if runner is None:
+            return StageResult(
+                stage=stage,
+                status="failed",
+                output={},
+                duration_ms=0.0,
+                error=f"No runner registered for stage {stage.value}",
+            )
+
+        timeout = self._config.stage_timeouts.get(stage, 30.0)
+        start = time.perf_counter()
+        try:
+            output = self._run_with_timeout(runner, input_data or {}, timeout)
+            elapsed_ms = (time.perf_counter() - start) * 1000
+            return StageResult(
+                stage=stage, status="success", output=output, duration_ms=elapsed_ms,
+            )
+        except TimeoutError:
+            elapsed_ms = (time.perf_counter() - start) * 1000
+            return StageResult(
+                stage=stage,
+                status="failed",
+                output={},
+                duration_ms=elapsed_ms,
+                error=f"Stage {stage.value} timed out after {timeout}s",
+            )
+        except Exception as exc:  # noqa: BLE001
+            elapsed_ms = (time.perf_counter() - start) * 1000
+            log.exception("Stage %s failed", stage.value)
+            return StageResult(
+                stage=stage,
+                status="failed",
+                output={},
+                duration_ms=elapsed_ms,
+                error=str(exc),
+            )
+
+    # ------------------------------------------------------------------
+    # Internal orchestration
+    # ------------------------------------------------------------------
+
+    def _execute_lifecycle(self, seed_context: dict[str, Any]) -> LifecycleResult:
+        overall_start = time.perf_counter()
+        results: list[StageResult] = []
+        current_input = dict(seed_context)
+        failed_stage: LifecycleStage | None = None
+
+        for stage in self._config.stage_order:
+            if not self._config.enabled_stages.get(stage, True):
+                results.append(
+                    StageResult(
+                        stage=stage, status="skipped", output={}, duration_ms=0.0,
+                    ),
+                )
+                continue
+
+            result = self.run_stage(stage, current_input)
+            results.append(result)
+
+            if result.status == "failed":
+                failed_stage = stage
+                remaining_idx = self._config.stage_order.index(stage) + 1
+                for later in self._config.stage_order[remaining_idx:]:
+                    results.append(
+                        StageResult(
+                            stage=later,
+                            status="skipped",
+                            output={},
+                            duration_ms=0.0,
+                            error="skipped due to prior stage failure",
+                        ),
+                    )
+                break
+
+            current_input = {**current_input, **result.output}
+
+        total_ms = (time.perf_counter() - overall_start) * 1000
+        completed = sum(1 for r in results if r.status == "success")
+
+        return LifecycleResult(
+            stages=results,
+            total_duration_ms=total_ms,
+            completed_stages=completed,
+            failed_stage=failed_stage,
+        )
+
+    @staticmethod
+    def _run_with_timeout(
+        runner: collections.abc.Callable[[dict[str, Any]], dict[str, Any]],
+        input_data: dict[str, Any],
+        timeout: float,
+    ) -> dict[str, Any]:
+        result_box: dict[str, Any] = {}
+        exc_box: list[BaseException | None] = [None]
+
+        def _target() -> None:
+            try:
+                result_box.update(runner(input_data))
+            except Exception as exc:  # noqa: BLE001
+                exc_box[0] = exc
+
+        thread = threading.Thread(target=_target, daemon=True)
+        thread.start()
+        thread.join(timeout)
+
+        if thread.is_alive():
+            raise TimeoutError(f"Stage exceeded {timeout}s timeout")
+        if exc_box[0] is not None:
+            raise exc_box[0]
+        return result_box
+
+    # ------------------------------------------------------------------
+    # Stage runners — each calls REAL component methods via importlib
+    # ------------------------------------------------------------------
+
+    def _run_bootstrap(self, input_data: dict[str, Any]) -> dict[str, Any]:
+        mod = importlib.import_module("nucleus.Z_Spore.bootstrap_transaction")
+        bt_cls = getattr(mod, "BootstrapTransaction")  # noqa: B009
+        root_path = input_data.get("root_path") or self._config.bootstrap_root
+        tx = bt_cls(root_path=root_path)
+        snapshot = tx.begin()
+        verified, errors = tx.verify()
+        return {
+            "identity": getattr(snapshot, "snapshot_id", str(uuid.uuid4())),
+            "timestamp": getattr(snapshot, "timestamp", time.time()),
+            "links": getattr(snapshot, "links", {}),
+            "verified": verified,
+            "verification_errors": errors,
+        }
+
+    def _run_ego_sense(self, input_data: dict[str, Any]) -> dict[str, Any]:
+        mod = importlib.import_module("organs.D_Genesis.organs.ego_engine")
+        ego_cls = getattr(mod, "EgoEngine")  # noqa: B009
+        ego_cfg = dict(self._config.ego_config or {})
+        ego_cfg.setdefault("boredom_threshold", 0.0)
+        engine = ego_cls(config=ego_cfg)
+
+        identity = input_data.get("identity", "")
+        if identity:
+            engine.register_interest(f"identity:{identity}", initial_score=0.8)
+        for topic in input_data.get("topics", []):
+            engine.register_interest(topic, initial_score=0.7)
+
+        tasks = engine.heartbeat()
+        return {
+            "sensed_tasks": [
+                {
+                    "task_id": getattr(t, "task_id", ""),
+                    "task_type": getattr(t, "task_type", ""),
+                    "description": getattr(t, "description", ""),
+                    "priority": getattr(t, "priority", 0),
+                    "source": getattr(t, "source", ""),
+                }
+                for t in tasks
+            ],
+            "sensed_topics": input_data.get("topics", []) or [f"identity:{identity}"],
+            "ego_state": engine.get_state() if hasattr(engine, "get_state") else {},
+        }
+
+    def _run_harvest(self, input_data: dict[str, Any]) -> dict[str, Any]:
+        mod = importlib.import_module("organs.D_Governance.organs.harvest_scheduler")
+        hs_cls = getattr(mod, "HarvestScheduler")  # noqa: B009
+        scheduler = hs_cls(db_path=self._config.harvest_db_path)
+
+        scheduled: list[dict[str, Any]] = []
+        topics = input_data.get("sensed_topics", ["default"])
+        for topic in topics[:5]:
+            entry = scheduler.schedule(
+                name=f"harvest-{topic}",
+                target="adrs",
+                interval_hours=24.0,
+            )
+            scheduled.append(entry)
+
+        harvested = scheduler.run_due_tasks()
+        return {
+            "scheduled_tasks": scheduled,
+            "harvested_entries": harvested,
+            "harvest_count": len(harvested),
+        }
+
+    def _run_evolve(self, input_data: dict[str, Any]) -> dict[str, Any]:
+        mod = importlib.import_module("organs.D_Genesis.organs.evolution_loop")
+        ev_cls = getattr(mod, "EvolutionLoop")  # noqa: B009
+        loop = ev_cls()
+
+        target = self._config.evolution_target or input_data.get(
+            "evolution_target", "",
+        )
+        if not target:
+            return {
+                "evolution_results": [],
+                "accepted": 0,
+                "rejected": 0,
+                "skipped_reason": "no evolution target specified",
+            }
+
+        results = loop.run_cycle(target_module=target, dry_run=True)
+        accepted = sum(1 for r in results if getattr(r, "accepted", False))
+        return {
+            "evolution_results": [
+                {
+                    "source_file": (
+                        getattr(r.candidate, "source_file", "")
+                        if hasattr(r, "candidate")
+                        else ""
+                    ),
+                    "accepted": getattr(r, "accepted", False),
+                    "rationale": (
+                        getattr(r.candidate, "rationale", "")
+                        if hasattr(r, "candidate")
+                        else ""
+                    ),
+                    "fitness": (
+                        getattr(r.candidate, "fitness_score", 0.0)
+                        if hasattr(r, "candidate")
+                        else 0.0
+                    ),
+                }
+                for r in results
+            ],
+            "accepted": accepted,
+            "rejected": len(results) - accepted,
+        }
+
+    def _run_retrotranscribe(self, input_data: dict[str, Any]) -> dict[str, Any]:
+        mod = importlib.import_module(
+            "organs.D_Genesis.organs.retrotranscription_pipeline",
+        )
+        rt_cls = getattr(mod, "RetrotranscriptionPipeline")  # noqa: B009
+        er_cls = getattr(mod, "ExperienceRecord")  # noqa: B009
+
+        pipeline = rt_cls(config=self._config.retro_config)
+
+        evolution_results = input_data.get("evolution_results", [])
+        ingested = 0
+        for evo in evolution_results:
+            record = er_cls(
+                record_id=f"lifecycle-{uuid.uuid4().hex[:8]}",
+                source="task_success" if evo.get("accepted") else "task_failure",
+                context=evo,
+                outcome="positive" if evo.get("accepted") else "negative",
+                confidence=max(0.0, min(1.0, evo.get("fitness", 0.5))),
+            )
+            if pipeline.ingest(record):
+                ingested += 1
+
+        if not evolution_results:
+            record = er_cls(
+                record_id=f"lifecycle-{uuid.uuid4().hex[:8]}",
+                source="task_success",
+                context={
+                    "lifecycle_stage": "retrotranscribe",
+                    "input_keys": list(input_data.keys()),
+                },
+                outcome="neutral",
+                confidence=0.5,
+            )
+            pipeline.ingest(record)
+            ingested = 1
+
+        patterns = pipeline.extract_patterns()
+        return {
+            "ingested_count": ingested,
+            "patterns": [
+                {
+                    "pattern_id": getattr(p, "pattern_id", ""),
+                    "pattern_type": getattr(p, "pattern_type", ""),
+                    "description": getattr(p, "description", ""),
+                    "frequency": getattr(p, "frequency", 0),
+                    "significance": getattr(p, "significance", 0.0),
+                }
+                for p in patterns
+            ],
+            "feedback_to_dna": {
+                "patterns_found": len(patterns),
+                "ingested": ingested,
+            },
+        }
+
