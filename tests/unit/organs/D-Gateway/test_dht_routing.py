@@ -239,13 +239,13 @@ class TestPeerDiscovery:
         assert len(pd.get_announcements("svc")) == 2
 
     def test_ping_returns_true_for_known_peer(self, monkeypatch):
-        """ping falls back to routing-table reachability when no live P2P instance exists."""
+        """ping_sync falls back to routing-table reachability when no live P2P instance exists."""
         monkeypatch.setattr("organs.D_Gateway.organs.p2p_discovery.get_p2p", lambda: None)
         pd = self._make_pd()
         pd.bootstrap([{"peer_id": "known-peer", "address": "1.2.3.4", "port": 9999}])
-        assert pd.ping("known-peer") is True
+        assert pd.ping_sync("known-peer") is True
 
     def test_ping_returns_false_for_unknown_peer(self):
-        """ping returns False for a peer that was never added."""
+        """ping_sync returns False for a peer that was never added."""
         pd = self._make_pd()
-        assert pd.ping("ghost-peer") is False
+        assert pd.ping_sync("ghost-peer") is False

@@ -12,7 +12,6 @@ Summary: Focused regressions for bos_daemon swarm bootstrap and passive worker p
 from __future__ import annotations
 
 import importlib
-import random
 import sys
 import types
 
@@ -141,7 +140,6 @@ def _install_swarm_bootstrap_fakes(monkeypatch: pytest.MonkeyPatch, *, forge_exc
     monkeypatch.setattr(module.threading, "Thread", _FakeThread)
     monkeypatch.setattr(module.importlib, "import_module", _fake_import)
     monkeypatch.setattr(module.time, "sleep", lambda _seconds: None)
-    monkeypatch.setattr(random, "random", lambda: 0.0)
 
     module._swarm_manager = None
     module._cli_workers = []
@@ -190,3 +188,55 @@ def test_start_swarm_standby_workers_bubbles_forge_runtime_errors(
 
     with pytest.raises(RuntimeError, match="forge boom"):
         worker_target("worker_p_0", "B-OS General Worker", ["infra.any", "core.exec"])
+
+
+def test_execute_swarm_task_fallback_returns_immediately(monkeypatch: pytest.MonkeyPatch) -> None:
+    """When RoleExecutionEngine is unavailable, _execute_swarm_task falls back
+    to an instant acknowledgement with no artificial sleep."""
+    module = importlib.import_module(
+        "nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm",
+    )
+
+    # Ensure the engine import will fail (the typical CI environment)
+    monkeypatch.setitem(
+        sys.modules,
+        "nucleus.Z_Microkernel.orchestrator.role_execution_engine",
+        None,
+    )
+
+    msg = {"id": "msg-t1", "source": "test", "summary": "unit test task", "phase": "execute"}
+    content, elapsed = module._execute_swarm_task("worker_test", msg)
+
+    assert "worker_test" in content
+    assert "unit test task" in content
+    # Should complete near-instantly (< 1 s) — no sleep
+    assert elapsed < 1.0
+
+
+def test_execute_swarm_task_uses_engine_when_available(monkeypatch: pytest.MonkeyPatch) -> None:
+    """When RoleExecutionEngine is importable, _execute_swarm_task dispatches
+    through it and returns the engine's output."""
+    module = importlib.import_module(
+        "nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm",
+    )
+
+    class _FakeResult:
+        output = "engine produced this result"
+
+    class _FakeEngine:
+        def execute_task(self, *, agent_id: str, task_description: str, context: object) -> _FakeResult:
+            return _FakeResult()
+
+    engine_mod = types.ModuleType("role_execution_engine")
+    engine_mod.RoleExecutionEngine = _FakeEngine  # type: ignore[attr-defined]
+    monkeypatch.setitem(
+        sys.modules,
+        "nucleus.Z_Microkernel.orchestrator.role_execution_engine",
+        engine_mod,
+    )
+
+    msg = {"id": "msg-t2", "source": "test", "summary": "engine task", "phase": "execute"}
+    content, elapsed = module._execute_swarm_task("worker_eng", msg)
+
+    assert content == "engine produced this result"
+    assert elapsed < 1.0

@@ -41,6 +41,23 @@ except (ImportError, ModuleNotFoundError):
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, *args, **kwargs): pass
 
+try:
+    from nucleus.Z_Microkernel.organs.async_utils import run_sync
+except (ImportError, ModuleNotFoundError):
+    # Minimal fallback — only used when nucleus is unavailable.
+    import asyncio as _asyncio
+
+    def run_sync(coro):  # type: ignore[misc]
+        """Fallback run_sync when async_utils is not importable."""
+        try:
+            _asyncio.get_running_loop()
+        except RuntimeError:
+            return _asyncio.run(coro)
+        import concurrent.futures
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+            return pool.submit(_asyncio.run, coro).result(timeout=30)
+
+
 _log = logging.getLogger(__name__)
 
 __all__ = ["PeerDiscovery"]
@@ -154,25 +171,25 @@ class PeerDiscovery(BaseMembrane):
     # Ping
     # ------------------------------------------------------------------
 
-    def ping(self, peer_id: str) -> bool:
-        """[PB-5] Real network ping via DHT RPC (Phase 2 Task 2 Cleanup)."""
+    async def ping(self, peer_id: str) -> bool:
+        """[PB-5] Real network ping via DHT RPC (fully async).
+
+        Uses ``await`` to call the DHT RPC directly.  For synchronous
+        callers, use :meth:`ping_sync` instead.
+        """
         peer = self._routing_table.get_peer(peer_id)
         if not peer:
             _log.debug("ping %s → False (not in routing table)", peer_id[:8])
             return False
 
-        import asyncio
-
-
-        # We need a temporary node to call the RPC if P2PDiscovery is not running in this process
-        # or we can use the global P2P instance if it exists.
+        # Use the global P2P instance if it exists.
         try:
             from ..p2p_discovery import get_p2p
             p2p = get_p2p()
             if p2p and hasattr(p2p, "dht") and p2p.dht:
-                # Use existing DHT node
-                coro = p2p.dht.call_rpc(peer["address"], peer["port"], {"rpc": "PING"})
-                res = asyncio.run(coro)
+                res = await p2p.dht.call_rpc(
+                    peer["address"], peer["port"], {"rpc": "PING"},
+                )
                 reachable = res is not None and res.get("status") == "success"
                 _log.debug("ping %s → %s (via global DHT)", peer_id[:8], reachable)
                 return reachable
@@ -191,6 +208,14 @@ class PeerDiscovery(BaseMembrane):
         reachable = peer_id in {p["peer_id"] for p in self._routing_table.get_all_peers()}
         _log.debug("ping %s → %s (fallback to table check)", peer_id[:8], reachable)
         return reachable
+
+    def ping_sync(self, peer_id: str) -> bool:
+        """Synchronous wrapper around :meth:`ping`.
+
+        Uses the approved ``run_sync`` bridge so it is safe to call
+        regardless of whether an event loop is already running.
+        """
+        return run_sync(self.ping(peer_id))
 
     # ------------------------------------------------------------------
     # Introspection

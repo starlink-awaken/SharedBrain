@@ -16,6 +16,7 @@ CognitiveLoop 集成补丁
     patch_cognitive_loop()  # 在系统启动时调用
 """
 
+import importlib
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -178,17 +179,13 @@ def patch_cognitive_loop() -> bool:
     global _patch_instance
 
     try:
-        # 尝试导入 CognitiveLoop
+        # 尝试导入 CognitiveLoop (lazy import to avoid cross-organ violation)
         try:
-            from organs.D_Governance.organs.cognitive_loop import CognitiveLoop
+            mod = importlib.import_module("organs.D_Governance.organs.cognitive_loop")
+            CognitiveLoop = mod.CognitiveLoop  # noqa: N806
         except ImportError:
-            try:
-                import importlib
-                mod = importlib.import_module("organs.D_Governance.organs.cognitive_loop")
-                CognitiveLoop = mod.CognitiveLoop  # noqa: N806
-            except ImportError:
-                _log.warning("[CognitivePatch] CognitiveLoop not found, skipping patch")
-                return False
+            _log.warning("[CognitivePatch] CognitiveLoop not found, skipping patch")
+            return False
 
         # 创建并安装补丁
         _patch_instance = KnowledgeEnhancedThinking()
@@ -215,20 +212,15 @@ def unpatch_cognitive_loop() -> bool:
         return False
 
     try:
-        from organs.D_Governance.organs.cognitive_loop import CognitiveLoop
+        # Lazy import to avoid cross-organ violation
+        mod = importlib.import_module("organs.D_Governance.organs.cognitive_loop")
+        CognitiveLoop = mod.CognitiveLoop  # noqa: N806
 
         _patch_instance.uninstall(CognitiveLoop)
         _patch_instance = None
         return True
     except ImportError:
-        try:
-            from organs.D_Governance.organs.cognitive_loop import CognitiveLoop
-
-            _patch_instance.uninstall(CognitiveLoop)
-            _patch_instance = None
-            return True
-        except ImportError:
-            return False
+        return False
     except Exception as e:  # noqa: BLE001
         _log.error(f"[CognitivePatch] Failed to unpatch: {e}")
         return False

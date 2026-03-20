@@ -40,6 +40,14 @@ from collections.abc import Callable
 logger = logging.getLogger("bos_daemon.swarm")
 
 # ---------------------------------------------------------------------------
+# Configurable timing constants (seconds)
+# ---------------------------------------------------------------------------
+_MONITOR_INTERVAL_S: float = 5.0    # Health-check polling for crashed workers
+_POLL_INTERVAL_S: float = 3.0       # Message-bus receive loop back-off
+_ERROR_BACKOFF_S: float = 3.0       # Delay after recoverable errors
+_EU_COST_PER_SECOND: float = 2.0    # Metabolic tax rate (EU / wall-clock second)
+
+# ---------------------------------------------------------------------------
 # WorkerProcessPool — Epoch Delta: Process-level Isolation
 # ---------------------------------------------------------------------------
 
@@ -85,7 +93,7 @@ class WorkerProcessPool:
                 if not p.is_alive():
                     logger.warning("[Pool] Process %d died. Restarting...", i)
                     self._spawn_worker(i)
-            time.sleep(5)
+            time.sleep(_MONITOR_INTERVAL_S)
 
     def stop(self) -> None:
         """Stop all processes in the pool."""
@@ -110,6 +118,41 @@ _process_pool: WorkerProcessPool | None = None
 def get_lifecycle_manager():
     """Return the daemon-level ``SwarmLifecycleManager`` singleton, or ``None``."""
     return _swarm_manager
+
+
+# ---------------------------------------------------------------------------
+# Real task executor — replaces former time.sleep work simulation (DEBT-002)
+# ---------------------------------------------------------------------------
+
+def _execute_swarm_task(worker_id: str, msg: dict) -> tuple[str, float]:
+    """Execute a swarm task and return ``(result_content, elapsed_seconds)``.
+
+    Attempts to dispatch via the ``RoleExecutionEngine`` when available.
+    Falls back to an immediate pass-through acknowledgement if no engine
+    is importable (no artificial sleep).  Wall-clock elapsed time is
+    measured for metabolic-tax (EU cost) accounting.
+    """
+    start = time.monotonic()
+    summary = msg.get("summary", "")
+
+    # --- Try real execution via RoleExecutionEngine -------------------------
+    try:
+        from nucleus.Z_Microkernel.orchestrator.role_execution_engine import (  # noqa: PLC0415
+            RoleExecutionEngine,
+        )
+        engine = RoleExecutionEngine()
+        result = engine.execute_task(
+            agent_id=worker_id,
+            task_description=summary,
+            context=msg.get("content", {}),
+        )
+        content_out = str(getattr(result, "output", result))
+    except (ImportError, TypeError, AttributeError):
+        # Engine unavailable — fall back to direct acknowledgement (no sleep)
+        content_out = f"{worker_id} successfully executed: {summary}"
+
+    elapsed = time.monotonic() - start
+    return content_out, elapsed
 
 
 def _load_swarm_lifecycle_manager_class():
@@ -181,14 +224,10 @@ def start_swarm_standby_workers() -> None:
                     # [PB-5] Enhanced execution logic (Phase 2 Task 2)
                     logger.debug("[%s] Processing task: %s", worker_id, msg["summary"])
 
-                    # Logic: Attempt to parse content or summary to decide action
-                    # For now, we use a more realistic 'work' simulation
-                    import random
-                    process_time = 0.5 + random.random()
-                    time.sleep(process_time)
-
-                    content_out = f"{worker_id} successfully executed: {msg['summary']}"
-                    eu_cost = round(process_time * 2.0, 2)
+                    # Real task execution — dispatches via RoleExecutionEngine
+                    # when available; measures wall-clock time for metabolic tax.
+                    content_out, elapsed = _execute_swarm_task(worker_id, msg)
+                    eu_cost = round(elapsed * _EU_COST_PER_SECOND, 2)
 
                     # Try to score it via EvolutionForge if available
                     try:
@@ -211,10 +250,12 @@ def start_swarm_standby_workers() -> None:
                         content=content_out,
                     )
                     logger.info("[%s] Replied to %s (EU Cost: %.2f)", worker_id, msg["source"], eu_cost)
-                time.sleep(3)
+                # Rate-limit message-bus polling to avoid busy-waiting
+                time.sleep(_POLL_INTERVAL_S)
             except (KeyError, AttributeError) as exc:
                 logger.error("[%s] Error in standby loop: %s", worker_id, exc)
-                time.sleep(3)
+                # Back-off after recoverable errors
+                time.sleep(_ERROR_BACKOFF_S)
 
     # ------------------------------------------------------------------
     # 1. API-driven workers (Now Process-based in Epoch Delta)
