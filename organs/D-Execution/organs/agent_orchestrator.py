@@ -9,6 +9,7 @@ Layer: L3
 from __future__ import annotations
 
 import asyncio
+import importlib
 import json
 import logging
 import os
@@ -523,6 +524,35 @@ class ArterialOrchestrator(BaseMembrane):
             logger.error(f"⚠️ [Orchestrator] Error during Master approval: {e}")
             return True # Fallback to true to avoid deadlocks in this prototype
 
+    async def _inject_harvest_knowledge(
+        self, vision_id: str, content: str, context: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Enrich context with harvested knowledge from D-KnowledgeIntegration.
+
+        Gracefully degrades: if KI is unavailable the original context is returned.
+        """
+        try:
+            mod = importlib.import_module(
+                "organs.D_KnowledgeIntegration.services.context_injector"
+            )
+            injector = mod.get_context_injector()
+            enriched_prompt = await injector.inject_harvest_context(
+                persona="symphony_orchestrator",
+                task_msg={"role": "user", "content": content},
+                workspace_path=str(self.db_path),
+                knowledge_query=content[:200],
+            )
+            if enriched_prompt:
+                context["knowledge_context"] = enriched_prompt
+                _log.info(
+                    "[Orchestrator] Knowledge injection OK (%d chars) for %s",
+                    len(enriched_prompt),
+                    vision_id,
+                )
+        except Exception as exc:  # noqa: BLE001
+            _log.debug("[Orchestrator] Knowledge injection skipped: %s", exc)
+        return context
+
     async def execute_symphony(self, vision_id: str):
         """Execute the full Symphony Protocol workflow with checkpoint and reputation support."""
         _log.info(f"🎵 [Orchestrator] Running Symphony Protocol for Vision: {vision_id}")
@@ -570,6 +600,9 @@ class ArterialOrchestrator(BaseMembrane):
 
         current_phase = row["current_phase"]
         context = json.loads(row["context_snapshot"]) if row["context_snapshot"] else {}
+
+        # ─── Knowledge Injection (D-KnowledgeIntegration) ─────────────────────
+        context = await self._inject_harvest_knowledge(vision_id, row["content"], context)
 
         self._master_worker = self._recruit_symphony_master(vision_id)
 
@@ -715,24 +748,41 @@ class ArterialOrchestrator(BaseMembrane):
             conn.close()
             return
 
-        # 3. Real @Devil Review Process (Phase 2 Task 1 Cleanup)
+        # 3. Real @Devil Review Process (DEBT-001: LLM → deterministic fallback)
         _log.info("😈 [Orchestrator] Invoking @Devil persona for code review...")
 
         try:
-            from .llm_provider import LLMProviderFactory
-            llm = LLMProviderFactory().create("ollama")
+            from organs.D_Execution.organs.conflict_resolver import (
+                DeterministicConflictResolver,
+            )
 
-            review_prompt = f"""
-            [PERSONA: @Devil - The Critic]
-            You are the critical reviewer for SharedBrain B-OS.
-            Analyze the implementation of Vision {vision_id}.
-            Tasks completed: {[t[1] for t in tasks]}
+            _conflict_resolver = DeterministicConflictResolver()
+            task_dicts = [
+                {"id": t[0], "summary": t[1], "status": t[2]} for t in tasks
+            ]
 
-            Instruction: Provide a ruthlessly honest 1-sentence assessment of the task alignment.
-            If anything seems inconsistent, mention it.
-            """
-            review_res = llm.generate(review_prompt)
-            _log.info(f"😈 [@Devil Assessment]: {review_res.text}")
+            # Try LLM first, fall back to deterministic rules
+            llm_provider = None
+            try:
+                from .llm_provider import LLMProviderFactory
+                llm_provider = LLMProviderFactory().create("ollama")
+            except (ImportError, ModuleNotFoundError, AttributeError, OSError, RuntimeError):
+                pass
+
+            review = _conflict_resolver.review_with_fallback(
+                vision_id=vision_id,
+                tasks=task_dicts,
+                llm_provider=llm_provider,
+            )
+            _log.info(
+                "😈 [@Devil %s Assessment]: %s (score=%.2f)",
+                review["method"].upper(),
+                review["assessment"],
+                review.get("score", -1),
+            )
+            if review.get("issues"):
+                for issue in review["issues"]:
+                    _log.info("  ⚠️ %s", issue)
         except (
             ImportError,
             ModuleNotFoundError,

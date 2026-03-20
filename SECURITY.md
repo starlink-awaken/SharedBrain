@@ -15,10 +15,11 @@ SharedBrain B-OS includes CLI, daemon, MCP, and multi-agent runtime surfaces. Se
 
 ## Supported versions
 
-| Version line | Supported |
-| --- | --- |
-| `5.x` | Yes |
-| `< 5.0.0` | No |
+| Version | Status | Notes |
+| --- | --- | --- |
+| `5.5.x` (Omega) | ✅ Active | 当前版本，接收所有安全更新 |
+| `5.4.x` (Beta) | ⚠️ Security-only | 仅接收关键安全补丁 |
+| `< 5.4.0` | ❌ End of Life | 不再维护 |
 
 ## Responsible disclosure
 

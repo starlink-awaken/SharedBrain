@@ -27,12 +27,22 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 
 from __future__ import annotations
 
+import json
+import logging
+import sqlite3
 import uuid
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
 import click
+
+try:
+    import yaml as _yaml
+except ImportError:
+    _yaml = None  # type: ignore[assignment]
+
+_log = logging.getLogger(__name__)
 
 from . import AuditRecord, Diagnosis, FixResult, GovernanceAction, Issue, Policy, ScanContext
 from .auditors import Auditor
@@ -332,15 +342,112 @@ class GovernanceOrchestrator:
         return suggestions
 
     def _load_policies(self) -> None:
-        """Load governance policies from data directory."""
-        # TODO: Load from JSON/YAML files
-        # For now, use default policies
-        self.policies = {}
+        """Load governance policies from config directory JSON/YAML files."""
+        config_dirs = [
+            Path(__file__).resolve().parent.parent.parent.parent / "config" / "governance",
+            Path(__file__).resolve().parent.parent.parent.parent / "config",
+            self.data_dir / "policies",
+        ]
+
+        loaded = 0
+        for config_dir in config_dirs:
+            if not config_dir.is_dir():
+                continue
+
+            # Load JSON policy files
+            for json_file in config_dir.glob("*policy*.json"):
+                try:
+                    with open(json_file, encoding="utf-8") as f:
+                        data = json.load(f)
+                    policies = data if isinstance(data, list) else data.get("policies", [data])
+                    for entry in policies:
+                        if "id" in entry and "name" in entry:
+                            policy = Policy(
+                                id=entry["id"],
+                                name=entry["name"],
+                                description=entry.get("description", ""),
+                                scanner=entry.get("scanner", ""),
+                                severity_threshold=entry.get("severity_threshold", "medium"),
+                                auto_fix_enabled=entry.get("auto_fix_enabled", False),
+                                requires_approval=entry.get("requires_approval", True),
+                            )
+                            self.policies[policy.id] = policy
+                            loaded += 1
+                except (json.JSONDecodeError, OSError, KeyError) as e:
+                    _log.warning(f"Failed to load policy file {json_file}: {e}")
+
+            # Load YAML policy files if PyYAML available
+            if _yaml is not None:
+                for yaml_file in list(config_dir.glob("*policy*.yaml")) + list(
+                    config_dir.glob("*policy*.yml")
+                ):
+                    try:
+                        with open(yaml_file, encoding="utf-8") as f:
+                            data = _yaml.safe_load(f)
+                        if not data:
+                            continue
+                        policies = data if isinstance(data, list) else data.get("policies", [data])
+                        for entry in policies:
+                            if "id" in entry and "name" in entry:
+                                policy = Policy(
+                                    id=entry["id"],
+                                    name=entry["name"],
+                                    description=entry.get("description", ""),
+                                    scanner=entry.get("scanner", ""),
+                                    severity_threshold=entry.get("severity_threshold", "medium"),
+                                    auto_fix_enabled=entry.get("auto_fix_enabled", False),
+                                    requires_approval=entry.get("requires_approval", True),
+                                )
+                                self.policies[policy.id] = policy
+                                loaded += 1
+                    except (OSError, KeyError) as e:
+                        _log.warning(f"Failed to load policy file {yaml_file}: {e}")
+
+        if loaded:
+            _log.info(f"Loaded {loaded} governance policies")
+        else:
+            _log.debug("No policy files found; using empty policy set")
 
     def _save_audit_record(self, record: AuditRecord) -> None:
-        """Save audit record to storage."""
-        # TODO: Save to database
-        pass
+        """Save audit record to SQLite database."""
+        db_dir = Path(__file__).resolve().parent.parent.parent.parent / "data" / "db" / "core"
+        db_dir.mkdir(parents=True, exist_ok=True)
+        db_path = db_dir / "governance_audit.db"
+
+        try:
+            conn = sqlite3.connect(str(db_path))
+            conn.execute(
+                """CREATE TABLE IF NOT EXISTS audit_records (
+                    id TEXT PRIMARY KEY,
+                    action_id TEXT NOT NULL,
+                    auditor TEXT NOT NULL,
+                    action_type TEXT NOT NULL,
+                    compliance INTEGER NOT NULL,
+                    violations TEXT,
+                    audited_at TEXT NOT NULL,
+                    notes TEXT
+                )"""
+            )
+            conn.execute(
+                """INSERT OR REPLACE INTO audit_records
+                   (id, action_id, auditor, action_type, compliance, violations, audited_at, notes)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    record.id,
+                    record.action_id,
+                    record.auditor,
+                    record.action_type,
+                    int(record.compliance),
+                    json.dumps(record.violations),
+                    record.audited_at.isoformat() if hasattr(record.audited_at, "isoformat") else str(record.audited_at),
+                    record.notes,
+                ),
+            )
+            conn.commit()
+            conn.close()
+            _log.debug(f"Saved audit record {record.id}")
+        except sqlite3.Error as e:
+            _log.warning(f"Failed to persist audit record {record.id}: {e}")
 
 
 # Singleton instance

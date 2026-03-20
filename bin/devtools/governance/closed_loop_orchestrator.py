@@ -26,6 +26,11 @@ from pathlib import Path
 # Add project root to path
 # [PB-5] sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
+try:
+    from organs.D_Logos.organs.quality_probe import QualityProbe
+except ImportError:
+    QualityProbe = None  # type: ignore[misc, assignment]
+
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
@@ -324,9 +329,30 @@ class ClosedLoopOrchestrator:
         )
 
     def _calculate_quality_score(self) -> float:
-        """计算当前质量评分"""
-        # TODO: 实际扫描文档计算质量
-        return 88.0  # 基线分数
+        """計算当前质量评分 by scanning docs with QualityProbe."""
+        if QualityProbe is None:
+            _log.warning("QualityProbe not available; returning baseline score")
+            return 88.0
+
+        try:
+            probe = QualityProbe()
+            docs_dir = Path("docs")
+            if not docs_dir.exists():
+                _log.warning("docs/ directory not found; returning baseline score")
+                return 88.0
+
+            results = probe.scan_directory(docs_dir)
+            if not results:
+                return 88.0
+
+            avg_score = sum(r.score for r in results) / len(results)
+            _log.info(
+                f"Quality score calculated from {len(results)} docs: {avg_score:.1f}"
+            )
+            return round(avg_score, 2)
+        except (OSError, ValueError, RuntimeError) as e:
+            _log.warning(f"Quality score calculation failed: {e}")
+            return 88.0  # Fallback baseline
 
     def run_parallel(self) -> bool:
         """并行执行所有任务"""

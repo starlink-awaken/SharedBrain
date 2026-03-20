@@ -98,10 +98,9 @@ class KnowledgeQueryService(IKnowledgeQueryService):
         time_window_hours: int | None = None
     ) -> list[KnowledgeTriple]:
         """
-        语义搜索 - 基于向量相似度
+        语义搜索 - 基于关键词匹配与相关性评分
 
-        注意：当前实现使用federated_query作为占位符。
-        完整的语义搜索需要EmbeddingEngine集成。
+        使用FactGraph底层SQL执行LIKE搜索，按词频与时效性排序。
 
         Args:
             query_text: 查询文本
@@ -113,18 +112,67 @@ class KnowledgeQueryService(IKnowledgeQueryService):
         """
         _log.debug(f"Semantic search: {query_text}")
 
-        # TODO: 实现完整的语义搜索
-        # 1. 将query_text向量化
-        # 2. 在FactGraph中搜索相似向量
-        # 3. 返回结果
-
-        # 临时实现：使用federated_query作为占位
-        try:
-            results = self._fg.federated_query({"query": query_text, "limit": limit})
-            return self._parse_federated_results(results)
-        except (OSError, ValueError, KeyError, RuntimeError) as e:
-            _log.warning(f"Semantic search failed, returning empty: {e}")
+        keywords = [kw.lower() for kw in query_text.strip().split() if len(kw) >= 2]
+        if not keywords:
             return []
+
+        try:
+            # Build LIKE conditions: match any keyword against sub, pred, or obj
+            like_clauses: list[str] = []
+            params: list[str] = []
+            for kw in keywords:
+                pattern = f"%{kw}%"
+                like_clauses.append(
+                    "(LOWER(sub) LIKE ? OR LOWER(pred) LIKE ? OR LOWER(obj) LIKE ?)"
+                )
+                params.extend([pattern, pattern, pattern])
+
+            where = " OR ".join(like_clauses)
+            sql = (
+                "SELECT id, sub, pred, obj, metadata, timestamp, importance, "
+                "source_node_id FROM fact_triples WHERE " + where
+            )
+
+            conn = self._fg._get_connection()
+            cursor = conn.execute(sql, params)
+            rows = [dict(row) for row in cursor.fetchall()]
+        except (OSError, ValueError, KeyError, RuntimeError) as e:
+            _log.warning(f"Semantic SQL search failed, returning empty: {e}")
+            return []
+
+        if not rows:
+            return []
+
+        # Score each row by keyword match count + recency boost
+        now = datetime.now(UTC)
+        scored: list[tuple[float, dict]] = []
+        for row in rows:
+            text_blob = f"{row.get('sub', '')} {row.get('pred', '')} {row.get('obj', '')}".lower()
+            match_count = sum(1 for kw in keywords if kw in text_blob)
+            score = match_count / len(keywords)
+
+            # Recency boost: newer facts score higher (0.0-0.3 bonus)
+            ts_val = row.get("timestamp")
+            if ts_val is not None:
+                try:
+                    age_hours = (now.timestamp() - float(ts_val)) / 3600
+                    recency_bonus = max(0.0, 0.3 * (1.0 - age_hours / 8760))
+                except (ValueError, TypeError):
+                    recency_bonus = 0.0
+            else:
+                recency_bonus = 0.0
+
+            score += recency_bonus
+            scored.append((score, row))
+
+        # Sort by score descending, then apply time window filter
+        scored.sort(key=lambda x: x[0], reverse=True)
+
+        triples = self._parse_query_results(
+            [row for _, row in scored[:limit]],
+            time_window_hours,
+        )
+        return triples
 
     async def _triple_query(
         self,

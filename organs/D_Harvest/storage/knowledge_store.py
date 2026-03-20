@@ -245,7 +245,7 @@ class KnowledgeStore:
                     }
                     for r in results
                 ]
-            except Exception as e:
+            except (OSError, ValueError, KeyError) as e:
                 _log.warning(f"[KnowledgeStore] BM25 search failed, falling back to LIKE: {e}")
                 # 失败后回退到 LIKE 查询
 

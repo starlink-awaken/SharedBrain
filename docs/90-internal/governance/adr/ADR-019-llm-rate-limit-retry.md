@@ -28,7 +28,7 @@ Constraint: "[!!]" (关键约束)
 > - [禁止事项 1 - 待补充]
 
 
-# ADR-017: LLM Rate-Limit Retry and Backoff Strategy
+# ADR-019: LLM Rate-Limit Retry and Backoff Strategy
 
 **Status**: ACTIVE
 **Date**: 2026-03-12

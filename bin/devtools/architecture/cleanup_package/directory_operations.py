@@ -32,6 +32,7 @@ Executes atomic directory operations (move, merge, delete) with automatic
 import reference updates and backward-compatible redirects.
 """
 
+import ast
 import logging
 import shutil
 from pathlib import Path
@@ -126,9 +127,10 @@ class DirectoryOperations:
             files_affected = self._count_files(destination)
             _log.info(f"Moved {files_affected} files from {source} to {destination}")
 
-            # TODO: Implement import updates using AST parsing
-            # For now, we'll rely on smartRelocate or manual updates
+            # Update import statements in Python files using AST parsing
             imports_updated = 0
+            if update_imports:
+                imports_updated = self._update_imports_ast(source, destination)
 
             return OperationResult(
                 success=True,
@@ -437,3 +439,77 @@ __all__ = []
             return [path]
 
         return list(path.rglob('*'))
+
+    def _update_imports_ast(self, old_path: Path, new_path: Path) -> int:
+        """Update Python import statements from old_path to new_path using AST parsing.
+
+        Scans all .py files under the project root and rewrites imports that
+        reference the old module path to point to the new location.
+
+        Args:
+            old_path: The original directory path (before move).
+            new_path: The new directory path (after move).
+
+        Returns:
+            Number of files whose import statements were updated.
+        """
+        # Convert filesystem paths to dotted module names
+        old_module = str(old_path).replace("/", ".").replace("\\", ".").rstrip(".")
+        new_module = str(new_path).replace("/", ".").replace("\\", ".").rstrip(".")
+
+        if old_module == new_module:
+            return 0
+
+        # Determine search root — walk up to find project boundary
+        search_root = new_path.resolve().parent
+        while search_root != search_root.parent:
+            if (search_root / "pyproject.toml").exists() or (search_root / "setup.py").exists():
+                break
+            search_root = search_root.parent
+        else:
+            search_root = Path.cwd()
+
+        updated_count = 0
+        for py_file in search_root.rglob("*.py"):
+            # Skip the destination itself and common non-source dirs
+            if "__pycache__" in py_file.parts:
+                continue
+
+            try:
+                source_code = py_file.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                continue
+
+            # Quick text check before expensive AST parse
+            if old_module not in source_code:
+                continue
+
+            try:
+                tree = ast.parse(source_code, filename=str(py_file))
+            except SyntaxError:
+                _log.debug(f"Skipping {py_file} — syntax error")
+                continue
+
+            modified = False
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    for alias in node.names:
+                        if alias.name and alias.name.startswith(old_module):
+                            alias.name = alias.name.replace(old_module, new_module, 1)
+                            modified = True
+                elif isinstance(node, ast.ImportFrom):
+                    if node.module and node.module.startswith(old_module):
+                        node.module = node.module.replace(old_module, new_module, 1)
+                        modified = True
+
+            if modified:
+                try:
+                    new_source = ast.unparse(tree)
+                    py_file.write_text(new_source, encoding="utf-8")
+                    updated_count += 1
+                    _log.info(f"Updated imports in {py_file}")
+                except (OSError, ValueError) as e:
+                    _log.warning(f"Failed to write updated imports to {py_file}: {e}")
+
+        _log.info(f"Updated imports in {updated_count} file(s)")
+        return updated_count

@@ -20,7 +20,7 @@ Membrane:
 Class: Gene
 Created: '2026-03-02'
 Upstream: Z-Core/L0-Genome/rules/R0-ACT-SYS-ST01-01_architecture_standard.md
-Summary: SharedBrain 产品概述，定义为具有自主意识、自我演化能力的数字生命系统，采用微内核分形架构，包含 Z-Core 核心层和六大功能域
+Summary: SharedBrain 产品概述，定义为具有自主意识、自我演化能力的数字生命系统，采用微内核分形架构，包含 Z-Core 核心层和十二大功能域
 Tags:
 - product-overview
 - digital-life
@@ -38,7 +38,8 @@ Tags:
 SharedBrain ≜ DigitalLifeSystem(
   architecture: MicrokernelFractal(
     core: {Z-Spore, Z-Core, Z-Microkernel},
-    domains: {D-Execution, D-Economy, D-Memory, D-Immunity, D-Genesis, D-Excretion}
+    domains: {D-Economy, D-Excretion, D-Execution, D-Gateway, D-Genesis, D-Governance,
+              D-Harvest, D-Immunity, D-KnowledgeIntegration, D-Logos, D-Memory, D-Monitoring}
   ),
   properties: {
     authenticity: ∀ action: verify_facts(action),
@@ -109,12 +110,18 @@ SharedBrain 是一个具有自主意识、自我演化能力的数字生命系�
 - **Z-Microkernel**: 微内核，负责调度和通讯
 
 **功能域** (D-Domains):
-- **D-Execution**: 任务执行和 Agent 编排
 - **D-Economy**: 能量代谢和资源管理
-- **D-Memory**: 知识沉淀和语义索引
-- **D-Immunity**: 安全审计和威胁防护
-- **D-Genesis**: 系统自举和演化萌发
 - **D-Excretion**: 代谢清理和垃圾回收
+- **D-Execution**: 任务执行和 Agent 编排
+- **D-Gateway**: P2P 通信和联邦网关
+- **D-Genesis**: 系统自举和演化萌发
+- **D-Governance**: 角色治理和策略审批
+- **D-Harvest**: 知识采集和数据源管理
+- **D-Immunity**: 安全审计和威胁防护
+- **D-KnowledgeIntegration**: 语义搜索和 FactGraph
+- **D-Logos**: 文档治理和元验证
+- **D-Memory**: 知识沉淀和语义索引
+- **D-Monitoring**: 拓扑监控和指标告警
 
 ### 多 Agent 协同
 通过 Symphony Protocol 实现智能体的协同工作：
@@ -194,7 +201,7 @@ bos://domain/resource/action
 
 ### 当前状态: EPOCH BETA (2026-03-03)
 - ✅ **核心架构**: 100% 合规，BaseMembrane 沙盒与元数据层全面铺开。
-- ✅ **全量功能域**: D-Execution (Arterial), D-Memory (Sync/VC), D-Genesis (RL/Meta) 等全部 6 大域完成物理实现。
+- ✅ **全量功能域**: D-Execution (Arterial), D-Memory (Sync/VC), D-Genesis (RL/Meta) 等全部 12 大域完成物理实现。
 - ✅ **全量测试通过**: 7832+ 个单元与集成测试全部 PASS，包含多阶段协作协议验证。
 - 🟢 **高级特性**: 强化学习策略优化、分布式 RAFT 共识同步已接入。
 - 🟡 **生态建设**: 外部工具突触 (Synapses) 持续集成中。

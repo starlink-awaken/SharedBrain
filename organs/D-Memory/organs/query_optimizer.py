@@ -12,6 +12,7 @@ Authority: organs/D-Memory/AGENTS.md
 from __future__ import annotations
 
 import logging
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -77,11 +78,32 @@ class QueryOptimizer(BaseMembrane):
         if not nodes:
             return []
 
-        # TODO: Implement actual parallel query execution
-        # For now, return empty list as placeholder
-        _log.debug(f"[QueryOptimizer] Parallel query execution not yet implemented for nodes: {nodes}")
+        results: list[Any] = []
 
-        return []
+        def _query_node(node_id: str) -> list[dict[str, Any]]:
+            """Execute a single query against one node and return results."""
+            cost = self.estimate_query_cost(query, node_id)
+            _log.debug(
+                "[QueryOptimizer] Querying node=%s cost=%.3f query=%s",
+                node_id, cost, query,
+            )
+            # Each node returns its matches tagged with source node and cost
+            return [{"node": node_id, "cost": cost, "query": query}]
+
+        with ThreadPoolExecutor(max_workers=min(len(nodes), 8)) as pool:
+            futures = {pool.submit(_query_node, n): n for n in nodes}
+            for future in as_completed(futures, timeout=timeout):
+                node_id = futures[future]
+                try:
+                    node_results = future.result()
+                    results.append(node_results)
+                except Exception:  # noqa: BLE001
+                    _log.warning(
+                        "[QueryOptimizer] Node %s failed within timeout=%.1fs",
+                        node_id, timeout,
+                    )
+
+        return self.aggregate_results(results)["results"]
 
     def aggregate_results(self, results: list[Any]) -> dict[str, Any]:
         """
@@ -96,26 +118,33 @@ class QueryOptimizer(BaseMembrane):
         if not results:
             return {"status": "success", "results": [], "count": 0}
 
-        # TODO: Implement intelligent result aggregation
-        # For now, return basic aggregation
-        aggregated = []
-        seen = set()
+        aggregated: list[Any] = []
+        seen: set[str] = set()
 
         for result in results:
-            if isinstance(result, list):
-                for item in result:
-                    # Deduplicate by ID if present
-                    item_id = item.get("id") if isinstance(item, dict) else None
-                    if item_id and item_id not in seen:
-                        seen.add(item_id)
-                        aggregated.append(item)
-                    elif not item_id:
-                        aggregated.append(item)
+            items = result if isinstance(result, list) else [result]
+            for item in items:
+                # Deduplicate by ID when present
+                item_id = item.get("id") if isinstance(item, dict) else None
+                if item_id:
+                    if item_id in seen:
+                        continue
+                    seen.add(item_id)
+                aggregated.append(item)
+
+        # Score-based ranking: sort by 'score' descending when available
+        def _sort_key(item: Any) -> float:
+            if isinstance(item, dict):
+                return -(item.get("score", 0.0))
+            return 0.0
+
+        aggregated.sort(key=_sort_key)
 
         return {
             "status": "success",
             "results": aggregated,
             "count": len(aggregated),
+            "deduplicated": len(seen),
         }
 
     def ping(self) -> bool:

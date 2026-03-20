@@ -284,3 +284,229 @@ class OrganIncubator(BaseMembrane if BaseMembrane is not object else object):
             "healthy": True,
             "details": "; ".join(details),
         }
+
+    # ------------------------------------------------------------------
+    # B-OS Instance Spawning (Phase 1: REPRO Capability)
+    # ------------------------------------------------------------------
+
+    def spawn_instance(self, config: dict[str, Any]) -> int:
+        """Spawn a new B-OS child instance.
+
+        This is the core reproduction capability for Phase 1 - enabling
+        a B-OS instance to spawn independent child instances with
+        inherited configuration.
+
+        Parameters
+        ----------
+        config:
+            Configuration for the child instance. Required keys:
+            - port: int - HTTP API port for child instance
+            - memory_limit: str - Memory limit (e.g., "512M")
+            - organs: list[str] - List of organs to activate
+
+        Returns
+        -------
+        int
+            The PID of the spawned child instance.
+
+        Raises
+        ------
+        ValueError
+            If config is missing required keys.
+        RuntimeError
+            If spawning fails.
+
+        Example
+        -------
+        >>> incubator = OrganIncubator()
+        >>> child_pid = incubator.spawn_instance({
+        ...     "port": 8081,
+        ...     "memory_limit": "512M",
+        ...     "organs": ["swarm", "knowledge_graph"]
+        ... })
+        >>> print(f"Child instance PID: {child_pid}")
+        """
+        import os
+        import signal
+        import subprocess
+        import sys
+        from datetime import datetime
+        from pathlib import Path
+
+        # Validate config
+        required_keys = ["port", "memory_limit", "organs"]
+        for key in required_keys:
+            if key not in config:
+                raise ValueError(f"Missing required config key: {key}")
+
+        self._log.info(
+            "🐣 [Incubator] Spawning B-OS child instance on port %d",
+            config["port"],
+        )
+
+        # Prepare environment for child
+        env = os.environ.copy()
+        env["BOS_PARENT_PID"] = str(os.getpid())
+        env["BOS_CHILD_PORT"] = str(config["port"])
+        env["BOS_MEMORY_LIMIT"] = config["memory_limit"]
+        env["BOS_ORGANS"] = ",".join(config["organs"])
+
+        # Track child instances
+        if not hasattr(self, "_child_instances"):
+            self._child_instances: dict[int, dict[str, Any]] = {}
+
+        # Spawn child process
+        try:
+            # Use subprocess to spawn a new B-OS process
+            child_process = subprocess.Popen(
+                [sys.executable, "-m", "nucleus.main"],  # B-OS entry point
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+            )
+            child_pid = child_process.pid
+
+            # Track child instance
+            self._child_instances[child_pid] = {
+                "pid": child_pid,
+                "config": config,
+                "started_at": datetime.now(),
+                "process": child_process,
+            }
+
+            # Write child metadata to instances directory
+            instances_dir = Path("organs/D-Genesis/organs/instances")
+            instances_dir.mkdir(parents=True, exist_ok=True)
+
+            child_meta = instances_dir / f"child_{child_pid}.json"
+            import json
+
+            child_meta.write_text(
+                json.dumps(
+                    {
+                        "pid": child_pid,
+                        "config": config,
+                        "started_at": datetime.now().isoformat(),
+                        "parent_pid": os.getpid(),
+                    },
+                    indent=2,
+                )
+            )
+
+            self._log.info(
+                "✅ [Incubator] Child instance spawned successfully: PID=%d",
+                child_pid,
+            )
+            return child_pid
+
+        except Exception as exc:
+            self._log.exception(
+                "❌ [Incubator] Failed to spawn child instance: %s",
+                exc,
+            )
+            raise RuntimeError(f"Failed to spawn child instance: {exc}") from exc
+
+    def list_child_instances(self) -> list[dict[str, Any]]:
+        """List all spawned child B-OS instances.
+
+        Returns
+        -------
+        list[dict]
+            List of child instance metadata (pid, config, status).
+        """
+        import os
+
+        if not hasattr(self, "_child_instances"):
+            return []
+
+        children = []
+        for pid, meta in self._child_instances.items():
+            # Check if process is still alive
+            try:
+                os.kill(pid, 0)  # Signal 0 = check if process exists
+                status = "running"
+            except OSError:
+                status = "stopped"
+
+            children.append(
+                {
+                    "pid": pid,
+                    "config": meta["config"],
+                    "started_at": meta["started_at"].isoformat(),
+                    "status": status,
+                }
+            )
+
+        return children
+
+    def terminate_child_instance(self, child_pid: int) -> bool:
+        """Gracefully terminate a child B-OS instance.
+
+        Parameters
+        ----------
+        child_pid:
+            The PID of the child instance to terminate.
+
+        Returns
+        -------
+        bool
+            True if termination succeeded, False otherwise.
+        """
+        import os
+        import signal
+        import time
+
+        if not hasattr(self, "_child_instances"):
+            self._log.warning("⚠️ [Incubator] No child instances tracked")
+            return False
+
+        if child_pid not in self._child_instances:
+            self._log.warning(
+                "⚠️ [Incubator] Child PID %d not found in registry",
+                child_pid,
+            )
+            return False
+
+        try:
+            # Send SIGTERM for graceful shutdown
+            try:
+                os.kill(child_pid, signal.SIGTERM)
+            except OSError:
+                # Process already dead
+                pass
+
+            # Wait for graceful shutdown (max 5 seconds)
+            time.sleep(1)
+
+            # Check if still alive
+            try:
+                os.kill(child_pid, 0)
+                # Still alive - force kill with SIGKILL
+                os.kill(child_pid, signal.SIGKILL)
+                time.sleep(0.5)
+            except OSError:
+                pass  # Already terminated gracefully
+
+            # Remove from tracking
+            del self._child_instances[child_pid]
+
+            # Remove metadata file
+            from pathlib import Path
+
+            child_meta = Path(f"organs/D-Genesis/organs/instances/child_{child_pid}.json")
+            if child_meta.exists():
+                child_meta.unlink()
+
+            self._log.info(
+                "🗑️ [Incubator] Child instance %d terminated",
+                child_pid,
+            )
+            return True
+
+        except Exception as exc:
+            self._log.exception(
+                "❌ [Incubator] Failed to terminate child %d: %s",
+                child_pid,
+                exc,
+            )
+            return False

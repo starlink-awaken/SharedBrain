@@ -5,14 +5,11 @@ Tests FreshnessManager time-based knowledge validation.
 """
 from __future__ import annotations
 
+# Mock numpy and FactGraph before imports
+import sys
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from unittest.mock import Mock
-
-import pytest
-
-# Mock numpy and FactGraph before imports
-import sys
 
 sys.modules["numpy"] = Mock()
 sys.modules["numpy._core"] = Mock()

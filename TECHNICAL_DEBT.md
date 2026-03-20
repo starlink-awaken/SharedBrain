@@ -6,9 +6,9 @@ This document tracks identified technical debt, mocks, and structural TODOs that
 
 | ID | Component | Description | Strategy | Priority | Status |
 |----|-----------|-------------|----------|----------|--------|
-| DEBT-001 | AgentOrchestrator | `@Devil` review persona uses LLM but needs better conflict resolution logic. | Improve Prompt and integrate with D-Logos. | Medium | [~] |
-| DEBT-002 | BOS Swarm | Passive worker uses `time.sleep` for work simulation. | Integrate with real executor and EU metabolic tax. | Low | [~] |
-| DEBT-003 | PeerDiscovery | `ping` uses DHT RPC but relies on `asyncio.run` (sync bridge). | Migrate entire discovery to full async. | Low | [~] |
+| DEBT-001 | AgentOrchestrator | `@Devil` review persona uses LLM but needs better conflict resolution logic. | Improve Prompt and integrate with D-Logos. | Medium | [x] (Resolved: LLM → DeterministicConflictResolver fallback chain + composite scoring) |
+| DEBT-002 | BOS Swarm | Passive worker uses `time.sleep` for work simulation. | Integrate with real executor and EU metabolic tax. | Low | [x] Resolved: replaced sleep simulation with `_execute_swarm_task` real executor dispatch + wall-clock metabolic tax |
+| DEBT-003 | PeerDiscovery | `ping` uses DHT RPC but relies on `asyncio.run` (sync bridge). | Migrate entire discovery to full async. | Low | [x] (Resolved: `ping` is now `async def`; `ping_sync` uses `run_sync` bridge) |
 | DEBT-004 | MetabolicMonitor | Relies on system-wide `psutil` instead of per-organ isolation. | Implement cgroups or process-level resource tracking. | High | [x] (Resolved in TRK-019/Omega) |
 
 ## 2. Structural TODOs
@@ -17,7 +17,7 @@ This document tracks identified technical debt, mocks, and structural TODOs that
 |----|-----------|-------------|----------|--------|
 | TODO-001 | AutoFixEngine | Missing direct integration with Quality Probe for batch fixes. | Medium | [x] (Resolved via AutoHealer v2.1) |
 | TODO-002 | AlignmentEngine | Configurable fail-open/fail-closed via SOUL not implemented. | Medium | [x] (Resolved in Omega: FaultTolerancePolicy + SOUL integration) |
-| TODO-003 | ExecutionScheduler | Future archive integration for vision results. | Low | [ ] |
+| TODO-003 | ExecutionScheduler | Future archive integration for vision results. | Low | [x] Resolved (v5.5.0 — sandbox copytree archive) |
 
 ## 3. Implementation Inconsistencies
 

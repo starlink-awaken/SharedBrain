@@ -23,7 +23,6 @@ try:
         CognitiveLoopKnowledgeProvider,
     )
     from organs.D_Harvest.storage.knowledge_store import KnowledgeStore
-    from organs.D_Harvest.search.bm25_searcher import BM25Searcher
 
     HAS_DEPS = True
 except ImportError:
@@ -55,11 +54,9 @@ async def provider(knowledge_store):
     # 使用自定义 provider，禁用 BM25 以简化测试
     provider = CognitiveLoopKnowledgeProvider(knowledge_store=knowledge_store)
     # 覆盖搜索方法，使用简单 LIKE 查询
-    original_search = knowledge_store.search_knowledge
-    
+
     async def simple_search(query, limit=20, min_quality=0.0, use_bm25=False):
         """使用简单 LIKE 查询"""
-        import sqlite3
         conn = knowledge_store._get_connection()
         cursor = conn.cursor()
         search_pattern = f"%{query}%"
@@ -72,7 +69,7 @@ async def provider(knowledge_store):
         """, (min_quality, search_pattern, search_pattern, limit))
         rows = cursor.fetchall()
         return [dict(row) for row in rows]
-    
+
     knowledge_store.search_knowledge = simple_search
     yield provider
 

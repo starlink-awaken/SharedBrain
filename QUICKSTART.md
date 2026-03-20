@@ -1,6 +1,12 @@
-# D-Harvest 快速开始指南
+# D-Harvest Knowledge Harvesting Quick Start
+
+# D-Harvest 知识收割快速开始指南
 
 **5分钟上手 SharedBrain 知识收割系统**
+
+> **Looking for the system-level quick start?**
+> This guide covers the **D-Harvest** organ (knowledge harvesting) only.
+> For the full SharedBrain B-OS quick start, see [`docs/00-overview/02-quick-start.md`](docs/00-overview/02-quick-start.md).
 
 ---
 

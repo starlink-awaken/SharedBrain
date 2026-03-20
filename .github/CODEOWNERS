@@ -1,0 +1,36 @@
+# SharedBrain B-OS Code Owners
+# Each line follows: pattern @owner
+
+# Global owner
+* @starlink-awaken
+
+# Core architecture (requires architect review)
+/nucleus/Z-Core/ @starlink-awaken
+/nucleus/Z-Spore/ @starlink-awaken
+/nucleus/Z-Microkernel/ @starlink-awaken
+
+# Domain organs
+/organs/D-Execution/ @starlink-awaken
+/organs/D-Gateway/ @starlink-awaken
+/organs/D-Memory/ @starlink-awaken
+/organs/D-Genesis/ @starlink-awaken
+/organs/D-Immunity/ @starlink-awaken
+/organs/D-Economy/ @starlink-awaken
+/organs/D-Governance/ @starlink-awaken
+/organs/D-Monitoring/ @starlink-awaken
+/organs/D-Logos/ @starlink-awaken
+/organs/D-Harvest/ @starlink-awaken
+/organs/D-KnowledgeIntegration/ @starlink-awaken
+
+# Critical configuration
+pyproject.toml @starlink-awaken
+docker-compose.yml @starlink-awaken
+/deployment/ @starlink-awaken
+
+# CI/CD
+/.github/workflows/ @starlink-awaken
+
+# Documentation
+/docs/ @starlink-awaken
+SOUL.md @starlink-awaken
+ARCHITECTURE.md @starlink-awaken

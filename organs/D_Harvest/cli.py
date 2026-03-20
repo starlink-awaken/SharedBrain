@@ -151,8 +151,49 @@ async def _test_sources(source: str | None, url: str | None, all: bool):
 
     if all:
         click.echo("🔍 测试所有已注册的数据源...")
-        # TODO: 实现从 registry 读取并测试所有数据源
-        click.echo("⚠️  尚未实现")
+        from organs.D_Harvest.sources.registry import SourceRegistry
+
+        registry = SourceRegistry()
+        if not registry.sources:
+            click.echo("⚠️  没有已注册的数据源")
+            return
+
+        total = 0
+        passed = 0
+        for src_id, src in registry.sources.items():
+            total += 1
+            if not src.enabled:
+                click.echo(f"   ⏭️  {src_id} (已禁用, 跳过)")
+                continue
+
+            click.echo(f"   🔍 {src_id} [{src.type}]... ", nl=False)
+            try:
+                if src.type == "web":
+                    cfg = WebSourceConfig(
+                        url=src.config.get("url", ""),
+                        timeout=10.0,
+                    )
+                    connector = WebSourceConnector(cfg)
+                elif src.type == "api":
+                    cfg = ApiSourceConfig(
+                        url=src.config.get("url", ""),
+                        timeout=10.0,
+                    )
+                    connector = ApiSourceConnector(cfg)
+                else:
+                    click.echo(f"⚠️  未知类型 {src.type}")
+                    continue
+
+                healthy = await connector.health_check()
+                if healthy:
+                    click.echo("✅ 健康")
+                    passed += 1
+                else:
+                    click.echo("❌ 不可用")
+            except Exception as e:  # noqa: BLE001
+                click.echo(f"❌ {e}")
+
+        click.echo(f"\n📊 结果: {passed}/{total} 数据源健康")
         return
 
     if not source or not url:

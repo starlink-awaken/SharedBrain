@@ -28,7 +28,7 @@ Constraint: "[!!]" (关键约束)
 > - [禁止事项 1 - 待补充]
 
 
-# ADR-016: A2A Cross-Organ Import Transport Pattern
+# ADR-018: A2A Cross-Organ Import Transport Pattern
 
 **Status**: ACTIVE
 **Date**: 2026-03-12

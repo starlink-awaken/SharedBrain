@@ -1,3 +1,10 @@
+---
+id: ADR-016
+title: Genomic Path Resolution
+status: DECIDED
+date: 2026-03-15
+---
+
 # ADR-016: Genomic Path Resolution Implementation
 
 ## Context

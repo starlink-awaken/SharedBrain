@@ -12,7 +12,7 @@ Summary: SharedBrain B-OS 产品路线图 2026-2027
 
 # SharedBrain B-OS — 产品路线图 (Product Roadmap 2026-2027)
 
-> **版本**: B-OS v5.4.1 (Epoch Beta · Immune & Dreaming)  
+> **版本**: B-OS v5.5.0 (Epoch Omega · Federated Sovereignty)  
 > **参考文件**: `docs/00-overview/06-roadmap.md` · `docs/10-strategy/10-evolution-roadmap-2026.md` · `SOUL.md`  
 > **更新日期**: 2026-03-07  
 > **治理归属**: `nucleus/Z-Core/L1-Intent/` (愿景层)

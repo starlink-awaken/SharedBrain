@@ -8,8 +8,6 @@ from __future__ import annotations
 import sqlite3
 import tempfile
 
-import pytest
-
 from organs.D_KnowledgeIntegration.core.schema import SchemaManager, get_schema_manager
 
 

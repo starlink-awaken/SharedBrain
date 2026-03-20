@@ -523,7 +523,7 @@ class StructuralMerger(BaseMembrane):
     def _merge_multi_agent_changes(
         self, file_path: str, changes: list, strategy: MergeStrategy
     ) -> dict[str, Any]:
-        """合并多 Agent 的变更"""
+        """合并多 Agent 的变更 (DEBT-001: deterministic scoring fallback)"""
         if not file_path.endswith(".py"):
             return {"success": False, "auto_resolved": False}
 
@@ -531,13 +531,60 @@ class StructuralMerger(BaseMembrane):
         if not base_file.exists():
             return {"success": False, "auto_resolved": False}
 
-        # 使用 AST 合并
+        # Attempt deterministic conflict resolution via composite scoring
+        try:
+            from organs.D_Execution.organs.conflict_resolver import (
+                DeterministicConflictResolver,
+            )
+
+            resolver = DeterministicConflictResolver()
+            candidates = []
+            for change in changes:
+                content = change.get("content", "")
+                if not content:
+                    try:
+                        content = base_file.read_text(encoding="utf-8")
+                    except OSError:
+                        continue
+                candidates.append({
+                    "agent_id": change.get("agent_id", "unknown"),
+                    "role": change.get("role", ""),
+                    "content": content,
+                    "timestamp": change.get("timestamp", 0),
+                })
+
+            if candidates:
+                result = resolver.resolve_conflict(file_path, candidates)
+                if result["strategy"] == "ACCEPT_HIGHEST" and result["winner"]:
+                    # Find winning candidate's content
+                    winner_content = next(
+                        (c["content"] for c in candidates if c["agent_id"] == result["winner"]),
+                        None,
+                    )
+                    if winner_content:
+                        _log.info(
+                            "[StructuralMerger] Deterministic resolution for %s: %s (score gap: %s)",
+                            file_path,
+                            result["winner"],
+                            result.get("reason", ""),
+                        )
+                        return {"success": True, "content": winner_content, "auto_resolved": True}
+                elif result["strategy"] == "ESCALATE":
+                    _log.info(
+                        "[StructuralMerger] Escalating %s — %s",
+                        file_path,
+                        result.get("reason", "scores too close"),
+                    )
+                    return {"success": False, "auto_resolved": False, "reason": result.get("reason", "")}
+        except (ImportError, ModuleNotFoundError):
+            pass  # Fall through to legacy AST scoring
+
+        # Legacy fallback: AST complexity scoring
         best_content = None
         best_score = -1
 
         for _change in changes:
             try:
-                # 这里简化，实际应该从各自的 staging 获取内容
                 content = base_file.read_text(encoding="utf-8")
                 tree = ast.parse(content)
                 score = self._calculate_complexity_score(tree)

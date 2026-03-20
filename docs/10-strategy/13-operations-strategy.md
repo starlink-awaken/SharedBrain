@@ -12,7 +12,7 @@ Summary: SharedBrain B-OS 运营策略 — 部署、监控、维护与增长
 
 # SharedBrain B-OS — 运营策略文档
 
-> **版本**: B-OS v5.4.1 (Epoch Beta · Immune & Dreaming)  
+> **版本**: B-OS v5.5.0 (Epoch Omega · Federated Sovereignty)  
 > **适用范围**: 单节点 Alpha/Beta 部署 → 生产级多节点联邦  
 > **参考宪法**: `SOUL.md` · `nucleus/Z-Core/L2-Law/`  
 > **上次更新**: 2026-03-07
@@ -500,11 +500,11 @@ B-OS 导出的结构化指标采用以下 Schema，路径：`data/metrics/metric
 {
   "$schema": "bos://schemas/metrics/v1",
   "generated_at": "2026-03-07T10:30:00.000Z",
-  "version": "5.4.1",
+  "version": "5.5.0",
   "identity": {
     "sovereign_key_hash": "sha256:abcd1234****",
-    "epoch": "Beta",
-    "phase": "Immune & Dreaming",
+    "epoch": "Omega",
+    "phase": "Federated Sovereignty",
     "default_role": "@Prime"
   },
   "system": {
@@ -558,7 +558,7 @@ B-OS 导出的结构化指标采用以下 Schema，路径：`data/metrics/metric
 
 | 端点 | 方法 | 响应示例 | 说明 |
 |------|:----:|---------|------|
-| `/health` | GET | `{"status":"ok","version":"5.4.1","uptime":302662}` | 基础存活探针，systemd `ExecStartPost` 验证用 |
+| `/health` | GET | `{"status":"ok","version":"5.5.0","uptime":302662}` | 基础存活探针，systemd `ExecStartPost` 验证用 |
 | `/api/v1/swarm/status` | GET | `{"active_workers":3,"max_workers":8,"state":"IDLE"}` | 蜂群状态 |
 | `/api/v1/tasks/` | GET | JSON task list（分页） | 任务历史 |
 | `/api/v1/results/` | GET | JSON result list | 结果列表 |
@@ -585,7 +585,7 @@ for line in sys.stdin:
 ```
 ## 5. 版本管理与升级
 
-### 5.1 版本命名规范（当前 5.4.1）
+### 5.1 版本命名规范（当前 5.5.0）
 
 B-OS 使用**三段式语义版本** + **Epoch 纪元**双轨制：
 
@@ -593,7 +593,7 @@ B-OS 使用**三段式语义版本** + **Epoch 纪元**双轨制：
 语义版本: MAJOR.MINOR.PATCH
 Epoch 纪元: Alpha → Beta → Gamma → Production
 
-当前: v5.4.1 (Epoch Beta · Immune & Dreaming)
+当前: v5.5.0 (Epoch Omega · Federated Sovereignty)
 含义:
   - MAJOR=5: 第五代架构（7-Chakra Microkernel）
   - MINOR=4: M4 里程碑（自主进化能力）已完成
@@ -828,7 +828,7 @@ B-OS 的 MCP Server（端口 7433）天然支持"外部系统 → Agent 委派"�
 
 ```
 ┌─ 🧠 SharedBrain B-OS Vital Signs ─────────────────────────────────────────┐
-│  Identity:  @Prime [ACTIVE]              Epoch: Beta v5.4.1                │
+│  Identity:  @Prime [ACTIVE]              Epoch: Omega v5.5.0               │
 │  EU Balance: ████████░░  843/1000        Nectar: +23 today                 │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │  Active Workers: 3/8   ███░░░░░          Swarm: IDLE                       │
@@ -851,7 +851,7 @@ B-OS 的 MCP Server（端口 7433）天然支持"外部系统 → Agent 委派"�
 | 面板区域 | 指标名称 | 数据来源 | 更新频率 |
 |---------|---------|---------|:-------:|
 | `Identity: @Prime [ACTIVE]` | 主权角色 + 系统状态 | `BOS_DEFAULT_ROLE` 环境变量 + `GET /health` | 每 30s |
-| `Epoch: Beta v5.4.1` | 版本 + Epoch 信息 | `version.json` (`version`, `epoch`, `phase`) | 启动时加载 |
+| `Epoch: Omega v5.5.0` | 版本 + Epoch 信息 | `version.json` (`version`, `epoch`, `phase`) | 启动时加载 |
 | `EU Balance: ████ 843/1000` | EU 余额 / 初始预算 进度条 | `EnergyLedger.get_balance()` → `BOS_ECONOMY_DB` | 每 60s |
 | `Nectar: +23 today` | 今日获得 Nectar 总量 | `NectarEngine.daily_total()` → `BOS_ECONOMY_DB` | 每 60s |
 | `Active Workers: 3/8` | 活跃 Worker / 最大配额 进度条 | `SwarmLifecycleManager.active_count()` + `BOS_MAX_SANDBOXES` | 每 10s |

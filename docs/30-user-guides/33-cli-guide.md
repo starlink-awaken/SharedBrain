@@ -544,7 +544,7 @@ bos version
 
 **Output:**
 ```
-B-OS v5.4.1 (Beta)
+B-OS v5.5.0 (Omega)
 Phase:  Immune & Dreaming
 Status: ACTIVE
 ```

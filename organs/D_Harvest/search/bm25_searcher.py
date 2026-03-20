@@ -165,7 +165,7 @@ class Tokenizer:
 class BM25Index:
     """
     BM25 倒排索引
-    
+
     存储倒排索引和文档统计信息，支持增量更新。
     """
 
@@ -191,7 +191,7 @@ class BM25Index:
     def add_document(self, doc_id: int, tokens: list[str], content: dict[str, Any]) -> None:
         """
         添加文档到索引
-        
+
         Args:
             doc_id: 文档ID
             tokens: 分词后的词列表
@@ -257,13 +257,13 @@ class BM25Index:
     def calculate_idf(self, token: str) -> float:
         """
         计算逆文档频率（IDF）
-        
+
         使用 BM25 的标准 IDF 公式：
         IDF = log((N - df + 0.5) / (df + 0.5))
-        
+
         Args:
             token: 查询词
-            
+
         Returns:
             IDF 值
         """
@@ -280,11 +280,11 @@ class BM25Index:
     def search(self, query_tokens: list[str], top_k: int = 10) -> list[tuple[int, float, list[str]]]:
         """
         执行 BM25 搜索
-        
+
         Args:
             query_tokens: 查询词列表
             top_k: 返回结果数量
-            
+
         Returns:
             结果列表: [(doc_id, score, matched_terms), ...]
         """
@@ -365,10 +365,10 @@ class BM25Index:
 class BM25Searcher:
     """
     BM25 搜索器
-    
+
     为 KnowledgeStore 提供 BM25 全文搜索能力。
     支持索引持久化和自动刷新。
-    
+
     使用示例：
         searcher = BM25Searcher()
         await searcher.build_index(knowledge_store)
@@ -378,7 +378,7 @@ class BM25Searcher:
     def __init__(self, cache_dir: Path | None = None):
         """
         初始化 BM25 搜索器
-        
+
         Args:
             cache_dir: 索引缓存目录（默认: .omc/cache/bm25）
         """
@@ -402,7 +402,7 @@ class BM25Searcher:
                     self.index = BM25Index.from_dict(data)
                     self._index_built = True
                     _log.info(f"[BM25Searcher] Loaded cached index: {self.index.get_stats()}")
-            except Exception as e:
+            except (OSError, pickle.UnpicklingError, KeyError, ValueError) as e:
                 _log.warning(f"[BM25Searcher] Failed to load cached index: {e}")
                 self.index = BM25Index()
                 self._index_built = False
@@ -413,7 +413,7 @@ class BM25Searcher:
             with open(self._cache_file, "wb") as f:
                 pickle.dump(self.index.to_dict(), f)
             _log.info("[BM25Searcher] Index cached successfully")
-        except Exception as e:
+        except OSError as e:
             _log.warning(f"[BM25Searcher] Failed to cache index: {e}")
 
     async def build_index(
@@ -424,12 +424,12 @@ class BM25Searcher:
     ) -> dict[str, Any]:
         """
         构建 BM25 索引
-        
+
         Args:
             knowledge_store: KnowledgeStore 实例
             min_quality: 最低质量分数
             force_rebuild: 强制重建索引
-            
+
         Returns:
             索引统计信息
         """
@@ -471,7 +471,7 @@ class BM25Searcher:
     async def add_document(self, doc_id: int, title: str, body: str, metadata: dict) -> None:
         """
         添加单个文档到索引（增量更新）
-        
+
         Args:
             doc_id: 文档ID
             title: 标题
@@ -502,12 +502,12 @@ class BM25Searcher:
     ) -> list[SearchResult]:
         """
         执行 BM25 搜索
-        
+
         Args:
             query: 搜索查询
             top_k: 返回结果数量
             min_quality: 最低质量分数过滤
-            
+
         Returns:
             搜索结果列表
         """
@@ -562,13 +562,13 @@ class BM25Searcher:
     ) -> list[SearchResult]:
         """
         带后备的搜索（如果索引未构建，使用简单的 LIKE 查询）
-        
+
         Args:
             query: 搜索查询
             knowledge_store: KnowledgeStore 实例（用于后备查询）
             top_k: 返回结果数量
             min_quality: 最低质量分数
-            
+
         Returns:
             搜索结果列表
         """

@@ -16,7 +16,7 @@ Authority: docs/AGENTS.md
 
 # SharedBrain B-OS Operator Manual
 
-Version 2.0.0 | Covers B-OS v5.4.x (Epoch Beta, Phase Immune and Dreaming)
+Version 2.0.0 | Covers B-OS v5.5.0 (Epoch Omega, Phase Federated Sovereignty)
 
 *"你的意图，是它进化的唯一动力。"*
 ## 1. Core Philosophy

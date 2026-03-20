@@ -36,7 +36,7 @@ Constraint: "[!!] Deployment docs must point to current file names and supported
 > - 不要引用历史归档文件作为推荐部署入口
 # Deployment Guide
 
-> **Version**: 5.4.1  
+> **Version**: 5.5.0  
 > **Audience**: Developers and operators deploying SharedBrain B-OS  
 > **Prerequisites**: Complete [GETTING_STARTED.md](../00-overview/05-getting-started.md) first
 ## Configuration
