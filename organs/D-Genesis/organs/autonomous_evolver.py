@@ -140,6 +140,16 @@ class AutonomousEvolver(BaseMembrane):
             _log.info(
                 f"✅ [Genesis] 知识已成功固化至: nucleus/Z-Spore/archetypes/history/{archetype_name}.json"
             )
+
+            # Persist to ArchetypeStore (SQLite + filesystem)
+            try:
+                from organs.D_Genesis.organs.archetype_store import ArchetypeStore
+
+                store = ArchetypeStore()
+                store.save(archetype_name, archetype_data, source="evolution")
+            except Exception as store_err:  # noqa: BLE001
+                _log.warning("⚠️ [Genesis] ArchetypeStore persistence failed: %s", store_err)
+
             return {"status": "success", "archetype_id": archetype_name, "path": output_file}
 
         except (json.JSONDecodeError, ValueError, OSError, ImportError) as e:
