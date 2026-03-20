@@ -1,3 +1,11 @@
+---
+title: SharedBrain B-OS User Manual
+domain: docs
+layer: documentation
+status: active
+updated: 2026-03-20
+---
+
 # SharedBrain B-OS User Manual
 *Version 1.2.0 | Last Updated: 2026-03-15*
 

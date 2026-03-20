@@ -1,3 +1,10 @@
+---
+id: RFC-2026-004
+title: Resource Quarantine
+status: PROPOSED
+date: 2026-03-16
+---
+
 # RFC-2026-004: Resource Quarantine & Immunity Shield
 
 ## 1. Problem Statement

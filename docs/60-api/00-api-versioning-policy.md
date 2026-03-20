@@ -73,9 +73,9 @@ Response schema:
 ```json
 {
   "api_version": "v1",
-  "bos_version": "5.4.1",
-  "epoch": "Beta",
-  "phase": "Immune & Dreaming",
+  "bos_version": "5.5.0",
+  "epoch": "Omega",
+  "phase": "Federated Sovereignty",
   "last_sync": "2026-02-28T00:00:00Z"
 }
 ```

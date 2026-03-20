@@ -37,7 +37,7 @@ Constraint: "[!!] Blueprint content must distinguish current state from forward-
 
 # SharedBrain B-OS — 技术蓝图 (Technical Blueprint)
 
-> **版本**: v5.4.1 (Epoch Beta · Phase: Immune & Dreaming)  
+> **版本**: v5.5.0 (Epoch Omega · Phase: Federated Sovereignty)  
 > **更新**: 2026-03-07  
 > **受众**: 核心工程师、架构委员会、技术顾问
 ## 2. 当前实现状态分析
@@ -535,7 +535,7 @@ Synapse Link（完全 Stub）     →   阶段 A: 主从拓扑（1 Primary +    
 | **安全模型** | BaseMembrane（线程级）| 无 | 无 | 无 | 工作流级隔离 |
 | **分布式支持** | Stub（待实现）| 无 | 无 | 无 | **原生分布式** |
 | **流式结果** | ❌ 未实现 | 部分（streaming callbacks）| ❌ 无 | ❌ 无 | ✅ 内置 |
-| **生态成熟度** | 实验性（v5.4.1 Beta）| 成熟（生产就绪）| 成熟 | 成熟 | **企业级成熟**|
+| **生态成熟度** | 实验性（v5.5.0 Omega）| 成熟（生产就绪）| 成熟 | 成熟 | **企业级成熟**|
 | **宪法/价值观层** | ✅ SOUL.md + L0 Axioms | ❌ 无 | ❌ 无 | ❌ 无 | ❌ 无 |
 | **角色持久化身份** | ✅ 设计中（解耦进行中）| ❌ 无 | ⚠️ 部分 | ❌ 无 | ❌ 无 |
 | **自适应经济激励** | ✅ Nectar 5-factor | ❌ 无 | ❌ 无 | ❌ 无 | ❌ 无 |
@@ -591,10 +591,10 @@ SharedBrain/
 │   └── plugins/                # 插件示例（原 plugins/ 根目录，P9 迁入）
 ├── data/                       # 运行时数据 (bos_mcp/, holo_memory/, ...)
 ├── SOUL.md                     # 宪法文件（不可修改）
-├── version.json                # v5.4.1 Beta
+├── version.json                # v5.5.0 Omega
 └── pyproject.toml              # 项目配置
 ```
-*本文档由架构委员会（CTO: @Prime）于 2026-03-07 编写，基于 v5.4.1 代码库现状分析。  
+*本文档由架构委员会（CTO: @Prime）于 2026-03-07 编写，基于 v5.5.0 代码库现状分析。  
 所有"待实现"项均已在演进蓝图（Section 4）中规划时间线。*
 
 *技术蓝图是活文档，应随每个重大架构决策同步更新。*

@@ -35,7 +35,7 @@ Constraint: "[!!] Prefer verified bootstrap paths over aspirational workflows"
 # Getting Started with SharedBrain B-OS
 
 > **Time to first command**: ~15 minutes  
-> **Version**: 5.4.1  
+> **Version**: 5.5.0  
 > **Audience**: New developers and operators
 
 SharedBrain B-OS is a self-sustaining Digital Lifeform OS built on a 7-Chakra Microkernel

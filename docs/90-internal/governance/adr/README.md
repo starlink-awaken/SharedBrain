@@ -81,6 +81,11 @@ What are the results — positive and negative?
 | [ADR-012](ADR-012-structured-errors.md) | BosError + ErrorCatalog Structured Error System | Decided | 2026-03-08 |
 | [ADR-013](ADR-013-monitoring-aop.md) | TraceIntegrator AOP in uri_router | Decided | 2026-03-08 |
 | [ADR-014](ADR-014-no-new-domains.md) | No New Domains — Sealed at 10 | Decided | 2026-03-08 |
+| [ADR-015](ADR-015-z-core-freeze-enforcement.md) | Z-Core Freeze Enforcement | Active | 2026-03-12 |
+| [ADR-016](ADR-016-genomic-path-resolution.md) | Genomic Path Resolution | Decided | 2026-03-15 |
+| [ADR-017](ADR-017-Genomic-Path-Centralization.md) | Genomic Path Centralization | Approved | 2026-03-16 |
+| [ADR-018](ADR-018-a2a-cross-organ-transport.md) | A2A Cross-Organ Transport | Active | 2026-03-12 |
+| [ADR-019](ADR-019-llm-rate-limit-retry.md) | LLM Rate-Limit Retry and Backoff Strategy | Active | 2026-03-12 |
 
 ### Deprecation Map
 

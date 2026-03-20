@@ -588,11 +588,18 @@ nucleus/
     organs/          # Kernel organs
 
 organs/
-  D-Execution/      # Execution layer organs
-  D-Metabolism/     # Metabolic layer organs
-  D-Storage/        # Storage layer organs
-  D-Network/        # Network layer organs
-  D-Immunity/       # Security and protection
+  D-Economy/        # Energy metabolism and resource management
+  D-Excretion/      # Metabolic cleanup and garbage collection
+  D-Execution/      # Task execution and agent orchestration
+  D-Gateway/        # P2P communication and federation gateway
+  D-Genesis/        # System bootstrap and evolution
+  D-Governance/     # Role governance and policy approval
+  D-Harvest/        # Knowledge harvesting and data sources
+  D-Immunity/       # Security audit and threat protection
+  D-KnowledgeIntegration/  # Semantic search and FactGraph
+  D-Logos/          # Documentation governance and meta-validation
+  D-Memory/         # Knowledge persistence and semantic index
+  D-Monitoring/     # Topology monitoring, metrics, and alerting
 
 tests/
   unit/             # Unit tests
