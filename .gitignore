@@ -41,6 +41,7 @@ ENV/
 .ruff_cache/
 .pytest_cache/
 .coverage
+coverage.json
 htmlcov/
 .mypy_cache/
 
@@ -161,12 +162,14 @@ nucleus/Z-Spore/archetypes/history/archetype_vis_*.json
 # ============================================
 
 # Data files (centralized in data/)
-/data/db/*.db
-/data/db/*.sqlite*
-/data/db/**/*.db
-/data/db/**/*.sqlite*
-/data/user/*
-/data/cache/*
+data/db/**/*.db
+data/db/**/*.sqlite*
+data/db/**/*.db-shm
+data/db/**/*.db-wal
+data/user/*
+data/cache/*
+data/db/organs/*/
+data/db/nucleus/*/
 !/data/db/.gitkeep
 !/data/user/.gitkeep
 !/data/cache/.gitkeep
