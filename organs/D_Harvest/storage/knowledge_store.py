@@ -203,23 +203,56 @@ class KnowledgeStore:
         self,
         query: str,
         limit: int = 20,
-        min_quality: float = 0.0
+        min_quality: float = 0.0,
+        use_bm25: bool = True
     ) -> list[dict[str, Any]]:
         """
-        搜索知识条目（简单文本匹配）
+        搜索知识条目（支持 BM25 和简单文本匹配）
 
         Args:
             query: 搜索关键词
             limit: 返回数量限制
             min_quality: 最低质量分数
+            use_bm25: 是否使用 BM25 搜索（默认启用）
 
         Returns:
             匹配的知识条目列表
         """
+        # 如果启用 BM25，使用 BM25 搜索
+        if use_bm25:
+            try:
+                from ..search.bm25_searcher import BM25Searcher
+
+                searcher = BM25Searcher()
+                # 确保索引已构建
+                if not searcher._index_built:
+                    await searcher.build_index(self, min_quality=0.0)
+
+                results = await searcher.search(query, top_k=limit, min_quality=min_quality)
+
+                # 转换为字典格式
+                return [
+                    {
+                        "id": r.id,
+                        "title": r.title,
+                        "body": r.body,
+                        "uri": r.uri,
+                        "quality_score": r.quality_score,
+                        "harvested_at": r.harvested_at,
+                        "metadata": r.metadata,
+                        "bm25_score": r.bm25_score,
+                        "matched_terms": r.matched_terms,
+                    }
+                    for r in results
+                ]
+            except Exception as e:
+                _log.warning(f"[KnowledgeStore] BM25 search failed, falling back to LIKE: {e}")
+                # 失败后回退到 LIKE 查询
+
+        # 简单文本搜索：标题或正文包含查询词
         conn = self._get_connection()
         cursor = conn.cursor()
 
-        # 简单文本搜索：标题或正文包含查询词
         search_pattern = f"%{query}%"
 
         cursor.execute("""

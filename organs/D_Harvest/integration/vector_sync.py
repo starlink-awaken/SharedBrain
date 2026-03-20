@@ -13,37 +13,23 @@ from __future__ import annotations
 特性：
 - 批量生成文本嵌入
 - 增量同步（只处理未同步的条目）
-- 支持多种嵌入提供商（OpenAI, local, mock）
+- 支持多种嵌入提供商（OpenAI, local, mock, fallback）
+- 通过配置灵活切换提供商
 - 同步状态跟踪
 """
 
 import asyncio
-import hashlib
 import logging
+import os
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Any, Protocol
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
+    from ..embeddings import EmbeddingProvider
     from ..storage.knowledge_store import KnowledgeStore
 
 _log = logging.getLogger(__name__)
-
-
-class EmbeddingProvider(Protocol):
-    """嵌入生成器接口"""
-
-    async def embed(self, texts: list[str]) -> list[list[float]]:
-        """
-        将文本列表转换为嵌入向量
-
-        Args:
-            texts: 文本列表
-
-        Returns:
-            嵌入向量列表（每个向量是 float 列表）
-        """
-        ...
 
 
 @dataclass
@@ -61,41 +47,12 @@ class VectorSyncResult:
             self.errors = []
 
 
-class MockEmbeddingProvider:
-    """
-    模拟嵌入生成器（用于测试或降级模式）
-
-    生成固定维度的随机向量，不依赖外部 API。
-    """
-
-    def __init__(self, dimension: int = 1536):
-        self.dimension = dimension
-
-    async def embed(self, texts: list[str]) -> list[list[float]]:
-        """生成确定性伪随机嵌入"""
-        import random
-
-        results = []
-        for text in texts:
-            # 使用文本哈希作为随机种子，保证相同文本产生相同向量
-            seed = int(hashlib.md5(text.encode()).hexdigest(), 16) % (2**32)
-            rng = random.Random(seed)
-
-            # 生成单位向量
-            vec = [rng.gauss(0, 1) for _ in range(self.dimension)]
-            norm = sum(x**2 for x in vec) ** 0.5
-            vec = [x / norm for x in vec]
-
-            results.append(vec)
-
-        return results
-
-
 class VectorSyncManager:
     """
     向量同步管理器
 
     管理知识条目到向量数据库的同步流程。
+    支持通过环境变量或构造函数配置嵌入提供商。
     """
 
     DEFAULT_BATCH_SIZE = 50
@@ -107,15 +64,24 @@ class VectorSyncManager:
         embedding_provider: EmbeddingProvider | None = None,
         vector_db: Any | None = None,
         batch_size: int = DEFAULT_BATCH_SIZE,
+        provider_type: str | None = None,
+        provider_config: dict[str, Any] | None = None,
     ):
         """
         初始化向量同步管理器
 
         Args:
             knowledge_store: KnowledgeStore 实例
-            embedding_provider: 嵌入生成器（默认使用 MockEmbeddingProvider）
+            embedding_provider: 嵌入生成器（默认自动检测）
             vector_db: 向量数据库客户端（可选）
             batch_size: 批处理大小
+            provider_type: 强制指定提供商类型 ('openai', 'local', 'mock', 'fallback')
+            provider_config: 提供商配置字典
+                - api_key: OpenAI API Key
+                - model: 模型名称
+                - dimension: 嵌入维度
+                - device: 本地模型设备 (cpu/cuda/mps)
+                - cache_dir: 模型缓存目录
         """
         if knowledge_store is None:
             from ..storage.knowledge_store import KnowledgeStore
@@ -123,9 +89,18 @@ class VectorSyncManager:
             knowledge_store = KnowledgeStore()
         self.store = knowledge_store
 
-        self.embedding_provider = embedding_provider or MockEmbeddingProvider(
-            self.DEFAULT_DIMENSION
-        )
+        # 配置嵌入提供商
+        self.provider_config = provider_config or {}
+        self._provider_type = provider_type
+
+        if embedding_provider is not None:
+            # 使用传入的提供商
+            self.embedding_provider = embedding_provider
+            _log.info("[VectorSync] Using provided embedding provider")
+        else:
+            # 自动创建提供商
+            self.embedding_provider = self._create_embedding_provider()
+
         self.vector_db = vector_db
         self.batch_size = batch_size
 
@@ -134,6 +109,63 @@ class VectorSyncManager:
             "total_failed": 0,
             "last_sync_at": None,
         }
+
+    def _create_embedding_provider(self) -> EmbeddingProvider:
+        """
+        根据配置创建嵌入提供商
+
+        配置优先级:
+        1. 构造函数传入的 provider_type
+        2. EMBEDDING_PROVIDER_TYPE 环境变量
+        3. 自动检测最佳可用提供商
+        """
+        from ..embeddings import (
+            FallbackEmbeddingProvider,
+            MockEmbeddingProvider,
+            create_provider,
+        )
+
+        # 确定提供商类型
+        provider_type = self._provider_type or os.getenv(
+            "EMBEDDING_PROVIDER_TYPE", "auto"
+        ).lower()
+
+        # 获取配置
+        config = self.provider_config.copy()
+        dimension = config.get("dimension") or int(
+            os.getenv("EMBEDDING_DIMENSION", self.DEFAULT_DIMENSION)
+        )
+
+        try:
+            if provider_type == "auto":
+                # 自动检测最佳提供商
+                provider = create_provider(
+                    dimension=dimension,
+                    api_key=config.get("api_key"),
+                    model=config.get("model"),
+                )
+                _log.info("[VectorSync] Auto-selected embedding provider")
+                return provider
+            elif provider_type == "fallback":
+                provider = FallbackEmbeddingProvider(dimension=dimension)
+                _log.info("[VectorSync] Using fallback embedding provider")
+                return provider
+            else:
+                # 指定类型创建
+                provider = create_provider(
+                    provider_type=provider_type,
+                    dimension=dimension,
+                    api_key=config.get("api_key"),
+                    model=config.get("model"),
+                )
+                _log.info(f"[VectorSync] Using {provider_type} embedding provider")
+                return provider
+        except (ValueError, RuntimeError) as e:
+            _log.error(
+                f"[VectorSync] Failed to create {provider_type} provider: {e}. "
+                f"Falling back to Mock."
+            )
+            return MockEmbeddingProvider(dimension=dimension)
 
     async def sync_pending_items(
         self,
@@ -332,7 +364,9 @@ class VectorSyncManager:
         return {
             **self._sync_stats,
             "batch_size": self.batch_size,
-            "embedding_dimension": self.DEFAULT_DIMENSION,
+            "embedding_dimension": getattr(
+                self.embedding_provider, "dimension", self.DEFAULT_DIMENSION
+            ),
         }
 
     async def reset_sync_status(self, item_ids: list[int] | None = None) -> int:
@@ -363,3 +397,19 @@ class VectorSyncManager:
 
         _log.info(f"[VectorSync] Reset sync status for {count} items")
         return count
+
+
+# 向后兼容：保留 MockEmbeddingProvider 别名
+class MockEmbeddingProvider:
+    """向后兼容的 MockEmbeddingProvider 别名，实际实现已移至 embeddings 模块"""
+
+    def __init__(self, dimension: int = 1536):
+        self.dimension = dimension
+        self._provider = None
+
+    async def embed(self, texts: list[str]) -> list[list[float]]:
+        """委托到 embeddings 模块的实现"""
+        if self._provider is None:
+            from ..embeddings import MockEmbeddingProvider as RealMockProvider
+            self._provider = RealMockProvider(self.dimension)
+        return await self._provider.embed(texts)

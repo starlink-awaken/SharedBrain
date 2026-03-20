@@ -93,6 +93,8 @@ class CognitiveLoopKnowledgeProvider:
         """
         为 CognitiveLoop 的 THINK 阶段查询知识
 
+        使用 BM25 算法进行智能搜索，结合质量分数和新鲜度进行排序。
+
         Args:
             context: CognitiveLoop 当前上下文，包含主题、关键词等
             max_results: 最大返回结果数
@@ -117,40 +119,83 @@ class CognitiveLoopKnowledgeProvider:
                 context_summary=self._generate_summary(cached, query),
             )
 
-        # 查询 KnowledgeStore
+        # 使用 BM25 搜索知识
+        search_results = []
         try:
-            items = await self.store.search_knowledge(
+            from ..search.bm25_searcher import BM25Searcher
+
+            searcher = BM25Searcher()
+            # 如果索引未构建，自动构建
+            if not searcher._index_built:
+                await searcher.build_index(self.store, min_quality=0.0)
+
+            # 执行 BM25 搜索
+            search_results = await searcher.search(
                 query=query,
-                limit=max_results * 2,  # 获取更多用于排序
+                top_k=max_results * 2,  # 获取更多用于综合排序
                 min_quality=quality_threshold,
             )
+
+            _log.info(f"[CognitiveProvider] BM25 search returned {len(search_results)} results")
+            
+            # 如果 BM25 返回空结果，尝试回退到简单搜索
+            if not search_results:
+                raise ValueError("BM25 returned no results, falling back to LIKE")
+
         except Exception as e:  # noqa: BLE001
-            _log.warning(f"[CognitiveProvider] Search failed: {e}")
-            items = []
+            if not search_results:
+                _log.debug(f"[CognitiveProvider] Using LIKE fallback: {e}")
+            # 后备：使用 KnowledgeStore 的简单搜索
+            items = await self.store.search_knowledge(
+                query=query,
+                limit=max_results * 2,
+                min_quality=quality_threshold,
+                use_bm25=False,  # 禁用 BM25 避免递归
+            )
+            # 转换为搜索结果格式
+            from ..search.bm25_searcher import SearchResult
+            search_results = [
+                SearchResult(
+                    id=item.get("id", 0),
+                    title=item.get("title", ""),
+                    body=item.get("body", ""),
+                    uri=item.get("uri", ""),
+                    quality_score=item.get("quality_score", 0),
+                    harvested_at=item.get("harvested_at", ""),
+                    metadata=item.get("metadata", {}),
+                    bm25_score=self._calculate_relevance(item, query) * 10,  # 模拟 BM25 分数
+                    matched_terms=[],
+                )
+                for item in items
+            ]
 
-        # 转换为结果对象并计算分数
+        # 转换为结果对象并计算综合分数
         results = []
-        for item in items:
-            freshness = self._calculate_freshness(item.get("harvested_at", ""))
-            relevance = self._calculate_relevance(item, query)
+        for r in search_results:
+            freshness = self._calculate_freshness(r.harvested_at)
 
-            # 综合评分：质量 + 新鲜度 + 相关性
+            # 归一化 BM25 分数（通常在 0-20 范围，取 log 压缩）
+            import math
+            normalized_bm25 = math.log1p(r.bm25_score) / 5  # 压缩到 0-1 左右
+            normalized_bm25 = min(1.0, normalized_bm25)
+
+            # 综合评分：BM25 相关性 + 质量 + 新鲜度
             combined_score = (
-                item.get("quality_score", 0) * 0.3
-                + freshness * 0.3 * recency_bias
-                + relevance * 0.4
+                normalized_bm25 * 0.4 +  # BM25 相关性权重最高
+                r.quality_score * 0.3 +
+                freshness * 0.3 * recency_bias
             )
 
             results.append(
                 KnowledgeQueryResult(
-                    id=item.get("id", 0),
-                    title=item.get("title", ""),
-                    body=item.get("body", "")[:1000],  # 限制长度
-                    uri=item.get("uri", ""),
-                    quality_score=item.get("quality_score", 0),
+                    id=r.id,
+                    title=r.title,
+                    body=r.body[:1000],  # 限制长度
+                    uri=r.uri,
+                    quality_score=r.quality_score,
                     freshness_score=freshness,
-                    harvested_at=item.get("harvested_at", ""),
-                    metadata=item.get("metadata", {}),
+                    harvested_at=r.harvested_at,
+                    metadata=r.metadata,
                     relevance_score=combined_score,
                 )
             )
@@ -169,7 +214,7 @@ class CognitiveLoopKnowledgeProvider:
         return KnowledgeContext(
             query=query,
             items=results,
-            total_available=len(items),
+            total_available=len(search_results),
             context_summary=self._generate_summary(results, query),
         )
 

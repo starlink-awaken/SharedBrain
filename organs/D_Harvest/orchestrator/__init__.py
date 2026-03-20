@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -20,6 +21,7 @@ if TYPE_CHECKING:
     from ..extractors.base import IContentExtractor
     from ..quality.gate import QualityGate
     from ..sources.registry import SourceRegistry
+    from ..storage.knowledge_store import KnowledgeStore
     from ..utils.deduplicator import ContentDeduplicator
     from ..utils.error_classifier import ErrorClassifier
     from ..utils.rate_limiter import RateLimiter
@@ -387,3 +389,205 @@ class HarvestOrchestrator:
         except OSError as e:
             _log.error(f"Failed to clear checkpoint for {source_id}: {e}")
             return False
+
+    async def harvest_multiple(
+        self,
+        source_ids: list[str],
+        max_concurrent: int = 5,
+        per_source_timeout: float | None = None,
+        batch_timeout: float | None = None,
+        progress_callback: Callable | None = None
+    ) -> dict[str, HarvestResult]:
+        """
+        并行收割多个数据源
+
+        功能：
+        - 同时收割多个数据源
+        - 支持并发数限制
+        - 每个源独立的错误处理和重试
+        - 进度跟踪和报告
+
+        Args:
+            source_ids: 数据源标识符列表
+            max_concurrent: 最大并发数（默认 5）
+            per_source_timeout: 每个源的超时时间（秒）
+            batch_timeout: 整体批次超时时间（秒）
+            progress_callback: 进度回调函数 (completed, total, source_id, result)
+
+        Returns:
+            dict[source_id, HarvestResult] 每个源的收割结果
+        """
+        from ..utils.concurrent import ConcurrencyManager, ProgressTracker
+
+        if not source_ids:
+            return {}
+
+        # 初始化并发管理器和进度跟踪器
+        concurrency = ConcurrencyManager(max_concurrent=max_concurrent)
+        progress = ProgressTracker(total=len(source_ids))
+
+        _log.info(
+            f"Starting parallel harvest for {len(source_ids)} sources "
+            f"with max_concurrent={max_concurrent}"
+        )
+
+        # 结果存储
+        results: dict[str, HarvestResult] = {}
+
+        async def _harvest_with_progress(source_id: str) -> HarvestResult:
+            """执行收割并更新进度"""
+            result = await self.harvest_cycle(source_id)
+
+            # 更新进度
+            if result.success:
+                await progress.record_success()
+            else:
+                await progress.record_failure()
+
+            # 调用进度回调
+            if progress_callback:
+                try:
+                    progress_callback(
+                        progress.completed,
+                        progress.total,
+                        source_id,
+                        result
+                    )
+                except Exception as e:  # noqa: BLE001
+                    _log.warning(f"Progress callback failed for {source_id}: {e}")
+
+            return result
+
+        try:
+            # 使用并发管理器批量执行
+            batch_result = await concurrency.execute_batch(
+                operation=_harvest_with_progress,
+                source_ids=source_ids,
+                timeout=batch_timeout,
+                per_source_timeout=per_source_timeout
+            )
+
+            # 处理批量结果
+            for source_id, concurrent_result in batch_result.results.items():
+                if concurrent_result.success and concurrent_result.data:
+                    results[source_id] = concurrent_result.data
+                else:
+                    # 构建错误结果
+                    error_msg = str(concurrent_result.error) if concurrent_result.error else "Unknown error"
+                    results[source_id] = HarvestResult(
+                        success=False,
+                        error=error_msg,
+                        error_type="concurrent_execution_error"
+                    )
+
+            # 记录未处理的源（如果有）
+            for source_id in source_ids:
+                if source_id not in results:
+                    results[source_id] = HarvestResult(
+                        success=False,
+                        error="Source was not processed",
+                        error_type="processing_error"
+                    )
+
+            _log.info(
+                f"Parallel harvest completed: {batch_result.success_count} succeeded, "
+                f"{batch_result.failure_count} failed, "
+                f"total_time={batch_result.total_time:.2f}s"
+            )
+
+            return results
+
+        except TimeoutError:
+            _log.error(f"Batch harvest timeout after {batch_timeout}s")
+            # 为未完成的源添加超时错误
+            for source_id in source_ids:
+                if source_id not in results:
+                    results[source_id] = HarvestResult(
+                        success=False,
+                        error=f"Batch timeout after {batch_timeout}s",
+                        error_type="timeout"
+                    )
+            return results
+
+        except Exception as e:  # noqa: BLE001
+            _log.error(f"Parallel harvest failed: {e}")
+            # 为所有源添加错误结果
+            for source_id in source_ids:
+                if source_id not in results:
+                    results[source_id] = HarvestResult(
+                        success=False,
+                        error=f"Batch execution failed: {str(e)}",
+                        error_type="batch_error"
+                    )
+            return results
+
+    async def harvest_all_enabled(
+        self,
+        max_concurrent: int = 5,
+        per_source_timeout: float | None = None,
+        batch_timeout: float | None = None,
+        progress_callback: Callable | None = None
+    ) -> dict[str, HarvestResult]:
+        """
+        并行收割所有启用的数据源
+
+        Args:
+            max_concurrent: 最大并发数（默认 5）
+            per_source_timeout: 每个源的超时时间（秒）
+            batch_timeout: 整体批次超时时间（秒）
+            progress_callback: 进度回调函数
+
+        Returns:
+            dict[source_id, HarvestResult] 每个源的收割结果
+        """
+        # 获取所有启用的数据源
+        enabled_sources = [
+            source_id for source_id, source in self.sources.sources.items()
+            if source.enabled
+        ]
+
+        if not enabled_sources:
+            _log.warning("No enabled sources found for harvesting")
+            return {}
+
+        _log.info(f"Found {len(enabled_sources)} enabled sources")
+
+        return await self.harvest_multiple(
+            source_ids=enabled_sources,
+            max_concurrent=max_concurrent,
+            per_source_timeout=per_source_timeout,
+            batch_timeout=batch_timeout,
+            progress_callback=progress_callback
+        )
+
+    def get_harvest_statistics(self, results: dict[str, HarvestResult]) -> dict:
+        """
+        计算收割结果统计信息
+
+        Args:
+            results: harvest_multiple 或 harvest_all_enabled 的返回结果
+
+        Returns:
+            统计信息字典
+        """
+        total = len(results)
+        succeeded = sum(1 for r in results.values() if r.success)
+        failed = total - succeeded
+
+        # 按错误类型分类
+        error_types: dict[str, int] = {}
+        for result in results.values():
+            if not result.success and result.error_type:
+                error_types[result.error_type] = error_types.get(result.error_type, 0) + 1
+
+        # 总收割数量
+        total_items = sum(r.items_count for r in results.values() if r.success)
+
+        return {
+            "total_sources": total,
+            "succeeded": succeeded,
+            "failed": failed,
+            "success_rate": succeeded / total if total > 0 else 0.0,
+            "total_items_harvested": total_items,
+            "error_breakdown": error_types
+        }
