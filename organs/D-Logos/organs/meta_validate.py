@@ -642,10 +642,65 @@ def main():
             _log.info(f"Detailed report saved to: {output_path}")
 
     elif args.calibrate:
-        # TODO: 从历史扫描数据加载
-        _log.info("Calibration mode: Please provide historical scan data")
-        print("Calibration requires historical scan data.")
-        print("Use --scan to generate new validation data first.")
+        # Load historical scan data for calibration
+        history_file = engine.data_dir / "validation_history.json"
+        gt_file = engine.data_dir / "ground_truths.json"
+
+        history_data: list[dict] = []
+        if history_file.exists():
+            try:
+                with open(history_file, encoding="utf-8") as f:
+                    raw = json.load(f)
+                    history_data = raw.get("validations", [])
+                _log.info(f"Loaded {len(history_data)} historical validation records")
+            except (json.JSONDecodeError, OSError) as e:
+                _log.warning(f"Failed to load validation history: {e}")
+
+        gt_data: list[dict] = []
+        if gt_file.exists():
+            try:
+                with open(gt_file, encoding="utf-8") as f:
+                    raw = json.load(f)
+                    gt_data = raw.get("ground_truths", [])
+                _log.info(f"Loaded {len(gt_data)} ground truth records")
+            except (json.JSONDecodeError, OSError) as e:
+                _log.warning(f"Failed to load ground truths: {e}")
+
+        if not history_data and not gt_data:
+            print("No historical scan data found for calibration.")
+            print("Expected files at:")
+            print(f"  {history_file}")
+            print(f"  {gt_file}")
+            print("Use --scan to generate new validation data first.")
+        else:
+            # Compute calibration metrics from history
+            print("\n" + "=" * 80)
+            print("CALIBRATION REPORT")
+            print("=" * 80)
+            print(f"Validation records:  {len(history_data)}")
+            print(f"Ground truths:       {len(gt_data)}")
+
+            if history_data:
+                confidences = [v.get("confidence", 0.0) for v in history_data]
+                avg_confidence = sum(confidences) / len(confidences) if confidences else 0.0
+                status_counts: dict[str, int] = {}
+                for v in history_data:
+                    s = v.get("status", "unknown")
+                    status_counts[s] = status_counts.get(s, 0) + 1
+
+                print(f"\nAvg confidence:      {avg_confidence:.2%}")
+                print("Status distribution:")
+                for status, count in sorted(status_counts.items()):
+                    print(f"  {status}: {count}")
+
+            suggestions = engine._generate_calibration_suggestions(
+                engine.validation_history
+            ) if hasattr(engine, '_generate_calibration_suggestions') else []
+            if suggestions:
+                print("\nCalibration suggestions:")
+                for s in suggestions:
+                    print(f"  • {s}")
+            print("=" * 80)
 
 
 if __name__ == '__main__':

@@ -174,16 +174,17 @@ class HarvestOrchestrator:
                     error_type="permanent"
                 )
 
-            # 3. 提取知识（简化版，实际实现会调用connector）
-            # ISC-11: Wrap connector call in retry executor
-            async def _fetch_with_retry(sid: str):
-                # raw_content = await connector.fetch()
-                # structured = await self.extractor.extract(raw_content)
-                return {"content": "placeholder", "source": sid}  # 占位符
+            # 3. Fetch raw content and extract structured knowledge
+            connector = self._get_connector(source)
+
+            async def _fetch_and_extract(sid: str):
+                raw_content = await connector.fetch()
+                structured = await self.extractor.extract(raw_content)
+                return {"content": raw_content, "structured": structured, "source": sid}
 
             try:
                 harvested = await self.retry_executor.execute_with_retry(
-                    _fetch_with_retry,
+                    _fetch_and_extract,
                     source_id
                 )
             except Exception as retry_error:  # noqa: BLE001
@@ -218,13 +219,40 @@ class HarvestOrchestrator:
                 metadata={"harvested_at": datetime.now(UTC).isoformat()}
             )
 
-            # 6. 质量验证
-            # validated = await self.quality.validate(structured)
+            # 6. Quality gate validation and storage
+            structured_items = harvested.get("structured", [])
+            if not structured_items:
+                return HarvestResult(success=True, items_count=0)
 
-            # TODO: 实际实现需要集成所有组件
+            validated = await self.quality.validate(structured_items)
+            passed_items = [v for v in validated if v.passed]
+
+            # 7. Store validated knowledge
+            stored_count = 0
+            if self.knowledge_store and passed_items:
+                for item in passed_items:
+                    try:
+                        result = await self.knowledge_store.store_knowledge(
+                            uri=item.knowledge.uri,
+                            title=item.knowledge.title,
+                            body=item.knowledge.body,
+                            metadata=item.knowledge.metadata,
+                            visibility=item.knowledge.visibility,
+                            quality_score=item.quality_score,
+                        )
+                        if result is not None:
+                            stored_count += 1
+                    except (OSError, ValueError, RuntimeError) as store_err:
+                        _log.warning(
+                            f"Failed to store item from {source_id}: {store_err}"
+                        )
+
+            # 8. Clear checkpoint on success
+            await self.clear_checkpoint(source_id)
+
             return HarvestResult(
                 success=True,
-                items_count=1  # 占位符
+                items_count=stored_count,
             )
 
         except TemporaryError as e:

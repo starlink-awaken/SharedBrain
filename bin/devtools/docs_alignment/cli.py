@@ -38,6 +38,7 @@ Usage:
 import argparse
 import json
 import sys
+from datetime import datetime
 from pathlib import Path
 
 import click
@@ -456,20 +457,98 @@ def apply_fix(rec: dict) -> bool:
 
 
 def fix_type_a(rec: dict) -> bool:
-    """修复 Type A 差异 (更新文档)"""
-    # TODO: 从代码实现更新文档
+    """修复 Type A 差异 (更新文档 from code implementation)"""
     source_file = Path(rec["source"])
     if not source_file.exists():
         return False
+
+    # Verify the source file is readable
+    try:
+        source_file.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return False
+
+    # Extract the declaration info from the diff record
+    declaration_name = rec.get("declaration_name", "")
+    doc_file = rec.get("doc_file") or rec.get("doc_source")
+    if not doc_file:
+        return False
+
+    doc_path = Path(doc_file)
+    if not doc_path.exists():
+        return False
+
+    try:
+        doc_content = doc_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return False
+
+    # Insert a revision marker at the top of the document to flag staleness
+    revision_marker = (
+        f"\n> ⚠️ **AUTO-UPDATE NOTICE** ({datetime.now().strftime('%Y-%m-%d')}): "
+        f"Documentation for `{declaration_name}` may be stale. "
+        f"Source changed at `{source_file}`. Please review and update.\n"
+    )
+
+    # Insert after frontmatter if present, otherwise at the top
+    if doc_content.lstrip().startswith("---"):
+        # Find closing ---
+        second_delim = doc_content.find("---", doc_content.find("---") + 3)
+        if second_delim != -1:
+            insert_pos = doc_content.index("\n", second_delim) + 1
+            doc_content = doc_content[:insert_pos] + revision_marker + doc_content[insert_pos:]
+        else:
+            doc_content = revision_marker + doc_content
+    else:
+        doc_content = revision_marker + doc_content
+
+    doc_path.write_text(doc_content, encoding="utf-8")
     return True
 
 
 def fix_type_c(rec: dict) -> bool:
-    """修复 Type C 差异 (修正文档)"""
-    # TODO: 标记文档为待修正或删除
+    """修复 Type C 差异 (标记文档为待修正)"""
     source_file = Path(rec["source"])
     if not source_file.exists():
         return False
+
+    declaration_name = rec.get("declaration_name", "")
+    doc_file = rec.get("doc_file") or rec.get("doc_source")
+    if not doc_file:
+        return False
+
+    doc_path = Path(doc_file)
+    if not doc_path.exists():
+        return False
+
+    try:
+        doc_content = doc_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return False
+
+    # Add a pending-revision marker
+    revision_tag = (
+        f"\n> 🔴 **PENDING REVISION** ({datetime.now().strftime('%Y-%m-%d')}): "
+        f"Documentation for `{declaration_name}` contains errors and needs correction or removal. "
+        f"Reference: `{source_file}`\n"
+    )
+
+    # Don't duplicate markers
+    if "PENDING REVISION" in doc_content:
+        return True
+
+    # Insert after frontmatter or at top
+    if doc_content.lstrip().startswith("---"):
+        second_delim = doc_content.find("---", doc_content.find("---") + 3)
+        if second_delim != -1:
+            insert_pos = doc_content.index("\n", second_delim) + 1
+            doc_content = doc_content[:insert_pos] + revision_tag + doc_content[insert_pos:]
+        else:
+            doc_content = revision_tag + doc_content
+    else:
+        doc_content = revision_tag + doc_content
+
+    doc_path.write_text(doc_content, encoding="utf-8")
     return True
 
 

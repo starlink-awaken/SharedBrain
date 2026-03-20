@@ -146,7 +146,7 @@ async def root():
 
 
 # ============================================================================
-# 知识查询端点 (占位符实现)
+# 知识查询端点
 # ============================================================================
 
 @app.post("/api/v1/knowledge/query", response_model=KnowledgeQueryResponse, tags=["知识查询"])
@@ -160,13 +160,53 @@ async def query_knowledge(request: KnowledgeQueryRequest):
     - **query_type=triple**: 三元组查询
     - **query_type=subject**: 主体查询
     """
-    # TODO: 实现实际的知识查询逻辑
-    return KnowledgeQueryResponse(
-        triples=[],
-        metadata={"note": "端点已创建，实际逻辑待实现"},
-        total_count=0,
-        query_time_ms=0.0,
-    )
+    import importlib
+    import time
+
+    start = time.monotonic()
+    try:
+        fg_mod = importlib.import_module("organs.D_Memory.organs.fact_graph")
+        svc_mod = importlib.import_module(
+            "organs.D_KnowledgeIntegration.services.knowledge_query_service"
+        )
+        factgraph = fg_mod.get_fact_graph()
+        service = svc_mod.KnowledgeQueryService(factgraph)
+
+        core_triples = await service.query_knowledge(
+            query=request.query,
+            query_type=request.query_type,
+            limit=request.limit,
+            min_quality=request.min_quality,
+            time_window_hours=request.time_window_hours,
+        )
+
+        api_triples = [
+            {
+                "subject": t.subject,
+                "predicate": t.predicate,
+                "obj": t.obj,
+                "metadata": t.metadata,
+            }
+            for t in core_triples
+        ]
+
+        elapsed_ms = (time.monotonic() - start) * 1000
+        return KnowledgeQueryResponse(
+            triples=api_triples,
+            metadata={
+                "query_type": request.query_type,
+                "stats": service.get_query_stats(),
+            },
+            total_count=len(api_triples),
+            query_time_ms=round(elapsed_ms, 2),
+        )
+    except Exception as exc:  # noqa: BLE001
+        elapsed_ms = (time.monotonic() - start) * 1000
+        _log.error("Knowledge query failed: %s", exc, exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail=f"Knowledge query failed: {exc}",
+        ) from exc
 
 
 # ============================================================================

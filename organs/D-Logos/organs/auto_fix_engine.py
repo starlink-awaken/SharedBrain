@@ -469,19 +469,73 @@ def main():
     print(f"Target: {path}")
     print(f"Dry run: {args.dry_run}")
 
-    # TODO: 集成 Quality Probe 扫描并执行修复
-    print("\nNote: Full integration with Quality Probe pending...")
-    print("For now, use programmatically:")
-    print("""
-    from organs.D_Logos.organs.auto_fix_engine import AutoFixEngine
-    from organs.D_Logos.organs.quality_probe import QualityProbe
+    from .quality_probe import QualityProbe
 
     probe = QualityProbe()
     engine = AutoFixEngine()
 
-    issues = probe.scan(path).issues
+    if path.is_file():
+        scan_result = probe.scan(path)
+        issues = scan_result.issues
+        print(f"\nScanned 1 file — found {len(issues)} issue(s) (score: {scan_result.score:.1f})")
+    elif path.is_dir():
+        scan_results = probe.scan_directory(path)
+        issues = [issue for result in scan_results for issue in result.issues]
+        avg_score = (
+            sum(r.score for r in scan_results) / len(scan_results)
+            if scan_results
+            else 0.0
+        )
+        print(f"\nScanned {len(scan_results)} file(s) — found {len(issues)} issue(s) (avg score: {avg_score:.1f})")
+    else:
+        print(f"\nError: {path} is not a valid file or directory")
+        return
+
+    if not issues:
+        print("\n✅ No issues found — nothing to fix.")
+        return
+
+    # Filter by requested fix types if specified
+    if args.fix_type:
+        issues = [i for i in issues if i.check_type in args.fix_type]
+        print(f"Filtered to {len(issues)} issue(s) matching types: {args.fix_type}")
+
     results = engine.fix_all(issues, dry_run=args.dry_run)
-    """)
+
+    # Print results summary
+    applied = [r for r in results if r.applied]
+    skipped = [r for r in results if not r.applied]
+    print(f"\n{'='*60}")
+    print(f"Results: {len(applied)} applied, {len(skipped)} skipped")
+    for r in applied:
+        print(f"  ✅ {r.fix_type.value}: {r.file_path}")
+    for r in skipped:
+        print(f"  ⏭️  {r.fix_type.value}: {r.file_path} — {r.error or 'skipped'}")
+
+    # Export report if requested
+    if args.output:
+        report = {
+            "timestamp": datetime.now().isoformat(),
+            "target": str(path),
+            "dry_run": args.dry_run,
+            "total_issues": len(issues),
+            "applied": len(applied),
+            "skipped": len(skipped),
+            "results": [
+                {
+                    "file": str(r.file_path),
+                    "fix_type": r.fix_type.value,
+                    "applied": r.applied,
+                    "error": r.error,
+                }
+                for r in results
+            ],
+        }
+        output_path = Path(args.output)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(output_path, "w", encoding="utf-8") as f:
+            json.dump(report, f, indent=2, ensure_ascii=False)
+        print(f"\nReport saved to: {output_path}")
 
 
 if __name__ == '__main__':

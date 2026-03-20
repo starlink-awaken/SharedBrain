@@ -30,6 +30,11 @@ from typing import Any
 # [PB-5] sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from organs.D_Logos.organs.quality_probe import QualityProbe
 
+try:
+    from organs.D_Logos.organs.auto_fix_engine import AutoFixEngine
+except ImportError:
+    AutoFixEngine = None  # type: ignore[misc, assignment]
+
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
@@ -134,11 +139,20 @@ class BenchmarkSuite:
         avg_time = sum(scan_times) / len(scan_times)
         docs_per_second = len(all_files) / (avg_time / 1000)
 
-        # 估算修复速度（模拟）
+        # Measure actual fix speed by running the auto-fix engine on scan results
         fix_start = time.time()
-        # TODO: 实际修复测试
+        issues_fixed = 0
+        if AutoFixEngine is not None:
+            try:
+                engine = AutoFixEngine()
+                scan_results = self.probe.scan_directory(scan_dir)
+                all_issues = [issue for result in scan_results for issue in result.issues]
+                if all_issues:
+                    fix_results = engine.fix_all(all_issues, dry_run=True)
+                    issues_fixed = sum(1 for r in fix_results if r.applied)
+            except (OSError, ValueError, RuntimeError) as e:
+                _log.warning(f"Fix benchmark encountered an error: {e}")
         fix_duration = time.time() - fix_start
-        issues_fixed = 0  # 模拟
         fix_speed = issues_fixed / fix_duration if fix_duration > 0 else 0
 
         return PerformanceMetrics(

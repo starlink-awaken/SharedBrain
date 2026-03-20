@@ -241,8 +241,14 @@ class ExecutionScheduler(BaseMembrane):
         if not os.path.exists(path):
             return False
         if archive:
-            # TODO: Future archive integration
-            pass
+            archive_dir = os.path.join(self.sandbox_root, ".archived")
+            os.makedirs(archive_dir, exist_ok=True)
+            archive_path = os.path.join(archive_dir, f"{task_id}_{int(time.time())}")
+            try:
+                shutil.copytree(path, archive_path)
+                _log.info("📦 Archived sandbox %s → %s", task_id, archive_path)
+            except OSError as exc:
+                _log.warning("⚠️ Archive failed for %s: %s", task_id, exc)
         try:
             shutil.rmtree(path)
             return True
