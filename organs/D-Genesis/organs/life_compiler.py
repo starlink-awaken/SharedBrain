@@ -275,6 +275,86 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-01_prime_axiom.md
         self._genome_version = h
         return h
 
+    # ─── Genome compilation from axioms ───────────────────────────────────
+
+    def compile_from_axioms(self, axioms: list[dict]) -> dict:
+        """Compile a genome specification from base axioms.
+
+        Each axiom is a dict with at least 'type' and 'value' keys.
+        Returns a compiled genome dict.
+        """
+        if not axioms:
+            return {"status": "empty", "genome": {}, "errors": ["No axioms provided"]}
+
+        errors = []
+        genome = {
+            "version": "",
+            "axioms_count": len(axioms),
+            "layers": {},
+            "rules": [],
+            "constraints": [],
+        }
+
+        for axiom in axioms:
+            if not isinstance(axiom, dict):
+                errors.append(f"Invalid axiom type: {type(axiom).__name__}")
+                continue
+            if "type" not in axiom:
+                errors.append("Axiom missing 'type' key")
+                continue
+
+            atype = axiom["type"]
+            if atype == "layer":
+                name = axiom.get("name", "unnamed")
+                genome["layers"][name] = axiom.get("config", {})
+            elif atype == "rule":
+                genome["rules"].append(axiom.get("value", ""))
+            elif atype == "constraint":
+                genome["constraints"].append(axiom.get("value", ""))
+            else:
+                genome["layers"].setdefault("misc", []).append(axiom)
+
+        genome["version"] = hashlib.sha256(str(axioms).encode()).hexdigest()[:16]
+
+        return {
+            "status": "compiled" if not errors else "partial",
+            "genome": genome,
+            "errors": errors,
+        }
+
+    def validate_genome(self, genome: dict) -> tuple[bool, list[str]]:
+        """Validate a compiled genome for completeness."""
+        errors = []
+        if not isinstance(genome, dict):
+            return False, ["Genome must be a dict"]
+        if "version" not in genome:
+            errors.append("Missing 'version'")
+        if "layers" not in genome:
+            errors.append("Missing 'layers'")
+        elif not genome["layers"]:
+            errors.append("Genome has no layers defined")
+        if "rules" in genome and not isinstance(genome["rules"], list):
+            errors.append("'rules' must be a list")
+        return len(errors) == 0, errors
+
+    def merge_genomes(self, base: dict, overlay: dict) -> dict:
+        """Merge two genome dicts. Overlay values take precedence."""
+        merged = {}
+        for key in set(list(base.keys()) + list(overlay.keys())):
+            base_val = base.get(key)
+            overlay_val = overlay.get(key)
+            if overlay_val is None:
+                merged[key] = base_val
+            elif base_val is None:
+                merged[key] = overlay_val
+            elif isinstance(base_val, dict) and isinstance(overlay_val, dict):
+                merged[key] = {**base_val, **overlay_val}
+            elif isinstance(base_val, list) and isinstance(overlay_val, list):
+                merged[key] = base_val + overlay_val
+            else:
+                merged[key] = overlay_val
+        return merged
+
 
 def get_compiler(root):
     return LifeCompiler(root)
