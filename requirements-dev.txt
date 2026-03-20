@@ -22,3 +22,6 @@ pytest-cov>=7.0.0
 # Type stubs
 types-PyYAML
 types-beautifulsoup4
+
+# Property-based testing
+hypothesis>=6.0.0
