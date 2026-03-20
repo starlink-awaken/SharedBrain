@@ -21,14 +21,13 @@ import pytest
 
 # 跳过测试的条件标记
 try:
-    from organs.D_Harvest.orchestrator import HarvestOrchestrator, HarvestResult
-    from organs.D_Harvest.sources.registry import DataSource, SourceRegistry
     from organs.D_Harvest.extractors.base import IContentExtractor
+    from organs.D_Harvest.orchestrator import HarvestOrchestrator, HarvestResult
     from organs.D_Harvest.quality.gate import QualityGate
+    from organs.D_Harvest.sources.registry import DataSource, SourceRegistry
     from organs.D_Harvest.utils.concurrent import (
-        ConcurrentBatchResult,
-        ConcurrentResult,
         ConcurrencyManager,
+        ConcurrentBatchResult,
         ProgressTracker,
     )
 

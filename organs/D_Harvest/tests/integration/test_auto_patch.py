@@ -19,10 +19,8 @@ from __future__ import annotations
 
 import os
 import sys
-import tempfile
 import weakref
-from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
@@ -150,7 +148,7 @@ class TestPatchInstallation:
         patcher.patch(force=False)
 
         assert hasattr(CognitiveLoop, "query_knowledge")
-        assert callable(getattr(CognitiveLoop, "query_knowledge"))
+        assert callable(CognitiveLoop.query_knowledge)
 
     @pytest.mark.skipif(not HAS_COGNITIVE_LOOP, reason="CognitiveLoop not available")
     def test_patch_idempotent(self) -> None:
@@ -412,7 +410,7 @@ class TestEnhancedThink:
         patcher = AutoPatcher()
 
         # 保存原始方法
-        original_think = CognitiveLoop._run_think
+        _original_think = CognitiveLoop._run_think
 
         # 安装补丁
         patcher.patch(force=False)
@@ -441,7 +439,7 @@ class TestQueryKnowledgeMethod:
 
         loop = CognitiveLoop()
         assert hasattr(loop, "query_knowledge")
-        assert callable(getattr(loop, "query_knowledge"))
+        assert callable(loop.query_knowledge)
 
     @pytest.mark.skipif(not HAS_COGNITIVE_LOOP, reason="CognitiveLoop not available")
     @pytest.mark.asyncio

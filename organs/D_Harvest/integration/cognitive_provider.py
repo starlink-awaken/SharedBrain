@@ -137,7 +137,7 @@ class CognitiveLoopKnowledgeProvider:
             )
 
             _log.info(f"[CognitiveProvider] BM25 search returned {len(search_results)} results")
-            
+
             # 如果 BM25 返回空结果，尝试回退到简单搜索
             if not search_results:
                 raise ValueError("BM25 returned no results, falling back to LIKE")

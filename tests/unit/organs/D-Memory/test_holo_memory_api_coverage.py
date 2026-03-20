@@ -8,8 +8,6 @@ from __future__ import annotations
 import tempfile
 from pathlib import Path
 
-import pytest
-
 from organs.D_Memory.organs.holo_memory_api import HoloMemoryAPI
 
 

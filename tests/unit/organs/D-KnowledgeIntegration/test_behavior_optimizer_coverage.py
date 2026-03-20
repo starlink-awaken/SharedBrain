@@ -6,9 +6,10 @@ Tests BehaviorOptimizer proposal generation from evolution patterns.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import Mock
 
 import pytest
+
 
 # Define EvolutionPattern locally to avoid numpy import issues
 @dataclass
@@ -25,7 +26,6 @@ class EvolutionPattern:
 
 # Import BehaviorOptimizer with mock setup
 import sys
-from pathlib import Path
 
 # Mock numpy before any imports that might trigger it
 sys.modules['numpy'] = Mock()
