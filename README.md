@@ -5,6 +5,31 @@
 [![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-blue)](https://python.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Status: Omega](https://img.shields.io/badge/Epoch-Omega-green)](./SOUL.md)
+[![CI](https://github.com/starlink-awaken/SharedBrain/actions/workflows/ci.yml/badge.svg)](https://github.com/starlink-awaken/SharedBrain/actions/workflows/ci.yml)
+[![Type Check](https://github.com/starlink-awaken/SharedBrain/actions/workflows/type-check.yml/badge.svg)](https://github.com/starlink-awaken/SharedBrain/actions/workflows/type-check.yml)
+[![Docs](https://github.com/starlink-awaken/SharedBrain/actions/workflows/docs-quality-gate.yml/badge.svg)](https://github.com/starlink-awaken/SharedBrain/actions/workflows/docs-quality-gate.yml)
+
+## 📖 Table of Contents
+
+- [Features](#-features)
+- [Epoch Omega 特性](#-epoch-omega-特性)
+- [Architecture](#️-核心架构)
+- [Quick Start](#-quick-start)
+- [Installation](#installation)
+- [Docker](#-docker)
+- [Development](#️-development)
+- [Documentation](#-认知导引)
+- [Contributing](./CONTRIBUTING.md)
+- [License](./LICENSE)
+
+## ✨ Features
+
+- 🧬 **Constitutional AI** — SOUL.md governance with immutable axioms and sovereign commitments
+- 🔒 **12 Domain Organs** — Modular business logic (Execution, Memory, Gateway, Immunity, Economy, Genesis)
+- ⚡ **URI-based Routing** — `bos://` protocol for unified resource addressing
+- 🛡️ **Immune System** — Self-healing & federated defense with cross-node patch broadcast
+- 📊 **Full Observability** — Real-time neuro-topology dashboard, tracing, metrics, and events
+- 🤖 **Multi-Agent Consensus** — Committee deliberation driven by `@Builder`, `@Devil`, `@Sage`
 
 ## 🌌 Epoch Omega 特性
 
@@ -24,7 +49,7 @@
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-org/SharedBrain.git
+git clone https://github.com/starlink-awaken/SharedBrain.git
 cd SharedBrain
 
 # Create virtual environment
@@ -64,12 +89,63 @@ bin/bos daemon start
 bin/bos learn --list
 ```
 
+### 🐳 Docker
+
+```bash
+# Build and run with Docker
+docker build -f deployment/Dockerfile -t sharedbrain:latest .
+docker compose up -d
+
+# Verify
+curl http://localhost:7420/health
+```
+
 ## 🛠️ 核心架构
 
 SharedBrain 采用 **7-Chakra 微内核分形架构**：
 - **Nucleus**: 神经中枢（路由、调度、生命周期）
 - **D-Domains**: 功能器官（执行、记忆、经济、免疫、网关、治理）
 - **Synapse**: 联邦突触（P2P 发现、CRDT 同步、分布式 RPC）
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    SharedBrain B-OS                          │
+├─────────────────────────────────────────────────────────────┤
+│  Organs Layer (Business Logic)                               │
+│  ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐    │
+│  │Exec  │ │Memory│ │Gate  │ │Immun │ │Econ  │ │Genes │    │
+│  │ution │ │      │ │way   │ │ity   │ │omy   │ │is    │    │
+│  └──┬───┘ └──┬───┘ └──┬───┘ └──┬───┘ └──┬───┘ └──┬───┘    │
+│     └────────┴────────┴────┬───┴────────┴────────┘         │
+├────────────────────────────┼────────────────────────────────┤
+│  Nucleus (Microkernel)     │                                │
+│  ┌─────────────────────────┴──────────────────────────┐     │
+│  │  Z-Microkernel: URI Router · EventBus · Daemon API │     │
+│  └─────────────────────────┬──────────────────────────┘     │
+│  ┌─────────────────────────┴──────────────────────────┐     │
+│  │  Z-Core: Constitutional Law · BaseMembrane         │     │
+│  └─────────────────────────┬──────────────────────────┘     │
+│  ┌─────────────────────────┴──────────────────────────┐     │
+│  │  Z-Spore: Genome · Archetypes · Identity           │     │
+│  └────────────────────────────────────────────────────┘     │
+└─────────────────────────────────────────────────────────────┘
+```
+
+## 🔧 Development
+
+```bash
+# Install dev dependencies
+make install-dev
+
+# Run tests
+make test
+
+# Lint + type check
+make check
+
+# Format code
+make format
+```
 
 ## 📚 认知导引
 

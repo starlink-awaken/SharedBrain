@@ -48,6 +48,14 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=7.0", "pytest-asyncio>=0.23", "pytest-rerunfailures>=12.0", "ruff>=0.1.0", "mypy>=1.0"]
 
+[project.urls]
+Homepage = "https://github.com/starlink-awaken/SharedBrain"
+Repository = "https://github.com/starlink-awaken/SharedBrain"
+Documentation = "https://github.com/starlink-awaken/SharedBrain/tree/main/docs"
+Changelog = "https://github.com/starlink-awaken/SharedBrain/blob/main/CHANGELOG.md"
+"Bug Tracker" = "https://github.com/starlink-awaken/SharedBrain/issues"
+"Discussions" = "https://github.com/starlink-awaken/SharedBrain/discussions"
+
 [tool.ruff]
 line-length = 100
 target-version = "py313"

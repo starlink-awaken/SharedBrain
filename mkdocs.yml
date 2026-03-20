@@ -1,0 +1,137 @@
+site_name: SharedBrain B-OS
+site_url: https://starlink-awaken.github.io/SharedBrain
+site_description: "Omni-Sovereign Digital Organism Operating System"
+site_author: "@Prime"
+
+repo_name: starlink-awaken/SharedBrain
+repo_url: https://github.com/starlink-awaken/SharedBrain
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  language: zh
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+    - content.action.edit
+    - toc.follow
+  palette:
+    - scheme: default
+      primary: deep purple
+      accent: amber
+      toggle:
+        icon: material/brightness-7
+        name: 切换到深色模式
+    - scheme: slate
+      primary: deep purple
+      accent: amber
+      toggle:
+        icon: material/brightness-4
+        name: 切换到浅色模式
+  icon:
+    repo: fontawesome/brands/github
+
+plugins:
+  - search:
+      lang:
+        - en
+        - zh
+  - tags
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.betterem
+  - pymdownx.caret
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.smartsymbols
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
+
+nav:
+  - Home: index.md
+  - 概览:
+    - 产品概述: 00-overview/01-product-overview.md
+    - 快速开始: 00-overview/02-quick-start.md
+    - 入门指南: 00-overview/05-getting-started.md
+    - 产品愿景: 00-overview/07-product-vision.md
+    - 功能成熟度: 00-overview/feature-maturity.md
+    - 文档状态: 00-overview/50-documentation-status.md
+  - 战略:
+    - 进化路线图: 10-strategy/10-evolution-roadmap-2026.md
+    - 产品路线图: 10-strategy/12-product-roadmap.md
+    - 运营策略: 10-strategy/13-operations-strategy.md
+  - 架构:
+    - 系统架构: 20-architecture/20-system-architecture.md
+    - B-OS 架构: 20-architecture/21-b-os-architecture.md
+    - 技术蓝图: 20-architecture/38-technical-blueprint.md
+    - Universal Synapse: 20-architecture/29-universal-synapse-architecture.md
+    - 文件管理: 20-architecture/35-file-management-architecture.md
+  - 用户指南:
+    - Holo-Swarm 手册: 30-user-guides/31-holo-swarm-manual.md
+    - 运维手册: 30-user-guides/32-operator-manual.md
+    - CLI 指南: 30-user-guides/33-cli-guide.md
+  - 运维:
+    - 引导指南: 40-operations/41-bootstrap-usage.md
+    - 部署指南: 40-operations/42-deployment-guide.md
+    - 监控指南: 40-operations/46-health-check-guide.md
+    - 故障排查: 40-operations/46-runbook.md
+  - API 参考:
+    - 版本策略: 60-api/00-api-versioning-policy.md
+    - OpenAPI 指南: 60-api/60-openapi-guide.md
+    - 能力目录: 60-api/60-bos-capabilities-catalog.md
+    - NKS API: 60-api/61-nks-api-reference.md
+    - Worker Pool: 60-api/62-worker-pool-scaling-guide.md
+    - LLM 集成: 60-api/63-llm-provider-integration.md
+    - Tool Registry: 60-api/64-tool-registry-and-tool-calling.md
+    - 监控 API: 60-api/65-monitoring-and-observability.md
+    - MCP 资源: 60-api/66-mcp-resources-and-prompts.md
+    - Memory API: 60-api/67-memory-api-reference.md
+  - 参考:
+    - 简化架构: 50-reference/53-architecture-simplified.md
+    - 开发工具目录: 50-reference/52-devtools-catalog.md
+  - 贡献:
+    - 贡献指南: 00-overview/03-contributing.md
+    - 行为准则: 00-overview/04-code-of-conduct.md
+    - 仓库边界: 00-overview/08-repository-boundaries.md
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/starlink-awaken/SharedBrain
+
+copyright: Copyright &copy; 2026 SharedBrain B-OS — MIT License
