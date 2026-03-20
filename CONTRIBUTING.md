@@ -47,6 +47,21 @@ bin/bos-dev check
 bin/bos-dev health
 ```
 
+### Make 命令 (推荐)
+
+```bash
+make help           # 查看所有可用命令
+make install-dev    # 安装开发依赖 + pre-commit hooks
+make test           # 运行单元测试
+make lint           # 运行 ruff linter
+make type-check     # 运行 mypy 类型检查
+make format         # 格式化代码
+make check          # 运行所有检查 (lint + type-check + audit)
+make test-coverage  # 覆盖率报告
+make audit          # 元数据审计
+make docs           # 本地文档预览
+```
+
 ## Contribution workflow
 
 1. Start from a clear problem statement or issue.

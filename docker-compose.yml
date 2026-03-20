@@ -154,3 +154,8 @@ networks:
     ipam:
       config:
         - subnet: 172.28.0.0/16
+
+# ---
+# Production deployment: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# See docs/40-operations/42-deployment-guide.md for full instructions
+# ---

@@ -17,3 +17,5 @@ Please confirm your alignment before we review your code:
 - [ ] I have added or updated tests to cover my changes.
 - [ ] All new and existing tests pass locally (`pytest`).
 - [ ] I have updated the documentation (and Archetype YAMLs if applicable) accordingly.
+- [ ] Tested against current version (v5.5.0+)
+- [ ] `make check` passes (lint + type-check + audit)

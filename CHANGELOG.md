@@ -8,6 +8,26 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- CODEOWNERS for automated PR review routing
+- dependabot.yml for dependency security automation (pip, GitHub Actions, Docker)
+- .gitattributes for line-ending normalization and Linguist overrides
+- FUNDING.yml for GitHub Sponsors
+- Root Makefile with 20 self-documenting developer commands
+- py.typed markers for PEP 561 type checking compliance
+- MkDocs Material documentation site (mkdocs.yml + docs/index.md)
+- docs-deploy.yml for automated GitHub Pages deployment
+- release.yml for tag-triggered automated releases
+- FAQ.md — bilingual frequently asked questions
+- GLOSSARY.md — 30-term bilingual glossary
+- README: CI/Type Check/Docs badges, TOC, Features section, architecture diagram, Docker install, Development section
+
+### Changed
+- CONTRIBUTING.md: Added Make command reference
+- SECURITY.md: Expanded version support table
+- docker-compose.yml: Added service healthcheck
+- PR template: Added version and make check items
+
 ---
 
 ## [5.5.0] - 2026-03-19
