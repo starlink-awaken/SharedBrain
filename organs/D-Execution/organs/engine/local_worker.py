@@ -94,24 +94,36 @@ class LocalWorker:
                 await self._poll_and_execute()
             except (OSError, KeyError, ValueError):
                 _log.exception("Error in poll cycle")
-            await asyncio.sleep(self._config.poll_interval)
+            await self._get_store().wait_for_task(timeout=self._config.poll_interval)
 
     async def _poll_and_execute(self) -> None:
-        """Poll for pending tasks and execute them."""
+        """Poll for pending and retryable tasks by priority and execute them."""
         from organs.D_Execution.organs.engine.task_store import TaskState
 
         store = self._get_store()
-        pending = store.list_by_state(TaskState.pending)
-        if not pending:
-            return
 
         available = self._config.max_concurrent - len(self._tasks)
         if available <= 0:
             return
 
-        for record in pending[:available]:
+        # First pick up retryable tasks whose next_retry_at has passed
+        retryable = store.get_retryable_tasks()
+        worker_id = f"local-{id(self)}"
+        for record in retryable[:available]:
+            store.transition(record.task_id, TaskState.running, worker_id=worker_id)
             intent, payload = self._parse_intent(record.intent)
-            store.transition(record.task_id, TaskState.running)
+            task = asyncio.create_task(
+                self._run_task(record.task_id, intent, payload),
+            )
+            self._tasks.add(task)
+            task.add_done_callback(self._tasks.discard)
+
+        available = self._config.max_concurrent - len(self._tasks)
+        for _ in range(available):
+            record = store.claim_next_priority(worker_id)
+            if record is None:
+                break
+            intent, payload = self._parse_intent(record.intent)
             task = asyncio.create_task(
                 self._run_task(record.task_id, intent, payload),
             )
@@ -154,6 +166,7 @@ class LocalWorker:
             except (OSError, KeyError, ValueError, RuntimeError, TimeoutError) as exc:
                 _log.error("Task %s failed: %s", task_id, exc)
                 store.transition(task_id, TaskState.failed, error=str(exc))
+                store.schedule_retry(task_id)
 
     async def _execute_task(
         self, task_id: str, intent: str, payload: dict[str, Any]

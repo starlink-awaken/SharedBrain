@@ -7,6 +7,7 @@ status: active
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 import sqlite3
 import time
@@ -42,6 +43,18 @@ class TaskRecord:
     result: str = ""
     error: str = ""
     retry_count: int = 0
+    max_retries: int = 3
+    retry_delay: float = 1.0
+    backoff_factor: float = 2.0
+    next_retry_at: float | None = None
+    priority: int = 5
+    deadline: float | None = None
+    worker_id: str = ""
+
+    def __post_init__(self) -> None:
+        if not (1 <= self.priority <= 10):
+            msg = f"priority must be 1-10, got {self.priority}"
+            raise ValueError(msg)
 
     def to_row(self) -> dict[str, Any]:
         d = asdict(self)
@@ -59,21 +72,45 @@ class TaskRecord:
             result=row["result"],
             error=row["error"],
             retry_count=row["retry_count"],
+            max_retries=row.get("max_retries", 3),
+            retry_delay=row.get("retry_delay", 1.0),
+            backoff_factor=row.get("backoff_factor", 2.0),
+            next_retry_at=row.get("next_retry_at"),
+            priority=row.get("priority", 5),
+            deadline=row.get("deadline"),
+            worker_id=row.get("worker_id", ""),
         )
 
 
 _CREATE_TABLE_SQL = """\
 CREATE TABLE IF NOT EXISTS task_records (
-    task_id     TEXT PRIMARY KEY,
-    intent      TEXT NOT NULL,
-    state       TEXT NOT NULL DEFAULT 'pending',
-    created_at  REAL NOT NULL,
-    updated_at  REAL NOT NULL,
-    result      TEXT NOT NULL DEFAULT '',
-    error       TEXT NOT NULL DEFAULT '',
-    retry_count INTEGER NOT NULL DEFAULT 0
+    task_id        TEXT PRIMARY KEY,
+    intent         TEXT NOT NULL,
+    state          TEXT NOT NULL DEFAULT 'pending',
+    created_at     REAL NOT NULL,
+    updated_at     REAL NOT NULL,
+    result         TEXT NOT NULL DEFAULT '',
+    error          TEXT NOT NULL DEFAULT '',
+    retry_count    INTEGER NOT NULL DEFAULT 0,
+    max_retries    INTEGER NOT NULL DEFAULT 3,
+    retry_delay    REAL NOT NULL DEFAULT 1.0,
+    backoff_factor REAL NOT NULL DEFAULT 2.0,
+    next_retry_at  REAL,
+    priority       INTEGER NOT NULL DEFAULT 5,
+    deadline       REAL,
+    worker_id      TEXT NOT NULL DEFAULT ''
 )
 """
+
+_MIGRATE_COLUMNS = [
+    ("max_retries", "INTEGER NOT NULL DEFAULT 3"),
+    ("retry_delay", "REAL NOT NULL DEFAULT 1.0"),
+    ("backoff_factor", "REAL NOT NULL DEFAULT 2.0"),
+    ("next_retry_at", "REAL"),
+    ("priority", "INTEGER NOT NULL DEFAULT 5"),
+    ("deadline", "REAL"),
+    ("worker_id", "TEXT NOT NULL DEFAULT ''"),
+]
 
 
 class TaskStore:
@@ -85,8 +122,21 @@ class TaskStore:
         self._conn.row_factory = sqlite3.Row
         self._conn.execute("PRAGMA journal_mode=WAL")
         self._conn.execute(_CREATE_TABLE_SQL)
+        self._migrate_schema()
         self._conn.commit()
+        self._task_event: asyncio.Event | None = None
         _log.debug("[TaskStore] Initialised (db=%s)", self._db_path)
+
+    def _migrate_schema(self) -> None:
+        """Add missing columns to an existing table (idempotent)."""
+        cur = self._conn.execute("PRAGMA table_info(task_records)")
+        existing = {row[1] for row in cur.fetchall()}
+        for col_name, col_def in _MIGRATE_COLUMNS:
+            if col_name not in existing:
+                self._conn.execute(
+                    f"ALTER TABLE task_records ADD COLUMN {col_name} {col_def}"
+                )
+                _log.info("[TaskStore] Migrated: added column %s", col_name)
 
     # ── CRUD ──────────────────────────────────────────────────────────────────
 
@@ -97,20 +147,34 @@ class TaskStore:
         self._conn.execute(
             """\
             INSERT INTO task_records
-                (task_id, intent, state, created_at, updated_at, result, error, retry_count)
+                (task_id, intent, state, created_at, updated_at,
+                 result, error, retry_count,
+                 max_retries, retry_delay, backoff_factor, next_retry_at,
+                 priority, deadline, worker_id)
             VALUES
-                (:task_id, :intent, :state, :created_at, :updated_at, :result, :error, :retry_count)
+                (:task_id, :intent, :state, :created_at, :updated_at,
+                 :result, :error, :retry_count,
+                 :max_retries, :retry_delay, :backoff_factor, :next_retry_at,
+                 :priority, :deadline, :worker_id)
             ON CONFLICT(task_id) DO UPDATE SET
-                intent      = excluded.intent,
-                state       = excluded.state,
-                updated_at  = excluded.updated_at,
-                result      = excluded.result,
-                error       = excluded.error,
-                retry_count = excluded.retry_count
+                intent         = excluded.intent,
+                state          = excluded.state,
+                updated_at     = excluded.updated_at,
+                result         = excluded.result,
+                error          = excluded.error,
+                retry_count    = excluded.retry_count,
+                max_retries    = excluded.max_retries,
+                retry_delay    = excluded.retry_delay,
+                backoff_factor = excluded.backoff_factor,
+                next_retry_at  = excluded.next_retry_at,
+                priority       = excluded.priority,
+                deadline       = excluded.deadline,
+                worker_id      = excluded.worker_id
             """,
             row,
         )
         self._conn.commit()
+        self._notify_task()
 
     def get(self, task_id: str) -> TaskRecord | None:
         """Fetch a single task record by ID, or ``None`` if missing."""
@@ -135,7 +199,8 @@ class TaskStore:
     def transition(self, task_id: str, new_state: TaskState, **kwargs: Any) -> None:
         """Atomically move a task to *new_state* and apply extra field updates.
 
-        Accepted keyword arguments: ``result``, ``error``, ``retry_count``.
+        Accepted keyword arguments: ``result``, ``error``, ``retry_count``,
+        ``worker_id``.
         Raises ``KeyError`` if the task does not exist.
         """
         record = self.get(task_id)
@@ -144,13 +209,101 @@ class TaskStore:
 
         record.state = new_state
         record.updated_at = time.time()
-        for key in ("result", "error", "retry_count"):
+        for key in ("result", "error", "retry_count", "next_retry_at", "worker_id"):
             if key in kwargs:
                 setattr(record, key, kwargs[key])
         self.save(record)
         _log.debug(
             "[TaskStore] %s → %s %s", task_id, new_state.value, kwargs or ""
         )
+
+    def claim_next_priority(self, worker_id: str) -> TaskRecord | None:
+        """Atomically claim the highest-priority pending task.
+
+        Priority 1 = highest.  Within equal priority, earlier deadlines
+        come first (``NULL`` deadlines sort last).  Ties broken by
+        ``created_at`` ascending.
+
+        Returns the claimed :class:`TaskRecord` or ``None``.
+        """
+        cur = self._conn.execute(
+            """\
+            SELECT * FROM task_records
+            WHERE state = ?
+            ORDER BY priority ASC,
+                     CASE WHEN deadline IS NULL THEN 1 ELSE 0 END,
+                     deadline ASC,
+                     created_at ASC
+            LIMIT 1
+            """,
+            (TaskState.pending.value,),
+        )
+        row = cur.fetchone()
+        if row is None:
+            return None
+
+        task_id = row["task_id"]
+        now = time.time()
+        updated = self._conn.execute(
+            """\
+            UPDATE task_records
+            SET state = ?, worker_id = ?, updated_at = ?
+            WHERE task_id = ? AND state = ?
+            """,
+            (TaskState.running.value, worker_id, now, task_id, TaskState.pending.value),
+        )
+        self._conn.commit()
+
+        if updated.rowcount == 0:
+            return None
+
+        record = self.get(task_id)
+        return record
+
+    # ── Retry with exponential backoff ───────────────────────────────────────
+
+    def schedule_retry(self, task_id: str) -> bool:
+        """Schedule a retry with exponential backoff.
+
+        Returns ``True`` if the task was scheduled for retry, ``False`` if
+        max retries have been exceeded (task moves to ``dead_letter``).
+        """
+        record = self.get(task_id)
+        if record is None:
+            raise KeyError(f"TaskStore: unknown task_id={task_id!r}")
+
+        if record.retry_count >= record.max_retries:
+            record.state = TaskState.dead_letter
+            record.updated_at = time.time()
+            self.save(record)
+            _log.warning(
+                "[TaskStore] %s → dead_letter (retries exhausted: %d/%d)",
+                task_id, record.retry_count, record.max_retries,
+            )
+            return False
+
+        delay = record.retry_delay * (record.backoff_factor ** record.retry_count)
+        record.retry_count += 1
+        record.next_retry_at = time.time() + delay
+        record.state = TaskState.retrying
+        record.updated_at = time.time()
+        self.save(record)
+        _log.info(
+            "[TaskStore] %s → retrying (attempt %d/%d, delay=%.1fs)",
+            task_id, record.retry_count, record.max_retries, delay,
+        )
+        return True
+
+    def get_retryable_tasks(self) -> list[TaskRecord]:
+        """Get tasks where status='retrying' AND next_retry_at <= now."""
+        now = time.time()
+        cur = self._conn.execute(
+            "SELECT * FROM task_records "
+            "WHERE state = ? AND next_retry_at IS NOT NULL AND next_retry_at <= ? "
+            "ORDER BY next_retry_at",
+            (TaskState.retrying.value, now),
+        )
+        return [TaskRecord.from_row(dict(r)) for r in cur.fetchall()]
 
     # ── Recovery ──────────────────────────────────────────────────────────────
 
@@ -165,6 +318,38 @@ class TaskStore:
             (TaskState.running.value, TaskState.retrying.value),
         )
         return [TaskRecord.from_row(dict(r)) for r in cur.fetchall()]
+
+    # ── Event notification ────────────────────────────────────────────────────
+
+    def _ensure_event(self) -> asyncio.Event:
+        """Lazily create the asyncio.Event bound to the current loop."""
+        if self._task_event is None:
+            self._task_event = asyncio.Event()
+        return self._task_event
+
+    def _notify_task(self) -> None:
+        """Signal that a task was saved (thread-safe)."""
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            return
+        evt = self._ensure_event()
+        loop.call_soon_threadsafe(evt.set)
+
+    async def wait_for_task(self, timeout: float = 5.0) -> bool:
+        """Wait for a task notification or until *timeout* elapses.
+
+        Returns ``True`` if a notification was received, ``False`` on timeout.
+        The event is cleared after returning so subsequent waits block again.
+        """
+        evt = self._ensure_event()
+        try:
+            await asyncio.wait_for(evt.wait(), timeout=timeout)
+            return True
+        except TimeoutError:
+            return False
+        finally:
+            evt.clear()
 
     # ── Housekeeping ──────────────────────────────────────────────────────────
 

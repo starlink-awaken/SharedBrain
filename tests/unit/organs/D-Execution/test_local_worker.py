@@ -123,7 +123,7 @@ async def test_task_timeout(worker, store):
 
     rec = store.get("to-1")
     assert rec is not None
-    assert rec.state == TaskState.failed
+    assert rec.state == TaskState.retrying
     assert "timed out" in rec.error.lower()
 
 
@@ -156,7 +156,7 @@ async def test_failed_task(worker, store):
 
     rec = store.get("fail-1")
     assert rec is not None
-    assert rec.state == TaskState.failed
+    assert rec.state == TaskState.retrying
     assert rec.error != ""
 
 
@@ -168,5 +168,5 @@ async def test_unknown_task_type(worker, store):
 
     rec = store.get("unk-1")
     assert rec is not None
-    assert rec.state == TaskState.failed
+    assert rec.state == TaskState.retrying
     assert "unknown task type" in rec.error.lower()
