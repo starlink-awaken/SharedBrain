@@ -1,210 +1,120 @@
-"""
----
-Type: organ
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Copilot'
-Authority: organs/D-Economy/AGENTS.md
-Layer: L3
-Summary: 'Cross-node EU accounting — tracks EU transfers between federation nodes via SQLite.'
----
-"""
-
+# ---
+# domain: D-Economy
+# layer: organ
+# status: active
+# ---
 from __future__ import annotations
 
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Federation Ledger ≡ Ledger
-# 内涵 ≝ {Federation, Ledger, EU}
-# 外延 ≝ {e | e ∈ D-Economy ∧ implements(e, FederationLedger)}
-# 功能 ⊢ {Record_Transfer, Get_Balance, Get_Transfers}
-# =============================================================================
-import logging
 import sqlite3
+import threading
 import time
-import uuid
-from dataclasses import dataclass
-from pathlib import Path
-
-try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-except ImportError:
-    try:
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-    except ImportError:
-        BaseMembrane = object  # type: ignore[misc,assignment]
-
-_log = logging.getLogger(__name__)
-
-__all__ = ["FederationTransfer", "FederationLedger"]
+from dataclasses import dataclass, field
 
 
 @dataclass
-class FederationTransfer:
-    """A single EU transfer record between two federation nodes."""
-
-    transfer_id: str
-    from_node_id: str
-    to_node_id: str
-    eu_amount: float
-    task_id: str
-    timestamp: float
-
-
-_CREATE_TABLE = """
-CREATE TABLE IF NOT EXISTS federation_transfers (
-    transfer_id  TEXT PRIMARY KEY,
-    from_node_id TEXT NOT NULL,
-    to_node_id   TEXT NOT NULL,
-    eu_amount    REAL NOT NULL,
-    task_id      TEXT NOT NULL,
-    timestamp    REAL NOT NULL
-);
-"""
-
-_INSERT = """
-INSERT INTO federation_transfers
-    (transfer_id, from_node_id, to_node_id, eu_amount, task_id, timestamp)
-VALUES (?, ?, ?, ?, ?, ?);
-"""
-
-_SELECT_ALL = """
-SELECT transfer_id, from_node_id, to_node_id, eu_amount, task_id, timestamp
-FROM federation_transfers
-ORDER BY timestamp;
-"""
-
-_SELECT_BY_NODE = """
-SELECT transfer_id, from_node_id, to_node_id, eu_amount, task_id, timestamp
-FROM federation_transfers
-WHERE from_node_id = ? OR to_node_id = ?
-ORDER BY timestamp;
-"""
+class FederationTransaction:
+    tx_id: str
+    from_node: str
+    to_node: str
+    amount: float
+    currency: str = "EU"
+    reason: str = ""
+    timestamp: float = field(default_factory=time.time)
+    status: str = "pending"  # pending, committed, rejected
 
 
-class FederationLedger(BaseMembrane):
-    """Records EU transfers for cross-node task execution.
+class FederationLedger:
+    """Cross-node economic ledger for federation EU transfers."""
 
-    Backed by SQLite for durability and atomic writes. The database file is
-    created on first use; the schema is auto-migrated via ``CREATE TABLE IF
-    NOT EXISTS``.
-    """
-
-    def __init__(self, db_path: str = "data/db/core/federation.db") -> None:
-        super().__init__(metadata_path="D-Economy/organs/federation_ledger.py")
-        self.db_path = db_path
-        self._db_path = Path(db_path)
-        self._db_path.parent.mkdir(parents=True, exist_ok=True)
-        self._conn: sqlite3.Connection = sqlite3.connect(db_path, check_same_thread=False)
+    def __init__(self, db_path: str | None = None):
+        self._db_path = db_path or ":memory:"
+        self._lock = threading.Lock()
+        self._conn = sqlite3.connect(self._db_path, check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
-        self._conn.execute("PRAGMA journal_mode=WAL;")
-        self._conn.execute(_CREATE_TABLE)
-        self._conn.commit()
+        self._init_schema()
+
+    def _init_schema(self) -> None:
+        self._conn.executescript("""
+            CREATE TABLE IF NOT EXISTS node_balances (
+                node_id TEXT PRIMARY KEY,
+                balance REAL DEFAULT 0.0,
+                credit_limit REAL DEFAULT 100.0,
+                last_updated REAL
+            );
+            CREATE TABLE IF NOT EXISTS transactions (
+                tx_id TEXT PRIMARY KEY,
+                from_node TEXT NOT NULL,
+                to_node TEXT NOT NULL,
+                amount REAL NOT NULL,
+                currency TEXT DEFAULT 'EU',
+                reason TEXT DEFAULT '',
+                timestamp REAL NOT NULL,
+                status TEXT DEFAULT 'pending'
+            );
+        """)
+
+    def register_node(self, node_id: str, initial_balance: float = 100.0, credit_limit: float = 100.0) -> None:
+        with self._lock:
+            self._conn.execute(
+                "INSERT OR REPLACE INTO node_balances (node_id, balance, credit_limit, last_updated) VALUES (?,?,?,?)",
+                (node_id, initial_balance, credit_limit, time.time()),
+            )
+            self._conn.commit()
+
+    def get_balance(self, node_id: str) -> float | None:
+        with self._lock:
+            row = self._conn.execute("SELECT balance FROM node_balances WHERE node_id = ?", (node_id,)).fetchone()
+            return row["balance"] if row else None
+
+    def transfer(self, tx: FederationTransaction) -> bool:
+        with self._lock:
+            sender = self._conn.execute("SELECT balance, credit_limit FROM node_balances WHERE node_id = ?", (tx.from_node,)).fetchone()
+            if sender is None:
+                tx.status = "rejected"
+                self._record_tx(tx)
+                return False
+            available = sender["balance"] + sender["credit_limit"]
+            if tx.amount > available:
+                tx.status = "rejected"
+                self._record_tx(tx)
+                return False
+            receiver = self._conn.execute("SELECT balance FROM node_balances WHERE node_id = ?", (tx.to_node,)).fetchone()
+            if receiver is None:
+                tx.status = "rejected"
+                self._record_tx(tx)
+                return False
+            self._conn.execute("UPDATE node_balances SET balance = balance - ?, last_updated = ? WHERE node_id = ?", (tx.amount, time.time(), tx.from_node))
+            self._conn.execute("UPDATE node_balances SET balance = balance + ?, last_updated = ? WHERE node_id = ?", (tx.amount, time.time(), tx.to_node))
+            tx.status = "committed"
+            self._record_tx(tx)
+            self._conn.commit()
+            return True
+
+    def get_transaction(self, tx_id: str) -> dict | None:
+        with self._lock:
+            row = self._conn.execute("SELECT * FROM transactions WHERE tx_id = ?", (tx_id,)).fetchone()
+            return dict(row) if row else None
+
+    def get_node_transactions(self, node_id: str, limit: int = 50) -> list[dict]:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT * FROM transactions WHERE from_node = ? OR to_node = ? ORDER BY timestamp DESC LIMIT ?",
+                (node_id, node_id, limit),
+            ).fetchall()
+            return [dict(r) for r in rows]
+
+    def get_network_stats(self) -> dict:
+        with self._lock:
+            node_count = self._conn.execute("SELECT COUNT(*) as c FROM node_balances").fetchone()["c"]
+            total_balance = self._conn.execute("SELECT COALESCE(SUM(balance), 0) as s FROM node_balances").fetchone()["s"]
+            tx_count = self._conn.execute("SELECT COUNT(*) as c FROM transactions WHERE status = 'committed'").fetchone()["c"]
+            return {"node_count": node_count, "total_balance": total_balance, "committed_tx_count": tx_count}
+
+    def _record_tx(self, tx: FederationTransaction) -> None:
+        self._conn.execute(
+            "INSERT OR REPLACE INTO transactions (tx_id, from_node, to_node, amount, currency, reason, timestamp, status) VALUES (?,?,?,?,?,?,?,?)",
+            (tx.tx_id, tx.from_node, tx.to_node, tx.amount, tx.currency, tx.reason, tx.timestamp, tx.status),
+        )
 
     def close(self) -> None:
         self._conn.close()
-
-    def __del__(self) -> None:
-        try:
-            self.close()
-        except sqlite3.Error:
-            pass
-
-    # ── Public API ────────────────────────────────────────────────────────────
-
-    def record_transfer(self, transfer: FederationTransfer) -> None:
-        """Persist a federation EU transfer atomically.
-
-        Parameters
-        ----------
-        transfer:
-            The ``FederationTransfer`` to record. ``transfer_id`` must be
-            unique; duplicate inserts will raise ``sqlite3.IntegrityError``.
-        """
-        self._conn.execute(
-            _INSERT,
-            (
-                transfer.transfer_id,
-                transfer.from_node_id,
-                transfer.to_node_id,
-                transfer.eu_amount,
-                transfer.task_id,
-                transfer.timestamp,
-            ),
-        )
-        self._conn.commit()
-        _log.debug(
-            "FederationLedger: recorded transfer %s — %s → %s %.2f EU",
-            transfer.transfer_id,
-            transfer.from_node_id,
-            transfer.to_node_id,
-            transfer.eu_amount,
-        )
-
-    def get_balance(self, node_id: str) -> float:
-        """Return net EU balance for *node_id* (received − sent).
-
-        A positive balance means the node has received more EU than it sent.
-        """
-        cursor = self._conn.execute(
-            """
-            SELECT
-                COALESCE(SUM(CASE WHEN to_node_id   = ? THEN eu_amount ELSE 0 END), 0.0)
-              - COALESCE(SUM(CASE WHEN from_node_id = ? THEN eu_amount ELSE 0 END), 0.0)
-            AS net
-            FROM federation_transfers
-            WHERE from_node_id = ? OR to_node_id = ?;
-            """,
-            (node_id, node_id, node_id, node_id),
-        )
-        row = cursor.fetchone()
-        return float(row[0]) if row else 0.0
-
-    def get_transfers(self, node_id: str | None = None) -> list[FederationTransfer]:
-        """Return all transfers, optionally filtered to those involving *node_id*.
-
-        Parameters
-        ----------
-        node_id:
-            If provided, only transfers where ``from_node_id`` or
-            ``to_node_id`` matches are returned.
-        """
-        if node_id is None:
-            rows = self._conn.execute(_SELECT_ALL).fetchall()
-        else:
-            rows = self._conn.execute(_SELECT_BY_NODE, (node_id, node_id)).fetchall()
-
-        return [
-            FederationTransfer(
-                transfer_id=row["transfer_id"],
-                from_node_id=row["from_node_id"],
-                to_node_id=row["to_node_id"],
-                eu_amount=row["eu_amount"],
-                task_id=row["task_id"],
-                timestamp=row["timestamp"],
-            )
-            for row in rows
-        ]
-
-    # ── Factory helpers ───────────────────────────────────────────────────────
-
-    @staticmethod
-    def make_transfer(
-        from_node_id: str,
-        to_node_id: str,
-        eu_amount: float,
-        task_id: str,
-        *,
-        transfer_id: str | None = None,
-        timestamp: float | None = None,
-    ) -> FederationTransfer:
-        """Convenience factory for creating ``FederationTransfer`` instances."""
-        return FederationTransfer(
-            transfer_id=transfer_id or uuid.uuid4().hex,
-            from_node_id=from_node_id,
-            to_node_id=to_node_id,
-            eu_amount=eu_amount,
-            task_id=task_id,
-            timestamp=timestamp if timestamp is not None else time.time(),
-        )
