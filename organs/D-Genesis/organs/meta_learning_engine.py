@@ -226,6 +226,22 @@ class MAMLLearner:
 
         return loss, gradient
 
+    def predict(
+        self, features: np.ndarray, params: dict[str, np.ndarray] | None = None
+    ) -> np.ndarray:
+        """Real linear prediction: features @ W + b.
+
+        Args:
+            features: Input feature vector.
+            params: Parameter dict to use (defaults to current meta_parameters).
+
+        Returns:
+            Prediction array.
+        """
+        params = params or self.meta_parameters
+        features = np.asarray(features, dtype=np.float32)
+        return features @ params["weights"] + params["bias"]
+
 
 class MetaLearningEngine(BaseMembrane):
     """元学习引擎"""
@@ -465,11 +481,28 @@ class MetaLearningEngine(BaseMembrane):
         return result
 
     def _compute_meta_loss(self, policy: MetaPolicy, tasks: list[MetaTask]) -> float:
-        """计算元损失"""
-        # 简化版实现：返回随机损失
-        import random
+        """Compute real MSE loss on query sets after inner-loop adaptation.
 
-        return random.uniform(0.1, 1.0)
+        Delegates to the MAMLLearner's outer_loop for tasks that contain
+        properly formatted ``features``/``label`` examples.  Falls back to
+        ``1.0`` (maximum loss) when no learner exists or no valid tasks are
+        provided.
+        """
+        learner = self.maml_learners.get(policy.policy_id)
+        if not learner:
+            return 1.0
+
+        valid_tasks = [
+            t
+            for t in tasks
+            if any("features" in ex and "label" in ex for ex in t.support_set)
+            and any("features" in ex and "label" in ex for ex in t.query_set)
+        ]
+
+        if not valid_tasks:
+            return 1.0
+
+        return float(learner.outer_loop(valid_tasks))
 
     def adapt_to_new_task(
         self,
