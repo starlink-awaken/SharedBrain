@@ -21,12 +21,33 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from ..api.models import (
+    FreshnessCheckRequest,
+    FreshnessStatsResponse,
     HealthResponse,
     KnowledgeQueryRequest,
     KnowledgeQueryResponse,
+    KnowledgeTriple,
+    PatternExtractionRequest,
+    PatternExtractionResponse,
 )
 
 _log = logging.getLogger(__name__)
+
+# Lazy singleton for FactGraph — initialized on first request
+_factgraph_instance = None
+
+
+def _get_factgraph():
+    """Lazy-init FactGraph singleton."""
+    global _factgraph_instance  # noqa: PLW0603
+    if _factgraph_instance is None:
+        try:
+            from organs.D_Memory.organs.fact_graph import FactGraph
+            _factgraph_instance = FactGraph()
+        except Exception as exc:
+            _log.warning("FactGraph init failed: %s", exc)
+            return None
+    return _factgraph_instance
 
 
 # ============================================================================
@@ -146,7 +167,7 @@ async def root():
 
 
 # ============================================================================
-# 知识查询端点
+# 知识查询端点 (占位符实现)
 # ============================================================================
 
 @app.post("/api/v1/knowledge/query", response_model=KnowledgeQueryResponse, tags=["知识查询"])
@@ -160,53 +181,109 @@ async def query_knowledge(request: KnowledgeQueryRequest):
     - **query_type=triple**: 三元组查询
     - **query_type=subject**: 主体查询
     """
-    import importlib
     import time
 
-    start = time.monotonic()
-    try:
-        fg_mod = importlib.import_module("organs.D_Memory.organs.fact_graph")
-        svc_mod = importlib.import_module(
-            "organs.D_KnowledgeIntegration.services.knowledge_query_service"
-        )
-        factgraph = fg_mod.get_fact_graph()
-        service = svc_mod.KnowledgeQueryService(factgraph)
+    t0 = time.monotonic()
+    fg = _get_factgraph()
+    if fg is None:
+        raise HTTPException(status_code=503, detail="FactGraph unavailable")
 
-        core_triples = await service.query_knowledge(
+    try:
+        from organs.D_KnowledgeIntegration.core.interfaces import (
+            get_knowledge_query_service,
+        )
+        service = get_knowledge_query_service(fg)
+        results = await service.query_knowledge(
             query=request.query,
             query_type=request.query_type,
             limit=request.limit,
-            min_quality=request.min_quality,
             time_window_hours=request.time_window_hours,
         )
-
-        api_triples = [
-            {
-                "subject": t.subject,
-                "predicate": t.predicate,
-                "obj": t.obj,
-                "metadata": t.metadata,
-            }
-            for t in core_triples
+        triples = [
+            KnowledgeTriple(
+                subject=t.subject if hasattr(t, "subject") else str(t[0]),
+                predicate=t.predicate if hasattr(t, "predicate") else str(t[1]),
+                obj=t.obj if hasattr(t, "obj") else str(t[2]),
+                metadata=t.metadata if hasattr(t, "metadata") else (t[3] if len(t) > 3 else {}),
+            )
+            for t in results
         ]
-
-        elapsed_ms = (time.monotonic() - start) * 1000
+        elapsed = (time.monotonic() - t0) * 1000
         return KnowledgeQueryResponse(
-            triples=api_triples,
-            metadata={
-                "query_type": request.query_type,
-                "stats": service.get_query_stats(),
-            },
-            total_count=len(api_triples),
-            query_time_ms=round(elapsed_ms, 2),
+            triples=triples,
+            metadata={"query_type": request.query_type},
+            total_count=len(triples),
+            query_time_ms=round(elapsed, 2),
         )
-    except Exception as exc:  # noqa: BLE001
-        elapsed_ms = (time.monotonic() - start) * 1000
-        _log.error("Knowledge query failed: %s", exc, exc_info=True)
-        raise HTTPException(
-            status_code=500,
-            detail=f"Knowledge query failed: {exc}",
-        ) from exc
+    except HTTPException:
+        raise
+    except Exception as exc:
+        _log.exception("Knowledge query failed")
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.post("/api/v1/freshness/check", tags=["时效性管理"])
+async def check_freshness(request: FreshnessCheckRequest):
+    """检查知识节点时效性"""
+    fg = _get_factgraph()
+    if fg is None:
+        raise HTTPException(status_code=503, detail="FactGraph unavailable")
+    try:
+        from organs.D_KnowledgeIntegration.core.interfaces import get_freshness_manager
+        manager = get_freshness_manager(fg)
+        is_fresh = manager.is_fresh(request.subject, request.category)
+        return {"subject": request.subject, "category": request.category, "is_fresh": is_fresh}
+    except Exception as exc:
+        _log.exception("Freshness check failed")
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/freshness/stats", response_model=FreshnessStatsResponse, tags=["时效性管理"])
+async def freshness_stats():
+    """获取时效性统计"""
+    fg = _get_factgraph()
+    if fg is None:
+        raise HTTPException(status_code=503, detail="FactGraph unavailable")
+    try:
+        from organs.D_KnowledgeIntegration.core.interfaces import get_freshness_manager
+        manager = get_freshness_manager(fg)
+        stats = manager.get_freshness_stats()
+        return FreshnessStatsResponse(**stats)
+    except Exception as exc:
+        _log.exception("Freshness stats failed")
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.post("/api/v1/patterns/extract", response_model=PatternExtractionResponse, tags=["模式提取"])
+async def extract_patterns(request: PatternExtractionRequest):
+    """提取知识模式"""
+    import time
+
+    t0 = time.monotonic()
+    fg = _get_factgraph()
+    if fg is None:
+        raise HTTPException(status_code=503, detail="FactGraph unavailable")
+    try:
+        from organs.D_KnowledgeIntegration.core.interfaces import get_pattern_extractor
+        extractor = get_pattern_extractor(fg)
+        patterns = await extractor.extract_patterns(
+            domain=request.domain,
+            time_window=(request.time_window_start, request.time_window_end)
+            if request.time_window_start is not None
+            else None,
+            min_confidence=request.min_confidence,
+            min_frequency=request.min_frequency,
+        )
+        elapsed = (time.monotonic() - t0) * 1000
+        return PatternExtractionResponse(
+            patterns=patterns,
+            metadata={"domain": request.domain},
+            total_count=len(patterns),
+            extraction_time_ms=round(elapsed, 2),
+        )
+    except Exception as exc:
+        _log.exception("Pattern extraction failed")
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
 # ============================================================================

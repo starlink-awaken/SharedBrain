@@ -9,6 +9,7 @@ Layer: L3
 from __future__ import annotations
 
 import asyncio
+import importlib
 import json
 import logging
 import os
@@ -523,6 +524,35 @@ class ArterialOrchestrator(BaseMembrane):
             logger.error(f"⚠️ [Orchestrator] Error during Master approval: {e}")
             return True # Fallback to true to avoid deadlocks in this prototype
 
+    async def _inject_harvest_knowledge(
+        self, vision_id: str, content: str, context: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Enrich context with harvested knowledge from D-KnowledgeIntegration.
+
+        Gracefully degrades: if KI is unavailable the original context is returned.
+        """
+        try:
+            mod = importlib.import_module(
+                "organs.D_KnowledgeIntegration.services.context_injector"
+            )
+            injector = mod.get_context_injector()
+            enriched_prompt = await injector.inject_harvest_context(
+                persona="symphony_orchestrator",
+                task_msg={"role": "user", "content": content},
+                workspace_path=str(self.db_path),
+                knowledge_query=content[:200],
+            )
+            if enriched_prompt:
+                context["knowledge_context"] = enriched_prompt
+                _log.info(
+                    "[Orchestrator] Knowledge injection OK (%d chars) for %s",
+                    len(enriched_prompt),
+                    vision_id,
+                )
+        except Exception as exc:  # noqa: BLE001
+            _log.debug("[Orchestrator] Knowledge injection skipped: %s", exc)
+        return context
+
     async def execute_symphony(self, vision_id: str):
         """Execute the full Symphony Protocol workflow with checkpoint and reputation support."""
         _log.info(f"🎵 [Orchestrator] Running Symphony Protocol for Vision: {vision_id}")
@@ -570,6 +600,9 @@ class ArterialOrchestrator(BaseMembrane):
 
         current_phase = row["current_phase"]
         context = json.loads(row["context_snapshot"]) if row["context_snapshot"] else {}
+
+        # ─── Knowledge Injection (D-KnowledgeIntegration) ─────────────────────
+        context = await self._inject_harvest_knowledge(vision_id, row["content"], context)
 
         self._master_worker = self._recruit_symphony_master(vision_id)
 

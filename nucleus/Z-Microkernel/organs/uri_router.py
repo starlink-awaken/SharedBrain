@@ -117,6 +117,18 @@ def _register_logos_domain_routes(router: Any) -> None:
     registrar = importlib.import_module("organs.D_Logos.organs.uri_registrar")
     registrar.register_logos_routes(router)
 
+
+def _register_harvest_domain_routes(router: Any) -> None:
+    """Delegate D-Harvest route registration to the domain-owned registrar."""
+    registrar = importlib.import_module("organs.D_Harvest.organs.uri_registrar")
+    registrar.register_harvest_routes(router)
+
+
+def _register_knowledge_domain_routes(router: Any) -> None:
+    """Delegate D-KnowledgeIntegration route registration to the domain-owned registrar."""
+    registrar = importlib.import_module("organs.D_KnowledgeIntegration.uri_registrar")
+    registrar.register_knowledge_routes(router)
+
 # --- end D-Monitoring AOP ---
 
 try:
@@ -210,6 +222,8 @@ class URIRouter:
             ("Governance", _register_governance_domain_routes),
             ("Monitoring", _register_monitoring_domain_routes),
             ("Logos", _register_logos_domain_routes),
+            ("Harvest", _register_harvest_domain_routes),
+            ("KnowledgeIntegration", _register_knowledge_domain_routes),
         ]
         for name, registrar_fn in domains:
             try:
