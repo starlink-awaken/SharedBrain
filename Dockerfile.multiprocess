@@ -1,0 +1,82 @@
+# =============================================================================
+# SharedBrain B-OS Multi-Instance Dockerfile
+# =============================================================================
+# Purpose: Enable spawning multiple B-OS instances for reproduction capability
+# Author: @Team-Alpha
+# Version: 1.0.0
+# =============================================================================
+
+# Stage 1: Builder
+FROM python:3.11-slim as builder
+
+# Install build dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    curl \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set working directory
+WORKDIR /build
+
+# Copy requirements first for better caching
+COPY requirements/core.txt requirements/dev.txt ./
+
+# Install Python dependencies
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r core.txt && \
+    pip install --no-cache-dir -r dev.txt
+
+# =============================================================================
+# Stage 2: Runtime
+FROM python:3.11-slim as runtime
+
+# Labels for multi-instance support
+LABEL maintainer="SharedBrain Team"
+LABEL version="5.5.0"
+LABEL description="B-OS Digital Life - Multi-Instance Capable"
+LABEL org.sharedbrain.capability="reproduction"
+
+# Install runtime dependencies only
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    procps \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create non-root user for security
+RUN useradd -m -s /bin/bash bos && \
+    mkdir -p /app /app/instances /app/logs && \
+    chown -R bos:bos /app
+
+# Set working directory
+WORKDIR /app
+
+# Copy Python packages from builder
+COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
+COPY --from=builder /usr/local/bin /usr/local/bin
+
+# Copy application code
+COPY --chown=bos:bos . .
+
+# Environment variables for multi-instance support
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    BOS_INSTANCES_DIR=/app/organs/D-Genesis/organs/instances \
+    BOS_LOGS_DIR=/app/logs \
+    BOS_PORT=7420
+
+# Health check endpoint
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:${BOS_PORT}/health || exit 1
+
+# Expose default B-OS port
+EXPOSE 7420
+
+# Switch to non-root user
+USER bos
+
+# Entry point for B-OS instance
+ENTRYPOINT ["python", "-m", "nucleus.main"]
+
+# Default command (can be overridden)
+CMD ["--port", "7420", "--mode", "production"]
