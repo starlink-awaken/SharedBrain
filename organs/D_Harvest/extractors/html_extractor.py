@@ -28,21 +28,23 @@ class ExtractionConfig:
 class TextExtractor(HTMLParser):
     """Extracts visible text from HTML"""
 
+    SKIP_TAGS = frozenset({'script', 'style', 'noscript', 'iframe', 'svg'})
+
     def __init__(self):
         super().__init__()
-        self.text_parts = []
-        self.skip_tags = {'script', 'style', 'noscript', 'iframe', 'svg'}
+        self.text_parts: list[str] = []
+        self._skip_depth = 0
 
     def handle_starttag(self, tag, attrs):
-        if tag in self.skip_tags:
-            self.skip_tags.add(tag)
+        if tag in self.SKIP_TAGS:
+            self._skip_depth += 1
 
     def handle_endtag(self, tag):
-        if tag in self.skip_tags and tag != 'script' and tag != 'style':
-            self.skip_tags.discard(tag)
+        if tag in self.SKIP_TAGS and self._skip_depth > 0:
+            self._skip_depth -= 1
 
     def handle_data(self, data):
-        if not self.skip_tags:
+        if self._skip_depth == 0:
             text = data.strip()
             if text:
                 self.text_parts.append(text)
