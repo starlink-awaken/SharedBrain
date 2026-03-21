@@ -134,6 +134,16 @@ def _install_swarm_bootstrap_fakes(monkeypatch: pytest.MonkeyPatch, *, forge_exc
             return types.SimpleNamespace(SwarmLifecycleManager=_FakeLifecycleManager)
         if name == "organs.D_Execution.organs.engine.cli_avatar_worker":
             return types.SimpleNamespace(CliAvatarWorker=_FakeCliAvatarWorker)
+        if name == "nucleus.Z_Microkernel.mesh.synapse.router":
+            def _fake_get_router():
+                return types.SimpleNamespace(
+                    route=lambda envelope: (True, f"routed: {envelope.payload.get('task', '')}"),
+                )
+            return types.SimpleNamespace(get_synapse_router=_fake_get_router)
+        if name == "nucleus.Z_Microkernel.mesh.synapse.registry":
+            return types.SimpleNamespace(
+                get_synapse_registry=lambda: types.SimpleNamespace(list_all=lambda: []),
+            )
         raise AssertionError(name)
 
     monkeypatch.setattr(module, "WorkerProcessPool", _FakePool)
@@ -223,8 +233,14 @@ def test_execute_swarm_task_uses_engine_when_available(monkeypatch: pytest.Monke
     class _FakeResult:
         output = "engine produced this result"
 
+    class _FakeSession:
+        session_id = "fake-session-id"
+
     class _FakeEngine:
-        def execute_task(self, *, agent_id: str, task_description: str, context: object) -> _FakeResult:
+        def create_session(self, role_id: str, eu_budget: float = 100.0) -> _FakeSession:
+            return _FakeSession()
+
+        def execute_task(self, session_id: str, task: str, **kwargs: object) -> _FakeResult:
             return _FakeResult()
 
     engine_mod = types.ModuleType("role_execution_engine")

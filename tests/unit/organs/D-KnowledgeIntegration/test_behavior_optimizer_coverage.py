@@ -24,15 +24,6 @@ class EvolutionPattern:
     extracted_at: float
     validated: bool = False
 
-# Import BehaviorOptimizer with mock setup
-import sys
-
-# Mock numpy before any imports that might trigger it
-sys.modules['numpy'] = Mock()
-sys.modules['numpy._core'] = Mock()
-sys.modules['numpy._core._multiarray_umath'] = Mock()
-sys.modules['numpy._core.multiarray'] = Mock()
-
 from organs.D_KnowledgeIntegration.services.optimize.behavior_optimizer import (
     BehaviorOptimizer,
 )
