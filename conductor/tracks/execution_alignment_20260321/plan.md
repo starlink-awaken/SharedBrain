@@ -16,9 +16,9 @@
 
 ## Phase 2: AgentOrchestrator Core Refactor (Alignment)
 ### Task 2.1: Refactor Orchestrator Task Submission
-- [ ] Task: Replace raw SQL writes in `AgentOrchestrator` with `TaskStore` calls.
+- [x] Task: Replace raw SQL writes in `AgentOrchestrator` with `TaskStore` calls. (caa164e)
     - [ ] Write unit tests for `receive_vision` and sub-task creation using `TaskStore`.
-    - [ ] Implementation logic cleanup in `organs/D-Execution/organs/agent_orchestrator.py`.
+    - [x] Implementation logic cleanup in `organs/D-Execution/organs/agent_orchestrator.py`. (caa164e)
 
 ### Task 2.2: Verification
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: AgentOrchestrator Core Refactor' (Protocol in workflow.md)
