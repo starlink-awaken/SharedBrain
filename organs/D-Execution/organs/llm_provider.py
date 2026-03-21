@@ -232,12 +232,27 @@ class OllamaProvider(LLMProvider):
         except: return False
 
 class _StubProvider(LLMProvider):
+    def __init__(self, config: LLMConfig | None = None):
+        super().__init__(config or LLMConfig())
+        _log.warning(
+            "🚫 No LLM provider configured — using StubProvider. "
+            "Set BOS_LLM_MODEL env var to enable real LLM."
+        )
+
     async def generate(self, prompt: str, **kwargs) -> LLMResponse:
-        return LLMResponse(text="Stub response", provider="stub")
+        _log.warning("[StubProvider] generate() called — no real LLM available")
+        return LLMResponse(
+            text="", provider="stub",
+            finish_reason="unavailable",
+            metadata={"error": "No LLM provider configured", "stub": True},
+        )
+
     async def stream(self, prompt: str, **kwargs) -> AsyncIterator[str]:
-        yield "Stub "
-        yield "Stream"
-    def health_check(self) -> bool: return False
+        yield ""
+
+    def health_check(self) -> bool:
+        return False
+
 
 class LLMProviderFactory(BaseMembrane):
     def __init__(self) -> None:
@@ -245,8 +260,13 @@ class LLMProviderFactory(BaseMembrane):
         self._providers = {"ollama": OllamaProvider, "longcat": LongcatProvider, "openai": LongcatProvider}
 
     def create(self, name: str | None = None, config: LLMConfig | None = None, **kwargs) -> LLMProvider:
-        if isinstance(config, dict): config = LLMConfig(**config)
+        if isinstance(config, dict):
+            config = LLMConfig(**config)
         config = config or LLMConfig()
         p_name = name or config.provider or "stub"
         p_cls = self._providers.get(p_name, _StubProvider)
-        return p_cls(config)
+        try:
+            return p_cls(config)
+        except Exception as exc:
+            _log.warning("⚠️ LLM provider '%s' init failed, falling back to StubProvider: %s", p_name, exc)
+            return _StubProvider(config)
