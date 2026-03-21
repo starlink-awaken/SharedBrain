@@ -26,11 +26,11 @@
 
 ## Phase 3: Grafana 大屏资产配置 (Grafana Provisioning)
 ### 任务 3.1: 编写 JSON 模板
-- [ ] Task: 编写并导出包含“经济、执行、神经”三大板块的 `docs/monitoring/grafana_dashboard.json`。
-- [ ] Sub-task: 更新 `docs/operations/README.md`，提供 Prometheus + Grafana 一键 Docker-compose 启动指引。
+- [x] Task: 编写并导出包含“经济、执行、神经”三大板块的 `docs/monitoring/grafana_dashboard.json`。
+- [x] Sub-task: 更新 `docs/operations/README.md`，提供 Prometheus + Grafana 一键 Docker-compose 启动指引。
 
 ### 任务 3.2: 结项与发布
-- [ ] Task: 发布 `v9.1.0-LEVIATHAN-UI`。
+- [x] Task: 发布 `v9.1.0-LEVIATHAN-UI`。
 
 ### 任务 3.3: 验证
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Grafana Dashboard' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Grafana Dashboard' (Protocol in workflow.md)
