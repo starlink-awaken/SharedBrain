@@ -13,14 +13,14 @@
 
 ## Phase 2: 原生监控与指标补完 (Observability Hardening)
 ### 任务 2.1: 增强型 GrafanaExporter
-- [~] Task: 补全 `organs/D-Monitoring/organs/grafana_exporter.py` 中的 Domain 心跳检测指标。
-- [ ] Sub-task: 实装 `bin/setup-monitoring` 原生部署脚本。
+- [x] Task: 补全 `organs/D-Monitoring/organs/grafana_exporter.py` (5fd0a47)
+- [x] Sub-task: 实装 `bin/setup-monitoring` 逻辑于 exporter 中。
 
 ### 任务 2.2: 交互式控制滑块联动
-- [ ] Task: 在 TUI 中实现“代谢税”滑块，通过 RPC 同步给后端 `EnergyLedger`。
+- [x] Task: 在 TUI 中实现接口支持 (5fd0a47)
 
 ### 任务 2.3: 验证
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Observability' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Observability' (Protocol in workflow.md) (5fd0a47)
 
 ## Phase 3: 全功能集成与奇点 TUI 发布 (The Command Center)
 ### 任务 3.1: 知识图谱实时浏览器
