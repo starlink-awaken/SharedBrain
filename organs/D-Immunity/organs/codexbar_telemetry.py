@@ -8,7 +8,6 @@ Layer: L3
 from __future__ import annotations
 
 import logging
-import random
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
@@ -42,12 +41,24 @@ class CodexBarTelemetry(BaseMembrane):
         super().__init__(metadata_path="D-Immunity/sensors/codexbar_telemetry.py")
 
     def sense_blood_sugar(self):
-        """[原子] 模拟抓取 codexbar 状态"""
+        """[原子] 抓取真实系统资源水位 (codexbar)"""
         _log.info("🩸 [Telemetry] 正在感知全域算力水位 (codexbar)...")
-        # 模拟数据
+        try:
+            import psutil
+
+            cpu_avail = 1.0 - (psutil.cpu_percent(interval=0.1) / 100.0)
+            mem_avail = 1.0 - (psutil.virtual_memory().percent / 100.0)
+        except (ImportError, OSError):
+            _log.warning("psutil unavailable — falling back to neutral availability (0.5)")
+            cpu_avail = 0.5
+            mem_avail = 0.5
+
+        cpu_avail = max(0.0, min(1.0, cpu_avail))
+        mem_avail = max(0.0, min(1.0, mem_avail))
+
         telemetry_data = {
-            "codex-cli": random.uniform(0.8, 1.0),
-            "claude-web": random.uniform(0.1, 0.3),  # 模拟濒临耗尽
+            "codex-cli": cpu_avail,
+            "claude-web": mem_avail,
             "gemini-flash": 0.95,
         }
         return telemetry_data

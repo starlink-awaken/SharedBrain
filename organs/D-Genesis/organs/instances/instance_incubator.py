@@ -15,6 +15,8 @@ from __future__ import annotations
 import asyncio
 import logging
 import random
+import urllib.error
+import urllib.request
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -285,12 +287,15 @@ class InstanceIncubator:
 
         # Umbilical connection will be established by the child instance
         # This method just records the intent
-        self._log.info(
+        self._logger.info(
             "Umbilical connection will be established: %s -> %s", instance_id, parent_id
         )
 
-        # TODO: Implement actual WebSocket connection
-        # This will be completed in the UmbilicalProtocol implementation
+        self._logger.warning(
+            "Umbilical WebSocket not yet implemented for instance '%s' → parent '%s'. "
+            "Parent-child config sync will not be available.",
+            instance_id, parent_id,
+        )
 
     async def _start_health_monitor(
         self, container: Container, instance_id: str
@@ -306,7 +311,7 @@ class InstanceIncubator:
         """
         # Health monitoring runs in background
         asyncio.create_task(self._health_check_loop(container, instance_id))
-        self._log.info("Health monitoring started for instance '%s'", instance_id)
+        self._logger.info("Health monitoring started for instance '%s'", instance_id)
 
     async def _health_check_loop(
         self, container: Container, instance_id: str
@@ -329,10 +334,15 @@ class InstanceIncubator:
                 container.reload()
 
                 if container.status == "running":
-                    # Check health endpoint
-                    _health_url = "http://localhost:18080/health/simple"
-                    # TODO: Implement actual health check
-                    consecutive_failures = 0
+                    health_url = "http://localhost:18080/health/simple"
+                    if await self._check_container_health(health_url, instance_id):
+                        consecutive_failures = 0
+                    else:
+                        consecutive_failures += 1
+                        self._logger.warning(
+                            "Health check failed for '%s' (failures: %d/%d)",
+                            instance_id, consecutive_failures, max_failures,
+                        )
                 else:
                     consecutive_failures += 1
                     self._logger.warning(
@@ -362,6 +372,17 @@ class InstanceIncubator:
                 )
 
             await asyncio.sleep(30)
+
+    async def _check_container_health(self, health_url: str, instance_id: str) -> bool:
+        """Perform actual HTTP health check on container."""
+        try:
+            req = urllib.request.Request(health_url, method="GET")
+            resp = await asyncio.to_thread(urllib.request.urlopen, req, timeout=5)
+            resp.close()
+            return resp.status == 200  # noqa: TRY300
+        except (urllib.error.URLError, OSError) as exc:
+            self._logger.debug("Health check failed for %s: %s", instance_id, exc)
+            return False
 
     async def _cleanup_resources(self, container_id: str) -> bool:
         """Clean up resources after a failed spawn.

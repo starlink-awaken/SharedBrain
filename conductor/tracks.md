@@ -125,5 +125,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 世界级开源进化：从场景到实施的全链路串联与验证**
+- [~] **Track: 世界级开源进化：从场景到实施的全链路串联与验证**
 *Link: [./tracks/worldclass_evolution_20260321/](./tracks/worldclass_evolution_20260321/)*

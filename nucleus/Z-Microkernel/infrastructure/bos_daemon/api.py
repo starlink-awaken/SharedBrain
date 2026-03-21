@@ -489,8 +489,10 @@ async def heartbeat_loop() -> None:
                     try:
                         # 静默触发 EgoEngine，不需要强制，让它自己判断冷却和状态
                         asyncio.create_task(router.call("bos://genesis/ego/spark", {"force": False}))
-                    except (ImportError, AttributeError, RuntimeError, TypeError, ValueError) as exc:
-                        _log.debug("EgoEngine pulse failed: %s", exc)
+                    except TimeoutError:
+                        _log.warning("⏱️ EgoEngine pulse timed out")
+                    except Exception as exc:  # noqa: BLE001
+                        _log.warning("⚠️ EgoEngine pulse failed (%s): %s", type(exc).__name__, exc)
 
                 # [RFC-015] Federated Memory Sync (每 40 次心跳，即 600 秒触发一次)
                 memory_sync_counter += 1
@@ -499,8 +501,10 @@ async def heartbeat_loop() -> None:
                     try:
                         _log.info("📡 [Heartbeat] Triggering background Federated Memory Sync...")
                         asyncio.create_task(router.call("bos://memory/fact/sync_trigger"))
-                    except (ImportError, AttributeError, RuntimeError, TypeError, ValueError) as exc:
-                        _log.debug("Memory Sync pulse failed: %s", exc)
+                    except TimeoutError:
+                        _log.warning("⏱️ Memory Sync pulse timed out")
+                    except Exception as exc:  # noqa: BLE001
+                        _log.warning("⚠️ Memory Sync pulse failed (%s): %s", type(exc).__name__, exc)
 
                 # [RFC-025] Spore Distillation / Reverse Transcription (每 60 次心跳，即 900 秒触发一次)
                 spore_distill_counter += 1
@@ -510,8 +514,10 @@ async def heartbeat_loop() -> None:
                         _log.info("🧬 [Heartbeat] Triggering Autonomous Spore Distillation...")
                         # 默认 EU 阈值为 1000.0，确保只有在“富营养”状态下才进化
                         asyncio.create_task(router.call("bos://genesis/spore/distill", {"eu_threshold": 1000.0}))
-                    except (ImportError, AttributeError, RuntimeError, TypeError, ValueError) as exc:
-                        _log.debug("Spore Distillation failed: %s", exc)
+                    except TimeoutError:
+                        _log.warning("⏱️ Spore Distillation pulse timed out")
+                    except Exception as exc:  # noqa: BLE001
+                        _log.warning("⚠️ Spore Distillation failed (%s): %s", type(exc).__name__, exc)
 
         except (OSError, ValueError) as exc:
             _log.warning("⚠️ [Daemon Heartbeat] %s", exc)

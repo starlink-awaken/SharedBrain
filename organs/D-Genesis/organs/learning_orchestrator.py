@@ -286,44 +286,59 @@ class LearningOrchestrator(BaseMembrane):
             "results": results,
         }
 
+    def _compute_task_reward(self, result: dict[str, Any]) -> float:
+        """Compute a deterministic reward from task execution result.
+
+        Priority: explicit reward_signal > quality_score > status-based.
+        Always clamped to [0.0, 1.0].
+        """
+        if "reward_signal" in result:
+            return max(0.0, min(1.0, float(result["reward_signal"])))
+        if "quality_score" in result:
+            return max(0.0, min(1.0, float(result["quality_score"])))
+
+        status = str(result.get("status", "")).lower()
+        if status in ("success", "completed"):
+            return 1.0
+        if status == "partial":
+            return 0.5
+        return 0.0
+
     def _execute_exploration_task(self, task: LearningTask) -> dict[str, Any]:
         """执行探索任务"""
-        # 获取可用动作
         arms = task.state.get("arms", [])
 
         if not arms:
             return {"error": "No arms available"}
 
-        # 选择动作
         selected_arm = self.exploration_engine.select_action_ucb(arms)
 
-        # 模拟奖励（实际应用中应该从环境获取）
-        import random
+        # Derive reward from engine signal or task state
+        if hasattr(self.exploration_engine, "get_reward_signal"):
+            reward = max(0.0, min(1.0, float(self.exploration_engine.get_reward_signal(selected_arm))))
+        else:
+            reward = self._compute_task_reward(task.state)
 
-        reward = random.random()
-
-        # 更新探索引擎
         self.exploration_engine.update_reward(selected_arm, reward)
 
         return {"action": selected_arm, "reward": reward, "done": False, "next_state": task.state}
 
     def _execute_rl_task(self, task: LearningTask) -> dict[str, Any]:
         """执行强化学习任务"""
-        # 选择动作
         action = self.rl_engine.select_action(task.task_id, task.state)
 
         if action is None:
             return {"error": "No action available"}
 
-        # 模拟奖励和下一个状态（实际应用中应该从环境获取）
-        import random
-
-        reward = random.random()
         next_state = task.state.copy()
         next_state["step"] = next_state.get("step", 0) + 1
         done = next_state["step"] >= task.state.get("max_steps", 100)
 
-        # 添加经验并训练
+        # Derive reward from caller-injected signal or task state
+        reward = float(task.state.get("reward_signal", 0.0))
+        if reward == 0.0:
+            reward = self._compute_task_reward(task.state)
+
         self.rl_engine.add_experience(
             task_id=task.task_id,
             state=task.state,
@@ -337,21 +352,16 @@ class LearningOrchestrator(BaseMembrane):
 
     def _execute_meta_learning_task(self, task: LearningTask) -> dict[str, Any]:
         """执行元学习任务"""
-        # 简化实现：从支持集适应
         support_set = task.state.get("support_set", [])
 
         if not support_set:
             return {"error": "No support set available"}
 
-        # 适应新任务
         adapted_params = self.meta_learning_engine.adapt_to_new_task(
             policy_id=task.task_id, support_set=support_set
         )
 
-        # 模拟奖励
-        import random
-
-        reward = random.random()
+        reward = self._compute_task_reward(task.state)
 
         return {
             "reward": reward,

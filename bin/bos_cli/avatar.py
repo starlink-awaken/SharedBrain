@@ -43,8 +43,24 @@ def run_avatar_select():
         idx = int(choice) - 1
         if 0 <= idx < len(roles):
             selected = roles[idx]
-            click.echo(f"\n>>> Possessing avatar: {selected}")
-            click.echo("[TODO: Launch TUI with ContextInjector]")
+            click.echo(f"\n>>> 🎭 Possessing avatar: {selected}")
+            click.echo(">>> Type /exit to leave possession mode\n")
+
+            try:
+                while True:
+                    user_input = click.prompt(
+                        f"[{selected}]", prompt_suffix=" > ",
+                        default="", show_default=False,
+                    )
+                    if not user_input:
+                        continue
+                    if user_input.strip() in ("/exit", "/quit", "/q"):
+                        click.echo(">>> Releasing avatar.")
+                        break
+                    # Echo acknowledgment — real LLM routing goes through bos://execution/intent
+                    click.echo(f"  [{selected}] Acknowledged: {user_input}")
+            except (KeyboardInterrupt, EOFError):
+                click.echo("\n>>> Avatar released.")
         else:
             click.echo("Invalid selection")
     except (ValueError, KeyboardInterrupt):
