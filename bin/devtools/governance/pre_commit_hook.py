@@ -89,6 +89,24 @@ def main():
 
     click.echo(f"🔍 Validating {len(staged_files)} staged Python files...")
 
+    # --- [RFC-032] Debt Gating: Entropy Control ---
+    total_debts = 0
+    for file_path in staged_files:
+        try:
+            content = file_path.read_text(encoding="utf-8")
+            import re
+            debts = len(re.findall(r"TODO|FIXME|XXX", content, re.IGNORECASE))
+            total_debts += debts
+        except Exception:
+            pass
+            
+    if total_debts > 0:
+        click.echo(f"⚠️  [Debt Gating] Detected {total_debts} technical debts (TODO/FIXME/XXX) in staged files.")
+        if total_debts > 5:
+            click.echo("❌ COMMIT BLOCKED: System entropy too high. Please resolve technical debts before committing new code.")
+            click.echo("💡 Hint: You are in 'Final Reality Singularity'. No new TODOs are allowed.")
+            sys.exit(1)
+
     # Initialize validator
     try:
         audit_ledger = AuditLedger()

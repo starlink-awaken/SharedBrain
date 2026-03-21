@@ -25,14 +25,14 @@
 
 ## Phase 3: 熵增监控与反馈回路 (Governance)
 ### 任务 3.1: 实现 Debt Gating 机制
-- [ ] Task: 在 `bin/bos-dev` 中实装债务评分引擎。
-- [ ] Sub-task: 在 `D-Governance` 中增加针对高熵代码的自动驳回逻辑。
+- [x] Task: 在 `bin/bos-dev` 中实装债务评分引擎。
+- [x] Sub-task: 在 `D-Governance` 中增加针对高熵代码的自动驳回逻辑。
 
 ### 任务 3.2: 自动修剪 (Auto-Pruning)
-- [ ] Task: 联动 `EgoEngine`，实装非活跃资源（Fact/Agent）的自动归档。
+- [x] Task: 联动 `EgoEngine`，实装非活跃资源（Fact/Agent）的自动归档。
 
 ### 任务 3.3: 验证
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Entropy Governance' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Entropy Governance' (Protocol in workflow.md)
 
 ## Phase 4: 战略总结与版本发布 (Evolution)
 ### 任务 4.1: 全域有序度仪表盘

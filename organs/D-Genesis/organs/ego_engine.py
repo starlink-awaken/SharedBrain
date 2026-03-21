@@ -111,19 +111,38 @@ class EgoEngine:
             if self._is_bored_unlocked():
                 # [RFC-029] 如果极度无聊且无任务，触发深度认知提炼 (Cognitive Sleep)
                 if slots == self.MAX_CONCURRENT_TASKS:
-                    _log.info("💤 [EgoEngine] System is deeply bored. Triggering Cognitive Consolidation.")
-                    task = AutonomousTask(
-                        task_id=f"ego-gc-{uuid.uuid4().hex[:8]}",
-                        task_type="optimize",
-                        description="Deep Cognitive Consolidation (Spore-GC)",
-                        priority=4.0,
-                        source="boredom",
-                        created_at=time.time(),
-                        metadata={"action": "excretion.gc"}
-                    )
-                    self._tasks[task.task_id] = task
-                    new_tasks.append(task)
-                    slots -= 1
+                    # [RFC-032] 熵增检测 (Entropy Detection)
+                    import psutil
+                    mem_usage_mb = psutil.Process().memory_info().rss / 1024 / 1024
+                    
+                    if mem_usage_mb > 512.0:
+                        _log.warning(f"🔥 [EgoEngine] High Entropy Detected ({mem_usage_mb:.1f}MB). Triggering Auto-Pruning.")
+                        prune_task = AutonomousTask(
+                            task_id=f"ego-prune-{uuid.uuid4().hex[:8]}",
+                            task_type="optimize",
+                            description="Emergency Entropy Pruning (Archiving)",
+                            priority=5.0,  # 最高优先级
+                            source="entropy_guard",
+                            created_at=time.time(),
+                            metadata={"action": "governance.prune"}
+                        )
+                        self._tasks[prune_task.task_id] = prune_task
+                        new_tasks.append(prune_task)
+                        slots -= 1
+                    else:
+                        _log.info("💤 [EgoEngine] System is deeply bored. Triggering Cognitive Consolidation.")
+                        task = AutonomousTask(
+                            task_id=f"ego-gc-{uuid.uuid4().hex[:8]}",
+                            task_type="optimize",
+                            description="Deep Cognitive Consolidation (Spore-GC)",
+                            priority=4.0,
+                            source="boredom",
+                            created_at=time.time(),
+                            metadata={"action": "excretion.gc"}
+                        )
+                        self._tasks[task.task_id] = task
+                        new_tasks.append(task)
+                        slots -= 1
 
                 if slots > 0:
                     top = self._get_top_interests_unlocked(n=slots)
