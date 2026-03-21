@@ -119,6 +119,42 @@ class NumpyVectorStore:
     def get(self, entry_id: str) -> VectorEntry | None:
         return self._vectors.get(entry_id)
 
+    def stream_entries(self, batch_size: int = 1000):
+        """[RFC-030] 内存安全的流式游标迭代器。"""
+        if self.db_path is not None:
+            # 如果有持久化层，直接从 SQLite 流式读取，避免加载到 _vectors 内存
+            import os
+            if not os.path.exists(self.db_path):
+                return
+                
+            conn = sqlite3.connect(self.db_path)
+            try:
+                cursor = conn.cursor()
+                cursor.execute("SELECT entry_id, vector, metadata, text, created_at FROM vectors")
+                while True:
+                    rows = cursor.fetchmany(batch_size)
+                    if not rows:
+                        break
+                    for entry_id, vec_blob, meta_json, text, created_at in rows:
+                        vec = np.frombuffer(vec_blob, dtype=np.float32).copy()
+                        yield VectorEntry(
+                            entry_id=entry_id,
+                            vector=vec,
+                            metadata=json.loads(meta_json),
+                            text=text,
+                            created_at=created_at,
+                        )
+            except sqlite3.OperationalError:
+                pass
+            finally:
+                conn.close()
+        else:
+            # 仅内存模式：按批次 yield
+            entries = list(self._vectors.values())
+            for i in range(0, len(entries), batch_size):
+                for entry in entries[i:i + batch_size]:
+                    yield entry
+
     def remove(self, entry_id: str) -> bool:
         with self._lock:
             if entry_id not in self._vectors:

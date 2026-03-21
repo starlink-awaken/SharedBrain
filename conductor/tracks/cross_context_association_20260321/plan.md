@@ -2,15 +2,15 @@
 
 ## Phase 1: 内存守护体系 (Memory Shield Foundation)
 ### 任务 1.1: 实装流式游标迭代器
-- [ ] Task: 为 `FactGraph` 和 `NumpyVectorStore` 增加基于生成器的批量获取接口。
-- [ ] Sub-task: 编写压测脚本，验证在 100 万条记录下的内存稳定性。
+- [x] Task: 为 `FactGraph` 和 `NumpyVectorStore` 增加基于生成器的批量获取接口。
+- [x] Sub-task: 编写压测脚本，验证在 100 万条记录下的内存稳定性。
 
 ### 任务 1.2: 建立分层 LRU 缓存
-- [ ] Task: 编写 `nucleus/Z-Microkernel/infrastructure/cache/layered_lru.py`。
-- [ ] Sub-task: 实现内存阈值自动熔断保护。
+- [x] Task: 编写 `nucleus/Z-Microkernel/infrastructure/cache/layered_lru.py`。
+- [x] Sub-task: 实现内存阈值自动熔断保护。
 
 ### 任务 1.3: 验证
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Memory Shield' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Memory Shield' (Protocol in workflow.md)
 
 ## Phase 2: 关联联想核心 (Association Engine Core)
 ### 任务 2.1: 实现跨域语义检索

@@ -670,6 +670,46 @@ class FactGraph(BaseMembrane):
 
         return result
 
+    def query_stream(
+        self, sub: str | None = None, pred: str | None = None, obj: str | None = None, batch_size: int = 1000
+    ):
+        """[RFC-030] 内存安全查询：通过生成器按批次流式返回查询结果，避免 OOM。"""
+        conditions = []
+        params = []
+        if sub:
+            conditions.append("sub = ?")
+            params.append(sub)
+        if pred:
+            conditions.append("pred = ?")
+            params.append(pred)
+        if obj:
+            conditions.append("obj = ?")
+            params.append(obj)
+
+        where_clause = " WHERE " + " AND ".join(conditions) if conditions else ""
+        sql = f"SELECT id, sub, pred, obj, metadata, timestamp, importance, vector_clock, lamport_clock, source_node_id FROM fact_triples{where_clause}"
+
+        with self._storage.execute("SELECT 1").connection as conn:
+            cursor = conn.cursor()
+            cursor.execute(sql, params)
+            while True:
+                rows = cursor.fetchmany(batch_size)
+                if not rows:
+                    break
+                for row in rows:
+                    yield {
+                        "id": row["id"],
+                        "sub": row["sub"],
+                        "pred": row["pred"],
+                        "obj": row["obj"],
+                        "metadata": row["metadata"],
+                        "timestamp": row["timestamp"],
+                        "importance": row["importance"],
+                        "vector_clock": row["vector_clock"] if row["vector_clock"] else "{}",
+                        "lamport_clock": row["lamport_clock"],
+                        "source_node_id": row["source_node_id"],
+                    }
+
     def recursive_query(self, start_node: str, max_depth: int = 5, direction: str = "forward") -> list[dict[str, Any]]:
         """深度递归查询：追踪关联链路 (CTE 实现)"""
 
