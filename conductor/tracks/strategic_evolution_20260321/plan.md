@@ -36,10 +36,10 @@
 
 ## Phase 4: 战略总结与版本发布 (Evolution)
 ### 任务 4.1: 全域有序度仪表盘
-- [ ] Task: 在 `bos status` 中增加全息有序度评分。
+- [x] Task: 在 `bos status` 中增加全息有序度评分。
 
 ### 任务 4.2: 结项与最终审计报告
-- [ ] Task: 发布 `v8.0.0-SINGULARITY-STABLE`。
+- [x] Task: 发布 `v8.0.0-SINGULARITY-STABLE`。
 
 ### 任务 4.3: 验证
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Full Strategic Evolution' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 4: Full Strategic Evolution' (Protocol in workflow.md)

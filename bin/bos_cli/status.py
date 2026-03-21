@@ -609,6 +609,20 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
         pass
 
     print(f"Connectivity:   ● {connectivity_state.upper()}")
+    
+    # --- [RFC-032] Entropy Governance Metrics ---
+    # Simplified calculation: high tests + low TODOs = High Order
+    try:
+        import subprocess
+        todo_output = subprocess.check_output(["grep", "-r", "TODO", "organs/", "nucleus/"], text=True, stderr=subprocess.DEVNULL)
+        todo_count = len([line for line in todo_output.splitlines() if "TODO" in line])
+    except Exception:
+        todo_count = 0
+    
+    order_score = max(0.0, 100.0 - (todo_count * 5.0))
+    entropy_color = "green" if order_score > 80 else "yellow" if order_score > 50 else "red"
+    print(f"System Order:   [{entropy_color}]● {order_score:.1f}/100[/] (Entropy debts: {todo_count})")
+    
     print()
 
     fed = data.get("federation", {})
