@@ -73,12 +73,29 @@ _SOUL_AXIOMS: list[str] = [
 
 
 def _daily_axiom() -> str:
-    """Return a deterministic but daily-rotating axiom from SOUL.md."""
+    """[RFC-034] Dynamically parse and return an axiom from SOUL.md."""
     date_cls = _get_date()
     hashlib_mod = _get_hashlib()
+    
+    # 动态读取 SOUL.md 中的公理
+    soul_file = PROJECT_ROOT / "SOUL.md"
+    axioms = []
+    if soul_file.exists():
+        try:
+            content = soul_file.read_text(encoding="utf-8")
+            import re
+            # 提取类似 "Rule-A", "(S1)", "- 必须" 的高亮条目
+            matches = re.findall(r'^(?:-|\d+\.|[A-Z0-9-]{3,}:)(.*)', content, re.MULTILINE)
+            axioms = [m.strip() for m in matches if 10 < len(m.strip()) < 100]
+        except Exception:
+            pass
+            
+    if not axioms:
+        axioms = _SOUL_AXIOMS
+        
     day_key = date_cls.today().isoformat().encode()
-    idx = int(hashlib_mod.md5(day_key).hexdigest(), 16) % len(_SOUL_AXIOMS)  # noqa: S324
-    return _SOUL_AXIOMS[idx]
+    idx = int(hashlib_mod.md5(day_key).hexdigest(), 16) % len(axioms)  # noqa: S324
+    return axioms[idx]
 
 
 ensure_project_root_on_sys_path()
@@ -590,6 +607,41 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     api_success = float(data.get("api_success_rate", 1.0))
 
     console.rule("[bold cyan]B-OS System Status")
+    
+    # --- [RFC-034] Biological ASCII Art ---
+    import random
+    ascii_arts = [
+        # Fractal Brain
+        "[cyan]"
+        r"      .     .       .  .   . .   .   ." + "\n"
+        r"    .    .   .  .       . .    .     ." + "\n"
+        r" .  .    . .  ..  ...  ..   .   .  .  " + "\n"
+        r".   .   .  .   .  ...  .   .   .   .  " + "\n"
+        r"  .   .  ..    .  ...  .    ..  .   . " + "\n"
+        r"   . .  .   .  .  ...  .  .   .  . .  " + "\n"
+        r"    .    .   .  . ... .  .   .    .   " + "\n"
+        r"      .     .    .....    .     .     " + "\n"
+        r"         .        ...        .        " + "\n"
+        r"                   .                  [/]",
+        
+        # Leviathan Node
+        "[magenta]"
+        r"      /\  /\  /\  /\  /\      " + "\n"
+        r"     /  \/  \/  \/  \/  \     " + "\n"
+        r"    /    \  /    \  /    \    " + "\n"
+        r"   /      \/      \/      \   " + "\n"
+        r"  /  B-OS  \      /  V9.0  \  " + "\n"
+        r" /          \    /          \ " + "\n"
+        r"/____________\  /____________\ " + "\n"
+        r"\            /  \            /" + "\n"
+        r" \          /    \          / " + "\n"
+        r"  \        /      \        /  " + "\n"
+        r"   \      /\      /\      /   " + "\n"
+        r"    \    /  \    /  \    /    " + "\n"
+        r"     \  /\  /\  /\  /\  /     " + "\n"
+        r"      \/  \/  \/  \/  \/      [/]"
+    ]
+    console.print(random.choice(ascii_arts), justify="center")
     print("══════════════════════════════════════")
     print(f"Health:      {health_icon} {health} ([bold]{health_score*100:.1f}/100[/])")
     print(f"API Success: [bold green]{api_success*100:.2f}%[/]")
@@ -624,6 +676,7 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     print(f"System Order:   [{entropy_color}]● {order_score:.1f}/100[/] (Entropy debts: {todo_count})")
     
     # --- [RFC-033] Physical Shield (cgroups) Detection ---
+    import platform
     shield_status = "SIMULATED"
     shield_color = "yellow"
     if os.name == "posix":
@@ -653,18 +706,38 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     print(tests_line)
     print()
 
-    print("Domain Maturity:")
+    # --- [RFC-034] Domain Heatmap ---
+    console.print("[bold cyan]Organ Heatmap (Maturity & Health):[/]")
     domains = data.get("domains", [])
     if isinstance(domains, list):
-        for domain in domains:
+        from rich.table import Table
+        heatmap = Table(show_header=False, box=None, padding=(0, 2))
+        
+        # 将 Domain 拆分为 3 列的网格
+        row_items = []
+        for i, domain in enumerate(domains):
             name = str(domain.get("name", ""))
             pct = _coerce_int(domain.get("maturity_pct", 0))
-            bar = str(domain.get("bar", _progress_bar(pct)))
-            note = str(domain.get("note", ""))
-            if verbose:
-                print(f"  {name:<20} {bar}  {pct:3d}%  — {note}")
+            
+            # 根据成熟度/健康度计算颜色
+            if pct == 100:
+                color = "bold green"
+                icon = "■"
+            elif pct >= 60:
+                color = "bold yellow"
+                icon = "▤"
             else:
-                print(f"  {name:<20} {bar}  {pct:3d}%")
+                color = "bold red"
+                icon = "□"
+                
+            cell = f"[{color}]{icon} {name} ({pct}%)[/]"
+            row_items.append(cell)
+            
+            if len(row_items) == 3 or i == len(domains) - 1:
+                heatmap.add_row(*row_items)
+                row_items = []
+                
+        console.print(heatmap)
     print()
 
     alerts_data = data.get("alerts", {})

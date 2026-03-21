@@ -15,14 +15,14 @@
 
 ## Phase 2: CLI 极客美学重塑 (Biological Aesthetics)
 ### 任务 2.1: 注入 ASCII 艺术与公理
-- [ ] Task: 修改 `bin/bos_cli/status.py`，设计并注入 3 种以上的仿生 ASCII 头图。
-- [ ] Sub-task: 实现读取 `SOUL.md` 进行每日公理展示逻辑。
+- [x] Task: 修改 `bin/bos_cli/status.py`，设计并注入 3 种以上的仿生 ASCII 头图。
+- [x] Sub-task: 实现读取 `SOUL.md` 进行每日公理展示逻辑。
 
 ### 任务 2.2: 器官热力图 (Domain Heatmap)
-- [ ] Task: 将 `status.py` 中的 Maturity 进度条升级为带 Rich 渐变色彩的 `[Heatmap]` 矩阵。
+- [x] Task: 将 `status.py` 中的 Maturity 进度条升级为带 Rich 渐变色彩的 `[Heatmap]` 矩阵。
 
 ### 任务 2.3: 验证
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: CLI Aesthetics' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: CLI Aesthetics' (Protocol in workflow.md)
 
 ## Phase 3: Grafana 大屏资产配置 (Grafana Provisioning)
 ### 任务 3.1: 编写 JSON 模板
