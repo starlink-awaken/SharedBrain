@@ -27,6 +27,50 @@ EXIT_ERROR = 1
 EXIT_USAGE = 2
 
 
+def handle_immunity_doctor(args):
+    """Diagnose and fix physical shield issues."""
+    import platform
+    import os
+
+    console.rule("[bold cyan]B-OS Immunity Doctor: Physical Shield Diagnosis")
+    
+    # Check OS
+    os_name = platform.system()
+    console.print(f"🖥️  [bold]Platform:[/] {os_name}")
+    
+    if os_name != "Linux":
+        console.print(f"⚠️  [yellow]Notice:[/] Cgroups v2 hardening is primarily designed for Linux.")
+        if os_name == "Darwin":
+            console.print("ℹ️  MacOS uses partial sandboxing via sys.addaudithook.")
+        return EXIT_OK
+
+    # Linux specific checks
+    cgroup_path = "/sys/fs/cgroup/sharedbrain"
+    console.print(f"📂 [bold]Cgroup Path:[/] {cgroup_path}")
+    
+    if os.path.exists(cgroup_path):
+        if os.access(cgroup_path, os.W_OK):
+            print_success("✅ Cgroup directory is WRITABLE.")
+        else:
+            print_error("❌ Cgroup directory exists but is NOT WRITABLE.")
+            print_info("💡 Recommendation: Run 'sudo chown -R $USER:$USER /sys/fs/cgroup/sharedbrain'")
+    else:
+        print_error("❌ Cgroup directory does NOT exist.")
+        print_info("💡 Recommendation: Run 'sudo mkdir -p /sys/fs/cgroup/sharedbrain && sudo chown -R $USER:$USER /sys/fs/cgroup/sharedbrain'")
+
+    # Check for cgroup v2 support
+    try:
+        with open("/proc/filesystems") as f:
+            if "cgroup2" in f.read():
+                print_success("✅ Kernel supports cgroup2.")
+            else:
+                print_error("❌ Kernel does NOT support cgroup2.")
+    except Exception as e:
+        print_error(f"Failed to check /proc/filesystems: {e}")
+
+    return EXIT_OK
+
+
 def handle_immunity_status(args):
     """Check immunity system security status."""
     try:
@@ -268,3 +312,11 @@ def register_immunity_parser(subparsers):
         help="Agent ID to release"
     )
     release_parser.set_defaults(func=handle_immunity_release)
+
+    # immunity doctor [RFC-033]
+    doctor_parser = immunity_subparsers.add_parser(
+        "doctor",
+        help="Diagnose physical shield (cgroups) status",
+        description="Diagnose physical resource isolation (cgroups v2) status and provide fix recommendations.",
+    )
+    doctor_parser.set_defaults(func=handle_immunity_doctor)

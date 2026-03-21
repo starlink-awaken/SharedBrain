@@ -623,6 +623,20 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     entropy_color = "green" if order_score > 80 else "yellow" if order_score > 50 else "red"
     print(f"System Order:   [{entropy_color}]● {order_score:.1f}/100[/] (Entropy debts: {todo_count})")
     
+    # --- [RFC-033] Physical Shield (cgroups) Detection ---
+    shield_status = "SIMULATED"
+    shield_color = "yellow"
+    if os.name == "posix":
+        cgroup_path = "/sys/fs/cgroup/sharedbrain"
+        if os.path.exists(cgroup_path) and os.access(cgroup_path, os.W_OK):
+            shield_status = "HARDENED (cgroups v2)"
+            shield_color = "green"
+        elif platform.system() == "Darwin":
+            shield_status = "MAC-SANDBOX (Partial)"
+            shield_color = "blue"
+            
+    print(f"Physical Shield: [{shield_color}]● {shield_status}[/]")
+    
     print()
 
     fed = data.get("federation", {})
