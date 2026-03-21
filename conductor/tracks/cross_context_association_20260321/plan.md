@@ -14,14 +14,14 @@
 
 ## Phase 2: 关联联想核心 (Association Engine Core)
 ### 任务 2.1: 实现跨域语义检索
-- [ ] Task: 编写 `organs/D-Execution/organs/engine/association_engine.py`。
-- [ ] Sub-task: 实装基于隐向量的“结构相似性”计算逻辑。
+- [x] Task: 编写 `organs/D-Execution/organs/engine/association_engine.py`。
+- [x] Sub-task: 实装基于隐向量的“结构相似性”计算逻辑。
 
 ### 任务 2.2: 映射逻辑 (Transfer Logic)
-- [ ] Task: 开发 `ProceduralMapper`，将发现的联想事实转换为当前任务的提示语。
+- [x] Task: 开发 `ProceduralMapper`，将发现的联想事实转换为当前任务的提示语。
 
 ### 任务 2.3: 验证
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Association Engine' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Association Engine' (Protocol in workflow.md)
 
 ## Phase 3: 集成与启发式触发 (Integration & Heuristics)
 ### 任务 3.1: 联动 InferenceOracle
