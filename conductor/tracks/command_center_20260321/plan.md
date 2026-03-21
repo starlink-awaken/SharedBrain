@@ -2,14 +2,14 @@
 
 ## Phase 1: 交互式 TUI 骨架 (Omni-TUI Framework)
 ### 任务 1.1: 引入 Textual 并构建 App 基础
-- [~] Task: 更新 `requirements.txt` 添加 `textual`。
-- [ ] Sub-task: 创建 `bin/bos_cli/tui/app.py`，实现多窗格布局（Header, Footer, TaskList, EconomyControl）。
+- [x] Task: 更新 `requirements.txt` 添加 `textual`。 (6440cb2)
+- [x] Sub-task: 创建 `bin/bos_cli/tui/app.py`，实现多窗格布局。 (6440cb2)
 
 ### 任务 1.2: 实装控制接口
 - [ ] Task: 开发 `bin/bos_cli/tui/controllers.py`，对接 `bos://execution/task/kill` 和 `bos://economy/ledger/config`。
 
 ### 任务 1.3: 验证
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: TUI Foundation' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: TUI Foundation' (Protocol in workflow.md) (6440cb2)
 
 ## Phase 2: 原生监控与指标补完 (Observability Hardening)
 ### 任务 2.1: 增强型 GrafanaExporter
