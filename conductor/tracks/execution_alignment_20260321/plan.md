@@ -1,0 +1,51 @@
+# Implementation Plan: Execution Engine Data Alignment (TRK-026-ALIGN)
+
+## Phase 1: Database Schema & Migration (Foundation)
+### Task 1.1: Expand TaskStore Schema
+- [ ] Task: Update `organs/D-Execution/organs/engine/task_store.py` to support `parent_id` and extended metadata.
+    - [ ] Write unit tests for schema parity (parent_id, estimated_eu, role_id).
+    - [ ] Implement schema migration in `TaskStore.__init__`.
+
+### Task 1.2: Implement Migration Utility
+- [ ] Task: Create a one-time migration script to move data from `visions`/`tasks` to `task_records`.
+    - [ ] Write tests for the migration logic ensuring data integrity.
+    - [ ] Implement the migration function in `D-Execution` utilities.
+
+### Task 1.3: Verification
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Database Schema & Migration' (Protocol in workflow.md)
+
+## Phase 2: AgentOrchestrator Core Refactor (Alignment)
+### Task 2.1: Refactor Orchestrator Task Submission
+- [ ] Task: Replace raw SQL writes in `AgentOrchestrator` with `TaskStore` calls.
+    - [ ] Write unit tests for `receive_vision` and sub-task creation using `TaskStore`.
+    - [ ] Implementation logic cleanup in `organs/D-Execution/organs/agent_orchestrator.py`.
+
+### Task 2.2: Verification
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: AgentOrchestrator Core Refactor' (Protocol in workflow.md)
+
+## Phase 3: ExecutionCoordinator & CLI Visibility (Full Loop)
+### Task 3.1: Update Coordinator Logic
+- [ ] Task: Refactor `ExecutionCoordinator` to query status and lists from `TaskStore`.
+    - [ ] Write tests for the new query paths.
+    - [ ] Implementation in `organs/D-Execution/organs/execution_coordinator.py`.
+
+### Task 3.2: CLI Hybrid View Implementation
+- [ ] Task: Update `bin/bos_cli/task_cmd.py` to support a merged view of old and new records.
+    - [ ] Write integration tests for `bos task list` output.
+    - [ ] Implement merging logic in the CLI layer.
+
+### Task 3.3: Verification
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: ExecutionCoordinator & CLI Visibility' (Protocol in workflow.md)
+
+## Phase 4: Cleanup & Hard Cutover (Closure)
+### Task 4.1: Final Cleanup
+- [ ] Task: Remove all legacy raw SQL strings and drop `visions`/`tasks` tables.
+    - [ ] Verify system stability without legacy tables.
+    - [ ] Delete dead code in `AgentOrchestrator` and `ExecutionCoordinator`.
+
+### Task 4.2: Documentation Sync
+- [ ] Task: Update `TECHNICAL_DEBT.md` and `AGENTS.md` navigators.
+    - [ ] Implementation notes and final debt clearance.
+
+### Task 4.3: Verification
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Cleanup & Hard Cutover' (Protocol in workflow.md)
