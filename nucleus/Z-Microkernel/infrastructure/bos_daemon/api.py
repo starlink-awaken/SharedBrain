@@ -644,6 +644,14 @@ except (ImportError, AttributeError):  # optional OTel tracing, fall back to no-
     _tracer = _NoOpTracer()
 
 # ---------------------------------------------------------------------------
+# Dashboard router (zero-dependency monitoring UI)
+# ---------------------------------------------------------------------------
+from nucleus.Z_Microkernel.infrastructure.bos_daemon.dashboard import router as _dashboard_router
+
+app.include_router(_dashboard_router)
+_log.info("Dashboard router mounted at /dashboard")
+
+# ---------------------------------------------------------------------------
 # Prometheus metrics middleware
 # ---------------------------------------------------------------------------
 

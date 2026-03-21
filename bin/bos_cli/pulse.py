@@ -75,8 +75,7 @@ def get_pulse_table(limit: int = 20) -> tuple[Panel, Counter]:
     logs.sort(key=lambda x: x.get("timestamp", 0))
     table = create_table(
         "",
-        ["Timestamp", "Trace ID", "URI", "Status", "EU Cost"],
-        box_style="SIMPLE",
+        ["Timestamp", "Trace ID", "URI", "Status", "EU Cost"]
     )
 
     for entry in logs:

@@ -48,6 +48,9 @@ from .conductor_cmd import handle_conductor, register_conductor_parser
 from .daemon_cmd import register_daemon_parser  # UX-01: bos daemon subcommand
 from .dev_cmd import register_dev_parser  # TRK-018: Unified dev toolbox
 from .doctor import handle_doctor, register_doctor_parser
+from .economy import register_economy_parser  # EU economy commands
+from .execution import register_execution_parser  # Execution engine commands
+from .governance import register_governance_parser  # Governance cycle commands
 from .federation import (
     handle_federation_connect,
     handle_federation_disconnect,
@@ -1424,6 +1427,15 @@ def main():
     # conductor — cycle management and gate reviews
     register_conductor_parser(subparsers)
 
+    # economy — EU (Energy Unit) economy management
+    register_economy_parser(subparsers)
+
+    # execution — Execution Engine management
+    register_execution_parser(subparsers)
+
+    # governance — governance cycles and phases
+    register_governance_parser(subparsers)
+
     # learn — interactive tutorial system
     register_tutorial_parser(subparsers)
 
@@ -1585,6 +1597,15 @@ def main():
         handle_committee(args)
     elif args.command == "conductor":
         handle_conductor(args)
+    elif args.command == "economy":
+        if hasattr(args, "func"):
+            args.func(args)
+    elif args.command == "execution":
+        if hasattr(args, "func"):
+            args.func(args)
+    elif args.command == "governance":
+        if hasattr(args, "func"):
+            args.func(args)
     elif args.command == "workflow":
         handle_workflow(args)
     elif args.command == "tenant":

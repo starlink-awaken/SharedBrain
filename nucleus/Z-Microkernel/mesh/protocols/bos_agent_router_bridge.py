@@ -135,8 +135,8 @@ def agent_receive(target):
             for r in rows:
                 msg = {"id": r[0], "source": r[1], "content": r[2], "phase": r[3], "summary": r[4]}
                 try:
-                    msg["content"] = json.loads(r[2])
-                except (json.JSONDecodeError, ValueError) as exc:  # non-JSON message content
+                    msg["content"] = json.loads(r[2]) if r[2] is not None else {}
+                except (json.JSONDecodeError, ValueError, TypeError) as exc:  # non-JSON message content
                     _log.warning("message content JSON decode failed: %s", exc)
                 messages.append(msg)
                 cursor.execute("UPDATE messages SET status='read' WHERE id=?", (r[0],))

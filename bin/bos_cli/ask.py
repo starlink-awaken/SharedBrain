@@ -31,7 +31,7 @@ import sys
 
 import click
 
-from .api_client import DaemonConnectionError, make_request
+from .api_client import DaemonConnectionError, make_request, bos_call
 from .ui import console, print_error, print_info
 
 # ---------------------------------------------------------------------------

@@ -347,10 +347,10 @@ def start_swarm_standby_workers() -> None:
     # ------------------------------------------------------------------
     global _process_pool  # noqa: PLW0603
 
-    _process_pool = WorkerProcessPool(size=2)
+    _process_pool = WorkerProcessPool(size=4)
     _process_pool.start(
         target=_run_passive_worker,
-        args=("dynamic_worker", "B-OS General Worker", ["infra.any", "core.exec"]),
+        args=("dynamic_worker", "B-OS General Worker", ["infra.any", "core.exec", "general.task.*", "code.*"]),
     )
 
     # Start the pool monitor in a background thread
