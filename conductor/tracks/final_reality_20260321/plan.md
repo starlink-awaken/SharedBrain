@@ -13,11 +13,11 @@
 
 ## Phase 2: 物理防御层硬化 (Shield Enforcement)
 ### 任务 2.1: 实装 Cgroups v2
-- [ ] Task: 在 `organs/D-Execution/organs/metabolic_monitor.py` 中实装真实的 cgroups 控制逻辑。
-- [ ] Sub-task: 实现对 RSS 内存的硬性配额限制。
+- [x] Task: 在 `organs/D-Execution/organs/metabolic_monitor.py` 中实装真实的 cgroups 控制逻辑。
+- [x] Sub-task: 实现对 RSS 内存的硬性配额限制。
 
 ### 任务 2.2: 验证
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Shield Hardening' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Shield Hardening' (Protocol in workflow.md)
 
 ## Phase 3: 认知补完与最后清理 (The Singularity)
 ### 任务 3.1: 增强本地重排逻辑
