@@ -1520,6 +1520,12 @@ def main():
         help="Bootstrap node address (can be specified multiple times). "
              "Example: --bootstrap node1:7420 --bootstrap node2:7420",
     )
+    init_p.add_argument(
+        "--auto",
+        action="store_true",
+        default=False,
+        help="Automated initialization (no prompts, uses defaults/env)",
+    )
     _ = init_p  # noqa: F841
 
     # UX-01: daemon — process lifecycle management (start/stop/status/logs)
@@ -1624,6 +1630,18 @@ def main():
         if hasattr(args, "func"):
             args.func(args)
     elif args.command == "governance":
+        if hasattr(args, "func"):
+            args.func(args)
+    elif args.command == "immunity":
+        if hasattr(args, "func"):
+            args.func(args)
+    elif args.command == "logos":
+        if hasattr(args, "func"):
+            args.func(args)
+    elif args.command == "monitoring":
+        if hasattr(args, "func"):
+            args.func(args)
+    elif args.command == "gateway":
         if hasattr(args, "func"):
             args.func(args)
     elif args.command == "workflow":

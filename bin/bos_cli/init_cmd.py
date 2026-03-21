@@ -98,9 +98,10 @@ def _print_welcome_banner() -> None:
 
 
 def handle_init(args: argparse.Namespace) -> None:
-    """Interactive B-OS onboarding wizard. Target: first wow ≤60s."""
+    """Interactive B-OS onboarding wizard. Target: first wow ≤60s. (RFC-028 Aligned)"""
     t0 = time.monotonic()
     is_json = getattr(args, "json", False)
+    is_auto = getattr(args, "auto", False) or (os.environ.get("BOS_NON_INTERACTIVE") == "1")
     is_cluster = getattr(args, "cluster", False)
     bootstrap_nodes = getattr(args, "bootstrap", [])
 
@@ -108,7 +109,7 @@ def handle_init(args: argparse.Namespace) -> None:
     marker_file: Path = MARKER_FILE
 
     # ── Already initialised? ────────────────────────────────────────────────
-    if marker_file.exists():
+    if marker_file.exists() and not is_auto:
         try:
             marker = json.loads(marker_file.read_text())
             init_date = marker.get("initialized_at", "unknown")
@@ -117,25 +118,28 @@ def handle_init(args: argparse.Namespace) -> None:
         if is_json:
             print(json.dumps({"status": "success", "message": "Already initialized.", "initialized_at": init_date}))
             return
-        click.echo("ℹ️  Already initialized. Run `bos doctor` to check health.")
+        click.echo("ℹ️  Already initialized. Use `bos doctor` to check health.")
         click.echo(f"   (Initialized: {init_date})")
         return
 
     # ── First run ────────────────────────────────────────────────────────────
     if not is_json:
         _print_welcome_banner()
-        click.echo("⚙️  Initial Configuration:")
+        if is_auto:
+            click.echo("⚡ Running AUTOMATED initialization...")
+        else:
+            click.echo("⚙️  Initial Configuration:")
 
     # 1.1 Node Identity
     import socket
     default_node_id = os.environ.get("BOS_NODE_ID") or f"node-{socket.gethostname()}-{os.getpid()}"
 
-    if os.environ.get("BOS_NON_INTERACTIVE") == "1" or is_json:
+    if is_auto or is_json:
         node_id = default_node_id
         ollama_url = os.environ.get("OLLAMA_BASE_URL") or "http://localhost:11434"
         if not is_json:
-            click.echo(f"   • Node ID: {node_id} (Non-interactive)")
-            click.echo(f"   • Ollama:  {ollama_url} (Non-interactive)")
+            click.echo(f"   • Node ID: {node_id}")
+            click.echo(f"   • Ollama:  {ollama_url} (or internal fallback)")
     else:
         node_id = click.prompt("   • Enter Node ID", default=default_node_id)
         # 1.2 LLM Configuration
@@ -152,6 +156,21 @@ def handle_init(args: argparse.Namespace) -> None:
     config_file.write_text(json.dumps(config_data, indent=2))
     if not is_json:
         click.echo("   ✅ Configuration saved to config/node_identity.json")
+
+    # [RFC-028] Dependency Check
+    if not is_json and not is_auto:
+        req_file = PROJECT_ROOT / "requirements.txt"
+        if req_file.exists():
+            click.echo("   📦 Verifying core dependencies...")
+            try:
+                # Simple check for critical packages
+                import fastapi  # noqa: F401
+                import uvicorn  # noqa: F401
+                click.echo("   ✅ Dependencies verified.")
+            except ImportError:
+                click.echo("   ⚠️  Some dependencies missing. Run: [white]pip install -r requirements.txt[/]")
+
+    if not is_json:
         click.echo()
 
     # Step 2 – Detect project context
@@ -186,11 +205,10 @@ def handle_init(args: argparse.Namespace) -> None:
 
     # Step 3 – Show next steps
     if not is_json:
-        click.echo("🚀 Next steps:")
-        click.echo("   • bos possess       — Activate an AI role")
-        click.echo("   • bos plugin list   — Browse available plugins")
-        click.echo("   • bos memory tiers  — Explore memory architecture")
-        click.echo("   • bos status        — Check system status")
+        click.echo("🚀 [bold]B-OS IS READY TO SERVE[/bold]")
+        click.echo("   • bos daemon start  — Start the cognitive engine")
+        click.echo("   • bos ask \"Hi\"      — Chat with B-OS")
+        click.echo("   • bos status        — Monitor system state")
         click.echo()
 
     # Step 4 – Cluster initialization (if --cluster flag)

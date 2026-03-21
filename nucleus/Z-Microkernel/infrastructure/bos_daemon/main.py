@@ -425,6 +425,15 @@ class BosDaemon:
             else:
                 _log.warning("🔮 InferenceOracle: Ollama not available, skipping fallback registration")
 
+            # [RFC-028] Register Local Mock Provider as absolute safety net
+            try:
+                from organs.D_Execution.organs.engine.mock_provider import LocalMockProvider
+                mock_provider = LocalMockProvider()
+                oracle.register_provider("mock", mock_provider, priority=200)
+                _log.info("🔮 InferenceOracle: Registered 'mock' provider (Priority 200) for zero-config mode")
+            except ImportError:
+                _log.debug("LocalMockProvider not found, skipping.")
+
         except ImportError as e:
             _log.warning(f"⚠️ InferenceOracle initialization skipped: {e}")
         except (RuntimeError, ValueError, OSError) as exc:
