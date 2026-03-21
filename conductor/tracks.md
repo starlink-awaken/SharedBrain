@@ -145,3 +145,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: 战略演进专项：架构深度解耦，AMM 物理持久化，以及熵增反馈控制回路**
 *Link: [./tracks/strategic_evolution_20260321/](./tracks/strategic_evolution_20260321/)*
+
+---
+
+- [ ] **Track: 最后的阴影扫除：实装代码级演化闭环、增强物理盾反馈与清偿文档债**
+*Link: [./tracks/shadow_purge_20260321/](./tracks/shadow_purge_20260321/)*
