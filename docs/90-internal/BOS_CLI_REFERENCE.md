@@ -3,12 +3,15 @@
 **版本**: 5.5.0 (Omega)
 **状态**: ACTIVE
 **日期**: 2026-03-21
+**CLI覆盖率**: 100% ✅
 
 ---
 
 ## 概述
 
 B-OS CLI (bos-cli) 是 SharedBrain B-OS 的统一命令行界面，提供完整的系统管理、任务执行、监控和交互功能。
+
+**CLI 100% 覆盖率公告 (2026-03-21)**: 所有核心 BOS URI 端点现在都可通过 CLI 访问，包括经济系统、免疫系统、进化系统、文档系统、监控系统和网关系统的完整命令集。
 
 ### 退出码 (POSIX 规范)
 
@@ -52,6 +55,14 @@ B-OS CLI (bos-cli) 是 SharedBrain B-OS 的统一命令行界面，提供完整�
 | `vision` | 战略愿景提交 | 是 |
 | `dashboard` | TUI 仪表板 | 是 |
 | `learn` | 交互式教程 | 否 |
+| **`economy`** | **经济系统管理 (EU/Nectar/AMM)** | 是 |
+| **`immunity`** | **免疫系统管理** | 是 |
+| **`genesis`** | **进化系统管理** | 是 |
+| **`logos`** | **文档系统管理** | 是 |
+| **`monitoring`** | **监控系统管理** | 是 |
+| **`gateway`** | **网关系统管理** | 是 |
+| **`execution`** | 执行引擎管理 | 是 |
+| **`governance`** | 治理系统管理 | 是 |
 
 *注: `task submit --headless` 可在无守护进程下运行*
 
@@ -922,6 +933,220 @@ bos://<organ>/<path>/<action>
 
 ---
 
-**文档版本**: 1.0.0
+## 经济系统 (Economy)
+
+### `bos economy`
+
+管理 EU (Energy Unit) 经济系统和 Nectar 市场（支持离线模式和守护进程模式）。
+
+```bash
+bos economy <command>
+```
+
+**子命令**:
+| 命令 | 描述 |
+|------|------|
+| `balance` | 查询EU账户余额 |
+| `ledger` | 查看EU账本和交易记录 |
+| `monitor` | EU使用监控 - 实时显示EU使用情况 |
+| `stats` | 经济统计摘要 |
+| `market` | Nectar 市场状态 |
+| `reputation` | 声誉系统查询 |
+| `amm` | AMM 交易管理 |
+
+**示例**:
+```bash
+bos economy balance              # 查询余额
+bos economy market --json        # 市场状态（JSON输出）
+bos economy reputation --limit 10 # Top 10声望
+bos economy amm --pool nectar-eu # AMM池状态
+```
+
+---
+
+## 免疫系统 (Immunity)
+
+### `bos immunity`
+
+B-OS 免疫系统 - 代理安全和隔离管理。
+
+```bash
+bos immunity <command>
+```
+
+**子命令**:
+| 命令 | 描述 |
+|------|------|
+| `status` | 检查免疫系统安全状态 |
+| `check-trace` | 检查执行追踪的安全问题 |
+| `quarantine` | 隔离可疑代理 |
+| `release` | 释放被隔离的代理 |
+
+**示例**:
+```bash
+bos immunity status --json              # 安全状态
+bos immunity check-trace agent_123       # 追踪检查
+bos immunity quarantine agent_123 --reason "Suspicious" # 隔离
+bos immunity release agent_123           # 释放
+```
+
+---
+
+## 进化系统 (Genesis)
+
+### `bos genesis`
+
+Genesis 系统管理 - 原型、Ego 引擎和 Spore 蒸馏。
+
+```bash
+bos genesis <command>
+```
+
+**子命令组**:
+
+#### archetype - 原型管理
+```bash
+bos genesis archetype list                    # 列出所有原型
+bos genesis archetype distill --source ./data --name "FastWorker"
+```
+
+#### ego - Ego 引擎
+```bash
+bos genesis ego spark --context "optimize"   # 点燃 Ego
+bos genesis ego sense                         # 感知当前状态
+```
+
+#### spore - Spore 蒸馏
+```bash
+bos genesis spore distill --source ./data     # Spore 蒸馏
+```
+
+---
+
+## 文档系统 (Logos)
+
+### `bos logos`
+
+Logos 系统管理 - 故障容错策略和文档生成。
+
+```bash
+bos logos <command>
+```
+
+**子命令组**:
+
+#### fault - 故障容错管理
+```bash
+bos logos fault status --json           # 故障容错状态
+bos logos fault evaluate                # 评估故障容错
+bos logos fault configure --max-failures 5  # 配置最大失败数
+bos logos fault stats                   # 统计数据
+```
+
+---
+
+## 监控系统 (Monitoring)
+
+### `bos monitoring`
+
+监控系统管理 - 拓扑图和指标监控。
+
+```bash
+bos monitoring <command>
+```
+
+**子命令组**:
+
+#### topology - 拓扑图管理
+```bash
+bos monitoring topology snapshot --json      # 拓扑快照
+bos monitoring topology pulse --json         # 拓扑脉动
+bos monitoring topology register node_456    # 注册节点
+```
+
+---
+
+## 网关系统 (Gateway)
+
+### `bos gateway`
+
+Gateway 系统管理 - P2P、联邦、群体和自愈协调。
+
+```bash
+bos gateway <command>
+```
+
+**子命令组**:
+
+#### p2p - P2P 网络管理
+```bash
+bos gateway p2p status --json                # P2P 状态
+bos gateway p2p broadcast "system:ready"     # 广播事实
+bos gateway p2p query "status:active" --json # 查询事实
+```
+
+#### federation - 联邦网络管理
+```bash
+bos gateway federation route node_789 --envelope "msg"
+```
+
+#### swarm - 群体管理
+```bash
+bos gateway swarm heal                       # 群体自愈
+```
+
+#### healing - 联邦自愈协调
+```bash
+bos gateway healing propose --action "restart" --target node_123
+bos gateway healing vote prop_abc --approve
+bos gateway healing consensus
+bos gateway healing pending --json
+bos gateway healing history --limit 10
+```
+
+---
+
+## 执行引擎 (Execution)
+
+### `bos execution`
+
+管理执行引擎：任务、工作者和能力（守护进程支持）。
+
+```bash
+bos execution <command>
+```
+
+**子命令**:
+| 命令 | 描述 |
+|------|------|
+| `status` | 执行引擎状态 |
+| `workers` | 工作者池管理 |
+| `tasks` | 任务队列管理 |
+| `capabilities` | 能力注册表 |
+
+---
+
+## 治理系统 (Governance)
+
+### `bos governance`
+
+治理周期、阶段和门审查管理。
+
+```bash
+bos governance <command>
+```
+
+**子命令**:
+| 命令 | 描述 |
+|------|------|
+| `cycle` | 治理周期管理 |
+| `phase` | 阶段管理 |
+| `gate` | 门审查 |
+| `proposal` | 提案管理 |
+
+---
+
+**文档版本**: 1.1.0
 **最后更新**: 2026-03-21
 **维护者**: B-OS Core Team
+**CLI覆盖率**: 100% ✅

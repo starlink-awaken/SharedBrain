@@ -33,6 +33,7 @@
 - 🤖 **Multi-Agent Consensus** — Committee deliberation driven by `@Builder`, `@Devil`, `@Sage`
 - 🌾 **Knowledge Harvesting** — D-Harvest for automated web content extraction and knowledge graph building
 - 🔄 **Knowledge Pipeline** — D-Harvest → D-KnowledgeIntegration → D-Execution closed-loop system
+- 💻 **100% CLI Coverage** — Complete command-line interface for all domain organs and BOS URI endpoints
 
 ## 🌌 Epoch Omega 特性
 
@@ -90,6 +91,18 @@ bin/bos daemon start
 
 # View available tutorials
 bin/bos learn --list
+
+# Economy system
+bin/bos economy balance
+bin/bos economy market --json
+
+# Gateway system
+bin/bos gateway p2p status
+bin/bos gateway federation route node_789 --envelope "msg"
+
+# Immunity system
+bin/bos immunity status
+bin/bos immunity quarantine agent_123 --reason "Suspicious"
 ```
 
 ### 🐳 Docker

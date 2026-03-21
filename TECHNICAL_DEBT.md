@@ -10,8 +10,8 @@ This document tracks identified technical debt, mocks, and structural TODOs that
 | DEBT-002 | BOS Swarm | Passive worker uses `time.sleep` for work simulation. | Integrate with real executor and EU metabolic tax. | Low | [x] Resolved: replaced sleep simulation with `_execute_swarm_task` real executor dispatch + wall-clock metabolic tax |
 | DEBT-003 | PeerDiscovery | `ping` uses DHT RPC but relies on `asyncio.run` (sync bridge). | Migrate entire discovery to full async. | Low | [x] (Resolved: `ping` is now `async def`; `ping_sync` uses `run_sync` bridge) |
 - [x] **Task Database Divergence**: `AgentOrchestrator` writes to legacy `visions`/`tasks` tables while `LocalWorker` polls from `task_records` table. (Resolved in TRK-026: Hard Cutover to TaskStore)
-| DEBT-006 | CLI Bootstrap | `runpy.run_module` triggers RuntimeWarning due to duplicate module presence in `sys.modules`. | Adjust `bin/bos` to avoid `run_module` when module is already loaded, or use `run_path`. | Low | [ ] |
-| DEBT-007 | Daemon CLI | `bos daemon status` displays `Uptime: Nones` when JSON payload contains `null`. | Add explicit `None` handling in `daemon_cmd.py`. | Low | [ ] |
+- [x] **CLI Bootstrap**: `runpy.run_module` triggers RuntimeWarning due to duplicate module presence in `sys.modules`. (Resolved in TRK-027: Switched to direct import)
+- [x] **Daemon CLI**: `bos daemon status` displays `Uptime: Nones` when JSON payload contains `null`. (Resolved in TRK-027: Implemented psutil fallback and duration formatting)
 
 ## 2. Structural TODOs
 

@@ -61,9 +61,12 @@ from .federation import (
 )
 from .harness import handle_harness_level, handle_harness_status, register_harness_parser
 from .immunity import register_immunity_parser
+from .gateway import register_gateway_parser  # P2P network management
 from .init_cmd import handle_init
+from .logos import register_logos_parser  # Fault tolerance management
 from .memory import register_memory_parser
 from .migrate import handle_migrate, register_migrate_parser
+from .monitoring import register_monitoring_parser  # Topology monitoring
 from .plugin import (
     register_plugin_parser,
 )
@@ -1450,6 +1453,12 @@ def main():
     # tenant — enterprise EU multi-tenant quota management
     register_tenant_parser(subparsers)
 
+    # logos — Fault tolerance and documentation policy management
+    register_logos_parser(subparsers)
+
+    # monitoring — Topology and metrics monitoring
+    register_monitoring_parser(subparsers)
+
     # version — print B-OS version info (R2-D09)
     subparsers.add_parser(
         "version",
@@ -1467,6 +1476,9 @@ def main():
 
     # immunity — Immunity system for agent security and quarantine
     register_immunity_parser(subparsers)
+
+    # gateway — P2P network and federation management
+    register_gateway_parser(subparsers)
 
     # init — PRD-003 interactive B-OS onboarding wizard (≤60s to first wow)
     init_p = subparsers.add_parser(

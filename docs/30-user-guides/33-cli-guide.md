@@ -60,6 +60,12 @@ not running, those commands fail with a structured connection error and a startu
 | `help` | Show detailed help for a command |
 | `swarm radar` | Show active workers and EU usage (local) |
 | `swarm nodes` | List discovered P2P nodes (global) |
+| **`economy`** | **Manage EU economy and Nectar market** |
+| **`immunity`** | **B-OS immunity system - agent security and quarantine** |
+| **`genesis`** | **Genesis system management (archetype, ego, spore)** |
+| **`logos`** | **Logos system management (fault tolerance, documentation)** |
+| **`monitoring`** | **Monitoring system management (topology, metrics)** |
+| **`gateway`** | **Gateway system management (P2P, federation, swarm, healing)** |
 
 ## Command Availability Matrix
 
@@ -556,3 +562,194 @@ bos version --help           # show help
 ```
 
 > **Offline**: Yes — reads `version.json` without the daemon.
+
+---
+
+## Domain System Commands (100% Coverage)
+
+### `bos economy`
+
+Manage the EU (Energy Unit) economy system and Nectar market.
+
+```bash
+bos economy <command>
+```
+
+**Commands**:
+
+| Command | Description |
+|---------|-------------|
+| `balance` | Query EU account balance |
+| `ledger` | View EU ledger and transaction records |
+| `monitor` | EU usage monitoring - real-time display |
+| `stats` | Economic statistics summary |
+| `market` | Nectar market status |
+| `reputation` | Reputation system query |
+| `amm` | AMM trading management |
+
+**Examples**:
+```bash
+bos economy balance                     # Check balance
+bos economy market --json               # Market status (JSON)
+bos economy reputation --limit 10       # Top 10 reputation
+bos economy amm --pool nectar-eu        # AMM pool status
+```
+
+---
+
+### `bos immunity`
+
+B-OS Immunity system - agent security and quarantine management.
+
+```bash
+bos immunity <command>
+```
+
+**Commands**:
+
+| Command | Description |
+|---------|-------------|
+| `status` | Check immunity system security status |
+| `check-trace` | Check execution trace for security issues |
+| `quarantine` | Quarantine an agent |
+| `release` | Release a quarantined agent |
+
+**Examples**:
+```bash
+bos immunity status --json                    # Security status
+bos immunity check-trace agent_123            # Trace check
+bos immunity quarantine agent_123 --reason "Suspicious"
+bos immunity release agent_123                # Release
+```
+
+---
+
+### `bos genesis`
+
+Genesis system management (archetype, ego, spore).
+
+```bash
+bos genesis <command>
+```
+
+**Commands**:
+
+| Command | Description |
+|---------|-------------|
+| `archetype list` | List available archetypes |
+| `archetype distill` | Distill archetype from source |
+| `ego spark` | Ignite Ego engine |
+| `ego sense` | Sense current state |
+| `spore distill` | Spore distillation |
+
+**Examples**:
+```bash
+bos genesis archetype list                    # List archetypes
+bos genesis archetype distill --source ./data --name "FastWorker"
+bos genesis ego spark --context "optimize"   # Ignite Ego
+bos genesis spore distill --source ./data    # Spore distillation
+```
+
+---
+
+### `bos logos`
+
+Logos system management (fault tolerance policy).
+
+```bash
+bos logos <command>
+```
+
+**Commands**:
+
+| Command | Description |
+|---------|-------------|
+| `fault status` | Get fault tolerance policy status |
+| `fault evaluate` | Evaluate fault tolerance |
+| `fault configure` | Configure fault tolerance |
+| `fault stats` | Fault tolerance statistics |
+
+**Examples**:
+```bash
+bos logos fault status --json                # Fault status
+bos logos fault evaluate                     # Evaluate
+bos logos fault configure --max-failures 5   # Configure
+bos logos fault stats                         # Statistics
+```
+
+---
+
+### `bos monitoring`
+
+Monitoring system management (topology graph).
+
+```bash
+bos monitoring <command>
+```
+
+**Commands**:
+
+| Command | Description |
+|---------|-------------|
+| `topology snapshot` | Get topology graph snapshot |
+| `topology pulse` | Get topology pulse status |
+| `topology register` | Register a node in topology |
+
+**Examples**:
+```bash
+bos monitoring topology snapshot --json     # Topology snapshot
+bos monitoring topology pulse --json        # Topology pulse
+bos monitoring topology register node_456   # Register node
+```
+
+---
+
+### `bos gateway`
+
+Gateway system management (P2P, federation, swarm, healing).
+
+```bash
+bos gateway <command>
+```
+
+**P2P Commands**:
+```bash
+bos gateway p2p status --json                # P2P status
+bos gateway p2p broadcast "system:ready"    # Broadcast fact
+bos gateway p2p query "status:active"       # Query facts
+```
+
+**Federation Commands**:
+```bash
+bos gateway federation route node_789 --envelope "msg"
+```
+
+**Swarm Commands**:
+```bash
+bos gateway swarm heal                       # Swarm healing
+```
+
+**Healing Commands**:
+```bash
+bos gateway healing propose --action "restart" --target node_123
+bos gateway healing vote prop_abc --approve
+bos gateway healing consensus
+bos gateway healing pending --json
+bos gateway healing history --limit 10
+```
+
+---
+
+## CLI 100% Coverage Milestone
+
+**Achievement**: 2026-03-21 - All core BOS URI endpoints now accessible via CLI
+
+The B-OS CLI now provides complete coverage across all 13 domain organs:
+- **Economy** (D-Economy): Market, reputation, AMM management
+- **Immunity** (D-Immunity): Security, quarantine, trace analysis
+- **Genesis** (D-Genesis): Archetype, ego, spore operations
+- **Logos** (D-Logos): Fault tolerance, documentation
+- **Monitoring** (D-Monitoring): Topology, metrics, alerts
+- **Gateway** (D-Gateway): P2P, federation, swarm, healing
+
+For complete reference, see: [BOS_CLI_REFERENCE.md](../90-internal/BOS_CLI_REFERENCE.md)

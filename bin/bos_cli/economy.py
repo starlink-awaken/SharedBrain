@@ -378,6 +378,126 @@ def handle_economy_stats(args: argparse.Namespace) -> None:
     click.echo(f"  EU Balance:       {balance.get('balance', 0)} EU")
 
 
+def handle_economy_market(args: argparse.Namespace) -> None:
+    """Nectar 市场状态
+
+    显示 Nectar 市场的实时状态和统计数据。
+    """
+    as_json: bool = getattr(args, "json", False)
+
+    reader = _EconomyReader()
+    nectar_stats = reader.get_nectar_stats()
+
+    market_data = {
+        "market_status": "active",
+        "nectar_stats": nectar_stats,
+        "exchange_rate": nectar_stats.get("exchange_rate", 10.0),
+    }
+
+    if as_json:
+        click.echo(json.dumps(market_data, indent=2, ensure_ascii=False))
+        return
+
+    click.echo("Nectar Market Status")
+    click.echo("=" * 50)
+    click.echo(f"  市场状态:         {market_data['market_status']}")
+    click.echo(f"  池总数:           {nectar_stats['nectar_pool_count']}")
+    click.echo(f"  总 Nectar:        {nectar_stats['total_nectar']}")
+    click.echo(f"  汇率:             1 Nectar = {nectar_stats['exchange_rate']} EU")
+
+
+def handle_economy_reputation(args: argparse.Namespace) -> None:
+    """声誉系统
+
+    管理和查询声誉分数。
+    """
+    reader = _EconomyReader()
+    as_json: bool = getattr(args, "json", False)
+    limit: int = getattr(args, "limit", 20)
+    account: str | None = getattr(args, "account", None)
+
+    if account:
+        # 获取指定账户的声望
+        rep = reader.get_reputation_for_account(account)
+        if as_json:
+            click.echo(json.dumps(rep, indent=2, ensure_ascii=False))
+            return
+
+        click.echo(f"Reputation: {account}")
+        click.echo("=" * 40)
+        click.echo(f"  声望分数:        {rep.get('reputation_score', 0)}")
+        click.echo(f"  成功任务:        {rep.get('successful_tasks', 0)}")
+        click.echo(f"  失败任务:        {rep.get('failed_tasks', 0)}")
+        if rep.get("last_updated"):
+            click.echo(f"  最后更新:        {rep['last_updated']}")
+    else:
+        # 显示排行榜
+        top_rep = reader.get_reputation_scores(limit)
+        if as_json:
+            click.echo(json.dumps(top_rep, indent=2, ensure_ascii=False))
+            return
+
+        click.echo(f"Reputation Leaderboard (Top {limit})")
+        click.echo("-" * 60)
+        if not top_rep:
+            click.echo("(no reputation data yet)")
+            return
+
+        for i, r in enumerate(top_rep, 1):
+            acc = r.get("account_id", "?")
+            score = r.get("reputation_score", 0)
+            success = r.get("successful_tasks", 0)
+            failed = r.get("failed_tasks", 0)
+            click.echo(f"  [{i}] {acc}: {score:.1f} ({success}✓ / {failed}✗)")
+
+
+def handle_economy_amm(args: argparse.Namespace) -> None:
+    """AMM 交易
+
+    管理自动做市商资金池和交易。
+    """
+    reader = _EconomyReader()
+    as_json: bool = getattr(args, "json", False)
+    pool_id: str | None = getattr(args, "pool", None)
+
+    if pool_id:
+        # 获取指定池的统计
+        pool_stats = reader.get_amm_pool_stats(pool_id)
+        if as_json:
+            click.echo(json.dumps(pool_stats, indent=2, ensure_ascii=False))
+            return
+
+        click.echo(f"AMM Pool: {pool_id}")
+        click.echo("=" * 40)
+        if pool_stats.get("status") == "not_found":
+            click.echo(f"  状态:             未找到")
+            return
+
+        click.echo(f"  交易对:           {pool_stats.get('token_a')} / {pool_stats.get('token_b')}")
+        click.echo(f"  储备 A:           {pool_stats.get('reserve_a')}")
+        click.echo(f"  储备 B:           {pool_stats.get('reserve_b')}")
+        click.echo(f"  LP 代币:          {pool_stats.get('lp_tokens')}")
+        click.echo(f"  APY:              {pool_stats.get('apy')}%")
+    else:
+        # 显示所有池
+        pools = reader.get_amm_pools()
+        if as_json:
+            click.echo(json.dumps(pools, indent=2, ensure_ascii=False))
+            return
+
+        click.echo("AMM Pools")
+        click.echo("-" * 60)
+        if not pools:
+            click.echo("(no AMM pools available)")
+            return
+
+        for pool in pools:
+            pool_id_disp = pool.get("pool_id", "?")
+            tokens = f"{pool.get('token_a', '?')}/{pool.get('token_b', '?')}"
+            apy = pool.get('apy', 0)
+            click.echo(f"  [{pool_id_disp}] {tokens} - APY: {apy}%")
+
+
 # ---------------------------------------------------------------------------
 # Parser registration
 # ---------------------------------------------------------------------------
@@ -422,3 +542,32 @@ def register_economy_parser(subparsers: argparse._SubParsersAction) -> None:  # 
     p_stats = econ_sub.add_parser("stats", help="经济统计摘要")
     p_stats.add_argument("--json", action="store_true", help="JSON格式输出")
     p_stats.set_defaults(func=handle_economy_stats)
+
+    # bos economy market
+    p_market = econ_sub.add_parser("market", help="Nectar 市场状态")
+    p_market.add_argument("--json", action="store_true", help="JSON格式输出")
+    p_market.set_defaults(func=handle_economy_market)
+
+    # bos economy reputation
+    p_reputation = econ_sub.add_parser("reputation", help="声誉系统查询")
+    p_reputation.add_argument(
+        "--account",
+        help="指定账户ID (不指定则显示排行榜)",
+    )
+    p_reputation.add_argument(
+        "--limit",
+        type=int,
+        default=20,
+        help="排行榜显示数量",
+    )
+    p_reputation.add_argument("--json", action="store_true", help="JSON格式输出")
+    p_reputation.set_defaults(func=handle_economy_reputation)
+
+    # bos economy amm
+    p_amm = econ_sub.add_parser("amm", help="AMM 交易管理")
+    p_amm.add_argument(
+        "--pool",
+        help="指定资金池ID (不指定则显示所有池)",
+    )
+    p_amm.add_argument("--json", action="store_true", help="JSON格式输出")
+    p_amm.set_defaults(func=handle_economy_amm)
