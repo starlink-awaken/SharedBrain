@@ -25,7 +25,9 @@ python-dotenv>=1.0.0
 numpy>=1.24.0
 docker>=7.0.0
 
-# optional: observability
+# Dashboard / Observability
+rich>=13.7.0
+textual>=0.50.0
 prometheus_client>=0.20.0
 opentelemetry-api>=1.24.0
 opentelemetry-sdk>=1.24.0
