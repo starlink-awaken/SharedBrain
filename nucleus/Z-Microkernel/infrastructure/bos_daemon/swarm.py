@@ -298,8 +298,12 @@ def _execute_swarm_task(worker_id: str, msg: dict) -> tuple[str, float]:
 
 
 def _load_swarm_lifecycle_manager_class():
-    module = importlib.import_module("organs.D_Execution.organs.swarm_lifecycle_manager")
-    return module.SwarmLifecycleManager
+    try:
+        module = importlib.import_module("organs.D_Execution.organs.swarm_lifecycle_manager")
+        return module.SwarmLifecycleManager
+    except ImportError:
+        logger.debug("SwarmLifecycleManager unavailable (D-Execution not installed)")
+        return None
 
 
 def start_swarm_standby_workers() -> None:

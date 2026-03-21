@@ -51,7 +51,10 @@ from nucleus.Z_Microkernel.mesh.routing import LRUCache
 
 # --- D-Monitoring AOP integration (non-invasive) ---
 def _load_trace_integrator():
-    return importlib.import_module("organs.D_Monitoring.organs.trace_integrator").TraceIntegrator
+    try:
+        return importlib.import_module("organs.D_Monitoring.organs.trace_integrator").TraceIntegrator
+    except ImportError:
+        return None
 
 
 _trace_integrator: Any = None
@@ -72,62 +75,92 @@ def _get_trace_integrator() -> Any:
 
 def _register_memory_domain_routes(router: Any) -> None:
     """Delegate D-Memory route registration to the domain-owned registrar."""
-    registrar = importlib.import_module("organs.D_Memory.organs.uri_registrar")
-    registrar.register_memory_routes(router)
+    try:
+        registrar = importlib.import_module("organs.D_Memory.organs.uri_registrar")
+        registrar.register_memory_routes(router)
+    except ImportError:
+        _log.debug("[URIRouter] D-Memory registrar not available, skipping route registration")
 
 
 def _register_immunity_domain_routes(router: Any) -> None:
     """Delegate D-Immunity route registration to the domain-owned registrar."""
-    registrar = importlib.import_module("organs.D_Immunity.organs.uri_registrar")
-    registrar.register_immunity_routes(router)
+    try:
+        registrar = importlib.import_module("organs.D_Immunity.organs.uri_registrar")
+        registrar.register_immunity_routes(router)
+    except ImportError:
+        _log.debug("[URIRouter] D-Immunity registrar not available, skipping route registration")
 
 
 def _register_economy_domain_routes(router: Any) -> None:
     """Delegate D-Economy route registration to the domain-owned registrar."""
-    registrar = importlib.import_module("organs.D_Economy.organs.uri_registrar")
-    registrar.register_economy_routes(router)
+    try:
+        registrar = importlib.import_module("organs.D_Economy.organs.uri_registrar")
+        registrar.register_economy_routes(router)
+    except ImportError:
+        _log.debug("[URIRouter] D-Economy registrar not available, skipping route registration")
 
 
 def _register_genesis_domain_routes(router: Any) -> None:
     """Delegate D-Genesis route registration to the domain-owned registrar."""
-    registrar = importlib.import_module("organs.D_Genesis.organs.uri_registrar")
-    registrar.register_genesis_routes(router)
+    try:
+        registrar = importlib.import_module("organs.D_Genesis.organs.uri_registrar")
+        registrar.register_genesis_routes(router)
+    except ImportError:
+        _log.debug("[URIRouter] D-Genesis registrar not available, skipping route registration")
 
 
 def _register_gateway_domain_routes(router: Any) -> None:
     """Delegate D-Gateway route registration to the domain-owned registrar."""
-    registrar = importlib.import_module("organs.D_Gateway.organs.uri_registrar")
-    registrar.register_gateway_routes(router)
+    try:
+        registrar = importlib.import_module("organs.D_Gateway.organs.uri_registrar")
+        registrar.register_gateway_routes(router)
+    except ImportError:
+        _log.debug("[URIRouter] D-Gateway registrar not available, skipping route registration")
 
 
 def _register_governance_domain_routes(router: Any) -> None:
     """Delegate D-Governance route registration to the domain-owned registrar."""
-    registrar = importlib.import_module("organs.D_Governance.organs.uri_registrar")
-    registrar.register_governance_routes(router)
+    try:
+        registrar = importlib.import_module("organs.D_Governance.organs.uri_registrar")
+        registrar.register_governance_routes(router)
+    except ImportError:
+        _log.debug("[URIRouter] D-Governance registrar not available, skipping route registration")
 
 
 def _register_monitoring_domain_routes(router: Any) -> None:
     """Delegate D-Monitoring route registration to the domain-owned registrar."""
-    registrar = importlib.import_module("organs.D_Monitoring.organs.uri_registrar")
-    registrar.register_monitoring_routes(router)
+    try:
+        registrar = importlib.import_module("organs.D_Monitoring.organs.uri_registrar")
+        registrar.register_monitoring_routes(router)
+    except ImportError:
+        _log.debug("[URIRouter] D-Monitoring registrar not available, skipping route registration")
 
 
 def _register_logos_domain_routes(router: Any) -> None:
     """Delegate D-Logos route registration to the domain-owned registrar."""
-    registrar = importlib.import_module("organs.D_Logos.organs.uri_registrar")
-    registrar.register_logos_routes(router)
+    try:
+        registrar = importlib.import_module("organs.D_Logos.organs.uri_registrar")
+        registrar.register_logos_routes(router)
+    except ImportError:
+        _log.debug("[URIRouter] D-Logos registrar not available, skipping route registration")
 
 
 def _register_harvest_domain_routes(router: Any) -> None:
     """Delegate D-Harvest route registration to the domain-owned registrar."""
-    registrar = importlib.import_module("organs.D_Harvest.organs.uri_registrar")
-    registrar.register_harvest_routes(router)
+    try:
+        registrar = importlib.import_module("organs.D_Harvest.organs.uri_registrar")
+        registrar.register_harvest_routes(router)
+    except ImportError:
+        _log.debug("[URIRouter] D-Harvest registrar not available, skipping route registration")
 
 
 def _register_knowledge_domain_routes(router: Any) -> None:
     """Delegate D-KnowledgeIntegration route registration to the domain-owned registrar."""
-    registrar = importlib.import_module("organs.D_KnowledgeIntegration.uri_registrar")
-    registrar.register_knowledge_routes(router)
+    try:
+        registrar = importlib.import_module("organs.D_KnowledgeIntegration.uri_registrar")
+        registrar.register_knowledge_routes(router)
+    except ImportError:
+        _log.debug("[URIRouter] D-KnowledgeIntegration registrar not available, skipping route registration")
 
 # --- end D-Monitoring AOP ---
 
