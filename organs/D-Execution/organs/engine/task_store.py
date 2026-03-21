@@ -3,6 +3,7 @@
 domain: D-Execution
 layer: organ
 status: active
+Version: 1.1.0 (Aligned)
 ---
 """
 from __future__ import annotations
@@ -29,11 +30,12 @@ class TaskState(Enum):
     failed = "failed"
     cancelled = "cancelled"
     dead_letter = "dead_letter"
+    decomposed = "decomposed"  # [RFC-026] Legacy compatibility for visions
 
 
 @dataclass
 class TaskRecord:
-    """Persistent snapshot of a task's lifecycle."""
+    """Persistent snapshot of a task's lifecycle (RFC-013/026 Aligned)."""
 
     task_id: str
     intent: str
@@ -53,6 +55,7 @@ class TaskRecord:
     estimated_eu: float = 1.0
     role_id: str = ""
     task_type: str = ""
+    parent_id: str = ""  # Link to parent vision or task
 
     def __post_init__(self) -> None:
         if not (1 <= self.priority <= 10):
@@ -85,6 +88,7 @@ class TaskRecord:
             estimated_eu=row.get("estimated_eu", 1.0),
             role_id=row.get("role_id", ""),
             task_type=row.get("task_type", ""),
+            parent_id=row.get("parent_id", ""),
         )
 
 
@@ -107,7 +111,8 @@ CREATE TABLE IF NOT EXISTS task_records (
     worker_id      TEXT NOT NULL DEFAULT '',
     estimated_eu   REAL NOT NULL DEFAULT 1.0,
     role_id        TEXT NOT NULL DEFAULT '',
-    task_type      TEXT NOT NULL DEFAULT ''
+    task_type      TEXT NOT NULL DEFAULT '',
+    parent_id      TEXT NOT NULL DEFAULT ''
 )
 """
 
@@ -122,6 +127,7 @@ _MIGRATE_COLUMNS = [
     ("estimated_eu", "REAL NOT NULL DEFAULT 1.0"),
     ("role_id", "TEXT NOT NULL DEFAULT ''"),
     ("task_type", "TEXT NOT NULL DEFAULT ''"),
+    ("parent_id", "TEXT NOT NULL DEFAULT ''"),
 ]
 
 
@@ -135,9 +141,40 @@ class TaskStore:
         self._conn.execute("PRAGMA journal_mode=WAL")
         self._conn.execute(_CREATE_TABLE_SQL)
         self._migrate_schema()
+        self._auto_migrate_from_legacy()  # [RFC-026] 自动从旧表搬运数据
         self._conn.commit()
         self._task_event: asyncio.Event | None = None
         _log.debug("[TaskStore] Initialised (db=%s)", self._db_path)
+
+    def _auto_migrate_from_legacy(self) -> None:
+        """[RFC-026] 自动检测旧表并迁移 pending/queued 任务。"""
+        # 1. 检测 visions 表
+        try:
+            # 迁移 visions (父任务)
+            self._conn.execute(
+                """
+                INSERT OR IGNORE INTO task_records (task_id, intent, state, task_type, created_at, updated_at)
+                SELECT id, content, lower(status), 'vision', created_at, created_at FROM visions
+                WHERE status IN ('PENDING', 'ACTIVE', 'DECOMPOSED')
+                """
+            )
+            # 迁移完毕后，如果不是内存数据库，重命名旧表以防重复迁移（可选，此处暂不删除以保安全）
+            _log.info("[TaskStore] Migrated records from legacy 'visions' table.")
+        except sqlite3.OperationalError:
+            pass  # 表不存在，跳过
+
+        # 2. 检测 tasks 表
+        try:
+            self._conn.execute(
+                """
+                INSERT OR IGNORE INTO task_records (task_id, parent_id, intent, state, task_type, created_at, updated_at)
+                SELECT id, parent_id, summary, lower(status), 'task', created_at, updated_at FROM tasks
+                WHERE status IN ('PENDING', 'ACTIVE', 'DISPATCHED')
+                """
+            )
+            _log.info("[TaskStore] Migrated records from legacy 'tasks' table.")
+        except sqlite3.OperationalError:
+            pass  # 表不存在，跳过
 
     def _migrate_schema(self) -> None:
         """Add missing columns to an existing table (idempotent)."""
@@ -163,13 +200,13 @@ class TaskStore:
                  result, error, retry_count,
                  max_retries, retry_delay, backoff_factor, next_retry_at,
                  priority, deadline, worker_id,
-                 estimated_eu, role_id, task_type)
+                 estimated_eu, role_id, task_type, parent_id)
             VALUES
                 (:task_id, :intent, :state, :created_at, :updated_at,
                  :result, :error, :retry_count,
                  :max_retries, :retry_delay, :backoff_factor, :next_retry_at,
                  :priority, :deadline, :worker_id,
-                 :estimated_eu, :role_id, :task_type)
+                 :estimated_eu, :role_id, :task_type, :parent_id)
             ON CONFLICT(task_id) DO UPDATE SET
                 intent         = excluded.intent,
                 state          = excluded.state,
@@ -186,7 +223,8 @@ class TaskStore:
                 worker_id      = excluded.worker_id,
                 estimated_eu   = excluded.estimated_eu,
                 role_id        = excluded.role_id,
-                task_type      = excluded.task_type
+                task_type      = excluded.task_type,
+                parent_id      = excluded.parent_id
             """,
             row,
         )
