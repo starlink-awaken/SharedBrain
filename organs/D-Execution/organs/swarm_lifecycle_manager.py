@@ -24,6 +24,7 @@ import logging
 import time
 import uuid
 from collections.abc import Callable
+from pathlib import Path
 from threading import RLock
 from typing import Any
 
@@ -103,6 +104,13 @@ except ImportError:
     except ImportError:
         _HAS_RESULT_COLLECTOR = False
 
+try:
+    from organs.D_Execution.organs.engine.swarm_state_store import SwarmStateStore
+
+    _HAS_STATE_STORE = True
+except ImportError:
+    _HAS_STATE_STORE = False
+
 logger = logging.getLogger(__name__)
 
 try:
@@ -158,6 +166,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         self,
         spore_registry: SporeRegistry | None = None,
         hatcher: Hatcher | None = None,
+        db_path: str | Path | None = None,
     ) -> None:
         super().__init__(metadata_path="D-Execution/organs/swarm_lifecycle_manager.py")
         self._lock = RLock()
@@ -165,6 +174,11 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         self._bundles: dict[str, WorkerBundle] = {}
         self._heartbeats: dict[str, float] = {}
         self._heartbeat_timeout: float = 30.0
+
+        # SQLite persistence (optional)
+        self._state_store: SwarmStateStore | None = None
+        if db_path is not None and _HAS_STATE_STORE:
+            self._state_store = SwarmStateStore(db_path)
 
         # Injected or auto-instantiated dependencies
         self._spore_registry = spore_registry or SporeRegistry()
@@ -229,6 +243,10 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
                 self._watchdog.shutdown()
             except (TypeError, ValueError, AttributeError) as exc:
                 logger.debug(f"[SwarmLifecycleManager] Watchdog shutdown error: {exc}")
+        # Close SQLite persistence
+        if self._state_store is not None:
+            self._state_store.close()
+            self._state_store = None
         super().shutdown()
         self._emit_lifecycle_event("swarm.stopped", {"status": "shutdown"})
 
@@ -734,6 +752,13 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         # Terminal state — REAPED
         self._transition_state(worker_id, WorkerState.REAPED, _from=None)
 
+        # Persist reap to SQLite
+        if self._state_store is not None:
+            try:
+                self._state_store.mark_reaped(worker_id)
+            except Exception:  # noqa: BLE001
+                logger.debug("[SwarmLifecycleManager] State store mark_reaped failed")
+
         logger.info(
             f"[SwarmLifecycleManager] ✅ Worker '{worker_id}' reaped. "
             f"tasks={bundle.total_tasks} success={bundle.successful_tasks} "
@@ -800,6 +825,24 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
                 object.__setattr__(handle, "_task_results", [])
             handle._task_results.append(result)  # type: ignore[attr-defined]
 
+        # Persist task result to SQLite
+        if self._state_store is not None:
+            try:
+                self._state_store.save_task_result(
+                    result.worker_id,
+                    {
+                        "task_id": result.task_id,
+                        "success": result.success,
+                        "output": result.output,
+                        "eu_consumed": result.eu_consumed,
+                        "duration_s": result.duration_s,
+                        "quality_score": result.quality_score,
+                        "error": result.error,
+                    },
+                )
+            except Exception:  # noqa: BLE001
+                logger.debug("[SwarmLifecycleManager] State store save_task_result failed")
+
         logger.debug(
             f"[SwarmLifecycleManager] Task result recorded for '{result.worker_id}': "
             f"success={result.success} eu={result.eu_consumed:.2f}"
@@ -826,6 +869,35 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             handle = self._workers.get(worker_id)
             if handle:
                 handle.last_heartbeat = time.time()
+
+        # Persist updated heartbeat to SQLite
+        if self._state_store is not None and handle is not None:
+            try:
+                self._state_store.save_worker(handle)
+            except Exception:  # noqa: BLE001
+                logger.debug("[SwarmLifecycleManager] State store heartbeat persist failed")
+
+    def recover_from_crash(self) -> list[str]:
+        """Load workers that were ACTIVE/HATCHING at last crash and mark them REAPED.
+
+        Returns:
+            List of worker_ids that were marked as crashed-and-reaped.
+        """
+        if self._state_store is None:
+            return []
+        candidates = self._state_store.get_recovery_candidates()
+        recovered_ids: list[str] = []
+        for row in candidates:
+            wid = row["worker_id"]
+            self._state_store.record_transition(
+                wid, row["state"], "REAPED", reason="crash_recovery",
+            )
+            self._state_store.mark_reaped(wid)
+            recovered_ids.append(wid)
+            logger.info(
+                "[SwarmLifecycleManager] Crash recovery: marked worker '%s' as REAPED", wid
+            )
+        return recovered_ids
 
     def register_state_change_callback(
         self, callback: Callable[[str, WorkerState, WorkerState], None]
@@ -937,6 +1009,13 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             if spore_config.get("handler_type") == "internal_thread":
                 self._thread_worker_ids.add(handle.worker_id)
 
+        # Persist worker to SQLite
+        if self._state_store is not None:
+            try:
+                self._state_store.save_worker(handle)
+            except Exception:  # noqa: BLE001
+                logger.debug("[SwarmLifecycleManager] State store save_worker failed")
+
         # Wire watchdog monitoring for this worker
         self._ensure_watchdog()
         if self._watchdog is not None:
@@ -1035,6 +1114,16 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
 
             handle.state = new_state
             callbacks = list(self._state_change_callbacks)
+
+        # Persist transition + updated worker to SQLite
+        if self._state_store is not None:
+            try:
+                self._state_store.record_transition(
+                    worker_id, old_state.value, new_state.value,
+                )
+                self._state_store.save_worker(handle)
+            except Exception:  # noqa: BLE001
+                logger.debug("[SwarmLifecycleManager] State store transition persist failed")
 
         logger.info(
             f"[SwarmLifecycleManager] Worker '{worker_id}' {old_state.value} → {new_state.value}"
