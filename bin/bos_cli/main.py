@@ -128,7 +128,7 @@ def _extract_error_hint(payload: dict[str, object]) -> str | None:
 
 
 def handle_version(args) -> None:  # noqa: ARG001
-    """Print B-OS version information."""
+    """Print B-OS version information with a getting-started hint."""
     import json as _json
     from pathlib import Path as _Path
 
@@ -144,6 +144,8 @@ def handle_version(args) -> None:  # noqa: ARG001
             print(f"bos-cli {_meta.version('sharedbrain-bos')}")
         except (ImportError, AttributeError, ValueError):  # package metadata unavailable
             print(f"bos-cli {__version__}")
+    print()
+    print("Getting started: bos init --wizard  |  bos help  |  bos status")
 
 
 def handle_status(args):
@@ -1189,7 +1191,17 @@ def main():
         version=f"bos-cli {__version__}",
         help="Show CLI version and exit",
     )
-    subparsers = parser.add_subparsers(dest="command", required=True)
+    parser.add_argument(
+        "--verbose",
+        "-v",
+        action="store_true",
+        default=False,
+        help="Enable verbose output — show stack traces, full error details, and API payloads",
+    )
+    # Store verbose on parser so subcommands can read it
+    parser._verbose = False  # type: ignore[attr-defined]
+
+    subparsers = parser.add_subparsers(dest="command", required=False)
 
     # status — Phase 10B global health dashboard (offline, no daemon required)
     status_p = subparsers.add_parser(
@@ -1483,20 +1495,23 @@ def main():
     # init — PRD-003 interactive B-OS onboarding wizard (≤60s to first wow)
     init_p = subparsers.add_parser(
         "init",
-        help="Initialize a new B-OS workspace with domain configuration wizard",
+        help="Initialize B-OS workspace with guided setup wizard",
         description=(
-            "Initialize a new B-OS workspace.\n\n"
-            "Runs an interactive onboarding wizard that:\n"
-            "  1. Detects domains (organs/D-*), roles (config/roles/), and plugins\n"
-            "  2. Runs 'bos doctor' system health check inline\n"
-            "  3. Writes config/.bos_initialized marker with detected context\n"
-            "  4. Shows next steps for your first 'wow' moment in ≤60 s\n\n"
+            "Initialize a new B-OS workspace with step-by-step guided setup.\n\n"
+            "Recommended for first-time users — runs an interactive wizard (Step 1/4, 2/4...)\n"
+            "that detects domains, checks system health, and shows your next commands.\n\n"
+            "  Step 1/4: Welcome & node identity\n"
+            "  Step 2/4: LLM provider configuration\n"
+            "  Step 3/4: System health check (bos doctor)\n"
+            "  Step 4/4: Next steps & quick-start commands\n\n"
             "Re-running on an already-initialized workspace is safe — it prints\n"
             "current state and exits without overwriting configuration.\n\n"
             "Examples:\n"
-            "  bos init                  # first-time setup wizard\n"
-            "  bos doctor                # re-check health after init\n"
-            "  bos possess               # activate an AI role (next step)\n"
+            "  bos init --wizard          # guided step-by-step setup (recommended)\n"
+            "  bos init                   # fast automated init\n"
+            "  bos init --auto            # fully non-interactive\n"
+            "  bos init --cluster         # init + federation cluster\n"
+            "  bos doctor                 # re-check health after init\n"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -1526,6 +1541,19 @@ def main():
         default=False,
         help="Automated initialization (no prompts, uses defaults/env)",
     )
+    init_p.add_argument(
+        "--wizard",
+        action="store_true",
+        default=False,
+        help="Step-by-step guided setup wizard (1/4 → 2/4 → 3/4 → 4/4) — recommended for first time",
+    )
+    init_p.add_argument(
+        "--verbose",
+        "-v",
+        action="store_true",
+        default=False,
+        help="Show detailed output during initialization",
+    )
     _ = init_p  # noqa: F841
 
     # UX-01: daemon — process lifecycle management (start/stop/status/logs)
@@ -1546,6 +1574,44 @@ def main():
     _BosParser._valid_commands = list(subparsers.choices.keys())
 
     args = parser.parse_args()
+
+    # ── ISC-9: No-args welcome banner ─────────────────────────────────────────
+    if args.command is None:
+        from rich.console import Console
+        from rich.panel import Panel
+
+        console_local = Console()
+        banner_lines = [
+            "[bold cyan]🧠  SharedBrain B-OS CLI[/]  [dim]v{version}[/]".format(version=__version__),
+            "",
+            "[bold]Welcome! Here are the top commands to get started:[/]",
+            "",
+            "  [green]bos init[/]              Initialize workspace (first time only)",
+            "  [green]bos daemon start[/]      Start the cognitive engine",
+            "  [green]bos status[/]            Monitor system health (offline)",
+            "  [green]bos health[/]            Check CLI dependencies",
+            "  [green]bos help[/]              Full command reference",
+            "",
+            "[dim]Tip:[/] [dim]bos --help[dim] for global options · [dim]bos <command> --help[dim] for command help[/]",
+        ]
+        panel = Panel(
+            "\n".join(banner_lines),
+            title="[bold]B-OS Quick Start[/bold]",
+            border_style="cyan",
+            padding=(1, 2),
+        )
+        console_local.print(panel)
+        console_local.print(
+            "[dim]Run [cyan]bos --verbose[dim] for detailed output · Run [cyan]bos init --wizard[dim] for guided setup[/]"
+        )
+        sys.exit(EXIT_OK)
+
+    # ── ISC-1/2: Propagate --verbose to global environment for subcommand handlers
+    if getattr(args, "verbose", False):
+        os.environ["BOS_VERBOSE"] = "1"
+    elif os.environ.get("BOS_VERBOSE") == "1":
+        # Preserve verbose across subcommand calls if set at top level
+        pass
 
     if args.command == "help":
         from .help_cmd import handle_help
@@ -1685,3 +1751,15 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         console.print("[yellow]Operation cancelled by user.[/]")
         sys.exit(130)
+    except Exception as exc:
+        # ISC-2: Verbose mode shows full stack trace
+        verbose = os.environ.get("BOS_VERBOSE") == "1"
+        from .ui import print_error, print_info
+        print_error(f"Fatal error: {exc}")
+        if verbose:
+            import traceback
+            print_info("Full traceback:")
+            traceback.print_exc()
+        else:
+            print_info("Run with --verbose for full traceback: bos --verbose <command>")
+        sys.exit(EXIT_ERROR)

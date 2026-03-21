@@ -57,7 +57,8 @@ except ImportError:
 # ---------------------------------------------------------------------------
 try:
     from nucleus.interfaces.logging_config import setup_logging as _setup_logging
-    _log = _setup_logging("bos_daemon", level="INFO", json_output=True)
+    _bos_log_level = os.environ.get("BOS_LOG_LEVEL", "INFO")
+    _log = _setup_logging("bos_daemon", level=_bos_log_level, json_output=True)
 except ImportError:
     # Fallback: structured JSON formatter (no external deps required) — OPS-03
     class _JSONFormatter(logging.Formatter):
@@ -72,7 +73,8 @@ except ImportError:
 
     _handler = logging.StreamHandler()
     _handler.setFormatter(_JSONFormatter())
-    logging.root.setLevel(logging.INFO)
+    _fallback_level = getattr(logging, os.environ.get("BOS_LOG_LEVEL", "INFO").upper(), logging.INFO)
+    logging.root.setLevel(_fallback_level)
     logging.root.addHandler(_handler)
     _log = logging.getLogger("bos_daemon")
 

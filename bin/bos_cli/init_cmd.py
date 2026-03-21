@@ -2,10 +2,10 @@
 ---
 Type: Tool
 Status: ACTIVE
-Version: 1.0.0
+Version: 1.1.0
 Owner: "@Builder"
 Layer: L0
-Summary: bos init — Interactive B-OS onboarding wizard (PRD-003).
+Summary: bos init — Interactive B-OS onboarding wizard (PRD-003) with --wizard step-by-step flow.
 Tags:
   - cli
   - onboarding
@@ -20,14 +20,18 @@ from __future__ import annotations
 # 0. 形式化摘要 ≝
 # =============================================================================
 # InitCmd ≡ Module
-# 功能 ⊢ {Handle_Init, Detect_Context, Print_Banner, Write_Marker}
+# 功能 ⊢ {Handle_Init, Detect_Context, Print_Banner, Write_Marker, Wizard_Flow}
 # Target: first "wow" moment ≤60 seconds
 # =============================================================================
+
 import argparse
 import json
 import os
+import socket
+import subprocess
 import time
 from pathlib import Path
+from typing import Any
 
 import click
 
@@ -93,6 +97,176 @@ def _print_welcome_banner() -> None:
 
 
 # ---------------------------------------------------------------------------
+# ISC-3/4: Step-by-step wizard flow (1/4 → 2/4 → 3/4 → 4/4)
+# ---------------------------------------------------------------------------
+
+
+def _run_wizard(args: argparse.Namespace) -> None:
+    """Interactive step-by-step wizard: 4 labeled steps with next-command hints."""
+
+    # ── Step 1/4: Welcome & Node Identity ─────────────────────────────────
+    click.echo()
+    click.echo(click.style("═" * 50, fg="cyan"))
+    click.echo(click.style("  Step 1/4 — Welcome & Node Identity", fg="cyan", bold=True))
+    click.echo(click.style("═" * 50, fg="cyan"))
+    click.echo()
+    click.echo("  Welcome to SharedBrain B-OS! This wizard will guide you through")
+    click.echo("  the initial setup in under 60 seconds.")
+    click.echo()
+    click.echo(click.style("  📌 Copy-paste ready:", fg="yellow", bold=True))
+    click.echo()
+    click.echo("    " + click.style("bos init --wizard", fg="green") + "   ← you are here")
+    click.echo("    " + click.style("bos daemon start", fg="green") + "      ← next step")
+    click.echo()
+    click.echo()
+
+    default_node_id = os.environ.get("BOS_NODE_ID") or f"node-{socket.gethostname()}-{os.getpid()}"
+    node_id = click.prompt(
+        click.style("  Node ID", fg="cyan") + " (press Enter for default)",
+        default=default_node_id,
+        show_default=False,
+    )
+
+    click.echo()
+    click.echo(click.style("  ✅ Step 1/4 complete — Node ID: {id}".format(id=node_id), fg="green"))
+    click.echo()
+
+    # ── Step 2/4: LLM Provider ───────────────────────────────────────────────
+    click.echo(click.style("═" * 50, fg="cyan"))
+    click.echo(click.style("  Step 2/4 — LLM Provider Configuration", fg="cyan", bold=True))
+    click.echo(click.style("═" * 50, fg="cyan"))
+    click.echo()
+    click.echo("  Configure the LLM backend that B-OS will use for inference.")
+    click.echo()
+
+    default_ollama = os.environ.get("OLLAMA_BASE_URL") or "http://localhost:11434"
+    ollama_url = click.prompt(
+        click.style("  Ollama URL", fg="cyan") + " (press Enter for default)",
+        default=default_ollama,
+        show_default=False,
+    )
+
+    click.echo()
+    click.echo("  📌 Next steps (copy-paste):")
+    click.echo()
+    click.echo("    " + click.style(f"export OLLAMA_BASE_URL=\"{ollama_url}\"", fg="yellow"))
+    click.echo("    " + click.style("bos daemon start", fg="green") + "        ← after finishing wizard")
+    click.echo()
+    click.echo()
+
+    # Save intermediate config
+    config_data = {
+        "node_id": node_id,
+        "ollama_url": ollama_url,
+        "configured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+    config_file = PROJECT_ROOT / "config" / "node_identity.json"
+    config_file.parent.mkdir(parents=True, exist_ok=True)
+    config_file.write_text(json.dumps(config_data, indent=2))
+    click.echo(click.style("  ✅ Step 2/4 complete — saved to config/node_identity.json", fg="green"))
+    click.echo()
+
+    # ── Step 3/4: System Health Check ───────────────────────────────────────
+    click.echo(click.style("═" * 50, fg="cyan"))
+    click.echo(click.style("  Step 3/4 — System Health Check", fg="cyan", bold=True))
+    click.echo(click.style("═" * 50, fg="cyan"))
+    click.echo()
+    click.echo("  Running automated diagnostics...")
+    click.echo()
+
+    doctor_passed = 0
+    doctor_warned = 0
+    doctor_failed = 0
+    doctor_status = "skipped"
+
+    try:
+        from nucleus.interfaces.diagnostics import get_system_doctor  # noqa: PLC0415
+
+        doctor = get_system_doctor()
+        report = doctor.run()
+        doctor_passed = report.passed
+        doctor_warned = report.warned
+        doctor_failed = report.failed
+        doctor_status = report.overall_status.value
+
+        icon = "✅" if doctor_status == "pass" else "⚠️"
+        click.echo(
+            f"  {icon} Health Check: {doctor_status.upper()} "
+            f"( {doctor_passed} pass / {doctor_warned} warn / {doctor_failed} fail )"
+        )
+    except (subprocess.SubprocessError, OSError, ImportError) as exc:
+        click.echo(click.style(f"  ⚠️  Health check skipped: {exc}", fg="yellow"))
+        click.echo("  (This is non-fatal — you can run 'bos doctor' manually later)")
+        click.echo()
+        click.echo("  📌 Fix common issues:")
+        click.echo("    pip install -r requirements.txt    # install missing deps")
+        click.echo("    bos doctor --verbose              # detailed diagnostics")
+
+    click.echo()
+    click.echo(click.style("  ✅ Step 3/4 complete", fg="green"))
+    click.echo()
+
+    # ── Step 4/4: Next Steps ───────────────────────────────────────────────
+    click.echo(click.style("═" * 50, fg="green"))
+    click.echo(click.style("  Step 4/4 — Your Next Steps", fg="green", bold=True))
+    click.echo(click.style("═" * 50, fg="green"))
+    click.echo()
+    click.echo("  🚀 B-OS is ready! Here is your personalised quick-start:")
+    click.echo()
+
+    # Detect project context
+    ctx = _detect_project_context()
+    if ctx["domain_count"] > 0:
+        domain_preview = ", ".join(ctx["domains"][:3])
+        if ctx["domain_count"] > 3:
+            domain_preview += f" ... (+{ctx['domain_count'] - 3} more)"
+        click.echo(f"  📦 Detected: {ctx['domain_count']} domain(s)  ({domain_preview})")
+    if ctx["role_count"] > 0:
+        click.echo(f"  🎭 Detected: {ctx['role_count']} role(s)")
+    if ctx["plugin_count"] > 0:
+        click.echo(f"  🔌 Detected: {ctx['plugin_count']} plugin(s)")
+
+    click.echo()
+    click.echo(click.style("  Next commands to run (copy-paste ready):", fg="yellow", bold=True))
+    click.echo()
+    click.echo("    " + click.style("bos daemon start", fg="green") + "     # ← START HERE: launch the cognitive engine")
+    click.echo("    " + click.style("bos status", fg="green") + "           # check system health")
+    click.echo("    " + click.style("bos health", fg="green") + "           # verify CLI dependencies")
+    click.echo("    " + click.style("bos help", fg="green") + "            # full command reference")
+    click.echo()
+    click.echo("  Advanced:")
+    click.echo("    " + click.style("bos task list", fg="blue") + "        # list recent tasks")
+    click.echo("    " + click.style("bos swarm radar", fg="blue") + "      # view active workers")
+    click.echo("    " + click.style("bos dashboard", fg="blue") + "        # live TUI dashboard")
+    click.echo()
+
+    # ── Write marker file ─────────────────────────────────────────────────────
+    marker_file = MARKER_FILE
+    marker_file.parent.mkdir(parents=True, exist_ok=True)
+    marker_data: dict[str, Any] = {
+        "initialized_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "context": {
+            "domain_count": ctx["domain_count"],
+            "role_count": ctx["role_count"],
+            "plugin_count": ctx["plugin_count"],
+            "domains": ctx["domains"],
+        },
+        "doctor_status": doctor_status,
+        "doctor_passed": doctor_passed,
+        "doctor_warned": doctor_warned,
+        "doctor_failed": doctor_failed,
+        "cluster_mode": False,
+        "bootstrap_nodes": [],
+        "wizard_completed": True,
+    }
+    marker_file.write_text(json.dumps(marker_data, indent=2))
+    click.echo()
+    click.echo(click.style("  ✅ Setup complete! B-OS initialized in ~{elapsed}s.".format(
+        elapsed="<60"), fg="green", bold=True))
+    click.echo()
+
+
+# ---------------------------------------------------------------------------
 # Public command entry-point
 # ---------------------------------------------------------------------------
 
@@ -101,25 +275,37 @@ def handle_init(args: argparse.Namespace) -> None:
     """Interactive B-OS onboarding wizard. Target: first wow ≤60s. (RFC-028 Aligned)"""
     t0 = time.monotonic()
     is_json = getattr(args, "json", False)
+    is_wizard = getattr(args, "wizard", False)
     is_auto = getattr(args, "auto", False) or (os.environ.get("BOS_NON_INTERACTIVE") == "1")
     is_cluster = getattr(args, "cluster", False)
+    is_verbose = getattr(args, "verbose", False) or os.environ.get("BOS_VERBOSE") == "1"
     bootstrap_nodes = getattr(args, "bootstrap", [])
 
     # Resolve marker path (supports monkeypatching MARKER_FILE in tests)
     marker_file: Path = MARKER_FILE
 
+    # ── ISC-3: Wizard mode takes priority ────────────────────────────────────
+    if is_wizard and not is_json:
+        _run_wizard(args)
+        return
+
     # ── Already initialised? ────────────────────────────────────────────────
-    if marker_file.exists() and not is_auto:
+    if marker_file.exists() and not is_auto and not is_wizard:
         try:
             marker = json.loads(marker_file.read_text())
             init_date = marker.get("initialized_at", "unknown")
+            wizard_done = marker.get("wizard_completed", False)
         except (json.JSONDecodeError, OSError):
             init_date = "unknown"
+            wizard_done = False
         if is_json:
             print(json.dumps({"status": "success", "message": "Already initialized.", "initialized_at": init_date}))
             return
         click.echo("ℹ️  Already initialized. Use `bos doctor` to check health.")
         click.echo(f"   (Initialized: {init_date})")
+        if not wizard_done:
+            click.echo()
+            click.echo("💡 Tip: Run [cyan]bos init --wizard[/] for guided step-by-step setup!")
         return
 
     # ── First run ────────────────────────────────────────────────────────────
@@ -131,7 +317,6 @@ def handle_init(args: argparse.Namespace) -> None:
             click.echo("⚙️  Initial Configuration:")
 
     # 1.1 Node Identity
-    import socket
     default_node_id = os.environ.get("BOS_NODE_ID") or f"node-{socket.gethostname()}-{os.getpid()}"
 
     if is_auto or is_json:
@@ -157,7 +342,7 @@ def handle_init(args: argparse.Namespace) -> None:
     if not is_json:
         click.echo("   ✅ Configuration saved to config/node_identity.json")
 
-    # [RFC-028] Dependency Check
+    # Dependency Check
     if not is_json and not is_auto:
         req_file = PROJECT_ROOT / "requirements.txt"
         if req_file.exists():
@@ -169,6 +354,7 @@ def handle_init(args: argparse.Namespace) -> None:
                 click.echo("   ✅ Dependencies verified.")
             except ImportError:
                 click.echo("   ⚠️  Some dependencies missing. Run: [white]pip install -r requirements.txt[/]")
+                click.echo("   💡 Tip: bos doctor can show which dependencies are missing")
 
     if not is_json:
         click.echo()
@@ -200,6 +386,9 @@ def handle_init(args: argparse.Namespace) -> None:
     except (subprocess.SubprocessError, OSError, ImportError) as exc:
         if not is_json:
             click.echo(f"   ⚠️  Doctor check skipped: {exc}")
+            if is_verbose:
+                import traceback
+                traceback.print_exc()
     if not is_json:
         click.echo()
 
@@ -209,6 +398,7 @@ def handle_init(args: argparse.Namespace) -> None:
         click.echo("   • bos daemon start  — Start the cognitive engine")
         click.echo("   • bos ask \"Hi\"      — Chat with B-OS")
         click.echo("   • bos status        — Monitor system state")
+        click.echo("   • bos init --wizard — Guided step-by-step setup (first time)")
         click.echo()
 
     # Step 4 – Cluster initialization (if --cluster flag)
@@ -241,6 +431,9 @@ def handle_init(args: argparse.Namespace) -> None:
         except Exception as exc:  # noqa: BLE001
             if not is_json:
                 click.echo(f"   ⚠️  Cluster init error: {exc}")
+                if is_verbose:
+                    import traceback
+                    traceback.print_exc()
         if not is_json:
             click.echo()
 

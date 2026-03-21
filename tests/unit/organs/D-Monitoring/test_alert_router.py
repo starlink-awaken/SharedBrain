@@ -21,6 +21,7 @@ from organs.D_Monitoring.organs.alert_router import (
     AutoRestartAction,
     GovernanceEscalationAction,
     LogAlertAction,
+    WebhookAlertAction,
 )
 
 # ---------------------------------------------------------------------------
@@ -283,3 +284,121 @@ class TestLogAlertAction:
             record = _make_record(sev)
             result = asyncio.run(action.execute(record))
             assert result.success is True
+
+
+# ---------------------------------------------------------------------------
+# WebhookAlertAction
+# ---------------------------------------------------------------------------
+
+class TestWebhookAlertAction:
+    def test_webhook_action_initializes(self):
+        action = WebhookAlertAction(webhook_url="https://example.com/webhook")
+        assert action.webhook_url == "https://example.com/webhook"
+        assert action.headers == {}
+
+    def test_webhook_action_with_headers(self):
+        action = WebhookAlertAction(
+            webhook_url="https://example.com/webhook",
+            headers={"Authorization": "Bearer secret"},
+        )
+        assert action.headers["Authorization"] == "Bearer secret"
+
+    def test_webhook_action_records_sent(self):
+        action = WebhookAlertAction(webhook_url="https://example.com/webhook")
+        record = _make_record(AlertSeverity.CRITICAL, alert_id="wh-1")
+        result = asyncio.run(action.execute(record))
+
+        assert result.action_name == "WebhookAlertAction"
+        assert "wh-1" in action._sent
+
+    def test_webhook_registers_to_router(self, tmp_path):
+        db = str(tmp_path / "wh.db")
+        router = AlertRouter(db_path=db)
+        router.set_webhook("https://example.com/hook")
+        assert router._webhook_action is not None
+        assert router._webhook_action.webhook_url == "https://example.com/hook"
+
+
+class TestRotatingLogHandler:
+    """Test RotatingFileHandler integration in SystemLogger."""
+
+    def test_system_logger_rotating_handler(self, tmp_path):
+        import logging
+        from nucleus.Z_Microkernel.infrastructure.monitoring.system_logger import SystemLogger
+
+        log_file = str(tmp_path / "rotating.log")
+        logger = SystemLogger(
+            name="test-rotate",
+            level=logging.DEBUG,
+            output_file=log_file,
+            max_bytes=1024,
+            backup_count=3,
+        )
+        # Log a few messages
+        logger.debug("debug msg")
+        logger.info("info msg")
+        logger.warning("warning msg")
+
+        # Verify file was created
+        import pathlib
+        assert pathlib.Path(log_file).exists()
+
+        # Verify we can read logs back
+        content = pathlib.Path(log_file).read_text()
+        assert "debug msg" in content or "info msg" in content
+
+    def test_log_level_string(self, tmp_path, caplog):
+        import logging
+        from nucleus.Z_Microkernel.infrastructure.monitoring.system_logger import SystemLogger
+
+        log_file = str(tmp_path / "level.log")
+        logger = SystemLogger(
+            name="test-level",
+            level="DEBUG",
+            output_file=log_file,
+        )
+        logger.debug("should appear")
+        logger.debug("should appear 2")
+
+        import pathlib
+        content = pathlib.Path(log_file).read_text()
+        assert "should appear" in content
+
+
+class TestGrafanaExporter:
+    """Test GrafanaExporter dashboard generation."""
+
+    def test_grafana_exporter_generates_json(self):
+        from organs.D_Monitoring.organs.grafana_exporter import GrafanaExporter
+
+        exporter = GrafanaExporter(dashboard_title="Test Dashboard")
+        result = exporter.export()
+
+        assert result["title"] == "Test Dashboard"
+        assert "panels" in result
+        assert len(result["panels"]) >= 8
+        assert result["schemaVersion"] == 38
+        assert "templating" in result
+
+    def test_grafana_exporter_has_datasource_variable(self):
+        from organs.D_Monitoring.organs.grafana_exporter import GrafanaExporter
+
+        exporter = GrafanaExporter()
+        result = exporter.export()
+        templating = result["templating"]["list"]
+
+        ds_vars = [t for t in templating if "DS_PROMETHEUS" in t.get("name", "")]
+        assert len(ds_vars) >= 1
+
+    def test_grafana_exporter_export_json_string(self):
+        from organs.D_Monitoring.organs.grafana_exporter import GrafanaExporter
+
+        exporter = GrafanaExporter()
+        json_str = exporter.export_json(indent=2)
+
+        assert "Test Dashboard" not in json_str  # default title
+        assert '"title"' in json_str
+        import json
+        parsed = json.loads(json_str)
+        assert "panels" in parsed
+

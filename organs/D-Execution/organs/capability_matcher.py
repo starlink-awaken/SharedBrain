@@ -3,25 +3,29 @@ from __future__ import annotations
 import fnmatch
 import logging
 import re
+import threading
+from collections import defaultdict
 from typing import Any
 
 """
 ---
 Type: Engine Component
 Status: ACTIVE
-Version: 1.0.0
+Version: 1.1.0
 Owner: '@Engineer'
 Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-13_omni_bus_axiom.md
 Layer: L3
 Summary: >
-  Three-tier capability matching pipeline for B-OS Swarm P2.
+  Enhanced three-tier capability matching pipeline with multi-dimensional scoring.
   Tier 1 — glob pattern (0 EU), Tier 2 — Jaccard similarity (0 EU),
   Tier 3 — nearest-neighbour fallback (0 EU, never fails).
+  Plus: Expertise depth, load balancing, historical success rate.
 Tags:
   - capability
   - matching
   - swarm
   - p2
+  - enhanced
 ---
 """
 # =============================================================================
@@ -144,6 +148,11 @@ class CapabilityMatcher(BaseMembrane):
         Emits a WARNING log; always returns something (never ``None`` for
         non-empty lists).
 
+    Multi-dimensional scoring (v1.1+):
+        - Expertise depth: specific matches score higher than broad ones
+        - Load balancing: prefer workers with lower active task count
+        - Historical success rate: track per-capability success/failure
+
     Usage::
 
         matcher = CapabilityMatcher()
@@ -157,11 +166,119 @@ class CapabilityMatcher(BaseMembrane):
 
     TIER1_CONFIDENCE_THRESHOLD: float = 0.9
     TIER2_SIMILARITY_THRESHOLD: float = 0.75
+    # Multi-dimensional scoring weights
+    EXPERTISE_DEPTH_WEIGHT: float = 0.3
+    LOAD_BALANCE_WEIGHT: float = 0.2
+    SUCCESS_RATE_WEIGHT: float = 0.2
+    CAPABILITY_MATCH_WEIGHT: float = 0.3
 
     def __init__(self, role_manager: Any = None) -> None:
         super().__init__()
         self._registry: object | None = None
         self.role_manager = role_manager
+        # Multi-dimensional scoring state
+        self._worker_load: dict[str, int] = defaultdict(int)
+        self._worker_success: dict[str, dict[str, tuple[int, int]]] = defaultdict(
+            lambda: defaultdict(lambda: (0, 0))  # capability -> (success, total)
+        )
+        self._lock = threading.Lock()
+
+    # ── Multi-dimensional scoring helpers ──────────────────────────────────────
+
+    def _calc_expertise_depth(self, required: str, worker: WorkerHandle) -> float:
+        """
+        Score how precisely the worker's capabilities match the requirement.
+        Exact match = 1.0, partial match = 0.5-0.9, wildcard = 0.3-0.7
+        """
+        req_tokens = _tokenize(required)
+        best_depth = 0.0
+
+        for cap in worker.capabilities:
+            cap_tokens = _tokenize(cap)
+
+            # Exact match
+            if required == cap:
+                return 1.0
+
+            # Wildcard match: "code.generation.*" matches "code.generation.python"
+            if fnmatch.fnmatch(required, cap) or fnmatch.fnmatch(cap, required):
+                # More specific (longer) patterns are better
+                depth = len(cap_tokens & req_tokens) / max(len(req_tokens), 1)
+                best_depth = max(best_depth, 0.5 + depth * 0.4)
+
+            # Partial token overlap
+            overlap = len(cap_tokens & req_tokens) / max(len(req_tokens), 1)
+            if overlap > 0:
+                best_depth = max(best_depth, overlap * 0.6)
+
+        return best_depth
+
+    def _calc_load_score(self, worker_id: str) -> float:
+        """
+        Calculate load score: fewer active tasks = higher score (0.0 - 1.0).
+        Inverse relationship: score = 1.0 / (1.0 + active_tasks)
+        """
+        active_tasks = self._worker_load.get(worker_id, 0)
+        # Normalize: 0 tasks = 1.0, 5+ tasks = ~0.17
+        return 1.0 / (1.0 + active_tasks * 0.5)
+
+    def _calc_success_rate(self, worker_id: str, capability: str) -> float:
+        """Get historical success rate for this worker + capability."""
+        cap_stats = self._worker_success.get(worker_id, {}).get(capability, (0, 0))
+        success, total = cap_stats
+        if total == 0:
+            return 0.7  # Default for new workers
+        return success / total
+
+    def record_outcome(self, worker_id: str, capability: str, success: bool) -> None:
+        """Record task outcome for historical scoring."""
+        with self._lock:
+            stats = self._worker_success[worker_id][capability]
+            s, t = stats
+            self._worker_success[worker_id][capability] = (
+                s + (1 if success else 0),
+                t + 1
+            )
+
+    def increment_load(self, worker_id: str) -> None:
+        """Increment active task count for a worker."""
+        with self._lock:
+            self._worker_load[worker_id] += 1
+
+    def decrement_load(self, worker_id: str) -> None:
+        """Decrement active task count when task completes."""
+        with self._lock:
+            current = self._worker_load.get(worker_id, 0)
+            if current > 0:
+                self._worker_load[worker_id] = current - 1
+
+    def _multi_dim_score(
+        self,
+        required: str,
+        worker: WorkerHandle,
+        base_cap_score: float,
+    ) -> float:
+        """
+        Combine base capability score with multi-dimensional factors.
+        Returns composite score in [0, 1].
+        """
+        expertise = self._calc_expertise_depth(required, worker)
+        load = self._calc_load_score(worker.worker_id)
+        success = self._calc_success_rate(worker.worker_id, required)
+
+        composite = (
+            base_cap_score * self.CAPABILITY_MATCH_WEIGHT +
+            expertise * self.EXPERTISE_DEPTH_WEIGHT +
+            load * self.LOAD_BALANCE_WEIGHT +
+            success * self.SUCCESS_RATE_WEIGHT
+        )
+
+        logger.debug(
+            f"[CapabilityMatcher] Multi-score for {worker.worker_id}: "
+            f"base={base_cap_score:.2f} expertise={expertise:.2f} "
+            f"load={load:.2f} success={success:.2f} → composite={composite:.3f}"
+        )
+        return composite
 
     # ── Private helpers ────────────────────────────────────────────────────────
 
@@ -233,35 +350,54 @@ class CapabilityMatcher(BaseMembrane):
         for worker in available_workers:
             confidence = self._tier1_glob(required_capability, worker)
             if confidence is not None and confidence >= self.TIER1_CONFIDENCE_THRESHOLD:
+                # Apply multi-dimensional scoring for Tier 1
+                final_score = self._multi_dim_score(
+                    required_capability, worker, confidence
+                )
                 logger.debug(
                     f"[CapabilityMatcher] T1-Glob → worker={worker.worker_id} "
-                    f"cap='{required_capability}' confidence={confidence:.2f}"
+                    f"cap='{required_capability}' base={confidence:.2f} "
+                    f"final={final_score:.3f}"
                 )
                 return worker
 
         # ── Tier 2: Jaccard keyword similarity ────────────────────────────────
+        # Score all workers with multi-dimensional ranking
+        candidates: list[tuple[WorkerHandle, float]] = []
         for worker in available_workers:
-            score = self._tier2_jaccard_score(required_capability, worker)
-            if score >= self.TIER2_SIMILARITY_THRESHOLD:
+            base_score = self._tier2_jaccard_score(required_capability, worker)
+            if base_score >= self.TIER2_SIMILARITY_THRESHOLD:
+                final_score = self._multi_dim_score(
+                    required_capability, worker, base_score
+                )
+                candidates.append((worker, final_score))
                 logger.debug(
                     f"[CapabilityMatcher] T2-Jaccard → worker={worker.worker_id} "
-                    f"cap='{required_capability}' score={score:.3f}"
+                    f"cap='{required_capability}' base={base_score:.3f} "
+                    f"final={final_score:.3f}"
                 )
-                return worker
+
+        if candidates:
+            # Return best-scoring worker considering all dimensions
+            best_worker, best_score = max(candidates, key=lambda x: x[1])
+            return best_worker
 
         # ── Tier 3: Nearest-neighbour fallback ────────────────────────────────
         best_worker = available_workers[0]
         best_score: float = -1.0
         for worker in available_workers:
-            score = self._tier2_jaccard_score(required_capability, worker)
-            if score > best_score:
-                best_score = score
+            base_score = self._tier2_jaccard_score(required_capability, worker)
+            final_score = self._multi_dim_score(
+                required_capability, worker, base_score
+            )
+            if final_score > best_score:
+                best_score = final_score
                 best_worker = worker
 
         logger.warning(
             f"[CapabilityMatcher] T3-Fallback ⚠️  Low-confidence match for "
             f"'{required_capability}': worker={best_worker.worker_id} "
-            f"overlap_score={best_score:.3f}"
+            f"composite_score={best_score:.3f}"
         )
         return best_worker
 

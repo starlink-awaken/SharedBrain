@@ -70,7 +70,7 @@ class ClassificationResult:
 
 
 # ---------------------------------------------------------------------------
-# Heuristic Rule Sets
+# Heuristic Rule Sets (Enhanced v1.1)
 # ---------------------------------------------------------------------------
 
 # Keywords that strongly indicate COMPLEX work
@@ -80,6 +80,12 @@ _COMPLEX_KEYWORDS: frozenset[str] = frozenset({
     "evaluate", "audit", "refactor", "redesign", "architect", "plan",
     "strategy", "deploy", "migrate", "integrate", "orchestrate", "benchmark",
     "review all", "full", "complete", "end-to-end", "end to end",
+    # === ENHANCED: More domain-specific complex indicators ===
+    "comprehensive", "thorough", "systematic", "cross-functional",
+    "multi-stage", "end-to-end", "production", "scalable", "enterprise",
+    "microservice", "distributed", "concurrent", "optimization",
+    "performance", "security", "vulnerability", "threat", "authentication",
+    "authorization", "encryption", "CI/CD", "pipeline", "automation",
 })
 
 # Keywords that push toward MODERATE (step-sequencing language)
@@ -87,6 +93,9 @@ _STEP_KEYWORDS: frozenset[str] = frozenset({
     "then", "after", "and then", "followed by", "step", "next",
     "first", "second", "third", "finally", "lastly", "subsequently",
     "once", "before", "when done",
+    # === ENHANCED: Additional sequential indicators ===
+    "sequence", "consequently", "afterwards", "prior to", "subsequent",
+    "step by step", "in order", "gradually", "proceed", "continue",
 })
 
 # Keywords that pull toward SIMPLE (single-action verbs)
@@ -94,6 +103,10 @@ _SIMPLE_KEYWORDS: frozenset[str] = frozenset({
     "list", "show", "check", "get", "find", "print", "display",
     "read", "cat", "view", "ping", "status", "version", "help",
     "count", "echo", "whoami", "pwd", "ls", "ps",
+    # === ENHANCED: More single-action indicators ===
+    "inspect", "query", "fetch", "retrieve", "lookup", "search",
+    "validate", "verify", "test", "run", "execute", "start",
+    "stop", "restart", "reload", "refresh", "update",
 })
 
 # Conjunctions that break the "single-step" assumption
@@ -273,6 +286,30 @@ class IntentClassifier(BaseMembrane):
             )
             return ComplexityLevel.COMPLEX, rationale, 0.75
 
+        # === ENHANCED: Security/Audit fast-path ===
+        security_keywords = {"security", "vulnerability", "threat", "authentication",
+                            "authorization", "permission", "access control", "audit"}
+        if any(kw in normalised for kw in security_keywords):
+            rationale.append("security/audit context detected → COMPLEX")
+            return ComplexityLevel.COMPLEX, rationale, 0.88
+
+        # === ENHANCED: Multi-file/multi-module indicators ===
+        multi_indicators = {"all files", "every", "entire", "whole", "all modules",
+                           "across", "throughout", "全部", "所有文件"}
+        if any(ind in normalised for ind in multi_indicators):
+            rationale.append("multi-target scope detected → COMPLEX")
+            return ComplexityLevel.COMPLEX, rationale, 0.85
+
+        # === ENHANCED: Code generation with specifications ===
+        gen_indicators = {"generate", "create", "implement", "write code",
+                         "build", "develop", "create new"}
+        spec_indicators = {"specification", "spec", "requirement", "design",
+                          "architecture", "blueprint"}
+        if any(ind in normalised for ind in gen_indicators):
+            if any(ind in normalised for ind in spec_indicators) or word_count > 15:
+                rationale.append("code generation with specification → COMPLEX")
+                return ComplexityLevel.COMPLEX, rationale, 0.82
+
         # --- SIMPLE fast-path ---
         if word_count < 8 and not conjunction_hits and not complex_hits and not step_hits:
             rationale.append(
@@ -326,17 +363,42 @@ class IntentClassifier(BaseMembrane):
         simple_hits: list[str],
         base: float,
     ) -> float:
-        """Adjust base confidence with supporting signal counts."""
+        """
+        Enhanced confidence computation with multi-factor analysis.
+        Considers: keyword density, word count patterns, keyword diversity.
+        """
         bonus = 0.0
 
         if level == ComplexityLevel.COMPLEX:
+            # More keywords = higher confidence
             bonus += min(len(complex_hits) * 0.03, 0.12)
+            # Long intents with complex keywords are more certain
+            if word_count > 20:
+                bonus += 0.05
+            # Multiple distinct categories = higher confidence
+            if len(complex_hits) >= 3:
+                bonus += 0.05
         elif level == ComplexityLevel.SIMPLE:
             bonus += min(len(simple_hits) * 0.02, 0.08)
+            # Very short intents are very confident
             if word_count < 5:
                 bonus += 0.05
+            # Single clear verb is confident
+            if len(simple_hits) == 1:
+                bonus += 0.03
         elif level == ComplexityLevel.MODERATE:
             bonus += min(len(step_hits) * 0.02, 0.06)
+            # Step words suggest clear process
+            if len(step_hits) >= 2:
+                bonus += 0.03
+
+        # === ENHANCED: Pattern coherence bonus ===
+        # High keyword density (many matches relative to word count) = more confident
+        total_hits = len(complex_hits) + len(simple_hits) + len(step_hits)
+        if word_count > 0:
+            density = total_hits / word_count
+            if density > 0.2:  # High signal density
+                bonus += 0.05
 
         return min(base + bonus, 1.0)
 

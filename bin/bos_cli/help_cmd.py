@@ -2,10 +2,10 @@
 ---
 Type: Tool
 Status: ACTIVE
-Version: 1.0.0
+Version: 1.1.0
 Owner: "@Builder"
 Layer: L0
-Summary: bos help — Contextual help system.
+Summary: bos help — Contextual help system with grouped commands and quick-start guide.
 ---
 """
 from __future__ import annotations
@@ -13,17 +13,147 @@ from __future__ import annotations
 import argparse
 
 
+# ── ISC-7/8: Command groups for grouped help display ────────────────────────
+
+COMMAND_GROUPS = {
+    "Getting Started": [
+        ("init", "Initialize workspace with guided wizard"),
+        ("doctor", "Run automated system diagnostics"),
+        ("health", "Verify CLI dependencies (offline)"),
+        ("status", "Display system health dashboard (offline)"),
+    ],
+    "Swarm & Execution": [
+        ("task", "Submit, list, or query tasks"),
+        ("swarm radar", "Show active workers and EU usage"),
+        ("swarm nodes", "List discovered P2P peer nodes"),
+        ("dashboard", "Launch live TUI dashboard"),
+        ("vision", "Submit high-level goal to swarm"),
+    ],
+    "Interaction": [
+        ("ask", "Natural language interface to B-OS"),
+        ("possess", "Load a soul/role and activate it"),
+        ("unpossess", "Exit current role possession"),
+        ("learn", "Interactive tutorial system"),
+    ],
+    "System Management": [
+        ("daemon", "Start / stop / restart the daemon"),
+        ("migrate", "Manage SQLite schema migrations"),
+        ("doctor", "Full 21-point system self-diagnosis"),
+        ("version", "Print B-OS version and phase info"),
+    ],
+    "Data & Memory": [
+        ("memory", "Query the FactGraph knowledge base"),
+        ("results", "Browse execution results"),
+    ],
+    "Domain Commands": [
+        ("economy", "EU economy and Nectar market"),
+        ("immunity", "Agent security and quarantine"),
+        ("genesis", "Archetype, ego, spore management"),
+        ("logos", "Fault tolerance and documentation"),
+        ("monitoring", "Topology and metrics"),
+        ("gateway", "P2P, federation, swarm, healing"),
+        ("federation", "P2P node management"),
+    ],
+    "Advanced": [
+        ("call", "Make direct BOS-URI call"),
+        ("mcp", "Model Context Protocol server"),
+        ("plugin", "Manage SynapsePlugin extensions"),
+        ("workflow", "Execution strategies and thinking paths"),
+        ("conductor", "Cycle management and gate reviews"),
+        ("genesis", "Genesis system management"),
+        ("tenant", "Multi-tenant EU quota management"),
+        ("harness", "Maturity radar and test coverage"),
+        ("roles", "Agent role registry"),
+        ("committee", "Governance committees"),
+    ],
+}
+
+QUICK_START_COMMANDS = [
+    ("bos init --wizard", "Guided step-by-step setup (first time only)"),
+    ("bos daemon start", "Start the cognitive engine"),
+    ("bos status", "Monitor system health (offline, no daemon needed)"),
+    ("bos health", "Check CLI dependencies"),
+    ("bos help", "This guide — full command reference"),
+]
+
+
 def register_help_parser(subparsers: argparse._SubParsersAction) -> None:
-    help_parser = subparsers.add_parser("help", help="Show detailed help for a command")
-    help_parser.add_argument("topic", nargs="?", help="Command to show help for")
+    help_parser = subparsers.add_parser("help", help="Show detailed help with grouped commands and quick-start guide")
+    help_parser.add_argument("topic", nargs="?", help="Command to show detailed help for")
+    help_parser.add_argument(
+        "--group",
+        dest="show_group",
+        type=str,
+        default=None,
+        help="Filter commands by group name (e.g. 'Getting Started')",
+    )
+
 
 def handle_help(parser: argparse.ArgumentParser, subparsers: argparse._SubParsersAction, args: argparse.Namespace) -> int:
+    """Show grouped help with quick-start guide or detailed help for a specific command."""
+    from rich.console import Console
+    from rich.table import Table
     from .ui import print_error
+
+    console_help = Console()
+
+    # ── ISC-8: Quick-start guide when no topic specified ────────────────────
+    if args.topic is None and getattr(args, "show_group", None) is None:
+        # Quick-start banner
+        console_help.rule("[bold cyan]B-OS Quick-Start Guide[/]")
+        console_help.print()
+        console_help.print("[bold]5 commands to get started:[/]")
+        console_help.print()
+
+        table = Table(box=None, show_header=False, pad_edge=False)
+        table.add_column("Command", style="green", width=28)
+        table.add_column("Description", style="dim")
+        for cmd, desc in QUICK_START_COMMANDS:
+            table.add_row(f"  {cmd}", desc)
+        console_help.print(table)
+        console_help.print()
+
+        # ISC-7: Grouped commands
+        console_help.rule("[bold cyan]All Commands by Group[/]")
+        console_help.print()
+
+        for group_name, commands in COMMAND_GROUPS.items():
+            console_help.print(f"[bold yellow]{group_name}:[/]")
+            for cmd, desc in commands:
+                console_help.print(f"  [green]{cmd:<22}[/] [dim]{desc}[/]")
+            console_help.print()
+
+        console_help.print("[dim]Run [cyan]bos <command> --help[dim] for detailed options.[/]")
+        console_help.print("[dim]Run [cyan]bos help --group 'Getting Started'[dim] to filter by group.[/]")
+        return 0
+
+    # Filter by group
+    if getattr(args, "show_group", None) is not None:
+        group_name = args.show_group
+        if group_name not in COMMAND_GROUPS:
+            print_error(f"Unknown group: '{group_name}'")
+            available = ", ".join(sorted(COMMAND_GROUPS.keys()))
+            console_help.print(f"[dim]Available groups: {available}[/]")
+            return 1
+        commands = COMMAND_GROUPS[group_name]
+        console_help.print(f"[bold yellow]Group: {group_name}[/]")
+        console_help.print()
+        table = Table(box=None, show_header=False, pad_edge=False)
+        table.add_column("Command", style="green", width=22)
+        table.add_column("Description", style="dim")
+        for cmd, desc in commands:
+            table.add_row(f"  {cmd}", desc)
+        console_help.print(table)
+        return 0
+
+    # ISC-7: Show detailed help for specific command
     if args.topic:
+        # Handle top-level commands
         if args.topic in subparsers.choices:
             subparsers.choices[args.topic].print_help()
         else:
-            print_error(f"Unknown command: {args.topic}")
+            print_error(f"Unknown command: '{args.topic}'")
+            console_help.print("[dim]Run [cyan]bos help[dim] to see all available commands.[/]")
             return 1
     else:
         parser.print_help()

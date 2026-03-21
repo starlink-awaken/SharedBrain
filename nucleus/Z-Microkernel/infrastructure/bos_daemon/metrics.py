@@ -57,6 +57,11 @@ _METRIC_META: dict[str, tuple[str, str]] = {
     "bos_health_status": ("gauge", "BOS health status: 0=healthy 1=degraded 2=critical"),
     # ── Agent tasks ───────────────────────────────────────────────────────────
     "bos_agent_task_duration_seconds": ("gauge", "Current agent task running duration in seconds"),
+    "bos_agent_task_failure_total": ("counter", "Total agent task failures by task_type"),
+    # ── D-Monitoring / Alerts ─────────────────────────────────────────────────
+    "bos_alert_count": ("gauge", "Current number of active alerts by severity"),
+    "bos_alert_escalation_total": ("counter", "Total alert escalations by severity"),
+    "bos_slo_violation_total": ("counter", "Total SLO violations by endpoint"),
     # ── Process (standard Prometheus process metrics) ─────────────────────────
     "process_resident_memory_bytes": ("gauge", "Process resident memory (RSS) in bytes"),
     "process_start_time_seconds": ("gauge", "Process start time in seconds since Unix epoch"),

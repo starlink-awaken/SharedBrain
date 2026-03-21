@@ -35,6 +35,9 @@ def register_pulse_parser(subparsers):
     parser.add_argument("--limit", type=int, default=20, help="Number of recent pulses to show")
     parser.add_argument("--follow", "-f", action="store_true", help="Follow the pulse stream")
     parser.add_argument("--interval", type=float, default=2.0, help="Refresh interval in seconds")
+    parser.add_argument("--metrics", "-m", action="store_true", help="Show Prometheus metrics summary")
+    parser.add_argument("--slo", action="store_true", help="Show SLO compliance status")
+    parser.add_argument("--export-grafana", action="store_true", help="Export Grafana dashboard JSON")
     parser.set_defaults(func=handle_pulse)
 
     # bos monitor (alias/enhanced version of pulse --follow)
@@ -181,9 +184,92 @@ def make_layout() -> Layout:
     return layout
 
 
+def get_metrics_panel() -> Panel:
+    """Fetch Prometheus metrics and render as a table panel."""
+    try:
+        result = bos_call("bos://execution/metrics_snapshot", {})
+    except (DaemonConnectionError, OSError, ValueError) as error:
+        return _panel_for_daemon_error("Prometheus Metrics", "Metrics Error", error)
+
+    if not isinstance(result, dict):
+        return Panel("[yellow]No metrics available[/]", title="Prometheus Metrics")
+
+    data = result.get("metrics", {})
+    lines = ["[bold cyan]Key Metrics[/]", ""]
+
+    # EU metrics
+    eu = data.get("eu", {})
+    lines.append(f"💰 [bold]EU Balance:[/]  [green]{eu.get('balance', 0.0):.2f}[/]")
+    lines.append(f"   [dim]EU Spent Total: {eu.get('spent_total', 0.0):.2f}[/]")
+
+    # Health
+    health = data.get("health", {})
+    status = health.get("status", "unknown")
+    status_color = "green" if status == "healthy" else "yellow" if status == "degraded" else "red"
+    lines.append(f"🚦 [bold]Health:[/]    [{status_color}]{status}[/]")
+
+    # Uptime
+    uptime_s = data.get("uptime_seconds", 0.0)
+    lines.append(f"⏱  [bold]Uptime:[/]   [cyan]{uptime_s:.0f}s[/]")
+
+    return Panel("\n".join(lines), title="[bold cyan]Prometheus Metrics", border_style="cyan")
+
+
+def get_slo_panel() -> Panel:
+    """Fetch SLO status and render as a compliance panel."""
+    try:
+        result = bos_call("bos://monitoring/slo_status", {})
+    except (DaemonConnectionError, OSError, ValueError) as error:
+        return _panel_for_daemon_error("SLO Status", "SLO Error", error)
+
+    if not isinstance(result, dict):
+        return Panel("[yellow]No SLO data available[/]", title="SLO Compliance")
+
+    lines = ["[bold yellow]SLO Compliance Status[/]", ""]
+    slo_data = result.get("slo", {})
+
+    for endpoint, status in slo_data.items():
+        compliance = status.get("compliance_pct", 0.0)
+        color = "green" if compliance >= 99 else "yellow" if compliance >= 90 else "red"
+        lines.append(f"{endpoint[:30]:<30} [{color}]{compliance:.2f}%[/]")
+
+    return Panel("\n".join(lines), title="[bold yellow]SLO Compliance", border_style="yellow")
+
+
+def handle_export_grafana() -> None:
+    """Export Grafana dashboard JSON to stdout."""
+    import sys
+    try:
+        from importlib import import_module
+        mod = import_module("organs.D_Monitoring.organs.grafana_exporter")
+        GrafanaExporter = mod.GrafanaExporter
+        exporter = GrafanaExporter()
+        print(exporter.export_json(indent=2))
+    except ImportError:
+        console.print("[red]GrafanaExporter module not found[/]")
+        sys.exit(1)
+    except AttributeError:
+        console.print("[red]GrafanaExporter class not found in module[/]")
+        sys.exit(1)
+
+
 def handle_pulse(args) -> None:
     """Handle 'bos pulse' or 'bos monitor'."""
-    if getattr(args, "command", "") == "monitor" or args.follow:
+
+    # Handle standalone export-grafana
+    if getattr(args, "export_grafana", False):
+        handle_export_grafana()
+        return
+
+    if getattr(args, "metrics", False):
+        console.print(get_metrics_panel())
+        return
+
+    if getattr(args, "slo", False):
+        console.print(get_slo_panel())
+        return
+
+    if getattr(args, "command", "") == "monitor" or getattr(args, "follow", False):
         layout = make_layout()
         layout["header"].update(
             Panel("[bold cyan]SharedBrain B-OS Sovereign Evolution Monitor[/]", border_style="blue")

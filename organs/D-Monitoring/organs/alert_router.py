@@ -193,6 +193,81 @@ class GovernanceEscalationAction(AlertAction):
         )
 
 
+class WebhookAlertAction(AlertAction):
+    """Sends alert payloads to a generic HTTP webhook URL.
+
+    Supports custom HTTP headers (e.g. Authorization Bearer tokens).
+    Falls back gracefully if httpx/urllib is unavailable.
+    """
+
+    def __init__(
+        self,
+        webhook_url: str,
+        headers: dict[str, str] | None = None,
+        timeout: float = 10.0,
+    ) -> None:
+        super().__init__()
+        self.webhook_url = webhook_url
+        self.headers = headers or {}
+        self.timeout = timeout
+        self._sent: list[str] = []
+
+    async def execute(self, alert: AlertRecord) -> ActionResult:
+        payload = {
+            "alert_id": alert.id,
+            "severity": alert.severity.value,
+            "source": alert.source,
+            "message": alert.message,
+            "timestamp": alert.timestamp,
+            "acknowledged": alert.acknowledged,
+        }
+        try:
+            import json
+
+            body = json.dumps(payload).encode("utf-8")
+        except Exception:  # noqa: BLE001
+            body = str(payload).encode("utf-8")
+
+        try:
+            import httpx
+        except ImportError:
+            import urllib.request
+
+            req = urllib.request.Request(
+                self.webhook_url,
+                data=body,
+                headers={"Content-Type": "application/json", **self.headers},
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                    ok = 200 <= resp.status < 300
+            except OSError:
+                ok = False
+            self._sent.append(alert.id)
+            return ActionResult(
+                success=ok,
+                action_name="WebhookAlertAction",
+                message=f"Webhook {'sent' if ok else 'failed'} to {self.webhook_url}",
+            )
+
+        async with httpx.AsyncClient(timeout=self.timeout) as client:
+            try:
+                resp = await client.post(
+                    self.webhook_url,
+                    content=body,
+                    headers={"Content-Type": "application/json", **self.headers},
+                )
+                ok = resp.is_success
+            except OSError:
+                ok = False
+        self._sent.append(alert.id)
+        return ActionResult(
+            success=ok,
+            action_name="WebhookAlertAction",
+            message=f"Webhook {'sent' if ok else 'failed'} to {self.webhook_url}",
+        )
+
+
 class AutoRestartAction(AlertAction):
     """Attempts a service restart for FATAL alerts, with cooldown.
 
@@ -276,6 +351,22 @@ class AlertRouter(BaseMembrane):
         log_action = LogAlertAction()
         for severity in AlertSeverity:
             self.register_action(severity, log_action)
+
+        # Register webhook action for CRITICAL and FATAL by default
+        self._webhook_action: WebhookAlertAction | None = None
+
+    def set_webhook(self, webhook_url: str, headers: dict[str, str] | None = None) -> None:
+        """Configure a webhook for CRITICAL/FATAL alerts.
+
+        Call this after constructing the AlertRouter to enable webhook notifications.
+
+        Args:
+            webhook_url: The URL to POST alert payloads to.
+            headers: Optional HTTP headers (e.g. Authorization).
+        """
+        self._webhook_action = WebhookAlertAction(webhook_url=webhook_url, headers=headers)
+        self.register_action(AlertSeverity.CRITICAL, self._webhook_action)
+        self.register_action(AlertSeverity.FATAL, self._webhook_action)
 
     # ------------------------------------------------------------------
     # DB bootstrap

@@ -83,6 +83,33 @@ class PrometheusBridge(BaseMembrane):
         self._lock = threading.Lock()
         self._daemon_collector: object | None = None  # lazy-loaded
 
+    def register_d_monitoring_metrics(self) -> None:
+        """Register the standard D-Monitoring metric set.
+
+        Call this after construction to enable SLO/alert/EU metrics.
+        Metrics are registered only once per instance.
+        """
+        metrics = [
+            ("slo_compliance_pct", "SLO compliance percentage", "gauge", ["endpoint"]),
+            ("alert_count", "Current active alert count", "gauge", ["severity"]),
+            ("alert_escalation_total", "Total alert escalations", "counter", ["severity", "source"]),
+            ("slo_violation_total", "Total SLO violations", "counter", ["endpoint", "violation_type"]),
+            ("eu_consumption_gauge", "EU token consumption gauge", "gauge", ["agent_id"]),
+            ("memory_usage_gauge", "Memory usage gauge in MB", "gauge", ["component"]),
+            ("request_latency_ms", "Request latency in milliseconds", "gauge", ["endpoint", "status"]),
+            ("request_throughput", "Request throughput per second", "gauge", ["endpoint"]),
+            ("cache_hit_ratio", "Cache hit ratio", "gauge", ["cache_name"]),
+        ]
+        for name, help_text, mtype, labels in metrics:
+            with self._lock:
+                full = self._full_name(name)
+                if full in self._metrics:
+                    continue
+            if mtype == "gauge":
+                self.register_gauge(name, help_text, labels)
+            else:
+                self.register_counter(name, help_text, labels)
+
     def _get_daemon_collector(self) -> object | None:
         """Lazy-load the daemon MetricsCollector for secondary emission."""
         if self._daemon_collector is not None:

@@ -29,13 +29,22 @@ from __future__ import annotations
 # Purpose: Provide structured JSON logging for the microkernel
 import json
 import logging
+import os
+import sys
 from datetime import UTC, datetime
+from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from typing import Any
 
 from nucleus.interfaces import IOrgan
 
 _log = logging.getLogger(__name__)
+
+# Default log file path — configurable via BOS_LOG_FILE env var
+_DEFAULT_LOG_FILE = os.environ.get("BOS_LOG_FILE", "data/logs/bos_daemon.log")
+# Default rotation: 10 MB per file, keep 5 backups
+_DEFAULT_MAX_BYTES = 10 * 1024 * 1024
+_DEFAULT_BACKUP_COUNT = 5
 
 
 class StructuredLogFormatter(logging.Formatter):
@@ -135,29 +144,40 @@ class SystemLogger(IOrgan):
     """
     The structured logging system of the microkernel
 
-    Provides structured JSON logging with custom event methods
+    Provides structured JSON logging with custom event methods.
+    Supports configurable log level, log rotation, and output file.
     """
 
     def __init__(
         self,
         name: str = "system",
-        level: int = logging.INFO,
+        level: int | str = logging.INFO,
         handler: logging.Handler | None = None,
         default_extra: dict[str, Any] | None = None,
+        output_file: str | Path | None = None,
+        max_bytes: int = _DEFAULT_MAX_BYTES,
+        backup_count: int = _DEFAULT_BACKUP_COUNT,
     ):
         """
         Initialize System Logger
 
         Args:
             name: Logger name
-            level: Logging level
-            handler: Custom log handler (uses StreamHandler if None)
+            level: Logging level (int or string: DEBUG/INFO/WARNING/ERROR/CRITICAL)
+            handler: Custom log handler (auto-selects if None)
             default_extra: Default extra fields for all logs
+            output_file: File path for rotating file handler (None = stdout)
+            max_bytes: Max bytes per rotation file (only when output_file set)
+            backup_count: Number of backup files to keep (only when output_file set)
         """
         self.metadata_path = "nucleus/Z-Microkernel/core/system_logger.py"
         self.organ_name = "SystemLogger"
         self.organ_id = f"SL-{id(self):x}"
         self.status = "INITIALIZING"
+
+        # Resolve level
+        if isinstance(level, str):
+            level = getattr(logging, level.upper(), logging.INFO)
 
         self.logger = logging.getLogger(name)
         self.logger.setLevel(level)
@@ -165,7 +185,16 @@ class SystemLogger(IOrgan):
 
         # Create handler
         if handler is None:
-            handler = logging.StreamHandler(sys.stdout)
+            if output_file is not None:
+                Path(output_file).parent.mkdir(parents=True, exist_ok=True)
+                handler = RotatingFileHandler(
+                    output_file,
+                    maxBytes=max_bytes,
+                    backupCount=backup_count,
+                    encoding="utf-8",
+                )
+            else:
+                handler = logging.StreamHandler(sys.stdout)
 
         # Set formatter
         formatter = StructuredLogFormatter(default_extra=default_extra)
@@ -247,27 +276,31 @@ class SystemLogger(IOrgan):
 
 def get_system_logger(
     name: str = "system",
-    level: int = logging.INFO,
+    level: int | str = logging.INFO,
     output_file: str | Path | None = None,
     default_extra: dict[str, Any] | None = None,
+    max_bytes: int = _DEFAULT_MAX_BYTES,
+    backup_count: int = _DEFAULT_BACKUP_COUNT,
 ) -> SystemLogger:
     """
     Get a configured SystemLogger instance
 
     Args:
         name: Logger name
-        level: Logging level
-        output_file: Output file path (None for stdout)
+        level: Logging level (int or string)
+        output_file: Output file path for rotating file handler (None = stdout)
         default_extra: Default extra fields
+        max_bytes: Max bytes per rotation file
+        backup_count: Number of backup files
 
     Returns:
         Configured SystemLogger instance
     """
-    handler: logging.Handler
-
-    if output_file:
-        handler = logging.FileHandler(output_file)
-    else:
-        handler = logging.StreamHandler(sys.stdout)
-
-    return SystemLogger(name=name, level=level, handler=handler, default_extra=default_extra)
+    return SystemLogger(
+        name=name,
+        level=level,
+        output_file=output_file,
+        default_extra=default_extra,
+        max_bytes=max_bytes,
+        backup_count=backup_count,
+    )

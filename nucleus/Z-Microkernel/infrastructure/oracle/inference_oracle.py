@@ -4,7 +4,7 @@ Type: Infrastructure
 Status: ACTIVE
 Layer: L1 (Kernel Infrastructure)
 Summary: Unified LLM Inference Oracle for the whole B-OS with Fallback.
-Version: 2.0.0 (Streaming & Tools)
+Version: 2.1.0 (Cognitive-Evolution)
 ---
 """
 from __future__ import annotations
@@ -32,6 +32,19 @@ class InferenceOracle:
         if cls._instance is None:
             cls._instance = cls()
         return cls._instance
+
+    def register_provider(self, provider_id: str, provider: Any, priority: int = 100):
+        """注册 Provider 并指定优先级 (数字越小优先级越高)。"""
+        self._providers[provider_id] = provider
+        if provider_id not in self._priority_list:
+            self._priority_list.append(provider_id)
+
+        # 保存优先级属性以便后续排序
+        if not hasattr(provider, "priority"):
+            provider.priority = priority
+
+        self._priority_list.sort(key=lambda pid: int(getattr(self._providers[pid], "priority", 100)))
+        _log.info(f"🔮 [InferenceOracle] Integrated provider: {provider_id} (Priority: {priority})")
 
     def _get_reranker(self) -> Any:
         """懒加载 Reranker 以避免循环依赖。"""
@@ -116,7 +129,6 @@ class InferenceOracle:
             
             # 检测是否为异步方法
             if hasattr(provider, "generate"):
-                # 如果是异步生成器或协程
                 if asyncio.iscoroutinefunction(provider.generate):
                     response = await provider.generate(prompt, **kwargs)
                 else:
@@ -126,7 +138,6 @@ class InferenceOracle:
                 usage = response.tokens_used if hasattr(response, "tokens_used") else {}
             
             elif hasattr(provider, "complete"):
-                # 兼容旧版同步/异步接口
                 if asyncio.iscoroutinefunction(provider.complete):
                     response = await provider.complete(prompt, **kwargs)
                 else:
