@@ -88,7 +88,7 @@ def run_metabolic_lifecycle():
 
     # --- Step 2: 研磨 (Digestion - 真实调用 Ollama) ---
     print("🧠 [Phase 2: 研磨] 启动本地算力进行动态语义拆解...")
-    print("   [System] 正在执行"智力插管"，注入 Z-Microkernel 拓扑...")
+    print('   [System] 正在执行"智力插管"，注入 Z-Microkernel 拓扑...')
     sub_particles = Digestor.digest(root, use_llm=True)
     print(f"   └─ 研磨完成。意图已分解为 {len(sub_particles)} 个智力碎片。\n")
 

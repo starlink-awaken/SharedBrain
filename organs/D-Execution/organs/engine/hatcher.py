@@ -22,6 +22,7 @@ from threading import RLock
 from typing import Any
 
 from nucleus.interfaces.swarm import TaskResult, WorkerHandle, WorkerState
+from nucleus.interfaces.worker_context import generate_possession_prompt
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from organs.D_Execution.organs.engine.retry_policy import (
     RetryExhaustedError,
@@ -1032,9 +1033,23 @@ class Hatcher(BaseMembrane):
             raise ValueError(
                 f"[Hatcher] agent_cli spore '{spore_id}' is missing the 'command' key."
             )
+
+        # FIX 5-STAR: Generate soul possession prompt for external agent
+        possession_prompt = generate_possession_prompt(
+            soul_path=soul_md_path,
+            context_file=context_file,
+            worker_id=worker_id,
+            role_id=spore_config.get("role_id", spore_id),
+            task_id=spore_config.get("task_id", f"task-{worker_id[:8]}"),
+            mcp_endpoint=mcp_endpoint,
+        )
+
+        # Inject possession prompt into task_prompt
+        full_prompt = f"{possession_prompt}\n\n---\n\n## Your Task\n{task_prompt}"
+
         if isinstance(raw_cmd, str):
             # Support {TASK_PROMPT} in agent_cli command strings
-            cmd = self._build_command(raw_cmd, task_prompt)
+            cmd = self._build_command(raw_cmd, full_prompt)
         else:
             cmd = list(raw_cmd)
 
