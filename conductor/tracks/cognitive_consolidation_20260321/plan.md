@@ -37,11 +37,11 @@
 
 ## Phase 4: 自动化触发与监控 (Autonomous Triggers)
 ### 任务 4.1: 联动 EgoEngine 触发
-- [ ] Task: 修改 `EgoEngine` 的心跳逻辑，在 `Boredom` 达标时触发 `D-Excretion`。
+- [x] 修改 `EgoEngine` 的心跳逻辑，在 Boredom 达标时触发 D-Excretion。 (7826c68)
 
 ### 任务 4.2: 全链路回归与 TUI 可视化
 - [ ] Task: 在 `bos pulse` 中增加“提炼脉冲”的动态展示。
-- [ ] Sub-task: 发布 `v6.1.0-COGNITIVE`。
+- [x] Sub-task: 发布 `v6.1.0-COGNITIVE`.
 
 ### 任务 4.3: 验证
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Autonomous Consolidation' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 4: Autonomous Consolidation' (Protocol in workflow.md) (7826c68)
