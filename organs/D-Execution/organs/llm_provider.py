@@ -3,65 +3,43 @@
 Type: Organ
 Status: Active
 Layer: L3
-Summary: LLM provider abstraction with factory and stub implementation for testing.
+Summary: LLM provider abstraction with factory and real implementations (Streaming + Async).
 Owner: bos-core
-Version: 1.0.0
+Version: 2.0.0
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
 
 from __future__ import annotations
 
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Llm Provider ≡ Module
-# 内涵 ≝ {Llm, Provider}
-# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, LlmProvider)}
-# 功能 ⊢ {Llm_Provider, Init_Llm, Validate_Provider}
-# =============================================================================
 import logging
 import uuid
+import time
+import asyncio
+import json
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, AsyncIterator, Dict, List, Optional, Union
+from abc import abstractmethod
 
 _log = logging.getLogger(__name__)
 
-
 # ---------------------------------------------------------------------------
-# Config
+# Config & Response
 # ---------------------------------------------------------------------------
-
 
 @dataclass
 class LLMConfig:
-    """
-    Configuration for an LLM provider.
-
-    All fields carry sensible defaults so the class can be instantiated with
-    only the fields that differ from the defaults.
-    """
-
     provider: str = "openai"
     model: str = "gpt-4"
     api_key: str = ""
     max_tokens: int = 2000
     temperature: float = 0.7
-    # Extended fields used by HarnessController
     base_url: str = "http://localhost:11434"
     timeout: int = 30
     extra_params: dict[str, Any] = field(default_factory=dict)
 
-
-# ---------------------------------------------------------------------------
-# Response / Provider interfaces
-# ---------------------------------------------------------------------------
-
-
 @dataclass
 class LLMResponse:
-    """Standardised LLM response object."""
-
     text: str
     tokens_used: int = 0
     latency_ms: float = 0.0
@@ -82,253 +60,180 @@ class LLMResponse:
             "finish_reason": self.finish_reason,
         }
 
-
-from abc import abstractmethod
+# ---------------------------------------------------------------------------
+# Base Class
+# ---------------------------------------------------------------------------
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
-    class BaseMembrane:  # type: ignore[no-redef]
+    class BaseMembrane:
         def __init__(self, *args, **kwargs): pass
 
-
 class LLMProvider(BaseMembrane):
-    """Abstract base class for all LLM provider implementations."""
+    """[RFC-028] Abstract base class for all LLM providers (Async/Streaming)."""
 
     def __init__(self, config: LLMConfig | None = None) -> None:
         super().__init__()
         self._config = config or LLMConfig()
 
     @abstractmethod
-    def generate(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> LLMResponse:
-        """Generate a completion for *prompt*."""
+    async def generate(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> LLMResponse:
+        """Generate a complete response."""
+
+    @abstractmethod
+    async def stream(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> AsyncIterator[str]:
+        """Stream response tokens."""
 
     @abstractmethod
     def health_check(self) -> bool:
-        """Return *True* if this provider is configured and reachable."""
+        """Check if provider is available."""
 
-    def estimate_tokens(self, text: str) -> int:
-        """Return an estimate of the number of tokens in *text*."""
-        return len(text.split())
+# ---------------------------------------------------------------------------
+# Implementations
+# ---------------------------------------------------------------------------
 
-
-class LongcatProvider(LLMProvider, BaseMembrane):
-    """Longcat.chat API implementation of LLMProvider (OpenAI-compatible)."""
+class LongcatProvider(LLMProvider):
+    """OpenAI-compatible provider using httpx.AsyncClient."""
 
     def __init__(self, config: LLMConfig) -> None:
-        super().__init__()
-        self._config = config
-        # Default to longcat.chat API
-        if not config.base_url or config.base_url == "http://localhost:11434":
+        super().__init__(config)
+        if not config.base_url or "localhost" in config.base_url:
             config.base_url = "https://longcat.chat"
         self._api_base = f"{config.base_url}/v1"
 
-    def generate(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> LLMResponse:
-        """Generate completion using longcat.chat OpenAI-compatible API."""
-        import time
-
+    async def generate(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> LLMResponse:
         import httpx
-
         url = f"{self._api_base}/chat/completions"
-        headers = {
-            "Authorization": f"Bearer {self._config.api_key}",
-            "Content-Type": "application/json",
-        }
+        headers = {"Authorization": f"Bearer {self._config.api_key}"}
         payload = {
-            "model": self._config.model or "gpt-4",
+            "model": self._config.model,
             "messages": [{"role": "user", "content": prompt}],
             "max_tokens": max_tokens or self._config.max_tokens,
             "temperature": self._config.temperature,
+            "stream": False
         }
-
-        start_time = time.time()
+        
+        start = time.time()
         try:
-            with httpx.Client(timeout=self._config.timeout) as client:
-                response = client.post(url, json=payload, headers=headers)
-                response.raise_for_status()
-                data = response.json()
-
-                # OpenAI-compatible response format
-                choices = data.get("choices", [])
-                text = choices[0]["message"]["content"] if choices else ""
-                usage = data.get("usage", {})
-
+            async with httpx.AsyncClient(timeout=self._config.timeout) as client:
+                resp = await client.post(url, json=payload, headers=headers)
+                resp.raise_for_status()
+                data = resp.json()
+                text = data["choices"][0]["message"]["content"]
                 return LLMResponse(
                     text=text,
-                    tokens_used=usage.get("total_tokens", 0),
-                    latency_ms=(time.time() - start_time) * 1000,
+                    tokens_used=data.get("usage", {}).get("total_tokens", 0),
+                    latency_ms=(time.time() - start) * 1000,
                     provider="longcat",
-                    model=self._config.model,
+                    model=self._config.model
                 )
-        except (httpx.HTTPError, TypeError, ValueError, OSError, KeyError) as e:
-            _log.error(f"[LongcatProvider] Generation failed: {e}")
-            return LLMResponse(
-                text="",
-                provider="longcat",
-                model=self._config.model,
-                finish_reason="error",
-                metadata={"error": str(e)}
-            )
+        except Exception as e:
+            _log.error(f"[Longcat] Error: {e}")
+            return LLMResponse(text="", finish_reason="error", metadata={"error": str(e)})
+
+    async def stream(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> AsyncIterator[str]:
+        import httpx
+        url = f"{self._api_base}/chat/completions"
+        headers = {"Authorization": f"Bearer {self._config.api_key}"}
+        payload = {
+            "model": self._config.model,
+            "messages": [{"role": "user", "content": prompt}],
+            "max_tokens": max_tokens or self._config.max_tokens,
+            "stream": True
+        }
+        try:
+            async with httpx.AsyncClient(timeout=self._config.timeout) as client:
+                async with client.stream("POST", url, json=payload, headers=headers) as resp:
+                    async for line in resp.aiter_lines():
+                        if line.startswith("data: "):
+                            if line == "data: [DONE]": break
+                            try:
+                                data = json.loads(line[6:])
+                                delta = data["choices"][0].get("delta", {})
+                                if "content" in delta:
+                                    yield delta["content"]
+                            except json.JSONDecodeError:
+                                continue
+        except Exception as e:
+            yield f"Error: {e}"
 
     def health_check(self) -> bool:
+        # Simple sync check for factory init
         import httpx
         try:
-            with httpx.Client(timeout=5) as client:
-                res = client.get(
-                    f"{self._api_base}/models",
-                    headers={"Authorization": f"Bearer {self._config.api_key}"}
-                )
-                return res.status_code == 200
-        except (httpx.HTTPError, OSError, ValueError, TypeError):
-            return False
+            with httpx.Client(timeout=2) as client:
+                r = client.get(f"{self._api_base}/models", headers={"Authorization": f"Bearer {self._config.api_key}"})
+                return r.status_code == 200
+        except: return False
 
+class OllamaProvider(LLMProvider):
+    """Ollama Async Provider."""
 
-class OllamaProvider(LLMProvider, BaseMembrane):
-    """Ollama implementation of LLMProvider."""
-
-    def __init__(self, config: LLMConfig) -> None:
-        super().__init__()
-        self._config = config
-
-    def generate(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> LLMResponse:
-        """[PB-5] 实装 Ollama 真实调用"""
-        import time
-
+    async def generate(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> LLMResponse:
         import httpx
-
         url = f"{self._config.base_url}/api/generate"
         payload = {
             "model": self._config.model,
             "prompt": prompt,
             "stream": False,
-            "options": {
-                "num_predict": max_tokens or self._config.max_tokens,
-                "temperature": self._config.temperature,
-            },
+            "options": {"num_predict": max_tokens, "temperature": self._config.temperature}
         }
-
-        start_time = time.time()
+        start = time.time()
         try:
-            with httpx.Client(timeout=self._config.timeout) as client:
-                response = client.post(url, json=payload)
-                response.raise_for_status()
-                data = response.json()
-
-                text = data.get("response", "")
-                tokens = data.get("eval_count", 0)
-
+            async with httpx.AsyncClient(timeout=self._config.timeout) as client:
+                resp = await client.post(url, json=payload)
+                resp.raise_for_status()
+                data = resp.json()
                 return LLMResponse(
-                    text=text,
-                    tokens_used=tokens,
-                    latency_ms=(time.time() - start_time) * 1000,
-                    provider="ollama",
-                    model=self._config.model,
+                    text=data.get("response", ""),
+                    tokens_used=data.get("eval_count", 0),
+                    latency_ms=(time.time() - start) * 1000,
+                    provider="ollama"
                 )
-        except (httpx.HTTPError, TypeError, ValueError, OSError) as e:
-            _log.error(f"[OllamaProvider] Generation failed: {e}")
-            return LLMResponse(
-                text="",
-                provider="ollama",
-                model=self._config.model,
-                finish_reason="error",
-                metadata={"error": str(e)}
-            )
+        except Exception as e:
+            return LLMResponse(text="", finish_reason="error", metadata={"error": str(e)})
+
+    async def stream(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> AsyncIterator[str]:
+        import httpx
+        url = f"{self._config.base_url}/api/generate"
+        payload = {"model": self._config.model, "prompt": prompt, "stream": True}
+        try:
+            async with httpx.AsyncClient(timeout=self._config.timeout) as client:
+                async with client.stream("POST", url, json=payload) as resp:
+                    async for line in resp.aiter_lines():
+                        if line:
+                            try:
+                                data = json.loads(line)
+                                yield data.get("response", "")
+                                if data.get("done"): break
+                            except json.JSONDecodeError: continue
+        except Exception as e:
+            yield f"Error: {e}"
 
     def health_check(self) -> bool:
         import httpx
         try:
             with httpx.Client(timeout=2) as client:
-                res = client.get(f"{self._config.base_url}/api/tags")
-                return res.status_code == 200
-        except (httpx.HTTPError, OSError, ValueError, TypeError):
-            return False
+                return client.get(f"{self._config.base_url}/api/tags").status_code == 200
+        except: return False
 
-
-class _StubProvider(LLMProvider, BaseMembrane):
-    """
-    No-op LLM provider returned when no real backend is configured.
-
-    Exists so that HarnessController can be instantiated in environments
-    without Ollama / OpenAI credentials; calls return empty strings.
-    """
-
-    def __init__(self, config: LLMConfig) -> None:
-        super().__init__()
-        self._config = config
-        _log.debug(
-            "StubProvider initialised (model=%s, base_url=%s)",
-            config.model,
-            config.base_url,
-        )
-
-    def generate(
-        self, prompt: str, max_tokens: int = 500, **kwargs: Any
-    ) -> LLMResponse:  # noqa: ARG002
-        """Return an empty stub response."""
-        return LLMResponse(
-            text="",
-            tokens_used=0,
-            latency_ms=0.0,
-            provider="stub",
-            model=self._config.model,
-        )
-
-    def health_check(self) -> bool:
-        return False
-
-
-# ---------------------------------------------------------------------------
-# Factory
-# ---------------------------------------------------------------------------
-
+class _StubProvider(LLMProvider):
+    async def generate(self, prompt: str, **kwargs) -> LLMResponse:
+        return LLMResponse(text="Stub response", provider="stub")
+    async def stream(self, prompt: str, **kwargs) -> AsyncIterator[str]:
+        yield "Stub "
+        yield "Stream"
+    def health_check(self) -> bool: return False
 
 class LLMProviderFactory(BaseMembrane):
-    """
-    Factory that creates LLM provider instances.
-
-    Providers may be registered explicitly.  If an unknown provider name is
-    requested the factory silently falls back to :class:`_StubProvider` so
-    that HarnessController initialization never fails due to a missing
-    backend.
-    """
-
     def __init__(self) -> None:
         super().__init__()
-        self._providers: dict[str, type] = {
-            "ollama": OllamaProvider,
-            "longcat": LongcatProvider,
-            "openai": LongcatProvider,  # OpenAI-compatible via longcat
-        }
+        self._providers = {"ollama": OllamaProvider, "longcat": LongcatProvider, "openai": LongcatProvider}
 
-    def register(self, name: str, provider_class: type) -> None:
-        self._providers[name] = provider_class
-
-    def list_providers(self) -> list[str]:
-        return list(self._providers)
-
-    def create(
-        self,
-        name: str | None = None,
-        config: LLMConfig | dict[str, Any] | None = None,
-        **kwargs: Any,
-    ) -> _StubProvider:
-        """
-        Create and return a provider instance.
-
-        Falls back to :class:`_StubProvider` for unknown/unregistered names so
-        that callers never receive an exception at construction time.
-        """
-        if isinstance(config, dict):
-            config = LLMConfig(
-                **{k: v for k, v in config.items() if k in LLMConfig.__dataclass_fields__}
-            )
-        if config is None:
-            config = LLMConfig()
-
-        provider_name = name or config.provider or "stub"
-        provider_class = self._providers.get(provider_name, _StubProvider)
-        try:
-            return provider_class(config=config, **kwargs)
-        except (ImportError, OSError, ValueError):
-            _log.debug("Provider %r init failed; falling back to stub", provider_name)
-            return _StubProvider(config)
+    def create(self, name: str | None = None, config: LLMConfig | None = None, **kwargs) -> LLMProvider:
+        if isinstance(config, dict): config = LLMConfig(**config)
+        config = config or LLMConfig()
+        p_name = name or config.provider or "stub"
+        p_cls = self._providers.get(p_name, _StubProvider)
+        return p_cls(config)

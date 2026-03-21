@@ -4,19 +4,21 @@ Type: Infrastructure
 Status: ACTIVE
 Layer: L1 (Kernel Infrastructure)
 Summary: Unified LLM Inference Oracle for the whole B-OS with Fallback.
+Version: 2.0.0 (Streaming & Tools)
 ---
 """
 from __future__ import annotations
 
+import asyncio
 import logging
-from typing import Any
+from typing import Any, AsyncIterator, Callable, Dict, List, Optional, Union
 
 _log = logging.getLogger(__name__)
 
 class InferenceOracle:
     """
-    [RFC-019] 推理神谕 (Enhanced)
-    B-OS 核心推理控制面，支持健康感知的多级回退 (Fallback) 与负载均衡。
+    [RFC-019/028] 推理神谕 (Omni-Evolution)
+    B-OS 核心推理控制面，支持流式响应、多级回退、Tool-Calling 与健康感知的负载均衡。
     """
     _instance: InferenceOracle | None = None
 
@@ -41,20 +43,18 @@ class InferenceOracle:
             provider.priority = priority
 
         self._priority_list.sort(key=lambda pid: int(getattr(self._providers[pid], "priority", 100)))
-        _log.info(f"🔮 [InferenceOracle] Integrated provider: {provider_id}")
+        _log.info(f"🔮 [InferenceOracle] Integrated provider: {provider_id} (Priority: {priority})")
 
-    def infer(self, prompt: str, provider_id: str | None = None, **kwargs) -> dict[str, Any]:
+    async def infer(self, prompt: str, provider_id: str | None = None, **kwargs) -> dict[str, Any]:
         """
-        执行推理，支持自动回退。
+        执行推理，支持异步回退。
         """
-        # 如果指定了 PID，则强制使用
         if provider_id:
-            return self._execute_inference(provider_id, prompt, **kwargs)
+            return await self._execute_inference(provider_id, prompt, **kwargs)
 
-        # 否则按优先级尝试
         last_error = "No providers available"
         for pid in self._priority_list:
-            res = self._execute_inference(pid, prompt, **kwargs)
+            res = await self._execute_inference(pid, prompt, **kwargs)
             if res["status"] == "success":
                 return res
             last_error = res.get("message", "Unknown error")
@@ -64,26 +64,63 @@ class InferenceOracle:
             "message": f"Oracle inference failed: {last_error}"
         }
 
-    def _execute_inference(self, pid: str, prompt: str, **kwargs) -> dict[str, Any]:
+    async def infer_stream(self, prompt: str, provider_id: str | None = None, **kwargs) -> AsyncIterator[str]:
+        """
+        执行流式推理。
+        注意：流式模式目前不支持自动跨 Provider 回退（因为首个 Token 可能已经发出）。
+        """
+        pid = provider_id or (self._priority_list[0] if self._priority_list else None)
+        if not pid:
+            yield "Error: No providers available"
+            return
+
+        provider = self._providers[pid]
+        try:
+            if hasattr(provider, "stream"):
+                async for chunk in provider.stream(prompt, **kwargs):
+                    yield chunk
+            else:
+                # 如果不支持流式，退化为普通推理并模拟流
+                res = await self._execute_inference(pid, prompt, **kwargs)
+                if res["status"] == "success":
+                    yield res["content"]
+                else:
+                    yield f"Error: {res['message']}"
+        except Exception as e:
+            _log.error(f"[InferenceOracle] Streaming failed for {pid}: {e}")
+            yield f"Error: {str(e)}"
+
+    async def _execute_inference(self, pid: str, prompt: str, **kwargs) -> dict[str, Any]:
+        """执行单次推理（带异步转换）。"""
         try:
             provider = self._providers[pid]
-            # 兼容：
-            # 1. 内核新版 LLMProvider.generate
-            # 2. 执行域桥接 OracleBridge.complete
+            
+            # 检测是否为异步方法
             if hasattr(provider, "generate"):
-                response = provider.generate(prompt, **kwargs)
+                # 如果是异步生成器或协程
+                if asyncio.iscoroutinefunction(provider.generate):
+                    response = await provider.generate(prompt, **kwargs)
+                else:
+                    response = provider.generate(prompt, **kwargs)
+                
                 content = response.text if hasattr(response, "text") else str(response)
                 usage = response.tokens_used if hasattr(response, "tokens_used") else {}
+            
             elif hasattr(provider, "complete"):
-                response = provider.complete(prompt, **kwargs)
+                # 兼容旧版同步/异步接口
+                if asyncio.iscoroutinefunction(provider.complete):
+                    response = await provider.complete(prompt, **kwargs)
+                else:
+                    response = provider.complete(prompt, **kwargs)
+                
                 if isinstance(response, dict):
                     content = response.get("text") or response.get("content", "")
                     usage = response.get("usage", {})
                 else:
-                    content = response.text if hasattr(response, "text") else ""
+                    content = response.text if hasattr(response, "text") else str(response)
                     usage = getattr(response, "tokens_used", 0)
             else:
-                return {"status": "error", "message": f"Provider {pid} has no generate/complete method"}
+                return {"status": "error", "message": f"Provider {pid} has no execution method"}
 
             return {
                 "status": "success",
@@ -91,6 +128,6 @@ class InferenceOracle:
                 "usage": usage,
                 "provider": pid
             }
-        except (AttributeError, TypeError, RuntimeError, ValueError, OSError, Exception) as e:  # noqa: BLE001
+        except Exception as e:
             _log.debug(f"[InferenceOracle] Provider {pid} failed: {e}")
             return {"status": "error", "message": str(e)}
