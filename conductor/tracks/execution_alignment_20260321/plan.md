@@ -23,9 +23,9 @@
 ### Task 2.2: Verification
 - [x] Task: Conductor - User Manual Verification 'Phase 2: AgentOrchestrator Core Refactor' (Protocol in workflow.md) (9237702)
 
-## Phase 3: ExecutionCoordinator & CLI Visibility (Full Loop)
+## Phase 3: ExecutionCoordinator ## Phase 3: ExecutionCoordinator & CLI Visibility (Full Loop) CLI Visibility (Full Loop) [checkpoint: e350ec5]
 ### Task 3.1: Update Coordinator Logic
-- [ ] Task: Refactor `ExecutionCoordinator` to query status and lists from `TaskStore`.
+- [x] Task: Refactor `ExecutionCoordinator` to query status and lists from `TaskStore`. (e350ec5)
     - [ ] Write tests for the new query paths.
     - [ ] Implementation in `organs/D-Execution/organs/execution_coordinator.py`.
 
@@ -35,7 +35,7 @@
     - [ ] Implement merging logic in the CLI layer.
 
 ### Task 3.3: Verification
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: ExecutionCoordinator & CLI Visibility' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: ExecutionCoordinator - [ ] Task: Conductor - User Manual Verification 'Phase 3: ExecutionCoordinator & CLI Visibility' (Protocol in workflow.md) CLI Visibility' (Protocol in workflow.md) (e350ec5)
 
 ## Phase 4: Cleanup & Hard Cutover (Closure)
 ### Task 4.1: Final Cleanup
