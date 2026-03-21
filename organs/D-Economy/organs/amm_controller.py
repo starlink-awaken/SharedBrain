@@ -77,19 +77,70 @@ class AMMPool:
         reserve_token: float = 10_000.0,
         fee_rate: float = DEFAULT_FEE_RATE,
         energy_ledger: object | None = None,
+        db_path: str = "data/db/core/economy_state.db"
     ) -> None:
         if reserve_eu <= 0 or reserve_token <= 0:
             raise ValueError("Initial reserves must be positive")
         self.token_name = token_name
-        self.reserve_eu = reserve_eu
-        self.reserve_token = reserve_token
         self.fee_rate = fee_rate
         self._energy_ledger = energy_ledger
-        self._total_lp_shares: float = math.sqrt(reserve_eu * reserve_token)
+        
+        # [RFC-032] AMM 物理持久化
+        import os
+        import sqlite3
+        self.db_path = db_path
+        if self.db_path != ":memory:":
+            os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
+            
+        self._init_db()
+        loaded = self._load_state()
+        
+        if not loaded:
+            self.reserve_eu = reserve_eu
+            self.reserve_token = reserve_token
+            self._total_lp_shares = math.sqrt(reserve_eu * reserve_token)
+            self._save_state()
+        
         _log.info(
-            "AMMPool [%s] initialised  EU=%.2f  TOKEN=%.2f  k=%.2f",
-            token_name, reserve_eu, reserve_token, self.invariant,
+            "AMMPool [%s] initialised (Loaded=%s) EU=%.2f  TOKEN=%.2f  k=%.2f",
+            token_name, loaded, self.reserve_eu, self.reserve_token, self.invariant,
         )
+
+    def _init_db(self):
+        import sqlite3
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS amm_pools (
+                    token_name TEXT PRIMARY KEY,
+                    reserve_eu REAL NOT NULL,
+                    reserve_token REAL NOT NULL,
+                    total_lp_shares REAL NOT NULL,
+                    last_updated REAL NOT NULL
+                )
+            """)
+            conn.commit()
+
+    def _load_state(self) -> bool:
+        import sqlite3
+        with sqlite3.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            row = conn.execute("SELECT * FROM amm_pools WHERE token_name = ?", (self.token_name,)).fetchone()
+            if row:
+                self.reserve_eu = row["reserve_eu"]
+                self.reserve_token = row["reserve_token"]
+                self._total_lp_shares = row["total_lp_shares"]
+                return True
+        return False
+
+    def _save_state(self):
+        import sqlite3
+        import time
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute("""
+                INSERT OR REPLACE INTO amm_pools (token_name, reserve_eu, reserve_token, total_lp_shares, last_updated)
+                VALUES (?, ?, ?, ?, ?)
+            """, (self.token_name, self.reserve_eu, self.reserve_token, self._total_lp_shares, time.time()))
+            conn.commit()
 
     # ── Read-only properties ──────────────────────────────────────────────
 
@@ -144,6 +195,7 @@ class AMMPool:
 
         self.reserve_eu += net_in
         self.reserve_token -= amount_out
+        self._save_state()  # [RFC-032]
 
         return SwapResult(
             amount_in=amount,
@@ -165,6 +217,7 @@ class AMMPool:
 
         self.reserve_token += net_in
         self.reserve_eu -= amount_out
+        self._save_state()  # [RFC-032]
 
         return SwapResult(
             amount_in=amount,
@@ -189,6 +242,7 @@ class AMMPool:
         self.reserve_eu += eu
         self.reserve_token += tokens
         self._total_lp_shares += share_minted
+        self._save_state()  # [RFC-032]
 
         return LPShare(
             eu_deposited=eu,

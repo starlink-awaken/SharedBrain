@@ -14,14 +14,14 @@
 
 ## Phase 2: 经济域状态持久化 (Persistence)
 ### 任务 2.1: 实装 AMM 物理存储
-- [ ] Task: 修改 `organs/D-Economy/organs/amm_controller.py`，接入 `SQLiteRelationalProvider`。
-- [ ] Sub-task: 实装 `AMMPool.save_state()` 和 `AMMPool.load_state()`。
+- [x] Task: 修改 `organs/D-Economy/organs/amm_controller.py`，接入 `SQLiteRelationalProvider`。
+- [x] Sub-task: 实装 `AMMPool.save_state()` 和 `AMMPool.load_state()`。
 
 ### 任务 2.2: 交易原子性验证
-- [ ] Task: 编写集成测试，模拟 Swap 过程中途宕机，验证状态恢复的一致性。
+- [x] Task: 编写集成测试，模拟 Swap 过程中途宕机，验证状态恢复的一致性。
 
 ### 任务 2.3: 验证
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Economic Reality' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Economic Reality' (Protocol in workflow.md)
 
 ## Phase 3: 熵增监控与反馈回路 (Governance)
 ### 任务 3.1: 实现 Debt Gating 机制
