@@ -14,15 +14,15 @@
 
 ## Phase 2: 语义重排序与压缩 (Reranker Pipeline)
 ### 任务 2.1: 实现 Hybrid Reranker
-- [ ] Task: 编写 `organs/D-Execution/organs/engine/reranker.py`。
-- [ ] Sub-task: 对接 Ollama 的 BGE 接口与 GPT-4o 的 Ranking Prompt。
-- [ ] Sub-task: 实现根据 `estimated_eu` 的动态策略分发。
+- [x] 编写 `organs/D-Execution/organs/engine/reranker.py` (3b5652e)
+- [x] 对接 Ollama 的 BGE 接口与 GPT-4o 的 Ranking Prompt.
+- [x] 实现根据 `estimated_eu` 的动态策略分发.
 
 ### 任务 2.2: 集成到 InferenceOracle
-- [ ] Task: 修改 `InferenceOracle`，在 `infer` 前注入 Reranker 过滤层。
+- [x] Task: 修改 `InferenceOracle`，在 `infer` 前注入 Reranker 过滤层 (3b5652e)
 
 ### 任务 2.3: 验证
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Reranker Pipeline' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Reranker Pipeline' (Protocol in workflow.md) (3b5652e)
 
 ## Phase 3: 经验记忆闭环 (Experience Loop)
 ### 任务 3.1: 修复补丁逆向提炼
