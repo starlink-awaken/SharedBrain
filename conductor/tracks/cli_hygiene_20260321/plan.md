@@ -11,16 +11,16 @@
 
 ## Phase 2: Uptime & Version UX (DEBT-007)
 ### Task 2.1: Enhance Uptime logic
-- [ ] Task: Modify `bin/bos_cli/daemon_cmd.py` to handle null uptime and implement local `psutil` fallback.
-- [ ] Sub-task: Implement a `format_duration` helper for human-readable output.
-- [ ] Sub-task: Add `rich` styling to the status output.
+- [x] Task: Modify `bin/bos_cli/daemon_cmd.py` to handle null uptime and implement local `psutil` fallback. (8c3c1de)
+- [x] Sub-task: Implement a `format_duration` helper.
+- [x] Sub-task: Add `rich` styling to the status output.
 
 ### Task 2.2: Implement Version Consistency Check
-- [ ] Task: Compare CLI version with Daemon version in `handle_daemon_status`.
-- [ ] Sub-task: Print a clear warning if a version mismatch is detected.
+- [x] Task: Compare CLI version with Daemon version in `handle_daemon_status`. (8c3c1de)
+- [x] Sub-task: Print a clear warning if a version mismatch is detected.
 
 ### Task 2.3: Verification
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Uptime & Version UX' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Uptime - [ ] Task: Conductor - User Manual Verification 'Phase 2: Uptime & Version UX' (Protocol in workflow.md) Version UX' (Protocol in workflow.md) (8c3c1de)
 
 ## Phase 3: Cleanup & Closure
 ### Task 3.1: Final Regression & Documentation
