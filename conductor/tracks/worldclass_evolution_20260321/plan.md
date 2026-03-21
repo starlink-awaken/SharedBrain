@@ -24,14 +24,14 @@
 
 ## Phase 3: 架构硬化与形式化扫描 (Structural Integrity)
 ### 任务 3.1: 状态机形式化扫描
-- [ ] Task: 对 `TaskStore` 的状态流转逻辑进行单元级不变量校验 (Invariant Check)。
+- [x] 对 `TaskStore` 的状态流转逻辑进行单元级不变量校验 (Invariant Check). (b8f785f)
 - [ ] Sub-task: 编写基于属性的测试 (Property-based Testing) 覆盖 `FederationRouter`。
 
 ### 任务 3.2: P2P 稳定性加固
-- [ ] Task: 优化 DHT 节点发现逻辑，实装指数退避的种子节点重连。
+- [x] 优化 DHT 节点发现逻辑，实装指数退避的种子节点重连。 (b8f785f)
 
 ### 任务 3.3: 验证
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Structural Integrity' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Structural Integrity' (Protocol in workflow.md) (b8f785f)
 
 ## Phase 4: 集群级全场景闭环 (Enterprise Swarm)
 ### 任务 4.1: 全链路压力测试
