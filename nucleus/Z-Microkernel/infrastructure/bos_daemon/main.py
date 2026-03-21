@@ -342,6 +342,14 @@ class BosDaemon:
     def start(self) -> None:
         """Initialise subsystems and enter the main loop."""
         _log.info("B-OS Daemon v%s starting…", _VERSION)
+        
+        # --- [RFC-034] 启动 Prometheus 监控暴露层 ---
+        try:
+            from organs.D_Monitoring.organs.grafana_exporter import GrafanaExporter
+            exporter = GrafanaExporter.get_instance(port=int(os.environ.get("BOS_PROMETHEUS_PORT", "9090")))
+            exporter.start()
+        except ImportError as e:
+            _log.warning(f"⚠️ [Daemon] GrafanaExporter unavailable (monitoring skipped): {e}")
 
         # Initialise OpenTelemetry tracing (OPS-OTel-01)
         # NoOp fallback if opentelemetry-sdk is not installed

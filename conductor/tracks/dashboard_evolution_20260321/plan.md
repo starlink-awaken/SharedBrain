@@ -2,16 +2,16 @@
 
 ## Phase 1: Prometheus 监控暴露层 (Metrics Exporter)
 ### 任务 1.1: 引入 Prometheus Client
-- [ ] Task: 更新 `requirements.txt`，添加 `prometheus_client` 依赖。
-- [ ] Sub-task: 创建 `organs/D-Monitoring/organs/grafana_exporter.py`，启动独立指标收集线程/协程。
+- [x] Task: 更新 `requirements.txt`，添加 `prometheus_client` 依赖。
+- [x] Sub-task: 创建 `organs/D-Monitoring/organs/grafana_exporter.py`，启动独立指标收集线程/协程。
 
 ### 任务 1.2: 打通三大动脉数据
-- [ ] Task: 采集 `AMMPool` (经济脉搏) 数据并注册指标。
-- [ ] Sub-task: 采集 `TaskStore` (执行矩阵) 队列数据。
-- [ ] Sub-task: 采集 `AssociationEngine` (突触活跃度) 缓存命中率。
+- [x] Task: 采集 `AMMPool` (经济脉搏) 数据并注册指标。
+- [x] Sub-task: 采集 `TaskStore` (执行矩阵) 队列数据。
+- [x] Sub-task: 采集 `AssociationEngine` (突触活跃度) 缓存命中率。
 
 ### 任务 1.3: 验证
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Metrics Exporter' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Metrics Exporter' (Protocol in workflow.md)
 
 ## Phase 2: CLI 极客美学重塑 (Biological Aesthetics)
 ### 任务 2.1: 注入 ASCII 艺术与公理

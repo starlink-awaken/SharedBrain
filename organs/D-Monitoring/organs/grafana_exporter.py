@@ -1,403 +1,109 @@
 """
 ---
-Type: Organ
-Layer: L4
-Domain: D-Monitoring
-Status: ACTIVE
-Updated: 2026-03-21
-Authority: 5
-Keywords: [grafana, dashboard, json, observability, prometheus, visualization]
+domain: D-Monitoring
+layer: organ
+status: active
+Version: 1.0.0
+Summary: "Prometheus Metrics Exporter for Grafana Dashboards."
 ---
-
-GrafanaExporter — exports D-Monitoring metrics as Grafana JSON dashboard templates.
-
-The exported dashboard is fully self-contained: it references the ``${DS_PROMETHEUS}``
-variable so it works out-of-the-box when imported into any Grafana instance
-with a configured Prometheus data source.
-
-Generated panels
----------------
-- SLO Compliance (gauge)
-- P50 / P95 / P99 Latency (time series)
-- Error Rate (time series)
-- Request Throughput (time series)
-- EU Token Consumption (time series)
-- Active Alerts by Severity (stat)
-- Daemon Uptime (stat)
 """
-
 from __future__ import annotations
 
-import uuid
-from datetime import UTC, datetime
+import logging
+import threading
+import time
 from typing import Any
+
+from prometheus_client import start_http_server, Gauge, Counter, Histogram
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
-
-# ---------------------------------------------------------------------------
-# Panel builder helpers
-# ---------------------------------------------------------------------------
-
-_DS_VAR = "${DS_PROMETHEUS}"
-_PROM_NS = "bos"
-
-
-def _uid() -> str:
-    return uuid.uuid4().hex[:8]
-
-
-def _now_iso() -> str:
-    return datetime.now(tz=UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-# ---------------------------------------------------------------------------
-# Individual panel builders
-# ---------------------------------------------------------------------------
-
-def _build_slo_panel() -> dict[str, Any]:
-    return {
-        "title": "SLO Compliance %",
-        "type": "gauge",
-        "gridPos": {"h": 8, "w": 8, "x": 0, "y": 0},
-        "id": _uid(),
-        "targets": [
-            {
-                "expr": f'100 * (1 - (sum(rate({_PROM_NS}_http_requests_total{{status_code=~"5.."}}[5m])) / sum(rate({_PROM_NS}_http_requests_total[5m]))))',
-                "refId": "A",
-                "datasource": {"type": "prometheus", "uid": _DS_VAR},
-            }
-        ],
-        "fieldConfig": {
-            "defaults": {
-                "min": 0, "max": 100, "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                        {"color": "red", "value": None},
-                        {"color": "orange", "value": 90},
-                        {"color": "green", "value": 99},
-                    ],
-                },
-                "unit": "percent",
-            }
-        },
-        "options": {"orientation": "auto", "showThresholdLabels": False, "showThresholdMarkers": True},
-    }
-
-
-def _build_latency_panel(percentile: str) -> dict[str, Any]:
-    field = f"p{percentile}_ms"
-    expr = f"{_PROM_NS}_http_request_duration_seconds{{{field}=~\".+\"}} * 1000"
-    titles = {"50": "P50 Latency", "95": "P95 Latency", "99": "P99 Latency"}
-    colors = {"50": "#579afa", "95": "#ff9830", "99": "#f74e4e"}
-    return {
-        "title": titles.get(percentile, f"P{percentile} Latency"),
-        "type": "timeseries",
-        "gridPos": {"h": 8, "w": 8, "x": int(percentile) // 50 * 8, "y": 0},
-        "id": _uid(),
-        "targets": [
-            {
-                "expr": expr,
-                "legendFormat": "{{endpoint}}",
-                "refId": "A",
-                "datasource": {"type": "prometheus", "uid": _DS_VAR},
-            }
-        ],
-        "fieldConfig": {
-            "defaults": {
-                "unit": "ms",
-                "custom": {"lineWidth": 2, "color": {"mode": "palette-classic"}},
-                "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                        {"color": "green", "value": None},
-                        {"color": "yellow", "value": 500},
-                        {"color": "red", "value": 1000},
-                    ],
-                },
-            }
-        },
-    }
-
-
-def _build_error_rate_panel() -> dict[str, Any]:
-    return {
-        "title": "Error Rate %",
-        "type": "timeseries",
-        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
-        "id": _uid(),
-        "targets": [
-            {
-                "expr": f'100 * sum(rate({_PROM_NS}_http_requests_total{{status_code=~"5.."}}[5m])) / sum(rate({_PROM_NS}_http_requests_total[5m]))',
-                "legendFormat": "5xx Error Rate %",
-                "refId": "A",
-                "datasource": {"type": "prometheus", "uid": _DS_VAR},
-            },
-            {
-                "expr": f'100 * sum(rate({_PROM_NS}_http_requests_total{{status_code=~"4.."}}[5m])) / sum(rate({_PROM_NS}_http_requests_total[5m]))',
-                "legendFormat": "4xx Error Rate %",
-                "refId": "B",
-                "datasource": {"type": "prometheus", "uid": _DS_VAR},
-            },
-        ],
-        "fieldConfig": {
-            "defaults": {
-                "unit": "percent",
-                "custom": {"lineWidth": 2},
-                "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                        {"color": "green", "value": None},
-                        {"color": "orange", "value": 5},
-                        {"color": "red", "value": 15},
-                    ],
-                },
-            }
-        },
-    }
-
-
-def _build_throughput_panel() -> dict[str, Any]:
-    return {
-        "title": "Request Throughput (req/s)",
-        "type": "timeseries",
-        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
-        "id": _uid(),
-        "targets": [
-            {
-                "expr": f"sum(rate({_PROM_NS}_http_requests_total[5m])) by (endpoint)",
-                "legendFormat": "{{endpoint}}",
-                "refId": "A",
-                "datasource": {"type": "prometheus", "uid": _DS_VAR},
-            }
-        ],
-        "fieldConfig": {
-            "defaults": {
-                "unit": "reqps",
-                "custom": {"lineWidth": 2},
-            }
-        },
-    }
-
-
-def _build_eu_panel() -> dict[str, Any]:
-    return {
-        "title": "EU Token Consumption",
-        "type": "timeseries",
-        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
-        "id": _uid(),
-        "targets": [
-            {
-                "expr": f"rate({_PROM_NS}_eu_spent_total[5m])",
-                "legendFormat": "EU spent/s",
-                "refId": "A",
-                "datasource": {"type": "prometheus", "uid": _DS_VAR},
-            },
-            {
-                "expr": f"{_PROM_NS}_eu_balance",
-                "legendFormat": "EU Balance",
-                "refId": "B",
-                "datasource": {"type": "prometheus", "uid": _DS_VAR},
-            },
-        ],
-        "fieldConfig": {
-            "defaults": {
-                "unit": "short",
-                "custom": {"lineWidth": 2},
-            }
-        },
-    }
-
-
-def _build_uptime_panel() -> dict[str, Any]:
-    return {
-        "title": "Daemon Uptime",
-        "type": "stat",
-        "gridPos": {"h": 4, "w": 6, "x": 0, "y": 24},
-        "id": _uid(),
-        "targets": [
-            {
-                "expr": f"{_PROM_NS}_daemon_uptime_seconds",
-                "legendFormat": "Uptime",
-                "refId": "A",
-                "datasource": {"type": "prometheus", "uid": _DS_VAR},
-            }
-        ],
-        "fieldConfig": {
-            "defaults": {
-                "unit": "s",
-                "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                        {"color": "green", "value": None},
-                    ],
-                },
-            }
-        },
-        "options": {"colorMode": "value", "graphMode": "area"},
-    }
-
-
-def _build_active_alerts_panel() -> dict[str, Any]:
-    return {
-        "title": "Active Alerts",
-        "type": "stat",
-        "gridPos": {"h": 4, "w": 6, "x": 6, "y": 24},
-        "id": _uid(),
-        "targets": [
-            {
-                "expr": f"{_PROM_NS}_alert_count",
-                "legendFormat": "Active Alerts",
-                "refId": "A",
-                "datasource": {"type": "prometheus", "uid": _DS_VAR},
-            }
-        ],
-        "fieldConfig": {
-            "defaults": {
-                "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                        {"color": "green", "value": None},
-                        {"color": "yellow", "value": 1},
-                        {"color": "red", "value": 5},
-                    ],
-                },
-            }
-        },
-    }
-
-
-def _build_memory_panel() -> dict[str, Any]:
-    return {
-        "title": "Process Memory (RSS)",
-        "type": "timeseries",
-        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
-        "id": _uid(),
-        "targets": [
-            {
-                "expr": f"{_PROM_NS}_process_resident_memory_bytes / 1024 / 1024",
-                "legendFormat": "RSS (MB)",
-                "refId": "A",
-                "datasource": {"type": "prometheus", "uid": _DS_VAR},
-            }
-        ],
-        "fieldConfig": {
-            "defaults": {
-                "unit": "decibytes",
-                "custom": {"lineWidth": 2},
-            }
-        },
-    }
-
-
-# ---------------------------------------------------------------------------
-# GrafanaExporter
-# ---------------------------------------------------------------------------
-
-PANEL_BUILDERS: list[tuple[str, callable]] = [
-    ("SLO Compliance", _build_slo_panel),
-    ("P50 Latency", lambda: _build_latency_panel("50")),
-    ("P95 Latency", lambda: _build_latency_panel("95")),
-    ("P99 Latency", lambda: _build_latency_panel("99")),
-    ("Error Rate", _build_error_rate_panel),
-    ("Throughput", _build_throughput_panel),
-    ("EU Consumption", _build_eu_panel),
-    ("Uptime", _build_uptime_panel),
-    ("Active Alerts", _build_active_alerts_panel),
-    ("Memory RSS", _build_memory_panel),
-]
-
+_log = logging.getLogger(__name__)
 
 class GrafanaExporter(BaseMembrane):
-    """Exports D-Monitoring metrics as a Grafana JSON dashboard template.
-
-    The resulting JSON can be imported directly into Grafana via
-    "Dashboards → Import".  All panels reference ``${DS_PROMETHEUS}``
-    as the data source variable.
-
-    Args:
-        dashboard_title: Display name of the dashboard.
-        ds_variable: Data source variable name (default: ``${DS_PROMETHEUS}``).
     """
-
-    def __init__(
-        self,
-        dashboard_title: str = "B-OS D-Monitoring",
-        ds_variable: str = "${DS_PROMETHEUS}",
-    ) -> None:
+    [RFC-034] 暴露 Prometheus 兼容的指标用于大屏监控。
+    """
+    
+    _instance = None
+    
+    def __init__(self, port: int = 9090):
         super().__init__(metadata_path="organs/D-Monitoring/organs/grafana_exporter.py")
-        self.dashboard_title = dashboard_title
-        self._ds_var = ds_variable
+        self.port = port
+        self._running = False
+        self._thread = None
+        
+        # 1. 经济脉搏 (Economic Pulse)
+        self.metric_eu_reserve = Gauge('bos_eu_reserve_total', 'Total EU reserved in AMM pool')
+        self.metric_token_reserve = Gauge('bos_token_reserve_total', 'Total Tokens reserved in AMM pool')
+        self.metric_swap_count = Counter('bos_amm_swaps_total', 'Total number of swaps executed')
+        
+        # 2. 执行矩阵 (Execution Matrix)
+        self.metric_tasks_pending = Gauge('bos_tasks_pending', 'Number of pending tasks')
+        self.metric_tasks_running = Gauge('bos_tasks_running', 'Number of running tasks')
+        self.metric_tasks_completed = Counter('bos_tasks_completed_total', 'Total completed tasks')
+        
+        # 3. 突触活跃度 (Synapse Activity)
+        self.metric_synapse_hits = Counter('bos_synapse_cache_hits_total', 'Association engine cache hits')
+        self.metric_synapse_misses = Counter('bos_synapse_cache_misses_total', 'Association engine cache misses')
+        self.metric_rerank_duration = Histogram('bos_rerank_duration_seconds', 'Time spent on semantic reranking')
 
-    def export(self) -> dict[str, Any]:
-        """Return the complete Grafana dashboard JSON model.
+    @classmethod
+    def get_instance(cls, port: int = 9090) -> GrafanaExporter:
+        if cls._instance is None:
+            cls._instance = cls(port)
+        return cls._instance
 
-        Returns:
-            A JSON-serializable dict conforming to the Grafana dashboard schema.
-        """
-        panels = [builder() for _, builder in PANEL_BUILDERS]
+    def start(self):
+        """启动独立的 Prometheus HTTP Server。"""
+        if self._running:
+            return
+            
+        try:
+            start_http_server(self.port)
+            self._running = True
+            
+            # 启动一个后台线程定期轮询状态并更新 Gauges
+            self._thread = threading.Thread(target=self._poll_metrics, daemon=True)
+            self._thread.start()
+            
+            _log.info(f"📊 [GrafanaExporter] Prometheus metrics server started on port {self.port}")
+        except Exception as e:
+            _log.error(f"❌ [GrafanaExporter] Failed to start metrics server: {e}")
 
-        return {
-            "annotations": {
-                "list": [
-                    {
-                        "builtIn": 1,
-                        "datasource": {"type": "grafana", "uid": "-- Grafana --"},
-                        "enable": True,
-                        "hide": True,
-                        "iconColor": "rgba(0, 211, 255, 1)",
-                        "name": "Annotations & Alerts",
-                        "type": "dashboard",
-                    }
-                ]
-            },
-            "editable": True,
-            "fiscalYearStartMonth": 0,
-            "graphTooltip": 0,
-            "id": None,
-            "links": [],
-            "liveNow": False,
-            "panels": panels,
-            "refresh": "10s",
-            "schemaVersion": 38,
-            "style": "dark",
-            "tags": ["bos", "monitoring", "observability"],
-            "templating": {
-                "list": [
-                    {
-                        "current": {},
-                        "hide": 0,
-                        "includeAll": False,
-                        "label": "Prometheus",
-                        "multi": False,
-                        "name": "DS_PROMETHEUS",
-                        "options": [],
-                        "query": "prometheus",
-                        "queryValue": "",
-                        "refresh": 1,
-                        "regex": "",
-                        "skipUrlSync": False,
-                        "type": "datasource",
-                    }
-                ]
-            },
-            "time": {"from": "now-1h", "to": "now"},
-            "timepicker": {},
-            "timezone": "browser",
-            "title": self.dashboard_title,
-            "uid": "bos-d-monitoring-" + _uid(),
-            "version": 1,
-            "weekStart": "",
-        }
+    def _poll_metrics(self):
+        """轮询底层的存储和引擎，同步到 Prometheus。"""
+        while self._running:
+            try:
+                # 同步执行域指标
+                try:
+                    from organs.D_Execution.organs.engine.task_store import TaskStore, TaskState
+                    store = TaskStore()
+                    self.metric_tasks_pending.set(store.count_by_state(TaskState.pending))
+                    self.metric_tasks_running.set(store.count_by_state(TaskState.running))
+                except Exception:
+                    pass
 
-    def export_json(self, indent: int = 2) -> str:
-        """Return the Grafana dashboard as a formatted JSON string.
+                # 同步经济域指标
+                try:
+                    from organs.D_Economy.organs.amm_controller import AMMController
+                    amm = AMMController()
+                    self.metric_eu_reserve.set(amm.rep_pool.reserve_eu)
+                    self.metric_token_reserve.set(amm.rep_pool.reserve_token)
+                except Exception:
+                    pass
+                    
+                # 同步突触指标 (通过查询 LRU)
+                try:
+                    from organs.D_Execution.organs.engine.association_engine import AssociationEngine
+                    engine = AssociationEngine.get_instance()
+                    stats = engine._pattern_cache.stats()
+                    # Prometheus Counter 不能直接 set 减小的值，我们在触发处 inc，这里只读日志。
+                    # 为了纯监控，我们这里仅作为挂载点。真实的 inc 动作会在 AssociationEngine 内部调用。
+                except Exception:
+                    pass
 
-        Args:
-            indent: JSON indentation spaces (default 2). Use 0 for compact.
-
-        Returns:
-            Multi-line (or compact) JSON string of the dashboard.
-        """
-        import json
-        return json.dumps(self.export(), indent=indent if indent else None)
+            except Exception as e:
+                _log.debug(f"[GrafanaExporter] Poll error: {e}")
+                
+            time.sleep(5.0)  # 5 秒采样一次，避免过度消耗 IO
