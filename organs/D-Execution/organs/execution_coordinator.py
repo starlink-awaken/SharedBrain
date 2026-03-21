@@ -368,7 +368,23 @@ class ExecutionCoordinator(BaseMembrane):
             return {"status": "success", "logs": self.execution_log[-limit:]}
         elif resource == "health":
             return self.health_check()
+        elif resource == "association" and action == "trigger":
+            return self._handle_association_trigger(params)
         return {"status": "error", "message": f"Unknown execution resource: {resource}"}
+
+    def _handle_association_trigger(self, params: dict[str, Any] | None) -> dict[str, Any]:
+        """[RFC-030] 触发跨语境联想。"""
+        if not params or "intent" not in params:
+            return {"status": "error", "message": "Missing 'intent' in parameters"}
+
+        try:
+            from organs.D_Execution.organs.engine.association_engine import AssociationEngine
+            engine = AssociationEngine.get_instance()
+            complexity = params.get("complexity", 1.0)
+            hints = engine.trigger_association(params["intent"], complexity=complexity)
+            return {"status": "success", "hints": hints}
+        except ImportError:
+            return {"status": "error", "message": "AssociationEngine not available"}
 
     def _compat_intent_digest(self, params: dict[str, Any] | None) -> dict[str, Any]:
         payload = params or {}
@@ -564,6 +580,21 @@ class ExecutionCoordinator(BaseMembrane):
                     "organs.D_Economy.organs.energy_ledger", fromlist=["Ledger"]
                 ).Ledger
                 return Ledger.call(action, params)
+            elif resource == "reputation":
+                # [RFC-031] 增加声誉路由
+                if action == "feedback":
+                    node_id = (params or {}).get("node_id")
+                    is_positive = (params or {}).get("is_positive", True)
+                    if not node_id:
+                        return {"status": "error", "message": "node_id required for feedback"}
+                    
+                    ReputationLedgerMod = __import__("organs.D_Economy.organs.reputation_ledger", fromlist=["ReputationLedger"])
+                    rep_ledger = ReputationLedgerMod.ReputationLedger()
+                    new_rep = rep_ledger.apply_feedback(node_id, is_positive)
+                    return {"status": "success", "new_reputation": new_rep}
+                
+                return {"status": "error", "message": f"Unknown reputation action: {action}"}
+                
             return {"status": "error", "message": f"Unknown economy resource: {resource}"}
         except (TypeError, ValueError, AttributeError) as e:
             _log.error("%s: %s", type(e).__name__, e)

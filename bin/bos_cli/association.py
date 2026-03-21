@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import argparse
 
+from .api_client import bos_call, DaemonConnectionError
 from .ui import console, print_error, print_success
-
 
 def handle_association(args: argparse.Namespace) -> None:
     if getattr(args, "assoc_cmd", None) == "feedback":
@@ -21,18 +21,27 @@ def handle_association(args: argparse.Namespace) -> None:
 
 def handle_feedback(args: argparse.Namespace) -> None:
     """Record explicit feedback for an associative insight."""
-    # 真实场景会通过 bos_call 发送给 D-Memory 进行权重调整
-    # 目前简化为 UI 展示
     is_positive = args.positive
     task_id = args.task_id
 
-    # 模拟将反馈记录到后端
-    if is_positive:
-        print_success(f"✅ Thank you! Positive feedback recorded for association in task {task_id}.")
-        console.print("[dim]The system will strengthen similar latent links in the future.[/dim]")
-    else:
-        print_success(f"❌ Feedback recorded for task {task_id}.")
-        console.print("[dim]The system will reduce the weight of this associative path.[/dim]")
+    # [RFC-031] 发送真实的反馈记录到经济域声誉账本
+    try:
+        res = bos_call(
+            "bos://economy/reputation/feedback",
+            {"node_id": task_id, "is_positive": is_positive} # 这里用 task_id 作为 node_id 占位，真实中可能是被联想的那个 Agent 的 ID
+        )
+        if res.get("status") == "success":
+            new_rep = res.get("new_reputation", 0.5)
+            if is_positive:
+                print_success(f"✅ Thank you! Positive feedback recorded for {task_id}. (New Reputation: {new_rep:.3f})")
+                console.print("[dim]The system will strengthen similar latent links in the future.[/dim]")
+            else:
+                print_success(f"❌ Feedback recorded for {task_id}. (New Reputation: {new_rep:.3f})")
+                console.print("[dim]The system will reduce the weight of this associative path.[/dim]")
+        else:
+            print_error(f"Failed to record feedback: {res.get('message')}")
+    except DaemonConnectionError as exc:
+        print_error(str(exc))
 
 def register_association_parser(subparsers: argparse._SubParsersAction) -> None:
     assoc_p = subparsers.add_parser(

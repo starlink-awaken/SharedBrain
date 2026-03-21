@@ -130,6 +130,49 @@ class ReputationLedger(BaseMembrane):
 
         return new_reputation
 
+    def apply_feedback(self, node_id: str, is_positive: bool) -> float:
+        """
+        [RFC-031] 处理来自真实世界（或关联联想）的用户反馈。
+        使用 Sigmoid 函数平滑调整声誉值，代替硬编码常量演化。
+        """
+        conn = self._get_connection()
+        conn.row_factory = sqlite3.Row
+        row = conn.execute("SELECT * FROM reputation_nodes WHERE node_id = ?", (node_id,)).fetchone()
+
+        if not row:
+            # 如果节点不存在，初始化一个默认偏向的声誉
+            current_rep = 0.55 if is_positive else 0.45
+            attempted = 0
+            completed = 0
+            quality_sum = 0.0
+        else:
+            current_rep = row["reputation"]
+            attempted = row["tasks_attempted"]
+            completed = row["tasks_completed"]
+            quality_sum = row["total_quality"]
+
+        # Sigmoid 步长调整：反馈影响随极端值减弱 (防止被单次反馈刷爆或踩死)
+        # delta = 0.1 * current_rep * (1 - current_rep)
+        delta = 0.15 * current_rep * (1.0 - current_rep)
+        
+        if is_positive:
+            new_reputation = current_rep + delta
+        else:
+            new_reputation = current_rep - delta
+
+        new_reputation = max(0.01, min(0.99, new_reputation)) # 保留一点余地
+
+        now = time.time()
+        conn.execute("""
+            INSERT OR REPLACE INTO reputation_nodes
+            (node_id, tasks_attempted, tasks_completed, total_quality, reputation, last_updated)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (node_id, attempted, completed, quality_sum, new_reputation, now))
+        conn.commit()
+
+        logger.info(f"⚖️ [Reputation] Feedback applied to {node_id}: {current_rep:.3f} -> {new_reputation:.3f} (Positive: {is_positive})")
+        return new_reputation
+
     def get_reputation(self, node_id: str) -> float:
         """获取特定节点的声誉值，应用时间衰减。"""
         conn = self._get_connection()

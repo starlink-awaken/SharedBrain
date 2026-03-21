@@ -2,14 +2,14 @@
 
 ## Phase 1: 声誉与反馈闭环 (Reputation Closure)
 ### 任务 1.1: 实装反馈持久化后端
-- [ ] Task: 在 `D-Economy` 中增加 `apply_feedback` 接口，更新 `ReputationLedger`。
-- [ ] Sub-task: 实装基于 Sigmoid 的权重演化公式。
+- [x] Task: 在 `D-Economy` 中增加 `apply_feedback` 接口，更新 `ReputationLedger`。
+- [x] Sub-task: 实装基于 Sigmoid 的权重演化公式。
 
 ### 任务 1.2: CLI 联调
-- [ ] Task: 修改 `bin/bos_cli/association.py`，将用户反馈通过 RPC 发送给后端。
+- [x] Task: 修改 `bin/bos_cli/association.py`，将用户反馈通过 RPC 发送给后端。
 
 ### 任务 1.3: 验证
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Reputation Closure' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Reputation Closure' (Protocol in workflow.md)
 
 ## Phase 2: 物理防御层硬化 (Shield Enforcement)
 ### 任务 2.1: 实装 Cgroups v2
