@@ -6,10 +6,10 @@
 - [x] Sub-task: 实现本地 Mock 推理后端，确保无 API Key 也能运行测试任务。 (a98e264)
 
 ### 任务 1.2: 完善开发者文档
-- [ ] Task: 建立全量 API 参考手册，自动从 `AGENTS.md` 提取路由信息。
+- [x] Task: 建立全量 API 参考手册，自动从 `AGENTS.md` 提取路由信息。 (82daa46)
 
 ### 任务 1.3: 验证
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Developer Experience' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Developer Experience' (Protocol in workflow.md) (82daa46)
 
 ## Phase 2: 模型适配与推理优化 (Model Layer Optimization)
 ### 任务 2.1: 增强型 InferenceOracle 接口
