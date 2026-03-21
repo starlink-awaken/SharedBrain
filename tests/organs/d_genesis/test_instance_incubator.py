@@ -2,19 +2,17 @@
 Tests for InstanceIncubator — B-OS instance reproduction manager.
 """
 
-import asyncio
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 from docker.errors import APIError
 
-from organs.D_Genesis.organs.instances.instance_incubator import (
-    InstanceIncubator,
-    SpawnResult,
-)
 from organs.D_Genesis.organs.instances.config_loader import (
     ConfigLoader,
     InstanceConfig,
+)
+from organs.D_Genesis.organs.instances.instance_incubator import (
+    InstanceIncubator,
 )
 
 

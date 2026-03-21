@@ -327,7 +327,6 @@ class OrganIncubator(BaseMembrane if BaseMembrane is not object else object):
         >>> print(f"Child instance PID: {child_pid}")
         """
         import os
-        import signal
         import subprocess
         import sys
         from datetime import datetime
@@ -503,7 +502,7 @@ class OrganIncubator(BaseMembrane if BaseMembrane is not object else object):
             )
             return True
 
-        except Exception as exc:
+        except (KeyError, OSError) as exc:
             self._log.exception(
                 "❌ [Incubator] Failed to terminate child %d: %s",
                 child_pid,

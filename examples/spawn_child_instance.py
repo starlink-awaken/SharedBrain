@@ -49,7 +49,7 @@ def main():
     try:
         child_pid = incubator.spawn_instance(config)
         print(f"✅ 子实例已启动，PID: {child_pid}")
-    except Exception as e:
+    except (OSError, RuntimeError) as e:
         print(f"❌ 启动失败: {e}")
         return 1
 

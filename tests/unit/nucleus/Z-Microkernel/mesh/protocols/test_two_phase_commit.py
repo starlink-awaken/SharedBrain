@@ -10,10 +10,8 @@ import time
 import pytest
 
 from nucleus.Z_Microkernel.mesh.protocols.two_phase_commit import (
-    Transaction,
     TwoPhaseCommit,
 )
-
 
 # ------------------------------------------------------------------
 # Fixtures

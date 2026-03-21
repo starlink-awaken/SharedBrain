@@ -23,9 +23,7 @@ import pytest
 from organs.D_Genesis.organs.diff_analyzer import (
     DiffAnalyzer,
     EvolutionTrajectory,
-    GenomeDiff,
 )
-
 
 # ---------------------------------------------------------------------------
 # Version management
@@ -250,7 +248,7 @@ class TestThreadSafety:
             try:
                 for i in range(30):
                     da.register_version(f"w{idx}_v{i}", {"a": i, "b": idx})
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 errors.append(exc)
 
         def reader() -> None:
@@ -259,7 +257,7 @@ class TestThreadSafety:
                     _ = da.list_versions()
                     _ = da.get_trajectory()
                     _ = da.summarize()
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 errors.append(exc)
 
         threads = [threading.Thread(target=writer, args=(i,)) for i in range(4)]

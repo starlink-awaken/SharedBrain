@@ -836,7 +836,7 @@ class AgentDaemonBase(ISynapseWorker):
             registry.deregister(self.instance_id)
             if self._synapse_id:
                 try:
-                    get_synapse_registry().deregister(self._synapse_id)
+                    get_synapse_registry().unregister(self._synapse_id)
                 except (TypeError, ValueError, AttributeError) as e:
                     _log.error("%s: %s", type(e).__name__, e)
                     pass

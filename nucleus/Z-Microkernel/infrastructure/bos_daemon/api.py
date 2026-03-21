@@ -63,6 +63,13 @@ from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 from .metrics import get_metrics_collector
 
+# 设置进程标题以便在ps中可见 (P-002 fix)
+try:
+    import setproctitle
+    setproctitle.setproctitle("bos_daemon: API server")
+except ImportError:
+    pass  # setproctitle未安装，使用默认进程名
+
 _REPO_ROOT = PathResolver.get_root()
 _log = logging.getLogger(__name__)
 
@@ -442,6 +449,7 @@ async def heartbeat_loop() -> None:
     """Periodically register this node with the local Discovery DB and trigger system pulses."""
     ego_pulse_counter = 0
     memory_sync_counter = 0
+    spore_distill_counter = 0
     is_standalone = False
     while True:
         try:
@@ -493,6 +501,17 @@ async def heartbeat_loop() -> None:
                         asyncio.create_task(router.call("bos://memory/fact/sync_trigger"))
                     except (ImportError, AttributeError, RuntimeError, TypeError, ValueError) as exc:
                         _log.debug("Memory Sync pulse failed: %s", exc)
+
+                # [RFC-025] Spore Distillation / Reverse Transcription (每 60 次心跳，即 900 秒触发一次)
+                spore_distill_counter += 1
+                if spore_distill_counter >= 60:
+                    spore_distill_counter = 0
+                    try:
+                        _log.info("🧬 [Heartbeat] Triggering Autonomous Spore Distillation...")
+                        # 默认 EU 阈值为 1000.0，确保只有在“富营养”状态下才进化
+                        asyncio.create_task(router.call("bos://genesis/spore/distill", {"eu_threshold": 1000.0}))
+                    except (ImportError, AttributeError, RuntimeError, TypeError, ValueError) as exc:
+                        _log.debug("Spore Distillation failed: %s", exc)
 
         except (OSError, ValueError) as exc:
             _log.warning("⚠️ [Daemon Heartbeat] %s", exc)

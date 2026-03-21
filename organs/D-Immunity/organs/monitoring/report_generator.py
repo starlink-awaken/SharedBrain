@@ -78,7 +78,12 @@ class ReportGenerator(BaseMembrane):
             output_dir: 报告输出目录
         """
         if output_dir is None:
-            output_dir = str(Path(__file__).parent.parent / "data" / "reports")
+            # Use standard PathResolver for data path
+            try:
+                from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+                output_dir = str(PathResolver.get_db_dir() / "organs" / "immunity" / "reports")
+            except ImportError:
+                output_dir = str(Path(__file__).parent.parent / "data" / "reports")
 
         self._output_dir = Path(output_dir)
         self._output_dir.mkdir(parents=True, exist_ok=True)

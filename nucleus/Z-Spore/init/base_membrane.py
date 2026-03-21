@@ -415,21 +415,18 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
         self._ensure_data_directory()
 
     def _ensure_data_directory(self) -> None:
-        """确保器官的 data/ 目录存在
+        """确保器官的 data/ 目录存在（标准路径：data/db/organs/D-Domain/）
 
-        只处理符合标准格式的路径：
-        - organs/D-Domain/organs/file.py -> organs/D-Domain/data/
-        - D-Domain/organs/file.py -> organs/D-Domain/data/
+        使用 PathResolver 获取标准化的数据目录路径，确保所有器官
+        数据统一收敛到 data/db/organs/ 目录下。
 
         忽略不符合规范的路径，避免创建错误的目录结构。
         """
         if self.metadata_path == "unknown" or "organs/" not in self.metadata_path:
             return
 
-        from pathlib import Path
-
         try:
-            # 路径推导: organs/D-Domain/organs/file.py -> organs/D-Domain/data/
+            # 解析域名（如 D-Execution -> execution）
             parts = self.metadata_path.split("/")
 
             # 必须包含 "organs" 且至少有 3 个部分
@@ -440,23 +437,32 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
             first_organs_idx = parts.index("organs")
 
             # 检查是否符合标准格式：organs/D-Domain/organs/file.py
-            # Domain 目录必须以 D- 开头
             if first_organs_idx + 1 < len(parts):
                 domain_dir = parts[first_organs_idx + 1]
 
                 # 只处理 D-Domain 格式的目录（D-Execution, D-Economy, etc.）
-                # 忽略 .py 文件名或其他非 Domain 目录
                 if not domain_dir.startswith("D-") or domain_dir.endswith(".py"):
                     return
 
                 # 确保路径中有第二个 "organs" 目录（标准格式）
-                # organs/D-Domain/organs/file.py
                 if "organs" not in parts[first_organs_idx + 2:]:
                     return
 
-                root_path = os.environ.get("BOS_ROOT", ".")
-                data_path = Path(root_path) / "organs" / domain_dir / "data"
-                data_path.mkdir(parents=True, exist_ok=True)
+                # 使用 PathResolver 获取标准数据路径
+                # domain_dir 格式: D-Execution -> execution
+                domain_name = domain_dir[2:].lower()  # 去掉 "D-" 前缀并小写
+
+                try:
+                    from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+                    data_path = PathResolver.get_db_dir() / "organs" / domain_name
+                    data_path.mkdir(parents=True, exist_ok=True)
+                except ImportError:
+                    # Fallback: 直接使用标准路径
+                    from pathlib import Path
+                    root_path = os.environ.get("BOS_ROOT", ".")
+                    data_path = Path(root_path) / "data" / "db" / "organs" / domain_name
+                    data_path.mkdir(parents=True, exist_ok=True)
+
         except OSError as e:
             _log.debug(f"⚠️ [BaseMembrane] Skipped data directory creation for {self.metadata_path}: {e}")
 

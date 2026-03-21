@@ -19,7 +19,6 @@ from organs.D_Genesis.organs.ego_engine import (
     InterestProfile,
 )
 
-
 # ------------------------------------------------------------------
 # Initialization
 # ------------------------------------------------------------------
@@ -311,7 +310,7 @@ class TestThreadSafety:
                 engine.get_state()
                 engine.get_pending_tasks()
                 engine.is_bored()
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 errors.append(exc)
 
         threads = [threading.Thread(target=worker, args=(i,)) for i in range(20)]

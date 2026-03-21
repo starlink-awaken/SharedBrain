@@ -7,13 +7,9 @@ from __future__ import annotations
 
 """Tests for nucleus/Z-Spore/bootstrap_transaction.py"""
 
-import json
 import os
 import threading
-import time
 from pathlib import Path
-
-import pytest
 
 # Import under test — use absolute import via underscore alias
 from nucleus.Z_Spore.bootstrap_transaction import (
@@ -21,7 +17,6 @@ from nucleus.Z_Spore.bootstrap_transaction import (
     BootstrapTransaction,
     TransactionResult,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -68,7 +63,7 @@ class TestBegin:
 
 class TestExecute:
     def test_execute_creates_links(self, tmp_path: Path) -> None:
-        src = _make_source(tmp_path, "origin.txt")
+        _src = _make_source(tmp_path, "origin.txt")
         tx = BootstrapTransaction(tmp_path)
         tx.begin()
         result = tx.execute({"dest.txt": "origin.txt"})
@@ -133,7 +128,7 @@ class TestCommitRollback:
         assert tx.rollback() is False
 
     def test_rollback_restores_state(self, tmp_path: Path) -> None:
-        src = _make_source(tmp_path, "orig.txt")
+        _src = _make_source(tmp_path, "orig.txt")
         tx = BootstrapTransaction(tmp_path)
         tx.begin()
         result = tx.execute({"r.txt": "orig.txt"})
@@ -288,7 +283,7 @@ class TestThreadSafety:
                 result = tx.execute({f"tl_{idx}.txt": f"ts_{idx}.txt"})
                 if not result.success:
                     errors.append(f"worker {idx} failed")
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 errors.append(f"worker {idx} exception: {exc}")
 
         threads = [threading.Thread(target=worker, args=(i,)) for i in range(5)]

@@ -190,7 +190,10 @@ class CapabilityRegistry(BaseMembrane):
         for req in required:
             matched = False
             for cap in agent_caps:
-                if fnmatch.fnmatch(cap, req):
+                # Bidirectional match: either cap matches req OR req matches cap
+                # e.g., cap="code.*" matches req="code.python" (fnmatch(req, cap))
+                # e.g., cap="code.python" matches req="code.*" (fnmatch(cap, req))
+                if fnmatch.fnmatch(req, cap) or fnmatch.fnmatch(cap, req):
                     matched = True
                     break
             if not matched:

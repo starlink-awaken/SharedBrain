@@ -8,7 +8,6 @@ from __future__ import annotations
 import sqlite3
 import tempfile
 from pathlib import Path
-from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -37,7 +36,7 @@ class TestKnowledgeStoreInit:
         """Test that initialization creates database schema."""
         with tempfile.TemporaryDirectory() as tmpdir:
             db_path = Path(tmpdir) / "test.db"
-            store = KnowledgeStore(db_path=db_path)
+            _store = KnowledgeStore(db_path=db_path)
 
             # Verify tables were created
             conn = sqlite3.connect(str(db_path))

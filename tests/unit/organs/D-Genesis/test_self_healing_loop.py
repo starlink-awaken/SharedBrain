@@ -6,9 +6,7 @@
 from __future__ import annotations
 
 import threading
-import time
 import unittest
-from unittest.mock import patch
 
 from organs.D_Genesis.organs.self_healing_loop import (
     ErrorSignal,
@@ -393,7 +391,7 @@ class TestThreadSafety(unittest.TestCase):
                 )
                 s = loop.heal(err)
                 results.append(s)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 errors.append(exc)
 
         threads = [threading.Thread(target=_worker, args=(i,)) for i in range(10)]

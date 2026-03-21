@@ -44,7 +44,7 @@ def _get_factgraph():
         try:
             from organs.D_Memory.organs.fact_graph import FactGraph
             _factgraph_instance = FactGraph()
-        except Exception as exc:
+        except (ImportError, RuntimeError, ValueError) as exc:
             _log.warning("FactGraph init failed: %s", exc)
             return None
     return _factgraph_instance

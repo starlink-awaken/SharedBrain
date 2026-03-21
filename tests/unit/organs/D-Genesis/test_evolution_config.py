@@ -22,7 +22,6 @@ import pytest
 
 from organs.D_Genesis.organs.evolution_config import EvolutionConfig, EvolutionThresholds
 
-
 # ---------------------------------------------------------------------------
 # Default / custom defaults
 # ---------------------------------------------------------------------------
@@ -227,7 +226,7 @@ class TestThreadSafety:
             try:
                 for i in range(50):
                     cfg.set("max_retries", idx * 100 + i)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 errors.append(exc)
 
         def reader() -> None:
@@ -236,7 +235,7 @@ class TestThreadSafety:
                     _ = cfg.get("max_retries")
                     _ = cfg.thresholds
                     _ = cfg.get_version()
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 errors.append(exc)
 
         threads = [threading.Thread(target=writer, args=(i,)) for i in range(4)]

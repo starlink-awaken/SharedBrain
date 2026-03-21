@@ -52,7 +52,7 @@ class UmbilicalMessage:
         )
 
     @classmethod
-    def from_json(cls, data: str) -> "UmbilicalMessage":
+    def from_json(cls, data: str) -> UmbilicalMessage:
         """Create message from JSON string."""
         parsed = json.loads(data)
         return cls(
@@ -134,10 +134,10 @@ class UmbilicalProtocol:
             )
             return True
 
-        except asyncio.TimeoutError:
+        except TimeoutError:
             self._logger.error("Umbilical connection timeout: %s", self._parent_url)
             return False
-        except Exception as exc:
+        except (OSError, ConnectionError) as exc:
             self._logger.error("Umbilical connection failed: %s", exc)
             return False
 
@@ -170,7 +170,7 @@ class UmbilicalProtocol:
                 await self._websocket.send(message.to_json())
                 await asyncio.sleep(10)
 
-            except Exception as exc:
+            except (OSError, ConnectionError) as exc:
                 self._logger.error("Heartbeat failed: %s", exc)
                 break
 
@@ -193,7 +193,7 @@ class UmbilicalProtocol:
 
         try:
             await self._websocket.send(message.to_json())
-        except Exception as exc:
+        except (OSError, ConnectionError) as exc:
             self._logger.error("Failed to send status: %s", exc)
 
     async def sync_config(self, config: dict[str, Any]) -> None:
@@ -221,7 +221,7 @@ class UmbilicalProtocol:
                         "Error from parent: %s", message.payload.get("message")
                     )
 
-            except Exception as exc:
+            except (OSError, ConnectionError) as exc:
                 self._logger.error("Message receive failed: %s", exc)
                 break
 

@@ -16,7 +16,6 @@ from nucleus.Z_Microkernel.mesh.protocols.federation_transport import (
     TransportMessage,
 )
 
-
 # ------------------------------------------------------------------
 # Fixtures
 # ------------------------------------------------------------------

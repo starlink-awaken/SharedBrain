@@ -913,15 +913,34 @@ class ArterialOrchestrator(BaseMembrane):
         _log.info("✅ [Orchestrator] Vision decomposed into {len(tasks_to_create)} specialized tasks.")
 
     def _resolve_target(self, task_id: str, capability: str) -> str | None:
-        """将任务路由到能力匹配的 worker。Registry 不可用时返回 None。"""
-        if self._registry is None:
-            return None
+        """将任务路由到能力匹配的 worker。优先 CapabilityRegistry，fallback 到 SynapseRegistry。"""
+        # Try CapabilityRegistry first
+        if self._registry is not None:
+            try:
+                req = TaskRequest(task_id=task_id, required_capabilities=[capability], priority=5)
+                target = self._registry.find_best_agent(req)
+                if target:
+                    return target
+            except sqlite3.Error as exc:
+                _log.debug("CapabilityRegistry lookup failed: %s", exc)
+
+        # Fallback: Try SynapseRegistry
         try:
-            req = TaskRequest(task_id=task_id, required_capabilities=[capability], priority=5)
-            return self._registry.find_best_agent(req)
-        except sqlite3.Error as exc:
-            _log.info("Error resolving target: %s", exc)
-            return None
+            from nucleus.Z_Microkernel.mesh.synapse.registry import get_synapse_registry
+            syn_registry = get_synapse_registry()
+            worker = syn_registry.select_for_task(
+                task_type=capability,
+                eu_budget=50.0,
+                required_capabilities=[capability],
+            )
+            if worker:
+                return worker.synapse_id
+        except ImportError:
+            _log.debug("SynapseRegistry not available for dispatch fallback")
+        except (RuntimeError, OSError, ValueError) as exc:
+            _log.warning("SynapseRegistry query failed: %s", exc)
+
+        return None
 
     async def _send_single_task(self, tid: str, summary: str, cap: str) -> bool:
         target = self._resolve_target(tid, cap)

@@ -13,7 +13,6 @@ import time
 import pytest
 
 from organs.D_Harvest.organs.harvest_scheduler import (
-    HarvestJob,
     HarvestResult,
     HarvestScheduler,
 )
@@ -143,7 +142,7 @@ class TestExecution:
     def test_tick_priority_ordering(self, scheduler: HarvestScheduler) -> None:
         low = scheduler.schedule("file", "/low.txt", priority=9)
         high = scheduler.schedule("file", "/high.txt", priority=1)
-        mid = scheduler.schedule("file", "/mid.txt", priority=5)
+        _mid = scheduler.schedule("file", "/mid.txt", priority=5)
 
         due = scheduler.get_due_jobs()
         assert due[0].job_id == high.job_id

@@ -5,18 +5,17 @@ Phase 1: REPRO Capability - Instance Spawning Tests
 """
 
 import json
-import os
-import subprocess
-from pathlib import Path
-from unittest.mock import MagicMock, Mock, patch
-
-import pytest
 
 # Import the module under test
 import sys
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+import pytest
+
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from organs.D_Genesis.organs.organ_incubator import OrganIncubator, OrganState
+from organs.D_Genesis.organs.organ_incubator import OrganIncubator
 
 
 class TestSpawnInstance:
@@ -111,7 +110,7 @@ class TestSpawnInstance:
             "organs": ["swarm"]
         }
 
-        child_pid = incubator.spawn_instance(config)
+        _child_pid = incubator.spawn_instance(config)
 
         # Verify child is tracked
         children = incubator.list_child_instances()
@@ -194,7 +193,7 @@ class TestTerminateChildInstance:
         """Test terminate_child_instance returns False when no children tracked."""
         incubator = OrganIncubator()
         result = incubator.terminate_child_instance(12345)
-        assert result == False, "Should return False when no children"
+        assert not result, "Should return False when no children"
 
     @patch('subprocess.Popen')
     @patch('os.kill')
@@ -214,7 +213,7 @@ class TestTerminateChildInstance:
 
         result = incubator.terminate_child_instance(54321)
 
-        assert result == True, "Should return True on successful termination"
+        assert result is True, "Should return True on successful termination"
         # Should not have SIGKILL called since process is already dead
         assert mock_kill.call_count == 1, "Should call kill once"
 

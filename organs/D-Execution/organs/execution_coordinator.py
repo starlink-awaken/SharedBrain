@@ -516,25 +516,47 @@ class ExecutionCoordinator(BaseMembrane):
         return {"status": "success", "data": results}
 
     def _compat_swarm_radar(self) -> dict[str, Any]:
-        swarm = getattr(self.agent_orchestrator, "_swarm_manager", None)
-        if swarm is None or not hasattr(swarm, "list_active"):
-            return {"status": "success", "data": []}
+        """Return all active workers from both SwarmLifecycleManager and CapabilityRegistry."""
+        data = []
 
-        try:
-            handles = swarm.list_active()
-            data = [
-                {
-                    "worker_id": h.worker_id,
-                    "state": h.state.value,
-                    "eu_budget": float(getattr(h, "eu_budget", 0.0)),
-                    "eu_consumed": float(getattr(h, "eu_consumed", 0.0)),
-                    "capabilities": list(getattr(h, "capabilities", [])),
-                }
-                for h in handles
-            ]
-            return {"status": "success", "data": data}
-        except (ValueError, TypeError, KeyError, AttributeError) as exc:
-            return {"status": "error", "message": f"Swarm radar unavailable: {exc}"}
+        # 1. Get workers from SwarmLifecycleManager (if available)
+        swarm = getattr(self.agent_orchestrator, "_swarm_manager", None)
+        if swarm is not None and hasattr(swarm, "list_active"):
+            try:
+                handles = swarm.list_active()
+                for h in handles:
+                    data.append({
+                        "worker_id": h.worker_id,
+                        "state": h.state.value,
+                        "eu_budget": float(getattr(h, "eu_budget", 0.0)),
+                        "eu_consumed": float(getattr(h, "eu_consumed", 0.0)),
+                        "capabilities": list(getattr(h, "capabilities", [])),
+                    })
+            except (ValueError, TypeError, KeyError, AttributeError):
+                pass  # Fall through to CapabilityRegistry
+
+        # 2. If no swarm workers, check CapabilityRegistry
+        if not data:
+            try:
+                from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry
+                registry = CapabilityRegistry()
+                agents = registry.list_agents()
+
+                for agent in agents:
+                    if isinstance(agent, dict):
+                        agent_id = agent.get("agent_id", "unknown")
+                        capabilities = agent.get("capabilities", [])
+                        data.append({
+                            "worker_id": agent_id,
+                            "state": "ACTIVE",
+                            "eu_budget": 20.0,
+                            "eu_consumed": 0.0,
+                            "capabilities": capabilities,
+                        })
+            except ImportError:
+                pass
+
+        return {"status": "success", "data": data}
 
     @staticmethod
     def _compat_phase_for_status(status: str | None) -> str:

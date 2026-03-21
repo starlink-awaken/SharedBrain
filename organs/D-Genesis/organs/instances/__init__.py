@@ -16,12 +16,12 @@ Authority: MASTER-BLUEPRINT.md
 """
 from __future__ import annotations
 
+from organs.D_Genesis.organs.instances.config_loader import ConfigLoader
 from organs.D_Genesis.organs.instances.instance_incubator import (
     InstanceIncubator,
     SpawnResult,
     TemplateNotFoundError,
 )
-from organs.D_Genesis.organs.instances.config_loader import ConfigLoader
 
 __all__ = [
     "InstanceIncubator",

@@ -26,6 +26,7 @@ Runtime behavior derived from the combination of code and configuration working 
 │  D-Execution, D-Memory, D-Economy    │
 │  D-Immunity, D-Logos, D-Excretion  │
 │  D-Gateway, D-Monitoring, D-Governance  │
+│  D-Genesis, D-KnowledgeIntegration │
 ├─────────────────────────────────────────┤
 │      Z-Microkernel                 │  ← Cross-Domain Coordination
 │  PathResolver, EventBus, StateMgmt    │
@@ -63,16 +64,17 @@ Runtime behavior derived from the combination of code and configuration working 
 
 | Domain | Purpose | Key Components |
 |---------|---------|---------------|
-| D-Execution | Agent orchestration | SwarmLifecycleManager, WorkerPool, A2A Protocol |
-| D-Memory | Knowledge management | FactGraph, SemanticSearch, InformationPipeline, Adaptive Freshness, CRDT Sync |
+| D-Execution | Agent orchestration | SwarmLifecycleManager, WorkerPool, A2A Protocol, LifecycleOrchestrator, SwarmDiscoveryBridge, ComputeWorkerBridge, EgoTaskBridge |
+| D-Memory | Knowledge management | FactGraph, SemanticSearch, InformationPipeline, Adaptive Freshness, CRDT Sync, NumpyVectorStore |
 | D-Economy | Resource allocation | EnergyLedger, EnergyOptimizer |
 | D-Gateway | External interfaces | MCP Server, HTTP RPC, Cognitive Gateway |
-| D-Immunity | Security & protection | ImmunityGuard, ResourceLock, RateLimiter |
+| D-Immunity | Security & protection | ImmunityGuard, ResourceLock, RateLimiter, FederationHealer, Security Policies (10) |
 | D-Logos | Truth management | ValidationHistory, TruthAudit |
 | D-Excretion | Archive & cleanup | ArchiveManager, KnowledgeDistiller |
-| D-Genesis | Metabolic learning | MemRL Engine, ExplorationEngine |
+| D-Genesis | Metabolic learning | MemRL Engine, ExplorationEngine, TaskRewardComputer, AutoDeployer, RetroDnaPersister |
 | D-Monitoring | Observability | MetricsCollector, AlertRouter, SLA Calculator |
 | D-Governance | Decision making | CognitiveLoop, HarvestScheduler, Evolution Metrics |
+| D-KnowledgeIntegration | Knowledge pipelines | HarvestIntegrationBridge (D-Harvest→FactGraph) |
 
 ## Cognitive Functions Architecture
 
@@ -377,3 +379,159 @@ enable_incremental_sync = true
 - [Canary Deployment Plan](docs/deployment/phase3_canary_plan.md)
 - [Rollback Runbook](docs/deployment/phase3_rollback_runbook.md)
 - [Grafana Dashboard](monitoring/grafana/dashboards/phase3_overview.json)
+
+---
+
+## Phase 7: Simulation→Reality (P0 Gap Closure)
+
+### Overview
+
+Phase 7 replaces simulation stubs with production-grade implementations, closing all P0 gaps identified during integration testing. The phase transitions B-OS from a prototype with mocked transports and placeholder stores into a system with real TCP federation, self-contained vector search, deterministic RL rewards, and automated deployment.
+
+### New Components
+
+| Component | Path | Purpose |
+|-----------|------|---------|
+| **TcpFederationTransport** | `nucleus/Z-Microkernel/mesh/protocols/tcp_federation_transport.py` | Real TCP transport layer with TcpServer, TcpClient, and TcpFederationTransport replacing mock federation channels |
+| **NumpyVectorStore** | `organs/D-Memory/organs/numpy_vector_store.py` | Self-contained numpy-based vector store with SHA-256 text→vector hashing; zero external dependencies |
+| **TaskRewardComputer** | `organs/D-Genesis/organs/task_reward_computer.py` | Deterministic RL reward pipeline computing task-level rewards for the MemRL engine |
+| **AutoDeployer** | `organs/D-Genesis/organs/auto_deployer.py` | Real subprocess-based RFC→Deploy pipeline replacing manual deployment steps |
+
+### TCP Federation Transport Architecture
+
+```
+┌──────────────────┐         TCP          ┌──────────────────┐
+│   Node A         │◄───────────────────►│   Node B         │
+│  ┌─────────────┐ │                      │ ┌─────────────┐  │
+│  │ TcpServer   │ │   TcpFederation     │ │ TcpServer   │  │
+│  │ TcpClient   │◄──► Transport ◄───────►│ TcpClient   │  │
+│  └─────────────┘ │                      │ └─────────────┘  │
+│       ↑          │                      │       ↑          │
+│  Z-Microkernel   │                      │  Z-Microkernel   │
+│  mesh/protocols  │                      │  mesh/protocols  │
+└──────────────────┘                      └──────────────────┘
+```
+
+---
+
+## Phase 7-5: Integration Bridges
+
+### Overview
+
+Phase 7-5 introduces six integration bridges that connect previously isolated subsystems into a cohesive runtime. Each bridge follows the adapter pattern — translating events between two subsystems without coupling them directly.
+
+### Bridge Components
+
+| Bridge | Path | Connects | Direction |
+|--------|------|----------|-----------|
+| **SwarmDiscoveryBridge** | `organs/D-Execution/organs/engine/swarm_discovery_bridge.py` | SwarmLifecycleManager → DHT + CRDT | Swarm topology changes propagate to distributed state |
+| **RetroDnaPersister** | `organs/D-Genesis/organs/retro_dna_persister.py` | Retrotranscription → DNA persistence | Evolution results persist as genome snapshots |
+| **ComputeWorkerBridge** | `organs/D-Execution/organs/engine/compute_worker_bridge.py` | ComputePool → WorkerRegistry | Worker capacity syncs to registry for scheduling |
+| **SynapseHeartbeatBridge** | `nucleus/Z-Microkernel/mesh/synapse/synapse_heartbeat_bridge.py` | SynapseHealthProbe → BOS Daemon | Health probes feed daemon-level liveness detection |
+| **EgoTaskBridge** | `organs/D-Execution/organs/engine/ego_task_bridge.py` | EgoEngine → TaskManager | Autonomous exploration goals route as executable tasks |
+| **IntegrationCoordinator** | `nucleus/Z-Microkernel/mesh/integration_coordinator.py` | All bridges → Unified lifecycle | Coordinates bridge startup, shutdown, and health checks |
+
+### Integration Topology
+
+```
+                    IntegrationCoordinator
+                    (Z-Microkernel/mesh/)
+                           │
+        ┌──────────┬───────┼───────┬──────────┐
+        ↓          ↓       ↓       ↓          ↓
+   SwarmDisc   ComputeWkr EgoTask SynapseHB RetroDna
+   Bridge      Bridge     Bridge  Bridge    Persister
+     │            │         │       │          │
+     ↓            ↓         ↓       ↓          ↓
+   DHT+CRDT   WorkerReg  TaskMgr  Daemon   DNA Store
+```
+
+---
+
+## Phase 7-6: Operations Hardening
+
+### Overview
+
+Phase 7-6 adds production-grade security policies, SLO-based alerting, and disaster recovery procedures.
+
+### Security Policies
+
+Ten security policies under `organs/D-Immunity/organs/policies/`:
+
+| Policy | File | Purpose |
+|--------|------|---------|
+| Rate Limiting | `rate_limit.py` | Request rate caps per identity |
+| Input Sanitizer | `input_sanitizer.py` | Injection and XSS prevention |
+| Privilege Escalation | `privilege_escalation.py` | Prevents unauthorized elevation |
+| Session Timeout | `session_timeout.py` | Idle session expiration |
+| Resource Quota | `resource_quota.py` | Per-agent resource caps |
+| Audit Trail | `audit_trail.py` | Immutable action logging |
+| Network Isolation | `network_isolation.py` | Cross-domain network boundaries |
+| Secret Rotation | `secret_rotation.py` | Automated credential cycling |
+| Integrity Check | `integrity_check.py` | Binary and config hash validation |
+| Anomaly Detection | `anomaly_detection.py` | Behavioral drift alerting |
+
+### SLO-Based Alerting
+
+Prometheus alert rules in `monitoring/alert_rules.yaml` define SLO targets:
+
+- **Availability SLO** — 99.9% uptime target with multi-window burn rate alerts
+- **Latency SLO** — P99 latency budgets per API endpoint
+- **Error Rate SLO** — Error budget tracking with automatic page escalation
+
+### Disaster Recovery
+
+Full DR runbook at `docs/40-operations/disaster_recovery_runbook.md` covering:
+
+- Node failure recovery procedures
+- Data restoration from CRDT snapshots
+- Federation partition healing
+- Rollback and state reconciliation
+
+---
+
+## Phase 8: Final Gap Closure
+
+### Overview
+
+Phase 8 closes the remaining integration gaps by introducing end-to-end lifecycle orchestration, knowledge pipeline bridging, and cross-node healing. With this phase, the system achieves full operational completeness across all 25 capabilities at ≥95% coverage.
+
+**Current stats**: 7,140 Python files · 11,011 unit tests · 25 capabilities ≥ 95%
+
+### New Components
+
+| Component | Path | Purpose |
+|-----------|------|---------|
+| **LifecycleOrchestrator** | `organs/D-Execution/organs/engine/lifecycle_orchestrator.py` | End-to-end lifecycle: Bootstrap → Ego → Harvest → Evolve → Retrotranscribe |
+| **HarvestIntegrationBridge** | `organs/D-KnowledgeIntegration/organs/harvest_integration_bridge.py` | Connects D-Harvest output to FactGraph ingestion pipeline |
+| **FederationHealer** | `organs/D-Immunity/organs/federation_healer.py` | Cross-node healing with broadcast protocol for partition recovery |
+
+### Lifecycle Orchestrator Pipeline
+
+```
+┌─────────┐    ┌─────┐    ┌─────────┐    ┌────────┐    ┌─────────────────┐
+│Bootstrap│───►│ Ego │───►│ Harvest │───►│ Evolve │───►│ Retrotranscribe │
+└─────────┘    └─────┘    └─────────┘    └────────┘    └─────────────────┘
+     │            │            │              │                  │
+     ↓            ↓            ↓              ↓                  ↓
+  Init agent   Generate    Collect &      Apply RL           Persist
+  context      vision &    integrate      rewards &          results
+               goals       knowledge      evolve DNA         to genome
+```
+
+The LifecycleOrchestrator drives the full agent lifecycle as a single coordinated pipeline, ensuring each stage completes before the next begins and emitting EventBus signals at each transition.
+
+### Cross-Node Healing
+
+FederationHealer monitors federation health and broadcasts healing requests when partition events are detected:
+
+```
+Node A ──partition──► Node B
+   │                     │
+   └── FederationHealer ─┘
+          │
+          ├─ Detect: missing heartbeats
+          ├─ Diagnose: CRDT divergence check
+          ├─ Heal: broadcast reconciliation
+          └─ Verify: post-heal consistency
+```

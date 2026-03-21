@@ -12,14 +12,11 @@ from __future__ import annotations
 
 import time
 
-import pytest
-
 from nucleus.Z_Microkernel.mesh.protocols.federation_state_syncer import (
     CRDTState,
     FederationStateSyncer,
     VectorClock,
 )
-
 
 # ---------------------------------------------------------------------------
 # VectorClock tests

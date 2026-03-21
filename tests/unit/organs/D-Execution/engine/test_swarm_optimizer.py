@@ -10,7 +10,6 @@ Summary: SwarmOptimizer unit tests — topology optimization, detection strategi
 """
 from __future__ import annotations
 
-import copy
 import time
 
 import pytest
@@ -20,7 +19,6 @@ from organs.D_Execution.organs.engine.swarm_optimizer import (
     SwarmOptimizer,
     SwarmTopology,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -181,7 +179,7 @@ class TestApplyAction:
         assert action is not None
         new_topo = opt.apply_action(topo, action)
         loads = [new_topo.nodes[n]["load"] for n in new_topo.nodes]
-        assert all(abs(l - loads[0]) < 1e-9 for l in loads)
+        assert all(abs(x - loads[0]) < 1e-9 for x in loads)
         assert action.applied is True
 
     def test_apply_specialize(self) -> None:

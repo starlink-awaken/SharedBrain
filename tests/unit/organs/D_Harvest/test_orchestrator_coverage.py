@@ -5,8 +5,6 @@ Tests HarvestOrchestrator, HarvestCheckpoint, HarvestResult, and exception class
 """
 from __future__ import annotations
 
-import tempfile
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -15,8 +13,8 @@ from organs.D_Harvest.orchestrator import (
     HarvestCheckpoint,
     HarvestOrchestrator,
     HarvestResult,
+    PermanentError,
     TemporaryError,
-    PermanentError
 )
 
 

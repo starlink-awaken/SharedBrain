@@ -291,7 +291,8 @@ class CapabilityMatcher(BaseMembrane):
             records = registry.discover(only_healthy=True)  # type: ignore[union-attr]
             if not records:
                 logger.warning("[CapabilityMatcher] No healthy workers found in SynapseRegistry")
-                return None
+                # Fallback to CapabilityRegistry (compat layer for swarm workers)
+                return self._match_from_capability_registry(required_capability)
 
             # Build lightweight WorkerHandles from SynapseRecords
             workers: list[WorkerHandle] = []
@@ -310,4 +311,41 @@ class CapabilityMatcher(BaseMembrane):
 
         except (TypeError, ValueError, AttributeError) as exc:
             logger.error(f"[CapabilityMatcher] Registry discovery failed: {exc}", exc_info=True)
+            # Fallback to CapabilityRegistry on exception
+            return self._match_from_capability_registry(required_capability)
+
+    def _match_from_capability_registry(self, required_capability: str) -> WorkerHandle | None:
+        """Fallback: match from CapabilityRegistry when SynapseRegistry is empty."""
+        try:
+            from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry
+            registry = CapabilityRegistry()
+            agents = registry.list_agents()
+
+            if not agents:
+                logger.warning("[CapabilityMatcher] No workers in CapabilityRegistry either")
+                return None
+
+            # Build WorkerHandles from CapabilityRegistry agents
+            workers: list[WorkerHandle] = []
+            for agent in agents:
+                if isinstance(agent, dict):
+                    agent_id = agent.get("agent_id", "unknown")
+                    capabilities = agent.get("capabilities", [])
+                    handle = WorkerHandle(
+                        worker_id=agent_id,
+                        spore_id=agent_id,
+                        pid=0,
+                        state=WorkerState.ACTIVE,  # type: ignore[arg-type]
+                        eu_budget=20.0,
+                        capabilities=capabilities if isinstance(capabilities, list) else [],
+                    )
+                    workers.append(handle)
+
+            if workers:
+                logger.info(f"[CapabilityMatcher] Using CapabilityRegistry fallback ({len(workers)} workers)")
+                return self.match(required_capability, workers)
+
+            return None
+        except ImportError:
+            logger.warning("[CapabilityMatcher] CapabilityRegistry not available for fallback")
             return None

@@ -288,6 +288,37 @@ def _start_health_server(port: int) -> threading.Thread | None:
     return thread
 
 
+def _start_api_server() -> threading.Thread | None:
+    """Start the FastAPI RPC server in a background daemon thread.
+
+    Returns the Thread on success, or None if uvicorn is not available.
+    """
+    try:
+        import uvicorn
+    except ImportError:
+        _log.warning("uvicorn not available — API server disabled")
+        return None
+
+    api_port = int(os.environ.get("BOS_API_PORT", "7420"))
+
+    def _serve() -> None:
+        # Uvicorn runs in its own process group for clean shutdown
+        config = uvicorn.Config(
+            "nucleus.Z_Microkernel.infrastructure.bos_daemon.api:app",
+            host="0.0.0.0",
+            port=api_port,
+            log_level="warning",
+            access_log=False,
+        )
+        server = uvicorn.Server(config)
+        server.run()
+
+    thread = threading.Thread(target=_serve, name="bos-api-server", daemon=True)
+    thread.start()
+    _log.info("RPC API available at http://0.0.0.0:%d", api_port)
+    return thread
+
+
 # ---------------------------------------------------------------------------
 # Core daemon loop
 # ---------------------------------------------------------------------------
@@ -323,6 +354,20 @@ class BosDaemon:
         port = int(os.environ.get("BOS_HEALTH_PORT", "8080"))
         self._health_thread = _start_health_server(port)
 
+        # Start FastAPI RPC server in background thread
+        self._api_thread = _start_api_server()
+
+        # Initialize swarm workers (hybrid mode: API-driven + CLI-avatar)
+        try:
+            from .swarm import start_swarm_standby_workers
+            start_swarm_standby_workers()
+            _log.info("✅ Swarm standby workers initialized")
+        except (RuntimeError, OSError) as exc:
+            _log.warning("⚠️ Failed to initialize swarm workers: %s", exc)
+
+        # Initialize InferenceOracle with LLM providers
+        self._init_inference_oracle()
+
         # Register signal handlers for clean shutdown
         signal.signal(signal.SIGTERM, self._handle_signal)
         signal.signal(signal.SIGINT, self._handle_signal)
@@ -336,16 +381,123 @@ class BosDaemon:
 
         self._loop()
 
+    def _init_inference_oracle(self) -> None:
+        """Initialize InferenceOracle with LLM providers from environment."""
+        try:
+            from nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle import InferenceOracle
+            from organs.D_Execution.organs.llm_provider import LLMConfig, LLMProviderFactory
+
+            oracle = InferenceOracle.get_instance()
+            factory = LLMProviderFactory()
+
+            # Get config from environment
+            api_key = os.environ.get("BOS_LLM_KEY") or os.environ.get("OPENAI_API_KEY", "")
+            base_url = os.environ.get("BOS_LLM_BASE_URL", "https://longcat.chat")
+            model = os.environ.get("BOS_LLM_MODEL", "gpt-4o")
+            provider_name = os.environ.get("LLM_PROVIDER", "longcat")
+
+            # Register primary provider (longcat/openai)
+            if api_key:
+                config = LLMConfig(
+                    provider=provider_name,
+                    model=model,
+                    api_key=api_key,
+                    base_url=base_url,
+                    timeout=60,
+                )
+                provider = factory.create(provider_name, config)
+                oracle.register_provider("primary", provider, priority=10)
+                _log.info(f"🔮 InferenceOracle: Registered primary provider '{provider_name}' with model '{model}'")
+
+            # Register fallback provider (ollama)
+            ollama_url = os.environ.get("BOS_OLLAMA_URL", "http://localhost:11434")
+            ollama_model = os.environ.get("BOS_OLLAMA_MODEL", "qwen3.5:4b")
+            ollama_config = LLMConfig(
+                provider="ollama",
+                model=ollama_model,
+                base_url=ollama_url,
+                timeout=120,
+            )
+            ollama_provider = factory.create("ollama", ollama_config)
+            if ollama_provider.health_check():
+                oracle.register_provider("ollama", ollama_provider, priority=50)
+                _log.info(f"🔮 InferenceOracle: Registered fallback provider 'ollama' with model '{ollama_model}'")
+            else:
+                _log.warning("🔮 InferenceOracle: Ollama not available, skipping fallback registration")
+
+        except ImportError as e:
+            _log.warning(f"⚠️ InferenceOracle initialization skipped: {e}")
+        except (RuntimeError, ValueError, OSError) as exc:
+            _log.warning(f"⚠️ Failed to initialize InferenceOracle: {exc}")
+
     def _loop(self) -> None:
-        """Main daemon event loop — heartbeat every 30 s."""
+        """Main daemon event loop — heartbeat every 30 s + vision processing."""
         tick = 0
         while self._running:
             time.sleep(1)
             tick += 1
+
+            # Process pending visions every 5 seconds
+            if tick % 5 == 0:
+                self._process_pending_visions()
+
             if tick % 30 == 0:
                 uptime = time.time() - _startup_time
                 metrics.gauge("uptime_seconds", uptime)
                 _log.debug("Heartbeat — uptime %.0fs", uptime)
+
+    def _process_pending_visions(self) -> None:
+        """Process pending visions that haven't been decomposed yet."""
+        try:
+            from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
+
+            orchestrator = ArterialOrchestrator()
+
+            # Get pending visions
+            import sqlite3
+
+            from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
+            db_path = PathResolver.resolve_db("execution", "tasks.db")
+            conn = sqlite3.connect(db_path)
+            cursor = conn.cursor()
+
+            pending = cursor.execute(
+                "SELECT id, content FROM visions WHERE status = 'PENDING' LIMIT 5"
+            ).fetchall()
+
+            for vision_id, _content in pending:
+                try:
+                    _log.info(f"🎯 Processing pending vision: {vision_id}")
+
+                    # Decompose vision into tasks
+                    orchestrator.decompose_vision(vision_id)
+
+                    # Update vision status
+                    cursor.execute(
+                        "UPDATE visions SET status = 'DECOMPOSED' WHERE id = ?",
+                        (vision_id,)
+                    )
+                    conn.commit()
+
+                    # Dispatch tasks to swarm
+                    import asyncio
+                    try:
+                        asyncio.run(orchestrator.dispatch_tasks(vision_id))
+                        _log.info(f"✅ Dispatched tasks for vision: {vision_id}")
+                    except (RuntimeError, OSError) as dispatch_exc:
+                        _log.warning(f"⚠️ Failed to dispatch tasks: {dispatch_exc}")
+
+                except (RuntimeError, ValueError, OSError) as exc:
+                    _log.error(f"❌ Error processing vision {vision_id}: {exc}")
+
+            conn.close()
+
+        except ImportError:
+            # Orchestrator not available - skip vision processing
+            pass
+        except (RuntimeError, OSError) as exc:
+            _log.warning(f"⚠️ Vision processing error: {exc}")
 
     def _handle_signal(self, signum: int, _frame: object) -> None:  # noqa: ARG002
         sig_name = signal.Signals(signum).name
@@ -376,6 +528,13 @@ signal.signal(signal.SIGINT, _graceful_shutdown)
 
 def main() -> None:
     """CLI entry-point: ``python -m bos_daemon.main``."""
+    # 设置进程标题以便在ps中可见 (P-002 fix)
+    try:
+        import setproctitle
+        setproctitle.setproctitle("bos_daemon: health server")
+    except ImportError:
+        pass  # setproctitle未安装，使用默认进程名
+
     daemon = BosDaemon()
     try:
         daemon.start()

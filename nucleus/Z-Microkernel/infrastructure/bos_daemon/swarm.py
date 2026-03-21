@@ -121,6 +121,142 @@ def get_lifecycle_manager():
 
 
 # ---------------------------------------------------------------------------
+# Module-level worker function (must be picklable for multiprocessing)
+# ---------------------------------------------------------------------------
+_registry_singleton: CapabilityRegistry | None = None
+
+
+def _set_registry_singleton(registry: CapabilityRegistry) -> None:
+    """Set the global registry singleton for worker processes."""
+    global _registry_singleton
+    _registry_singleton = registry
+
+
+def _run_passive_worker(worker_id: str, persona: str, capabilities: list[str]) -> None:
+    """Run a passive worker that polls for tasks on the message bus.
+
+    This function is defined at module level so it can be pickled for
+    multiprocessing. It imports dependencies at runtime for subprocess context.
+    """
+    global _registry_singleton
+
+    # Import dependencies needed in subprocess context
+    from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import (
+        agent_ack,
+        agent_receive,
+        agent_send,
+    )
+    from nucleus.Z_Microkernel.organs.capability_registry import (
+        AgentCard,
+        CapabilityRegistry,
+    )
+
+    if _registry_singleton is None:
+        # Fallback: create our own registry if singleton not set
+        _registry_singleton = CapabilityRegistry()
+
+    registry = _registry_singleton
+    logger.info("[%s] (Swarm) API Worker online as persona: %s", worker_id, persona)
+    card = AgentCard(
+        agent_id=worker_id,
+        agent_instance_id=worker_id,
+        persona=persona,
+        capabilities=capabilities,
+        max_concurrency=5,
+        endpoint="sqlite_bus",
+    )
+    registry.register(card)
+
+    # Also register with SynapseRegistry for dynamic discovery
+    # Initialize at function scope so worker loop can access them
+    synapse_registry = None
+    synapse_id = None
+
+    try:
+        from nucleus.interfaces.synapse import AgentCard as SynapseAgentCard
+        from nucleus.interfaces.synapse import ISynapseWorker
+        from nucleus.Z_Microkernel.mesh.synapse.registry import get_synapse_registry
+
+        # Create a minimal ISynapseWorker adapter for this process worker
+        class ProcessWorkerAdapter(ISynapseWorker):
+            def __init__(self, wid, caps):
+                self.worker_id = wid
+                self._caps = caps
+            def describe(self):
+                return SynapseAgentCard(capabilities=self._caps, cost_class="low", mode="passive", max_eu_budget=100.0)
+            def accept(self, envelope):
+                from nucleus.interfaces.synapse import Receipt
+                return Receipt(envelope_id=envelope.id)
+            def heartbeat(self):
+                return {"load": 0, "health": "healthy", "remaining_eu": 100.0}
+
+        synapse_registry = get_synapse_registry()
+        adapter = ProcessWorkerAdapter(worker_id, capabilities)
+        synapse_id = synapse_registry.register(adapter)
+        logger.info("[%s] (Swarm) Registered with SynapseRegistry: %s", worker_id, synapse_id)
+    except ImportError as e:
+        logger.debug("[%s] (Swarm) SynapseRegistry not available: %s", worker_id, e)
+    except (RuntimeError, OSError) as e:
+        logger.warning("[%s] (Swarm) Failed to register with SynapseRegistry: %s", worker_id, e)
+
+    while True:
+        try:
+            # Update CapabilityRegistry heartbeat
+            registry.heartbeat(worker_id, {"current_load": 0})
+
+            # Update SynapseRegistry heartbeat to prevent timeout (60s)
+            # This must be called periodically (<60s) to keep workers HEALTHY
+            if synapse_registry is not None and synapse_id is not None:
+                try:
+                    synapse_registry.update_heartbeat(synapse_id)
+                except (RuntimeError, OSError) as hb_exc:
+                    logger.debug("[%s] Failed to update SynapseRegistry heartbeat: %s", worker_id, hb_exc)
+            messages = agent_receive(target=worker_id)
+            for msg in messages:
+                logger.info(
+                    "[%s] Received task from %s: %s",
+                    worker_id,
+                    msg["source"],
+                    msg["summary"],
+                )
+                # [PB-5] Enhanced execution logic (Phase 2 Task 2)
+                logger.debug("[%s] Processing task: %s", worker_id, msg["summary"])
+
+                # Real task execution — dispatches via RoleExecutionEngine
+                # when available; measures wall-clock time for metabolic tax.
+                content_out, elapsed = _execute_swarm_task(worker_id, msg)
+                eu_cost = round(elapsed * _EU_COST_PER_SECOND, 2)
+
+                # Try to score it via EvolutionForge if available
+                try:
+                    from organs.D_Genesis.organs.evolution_forge import global_forge
+                    global_forge.evaluate_and_update_roster(
+                        msg_id=msg["id"],
+                        source=worker_id,
+                        content=content_out,
+                        consumed_eu=eu_cost
+                    )
+                except ImportError:
+                    pass
+
+                agent_ack(msg["id"])
+                agent_send(
+                    source=worker_id,
+                    target=msg["source"],
+                    phase=msg["phase"],
+                    summary=f"Result: {msg['summary']}",
+                    content=content_out,
+                )
+                logger.info("[%s] Replied to %s (EU Cost: %.2f)", worker_id, msg["source"], eu_cost)
+            # Rate-limit message-bus polling to avoid busy-waiting
+            time.sleep(_POLL_INTERVAL_S)
+        except (KeyError, AttributeError) as exc:
+            logger.error("[%s] Error in standby loop: %s", worker_id, exc)
+            # Back-off after recoverable errors
+            time.sleep(_ERROR_BACKOFF_S)
+
+
+# ---------------------------------------------------------------------------
 # Real task executor — replaces former time.sleep work simulation (DEBT-002)
 # ---------------------------------------------------------------------------
 
@@ -141,14 +277,20 @@ def _execute_swarm_task(worker_id: str, msg: dict) -> tuple[str, float]:
             RoleExecutionEngine,
         )
         engine = RoleExecutionEngine()
+        # Create a new session for each task (simple approach)
+        session = engine.create_session(role_id=worker_id, eu_budget=100.0)
+
         result = engine.execute_task(
-            agent_id=worker_id,
-            task_description=summary,
-            context=msg.get("content", {}),
+            session_id=session.session_id,
+            task=summary,
+            required_capabilities=["code.*", "task.*"],
+            payload=msg.get("content", {}),
+            eu_cost=2.0,
         )
         content_out = str(getattr(result, "output", result))
-    except (ImportError, TypeError, AttributeError):
+    except (ImportError, TypeError, AttributeError) as e:
         # Engine unavailable — fall back to direct acknowledgement (no sleep)
+        logger.debug("[%s] RoleExecutionEngine unavailable: %s", worker_id, e)
         content_out = f"{worker_id} successfully executed: {summary}"
 
     elapsed = time.monotonic() - start
@@ -175,12 +317,12 @@ def start_swarm_standby_workers() -> None:
 
     try:
         from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import (
-            agent_ack,
-            agent_receive,
-            agent_send,
+            agent_ack,  # noqa: F401
+            agent_receive,  # noqa: F401
+            agent_send,  # noqa: F401
         )
         from nucleus.Z_Microkernel.organs.capability_registry import (
-            AgentCard,
+            AgentCard,  # noqa: F401
             CapabilityRegistry,
         )
     except ImportError as exc:
@@ -197,65 +339,8 @@ def start_swarm_standby_workers() -> None:
         CliAvatarWorker = None  # type: ignore[assignment,misc]
 
     registry = CapabilityRegistry()
-
-    def _run_passive_worker(worker_id: str, persona: str, capabilities: list[str]) -> None:
-        logger.info("[%s] (Swarm) API Worker online as persona: %s", worker_id, persona)
-        card = AgentCard(
-            agent_id=worker_id,
-            agent_instance_id=worker_id,
-            persona=persona,
-            capabilities=capabilities,
-            max_concurrency=5,
-            endpoint="sqlite_bus",
-        )
-        registry.register(card)
-
-        while True:
-            try:
-                registry.heartbeat(worker_id, {"current_load": 0})
-                messages = agent_receive(target=worker_id)
-                for msg in messages:
-                    logger.info(
-                        "[%s] Received task from %s: %s",
-                        worker_id,
-                        msg["source"],
-                        msg["summary"],
-                    )
-                    # [PB-5] Enhanced execution logic (Phase 2 Task 2)
-                    logger.debug("[%s] Processing task: %s", worker_id, msg["summary"])
-
-                    # Real task execution — dispatches via RoleExecutionEngine
-                    # when available; measures wall-clock time for metabolic tax.
-                    content_out, elapsed = _execute_swarm_task(worker_id, msg)
-                    eu_cost = round(elapsed * _EU_COST_PER_SECOND, 2)
-
-                    # Try to score it via EvolutionForge if available
-                    try:
-                        from organs.D_Genesis.organs.evolution_forge import global_forge
-                        global_forge.evaluate_and_update_roster(
-                            msg_id=msg["id"],
-                            source=worker_id,
-                            content=content_out,
-                            consumed_eu=eu_cost
-                        )
-                    except ImportError:
-                        pass
-
-                    agent_ack(msg["id"])
-                    agent_send(
-                        source=worker_id,
-                        target=msg["source"],
-                        phase=msg["phase"],
-                        summary=f"Result: {msg['summary']}",
-                        content=content_out,
-                    )
-                    logger.info("[%s] Replied to %s (EU Cost: %.2f)", worker_id, msg["source"], eu_cost)
-                # Rate-limit message-bus polling to avoid busy-waiting
-                time.sleep(_POLL_INTERVAL_S)
-            except (KeyError, AttributeError) as exc:
-                logger.error("[%s] Error in standby loop: %s", worker_id, exc)
-                # Back-off after recoverable errors
-                time.sleep(_ERROR_BACKOFF_S)
+    # Set the global registry singleton for worker processes to use
+    _set_registry_singleton(registry)
 
     # ------------------------------------------------------------------
     # 1. API-driven workers (Now Process-based in Epoch Delta)

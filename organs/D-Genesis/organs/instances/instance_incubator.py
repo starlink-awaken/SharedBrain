@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import docker
-from docker.errors import DockerException, APIError
+from docker.errors import APIError, DockerException
 from docker.models.containers import Container
 
 from organs.D_Genesis.organs.instances.config_loader import (
@@ -148,7 +148,7 @@ class InstanceIncubator:
                 container.id[:12],
             )
 
-        except Exception as exc:
+        except (OSError, RuntimeError, ValueError) as exc:
             result.error_message = str(exc)
             result.health_status = "failed"
             self._logger.error("❌ Failed to spawn instance '%s': %s", instance_id, exc)
@@ -330,7 +330,7 @@ class InstanceIncubator:
 
                 if container.status == "running":
                     # Check health endpoint
-                    health_url = f"http://localhost:18080/health/simple"
+                    _health_url = "http://localhost:18080/health/simple"
                     # TODO: Implement actual health check
                     consecutive_failures = 0
                 else:
@@ -351,7 +351,7 @@ class InstanceIncubator:
                         )
                         break
 
-            except Exception as exc:
+            except (OSError, RuntimeError) as exc:
                 consecutive_failures += 1
                 self._logger.error(
                     "Health check error for '%s': %s (failures: %d/%d)",
@@ -381,6 +381,6 @@ class InstanceIncubator:
             container.remove(force=True)
             self._logger.info("Cleaned up container: %s", container_id[:12])
             return True
-        except Exception as exc:
+        except (OSError, RuntimeError) as exc:
             self._logger.warning("Failed to cleanup container %s: %s", container_id, exc)
             return False

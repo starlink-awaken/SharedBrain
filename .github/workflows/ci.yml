@@ -82,11 +82,16 @@ jobs:
           name: architecture-review
           path: /tmp/architecture_review.json
 
-      - name: Run Code Quality Check (Ruff)
+      - name: Ruff lint gate (E902-filtered)
+        run: ruff check . --ignore E902
+
+      - name: Generate Ruff Report
+        if: always()
         run: |
           ruff check . --output-format=json --output-file=/tmp/ruff_report.json || true
 
       - name: Upload Ruff Report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ruff-report

@@ -141,9 +141,13 @@ class ImpactAnalyzer(BaseMembrane):
         elif db_path:
             self.graph_store = GraphStore(db_path)
         else:
-            # Default database path
-            root_path = os.environ.get("BOS_ROOT", ".")
-            default_db = Path(root_path) / "organs" / "D-Memory" / "data" / "nks_graph.db"
+            # Default database path using standard PathResolver
+            try:
+                from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+                default_db = PathResolver.resolve_db("memory", "nks_graph.db")
+            except ImportError:
+                root_path = os.environ.get("BOS_ROOT", ".")
+                default_db = str(Path(root_path) / "data" / "db" / "organs" / "memory" / "nks_graph.db")
             self.graph_store = GraphStore(str(default_db))
 
         # Cache for test file discovery

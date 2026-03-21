@@ -11,8 +11,8 @@ Summary: 'Tests for ASTMerger – safe Python AST-level code merger.'
 """
 from __future__ import annotations
 
-import threading
 import textwrap
+import threading
 
 import pytest
 
@@ -241,7 +241,7 @@ class TestThreadSafety:
                     f"def thread_func_{idx}():\n    return {idx}\n",
                 )
                 results.append(r)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 errors.append(exc)
 
         threads = [threading.Thread(target=worker, args=(i,)) for i in range(10)]
