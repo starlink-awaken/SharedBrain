@@ -21,11 +21,11 @@
 
 ## Phase 3: 认知补完与最后清理 (The Singularity)
 ### 任务 3.1: 增强本地重排逻辑
-- [ ] Task: 升级 `SemanticReranker._rerank_with_vector`，实装 Jaccard 相似度加权排序。
+- [x] Task: 升级 `SemanticReranker._rerank_with_vector`，实装 Jaccard 相似度加权排序。
 
 ### 任务 3.2: 终极 TODO 清理
-- [ ] Task: 全局搜索 `TODO` 并进行最后的代码收尾。
-- [ ] Sub-task: 发布 `v7.0.0-SINGULARITY`。
+- [x] Task: 全局搜索 `TODO` 并进行最后的代码收尾。
+- [x] Sub-task: 发布 `v7.0.0-SINGULARITY`。
 
 ### 任务 3.3: 验证
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: The Singularity' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: The Singularity' (Protocol in workflow.md)

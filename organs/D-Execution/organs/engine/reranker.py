@@ -47,13 +47,30 @@ class SemanticReranker(BaseMembrane):
 
     def _rerank_with_vector(self, query: str, candidates: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         """
-        使用本地向量相似度进行重排序。
-        (目前实现：基于 FactGraph 中自带的 importance 和检索相关度进行排序)
+        使用本地启发式算法进行重排序。 (RFC-031 Aligned)
+        算法：Score = (KeywordOverlap * 0.7) + (Importance * 0.3)
         """
-        # 实际开发中，这里应调用 NumpyVectorStore。
-        # 简化版：按照 Importance 降序排列，并对 Top 5 进行物理保留
-        sorted_facts = sorted(candidates, key=lambda x: x.get("importance", 1.0), reverse=True)
-        return sorted_facts[:10]  # 只保留前 10 条事实
+        query_words = set(query.lower().split())
+        scored_candidates = []
+
+        for fact in candidates:
+            # 提取事实文本
+            fact_text = f"{fact['sub']} {fact['pred']} {fact['obj']}".lower()
+            fact_words = set(fact_text.split())
+            
+            # 计算关键词重叠度 (Jaccard-like)
+            intersection = query_words.intersection(fact_words)
+            overlap_score = len(intersection) / len(query_words) if query_words else 0.0
+            
+            # 综合评分
+            importance = fact.get("importance", 0.5)
+            final_score = (overlap_score * 0.7) + (importance * 0.3)
+            
+            scored_candidates.append((final_score, fact))
+
+        # 降序排列并取 Top 10
+        scored_candidates.sort(key=lambda x: x[0], reverse=True)
+        return [item[1] for item in scored_candidates[:10]]
 
     async def _rerank_with_llm(self, query: str, candidates: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         """

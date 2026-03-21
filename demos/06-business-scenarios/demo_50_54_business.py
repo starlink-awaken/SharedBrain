@@ -13,9 +13,9 @@ from __future__ import annotations
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
-# Demo 50 54 Business Real ≡ Module
-# 内涵 ≝ {Demo, 50, 54, Business, Real}
-# 外延 ≝ {e | e ∈ Demos ∧ implements(e, Demo5054BusinessReal)}
+# Demo 50 54 Business ≡ Module
+# 内涵 ≝ {Demo, 50, 54, Business}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, Demo5054Business)}
 # 功能 ⊢ {Demo_50, 50_54, 54_Init}
 # =============================================================================
 

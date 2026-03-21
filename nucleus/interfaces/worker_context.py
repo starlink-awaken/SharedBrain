@@ -67,6 +67,11 @@ class WorkerContext:
     # Injected knowledge graph slices — populated by KnowledgeInjector at spawn time
     knowledge_context: list = field(default_factory=list)
 
+    # FIX 5-STAR: Soul possession confirmation - external agent must write back
+    # after reading SOUL.md to confirm "possession" is complete.
+    # This enables tracking whether the agent has actually loaded the project constitution.
+    soul_loaded: bool = False
+
     # Schema version for forward-compat
     _schema_version: str = field(default="1.0", init=False, repr=False)
 

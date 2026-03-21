@@ -870,14 +870,14 @@ class Hatcher(BaseMembrane):
         env["BOS_TASK_ID"] = task_id
         env["BOS_SESSION_ID"] = session_id
 
-        # BOS_SOUL_PATH is only meaningful (and expected) when a soul context is
-        # active.  Omitting it when soul_context is None keeps the worker env
-        # free of BOS_SOUL_* keys — matching the invariant tested by
-        # test_hatch_no_soul_context_no_soul_vars and
-        # test_eviction_during_active_swarm_clears_soul.
-        if soul_context is not None:
-            soul_path = str(Path(_project_root) / "SOUL.md") if _project_root else "SOUL.md"
-            env["BOS_SOUL_PATH"] = soul_path
+        # FIX 5-STAR: Always inject BOS_SOUL_PATH to ensure external agents can
+        # discover the project SOUL.md. This is critical for the "possession"
+        # workflow where agents must read SOUL.md to become project-aware.
+        # The soul_path is now ALWAYS injected, regardless of soul_context.
+        # This ensures external agents (Claude Code, Codex, Gemini) can always
+        # find and read the project constitution.
+        soul_path = str(Path(_project_root) / "SOUL.md") if _project_root else "SOUL.md"
+        env["BOS_SOUL_PATH"] = soul_path
 
         if mcp_endpoint:
             env["BOS_MCP_ENDPOINT"] = mcp_endpoint

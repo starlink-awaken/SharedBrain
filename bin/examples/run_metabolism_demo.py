@@ -28,7 +28,9 @@ if __name__ == "__main__" and __package__ is None:
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, RunMetabolismDemo)}
 # 功能 ⊢ {Run_Metabolism, Metabolism_Demo, Demo_Init}
 # =============================================================================
+import importlib
 import os
+import sys
 import threading
 import time
 
@@ -47,8 +49,86 @@ BOS_ROOT = str(ensure_project_root_on_sys_path())
 os.environ["BOS_REGISTRY_DB"] = os.path.join(BOS_ROOT, "registry.db")
 os.environ["BOS_ROUTER_DB"] = os.path.join(BOS_ROOT, "messages.db")
 os.environ["BOS_AGENT_QUOTA_BYTES"] = str(100 * 1024 * 1024 * 1024)
+os.environ.setdefault("BOS_ROOT", BOS_ROOT)
 
 
+# ---------------------------------------------------------------------------
+# Safe-import helper (resilient to missing optional organs)
+# ---------------------------------------------------------------------------
+def _safe_import(dotted_path: str, attr: str):
+    mod = importlib.import_module(dotted_path)
+    return getattr(mod, attr)
+
+
+# ---------------------------------------------------------------------------
+# 4-Phase Metabolic Lifecycle Demo
+# ---------------------------------------------------------------------------
+def run_metabolic_lifecycle():
+    from pathlib import Path
+
+    ProjectPaths = _safe_import("nucleus.Z_Microkernel.organs.paths", "ProjectPaths")
+    EnergyLedger = _safe_import("organs.D_Economy.organs.energy_ledger", "EnergyLedger")
+    Digestor = _safe_import("organs.D_Execution.organs.intent_digestor", "Digestor")
+    MetabolicStage = _safe_import("organs.D_Execution.organs.intent_particle", "MetabolicStage")
+    MetabolicMonitor = _safe_import("organs.D_Execution.organs.metabolic_monitor", "MetabolicMonitor")
+    CapabilityMatcher = _safe_import("organs.D_Execution.organs.role_matcher", "CapabilityMatcher")
+    RoleManager = _safe_import("organs.D_Memory.organs.role_manager", "RoleManager")
+
+    bos_root = Path(BOS_ROOT)
+
+    print("\n" + "=" * 60)
+    print("🧬 [Leviathan Awakening] SharedBrain 全生命周期代谢演示")
+    print("=" * 60 + "\n")
+
+    # --- Step 1: 摄入 (Ingestion) ---
+    print("🍽️  [Phase 1: 摄入] 正在向利维坦投喂原始意图...")
+    raw_intent = "建立一个实时系统健康监控器官，当 CPU 占用超过 90% 时向免疫防线发送预警"
+    root = Digestor.ingest(raw_intent)
+    print(f"   └─ 根粒子已孵化: {root.id}\n")
+
+    # --- Step 2: 研磨 (Digestion - 真实调用 Ollama) ---
+    print("🧠 [Phase 2: 研磨] 启动本地算力进行动态语义拆解...")
+    print("   [System] 正在执行"智力插管"，注入 Z-Microkernel 拓扑...")
+    sub_particles = Digestor.digest(root, use_llm=True)
+    print(f"   └─ 研磨完成。意图已分解为 {len(sub_particles)} 个智力碎片。\n")
+
+    # --- Step 3: 撮合 (Matching) ---
+    print("🤝 [Phase 3: 撮合] 根据碎片能力标签，召唤对应数字身份...")
+    role_db = bos_root / str(ProjectPaths.get_db_path("memory", "role_profiles.db"))
+    rm = RoleManager(db_path=str(role_db))
+    matcher = CapabilityMatcher(rm)
+
+    for i, p in enumerate(sub_particles):
+        match = matcher.match(p)
+        role_name = match.name if match else "Unassigned (Developer Default)"
+        p.assigned_role = match.role_id if match else "dev-agent-01"
+        print(f"   [{i}] 粒子: {p.intent[:30]}...")
+        print(f"       所需能力: {p.required_capabilities}")
+        print(f"       已匹配角色: {role_name}")
+
+    # --- Step 4: 结算 (Settlement) ---
+    print("\n💰 [Phase 4: 结算] 模拟物理执行后的能量反馈...")
+    ledger = EnergyLedger()
+    monitor = MetabolicMonitor(ledger)
+
+    for p in sub_particles:
+        p.stage = MetabolicStage.SYNTHESIZED
+        p.actual_eu = p.estimated_eu * 0.9
+
+        success = monitor.settle(p)
+        if success:
+            print(
+                f"   ✅ 粒子 {p.id} 已合成。扣除 {p.actual_eu:.2f} EU, 奖励 {p.expected_nectar:.2f} Nectar"
+            )
+
+    print("\n" + "=" * 60)
+    print("✨ [Leviathan Awakening] 演示结束。利维坦呼吸平稳，系统熵值已更新。")
+    print("=" * 60 + "\n")
+
+
+# ---------------------------------------------------------------------------
+# EU Budget Exhaustion Test
+# ---------------------------------------------------------------------------
 def start_worker():
     worker = InternalLlmWorker(
         agent_id="test_metabolism_worker_01",
@@ -62,6 +142,10 @@ def start_worker():
 
 
 if __name__ == "__main__":
+    # --- Part 1: 4-Phase Metabolic Lifecycle ---
+    run_metabolic_lifecycle()
+
+    # --- Part 2: EU Budget Exhaustion Test ---
     print("Initializing DBs...")
     _ensure_db()
 

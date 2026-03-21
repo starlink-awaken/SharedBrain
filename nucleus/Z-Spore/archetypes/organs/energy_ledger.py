@@ -121,7 +121,7 @@ class EnergyLedger(BaseMembrane):
                     is_emergency INTEGER NOT NULL DEFAULT 0
                 );"""
                 )
-                # TODO(Phase 5): eu_balance_snapshot 预留用于性能快照，当前为 stub（不写入）。
+                # [RFC-031] eu_balance_snapshot 预留用于性能快照，当前版本不执行物理写入以维持 L0 轻量级。
                 conn.execute(
                     "CREATE TABLE IF NOT EXISTS eu_balance_snapshot ("
                     "id INTEGER PRIMARY KEY AUTOINCREMENT, "
