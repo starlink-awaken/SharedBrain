@@ -20,13 +20,12 @@ from __future__ import annotations
 # =============================================================================
 import hashlib
 import logging
-import sqlite3
 import time
 from dataclasses import dataclass, field
 
 import numpy as np
 
-from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider, SQLiteError
 
 from .graph_store import Entity, GraphStore
 
@@ -81,25 +80,20 @@ class EmbeddingCache(BaseMembrane):
         self.max_memory_entries = max_memory_entries
         self.cache_path = cache_path or ":memory:"
         self._memory_cache: dict[str, dict] = {}
+        self._provider = SQLiteRelationalProvider(self.cache_path)
         self._init_db()
 
-    def _get_connection(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(self.cache_path, timeout=5)
-        conn.row_factory = sqlite3.Row
-        return managed_connection(conn)
-
     def _init_db(self):
-        with self._get_connection() as conn:
-            conn.execute(
-                """
-                CREATE TABLE IF NOT EXISTS embeddings (
-                    entity_id TEXT PRIMARY KEY,
-                    content_hash TEXT NOT NULL,
-                    embedding BLOB NOT NULL,
-                    updated_at REAL NOT NULL
-                )
-                """
+        self._provider.execute(
+            """
+            CREATE TABLE IF NOT EXISTS embeddings (
+                entity_id TEXT PRIMARY KEY,
+                content_hash TEXT NOT NULL,
+                embedding BLOB NOT NULL,
+                updated_at REAL NOT NULL
             )
+            """
+        )
 
     def _compute_hash(self, entity: Entity) -> str:
         parts = [entity.name]
@@ -120,16 +114,15 @@ class EmbeddingCache(BaseMembrane):
             if entry["hash"] == content_hash:
                 return entry["vector"]
 
-        with self._get_connection() as conn:
-            row = conn.execute(
-                "SELECT embedding, content_hash FROM embeddings WHERE entity_id = ?",
-                (entity.entity_id,)
-            ).fetchone()
+        row = self._provider.fetch_one(
+            "SELECT embedding, content_hash FROM embeddings WHERE entity_id = ?",
+            (entity.entity_id,)
+        )
 
-            if row and row["content_hash"] == content_hash:
-                vec = np.frombuffer(row["embedding"], dtype=np.float32)
-                self._memory_cache[entity.entity_id] = {"hash": content_hash, "vector": vec}
-                return set_memory_bound(self, entity.entity_id, content_hash, vec)
+        if row and row["content_hash"] == content_hash:
+            vec = np.frombuffer(row["embedding"], dtype=np.float32)
+            self._memory_cache[entity.entity_id] = {"hash": content_hash, "vector": vec}
+            return set_memory_bound(self, entity.entity_id, content_hash, vec)
 
         return None
 
@@ -141,19 +134,17 @@ class EmbeddingCache(BaseMembrane):
         if len(self._memory_cache) > self.max_memory_entries:
             self._memory_cache.pop(next(iter(self._memory_cache)))
 
-        with self._get_connection() as conn:
-            conn.execute(
-                """
-                INSERT OR REPLACE INTO embeddings (entity_id, content_hash, embedding, updated_at)
-                VALUES (?, ?, ?, ?)
-                """,
-                (entity.entity_id, content_hash, embedding_f32.tobytes(), time.time())
-            )
-            conn.commit()
+        self._provider.execute(
+            """
+            INSERT OR REPLACE INTO embeddings (entity_id, content_hash, embedding, updated_at)
+            VALUES (?, ?, ?, ?)
+            """,
+            (entity.entity_id, content_hash, embedding_f32.tobytes(), time.time())
+        )
 
     def get_stats(self) -> dict:
-        with self._get_connection() as conn:
-            count = conn.execute("SELECT COUNT(*) FROM embeddings").fetchone()[0]
+        row = self._provider.fetch_one("SELECT COUNT(*) as cnt FROM embeddings")
+        count = row["cnt"] if row else 0
         return {
             "memory_entries": len(self._memory_cache),
             "persistent_entries": count
@@ -161,10 +152,9 @@ class EmbeddingCache(BaseMembrane):
 
     def ping(self) -> bool:
         try:
-            with self._get_connection() as conn:
-                conn.execute("SELECT 1")
+            self._provider.execute("SELECT 1")
             return True
-        except sqlite3.Error:
+        except SQLiteError:
             return False
 
 

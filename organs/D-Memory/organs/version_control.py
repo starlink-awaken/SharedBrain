@@ -25,7 +25,6 @@ from __future__ import annotations
 # =============================================================================
 import json
 import logging
-import sqlite3
 import time
 import uuid
 from dataclasses import dataclass
@@ -33,6 +32,7 @@ from pathlib import Path
 from typing import Any
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider
 
 """
 Type: Organ
@@ -139,12 +139,12 @@ class VersionControl(BaseMembrane):
             / (Path(self.metadata_path).stem + ".db")
         )
         self.db_path = db_path
+        self._db = SQLiteRelationalProvider(db_path)
 
-        conn = sqlite3.connect(db_path)
-        conn.execute("PRAGMA journal_mode=WAL")
+        self._db.execute("PRAGMA journal_mode=WAL")
 
         # 版本表
-        conn.execute(
+        self._db.execute(
             """
             CREATE TABLE IF NOT EXISTS knowledge_versions (
                 version_id TEXT PRIMARY KEY,
@@ -160,7 +160,7 @@ class VersionControl(BaseMembrane):
         )
 
         # 分支表
-        conn.execute(
+        self._db.execute(
             """
             CREATE TABLE IF NOT EXISTS branches (
                 branch_id TEXT PRIMARY KEY,
@@ -173,7 +173,7 @@ class VersionControl(BaseMembrane):
         )
 
         # 合并历史表
-        conn.execute(
+        self._db.execute(
             """
             CREATE TABLE IF NOT EXISTS merge_history (
                 merge_id TEXT PRIMARY KEY,
@@ -189,7 +189,7 @@ class VersionControl(BaseMembrane):
         )
 
         # 当前版本表
-        conn.execute(
+        self._db.execute(
             """
             CREATE TABLE IF NOT EXISTS current_versions (
                 entity_id TEXT PRIMARY KEY,
@@ -200,15 +200,12 @@ class VersionControl(BaseMembrane):
         )
 
         # 创建索引
-        conn.execute(
+        self._db.execute(
             "CREATE INDEX IF NOT EXISTS idx_versions_entity ON knowledge_versions(entity_id)"
         )
-        conn.execute(
+        self._db.execute(
             "CREATE INDEX IF NOT EXISTS idx_versions_version ON knowledge_versions(entity_id, version)"
         )
-
-        conn.commit()
-        conn.close()
 
     def create_version(
         self,
@@ -391,13 +388,7 @@ class VersionControl(BaseMembrane):
         self.versions[version.entity_id].append(version)
 
         # 更新数据库
-        db_path = str(
-            Path(self.metadata_path).parent.parent
-            / "data"
-            / (Path(self.metadata_path).stem + ".db")
-        )
-        conn = sqlite3.connect(db_path)
-        conn.execute(
+        self._db.execute(
             """
             INSERT INTO knowledge_versions
             (version_id, entity_id, version, content, parent_version, created_by, created_at, metadata)
@@ -414,8 +405,6 @@ class VersionControl(BaseMembrane):
                 json.dumps(version.metadata),
             ),
         )
-        conn.commit()
-        conn.close()
 
     def _update_current_version(self, entity_id: str, version: int):
         """更新当前版本指针"""
@@ -423,13 +412,7 @@ class VersionControl(BaseMembrane):
         self.current_versions[entity_id] = version
 
         # 更新数据库
-        db_path = str(
-            Path(self.metadata_path).parent.parent
-            / "data"
-            / (Path(self.metadata_path).stem + ".db")
-        )
-        conn = sqlite3.connect(db_path)
-        conn.execute(
+        self._db.execute(
             """
             INSERT OR REPLACE INTO current_versions
             (entity_id, version, updated_at)
@@ -437,18 +420,10 @@ class VersionControl(BaseMembrane):
             """,
             (entity_id, version, time.time()),
         )
-        conn.commit()
-        conn.close()
 
     def _save_branch(self, branch: Branch):
         """保存分支到数据库"""
-        db_path = str(
-            Path(self.metadata_path).parent.parent
-            / "data"
-            / (Path(self.metadata_path).stem + ".db")
-        )
-        conn = sqlite3.connect(db_path)
-        conn.execute(
+        self._db.execute(
             """
             INSERT OR REPLACE INTO branches
             (branch_id, name, parent_branch_id, created_at, is_active)
@@ -462,27 +437,22 @@ class VersionControl(BaseMembrane):
                 branch.is_active,
             ),
         )
-        conn.commit()
-        conn.close()
 
     def _get_branch_versions(self, branch_id: str) -> list[str]:
         """获取分支的所有版本"""
-        conn = sqlite3.connect(self.db_path)
-        versions = conn.execute(
+        rows = self._db.fetch_all(
             """
             SELECT version_id FROM knowledge_versions
             WHERE json_extract(metadata, '$.branch_id') = ?
             ORDER BY version ASC
             """,
             (branch_id,),
-        ).fetchall()
-        conn.close()
-        return [v[0] for v in versions]
+        )
+        return [v["version_id"] for v in rows]
 
     def _save_merge_result(self, result: MergeResult):
         """保存合并结果到数据库"""
-        conn = sqlite3.connect(self.db_path)
-        conn.execute(
+        self._db.execute(
             """
             INSERT INTO merge_history
             (merge_id, source_branch_id, target_branch_id, status, conflicts_resolved, conflicts_remaining, versions_merged, timestamp)
@@ -499,8 +469,6 @@ class VersionControl(BaseMembrane):
                 result.timestamp,
             ),
         )
-        conn.commit()
-        conn.close()
 
     def _log(self, message: str):
         """记录日志"""

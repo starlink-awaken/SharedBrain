@@ -13,10 +13,10 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import sqlite3
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.uri_router import Router
+from organs.D_Memory.organs.storage_dal import SQLiteError
 
 _log = logging.getLogger(__name__)
 
@@ -64,7 +64,7 @@ class KnowledgeSynchronizer(BaseMembrane):
                 RuntimeError,
                 TypeError,
                 ValueError,
-                sqlite3.Error,
+                SQLiteError,
             ) as e:
                 _log.error(f"[KnowledgeSync] Lazy sync failed: {e}")
             await asyncio.sleep(self.sync_interval)

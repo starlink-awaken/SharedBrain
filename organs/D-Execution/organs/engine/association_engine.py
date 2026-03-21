@@ -15,9 +15,17 @@ from typing import Any, Dict, List
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.infrastructure.cache.layered_lru import LayeredLRUCache
-from organs.D_Memory.organs.fact_graph import Graph
 
 _log = logging.getLogger(__name__)
+
+
+def _get_graph_class():
+    """Lazy-import Graph from D-Memory to avoid cross-organ direct import."""
+    try:
+        from organs.D_Memory.organs.fact_graph import Graph
+        return Graph
+    except ImportError:
+        return None
 
 class ProceduralMapper:
     """负责将检索到的异构经验映射为当前任务的上下文提示。"""
@@ -92,7 +100,10 @@ class AssociationEngine(BaseMembrane):
         try:
             # 获取所有 procedural 记忆
             # 为了内存控制，我们最多取回 50 条候选
-            candidates = Graph.query(pred="resolved_by")[:50]
+            _Graph = _get_graph_class()
+            if _Graph is None:
+                return []
+            candidates = _Graph.query(pred="resolved_by")[:50]
             
             # 简单的关键词命中模拟向量空间的 latent similarity
             # (在正式的 VectorStore 中，这里是 cosine similarity)

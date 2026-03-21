@@ -11,6 +11,7 @@ from typing import Any
 import numpy as np
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider
 
 """
 ---
@@ -121,23 +122,20 @@ class KnowledgeGraphEngine(BaseMembrane):
         self.total_relations = 0
 
         # 初始化数据库
-        self._init_db()
-
-    def _init_db(self):
-        """初始化数据库"""
-        import sqlite3
-
         db_path = str(
             Path(self.metadata_path).parent.parent
             / "data"
             / (Path(self.metadata_path).stem + ".db")
         )
+        self._db = SQLiteRelationalProvider(db_path)
+        self._init_db()
 
-        conn = sqlite3.connect(db_path)
-        conn.execute("PRAGMA journal_mode=WAL")
+    def _init_db(self):
+        """初始化数据库"""
+        self._db.execute("PRAGMA journal_mode=WAL")
 
         # 实体表
-        conn.execute(
+        self._db.execute(
             """
             CREATE TABLE IF NOT EXISTS kg_entities (
                 entity_id TEXT PRIMARY KEY,
@@ -153,7 +151,7 @@ class KnowledgeGraphEngine(BaseMembrane):
         )
 
         # 关系表
-        conn.execute(
+        self._db.execute(
             """
             CREATE TABLE IF NOT EXISTS kg_relations (
                 relation_id TEXT PRIMARY KEY,
@@ -172,18 +170,15 @@ class KnowledgeGraphEngine(BaseMembrane):
         )
 
         # 创建索引
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_entities_type ON kg_entities(entity_type)")
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_entities_domain ON kg_entities(domain)")
-        conn.execute(
+        self._db.execute("CREATE INDEX IF NOT EXISTS idx_entities_type ON kg_entities(entity_type)")
+        self._db.execute("CREATE INDEX IF NOT EXISTS idx_entities_domain ON kg_entities(domain)")
+        self._db.execute(
             "CREATE INDEX IF NOT EXISTS idx_relations_source ON kg_relations(source_entity)"
         )
-        conn.execute(
+        self._db.execute(
             "CREATE INDEX IF NOT EXISTS idx_relations_target ON kg_relations(target_entity)"
         )
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_relations_type ON kg_relations(relation_type)")
-
-        conn.commit()
-        conn.close()
+        self._db.execute("CREATE INDEX IF NOT EXISTS idx_relations_type ON kg_relations(relation_type)")
 
     def add_entity(
         self,
@@ -469,22 +464,12 @@ class KnowledgeGraphEngine(BaseMembrane):
 
     def _save_entity(self, entity: Entity):
         """保存实体到数据库"""
-        import sqlite3
-
-        db_path = str(
-            Path(self.metadata_path).parent.parent
-            / "data"
-            / (Path(self.metadata_path).stem + ".db")
-        )
-
-        conn = sqlite3.connect(db_path)
-
         # 序列化嵌入
         embedding_blob = None
         if entity.embedding is not None:
             embedding_blob = entity.embedding.tobytes()
 
-        conn.execute(
+        self._db.execute(
             """
             INSERT OR REPLACE INTO kg_entities
             (entity_id, entity_type, name, properties, domain, embedding, created_at, updated_at)
@@ -503,22 +488,9 @@ class KnowledgeGraphEngine(BaseMembrane):
             ),
         )
 
-        conn.commit()
-        conn.close()
-
     def _save_relation(self, relation: Relation):
         """保存关系到数据库"""
-        import sqlite3
-
-        db_path = str(
-            Path(self.metadata_path).parent.parent
-            / "data"
-            / (Path(self.metadata_path).stem + ".db")
-        )
-
-        conn = sqlite3.connect(db_path)
-
-        conn.execute(
+        self._db.execute(
             """
             INSERT OR REPLACE INTO kg_relations
             (relation_id, source_entity, target_entity, relation_type, properties, weight, confidence, created_at, updated_at)
@@ -538,9 +510,6 @@ class KnowledgeGraphEngine(BaseMembrane):
             ),
         )
 
-        conn.commit()
-        conn.close()
-
     def _log(self, message: str):
         """记录日志"""
         _log.info("[KnowledgeGraphEngine] %s", message)
@@ -556,38 +525,27 @@ class KnowledgeGraphEngine(BaseMembrane):
             True  — 状态正常
             False — 检测到问题
         """
-        import sqlite3
-
         try:
-            db_path = str(
-                Path(self.metadata_path).parent.parent
-                / "data"
-                / (Path(self.metadata_path).stem + ".db")
-            )
-
-            # 1. 检查数据库文件是否存在或可创建
-            conn = sqlite3.connect(db_path)
-
             # 2. 必要的表是否存在
             required_tables = {"kg_entities", "kg_relations"}
-            cursor = conn.execute(
+            rows = self._db.fetch_all(
                 "SELECT name FROM sqlite_master WHERE type='table'"
             )
-            existing_tables = {row[0] for row in cursor.fetchall()}
+            existing_tables = {row['name'] for row in rows}
             missing = required_tables - existing_tables
             if missing:
                 _log.warning("[KnowledgeGraphEngine] 缺少必要的表: %s", missing)
-                conn.close()
                 return False
 
             # 3. 节点/边计数基本一致性校验
-            (db_entity_count,) = conn.execute(
+            entity_row = self._db.fetch_one(
                 "SELECT COUNT(*) FROM kg_entities"
-            ).fetchone()
-            (db_relation_count,) = conn.execute(
+            )
+            db_entity_count = entity_row['COUNT(*)']
+            relation_row = self._db.fetch_one(
                 "SELECT COUNT(*) FROM kg_relations"
-            ).fetchone()
-            conn.close()
+            )
+            db_relation_count = relation_row['COUNT(*)']
 
             # 内存索引与数据库记录数应相符（允许短暂不一致）
             mem_entity_count = len(self.entities)

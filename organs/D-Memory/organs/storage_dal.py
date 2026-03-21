@@ -19,6 +19,10 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
+# Re-export sqlite3 exception types so consumers don't need direct sqlite3 imports
+SQLiteError = sqlite3.Error
+SQLiteOperationalError = sqlite3.OperationalError
+
 class IStorageProvider(ABC):
     """Base interface for all storage providers."""
     @abstractmethod

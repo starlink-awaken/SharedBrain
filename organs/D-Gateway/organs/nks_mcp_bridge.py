@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path as P
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 _log = logging.getLogger(__name__)
 
@@ -30,16 +30,22 @@ except ImportError:
         def __init__(self, *args: Any, **kwargs: Any) -> None:
             pass
 
-try:
+if TYPE_CHECKING:
     from organs.D_Memory.organs.nks.graph_store import Entity, GraphStore
     from organs.D_Memory.organs.nks.impact_analyzer import ImpactAnalyzer
     from organs.D_Memory.organs.nks.query_engine import GraphQueryEngine
-except ImportError:
-    _log.warning("NKS core modules unavailable via canonical import path.")
-    GraphStore = None
-    Entity = None
-    GraphQueryEngine = None
-    ImpactAnalyzer = None
+
+
+def _lazy_nks_imports() -> tuple:
+    """Lazy import to avoid cross-organ coupling with D-Memory."""
+    try:
+        from organs.D_Memory.organs.nks.graph_store import Entity, GraphStore
+        from organs.D_Memory.organs.nks.impact_analyzer import ImpactAnalyzer
+        from organs.D_Memory.organs.nks.query_engine import GraphQueryEngine
+        return GraphStore, Entity, GraphQueryEngine, ImpactAnalyzer
+    except ImportError:
+        _log.warning("NKS core modules unavailable via canonical import path.")
+        return None, None, None, None
 
 
 class NKSMCPBridge(BaseMembrane):
@@ -90,18 +96,29 @@ class NKSMCPBridge(BaseMembrane):
         if self._initialized:
             return
 
+        GraphStore, _Entity, GraphQueryEngine, ImpactAnalyzer = _lazy_nks_imports()
+
         # Initialize GraphStore if not provided
         if self._graph_store is None:
+            if GraphStore is None:
+                _log.error("Cannot initialize NKS bridge: GraphStore unavailable")
+                return
             root_path = P(__file__).parent.parent.parent.parent
             db_path = root_path / "organs" / "D-Memory" / "data" / "nks_graph.db"
             self._graph_store = GraphStore(str(db_path))
 
         # Initialize QueryEngine if not provided
         if self._query_engine is None:
+            if GraphQueryEngine is None:
+                _log.error("Cannot initialize NKS bridge: GraphQueryEngine unavailable")
+                return
             self._query_engine = GraphQueryEngine(self._graph_store)
 
         # Initialize ImpactAnalyzer if not provided
         if self._impact_analyzer is None:
+            if ImpactAnalyzer is None:
+                _log.error("Cannot initialize NKS bridge: ImpactAnalyzer unavailable")
+                return
             self._impact_analyzer = ImpactAnalyzer(graph_store=self._graph_store)
 
         self._initialized = True

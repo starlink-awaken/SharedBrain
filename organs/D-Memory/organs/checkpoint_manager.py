@@ -10,17 +10,14 @@ from __future__ import annotations
 import copy
 import json
 import logging
-import sqlite3
 import sys
 import uuid
-from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from pathlib import Path
 from typing import Any, Protocol
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+from organs.D_Memory.organs.storage_dal import SQLiteError, SQLiteRelationalProvider
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -201,20 +198,15 @@ class SQLiteCheckpointStorage(BaseMembrane):
     def __init__(self, db_path: str):
         super().__init__()
         self.db_path = db_path
-        self._ensure_dir()
+        self._db = SQLiteRelationalProvider(self.db_path)
         self._init_db()
-
-    def _ensure_dir(self):
-        """确保目录存在"""
-        dir_path = Path(self.db_path).parent
-        dir_path.mkdir(parents=True, exist_ok=True)
 
     def _init_db(self):
         """初始化数据库"""
-        with managed_connection(sqlite3.connect(self.db_path)) as conn:
-            conn.execute("PRAGMA journal_mode=WAL")
-            conn.execute(
-                """
+        self._db.connect()
+        self._db.execute("PRAGMA journal_mode=WAL")
+        self._db.execute(
+            """
                 CREATE TABLE IF NOT EXISTS session_checkpoints (
                     checkpoint_id TEXT PRIMARY KEY,
                     session_id TEXT NOT NULL,
@@ -227,122 +219,100 @@ class SQLiteCheckpointStorage(BaseMembrane):
                     description TEXT
                 )
             """
-            )
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_checkpoint_session ON session_checkpoints(session_id)"
-            )
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_checkpoint_created ON session_checkpoints(created_at)"
-            )
-            conn.commit()
-
-    @contextmanager
-    def _get_conn(self):
-        """获取连接"""
-        conn = sqlite3.connect(self.db_path)
-        conn.row_factory = sqlite3.Row
-        with managed_connection(conn) as managed:
-            yield managed
+        )
+        self._db.execute(
+            "CREATE INDEX IF NOT EXISTS idx_checkpoint_session ON session_checkpoints(session_id)"
+        )
+        self._db.execute(
+            "CREATE INDEX IF NOT EXISTS idx_checkpoint_created ON session_checkpoints(created_at)"
+        )
 
     def save(self, checkpoint: SessionCheckpoint) -> bool:
         """保存检查点"""
         try:
-            with self._get_conn() as conn:
-                conn.execute(
-                    """
+            self._db.execute(
+                """
                     INSERT INTO session_checkpoints (
                         checkpoint_id, session_id, version, working_data,
                         memory_snapshot, task_context, created_at, size_bytes, description
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                    (
-                        checkpoint.checkpoint_id,
-                        checkpoint.session_id,
-                        checkpoint.version,
-                        json.dumps(checkpoint.working_data),
-                        json.dumps(checkpoint.memory_snapshot),
-                        json.dumps(checkpoint.task_context) if checkpoint.task_context else None,
-                        checkpoint.created_at.isoformat(),
-                        checkpoint.size_bytes,
-                        checkpoint.description,
-                    ),
-                )
-                conn.commit()
+                (
+                    checkpoint.checkpoint_id,
+                    checkpoint.session_id,
+                    checkpoint.version,
+                    json.dumps(checkpoint.working_data),
+                    json.dumps(checkpoint.memory_snapshot),
+                    json.dumps(checkpoint.task_context) if checkpoint.task_context else None,
+                    checkpoint.created_at.isoformat(),
+                    checkpoint.size_bytes,
+                    checkpoint.description,
+                ),
+            )
             return True
-        except sqlite3.Error:
+        except SQLiteError:
             return False
 
     def get(self, checkpoint_id: str) -> SessionCheckpoint | None:
         """获取检查点"""
         try:
-            with self._get_conn() as conn:
-                cursor = conn.cursor()
-                cursor.execute(
-                    "SELECT * FROM session_checkpoints WHERE checkpoint_id = ?",
-                    (checkpoint_id,),
-                )
-                row = cursor.fetchone()
-                if not row:
-                    return None
-                return self._row_to_checkpoint(row)
-        except sqlite3.Error:
+            row = self._db.fetch_one(
+                "SELECT * FROM session_checkpoints WHERE checkpoint_id = ?",
+                (checkpoint_id,),
+            )
+            if not row:
+                return None
+            return self._row_to_checkpoint(row)
+        except SQLiteError:
             return None
 
     def get_latest(self, session_id: str) -> SessionCheckpoint | None:
         """获取最新检查点"""
         try:
-            with self._get_conn() as conn:
-                cursor = conn.cursor()
-                cursor.execute(
-                    """
+            row = self._db.fetch_one(
+                """
                     SELECT * FROM session_checkpoints
                     WHERE session_id = ?
                     ORDER BY created_at DESC
                     LIMIT 1
                 """,
-                    (session_id,),
-                )
-                row = cursor.fetchone()
-                if not row:
-                    return None
-                return self._row_to_checkpoint(row)
-        except sqlite3.Error:
+                (session_id,),
+            )
+            if not row:
+                return None
+            return self._row_to_checkpoint(row)
+        except SQLiteError:
             return None
 
     def list(self, session_id: str) -> list[SessionCheckpoint]:
         """列出检查点"""
         try:
-            with self._get_conn() as conn:
-                cursor = conn.cursor()
-                cursor.execute(
-                    """
+            rows = self._db.fetch_all(
+                """
                     SELECT * FROM session_checkpoints
                     WHERE session_id = ?
                     ORDER BY created_at DESC
                 """,
-                    (session_id,),
-                )
-                rows = cursor.fetchall()
-                return [self._row_to_checkpoint(row) for row in rows]
-        except sqlite3.Error:
+                (session_id,),
+            )
+            return [self._row_to_checkpoint(row) for row in rows]
+        except SQLiteError:
             return []
 
     def delete(self, checkpoint_id: str) -> bool:
         """删除检查点"""
         try:
-            with self._get_conn() as conn:
-                conn.execute(
-                    "DELETE FROM session_checkpoints WHERE checkpoint_id = ?",
-                    (checkpoint_id,),
-                )
-                conn.commit()
+            self._db.execute(
+                "DELETE FROM session_checkpoints WHERE checkpoint_id = ?",
+                (checkpoint_id,),
+            )
             return True
-        except sqlite3.Error:
+        except SQLiteError:
             return False
 
     def _row_to_checkpoint(self, row) -> SessionCheckpoint:
         """行转检查点"""
-        data = dict(row)
+        data = row if isinstance(row, dict) else dict(row)
 
         return SessionCheckpoint(
             checkpoint_id=data["checkpoint_id"],

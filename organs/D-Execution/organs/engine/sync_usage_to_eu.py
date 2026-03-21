@@ -117,7 +117,7 @@ class UsageToEUSyncer(BaseMembrane):
                 operation="METABOLIC_SYNC",
                 ref_id=f"delta_{delta:.2f}%",
             )
-        except (TypeError, ValueError, AttributeError):
+        except (ImportError, TypeError, ValueError, AttributeError):
             _log.debug("Failed to sync EU for provider %s", provider, exc_info=True)
 
     def validate_internal_state(self) -> bool:

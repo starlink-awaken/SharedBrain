@@ -178,6 +178,9 @@ class HarvestContextInjector(IEnhancedContextInjector):
 def get_context_injector(factgraph: Any | None = None) -> HarvestContextInjector:
     """工厂函数：获取 HarvestContextInjector 实例。"""
     if factgraph is None:
-        from organs.D_Memory.organs.fact_graph import FactGraph
-        factgraph = FactGraph()
+        try:
+            from organs.D_Memory.organs.fact_graph import FactGraph
+            factgraph = FactGraph()
+        except ImportError:
+            return HarvestContextInjector(None)
     return HarvestContextInjector(factgraph)

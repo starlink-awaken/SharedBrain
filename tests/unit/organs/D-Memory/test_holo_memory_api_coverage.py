@@ -145,12 +145,11 @@ class TestHoloMemoryAPIPromote:
 
         # Note: promote_to_warm copies to warm but hot may still have the key
         # Verify warm has the data by checking warm DB directly
-        with api._warm_connection() as conn:
-            row = conn.execute(
-                "SELECT key FROM warm_entries WHERE key = ?",
-                ("promo_key",)
-            ).fetchone()
-            assert row is not None
+        row = api._warm_db.fetch_one(
+            "SELECT key FROM warm_entries WHERE key = ?",
+            ("promo_key",)
+        )
+        assert row is not None
 
     def test_promote_nonexistent_key(self):
         """Test promoting a non-existent key."""

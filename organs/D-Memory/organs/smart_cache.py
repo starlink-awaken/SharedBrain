@@ -12,13 +12,16 @@ from __future__ import annotations
 import json
 import logging
 import os
-import sqlite3
 import time
 from dataclasses import dataclass
 from typing import Any
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+from organs.D_Memory.organs.storage_dal import (
+    SQLiteError,
+    SQLiteOperationalError,
+    SQLiteRelationalProvider,
+)
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -104,27 +107,24 @@ class SmartCacheManager(BaseMembrane):
         self._total_size = 0
         self._hit_count = 0
         self._miss_count = 0
+        self._db = SQLiteRelationalProvider(self.db_path)
         self.initialize()
 
-    def _get_connection(self):
-        """获取数据库连接"""
-        conn = sqlite3.connect(self.db_path, timeout=30)
-        conn.execute("PRAGMA busy_timeout=30000")
-        conn.isolation_level = None  # Set to None to execute PRAGMA
+    def _ensure_db(self):
+        """Initialize DB connection and apply pragmas."""
+        self._db.connect()
+        self._db.execute("PRAGMA busy_timeout=30000")
         try:
-            conn.execute("PRAGMA journal_mode=DELETE")
-        except sqlite3.OperationalError:
-            pass  # Ignore if already in other mode
-        conn.isolation_level = ""  # Restore autocommit
-        conn.execute("PRAGMA synchronous=NORMAL")
-        conn.row_factory = sqlite3.Row
-        return managed_connection(conn)
+            self._db.execute("PRAGMA journal_mode=DELETE")
+        except SQLiteOperationalError:
+            pass
+        self._db.execute("PRAGMA synchronous=NORMAL")
 
     def initialize(self) -> None:
         """初始化数据库表"""
-        with self._get_connection() as conn:
-            conn.execute(
-                """
+        self._ensure_db()
+        self._db.execute(
+            """
             CREATE TABLE IF NOT EXISTS cache_entries (
                 key TEXT PRIMARY KEY,
                 value TEXT NOT NULL,
@@ -135,10 +135,10 @@ class SmartCacheManager(BaseMembrane):
                 hit_count INTEGER NOT NULL DEFAULT 0,
                 miss_count INTEGER NOT NULL DEFAULT 0
             );"""
-            )
+        )
 
-            conn.execute(
-                """
+        self._db.execute(
+            """
             CREATE TABLE IF NOT EXISTS cache_statistics (
                 timestamp REAL NOT NULL,
                 total_entries INTEGER NOT NULL,
@@ -147,9 +147,7 @@ class SmartCacheManager(BaseMembrane):
                 miss_count INTEGER NOT NULL,
                 hit_rate REAL NOT NULL
             );"""
-            )
-
-            conn.commit()
+        )
 
         # 从数据库加载缓存
         self._load_cache()
@@ -161,30 +159,29 @@ class SmartCacheManager(BaseMembrane):
     def _load_cache(self) -> None:
         """从数据库加载缓存"""
         try:
-            with self._get_connection() as conn:
-                rows = conn.execute("SELECT * FROM cache_entries").fetchall()
-                for row in rows:
-                    try:
-                        value = json.loads(row["value"])
-                        entry = CacheEntry(
-                            key=row["key"],
-                            value=value,
-                            size_bytes=row["size_bytes"],
-                            created_at=row["created_at"],
-                            last_accessed=row["last_accessed"],
-                            access_count=row["access_count"],
-                            hit_count=row["hit_count"],
-                            miss_count=row["miss_count"],
-                        )
-                        self._cache[entry.key] = entry
-                        self._total_size += entry.size_bytes
-                    except (TypeError, ValueError, KeyError):
-                        _log.info("⚠️ [Cache] Failed to load entry {row['key']}: {e}")
+            rows = self._db.fetch_all("SELECT * FROM cache_entries")
+            for row in rows:
+                try:
+                    value = json.loads(row["value"])
+                    entry = CacheEntry(
+                        key=row["key"],
+                        value=value,
+                        size_bytes=row["size_bytes"],
+                        created_at=row["created_at"],
+                        last_accessed=row["last_accessed"],
+                        access_count=row["access_count"],
+                        hit_count=row["hit_count"],
+                        miss_count=row["miss_count"],
+                    )
+                    self._cache[entry.key] = entry
+                    self._total_size += entry.size_bytes
+                except (TypeError, ValueError, KeyError):
+                    _log.info("⚠️ [Cache] Failed to load entry {row['key']}: {e}")
 
             _log.info(
                 f"📦 [Cache] Loaded {len(self._cache)} entries ({self._total_size / 1024 / 1024:.2f}MB)"
             )
-        except sqlite3.Error:
+        except SQLiteError:
             _log.info("⚠️ [Cache] Failed to load cache: {e}")
 
     def get(self, key: str) -> Any | None:
@@ -279,9 +276,7 @@ class SmartCacheManager(BaseMembrane):
         del self._cache[key]
 
         # 从数据库删除
-        with self._get_connection() as conn:
-            conn.execute("DELETE FROM cache_entries WHERE key = ?", (key,))
-            conn.commit()
+        self._db.execute("DELETE FROM cache_entries WHERE key = ?", (key,))
 
         return True
 
@@ -313,9 +308,7 @@ class SmartCacheManager(BaseMembrane):
             self._total_size -= entry.size_bytes
 
             # 从数据库删除
-            with self._get_connection() as conn:
-                conn.execute("DELETE FROM cache_entries WHERE key = ?", (entry.key,))
-                conn.commit()
+            self._db.execute("DELETE FROM cache_entries WHERE key = ?", (entry.key,))
 
         _log.info("🗑️ [Cache] Evicted {evicted_count} entries (freed {freed_space / 1024:.2f}KB)")
 
@@ -323,42 +316,38 @@ class SmartCacheManager(BaseMembrane):
         """保存缓存条目到数据库"""
         try:
             serialized = json.dumps(entry.value)
-            with self._get_connection() as conn:
-                conn.execute(
-                    """
+            self._db.execute(
+                """
                 INSERT OR REPLACE INTO cache_entries
                 (key, value, size_bytes, created_at, last_accessed, access_count, hit_count, miss_count)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                    (
-                        entry.key,
-                        serialized,
-                        entry.size_bytes,
-                        entry.created_at,
-                        entry.last_accessed,
-                        entry.access_count,
-                        entry.hit_count,
-                        entry.miss_count,
-                    ),
-                )
-                conn.commit()
-        except sqlite3.Error:
+                (
+                    entry.key,
+                    serialized,
+                    entry.size_bytes,
+                    entry.created_at,
+                    entry.last_accessed,
+                    entry.access_count,
+                    entry.hit_count,
+                    entry.miss_count,
+                ),
+            )
+        except SQLiteError:
             _log.info("⚠️ [Cache] Failed to save entry {entry.key}: {e}")
 
     def _update_entry(self, entry: CacheEntry) -> None:
         """更新缓存条目"""
         try:
-            with self._get_connection() as conn:
-                conn.execute(
-                    """
+            self._db.execute(
+                """
                 UPDATE cache_entries
                 SET last_accessed = ?, access_count = ?, hit_count = ?
                 WHERE key = ?
                 """,
-                    (entry.last_accessed, entry.access_count, entry.hit_count, entry.key),
-                )
-                conn.commit()
-        except sqlite3.Error:
+                (entry.last_accessed, entry.access_count, entry.hit_count, entry.key),
+            )
+        except SQLiteError:
             _log.info("⚠️ [Cache] Failed to update entry {entry.key}: {e}")
 
     def get_statistics(self) -> dict[str, Any]:
@@ -459,9 +448,7 @@ class SmartCacheManager(BaseMembrane):
         self._cache.clear()
         self._total_size = 0
 
-        with self._get_connection() as conn:
-            conn.execute("DELETE FROM cache_entries")
-            conn.commit()
+        self._db.execute("DELETE FROM cache_entries")
 
         _log.info("🗑️ [Cache] Cache cleared")
 

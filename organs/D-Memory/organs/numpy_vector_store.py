@@ -8,12 +8,13 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-import sqlite3
 import threading
 import time
 from dataclasses import dataclass, field
 
 import numpy as np
+
+from organs.D_Memory.organs.storage_dal import SQLiteOperationalError, SQLiteRelationalProvider
 
 _log = logging.getLogger(__name__)
 
@@ -46,8 +47,10 @@ class NumpyVectorStore:
         self.db_path = db_path
         self._vectors: dict[str, VectorEntry] = {}
         self._lock = threading.Lock()
+        self._provider: SQLiteRelationalProvider | None = None
 
         if db_path is not None:
+            self._provider = SQLiteRelationalProvider(db_path)
             self.load(db_path)
 
     # ------------------------------------------------------------------
@@ -126,10 +129,12 @@ class NumpyVectorStore:
             import os
             if not os.path.exists(self.db_path):
                 return
-                
-            conn = sqlite3.connect(self.db_path)
+
+            # TODO: DAL does not support fetchmany; access raw connection for streaming
+            assert self._provider is not None
+            self._provider.connect()
             try:
-                cursor = conn.cursor()
+                cursor = self._provider._conn.cursor()  # type: ignore[union-attr]
                 cursor.execute("SELECT entry_id, vector, metadata, text, created_at FROM vectors")
                 while True:
                     rows = cursor.fetchmany(batch_size)
@@ -144,10 +149,8 @@ class NumpyVectorStore:
                             text=text,
                             created_at=created_at,
                         )
-            except sqlite3.OperationalError:
+            except SQLiteOperationalError:
                 pass
-            finally:
-                conn.close()
         else:
             # 仅内存模式：按批次 yield
             entries = list(self._vectors.values())
@@ -264,9 +267,9 @@ class NumpyVectorStore:
     # ------------------------------------------------------------------
 
     def save(self, db_path: str) -> None:
-        conn = sqlite3.connect(db_path)
-        conn.execute("PRAGMA journal_mode=WAL")
-        conn.execute(
+        provider = SQLiteRelationalProvider(db_path)
+        provider.execute("PRAGMA journal_mode=WAL")
+        provider.execute(
             "CREATE TABLE IF NOT EXISTS vectors ("
             "  entry_id TEXT PRIMARY KEY,"
             "  vector BLOB NOT NULL,"
@@ -275,9 +278,9 @@ class NumpyVectorStore:
             "  created_at REAL NOT NULL"
             ")"
         )
-        conn.execute("DELETE FROM vectors")
+        provider.execute("DELETE FROM vectors")
         for entry in self._vectors.values():
-            conn.execute(
+            provider.execute(
                 "INSERT INTO vectors (entry_id, vector, metadata, text, created_at) "
                 "VALUES (?, ?, ?, ?, ?)",
                 (
@@ -288,8 +291,7 @@ class NumpyVectorStore:
                     entry.created_at,
                 ),
             )
-        conn.commit()
-        conn.close()
+        provider.disconnect()
 
     def load(self, db_path: str) -> int:
         import os
@@ -297,29 +299,29 @@ class NumpyVectorStore:
         if not os.path.exists(db_path):
             return 0
 
-        conn = sqlite3.connect(db_path)
-        conn.execute("PRAGMA journal_mode=WAL")
+        provider = SQLiteRelationalProvider(db_path)
+        provider.execute("PRAGMA journal_mode=WAL")
         try:
-            rows = conn.execute(
+            rows = provider.fetch_all(
                 "SELECT entry_id, vector, metadata, text, created_at FROM vectors"
-            ).fetchall()
-        except sqlite3.OperationalError:
-            conn.close()
+            )
+        except SQLiteOperationalError:
+            provider.disconnect()
             return 0
 
         loaded = 0
-        for entry_id, vec_blob, meta_json, text, created_at in rows:
-            vec = np.frombuffer(vec_blob, dtype=np.float32).copy()
+        for row in rows:
+            vec = np.frombuffer(row["vector"], dtype=np.float32).copy()
             if vec.shape == (self.dimension,):
-                self._vectors[entry_id] = VectorEntry(
-                    entry_id=entry_id,
+                self._vectors[row["entry_id"]] = VectorEntry(
+                    entry_id=row["entry_id"],
                     vector=vec,
-                    metadata=json.loads(meta_json),
-                    text=text,
-                    created_at=created_at,
+                    metadata=json.loads(row["metadata"]),
+                    text=row["text"],
+                    created_at=row["created_at"],
                 )
                 loaded += 1
-        conn.close()
+        provider.disconnect()
         return loaded
 
     # ------------------------------------------------------------------
@@ -346,10 +348,9 @@ class NumpyVectorStore:
     # ------------------------------------------------------------------
 
     def _persist_entry(self, entry: VectorEntry) -> None:
-        assert self.db_path is not None
-        conn = sqlite3.connect(self.db_path)
-        conn.execute("PRAGMA journal_mode=WAL")
-        conn.execute(
+        assert self._provider is not None
+        self._provider.execute("PRAGMA journal_mode=WAL")
+        self._provider.execute(
             "CREATE TABLE IF NOT EXISTS vectors ("
             "  entry_id TEXT PRIMARY KEY,"
             "  vector BLOB NOT NULL,"
@@ -358,7 +359,7 @@ class NumpyVectorStore:
             "  created_at REAL NOT NULL"
             ")"
         )
-        conn.execute(
+        self._provider.execute(
             "INSERT OR REPLACE INTO vectors (entry_id, vector, metadata, text, created_at) "
             "VALUES (?, ?, ?, ?, ?)",
             (
@@ -369,19 +370,11 @@ class NumpyVectorStore:
                 entry.created_at,
             ),
         )
-        conn.commit()
-        conn.close()
 
     def _delete_entry(self, entry_id: str) -> None:
-        assert self.db_path is not None
-        conn = sqlite3.connect(self.db_path)
-        conn.execute("DELETE FROM vectors WHERE entry_id = ?", (entry_id,))
-        conn.commit()
-        conn.close()
+        assert self._provider is not None
+        self._provider.execute("DELETE FROM vectors WHERE entry_id = ?", (entry_id,))
 
     def _clear_table(self) -> None:
-        assert self.db_path is not None
-        conn = sqlite3.connect(self.db_path)
-        conn.execute("DELETE FROM vectors")
-        conn.commit()
-        conn.close()
+        assert self._provider is not None
+        self._provider.execute("DELETE FROM vectors")

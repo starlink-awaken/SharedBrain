@@ -9,12 +9,11 @@ from __future__ import annotations
 
 import json
 import logging
-import sqlite3
 import uuid
 from datetime import UTC, datetime
 from typing import Any
 
-from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider, SQLiteError
 
 from .role_memory_model import MemoryItem, MemoryType, RoleMemoryContext
 
@@ -73,47 +72,44 @@ class RoleMemoryManager(BaseMembrane):
     def __init__(self, db_path: str):
         super().__init__(metadata_path="organs/D-Memory/organs/role_memory_manager.py")
         self.db_path = db_path
+        self._provider = SQLiteRelationalProvider(db_path)
         self._init_db()
 
     def validate_internal_state(self) -> bool:
         """BaseMembrane compliance: verify DB is accessible."""
         try:
-            with managed_connection(sqlite3.connect(self.db_path)) as conn:
-                conn.execute("SELECT 1")
+            self._provider.execute("SELECT 1")
             return True
-        except (sqlite3.Error, OSError):
+        except (SQLiteError, OSError):
             return False
 
     def _init_db(self):
         """Ensure memory tables exist"""
-        with managed_connection(sqlite3.connect(self.db_path)) as conn:
-            try:
-                # Enable foreign keys and WAL mode
-                conn.execute("PRAGMA foreign_keys = ON;")
-                conn.execute("PRAGMA journal_mode = WAL;")
+        try:
+            # Enable WAL mode
+            self._provider.execute("PRAGMA journal_mode = WAL;")
 
-                conn.execute(
-                    """
-                    CREATE TABLE IF NOT EXISTS role_memories (
-                        memory_id TEXT PRIMARY KEY,
-                        role_id TEXT NOT NULL,
-                        type TEXT NOT NULL,
-                        content TEXT NOT NULL,
-                        created_at REAL NOT NULL,
-                        updated_at REAL NOT NULL,
-                        metadata TEXT,
-                        FOREIGN KEY (role_id) REFERENCES role_profiles(role_id)
-                    )
+            self._provider.execute(
                 """
+                CREATE TABLE IF NOT EXISTS role_memories (
+                    memory_id TEXT PRIMARY KEY,
+                    role_id TEXT NOT NULL,
+                    type TEXT NOT NULL,
+                    content TEXT NOT NULL,
+                    created_at REAL NOT NULL,
+                    updated_at REAL NOT NULL,
+                    metadata TEXT,
+                    FOREIGN KEY (role_id) REFERENCES role_profiles(role_id)
                 )
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_mem_role ON role_memories(role_id)")
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_mem_type ON role_memories(type)")
-                conn.execute(
-                    "CREATE INDEX IF NOT EXISTS idx_mem_updated ON role_memories(updated_at)"
-                )
-                conn.commit()
-            except sqlite3.Error as e:
-                logger.error(f"Failed to init memory db: {e}")
+            """
+            )
+            self._provider.execute("CREATE INDEX IF NOT EXISTS idx_mem_role ON role_memories(role_id)")
+            self._provider.execute("CREATE INDEX IF NOT EXISTS idx_mem_type ON role_memories(type)")
+            self._provider.execute(
+                "CREATE INDEX IF NOT EXISTS idx_mem_updated ON role_memories(updated_at)"
+            )
+        except SQLiteError as e:
+            logger.error(f"Failed to init memory db: {e}")
 
     def load_context(self, role_id: str, limit: int = 10) -> RoleMemoryContext:
         """
@@ -121,53 +117,49 @@ class RoleMemoryManager(BaseMembrane):
         """
         context = RoleMemoryContext(role_id=role_id)
 
-        with managed_connection(sqlite3.connect(self.db_path)) as conn:
-            conn.row_factory = sqlite3.Row
-            cursor = conn.cursor()
+        # Load working memory (recent)
+        rows = self._provider.fetch_all(
+            """
+            SELECT * FROM role_memories
+            WHERE role_id = ? AND type = ?
+            ORDER BY updated_at DESC LIMIT ?
+        """,
+            (role_id, MemoryType.WORKING.value, limit),
+        )
+        context.working_memory = [self._row_to_memory(row) for row in rows]
 
-            # Load working memory (recent)
-            cursor.execute(
-                """
-                SELECT * FROM role_memories
-                WHERE role_id = ? AND type = ?
-                ORDER BY updated_at DESC LIMIT ?
-            """,
-                (role_id, MemoryType.WORKING.value, limit),
-            )
-            context.working_memory = [self._row_to_memory(row) for row in cursor.fetchall()]
+        # Load episodic (recent)
+        rows = self._provider.fetch_all(
+            """
+            SELECT * FROM role_memories
+            WHERE role_id = ? AND type = ?
+            ORDER BY created_at DESC LIMIT ?
+        """,
+            (role_id, MemoryType.EPISODIC.value, limit),
+        )
+        context.recent_episodic = [self._row_to_memory(row) for row in rows]
 
-            # Load episodic (recent)
-            cursor.execute(
-                """
-                SELECT * FROM role_memories
-                WHERE role_id = ? AND type = ?
-                ORDER BY created_at DESC LIMIT ?
-            """,
-                (role_id, MemoryType.EPISODIC.value, limit),
-            )
-            context.recent_episodic = [self._row_to_memory(row) for row in cursor.fetchall()]
+        # Semantic and Procedural might need more complex retrieval (e.g. vector search in future)
+        # For now, load recently accessed/updated
+        rows = self._provider.fetch_all(
+            """
+            SELECT * FROM role_memories
+            WHERE role_id = ? AND type = ?
+            ORDER BY updated_at DESC LIMIT ?
+        """,
+            (role_id, MemoryType.SEMANTIC.value, limit),
+        )
+        context.relevant_semantic = [self._row_to_memory(row) for row in rows]
 
-            # Semantic and Procedural might need more complex retrieval (e.g. vector search in future)
-            # For now, load recently accessed/updated
-            cursor.execute(
-                """
-                SELECT * FROM role_memories
-                WHERE role_id = ? AND type = ?
-                ORDER BY updated_at DESC LIMIT ?
-            """,
-                (role_id, MemoryType.SEMANTIC.value, limit),
-            )
-            context.relevant_semantic = [self._row_to_memory(row) for row in cursor.fetchall()]
-
-            cursor.execute(
-                """
-                SELECT * FROM role_memories
-                WHERE role_id = ? AND type = ?
-                ORDER BY updated_at DESC LIMIT ?
-            """,
-                (role_id, MemoryType.PROCEDURAL.value, limit),
-            )
-            context.active_procedural = [self._row_to_memory(row) for row in cursor.fetchall()]
+        rows = self._provider.fetch_all(
+            """
+            SELECT * FROM role_memories
+            WHERE role_id = ? AND type = ?
+            ORDER BY updated_at DESC LIMIT ?
+        """,
+            (role_id, MemoryType.PROCEDURAL.value, limit),
+        )
+        context.active_procedural = [self._row_to_memory(row) for row in rows]
 
         return context
 
@@ -175,28 +167,24 @@ class RoleMemoryManager(BaseMembrane):
         """
         Save a single memory item.
         """
-        with managed_connection(sqlite3.connect(self.db_path)) as conn:
-            cursor = conn.cursor()
-
-            # Upsert
-            cursor.execute(
-                """
-                INSERT OR REPLACE INTO role_memories (
-                    memory_id, role_id, type, content, created_at, updated_at, metadata
-                ) VALUES (?, ?, ?, ?, ?, ?, ?)
-            """,
-                (
-                    memory.memory_id,
-                    memory.role_id,
-                    memory.type.value,
-                    json.dumps(memory.content),
-                    memory.created_at.timestamp(),
-                    memory.updated_at.timestamp(),
-                    json.dumps(memory.metadata),
-                ),
-            )
-            conn.commit()
-            return memory.memory_id
+        # Upsert
+        self._provider.execute(
+            """
+            INSERT OR REPLACE INTO role_memories (
+                memory_id, role_id, type, content, created_at, updated_at, metadata
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+        """,
+            (
+                memory.memory_id,
+                memory.role_id,
+                memory.type.value,
+                json.dumps(memory.content),
+                memory.created_at.timestamp(),
+                memory.updated_at.timestamp(),
+                json.dumps(memory.metadata),
+            ),
+        )
+        return memory.memory_id
 
     def add_working_memory(self, role_id: str, content: Any, metadata: dict = None) -> str:
         """Helper to add working memory"""
@@ -231,12 +219,10 @@ class RoleMemoryManager(BaseMembrane):
         # Strategy: archive it to episodic or just delete?
         # For now, let's keep it but maybe mark as archived in metadata?
         # Or just delete if strictly transient. Let's delete for now as per "Transient" definition.
-        with managed_connection(sqlite3.connect(self.db_path)) as conn:
-            conn.execute(
-                "DELETE FROM role_memories WHERE role_id = ? AND type = ?",
-                (role_id, MemoryType.WORKING.value),
-            )
-            conn.commit()
+        self._provider.execute(
+            "DELETE FROM role_memories WHERE role_id = ? AND type = ?",
+            (role_id, MemoryType.WORKING.value),
+        )
 
     def _row_to_memory(self, row) -> MemoryItem:
         data = dict(row)

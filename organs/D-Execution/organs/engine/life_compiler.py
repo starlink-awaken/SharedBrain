@@ -40,7 +40,11 @@ _log = logging.getLogger(__name__)
 
 
 def _get_toolkit():
-    return importlib.import_module("organs.D_Genesis.organs.primordial_toolkit").Toolkit
+    try:
+        return importlib.import_module("organs.D_Genesis.organs.primordial_toolkit").Toolkit
+    except (ImportError, AttributeError):
+        _log.warning("[LifeCompiler] D-Genesis primordial_toolkit unavailable")
+        return None
 
 
 class LifeCompiler:
@@ -53,7 +57,9 @@ class LifeCompiler:
         self.l0_rules = self.workspace / "Z-Core/L0-Genome/rules"
         self.l1_rules = self.workspace / "Z-Core/L1-Intent/rules"
         self.l2_rules = self.workspace / "Z-Core/L2-Law/rules"
-        _get_toolkit().set_root(workspace_root)
+        toolkit = _get_toolkit()
+        if toolkit is not None:
+            toolkit.set_root(workspace_root)
 
     def transcribe_genome(self):
         _log.info("🧬 [Compiler] 正在执行全息基因转录 (异步认知)...")

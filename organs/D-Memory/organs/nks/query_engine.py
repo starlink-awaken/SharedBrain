@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 import logging
-import sqlite3
 import time
 from collections import deque
 from dataclasses import dataclass, field
 from typing import Any
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from organs.D_Memory.organs.storage_dal import SQLiteError
 
 from .graph_store import Entity, GraphStore, Relation
 
@@ -544,7 +544,7 @@ class GraphQueryEngine(BaseMembrane):
                             total_degree=total_degree,
                         )
                     )
-        except sqlite3.Error as e:
+        except SQLiteError as e:
             # Fall back to basic implementation if query fails
             self._audit_log(
                 action="centrality_calculation_fallback",

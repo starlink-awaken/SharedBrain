@@ -23,13 +23,12 @@ Keywords: [role, runtime, state, sqlite, persistence]
 
 import json
 import logging
-import sqlite3
 import threading
-from collections.abc import Iterator
-from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
+from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider
 
 from organs.D_Memory.organs.role_runtime_state import RoleRuntimeState, RoleRuntimeStateStorage
 
@@ -75,7 +74,7 @@ class SQLiteRoleStateStore(RoleRuntimeStateStorage, BaseMembrane):
         root = os.environ.get("BOS_ROOT", ".")
         resolved = db_path or self._DEFAULT_DB
         self._db_path = str(Path(root) / resolved)
-        Path(self._db_path).parent.mkdir(parents=True, exist_ok=True)
+        self._provider = SQLiteRelationalProvider(self._db_path)
         self._init_db()
         _log.debug("[SQLiteRoleStateStore] db=%s", self._db_path)
 
@@ -83,32 +82,17 @@ class SQLiteRoleStateStore(RoleRuntimeStateStorage, BaseMembrane):
     # Internal helpers
     # ------------------------------------------------------------------
 
-    @contextmanager
-    def _connect(self) -> Iterator[sqlite3.Connection]:
-        conn = sqlite3.connect(self._db_path, check_same_thread=False)
-        conn.row_factory = sqlite3.Row
-        try:
-            yield conn
-            conn.commit()
-        except Exception:
-            conn.rollback()
-            raise
-        finally:
-            conn.close()
-
     def _init_db(self) -> None:
-        with self._connect() as conn:
-            conn.execute(
-                """
-                CREATE TABLE IF NOT EXISTS role_states (
-                    role_id    TEXT PRIMARY KEY,
-                    state_json TEXT NOT NULL,
-                    created_at TEXT NOT NULL,
-                    updated_at TEXT NOT NULL
-                )
-                """
+        self._provider.execute(
+            """
+            CREATE TABLE IF NOT EXISTS role_states (
+                role_id    TEXT PRIMARY KEY,
+                state_json TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
             )
-            conn.commit()
+            """
+        )
 
     @staticmethod
     def _now() -> str:
@@ -122,8 +106,8 @@ class SQLiteRoleStateStore(RoleRuntimeStateStorage, BaseMembrane):
         """Persist *state* dict for *role_id* (upsert)."""
         now = self._now()
         state_json = json.dumps(state, default=str)
-        with self._lock, self._connect() as conn:
-            conn.execute(
+        with self._lock:
+            self._provider.execute(
                 """
                 INSERT INTO role_states (role_id, state_json, created_at, updated_at)
                 VALUES (?, ?, ?, ?)
@@ -133,32 +117,28 @@ class SQLiteRoleStateStore(RoleRuntimeStateStorage, BaseMembrane):
                 """,
                 (role_id, state_json, now, now),
             )
-            conn.commit()
         return True
 
     def load_state(self, role_id: str) -> dict[str, Any] | None:
         """Return the stored state dict or *None* if not found."""
-        with self._connect() as conn:
-            row = conn.execute(
-                "SELECT state_json FROM role_states WHERE role_id = ?", (role_id,)
-            ).fetchone()
+        row = self._provider.fetch_one(
+            "SELECT state_json FROM role_states WHERE role_id = ?", (role_id,)
+        )
         return json.loads(row["state_json"]) if row else None
 
     def delete_state(self, role_id: str) -> bool:
         """Remove the stored state for *role_id*. Returns ``True`` if deleted."""
-        with self._lock, self._connect() as conn:
-            res = conn.execute(
+        with self._lock:
+            res = self._provider.execute(
                 "DELETE FROM role_states WHERE role_id = ?", (role_id,)
             )
-            conn.commit()
         return res.rowcount > 0
 
     def list_states(self) -> list[str]:
         """Return all stored role_id values in alphabetical order."""
-        with self._connect() as conn:
-            rows = conn.execute(
-                "SELECT role_id FROM role_states ORDER BY role_id"
-            ).fetchall()
+        rows = self._provider.fetch_all(
+            "SELECT role_id FROM role_states ORDER BY role_id"
+        )
         return [row["role_id"] for row in rows]
 
     def update_state(self, role_id: str, partial: dict[str, Any]) -> bool:
@@ -171,11 +151,10 @@ class SQLiteRoleStateStore(RoleRuntimeStateStorage, BaseMembrane):
 
     def list_states_by_pattern(self, pattern: str) -> list[str]:
         """Return role_ids matching a SQL LIKE *pattern* (e.g. ``"worker-%"``)."""
-        with self._connect() as conn:
-            rows = conn.execute(
-                "SELECT role_id FROM role_states WHERE role_id LIKE ? ORDER BY role_id",
-                (pattern,),
-            ).fetchall()
+        rows = self._provider.fetch_all(
+            "SELECT role_id FROM role_states WHERE role_id LIKE ? ORDER BY role_id",
+            (pattern,),
+        )
         return [row["role_id"] for row in rows]
 
     # ------------------------------------------------------------------

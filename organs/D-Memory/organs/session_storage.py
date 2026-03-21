@@ -9,12 +9,10 @@ from __future__ import annotations
 
 import json
 import logging
-import sqlite3
 import threading
-from contextlib import contextmanager
 from datetime import UTC, datetime
 
-from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+from organs.D_Memory.organs.storage_dal import SQLiteError, SQLiteRelationalProvider
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -149,20 +147,21 @@ class SessionStorage(BaseMembrane):
         super().__init__(metadata_path="organs/D-Memory/organs/session_storage.py")
         self.db_path = db_path
         self._lock = threading.RLock()
+        self._db = SQLiteRelationalProvider(self.db_path)
         self._init_db()
 
     def _init_db(self):
         """Initialize the database with schema if needed"""
         with self._lock:
-            with managed_connection(sqlite3.connect(self.db_path)) as conn:
-                try:
-                    # Enable foreign keys and WAL mode
-                    conn.execute("PRAGMA foreign_keys = ON;")
-                    conn.execute("PRAGMA journal_mode = WAL;")
+            try:
+                self._db.connect()
+                # Enable foreign keys and WAL mode
+                self._db.execute("PRAGMA foreign_keys = ON;")
+                self._db.execute("PRAGMA journal_mode = WAL;")
 
-                    # Create sessions table
-                    conn.execute(
-                        """
+                # Create sessions table
+                self._db.execute(
+                    """
                         CREATE TABLE IF NOT EXISTS role_worker_sessions (
                             session_id TEXT PRIMARY KEY,
                             role_id TEXT NOT NULL,
@@ -176,34 +175,25 @@ class SessionStorage(BaseMembrane):
                             FOREIGN KEY (role_id) REFERENCES role_profiles(role_id)
                         )
                     """
-                    )
+                )
 
-                    # Create indexes
-                    conn.execute(
-                        "CREATE INDEX IF NOT EXISTS idx_session_role ON role_worker_sessions(role_id)"
-                    )
-                    conn.execute(
-                        "CREATE INDEX IF NOT EXISTS idx_session_worker ON role_worker_sessions(worker_id)"
-                    )
-                    conn.execute(
-                        "CREATE INDEX IF NOT EXISTS idx_session_status ON role_worker_sessions(status)"
-                    )
-                    conn.execute(
-                        "CREATE INDEX IF NOT EXISTS idx_session_last_active ON role_worker_sessions(last_active)"
-                    )
+                # Create indexes
+                self._db.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_session_role ON role_worker_sessions(role_id)"
+                )
+                self._db.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_session_worker ON role_worker_sessions(worker_id)"
+                )
+                self._db.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_session_status ON role_worker_sessions(status)"
+                )
+                self._db.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_session_last_active ON role_worker_sessions(last_active)"
+                )
 
-                    conn.commit()
-                except Exception as e:
-                    logger.error(f"Failed to init session db: {e}")
-                    raise
-
-    @contextmanager
-    def _get_conn(self):
-        """Get a database connection"""
-        conn = sqlite3.connect(self.db_path)
-        conn.row_factory = sqlite3.Row
-        with managed_connection(conn) as managed:
-            yield managed
+            except Exception as e:
+                logger.error(f"Failed to init session db: {e}")
+                raise
 
     def create(self, session: RoleWorkerSession) -> str:
         """
@@ -219,48 +209,44 @@ class SessionStorage(BaseMembrane):
             SessionStorageError: If session_id already exists.
         """
         with self._lock:
-            with self._get_conn() as conn:
-                try:
-                    cursor = conn.cursor()
+            try:
+                # Check existence
+                existing = self._db.fetch_one(
+                    "SELECT 1 FROM role_worker_sessions WHERE session_id = ?",
+                    (session.session_id,),
+                )
+                if existing:
+                    raise SessionStorageError(f"Session {session.session_id} already exists")
 
-                    # Check existence
-                    cursor.execute(
-                        "SELECT 1 FROM role_worker_sessions WHERE session_id = ?",
-                        (session.session_id,),
-                    )
-                    if cursor.fetchone():
-                        raise SessionStorageError(f"Session {session.session_id} already exists")
-
-                    # Insert
-                    cursor.execute(
-                        """
+                # Insert
+                self._db.execute(
+                    """
                         INSERT INTO role_worker_sessions (
                             session_id, role_id, worker_id, started_at, last_active,
                             state_snapshot, memory_context_dump, status, ended_at
                         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
-                        (
-                            session.session_id,
-                            session.role_id,
-                            session.worker_id,
-                            session.started_at.isoformat(),
-                            session.last_active.isoformat(),
-                            json.dumps(session.state_snapshot),
-                            json.dumps(session.memory_context_dump),
-                            session.status,
-                            None,
-                        ),
-                    )
+                    (
+                        session.session_id,
+                        session.role_id,
+                        session.worker_id,
+                        session.started_at.isoformat(),
+                        session.last_active.isoformat(),
+                        json.dumps(session.state_snapshot),
+                        json.dumps(session.memory_context_dump),
+                        session.status,
+                        None,
+                    ),
+                )
 
-                    conn.commit()
-                    return session.session_id
+                return session.session_id
 
-                except sqlite3.IntegrityError as e:
-                    conn.rollback()
-                    raise SessionStorageError(f"Database error: {e}") from e
-                except Exception as e:
-                    conn.rollback()
-                    raise SessionStorageError(f"Failed to create session: {e}") from e
+            except SessionStorageError:
+                raise
+            except SQLiteError as e:
+                raise SessionStorageError(f"Database error: {e}") from e
+            except Exception as e:
+                raise SessionStorageError(f"Failed to create session: {e}") from e
 
     def get(self, session_id: str) -> RoleWorkerSession | None:
         """
@@ -269,18 +255,15 @@ class SessionStorage(BaseMembrane):
         Returns:
             RoleWorkerSession object or None if not found.
         """
-        with self._get_conn() as conn:
-            cursor = conn.cursor()
-            cursor.execute(
-                "SELECT * FROM role_worker_sessions WHERE session_id = ?",
-                (session_id,),
-            )
-            row = cursor.fetchone()
+        row = self._db.fetch_one(
+            "SELECT * FROM role_worker_sessions WHERE session_id = ?",
+            (session_id,),
+        )
 
-            if not row:
-                return None
+        if not row:
+            return None
 
-            return self._row_to_session(row)
+        return self._row_to_session(row)
 
     def update(self, session: RoleWorkerSession) -> bool:
         """
@@ -290,47 +273,42 @@ class SessionStorage(BaseMembrane):
             True if updated, False if not found.
         """
         with self._lock:
-            with self._get_conn() as conn:
-                try:
-                    cursor = conn.cursor()
+            try:
+                # Check existence
+                existing = self._db.fetch_one(
+                    "SELECT 1 FROM role_worker_sessions WHERE session_id = ?",
+                    (session.session_id,),
+                )
+                if not existing:
+                    return False
 
-                    # Check existence
-                    cursor.execute(
-                        "SELECT 1 FROM role_worker_sessions WHERE session_id = ?",
-                        (session.session_id,),
-                    )
-                    if not cursor.fetchone():
-                        return False
-
-                    # Update
-                    cursor.execute(
-                        """
+                # Update
+                self._db.execute(
+                    """
                         UPDATE role_worker_sessions SET
                             role_id = ?, worker_id = ?, started_at = ?, last_active = ?,
                             state_snapshot = ?, memory_context_dump = ?, status = ?, ended_at = ?
                         WHERE session_id = ?
                     """,
-                        (
-                            session.role_id,
-                            session.worker_id,
-                            session.started_at.isoformat(),
-                            session.last_active.isoformat(),
-                            json.dumps(session.state_snapshot),
-                            json.dumps(session.memory_context_dump),
-                            session.status,
-                            session.ended_at.isoformat()
-                            if hasattr(session, "ended_at") and session.ended_at
-                            else None,
-                            session.session_id,
-                        ),
-                    )
+                    (
+                        session.role_id,
+                        session.worker_id,
+                        session.started_at.isoformat(),
+                        session.last_active.isoformat(),
+                        json.dumps(session.state_snapshot),
+                        json.dumps(session.memory_context_dump),
+                        session.status,
+                        session.ended_at.isoformat()
+                        if hasattr(session, "ended_at") and session.ended_at
+                        else None,
+                        session.session_id,
+                    ),
+                )
 
-                    conn.commit()
-                    return True
+                return True
 
-                except Exception as e:
-                    conn.rollback()
-                    raise SessionStorageError(f"Failed to update session: {e}") from e
+            except Exception as e:
+                raise SessionStorageError(f"Failed to update session: {e}") from e
 
     def delete(self, session_id: str) -> bool:
         """
@@ -340,28 +318,23 @@ class SessionStorage(BaseMembrane):
             True if deleted, False if not found.
         """
         with self._lock:
-            with self._get_conn() as conn:
-                try:
-                    cursor = conn.cursor()
+            try:
+                existing = self._db.fetch_one(
+                    "SELECT 1 FROM role_worker_sessions WHERE session_id = ?",
+                    (session_id,),
+                )
+                if not existing:
+                    return False
 
-                    cursor.execute(
-                        "SELECT 1 FROM role_worker_sessions WHERE session_id = ?",
-                        (session_id,),
-                    )
-                    if not cursor.fetchone():
-                        return False
+                self._db.execute(
+                    "DELETE FROM role_worker_sessions WHERE session_id = ?",
+                    (session_id,),
+                )
 
-                    cursor.execute(
-                        "DELETE FROM role_worker_sessions WHERE session_id = ?",
-                        (session_id,),
-                    )
+                return True
 
-                    conn.commit()
-                    return True
-
-                except Exception as e:
-                    conn.rollback()
-                    raise SessionStorageError(f"Failed to delete session: {e}") from e
+            except Exception as e:
+                raise SessionStorageError(f"Failed to delete session: {e}") from e
 
     def end_session(self, session_id: str) -> bool:
         """
@@ -371,34 +344,29 @@ class SessionStorage(BaseMembrane):
             True if ended, False if not found.
         """
         with self._lock:
-            with self._get_conn() as conn:
-                try:
-                    cursor = conn.cursor()
+            try:
+                existing = self._db.fetch_one(
+                    "SELECT 1 FROM role_worker_sessions WHERE session_id = ? AND status = ?",
+                    (session_id, "active"),
+                )
+                if not existing:
+                    return False
 
-                    cursor.execute(
-                        "SELECT 1 FROM role_worker_sessions WHERE session_id = ? AND status = ?",
-                        (session_id, "active"),
-                    )
-                    if not cursor.fetchone():
-                        return False
-
-                    ended_at = datetime.now(UTC).isoformat()
-                    cursor.execute(
-                        """
+                ended_at = datetime.now(UTC).isoformat()
+                self._db.execute(
+                    """
                         UPDATE role_worker_sessions SET
                             status = 'ended',
                             ended_at = ?
                         WHERE session_id = ?
                     """,
-                        (ended_at, session_id),
-                    )
+                    (ended_at, session_id),
+                )
 
-                    conn.commit()
-                    return True
+                return True
 
-                except Exception as e:
-                    conn.rollback()
-                    raise SessionStorageError(f"Failed to end session: {e}") from e
+            except Exception as e:
+                raise SessionStorageError(f"Failed to end session: {e}") from e
 
     def list_sessions(
         self,
@@ -429,20 +397,17 @@ class SessionStorage(BaseMembrane):
         query += " ORDER BY last_active DESC LIMIT ? OFFSET ?"
         params.extend([limit, offset])
 
-        with self._get_conn() as conn:
-            cursor = conn.cursor()
-            cursor.execute(query, params)
-            rows = cursor.fetchall()
+        rows = self._db.fetch_all(query, tuple(params))
 
-            results = []
-            for row in rows:
-                try:
-                    results.append(self._row_to_session(row))
-                except (TypeError, ValueError, KeyError, AttributeError) as e:
-                    logger.error(f"Failed to parse session row: {e}")
-                    continue
+        results = []
+        for row in rows:
+            try:
+                results.append(self._row_to_session(row))
+            except (TypeError, ValueError, KeyError, AttributeError) as e:
+                logger.error(f"Failed to parse session row: {e}")
+                continue
 
-            return results
+        return results
 
     def cleanup_expired_sessions(self, timeout_seconds: int = 3600) -> int:
         """
@@ -455,45 +420,41 @@ class SessionStorage(BaseMembrane):
             Number of sessions cleaned up.
         """
         with self._lock:
-            with self._get_conn() as conn:
-                try:
-                    cursor = conn.cursor()
+            try:
+                # Find expired sessions
+                timeout_timestamp = datetime.now(UTC).timestamp() - timeout_seconds
 
-                    # Find expired sessions
-                    timeout_timestamp = datetime.now(UTC).timestamp() - timeout_seconds
-
-                    cursor.execute(
-                        """
+                expired_rows = self._db.fetch_all(
+                    """
                         SELECT session_id FROM role_worker_sessions
                         WHERE status = 'active'
                         AND datetime(last_active) < datetime(?)
                         """,
-                        (datetime.fromtimestamp(timeout_timestamp, tz=UTC).isoformat(),),
-                    )
+                    (datetime.fromtimestamp(timeout_timestamp, tz=UTC).isoformat(),),
+                )
 
-                    expired_sessions = [row[0] for row in cursor.fetchall()]
+                expired_sessions = [row["session_id"] for row in expired_rows]
 
+                if expired_sessions:
                     # End all expired sessions
                     ended_at = datetime.now(UTC).isoformat()
-                    cursor.execute(
+                    self._db.execute(
                         """
                         UPDATE role_worker_sessions
                         SET status = 'expired', ended_at = ?
                         WHERE session_id IN ({})
                         """.format(",".join(["?"] * len(expired_sessions))),
-                        [ended_at] + expired_sessions,
+                        tuple([ended_at] + expired_sessions),
                     )
 
-                    conn.commit()
-                    return len(expired_sessions)
+                return len(expired_sessions)
 
-                except Exception as e:
-                    conn.rollback()
-                    raise SessionStorageError(f"Failed to cleanup expired sessions: {e}") from e
+            except Exception as e:
+                raise SessionStorageError(f"Failed to cleanup expired sessions: {e}") from e
 
     def _row_to_session(self, row) -> RoleWorkerSession:
         """Convert database row to RoleWorkerSession object"""
-        data = dict(row)
+        data = row if isinstance(row, dict) else dict(row)
 
         return RoleWorkerSession(
             session_id=data["session_id"],
@@ -512,8 +473,7 @@ class SessionStorage(BaseMembrane):
         """Verify the storage database is accessible."""
         try:
             with self._lock:
-                with managed_connection(sqlite3.connect(self.db_path)) as conn:
-                    conn.execute("SELECT 1")
+                self._db.execute("SELECT 1")
             return True
-        except sqlite3.Error:
+        except SQLiteError:
             return False

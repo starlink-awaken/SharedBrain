@@ -4,14 +4,13 @@ import contextlib
 import hashlib
 import json
 import logging
-import sqlite3
 import time
 from collections.abc import Generator
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider, SQLiteError
 
 """
 ---
@@ -104,89 +103,80 @@ class AgentFileSystem(BaseMembrane):
             db_path = str(self.root_dir / ".agentfs.db")
 
         self.db_path = Path(db_path)
+        self._db = SQLiteRelationalProvider(str(self.db_path))
+        self._db.execute("PRAGMA foreign_keys=ON")
         self._init_db()
         self._deduct_metabolic_tax(amount=5.0)
 
-    def _open_connection(self) -> sqlite3.Connection:
-        """Create a raw database connection."""
-        conn = sqlite3.connect(str(self.db_path), timeout=10)
-        # Disable WAL mode to avoid connection isolation issues
-        # conn.execute("PRAGMA journal_mode=WAL")
-        conn.execute("PRAGMA foreign_keys=ON")
-        conn.row_factory = sqlite3.Row
-        return conn
-
-    def _get_connection(self) -> contextlib.AbstractContextManager[sqlite3.Connection]:
-        """Create a managed database connection."""
-        conn = self._open_connection()
-        return managed_connection(conn)
-
     def _init_db(self):
         """Initialize database schema."""
-        with self._get_connection() as conn:
-            # Files table
-            conn.execute(
-                """
-                CREATE TABLE IF NOT EXISTS files (
-                    path TEXT PRIMARY KEY,
-                    hash TEXT NOT NULL,
-                    size INTEGER NOT NULL,
-                    created_at REAL NOT NULL,
-                    modified_at REAL NOT NULL,
-                    content_type TEXT NOT NULL,
-                    metadata TEXT NOT NULL
-                )
+        # Files table
+        self._db.execute(
             """
+            CREATE TABLE IF NOT EXISTS files (
+                path TEXT PRIMARY KEY,
+                hash TEXT NOT NULL,
+                size INTEGER NOT NULL,
+                created_at REAL NOT NULL,
+                modified_at REAL NOT NULL,
+                content_type TEXT NOT NULL,
+                metadata TEXT NOT NULL
             )
+        """
+        )
 
-            # Operations log (for ACID)
-            conn.execute(
-                """
-                CREATE TABLE IF NOT EXISTS operations (
-                    op_id TEXT PRIMARY KEY,
-                    operation TEXT NOT NULL,
-                    path TEXT NOT NULL,
-                    snapshot_id TEXT,
-                    timestamp REAL NOT NULL,
-                    metadata TEXT NOT NULL
-                )
+        # Operations log (for ACID)
+        self._db.execute(
             """
+            CREATE TABLE IF NOT EXISTS operations (
+                op_id TEXT PRIMARY KEY,
+                operation TEXT NOT NULL,
+                path TEXT NOT NULL,
+                snapshot_id TEXT,
+                timestamp REAL NOT NULL,
+                metadata TEXT NOT NULL
             )
+        """
+        )
 
-            # Snapshots table
-            conn.execute(
-                """
-                CREATE TABLE IF NOT EXISTS snapshots (
-                    snapshot_id TEXT PRIMARY KEY,
-                    timestamp REAL NOT NULL,
-                    description TEXT NOT NULL,
-                    root_hash TEXT NOT NULL,
-                    metadata TEXT NOT NULL
-                )
+        # Snapshots table
+        self._db.execute(
             """
+            CREATE TABLE IF NOT EXISTS snapshots (
+                snapshot_id TEXT PRIMARY KEY,
+                timestamp REAL NOT NULL,
+                description TEXT NOT NULL,
+                root_hash TEXT NOT NULL,
+                metadata TEXT NOT NULL
             )
+        """
+        )
 
-            # Indexes
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_operations_snapshot ON operations(snapshot_id)"
-            )
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_operations_timestamp ON operations(timestamp)"
-            )
+        # Indexes
+        self._db.execute(
+            "CREATE INDEX IF NOT EXISTS idx_operations_snapshot ON operations(snapshot_id)"
+        )
+        self._db.execute(
+            "CREATE INDEX IF NOT EXISTS idx_operations_timestamp ON operations(timestamp)"
+        )
 
     def _compute_hash(self, data: bytes) -> str:
         """Compute SHA256 hash of data."""
         return hashlib.sha256(data).hexdigest()
 
     @contextlib.contextmanager
-    def _begin_transaction(self) -> Generator[sqlite3.Connection]:
+    def _begin_transaction(self) -> Generator:
         """
         Begin an ACID transaction.
+
+        TODO: DAL does not support explicit transactions yet.
+        Using provider's internal connection for BEGIN IMMEDIATE.
 
         Yields:
             Database connection for use in transaction
         """
-        conn = self._open_connection()
+        self._db.connect()
+        conn = self._db._conn
         conn.execute("BEGIN IMMEDIATE")
         try:
             yield conn
@@ -194,8 +184,6 @@ class AgentFileSystem(BaseMembrane):
         except Exception:  # noqa: BLE001
             conn.rollback()
             raise
-        finally:
-            conn.close()
 
     def write_file(
         self,
@@ -220,7 +208,7 @@ class AgentFileSystem(BaseMembrane):
 
         Raises:
             ValueError: If path is invalid
-            sqlite3.Error: If database operation fails
+            SQLiteError: If database operation fails
         """
         if metadata is None:
             metadata = {}
@@ -330,7 +318,7 @@ class AgentFileSystem(BaseMembrane):
             True if file was deleted, False if it didn't exist
 
         Raises:
-            sqlite3.Error: If database operation fails
+            SQLiteError: If database operation fails
         """
         node = self.get_file_node(path)
         if not node:
@@ -372,20 +360,19 @@ class AgentFileSystem(BaseMembrane):
         Returns:
             FileNode or None if file doesn't exist
         """
-        with self._get_connection() as conn:
-            row = conn.execute("SELECT * FROM files WHERE path = ?", (path,)).fetchone()
+        row = self._db.fetch_one("SELECT * FROM files WHERE path = ?", (path,))
 
-            if row:
-                return FileNode(
-                    path=row["path"],
-                    hash=row["hash"],
-                    size=row["size"],
-                    created_at=row["created_at"],
-                    modified_at=row["modified_at"],
-                    content_type=row["content_type"],
-                    metadata=json.loads(row["metadata"]),
-                )
-            return None
+        if row:
+            return FileNode(
+                path=row["path"],
+                hash=row["hash"],
+                size=row["size"],
+                created_at=row["created_at"],
+                modified_at=row["modified_at"],
+                content_type=row["content_type"],
+                metadata=json.loads(row["metadata"]),
+            )
+        return None
 
     def list_files(self, directory: str = "") -> list[FileNode]:
         """
@@ -408,29 +395,28 @@ class AgentFileSystem(BaseMembrane):
             pattern = "%"
             exclude_pattern = "%/%/%"
 
-        with self._get_connection() as conn:
-            rows = conn.execute(
-                """
-                SELECT * FROM files
-                WHERE path LIKE ?
-                AND path NOT LIKE ?
-                ORDER BY path
-            """,
-                (pattern, exclude_pattern),
-            ).fetchall()
+        rows = self._db.fetch_all(
+            """
+            SELECT * FROM files
+            WHERE path LIKE ?
+            AND path NOT LIKE ?
+            ORDER BY path
+        """,
+            (pattern, exclude_pattern),
+        )
 
-            return [
-                FileNode(
-                    path=row["path"],
-                    hash=row["hash"],
-                    size=row["size"],
-                    created_at=row["created_at"],
-                    modified_at=row["modified_at"],
-                    content_type=row["content_type"],
-                    metadata=json.loads(row["metadata"]),
-                )
-                for row in rows
-            ]
+        return [
+            FileNode(
+                path=row["path"],
+                hash=row["hash"],
+                size=row["size"],
+                created_at=row["created_at"],
+                modified_at=row["modified_at"],
+                content_type=row["content_type"],
+                metadata=json.loads(row["metadata"]),
+            )
+            for row in rows
+        ]
 
     def create_snapshot(self, description: str = "", metadata: dict | None = None) -> Snapshot:
         """
@@ -484,20 +470,19 @@ class AgentFileSystem(BaseMembrane):
         Returns:
             Snapshot or None
         """
-        with self._get_connection() as conn:
-            row = conn.execute(
-                "SELECT * FROM snapshots WHERE snapshot_id = ?", (snapshot_id,)
-            ).fetchone()
+        row = self._db.fetch_one(
+            "SELECT * FROM snapshots WHERE snapshot_id = ?", (snapshot_id,)
+        )
 
-            if row:
-                return Snapshot(
-                    snapshot_id=row["snapshot_id"],
-                    timestamp=row["timestamp"],
-                    description=row["description"],
-                    root_hash=row["root_hash"],
-                    metadata=json.loads(row["metadata"]),
-                )
-            return None
+        if row:
+            return Snapshot(
+                snapshot_id=row["snapshot_id"],
+                timestamp=row["timestamp"],
+                description=row["description"],
+                root_hash=row["root_hash"],
+                metadata=json.loads(row["metadata"]),
+            )
+        return None
 
     def list_snapshots(self, limit: int = 100) -> list[Snapshot]:
         """
@@ -509,26 +494,25 @@ class AgentFileSystem(BaseMembrane):
         Returns:
             List of Snapshots
         """
-        with self._get_connection() as conn:
-            rows = conn.execute(
-                """
-                SELECT * FROM snapshots
-                ORDER BY timestamp DESC
-                LIMIT ?
-            """,
-                (limit,),
-            ).fetchall()
+        rows = self._db.fetch_all(
+            """
+            SELECT * FROM snapshots
+            ORDER BY timestamp DESC
+            LIMIT ?
+        """,
+            (limit,),
+        )
 
-            return [
-                Snapshot(
-                    snapshot_id=row["snapshot_id"],
-                    timestamp=row["timestamp"],
-                    description=row["description"],
-                    root_hash=row["root_hash"],
-                    metadata=json.loads(row["metadata"]),
-                )
-                for row in rows
-            ]
+        return [
+            Snapshot(
+                snapshot_id=row["snapshot_id"],
+                timestamp=row["timestamp"],
+                description=row["description"],
+                root_hash=row["root_hash"],
+                metadata=json.loads(row["metadata"]),
+            )
+            for row in rows
+        ]
 
     def get_operations_log(
         self, since: float | None = None, snapshot_id: str | None = None, limit: int = 1000
@@ -544,40 +528,38 @@ class AgentFileSystem(BaseMembrane):
         Returns:
             List of OperationLog entries
         """
-        with self._get_connection() as conn:
-            query = "SELECT * FROM operations WHERE 1=1"
-            params = []
+        query = "SELECT * FROM operations WHERE 1=1"
+        params: list = []
 
-            if since:
-                query += " AND timestamp >= ?"
-                params.append(since)
+        if since:
+            query += " AND timestamp >= ?"
+            params.append(since)
 
-            if snapshot_id:
-                query += " AND snapshot_id = ?"
-                params.append(snapshot_id)
+        if snapshot_id:
+            query += " AND snapshot_id = ?"
+            params.append(snapshot_id)
 
-            query += " ORDER BY timestamp DESC LIMIT ?"
-            params.append(limit)
+        query += " ORDER BY timestamp DESC LIMIT ?"
+        params.append(limit)
 
-            rows = conn.execute(query, params).fetchall()
+        rows = self._db.fetch_all(query, tuple(params))
 
-            return [
-                OperationLog(
-                    op_id=row["op_id"],
-                    operation=row["operation"],
-                    path=row["path"],
-                    snapshot_id=row["snapshot_id"],
-                    timestamp=row["timestamp"],
-                    metadata=json.loads(row["metadata"]),
-                )
-                for row in rows
-            ]
+        return [
+            OperationLog(
+                op_id=row["op_id"],
+                operation=row["operation"],
+                path=row["path"],
+                snapshot_id=row["snapshot_id"],
+                timestamp=row["timestamp"],
+                metadata=json.loads(row["metadata"]),
+            )
+            for row in rows
+        ]
 
     def ping(self) -> bool:
         """Health check for AgentFS."""
         try:
-            with self._get_connection() as conn:
-                conn.execute("SELECT 1").fetchone()
+            self._db.fetch_one("SELECT 1")
             return True
-        except (sqlite3.Error, OSError):
+        except (SQLiteError, OSError):
             return False

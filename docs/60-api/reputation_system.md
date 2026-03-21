@@ -336,4 +336,4 @@ if anomalies:
 
 - [Cognitive Functions API](cognitive_functions.md) - Overview of all cognitive function APIs
 - [AgentMatcher API](../D-Execution/agent_matcher.md) - Reputation-weighted agent matching
-- [Operations Manual](../operations/cognitive_functions_ops.md) - Circuit breaker management
+- [Operations Manual](../40-operations/cognitive_functions_ops.md) - Circuit breaker management

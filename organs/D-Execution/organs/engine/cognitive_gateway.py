@@ -57,9 +57,13 @@ _PROJECT_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
 
 def _load_hub_class():
     global Hub
-    _mod = importlib.import_module("organs.D_Execution.organs.engine.synapse_hub")
-    Hub = _mod.Hub
-    return _mod.Hub
+    try:
+        _mod = importlib.import_module("organs.D_Execution.organs.engine.synapse_hub")
+        Hub = _mod.Hub
+        return _mod.Hub
+    except ImportError:
+        _log.debug("[CognitiveGateway] SynapseHub not available (D-Execution not installed)")
+        return None
 
 
 class _HubProxy(BaseMembrane):

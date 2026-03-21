@@ -13,9 +13,10 @@ from __future__ import annotations
 import logging
 import uuid
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from organs.D_Memory.organs.fact_graph import FactGraph
+if TYPE_CHECKING:
+    from organs.D_Memory.organs.fact_graph import FactGraph
 
 logger = logging.getLogger(__name__)
 

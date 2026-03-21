@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider
 
 """
 ---
@@ -138,23 +139,20 @@ class SyncEngine(BaseMembrane):
         self.last_heartbeat_time = time.time()
 
         # 初始化数据库
-        self._init_db()
-
-    def _init_db(self):
-        """初始化数据库"""
-        import sqlite3
-
         db_path = str(
             Path(self.metadata_path).parent.parent
             / "data"
             / (Path(self.metadata_path).stem + ".db")
         )
+        self._db = SQLiteRelationalProvider(db_path)
+        self._init_db()
 
-        conn = sqlite3.connect(db_path)
-        conn.execute("PRAGMA journal_mode=WAL")
+    def _init_db(self):
+        """初始化数据库"""
+        self._db.execute("PRAGMA journal_mode=WAL")
 
         # 节点表（RAFT）
-        conn.execute(
+        self._db.execute(
             """
             CREATE TABLE IF NOT EXISTS sync_nodes (
                 node_id TEXT PRIMARY KEY,
@@ -169,7 +167,7 @@ class SyncEngine(BaseMembrane):
         )
 
         # 冲突表
-        conn.execute(
+        self._db.execute(
             """
             CREATE TABLE IF NOT EXISTS sync_conflicts (
                 conflict_id TEXT PRIMARY KEY,
@@ -185,7 +183,7 @@ class SyncEngine(BaseMembrane):
         )
 
         # 同步历史表
-        conn.execute(
+        self._db.execute(
             """
             CREATE TABLE IF NOT EXISTS sync_history (
                 sync_id TEXT PRIMARY KEY,
@@ -201,9 +199,6 @@ class SyncEngine(BaseMembrane):
             )
         """
         )
-
-        conn.commit()
-        conn.close()
 
     def sync_knowledge(
         self,
@@ -305,15 +300,7 @@ class SyncEngine(BaseMembrane):
 
     def _save_result(self, result: SyncResult):
         """保存同步结果到数据库"""
-        import sqlite3
-
-        db_path = str(
-            Path(self.metadata_path).parent.parent
-            / "data"
-            / (Path(self.metadata_path).stem + ".db")
-        )
-        conn = sqlite3.connect(db_path)
-        conn.execute(
+        self._db.execute(
             """
             INSERT OR REPLACE INTO sync_history
             (sync_id, source_domain, target_domain, status, conflicts_resolved, conflicts_remaining, entities_synced, relations_synced, timestamp, consensus_achieved)
@@ -332,8 +319,6 @@ class SyncEngine(BaseMembrane):
                 1 if result.consensus_achieved else 0,
             ),
         )
-        conn.commit()
-        conn.close()
 
     def _request_leader_sync(
         self, sync_id: str, source_domain: str, target_domain: str, knowledge: dict[str, Any]
@@ -587,17 +572,7 @@ class SyncEngine(BaseMembrane):
 
     def _save_conflict(self, conflict: Conflict):
         """保存冲突到数据库"""
-        import sqlite3
-
-        db_path = str(
-            Path(self.metadata_path).parent.parent
-            / "data"
-            / (Path(self.metadata_path).stem + ".db")
-        )
-
-        conn = sqlite3.connect(db_path)
-
-        conn.execute(
+        self._db.execute(
             """
             INSERT OR REPLACE INTO sync_conflicts
             (conflict_id, type, entity_id, existing_data, new_data, resolved, resolution, timestamp)
@@ -615,22 +590,9 @@ class SyncEngine(BaseMembrane):
             ),
         )
 
-        conn.commit()
-        conn.close()
-
     def _save_sync_history(self, sync_result: SyncResult):
         """保存同步历史到数据库"""
-        import sqlite3
-
-        db_path = str(
-            Path(self.metadata_path).parent.parent
-            / "data"
-            / (Path(self.metadata_path).stem + ".db")
-        )
-
-        conn = sqlite3.connect(db_path)
-
-        conn.execute(
+        self._db.execute(
             """
             INSERT INTO sync_history
             (sync_id, source_domain, target_domain, status, conflicts_resolved, conflicts_remaining, entities_synced, relations_synced, timestamp)
@@ -649,22 +611,9 @@ class SyncEngine(BaseMembrane):
             ),
         )
 
-        conn.commit()
-        conn.close()
-
     def _save_node(self):
         """保存节点状态到数据库"""
-        import sqlite3
-
-        db_path = str(
-            Path(self.metadata_path).parent.parent
-            / "data"
-            / (Path(self.metadata_path).stem + ".db")
-        )
-
-        conn = sqlite3.connect(db_path)
-
-        conn.execute(
+        self._db.execute(
             """
             INSERT OR REPLACE INTO sync_nodes
             (node_id, role, term, voted_for, commit_index, last_applied, last_heartbeat)
@@ -680,9 +629,6 @@ class SyncEngine(BaseMembrane):
                 self.node.last_heartbeat,
             ),
         )
-
-        conn.commit()
-        conn.close()
 
     def _log(self, message: str):
         """记录日志"""

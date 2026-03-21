@@ -319,7 +319,7 @@ monitor_thread.start()
 
 ## 📚 相关文档
 
-- [多实例部署指南](../operations/multi-instance-deployment.md)
+- [多实例部署指南](../40-operations/multi-instance-deployment.md)
 - [脐带协议设计](../../architecture/umbilical-protocol.md)
 - [Docker 部署配置](../../deployment/docker-deployment.md)
 

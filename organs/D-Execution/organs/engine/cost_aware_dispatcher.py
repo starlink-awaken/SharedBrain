@@ -14,12 +14,16 @@ if TYPE_CHECKING:
 _log = logging.getLogger(__name__)
 
 
-def _load_economy_controller() -> type:
+def _load_economy_controller() -> type | None:
     """Lazy-import EconomyController to avoid cross-organ direct import."""
     import importlib
 
-    mod = importlib.import_module("organs.D_Economy.organs.economy_controller")
-    return mod.EconomyController
+    try:
+        mod = importlib.import_module("organs.D_Economy.organs.economy_controller")
+        return mod.EconomyController
+    except (ImportError, AttributeError):
+        _log.debug("[CostAwareDispatcher] EconomyController unavailable")
+        return None
 
 
 class CostAwareDispatcher:

@@ -12,12 +12,11 @@ from __future__ import annotations
 import hashlib
 import logging
 import os
-import sqlite3
 import time
 from typing import Any
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+from organs.D_Memory.organs.storage_dal import SQLiteOperationalError, SQLiteRelationalProvider
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -71,27 +70,24 @@ class InformationPipeline(BaseMembrane):
         self.db_path = db_path or os.environ.get("BOS_MEMORY_DB", "data/db/organs/memory/memory.db")
         self._energy_cost_per_kb = 0.1  # 每KB信息的能量成本
         self._quality_threshold = 0.8  # 默认质量阈值
+        self._db = SQLiteRelationalProvider(self.db_path)
         self.initialize()
 
-    def _get_connection(self):
-        """获取数据库连接"""
-        conn = sqlite3.connect(self.db_path, timeout=30)
-        conn.execute("PRAGMA busy_timeout=30000")
-        conn.isolation_level = None  # Set to None to execute PRAGMA
+    def _ensure_db(self):
+        """Initialize DB connection and apply pragmas."""
+        self._db.connect()
+        self._db.execute("PRAGMA busy_timeout=30000")
         try:
-            conn.execute("PRAGMA journal_mode=DELETE")
-        except sqlite3.OperationalError:
-            pass  # Ignore if already in other mode
-        conn.isolation_level = ""  # Restore autocommit
-        conn.execute("PRAGMA synchronous=NORMAL")
-        conn.row_factory = sqlite3.Row
-        return managed_connection(conn)
+            self._db.execute("PRAGMA journal_mode=DELETE")
+        except SQLiteOperationalError:
+            pass
+        self._db.execute("PRAGMA synchronous=NORMAL")
 
     def initialize(self) -> None:
         """初始化数据库表"""
-        with self._get_connection() as conn:
-            conn.execute(
-                """
+        self._ensure_db()
+        self._db.execute(
+            """
             CREATE TABLE IF NOT EXISTS information_sources (
                 source_id TEXT PRIMARY KEY,
                 source_type TEXT NOT NULL,
@@ -100,10 +96,10 @@ class InformationPipeline(BaseMembrane):
                 status TEXT NOT NULL DEFAULT 'ACTIVE',
                 metadata TEXT
             );"""
-            )
+        )
 
-            conn.execute(
-                """
+        self._db.execute(
+            """
             CREATE TABLE IF NOT EXISTS information_logs (
                 log_id TEXT PRIMARY KEY,
                 source_id TEXT NOT NULL,
@@ -114,9 +110,7 @@ class InformationPipeline(BaseMembrane):
                 timestamp REAL NOT NULL,
                 FOREIGN KEY (source_id) REFERENCES information_sources(source_id)
             );"""
-            )
-
-            conn.commit()
+        )
 
         _log.info("[*] InformationPipeline initialized")
 
@@ -303,15 +297,13 @@ class InformationPipeline(BaseMembrane):
         """记录信息获取日志"""
         log_id = hashlib.md5(f"{source['path']}_{time.time()}".encode()).hexdigest()
 
-        with self._get_connection() as conn:
-            conn.execute(
-                """
+        self._db.execute(
+            """
             INSERT INTO information_logs (log_id, source_id, action, data_size, quality_score, energy_cost, timestamp)
             VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
-                (log_id, source["path"], "acquire", data_size, 1.0, energy_cost, time.time()),
-            )
-            conn.commit()
+            (log_id, source["path"], "acquire", data_size, 1.0, energy_cost, time.time()),
+        )
 
     def _log_filtering(self, data: dict, quality_score: float, passed: bool) -> None:
         """记录过滤日志"""
@@ -333,9 +325,8 @@ class InformationPipeline(BaseMembrane):
                 - total_energy_cost: 总能量成本
                 - average_quality: 平均质量分数
         """
-        with self._get_connection() as conn:
-            stats = conn.execute(
-                """
+        stats = self._db.fetch_one(
+            """
             SELECT
                 COUNT(*) as total_acquisitions,
                 SUM(energy_cost) as total_energy_cost,
@@ -343,12 +334,12 @@ class InformationPipeline(BaseMembrane):
             FROM information_logs
             WHERE action = 'acquire'
             """
-            ).fetchone()
+        )
 
         return {
-            "total_acquisitions": stats["total_acquisitions"] or 0,
-            "total_energy_cost": stats["total_energy_cost"] or 0.0,
-            "average_quality": stats["average_quality"] or 0.0,
+            "total_acquisitions": stats["total_acquisitions"] or 0 if stats else 0,
+            "total_energy_cost": stats["total_energy_cost"] or 0.0 if stats else 0.0,
+            "average_quality": stats["average_quality"] or 0.0 if stats else 0.0,
         }
 
     def validate_internal_state(self) -> bool:

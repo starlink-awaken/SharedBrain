@@ -45,8 +45,11 @@ class MembraneGateway(BaseMembrane):
 
     def _get_toolkit(self):
         if self._toolkit is None:
-            module = importlib.import_module("organs.D_Execution.organs.engine.primordial_toolkit")
-            self._toolkit = module.Toolkit
+            try:
+                module = importlib.import_module("organs.D_Execution.organs.engine.primordial_toolkit")
+                self._toolkit = module.Toolkit
+            except ImportError:
+                _log.debug("[MembraneGateway] PrimordialToolkit not available (D-Execution not installed)")
         return self._toolkit
 
     def _get_ledger(self):

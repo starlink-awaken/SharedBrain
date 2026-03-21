@@ -3,13 +3,13 @@ from __future__ import annotations
 import json
 import logging
 import os
-import sqlite3
 import time
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider, SQLiteError
 
 from .graph_store import Entity, GraphStore
 from .impact_analyzer import ImpactAnalyzer, ImpactReport
@@ -217,11 +217,11 @@ class SmartTestSelector(BaseMembrane):
         db_path = Path(self.test_history_db)
         db_path.parent.mkdir(parents=True, exist_ok=True)
 
-        conn = sqlite3.connect(str(db_path), timeout=10)
-        conn.execute("PRAGMA journal_mode=WAL")
-        conn.execute("PRAGMA foreign_keys=ON")
+        self._history_db = SQLiteRelationalProvider(str(db_path))
+        self._history_db.execute("PRAGMA journal_mode=WAL")
+        self._history_db.execute("PRAGMA foreign_keys=ON")
 
-        conn.execute(
+        self._history_db.execute(
             """
             CREATE TABLE IF NOT EXISTS test_history (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -236,21 +236,21 @@ class SmartTestSelector(BaseMembrane):
         """
         )
 
-        conn.execute(
+        self._history_db.execute(
             """
             CREATE INDEX IF NOT EXISTS idx_test_history_file
             ON test_history(test_file)
         """
         )
 
-        conn.execute(
+        self._history_db.execute(
             """
             CREATE INDEX IF NOT EXISTS idx_test_history_timestamp
             ON test_history(timestamp)
         """
         )
 
-        conn.execute(
+        self._history_db.execute(
             """
             CREATE INDEX IF NOT EXISTS idx_test_history_passed
             ON test_history(passed)
@@ -258,7 +258,7 @@ class SmartTestSelector(BaseMembrane):
         )
 
         # Entity coverage table
-        conn.execute(
+        self._history_db.execute(
             """
             CREATE TABLE IF NOT EXISTS entity_coverage (
                 entity_id TEXT NOT NULL,
@@ -270,15 +270,12 @@ class SmartTestSelector(BaseMembrane):
         """
         )
 
-        conn.execute(
+        self._history_db.execute(
             """
             CREATE INDEX IF NOT EXISTS idx_coverage_entity
             ON entity_coverage(entity_id)
         """
         )
-
-        conn.commit()
-        conn.close()
 
     def _get_history_connection(self) -> sqlite3.Connection:
         """Get database connection for history."""

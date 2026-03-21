@@ -238,7 +238,11 @@ class LifecycleOrchestrator:
         }
 
     def _run_ego_sense(self, input_data: dict[str, Any]) -> dict[str, Any]:
-        mod = importlib.import_module("organs.D_Genesis.organs.ego_engine")
+        try:
+            mod = importlib.import_module("organs.D_Genesis.organs.ego_engine")
+        except ImportError:
+            _log.debug("[LifecycleOrchestrator] D-Genesis ego_engine unavailable")
+            return {"sensed_tasks": [], "sensed_topics": [], "ego_state": {}}
         ego_cls = getattr(mod, "EgoEngine")  # noqa: B009
         ego_cfg = dict(self._config.ego_config or {})
         ego_cfg.setdefault("boredom_threshold", 0.0)
@@ -267,7 +271,11 @@ class LifecycleOrchestrator:
         }
 
     def _run_harvest(self, input_data: dict[str, Any]) -> dict[str, Any]:
-        mod = importlib.import_module("organs.D_Governance.organs.harvest_scheduler")
+        try:
+            mod = importlib.import_module("organs.D_Governance.organs.harvest_scheduler")
+        except ImportError:
+            _log.debug("[LifecycleOrchestrator] D-Governance harvest_scheduler unavailable")
+            return {"scheduled_tasks": [], "harvested_entries": [], "harvest_count": 0}
         hs_cls = getattr(mod, "HarvestScheduler")  # noqa: B009
         scheduler = hs_cls(db_path=self._config.harvest_db_path)
 
@@ -289,7 +297,11 @@ class LifecycleOrchestrator:
         }
 
     def _run_evolve(self, input_data: dict[str, Any]) -> dict[str, Any]:
-        mod = importlib.import_module("organs.D_Genesis.organs.evolution_loop")
+        try:
+            mod = importlib.import_module("organs.D_Genesis.organs.evolution_loop")
+        except ImportError:
+            _log.debug("[LifecycleOrchestrator] D-Genesis evolution_loop unavailable")
+            return {"evolved": False, "reason": "evolution_loop unavailable"}
         ev_cls = getattr(mod, "EvolutionLoop")  # noqa: B009
         loop = ev_cls()
 

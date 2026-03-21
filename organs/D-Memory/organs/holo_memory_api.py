@@ -14,14 +14,12 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 from __future__ import annotations
 
 import json
-import sqlite3
-from contextlib import AbstractContextManager
 from pathlib import Path
 from typing import Any
 
-from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 from organs.D_Memory.organs.fact_graph import FactGraph
 from organs.D_Memory.organs.holo_memory import HoloMemory
+from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -52,6 +50,7 @@ class HoloMemoryAPI(BaseMembrane):
         self.hot_memory = HoloMemory(hot_db_path)
         self.warm_db_path = warm_db_path or str(self._derive_path(hot_db_path, "warm.db"))
         self.cold_memory = FactGraph(cold_db_path)
+        self._warm_db = SQLiteRelationalProvider(self.warm_db_path)
         self._init_warm_store()
 
     @staticmethod
@@ -60,26 +59,17 @@ class HoloMemoryAPI(BaseMembrane):
             return Path(base_path).with_name(fallback_name)
         return Path("data") / "db" / "memory" / fallback_name
 
-    def _warm_connection(self) -> AbstractContextManager[sqlite3.Connection]:
-        conn = sqlite3.connect(self.warm_db_path)
-        conn.row_factory = sqlite3.Row
-        return managed_connection(conn)
-
     def _init_warm_store(self) -> None:
-        warm_path = Path(self.warm_db_path)
-        warm_path.parent.mkdir(parents=True, exist_ok=True)
-        with self._warm_connection() as conn:
-            conn.execute(
-                """
-                CREATE TABLE IF NOT EXISTS warm_entries (
-                    key TEXT PRIMARY KEY,
-                    value TEXT NOT NULL,
-                    tags TEXT NOT NULL DEFAULT '[]',
-                    metadata TEXT NOT NULL DEFAULT '{}'
-                )
-                """
+        self._warm_db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS warm_entries (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL,
+                tags TEXT NOT NULL DEFAULT '[]',
+                metadata TEXT NOT NULL DEFAULT '{}'
             )
-            conn.commit()
+            """
+        )
 
     def store_hot(
         self,
@@ -106,15 +96,13 @@ class HoloMemoryAPI(BaseMembrane):
         tags: list[str] | None = None,
         metadata: dict[str, Any] | None = None,
     ) -> None:
-        with self._warm_connection() as conn:
-            conn.execute(
-                """
-                INSERT OR REPLACE INTO warm_entries (key, value, tags, metadata)
-                VALUES (?, ?, ?, ?)
-                """,
-                (key, value, json.dumps(tags or []), json.dumps(metadata or {})),
-            )
-            conn.commit()
+        self._warm_db.execute(
+            """
+            INSERT OR REPLACE INTO warm_entries (key, value, tags, metadata)
+            VALUES (?, ?, ?, ?)
+            """,
+            (key, value, json.dumps(tags or []), json.dumps(metadata or {})),
+        )
 
     def record_fact(
         self,
@@ -151,11 +139,10 @@ class HoloMemoryAPI(BaseMembrane):
                 "tags": list(hot_node.tags),
             }
 
-        with self._warm_connection() as conn:
-            row = conn.execute(
-                "SELECT key, value, tags, metadata FROM warm_entries WHERE key = ?",
-                (key,),
-            ).fetchone()
+        row = self._warm_db.fetch_one(
+            "SELECT key, value, tags, metadata FROM warm_entries WHERE key = ?",
+            (key,),
+        )
         if row is not None:
             return {
                 "tier": "warm",
@@ -194,16 +181,15 @@ class HoloMemoryAPI(BaseMembrane):
                         }
                     )
 
-        with self._warm_connection() as conn:
-            warm_rows = conn.execute(
-                """
-                SELECT key, value, tags, metadata
-                FROM warm_entries
-                WHERE lower(key) LIKE ? OR lower(value) LIKE ? OR lower(tags) LIKE ?
-                LIMIT ?
-                """,
-                (f"%{query_lower}%", f"%{query_lower}%", f"%{query_lower}%", limit),
-            ).fetchall()
+        warm_rows = self._warm_db.fetch_all(
+            """
+            SELECT key, value, tags, metadata
+            FROM warm_entries
+            WHERE lower(key) LIKE ? OR lower(value) LIKE ? OR lower(tags) LIKE ?
+            LIMIT ?
+            """,
+            (f"%{query_lower}%", f"%{query_lower}%", f"%{query_lower}%", limit),
+        )
         for row in warm_rows:
             hits.append(
                 {
@@ -239,8 +225,8 @@ class HoloMemoryAPI(BaseMembrane):
         return hits[: limit * 3]
 
     def get_stats(self) -> dict[str, int]:
-        with self._warm_connection() as conn:
-            warm_count = conn.execute("SELECT COUNT(*) FROM warm_entries").fetchone()[0]
+        warm_row = self._warm_db.fetch_one("SELECT COUNT(*) as cnt FROM warm_entries")
+        warm_count = warm_row["cnt"] if warm_row else 0
         with self.cold_memory._get_connection() as conn:  # noqa: SLF001
             cold_count = conn.execute("SELECT COUNT(*) FROM fact_triples").fetchone()[0]
         hot_count = len(self.hot_memory._wm)  # noqa: SLF001
@@ -253,8 +239,7 @@ class HoloMemoryAPI(BaseMembrane):
 
     def health_check(self) -> dict[str, Any]:
         hot_ok = bool(self.hot_memory.health_check())
-        with self._warm_connection() as conn:
-            conn.execute("SELECT 1").fetchone()
+        self._warm_db.fetch_one("SELECT 1 as ok")
         with self.cold_memory._get_connection() as conn:  # noqa: SLF001
             conn.execute("SELECT 1").fetchone()
         return {

@@ -186,7 +186,7 @@ sum by (age_bucket) (factgraph_fact_freshness_score)
 
 ### Alert Management
 
-See [Phase 3 Alert Runbook](../monitoring/phase3_alerts_runbook.md) for detailed alert handling procedures.
+See [Phase 3 Alert Runbook](./phase3_alerts_runbook.md) for detailed alert handling procedures.
 
 ---
 

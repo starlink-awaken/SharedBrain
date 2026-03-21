@@ -119,8 +119,11 @@ class TaskManager(BaseMembrane):
             _log.info("   迭代建议: {next_iteration_proposal}")
 
             # [!!] 触发复盘引擎
-            RE = importlib.import_module("organs.D_Immunity.organs.reflection_engine").RE
-            RE.process_reflection(task_id, reflection_summary, next_iteration_proposal)
+            try:
+                RE = importlib.import_module("organs.D_Immunity.organs.reflection_engine").RE
+                RE.process_reflection(task_id, reflection_summary, next_iteration_proposal)
+            except (ImportError, AttributeError):
+                _log.debug("[TaskManager] reflection_engine unavailable, skipping reflection")
 
             return True
         return False

@@ -168,11 +168,14 @@ def agent_receive(target: str, mark_read: bool = True) -> str:
     return "\n".join(output)
 
 
-# [PB-5] Canonical import — no more sys.path hacks.
-try:
-    from organs.D_Genesis.organs.evolution_forge import global_forge
-except ImportError:
-    global_forge = None
+# [PB-5] Lazy import — avoid cross-organ module-level coupling.
+def _get_global_forge():
+    """Lazy import to avoid cross-organ coupling with D-Genesis."""
+    try:
+        from organs.D_Genesis.organs.evolution_forge import global_forge
+        return global_forge
+    except ImportError:
+        return None
 
 
 @mcp.tool()
@@ -192,9 +195,10 @@ def agent_ack(
             if row:
                 source = row["source"]
                 content_to_eval = final_content if final_content else row["content"]
-                if global_forge and not failed:
+                forge = _get_global_forge()
+                if forge and not failed:
                     try:
-                        global_forge.evaluate_and_update_roster(
+                        forge.evaluate_and_update_roster(
                             message_id, source, content_to_eval, consumed_eu
                         )
                     except (TypeError, ValueError, AttributeError, RuntimeError):

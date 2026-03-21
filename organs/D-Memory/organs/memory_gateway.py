@@ -32,13 +32,12 @@ import hmac
 import logging
 import os
 import secrets as _secrets
-import sqlite3
 import threading
 import time
 import uuid
 from typing import TypedDict
 
-from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+from organs.D_Memory.organs.storage_dal import SQLiteOperationalError, SQLiteRelationalProvider
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -392,13 +391,12 @@ class MemoryGateway(BaseMembrane):
 
     def _init_db(self, path: str) -> None:
         try:
-            with managed_connection(sqlite3.connect(path)) as conn:
-                conn.execute(
-                    "CREATE TABLE IF NOT EXISTS memories"
-                    " (id TEXT PRIMARY KEY, content TEXT, timestamp REAL)"
-                )
-                conn.commit()
-        except sqlite3.OperationalError as e:
+            provider = SQLiteRelationalProvider(path)
+            provider.execute(
+                "CREATE TABLE IF NOT EXISTS memories"
+                " (id TEXT PRIMARY KEY, content TEXT, timestamp REAL)"
+            )
+        except SQLiteOperationalError as e:
             raise RuntimeError(f"MemoryGateway DB init failed: {e}") from e
 
     # --- RPC Methods exposed via MCP Server later ---
@@ -425,14 +423,13 @@ class MemoryGateway(BaseMembrane):
         if not uri.startswith(expected_uri):
             raise PermissionError("Token does not grant access to this memory URI.")
 
-        with managed_connection(sqlite3.connect(session["db_path"])) as conn:
-            cursor = conn.cursor()
-            cursor.execute(
-                "SELECT id, content, timestamp FROM memories"
-                " ORDER BY timestamp DESC LIMIT ?",
-                (limit,),
-            )
-            return [{"id": r[0], "content": r[1], "timestamp": r[2]} for r in cursor.fetchall()]
+        provider = SQLiteRelationalProvider(session["db_path"])
+        rows = provider.fetch_all(
+            "SELECT id, content, timestamp FROM memories"
+            " ORDER BY timestamp DESC LIMIT ?",
+            (limit,),
+        )
+        return [{"id": r["id"], "content": r["content"], "timestamp": r["timestamp"]} for r in rows]
 
     def write_memory(self, uri: str, token: str, content: str) -> str:
         """
@@ -456,12 +453,11 @@ class MemoryGateway(BaseMembrane):
             raise PermissionError("Token does not grant access to this memory URI.")
 
         mem_id = uuid.uuid4().hex[:8]
-        with managed_connection(sqlite3.connect(session["db_path"])) as conn:
-            conn.execute(
-                "INSERT INTO memories (id, content, timestamp) VALUES (?, ?, ?)",
-                (mem_id, content, time.time()),
-            )
-            conn.commit()
+        provider = SQLiteRelationalProvider(session["db_path"])
+        provider.execute(
+            "INSERT INTO memories (id, content, timestamp) VALUES (?, ?, ?)",
+            (mem_id, content, time.time()),
+        )
         return mem_id
 
     def revoke_token(self, token: str) -> bool:

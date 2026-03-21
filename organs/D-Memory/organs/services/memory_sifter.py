@@ -15,7 +15,6 @@ from __future__ import annotations
 import importlib
 import logging
 import re
-import sqlite3
 import time
 
 import httpx
@@ -26,6 +25,7 @@ from organs.D_Memory.organs.services.prompts import (
     MEMORY_SIFTER_SYSTEM_PROMPT,
     build_sifter_user_prompt,
 )
+from organs.D_Memory.organs.storage_dal import SQLiteError
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -99,7 +99,7 @@ class MemorySifter(BaseMembrane):
 
                 return ranked_nodes
 
-        except (sqlite3.Error, OSError, ValueError) as e:
+        except (SQLiteError, OSError, ValueError) as e:
             _log.error(f"Error during memory sifting: {e}")
             return candidates
 

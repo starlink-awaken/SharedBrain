@@ -56,6 +56,9 @@ Historical and dated strategy papers have been moved to preserve lineage without
 | 20260301-leviathan-omni-evolution.md | Omni-Evolution master plan (Grand Arterial Loop, Total Phagocytosis) | `90-internal/archive/strategy/` |
 | 20260302-formal-semantic-compiler.md | Formal semantic compiler (.hifi format) design | `90-internal/archive/strategy/` |
 | 20260302-intent-metabolism-system.md | IMS architecture proposal (pre-implementation) | `90-internal/archive/strategy/` |
+| [2026-03-10-architecture-convergence.md](2026-03-10-architecture-convergence.md) | Architecture convergence planning | Local |
+| [2026-03-10-codex-agent-setup.md](2026-03-10-codex-agent-setup.md) | Codex agent setup and configuration | Local |
+| [2026-03-10-technical-debt-remediation.md](2026-03-10-technical-debt-remediation.md) | Technical debt remediation plan | Local |
 
 > **Note:** The IMS architecture was subsequently implemented; see `docs/20-architecture/22-intent-metabolism-system.md` for the current authoritative design.
 

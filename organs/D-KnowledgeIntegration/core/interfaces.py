@@ -13,9 +13,10 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from organs.D_Memory.organs.fact_graph import FactGraph
+if TYPE_CHECKING:
+    from organs.D_Memory.organs.fact_graph import FactGraph
 
 # ============================================================================
 # 数据模型

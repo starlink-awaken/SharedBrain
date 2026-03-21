@@ -25,7 +25,7 @@ import logging
 # 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, ClosureTableIndex)}
 # 功能 ⊢ {O1_Ancestor_Lookup, O1_Descendant_Lookup, Transitive_Closure}
 # =============================================================================
-import sqlite3
+from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -56,38 +56,39 @@ class ClosureTableIndex(BaseMembrane):
     def __init__(self, db_path: str = ":memory:") -> None:
         super().__init__()
         self._db_path = db_path
-        self._conn: sqlite3.Connection | None = None
+        self._db = SQLiteRelationalProvider(db_path)
         self._init_table()
 
     # ------------------------------------------------------------------
     # Internal helpers
     # ------------------------------------------------------------------
 
-    def _get_conn(self) -> sqlite3.Connection:
-        if self._conn is None:
-            self._conn = sqlite3.connect(self._db_path, check_same_thread=False)
-            self._conn.execute("PRAGMA journal_mode=WAL")
-            self._conn.execute("PRAGMA synchronous=NORMAL")
-        return self._conn
-
     def _init_table(self) -> None:
         """Create closure table and supporting indexes if not exists."""
-        conn = self._get_conn()
-        conn.executescript(
+        self._db.execute("PRAGMA journal_mode=WAL")
+        self._db.execute("PRAGMA synchronous=NORMAL")
+        self._db.execute(
             """
             CREATE TABLE IF NOT EXISTS fact_closure (
                 ancestor   TEXT NOT NULL,
                 descendant TEXT NOT NULL,
                 depth      INTEGER NOT NULL DEFAULT 0,
                 PRIMARY KEY (ancestor, descendant)
-            );
-            CREATE INDEX IF NOT EXISTS idx_fc_ancestor
-                ON fact_closure (ancestor, depth);
-            CREATE INDEX IF NOT EXISTS idx_fc_descendant
-                ON fact_closure (descendant, depth);
+            )
             """
         )
-        conn.commit()
+        self._db.execute(
+            """
+            CREATE INDEX IF NOT EXISTS idx_fc_ancestor
+                ON fact_closure (ancestor, depth)
+            """
+        )
+        self._db.execute(
+            """
+            CREATE INDEX IF NOT EXISTS idx_fc_descendant
+                ON fact_closure (descendant, depth)
+            """
+        )
 
     # ------------------------------------------------------------------
     # Mutation API
@@ -95,12 +96,10 @@ class ClosureTableIndex(BaseMembrane):
 
     def insert_node(self, node_id: str) -> None:
         """Add a node with a self-reference row (ancestor=descendant, depth=0)."""
-        conn = self._get_conn()
-        conn.execute(
+        self._db.execute(
             "INSERT OR IGNORE INTO fact_closure (ancestor, descendant, depth) VALUES (?, ?, 0)",
             (node_id, node_id),
         )
-        conn.commit()
 
     def insert_edge(self, parent_id: str, child_id: str) -> None:
         """
@@ -118,8 +117,7 @@ class ClosureTableIndex(BaseMembrane):
         self.insert_node(parent_id)
         self.insert_node(child_id)
 
-        conn = self._get_conn()
-        conn.execute(
+        self._db.execute(
             """
             INSERT OR IGNORE INTO fact_closure (ancestor, descendant, depth)
             SELECT p.ancestor, c.descendant, p.depth + c.depth + 1
@@ -130,7 +128,6 @@ class ClosureTableIndex(BaseMembrane):
             """,
             (parent_id, child_id),
         )
-        conn.commit()
 
     # ------------------------------------------------------------------
     # Query API
@@ -145,9 +142,8 @@ class ClosureTableIndex(BaseMembrane):
 
         Self-reference (depth=0) is excluded.
         """
-        conn = self._get_conn()
         if max_depth is None:
-            rows = conn.execute(
+            rows = self._db.fetch_all(
                 """
                 SELECT ancestor, depth
                 FROM   fact_closure
@@ -156,9 +152,9 @@ class ClosureTableIndex(BaseMembrane):
                 ORDER  BY depth ASC
                 """,
                 (node_id,),
-            ).fetchall()
+            )
         else:
-            rows = conn.execute(
+            rows = self._db.fetch_all(
                 """
                 SELECT ancestor, depth
                 FROM   fact_closure
@@ -168,8 +164,8 @@ class ClosureTableIndex(BaseMembrane):
                 ORDER  BY depth ASC
                 """,
                 (node_id, max_depth),
-            ).fetchall()
-        return [(r[0], r[1]) for r in rows]
+            )
+        return [(r['ancestor'], r['depth']) for r in rows]
 
     def get_descendants(
         self, node_id: str, max_depth: int | None = None
@@ -180,9 +176,8 @@ class ClosureTableIndex(BaseMembrane):
 
         Self-reference (depth=0) is excluded.
         """
-        conn = self._get_conn()
         if max_depth is None:
-            rows = conn.execute(
+            rows = self._db.fetch_all(
                 """
                 SELECT descendant, depth
                 FROM   fact_closure
@@ -191,9 +186,9 @@ class ClosureTableIndex(BaseMembrane):
                 ORDER  BY depth ASC
                 """,
                 (node_id,),
-            ).fetchall()
+            )
         else:
-            rows = conn.execute(
+            rows = self._db.fetch_all(
                 """
                 SELECT descendant, depth
                 FROM   fact_closure
@@ -203,13 +198,12 @@ class ClosureTableIndex(BaseMembrane):
                 ORDER  BY depth ASC
                 """,
                 (node_id, max_depth),
-            ).fetchall()
-        return [(r[0], r[1]) for r in rows]
+            )
+        return [(r['descendant'], r['depth']) for r in rows]
 
     def is_ancestor(self, ancestor_id: str, descendant_id: str) -> bool:
         """O(1) check – returns True iff *ancestor_id* is an ancestor of *descendant_id*."""
-        conn = self._get_conn()
-        row = conn.execute(
+        row = self._db.fetch_one(
             """
             SELECT 1
             FROM   fact_closure
@@ -219,7 +213,7 @@ class ClosureTableIndex(BaseMembrane):
             LIMIT  1
             """,
             (ancestor_id, descendant_id),
-        ).fetchone()
+        )
         return row is not None
 
     def path_length(self, from_id: str, to_id: str) -> int | None:
@@ -230,8 +224,7 @@ class ClosureTableIndex(BaseMembrane):
         The closure table stores the minimum depth for each (ancestor, descendant)
         pair, so this is a single O(1) index lookup.
         """
-        conn = self._get_conn()
-        row = conn.execute(
+        row = self._db.fetch_one(
             """
             SELECT depth
             FROM   fact_closure
@@ -240,8 +233,8 @@ class ClosureTableIndex(BaseMembrane):
               AND  depth > 0
             """,
             (from_id, to_id),
-        ).fetchone()
-        return row[0] if row is not None else None
+        )
+        return row['depth'] if row is not None else None
 
     # ------------------------------------------------------------------
     # Introspection
@@ -249,22 +242,18 @@ class ClosureTableIndex(BaseMembrane):
 
     def node_count(self) -> int:
         """Return the number of distinct nodes tracked by the index."""
-        conn = self._get_conn()
-        row = conn.execute(
+        row = self._db.fetch_one(
             "SELECT COUNT(DISTINCT ancestor) FROM fact_closure WHERE depth = 0"
-        ).fetchone()
-        return row[0] if row else 0
+        )
+        return row['COUNT(DISTINCT ancestor)'] if row else 0
 
     def edge_count(self) -> int:
         """Return the number of direct edges (depth=1 rows)."""
-        conn = self._get_conn()
-        row = conn.execute(
+        row = self._db.fetch_one(
             "SELECT COUNT(*) FROM fact_closure WHERE depth = 1"
-        ).fetchone()
-        return row[0] if row else 0
+        )
+        return row['COUNT(*)'] if row else 0
 
     def close(self) -> None:
         """Close the underlying SQLite connection."""
-        if self._conn:
-            self._conn.close()
-            self._conn = None
+        self._db.disconnect()

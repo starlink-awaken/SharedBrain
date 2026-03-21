@@ -12,14 +12,13 @@ from __future__ import annotations
 import json
 import logging
 import os
-import sqlite3
 import time
 from dataclasses import dataclass, field
 from typing import Any
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
-from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+from organs.D_Memory.organs.storage_dal import SQLiteOperationalError, SQLiteRelationalProvider
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -101,27 +100,24 @@ class CrossDomainAnalyzer(BaseMembrane):
         self._relations: dict[str, DomainRelation] = {}
         self._flows: list[InformationFlow] = []
         self._domain_graph: dict[str, set[str]] = {}  # domain -> connected domains
+        self._db = SQLiteRelationalProvider(self.db_path)
         self.initialize()
 
-    def _get_connection(self):
-        """获取数据库连接"""
-        conn = sqlite3.connect(self.db_path, timeout=30)
-        conn.execute("PRAGMA busy_timeout=30000")
-        conn.isolation_level = None  # Set to None to execute PRAGMA
+    def _ensure_db(self):
+        """Initialize DB connection and apply pragmas."""
+        self._db.connect()
+        self._db.execute("PRAGMA busy_timeout=30000")
         try:
-            conn.execute("PRAGMA journal_mode=DELETE")
-        except sqlite3.OperationalError:
-            pass  # Ignore if already in other mode
-        conn.isolation_level = ""  # Restore autocommit
-        conn.execute("PRAGMA synchronous=NORMAL")
-        conn.row_factory = sqlite3.Row
-        return managed_connection(conn)
+            self._db.execute("PRAGMA journal_mode=DELETE")
+        except SQLiteOperationalError:
+            pass
+        self._db.execute("PRAGMA synchronous=NORMAL")
 
     def initialize(self) -> None:
         """初始化数据库表"""
-        with self._get_connection() as conn:
-            conn.execute(
-                """
+        self._ensure_db()
+        self._db.execute(
+            """
             CREATE TABLE IF NOT EXISTS domain_relations (
                 id TEXT PRIMARY KEY,
                 source_domain TEXT NOT NULL,
@@ -131,10 +127,10 @@ class CrossDomainAnalyzer(BaseMembrane):
                 last_updated REAL NOT NULL,
                 metadata TEXT
             );"""
-            )
+        )
 
-            conn.execute(
-                """
+        self._db.execute(
+            """
             CREATE TABLE IF NOT EXISTS information_flows (
                 id TEXT PRIMARY KEY,
                 source_id TEXT NOT NULL,
@@ -145,10 +141,10 @@ class CrossDomainAnalyzer(BaseMembrane):
                 timestamp REAL NOT NULL,
                 metadata TEXT
             );"""
-            )
+        )
 
-            conn.execute(
-                """
+        self._db.execute(
+            """
             CREATE TABLE IF NOT EXISTS cross_domain_queries (
                 id TEXT PRIMARY KEY,
                 query_text TEXT NOT NULL,
@@ -157,9 +153,7 @@ class CrossDomainAnalyzer(BaseMembrane):
                 execution_time_ms REAL NOT NULL,
                 timestamp REAL NOT NULL
             );"""
-            )
-
-            conn.commit()
+        )
 
         _log.info("[*] CrossDomainAnalyzer initialized")
 
@@ -260,25 +254,23 @@ class CrossDomainAnalyzer(BaseMembrane):
             self._flows = self._flows[-5000:]
 
         # 保存到数据库
-        with self._get_connection() as conn:
-            conn.execute(
-                """
+        self._db.execute(
+            """
             INSERT INTO information_flows
             (id, source_id, source_domain, target_id, target_domain, flow_type, timestamp, metadata)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
-                (
-                    flow_id,
-                    source_id,
-                    source_domain,
-                    target_id,
-                    target_domain,
-                    flow_type,
-                    flow.timestamp,
-                    json.dumps(flow.metadata),
-                ),
-            )
-            conn.commit()
+            (
+                flow_id,
+                source_id,
+                source_domain,
+                target_id,
+                target_domain,
+                flow_type,
+                flow.timestamp,
+                json.dumps(flow.metadata),
+            ),
+        )
 
         # 更新关联强度
         self._update_relation_strength(source_domain, target_domain)
@@ -317,24 +309,22 @@ class CrossDomainAnalyzer(BaseMembrane):
         """保存关系到数据库"""
         relation_id = f"{relation.source_domain}_{relation.target_domain}_{relation.relation_type}"
 
-        with self._get_connection() as conn:
-            conn.execute(
-                """
+        self._db.execute(
+            """
             INSERT OR REPLACE INTO domain_relations
             (id, source_domain, target_domain, relation_type, strength, last_updated, metadata)
             VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
-                (
-                    relation_id,
-                    relation.source_domain,
-                    relation.target_domain,
-                    relation.relation_type,
-                    relation.strength,
-                    relation.last_updated,
-                    json.dumps(relation.metadata),
-                ),
-            )
-            conn.commit()
+            (
+                relation_id,
+                relation.source_domain,
+                relation.target_domain,
+                relation.relation_type,
+                relation.strength,
+                relation.last_updated,
+                json.dumps(relation.metadata),
+            ),
+        )
 
     def query_across_domains(
         self, query: str, domains: list[str] = None, limit: int = 10
@@ -391,23 +381,21 @@ class CrossDomainAnalyzer(BaseMembrane):
         execution_time = (time.time() - start_time) * 1000
 
         # 保存查询记录
-        with self._get_connection() as conn:
-            conn.execute(
-                """
+        self._db.execute(
+            """
             INSERT INTO cross_domain_queries
             (id, query_text, domains_involved, results, execution_time_ms, timestamp)
             VALUES (?, ?, ?, ?, ?, ?)
             """,
-                (
-                    query_id,
-                    query,
-                    json.dumps(domains),
-                    json.dumps(results),
-                    execution_time,
-                    time.time(),
-                ),
-            )
-            conn.commit()
+            (
+                query_id,
+                query,
+                json.dumps(domains),
+                json.dumps(results),
+                execution_time,
+                time.time(),
+            ),
+        )
 
         return results
 
