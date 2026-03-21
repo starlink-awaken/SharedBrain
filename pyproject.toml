@@ -8,7 +8,7 @@ target-version = ["py313"]
 
 [project]
 name = "sharedbrain"
-version = "5.5.0"
+version = "7.0.0"
 description = "A constitutionalized personal AI infrastructure - Digital Life OS"
 readme = "README.md"
 license = { text = "MIT" }
@@ -22,7 +22,7 @@ keywords = [
     "knowledge-management",
 ]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",

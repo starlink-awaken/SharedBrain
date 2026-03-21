@@ -100,23 +100,19 @@ def test_worker_demo_scripts_use_shared_bootstrap_and_canonical_imports() -> Non
             assert snippet in source, f"{relative_path} missing {snippet!r}"
 
 
-def test_run_full_metabolic_demo_uses_shared_bootstrap_and_canonical_imports() -> None:
-    source = (PROJECT_ROOT / "bin/examples/run_full_metabolic_demo.py").read_text(
+def test_run_metabolism_demo_uses_shared_bootstrap_and_canonical_imports() -> None:
+    """Verify merged metabolism demo uses shared bootstrap and safe imports."""
+    source = (PROJECT_ROOT / "bin/examples/run_metabolism_demo.py").read_text(
         encoding="utf-8"
     )
 
     assert "sys.path.append(" not in source
     assert "from bin.examples.bootstrap import ensure_project_root_on_sys_path" in source
     assert "from bos_agent_router_bridge import" not in source
-    assert "from capability_matcher import CapabilityMatcher" not in source
-    assert "from role_manager import RoleManager" not in source
-    assert "from metabolic_monitor import MetabolicMonitor" not in source
-    assert "from intent_digestor import Digestor" not in source
-    assert "from intent_particle import MetabolicStage" not in source
-    assert "from energy_ledger import EnergyLedger" not in source
-    assert "from organs.D_Execution.organs.role_matcher import CapabilityMatcher" in source
-    assert "from organs.D_Execution.organs.intent_digestor import Digestor" in source
-    assert "from organs.D_Execution.organs.intent_particle import MetabolicStage" in source
-    assert "from organs.D_Execution.organs.metabolic_monitor import MetabolicMonitor" in source
-    assert "from organs.D_Memory.organs.role_manager import RoleManager" in source
-    assert "from organs.D_Economy.organs.energy_ledger import EnergyLedger" in source
+    # After merge, lifecycle imports use _safe_import() — verify the dotted paths
+    assert "organs.D_Execution.organs.role_matcher" in source
+    assert "organs.D_Execution.organs.intent_digestor" in source
+    assert "organs.D_Execution.organs.intent_particle" in source
+    assert "organs.D_Execution.organs.metabolic_monitor" in source
+    assert "organs.D_Memory.organs.role_manager" in source
+    assert "organs.D_Economy.organs.energy_ledger" in source

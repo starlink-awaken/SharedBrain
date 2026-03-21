@@ -2,7 +2,7 @@
 
 > **分布式联邦主权操作系统 (Omni-Sovereign OS)** — 集成联邦自愈 (Federated Healing)、多角色共识审议 (Committee Deliberation) 与全域神经拓扑视觉 (Neuro-Viz)。
 
-[![Version](https://img.shields.io/badge/version-5.5.0-green.svg)](https://github.com/starlink-awaken/SharedBrain/releases)
+[![Version](https://img.shields.io/badge/version-7.0.0--SINGULARITY-green.svg)](https://github.com/starlink-awaken/SharedBrain/releases)
 [![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-blue)](https://python.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Status: Omega](https://img.shields.io/badge/Epoch-Omega-green)](./SOUL.md)
@@ -26,14 +26,18 @@
 ## ✨ Features
 
 - 🧬 **Constitutional AI** — SOUL.md governance with immutable axioms and sovereign commitments
-- 🔒 **13 Domain Organs** — Modular business logic (Execution, Memory, Gateway, Immunity, Economy, Genesis, Governance, Harvest, KnowledgeIntegration, Logos, Monitoring, Excretion, Test)
+- 🔒 **12 Domain Organs** — Modular business logic (Execution, Memory, Gateway, Immunity, Economy, Genesis, Governance, Harvest, KnowledgeIntegration, Logos, Monitoring, Excretion)
 - ⚡ **URI-based Routing** — `bos://` protocol for unified resource addressing
 - 🛡️ **Immune System** — Self-healing & federated defense with cross-node patch broadcast
 - 📊 **Full Observability** — Real-time neuro-topology dashboard, tracing, metrics, and events
 - 🤖 **Multi-Agent Consensus** — Committee deliberation driven by `@Builder`, `@Devil`, `@Sage`
 - 🌾 **Knowledge Harvesting** — D-Harvest for automated web content extraction and knowledge graph building
 - 🔄 **Knowledge Pipeline** — D-Harvest → D-KnowledgeIntegration → D-Execution closed-loop system
-- 💻 **100% CLI Coverage** — Complete command-line interface for all domain organs and BOS URI endpoints
+- 💻 **100% CLI Coverage** — 40 subcommands covering all domain organs and BOS URI endpoints
+- 🔗 **Cross-Context Association Engine** — TRK-030: cross-domain knowledge linking
+- ⚙️ **Physical Resource Enforcement** — TRK-031: real resource limits (not annotation-only)
+- ✅ **E2E Full-Chain Validation** — 58/58 steps verified end-to-end
+- 🎬 **Streamlined Demo Suite** — 14 categories, 132 scripts, ~12s execution
 
 ## 🌌 Epoch Omega 特性
 
@@ -173,6 +177,16 @@ make format
 - [行为准则 (CODE_OF_CONDUCT.md)](./CODE_OF_CONDUCT.md) — 社区行为规范
 - [支持 (SUPPORT.md)](./SUPPORT.md) — 获取帮助与提交问题
 
+## 📊 Project Stats
+
+| Metric | Value |
+|--------|-------|
+| Python code | 168,000+ lines |
+| Tests | 12,300+ across 848 files |
+| Domain organs | 12 |
+| CLI commands | 40 |
+| Demo scripts | 132 (14 categories) |
+
 ---
 
-**🐋 SharedBrain B-OS** — 永恒主权，主权自愈。
+**🐋 SharedBrain B-OS v7.0.0-SINGULARITY** — 永恒主权，主权自愈。

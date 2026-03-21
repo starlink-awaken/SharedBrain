@@ -61,7 +61,6 @@ demos/{NN}-{category}/demo_{NN}_{description}.py
 | 目录 | `{NN}-{kebab-category}/`（两位数字前缀）| `01-quickstart/` |
 | 单文件 demo | `demo_{NN}_{kebab_description}.py` | `demo_01_system_boot.py` |
 | 场景集 demo | `demo_{NN}_{MM}_{category}.py` | `demo_11_14_core_scenarios.py` |
-| 真实实现 | `demo_{NN}_{MM}_{category}_real.py` | `demo_50_54_business_real.py` |
 
 ### Demo 设计原则
 

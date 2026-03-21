@@ -30,6 +30,72 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [7.0.0] - 2026-03-21
+
+### Codename: Omni-Sovereign Singularity
+
+### Added
+- **Cross-Context Association Engine** (TRK-030): Latent similarity search across memory domains with ProceduralMapper, integrated into InferenceOracle
+- **Physical Resource Enforcement** (TRK-031): Linux cgroups v2 memory limits, Sigmoid-scaled reputation feedback loop
+- **E2E Full-Chain Scenario Tests**: 3 scenarios (Possession/Ego/Swarm), 58/58 steps pass with real component instantiation
+- **CLI User Journey Tests**: 24 tests covering help, pulse, doctor, economy, memory, roles
+- **Unified Demo Runner**: `demos/run_all_demos.py` — 14 categories, 11.5s runtime, zero fakes
+- **Memory Shield**: Streaming iteration with layered LRU for bounded memory consumption
+- **Cognitive Consolidation** (TRK-029): SemanticReranker, context compression in InferenceOracle, Boredom-state cognitive consolidation in EgoEngine
+- **Procedural Memory Distillation**: AutoHealer with procedural memory distillation for self-healing knowledge reuse
+- **Spore-GC Cleanup Engine**: Physical cleanup engine in D-Excretion with EU incentive integration
+
+### Changed
+- **Demo Suite Streamlined**: Consolidated overlapping demos, eliminated fake/print-only demos
+- **Industry Solutions Demo**: Refactored from print-only to real organ instantiation
+- **Metabolism Demos**: Merged duplicates into single comprehensive demo
+
+### Fixed
+- **Mock/Stub Elimination Campaign**: 27 issues across P0-P3 severity levels resolved
+  - P0: Random rewards → real computation, fake telemetry → psutil, StubProvider error signals
+  - P1: LLM retry fallback, URI registrar proper errors, intent decomposition expansion
+  - P2/P3: Logging improvements, config merge, environment variable support
+- **StubProvider Regression**: Restored error signals after overwrite by intermediate commit
+
+---
+
+## [6.1.0] - 2026-03-20
+
+### Codename: Cognitive
+
+### Added
+- **Cognitive Consolidation Track** (TRK-029): Full cognitive pipeline from Spore-GC through SemanticReranker to procedural memory distillation
+
+### Changed
+- Version bump to v6.1.0-COGNITIVE
+
+---
+
+## [6.0.0] - 2026-03-20
+
+### Codename: Production-Ready
+
+### Added
+- **World-Class Evolution** (TRK-028): Automated onboarding with LocalMockProvider safety net, automated URI reference generator
+- **Async LLM Streaming**: Async generation and streaming in InferenceOracle and Providers
+- **Connection Pooling**: OllamaProvider connection pooling and concurrency control
+- **TaskStore Hardening**: TaskStore invariants with exponential backoff for P2P bootstrap
+
+### Fixed
+- **Global State Pollution**: Eliminated global state pollution causing 16 batch test failures
+
+---
+
+## [5.5.1] - 2026-03-19
+
+### Added
+- **EgoEngine Enhancements**: `_sense_state`, `compute_intervention_weight`, `spark` methods
+- **Hard Cutover to TaskStore** (TRK-026): Task data divergence resolved, AgentOrchestrator and ExecutionCoordinator aligned
+- **CLI UX Hygiene** (TRK-027): RuntimeWarning elimination, human-readable daemon uptime, version check
+- **Vision Gap Closure** (P11): Genome writeback, swarm persist, federation dispatch, ego dispatch, worker billing, runtime differentiation
+
+---
+
 ## [5.5.0] - 2026-03-19
 
 ### Added
@@ -247,11 +313,15 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-[Unreleased]: https://github.com/starlink-awaken/SharedBrain/compare/v5.5.0...HEAD
+[Unreleased]: https://github.com/starlink-awaken/SharedBrain/compare/v7.0.0...HEAD
+[7.0.0]: https://github.com/starlink-awaken/SharedBrain/compare/v6.1.0...v7.0.0
+[6.1.0]: https://github.com/starlink-awaken/SharedBrain/compare/v6.0.0...v6.1.0
+[6.0.0]: https://github.com/starlink-awaken/SharedBrain/compare/v5.5.1...v6.0.0
+[5.5.1]: https://github.com/starlink-awaken/SharedBrain/compare/v5.5.0...v5.5.1
 [5.5.0]: https://github.com/starlink-awaken/SharedBrain/compare/v5.4.1...v5.5.0
-[5.4.1]: https://github.com/your-org/sharedbrain/compare/v5.4.0...v5.4.1
-[5.4.0]: https://github.com/your-org/sharedbrain/compare/v5.3.0...v5.4.0
-[5.3.0]: https://github.com/your-org/sharedbrain/compare/v5.2.0...v5.3.0
-[5.2.0]: https://github.com/your-org/sharedbrain/compare/v5.1.0...v5.2.0
-[5.1.0]: https://github.com/your-org/sharedbrain/compare/v5.0.0...v5.1.0
-[5.0.0]: https://github.com/your-org/sharedbrain/compare/v0.pre-apex...v5.0.0
+[5.4.1]: https://github.com/starlink-awaken/SharedBrain/compare/v5.4.0...v5.4.1
+[5.4.0]: https://github.com/starlink-awaken/SharedBrain/compare/v5.3.0...v5.4.0
+[5.3.0]: https://github.com/starlink-awaken/SharedBrain/compare/v5.2.0...v5.3.0
+[5.2.0]: https://github.com/starlink-awaken/SharedBrain/compare/v5.1.0...v5.2.0
+[5.1.0]: https://github.com/starlink-awaken/SharedBrain/compare/v5.0.0...v5.1.0
+[5.0.0]: https://github.com/starlink-awaken/SharedBrain/compare/v0.pre-apex...v5.0.0

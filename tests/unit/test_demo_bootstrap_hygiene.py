@@ -70,16 +70,10 @@ DEMO_BOOTSTRAP_CASES = {
     PROJECT_ROOT / "demos" / "06-business-scenarios" / "demo_50_54_business.py": (
         'with_name("bootstrap.py")'
     ),
-    PROJECT_ROOT / "demos" / "06-business-scenarios" / "demo_50_54_business_real.py": (
-        'with_name("bootstrap.py")'
-    ),
     PROJECT_ROOT / "demos" / "06-business-scenarios" / "demo_real_execution.py": (
         'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "06-business-scenarios" / "demo_swarm_evolution.py": (
-        'with_name("bootstrap.py")'
-    ),
-    PROJECT_ROOT / "demos" / "uri_router" / "demo_uri_router_metrics.py": (
         'with_name("bootstrap.py")'
     ),
     PROJECT_ROOT / "demos" / "uri_router" / "demo_enhanced_uri_router.py": (
@@ -120,10 +114,8 @@ FINAL_BATCH_DEMOS = [
 ]
 BUSINESS_DEMOS = [
     PROJECT_ROOT / "demos" / "06-business-scenarios" / "demo_50_54_business.py",
-    PROJECT_ROOT / "demos" / "06-business-scenarios" / "demo_50_54_business_real.py",
 ]
 URI_ROUTER_DEMOS = [
-    PROJECT_ROOT / "demos" / "uri_router" / "demo_uri_router_metrics.py",
     PROJECT_ROOT / "demos" / "uri_router" / "demo_enhanced_uri_router.py",
 ]
 HARNESS_DEMOS = [
