@@ -3,8 +3,13 @@ from unittest.mock import Mock
 from nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle import InferenceOracle
 
 
-def test_inference_oracle_fallback():
+import pytest
+from unittest.mock import Mock
+
+@pytest.mark.asyncio
+async def test_inference_oracle_fallback():
     """验证推理神谕的多级回退逻辑。"""
+    from nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle import InferenceOracle
     oracle = InferenceOracle()
 
     # Provider 1: 失败
@@ -22,14 +27,16 @@ def test_inference_oracle_fallback():
     p2.generate.return_value = p2_response
     oracle.register_provider("p2", p2, priority=20)
 
-    result = oracle.infer("Hello")
+    result = await oracle.infer("Hello")
 
     assert result["status"] == "success"
     assert result["content"] == "Recovery Success"
     assert result["provider"] == "p2"
 
-def test_inference_oracle_bridge_compat():
+@pytest.mark.asyncio
+async def test_inference_oracle_bridge_compat():
     """验证对执行域桥接模式的兼容。"""
+    from nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle import InferenceOracle
     oracle = InferenceOracle()
 
     # 用普通类代替 Mock 避免 hasattr 误判
@@ -40,5 +47,5 @@ def test_inference_oracle_bridge_compat():
     bridge = BridgeProvider()
     oracle.register_provider("bridge", bridge)
 
-    result = oracle.infer("Test", provider_id="bridge")
+    result = await oracle.infer("Test", provider_id="bridge")
     assert result["content"] == "Bridge Response"

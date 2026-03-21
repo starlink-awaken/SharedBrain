@@ -713,3 +713,7 @@ class ExecutionCoordinator(BaseMembrane):
 
 # 全局单例
 Coordinator = ExecutionCoordinator()
+
+# [RFC-032] 注册到全域服务定位器，斩断微内核底层对 D-Execution 的直接导入
+from nucleus.shared.contracts.coordinator_contract import CoordinatorLocator
+CoordinatorLocator.register(Coordinator)
