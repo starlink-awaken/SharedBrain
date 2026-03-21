@@ -168,7 +168,17 @@ class LongcatProvider(LLMProvider):
         except: return False
 
 class OllamaProvider(LLMProvider):
-    """Ollama Async Provider."""
+    """Ollama Async Provider with connection pooling. (RFC-028)"""
+    _client: httpx.AsyncClient | None = None
+    _semaphore = asyncio.Semaphore(5)  # 限制本地并发推理数为 5
+
+    @classmethod
+    def get_client(cls, timeout: int) -> httpx.AsyncClient:
+        import httpx
+        if cls._client is None:
+            limits = httpx.Limits(max_keepalive_connections=5, max_connections=10)
+            cls._client = httpx.AsyncClient(timeout=timeout, limits=limits)
+        return cls._client
 
     async def generate(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> LLMResponse:
         import httpx
@@ -180,8 +190,9 @@ class OllamaProvider(LLMProvider):
             "options": {"num_predict": max_tokens, "temperature": self._config.temperature}
         }
         start = time.time()
-        try:
-            async with httpx.AsyncClient(timeout=self._config.timeout) as client:
+        async with self._semaphore:
+            try:
+                client = self.get_client(self._config.timeout)
                 resp = await client.post(url, json=payload)
                 resp.raise_for_status()
                 data = resp.json()
@@ -189,17 +200,20 @@ class OllamaProvider(LLMProvider):
                     text=data.get("response", ""),
                     tokens_used=data.get("eval_count", 0),
                     latency_ms=(time.time() - start) * 1000,
-                    provider="ollama"
+                    provider="ollama",
+                    model=self._config.model
                 )
-        except Exception as e:
-            return LLMResponse(text="", finish_reason="error", metadata={"error": str(e)})
+            except Exception as e:
+                _log.error(f"[Ollama] Generation failed: {e}")
+                return LLMResponse(text="", finish_reason="error", metadata={"error": str(e)})
 
     async def stream(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> AsyncIterator[str]:
         import httpx
         url = f"{self._config.base_url}/api/generate"
         payload = {"model": self._config.model, "prompt": prompt, "stream": True}
-        try:
-            async with httpx.AsyncClient(timeout=self._config.timeout) as client:
+        async with self._semaphore:
+            try:
+                client = self.get_client(self._config.timeout)
                 async with client.stream("POST", url, json=payload) as resp:
                     async for line in resp.aiter_lines():
                         if line:
@@ -208,8 +222,8 @@ class OllamaProvider(LLMProvider):
                                 yield data.get("response", "")
                                 if data.get("done"): break
                             except json.JSONDecodeError: continue
-        except Exception as e:
-            yield f"Error: {e}"
+            except Exception as e:
+                yield f"Error: {e}"
 
     def health_check(self) -> bool:
         import httpx
