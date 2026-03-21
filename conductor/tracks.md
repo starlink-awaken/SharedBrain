@@ -140,3 +140,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: 极致真实化结项：销项全域 TODO 并实现物理防御与反馈闭环**
 *Link: [./tracks/final_reality_20260321/](./tracks/final_reality_20260321/)*
+
+---
+
+- [ ] **Track: 战略演进专项：架构深度解耦，AMM 物理持久化，以及熵增反馈控制回路**
+*Link: [./tracks/strategic_evolution_20260321/](./tracks/strategic_evolution_20260321/)*
