@@ -55,6 +55,26 @@ _INFRA_PATH = _CODE_ROOT / "nucleus" / "Z-Microkernel" / "infrastructure"
 # ---------------------------------------------------------------------------
 
 
+def _format_duration(seconds: float | None) -> str:
+    """[RFC-027] Convert seconds to a human-readable duration (e.g., '2h 15m 3s')."""
+    if seconds is None:
+        return "unknown"
+    
+    s = int(seconds)
+    hours, remainder = divmod(s, 3600)
+    minutes, seconds = divmod(remainder, 60)
+    
+    parts = []
+    if hours > 0:
+        parts.append(f"{hours}h")
+    if minutes > 0:
+        parts.append(f"{minutes}m")
+    if seconds > 0 or not parts:
+        parts.append(f"{seconds}s")
+        
+    return " ".join(parts)
+
+
 def _is_port_in_use(port: int) -> bool:
     """Return True if *port* is already bound on localhost."""
     import socket
@@ -394,18 +414,22 @@ def daemon_stop(args: argparse.Namespace) -> None:
 
 
 def daemon_status(args: argparse.Namespace) -> None:
-    """Show real daemon running status."""
+    """Show real daemon running status (RFC-027 Aligned)."""
+    import psutil
+    from .main import __version__ as cli_version
+
     pid = _read_pid()
     online = _health_check(timeout_s=2.0)
 
     status_data = {
         "online": online,
         "pid": pid,
-        "port": BOS_API_PORT
+        "port": BOS_API_PORT,
+        "cli_version": cli_version
     }
 
     if online:
-        # Fetch health details
+        # Fetch health details via RPC
         try:
             url = f"http://127.0.0.1:{BOS_API_PORT}/health"
             with urllib.request.urlopen(url, timeout=2.0) as resp:
@@ -417,6 +441,15 @@ def daemon_status(args: argparse.Namespace) -> None:
         except (json.JSONDecodeError, ValueError, OSError):
             pass
 
+    # [RFC-027] Fallback: If online but uptime missing, probe process locally
+    if online and status_data.get("uptime") is None and pid:
+        try:
+            p = psutil.Process(pid)
+            status_data["uptime"] = time.time() - p.create_time()
+            status_data["uptime_source"] = "psutil_probe"
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            pass
+
     if getattr(args, "json", False):
         print(json.dumps(status_data, indent=2))
         return
@@ -424,16 +457,24 @@ def daemon_status(args: argparse.Namespace) -> None:
     if online:
         pid_info = f" (PID {pid})" if pid else ""
         _log.info("Daemon is ONLINE%s — port %d", pid_info, BOS_API_PORT)
-        if "uptime" in status_data:
-            _log.info("   Uptime:  %ss", status_data["uptime"])
-        if "version" in status_data:
-            _log.info("   Version: %s", status_data["version"])
+        
+        # Display formatted uptime
+        uptime_str = _format_duration(status_data.get("uptime"))
+        _log.info("   Uptime:  [cyan]%s[/]", uptime_str)
+        
+        # Display version and consistency check
+        srv_version = status_data.get("version", "?")
+        ver_info = f"[green]{srv_version}[/]"
+        if srv_version != "?" and srv_version != cli_version:
+            ver_info = f"[yellow]{srv_version} (Mismatch: CLI is {cli_version})[/]"
+        
+        _log.info("   Version: %s", ver_info)
     else:
         if pid:
             _log.warning("PID file exists (PID %d) but daemon is not responding on port %d", pid, BOS_API_PORT)
         else:
             _log.info("Daemon is OFFLINE")
-        _log.info("   Run: bos daemon start")
+        _log.info("   Run: [white]bos daemon start[/]")
         _log.info("   Expected: http://127.0.0.1:%d/health", BOS_API_PORT)
 
 
