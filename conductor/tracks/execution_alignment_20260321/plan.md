@@ -14,14 +14,14 @@
 ### Task 1.3: Verification
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Database Schema - [ ] Task: Conductor - User Manual Verification 'Phase 1: Database Schema & Migration' (Protocol in workflow.md) Migration' (Protocol in workflow.md) (b44da56)
 
-## Phase 2: AgentOrchestrator Core Refactor (Alignment)
+## Phase 2: AgentOrchestrator Core Refactor (Alignment) [checkpoint: 9237702]
 ### Task 2.1: Refactor Orchestrator Task Submission
 - [x] Task: Replace raw SQL writes in `AgentOrchestrator` with `TaskStore` calls. (caa164e)
     - [ ] Write unit tests for `receive_vision` and sub-task creation using `TaskStore`.
     - [x] Implementation logic cleanup in `organs/D-Execution/organs/agent_orchestrator.py`. (caa164e)
 
 ### Task 2.2: Verification
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: AgentOrchestrator Core Refactor' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: AgentOrchestrator Core Refactor' (Protocol in workflow.md) (9237702)
 
 ## Phase 3: ExecutionCoordinator & CLI Visibility (Full Loop)
 ### Task 3.1: Update Coordinator Logic
