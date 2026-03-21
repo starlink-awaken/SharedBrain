@@ -36,7 +36,7 @@ RUN pip install --no-cache-dir -r requirements/core.txt
 
 # Install the project itself (no dev extras)
 COPY . .
-RUN pip install --no-cache-dir --no-deps -e .
+RUN pip install --no-cache-dir --no-deps .
 
 
 # ── Stage 2: runtime ──────────────────────────────────────────────────────────

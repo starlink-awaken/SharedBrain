@@ -1,7 +1,5 @@
-version: "3.9"
-
 # =============================================================================
-# SharedBrain B-OS — Docker Compose
+# SharedBrain B-OS — Docker Compose (Production)
 # =============================================================================
 
 services:
@@ -60,7 +58,7 @@ services:
     depends_on:
       bos-daemon:
         condition: service_healthy
-    command: ["python", "bos_daemon/swarm.py"]
+    command: ["python", "bin/bos_daemon/swarm_standby.py"]
     logging:
       driver: "json-file"
       options:

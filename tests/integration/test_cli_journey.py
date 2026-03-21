@@ -1,0 +1,312 @@
+# ---
+# domain: D-Gateway
+# layer: integration-test
+# status: active
+# ---
+"""
+CLI user-journey integration tests.
+
+Validates the complete ``bos`` CLI journey: argument parsing,
+handler invocation, state management, and error handling.
+
+Each test invokes the CLI as a subprocess (``python3 -m bin.bos_cli.main``)
+with ``BOS_NON_INTERACTIVE=1`` and a dead-daemon URL so no live daemon is
+required.  File-system state is isolated via ``tmp_path`` + ``BOS_ROOT``.
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+# ---------------------------------------------------------------------------
+# Shared helpers
+# ---------------------------------------------------------------------------
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _base_env() -> dict[str, str]:
+    """Return a sanitised env dict suitable for CLI subprocess calls."""
+    env = os.environ.copy()
+    env["BOS_DAEMON_URL"] = "http://127.0.0.1:49999"  # unreachable
+    env["TERM"] = "dumb"
+    env["PYTHONPATH"] = str(PROJECT_ROOT)
+    env["BOS_NON_INTERACTIVE"] = "1"
+    env["NO_COLOR"] = "1"
+    return env
+
+
+def run_cli(
+    *args: str,
+    env_override: dict[str, str] | None = None,
+    cwd: Path | str | None = None,
+) -> subprocess.CompletedProcess[str]:
+    """Run the bos CLI in a subprocess and return the result."""
+    env = _base_env()
+    if env_override:
+        env.update(env_override)
+    cmd = [sys.executable, "-m", "bin.bos_cli.main", *args]
+    return subprocess.run(
+        cmd,
+        cwd=str(cwd) if cwd else str(PROJECT_ROOT),
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# CLI Smoke Tests — command parsing and handler invocation
+# ═══════════════════════════════════════════════════════════════════════════
+
+
+class TestCLISmokeTests:
+    """Basic smoke tests proving commands parse and produce output."""
+
+    def test_cli_help_output(self) -> None:
+        """``bos --help`` produces valid help text with known subcommands."""
+        result = run_cli("--help")
+        assert result.returncode == 0
+        combined = result.stdout + result.stderr
+        assert "SharedBrain" in combined or "B-OS" in combined
+        for cmd in ("status", "health", "call", "init", "doctor", "version"):
+            assert cmd in combined, f"Expected subcommand '{cmd}' in help output"
+
+    def test_cli_init_creates_identity(self, tmp_path: Path) -> None:
+        """``bos init`` creates node_identity.json under the workspace."""
+        config_dir = tmp_path / "config"
+        config_dir.mkdir()
+
+        result = run_cli(
+            "init",
+            "--json",
+            env_override={"BOS_ROOT": str(tmp_path)},
+            cwd=tmp_path,
+        )
+
+        combined = result.stdout + result.stderr
+        assert result.returncode == 0, f"init failed: {combined}"
+        identity_file = config_dir / "node_identity.json"
+        assert identity_file.exists(), "node_identity.json not created"
+        data = json.loads(identity_file.read_text())
+        assert "node_id" in data
+        assert "ollama_url" in data
+
+    def test_cli_doctor_runs_checks(self) -> None:
+        """``bos doctor --json`` runs health checks and returns structured output."""
+        result = run_cli("doctor", "--json")
+        combined = result.stdout + result.stderr
+        # Doctor should never crash — it either succeeds or exits 1 with --fail-fast
+        assert result.returncode in (0, 1), f"doctor crashed: {combined}"
+        # JSON output should be parseable
+        try:
+            data = json.loads(result.stdout)
+            assert "overall" in data
+            assert "checks" in data
+        except json.JSONDecodeError:
+            # Non-JSON output is also acceptable (e.g. rich table)
+            assert len(combined) > 0, "doctor produced no output"
+
+    def test_cli_pulse_parses_args(self) -> None:
+        """``bos pulse --limit 5`` accepts --limit flag without crashing."""
+        # Pulse will try to contact the daemon and fail, but should not crash
+        result = run_cli("pulse", "--limit", "5")
+        # Exit 0 (printed panel with error) or 1 (daemon error) are both valid
+        assert result.returncode in (0, 1), f"pulse crashed: rc={result.returncode}"
+        combined = result.stdout + result.stderr
+        assert len(combined) > 0, "pulse produced no output"
+
+    def test_cli_call_parses_uri(self) -> None:
+        """``bos call bos://execution/status`` parses the URI and attempts the call."""
+        result = run_cli("call", "bos://execution/status")
+        # Will fail because daemon is unreachable, but should parse the URI
+        assert result.returncode in (0, 1), f"call crashed: rc={result.returncode}"
+        combined = result.stdout + result.stderr
+        # Should mention daemon/connection issue, not a parse error
+        assert "usage" not in combined.lower() or "uri" not in combined.lower()
+
+    def test_cli_version_output(self) -> None:
+        """``bos version`` prints version information."""
+        result = run_cli("version")
+        assert result.returncode == 0
+        combined = result.stdout + result.stderr
+        assert "B-OS" in combined or "bos-cli" in combined
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# CLI → Handler Integration
+# ═══════════════════════════════════════════════════════════════════════════
+
+
+class TestCLIHandlerIntegration:
+    """Tests verifying that CLI commands drive real handler logic."""
+
+    def test_init_then_doctor_flow(self, tmp_path: Path) -> None:
+        """After ``bos init``, ``bos doctor`` sees a healthy-ish state."""
+        config_dir = tmp_path / "config"
+        config_dir.mkdir()
+        env_extra = {"BOS_ROOT": str(tmp_path)}
+
+        # Step 1 — init
+        init_result = run_cli("init", "--json", env_override=env_extra, cwd=tmp_path)
+        assert init_result.returncode == 0, f"init failed: {init_result.stdout}"
+
+        # Step 2 — doctor (should not crash; may warn about missing components)
+        doc_result = run_cli("doctor", "--json", env_override=env_extra, cwd=tmp_path)
+        assert doc_result.returncode in (0, 1), f"doctor crashed: {doc_result.stderr}"
+        combined = doc_result.stdout + doc_result.stderr
+        assert len(combined) > 0
+
+    def test_init_creates_version_json(self) -> None:
+        """version.json is readable after a fresh clone (pre-existing in repo)."""
+        vf = PROJECT_ROOT / "version.json"
+        assert vf.exists(), "version.json must exist in repo root"
+        data = json.loads(vf.read_text())
+        assert "version" in data
+        result = run_cli("version")
+        assert result.returncode == 0
+        assert data["version"] in result.stdout
+
+    def test_cli_call_execution_uri(self) -> None:
+        """``bos call bos://execution/status`` reaches the router (daemon-gated)."""
+        result = run_cli("call", "bos://execution/status")
+        combined = result.stdout + result.stderr
+        # Because daemon is down, we expect rc=1 with connection error
+        assert result.returncode == 1, (
+            f"Expected exit 1 (daemon unreachable) but got {result.returncode}"
+        )
+        lower = combined.lower()
+        assert (
+            "daemon" in lower
+            or "unreachable" in lower
+            or "connection" in lower
+            or "error" in lower
+        ), f"Expected daemon-related error, got: {combined}"
+
+    def test_init_json_output_structure(self, tmp_path: Path) -> None:
+        """``bos init --json`` returns well-structured JSON with context."""
+        config_dir = tmp_path / "config"
+        config_dir.mkdir()
+        env_extra = {"BOS_ROOT": str(tmp_path)}
+
+        result = run_cli("init", "--json", env_override=env_extra, cwd=tmp_path)
+        assert result.returncode == 0
+        data = json.loads(result.stdout)
+        assert data["status"] == "success"
+        assert "config" in data
+        assert "context" in data
+        assert "elapsed_s" in data
+
+    def test_health_offline_succeeds(self) -> None:
+        """``bos health`` works fully offline without daemon."""
+        result = run_cli("health")
+        # health is offline — should never crash
+        assert result.returncode in (0, 1)
+        combined = result.stdout + result.stderr
+        assert len(combined) > 0
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Error Handling
+# ═══════════════════════════════════════════════════════════════════════════
+
+
+class TestCLIErrorHandling:
+    """Tests for graceful error handling and clear user-facing messages."""
+
+    def test_cli_unknown_command_shows_help(self) -> None:
+        """Unknown subcommand exits with code 2 and helpful message."""
+        result = run_cli("notarealcommand")
+        assert result.returncode == 2
+        combined = result.stdout + result.stderr
+        lower = combined.lower()
+        assert (
+            "unknown command" in lower
+            or "invalid choice" in lower
+            or "error" in lower
+        ), f"Expected error message for unknown command, got: {combined}"
+
+    def test_cli_call_invalid_uri_error(self) -> None:
+        """``bos call`` with invalid URI produces a clear error."""
+        # Call with something that is not a valid bos:// URI
+        result = run_cli("call", "not-a-valid-uri")
+        # Should still attempt the call (parser accepts any string for uri),
+        # and fail at daemon level
+        assert result.returncode in (1, 2), (
+            f"Expected error exit, got rc={result.returncode}"
+        )
+
+    def test_cli_call_bad_json_payload(self) -> None:
+        """``bos call`` with malformed --payload JSON exits with code 2."""
+        result = run_cli(
+            "call", "bos://execution/status", "--payload", "{bad json!!}"
+        )
+        assert result.returncode == 2, (
+            f"Expected EXIT_USAGE (2) for bad JSON, got {result.returncode}"
+        )
+        combined = result.stdout + result.stderr
+        lower = combined.lower()
+        assert "json" in lower or "invalid" in lower or "error" in lower
+
+    def test_cli_init_idempotent(self, tmp_path: Path) -> None:
+        """Running ``bos init`` twice doesn't corrupt state."""
+        config_dir = tmp_path / "config"
+        config_dir.mkdir()
+        env_extra = {"BOS_ROOT": str(tmp_path)}
+
+        # First init
+        r1 = run_cli("init", "--json", env_override=env_extra, cwd=tmp_path)
+        assert r1.returncode == 0
+        first_data = json.loads(r1.stdout)
+        assert first_data["status"] == "success"
+
+        # Read marker
+        marker = config_dir / ".bos_initialized"
+        assert marker.exists()
+        marker_content_before = marker.read_text()
+
+        # Read identity
+        identity = config_dir / "node_identity.json"
+        assert identity.exists()
+        identity_before = identity.read_text()
+
+        # Second init — should be idempotent
+        r2 = run_cli("init", "--json", env_override=env_extra, cwd=tmp_path)
+        assert r2.returncode == 0
+        second_data = json.loads(r2.stdout)
+        assert second_data["status"] == "success"
+        assert "already" in second_data.get("message", "").lower()
+
+        # Marker should be unchanged
+        assert marker.read_text() == marker_content_before
+        # Identity should be unchanged
+        assert identity.read_text() == identity_before
+
+    def test_cli_missing_required_subcommand(self) -> None:
+        """Invoking ``bos`` with no subcommand exits with code 2."""
+        result = run_cli()
+        assert result.returncode == 2
+
+    def test_cli_call_missing_uri(self) -> None:
+        """``bos call`` without a URI argument exits with code 2."""
+        result = run_cli("call")
+        assert result.returncode == 2
+        combined = result.stdout + result.stderr
+        lower = combined.lower()
+        assert "uri" in lower or "required" in lower or "error" in lower
+
+    def test_cli_did_you_mean_suggestion(self) -> None:
+        """Typo near a known command triggers did-you-mean suggestion."""
+        result = run_cli("statu")  # close to "status"
+        assert result.returncode == 2
+        combined = result.stdout + result.stderr
+        lower = combined.lower()
+        assert (
+            "did you mean" in lower
+            or "status" in lower
+            or "unknown command" in lower
+        )

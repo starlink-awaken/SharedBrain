@@ -5,18 +5,23 @@
 # 使用：docker-compose up -d
 # =============================================================================
 
-version: '3.8'
+# =============================================================================
+# SharedBrain B-OS — Docker Compose for Local Development
+# =============================================================================
+# 用途：本地开发和测试
+# 使用：docker compose up -d
+# =============================================================================
 
 services:
   # -------------------------------------------------------------------------
-  # SharedBrain 主服务（包含 D-Harvest）
+  # B-OS Daemon — 主服务
   # -------------------------------------------------------------------------
-  sharedbrain:
+  bos-daemon:
     build:
       context: .
       dockerfile: deployment/Dockerfile
-    image: sharedbrain:dev
-    container_name: sharedbrain-dev
+    image: sharedbrain-bos:dev
+    container_name: bos-daemon-dev
     restart: unless-stopped
 
     # 环境变量
@@ -31,15 +36,15 @@ services:
 
       # D-Harvest 特定配置
       - DHARVEST_ENABLED=true
-      - DHARVEST_SCHEDULE_INTERVAL=300  # 5分钟
+      - DHARVEST_SCHEDULE_INTERVAL=300
       - DHARVEST_MAX_CONCURRENT=5
       - DHARVEST_TIMEOUT=30
 
     # 卷挂载
     volumes:
       # 持久化数据
-      - sharedbrain-data:/app/data
-      - sharedbrain-logs:/app/logs
+      - bos-data:/app/data
+      - bos-logs:/app/logs
 
       # 开发时源码热重载（可选）
       - ./organs:/app/organs:ro
@@ -61,7 +66,7 @@ services:
 
     # 网络配置
     networks:
-      - sharedbrain-net
+      - bos-net
 
     # 资源限制
     deploy:
@@ -73,12 +78,18 @@ services:
           cpus: '0.5'
           memory: 512M
 
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+
   # -------------------------------------------------------------------------
-  # Prometheus - 监控指标收集
+  # Prometheus — 监控指标收集
   # -------------------------------------------------------------------------
   prometheus:
     image: prom/prometheus:v2.48.0
-    container_name: prometheus-dev
+    container_name: bos-prometheus-dev
     restart: unless-stopped
 
     command:
@@ -89,24 +100,25 @@ services:
       - '--web.enable-lifecycle'
 
     volumes:
-      - ./organs/D_Harvest/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deployment/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
 
     ports:
       - "9090:9090"
 
     networks:
-      - sharedbrain-net
+      - bos-net
 
     depends_on:
-      - sharedbrain
+      bos-daemon:
+        condition: service_healthy
 
   # -------------------------------------------------------------------------
-  # Grafana - 监控可视化
+  # Grafana — 监控可视化
   # -------------------------------------------------------------------------
   grafana:
     image: grafana/grafana:10.2.0
-    container_name: grafana-dev
+    container_name: bos-grafana-dev
     restart: unless-stopped
 
     environment:
@@ -117,26 +129,24 @@ services:
 
     volumes:
       - grafana-data:/var/lib/grafana
-      - ./organs/D_Harvest/monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
-      - ./organs/D_Harvest/monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
 
     ports:
       - "3000:3000"
 
     networks:
-      - sharedbrain-net
+      - bos-net
 
     depends_on:
       - prometheus
 
 # =============================================================================
-# Volumes - 数据持久化
+# Volumes — 数据持久化
 # =============================================================================
 volumes:
-  sharedbrain-data:
+  bos-data:
     driver: local
 
-  sharedbrain-logs:
+  bos-logs:
     driver: local
 
   prometheus-data:
@@ -146,16 +156,13 @@ volumes:
     driver: local
 
 # =============================================================================
-# Networks - 网络配置
+# Networks — 网络配置
 # =============================================================================
 networks:
-  sharedbrain-net:
+  bos-net:
     driver: bridge
-    ipam:
-      config:
-        - subnet: 172.28.0.0/16
 
 # ---
-# Production deployment: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# Production deployment: docker compose -f deployment/docker-compose.yml up -d
 # See docs/40-operations/42-deployment-guide.md for full instructions
 # ---
