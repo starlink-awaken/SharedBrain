@@ -366,8 +366,8 @@ class BaseAdapterDaemon:
         跟踪 Issue: https://github.com/xxx/issues/XXX
         """
         raise NotImplementedError(
-            "KiroAdapter.deliver_task 未实现。"
-            "请使用 KiroAdapterDaemon 类的 submit_task() 方法代替。"
+            "Use KiroAdapterDaemon.submit_task() for A2A task delivery. "
+            "See KiroAdapterDaemon class in this module."
         )
 
     @staticmethod
@@ -379,8 +379,8 @@ class BaseAdapterDaemon:
         跟踪 Issue: https://github.com/xxx/issues/XXX
         """
         raise NotImplementedError(
-            "KiroAdapter.poll_response 未实现。"
-            "请使用 KiroAdapterDaemon 类的 get_result() 方法代替。"
+            "Use KiroAdapterDaemon.poll_response() for A2A response polling. "
+            "See KiroAdapterDaemon class in this module."
         )
 
 

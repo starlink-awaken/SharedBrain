@@ -18,6 +18,8 @@ import os
 import time
 from pathlib import Path
 
+_log = logging.getLogger(__name__)
+
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
@@ -30,7 +32,9 @@ except (ModuleNotFoundError, ImportError):
             self._status = "active"
         def initialize(self): self._status = "active"
         def shutdown(self): self._status = "inactive"
-        def call(self, *a, **kw): return {}
+        def call(self, *a, **kw):
+            _log.warning("BaseMembrane stub called — nucleus.Z_Microkernel unavailable")
+            return {"status": "error", "message": "BaseMembrane not available"}
         @property
         def status(self): return getattr(self, "_status", "inactive")
         @status.setter
@@ -40,8 +44,6 @@ try:
     from cognitive_gateway import Gateway
 except (ModuleNotFoundError, ImportError):
     Gateway = None  # type: ignore[assignment]
-
-_log = logging.getLogger(__name__)
 
 
 class KnowledgeDistiller(BaseMembrane):

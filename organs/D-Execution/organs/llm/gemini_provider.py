@@ -20,8 +20,25 @@ try:
     _llm_retry_mod = _importlib.import_module("organs.D_Immunity.organs.llm_retry")
     with_llm_retry = _llm_retry_mod.with_llm_retry
 except ImportError:
-    def with_llm_retry(fn, **kwargs):  # type: ignore[misc]
-        return fn()
+    import time as _time
+    _log_retry = logging.getLogger(__name__)
+    _log_retry.info("D-Immunity llm_retry unavailable — using built-in exponential backoff")
+
+    def with_llm_retry(fn, max_retries=3, base_delay=1.0, **_kw):  # type: ignore[misc]
+        last_exc = None
+        for attempt in range(max_retries + 1):
+            try:
+                return fn()
+            except (OSError, ValueError, RuntimeError) as exc:
+                last_exc = exc
+                if attempt < max_retries:
+                    delay = base_delay * (2 ** attempt)
+                    _log_retry.warning(
+                        "LLM call failed (attempt %d/%d): %s — retrying in %.1fs",
+                        attempt + 1, max_retries, exc, delay,
+                    )
+                    _time.sleep(delay)
+        raise last_exc  # type: ignore[misc]
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane

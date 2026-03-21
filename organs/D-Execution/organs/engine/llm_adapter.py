@@ -149,13 +149,16 @@ class StandardAdapter(BaseMembrane):
         return self._openai_call(prompt, context, schema)
 
     def _mock_response(self, prompt: str) -> dict:
+        """Return error response when no LLM provider is available."""
+        _log.warning("[LA-01] No LLM provider available — returning error response")
         return {
-            "response": f"[MOCK] Echo: {prompt[:80]}",
-            "model": self.model_name,
+            "response": "",
+            "model": self.model_name or "unavailable",
+            "error": "No LLM provider configured",
             "usage": {
                 "prompt_tokens": len(prompt.split()),
-                "completion_tokens": 10,
-                "total_tokens": 0,
+                "completion_tokens": 0,
+                "total_tokens": len(prompt.split()),
             },
         }
 

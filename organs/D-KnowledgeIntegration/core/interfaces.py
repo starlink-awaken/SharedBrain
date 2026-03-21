@@ -76,7 +76,7 @@ class IKnowledgeQueryService(ABC):
         Returns:
             知识三元组列表
         """
-        pass
+        ...
 
     @abstractmethod
     async def semantic_search(
@@ -86,12 +86,12 @@ class IKnowledgeQueryService(ABC):
         time_window_hours: int | None = None
     ) -> list[KnowledgeTriple]:
         """语义搜索"""
-        pass
+        ...
 
     @abstractmethod
     def get_query_stats(self) -> dict[str, Any]:
         """获取查询统计信息"""
-        pass
+        ...
 
 
 # ============================================================================
@@ -104,7 +104,7 @@ class IFreshnessManager(ABC):
     @abstractmethod
     def is_fresh(self, subject: str, category: str = "default") -> bool:
         """检查知识是否新鲜"""
-        pass
+        ...
 
     @abstractmethod
     def filter_by_time_window(
@@ -113,12 +113,12 @@ class IFreshnessManager(ABC):
         hours: int
     ) -> list[KnowledgeTriple]:
         """按时间窗口过滤三元组"""
-        pass
+        ...
 
     @abstractmethod
     def get_freshness_stats(self) -> dict[str, Any]:
         """获取时效性统计信息"""
-        pass
+        ...
 
 
 # ============================================================================
@@ -144,7 +144,7 @@ class IPatternExtractor(ABC):
         Returns:
             提取的模式列表
         """
-        pass
+        ...
 
     @abstractmethod
     def validate_pattern(
@@ -153,7 +153,7 @@ class IPatternExtractor(ABC):
         test_data: list[tuple[str, str, str]]
     ) -> bool:
         """验证模式有效性"""
-        pass
+        ...
 
 
 # ============================================================================
@@ -179,7 +179,7 @@ class IBehaviorOptimizer(ABC):
         Returns:
             优化提案列表
         """
-        pass
+        ...
 
 
 # ============================================================================
@@ -208,8 +208,10 @@ class IEnhancedContextInjector(ABC):
 
         Returns:
             完整的提示字符串
+
+        Concrete implementation: services/context_injector.py (EnhancedContextInjector)
         """
-        pass
+        ...
 
 
 # ============================================================================

@@ -379,57 +379,158 @@ class IntentDigestor(BaseMembrane):
         Returns:
             生成的子粒子列表。
         """
-        sub_particles = []
-        # 模式 A: 架构演化类任务
-        if "架构" in root.intent or "重构" in root.intent:
-            p1 = IntentParticle(
-                parent_id=root.id,
-                root_id=root.root_id,
-                intent=f"全息图谱扫描: {root.intent[:30]}",
-                required_capabilities=["infra.scan", "hifi.read"],
-                symphony_phase=2,
-                estimated_eu=0.3,
-            )
-            p2 = IntentParticle(
-                parent_id=root.id,
-                root_id=root.root_id,
-                intent=f"逻辑实现: {root.intent[:30]}",
-                required_capabilities=["code.implementation"],
-                symphony_phase=3,
-                dependencies=[p1.id],
-                estimated_eu=1.5,
-            )
-            p3 = IntentParticle(
-                parent_id=root.id,
-                root_id=root.root_id,
-                intent=f"打磨与文档: {root.intent[:30]}",
-                required_capabilities=["documentation", "code.refinement"],
-                symphony_phase=4,
-                dependencies=[p2.id],
-                estimated_eu=0.5,
-            )
-            sub_particles = [p1, p2, p3]
-        else:
-            # 模式 B: 通用任务拆解
-            p1 = IntentParticle(
-                parent_id=root.id,
-                root_id=root.root_id,
-                intent=f"上下文分析: {root.intent[:30]}",
-                required_capabilities=["theoretical.modeling"],
-                symphony_phase=1,
-                estimated_eu=0.2,
-            )
-            p2 = IntentParticle(
-                parent_id=root.id,
-                root_id=root.root_id,
-                intent=f"具体执行: {root.intent[:30]}",
-                required_capabilities=["heavy-lifting"],
-                symphony_phase=3,
-                dependencies=[p1.id],
-                estimated_eu=1.0,
-            )
-            sub_particles = [p1, p2]
-        return sub_particles
+        intent = root.intent.lower()
+
+        # Pattern A: Architecture/refactoring
+        if any(kw in intent for kw in ("架构", "重构", "refactor", "architecture")):
+            return self._arch_decomposition(root)
+
+        # Pattern B: Research/analysis
+        if any(kw in intent for kw in ("调研", "研究", "分析", "research", "analyze", "analysis")):
+            return self._research_decomposition(root)
+
+        # Pattern C: Testing/validation
+        if any(kw in intent for kw in ("测试", "验证", "test", "validate", "verify")):
+            return self._test_decomposition(root)
+
+        # Pattern D: Documentation
+        if any(kw in intent for kw in ("文档", "文档化", "document", "docs")):
+            return self._docs_decomposition(root)
+
+        # Default: generic 2-phase
+        return self._generic_decomposition(root)
+
+    def _arch_decomposition(self, root: IntentParticle) -> list[IntentParticle]:
+        """架构/重构类任务拆解。"""
+        p1 = IntentParticle(
+            parent_id=root.id,
+            root_id=root.root_id,
+            intent=f"全息图谱扫描: {root.intent[:30]}",
+            required_capabilities=["infra.scan", "hifi.read"],
+            symphony_phase=2,
+            estimated_eu=0.3,
+        )
+        p2 = IntentParticle(
+            parent_id=root.id,
+            root_id=root.root_id,
+            intent=f"逻辑实现: {root.intent[:30]}",
+            required_capabilities=["code.implementation"],
+            symphony_phase=3,
+            dependencies=[p1.id],
+            estimated_eu=1.5,
+        )
+        p3 = IntentParticle(
+            parent_id=root.id,
+            root_id=root.root_id,
+            intent=f"打磨与文档: {root.intent[:30]}",
+            required_capabilities=["documentation", "code.refinement"],
+            symphony_phase=4,
+            dependencies=[p2.id],
+            estimated_eu=0.5,
+        )
+        return [p1, p2, p3]
+
+    def _research_decomposition(self, root: IntentParticle) -> list[IntentParticle]:
+        """调研/分析类任务拆解。"""
+        p1 = IntentParticle(
+            parent_id=root.id,
+            root_id=root.root_id,
+            intent=f"资料收集与文献调研: {root.intent[:30]}",
+            required_capabilities=["research", "hifi.read"],
+            symphony_phase=1,
+            estimated_eu=0.4,
+        )
+        p2 = IntentParticle(
+            parent_id=root.id,
+            root_id=root.root_id,
+            intent=f"深度分析与模式提取: {root.intent[:30]}",
+            required_capabilities=["data_analysis", "theoretical.modeling"],
+            symphony_phase=2,
+            dependencies=[p1.id],
+            estimated_eu=0.8,
+        )
+        p3 = IntentParticle(
+            parent_id=root.id,
+            root_id=root.root_id,
+            intent=f"结论综合与报告: {root.intent[:30]}",
+            required_capabilities=["report_generation", "documentation"],
+            symphony_phase=3,
+            dependencies=[p2.id],
+            estimated_eu=0.5,
+        )
+        return [p1, p2, p3]
+
+    def _test_decomposition(self, root: IntentParticle) -> list[IntentParticle]:
+        """测试/验证类任务拆解。"""
+        p1 = IntentParticle(
+            parent_id=root.id,
+            root_id=root.root_id,
+            intent=f"测试规划与用例设计: {root.intent[:30]}",
+            required_capabilities=["test.design", "theoretical.modeling"],
+            symphony_phase=1,
+            estimated_eu=0.3,
+        )
+        p2 = IntentParticle(
+            parent_id=root.id,
+            root_id=root.root_id,
+            intent=f"测试实现与执行: {root.intent[:30]}",
+            required_capabilities=["code.testing", "code.implementation"],
+            symphony_phase=3,
+            dependencies=[p1.id],
+            estimated_eu=1.0,
+        )
+        p3 = IntentParticle(
+            parent_id=root.id,
+            root_id=root.root_id,
+            intent=f"结果验证与覆盖率报告: {root.intent[:30]}",
+            required_capabilities=["validation", "report_generation"],
+            symphony_phase=4,
+            dependencies=[p2.id],
+            estimated_eu=0.3,
+        )
+        return [p1, p2, p3]
+
+    def _docs_decomposition(self, root: IntentParticle) -> list[IntentParticle]:
+        """文档类任务拆解。"""
+        p1 = IntentParticle(
+            parent_id=root.id,
+            root_id=root.root_id,
+            intent=f"现有文档审计与结构规划: {root.intent[:30]}",
+            required_capabilities=["hifi.read", "theoretical.modeling"],
+            symphony_phase=1,
+            estimated_eu=0.3,
+        )
+        p2 = IntentParticle(
+            parent_id=root.id,
+            root_id=root.root_id,
+            intent=f"文档撰写与完善: {root.intent[:30]}",
+            required_capabilities=["documentation", "docs.write"],
+            symphony_phase=3,
+            dependencies=[p1.id],
+            estimated_eu=0.8,
+        )
+        return [p1, p2]
+
+    def _generic_decomposition(self, root: IntentParticle) -> list[IntentParticle]:
+        """通用任务拆解 (默认回退)。"""
+        p1 = IntentParticle(
+            parent_id=root.id,
+            root_id=root.root_id,
+            intent=f"上下文分析: {root.intent[:30]}",
+            required_capabilities=["theoretical.modeling"],
+            symphony_phase=1,
+            estimated_eu=0.2,
+        )
+        p2 = IntentParticle(
+            parent_id=root.id,
+            root_id=root.root_id,
+            intent=f"具体执行: {root.intent[:30]}",
+            required_capabilities=["heavy-lifting"],
+            symphony_phase=3,
+            dependencies=[p1.id],
+            estimated_eu=1.0,
+        )
+        return [p1, p2]
 
     def fail_particle(self, p_id: str, reason: str):
         """记录粒子失败并尝试触发重试或排泄。

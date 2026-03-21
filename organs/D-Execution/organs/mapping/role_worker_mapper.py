@@ -62,11 +62,13 @@ try:
     SessionStorage = _ss_mod.SessionStorage
     SessionStorageError = _ss_mod.SessionStorageError
 except ImportError:
-    # Fallback: define in-memory session
+    _log.warning(
+        "D-Memory session_storage unavailable — sessions will NOT persist across restarts. "
+        "Install D-Memory module to enable durable session tracking."
+    )
     SessionStorageSession = None
     SessionStorage = None
 
-    # Define a dummy SessionStorageError if not imported
     class SessionStorageError(Exception):
         pass
 
@@ -278,7 +280,7 @@ class RoleWorkerMapper(BaseMembrane):
                 except (TypeError, ValueError, AttributeError) as e:
                     logger.error(f"Failed to persist session: {e}")
             else:
-                # Fallback to in-memory
+                _log.debug("Using in-memory session (no persistent storage)")
                 session = RoleWorkerSession(
                     session_id=session_id,
                     role_id=role_id,

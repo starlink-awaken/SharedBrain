@@ -48,7 +48,7 @@ def register_memory_routes(router: Any) -> None:
                     params.get("content", ""),
                 )
                 return {"status": "ok", "id": mem_id}
-            return {"status": "ok", "message": f"memory/{action} stub handled"}
+            return {"status": "error", "message": f"memory/{action}: unrecognized action", "code": "UNKNOWN_ACTION"}
         except (ImportError, AttributeError, RuntimeError) as exc:
             return {"status": "error", "message": f"D-Memory stub error: {exc}"}
 
@@ -66,7 +66,7 @@ def register_memory_routes(router: Any) -> None:
                 if params.get("consolidate"):
                     memory.consolidate(params.get("key", uri))
                 return {"status": "ok", "key": params.get("key", uri)}
-            return {"status": "ok", "message": "memory/workspace stub handled"}
+            return {"status": "error", "message": f"memory/workspace/{action}: unrecognized action", "code": "UNKNOWN_ACTION"}
         except (ImportError, AttributeError, RuntimeError) as exc:
             return {"status": "error", "message": f"D-Memory workspace stub error: {exc}"}
 
