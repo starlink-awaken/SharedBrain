@@ -12,14 +12,15 @@ Authority: organs/D-Execution/AGENTS.md
 
 from __future__ import annotations
 
-import logging
-import uuid
-import time
 import asyncio
 import json
-from dataclasses import dataclass, field
-from typing import Any, AsyncIterator, Dict, List, Optional, Union
+import logging
+import time
+import uuid
 from abc import abstractmethod
+from collections.abc import AsyncIterator
+from dataclasses import dataclass, field
+from typing import Any
 
 _log = logging.getLogger(__name__)
 
@@ -113,7 +114,7 @@ class LongcatProvider(LLMProvider):
             "temperature": self._config.temperature,
             "stream": False
         }
-        
+
         start = time.time()
         try:
             async with httpx.AsyncClient(timeout=self._config.timeout) as client:
@@ -181,7 +182,6 @@ class OllamaProvider(LLMProvider):
         return cls._client
 
     async def generate(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> LLMResponse:
-        import httpx
         url = f"{self._config.base_url}/api/generate"
         payload = {
             "model": self._config.model,
@@ -208,7 +208,6 @@ class OllamaProvider(LLMProvider):
                 return LLMResponse(text="", finish_reason="error", metadata={"error": str(e)})
 
     async def stream(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> AsyncIterator[str]:
-        import httpx
         url = f"{self._config.base_url}/api/generate"
         payload = {"model": self._config.model, "prompt": prompt, "stream": True}
         async with self._semaphore:

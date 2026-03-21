@@ -1272,6 +1272,76 @@ async def metrics_endpoint() -> str:
     )
 
 
+@app.get(
+    "/bos/metrics_snapshot",
+    summary="Prometheus metrics as JSON (observability enhancement)",
+    description="Returns all registered Prometheus metrics in JSON format for dashboards.",
+    response_model=dict,
+)
+async def metrics_snapshot() -> dict[str, Any]:
+    """Return the current metrics state as a JSON dict.
+
+    This is an alternative to ``/metrics`` for clients that prefer JSON over
+    Prometheus text format (e.g. custom dashboards, Grafana JSON data source).
+    """
+    collector = get_metrics_collector()
+
+    # Update live gauges
+    uptime = time.monotonic() - _STARTUP_TIME
+    collector.set("bos_daemon_uptime_seconds", uptime)
+    workers_info = _check_workers()
+    collector.set("bos_workers_active", float(workers_info.get("active_count", 0)))
+    try:
+        collector.set("bos_eu_balance", float(os.environ.get("BOS_EU_BALANCE", "0")))
+    except ValueError:
+        pass
+
+    # Collect all metric values
+    snapshot: dict[str, Any] = {
+        "uptime_seconds": uptime,
+        "timestamp": time.time(),
+    }
+
+    # EU metrics
+    snapshot["eu"] = {
+        "balance": collector.get_value("bos_eu_balance"),
+        "spent_total": collector.get_counter_sum("bos_eu_spent_total"),
+        "budget_remaining": collector.get_value("bos_eu_budget_remaining"),
+    }
+
+    # HTTP metrics
+    snapshot["http"] = {
+        "requests_total": collector.get_counter_sum("bos_http_requests_total"),
+        "p99_latency_s": collector.get_value("bos_rpc_latency_p99_seconds"),
+    }
+
+    # Worker metrics
+    snapshot["workers"] = {
+        "active": collector.get_value("bos_workers_active"),
+        "total": collector.get_counter_sum("bos_workers_total"),
+    }
+
+    # Health
+    snapshot["health"] = {
+        "status": "healthy" if collector.get_value("bos_health_status") < 1 else "degraded",
+    }
+
+    # Agent task failures
+    snapshot["agent_task_failures"] = collector.get_counter_sum("bos_agent_task_failure_total")
+
+    # Alerts
+    snapshot["alerts"] = {
+        "active_count": collector.get_value("bos_alert_count"),
+        "escalation_total": collector.get_counter_sum("bos_alert_escalation_total"),
+    }
+
+    # Memory
+    snapshot["memory_rss_bytes"] = collector.get_value("process_resident_memory_bytes")
+
+    snapshot["metrics"] = snapshot  # backward-compatible key
+    return snapshot
+
+
 # ---------------------------------------------------------------------------
 # SSE Events endpoints (Feature 2 — real-time observability)
 # ---------------------------------------------------------------------------
