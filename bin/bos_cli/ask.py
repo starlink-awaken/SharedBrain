@@ -31,7 +31,7 @@ import sys
 
 import click
 
-from .api_client import DaemonConnectionError, make_request, bos_call
+from .api_client import DaemonConnectionError, bos_call, make_request
 from .ui import console, print_error, print_info
 
 # ---------------------------------------------------------------------------
@@ -127,12 +127,27 @@ def handle_ask(args: object) -> None:
     router = NLRouter()
     method, target = router.route(query)
 
+    # --- fetch associative insights (RFC-030) ---------------------------
+    assoc_hints = []
+    if complexity_label in ("high", "complex"):
+        try:
+            assoc_data = bos_call("bos://execution/association/trigger", {"intent": query, "complexity": 0.9})
+            if assoc_data.get("status") == "success":
+                assoc_hints = assoc_data.get("hints", [])
+        except (DaemonConnectionError, OSError, ValueError):
+            pass
+
     if not as_json:
         console.print(
             f"[dim]🔍 Query:[/] [cyan]{query}[/]  "
             f"[dim]complexity=[/][yellow]{complexity_label}[/]  "
             f"[dim]→[/] [green]{method} {target}[/]"
         )
+        if assoc_hints:
+            console.rule("[bold magenta]🌌 Cross-Context Associations[/]")
+            for hint in assoc_hints:
+                console.print(f"  {hint}")
+            console.print("[dim]Use 'bos association feedback --help' to rate these insights.[/]\n")
 
     # --- call daemon ----------------------------------------------------
     try:

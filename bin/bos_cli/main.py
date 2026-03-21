@@ -36,6 +36,7 @@ import argparse
 import json
 import os
 import sys
+import time
 
 import yaml
 
@@ -50,8 +51,6 @@ from .dev_cmd import register_dev_parser  # TRK-018: Unified dev toolbox
 from .doctor import handle_doctor, register_doctor_parser
 from .economy import register_economy_parser  # EU economy commands
 from .execution import register_execution_parser  # Execution engine commands
-from .genesis import handle_genesis, register_genesis_parser  # Genesis system commands
-from .governance import register_governance_parser  # Governance cycle commands
 from .federation import (
     handle_federation_connect,
     handle_federation_disconnect,
@@ -59,9 +58,11 @@ from .federation import (
     handle_federation_status,
     register_federation_parser,
 )
+from .gateway import register_gateway_parser  # P2P network management
+from .genesis import handle_genesis, register_genesis_parser  # Genesis system commands
+from .governance import register_governance_parser  # Governance cycle commands
 from .harness import handle_harness_level, handle_harness_status, register_harness_parser
 from .immunity import register_immunity_parser
-from .gateway import register_gateway_parser  # P2P network management
 from .init_cmd import handle_init
 from .logos import register_logos_parser  # Fault tolerance management
 from .memory import register_memory_parser
@@ -734,8 +735,6 @@ def handle_unpossess(args):
         #  session_id from the file to provide a proper lifecycle record.)
         pm._session = None  # ensure clean state
         # Synthesise a minimal PossessionSession for exit bookkeeping
-        import time as _time
-
         from nucleus.interfaces.possession import PossessionSession, PossessionState
 
         pm._session = PossessionSession(
@@ -743,8 +742,8 @@ def handle_unpossess(args):
             role_id=role_id,
             soul_data={"identity": {"role_id": role_id}},
             state=PossessionState.POSSESSED,
-            started_at=_time.time(),
-            last_heartbeat=_time.time(),
+            started_at=time.time(),
+            last_heartbeat=time.time(),
         )
         pm.exit_possession(session_id)
         print_success(f"🎭 [Unpossess] Exited role: {role_id}")
@@ -1570,6 +1569,10 @@ def main():
     from .help_cmd import register_help_parser
     register_help_parser(subparsers)
 
+    # association [RFC-030]
+    from .association import register_association_parser
+    register_association_parser(subparsers)
+
     # Populate did-you-mean list from all registered subcommands
     _BosParser._valid_commands = list(subparsers.choices.keys())
 
@@ -1582,7 +1585,7 @@ def main():
 
         console_local = Console()
         banner_lines = [
-            "[bold cyan]🧠  SharedBrain B-OS CLI[/]  [dim]v{version}[/]".format(version=__version__),
+            f"[bold cyan]🧠  SharedBrain B-OS CLI[/]  [dim]v{__version__}[/]",
             "",
             "[bold]Welcome! Here are the top commands to get started:[/]",
             "",
@@ -1751,7 +1754,7 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         console.print("[yellow]Operation cancelled by user.[/]")
         sys.exit(130)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         # ISC-2: Verbose mode shows full stack trace
         verbose = os.environ.get("BOS_VERBOSE") == "1"
         from .ui import print_error, print_info

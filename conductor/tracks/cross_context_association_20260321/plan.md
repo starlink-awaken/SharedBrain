@@ -36,11 +36,11 @@
 
 ## Phase 4: 反馈闭环与 TUI (Feedback Loop)
 ### 任务 4.1: CLI/TUI 联想展示
-- [ ] Task: 在 `bos ask` 的富文本响应中增加“联想来源”板块。
-- [ ] Sub-task: 实装 `bos association feedback` 命令。
+- [x] Task: 在 `bos ask` 的富文本响应中增加“联想来源”板块。
+- [x] Sub-task: 实装 `bos association feedback` 命令。
 
 ### 任务 4.2: 结项与版本发布
-- [ ] Task: 发布 `v6.2.0-ASSOCIATIVE`。
+- [x] Task: 发布 `v6.2.0-ASSOCIATIVE`。
 
 ### 任务 4.3: 验证
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Full Realization' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 4: Full Realization' (Protocol in workflow.md)
