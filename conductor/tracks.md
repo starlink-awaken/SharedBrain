@@ -130,3 +130,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: 认知提炼专项：实装 Spore-GC、Semantic Reranker 并在 AutoHealer 中强化经验记忆逻辑**
 *Link: [./tracks/cognitive_consolidation_20260321/](./tracks/cognitive_consolidation_20260321/)*
+
+---
+
+- [ ] **Track: 跨语境关联专项：实现跨领域经验联想与极致内存控制**
+*Link: [./tracks/cross_context_association_20260321/](./tracks/cross_context_association_20260321/)*
