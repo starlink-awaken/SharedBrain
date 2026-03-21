@@ -392,83 +392,56 @@ class ExecutionCoordinator(BaseMembrane):
         }
 
     def _compat_task_list(self) -> dict[str, Any]:
+        """[RFC-026 Aligned] 返回统一的任务列表。"""
         rows: list[dict[str, Any]] = []
-        db_path = getattr(self.agent_orchestrator, "db_path", None)
-        if db_path:
+        store = getattr(self.agent_orchestrator, "_store", None)
+        if store:
             try:
-                conn = sqlite3.connect(db_path)
-                conn.row_factory = sqlite3.Row
-                visions = conn.execute(
-                    "SELECT id, content, status, created_at FROM visions ORDER BY created_at DESC LIMIT 20"
-                ).fetchall()
-                conn.close()
-                rows = [
-                    {
-                        "task_id": row["id"],
-                        "status": row["status"],
-                        "phase": self._compat_phase_for_status(row["status"]),
-                        "progress": self._compat_progress_for_status(row["status"]),
-                        "intent": row["content"],
-                    }
-                    for row in visions
-                ]
+                # 1. 优先从新表 task_records 读取
+                # 我们读取所有状态的 vision 和 task
+                cur = store._conn.execute(
+                    "SELECT task_id, intent, state, created_at FROM task_records ORDER BY created_at DESC LIMIT 50"
+                )
+                for row in cur.fetchall():
+                    status = row["state"].upper()
+                    rows.append({
+                        "task_id": row["task_id"],
+                        "status": status,
+                        "phase": self._compat_phase_for_status(status),
+                        "progress": self._compat_progress_for_status(status),
+                        "intent": row["intent"],
+                    })
             except (sqlite3.Error, KeyError, AttributeError, OSError):
-                rows = []
+                pass
         return {"status": "success", "data": rows}
 
     def _compat_task_status(self, params: dict[str, Any] | None) -> dict[str, Any]:
+        """[RFC-026 Aligned] 返回指定任务的详细状态。"""
         task_id = (params or {}).get("task_id")
         if not task_id:
             return {"status": "error", "message": "task_id is required"}
 
-        db_path = getattr(self.agent_orchestrator, "db_path", None)
-        if not db_path:
+        store = getattr(self.agent_orchestrator, "_store", None)
+        if not store:
             return {"status": "error", "message": "Task store unavailable"}
 
-        try:
-            conn = sqlite3.connect(db_path)
-            conn.row_factory = sqlite3.Row
-            vision = conn.execute(
-                "SELECT id, content, status FROM visions WHERE id = ?",
-                (task_id,),
-            ).fetchone()
-            task = None
-            if vision is None:
-                task = conn.execute(
-                    "SELECT id, summary, status, assigned_worker FROM tasks WHERE id = ?",
-                    (task_id,),
-                ).fetchone()
-            conn.close()
-        except (sqlite3.Error, OSError) as exc:
-            return {"status": "error", "message": f"Task lookup failed: {exc}"}
-
-        if vision is not None:
-            status = vision["status"]
+        # 1. 优先查新表 task_records
+        record = store.get(task_id)
+        if record:
+            status = record.state.value.upper()
             return {
                 "status": "success",
                 "data": {
-                    "task_id": vision["id"],
-                    "intent": vision["content"],
+                    "task_id": record.task_id,
+                    "intent": record.intent,
                     "phase": self._compat_phase_for_status(status),
                     "progress": self._compat_progress_for_status(status),
-                    "assigned_worker": "Unassigned",
+                    "assigned_worker": record.worker_id or "Unassigned",
                     "status_text": status,
                 },
             }
 
-        if task is not None:
-            status = task["status"]
-            return {
-                "status": "success",
-                "data": {
-                    "task_id": task["id"],
-                    "intent": task["summary"],
-                    "phase": self._compat_phase_for_status(status),
-                    "progress": self._compat_progress_for_status(status),
-                    "assigned_worker": task["assigned_worker"] or "Unassigned",
-                    "status_text": status,
-                },
-            }
+        return {"status": "error", "message": f"Task '{task_id}' not found"}
 
         return {"status": "error", "message": f"Task '{task_id}' not found"}
 
