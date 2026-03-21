@@ -13,8 +13,8 @@
 
 ## Phase 2: 模型适配与推理优化 (Model Layer Optimization)
 ### 任务 2.1: 增强型 InferenceOracle 接口
-- [ ] Task: 扩展 `InferenceOracle`，支持流式响应、Prompt Caching 与 Tool-Calling。
-- [ ] Sub-task: 对接 OpenAI v1/Anthropic v1 最新 SDK 协议。
+- [x] Task: 扩展 `InferenceOracle`，支持流式响应、Prompt Caching 与 Tool-Calling。 (2e15511)
+- [x] Sub-task: 对接 OpenAI v1/Anthropic v1 最新 SDK 协议 (via httpx.AsyncClient)。 (2e15511)
 
 ### 任务 2.2: 本地推理加速
 - [ ] Task: 为 Ollama/vLLM 提供专门的异步连接池保护。
