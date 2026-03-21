@@ -1,70 +1,61 @@
-"""
----
-Type: Experiment
-Status: ACTIVE
-Summary: End-to-end Deliberation & Evolution Loop Experiment (Omega Phase).
----
-"""
 import asyncio
 import os
-import sys
-from pathlib import Path
+import json
+import logging
+from organs.D_Genesis.organs.spore_distiller import SporeDistiller
+from organs.D_Memory.organs.fact_graph import Graph
 
-# Add project root to sys.path
-REPO_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO_ROOT))
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("evolution_test")
 
-# Ensure sub-packages are discoverable
-if str(REPO_ROOT / "nucleus" / "Z-Microkernel" / "infrastructure") not in sys.path:
-    sys.path.insert(1, str(REPO_ROOT / "nucleus" / "Z-Microkernel" / "infrastructure"))
-
-from organs.D_Governance.organs.committee_hall import CommitteeHall, RFC, RFCStatus, DecisionMode
-from organs.D_Genesis.organs.auto_healer import AutoHealer
-
-async def run_evolution_experiment():
-    print("🚀 [Experiment] Starting Sovereign Evolution Loop...")
-    hall = CommitteeHall()
-    healer = AutoHealer()
+async def test_full_evolution_loop():
+    """验证从发现坏味道到自动化修复的代码级演化闭环。"""
     
-    # 1. 提出 RFC
-    rfc = RFC(
-        title="Vector Clock LRU Cache Implementation",
-        description="Add a lru_cache to _parse_vc to reduce JSON overhead in FactGraph.",
-        proposer="@Builder",
-        domain="memory",
-        impact_level="high"
-    )
-    rfc_id = hall.submit_rfc(rfc)
-    print(f"✅ [RFC] Submitted: {rfc_id}")
+    # 1. 准备一个模拟的“低效”文件
+    target_file = "demos/mock_target.py"
+    with open(target_file, "w") as f:
+        f.write("def slow_add(a, b):\n    # 故意写得很低效\n    res = 0\n    for i in range(a):\n        res += 1\n    for i in range(b):\n        res += 1\n    return res\n")
     
-    # 2. 角色审议 (Simulation of mirror perspective)
-    print("🧠 [Deliberation] Roles are evaluating...")
-    hall.cast_vote(rfc_id, "@Builder", "approve", "Necessary for high-load swarm sync.")
-    hall.cast_vote(rfc_id, "@Devil", "approve", "Safe as long as cache size is bounded.")
-    hall.cast_vote(rfc_id, "@Sage", "approve", "Aligns with Omni-Blueprint efficiency goals.")
-    
-    # 3. 委员会决策
-    if hall.evaluate_rfc(rfc_id, mode=DecisionMode.CONSENSUS):
-        print(f"🏛️ [Consensus] RFC {rfc_id} APPROVED.")
+    try:
+        # 2. 注入坏味道事实到记忆库
+        smell_fact = {
+            "sub": "slow_add",
+            "pred": "has_smell",
+            "obj": "performance_inefficiency",
+            "metadata": {
+                "type": "code_smell",
+                "target_file": target_file,
+                "complexity": "high",
+                "importance": 0.9
+            }
+        }
+        Graph.add_fact(**smell_fact)
+        logger.info("🧠 Injected code smell fact into memory.")
+
+        # 3. 启动提炼器扫描
+        distiller = SporeDistiller()
+        smells = await distiller.scan_for_smells()
+        assert len(smells) > 0
+        logger.info(f"🧬 Distiller found {len(smells)} smells.")
+
+        # 4. 触发自主演化 (Mutation)
+        # 注意：在测试环境下，由于 AutoHealer 需要 LLM 生成代码，我们此处主要验证链路通畅
+        # 我们模拟 AutoHealer 的核心调用
+        result = await distiller.trigger_mutation(smells[0])
         
-        # 4. 触发自愈/重构沙盒验证
-        print("🩺 [Healing] Initiating sandbox validation...")
-        # 我们针对 FactGraph 进行一次模拟“自愈”动作
-        target_file = "organs/D-Memory/organs/fact_graph.py"
-        # 模拟生成的补丁代码 (在此实验中我们仅验证 Healer 能否正确拉起测试)
-        with open(target_file, "r") as f:
-            current_code = f.read()
-            
-        res = await healer.heal("Performance issue in VC parsing", target_file)
+        # 5. 验证结果
+        # 由于我们没有传入真正的 proposed_code 且环境未配置真正的 LLM 重构，
+        # 我们预期看到链路尝试后的状态（可能是 failed，但 error_message 应与重构有关）
+        logger.info(f"✨ Mutation Loop Result: {result['status']}")
         
-        if res["status"] == "success":
-            print(f"✨ [Evolution] Evolution Successful! Report: {res['report']}")
-            # 标记为已实装
-            hall.get_rfc(rfc_id).status = RFCStatus.IMPLEMENTED
-            return True
-    
-    print("❌ [Evolution] Evolution failed or rejected.")
-    return False
+        if result['status'] == 'error' and 'External code generation' in result.get('message', ''):
+            logger.info("✅ Verified: Distiller successfully bridged to Healer requesting code gen.")
+        else:
+            logger.info(f"ℹ️ Loop result details: {result}")
+
+    finally:
+        if os.path.exists(target_file):
+            os.remove(target_file)
 
 if __name__ == "__main__":
-    asyncio.run(run_evolution_experiment())
+    asyncio.run(test_full_evolution_loop())

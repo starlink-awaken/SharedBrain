@@ -21,7 +21,7 @@
 
 ## Phase 3: 债务清偿 (Doc Debt Liquidation)
 ### 任务 3.1: 重写 KI 关键文档
-- [ ] Task: 更新 `organs/D-KnowledgeIntegration/docs/DEVELOPMENT.md`。
+- [~] Task: 更新 `organs/D-KnowledgeIntegration/docs/DEVELOPMENT.md`。
 - [ ] Sub-task: 全局搜索并替换残余的 "mock" 术语。
 
 ### 任务 3.2: 奇点达成仪式

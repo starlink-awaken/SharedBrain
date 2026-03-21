@@ -40,7 +40,7 @@ Constraint: "[!!] Plain-English docs must stay consistent with the canonical arc
 > **Audience**: New developers who need to understand *why* the system is structured the way
 > it is, without wading through formal logic notation.
 > For the full formal specification see [`SOUL.md`](../SOUL.md) and
-> [`docs/20-architecture/21-b-os-architecture.md`](./20-architecture/21-b-os-architecture.md).
+> [`docs/20-architecture/21-b-os-architecture.md`](../20-architecture/21-b-os-architecture.md).
 ### 2. Organs (`organs/D-*/`)
 
 **What they are**: The seven domain subsystems that do the actual work. Each organ is a
@@ -185,8 +185,8 @@ The following are protected by the system constitution (`SOUL.md`, axiom S1):
 ## See Also
 
 - [SOUL.md](../SOUL.md) — the full digital constitution with formal logic notation
-- [CLI_GUIDE.md](./CLI_GUIDE.md) — all commands with examples
-- [GETTING_STARTED.md](./GETTING_STARTED.md) — install and run in 15 minutes
-- [20-architecture/21-b-os-architecture.md](./20-architecture/21-b-os-architecture.md) — full technical architecture
-- [20-architecture/30-bos-uri-contract-protocol.md](./20-architecture/30-bos-uri-contract-protocol.md) — BOS-URI spec
-- [30-user-guides/31-holo-swarm-manual.md](./30-user-guides/31-holo-swarm-manual.md) — swarm operator manual
+- [CLI Guide](../30-user-guides/33-cli-guide.md) — all commands with examples
+- [Getting Started](../00-overview/05-getting-started.md) — install and run in 15 minutes
+- [Architecture](../20-architecture/21-b-os-architecture.md) — full technical architecture
+- [BOS-URI Protocol](../20-architecture/30-bos-uri-contract-protocol.md) — BOS-URI spec
+- [Holo-Swarm Manual](../30-user-guides/31-holo-swarm-manual.md) — swarm operator manual

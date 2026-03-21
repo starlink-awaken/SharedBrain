@@ -43,6 +43,7 @@ actions:
     command: "curl -s -X DELETE '{{url}}' -H 'Content-Type: application/json'"
     desc: "执行 HTTP DELETE 请求"
 ---
+# deferred: organ imports below are loaded at runtime by organ layer, not by Z-Spore
 tool_id: "api_integration"
 binary_path: "python3"
 timeout: 60

@@ -234,10 +234,10 @@ print(f"\n🧹 Disposed. Final state: {final_state}")   # OrganState.DISPOSED
 
 | Goal | Where to look |
 |------|--------------|
-| Full API reference | [`docs/API_REFERENCE.md`](API_REFERENCE.md) |
-| In-depth developer guide | [`docs/DEVELOPER_GUIDE.md`](DEVELOPER_GUIDE.md) |
-| Architecture diagrams | [`docs/20-architecture/`](20-architecture/) |
-| CLI tool reference | [`docs/CLI_GUIDE.md`](CLI_GUIDE.md) |
+| Full API reference | [API Reference](../60-api/) |
+| In-depth developer guide | [Developer Guide](../50-reference/51-developer-guide.md) |
+| Architecture diagrams | [Architecture](../20-architecture/) |
+| CLI tool reference | [CLI Guide](../30-user-guides/33-cli-guide.md) |
 | Contributing guidelines | [`CONTRIBUTING.md`](../CONTRIBUTING.md) |
 | System soul / mission | [`SOUL.md`](../SOUL.md) |
 

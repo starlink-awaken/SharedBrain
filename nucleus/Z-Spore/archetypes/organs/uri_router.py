@@ -37,7 +37,7 @@ __all__ = ["IURIRouter", "URIRouterProxy"]
 
 try:
     IURIRouter = importlib.import_module("organs.D_Execution.organs.uri_router").IURIRouter
-except ImportError:
+except (ImportError, AttributeError):
     # Fallback: define locally if D-Execution is not yet available
     from abc import ABC, abstractmethod
 
@@ -68,11 +68,19 @@ class URIRouterProxy(IURIRouter):
     """
 
     def __init__(self, synapse_registry=None):
-        bos_uri_router = importlib.import_module("organs.D_Execution.organs.uri_router").BosURIRouter
-        self._inner = bos_uri_router(synapse_registry=synapse_registry)
+        try:
+            bos_uri_router = importlib.import_module("organs.D_Execution.organs.uri_router").BosURIRouter
+            self._inner = bos_uri_router(synapse_registry=synapse_registry)
+        except (ImportError, AttributeError):
+            _log.debug("D-Execution BosURIRouter unavailable — URIRouterProxy inert")
+            self._inner = None
 
     def resolve_uri(self, uri: str) -> str | None:
+        if self._inner is None:
+            return None
         return self._inner.resolve_uri(uri)
 
     def register_route(self, pattern: str, target_id: str) -> bool:
+        if self._inner is None:
+            return False
         return self._inner.register_route(pattern, target_id)

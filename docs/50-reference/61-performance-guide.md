@@ -230,4 +230,4 @@ Alerts are triggered via `organs/D-Monitoring/organs/alert_router.py`:
 
 - [OpenTelemetry Documentation](https://opentelemetry.io/docs/)
 - [Prometheus Documentation](https://prometheus.io/docs/)
-- [SLO Calculator Guide](../../40-operations/46-slo-baseline.md)
+- [SLO Calculator Guide](../40-operations/43-slo-baseline.md)

@@ -66,7 +66,7 @@
 **完成内容**:
 - D_KnowledgeIntegration目录结构
 - pytest测试框架配置
-- 4个fixtures (temp_dir, temp_db, mock_factgraph, sample_knowledge)
+- 4个fixtures (temp_dir, temp_db, test_factgraph, sample_knowledge)
 - 示例测试和README
 
 ---

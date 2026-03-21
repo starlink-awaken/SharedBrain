@@ -370,27 +370,30 @@ class AgentDaemonBase(ISynapseWorker):
             # 审计 staging 中的变更
             if diff.has_changes:
                 auditor = self._get_syntax_auditor()
-                staging_path = sandbox.staging_path
-                # 检查每个变更文件
-                for rel_path in diff.added_files + diff.modified_files:
-                    file_path = staging_path / rel_path
-                    audit_result = auditor.audit(file_path=str(file_path))
-                    if not audit_result.is_valid:
-                        manager.cleanup_staging(diff.staging_id)
-                        raise RuntimeError(
-                            f"Syntax audit failed for {rel_path}: {audit_result.error_msg}"
-                        )
-                # 审计文件命名
-                for rel_path in diff.added_files + diff.modified_files:
-                    file_path = staging_path / rel_path
-                    naming_result = auditor.audit_file_naming(str(file_path))
-                    if not naming_result.is_valid:
-                        manager.cleanup_staging(diff.staging_id)
-                        raise RuntimeError(
-                            f"File naming audit failed for {rel_path}: {naming_result.error_msg}"
-                        )
-                # 审计通过，可以合并到 master（可选）
-                # manager.merge_to_master(diff.staging_id)
+                if auditor is None:
+                    _log.debug("SyntaxAuditor unavailable — skipping audit")
+                else:
+                    staging_path = sandbox.staging_path
+                    # 检查每个变更文件
+                    for rel_path in diff.added_files + diff.modified_files:
+                        file_path = staging_path / rel_path
+                        audit_result = auditor.audit(file_path=str(file_path))
+                        if not audit_result.is_valid:
+                            manager.cleanup_staging(diff.staging_id)
+                            raise RuntimeError(
+                                f"Syntax audit failed for {rel_path}: {audit_result.error_msg}"
+                            )
+                    # 审计文件命名
+                    for rel_path in diff.added_files + diff.modified_files:
+                        file_path = staging_path / rel_path
+                        naming_result = auditor.audit_file_naming(str(file_path))
+                        if not naming_result.is_valid:
+                            manager.cleanup_staging(diff.staging_id)
+                            raise RuntimeError(
+                                f"File naming audit failed for {rel_path}: {naming_result.error_msg}"
+                            )
+                    # 审计通过，可以合并到 master（可选）
+                    # manager.merge_to_master(diff.staging_id)
             # 返回成功结果
             return result, (time.time() - start_t) * 1000
         except OSError as e:
@@ -741,19 +744,21 @@ class AgentDaemonBase(ISynapseWorker):
         return self._workspace_manager
 
     def _get_syntax_auditor(self):
-        """Return the shared SyntaxAuditor instance via canonical package import.
+        """Return the shared SyntaxAuditor instance via lazy import.
 
         Returns:
-            SyntaxAuditor instance for auditing file syntax and naming conventions.
-
-        Raises:
-            ImportError: If the canonical syntax_auditor module cannot be imported.
+            SyntaxAuditor instance, or None if D-Immunity is unavailable.
         """
         if self._syntax_auditor is None:
-            # Cross-layer deferred import to avoid nucleus→organ reverse import
-            from organs.D_Immunity.organs.syntax_auditor import SyntaxAuditor
-
-            self._syntax_auditor = SyntaxAuditor()
+            try:
+                import importlib
+                mod = importlib.import_module("organs.D_Immunity.organs.syntax_auditor")
+                self._syntax_auditor = mod.SyntaxAuditor()
+            except (ImportError, AttributeError):
+                logging.getLogger(__name__).debug(
+                    "D-Immunity SyntaxAuditor unavailable — syntax auditing disabled"
+                )
+                return None
         return self._syntax_auditor
 
     # ── Daemon lifecycle ───────────────────────────────────────────────

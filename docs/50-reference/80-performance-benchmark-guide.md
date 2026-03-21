@@ -292,5 +292,5 @@ jobs:
 ## Additional Resources
 
 - [Performance Guide](./61-performance-guide.md) - General performance optimization
-- [SLO Baseline](../../40-operations/46-slo-baseline.md) - Service level objectives
+- [SLO Baseline](../40-operations/43-slo-baseline.md) - Service level objectives
 - [Testing Guide](./60-testing-guide.md) - Testing patterns

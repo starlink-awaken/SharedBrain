@@ -196,6 +196,51 @@ class SporeDistiller(BaseMembrane):
         _log.info("🧬 [Genesis] Archetype committed to genome: %s", file_path)
         return str(file_path)
 
+    async def scan_for_smells(self) -> list[dict[str, Any]]:
+        """[RFC-033] 扫描 FactGraph 中标记为代码坏味道的事实。"""
+        if not self._storage:
+            return []
+            
+        sql = """
+            SELECT sub, pred, obj, metadata, importance
+            FROM fact_triples
+            WHERE pred = 'has_smell' OR (metadata LIKE '%"type": "performance_bottleneck"%' AND importance > 0.7)
+        """
+        return self._storage.fetch_all(sql)
+
+    async def trigger_mutation(self, smell_fact: dict[str, Any]) -> dict[str, Any]:
+        """
+        [RFC-033] 演化奇点：根据发现的坏味道事实，直接触发 AutoHealer 进行物理重构。
+        """
+        try:
+            from organs.D_Genesis.organs.auto_healer import AutoHealer
+            healer = AutoHealer()
+            
+            # 解析元数据中的目标文件和模式
+            metadata_str = smell_fact.get("metadata", "{}")
+            metadata = json.loads(metadata_str) if isinstance(metadata_str, str) else metadata_str
+            
+            target_file = metadata.get("target_file")
+            if not target_file:
+                return {"status": "error", "message": "Target file not specified in smell metadata"}
+                
+            failure_pattern = smell_fact.get("obj", "logic_smell")
+            
+            _log.info(f"🧬 [Distiller] Triggering autonomous mutation for {target_file} (Smell: {failure_pattern})")
+            
+            # 这里的 proposed_code 设为 None，强制 AutoHealer 调用其 RefactoringEngine 生成新代码
+            # (在完全体中，AutoHealer 应能自主调用 LLM 生成重构建议)
+            result = await healer.heal(
+                failure_pattern=failure_pattern,
+                target_file=target_file,
+                agent_id="@Distiller"
+            )
+            return result
+            
+        except Exception as e:
+            _log.error(f"❌ [Distiller] Mutation trigger failed: {e}")
+            return {"status": "error", "message": str(e)}
+
     async def metabolic_trigger(self, eu_threshold: float = 1000.0) -> dict[str, Any]:
         """
         代谢触发器：当系统能量 (EU) 充足时，自动启动提炼流程。

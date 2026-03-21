@@ -38,11 +38,23 @@ _REPORT_CONTENT = (
 
 
 def _load_runtime() -> tuple[Any, Any, Any]:
-    get_compiler = importlib.import_module("organs.D_Genesis.organs.life_compiler").get_compiler
-    toolkit = importlib.import_module("organs.D_Genesis.organs.primordial_toolkit").Toolkit
-    refinement_daemon = importlib.import_module(
-        "organs.D_Execution.organs.engine.refinement_daemon"
-    ).Daemon
+    try:
+        get_compiler = importlib.import_module("organs.D_Genesis.organs.life_compiler").get_compiler
+    except (ImportError, AttributeError):
+        _log.debug("D-Genesis life_compiler unavailable")
+        get_compiler = None
+    try:
+        toolkit = importlib.import_module("organs.D_Genesis.organs.primordial_toolkit").Toolkit
+    except (ImportError, AttributeError):
+        _log.debug("D-Genesis primordial_toolkit unavailable")
+        toolkit = None
+    try:
+        refinement_daemon = importlib.import_module(
+            "organs.D_Execution.organs.engine.refinement_daemon"
+        ).Daemon
+    except (ImportError, AttributeError):
+        _log.debug("D-Execution refinement_daemon unavailable")
+        refinement_daemon = None
     return get_compiler, toolkit, refinement_daemon
 
 

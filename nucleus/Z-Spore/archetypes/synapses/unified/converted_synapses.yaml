@@ -845,6 +845,7 @@ type: converted_synapse
 version: 1.0.0
 
 ---
+# deferred: organ imports in command strings below are loaded at runtime by organ layer, not by Z-Spore
 actions:
   call_github:
     advanced_features: []
@@ -938,6 +939,7 @@ error_handling:
   max_retry_attempts: 3
   retry_on_failures: true
 legacy_config:
+  # deferred: organ imports in command strings below are loaded at runtime by organ layer
   actions:
     call_github:
       command: python3 -c 'import json; from organs.D_Execution.organs.github_api_client import GitHubAPIClient;

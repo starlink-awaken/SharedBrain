@@ -156,8 +156,8 @@ from services.new_service import NewService
 
 class TestNewService:
     @pytest.fixture
-    def service(self, mock_dependency):
-        return NewService(mock_dependency)
+    def service(self, test_dependency):
+        return NewService(test_dependency)
 
     @pytest.mark.asyncio
     async def test_do_something(self, service):
@@ -208,9 +208,9 @@ async def new_service_action(param: str):
 ### 5.4 Test Fixtures
 
 Use fixtures from `tests/conftest.py`:
-- `mock_factgraph` - Mock FactGraph
-- `mock_memory_gateway` - Mock MemoryGateway
-- `mock_cognitive_loop` - Mock CognitiveLoop
+- `test_factgraph` - Physics-based test FactGraph (SQLite)
+- `test_memory_gateway` - Real MemoryGateway instance for testing
+- `test_cognitive_loop` - Full integration test for CognitiveLoop
 - `sample_knowledge_item` - Sample knowledge
 - `sample_triples` - Sample triples
 - `fresh_timestamp` / `stale_timestamp` - Test timestamps

@@ -527,6 +527,6 @@ def generate_security_report(days: int = 30) -> dict:
 
 ## Additional Resources
 
-- [ImmunityGuard Implementation](../../20-architecture/32-rule-layer-restructuring.md) - Rule layer design
-- [Security Policy](../../../../SECURITY.md) - Responsible disclosure
-- [D-Immunity Domain](../../20-architecture/26-universal-synapse-architecture.md) - Domain architecture
+- [ImmunityGuard Implementation](../20-architecture/32-rule-layer-restructuring.md) - Rule layer design
+- [Security Policy](../../SECURITY.md) - Responsible disclosure
+- [D-Immunity Domain](../20-architecture/26-universal-synapse-analysis.md) - Domain architecture

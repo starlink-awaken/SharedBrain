@@ -241,8 +241,8 @@ bos://domain/resource/action
 
 ## 获取支持
 
-- **文档**: 查看 [文档导航](./00-文档导航.md)
-- **快速开始**: 参考 [快速开始指南](./02-快速开始.md)
+- **文档**: 查看 [文档导航](./README.md)
+- **快速开始**: 参考 [快速开始指南](./02-quick-start.md)
 - **技术支持**: 联系 @Prime
 - **社区**: 加入 SharedBrain 社区
 ## 里程碑完成状态 (Milestone Status)

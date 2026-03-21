@@ -589,7 +589,6 @@ class TestE2EGatewayDomain(unittest.TestCase):
 
 ## Additional Resources
 
-- [Testing Guide](./50-reference/60-testing-guide.md) - Comprehensive testing patterns and best practices
-- [API Reference](./60-api/) - OpenAPI documentation
-- [Developer Guide](./50-reference/51-developer-guide.md) - Development workflow
-- [Architecture Docs](./20-architecture/) - System design documents
+- [API Reference](../60-api/) - OpenAPI documentation
+- [Developer Guide](./51-developer-guide.md) - Development workflow
+- [Architecture Docs](../20-architecture/) - System design documents
