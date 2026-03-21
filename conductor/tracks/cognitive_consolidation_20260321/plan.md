@@ -26,14 +26,14 @@
 
 ## Phase 3: 经验记忆闭环 (Experience Loop)
 ### 任务 3.1: 修复补丁逆向提炼
-- [ ] Task: 增强 `AutoHealer`，在成功修复后调用 `SporeDistiller` 生成知识三元组。
-- [ ] Sub-task: 实装程序性记忆存储逻辑（Procedural Memory）。
+- [x] 增强 `AutoHealer`，在成功修复后调用 `SporeDistiller` 生成并持久化程序性记忆。 (259e1d9)
+- [x] Sub-task: 实装程序性记忆存储逻辑.
 
 ### 任务 3.2: 联邦知识广播
 - [ ] Task: 确保修复后的免疫事实通过 `P2PDiscovery.broadcast_facts` 全网扩散。
 
 ### 任务 3.3: 验证
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Experience Loop' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Experience Loop' (Protocol in workflow.md) (259e1d9)
 
 ## Phase 4: 自动化触发与监控 (Autonomous Triggers)
 ### 任务 4.1: 联动 EgoEngine 触发
