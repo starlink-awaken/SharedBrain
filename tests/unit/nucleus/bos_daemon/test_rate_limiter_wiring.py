@@ -19,9 +19,15 @@ from unittest.mock import MagicMock, patch
 
 def _get_api_module():
     """Fresh import of bos_daemon.api (evict cached module first)."""
-    key = "nucleus.Z_Microkernel.infrastructure.bos_daemon.api"
-    sys.modules.pop(key, None)
-    return importlib.import_module(key)
+    _pkg_prefix = "nucleus.Z_Microkernel.infrastructure.bos_daemon"
+    for suffix in ("api", "rpc_dispatcher", "control_plane", "health_controller"):
+        sys.modules.pop(f"{_pkg_prefix}.{suffix}", None)
+    _pkg = sys.modules.get(_pkg_prefix)
+    if _pkg is not None:
+        for attr in ("api", "rpc_dispatcher", "control_plane", "health_controller"):
+            if hasattr(_pkg, attr):
+                delattr(_pkg, attr)
+    return importlib.import_module(f"{_pkg_prefix}.api")
 
 
 # ---------------------------------------------------------------------------

@@ -38,18 +38,28 @@ def client():
     """
     from fastapi.testclient import TestClient
 
-    # Evict bos_daemon plus router/coordinator singletons so the app fixture is hermetic
-    stale_modules = {
-        "nucleus.Z_Microkernel.infrastructure.bos_daemon.api",
-        "nucleus.Z_Microkernel.organs.uri_router",
-        "organs.D_Execution.organs.execution_coordinator",
-    }
+    # Evict router/coordinator singletons so the app fixture is hermetic,
+    # then *reload* bos_daemon modules in-place so every cross-module ``_api``
+    # reference stays valid (avoids stale-identity issues with evict-reimport).
     for mod in list(sys.modules.keys()):
-        if mod in stale_modules:
+        if mod in {
+            "nucleus.Z_Microkernel.organs.uri_router",
+            "organs.D_Execution.organs.execution_coordinator",
+        }:
             del sys.modules[mod]
 
-    module = importlib.import_module("nucleus.Z_Microkernel.infrastructure.bos_daemon.api")
-    app = module.app
+    import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as _api_mod
+
+    # Reload sub-modules first so they re-bind ``_api`` on the *same* object,
+    # then reload api itself to get a fresh app with fresh router includes.
+    for _sub in ("health_controller", "control_plane", "rpc_dispatcher"):
+        _sub_mod = sys.modules.get(
+            f"nucleus.Z_Microkernel.infrastructure.bos_daemon.{_sub}"
+        )
+        if _sub_mod is not None:
+            importlib.reload(_sub_mod)
+    importlib.reload(_api_mod)
+    app = _api_mod.app
 
     with TestClient(app, raise_server_exceptions=False) as tc:
         yield tc
