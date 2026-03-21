@@ -1,0 +1,217 @@
+# ---
+# domain: Z-Microkernel
+# layer: infrastructure
+# status: active
+# ---
+from __future__ import annotations
+
+"""JSON-RPC dispatch logic, request routing, and method resolution.
+
+Extracted from ``api.py`` to isolate the RPC dispatch concern.  All endpoint
+functions are mounted on an :class:`~fastapi.APIRouter` that the thin
+``api.py`` orchestrator includes into the main FastAPI application.
+"""
+
+import importlib
+import inspect
+import sqlite3
+from typing import Any
+
+from fastapi import APIRouter
+from pydantic import BaseModel
+
+from . import api as _api  # noqa: E402  # module ref — must be after stdlib/third-party
+
+router = APIRouter()
+
+
+# ---------------------------------------------------------------------------
+# Request models
+# ---------------------------------------------------------------------------
+
+
+class RpcRequest(BaseModel):
+    uri: str
+    params: dict[str, Any] = {}
+    payload: dict[str, Any] = {}
+
+
+class SessionCreateRequest(BaseModel):
+    soul_data: dict[str, Any]
+
+
+# ---------------------------------------------------------------------------
+# Dispatch helpers
+# ---------------------------------------------------------------------------
+
+
+async def _fallback_execution_dispatch(uri: str, params: dict[str, Any]) -> dict[str, Any] | None:
+    """Call ExecutionCoordinator directly when execution route registration is degraded."""
+    try:
+        coordinator = importlib.import_module(
+            "organs.D_Execution.organs.execution_coordinator"
+        ).Coordinator
+        result = coordinator.call(uri, params)
+        if inspect.isawaitable(result):
+            return await result
+        return result
+    except (ImportError, AttributeError, TypeError, ValueError, RuntimeError):
+        return None
+
+
+async def _dispatch_rpc(req: RpcRequest) -> dict[str, Any]:
+    """Forward a ``bos://`` URI call through the organ router."""
+    from .control_plane import _maybe_gate_control_plane_execution
+
+    _api._log.debug("📥 [Daemon] Received RPC: %s", req.uri)
+    try:
+        router_inst = _api._get_router()
+        if router_inst is None:
+            return _api._error_response(
+                "router_unavailable",
+                "Router subsystem unavailable",
+                component="bos_daemon.rpc",
+                hint="Verify ProjectPaths and core nucleus availability.",
+            )
+        params = dict(req.params or req.payload or {})
+        gate_error = _maybe_gate_control_plane_execution(req.uri, params)
+        if gate_error is not None:
+            return gate_error
+        dispatch_result = router_inst.call(req.uri, params)
+        result: Any
+        if inspect.isawaitable(dispatch_result):
+            result = await dispatch_result
+        else:
+            result = dispatch_result
+        if (
+            isinstance(result, dict)
+            and result.get("status") == "error"
+            and req.uri.startswith("bos://execution/")
+        ):
+            message = str(result.get("message", ""))
+            if "Resource '" in message or message.startswith("Failed to resolve URI:"):
+                fallback = await _fallback_execution_dispatch(req.uri, params)
+                if fallback is not None:
+                    result = fallback
+        if isinstance(result, dict):
+            return _api._normalize_error_result(result, component="bos_daemon.rpc")
+        return result  # type: ignore[return-value]
+    except Exception as exc:  # noqa: BLE001
+        return _api._error_response(
+            "rpc_dispatch_error",
+            str(exc),
+            component="bos_daemon.rpc",
+            detail={"uri": req.uri},
+        )
+
+
+# ---------------------------------------------------------------------------
+# RPC endpoints
+# ---------------------------------------------------------------------------
+
+
+@router.post(
+    "/bos/rpc",
+    summary="Execute a BOS-URI RPC call",
+    description=(
+        "Dispatch a bos:// URI command to the registered organ handler via the URI router. "
+        "Returns the handler result as a JSON payload or a structured error frame if the "
+        "URI is unregistered, the router is unavailable, or the handler raises."
+    ),
+    tags=["RPC"],
+)
+async def rpc_endpoint(req: RpcRequest) -> dict[str, Any]:
+    with _api._tracer.start_as_current_span("bos.rpc_dispatch") as span:
+        span.set_attribute("rpc.uri", req.uri)
+        return await _dispatch_rpc(req)
+
+
+@router.post(
+    "/call",
+    summary="Execute a BOS-URI RPC call (legacy alias)",
+    description=(
+        "Legacy alias for ``POST /bos/rpc`` retained for backwards compatibility with "
+        "older CLI clients and scripts. Accepts the same ``RpcRequest`` body and returns "
+        "identical responses. New consumers should use ``/bos/rpc`` instead."
+    ),
+    tags=["RPC"],
+)
+async def rpc_endpoint_legacy(req: RpcRequest) -> dict[str, Any]:
+    """Legacy RPC alias kept for CLI compatibility."""
+    with _api._tracer.start_as_current_span("bos.rpc_dispatch") as span:
+        span.set_attribute("rpc.uri", req.uri)
+        span.set_attribute("rpc.legacy_alias", True)
+        return await _dispatch_rpc(req)
+
+
+# ---------------------------------------------------------------------------
+# Session endpoints
+# ---------------------------------------------------------------------------
+
+
+@router.post(
+    "/bos/session/create",
+    summary="Create a new agent session",
+    description=(
+        "Inject a SOUL definition and instantiate a new agent session in the SessionManager. "
+        "Returns the ``session_id`` on success. The ``soul_data`` payload must include at "
+        "minimum an ``identity.role_id`` field to identify the agent archetype."
+    ),
+    tags=["Sessions"],
+)
+async def create_session(req: SessionCreateRequest) -> dict[str, Any]:
+    """Inject a soul and create a new agent session."""
+    role_id = req.soul_data.get("identity", {}).get("role_id")
+    _api._log.info("🎭 [Daemon] Creating session for role: %s", role_id)
+    with _api._tracer.start_as_current_span("bos.session_create") as span:
+        span.set_attribute("session.role_id", str(role_id or "unknown"))
+        try:
+            session_manager = _api._get_session_manager()
+            if session_manager is None:
+                span.set_attribute("session.error", "session_manager_unavailable")
+                return _api._error_response(
+                    "session_manager_unavailable",
+                    "SessionManager unavailable",
+                    component="bos_daemon.session",
+                )
+            session_id: str = session_manager.create_session(req.soul_data)
+            span.set_attribute("session.id", session_id)
+            return {"status": "success", "session_id": session_id}
+        except (sqlite3.Error, OSError, ValueError) as exc:
+            span.set_attribute("session.error", str(exc))
+            span.record_exception(exc)
+            return _api._error_response(
+                "session_create_error",
+                str(exc),
+                component="bos_daemon.session",
+            )
+
+
+@router.get(
+    "/bos/session/{session_id}",
+    summary="Retrieve an agent session",
+    description=(
+        "Fetch the current SOUL and role information for the given ``session_id``. "
+        "Returns a ``session_not_found`` error frame if no session with that ID exists, "
+        "or a ``session_manager_unavailable`` error if the subsystem failed to load."
+    ),
+    tags=["Sessions"],
+)
+async def get_session(session_id: str) -> dict[str, Any]:
+    """Return information about an existing agent session."""
+    session_manager = _api._get_session_manager()
+    if session_manager is None:
+        return _api._error_response(
+            "session_manager_unavailable",
+            "SessionManager unavailable",
+            component="bos_daemon.session",
+        )
+    role = session_manager.get_current_role(session_id)
+    if role:
+        return {"status": "success", "soul": role.soul.__dict__}
+    return _api._error_response(
+        "session_not_found",
+        "Session not found",
+        component="bos_daemon.session",
+        detail={"session_id": session_id},
+    )
